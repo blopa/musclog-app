@@ -10,8 +10,8 @@
   <key>ExpoWidgetsAppGroupIdentifier</key>
   <string>group.com.werules.logger</string>
 	<key>CFBundleShortVersionString</key>
-	<string>2.18.13</string>
+	<string>2.18.14</string>
 	<key>CFBundleVersion</key>
-	<string>361</string>
+	<string>362</string>
 </dict>
 </plist>
