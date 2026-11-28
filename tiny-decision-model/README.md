@@ -33,6 +33,7 @@ not part of these numbers; nothing here was measured on a phone.
 | `merge-datasets.mjs`            | merges and de-duplicates the sentences of each tool into `<tool>/<language>.json` (not needed for training)                     |
 | `training/`                     | the training, benchmark, publishing and conversion scripts                                                                      |
 | `training/eval/`                | the test sentences (never trained on) and the language models' saved replies to them                                            |
+| `training/eval/native.json`     | 67 test sentences for each of the nine other app languages, scored per language                                                 |
 | `training/results/REPORT.md`    | the report of the shipped weights                                                                                               |
 | `training/results/BENCHMARK.md` | the full encoder against the trimmed one, written by `--benchmark`                                                              |
 | `training/vocabulary.tsv`       | the word pieces a trimmed encoder keeps (below); written by the first trimmed run and reused after that                         |
@@ -110,8 +111,12 @@ Add lines to `<tool>/<language>/<any name>.jsonl` and train again. A new languag
 not copy sentences from `training/eval/` or the report's mistakes, or the scores stop meaning anything
 (exact copies of test sentences are left out automatically; rewordings are not).
 
-The "unseen batch" score holds out each tool's highest `batch` number, so it is only comparable between
-runs that hold out the same batches.
+Write them as someone would say them aloud in that language, not as translations of the English ones, and
+include many that must do nothing (`cant_determine/`). The test sentences in `eval/native.json` came from a
+different model than the training sentences of those languages; keep it that way when adding either.
+
+The "unseen batch" score holds out the highest `batch` number of each tool in each language, so it is only
+comparable between runs that hold out the same batches.
 
 ## Publish the encoder
 

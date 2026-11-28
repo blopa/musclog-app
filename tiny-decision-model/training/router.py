@@ -79,6 +79,22 @@ def load_test():
     return cases
 
 
+def load_native():
+    """Test sentences written in each other language of the app ({language: {tool: [sentence]}}), scored per
+    language. A tool key with `|` names every right answer."""
+    return [
+        {"text": text, "gold": set(tool.split("|")), "language": language}
+        for language, tools in json.loads((EVAL / "native.json").read_text()).items()
+        for tool, texts in tools.items()
+        for text in texts
+    ]
+
+
+def held_out(cases):
+    """Every test sentence, normalized: training never sees one."""
+    return {normalize(c["text"]) for c in [*cases, *load_native()]}
+
+
 def load_training(data_dir, excluded):
     """Every JSONL row under <tool>/<language>/, one per distinct sentence."""
     found, clashes, counts = {}, {}, collections.Counter()
@@ -361,11 +377,12 @@ def all_tools(cases, probabilities, classes):
 
 
 def last_batch(rows):
-    """Marks each tool's highest batch, for the tools that have more than one."""
+    """Marks the highest batch of each tool in each language, where there is more than one."""
     batches = collections.defaultdict(set)
     for row in rows:
-        batches[row["label"]].add(row["batch"])
-    return np.array([len(batches[r["label"]]) > 1 and r["batch"] == max(batches[r["label"]]) for r in rows])
+        batches[row["label"], row["language"]].add(row["batch"])
+    keys = [(r["label"], r["language"]) for r in rows]
+    return np.array([len(batches[k]) > 1 and r["batch"] == max(batches[k]) for k, r in zip(keys, rows)])
 
 
 def smoke_sample(rows):
@@ -374,6 +391,41 @@ def smoke_sample(rows):
     for row in rows:
         grouped[row["label"]].append(row)
     return [r for group in grouped.values() for r in group[:: max(1, len(group) // 60)][:60]]
+
+
+def by_language(cases, predictions, native, native_predictions):
+    """How each language does on its own test sentences, at threshold 0; English is the older test set."""
+    sets = {"en": [(c, p) for c, p in zip(cases, predictions) if c["english"]]}
+    for case, prediction in zip(native, native_predictions):
+        sets.setdefault(case["language"], []).append((case, prediction))
+    lines = [
+        "",
+        "## By language",
+        "",
+        "`en` is the English part of the test sentences above; the other languages are `eval/native.json`.",
+        "",
+        "| Language | Right | Wrong action | Missed |",
+        "|---|---|--:|--:|",
+    ]
+    for language, pairs in sets.items():
+        lines.append(f"| {language} | {tally([p for _, p in pairs], [c for c, _ in pairs])} |")
+    lines.append(f"| all but en | {tally(native_predictions, native)} |")
+    tools = sorted({tool for c in native for tool in c["gold"]})
+    languages = [language for language in sets if language != "en"]
+    lines += ["", "Right, by the wanted tool:", ""]
+    lines += [f"| Wanted | {' | '.join(languages)} |", "|---|" + "--:|" * len(languages)]
+    for tool in tools:
+        cells = []
+        for language in languages:
+            pairs = [(c, p) for c, p in sets[language] if tool in c["gold"]]
+            cells.append(f"{sum(p in c['gold'] for c, p in pairs)}/{len(pairs)}")
+        lines.append(f"| {tool} | " + " | ".join(cells) + " |")
+    lines += ["", "Mistakes:", "", "| Language | Said | Wanted | Sentence |", "|---|---|---|---|"]
+    for case, prediction in zip(native, native_predictions):
+        if prediction not in case["gold"]:
+            gold = " or ".join(sorted(case["gold"]))
+            lines.append(f"| {case['language']} | {prediction} | {gold} | {case['text']} |")
+    return lines
 
 
 def unseen_batch(rows, x, labels):
@@ -467,11 +519,12 @@ def main():
         kept, _ = read_vocabulary(options.vocabulary)
 
     cases = load_test()
-    rows, clashes, counts = load_training(data_dir, {normalize(c["text"]) for c in cases})
+    native = load_native()
+    rows, clashes, counts = load_training(data_dir, held_out(cases))
     if options.smoke:
         rows = smoke_sample(rows)
     labels = np.array([r["label"] for r in rows])
-    print(f"{len(rows)} training sentences, {len(cases)} test sentences", flush=True)
+    print(f"{len(rows)} training sentences, {len(cases) + len(native)} test sentences", flush=True)
 
     digest = hashlib.sha256(options.gguf.read_bytes()).hexdigest()
     build = server_build(options.server)
@@ -492,6 +545,9 @@ def main():
             print(f"  {check}")
         x = embed_cached(post, [r["text"] for r in rows], embedding_cache(options.work, digest, build))
         x_test = embed(post, [c["text"] for c in cases])
+        x_native = np.concatenate(
+            [embed(post, [c["text"] for c in native[i : i + BATCH]]) for i in range(0, len(native), BATCH)]
+        )
         reference = embed(post, [REFERENCE])[0]
 
     print("Training", flush=True)
@@ -545,6 +601,8 @@ def main():
     ]
     report += against_liquid(cases, decide(probabilities, classes, 0.0))
     report += all_tools(cases, probabilities, classes)
+    native_predictions = decide(head.predict_proba(x_native), classes, 0.0)
+    report += by_language(cases, decide(probabilities, classes, 0.0), native, native_predictions)
     print("Testing on unseen batches", flush=True)
     report += unseen_batch(rows, x, labels)
     text = "\n".join(report) + "\n"

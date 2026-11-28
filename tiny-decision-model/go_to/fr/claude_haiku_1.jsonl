@@ -1,0 +1,42 @@
+{"tool":"go_to","batch":1,"text":"montre-moi mon profil"}
+{"tool":"go_to","batch":1,"text":"va sur le journal alimentaire"}
+{"tool":"go_to","batch":1,"text":"affiche la progression"}
+{"tool":"go_to","batch":1,"text":"emmène-moi aux notes"}
+{"tool":"go_to","batch":1,"text":"retour à l'accueil"}
+{"tool":"go_to","batch":1,"text":"le suivi du cycle, s'il te plaît"}
+{"tool":"go_to","batch":1,"text":"bilan hebdo"}
+{"tool":"go_to","batch":1,"text":"l'écran des séances"}
+{"tool":"go_to","batch":1,"text":"chat avec le coach, là"}
+{"tool":"go_to","batch":1,"text":"page des entraînements svp"}
+{"tool":"go_to","batch":1,"text":"va dans les paramètres"}
+{"tool":"go_to","batch":1,"text":"mes notes"}
+{"tool":"go_to","batch":1,"text":"menu réglages"}
+{"tool":"go_to","batch":1,"text":"progrès"}
+{"tool":"go_to","batch":1,"text":"montre l'accueil"}
+{"tool":"go_to","batch":1,"text":"la page profil s'il te plaît"}
+{"tool":"go_to","batch":1,"text":"le cycle"}
+{"tool":"go_to","batch":1,"text":"amène-moi sur le bilan de la semaine"}
+{"tool":"go_to","batch":1,"text":"la page nutrition"}
+{"tool":"go_to","batch":1,"text":"vas à l'écran du coach"}
+{"tool":"go_to","batch":1,"text":"je veux aller dans mes statistiques"}
+{"tool":"go_to","batch":1,"text":"le suivi de mon poids, sur la progression"}
+{"tool":"go_to","batch":1,"text":"montre-moi les réglages de l'application"}
+{"tool":"go_to","batch":1,"text":"la page de mes séances passées"}
+{"tool":"go_to","batch":1,"text":"va sur ma page de profil"}
+{"tool":"go_to","batch":1,"text":"écran d'accueil"}
+{"tool":"go_to","batch":1,"text":"le journal"}
+{"tool":"go_to","batch":1,"text":"mène-moi aux réglages"}
+{"tool":"go_to","batch":1,"text":"je veux voir la progression de mes charges"}
+{"tool":"go_to","batch":1,"text":"la section cycle menstruel"}
+{"tool":"go_to","batch":1,"text":"va à mes notes, s'il te plaît"}
+{"tool":"go_to","batch":1,"text":"le check-in de la semaine"}
+{"tool":"go_to","batch":1,"text":"chat coach"}
+{"tool":"go_to","batch":1,"text":"montre-moi l'écran entraînement"}
+{"tool":"go_to","batch":1,"text":"je veux aller à mon journal alimentaire d'aujourd'hui"}
+{"tool":"go_to","batch":1,"text":"retourne au menu principal"}
+{"tool":"go_to","batch":1,"text":"les statistiques de la semaine"}
+{"tool":"go_to","batch":1,"text":"mes réglages de notifications"}
+{"tool":"go_to","batch":1,"text":"va voir la page profil de l'appli"}
+{"tool":"go_to","batch":1,"text":"le menu des notes"}
+{"tool":"go_to","batch":1,"text":"montre le suivi du poids"}
+{"tool":"go_to","batch":1,"text":"la section progression"}

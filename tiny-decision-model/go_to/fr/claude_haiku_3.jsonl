@@ -1,0 +1,43 @@
+{"tool":"go_to","batch":3,"text":"aller au check-in de la semaine"}
+{"tool":"go_to","batch":3,"text":"le tableau de bord de la progression"}
+{"tool":"go_to","batch":3,"text":"emmène-moi dans les paramètres s'il te plaît"}
+{"tool":"go_to","batch":3,"text":"la liste des entraînements sauvegardés"}
+{"tool":"go_to","batch":3,"text":"montre-moi où changer les notifications"}
+{"tool":"go_to","batch":3,"text":"va à la page cycle"}
+{"tool":"go_to","batch":3,"text":"le bilan de la semaine en cours"}
+{"tool":"go_to","batch":3,"text":"le journal des repas de la veille"}
+{"tool":"go_to","batch":3,"text":"ouvre le chat, je veux discuter"}
+{"tool":"go_to","batch":3,"text":"je veux retourner à l'accueil"}
+{"tool":"go_to","batch":3,"text":"va sur le menu séances"}
+{"tool":"go_to","batch":3,"text":"mon profil d'utilisateur"}
+{"tool":"go_to","batch":3,"text":"la section réglages, celle des thèmes"}
+{"tool":"go_to","batch":3,"text":"emmène-moi à la page progrès"}
+{"tool":"go_to","batch":3,"text":"le cycle, j'ai un truc à noter"}
+{"tool":"go_to","batch":3,"text":"va sur l'écran des notes"}
+{"tool":"go_to","batch":3,"text":"l'écran accueil de l'appli"}
+{"tool":"go_to","batch":3,"text":"mes données de progression du mois"}
+{"tool":"go_to","batch":3,"text":"je veux aller dans les réglages généraux"}
+{"tool":"go_to","batch":3,"text":"allez, le journal"}
+{"tool":"go_to","batch":3,"text":"le menu paramètres de l'application"}
+{"tool":"go_to","batch":3,"text":"va sur les séances"}
+{"tool":"go_to","batch":3,"text":"les statistiques de poids"}
+{"tool":"go_to","batch":3,"text":"la fiche profil"}
+{"tool":"go_to","batch":3,"text":"le suivi de mon cycle"}
+{"tool":"go_to","batch":3,"text":"bilan hebdo s'il te plaît"}
+{"tool":"go_to","batch":3,"text":"montre la progression de mes entraînements"}
+{"tool":"go_to","batch":3,"text":"va sur le menu des notes"}
+{"tool":"go_to","batch":3,"text":"la page nourriture"}
+{"tool":"go_to","batch":3,"text":"l'écran du coach IA"}
+{"tool":"go_to","batch":3,"text":"ramène-moi à l'accueil"}
+{"tool":"go_to","batch":3,"text":"mes réglages de notifications de repas"}
+{"tool":"go_to","batch":3,"text":"le menu du journal"}
+{"tool":"go_to","batch":3,"text":"je voudrais aller sur la page du bilan"}
+{"tool":"go_to","batch":3,"text":"la page des entraînements du jour"}
+{"tool":"go_to","batch":3,"text":"va voir mes graphiques de progression"}
+{"tool":"go_to","batch":3,"text":"les paramètres du cycle"}
+{"tool":"go_to","batch":3,"text":"le profil, je veux regarder ma taille"}
+{"tool":"go_to","batch":3,"text":"montre-moi mes notes"}
+{"tool":"go_to","batch":3,"text":"la page de réglages avancés"}
+{"tool":"go_to","batch":3,"text":"va sur l'écran coach"}
+{"tool":"go_to","batch":3,"text":"la page journal de la nutrition"}
+{"tool":"go_to","batch":3,"text":"les séances de la semaine dernière"}

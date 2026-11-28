@@ -192,9 +192,7 @@ def main():
 
     cases = router.load_test()
     test_texts = [c["text"] for c in cases]
-    rows, _, _ = router.load_training(
-        Path(os.environ.get("ROUTER_DATA", router.DATA)), {router.normalize(t) for t in test_texts}
-    )
+    rows, _, _ = router.load_training(Path(os.environ.get("ROUTER_DATA", router.DATA)), router.held_out(cases))
     if options.smoke:
         rows = router.smoke_sample(rows)
     labels = np.array([r["label"] for r in rows])
