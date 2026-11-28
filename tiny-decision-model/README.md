@@ -17,9 +17,10 @@ Musclog ships, offered the same tools on the same sentences:
 | 83, 3 tools         | 78 (4)                       | LFM2.5-VL-450M: 63 (16)              |
 | 160, 5 tools        | 154 (6)                      | LFM2.5-1.2B: 124 (21)                |
 
-With all ten tools it gets 231 of 249, and 95 of the 101 non-English ones although it was trained on
+With all ten tools it gets 232 of 249, and 96 of the 101 non-English ones although it was trained on
 English only. The [full report](training/results/REPORT.md) lists every mistake and where the training
-data confuses it.
+data confuses it. These are the numbers of the shipped, [trimmed encoder](#the-trimmed-encoder---trim);
+the [benchmark](training/results/BENCHMARK.md) compares it with the full one.
 
 **Limits:** the test sentences are few and typed, not real speech; the meal, day or food of a command is
 not part of these numbers; nothing here was measured on a phone.
@@ -30,9 +31,10 @@ not part of these numbers; nothing here was measured on a phone.
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `<tool>/<language>/*.jsonl`     | training sentences, one `{"text", "tool", "batch"}` per line, written by GPT and Gemini; `cant_determine/` is trained as `none` |
 | `merge-datasets.mjs`            | merges and de-duplicates the sentences of each tool into `<tool>/<language>.json` (not needed for training)                     |
-| `training/`                     | the training, publishing and model conversion scripts                                                                           |
+| `training/`                     | the training, benchmark, publishing and conversion scripts                                                                      |
 | `training/eval/`                | the test sentences (never trained on) and the language models' saved replies to them                                            |
 | `training/results/REPORT.md`    | the report of the shipped weights                                                                                               |
+| `training/results/BENCHMARK.md` | the full encoder against the trimmed one, written by `--benchmark`                                                              |
 | `training/vocabulary.tsv`       | the word pieces a trimmed encoder keeps (`--trim`, below); written by the first trimmed run and reused after that               |
 | `../data/voiceRouterHead.json`  | the shipped weights, written by training                                                                                        |
 | `../data/voiceRouterModel.json` | the encoder file the app downloads: where it is published, size and checksum                                                    |
@@ -42,8 +44,8 @@ not part of these numbers; nothing here was measured on a phone.
 Linux, with [`uv`](https://docs.astral.sh/uv/) and `curl`:
 
 ```bash
-tiny-decision-model/training/train.sh --smoke   # a small sample, to check the setup
-tiny-decision-model/training/train.sh           # everything
+tiny-decision-model/training/train.sh --trim --smoke   # a small sample, to check the setup
+tiny-decision-model/training/train.sh --trim           # everything, as shipped
 ```
 
 The first run downloads Python packages, the llama.cpp b10256 source and server, and the encoder, about
@@ -51,14 +53,14 @@ The first run downloads Python packages, the llama.cpp b10256 source and server,
 laptop CPU. It can be stopped and started again: finished downloads and embeddings are kept, and only new
 sentences are embedded.
 
-It converts the encoder to GGUF, checks the result against the original model, embeds every sentence, fits
-a logistic regression and writes the weights and the report. `--smoke` writes into the cache folder only.
+It converts the encoder to GGUF, trims it, checks the result against the original model, embeds every
+sentence, fits a logistic regression and writes the weights and the report. `--smoke` writes into the cache
+folder only.
 
-### A smaller encoder: `--trim`
+The shipped weights belong to the trimmed encoder. Without `--trim` the run trains on the full 132 MB file
+and writes that one's weights into `data/`.
 
-```bash
-tiny-decision-model/training/train.sh --trim    # everything, on a 53 MB encoder instead of 132 MB
-```
+### The trimmed encoder: `--trim`
 
 102 MB of the 132 MB file is the table of 250,037 word pieces for 100 languages. `--trim`
 (`training/trim.py`) keeps the 67,342 pieces the app's ten languages use and removes the rest. The kept
@@ -84,9 +86,27 @@ it, so retraining does not give phones a new encoder to download just because a 
 | `ROUTER_TRIM_WORDS`        | `20000` common words per language when `--trim` chooses (10,000 gives about 50 MB) |
 | `ROUTER_CHOOSE_VOCABULARY` | unset; `1` makes `--trim` choose again and replace `vocabulary.tsv`                |
 
+## Compare the two encoders
+
+```bash
+tiny-decision-model/training/train.sh --benchmark --smoke   # a small sample, to check the setup
+tiny-decision-model/training/train.sh --benchmark           # everything
+```
+
+It trains a router for the full file and one for the trimmed file and has both read the test sentences, the
+training sentences (always scored by weights that did not see them), misspelled test sentences and commands
+naming unusual foods in the app's ten languages. It also measures load time, memory and the time to read a
+sentence on this machine, so close other work first. It writes only
+[`training/results/BENCHMARK.md`](training/results/BENCHMARK.md), never `data/`. To try another
+vocabulary without replacing the shipped one:
+
+```bash
+ROUTER_CHOOSE_VOCABULARY=1 ROUTER_TRIM_WORDS=10000 tiny-decision-model/training/train.sh --benchmark
+```
+
 ## Add sentences
 
-Add lines to `<tool>/<language>/<any name>.jsonl` and train again. A new language only needs a folder. Do
+Add lines to `<tool>/<language>/<any name>.jsonl` and run `train.sh --trim` again. A new language only needs a folder. Do
 not copy sentences from `training/eval/` or the report's mistakes, or the scores stop meaning anything
 (exact copies of test sentences are left out automatically; rewordings are not).
 

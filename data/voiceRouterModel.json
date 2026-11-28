@@ -1,7 +1,7 @@
 {
   "repository": "",
   "revision": "",
-  "file": "multilingual-e5-small-q8_0.gguf",
-  "bytes": 132440512,
-  "sha256": "64e9d486b70249537ee391c10bed279e975284006fd574bb0aadd01392cf945f"
+  "file": "multilingual-e5-small-q8_0-trimmed.gguf",
+  "bytes": 52970624,
+  "sha256": "3e3d8f3010e92a6619b335d8880d1c4972fc431db54129a065d7829a28f83e1f"
 }

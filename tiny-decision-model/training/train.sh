@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Trains the voice command router. See ../README.md.   ./train.sh [--smoke] [--trim]
+# Trains the voice command router. See ../README.md.   ./train.sh [--smoke] [--trim] [--benchmark]
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
@@ -11,12 +11,17 @@ REVISION=614241f622f53c4eeff9890bdc4f31cfecc418b3
 
 SMOKE=()
 TRIM=0
+BENCHMARK=0
 for ARGUMENT in "$@"; do
   case "$ARGUMENT" in
     --smoke) SMOKE=(--smoke) ;;
     --trim) TRIM=1 ;;
+    --benchmark)
+      BENCHMARK=1
+      TRIM=1
+      ;;
     *)
-      printf 'Usage: %s [--smoke] [--trim]\n' "$0" >&2
+      printf 'Usage: %s [--smoke] [--trim] [--benchmark]\n' "$0" >&2
       exit 2
       ;;
   esac
@@ -126,6 +131,7 @@ if [[ ! -f "$GGUF" || "$(cat "$GGUF.from" 2> /dev/null || true)" != "$CONVERSION
 fi
 
 # 5. With --trim, keep only the word pieces of the app's languages (trim.py says why that changes nothing else).
+FULL="$GGUF"
 VOCABULARY_ARGS=()
 if ((TRIM)); then
   # OpenSubtitles word frequencies (FrequencyWords, CC BY-SA 4.0), only read to choose the pieces.
@@ -147,9 +153,9 @@ a61d6f2ede97c5daad5fb3907b72a228f0aff12668be6d24da590d20804fa611 pt_br
 LISTS
 
   # The committed choice is reused, so retraining does not give phones a new file to download.
-  # A smoke run never writes into the repository.
+  # A smoke run or a benchmark never writes into the repository.
   VOCABULARY="$HERE/vocabulary.tsv"
-  if [[ ${#SMOKE[@]} -gt 0 && (! -f "$VOCABULARY" || -n "${ROUTER_CHOOSE_VOCABULARY:-}") ]]; then
+  if [[ (${#SMOKE[@]} -gt 0 || $BENCHMARK -eq 1) && (! -f "$VOCABULARY" || -n "${ROUTER_CHOOSE_VOCABULARY:-}") ]]; then
     VOCABULARY="$WORK/smoke/vocabulary.tsv"
     mkdir -p "$WORK/smoke"
   fi
@@ -160,7 +166,10 @@ LISTS
     mv "$VOCABULARY.partial" "$VOCABULARY"
   fi
 
-  TRIMMED="$WORK/gguf/multilingual-e5-small-$OUTTYPE-trimmed.gguf"
+  # Another vocabulary than the repository's gets its own file, so publish.sh still finds the trained one.
+  NAME=trimmed
+  [[ "$VOCABULARY" == "$HERE/vocabulary.tsv" ]] || NAME=trimmed-candidate
+  TRIMMED="$WORK/gguf/multilingual-e5-small-$OUTTYPE-$NAME.gguf"
   TRIMMING="$CONVERSION $(sha256sum "$HERE/trim.py" "$VOCABULARY" | cut -d' ' -f1 | tr '\n' ' ')"
   if [[ ! -f "$TRIMMED" || "$(cat "$TRIMMED.from" 2> /dev/null || true)" != "$TRIMMING" ]]; then
     "$VENV/bin/python" "$HERE/trim.py" write "$SOURCE" --gguf "$GGUF" --tokenizer "$MODEL/tokenizer.json" \
@@ -171,7 +180,14 @@ LISTS
   VOCABULARY_ARGS=(--vocabulary "$VOCABULARY")
 fi
 
-# 6. Check, embed, train, export, report.
+# 6. With --benchmark, compare the full and the trimmed file and write only results/BENCHMARK.md.
+if ((BENCHMARK)); then
+  HF_HUB_OFFLINE=1 exec "$VENV/bin/python" "$HERE/benchmark.py" \
+    --server "$SERVER" --full "$FULL" --trimmed "$GGUF" --model "$MODEL" --work "$WORK" \
+    "${VOCABULARY_ARGS[@]}" "${SMOKE[@]}"
+fi
+
+# Otherwise check, embed, train, export, report.
 HF_HUB_OFFLINE=1 exec "$VENV/bin/python" "$HERE/router.py" \
   --server "$SERVER" --gguf "$GGUF" --model "$MODEL" --revision "$REVISION" --work "$WORK" \
   "${VOCABULARY_ARGS[@]}" "${SMOKE[@]}"

@@ -37,6 +37,8 @@ STRENGTH = 10.0  # LogisticRegression's C.
 THRESHOLDS = (0.0, 0.5, 0.8)
 BATCH = 128
 CHUNK = 2048  # sentences per cache file: what an interrupted run can lose.
+# How llama-server batches: wide, to embed thousands of sentences.
+BATCHING = ("-c", "4096", "-b", "4096", "-ub", "4096", "-np", "8")
 # Questions the older cases mark "nothing", written before ask_coach existed.
 ALSO_COACH = {
     "How much do I weigh?",
@@ -113,8 +115,28 @@ def load_training(data_dir, excluded):
     return list(found.values()), clashes, counts
 
 
+def default_threads():
+    return int(os.environ.get("ROUTER_THREADS", 0)) or min(8, max(1, (os.cpu_count() or 2) // 2))
+
+
+def server_build(binary):
+    version = subprocess.run(
+        [str(binary), "--version"],
+        capture_output=True,
+        text=True,
+        env={**os.environ, "LD_LIBRARY_PATH": str(binary.parent)},
+    )
+    return next((line for line in (version.stdout + version.stderr).splitlines() if "version" in line), "unknown")
+
+
+def embedding_cache(work, digest, build):
+    # The model file and the build name the cache: other ones would give other numbers.
+    return work / "cache" / hashlib.sha256(f"{digest} {build}".encode()).hexdigest()[:16]
+
+
 @contextlib.contextmanager
-def llama_server(binary, gguf, threads, log_path):
+def llama_server(binary, gguf, threads, log_path, flags=BATCHING, poll=0.5):
+    """A llama-server on `gguf`. Yields a function that posts to it, whose `pid` is the server's."""
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         port = probe.getsockname()[1]
@@ -122,7 +144,7 @@ def llama_server(binary, gguf, threads, log_path):
     environment = {k: v for k, v in os.environ.items() if not k.startswith("LLAMA_")}
     environment["LD_LIBRARY_PATH"] = str(binary.parent)
     command = [str(binary), "-m", str(gguf), "--embedding", "--pooling", "mean", "-t", str(threads)]
-    command += ["-c", "4096", "-b", "4096", "-ub", "4096", "-np", "8", "--host", "127.0.0.1", "--port", str(port)]
+    command += [*flags, "--host", "127.0.0.1", "--port", str(port)]
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
     def post(path, body):
@@ -135,16 +157,18 @@ def llama_server(binary, gguf, threads, log_path):
     with open(log_path, "w") as log:
         process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT, env=environment)
         try:
-            for _ in range(240):
+            deadline = time.monotonic() + 120
+            while True:
                 if process.poll() is not None:
                     sys.exit(f"llama-server stopped; see {log_path}")
                 try:
                     opener.open(f"http://127.0.0.1:{port}/health", timeout=2).close()
                     break
                 except OSError:
-                    time.sleep(0.5)
-            else:
-                sys.exit(f"llama-server did not become ready; see {log_path}")
+                    if time.monotonic() > deadline:
+                        sys.exit(f"llama-server did not become ready; see {log_path}")
+                    time.sleep(poll)
+            post.pid = process.pid
             yield post
         finally:
             process.terminate()
@@ -336,12 +360,25 @@ def all_tools(cases, probabilities, classes):
     return lines
 
 
-def unseen_batch(rows, x, labels):
-    """Trains without each tool's last batch and tests on it: where the data confuses the router."""
+def last_batch(rows):
+    """Marks each tool's highest batch, for the tools that have more than one."""
     batches = collections.defaultdict(set)
     for row in rows:
         batches[row["label"]].add(row["batch"])
-    held = np.array([len(batches[r["label"]]) > 1 and r["batch"] == max(batches[r["label"]]) for r in rows])
+    return np.array([len(batches[r["label"]]) > 1 and r["batch"] == max(batches[r["label"]]) for r in rows])
+
+
+def smoke_sample(rows):
+    """About 60 sentences a tool, spread over its files."""
+    grouped = collections.defaultdict(list)
+    for row in rows:
+        grouped[row["label"]].append(row)
+    return [r for group in grouped.values() for r in group[:: max(1, len(group) // 60)][:60]]
+
+
+def unseen_batch(rows, x, labels):
+    """Trains without each tool's last batch and tests on it: where the data confuses the router."""
+    held = last_batch(rows)
     if not held.any() or len(set(labels[~held])) < len(set(labels)):
         return ["", "## Unseen batch", "", "Skipped: every tool needs at least two batches."]
     predicted = fit(x[~held], labels[~held]).predict(x[held])
@@ -418,7 +455,7 @@ def main():
     options = parser.parse_args()
 
     data_dir = Path(os.environ.get("ROUTER_DATA", DATA))
-    threads = int(os.environ.get("ROUTER_THREADS", 0)) or min(8, max(1, (os.cpu_count() or 2) // 2))
+    threads = default_threads()
     results = options.work / "smoke" if options.smoke else HERE / "results"
     results.mkdir(parents=True, exist_ok=True)
 
@@ -432,21 +469,12 @@ def main():
     cases = load_test()
     rows, clashes, counts = load_training(data_dir, {normalize(c["text"]) for c in cases})
     if options.smoke:
-        grouped = collections.defaultdict(list)
-        for row in rows:
-            grouped[row["label"]].append(row)
-        rows = [r for group in grouped.values() for r in group[:: max(1, len(group) // 60)][:60]]
+        rows = smoke_sample(rows)
     labels = np.array([r["label"] for r in rows])
     print(f"{len(rows)} training sentences, {len(cases)} test sentences", flush=True)
 
     digest = hashlib.sha256(options.gguf.read_bytes()).hexdigest()
-    version = subprocess.run(
-        [str(options.server), "--version"],
-        capture_output=True,
-        text=True,
-        env={**os.environ, "LD_LIBRARY_PATH": str(options.server.parent)},
-    )
-    build = next((line for line in (version.stdout + version.stderr).splitlines() if "version" in line), "unknown")
+    build = server_build(options.server)
     if "10256" not in build:
         print(f"Warning: expected llama.cpp b10256, got: {build}", file=sys.stderr)
 
@@ -462,9 +490,7 @@ def main():
         ]
         for check in checks:
             print(f"  {check}")
-        # The build and file name the cache: other ones would give other numbers.
-        cache = options.work / "cache" / hashlib.sha256(f"{digest} {build}".encode()).hexdigest()[:16]
-        x = embed_cached(post, [r["text"] for r in rows], cache)
+        x = embed_cached(post, [r["text"] for r in rows], embedding_cache(options.work, digest, build))
         x_test = embed(post, [c["text"] for c in cases])
         reference = embed(post, [REFERENCE])[0]
 
