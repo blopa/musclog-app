@@ -1,8 +1,8 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useSnackbar } from '@/context/SnackbarContext';
 import { SETTINGS } from '@/constants/settingDefinitions';
+import { useSnackbar } from '@/context/SnackbarContext';
 import { SettingsService } from '@/database/services/SettingsService';
 import { isCloudAiBlockedForAge } from '@/services/aiAccess';
 import { recordAiConsent } from '@/services/aiConsentRecord';

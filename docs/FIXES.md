@@ -1808,3 +1808,18 @@ requests only. The rendered prompt is byte for byte the same; only the parser ll
 changes (27 of 37 sentences right on b10256). When llama.rn or the pinned model changes, replay a
 tool request with the real model file on the bundled llama.cpp build, and drop the override once the
 template is recognised without it.
+
+## Dependency versions held back (2026-11-28)
+
+A major-version bump (`npm run bump-any`) broke the type check, the Expo config and the Jest suite.
+These packages are pinned back until someone does the work their new major needs. The same command
+takes them again, so check this list after running it.
+
+| Package                      | Kept at   | Why the next major does not work here                                                                                                                                                                                                                |
+| ---------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `react-native-vision-camera` | `4.7.3`   | 5.x is a rewrite on a new API: no `useCameraFormat`, `useCodeScanner` or `app.plugin.js` (prebuild fails with a `PluginError`). Migrating means rewriting every camera surface and re-verifying shutter latency and device choice on release builds. |
+| `@react-native-ai/apple`     | `~0.12.0` | 0.13 implements AI SDK 7 (provider spec `v4`) and drops `apple.isAvailable()`; `ai` is on 6. Move both together and test on an iPhone.                                                                                                               |
+| `victory-native`             | `42.0.1`  | 43 imports the renamed `react-native-skia` package, so npm installed a second Skia beside `@shopify/react-native-skia` 2.14.0, the version Expo SDK 58 expects. No type error shows this.                                                            |
+| `convert`                    | `^7.0.2`  | 8 exports no `require` condition, so Jest cannot resolve it.                                                                                                                                                                                         |
+| `pdfkit`                     | `^0.20.2` | 0.21 depends on the ES-module-only `fontkit` 3, which Jest cannot load (on Node 26 either). The generators report this as "pdfkit is not installed".                                                                                                 |
+| `jest-environment-jsdom`     | `^29.7.0` | 30 makes `window` non-configurable and `@react-native/jest-preset` redefines it: `Cannot redefine property: window` in every `@jest-environment jsdom` suite of the `node` project.                                                                  |

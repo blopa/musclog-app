@@ -24,9 +24,9 @@ import {
   type FoodDetailsNutritionSectionMode,
   FoodNutritionSectionCard,
 } from '@/components/cards/FoodNutritionSectionCard';
-import { FoodSourceCredit } from '@/components/FoodSourceCredit';
 import { MealIngredient } from '@/components/cards/MealNutritionHighlightCard';
 import { FilterTabs } from '@/components/FilterTabs';
+import { FoodSourceCredit } from '@/components/FoodSourceCredit';
 import { MacroInput } from '@/components/MacroInput';
 import {
   micronutrientFormStringsFromMicros,

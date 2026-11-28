@@ -24,8 +24,8 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { usePremium } from '@/hooks/usePremium';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
-import { MINIMUM_CLOUD_AI_AGE } from '@/utils/ageGate';
 import type { Theme } from '@/theme';
+import { MINIMUM_CLOUD_AI_AGE } from '@/utils/ageGate';
 import { AI_ACCURACY_CONSENT_KEY, withAiAccuracyConsent } from '@/utils/aiConsent';
 import {
   busyLineFor,

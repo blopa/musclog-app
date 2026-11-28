@@ -9,8 +9,8 @@ import {
   normalizeAnswers,
   type OnboardingAnswersDraft,
 } from '@/utils/aiOnboarding/contract';
-import type { StructuredDialect } from '@/utils/structuredDialect';
 import { isRecord } from '@/utils/isRecord';
+import type { StructuredDialect } from '@/utils/structuredDialect';
 
 /**
  * The shape of one assistant turn: what to say, what the person just told it, what it is asking

@@ -50,6 +50,7 @@ export default function SettingsScreen() {
       router.setParams({ openAi: undefined });
     }
   };
+
   const [isAIBehaviorVisible, setAIBehaviorVisible] = useState(false);
   const [isCycleSettingsVisible, setCycleSettingsVisible] = useState(false);
   const [isBasicSettingsVisible, setBasicSettingsVisible] = useState(false);

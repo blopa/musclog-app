@@ -54,7 +54,7 @@ for (const tool of selectedTool ? [selectedTool] : availableTools) {
       total += entries.length;
       for (const entry of entries) {
         const key = normalize(entry.text);
-        if (!seen.has(key)) seen.set(key, entry);
+        if (!seen.has(key)) {seen.set(key, entry);}
       }
     }
 

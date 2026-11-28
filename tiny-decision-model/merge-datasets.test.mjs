@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 
 const script = fileURLToPath(new URL('./merge-datasets.mjs', import.meta.url));
 
@@ -23,8 +23,9 @@ function fixture(t) {
   })) {
     fs.mkdirSync(path.join(root, dir), { recursive: true });
     for (const [name, contents] of Object.entries(files))
-      fs.writeFileSync(path.join(root, dir, name), contents);
+      {fs.writeFileSync(path.join(root, dir, name), contents);}
   }
+
   fs.mkdirSync(path.join(root, 'empty'));
   // Code beside the datasets, not a tool: merge-datasets must skip the 'training' folder.
   fs.mkdirSync(path.join(root, 'training/eval'), { recursive: true });
