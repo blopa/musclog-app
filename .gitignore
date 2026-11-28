@@ -141,3 +141,6 @@ assets/avatars/index.html
 
 # Link-preview images, drawn by scripts/generate-seo-images.js on every web start and build
 public/images/seo/
+
+# Merged decision model datasets (generated from language JSONL files)
+tiny-decision-model/*/*.json
