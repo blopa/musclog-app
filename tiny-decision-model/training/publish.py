@@ -21,7 +21,7 @@ LINKS = APP / "constants" / "projectLinks.json"
 
 
 def trimming(file):
-    """What the card says about a vocabulary trimmed by trim.py (train.sh --trim), or nothing."""
+    """What the card says about a vocabulary trimmed by trim.py, or nothing (train.sh --full)."""
     if not file.endswith("-trimmed.gguf"):
         return ""
     sys.path.insert(0, str(HERE))

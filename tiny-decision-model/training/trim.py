@@ -1,4 +1,4 @@
-"""Shrinks the router's encoder to the word pieces Musclog's languages use. Run it through train.sh --trim.
+"""Shrinks the router's encoder to the word pieces Musclog's languages use. train.sh runs it.
 
 multilingual-e5-small reads 100 languages through one table of 250,037 word pieces, and that table is
 102 MB of the 132 MB GGUF. The app speaks ten languages in two scripts. This keeps the pieces that the
@@ -171,7 +171,7 @@ def choose(options):
     estimate = 23.6e6 + len(kept) * 435  # transformer and positions, then a Q8_0 row plus its tokenizer entry
     lines = [
         f"{HEADER}Word pieces of multilingual-e5-small that the trimmed encoder keeps. Written by trim.py choose;",
-        f"{HEADER}train.sh --trim reuses this file. Delete it, or set ROUTER_CHOOSE_VOCABULARY=1, to choose again.",
+        f"{HEADER}train.sh reuses this file. Delete it, or set ROUTER_CHOOSE_VOCABULARY=1, to choose again.",
         f"{HEADER}Kept {len(kept)} of {total} (a q8_0 file of about {estimate / 1e6:.0f} MB). Each source alone:",
         *[f"{HEADER}  {name}: {len(ids)}" for name, ids in sources.items()],
         f"{HEADER}Words {options.per_language + 1} to {options.per_language + HELD_OUT} of each list that keep "

@@ -1,5 +1,6 @@
 import voiceRouterModel from '@/data/voiceRouterModel.json';
 import { VOICE_ROUTER_MODEL } from '@/constants/localModels';
+import { isPublishedModel } from '@/utils/localModels/install';
 import { VOICE_ROUTER_HEAD } from '@/utils/voiceCommand/router';
 import { VOICE_ACTION_TOOLS } from '@/utils/voiceCommand/types';
 
@@ -43,6 +44,11 @@ describe('data/voiceRouterModel.json', () => {
     expect(
       voiceRouterModel.revision === '' || /^[0-9a-f]{40}$/.test(voiceRouterModel.revision)
     ).toBe(true);
+  });
+
+  // A retrained encoder empties the record until `publish.sh` runs: such a build offers no download.
+  it('is published, so builds offer the download', () => {
+    expect(isPublishedModel(VOICE_ROUTER_MODEL)).toBe(true);
   });
 
   it('has a repository exactly when it has a revision, containing a slash', () => {

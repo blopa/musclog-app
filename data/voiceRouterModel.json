@@ -1,6 +1,6 @@
 {
-  "repository": "",
-  "revision": "",
+  "repository": "Jubinganga/musclog-voice-router",
+  "revision": "6d0851444f9cd8f3d21d75c5a33dfd2ba2ddbdab",
   "file": "multilingual-e5-small-q8_0-trimmed.gguf",
   "bytes": 52970624,
   "sha256": "3e3d8f3010e92a6619b335d8880d1c4972fc431db54129a065d7829a28f83e1f"

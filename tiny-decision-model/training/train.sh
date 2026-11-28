@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Trains the voice command router. See ../README.md.   ./train.sh [--smoke] [--trim] [--benchmark]
+# Trains the voice command router. See ../README.md.   ./train.sh [--smoke] [--full | --benchmark]
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
@@ -9,23 +9,24 @@ OUTTYPE="${ROUTER_OUTTYPE:-q8_0}"
 BUILD=b10256 # the llama.cpp build inside llama.rn 0.12.9
 REVISION=614241f622f53c4eeff9890bdc4f31cfecc418b3
 
+usage() {
+  printf 'Usage: %s [--smoke] [--full | --benchmark]\n' "$0" >&2
+  exit 2
+}
+
 SMOKE=()
-TRIM=0
+TRIM=1 # the app downloads the trimmed encoder; --full trains on the whole one instead
 BENCHMARK=0
 for ARGUMENT in "$@"; do
   case "$ARGUMENT" in
     --smoke) SMOKE=(--smoke) ;;
-    --trim) TRIM=1 ;;
-    --benchmark)
-      BENCHMARK=1
-      TRIM=1
-      ;;
-    *)
-      printf 'Usage: %s [--smoke] [--trim] [--benchmark]\n' "$0" >&2
-      exit 2
-      ;;
+    --full) TRIM=0 ;;
+    --benchmark) BENCHMARK=1 ;;
+    *) usage ;;
   esac
 done
+# The benchmark compares the two files, so it always needs the trimmed one.
+((TRIM || !BENCHMARK)) || usage
 
 for BATTERY in /sys/class/power_supply/BAT*; do
   if [[ -r "$BATTERY/capacity" ]]; then
@@ -130,7 +131,7 @@ if [[ ! -f "$GGUF" || "$(cat "$GGUF.from" 2> /dev/null || true)" != "$CONVERSION
   echo "$CONVERSION" > "$GGUF.from"
 fi
 
-# 5. With --trim, keep only the word pieces of the app's languages (trim.py says why that changes nothing else).
+# 5. Unless --full, keep only the word pieces of the app's languages (trim.py says why that changes nothing else).
 FULL="$GGUF"
 VOCABULARY_ARGS=()
 if ((TRIM)); then

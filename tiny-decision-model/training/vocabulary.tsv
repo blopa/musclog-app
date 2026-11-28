@@ -1,5 +1,5 @@
 # Word pieces of multilingual-e5-small that the trimmed encoder keeps. Written by trim.py choose;
-# train.sh --trim reuses this file. Delete it, or set ROUTER_CHOOSE_VOCABULARY=1, to choose again.
+# train.sh reuses this file. Delete it, or set ROUTER_CHOOSE_VOCABULARY=1, to choose again.
 # Kept 67342 of 250002 (a q8_0 file of about 53 MB). Each source alone:
 #   special tokens and the query prefix: 9
 #   numbers, punctuation, Latin and Cyrillic letters: 4539

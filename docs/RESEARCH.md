@@ -830,8 +830,9 @@ Notes that explain the choices:
 ### Voice router: a classifier instead of the language model (2026-11-28)
 
 Choosing the voice tool is classification, so a linear layer over a small sentence encoder
-(`intfloat/multilingual-e5-small`, MIT, GGUF q8_0, 132 MB) was trained on 44,140 English sentences
-written by GPT and Gemini (`tiny-decision-model/`, which holds the data, the scripts and the full report).
+(`intfloat/multilingual-e5-small`, MIT, GGUF q8_0, cut from 132 MB to 53 MB, below) was trained on 44,140
+English sentences written by GPT and Gemini (`tiny-decision-model/`, which holds the data, the scripts and
+the full report). The numbers are the shipped weights' on that trimmed file.
 Embeddings come from llama.cpp b10256, the build inside llama.rn 0.12.9, on a desktop CPU. Tool choice
 only, against the saved replies of the payloads the app ships, with the same tools offered:
 
@@ -840,29 +841,54 @@ only, against the saved replies of the payloads the app ships, with the same too
 | 83, 3 tools         | 78 (4)                       | LFM2.5-VL-450M 63 (16)             |
 | 160, 5 tools        | 154 (6)                      | LFM2.5-1.2B 124 (21)               |
 
-- **All ten tools:** 231 of 249 right; non-English 95 of 101 from English-only training.
+- **All ten tools:** 232 of 249 right; non-English 96 of 101 from English-only training.
 - **Held out:** trained without each tool's last batch, it got 83% of those 4,268 sentences. The largest
   confusion is the data's own: single foods "a bowl of ..." filed under `search_food` against `log_meal`.
 - **What it misses:** acting on statements ("I already logged a 5 km run"), non-English "open/start" read
   as `go_to`, and that meal boundary.
-- **No confidence cut-off:** 0.5 changed almost nothing; 0.8 cut wrong actions from 18 to 8 and sent 20
+- **No confidence cut-off:** 0.5 changed almost nothing; 0.8 cut wrong actions from 17 to 8 and sent 19
   commands to the picker.
 - **Rejected:** letter and word n-grams (93% in English, 48% in other languages); training an LLM (the data
   has no argument values); the community GGUF conversions (see `docs/FIXES.md`).
 - **Not measured:** any phone (speed, memory, llama.rn's output), real speech recognition output, and the
   whole command end to end, arguments included. The test sentences are written and few.
-- **A trimmed encoder (`train.sh --trim`, 2026-11-28):** 102 MB of the 132 MB file is XLM-R's table of
+- **A trimmed encoder (`training/trim.py`, the default since 2026-11-28):** 102 MB of the 132 MB file is XLM-R's table of
   250,037 word pieces for 100 languages; the transformer is 22.8 MB. Keeping the pieces that the app's
   copy, exercises, foods and programmes use, plus the 20,000 most common OpenSubtitles words of each app
   language (FrequencyWords, with capitalized forms) and every number, punctuation and Latin or Cyrillic
   letter piece, keeps 67,342 pieces and gives a 53.0 MB q8_0 file. On llama.cpp b10256 all 249 test
   sentences tokenized identically and gave bit-identical vectors. Of the next 5,000 words of each list
-  (not used to choose), 94.5% (Russian) to 98.3% (French) keep their split. 11 of 749 checked sentences
+  (not used to choose), 94.5% (Russian) to 98.3% (French) keep their split. 13 of 749 checked sentences
   (misspellings, rare words) split differently. Other choices measured on the test sentences: app text
   alone about 40,600 pieces and 198 of 249 identical; app text and word lists without the number pieces
   lost weigh-ins such as "I weighed 181 pounds yesterday"; 10,000 words a language about 50 MB and 246
-  of 249; leaving out the UI copy 243 of 249. The router retrained on the trimmed file has not been
-  compared with the shipped one yet.
+  of 249; leaving out the UI copy 243 of 249.
+- **Trimmed against full (`train.sh --benchmark`, 2026-11-28):** each file with weights trained on its own
+  embeddings. No measurable loss, so the trimmed one ships. All the tables are in
+  `tiny-decision-model/training/results/BENCHMARK.md`.
+
+| Sentences                                                 | Count  | Full right | Trimmed right |
+| --------------------------------------------------------- | ------ | ---------- | ------------- |
+| Test sentences                                            | 249    | 231        | 232           |
+| Training sentences, 5 splits, each scored unseen          | 44,140 | 96.09%     | 96.08%        |
+| Each tool's last batch, held out                          | 4,268  | 83.06%     | 83.15%        |
+| Misspelled test sentences                                 | 4,260  | 85.94%     | 85.89%        |
+| Unusual food names, ten languages                         | 1,380  | 93.33%     | 93.19%        |
+| Those needing a removed piece (splits, misspelled, foods) | 1,157  | 92.65%     | 92.22%        |
+
+- **How sure:** over the 44,140 the difference is within -0.06 to +0.05 points (95%); over the sentences that
+  need a removed piece it is -0.43 (-1.43 to +0.57). Those are 1.9% of the training sentences, 6.1% of the
+  misspelled ones and 4.3% of the food name ones. All five food name losses are "Okonomiyaki" commands the
+  full router was unsure of too (0.43 to 0.57). None of the 249 test sentences needs a removed piece, so
+  their small difference is the retrained weights. Read one at a time, 4,452 of 4,452 sentences with every
+  piece kept gave bit-identical vectors.
+- **Speed and memory (desktop llama-server, 4 threads, load average 14 to 26 from other work):** start to
+  ready 1.09 s against 0.23 s, memory 309 MB against 110 MB, one sentence about 4 ms with either. The app
+  loads the encoder for every voice command, so the load time is the part a person would feel; not measured
+  on a phone.
+- **Turkish is weak with both:** 60% on the benchmark's Turkish food sentences against 92% or more in the
+  other nine languages, and about two in three "X ara" ("search X") commands were read as nothing. The
+  training sentences are English only; no native speaker checked the benchmark's sentences.
 
 ### Voice commands on the downloaded model (2026-11-26)
 
