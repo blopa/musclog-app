@@ -191,22 +191,35 @@ def embed_cached(post, texts, cache):
     return np.stack([known[k] for k in keys])
 
 
-def check_tokenizer(post, model_dir, texts):
+def check_tokenizer(post, model_dir, texts, kept=None):
+    """With a trimmed vocabulary (`kept`, the original id of each new id), a sentence whose original
+    pieces were all kept must still split exactly as before; the others are counted, not failed."""
     reference = Tokenizer.from_file(str(model_dir / "tokenizer.json"))
-    wrong = [
-        t
-        for t in texts
-        if post("/tokenize", {"content": PREFIX + t, "add_special": True})["tokens"]
-        != reference.encode(PREFIX + t).ids
-    ]
-    if len(wrong) > len(texts) / 100:
+    kept_set = set(kept or ())
+    wrong, resplit = [], []
+    for text in texts:
+        tokens = post("/tokenize", {"content": PREFIX + text, "add_special": True})["tokens"]
+        if kept:
+            tokens = [kept[t] for t in tokens]
+        original = reference.encode(PREFIX + text).ids
+        if kept and not kept_set.issuperset(original):
+            resplit.append(text)
+        elif tokens != original:
+            wrong.append(text)
+    checked = len(texts) - len(resplit)
+    if len(wrong) > checked / 100:
         sys.exit(
-            f"The converted tokenizer differs on {len(wrong)} of {len(texts)} sentences, such as "
+            f"The converted tokenizer differs on {len(wrong)} of {checked} sentences, such as "
             f"{wrong[:3]}. Do not train on this file."
         )
-    return f"{len(texts) - len(wrong)} of {len(texts)} sentences tokenize exactly as the original model" + (
+    summary = f"{checked - len(wrong)} of {len(texts)} sentences tokenize exactly as the original model" + (
         f" (different: {wrong[:5]})" if wrong else ""
     )
+    if kept:
+        summary += f"; {len(resplit)} use a word piece the trimmed vocabulary dropped" + (
+            f", such as {resplit[:5]}" if resplit else ""
+        )
+    return summary
 
 
 def check_model(post, model_dir, texts):
@@ -400,6 +413,7 @@ def main():
     for name in ("server", "gguf", "model", "work"):
         parser.add_argument(f"--{name}", type=Path, required=True)
     parser.add_argument("--revision", required=True)
+    parser.add_argument("--vocabulary", type=Path, help="trim.py's vocabulary.tsv, when the encoder is trimmed")
     parser.add_argument("--smoke", action="store_true", help="train on a small sample, to test the pipeline")
     options = parser.parse_args()
 
@@ -407,6 +421,13 @@ def main():
     threads = int(os.environ.get("ROUTER_THREADS", 0)) or min(8, max(1, (os.cpu_count() or 2) // 2))
     results = options.work / "smoke" if options.smoke else HERE / "results"
     results.mkdir(parents=True, exist_ok=True)
+
+    kept = None
+    if options.vocabulary:
+        sys.path.insert(0, str(HERE))
+        from trim import read_vocabulary
+
+        kept, _ = read_vocabulary(options.vocabulary)
 
     cases = load_test()
     rows, clashes, counts = load_training(data_dir, {normalize(c["text"]) for c in cases})
@@ -435,7 +456,10 @@ def main():
             group = [r["text"] for r in rows if r["language"] == language]
             sample += group[:: max(1, len(group) // 500)][:500]
         print("Checking the converted model", flush=True)
-        checks = [check_tokenizer(post, options.model, sample), check_model(post, options.model, [c["text"] for c in cases])]
+        checks = [
+            check_tokenizer(post, options.model, sample, kept),
+            check_model(post, options.model, [c["text"] for c in cases]),
+        ]
         for check in checks:
             print(f"  {check}")
         # The build and file name the cache: other ones would give other numbers.
@@ -485,6 +509,11 @@ def main():
         f"- Sentences filed under two tools, left out: {len(clashes)}"
         + (": " + "; ".join(f"'{k}' ({', '.join(v)})" for k, v in list(clashes.items())[:20]) if clashes else "")
         + ".",
+        *(
+            [f"- Vocabulary trimmed to the app's languages: {len(kept)} word pieces kept (`vocabulary.tsv`)."]
+            if kept
+            else []
+        ),
         *[f"- Check: {check}." for check in checks],
         "",
     ]

@@ -851,6 +851,18 @@ only, against the saved replies of the payloads the app ships, with the same too
   has no argument values); the community GGUF conversions (see `docs/FIXES.md`).
 - **Not measured:** any phone (speed, memory, llama.rn's output), real speech recognition output, and the
   whole command end to end, arguments included. The test sentences are written and few.
+- **A trimmed encoder (`train.sh --trim`, 2026-11-28):** 102 MB of the 132 MB file is XLM-R's table of
+  250,037 word pieces for 100 languages; the transformer is 22.8 MB. Keeping the pieces that the app's
+  copy, exercises, foods and programmes use, plus the 20,000 most common OpenSubtitles words of each app
+  language (FrequencyWords, with capitalized forms) and every number, punctuation and Latin or Cyrillic
+  letter piece, keeps 67,342 pieces and gives a 53.0 MB q8_0 file. On llama.cpp b10256 all 249 test
+  sentences tokenized identically and gave bit-identical vectors. Of the next 5,000 words of each list
+  (not used to choose), 94.5% (Russian) to 98.3% (French) keep their split. 11 of 749 checked sentences
+  (misspellings, rare words) split differently. Other choices measured on the test sentences: app text
+  alone about 40,600 pieces and 198 of 249 identical; app text and word lists without the number pieces
+  lost weigh-ins such as "I weighed 181 pounds yesterday"; 10,000 words a language about 50 MB and 246
+  of 249; leaving out the UI copy 243 of 249. The router retrained on the trimmed file has not been
+  compared with the shipped one yet.
 
 ### Voice commands on the downloaded model (2026-11-26)
 

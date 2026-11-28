@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Trains the voice command router. See ../README.md.   ./train.sh [--smoke]
+# Trains the voice command router. See ../README.md.   ./train.sh [--smoke] [--trim]
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
@@ -10,14 +10,17 @@ BUILD=b10256 # the llama.cpp build inside llama.rn 0.12.9
 REVISION=614241f622f53c4eeff9890bdc4f31cfecc418b3
 
 SMOKE=()
-case "${1:-}" in
-  "") ;;
-  --smoke) SMOKE=(--smoke) ;;
-  *)
-    printf 'Usage: %s [--smoke]\n' "$0" >&2
-    exit 2
-    ;;
-esac
+TRIM=0
+for ARGUMENT in "$@"; do
+  case "$ARGUMENT" in
+    --smoke) SMOKE=(--smoke) ;;
+    --trim) TRIM=1 ;;
+    *)
+      printf 'Usage: %s [--smoke] [--trim]\n' "$0" >&2
+      exit 2
+      ;;
+  esac
+done
 
 for BATTERY in /sys/class/power_supply/BAT*; do
   if [[ -r "$BATTERY/capacity" ]]; then
@@ -122,6 +125,53 @@ if [[ ! -f "$GGUF" || "$(cat "$GGUF.from" 2> /dev/null || true)" != "$CONVERSION
   echo "$CONVERSION" > "$GGUF.from"
 fi
 
-# 5. Check, embed, train, export, report.
+# 5. With --trim, keep only the word pieces of the app's languages (trim.py says why that changes nothing else).
+VOCABULARY_ARGS=()
+if ((TRIM)); then
+  # OpenSubtitles word frequencies (FrequencyWords, CC BY-SA 4.0), only read to choose the pieces.
+  WORDS="$WORK/downloads/words"
+  while read -r SUM LANGUAGE; do
+    fetch "https://raw.githubusercontent.com/hermitdave/FrequencyWords/525f9b560de45753a5ea01069454e72e9aa541c6/content/2018/$LANGUAGE/${LANGUAGE}_50k.txt" \
+      "$WORDS/${LANGUAGE}_50k.txt" "$SUM"
+  done << 'LISTS'
+d9e50546fd7e8b6fe6542a2b33c51d1331092b2a3916ec09f80d97856068705b de
+5351ff405b1126ef555791dd4d9798a48e3e9a501a9fc481a9da957752cfb458 en
+dcff3ad4316192f4dc4ff7d26e637c6ff314ef1ca0f3f720c5649018a71056c0 es
+f81f7c570b6433764da99aa30f4dfb08d81c5926301377b709af23a13b1f9596 fr
+bb96cdcb56d28342c1e909db6b2525448b7767136b7e86a2ccc649a1be66fc19 it
+099bd0c27b514d54284360ad9ce2b4ef7b6903b22e848b67ab10f6aa2adb4baa nl
+50bf8d30d1ed4f5cedceb3e40e74d793ec6bec0f16d9f3dd0a2c9e313402e10f pl
+a61d6f2ede97c5daad5fb3907b72a228f0aff12668be6d24da590d20804fa611 pt_br
+6095f507cc167488ec66ada5a85ac50433503a08ad24a07c6eabdf54352c4e7f ru
+480192844e7fdfe9591bbf0b9cfbb96ed5751cfbba7024fd45d8cb7508e07d5c tr
+LISTS
+
+  # The committed choice is reused, so retraining does not give phones a new file to download.
+  # A smoke run never writes into the repository.
+  VOCABULARY="$HERE/vocabulary.tsv"
+  if [[ ${#SMOKE[@]} -gt 0 && (! -f "$VOCABULARY" || -n "${ROUTER_CHOOSE_VOCABULARY:-}") ]]; then
+    VOCABULARY="$WORK/smoke/vocabulary.tsv"
+    mkdir -p "$WORK/smoke"
+  fi
+  if [[ ! -f "$VOCABULARY" || -n "${ROUTER_CHOOSE_VOCABULARY:-}" ]]; then
+    echo 'Choosing the word pieces to keep'
+    "$VENV/bin/python" "$HERE/trim.py" choose --tokenizer "$MODEL/tokenizer.json" --words "$WORDS" \
+      --per-language "${ROUTER_TRIM_WORDS:-20000}" --out "$VOCABULARY.partial"
+    mv "$VOCABULARY.partial" "$VOCABULARY"
+  fi
+
+  TRIMMED="$WORK/gguf/multilingual-e5-small-$OUTTYPE-trimmed.gguf"
+  TRIMMING="$CONVERSION $(sha256sum "$HERE/trim.py" "$VOCABULARY" | cut -d' ' -f1 | tr '\n' ' ')"
+  if [[ ! -f "$TRIMMED" || "$(cat "$TRIMMED.from" 2> /dev/null || true)" != "$TRIMMING" ]]; then
+    "$VENV/bin/python" "$HERE/trim.py" write "$SOURCE" --gguf "$GGUF" --tokenizer "$MODEL/tokenizer.json" \
+      --vocabulary "$VOCABULARY" --out "$TRIMMED"
+    echo "$TRIMMING" > "$TRIMMED.from"
+  fi
+  GGUF="$TRIMMED"
+  VOCABULARY_ARGS=(--vocabulary "$VOCABULARY")
+fi
+
+# 6. Check, embed, train, export, report.
 HF_HUB_OFFLINE=1 exec "$VENV/bin/python" "$HERE/router.py" \
-  --server "$SERVER" --gguf "$GGUF" --model "$MODEL" --revision "$REVISION" --work "$WORK" "${SMOKE[@]}"
+  --server "$SERVER" --gguf "$GGUF" --model "$MODEL" --revision "$REVISION" --work "$WORK" \
+  "${VOCABULARY_ARGS[@]}" "${SMOKE[@]}"

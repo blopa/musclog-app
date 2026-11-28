@@ -20,7 +20,26 @@ MODEL_RECORD = APP / "data" / "voiceRouterModel.json"
 LINKS = APP / "constants" / "projectLinks.json"
 
 
+def trimming(file):
+    """What the card says about a vocabulary trimmed by trim.py (train.sh --trim), or nothing."""
+    if not file.endswith("-trimmed.gguf"):
+        return ""
+    sys.path.insert(0, str(HERE))
+    from trim import read_vocabulary
+
+    kept, _ = read_vocabulary(HERE / "vocabulary.tsv")
+    return f"""
+The vocabulary is cut to the ten languages Musclog speaks (English, Spanish, Portuguese, Dutch,
+Russian, German, French, Italian, Polish and Turkish): {len(kept):,} of the 250,002 word pieces are kept,
+the rows of the others are removed, and token ids are renumbered. Every kept row and the rest of the
+model are byte for byte the full conversion's, so a text whose pieces were all kept gets the same
+embedding; a word that needed a removed piece is split into smaller ones. Text in other languages and
+scripts is not supported. How the pieces were chosen: `tiny-decision-model/training/trim.py`.
+"""
+
+
 def card(file, digest, app_url):
+    trimmed = trimming(file)
     return f"""---
 license: mit
 base_model: intfloat/multilingual-e5-small
@@ -35,12 +54,12 @@ tags:
 
 [`intfloat/multilingual-e5-small`](https://huggingface.co/intfloat/multilingual-e5-small) (MIT
 license, Liang Wang et al.) converted to GGUF with llama.cpp b10256 for [Musclog]({app_url}). The
-weights are the authors'; only the file format and quantization differ.
+weights are the authors'; only the file format and quantization differ{" and the vocabulary is cut" if trimmed else ""}.
 
 llama.cpp's b10256 converter gives this model a WordPiece tokenizer. This file has the model's own
 SentencePiece tokenizer instead. The training code, its data and the one-line fix are in
 [`tiny-decision-model/`]({app_url}/tree/main/tiny-decision-model).
-
+{trimmed}
 Embed `query: ` followed by the text, with mean pooling, and L2-normalize the result.
 
 | File | SHA-256 |
