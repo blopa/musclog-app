@@ -377,6 +377,83 @@
             }
           }
         }
+      },
+      "v2_18_15": {
+        "voice": {
+          "title": "Sag, was du willst",
+          "description": "Halte die mittlere Taste gedrückt, sprich und lass los. Mit eingerichteter KI erkennt Musclog, was du meinst, und öffnet den passenden Bildschirm mit den Angaben schon ausgefüllt. Gespeichert wird erst, wenn du es prüfst und antippst."
+        },
+        "log": {
+          "title": "Ohne Tippen eintragen",
+          "items": {
+            "logMeal": {
+              "label": "Eine Mahlzeit eintragen",
+              "description": "Sag „Ich hatte zwei Eier und Toast.“ Musclog schätzt die Mahlzeit und öffnet sie, damit du sie prüfst, bevor sie gespeichert wird."
+            },
+            "logWeight": {
+              "label": "Gewicht eintragen",
+              "description": "Sag „Ich wiege 82,4.“ Der Eintrag öffnet sich zur Bestätigung, in deiner eigenen Einheit."
+            },
+            "copyMeal": {
+              "label": "Eine Mahlzeit oder einen Tag kopieren",
+              "description": "Sag „Dasselbe Frühstück wie gestern.“ Das Kopieren öffnet sich mit dem genannten Tag, bereit zur Bestätigung."
+            },
+            "searchFood": {
+              "label": "Nach einem Lebensmittel suchen",
+              "description": "Sag „Suche Hafer zum Mittagessen.“ Die Lebensmittelsuche öffnet sich mit deinen Worten."
+            },
+            "addNote": {
+              "label": "Eine Notiz anlegen",
+              "description": "Sag „Notiz: mehr Hafer kaufen.“ Eine neue Notiz öffnet sich mit deinen Worten, bereit zum Speichern."
+            }
+          }
+        },
+        "go": {
+          "title": "Navigieren und Training starten",
+          "items": {
+            "goTo": {
+              "label": "Einen Bildschirm öffnen",
+              "description": "Sag „Zeig mir meine Wochenauswertung.“ Musclog bringt dich direkt dorthin."
+            },
+            "askCoach": {
+              "label": "Den Coach fragen",
+              "description": "Sag „Wie viel Protein brauche ich?“ Deine Frage ist bereit zum Senden."
+            },
+            "startWorkout": {
+              "label": "Ein Training starten",
+              "description": "Sag „Starte mein Beintraining.“ Es nimmt ein laufendes Training wieder auf oder öffnet dein gespeichertes zum Starten."
+            },
+            "logCardio": {
+              "label": "Spaziergang oder Lauf eintragen",
+              "description": "Sag „Ich bin 5 km in 30 Minuten gelaufen.“ Strecke und Zeit sind schon eingetragen, du musst nur speichern."
+            },
+            "openCamera": {
+              "label": "Die Kamera öffnen",
+              "description": "Sag „Barcode scannen.“ Die Kamera öffnet sich im gewünschten Modus."
+            }
+          }
+        },
+        "privacy": {
+          "title": "Deine Stimme bleibt auf deinem Telefon",
+          "description": "Sprache wird auf deinem Telefon in Text umgewandelt, und Musclog speichert deine Audioaufnahme nie. Wenn du eine Cloud-KI nutzt, gehen die Worte an diesen Anbieter, damit er den Befehl erkennt. Das Modell auf dem Gerät behält sie auf deinem Telefon."
+        },
+        "setup": {
+          "title": "Einrichten",
+          "items": {
+            "button": {
+              "label": "Die Sprachtaste einschalten",
+              "description": "Wähle unter Mittlere Taste in Darstellung und Startseite „Sprache zu Text“. Die Taste erscheint nur auf Telefonen, die Sprache auf dem Gerät in Text umwandeln können."
+            },
+            "tools": {
+              "label": "Befehle auswählen",
+              "description": "Wähle unter Sprachwerkzeuge bei KI-Verhalten, aus welchen Befehlen die KI wählen darf. Kleinere Modelle auf dem Gerät wählen jeweils zwischen weniger."
+            },
+            "ai": {
+              "label": "KI für Befehle einrichten",
+              "description": "Ohne KI siehst du, was du gesagt hast, aber es wird nichts ausgeführt."
+            }
+          }
+        }
       }
     }
   }

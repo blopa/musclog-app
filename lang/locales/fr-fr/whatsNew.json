@@ -377,6 +377,83 @@
             }
           }
         }
+      },
+      "v2_18_15": {
+        "voice": {
+          "title": "Dites ce que vous voulez",
+          "description": "Maintenez le bouton central, parlez, puis relâchez. Avec l’IA configurée, Musclog comprend ce que vous voulez dire et ouvre le bon écran avec les informations déjà remplies. Rien n’est enregistré avant que vous ne vérifiiez et ne touchiez."
+        },
+        "log": {
+          "title": "Noter sans taper",
+          "items": {
+            "logMeal": {
+              "label": "Noter un repas",
+              "description": "Dites « J’ai mangé deux œufs et un toast ». Musclog estime le repas et l’ouvre pour que vous le vérifiiez avant de l’enregistrer."
+            },
+            "logWeight": {
+              "label": "Noter mon poids",
+              "description": "Dites « Je pèse 82,4 ». La pesée s’ouvre pour confirmation, dans votre unité."
+            },
+            "copyMeal": {
+              "label": "Copier un repas ou une journée",
+              "description": "Dites « Le même petit-déjeuner qu’hier ». La copie s’ouvre avec ce jour déjà choisi, prête à être confirmée."
+            },
+            "searchFood": {
+              "label": "Chercher un aliment",
+              "description": "Dites « Cherche de l’avoine pour le déjeuner ». La recherche d’aliments s’ouvre avec vos mots."
+            },
+            "addNote": {
+              "label": "Prendre une note",
+              "description": "Dites « Note : acheter plus d’avoine ». Une nouvelle note s’ouvre avec vos mots, prête à être enregistrée."
+            }
+          }
+        },
+        "go": {
+          "title": "Naviguer et lancer des actions",
+          "items": {
+            "goTo": {
+              "label": "Ouvrir un écran",
+              "description": "Dites « Montre ma revue hebdomadaire ». Musclog vous y emmène directement."
+            },
+            "askCoach": {
+              "label": "Demander au coach",
+              "description": "Dites « De combien de protéines ai-je besoin ? ». Votre question est prête à être envoyée."
+            },
+            "startWorkout": {
+              "label": "Commencer un entraînement",
+              "description": "Dites « Lance mon entraînement jambes ». Reprend un entraînement en cours ou ouvre celui enregistré pour le démarrer."
+            },
+            "logCardio": {
+              "label": "Noter une marche ou une course",
+              "description": "Dites « J’ai couru 5 km en 30 minutes ». La distance et la durée sont déjà remplies, il ne reste qu’à enregistrer."
+            },
+            "openCamera": {
+              "label": "Ouvrir l’appareil photo",
+              "description": "Dites « Scanner un code-barres ». L’appareil photo s’ouvre dans le mode demandé."
+            }
+          }
+        },
+        "privacy": {
+          "title": "Votre voix reste sur votre téléphone",
+          "description": "La parole est transformée en texte sur votre téléphone, et Musclog ne conserve jamais votre audio. Si vous utilisez une IA dans le cloud, les mots sont envoyés à ce fournisseur pour comprendre la commande. Le modèle sur l’appareil les garde sur votre téléphone."
+        },
+        "setup": {
+          "title": "Configuration",
+          "items": {
+            "button": {
+              "label": "Activer le bouton vocal",
+              "description": "Choisissez Voix vers texte sous Bouton central, dans Apparence et accueil. Le bouton n’apparaît que sur les téléphones capables de transformer la parole en texte sur l’appareil."
+            },
+            "tools": {
+              "label": "Choisir les commandes",
+              "description": "Sous Outils vocaux, dans Comportement de l’IA, choisissez les commandes parmi lesquelles l’IA peut choisir. Les petits modèles sur l’appareil en choisissent moins à la fois."
+            },
+            "ai": {
+              "label": "Configurer l’IA pour les commandes",
+              "description": "Sans IA, vous voyez toujours ce que vous avez dit, mais rien n’est exécuté."
+            }
+          }
+        }
       }
     }
   }

@@ -377,6 +377,83 @@
             }
           }
         }
+      },
+      "v2_18_15": {
+        "voice": {
+          "title": "İstediğini söyle",
+          "description": "Orta düğmeye basılı tut, konuş ve bırak. Yapay zekâ kurulu olduğunda Musclog ne demek istediğini anlar ve doğru ekranı, bilgiler doldurulmuş halde açar. Sen kontrol edip dokunana kadar hiçbir şey kaydedilmez."
+        },
+        "log": {
+          "title": "Yazmadan kaydet",
+          "items": {
+            "logMeal": {
+              "label": "Öğün kaydet",
+              "description": "„İki yumurta ve tost yedim” de. Musclog öğünü tahmin eder ve kaydetmeden önce kontrol edebilmen için açar."
+            },
+            "logWeight": {
+              "label": "Kilonu kaydet",
+              "description": "„82,4 kiloyum” de. Kayıt, kendi biriminde, onaylaman için açılır."
+            },
+            "copyMeal": {
+              "label": "Bir öğünü ya da günü kopyala",
+              "description": "„Dünkü kahvaltının aynısı” de. Kopyalama, o gün seçili olarak açılır ve onaylamaya hazır olur."
+            },
+            "searchFood": {
+              "label": "Bir besin ara",
+              "description": "„Öğle için yulaf ara” de. Besin arama, sözcüklerin doldurulmuş halde açılır."
+            },
+            "addNote": {
+              "label": "Not al",
+              "description": "„Not: daha fazla yulaf al” de. Yeni bir not, sözlerinle birlikte kaydetmeye hazır açılır."
+            }
+          }
+        },
+        "go": {
+          "title": "Gezin ve başlat",
+          "items": {
+            "goTo": {
+              "label": "Bir ekran aç",
+              "description": "„Haftalık değerlendirmemi göster” de. Musclog seni doğrudan oraya götürür."
+            },
+            "askCoach": {
+              "label": "Koça sor",
+              "description": "„Ne kadar protein almalıyım?” de. Sorun gönderilmeye hazır olur."
+            },
+            "startWorkout": {
+              "label": "Antrenman başlat",
+              "description": "„Bacak günümü başlat” de. Devam eden bir antrenmanı sürdürür ya da başlamak için kayıtlı antrenmanını açar."
+            },
+            "logCardio": {
+              "label": "Yürüyüşü ya da koşuyu kaydet",
+              "description": "„30 dakikada 5 km koştum” de. Mesafe ve süre kaydetmen için zaten doldurulur."
+            },
+            "openCamera": {
+              "label": "Kamerayı aç",
+              "description": "„Barkod tara” de. Kamera istediğin modda açılır."
+            }
+          }
+        },
+        "privacy": {
+          "title": "Sesin telefonunda kalır",
+          "description": "Konuşma telefonunda metne çevrilir ve Musclog sesini asla saklamaz. Bulut yapay zekâsı kullanıyorsan, komutu anlamak için sözcükler o sağlayıcıya gider. Cihaz içi model bunları telefonunda tutar."
+        },
+        "setup": {
+          "title": "Kurulum",
+          "items": {
+            "button": {
+              "label": "Sesli düğmeyi aç",
+              "description": "Görünüm ve ana ekran içindeki Orta düğme bölümünde Sesten metne seçeneğini seç. Düğme yalnızca konuşmayı cihazın üzerinde metne çevirebilen telefonlarda görünür."
+            },
+            "tools": {
+              "label": "Komutları seç",
+              "description": "Yapay zekâ davranışı içindeki Sesli araçlar bölümünde, yapay zekânın hangi komutlardan seçebileceğini belirle. Cihaz içi küçük modeller bir seferde daha az komut arasından seçer."
+            },
+            "ai": {
+              "label": "Komutlar için yapay zekâyı kur",
+              "description": "Yapay zekâ olmadan söylediklerini yine görürsün, ama hiçbir şey yürütülmez."
+            }
+          }
+        }
       }
     }
   }

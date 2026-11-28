@@ -377,6 +377,83 @@
             }
           }
         }
+      },
+      "v2_18_15": {
+        "voice": {
+          "title": "Diga o que você quiser",
+          "description": "Segure o botão central, fale e solte. Com a IA configurada, o Musclog entende o que você quis dizer e abre a tela certa com os dados já preenchidos. Nada é salvo até você conferir e tocar."
+        },
+        "log": {
+          "title": "Registre sem digitar",
+          "items": {
+            "logMeal": {
+              "label": "Registrar uma refeição",
+              "description": "Diga «Comi dois ovos com torrada». O Musclog estima e abre a refeição para você conferir antes de salvar."
+            },
+            "logWeight": {
+              "label": "Registrar seu peso",
+              "description": "Diga «Peso 82,4». O registro abre para você confirmar, na sua unidade."
+            },
+            "copyMeal": {
+              "label": "Copiar uma refeição ou um dia",
+              "description": "Diga «Mesmo café da manhã de ontem». A cópia abre com esse dia já escolhido, pronta para confirmar."
+            },
+            "searchFood": {
+              "label": "Buscar um alimento",
+              "description": "Diga «Busque aveia para o almoço». A busca de alimentos abre com as suas palavras."
+            },
+            "addNote": {
+              "label": "Fazer uma anotação",
+              "description": "Diga «Anotação: comprar mais aveia». Uma nova anotação abre com as suas palavras, pronta para salvar."
+            }
+          }
+        },
+        "go": {
+          "title": "Ir a lugares e começar coisas",
+          "items": {
+            "goTo": {
+              "label": "Abrir uma tela",
+              "description": "Diga «Mostre minha revisão semanal». O Musclog leva você direto até lá."
+            },
+            "askCoach": {
+              "label": "Perguntar ao coach",
+              "description": "Diga «Quanta proteína eu preciso?». Sua pergunta fica pronta para enviar."
+            },
+            "startWorkout": {
+              "label": "Começar um treino",
+              "description": "Diga «Começar meu treino de perna». Retoma um treino em andamento ou abre o salvo para começar."
+            },
+            "logCardio": {
+              "label": "Registrar uma caminhada ou corrida",
+              "description": "Diga «Corri 5 km em 30 minutos». A distância e o tempo já vêm preenchidos para você salvar."
+            },
+            "openCamera": {
+              "label": "Abrir a câmera",
+              "description": "Diga «Escanear um código de barras». A câmera abre no modo que você pediu."
+            }
+          }
+        },
+        "privacy": {
+          "title": "Sua voz fica no seu celular",
+          "description": "A fala é convertida em texto no próprio celular, e o Musclog nunca guarda o seu áudio. Se você usa uma IA na nuvem, as palavras vão para esse provedor, que entende o comando. O modelo no aparelho mantém tudo no seu celular."
+        },
+        "setup": {
+          "title": "Configure",
+          "items": {
+            "button": {
+              "label": "Ativar o botão de voz",
+              "description": "Escolha Voz para texto em Botão central, em Aparência e início. O botão só aparece em celulares que conseguem converter a fala em texto no próprio aparelho."
+            },
+            "tools": {
+              "label": "Escolha os comandos",
+              "description": "Em Ferramentas de voz, dentro de Comportamento da IA, escolha quais comandos a IA pode usar. Modelos menores no aparelho escolhem entre menos por vez."
+            },
+            "ai": {
+              "label": "Configure a IA para os comandos",
+              "description": "Sem IA você ainda vê o que disse, mas nada é executado."
+            }
+          }
+        }
       }
     }
   }
