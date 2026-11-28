@@ -1,0 +1,1748 @@
+{"tool":"go_to","batch":1,"text":"Open the home screen please."}
+{"tool":"go_to","batch":1,"text":"Take me to my food diary."}
+{"tool":"go_to","batch":1,"text":"Show me my workouts."}
+{"tool":"go_to","batch":1,"text":"Go to my profile page."}
+{"tool":"go_to","batch":1,"text":"I want to see my progress."}
+{"tool":"go_to","batch":1,"text":"Open cycle tracking."}
+{"tool":"go_to","batch":1,"text":"Bring up my weekly review."}
+{"tool":"go_to","batch":1,"text":"Show me my notes."}
+{"tool":"go_to","batch":1,"text":"Open the settings."}
+{"tool":"go_to","batch":1,"text":"Open the coach."}
+{"tool":"go_to","batch":1,"text":"Go back to the home screen."}
+{"tool":"go_to","batch":1,"text":"Open my food diary for today."}
+{"tool":"go_to","batch":1,"text":"Can you show me the workouts screen?"}
+{"tool":"go_to","batch":1,"text":"I want to check my profile."}
+{"tool":"go_to","batch":1,"text":"Take me to the progress screen."}
+{"tool":"go_to","batch":1,"text":"Open my period tracker."}
+{"tool":"go_to","batch":1,"text":"Show me my weekly check-in."}
+{"tool":"go_to","batch":1,"text":"Bring up my saved notes."}
+{"tool":"go_to","batch":1,"text":"Take me to app settings."}
+{"tool":"go_to","batch":1,"text":"Bring up the coach screen."}
+{"tool":"go_to","batch":1,"text":"Show me the home page."}
+{"tool":"go_to","batch":1,"text":"Take me to my meal diary."}
+{"tool":"go_to","batch":1,"text":"Open my workout list."}
+{"tool":"go_to","batch":1,"text":"Where is my profile?"}
+{"tool":"go_to","batch":1,"text":"Show me my progress charts."}
+{"tool":"go_to","batch":1,"text":"Go to cycle."}
+{"tool":"go_to","batch":1,"text":"Open my weekly review screen."}
+{"tool":"go_to","batch":1,"text":"Where are my notes?"}
+{"tool":"go_to","batch":1,"text":"I want to open settings."}
+{"tool":"go_to","batch":1,"text":"Take me to the coach."}
+{"tool":"go_to","batch":1,"text":"I want to go to the home screen."}
+{"tool":"go_to","batch":1,"text":"Bring up my food log."}
+{"tool":"go_to","batch":1,"text":"Open the workouts tab."}
+{"tool":"go_to","batch":1,"text":"Go to my account profile."}
+{"tool":"go_to","batch":1,"text":"Bring up my progress."}
+{"tool":"go_to","batch":1,"text":"I want to see my cycle."}
+{"tool":"go_to","batch":1,"text":"Take me to the weekly check-in."}
+{"tool":"go_to","batch":1,"text":"Open my notes."}
+{"tool":"go_to","batch":1,"text":"Go to settings please."}
+{"tool":"go_to","batch":1,"text":"I want to open the coach."}
+{"tool":"go_to","batch":1,"text":"Where is the home screen?"}
+{"tool":"go_to","batch":1,"text":"Go to my food diary."}
+{"tool":"go_to","batch":1,"text":"Show me my training routines."}
+{"tool":"go_to","batch":1,"text":"Open my user profile."}
+{"tool":"go_to","batch":1,"text":"Where is my progress screen?"}
+{"tool":"go_to","batch":1,"text":"Take me to period tracking."}
+{"tool":"go_to","batch":1,"text":"Show me the weekly review."}
+{"tool":"go_to","batch":1,"text":"Go to my notes."}
+{"tool":"go_to","batch":1,"text":"Show me the settings."}
+{"tool":"go_to","batch":1,"text":"Show me the coach screen."}
+{"tool":"go_to","batch":1,"text":"Take me to the main screen."}
+{"tool":"go_to","batch":1,"text":"I want to see my food diary."}
+{"tool":"go_to","batch":1,"text":"Take me to my workouts."}
+{"tool":"go_to","batch":1,"text":"Show me my profile."}
+{"tool":"go_to","batch":1,"text":"Open my progress tab."}
+{"tool":"go_to","batch":1,"text":"Bring up my cycle tracker."}
+{"tool":"go_to","batch":1,"text":"I want to do my weekly check-in."}
+{"tool":"go_to","batch":1,"text":"I want to see my notes."}
+{"tool":"go_to","batch":1,"text":"Where are the settings?"}
+{"tool":"go_to","batch":1,"text":"Go to the coach."}
+{"tool":"go_to","batch":1,"text":"Bring up the home screen."}
+{"tool":"go_to","batch":1,"text":"Open the nutrition diary."}
+{"tool":"go_to","batch":1,"text":"Go to workouts."}
+{"tool":"go_to","batch":1,"text":"Bring up my profile."}
+{"tool":"go_to","batch":1,"text":"Go to my progress."}
+{"tool":"go_to","batch":1,"text":"Open the cycle screen."}
+{"tool":"go_to","batch":1,"text":"Go to my weekly review."}
+{"tool":"go_to","batch":1,"text":"Take me to my notes."}
+{"tool":"go_to","batch":1,"text":"Open app preferences."}
+{"tool":"go_to","batch":1,"text":"Can you open the coach for me?"}
+{"tool":"go_to","batch":1,"text":"Can you take me to the home screen?"}
+{"tool":"go_to","batch":1,"text":"Where is my food diary?"}
+{"tool":"go_to","batch":1,"text":"Where are my workouts?"}
+{"tool":"go_to","batch":1,"text":"Open my profile details."}
+{"tool":"go_to","batch":1,"text":"Can you show me my progress?"}
+{"tool":"go_to","batch":1,"text":"Show me my cycle calendar."}
+{"tool":"go_to","batch":1,"text":"Where is my weekly review?"}
+{"tool":"go_to","batch":1,"text":"Can you open my notes?"}
+{"tool":"go_to","batch":1,"text":"Bring up the settings."}
+{"tool":"go_to","batch":1,"text":"I'd like to see the coach screen."}
+{"tool":"go_to","batch":1,"text":"Switch to the home screen."}
+{"tool":"go_to","batch":1,"text":"Take me to my nutrition log."}
+{"tool":"go_to","batch":1,"text":"I want to see my workouts."}
+{"tool":"go_to","batch":1,"text":"Can you open my profile?"}
+{"tool":"go_to","batch":1,"text":"Open my progress overview."}
+{"tool":"go_to","batch":1,"text":"Where is my period tracker?"}
+{"tool":"go_to","batch":1,"text":"Bring up my check-in screen."}
+{"tool":"go_to","batch":1,"text":"Show me the notes section."}
+{"tool":"go_to","batch":1,"text":"Take me to the settings page."}
+{"tool":"go_to","batch":1,"text":"Open the AI coach."}
+{"tool":"go_to","batch":1,"text":"Let's go to the home screen."}
+{"tool":"go_to","batch":1,"text":"Open my daily food log."}
+{"tool":"go_to","batch":1,"text":"Bring up the workouts screen."}
+{"tool":"go_to","batch":1,"text":"Take me to my profile."}
+{"tool":"go_to","batch":1,"text":"I'd like to check my progress."}
+{"tool":"go_to","batch":1,"text":"Open my menstrual cycle log."}
+{"tool":"go_to","batch":1,"text":"Open my weekly check-in."}
+{"tool":"go_to","batch":1,"text":"Bring up the notes screen."}
+{"tool":"go_to","batch":1,"text":"I need to change a setting."}
+{"tool":"go_to","batch":1,"text":"Take me to the coach screen."}
+{"tool":"go_to","batch":1,"text":"Show me the start screen."}
+{"tool":"go_to","batch":1,"text":"Show me my food diary."}
+{"tool":"go_to","batch":1,"text":"Go to the workouts page."}
+{"tool":"go_to","batch":1,"text":"I want to look at my profile."}
+{"tool":"go_to","batch":1,"text":"Show me my progress stats."}
+{"tool":"go_to","batch":1,"text":"Take me to my cycle."}
+{"tool":"go_to","batch":1,"text":"Can you open my weekly review?"}
+{"tool":"go_to","batch":1,"text":"Open the note list."}
+{"tool":"go_to","batch":1,"text":"Go to the settings menu."}
+{"tool":"go_to","batch":1,"text":"Bring up the AI coach."}
+{"tool":"go_to","batch":1,"text":"Go back to home."}
+{"tool":"go_to","batch":1,"text":"Show me my food log."}
+{"tool":"go_to","batch":1,"text":"Open the workout library."}
+{"tool":"go_to","batch":1,"text":"Show me my profile page."}
+{"tool":"go_to","batch":1,"text":"Go to the progress tab."}
+{"tool":"go_to","batch":1,"text":"Bring up period tracking."}
+{"tool":"go_to","batch":1,"text":"I want to see my weekly review."}
+{"tool":"go_to","batch":1,"text":"Can you show me my notes?"}
+{"tool":"go_to","batch":1,"text":"Open the configuration screen."}
+{"tool":"go_to","batch":1,"text":"Switch to the coach tab."}
+{"tool":"go_to","batch":1,"text":"Open the dashboard."}
+{"tool":"go_to","batch":1,"text":"Can you open my food diary?"}
+{"tool":"go_to","batch":1,"text":"Take me to the workout section."}
+{"tool":"go_to","batch":1,"text":"Go to profile."}
+{"tool":"go_to","batch":1,"text":"Open my progress summary."}
+{"tool":"go_to","batch":1,"text":"Can you show me cycle tracking?"}
+{"tool":"go_to","batch":1,"text":"Go to the check-in screen."}
+{"tool":"go_to","batch":1,"text":"Take me to the notes tab."}
+{"tool":"go_to","batch":1,"text":"Can you open settings?"}
+{"tool":"go_to","batch":1,"text":"I want to go to the coach."}
+{"tool":"go_to","batch":1,"text":"Take me back to the home page."}
+{"tool":"go_to","batch":1,"text":"I want to open my food diary."}
+{"tool":"go_to","batch":1,"text":"Can you bring up my workouts?"}
+{"tool":"go_to","batch":1,"text":"I want to view my profile."}
+{"tool":"go_to","batch":1,"text":"Let's look at my progress."}
+{"tool":"go_to","batch":1,"text":"Open cycle history."}
+{"tool":"go_to","batch":1,"text":"Show me my check-in."}
+{"tool":"go_to","batch":1,"text":"I want to open my notes."}
+{"tool":"go_to","batch":1,"text":"I want to see settings."}
+{"tool":"go_to","batch":1,"text":"Where is the coach?"}
+{"tool":"go_to","batch":1,"text":"Open the main dashboard."}
+{"tool":"go_to","batch":1,"text":"Go to my meal diary."}
+{"tool":"go_to","batch":1,"text":"Open my saved workouts."}
+{"tool":"go_to","batch":1,"text":"Can you take me to my profile?"}
+{"tool":"go_to","batch":1,"text":"Show me my progress screen."}
+{"tool":"go_to","batch":1,"text":"Go to period tracking please."}
+{"tool":"go_to","batch":1,"text":"Open the weekly review tab."}
+{"tool":"go_to","batch":1,"text":"Show me my note page."}
+{"tool":"go_to","batch":1,"text":"Bring up the app settings."}
+{"tool":"go_to","batch":1,"text":"Go to the coach tab."}
+{"tool":"go_to","batch":1,"text":"Show me the home screen please."}
+{"tool":"go_to","batch":1,"text":"Take me to the food diary."}
+{"tool":"go_to","batch":1,"text":"I need to see my workouts."}
+{"tool":"go_to","batch":1,"text":"Bring up my profile page."}
+{"tool":"go_to","batch":1,"text":"I want to open my progress."}
+{"tool":"go_to","batch":1,"text":"Open my cycle view."}
+{"tool":"go_to","batch":1,"text":"Take me to my weekly check-in."}
+{"tool":"go_to","batch":1,"text":"Go to my note list."}
+{"tool":"go_to","batch":1,"text":"Show me the preferences screen."}
+{"tool":"go_to","batch":1,"text":"Open the coach tab please."}
+{"tool":"go_to","batch":1,"text":"Go to the home screen."}
+{"tool":"go_to","batch":1,"text":"I need to check my food diary."}
+{"tool":"go_to","batch":1,"text":"Show me the workouts list."}
+{"tool":"go_to","batch":1,"text":"Take me to my account."}
+{"tool":"go_to","batch":1,"text":"Go to progress."}
+{"tool":"go_to","batch":1,"text":"Show me the cycle tracker."}
+{"tool":"go_to","batch":1,"text":"Where is my weekly check-in?"}
+{"tool":"go_to","batch":1,"text":"Open my written notes."}
+{"tool":"go_to","batch":1,"text":"Open the settings view."}
+{"tool":"go_to","batch":1,"text":"Show me the coach."}
+{"tool":"go_to","batch":1,"text":"I want to see the home screen."}
+{"tool":"go_to","batch":1,"text":"Bring up the food diary."}
+{"tool":"go_to","batch":1,"text":"Let's check the workouts screen."}
+{"tool":"go_to","batch":1,"text":"Show me my profile info."}
+{"tool":"go_to","batch":1,"text":"Open my progress page."}
+{"tool":"go_to","batch":1,"text":"I want to check my cycle."}
+{"tool":"go_to","batch":1,"text":"Go to my weekly check-in."}
+{"tool":"go_to","batch":1,"text":"Go to the notes section."}
+{"tool":"go_to","batch":1,"text":"Take me to settings."}
+{"tool":"go_to","batch":1,"text":"Let's open the coach."}
+{"tool":"go_to","batch":1,"text":"Can you go to the home screen?"}
+{"tool":"go_to","batch":1,"text":"Switch to my food diary."}
+{"tool":"go_to","batch":1,"text":"Open my workouts screen."}
+{"tool":"go_to","batch":1,"text":"Go to my profile settings."}
+{"tool":"go_to","batch":1,"text":"Take me to my progress."}
+{"tool":"go_to","batch":1,"text":"Bring up the cycle screen."}
+{"tool":"go_to","batch":1,"text":"Can you bring up my weekly review?"}
+{"tool":"go_to","batch":1,"text":"Show me all my notes."}
+{"tool":"go_to","batch":1,"text":"Let's open settings."}
+{"tool":"go_to","batch":1,"text":"I'd like to open the coach."}
+{"tool":"go_to","batch":1,"text":"Bring up the home page."}
+{"tool":"go_to","batch":1,"text":"Show me my nutrition diary."}
+{"tool":"go_to","batch":1,"text":"Go to my workouts."}
+{"tool":"go_to","batch":1,"text":"Open my profile."}
+{"tool":"go_to","batch":1,"text":"Can you open my progress?"}
+{"tool":"go_to","batch":1,"text":"Go to my period tracker."}
+{"tool":"go_to","batch":1,"text":"Let's do the weekly review."}
+{"tool":"go_to","batch":1,"text":"Take me to my note page."}
+{"tool":"go_to","batch":1,"text":"Go to the settings screen."}
+{"tool":"go_to","batch":1,"text":"Can you take me to the coach?"}
+{"tool":"go_to","batch":2,"text":"Yo, pull up the home screen for me."}
+{"tool":"go_to","batch":2,"text":"Let me peep my food diary real quick."}
+{"tool":"go_to","batch":2,"text":"Show me my lifting splits."}
+{"tool":"go_to","batch":2,"text":"Hit my profile page."}
+{"tool":"go_to","batch":2,"text":"Lemme see my gains and progress."}
+{"tool":"go_to","batch":2,"text":"Pull up my cycle tracker."}
+{"tool":"go_to","batch":2,"text":"Let's look at my weekly check-in."}
+{"tool":"go_to","batch":2,"text":"Bring up my notes real quick."}
+{"tool":"go_to","batch":2,"text":"Pop open the settings."}
+{"tool":"go_to","batch":2,"text":"Pull up the coach screen."}
+{"tool":"go_to","batch":2,"text":"Take me back to home base."}
+{"tool":"go_to","batch":2,"text":"Show me what I got in my food log."}
+{"tool":"go_to","batch":2,"text":"Open up my gym routines."}
+{"tool":"go_to","batch":2,"text":"Lemme check my profile."}
+{"tool":"go_to","batch":2,"text":"Pull up my progress graphs."}
+{"tool":"go_to","batch":2,"text":"Open my period log."}
+{"tool":"go_to","batch":2,"text":"Show me my weekly recap."}
+{"tool":"go_to","batch":2,"text":"Let me see my notes."}
+{"tool":"go_to","batch":2,"text":"Take me to settings, man."}
+{"tool":"go_to","batch":2,"text":"Open the coach tab."}
+{"tool":"go_to","batch":2,"text":"Head to the home screen."}
+{"tool":"go_to","batch":2,"text":"Let's check my macro diary."}
+{"tool":"go_to","batch":2,"text":"Bring up my workouts."}
+{"tool":"go_to","batch":2,"text":"Show me my user profile."}
+{"tool":"go_to","batch":2,"text":"Let me check my PRs and progress."}
+{"tool":"go_to","batch":2,"text":"Where's my cycle screen at?"}
+{"tool":"go_to","batch":2,"text":"Pull up my weekly review."}
+{"tool":"go_to","batch":2,"text":"Open up my notes."}
+{"tool":"go_to","batch":2,"text":"I gotta tweak a setting, open settings."}
+{"tool":"go_to","batch":2,"text":"Bring up the coach."}
+{"tool":"go_to","batch":2,"text":"Flip back to the home screen."}
+{"tool":"go_to","batch":2,"text":"Open my eats diary."}
+{"tool":"go_to","batch":2,"text":"Lemme see my workout splits."}
+{"tool":"go_to","batch":2,"text":"Pull up my profile."}
+{"tool":"go_to","batch":2,"text":"Show me how my cut is progressing."}
+{"tool":"go_to","batch":2,"text":"Let's peek at my cycle."}
+{"tool":"go_to","batch":2,"text":"Hit my weekly check-in."}
+{"tool":"go_to","batch":2,"text":"Where did I stash my notes?"}
+{"tool":"go_to","batch":2,"text":"Let me check settings."}
+{"tool":"go_to","batch":2,"text":"Slide over to the coach screen."}
+{"tool":"go_to","batch":2,"text":"Go to the main dashboard, dude."}
+{"tool":"go_to","batch":2,"text":"Bring up my food diary."}
+{"tool":"go_to","batch":2,"text":"Let's check my training splits."}
+{"tool":"go_to","batch":2,"text":"Take me to my profile."}
+{"tool":"go_to","batch":2,"text":"Pull up my progress page."}
+{"tool":"go_to","batch":2,"text":"Show me my cycle calendar."}
+{"tool":"go_to","batch":2,"text":"Open my weekly check-in screen."}
+{"tool":"go_to","batch":2,"text":"Hit my notes."}
+{"tool":"go_to","batch":2,"text":"Bring up the settings."}
+{"tool":"go_to","batch":2,"text":"Let's check the coach screen."}
+{"tool":"go_to","batch":2,"text":"Back to home screen please."}
+{"tool":"go_to","batch":2,"text":"Lemme look at my food diary."}
+{"tool":"go_to","batch":2,"text":"Open my lifting programs."}
+{"tool":"go_to","batch":2,"text":"Show me my profile info."}
+{"tool":"go_to","batch":2,"text":"Lemme peep my progress."}
+{"tool":"go_to","batch":2,"text":"Bring up period tracking."}
+{"tool":"go_to","batch":2,"text":"Where's my weekly review?"}
+{"tool":"go_to","batch":2,"text":"Show me my saved notes."}
+{"tool":"go_to","batch":2,"text":"Open up app settings."}
+{"tool":"go_to","batch":2,"text":"Hit the coach tab."}
+{"tool":"go_to","batch":2,"text":"Show me the home screen."}
+{"tool":"go_to","batch":2,"text":"Take me to my calorie diary."}
+{"tool":"go_to","batch":2,"text":"Pull up my workout plans."}
+{"tool":"go_to","batch":2,"text":"Open my profile."}
+{"tool":"go_to","batch":2,"text":"Let's check my bulk progress."}
+{"tool":"go_to","batch":2,"text":"Open my cycle tracker."}
+{"tool":"go_to","batch":2,"text":"Bring up my weekly check-in."}
+{"tool":"go_to","batch":2,"text":"Pull up my notes."}
+{"tool":"go_to","batch":2,"text":"Show me the settings menu."}
+{"tool":"go_to","batch":2,"text":"I wanna see the coach screen."}
+{"tool":"go_to","batch":2,"text":"Let's go home."}
+{"tool":"go_to","batch":2,"text":"Pull up my food diary."}
+{"tool":"go_to","batch":2,"text":"Show me my workouts."}
+{"tool":"go_to","batch":2,"text":"Let's check my profile."}
+{"tool":"go_to","batch":2,"text":"Open my progress tab."}
+{"tool":"go_to","batch":2,"text":"Take me to my cycle."}
+{"tool":"go_to","batch":2,"text":"Show me my weekly check-in."}
+{"tool":"go_to","batch":2,"text":"Let's check my notes."}
+{"tool":"go_to","batch":2,"text":"Go to settings."}
+{"tool":"go_to","batch":2,"text":"Open the coach."}
+{"tool":"go_to","batch":2,"text":"Hit the home screen."}
+{"tool":"go_to","batch":2,"text":"Show me my food log."}
+{"tool":"go_to","batch":2,"text":"Let me see my gym workouts."}
+{"tool":"go_to","batch":2,"text":"Bring up my profile."}
+{"tool":"go_to","batch":2,"text":"Show me my progress."}
+{"tool":"go_to","batch":2,"text":"Let me see my cycle log."}
+{"tool":"go_to","batch":2,"text":"Open my weekly review."}
+{"tool":"go_to","batch":2,"text":"Bring up my note list."}
+{"tool":"go_to","batch":2,"text":"Lemme get into settings."}
+{"tool":"go_to","batch":2,"text":"Show me the coach."}
+{"tool":"go_to","batch":2,"text":"Open up the home screen."}
+{"tool":"go_to","batch":2,"text":"Go to my food diary."}
+{"tool":"go_to","batch":2,"text":"Take me to my workouts."}
+{"tool":"go_to","batch":2,"text":"Where is my profile at?"}
+{"tool":"go_to","batch":2,"text":"Bring up my progress stats."}
+{"tool":"go_to","batch":2,"text":"Open cycle."}
+{"tool":"go_to","batch":2,"text":"Let's see my weekly check-in."}
+{"tool":"go_to","batch":2,"text":"Open my note section."}
+{"tool":"go_to","batch":2,"text":"Take me to settings."}
+{"tool":"go_to","batch":2,"text":"Where's the coach?"}
+{"tool":"go_to","batch":2,"text":"Take me to the home screen."}
+{"tool":"go_to","batch":2,"text":"Let's open my food diary."}
+{"tool":"go_to","batch":2,"text":"Open my workout screen."}
+{"tool":"go_to","batch":2,"text":"I wanna check my profile."}
+{"tool":"go_to","batch":2,"text":"Take me to my progress."}
+{"tool":"go_to","batch":2,"text":"Show me my cycle."}
+{"tool":"go_to","batch":2,"text":"Go to my weekly review."}
+{"tool":"go_to","batch":2,"text":"Show me my notes."}
+{"tool":"go_to","batch":2,"text":"Open settings."}
+{"tool":"go_to","batch":2,"text":"Take me to the coach."}
+{"tool":"go_to","batch":2,"text":"Bring up the home screen."}
+{"tool":"go_to","batch":2,"text":"I wanna see my food diary."}
+{"tool":"go_to","batch":2,"text":"Go to my workouts."}
+{"tool":"go_to","batch":2,"text":"Go to my profile."}
+{"tool":"go_to","batch":2,"text":"Let's look at my progress."}
+{"tool":"go_to","batch":2,"text":"Bring up my cycle."}
+{"tool":"go_to","batch":2,"text":"Let's do my weekly check-in."}
+{"tool":"go_to","batch":2,"text":"Go to my notes."}
+{"tool":"go_to","batch":2,"text":"Show me settings."}
+{"tool":"go_to","batch":2,"text":"Bring up the coach."}
+{"tool":"go_to","batch":2,"text":"Let's check the home screen."}
+{"tool":"go_to","batch":2,"text":"Where's my food diary?"}
+{"tool":"go_to","batch":2,"text":"Where are my workouts?"}
+{"tool":"go_to","batch":2,"text":"Show me my profile."}
+{"tool":"go_to","batch":2,"text":"Where's my progress?"}
+{"tool":"go_to","batch":2,"text":"Where's my cycle tracker?"}
+{"tool":"go_to","batch":2,"text":"Show me my check-in."}
+{"tool":"go_to","batch":2,"text":"Where are my notes?"}
+{"tool":"go_to","batch":2,"text":"Where are the settings?"}
+{"tool":"go_to","batch":2,"text":"Let's open the coach."}
+{"tool":"go_to","batch":2,"text":"Go to the home screen."}
+{"tool":"go_to","batch":2,"text":"Show me my food diary."}
+{"tool":"go_to","batch":2,"text":"Bring up my workouts."}
+{"tool":"go_to","batch":2,"text":"Open my profile."}
+{"tool":"go_to","batch":2,"text":"Show me my progress."}
+{"tool":"go_to","batch":2,"text":"Open my cycle."}
+{"tool":"go_to","batch":2,"text":"Open my weekly check-in."}
+{"tool":"go_to","batch":2,"text":"Open my notes."}
+{"tool":"go_to","batch":2,"text":"Bring up settings."}
+{"tool":"go_to","batch":2,"text":"Go to the coach."}
+{"tool":"go_to","batch":2,"text":"Show me home."}
+{"tool":"go_to","batch":2,"text":"Open my food diary."}
+{"tool":"go_to","batch":2,"text":"Show me workouts."}
+{"tool":"go_to","batch":2,"text":"Bring up profile."}
+{"tool":"go_to","batch":2,"text":"Open progress."}
+{"tool":"go_to","batch":2,"text":"Go to cycle."}
+{"tool":"go_to","batch":2,"text":"Take me to check-in."}
+{"tool":"go_to","batch":2,"text":"Take me to notes."}
+{"tool":"go_to","batch":2,"text":"Go to settings."}
+{"tool":"go_to","batch":2,"text":"Take me to coach."}
+{"tool":"go_to","batch":2,"text":"Open the home screen."}
+{"tool":"go_to","batch":2,"text":"Take me to food diary."}
+{"tool":"go_to","batch":2,"text":"Open workouts."}
+{"tool":"go_to","batch":2,"text":"Show me profile."}
+{"tool":"go_to","batch":2,"text":"Bring up progress."}
+{"tool":"go_to","batch":2,"text":"Show me cycle."}
+{"tool":"go_to","batch":2,"text":"Open check-in."}
+{"tool":"go_to","batch":2,"text":"Show me notes."}
+{"tool":"go_to","batch":2,"text":"Open settings."}
+{"tool":"go_to","batch":2,"text":"Open coach."}
+{"tool":"go_to","batch":2,"text":"Go back to home."}
+{"tool":"go_to","batch":2,"text":"Check my food diary."}
+{"tool":"go_to","batch":2,"text":"Check my workouts."}
+{"tool":"go_to","batch":2,"text":"Check my profile."}
+{"tool":"go_to","batch":2,"text":"Check my progress."}
+{"tool":"go_to","batch":2,"text":"Check my cycle."}
+{"tool":"go_to","batch":2,"text":"Check my weekly review."}
+{"tool":"go_to","batch":2,"text":"Check my notes."}
+{"tool":"go_to","batch":2,"text":"Check settings."}
+{"tool":"go_to","batch":2,"text":"Check the coach."}
+{"tool":"go_to","batch":2,"text":"Let's see the home screen."}
+{"tool":"go_to","batch":2,"text":"Let's see my food diary."}
+{"tool":"go_to","batch":2,"text":"Let's see my workouts."}
+{"tool":"go_to","batch":2,"text":"Let's see my profile."}
+{"tool":"go_to","batch":2,"text":"Let's see my progress."}
+{"tool":"go_to","batch":2,"text":"Let's see my cycle."}
+{"tool":"go_to","batch":2,"text":"Let's see my weekly review."}
+{"tool":"go_to","batch":2,"text":"Let's see my notes."}
+{"tool":"go_to","batch":2,"text":"Let's see settings."}
+{"tool":"go_to","batch":2,"text":"Let's see the coach."}
+{"tool":"go_to","batch":2,"text":"Take me home, please."}
+{"tool":"go_to","batch":2,"text":"Open up my food diary."}
+{"tool":"go_to","batch":2,"text":"Pull up my workouts."}
+{"tool":"go_to","batch":2,"text":"Pull up my profile."}
+{"tool":"go_to","batch":2,"text":"Pull up my progress."}
+{"tool":"go_to","batch":2,"text":"Pull up my cycle."}
+{"tool":"go_to","batch":2,"text":"Pull up my weekly review."}
+{"tool":"go_to","batch":2,"text":"Pull up my note list."}
+{"tool":"go_to","batch":2,"text":"Pull up settings."}
+{"tool":"go_to","batch":2,"text":"Pull up the coach."}
+{"tool":"go_to","batch":3,"text":"Pop open the home screen, cheers."}
+{"tool":"go_to","batch":3,"text":"Show me my tucker diary."}
+{"tool":"go_to","batch":3,"text":"Bring up my gym sessions, mate."}
+{"tool":"go_to","batch":3,"text":"Open my profile, thanks."}
+{"tool":"go_to","batch":3,"text":"Let's see my progress charts, yeah?"}
+{"tool":"go_to","batch":3,"text":"Open my period tracker, please."}
+{"tool":"go_to","batch":3,"text":"Show me my weekly check-in, cheers."}
+{"tool":"go_to","batch":3,"text":"Bring up my notes, mate."}
+{"tool":"go_to","batch":3,"text":"Open the settings, thanks."}
+{"tool":"go_to","batch":3,"text":"Open the coach screen, cheers."}
+{"tool":"go_to","batch":3,"text":"Take me back to the home screen, mate."}
+{"tool":"go_to","batch":3,"text":"Open my meal log for today, thanks."}
+{"tool":"go_to","batch":3,"text":"Show me my training sessions, yeah?"}
+{"tool":"go_to","batch":3,"text":"Take me to my profile, cheers."}
+{"tool":"go_to","batch":3,"text":"Open my progress screen, mate."}
+{"tool":"go_to","batch":3,"text":"Bring up my cycle log, thanks."}
+{"tool":"go_to","batch":3,"text":"Take me to my weekly review, cheers."}
+{"tool":"go_to","batch":3,"text":"Show me my notes, thanks."}
+{"tool":"go_to","batch":3,"text":"Bring up app settings, mate."}
+{"tool":"go_to","batch":3,"text":"Take me to the coach, thanks."}
+{"tool":"go_to","batch":3,"text":"Go to the home screen, yeah?"}
+{"tool":"go_to","batch":3,"text":"Bring up my food diary, cheers."}
+{"tool":"go_to","batch":3,"text":"Open my workouts, thanks."}
+{"tool":"go_to","batch":3,"text":"Bring up my profile, mate."}
+{"tool":"go_to","batch":3,"text":"Bring up my progress, thanks."}
+{"tool":"go_to","batch":3,"text":"Go to period tracking, cheers."}
+{"tool":"go_to","batch":3,"text":"Open my weekly check-in, mate."}
+{"tool":"go_to","batch":3,"text":"Go to my notes, cheers."}
+{"tool":"go_to","batch":3,"text":"Go to settings, mate."}
+{"tool":"go_to","batch":3,"text":"Bring up the coach, cheers."}
+{"tool":"go_to","batch":3,"text":"Show me the home screen, mate."}
+{"tool":"go_to","batch":3,"text":"Take me to my food diary, thanks."}
+{"tool":"go_to","batch":3,"text":"Go to my workouts, cheers."}
+{"tool":"go_to","batch":3,"text":"Show me my profile, mate."}
+{"tool":"go_to","batch":3,"text":"Go to my progress, thanks."}
+{"tool":"go_to","batch":3,"text":"Show me my cycle, cheers."}
+{"tool":"go_to","batch":3,"text":"Bring up my weekly review, mate."}
+{"tool":"go_to","batch":3,"text":"Open my notes, cheers."}
+{"tool":"go_to","batch":3,"text":"Show me the settings, cheers."}
+{"tool":"go_to","batch":3,"text":"Show me the coach, mate."}
+{"tool":"go_to","batch":3,"text":"Bring up the home screen, thanks."}
+{"tool":"go_to","batch":3,"text":"Go to my food diary, mate."}
+{"tool":"go_to","batch":3,"text":"Bring up my workouts, cheers."}
+{"tool":"go_to","batch":3,"text":"Go to my profile, thanks."}
+{"tool":"go_to","batch":3,"text":"Show me my progress, mate."}
+{"tool":"go_to","batch":3,"text":"Open my cycle, mate."}
+{"tool":"go_to","batch":3,"text":"Show me my weekly review, thanks."}
+{"tool":"go_to","batch":3,"text":"Take me to my notes, mate."}
+{"tool":"go_to","batch":3,"text":"Take me to settings, cheers."}
+{"tool":"go_to","batch":3,"text":"Go to the coach, mate."}
+{"tool":"go_to","batch":3,"text":"Can you open the home screen, mate?"}
+{"tool":"go_to","batch":3,"text":"Can you show me my food diary, cheers?"}
+{"tool":"go_to","batch":3,"text":"Can you open my workouts, thanks?"}
+{"tool":"go_to","batch":3,"text":"Can you take me to my profile, cheers?"}
+{"tool":"go_to","batch":3,"text":"Can you open my progress, mate?"}
+{"tool":"go_to","batch":3,"text":"Can you bring up my cycle, thanks?"}
+{"tool":"go_to","batch":3,"text":"Can you open my weekly review, mate?"}
+{"tool":"go_to","batch":3,"text":"Can you show me my notes, mate?"}
+{"tool":"go_to","batch":3,"text":"Can you open settings, thanks?"}
+{"tool":"go_to","batch":3,"text":"Can you open the coach, cheers?"}
+{"tool":"go_to","batch":3,"text":"Please take me to the home screen."}
+{"tool":"go_to","batch":3,"text":"Please open my food diary."}
+{"tool":"go_to","batch":3,"text":"Please show me my workouts."}
+{"tool":"go_to","batch":3,"text":"Please open my profile."}
+{"tool":"go_to","batch":3,"text":"Please show me my progress."}
+{"tool":"go_to","batch":3,"text":"Please open my cycle tracker."}
+{"tool":"go_to","batch":3,"text":"Please open my weekly check-in."}
+{"tool":"go_to","batch":3,"text":"Please bring up my notes."}
+{"tool":"go_to","batch":3,"text":"Please open the settings."}
+{"tool":"go_to","batch":3,"text":"Please open the coach."}
+{"tool":"go_to","batch":3,"text":"I would like to see the home screen, cheers."}
+{"tool":"go_to","batch":3,"text":"I would like to open my food diary, thanks."}
+{"tool":"go_to","batch":3,"text":"I would like to view my workouts, mate."}
+{"tool":"go_to","batch":3,"text":"I would like to see my profile, cheers."}
+{"tool":"go_to","batch":3,"text":"I would like to check my progress, thanks."}
+{"tool":"go_to","batch":3,"text":"I would like to see my cycle, mate."}
+{"tool":"go_to","batch":3,"text":"I would like to do my weekly review, cheers."}
+{"tool":"go_to","batch":3,"text":"I would like to view my notes, thanks."}
+{"tool":"go_to","batch":3,"text":"I would like to open settings, mate."}
+{"tool":"go_to","batch":3,"text":"I would like to see the coach, cheers."}
+{"tool":"go_to","batch":3,"text":"Let's go to the home screen, cheers."}
+{"tool":"go_to","batch":3,"text":"Let's open my food diary, mate."}
+{"tool":"go_to","batch":3,"text":"Let's check my workouts, thanks."}
+{"tool":"go_to","batch":3,"text":"Let's open my profile, cheers."}
+{"tool":"go_to","batch":3,"text":"Let's check my progress, mate."}
+{"tool":"go_to","batch":3,"text":"Let's open my cycle, cheers."}
+{"tool":"go_to","batch":3,"text":"Let's check my weekly review, mate."}
+{"tool":"go_to","batch":3,"text":"Let's open my notes, cheers."}
+{"tool":"go_to","batch":3,"text":"Let's open settings, cheers."}
+{"tool":"go_to","batch":3,"text":"Let's open the coach, mate."}
+{"tool":"go_to","batch":3,"text":"Where is the home screen, mate?"}
+{"tool":"go_to","batch":3,"text":"Where is my food diary, cheers?"}
+{"tool":"go_to","batch":3,"text":"Where are my workouts, thanks?"}
+{"tool":"go_to","batch":3,"text":"Where is my profile, cheers?"}
+{"tool":"go_to","batch":3,"text":"Where is my progress, mate?"}
+{"tool":"go_to","batch":3,"text":"Where is my cycle log, cheers?"}
+{"tool":"go_to","batch":3,"text":"Where is my weekly check-in, thanks?"}
+{"tool":"go_to","batch":3,"text":"Where are my notes, cheers?"}
+{"tool":"go_to","batch":3,"text":"Where are the settings, thanks?"}
+{"tool":"go_to","batch":3,"text":"Where is the coach, mate?"}
+{"tool":"go_to","batch":3,"text":"Open up the home page, cheers."}
+{"tool":"go_to","batch":3,"text":"Show me my meal diary, mate."}
+{"tool":"go_to","batch":3,"text":"Bring up my workout list, thanks."}
+{"tool":"go_to","batch":3,"text":"Show me my account profile, cheers."}
+{"tool":"go_to","batch":3,"text":"Bring up my progress stats, mate."}
+{"tool":"go_to","batch":3,"text":"Show me my period log, cheers."}
+{"tool":"go_to","batch":3,"text":"Bring up my check-in, thanks."}
+{"tool":"go_to","batch":3,"text":"Bring up my note list, cheers."}
+{"tool":"go_to","batch":3,"text":"Bring up the preferences, mate."}
+{"tool":"go_to","batch":3,"text":"Bring up the AI coach, cheers."}
+{"tool":"go_to","batch":3,"text":"Take me to home, cheers."}
+{"tool":"go_to","batch":3,"text":"Take me to my meal diary, mate."}
+{"tool":"go_to","batch":3,"text":"Take me to my training log, thanks."}
+{"tool":"go_to","batch":3,"text":"Take me to my account, mate."}
+{"tool":"go_to","batch":3,"text":"Take me to my progress tab, cheers."}
+{"tool":"go_to","batch":3,"text":"Take me to my cycle tracker, mate."}
+{"tool":"go_to","batch":3,"text":"Take me to my check-in screen, cheers."}
+{"tool":"go_to","batch":3,"text":"Take me to my note page, thanks."}
+{"tool":"go_to","batch":3,"text":"Take me to the settings page, mate."}
+{"tool":"go_to","batch":3,"text":"Take me to the coach screen, cheers."}
+{"tool":"go_to","batch":3,"text":"Go back to the home screen, cheers."}
+{"tool":"go_to","batch":3,"text":"Go to my nutrition diary, mate."}
+{"tool":"go_to","batch":3,"text":"Go to my workout screen, thanks."}
+{"tool":"go_to","batch":3,"text":"Go to my profile page, cheers."}
+{"tool":"go_to","batch":3,"text":"Go to my progress page, mate."}
+{"tool":"go_to","batch":3,"text":"Go to my cycle calendar, cheers."}
+{"tool":"go_to","batch":3,"text":"Go to my weekly review screen, thanks."}
+{"tool":"go_to","batch":3,"text":"Go to my notes section, mate."}
+{"tool":"go_to","batch":3,"text":"Go to the settings menu, cheers."}
+{"tool":"go_to","batch":3,"text":"Go to the coach tab, thanks."}
+{"tool":"go_to","batch":3,"text":"Show me the home dashboard, cheers."}
+{"tool":"go_to","batch":3,"text":"Open my daily food log, mate."}
+{"tool":"go_to","batch":3,"text":"Open my training routines, thanks."}
+{"tool":"go_to","batch":3,"text":"Open my profile details, cheers."}
+{"tool":"go_to","batch":3,"text":"Open my progress overview, mate."}
+{"tool":"go_to","batch":3,"text":"Open my menstrual cycle log, cheers."}
+{"tool":"go_to","batch":3,"text":"Open my weekly check-in tab, thanks."}
+{"tool":"go_to","batch":3,"text":"Open my written notes, mate."}
+{"tool":"go_to","batch":3,"text":"Open the app preferences, cheers."}
+{"tool":"go_to","batch":3,"text":"Open the coach tab, mate."}
+{"tool":"go_to","batch":3,"text":"Switch to the home screen, mate."}
+{"tool":"go_to","batch":3,"text":"Switch to my food diary, cheers."}
+{"tool":"go_to","batch":3,"text":"Switch to my workouts, thanks."}
+{"tool":"go_to","batch":3,"text":"Switch to my profile, mate."}
+{"tool":"go_to","batch":3,"text":"Switch to my progress, cheers."}
+{"tool":"go_to","batch":3,"text":"Switch to my cycle, thanks."}
+{"tool":"go_to","batch":3,"text":"Switch to my weekly review, mate."}
+{"tool":"go_to","batch":3,"text":"Switch to my notes, cheers."}
+{"tool":"go_to","batch":3,"text":"Switch to settings, mate."}
+{"tool":"go_to","batch":3,"text":"Switch to the coach, cheers."}
+{"tool":"go_to","batch":4,"text":"Could you please open the home screen?"}
+{"tool":"go_to","batch":4,"text":"Would you kindly display my food diary?"}
+{"tool":"go_to","batch":4,"text":"May I view my workouts, please?"}
+{"tool":"go_to","batch":4,"text":"Could you direct me to my profile?"}
+{"tool":"go_to","batch":4,"text":"Would you please show my progress?"}
+{"tool":"go_to","batch":4,"text":"May I access my cycle tracker?"}
+{"tool":"go_to","batch":4,"text":"Could you please open my weekly review?"}
+{"tool":"go_to","batch":4,"text":"Would you display my notes, please?"}
+{"tool":"go_to","batch":4,"text":"May I open the settings menu?"}
+{"tool":"go_to","batch":4,"text":"Could you please open the coach?"}
+{"tool":"go_to","batch":4,"text":"Please navigate to the home screen."}
+{"tool":"go_to","batch":4,"text":"Could you bring up my food diary?"}
+{"tool":"go_to","batch":4,"text":"Would you please open my workouts?"}
+{"tool":"go_to","batch":4,"text":"Please show me my account profile."}
+{"tool":"go_to","batch":4,"text":"Could you please display my progress?"}
+{"tool":"go_to","batch":4,"text":"Would you kindly open my cycle log?"}
+{"tool":"go_to","batch":4,"text":"Please bring up my weekly check-in."}
+{"tool":"go_to","batch":4,"text":"Could you please show me my notes?"}
+{"tool":"go_to","batch":4,"text":"Would you please open settings?"}
+{"tool":"go_to","batch":4,"text":"Would you kindly open the coach?"}
+{"tool":"go_to","batch":4,"text":"I would appreciate seeing the home screen."}
+{"tool":"go_to","batch":4,"text":"Please take me to my nutrition diary."}
+{"tool":"go_to","batch":4,"text":"Could you show me my training sessions?"}
+{"tool":"go_to","batch":4,"text":"May I view my profile page?"}
+{"tool":"go_to","batch":4,"text":"Please open my progress screen."}
+{"tool":"go_to","batch":4,"text":"Could you please show my cycle calendar?"}
+{"tool":"go_to","batch":4,"text":"Would you please open my weekly review?"}
+{"tool":"go_to","batch":4,"text":"May I see my saved notes?"}
+{"tool":"go_to","batch":4,"text":"Could you please open app settings?"}
+{"tool":"go_to","batch":4,"text":"Please take me to the coach screen."}
+{"tool":"go_to","batch":4,"text":"Would you return me to the home screen?"}
+{"tool":"go_to","batch":4,"text":"May I examine my food log, please?"}
+{"tool":"go_to","batch":4,"text":"Could you please display my workouts?"}
+{"tool":"go_to","batch":4,"text":"Would you please open my profile?"}
+{"tool":"go_to","batch":4,"text":"May I inspect my progress charts?"}
+{"tool":"go_to","batch":4,"text":"Please open my period tracking screen."}
+{"tool":"go_to","batch":4,"text":"Could you please bring up my check-in?"}
+{"tool":"go_to","batch":4,"text":"Would you please open my notes?"}
+{"tool":"go_to","batch":4,"text":"Please display the configuration settings."}
+{"tool":"go_to","batch":4,"text":"Could you please bring up the coach?"}
+{"tool":"go_to","batch":4,"text":"Kindly open the main home screen."}
+{"tool":"go_to","batch":4,"text":"Kindly display my daily food diary."}
+{"tool":"go_to","batch":4,"text":"Kindly show my scheduled workouts."}
+{"tool":"go_to","batch":4,"text":"Kindly open my user profile."}
+{"tool":"go_to","batch":4,"text":"Kindly display my progress summary."}
+{"tool":"go_to","batch":4,"text":"Kindly open my cycle tracker."}
+{"tool":"go_to","batch":4,"text":"Kindly display my weekly review."}
+{"tool":"go_to","batch":4,"text":"Kindly open my notes section."}
+{"tool":"go_to","batch":4,"text":"Kindly open the settings screen."}
+{"tool":"go_to","batch":4,"text":"Kindly open the coach screen."}
+{"tool":"go_to","batch":4,"text":"Please direct me to the home page."}
+{"tool":"go_to","batch":4,"text":"Please open my meal diary."}
+{"tool":"go_to","batch":4,"text":"Please display my workout library."}
+{"tool":"go_to","batch":4,"text":"Please take me to my profile."}
+{"tool":"go_to","batch":4,"text":"Please show me my progress stats."}
+{"tool":"go_to","batch":4,"text":"Please open my cycle history."}
+{"tool":"go_to","batch":4,"text":"Please open my weekly review tab."}
+{"tool":"go_to","batch":4,"text":"Please show me my note list."}
+{"tool":"go_to","batch":4,"text":"Please bring up the settings."}
+{"tool":"go_to","batch":4,"text":"Please show me the coach."}
+{"tool":"go_to","batch":4,"text":"Could you take me to the home screen?"}
+{"tool":"go_to","batch":4,"text":"Could you open my food diary, please?"}
+{"tool":"go_to","batch":4,"text":"Could you open my workout screen?"}
+{"tool":"go_to","batch":4,"text":"Could you show me my profile?"}
+{"tool":"go_to","batch":4,"text":"Could you take me to my progress?"}
+{"tool":"go_to","batch":4,"text":"Could you open my cycle screen?"}
+{"tool":"go_to","batch":4,"text":"Could you show me my weekly review?"}
+{"tool":"go_to","batch":4,"text":"Could you take me to my notes?"}
+{"tool":"go_to","batch":4,"text":"Could you take me to settings?"}
+{"tool":"go_to","batch":4,"text":"Could you take me to the coach?"}
+{"tool":"go_to","batch":4,"text":"Would you please show the home screen?"}
+{"tool":"go_to","batch":4,"text":"Would you please show my food diary?"}
+{"tool":"go_to","batch":4,"text":"Would you please show my workouts?"}
+{"tool":"go_to","batch":4,"text":"Would you please show my profile?"}
+{"tool":"go_to","batch":4,"text":"Would you please open my progress?"}
+{"tool":"go_to","batch":4,"text":"Would you please show my cycle?"}
+{"tool":"go_to","batch":4,"text":"Would you please show my check-in?"}
+{"tool":"go_to","batch":4,"text":"Would you please show my notes?"}
+{"tool":"go_to","batch":4,"text":"Would you please show the settings?"}
+{"tool":"go_to","batch":4,"text":"Would you please show the coach?"}
+{"tool":"go_to","batch":4,"text":"I would like to go to the home screen."}
+{"tool":"go_to","batch":4,"text":"I would like to go to my food diary."}
+{"tool":"go_to","batch":4,"text":"I would like to go to my workouts."}
+{"tool":"go_to","batch":4,"text":"I would like to go to my profile."}
+{"tool":"go_to","batch":4,"text":"I would like to go to my progress."}
+{"tool":"go_to","batch":4,"text":"I would like to go to my cycle."}
+{"tool":"go_to","batch":4,"text":"I would like to go to my weekly review."}
+{"tool":"go_to","batch":4,"text":"I would like to go to my notes."}
+{"tool":"go_to","batch":4,"text":"I would like to go to settings."}
+{"tool":"go_to","batch":4,"text":"I would like to go to the coach."}
+{"tool":"go_to","batch":4,"text":"May I please see the home screen?"}
+{"tool":"go_to","batch":4,"text":"May I please see my food diary?"}
+{"tool":"go_to","batch":4,"text":"May I please see my workouts?"}
+{"tool":"go_to","batch":4,"text":"May I please see my profile?"}
+{"tool":"go_to","batch":4,"text":"May I please see my progress?"}
+{"tool":"go_to","batch":4,"text":"May I please see my cycle log?"}
+{"tool":"go_to","batch":4,"text":"May I please see my weekly review?"}
+{"tool":"go_to","batch":4,"text":"May I please see my notes?"}
+{"tool":"go_to","batch":4,"text":"May I please see the settings?"}
+{"tool":"go_to","batch":4,"text":"May I please see the coach?"}
+{"tool":"go_to","batch":4,"text":"Please switch to the home screen."}
+{"tool":"go_to","batch":4,"text":"Please switch to my food diary."}
+{"tool":"go_to","batch":4,"text":"Please switch to my workouts."}
+{"tool":"go_to","batch":4,"text":"Please switch to my profile."}
+{"tool":"go_to","batch":4,"text":"Please switch to my progress."}
+{"tool":"go_to","batch":4,"text":"Please switch to my cycle."}
+{"tool":"go_to","batch":4,"text":"Please switch to my weekly review."}
+{"tool":"go_to","batch":4,"text":"Please switch to my notes."}
+{"tool":"go_to","batch":4,"text":"Please switch to settings."}
+{"tool":"go_to","batch":4,"text":"Please switch to the coach."}
+{"tool":"go_to","batch":4,"text":"Could you bring up the home screen?"}
+{"tool":"go_to","batch":4,"text":"Could you show me my food diary?"}
+{"tool":"go_to","batch":4,"text":"Could you bring up my workouts?"}
+{"tool":"go_to","batch":4,"text":"Could you open my profile, please?"}
+{"tool":"go_to","batch":4,"text":"Could you bring up my progress?"}
+{"tool":"go_to","batch":4,"text":"Could you show me my cycle tracker?"}
+{"tool":"go_to","batch":4,"text":"Could you open my weekly check-in?"}
+{"tool":"go_to","batch":4,"text":"Could you open my notes, please?"}
+{"tool":"go_to","batch":4,"text":"Could you open the settings, please?"}
+{"tool":"go_to","batch":4,"text":"Could you open the coach, please?"}
+{"tool":"go_to","batch":4,"text":"Would you take me to the home screen?"}
+{"tool":"go_to","batch":4,"text":"Would you open my food diary, please?"}
+{"tool":"go_to","batch":4,"text":"Would you take me to my workouts?"}
+{"tool":"go_to","batch":4,"text":"Would you take me to my profile?"}
+{"tool":"go_to","batch":4,"text":"Would you take me to my progress?"}
+{"tool":"go_to","batch":4,"text":"Would you take me to my cycle?"}
+{"tool":"go_to","batch":4,"text":"Would you take me to my weekly review?"}
+{"tool":"go_to","batch":4,"text":"Would you take me to my notes?"}
+{"tool":"go_to","batch":4,"text":"Would you take me to settings?"}
+{"tool":"go_to","batch":4,"text":"Would you take me to the coach?"}
+{"tool":"go_to","batch":4,"text":"Please open the home dashboard."}
+{"tool":"go_to","batch":4,"text":"Please show me my nutrition log."}
+{"tool":"go_to","batch":4,"text":"Please open my training routines."}
+{"tool":"go_to","batch":4,"text":"Please open my profile page."}
+{"tool":"go_to","batch":4,"text":"Please open my progress tab."}
+{"tool":"go_to","batch":4,"text":"Please show me my period tracker."}
+{"tool":"go_to","batch":4,"text":"Please open my check-in screen."}
+{"tool":"go_to","batch":4,"text":"Please open my note section."}
+{"tool":"go_to","batch":4,"text":"Please open app preferences."}
+{"tool":"go_to","batch":4,"text":"Please open the AI coach."}
+{"tool":"go_to","batch":4,"text":"I would like to open the home page."}
+{"tool":"go_to","batch":4,"text":"I would like to see my food log."}
+{"tool":"go_to","batch":4,"text":"I would like to see my workouts."}
+{"tool":"go_to","batch":4,"text":"I would like to see my profile."}
+{"tool":"go_to","batch":4,"text":"I would like to see my progress."}
+{"tool":"go_to","batch":4,"text":"I would like to see my cycle."}
+{"tool":"go_to","batch":4,"text":"I would like to see my check-in."}
+{"tool":"go_to","batch":4,"text":"I would like to see my notes."}
+{"tool":"go_to","batch":4,"text":"I would like to see settings."}
+{"tool":"go_to","batch":4,"text":"I would like to see the coach."}
+{"tool":"go_to","batch":5,"text":"Home screen now."}
+{"tool":"go_to","batch":5,"text":"Food diary please."}
+{"tool":"go_to","batch":5,"text":"Workouts tab."}
+{"tool":"go_to","batch":5,"text":"My profile."}
+{"tool":"go_to","batch":5,"text":"Progress screen."}
+{"tool":"go_to","batch":5,"text":"Cycle tracker."}
+{"tool":"go_to","batch":5,"text":"Weekly review."}
+{"tool":"go_to","batch":5,"text":"Open notes."}
+{"tool":"go_to","batch":5,"text":"App settings."}
+{"tool":"go_to","batch":5,"text":"Open coach."}
+{"tool":"go_to","batch":5,"text":"Go home."}
+{"tool":"go_to","batch":5,"text":"Show food diary."}
+{"tool":"go_to","batch":5,"text":"Show workouts."}
+{"tool":"go_to","batch":5,"text":"Open profile."}
+{"tool":"go_to","batch":5,"text":"Show progress."}
+{"tool":"go_to","batch":5,"text":"Open cycle."}
+{"tool":"go_to","batch":5,"text":"Check-in screen."}
+{"tool":"go_to","batch":5,"text":"Show notes."}
+{"tool":"go_to","batch":5,"text":"Open settings."}
+{"tool":"go_to","batch":5,"text":"Show coach."}
+{"tool":"go_to","batch":5,"text":"Main screen."}
+{"tool":"go_to","batch":5,"text":"Meal diary."}
+{"tool":"go_to","batch":5,"text":"Workout list."}
+{"tool":"go_to","batch":5,"text":"Profile page."}
+{"tool":"go_to","batch":5,"text":"Progress charts."}
+{"tool":"go_to","batch":5,"text":"Period log."}
+{"tool":"go_to","batch":5,"text":"Weekly check-in."}
+{"tool":"go_to","batch":5,"text":"Note list."}
+{"tool":"go_to","batch":5,"text":"Settings menu."}
+{"tool":"go_to","batch":5,"text":"Coach screen."}
+{"tool":"go_to","batch":5,"text":"Home page."}
+{"tool":"go_to","batch":5,"text":"Nutrition diary."}
+{"tool":"go_to","batch":5,"text":"Training sessions."}
+{"tool":"go_to","batch":5,"text":"Account profile."}
+{"tool":"go_to","batch":5,"text":"Progress tab."}
+{"tool":"go_to","batch":5,"text":"Cycle calendar."}
+{"tool":"go_to","batch":5,"text":"My check-in."}
+{"tool":"go_to","batch":5,"text":"Saved notes."}
+{"tool":"go_to","batch":5,"text":"Preferences."}
+{"tool":"go_to","batch":5,"text":"AI coach."}
+{"tool":"go_to","batch":5,"text":"Back home."}
+{"tool":"go_to","batch":5,"text":"Daily food log."}
+{"tool":"go_to","batch":5,"text":"Workout screen."}
+{"tool":"go_to","batch":5,"text":"User profile."}
+{"tool":"go_to","batch":5,"text":"Progress stats."}
+{"tool":"go_to","batch":5,"text":"Period tracker."}
+{"tool":"go_to","batch":5,"text":"Review tab."}
+{"tool":"go_to","batch":5,"text":"Notes section."}
+{"tool":"go_to","batch":5,"text":"Configuration."}
+{"tool":"go_to","batch":5,"text":"Coach tab."}
+{"tool":"go_to","batch":5,"text":"Dashboard."}
+{"tool":"go_to","batch":5,"text":"Food log."}
+{"tool":"go_to","batch":5,"text":"Gym routines."}
+{"tool":"go_to","batch":5,"text":"My account."}
+{"tool":"go_to","batch":5,"text":"Progress page."}
+{"tool":"go_to","batch":5,"text":"Cycle history."}
+{"tool":"go_to","batch":5,"text":"Weekly recap."}
+{"tool":"go_to","batch":5,"text":"My note page."}
+{"tool":"go_to","batch":5,"text":"Settings page."}
+{"tool":"go_to","batch":5,"text":"Coach view."}
+{"tool":"go_to","batch":5,"text":"Home dashboard."}
+{"tool":"go_to","batch":5,"text":"Calorie diary."}
+{"tool":"go_to","batch":5,"text":"Workouts now."}
+{"tool":"go_to","batch":5,"text":"Profile please."}
+{"tool":"go_to","batch":5,"text":"Progress now."}
+{"tool":"go_to","batch":5,"text":"Cycle log."}
+{"tool":"go_to","batch":5,"text":"Check-in tab."}
+{"tool":"go_to","batch":5,"text":"Written notes."}
+{"tool":"go_to","batch":5,"text":"Settings now."}
+{"tool":"go_to","batch":5,"text":"Coach now."}
+{"tool":"go_to","batch":5,"text":"Open home."}
+{"tool":"go_to","batch":5,"text":"Open food log."}
+{"tool":"go_to","batch":5,"text":"Open workouts."}
+{"tool":"go_to","batch":5,"text":"Show profile."}
+{"tool":"go_to","batch":5,"text":"Open progress."}
+{"tool":"go_to","batch":5,"text":"Show cycle."}
+{"tool":"go_to","batch":5,"text":"Open check-in."}
+{"tool":"go_to","batch":5,"text":"Open my notes."}
+{"tool":"go_to","batch":5,"text":"Show settings."}
+{"tool":"go_to","batch":5,"text":"Open the coach."}
+{"tool":"go_to","batch":5,"text":"Go to home."}
+{"tool":"go_to","batch":5,"text":"My food diary."}
+{"tool":"go_to","batch":5,"text":"My workouts."}
+{"tool":"go_to","batch":5,"text":"Profile tab."}
+{"tool":"go_to","batch":5,"text":"My progress."}
+{"tool":"go_to","batch":5,"text":"My cycle."}
+{"tool":"go_to","batch":5,"text":"My check-in screen."}
+{"tool":"go_to","batch":5,"text":"Notes tab."}
+{"tool":"go_to","batch":5,"text":"Settings tab."}
+{"tool":"go_to","batch":5,"text":"The coach."}
+{"tool":"go_to","batch":5,"text":"Home please."}
+{"tool":"go_to","batch":5,"text":"Food log please."}
+{"tool":"go_to","batch":5,"text":"Workouts please."}
+{"tool":"go_to","batch":5,"text":"Profile info."}
+{"tool":"go_to","batch":5,"text":"Progress please."}
+{"tool":"go_to","batch":5,"text":"Cycle please."}
+{"tool":"go_to","batch":5,"text":"Check-in please."}
+{"tool":"go_to","batch":5,"text":"Notes please."}
+{"tool":"go_to","batch":5,"text":"Settings please."}
+{"tool":"go_to","batch":5,"text":"Coach please."}
+{"tool":"go_to","batch":5,"text":"Start screen."}
+{"tool":"go_to","batch":5,"text":"Macro diary."}
+{"tool":"go_to","batch":5,"text":"Lifting splits."}
+{"tool":"go_to","batch":5,"text":"Account screen."}
+{"tool":"go_to","batch":5,"text":"Progress overview."}
+{"tool":"go_to","batch":5,"text":"Cycle view."}
+{"tool":"go_to","batch":5,"text":"Weekly screen."}
+{"tool":"go_to","batch":5,"text":"Notes view."}
+{"tool":"go_to","batch":5,"text":"Settings view."}
+{"tool":"go_to","batch":5,"text":"Coach chat."}
+{"tool":"go_to","batch":5,"text":"Main dashboard."}
+{"tool":"go_to","batch":5,"text":"Eats diary."}
+{"tool":"go_to","batch":5,"text":"Workout plans."}
+{"tool":"go_to","batch":5,"text":"Profile details."}
+{"tool":"go_to","batch":5,"text":"Progress summary."}
+{"tool":"go_to","batch":5,"text":"Period screen."}
+{"tool":"go_to","batch":5,"text":"Review screen."}
+{"tool":"go_to","batch":5,"text":"Notes list."}
+{"tool":"go_to","batch":5,"text":"App preferences."}
+{"tool":"go_to","batch":5,"text":"Coach panel."}
+{"tool":"go_to","batch":5,"text":"Home tab."}
+{"tool":"go_to","batch":5,"text":"Food screen."}
+{"tool":"go_to","batch":5,"text":"Workout library."}
+{"tool":"go_to","batch":5,"text":"Profile settings."}
+{"tool":"go_to","batch":5,"text":"Progress history."}
+{"tool":"go_to","batch":5,"text":"Menstrual log."}
+{"tool":"go_to","batch":5,"text":"Check-in log."}
+{"tool":"go_to","batch":5,"text":"My memos."}
+{"tool":"go_to","batch":5,"text":"System settings."}
+{"tool":"go_to","batch":5,"text":"Coach screen now."}
+{"tool":"go_to","batch":5,"text":"Show home."}
+{"tool":"go_to","batch":5,"text":"Show food log."}
+{"tool":"go_to","batch":5,"text":"Saved workouts."}
+{"tool":"go_to","batch":5,"text":"Show account."}
+{"tool":"go_to","batch":5,"text":"Show my progress."}
+{"tool":"go_to","batch":5,"text":"Cycle tracker now."}
+{"tool":"go_to","batch":5,"text":"Weekly check-in now."}
+{"tool":"go_to","batch":5,"text":"Open note list."}
+{"tool":"go_to","batch":5,"text":"Open preferences."}
+{"tool":"go_to","batch":5,"text":"Bring up coach."}
+{"tool":"go_to","batch":5,"text":"Home screen please."}
+{"tool":"go_to","batch":5,"text":"Food diary tab."}
+{"tool":"go_to","batch":5,"text":"Training log."}
+{"tool":"go_to","batch":5,"text":"User account."}
+{"tool":"go_to","batch":5,"text":"Progress view."}
+{"tool":"go_to","batch":5,"text":"Cycle screen."}
+{"tool":"go_to","batch":5,"text":"Review now."}
+{"tool":"go_to","batch":5,"text":"Show my notes."}
+{"tool":"go_to","batch":5,"text":"Settings screen."}
+{"tool":"go_to","batch":5,"text":"Open coach screen."}
+{"tool":"go_to","batch":5,"text":"Take me home."}
+{"tool":"go_to","batch":5,"text":"Daily meals."}
+{"tool":"go_to","batch":5,"text":"Workout section."}
+{"tool":"go_to","batch":5,"text":"Profile view."}
+{"tool":"go_to","batch":5,"text":"My progress tab."}
+{"tool":"go_to","batch":5,"text":"Period calendar."}
+{"tool":"go_to","batch":5,"text":"Check-in now."}
+{"tool":"go_to","batch":5,"text":"Note section."}
+{"tool":"go_to","batch":5,"text":"Edit settings."}
+{"tool":"go_to","batch":5,"text":"Coach tab now."}
+{"tool":"go_to","batch":5,"text":"Go to dashboard."}
+{"tool":"go_to","batch":5,"text":"Meal log."}
+{"tool":"go_to","batch":5,"text":"Lifting routines."}
+{"tool":"go_to","batch":5,"text":"My profile page."}
+{"tool":"go_to","batch":5,"text":"Check progress."}
+{"tool":"go_to","batch":5,"text":"Cycle history tab."}
+{"tool":"go_to","batch":5,"text":"Weekly summary."}
+{"tool":"go_to","batch":5,"text":"Check notes."}
+{"tool":"go_to","batch":5,"text":"Check settings."}
+{"tool":"go_to","batch":5,"text":"Check coach."}
+{"tool":"go_to","batch":5,"text":"Home view."}
+{"tool":"go_to","batch":5,"text":"Nutrition log."}
+{"tool":"go_to","batch":5,"text":"Gym workouts."}
+{"tool":"go_to","batch":5,"text":"Account info."}
+{"tool":"go_to","batch":5,"text":"Progress board."}
+{"tool":"go_to","batch":5,"text":"Cycle tab."}
+{"tool":"go_to","batch":5,"text":"Weekly log."}
+{"tool":"go_to","batch":5,"text":"Memos screen."}
+{"tool":"go_to","batch":5,"text":"Config menu."}
+{"tool":"go_to","batch":5,"text":"Coach page."}
+{"tool":"go_to","batch":5,"text":"Open dashboard."}
+{"tool":"go_to","batch":5,"text":"Open meal log."}
+{"tool":"go_to","batch":5,"text":"Open workout list."}
+{"tool":"go_to","batch":5,"text":"Open account."}
+{"tool":"go_to","batch":5,"text":"Open stats."}
+{"tool":"go_to","batch":5,"text":"Open cycle log."}
+{"tool":"go_to","batch":5,"text":"Open review."}
+{"tool":"go_to","batch":5,"text":"Open memos."}
+{"tool":"go_to","batch":5,"text":"Open config."}
+{"tool":"go_to","batch":5,"text":"Open coach chat."}
+{"tool":"go_to","batch":5,"text":"Back to home."}
+{"tool":"go_to","batch":5,"text":"Diary screen."}
+{"tool":"go_to","batch":5,"text":"Workout splits."}
+{"tool":"go_to","batch":5,"text":"Profile tab now."}
+{"tool":"go_to","batch":5,"text":"Stats screen."}
+{"tool":"go_to","batch":5,"text":"Cycle calendar now."}
+{"tool":"go_to","batch":5,"text":"Check-in page."}
+{"tool":"go_to","batch":5,"text":"Notes list now."}
+{"tool":"go_to","batch":5,"text":"Settings page now."}
+{"tool":"go_to","batch":5,"text":"Coach screen please."}
+{"tool":"go_to","batch":6,"text":"Um, hey, can you like open the home screen for me, wait no, actually just show me the dashboard."}
+{"tool":"go_to","batch":6,"text":"So I was just wondering if you could pull up my food diary, you know, the one from today."}
+{"tool":"go_to","batch":6,"text":"Uh, let's see, where do I go to look at my workouts, just open the workouts screen please."}
+{"tool":"go_to","batch":6,"text":"Actually, hold on a second, before I forget, can you open my profile page?"}
+{"tool":"go_to","batch":6,"text":"Well, I guess I kind of want to see my progress right now, so bring that up please."}
+{"tool":"go_to","batch":6,"text":"Er, um, can you open my cycle tracker, like the calendar part of it?"}
+{"tool":"go_to","batch":6,"text":"So it's Sunday evening and I should probably do my weekly review, open that screen for me."}
+{"tool":"go_to","batch":6,"text":"Uh, where did I put my notes, can you just bring up the notes screen?"}
+{"tool":"go_to","batch":6,"text":"I think I need to change something, so uh, open the settings for me please."}
+{"tool":"go_to","batch":6,"text":"Um, I'm not even sure what I want to say yet, just open the coach screen."}
+{"tool":"go_to","batch":6,"text":"Hey, sorry to bother you, could you take me back to the home screen?"}
+{"tool":"go_to","batch":6,"text":"Like, I want to look at my food diary to see what I've eaten so far today."}
+{"tool":"go_to","batch":6,"text":"Um, let me check my workouts, I mean just show me the workout list first."}
+{"tool":"go_to","batch":6,"text":"So, uh, can you take me to my profile, I want to check my stats there?"}
+{"tool":"go_to","batch":6,"text":"Well, I haven't looked in a week or two, so show me my progress screen."}
+{"tool":"go_to","batch":6,"text":"Uh, let's see, I need to check period tracking, can you open that up?"}
+{"tool":"go_to","batch":6,"text":"Okay, um, let's bring up my weekly check-in so I can get it out of the way."}
+{"tool":"go_to","batch":6,"text":"Wait, I had a thought earlier, can you open my notes so I can read it?"}
+{"tool":"go_to","batch":6,"text":"So, uh, where are the settings, I mean can you just take me to settings?"}
+{"tool":"go_to","batch":6,"text":"Uh, yeah, just open the coach tab for me, I'm just going to sit there for a second."}
+{"tool":"go_to","batch":6,"text":"Well, um, I guess take me to the home screen, I don't really have a plan yet."}
+{"tool":"go_to","batch":6,"text":"Er, can you show me my meal diary, not to log anything, just to look?"}
+{"tool":"go_to","batch":6,"text":"So I'm at the gym right now, uh, bring up my workouts for me please."}
+{"tool":"go_to","batch":6,"text":"Um, let's see, show me my user profile, actually never mind, yes show it."}
+{"tool":"go_to","batch":6,"text":"Hey, can you open my progress tab, I want to see the graphs?"}
+{"tool":"go_to","batch":6,"text":"So, uh, take me to my cycle log, I think it's called cycle."}
+{"tool":"go_to","batch":6,"text":"Um, let's check my weekly review, I feel like I'm behind on it."}
+{"tool":"go_to","batch":6,"text":"Well, I want to look at my saved notes, can you pull those up?"}
+{"tool":"go_to","batch":6,"text":"Uh, something looks weird with the units, so open settings please."}
+{"tool":"go_to","batch":6,"text":"Okay, um, just take me to the coach screen, I'll figure out what to do there."}
+{"tool":"go_to","batch":6,"text":"Uh, let's go back to the home page, I think I hit the wrong thing."}
+{"tool":"go_to","batch":6,"text":"So, um, open my nutrition diary, I just want to see what's in there."}
+{"tool":"go_to","batch":6,"text":"Well, I was thinking about lifting, so show me my workouts screen."}
+{"tool":"go_to","batch":6,"text":"Er, can you open my profile details, I think my name is spelled funny?"}
+{"tool":"go_to","batch":6,"text":"So, uh, bring up my progress summary, just the overview is fine."}
+{"tool":"go_to","batch":6,"text":"Um, where is my period tracker, can you open it for me?"}
+{"tool":"go_to","batch":6,"text":"Hey, um, can you open my weekly check-in screen, please?"}
+{"tool":"go_to","batch":6,"text":"So, uh, show me my notes, I wrote something down last week."}
+{"tool":"go_to","batch":6,"text":"Well, I need to adjust notifications, so open the settings screen."}
+{"tool":"go_to","batch":6,"text":"Uh, let's see, just open the coach, no question right now."}
+{"tool":"go_to","batch":6,"text":"Okay, so, um, can you show me the home screen please?"}
+{"tool":"go_to","batch":6,"text":"Uh, I want to see my daily food log, just pull that up for me."}
+{"tool":"go_to","batch":6,"text":"Well, um, take me to my training routines, I want to browse them."}
+{"tool":"go_to","batch":6,"text":"So, uh, can you show me my profile, just the main profile screen?"}
+{"tool":"go_to","batch":6,"text":"Um, I'm curious how things are trending, so take me to my progress."}
+{"tool":"go_to","batch":6,"text":"Hey, um, bring up my cycle tracker, please, if you can."}
+{"tool":"go_to","batch":6,"text":"So, let's look at my weekly review, I mean open that tab."}
+{"tool":"go_to","batch":6,"text":"Uh, can you take me to my notes, I want to check my list?"}
+{"tool":"go_to","batch":6,"text":"Well, I'm trying to find dark mode, so bring up settings."}
+{"tool":"go_to","batch":6,"text":"Um, let's just bring up the coach screen for a second."}
+{"tool":"go_to","batch":6,"text":"Um, let's head over to the home screen, I guess that's where I start."}
+{"tool":"go_to","batch":6,"text":"So I'm sitting here with my lunch, can you open my food diary?"}
+{"tool":"go_to","batch":6,"text":"Uh, let's see, open my workout library so I can pick something later."}
+{"tool":"go_to","batch":6,"text":"Well, uh, can you bring up my profile, I want to check something?"}
+{"tool":"go_to","batch":6,"text":"So, can you show me my progress stats, just the numbers?"}
+{"tool":"go_to","batch":6,"text":"Um, I think I need to view my cycle history, open that up."}
+{"tool":"go_to","batch":6,"text":"Hey, um, show me my weekly check-in, I want to see last week's."}
+{"tool":"go_to","batch":6,"text":"So, uh, open the notes section, I want to look at something."}
+{"tool":"go_to","batch":6,"text":"Um, can you open app preferences, I think that's where it is?"}
+{"tool":"go_to","batch":6,"text":"Well, I don't have a question yet, just show me the coach."}
+{"tool":"go_to","batch":6,"text":"Er, can you go to the home screen, please, thanks?"}
+{"tool":"go_to","batch":6,"text":"Uh, let's look at my food diary, bring that screen up."}
+{"tool":"go_to","batch":6,"text":"So, uh, can you show me my workouts, just the saved ones?"}
+{"tool":"go_to","batch":6,"text":"Um, let's see, go to my profile page, please."}
+{"tool":"go_to","batch":6,"text":"Well, um, can you open my progress page, I want to look?"}
+{"tool":"go_to","batch":6,"text":"So, uh, show me my cycle screen, I mean period tracking."}
+{"tool":"go_to","batch":6,"text":"Um, can you take me to my weekly review, please?"}
+{"tool":"go_to","batch":6,"text":"Hey, um, can you show me my note list, I had a reminder?"}
+{"tool":"go_to","batch":6,"text":"So, uh, go to settings, I want to look around in there."}
+{"tool":"go_to","batch":6,"text":"Uh, let's see, can you go to the coach screen for me?"}
+{"tool":"go_to","batch":6,"text":"So, uh, bring up the home dashboard, I want to see today's overview."}
+{"tool":"go_to","batch":6,"text":"Um, can you take me to my food log, just to view it?"}
+{"tool":"go_to","batch":6,"text":"Well, I'm not starting right this second, so just open my workouts."}
+{"tool":"go_to","batch":6,"text":"Uh, let's see, open my account profile, please."}
+{"tool":"go_to","batch":6,"text":"So, um, open my progress charts, I want to see the trend."}
+{"tool":"go_to","batch":6,"text":"Well, uh, can you open my cycle, like the tracker?"}
+{"tool":"go_to","batch":6,"text":"So, uh, open my check-in screen, I want to look at it."}
+{"tool":"go_to","batch":6,"text":"Um, can you open my notes, I want to read what I wrote?"}
+{"tool":"go_to","batch":6,"text":"Hey, um, open the settings menu, I need to check something."}
+{"tool":"go_to","batch":6,"text":"So, um, can you open the coach, just the screen?"}
+{"tool":"go_to","batch":6,"text":"Hey, um, I just want to go back to the home screen."}
+{"tool":"go_to","batch":6,"text":"So, uh, could you show me my food diary, please?"}
+{"tool":"go_to","batch":6,"text":"Um, I'm trying to find my workouts, can you open them?"}
+{"tool":"go_to","batch":6,"text":"Well, uh, take me to my profile, I think I want to look."}
+{"tool":"go_to","batch":6,"text":"So, uh, could you show me my progress, please?"}
+{"tool":"go_to","batch":6,"text":"Um, let's see, open my menstrual cycle log, please."}
+{"tool":"go_to","batch":6,"text":"Well, um, bring up my weekly check-in, I need to see it."}
+{"tool":"go_to","batch":6,"text":"So, uh, bring up my notes, just the whole list."}
+{"tool":"go_to","batch":6,"text":"Um, I want to check settings, could you open them?"}
+{"tool":"go_to","batch":6,"text":"Hey, um, could you bring up the coach screen?"}
+{"tool":"go_to","batch":6,"text":"Um, let's see, show me the home screen, I want to start fresh."}
+{"tool":"go_to","batch":6,"text":"Well, uh, bring up my meal diary, I want to check breakfast."}
+{"tool":"go_to","batch":6,"text":"So, uh, bring up my workout screen, please."}
+{"tool":"go_to","batch":6,"text":"Um, can you go to my profile, I want to see my info?"}
+{"tool":"go_to","batch":6,"text":"Well, uh, bring up my progress, I haven't checked in a bit."}
+{"tool":"go_to","batch":6,"text":"So, um, can you show me my cycle calendar, please?"}
+{"tool":"go_to","batch":6,"text":"Um, let's see, show me my weekly review, please."}
+{"tool":"go_to","batch":6,"text":"Well, uh, show me my note page, I want to look at it."}
+{"tool":"go_to","batch":6,"text":"So, uh, show me the settings, I'm looking for an option."}
+{"tool":"go_to","batch":6,"text":"Um, can you show me the coach, just open it up?"}
+{"tool":"go_to","batch":6,"text":"Well, I guess open the home screen, I'm not sure what else."}
+{"tool":"go_to","batch":6,"text":"Uh, can you open my nutrition log, I just want to see it?"}
+{"tool":"go_to","batch":6,"text":"So, um, go to my workouts, I want to look at my split."}
+{"tool":"go_to","batch":6,"text":"Well, uh, show me my profile details, please."}
+{"tool":"go_to","batch":6,"text":"So, uh, go to my progress, I want to see how it's going."}
+{"tool":"go_to","batch":6,"text":"Um, can you open period tracking, I think it's under cycle?"}
+{"tool":"go_to","batch":6,"text":"Well, uh, go to my weekly check-in, please."}
+{"tool":"go_to","batch":6,"text":"So, um, go to my notes, I want to check a note."}
+{"tool":"go_to","batch":6,"text":"Um, let's see, go to settings, please."}
+{"tool":"go_to","batch":6,"text":"Well, uh, go to the coach, I want to see it."}
+{"tool":"go_to","batch":6,"text":"So, uh, take me to the home screen, please."}
+{"tool":"go_to","batch":6,"text":"Um, I want to look at my calorie diary, open that up."}
+{"tool":"go_to","batch":6,"text":"Well, uh, take me to my workout plans, please."}
+{"tool":"go_to","batch":6,"text":"So, um, take me to my user profile, please."}
+{"tool":"go_to","batch":6,"text":"Um, let's see, take me to my progress screen, please."}
+{"tool":"go_to","batch":6,"text":"Well, uh, take me to my cycle tracker, please."}
+{"tool":"go_to","batch":6,"text":"So, uh, take me to my check-in, please."}
+{"tool":"go_to","batch":6,"text":"Um, can you take me to my written notes, please?"}
+{"tool":"go_to","batch":6,"text":"Well, uh, take me to the settings page, please."}
+{"tool":"go_to","batch":6,"text":"So, um, take me to the AI coach, please."}
+{"tool":"go_to","batch":6,"text":"Um, can you just go back to the home screen for me?"}
+{"tool":"go_to","batch":6,"text":"Well, uh, I'd like to see my food diary, open it please."}
+{"tool":"go_to","batch":6,"text":"So, uh, I'd like to see my workouts, bring that up."}
+{"tool":"go_to","batch":6,"text":"Um, let's see, I'd like to check my profile, open it."}
+{"tool":"go_to","batch":6,"text":"Well, uh, I'd like to view my progress, show it please."}
+{"tool":"go_to","batch":6,"text":"So, um, I'd like to see my cycle log, open that up."}
+{"tool":"go_to","batch":6,"text":"Um, can you open my weekly review tab, please?"}
+{"tool":"go_to","batch":6,"text":"Well, uh, can you open my memos, I think that's notes?"}
+{"tool":"go_to","batch":6,"text":"So, uh, can you open the configuration screen, please?"}
+{"tool":"go_to","batch":6,"text":"Um, let's see, can you open the coach tab, please?"}
+{"tool":"go_to","batch":7,"text":"Put me back where the app starts."}
+{"tool":"go_to","batch":7,"text":"Let me look over what I've eaten today."}
+{"tool":"go_to","batch":7,"text":"Pull up the routines I've saved for lifting."}
+{"tool":"go_to","batch":7,"text":"Show me my personal details in the app."}
+{"tool":"go_to","batch":7,"text":"Let me see how my numbers have moved over time."}
+{"tool":"go_to","batch":7,"text":"Bring up my monthly calendar for flow and symptoms."}
+{"tool":"go_to","batch":7,"text":"Open the screen where I reflect on the past seven days."}
+{"tool":"go_to","batch":7,"text":"Show me the reminders and thoughts I jotted down."}
+{"tool":"go_to","batch":7,"text":"Take me where I can change units and notifications."}
+{"tool":"go_to","batch":7,"text":"Put me on the screen with my personal guide."}
+{"tool":"go_to","batch":7,"text":"Take me back to the front page of the app."}
+{"tool":"go_to","batch":7,"text":"Show me the record of my meals and snacks."}
+{"tool":"go_to","batch":7,"text":"Let me browse the training sessions I have built."}
+{"tool":"go_to","batch":7,"text":"Open the page with my account information."}
+{"tool":"go_to","batch":7,"text":"Show me the graphs tracking my changes."}
+{"tool":"go_to","batch":7,"text":"Open the place where I track my periods."}
+{"tool":"go_to","batch":7,"text":"Bring up my end-of-week summary screen."}
+{"tool":"go_to","batch":7,"text":"Let me read the things I saved for later."}
+{"tool":"go_to","batch":7,"text":"Open the spot where app behavior is configured."}
+{"tool":"go_to","batch":7,"text":"Bring up the advisor screen without asking anything yet."}
+{"tool":"go_to","batch":7,"text":"Go to the main landing view."}
+{"tool":"go_to","batch":7,"text":"Open what shows my daily eating history."}
+{"tool":"go_to","batch":7,"text":"Bring up the list of exercises and splits I keep."}
+{"tool":"go_to","batch":7,"text":"Let me view my own member page."}
+{"tool":"go_to","batch":7,"text":"Take me to the visual trends over recent weeks."}
+{"tool":"go_to","batch":7,"text":"Show me the dates predicted for my next cycle."}
+{"tool":"go_to","batch":7,"text":"Open my regular seven-day check-in."}
+{"tool":"go_to","batch":7,"text":"Take me to my scratchpad of written reminders."}
+{"tool":"go_to","batch":7,"text":"Show me where I manage app options."}
+{"tool":"go_to","batch":7,"text":"Go to the screen where my coach lives."}
+{"tool":"go_to","batch":7,"text":"Show me the overview page you land on first."}
+{"tool":"go_to","batch":7,"text":"Bring up the place where all my meals are listed."}
+{"tool":"go_to","batch":7,"text":"Show me my collection of gym programs."}
+{"tool":"go_to","batch":7,"text":"Bring up the screen with my bio and account info."}
+{"tool":"go_to","batch":7,"text":"Open the screen showing my long-term results."}
+{"tool":"go_to","batch":7,"text":"Let me check the log of my past cycles."}
+{"tool":"go_to","batch":7,"text":"Show me the screen for my weekly reflection."}
+{"tool":"go_to","batch":7,"text":"Open the view with all my quick write-ups."}
+{"tool":"go_to","batch":7,"text":"Bring up where I tweak app preferences."}
+{"tool":"go_to","batch":7,"text":"Open the screen for my virtual coach."}
+{"tool":"go_to","batch":7,"text":"Bring me back to the top-level summary."}
+{"tool":"go_to","batch":7,"text":"Let me inspect today's intake list."}
+{"tool":"go_to","batch":7,"text":"Open the screen holding my scheduled sessions."}
+{"tool":"go_to","batch":7,"text":"Take me to where my profile card is shown."}
+{"tool":"go_to","batch":7,"text":"Bring up the metrics showing how far I've come."}
+{"tool":"go_to","batch":7,"text":"Open the tracker for my monthly cycle."}
+{"tool":"go_to","batch":7,"text":"Take me to my weekly status review."}
+{"tool":"go_to","batch":7,"text":"Show me the place where my text notes sit."}
+{"tool":"go_to","batch":7,"text":"Take me to where I control app toggles."}
+{"tool":"go_to","batch":7,"text":"Take me to the main coaching view."}
+{"tool":"go_to","batch":7,"text":"Return me to the starting view."}
+{"tool":"go_to","batch":7,"text":"Show me what's listed under today's meals."}
+{"tool":"go_to","batch":7,"text":"Take me to where my training plans are stored."}
+{"tool":"go_to","batch":7,"text":"Show me my own profile screen."}
+{"tool":"go_to","batch":7,"text":"Show me how my stats look across time."}
+{"tool":"go_to","batch":7,"text":"Bring up my period history view."}
+{"tool":"go_to","batch":7,"text":"Open the weekly evaluation screen."}
+{"tool":"go_to","batch":7,"text":"Bring up the screen of things I wrote down."}
+{"tool":"go_to","batch":7,"text":"Open the screen for changing app rules."}
+{"tool":"go_to","batch":7,"text":"Show me the screen where I talk to my coach."}
+{"tool":"go_to","batch":7,"text":"Go back to the primary overview."}
+{"tool":"go_to","batch":7,"text":"Take me to the list of everything I ate today."}
+{"tool":"go_to","batch":7,"text":"Open the place where my routines are kept."}
+{"tool":"go_to","batch":7,"text":"Open the screen with my personal setup."}
+{"tool":"go_to","batch":7,"text":"Let me see the charts for my journey so far."}
+{"tool":"go_to","batch":7,"text":"Show me my cycle tracking calendar."}
+{"tool":"go_to","batch":7,"text":"Let me see my weekly check-in form."}
+{"tool":"go_to","batch":7,"text":"Open the screen where my saved lines are kept."}
+{"tool":"go_to","batch":7,"text":"Bring up where I switch measurement units."}
+{"tool":"go_to","batch":7,"text":"Bring up the tab for my coach."}
+{"tool":"go_to","batch":7,"text":"Put me on the main summary view."}
+{"tool":"go_to","batch":7,"text":"Open the screen that holds my eating log."}
+{"tool":"go_to","batch":7,"text":"Let me see the library of workouts I have."}
+{"tool":"go_to","batch":7,"text":"Show me where my user details are kept."}
+{"tool":"go_to","batch":7,"text":"Open the view that tracks my milestones."}
+{"tool":"go_to","batch":7,"text":"Take me to the view for tracking my cycle."}
+{"tool":"go_to","batch":7,"text":"Show me the summary for this week's check-in."}
+{"tool":"go_to","batch":7,"text":"Let me see the list of reminders I made."}
+{"tool":"go_to","batch":7,"text":"Show me where I adjust app controls."}
+{"tool":"go_to","batch":7,"text":"Open the tab where my coach sits."}
+{"tool":"go_to","batch":7,"text":"Take me back to the first screen."}
+{"tool":"go_to","batch":7,"text":"Let me see the entries from my meals today."}
+{"tool":"go_to","batch":7,"text":"Bring up the screen of my workout templates."}
+{"tool":"go_to","batch":7,"text":"Bring up my account details screen."}
+{"tool":"go_to","batch":7,"text":"Bring up the graphs of my trajectory."}
+{"tool":"go_to","batch":7,"text":"Let me see my cycle predictions and log."}
+{"tool":"go_to","batch":7,"text":"Open the place where I do my weekly review."}
+{"tool":"go_to","batch":7,"text":"Take me to the screen of my saved notes."}
+{"tool":"go_to","batch":7,"text":"Open the view for managing app defaults."}
+{"tool":"go_to","batch":7,"text":"Take me to the screen for coaching."}
+{"tool":"go_to","batch":7,"text":"Show me the initial overview screen."}
+{"tool":"go_to","batch":7,"text":"Bring up the overview of what I ate today."}
+{"tool":"go_to","batch":7,"text":"Open the screen where my lifting days are listed."}
+{"tool":"go_to","batch":7,"text":"Let me check the page with my account info."}
+{"tool":"go_to","batch":7,"text":"Show me the screen with my trend lines."}
+{"tool":"go_to","batch":7,"text":"Open the screen where I log cycle dates."}
+{"tool":"go_to","batch":7,"text":"Bring up the screen for reviewing my week."}
+{"tool":"go_to","batch":7,"text":"Show me the screen where my notes are stored."}
+{"tool":"go_to","batch":7,"text":"Go to where I customize the app."}
+{"tool":"go_to","batch":7,"text":"Show me the screen for my fitness coach."}
+{"tool":"go_to","batch":7,"text":"Go to the very first screen."}
+{"tool":"go_to","batch":7,"text":"Open the screen showing my recorded meals."}
+{"tool":"go_to","batch":7,"text":"Show me the view of my saved routines."}
+{"tool":"go_to","batch":7,"text":"Go to the page where my profile lives."}
+{"tool":"go_to","batch":7,"text":"Let me look at my long-term charts."}
+{"tool":"go_to","batch":7,"text":"Bring up the calendar for my cycle."}
+{"tool":"go_to","batch":7,"text":"Let me look at my weekly review page."}
+{"tool":"go_to","batch":7,"text":"Bring up the list of notes I took."}
+{"tool":"go_to","batch":7,"text":"Open the area for app settings."}
+{"tool":"go_to","batch":7,"text":"Open the screen for my nutrition and training coach."}
+{"tool":"go_to","batch":7,"text":"Bring up the top overview page."}
+{"tool":"go_to","batch":7,"text":"Show me the page with my food entries."}
+{"tool":"go_to","batch":7,"text":"Let me see the workouts I have set up."}
+{"tool":"go_to","batch":7,"text":"Show me the screen for my profile."}
+{"tool":"go_to","batch":7,"text":"Take me to the page that shows my progress."}
+{"tool":"go_to","batch":7,"text":"Show me the view for period tracking."}
+{"tool":"go_to","batch":7,"text":"Take me to the page for my weekly check-in."}
+{"tool":"go_to","batch":7,"text":"Open the page where I keep notes."}
+{"tool":"go_to","batch":7,"text":"Show me the page for changing settings."}
+{"tool":"go_to","batch":7,"text":"Bring up the page for my coach."}
+{"tool":"go_to","batch":7,"text":"Open the main summary screen."}
+{"tool":"go_to","batch":7,"text":"Let me view my food entries for the day."}
+{"tool":"go_to","batch":7,"text":"Bring up the page of my gym routines."}
+{"tool":"go_to","batch":7,"text":"Open the view for my profile."}
+{"tool":"go_to","batch":7,"text":"Open the page with my progress stats."}
+{"tool":"go_to","batch":7,"text":"Let me view my cycle tracker."}
+{"tool":"go_to","batch":7,"text":"Show me the page for my weekly review."}
+{"tool":"go_to","batch":7,"text":"Let me view my saved notes."}
+{"tool":"go_to","batch":7,"text":"Bring up the page for app settings."}
+{"tool":"go_to","batch":7,"text":"Let me see the screen for my coach."}
+{"tool":"go_to","batch":7,"text":"Take me to the starting dashboard."}
+{"tool":"go_to","batch":7,"text":"Open the list of my logged meals."}
+{"tool":"go_to","batch":7,"text":"Show me the screen for my workouts."}
+{"tool":"go_to","batch":7,"text":"Bring up the screen for my account."}
+{"tool":"go_to","batch":7,"text":"Bring up the view of my progress."}
+{"tool":"go_to","batch":7,"text":"Open the view for my cycle log."}
+{"tool":"go_to","batch":7,"text":"Let me see the check-in screen."}
+{"tool":"go_to","batch":7,"text":"Bring up the screen for my notes."}
+{"tool":"go_to","batch":7,"text":"Open the screen for settings."}
+{"tool":"go_to","batch":7,"text":"Go to the page for my coach."}
+{"tool":"go_to","batch":8,"text":"open the hmoe scren plese"}
+{"tool":"go_to","batch":8,"text":"tkae me to my fodo diary"}
+{"tool":"go_to","batch":8,"text":"shwo me my wrkouts"}
+{"tool":"go_to","batch":8,"text":"go to my prfoile page"}
+{"tool":"go_to","batch":8,"text":"i wnat to see my prgress"}
+{"tool":"go_to","batch":8,"text":"opne cycel trcking"}
+{"tool":"go_to","batch":8,"text":"brng up my wekly revieew"}
+{"tool":"go_to","batch":8,"text":"shwo me my ntoes"}
+{"tool":"go_to","batch":8,"text":"opne the setings"}
+{"tool":"go_to","batch":8,"text":"opne the coahc"}
+{"tool":"go_to","batch":8,"text":"go bck to the hmoe scren"}
+{"tool":"go_to","batch":8,"text":"opne my fodo diary for tday"}
+{"tool":"go_to","batch":8,"text":"can yuo shwo me the wrkouts scren"}
+{"tool":"go_to","batch":8,"text":"i wnat to chck my prfoile"}
+{"tool":"go_to","batch":8,"text":"tkae me to the prgress scren"}
+{"tool":"go_to","batch":8,"text":"opne my peroid trcker"}
+{"tool":"go_to","batch":8,"text":"shwo me my wekly chckin"}
+{"tool":"go_to","batch":8,"text":"brng up my svad ntoes"}
+{"tool":"go_to","batch":8,"text":"tkae me to app setings"}
+{"tool":"go_to","batch":8,"text":"brng up the coahc scren"}
+{"tool":"go_to","batch":8,"text":"shwo me the hmoe pge"}
+{"tool":"go_to","batch":8,"text":"tkae me to my meel diary"}
+{"tool":"go_to","batch":8,"text":"opne my wrkout lsit"}
+{"tool":"go_to","batch":8,"text":"whre is my prfoile"}
+{"tool":"go_to","batch":8,"text":"shwo me my prgress chrts"}
+{"tool":"go_to","batch":8,"text":"go to cycel"}
+{"tool":"go_to","batch":8,"text":"opne my wekly revieew scren"}
+{"tool":"go_to","batch":8,"text":"whre are my ntoes"}
+{"tool":"go_to","batch":8,"text":"i wnat to opne setings"}
+{"tool":"go_to","batch":8,"text":"tkae me to the coahc"}
+{"tool":"go_to","batch":8,"text":"i wnat to go to the hmoe scren"}
+{"tool":"go_to","batch":8,"text":"brng up my fodo lg"}
+{"tool":"go_to","batch":8,"text":"opne the wrkouts tb"}
+{"tool":"go_to","batch":8,"text":"go to my acount prfoile"}
+{"tool":"go_to","batch":8,"text":"brng up my prgress"}
+{"tool":"go_to","batch":8,"text":"i wnat to see my cycel"}
+{"tool":"go_to","batch":8,"text":"tkae me to the wekly chckin"}
+{"tool":"go_to","batch":8,"text":"opne my ntoes"}
+{"tool":"go_to","batch":8,"text":"go to setings plese"}
+{"tool":"go_to","batch":8,"text":"i wnat to opne the coahc"}
+{"tool":"go_to","batch":8,"text":"whre is the hmoe scren"}
+{"tool":"go_to","batch":8,"text":"go to my fodo diary"}
+{"tool":"go_to","batch":8,"text":"shwo me my traning rountines"}
+{"tool":"go_to","batch":8,"text":"opne my usre prfoile"}
+{"tool":"go_to","batch":8,"text":"whre is my prgress scren"}
+{"tool":"go_to","batch":8,"text":"tkae me to peroid trcking"}
+{"tool":"go_to","batch":8,"text":"shwo me the wekly revieew"}
+{"tool":"go_to","batch":8,"text":"go to my ntoes"}
+{"tool":"go_to","batch":8,"text":"shwo me the setings"}
+{"tool":"go_to","batch":8,"text":"shwo me the coahc scren"}
+{"tool":"go_to","batch":8,"text":"tkae me to the mian scren"}
+{"tool":"go_to","batch":8,"text":"i wnat to see my fodo diary"}
+{"tool":"go_to","batch":8,"text":"tkae me to my wrkouts"}
+{"tool":"go_to","batch":8,"text":"shwo me my prfoile"}
+{"tool":"go_to","batch":8,"text":"opne my prgress tb"}
+{"tool":"go_to","batch":8,"text":"brng up my cycel trcker"}
+{"tool":"go_to","batch":8,"text":"i wnat to do my wekly chckin"}
+{"tool":"go_to","batch":8,"text":"i wnat to see my ntoes"}
+{"tool":"go_to","batch":8,"text":"whre are the setings"}
+{"tool":"go_to","batch":8,"text":"go to the coahc"}
+{"tool":"go_to","batch":8,"text":"brng up the hmoe scren"}
+{"tool":"go_to","batch":8,"text":"opne the nutrtion diary"}
+{"tool":"go_to","batch":8,"text":"go to wrkouts"}
+{"tool":"go_to","batch":8,"text":"brng up my prfoile"}
+{"tool":"go_to","batch":8,"text":"go to my prgress"}
+{"tool":"go_to","batch":8,"text":"opne the cycel scren"}
+{"tool":"go_to","batch":8,"text":"go to my wekly revieew"}
+{"tool":"go_to","batch":8,"text":"tkae me to my ntoes"}
+{"tool":"go_to","batch":8,"text":"opne app prfernces"}
+{"tool":"go_to","batch":8,"text":"can yuo opne the coahc for me"}
+{"tool":"go_to","batch":8,"text":"can yuo tkae me to the hmoe scren"}
+{"tool":"go_to","batch":8,"text":"whre is my fodo diary"}
+{"tool":"go_to","batch":8,"text":"whre are my wrkouts"}
+{"tool":"go_to","batch":8,"text":"opne my prfoile dtails"}
+{"tool":"go_to","batch":8,"text":"can yuo shwo me my prgress"}
+{"tool":"go_to","batch":8,"text":"shwo me my cycel clendar"}
+{"tool":"go_to","batch":8,"text":"whre is my wekly revieew"}
+{"tool":"go_to","batch":8,"text":"can yuo opne my ntoes"}
+{"tool":"go_to","batch":8,"text":"brng up the setings"}
+{"tool":"go_to","batch":8,"text":"id lke to see the coahc scren"}
+{"tool":"go_to","batch":8,"text":"swich to the hmoe scren"}
+{"tool":"go_to","batch":8,"text":"tkae me to my nutrtion lg"}
+{"tool":"go_to","batch":8,"text":"i wnat to see my wrkouts"}
+{"tool":"go_to","batch":8,"text":"can yuo opne my prfoile"}
+{"tool":"go_to","batch":8,"text":"opne my prgress ovrview"}
+{"tool":"go_to","batch":8,"text":"whre is my peroid trcker"}
+{"tool":"go_to","batch":8,"text":"brng up my chckin scren"}
+{"tool":"go_to","batch":8,"text":"shwo me the ntoes sction"}
+{"tool":"go_to","batch":8,"text":"tkae me to the setings pge"}
+{"tool":"go_to","batch":8,"text":"opne the ai coahc"}
+{"tool":"go_to","batch":8,"text":"lets go to the hmoe scren"}
+{"tool":"go_to","batch":8,"text":"opne my dily fodo lg"}
+{"tool":"go_to","batch":8,"text":"brng up the wrkouts scren"}
+{"tool":"go_to","batch":8,"text":"tkae me to my prfoile"}
+{"tool":"go_to","batch":8,"text":"id lke to chck my prgress"}
+{"tool":"go_to","batch":8,"text":"opne my mnstrual cycel lg"}
+{"tool":"go_to","batch":8,"text":"opne my wekly chckin"}
+{"tool":"go_to","batch":8,"text":"brng up the ntoes scren"}
+{"tool":"go_to","batch":8,"text":"i ned to chnge a seting"}
+{"tool":"go_to","batch":8,"text":"tkae me to the coahc scren"}
+{"tool":"go_to","batch":8,"text":"shwo me the strt scren"}
+{"tool":"go_to","batch":8,"text":"shwo me my fodo diary"}
+{"tool":"go_to","batch":8,"text":"go to the wrkouts pge"}
+{"tool":"go_to","batch":8,"text":"i wnat to lkok at my prfoile"}
+{"tool":"go_to","batch":8,"text":"shwo me my prgress stts"}
+{"tool":"go_to","batch":8,"text":"tkae me to my cycel"}
+{"tool":"go_to","batch":8,"text":"can yuo opne my wekly revieew"}
+{"tool":"go_to","batch":8,"text":"opne the ntoe lsit"}
+{"tool":"go_to","batch":8,"text":"go to the setings mnu"}
+{"tool":"go_to","batch":8,"text":"brng up the ai coahc"}
+{"tool":"go_to","batch":8,"text":"go bck to hmoe"}
+{"tool":"go_to","batch":8,"text":"shwo me my fodo lg"}
+{"tool":"go_to","batch":8,"text":"opne the wrkout lbry"}
+{"tool":"go_to","batch":8,"text":"shwo me my prfoile pge"}
+{"tool":"go_to","batch":8,"text":"go to the prgress tb"}
+{"tool":"go_to","batch":8,"text":"brng up peroid trcking"}
+{"tool":"go_to","batch":8,"text":"i wnat to see my wekly revieew"}
+{"tool":"go_to","batch":8,"text":"can yuo shwo me my ntoes"}
+{"tool":"go_to","batch":8,"text":"opne the cnfguration scren"}
+{"tool":"go_to","batch":8,"text":"swich to the coahc tb"}
+{"tool":"go_to","batch":8,"text":"opne the dshboard"}
+{"tool":"go_to","batch":8,"text":"can yuo opne my fodo diary"}
+{"tool":"go_to","batch":8,"text":"tkae me to the wrkout sction"}
+{"tool":"go_to","batch":8,"text":"go to prfoile"}
+{"tool":"go_to","batch":8,"text":"opne my prgress smmary"}
+{"tool":"go_to","batch":8,"text":"can yuo shwo me cycel trcking"}
+{"tool":"go_to","batch":8,"text":"go to the chckin scren"}
+{"tool":"go_to","batch":8,"text":"tkae me to the ntoes tb"}
+{"tool":"go_to","batch":8,"text":"can yuo opne setings"}
+{"tool":"go_to","batch":8,"text":"i wnat to go to the coahc"}
+{"tool":"go_to","batch":8,"text":"tkae me bck to the hmoe pge"}
+{"tool":"go_to","batch":8,"text":"i wnat to opne my fodo diary"}
+{"tool":"go_to","batch":8,"text":"can yuo brng up my wrkouts"}
+{"tool":"go_to","batch":8,"text":"i wnat to vew my prfoile"}
+{"tool":"go_to","batch":8,"text":"lets lkok at my prgress"}
+{"tool":"go_to","batch":8,"text":"opne cycel hstory"}
+{"tool":"go_to","batch":8,"text":"shwo me my chckin"}
+{"tool":"go_to","batch":8,"text":"i wnat to opne my ntoes"}
+{"tool":"go_to","batch":8,"text":"i wnat to see setings"}
+{"tool":"go_to","batch":8,"text":"whre is the coahc"}
+{"tool":"go_to","batch":8,"text":"opne the mian dshboard"}
+{"tool":"go_to","batch":8,"text":"go to my meel diary"}
+{"tool":"go_to","batch":8,"text":"opne my svad wrkouts"}
+{"tool":"go_to","batch":8,"text":"can yuo tkae me to my prfoile"}
+{"tool":"go_to","batch":8,"text":"shwo me my prgress scren"}
+{"tool":"go_to","batch":8,"text":"go to peroid trcking plese"}
+{"tool":"go_to","batch":8,"text":"opne the wekly revieew tb"}
+{"tool":"go_to","batch":8,"text":"shwo me my ntoe pge"}
+{"tool":"go_to","batch":8,"text":"brng up the app setings"}
+{"tool":"go_to","batch":8,"text":"go to the coahc tb"}
+{"tool":"go_to","batch":8,"text":"shwo me the hmoe scren plese"}
+{"tool":"go_to","batch":8,"text":"tkae me to the fodo diary"}
+{"tool":"go_to","batch":8,"text":"i ned to see my wrkouts"}
+{"tool":"go_to","batch":8,"text":"brng up my prfoile pge"}
+{"tool":"go_to","batch":8,"text":"i wnat to opne my prgress"}
+{"tool":"go_to","batch":8,"text":"opne my cycel vew"}
+{"tool":"go_to","batch":8,"text":"tkae me to my wekly chckin"}
+{"tool":"go_to","batch":8,"text":"go to my ntoe lsit"}
+{"tool":"go_to","batch":8,"text":"shwo me the prfernces scren"}
+{"tool":"go_to","batch":8,"text":"opne the coahc tb plese"}
+{"tool":"go_to","batch":8,"text":"go to the hmoe scren"}
+{"tool":"go_to","batch":8,"text":"i ned to chck my fodo diary"}
+{"tool":"go_to","batch":8,"text":"shwo me the wrkouts lsit"}
+{"tool":"go_to","batch":8,"text":"tkae me to my acount"}
+{"tool":"go_to","batch":8,"text":"go to prgress"}
+{"tool":"go_to","batch":8,"text":"shwo me the cycel trcker"}
+{"tool":"go_to","batch":8,"text":"whre is my wekly chckin"}
+{"tool":"go_to","batch":8,"text":"opne my wrtten ntoes"}
+{"tool":"go_to","batch":8,"text":"opne the setings vew"}
+{"tool":"go_to","batch":8,"text":"shwo me the coahc"}
+{"tool":"go_to","batch":8,"text":"i wnat to see the hmoe scren"}
+{"tool":"go_to","batch":8,"text":"brng up the fodo diary"}
+{"tool":"go_to","batch":8,"text":"lets chck the wrkouts scren"}
+{"tool":"go_to","batch":8,"text":"shwo me my prfoile inf"}
+{"tool":"go_to","batch":8,"text":"opne my prgress pge"}
+{"tool":"go_to","batch":8,"text":"i wnat to chck my cycel"}
+{"tool":"go_to","batch":8,"text":"go to my wekly chckin"}
+{"tool":"go_to","batch":8,"text":"go to the ntoes sction"}
+{"tool":"go_to","batch":8,"text":"tkae me to setings"}
+{"tool":"go_to","batch":8,"text":"lets opne the coahc"}
+{"tool":"go_to","batch":8,"text":"can yuo go to the hmoe scren"}
+{"tool":"go_to","batch":8,"text":"swich to my fodo diary"}
+{"tool":"go_to","batch":8,"text":"opne my wrkouts scren"}
+{"tool":"go_to","batch":8,"text":"go to my prfoile setings"}
+{"tool":"go_to","batch":8,"text":"tkae me to my prgress"}
+{"tool":"go_to","batch":8,"text":"brng up the cycel scren"}
+{"tool":"go_to","batch":8,"text":"can yuo brng up my wekly revieew"}
+{"tool":"go_to","batch":8,"text":"shwo me all my ntoes"}
+{"tool":"go_to","batch":8,"text":"lets opne setings"}
+{"tool":"go_to","batch":8,"text":"id lke to opne the coahc"}
+{"tool":"go_to","batch":8,"text":"brng up the hmoe pge"}
+{"tool":"go_to","batch":8,"text":"shwo me my nutrtion diary"}
+{"tool":"go_to","batch":8,"text":"go to my wrkouts"}
+{"tool":"go_to","batch":8,"text":"opne my prfoile"}
+{"tool":"go_to","batch":8,"text":"can yuo opne my prgress"}
+{"tool":"go_to","batch":8,"text":"go to my peroid trcker"}
+{"tool":"go_to","batch":8,"text":"lets do the wekly revieew"}
+{"tool":"go_to","batch":8,"text":"tkae me to my ntoe pge"}
+{"tool":"go_to","batch":8,"text":"go to the setings scren"}
+{"tool":"go_to","batch":8,"text":"can yuo tkae me to the coahc"}
+{"tool":"go_to","batch":9,"text":"open the home screen for me"}
+{"tool":"go_to","batch":9,"text":"take me two my food diary"}
+{"tool":"go_to","batch":9,"text":"show me my work outs"}
+{"tool":"go_to","batch":9,"text":"go too my profile page"}
+{"tool":"go_to","batch":9,"text":"i want to see my progress"}
+{"tool":"go_to","batch":9,"text":"open cycle tracking"}
+{"tool":"go_to","batch":9,"text":"bring up my weekly review"}
+{"tool":"go_to","batch":9,"text":"show me my notes"}
+{"tool":"go_to","batch":9,"text":"open the settings"}
+{"tool":"go_to","batch":9,"text":"open the coach"}
+{"tool":"go_to","batch":9,"text":"go back too the home screen"}
+{"tool":"go_to","batch":9,"text":"open my food diary for to day"}
+{"tool":"go_to","batch":9,"text":"can you show me the work outs screen"}
+{"tool":"go_to","batch":9,"text":"i want to check my profile"}
+{"tool":"go_to","batch":9,"text":"take me two the progress screen"}
+{"tool":"go_to","batch":9,"text":"open my period tracker"}
+{"tool":"go_to","batch":9,"text":"show me my weekly check in"}
+{"tool":"go_to","batch":9,"text":"bring up my saved notes"}
+{"tool":"go_to","batch":9,"text":"take me two app settings"}
+{"tool":"go_to","batch":9,"text":"bring up the coach screen"}
+{"tool":"go_to","batch":9,"text":"show me the home page"}
+{"tool":"go_to","batch":9,"text":"take me two my meal diary"}
+{"tool":"go_to","batch":9,"text":"open my work out list"}
+{"tool":"go_to","batch":9,"text":"where is my profile"}
+{"tool":"go_to","batch":9,"text":"show me my progress charts"}
+{"tool":"go_to","batch":9,"text":"go too cycle"}
+{"tool":"go_to","batch":9,"text":"open my weekly review screen"}
+{"tool":"go_to","batch":9,"text":"where are my notes"}
+{"tool":"go_to","batch":9,"text":"i want to open settings"}
+{"tool":"go_to","batch":9,"text":"take me two the coach"}
+{"tool":"go_to","batch":9,"text":"i want to go too the home screen"}
+{"tool":"go_to","batch":9,"text":"bring up my food log"}
+{"tool":"go_to","batch":9,"text":"open the work outs tab"}
+{"tool":"go_to","batch":9,"text":"go too my account profile"}
+{"tool":"go_to","batch":9,"text":"bring up my progress"}
+{"tool":"go_to","batch":9,"text":"i want to see my cycle"}
+{"tool":"go_to","batch":9,"text":"take me two the weekly check in"}
+{"tool":"go_to","batch":9,"text":"open my notes"}
+{"tool":"go_to","batch":9,"text":"go too settings please"}
+{"tool":"go_to","batch":9,"text":"i want to open the coach"}
+{"tool":"go_to","batch":9,"text":"where is the home screen"}
+{"tool":"go_to","batch":9,"text":"go too my food diary"}
+{"tool":"go_to","batch":9,"text":"show me my training routines"}
+{"tool":"go_to","batch":9,"text":"open my user profile"}
+{"tool":"go_to","batch":9,"text":"where is my progress screen"}
+{"tool":"go_to","batch":9,"text":"take me two period tracking"}
+{"tool":"go_to","batch":9,"text":"show me the weekly review"}
+{"tool":"go_to","batch":9,"text":"go too my notes"}
+{"tool":"go_to","batch":9,"text":"show me the settings"}
+{"tool":"go_to","batch":9,"text":"show me the coach screen"}
+{"tool":"go_to","batch":9,"text":"take me two the main screen"}
+{"tool":"go_to","batch":9,"text":"i want to see my food diary"}
+{"tool":"go_to","batch":9,"text":"take me two my work outs"}
+{"tool":"go_to","batch":9,"text":"show me my profile"}
+{"tool":"go_to","batch":9,"text":"open my progress tab"}
+{"tool":"go_to","batch":9,"text":"bring up my cycle tracker"}
+{"tool":"go_to","batch":9,"text":"i want to do my weekly check in"}
+{"tool":"go_to","batch":9,"text":"i want to see my notes"}
+{"tool":"go_to","batch":9,"text":"where are the settings"}
+{"tool":"go_to","batch":9,"text":"go too the coach"}
+{"tool":"go_to","batch":9,"text":"bring up the home screen"}
+{"tool":"go_to","batch":9,"text":"open the nutrition diary"}
+{"tool":"go_to","batch":9,"text":"go too work outs"}
+{"tool":"go_to","batch":9,"text":"bring up my profile"}
+{"tool":"go_to","batch":9,"text":"go too my progress"}
+{"tool":"go_to","batch":9,"text":"open the cycle screen"}
+{"tool":"go_to","batch":9,"text":"go too my weekly review"}
+{"tool":"go_to","batch":9,"text":"take me two my notes"}
+{"tool":"go_to","batch":9,"text":"open app preferences"}
+{"tool":"go_to","batch":9,"text":"can you open the coach for me"}
+{"tool":"go_to","batch":9,"text":"can you take me two the home screen"}
+{"tool":"go_to","batch":9,"text":"where is my food diary"}
+{"tool":"go_to","batch":9,"text":"where are my work outs"}
+{"tool":"go_to","batch":9,"text":"open my profile details"}
+{"tool":"go_to","batch":9,"text":"can you show me my progress"}
+{"tool":"go_to","batch":9,"text":"show me my cycle calendar"}
+{"tool":"go_to","batch":9,"text":"where is my weekly review"}
+{"tool":"go_to","batch":9,"text":"can you open my notes"}
+{"tool":"go_to","batch":9,"text":"bring up the settings"}
+{"tool":"go_to","batch":9,"text":"i would like to see the coach screen"}
+{"tool":"go_to","batch":9,"text":"switch too the home screen"}
+{"tool":"go_to","batch":9,"text":"take me two my nutrition log"}
+{"tool":"go_to","batch":9,"text":"i want to see my work outs"}
+{"tool":"go_to","batch":9,"text":"can you open my profile"}
+{"tool":"go_to","batch":9,"text":"open my progress overview"}
+{"tool":"go_to","batch":9,"text":"where is my period tracker"}
+{"tool":"go_to","batch":9,"text":"bring up my check in screen"}
+{"tool":"go_to","batch":9,"text":"show me the notes section"}
+{"tool":"go_to","batch":9,"text":"take me two the settings page"}
+{"tool":"go_to","batch":9,"text":"open the a i coach"}
+{"tool":"go_to","batch":9,"text":"lets go too the home screen"}
+{"tool":"go_to","batch":9,"text":"open my daily food log"}
+{"tool":"go_to","batch":9,"text":"bring up the work outs screen"}
+{"tool":"go_to","batch":9,"text":"take me two my profile"}
+{"tool":"go_to","batch":9,"text":"i would like to check my progress"}
+{"tool":"go_to","batch":9,"text":"open my menstrual cycle log"}
+{"tool":"go_to","batch":9,"text":"open my weekly check in"}
+{"tool":"go_to","batch":9,"text":"bring up the notes screen"}
+{"tool":"go_to","batch":9,"text":"i need two change a setting"}
+{"tool":"go_to","batch":9,"text":"take me two the coach screen"}
+{"tool":"go_to","batch":9,"text":"show me the start screen"}
+{"tool":"go_to","batch":9,"text":"show me my food diary"}
+{"tool":"go_to","batch":9,"text":"go too the work outs page"}
+{"tool":"go_to","batch":9,"text":"i want to look at my profile"}
+{"tool":"go_to","batch":9,"text":"show me my progress stats"}
+{"tool":"go_to","batch":9,"text":"take me two my cycle"}
+{"tool":"go_to","batch":9,"text":"can you open my weekly review"}
+{"tool":"go_to","batch":9,"text":"open the note list"}
+{"tool":"go_to","batch":9,"text":"go too the settings menu"}
+{"tool":"go_to","batch":9,"text":"bring up the a i coach"}
+{"tool":"go_to","batch":9,"text":"go back too home"}
+{"tool":"go_to","batch":9,"text":"show me my food log"}
+{"tool":"go_to","batch":9,"text":"open the work out library"}
+{"tool":"go_to","batch":9,"text":"show me my profile page"}
+{"tool":"go_to","batch":9,"text":"go too the progress tab"}
+{"tool":"go_to","batch":9,"text":"bring up period tracking"}
+{"tool":"go_to","batch":9,"text":"i want to see my weekly review"}
+{"tool":"go_to","batch":9,"text":"can you show me my notes"}
+{"tool":"go_to","batch":9,"text":"open the configuration screen"}
+{"tool":"go_to","batch":9,"text":"switch too the coach tab"}
+{"tool":"go_to","batch":9,"text":"open the dash board"}
+{"tool":"go_to","batch":9,"text":"can you open my food diary"}
+{"tool":"go_to","batch":9,"text":"take me two the work out section"}
+{"tool":"go_to","batch":9,"text":"go too profile"}
+{"tool":"go_to","batch":9,"text":"open my progress summary"}
+{"tool":"go_to","batch":9,"text":"can you show me cycle tracking"}
+{"tool":"go_to","batch":9,"text":"go too the check in screen"}
+{"tool":"go_to","batch":9,"text":"take me two the notes tab"}
+{"tool":"go_to","batch":9,"text":"can you open settings"}
+{"tool":"go_to","batch":9,"text":"i want to go too the coach"}
+{"tool":"go_to","batch":9,"text":"take me back two the home page"}
+{"tool":"go_to","batch":9,"text":"i want to open my food diary"}
+{"tool":"go_to","batch":9,"text":"can you bring up my work outs"}
+{"tool":"go_to","batch":9,"text":"i want to view my profile"}
+{"tool":"go_to","batch":9,"text":"lets look at my progress"}
+{"tool":"go_to","batch":9,"text":"open cycle history"}
+{"tool":"go_to","batch":9,"text":"show me my check in"}
+{"tool":"go_to","batch":9,"text":"i want to open my notes"}
+{"tool":"go_to","batch":9,"text":"i want to see settings"}
+{"tool":"go_to","batch":9,"text":"where is the coach"}
+{"tool":"go_to","batch":9,"text":"open the main dash board"}
+{"tool":"go_to","batch":9,"text":"go too my meal diary"}
+{"tool":"go_to","batch":9,"text":"open my saved work outs"}
+{"tool":"go_to","batch":9,"text":"can you take me two my profile"}
+{"tool":"go_to","batch":9,"text":"show me my progress screen"}
+{"tool":"go_to","batch":9,"text":"go too period tracking please"}
+{"tool":"go_to","batch":9,"text":"open the weekly review tab"}
+{"tool":"go_to","batch":9,"text":"show me my note page"}
+{"tool":"go_to","batch":9,"text":"bring up the app settings"}
+{"tool":"go_to","batch":9,"text":"go too the coach tab"}
+{"tool":"go_to","batch":9,"text":"show me the home screen please"}
+{"tool":"go_to","batch":9,"text":"take me two the food diary"}
+{"tool":"go_to","batch":9,"text":"i need two see my work outs"}
+{"tool":"go_to","batch":9,"text":"bring up my profile page"}
+{"tool":"go_to","batch":9,"text":"i want to open my progress"}
+{"tool":"go_to","batch":9,"text":"open my cycle view"}
+{"tool":"go_to","batch":9,"text":"take me two my weekly check in"}
+{"tool":"go_to","batch":9,"text":"go too my note list"}
+{"tool":"go_to","batch":9,"text":"show me the preferences screen"}
+{"tool":"go_to","batch":9,"text":"open the coach tab please"}
+{"tool":"go_to","batch":9,"text":"go too the home screen"}
+{"tool":"go_to","batch":9,"text":"i need two check my food diary"}
+{"tool":"go_to","batch":9,"text":"show me the work outs list"}
+{"tool":"go_to","batch":9,"text":"take me two my account"}
+{"tool":"go_to","batch":9,"text":"go too progress"}
+{"tool":"go_to","batch":9,"text":"show me the cycle tracker"}
+{"tool":"go_to","batch":9,"text":"where is my weekly check in"}
+{"tool":"go_to","batch":9,"text":"open my written notes"}
+{"tool":"go_to","batch":9,"text":"open the settings view"}
+{"tool":"go_to","batch":9,"text":"show me the coach"}
+{"tool":"go_to","batch":9,"text":"i want to see the home screen"}
+{"tool":"go_to","batch":9,"text":"bring up the food diary"}
+{"tool":"go_to","batch":9,"text":"lets check the work outs screen"}
+{"tool":"go_to","batch":9,"text":"show me my profile info"}
+{"tool":"go_to","batch":9,"text":"open my progress page"}
+{"tool":"go_to","batch":9,"text":"i want to check my cycle"}
+{"tool":"go_to","batch":9,"text":"go too my weekly check in"}
+{"tool":"go_to","batch":9,"text":"go too the notes section"}
+{"tool":"go_to","batch":9,"text":"take me two settings"}
+{"tool":"go_to","batch":9,"text":"lets open the coach"}
+{"tool":"go_to","batch":9,"text":"can you go too the home screen"}
+{"tool":"go_to","batch":9,"text":"switch too my food diary"}
+{"tool":"go_to","batch":9,"text":"open my work outs screen"}
+{"tool":"go_to","batch":9,"text":"go too my profile settings"}
+{"tool":"go_to","batch":9,"text":"take me two my progress"}
+{"tool":"go_to","batch":9,"text":"bring up the cycle screen"}
+{"tool":"go_to","batch":9,"text":"can you bring up my weekly review"}
+{"tool":"go_to","batch":9,"text":"show me all my notes"}
+{"tool":"go_to","batch":9,"text":"lets open settings"}
+{"tool":"go_to","batch":9,"text":"i would like two open the coach"}
+{"tool":"go_to","batch":9,"text":"bring up the home page"}
+{"tool":"go_to","batch":9,"text":"show me my nutrition diary"}
+{"tool":"go_to","batch":9,"text":"go too my work outs"}
+{"tool":"go_to","batch":9,"text":"open my profile"}
+{"tool":"go_to","batch":9,"text":"can you open my progress"}
+{"tool":"go_to","batch":9,"text":"go too my period tracker"}
+{"tool":"go_to","batch":9,"text":"lets do the weekly review"}
+{"tool":"go_to","batch":9,"text":"take me two my note page"}
+{"tool":"go_to","batch":9,"text":"go too the settings screen"}
+{"tool":"go_to","batch":9,"text":"can you take me two the coach"}
+{"tool":"go_to","batch":10,"text":"Open the coach screen, I'm not asking a question."}
+{"tool":"go_to","batch":10,"text":"Show me my workouts."}
+{"tool":"go_to","batch":10,"text":"Show me my weight progress chart."}
+{"tool":"go_to","batch":10,"text":"Open my food diary so I can look at lunch."}
+{"tool":"go_to","batch":10,"text":"Take me to the coach tab without asking anything."}
+{"tool":"go_to","batch":10,"text":"Open my workout history."}
+{"tool":"go_to","batch":10,"text":"Bring up my body weight trend graph."}
+{"tool":"go_to","batch":10,"text":"Go to the food diary screen where my meals are listed."}
+{"tool":"go_to","batch":10,"text":"Open the coach, just taking you there."}
+{"tool":"go_to","batch":10,"text":"Bring up my saved workouts."}
+{"tool":"go_to","batch":10,"text":"Show me my strength progress history."}
+{"tool":"go_to","batch":10,"text":"Open my nutrition log to view my calories."}
+{"tool":"go_to","batch":10,"text":"Bring up the coach screen, no question yet."}
+{"tool":"go_to","batch":10,"text":"Open my workouts screen."}
+{"tool":"go_to","batch":10,"text":"Take me to my progress charts."}
+{"tool":"go_to","batch":10,"text":"Show me my food diary."}
+{"tool":"go_to","batch":10,"text":"Go to the coach screen."}
+{"tool":"go_to","batch":10,"text":"Show me my workout routines."}
+{"tool":"go_to","batch":10,"text":"Open my progress screen to see my graphs."}
+{"tool":"go_to","batch":10,"text":"Bring up my food diary."}
+{"tool":"go_to","batch":10,"text":"Show me the coach screen."}
+{"tool":"go_to","batch":10,"text":"Open my workouts."}
+{"tool":"go_to","batch":10,"text":"Show me my weight history in progress."}
+{"tool":"go_to","batch":10,"text":"Open my meal diary."}
+{"tool":"go_to","batch":10,"text":"Open the coach tab, I just want to see it."}
+{"tool":"go_to","batch":10,"text":"Take me to my workouts."}
+{"tool":"go_to","batch":10,"text":"Bring up my progress page to check charts."}
+{"tool":"go_to","batch":10,"text":"Take me to my food diary."}
+{"tool":"go_to","batch":10,"text":"Let's open the coach screen."}
+{"tool":"go_to","batch":10,"text":"Bring up my workout list."}
+{"tool":"go_to","batch":10,"text":"Show me my progress stats."}
+{"tool":"go_to","batch":10,"text":"Open my food diary."}
+{"tool":"go_to","batch":10,"text":"Can you open the coach screen for me?"}
+{"tool":"go_to","batch":10,"text":"Go to my workouts."}
+{"tool":"go_to","batch":10,"text":"Open my progress tab to see my trend."}
+{"tool":"go_to","batch":10,"text":"Bring up my food log."}
+{"tool":"go_to","batch":10,"text":"I want to open the coach screen."}
+{"tool":"go_to","batch":10,"text":"Can you show me my workouts?"}
+{"tool":"go_to","batch":10,"text":"Go to my progress screen."}
+{"tool":"go_to","batch":10,"text":"Go to my food diary."}
+{"tool":"go_to","batch":10,"text":"Bring up the coach screen."}
+{"tool":"go_to","batch":10,"text":"I want to see my workouts."}
+{"tool":"go_to","batch":10,"text":"Show me my progress."}
+{"tool":"go_to","batch":10,"text":"Show me my food log."}
+{"tool":"go_to","batch":10,"text":"Can you take me to the coach screen?"}
+{"tool":"go_to","batch":10,"text":"Open my workout screen."}
+{"tool":"go_to","batch":10,"text":"Can you open my progress?"}
+{"tool":"go_to","batch":10,"text":"Can you open my food diary?"}
+{"tool":"go_to","batch":10,"text":"Take me to the coach."}
+{"tool":"go_to","batch":10,"text":"Bring up my workouts."}
+{"tool":"go_to","batch":10,"text":"Take me to my progress."}
+{"tool":"go_to","batch":10,"text":"Can you show me my food diary?"}
+{"tool":"go_to","batch":10,"text":"Open the AI coach screen."}
+{"tool":"go_to","batch":10,"text":"I want to open my workouts."}
+{"tool":"go_to","batch":10,"text":"Bring up my progress."}
+{"tool":"go_to","batch":10,"text":"I want to see my food diary."}
+{"tool":"go_to","batch":10,"text":"Go to the coach tab."}
+{"tool":"go_to","batch":10,"text":"Let's check my workouts."}
+{"tool":"go_to","batch":10,"text":"Let's look at my progress."}
+{"tool":"go_to","batch":10,"text":"Let's open my food diary."}
+{"tool":"go_to","batch":10,"text":"Open the coach view."}
+{"tool":"go_to","batch":10,"text":"Open the workout library."}
+{"tool":"go_to","batch":10,"text":"Show me my long-term progress."}
+{"tool":"go_to","batch":10,"text":"Open my nutrition diary."}
+{"tool":"go_to","batch":10,"text":"Show me the AI coach."}
+{"tool":"go_to","batch":10,"text":"Open my training routines."}
+{"tool":"go_to","batch":10,"text":"Open my progress summary."}
+{"tool":"go_to","batch":10,"text":"Bring up my meal diary."}
+{"tool":"go_to","batch":10,"text":"Bring up the AI coach."}
+{"tool":"go_to","batch":10,"text":"Show me my workout plans."}
+{"tool":"go_to","batch":10,"text":"Show me my progress overview."}
+{"tool":"go_to","batch":10,"text":"Show me my daily food log."}
+{"tool":"go_to","batch":10,"text":"I'd like to open the coach screen."}
+{"tool":"go_to","batch":10,"text":"Go to the workout screen."}
+{"tool":"go_to","batch":10,"text":"Take me to my progress charts."}
+{"tool":"go_to","batch":10,"text":"Go to my meal diary."}
+{"tool":"go_to","batch":10,"text":"Where is the coach screen?"}
+{"tool":"go_to","batch":10,"text":"Open my gym workouts."}
+{"tool":"go_to","batch":10,"text":"Open my progress history."}
+{"tool":"go_to","batch":10,"text":"Open my calorie diary."}
+{"tool":"go_to","batch":10,"text":"Show me the coach tab."}
+{"tool":"go_to","batch":10,"text":"Bring up my workout routines."}
+{"tool":"go_to","batch":10,"text":"Bring up my progress stats."}
+{"tool":"go_to","batch":10,"text":"Bring up my nutrition log."}
+{"tool":"go_to","batch":10,"text":"I want to see the coach screen."}
+{"tool":"go_to","batch":10,"text":"Show me my saved workouts."}
+{"tool":"go_to","batch":10,"text":"Can you bring up my progress?"}
+{"tool":"go_to","batch":10,"text":"Can you take me to my food diary?"}
+{"tool":"go_to","batch":10,"text":"Open the coach page."}
+{"tool":"go_to","batch":10,"text":"Take me to the workout list."}
+{"tool":"go_to","batch":10,"text":"I want to check my progress."}
+{"tool":"go_to","batch":10,"text":"I want to open my food diary."}
+{"tool":"go_to","batch":10,"text":"Go to the coach page."}
+{"tool":"go_to","batch":10,"text":"Open my lifting splits."}
+{"tool":"go_to","batch":10,"text":"Go to my progress tab."}
+{"tool":"go_to","batch":10,"text":"Take me to my meal diary."}
+{"tool":"go_to","batch":10,"text":"Can you show me the coach screen?"}
+{"tool":"go_to","batch":10,"text":"Bring up my lifting routines."}
+{"tool":"go_to","batch":10,"text":"Show me my progress graphs."}
+{"tool":"go_to","batch":10,"text":"Go to my nutrition diary."}
+{"tool":"go_to","batch":10,"text":"Show me the coach page."}
+{"tool":"go_to","batch":10,"text":"Open my training log."}
+{"tool":"go_to","batch":10,"text":"Bring up my progress history."}
+{"tool":"go_to","batch":10,"text":"Bring up my calorie diary."}
+{"tool":"go_to","batch":10,"text":"Bring up the coach page."}
+{"tool":"go_to","batch":10,"text":"Show me my workout library."}
+{"tool":"go_to","batch":10,"text":"Open my progress stats."}
+{"tool":"go_to","batch":10,"text":"Open my food log."}
+{"tool":"go_to","batch":10,"text":"I'd like to see the coach."}
+{"tool":"go_to","batch":10,"text":"Take me to my workout plans."}
+{"tool":"go_to","batch":10,"text":"Take me to my progress page."}
+{"tool":"go_to","batch":10,"text":"Take me to my nutrition log."}
+{"tool":"go_to","batch":10,"text":"Can you bring up the coach screen?"}
+{"tool":"go_to","batch":10,"text":"Go to my workout routines."}
+{"tool":"go_to","batch":10,"text":"Go to my progress charts."}
+{"tool":"go_to","batch":10,"text":"Go to my food log."}
+{"tool":"go_to","batch":10,"text":"I want to go to the coach screen."}
+{"tool":"go_to","batch":10,"text":"Let's open my workouts."}
+{"tool":"go_to","batch":10,"text":"Let's check my progress."}
+{"tool":"go_to","batch":10,"text":"Let's look at my food diary."}
+{"tool":"go_to","batch":10,"text":"Switch to the coach screen."}
+{"tool":"go_to","batch":10,"text":"Show me my workout history."}
+{"tool":"go_to","batch":10,"text":"Show me my progress timeline."}
+{"tool":"go_to","batch":10,"text":"Show me my meal diary."}
+{"tool":"go_to","batch":10,"text":"Open the coach chat screen."}
+{"tool":"go_to","batch":10,"text":"Open my workout section."}
+{"tool":"go_to","batch":10,"text":"Open my progress charts."}
+{"tool":"go_to","batch":10,"text":"Open my daily meals."}
+{"tool":"go_to","batch":10,"text":"Bring up the coach chat."}
+{"tool":"go_to","batch":10,"text":"Bring up my workout section."}
+{"tool":"go_to","batch":10,"text":"Bring up my progress summary."}
+{"tool":"go_to","batch":10,"text":"Bring up my daily food log."}
+{"tool":"go_to","batch":10,"text":"Show me the coach chat."}
+{"tool":"go_to","batch":10,"text":"Take me to my workout routines."}
+{"tool":"go_to","batch":10,"text":"Take me to my progress summary."}
+{"tool":"go_to","batch":10,"text":"Take me to my calorie diary."}
+{"tool":"go_to","batch":10,"text":"Go to the coach chat."}
+{"tool":"go_to","batch":10,"text":"Go to my workout plans."}
+{"tool":"go_to","batch":10,"text":"Go to my progress overview."}
+{"tool":"go_to","batch":10,"text":"Go to my daily food log."}
+{"tool":"go_to","batch":10,"text":"Can you open the coach tab?"}
+{"tool":"go_to","batch":10,"text":"Can you open my workouts?"}
+{"tool":"go_to","batch":10,"text":"Can you show me my progress charts?"}
+{"tool":"go_to","batch":10,"text":"Can you open my meal diary?"}
+{"tool":"go_to","batch":10,"text":"I want to open the coach tab."}
+{"tool":"go_to","batch":10,"text":"I want to see my workout routines."}
+{"tool":"go_to","batch":10,"text":"I want to see my progress charts."}
+{"tool":"go_to","batch":10,"text":"I want to see my food log."}
+{"tool":"go_to","batch":10,"text":"Let's go to the coach screen."}
+{"tool":"go_to","batch":10,"text":"Let's open my workouts screen."}
+{"tool":"go_to","batch":10,"text":"Let's open my progress screen."}
+{"tool":"go_to","batch":10,"text":"Let's open my food diary."}
+{"tool":"go_to","batch":10,"text":"Where is the coach tab?"}
+{"tool":"go_to","batch":10,"text":"Where are my workout routines?"}
+{"tool":"go_to","batch":10,"text":"Where are my progress charts?"}
+{"tool":"go_to","batch":10,"text":"Where is my food log?"}
+{"tool":"go_to","batch":10,"text":"Please open the coach screen."}
+{"tool":"go_to","batch":10,"text":"Please open my workouts."}
+{"tool":"go_to","batch":10,"text":"Please show me my progress."}
+{"tool":"go_to","batch":10,"text":"Please open my food diary."}
+{"tool":"go_to","batch":10,"text":"Could you open the coach screen?"}
+{"tool":"go_to","batch":10,"text":"Could you open my workouts?"}
+{"tool":"go_to","batch":10,"text":"Could you show me my progress?"}
+{"tool":"go_to","batch":10,"text":"Could you open my food diary?"}
+{"tool":"go_to","batch":10,"text":"Would you open the coach screen?"}
+{"tool":"go_to","batch":10,"text":"Would you open my workouts?"}
+{"tool":"go_to","batch":10,"text":"Would you show me my progress?"}
+{"tool":"go_to","batch":10,"text":"Would you open my food diary?"}
+{"tool":"go_to","batch":10,"text":"I need to open the coach screen."}
+{"tool":"go_to","batch":10,"text":"I need to see my workout routines."}
+{"tool":"go_to","batch":10,"text":"I need to see my progress charts."}
+{"tool":"go_to","batch":10,"text":"I need to see my food diary."}
+{"tool":"go_to","batch":10,"text":"Open the coach screen now."}
+{"tool":"go_to","batch":10,"text":"Open my workouts now."}
+{"tool":"go_to","batch":10,"text":"Show me my progress now."}
+{"tool":"go_to","batch":10,"text":"Open my food diary now."}
+{"tool":"go_to","batch":10,"text":"Bring up the coach screen now."}
+{"tool":"go_to","batch":10,"text":"Bring up my workouts now."}
+{"tool":"go_to","batch":10,"text":"Bring up my progress now."}
+{"tool":"go_to","batch":10,"text":"Bring up my food diary now."}
+{"tool":"go_to","batch":10,"text":"Take me to the coach screen now."}
+{"tool":"go_to","batch":10,"text":"Take me to my workouts now."}
+{"tool":"go_to","batch":10,"text":"Take me to my progress now."}
+{"tool":"go_to","batch":10,"text":"Take me to my food diary now."}
+{"tool":"go_to","batch":10,"text":"Go to the coach screen now."}
+{"tool":"go_to","batch":10,"text":"Go to my workouts now."}
+{"tool":"go_to","batch":10,"text":"Go to my progress now."}
+{"tool":"go_to","batch":10,"text":"Go to my food diary now."}
