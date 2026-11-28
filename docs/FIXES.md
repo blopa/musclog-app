@@ -1812,8 +1812,10 @@ template is recognised without it.
 ## Dependency versions held back (2026-11-28)
 
 A major-version bump (`npm run bump-any`) broke the type check, the Expo config and the Jest suite.
-These packages are pinned back until someone does the work their new major needs. The same command
-takes them again, so check this list after running it.
+These packages are pinned back until someone does the work their new version needs. `.ncurc.js`
+rejects them, so `npm run bump` and `npm run bump-any` leave them alone, patch updates included.
+Once the work is done, remove the name there and its row here
+(`utils/__tests__/ncuRejectList.test.ts` keeps the two lists and `package.json` in step).
 
 | Package                      | Kept at   | Why the next major does not work here                                                                                                                                                                                                                |
 | ---------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
