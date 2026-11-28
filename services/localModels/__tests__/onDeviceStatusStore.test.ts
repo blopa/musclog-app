@@ -3,6 +3,7 @@ const mockGetApple = jest.fn();
 const mockRefreshModel = jest.fn(async () => {});
 const mockGet = jest.fn(async () => 'auto');
 const mockTextModelKind = jest.fn(() => 'none');
+const mockRouterKind = jest.fn(() => 'none');
 
 jest.mock('@/utils/handleError', () => ({
   handleError: (...args: unknown[]) => mockHandleError(...args),
@@ -25,6 +26,11 @@ jest.mock('@/services/localModels/modelStore', () => ({
   localTextModelStore: {
     refresh: () => mockRefreshModel(),
     getSnapshot: () => ({ state: { kind: mockTextModelKind() } }),
+    subscribe: () => () => {},
+  },
+  localRouterStore: {
+    refresh: () => mockRefreshModel(),
+    getSnapshot: () => ({ state: { kind: mockRouterKind() } }),
     subscribe: () => () => {},
   },
 }));
@@ -67,6 +73,16 @@ describe('onDeviceStatusStore', () => {
 
     mockTextModelKind.mockReturnValue('none');
     expect((await refreshOnDeviceStatus()).capabilities.textModel).toBe(false);
+    mockGet.mockResolvedValue('auto' as never);
+  });
+
+  it('reports the voice router in the capabilities when it is installed on the downloaded engine', async () => {
+    mockGet.mockResolvedValue('gguf' as never);
+    mockRouterKind.mockReturnValue('ready');
+
+    expect((await refreshOnDeviceStatus()).capabilities.voiceRouter).toBe(true);
+
+    mockRouterKind.mockReturnValue('none');
     mockGet.mockResolvedValue('auto' as never);
   });
 

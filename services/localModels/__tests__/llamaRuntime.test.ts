@@ -15,6 +15,7 @@ const mockInstalled: {
 } = { value: null };
 
 const mockTextInstalled: { value: typeof mockInstalled.value } = { value: null };
+const mockRouterInstalled: { value: typeof mockInstalled.value } = { value: null };
 
 const mockCalls: string[] = [];
 let mockInitShouldFail = false;
@@ -62,6 +63,7 @@ jest.mock('llama.rn', () => ({
 jest.mock('../modelStore', () => ({
   localModelStore: { getInstalled: jest.fn(async () => mockInstalled.value) },
   localTextModelStore: { getInstalled: jest.fn(async () => mockTextInstalled.value) },
+  localRouterStore: { getInstalled: jest.fn(async () => mockRouterInstalled.value) },
   registerLocalModelUnloader: jest.fn(),
 }));
 
@@ -71,6 +73,7 @@ jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 import { handleError } from '@/utils/handleError';
 
 import {
+  embedWithVoiceRouter,
   generateWithLocalModel,
   isLocalModelLoaded,
   LOCAL_MODEL_IDLE_MS,
@@ -98,6 +101,7 @@ beforeEach(async () => {
   mockChatTemplate = undefined;
   mockInstalled.value = INSTALLED;
   mockTextInstalled.value = null;
+  mockRouterInstalled.value = null;
   mockCompletionImpl = async (_params, cb) => {
     cb?.({ token: 'he' });
     cb?.({ token: 'llo' });
@@ -776,5 +780,91 @@ describe('llamaRuntime.web', () => {
     await expect(
       webModule.generateWithLocalModel({ messages, tools, schema: {} })
     ).rejects.toThrow();
+  });
+});
+
+describe('embedWithVoiceRouter', () => {
+  const ROUTER = {
+    manifest: {
+      id: 'r',
+      imageMaxTokens: 0,
+      contextTokens: 512,
+      textSampling: { temperature: 0.1, minP: 0.15, repeatPenalty: 1.05 },
+    },
+    modelPath: 'file:///x/router.gguf',
+    projectorPath: null,
+  };
+  // Read at each use: an earlier test resets the module registry, which replaces the mock.
+  const initLlama = () => jest.requireMock('llama.rn').initLlama as jest.Mock;
+
+  function makeEncoder(embedding: (text: string) => Promise<{ embedding: number[] }>) {
+    return {
+      embedding: jest.fn(embedding),
+      release: jest.fn(async () => {}),
+    };
+  }
+
+  it('resolves null and loads nothing when the router is not installed', async () => {
+    expect(await embedWithVoiceRouter(['hello'])).toBeNull();
+    expect(initLlama()).not.toHaveBeenCalled();
+  });
+
+  it('embeds each text in order with a pooled, normalised encoder, then releases it', async () => {
+    mockRouterInstalled.value = ROUTER;
+    const encoder = makeEncoder(async (text) => ({ embedding: [text.length, 1] }));
+    initLlama().mockResolvedValueOnce(encoder);
+
+    const vectors = await embedWithVoiceRouter(['one', 'three']);
+
+    expect(initLlama()).toHaveBeenCalledTimes(1);
+    expect(initLlama()).toHaveBeenCalledWith({
+      model: '/x/router.gguf',
+      embedding: true,
+      pooling_type: 'mean',
+      n_ctx: 512,
+      n_batch: 512,
+      n_ubatch: 512,
+      n_gpu_layers: 0,
+      use_mlock: false,
+    });
+    expect(encoder.embedding.mock.calls).toEqual([
+      ['one', { embd_normalize: 2 }],
+      ['three', { embd_normalize: 2 }],
+    ]);
+    expect(vectors).toEqual([
+      [3, 1],
+      [5, 1],
+    ]);
+    expect(encoder.release).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects when the encoder fails, and still releases it', async () => {
+    mockRouterInstalled.value = ROUTER;
+    const encoder = makeEncoder(async () => {
+      throw new Error('embedding failed');
+    });
+    initLlama().mockResolvedValueOnce(encoder);
+
+    await expect(embedWithVoiceRouter(['hello'])).rejects.toThrow('embedding failed');
+    expect(encoder.release).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves a loaded language model alone', async () => {
+    mockRouterInstalled.value = ROUTER;
+    const encoder = makeEncoder(async () => ({ embedding: [0.5] }));
+
+    await generateWithLocalModel({ messages });
+    initLlama().mockResolvedValueOnce(encoder);
+    await embedWithVoiceRouter(['hello']);
+    await generateWithLocalModel({ messages });
+
+    // One language-model load (the first generate); the embed loaded its own encoder, and the
+    // second generate reused the language model.
+    expect(initLlama()).toHaveBeenCalledTimes(2);
+    expect(initLlama().mock.calls[0][0]).toMatchObject({ model: '/models/m.gguf' });
+    expect(initLlama().mock.calls[1][0]).toMatchObject({ embedding: true });
+    expect(mockCalls).not.toContain('release');
+    expect(isLocalModelLoaded()).toBe(true);
+    expect(encoder.release).toHaveBeenCalledTimes(1);
   });
 });

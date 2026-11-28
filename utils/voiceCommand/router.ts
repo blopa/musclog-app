@@ -11,7 +11,8 @@ import { VOICE_ACTION_TOOLS, type VoiceActionTool } from '@/utils/voiceCommand/t
 export type VoiceRouterLabel = VoiceActionTool | 'none';
 
 export type VoiceRouterHead = {
-  encoder: { prefix: string; ggufSha256: string };
+  /** The model file the layer was trained on, and the text put before every sentence. */
+  encoder: { prefix: string; gguf: string; ggufBytes: number; ggufSha256: string };
   /** One label per row of `weights` and per entry of `bias`. */
   classes: string[];
   weights: number[][];

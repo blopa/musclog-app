@@ -26,6 +26,11 @@ function fixture(t) {
       fs.writeFileSync(path.join(root, dir, name), contents);
   }
   fs.mkdirSync(path.join(root, 'empty'));
+  // Code beside the datasets, not a tool: merge-datasets must skip the 'training' folder.
+  fs.mkdirSync(path.join(root, 'training/eval'), { recursive: true });
+  fs.mkdirSync(path.join(root, 'training/work'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'training/eval/cases.json'), '[]');
+  fs.writeFileSync(path.join(root, 'training/work/x.jsonl'), '{"text":"x"}\n');
   return root;
 }
 
@@ -62,4 +67,13 @@ test('an action argument only merges that action', async (t) => {
 test('an invalid action fails', async (t) => {
   const root = fixture(t);
   await assert.rejects(run(root, 'missing'));
+});
+
+test('the training folder is code, not a tool, so it is never merged', async (t) => {
+  const root = fixture(t);
+  await run(root);
+  assert.ok(!fs.existsSync(path.join(root, 'training/eval.json')));
+  assert.ok(!fs.existsSync(path.join(root, 'training/work.json')));
+  assert.ok(!fs.existsSync(path.join(root, 'training.json')));
+  await assert.rejects(run(root, 'training'));
 });

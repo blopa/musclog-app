@@ -13,7 +13,9 @@ function directories(dir) {
     .sort();
 }
 
-const availableTools = directories(root);
+// 'training' holds the code that builds the datasets, not a tool's sentences.
+const NOT_TOOLS = new Set(['training']);
+const availableTools = directories(root).filter((name) => !NOT_TOOLS.has(name));
 if (selectedTool && !availableTools.includes(selectedTool)) {
   console.error(`Unknown tool: ${selectedTool}`);
   process.exit(1);

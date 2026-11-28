@@ -523,7 +523,10 @@ describe('interpretVoiceCommand with the voice router', () => {
 
     const outcome = await interpretVoiceCommand('start my workout', { now: NOW });
 
-    expect(outcome).toMatchObject({ kind: 'action', action: expect.objectContaining({ kind: 'startWorkout' }) });
+    expect(outcome).toMatchObject({
+      kind: 'action',
+      action: expect.objectContaining({ kind: 'startWorkout' }),
+    });
     expect(mockRequest).not.toHaveBeenCalled();
     expect(mockNativeRequest).not.toHaveBeenCalled();
   });
@@ -531,9 +534,9 @@ describe('interpretVoiceCommand with the voice router', () => {
   it('asks the model once for only the routed tool and turns its food into a search', async () => {
     const sentence = 'I had a banana';
     mockRoute.mockResolvedValue({ label: 'search_food', probability: 0.9 });
-    mockRequest.mockResolvedValue({
-      kind: 'ok',
-      value: { commands: [{ tool: 'search_food', food: 'banana' }] },
+    mockNativeRequest.mockResolvedValue({
+      text: '',
+      toolCalls: [{ name: 'search_food', arguments: '{"food":"banana"}' }],
     });
 
     const outcome = await interpretVoiceCommand(sentence, { now: NOW });
@@ -542,20 +545,22 @@ describe('interpretVoiceCommand with the voice router', () => {
       kind: 'action',
       action: expect.objectContaining({ kind: 'searchFood' }),
     });
-    expect(mockRequest).toHaveBeenCalledTimes(1);
-    const [, options] = mockRequest.mock.calls[0];
-    expect(options.systemPrompt).toBe(getVoiceCommandSystemPrompt(['search_food']));
+    expect(mockNativeRequest).toHaveBeenCalledTimes(1);
+    const [, options] = mockNativeRequest.mock.calls[0];
+    expect(options.tools.map((tool: { name: string }) => tool.name)).toEqual(['search_food']);
+    expect(mockRequest).not.toHaveBeenCalled();
   });
 
   it('rejects as missingFood when the routed search_food answer has no tool call', async () => {
     mockRoute.mockResolvedValue({ label: 'search_food', probability: 0.9 });
-    mockRequest.mockResolvedValue(NONE_REPLY);
+    mockNativeRequest.mockResolvedValue({ text: 'Sure, tell me more.', toolCalls: [] });
 
     await expect(interpretVoiceCommand(TRANSCRIPT, { now: NOW })).resolves.toMatchObject({
       kind: 'rejected',
       reason: 'missingFood',
     });
-    expect(mockRequest).toHaveBeenCalledTimes(1);
+    expect(mockNativeRequest).toHaveBeenCalledTimes(1);
+    expect(mockRequest).not.toHaveBeenCalled();
   });
 
   it('rejects a routed log_weight with no weight word or unit without reading a weight', async () => {
@@ -576,7 +581,9 @@ describe('interpretVoiceCommand with the voice router', () => {
     const outcome = await interpretVoiceCommand(TRANSCRIPT, { now: NOW });
 
     expect(mockRoute).toHaveBeenCalledTimes(1);
-    expect(outcome.kind === 'rejected' || outcome.kind === 'action' ? outcome.offered : []).toHaveLength(3);
+    expect(
+      outcome.kind === 'rejected' || outcome.kind === 'action' ? outcome.offered : []
+    ).toHaveLength(3);
     expect(mockNativeRequest.mock.calls.length + mockRequest.mock.calls.length).toBe(1);
   });
 
@@ -592,7 +599,11 @@ describe('interpretVoiceCommand with the voice router', () => {
   });
 
   it('does not call the router when voiceRouter is false or absent', async () => {
-    mockGetAiConfig.mockResolvedValue({ provider: 'on-device', engine: 'gguf', voiceRouter: false });
+    mockGetAiConfig.mockResolvedValue({
+      provider: 'on-device',
+      engine: 'gguf',
+      voiceRouter: false,
+    });
     await interpretVoiceCommand(TRANSCRIPT, { now: NOW });
 
     mockGetAiConfig.mockResolvedValue({ provider: 'on-device', engine: 'gguf' });

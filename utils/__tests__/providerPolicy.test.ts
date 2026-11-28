@@ -1,4 +1,4 @@
-import { providerPolicyFor } from '../providerPolicy';
+import { providerPolicyFor, voiceToolLimit } from '../providerPolicy';
 import { toHostedAiError } from '../hostedAiError';
 import { PREMIUM_CONSENT_VERSION } from '../premium/premiumConsent';
 
@@ -264,5 +264,40 @@ describe('maxVoiceTools', () => {
     for (const provider of ['hosted', 'gateway', 'gemini', 'openai', 'claude'] as const) {
       expect(providerPolicyFor({ provider }).maxVoiceTools).toBeUndefined();
     }
+  });
+});
+
+describe('the voice router on the downloaded model', () => {
+  it('routes voice with the router and keeps every other rule of the model it runs beside', () => {
+    for (const textModel of [undefined, true] as const) {
+      const base = providerPolicyFor({ provider: 'on-device', engine: 'gguf', textModel });
+      const routed = providerPolicyFor({
+        provider: 'on-device',
+        engine: 'gguf',
+        textModel,
+        voiceRouter: true,
+      });
+      const { routesVoiceWithRouter, ...rest } = routed;
+
+      expect(routesVoiceWithRouter).toBe(true);
+      expect(rest).toEqual(base);
+      expect(voiceToolLimit(routed)).toBeUndefined();
+    }
+  });
+
+  it('keeps the tool limit of the model without the router', () => {
+    const base = providerPolicyFor({ provider: 'on-device', engine: 'gguf' });
+    const withText = providerPolicyFor({ provider: 'on-device', engine: 'gguf', textModel: true });
+
+    expect(base.routesVoiceWithRouter).toBeUndefined();
+    expect(voiceToolLimit(base)).toBe(3);
+    expect(voiceToolLimit(withText)).toBe(5);
+  });
+
+  it('does not route voice on Apple’s engine even when the router is set', () => {
+    expect(
+      providerPolicyFor({ provider: 'on-device', engine: 'apple', voiceRouter: true })
+        .routesVoiceWithRouter
+    ).toBeUndefined();
   });
 });

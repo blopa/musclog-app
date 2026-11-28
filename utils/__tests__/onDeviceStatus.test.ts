@@ -210,3 +210,29 @@ describe('the text model capability', () => {
     expect(onDeviceCapabilities('apple', false, true).textModel).toBe(false);
   });
 });
+
+describe('the voice router capability', () => {
+  const base = {
+    engine: 'gguf' as const,
+    appleAvailability: 'available' as const,
+    model: model(NOT_INSTALLED),
+    deviceOk: true,
+  };
+
+  it('is true for the downloaded model with the voice router installed', () => {
+    expect(deriveOnDeviceStatus({ ...base, voiceRouterReady: true }).capabilities.voiceRouter).toBe(
+      true
+    );
+  });
+
+  it('is false on Apple, even with the voice router installed', () => {
+    expect(
+      deriveOnDeviceStatus({ ...base, engine: 'apple', voiceRouterReady: true }).capabilities
+        .voiceRouter
+    ).toBe(false);
+  });
+
+  it('is false when the input omits it', () => {
+    expect(deriveOnDeviceStatus(base).capabilities.voiceRouter).toBe(false);
+  });
+});

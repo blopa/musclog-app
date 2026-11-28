@@ -3,6 +3,32 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## llama.cpp's converter gives multilingual-e5-small the wrong tokenizer (2026-11-28)
+
+### Symptom
+
+A GGUF of `intfloat/multilingual-e5-small` loaded and ran on llama.cpp b10256 (the build inside llama.rn
+0.12.9) but its embeddings did not match the original model's (mean cosine 0.83). A classifier trained on
+them routed 66% of the voice test sentences correctly, against 94% with the right numbers. One community
+conversion had this fault, another did not load at all, and a third had the right tokenizer but shifted the
+position embeddings (cosine 0.996).
+
+### Cause
+
+The model is a `BertModel` with an XLM-RoBERTa (SentencePiece) tokenizer, and the converter's
+`BertModel.set_vocab` writes a WordPiece tokenizer for every `BertModel`.
+
+### Fix
+
+`tiny-decision-model/training/convert.py` points `BertModel.set_vocab` at the converter's own
+SentencePiece path and changes nothing else. Training stops unless the converted file gives the original
+model's token ids and a mean cosine of at least 0.99. The app checks one reference sentence before it
+trusts the encoder (`services/voiceRouter.ts`) and otherwise routes with the language model as before.
+
+### Not covered
+
+Re-check on every llama.cpp or llama.rn upgrade; the converter may fix this itself.
+
 ## The Smart Camera widget artwork was never copied on Android release builds (2026-11-27)
 
 ### Symptom

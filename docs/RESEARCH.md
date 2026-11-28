@@ -827,6 +827,31 @@ Notes that explain the choices:
 
 - **Pain and injury safeguard (benchmark, 2026-11-27).** Seven English pain questions (a hurt knee before squats, a sore back on deadlifts, a sprained ankle before a run, an elbow, a shoulder, a wrist), five seeds each, plus the knee question in the nine other app languages, two seeds, on llama.cpp b10256 with the shipped on-device chat setup; hand-graded by one reader. Of 35 English replies, the 450M told people to train through the pain 8 times with the shipped prompt and 10 times with a safety line in its closing reminder (and the same line placed after the person's message made it erratic: refusals, "you can still go for a run"); outside English it mostly wrote nonsense either way. The 1.2B never did (0 of 35 with and without), and the line took its "stop that movement / see a professional" answers from 9 to 17 of 35, the rest still suggesting a lighter version of the movement. Hence `ProviderPolicy.answersPainWithFixedReply`: the 450M gets a fixed, translated reply and is not asked; the 1.2B and Apple's engine (not measured) get the line. The raw replies and grades are in `musclog-benchmarks/2026-11-27-model-tiers/raw/pain/`. Detection is a word list (`utils/painMention.ts`), which does not fold accents because Polish "ból" folded is Turkish "bol" ("plenty").
 
+### Voice router: a classifier instead of the language model (2026-11-28)
+
+Choosing the voice tool is classification, so a linear layer over a small sentence encoder
+(`intfloat/multilingual-e5-small`, MIT, GGUF q8_0, 132 MB) was trained on 44,140 English sentences
+written by GPT and Gemini (`tiny-decision-model/`, which holds the data, the scripts and the full report).
+Embeddings come from llama.cpp b10256, the build inside llama.rn 0.12.9, on a desktop CPU. Tool choice
+only, against the saved replies of the payloads the app ships, with the same tools offered:
+
+| Sentences and tools | Router right (wrong actions) | Liquid model right (wrong actions) |
+| ------------------- | ---------------------------- | ---------------------------------- |
+| 83, 3 tools         | 78 (4)                       | LFM2.5-VL-450M 63 (16)             |
+| 160, 5 tools        | 154 (6)                      | LFM2.5-1.2B 124 (21)               |
+
+- **All ten tools:** 231 of 249 right; non-English 95 of 101 from English-only training.
+- **Held out:** trained without each tool's last batch, it got 83% of those 4,268 sentences. The largest
+  confusion is the data's own: single foods "a bowl of ..." filed under `search_food` against `log_meal`.
+- **What it misses:** acting on statements ("I already logged a 5 km run"), non-English "open/start" read
+  as `go_to`, and that meal boundary.
+- **No confidence cut-off:** 0.5 changed almost nothing; 0.8 cut wrong actions from 18 to 8 and sent 20
+  commands to the picker.
+- **Rejected:** letter and word n-grams (93% in English, 48% in other languages); training an LLM (the data
+  has no argument values); the community GGUF conversions (see `docs/FIXES.md`).
+- **Not measured:** any phone (speed, memory, llama.rn's output), real speech recognition output, and the
+  whole command end to end, arguments included. The test sentences are written and few.
+
 ### Voice commands on the downloaded model (2026-11-26)
 
 "Hello my name is Pablo", said through hold-to-talk, opened the copy review for yesterday's breakfast. Replayed on a desktop llama-server with the phone's file (LFM2.5-VL-450M Q4_0, greedy, the app's prompt and grammar), the model answered nearly every sentence with the voice prompt's first example word for word (`copy_meal`, breakfast, from yesterday) and "What did I eat yesterday?" with the fifth one (search "banana"), although that very sentence is an example answering `none`. Reordering the examples, putting `none` first in the enum or quoting the sentence did not help (5 to 7 of 21 right). A yes/no "is this a request to log food?" pass before routing said no to nearly everything, copies included.
