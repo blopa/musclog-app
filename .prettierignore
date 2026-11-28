@@ -11,6 +11,10 @@ utils/repCountingModel/*.js
 
 # Written by tiny-decision-model/training/train.sh (compact on purpose)
 data/voiceRouterHead.json
+tiny-decision-model/training/results/
+
+# The voice router's test sentences and the language models' replies to them, kept as saved
+tiny-decision-model/training/eval/
 
 # Written by the Open Screenshot Generator studio through scripts/google-play-phone-screenshots.js (JSON.stringify)
 screenshots/google-play/phone.osg.json

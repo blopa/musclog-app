@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 import { LocalModelCard } from '@/components/localModels/LocalModelCard';
-import { localTextModelStore } from '@/services/localModels/modelStore';
+import { localRouterStore, localTextModelStore } from '@/services/localModels/modelStore';
 
 let mockModel: Record<string, unknown> = {};
 const mockStart = jest.fn();
@@ -14,19 +14,25 @@ jest.mock('@react-native-community/netinfo', () => ({
   default: { fetch: () => Promise.resolve({ type: 'wifi' }) },
 }));
 let mockTextModel: Record<string, unknown> = {};
+let mockRouterModel: Record<string, unknown> = {};
 const mockRemove = jest.fn();
 const mockDeleteBoth = jest.fn();
 jest.mock('@/hooks/useLocalModel', () => ({
-  useLocalModel: (store?: { isText?: boolean }) => (store?.isText ? mockTextModel : mockModel),
+  useLocalModel: (store?: { kind: 'main' | 'text' | 'router' }) =>
+    ({ main: mockModel, text: mockTextModel, router: mockRouterModel })[store?.kind ?? 'main'],
 }));
 jest.mock('@/hooks/useStorageSizeFormatter', () => ({
   useStorageSizeFormatter: () => (bytes: number) => `${bytes}B`,
 }));
 jest.mock('@/services/localModels/modelStore', () => {
-  const { DEFAULT_LOCAL_MODEL, LOCAL_TEXT_MODEL } = require('@/constants/localModels');
+  const {
+    DEFAULT_LOCAL_MODEL,
+    LOCAL_TEXT_MODEL,
+    VOICE_ROUTER_MODEL,
+  } = require('@/constants/localModels');
   const { checkSpace } = require('@/utils/localModels/install');
-  const makeStore = (manifest: unknown, isText: boolean) => ({
-    isText,
+  const makeStore = (manifest: unknown, kind: string) => ({
+    kind,
     manifest,
     getSpaceCheck: async (selection: unknown) =>
       checkSpace(await mockFreeBytes(), manifest, selection),
@@ -40,8 +46,9 @@ jest.mock('@/services/localModels/modelStore', () => {
   return {
     getFreeDiskBytes: () => mockFreeBytes(),
     deleteLocalModel: () => mockDeleteBoth(),
-    localModelStore: makeStore(DEFAULT_LOCAL_MODEL, false),
-    localTextModelStore: makeStore(LOCAL_TEXT_MODEL, true),
+    localModelStore: makeStore(DEFAULT_LOCAL_MODEL, 'main'),
+    localTextModelStore: makeStore(LOCAL_TEXT_MODEL, 'text'),
+    localRouterStore: makeStore(VOICE_ROUTER_MODEL, 'router'),
   };
 });
 jest.mock('@/components/modals/ConfirmationModal', () => ({
@@ -102,6 +109,11 @@ describe('LocalModelCard', () => {
       updateAvailable: false,
     };
     mockTextModel = {
+      state: { kind: 'notInstalled' },
+      projectorInstalled: false,
+      updateAvailable: false,
+    };
+    mockRouterModel = {
       state: { kind: 'notInstalled' },
       projectorInstalled: false,
       updateAvailable: false,
@@ -209,7 +221,45 @@ describe('LocalModelCard', () => {
     expect(screen.getByText('onDeviceAi.model.delete.messageWithTextModel')).toBeTruthy();
   });
 
-  it('keeps the plain delete message without the text model', () => {
+  it('warns that the optional downloads go too when the voice router is installed', () => {
+    mockModel = { state: { kind: 'ready' }, projectorInstalled: true, updateAvailable: false };
+    mockRouterModel = {
+      state: { kind: 'ready' },
+      projectorInstalled: false,
+      updateAvailable: false,
+    };
+    render(<LocalModelCard selection={selection} allowDelete />);
+    fireEvent.click(screen.getByText('onDeviceAi.model.actions.delete'));
+    expect(screen.getByText('onDeviceAi.model.delete.messageWithAddOns')).toBeTruthy();
+  });
+
+  it('shows the router variant and deletes only the router', async () => {
+    mockRouterModel = {
+      state: { kind: 'ready' },
+      projectorInstalled: false,
+      updateAvailable: false,
+    };
+    render(
+      <LocalModelCard
+        store={localRouterStore}
+        variant="router"
+        selection={{ withProjector: false }}
+        onSelectionChange={jest.fn()}
+        allowDelete
+      />
+    );
+    expect(screen.getByText('onDeviceAi.routerModel.heading')).toBeTruthy();
+    expect(screen.getByText('onDeviceAi.routerModel.description')).toBeTruthy();
+    expect(screen.getByText('onDeviceAi.routerModel.state.ready')).toBeTruthy();
+    fireEvent.click(screen.getByText('onDeviceAi.routerModel.actions.delete'));
+    expect(screen.getByText('onDeviceAi.routerModel.delete.title')).toBeTruthy();
+    expect(screen.getByText('onDeviceAi.routerModel.delete.message')).toBeTruthy();
+    fireEvent.click(screen.getByText('confirm-delete'));
+    await waitFor(() => expect(mockRemove).toHaveBeenCalled());
+    expect(mockDeleteBoth).not.toHaveBeenCalled();
+  });
+
+  it('keeps the plain delete message without the optional models', () => {
     mockModel = { state: { kind: 'ready' }, projectorInstalled: true, updateAvailable: false };
     render(<LocalModelCard selection={selection} allowDelete />);
     fireEvent.click(screen.getByText('onDeviceAi.model.actions.delete'));

@@ -26,15 +26,15 @@ not part of these numbers; nothing here was measured on a phone.
 
 ## Folders
 
-| Path | Contents |
-| --- | --- |
-| `<tool>/<language>/*.jsonl` | training sentences, one `{"text", "tool", "batch"}` per line, written by GPT and Gemini; `cant_determine/` is trained as `none` |
-| `merge-datasets.mjs` | merges and de-duplicates the sentences of each tool into `<tool>/<language>.json` (not needed for training) |
-| `training/` | the training, publishing and model conversion scripts |
-| `training/eval/` | the test sentences (never trained on) and the language models' saved replies to them |
-| `training/results/REPORT.md` | the report of the shipped weights |
-| `../data/voiceRouterHead.json` | the shipped weights, written by training |
-| `../data/voiceRouterModel.json` | the encoder file the app downloads: where it is published, size and checksum |
+| Path                            | Contents                                                                                                                        |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `<tool>/<language>/*.jsonl`     | training sentences, one `{"text", "tool", "batch"}` per line, written by GPT and Gemini; `cant_determine/` is trained as `none` |
+| `merge-datasets.mjs`            | merges and de-duplicates the sentences of each tool into `<tool>/<language>.json` (not needed for training)                     |
+| `training/`                     | the training, publishing and model conversion scripts                                                                           |
+| `training/eval/`                | the test sentences (never trained on) and the language models' saved replies to them                                            |
+| `training/results/REPORT.md`    | the report of the shipped weights                                                                                               |
+| `../data/voiceRouterHead.json`  | the shipped weights, written by training                                                                                        |
+| `../data/voiceRouterModel.json` | the encoder file the app downloads: where it is published, size and checksum                                                    |
 
 ## Train
 
@@ -53,13 +53,13 @@ sentences are embedded.
 It converts the encoder to GGUF, checks the result against the original model, embeds every sentence, fits
 a logistic regression and writes the weights and the report. `--smoke` writes into the cache folder only.
 
-| Variable | Default |
-| --- | --- |
-| `ROUTER_DATA` | this folder |
-| `ROUTER_WORK` | `~/.cache/musclog-voice-router` |
-| `ROUTER_THREADS` | half the logical processors, at most 8 |
-| `ROUTER_OUTTYPE` | `q8_0` (`f16` to compare) |
-| `LLAMA_SERVER` | the downloaded llama.cpp b10256 `llama-server` |
+| Variable         | Default                                        |
+| ---------------- | ---------------------------------------------- |
+| `ROUTER_DATA`    | this folder                                    |
+| `ROUTER_WORK`    | `~/.cache/musclog-voice-router`                |
+| `ROUTER_THREADS` | half the logical processors, at most 8         |
+| `ROUTER_OUTTYPE` | `q8_0` (`f16` to compare)                      |
+| `LLAMA_SERVER`   | the downloaded llama.cpp b10256 `llama-server` |
 
 ## Add sentences
 
