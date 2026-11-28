@@ -42,7 +42,22 @@
       "delete": {
         "title": "Eliminare il modello?",
         "message": "L’IA sul dispositivo smetterà di funzionare finché non scaricherai di nuovo il modello. I tuoi dati non cambiano.",
-        "messageWithTextModel": "L’IA sul dispositivo smetterà di funzionare finché non scaricherai di nuovo il modello. Anche il modello per la chat opzionale viene eliminato. I tuoi dati non cambiano."
+        "messageWithTextModel": "L’IA sul dispositivo smetterà di funzionare finché non scaricherai di nuovo il modello. Anche il modello per la chat opzionale viene eliminato. I tuoi dati non cambiano.",
+        "messageWithAddOns": "L’IA sul dispositivo smetterà di funzionare finché non scaricherai di nuovo il modello. Anche i download facoltativi vengono eliminati. I tuoi dati non cambiano."
+      }
+    },
+    "routerModel": {
+      "heading": "Facoltativo: comandi vocali migliori",
+      "description": "Un modello piccolo che stabilisce con più affidabilità quale azione hai chiesto. L’altro modello legge ancora i dettagli, come il pasto o l’alimento.",
+      "state": {
+        "ready": "Pronto. Sceglie l’azione per i tuoi comandi vocali."
+      },
+      "actions": {
+        "delete": "Elimina il modello vocale"
+      },
+      "delete": {
+        "title": "Eliminare il modello vocale?",
+        "message": "I comandi vocali funzionano come prima. I tuoi dati non cambiano."
       }
     },
     "textModel": {

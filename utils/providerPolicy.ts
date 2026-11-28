@@ -123,6 +123,13 @@ export type ProviderPolicy = {
    */
   maxVoiceTools?: number;
   /**
+   * A voice command's tool is picked by the voice router on the phone (`services/voiceRouter.ts`)
+   * and the model is only asked for that tool's details, so every chosen tool can be offered. Set
+   * on the downloaded model while the router is installed. When the router cannot answer, the model
+   * chooses among `maxVoiceTools` as before.
+   */
+  routesVoiceWithRouter?: boolean;
+  /**
    * A chat message that mentions pain or an injury (`mentionsPainOrInjury`) is answered with a fixed,
    * translated reply (`coach.onDevicePainReply`) without asking the model. The downloaded 450M model
    * told people to train through pain 8 of 35 times (and 10 of 35 with a safety line in its prompt;
@@ -362,17 +369,24 @@ const PROVIDER_POLICIES: Partial<Record<CoachAIProvider, ProviderPolicy>> = {
  * it follows the shared ones.
  */
 export function providerPolicyFor(
-  config: Pick<CoachAIConfig, 'provider' | 'engine' | 'textModel'>
+  config: Pick<CoachAIConfig, 'provider' | 'engine' | 'textModel' | 'voiceRouter'>
 ): ProviderPolicy {
   if (config.provider === 'on-device') {
     if (config.engine !== 'gguf') {
       return APPLE_ON_DEVICE_POLICY;
     }
 
-    return config.textModel ? GGUF_TEXT_MODEL_POLICY : GGUF_BASE_MODEL_POLICY;
+    const policy = config.textModel ? GGUF_TEXT_MODEL_POLICY : GGUF_BASE_MODEL_POLICY;
+
+    return config.voiceRouter ? { ...policy, routesVoiceWithRouter: true } : policy;
   }
 
   return PROVIDER_POLICIES[config.provider] ?? {};
+}
+
+/** How many voice tools a person's choice can fill with this provider; undefined: no limit. */
+export function voiceToolLimit(policy: ProviderPolicy): number | undefined {
+  return policy.routesVoiceWithRouter ? undefined : policy.maxVoiceTools;
 }
 
 /** The context budget of every provider with a large context window. */

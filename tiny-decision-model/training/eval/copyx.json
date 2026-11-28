@@ -1,0 +1,126 @@
+[
+ {
+  "set": "copyx",
+  "text": "Log Monday's lunch as dinner",
+  "accept": [
+   "copy_meal"
+  ],
+  "args": {
+   "source": "lunch",
+   "target": "dinner",
+   "fromDay": "monday"
+  }
+ },
+ {
+  "set": "copyx",
+  "text": "Use yesterday's dinner for lunch",
+  "accept": [
+   "copy_meal"
+  ],
+  "args": {
+   "source": "dinner",
+   "target": "lunch",
+   "fromDay": "yesterday"
+  }
+ },
+ {
+  "set": "copyx",
+  "text": "Have yesterday's breakfast again as my snack",
+  "accept": [
+   "copy_meal"
+  ],
+  "args": {
+   "source": "breakfast",
+   "target": "snack",
+   "fromDay": "yesterday"
+  }
+ },
+ {
+  "set": "copyx",
+  "text": "Copy Friday's dinner to lunch",
+  "accept": [
+   "copy_meal"
+  ],
+  "args": {
+   "source": "dinner",
+   "target": "lunch",
+   "fromDay": "friday"
+  }
+ },
+ {
+  "set": "copyx",
+  "text": "Pon la cena de ayer como almuerzo",
+  "accept": [
+   "copy_meal"
+  ],
+  "args": {
+   "source": "dinner",
+   "target": "lunch",
+   "fromDay": "yesterday"
+  }
+ },
+ {
+  "set": "copyx",
+  "text": "Copy today's lunch to tomorrow",
+  "accept": [
+   "copy_meal"
+  ],
+  "args": {
+   "source": "lunch",
+   "target": "lunch",
+   "fromDay": "today",
+   "targetDay": 1
+  }
+ },
+ {
+  "set": "copyx",
+  "text": "Repeat yesterday's dinner tomorrow",
+  "accept": [
+   "copy_meal"
+  ],
+  "args": {
+   "source": "dinner",
+   "target": "dinner",
+   "fromDay": "yesterday",
+   "targetDay": 1
+  }
+ },
+ {
+  "set": "copyx",
+  "text": "Yesterday I had the same lunch as Monday",
+  "accept": [
+   "copy_meal"
+  ],
+  "args": {
+   "source": "lunch",
+   "target": "lunch",
+   "fromDay": "monday",
+   "targetDay": -1
+  }
+ },
+ {
+  "set": "copyx",
+  "text": "Today's breakfast is the same as yesterday's",
+  "accept": [
+   "copy_meal"
+  ],
+  "args": {
+   "source": "breakfast",
+   "target": "breakfast",
+   "fromDay": "yesterday",
+   "targetDay": 0
+  }
+ },
+ {
+  "set": "copyx",
+  "text": "For dinner, same as Tuesday's lunch",
+  "accept": [
+   "copy_meal"
+  ],
+  "args": {
+   "source": "lunch",
+   "target": "dinner",
+   "fromDay": "tuesday"
+  }
+ }
+]

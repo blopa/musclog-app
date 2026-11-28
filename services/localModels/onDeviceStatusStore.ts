@@ -17,7 +17,7 @@ import { type OnDeviceEngineChoice, resolveOnDeviceEngine } from '@/utils/onDevi
 import { deriveOnDeviceStatus, type OnDeviceStatus } from '@/utils/onDeviceStatus';
 
 import { isDevWebLocalModel } from './devWebBridge';
-import { localModelStore, localTextModelStore } from './modelStore';
+import { localModelStore, localRouterStore, localTextModelStore } from './modelStore';
 
 /**
  * Apple's availability is read through an inline require: `utils/onDeviceAi.ios` imports the
@@ -51,6 +51,7 @@ type Session = {
   trailing: Promise<OnDeviceStatus> | null;
   unsubscribeModel: (() => void) | null;
   unsubscribeTextModel: (() => void) | null;
+  unsubscribeRouter: (() => void) | null;
   appStateSubscription: { remove: () => void } | null;
 };
 
@@ -63,6 +64,7 @@ function createSession(): Session {
     trailing: null,
     unsubscribeModel: null,
     unsubscribeTextModel: null,
+    unsubscribeRouter: null,
     appStateSubscription: null,
   };
 }
@@ -90,6 +92,7 @@ function recompute(target: Session) {
     appleAvailability: target.readings.appleAvailability,
     model: localModelStore.getSnapshot(),
     textModelReady: localTextModelStore.getSnapshot().state.kind === 'ready',
+    voiceRouterReady: localRouterStore.getSnapshot().state.kind === 'ready',
     deviceOk: deviceOk(),
   });
   notify();
@@ -104,6 +107,8 @@ function wire(target: Session) {
   target.unsubscribeModel = localModelStore.subscribe(() => recompute(target));
   // The optional text model decides who answers a message about pain (`ProviderPolicy`).
   target.unsubscribeTextModel = localTextModelStore.subscribe(() => recompute(target));
+  // The voice router decides how a voice command is read (`ProviderPolicy`).
+  target.unsubscribeRouter = localRouterStore.subscribe(() => recompute(target));
   // The person may have switched Apple Intelligence on in iOS Settings while the app was away.
   target.appStateSubscription = AppState.addEventListener('change', (next) => {
     if (next === 'active') {
@@ -134,6 +139,7 @@ async function probe(target: Session): Promise<OnDeviceStatus> {
       readAppleAvailability(),
       localModelStore.refresh(),
       localTextModelStore.refresh(),
+      localRouterStore.refresh(),
     ]);
     target.readings = { engineChoice, appleAvailability };
     target.initialized = true;
@@ -185,6 +191,7 @@ export function refreshOnDeviceStatus(): Promise<OnDeviceStatus> {
 export function resetOnDeviceStatusForTests() {
   session.unsubscribeModel?.();
   session.unsubscribeTextModel?.();
+  session.unsubscribeRouter?.();
   session.appStateSubscription?.remove();
   session = createSession();
   clearListeners();

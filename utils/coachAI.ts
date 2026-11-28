@@ -233,10 +233,17 @@ type OnDeviceFields = {
   vision: boolean;
   /** The downloaded model's optional text model is installed (undefined: it is not). */
   textModel?: boolean;
+  /** The optional voice router is installed (undefined: it is not). */
+  voiceRouter?: boolean;
 };
 
 /** Every other provider has neither field, so `config.engine` reads the same on all of them. */
-type NoOnDeviceFields = { engine?: undefined; vision?: undefined; textModel?: undefined };
+type NoOnDeviceFields = {
+  engine?: undefined;
+  vision?: undefined;
+  textModel?: undefined;
+  voiceRouter?: undefined;
+};
 
 /**
  * A config that can send, or a hosted one whose session token could not be minted (built by

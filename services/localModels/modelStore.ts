@@ -1,8 +1,10 @@
 /**
  * The downloaded on-device models: where they live, what state each download is in, and how it gets
- * installed. There are two stores built by one factory (`createLocalModelStore`): `localModelStore`
- * for the main model (`DEFAULT_LOCAL_MODEL`, under `<root>/models` and `<root>/.partial`) and
- * `localTextModelStore` for the optional text model (`LOCAL_TEXT_MODEL`, under `<root>/text`). Each has
+ * installed. There are three stores built by one factory (`createLocalModelStore`): `localModelStore`
+ * for the main model (`DEFAULT_LOCAL_MODEL`, under `<root>/models` and `<root>/.partial`),
+ * `localTextModelStore` for the optional text model (`LOCAL_TEXT_MODEL`, under `<root>/text`) and
+ * `localRouterStore` for the optional voice router (`VOICE_ROUTER_MODEL`, under `<root>/router`;
+ * unsupported until its manifest names a published revision). Each has
  * its own snapshot, listeners, queue, running download and saved-download key, and neither ever scans
  * or deletes the other's files. Module-level (like `premiumStore`), so a download keeps going while
  * the screen that started it is closed, and any number of screens can watch it through `subscribe`.
@@ -32,8 +34,13 @@ import {
   DEFAULT_LOCAL_MODEL,
   LOCAL_TEXT_MODEL,
   type LocalModelManifest,
+  VOICE_ROUTER_MODEL,
 } from '@/constants/localModels';
-import { LOCAL_MODEL_DOWNLOAD_STATE, LOCAL_TEXT_MODEL_DOWNLOAD_STATE } from '@/constants/misc';
+import {
+  LOCAL_MODEL_DOWNLOAD_STATE,
+  LOCAL_ROUTER_MODEL_DOWNLOAD_STATE,
+  LOCAL_TEXT_MODEL_DOWNLOAD_STATE,
+} from '@/constants/misc';
 import { onDeviceAiModule } from '@/modules/on-device-ai';
 import { inspectDisk } from '@/services/localModels/modelDiskScan';
 import {
@@ -64,6 +71,7 @@ import {
   classifyDownloadFailure,
   DEFAULT_LOCAL_MODEL_SELECTION,
   installFolderName,
+  isPublishedModel,
   type LocalModelFailure,
   type LocalModelInstallState,
   type LocalModelSelection,
@@ -114,6 +122,8 @@ type LocalModelStoreConfig = {
   /** AsyncStorage key of the paused-download record. */
   downloadStateKey: string;
   defaultSelection: LocalModelSelection;
+  /** Never hand out an older revision: the app's data belongs to exactly the manifest's file. */
+  currentRevisionOnly?: boolean;
 };
 
 export type LocalModelStore = {
@@ -139,9 +149,10 @@ type LocalModelStoreInternals = LocalModelStore & {
 
 function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreInternals {
   const { manifest } = config;
+  const published = isPublishedModel(manifest);
 
   let snapshot: LocalModelSnapshot = {
-    supported: onDeviceAiModule !== null,
+    supported: onDeviceAiModule !== null && published,
     state: NOT_INSTALLED,
     selection: config.defaultSelection,
     updateAvailable: false,
@@ -178,7 +189,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
   /** Reads the disk and publishes what is there. Runs only as a queue operation or inside a task. */
   async function scanDisk(): Promise<void> {
     const root = baseUri();
-    if (!root) {
+    if (!root || !published) {
       publish({ supported: false, state: NOT_INSTALLED });
 
       return;
@@ -225,7 +236,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
       return modelPathsFromRecord(`${modelsDir}/${installFolderName(current)}`, current, manifest);
     }
 
-    return olderFolder
+    return olderFolder && !config.currentRevisionOnly
       ? modelPathsFromRecord(`${modelsDir}/${olderFolder}`, older, manifest)
       : null;
   }
@@ -266,7 +277,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
       return null;
     }
 
-    if (!root || !onDeviceAiModule) {
+    if (!root || !onDeviceAiModule || !published) {
       publish({ supported: false });
       return null;
     }
@@ -570,7 +581,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
       queue.reset();
       clearListeners();
       snapshot = {
-        supported: onDeviceAiModule !== null,
+        supported: onDeviceAiModule !== null && published,
         state: NOT_INSTALLED,
         selection: config.defaultSelection,
         updateAvailable: false,
@@ -594,7 +605,16 @@ const textStore = createLocalModelStore({
   defaultSelection: { withProjector: false },
 });
 
-const stores = [mainStore, textStore];
+const routerStore = createLocalModelStore({
+  manifest: VOICE_ROUTER_MODEL,
+  subfolder: 'router',
+  downloadStateKey: LOCAL_ROUTER_MODEL_DOWNLOAD_STATE,
+  defaultSelection: { withProjector: false },
+  // The shipped weights were trained on this file's numbers and no other's.
+  currentRevisionOnly: true,
+});
+
+const stores = [mainStore, textStore, routerStore];
 
 /** The main on-device model (LFM2.5-VL 450M): reads photos and answers everything else. */
 export const localModelStore: LocalModelStore = mainStore;
@@ -602,9 +622,12 @@ export const localModelStore: LocalModelStore = mainStore;
 /** The optional text model, downloaded only from AI settings; its files live under `<root>/text`. */
 export const localTextModelStore: LocalModelStore = textStore;
 
+/** The optional voice router, downloaded only from AI settings; its files live under `<root>/router`. */
+export const localRouterStore: LocalModelStore = routerStore;
+
 /**
  * The runtime registers how to free a loaded model, so a delete never pulls files from under it.
- * It holds one loaded model of either kind, so there is one of these for both stores.
+ * There is one runtime, so there is one of these for all stores.
  */
 export function registerLocalModelUnloader(fn: () => Promise<void>) {
   unloadRuntime = fn;
@@ -616,19 +639,19 @@ export function getLocalModelRoot(): string | null {
 }
 
 /**
- * Removes every downloaded model and anything half-downloaded, the optional text model's files first
- * (without the main model on-device AI does not run, so it would be dead weight). The runtime is
- * unloaded once, before either store's files go. Both removals are queued at once, so nothing can
- * start on either store while the other's files are going.
+ * Removes every downloaded model and anything half-downloaded, the optional models' files first
+ * (without the main model on-device AI does not run, so they would be dead weight). The runtime is
+ * unloaded once, before any store's files go. All removals are queued at once, so nothing can
+ * start on one store while another's files are going.
  */
 export function deleteLocalModel(): Promise<void> {
   let unloading: Promise<void> | undefined;
   const unloadOnce = () => (unloading ??= unloadRuntimeQuietly());
-  const textRemoved = textStore.removeAfter(unloadOnce);
+  const extrasRemoved = [textStore, routerStore].map((store) => store.removeAfter(unloadOnce));
 
   return mainStore.removeAfter(async () => {
     await unloadOnce();
-    await textRemoved;
+    await Promise.all(extrasRemoved);
   });
 }
 

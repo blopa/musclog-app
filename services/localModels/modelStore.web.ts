@@ -2,7 +2,7 @@
  * Web has no filesystem to install a model into: every call reports "unsupported" and does
  * nothing. Same exports as `modelStore.ts` (`platformModuleParity`).
  */
-import { DEFAULT_LOCAL_MODEL, LOCAL_TEXT_MODEL } from '@/constants/localModels';
+import { DEFAULT_LOCAL_MODEL, LOCAL_TEXT_MODEL, VOICE_ROUTER_MODEL } from '@/constants/localModels';
 import {
   DEFAULT_LOCAL_MODEL_SELECTION,
   type LocalModelSelection,
@@ -17,7 +17,7 @@ import type { LocalModelSnapshot, LocalModelStore } from './modelStore';
 export type { LocalModelSnapshot, LocalModelStore };
 
 // Under the dev server the model "is installed": `llamaRuntime.web.ts` forwards to a desktop
-// llama-server (`devWebBridge.ts`). Production web stays unsupported, and so does the text model.
+// llama-server (`devWebBridge.ts`). Production web stays unsupported, and so do the optional models.
 const devBridge = isDevWebLocalModel();
 const snapshot: LocalModelSnapshot = {
   supported: devBridge,
@@ -29,7 +29,7 @@ const snapshot: LocalModelSnapshot = {
   projectorInstalled: devBridge,
 };
 
-const textSnapshot: LocalModelSnapshot = {
+const optionalSnapshot: LocalModelSnapshot = {
   supported: false,
   state: NOT_INSTALLED,
   selection: { withProjector: false },
@@ -60,7 +60,9 @@ function inertStore(
 
 export const localModelStore: LocalModelStore = inertStore(DEFAULT_LOCAL_MODEL, snapshot);
 
-export const localTextModelStore: LocalModelStore = inertStore(LOCAL_TEXT_MODEL, textSnapshot);
+export const localTextModelStore: LocalModelStore = inertStore(LOCAL_TEXT_MODEL, optionalSnapshot);
+
+export const localRouterStore: LocalModelStore = inertStore(VOICE_ROUTER_MODEL, optionalSnapshot);
 
 export function registerLocalModelUnloader(_fn: () => Promise<void>) {}
 

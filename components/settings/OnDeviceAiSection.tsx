@@ -13,7 +13,7 @@ import { useLocalModel } from '@/hooks/useLocalModel';
 import { useOnDeviceStatus } from '@/hooks/useOnDeviceStatus';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import { localTextModelStore } from '@/services/localModels/modelStore';
+import { localRouterStore, localTextModelStore } from '@/services/localModels/modelStore';
 import { disableOnDeviceAi, enableOnDeviceAi, setOnDeviceEngine } from '@/services/onDeviceAiSetup';
 import { evaluateLocalModelDevice } from '@/utils/localModels/deviceGate';
 import {
@@ -22,7 +22,8 @@ import {
 } from '@/utils/localModels/install';
 import { hasLocalAiOption } from '@/utils/onDeviceStatus';
 
-const TEXT_MODEL_SELECTION: LocalModelSelection = { withProjector: false };
+/** The optional models are a single file: there is no photo part to choose. */
+const OPTIONAL_MODEL_SELECTION: LocalModelSelection = { withProjector: false };
 
 type OnDeviceAiSectionProps = {
   /** Musclog Iron or the free tier is on: they outrank AI on the phone. */
@@ -31,7 +32,8 @@ type OnDeviceAiSectionProps = {
 
 /**
  * AI on this phone, in AI settings: the switch, which engine answers (Apple Intelligence or the
- * downloaded model), the model's download card and the notes that go with them. Shown only where
+ * downloaded model), the download cards (the model, then the optional voice router and chat model)
+ * and the notes that go with them. Shown only where
  * this phone has at least one way to run AI locally.
  */
 export function OnDeviceAiSection({ hostedProviderActive }: OnDeviceAiSectionProps) {
@@ -43,6 +45,7 @@ export function OnDeviceAiSection({ hostedProviderActive }: OnDeviceAiSectionPro
   const [selection, setSelection] = useState<LocalModelSelection>(DEFAULT_LOCAL_MODEL_SELECTION);
   const mainModel = useLocalModel();
   const textModel = useLocalModel(localTextModelStore);
+  const routerModel = useLocalModel(localRouterStore);
   const enabled =
     optimistic && optimistic.base === useOnDeviceAi ? optimistic.value : useOnDeviceAi;
 
@@ -64,6 +67,8 @@ export function OnDeviceAiSection({ hostedProviderActive }: OnDeviceAiSectionPro
         cpuArchitectures: Device.supportedCpuArchitectures,
         minRamBytes: LOCAL_TEXT_MODEL.minRamBytes,
       }).ok);
+  // The same phones as the main model, so once that one is installed there is nothing to check.
+  const showRouterModel = !usesApple && mainModel.state.kind === 'ready' && routerModel.supported;
   const note = { color: theme.colors.text.tertiary, fontSize: theme.typography.fontSize.xs };
 
   const handleToggle = (value: boolean) => {
@@ -136,11 +141,20 @@ export function OnDeviceAiSection({ hostedProviderActive }: OnDeviceAiSectionPro
         <LocalModelCard selection={selection} onSelectionChange={setSelection} allowDelete />
       )}
 
+      {showRouterModel ? (
+        <LocalModelCard
+          store={localRouterStore}
+          variant="router"
+          selection={OPTIONAL_MODEL_SELECTION}
+          allowDelete
+        />
+      ) : null}
+
       {showTextModel ? (
         <LocalModelCard
           store={localTextModelStore}
           variant="text"
-          selection={TEXT_MODEL_SELECTION}
+          selection={OPTIONAL_MODEL_SELECTION}
           allowDelete
         />
       ) : null}

@@ -24,7 +24,9 @@ export type AiTelemetryEvent =
   /** The downloaded model's chat reply copied one of its own earlier ones and was written again. */
   | 'ai-chat-reply-copied'
   /** A voice command's reply could not be read as a command. */
-  | 'voice-command-unusable';
+  | 'voice-command-unusable'
+  /** The voice router's encoder gave other numbers than it was trained with, so it is not used. */
+  | 'voice-router-mismatch';
 
 const LEVELS: Record<AiTelemetryEvent, 'warning' | 'info' | 'error'> = {
   'ai-structured-reply-unusable': 'warning',
@@ -35,6 +37,7 @@ const LEVELS: Record<AiTelemetryEvent, 'warning' | 'info' | 'error'> = {
   'ai-meal-estimate-empty': 'warning',
   'ai-chat-reply-copied': 'info',
   'voice-command-unusable': 'warning',
+  'voice-router-mismatch': 'error',
 };
 
 export type AiTelemetryTags = Record<string, string | number | boolean | undefined>;

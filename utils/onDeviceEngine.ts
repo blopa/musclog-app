@@ -47,18 +47,22 @@ export type OnDeviceCapabilities = {
   vision: boolean;
   /** The downloaded model's optional text model is installed: requests without a photo go to it. */
   textModel: boolean;
+  /** The optional voice router is installed: it picks the tool of a voice command. */
+  voiceRouter: boolean;
   contextChars: number;
 };
 
 export function onDeviceCapabilities(
   engine: OnDeviceEngine,
   projectorInstalled: boolean,
-  textModelInstalled: boolean = false
+  textModelInstalled: boolean = false,
+  voiceRouterInstalled: boolean = false
 ): OnDeviceCapabilities {
   return {
     engine,
     vision: engine === 'gguf' && projectorInstalled,
     textModel: engine === 'gguf' && textModelInstalled,
+    voiceRouter: engine === 'gguf' && voiceRouterInstalled,
     contextChars: ON_DEVICE_CONTEXT_CHARS[engine],
   };
 }

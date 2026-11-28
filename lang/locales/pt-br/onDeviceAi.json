@@ -42,7 +42,22 @@
       "delete": {
         "title": "Excluir o modelo?",
         "message": "A IA no dispositivo deixa de funcionar até você baixar o modelo novamente. Seus dados não são afetados.",
-        "messageWithTextModel": "A IA no dispositivo deixa de funcionar até você baixar o modelo novamente. O modelo de chat opcional também é excluído. Seus dados não são afetados."
+        "messageWithTextModel": "A IA no dispositivo deixa de funcionar até você baixar o modelo novamente. O modelo de chat opcional também é excluído. Seus dados não são afetados.",
+        "messageWithAddOns": "A IA no dispositivo deixa de funcionar até você baixar o modelo novamente. Os downloads opcionais também são excluídos. Seus dados não são afetados."
+      }
+    },
+    "routerModel": {
+      "heading": "Opcional: comandos de voz mais precisos",
+      "description": "Um modelo pequeno que identifica com mais precisão a ação que você pediu. O outro modelo continua lendo os detalhes, como a refeição ou o alimento.",
+      "state": {
+        "ready": "Pronto. Ele escolhe a ação dos seus comandos de voz."
+      },
+      "actions": {
+        "delete": "Excluir o modelo de voz"
+      },
+      "delete": {
+        "title": "Excluir o modelo de voz?",
+        "message": "Os comandos de voz funcionam como antes. Seus dados não são afetados."
       }
     },
     "textModel": {

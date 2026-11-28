@@ -42,7 +42,22 @@
       "delete": {
         "title": "Model silinsin mi?",
         "message": "Modeli yeniden indirene kadar cihaz üzerindeki yapay zekâ çalışmaz. Verileriniz etkilenmez.",
-        "messageWithTextModel": "Modeli yeniden indirene kadar cihaz üzerindeki yapay zekâ çalışmaz. İsteğe bağlı sohbet modeli de silinir. Verileriniz etkilenmez."
+        "messageWithTextModel": "Modeli yeniden indirene kadar cihaz üzerindeki yapay zekâ çalışmaz. İsteğe bağlı sohbet modeli de silinir. Verileriniz etkilenmez.",
+        "messageWithAddOns": "Modeli yeniden indirene kadar cihaz üzerindeki yapay zekâ çalışmaz. İsteğe bağlı indirmeler de silinir. Verileriniz etkilenmez."
+      }
+    },
+    "routerModel": {
+      "heading": "İsteğe bağlı: daha iyi sesli komutlar",
+      "description": "Hangi işlemi istediğinizi daha güvenilir biçimde belirleyen küçük bir model. Yemek veya besin gibi ayrıntıları diğer model okumaya devam eder.",
+      "state": {
+        "ready": "Hazır. Sesli komutlarınız için işlemi o seçer."
+      },
+      "actions": {
+        "delete": "Ses modelini sil"
+      },
+      "delete": {
+        "title": "Ses modeli silinsin mi?",
+        "message": "Sesli komutlar daha önceki gibi çalışır. Verileriniz etkilenmez."
       }
     },
     "textModel": {

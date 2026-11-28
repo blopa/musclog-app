@@ -1,6 +1,7 @@
 import { SettingsService } from '@/database/services/SettingsService';
 import { AiService } from '@/services/AiService';
 import { interpretVoiceCommand } from '@/services/voiceCommand';
+import { routeVoiceSentence } from '@/services/voiceRouter';
 import { AiCancelledError } from '@/utils/aiErrors';
 import { reportAiEvent } from '@/utils/aiTelemetry';
 import {
@@ -35,6 +36,7 @@ jest.mock('@/lang/lang', () => ({
 }));
 jest.mock('@/services/AiService', () => ({ AiService: { getAiConfig: jest.fn() } }));
 jest.mock('@/utils/aiTelemetry', () => ({ reportAiEvent: jest.fn() }));
+jest.mock('@/services/voiceRouter', () => ({ routeVoiceSentence: jest.fn() }));
 jest.mock('@/utils/coachAI', () => {
   class AiCreditsErrorMock extends Error {}
   class GatewayRateLimitErrorMock extends AiCreditsErrorMock {}
@@ -477,5 +479,140 @@ describe('interpretVoiceCommand: how many tools a request offers', () => {
       'log_weight',
       'go_to',
     ]);
+  });
+});
+
+describe('interpretVoiceCommand with the voice router', () => {
+  const ROUTER_CONFIG = { provider: 'on-device', engine: 'gguf', voiceRouter: true } as const;
+  const mockRoute = routeVoiceSentence as jest.Mock;
+  const NONE_REPLY = { kind: 'ok', value: { commands: [{ tool: 'none' }] } };
+
+  beforeEach(() => {
+    mockRoute.mockReset();
+    mockRoute.mockResolvedValue(null);
+    mockGetAiConfig.mockResolvedValue(ROUTER_CONFIG);
+    mockRequest.mockResolvedValue(NONE_REPLY);
+    mockNativeRequest.mockResolvedValue({ text: 'Hi', toolCalls: [] });
+  });
+
+  it('rejects as noAction when the router picks none, with every selected tool offered and no request', async () => {
+    mockRoute.mockResolvedValue({ label: 'none', probability: 0.9 });
+
+    const outcome = await interpretVoiceCommand(TRANSCRIPT, { now: NOW });
+
+    expect(outcome.kind).toBe('rejected');
+    expect(outcome).toMatchObject({ kind: 'rejected', reason: 'noAction' });
+    expect((outcome as { offered: VoiceActionTool[] }).offered.length).toBeGreaterThan(3);
+    expect(mockRequest).not.toHaveBeenCalled();
+    expect(mockNativeRequest).not.toHaveBeenCalled();
+  });
+
+  it('rejects as cantDetermine when the router picks a tool the selection does not contain', async () => {
+    mockGetSetting.mockResolvedValueOnce('copy_meal,log_weight');
+    mockRoute.mockResolvedValue({ label: 'open_camera', probability: 0.8 });
+
+    const outcome = await interpretVoiceCommand(TRANSCRIPT, { now: NOW });
+
+    expect(outcome).toMatchObject({ kind: 'rejected', reason: 'cantDetermine' });
+    expect(mockRequest).not.toHaveBeenCalled();
+    expect(mockNativeRequest).not.toHaveBeenCalled();
+  });
+
+  it('turns a routed tool with no slots into its action without a request', async () => {
+    mockRoute.mockResolvedValue({ label: 'start_workout', probability: 0.9 });
+
+    const outcome = await interpretVoiceCommand('start my workout', { now: NOW });
+
+    expect(outcome).toMatchObject({ kind: 'action', action: expect.objectContaining({ kind: 'startWorkout' }) });
+    expect(mockRequest).not.toHaveBeenCalled();
+    expect(mockNativeRequest).not.toHaveBeenCalled();
+  });
+
+  it('asks the model once for only the routed tool and turns its food into a search', async () => {
+    const sentence = 'I had a banana';
+    mockRoute.mockResolvedValue({ label: 'search_food', probability: 0.9 });
+    mockRequest.mockResolvedValue({
+      kind: 'ok',
+      value: { commands: [{ tool: 'search_food', food: 'banana' }] },
+    });
+
+    const outcome = await interpretVoiceCommand(sentence, { now: NOW });
+
+    expect(outcome).toMatchObject({
+      kind: 'action',
+      action: expect.objectContaining({ kind: 'searchFood' }),
+    });
+    expect(mockRequest).toHaveBeenCalledTimes(1);
+    const [, options] = mockRequest.mock.calls[0];
+    expect(options.systemPrompt).toBe(getVoiceCommandSystemPrompt(['search_food']));
+  });
+
+  it('rejects as missingFood when the routed search_food answer has no tool call', async () => {
+    mockRoute.mockResolvedValue({ label: 'search_food', probability: 0.9 });
+    mockRequest.mockResolvedValue(NONE_REPLY);
+
+    await expect(interpretVoiceCommand(TRANSCRIPT, { now: NOW })).resolves.toMatchObject({
+      kind: 'rejected',
+      reason: 'missingFood',
+    });
+    expect(mockRequest).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects a routed log_weight with no weight word or unit without reading a weight', async () => {
+    mockRoute.mockResolvedValue({ label: 'log_weight', probability: 0.9 });
+    mockRequest.mockResolvedValue({
+      kind: 'ok',
+      value: { commands: [{ tool: 'log_weight', weight: '82' }] },
+    });
+
+    const outcome = await interpretVoiceCommand('my number is 82', { now: NOW });
+
+    expect(outcome.kind).toBe('rejected');
+  });
+
+  it('offers exactly three tools to the model when the router gives no route', async () => {
+    mockRoute.mockResolvedValue(null);
+
+    const outcome = await interpretVoiceCommand(TRANSCRIPT, { now: NOW });
+
+    expect(mockRoute).toHaveBeenCalledTimes(1);
+    expect(outcome.kind === 'rejected' || outcome.kind === 'action' ? outcome.offered : []).toHaveLength(3);
+    expect(mockNativeRequest.mock.calls.length + mockRequest.mock.calls.length).toBe(1);
+  });
+
+  it('does not call the router when the person picked a tool', async () => {
+    mockRequest.mockResolvedValue({
+      kind: 'ok',
+      value: { commands: [{ tool: 'search_food', food: 'banana' }] },
+    });
+
+    await interpretVoiceCommand('I had a banana', { now: NOW, tool: 'search_food' });
+
+    expect(mockRoute).not.toHaveBeenCalled();
+  });
+
+  it('does not call the router when voiceRouter is false or absent', async () => {
+    mockGetAiConfig.mockResolvedValue({ provider: 'on-device', engine: 'gguf', voiceRouter: false });
+    await interpretVoiceCommand(TRANSCRIPT, { now: NOW });
+
+    mockGetAiConfig.mockResolvedValue({ provider: 'on-device', engine: 'gguf' });
+    await interpretVoiceCommand(TRANSCRIPT, { now: NOW });
+
+    expect(mockRoute).not.toHaveBeenCalled();
+  });
+
+  it('rejects with AiCancelledError and makes no request when aborted while routing', async () => {
+    const controller = new AbortController();
+    mockRoute.mockImplementation(async () => {
+      controller.abort();
+
+      return { label: 'search_food', probability: 0.9 };
+    });
+
+    await expect(
+      interpretVoiceCommand(TRANSCRIPT, { now: NOW, signal: controller.signal })
+    ).rejects.toBeInstanceOf(AiCancelledError);
+    expect(mockRequest).not.toHaveBeenCalled();
+    expect(mockNativeRequest).not.toHaveBeenCalled();
   });
 });

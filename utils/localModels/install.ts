@@ -41,6 +41,11 @@ export function totalDownloadBytes(
   return filesFor(manifest, selection).reduce((sum, file) => sum + file.bytes, 0);
 }
 
+/** The manifest names a repository and a pinned commit to download from; without them nothing can. */
+export function isPublishedModel(manifest: Pick<LocalModelManifest, 'repo' | 'revision'>): boolean {
+  return manifest.repo.includes('/') && /^[0-9a-f]{40}$/.test(manifest.revision);
+}
+
 /** `https://huggingface.co/<repo>/resolve/<revision>/<path>`: always the pinned commit. */
 export function modelFileUrl(manifest: LocalModelManifest, file: LocalModelFile): string {
   return `https://huggingface.co/${manifest.repo}/resolve/${manifest.revision}/${encodeURI(file.path)}`;

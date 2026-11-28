@@ -1,10 +1,15 @@
 /**
- * The only file that talks to `llama.rn`. It owns one loaded model at a time and the rules for
- * keeping it from costing the phone more than it must. Which model is chosen per request: a request
- * with a photo goes to the main (vision) model, every other request to the optional text model when
- * it is installed, else to the main model. Never two contexts: a request for the other model
- * unloads the loaded one completely (projector included) and then loads the other, so a switch
- * costs one unload and one load, and consecutive requests for the same model reuse its context.
+ * The only file that talks to `llama.rn`. It owns one loaded language model at a time and the rules
+ * for keeping it from costing the phone more than it must. Which model is chosen per request: a
+ * request with a photo goes to the main (vision) model, every other request to the optional text
+ * model when it is installed, else to the main model. Never two language models: a request for the
+ * other one unloads the loaded one completely (projector included) and then loads the other, so a
+ * switch costs one unload and one load, and consecutive requests for the same model reuse its context.
+ *
+ * The one exception is the voice router's small encoder (`embedWithVoiceRouter`): it gets a context
+ * of its own beside whatever is loaded, for as long as it takes to read a sentence, and is released
+ * before the call resolves. Unloading the language model for it would make every voice command load
+ * that model again.
  *
  * - Loaded lazily on the first request, never at boot.
  * - The photo projector is attached only for a request that carries a photo and kept for
@@ -35,7 +40,12 @@ import {
   toolTemplateOverride,
 } from './localToolMessages';
 import type { InstalledLocalModel } from './modelFolders';
-import { localModelStore, localTextModelStore, registerLocalModelUnloader } from './modelStore';
+import {
+  localModelStore,
+  localRouterStore,
+  localTextModelStore,
+  registerLocalModelUnloader,
+} from './modelStore';
 
 type LlamaModule = typeof import('llama.rn');
 type LlamaContext = import('llama.rn').LlamaContext;
@@ -250,7 +260,7 @@ async function ensureContext(installed: InstalledLocalModel): Promise<LlamaConte
     });
     context = next;
     loadedModelPath = installed.modelPath;
-    textSampling = installed.manifest.textSampling;
+    textSampling = installed.manifest.textSampling ?? null;
 
     return next;
   } catch (error) {
@@ -425,6 +435,51 @@ export function generateWithLocalModel(params: LocalGenerateParams): Promise<Loc
   clearIdleTimer();
   clearProjectorTimer();
   return queue.run(() => run(params));
+}
+
+/** Loads the voice router's encoder, reads each text, and releases it again. */
+async function embed(texts: readonly string[]): Promise<number[][] | null> {
+  const installed = await localRouterStore.getInstalled();
+  if (!installed) {
+    return null;
+  }
+
+  const { contextTokens } = installed.manifest;
+  const encoder = await llama().initLlama({
+    model: plainPath(installed.modelPath),
+    embedding: true,
+    pooling_type: 'mean',
+    n_ctx: contextTokens,
+    // An encoder reads its whole input in one batch.
+    n_batch: contextTokens,
+    n_ubatch: contextTokens,
+    // A single short sentence: the CPU is enough, and nothing has to be set up on a GPU.
+    n_gpu_layers: 0,
+    use_mlock: false,
+  });
+  try {
+    const vectors: number[][] = [];
+    for (const text of texts) {
+      // 2: scale to length one (Euclidean).
+      const { embedding } = await encoder.embedding(text, { embd_normalize: 2 });
+      vectors.push(embedding);
+    }
+
+    return vectors;
+  } finally {
+    await encoder.release().catch((error: unknown) => {
+      void handleError(error, 'localModels.unloadRouter', { showSnackbar: false });
+    });
+  }
+}
+
+/**
+ * The voice router encoder's numbers for each text, or null while it is not installed. Takes its
+ * turn in the same queue as generations, so deleting the files waits for it. Rejects when the
+ * encoder cannot be loaded or run.
+ */
+export function embedWithVoiceRouter(texts: readonly string[]): Promise<number[][] | null> {
+  return queue.run(() => embed(texts));
 }
 
 /** True while a request is generating or the model is loaded; used by the storage screen. */

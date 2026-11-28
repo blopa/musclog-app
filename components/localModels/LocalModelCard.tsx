@@ -17,6 +17,7 @@ import {
   deleteLocalModel,
   type LocalModelStore,
   localModelStore,
+  localRouterStore,
   localTextModelStore,
 } from '@/services/localModels/modelStore';
 import {
@@ -37,12 +38,15 @@ const FAILURE_KEYS: Record<LocalModelFailure, string> = {
   storage: 'onDeviceAi.model.failure.storage',
 };
 
-type CardVariant = 'main' | 'text';
+type CardVariant = 'main' | 'text' | 'router';
 
 /** Whole keys per variant, so the translation check sees every sentence. */
 const VARIANT_KEYS: Record<
   CardVariant,
   {
+    /** An optional model says what it is for; the main one needs no heading. */
+    heading: string | null;
+    description: string | null;
     deleteAction: string;
     deleteTitle: string;
     deleteMessage: string;
@@ -50,12 +54,24 @@ const VARIANT_KEYS: Record<
   }
 > = {
   main: {
+    heading: null,
+    description: null,
     deleteAction: 'onDeviceAi.model.actions.delete',
     deleteTitle: 'onDeviceAi.model.delete.title',
     deleteMessage: 'onDeviceAi.model.delete.message',
     ready: null,
   },
+  router: {
+    heading: 'onDeviceAi.routerModel.heading',
+    description: 'onDeviceAi.routerModel.description',
+    deleteAction: 'onDeviceAi.routerModel.actions.delete',
+    deleteTitle: 'onDeviceAi.routerModel.delete.title',
+    deleteMessage: 'onDeviceAi.routerModel.delete.message',
+    ready: 'onDeviceAi.routerModel.state.ready',
+  },
   text: {
+    heading: 'onDeviceAi.textModel.heading',
+    description: 'onDeviceAi.textModel.description',
     deleteAction: 'onDeviceAi.textModel.actions.delete',
     deleteTitle: 'onDeviceAi.textModel.delete.title',
     deleteMessage: 'onDeviceAi.textModel.delete.message',
@@ -66,7 +82,7 @@ const VARIANT_KEYS: Record<
 type LocalModelCardProps = {
   /** Which model this card drives; the default is the main on-device model. */
   store?: LocalModelStore;
-  /** `text` is the optional chat-only model: its own heading, copy and delete. */
+  /** `text` (chat) and `router` (voice) are the optional models: own heading, copy and delete. */
   variant?: CardVariant;
   selection: LocalModelSelection;
   /** When given, the person can leave the photo projector out (onboarding and settings). */
@@ -94,10 +110,20 @@ export function LocalModelCard({
   const { t, i18n } = useTranslation();
   const manifest = store.manifest;
   const keys = VARIANT_KEYS[variant];
-  const isText = variant === 'text';
+  const isMain = variant === 'main';
   const model = useLocalModel(store);
   const textModel = useLocalModel(localTextModelStore);
-  const textModelInstalled = !isText && textModel.state.kind !== 'notInstalled';
+  const routerModel = useLocalModel(localRouterStore);
+  // Deleting the main model deletes the optional ones too, and the confirmation says so.
+  const textModelInstalled = isMain && textModel.state.kind !== 'notInstalled';
+  const routerInstalled = isMain && routerModel.state.kind !== 'notInstalled';
+  let deleteMessageKey = keys.deleteMessage;
+  if (routerInstalled) {
+    deleteMessageKey = 'onDeviceAi.model.delete.messageWithAddOns';
+  } else if (textModelInstalled) {
+    deleteMessageKey = 'onDeviceAi.model.delete.messageWithTextModel';
+  }
+
   const formatSize = useStorageSizeFormatter();
   const [onCellular, setOnCellular] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -121,7 +147,7 @@ export function LocalModelCard({
   const total = totalDownloadBytes(manifest, selection);
   const { freeBytes, space } = useLocalModelSpace(store, selection, state.kind);
   const idle = state.kind === 'notInstalled' || state.kind === 'failed';
-  const showToggle = Boolean(onSelectionChange) && idle && !isText;
+  const showToggle = Boolean(onSelectionChange) && idle && isMain;
   const textSecondary = {
     color: theme.colors.text.secondary,
     fontSize: theme.typography.fontSize.sm,
@@ -151,7 +177,7 @@ export function LocalModelCard({
     <GenericCard>
       <View className="gap-3 p-4" testID="local-model-card">
         <View className="gap-1">
-          {isText ? (
+          {keys.heading ? (
             <Text
               style={{
                 color: theme.colors.text.primary,
@@ -159,7 +185,7 @@ export function LocalModelCard({
                 fontWeight: theme.typography.fontWeight.semibold,
               }}
             >
-              {t('onDeviceAi.textModel.heading')}
+              {t(keys.heading)}
             </Text>
           ) : null}
           <Text
@@ -180,9 +206,9 @@ export function LocalModelCard({
               ),
             })}
           </Text>
-          {isText ? (
+          {keys.description ? (
             <Text style={textSecondary}>
-              {t('onDeviceAi.textModel.description', { name: DEFAULT_LOCAL_MODEL.displayName })}
+              {t(keys.description, { name: DEFAULT_LOCAL_MODEL.displayName })}
             </Text>
           ) : null}
         </View>
@@ -372,14 +398,10 @@ export function LocalModelCard({
           onClose={() => setConfirmDelete(false)}
           onConfirm={async () => {
             setConfirmDelete(false);
-            await (isText ? store.remove() : deleteLocalModel());
+            await (isMain ? deleteLocalModel() : store.remove());
           }}
           title={t(keys.deleteTitle)}
-          message={
-            textModelInstalled
-              ? t('onDeviceAi.model.delete.messageWithTextModel')
-              : t(keys.deleteMessage, { name: DEFAULT_LOCAL_MODEL.displayName })
-          }
+          message={t(deleteMessageKey, { name: DEFAULT_LOCAL_MODEL.displayName })}
           confirmLabel={t(keys.deleteAction)}
           variant="destructive"
         />

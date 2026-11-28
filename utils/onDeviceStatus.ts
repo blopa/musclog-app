@@ -64,6 +64,8 @@ export type OnDeviceStatusInput = {
   deviceOk: boolean;
   /** The downloaded model's optional text model is installed. */
   textModelReady?: boolean;
+  /** The optional voice router is installed. */
+  voiceRouterReady?: boolean;
 };
 
 function appleState(availability: AppleAvailability): OnDeviceStatusState {
@@ -122,7 +124,8 @@ export function deriveOnDeviceStatus(input: OnDeviceStatusInput): OnDeviceStatus
     capabilities: onDeviceCapabilities(
       input.engine,
       input.model.projectorInstalled,
-      input.textModelReady ?? false
+      input.textModelReady ?? false,
+      input.voiceRouterReady ?? false
     ),
     updateAvailable: !isApple && input.model.updateAvailable,
     options: {

@@ -48,6 +48,7 @@ export const COACH_REPLY_JOURNAL = 'coachReplyJournal';
 export const LOCAL_MODEL_DOWNLOAD_STATE = 'localModelDownloadState';
 /** The same record for the optional text model's download (`localTextModelStore`); device-local too. */
 export const LOCAL_TEXT_MODEL_DOWNLOAD_STATE = 'localTextModelDownloadState';
+export const LOCAL_ROUTER_MODEL_DOWNLOAD_STATE = 'localRouterModelDownloadState';
 /** Web only: the person accepted that the browser does the speech recognition (`'true'`). */
 export const VOICE_BROWSER_NOTICE_ACCEPTED = 'voiceBrowserNoticeAccepted';
 

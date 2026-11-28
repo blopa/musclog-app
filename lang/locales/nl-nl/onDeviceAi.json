@@ -42,7 +42,22 @@
       "delete": {
         "title": "Het model verwijderen?",
         "message": "AI op het apparaat stopt met werken totdat je het model opnieuw downloadt. Je gegevens blijven ongewijzigd.",
-        "messageWithTextModel": "AI op het apparaat stopt met werken totdat je het model opnieuw downloadt. Het optionele chatmodel wordt ook verwijderd. Je gegevens blijven ongewijzigd."
+        "messageWithTextModel": "AI op het apparaat stopt met werken totdat je het model opnieuw downloadt. Het optionele chatmodel wordt ook verwijderd. Je gegevens blijven ongewijzigd.",
+        "messageWithAddOns": "AI op het apparaat stopt met werken totdat je het model opnieuw downloadt. De optionele downloads worden ook verwijderd. Je gegevens blijven ongewijzigd."
+      }
+    },
+    "routerModel": {
+      "heading": "Optioneel: betere spraakopdrachten",
+      "description": "Een klein model dat betrouwbaarder bepaalt welke actie je vroeg. Het andere model leest nog steeds de details, zoals de maaltijd of het voedingsmiddel.",
+      "state": {
+        "ready": "Klaar. Het kiest de actie voor je spraakopdrachten."
+      },
+      "actions": {
+        "delete": "Spraakmodel verwijderen"
+      },
+      "delete": {
+        "title": "Spraakmodel verwijderen?",
+        "message": "Spraakopdrachten werken zoals voorheen. Je gegevens blijven ongewijzigd."
       }
     },
     "textModel": {

@@ -43,6 +43,11 @@ export function isLocalModelLoaded(): boolean {
   return loaded;
 }
 
+/** The voice router does not run in a browser (the dev bridge serves the language model only). */
+export async function embedWithVoiceRouter(_texts: readonly string[]): Promise<number[][] | null> {
+  return null;
+}
+
 function withPhoto(messages: ReturnType<typeof toEngineMessages>, image: string) {
   const lastUser = [...messages].reverse().findIndex((m) => m.role === 'user');
   const index = lastUser === -1 ? -1 : messages.length - 1 - lastUser;
@@ -75,7 +80,9 @@ async function run(params: LocalGenerateParams): Promise<LocalGenerateResult> {
 
   // The same plain-text rule as the native runtime: a schema or a photo keeps the defaults.
   const plainSampling =
-    !params.schema && !params.image && !params.tools ? DEFAULT_LOCAL_MODEL.textSampling : null;
+    !params.schema && !params.image && !params.tools
+      ? (DEFAULT_LOCAL_MODEL.textSampling ?? null)
+      : null;
   const body = {
     messages: params.image
       ? withPhoto(toEngineMessages(params.messages), params.image)

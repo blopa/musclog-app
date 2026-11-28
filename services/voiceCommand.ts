@@ -2,7 +2,8 @@ import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import i18n from '@/lang/lang';
 import { AiService } from '@/services/AiService';
-import { rethrowUserFacingAiError } from '@/utils/aiErrors';
+import { routeVoiceSentence } from '@/services/voiceRouter';
+import { AiCancelledError, rethrowUserFacingAiError } from '@/utils/aiErrors';
 import { reportAiEvent } from '@/utils/aiTelemetry';
 import {
   AiCreditsError,
@@ -101,9 +102,13 @@ async function requestCommands(
  * Works out what a spoken sentence asks the app to do, among the tools the person chose (those this
  * phone can run, cut to what the model in use can choose between). It only decides: nothing is
  * written, and the model's answer is relative words that code resolves against `now`. At most one
- * request. Throws on a provider failure (typed errors as they are, a spent allowance with its
+ * model request. Throws on a provider failure (typed errors as they are, a spent allowance with its
  * message) and `AiCancelledError` on a cancel. With `tool` (the person's pick) the answer is always
  * that tool's action.
+ *
+ * With the voice router (`ProviderPolicy.routesVoiceWithRouter`) the phone picks the tool first and
+ * the model is asked only for that tool's details. The pick is checked like a model's first answer,
+ * not like a person's: code may still refuse it.
  */
 export async function interpretVoiceCommand(
   transcript: string,
@@ -124,21 +129,43 @@ export async function interpretVoiceCommand(
       SettingsService.get(SETTINGS.voiceCommandTools),
       SettingsService.getUnits(),
     ]);
-    const { maxVoiceTools, nativeToolCalls } = providerPolicyFor(config);
+    const { maxVoiceTools, nativeToolCalls, routesVoiceWithRouter } = providerPolicyFor(config);
+    const route = routesVoiceWithRouter && !tool ? await routeVoiceSentence(transcript) : null;
+    // Reading the sentence cannot be interrupted; a cancel during it counts from here.
+    if (signal?.aborted) {
+      throw new AiCancelledError();
+    }
+
     const available = (name: VoiceActionTool) =>
       canOfferVoiceTool(name, { hasCamera, nativeModel: Boolean(nativeToolCalls) });
-    const offered = activeVoiceTools(parseVoiceToolSelection(stored), maxVoiceTools, available);
+    // A model that has to choose is offered only as many tools as it can choose between.
+    const modelChooses = !routesVoiceWithRouter || (!route && !tool);
+    const offered = activeVoiceTools(
+      parseVoiceToolSelection(stored),
+      modelChooses ? maxVoiceTools : undefined,
+      available
+    );
     // The camera or the model may have changed since the tool was picked.
     if (tool && !available(tool)) {
       return { kind: 'rejected', reason: 'cantDetermine', offered };
     }
 
+    if (route?.label === 'none') {
+      return { kind: 'rejected', reason: 'noAction', offered };
+    }
+
+    if (route && !offered.some((name) => name === route.label)) {
+      return { kind: 'rejected', reason: 'cantDetermine', offered };
+    }
+
+    // The tool is already decided when the person picked it, or the router did.
+    const decided = tool ?? route?.label;
     // A picked tool was offered a moment ago; it stays usable if the choice changed since.
     const usable = tool && !offered.includes(tool) ? [...offered, tool] : offered;
     const commands =
-      tool && Object.keys(VOICE_TOOLS[tool].native.slots).length === 0
-        ? [parseChosenCommand(null, tool)]
-        : await requestCommands({ ...config, signal }, transcript, usable, tool);
+      decided && Object.keys(VOICE_TOOLS[decided].native.slots).length === 0
+        ? [parseChosenCommand(null, decided)]
+        : await requestCommands({ ...config, signal }, transcript, usable, decided);
     if (!commands) {
       reportAiEvent('voice-command-unusable', { provider: config.provider, operation: OPERATION });
 
