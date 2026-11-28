@@ -809,12 +809,12 @@ describe('embedWithVoiceRouter', () => {
     expect(initLlama()).not.toHaveBeenCalled();
   });
 
-  it('embeds each text in order with a pooled, normalised encoder, then releases it', async () => {
+  it('embeds a text with a pooled, normalised encoder, then releases it', async () => {
     mockRouterInstalled.value = ROUTER;
     const encoder = makeEncoder(async (text) => ({ embedding: [text.length, 1] }));
     initLlama().mockResolvedValueOnce(encoder);
 
-    const vectors = await embedWithVoiceRouter(['one', 'three']);
+    const vectors = await embedWithVoiceRouter(['three']);
 
     expect(initLlama()).toHaveBeenCalledTimes(1);
     expect(initLlama()).toHaveBeenCalledWith({
@@ -827,15 +827,37 @@ describe('embedWithVoiceRouter', () => {
       n_gpu_layers: 0,
       use_mlock: false,
     });
-    expect(encoder.embedding.mock.calls).toEqual([
-      ['one', { embd_normalize: 2 }],
-      ['three', { embd_normalize: 2 }],
-    ]);
-    expect(vectors).toEqual([
-      [3, 1],
-      [5, 1],
-    ]);
+    expect(encoder.embedding.mock.calls).toEqual([['three', { embd_normalize: 2 }]]);
+    expect(vectors).toEqual([[5, 1]]);
     expect(encoder.release).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads every text in a context of its own', async () => {
+    mockRouterInstalled.value = ROUTER;
+    // As llama.rn does: a context's second text is decoded from where it differs from the first,
+    // and an encoder has nothing cached for the rest, so only that tail is read.
+    const makeReusingEncoder = () => {
+      let previous = '';
+
+      return makeEncoder(async (text) => {
+        let shared = 0;
+        while (shared < previous.length && previous[shared] === text[shared]) {
+          shared++;
+        }
+        previous = text;
+
+        return { embedding: [text.length - shared] };
+      });
+    };
+    const first = makeReusingEncoder();
+    const second = makeReusingEncoder();
+    initLlama().mockResolvedValueOnce(first).mockResolvedValueOnce(second);
+
+    const vectors = await embedWithVoiceRouter(['query: one', 'query: three']);
+
+    expect(vectors).toEqual([[10], [12]]);
+    expect(first.release).toHaveBeenCalledTimes(1);
+    expect(second.release).toHaveBeenCalledTimes(1);
   });
 
   it('rejects when the encoder fails, and still releases it', async () => {

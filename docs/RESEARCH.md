@@ -851,7 +851,8 @@ only, against the saved replies of the payloads the app ships, with the same too
 - **Rejected:** letter and word n-grams (93% in English, 48% in other languages); training an LLM (the data
   has no argument values); the community GGUF conversions (see `docs/FIXES.md`).
 - **Not measured:** any phone (speed, memory, llama.rn's output), real speech recognition output, and the
-  whole command end to end, arguments included. The test sentences are written and few.
+  whole command end to end, arguments included. The test sentences are written and few. The first phone run
+  showed llama.rn differing from `llama-server` for a context's second text (`docs/FIXES.md`).
 - **A trimmed encoder (`training/trim.py`, the default since 2026-11-28):** 102 MB of the 132 MB file is XLM-R's table of
   250,037 word pieces for 100 languages; the transformer is 22.8 MB. Keeping the pieces that the app's
   copy, exercises, foods and programmes use, plus the 20,000 most common OpenSubtitles words of each app

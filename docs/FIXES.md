@@ -3,6 +3,39 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## The voice router never routed anything on a phone (2026-11-28)
+
+### Symptom
+
+With all three downloaded models installed, "Open camera." and "Scan a barcode." opened "What did you
+mean?" with five tools and no camera. Sentry had one `voice-router-mismatch` from a Pixel 10 Pro on 2.18.14
+(362).
+
+### Cause
+
+The first command of a run encodes the sentence and then the reference sentence, to check that the encoder
+gives the trained numbers. Both went into one llama.rn context. llama.rn 0.12.9's `embedding()` keeps the
+previous call's tokens and `loadPrompt` decodes only what follows the shared prefix. An encoder-only model
+has no KV cache holding that prefix, so the mean is taken over the tail alone. Every router input starts with
+`query: `, so the reference was always read without its opening: cosine 0.9495 against the 0.99 floor
+(reproduced on llama.cpp b10256 with the shipped file; read whole it is 1.0000, and "Open camera." routes to
+`open_camera` at 0.99). The check failed, the router was switched off for the run and the 1.2B model chose
+among its five tools, which do not include the camera in the default selection.
+
+Jest mocks llama.rn, and the training and benchmark scripts embed through `llama-server`, which reads every
+input whole.
+
+### Fix
+
+`llamaRuntime.embedWithVoiceRouter` gives every text a context of its own. The first command of a run loads
+the encoder twice; later ones once, as before. `context.clearCache()` is no way around it: it returns early
+for a model with no cache.
+
+### Removal condition
+
+One context may take several texts once llama.rn's `embedding()` clears its stored tokens (`embd`) for
+encoder models. Check on every llama.rn upgrade.
+
 ## llama.cpp's converter gives multilingual-e5-small the wrong tokenizer (2026-11-28)
 
 ### Symptom

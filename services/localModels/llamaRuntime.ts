@@ -7,9 +7,9 @@
  * switch costs one unload and one load, and consecutive requests for the same model reuse its context.
  *
  * The one exception is the voice router's small encoder (`embedWithVoiceRouter`): it gets a context
- * of its own beside whatever is loaded, for as long as it takes to read a sentence, and is released
- * before the call resolves. Unloading the language model for it would make every voice command load
- * that model again.
+ * of its own beside whatever is loaded, one per sentence, for as long as it takes to read it, and is
+ * released before the call resolves. Unloading the language model for it would make every voice
+ * command load that model again.
  *
  * - Loaded lazily on the first request, never at boot.
  * - The photo projector is attached only for a request that carries a photo and kept for
@@ -437,13 +437,15 @@ export function generateWithLocalModel(params: LocalGenerateParams): Promise<Loc
   return queue.run(() => run(params));
 }
 
-/** Loads the voice router's encoder, reads each text, and releases it again. */
-async function embed(texts: readonly string[]): Promise<number[][] | null> {
-  const installed = await localRouterStore.getInstalled();
-  if (!installed) {
-    return null;
-  }
-
+/**
+ * Loads the voice router's encoder, reads one text, and releases it again.
+ *
+ * Never give one context a second text. llama.rn keeps the last text's tokens and decodes only what
+ * differs from them; an encoder has nothing cached for the rest, so the second text is read without
+ * its opening (at least "query: " here) and comes out as other numbers. `clearCache` returns early
+ * for a model with no cache, so a new context is the only clean one.
+ */
+async function embedOne(installed: InstalledLocalModel, text: string): Promise<number[]> {
   const { contextTokens } = installed.manifest;
   const encoder = await llama().initLlama({
     model: plainPath(installed.modelPath),
@@ -458,19 +460,29 @@ async function embed(texts: readonly string[]): Promise<number[][] | null> {
     use_mlock: false,
   });
   try {
-    const vectors: number[][] = [];
-    for (const text of texts) {
-      // 2: scale to length one (Euclidean).
-      const { embedding } = await encoder.embedding(text, { embd_normalize: 2 });
-      vectors.push(embedding);
-    }
+    // 2: scale to length one (Euclidean).
+    const { embedding } = await encoder.embedding(text, { embd_normalize: 2 });
 
-    return vectors;
+    return embedding;
   } finally {
     await encoder.release().catch((error: unknown) => {
       void handleError(error, 'localModels.unloadRouter', { showSnackbar: false });
     });
   }
+}
+
+async function embed(texts: readonly string[]): Promise<number[][] | null> {
+  const installed = await localRouterStore.getInstalled();
+  if (!installed) {
+    return null;
+  }
+
+  const vectors: number[][] = [];
+  for (const text of texts) {
+    vectors.push(await embedOne(installed, text));
+  }
+
+  return vectors;
 }
 
 /**
