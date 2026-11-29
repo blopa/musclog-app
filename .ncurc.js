@@ -6,7 +6,6 @@
 // new version needs is done.
 module.exports = {
   reject: [
-    '@react-native-ai/apple',
     'convert',
     'jest-environment-jsdom',
     'pdfkit',

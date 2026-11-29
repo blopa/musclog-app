@@ -21,7 +21,7 @@ usable with no AI.
 - **D1** Keep today's intention routing plus constrained JSON. Real tool calling is a later, separate project.
 - **D2** Build around ONE downloadable model: **LFM2.5-VL-450M** (text and vision).
 - **D3** Download from **Hugging Face, pinned to a commit**, checked against SHA-256 values in an app-side manifest. No mirror.
-- **D4** Stay on `@react-native-ai/apple` 0.12 and `ai` v6. Add a tiny Swift module for availability reasons. No iOS 27 image input through Apple.
+- **D4** Use `@react-native-ai/apple` 0.13 and `ai` v7 (moved together 2026-11-29; was 0.12 and v6). Add a tiny Swift module for availability reasons. No iOS 27 image input through Apple.
 
 ## Implementation status (2026-11-23, session 1)
 
@@ -42,7 +42,7 @@ Deviations from the plan below, on purpose: (1) the downloaded model lives in An
 
 **Existing on-device AI**
 
-- Real implementation: `utils/onDeviceAi.ios.ts`, using `@react-native-ai/apple` 0.12.0 and `ai` 6.0.333. `ai` is imported in this file only.
+- Real implementation: `utils/onDeviceAi.ios.ts`, using `@react-native-ai/apple` 0.13.0 and `ai` 7.0.184. `ai` is imported in this file only.
 - Stubs: `utils/onDeviceAi.ts` (Android/default) and `.web.ts`.
 - Availability is `apple.isAvailable()`, a boolean from `SystemLanguageModel.default.availability == .available` in `AppleLLMImpl.swift`. It gives no reason.
 - Structured output: the 0.12 native code already converts a JSON Schema into a runtime `GenerationSchema` (`AppleLLMSchemaParser.createGenerationSchema`), so Apple's constrained decoding applies to our schemas.
@@ -513,7 +513,7 @@ Each phase gets the orchestration split from AGENTS.md. Judgment work (runtime l
 - One `on-device` kind with engines vs a new kind: fewer tables to touch and the same prompt rules. Costs one capability object.
 - Intentions + constrained JSON, no tool loop (D1): works the same for every provider and suits small models. Chat still cannot log sets.
 - One multimodal model (D2): one download and one load. Its accuracy on dishes is unproven until P7, which is why grams always pass through review and macros never come from the model.
-- llama.rn direct vs Callstack's wrapper: keeps `ai` v6 (D4) and our own checksum and atomic install. We maintain about 200 lines of glue.
+- llama.rn direct vs Callstack's wrapper: keeps `ai` single-versioned (D4) and our own checksum and atomic install. We maintain about 200 lines of glue.
 - HF pinned (D3): free and clear provenance. Depends on HF uptime.
 - No cloud fallback: privacy holds, at the cost of an explicit "not ready" sheet.
 - Apple stays text-only (D4): no `ai` v7 migration risk. Apple-only users get no on-device photos.
