@@ -63,18 +63,18 @@ const THEME_DEFINITIONS = /** @type {const} */ ({
   'kinetic-light': {
     mode: 'light',
     palette: {
-      surfaceBase: '#fbfcfb',
-      surfaceCard: '#eff1f0',
-      surfaceRaised: '#e2e6e4',
-      surfaceTint: '#dff0e7',
-      surfaceAccent: '#c6e6d4',
-      borderHairline: '#c7cdca',
+      surfaceBase: '#fcfcfc',
+      surfaceCard: '#f1f1f1',
+      surfaceRaised: '#e5e5e5',
+      surfaceTint: '#ececec',
+      surfaceAccent: '#d1eee0',
+      borderHairline: '#cacaca',
 
-      textPrimary: '#0f1a16',
-      textSecondary: '#49534f',
-      textTertiary: '#57615c',
+      textPrimary: '#0a0a0a',
+      textSecondary: '#4a4a4a',
+      textTertiary: '#5e5e5e',
 
-      brandPrimary: '#0e7a54',
+      brandPrimary: '#047857',
       brandVivid: '#0a6647',
       brandBright: '#0f8f63',
       brandPale: '#0b7d57',
@@ -91,8 +91,8 @@ const THEME_DEFINITIONS = /** @type {const} */ ({
       statusPink: '#c02a72',
 
       inkOnAccent: '#ffffff',
-      scrimBase: '#0f1a16',
-      surfacePlaceholder: '#d6ded9',
+      scrimBase: '#0a0a0a',
+      surfacePlaceholder: '#dadada',
 
       alphas: {
         borderDefault: 0.34,
@@ -102,7 +102,10 @@ const THEME_DEFINITIONS = /** @type {const} */ ({
       },
       // A flat gradient: every stop collapses to `surfaceCard`, so the summary
       // card renders as an ordinary card without the component branching on a
-      // presentation flag.
+      // presentation flag. A wash like Kinetic Depth's turns muddy on a light
+      // ground. The card ink is spelled out so the hero figure stays as dark as
+      // the rest of the screen.
+      colorfulCardInk: '#0a0a0a',
       colorfulCardBlend: { start: 0, middle: 0, end: 0 },
       colorfulCardUsesSurfaceInk: true,
     },
