@@ -6489,6 +6489,9 @@
     <loc>https://musclog.app/en/blog/tag/open-source</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/tag/open-source/page/2</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/tag/openrouter</loc>
   </url>
   <url>
@@ -6826,6 +6829,9 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/2026/11/one-day-after-launching-musclog-iron-i-started-moving-it-to-mozillas-otari</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/2026/11/patching-expo-speech-recognition-so-letting-go-keeps-your-words</loc>
   </url>
   <url>
     <loc>https://musclog.app/en/blog/2026/11/push-pull-legs-a-free-program-you-can-open-in-your-app</loc>

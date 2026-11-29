@@ -22,6 +22,8 @@ Go to **Settings → Appearance and home → Navigation bar → Center button** 
 
 You can also slide your finger up to lock the microphone and keep talking hands-free, then tap the send button. Slide down to cancel. You will see the words as they are recognized, so you can tell if your phone heard something unexpected.
 
+Letting go has to finish your sentence, not cut it off. Getting that right on Android meant changing the speech library, which I explain in [how I patched expo-speech-recognition](/blog/2026/11/patching-expo-speech-recognition-so-letting-go-keeps-your-words).
+
 Voice recognition is available on iOS, Android 13 and newer, and web browsers that support speech recognition. On a phone, you may need to download the language or enable its dictation first. Set up an AI provider to turn the text into an action; without one, the recognized text opens in a window instead.
 
 ## Things you can say
