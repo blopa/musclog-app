@@ -1,0 +1,70 @@
+diff --git a/node_modules/llama.rn/ios/RNLlama.mm b/node_modules/llama.rn/ios/RNLlama.mm
+index 6039042..1158ea1 100644
+--- a/node_modules/llama.rn/ios/RNLlama.mm
++++ b/node_modules/llama.rn/ios/RNLlama.mm
+@@ -18,6 +18,18 @@
+ #import "RNLlamaSpec.h"
+ #endif
+ 
++// React Native 0.88 ships no RCTCxxBridge, so the bridge's runtime cannot be read. Under the new
++// architecture the TurboModule manager hands the runtime to installJSIBindingsWithRuntime: below
++// when JS first requires the module; install: then reports whether that happened.
++#if __has_include(<React/RCTCxxBridge.h>)
++#import <React/RCTCxxBridge.h>
++#define RNLLAMA_HAS_CXX_BRIDGE 1
++#else
++#define RNLLAMA_HAS_CXX_BRIDGE 0
++#import <ReactCommon/RCTTurboModuleWithJSIBindings.h>
++#include <atomic>
++#endif
++
+ namespace rnllama_jsi {
+ std::string resolveIosModelPath(const std::string& path, bool isAsset) {
+     if (!isAsset) {
+@@ -73,10 +85,28 @@ MetalAvailability getMetalAvailability(bool skipGpuDevices) {
+ }
+ } // namespace rnllama_jsi
+ 
++#if !RNLLAMA_HAS_CXX_BRIDGE
++@interface RNLlama () <RCTTurboModuleWithJSIBindings>
++@end
++#endif
++
+ @implementation RNLlama {
+     __unsafe_unretained RCTBridge *_bridge;
++#if !RNLLAMA_HAS_CXX_BRIDGE
++    // Written on the JS thread when the module is required, read on the module's method queue.
++    std::atomic<bool> _jsiInstalledByTurboModule;
++#endif
+ }
+ 
++#if !RNLLAMA_HAS_CXX_BRIDGE
++- (void)installJSIBindingsWithRuntime:(facebook::jsi::Runtime &)runtime
++                          callInvoker:(const std::shared_ptr<facebook::react::CallInvoker> &)callInvoker
++{
++    rnllama_jsi::installJSIBindings(runtime, callInvoker);
++    _jsiInstalledByTurboModule = true;
++}
++#endif
++
+ RCT_EXPORT_MODULE()
+ 
+ - (RCTBridge *)bridge {
+@@ -90,6 +120,7 @@ - (void)setBridge:(RCTBridge *)bridge {
+ RCT_EXPORT_METHOD(install:(RCTPromiseResolveBlock)resolve
+                  withRejecter:(RCTPromiseRejectBlock)reject)
+ {
++#if RNLLAMA_HAS_CXX_BRIDGE
+     RCTBridge *bridge = self.bridge ?: [RCTBridge currentBridge];
+     if (!bridge) {
+         resolve(@false);
+@@ -118,6 +149,9 @@ - (void)setBridge:(RCTBridge *)bridge {
+     }
+ 
+     resolve(@true);
++#else
++    resolve(_jsiInstalledByTurboModule ? @true : @false);
++#endif
+ }
+ 
+ - (void)invalidate {

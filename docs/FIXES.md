@@ -3,6 +3,19 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## llama.rn did not compile for iOS on React Native 0.88 (2026-11-29)
+
+`RNLlama.mm`'s `install:` cast `bridge.batchedBridge` to `RCTCxxBridge` to read the JS runtime, and
+React Native 0.88 (Expo SDK 58) ships no `<React/RCTCxxBridge.h>`, so the iOS build stopped there
+(the same missing header WatermelonDB hit). `patches/llama.rn+0.12.9.patch` (iOS file only; Android
+and `cpp/` untouched) makes the module adopt `RCTTurboModuleWithJSIBindings`: the TurboModule
+manager calls `installJSIBindingsWithRuntime:callInvoker:` on the JS thread when JS first requires
+`RNLlama`, which installs the bindings, and `install()` resolves whether that happened. The old
+bridge path stays behind `#if __has_include(<React/RCTCxxBridge.h>)`. Pinned by
+`utils/__tests__/llamaRnIosJsiPatch.test.ts`. Upstream main (0.13.0-rc) only swapped the cast for a
+duck-typed protocol, which compiles but still needs a bridge exposing `runtime`. Remove the patch
+when an upgrade installs the bindings without `RCTCxxBridge`.
+
 ## Food search cancellation and barcode lookup failures (2026-11-29)
 
 Cancelled Open Food Facts searches could be cached as empty results, and barcode provider failures
