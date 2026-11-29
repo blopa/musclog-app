@@ -16,20 +16,20 @@ const THEME_DEFINITIONS = /** @type {const} */ ({
   'kinetic-depth': {
     mode: 'dark',
     palette: {
-      surfaceBase: '#0d1210',
-      surfaceCard: '#171c19',
-      surfaceRaised: '#202522',
-      surfaceTint: '#0c2419',
-      surfaceAccent: '#1c3829',
-      borderHairline: '#313834',
+      surfaceBase: '#0a0a0a',
+      surfaceCard: '#131313',
+      surfaceRaised: '#1e1e1e',
+      surfaceTint: '#181818',
+      surfaceAccent: '#10261d',
+      borderHairline: '#2a2a2a',
 
-      textPrimary: '#dce5de',
-      textSecondary: '#a3ada9',
-      textTertiary: '#858e8b',
+      textPrimary: '#efefef',
+      textSecondary: '#9a9a9a',
+      textTertiary: '#858585',
 
-      brandPrimary: '#29a577',
+      brandPrimary: '#34d399',
       brandVivid: '#10b981',
-      brandBright: '#34d399',
+      brandBright: '#6ee7b7',
       brandPale: '#a7f3d0',
       brandDeep: '#0f766e',
       brandSurface: '#064e3b',
@@ -43,18 +43,21 @@ const THEME_DEFINITIONS = /** @type {const} */ ({
       statusPurple: '#a855f7',
       statusPink: '#ec4899',
 
-      inkOnAccent: '#091310',
-      scrimBase: '#091310',
-      surfacePlaceholder: '#dce5de',
+      inkOnAccent: '#0a0a0a',
+      scrimBase: '#050505',
+      surfacePlaceholder: '#efefef',
 
       alphas: {
-        borderDefault: 0.26,
-        borderLight: 0.23,
-        borderSubtle: 0.2,
-        hairlineFill: 0.05,
+        borderDefault: 0.3,
+        borderLight: 0.28,
+        borderSubtle: 0.22,
+        hairlineFill: 0.06,
       },
-      colorfulCardBlend: { start: 1, middle: 1, end: 1 },
-      colorfulCardUsesSurfaceInk: false,
+      // Almost flat, like Kinetic Scope: only a faint emerald wash. The card ink is
+      // spelled out so the hero figure stays as bright as the rest of the screen.
+      colorfulCardInk: '#efefef',
+      colorfulCardBlend: { start: 0.08, middle: 0.08, end: 0.08 },
+      colorfulCardUsesSurfaceInk: true,
     },
   },
   'kinetic-light': {
