@@ -11,7 +11,6 @@ export function WhatsNewAutoPrompt({ suppressed }: { suppressed: boolean }) {
     <WhatsNewModal
       visible={visible}
       flow={flow}
-      mode="upgrade"
       onDismiss={dismiss}
       onNavigate={(route) => router.navigate(route)}
     />

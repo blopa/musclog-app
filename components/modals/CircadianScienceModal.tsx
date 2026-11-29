@@ -69,7 +69,7 @@ function PhaseCard({
     earlySlеep: { color: theme.colors.status.info, bg: theme.colors.status.info10 },
     nadir: { color: theme.colors.status.indigo, bg: theme.colors.status.indigo10 },
     morning: { color: theme.colors.status.amber, bg: theme.colors.status.amber10 },
-    midday: { color: theme.colors.status.brandBright, bg: theme.colors.status.brandVivid10 },
+    midday: { color: theme.colors.status.brandBright, bg: theme.colors.accent.primary10 },
     peak: { color: theme.colors.status.warning, bg: theme.colors.status.warning10 },
     evening: { color: theme.colors.status.purple, bg: theme.colors.status.purple10 },
   };

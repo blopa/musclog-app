@@ -24,6 +24,23 @@ export type WhatsNewFeature = Copy & {
   labelKey: WhatsNewKey;
   action?: WhatsNewAction;
 };
+/** A sentence the person can say: tapping it shows `pose` beside what it does. */
+export type WhatsNewPhrase = {
+  id: string;
+  icon: WhatsNewIconName;
+  pose: WhatsNewPoseName;
+  sayKey: WhatsNewKey;
+  labelKey: WhatsNewKey;
+  descriptionKey: WhatsNewKey;
+};
+/** One part of a gesture or sequence; the `highlight` one is where it starts and is drawn large. */
+export type WhatsNewStep = {
+  id: string;
+  icon: WhatsNewIconName;
+  labelKey: WhatsNewKey;
+  descriptionKey: WhatsNewKey;
+  highlight?: boolean;
+};
 export type WhatsNewBlock = BlockBase &
   (
     | (Copy & { type: 'info'; titleKey: WhatsNewKey; pose?: WhatsNewPoseName })
@@ -34,6 +51,13 @@ export type WhatsNewBlock = BlockBase &
         options?: WhatsNewOption[];
       })
     | { type: 'featureList'; titleKey?: WhatsNewKey; items: WhatsNewFeature[] }
+    | {
+        type: 'phrases';
+        titleKey: WhatsNewKey;
+        descriptionKey: WhatsNewKey;
+        items: WhatsNewPhrase[];
+      }
+    | { type: 'steps'; titleKey: WhatsNewKey; descriptionKey: WhatsNewKey; items: WhatsNewStep[] }
     | (Copy & {
         type: 'action';
         action: WhatsNewAction;
@@ -47,12 +71,14 @@ export type WhatsNewPage = BlockBase & { blocks: WhatsNewBlock[]; requires?: Wha
 /**
  * A release's own first page, shown in place of the generic "What's new in Musclog" intro when
  * this release is the newest one in the tour. `requires` gates it like a page; `items` are short
- * promises drawn as large rows under the description.
+ * promises drawn as large rows under the description, in place of the list of pages. `icon` stands
+ * in for the pose while Loggy is hidden.
  */
 export type WhatsNewIntroCopy = {
   titleKey: WhatsNewKey;
   descriptionKey?: WhatsNewKey;
   pose?: WhatsNewPoseName;
+  icon?: WhatsNewIconName;
   requires?: WhatsNewCondition;
   items?: { id: string; icon: WhatsNewIconName; labelKey: WhatsNewKey }[];
 };
@@ -131,6 +157,47 @@ export function parseWhatsNewRelease(
     return true;
   };
 
+  /** A block's items, each invalid one dropped on its own; `null` when none is left. */
+  const parseItems = (
+    value: unknown,
+    allowed: string[],
+    required: string[],
+    path: string,
+    extra: (item: Record<string, unknown>, itemPath: string) => boolean
+  ): Record<string, unknown>[] | null => {
+    if (!Array.isArray(value)) {
+      issue(path, 'invalid items');
+      return null;
+    }
+
+    const itemIds = new Set<string>();
+    const items = value.filter((item, index): item is Record<string, unknown> => {
+      const itemPath = `${path}.items[${index}]`;
+      if (!isObject(item)) {
+        issue(itemPath, 'invalid item');
+        return false;
+      }
+
+      properties(item, allowed, itemPath);
+      if (!base(item, itemIds, itemPath) || !copy(item, required, itemPath)) {
+        return false;
+      }
+
+      if (!contains(WHATS_NEW_ICONS, item.icon)) {
+        issue(itemPath, 'missing or unknown icon');
+        return false;
+      }
+
+      return extra(item, itemPath);
+    });
+    if (!items.length) {
+      issue(path, 'empty item list');
+      return null;
+    }
+
+    return items;
+  };
+
   const parseBlock = (value: unknown, ids: Set<string>, path: string): WhatsNewBlock | null => {
     if (!isObject(value)) {
       issue(path, 'invalid block');
@@ -206,42 +273,75 @@ export function parseWhatsNewRelease(
           return null;
         }
 
-        if (!Array.isArray(value.items)) {
-          issue(path, 'invalid items');
+        const items = parseItems(
+          value.items,
+          ['id', 'icon', 'labelKey', 'descriptionKey', 'action'],
+          ['labelKey'],
+          path,
+          (item, itemPath) => {
+            if (item.action !== undefined && !contains(WHATS_NEW_ACTIONS, item.action)) {
+              issue(itemPath, 'unknown action');
+              return false;
+            }
+
+            return true;
+          }
+        );
+
+        return items ? ({ ...value, items } as WhatsNewBlock) : null;
+      }
+
+      case 'phrases': {
+        properties(value, [...common, 'titleKey', 'descriptionKey', 'items'], path);
+        if (!copy(value, ['titleKey', 'descriptionKey'], path)) {
           return null;
         }
 
-        const itemIds = new Set<string>();
-        const items = value.items.filter((item, index) => {
-          const itemPath = `${path}.items[${index}]`;
-          if (!isObject(item)) {
-            issue(itemPath, 'invalid item');
-            return false;
-          }
+        const items = parseItems(
+          value.items,
+          ['id', 'icon', 'pose', 'sayKey', 'labelKey', 'descriptionKey'],
+          ['labelKey', 'descriptionKey'],
+          path,
+          (item, itemPath) => {
+            if (!isKey(item.sayKey)) {
+              issue(itemPath, 'invalid sayKey');
+              return false;
+            }
 
-          properties(item, ['id', 'icon', 'labelKey', 'descriptionKey', 'action'], itemPath);
-          if (!base(item, itemIds, itemPath) || !copy(item, ['labelKey'], itemPath)) {
-            return false;
-          }
+            if (!contains(WHATS_NEW_POSES, item.pose)) {
+              issue(itemPath, 'missing or unknown pose');
+              return false;
+            }
 
-          if (!contains(WHATS_NEW_ICONS, item.icon)) {
-            issue(itemPath, 'missing or unknown icon');
-            return false;
+            return true;
           }
+        );
 
-          if (item.action !== undefined && !contains(WHATS_NEW_ACTIONS, item.action)) {
-            issue(itemPath, 'unknown action');
-            return false;
-          }
+        return items ? ({ ...value, items } as WhatsNewBlock) : null;
+      }
 
-          return true;
-        });
-        if (!items.length) {
-          issue(path, 'empty feature list');
+      case 'steps': {
+        properties(value, [...common, 'titleKey', 'descriptionKey', 'items'], path);
+        if (!copy(value, ['titleKey', 'descriptionKey'], path)) {
           return null;
         }
 
-        return { ...value, items } as WhatsNewBlock;
+        const items = parseItems(
+          value.items,
+          ['id', 'icon', 'labelKey', 'descriptionKey', 'highlight'],
+          ['labelKey', 'descriptionKey'],
+          path,
+          (item, itemPath) => {
+            if (item.highlight !== undefined && typeof item.highlight !== 'boolean') {
+              issue(itemPath, 'highlight must be a boolean');
+              return false;
+            }
+
+            return true;
+          }
+        );
+
+        return items ? ({ ...value, items } as WhatsNewBlock) : null;
       }
 
       case 'action':
@@ -280,7 +380,7 @@ export function parseWhatsNewRelease(
       return undefined;
     }
 
-    properties(value, ['titleKey', 'descriptionKey', 'pose', 'requires', 'items'], path);
+    properties(value, ['titleKey', 'descriptionKey', 'pose', 'icon', 'requires', 'items'], path);
     if (!copy(value, ['titleKey'], path)) {
       return undefined;
     }
@@ -337,6 +437,7 @@ export function parseWhatsNewRelease(
       titleKey: value.titleKey as WhatsNewKey,
       ...(value.descriptionKey ? { descriptionKey: value.descriptionKey as WhatsNewKey } : {}),
       ...(value.pose ? { pose: value.pose as WhatsNewPoseName } : {}),
+      ...(value.icon ? { icon: value.icon as WhatsNewIconName } : {}),
       ...(value.requires ? { requires: value.requires as WhatsNewCondition } : {}),
       ...(items?.length ? { items } : {}),
     };

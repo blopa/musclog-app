@@ -199,3 +199,40 @@ describe('options', () => {
     expect(hasLocalAiOption({ options: { apple: false, model: true } })).toBe(true);
   });
 });
+
+describe('the text model capability', () => {
+  it('is true only for the downloaded model with its text model installed', () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { onDeviceCapabilities } = require('../onDeviceEngine');
+
+    expect(onDeviceCapabilities('gguf', false, true).textModel).toBe(true);
+    expect(onDeviceCapabilities('gguf', false).textModel).toBe(false);
+    expect(onDeviceCapabilities('apple', false, true).textModel).toBe(false);
+  });
+});
+
+describe('the voice router capability', () => {
+  const base = {
+    engine: 'gguf' as const,
+    appleAvailability: 'available' as const,
+    model: model(NOT_INSTALLED),
+    deviceOk: true,
+  };
+
+  it('is true for the downloaded model with the voice router installed', () => {
+    expect(deriveOnDeviceStatus({ ...base, voiceRouterReady: true }).capabilities.voiceRouter).toBe(
+      true
+    );
+  });
+
+  it('is false on Apple, even with the voice router installed', () => {
+    expect(
+      deriveOnDeviceStatus({ ...base, engine: 'apple', voiceRouterReady: true }).capabilities
+        .voiceRouter
+    ).toBe(false);
+  });
+
+  it('is false when the input omits it', () => {
+    expect(deriveOnDeviceStatus(base).capabilities.voiceRouter).toBe(false);
+  });
+});

@@ -181,7 +181,7 @@ export function useFoodPortionDataLogs({
     () => ({
       scale: { color: theme.colors.text.secondary, bg: theme.colors.status.neutralWash },
       egg: { color: theme.colors.status.indigo, bg: theme.colors.status.indigo10 },
-      'local-cafe': { color: theme.colors.text.muted, bg: theme.colors.status.neutralWash },
+      'local-cafe': { color: theme.colors.text.tertiary, bg: theme.colors.status.neutralWash },
       'water-drop': { color: theme.colors.status.info, bg: theme.colors.status.info10 },
       restaurant: {
         color: theme.colors.status.brandBright,

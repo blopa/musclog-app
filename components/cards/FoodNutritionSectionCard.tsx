@@ -181,7 +181,7 @@ export function FoodNutritionSectionCard({
             accessibilityRole="button"
             accessibilityLabel={t('common.edit')}
             onPress={onEditPress}
-            className="absolute bottom-3 right-3 z-10 h-9 w-9 items-center justify-center rounded-full bg-bg-overlay"
+            className="absolute bottom-3 right-3 z-10 h-9 w-9 items-center justify-center rounded-full bg-bg-tint"
             style={{
               elevation: 2,
               shadowColor: theme.colors.text.onAccent,
@@ -299,7 +299,7 @@ export function FoodNutritionSectionCard({
           ) : null}
 
           {showAdditionalNutrition ? (
-            <View className="mt-4 rounded-card border border-border-light bg-bg-overlay p-4">
+            <View className="mt-4 rounded-card border border-border-light bg-bg-tint p-4">
               <Text className="mb-3 text-sm font-semibold text-text-secondary">
                 {t('food.foodDetails.additionalNutrition')}
               </Text>
@@ -445,7 +445,7 @@ export function FoodNutritionSectionCard({
               </View>
             </View>
           ) : showLoadingOnly ? (
-            <View className="mt-4 rounded-card border border-border-light bg-bg-overlay p-4">
+            <View className="mt-4 rounded-card border border-border-light bg-bg-tint p-4">
               <View className="flex-row items-center justify-center gap-2">
                 <ActivityIndicator size="small" color={theme.colors.accent.primary} />
                 <Text className="text-xs text-text-secondary">

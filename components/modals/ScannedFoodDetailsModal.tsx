@@ -19,6 +19,7 @@ import {
   type FoodDetailsNutritionSectionMode,
   FoodNutritionSectionCard,
 } from '@/components/cards/FoodNutritionSectionCard';
+import { FoodSourceCredit } from '@/components/FoodSourceCredit';
 import { MacroInput } from '@/components/MacroInput';
 import {
   micronutrientFormStringsFromMicros,
@@ -86,7 +87,7 @@ export function ScannedFoodDetailsModal({
   const [amount, setAmount] = useState(100);
   const [localCanEdit, setLocalCanEdit] = useState(alwaysAllowFoodEditing);
 
-  const { data: productData, isLoading, error } = useFoodProductDetails(barcode);
+  const { data: productData, isLoading } = useFoodProductDetails(barcode);
 
   // Once every other provider has been exhausted, fall back to manual editing.
   const enableEditing = useCallback(() => setLocalCanEdit(true), []);
@@ -570,7 +571,7 @@ export function ScannedFoodDetailsModal({
       );
     }
 
-    if (error || !isScannedProductSuccess) {
+    if (!isScannedProductSuccess) {
       return (
         <View className="flex-1 items-center justify-center py-8">
           <Text
@@ -616,6 +617,7 @@ export function ScannedFoodDetailsModal({
           }
           intuitiveMode={intuitiveEatingMode}
         />
+        <FoodSourceCredit source={currentSource} />
 
         <View pointerEvents="none" style={{ height: theme.spacing.padding.base }} />
 
@@ -780,7 +782,7 @@ export function ScannedFoodDetailsModal({
                   onChange={handleEditFormNumericChange('fiber')}
                   allowDecimals
                   topRightElement={
-                    <Leaf size={theme.iconSize.sm} color={theme.colors.status.brandVivid} />
+                    <Leaf size={theme.iconSize.sm} color={theme.colors.accent.primary} />
                   }
                   variant="success"
                   size="half"

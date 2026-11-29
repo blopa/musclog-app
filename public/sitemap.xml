@@ -6228,6 +6228,9 @@
     <loc>https://musclog.app/en/blog/tag/ai</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/tag/ai/page/2</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/tag/algorithms</loc>
   </url>
   <url>
@@ -6250,6 +6253,9 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/bench-press</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/tag/benchmark</loc>
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/ble</loc>
@@ -6408,6 +6414,9 @@
     <loc>https://musclog.app/en/blog/tag/liquid-ai</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/tag/llm</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/tag/local-first</loc>
   </url>
   <url>
@@ -6439,6 +6448,9 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/musclog/page/5</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/tag/musclog/page/6</loc>
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/musclog-iron</loc>
@@ -6475,6 +6487,9 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/open-source</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/tag/open-source/page/2</loc>
   </url>
   <url>
     <loc>https://musclog.app/en/blog/tag/openrouter</loc>
@@ -6633,6 +6648,9 @@
     <loc>https://musclog.app/en/blog/tag/ux</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/tag/voice</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/tag/warm-up-sets</loc>
   </url>
   <url>
@@ -6762,6 +6780,9 @@
     <loc>https://musclog.app/en/blog/2026/11/hosted-ai-for-an-app-with-no-accounts-a-device-key-a-worker-and-a-spend-ledger</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/2026/11/how-i-built-musclogs-voice-router</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/2026/11/how-much-protein-do-you-need-by-goal-and-body-weight</loc>
   </url>
   <url>
@@ -6778,6 +6799,9 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/2026/11/i-stopped-after-a-summer-of-travel-so-musclog-can-ease-you-back-in</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/2026/11/i-tested-seven-ways-to-run-musclogs-ai-on-your-phone-and-kept-two-models</loc>
   </url>
   <url>
     <loc>https://musclog.app/en/blog/2026/11/meet-musclog-iron-ai-with-nothing-to-set-up-and-nothing-else-locked</loc>
@@ -6807,6 +6831,9 @@
     <loc>https://musclog.app/en/blog/2026/11/one-day-after-launching-musclog-iron-i-started-moving-it-to-mozillas-otari</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/2026/11/patching-expo-speech-recognition-so-letting-go-keeps-your-words</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/2026/11/push-pull-legs-a-free-program-you-can-open-in-your-app</loc>
   </url>
   <url>
@@ -6814,6 +6841,9 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/2026/11/strength-standards-by-body-weight</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/2026/11/talk-to-musclog-to-get-things-done</loc>
   </url>
   <url>
     <loc>https://musclog.app/en/blog/2026/11/two-calculators-for-your-next-session-add-weight-or-deload</loc>

@@ -25,6 +25,7 @@ export async function getAppleAvailability(): Promise<AppleAvailability> {
       return onDeviceAiModule.appleAvailability();
     } catch (error) {
       void handleError(error, 'onDeviceAi.appleAvailability', { showSnackbar: false });
+
       return 'unknown';
     }
   }
@@ -33,6 +34,7 @@ export async function getAppleAvailability(): Promise<AppleAvailability> {
     return apple.isAvailable() ? 'available' : 'unknown';
   } catch (error) {
     void handleError(error, 'onDeviceAi.appleAvailability', { showSnackbar: false });
+
     return 'unknown';
   }
 }
@@ -90,6 +92,7 @@ export async function sendOnDeviceMessage(
     system: systemPrompt,
     messages: messages.map((m) => ({ role: m.role, content: m.content })),
   });
+
   return result.text ?? '';
 }
 

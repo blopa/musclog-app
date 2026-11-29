@@ -11,14 +11,14 @@ import type { Theme } from '@/theme';
  *   BottomPopUp / CenteredModal — their sheet surface is already
  *   cardElevated, so a raised card disappears into it (Android elevation can
  *   also leak through a SurfaceColorProvider fade; see AGENTS.md).
- * - 'hero': the colorfulCard gradient fill. Reserved for DailySummaryCard —
- *   docs/DESIGN.md forbids deriving its presentation from themeMode, and adding a
- *   second consumer needs a documented decision, not a copy-paste.
+ * - 'hero': the colorfulCard fill (the card surface with a faint brand wash on
+ *   dark themes) and a stronger border. Reserved for DailySummaryCard —
+ *   adding a second consumer needs a documented decision, not a copy-paste.
  */
 export type CardVariant = 'flat' | 'raised' | 'hero';
 
 export type CardSurface = {
-  backgroundColor?: string;
+  backgroundColor: string;
   borderColor: string;
   borderWidth: number;
   borderRadius: number;
@@ -34,6 +34,7 @@ export function resolveCardSurface(variant: CardVariant, theme: Theme): CardSurf
 
   if (variant === 'hero') {
     return {
+      backgroundColor: theme.colors.colorfulCard.background,
       borderColor: theme.colors.border.default,
       borderWidth: theme.borderWidth.thin,
       borderRadius,

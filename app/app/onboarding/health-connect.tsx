@@ -173,7 +173,7 @@ export default function HealthConnectScreen() {
               <HealthCategoryCard
                 icon={Scale}
                 label={t('onboarding.healthConnect.categories.weight')}
-                backgroundColor={theme.colors.status.brandVivid20}
+                backgroundColor={theme.colors.accent.primary20}
                 iconColor={theme.colors.status.brandBright}
               />
 
@@ -181,8 +181,8 @@ export default function HealthConnectScreen() {
               <HealthCategoryCard
                 icon={Moon}
                 label={t('onboarding.healthConnect.categories.sleep')}
-                backgroundColor={theme.colors.status.brandVivid10}
-                iconColor={theme.colors.status.brandVivid}
+                backgroundColor={theme.colors.accent.primary10}
+                iconColor={theme.colors.accent.primary}
               />
 
               {/* Body Composition */}

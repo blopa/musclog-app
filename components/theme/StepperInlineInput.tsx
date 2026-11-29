@@ -169,7 +169,7 @@ export function StepperInlineInput({
         {Icon ? (
           <View
             className={`${iconSize === 'sm' ? 'h-8 w-8' : 'h-10 w-10'} flex-shrink-0 items-center justify-center rounded-control`}
-            style={{ backgroundColor: theme.colors.status.brandVivid20 }}
+            style={{ backgroundColor: theme.colors.accent.primary20 }}
           >
             <Icon
               size={iconSize === 'sm' ? theme.iconSize.sm : theme.iconSize.md}

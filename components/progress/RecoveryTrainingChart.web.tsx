@@ -106,7 +106,7 @@ export function RecoveryTrainingChart({ allData }: RecoveryTrainingChartProps) {
           <VictoryScatter
             data={bubbleData}
             size={({ datum }) => datum.r}
-            style={{ data: { fill: theme.colors.accent.secondary, fillOpacity: 0.6 } }}
+            style={{ data: { fill: theme.colors.accent.primary, fillOpacity: 0.6 } }}
           />
         </VictoryChart>
       </View>

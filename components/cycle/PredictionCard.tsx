@@ -117,9 +117,9 @@ export function PredictionCard({ onOpenDetails }: PredictionCardProps) {
     !guidance.variabilityIsExpected;
 
   return (
-    <View className="mb-4 rounded-card border-2 border-ink/5 bg-bg-overlay p-5">
+    <View className="mb-4 rounded-card border-2 border-ink/5 bg-bg-tint p-5">
       <View className="mb-3 flex-row items-center gap-4">
-        <View className="h-10 w-10 items-center justify-center rounded-control bg-bg-navActive">
+        <View className="h-10 w-10 items-center justify-center rounded-control bg-bg-card">
           <Calendar size={20} color={theme.colors.accent.primary} />
         </View>
         <View className="flex-1">

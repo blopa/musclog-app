@@ -377,6 +377,108 @@
             }
           }
         }
+      },
+      "v2_18_15": {
+        "intro": {
+          "title": "Spraakopdrachten zijn er!",
+          "description": "Zet de middelste knop op spraak en houd hem ingedrukt om te spreken. Met AI ingesteld kan Musclog je woorden omzetten in een actie."
+        },
+        "phrases": {
+          "title": "Zeg het gewoon",
+          "description": "Tik op een zin om te zien wat er gebeurt. Er wordt niets opgeslagen tot je bevestigt.",
+          "items": {
+            "logMeal": {
+              "say": "Ik had twee eieren en toast",
+              "label": "Een maaltijd noteren",
+              "description": "Musclog schat de maaltijd in en opent die zodat je hem controleert voordat hij wordt opgeslagen."
+            },
+            "copyMeal": {
+              "say": "Ik had hetzelfde ontbijt als gisteren",
+              "label": "Een maaltijd of dag kopiëren",
+              "description": "Het kopiëren opent met die dag al gekozen, klaar om te bevestigen."
+            },
+            "searchFood": {
+              "say": "Zoek havermout voor de lunch",
+              "label": "Een voedingsmiddel zoeken",
+              "description": "De productzoekfunctie opent met jouw woorden ingevuld."
+            },
+            "logWeight": {
+              "say": "Ik weeg 82,4",
+              "label": "Mijn gewicht noteren",
+              "description": "De weging opent om te bevestigen, in jouw eenheid."
+            },
+            "startWorkout": {
+              "say": "Start mijn beentraining",
+              "label": "Een training starten",
+              "description": "Musclog hervat een training die bezig is, of opent je opgeslagen training om te starten."
+            },
+            "logCardio": {
+              "say": "Ik heb 5 km in 30 minuten gerend",
+              "label": "Een wandeling of run loggen",
+              "description": "De afstand en tijd zijn al ingevuld, je hoeft alleen nog op te slaan."
+            },
+            "openCamera": {
+              "say": "Scan een barcode",
+              "label": "De camera openen",
+              "description": "De camera opent in de modus die je vroeg."
+            },
+            "addNote": {
+              "say": "Notitie: havermout kopen",
+              "label": "Een notitie maken",
+              "description": "Er opent een nieuwe notitie met jouw woorden, klaar om op te slaan."
+            },
+            "goTo": {
+              "say": "Toon mijn weekoverzicht",
+              "label": "Een scherm openen",
+              "description": "Musclog brengt je er meteen heen."
+            },
+            "askCoach": {
+              "say": "Hoeveel eiwit heb ik nodig?",
+              "label": "Vraag de coach",
+              "description": "Je vraag staat klaar om te versturen."
+            }
+          }
+        },
+        "hold": {
+          "title": "Vasthouden, praten, loslaten",
+          "description": "De middelste knop luistert zolang je hem vasthoudt.",
+          "steps": {
+            "lock": {
+              "label": "Veeg omhoog om te vergrendelen",
+              "description": "Tik op verzenden als je klaar bent."
+            },
+            "speak": {
+              "label": "Vasthouden en spreken",
+              "description": "Laat los als je klaar bent."
+            },
+            "cancel": {
+              "label": "Veeg omlaag om te annuleren",
+              "description": "Er gebeurt niets met wat je zei."
+            }
+          }
+        },
+        "choice": {
+          "title": "Middelste knop",
+          "camera": "Camera",
+          "voice": "Spraak naar tekst"
+        },
+        "notes": {
+          "title": "Goed om te weten",
+          "items": {
+            "ai": {
+              "label": "AI instellen voor commando’s",
+              "description": "Zonder AI zie je wat je zei, maar er wordt niets uitgevoerd. Kies onder Spraakhulpmiddelen bij AI-gedrag welke commando’s de AI mag kiezen. Kleinere modellen op het toestel kiezen er tegelijk uit minder."
+            },
+            "privacy": {
+              "label": "Zo wordt je stem verwerkt",
+              "description": "Op ondersteunde telefoons wordt spraak op het apparaat omgezet in tekst. Op het web kan je browser audio naar zijn spraakdienst sturen. Een cloud-AI ontvangt de woorden; AI op je apparaat verwerkt ze op je telefoon."
+            },
+            "button": {
+              "label": "Middelste knop",
+              "description": "Je kunt dit later aanpassen bij Uiterlijk en start."
+            }
+          }
+        }
       }
     }
   }

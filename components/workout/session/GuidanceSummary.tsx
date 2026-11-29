@@ -16,8 +16,8 @@ import { GUIDANCE_STATE_KEYS, PROGRESSION_METHOD_KEYS } from './sessionModel';
 const BADGE_CLASSES: Record<GuidanceState, { surface: string; text: string }> = {
   rule: { surface: 'bg-accent-primary/10', text: 'text-accent-primary' },
   suggested: { surface: 'bg-accent-primary/10', text: 'text-accent-primary' },
-  holding: { surface: 'bg-bg-overlay', text: 'text-text-secondary' },
-  learning: { surface: 'bg-bg-overlay', text: 'text-text-secondary' },
+  holding: { surface: 'bg-bg-tint', text: 'text-text-secondary' },
+  learning: { surface: 'bg-bg-tint', text: 'text-text-secondary' },
   attention: { surface: 'bg-status-warning/10', text: 'text-status-warning' },
 };
 
@@ -92,7 +92,7 @@ export function GuidanceSummary({
   return (
     <View
       className={
-        flat ? 'gap-1' : 'gap-2 rounded-control border border-border-light bg-bg-secondary p-3'
+        flat ? 'gap-1' : 'gap-2 rounded-control border border-border-light bg-bg-primary p-3'
       }
     >
       <Pressable

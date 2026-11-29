@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { ReactNode } from 'react';
 import { Pressable, StyleProp, View, ViewStyle } from 'react-native';
 
@@ -32,7 +31,7 @@ type GenericCardProps = {
 
 /**
  * GenericCard - the app's one card surface. See cardSurface.ts for the two
- * styles plus the DailySummaryCard gradient exception.
+ * styles plus the DailySummaryCard exception.
  */
 export function GenericCard({
   children,
@@ -46,7 +45,6 @@ export function GenericCard({
 }: GenericCardProps) {
   const theme = useTheme();
   const surface = resolveCardSurface(variant, theme);
-  const isHero = variant === 'hero';
 
   const cardStyle: ViewStyle = {
     ...(fill ? { flex: 1 } : { width: '100%' }),
@@ -60,24 +58,8 @@ export function GenericCard({
   // A card paints its own fill, so anything inside it that fades "into the background" (a scroll
   // cue on a chip row) must fade into THIS fill, not the screen behind it: on a dark theme the
   // card is a step lighter than the page, and a fade to the page colour ends in a visible band.
-  // The hero card is a gradient with no single fill, so it publishes nothing.
-  const surfaced = surface.backgroundColor ? (
+  const content = (
     <SurfaceColorProvider color={surface.backgroundColor}>{children}</SurfaceColorProvider>
-  ) : (
-    children
-  );
-
-  const content = isHero ? (
-    <LinearGradient
-      colors={theme.colors.gradients.colorfulCard}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 0 }}
-      style={{ flex: 1 }}
-    >
-      {children}
-    </LinearGradient>
-  ) : (
-    surfaced
   );
 
   if (isPressable) {

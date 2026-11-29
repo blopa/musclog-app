@@ -25,6 +25,8 @@ describe('EAS archive exclusions', () => {
       '**/android/build',
       'public',
       'app/(website)/posts',
+      'sentry-issues',
+      'tiny-decision-model',
     ];
 
     for (const pattern of requiredPatterns) {

@@ -38,8 +38,19 @@ const SCREENSHOTS_DIR = path.join(ROOT, 'screenshots', 'google-play', 'phone');
 const OUTPUT_DIR = path.join(ROOT, 'screenshots', 'banner');
 const HOME_SCREENSHOT = '01-home.png';
 
-// Locales come from the Play listing: the same five the app and the store ship.
-const LOCALES = ['en-US', 'es-ES', 'nl-NL', 'pt-BR', 'ru-RU'];
+// Locales come from the Play listing: the same ten the app and the store ship.
+const LOCALES = [
+  'en-US',
+  'es-ES',
+  'nl-NL',
+  'pt-BR',
+  'ru-RU',
+  'de-DE',
+  'fr-FR',
+  'it-IT',
+  'pl-PL',
+  'tr-TR',
+];
 const HEADLINE_LINES = 2;
 const BULLET_COUNT = 4;
 

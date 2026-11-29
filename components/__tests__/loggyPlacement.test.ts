@@ -23,6 +23,8 @@ const MAY_RENDER_LOGGY: Record<string, string> = {
   'components/theme/EmptyStateCard.tsx': 'whole-screen first use only (the `bare` form)',
   'components/weeklyReview/WeeklyReviewWelcome.tsx': 'the one-time introduction',
   'components/whatsNew/WhatsNewIntro.tsx': 'the first page of the tour only',
+  'components/whatsNew/WhatsNewPhrases.tsx':
+    'the voice page of the 2.18.15 tour: he acts out whichever sentence is tapped',
   'components/whatsNew/WhatsNewPicture.tsx':
     'the pages of the 2.16.0 tour that name a pose (info block `pose`): Loggy, import, year, strength, load',
   'components/workoutImport/ImportOutcomeViews.tsx': 'an import saving, failing or finished',

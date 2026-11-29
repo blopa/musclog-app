@@ -77,10 +77,10 @@ function getSharp() {
 const WIDTH = 1200;
 const HEIGHT = 630;
 const BACKGROUND = '#ffffff';
-const INK = '#0c0f0d';
-const MUTED = '#626a66';
-const TILE = '#eff1f0';
-const ICON_INK = '#1c2420';
+const INK = '#0a0a0a';
+const MUTED = '#5e5e5e';
+const TILE = '#f1f1f1';
+const ICON_INK = '#0a0a0a';
 
 // The device frame and its transparent screen, in the frame file's own pixels.
 const FRAME_FILE = path.join(ROOT, 'assets', 'phone-wrapper.png');

@@ -44,13 +44,15 @@ describe('GenericCard surface', () => {
     );
   });
 
-  it('publishes nothing from the hero card, a gradient with no single fill', () => {
+  it('does the same for the hero card', () => {
     render(
       <GenericCard variant="hero">
         <SurfaceProbe />
       </GenericCard>
     );
 
-    expect(screen.getByTestId('surface').textContent).toBe(mockTheme().colors.background.primary);
+    expect(screen.getByTestId('surface').textContent).toBe(
+      mockTheme().colors.colorfulCard.background
+    );
   });
 });

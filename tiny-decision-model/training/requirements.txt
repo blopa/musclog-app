@@ -1,0 +1,11 @@
+# torch==2.11.0 (CPU build) is installed first by run.sh, from PyTorch's own index.
+# numpy, transformers, sentencepiece and protobuf follow llama.cpp b10256's converter requirements.
+numpy==1.26.4
+transformers==4.57.6
+tokenizers==0.22.1
+sentencepiece==0.2.1
+protobuf==4.25.8
+pyyaml==6.0.3
+tqdm==4.67.1
+requests==2.32.5
+scikit-learn==1.7.2

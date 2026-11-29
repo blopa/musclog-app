@@ -107,7 +107,7 @@ const flow: WhatsNewFlow = {
 };
 function setup(onDismiss = jest.fn(async () => undefined)) {
   const onNavigate = jest.fn();
-  const props = { visible: true, flow, mode: 'upgrade' as const, onDismiss, onNavigate };
+  const props = { visible: true, flow, onDismiss, onNavigate };
   return { ...render(createElement(WhatsNewModal, props)), props, onDismiss, onNavigate };
 }
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name, exact: true }));
@@ -204,4 +204,36 @@ test('Skip becomes Back after the intro, and the intro lists what the tour cover
   expect(screen.getAllByRole('button', { name: 'whatsNew.skip' })).toHaveLength(1);
   click('whatsNew.back');
   expect(screen.getByRole('heading', { name: 'whatsNew.intro.title' })).toBeTruthy();
+});
+
+test('a release headline without promises of its own still lists the pages, replayed too', () => {
+  const props = { visible: true, onDismiss: jest.fn(), onNavigate: jest.fn() };
+  render(
+    createElement(WhatsNewModal, {
+      ...props,
+      flow: { ...flow, intro: { titleKey: 'whatsNew.releaseTitle' } },
+    })
+  );
+
+  expect(screen.getByRole('heading', { name: 'whatsNew.releaseTitle' })).toBeTruthy();
+  expect(screen.getByText('whatsNew.intro.inside')).toBeTruthy();
+});
+
+test('a release banner with its own promises replaces the list of a single release', () => {
+  const props = { visible: true, onDismiss: jest.fn(), onNavigate: jest.fn() };
+  render(
+    createElement(WhatsNewModal, {
+      ...props,
+      flow: {
+        ...flow,
+        intro: {
+          titleKey: 'whatsNew.releaseTitle',
+          items: [{ id: 'one', icon: 'bot', labelKey: 'whatsNew.promise' }],
+        },
+      },
+    })
+  );
+
+  expect(screen.getByText('whatsNew.promise')).toBeTruthy();
+  expect(screen.queryByText('whatsNew.intro.inside')).toBeNull();
 });

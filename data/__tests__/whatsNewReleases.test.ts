@@ -2,6 +2,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { WHATS_NEW_MAX_PAGES } from '@/constants/whatsNew';
+import { VOICE_TOOLS } from '@/utils/voiceCommand/tools';
+import { VOICE_ACTION_TOOLS } from '@/utils/voiceCommand/types';
 import { WHATS_NEW_ACTION_CATALOG } from '@/utils/whatsNew/catalog';
 import { parseWhatsNewRelease } from '@/utils/whatsNew/schema';
 import { compareVersions } from '@/utils/whatsNew/version';
@@ -214,5 +216,41 @@ describe('the on-device AI page of 2.18.0', () => {
       kind: 'route',
       route: '/app/onboarding/on-device-ai?nextRoute=%2Fapp%2Fsettings',
     });
+  });
+});
+
+describe('the voice tour of 2.18.15', () => {
+  const release = whatsNewReleases.find((candidate) => candidate.version === '2.18.15');
+  const blocks = release?.pages.flatMap((page) => page.blocks) ?? [];
+
+  it('is two pages after its own headline, with no promises, so the intro lists the pages', () => {
+    expect(release?.pages.map((page) => page.id)).toEqual(['phrases', 'hold']);
+    expect(release?.intro).toMatchObject({
+      titleKey: 'whatsNew.releases.v2_18_15.intro.title',
+      pose: 'celebrating',
+      icon: 'mic',
+    });
+    expect(release?.intro?.items).toBeUndefined();
+  });
+
+  it('has one sentence to try for every voice tool, each saying what the tool says it does', () => {
+    const phrases = blocks.find((block) => block.type === 'phrases');
+    const ids = phrases?.type === 'phrases' ? phrases.items.map((item) => item.id) : [];
+    const tools = VOICE_ACTION_TOOLS.map((tool) => VOICE_TOOLS[tool].labelKey.split('.').pop());
+
+    expect([...ids].sort()).toEqual([...tools].sort());
+  });
+
+  it('draws the hold gesture around its one highlighted step, then offers the button', () => {
+    const steps = blocks.find((block) => block.type === 'steps');
+    const items = steps?.type === 'steps' ? steps.items : [];
+
+    expect(items.map((item) => item.id)).toEqual(['lock', 'speak', 'cancel']);
+    expect(items.filter((item) => item.highlight).map((item) => item.id)).toEqual(['speak']);
+    expect(release?.pages[1].blocks.map((block) => block.type)).toEqual([
+      'steps',
+      'choice',
+      'featureList',
+    ]);
   });
 });

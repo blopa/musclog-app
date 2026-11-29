@@ -1,0 +1,119 @@
+diff --git a/node_modules/expo-speech-recognition/android/src/main/java/expo/modules/speechrecognition/ExpoAudioRecorder.kt b/node_modules/expo-speech-recognition/android/src/main/java/expo/modules/speechrecognition/ExpoAudioRecorder.kt
+index ae17503e8..63756d0d7 100644
+--- a/node_modules/expo-speech-recognition/android/src/main/java/expo/modules/speechrecognition/ExpoAudioRecorder.kt
++++ b/node_modules/expo-speech-recognition/android/src/main/java/expo/modules/speechrecognition/ExpoAudioRecorder.kt
+@@ -63,7 +63,7 @@ class ExpoAudioRecorder(
+     private val bufferSizeInBytes = AudioRecord.getMinBufferSize(sampleRateInHz, channelConfig, audioFormat)
+ 
+     private var recordingThread: Thread? = null
+-    private var isRecordingAudio = false
++    @Volatile private var isRecordingAudio = false
+ 
+     /** Epoch milliseconds when the microphone stopped */
+     var stoppedAtMillis: Long? = null
+@@ -169,6 +169,13 @@ class ExpoAudioRecorder(
+         isRecordingAudio = false
+         audioRecorder?.stop()
+         stoppedAtMillis = System.currentTimeMillis()
++        // stop() unblocks AudioRecord.read. Give the writer time to forward its last buffer
++        // before closing the pipe, but do not block the main thread indefinitely if it stalls.
++        try {
++            recordingThread?.join(500)
++        } catch (e: InterruptedException) {
++            Thread.currentThread().interrupt()
++        }
+         audioRecorder?.release()
+         audioRecorder = null
+         recordingThread = null
+diff --git a/node_modules/expo-speech-recognition/android/src/main/java/expo/modules/speechrecognition/ExpoSpeechService.kt b/node_modules/expo-speech-recognition/android/src/main/java/expo/modules/speechrecognition/ExpoSpeechService.kt
+index 4a0604ab8..38fa66156 100644
+--- a/node_modules/expo-speech-recognition/android/src/main/java/expo/modules/speechrecognition/ExpoSpeechService.kt
++++ b/node_modules/expo-speech-recognition/android/src/main/java/expo/modules/speechrecognition/ExpoSpeechService.kt
+@@ -55,6 +55,7 @@ class ExpoSpeechService(
+ 
+     /** Audio recorder for persisting audio */
+     private var audioRecorder: ExpoAudioRecorder? = null
++    private var audioEnded = false
+ 
+     /** File streamer for file-based recognition */
+     private var delayedFileStreamer: DelayedFileStreamer? = null
+@@ -131,6 +132,7 @@ class ExpoSpeechService(
+             delayedFileStreamer = null
+             lastDetectedLanguage = null
+             lastLanguageConfidence = null
++            audioEnded = false
+             recognitionState = RecognitionState.STARTING
+             soundState = SoundState.INACTIVE
+             lastVolumeChangeEventTime = 0L
+@@ -177,6 +179,8 @@ class ExpoSpeechService(
+      * Stops the audio recorder and sends the recorded audio file path to the app.
+      */
+     private fun stopRecording() {
++        if (audioEnded) return
++        audioEnded = true
+         audioRecorder?.stop()
+         val timestamp = audioRecorder?.stoppedAtMillis ?: System.currentTimeMillis()
+         if (audioRecorder?.outputFile != null) {
+@@ -207,14 +211,19 @@ class ExpoSpeechService(
+     fun stop() {
+         mainHandler.post {
+             recognitionState = RecognitionState.STOPPING
+-            try {
+-                speech?.stopListening()
+-            } catch (e: Exception) {
+-                // do nothing
++            if (options.continuous == true && audioRecorder != null) {
++                // Segmented sessions fed by EXTRA_AUDIO_SOURCE finish when the source closes.
++                // Let the recognizer drain its buffered audio and report its final segments.
++                stopRecording()
++            } else {
++                try {
++                    speech?.stopListening()
++                } catch (e: Exception) {
++                    // do nothing
++                }
+             }
+         }
+-        // Wait for the onResults() / onError() handlers to be called
+-        // This is to ensure that the final result is emitted and the end event is sent
++        // Wait for final results and the recognizer's end callback.
+     }
+ 
+     /**
+@@ -686,11 +695,6 @@ class ExpoSpeechService(
+             )
+         }
+         log("onSegmentResults(), transcriptions: $resultsList")
+-
+-        // If the user opted to stop
+-        if (recognitionState == RecognitionState.STOPPING) {
+-            teardownAndEnd()
+-        }
+     }
+ 
+     override fun onEndOfSegmentedSession() {
+diff --git a/node_modules/expo-speech-recognition/ios/ExpoSpeechRecognitionModule.swift b/node_modules/expo-speech-recognition/ios/ExpoSpeechRecognitionModule.swift
+index 9dc9082..66268f7 100644
+--- a/node_modules/expo-speech-recognition/ios/ExpoSpeechRecognitionModule.swift
++++ b/node_modules/expo-speech-recognition/ios/ExpoSpeechRecognitionModule.swift
+@@ -204,6 +204,20 @@ public class ExpoSpeechRecognitionModule: Module {
+             )
+           }
+ 
++          // Musclog patch: a request that requires on-device recognition must never fall back to
++          // Apple's servers, which the recognizer does when the locale has no on-device model.
++          if options.requiresOnDeviceRecognition {
++            let onDeviceRecognizer = resolveLocale(localeIdentifier: options.lang)
++              .flatMap { SFSpeechRecognizer(locale: $0) }
++            if onDeviceRecognizer?.supportsOnDeviceRecognition != true {
++              sendErrorAndStop(
++                error: "language-not-supported",
++                message: "On-device recognition is not available for \(options.lang)"
++              )
++              return
++            }
++          }
++
+           if !options.requiresOnDeviceRecognition {
+             guard await SFSpeechRecognizer.hasAuthorizationToRecognize() else {
+               sendErrorAndStop(

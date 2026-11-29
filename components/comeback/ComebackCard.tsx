@@ -165,7 +165,7 @@ export function ComebackCard() {
             {/* Decoration gives way on a narrow or large-text screen, so the week line keeps the row
                 and "Возвращение," is not broken across lines. The pressable keeps its label. */}
             {cramped ? null : (
-              <View className="h-11 w-11 items-center justify-center rounded-control bg-bg-overlay">
+              <View className="h-11 w-11 items-center justify-center rounded-control bg-bg-tint">
                 <HeartHandshake size={theme.iconSize.md} color={theme.colors.accent.primary} />
               </View>
             )}

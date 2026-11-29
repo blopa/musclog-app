@@ -443,7 +443,7 @@ export default function HomeScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('common.a11y.notifications')}
-              className="relative rounded-full bg-bg-overlay p-3"
+              className="relative rounded-full bg-bg-tint p-3"
               onPress={() => setIsNotificationsVisible(true)}
             >
               <Bell size={theme.iconSize.md} color={theme.colors.text.primary} />
@@ -525,10 +525,7 @@ export default function HomeScreen() {
           {isLoadingRecentFoods ? (
             <View className="gap-3">
               {[1, 2].map((i) => (
-                <View
-                  key={i}
-                  className="flex-row items-center gap-4 rounded-card bg-bg-overlay p-5"
-                >
+                <View key={i} className="flex-row items-center gap-4 rounded-card bg-bg-tint p-5">
                   <View className="flex-row items-center gap-3">
                     <SkeletonLoader
                       width={theme.size['10']}

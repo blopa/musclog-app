@@ -53,7 +53,7 @@ type StatCardProps = {
 function StatCard({ label, value, suffix, muted }: StatCardProps) {
   const theme = useTheme();
   return (
-    <View className="flex-1 rounded-card border border-border-accent bg-bg-overlay p-4">
+    <View className="flex-1 rounded-card border border-border-accent bg-bg-tint p-4">
       <Text className="mb-1 text-xs font-semibold text-text-secondary">{label}</Text>
       <View className="flex-row items-baseline gap-1">
         <Text
@@ -215,7 +215,7 @@ export function LogSetPerformanceModal({
           </View>
 
           {/* RPE Section */}
-          <View className="rounded-card border border-border-accent bg-bg-overlay p-5">
+          <View className="rounded-card border border-border-accent bg-bg-tint p-5">
             <View className="mb-4 flex-row items-center justify-between">
               <Text className="text-sm font-semibold text-text-secondary">
                 {t('logSetPerformance.difficulty')}
@@ -235,7 +235,7 @@ export function LogSetPerformanceModal({
                 min={1}
                 max={10}
                 onChange={setRpe}
-                trackColor={theme.colors.background.secondaryDark}
+                trackColor={theme.colors.background.card}
                 thumbColor={theme.colors.background.alwaysWhite}
               />
             </View>

@@ -1,3 +1,4 @@
+import { VOICE_ROUTER_MODEL } from '@/constants/localModels';
 import notices from '@/data/thirdPartyNotices.json';
 
 describe('third-party notices', () => {
@@ -13,6 +14,13 @@ describe('third-party notices', () => {
   it('has unique ids', () => {
     const ids = notices.map((notice) => notice.id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('credits the voice router encoder under its MIT licence', () => {
+    const encoder = notices.find((notice) => notice.id === 'multilingual-e5-small');
+    expect(encoder?.license).toBe('MIT');
+    expect(encoder?.projectUrl).toBe(VOICE_ROUTER_MODEL.modelCardUrl);
+    expect(encoder?.text?.startsWith('Permission is hereby granted')).toBe(true);
   });
 
   it('carries the MIT permission text for llama.rn', () => {

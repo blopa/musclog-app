@@ -134,9 +134,9 @@ export function BrowseTemplatesModal({
     switch (difficulty) {
       case 'beginner':
         return {
-          bg: theme.colors.status.brandVivid10,
-          text: theme.colors.status.brandVivid,
-          border: theme.colors.status.brandVivid20,
+          bg: theme.colors.accent.primary10,
+          text: theme.colors.accent.primary,
+          border: theme.colors.accent.primary20,
         };
       case 'intermediate':
         return {
@@ -152,7 +152,7 @@ export function BrowseTemplatesModal({
         };
       default:
         return {
-          bg: theme.colors.background.overlay,
+          bg: theme.colors.background.tint,
           text: theme.colors.text.secondary,
           border: theme.colors.border.default,
         };

@@ -868,14 +868,14 @@ export default function RepsRecordingScreen() {
                     </Text>
                     <Text
                       className="mt-1 text-xs"
-                      style={{ color: theme.colors.text.muted }}
+                      style={{ color: theme.colors.text.tertiary }}
                       numberOfLines={1}
                     >
                       JSON: {r.jsonUri}
                     </Text>
                     <Text
                       className="mt-1 text-xs"
-                      style={{ color: theme.colors.text.muted }}
+                      style={{ color: theme.colors.text.tertiary }}
                       numberOfLines={1}
                     >
                       Video: {r.videoUri}

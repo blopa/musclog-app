@@ -26,7 +26,7 @@ export function DetailedItemCard({ item, onPress, ctaLabel, description }: Detai
     <GenericCard variant="flat" isPressable={true} onPress={onPress}>
       <View className="flex-row items-center gap-4 p-4">
         {/* Media */}
-        <View className="relative h-20 w-20 shrink-0 overflow-hidden rounded-control bg-bg-overlay">
+        <View className="relative h-20 w-20 shrink-0 overflow-hidden rounded-control bg-bg-tint">
           {typeof item.media === 'object' && 'icon' in item.media ? (
             <item.media.icon
               size={theme.iconSize.xl}

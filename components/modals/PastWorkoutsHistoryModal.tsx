@@ -51,7 +51,7 @@ function SearchAndFilterHeader({
     <View
       className="px-4 pb-4 pt-4"
       style={{
-        backgroundColor: theme.colors.background.darkBackground,
+        backgroundColor: theme.colors.background.primary,
       }}
     >
       <View className="flex-row items-end gap-2">

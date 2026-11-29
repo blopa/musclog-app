@@ -45,14 +45,14 @@ export function ExerciseGoalHistoryCard({ goal, isLast = false }: ExerciseGoalHi
           style={{
             bottom: -24,
             width: 0.5,
-            backgroundColor: theme.colors.accent.secondary,
+            backgroundColor: theme.colors.accent.primary,
           }}
         />
       ) : null}
 
       <View
         className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border bg-bg-card"
-        style={{ borderColor: theme.colors.accent.secondary }}
+        style={{ borderColor: theme.colors.accent.primary }}
       >
         <History size={theme.iconSize.lg} color={theme.colors.text.secondary} />
       </View>

@@ -53,7 +53,7 @@ describe('resolveCardSurface', () => {
 
       for (const variant of ['flat', 'raised'] as CardVariant[]) {
         const surface = resolveCardSurface(variant, theme);
-        const fillContrast = contrast(base, surface.backgroundColor as string);
+        const fillContrast = contrast(base, surface.backgroundColor);
 
         if (fillContrast < MIN_SEAM) {
           expect(surface.borderWidth).toBeGreaterThan(0);
@@ -62,9 +62,11 @@ describe('resolveCardSurface', () => {
     }
   );
 
-  it('hero has no flat fill — it renders the colorfulCard gradient instead', () => {
-    const hero = resolveCardSurface('hero', THEMES[THEME_IDS[0]]);
+  it.each(THEME_IDS)('fills the hero with the summary card colour on %s', (themeId) => {
+    const theme = THEMES[themeId];
 
-    expect(hero.backgroundColor).toBeUndefined();
+    expect(resolveCardSurface('hero', theme).backgroundColor).toBe(
+      theme.colors.colorfulCard.background
+    );
   });
 });

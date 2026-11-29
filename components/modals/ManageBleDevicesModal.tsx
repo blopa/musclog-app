@@ -171,7 +171,7 @@ export function ManageBleDevicesModal({ visible, onClose }: ManageBleDevicesModa
               <Text className="mt-3 text-sm text-text-tertiary">
                 {t('settings.bleDevices.noSavedSensors')}
               </Text>
-              <Text className="mt-1 text-xs text-text-muted">
+              <Text className="mt-1 text-xs text-text-tertiary">
                 {t('settings.bleDevices.noSavedSensorsHint')}
               </Text>
             </View>
@@ -218,7 +218,7 @@ export function ManageBleDevicesModal({ visible, onClose }: ManageBleDevicesModa
                           style={{
                             backgroundColor: isConnected
                               ? theme.colors.status.success + '33'
-                              : theme.colors.text.muted + '33',
+                              : theme.colors.text.tertiary + '33',
                           }}
                         >
                           <Text

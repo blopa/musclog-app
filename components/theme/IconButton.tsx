@@ -43,7 +43,7 @@ const SIZE = {
  * surface to shape and `media` stays round, the convention for a control floating over a photo.
  */
 const SURFACE: Record<IconButtonVariant, string> = {
-  filled: 'rounded-control bg-bg-overlay',
+  filled: 'rounded-control bg-bg-tint',
   elevated: 'rounded-control bg-bg-cardElevated',
   ghost: 'rounded-full',
   media: 'rounded-full',

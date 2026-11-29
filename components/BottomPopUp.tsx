@@ -289,7 +289,7 @@ export function BottomPopUp({
                     <Pressable
                       accessibilityRole="button"
                       hitSlop={4}
-                      className="h-9 w-9 shrink-0 items-center justify-center rounded-control bg-bg-overlay active:opacity-70"
+                      className="h-9 w-9 shrink-0 items-center justify-center rounded-control bg-bg-tint active:opacity-70"
                       onPress={() => onClose?.()}
                       {...(Platform.OS === 'android' && { unstable_pressDelay: 130 })}
                     >

@@ -116,11 +116,11 @@ export function EndWorkoutModal({
                     {/* The flag tile is decoration: on a cramped layout the title gets the width
                         it needs, so no word in it breaks. */}
                     {cramped ? null : (
-                      <View className="h-12 w-12 shrink-0 items-center justify-center rounded-full bg-bg-overlay">
+                      <View className="h-12 w-12 shrink-0 items-center justify-center rounded-full bg-bg-tint">
                         <Flag
                           size={theme.iconSize.sm}
-                          color={theme.colors.accent.secondary}
-                          fill={theme.colors.accent.secondary}
+                          color={theme.colors.accent.primary}
+                          fill={theme.colors.accent.primary}
                         />
                       </View>
                     )}
@@ -131,7 +131,7 @@ export function EndWorkoutModal({
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={t('common.close')}
-                    className="active:bg-bg-card-elevated h-10 w-10 shrink-0 items-center justify-center rounded-full bg-bg-overlay"
+                    className="active:bg-bg-card-elevated h-10 w-10 shrink-0 items-center justify-center rounded-full bg-bg-tint"
                     onPress={isBusy ? undefined : onClose}
                     disabled={isBusy}
                   >

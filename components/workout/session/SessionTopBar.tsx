@@ -91,7 +91,7 @@ export function SessionTopBar({
         />
       </View>
       <View className="flex-row items-center gap-3 pl-3">
-        <View className="h-1.5 flex-1 overflow-hidden rounded-full bg-bg-overlay">
+        <View className="h-1.5 flex-1 overflow-hidden rounded-full bg-bg-tint">
           <View
             className="h-full rounded-full bg-accent-primary"
             style={{ width: `${fraction * 100}%` }}

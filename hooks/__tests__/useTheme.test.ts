@@ -10,6 +10,7 @@ import { renderToString } from 'react-dom/server';
 import { ThemeProvider, ThemeScope } from '@/context/ThemeContext';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme, useThemeId, useThemeMode, useThemePreference } from '@/hooks/useTheme';
+import { THEME_DEFINITIONS } from '@/theme.registry';
 import { themeCssVariables } from '@/theme.tokens';
 import { setMirroredThemePreference } from '@/utils/themeMirror';
 
@@ -60,7 +61,9 @@ describe('theme context', () => {
 
     expect(result.current.id).toBe('kinetic-shock');
     expect(result.current.mode).toBe('dark');
-    expect(result.current.theme.colors.accent.primary).toBe('#e85d9e');
+    expect(result.current.theme.colors.accent.primary).toBe(
+      THEME_DEFINITIONS['kinetic-shock'].palette.brandPrimary
+    );
 
     // The provider is the only consumer of the settings row: reading three theme
     // hooks must cost no more reads than reading one. The mirror is already warm
@@ -124,7 +127,9 @@ describe('theme context', () => {
 
     expect(result.current.id).toBe('kinetic-depth');
     expect(result.current.mode).toBe('dark');
-    expect(result.current.theme.colors.background.primary).toBe('#0d1210');
+    expect(result.current.theme.colors.background.primary).toBe(
+      THEME_DEFINITIONS['kinetic-depth'].palette.surfaceBase
+    );
   });
 
   it('lets the mirror outrank a readable settings row when asked, as the website does', () => {

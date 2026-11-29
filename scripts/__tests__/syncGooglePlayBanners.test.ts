@@ -98,8 +98,8 @@ describe('Play feature graphic from the banner', () => {
     await expect(planSync(['en-US'], { bannerDir: dir, listingDir: dir })).rejects.toThrow(
       /missing .*en-US.*banner\.png; run npm run generate-banners en-US/
     );
-    await expect(planSync(['fr-FR'], { bannerDir: dir, listingDir: dir })).rejects.toThrow(
-      /unknown locale fr-FR/
+    await expect(planSync(['ja-JP'], { bannerDir: dir, listingDir: dir })).rejects.toThrow(
+      /unknown locale ja-JP/
     );
   });
 

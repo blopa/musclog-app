@@ -23,7 +23,7 @@ const NETWORKS = [
 describe('blog post share row', () => {
   it.each(NETWORKS)('offers %s, with its icon', (network) => {
     expect(source).toContain(`<${network}ShareButton`);
-    expect(source).toContain(`<${network}Icon {...ICON_PROPS} />`);
+    expect(source).toContain(`<${network}LegacyIcon {...ICON_PROPS} />`);
   });
 
   it('renders every share button through the shared chrome', () => {
@@ -35,6 +35,13 @@ describe('blog post share row', () => {
 
   it("opts out of react-share's inline style reset, which would beat the Tailwind chrome", () => {
     expect(source).toContain('resetButtonStyle: false');
+  });
+
+  it('uses the Legacy icons, which still honour bgStyle, iconFillColor and size in react-share v6', () => {
+    expect(source).not.toMatch(/<(?!\w*LegacyIcon)\w*Icon \{\.\.\.ICON_PROPS\}/);
+    expect([...source.matchAll(/<\w+LegacyIcon \{\.\.\.ICON_PROPS\} \/>/g)]).toHaveLength(
+      NETWORKS.length
+    );
   });
 
   it('draws the icons monochrome so the row inherits the button color', () => {

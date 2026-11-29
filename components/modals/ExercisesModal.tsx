@@ -58,7 +58,7 @@ function ExerciseListItem({
   return (
     <Pressable
       onPress={onPress}
-      className="flex-row items-center gap-4 px-4 py-3 active:bg-bg-overlay"
+      className="flex-row items-center gap-4 px-4 py-3 active:bg-bg-tint"
     >
       <View
         className="h-14 w-14 overflow-hidden rounded-control bg-bg-card"

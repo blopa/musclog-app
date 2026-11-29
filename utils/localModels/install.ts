@@ -41,6 +41,11 @@ export function totalDownloadBytes(
   return filesFor(manifest, selection).reduce((sum, file) => sum + file.bytes, 0);
 }
 
+/** The manifest names a repository and a pinned commit to download from; without them nothing can. */
+export function isPublishedModel(manifest: Pick<LocalModelManifest, 'repo' | 'revision'>): boolean {
+  return manifest.repo.includes('/') && /^[0-9a-f]{40}$/.test(manifest.revision);
+}
+
 /** `https://huggingface.co/<repo>/resolve/<revision>/<path>`: always the pinned commit. */
 export function modelFileUrl(manifest: LocalModelManifest, file: LocalModelFile): string {
   return `https://huggingface.co/${manifest.repo}/resolve/${manifest.revision}/${encodeURI(file.path)}`;
@@ -106,6 +111,19 @@ export function buildInstalledRecord(
   };
 }
 
+/**
+ * A file path from `installed.json` is joined onto the model folder (services/localModels/
+ * modelFolders.ts), so anything that could leave that folder or name another location is refused:
+ * an absolute path, a backslash, a URL scheme, or a `..` segment.
+ */
+export function isSafeInstallPath(path: string): boolean {
+  if (!path || path.startsWith('/') || path.includes('\\') || path.includes('://')) {
+    return false;
+  }
+
+  return !path.split('/').includes('..');
+}
+
 /** Tolerant parse: anything that is not a record of ours reads as "not installed". */
 export function parseInstalledRecord(text: string | null | undefined): InstalledRecord | null {
   if (!text) {
@@ -129,6 +147,7 @@ export function parseInstalledRecord(text: string | null | undefined): Installed
         !!file &&
         (file.role === 'model' || file.role === 'projector') &&
         typeof file.path === 'string' &&
+        isSafeInstallPath(file.path) &&
         typeof file.bytes === 'number' &&
         typeof file.sha256 === 'string'
     );

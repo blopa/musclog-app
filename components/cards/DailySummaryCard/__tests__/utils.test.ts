@@ -17,7 +17,6 @@ const theme = {
   colors: {
     status: { brandBright: '#emerald', errorLight: '#red' },
     text: { alwaysWhite: '#always-white', primary: '#text' },
-    colorfulCard: { ink: '#card-ink' },
   },
 } as unknown as Theme;
 
@@ -97,7 +96,7 @@ describe('getProgressBarColor', () => {
   });
 
   it('uses theme-aware card ink while the goal is still open', () => {
-    expect(getProgressBarColor('not-reached', theme)).toBe('#card-ink');
+    expect(getProgressBarColor('not-reached', theme)).toBe('#text');
   });
 });
 

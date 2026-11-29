@@ -377,6 +377,108 @@
             }
           }
         }
+      },
+      "v2_18_15": {
+        "intro": {
+          "title": "Sprachbefehle sind da!",
+          "description": "Stelle die mittlere Schaltfläche auf Sprache um und halte sie zum Sprechen gedrückt. Mit eingerichteter KI kann Musclog deine Worte in eine Aktion umsetzen."
+        },
+        "phrases": {
+          "title": "Sag es einfach",
+          "description": "Tippe auf einen Satz und sieh, was passiert. Nichts wird gespeichert, bevor du bestätigst.",
+          "items": {
+            "logMeal": {
+              "say": "Ich hatte zwei Eier und Toast",
+              "label": "Eine Mahlzeit eintragen",
+              "description": "Musclog schätzt die Mahlzeit und öffnet sie, damit du sie prüfst, bevor sie gespeichert wird."
+            },
+            "copyMeal": {
+              "say": "Ich hatte dasselbe Frühstück wie gestern",
+              "label": "Mahlzeit oder Tag kopieren",
+              "description": "Das Kopieren öffnet sich mit dem genannten Tag, bereit zur Bestätigung."
+            },
+            "searchFood": {
+              "say": "Suche Haferflocken fürs Mittagessen",
+              "label": "Lebensmittel suchen",
+              "description": "Die Lebensmittelsuche öffnet sich mit deinen Worten."
+            },
+            "logWeight": {
+              "say": "Ich wiege 82,4",
+              "label": "Mein Gewicht eintragen",
+              "description": "Der Eintrag öffnet sich zur Bestätigung, in deiner eigenen Einheit."
+            },
+            "startWorkout": {
+              "say": "Starte mein Beintraining",
+              "label": "Ein Training starten",
+              "description": "Musclog nimmt ein laufendes Training wieder auf oder öffnet dein gespeichertes zum Starten."
+            },
+            "logCardio": {
+              "say": "Ich bin 5 km in 30 Minuten gelaufen",
+              "label": "Einen Spaziergang oder Lauf eintragen",
+              "description": "Strecke und Zeit sind schon eingetragen, du musst nur speichern."
+            },
+            "openCamera": {
+              "say": "Scan einen Barcode",
+              "label": "Die Kamera öffnen",
+              "description": "Die Kamera öffnet sich im gewünschten Modus."
+            },
+            "addNote": {
+              "say": "Notiz: Haferflocken kaufen",
+              "label": "Eine Notiz schreiben",
+              "description": "Eine neue Notiz öffnet sich mit deinen Worten, bereit zum Speichern."
+            },
+            "goTo": {
+              "say": "Zeig mir meinen Wochenrückblick",
+              "label": "Einen Bildschirm öffnen",
+              "description": "Musclog bringt dich direkt dorthin."
+            },
+            "askCoach": {
+              "say": "Wie viel Eiweiß brauche ich?",
+              "label": "Den Coach fragen",
+              "description": "Deine Frage ist bereit zum Senden."
+            }
+          }
+        },
+        "hold": {
+          "title": "Halten, sprechen, loslassen",
+          "description": "Die mittlere Taste hört zu, solange du sie gedrückt hältst.",
+          "steps": {
+            "lock": {
+              "label": "Zum Sperren nach oben wischen",
+              "description": "Tippe auf Senden, wenn du fertig bist."
+            },
+            "speak": {
+              "label": "Halten und sprechen",
+              "description": "Lass los, wenn du fertig bist."
+            },
+            "cancel": {
+              "label": "Zum Abbrechen nach unten wischen",
+              "description": "Mit dem Gesagten passiert nichts."
+            }
+          }
+        },
+        "choice": {
+          "title": "Mittlere Schaltfläche",
+          "camera": "Kamera",
+          "voice": "Spracheingabe"
+        },
+        "notes": {
+          "title": "Gut zu wissen",
+          "items": {
+            "ai": {
+              "label": "KI für Befehle einrichten",
+              "description": "Ohne KI siehst du, was du gesagt hast, aber es wird nichts ausgeführt. Wähle unter Sprachwerkzeuge bei KI-Verhalten, aus welchen Befehlen die KI wählen darf. Kleinere Modelle auf dem Gerät wählen jeweils zwischen weniger."
+            },
+            "privacy": {
+              "label": "So wird deine Stimme verarbeitet",
+              "description": "Auf unterstützten Smartphones wird Sprache auf dem Gerät in Text umgewandelt. Im Web kann dein Browser Audio an seinen Sprachanbieter senden. Eine Cloud-KI erhält die Wörter; eine lokale KI verarbeitet sie auf deinem Smartphone."
+            },
+            "button": {
+              "label": "Mittlere Schaltfläche",
+              "description": "Du kannst dies später unter „Darstellung und Startseite“ ändern."
+            }
+          }
+        }
       }
     }
   }

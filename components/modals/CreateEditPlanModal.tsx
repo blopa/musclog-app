@@ -320,7 +320,7 @@ export function CreateEditPlanModal({
                         accessibilityLabel={t('common.a11y.chooseIcon')}
                         key={option.value}
                         onPress={() => setIcon(option.value)}
-                        className={`h-12 w-12 items-center justify-center rounded-control ${selected ? 'bg-accent-primary' : 'bg-bg-secondary'}`}
+                        className={`h-12 w-12 items-center justify-center rounded-control ${selected ? 'bg-accent-primary' : 'bg-bg-primary'}`}
                       >
                         <Icon
                           size={theme.iconSize.md}

@@ -539,7 +539,7 @@ function PipelineAveragesRow({ reps }: { reps: PerRepResult[] }) {
     reps.reduce((s, r) => s + fn(r), 0) / reps.length;
 
   return (
-    <View className="mt-1 flex-row gap-1 rounded-inner bg-bg-overlay px-2 py-2">
+    <View className="mt-1 flex-row gap-1 rounded-inner bg-bg-tint px-2 py-2">
       <Text className="text-center text-xs font-semibold text-text-tertiary" style={{ flex: 0.5 }}>
         avg
       </Text>
@@ -970,7 +970,7 @@ export default function WitMotionTestScreen() {
           </View>
 
           {/* Rep Counter — primary card */}
-          <View className="rounded-control border-2 border-border-accent bg-bg-overlay p-5">
+          <View className="rounded-control border-2 border-border-accent bg-bg-tint p-5">
             <View className="mb-3 flex-row items-center justify-between">
               <View>
                 <Text className="text-lg font-semibold text-text-primary">Rep Recorder</Text>
@@ -1111,7 +1111,7 @@ export default function WitMotionTestScreen() {
           </View>
 
           {pipelineResult?.chartPayload ? (
-            <View className="rounded-control border border-border-accent bg-bg-overlay p-4">
+            <View className="rounded-control border border-border-accent bg-bg-tint p-4">
               <Text className="mb-1 font-bold text-text-primary">Compressed signal</Text>
               <Text className="mb-3 text-xs text-text-tertiary">
                 Preprocessed 1D signal · {pipelineResult.chartPayload.signal.length} pts stored
@@ -1121,7 +1121,7 @@ export default function WitMotionTestScreen() {
             </View>
           ) : null}
 
-          <View className="rounded-control border border-border-accent bg-bg-overlay p-4">
+          <View className="rounded-control border border-border-accent bg-bg-tint p-4">
             <Text className="mb-2 text-xs font-semibold uppercase tracking-wider text-text-tertiary">
               Status
             </Text>
@@ -1136,7 +1136,7 @@ export default function WitMotionTestScreen() {
             {wit.error ? <Text className="mt-2 text-sm text-status-error">{wit.error}</Text> : null}
           </View>
 
-          <View className="rounded-control border border-border-accent bg-bg-overlay p-4">
+          <View className="rounded-control border border-border-accent bg-bg-tint p-4">
             <Text className="mb-3 font-bold text-text-primary">Scan</Text>
             <View className="flex-row gap-3">
               <Button
@@ -1181,7 +1181,7 @@ export default function WitMotionTestScreen() {
             ) : null}
           </View>
 
-          <View className="rounded-control border border-border-accent bg-bg-overlay p-4">
+          <View className="rounded-control border border-border-accent bg-bg-tint p-4">
             <Text className="mb-3 font-bold text-text-primary">Live data</Text>
             <Text className="text-sm text-text-primary">
               Accel: {valueOrDash(wit.liveData.accel?.x)} / {valueOrDash(wit.liveData.accel?.y)} /{' '}
@@ -1207,7 +1207,7 @@ export default function WitMotionTestScreen() {
           </View>
 
           {/* Pitch angle from anchor */}
-          <View className="rounded-control border border-border-accent bg-bg-overlay p-4">
+          <View className="rounded-control border border-border-accent bg-bg-tint p-4">
             <View className="mb-2 flex-row items-start justify-between">
               <View className="flex-1 pr-2">
                 <Text className="font-bold text-text-primary">Tilt from anchor</Text>
@@ -1239,7 +1239,7 @@ export default function WitMotionTestScreen() {
           </View>
 
           {/* Raw acceleration chart, close to the official app's display */}
-          <View className="rounded-control border border-border-accent bg-bg-overlay p-4">
+          <View className="rounded-control border border-border-accent bg-bg-tint p-4">
             <Text className="mb-1 font-bold text-text-primary">Raw acceleration</Text>
             <Text className="mb-3 text-xs text-text-tertiary">
               Direct accel values from the sensor · slow movement still shows here
@@ -1282,7 +1282,7 @@ export default function WitMotionTestScreen() {
             )}
           </View>
 
-          <View className="rounded-control border border-border-accent bg-bg-overlay p-4">
+          <View className="rounded-control border border-border-accent bg-bg-tint p-4">
             <Text className="mb-1 font-bold text-text-primary">Rep signal (adaptive)</Text>
             <Text className="mb-3 text-xs text-text-tertiary">
               |mag − 1g| · peak when &gt;{REP_PEAK_THRESHOLD_G} g · now: {liveFeature.toFixed(3)} g
@@ -1303,7 +1303,7 @@ export default function WitMotionTestScreen() {
           </View>
 
           {/* Vertical velocity */}
-          <View className="rounded-control border border-border-accent bg-bg-overlay p-4">
+          <View className="rounded-control border border-border-accent bg-bg-tint p-4">
             <Text className="mb-1 font-bold text-text-primary">Vertical velocity</Text>
             <Text className="mb-3 text-xs text-text-tertiary">
               HPF-integrated acceleration · + = up · − = down · Velocity:{' '}
@@ -1319,7 +1319,7 @@ export default function WitMotionTestScreen() {
           </View>
 
           {/* Vertical position */}
-          <View className="rounded-control border border-border-accent bg-bg-overlay p-4">
+          <View className="rounded-control border border-border-accent bg-bg-tint p-4">
             <View className="mb-3 flex-row items-center justify-between">
               <View>
                 <Text className="font-bold text-text-primary">Vertical position</Text>
@@ -1345,7 +1345,7 @@ export default function WitMotionTestScreen() {
             )}
           </View>
 
-          <View className="rounded-control border border-border-accent bg-bg-overlay p-4">
+          <View className="rounded-control border border-border-accent bg-bg-tint p-4">
             <Text className="mb-3 font-bold text-text-primary">Commands</Text>
             <View className="flex-row flex-wrap gap-2">
               <Button
@@ -1387,7 +1387,7 @@ export default function WitMotionTestScreen() {
             </View>
           </View>
 
-          <View className="rounded-control border border-border-accent bg-bg-overlay p-4">
+          <View className="rounded-control border border-border-accent bg-bg-tint p-4">
             <View className="mb-3 flex-row items-start justify-between gap-3">
               <View className="flex-1">
                 <Text className="font-bold text-text-primary">Saved debug files</Text>

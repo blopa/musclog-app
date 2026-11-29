@@ -36,7 +36,7 @@ export function WeekdayPicker({ days, selectedDays, onToggleDay }: WeekdayPicker
                   justifyContent: 'center',
                   backgroundColor: isSelected
                     ? theme.colors.accent.primary
-                    : theme.colors.background.secondary,
+                    : theme.colors.background.primary,
                   borderWidth: theme.borderWidth.thin,
                   borderColor: isSelected ? theme.colors.accent.primary : theme.colors.border.light,
                   transform: [{ scale: pressed ? 0.95 : 1 }],

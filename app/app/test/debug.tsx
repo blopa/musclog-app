@@ -16,6 +16,7 @@ import { ENCRYPTION_KEY } from '@/constants/database';
 import { UNITS_SETTING_TYPE } from '@/constants/settings';
 import { WEEKLY_REVIEW_ROUTE } from '@/constants/weeklyReviewRoute';
 import { useUnreadChat } from '@/context/UnreadChatContext';
+import { useVoiceCommands } from '@/context/VoiceCommandContext';
 import { database, Exercise, Setting, User, UserMetric } from '@/database';
 import type { MuscleGroup } from '@/database/models';
 import { MigrationService } from '@/database/services/MigrationService';
@@ -125,6 +126,8 @@ export default function DebugTestScreen() {
   const { checkMigrationData, migrationSummary, checkingOldDatabase } = useOldDatabaseMigration();
   const [migrationService] = useState(() => new MigrationService());
   const [unreadInput, setUnreadInput] = useState('');
+  const [voiceInput, setVoiceInput] = useState('');
+  const { submit: submitVoiceCommand } = useVoiceCommands();
   const unreadCount = useUnreadChatMessages();
   const { setUnreadCount, clearUnreadCount, unreadCountsByContext } = useUnreadChat();
 
@@ -577,7 +580,7 @@ export default function DebugTestScreen() {
           </View>
 
           {/* Notifications Testing */}
-          <View className="gap-4 rounded-control border border-border-accent bg-bg-overlay p-4">
+          <View className="gap-4 rounded-control border border-border-accent bg-bg-tint p-4">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Notifications Testing
             </Text>
@@ -652,7 +655,7 @@ export default function DebugTestScreen() {
           </View>
 
           {/* Sentry: verify error reporting */}
-          <View className="gap-4 rounded-control border border-border-accent bg-bg-overlay p-4">
+          <View className="gap-4 rounded-control border border-border-accent bg-bg-tint p-4">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Sentry</Text>
             <Text className="mb-2 text-sm text-text-secondary">
               Send a test exception to verify crash reporting in your Sentry project.
@@ -667,7 +670,7 @@ export default function DebugTestScreen() {
 
           {/* Apple Intelligence Test (iOS only) */}
           {Platform.OS === 'ios' ? (
-            <View className="gap-4 rounded-control border border-border-accent bg-bg-overlay p-4">
+            <View className="gap-4 rounded-control border border-border-accent bg-bg-tint p-4">
               <Text className="mb-2 text-lg font-semibold text-text-primary">
                 Apple Intelligence Test
               </Text>
@@ -689,7 +692,7 @@ export default function DebugTestScreen() {
           ) : null}
 
           {/* Unread Messages Debug */}
-          <View className="gap-4 rounded-control border border-border-accent bg-bg-overlay p-4">
+          <View className="gap-4 rounded-control border border-border-accent bg-bg-tint p-4">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Unread Messages Debug
             </Text>
@@ -734,8 +737,27 @@ export default function DebugTestScreen() {
             </View>
           </View>
 
+          {/* Voice commands without a microphone: the same path a spoken sentence takes. */}
+          <View className="gap-3 rounded-control border border-border-accent bg-bg-tint p-4">
+            <Text className="text-lg font-semibold text-text-primary">Voice command (typed)</Text>
+            <TextInput
+              className="rounded-control border border-border-light bg-bg-primary p-3 text-text-primary"
+              placeholder="same breakfast as yesterday"
+              placeholderTextColor={theme.colors.text.tertiary}
+              value={voiceInput}
+              onChangeText={setVoiceInput}
+            />
+            <Button
+              onPress={() => submitVoiceCommand(voiceInput.trim())}
+              disabled={!voiceInput.trim()}
+              label="Run command"
+              size="sm"
+              variant="accent"
+            />
+          </View>
+
           {/* Navigation Links Section */}
-          <View className="gap-4 rounded-control border border-border-accent bg-bg-overlay p-4">
+          <View className="gap-4 rounded-control border border-border-accent bg-bg-tint p-4">
             <Text className="mb-2 text-lg font-semibold text-text-primary">App Navigation</Text>
             <Text className="mb-4 text-sm text-text-secondary">
               Quick links to all screens for debugging
@@ -768,7 +790,7 @@ export default function DebugTestScreen() {
           </View>
 
           {/* Danger Zone */}
-          <View className="gap-4 rounded-control border border-border-accent bg-bg-overlay p-4">
+          <View className="gap-4 rounded-control border border-border-accent bg-bg-tint p-4">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Danger Zone</Text>
             <Button onPress={deleteDatabase} label="Delete Database" size="sm" variant="discard" />
             <Button
@@ -780,7 +802,7 @@ export default function DebugTestScreen() {
           </View>
 
           {/* Old Database Checker */}
-          <View className="gap-4 rounded-control border border-border-accent bg-bg-overlay p-4">
+          <View className="gap-4 rounded-control border border-border-accent bg-bg-tint p-4">
             <View className="flex-row items-center gap-2">
               <Database size={theme.iconSize.lg} color={theme.colors.text.primary} />
               <Text className="text-lg font-semibold text-text-primary">Old Database Checker</Text>
@@ -820,7 +842,7 @@ export default function DebugTestScreen() {
                   {migrationSummary!.tables.map((tableName, index) => (
                     <View
                       key={index}
-                      className="rounded-control border border-border-light bg-bg-overlay p-2"
+                      className="rounded-control border border-border-light bg-bg-tint p-2"
                     >
                       <Pressable
                         className="flex-row items-center justify-between"
@@ -876,7 +898,7 @@ export default function DebugTestScreen() {
           <WhatsNewDebugSection />
 
           {/* Form */}
-          <View className="gap-4 rounded-control border border-border-accent bg-bg-overlay p-4">
+          <View className="gap-4 rounded-control border border-border-accent bg-bg-tint p-4">
             <View>
               <Text className="mb-1 text-xs font-semibold uppercase text-text-tertiary">
                 Exercise Name
@@ -911,7 +933,7 @@ export default function DebugTestScreen() {
           </View>
 
           {/* User Data Section */}
-          <View className="gap-4 rounded-control border border-border-accent bg-bg-overlay p-4">
+          <View className="gap-4 rounded-control border border-border-accent bg-bg-tint p-4">
             <View className="flex-row items-center justify-between">
               <Text className="text-lg font-semibold text-text-primary">User Profile</Text>
               <Pressable onPress={fetchUserData} className="p-2">
@@ -935,10 +957,13 @@ export default function DebugTestScreen() {
                   ) : null}
                   <Text className="text-text-primary">
                     <Text className="font-bold">DOB:</Text>{' '}
-                    {new Date(user.dateOfBirth).toLocaleDateString()}
+                    {user.dateOfBirth != null
+                      ? new Date(user.dateOfBirth).toLocaleDateString()
+                      : '—'}
                   </Text>
                   <Text className="text-text-primary">
                     <Text className="font-bold">Age:</Text> {user.getAge()} years
+                    {user.dateOfBirth == null ? ' (assumed)' : ''}
                   </Text>
                   <Text className="text-text-primary">
                     <Text className="font-bold">Gender:</Text> {user.gender}
@@ -1053,7 +1078,7 @@ export default function DebugTestScreen() {
             <View className="flex-row items-center gap-2">
               <Text className="text-lg font-semibold text-text-primary">Exercises</Text>
               <Text
-                className="rounded-full bg-bg-overlay px-2 text-xs text-text-secondary"
+                className="rounded-full bg-bg-tint px-2 text-xs text-text-secondary"
                 style={{ paddingVertical: theme.spacing.padding.xsHalf }}
               >
                 {exercises.length}
@@ -1081,7 +1106,7 @@ export default function DebugTestScreen() {
               exercises.map((exercise) => (
                 <View
                   key={exercise.id}
-                  className="flex-row items-center justify-between rounded-control border border-border-accent bg-bg-overlay p-4"
+                  className="flex-row items-center justify-between rounded-control border border-border-accent bg-bg-tint p-4"
                 >
                   <View>
                     <Text className="text-lg font-semibold text-text-primary">{exercise.name}</Text>

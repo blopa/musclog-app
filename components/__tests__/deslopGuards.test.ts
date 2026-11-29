@@ -130,7 +130,6 @@ const LINEAR_GRADIENT_ALLOWLIST = [
   'components/cards/ChatWorkoutCard.tsx',
   'components/cards/DetailedItemCard.tsx',
   'components/cards/FoodNutritionSectionCard.tsx',
-  'components/cards/GenericCard.tsx',
   'components/modals/ExerciseGoalCreationModal.tsx',
   'components/modals/SmartCameraShell.tsx',
   'components/nutrition/FoodQuickActions.tsx',
@@ -148,18 +147,11 @@ describe('Phase 2: gradients and the indigo leak', () => {
     expect(offenders).toEqual([]);
   });
 
-  it('keeps gradients.cta inside components/theme/', () => {
-    const offenders = occurrences(/gradients\.cta\b/).filter(
-      (hit) => !hit.file.startsWith('components/theme/')
-    );
-    expect(offenders).toEqual([]);
-  });
-
-  it('builds the hero card ramp from the brand hue, never statusIndigo', () => {
+  it('washes the hero card with the brand hue, never statusIndigo', () => {
     const tokens = readFileSync(join(root, 'theme.tokens.js'), 'utf8');
-    const ramp = tokens.match(/colorfulCardStart:[\s\S]*?colorfulCardEnd:[^\n]*/)?.[0] ?? '';
-    expect(ramp).not.toBe('');
-    expect(ramp).not.toMatch(/statusIndigo/);
+    const fill = tokens.match(/colorfulCardFill:[^\n]*/)?.[0] ?? '';
+    expect(fill).toMatch(/brandPrimary/);
+    expect(fill).not.toMatch(/statusIndigo/);
   });
 });
 
@@ -406,8 +398,11 @@ const EM_DASH_ALLOWLIST = [
   'cycle.json:cycle.comparison.symptomLegend',
   'cycle.json:cycle.comparison.numberLegend',
 ];
-/** The two goal-achieved celebrations; everything else reads flat. */
-const EXCLAMATION_CEILING = 2;
+/**
+ * The two goal-achieved celebrations and the "Voice commands are here!" headline the owner asked
+ * for; everything else reads flat.
+ */
+const EXCLAMATION_CEILING = 3;
 /** Sparkles means AI. Every file here draws it on an AI affordance only. */
 const SPARKLES_ALLOWLIST = [
   'app/app/(tabs)/nutrition/food.tsx',

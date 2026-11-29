@@ -40,7 +40,6 @@ export type ProductDetailsQueryData =
   | { status: 'success'; source: 'usda'; product: USDAFood }
   | { status: 'success'; source: 'musclog'; product: MusclogProduct }
   | { status: 'failure'; code?: string }
-  | { status: 'error'; error: { message: string } }
   | null;
 
 export function inferBarcodeNutritionSource(

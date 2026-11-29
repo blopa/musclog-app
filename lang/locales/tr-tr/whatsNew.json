@@ -377,6 +377,108 @@
             }
           }
         }
+      },
+      "v2_18_15": {
+        "intro": {
+          "title": "Sesli komutlar geldi!",
+          "description": "Ortadaki düğmeyi sese geçir, ardından konuşmak için basılı tut. Yapay zekâ kurulduğunda Musclog sözlerini bir işleme dönüştürebilir."
+        },
+        "phrases": {
+          "title": "Söylemen yeterli",
+          "description": "Ne olacağını görmek için bir cümleye dokun. Sen onaylamadan hiçbir şey kaydedilmez.",
+          "items": {
+            "logMeal": {
+              "say": "İki yumurta ve tost yedim",
+              "label": "Öğün kaydet",
+              "description": "Musclog öğünü tahmin eder ve kaydetmeden önce kontrol edebilmen için açar."
+            },
+            "copyMeal": {
+              "say": "Dünkü kahvaltının aynısını yaptım",
+              "label": "Öğün veya gün kopyala",
+              "description": "Kopyalama, o gün seçili olarak açılır ve onaylamaya hazır olur."
+            },
+            "searchFood": {
+              "say": "Öğle yemeği için yulaf ara",
+              "label": "Yiyecek ara",
+              "description": "Besin arama, sözcüklerin doldurulmuş halde açılır."
+            },
+            "logWeight": {
+              "say": "Kilom 82,4",
+              "label": "Kilomu kaydet",
+              "description": "Kayıt, kendi biriminde, onaylaman için açılır."
+            },
+            "startWorkout": {
+              "say": "Bacak günümü başlat",
+              "label": "Bir antrenman başlat",
+              "description": "Devam eden bir antrenmanı sürdürür ya da başlamak için kayıtlı antrenmanını açar."
+            },
+            "logCardio": {
+              "say": "30 dakikada 5 km koştum",
+              "label": "Yürüyüş veya koşu kaydet",
+              "description": "Mesafe ve süre kaydetmen için zaten doldurulur."
+            },
+            "openCamera": {
+              "say": "Bir barkod tara",
+              "label": "Kamerayı aç",
+              "description": "Kamera istediğin modda açılır."
+            },
+            "addNote": {
+              "say": "Not: daha fazla yulaf al",
+              "label": "Not al",
+              "description": "Yeni bir not, sözlerinle birlikte kaydetmeye hazır açılır."
+            },
+            "goTo": {
+              "say": "Haftalık özetimi göster",
+              "label": "Bir ekran aç",
+              "description": "Musclog seni doğrudan oraya götürür."
+            },
+            "askCoach": {
+              "say": "Ne kadar proteine ihtiyacım var?",
+              "label": "Koça sor",
+              "description": "Sorun gönderilmeye hazır olur."
+            }
+          }
+        },
+        "hold": {
+          "title": "Basılı tut, konuş, bırak",
+          "description": "Ortadaki düğme, basılı tuttuğun sürece dinler.",
+          "steps": {
+            "lock": {
+              "label": "Kilitlemek için yukarı kaydır",
+              "description": "Bitirince gönder düğmesine dokun."
+            },
+            "speak": {
+              "label": "Basılı tut ve konuş",
+              "description": "Bittiğinde bırak."
+            },
+            "cancel": {
+              "label": "İptal etmek için aşağı kaydır",
+              "description": "Söylediklerinle hiçbir şey yapılmaz."
+            }
+          }
+        },
+        "choice": {
+          "title": "Orta düğme",
+          "camera": "Kamera",
+          "voice": "Sesten metne"
+        },
+        "notes": {
+          "title": "Bilmekte fayda var",
+          "items": {
+            "ai": {
+              "label": "Komutlar için yapay zekâyı kur",
+              "description": "Yapay zekâ olmadan söylediklerini yine görürsün, ama hiçbir şey yürütülmez. Yapay zekâ davranışı içindeki Sesli araçlar bölümünde, yapay zekânın hangi komutlardan seçebileceğini belirle. Cihaz içi küçük modeller bir seferde daha az komut arasından seçer."
+            },
+            "privacy": {
+              "label": "Sesin nasıl işlenir",
+              "description": "Desteklenen telefonlarda konuşma cihazda metne dönüştürülür. Web üzerinde tarayıcın sesi konuşma hizmeti sağlayıcısına gönderebilir. Bulut yapay zekâsı sözcükleri alır; cihazdaki yapay zekâ bunları telefonunda işler."
+            },
+            "button": {
+              "label": "Orta düğme",
+              "description": "Bunu daha sonra Görünüm ve ana ekrandan değiştirebilirsin."
+            }
+          }
+        }
       }
     }
   }

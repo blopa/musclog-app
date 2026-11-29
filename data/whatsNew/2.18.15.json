@@ -1,0 +1,179 @@
+{
+  "version": "2.18.15",
+  "intro": {
+    "titleKey": "whatsNew.releases.v2_18_15.intro.title",
+    "descriptionKey": "whatsNew.releases.v2_18_15.intro.description",
+    "pose": "celebrating",
+    "icon": "mic"
+  },
+  "pages": [
+    {
+      "id": "phrases",
+      "blocks": [
+        {
+          "id": "phrases",
+          "type": "phrases",
+          "titleKey": "whatsNew.releases.v2_18_15.phrases.title",
+          "descriptionKey": "whatsNew.releases.v2_18_15.phrases.description",
+          "items": [
+            {
+              "id": "logMeal",
+              "icon": "flame",
+              "pose": "eating",
+              "sayKey": "whatsNew.releases.v2_18_15.phrases.items.logMeal.say",
+              "labelKey": "whatsNew.releases.v2_18_15.phrases.items.logMeal.label",
+              "descriptionKey": "whatsNew.releases.v2_18_15.phrases.items.logMeal.description"
+            },
+            {
+              "id": "copyMeal",
+              "icon": "calendar",
+              "pose": "coffee",
+              "sayKey": "whatsNew.releases.v2_18_15.phrases.items.copyMeal.say",
+              "labelKey": "whatsNew.releases.v2_18_15.phrases.items.copyMeal.label",
+              "descriptionKey": "whatsNew.releases.v2_18_15.phrases.items.copyMeal.description"
+            },
+            {
+              "id": "searchFood",
+              "icon": "target",
+              "pose": "magnify",
+              "sayKey": "whatsNew.releases.v2_18_15.phrases.items.searchFood.say",
+              "labelKey": "whatsNew.releases.v2_18_15.phrases.items.searchFood.label",
+              "descriptionKey": "whatsNew.releases.v2_18_15.phrases.items.searchFood.description"
+            },
+            {
+              "id": "logWeight",
+              "icon": "scale",
+              "pose": "flex",
+              "sayKey": "whatsNew.releases.v2_18_15.phrases.items.logWeight.say",
+              "labelKey": "whatsNew.releases.v2_18_15.phrases.items.logWeight.label",
+              "descriptionKey": "whatsNew.releases.v2_18_15.phrases.items.logWeight.description"
+            },
+            {
+              "id": "startWorkout",
+              "icon": "dumbbell",
+              "pose": "lifting",
+              "sayKey": "whatsNew.releases.v2_18_15.phrases.items.startWorkout.say",
+              "labelKey": "whatsNew.releases.v2_18_15.phrases.items.startWorkout.label",
+              "descriptionKey": "whatsNew.releases.v2_18_15.phrases.items.startWorkout.description"
+            },
+            {
+              "id": "logCardio",
+              "icon": "activity",
+              "pose": "running",
+              "sayKey": "whatsNew.releases.v2_18_15.phrases.items.logCardio.say",
+              "labelKey": "whatsNew.releases.v2_18_15.phrases.items.logCardio.label",
+              "descriptionKey": "whatsNew.releases.v2_18_15.phrases.items.logCardio.description"
+            },
+            {
+              "id": "openCamera",
+              "icon": "camera",
+              "pose": "salad",
+              "sayKey": "whatsNew.releases.v2_18_15.phrases.items.openCamera.say",
+              "labelKey": "whatsNew.releases.v2_18_15.phrases.items.openCamera.label",
+              "descriptionKey": "whatsNew.releases.v2_18_15.phrases.items.openCamera.description"
+            },
+            {
+              "id": "addNote",
+              "icon": "list",
+              "pose": "writing",
+              "sayKey": "whatsNew.releases.v2_18_15.phrases.items.addNote.say",
+              "labelKey": "whatsNew.releases.v2_18_15.phrases.items.addNote.label",
+              "descriptionKey": "whatsNew.releases.v2_18_15.phrases.items.addNote.description"
+            },
+            {
+              "id": "goTo",
+              "icon": "layout",
+              "pose": "pointing",
+              "sayKey": "whatsNew.releases.v2_18_15.phrases.items.goTo.say",
+              "labelKey": "whatsNew.releases.v2_18_15.phrases.items.goTo.label",
+              "descriptionKey": "whatsNew.releases.v2_18_15.phrases.items.goTo.description"
+            },
+            {
+              "id": "askCoach",
+              "icon": "bot",
+              "pose": "thinking",
+              "sayKey": "whatsNew.releases.v2_18_15.phrases.items.askCoach.say",
+              "labelKey": "whatsNew.releases.v2_18_15.phrases.items.askCoach.label",
+              "descriptionKey": "whatsNew.releases.v2_18_15.phrases.items.askCoach.description"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hold",
+      "blocks": [
+        {
+          "id": "gesture",
+          "type": "steps",
+          "titleKey": "whatsNew.releases.v2_18_15.hold.title",
+          "descriptionKey": "whatsNew.releases.v2_18_15.hold.description",
+          "items": [
+            {
+              "id": "lock",
+              "icon": "lock",
+              "labelKey": "whatsNew.releases.v2_18_15.hold.steps.lock.label",
+              "descriptionKey": "whatsNew.releases.v2_18_15.hold.steps.lock.description"
+            },
+            {
+              "id": "speak",
+              "icon": "mic",
+              "labelKey": "whatsNew.releases.v2_18_15.hold.steps.speak.label",
+              "descriptionKey": "whatsNew.releases.v2_18_15.hold.steps.speak.description",
+              "highlight": true
+            },
+            {
+              "id": "cancel",
+              "icon": "trash",
+              "labelKey": "whatsNew.releases.v2_18_15.hold.steps.cancel.label",
+              "descriptionKey": "whatsNew.releases.v2_18_15.hold.steps.cancel.description"
+            }
+          ]
+        },
+        {
+          "id": "centerButton",
+          "type": "choice",
+          "setting": "navCenterAction",
+          "titleKey": "whatsNew.releases.v2_18_15.choice.title",
+          "options": [
+            {
+              "value": "camera",
+              "icon": "camera",
+              "labelKey": "whatsNew.releases.v2_18_15.choice.camera"
+            },
+            {
+              "value": "voice",
+              "icon": "mic",
+              "labelKey": "whatsNew.releases.v2_18_15.choice.voice"
+            }
+          ]
+        },
+        {
+          "id": "notes",
+          "type": "featureList",
+          "titleKey": "whatsNew.releases.v2_18_15.notes.title",
+          "items": [
+            {
+              "id": "ai",
+              "icon": "bot",
+              "labelKey": "whatsNew.releases.v2_18_15.notes.items.ai.label",
+              "descriptionKey": "whatsNew.releases.v2_18_15.notes.items.ai.description"
+            },
+            {
+              "id": "privacy",
+              "icon": "shield",
+              "labelKey": "whatsNew.releases.v2_18_15.notes.items.privacy.label",
+              "descriptionKey": "whatsNew.releases.v2_18_15.notes.items.privacy.description"
+            },
+            {
+              "id": "button",
+              "icon": "settings",
+              "labelKey": "whatsNew.releases.v2_18_15.notes.items.button.label",
+              "descriptionKey": "whatsNew.releases.v2_18_15.notes.items.button.description"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

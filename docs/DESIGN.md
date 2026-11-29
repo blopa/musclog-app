@@ -7,19 +7,18 @@ describes how to use them.
 
 ## Theme status
 
-Seven named palettes ship: Kinetic Depth is the dark emerald reference design, Kinetic Light is the
-same structure re-picked for a bright ground, Kinetic Shock is a dark rose-led alternative, Kinetic
-Volt pairs warm near-black surfaces with electric yellow accents, Kinetic Blush is a bright pink
-ground with a raspberry accent, Kinetic Varia pairs deep violet with an orange accent, and Scope
-(`kinetic-scope`) is fully neutral near-black with a lime accent and a flat summary card.
+Seven named palettes ship. Five are dark: Kinetic Depth (emerald, the default), Kinetic Shock
+(pink), Kinetic Volt (electric yellow), Kinetic Varia (orange) and Scope (`kinetic-scope`, lime).
+Two are light: Kinetic Light (emerald) and Kinetic Blush (raspberry).
 
-**A theme's identity lives in its brand and accent colors, not in its surfaces.** The ladder
-surfaces (`surfaceBase`, `surfaceCard`, `surfaceRaised`), `borderHairline` and the secondary and
-tertiary text carry only a faint cast of the theme's hue — about half the chroma of a fully tinted
-ground, measured in OKLCH so lightness and contrast do not move. Tinting every surface spreads the
-brand color across the whole screen at low strength and leaves the accent nothing to stand out
-against. `surfaceTint` and `surfaceAccent` stay fully tinted, because they are the "selected /
-highlighted" surfaces and must read as the brand. A new theme should follow the same split.
+**A theme's identity lives in its brand and status colours, not in its surfaces.** Every theme starts
+from the neutral base of its mode (`DARK_BASE` or `LIGHT_BASE` in `theme.registry.js`): grey
+surfaces and hairline with no cast of any hue, neutral ink, and near-black or near-white contrast
+between them. A theme adds one accent, its shades, its status hues and `surfaceAccent`, the one
+surface that stays tinted. Tinting every surface spreads the brand across the whole screen at low
+strength and leaves the accent nothing to stand out against. There is one accent shade for actions
+and selection (`brandPrimary`); a theme does not add a second, near-identical one.
+
 Users choose one of them, or System, under Settings → Interface → Appearance. System resolves to
 Kinetic Light or Kinetic Depth from the device's light/dark setting. The preference is stored in the
 settings table, so writing that row re-themes the app.
@@ -45,7 +44,11 @@ sits on the preview therefore uses fixed tokens (`text.alwaysWhite`, `overlay.al
 `background.scrim*`), never `text.primary`, `background.primary`, `neutralWash` or `ink*`, which flip with
 the palette. A surface that truly must pin a palette wraps in `ThemeScope` from
 `context/ThemeContext.tsx`, which changes the context value and NativeWind variables together; do not
-add a second forced-theme context or hand-pick a parallel set of tokens.
+add a second forced-theme context or hand-pick a parallel set of tokens. The hold-to-talk overlay
+(`VoiceListeningOverlay`) is the same kind of surface: the fixed `background.scrim90` with
+`text.alwaysWhite` ink in every theme, with the theme's accent only on the waveform and the
+microphone it leaves lit, plus the lock target once the sliding finger is halfway there (and the
+error color on the cancel hint as it slides down).
 
 Loggy is the other such surface, in part. His outline, cream, tan, coral, sky and gold are fixed,
 like a photo, but his three greens follow the theme (`constants/loggyTheme.js`: a pink theme draws a
@@ -65,20 +68,13 @@ greens (`s19`–`s21` of `palette.css`), so it stays a salad in every theme. The
 iron of the `iron` pose (the Musclog Iron Loggy: dumbbell overhead, hand on hip, VIP rosette, an
 "IRON" kettlebell): its dumbbell and kettlebell use the fixed iron greys `s22`–`s25`.
 
-Text drawn on a colorful gradient uses the dedicated `colorfulCard` ink tokens, never a literal
-white or the regular on-surface ink.
-
-The Daily Summary card always renders the `colorful-gradient` background; a theme says how that
-should read through `gradients.colorfulCard` alone. The ramp is single-hue: `brandDeep` → `brandPrimary`
-→ `brandVivid`, each mixed with `surfaceCard` by the theme's `colorfulCardBlend`, so every theme's
-hero belongs to its own palette. It used to start on `statusIndigo`, which opened Home with the same
-periwinkle sweep in every theme, orange Varia included; `utils/__tests__/dailySummaryCardTheme.test.ts`
-now fails if a stop drifts more than 25° of hue from the theme's accent. The dark palettes and
-Kinetic Blush keep a saturated sweep; Kinetic Light collapses its stops to the flat card surface,
-which renders exactly like an ordinary card. The component must not derive this presentation decision from `themeMode`; another
-light theme may legitimately choose a gradient — Kinetic Blush does. Its foreground uses the matching
-`colorfulCard` ink tokens: white in Kinetic Depth and Kinetic Shock, warm black in Kinetic Volt, and opaque deep
-green-slate in Kinetic Light.
+The Daily Summary card is an ordinary card with an ordinary ink (`text.primary`, `text.secondary`).
+Its three tokens are `colorfulCard.background` (the card surface with the brand washed in by the
+mode's `cardWash`: faint on dark, none on light, where a wash turns muddy), `colorfulCard.track`
+(the unfilled part of its progress bars) and `colorfulCard.panel` (the inset behind the weekly
+averages). The component must not derive any of this from `themeMode`.
+`utils/__tests__/dailySummaryCardTheme.test.ts` and `theme.audit.js` hold the fill to its brand hue
+and both inks to AA on it.
 
 ### Role tokens
 
@@ -90,7 +86,7 @@ what keeps a theme switch from inverting something that should not move:
 | `text.onAccent` / `inkOnAccent`            | Ink printed on a solid brand or status fill          |
 | `shadow` / `scrimBase`                     | Backdrops, camera scrims, drop shadows — dark always |
 | `background.alwaysWhite`                   | Fixed-white fills: slider and switch thumbs          |
-| `text.alwaysWhite`, `overlay.alwaysWhite*` | Ink over a photo, camera preview or brand gradient   |
+| `text.alwaysWhite`, `overlay.alwaysWhite*` | Ink over a photo or camera preview                   |
 | `background.separatorLight`                | Image placeholder and separator fill                 |
 
 The `ink` Tailwind color is the on-surface ink at an alpha — `border-ink/10`, `bg-ink/5`. Use it for
@@ -98,14 +94,13 @@ hairlines and washes instead of a literal `border-white/10`, which only reads on
 
 ## Color
 
-The primary palette is 23 colors plus a short tail of role primaries, defined once per theme in
-`THEME_DEFINITIONS` (`theme.registry.js`) and grouped by role rather than by hue name: six surfaces,
-three text steps, six brand colors, and eight status hues. The registry also owns each theme's mode
-and component-level presentation choices. Everything else — the semantic token tree, Tailwind
-colors, CSS variables, runtime theme map, and `ThemeId` union — is derived from that catalogue, so
-adding a theme cannot silently omit one styling path. Anything softer than a primary is derived too:
-`addOpacityToHex` for translucent washes, `mixHex` for opaque tinted surfaces. A new hex value in a
-palette should be rare and deliberate.
+A palette is a short list of primaries grouped by role rather than by hue name: surfaces, three
+text steps, five brand colours and eight status hues, defined once in `theme.registry.js`. Everything
+else (the semantic token tree, Tailwind colours, CSS variables, the runtime theme map and the
+`ThemeId` union) is derived from that catalogue, so adding a theme cannot silently omit one styling
+path. Anything softer than a primary is derived too: `addOpacityToHex` for translucent washes,
+`mixHex` for opaque tinted surfaces. A new hex value in a palette should be rare and deliberate, and
+a semantic token exists only while something reads it.
 
 ### Core surfaces
 
@@ -114,16 +109,22 @@ Surfaces form a four-step tonal ladder plus two tinted branches. Each step of th
 without a border. The ladder inverts between themes: elevation moves _away_ from the base, which is
 lighter on dark and darker on light.
 
-| Role           | Token                                       | Kinetic Depth | Kinetic Light | Kinetic Shock | Kinetic Volt | Kinetic Blush |
-| -------------- | ------------------------------------------- | ------------- | ------------- | ------------- | ------------ | ------------- |
-| App background | `background.primary` / `surfaceBase`        | `#0d1210`     | `#fbfcfb`     | `#130d12`     | `#14120d`    | `#fcf8fa`     |
-| Card           | `background.card` / `surfaceCard`           | `#171c19`     | `#eff1f0`     | `#1c141a`     | `#1e1b14`    | `#f5ecf0`     |
-| Elevated card  | `background.cardElevated` / `surfaceRaised` | `#202522`     | `#e2e6e4`     | `#271d25`     | `#29251c`    | `#e9dae1`     |
-| Tinted overlay | `background.overlay` / `surfaceTint`        | `#0c2419`     | `#dff0e7`     | `#351226`     | `#30270a`    | `#fadeeb`     |
-| Accent surface | `border.accent` / `surfaceAccent`           | `#1c3829`     | `#c6e6d4`     | `#51203f`     | `#4a3b08`    | `#eec0d6`     |
-| Hairline       | `border.dashed` / `borderHairline`          | `#313834`     | `#c7cdca`     | `#473843`     | `#464135`    | `#cdb9c2`     |
-| Primary text   | `text.primary` / `textPrimary`              | `#dce5de`     | `#0f1a16`     | `#f5e4ef`     | `#f6f0d5`    | `#2b101d`     |
-| Primary action | `accent.primary` / `brandPrimary`           | `#29a577`     | `#0e7a54`     | `#e85d9e`     | `#f5c842`    | `#c2185b`     |
+| Role           | Token                                       | Dark themes | Light themes |
+| -------------- | ------------------------------------------- | ----------- | ------------ |
+| App background | `background.primary` / `surfaceBase`        | `#0a0a0a`   | `#fcfcfc`    |
+| Card           | `background.card` / `surfaceCard`           | `#131313`   | `#f1f1f1`    |
+| Elevated card  | `background.cardElevated` / `surfaceRaised` | `#1e1e1e`   | `#e5e5e5`    |
+| Tinted surface | `background.tint` / `surfaceTint`           | `#181818`   | `#ececec`    |
+| Hairline       | `border.dashed` / `borderHairline`          | `#2a2a2a`   | `#cacaca`    |
+| Primary text   | `text.primary` / `textPrimary`              | `#efefef`   | `#0a0a0a`    |
+
+| Role           | Token                             | Depth     | Light     | Shock     | Volt      | Blush     | Varia     | Scope     |
+| -------------- | --------------------------------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- |
+| Primary action | `accent.primary` / `brandPrimary` | `#34d399` | `#047857` | `#f472b6` | `#facc15` | `#c2185b` | `#fb923c` | `#c8f736` |
+| Accent surface | `border.accent` / `surfaceAccent` | `#10261d` | `#d1eee0` | `#2b1220` | `#292208` | `#f6d5e3` | `#2b1a0c` | `#1f260f` |
+
+The tinted surface is a grey close to the card, so a control that must show against a card, such as a
+switch's off track, uses the hairline instead.
 
 Accents get _darker_ on light, not lighter: every brand and status hue in the light palette clears
 4.5:1 as text on `surfaceBase` and `surfaceCard`, and carries white ink at 4.5:1 or better when it is
@@ -137,7 +138,7 @@ the visual direction explicit.
 
 A semantic key names the **role** it resolves to, never a hue. With one palette `status.emerald`
 was harmless; with five it was a lie — the same key is emerald on Kinetic Depth and pink on Kinetic
-Shock. So the tree reads `status.brandVivid`, `text.tertiary`, `background.scrim30`,
+Shock. So the tree reads `status.brandBright`, `text.tertiary`, `background.scrim30`,
 `overlay.ink70`, and a key like `status.teal400` or `background.gray800` should not come back. The
 one exception is `avatar.*` / `avatarBg.*`, which are keyed by the persisted `AvatarColor` enum
 rather than by palette role.
@@ -151,16 +152,13 @@ cannot drift apart.
 ### Text contrast
 
 The three text steps all clear WCAG AA on every surface that carries body copy — `background.primary`,
-`.card`, `.cardElevated` and `.overlay` — in all themes: `text.primary` at 10:1 or better,
-`text.secondary` at 5.8:1, and `text.tertiary` at 4.6:1. `text.tertiary` is the floor — do not
+`.card`, `.cardElevated` and `.tint` — in all themes: `text.primary` at 14:1 or better,
+`text.secondary` at 5.9:1, and `text.tertiary` at 4.5:1. `text.tertiary` is the floor — do not
 introduce a dimmer neutral for label or caption text.
 
-The accent surface is the exception. It is the lightest and most saturated step of the dark ladder,
-built for borders and image wells, and on Kinetic Depth `text.tertiary` lands at 3.82:1 on it.
-Neither value can move: lifting `text.tertiary` to clear it pushes tertiary to 6.17:1 on the card,
-collapsing it into `text.secondary`, and darkening the surface drops its seam against
-`background.cardElevated` to 1.03x, which is invisible. **So the accent surface takes `text.primary`
-or `text.secondary` ink only** — both clear 4.5:1 on it in every theme.
+The accent surface is the exception. It is the one tinted surface, built for borders and image wells,
+and `text.tertiary` falls below AA on it in some dark themes (4.24:1 on Scope). **So the accent
+surface takes `text.primary` or `text.secondary` ink only** — both clear 4.5:1 on it in every theme.
 
 A handful of saturated accents (`accent.tertiary`, `status.indigo`, `rose.brand`) sit between 3:1
 and 4.5:1 on the darker surfaces. They are fine for icons, chart series, borders and large type,
@@ -326,8 +324,7 @@ or in Spanish):
 - Primary: a flat `accent.primary` fill (`variant="accent"`, the default) with `text.onAccent`.
   `gradientCta` still marks the ONE primary action of a screen (a screen that would show two
   demotes the second to `accent`), but it is drawn flat like `accent`: every button is flat, so
-  hierarchy comes from fill versus outline, not from a gradient. `gradients.cta` stays in the
-  palette for the later colour work and is read by no component. Buttons carry no shadow or glow,
+  hierarchy comes from fill versus outline, not from a gradient. Buttons carry no shadow or glow,
   and their labels are never letter-spaced (tracking made "Scan Barcode" wrap).
 - Sizes are fixed heights from one table, `components/theme/buttonMetrics.ts`, which `Button.tsx`
   and `Button.web.tsx` both read (they used to carry two copies that had drifted): `xs` 36 (dense
@@ -453,34 +450,31 @@ exception — see `components/cards/cardSurface.ts` for the resolver and
   emphasis/hero card on a screen. It is illegal inside `BottomPopUp` or `CenteredModal` — their
   sheet surface is already `cardElevated`, so a raised card disappears into it, and Android
   elevation can leak through a `SurfaceColorProvider` fade (see `AGENTS.md`).
-- **`hero`** — the `colorfulCard` gradient fill. Reserved for `DailySummaryCard`; do not add a
+- **`hero`** — the `colorfulCard.background` fill with a stronger border. Reserved for `DailySummaryCard`; do not add a
   second consumer without updating this section.
 
 **Gradients carry meaning or they go.** A `LinearGradient` is allowed for a photo or camera scrim,
-a fade to the surface behind it (sticky footers, collapsed previews, filter rows), the `hero` card
-and the slider track. Buttons are flat, `gradientCta` included. Washes, icon tiles, chat bubbles, progress
-fills and summary panels are flat: the token they imitated (`accent.primary`, `accent.primary10`,
-`background.card`). `gradients.cta` is read only inside `components/theme/`; a hand-rolled gradient
-button goes through `Button`. `components/__tests__/deslopGuards.test.ts` holds the file allowlist,
+a fade to the surface behind it (sticky footers, collapsed previews, filter rows) and the slider
+track. Cards (`hero` included), buttons, washes, icon tiles, chat bubbles, progress fills and summary
+panels are flat: the token they imitated (`accent.primary`, `accent.primary10`, `background.card`).
+`components/__tests__/deslopGuards.test.ts` holds the file allowlist,
 so a new gradient fails CI until it is added there with a reason.
 
 One radius throughout: `theme.borderRadius.card` (12), the `rounded-card` class.
-Do not introduce a third style, a per-card radius, or a gradient card fill outside `hero` — a
+Do not introduce a third style, a per-card radius, or a gradient card fill — a
 `GenericCard` call covers the case, and a hand-rolled surface should be migrated to it rather than
 copied.
 
 A row of small figures read side by side — today's energy under the home card, the weekly-average
 macros inside it — is always `components/StatStrip.tsx`: hairline-divided cells, the number first
 and its sentence-case label under it (`text-xs`, no tracking). The component reads no theme of its own; the caller passes a
-`StatStripPalette` so the same row works on a plain card and on the hero gradient. Do not draw a
+`StatStripPalette` so the same row works on a plain card and on the summary card. Do not draw a
 second variant of this row. `size="lg"` (`2xl` figures, `sm` labels) is for a strip that is the
 screen's main read: an import's results, where a lift stands against its next level.
 
-On the hero gradient that palette's fill is `colorfulCard.panel`, the one translucent surface that
-sits on the gradient itself. It washes away from the card's ink — towards the scrim under light
-ink, towards white under dark ink — so an inset panel can never read worse than the bare card
-underneath it. Do not substitute a fixed scrim: `background.scrim30` darkened the four dark-ink
-themes into a grey slab and dropped their supporting ink under AA.
+On the summary card that palette's fill is `colorfulCard.panel`, the one translucent surface that
+sits on the card itself. It washes away from the ink — towards the scrim under light ink, towards
+white under dark ink — so an inset panel can never read worse than the bare card underneath it.
 
 Use the existing `FullScreenModal`, `CenteredModal`, `BottomPopUp`, and platform variants. A modal
 that opens another modal must follow the presenter rules in `docs/FIXES.md`; visual nesting and React
@@ -540,9 +534,9 @@ subtitle.
     `lifting`).
   - **Beginnings.** The onboarding landing (`default`, in place of the app mark the splash already
     showed), the last setup step (`lifting`), the first page of What's new (a random `pointing`,
-    `wave`, `flex` or `default`, or, when a release brings its own intro, its `pose` drawn larger as a banner: 2.17.5's `iron` Musclog Iron page; a later page keeps its icon unless it names a
+    `wave`, `flex` or `default`, or, when a release brings its own intro, its `pose`: `celebrating` over 2.18.15's voice headline, drawn larger as a banner when the intro makes its own promises, as 2.17.5's `iron` Musclog Iron page does; a later page keeps its icon unless it names a
     `pose` — the 2.16.0 pages do, each the page's own subject: `running`, `writing`, `trophy`, `flex`, `magnify`, sized
-    from the window height in `WhatsNewPicture`) and the one-time Weekly Review welcome (`pointing`, at the board that explains the ritual).
+    from the window height in `WhatsNewPicture`; the 2.18.15 voice page, where he acts out whichever sentence is tapped, one pose at a time) and the one-time Weekly Review welcome (`pointing`, at the board that explains the ritual).
   - **Finishing a workout** (`celebrating`, or `trophy` when the session set a personal record). The confetti on that screen
     brings no second Loggy (`ConfettiOverlay withLoggy={false}`).
   - **Once-ever firsts** (first meal, workout, goal, `ConfettiActivity`): `ConfettiOverlay` shows a
@@ -594,7 +588,10 @@ subtitle.
 - Decorative loops are not allowed. An infinite animation is a progress indicator (a spinner, a
   skeleton) and runs on the native driver; a pulsing glow, a floating trophy or a pulsing "live"
   dot is removed rather than moved to another thread. `TextInput`'s border colour is the one
-  JS-driven animation, because colour cannot use the native driver.
+  JS-driven animation, because colour cannot use the native driver. The hold-to-talk overlay's
+  waveform (`VoiceWaveform`) is a level meter, not a loop: every bar is a measured microphone level
+  (on the web, a recognized burst of speech), the bars lie flat in silence and stop moving when the
+  hold ends.
   `deslopGuards.test.ts` holds the loop allowlist, `useNativeDriver: false` and blur.
 
 ### Inputs
@@ -629,7 +626,8 @@ subtitle.
   theme names).
 - No em dashes in copy: use a comma, a colon, parentheses or two sentences. The dash survives only
   as a value placeholder (an empty pace, the "not logged" mark in a legend).
-- No exclamation marks except a genuine celebration (a goal achieved). Confirmations read flat
+- No exclamation marks except a genuine celebration (a goal achieved) and the one "Voice commands
+  are here!" headline of the 2.18.15 What's new tour, which the owner asked for. Confirmations read flat
   ("Meal saved."), and the UI makes no marketing claims ("2M+ items").
 - Sparkles means AI. It marks an AI affordance (already gated on `isAiConfigured`) and nothing
   else: automatic targets use a trend icon, What's new a megaphone.

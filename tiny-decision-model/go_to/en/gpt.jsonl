@@ -1,0 +1,2000 @@
+{"tool":"go_to","batch":1,"text":"Take me back to the home screen."}
+{"tool":"go_to","batch":1,"text":"Open my food diary."}
+{"tool":"go_to","batch":1,"text":"Let me see my workout routines."}
+{"tool":"go_to","batch":1,"text":"Go to my profile."}
+{"tool":"go_to","batch":1,"text":"I want to look at my progress."}
+{"tool":"go_to","batch":1,"text":"Show me my cycle tracker."}
+{"tool":"go_to","batch":1,"text":"Bring up the weekly check-in."}
+{"tool":"go_to","batch":1,"text":"Where are my saved notes?"}
+{"tool":"go_to","batch":1,"text":"Open up the settings."}
+{"tool":"go_to","batch":1,"text":"Take me to the coach screen."}
+{"tool":"go_to","batch":1,"text":"Let's go back to the dashboard."}
+{"tool":"go_to","batch":1,"text":"Can I see my nutrition diary?"}
+{"tool":"go_to","batch":1,"text":"Pull up my list of workouts."}
+{"tool":"go_to","batch":1,"text":"I'd like to view my personal profile."}
+{"tool":"go_to","batch":1,"text":"Show the progress page."}
+{"tool":"go_to","batch":1,"text":"Where's the period tracking section?"}
+{"tool":"go_to","batch":1,"text":"Let me check my weekly review."}
+{"tool":"go_to","batch":1,"text":"I'd like to read my notes."}
+{"tool":"go_to","batch":1,"text":"Get me to the app preferences."}
+{"tool":"go_to","batch":1,"text":"Bring up the AI coach."}
+{"tool":"go_to","batch":1,"text":"Return to the main page."}
+{"tool":"go_to","batch":1,"text":"Show what I've logged in my food journal."}
+{"tool":"go_to","batch":1,"text":"Where can I see my training routines?"}
+{"tool":"go_to","batch":1,"text":"Switch over to my profile page."}
+{"tool":"go_to","batch":1,"text":"Can you bring up my progress charts?"}
+{"tool":"go_to","batch":1,"text":"I need to access my menstrual cycle calendar."}
+{"tool":"go_to","batch":1,"text":"Open the weekly review section."}
+{"tool":"go_to","batch":1,"text":"Pull up the notes I've written."}
+{"tool":"go_to","batch":1,"text":"Let me into the settings menu."}
+{"tool":"go_to","batch":1,"text":"I'd like to access the coaching area."}
+{"tool":"go_to","batch":1,"text":"Can we return to the main dashboard?"}
+{"tool":"go_to","batch":1,"text":"Take me over to the meals section."}
+{"tool":"go_to","batch":1,"text":"Display my workout library."}
+{"tool":"go_to","batch":1,"text":"Show the page with my personal information."}
+{"tool":"go_to","batch":1,"text":"Let me look through my progress graphs."}
+{"tool":"go_to","batch":1,"text":"Go into the period tracker."}
+{"tool":"go_to","batch":1,"text":"I want to complete my weekly check-in screen."}
+{"tool":"go_to","batch":1,"text":"Open my notebook in the app."}
+{"tool":"go_to","batch":1,"text":"Where is the settings page?"}
+{"tool":"go_to","batch":1,"text":"Switch to the coach tab."}
+{"tool":"go_to","batch":1,"text":"Show me the app's main screen."}
+{"tool":"go_to","batch":1,"text":"I'd like to look at my meal history."}
+{"tool":"go_to","batch":1,"text":"Navigate to the workout section."}
+{"tool":"go_to","batch":1,"text":"I need to see my account profile."}
+{"tool":"go_to","batch":1,"text":"Take me to the graphs that track my progress."}
+{"tool":"go_to","batch":1,"text":"Let's look at my cycle history."}
+{"tool":"go_to","batch":1,"text":"Where do I find the weekly review?"}
+{"tool":"go_to","batch":1,"text":"Can I access my personal notes?"}
+{"tool":"go_to","batch":1,"text":"Show the app configuration page."}
+{"tool":"go_to","batch":1,"text":"Let me see the coach interface."}
+{"tool":"go_to","batch":1,"text":"I want to return to the homepage."}
+{"tool":"go_to","batch":1,"text":"Bring up the record of my meals."}
+{"tool":"go_to","batch":1,"text":"Take me where all my training plans are listed."}
+{"tool":"go_to","batch":1,"text":"Open the screen with my user details."}
+{"tool":"go_to","batch":1,"text":"I'd like to check how my progress looks on the charts."}
+{"tool":"go_to","batch":1,"text":"Can we open the menstrual tracking page?"}
+{"tool":"go_to","batch":1,"text":"Send me to my weekly assessment."}
+{"tool":"go_to","batch":1,"text":"I need the page where I keep my notes."}
+{"tool":"go_to","batch":1,"text":"Bring up the general settings."}
+{"tool":"go_to","batch":1,"text":"Where do I access the virtual coach?"}
+{"tool":"go_to","batch":1,"text":"Go straight to the home tab."}
+{"tool":"go_to","batch":1,"text":"Let me browse my food entries."}
+{"tool":"go_to","batch":1,"text":"Can you display my saved exercise routines?"}
+{"tool":"go_to","batch":1,"text":"Where can I view my own profile?"}
+{"tool":"go_to","batch":1,"text":"Open the page that shows my fitness trends."}
+{"tool":"go_to","batch":1,"text":"Show my period tracking calendar."}
+{"tool":"go_to","batch":1,"text":"Let's head over to the weekly reflection."}
+{"tool":"go_to","batch":1,"text":"Take me to my written reminders."}
+{"tool":"go_to","batch":1,"text":"I'd like to access the preferences menu."}
+{"tool":"go_to","batch":1,"text":"Open a chat with the fitness coach."}
+{"tool":"go_to","batch":1,"text":"Get me back to the main overview."}
+{"tool":"go_to","batch":1,"text":"Can we look at my food log?"}
+{"tool":"go_to","batch":1,"text":"I want to browse my workout plans."}
+{"tool":"go_to","batch":1,"text":"Bring up my personal account page."}
+{"tool":"go_to","batch":1,"text":"Let me see the history of my body measurements."}
+{"tool":"go_to","batch":1,"text":"Take me into the menstrual cycle section."}
+{"tool":"go_to","batch":1,"text":"Show the screen for checking in each week."}
+{"tool":"go_to","batch":1,"text":"Where did I save my notes?"}
+{"tool":"go_to","batch":1,"text":"Switch to the settings tab."}
+{"tool":"go_to","batch":1,"text":"I need to get to the coaching screen."}
+{"tool":"go_to","batch":1,"text":"Back to the app dashboard, please."}
+{"tool":"go_to","batch":1,"text":"Display my daily eating log."}
+{"tool":"go_to","batch":1,"text":"Open the page with my exercise programs."}
+{"tool":"go_to","batch":1,"text":"Let me view the details on my profile."}
+{"tool":"go_to","batch":1,"text":"Where are my weight progress graphs?"}
+{"tool":"go_to","batch":1,"text":"I'd like to view my menstrual cycle records."}
+{"tool":"go_to","batch":1,"text":"Can I get to the weekly summary screen?"}
+{"tool":"go_to","batch":1,"text":"Show everything in my notes section."}
+{"tool":"go_to","batch":1,"text":"Take me where I can change the app preferences."}
+{"tool":"go_to","batch":1,"text":"Launch the coaching interface."}
+{"tool":"go_to","batch":1,"text":"Let me see the main overview again."}
+{"tool":"go_to","batch":1,"text":"Navigate to my nutrition log."}
+{"tool":"go_to","batch":1,"text":"Where's the list of training programs I've saved?"}
+{"tool":"go_to","batch":1,"text":"Can you open my user profile?"}
+{"tool":"go_to","batch":1,"text":"I want to view my progress over time."}
+{"tool":"go_to","batch":1,"text":"Bring up my period history."}
+{"tool":"go_to","batch":1,"text":"I'd like to get to my weekly check-in page."}
+{"tool":"go_to","batch":1,"text":"Go into the notes tab."}
+{"tool":"go_to","batch":1,"text":"Open the menu for configuring the app."}
+{"tool":"go_to","batch":1,"text":"Show the conversation screen for the AI coach."}
+{"tool":"go_to","batch":1,"text":"Could you take me back home in the app?"}
+{"tool":"go_to","batch":1,"text":"I need to review the entries in my food diary."}
+{"tool":"go_to","batch":1,"text":"Bring up the workouts tab."}
+{"tool":"go_to","batch":1,"text":"Take me to the page about my account."}
+{"tool":"go_to","batch":1,"text":"Show how my weight has changed on the progress chart."}
+{"tool":"go_to","batch":1,"text":"Open my cycle tracking tab."}
+{"tool":"go_to","batch":1,"text":"Let's visit the weekly check-in section."}
+{"tool":"go_to","batch":1,"text":"I'd like to revisit my old notes."}
+{"tool":"go_to","batch":1,"text":"Can I see the available app settings?"}
+{"tool":"go_to","batch":1,"text":"Go directly to the virtual trainer chat."}
+{"tool":"go_to","batch":1,"text":"Switch back to the main screen."}
+{"tool":"go_to","batch":1,"text":"Where's my diary of everything I've eaten?"}
+{"tool":"go_to","batch":1,"text":"Let me browse the workouts I have available."}
+{"tool":"go_to","batch":1,"text":"I'd like to check the information on my profile."}
+{"tool":"go_to","batch":1,"text":"Pull up the charts of my fitness progress."}
+{"tool":"go_to","batch":1,"text":"I want to look at my period calendar."}
+{"tool":"go_to","batch":1,"text":"Bring the weekly review page up on the screen."}
+{"tool":"go_to","batch":1,"text":"Can you find the section with my saved notes?"}
+{"tool":"go_to","batch":1,"text":"I need to get into the app settings."}
+{"tool":"go_to","batch":1,"text":"Take me over to the digital coach."}
+{"tool":"go_to","batch":1,"text":"Put the home page back on screen."}
+{"tool":"go_to","batch":1,"text":"Open the page where my meals are recorded."}
+{"tool":"go_to","batch":1,"text":"I'd like to view the workouts I've put together."}
+{"tool":"go_to","batch":1,"text":"Get my profile page on the screen."}
+{"tool":"go_to","batch":1,"text":"Navigate to my fitness statistics."}
+{"tool":"go_to","batch":1,"text":"Where's the calendar for tracking my cycle?"}
+{"tool":"go_to","batch":1,"text":"Let me access the weekly check-in form."}
+{"tool":"go_to","batch":1,"text":"Bring up my collection of notes."}
+{"tool":"go_to","batch":1,"text":"Go over to the preferences section."}
+{"tool":"go_to","batch":1,"text":"Can we switch over to the coach?"}
+{"tool":"go_to","batch":1,"text":"I need to get back to the home dashboard."}
+{"tool":"go_to","batch":1,"text":"Take me to my list of logged foods."}
+{"tool":"go_to","batch":1,"text":"Show the training plans available in my account."}
+{"tool":"go_to","batch":1,"text":"Open my personal details screen."}
+{"tool":"go_to","batch":1,"text":"Can I look at my long-term progress graphs?"}
+{"tool":"go_to","batch":1,"text":"Let me see the records in my cycle tracker."}
+{"tool":"go_to","batch":1,"text":"Where's the screen for reviewing my week?"}
+{"tool":"go_to","batch":1,"text":"I want to look through the things I've noted down."}
+{"tool":"go_to","batch":1,"text":"Show me where the app options are."}
+{"tool":"go_to","batch":1,"text":"Bring up the virtual coaching page."}
+{"tool":"go_to","batch":1,"text":"I'd rather go back to the main dashboard."}
+{"tool":"go_to","batch":1,"text":"Pull up my nutrition journal."}
+{"tool":"go_to","batch":1,"text":"Get me to the list of exercise routines."}
+{"tool":"go_to","batch":1,"text":"Where's the page with my account details?"}
+{"tool":"go_to","batch":1,"text":"Open my historical weight charts."}
+{"tool":"go_to","batch":1,"text":"Navigate to the menstrual calendar."}
+{"tool":"go_to","batch":1,"text":"I need the screen for my weekly review."}
+{"tool":"go_to","batch":1,"text":"Show the notes I've kept in this app."}
+{"tool":"go_to","batch":1,"text":"Can we go into the configuration menu?"}
+{"tool":"go_to","batch":1,"text":"I'd like to open the coach's chat window."}
+{"tool":"go_to","batch":1,"text":"Let's return to the app's starting page."}
+{"tool":"go_to","batch":1,"text":"I want to see the foods recorded in my diary."}
+{"tool":"go_to","batch":1,"text":"Take me to the screen that lists my workouts."}
+{"tool":"go_to","batch":1,"text":"Display my account information page."}
+{"tool":"go_to","batch":1,"text":"I'd like to browse my progress history."}
+{"tool":"go_to","batch":1,"text":"Get me to the period tracking page."}
+{"tool":"go_to","batch":1,"text":"Can you navigate to the weekly check-in?"}
+{"tool":"go_to","batch":1,"text":"Open up my list of personal notes."}
+{"tool":"go_to","batch":1,"text":"Where can I access the app preferences?"}
+{"tool":"go_to","batch":1,"text":"Let me into the AI trainer section."}
+{"tool":"go_to","batch":1,"text":"Home screen again, please."}
+{"tool":"go_to","batch":1,"text":"Could you display my meal diary?"}
+{"tool":"go_to","batch":1,"text":"I'd rather look at my workout collection."}
+{"tool":"go_to","batch":1,"text":"Go over to my personal profile."}
+{"tool":"go_to","batch":1,"text":"Show the screen with my progress statistics."}
+{"tool":"go_to","batch":1,"text":"Take me where my menstrual cycle is tracked."}
+{"tool":"go_to","batch":1,"text":"I'd like to look at my weekly check-in."}
+{"tool":"go_to","batch":1,"text":"Where are all the notes I wrote before?"}
+{"tool":"go_to","batch":1,"text":"Let me access the settings panel."}
+{"tool":"go_to","batch":1,"text":"Open the section for chatting with my coach."}
+{"tool":"go_to","batch":1,"text":"Can I return to the home view?"}
+{"tool":"go_to","batch":1,"text":"Switch over to the food tracking screen."}
+{"tool":"go_to","batch":1,"text":"Show my saved strength training routines."}
+{"tool":"go_to","batch":1,"text":"Let's go into my user profile."}
+{"tool":"go_to","batch":1,"text":"Take me where I can see my improvement over time."}
+{"tool":"go_to","batch":1,"text":"Could you open the cycle tracking feature?"}
+{"tool":"go_to","batch":1,"text":"Display the weekly review interface."}
+{"tool":"go_to","batch":1,"text":"Get me to the screen with my written notes."}
+{"tool":"go_to","batch":1,"text":"I'd like to look through the app settings."}
+{"tool":"go_to","batch":1,"text":"Where's the fitness coaching chat?"}
+{"tool":"go_to","batch":1,"text":"Bring me back to the main landing screen."}
+{"tool":"go_to","batch":1,"text":"Let's have a look at my nutrition records."}
+{"tool":"go_to","batch":1,"text":"Open up the list of workout routines."}
+{"tool":"go_to","batch":1,"text":"Take me into my account profile section."}
+{"tool":"go_to","batch":1,"text":"I need to see the charts of my body measurements."}
+{"tool":"go_to","batch":1,"text":"Pull up the menstrual tracking screen."}
+{"tool":"go_to","batch":1,"text":"Go to the page for my end-of-week check-in."}
+{"tool":"go_to","batch":1,"text":"Let me read what I've written in my notes."}
+{"tool":"go_to","batch":1,"text":"Can you get me to the app options menu?"}
+{"tool":"go_to","batch":1,"text":"Show the AI assistant's chat page."}
+{"tool":"go_to","batch":1,"text":"I'd like to see the main app overview."}
+{"tool":"go_to","batch":1,"text":"Get me back into my food journal."}
+{"tool":"go_to","batch":1,"text":"Can I browse the training routines on my account?"}
+{"tool":"go_to","batch":1,"text":"Navigate to the page with my personal details."}
+{"tool":"go_to","batch":1,"text":"Bring up the graphs that show my results so far."}
+{"tool":"go_to","batch":1,"text":"Show the section where my periods are tracked."}
+{"tool":"go_to","batch":1,"text":"Take me through to the weekly review screen."}
+{"tool":"go_to","batch":1,"text":"Switch over to the notebook section."}
+{"tool":"go_to","batch":1,"text":"Open the screen with all the configurable options."}
+{"tool":"go_to","batch":1,"text":"I'd like the AI coaching screen on my display."}
+{"tool":"go_to","batch":2,"text":"Yo, back to home real quick."}
+{"tool":"go_to","batch":2,"text":"Hit the home tab for me."}
+{"tool":"go_to","batch":2,"text":"Let's head back to the main screen."}
+{"tool":"go_to","batch":2,"text":"Throw the dashboard back up."}
+{"tool":"go_to","batch":2,"text":"Get me outta here and back home."}
+{"tool":"go_to","batch":2,"text":"Lemme see the home screen."}
+{"tool":"go_to","batch":2,"text":"Jump back to the dashboard."}
+{"tool":"go_to","batch":2,"text":"I'm tryna get back to the main page."}
+{"tool":"go_to","batch":2,"text":"Can we bounce back to home?"}
+{"tool":"go_to","batch":2,"text":"Just put me on the home tab."}
+{"tool":"go_to","batch":2,"text":"Alright, back to the main menu."}
+{"tool":"go_to","batch":2,"text":"Pop open the home page."}
+{"tool":"go_to","batch":2,"text":"Gimme the main dashboard."}
+{"tool":"go_to","batch":2,"text":"Mind taking me back to home?"}
+{"tool":"go_to","batch":2,"text":"Nah, go back to the home screen."}
+{"tool":"go_to","batch":2,"text":"I wanna get back to the main view."}
+{"tool":"go_to","batch":2,"text":"Home tab, thanks dude."}
+{"tool":"go_to","batch":2,"text":"Shoot me back to the dashboard."}
+{"tool":"go_to","batch":2,"text":"Hook me up with the home screen."}
+{"tool":"go_to","batch":2,"text":"Let's just chill on the main page."}
+{"tool":"go_to","batch":2,"text":"Lemme check my food log real quick."}
+{"tool":"go_to","batch":2,"text":"Pull up my grub diary."}
+{"tool":"go_to","batch":2,"text":"Yo, where's my food tracker?"}
+{"tool":"go_to","batch":2,"text":"I wanna see what I've been eating."}
+{"tool":"go_to","batch":2,"text":"Pop into the nutrition tab."}
+{"tool":"go_to","batch":2,"text":"Can I peek at my meal log?"}
+{"tool":"go_to","batch":2,"text":"Hit up the food diary."}
+{"tool":"go_to","batch":2,"text":"Gimme a look at my food history."}
+{"tool":"go_to","batch":2,"text":"Take me to all the stuff I've eaten today."}
+{"tool":"go_to","batch":2,"text":"Let's check out the food journal."}
+{"tool":"go_to","batch":2,"text":"Get my meals up on screen."}
+{"tool":"go_to","batch":2,"text":"Switch me over to the eats section."}
+{"tool":"go_to","batch":2,"text":"I gotta look through my food entries."}
+{"tool":"go_to","batch":2,"text":"Bring up that calorie diary."}
+{"tool":"go_to","batch":2,"text":"Where'd my food log go?"}
+{"tool":"go_to","batch":2,"text":"Open the food tab for a sec."}
+{"tool":"go_to","batch":2,"text":"Jump into my eating history."}
+{"tool":"go_to","batch":2,"text":"Alright, let's see the meal tracker."}
+{"tool":"go_to","batch":2,"text":"Slide over to my nutrition diary."}
+{"tool":"go_to","batch":2,"text":"Food journal, if you don't mind."}
+{"tool":"go_to","batch":2,"text":"Lemme browse my lifting routines."}
+{"tool":"go_to","batch":2,"text":"Where's all my gym programming?"}
+{"tool":"go_to","batch":2,"text":"Pull up my training split."}
+{"tool":"go_to","batch":2,"text":"I wanna look at my gym plans."}
+{"tool":"go_to","batch":2,"text":"Hit the workouts tab, bro."}
+{"tool":"go_to","batch":2,"text":"Get my lifting plans on the screen."}
+{"tool":"go_to","batch":2,"text":"Can we check out my saved routines?"}
+{"tool":"go_to","batch":2,"text":"Show me what workouts I've got saved."}
+{"tool":"go_to","batch":2,"text":"Pop open my training library."}
+{"tool":"go_to","batch":2,"text":"Let's see my collection of gym routines."}
+{"tool":"go_to","batch":2,"text":"Gimme a look at my workout lineup."}
+{"tool":"go_to","batch":2,"text":"Yo, take me to my lifting programs."}
+{"tool":"go_to","batch":2,"text":"I gotta check my workout list."}
+{"tool":"go_to","batch":2,"text":"Switch me to the gym routines page."}
+{"tool":"go_to","batch":2,"text":"Bring up all my saved splits."}
+{"tool":"go_to","batch":2,"text":"Where do I see my lifting schedule?"}
+{"tool":"go_to","batch":2,"text":"Open up my workout collection real quick."}
+{"tool":"go_to","batch":2,"text":"Jump over to the training tab."}
+{"tool":"go_to","batch":2,"text":"I just wanna browse the workouts page."}
+{"tool":"go_to","batch":2,"text":"Throw my exercise routines up there."}
+{"tool":"go_to","batch":2,"text":"Hey, pull up my profile."}
+{"tool":"go_to","batch":2,"text":"Lemme check out my account info."}
+{"tool":"go_to","batch":2,"text":"I wanna see my own profile page."}
+{"tool":"go_to","batch":2,"text":"Where's the page with all my personal stuff?"}
+{"tool":"go_to","batch":2,"text":"Pop into my user profile."}
+{"tool":"go_to","batch":2,"text":"Get me on my account page."}
+{"tool":"go_to","batch":2,"text":"Hit my profile tab."}
+{"tool":"go_to","batch":2,"text":"Can I get a look at my profile info?"}
+{"tool":"go_to","batch":2,"text":"Take me over to my user page."}
+{"tool":"go_to","batch":2,"text":"Bring my profile back up."}
+{"tool":"go_to","batch":2,"text":"Just show me my account details."}
+{"tool":"go_to","batch":2,"text":"Alrighty, let's see my profile."}
+{"tool":"go_to","batch":2,"text":"Flip over to my personal info page."}
+{"tool":"go_to","batch":2,"text":"I gotta look at my user details."}
+{"tool":"go_to","batch":2,"text":"Open the profile thingy."}
+{"tool":"go_to","batch":2,"text":"Mind bringing up my account profile?"}
+{"tool":"go_to","batch":2,"text":"Yo, where's my personal profile at?"}
+{"tool":"go_to","batch":2,"text":"Jump into the profile section for me."}
+{"tool":"go_to","batch":2,"text":"Put my user info on screen."}
+{"tool":"go_to","batch":2,"text":"Let's check the stuff on my profile."}
+{"tool":"go_to","batch":2,"text":"Lemme see those gains on the graphs."}
+{"tool":"go_to","batch":2,"text":"Pull up my progress stats, dude."}
+{"tool":"go_to","batch":2,"text":"I wanna check out my weight trend."}
+{"tool":"go_to","batch":2,"text":"Where's that screen with all my progress charts?"}
+{"tool":"go_to","batch":2,"text":"Hit the progress tab for a sec."}
+{"tool":"go_to","batch":2,"text":"Show me the graphs from my bulk."}
+{"tool":"go_to","batch":2,"text":"Get my progress numbers up there."}
+{"tool":"go_to","batch":2,"text":"Let's take a peek at my fitness stats."}
+{"tool":"go_to","batch":2,"text":"Can I check out my progress page?"}
+{"tool":"go_to","batch":2,"text":"Gimme a look at my weight history."}
+{"tool":"go_to","batch":2,"text":"Pop open those body measurement charts."}
+{"tool":"go_to","batch":2,"text":"Yo, I wanna see my gains over time."}
+{"tool":"go_to","batch":2,"text":"Bring up the charts from my cut."}
+{"tool":"go_to","batch":2,"text":"I'm tryna see my progress graphs."}
+{"tool":"go_to","batch":2,"text":"Switch me over to the stats page."}
+{"tool":"go_to","batch":2,"text":"Open up that progress tracker again."}
+{"tool":"go_to","batch":2,"text":"Take me to my weight trend graph."}
+{"tool":"go_to","batch":2,"text":"Alright, show my progress history."}
+{"tool":"go_to","batch":2,"text":"Where can I pull up my measurement trends?"}
+{"tool":"go_to","batch":2,"text":"Throw my fitness charts on the screen."}
+{"tool":"go_to","batch":2,"text":"Lemme look at my period tracker."}
+{"tool":"go_to","batch":2,"text":"Pull up that time of the month calendar."}
+{"tool":"go_to","batch":2,"text":"I wanna check my cycle page."}
+{"tool":"go_to","batch":2,"text":"Where's the period tab at?"}
+{"tool":"go_to","batch":2,"text":"Pop into the cycle tracker for me."}
+{"tool":"go_to","batch":2,"text":"Get my period calendar up real quick."}
+{"tool":"go_to","batch":2,"text":"Can we peek at my cycle records?"}
+{"tool":"go_to","batch":2,"text":"Show me my monthly cycle page."}
+{"tool":"go_to","batch":2,"text":"Hit the menstrual tracker."}
+{"tool":"go_to","batch":2,"text":"Let's check out my period history."}
+{"tool":"go_to","batch":2,"text":"Gimme a look at my cycle calendar."}
+{"tool":"go_to","batch":2,"text":"Switch me to the period tracking tab."}
+{"tool":"go_to","batch":2,"text":"I gotta get into my cycle tracker."}
+{"tool":"go_to","batch":2,"text":"Bring up the page with my past periods."}
+{"tool":"go_to","batch":2,"text":"Hey, where'd the menstrual tracker go?"}
+{"tool":"go_to","batch":2,"text":"Open my period log for a sec."}
+{"tool":"go_to","batch":2,"text":"Jump over to the cycle tracking screen."}
+{"tool":"go_to","batch":2,"text":"Take me to that monthly cycle thing."}
+{"tool":"go_to","batch":2,"text":"Put my period tracking page on screen."}
+{"tool":"go_to","batch":2,"text":"Alrighty, let's look at my menstrual calendar."}
+{"tool":"go_to","batch":2,"text":"Yo, pull up my check-in for the week."}
+{"tool":"go_to","batch":2,"text":"Lemme get into the weekly recap."}
+{"tool":"go_to","batch":2,"text":"I wanna see my week in review."}
+{"tool":"go_to","batch":2,"text":"Where's that weekly check-in thing?"}
+{"tool":"go_to","batch":2,"text":"Hit the weekly review tab."}
+{"tool":"go_to","batch":2,"text":"Get me onto the weekly recap page."}
+{"tool":"go_to","batch":2,"text":"Can we check out the weekly summary?"}
+{"tool":"go_to","batch":2,"text":"Pop open my weekly check-in form."}
+{"tool":"go_to","batch":2,"text":"Let's jump into the end-of-week review."}
+{"tool":"go_to","batch":2,"text":"Gimme a look at my weekly recap."}
+{"tool":"go_to","batch":2,"text":"Take me over to the check-in tab."}
+{"tool":"go_to","batch":2,"text":"I gotta find my weekly review page."}
+{"tool":"go_to","batch":2,"text":"Switch over to that weekly wrap-up screen."}
+{"tool":"go_to","batch":2,"text":"Bring up the page where I check in every week."}
+{"tool":"go_to","batch":2,"text":"Hey, where do I get to my week-end review?"}
+{"tool":"go_to","batch":2,"text":"Open the weekly report thingy."}
+{"tool":"go_to","batch":2,"text":"Send me over to the weekly check-in page."}
+{"tool":"go_to","batch":2,"text":"Just show me the weekly review tab."}
+{"tool":"go_to","batch":2,"text":"Alright, let's get that weekly check-in screen up."}
+{"tool":"go_to","batch":2,"text":"Weekly recap page, please and thanks."}
+{"tool":"go_to","batch":2,"text":"Lemme look at my gym notes."}
+{"tool":"go_to","batch":2,"text":"Pull up all that stuff I wrote down."}
+{"tool":"go_to","batch":2,"text":"I wanna read my old training notes."}
+{"tool":"go_to","batch":2,"text":"Where's my little notebook in here?"}
+{"tool":"go_to","batch":2,"text":"Hit the notes tab real quick."}
+{"tool":"go_to","batch":2,"text":"Get my saved memos on screen."}
+{"tool":"go_to","batch":2,"text":"Can I peek at the notes section?"}
+{"tool":"go_to","batch":2,"text":"Pop open my personal notebook."}
+{"tool":"go_to","batch":2,"text":"Let's look through my saved notes."}
+{"tool":"go_to","batch":2,"text":"Gimme a look at the stuff I've jotted down."}
+{"tool":"go_to","batch":2,"text":"Yo, take me to my notes page."}
+{"tool":"go_to","batch":2,"text":"I gotta check something in my notes."}
+{"tool":"go_to","batch":2,"text":"Switch me over to my notebook."}
+{"tool":"go_to","batch":2,"text":"Bring up my little training memos."}
+{"tool":"go_to","batch":2,"text":"Hey, where's all the stuff I made notes about?"}
+{"tool":"go_to","batch":2,"text":"Open my notes list again."}
+{"tool":"go_to","batch":2,"text":"Jump into my written reminders."}
+{"tool":"go_to","batch":2,"text":"Show me the notes I've got stashed in here."}
+{"tool":"go_to","batch":2,"text":"Alright, get my notebook up there."}
+{"tool":"go_to","batch":2,"text":"Wanna pull up my old notes for me?"}
+{"tool":"go_to","batch":2,"text":"Lemme get into the settings."}
+{"tool":"go_to","batch":2,"text":"Pull up the options menu, dude."}
+{"tool":"go_to","batch":2,"text":"I wanna mess around with the app preferences."}
+{"tool":"go_to","batch":2,"text":"Where's that little settings gear?"}
+{"tool":"go_to","batch":2,"text":"Hit the settings button for me."}
+{"tool":"go_to","batch":2,"text":"Get me over to the app options."}
+{"tool":"go_to","batch":2,"text":"Can we pop into settings?"}
+{"tool":"go_to","batch":2,"text":"Show me all the settings I've got."}
+{"tool":"go_to","batch":2,"text":"Let's check out the configuration stuff."}
+{"tool":"go_to","batch":2,"text":"Gimme the app's preferences screen."}
+{"tool":"go_to","batch":2,"text":"Yo, open the settings panel."}
+{"tool":"go_to","batch":2,"text":"I gotta tweak something in settings."}
+{"tool":"go_to","batch":2,"text":"Switch me to the options page."}
+{"tool":"go_to","batch":2,"text":"Bring up the menu where I can customize things."}
+{"tool":"go_to","batch":2,"text":"Hey, how do I get to the settings tab?"}
+{"tool":"go_to","batch":2,"text":"Pop the app preferences back open."}
+{"tool":"go_to","batch":2,"text":"Jump over to the app controls."}
+{"tool":"go_to","batch":2,"text":"Just take me to the settings menu."}
+{"tool":"go_to","batch":2,"text":"Alrighty, open those app options."}
+{"tool":"go_to","batch":2,"text":"Settings screen, thanks a bunch."}
+{"tool":"go_to","batch":2,"text":"Yo, get the coach chat up."}
+{"tool":"go_to","batch":2,"text":"Lemme into the coach's corner."}
+{"tool":"go_to","batch":2,"text":"I wanna hop into the AI coach chat."}
+{"tool":"go_to","batch":2,"text":"Where's my virtual trainer at?"}
+{"tool":"go_to","batch":2,"text":"Hit the coaching tab."}
+{"tool":"go_to","batch":2,"text":"Pull up the chat with my gym coach."}
+{"tool":"go_to","batch":2,"text":"Can we jump into the coach section?"}
+{"tool":"go_to","batch":2,"text":"Pop open the AI trainer chat."}
+{"tool":"go_to","batch":2,"text":"Let's head to the coach page."}
+{"tool":"go_to","batch":2,"text":"Gimme the fitness coach screen."}
+{"tool":"go_to","batch":2,"text":"Take me to my AI gym buddy's chat."}
+{"tool":"go_to","batch":2,"text":"I gotta get to the virtual coach tab."}
+{"tool":"go_to","batch":2,"text":"Switch me over to the coaching page."}
+{"tool":"go_to","batch":2,"text":"Bring up that chatbot for fitness stuff."}
+{"tool":"go_to","batch":2,"text":"Hey, where's the AI coaching thing?"}
+{"tool":"go_to","batch":2,"text":"Open up the trainer's chat real quick."}
+{"tool":"go_to","batch":2,"text":"Put me on the coach screen."}
+{"tool":"go_to","batch":2,"text":"Send me straight to the coach chat."}
+{"tool":"go_to","batch":2,"text":"Alright, get that virtual trainer page open."}
+{"tool":"go_to","batch":2,"text":"Coach tab, my dude."}
+{"tool":"go_to","batch":3,"text":"Cheers, could you get me back to the home page?"}
+{"tool":"go_to","batch":3,"text":"Right then, back to the main screen."}
+{"tool":"go_to","batch":3,"text":"Just chuck me back onto the dashboard."}
+{"tool":"go_to","batch":3,"text":"Take us back to the home tab, would you?"}
+{"tool":"go_to","batch":3,"text":"Can you bring me back to the front page, please?"}
+{"tool":"go_to","batch":3,"text":"Home screen will do nicely."}
+{"tool":"go_to","batch":3,"text":"Pop me back on the main page, mate."}
+{"tool":"go_to","batch":3,"text":"I reckon I'll go back to the dashboard."}
+{"tool":"go_to","batch":3,"text":"Could you put the home screen up again?"}
+{"tool":"go_to","batch":3,"text":"Back to the beginning of the app, thanks."}
+{"tool":"go_to","batch":3,"text":"Will you open the main page for me once?"}
+{"tool":"go_to","batch":3,"text":"Ah sure, take me back to the dashboard."}
+{"tool":"go_to","batch":3,"text":"Kindly show the home page only."}
+{"tool":"go_to","batch":3,"text":"Let's head back to the front screen, hey."}
+{"tool":"go_to","batch":3,"text":"Put us on the home screen again."}
+{"tool":"go_to","batch":3,"text":"Could I get back to the main dashboard now?"}
+{"tool":"go_to","batch":3,"text":"Grand, back to the home page so."}
+{"tool":"go_to","batch":3,"text":"Just open the main app screen, ta."}
+{"tool":"go_to","batch":3,"text":"I'm after the home view, please."}
+{"tool":"go_to","batch":3,"text":"No worries, back to the dashboard we go."}
+{"tool":"go_to","batch":3,"text":"Can I have a look at my food diary, mate?"}
+{"tool":"go_to","batch":3,"text":"Bring up the diary with all my brekkies and lunches."}
+{"tool":"go_to","batch":3,"text":"Whereabouts is the food logging page?"}
+{"tool":"go_to","batch":3,"text":"I'd like a wee look at my meal journal."}
+{"tool":"go_to","batch":3,"text":"Show us what's in the food diary today."}
+{"tool":"go_to","batch":3,"text":"Open the page where I track my tucker."}
+{"tool":"go_to","batch":3,"text":"Let me see what I've recorded for tea in the diary."}
+{"tool":"go_to","batch":3,"text":"Could you pop my food history up?"}
+{"tool":"go_to","batch":3,"text":"Take me to the diary with my meals and snacks in it."}
+{"tool":"go_to","batch":3,"text":"I'm looking for the food records, hey."}
+{"tool":"go_to","batch":3,"text":"Just bring up my nutrition diary, ta."}
+{"tool":"go_to","batch":3,"text":"Will you show me my food entries once?"}
+{"tool":"go_to","batch":3,"text":"Let's have a squiz at the food log."}
+{"tool":"go_to","batch":3,"text":"Can you open the page with my food intake records?"}
+{"tool":"go_to","batch":3,"text":"I'd like to see my breakfast entries in the food diary."}
+{"tool":"go_to","batch":3,"text":"Food diary next, cheers."}
+{"tool":"go_to","batch":3,"text":"Get us onto the page where all the meals are recorded."}
+{"tool":"go_to","batch":3,"text":"Take me into the diet diary, please."}
+{"tool":"go_to","batch":3,"text":"Where's the bit with all my logged meals?"}
+{"tool":"go_to","batch":3,"text":"Righto, let's see the food tracking page."}
+{"tool":"go_to","batch":3,"text":"Can I have a gander at my gym routines?"}
+{"tool":"go_to","batch":3,"text":"Show us the training programmes I've saved."}
+{"tool":"go_to","batch":3,"text":"Whereabouts are my exercise sessions listed?"}
+{"tool":"go_to","batch":3,"text":"I'd like a look at the weights programmes."}
+{"tool":"go_to","batch":3,"text":"Pop me into the workout bit, mate."}
+{"tool":"go_to","batch":3,"text":"Bring up my strength training programmes, cheers."}
+{"tool":"go_to","batch":3,"text":"Let me have a squiz at my gym plans."}
+{"tool":"go_to","batch":3,"text":"Could you show my exercise routine list once?"}
+{"tool":"go_to","batch":3,"text":"I'm after the page with my gym sessions."}
+{"tool":"go_to","batch":3,"text":"Take us over to the training programmes."}
+{"tool":"go_to","batch":3,"text":"Where are the routines for my weights sessions?"}
+{"tool":"go_to","batch":3,"text":"Open the gym workouts section, would you?"}
+{"tool":"go_to","batch":3,"text":"Just put my saved training plans up, ta."}
+{"tool":"go_to","batch":3,"text":"Right then, let's look at the exercise programmes."}
+{"tool":"go_to","batch":3,"text":"Will you take me into the workouts section now?"}
+{"tool":"go_to","batch":3,"text":"Can we have a wee look at the training library?"}
+{"tool":"go_to","batch":3,"text":"Get me onto the gym programme page, hey."}
+{"tool":"go_to","batch":3,"text":"I'd fancy a look through my saved workouts."}
+{"tool":"go_to","batch":3,"text":"Please show the workout schedules which I have saved."}
+{"tool":"go_to","batch":3,"text":"Training routines next, if that's alright."}
+{"tool":"go_to","batch":3,"text":"Could I have a look at my profile, please?"}
+{"tool":"go_to","batch":3,"text":"Show us my personal particulars."}
+{"tool":"go_to","batch":3,"text":"Whereabouts is my account page?"}
+{"tool":"go_to","batch":3,"text":"Just pop my profile up there, mate."}
+{"tool":"go_to","batch":3,"text":"I'd like a wee look at my account details."}
+{"tool":"go_to","batch":3,"text":"Take us into the personal profile bit."}
+{"tool":"go_to","batch":3,"text":"Open the section with my personal particulars."}
+{"tool":"go_to","batch":3,"text":"Will you show my profile details once?"}
+{"tool":"go_to","batch":3,"text":"I'm after the screen with my personal details on it."}
+{"tool":"go_to","batch":3,"text":"Let's have a squiz at my user profile."}
+{"tool":"go_to","batch":3,"text":"Bring up my profile there, would you?"}
+{"tool":"go_to","batch":3,"text":"My account details page, cheers."}
+{"tool":"go_to","batch":3,"text":"Kindly open my own profile section."}
+{"tool":"go_to","batch":3,"text":"Can you get us onto the profile tab?"}
+{"tool":"go_to","batch":3,"text":"Righto, I'd like to see my profile."}
+{"tool":"go_to","batch":3,"text":"Where's the bit with my name and personal information?"}
+{"tool":"go_to","batch":3,"text":"Put my account page on the screen, hey."}
+{"tool":"go_to","batch":3,"text":"I'd rather have a look at my user details, ta."}
+{"tool":"go_to","batch":3,"text":"Could you open up the profile for my account?"}
+{"tool":"go_to","batch":3,"text":"Let's go across to the personal information page."}
+{"tool":"go_to","batch":3,"text":"Show us the graphs of how much weight I've lost."}
+{"tool":"go_to","batch":3,"text":"Can I have a look at my weight history in kilos?"}
+{"tool":"go_to","batch":3,"text":"I'd like a wee look at the progress charts."}
+{"tool":"go_to","batch":3,"text":"Whereabouts are the graphs of my measurements?"}
+{"tool":"go_to","batch":3,"text":"Let's have a squiz at my fitness progress."}
+{"tool":"go_to","batch":3,"text":"Bring up the chart showing my weight in stones."}
+{"tool":"go_to","batch":3,"text":"Take us through to the progress bit."}
+{"tool":"go_to","batch":3,"text":"Could you get my weight trend up there, mate?"}
+{"tool":"go_to","batch":3,"text":"I'm after the graphs showing how far I've come."}
+{"tool":"go_to","batch":3,"text":"Open my progress statistics once, please."}
+{"tool":"go_to","batch":3,"text":"Just pop the body measurements graph on screen."}
+{"tool":"go_to","batch":3,"text":"Right then, I'd like to see my progress records."}
+{"tool":"go_to","batch":3,"text":"Where's the page showing my weight loss over the months?"}
+{"tool":"go_to","batch":3,"text":"Will you show me the graph of my weight changes?"}
+{"tool":"go_to","batch":3,"text":"I'd fancy a look at my training progress charts."}
+{"tool":"go_to","batch":3,"text":"Get me to the screen with my fitness graphs, hey."}
+{"tool":"go_to","batch":3,"text":"Can we have a gander at the progress page?"}
+{"tool":"go_to","batch":3,"text":"Kindly display the weight progress history."}
+{"tool":"go_to","batch":3,"text":"The progress tab next, ta."}
+{"tool":"go_to","batch":3,"text":"Reckon I'll have a look through my progress graphs now."}
+{"tool":"go_to","batch":3,"text":"Can I have a look at my monthly cycle tracker?"}
+{"tool":"go_to","batch":3,"text":"Whereabouts do I find the period calendar?"}
+{"tool":"go_to","batch":3,"text":"Show us the dates in my menstrual tracker."}
+{"tool":"go_to","batch":3,"text":"I'd like a wee look at my cycle records."}
+{"tool":"go_to","batch":3,"text":"Pop open the period tracking bit, please."}
+{"tool":"go_to","batch":3,"text":"Take me through to my monthly cycle page."}
+{"tool":"go_to","batch":3,"text":"Will you display my menstrual calendar once?"}
+{"tool":"go_to","batch":3,"text":"I'm after the calendar with my period dates on it."}
+{"tool":"go_to","batch":3,"text":"Could you bring the period tracker up there?"}
+{"tool":"go_to","batch":3,"text":"Let's have a look through my cycle diary."}
+{"tool":"go_to","batch":3,"text":"Open up the section for tracking my monthly periods."}
+{"tool":"go_to","batch":3,"text":"Get me onto the menstrual cycle page, hey."}
+{"tool":"go_to","batch":3,"text":"Just show the period calendar, ta."}
+{"tool":"go_to","batch":3,"text":"Righto, let's open my cycle log."}
+{"tool":"go_to","batch":3,"text":"Where's the bit for keeping track of my monthly cycle?"}
+{"tool":"go_to","batch":3,"text":"Kindly take me to my period records."}
+{"tool":"go_to","batch":3,"text":"I'd like the page with my previous period dates."}
+{"tool":"go_to","batch":3,"text":"Can we nip over to the menstrual tracker?"}
+{"tool":"go_to","batch":3,"text":"Bring my cycle tracking screen up, cheers."}
+{"tool":"go_to","batch":3,"text":"Period history page next, if you would."}
+{"tool":"go_to","batch":3,"text":"Can I have a look at this week's check-in?"}
+{"tool":"go_to","batch":3,"text":"Show us the review for the week."}
+{"tool":"go_to","batch":3,"text":"Whereabouts is the weekly check-in form?"}
+{"tool":"go_to","batch":3,"text":"I'd like a wee look at the weekly summary."}
+{"tool":"go_to","batch":3,"text":"Pop me onto the weekly review page, mate."}
+{"tool":"go_to","batch":3,"text":"Take us into the weekly assessment bit."}
+{"tool":"go_to","batch":3,"text":"Will you bring up the weekly check-in screen once?"}
+{"tool":"go_to","batch":3,"text":"I'm after that page for reviewing the past week."}
+{"tool":"go_to","batch":3,"text":"Let's have a squiz at the weekly check-in."}
+{"tool":"go_to","batch":3,"text":"Could you get the weekly review open for me?"}
+{"tool":"go_to","batch":3,"text":"Just show my weekly assessment, ta."}
+{"tool":"go_to","batch":3,"text":"Right then, onto the weekly check-in page."}
+{"tool":"go_to","batch":3,"text":"Where's the bit where I do my weekly review?"}
+{"tool":"go_to","batch":3,"text":"Kindly open the page for the weekly assessment."}
+{"tool":"go_to","batch":3,"text":"I'd fancy a look at my weekly review screen."}
+{"tool":"go_to","batch":3,"text":"Get me into the weekly check-in section, hey."}
+{"tool":"go_to","batch":3,"text":"Could we head across to the review of the week?"}
+{"tool":"go_to","batch":3,"text":"Bring up my end-of-week assessment, cheers."}
+{"tool":"go_to","batch":3,"text":"The weekly check-in form next, thanks."}
+{"tool":"go_to","batch":3,"text":"Open that page for my regular weekly check-in, would you?"}
+{"tool":"go_to","batch":3,"text":"Can I have a gander at the notes I've saved?"}
+{"tool":"go_to","batch":3,"text":"Show us the things I've scribbled down."}
+{"tool":"go_to","batch":3,"text":"Whereabouts is my notes section?"}
+{"tool":"go_to","batch":3,"text":"I'd like a wee read of my training notes."}
+{"tool":"go_to","batch":3,"text":"Pop my notes on the screen, mate."}
+{"tool":"go_to","batch":3,"text":"Take us to the bit with my written observations."}
+{"tool":"go_to","batch":3,"text":"Will you show the notes I have saved once?"}
+{"tool":"go_to","batch":3,"text":"I'm after the page with all my little memos."}
+{"tool":"go_to","batch":3,"text":"Let's have a squiz at the notes I've kept."}
+{"tool":"go_to","batch":3,"text":"Could you bring up my old gym notes?"}
+{"tool":"go_to","batch":3,"text":"Just open my saved notebook, ta."}
+{"tool":"go_to","batch":3,"text":"Right then, I'd like to read through my notes."}
+{"tool":"go_to","batch":3,"text":"Where's the bit where I jot things down?"}
+{"tool":"go_to","batch":3,"text":"Kindly display my previously written notes."}
+{"tool":"go_to","batch":3,"text":"I'd fancy a look at the notes page."}
+{"tool":"go_to","batch":3,"text":"Get me into my personal notebook, hey."}
+{"tool":"go_to","batch":3,"text":"Can we nip into the notes section?"}
+{"tool":"go_to","batch":3,"text":"Bring the notebook page up, cheers."}
+{"tool":"go_to","batch":3,"text":"My saved notes next, if you don't mind."}
+{"tool":"go_to","batch":3,"text":"Open the section with all my wee reminders."}
+{"tool":"go_to","batch":3,"text":"Could I have a look at the app's settings?"}
+{"tool":"go_to","batch":3,"text":"Show us where the preferences are."}
+{"tool":"go_to","batch":3,"text":"Whereabouts is the app settings menu?"}
+{"tool":"go_to","batch":3,"text":"I'd like a wee look at the configuration options."}
+{"tool":"go_to","batch":3,"text":"Pop me into the settings bit, mate."}
+{"tool":"go_to","batch":3,"text":"Take us across to the app preferences."}
+{"tool":"go_to","batch":3,"text":"Will you open the settings screen once?"}
+{"tool":"go_to","batch":3,"text":"I'm after the bit where you customise the app."}
+{"tool":"go_to","batch":3,"text":"Let's have a squiz at the settings menu."}
+{"tool":"go_to","batch":3,"text":"Could you get the preferences page up there?"}
+{"tool":"go_to","batch":3,"text":"Just open the app options, ta."}
+{"tool":"go_to","batch":3,"text":"Right then, onto the settings screen."}
+{"tool":"go_to","batch":3,"text":"Where's the cog that opens the app settings?"}
+{"tool":"go_to","batch":3,"text":"Kindly display the application's configuration menu."}
+{"tool":"go_to","batch":3,"text":"I'd fancy a look through the preferences."}
+{"tool":"go_to","batch":3,"text":"Get me to the settings page, hey."}
+{"tool":"go_to","batch":3,"text":"Can we nip over to the app settings?"}
+{"tool":"go_to","batch":3,"text":"Bring up the customisation options, cheers."}
+{"tool":"go_to","batch":3,"text":"App preferences next, if that's alright."}
+{"tool":"go_to","batch":3,"text":"Open the menu where the application's settings are kept."}
+{"tool":"go_to","batch":3,"text":"Could I get onto the virtual coach page?"}
+{"tool":"go_to","batch":3,"text":"Show us the AI trainer interface."}
+{"tool":"go_to","batch":3,"text":"Whereabouts is the coach chat?"}
+{"tool":"go_to","batch":3,"text":"I'd like a wee look at the coaching section."}
+{"tool":"go_to","batch":3,"text":"Pop me into the coach tab, mate."}
+{"tool":"go_to","batch":3,"text":"Take us to the fitness coaching bit."}
+{"tool":"go_to","batch":3,"text":"Will you open the AI coach screen once?"}
+{"tool":"go_to","batch":3,"text":"I'm after the page for chatting with the virtual coach."}
+{"tool":"go_to","batch":3,"text":"Let's have a squiz at the coach chat window."}
+{"tool":"go_to","batch":3,"text":"Could you get the digital fitness coach on screen?"}
+{"tool":"go_to","batch":3,"text":"Just bring up the coaching tab, ta."}
+{"tool":"go_to","batch":3,"text":"Right then, onto the AI coaching page."}
+{"tool":"go_to","batch":3,"text":"Where's the bit with the virtual personal trainer?"}
+{"tool":"go_to","batch":3,"text":"Kindly display the chat interface for the coach."}
+{"tool":"go_to","batch":3,"text":"I'd fancy a look at the virtual coaching screen."}
+{"tool":"go_to","batch":3,"text":"Get me into the coach's chat, hey."}
+{"tool":"go_to","batch":3,"text":"Can we nip across to the AI trainer page?"}
+{"tool":"go_to","batch":3,"text":"Bring the coach's conversation window up, cheers."}
+{"tool":"go_to","batch":3,"text":"The digital coach section next, please."}
+{"tool":"go_to","batch":3,"text":"Ah sure, open up the fitness coach chat there."}
+{"tool":"go_to","batch":4,"text":"Please return me to the application's home screen."}
+{"tool":"go_to","batch":4,"text":"Would you kindly display the main dashboard?"}
+{"tool":"go_to","batch":4,"text":"I would appreciate being redirected to the home page."}
+{"tool":"go_to","batch":4,"text":"May I return to the application's main interface?"}
+{"tool":"go_to","batch":4,"text":"Could we navigate back to the primary screen, please?"}
+{"tool":"go_to","batch":4,"text":"My preference is to return to the home view."}
+{"tool":"go_to","batch":4,"text":"Please restore the dashboard view."}
+{"tool":"go_to","batch":4,"text":"Would it be possible to display the home tab?"}
+{"tool":"go_to","batch":4,"text":"I wish to access the application's main page."}
+{"tool":"go_to","batch":4,"text":"Kindly redirect me to the initial screen."}
+{"tool":"go_to","batch":4,"text":"Could I request a return to the dashboard?"}
+{"tool":"go_to","batch":4,"text":"The home page is where I would like to go next."}
+{"tool":"go_to","batch":4,"text":"Please proceed to the application's primary dashboard."}
+{"tool":"go_to","batch":4,"text":"I would prefer to view the main landing page."}
+{"tool":"go_to","batch":4,"text":"Would you mind returning me to the home interface?"}
+{"tool":"go_to","batch":4,"text":"Direct me back to the application's central overview, please."}
+{"tool":"go_to","batch":4,"text":"May we switch to the dashboard view?"}
+{"tool":"go_to","batch":4,"text":"The main screen would be preferable at this time."}
+{"tool":"go_to","batch":4,"text":"I request access to the primary home page."}
+{"tool":"go_to","batch":4,"text":"If convenient, please return to the main application view."}
+{"tool":"go_to","batch":4,"text":"Please provide access to my dietary journal."}
+{"tool":"go_to","batch":4,"text":"May I review the contents of my food diary?"}
+{"tool":"go_to","batch":4,"text":"I would like to examine my recorded dietary intake."}
+{"tool":"go_to","batch":4,"text":"Could you direct me to the nutritional diary?"}
+{"tool":"go_to","batch":4,"text":"Kindly retrieve my existing meal records for viewing."}
+{"tool":"go_to","batch":4,"text":"Would you display the food diary interface, please?"}
+{"tool":"go_to","batch":4,"text":"I wish to consult my daily nutrition records."}
+{"tool":"go_to","batch":4,"text":"Please present the section containing my dietary entries."}
+{"tool":"go_to","batch":4,"text":"May we proceed to the food journal?"}
+{"tool":"go_to","batch":4,"text":"Access to my previously recorded meals would be appreciated."}
+{"tool":"go_to","batch":4,"text":"Could I view the page dedicated to food tracking?"}
+{"tool":"go_to","batch":4,"text":"The dietary log is the section I require."}
+{"tool":"go_to","batch":4,"text":"Please switch the display to my meal records."}
+{"tool":"go_to","batch":4,"text":"I would appreciate the opportunity to browse my nutrition diary."}
+{"tool":"go_to","batch":4,"text":"Would you mind presenting my food consumption history?"}
+{"tool":"go_to","batch":4,"text":"Direct me to the section containing my recorded food intake."}
+{"tool":"go_to","batch":4,"text":"May I access the list of my dietary entries?"}
+{"tool":"go_to","batch":4,"text":"I am requesting to view my food journal."}
+{"tool":"go_to","batch":4,"text":"Please make the meal tracking interface visible."}
+{"tool":"go_to","batch":4,"text":"For my reference, kindly display the existing food log."}
+{"tool":"go_to","batch":4,"text":"Please present my collection of saved exercise programmes."}
+{"tool":"go_to","batch":4,"text":"I would like to inspect my available workout routines."}
+{"tool":"go_to","batch":4,"text":"May I access the training programme library?"}
+{"tool":"go_to","batch":4,"text":"Would you kindly navigate to the workouts section?"}
+{"tool":"go_to","batch":4,"text":"Could you display the catalogue of my exercise routines?"}
+{"tool":"go_to","batch":4,"text":"I wish to browse my previously established training plans."}
+{"tool":"go_to","batch":4,"text":"Please direct me to the workout management screen."}
+{"tool":"go_to","batch":4,"text":"The list of saved fitness programmes is what I require."}
+{"tool":"go_to","batch":4,"text":"Would it be possible to view my exercise schedules?"}
+{"tool":"go_to","batch":4,"text":"Kindly present the available strength training routines."}
+{"tool":"go_to","batch":4,"text":"May we visit the section dedicated to workouts?"}
+{"tool":"go_to","batch":4,"text":"I would appreciate access to my training routine collection."}
+{"tool":"go_to","batch":4,"text":"Please make my saved workout programmes available for viewing."}
+{"tool":"go_to","batch":4,"text":"Could I inspect the list of existing training sessions?"}
+{"tool":"go_to","batch":4,"text":"Direct me to the exercise programme overview, please."}
+{"tool":"go_to","batch":4,"text":"My intention is to view the existing workout library."}
+{"tool":"go_to","batch":4,"text":"Would you mind opening the training routines interface?"}
+{"tool":"go_to","batch":4,"text":"I am interested in reviewing my saved exercise plans."}
+{"tool":"go_to","batch":4,"text":"Please bring the workout selection page into view."}
+{"tool":"go_to","batch":4,"text":"If possible, display the section listing my training routines."}
+{"tool":"go_to","batch":4,"text":"May I access the page containing my personal particulars?"}
+{"tool":"go_to","batch":4,"text":"Please present my account profile for review."}
+{"tool":"go_to","batch":4,"text":"I would like to examine my registered profile information."}
+{"tool":"go_to","batch":4,"text":"Could you kindly open the user account page?"}
+{"tool":"go_to","batch":4,"text":"Would you direct me to my personal information section?"}
+{"tool":"go_to","batch":4,"text":"I wish to inspect the details associated with my profile."}
+{"tool":"go_to","batch":4,"text":"Please navigate to the screen displaying my account particulars."}
+{"tool":"go_to","batch":4,"text":"Kindly provide access to my individual user profile."}
+{"tool":"go_to","batch":4,"text":"The account overview page is my intended destination."}
+{"tool":"go_to","batch":4,"text":"May we proceed to my personal details page?"}
+{"tool":"go_to","batch":4,"text":"I would appreciate being shown my registered personal details."}
+{"tool":"go_to","batch":4,"text":"Please place the user profile interface on the display."}
+{"tool":"go_to","batch":4,"text":"Could I review the information stored in my profile?"}
+{"tool":"go_to","batch":4,"text":"Would it be possible to access my account overview?"}
+{"tool":"go_to","batch":4,"text":"Direct me towards the profile section, if you please."}
+{"tool":"go_to","batch":4,"text":"My next request is to view my personal account page."}
+{"tool":"go_to","batch":4,"text":"Please retrieve the screen containing my profile information."}
+{"tool":"go_to","batch":4,"text":"I should like to inspect my user account details."}
+{"tool":"go_to","batch":4,"text":"Would you mind switching to my personal profile view?"}
+{"tool":"go_to","batch":4,"text":"For verification purposes, please display my profile page."}
+{"tool":"go_to","batch":4,"text":"Please display the graphical representation of my fitness progress."}
+{"tool":"go_to","batch":4,"text":"I would like to examine my historical body weight data."}
+{"tool":"go_to","batch":4,"text":"May I consult the charts documenting my physical progress?"}
+{"tool":"go_to","batch":4,"text":"Would you kindly present my progress statistics?"}
+{"tool":"go_to","batch":4,"text":"Could you direct me to the historical measurements screen?"}
+{"tool":"go_to","batch":4,"text":"I wish to review my recorded changes in body composition."}
+{"tool":"go_to","batch":4,"text":"Please provide access to my longitudinal fitness charts."}
+{"tool":"go_to","batch":4,"text":"The progress monitoring page is what I would like to see."}
+{"tool":"go_to","batch":4,"text":"Would it be possible to view the graphs of my weight fluctuations?"}
+{"tool":"go_to","batch":4,"text":"Kindly display the trends in my recorded body measurements."}
+{"tool":"go_to","batch":4,"text":"May we navigate to the progress monitoring section?"}
+{"tool":"go_to","batch":4,"text":"I would appreciate access to my accumulated progress data."}
+{"tool":"go_to","batch":4,"text":"Please bring my historical fitness statistics into view."}
+{"tool":"go_to","batch":4,"text":"Could I examine the charts illustrating my training progress?"}
+{"tool":"go_to","batch":4,"text":"Direct me to the interface displaying my physical development over time."}
+{"tool":"go_to","batch":4,"text":"My intention is to review the recorded progress graphs."}
+{"tool":"go_to","batch":4,"text":"Would you mind opening my body measurement history?"}
+{"tool":"go_to","batch":4,"text":"I should like to consult my weight tracking charts."}
+{"tool":"go_to","batch":4,"text":"Please present the page summarising my long-term fitness trends."}
+{"tool":"go_to","batch":4,"text":"For comparison purposes, kindly show my previous measurement records."}
+{"tool":"go_to","batch":4,"text":"Please open the interface dedicated to menstrual cycle monitoring."}
+{"tool":"go_to","batch":4,"text":"I would like to review my recorded menstrual history."}
+{"tool":"go_to","batch":4,"text":"May I consult my menstrual tracking calendar?"}
+{"tool":"go_to","batch":4,"text":"Would you kindly display the period monitoring screen?"}
+{"tool":"go_to","batch":4,"text":"Could you direct me to the menstrual health tracking section?"}
+{"tool":"go_to","batch":4,"text":"I wish to access my historical cycle records."}
+{"tool":"go_to","batch":4,"text":"Please present the calendar containing my recorded menstrual dates."}
+{"tool":"go_to","batch":4,"text":"The cycle monitoring interface is my preferred destination."}
+{"tool":"go_to","batch":4,"text":"Would it be possible to examine my period tracking records?"}
+{"tool":"go_to","batch":4,"text":"Kindly navigate to the menstrual cycle overview."}
+{"tool":"go_to","batch":4,"text":"May we proceed to the period monitoring page?"}
+{"tool":"go_to","batch":4,"text":"I would appreciate being directed to my menstrual calendar."}
+{"tool":"go_to","batch":4,"text":"Please make my monthly cycle records available for viewing."}
+{"tool":"go_to","batch":4,"text":"Could I inspect the calendar of my previous periods?"}
+{"tool":"go_to","batch":4,"text":"Direct me to the section concerning menstrual cycle tracking, please."}
+{"tool":"go_to","batch":4,"text":"My request concerns access to the cycle tracking interface."}
+{"tool":"go_to","batch":4,"text":"Would you mind displaying my menstrual cycle history?"}
+{"tool":"go_to","batch":4,"text":"I should like to view the period tracking tab."}
+{"tool":"go_to","batch":4,"text":"Please switch to the page containing my menstrual records."}
+{"tool":"go_to","batch":4,"text":"For my personal reference, please open the cycle calendar."}
+{"tool":"go_to","batch":4,"text":"Please provide access to the weekly review questionnaire."}
+{"tool":"go_to","batch":4,"text":"I would like to visit the weekly assessment page."}
+{"tool":"go_to","batch":4,"text":"May I view the interface for my weekly check-in?"}
+{"tool":"go_to","batch":4,"text":"Would you kindly present the weekly evaluation screen?"}
+{"tool":"go_to","batch":4,"text":"Could you redirect me to the end-of-week assessment form?"}
+{"tool":"go_to","batch":4,"text":"I wish to access the dedicated weekly review interface."}
+{"tool":"go_to","batch":4,"text":"Please navigate to the section for periodic weekly assessments."}
+{"tool":"go_to","batch":4,"text":"The weekly check-in questionnaire is what I require."}
+{"tool":"go_to","batch":4,"text":"Would it be possible to display my weekly review form?"}
+{"tool":"go_to","batch":4,"text":"Kindly open the interface for reviewing the preceding week."}
+{"tool":"go_to","batch":4,"text":"May we proceed to the weekly evaluation page?"}
+{"tool":"go_to","batch":4,"text":"I would appreciate access to the current week's check-in screen."}
+{"tool":"go_to","batch":4,"text":"Please make the weekly assessment interface visible."}
+{"tool":"go_to","batch":4,"text":"Could I access the section reserved for weekly reflections?"}
+{"tool":"go_to","batch":4,"text":"Direct me to the regular weekly check-in form, please."}
+{"tool":"go_to","batch":4,"text":"My next destination is the weekly review section."}
+{"tool":"go_to","batch":4,"text":"Would you mind retrieving the weekly assessment page?"}
+{"tool":"go_to","batch":4,"text":"I should like to open the form for this week's review."}
+{"tool":"go_to","batch":4,"text":"Please present the application's weekly reflection screen."}
+{"tool":"go_to","batch":4,"text":"In preparation for my assessment, please display the weekly check-in."}
+{"tool":"go_to","batch":4,"text":"Please display the collection of my previously saved notes."}
+{"tool":"go_to","batch":4,"text":"I would like to consult my written observations."}
+{"tool":"go_to","batch":4,"text":"May I access my personal notebook within the application?"}
+{"tool":"go_to","batch":4,"text":"Would you kindly retrieve my existing written remarks?"}
+{"tool":"go_to","batch":4,"text":"Could you direct me to the page containing my notes?"}
+{"tool":"go_to","batch":4,"text":"I wish to review my documented personal reflections."}
+{"tool":"go_to","batch":4,"text":"Please present my previously recorded memos."}
+{"tool":"go_to","batch":4,"text":"The notes archive is the section I would like to access."}
+{"tool":"go_to","batch":4,"text":"Would it be possible to browse my stored notes?"}
+{"tool":"go_to","batch":4,"text":"Kindly open the interface containing my written reminders."}
+{"tool":"go_to","batch":4,"text":"May we switch to the personal notes section?"}
+{"tool":"go_to","batch":4,"text":"I would appreciate access to my earlier written observations."}
+{"tool":"go_to","batch":4,"text":"Please make my existing notebook entries visible."}
+{"tool":"go_to","batch":4,"text":"Could I examine the list of notes I have retained?"}
+{"tool":"go_to","batch":4,"text":"Direct me to the repository of my personal notes, please."}
+{"tool":"go_to","batch":4,"text":"My intention is to consult the notes already in the application."}
+{"tool":"go_to","batch":4,"text":"Would you mind presenting my saved written reflections?"}
+{"tool":"go_to","batch":4,"text":"I should like to revisit my earlier notebook entries."}
+{"tool":"go_to","batch":4,"text":"Please navigate to the page dedicated to personal notes."}
+{"tool":"go_to","batch":4,"text":"For future reference, I would like to view my existing memos."}
+{"tool":"go_to","batch":4,"text":"Please provide access to the application's configuration panel."}
+{"tool":"go_to","batch":4,"text":"I would like to inspect the available customisation settings."}
+{"tool":"go_to","batch":4,"text":"May I access the application preferences interface?"}
+{"tool":"go_to","batch":4,"text":"Would you kindly display the configuration options?"}
+{"tool":"go_to","batch":4,"text":"Could you direct me towards the general settings section?"}
+{"tool":"go_to","batch":4,"text":"I wish to examine the application's adjustable preferences."}
+{"tool":"go_to","batch":4,"text":"Please present the interface for managing application settings."}
+{"tool":"go_to","batch":4,"text":"The configuration menu is my intended destination."}
+{"tool":"go_to","batch":4,"text":"Would it be possible to access the settings panel directly?"}
+{"tool":"go_to","batch":4,"text":"Kindly navigate to the application's preferences page."}
+{"tool":"go_to","batch":4,"text":"May we proceed to the screen containing the application options?"}
+{"tool":"go_to","batch":4,"text":"I would appreciate being redirected to the configuration screen."}
+{"tool":"go_to","batch":4,"text":"Please make the general preferences menu visible."}
+{"tool":"go_to","batch":4,"text":"Could I inspect the application's current configuration through its settings page?"}
+{"tool":"go_to","batch":4,"text":"Direct me to the interface for adjusting application preferences."}
+{"tool":"go_to","batch":4,"text":"My request is simply to access the settings menu."}
+{"tool":"go_to","batch":4,"text":"Would you mind bringing the configuration panel into view?"}
+{"tool":"go_to","batch":4,"text":"I should like to examine the general application settings."}
+{"tool":"go_to","batch":4,"text":"Please switch the current view to the preferences interface."}
+{"tool":"go_to","batch":4,"text":"To review the available options, I require the settings screen."}
+{"tool":"go_to","batch":4,"text":"Please provide access to the virtual coaching interface."}
+{"tool":"go_to","batch":4,"text":"I would like to visit the digital fitness coach's page."}
+{"tool":"go_to","batch":4,"text":"May I access the conversational coaching feature?"}
+{"tool":"go_to","batch":4,"text":"Would you kindly display the AI fitness coach interface?"}
+{"tool":"go_to","batch":4,"text":"Could you direct me to the virtual trainer's conversation screen?"}
+{"tool":"go_to","batch":4,"text":"I wish to open the dialogue window for the digital coach."}
+{"tool":"go_to","batch":4,"text":"Please present the chat interface associated with the fitness coach."}
+{"tool":"go_to","batch":4,"text":"The virtual coaching section is where I intend to go."}
+{"tool":"go_to","batch":4,"text":"Would it be possible to access the coaching conversation page?"}
+{"tool":"go_to","batch":4,"text":"Kindly navigate to the artificial intelligence coaching screen."}
+{"tool":"go_to","batch":4,"text":"May we proceed to the virtual personal trainer's chat?"}
+{"tool":"go_to","batch":4,"text":"I would appreciate being directed to the AI coaching interface."}
+{"tool":"go_to","batch":4,"text":"Please make the digital coach's conversation window visible."}
+{"tool":"go_to","batch":4,"text":"Could I access the page dedicated to the virtual fitness coach?"}
+{"tool":"go_to","batch":4,"text":"Direct me towards the application's coaching chat feature."}
+{"tool":"go_to","batch":4,"text":"My present request is to enter the coaching section."}
+{"tool":"go_to","batch":4,"text":"Would you mind opening the dialogue interface for the AI trainer?"}
+{"tool":"go_to","batch":4,"text":"I should like to access the virtual coach's messaging page."}
+{"tool":"go_to","batch":4,"text":"Please switch the display to the digital coaching interface."}
+{"tool":"go_to","batch":4,"text":"When convenient, take me directly to the coach's conversation tab."}
+{"tool":"go_to","batch":5,"text":"Home, please."}
+{"tool":"go_to","batch":5,"text":"Open home."}
+{"tool":"go_to","batch":5,"text":"Back to dashboard."}
+{"tool":"go_to","batch":5,"text":"Main screen."}
+{"tool":"go_to","batch":5,"text":"Show the homepage."}
+{"tool":"go_to","batch":5,"text":"Return home."}
+{"tool":"go_to","batch":5,"text":"Dashboard, please."}
+{"tool":"go_to","batch":5,"text":"Go back home."}
+{"tool":"go_to","batch":5,"text":"Home tab."}
+{"tool":"go_to","batch":5,"text":"Display main screen."}
+{"tool":"go_to","batch":5,"text":"Back to the beginning."}
+{"tool":"go_to","batch":5,"text":"Show main dashboard."}
+{"tool":"go_to","batch":5,"text":"Switch to home."}
+{"tool":"go_to","batch":5,"text":"Homepage now."}
+{"tool":"go_to","batch":5,"text":"Main app view."}
+{"tool":"go_to","batch":5,"text":"Launch home screen."}
+{"tool":"go_to","batch":5,"text":"Dashboard again."}
+{"tool":"go_to","batch":5,"text":"Take me home."}
+{"tool":"go_to","batch":5,"text":"First screen, please."}
+{"tool":"go_to","batch":5,"text":"Back to main page."}
+{"tool":"go_to","batch":5,"text":"Food diary."}
+{"tool":"go_to","batch":5,"text":"Open nutrition log."}
+{"tool":"go_to","batch":5,"text":"My meal records."}
+{"tool":"go_to","batch":5,"text":"Show food history."}
+{"tool":"go_to","batch":5,"text":"Food journal, please."}
+{"tool":"go_to","batch":5,"text":"Go to nutrition."}
+{"tool":"go_to","batch":5,"text":"Pull up logged meals."}
+{"tool":"go_to","batch":5,"text":"Diet diary."}
+{"tool":"go_to","batch":5,"text":"View today's food entries."}
+{"tool":"go_to","batch":5,"text":"Open meals tab."}
+{"tool":"go_to","batch":5,"text":"My eating history."}
+{"tool":"go_to","batch":5,"text":"Calorie diary, please."}
+{"tool":"go_to","batch":5,"text":"Switch to food diary."}
+{"tool":"go_to","batch":5,"text":"Show recorded foods."}
+{"tool":"go_to","batch":5,"text":"Nutrition screen."}
+{"tool":"go_to","batch":5,"text":"Display my meal history."}
+{"tool":"go_to","batch":5,"text":"Back to food tracking."}
+{"tool":"go_to","batch":5,"text":"Let me see today's diary."}
+{"tool":"go_to","batch":5,"text":"Food log again."}
+{"tool":"go_to","batch":5,"text":"View dietary records."}
+{"tool":"go_to","batch":5,"text":"Workouts, please."}
+{"tool":"go_to","batch":5,"text":"Open training plans."}
+{"tool":"go_to","batch":5,"text":"My saved routines."}
+{"tool":"go_to","batch":5,"text":"Browse workouts."}
+{"tool":"go_to","batch":5,"text":"Show workout library."}
+{"tool":"go_to","batch":5,"text":"Training tab."}
+{"tool":"go_to","batch":5,"text":"View exercise programmes."}
+{"tool":"go_to","batch":5,"text":"List my gym routines."}
+{"tool":"go_to","batch":5,"text":"Go to workouts."}
+{"tool":"go_to","batch":5,"text":"Saved training splits."}
+{"tool":"go_to","batch":5,"text":"Display workout collection."}
+{"tool":"go_to","batch":5,"text":"Show available routines."}
+{"tool":"go_to","batch":5,"text":"Workout overview."}
+{"tool":"go_to","batch":5,"text":"Where are my routines?"}
+{"tool":"go_to","batch":5,"text":"Open lifting plans."}
+{"tool":"go_to","batch":5,"text":"My exercise schedules."}
+{"tool":"go_to","batch":5,"text":"Back to workout list."}
+{"tool":"go_to","batch":5,"text":"Browse my training programmes."}
+{"tool":"go_to","batch":5,"text":"View saved workouts."}
+{"tool":"go_to","batch":5,"text":"Gym routines page."}
+{"tool":"go_to","batch":5,"text":"Profile, please."}
+{"tool":"go_to","batch":5,"text":"Show my profile."}
+{"tool":"go_to","batch":5,"text":"Account page."}
+{"tool":"go_to","batch":5,"text":"Open personal details."}
+{"tool":"go_to","batch":5,"text":"My user information."}
+{"tool":"go_to","batch":5,"text":"View account profile."}
+{"tool":"go_to","batch":5,"text":"Profile tab now."}
+{"tool":"go_to","batch":5,"text":"Display personal info."}
+{"tool":"go_to","batch":5,"text":"Switch to profile."}
+{"tool":"go_to","batch":5,"text":"Open my account."}
+{"tool":"go_to","batch":5,"text":"Personal profile screen."}
+{"tool":"go_to","batch":5,"text":"Where's my profile?"}
+{"tool":"go_to","batch":5,"text":"Access user details."}
+{"tool":"go_to","batch":5,"text":"Bring up account information."}
+{"tool":"go_to","batch":5,"text":"Back to my profile."}
+{"tool":"go_to","batch":5,"text":"User page, please."}
+{"tool":"go_to","batch":5,"text":"Show registered details."}
+{"tool":"go_to","batch":5,"text":"View my account."}
+{"tool":"go_to","batch":5,"text":"Personal particulars page."}
+{"tool":"go_to","batch":5,"text":"Profile section again."}
+{"tool":"go_to","batch":5,"text":"Progress, please."}
+{"tool":"go_to","batch":5,"text":"Show my charts."}
+{"tool":"go_to","batch":5,"text":"Open progress tracker."}
+{"tool":"go_to","batch":5,"text":"Weight history."}
+{"tool":"go_to","batch":5,"text":"View fitness trends."}
+{"tool":"go_to","batch":5,"text":"My measurement graphs."}
+{"tool":"go_to","batch":5,"text":"Display weight chart."}
+{"tool":"go_to","batch":5,"text":"Progress tab."}
+{"tool":"go_to","batch":5,"text":"Bring up my statistics."}
+{"tool":"go_to","batch":5,"text":"Show historical measurements."}
+{"tool":"go_to","batch":5,"text":"Open fitness stats."}
+{"tool":"go_to","batch":5,"text":"Body composition charts."}
+{"tool":"go_to","batch":5,"text":"Where's my progress graph?"}
+{"tool":"go_to","batch":5,"text":"View weight trends."}
+{"tool":"go_to","batch":5,"text":"Progress history page."}
+{"tool":"go_to","batch":5,"text":"Pull up progress graphs."}
+{"tool":"go_to","batch":5,"text":"My long-term fitness charts."}
+{"tool":"go_to","batch":5,"text":"Switch to progress."}
+{"tool":"go_to","batch":5,"text":"Display my weight history."}
+{"tool":"go_to","batch":5,"text":"Show training progress charts."}
+{"tool":"go_to","batch":5,"text":"Cycle tracker."}
+{"tool":"go_to","batch":5,"text":"Open period calendar."}
+{"tool":"go_to","batch":5,"text":"My menstrual history."}
+{"tool":"go_to","batch":5,"text":"Show cycle records."}
+{"tool":"go_to","batch":5,"text":"Period tab, please."}
+{"tool":"go_to","batch":5,"text":"Go to cycle."}
+{"tool":"go_to","batch":5,"text":"View menstrual dates."}
+{"tool":"go_to","batch":5,"text":"Display period tracker."}
+{"tool":"go_to","batch":5,"text":"Monthly cycle screen."}
+{"tool":"go_to","batch":5,"text":"Where's my period diary?"}
+{"tool":"go_to","batch":5,"text":"Open menstrual log."}
+{"tool":"go_to","batch":5,"text":"My previous period dates."}
+{"tool":"go_to","batch":5,"text":"Switch to cycle tracking."}
+{"tool":"go_to","batch":5,"text":"Show menstrual calendar."}
+{"tool":"go_to","batch":5,"text":"Access period records."}
+{"tool":"go_to","batch":5,"text":"Cycle tracking page."}
+{"tool":"go_to","batch":5,"text":"Pull up period history."}
+{"tool":"go_to","batch":5,"text":"View my cycle log."}
+{"tool":"go_to","batch":5,"text":"Back to period tracking."}
+{"tool":"go_to","batch":5,"text":"Menstrual tracker again."}
+{"tool":"go_to","batch":5,"text":"Weekly review, please."}
+{"tool":"go_to","batch":5,"text":"Open check-in."}
+{"tool":"go_to","batch":5,"text":"My weekly assessment."}
+{"tool":"go_to","batch":5,"text":"Show weekly recap."}
+{"tool":"go_to","batch":5,"text":"Check-in screen."}
+{"tool":"go_to","batch":5,"text":"Go to weekly review."}
+{"tool":"go_to","batch":5,"text":"View this week's check-in."}
+{"tool":"go_to","batch":5,"text":"Weekly questionnaire."}
+{"tool":"go_to","batch":5,"text":"Display weekly summary."}
+{"tool":"go_to","batch":5,"text":"Open weekly evaluation."}
+{"tool":"go_to","batch":5,"text":"Where's my weekly recap?"}
+{"tool":"go_to","batch":5,"text":"End-of-week review."}
+{"tool":"go_to","batch":5,"text":"Switch to weekly check-in."}
+{"tool":"go_to","batch":5,"text":"Show check-in form."}
+{"tool":"go_to","batch":5,"text":"Weekly reflection page."}
+{"tool":"go_to","batch":5,"text":"Access weekly assessment."}
+{"tool":"go_to","batch":5,"text":"Back to weekly review."}
+{"tool":"go_to","batch":5,"text":"Pull up weekly report."}
+{"tool":"go_to","batch":5,"text":"Weekly check-in tab."}
+{"tool":"go_to","batch":5,"text":"View end-of-week assessment."}
+{"tool":"go_to","batch":5,"text":"Notes, please."}
+{"tool":"go_to","batch":5,"text":"Open my notes."}
+{"tool":"go_to","batch":5,"text":"Show saved memos."}
+{"tool":"go_to","batch":5,"text":"My personal notebook."}
+{"tool":"go_to","batch":5,"text":"View previous notes."}
+{"tool":"go_to","batch":5,"text":"Notes tab."}
+{"tool":"go_to","batch":5,"text":"Read my old notes."}
+{"tool":"go_to","batch":5,"text":"Display written reminders."}
+{"tool":"go_to","batch":5,"text":"Go to notebook."}
+{"tool":"go_to","batch":5,"text":"Where's my notes page?"}
+{"tool":"go_to","batch":5,"text":"Browse saved notes."}
+{"tool":"go_to","batch":5,"text":"My written observations."}
+{"tool":"go_to","batch":5,"text":"Switch to notes."}
+{"tool":"go_to","batch":5,"text":"Open notebook entries."}
+{"tool":"go_to","batch":5,"text":"Show training notes."}
+{"tool":"go_to","batch":5,"text":"Access my memos."}
+{"tool":"go_to","batch":5,"text":"Back to notes section."}
+{"tool":"go_to","batch":5,"text":"Pull up personal notes."}
+{"tool":"go_to","batch":5,"text":"Notes archive."}
+{"tool":"go_to","batch":5,"text":"View my written reminders."}
+{"tool":"go_to","batch":5,"text":"Settings, please."}
+{"tool":"go_to","batch":5,"text":"Open app preferences."}
+{"tool":"go_to","batch":5,"text":"Configuration menu."}
+{"tool":"go_to","batch":5,"text":"Show settings panel."}
+{"tool":"go_to","batch":5,"text":"App options."}
+{"tool":"go_to","batch":5,"text":"Go to settings."}
+{"tool":"go_to","batch":5,"text":"View general preferences."}
+{"tool":"go_to","batch":5,"text":"Display app configuration."}
+{"tool":"go_to","batch":5,"text":"Settings tab now."}
+{"tool":"go_to","batch":5,"text":"Where's the settings menu?"}
+{"tool":"go_to","batch":5,"text":"Open customisation options."}
+{"tool":"go_to","batch":5,"text":"Preferences screen."}
+{"tool":"go_to","batch":5,"text":"Switch to app settings."}
+{"tool":"go_to","batch":5,"text":"Show configurable options."}
+{"tool":"go_to","batch":5,"text":"Access settings."}
+{"tool":"go_to","batch":5,"text":"General settings page."}
+{"tool":"go_to","batch":5,"text":"Back to preferences."}
+{"tool":"go_to","batch":5,"text":"Pull up app options."}
+{"tool":"go_to","batch":5,"text":"Tap the settings icon."}
+{"tool":"go_to","batch":5,"text":"View application settings."}
+{"tool":"go_to","batch":5,"text":"Coach, please."}
+{"tool":"go_to","batch":5,"text":"Open AI trainer."}
+{"tool":"go_to","batch":5,"text":"Coaching chat."}
+{"tool":"go_to","batch":5,"text":"Show coach interface."}
+{"tool":"go_to","batch":5,"text":"Virtual coach tab."}
+{"tool":"go_to","batch":5,"text":"Go to coach."}
+{"tool":"go_to","batch":5,"text":"Bring up coach chat."}
+{"tool":"go_to","batch":5,"text":"Digital trainer screen."}
+{"tool":"go_to","batch":5,"text":"Display coaching page."}
+{"tool":"go_to","batch":5,"text":"Where's the coach?"}
+{"tool":"go_to","batch":5,"text":"Open fitness chatbot."}
+{"tool":"go_to","batch":5,"text":"AI coaching section."}
+{"tool":"go_to","batch":5,"text":"Switch to coaching."}
+{"tool":"go_to","batch":5,"text":"Show virtual trainer."}
+{"tool":"go_to","batch":5,"text":"Access the coach page."}
+{"tool":"go_to","batch":5,"text":"Trainer chat window."}
+{"tool":"go_to","batch":5,"text":"Back to coach."}
+{"tool":"go_to","batch":5,"text":"Pull up AI chat."}
+{"tool":"go_to","batch":5,"text":"Enter coaching interface."}
+{"tool":"go_to","batch":5,"text":"Launch virtual coach."}
+{"tool":"go_to","batch":6,"text":"Um, could you just take me back to the home screen where I was when I first opened the app?"}
+{"tool":"go_to","batch":6,"text":"Actually, I think I'd rather be on the main page for now, if you could get me back there."}
+{"tool":"go_to","batch":6,"text":"I'm kind of lost in here, so just put me back on the dashboard and I'll go from there."}
+{"tool":"go_to","batch":6,"text":"Wait a second, I want to go to the home tab, the one with the general overview."}
+{"tool":"go_to","batch":6,"text":"Yeah, I think I'm finished looking at this, so let's return to the main app screen."}
+{"tool":"go_to","batch":6,"text":"Could you, uh, get me back to whichever page is the main dashboard in this app?"}
+{"tool":"go_to","batch":6,"text":"So what I want right now is just the home page, nothing more complicated than that."}
+{"tool":"go_to","batch":6,"text":"Hang on, I've gone a little too far into the app, can you send me back to home?"}
+{"tool":"go_to","batch":6,"text":"Let me get back to the screen that comes up normally when I launch the app."}
+{"tool":"go_to","batch":6,"text":"You know that main overview screen with everything together, could you open that for me?"}
+{"tool":"go_to","batch":6,"text":"Before I do anything else, I'd like to have the home dashboard in front of me again."}
+{"tool":"go_to","batch":6,"text":"I'm trying to get back to the starting screen, which I think is called the home page."}
+{"tool":"go_to","batch":6,"text":"Okay, this isn't the bit I was looking for, just switch me back to the main page."}
+{"tool":"go_to","batch":6,"text":"If you could sort of take me out of this section and put me on the home screen, that would be great."}
+{"tool":"go_to","batch":6,"text":"Sorry, I meant the dashboard, the main one, could you bring that back up?"}
+{"tool":"go_to","batch":6,"text":"For the moment I just want to see the usual home screen rather than any of the other tabs."}
+{"tool":"go_to","batch":6,"text":"Right, I've had a look around now, let's get back to where the app normally starts."}
+{"tool":"go_to","batch":6,"text":"I don't really need to be on this particular page anymore, so could we head back to home?"}
+{"tool":"go_to","batch":6,"text":"The thing I'm looking for is the main app overview, if you could navigate there."}
+{"tool":"go_to","batch":6,"text":"Oh, you know what, just give me the home dashboard again and I'll figure out the rest myself."}
+{"tool":"go_to","batch":6,"text":"Um, I want to go to the food diary because there's something from earlier today I want to look at."}
+{"tool":"go_to","batch":6,"text":"Actually, before I forget, could you bring up the page where I can see everything I've eaten?"}
+{"tool":"go_to","batch":6,"text":"I'm trying to find that part of the app where all my meals are listed by day."}
+{"tool":"go_to","batch":6,"text":"Wait, let me have another look at my food journal, I think I missed something when I was there."}
+{"tool":"go_to","batch":6,"text":"So there's a screen where my breakfast and lunch entries are kept, and I'd like to open that."}
+{"tool":"go_to","batch":6,"text":"Could we go over to, what's it called, the nutrition diary or the food log?"}
+{"tool":"go_to","batch":6,"text":"Yeah, just show me the food tracking page where I can scroll through my meals."}
+{"tool":"go_to","batch":6,"text":"I've already recorded some things today and I want to see them in the food diary."}
+{"tool":"go_to","batch":6,"text":"Hang on a minute, can you get me to the section that shows my previous food entries?"}
+{"tool":"go_to","batch":6,"text":"I was looking through the app and couldn't find my meal journal, so please open it for me."}
+{"tool":"go_to","batch":6,"text":"Let me see that daily nutrition page again, the one that has all the different meals on it."}
+{"tool":"go_to","batch":6,"text":"Before I go anywhere else, I need to have a quick look through my existing food records."}
+{"tool":"go_to","batch":6,"text":"Sorry, when I said the diary I meant the food diary, could you take me there?"}
+{"tool":"go_to","batch":6,"text":"If it's alright, I'd like to switch over to my food log and look through what I've recorded so far."}
+{"tool":"go_to","batch":6,"text":"There should be a nutrition section somewhere in here with my meals, could you pull that up?"}
+{"tool":"go_to","batch":6,"text":"What I'd like to see now is the screen where all my snacks and meals are organised."}
+{"tool":"go_to","batch":6,"text":"Right, let's leave this page and head into my food diary for a little while."}
+{"tool":"go_to","batch":6,"text":"I'm not sure which button gets me there, but I want the page with my eating history."}
+{"tool":"go_to","batch":6,"text":"Can you just put my meal tracking diary on the screen so I can read through it myself?"}
+{"tool":"go_to","batch":6,"text":"Oh, I almost forgot, take me back to the nutrition log that I was looking at earlier."}
+{"tool":"go_to","batch":6,"text":"Um, could I have a look at the workouts I've already saved before I decide what I'm doing today?"}
+{"tool":"go_to","batch":6,"text":"Actually, I need to get to that page with all the different training routines I've put together."}
+{"tool":"go_to","batch":6,"text":"I'm looking for the list of workout plans, you know, the ones that are already available in my account."}
+{"tool":"go_to","batch":6,"text":"Wait, before we do anything with my training, let me see the workouts section first."}
+{"tool":"go_to","batch":6,"text":"Could you bring up my gym routines so I can have a look through the different options?"}
+{"tool":"go_to","batch":6,"text":"So I have a few different exercise programmes saved somewhere, and I'd like to see that list."}
+{"tool":"go_to","batch":6,"text":"Yeah, the page I need is the one where I can browse all my strength training plans."}
+{"tool":"go_to","batch":6,"text":"I think there's a workout library in this app, can you take me straight to that?"}
+{"tool":"go_to","batch":6,"text":"Hang on, I haven't decided which session I want yet, just display the available workout routines."}
+{"tool":"go_to","batch":6,"text":"Let me go back into the training section because I want to check which programmes I've saved."}
+{"tool":"go_to","batch":6,"text":"You know where my different gym splits are listed, I'd like to get to that screen again."}
+{"tool":"go_to","batch":6,"text":"Before I head to the gym, could you open my workout collection so I can look through it?"}
+{"tool":"go_to","batch":6,"text":"Sorry, I was referring to the workouts tab itself, the one with the list of exercises and routines."}
+{"tool":"go_to","batch":6,"text":"If you could navigate to my saved training routines, I just want to look at how they're organised."}
+{"tool":"go_to","batch":6,"text":"The section I'm after is where I keep all those different workout programmes for different days."}
+{"tool":"go_to","batch":6,"text":"Right, I want to have a browse through my exercise plans, so get me onto the workouts page."}
+{"tool":"go_to","batch":6,"text":"I'm pretty sure I have several routines in here, can we open the workout list and see them?"}
+{"tool":"go_to","batch":6,"text":"What I need at the moment is just the training tab with my existing programmes on it."}
+{"tool":"go_to","batch":6,"text":"Can we, uh, switch away from this screen and go to where all my lifting routines are stored?"}
+{"tool":"go_to","batch":6,"text":"Oh right, there's a separate page for workouts, isn't there, let's have that one on screen."}
+{"tool":"go_to","batch":6,"text":"Um, I think I need to look at my profile because I can't remember what details I've put in there."}
+{"tool":"go_to","batch":6,"text":"Actually, could you send me to the page that has all the personal information associated with my account?"}
+{"tool":"go_to","batch":6,"text":"I'm trying to find my own user page, the one where it shows things about me personally."}
+{"tool":"go_to","batch":6,"text":"Wait a moment, I meant to open my profile tab rather than stay on this page."}
+{"tool":"go_to","batch":6,"text":"Could I just see the screen where my name and the rest of my profile information are displayed?"}
+{"tool":"go_to","batch":6,"text":"So when I set up the app I filled in some personal details, and I want to visit that profile page."}
+{"tool":"go_to","batch":6,"text":"Yeah, I'd like to check what's currently showing on my account profile, if you can open it."}
+{"tool":"go_to","batch":6,"text":"I was wondering if you could get me to my personal information screen, wherever that is in the app."}
+{"tool":"go_to","batch":6,"text":"Hang on, let's go to my account page because there's something there I wanted to double-check."}
+{"tool":"go_to","batch":6,"text":"Let me see the profile section for a minute, I want to make sure I'm looking at the right account."}
+{"tool":"go_to","batch":6,"text":"You know the little profile area that has my own information in it, could you bring that up?"}
+{"tool":"go_to","batch":6,"text":"Before we move on, I'd like to have my user profile open in front of me."}
+{"tool":"go_to","batch":6,"text":"Sorry, what I was looking for was my personal profile screen, not whatever page I'm on now."}
+{"tool":"go_to","batch":6,"text":"If there's a way to jump straight to my account details page, that's where I'd like to go."}
+{"tool":"go_to","batch":6,"text":"The page with my personal particulars is the one I need right now, could you find it for me?"}
+{"tool":"go_to","batch":6,"text":"Right, let's have a quick look at my profile and then I can decide what to do next."}
+{"tool":"go_to","batch":6,"text":"I'm not quite sure where the profile button is on this screen, so open my profile for me."}
+{"tool":"go_to","batch":6,"text":"What I actually wanted was to look at the user details I've already got stored in the app."}
+{"tool":"go_to","batch":6,"text":"Can we get over to the page that's about me and my account rather than my activity?"}
+{"tool":"go_to","batch":6,"text":"Oh, I remember now, it's called the profile section, that's the one I want you to open."}
+{"tool":"go_to","batch":6,"text":"Um, I'd like to see those graphs that show how my body weight has changed over the last few months."}
+{"tool":"go_to","batch":6,"text":"Actually, let's have a look at my progress page because I haven't checked the charts in quite a while."}
+{"tool":"go_to","batch":6,"text":"I'm trying to get to the screen where I can see all my historical measurements plotted out."}
+{"tool":"go_to","batch":6,"text":"Wait, there was a graph of my weight somewhere in here, can you bring that back up?"}
+{"tool":"go_to","batch":6,"text":"Could you just open the progress tracker so I can scroll through the changes I've recorded?"}
+{"tool":"go_to","batch":6,"text":"So the app has been keeping track of my measurements for some time and I want to see the charts."}
+{"tool":"go_to","batch":6,"text":"Yeah, I'd rather look at the actual progress graphs myself, can you get them on the screen?"}
+{"tool":"go_to","batch":6,"text":"I haven't looked at my historical fitness statistics recently, so could we go into that section?"}
+{"tool":"go_to","batch":6,"text":"Hang on, I'm looking for the page with the lines showing whether my measurements have gone up or down."}
+{"tool":"go_to","batch":6,"text":"Let me have another look at the progress tab where all those long-term trends are displayed."}
+{"tool":"go_to","batch":6,"text":"You know that chart that shows my weigh-ins over time, I'd like you to open that screen."}
+{"tool":"go_to","batch":6,"text":"Before I leave the app, I want to take a quick look at my recorded fitness progress."}
+{"tool":"go_to","batch":6,"text":"Sorry, I meant the historical data page with the graphs, the progress section I think it's called."}
+{"tool":"go_to","batch":6,"text":"If you could get me to my body measurement history, I'd like to compare some of the older entries myself."}
+{"tool":"go_to","batch":6,"text":"The bit I'm interested in is where my results from different points in time are shown on charts."}
+{"tool":"go_to","batch":6,"text":"Right, I'm done with this page for now, let's switch over to my progress statistics."}
+{"tool":"go_to","batch":6,"text":"I'm curious to see the graph from when I first began tracking my weight, so open the progress page."}
+{"tool":"go_to","batch":6,"text":"What I'd really like to look at is that visual history of all the progress I've made."}
+{"tool":"go_to","batch":6,"text":"Can we head over to the screen with my fitness trends before I look at anything else?"}
+{"tool":"go_to","batch":6,"text":"Oh, and while I'm in the app, bring up the page with the weight and measurement graphs."}
+{"tool":"go_to","batch":6,"text":"Um, I need to see my period tracker because I'm trying to remember a date from last month."}
+{"tool":"go_to","batch":6,"text":"Actually, there's a menstrual calendar somewhere in this app that I'd like to have open."}
+{"tool":"go_to","batch":6,"text":"I'm looking for the section where all the information about my monthly cycle is kept together."}
+{"tool":"go_to","batch":6,"text":"Wait a second, could we go to the period tracking page instead of staying here?"}
+{"tool":"go_to","batch":6,"text":"Could you, uh, bring up the calendar that shows the days I've previously recorded my periods?"}
+{"tool":"go_to","batch":6,"text":"So I've been using the cycle tracking feature and I'd like to see the actual screen for it."}
+{"tool":"go_to","batch":6,"text":"Yeah, it's the menstrual history that I want to look through, can you navigate to that?"}
+{"tool":"go_to","batch":6,"text":"I can't remember which part of the app the cycle tracker is under, please just open it."}
+{"tool":"go_to","batch":6,"text":"Hang on, let me get to my period calendar so I can have a proper look at the dates."}
+{"tool":"go_to","batch":6,"text":"Let me see the page for my monthly cycle again, I think that's where the information I need is."}
+{"tool":"go_to","batch":6,"text":"You know the feature that keeps track of when my periods happen, I'd like to go there."}
+{"tool":"go_to","batch":6,"text":"Before I forget about it completely, could you take me to my menstrual tracking screen?"}
+{"tool":"go_to","batch":6,"text":"Sorry, by calendar I mean the calendar specifically for periods, could you display that one?"}
+{"tool":"go_to","batch":6,"text":"If possible, I'd like to browse the previous entries in my cycle tracker for a little bit."}
+{"tool":"go_to","batch":6,"text":"The screen I'm trying to find is the one that lets me see my monthly cycle records."}
+{"tool":"go_to","batch":6,"text":"Right, let's switch to the period section because I want to have a look at the calendar there."}
+{"tool":"go_to","batch":6,"text":"I'm fairly sure I recorded my last period in this app, take me to the cycle tracking page."}
+{"tool":"go_to","batch":6,"text":"What I want to open is the menstrual cycle overview, if that's what you call that screen."}
+{"tool":"go_to","batch":6,"text":"Can we go back into the period diary, the one with all my previous dates listed?"}
+{"tool":"go_to","batch":6,"text":"Oh, one other thing I wanted to do was visit the screen for tracking my menstrual cycle."}
+{"tool":"go_to","batch":6,"text":"Um, it's about that time of the week again, could you open up the weekly check-in for me?"}
+{"tool":"go_to","batch":6,"text":"Actually, I think I'd like to look at the weekly review page before I forget about it."}
+{"tool":"go_to","batch":6,"text":"I'm trying to find that form that comes around every week where I can review how things went."}
+{"tool":"go_to","batch":6,"text":"Wait, I still need to visit my weekly check-in screen, can you get me over there?"}
+{"tool":"go_to","batch":6,"text":"Could you bring up the weekly assessment, or whatever the app calls that end-of-week review?"}
+{"tool":"go_to","batch":6,"text":"So there's usually a page where I go through the past seven days, and I'd like to see it now."}
+{"tool":"go_to","batch":6,"text":"Yeah, what I need is that weekly recap screen, not just the usual daily overview."}
+{"tool":"go_to","batch":6,"text":"I wanted to look over my check-in for this week and I'm not sure which tab it's in."}
+{"tool":"go_to","batch":6,"text":"Hang on, can you take me to the questionnaire that I use for my weekly review?"}
+{"tool":"go_to","batch":6,"text":"Let me get into the weekly review section so I can see everything that's on the form."}
+{"tool":"go_to","batch":6,"text":"You know that check-in page that I normally visit once a week, please get that on screen."}
+{"tool":"go_to","batch":6,"text":"Before I finish up for today, I'd like to have a look at my weekly assessment page."}
+{"tool":"go_to","batch":6,"text":"Sorry, I don't mean the monthly stuff, I'm looking for the review of the past week."}
+{"tool":"go_to","batch":6,"text":"If you could open the weekly check-in interface, there's something on there I want to go over."}
+{"tool":"go_to","batch":6,"text":"The page I had in mind is the one where I reflect on how the whole week has been."}
+{"tool":"go_to","batch":6,"text":"Right, I think it's time to look at that weekly review, could you navigate straight to it?"}
+{"tool":"go_to","batch":6,"text":"I'm going through a few things in the app and I'd like the weekly check-in page to be next."}
+{"tool":"go_to","batch":6,"text":"What I'm after now is the screen that lets me review my week as a whole."}
+{"tool":"go_to","batch":6,"text":"Can we switch over to my weekly reflection form for a bit, I want to see what's there?"}
+{"tool":"go_to","batch":6,"text":"Oh, I nearly missed the weekly assessment section, bring that up before I close the app."}
+{"tool":"go_to","batch":6,"text":"Um, I've got a few things written down in my notes and I want to find where they're saved."}
+{"tool":"go_to","batch":6,"text":"Actually, could you open that little notebook section because there's something I wrote that I need to read?"}
+{"tool":"go_to","batch":6,"text":"I'm looking for the page where all my previous notes are kept, including the ones from a while ago."}
+{"tool":"go_to","batch":6,"text":"Wait, before I move on, let me have a look through the notes I've already got in here."}
+{"tool":"go_to","batch":6,"text":"Could I see the notes page, the one where all those little bits of information I've saved are listed?"}
+{"tool":"go_to","batch":6,"text":"So I remember making some notes about my training, and I'd like to browse the section containing them."}
+{"tool":"go_to","batch":6,"text":"Yeah, let's go to the notes tab because I want to reread something from the other day."}
+{"tool":"go_to","batch":6,"text":"I can't quite remember what I wrote down last week, so please open my saved notes."}
+{"tool":"go_to","batch":6,"text":"Hang on a moment, I'd like to get back to that screen with all my written reminders."}
+{"tool":"go_to","batch":6,"text":"Let me into the notebook again so I can look at what I've put in there over time."}
+{"tool":"go_to","batch":6,"text":"You know the section where I keep random observations about my training, could you open that notes page?"}
+{"tool":"go_to","batch":6,"text":"Before I forget where I was going with this, bring up my collection of existing notes."}
+{"tool":"go_to","batch":6,"text":"Sorry, I meant the list of notes I've already written, that's the screen I want to see."}
+{"tool":"go_to","batch":6,"text":"If you could just show me the notebook area, I'll find the particular entry I'm looking for myself."}
+{"tool":"go_to","batch":6,"text":"The bit of the app that stores my written thoughts and reminders is where I need to go."}
+{"tool":"go_to","batch":6,"text":"Right, I'm pretty sure I've saved that somewhere in my notes, let's open the notes section."}
+{"tool":"go_to","batch":6,"text":"I'm not looking for a specific note just yet, I want the page with all of them on it."}
+{"tool":"go_to","batch":6,"text":"What I'd like is to scroll through my personal notes, especially some of the older ones."}
+{"tool":"go_to","batch":6,"text":"Can we go across to the notes screen for a second so I can check something I wrote?"}
+{"tool":"go_to","batch":6,"text":"Oh, there was another thing I wanted to read, could you get my saved notebook entries on screen?"}
+{"tool":"go_to","batch":6,"text":"Um, I need to get into the settings because there's an option somewhere that I wanted to look at."}
+{"tool":"go_to","batch":6,"text":"Actually, could you bring up the menu where all the different preferences for the app are?"}
+{"tool":"go_to","batch":6,"text":"I'm trying to find the configuration page, you know, where you can adjust the way the app works."}
+{"tool":"go_to","batch":6,"text":"Wait a second, let's go over to settings first because I want to have a look around in there."}
+{"tool":"go_to","batch":6,"text":"Could you just get the app settings on the screen and I'll figure out which option I'm after?"}
+{"tool":"go_to","batch":6,"text":"So somewhere in here there should be a menu with all the adjustable app preferences, take me there."}
+{"tool":"go_to","batch":6,"text":"Yeah, the little gear icon usually takes me somewhere, I'd like you to open that settings screen."}
+{"tool":"go_to","batch":6,"text":"I was going to check something in the preferences menu, but I've forgotten how to get there."}
+{"tool":"go_to","batch":6,"text":"Hang on, can we jump to the app configuration area before I carry on with what I was doing?"}
+{"tool":"go_to","batch":6,"text":"Let me have a look at the general settings again, I think there's something I overlooked last time."}
+{"tool":"go_to","batch":6,"text":"You know where you can see all the different options for customising this app, could you take me there?"}
+{"tool":"go_to","batch":6,"text":"Before we do anything else, I'd rather have the preferences panel open in front of me."}
+{"tool":"go_to","batch":6,"text":"Sorry, I was talking about the application's settings page, that's the place I was trying to get to."}
+{"tool":"go_to","batch":6,"text":"If it's possible to go directly to the settings menu without going through the other pages, please do that."}
+{"tool":"go_to","batch":6,"text":"The screen with the options for how everything is displayed is probably in settings, so open that section."}
+{"tool":"go_to","batch":6,"text":"Right, I'd like to browse through the available app preferences and see what's already configured."}
+{"tool":"go_to","batch":6,"text":"I'm having trouble finding the settings button from where I am now, can you just open the menu?"}
+{"tool":"go_to","batch":6,"text":"What I actually need is the place where all the app's configuration options are grouped together."}
+{"tool":"go_to","batch":6,"text":"Can we leave the current screen and go into that menu for changing the app preferences?"}
+{"tool":"go_to","batch":6,"text":"Oh, while I remember, take me into the general settings panel so I can look at something."}
+{"tool":"go_to","batch":6,"text":"Um, I'd like to get the virtual coach's chat window open because I was planning to use it."}
+{"tool":"go_to","batch":6,"text":"Actually, could you switch me over to the AI coaching screen for the time being?"}
+{"tool":"go_to","batch":6,"text":"I'm trying to find the page where the fitness assistant has its own conversation interface."}
+{"tool":"go_to","batch":6,"text":"Wait, I think there's a separate tab for the coach, could you go ahead and open that?"}
+{"tool":"go_to","batch":6,"text":"Could I get to the chat area with the digital trainer in it, just to have it ready?"}
+{"tool":"go_to","batch":6,"text":"So there's that feature where you can chat with an AI fitness coach, and I want to visit that page."}
+{"tool":"go_to","batch":6,"text":"Yeah, just take me into the coaching section itself and I'll take care of the rest."}
+{"tool":"go_to","batch":6,"text":"I can't seem to find where the virtual coach lives in this app, so bring up its screen."}
+{"tool":"go_to","batch":6,"text":"Hang on, let's get the coach conversation window open before I go any further with this."}
+{"tool":"go_to","batch":6,"text":"Let me get back to the AI trainer page because I accidentally moved away from it earlier."}
+{"tool":"go_to","batch":6,"text":"You know that screen with the fitness chatbot where you can type messages, I'd like to open it."}
+{"tool":"go_to","batch":6,"text":"Before anything else, could you put the coach's chat interface in front of me?"}
+{"tool":"go_to","batch":6,"text":"Sorry, I meant I wanted to go to the coach tab, the actual page with the conversation box."}
+{"tool":"go_to","batch":6,"text":"If you don't mind, I'd rather be on the virtual coaching page for a moment."}
+{"tool":"go_to","batch":6,"text":"The section I'm looking for is the one dedicated to talking with the app's personal trainer."}
+{"tool":"go_to","batch":6,"text":"Right, let's move over to the digital coach now, wherever that is in the navigation."}
+{"tool":"go_to","batch":6,"text":"I'm pretty sure there's an AI coach built into this thing, can you open its chat interface?"}
+{"tool":"go_to","batch":6,"text":"What I'd like right now is simply to have the virtual trainer's conversation page available on screen."}
+{"tool":"go_to","batch":6,"text":"Can we, well, I suppose it's called the coaching tab, could we go to that one?"}
+{"tool":"go_to","batch":6,"text":"Oh, I know where I wanted to go now, please bring me to the AI fitness coach section."}
+{"tool":"go_to","batch":7,"text":"Put me on the first page I see when the app loads."}
+{"tool":"go_to","batch":7,"text":"I'd like the general landing view rather than a specific feature."}
+{"tool":"go_to","batch":7,"text":"Return me to the central hub of the app."}
+{"tool":"go_to","batch":7,"text":"Let's get back to the default view."}
+{"tool":"go_to","batch":7,"text":"Take me out to the top level of the app."}
+{"tool":"go_to","batch":7,"text":"I want the screen that serves as the starting point for everything."}
+{"tool":"go_to","batch":7,"text":"Bring back the initial app overview."}
+{"tool":"go_to","batch":7,"text":"Could we return to the primary landing view?"}
+{"tool":"go_to","batch":7,"text":"Send me back to the central navigation page."}
+{"tool":"go_to","batch":7,"text":"I'd rather be on the app's welcome dashboard."}
+{"tool":"go_to","batch":7,"text":"Get me to the root of the app's navigation."}
+{"tool":"go_to","batch":7,"text":"The overall daily overview is where I want to be."}
+{"tool":"go_to","batch":7,"text":"Can we return to where all the different sections branch off?"}
+{"tool":"go_to","batch":7,"text":"Exit this section and display the app's primary view."}
+{"tool":"go_to","batch":7,"text":"Start me off at the app's landing page again."}
+{"tool":"go_to","batch":7,"text":"I'm after the default page for the whole application."}
+{"tool":"go_to","batch":7,"text":"Set the current view back to the app's entry point."}
+{"tool":"go_to","batch":7,"text":"Where's the central page that welcomes me into the app?"}
+{"tool":"go_to","batch":7,"text":"I'd like the broad overview rather than the individual tracking sections."}
+{"tool":"go_to","batch":7,"text":"Back out to the first level of the application's interface."}
+{"tool":"go_to","batch":7,"text":"Where can I browse everything I've consumed today?"}
+{"tool":"go_to","batch":7,"text":"Put the list of today's breakfasts, lunches and snacks in front of me."}
+{"tool":"go_to","batch":7,"text":"I'd like to revisit the entries for what I've been eating."}
+{"tool":"go_to","batch":7,"text":"Take me where my daily calorie entries are organised by meal."}
+{"tool":"go_to","batch":7,"text":"Let me browse what went on my plate over the past few days."}
+{"tool":"go_to","batch":7,"text":"I need the page that contains my recorded breakfasts and dinners."}
+{"tool":"go_to","batch":7,"text":"Bring up the breakdown of everything I've entered as something I ate."}
+{"tool":"go_to","batch":7,"text":"Get me into the section where my daily intake is listed."}
+{"tool":"go_to","batch":7,"text":"I'd rather look directly at the individual things I've consumed."}
+{"tool":"go_to","batch":7,"text":"Can I browse the entries grouped under breakfast and lunch?"}
+{"tool":"go_to","batch":7,"text":"Display the list of things I've recorded eating throughout the day."}
+{"tool":"go_to","batch":7,"text":"I'm after the screen that separates my eating into different mealtimes."}
+{"tool":"go_to","batch":7,"text":"Where's the collection of my previous dietary entries?"}
+{"tool":"go_to","batch":7,"text":"Give me access to the page where my calorie intake is broken down into meals."}
+{"tool":"go_to","batch":7,"text":"I'd like to browse yesterday's individual eating entries."}
+{"tool":"go_to","batch":7,"text":"Navigate somewhere I can review every dish I've already recorded."}
+{"tool":"go_to","batch":7,"text":"Pull up the daily list of things that contributed to my calorie intake."}
+{"tool":"go_to","batch":7,"text":"Let me look through the entries under each mealtime."}
+{"tool":"go_to","batch":7,"text":"I want the page containing my previously recorded snacks and dishes."}
+{"tool":"go_to","batch":7,"text":"Switch over to the part that keeps a daily record of what I consume."}
+{"tool":"go_to","batch":7,"text":"Where are the different lifting plans I've put together?"}
+{"tool":"go_to","batch":7,"text":"I'd like to browse the routines before choosing one."}
+{"tool":"go_to","batch":7,"text":"Give me the list of my push, pull and leg routines."}
+{"tool":"go_to","batch":7,"text":"Take me where I keep my plans for different muscle groups."}
+{"tool":"go_to","batch":7,"text":"I need to see the collection of sessions I've saved for the gym."}
+{"tool":"go_to","batch":7,"text":"Bring up the page where my upper and lower body programmes are listed."}
+{"tool":"go_to","batch":7,"text":"Let me browse my existing combinations of strength exercises."}
+{"tool":"go_to","batch":7,"text":"Where can I look through the programmes I've arranged for myself?"}
+{"tool":"go_to","batch":7,"text":"I'd rather see all my lifting options before making a decision."}
+{"tool":"go_to","batch":7,"text":"Put the catalogue of my gym sessions in front of me."}
+{"tool":"go_to","batch":7,"text":"Can I get to the list of routines without beginning one?"}
+{"tool":"go_to","batch":7,"text":"I'm after the place where my different exercise schedules live."}
+{"tool":"go_to","batch":7,"text":"Display the collection of programmes I use when I lift weights."}
+{"tool":"go_to","batch":7,"text":"Get me to the area where I can select from my saved gym plans."}
+{"tool":"go_to","batch":7,"text":"I'd like to inspect my existing exercise sequences."}
+{"tool":"go_to","batch":7,"text":"Where's the page containing my full-body and split routines?"}
+{"tool":"go_to","batch":7,"text":"Let me look at the sessions available for me to choose from."}
+{"tool":"go_to","batch":7,"text":"Pull up my collection of resistance exercise plans."}
+{"tool":"go_to","batch":7,"text":"I want to browse the routines themselves rather than perform any exercises."}
+{"tool":"go_to","batch":7,"text":"Switch to the section that holds my prepared gym programmes."}
+{"tool":"go_to","batch":7,"text":"Where can I see the information I've entered about myself?"}
+{"tool":"go_to","batch":7,"text":"Put the page with my name and avatar in front of me."}
+{"tool":"go_to","batch":7,"text":"I'd like to check the personal information I supplied during registration."}
+{"tool":"go_to","batch":7,"text":"Take me where my individual user record is displayed."}
+{"tool":"go_to","batch":7,"text":"Let me look at the details that identify me within the app."}
+{"tool":"go_to","batch":7,"text":"I need to visit the section containing my name and personal details."}
+{"tool":"go_to","batch":7,"text":"Bring up the information associated with me as a user."}
+{"tool":"go_to","batch":7,"text":"Can I access the page that describes me rather than my activities?"}
+{"tool":"go_to","batch":7,"text":"I'd rather look at the personal details attached to my account."}
+{"tool":"go_to","batch":7,"text":"Where's the screen with my name and basic demographic information?"}
+{"tool":"go_to","batch":7,"text":"Get me into the area that displays my personal identity within the app."}
+{"tool":"go_to","batch":7,"text":"I'm after the page containing the details about who I am."}
+{"tool":"go_to","batch":7,"text":"Give me access to the information I provided about myself during setup."}
+{"tool":"go_to","batch":7,"text":"Display the section that contains my individual biographical details."}
+{"tool":"go_to","batch":7,"text":"I'd like to see the page associated with my user avatar."}
+{"tool":"go_to","batch":7,"text":"Navigate to my own personal information record."}
+{"tool":"go_to","batch":7,"text":"Let me inspect the details stored under my name."}
+{"tool":"go_to","batch":7,"text":"Which page contains the information about me as an individual?"}
+{"tool":"go_to","batch":7,"text":"I want to look at the personal information I have on file."}
+{"tool":"go_to","batch":7,"text":"Switch over to the screen dedicated to my identity and personal details."}
+{"tool":"go_to","batch":7,"text":"Where can I see how my measurements have changed since I began?"}
+{"tool":"go_to","batch":7,"text":"Put my past weigh-ins into view on their existing chart."}
+{"tool":"go_to","batch":7,"text":"I'd like to browse the historical figures rather than today's entries."}
+{"tool":"go_to","batch":7,"text":"Take me where the changes in my physique are plotted over time."}
+{"tool":"go_to","batch":7,"text":"Let me see the visual timeline of my previous measurements."}
+{"tool":"go_to","batch":7,"text":"I need the page containing the long-term graphs of my results."}
+{"tool":"go_to","batch":7,"text":"Bring up the screen that lets me compare my measurements across different months."}
+{"tool":"go_to","batch":7,"text":"Can I access the historical chart of my recorded weigh-ins?"}
+{"tool":"go_to","batch":7,"text":"I'd rather examine the plotted data from the past several months."}
+{"tool":"go_to","batch":7,"text":"Where's the page where my physical changes are visualised?"}
+{"tool":"go_to","batch":7,"text":"Get me to the graphs that trace my development since I started."}
+{"tool":"go_to","batch":7,"text":"I'm after the visual record of how my body has changed."}
+{"tool":"go_to","batch":7,"text":"Give me access to the section with all my historical fitness data."}
+{"tool":"go_to","batch":7,"text":"Display the curves representing my recorded measurements over time."}
+{"tool":"go_to","batch":7,"text":"I'd like to inspect the timeline of my body composition changes."}
+{"tool":"go_to","batch":7,"text":"Navigate to the graphical history of my weigh-ins."}
+{"tool":"go_to","batch":7,"text":"Let me browse the charts covering more than just today."}
+{"tool":"go_to","batch":7,"text":"Which page has the graphs of my results from one month to the next?"}
+{"tool":"go_to","batch":7,"text":"I want the screen where I can compare my current measurements with older ones."}
+{"tool":"go_to","batch":7,"text":"Switch to the visual history of my physical development."}
+{"tool":"go_to","batch":7,"text":"Where can I browse the dates of my previous monthly bleeds?"}
+{"tool":"go_to","batch":7,"text":"Put the calendar for my monthly reproductive health in front of me."}
+{"tool":"go_to","batch":7,"text":"I'd like to revisit the record of when my menstruation occurred."}
+{"tool":"go_to","batch":7,"text":"Take me where the days of my monthly bleeding are marked."}
+{"tool":"go_to","batch":7,"text":"Let me browse the calendar of my menstrual symptoms."}
+{"tool":"go_to","batch":7,"text":"I need the page where I keep track of that time of the month."}
+{"tool":"go_to","batch":7,"text":"Bring up the dates I've recorded for my monthly flow."}
+{"tool":"go_to","batch":7,"text":"Can I access the calendar that shows when my menstruation began and ended?"}
+{"tool":"go_to","batch":7,"text":"I'd rather look directly at my reproductive health calendar."}
+{"tool":"go_to","batch":7,"text":"Where's the section that tracks the interval between my monthly bleeds?"}
+{"tool":"go_to","batch":7,"text":"Get me to the page with my menstruation dates and phases."}
+{"tool":"go_to","batch":7,"text":"I'm after the calendar where my monthly symptoms are recorded."}
+{"tool":"go_to","batch":7,"text":"Give me access to the historical record of my monthly bleeding."}
+{"tool":"go_to","batch":7,"text":"Display the calendar containing my previous menstrual events."}
+{"tool":"go_to","batch":7,"text":"I'd like to inspect the dates associated with my monthly flow."}
+{"tool":"go_to","batch":7,"text":"Navigate to the area that tracks my recurring menstrual phases."}
+{"tool":"go_to","batch":7,"text":"Let me look at the calendar showing my anticipated menstruation dates."}
+{"tool":"go_to","batch":7,"text":"Which page lets me browse my recorded dates of menstruation?"}
+{"tool":"go_to","batch":7,"text":"I want the section where I can see the history of my monthly bleeding patterns."}
+{"tool":"go_to","batch":7,"text":"Switch over to the calendar dedicated to menstruation and ovulation."}
+{"tool":"go_to","batch":7,"text":"Where can I fill out that reflection that comes around every seven days?"}
+{"tool":"go_to","batch":7,"text":"Put the end-of-week questionnaire in front of me."}
+{"tool":"go_to","batch":7,"text":"I'd like to visit the page for reflecting on the past seven days."}
+{"tool":"go_to","batch":7,"text":"Take me where I evaluate how the whole week went."}
+{"tool":"go_to","batch":7,"text":"Let me access that recurring Sunday assessment."}
+{"tool":"go_to","batch":7,"text":"I need the form where I reflect on an entire week of habits."}
+{"tool":"go_to","batch":7,"text":"Bring up the seven-day self-assessment screen."}
+{"tool":"go_to","batch":7,"text":"Can I get to the questionnaire about how things went this week?"}
+{"tool":"go_to","batch":7,"text":"I'd rather look at the assessment covering the whole week."}
+{"tool":"go_to","batch":7,"text":"Where's the feature for reflecting on my last seven days?"}
+{"tool":"go_to","batch":7,"text":"Get me into the form that I complete at the end of each week."}
+{"tool":"go_to","batch":7,"text":"I'm after the screen for evaluating the week that's just passed."}
+{"tool":"go_to","batch":7,"text":"Give me access to my once-a-week reflection questionnaire."}
+{"tool":"go_to","batch":7,"text":"Display the page where I assess seven days of eating and exercise."}
+{"tool":"go_to","batch":7,"text":"I'd like to revisit the form for summarising my week."}
+{"tool":"go_to","batch":7,"text":"Navigate to the section for taking stock at the end of the week."}
+{"tool":"go_to","batch":7,"text":"Let me see the questions I answer about each completed week."}
+{"tool":"go_to","batch":7,"text":"Which page is dedicated to my regular seven-day self-evaluation?"}
+{"tool":"go_to","batch":7,"text":"I want to access the reflection form for the current week."}
+{"tool":"go_to","batch":7,"text":"Switch to the area where I assess how I've been doing from Monday through Sunday."}
+{"tool":"go_to","batch":7,"text":"Where can I read the little things I've written down?"}
+{"tool":"go_to","batch":7,"text":"Put my collection of saved thoughts in front of me."}
+{"tool":"go_to","batch":7,"text":"I'd like to revisit some personal observations I recorded earlier."}
+{"tool":"go_to","batch":7,"text":"Take me where I keep all my written thoughts and reminders."}
+{"tool":"go_to","batch":7,"text":"Let me browse those bits of text I've saved for myself."}
+{"tool":"go_to","batch":7,"text":"I need the section containing my previous written comments."}
+{"tool":"go_to","batch":7,"text":"Bring up the things I've jotted down outside my daily tracking."}
+{"tool":"go_to","batch":7,"text":"Can I access the collection of little messages I've left myself?"}
+{"tool":"go_to","batch":7,"text":"I'd rather read my own saved observations from earlier days."}
+{"tool":"go_to","batch":7,"text":"Where's the place that holds my miscellaneous written reminders?"}
+{"tool":"go_to","batch":7,"text":"Get me to the page with the things I've scribbled about my gym sessions."}
+{"tool":"go_to","batch":7,"text":"I'm after my collection of free-form written entries."}
+{"tool":"go_to","batch":7,"text":"Give me access to the thoughts I've recorded in writing."}
+{"tool":"go_to","batch":7,"text":"Display the page that stores the personal remarks I've saved."}
+{"tool":"go_to","batch":7,"text":"I'd like to reread the things I've written about how I felt."}
+{"tool":"go_to","batch":7,"text":"Navigate to the collection of my saved text snippets."}
+{"tool":"go_to","batch":7,"text":"Let me browse my previous written recollections."}
+{"tool":"go_to","batch":7,"text":"Which page contains all the things I've written for my own reference?"}
+{"tool":"go_to","batch":7,"text":"I want to see the personal reminders I've typed into this app."}
+{"tool":"go_to","batch":7,"text":"Switch to the section that acts like my little digital scratchpad."}
+{"tool":"go_to","batch":7,"text":"Where can I customise how the application behaves?"}
+{"tool":"go_to","batch":7,"text":"Put the page with the adjustable app options in front of me."}
+{"tool":"go_to","batch":7,"text":"I'd like to browse the controls for personalising the application."}
+{"tool":"go_to","batch":7,"text":"Take me where I can choose between metric and imperial units."}
+{"tool":"go_to","batch":7,"text":"Let me access the place where the application's behaviour is configured."}
+{"tool":"go_to","batch":7,"text":"I need the menu for choosing how the interface looks."}
+{"tool":"go_to","batch":7,"text":"Bring up the screen behind the little cogwheel icon."}
+{"tool":"go_to","batch":7,"text":"Can I access the controls for the app's language and appearance?"}
+{"tool":"go_to","batch":7,"text":"I'd rather look at the available customisation controls."}
+{"tool":"go_to","batch":7,"text":"Where's the page that lets me choose how the app displays measurements?"}
+{"tool":"go_to","batch":7,"text":"Get me to the area containing the application's various toggles."}
+{"tool":"go_to","batch":7,"text":"I'm after the menu with all the configurable features."}
+{"tool":"go_to","batch":7,"text":"Give me access to the controls that determine how this app operates."}
+{"tool":"go_to","batch":7,"text":"Display the menu for adjusting the app's default behaviour."}
+{"tool":"go_to","batch":7,"text":"I'd like to see the options for changing the app's theme."}
+{"tool":"go_to","batch":7,"text":"Navigate to the screen for personalising the software itself."}
+{"tool":"go_to","batch":7,"text":"Let me browse the controls for notifications and display options."}
+{"tool":"go_to","batch":7,"text":"Which page contains the switches for enabling and disabling app features?"}
+{"tool":"go_to","batch":7,"text":"I want the menu where the application's global options are managed."}
+{"tool":"go_to","batch":7,"text":"Switch over to the area for adjusting how the app works for me."}
+{"tool":"go_to","batch":7,"text":"Where can I find the built-in conversational fitness assistant?"}
+{"tool":"go_to","batch":7,"text":"Put the messaging interface for the automated trainer in front of me."}
+{"tool":"go_to","batch":7,"text":"I'd like to visit the page with the artificial intelligence fitness companion."}
+{"tool":"go_to","batch":7,"text":"Take me where I can type messages to the digital gym assistant."}
+{"tool":"go_to","batch":7,"text":"Let me access the conversation area for the app's fitness expert."}
+{"tool":"go_to","batch":7,"text":"I need the screen with the interactive nutrition and exercise assistant."}
+{"tool":"go_to","batch":7,"text":"Bring up the messaging window for the automated fitness adviser."}
+{"tool":"go_to","batch":7,"text":"Can I get to the part where conversations with the virtual trainer happen?"}
+{"tool":"go_to","batch":7,"text":"I'd rather be on the page dedicated to the intelligent fitness assistant."}
+{"tool":"go_to","batch":7,"text":"Where's the messaging feature with the digital personal trainer?"}
+{"tool":"go_to","batch":7,"text":"Get me into the conversation interface for the app's exercise adviser."}
+{"tool":"go_to","batch":7,"text":"I'm after the interactive screen with the automated fitness companion."}
+{"tool":"go_to","batch":7,"text":"Give me access to the virtual fitness expert's messaging area."}
+{"tool":"go_to","batch":7,"text":"Display the interface where I can exchange messages with the fitness assistant."}
+{"tool":"go_to","batch":7,"text":"I'd like to revisit the conversation page with the intelligent trainer."}
+{"tool":"go_to","batch":7,"text":"Navigate to the application's conversational exercise and nutrition feature."}
+{"tool":"go_to","batch":7,"text":"Let me into the messaging section for the built-in personal trainer."}
+{"tool":"go_to","batch":7,"text":"Which page contains the virtual adviser and its message box?"}
+{"tool":"go_to","batch":7,"text":"I want the screen where the automated gym assistant is available for conversation."}
+{"tool":"go_to","batch":7,"text":"Switch to the interactive dialogue area with the app's fitness adviser."}
+{"tool":"go_to","batch":8,"text":"take me bak to the homescreen"}
+{"tool":"go_to","batch":8,"text":"opne the main dashbaord"}
+{"tool":"go_to","batch":8,"text":"can i get to teh home page"}
+{"tool":"go_to","batch":8,"text":"back ot the main scren pls"}
+{"tool":"go_to","batch":8,"text":"wheres the hoem tab"}
+{"tool":"go_to","batch":8,"text":"showw me the main page"}
+{"tool":"go_to","batch":8,"text":"retrun to the dashboard"}
+{"tool":"go_to","batch":8,"text":"i wanna go bck home in the app"}
+{"tool":"go_to","batch":8,"text":"switchh to the home view"}
+{"tool":"go_to","batch":8,"text":"get me onto the dashbord again"}
+{"tool":"go_to","batch":8,"text":"home screeen plz"}
+{"tool":"go_to","batch":8,"text":"bring upp the starting page"}
+{"tool":"go_to","batch":8,"text":"lets head bak to teh homepage"}
+{"tool":"go_to","batch":8,"text":"pleas open the main app veiw"}
+{"tool":"go_to","batch":8,"text":"go stright to the home tab"}
+{"tool":"go_to","batch":8,"text":"id rather be on the dashboad"}
+{"tool":"go_to","batch":8,"text":"put me on teh main overview"}
+{"tool":"go_to","batch":8,"text":"navigatee back to home"}
+{"tool":"go_to","batch":8,"text":"need the main lading page"}
+{"tool":"go_to","batch":8,"text":"send me back to homr"}
+{"tool":"go_to","batch":8,"text":"open my food dairy"}
+{"tool":"go_to","batch":8,"text":"wanna chek my foood log"}
+{"tool":"go_to","batch":8,"text":"show the meals ive loged"}
+{"tool":"go_to","batch":8,"text":"take me into the nutriiton diary"}
+{"tool":"go_to","batch":8,"text":"wheres my fod journal"}
+{"tool":"go_to","batch":8,"text":"pull upp my meal histroy"}
+{"tool":"go_to","batch":8,"text":"go over to the dieatry log"}
+{"tool":"go_to","batch":8,"text":"can i see my food enteries"}
+{"tool":"go_to","batch":8,"text":"bring up todays foood diary"}
+{"tool":"go_to","batch":8,"text":"lemme browse my nutrtion records"}
+{"tool":"go_to","batch":8,"text":"switch to teh meal tracking page"}
+{"tool":"go_to","batch":8,"text":"id like to look at my calroie diary"}
+{"tool":"go_to","batch":8,"text":"need to see teh food histroy"}
+{"tool":"go_to","batch":8,"text":"meel log plese"}
+{"tool":"go_to","batch":8,"text":"get me back into my food jounral"}
+{"tool":"go_to","batch":8,"text":"disply the things ive eaten"}
+{"tool":"go_to","batch":8,"text":"where are my recoreded meals"}
+{"tool":"go_to","batch":8,"text":"opn the page with my food entris"}
+{"tool":"go_to","batch":8,"text":"lets look thru my food diray"}
+{"tool":"go_to","batch":8,"text":"take us to the nutrtion tab"}
+{"tool":"go_to","batch":8,"text":"shwo my workotus"}
+{"tool":"go_to","batch":8,"text":"open teh list of gym routines"}
+{"tool":"go_to","batch":8,"text":"wheres my lifting progrmas"}
+{"tool":"go_to","batch":8,"text":"i wanna browse my workot plans"}
+{"tool":"go_to","batch":8,"text":"get me onto the trainign screen"}
+{"tool":"go_to","batch":8,"text":"pull up all my savd routines"}
+{"tool":"go_to","batch":8,"text":"can we go to the wokouts tab"}
+{"tool":"go_to","batch":8,"text":"showw me my exercise scheduels"}
+{"tool":"go_to","batch":8,"text":"gym routiens page pls"}
+{"tool":"go_to","batch":8,"text":"take me to my saved trianing plans"}
+{"tool":"go_to","batch":8,"text":"id like to see the workout libary"}
+{"tool":"go_to","batch":8,"text":"bring upp my lifting rouitnes"}
+{"tool":"go_to","batch":8,"text":"where can i browse my exercize programs"}
+{"tool":"go_to","batch":8,"text":"switch over to workuots"}
+{"tool":"go_to","batch":8,"text":"lemme see all my trainng splits"}
+{"tool":"go_to","batch":8,"text":"displayy my existing workout colecttion"}
+{"tool":"go_to","batch":8,"text":"go bak to the list of exercsie routines"}
+{"tool":"go_to","batch":8,"text":"need teh workouts overview"}
+{"tool":"go_to","batch":8,"text":"opne up my gym programes"}
+{"tool":"go_to","batch":8,"text":"lets chek out my saved workous"}
+{"tool":"go_to","batch":8,"text":"open my profle"}
+{"tool":"go_to","batch":8,"text":"show me my acount info"}
+{"tool":"go_to","batch":8,"text":"go to teh profile secton"}
+{"tool":"go_to","batch":8,"text":"wheres my persoanl profile"}
+{"tool":"go_to","batch":8,"text":"i want my user detials on screen"}
+{"tool":"go_to","batch":8,"text":"take me to my porfile page"}
+{"tool":"go_to","batch":8,"text":"can i view my acconut details"}
+{"tool":"go_to","batch":8,"text":"bring up teh page about me"}
+{"tool":"go_to","batch":8,"text":"my profille plz"}
+{"tool":"go_to","batch":8,"text":"get me into my personal informaton"}
+{"tool":"go_to","batch":8,"text":"lemme chek the stuff on my profile"}
+{"tool":"go_to","batch":8,"text":"switchh over to my user page"}
+{"tool":"go_to","batch":8,"text":"where is teh account profie"}
+{"tool":"go_to","batch":8,"text":"display my persnal details page"}
+{"tool":"go_to","batch":8,"text":"id like to acces my own profile"}
+{"tool":"go_to","batch":8,"text":"put the user detials screen up"}
+{"tool":"go_to","batch":8,"text":"retrive my profile informtaion"}
+{"tool":"go_to","batch":8,"text":"lets head into my prfoile"}
+{"tool":"go_to","batch":8,"text":"need to see my acount page again"}
+{"tool":"go_to","batch":8,"text":"opn up teh personal profile tab"}
+{"tool":"go_to","batch":8,"text":"show my progess"}
+{"tool":"go_to","batch":8,"text":"pull up my wieght graphs"}
+{"tool":"go_to","batch":8,"text":"wheres teh progress scren"}
+{"tool":"go_to","batch":8,"text":"i wanna see my body measurment history"}
+{"tool":"go_to","batch":8,"text":"open the progerss charts"}
+{"tool":"go_to","batch":8,"text":"get me to my fitnes statistics"}
+{"tool":"go_to","batch":8,"text":"can i chek my weight trend graph"}
+{"tool":"go_to","batch":8,"text":"bring up my old mesurment records"}
+{"tool":"go_to","batch":8,"text":"progress grapsh pleasee"}
+{"tool":"go_to","batch":8,"text":"take me where my results are ploted"}
+{"tool":"go_to","batch":8,"text":"id like to see my weight histroy chart"}
+{"tool":"go_to","batch":8,"text":"switch to the progrss tab"}
+{"tool":"go_to","batch":8,"text":"lemme look at my long term fitnes trends"}
+{"tool":"go_to","batch":8,"text":"where are the charts of my improvment"}
+{"tool":"go_to","batch":8,"text":"dispay the body composition graphs"}
+{"tool":"go_to","batch":8,"text":"need my proggress page back"}
+{"tool":"go_to","batch":8,"text":"put my wiegh in history on screen"}
+{"tool":"go_to","batch":8,"text":"lets look thru my progress statisitcs"}
+{"tool":"go_to","batch":8,"text":"go into teh measurments history"}
+{"tool":"go_to","batch":8,"text":"opne the graph with my past weigths"}
+{"tool":"go_to","batch":8,"text":"show my peroid tracker"}
+{"tool":"go_to","batch":8,"text":"open teh menstrual calender"}
+{"tool":"go_to","batch":8,"text":"wheres my cylce page"}
+{"tool":"go_to","batch":8,"text":"wanna see my perid history"}
+{"tool":"go_to","batch":8,"text":"take me to the menstural tracking screen"}
+{"tool":"go_to","batch":8,"text":"pull upp my monthly cylce records"}
+{"tool":"go_to","batch":8,"text":"can we see teh period calndar"}
+{"tool":"go_to","batch":8,"text":"get me into my cycle traker"}
+{"tool":"go_to","batch":8,"text":"menstrual histry plz"}
+{"tool":"go_to","batch":8,"text":"bring up my past peroid dates"}
+{"tool":"go_to","batch":8,"text":"id like to browse my cycle enteries"}
+{"tool":"go_to","batch":8,"text":"swich to period tracking"}
+{"tool":"go_to","batch":8,"text":"lemme look at the menstral tracker"}
+{"tool":"go_to","batch":8,"text":"where is the monthly cyle section"}
+{"tool":"go_to","batch":8,"text":"displayy my period calender"}
+{"tool":"go_to","batch":8,"text":"need to get to teh cycle tab"}
+{"tool":"go_to","batch":8,"text":"put my mensturation history on screen"}
+{"tool":"go_to","batch":8,"text":"lets head over to the peroids page"}
+{"tool":"go_to","batch":8,"text":"go bak into the menstrual log"}
+{"tool":"go_to","batch":8,"text":"opn the scren with my cycle dates"}
+{"tool":"go_to","batch":8,"text":"show my weeky review"}
+{"tool":"go_to","batch":8,"text":"open the chek in for this week"}
+{"tool":"go_to","batch":8,"text":"wheres teh weekly recap"}
+{"tool":"go_to","batch":8,"text":"i wanna see my weekley assessment"}
+{"tool":"go_to","batch":8,"text":"take me to the weekly reveiw tab"}
+{"tool":"go_to","batch":8,"text":"pull up my weeky checkin form"}
+{"tool":"go_to","batch":8,"text":"can i access the weekly questonnaire"}
+{"tool":"go_to","batch":8,"text":"get me to teh end of week review"}
+{"tool":"go_to","batch":8,"text":"wekly check in pls"}
+{"tool":"go_to","batch":8,"text":"bring upp the weekly summry screen"}
+{"tool":"go_to","batch":8,"text":"id like to view my weekly self assesment"}
+{"tool":"go_to","batch":8,"text":"switch over to weeekly review"}
+{"tool":"go_to","batch":8,"text":"lemme into teh weekly reflection page"}
+{"tool":"go_to","batch":8,"text":"where do i find the check inn for this week"}
+{"tool":"go_to","batch":8,"text":"disply my weekly evaluaton"}
+{"tool":"go_to","batch":8,"text":"need that weeklly checkin screen"}
+{"tool":"go_to","batch":8,"text":"put my weekly revew form up"}
+{"tool":"go_to","batch":8,"text":"lets get to the weeekly assessment tab"}
+{"tool":"go_to","batch":8,"text":"go into my weekly checkn"}
+{"tool":"go_to","batch":8,"text":"opne this weeks reivew page"}
+{"tool":"go_to","batch":8,"text":"showw my notes"}
+{"tool":"go_to","batch":8,"text":"open the notse section"}
+{"tool":"go_to","batch":8,"text":"wheres all my writen reminders"}
+{"tool":"go_to","batch":8,"text":"i wanna read my savd notes"}
+{"tool":"go_to","batch":8,"text":"take me into my notebok"}
+{"tool":"go_to","batch":8,"text":"pull upp the stuff ive jottted down"}
+{"tool":"go_to","batch":8,"text":"can i see teh notes i kept"}
+{"tool":"go_to","batch":8,"text":"get me to my persoanl notes page"}
+{"tool":"go_to","batch":8,"text":"old notess plz"}
+{"tool":"go_to","batch":8,"text":"bring up my written observatons"}
+{"tool":"go_to","batch":8,"text":"id like to browse my prevous notes"}
+{"tool":"go_to","batch":8,"text":"switchh over to the notepad"}
+{"tool":"go_to","batch":8,"text":"lemme read teh notes from last week"}
+{"tool":"go_to","batch":8,"text":"where are the memmos i saved"}
+{"tool":"go_to","batch":8,"text":"display the note enteries"}
+{"tool":"go_to","batch":8,"text":"need to acces my notes archive"}
+{"tool":"go_to","batch":8,"text":"put my gym nots on screen"}
+{"tool":"go_to","batch":8,"text":"lets go thru my saved remidners"}
+{"tool":"go_to","batch":8,"text":"go bak to my personal note book"}
+{"tool":"go_to","batch":8,"text":"opn the list of notes ive wrriten"}
+{"tool":"go_to","batch":8,"text":"open setings"}
+{"tool":"go_to","batch":8,"text":"show me teh app prefrences"}
+{"tool":"go_to","batch":8,"text":"wheres the settigns gear"}
+{"tool":"go_to","batch":8,"text":"wanna get into the app configuraton"}
+{"tool":"go_to","batch":8,"text":"take me to the settngs menu"}
+{"tool":"go_to","batch":8,"text":"pull up teh customisation optons"}
+{"tool":"go_to","batch":8,"text":"can we access the setttings page"}
+{"tool":"go_to","batch":8,"text":"get me onto the app prefernces screen"}
+{"tool":"go_to","batch":8,"text":"configration menu pls"}
+{"tool":"go_to","batch":8,"text":"bring upp all the adjustable app settigs"}
+{"tool":"go_to","batch":8,"text":"id like to see the app optoins"}
+{"tool":"go_to","batch":8,"text":"swich over to settings now"}
+{"tool":"go_to","batch":8,"text":"lemme into the prefferences panel"}
+{"tool":"go_to","batch":8,"text":"where is teh application setings tab"}
+{"tool":"go_to","batch":8,"text":"displayy the general settings menue"}
+{"tool":"go_to","batch":8,"text":"need to get into configuraiton"}
+{"tool":"go_to","batch":8,"text":"put the settigns screen up there"}
+{"tool":"go_to","batch":8,"text":"lets look at my app preferances"}
+{"tool":"go_to","batch":8,"text":"go striaght to the settings area"}
+{"tool":"go_to","batch":8,"text":"opn the menu for customizng the app"}
+{"tool":"go_to","batch":8,"text":"open the coahc"}
+{"tool":"go_to","batch":8,"text":"show me the ai coahing screen"}
+{"tool":"go_to","batch":8,"text":"wheres my virutal trainer"}
+{"tool":"go_to","batch":8,"text":"i wanna get into the coachign chat"}
+{"tool":"go_to","batch":8,"text":"take me to teh digital coach page"}
+{"tool":"go_to","batch":8,"text":"pull upp the coachs chat windwo"}
+{"tool":"go_to","batch":8,"text":"can i acces the fitness chatbot"}
+{"tool":"go_to","batch":8,"text":"get me onto the ai traner tab"}
+{"tool":"go_to","batch":8,"text":"coach scren plz"}
+{"tool":"go_to","batch":8,"text":"bring up the virtual caoch interface"}
+{"tool":"go_to","batch":8,"text":"id like to open the coach converstaion"}
+{"tool":"go_to","batch":8,"text":"switchh to the coaching secton"}
+{"tool":"go_to","batch":8,"text":"lemme into teh fitness assistant chat"}
+{"tool":"go_to","batch":8,"text":"where is the ai coaach page"}
+{"tool":"go_to","batch":8,"text":"disply the digital personal trainer chat"}
+{"tool":"go_to","batch":8,"text":"need to get to the coching tab"}
+{"tool":"go_to","batch":8,"text":"put the coachs messagng screen up"}
+{"tool":"go_to","batch":8,"text":"lets head into the virutal coaching area"}
+{"tool":"go_to","batch":8,"text":"go bak to the ai fitness caoch"}
+{"tool":"go_to","batch":8,"text":"opn the chat with the fitnes trainer"}
+{"tool":"go_to","batch":9,"text":"can you send me to the home scream"}
+{"tool":"go_to","batch":9,"text":"i want back on main application page"}
+{"tool":"go_to","batch":9,"text":"please go home inside app"}
+{"tool":"go_to","batch":9,"text":"show me the dash board one more time"}
+{"tool":"go_to","batch":9,"text":"let us go to the first screen of this application"}
+{"tool":"go_to","batch":9,"text":"back on the home pain please"}
+{"tool":"go_to","batch":9,"text":"make the home tab visible for me"}
+{"tool":"go_to","batch":9,"text":"i need go back main menu now"}
+{"tool":"go_to","batch":9,"text":"could you return me on the home view"}
+{"tool":"go_to","batch":9,"text":"get me the screen i see when app is opening"}
+{"tool":"go_to","batch":9,"text":"main dash bored is where i want to go"}
+{"tool":"go_to","batch":9,"text":"switch the current pain to home"}
+{"tool":"go_to","batch":9,"text":"take me at the beginning of app please"}
+{"tool":"go_to","batch":9,"text":"put back the home display"}
+{"tool":"go_to","batch":9,"text":"where is the main landing scream"}
+{"tool":"go_to","batch":9,"text":"go to home section directly please"}
+{"tool":"go_to","batch":9,"text":"i like to see the first app page again"}
+{"tool":"go_to","batch":9,"text":"bring main overview on my display"}
+{"tool":"go_to","batch":9,"text":"just return back to home tab for me"}
+{"tool":"go_to","batch":9,"text":"open that dash bored with everything together"}
+{"tool":"go_to","batch":9,"text":"can you take me to my food dairy page"}
+{"tool":"go_to","batch":9,"text":"show me all foods that i have already record"}
+{"tool":"go_to","batch":9,"text":"i want looking my daily meal entries"}
+{"tool":"go_to","batch":9,"text":"open the food dia ree please"}
+{"tool":"go_to","batch":9,"text":"where i can see my eating records"}
+{"tool":"go_to","batch":9,"text":"bring me the page of logged breakfast and dinner"}
+{"tool":"go_to","batch":9,"text":"let me see my new trition diary"}
+{"tool":"go_to","batch":9,"text":"go back on my meal recording screen"}
+{"tool":"go_to","batch":9,"text":"please display the food log for day number two"}
+{"tool":"go_to","batch":9,"text":"i need see what foods are in my dairy"}
+{"tool":"go_to","batch":9,"text":"pull my food journal up again please"}
+{"tool":"go_to","batch":9,"text":"switch to the male history page"}
+{"tool":"go_to","batch":9,"text":"could you open where all my meals is saved"}
+{"tool":"go_to","batch":9,"text":"show the diary for what i eated yesterday"}
+{"tool":"go_to","batch":9,"text":"get me into that food recording pain"}
+{"tool":"go_to","batch":9,"text":"i like to read my calorie dairy"}
+{"tool":"go_to","batch":9,"text":"navigate me on the food entries page"}
+{"tool":"go_to","batch":9,"text":"where are the things i eaten in my diary"}
+{"tool":"go_to","batch":9,"text":"put my recorded food list in screen"}
+{"tool":"go_to","batch":9,"text":"take me to the food history from the other day"}
+{"tool":"go_to","batch":9,"text":"can you show the work outs i got saved"}
+{"tool":"go_to","batch":9,"text":"i want see all my exercise program"}
+{"tool":"go_to","batch":9,"text":"open the wait training routines page"}
+{"tool":"go_to","batch":9,"text":"where i can find my gym plans"}
+{"tool":"go_to","batch":9,"text":"show my work out library please"}
+{"tool":"go_to","batch":9,"text":"bring up those routines i already make"}
+{"tool":"go_to","batch":9,"text":"take me on the strength training list"}
+{"tool":"go_to","batch":9,"text":"let me see the 3 day split in my routines page"}
+{"tool":"go_to","batch":9,"text":"go to where my exercises plans are"}
+{"tool":"go_to","batch":9,"text":"i need the work outs scream"}
+{"tool":"go_to","batch":9,"text":"please display my list of saved gym session"}
+{"tool":"go_to","batch":9,"text":"switch me onto the training program pain"}
+{"tool":"go_to","batch":9,"text":"could i see all the routines that is available"}
+{"tool":"go_to","batch":9,"text":"get back to the work out section"}
+{"tool":"go_to","batch":9,"text":"where are my wait lifting programs saved"}
+{"tool":"go_to","batch":9,"text":"put the list of trainings on my screen"}
+{"tool":"go_to","batch":9,"text":"i like to browse the gym program i saved before"}
+{"tool":"go_to","batch":9,"text":"navigate to my collection of work out plans"}
+{"tool":"go_to","batch":9,"text":"give me the page for my upper body and lower body routines"}
+{"tool":"go_to","batch":9,"text":"open exercise library only no starting session"}
+{"tool":"go_to","batch":9,"text":"can you show me my pro file page"}
+{"tool":"go_to","batch":9,"text":"i want seeing the account details"}
+{"tool":"go_to","batch":9,"text":"open my personal informations screen"}
+{"tool":"go_to","batch":9,"text":"where i can find my user profile page"}
+{"tool":"go_to","batch":9,"text":"show the page that got my name on it"}
+{"tool":"go_to","batch":9,"text":"bring me on my account information"}
+{"tool":"go_to","batch":9,"text":"take me at my own profile please"}
+{"tool":"go_to","batch":9,"text":"let me see the pro file details again"}
+{"tool":"go_to","batch":9,"text":"go to my user information pain"}
+{"tool":"go_to","batch":9,"text":"i need look my personal data page"}
+{"tool":"go_to","batch":9,"text":"please display account pro file"}
+{"tool":"go_to","batch":9,"text":"switch on the page about myself"}
+{"tool":"go_to","batch":9,"text":"could i get to where my personal details is"}
+{"tool":"go_to","batch":9,"text":"get my user profile scream open"}
+{"tool":"go_to","batch":9,"text":"where is the page for my own informations"}
+{"tool":"go_to","batch":9,"text":"put my account overview in the display please"}
+{"tool":"go_to","batch":9,"text":"i like access the profile of me"}
+{"tool":"go_to","batch":9,"text":"navigate me towards the personal profile tab"}
+{"tool":"go_to","batch":9,"text":"give the screen with my user particulars on it"}
+{"tool":"go_to","batch":9,"text":"open up my account details one time"}
+{"tool":"go_to","batch":9,"text":"can you show my wait history graph"}
+{"tool":"go_to","batch":9,"text":"i want see the progress of my body in graphs"}
+{"tool":"go_to","batch":9,"text":"open my weigh in chart please"}
+{"tool":"go_to","batch":9,"text":"where i can look my fitness statistics"}
+{"tool":"go_to","batch":9,"text":"show me the chart of my waste measurements"}
+{"tool":"go_to","batch":9,"text":"bring up the graphs for the last 2 months"}
+{"tool":"go_to","batch":9,"text":"take me on the progress tracking screen"}
+{"tool":"go_to","batch":9,"text":"let me look at my body wait trend"}
+{"tool":"go_to","batch":9,"text":"go to where all my measurements is plotted"}
+{"tool":"go_to","batch":9,"text":"i need my progress scream again"}
+{"tool":"go_to","batch":9,"text":"please display the graph with old weigh ins"}
+{"tool":"go_to","batch":9,"text":"switch to the page for fitness stat sticks"}
+{"tool":"go_to","batch":9,"text":"could i see my wait changes on the graph"}
+{"tool":"go_to","batch":9,"text":"get me back into my long term measurements history"}
+{"tool":"go_to","batch":9,"text":"where is that line chart for my body mass"}
+{"tool":"go_to","batch":9,"text":"put the pro gress graphs on my screen"}
+{"tool":"go_to","batch":9,"text":"i like view my fitness results history"}
+{"tool":"go_to","batch":9,"text":"navigate to the graph for body weight from past"}
+{"tool":"go_to","batch":9,"text":"give me the measurement history since month 1"}
+{"tool":"go_to","batch":9,"text":"open where i see my progress going up and down"}
+{"tool":"go_to","batch":9,"text":"can you show my men strual calendar"}
+{"tool":"go_to","batch":9,"text":"i want look the history of my periods"}
+{"tool":"go_to","batch":9,"text":"open my monthly cycle scream"}
+{"tool":"go_to","batch":9,"text":"where i can see my menstruation tracking"}
+{"tool":"go_to","batch":9,"text":"show the period track her page"}
+{"tool":"go_to","batch":9,"text":"bring up all the dates of my past period"}
+{"tool":"go_to","batch":9,"text":"take me on the calendar for monthly cycle"}
+{"tool":"go_to","batch":9,"text":"let me see my last 3 periods in the tracker"}
+{"tool":"go_to","batch":9,"text":"go to where my cycle dates is saved"}
+{"tool":"go_to","batch":9,"text":"i need see the menstrual dairy"}
+{"tool":"go_to","batch":9,"text":"please display the tracking page for periods"}
+{"tool":"go_to","batch":9,"text":"switch me to the menstrual cycle pain"}
+{"tool":"go_to","batch":9,"text":"could i look at the dates that i have record for menstruation"}
+{"tool":"go_to","batch":9,"text":"get the monthly bleed calendar on screen"}
+{"tool":"go_to","batch":9,"text":"where is the sigh cle tracking page"}
+{"tool":"go_to","batch":9,"text":"put my previous period records on the display"}
+{"tool":"go_to","batch":9,"text":"i like to access the monthly cycle feature"}
+{"tool":"go_to","batch":9,"text":"navigate me to my period track screen"}
+{"tool":"go_to","batch":9,"text":"give me that calendar showing menstrual dates"}
+{"tool":"go_to","batch":9,"text":"open the section for when my period come"}
+{"tool":"go_to","batch":9,"text":"can you show my weakly review"}
+{"tool":"go_to","batch":9,"text":"i want see the check in of this week"}
+{"tool":"go_to","batch":9,"text":"open the seven day review scream"}
+{"tool":"go_to","batch":9,"text":"where i can find the weekly assessment form"}
+{"tool":"go_to","batch":9,"text":"show the page for my week lee check in"}
+{"tool":"go_to","batch":9,"text":"bring up that review questionnaire i do every week"}
+{"tool":"go_to","batch":9,"text":"take me on the weekly recap screen please"}
+{"tool":"go_to","batch":9,"text":"let me look at my check inn for week number 4"}
+{"tool":"go_to","batch":9,"text":"go to where i review the whole week"}
+{"tool":"go_to","batch":9,"text":"i need open my weakly assessment"}
+{"tool":"go_to","batch":9,"text":"please display the form for reviewing last 7 day"}
+{"tool":"go_to","batch":9,"text":"switch to the week end reflection pain"}
+{"tool":"go_to","batch":9,"text":"could i access that check in which is every week"}
+{"tool":"go_to","batch":9,"text":"get me the weekly question air on screen"}
+{"tool":"go_to","batch":9,"text":"where is the section to review how my week went"}
+{"tool":"go_to","batch":9,"text":"put the weekly check in interface in display"}
+{"tool":"go_to","batch":9,"text":"i like see my evaluation for this week"}
+{"tool":"go_to","batch":9,"text":"navigate me on my seven days assessment page"}
+{"tool":"go_to","batch":9,"text":"give me the screen for weekly self reflection"}
+{"tool":"go_to","batch":9,"text":"open up my checkin page for the week now"}
+{"tool":"go_to","batch":9,"text":"can you show my saved not es"}
+{"tool":"go_to","batch":9,"text":"i want looking at all the notes i made"}
+{"tool":"go_to","batch":9,"text":"open the note book in this application"}
+{"tool":"go_to","batch":9,"text":"where i can read my previous notes"}
+{"tool":"go_to","batch":9,"text":"show the page with my written observations please"}
+{"tool":"go_to","batch":9,"text":"bring up the things i wrote down and save"}
+{"tool":"go_to","batch":9,"text":"take me on my notes list again"}
+{"tool":"go_to","batch":9,"text":"let me see the note pad with my gym notes"}
+{"tool":"go_to","batch":9,"text":"go to where my notes is keeping"}
+{"tool":"go_to","batch":9,"text":"i need my note scream back"}
+{"tool":"go_to","batch":9,"text":"please display the memos that i have wrote"}
+{"tool":"go_to","batch":9,"text":"switch to the personal notebook pain"}
+{"tool":"go_to","batch":9,"text":"could i see the notes from 2 days before"}
+{"tool":"go_to","batch":9,"text":"get all my previous written remarks on display"}
+{"tool":"go_to","batch":9,"text":"where is the part for my note taking entries"}
+{"tool":"go_to","batch":9,"text":"put my personal note list on screen again"}
+{"tool":"go_to","batch":9,"text":"i like to open my old writings in notes"}
+{"tool":"go_to","batch":9,"text":"navigate me into the note keeping section"}
+{"tool":"go_to","batch":9,"text":"give the page where i saved my reminders"}
+{"tool":"go_to","batch":9,"text":"open where the notes about gym is stored"}
+{"tool":"go_to","batch":9,"text":"can you show me the app setting screen"}
+{"tool":"go_to","batch":9,"text":"i want go inside the preferences"}
+{"tool":"go_to","batch":9,"text":"open the set tings menu please"}
+{"tool":"go_to","batch":9,"text":"where i can access the application options"}
+{"tool":"go_to","batch":9,"text":"show all the app customization choice"}
+{"tool":"go_to","batch":9,"text":"bring up that menu with the toggles and stuff"}
+{"tool":"go_to","batch":9,"text":"take me on the general setting page"}
+{"tool":"go_to","batch":9,"text":"let me see the con figuration screen"}
+{"tool":"go_to","batch":9,"text":"go to where the app preference is"}
+{"tool":"go_to","batch":9,"text":"i need the settings scream opened"}
+{"tool":"go_to","batch":9,"text":"please display the options for this software"}
+{"tool":"go_to","batch":9,"text":"switch to the app preferences pain"}
+{"tool":"go_to","batch":9,"text":"could i open the menu behind the gear symbol"}
+{"tool":"go_to","batch":9,"text":"get me back into app setting please"}
+{"tool":"go_to","batch":9,"text":"where is that page to adjust application behavior"}
+{"tool":"go_to","batch":9,"text":"put the pre ferences menu on my display"}
+{"tool":"go_to","batch":9,"text":"i like to look the settings available"}
+{"tool":"go_to","batch":9,"text":"navigate me to the general app configuration"}
+{"tool":"go_to","batch":9,"text":"give me the options page for choosing units"}
+{"tool":"go_to","batch":9,"text":"open where i can change the preferences of app"}
+{"tool":"go_to","batch":9,"text":"can you show the a i coach page"}
+{"tool":"go_to","batch":9,"text":"i want go in the coach chat box"}
+{"tool":"go_to","batch":9,"text":"open the virtual couch screen"}
+{"tool":"go_to","batch":9,"text":"where i can find the ai fitness assistant"}
+{"tool":"go_to","batch":9,"text":"show me the chat window of the training adviser"}
+{"tool":"go_to","batch":9,"text":"bring up that page with digital fitness trainer"}
+{"tool":"go_to","batch":9,"text":"take me on the coach conversation interface"}
+{"tool":"go_to","batch":9,"text":"let me see the ay eye trainer tab"}
+{"tool":"go_to","batch":9,"text":"go to where the virtual coach is sitting"}
+{"tool":"go_to","batch":9,"text":"i need my coaching scream open"}
+{"tool":"go_to","batch":9,"text":"please display the personal trainer chat feature"}
+{"tool":"go_to","batch":9,"text":"switch me onto the fitness coach pain"}
+{"tool":"go_to","batch":9,"text":"could i enter the section with the ai adviser"}
+{"tool":"go_to","batch":9,"text":"get the coach messaging page opened for me"}
+{"tool":"go_to","batch":9,"text":"where is the chat bot for nutrition and training"}
+{"tool":"go_to","batch":9,"text":"put the virtual trainers conversation window on display"}
+{"tool":"go_to","batch":9,"text":"i like access to the digital coaching page"}
+{"tool":"go_to","batch":9,"text":"navigate me straight to the ai couch tab"}
+{"tool":"go_to","batch":9,"text":"give me the screen where i can message fitness assistant"}
+{"tool":"go_to","batch":9,"text":"open up the section for conversation with artificial intelligence trainer"}
+{"tool":"go_to","batch":10,"text":"I haven't logged anything yet, just take me to the home dashboard."}
+{"tool":"go_to","batch":10,"text":"Before I enter my breakfast, bring me back to the main screen."}
+{"tool":"go_to","batch":10,"text":"I finished my workout and want to return to the homepage."}
+{"tool":"go_to","batch":10,"text":"Show the main dashboard with today's calorie overview."}
+{"tool":"go_to","batch":10,"text":"I'm done checking my weight history, go back to home."}
+{"tool":"go_to","batch":10,"text":"Could you close this nutrition view and return to the main page?"}
+{"tool":"go_to","batch":10,"text":"Rather than opening an individual meal, give me the home screen."}
+{"tool":"go_to","batch":10,"text":"I only want to see the general overview on the dashboard."}
+{"tool":"go_to","batch":10,"text":"Take me back to the home tab before I choose a workout."}
+{"tool":"go_to","batch":10,"text":"Get me out of the coach conversation and onto the dashboard."}
+{"tool":"go_to","batch":10,"text":"For now, display the main page with all my daily totals."}
+{"tool":"go_to","batch":10,"text":"Let's leave the weight charts and return to the app's starting view."}
+{"tool":"go_to","batch":10,"text":"The dashboard is all I need to look at right now."}
+{"tool":"go_to","batch":10,"text":"Bring me to the home view so I can check my daily overview myself."}
+{"tool":"go_to","batch":10,"text":"No particular workout selected, just show the homepage."}
+{"tool":"go_to","batch":10,"text":"I'm finished reading my notes, return me to the main dashboard."}
+{"tool":"go_to","batch":10,"text":"Can we switch from the weekly review to the home screen?"}
+{"tool":"go_to","batch":10,"text":"I'd like the usual landing page with my fitness overview."}
+{"tool":"go_to","batch":10,"text":"Forget the individual charts for now, back to the main app view."}
+{"tool":"go_to","batch":10,"text":"Keep everything as it is and simply open the home tab."}
+{"tool":"go_to","batch":10,"text":"I think I recorded lunch already, let me check the food diary."}
+{"tool":"go_to","batch":10,"text":"Show my breakfast entries without adding anything new."}
+{"tool":"go_to","batch":10,"text":"Before copying any meals, I want to browse my nutrition journal."}
+{"tool":"go_to","batch":10,"text":"Take me to yesterday's food diary so I can look at dinner."}
+{"tool":"go_to","batch":10,"text":"There's something about my protein intake I want to check in the food log."}
+{"tool":"go_to","batch":10,"text":"Could you open the list of foods I've already tracked today?"}
+{"tool":"go_to","batch":10,"text":"My lunch is already recorded, bring up the page where I can see it."}
+{"tool":"go_to","batch":10,"text":"Instead of searching for another food, return to my meal diary."}
+{"tool":"go_to","batch":10,"text":"Let me inspect the portions listed in my existing nutrition records."}
+{"tool":"go_to","batch":10,"text":"I'm not adding breakfast again, I just want the breakfast entries on screen."}
+{"tool":"go_to","batch":10,"text":"Where can I browse the meals I recorded on Friday?"}
+{"tool":"go_to","batch":10,"text":"Display the diary with today's calorie and meal entries."}
+{"tool":"go_to","batch":10,"text":"I need to look at an old snack entry in my food journal."}
+{"tool":"go_to","batch":10,"text":"Can we open the food diary before deciding whether anything is missing?"}
+{"tool":"go_to","batch":10,"text":"Get me to the dietary records where I entered my dinner portions."}
+{"tool":"go_to","batch":10,"text":"Nothing to photograph right now, take me to my nutrition log."}
+{"tool":"go_to","batch":10,"text":"I'd rather check what is recorded in my meal journal myself."}
+{"tool":"go_to","batch":10,"text":"Bring up the meals page so I can review the entries from earlier this week."}
+{"tool":"go_to","batch":10,"text":"The food tracking page is where I want to look for my previous dinner."}
+{"tool":"go_to","batch":10,"text":"Switch to my dietary diary without repeating any of the meals."}
+{"tool":"go_to","batch":10,"text":"I'd like to see which workout routines I have, not begin one."}
+{"tool":"go_to","batch":10,"text":"Before I start leg day, open the list of my training programmes."}
+{"tool":"go_to","batch":10,"text":"Can you bring up the workouts page without launching a session?"}
+{"tool":"go_to","batch":10,"text":"I need to browse my push and pull routines before making a choice."}
+{"tool":"go_to","batch":10,"text":"Just display the exercise plans that are already saved."}
+{"tool":"go_to","batch":10,"text":"Take me to my workout library so I can check the exercises in my leg routine."}
+{"tool":"go_to","batch":10,"text":"I'm deciding what to train tomorrow, let me see my existing programmes."}
+{"tool":"go_to","batch":10,"text":"Rather than starting upper body, show me the available training routines."}
+{"tool":"go_to","batch":10,"text":"Where's the list containing my previous workout sessions?"}
+{"tool":"go_to","batch":10,"text":"Pull up my strength training collection for browsing only."}
+{"tool":"go_to","batch":10,"text":"I want the workouts tab even though I'm not at the gym."}
+{"tool":"go_to","batch":10,"text":"Let me review the routine names before selecting anything."}
+{"tool":"go_to","batch":10,"text":"Open the screen that contains my chest and back training plans."}
+{"tool":"go_to","batch":10,"text":"Could we look through my saved splits without starting the workout timer?"}
+{"tool":"go_to","batch":10,"text":"Training is over for today, get me back to the workout overview."}
+{"tool":"go_to","batch":10,"text":"My full-body programme should be somewhere in the workout list, open that list."}
+{"tool":"go_to","batch":10,"text":"I only need to view the routines I've previously set up."}
+{"tool":"go_to","batch":10,"text":"Bring me to the training history and routines section."}
+{"tool":"go_to","batch":10,"text":"The workouts screen, not an active lifting session, please."}
+{"tool":"go_to","batch":10,"text":"I'm checking my gym plans for next week, switch to the workouts page."}
+{"tool":"go_to","batch":10,"text":"Can I see the height and age stored on my profile page?"}
+{"tool":"go_to","batch":10,"text":"Before entering any new body measurements, open my personal profile."}
+{"tool":"go_to","batch":10,"text":"I want to review the personal details I supplied when I installed the app."}
+{"tool":"go_to","batch":10,"text":"Take me to my profile so I can check my date of birth."}
+{"tool":"go_to","batch":10,"text":"My account details might be outdated, bring up the profile screen."}
+{"tool":"go_to","batch":10,"text":"Let me inspect the information associated with my fitness profile."}
+{"tool":"go_to","batch":10,"text":"There's a personal detail I need to verify, open my user page."}
+{"tool":"go_to","batch":10,"text":"Rather than showing my weight trend, display my profile information."}
+{"tool":"go_to","batch":10,"text":"Where can I see the height I originally entered under my personal details?"}
+{"tool":"go_to","batch":10,"text":"Pull up my profile without changing any of the stored values."}
+{"tool":"go_to","batch":10,"text":"I'd like to check my account information before adjusting my goals."}
+{"tool":"go_to","batch":10,"text":"Show the personal profile where my basic body information is kept."}
+{"tool":"go_to","batch":10,"text":"I don't need to update anything yet, just display my user profile."}
+{"tool":"go_to","batch":10,"text":"Get me to the screen that shows my name and the personal details I've entered."}
+{"tool":"go_to","batch":10,"text":"Could you bring my individual account information into view for inspection?"}
+{"tool":"go_to","batch":10,"text":"The page with my personal characteristics is what I'm looking for."}
+{"tool":"go_to","batch":10,"text":"I'm checking the app's information about me, navigate to my profile."}
+{"tool":"go_to","batch":10,"text":"Leave my measurements unchanged and take me to the profile tab."}
+{"tool":"go_to","batch":10,"text":"Can we visit my account profile instead of the general app preferences?"}
+{"tool":"go_to","batch":10,"text":"Put my existing profile details on screen so I can read through them."}
+{"tool":"go_to","batch":10,"text":"Show me the graph of my weight rather than recording another weigh-in."}
+{"tool":"go_to","batch":10,"text":"I'd like to see my strength improvements plotted over the past year."}
+{"tool":"go_to","batch":10,"text":"Bring up the chart containing all my previous body weight entries."}
+{"tool":"go_to","batch":10,"text":"Can I browse my recorded waist measurements over time?"}
+{"tool":"go_to","batch":10,"text":"Take me to the progress screen where my weight loss is displayed."}
+{"tool":"go_to","batch":10,"text":"I want to look at my body fat trend graph myself."}
+{"tool":"go_to","batch":10,"text":"Instead of giving me advice about my bulk, open my progress charts."}
+{"tool":"go_to","batch":10,"text":"Where's the graph showing changes in my muscle mass?"}
+{"tool":"go_to","batch":10,"text":"Let me inspect my historical weigh-ins without entering a new one."}
+{"tool":"go_to","batch":10,"text":"My training has been going well, I'd like to visit the progress page."}
+{"tool":"go_to","batch":10,"text":"Display my recorded weight changes from the beginning of my cut."}
+{"tool":"go_to","batch":10,"text":"I'm looking for the chart comparing my body measurements across several months."}
+{"tool":"go_to","batch":10,"text":"Open the statistics page so I can examine my fitness trends."}
+{"tool":"go_to","batch":10,"text":"Could we look at the graph of my previous weigh-ins instead of discussing my current weight?"}
+{"tool":"go_to","batch":10,"text":"Get me to the screen showing the history of my lifting performance."}
+{"tool":"go_to","batch":10,"text":"I only want the visual record of my progress, not an explanation of it."}
+{"tool":"go_to","batch":10,"text":"Pull up the historical measurements from my bulking phase."}
+{"tool":"go_to","batch":10,"text":"Before setting another goal, let me see the progress I've already tracked."}
+{"tool":"go_to","batch":10,"text":"The page with my long-term weight fluctuations is where I need to go."}
+{"tool":"go_to","batch":10,"text":"Switch from today's food entries to the charts of my physical progress."}
+{"tool":"go_to","batch":10,"text":"I'd like to see my period dates without recording a new period."}
+{"tool":"go_to","batch":10,"text":"Open the cycle tracker so I can check where I am in my cycle."}
+{"tool":"go_to","batch":10,"text":"Before I plan my training week, let me look at my menstrual calendar."}
+{"tool":"go_to","batch":10,"text":"Bring up the record of my previous periods and their durations."}
+{"tool":"go_to","batch":10,"text":"I want the cycle tracking screen rather than advice about hormones."}
+{"tool":"go_to","batch":10,"text":"Where can I review the menstrual symptoms I've previously tracked?"}
+{"tool":"go_to","batch":10,"text":"Take me to the calendar with my predicted period dates."}
+{"tool":"go_to","batch":10,"text":"I'm checking some dates from last month, please display my period history."}
+{"tool":"go_to","batch":10,"text":"Could you show the menstrual calendar without modifying any entries?"}
+{"tool":"go_to","batch":10,"text":"Let me look through the cycle records before entering anything else."}
+{"tool":"go_to","batch":10,"text":"My training sometimes follows my cycle, so get me to the menstrual tracker."}
+{"tool":"go_to","batch":10,"text":"Rather than explaining ovulation, just open the cycle tracking page."}
+{"tool":"go_to","batch":10,"text":"Can we visit the section where my period symptoms and dates are recorded?"}
+{"tool":"go_to","batch":10,"text":"Nothing new to record, I only need to view my period diary."}
+{"tool":"go_to","batch":10,"text":"Display the calendar showing the different phases of my monthly cycle."}
+{"tool":"go_to","batch":10,"text":"I'd rather check the existing menstrual records than estimate any dates."}
+{"tool":"go_to","batch":10,"text":"Pull up the period tracking feature so I can examine my past cycles."}
+{"tool":"go_to","batch":10,"text":"The menstrual history page is what I meant, not my general progress history."}
+{"tool":"go_to","batch":10,"text":"Switch over to my cycle tracker while leaving the dates as they are."}
+{"tool":"go_to","batch":10,"text":"Get the screen with my previous period start and end dates open."}
+{"tool":"go_to","batch":10,"text":"I want to see the weekly check-in before submitting any answers."}
+{"tool":"go_to","batch":10,"text":"Bring up the review form for the week I just finished."}
+{"tool":"go_to","batch":10,"text":"Before adjusting my nutrition goals, open the weekly assessment page."}
+{"tool":"go_to","batch":10,"text":"Could I revisit the check-in screen where I reflect on my eating habits?"}
+{"tool":"go_to","batch":10,"text":"My workouts are finished for this week, take me to the weekly review."}
+{"tool":"go_to","batch":10,"text":"Let me see the questions on the weekly evaluation without answering them yet."}
+{"tool":"go_to","batch":10,"text":"Where's the page for reviewing a whole week of training and nutrition?"}
+{"tool":"go_to","batch":10,"text":"I only need to visit my weekly reflection, not record today's weight."}
+{"tool":"go_to","batch":10,"text":"Display my weekly check-in so I can see what information it asks for."}
+{"tool":"go_to","batch":10,"text":"Rather than analysing my results for me, open the weekly recap."}
+{"tool":"go_to","batch":10,"text":"Get me to the assessment screen that covers my last seven days."}
+{"tool":"go_to","batch":10,"text":"I'm checking whether I've completed my review, bring up the weekly check-in page."}
+{"tool":"go_to","batch":10,"text":"The end-of-week questionnaire is the next screen I'd like to visit."}
+{"tool":"go_to","batch":10,"text":"Can we access the weekly review form without submitting it?"}
+{"tool":"go_to","batch":10,"text":"I'd like to revisit my last weekly assessment in the check-in section."}
+{"tool":"go_to","batch":10,"text":"Show the weekly reflection interface rather than my daily food log."}
+{"tool":"go_to","batch":10,"text":"Take me back to the weekly review where I assess my consistency."}
+{"tool":"go_to","batch":10,"text":"I'm not looking for coaching feedback, just the weekly evaluation page."}
+{"tool":"go_to","batch":10,"text":"Pull up my check-in for the week before I make any changes to my training."}
+{"tool":"go_to","batch":10,"text":"Switch to the weekly review so I can read through the form at my own pace."}
+{"tool":"go_to","batch":10,"text":"I wrote something about my shoulder last week, open my notes so I can find it."}
+{"tool":"go_to","batch":10,"text":"Show the existing notes without creating another entry."}
+{"tool":"go_to","batch":10,"text":"Before I write anything new, let me browse my notebook."}
+{"tool":"go_to","batch":10,"text":"I need to reread what I wrote about my previous workout."}
+{"tool":"go_to","batch":10,"text":"Take me to my saved notes where I kept my thoughts about recovery."}
+{"tool":"go_to","batch":10,"text":"Rather than making a note about today's session, display my earlier ones."}
+{"tool":"go_to","batch":10,"text":"Could you open the section containing my written food preparation reminders?"}
+{"tool":"go_to","batch":10,"text":"There was a note about my knee somewhere, bring up the notes page."}
+{"tool":"go_to","batch":10,"text":"I want to check my existing training observations in the notebook."}
+{"tool":"go_to","batch":10,"text":"Where can I browse the comments I've written about how certain exercises felt?"}
+{"tool":"go_to","batch":10,"text":"Don't write anything down, just let me access my notes archive."}
+{"tool":"go_to","batch":10,"text":"Get me to my written reminders about groceries and meal prep."}
+{"tool":"go_to","batch":10,"text":"I'm looking for something I saved in a note about my sleep."}
+{"tool":"go_to","batch":10,"text":"Display the page with my previous notes on gym technique."}
+{"tool":"go_to","batch":10,"text":"My thoughts about last week's training are already written down, open the notebook."}
+{"tool":"go_to","batch":10,"text":"Can I read my saved observations without editing them?"}
+{"tool":"go_to","batch":10,"text":"The notes section is where I'd like to look for my old shopping reminder."}
+{"tool":"go_to","batch":10,"text":"Pull up the personal memos I kept during my last training block."}
+{"tool":"go_to","batch":10,"text":"I'd rather revisit my written reflections than create a fresh note."}
+{"tool":"go_to","batch":10,"text":"Switch to the page containing my previously saved remarks about nutrition."}
+{"tool":"go_to","batch":10,"text":"I want to see the unit options in settings without changing anything yet."}
+{"tool":"go_to","batch":10,"text":"Before adjusting my calorie display, take me to the preferences menu."}
+{"tool":"go_to","batch":10,"text":"Show the settings page where kilograms and pounds can be selected."}
+{"tool":"go_to","batch":10,"text":"Could you open the app configuration so I can inspect the available themes?"}
+{"tool":"go_to","batch":10,"text":"I'm not asking you to change the language, just open the settings."}
+{"tool":"go_to","batch":10,"text":"Bring up the preferences where I can see how notifications are configured."}
+{"tool":"go_to","batch":10,"text":"Rather than explaining the app options, display the menu containing them."}
+{"tool":"go_to","batch":10,"text":"Let me look at the nutrition tracking preferences myself."}
+{"tool":"go_to","batch":10,"text":"The workout timer settings should be somewhere in the configuration menu, take me there."}
+{"tool":"go_to","batch":10,"text":"Where's the app preferences page for adjusting how food entries are displayed?"}
+{"tool":"go_to","batch":10,"text":"I'd like to inspect my current settings before making any changes."}
+{"tool":"go_to","batch":10,"text":"Get me to the general options where I can manage the app's features."}
+{"tool":"go_to","batch":10,"text":"I only want to browse the available measurement unit preferences."}
+{"tool":"go_to","batch":10,"text":"Can we visit the settings screen to look at the reminder options?"}
+{"tool":"go_to","batch":10,"text":"Open the app preferences, but leave my existing configuration alone."}
+{"tool":"go_to","batch":10,"text":"My food diary looks different, let me see the application settings."}
+{"tool":"go_to","batch":10,"text":"Display the configuration panel rather than resetting any of my preferences."}
+{"tool":"go_to","batch":10,"text":"I'm interested in the available AI options, navigate to settings."}
+{"tool":"go_to","batch":10,"text":"Pull up the menu where the app's appearance and behavior can be customized."}
+{"tool":"go_to","batch":10,"text":"Switch from my personal profile to the general application settings."}
+{"tool":"go_to","batch":10,"text":"I have something to ask later, open the AI coach's conversation screen."}
+{"tool":"go_to","batch":10,"text":"Take me to the coach chat and leave the message field empty."}
+{"tool":"go_to","batch":10,"text":"Before I type my nutrition question, bring up the coaching interface."}
+{"tool":"go_to","batch":10,"text":"I'm not requesting fitness advice yet, just show me the coach page."}
+{"tool":"go_to","batch":10,"text":"Could you open the chat where I normally discuss my training with the AI?"}
+{"tool":"go_to","batch":10,"text":"My next question is for the virtual trainer, get its chat window ready."}
+{"tool":"go_to","batch":10,"text":"Let me access the coaching area so I can write my own message."}
+{"tool":"go_to","batch":10,"text":"Rather than answering anything here, send me to the fitness chatbot screen."}
+{"tool":"go_to","batch":10,"text":"Where's the conversation page with the nutrition and training coach?"}
+{"tool":"go_to","batch":10,"text":"Display the coach interface without sending a question."}
+{"tool":"go_to","batch":10,"text":"I've got some thoughts about my workout, but first open the trainer chat."}
+{"tool":"go_to","batch":10,"text":"Can we go into the AI coaching section before discussing my diet?"}
+{"tool":"go_to","batch":10,"text":"I want to revisit my conversation with the virtual fitness adviser."}
+{"tool":"go_to","batch":10,"text":"The coach's messaging page is all I was trying to access."}
+{"tool":"go_to","batch":10,"text":"Get me to the place where I can enter my own questions for the AI trainer."}
+{"tool":"go_to","batch":10,"text":"No need to recommend a workout, simply display the coaching screen."}
+{"tool":"go_to","batch":10,"text":"I'd like the virtual coach open while I think about what to ask."}
+{"tool":"go_to","batch":10,"text":"Pull up the chat interface for discussing my fitness goals with the assistant."}
+{"tool":"go_to","batch":10,"text":"I'm finished browsing my food diary, navigate to the AI coaching page."}
+{"tool":"go_to","batch":10,"text":"Switch to the coach tab without generating a response to anything yet."}

@@ -64,7 +64,7 @@ export function InfoCard({
       },
       neutral: {
         borderColor: `${theme.colors.accent.tertiary}10`,
-        backgroundColor: `${theme.colors.background.secondaryDark}60`,
+        backgroundColor: `${theme.colors.background.card}60`,
         accentColor: theme.colors.accent.primary,
         iconTextColor: theme.colors.text.onAccent,
       },

@@ -237,7 +237,7 @@ export function ExerciseTransitionScreen({
                       style={{
                         borderColor: theme.colors.border.default,
                         backgroundColor:
-                          theme.colors.background.secondary ?? theme.colors.background.primary,
+                          theme.colors.background.primary ?? theme.colors.background.primary,
                       }}
                     >
                       {item.toLowerCase().includes('barbell') ? (

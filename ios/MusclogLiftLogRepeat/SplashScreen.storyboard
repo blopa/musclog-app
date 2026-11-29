@@ -40,7 +40,7 @@
             <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
         </systemColor>
         <namedColor name="SplashScreenBackground">
-            <color alpha="1.000" blue="0.0627450980392157" green="0.0705882352941176" red="0.0509803921568627" customColorSpace="sRGB" colorSpace="custom"/>
+            <color alpha="1.000" blue="0.0392156862745098" green="0.0392156862745098" red="0.0392156862745098" customColorSpace="sRGB" colorSpace="custom"/>
         </namedColor>
     </resources>
 </document>

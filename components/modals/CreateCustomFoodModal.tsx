@@ -369,7 +369,7 @@ export default function CreateCustomFoodModal({
       label: t('food.newCustomFood.monounsatFat'),
       value: micronutrients.monounsaturatedFat,
       icon: Droplet,
-      iconColor: theme.colors.status.brandVivid,
+      iconColor: theme.colors.accent.primary,
       variant: 'success' as const,
     },
     {
@@ -601,7 +601,7 @@ export default function CreateCustomFoodModal({
       label: 'Folate',
       value: micronutrients.folate,
       icon: Pill,
-      iconColor: theme.colors.status.brandVivid,
+      iconColor: theme.colors.accent.primary,
       variant: 'success' as const,
     },
     {
@@ -720,12 +720,12 @@ export default function CreateCustomFoodModal({
                         alignItems: 'center',
                         justifyContent: 'center',
                         borderRadius: theme.borderRadius.lg,
-                        backgroundColor: theme.colors.background.overlay,
+                        backgroundColor: theme.colors.background.tint,
                         borderWidth: theme.borderWidth.thin,
                         borderColor: theme.colors.border.default,
                       }}
                     >
-                      <Camera size={theme.iconSize.sm} color={theme.colors.accent.secondary} />
+                      <Camera size={theme.iconSize.sm} color={theme.colors.accent.primary} />
                     </Pressable>
                     <Pressable
                       accessibilityRole="button"
@@ -737,7 +737,7 @@ export default function CreateCustomFoodModal({
                         alignItems: 'center',
                         justifyContent: 'center',
                         borderRadius: theme.borderRadius.lg,
-                        backgroundColor: theme.colors.background.overlay,
+                        backgroundColor: theme.colors.background.tint,
                         borderWidth: theme.borderWidth.thin,
                         borderColor: theme.colors.border.default,
                       }}
@@ -843,7 +843,7 @@ export default function CreateCustomFoodModal({
                           borderRadius: theme.borderRadius.lg,
                           borderWidth: 1,
                           borderColor: theme.colors.background.ink20,
-                          backgroundColor: theme.colors.background.secondary,
+                          backgroundColor: theme.colors.background.primary,
                           paddingHorizontal: theme.spacing.padding.md,
                           paddingVertical: theme.spacing.padding.sm,
                           gap: theme.spacing.gap.sm,
@@ -875,7 +875,7 @@ export default function CreateCustomFoodModal({
                           style={{
                             flexShrink: 0,
                             borderRadius: theme.borderRadius.full,
-                            backgroundColor: theme.colors.status.brandVivid,
+                            backgroundColor: theme.colors.accent.primary,
                             paddingHorizontal: theme.spacing.padding.sm,
                             paddingVertical: theme.spacing.padding.xs,
                           }}

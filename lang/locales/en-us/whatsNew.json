@@ -377,6 +377,108 @@
             }
           }
         }
+      },
+      "v2_18_15": {
+        "intro": {
+          "title": "Voice commands are here!",
+          "description": "Switch the center button to voice, then hold it to speak. With AI set up, Musclog can turn your words into an action."
+        },
+        "phrases": {
+          "title": "Just say it",
+          "description": "Tap a sentence to see what happens. Nothing is saved until you confirm.",
+          "items": {
+            "logMeal": {
+              "say": "I had two eggs and toast",
+              "label": "Log a meal",
+              "description": "Musclog estimates it and opens the meal for you to check before it is saved."
+            },
+            "copyMeal": {
+              "say": "I had the same breakfast as yesterday",
+              "label": "Copy a meal or a day",
+              "description": "The copy opens with that day already chosen, ready to confirm."
+            },
+            "searchFood": {
+              "say": "Search for oats for lunch",
+              "label": "Search for a food",
+              "description": "The food search opens with your words filled in."
+            },
+            "logWeight": {
+              "say": "I weigh 82.4",
+              "label": "Log my weight",
+              "description": "The weigh-in opens for you to confirm, in your own unit."
+            },
+            "startWorkout": {
+              "say": "Start my leg day",
+              "label": "Start a workout",
+              "description": "Musclog picks up a workout in progress, or opens your saved one to start."
+            },
+            "logCardio": {
+              "say": "I ran 5 km in 30 minutes",
+              "label": "Log a walk or run",
+              "description": "The distance and time are filled in for you to save."
+            },
+            "openCamera": {
+              "say": "Scan a barcode",
+              "label": "Open the camera",
+              "description": "The camera opens in the mode you asked for."
+            },
+            "addNote": {
+              "say": "Note: buy more oats",
+              "label": "Take a note",
+              "description": "A new note opens with your words, ready to save."
+            },
+            "goTo": {
+              "say": "Show my weekly review",
+              "label": "Open a screen",
+              "description": "Musclog takes you straight there."
+            },
+            "askCoach": {
+              "say": "How much protein do I need?",
+              "label": "Ask the coach",
+              "description": "Your question is ready to send."
+            }
+          }
+        },
+        "hold": {
+          "title": "Hold, talk, let go",
+          "description": "The middle button listens for as long as you hold it.",
+          "steps": {
+            "lock": {
+              "label": "Swipe up to lock",
+              "description": "Tap send when you're done."
+            },
+            "speak": {
+              "label": "Hold and speak",
+              "description": "Let go when you're done."
+            },
+            "cancel": {
+              "label": "Swipe down to cancel",
+              "description": "Nothing happens with what you said."
+            }
+          }
+        },
+        "choice": {
+          "title": "Center button",
+          "camera": "Camera",
+          "voice": "Voice to text"
+        },
+        "notes": {
+          "title": "Good to know",
+          "items": {
+            "ai": {
+              "label": "Set up AI for commands",
+              "description": "Without AI you still see what you said, but nothing is carried out. Under Voice tools in AI behavior, pick which commands the AI can choose from. Smaller on-device models choose between fewer at a time."
+            },
+            "privacy": {
+              "label": "How your voice is handled",
+              "description": "On supported phones, speech becomes text on the device. On the web, your browser may send audio to its speech provider. A cloud AI receives the words; on-device AI processes them on your phone."
+            },
+            "button": {
+              "label": "Center button",
+              "description": "You can change this later in Appearance and home."
+            }
+          }
+        }
       }
     }
   }

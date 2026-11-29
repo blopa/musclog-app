@@ -69,7 +69,7 @@ export function ListRow({
   const isChoice = selected !== undefined;
   const isGrouped = variant === 'grouped';
   const { flush } = useContext(ListGroupContext);
-  let surface = 'rounded-control bg-bg-overlay';
+  let surface = 'rounded-control bg-bg-tint';
   if (variant === 'card') {
     surface = 'rounded-control border border-border-light bg-bg-card';
   } else if (isGrouped) {

@@ -116,7 +116,7 @@ export function InlineSetRow({
   if (done) {
     surface = 'border-transparent bg-accent-primary/10';
   } else if (isCurrent) {
-    surface = 'border-accent-primary bg-bg-secondary';
+    surface = 'border-accent-primary bg-bg-primary';
   }
 
   const input = (field: 'weight' | 'reps', label: string, width: number) => (

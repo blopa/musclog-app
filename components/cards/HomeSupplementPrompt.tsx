@@ -158,7 +158,7 @@ export function HomeSupplementPrompt({
           <View className="mb-4 flex-row items-start gap-3">
             <Pill
               size={theme.iconSize.xl}
-              color={theme.colors.status.brandVivid}
+              color={theme.colors.accent.primary}
               style={{ flexShrink: 0 }}
             />
             <Text className="flex-1 text-xs font-semibold text-text-secondary">

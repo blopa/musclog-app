@@ -47,7 +47,6 @@ export function WhatsNewCard() {
       <WhatsNewModal
         visible={visible}
         flow={flow}
-        mode="replay"
         onDismiss={() => setVisible(false)}
         onNavigate={(route) => router.navigate(route)}
       />

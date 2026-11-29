@@ -43,7 +43,7 @@ export function WorkoutSummaryStatsCard({
           label={t('workoutSummary.volume')}
           value={volume.replace(/\s*(kg|g|lbs?)/i, '').trim()}
           valueSuffix={volume.match(/\s*(kg|g|lbs?)/i)?.[1] || 'kg'}
-          iconBgColor={theme.colors.status.brandVivid10}
+          iconBgColor={theme.colors.accent.primary10}
           iconColor={theme.colors.status.brandBright}
         />
         {caloriesBurned && caloriesBurned > 0 ? (

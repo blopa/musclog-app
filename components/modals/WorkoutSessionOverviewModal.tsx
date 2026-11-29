@@ -59,11 +59,11 @@ function WorkoutInfo({
       <GenericCard variant="flat">
         <View className="p-6">
           <View className="mb-2">
-            <View className="h-8 w-32 rounded-tag bg-bg-secondary" />
+            <View className="h-8 w-32 rounded-tag bg-bg-primary" />
           </View>
           <View className="flex-row items-center gap-4">
-            <View className="h-5 w-24 rounded-tag bg-bg-secondary" />
-            <View className="h-5 w-24 rounded-tag bg-bg-secondary" />
+            <View className="h-5 w-24 rounded-tag bg-bg-primary" />
+            <View className="h-5 w-24 rounded-tag bg-bg-primary" />
           </View>
         </View>
       </GenericCard>
@@ -81,7 +81,7 @@ function WorkoutInfo({
 
         <View className="flex-row flex-wrap items-center gap-3">
           {workoutLog?.type && isWorkoutType(workoutLog.type) ? (
-            <View className="rounded-tag bg-bg-secondary px-3 py-1">
+            <View className="rounded-tag bg-bg-primary px-3 py-1">
               <Text className="text-xs font-medium text-text-secondary">
                 {t(`workout.type.${workoutLog.type}`)}
               </Text>
@@ -135,7 +135,7 @@ function ExerciseCard({
       return 'bg-accent-primary';
     }
 
-    return 'bg-bg-secondary';
+    return 'bg-bg-primary';
   };
 
   const titleClassName = useMemo(() => {
@@ -148,7 +148,7 @@ function ExerciseCard({
     }
 
     if (isSkipped) {
-      return 'text-text-muted';
+      return 'text-text-tertiary';
     }
 
     return 'text-text-secondary';
@@ -160,7 +160,7 @@ function ExerciseCard({
         <View className="flex-row items-center justify-between">
           <View className="flex-1 flex-row items-center gap-4">
             <View
-              className={`h-16 w-16 overflow-hidden rounded-control border border-border-default bg-bg-secondary ${
+              className={`h-16 w-16 overflow-hidden rounded-control border border-border-default bg-bg-primary ${
                 isSkipped ? 'opacity-60' : ''
               }`}
             >
@@ -177,8 +177,8 @@ function ExerciseCard({
                   {name}
                 </Text>
                 {isSkipped ? (
-                  <View className="rounded-tag bg-bg-secondary px-2 py-1">
-                    <Text className="text-xs font-semibold text-text-muted">
+                  <View className="rounded-tag bg-bg-primary px-2 py-1">
+                    <Text className="text-xs font-semibold text-text-tertiary">
                       {t('workout.skipped')}
                     </Text>
                   </View>
@@ -242,7 +242,7 @@ function ExerciseList({
   return (
     <>
       <View className="gap-3">
-        <Text className="px-2 text-xs font-semibold text-text-muted">
+        <Text className="px-2 text-xs font-semibold text-text-tertiary">
           {t('workout.workoutSequence')}
         </Text>
         <View className="gap-3">

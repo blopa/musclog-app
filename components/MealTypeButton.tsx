@@ -33,7 +33,7 @@ export function MealTypeButton({
       accessibilityLabel={label}
       className={`${
         span === 2 ? 'flex-row' : 'flex-col'
-      } items-center justify-center gap-2 rounded-card border border-border-default bg-bg-overlay p-3`}
+      } items-center justify-center gap-2 rounded-card border border-border-default bg-bg-tint p-3`}
       // A static style (not a `({ pressed }) => …` function): on web the function form dropped
       // `minHeight`, so the tiles ignored their minimum height. Never give the tile a `flexGrow`
       // inside a wrapper: on native, Yoga then grows it to the whole available height (the Add food

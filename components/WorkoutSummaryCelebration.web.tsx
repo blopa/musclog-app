@@ -242,7 +242,7 @@ export function WorkoutSummaryCelebration({
             label={t('workoutSummary.volume')}
             value={volumeValue}
             valueSuffix={volumeSuffix}
-            iconBgColor={theme.colors.status.brandVivid10}
+            iconBgColor={theme.colors.accent.primary10}
             iconColor={theme.colors.status.brandBright}
             iconSize={theme.iconSize.lg}
             showDivider
@@ -291,7 +291,7 @@ export function WorkoutSummaryCelebration({
             padding: theme.spacing.padding.base,
             borderRadius: theme.borderRadius.xl,
             border: `1px solid ${theme.colors.border.default}`,
-            backgroundColor: theme.colors.background.overlay,
+            backgroundColor: theme.colors.background.tint,
             color: theme.colors.text.primary,
             fontSize: theme.typography.fontSize.base,
             fontWeight: theme.typography.fontWeight.bold,

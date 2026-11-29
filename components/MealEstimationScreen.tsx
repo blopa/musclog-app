@@ -70,8 +70,8 @@ export function MealEstimationScreen({
 
   const mealTypeOptions = getMealTypeOptions(theme, t);
   const macroColors = {
-    protein: theme.colors.status.brandVivid10,
-    proteinProgress: theme.colors.status.brandVivid30,
+    protein: theme.colors.accent.primary10,
+    proteinProgress: theme.colors.accent.primary30,
     carbs: theme.colors.status.amber,
     carbsProgress: theme.colors.status.amber10,
     fat: theme.colors.status.warning,
@@ -144,7 +144,7 @@ export function MealEstimationScreen({
                   {/* Item Image */}
                   <View
                     className="mr-3 h-12 w-12 rounded-control"
-                    style={{ backgroundColor: theme.colors.background.secondary }}
+                    style={{ backgroundColor: theme.colors.background.primary }}
                   >
                     {item.imageUri ? (
                       <Image
@@ -184,7 +184,7 @@ export function MealEstimationScreen({
                       accessibilityLabel={t('common.edit')}
                       onPress={() => onEditItem(item)}
                       className="rounded-control p-2"
-                      style={{ backgroundColor: theme.colors.background.secondary }}
+                      style={{ backgroundColor: theme.colors.background.primary }}
                     >
                       <Edit2 size={16} color={theme.colors.text.secondary} />
                     </TouchableOpacity>
@@ -193,7 +193,7 @@ export function MealEstimationScreen({
                       accessibilityLabel={t('common.delete')}
                       onPress={() => onDeleteItem(item.id)}
                       className="rounded-control p-2"
-                      style={{ backgroundColor: theme.colors.background.secondary }}
+                      style={{ backgroundColor: theme.colors.background.primary }}
                     >
                       <Trash2 size={16} color={theme.colors.status.error} />
                     </TouchableOpacity>
@@ -208,7 +208,7 @@ export function MealEstimationScreen({
               className="mt-3 flex-row items-center justify-center rounded-control border p-4"
               style={{
                 borderColor: theme.colors.border.default,
-                backgroundColor: theme.colors.background.secondary,
+                backgroundColor: theme.colors.background.primary,
               }}
             >
               <Plus size={20} color={theme.colors.accent.primary} />

@@ -91,11 +91,11 @@ export function FreeSessionExerciseCompleteModal({
   const displayVolumeStr =
     displayVolume % 1 === 0 ? formatInteger(displayVolume) : formatDecimal(displayVolume, 1);
 
-  const emerald = theme.colors.status.brandVivid;
+  const emerald = theme.colors.accent.primary;
   const indigo = theme.colors.status.indigo;
-  const emerald20 = theme.colors.status.brandVivid20;
+  const emerald20 = theme.colors.accent.primary20;
   const borderDark = theme.colors.border.dark;
-  const textMuted = theme.colors.text.muted;
+  const textMuted = theme.colors.text.tertiary;
 
   return (
     <FullScreenModal

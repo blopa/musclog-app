@@ -192,7 +192,7 @@ export function TimePickerModal({
   const highlightBg = theme.colors.background.ink12;
   const textPrimary = theme.colors.text.primary;
   const textMuted = theme.colors.text.secondary;
-  const toggleBg = theme.colors.background.raised;
+  const toggleBg = theme.colors.background.cardElevated;
 
   return (
     <FullScreenModal

@@ -55,7 +55,7 @@ describe('stat strip', () => {
     expect(labelIndex).toBeGreaterThan(valueIndex);
   });
 
-  it('takes every color from the caller, so it can sit on a card or on the hero gradient', () => {
+  it('takes every color from the caller, so it can sit on a card or on the hero card', () => {
     // A `useTheme()` read here would pin the strip to one surface.
     expect(statStrip).not.toMatch(/\buseTheme\s*\(/);
     expect(statStrip).not.toMatch(/\btheme\.colors\b/);

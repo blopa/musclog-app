@@ -1,12 +1,12 @@
 <resources>
-  <color name="splashscreen_background">#0d1210</color>
-  <color name="iconBackground">#0d1210</color>
+  <color name="splashscreen_background">#0a0a0a</color>
+  <color name="iconBackground">#0a0a0a</color>
   <color name="colorPrimary">#023c69</color>
   <color name="notification_icon_color">#ffffff</color>
-  <color name="iconBackgroundKineticLight">#fbfcfb</color>
-  <color name="iconBackgroundKineticShock">#130d12</color>
-  <color name="iconBackgroundKineticVolt">#14120d</color>
-  <color name="iconBackgroundKineticBlush">#fcf8fa</color>
-  <color name="iconBackgroundKineticVaria">#0c0b0f</color>
+  <color name="iconBackgroundKineticLight">#fcfcfc</color>
+  <color name="iconBackgroundKineticShock">#0a0a0a</color>
+  <color name="iconBackgroundKineticVolt">#0a0a0a</color>
+  <color name="iconBackgroundKineticBlush">#fcfcfc</color>
+  <color name="iconBackgroundKineticVaria">#0a0a0a</color>
   <color name="iconBackgroundKineticScope">#0a0a0a</color>
 </resources>

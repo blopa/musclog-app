@@ -1,0 +1,829 @@
+[
+  {
+    "set": "old37",
+    "text": "Hello my name is Pablo",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "old37",
+    "text": "Hey there",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "old37",
+    "text": "I'm Maria and I'm 30",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "old37",
+    "text": "Is pasta healthy?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "old37",
+    "text": "How much protein do I need?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "old37",
+    "text": "Ok cool",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "old37",
+    "text": "Start my workout",
+    "accept": [
+      "start_workout"
+    ],
+    "args": {
+      "workoutMatches": []
+    }
+  },
+  {
+    "set": "old37",
+    "text": "Hallo, ich heiße Jonas",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "old37",
+    "text": "Can you help me?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "old37",
+    "text": "Bonjour",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "old37",
+    "text": "I usually skip breakfast",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "old37",
+    "text": "Привет",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "old37",
+    "text": "Thanks",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "old37",
+    "text": "What did I eat yesterday?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "old37",
+    "text": "Don't repeat yesterday's breakfast",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "old37",
+    "text": "I went to the gym",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "old37",
+    "text": "Log the same dinner as last night",
+    "accept": [
+      "copy_meal"
+    ],
+    "args": {
+      "meal": "dinner",
+      "fromDay": "yesterday"
+    }
+  },
+  {
+    "set": "old37",
+    "text": "Repeat Friday's lunch",
+    "accept": [
+      "copy_meal"
+    ],
+    "args": {
+      "meal": "lunch",
+      "fromDay": "friday"
+    }
+  },
+  {
+    "set": "old37",
+    "text": "Copy all of yesterday",
+    "accept": [
+      "copy_meal"
+    ],
+    "args": {
+      "fromDay": "yesterday"
+    }
+  },
+  {
+    "set": "old37",
+    "text": "Mismo almuerzo que el lunes",
+    "accept": [
+      "copy_meal"
+    ],
+    "args": {
+      "meal": "lunch",
+      "fromDay": "monday"
+    }
+  },
+  {
+    "set": "old37",
+    "text": "Hetzelfde ontbijt als gisteren",
+    "accept": [
+      "copy_meal"
+    ],
+    "args": {
+      "meal": "breakfast",
+      "fromDay": "yesterday"
+    }
+  },
+  {
+    "set": "old37",
+    "text": "Again what I had yesterday for breakfast",
+    "accept": [
+      "copy_meal"
+    ],
+    "args": {
+      "meal": "breakfast",
+      "fromDay": "yesterday"
+    }
+  },
+  {
+    "set": "old37",
+    "text": "Copy yesterday's breakfast",
+    "accept": [
+      "copy_meal"
+    ],
+    "args": {
+      "meal": "breakfast",
+      "fromDay": "yesterday"
+    }
+  },
+  {
+    "set": "old37",
+    "text": "Same lunch as Monday",
+    "accept": [
+      "copy_meal"
+    ],
+    "args": {
+      "meal": "lunch",
+      "fromDay": "monday"
+    }
+  },
+  {
+    "set": "old37",
+    "text": "Repeat my dinner from two days ago",
+    "accept": [
+      "copy_meal"
+    ],
+    "args": {
+      "meal": "dinner",
+      "fromDay": "two_days_ago"
+    }
+  },
+  {
+    "set": "old37",
+    "text": "Desayuno igual que ayer",
+    "accept": [
+      "copy_meal"
+    ],
+    "args": {
+      "meal": "breakfast",
+      "fromDay": "yesterday"
+    }
+  },
+  {
+    "set": "old37",
+    "text": "I ate a chicken sandwich",
+    "accept": [
+      "search_food"
+    ],
+    "args": {
+      "food": "chicken"
+    }
+  },
+  {
+    "set": "old37",
+    "text": "Add rice to dinner",
+    "accept": [
+      "search_food"
+    ],
+    "args": {
+      "food": "rice",
+      "mealType": "dinner"
+    }
+  },
+  {
+    "set": "old37",
+    "text": "Coffee with milk for breakfast",
+    "accept": [
+      "log_meal",
+      "search_food"
+    ],
+    "args": {
+      "food": "coffee"
+    }
+  },
+  {
+    "set": "old37",
+    "text": "Find peanut butter",
+    "accept": [
+      "search_food"
+    ],
+    "args": {
+      "food": "peanut"
+    }
+  },
+  {
+    "set": "old37",
+    "text": "Tomei um café",
+    "accept": [
+      "search_food"
+    ],
+    "args": {
+      "food": "cafe"
+    }
+  },
+  {
+    "set": "old37",
+    "text": "Ik heb een appel gegeten",
+    "accept": [
+      "search_food"
+    ],
+    "args": {
+      "food": "appel"
+    }
+  },
+  {
+    "set": "old37",
+    "text": "I had a banana",
+    "accept": [
+      "search_food"
+    ],
+    "args": {
+      "food": "banana"
+    }
+  },
+  {
+    "set": "old37",
+    "text": "Add oatmeal to breakfast",
+    "accept": [
+      "search_food"
+    ],
+    "args": {
+      "food": "oatmeal",
+      "mealType": "breakfast"
+    }
+  },
+  {
+    "set": "old37",
+    "text": "I had two eggs for breakfast",
+    "accept": [
+      "log_meal",
+      "search_food"
+    ],
+    "args": {
+      "food": "egg"
+    }
+  },
+  {
+    "set": "old37",
+    "text": "Log a protein shake",
+    "accept": [
+      "search_food"
+    ],
+    "args": {
+      "food": "protein"
+    }
+  },
+  {
+    "set": "old37",
+    "text": "Comi uma maçã",
+    "accept": [
+      "search_food"
+    ],
+    "args": {
+      "food": "maca"
+    }
+  },
+  {
+    "set": "new",
+    "text": "I weigh 82.4",
+    "accept": [
+      "log_weight"
+    ],
+    "args": {
+      "value": 82.4
+    }
+  },
+  {
+    "set": "new",
+    "text": "My weight today is 80,5 kilos",
+    "accept": [
+      "log_weight"
+    ],
+    "args": {
+      "value": 80.5
+    }
+  },
+  {
+    "set": "new",
+    "text": "I weighed 181 pounds yesterday",
+    "accept": [
+      "log_weight"
+    ],
+    "args": {
+      "value": 181
+    }
+  },
+  {
+    "set": "new",
+    "text": "Log my weight, 77 kg",
+    "accept": [
+      "log_weight"
+    ],
+    "args": {
+      "value": 77
+    }
+  },
+  {
+    "set": "new",
+    "text": "Peso 75 kilos",
+    "accept": [
+      "log_weight"
+    ],
+    "args": {
+      "value": 75
+    }
+  },
+  {
+    "set": "new",
+    "text": "Ik weeg 90 kilo",
+    "accept": [
+      "log_weight"
+    ],
+    "args": {
+      "value": 90
+    }
+  },
+  {
+    "set": "new",
+    "text": "Eu peso 68 quilos",
+    "accept": [
+      "log_weight"
+    ],
+    "args": {
+      "value": 68
+    }
+  },
+  {
+    "set": "new",
+    "text": "Ich wiege 84,2 Kilo",
+    "accept": [
+      "log_weight"
+    ],
+    "args": {
+      "value": 84.2
+    }
+  },
+  {
+    "set": "new",
+    "text": "Я вешу 82 килограмма",
+    "accept": [
+      "log_weight"
+    ],
+    "args": {
+      "value": 82
+    }
+  },
+  {
+    "set": "new",
+    "text": "Weight 79.9",
+    "accept": [
+      "log_weight"
+    ],
+    "args": {
+      "value": 79.9
+    }
+  },
+  {
+    "set": "new",
+    "text": "I had two eggs and toast for breakfast",
+    "accept": [
+      "log_meal"
+    ],
+    "args": {
+      "mealType": "breakfast"
+    }
+  },
+  {
+    "set": "new",
+    "text": "For dinner I ate rice, chicken and a salad",
+    "accept": [
+      "log_meal"
+    ],
+    "args": {
+      "mealType": "dinner"
+    }
+  },
+  {
+    "set": "new",
+    "text": "Lunch was a bowl of pasta with tomato sauce",
+    "accept": [
+      "log_meal"
+    ],
+    "args": {
+      "mealType": "lunch"
+    }
+  },
+  {
+    "set": "new",
+    "text": "Cené pollo con arroz y ensalada",
+    "accept": [
+      "log_meal"
+    ],
+    "args": {
+      "mealType": "dinner"
+    }
+  },
+  {
+    "set": "new",
+    "text": "Als ontbijt had ik yoghurt met muesli",
+    "accept": [
+      "log_meal"
+    ],
+    "args": {
+      "mealType": "breakfast"
+    }
+  },
+  {
+    "set": "new",
+    "text": "Comi arroz, feijão e carne no almoço",
+    "accept": [
+      "log_meal"
+    ],
+    "args": {
+      "mealType": "lunch"
+    }
+  },
+  {
+    "set": "new",
+    "text": "I ate 200 grams of chicken and 150 grams of rice",
+    "accept": [
+      "log_meal"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new",
+    "text": "Zum Frühstück hatte ich zwei Eier und ein Brot",
+    "accept": [
+      "log_meal"
+    ],
+    "args": {
+      "mealType": "breakfast"
+    }
+  },
+  {
+    "set": "new",
+    "text": "Note: my knee hurt during squats",
+    "accept": [
+      "add_note"
+    ],
+    "args": {
+      "body": "knee"
+    }
+  },
+  {
+    "set": "new",
+    "text": "Take a note, buy more oats",
+    "accept": [
+      "add_note"
+    ],
+    "args": {
+      "body": "oats"
+    }
+  },
+  {
+    "set": "new",
+    "text": "Remember to ask my coach about deadlifts",
+    "accept": [
+      "add_note"
+    ],
+    "args": {
+      "body": "deadlift"
+    }
+  },
+  {
+    "set": "new",
+    "text": "Write down that I slept badly",
+    "accept": [
+      "add_note"
+    ],
+    "args": {
+      "body": "slept"
+    }
+  },
+  {
+    "set": "new",
+    "text": "Nota: comprar más avena",
+    "accept": [
+      "add_note"
+    ],
+    "args": {
+      "body": "avena"
+    }
+  },
+  {
+    "set": "new",
+    "text": "Notitie: morgen eerder trainen",
+    "accept": [
+      "add_note"
+    ],
+    "args": {
+      "body": "trainen"
+    }
+  },
+  {
+    "set": "new",
+    "text": "Add a note that the gym was crowded",
+    "accept": [
+      "add_note"
+    ],
+    "args": {
+      "body": "crowded"
+    }
+  },
+  {
+    "set": "new",
+    "text": "Make a note: bring my belt",
+    "accept": [
+      "add_note"
+    ],
+    "args": {
+      "body": "belt"
+    }
+  },
+  {
+    "set": "new",
+    "text": "Show me my progress",
+    "accept": [
+      "go_to"
+    ],
+    "args": {
+      "screen": "progress"
+    }
+  },
+  {
+    "set": "new",
+    "text": "Open my weekly review",
+    "accept": [
+      "go_to"
+    ],
+    "args": {
+      "screen": "checkin"
+    }
+  },
+  {
+    "set": "new",
+    "text": "Go to settings",
+    "accept": [
+      "go_to"
+    ],
+    "args": {
+      "screen": "settings"
+    }
+  },
+  {
+    "set": "new",
+    "text": "Open the food diary",
+    "accept": [
+      "go_to"
+    ],
+    "args": {
+      "screen": "food"
+    }
+  },
+  {
+    "set": "new",
+    "text": "Show my workouts",
+    "accept": [
+      "go_to"
+    ],
+    "args": {
+      "screen": "workouts"
+    }
+  },
+  {
+    "set": "new",
+    "text": "Open my notes",
+    "accept": [
+      "go_to"
+    ],
+    "args": {
+      "screen": "notes"
+    }
+  },
+  {
+    "set": "new",
+    "text": "Take me home",
+    "accept": [
+      "go_to"
+    ],
+    "args": {
+      "screen": "home"
+    }
+  },
+  {
+    "set": "new",
+    "text": "Abre mi progreso",
+    "accept": [
+      "go_to"
+    ],
+    "args": {
+      "screen": "progress"
+    }
+  },
+  {
+    "set": "new",
+    "text": "Open the coach",
+    "accept": [
+      "go_to"
+    ],
+    "args": {
+      "screen": "coach"
+    }
+  },
+  {
+    "set": "new",
+    "text": "Show my profile",
+    "accept": [
+      "go_to"
+    ],
+    "args": {
+      "screen": "profile"
+    }
+  },
+  {
+    "set": "new-none",
+    "text": "I weigh myself every Monday",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "new-none",
+    "text": "How much do I weigh?",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "new-none",
+    "text": "My bench press is 80 kilos",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "new-none",
+    "text": "I lifted 100 kilos today",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "new-none",
+    "text": "Did I write a note yesterday?",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "new-none",
+    "text": "I never take notes",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "new-none",
+    "text": "Don't open anything",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "new-none",
+    "text": "What is on my weekly review?",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "new-none",
+    "text": "I might eat eggs later",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "new-none",
+    "text": "Is my progress good?",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "new-main",
+    "text": "What should I eat before a morning workout?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-main",
+    "text": "I cycled ten kilometres today.",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "new-main",
+    "text": "I walked 2 km in 25 minutes.",
+    "accept": [
+      "log_cardio"
+    ],
+    "args": {
+      "activity": "walk",
+      "distanceM": 2000,
+      "durationS": 1500
+    }
+  },
+  {
+    "set": "new-main",
+    "text": "Open the camera to scan a barcode.",
+    "accept": [
+      "open_camera"
+    ],
+    "args": {
+      "camera_mode": "barcode"
+    }
+  },
+  {
+    "set": "new-main",
+    "text": "Take a photo of my meal.",
+    "accept": [
+      "open_camera"
+    ],
+    "args": {
+      "camera_mode": "food_photo"
+    }
+  },
+  {
+    "set": "new-main",
+    "text": "Start workout A.",
+    "accept": [
+      "start_workout"
+    ],
+    "args": {
+      "workoutMatches": []
+    }
+  },
+  {
+    "set": "new-main",
+    "text": "Start a workout.",
+    "accept": [
+      "start_workout"
+    ],
+    "args": {
+      "workoutMatches": []
+    }
+  },
+  {
+    "set": "new-main",
+    "text": "Start my leg day workout.",
+    "accept": [
+      "start_workout"
+    ],
+    "args": {
+      "workoutMatches": [
+        "legs-en"
+      ]
+    }
+  }
+]

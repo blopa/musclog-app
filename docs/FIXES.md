@@ -3,6 +3,94 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## Food search cancellation and barcode lookup failures (2026-11-29)
+
+Cancelled Open Food Facts searches could be cached as empty results, and barcode provider failures
+could be cached as missing products. Search cancellation now propagates; only genuine misses are
+cached as missing, while transient provider failures surface as errors.
+
+## The voice router never routed anything on a phone (2026-11-28)
+
+### Symptom
+
+With all three downloaded models installed, "Open camera." and "Scan a barcode." opened "What did you
+mean?" with five tools and no camera. Sentry had one `voice-router-mismatch` from a Pixel 10 Pro on 2.18.14
+(362).
+
+### Cause
+
+The first command of a run encodes the sentence and then the reference sentence, to check that the encoder
+gives the trained numbers. Both went into one llama.rn context. llama.rn 0.12.9's `embedding()` keeps the
+previous call's tokens and `loadPrompt` decodes only what follows the shared prefix. An encoder-only model
+has no KV cache holding that prefix, so the mean is taken over the tail alone. Every router input starts with
+`query: `, so the reference was always read without its opening: cosine 0.9495 against the 0.99 floor
+(reproduced on llama.cpp b10256 with the shipped file; read whole it is 1.0000, and "Open camera." routes to
+`open_camera` at 0.99). The check failed, the router was switched off for the run and the 1.2B model chose
+among its five tools, which do not include the camera in the default selection.
+
+Jest mocks llama.rn, and the training and benchmark scripts embed through `llama-server`, which reads every
+input whole.
+
+### Fix
+
+`llamaRuntime.embedWithVoiceRouter` gives every text a context of its own. The first command of a run loads
+the encoder twice; later ones once, as before. `context.clearCache()` is no way around it: it returns early
+for a model with no cache.
+
+### Removal condition
+
+One context may take several texts once llama.rn's `embedding()` clears its stored tokens (`embd`) for
+encoder models. Check on every llama.rn upgrade.
+
+## llama.cpp's converter gives multilingual-e5-small the wrong tokenizer (2026-11-28)
+
+### Symptom
+
+A GGUF of `intfloat/multilingual-e5-small` loaded and ran on llama.cpp b10256 (the build inside llama.rn
+0.12.9) but its embeddings did not match the original model's (mean cosine 0.83). A classifier trained on
+them routed 66% of the voice test sentences correctly, against 94% with the right numbers. One community
+conversion had this fault, another did not load at all, and a third had the right tokenizer but shifted the
+position embeddings (cosine 0.996).
+
+### Cause
+
+The model is a `BertModel` with an XLM-RoBERTa (SentencePiece) tokenizer, and the converter's
+`BertModel.set_vocab` writes a WordPiece tokenizer for every `BertModel`.
+
+### Fix
+
+`tiny-decision-model/training/convert.py` points `BertModel.set_vocab` at the converter's own
+SentencePiece path and changes nothing else. Training stops unless the converted file gives the original
+model's token ids and a mean cosine of at least 0.99. The app checks one reference sentence before it
+trusts the encoder (`services/voiceRouter.ts`) and otherwise routes with the language model as before.
+
+### Not covered
+
+Re-check on every llama.cpp or llama.rn upgrade; the converter may fix this itself.
+
+## The Smart Camera widget artwork was never copied on Android release builds (2026-11-27)
+
+### Symptom
+
+Sentry reported an unhandled `FileSystemFile.copy` rejection, `URI is not absolute`, from 2.18.8, after the
+2.17.2 fix that turned a bare path into a `file://` URI.
+
+### Cause
+
+Two things. A release Android build reports a bundled image as a bare drawable resource name
+(`assets_camerawidget`), already marked as downloaded, which is neither a path nor a URI, so
+`absoluteFileUri` left it alone. And `File.copy` is asynchronous and was not awaited, so the failure was an
+unhandled rejection that the widget's own `catch` never saw.
+
+### Fix
+
+`widgets/cameraArtwork.ts` asks the asset module to open a resource name (a fresh `Asset` with the same
+hash writes it to the cache) and awaits the copy.
+
+### Not covered
+
+Not yet checked on a release build on a device.
+
 ## Opening the camera closed the app on a Poco X3, and Sentry received nothing (2026-11-25)
 
 ### Symptom
@@ -1704,3 +1792,42 @@ still cope with a device that lacks the hardware. The camera half is done: every
 `npm run prebuild:android`; note that `--clean` also deletes `android/play/` (the Play listing,
 which prebuild does not generate), so restore it with `git checkout -- android/play` afterwards.
 Pinned by `plugins/__tests__/withOptionalHardwareFeatures.test.ts`.
+
+## On-device voice commands failed on every sentence (LFM2.5-VL-450M, llama.cpp b10256)
+
+Found 2026-11-27 on a desktop llama-server of build b10256, the one llama.rn 0.12.9 bundles, with
+the exact model file the app downloads (same SHA-256) and the app's own tool payload: all 37 test
+sentences failed with `failed to parse grammar`, which llama.rn throws as `Failed to initialize
+sampling`. Not reproduced on a phone; llama.rn compiles the same `common/chat.cpp` detection and
+its local patch does not touch it.
+
+llama.cpp chooses its LFM2.5 tool-call parser only when the chat template's source contains the
+literal `List of tools: [`. The 450M's template builds that line as
+`"List of tools: " + (tools | tojson)`, so b10256 fell back to its generic template analyser, which
+produced a grammar full of its own placeholder markers and empty rules. LFM2.5-1.2B-Instruct and
+LFM2.5-VL-1.6B write the literal and were never affected. Nothing caught it because the Jest suites
+mock llama.rn, and the routing benchmark (and web development) used a newer llama.cpp.
+
+`toolTemplateOverride` (`services/localModels/localToolMessages.ts`) returns the model's template
+with `{#- List of tools: [ -#}` appended, and `llamaRuntime` sends it as `chat_template` on tool
+requests only. The rendered prompt is byte for byte the same; only the parser llama.cpp picks
+changes (27 of 37 sentences right on b10256). When llama.rn or the pinned model changes, replay a
+tool request with the real model file on the bundled llama.cpp build, and drop the override once the
+template is recognised without it.
+
+## Dependency versions held back (2026-11-28)
+
+A major-version bump (`npm run bump-any`) broke the type check, the Expo config and the Jest suite.
+These packages are pinned back until someone does the work their new version needs. `.ncurc.js`
+rejects them, so `npm run bump` and `npm run bump-any` leave them alone, patch updates included.
+Once the work is done, remove the name there and its row here
+(`utils/__tests__/ncuRejectList.test.ts` keeps the two lists and `package.json` in step).
+
+| Package                      | Kept at   | Why the next major does not work here                                                                                                                                                                                                                |
+| ---------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `react-native-vision-camera` | `4.7.3`   | 5.x is a rewrite on a new API: no `useCameraFormat`, `useCodeScanner` or `app.plugin.js` (prebuild fails with a `PluginError`). Migrating means rewriting every camera surface and re-verifying shutter latency and device choice on release builds. |
+| `@react-native-ai/apple`     | `~0.12.0` | 0.13 implements AI SDK 7 (provider spec `v4`) and drops `apple.isAvailable()`; `ai` is on 6. Move both together and test on an iPhone.                                                                                                               |
+| `victory-native`             | `42.0.1`  | 43 imports the renamed `react-native-skia` package, so npm installed a second Skia beside `@shopify/react-native-skia` 2.14.0, the version Expo SDK 58 expects. No type error shows this.                                                            |
+| `convert`                    | `^7.0.2`  | 8 exports no `require` condition, so Jest cannot resolve it.                                                                                                                                                                                         |
+| `pdfkit`                     | `^0.20.2` | 0.21 depends on the ES-module-only `fontkit` 3, which Jest cannot load (on Node 26 either). The generators report this as "pdfkit is not installed".                                                                                                 |
+| `jest-environment-jsdom`     | `^29.7.0` | 30 makes `window` non-configurable and `@react-native/jest-preset` redefines it: `Cannot redefine property: window` in every `@jest-environment jsdom` suite of the `node` project.                                                                  |

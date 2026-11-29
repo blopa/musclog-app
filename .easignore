@@ -131,6 +131,9 @@ training-data
 # ships is assets/musclog.gbc (and public/images/musclog.gbc for the web emulator).
 gameboy
 
+# Training sentences for the voice command router. The app never reads them.
+tiny-decision-model
+
 # The promotional video (a separate Remotion package with its own node_modules); see
 # AGENTS.md -> promo-video.
 promo-video
@@ -168,6 +171,9 @@ ios/appstore
 .asc
 
 .presence/
+
+# Sentry issue dumps (scripts/fetch_sentry_issues.py); they can hold user data.
+sentry-issues
 
 # Loggy gallery (local tool, generated)
 assets/avatars/index.html

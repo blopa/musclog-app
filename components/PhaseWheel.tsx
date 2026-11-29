@@ -72,7 +72,7 @@ export function PhaseWheel({ currentPhase, cycleDay, totalDays, segments }: Phas
             cx={center}
             cy={center}
             r={radius}
-            stroke={theme.colors.background.buttonCardActive}
+            stroke={theme.colors.background.tint}
             strokeWidth={strokeWidth}
             fill="transparent"
           />

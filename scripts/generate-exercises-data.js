@@ -129,8 +129,8 @@ async function main() {
     description: descriptionFor(entry),
   }));
 
-  // Formatted the way `npm run format` would, so regenerating leaves no diff
-  // for the lint suite to pick up.
+  // Formatted with the project's Prettier config, so regenerating leaves no diff
+  // against the committed files.
   const prettier = require('prettier');
   const writeJson = async (file, value) => {
     const config = await prettier.resolveConfig(file);

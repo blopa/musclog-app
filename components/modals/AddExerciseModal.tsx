@@ -435,8 +435,8 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
               value,
               label: t('workouts.addExercise.setType.drop_set'),
               icon: Repeat2,
-              iconColor: theme.colors.accent.secondary,
-              iconBgColor: theme.colors.accent.secondary10,
+              iconColor: theme.colors.accent.primary,
+              iconBgColor: theme.colors.accent.primary10,
             };
           case 'normal':
           default:
@@ -453,8 +453,6 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
       t,
       theme.colors.accent.primary,
       theme.colors.accent.primary10,
-      theme.colors.accent.secondary,
-      theme.colors.accent.secondary10,
       theme.colors.status.purple,
       theme.colors.status.purple20,
     ]
@@ -596,7 +594,7 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
                 value={isBodyweight}
                 onValueChange={setIsBodyweight}
                 trackColor={{
-                  false: theme.colors.background.overlay,
+                  false: theme.colors.background.hairline,
                   true: theme.colors.accent.primary,
                 }}
                 thumbColor={theme.colors.text.primary}
@@ -689,7 +687,7 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
               </Text>
               <Pressable
                 onPress={() => setIsSetTypePickerVisible(true)}
-                className="overflow-hidden rounded-control border border-border-default bg-bg-overlay active:opacity-70"
+                className="overflow-hidden rounded-control border border-border-default bg-bg-tint active:opacity-70"
               >
                 <View className="flex-row items-center justify-between px-4 py-3">
                   <Text

@@ -221,11 +221,11 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
   const displayTargetWeight = kgToDisplay(checkin.targetWeight, units);
   const displayTrend = kgToDisplay(Math.abs(targetWeightDelta), units);
   const trendColor =
-    targetWeightDelta <= 0 ? theme.colors.status.brandVivid : theme.colors.status.warning;
+    targetWeightDelta <= 0 ? theme.colors.accent.primary : theme.colors.status.warning;
   const weightUnitKey = getWeightUnitI18nKey(units);
   let statusColor = theme.colors.status.warning;
   if (status === 'onTrack') {
-    statusColor = theme.colors.status.brandVivid;
+    statusColor = theme.colors.accent.primary;
   } else if (status === 'ahead') {
     statusColor = theme.colors.status.info;
   }
@@ -358,7 +358,7 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
           <BarChart
             data={dailyWeights.map((y: number, i: number): BarChartDataPoint => ({ x: i, y }))}
             height={100}
-            barColor={theme.colors.status.brandVivid}
+            barColor={theme.colors.accent.primary}
             innerPadding={0.3}
             xAxisLabels={dailyWeights.map((_w: number, i: number) => {
               const dayInstant = localCalendarDayPlusDays(
@@ -431,7 +431,7 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
             <Text
               style={{
                 color:
-                  workoutsCount > 0 ? theme.colors.status.brandVivid : theme.colors.status.warning,
+                  workoutsCount > 0 ? theme.colors.accent.primary : theme.colors.status.warning,
               }}
             >
               {' '}
@@ -525,7 +525,7 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
                   style={{
                     color:
                       activeMinutesTrend >= 0
-                        ? theme.colors.status.brandVivid
+                        ? theme.colors.accent.primary
                         : theme.colors.status.warning,
                   }}
                 >

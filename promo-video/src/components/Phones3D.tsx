@@ -142,7 +142,7 @@ const Phone: React.FC<PhoneSpec> = ({
         {tex ? (
           <meshBasicMaterial map={tex} toneMapped={false} />
         ) : (
-          <meshBasicMaterial color="#0d1210" />
+          <meshBasicMaterial color="#0a0a0a" />
         )}
       </mesh>
       <mesh position={[0, sh / 2 - sh * 0.026, D / 2 + 0.006]}>

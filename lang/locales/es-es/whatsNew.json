@@ -377,6 +377,108 @@
             }
           }
         }
+      },
+      "v2_18_15": {
+        "intro": {
+          "title": "¡Ya están aquí los comandos de voz!",
+          "description": "Cambia el botón central a voz y mantenlo pulsado para hablar. Con la IA configurada, Musclog puede convertir tus palabras en una acción."
+        },
+        "phrases": {
+          "title": "Solo dilo",
+          "description": "Toca una frase para ver qué pasa. No se guarda nada hasta que confirmes.",
+          "items": {
+            "logMeal": {
+              "say": "Comí dos huevos y tostadas",
+              "label": "Registrar una comida",
+              "description": "Musclog la estima y la abre para que la revises antes de guardarla."
+            },
+            "copyMeal": {
+              "say": "He tomado el mismo desayuno que ayer",
+              "label": "Copiar una comida o un día",
+              "description": "La copia se abre con ese día ya elegido, lista para confirmar."
+            },
+            "searchFood": {
+              "say": "Busca avena para el almuerzo",
+              "label": "Buscar un alimento",
+              "description": "La búsqueda de alimentos se abre con tus palabras."
+            },
+            "logWeight": {
+              "say": "Peso 82,4",
+              "label": "Registrar mi peso",
+              "description": "El registro se abre para que lo confirmes, en tu unidad."
+            },
+            "startWorkout": {
+              "say": "Empieza mi día de pierna",
+              "label": "Empezar un entrenamiento",
+              "description": "Musclog retoma un entrenamiento en curso o abre el guardado para empezarlo."
+            },
+            "logCardio": {
+              "say": "Corrí 5 km en 30 minutos",
+              "label": "Registrar un paseo o una carrera",
+              "description": "La distancia y el tiempo ya están puestos para que los guardes."
+            },
+            "openCamera": {
+              "say": "Escanea un código de barras",
+              "label": "Abrir la cámara",
+              "description": "La cámara se abre en el modo que pediste."
+            },
+            "addNote": {
+              "say": "Nota: comprar más avena",
+              "label": "Tomar una nota",
+              "description": "Se abre una nota nueva con tus palabras, lista para guardar."
+            },
+            "goTo": {
+              "say": "Muéstrame mi revisión semanal",
+              "label": "Abrir una pantalla",
+              "description": "Musclog te lleva directamente."
+            },
+            "askCoach": {
+              "say": "¿Cuánta proteína necesito?",
+              "label": "Preguntar al coach",
+              "description": "Tu pregunta está lista para enviar."
+            }
+          }
+        },
+        "hold": {
+          "title": "Mantén, habla y suelta",
+          "description": "El botón central escucha mientras lo mantienes pulsado.",
+          "steps": {
+            "lock": {
+              "label": "Desliza hacia arriba para bloquear",
+              "description": "Toca enviar cuando termines."
+            },
+            "speak": {
+              "label": "Mantén pulsado y habla",
+              "description": "Suelta cuando termines."
+            },
+            "cancel": {
+              "label": "Desliza hacia abajo para cancelar",
+              "description": "No se hace nada con lo que has dicho."
+            }
+          }
+        },
+        "choice": {
+          "title": "Botón central",
+          "camera": "Cámara",
+          "voice": "Voz a texto"
+        },
+        "notes": {
+          "title": "Conviene saber",
+          "items": {
+            "ai": {
+              "label": "Configura la IA para los comandos",
+              "description": "Sin IA sigues viendo lo que dijiste, pero no se ejecuta nada. En Herramientas de voz, dentro de Comportamiento de la IA, elige qué comandos puede usar la IA. Los modelos pequeños en el dispositivo eligen entre menos a la vez."
+            },
+            "privacy": {
+              "label": "Cómo se procesa tu voz",
+              "description": "En teléfonos compatibles, la voz se convierte en texto en el dispositivo. En la web, el navegador puede enviar audio a su proveedor de voz. Una IA en la nube recibe las palabras; la IA en el dispositivo las procesa en tu teléfono."
+            },
+            "button": {
+              "label": "Botón central",
+              "description": "Puedes cambiarlo después en Apariencia e inicio."
+            }
+          }
+        }
       }
     }
   }

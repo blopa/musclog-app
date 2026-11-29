@@ -168,7 +168,7 @@ export function ManageSupplementsModal({ visible, onClose }: ManageSupplementsMo
         <View className="px-4 py-6">
           {supplements.length === 0 && !isLoading ? (
             <View className="items-center rounded-card border border-border-light bg-bg-card px-6 py-10">
-              <Pill size={theme.iconSize.xl} color={theme.colors.status.brandVivid} />
+              <Pill size={theme.iconSize.xl} color={theme.colors.accent.primary} />
               <Text className="mt-4 text-center text-base font-semibold text-text-primary">
                 {t('settings.advancedSettings.manageSupplementsEmpty')}
               </Text>
@@ -194,12 +194,12 @@ export function ManageSupplementsModal({ visible, onClose }: ManageSupplementsMo
                             width: theme.size['12'],
                             height: theme.size['12'],
                             borderRadius: theme.borderRadius['2xl'],
-                            backgroundColor: theme.colors.status.brandVivid20,
+                            backgroundColor: theme.colors.accent.primary20,
                             alignItems: 'center',
                             justifyContent: 'center',
                           }}
                         >
-                          <Pill size={theme.iconSize.xl} color={theme.colors.status.brandVivid} />
+                          <Pill size={theme.iconSize.xl} color={theme.colors.accent.primary} />
                         </View>
                         <View className="flex-1">
                           <Text className="text-base font-semibold text-text-primary">

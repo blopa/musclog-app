@@ -121,8 +121,8 @@ export function getWorkoutIcon(
   if (workoutType === 'cardio' || nameLower.includes('run') || nameLower.includes('cardio')) {
     return {
       icon: Activity,
-      iconBgColor: theme.colors.status.brandVivid,
-      iconBgOpacity: theme.colors.status.brandVivid10,
+      iconBgColor: theme.colors.accent.primary,
+      iconBgOpacity: theme.colors.accent.primary10,
     };
   }
 

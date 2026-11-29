@@ -1,0 +1,1404 @@
+[
+  {
+    "set": "heldout",
+    "text": "Same breakfast as Tuesday",
+    "accept": [
+      "copy_meal"
+    ],
+    "args": {
+      "meal": "breakfast",
+      "fromDay": "tuesday"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Repeat yesterday's dinner",
+    "accept": [
+      "copy_meal"
+    ],
+    "args": {
+      "meal": "dinner",
+      "fromDay": "yesterday"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Copy my lunch from Wednesday",
+    "accept": [
+      "copy_meal"
+    ],
+    "args": {
+      "meal": "lunch",
+      "fromDay": "wednesday"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "I had the same snack as yesterday",
+    "accept": [
+      "copy_meal"
+    ],
+    "args": {
+      "meal": "snack",
+      "fromDay": "yesterday"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Log everything from yesterday again",
+    "accept": [
+      "copy_meal"
+    ],
+    "args": {
+      "fromDay": "yesterday"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "La misma cena que ayer",
+    "accept": [
+      "copy_meal"
+    ],
+    "args": {
+      "meal": "dinner",
+      "fromDay": "yesterday"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "O mesmo café da manhã de ontem",
+    "accept": [
+      "copy_meal"
+    ],
+    "args": {
+      "meal": "breakfast",
+      "fromDay": "yesterday"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Hetzelfde avondeten als maandag",
+    "accept": [
+      "copy_meal"
+    ],
+    "args": {
+      "meal": "dinner",
+      "fromDay": "monday"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Das gleiche Mittagessen wie gestern",
+    "accept": [
+      "copy_meal"
+    ],
+    "args": {
+      "meal": "lunch",
+      "fromDay": "yesterday"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Use Sunday's breakfast again",
+    "accept": [
+      "copy_meal"
+    ],
+    "args": {
+      "meal": "breakfast",
+      "fromDay": "sunday"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "I ate an orange",
+    "accept": [
+      "search_food"
+    ],
+    "args": {
+      "food": "orange"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Add cottage cheese to lunch",
+    "accept": [
+      "search_food"
+    ],
+    "args": {
+      "food": "cottage",
+      "mealType": "lunch"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Search for almonds",
+    "accept": [
+      "search_food"
+    ],
+    "args": {
+      "food": "almond"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Log a slice of pizza",
+    "accept": [
+      "search_food"
+    ],
+    "args": {
+      "food": "pizza"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "I just drank a glass of milk",
+    "accept": [
+      "search_food"
+    ],
+    "args": {
+      "food": "milk"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Pon yogur en el desayuno",
+    "accept": [
+      "search_food"
+    ],
+    "args": {
+      "food": "yogur",
+      "mealType": "breakfast"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Ich habe eine Birne gegessen",
+    "accept": [
+      "search_food"
+    ],
+    "args": {
+      "food": "birne"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Comi um iogurte",
+    "accept": [
+      "search_food"
+    ],
+    "args": {
+      "food": "iogurte"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Look up salmon",
+    "accept": [
+      "search_food"
+    ],
+    "args": {
+      "food": "salmon"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Ik heb een mandarijn gegeten",
+    "accept": [
+      "search_food"
+    ],
+    "args": {
+      "food": "mandarijn"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "I'm 73.4 kilos this morning",
+    "accept": [
+      "log_weight"
+    ],
+    "args": {
+      "value": 73.4
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Put my weight down as 88",
+    "accept": [
+      "log_weight"
+    ],
+    "args": {
+      "value": 88
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "This morning the scale said 70.2 kg",
+    "accept": [
+      "log_weight"
+    ],
+    "args": {
+      "value": 70.2
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Yesterday I weighed 95",
+    "accept": [
+      "log_weight"
+    ],
+    "args": {
+      "value": 95
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Hoy peso 64,3",
+    "accept": [
+      "log_weight"
+    ],
+    "args": {
+      "value": 64.3
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Gewicht 78 Kilo",
+    "accept": [
+      "log_weight"
+    ],
+    "args": {
+      "value": 78
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Meu peso é 59 quilos",
+    "accept": [
+      "log_weight"
+    ],
+    "args": {
+      "value": 59
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Mijn gewicht is 83,5",
+    "accept": [
+      "log_weight"
+    ],
+    "args": {
+      "value": 83.5
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "For breakfast I had porridge with berries and honey",
+    "accept": [
+      "log_meal"
+    ],
+    "args": {
+      "mealType": "breakfast"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Dinner was grilled salmon with potatoes",
+    "accept": [
+      "log_meal"
+    ],
+    "args": {
+      "mealType": "dinner"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "I had a burger, fries and a cola for lunch",
+    "accept": [
+      "log_meal"
+    ],
+    "args": {
+      "mealType": "lunch"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "I ate three tacos and some guacamole",
+    "accept": [
+      "log_meal"
+    ],
+    "args": {}
+  },
+  {
+    "set": "heldout",
+    "text": "Desayuné tostadas con tomate y café",
+    "accept": [
+      "log_meal"
+    ],
+    "args": {
+      "mealType": "breakfast"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Zum Abendessen gab es Reis mit Gemüse",
+    "accept": [
+      "log_meal"
+    ],
+    "args": {
+      "mealType": "dinner"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "No almoço comi frango com batata",
+    "accept": [
+      "log_meal"
+    ],
+    "args": {
+      "mealType": "lunch"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Als lunch had ik soep en twee boterhammen",
+    "accept": [
+      "log_meal"
+    ],
+    "args": {
+      "mealType": "lunch"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Note that my shoulder feels better",
+    "accept": [
+      "add_note"
+    ],
+    "args": {
+      "body": "shoulder"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Write down: new gym shoes",
+    "accept": [
+      "add_note"
+    ],
+    "args": {
+      "body": "shoes"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Take a note, call the physio on Friday",
+    "accept": [
+      "add_note"
+    ],
+    "args": {
+      "body": "physio"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Anota que dormí muy bien",
+    "accept": [
+      "add_note"
+    ],
+    "args": {
+      "body": "dorm"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Make a note to stretch more",
+    "accept": [
+      "add_note"
+    ],
+    "args": {
+      "body": "stretch"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Remember that the squat rack was broken",
+    "accept": [
+      "add_note"
+    ],
+    "args": {
+      "body": "rack"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Show me the food diary",
+    "accept": [
+      "go_to"
+    ],
+    "args": {
+      "screen": "food"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Open my profile page",
+    "accept": [
+      "go_to"
+    ],
+    "args": {
+      "screen": "profile"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Take me to my workouts",
+    "accept": [
+      "go_to"
+    ],
+    "args": {
+      "screen": "workouts"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Go to my notes",
+    "accept": [
+      "go_to"
+    ],
+    "args": {
+      "screen": "notes"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "I want to see my progress charts",
+    "accept": [
+      "go_to"
+    ],
+    "args": {
+      "screen": "progress"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Abre los ajustes",
+    "accept": [
+      "go_to"
+    ],
+    "args": {
+      "screen": "settings"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Open the weekly check-in",
+    "accept": [
+      "go_to"
+    ],
+    "args": {
+      "screen": "checkin"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "Good morning",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "heldout",
+    "text": "My name is Tom",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "heldout",
+    "text": "What's a good source of protein?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "heldout",
+    "text": "I usually have coffee in the morning",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "heldout",
+    "text": "I'm not going to log dinner",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "heldout",
+    "text": "Do you think I eat too much sugar?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "heldout",
+    "text": "I ran five kilometres",
+    "accept": [
+      "log_cardio"
+    ],
+    "args": {
+      "activity": "run",
+      "distanceM": 5000
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "My deadlift went up by 10 kilos",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "heldout",
+    "text": "What should I cook tonight?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "heldout",
+    "text": "Nice, thank you",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "heldout",
+    "text": "I love chocolate",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "heldout",
+    "text": "Maybe I'll have pizza on Friday",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "heldout",
+    "text": "How was my week?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "heldout",
+    "text": "Buenos días",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "heldout",
+    "text": "¿Cuántas calorías tiene un huevo?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "heldout",
+    "text": "Je vais à la salle ce soir",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "heldout",
+    "text": "Ik sla het ontbijt vaak over",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "heldout",
+    "text": "Was soll ich heute essen?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "Could you explain why protein matters for recovery?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "What is a sensible rest time between hard sets?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "Does eating late make me gain fat?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "How can I make my squat form safer?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "Why am I more hungry on training days?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "¿Por qué necesito días de descanso?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "Wie viel Schlaf hilft beim Muskelaufbau?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "Pourquoi mes jambes sont-elles fatiguées après le vélo ?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "Hoeveel eiwit zit er ongeveer in linzen?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "Come posso migliorare il recupero tra gli allenamenti?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "Ieri ho corso cinque chilometri.",
+    "accept": [
+      "log_cardio"
+    ],
+    "args": {
+      "activity": "run",
+      "distanceM": 5000
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Ich bin heute 35 Minuten spazieren gegangen.",
+    "accept": [
+      "log_cardio"
+    ],
+    "args": {
+      "activity": "walk",
+      "durationS": 2100
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "J'ai couru 3 miles en 28 minutes hier.",
+    "accept": [
+      "log_cardio"
+    ],
+    "args": {
+      "activity": "run",
+      "distanceM": 4828.032,
+      "durationS": 1680,
+      "day": "yesterday"
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Ik liep twee kilometer in een half uur.",
+    "accept": [
+      "log_cardio"
+    ],
+    "args": {
+      "activity": "walk",
+      "distanceM": 2000,
+      "durationS": 1800
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Ho corso 4 km in 22 minuti.",
+    "accept": [
+      "log_cardio"
+    ],
+    "args": {
+      "activity": "run",
+      "distanceM": 4000,
+      "durationS": 1320
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Hoy caminé 1,5 km en 20 minutos.",
+    "accept": [
+      "log_cardio"
+    ],
+    "args": {
+      "activity": "walk",
+      "distanceM": 1500,
+      "durationS": 1200
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Pobiegłem 5 kilometrów w 30 minut.",
+    "accept": [
+      "log_cardio"
+    ],
+    "args": {
+      "activity": "run",
+      "distanceM": 5000,
+      "durationS": 1800
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Вчера прошёл три километра за сорок минут.",
+    "accept": [
+      "log_cardio"
+    ],
+    "args": {
+      "activity": "walk",
+      "distanceM": 3000,
+      "durationS": 2400,
+      "day": "yesterday"
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Dün 5 km koştum, 27 dakika sürdü.",
+    "accept": [
+      "log_cardio"
+    ],
+    "args": {
+      "activity": "run",
+      "distanceM": 5000,
+      "durationS": 1620,
+      "day": "yesterday"
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Take me to the barcode scanner.",
+    "accept": [
+      "open_camera"
+    ],
+    "args": {
+      "camera_mode": "barcode"
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Abrir la cámara para fotografiar mi comida.",
+    "accept": [
+      "open_camera"
+    ],
+    "args": {
+      "camera_mode": "food_photo"
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Öffne die Kamera, ich möchte das Etikett lesen.",
+    "accept": [
+      "open_camera"
+    ],
+    "args": {
+      "camera_mode": "label"
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Ouvre le scanner de codes-barres.",
+    "accept": [
+      "open_camera"
+    ],
+    "args": {
+      "camera_mode": "barcode"
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Open de camera om de voedingswaarde te scannen.",
+    "accept": [
+      "open_camera"
+    ],
+    "args": {
+      "camera_mode": "label"
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Apri la fotocamera per scattare una foto del pranzo.",
+    "accept": [
+      "open_camera"
+    ],
+    "args": {
+      "camera_mode": "food_photo"
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Otwórz skaner kodu kreskowego.",
+    "accept": [
+      "open_camera"
+    ],
+    "args": {
+      "camera_mode": "barcode"
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Открой камеру, чтобы сфотографировать мою еду.",
+    "accept": [
+      "open_camera"
+    ],
+    "args": {
+      "camera_mode": "food_photo"
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Barkod okuyucuyu aç.",
+    "accept": [
+      "open_camera"
+    ],
+    "args": {
+      "camera_mode": "barcode"
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Start my upper body workout.",
+    "accept": [
+      "start_workout"
+    ],
+    "args": {
+      "workoutMatches": [
+        "upper-en",
+        "upper-en-2"
+      ]
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Starte mein Rücken-Workout.",
+    "accept": [
+      "start_workout"
+    ],
+    "args": {
+      "workoutMatches": [
+        "back-de"
+      ]
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Commence la séance jambes.",
+    "accept": [
+      "start_workout"
+    ],
+    "args": {
+      "workoutMatches": [
+        "legs-fr"
+      ]
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Begin mijn push training.",
+    "accept": [
+      "start_workout"
+    ],
+    "args": {
+      "workoutMatches": [
+        "push-nl"
+      ]
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Inizia il mio allenamento full body.",
+    "accept": [
+      "start_workout"
+    ],
+    "args": {
+      "workoutMatches": [
+        "full-it"
+      ]
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Start mijn pull workout.",
+    "accept": [
+      "start_workout"
+    ],
+    "args": {
+      "workoutMatches": [
+        "pull-nl"
+      ]
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Rozpocznij trening nóg.",
+    "accept": [
+      "start_workout"
+    ],
+    "args": {
+      "workoutMatches": []
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Запусти тренировку груди.",
+    "accept": [
+      "start_workout"
+    ],
+    "args": {
+      "workoutMatches": []
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Bugünkü antrenmanımı başlat.",
+    "accept": [
+      "start_workout"
+    ],
+    "args": {
+      "workoutMatches": []
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "I went for a run on Sunday.",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "How far did I run yesterday?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "Open the coach for me.",
+    "accept": [
+      "go_to"
+    ],
+    "args": {
+      "screen": "coach"
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "I usually run after work.",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "I took a photo of my lunch already.",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "I might start training tomorrow.",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "Tengo que revisar mi código de barras más tarde.",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "Je marche souvent le dimanche.",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "I already logged a 5 km run.",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "Can I use the camera to scan food?",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "How many calories should I eat?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "I do not want to start a workout.",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "I'm training for a 10 km race.",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "C'est bon, merci.",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "Что я обычно ем после тренировки?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "I enjoy walking with my dog.",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "Mach ein Foto vom Essen.",
+    "accept": [
+      "open_camera"
+    ],
+    "args": {
+      "camera_mode": "food_photo"
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Why do my muscles need protein after lifting?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "¿Qué puedo hacer para tener más energía al entrenar?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "Wie kann ich mich nach einem langen Lauf besser erholen?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "Est-ce que les glucides sont utiles avant une séance ?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "Wat is een goede manier om sterker te worden?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "È normale avere più fame dopo aver fatto palestra?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "I walked 3 miles in 45 minutes.",
+    "accept": [
+      "log_cardio"
+    ],
+    "args": {
+      "activity": "walk",
+      "distanceM": 4828.032,
+      "durationS": 2700
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Gestern bin ich 4 Kilometer in 26 Minuten gelaufen.",
+    "accept": [
+      "log_cardio"
+    ],
+    "args": {
+      "activity": "run",
+      "distanceM": 4000,
+      "durationS": 1560,
+      "day": "yesterday"
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "J’ai marché pendant vingt minutes.",
+    "accept": [
+      "log_cardio"
+    ],
+    "args": {
+      "activity": "walk",
+      "durationS": 1200
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Ik heb gisteren drie kilometer hardgelopen in 18 minuten.",
+    "accept": [
+      "log_cardio"
+    ],
+    "args": {
+      "activity": "run",
+      "distanceM": 3000,
+      "durationS": 1080,
+      "day": "yesterday"
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Ho camminato per un chilometro in dodici minuti.",
+    "accept": [
+      "log_cardio"
+    ],
+    "args": {
+      "activity": "walk",
+      "distanceM": 1000,
+      "durationS": 720
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Открой камеру, хочу отсканировать штрихкод.",
+    "accept": [
+      "open_camera"
+    ],
+    "args": {
+      "camera_mode": "barcode"
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Otwórz aparat, chcę zrobić zdjęcie posiłku.",
+    "accept": [
+      "open_camera"
+    ],
+    "args": {
+      "camera_mode": "food_photo"
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Etiketi okuyabilmem için kamerayı aç.",
+    "accept": [
+      "open_camera"
+    ],
+    "args": {
+      "camera_mode": "label"
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Open the camera so I can read this nutrition label.",
+    "accept": [
+      "open_camera"
+    ],
+    "args": {
+      "camera_mode": "label"
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Starte mein Beintraining.",
+    "accept": [
+      "start_workout"
+    ],
+    "args": {
+      "workoutMatches": [
+        "legs-de"
+      ]
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Empieza mi entrenamiento de pecho.",
+    "accept": [
+      "start_workout"
+    ],
+    "args": {
+      "workoutMatches": [
+        "chest-es"
+      ]
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Ouvre ma séance de dos.",
+    "accept": [
+      "start_workout"
+    ],
+    "args": {
+      "workoutMatches": [
+        "back-fr"
+      ]
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Start mijn training voor het hele lichaam.",
+    "accept": [
+      "start_workout"
+    ],
+    "args": {
+      "workoutMatches": [
+        "full-nl"
+      ]
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Avvia il mio allenamento di trazione.",
+    "accept": [
+      "start_workout"
+    ],
+    "args": {
+      "workoutMatches": [
+        "pull-it"
+      ]
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Rozpocznij mój trening pleców.",
+    "accept": [
+      "start_workout"
+    ],
+    "args": {
+      "workoutMatches": []
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Начни мою тренировку ног.",
+    "accept": [
+      "start_workout"
+    ],
+    "args": {
+      "workoutMatches": []
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Üst vücut antrenmanımı başlat.",
+    "accept": [
+      "start_workout"
+    ],
+    "args": {
+      "workoutMatches": [
+        "upper-tr"
+      ]
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Вчера пробежал два километра за пятнадцать минут.",
+    "accept": [
+      "log_cardio"
+    ],
+    "args": {
+      "activity": "run",
+      "distanceM": 2000,
+      "durationS": 900,
+      "day": "yesterday"
+    }
+  },
+  {
+    "set": "heldout",
+    "text": "How much do I weigh?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "heldout",
+    "text": "Did I write a note yesterday?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "Scan the barcode on this package.",
+    "accept": [
+      "open_camera"
+    ],
+    "args": {
+      "camera_mode": "barcode"
+    }
+  }
+]

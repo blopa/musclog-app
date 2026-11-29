@@ -29,7 +29,7 @@ export function SameAsYesterdayCard({
   return (
     <View style={{ marginTop: theme.spacing.padding.lg }}>
       <View className="mb-3 flex-row items-center gap-2 px-1">
-        <History size={theme.iconSize.sm} color={theme.colors.accent.secondary} />
+        <History size={theme.iconSize.sm} color={theme.colors.accent.primary} />
         <Text className="text-xs font-semibold text-text-secondary">
           {t('foodSearch.sameAsYesterday')}
         </Text>
@@ -40,7 +40,7 @@ export function SameAsYesterdayCard({
         variant="flat"
         containerStyle={{
           borderWidth: theme.borderWidth.thin,
-          borderColor: theme.colors.accent.secondary31,
+          borderColor: theme.colors.accent.primary30,
           overflow: 'hidden',
         }}
       >
@@ -71,7 +71,7 @@ export function SameAsYesterdayCard({
                 <Text
                   className="text-xs font-semibold"
                   style={{
-                    color: theme.colors.accent.secondary,
+                    color: theme.colors.accent.primary,
                     marginBottom: theme.spacing.margin['2'],
                   }}
                 >
@@ -157,7 +157,7 @@ export function SameAsYesterdayCard({
                         width: 6,
                         height: 6,
                         borderRadius: theme.borderRadius.full,
-                        backgroundColor: theme.colors.accent.secondary31,
+                        backgroundColor: theme.colors.accent.primary30,
                         flexShrink: 0,
                       }}
                     />
@@ -205,10 +205,7 @@ export function SameAsYesterdayCard({
             >
               <Plus size={theme.iconSize.xl} color={theme.colors.background.primary} />
             </Pressable>
-            <Text
-              className="text-xs font-semibold"
-              style={{ color: theme.colors.accent.secondary }}
-            >
+            <Text className="text-xs font-semibold" style={{ color: theme.colors.accent.primary }}>
               {t('foodSearch.addAll')}
             </Text>
           </View>

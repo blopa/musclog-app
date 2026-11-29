@@ -3,6 +3,7 @@ import path from 'node:path';
 
 const {
   APP_STORE_DESIGN,
+  APP_STORE_LOCALES,
   DESIGN,
   OUTPUT_WIDTH,
   PLAY_LOCALES,
@@ -18,6 +19,7 @@ const {
   screenPadding,
 } = require('../google-play-phone-screenshots') as {
   APP_STORE_DESIGN: string;
+  APP_STORE_LOCALES: Record<string, string>;
   DESIGN: string;
   OUTPUT_WIDTH: number;
   PLAY_LOCALES: Record<string, string>;
@@ -63,6 +65,8 @@ type Element = {
   fontSize?: number;
   deviceType?: string;
   screenshotSrc?: string;
+  position?: { x: number; y: number };
+  size?: { width: number; height: number };
 };
 
 type Board = {
@@ -96,19 +100,26 @@ describe('google-play-phone-screenshots composer', () => {
     expect(designProblems(committed)).toEqual([]);
   });
 
-  it('covers every Play listing locale that carries phone screenshots', () => {
+  it('covers every Play listing locale and every bundled app language', () => {
     const mapped = designLocales(committed)
       .map((locale) => PLAY_LOCALES[locale])
       .sort();
-    // The listing-only languages (de-DE, fr-FR, ...) have text but no images folder, so the
-    // design covers exactly the locales whose listing holds phone screenshots.
     const listing = fs
-      .readdirSync(METADATA_DIR)
-      .filter((locale) =>
-        fs.existsSync(path.join(METADATA_DIR, locale, 'images', 'phoneScreenshots'))
-      )
+      .readdirSync(METADATA_DIR, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
       .sort();
     expect(mapped).toEqual(listing);
+
+    const bundled = fs
+      .readdirSync(path.join(__dirname, '..', '..', 'lang', 'locales'), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => {
+        const [language, region] = entry.name.split('-');
+        return `${language}-${region.toUpperCase()}`;
+      })
+      .sort();
+    expect(mapped).toEqual(bundled);
   });
 
   it('points each language at its own Play capture folder', () => {
@@ -163,11 +174,11 @@ describe('google-play-phone-screenshots composer', () => {
     it('rejects a language with no Play locale', () => {
       const copy = clone();
       for (const board of copy.projectData) {
-        board.localization.locales.push({ code: 'de-DE' });
+        board.localization.locales.push({ code: 'ja' });
       }
 
       expect(designProblems(copy)).toEqual(
-        expect.arrayContaining([expect.stringContaining('language "de-DE" has no Play locale')])
+        expect.arrayContaining([expect.stringContaining('language "ja" has no Play locale')])
       );
     });
 
@@ -402,8 +413,13 @@ describe('google-play-phone-screenshots composer', () => {
         )
       ).toBe(true);
       expect(
-        listingPathFor('03_Food-details_2568x5556.png', 'de-DE', TARGETS.appstore, appStore)
+        listingPathFor('03_Food-details_2568x5556.png', 'ja', TARGETS.appstore, appStore)
       ).toBeNull();
+      expect(
+        listingPathFor('03_Food-details_2568x5556.png', 'it', TARGETS.appstore, appStore)?.endsWith(
+          path.join('ios', 'appstore', 'screenshots', 'it', 'iphone', '03-food-details.png')
+        )
+      ).toBe(true);
     });
 
     it('still maps Play renders to the numbered Play listing file by default', () => {
@@ -412,6 +428,36 @@ describe('google-play-phone-screenshots composer', () => {
           path.join('android', 'play', 'metadata', 'en-US', 'images', 'phoneScreenshots', '01.png')
         )
       ).toBe(true);
+    });
+
+    it('lists every Play locale pair in the iPad sync script', () => {
+      const pkg = JSON.parse(
+        fs.readFileSync(path.join(__dirname, '..', '..', 'package.json'), 'utf8')
+      ) as { scripts: Record<string, string> };
+      const match = /for pair in (.*?); do/.exec(pkg.scripts['screenshots:app-store-ipad:sync']);
+      expect(match).not.toBeNull();
+      const pairs = match![1].split(' ').sort();
+      const expected = Object.keys(PLAY_LOCALES)
+        .map((code) => `${PLAY_LOCALES[code]}:${APP_STORE_LOCALES[code]}`)
+        .sort();
+      expect(pairs).toEqual(expected);
+    });
+
+    it('keeps the headline box tall enough for two lines of text', () => {
+      // A shorter box cuts off the descenders of a two-line headline.
+      const headlines = (design: Design) =>
+        design.projectData.map((board) =>
+          board.elements.find((element) => element.id === 'headline')
+        );
+      for (const headline of headlines(committed)) {
+        expect(headline?.position?.y).toBe(146);
+        expect(headline?.size?.height).toBe(388);
+      }
+      const appStore = JSON.parse(fs.readFileSync(APP_STORE_DESIGN, 'utf8')) as Design;
+      for (const headline of headlines(appStore)) {
+        expect(headline?.position?.y).toBe(294);
+        expect(headline?.size?.height).toBe(460);
+      }
     });
 
     it('manages only the target-specific file names', () => {

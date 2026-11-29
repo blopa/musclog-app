@@ -47,6 +47,10 @@ export const WHATS_NEW_SETTING_IO: SettingIO = {
     read: () => SettingsService.get(SETTINGS.aiMealCameraFlow),
     write: (v) => SettingsService.set(SETTINGS.aiMealCameraFlow, v),
   },
+  navCenterAction: {
+    read: () => SettingsService.get(SETTINGS.navCenterAction),
+    write: (v) => SettingsService.set(SETTINGS.navCenterAction, v),
+  },
   reviewWeekday: {
     read: () => SettingsService.get(SETTINGS.reviewWeekday),
     write: async (value) => {

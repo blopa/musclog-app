@@ -41,6 +41,7 @@ export function GenericEditModal({
   isLoading = false,
   loadError,
   submitLabel,
+  hint,
 }: GenericEditModalProps) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
@@ -234,12 +235,12 @@ export function GenericEditModal({
                   onPress={() => handleFieldChange(field.key, numberField.min ?? 0)}
                   className="active:opacity-70"
                 >
-                  <Text className="text-sm font-medium text-accent-secondary">
+                  <Text className="text-sm font-medium text-accent-primary">
                     {t('common.select')}
                   </Text>
                 </Pressable>
               </View>
-              <View className="rounded-control border border-border-default bg-bg-overlay px-4 py-3">
+              <View className="rounded-control border border-border-default bg-bg-tint px-4 py-3">
                 <Text className="text-base text-text-tertiary">
                   {numberField.unsetPlaceholder
                     ? t(numberField.unsetPlaceholder, numberField.unsetPlaceholder)
@@ -259,7 +260,7 @@ export function GenericEditModal({
                   onPress={() => handleFieldChange(field.key, null)}
                   className="active:opacity-70"
                 >
-                  <Text className="text-sm font-medium text-accent-secondary">
+                  <Text className="text-sm font-medium text-accent-primary">
                     {numberField.clearLabel
                       ? t(numberField.clearLabel, numberField.clearLabel)
                       : t('common.clear')}
@@ -362,7 +363,7 @@ export function GenericEditModal({
                 setCurrentSelectFieldKey(field.key);
                 setSelectMenuVisible(true);
               }}
-              className="overflow-hidden rounded-control border border-border-default bg-bg-overlay active:opacity-70"
+              className="overflow-hidden rounded-control border border-border-default bg-bg-tint active:opacity-70"
             >
               <View className="flex-row items-center justify-between px-4 py-3">
                 <Text className="min-w-0 flex-1 text-base text-text-primary">{selectedLabel}</Text>
@@ -499,7 +500,14 @@ export function GenericEditModal({
           }}
           bottomOffset={16}
         >
-          <View className="gap-6">{fields.map((field) => renderField(field))}</View>
+          <View className="gap-6">
+            {hint ? (
+              <Text className="text-xs" style={{ color: theme.colors.text.tertiary }}>
+                {hint}
+              </Text>
+            ) : null}
+            {fields.map((field) => renderField(field))}
+          </View>
         </KeyboardAwareScrollView>
       )}
     </FullScreenModal>

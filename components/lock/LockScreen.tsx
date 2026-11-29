@@ -31,7 +31,7 @@ export function LockScreen({ title, description }: LockScreenProps) {
 
   return (
     <View className="flex-1 items-center justify-center px-8">
-      <View className="mb-6 h-16 w-16 items-center justify-center rounded-full bg-bg-overlay">
+      <View className="mb-6 h-16 w-16 items-center justify-center rounded-full bg-bg-tint">
         <Lock size={28} color={theme.colors.text.secondary} />
       </View>
       <Text className="mb-2 text-center text-xl font-semibold text-text-primary">{title}</Text>

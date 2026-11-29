@@ -377,6 +377,108 @@
             }
           }
         }
+      },
+      "v2_18_15": {
+        "intro": {
+          "title": "Les commandes vocales sont là !",
+          "description": "Réglez le bouton central sur la voix, puis maintenez-le enfoncé pour parler. Une fois l’IA configurée, Musclog peut transformer vos paroles en action."
+        },
+        "phrases": {
+          "title": "Dites-le, tout simplement",
+          "description": "Touchez une phrase pour voir ce qui se passe. Rien n’est enregistré avant votre confirmation.",
+          "items": {
+            "logMeal": {
+              "say": "J’ai mangé deux œufs et des tartines",
+              "label": "Noter un repas",
+              "description": "Musclog estime le repas et l’ouvre pour que vous le vérifiiez avant de l’enregistrer."
+            },
+            "copyMeal": {
+              "say": "J’ai pris le même petit-déjeuner qu’hier",
+              "label": "Copier un repas ou une journée",
+              "description": "La copie s’ouvre avec ce jour déjà choisi, prête à être confirmée."
+            },
+            "searchFood": {
+              "say": "Cherche de l’avoine pour le déjeuner",
+              "label": "Rechercher un aliment",
+              "description": "La recherche d’aliments s’ouvre avec vos mots."
+            },
+            "logWeight": {
+              "say": "Je pèse 82,4",
+              "label": "Noter mon poids",
+              "description": "La pesée s’ouvre pour confirmation, dans votre unité."
+            },
+            "startWorkout": {
+              "say": "Lance ma séance jambes",
+              "label": "Démarrer un entraînement",
+              "description": "Musclog reprend un entraînement en cours ou ouvre celui enregistré pour le démarrer."
+            },
+            "logCardio": {
+              "say": "J'ai couru 5 km en 30 minutes",
+              "label": "Enregistrer une marche ou une course",
+              "description": "La distance et la durée sont déjà remplies, il ne reste qu’à enregistrer."
+            },
+            "openCamera": {
+              "say": "Scanne un code-barres",
+              "label": "Ouvrir la caméra",
+              "description": "L’appareil photo s’ouvre dans le mode demandé."
+            },
+            "addNote": {
+              "say": "Note : acheter plus d’avoine",
+              "label": "Prendre une note",
+              "description": "Une nouvelle note s’ouvre avec vos mots, prête à être enregistrée."
+            },
+            "goTo": {
+              "say": "Montre-moi mon bilan hebdomadaire",
+              "label": "Ouvrir un écran",
+              "description": "Musclog vous y emmène directement."
+            },
+            "askCoach": {
+              "say": "Combien de protéines me faut-il ?",
+              "label": "Demander au coach",
+              "description": "Votre question est prête à être envoyée."
+            }
+          }
+        },
+        "hold": {
+          "title": "Maintenez, parlez, relâchez",
+          "description": "Le bouton central écoute tant que vous le maintenez.",
+          "steps": {
+            "lock": {
+              "label": "Balayez vers le haut pour verrouiller",
+              "description": "Touchez envoyer quand vous avez fini."
+            },
+            "speak": {
+              "label": "Maintenez et parlez",
+              "description": "Relâche quand tu as fini."
+            },
+            "cancel": {
+              "label": "Balayez vers le bas pour annuler",
+              "description": "Rien n’est fait de ce que vous avez dit."
+            }
+          }
+        },
+        "choice": {
+          "title": "Bouton central",
+          "camera": "Appareil photo",
+          "voice": "Voix en texte"
+        },
+        "notes": {
+          "title": "Bon à savoir",
+          "items": {
+            "ai": {
+              "label": "Configurer l’IA pour les commandes",
+              "description": "Sans IA, vous voyez toujours ce que vous avez dit, mais rien n’est exécuté. Sous Outils vocaux, dans Comportement de l’IA, choisissez les commandes parmi lesquelles l’IA peut choisir. Les petits modèles sur l’appareil en choisissent moins à la fois."
+            },
+            "privacy": {
+              "label": "Comment votre voix est traitée",
+              "description": "Sur les téléphones compatibles, la parole est convertie en texte sur l’appareil. Sur le Web, votre navigateur peut envoyer l’audio à son fournisseur de reconnaissance vocale. Une IA dans le cloud reçoit les mots ; une IA locale les traite sur votre téléphone."
+            },
+            "button": {
+              "label": "Bouton central",
+              "description": "Vous pourrez le modifier dans Apparence et accueil."
+            }
+          }
+        }
       }
     }
   }

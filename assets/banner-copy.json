@@ -38,5 +38,50 @@
       "Считайте еду и БЖУ",
       "Тренируйтесь регулярно"
     ]
+  },
+  "de-DE": {
+    "headline": ["Tracke dein Training", "und Essen wie ein Profi"],
+    "bullets": [
+      "Sätze & Gewicht loggen",
+      "Fortschritt sehen",
+      "Essen & Makros erfassen",
+      "Konsequent bleiben"
+    ]
+  },
+  "fr-FR": {
+    "headline": ["Suis tes séances", "et ta nutrition comme un pro"],
+    "bullets": [
+      "Note répétitions et charges",
+      "Vois tes progrès",
+      "Suis repas et macros",
+      "Reste régulier"
+    ]
+  },
+  "it-IT": {
+    "headline": ["Registra gli allenamenti", "e la nutrizione come un pro"],
+    "bullets": [
+      "Segna ripetizioni e carichi",
+      "Guarda i progressi",
+      "Traccia cibo e macro",
+      "Resta costante"
+    ]
+  },
+  "pl-PL": {
+    "headline": ["Śledź treningi", "i odżywianie jak zawodowiec"],
+    "bullets": [
+      "Zapisuj powtórzenia i ciężary",
+      "Obserwuj postępy",
+      "Licz jedzenie i makro",
+      "Trenuj regularnie"
+    ]
+  },
+  "tr-TR": {
+    "headline": ["Antrenman ve beslenmeni", "bir profesyonel gibi takip et"],
+    "bullets": [
+      "Tekrar ve ağırlık kaydet",
+      "İlerlemeni gör",
+      "Yemek ve makro takibi",
+      "İstikrarlı ol"
+    ]
   }
 }

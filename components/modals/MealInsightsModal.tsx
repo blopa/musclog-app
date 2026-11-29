@@ -73,7 +73,7 @@ export function MealInsightsModal({
               multiline
               numberOfLines={3}
               style={{
-                backgroundColor: theme.colors.background.overlay,
+                backgroundColor: theme.colors.background.tint,
                 borderColor: theme.colors.border.dark,
                 borderWidth: theme.borderWidth.thin,
                 borderRadius: theme.borderRadius.md,

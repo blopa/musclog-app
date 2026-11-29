@@ -103,8 +103,8 @@ const getMealIconAndColor = (
     case 'lunch':
       return {
         Icon: Soup,
-        bgColor: theme.colors.status.brandVivid10,
-        iconColor: theme.colors.status.brandVivid,
+        bgColor: theme.colors.accent.primary10,
+        iconColor: theme.colors.accent.primary,
       };
     case 'dinner':
       return {

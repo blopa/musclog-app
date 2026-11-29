@@ -250,7 +250,7 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
                       style={{
                         backgroundColor: isSelected
                           ? theme.colors.accent.primary20
-                          : theme.colors.background.overlay,
+                          : theme.colors.background.tint,
                         borderColor: isSelected
                           ? theme.colors.accent.primary + '80'
                           : 'transparent',

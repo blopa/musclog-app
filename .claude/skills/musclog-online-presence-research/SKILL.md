@@ -55,7 +55,7 @@ Never propose an edit from a number alone. For each candidate:
    (striking distance), **internal links** (page has impressions, post or tool unlinked: the audit lists
    posts with no internal links), **merge or differentiate** (cannibalisation), **new page** (a question
    with impressions and no page that answers it: a tool, a program, a how-to post), **language** (impressions
-   from a country whose language the app ships: es, nl, pt-BR, ru), **indexing** (sitemap URLs with no
+   from a country whose language the app ships: es, nl, pt-BR, ru, de, fr, it, pl, tr), **indexing** (sitemap URLs with no
    impressions), **conversion** (visits but few store clicks per session: the page's call to action).
 
    A sitemap URL that does not answer 200 in the "Live sitemap check" section (a redirect, a 404, a

@@ -140,7 +140,7 @@ export function HomeActionsPicker({ selected, available, onChange }: HomeActions
                           width: theme.size['10'],
                           height: theme.size['10'],
                           borderRadius: theme.borderRadius.full,
-                          backgroundColor: theme.colors.background.iconDark,
+                          backgroundColor: theme.colors.background.tint,
                           alignItems: 'center',
                           justifyContent: 'center',
                         }}

@@ -210,7 +210,7 @@ export function UserMenuModal({
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={t('common.close')}
-                  className="active:bg-bg-card-elevated h-10 w-10 items-center justify-center rounded-full bg-bg-overlay"
+                  className="active:bg-bg-card-elevated h-10 w-10 items-center justify-center rounded-full bg-bg-tint"
                   onPress={onClose}
                 >
                   <X size={theme.iconSize.md} color={theme.colors.text.secondary} />

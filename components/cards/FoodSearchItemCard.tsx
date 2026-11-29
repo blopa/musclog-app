@@ -82,14 +82,14 @@ export function FoodSearchItemCard({
 
   return (
     <Pressable
-      className="flex-row items-center gap-3 rounded-card border border-border-light bg-bg-overlay p-3 active:scale-[0.98]"
+      className="flex-row items-center gap-3 rounded-card border border-border-light bg-bg-tint p-3 active:scale-[0.98]"
       onPress={onAddPress}
     >
       {/* Icon/Image */}
       <View
         className="h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-control border"
         style={{
-          backgroundColor: food.iconBgColor || theme.colors.background.secondaryDark,
+          backgroundColor: food.iconBgColor || theme.colors.background.card,
           borderColor: food.iconColor
             ? addOpacityToHex(food.iconColor, theme.colors.opacity.subtle)
             : 'transparent',
@@ -147,10 +147,10 @@ export function FoodSearchItemCard({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('common.a11y.add')}
-        className="h-8 w-8 items-center justify-center rounded-full bg-bg-overlay active:bg-accent-primary"
+        className="h-8 w-8 items-center justify-center rounded-full bg-bg-tint active:bg-accent-primary"
         onPress={onAddPress}
         style={{
-          backgroundColor: theme.colors.background.secondaryDark,
+          backgroundColor: theme.colors.background.card,
         }}
       >
         <Plus size={theme.iconSize.lg} color={theme.colors.accent.primary} />

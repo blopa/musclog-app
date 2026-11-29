@@ -11,8 +11,7 @@
  * the website.
  */
 
-/** Combining marks left behind by NFD (é → e + U+0301). Spelled as a range, not `\p{M}`. */
-const COMBINING_MARKS = /[̀-ͯ]/g;
+import { stripDiacritics } from '@/utils/textTokens';
 
 /**
  * Anything that separates words: whitespace, ASCII punctuation (which includes `%` and `_`, the
@@ -21,16 +20,6 @@ const COMBINING_MARKS = /[̀-ͯ]/g;
  * not used anywhere else in the app and Hermes support is not worth betting search on.
  */
 const WORD_SEPARATORS = /[\s!-/:-@[-`{-~ -¿×÷ -⁯]+/g;
-
-function stripDiacritics(text: string): string {
-  try {
-    return text.normalize('NFD').replace(COMBINING_MARKS, '');
-  } catch {
-    // A runtime without String.prototype.normalize still gets consistent (if less forgiving)
-    // matching: the index and the query are both built on that same device.
-    return text;
-  }
-}
 
 /**
  * Lowercases, strips diacritics and turns every separator into a single space.

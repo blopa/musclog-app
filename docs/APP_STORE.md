@@ -206,14 +206,16 @@ it for each version (Apple requires it from the second version on).
 
 `app.json` gives the local-network permission a Musclog string (`ios.infoPlist.NSLocalNetworkUsageDescription`: it is for reaching an AI model on the user's own network). `expo-dev-client`'s config plugin keeps a description that already exists, and its release build phase deletes only one that still reads "Expo Dev Launcher" plus the `_expo._tcp` Bonjour service, so a release build keeps the Musclog string and drops the dev-launcher service (the committed `Info.plist` still lists `_expo._tcp` for debug builds). Pinned by `utils/__tests__/iosPrivacyConfig.test.ts`. Still worth one look at the production `.ipa` (`unzip -p <ipa> 'Payload/*.app/Info.plist'`) once a build exists.
 
-`app.json` also declares the shipped languages for iOS (`expo-localization` `supportedLocales.ios`, which writes `CFBundleLocalizations`), so the App Store's Languages row lists every bundled app language (ten since the German, French, Italian, Polish and Turkish work; the store text still names the languages of the released app) instead of English alone, and declares no remote-push background mode (every notification is scheduled locally).
+`app.json` also declares the shipped languages for iOS (`expo-localization` `supportedLocales.ios`, which writes `CFBundleLocalizations`), so the App Store's Languages row lists every bundled app language (ten since the German, French, Italian, Polish and Turkish work; the store text names all ten) instead of English alone, and declares no remote-push background mode (every notification is scheduled locally).
 
 ## Screenshots
 
 `ios/appstore/screenshots/<apple locale>/iphone/*.png` fills the `IPHONE_65` set (1242×2688 or 1284×2778 px) and
 `.../ipad/*.png` the `IPAD_PRO_3GEN_129` set (2048×2732 or 2064×2752 px), up to 10 each, in file-name order.
 Both are produced by one command, `npm run screenshots:app-store-listing` (builds the web app once; `npm run
-screenshots:app-store-iphone` and `npm run screenshots:app-store-ipad` do one half).
+screenshots:app-store-iphone` and `npm run screenshots:app-store-ipad` do one half). `npm run
+screenshots:store-missing` generates only what is not there yet, for this store and Google Play (`-- --list` shows
+the steps first).
 
 ```
 scripts/appstore.sh screenshots from-captures [--from DIR] [--locale en-US] [--kind iphone|ipad]
@@ -228,21 +230,19 @@ scripts/appstore.sh screenshots list        # what App Store Connect has now
   `screenshots/app-store-listing/iphone/<locale>/`; `scripts/google-play-phone-screenshots.js render --target
 appstore` places each capture in a 3D iPhone 17 Pro Max with a caption (the design is
   `screenshots/app-store-listing/iphone.osg.json`, an Open Screenshot Generator project: boards 2568×5556, rendered at
-  1284×2778) and writes `ios/appstore/screenshots/<locale>/iphone/NN-<screen>.png` for en-US, es-ES, nl-NL, pt-BR and
-  ru. The captions and the screen order are Play's, and a Jest test pins that both designs carry the same text and
+  1284×2778) and writes `ios/appstore/screenshots/<apple locale>/iphone/NN-<screen>.png` for each of the ten
+  languages (Apple names `it`, `pl`, `ru` and `tr` without a region). The captions and the screen order are Play's, and a Jest test pins that both designs carry the same text and
   that none mentions Android, Google Play or Health Connect; a screen or caption that is only true on one platform
   gets its own text in `iphone.osg.json`. A render replaces the numbered files of those folders and removes any other
-  (a stale screen never stays on the store). `de-DE`, `fr-FR`, `it`, `pl` and `tr` have no screenshots and fall back
-  to the primary language on the store page (check in App Store Connect); copying English captures into `de-DE`
-  would show English UI under a German listing. A render needs WebGL: see the `screenshots:app-store-listing`
+  (a stale screen never stays on the store). A render needs WebGL: see the `screenshots:app-store-listing`
   bullet in `AGENTS.md` for the software-GL Chromium wrapper (`MUSCLOG_CHROMIUM_PATH`), and
   `npm run screenshots:app-store-iphone:studio` edits the design visually.
-- **iPad: unframed captures, four, in each of the five app languages.** `app.json` has `supportsTablet: true`, so App Store Connect asks for iPad
+- **iPad: unframed captures, four, in each of the ten app languages.** `app.json` has `supportsTablet: true`, so App Store Connect asks for iPad
   screenshots too. `playwright.app-store-ipad.config.ts` runs the Play tablet spec at 516×688 CSS px × 4 (2064×2752)
   into `screenshots/app-store-listing/ipad/<locale>/NN-<screen>.png` (home, workout, food, goals; the project's `perLocale` metadata makes the spec loop over every bundled language, switching through Settings like the phone spec). The viewport is
   deliberately narrow: from 1024 CSS px up the web build draws the website's desktop shell (QR code, store links)
   around the app (`global.css`, `min-width: 1024px`, not the user agent). `scripts/appstore.sh screenshots
-from-captures --kind ipad` copies one locale into `ios/appstore/screenshots/<apple locale>/ipad/`, replacing the folder (`npm run screenshots:app-store-ipad:sync` does the five).
+from-captures --kind ipad` copies one locale into `ios/appstore/screenshots/<apple locale>/ipad/`, replacing the folder (`npm run screenshots:app-store-ipad:sync` does all ten).
   Whether the app should declare iPad support at all is the owner's call (a build-config change); these captures
   exist so the store requirement can be met.
 - `from-captures` copies the numbered `NN-name.png` files of `--from DIR` (default for `--kind ipad`:

@@ -16,6 +16,8 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 
+import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
+import { type AiOutputKind } from '@/components/ai/aiOutputNoticeCopy';
 import { BarcodeInput } from '@/components/BarcodeInput';
 import { BottomPopUp } from '@/components/BottomPopUp';
 import {
@@ -24,6 +26,7 @@ import {
 } from '@/components/cards/FoodNutritionSectionCard';
 import { MealIngredient } from '@/components/cards/MealNutritionHighlightCard';
 import { FilterTabs } from '@/components/FilterTabs';
+import { FoodSourceCredit } from '@/components/FoodSourceCredit';
 import { MacroInput } from '@/components/MacroInput';
 import {
   micronutrientFormStringsFromMicros,
@@ -158,6 +161,8 @@ type FoodDetailsModalProps = {
   isAiEnabled?: boolean;
   /** When true, show an edit control so the user can correct name, barcode, and macros (e.g. for AI-sourced data). */
   canEdit?: boolean;
+  /** Set only when the food shown was produced by AI (a label scan, a meal estimate): shows the shared "AI can be wrong" line. */
+  aiOutputKind?: AiOutputKind;
 };
 
 export function FoodMealTrackingDetailsModal({
@@ -179,6 +184,7 @@ export function FoodMealTrackingDetailsModal({
   onNutritionLogTracked,
   isAiEnabled = true,
   canEdit = false,
+  aiOutputKind,
 }: FoodDetailsModalProps) {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
@@ -404,10 +410,11 @@ export function FoodMealTrackingDetailsModal({
       ? productFromSearch.fdcId
       : null;
 
-  const { data: productDetails, isLoading: isLoadingDetails } = useFoodProductDetails(
-    barcodeForHook,
-    usdaIdForHook
-  );
+  const {
+    data: productDetails,
+    isLoading: isLoadingDetails,
+    isLoadingError: didDetailsLookupFail,
+  } = useFoodProductDetails(barcodeForHook, usdaIdForHook);
 
   // Once every other provider has been exhausted, fall back to manual editing.
   const enableEditing = useCallback(() => setLocalCanEdit(true), []);
@@ -555,7 +562,8 @@ export function FoodMealTrackingDetailsModal({
         return;
       }
 
-      if (productDetails) {
+      // A lookup that could not be completed ends the search too, or the camera waits forever.
+      if (productDetails || didDetailsLookupFail) {
         if (!isSuccessStatus(productDetails?.status) && !productFromSearch && !food && !meal) {
           setIsFoodNotFoundModalVisible(true);
         } else if (isSuccessStatus(productDetails?.status)) {
@@ -569,6 +577,7 @@ export function FoodMealTrackingDetailsModal({
     resolveVisibility();
   }, [
     productDetails,
+    didDetailsLookupFail,
     productFromSearch,
     food,
     localFood,
@@ -1731,6 +1740,7 @@ export function FoodMealTrackingDetailsModal({
         }
       >
         <View className="flex-1 px-4 pb-6">
+          {aiOutputKind ? <AiOutputNotice kind={aiOutputKind} /> : null}
           <FoodNutritionSectionCard
             nutritionQuality={nutritionQuality}
             food={scaledFood}
@@ -1757,6 +1767,13 @@ export function FoodMealTrackingDetailsModal({
             }
             intuitiveMode={intuitiveEatingMode}
             ingredients={mode === 'meal' ? mealIngredientLabels : undefined}
+          />
+          <FoodSourceCredit
+            source={
+              (food ?? localFood)?.source ??
+              productFromSearch?.source ??
+              inferBarcodeNutritionSource(refetchedProductDetails ?? productDetails, null)
+            }
           />
 
           {/* Form Sections */}
@@ -2001,7 +2018,7 @@ export function FoodMealTrackingDetailsModal({
                   onChange={handleEditFormNumericChange('fiber')}
                   allowDecimals
                   topRightElement={
-                    <Leaf size={theme.iconSize.sm} color={theme.colors.status.brandVivid} />
+                    <Leaf size={theme.iconSize.sm} color={theme.colors.accent.primary} />
                   }
                   variant="success"
                   size="half"

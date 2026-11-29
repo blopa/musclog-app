@@ -83,7 +83,7 @@ export const GroupActionButton: FC<GroupActionButtonProps> = ({
   const { t } = useTranslation();
 
   const isUngroup = allSelectedInSameGroup;
-  const backgroundColor = isUngroup ? theme.colors.status.error : theme.colors.status.brandVivid;
+  const backgroundColor = isUngroup ? theme.colors.status.error : theme.colors.accent.primary;
   const borderColor = isUngroup ? theme.colors.status.errorShade : theme.colors.status.brandSurface;
 
   return (

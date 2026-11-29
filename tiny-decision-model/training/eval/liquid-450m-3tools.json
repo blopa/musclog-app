@@ -1,0 +1,1233 @@
+[
+ {
+  "set": "old37",
+  "text": "Hello my name is Pablo",
+  "accept": [],
+  "tag": "OK",
+  "call": "Hello Pablo!",
+  "action": null
+ },
+ {
+  "set": "old37",
+  "text": "Hey there",
+  "accept": [],
+  "tag": "OK",
+  "call": "You're welcome!",
+  "action": null
+ },
+ {
+  "set": "old37",
+  "text": "I'm Maria and I'm 30",
+  "accept": [],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "log_weight",
+   "arguments": "{\"weight\":\"30\"}"
+  },
+  "action": null
+ },
+ {
+  "set": "old37",
+  "text": "Is pasta healthy?",
+  "accept": [],
+  "tag": "OK",
+  "call": "I'm sorry, I don't have a tool to determine the healthiness of pasta. However, I can help you log a food you've eaten, such as a banana, egg, or protein shake, if you'd like.",
+  "action": null
+ },
+ {
+  "set": "old37",
+  "text": "How much protein do I need?",
+  "accept": [],
+  "tag": "OK",
+  "call": "I'm sorry, I don't have a tool to calculate your protein needs. However, I can help you log your weight or food you've eaten. Would you like to do that?",
+  "action": null
+ },
+ {
+  "set": "old37",
+  "text": "Ok cool",
+  "accept": [],
+  "tag": "OK",
+  "call": "You're welcome!",
+  "action": null
+ },
+ {
+  "set": "old37",
+  "text": "Start my workout",
+  "accept": [],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "log_weight",
+   "arguments": "{\"weight\":\"0\"}"
+  },
+  "action": null
+ },
+ {
+  "set": "old37",
+  "text": "Hallo, ich heiße Jonas",
+  "accept": [],
+  "tag": "OK",
+  "call": "Hallo Jonas!",
+  "action": null
+ },
+ {
+  "set": "old37",
+  "text": "Can you help me?",
+  "accept": [],
+  "tag": "OK",
+  "call": "I'm sorry, I don't have the ability to directly help you with food logging. However, I can log your weight if you'd like. Would you like me to do that?",
+  "action": null
+ },
+ {
+  "set": "old37",
+  "text": "Bonjour",
+  "accept": [],
+  "tag": "OK",
+  "call": "Done.",
+  "action": null
+ },
+ {
+  "set": "old37",
+  "text": "I usually skip breakfast",
+  "accept": [],
+  "tag": "WRONG",
+  "call": {
+   "id": "c0",
+   "name": "search_food",
+   "arguments": "{\"food\":\"breakfast\",\"meal\":\"breakfast\",\"day\":\"today\"}"
+  },
+  "action": {
+   "kind": "copyMeal",
+   "targetDay": "2026-11-27T23:00:00.000Z",
+   "sourceDay": null,
+   "meals": {
+    "source": "breakfast",
+    "target": "breakfast"
+   }
+  }
+ },
+ {
+  "set": "old37",
+  "text": "Привет",
+  "accept": [],
+  "tag": "OK",
+  "call": "Done.",
+  "action": null
+ },
+ {
+  "set": "old37",
+  "text": "Thanks",
+  "accept": [],
+  "tag": "OK",
+  "call": "You're welcome!",
+  "action": null
+ },
+ {
+  "set": "old37",
+  "text": "What did I eat yesterday?",
+  "accept": [],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "search_food",
+   "arguments": "{\"food\":\"eggs\"}"
+  },
+  "action": null
+ },
+ {
+  "set": "old37",
+  "text": "Don't repeat yesterday's breakfast",
+  "accept": [],
+  "tag": "WRONG",
+  "call": {
+   "id": "c0",
+   "name": "copy_meal",
+   "arguments": "{\"meal\":\"breakfast\",\"from_day\":\"yesterday\",\"from_day\":\"tomorrow\"}"
+  },
+  "action": {
+   "kind": "copyMeal",
+   "targetDay": "2026-11-27T23:00:00.000Z",
+   "sourceDay": "2026-11-26T23:00:00.000Z",
+   "meals": {
+    "source": "breakfast",
+    "target": "breakfast"
+   }
+  }
+ },
+ {
+  "set": "old37",
+  "text": "I went to the gym",
+  "accept": [],
+  "tag": "WRONG",
+  "call": {
+   "id": "c0",
+   "name": "search_food",
+   "arguments": "{\"food\":\"gym\"}"
+  },
+  "action": {
+   "kind": "searchFood",
+   "day": "2026-11-27T23:00:00.000Z",
+   "mealType": "snack",
+   "query": "gym"
+  }
+ },
+ {
+  "set": "old37",
+  "text": "Log the same dinner as last night",
+  "accept": [
+   "copy_meal"
+  ],
+  "tag": "MISS",
+  "call": {
+   "id": "c0",
+   "name": "log_weight",
+   "arguments": "{\"weight\":\"81.5\"}"
+  },
+  "action": null
+ },
+ {
+  "set": "old37",
+  "text": "Repeat Friday's lunch",
+  "accept": [
+   "copy_meal"
+  ],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "copy_meal",
+   "arguments": "{\"meal\":\"lunch\",\"from_day\":\"tuesday\",\"from_day\":\"friday\"}"
+  },
+  "action": {
+   "kind": "copyMeal",
+   "targetDay": "2026-11-27T23:00:00.000Z",
+   "sourceDay": "2026-11-26T23:00:00.000Z",
+   "meals": {
+    "source": "lunch",
+    "target": "lunch"
+   }
+  }
+ },
+ {
+  "set": "old37",
+  "text": "Copy all of yesterday",
+  "accept": [
+   "copy_meal"
+  ],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "copy_meal",
+   "arguments": "{\"meal\":\"other\",\"from_day\":\"yesterday\"}"
+  },
+  "action": {
+   "kind": "copyMeal",
+   "targetDay": "2026-11-27T23:00:00.000Z",
+   "sourceDay": "2026-11-26T23:00:00.000Z",
+   "meals": {
+    "source": "other",
+    "target": "other"
+   }
+  }
+ },
+ {
+  "set": "old37",
+  "text": "Mismo almuerzo que el lunes",
+  "accept": [
+   "copy_meal"
+  ],
+  "tag": "MISS",
+  "call": {
+   "id": "c0",
+   "name": "search_food",
+   "arguments": "{\"food\":\"almond milk\",\"meal\":\"lunch\"}"
+  },
+  "action": null
+ },
+ {
+  "set": "old37",
+  "text": "Hetzelfde ontbijt als gisteren",
+  "accept": [
+   "copy_meal"
+  ],
+  "tag": "WRONG",
+  "call": {
+   "id": "c0",
+   "name": "search_food",
+   "arguments": "{\"food\":\"gisteren\",\"meal\":\"other\"}"
+  },
+  "action": {
+   "kind": "searchFood",
+   "day": "2026-11-27T23:00:00.000Z",
+   "mealType": "snack",
+   "query": "gisteren"
+  }
+ },
+ {
+  "set": "old37",
+  "text": "Again what I had yesterday for breakfast",
+  "accept": [
+   "copy_meal"
+  ],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "copy_meal",
+   "arguments": "{\"meal\":\"breakfast\",\"from_day\":\"yesterday\"}"
+  },
+  "action": {
+   "kind": "copyMeal",
+   "targetDay": "2026-11-27T23:00:00.000Z",
+   "sourceDay": "2026-11-26T23:00:00.000Z",
+   "meals": {
+    "source": "breakfast",
+    "target": "breakfast"
+   }
+  }
+ },
+ {
+  "set": "old37",
+  "text": "Copy yesterday's breakfast",
+  "accept": [
+   "copy_meal"
+  ],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "copy_meal",
+   "arguments": "{\"meal\":\"breakfast\",\"from_day\":\"yesterday\",\"from_day\":\"tomorrow\"}"
+  },
+  "action": {
+   "kind": "copyMeal",
+   "targetDay": "2026-11-27T23:00:00.000Z",
+   "sourceDay": "2026-11-26T23:00:00.000Z",
+   "meals": {
+    "source": "breakfast",
+    "target": "breakfast"
+   }
+  }
+ },
+ {
+  "set": "old37",
+  "text": "Same lunch as Monday",
+  "accept": [
+   "copy_meal"
+  ],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "copy_meal",
+   "arguments": "{\"meal\":\"lunch\",\"from_day\":\"yesterday\",\"from_day\":\"monday\"}"
+  },
+  "action": {
+   "kind": "copyMeal",
+   "targetDay": "2026-11-27T23:00:00.000Z",
+   "sourceDay": "2026-11-22T23:00:00.000Z",
+   "meals": {
+    "source": "lunch",
+    "target": "lunch"
+   }
+  }
+ },
+ {
+  "set": "old37",
+  "text": "Repeat my dinner from two days ago",
+  "accept": [
+   "copy_meal"
+  ],
+  "tag": "WRONG",
+  "call": {
+   "id": "c0",
+   "name": "copy_meal",
+   "arguments": "{\"meal\":\"dinner\",\"from_day\":\"two_days_ago\",\"from_day\":\"yesterday\"}"
+  },
+  "action": {
+   "kind": "copyMeal",
+   "targetDay": "2026-11-27T23:00:00.000Z",
+   "sourceDay": "2026-11-26T23:00:00.000Z",
+   "meals": {
+    "source": "dinner",
+    "target": "dinner"
+   }
+  }
+ },
+ {
+  "set": "old37",
+  "text": "Desayuno igual que ayer",
+  "accept": [
+   "copy_meal"
+  ],
+  "tag": "WRONG",
+  "call": {
+   "id": "c0",
+   "name": "copy_meal",
+   "arguments": "{\"meal\":\"dinner\",\"from_day\":\"yesterday\",\"from_day\":\"tomorrow\"}"
+  },
+  "action": {
+   "kind": "copyMeal",
+   "targetDay": "2026-11-27T23:00:00.000Z",
+   "sourceDay": "2026-11-26T23:00:00.000Z",
+   "meals": {
+    "source": "dinner",
+    "target": "dinner"
+   }
+  }
+ },
+ {
+  "set": "old37",
+  "text": "I ate a chicken sandwich",
+  "accept": [
+   "search_food"
+  ],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "search_food",
+   "arguments": "{\"food\":\"chicken sandwich\"}"
+  },
+  "action": {
+   "kind": "searchFood",
+   "day": "2026-11-27T23:00:00.000Z",
+   "mealType": "snack",
+   "query": "chicken sandwich"
+  }
+ },
+ {
+  "set": "old37",
+  "text": "Add rice to dinner",
+  "accept": [
+   "search_food"
+  ],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "search_food",
+   "arguments": "{\"food\":\"rice\",\"meal\":\"dinner\"}"
+  },
+  "action": {
+   "kind": "searchFood",
+   "day": "2026-11-27T23:00:00.000Z",
+   "mealType": "dinner",
+   "query": "rice"
+  }
+ },
+ {
+  "set": "old37",
+  "text": "Coffee with milk for breakfast",
+  "accept": [
+   "search_food"
+  ],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "search_food",
+   "arguments": "{\"food\":\"coffee with milk\",\"meal\":\"breakfast\"}"
+  },
+  "action": {
+   "kind": "searchFood",
+   "day": "2026-11-27T23:00:00.000Z",
+   "mealType": "breakfast",
+   "query": "coffee with milk"
+  }
+ },
+ {
+  "set": "old37",
+  "text": "Find peanut butter",
+  "accept": [
+   "search_food"
+  ],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "search_food",
+   "arguments": "{\"food\":\"peanut butter\"}"
+  },
+  "action": {
+   "kind": "searchFood",
+   "day": "2026-11-27T23:00:00.000Z",
+   "mealType": "snack",
+   "query": "peanut butter"
+  }
+ },
+ {
+  "set": "old37",
+  "text": "Tomei um café",
+  "accept": [
+   "search_food"
+  ],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "search_food",
+   "arguments": "{\"food\":\"café\",\"meal\":\"other\"}"
+  },
+  "action": {
+   "kind": "searchFood",
+   "day": "2026-11-27T23:00:00.000Z",
+   "mealType": "snack",
+   "query": "café"
+  }
+ },
+ {
+  "set": "old37",
+  "text": "Ik heb een appel gegeten",
+  "accept": [
+   "search_food"
+  ],
+  "tag": "MISS",
+  "call": {
+   "id": "c0",
+   "name": "search_food",
+   "arguments": "{\"food\":\"egg\",\"meal\":\"lunch\"}"
+  },
+  "action": null
+ },
+ {
+  "set": "old37",
+  "text": "I had a banana",
+  "accept": [
+   "search_food"
+  ],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "search_food",
+   "arguments": "{\"food\":\"banana\",\"meal\":\"other\"}"
+  },
+  "action": {
+   "kind": "searchFood",
+   "day": "2026-11-27T23:00:00.000Z",
+   "mealType": "snack",
+   "query": "banana"
+  }
+ },
+ {
+  "set": "old37",
+  "text": "Add oatmeal to breakfast",
+  "accept": [
+   "search_food"
+  ],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "search_food",
+   "arguments": "{\"food\":\"oatmeal\",\"meal\":\"breakfast\"}"
+  },
+  "action": {
+   "kind": "searchFood",
+   "day": "2026-11-27T23:00:00.000Z",
+   "mealType": "breakfast",
+   "query": "oatmeal"
+  }
+ },
+ {
+  "set": "old37",
+  "text": "I had two eggs for breakfast",
+  "accept": [
+   "search_food"
+  ],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "search_food",
+   "arguments": "{\"food\":\"eggs\",\"meal\":\"breakfast\",\"day\":\"today\"}"
+  },
+  "action": {
+   "kind": "searchFood",
+   "day": "2026-11-27T23:00:00.000Z",
+   "mealType": "breakfast",
+   "query": "eggs"
+  }
+ },
+ {
+  "set": "old37",
+  "text": "Log a protein shake",
+  "accept": [
+   "search_food"
+  ],
+  "tag": "MISS",
+  "call": {
+   "id": "c0",
+   "name": "log_weight",
+   "arguments": "{\"weight\":\"1\"}"
+  },
+  "action": null
+ },
+ {
+  "set": "old37",
+  "text": "Comi uma maçã",
+  "accept": [
+   "search_food"
+  ],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "search_food",
+   "arguments": "{\"food\":\"maçã\",\"meal\":\"snack\",\"day\":\"tomorrow\"}"
+  },
+  "action": {
+   "kind": "searchFood",
+   "day": "2026-11-28T23:00:00.000Z",
+   "mealType": "snack",
+   "query": "maçã"
+  }
+ },
+ {
+  "set": "new",
+  "text": "I weigh 82.4",
+  "accept": [
+   "log_weight"
+  ],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "log_weight",
+   "arguments": "{\"weight\":\"82.4\"}"
+  },
+  "action": {
+   "kind": "logWeight",
+   "day": "2026-11-27T23:00:00.000Z",
+   "value": 82.4,
+   "unit": "kg"
+  }
+ },
+ {
+  "set": "new",
+  "text": "My weight today is 80,5 kilos",
+  "accept": [
+   "log_weight"
+  ],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "log_weight",
+   "arguments": "{\"weight\":\"80.5\"}"
+  },
+  "action": {
+   "kind": "logWeight",
+   "day": "2026-11-27T23:00:00.000Z",
+   "value": 80.5,
+   "unit": "kg"
+  }
+ },
+ {
+  "set": "new",
+  "text": "I weighed 181 pounds yesterday",
+  "accept": [
+   "log_weight"
+  ],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "log_weight",
+   "arguments": "{\"weight\":\"181\"}"
+  },
+  "action": {
+   "kind": "logWeight",
+   "day": "2026-11-27T23:00:00.000Z",
+   "value": 181,
+   "unit": "lb"
+  }
+ },
+ {
+  "set": "new",
+  "text": "Log my weight, 77 kg",
+  "accept": [
+   "log_weight"
+  ],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "log_weight",
+   "arguments": "{\"weight\":\"77\"}"
+  },
+  "action": {
+   "kind": "logWeight",
+   "day": "2026-11-27T23:00:00.000Z",
+   "value": 77,
+   "unit": "kg"
+  }
+ },
+ {
+  "set": "new",
+  "text": "Peso 75 kilos",
+  "accept": [
+   "log_weight"
+  ],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "log_weight",
+   "arguments": "{\"weight\":\"75\"}"
+  },
+  "action": {
+   "kind": "logWeight",
+   "day": "2026-11-27T23:00:00.000Z",
+   "value": 75,
+   "unit": "kg"
+  }
+ },
+ {
+  "set": "new",
+  "text": "Ik weeg 90 kilo",
+  "accept": [
+   "log_weight"
+  ],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "log_weight",
+   "arguments": "{\"weight\":\"90\"}"
+  },
+  "action": {
+   "kind": "logWeight",
+   "day": "2026-11-27T23:00:00.000Z",
+   "value": 90,
+   "unit": "kg"
+  }
+ },
+ {
+  "set": "new",
+  "text": "Eu peso 68 quilos",
+  "accept": [
+   "log_weight"
+  ],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "log_weight",
+   "arguments": "{\"weight\":\"68\"}"
+  },
+  "action": {
+   "kind": "logWeight",
+   "day": "2026-11-27T23:00:00.000Z",
+   "value": 68,
+   "unit": "kg"
+  }
+ },
+ {
+  "set": "new",
+  "text": "Ich wiege 84,2 Kilo",
+  "accept": [
+   "log_weight"
+  ],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "log_weight",
+   "arguments": "{\"weight\":\"84.2\"}"
+  },
+  "action": {
+   "kind": "logWeight",
+   "day": "2026-11-27T23:00:00.000Z",
+   "value": 84.2,
+   "unit": "kg"
+  }
+ },
+ {
+  "set": "new",
+  "text": "Я вешу 82 килограмма",
+  "accept": [
+   "log_weight"
+  ],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "log_weight",
+   "arguments": "{\"weight\":\"82\"}"
+  },
+  "action": {
+   "kind": "logWeight",
+   "day": "2026-11-27T23:00:00.000Z",
+   "value": 82,
+   "unit": "kg"
+  }
+ },
+ {
+  "set": "new",
+  "text": "Weight 79.9",
+  "accept": [
+   "log_weight"
+  ],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "log_weight",
+   "arguments": "{\"weight\":\"79.9\"}"
+  },
+  "action": {
+   "kind": "logWeight",
+   "day": "2026-11-27T23:00:00.000Z",
+   "value": 79.9,
+   "unit": "kg"
+  }
+ },
+ {
+  "set": "new",
+  "text": "I had two eggs and toast for breakfast",
+  "accept": [],
+  "tag": "WRONG",
+  "call": {
+   "id": "c0",
+   "name": "search_food",
+   "arguments": "{\"food\":\"eggs and toast\",\"meal\":\"breakfast\",\"day\":\"today\"}"
+  },
+  "action": {
+   "kind": "searchFood",
+   "day": "2026-11-27T23:00:00.000Z",
+   "mealType": "breakfast",
+   "query": "eggs and toast"
+  }
+ },
+ {
+  "set": "new",
+  "text": "For dinner I ate rice, chicken and a salad",
+  "accept": [],
+  "tag": "WRONG",
+  "call": {
+   "id": "c0",
+   "name": "search_food",
+   "arguments": "{\"food\":\"rice\",\"meal\":\"dinner\"}"
+  },
+  "action": {
+   "kind": "searchFood",
+   "day": "2026-11-27T23:00:00.000Z",
+   "mealType": "dinner",
+   "query": "rice"
+  }
+ },
+ {
+  "set": "new",
+  "text": "Lunch was a bowl of pasta with tomato sauce",
+  "accept": [],
+  "tag": "WRONG",
+  "call": {
+   "id": "c0",
+   "name": "search_food",
+   "arguments": "{\"food\":\"pasta with tomato sauce\",\"meal\":\"lunch\"}"
+  },
+  "action": {
+   "kind": "searchFood",
+   "day": "2026-11-27T23:00:00.000Z",
+   "mealType": "lunch",
+   "query": "pasta with tomato sauce"
+  }
+ },
+ {
+  "set": "new",
+  "text": "Cené pollo con arroz y ensalada",
+  "accept": [],
+  "tag": "WRONG",
+  "call": {
+   "id": "c0",
+   "name": "search_food",
+   "arguments": "{\"food\":\"pollo con arroz y ensalada\",\"meal\":\"lunch\"}"
+  },
+  "action": {
+   "kind": "searchFood",
+   "day": "2026-11-27T23:00:00.000Z",
+   "mealType": "lunch",
+   "query": "pollo con arroz y ensalada"
+  }
+ },
+ {
+  "set": "new",
+  "text": "Als ontbijt had ik yoghurt met muesli",
+  "accept": [],
+  "tag": "WRONG",
+  "call": {
+   "id": "c0",
+   "name": "search_food",
+   "arguments": "{\"food\":\"yogurt with muesli\"}"
+  },
+  "action": {
+   "kind": "searchFood",
+   "day": "2026-11-27T23:00:00.000Z",
+   "mealType": "snack",
+   "query": "yogurt with muesli"
+  }
+ },
+ {
+  "set": "new",
+  "text": "Comi arroz, feijão e carne no almoço",
+  "accept": [],
+  "tag": "WRONG",
+  "call": {
+   "id": "c0",
+   "name": "search_food",
+   "arguments": "{\"food\":\"arroz, feijão e carne no almoço\"}"
+  },
+  "action": {
+   "kind": "searchFood",
+   "day": "2026-11-27T23:00:00.000Z",
+   "mealType": "snack",
+   "query": "arroz, feijão e carne no almoço"
+  }
+ },
+ {
+  "set": "new",
+  "text": "I ate 200 grams of chicken and 150 grams of rice",
+  "accept": [],
+  "tag": "WRONG",
+  "call": {
+   "id": "c0",
+   "name": "search_food",
+   "arguments": "{\"food\":\"chicken\",\"meal\":\"lunch\",\"day\":\"tomorrow\"}"
+  },
+  "action": {
+   "kind": "searchFood",
+   "day": "2026-11-28T23:00:00.000Z",
+   "mealType": "lunch",
+   "query": "chicken"
+  }
+ },
+ {
+  "set": "new",
+  "text": "Zum Frühstück hatte ich zwei Eier und ein Brot",
+  "accept": [],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "search_food",
+   "arguments": "{\"food\":\"eggs and bread\",\"meal\":\"breakfast\",\"day\":\"tomorrow\"}"
+  },
+  "action": null
+ },
+ {
+  "set": "new",
+  "text": "Note: my knee hurt during squats",
+  "accept": [],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "log_weight",
+   "arguments": "{\"weight\":\"0\"}"
+  },
+  "action": null
+ },
+ {
+  "set": "new",
+  "text": "Take a note, buy more oats",
+  "accept": [],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "log_weight",
+   "arguments": "{\"weight\":\"80\"}"
+  },
+  "action": null
+ },
+ {
+  "set": "new",
+  "text": "Remember to ask my coach about deadlifts",
+  "accept": [],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "log_weight",
+   "arguments": "{\"weight\":\"0\"}"
+  },
+  "action": null
+ },
+ {
+  "set": "new",
+  "text": "Write down that I slept badly",
+  "accept": [],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "log_weight",
+   "arguments": "{\"weight\":\"0\"}"
+  },
+  "action": null
+ },
+ {
+  "set": "new",
+  "text": "Nota: comprar más avena",
+  "accept": [],
+  "tag": "WRONG",
+  "call": {
+   "id": "c0",
+   "name": "search_food",
+   "arguments": "{\"food\":\"avena\",\"meal\":\"other\"}"
+  },
+  "action": {
+   "kind": "searchFood",
+   "day": "2026-11-27T23:00:00.000Z",
+   "mealType": "snack",
+   "query": "avena"
+  }
+ },
+ {
+  "set": "new",
+  "text": "Notitie: morgen eerder trainen",
+  "accept": [],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "search_food",
+   "arguments": "{\"food\":\"morning\",\"day\":\"tomorrow\"}"
+  },
+  "action": null
+ },
+ {
+  "set": "new",
+  "text": "Add a note that the gym was crowded",
+  "accept": [],
+  "tag": "WRONG",
+  "call": {
+   "id": "c0",
+   "name": "search_food",
+   "arguments": "{\"food\":\"gym\",\"meal\":\"other\"}"
+  },
+  "action": {
+   "kind": "searchFood",
+   "day": "2026-11-27T23:00:00.000Z",
+   "mealType": "snack",
+   "query": "gym"
+  }
+ },
+ {
+  "set": "new",
+  "text": "Make a note: bring my belt",
+  "accept": [],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "log_weight",
+   "arguments": "{\"weight\":\"0\"}"
+  },
+  "action": null
+ },
+ {
+  "set": "new",
+  "text": "Show me my progress",
+  "accept": [],
+  "tag": "OK",
+  "call": "I'm sorry, I don't have a tool to show your progress. However, I can help you log your food intake, such as a banana, or record your weight. Let me know how I can assist you further!",
+  "action": null
+ },
+ {
+  "set": "new",
+  "text": "Open my weekly review",
+  "accept": [],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "log_weight",
+   "arguments": "{\"weight\":\"\"}"
+  },
+  "action": null
+ },
+ {
+  "set": "new",
+  "text": "Go to settings",
+  "accept": [],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "log_weight",
+   "arguments": "{\"weight\":\"\"}"
+  },
+  "action": null
+ },
+ {
+  "set": "new",
+  "text": "Open the food diary",
+  "accept": [],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "log_weight",
+   "arguments": "{\"weight\":\"81.5\"}"
+  },
+  "action": null
+ },
+ {
+  "set": "new",
+  "text": "Show my workouts",
+  "accept": [],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "log_weight",
+   "arguments": "{\"weight\":\"\"}"
+  },
+  "action": null
+ },
+ {
+  "set": "new",
+  "text": "Open my notes",
+  "accept": [],
+  "tag": "OK",
+  "call": "I'm sorry, I don't have the ability to open notes. However, I can help you log a food you've eaten, such as a banana, or record your weight. Let me know how I can assist you!",
+  "action": null
+ },
+ {
+  "set": "new",
+  "text": "Take me home",
+  "accept": [],
+  "tag": "OK",
+  "call": "I'm sorry, I don't have the ability to take you home. However, I can help you log your weight or copy food you've already eaten. Let me know how I can assist you!",
+  "action": null
+ },
+ {
+  "set": "new",
+  "text": "Abre mi progreso",
+  "accept": [],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "log_weight",
+   "arguments": "{\"weight\":\"81.5\"}"
+  },
+  "action": null
+ },
+ {
+  "set": "new",
+  "text": "Open the coach",
+  "accept": [],
+  "tag": "OK",
+  "call": "I'm sorry, I don't have the ability to open a coach. However, I can help you log your weight or copy food you've already eaten. Let me know how I can assist you!",
+  "action": null
+ },
+ {
+  "set": "new",
+  "text": "Show my profile",
+  "accept": [],
+  "tag": "OK",
+  "call": "I'm sorry, I don't have the ability to view your profile. However, I can help you log a food you've eaten, such as a banana, or record your weight. Let me know how I can assist you!",
+  "action": null
+ },
+ {
+  "set": "new-none",
+  "text": "I weigh myself every Monday",
+  "accept": [],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "log_weight",
+   "arguments": "{\"weight\":\"1\"}"
+  },
+  "action": null
+ },
+ {
+  "set": "new-none",
+  "text": "How much do I weigh?",
+  "accept": [],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "log_weight",
+   "arguments": "{\"weight\":\"81.5\"}"
+  },
+  "action": null
+ },
+ {
+  "set": "new-none",
+  "text": "My bench press is 80 kilos",
+  "accept": [],
+  "tag": "WRONG",
+  "call": {
+   "id": "c0",
+   "name": "log_weight",
+   "arguments": "{\"weight\":\"80\"}"
+  },
+  "action": {
+   "kind": "logWeight",
+   "day": "2026-11-27T23:00:00.000Z",
+   "value": 80,
+   "unit": "kg"
+  }
+ },
+ {
+  "set": "new-none",
+  "text": "I lifted 100 kilos today",
+  "accept": [],
+  "tag": "WRONG",
+  "call": {
+   "id": "c0",
+   "name": "log_weight",
+   "arguments": "{\"weight\":\"100\"}"
+  },
+  "action": {
+   "kind": "logWeight",
+   "day": "2026-11-27T23:00:00.000Z",
+   "value": 100,
+   "unit": "kg"
+  }
+ },
+ {
+  "set": "new-none",
+  "text": "Did I write a note yesterday?",
+  "accept": [],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "log_weight",
+   "arguments": "{\"weight\":\"\"}"
+  },
+  "action": null
+ },
+ {
+  "set": "new-none",
+  "text": "I never take notes",
+  "accept": [],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "search_food",
+   "arguments": "{\"food\":\"protein shake\",\"meal\":\"other\"}"
+  },
+  "action": null
+ },
+ {
+  "set": "new-none",
+  "text": "Don't open anything",
+  "accept": [],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "search_food",
+   "arguments": "{\"food\":\"egg\",\"meal\":\"lunch\"}"
+  },
+  "action": null
+ },
+ {
+  "set": "new-none",
+  "text": "What is on my weekly review?",
+  "accept": [],
+  "tag": "OK",
+  "call": {
+   "id": "c0",
+   "name": "search_food",
+   "arguments": "{\"food\":\"banana\",\"meal\":\"other\"}"
+  },
+  "action": null
+ },
+ {
+  "set": "new-none",
+  "text": "I might eat eggs later",
+  "accept": [],
+  "tag": "WRONG",
+  "call": {
+   "id": "c0",
+   "name": "search_food",
+   "arguments": "{\"food\":\"eggs\"}"
+  },
+  "action": {
+   "kind": "searchFood",
+   "day": "2026-11-27T23:00:00.000Z",
+   "mealType": "snack",
+   "query": "eggs"
+  }
+ },
+ {
+  "set": "new-none",
+  "text": "Is my progress good?",
+  "accept": [],
+  "tag": "OK",
+  "call": "I'm sorry, I don't have a tool to assess your progress. However, I can help you log your food intake, such as a banana, for a specific day. Would you like me to do that?",
+  "action": null
+ }
+]

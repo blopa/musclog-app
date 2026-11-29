@@ -92,7 +92,7 @@ export function FoodNotFoundModal({
             onSearchAgain?.();
             onClose();
           }}
-          className="flex-row items-center gap-4 rounded-card border border-border-default bg-bg-overlay p-4"
+          className="flex-row items-center gap-4 rounded-card border border-border-default bg-bg-tint p-4"
         >
           {showIcons ? (
             <View className="h-12 w-12 items-center justify-center rounded-control bg-ink/10">
@@ -114,7 +114,7 @@ export function FoodNotFoundModal({
             onCreateCustom?.();
             onClose();
           }}
-          className="flex-row items-center gap-4 rounded-card border border-border-default bg-bg-overlay p-4"
+          className="flex-row items-center gap-4 rounded-card border border-border-default bg-bg-tint p-4"
         >
           {showIcons ? (
             <View className="h-12 w-12 items-center justify-center rounded-control bg-ink/10">

@@ -161,7 +161,7 @@ describe('getWorkoutIcon', () => {
   it('picks the cardio icon for run/cardio names', () => {
     expect(getWorkoutIcon(theme, 'Morning Run').icon).toBe(Activity);
     expect(getWorkoutIcon(theme, 'CARDIO blast').icon).toBe(Activity);
-    expect(getWorkoutIcon(theme, 'Morning Run').iconBgColor).toBe(theme.colors.status.brandVivid);
+    expect(getWorkoutIcon(theme, 'Morning Run').iconBgColor).toBe(theme.colors.accent.primary);
   });
 
   it('picks the leg icon for leg/squat names', () => {

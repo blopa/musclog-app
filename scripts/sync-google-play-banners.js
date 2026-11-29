@@ -24,8 +24,19 @@ const ROOT = path.join(__dirname, '..');
 const BANNER_DIR = path.join(ROOT, 'screenshots', 'banner');
 const LISTING_DIR = path.join(ROOT, 'android', 'play', 'metadata');
 
-// The five Play locales (same list as scripts/generate-banners.js).
-const LOCALES = ['en-US', 'es-ES', 'nl-NL', 'pt-BR', 'ru-RU'];
+// The Play locales (same list as scripts/generate-banners.js).
+const LOCALES = [
+  'en-US',
+  'es-ES',
+  'nl-NL',
+  'pt-BR',
+  'ru-RU',
+  'de-DE',
+  'fr-FR',
+  'it-IT',
+  'pl-PL',
+  'tr-TR',
+];
 const SOURCE_FILE = 'banner.png';
 const TARGET_FILE = 'featureGraphic.png';
 const TARGET_WIDTH = 1024;

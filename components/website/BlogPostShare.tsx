@@ -1,21 +1,21 @@
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  BlueskyIcon,
+  BlueskyLegacyIcon,
   BlueskyShareButton,
-  LinkedinIcon,
+  LinkedinLegacyIcon,
   LinkedinShareButton,
-  PinterestIcon,
+  PinterestLegacyIcon,
   PinterestShareButton,
-  RedditIcon,
+  RedditLegacyIcon,
   RedditShareButton,
-  TelegramIcon,
+  TelegramLegacyIcon,
   TelegramShareButton,
-  VKIcon,
+  VKLegacyIcon,
   VKShareButton,
-  WhatsappIcon,
+  WhatsappLegacyIcon,
   WhatsappShareButton,
-  XIcon,
+  XLegacyIcon,
   XShareButton,
 } from 'react-share';
 
@@ -30,11 +30,12 @@ const SHARE_IMAGE_URL = seoImageUrl(DEFAULT_LOCALE_PREFIX);
 
 /**
  * Every icon is drawn monochrome — a transparent background plus `currentColor` on the glyph — so
- * the row reads as one cluster of controls instead of eight competing brand blocks. The network's
- * real color still arrives per button as the `--share-color` custom property, which
- * `.blog-share-button:hover` in `global.css` picks up. X is the exception: its brand black
- * disappears on the dark palettes and its white mark disappears on the light ones, so it hovers to
- * the page's own ink instead.
+ * the row reads as one cluster of controls instead of eight competing brand blocks. These are
+ * react-share's `*LegacyIcon` exports: its other icons ignore `bgStyle`, `iconFillColor` and
+ * `round`, and would draw brand-colored badges. The network's real color still arrives per button as
+ * the `--share-color` custom property, which `.blog-share-button:hover` in `global.css` picks up. X
+ * is the exception: its brand black disappears on the dark palettes and its white mark disappears
+ * on the light ones, so it hovers to the page's own ink instead.
  */
 const ICON_PROPS = {
   bgStyle: { fill: 'transparent' },
@@ -95,33 +96,28 @@ export function BlogPostShare({ canonicalPath, description, title }: BlogPostSha
         and only the wider layout puts them back on a single row.
       */}
       <div className="grid grid-cols-4 place-items-center gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-end sm:gap-3">
-        <XShareButton url={url} title={title} {...chrome('x', 'X')}>
-          <XIcon {...ICON_PROPS} />
+        <XShareButton url={url} text={title} {...chrome('x', 'X')}>
+          <XLegacyIcon {...ICON_PROPS} />
         </XShareButton>
 
-        <BlueskyShareButton url={url} title={title} {...chrome('bluesky', 'Bluesky')}>
-          <BlueskyIcon {...ICON_PROPS} />
+        <BlueskyShareButton url={url} text={title} {...chrome('bluesky', 'Bluesky')}>
+          <BlueskyLegacyIcon {...ICON_PROPS} />
         </BlueskyShareButton>
 
-        <LinkedinShareButton
-          url={url}
-          title={title}
-          summary={summary}
-          {...chrome('linkedin', 'LinkedIn')}
-        >
-          <LinkedinIcon {...ICON_PROPS} />
+        <LinkedinShareButton url={url} {...chrome('linkedin', 'LinkedIn')}>
+          <LinkedinLegacyIcon {...ICON_PROPS} />
         </LinkedinShareButton>
 
-        <RedditShareButton url={url} title={title} {...chrome('reddit', 'Reddit')}>
-          <RedditIcon {...ICON_PROPS} />
+        <RedditShareButton url={url} shareTitle={title} {...chrome('reddit', 'Reddit')}>
+          <RedditLegacyIcon {...ICON_PROPS} />
         </RedditShareButton>
 
-        <TelegramShareButton url={url} title={title} {...chrome('telegram', 'Telegram')}>
-          <TelegramIcon {...ICON_PROPS} />
+        <TelegramShareButton url={url} text={title} {...chrome('telegram', 'Telegram')}>
+          <TelegramLegacyIcon {...ICON_PROPS} />
         </TelegramShareButton>
 
-        <WhatsappShareButton url={url} title={title} {...chrome('whatsapp', 'WhatsApp')}>
-          <WhatsappIcon {...ICON_PROPS} />
+        <WhatsappShareButton url={url} message={title} {...chrome('whatsapp', 'WhatsApp')}>
+          <WhatsappLegacyIcon {...ICON_PROPS} />
         </WhatsappShareButton>
 
         <PinterestShareButton
@@ -130,11 +126,11 @@ export function BlogPostShare({ canonicalPath, description, title }: BlogPostSha
           description={summary}
           {...chrome('pinterest', 'Pinterest')}
         >
-          <PinterestIcon {...ICON_PROPS} />
+          <PinterestLegacyIcon {...ICON_PROPS} />
         </PinterestShareButton>
 
-        <VKShareButton url={url} title={title} image={SHARE_IMAGE_URL} {...chrome('vk', 'VK')}>
-          <VKIcon {...ICON_PROPS} />
+        <VKShareButton url={url} shareTitle={title} image={SHARE_IMAGE_URL} {...chrome('vk', 'VK')}>
+          <VKLegacyIcon {...ICON_PROPS} />
         </VKShareButton>
       </div>
     </section>

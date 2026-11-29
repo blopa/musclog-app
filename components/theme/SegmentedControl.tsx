@@ -82,7 +82,7 @@ export function SegmentedControl({
       case 'outline':
         return `${containerBase} bg-transparent border border-border-light`;
       case 'pill':
-        return `flex-row flex-wrap gap-1 rounded-control bg-bg-overlay p-1 ${fullWidth ? 'self-stretch' : 'self-start'}`;
+        return `flex-row flex-wrap gap-1 rounded-control bg-bg-tint p-1 ${fullWidth ? 'self-stretch' : 'self-start'}`;
       default:
         return `${containerBase} bg-bg-card`;
     }
