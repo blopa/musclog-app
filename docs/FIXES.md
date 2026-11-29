@@ -3,6 +3,25 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## Unrelated app messages were one Sentry issue (2026-11-29)
+
+One issue titled `captureMessage` held ten different messages (Premium purchase, price, restore,
+enroll, session, usage and config failures, and two on-device AI signals), so resolving it hid them
+all and any one of them reopened it.
+
+`beforeSend` deleted `event.fingerprint`, which threw away the grouping keys the Premium, AI quality
+and truncated-reply reports set. Sentry then grouped by stack trace, and `captureMessage` in
+`utils/sentry.ts` calls the SDK after an `await`, so every message carries the same stack.
+
+**Fix**: `beforeSend` keeps the grouping key (cleaned by `scrubErrorText` like a message) and gives a
+message without one its own text as the key. Thrown errors keep Sentry's default grouping
+(`utils/__tests__/sentryGrouping.test.ts`). Builds released before this still send into the old issue.
+
+In the same events, a dropped connection during a purchase (RevenueCat code `10`) was reported as
+`premium-purchase-purchase_failed` and shown as "The purchase did not go through"; on a restore it
+read as "no subscription found". Codes `10` and `35` are now the `network` failure on both: the screen
+says the phone is offline and nothing is reported (`isStoreNetworkError`).
+
 ## iOS builds failed downloading ONNX Runtime (2026-11-29)
 
 `pod install` stopped at `onnxruntime-c` 1.30.0 with curl error 60: `download.onnxruntime.ai`, the

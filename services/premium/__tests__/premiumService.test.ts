@@ -65,6 +65,7 @@ jest.mock('@/services/premium/revenueCat', () => ({
   getConfiguredAppUserId: jest.fn(),
   STORE_ALREADY_PURCHASED: '6',
   STORE_CANCELLED: '1',
+  isStoreNetworkError: (code: string | undefined) => code === '10' || code === '35',
   storeErrorCodeOf: (e: { code?: unknown } | null) =>
     e?.code === undefined || e?.code === null ? undefined : String(e.code),
 }));
@@ -360,6 +361,26 @@ describe('purchaseAndEnroll', () => {
     expect(report).toHaveBeenCalledWith('restore', 'restore_failed', { storeErrorCode: '9' });
   });
 
+  // RevenueCat's NETWORK_ERROR (10) and OFFLINE_CONNECTION_ERROR (35).
+  it.each([10, 35])(
+    'reads store code %s as a dropped connection and does not report it',
+    async (code) => {
+      rc.buyMonthly.mockRejectedValueOnce(Object.assign(new Error('offline'), { code }));
+
+      expect(await purchaseAndEnroll()).toEqual({ ok: false, failure: 'network' });
+      expect(report).not.toHaveBeenCalled();
+      expect(fetchMock).not.toHaveBeenCalled();
+    }
+  );
+
+  it('reads a dropped connection during the already-owned restore as network', async () => {
+    rc.buyMonthly.mockRejectedValueOnce(Object.assign(new Error('owned'), { code: 6 }));
+    rc.restorePurchases.mockRejectedValueOnce(Object.assign(new Error('offline'), { code: 10 }));
+
+    expect(await purchaseAndEnroll()).toEqual({ ok: false, failure: 'network' });
+    expect(report).not.toHaveBeenCalled();
+  });
+
   it('does not report a cancelled purchase', async () => {
     rc.buyMonthly.mockRejectedValueOnce(Object.assign(new Error('c'), { code: 1 }));
 
@@ -409,6 +430,14 @@ describe('purchaseAndEnroll', () => {
 });
 
 describe('restoreAndEnroll', () => {
+  it('reads a dropped connection as network, not as "nothing to restore"', async () => {
+    rc.restorePurchases.mockRejectedValueOnce(Object.assign(new Error('offline'), { code: '10' }));
+
+    expect(await restoreAndEnroll()).toEqual({ ok: false, failure: 'network' });
+    expect(report).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('restores, enrolls and saves the local state with removed false', async () => {
     const result = await restoreAndEnroll();
 

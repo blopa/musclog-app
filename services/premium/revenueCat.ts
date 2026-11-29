@@ -12,6 +12,12 @@ const NOT_CONFIGURED = 'RevenueCat is not configured: call configure first';
 export const STORE_CANCELLED = '1';
 export const STORE_NETWORK_ERROR = '10';
 export const STORE_ALREADY_PURCHASED = '6';
+export const STORE_OFFLINE_ERROR = '35';
+
+/** The store's two ways of saying the connection failed: nothing Musclog or the person did wrong. */
+export function isStoreNetworkError(code: string | undefined): boolean {
+  return code === STORE_NETWORK_ERROR || code === STORE_OFFLINE_ERROR;
+}
 
 let configuredAppUserId: string | null = null;
 let sdkConfigured = false;
@@ -214,9 +220,9 @@ export async function getMonthlyPriceString(rcId: string): Promise<string | null
   } catch (e) {
     const code = storeErrorCodeOf(e);
 
-    // RevenueCat's NETWORK_ERROR (10) is a dropped connection, not a fault: no subscribe price
-    // is shown and the next open retries, so it is not reported.
-    reportPremiumFailure('price', code === STORE_NETWORK_ERROR ? 'network' : 'unknown', {
+    // A dropped connection is not a fault: no subscribe price is shown and the next open retries,
+    // so it is not reported.
+    reportPremiumFailure('price', isStoreNetworkError(code) ? 'network' : 'unknown', {
       storeErrorCode: code ?? 'none',
     });
 

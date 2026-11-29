@@ -243,6 +243,13 @@ describe('revenueCat', () => {
     }
   });
 
+  it('tells a dropped connection from a store fault', () => {
+    const h = load();
+
+    expect(['10', '35'].map(h.isStoreNetworkError)).toEqual([true, true]);
+    expect(['2', '16', undefined].map(h.isStoreNetworkError)).toEqual([false, false, false]);
+  });
+
   it('has no logOut path', () => {
     const src = fs.readFileSync(path.join(__dirname, '..', 'revenueCat.ts'), 'utf8');
 

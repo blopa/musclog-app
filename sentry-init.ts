@@ -53,11 +53,20 @@ export function initializeSentry() {
         }
       }
 
+      // Grouping keys are our own fixed words, and are cleaned like a message all the same. A
+      // message without one is grouped by its text: `captureMessage` (utils/sentry.ts) sends after
+      // an await, so every message carries the same stack trace and Sentry would otherwise file
+      // them all as one issue.
+      const fingerprint = event.fingerprint ?? (event.message ? [event.message] : undefined);
+
+      if (fingerprint) {
+        event.fingerprint = fingerprint.map(scrubErrorText);
+      }
+
       // Remove optional data we do not want to send.
       delete event.user; // User identity context (id/email/username/ip when present)
       delete event.request; // HTTP request metadata (URL, headers, method, etc.)
       delete event.server_name; // Host/device name identifier
-      delete event.fingerprint; // Custom grouping key for issue grouping behavior
 
       return event;
     },

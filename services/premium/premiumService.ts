@@ -17,6 +17,7 @@ import {
   buyMonthly,
   ensureRevenueCatIdentity,
   getConfiguredAppUserId,
+  isStoreNetworkError,
   logInTo,
   restorePurchases,
   STORE_ALREADY_PURCHASED,
@@ -263,7 +264,8 @@ export function enrollThisDevice(): Promise<PremiumResult<SessionGrant>> {
 }
 
 type PurchaseStepResult =
-  { rcId: string } | { failure: 'purchase_cancelled' | 'purchase_failed' | 'restore_failed' };
+  | { rcId: string }
+  | { failure: 'network' | 'purchase_cancelled' | 'purchase_failed' | 'restore_failed' };
 
 /** Store-verified restore under the key-derived id; reports a store refusal and says it failed. */
 async function restoreStep(rcId: string): Promise<PurchaseStepResult> {
@@ -273,9 +275,14 @@ async function restoreStep(rcId: string): Promise<PurchaseStepResult> {
 
     return { rcId };
   } catch (e) {
-    reportPremiumFailure('restore', 'restore_failed', {
-      storeErrorCode: storeErrorCodeOf(e) ?? 'none',
-    });
+    const code = storeErrorCodeOf(e);
+
+    if (isStoreNetworkError(code)) {
+      // Not "no subscription found": the store could not be asked.
+      return { failure: 'network' };
+    }
+
+    reportPremiumFailure('restore', 'restore_failed', { storeErrorCode: code ?? 'none' });
 
     return { failure: 'restore_failed' };
   }
@@ -297,6 +304,10 @@ async function purchaseStep(rcId: string): Promise<PurchaseStepResult> {
 
     if ((e as { userCancelled?: boolean }).userCancelled || code === STORE_CANCELLED) {
       return { failure: 'purchase_cancelled' };
+    }
+
+    if (isStoreNetworkError(code)) {
+      return { failure: 'network' };
     }
 
     reportPremiumFailure('purchase', 'purchase_failed', { storeErrorCode: code ?? 'none' });
