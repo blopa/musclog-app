@@ -171,13 +171,10 @@ function LabelsRow({ activeLabels }: { activeLabels: typeof LABEL_KEYS }) {
             className="rounded-tag px-3 py-1"
             style={{
               borderWidth: theme.borderWidth.thin,
-              borderColor: theme.colors.status.brandVivid,
+              borderColor: theme.colors.accent.primary,
             }}
           >
-            <Text
-              className="text-sm font-semibold"
-              style={{ color: theme.colors.status.brandVivid }}
-            >
+            <Text className="text-sm font-semibold" style={{ color: theme.colors.accent.primary }}>
               {t(translationKey)}
             </Text>
           </View>

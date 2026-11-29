@@ -390,7 +390,7 @@ export default function Test() {
     <>
       <main className="relative min-h-screen overflow-hidden bg-bg-primary px-4 py-8 text-text-primary">
         <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col gap-6">
-          <section className="rounded-[2rem] border border-accent-primary/15 bg-gradient-to-b from-bg-overlay to-bg-card p-5 shadow-[0_24px_80px_rgb(var(--c-scrim-base)/0.45)] md:p-8">
+          <section className="rounded-[2rem] border border-accent-primary/15 bg-gradient-to-b from-bg-tint to-bg-card p-5 shadow-[0_24px_80px_rgb(var(--c-scrim-base)/0.45)] md:p-8">
             <div className="mb-6">
               <p className="text-xs font-semibold uppercase tracking-[0.24em] text-accent-bright/80">
                 Debug viewer

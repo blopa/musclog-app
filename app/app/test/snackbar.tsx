@@ -40,7 +40,7 @@ export default function SnackbarTestScreen() {
       {/* Header */}
       <View
         className="border-b bg-bg-primary"
-        style={{ borderColor: theme.colors.background.buttonCard }}
+        style={{ borderColor: theme.colors.background.tint }}
       >
         <View className="relative flex-row items-center justify-center px-4 py-4">
           <Pressable
@@ -76,7 +76,7 @@ export default function SnackbarTestScreen() {
                 onPress={triggerSuccessSnackbar}
                 className="flex-row items-center gap-4 rounded-card p-6"
                 style={{
-                  backgroundColor: theme.colors.background.buttonCard,
+                  backgroundColor: theme.colors.background.tint,
                 }}
               >
                 <View
@@ -102,7 +102,7 @@ export default function SnackbarTestScreen() {
                 onPress={triggerErrorSnackbar}
                 className="flex-row items-center gap-4 rounded-card p-6"
                 style={{
-                  backgroundColor: theme.colors.background.buttonCard,
+                  backgroundColor: theme.colors.background.tint,
                 }}
               >
                 <View
@@ -128,7 +128,7 @@ export default function SnackbarTestScreen() {
                 onPress={triggerDualActionSnackbar}
                 className="flex-row items-center gap-4 rounded-card p-6"
                 style={{
-                  backgroundColor: theme.colors.background.buttonCard,
+                  backgroundColor: theme.colors.background.tint,
                 }}
               >
                 <View

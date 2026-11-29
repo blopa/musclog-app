@@ -15,7 +15,7 @@ export function CycleCareCard({ day, onAppointment }: { day: number; onAppointme
     contextAt(contexts, day)?.lifeStage ?? 'regular'
   );
   return (
-    <View className="mb-6 gap-2 rounded-card bg-bg-overlay p-5">
+    <View className="mb-6 gap-2 rounded-card bg-bg-tint p-5">
       <Text className="text-base font-semibold text-text-primary">
         {t('cycle.complete.careTitle')}
       </Text>

@@ -202,13 +202,13 @@ function UnderlineTabs({ tabs, activeTab, onTabChange }: UnderlineTabsProps) {
             className="pb-3"
             style={{
               borderBottomWidth: theme.borderWidth.medium,
-              borderBottomColor: isActive ? theme.colors.accent.secondary : 'transparent',
+              borderBottomColor: isActive ? theme.colors.accent.primary : 'transparent',
             }}
           >
             <Text
               className="whitespace-nowrap text-sm"
               style={{
-                color: isActive ? theme.colors.accent.secondary : theme.colors.text.secondary,
+                color: isActive ? theme.colors.accent.primary : theme.colors.text.secondary,
                 fontWeight: isActive
                   ? theme.typography.fontWeight.semibold
                   : theme.typography.fontWeight.medium,
@@ -237,12 +237,12 @@ function SectionHeader({ title, icon: Icon, rightAction }: SectionHeaderProps) {
   return (
     <View className="mb-3 flex-row items-center justify-between px-1">
       <View className="flex-row items-center gap-2">
-        {Icon ? <Icon size={theme.iconSize.sm} color={theme.colors.accent.secondary} /> : null}
+        {Icon ? <Icon size={theme.iconSize.sm} color={theme.colors.accent.primary} /> : null}
         <Text className="text-xs font-semibold text-text-secondary">{title}</Text>
       </View>
       {rightAction ? (
         <Pressable onPress={rightAction.onPress} className="p-3">
-          <Text className="text-xs font-semibold text-accent-secondary">{rightAction.label}</Text>
+          <Text className="text-xs font-semibold text-accent-primary">{rightAction.label}</Text>
         </Pressable>
       ) : null}
     </View>
@@ -279,12 +279,12 @@ function MealSearchCard({ mealData, onAddPress, intuitiveMode = false }: MealSea
   });
 
   return (
-    <Pressable className="flex-row items-center gap-3 rounded-card border border-border-light bg-bg-overlay p-3 active:scale-[0.98]">
+    <Pressable className="flex-row items-center gap-3 rounded-card border border-border-light bg-bg-tint p-3 active:scale-[0.98]">
       {/* Icon/Image */}
       <View
         className="h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-control border"
         style={{
-          backgroundColor: theme.colors.background.secondaryDark,
+          backgroundColor: theme.colors.background.card,
           borderColor: 'transparent',
         }}
       >
@@ -323,10 +323,10 @@ function MealSearchCard({ mealData, onAddPress, intuitiveMode = false }: MealSea
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('common.a11y.add')}
-        className="h-8 w-8 items-center justify-center rounded-full bg-bg-overlay active:bg-accent-primary"
+        className="h-8 w-8 items-center justify-center rounded-full bg-bg-tint active:bg-accent-primary"
         onPress={onAddPress}
         style={{
-          backgroundColor: theme.colors.background.secondaryDark,
+          backgroundColor: theme.colors.background.card,
         }}
       >
         <Plus size={theme.iconSize.lg} color={theme.colors.accent.primary} />
@@ -1228,7 +1228,7 @@ export function FoodSearchModal({
 
   const headerRight = (
     <Pressable onPress={onCreatePress}>
-      <Text className="text-sm font-semibold text-accent-secondary">
+      <Text className="text-sm font-semibold text-accent-primary">
         {t('foodSearch.createFood')}
       </Text>
     </Pressable>
@@ -1258,7 +1258,7 @@ export function FoodSearchModal({
               >
                 <Search
                   size={theme.iconSize.md}
-                  color={searchQuery ? theme.colors.accent.secondary : theme.colors.text.secondary}
+                  color={searchQuery ? theme.colors.accent.primary : theme.colors.text.secondary}
                 />
               </View>
               <TextInput
@@ -1268,11 +1268,11 @@ export function FoodSearchModal({
                 onChangeText={setSearchQuery}
                 onSubmitEditing={triggerNow}
                 returnKeyType="search"
-                className={`w-full rounded-card border border-border-light bg-bg-overlay py-3.5 pl-11 text-base text-text-primary ${onBarcodeScanPress ? 'pr-10' : ''}`}
+                className={`w-full rounded-card border border-border-light bg-bg-tint py-3.5 pl-11 text-base text-text-primary ${onBarcodeScanPress ? 'pr-10' : ''}`}
                 style={{
-                  backgroundColor: theme.colors.background.secondaryDark,
+                  backgroundColor: theme.colors.background.card,
                   borderColor: searchQuery
-                    ? theme.colors.accent.secondary31
+                    ? theme.colors.accent.primary30
                     : theme.colors.border.light,
                 }}
                 autoFocus

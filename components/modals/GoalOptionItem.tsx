@@ -62,7 +62,7 @@ export function GoalOptionItem({
               padding: 12,
               backgroundColor: isActive
                 ? theme.colors.accent.primary20
-                : theme.colors.background.secondaryDark,
+                : theme.colors.background.card,
             }}
           >
             {icon}

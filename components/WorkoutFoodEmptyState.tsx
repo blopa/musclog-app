@@ -48,7 +48,7 @@ export function WorkoutFoodEmptyState({ type, onButtonPress }: WorkoutFoodEmptyS
         <View className="flex-1 flex-row items-center gap-3">
           <View
             className="h-10 w-10 items-center justify-center rounded-full"
-            style={{ backgroundColor: theme.colors.background.overlay }}
+            style={{ backgroundColor: theme.colors.background.tint }}
           >
             <Icon size={20} color={theme.colors.text.tertiary} />
           </View>

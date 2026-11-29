@@ -40,7 +40,7 @@ export function RestTimer({
 
   // Colour alone cannot carry this: the phase is also a word, and is announced to screen readers.
   const phaseColor = {
-    resting: theme.colors.accent.secondary,
+    resting: theme.colors.accent.primary,
     getReady: theme.colors.status.warning,
     done: theme.colors.status.success,
   }[phase];

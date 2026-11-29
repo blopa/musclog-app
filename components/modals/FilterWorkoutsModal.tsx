@@ -64,8 +64,8 @@ export function FilterWorkoutsModal({
         label: t('workouts.filterWorkouts.workoutTypes.cardio'),
         description: t('workouts.filterWorkouts.workoutTypes.cardioDescription'),
         icon: LucideFootprints,
-        iconBgColor: theme.colors.status.brandVivid10,
-        iconColor: theme.colors.status.brandVivid,
+        iconBgColor: theme.colors.accent.primary10,
+        iconColor: theme.colors.accent.primary,
       },
       {
         id: 'flexibility',
@@ -78,8 +78,8 @@ export function FilterWorkoutsModal({
     ],
     [
       t,
-      theme.colors.status.brandVivid,
-      theme.colors.status.brandVivid10,
+      theme.colors.accent.primary,
+      theme.colors.accent.primary10,
       theme.colors.status.indigo,
       theme.colors.status.indigo10,
       theme.colors.status.purple,

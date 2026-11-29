@@ -35,7 +35,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0d1210",
+          "backgroundColor": "#0a0a0a",
           "image": "./assets/theme-icons/icon-bg-kinetic-depth.png",
           "imageWidth": 128
         }
@@ -220,7 +220,7 @@
     "assetBundlePatterns": ["**/*"],
     "ios": {
       "icon": "./assets/theme-icons/opaque/icon-bg-kinetic-depth.png",
-      "backgroundColor": "#0d1210",
+      "backgroundColor": "#0a0a0a",
       "supportsTablet": true,
       "bundleIdentifier": "com.werules.logger",
       "associatedDomains": ["applinks:musclog.app"],
@@ -347,7 +347,7 @@
       "versionCode": 364,
       "adaptiveIcon": {
         "foregroundImage": "./assets/theme-icons/icon-bg-kinetic-depth.png",
-        "backgroundColor": "#0d1210"
+        "backgroundColor": "#0a0a0a"
       },
       "permissions": [
         "android.permission.INTERNET",

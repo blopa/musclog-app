@@ -83,7 +83,7 @@ export function WhatsNewIntro({ flow }: { flow: WhatsNewFlow }) {
       ) : null}
 
       {headlines.length > 0 ? (
-        <View className="gap-3 rounded-card bg-bg-overlay p-4">
+        <View className="gap-3 rounded-card bg-bg-tint p-4">
           <Text className="text-xs font-semibold text-text-secondary">
             {t('whatsNew.intro.inside')}
           </Text>

@@ -759,7 +759,7 @@ export default function ExerciseGoalCreationModal({
               height: 48,
               width: 48,
               borderRadius: 12,
-              backgroundColor: theme.colors.background.secondaryDark,
+              backgroundColor: theme.colors.background.card,
               alignItems: 'center',
               justifyContent: 'center',
             }}

@@ -91,7 +91,7 @@ export function WorkoutCard({
         >
           <View
             className="h-10 w-10 items-center justify-center rounded-control"
-            style={{ backgroundColor: theme.colors.background.iconDark }}
+            style={{ backgroundColor: theme.colors.background.tint }}
           >
             <IconComponent size={theme.iconSize.md} color={theme.colors.text.secondary} />
           </View>

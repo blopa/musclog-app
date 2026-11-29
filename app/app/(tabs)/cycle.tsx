@@ -219,7 +219,7 @@ export default function CycleScreen() {
           <AnimatedContent>
             <View className="px-4 pb-8 pt-6">
               {!cycle ? (
-                <View className="mb-8 items-center rounded-card bg-bg-overlay p-8">
+                <View className="mb-8 items-center rounded-card bg-bg-tint p-8">
                   <CalendarHeart size={40} color={theme.colors.text.secondary} />
                   <Text className="mt-4 text-center text-lg font-semibold text-text-primary">
                     {pausedCycle ? t('cycle.noData.pausedTitle') : t('cycle.noData.title')}

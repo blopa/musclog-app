@@ -38,7 +38,7 @@ export function WhatsNewSteps({ block }: { block: Extract<WhatsNewBlock, { type:
           {t(block.descriptionKey)}
         </WhatsNewText>
       </View>
-      <View className="rounded-card bg-bg-overlay p-3">
+      <View className="rounded-card bg-bg-tint p-3">
         {block.items.map((item, index) => {
           const Icon = whatsNewIcons[item.icon];
           const size = item.highlight ? TRACK_WIDTH : CIRCLE_SIZE;

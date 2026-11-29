@@ -89,9 +89,7 @@ export function FilterTabs({
             // Same geometry as `Chip`: 36pt drawn, padded out to the 44pt target.
             hitSlop={4}
             className={`min-h-9 flex-row items-center rounded-control border px-4 ${
-              isActive
-                ? 'border-transparent bg-accent-primary'
-                : 'border-border-light bg-bg-filterTab'
+              isActive ? 'border-transparent bg-accent-primary' : 'border-border-light bg-bg-tint'
             }`}
             style={{
               marginRight: index < tabs.length - 1 ? theme.spacing.gap.sm : 0,

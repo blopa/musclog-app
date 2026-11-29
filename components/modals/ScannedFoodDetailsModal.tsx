@@ -782,7 +782,7 @@ export function ScannedFoodDetailsModal({
                   onChange={handleEditFormNumericChange('fiber')}
                   allowDecimals
                   topRightElement={
-                    <Leaf size={theme.iconSize.sm} color={theme.colors.status.brandVivid} />
+                    <Leaf size={theme.iconSize.sm} color={theme.colors.accent.primary} />
                   }
                   variant="success"
                   size="half"

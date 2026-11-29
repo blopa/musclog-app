@@ -154,7 +154,7 @@ export function ProgressionRuleFields({
           value.trainingMaxKg == null
         ) {
           return (
-            <View key={field} className="gap-2 rounded-control bg-bg-overlay p-3">
+            <View key={field} className="gap-2 rounded-control bg-bg-tint p-3">
               <Text className="text-sm text-text-secondary">{t('progression.tmEstimated')}</Text>
               <Button
                 label={t('progression.enterTm')}

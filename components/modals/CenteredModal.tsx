@@ -104,9 +104,7 @@ export function CenteredModal({
 
             {/* Footer */}
             {footer ? (
-              <View className="border-t border-border-dark bg-bg-overlay/50 px-5 py-3">
-                {footer}
-              </View>
+              <View className="border-t border-border-dark bg-bg-tint/50 px-5 py-3">{footer}</View>
             ) : null}
           </View>
         </View>

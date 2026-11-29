@@ -289,7 +289,7 @@ export function ReplaceExerciseModal({
         ? `${muscleGroupLabel} • ${mechanicLabel} • ${t('replaceExercise.disliked')}`
         : `${muscleGroupLabel} • ${mechanicLabel}`,
       icon: Dumbbell,
-      iconBgColor: theme.colors.background.iconDark,
+      iconBgColor: theme.colors.background.tint,
       iconColor: theme.colors.text.primary,
       imageUrl: exercise.imageUrl,
     };
@@ -340,7 +340,7 @@ export function ReplaceExerciseModal({
     label: t(SUBSTITUTION_REASON_KEYS[id].label),
     description: t(SUBSTITUTION_REASON_KEYS[id].description),
     icon: REASON_ICONS[id],
-    iconBgColor: theme.colors.background.iconDark,
+    iconBgColor: theme.colors.background.tint,
     iconColor: theme.colors.text.primary,
   }));
 

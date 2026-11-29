@@ -90,7 +90,7 @@ const getGroupColors = (theme: Theme) => {
     theme.colors.status.error,
     theme.colors.status.pink,
     theme.colors.status.rose,
-    theme.colors.status.brandVivid,
+    theme.colors.status.brandBright,
     theme.colors.status.amber,
     theme.colors.status.brandPale,
     theme.colors.status.purple,

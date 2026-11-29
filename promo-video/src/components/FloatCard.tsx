@@ -50,7 +50,7 @@ export const FloatCard: React.FC<{
         transform: `translate(${dx}px, ${dy + bob}px) perspective(1800px) rotateY(${tiltY}deg) rotateX(${tiltX}deg) rotate(${rotate}deg) scale(${interpolate(s, [0, 1], [0.75, 1])})`,
         borderRadius: 26,
         overflow: 'hidden',
-        border: '2px solid rgba(220, 229, 222, 0.14)',
+        border: '2px solid rgba(239, 239, 239, 0.14)',
         boxShadow: '0 40px 90px rgba(0, 0, 0, 0.6), 0 10px 24px rgba(0, 0, 0, 0.4)',
       }}
     >

@@ -205,7 +205,7 @@ export function EditPersonalInfoBody({
               <Pressable
                 onPress={() => setTrackCycle(!trackCycle)}
                 className={`h-8 w-14 rounded-full p-1 ${
-                  trackCycle ? 'bg-accent-primary' : 'bg-bg-navActive'
+                  trackCycle ? 'bg-accent-primary' : 'bg-bg-card'
                 }`}
               >
                 <View

@@ -105,7 +105,7 @@ export function getButtonFill(
       return theme.colors.rose.brand;
     case 'secondary':
     case 'secondaryGradient':
-      return theme.colors.background.overlay;
+      return theme.colors.background.tint;
     case 'outline':
     case 'dashed':
     case 'roseOutline':
@@ -144,7 +144,7 @@ export function getButtonIconInk(
   isDisabled: boolean
 ): string {
   if (!isDisabled && variant === 'secondary') {
-    return theme.colors.accent.secondary;
+    return theme.colors.accent.primary;
   }
 
   return getButtonInk(theme, variant, isDisabled);

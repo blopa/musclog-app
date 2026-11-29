@@ -72,7 +72,7 @@ export function SetRow({ set, isPreview = false, weightUnitSuffix }: SetRowProps
           style={{
             backgroundColor: isHighlighted
               ? theme.colors.accent.primary
-              : theme.colors.background.overlay,
+              : theme.colors.background.tint,
           }}
         >
           <Text

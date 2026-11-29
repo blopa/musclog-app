@@ -100,7 +100,10 @@ describe('Loggy theme colours', () => {
   // brand's hue (a few degrees either side), so the log reads as part of the theme.
   it.each(THEME_IDS)('%s draws Loggy in a hue near its brand', (themeId) => {
     const { brandPrimary } = THEME_DEFINITIONS[themeId as keyof typeof THEME_DEFINITIONS].palette;
-    const classicOffset = circularDistance(hue(LOGGY_CLASSIC.body), hue('#29a577'));
+    const classicOffset = circularDistance(
+      hue(LOGGY_CLASSIC.body),
+      hue(THEME_DEFINITIONS['kinetic-depth'].palette.brandPrimary)
+    );
     const tolerance =
       themeId === 'kinetic-depth' || themeId === 'kinetic-light' ? classicOffset + 5 : 25;
 

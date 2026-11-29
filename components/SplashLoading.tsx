@@ -33,7 +33,7 @@ export function SplashLoading() {
         style={{ width: LOGO_SIZE, height: LOGO_SIZE }}
         resizeMode="contain"
       />
-      <ActivityIndicator size="small" color={colors.brandVivid} style={{ marginTop: 32 }} />
+      <ActivityIndicator size="small" color={colors.brandPrimary} style={{ marginTop: 32 }} />
       <BootProgressBar />
     </View>
   );

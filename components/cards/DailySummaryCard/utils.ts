@@ -61,7 +61,7 @@ export function getProgressBarColor(status: GoalStatus, theme: Theme): string {
     case 'exceeded':
       return theme.colors.status.errorLight;
     default:
-      return theme.colors.colorfulCard.ink;
+      return theme.colors.text.primary;
   }
 }
 

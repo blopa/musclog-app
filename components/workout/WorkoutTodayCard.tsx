@@ -140,7 +140,7 @@ export function WorkoutTodayCard({
             })}
           </Text>
         </View>
-        <View className="h-1.5 overflow-hidden rounded-full bg-bg-overlay">
+        <View className="h-1.5 overflow-hidden rounded-full bg-bg-tint">
           <View
             className="h-full rounded-full bg-accent-primary"
             style={{ width: `${fraction * 100}%` }}

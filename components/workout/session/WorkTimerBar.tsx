@@ -40,7 +40,7 @@ export function WorkTimerBar({
 
   return (
     <View className="border-t border-border-light bg-bg-card" testID="session-work-timer">
-      <View className="h-1 w-full bg-bg-overlay">
+      <View className="h-1 w-full bg-bg-tint">
         <View
           className="bg-accent-primary"
           style={{ height: '100%', width: `${fraction * 100}%` }}

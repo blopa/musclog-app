@@ -749,12 +749,12 @@ export function CreateMealModal({
                         alignItems: 'center',
                         justifyContent: 'center',
                         borderRadius: theme.borderRadius.lg,
-                        backgroundColor: theme.colors.background.overlay,
+                        backgroundColor: theme.colors.background.tint,
                         borderWidth: theme.borderWidth.thin,
                         borderColor: theme.colors.border.default,
                       }}
                     >
-                      <Camera size={theme.iconSize.sm} color={theme.colors.accent.secondary} />
+                      <Camera size={theme.iconSize.sm} color={theme.colors.accent.primary} />
                     </Pressable>
                     <Pressable
                       accessibilityRole="button"
@@ -766,7 +766,7 @@ export function CreateMealModal({
                         alignItems: 'center',
                         justifyContent: 'center',
                         borderRadius: theme.borderRadius.lg,
-                        backgroundColor: theme.colors.background.overlay,
+                        backgroundColor: theme.colors.background.tint,
                         borderWidth: theme.borderWidth.thin,
                         borderColor: theme.colors.border.default,
                       }}
@@ -929,7 +929,7 @@ export function CreateMealModal({
                       width: theme.iconSize['5xl'],
                       height: theme.iconSize['5xl'],
                       borderRadius: theme.spacing.padding['2half'],
-                      backgroundColor: theme.colors.background.secondaryDark,
+                      backgroundColor: theme.colors.background.card,
                       alignItems: 'center',
                       justifyContent: 'center',
                       borderWidth: theme.borderWidth.thin,

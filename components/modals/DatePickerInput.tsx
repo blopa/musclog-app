@@ -82,7 +82,7 @@ export function DatePickerInput({
         style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
       >
         <Text className="text-xl font-semibold text-text-primary">{display}</Text>
-        <Edit size={theme.iconSize.sm} color={theme.colors.accent.secondary} />
+        <Edit size={theme.iconSize.sm} color={theme.colors.accent.primary} />
       </Pressable>
     );
   }
@@ -92,7 +92,7 @@ export function DatePickerInput({
   const alignDateEnd = alignDateContentEnd || showClearCta;
   const pressableSurfaceClasses = embedded
     ? 'rounded-control bg-transparent'
-    : `rounded-control border border-ink/10 bg-bg-cardDark`;
+    : `rounded-control border border-ink/10 bg-bg-card`;
 
   const rowClasses = embedded
     ? 'min-w-0 w-full flex-row items-center overflow-hidden p-0'
@@ -191,8 +191,8 @@ export function DatePickerInput({
               disabled={disabled}
               hitSlop={8}
             >
-              <SquarePen size={theme.iconSize.xs} color={theme.colors.accent.secondary} />
-              <Text className="text-sm font-medium text-accent-secondary">
+              <SquarePen size={theme.iconSize.xs} color={theme.colors.accent.primary} />
+              <Text className="text-sm font-medium text-accent-primary">
                 {clearLabel ?? t('datePicker.clearDate')}
               </Text>
             </Pressable>

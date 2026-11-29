@@ -19,7 +19,7 @@ export const MigrationSection = () => {
   } = useOldDatabaseMigration();
 
   return (
-    <View className="gap-4 rounded-card border border-border-accent bg-bg-overlay p-4">
+    <View className="gap-4 rounded-card border border-border-accent bg-bg-tint p-4">
       <View className="flex-row items-center gap-2">
         <Download size={theme.iconSize.lg} color={theme.colors.text.primary} />
         <Text className="text-lg font-semibold text-text-primary">

@@ -540,14 +540,14 @@ export default function CardsTestScreen() {
             <HealthCategoryCard
               icon={Scale}
               label="Weight"
-              backgroundColor={theme.colors.status.brandVivid20}
+              backgroundColor={theme.colors.accent.primary20}
               iconColor={theme.colors.status.brandBright}
             />
             <HealthCategoryCard
               icon={Moon}
               label="Sleep"
-              backgroundColor={theme.colors.status.brandVivid10}
-              iconColor={theme.colors.status.brandVivid}
+              backgroundColor={theme.colors.accent.primary10}
+              iconColor={theme.colors.accent.primary}
             />
             <HealthCategoryCard
               icon={Heart}

@@ -175,7 +175,7 @@ export function ConfirmationModal({
         <Pressable
           className="w-full overflow-hidden border border-border-dark"
           style={{
-            backgroundColor: theme.colors.background.secondaryDark,
+            backgroundColor: theme.colors.background.card,
             maxWidth: modalMaxWidth,
             // The backdrop pads the dialog by 16 on each side (p-4).
             maxHeight: scrollable ? windowHeight - 32 : undefined,
@@ -184,7 +184,7 @@ export function ConfirmationModal({
           }}
           onPress={(e) => e.stopPropagation()}
         >
-          <SurfaceColorProvider color={theme.colors.background.secondaryDark}>
+          <SurfaceColorProvider color={theme.colors.background.card}>
             {/* Header */}
             <View
               style={{

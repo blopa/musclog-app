@@ -217,9 +217,9 @@ export function CurrentExerciseGoalCard({
           <View className="flex-row items-center gap-3">
             <View
               className="rounded-control p-2"
-              style={{ backgroundColor: theme.colors.accent.secondary10 }}
+              style={{ backgroundColor: theme.colors.accent.primary10 }}
             >
-              <Dumbbell size={theme.iconSize.md} color={theme.colors.accent.secondary} />
+              <Dumbbell size={theme.iconSize.md} color={theme.colors.accent.primary} />
             </View>
             <View>
               <Text className="text-lg font-semibold text-text-primary">

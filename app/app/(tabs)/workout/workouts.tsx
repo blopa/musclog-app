@@ -730,7 +730,7 @@ export default function WorkoutsScreen() {
             },
             {
               icon: Target,
-              iconColor: theme.colors.accent.secondary,
+              iconColor: theme.colors.accent.primary,
               title: t('exerciseGoals.title'),
               description: t('goalsManagement.exerciseGoalsSubtitle'),
               onPress: () => {

@@ -720,19 +720,19 @@
         },
         "kinetic-shock": {
           "label": "Kinetic Shock",
-          "description": "Глубокие розовые тона с яркими акцентами"
+          "description": "Почти чёрные поверхности с розовыми акцентами"
         },
         "kinetic-volt": {
           "label": "Kinetic Volt",
-          "description": "Тёплые тёмные тона с электрически-жёлтыми акцентами"
+          "description": "Почти чёрные поверхности с электрически-жёлтыми акцентами"
         },
         "kinetic-blush": {
           "label": "Kinetic Blush",
-          "description": "Нежно-розовые тона с малиновыми акцентами"
+          "description": "Светлые тона с малиновыми акцентами"
         },
         "kinetic-varia": {
           "label": "Kinetic Varia",
-          "description": "Глубокие фиолетовые тона с оранжевыми акцентами"
+          "description": "Почти чёрные поверхности с оранжевым акцентом визора"
         },
         "kinetic-scope": {
           "label": "Scope",

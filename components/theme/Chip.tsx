@@ -61,9 +61,7 @@ export function Chip({
     textClass = selected ? 'text-accent-primary' : 'text-text-primary';
   } else {
     // `speech` is filled like `solid`; only its shape and its wrapping differ.
-    surface = selected
-      ? 'border-transparent bg-accent-primary'
-      : 'border-transparent bg-bg-overlay';
+    surface = selected ? 'border-transparent bg-accent-primary' : 'border-transparent bg-bg-tint';
     ink = selected ? theme.colors.text.onAccent : theme.colors.text.primary;
     textClass = selected ? 'text-text-on-accent' : 'text-text-primary';
   }

@@ -36,7 +36,7 @@ export function CycleInsightsCard() {
   const sentence = (insight: Insight) => insightSentence(t, insight, formatInteger);
 
   return (
-    <View className="mb-6 rounded-card border-2 border-ink/5 bg-bg-overlay p-5">
+    <View className="mb-6 rounded-card border-2 border-ink/5 bg-bg-tint p-5">
       <View className="mb-3 flex-row items-center gap-2">
         <Lightbulb size={18} color={theme.colors.accent.primary} />
         <Text className="text-base font-semibold text-text-primary">

@@ -16,7 +16,7 @@ import ptBrWebsite from '@/lang/locales/pt-br/website.json';
 import ruRuWebsite from '@/lang/locales/ru-ru/website.json';
 import trTrWebsite from '@/lang/locales/tr-tr/website.json';
 import { DEFAULT_THEME_BY_MODE } from '@/theme.registry';
-import { themeCssVariables } from '@/theme.tokens';
+import { darkColors, themeCssVariables } from '@/theme.tokens';
 import { THEME_MIRROR_STORAGE_KEY } from '@/utils/themeMirror';
 import { themePrepainter } from '@/utils/themePrepaint';
 import { withExpoBaseUrl } from '@/utils/withExpoBaseUrl';
@@ -172,7 +172,7 @@ export default function Root({ children }: PropsWithChildren) {
         <meta charSet="utf-8" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta name="application-name" content="Musclog" />
-        <meta name="theme-color" content="#0c1a13" />
+        <meta name="theme-color" content={darkColors.surfaceBase} />
         {/*
             viewport-fit=cover is required so the browser exposes
             env(safe-area-inset-*) CSS variables. Without it, the

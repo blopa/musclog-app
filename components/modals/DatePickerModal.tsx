@@ -242,7 +242,7 @@ export function DatePickerModal({
           {/* Calendar */}
           <View className="px-4">
             <View
-              className="rounded-card border bg-bg-cardDark p-5"
+              className="rounded-card border bg-bg-card p-5"
               style={{ borderColor: theme.colors.background.ink5 }}
             >
               {/* Month Navigation */}
@@ -461,7 +461,7 @@ export function DatePickerModal({
             onPress={() => setIsMonthYearPickerVisible(false)}
           >
             <Pressable
-              className="w-full max-w-sm rounded-card border bg-bg-cardDark p-6"
+              className="w-full max-w-sm rounded-card border bg-bg-card p-6"
               style={{ borderColor: theme.colors.background.ink10 }}
               onPress={(e) => e.stopPropagation()}
             >

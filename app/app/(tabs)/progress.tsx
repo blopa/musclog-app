@@ -127,7 +127,7 @@ export default function ProgressScreen() {
     //           // open the CoachModal
     //         },
     //         iconColor: theme.colors.accent.primary,
-    //         iconBgColor: theme.colors.background.iconDarker,
+    //         iconBgColor: theme.colors.background.tint,
     //       },
     //     ]
     //   : []),
@@ -138,7 +138,7 @@ export default function ProgressScreen() {
       onPress: () => {
         router.navigate('/app/settings');
       },
-      iconColor: theme.colors.accent.secondary,
+      iconColor: theme.colors.accent.primary,
     },
     {
       title: t('progress.manageNutrition'),
@@ -148,7 +148,7 @@ export default function ProgressScreen() {
         setShowMenu(false);
         setAdvancedSettingsVisible(true);
       },
-      iconColor: theme.colors.accent.secondary,
+      iconColor: theme.colors.accent.primary,
     },
     {
       title: t('progress.listMeasurements'),
@@ -157,7 +157,7 @@ export default function ProgressScreen() {
       onPress: () => {
         router.navigate('/app/profile');
       },
-      iconColor: theme.colors.accent.secondary,
+      iconColor: theme.colors.accent.primary,
     },
     {
       title: t(Platform.OS === 'ios' ? 'progress.syncAppleHealth' : 'progress.syncHealthConnect'),
@@ -170,7 +170,7 @@ export default function ProgressScreen() {
           ),
       icon: RefreshCw,
       onPress: isSyncing ? () => {} : handleSync,
-      iconColor: isSyncing ? theme.colors.text.secondary : theme.colors.accent.secondary,
+      iconColor: isSyncing ? theme.colors.text.secondary : theme.colors.accent.primary,
     },
   ];
 
@@ -449,8 +449,8 @@ function ProgressScreenContent({
                       }}
                       positiveLabel={t('bodyMetrics.addEntry.taken')}
                       negativeLabel={t('bodyMetrics.addEntry.notTaken')}
-                      lineColor={theme.colors.status.brandVivid}
-                      areaColor={theme.colors.status.brandVivid10}
+                      lineColor={theme.colors.accent.primary}
+                      areaColor={theme.colors.accent.primary10}
                     />
                   ))}
 

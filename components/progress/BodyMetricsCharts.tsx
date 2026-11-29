@@ -78,8 +78,8 @@ export function BodyMetricsCharts({
           <LineChart
             data={ffmiHistory.map((p) => ({ x: p.date, y: p.value }))}
             height={200}
-            lineColor={theme.colors.accent.secondary}
-            areaColor={theme.colors.accent.secondary10}
+            lineColor={theme.colors.accent.primary}
+            areaColor={theme.colors.accent.primary10}
             xDomain={[ffmiHistory[0].date, ffmiHistory[ffmiHistory.length - 1].date]}
             yDomain={[
               Math.min(...ffmiHistory.map((p) => p.value)) * 0.95,

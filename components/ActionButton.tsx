@@ -62,7 +62,7 @@ export function ActionButton({ tone, label, icon: Icon, onPress }: ActionButtonP
       textColor: 'text-text-on-accent',
     },
     muted: {
-      bgColor: theme.colors.background.overlay,
+      bgColor: theme.colors.background.tint,
       iconColor: theme.colors.text.primary,
       textColor: 'text-text-primary',
     },

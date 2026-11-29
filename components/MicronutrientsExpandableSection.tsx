@@ -185,7 +185,7 @@ export function MicronutrientsExpandableSection({
         label: t('food.newCustomFood.monounsatFat'),
         value: values.monounsaturatedFat,
         icon: Droplet,
-        iconColor: theme.colors.status.brandVivid,
+        iconColor: theme.colors.accent.primary,
         variant: 'success' as const,
       },
       {
@@ -417,7 +417,7 @@ export function MicronutrientsExpandableSection({
         label: 'Folate',
         value: values.folate,
         icon: Pill,
-        iconColor: theme.colors.status.brandVivid,
+        iconColor: theme.colors.accent.primary,
         variant: 'success' as const,
       },
       {

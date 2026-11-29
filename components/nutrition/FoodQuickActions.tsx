@@ -75,7 +75,7 @@ export function FoodQuickActions({
           <Button
             label={t('food.actions.searchFood')}
             icon={Search}
-            iconColor={theme.colors.accent.secondary}
+            iconColor={theme.colors.accent.primary}
             variant="secondaryGradient"
             size="sm"
             width="full"

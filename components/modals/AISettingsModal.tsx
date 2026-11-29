@@ -111,7 +111,7 @@ function ModelSelectorRow({
   }
 
   return (
-    <Pressable onPress={onPress} className="overflow-hidden active:bg-bg-overlay">
+    <Pressable onPress={onPress} className="overflow-hidden active:bg-bg-tint">
       {content}
     </Pressable>
   );

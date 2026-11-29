@@ -272,7 +272,7 @@ export function CycleDaySheet({ visible, onClose, day }: CycleDaySheetProps) {
             onPress={() => update({ showAllSymptoms: !draft.showAllSymptoms })}
           />
           {ratedSymptoms.length > 0 ? (
-            <View className="gap-3 rounded-control bg-bg-overlay p-3">
+            <View className="gap-3 rounded-control bg-bg-tint p-3">
               <Text className="text-xs text-text-secondary">
                 {t('cycle.daySheet.severityOptional')}
               </Text>

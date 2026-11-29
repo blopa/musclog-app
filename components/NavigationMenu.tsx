@@ -58,7 +58,7 @@ function NavSlotButton({
       onPressIn={onPressIn}
     >
       <View
-        className={`h-8 w-14 items-center justify-center rounded-control ${active ? 'bg-bg-navActive' : ''}`}
+        className={`h-8 w-14 items-center justify-center rounded-control ${active ? 'bg-bg-card' : ''}`}
       >
         {icon}
         {badge ? (
@@ -248,7 +248,7 @@ export const NavigationMenu = memo(function NavigationMenu({
     <View
       className="absolute bottom-0 left-0 right-0 border-t border-border-dark"
       style={{
-        backgroundColor: theme.colors.background.secondaryDark,
+        backgroundColor: theme.colors.background.card,
         paddingBottom: insets.bottom,
       }}
     >

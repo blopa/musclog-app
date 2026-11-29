@@ -82,7 +82,7 @@ export function CycleTrends({ onSelectDay }: { onSelectDay: (day: number) => voi
   };
 
   return (
-    <View className="gap-4 rounded-card bg-bg-overlay p-4">
+    <View className="gap-4 rounded-card bg-bg-tint p-4">
       <Text className="text-lg font-semibold text-text-primary">{t('cycle.complete.trends')}</Text>
       <Text className="text-sm text-text-secondary">{t('cycle.complete.trendsHint')}</Text>
       <View className="flex-row flex-wrap gap-2">

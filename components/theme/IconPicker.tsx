@@ -55,7 +55,7 @@ export function IconPicker({ value, onSelect, label }: IconPickerProps) {
       {label ? <Text className="ml-1 text-sm font-medium text-text-secondary">{label}</Text> : null}
       <Pressable
         onPress={() => setModalVisible(true)}
-        className="overflow-hidden rounded-control border border-border-default bg-bg-overlay active:opacity-70"
+        className="overflow-hidden rounded-control border border-border-default bg-bg-tint active:opacity-70"
       >
         <View className="flex-row items-center justify-between px-4 py-3">
           <View className="min-w-0 flex-1 flex-row items-center gap-3">

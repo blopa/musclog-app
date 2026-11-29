@@ -67,7 +67,7 @@ function ToggleRow({ item }: { item: ToggleItem }) {
             // A gap, so a wrapped description never runs under the switch's own box.
             gap,
             padding: rowPadding,
-            backgroundColor: pressed ? theme.colors.background.overlay : undefined,
+            backgroundColor: pressed ? theme.colors.background.tint : undefined,
             opacity: item.disabled ? 0.4 : 1,
           }}
         >
@@ -116,7 +116,8 @@ function ToggleRow({ item }: { item: ToggleItem }) {
               value={item.value}
               onValueChange={item.onValueChange}
               trackColor={{
-                false: theme.colors.background.overlay,
+                // The hairline grey, not the tinted surface: that one is invisible on a card.
+                false: theme.colors.background.hairline,
                 true: theme.colors.accent.primary,
               }}
               thumbColor={theme.colors.background.alwaysWhite}

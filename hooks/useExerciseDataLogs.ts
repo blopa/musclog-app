@@ -179,12 +179,12 @@ export function useExerciseDataLogs({
       biceps: { color: theme.colors.status.pink, bg: theme.colors.rose.brand10 },
       triceps: { color: theme.colors.status.warning, bg: theme.colors.status.warning10 },
       quads: { color: theme.colors.accent.primary, bg: theme.colors.accent.primary10 },
-      hamstrings: { color: theme.colors.accent.tertiary, bg: theme.colors.status.brandVivid10 },
+      hamstrings: { color: theme.colors.accent.tertiary, bg: theme.colors.accent.primary10 },
       glutes: { color: theme.colors.status.purple, bg: theme.colors.status.purple10 },
       abs: { color: theme.colors.status.amber, bg: theme.colors.status.amber10 },
       full_body: { color: theme.colors.status.indigo, bg: theme.colors.status.indigo10 },
       cardio: { color: theme.colors.accent.tertiary, bg: theme.colors.status.info10 },
-      default: { color: theme.colors.text.muted, bg: theme.colors.status.neutralWash },
+      default: { color: theme.colors.text.tertiary, bg: theme.colors.status.neutralWash },
     }),
     [theme]
   );

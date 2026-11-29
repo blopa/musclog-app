@@ -100,7 +100,9 @@ export function CreateFoodPortionModal({
         <View className="flex-col gap-6">
           {/* Portion Name Input */}
           <View className="space-y-2">
-            <Text className="px-1 text-xs font-semibold text-text-muted">{t('portionName')}</Text>
+            <Text className="px-1 text-xs font-semibold text-text-tertiary">
+              {t('portionName')}
+            </Text>
             <TextInput
               label={t('portionName')}
               value={portionName}
@@ -123,7 +125,7 @@ export function CreateFoodPortionModal({
 
           {/* Icon Selection */}
           <View className="space-y-3">
-            <Text className="px-1 text-xs font-semibold text-text-muted">{t('selectIcon')}</Text>
+            <Text className="px-1 text-xs font-semibold text-text-tertiary">{t('selectIcon')}</Text>
             <AvatarSelector
               avatarOptions={FOOD_ICONS.map((icon) => ({
                 icon,

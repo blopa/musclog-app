@@ -73,13 +73,13 @@ export default function NewNumericalInput({
     <View className="w-full">
       <Text
         className={`text-xs font-semibold ${isCompact ? 'mb-1.5' : 'mb-3'}`}
-        style={{ color: theme.colors.background.workoutIcon }}
+        style={{ color: theme.colors.accent.primary }}
       >
         {label}
       </Text>
       <View
         className={`flex w-full flex-row items-center justify-between rounded-card ${isCompact ? 'gap-0.5 px-2.5 py-1.5' : 'gap-2 px-4 py-3'}`}
-        style={{ backgroundColor: theme.colors.background.filterTab }}
+        style={{ backgroundColor: theme.colors.background.tint }}
       >
         <Pressable
           accessibilityRole="button"
@@ -88,7 +88,7 @@ export default function NewNumericalInput({
           className="flex-shrink-0"
           hitSlop={12}
         >
-          <Minus size={isCompact ? 16 : 20} color={theme.colors.accent.secondary} strokeWidth={3} />
+          <Minus size={isCompact ? 16 : 20} color={theme.colors.accent.primary} strokeWidth={3} />
         </Pressable>
         <TextInput
           ref={inputRef}
@@ -108,7 +108,7 @@ export default function NewNumericalInput({
           className="flex-shrink-0"
           hitSlop={12}
         >
-          <Plus size={isCompact ? 16 : 20} color={theme.colors.accent.secondary} strokeWidth={3} />
+          <Plus size={isCompact ? 16 : 20} color={theme.colors.accent.primary} strokeWidth={3} />
         </Pressable>
       </View>
     </View>

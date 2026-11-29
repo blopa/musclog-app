@@ -80,7 +80,7 @@ export function ReviewSectionHeader({
       <Text className="shrink grow text-xl font-bold text-text-primary">{title}</Text>
       {done == null ? null : (
         <View
-          className={`flex-row items-center gap-1 rounded-tag px-2.5 py-1 ${done ? 'bg-accent-primary' : 'bg-bg-overlay'}`}
+          className={`flex-row items-center gap-1 rounded-tag px-2.5 py-1 ${done ? 'bg-accent-primary' : 'bg-bg-tint'}`}
         >
           {done ? (
             <CheckCircle2 size={theme.iconSize.xs} color={theme.colors.text.onAccent} />
@@ -238,7 +238,7 @@ export function TrainingReviewSection({
           {(showAllRecords ? recordRows : recordRows.slice(0, VISIBLE_RECORDS)).map((record) => (
             <View
               key={record.exerciseId}
-              className="flex-row items-center gap-3 rounded-control bg-bg-overlay px-3 py-2.5"
+              className="flex-row items-center gap-3 rounded-control bg-bg-tint px-3 py-2.5"
             >
               <Trophy size={theme.iconSize.md} color={theme.colors.accent.primary} />
               <View className="min-w-0 flex-1">
@@ -356,7 +356,7 @@ export function TrainingReviewSection({
       ) : null}
 
       {decided ? (
-        <View className="gap-1 rounded-control bg-bg-overlay p-3" testID="review-training-decided">
+        <View className="gap-1 rounded-control bg-bg-tint p-3" testID="review-training-decided">
           <Text className="text-xs font-semibold text-text-secondary">
             {t('weeklyReview.trainingDecision.title')}
           </Text>
@@ -452,7 +452,7 @@ function GoalVerdictRow({
       : ONE_RM_STATUS_KEYS[verdict.status]
   );
   return (
-    <View className="flex-row items-center gap-3 rounded-control bg-bg-overlay px-3 py-2.5">
+    <View className="flex-row items-center gap-3 rounded-control bg-bg-tint px-3 py-2.5">
       <View className="min-w-0 flex-1">
         <Text className="text-sm font-semibold text-text-primary" numberOfLines={1}>
           {verdict.kind === 'consistency'

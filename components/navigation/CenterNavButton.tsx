@@ -98,7 +98,7 @@ export function CenterNavButton({
       >
         <Icon
           size={isSmallScreen ? theme.iconSize.md : theme.iconSize.xl}
-          color={theme.colors.background.secondaryDark}
+          color={theme.colors.background.card}
           strokeWidth={theme.strokeWidth.medium}
         />
       </View>

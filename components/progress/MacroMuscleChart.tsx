@@ -120,8 +120,8 @@ export function MacroMuscleChart({ allData, units }: MacroMuscleChartProps) {
                       borderRadius: 4,
                       backgroundColor: [
                         theme.colors.accent.primary,
-                        theme.colors.accent.secondary,
-                        theme.colors.accent.tertiary,
+                        theme.colors.status.indigo,
+                        theme.colors.status.amber,
                       ][i % 3],
                     }}
                   />

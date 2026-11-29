@@ -8,17 +8,17 @@ export const { fontFamily: FONT } = loadFont('normal', {
 
 // kinetic-depth, the app's default dark theme (theme.registry.js).
 export const C = {
-  base: '#0d1210',
-  card: '#171c19',
-  tint: '#0c2419',
-  text: '#dce5de',
-  textSecondary: '#a3ada9',
-  brand: '#29a577',
+  base: '#0a0a0a',
+  card: '#131313',
+  tint: '#181818',
+  text: '#efefef',
+  textSecondary: '#9a9a9a',
+  brand: '#34d399',
   brandVivid: '#10b981',
-  brandBright: '#34d399',
+  brandBright: '#6ee7b7',
   brandPale: '#a7f3d0',
   brandSurface: '#064e3b',
-  hairline: 'rgba(220, 229, 222, 0.12)',
+  hairline: 'rgba(239, 239, 239, 0.12)',
 };
 
 export const FPS = 30;

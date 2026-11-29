@@ -37,7 +37,7 @@ const getVariantsData = (theme: Theme) => {
     warning: theme.colors.status.warning,
     error: theme.colors.status.error,
     info: theme.colors.status.info,
-    accent: theme.colors.accent.secondary,
+    accent: theme.colors.accent.primary,
   };
 
   const variantBorderColors: Record<MacroInputVariant, string> = {
@@ -46,7 +46,7 @@ const getVariantsData = (theme: Theme) => {
     warning: theme.colors.status.warning50,
     error: theme.colors.status.error50,
     info: theme.colors.status.info50,
-    accent: theme.colors.accent.secondary20,
+    accent: theme.colors.accent.primary20,
   };
 
   return {

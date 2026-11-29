@@ -110,7 +110,7 @@ export function ProgressInsightsSection({ insights }: ProgressInsightsSectionPro
               <Text className="text-center text-xs text-text-tertiary">
                 {t('progress.statisticalTdee')}
               </Text>
-              <Text className="text-lg font-semibold tabular-nums text-accent-secondary">
+              <Text className="text-lg font-semibold tabular-nums text-accent-primary">
                 {formatEnergy(insights.statisticalTdee)}
               </Text>
               <Text className="text-center text-[10px] text-text-tertiary">

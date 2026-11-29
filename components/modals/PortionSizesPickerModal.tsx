@@ -58,13 +58,13 @@ function UnderlineTabs({ tabs, activeTab, onTabChange }: UnderlineTabsProps) {
             className="pb-3"
             style={{
               borderBottomWidth: theme.borderWidth.medium,
-              borderBottomColor: isActive ? theme.colors.accent.secondary : 'transparent',
+              borderBottomColor: isActive ? theme.colors.accent.primary : 'transparent',
             }}
           >
             <Text
               className="whitespace-nowrap text-sm"
               style={{
-                color: isActive ? theme.colors.accent.secondary : theme.colors.text.secondary,
+                color: isActive ? theme.colors.accent.primary : theme.colors.text.secondary,
                 fontWeight: isActive
                   ? theme.typography.fontWeight.semibold
                   : theme.typography.fontWeight.medium,

@@ -173,7 +173,7 @@ export function ExerciseItem({
                   <View key={index} className="flex-1 gap-1">
                     <View
                       className="h-1 overflow-hidden rounded-full"
-                      style={{ backgroundColor: theme.colors.background.raised }}
+                      style={{ backgroundColor: theme.colors.background.cardElevated }}
                     >
                       <View
                         className="h-full rounded-full"

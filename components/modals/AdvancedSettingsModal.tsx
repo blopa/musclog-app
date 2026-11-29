@@ -106,12 +106,12 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
             width: theme.size['10'],
             height: theme.size['10'],
             borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.status.brandVivid20,
+            backgroundColor: theme.colors.accent.primary20,
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
-          <Activity size={theme.iconSize.xl} color={theme.colors.status.brandVivid} />
+          <Activity size={theme.iconSize.xl} color={theme.colors.accent.primary} />
         </View>
       ),
       value: debouncedShowDailyMoodPrompt,
@@ -148,12 +148,12 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
             width: theme.size['10'],
             height: theme.size['10'],
             borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.status.brandVivid20,
+            backgroundColor: theme.colors.accent.primary20,
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
-          <Pill size={theme.iconSize.xl} color={theme.colors.status.brandVivid} />
+          <Pill size={theme.iconSize.xl} color={theme.colors.accent.primary} />
         </View>
       ),
       value: debouncedShowDailySupplementPrompt,
@@ -214,12 +214,12 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
             width: theme.size['10'],
             height: theme.size['10'],
             borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.status.brandVivid20,
+            backgroundColor: theme.colors.accent.primary20,
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
-          <Coffee size={theme.iconSize.xl} color={theme.colors.status.brandVivid} />
+          <Coffee size={theme.iconSize.xl} color={theme.colors.accent.primary} />
         </View>
       ),
       value: debouncedIntuitiveEatingMode,
@@ -299,12 +299,12 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
             width: theme.size['10'],
             height: theme.size['10'],
             borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.status.brandVivid20,
+            backgroundColor: theme.colors.accent.primary20,
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
-          <Activity size={theme.iconSize.xl} color={theme.colors.status.brandVivid} />
+          <Activity size={theme.iconSize.xl} color={theme.colors.accent.primary} />
         </View>
       ),
       value: debouncedUseBfForCalculations,
@@ -341,12 +341,12 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
             width: theme.size['10'],
             height: theme.size['10'],
             borderRadius: theme.borderRadius.sm,
-            backgroundColor: theme.colors.status.brandVivid20,
+            backgroundColor: theme.colors.accent.primary20,
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
-          <Coffee size={theme.iconSize.xl} color={theme.colors.status.brandVivid} />
+          <Coffee size={theme.iconSize.xl} color={theme.colors.accent.primary} />
         </View>
       ),
       value: debouncedEnableFastedDay,

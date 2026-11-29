@@ -623,7 +623,7 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
             description: '',
             icon: MACRO_ICON[key],
             iconColor: theme.colors.accent.primary,
-            iconBgColor: theme.colors.background.iconDark,
+            iconBgColor: theme.colors.background.tint,
           }))}
           selectedIds={selectedMacros}
           onChange={(ids) => handleMacrosChange(ids as MacroKey[])}

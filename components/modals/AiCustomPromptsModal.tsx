@@ -67,7 +67,7 @@ export function AiCustomPromptsModal({ visible, onClose }: AiCustomPromptsModalP
           accessibilityRole="button"
           accessibilityLabel={t('common.a11y.add')}
           onPress={() => setIsAddModalVisible(true)}
-          className="h-10 w-10 items-center justify-center rounded-full active:bg-bg-overlay"
+          className="h-10 w-10 items-center justify-center rounded-full active:bg-bg-tint"
         >
           <Plus size={theme.iconSize.lg} color={theme.colors.accent.primary} />
         </Pressable>
@@ -108,7 +108,7 @@ export function AiCustomPromptsModal({ visible, onClose }: AiCustomPromptsModalP
                         accessibilityRole="button"
                         accessibilityLabel={t('common.edit')}
                         onPress={() => setEditingPrompt(prompt)}
-                        className="h-8 w-8 items-center justify-center rounded-full active:bg-bg-overlay"
+                        className="h-8 w-8 items-center justify-center rounded-full active:bg-bg-tint"
                       >
                         <Edit2 size={theme.iconSize.sm} color={theme.colors.text.secondary} />
                       </Pressable>
@@ -116,7 +116,7 @@ export function AiCustomPromptsModal({ visible, onClose }: AiCustomPromptsModalP
                         accessibilityRole="button"
                         accessibilityLabel={t('common.delete')}
                         onPress={() => setPromptToDelete(prompt)}
-                        className="h-8 w-8 items-center justify-center rounded-full active:bg-bg-overlay"
+                        className="h-8 w-8 items-center justify-center rounded-full active:bg-bg-tint"
                       >
                         <Trash2 size={theme.iconSize.sm} color={theme.colors.status.error20} />
                       </Pressable>

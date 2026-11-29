@@ -88,7 +88,7 @@ export function WeeklyStreakCard({
                           className="flex-1"
                           style={{
                             backgroundColor: filled
-                              ? theme.colors.status.brandVivid30
+                              ? theme.colors.accent.primary30
                               : theme.colors.background.ink10,
                             height: theme.borderWidth.thin,
                           }}
@@ -153,7 +153,7 @@ export function WeeklyStreakCard({
                 className="min-w-0 flex-1 flex-row items-center rounded-inner px-2.5"
                 style={{
                   height: 30,
-                  backgroundColor: theme.colors.status.brandVivid20,
+                  backgroundColor: theme.colors.accent.primary20,
                 }}
               >
                 <Text

@@ -2,7 +2,7 @@
  * The website's colour vocabulary, expressed as the app's theme tokens.
  *
  * Every value here resolves through a `--c-*` custom property rather than to a
- * literal, so one page paints in whichever of the six named palettes the visitor
+ * literal, so one page paints in whichever of the seven named palettes the visitor
  * picked. `ThemeProvider` publishes the active set on `:root`, and the pre-paint
  * script in `app/+html.tsx` puts it there before the first pixel lands.
  *
@@ -47,7 +47,7 @@ export const ON_BRAND = channels('text-on-accent');
 export const HEADING_TEXT = channels('text-primary');
 export const BODY_TEXT = channels('text-secondary');
 export const BODY_TEXT_SOFT = channels('text-tertiary');
-export const MUTED = channels('text-muted');
+export const MUTED = channels('text-tertiary');
 
 export const CARD_BG = ink(0.03);
 export const CARD_BORDER = ink(0.1);

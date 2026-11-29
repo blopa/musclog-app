@@ -177,7 +177,7 @@ describe('theme controls', () => {
     // every label's longest word fits its share (`labelsFitEvenly`), and the track wraps.
     const source = code('components/theme/SegmentedControl.tsx');
     expect(source).toContain("'flex-auto justify-center'");
-    expect(source).toMatch(/flex-row flex-wrap gap-1 rounded-control bg-bg-overlay p-1/);
+    expect(source).toMatch(/flex-row flex-wrap gap-1 rounded-control bg-bg-tint p-1/);
     expect(source).toContain('labelsFitEvenly');
   });
 

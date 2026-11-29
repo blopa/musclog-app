@@ -97,7 +97,7 @@ export function InlineExerciseCard({
             ) : null}
           </View>
           <View
-            className={`rounded-tag px-2.5 py-1 ${allDone ? 'bg-accent-primary' : 'bg-bg-overlay'}`}
+            className={`rounded-tag px-2.5 py-1 ${allDone ? 'bg-accent-primary' : 'bg-bg-tint'}`}
           >
             <Text
               className={`text-xs font-semibold tabular-nums ${allDone ? 'text-text-on-accent' : 'text-text-secondary'}`}

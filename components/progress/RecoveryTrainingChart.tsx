@@ -121,7 +121,7 @@ export function RecoveryTrainingChart({ allData }: RecoveryTrainingChartProps) {
                   const datum = bubbleData.find((d) => d.x === (pt.xValue as number));
                   return datum ? datum.r : 5;
                 }}
-                color={theme.colors.accent.secondary}
+                color={theme.colors.accent.primary}
               />
             </>
           )}

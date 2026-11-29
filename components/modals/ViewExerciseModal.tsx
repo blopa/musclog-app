@@ -398,21 +398,21 @@ export default function ViewExerciseModal({
   const menuItems: BottomPopUpMenuItem[] = [
     {
       icon: Pencil,
-      iconColor: theme.colors.accent.secondary,
+      iconColor: theme.colors.accent.primary,
       title: t('exercises.viewExercise.editExercise'),
       description: t('exercises.viewExercise.editExerciseDescription'),
       onPress: handleEdit,
     },
     {
       icon: Share2,
-      iconColor: theme.colors.accent.secondary,
+      iconColor: theme.colors.accent.primary,
       title: t('exercises.viewExercise.share'),
       description: t('exercises.viewExercise.shareDescription'),
       onPress: handleShare,
     },
     {
       icon: Copy,
-      iconColor: theme.colors.accent.secondary,
+      iconColor: theme.colors.accent.primary,
       title: t('exercises.viewExercise.duplicate'),
       description: t('exercises.viewExercise.duplicateDescription'),
       onPress: handleDuplicate,
@@ -525,7 +525,7 @@ export default function ViewExerciseModal({
                 label={t('exercises.viewExercise.watchTechnique')}
                 onPress={handleWatchTechnique}
                 icon={Video}
-                iconColor={theme.colors.accent.secondary}
+                iconColor={theme.colors.accent.primary}
                 variant="secondary"
                 size="sm"
                 width="auto"
@@ -610,7 +610,7 @@ export default function ViewExerciseModal({
                 <View className="flex-row items-baseline gap-2">
                   <Text
                     className="text-5xl font-bold"
-                    style={{ color: theme.colors.accent.secondary }}
+                    style={{ color: theme.colors.accent.primary }}
                   >
                     {personalBest != null
                       ? formatDisplayWeightKg(locale, units, personalBest.value)
@@ -697,8 +697,8 @@ export default function ViewExerciseModal({
                       xDomain={trendXDomain}
                       yDomain={trendYDomain}
                       xAxisLabels={trendXAxisLabels}
-                      lineColor={theme.colors.accent.secondary}
-                      areaColor={theme.colors.accent.secondary20}
+                      lineColor={theme.colors.accent.primary}
+                      areaColor={theme.colors.accent.primary20}
                       marginTop={8}
                       marginBottom={8}
                       accessibilityLabel={t('exercises.viewExercise.oneRepMaxTrend')}
@@ -729,11 +729,11 @@ export default function ViewExerciseModal({
               </Text>
               <View
                 className="rounded-tag px-3 py-1.5"
-                style={{ backgroundColor: theme.colors.accent.secondary20 }}
+                style={{ backgroundColor: theme.colors.accent.primary20 }}
               >
                 <Text
                   className="text-xs font-semibold"
-                  style={{ color: theme.colors.accent.secondary }}
+                  style={{ color: theme.colors.accent.primary }}
                 >
                   {workouts.length} {t('exercises.viewExercise.templates')}
                 </Text>

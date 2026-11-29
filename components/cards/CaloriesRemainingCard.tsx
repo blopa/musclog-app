@@ -76,7 +76,7 @@ export function CaloriesRemainingCard({
                 </Text>
                 <Text
                   className="ml-auto text-3xl font-semibold tabular-nums"
-                  style={{ color: theme.colors.accent.secondary }}
+                  style={{ color: theme.colors.accent.primary }}
                 >
                   {calories.percentage % 1 === 0
                     ? formatInteger(Math.round(calories.percentage), { useGrouping: false })

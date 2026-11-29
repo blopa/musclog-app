@@ -29,7 +29,7 @@ export const Backdrop: React.FC = () => {
       <AbsoluteFill
         style={{
           background:
-            'radial-gradient(ellipse 75% 70% at 50% 45%, rgba(13,18,16,0.3) 30%, rgba(9,19,16,0.8) 100%)',
+            'radial-gradient(ellipse 75% 70% at 50% 45%, rgba(10,10,10,0.3) 30%, rgba(5,5,5,0.8) 100%)',
         }}
       />
     </AbsoluteFill>

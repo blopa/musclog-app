@@ -32,11 +32,6 @@ const MIN_DELTA_E = 5.0;
 /** Below 1.05x a surface seam does not render on any display. */
 const MIN_SEAM = 1.05;
 const AA_NORMAL = 4.5;
-/**
- * Floor for the summary card's ink against its gradient. See `checkColorfulCard`
- * for why this is not AA; the tightest shipped pair sits at 2.54:1.
- */
-const MIN_CARD_INK_SEPARATION = 2.0;
 
 /** Neutral ladder, base upward. The tinted branch separates on chroma, not lightness. */
 const LADDER = ['surfaceBase', 'surfaceCard', 'surfaceRaised', 'borderHairline'];
@@ -48,11 +43,8 @@ const LADDER = ['surfaceBase', 'surfaceCard', 'surfaceRaised', 'borderHairline']
 const TEXT_GROUNDS = ['surfaceBase', 'surfaceCard', 'surfaceRaised', 'surfaceTint'];
 const INKS = ['textPrimary', 'textSecondary', 'textTertiary'];
 /**
- * On Kinetic Depth, `textTertiary` lands at 3.82:1 on `surfaceAccent`. Neither
- * value can move — lifting the ink to clear it pushes tertiary to 6.17:1 on the
- * card and collapses it into `textSecondary`, and darkening the surface drops its
- * seam against `surfaceRaised` to 1.03x, which is invisible. So it is a
- * border-and-well surface that takes primary or secondary ink only.
+ * `textTertiary` falls below AA on the tinted `surfaceAccent` in some dark themes, so that surface is
+ * a border-and-well surface that takes primary or secondary ink only.
  */
 const ACCENT_GROUND_INKS = ['textPrimary', 'textSecondary'];
 
@@ -156,51 +148,15 @@ function checkInk(palette) {
   return found;
 }
 
-/**
- * The Daily Summary card's ink against the gradient it is actually printed on.
- *
- * A theme chooses that card's presentation entirely through its gradient stops —
- * Kinetic Light collapses them to a flat card surface, the dark palettes keep a
- * saturated sweep — so this is what makes the choice safe without a
- * component-level flag.
- *
- * This is deliberately NOT an AA rule. The card is display type over a decorative
- * sweep, and white on the emerald end of Kinetic Depth has always been 2.54:1.
- * What matters is that the ink stays on ONE side of the whole gradient: a theme
- * whose stops brighten while its ink stays white is unreadable at one end, which
- * is exactly the defect Kinetic Volt had to hand-patch with `colorfulCardInk`.
- */
-function checkColorfulCard(themeColors) {
-  const found = [];
-  const stops = themeColors.gradients.colorfulCard;
+/** The Daily Summary card carries body copy too, on its own tinted fill. */
+function checkSummaryCard(palette, themeColors) {
+  return ['textPrimary', 'textSecondary'].flatMap((ink) => {
+    const ratio = contrast(palette[ink], themeColors.colorfulCard.background);
 
-  for (const [name, ink] of [
-    ['ink', themeColors.colorfulCard.ink],
-    ['ink70', themeColors.colorfulCard.ink70],
-  ]) {
-    const inkLuminance = chroma(ink).luminance();
-    const luminances = stops.map((stop) => chroma(stop).luminance());
-    if (
-      !luminances.every((stop) => stop < inkLuminance) &&
-      !luminances.every((stop) => stop > inkLuminance)
-    ) {
-      found.push(
-        `ink inside sweep  colorfulCard.${name} (${ink}) is lighter than some gradient stops and darker than others`
-      );
-      continue;
-    }
-
-    stops.forEach((stop, index) => {
-      const ratio = contrast(ink, stop);
-      if (ratio < MIN_CARD_INK_SEPARATION) {
-        found.push(
-          `card ink too close  ${ratio.toFixed(2)}:1  colorfulCard.${name} on gradient stop ${index} (${stop})`
-        );
-      }
-    });
-  }
-
-  return found;
+    return ratio < AA_NORMAL
+      ? [`below AA        ${ratio.toFixed(2)}:1  ${ink} on the summary card`]
+      : [];
+  });
 }
 
 function checkLegends(themeColors) {
@@ -322,7 +278,7 @@ function auditTheme(themeId) {
   return [
     ...checkLadder(palette),
     ...checkInk(palette),
-    ...checkColorfulCard(themeColors),
+    ...checkSummaryCard(palette, themeColors),
     ...checkLegends(themeColors),
   ];
 }
@@ -345,7 +301,6 @@ function auditThemes() {
 
 module.exports = {
   AA_NORMAL,
-  MIN_CARD_INK_SEPARATION,
   auditTheme,
   auditThemes,
   checkHueNames,

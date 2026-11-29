@@ -109,7 +109,7 @@
     <key>RCTMetroPort</key>
     <string>$(RCT_METRO_PORT)</string>
     <key>RCTRootViewBackgroundColor</key>
-    <integer>4279046672</integer>
+    <integer>4278848010</integer>
     <key>UIAppFonts</key>
     <array>
       <string>MaterialIcons.ttf</string>

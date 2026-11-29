@@ -93,7 +93,7 @@ export function WeeklyReviewCard({
       testID="weekly-review-entry"
     >
       <View
-        className={`items-center justify-center rounded-control ${ready ? 'bg-accent-primary' : 'bg-bg-overlay'} ${compact ? 'h-9 w-9' : 'h-11 w-11'}`}
+        className={`items-center justify-center rounded-control ${ready ? 'bg-accent-primary' : 'bg-bg-tint'} ${compact ? 'h-9 w-9' : 'h-11 w-11'}`}
       >
         <Icon
           size={compact ? theme.iconSize.sm : theme.iconSize.md}
@@ -108,7 +108,7 @@ export function WeeklyReviewCard({
             compact mode the week it refers to was not shown at all. */}
         <View className="flex-row flex-wrap items-center" style={{ gap: 6 }}>
           <View
-            className={`flex-row items-center rounded-tag px-2 py-0.5 ${ready ? 'bg-accent-primary' : 'bg-bg-overlay'}`}
+            className={`flex-row items-center rounded-tag px-2 py-0.5 ${ready ? 'bg-accent-primary' : 'bg-bg-tint'}`}
             style={{ gap: 4 }}
           >
             <Text

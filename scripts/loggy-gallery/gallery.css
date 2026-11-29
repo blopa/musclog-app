@@ -5,13 +5,13 @@
  * already reads.
  */
 :root {
-  --page-base: #0d1210;
-  --page-card: #171c19;
-  --page-raised: #202522;
-  --page-border: #313834;
-  --page-text: #dce5de;
-  --page-text-2: #a3ada9;
-  --page-brand: #29a577;
+  --page-base: #0a0a0a;
+  --page-card: #131313;
+  --page-raised: #1e1e1e;
+  --page-border: #2a2a2a;
+  --page-text: #efefef;
+  --page-text-2: #9a9a9a;
+  --page-brand: #34d399;
   --stage: var(--page-card);
   --thumb: 200px;
   color-scheme: dark;

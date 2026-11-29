@@ -285,7 +285,7 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
             <Pressable
               accessibilityRole="button"
               onPress={() => setIsVoiceToolsVisible(true)}
-              className="overflow-hidden rounded-control border bg-bg-card active:bg-bg-overlay"
+              className="overflow-hidden rounded-control border bg-bg-card active:bg-bg-tint"
               style={{
                 borderColor: theme.colors.border.light,
                 borderWidth: theme.borderWidth.thin,
@@ -330,7 +330,7 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
           </SectionLabel>
           <Pressable
             onPress={() => setIsCustomPromptsVisible(true)}
-            className="overflow-hidden rounded-control border bg-bg-card active:bg-bg-overlay"
+            className="overflow-hidden rounded-control border bg-bg-card active:bg-bg-tint"
             style={{
               borderColor: theme.colors.border.light,
               borderWidth: theme.borderWidth.thin,

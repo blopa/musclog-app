@@ -37,7 +37,7 @@ export function NotificationsModal({ visible, onClose, onClearAll }: Notificatio
           id: 2,
           type: 'workout-reminder' as const,
           icon: <Dumbbell size={theme.iconSize.md} color={theme.colors.status.warning} />,
-          iconBg: theme.colors.background.iconDarkest,
+          iconBg: theme.colors.background.cardElevated,
           title: t('notifications.types.workoutReminder.title'),
           description: (
             <Text
@@ -64,8 +64,8 @@ export function NotificationsModal({ visible, onClose, onClearAll }: Notificatio
         {
           id: 3,
           type: 'workout-completed' as const,
-          icon: <CheckCircle2 size={theme.iconSize.md} color={theme.colors.accent.secondary} />,
-          iconBg: theme.colors.background.iconDarkest,
+          icon: <CheckCircle2 size={theme.iconSize.md} color={theme.colors.accent.primary} />,
+          iconBg: theme.colors.background.cardElevated,
           title: t('notifications.types.workoutCompleted.title'),
           description: (
             <Text
@@ -87,7 +87,7 @@ export function NotificationsModal({ visible, onClose, onClearAll }: Notificatio
           id: 4,
           type: 'kudos' as const,
           icon: <ThumbsUp size={theme.iconSize.md} color={theme.colors.status.info} />,
-          iconBg: theme.colors.background.iconDarkest,
+          iconBg: theme.colors.background.cardElevated,
           title: t('notifications.types.kudosReceived.title'),
           description: (
             <Text
@@ -115,7 +115,7 @@ export function NotificationsModal({ visible, onClose, onClearAll }: Notificatio
           id: 5,
           type: 'weekly-report' as const,
           icon: <Clock size={theme.iconSize.md} color={theme.colors.status.purple} />,
-          iconBg: theme.colors.background.iconDarkest,
+          iconBg: theme.colors.background.cardElevated,
           title: t('notifications.types.weeklyReport.title'),
           description: t('notifications.types.weeklyReport.description'),
           time: 'Mon, 9:00 AM',

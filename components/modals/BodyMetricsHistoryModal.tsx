@@ -776,7 +776,9 @@ export default function BodyMetricsHistoryModal({
                 >
                   <SlidersHorizontal
                     size={theme.iconSize.sm}
-                    color={isFilterActive ? theme.colors.accent.primary : theme.colors.text.muted}
+                    color={
+                      isFilterActive ? theme.colors.accent.primary : theme.colors.text.tertiary
+                    }
                   />
                   <Text
                     className="text-xs font-semibold"

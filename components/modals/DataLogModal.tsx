@@ -1240,7 +1240,7 @@ export function DataLogModal({
                 {item.name}
               </Text>
               {(variant === 'meal' || variant === 'food') && item.isFavorite ? (
-                <MaterialIcons name="star" size={16} color={theme.colors.accent.secondary} />
+                <MaterialIcons name="star" size={16} color={theme.colors.accent.primary} />
               ) : null}
             </View>
             <Text className="text-sm font-medium text-text-secondary">
