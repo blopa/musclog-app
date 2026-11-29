@@ -27,6 +27,10 @@ describe('EAS archive exclusions', () => {
       'app/(website)/posts',
       'sentry-issues',
       'tiny-decision-model',
+      '*.aab',
+      '*.apk',
+      '*.ipa',
+      '*.psd',
     ];
 
     for (const pattern of requiredPatterns) {
