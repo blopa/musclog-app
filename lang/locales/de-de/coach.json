@@ -42,7 +42,7 @@
       "progressInsightFailed": "Der Fortschritt konnte nicht analysiert werden. Versuche es später erneut.",
       "nutritionInsightFailed": "Die Ernährung konnte nicht geprüft werden. Versuche es später erneut.",
       "trackMealFailed": "Ich konnte die Makros für diese Mahlzeit nicht schätzen. Kannst du sie genauer beschreiben?",
-      "featureRequiresCloudAi": "Diese Funktion ist mit Apple Intelligence nicht verfügbar. Wechsle in den Einstellungen zu OpenAI oder Gemini.",
+      "featureRequiresCloudAi": "Diese Funktion ist mit der KI auf deinem Gerät nicht verfügbar. Wechsle in den Einstellungen zu einem anderen KI-Anbieter.",
       "filePickFailed": "Datei konnte nicht ausgewählt werden. Bitte versuche es erneut.",
       "creditsExhausted": "Anscheinend sind deine KI-Credits aufgebraucht. Prüfe in den Einstellungen deinen API-Schlüssel oder deine Abrechnung.",
       "rateLimited": "Bitte warte einen Moment, bevor du die nächste Nachricht sendest.",

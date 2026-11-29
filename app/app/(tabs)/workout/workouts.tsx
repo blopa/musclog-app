@@ -15,6 +15,7 @@ import { View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
+import { intentionNeedsCloudAi } from '@/components/coach/coachIntentions';
 import ConfettiOverlay from '@/components/ConfettiOverlay';
 import { FilterTabs } from '@/components/FilterTabs';
 import { AreaLockGate } from '@/components/lock/AreaLockGate';
@@ -39,6 +40,7 @@ import { WorkoutLibraryContent } from '@/components/workout/WorkoutLibraryConten
 import { WorkoutReminderExplainerSheet } from '@/components/workout/WorkoutReminderExplainerSheet';
 import { WorkoutTodayCard } from '@/components/workout/WorkoutTodayCard';
 import { WorkoutDetailsMenu } from '@/components/WorkoutDetailsMenu';
+import { GENERATE_MY_WORKOUTS } from '@/constants/chat';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { database, WorkoutLog, WorkoutTemplate } from '@/database';
@@ -85,7 +87,9 @@ export default function WorkoutsScreen() {
     reminderLead?: string;
     reminderPlan?: string;
   }>();
-  const { isAiConfigured } = useSettings();
+  const { aiProvider, isAiConfigured } = useSettings();
+  const canGenerateWithAi =
+    isAiConfigured && !intentionNeedsCloudAi(GENERATE_MY_WORKOUTS, aiProvider ?? '');
   const [previewTarget, setPreviewTarget] = useState<PreviewTarget | null>(null);
   const previewTemplateId = previewTarget?.templateId ?? null;
 
@@ -484,7 +488,7 @@ export default function WorkoutsScreen() {
         <CreateWorkoutOptionsModal
           visible={isCreateOptionsVisible}
           onClose={() => setIsCreateOptionsVisible(false)}
-          isAiEnabled={isAiConfigured}
+          isAiEnabled={canGenerateWithAi}
           onStartFreeTraining={async () => {
             try {
               const workoutLog = await WorkoutService.startFreeWorkout(

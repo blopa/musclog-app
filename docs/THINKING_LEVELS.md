@@ -223,7 +223,8 @@ and the daily background insights.
 
 ### Workout plan and meal plan
 
-`generatePlan`, used by `generateWorkoutPlan` and `generateMealPlan`. Effort is `planning`.
+`generatePlan`, used by `generateWorkoutPlan` and `generateMealPlan`. Effort is `planning`. Neither is
+offered with AI on your phone: the prompt does not fit its context window.
 
 - Off, Medium: 1 request.
 - High: +1 critique round. The same request again, then the current plan as the model's own previous

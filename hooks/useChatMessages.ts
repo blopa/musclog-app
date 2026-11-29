@@ -117,13 +117,6 @@ export interface ExtendedIMessage extends IMessage {
   };
 }
 
-/** The intention each one-go failure belongs to, to ask whether this AI could ever do it. */
-const INTENTION_OF_FAILURE: Record<IntentionFailure, ChatIntention> = {
-  mealPlan: GENERATE_MEAL_PLAN,
-  workoutPlan: GENERATE_MY_WORKOUTS,
-  trackMeal: TRACK_MEAL,
-};
-
 const INITIAL_LIMIT = 10;
 const BATCH_SIZE = 10;
 
@@ -569,13 +562,9 @@ export function useChatMessages(
     [discardUserMessage]
   );
 
-  /** Why a one-go intention produced nothing: the person's AI cannot do it, or the model failed. */
+  /** Why a one-go intention produced nothing. */
   const failureMessage = useCallback(
-    (failure: IntentionFailure, provider: string): string => {
-      if (intentionNeedsCloudAi(INTENTION_OF_FAILURE[failure], provider)) {
-        return t('coach.errors.featureRequiresCloudAi');
-      }
-
+    (failure: IntentionFailure): string => {
       switch (failure) {
         case 'mealPlan':
           return t('coach.errors.mealPlanGenerationFailed');
@@ -688,6 +677,14 @@ export function useChatMessages(
         if (!aiConfig) {
           console.warn('[useChatMessages] No AI provider configured');
           await abandonSend(userRecord, text, t('coach.errors.aiNotConfigured'));
+          return;
+        }
+
+        // An intention armed under a cloud AI stays armed after a switch to AI on the phone. What
+        // that cannot carry out is refused here: a plan prompt does not even fit its context window.
+        const armed = parseChatIntention(pendingIntention);
+        if (armed && intentionNeedsCloudAi(armed, aiConfig.provider)) {
+          await abandonSend(userRecord, text, t('coach.errors.featureRequiresCloudAi'));
           return;
         }
 
@@ -832,7 +829,7 @@ export function useChatMessages(
         }
 
         if (!run.ok) {
-          await abandonSend(userRecord, text, failureMessage(run.failure, aiConfig.provider));
+          await abandonSend(userRecord, text, failureMessage(run.failure));
           return;
         }
 

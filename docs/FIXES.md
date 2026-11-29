@@ -3,6 +3,22 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## Workout generation was offered to AI on the phone (2026-11-29)
+
+Sentry: `Error: Context is full`, `coachAI.generateStructured[generateWorkoutPlan]`, build
+2.18.17+365. The workout plan prompt lists every suggestible exercise (the whole catalogue is about
+73,000 characters, roughly 18,000 tokens) and the downloaded model opens 4,096 tokens. llama.rn
+refuses a longer prompt with that message (we set `ctx_shift: false`), so the request could never
+succeed. Meal and workout plans were already meant to stay with the other providers
+(`ON_DEVICE_INTENTIONS`) and the coach hid those two chips, but Workouts → Create workout still
+offered "Generate with AI" whenever any AI was configured. A plan intention armed under a cloud AI
+also stayed armed after a switch and sent the same doomed request before saying it needs another
+provider (and that message named only Apple Intelligence, on Android too).
+
+**Fix**: the Workouts option and `useChatMessages` both ask `intentionNeedsCloudAi` before anything
+is sent; the message is worded for both on-device engines. A new way to generate a plan must ask the
+same question.
+
 ## Unrelated app messages were one Sentry issue (2026-11-29)
 
 One issue titled `captureMessage` held ten different messages (Premium purchase, price, restore,

@@ -57,7 +57,7 @@ jest.mock('@/database/services/ChatService', () => ({
   ChatService: {
     getMessagesByContext: (...args: unknown[]) => mockGetMessagesByContext(...args),
     saveMessage: (...args: unknown[]) => mockSaveMessage(...args),
-    deleteMessage: jest.fn(),
+    deleteMessage: jest.fn().mockResolvedValue(undefined),
   },
 }));
 jest.mock('@/database/services/NutritionGoalService', () => ({ NutritionGoalService: {} }));
@@ -435,6 +435,34 @@ describe('useChatMessages with the reply service', () => {
         })
       );
     });
+
+    // The plan prompt (the whole exercise list) is several times the on-device context window.
+    it.each(['GENERATE_MY_WORKOUTS', 'GENERATE_MEAL_PLAN'])(
+      'never asks AI on the phone for an armed %s',
+      async (intention) => {
+        const { generateMealPlan, generateWorkoutPlan } = jest.requireMock('@/utils/coachAI');
+        mockGetAiConfig.mockResolvedValue({
+          provider: 'on-device',
+          engine: 'gguf',
+          vision: false,
+          language: 'en-US',
+        });
+        await AsyncStorage.setItem(CHAT_INTENTION_KEY, intention);
+        const { result } = await loaded('exercise');
+
+        await act(async () => {
+          await result.current.sendMessage('three days a week');
+        });
+
+        expect(generateWorkoutPlan).not.toHaveBeenCalled();
+        expect(generateMealPlan).not.toHaveBeenCalled();
+        expect(mockStartCoachReply).not.toHaveBeenCalled();
+        expect(result.current.ephemeralErrorAsMessage?.text).toBe(
+          'coach.errors.featureRequiresCloudAi'
+        );
+        expect(result.current.failedMessageText).toBe('three days a week');
+      }
+    );
 
     it('does not persist a Track Meal photo when its estimate fails', async () => {
       await AsyncStorage.setItem(CHAT_INTENTION_KEY, 'TRACK_MEAL');
