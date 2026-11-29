@@ -9,6 +9,7 @@ module.exports = {
     'convert',
     'jest-environment-jsdom',
     'pdfkit',
+    'react-native-purchases',
     'react-native-vision-camera',
     'victory-native',
   ],
