@@ -4,13 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { useSnackbar } from '@/context/SnackbarContext';
 import {
   acceptBrowserSpeechRecognition,
-  cancelRecognitionHold,
-  closeRecognitionSession,
-  type Hold,
-  lockRecognitionHold,
-  prepareRecognition,
-  type RecognitionSessionHost,
-  releaseRecognitionHold,
+  createRecognitionController,
+  type RecognitionHost,
   triggerLanguageDownload,
 } from '@/services/voiceRecognition';
 import { type VoiceOutcome } from '@/utils/voiceInput';
@@ -81,8 +76,7 @@ export function useHoldToTranscribe(options?: HoldToTranscribeOptions): HoldToTr
   const [liveText, setLiveText] = useState('');
   const [locked, setLocked] = useState(false);
   const [outcome, setOutcome] = useState<HoldToTranscribeOutcome | null>(null);
-  /** The whole of a hold's mutable state; `phase` only mirrors it for rendering. */
-  const holdRef = useRef<Hold | null>(null);
+  const [controller] = useState(createRecognitionController);
   const onTextRef = useRef<HoldToTranscribeOptions['onText']>(options?.onText);
   const [level] = useState(createVoiceLevelMeter);
 
@@ -92,7 +86,6 @@ export function useHoldToTranscribe(options?: HoldToTranscribeOptions): HoldToTr
 
   const endHold = useCallback(
     (result: VoiceOutcome) => {
-      holdRef.current = null;
       setPhase('idle');
       setLiveText('');
       setLocked(false);
@@ -109,11 +102,15 @@ export function useHoldToTranscribe(options?: HoldToTranscribeOptions): HoldToTr
     [showSnackbar, t]
   );
 
-  const sessionHost = useMemo<RecognitionSessionHost>(
+  const sessionHost = useMemo<RecognitionHost>(
     () => ({
       locale,
       level,
-      getCurrentHold: () => holdRef.current,
+      onStart: () => {
+        setOutcome(null);
+        setLocked(false);
+        setPhase('preparing');
+      },
       onPhaseChange: setPhase,
       onLiveText: setLiveText,
       onEnd: endHold,
@@ -121,65 +118,22 @@ export function useHoldToTranscribe(options?: HoldToTranscribeOptions): HoldToTr
     [endHold, level, locale]
   );
 
-  const onPressIn = useCallback(() => {
-    const current = holdRef.current;
-    if (current) {
-      // A press on a locked hold finishes it. Otherwise one hold at a time: a press while the last
-      // one is still finishing is ignored.
-      if (current.locked && current.releasedAt === null) {
-        releaseRecognitionHold(current, sessionHost);
-      }
-
-      return;
-    }
-
-    const hold: Hold = { pressedAt: Date.now(), releasedAt: null, locked: false, session: null };
-    holdRef.current = hold;
-    setOutcome(null);
-    setLocked(false);
-    setPhase('preparing');
-    void prepareRecognition(hold, sessionHost);
-  }, [sessionHost]);
-
-  const onPressOut = useCallback(() => {
-    const hold = holdRef.current;
-    if (!hold || hold.locked || hold.releasedAt !== null) {
-      return;
-    }
-
-    releaseRecognitionHold(hold, sessionHost);
-  }, [sessionHost]);
-
+  const onPressIn = useCallback(() => controller.press(sessionHost), [controller, sessionHost]);
+  const onPressOut = useCallback(() => controller.release(), [controller]);
   const lock = useCallback(() => {
-    const hold = holdRef.current;
-    if (hold && lockRecognitionHold(hold)) {
+    if (controller.lock()) {
       setLocked(true);
     }
-  }, []);
-
+  }, [controller]);
   const cancel = useCallback(() => {
-    const hold = holdRef.current;
-    if (!hold) {
-      return;
+    if (controller.cancel()) {
+      setPhase('idle');
+      setLiveText('');
+      setLocked(false);
     }
+  }, [controller]);
 
-    holdRef.current = null;
-    cancelRecognitionHold(hold);
-    setPhase('idle');
-    setLiveText('');
-    setLocked(false);
-  }, []);
-
-  useEffect(
-    () => () => {
-      const hold = holdRef.current;
-      holdRef.current = null;
-      if (hold) {
-        closeRecognitionSession(hold)?.speech.abort();
-      }
-    },
-    []
-  );
+  useEffect(() => () => controller.dispose(), [controller]);
 
   const dismissOutcome = useCallback(() => setOutcome(null), []);
 

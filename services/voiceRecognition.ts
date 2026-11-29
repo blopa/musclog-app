@@ -50,14 +50,14 @@ export function loadSpeechModule(): SpeechModule {
 }
 
 /** One press of the button: when it happened and the recognition session it started, if any. */
-export type Hold = {
+type Hold = {
   pressedAt: number;
   releasedAt: number | null;
   locked: boolean;
   session: Session | null;
 };
 
-export type Session = {
+type Session = {
   speech: SpeechModule;
   transcript: Transcript;
   failure: VoiceFailure | null;
@@ -72,7 +72,7 @@ export type Session = {
 };
 
 /** Hook-owned state and UI callbacks wired into an imperative recognition session. */
-export type RecognitionSessionHost = {
+type RecognitionSessionHost = {
   locale: string;
   level: VoiceLevelMeter;
   getCurrentHold: () => Hold | null;
@@ -84,7 +84,7 @@ export type RecognitionSessionHost = {
 /**
  * Drops the session's listeners and timer and returns it; the caller decides what the hold became.
  */
-export function closeRecognitionSession(hold: Hold): Session | null {
+function closeRecognitionSession(hold: Hold): Session | null {
   const { session } = hold;
   if (!session) {
     return null;
@@ -140,7 +140,7 @@ function abandonRecognitionSession(session: Session, host: RecognitionSessionHos
  * Starts continuous on-device (or browser on web) speech recognition for `hold` and wires events
  * to `host`.
  */
-export function startRecognitionSession(
+function startRecognitionSession(
   hold: Hold,
   speech: SpeechModule,
   host: RecognitionSessionHost
@@ -278,7 +278,7 @@ export function startRecognitionSession(
  * Checks permission/browser notice and recognizer availability, then starts `hold`'s session if
  * it has not gone stale or been released while waiting.
  */
-export async function prepareRecognition(hold: Hold, host: RecognitionSessionHost): Promise<void> {
+async function prepareRecognition(hold: Hold, host: RecognitionSessionHost): Promise<void> {
   // A hold that is no longer the current one (unmounted, or replaced) must not touch state after
   // an await. Read after EVERY await.
   const isStale = () => host.getCurrentHold() !== hold;
@@ -354,7 +354,7 @@ export async function prepareRecognition(hold: Hold, host: RecognitionSessionHos
 }
 
 /** The end of a hold's speaking: the recognizer is stopped and asked for its last result. */
-export function releaseRecognitionHold(hold: Hold, host: RecognitionSessionHost): void {
+function releaseRecognitionHold(hold: Hold, host: RecognitionSessionHost): void {
   hold.releasedAt = Date.now();
   const { session } = hold;
   if (!session) {
@@ -375,7 +375,7 @@ export function releaseRecognitionHold(hold: Hold, host: RecognitionSessionHost)
 }
 
 /** Marks an active, unreleased hold as locked and triggers haptic confirmation. */
-export function lockRecognitionHold(hold: Hold): boolean {
+function lockRecognitionHold(hold: Hold): boolean {
   if (hold.locked || hold.releasedAt !== null) {
     return false;
   }
@@ -386,9 +386,82 @@ export function lockRecognitionHold(hold: Hold): boolean {
 }
 
 /** Aborts a cancelled hold's session and triggers haptic confirmation. */
-export function cancelRecognitionHold(hold: Hold): void {
+function cancelRecognitionHold(hold: Hold): void {
   closeRecognitionSession(hold)?.speech.abort();
   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+}
+
+/** UI callbacks for a hold. Session state and cleanup remain private to the controller. */
+export type RecognitionHost = {
+  locale: string;
+  level: VoiceLevelMeter;
+  onStart: () => void;
+  onPhaseChange: (phase: 'listening' | 'finishing') => void;
+  onLiveText: (text: string) => void;
+  onEnd: (result: VoiceOutcome) => void;
+};
+
+/** Owns one hold at a time, including pending permission checks and recognizer cleanup. */
+export function createRecognitionController() {
+  let current: Hold | null = null;
+  let sessionHost: RecognitionSessionHost | null = null;
+
+  return {
+    press(host: RecognitionHost): void {
+      if (current) {
+        if (current.locked && current.releasedAt === null && sessionHost) {
+          releaseRecognitionHold(current, sessionHost);
+        }
+
+        return;
+      }
+
+      const hold: Hold = { pressedAt: Date.now(), releasedAt: null, locked: false, session: null };
+      current = hold;
+      sessionHost = {
+        ...host,
+        getCurrentHold: () => current,
+        onEnd: (result) => {
+          if (current !== hold) {
+            return;
+          }
+
+          current = null;
+          sessionHost = null;
+          host.onEnd(result);
+        },
+      };
+      host.onStart();
+      void prepareRecognition(hold, sessionHost);
+    },
+    release(): void {
+      if (current && !current.locked && current.releasedAt === null && sessionHost) {
+        releaseRecognitionHold(current, sessionHost);
+      }
+    },
+    lock(): boolean {
+      return current ? lockRecognitionHold(current) : false;
+    },
+    cancel(): boolean {
+      if (!current) {
+        return false;
+      }
+
+      const hold = current;
+      current = null;
+      sessionHost = null;
+      cancelRecognitionHold(hold);
+      return true;
+    },
+    dispose(): void {
+      const hold = current;
+      current = null;
+      sessionHost = null;
+      if (hold) {
+        closeRecognitionSession(hold)?.speech.abort();
+      }
+    },
+  };
 }
 
 /** Android only: asks the system to download the speech model for `locale`. */

@@ -134,8 +134,7 @@ export async function interpretVoiceCommand(
       canOfferVoiceTool(name, { hasCamera, nativeModel: Boolean(nativeToolCalls) });
     const selection = parseVoiceToolSelection(stored);
     const userOffered = activeVoiceTools(selection, undefined, available);
-    const route =
-      routesVoiceWithRouter && !tool ? await routeVoiceSentence(transcript, userOffered) : null;
+    const route = routesVoiceWithRouter && !tool ? await routeVoiceSentence(transcript) : null;
     // Reading the sentence cannot be interrupted; a cancel during it counts from here.
     if (signal?.aborted) {
       throw new AiCancelledError();

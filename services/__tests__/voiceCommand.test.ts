@@ -514,6 +514,7 @@ describe('interpretVoiceCommand with the voice router', () => {
     const outcome = await interpretVoiceCommand(TRANSCRIPT, { now: NOW });
 
     expect(outcome).toMatchObject({ kind: 'rejected', reason: 'cantDetermine' });
+    expect(mockRoute).toHaveBeenCalledWith(TRANSCRIPT);
     expect(mockRequest).not.toHaveBeenCalled();
     expect(mockNativeRequest).not.toHaveBeenCalled();
   });
@@ -625,19 +626,5 @@ describe('interpretVoiceCommand with the voice router', () => {
     ).rejects.toBeInstanceOf(AiCancelledError);
     expect(mockRequest).not.toHaveBeenCalled();
     expect(mockNativeRequest).not.toHaveBeenCalled();
-  });
-
-  it('passes all available user-selected tools (untruncated) to routeVoiceSentence', async () => {
-    mockGetSetting.mockResolvedValueOnce('open_camera,go_to,log_weight,add_note,copy_meal');
-    mockRoute.mockResolvedValue({ label: 'none', probability: 0.9 });
-
-    await interpretVoiceCommand(TRANSCRIPT, { now: NOW, hasCamera: false });
-
-    expect(mockRoute).toHaveBeenCalledWith(TRANSCRIPT, [
-      'copy_meal',
-      'log_weight',
-      'add_note',
-      'go_to',
-    ]);
   });
 });

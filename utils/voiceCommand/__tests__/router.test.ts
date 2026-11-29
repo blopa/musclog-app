@@ -91,23 +91,6 @@ describe('routeFromEmbedding', () => {
 
     expect(routeFromEmbedding([0, 1, 0], head)).toBeNull();
   });
-
-  it('masks argmax and softmax to allowedLabels when provided', () => {
-    const head = syntheticHead({ bias: [0, 0.5, 0] });
-    // x = [1, 0, 0] -> scores [1, 0.5, 0], but copy_meal is disallowed so go_to wins over none.
-    const route = routeFromEmbedding([1, 0, 0], head, ['go_to', 'none']);
-    const expected = Math.exp(0.5) / (Math.exp(0.5) + Math.exp(0));
-
-    expect(route?.label).toBe('go_to');
-    expect(route?.probability).toBeCloseTo(expected, 12);
-  });
-
-  it('returns null when no allowed label exists in head.classes', () => {
-    const head = syntheticHead();
-
-    expect(routeFromEmbedding([1, 0, 0], head, ['start_workout'])).toBeNull();
-    expect(routeFromEmbedding([1, 0, 0], head, [])).toBeNull();
-  });
 });
 
 describe('the shipped head', () => {

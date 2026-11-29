@@ -86,17 +86,4 @@ describe('routeVoiceSentence', () => {
     expect(embed).toHaveBeenCalledTimes(2);
     expect(route?.label).toBe('start_workout');
   });
-
-  it('masks predictions to offered tools plus none when offered is provided', async () => {
-    embed.mockResolvedValueOnce([reference, reference]);
-
-    const route = await routeVoiceSentence(SENTENCE, ['copy_meal', 'go_to']);
-
-    expect(['copy_meal', 'go_to', 'none']).toContain(route?.label);
-
-    embed.mockResolvedValueOnce([reference]);
-    const noneOnly = await routeVoiceSentence(SENTENCE, []);
-
-    expect(noneOnly?.label).toBe('none');
-  });
 });

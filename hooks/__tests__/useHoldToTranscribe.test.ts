@@ -463,6 +463,27 @@ describe('useHoldToTranscribe', () => {
       expect(mockShowSnackbar).not.toHaveBeenCalled();
     });
 
+    it('ignores a cancelled permission check after a new hold starts', async () => {
+      let resolveFirst: (value: { granted: boolean; canAskAgain: boolean }) => void = () => {};
+      speech.getPermissionsAsync.mockReturnValueOnce(
+        new Promise((resolve) => {
+          resolveFirst = resolve;
+        })
+      );
+      const { result } = renderHook(() => useHoldToTranscribe());
+      act(() => result.current.onPressIn());
+      act(() => result.current.cancel());
+      act(() => result.current.onPressIn());
+      await flush();
+      act(() => emit('start'));
+
+      resolveFirst({ granted: false, canAskAgain: false });
+      await flush();
+      expect(speech.start).toHaveBeenCalledTimes(1);
+      expect(result.current.phase).toBe('listening');
+      expect(result.current.outcome).toBeNull();
+    });
+
     it('never starts a hold cancelled while it was preparing', async () => {
       const { result } = renderHook(() => useHoldToTranscribe());
       act(() => result.current.onPressIn());
