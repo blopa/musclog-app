@@ -73,6 +73,50 @@ function ProviderIconBadge({
   );
 }
 
+function ModelSelectorRow({
+  label,
+  value,
+  fallbackText,
+  onPress,
+}: {
+  label: string;
+  value: string;
+  fallbackText?: string;
+  onPress?: () => void;
+}) {
+  const theme = useTheme();
+  const content = (
+    <View className="flex-row items-center justify-between p-4">
+      <View className="min-w-0 flex-1">
+        <Text className="text-sm font-medium text-text-primary">{label}</Text>
+        <Text
+          className="text-xs text-accent-primary"
+          style={{
+            marginTop: theme.spacing.padding.xsHalf,
+          }}
+        >
+          {value || fallbackText}
+        </Text>
+      </View>
+      {onPress ? (
+        <View className="shrink-0 justify-center pl-2">
+          <ChevronDown size={theme.iconSize.lg} color={theme.colors.text.tertiary} />
+        </View>
+      ) : null}
+    </View>
+  );
+
+  if (!onPress) {
+    return content;
+  }
+
+  return (
+    <Pressable onPress={onPress} className="overflow-hidden active:bg-bg-overlay">
+      {content}
+    </Pressable>
+  );
+}
+
 type AIIntegrationCardProps = {
   sectionTitle: string;
   sectionTitleColor: string;
@@ -242,37 +286,12 @@ function AIIntegrationCard({
             ) : null}
           </View>
 
-          {/* TODO: fix IFEE */}
-          {(() => {
-            const modelRow = (
-              <View className="flex-row items-center justify-between p-4">
-                <View className="min-w-0 flex-1">
-                  <Text className="text-sm font-medium text-text-primary">{modelLabel}</Text>
-                  <Text
-                    className="text-xs text-accent-primary"
-                    style={{
-                      marginTop: theme.spacing.padding.xsHalf,
-                    }}
-                  >
-                    {modelValue || modelFallbackText}
-                  </Text>
-                </View>
-                {onModelPress ? (
-                  <View className="shrink-0 justify-center pl-2">
-                    <ChevronDown size={theme.iconSize.lg} color={theme.colors.text.tertiary} />
-                  </View>
-                ) : null}
-              </View>
-            );
-
-            return onModelPress ? (
-              <Pressable onPress={onModelPress} className="overflow-hidden active:bg-bg-overlay">
-                {modelRow}
-              </Pressable>
-            ) : (
-              modelRow
-            );
-          })()}
+          <ModelSelectorRow
+            label={modelLabel}
+            value={modelValue}
+            fallbackText={modelFallbackText}
+            onPress={onModelPress}
+          />
         </View>
       ) : null}
     </View>
