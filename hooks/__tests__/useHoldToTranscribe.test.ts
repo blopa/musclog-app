@@ -158,6 +158,44 @@ describe('useHoldToTranscribe', () => {
     expect(result.current.outcome).toBeNull();
   });
 
+  it('keeps receiving and combines final speech segments after release', async () => {
+    const { result } = await pressAndStart();
+    act(() => emit('start'));
+    act(() => emit('result', { isFinal: false, results: [{ transcript: 'I want to' }] }));
+    expect(result.current.liveText).toBe('I want to');
+
+    act(() => {
+      jest.advanceTimersByTime(MIN_VOICE_HOLD_MS + 100);
+      result.current.onPressOut();
+    });
+    expect(result.current.phase).toBe('finishing');
+
+    act(() =>
+      emit('result', {
+        isFinal: false,
+        results: [{ transcript: 'I want to track a banana' }],
+      })
+    );
+    act(() =>
+      emit('result', {
+        isFinal: true,
+        results: [{ transcript: 'I want to track a banana' }],
+      })
+    );
+    act(() => emit('result', { isFinal: true, results: [{ transcript: 'today' }] }));
+
+    expect(result.current.phase).toBe('finishing');
+    expect(result.current.outcome).toBeNull();
+
+    act(() => emit('end'));
+
+    expect(result.current.outcome).toEqual({
+      kind: 'text',
+      text: 'I want to track a banana today',
+    });
+    expect(result.current.phase).toBe('idle');
+  });
+
   it('asks for permission once and tells the person to hold again', async () => {
     speech.getPermissionsAsync.mockResolvedValue({ granted: false, canAskAgain: true });
     const { result } = await pressAndStart();
