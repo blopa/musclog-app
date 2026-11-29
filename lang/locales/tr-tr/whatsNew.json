@@ -380,11 +380,11 @@
       },
       "v2_18_15": {
         "voice": {
-          "title": "İstediğini söyle",
-          "description": "Orta düğmeye basılı tut, konuş ve bırak. Yapay zekâ kurulu olduğunda Musclog ne demek istediğini anlar ve doğru ekranı, bilgiler doldurulmuş halde açar. Sen kontrol edip dokunana kadar hiçbir şey kaydedilmez."
+          "title": "Sesli komutlar",
+          "description": "Ortadaki düğmeyi sese geçir, ardından konuşmak için basılı tut. Yapay zekâ kurulduğunda Musclog sözlerini bir işleme dönüştürebilir."
         },
         "log": {
-          "title": "Yazmadan kaydet",
+          "title": "Şunu söylemeyi dene",
           "items": {
             "logMeal": {
               "label": "Öğün kaydet",
@@ -434,8 +434,8 @@
           }
         },
         "privacy": {
-          "title": "Sesin telefonunda kalır",
-          "description": "Konuşma telefonunda metne çevrilir ve Musclog sesini asla saklamaz. Bulut yapay zekâsı kullanıyorsan, komutu anlamak için sözcükler o sağlayıcıya gider. Cihaz içi model bunları telefonunda tutar."
+          "title": "Sesin nasıl işlenir",
+          "description": "Desteklenen telefonlarda konuşma cihazda metne dönüştürülür. Web üzerinde tarayıcın sesi konuşma hizmeti sağlayıcısına gönderebilir. Bulut yapay zekâsı sözcükleri alır; cihazdaki yapay zekâ bunları telefonunda işler."
         },
         "setup": {
           "title": "Kurulum",
@@ -453,6 +453,12 @@
               "description": "Yapay zekâ olmadan söylediklerini yine görürsün, ama hiçbir şey yürütülmez."
             }
           }
+        },
+        "choice": {
+          "title": "Orta düğme",
+          "description": "Ortadaki düğmenin ne yapacağını seç. Bunu daha sonra Görünüm ve ana ekrandan değiştirebilirsin.",
+          "camera": "Kamera",
+          "voice": "Sesten metne"
         }
       }
     }

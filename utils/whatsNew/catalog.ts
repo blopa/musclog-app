@@ -24,6 +24,7 @@ export const WHATS_NEW_ICONS = [
   'scale',
   'activity',
   'camera',
+  'mic',
   'wifiOff',
   'circleCheck',
   'key',
@@ -74,6 +75,7 @@ export const WHATS_NEW_SETTINGS = [
   'showLoggy',
   'animatedLoggy',
   'aiMealCameraFlow',
+  'navCenterAction',
 ] as const;
 export type WhatsNewSetting = (typeof WHATS_NEW_SETTINGS)[number];
 
@@ -88,6 +90,7 @@ export const WHATS_NEW_SETTING_CATALOG = {
   showLoggy: { kind: 'boolean' },
   animatedLoggy: { kind: 'boolean' },
   aiMealCameraFlow: { kind: 'enum', values: ['detailed', 'quick'] },
+  navCenterAction: { kind: 'enum', values: ['camera', 'voice'] },
 } as const satisfies Record<WhatsNewSetting, SettingSpec>;
 
 export type WhatsNewSettingValues = {

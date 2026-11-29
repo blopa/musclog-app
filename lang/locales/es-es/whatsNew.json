@@ -380,11 +380,11 @@
       },
       "v2_18_15": {
         "voice": {
-          "title": "Di lo que quieras",
-          "description": "Mantén pulsado el botón central, habla y suelta. Con la IA configurada, Musclog entiende lo que quieres y abre la pantalla adecuada con los datos ya rellenados. Nada se guarda hasta que lo revises y lo confirmes."
+          "title": "Comandos de voz",
+          "description": "Cambia el botón central a voz y mantenlo pulsado para hablar. Con la IA configurada, Musclog puede convertir tus palabras en una acción."
         },
         "log": {
-          "title": "Registrar sin escribir",
+          "title": "Prueba a decir",
           "items": {
             "logMeal": {
               "label": "Registrar una comida",
@@ -434,8 +434,8 @@
           }
         },
         "privacy": {
-          "title": "Tu voz se queda en tu teléfono",
-          "description": "El habla se convierte en texto en tu teléfono, y Musclog nunca guarda tu audio. Si usas una IA en la nube, las palabras llegan a ese proveedor para entender el comando. El modelo en el dispositivo las mantiene en tu teléfono."
+          "title": "Cómo se procesa tu voz",
+          "description": "En teléfonos compatibles, la voz se convierte en texto en el dispositivo. En la web, el navegador puede enviar audio a su proveedor de voz. Una IA en la nube recibe las palabras; la IA en el dispositivo las procesa en tu teléfono."
         },
         "setup": {
           "title": "Configúralo",
@@ -453,6 +453,12 @@
               "description": "Sin IA sigues viendo lo que dijiste, pero no se ejecuta nada."
             }
           }
+        },
+        "choice": {
+          "title": "Botón central",
+          "description": "Elige qué hace el botón central. Puedes cambiarlo después en Apariencia e inicio.",
+          "camera": "Cámara",
+          "voice": "Voz a texto"
         }
       }
     }

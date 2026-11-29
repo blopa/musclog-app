@@ -380,11 +380,11 @@
       },
       "v2_18_15": {
         "voice": {
-          "title": "Dì quello che vuoi",
-          "description": "Tieni premuto il pulsante centrale, parla e rilascia. Con l’AI configurata, Musclog capisce cosa intendi e apre la schermata giusta con i dati già compilati. Non salva nulla finché non controlli e non tocchi."
+          "title": "Comandi vocali",
+          "description": "Imposta il pulsante centrale sulla voce, poi tienilo premuto per parlare. Con l’IA configurata, Musclog può trasformare le tue parole in un’azione."
         },
         "log": {
-          "title": "Registra senza digitare",
+          "title": "Prova a dire",
           "items": {
             "logMeal": {
               "label": "Registra un pasto",
@@ -434,8 +434,8 @@
           }
         },
         "privacy": {
-          "title": "La tua voce resta sul telefono",
-          "description": "Il parlato viene trasformato in testo sul telefono, e Musclog non conserva mai il tuo audio. Se usi un’AI nel cloud, le parole vanno a quel fornitore per capire il comando. Il modello sul dispositivo le tiene sul tuo telefono."
+          "title": "Come viene gestita la voce",
+          "description": "Sui telefoni compatibili, la voce viene convertita in testo sul dispositivo. Sul web, il browser può inviare l’audio al suo fornitore di riconoscimento vocale. Un’IA nel cloud riceve le parole; l’IA sul dispositivo le elabora sul telefono."
         },
         "setup": {
           "title": "Configurazione",
@@ -453,6 +453,12 @@
               "description": "Senza AI vedi comunque quello che hai detto, ma non viene eseguito nulla."
             }
           }
+        },
+        "choice": {
+          "title": "Pulsante centrale",
+          "description": "Scegli cosa fa il pulsante centrale. Puoi cambiarlo in seguito in Aspetto e schermata iniziale.",
+          "camera": "Fotocamera",
+          "voice": "Voce in testo"
         }
       }
     }

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Text, View } from 'react-native';
 
 import { OptionsSelector } from '@/components/OptionsSelector';
 import { Button } from '@/components/theme/Button';
@@ -11,6 +11,7 @@ import { WeekdayChoiceChips } from '@/components/WeekdayChoiceChips';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
 import type { useWhatsNewChoiceValues } from '@/hooks/useWhatsNewChoiceValues';
+import { canOfferVoiceInput } from '@/utils/voiceInput';
 import type { WhatsNewAction } from '@/utils/whatsNew/catalog';
 import type { WhatsNewBlock } from '@/utils/whatsNew/schema';
 
@@ -56,6 +57,9 @@ export function WhatsNewBlockView({ block, choices, onAction, disabled }: Props)
     }
 
     case 'choice':
+      if (block.setting === 'navCenterAction' && !canOfferVoiceInput(Platform)) {
+        return null;
+      }
       return (
         <ChoiceBlock
           block={block}

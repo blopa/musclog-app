@@ -16,6 +16,7 @@ jest.mock('@/utils/whatsNew/settingIO', () => ({
       showLoggy: true,
       animatedLoggy: true,
       aiMealCameraFlow: 'detailed',
+      navCenterAction: 'camera',
     }).map(([setting, value]) => [setting, { read: jest.fn(async () => value) }])
   ),
   writeWhatsNewSetting: jest.fn(async () => undefined),

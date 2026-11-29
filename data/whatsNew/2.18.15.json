@@ -7,8 +7,7 @@
         {
           "id": "voice",
           "type": "info",
-          "icon": "languages",
-          "pose": "running",
+          "icon": "mic",
           "titleKey": "whatsNew.releases.v2_18_15.voice.title",
           "descriptionKey": "whatsNew.releases.v2_18_15.voice.description"
         }
@@ -35,64 +34,10 @@
               "descriptionKey": "whatsNew.releases.v2_18_15.log.items.logWeight.description"
             },
             {
-              "id": "copyMeal",
-              "icon": "calendar",
-              "labelKey": "whatsNew.releases.v2_18_15.log.items.copyMeal.label",
-              "descriptionKey": "whatsNew.releases.v2_18_15.log.items.copyMeal.description"
-            },
-            {
-              "id": "searchFood",
-              "icon": "target",
-              "labelKey": "whatsNew.releases.v2_18_15.log.items.searchFood.label",
-              "descriptionKey": "whatsNew.releases.v2_18_15.log.items.searchFood.description"
-            },
-            {
-              "id": "addNote",
-              "icon": "list",
-              "labelKey": "whatsNew.releases.v2_18_15.log.items.addNote.label",
-              "descriptionKey": "whatsNew.releases.v2_18_15.log.items.addNote.description"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "go",
-      "blocks": [
-        {
-          "id": "highlights",
-          "type": "featureList",
-          "titleKey": "whatsNew.releases.v2_18_15.go.title",
-          "items": [
-            {
-              "id": "goTo",
-              "icon": "layout",
-              "labelKey": "whatsNew.releases.v2_18_15.go.items.goTo.label",
-              "descriptionKey": "whatsNew.releases.v2_18_15.go.items.goTo.description"
-            },
-            {
-              "id": "askCoach",
-              "icon": "bot",
-              "labelKey": "whatsNew.releases.v2_18_15.go.items.askCoach.label",
-              "descriptionKey": "whatsNew.releases.v2_18_15.go.items.askCoach.description"
-            },
-            {
               "id": "startWorkout",
               "icon": "dumbbell",
               "labelKey": "whatsNew.releases.v2_18_15.go.items.startWorkout.label",
               "descriptionKey": "whatsNew.releases.v2_18_15.go.items.startWorkout.description"
-            },
-            {
-              "id": "logCardio",
-              "icon": "activity",
-              "labelKey": "whatsNew.releases.v2_18_15.go.items.logCardio.label",
-              "descriptionKey": "whatsNew.releases.v2_18_15.go.items.logCardio.description"
-            },
-            {
-              "id": "openCamera",
-              "icon": "camera",
-              "labelKey": "whatsNew.releases.v2_18_15.go.items.openCamera.label",
-              "descriptionKey": "whatsNew.releases.v2_18_15.go.items.openCamera.description"
             }
           ]
         }
@@ -105,37 +50,25 @@
           "id": "privacy",
           "type": "info",
           "icon": "shield",
-          "pose": "reading",
           "titleKey": "whatsNew.releases.v2_18_15.privacy.title",
           "descriptionKey": "whatsNew.releases.v2_18_15.privacy.description"
-        }
-      ]
-    },
-    {
-      "id": "setup",
-      "blocks": [
+        },
         {
-          "id": "highlights",
-          "type": "featureList",
-          "titleKey": "whatsNew.releases.v2_18_15.setup.title",
-          "items": [
+          "id": "centerButton",
+          "type": "choice",
+          "setting": "navCenterAction",
+          "titleKey": "whatsNew.releases.v2_18_15.choice.title",
+          "descriptionKey": "whatsNew.releases.v2_18_15.choice.description",
+          "options": [
             {
-              "id": "button",
-              "icon": "settings",
-              "labelKey": "whatsNew.releases.v2_18_15.setup.items.button.label",
-              "descriptionKey": "whatsNew.releases.v2_18_15.setup.items.button.description"
+              "value": "camera",
+              "icon": "camera",
+              "labelKey": "whatsNew.releases.v2_18_15.choice.camera"
             },
             {
-              "id": "tools",
-              "icon": "shuffle",
-              "labelKey": "whatsNew.releases.v2_18_15.setup.items.tools.label",
-              "descriptionKey": "whatsNew.releases.v2_18_15.setup.items.tools.description"
-            },
-            {
-              "id": "ai",
-              "icon": "bot",
-              "labelKey": "whatsNew.releases.v2_18_15.setup.items.ai.label",
-              "descriptionKey": "whatsNew.releases.v2_18_15.setup.items.ai.description"
+              "value": "voice",
+              "icon": "mic",
+              "labelKey": "whatsNew.releases.v2_18_15.choice.voice"
             }
           ]
         }

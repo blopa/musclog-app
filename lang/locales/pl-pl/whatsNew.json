@@ -380,11 +380,11 @@
       },
       "v2_18_15": {
         "voice": {
-          "title": "Powiedz, czego chcesz",
-          "description": "Przytrzymaj środkowy przycisk, mów i puść. Gdy AI jest skonfigurowane, Musclog zrozumie, co masz na myśli, i otworzy właściwy ekran z już wypełnionymi danymi. Nic nie zostaje zapisane, dopóki tego nie sprawdzisz i nie dotkniesz przycisku."
+          "title": "Polecenia głosowe",
+          "description": "Ustaw środkowy przycisk na mowę, a następnie przytrzymaj go, aby mówić. Po skonfigurowaniu AI Musclog może zamienić Twoje słowa w działanie."
         },
         "log": {
-          "title": "Zapisuj bez pisania",
+          "title": "Powiedz na przykład",
           "items": {
             "logMeal": {
               "label": "Zapisz posiłek",
@@ -434,8 +434,8 @@
           }
         },
         "privacy": {
-          "title": "Twój głos zostaje w telefonie",
-          "description": "Mowa zamieniana jest na tekst w Twoim telefonie, a Musclog nigdy nie zapisuje Twojego nagrania. Jeśli używasz AI w chmurze, słowa trafiają do tego dostawcy, aby zrozumieć polecenie. Model na urządzeniu zostawia je w Twoim telefonie."
+          "title": "Jak przetwarzany jest głos",
+          "description": "Na obsługiwanych telefonach mowa jest zamieniana na tekst na urządzeniu. W przeglądarce dźwięk może zostać wysłany do dostawcy rozpoznawania mowy. AI w chmurze otrzymuje słowa; AI na urządzeniu przetwarza je na telefonie."
         },
         "setup": {
           "title": "Konfiguracja",
@@ -453,6 +453,12 @@
               "description": "Bez AI nadal zobaczysz, co powiedziałeś, ale nic nie zostanie wykonane."
             }
           }
+        },
+        "choice": {
+          "title": "Środkowy przycisk",
+          "description": "Wybierz działanie środkowego przycisku. Możesz to później zmienić w ustawieniach wyglądu i ekranu głównego.",
+          "camera": "Aparat",
+          "voice": "Mowa na tekst"
         }
       }
     }

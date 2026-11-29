@@ -380,11 +380,11 @@
       },
       "v2_18_15": {
         "voice": {
-          "title": "Dites ce que vous voulez",
-          "description": "Maintenez le bouton central, parlez, puis relâchez. Avec l’IA configurée, Musclog comprend ce que vous voulez dire et ouvre le bon écran avec les informations déjà remplies. Rien n’est enregistré avant que vous ne vérifiiez et ne touchiez."
+          "title": "Commandes vocales",
+          "description": "Réglez le bouton central sur la voix, puis maintenez-le enfoncé pour parler. Une fois l’IA configurée, Musclog peut transformer vos paroles en action."
         },
         "log": {
-          "title": "Noter sans taper",
+          "title": "Essayez de dire",
           "items": {
             "logMeal": {
               "label": "Noter un repas",
@@ -434,8 +434,8 @@
           }
         },
         "privacy": {
-          "title": "Votre voix reste sur votre téléphone",
-          "description": "La parole est transformée en texte sur votre téléphone, et Musclog ne conserve jamais votre audio. Si vous utilisez une IA dans le cloud, les mots sont envoyés à ce fournisseur pour comprendre la commande. Le modèle sur l’appareil les garde sur votre téléphone."
+          "title": "Comment votre voix est traitée",
+          "description": "Sur les téléphones compatibles, la parole est convertie en texte sur l’appareil. Sur le Web, votre navigateur peut envoyer l’audio à son fournisseur de reconnaissance vocale. Une IA dans le cloud reçoit les mots ; une IA locale les traite sur votre téléphone."
         },
         "setup": {
           "title": "Configuration",
@@ -453,6 +453,12 @@
               "description": "Sans IA, vous voyez toujours ce que vous avez dit, mais rien n’est exécuté."
             }
           }
+        },
+        "choice": {
+          "title": "Bouton central",
+          "description": "Choisissez la fonction du bouton central. Vous pourrez la modifier dans Apparence et accueil.",
+          "camera": "Appareil photo",
+          "voice": "Voix en texte"
         }
       }
     }

@@ -380,11 +380,11 @@
       },
       "v2_18_15": {
         "voice": {
-          "title": "Say what you want",
-          "description": "Hold the centre button, speak, then let go. With AI set up, Musclog works out what you meant and opens the right screen with it filled in. Nothing is saved until you check it and tap."
+          "title": "Voice commands",
+          "description": "Switch the center button to voice, then hold it to speak. With AI set up, Musclog can turn your words into an action."
         },
         "log": {
-          "title": "Log without typing",
+          "title": "Try saying",
           "items": {
             "logMeal": {
               "label": "Log a meal",
@@ -434,8 +434,8 @@
           }
         },
         "privacy": {
-          "title": "Your voice stays on your phone",
-          "description": "Speech is turned into text on your phone, and Musclog never stores your audio. If you use a cloud AI, the words go to that provider to work out the command. The on-device model keeps them on your phone."
+          "title": "How your voice is handled",
+          "description": "On supported phones, speech becomes text on the device. On the web, your browser may send audio to its speech provider. A cloud AI receives the words; on-device AI processes them on your phone."
         },
         "setup": {
           "title": "Set it up",
@@ -453,6 +453,12 @@
               "description": "Without AI you still see what you said, but nothing is carried out."
             }
           }
+        },
+        "choice": {
+          "title": "Center button",
+          "description": "Choose what the middle button does. You can change this later in Appearance and home.",
+          "camera": "Camera",
+          "voice": "Voice to text"
         }
       }
     }

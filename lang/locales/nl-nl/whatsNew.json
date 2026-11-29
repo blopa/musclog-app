@@ -380,11 +380,11 @@
       },
       "v2_18_15": {
         "voice": {
-          "title": "Zeg wat je wilt",
-          "description": "Houd de middelste knop ingedrukt, spreek en laat los. Met AI ingesteld begrijpt Musclog wat je bedoelt en opent het juiste scherm met de gegevens al ingevuld. Niets wordt opgeslagen voordat je het controleert en op opslaan tikt."
+          "title": "Spraakopdrachten",
+          "description": "Zet de middelste knop op spraak en houd hem ingedrukt om te spreken. Met AI ingesteld kan Musclog je woorden omzetten in een actie."
         },
         "log": {
-          "title": "Loggen zonder typen",
+          "title": "Probeer eens",
           "items": {
             "logMeal": {
               "label": "Een maaltijd noteren",
@@ -434,8 +434,8 @@
           }
         },
         "privacy": {
-          "title": "Je stem blijft op je telefoon",
-          "description": "Spraak wordt op je telefoon zelf omgezet in tekst, en Musclog slaat je audio nooit op. Als je een AI in de cloud gebruikt, gaan de woorden naar die aanbieder om het commando te begrijpen. Het model op het toestel houdt ze op je telefoon."
+          "title": "Zo wordt je stem verwerkt",
+          "description": "Op ondersteunde telefoons wordt spraak op het apparaat omgezet in tekst. Op het web kan je browser audio naar zijn spraakdienst sturen. Een cloud-AI ontvangt de woorden; AI op je apparaat verwerkt ze op je telefoon."
         },
         "setup": {
           "title": "Instellen",
@@ -453,6 +453,12 @@
               "description": "Zonder AI zie je wat je zei, maar er wordt niets uitgevoerd."
             }
           }
+        },
+        "choice": {
+          "title": "Middelste knop",
+          "description": "Kies wat de middelste knop doet. Je kunt dit later aanpassen bij Uiterlijk en startscherm.",
+          "camera": "Camera",
+          "voice": "Spraak naar tekst"
         }
       }
     }

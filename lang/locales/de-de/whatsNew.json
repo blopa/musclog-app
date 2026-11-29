@@ -380,11 +380,11 @@
       },
       "v2_18_15": {
         "voice": {
-          "title": "Sag, was du willst",
-          "description": "Halte die mittlere Taste gedrückt, sprich und lass los. Mit eingerichteter KI erkennt Musclog, was du meinst, und öffnet den passenden Bildschirm mit den Angaben schon ausgefüllt. Gespeichert wird erst, wenn du es prüfst und antippst."
+          "title": "Sprachbefehle",
+          "description": "Stelle die mittlere Schaltfläche auf Sprache um und halte sie zum Sprechen gedrückt. Mit eingerichteter KI kann Musclog deine Worte in eine Aktion umsetzen."
         },
         "log": {
-          "title": "Ohne Tippen eintragen",
+          "title": "Sag zum Beispiel",
           "items": {
             "logMeal": {
               "label": "Eine Mahlzeit eintragen",
@@ -434,8 +434,8 @@
           }
         },
         "privacy": {
-          "title": "Deine Stimme bleibt auf deinem Telefon",
-          "description": "Sprache wird auf deinem Telefon in Text umgewandelt, und Musclog speichert deine Audioaufnahme nie. Wenn du eine Cloud-KI nutzt, gehen die Worte an diesen Anbieter, damit er den Befehl erkennt. Das Modell auf dem Gerät behält sie auf deinem Telefon."
+          "title": "So wird deine Stimme verarbeitet",
+          "description": "Auf unterstützten Smartphones wird Sprache auf dem Gerät in Text umgewandelt. Im Web kann dein Browser Audio an seinen Sprachanbieter senden. Eine Cloud-KI erhält die Wörter; eine lokale KI verarbeitet sie auf deinem Smartphone."
         },
         "setup": {
           "title": "Einrichten",
@@ -453,6 +453,12 @@
               "description": "Ohne KI siehst du, was du gesagt hast, aber es wird nichts ausgeführt."
             }
           }
+        },
+        "choice": {
+          "title": "Mittlere Schaltfläche",
+          "description": "Wähle die Funktion der mittleren Schaltfläche. Du kannst dies später unter Erscheinungsbild und Startseite ändern.",
+          "camera": "Kamera",
+          "voice": "Spracheingabe"
         }
       }
     }

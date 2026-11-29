@@ -38,6 +38,13 @@ test('Loggy toggles read and write the same settings as Appearance and home', as
   await expect(writeWhatsNewSetting('showLoggy', 'off')).rejects.toThrow();
   expect(SettingsService.set).toHaveBeenCalledTimes(2);
 });
+test('center button choice reads and writes the Appearance and home setting', async () => {
+  expect(await WHATS_NEW_SETTING_IO.navCenterAction.read()).toBe('camera');
+  await writeWhatsNewSetting('navCenterAction', 'voice');
+  expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.navCenterAction, 'voice');
+  await expect(writeWhatsNewSetting('navCenterAction', 'mic')).rejects.toThrow();
+  expect(SettingsService.set).toHaveBeenCalledTimes(1);
+});
 test('reschedules only after a successful weekday write', async () => {
   await writeWhatsNewSetting('reviewWeekday', 5);
   expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.reviewWeekday, 5);
