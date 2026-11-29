@@ -81,6 +81,13 @@ export class CatalogueTranslationService {
         return changed(exercise, text) ? [{ exercise, text }] : [];
       });
 
+      const aliasesByExerciseId = new Map<string, string[]>();
+      for (const alias of aliases) {
+        const list = aliasesByExerciseId.get(alias.exerciseId) ?? [];
+        list.push(alias.alias);
+        aliasesByExerciseId.set(alias.exerciseId, list);
+      }
+
       const now = Date.now();
       await commitPrepared(
         database,
@@ -88,9 +95,7 @@ export class CatalogueTranslationService {
         () =>
           changes.map(({ exercise, text }) => {
             const untouched = isUntouched(exercise);
-            const aliasTexts = aliases
-              .filter((alias) => alias.exerciseId === exercise.id)
-              .map((alias) => alias.alias);
+            const aliasTexts = aliasesByExerciseId.get(exercise.id) ?? [];
 
             return exercise.prepareUpdate((record) => {
               record.name = text.name;
