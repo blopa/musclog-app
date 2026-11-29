@@ -76,22 +76,39 @@ function isLabel(value: string): value is VoiceRouterLabel {
  */
 export function routeFromEmbedding(
   embedding: readonly number[],
-  head = VOICE_ROUTER_HEAD
+  head = VOICE_ROUTER_HEAD,
+  allowedLabels?: readonly VoiceRouterLabel[]
 ): VoiceRoute | null {
   const x = unit(embedding, head.weights[0]?.length ?? 0);
   if (!x) {
     return null;
   }
 
-  const scores = head.weights.map((row, index) => dot(row, x) + head.bias[index]);
+  const allowed = allowedLabels ? new Set<string>(allowedLabels) : null;
+  const candidates: number[] = [];
+  for (let index = 0; index < head.classes.length; index++) {
+    if (
+      index < head.weights.length &&
+      index < head.bias.length &&
+      (!allowed || allowed.has(head.classes[index]))
+    ) {
+      candidates.push(index);
+    }
+  }
+
+  if (candidates.length === 0) {
+    return null;
+  }
+
+  const scores = candidates.map((index) => dot(head.weights[index], x) + head.bias[index]);
   const highest = Math.max(...scores);
   // Softmax, shifted by the highest score so no exponential overflows.
   const shares = scores.map((score) => Math.exp(score - highest));
-  const best = scores.indexOf(highest);
-  const label = head.classes[best];
+  const bestOffset = scores.indexOf(highest);
+  const label = head.classes[candidates[bestOffset]];
   if (label === undefined || !isLabel(label)) {
     return null;
   }
 
-  return { label, probability: shares[best] / shares.reduce((sum, share) => sum + share, 0) };
+  return { label, probability: shares[bestOffset] / shares.reduce((sum, share) => sum + share, 0) };
 }

@@ -5,7 +5,9 @@
  * is folded the same way as the sentence, so it is written the way it is spelled.
  */
 
-const COMBINING_MARKS = /[̀-ͯ]/g;
+import { foldSpoken, spokenWords } from '@/utils/textTokens';
+
+export { foldSpoken, spokenWords };
 
 /** Start of each non-ASCII decimal digit block (Arabic-Indic, Extended, Devanagari, full-width). */
 const DIGIT_BASES = [0x0660, 0x06f0, 0x0966, 0xff10];
@@ -34,16 +36,6 @@ function toAsciiChar(ch: string): string {
 /** The text with ASCII digits and decimal separators. */
 export function toAsciiDigits(text: string): string {
   return text.split('').map(toAsciiChar).join('');
-}
-
-/** Lowercase with accents removed: the form the word tables are compared in. */
-export function foldSpoken(text: string): string {
-  return text.toLowerCase().normalize('NFD').replace(COMBINING_MARKS, '');
-}
-
-/** A set of words, written as spelled and held folded. */
-export function spokenWords(words: string): ReadonlySet<string> {
-  return new Set(foldSpoken(words).split(/\s+/).filter(Boolean));
 }
 
 /**

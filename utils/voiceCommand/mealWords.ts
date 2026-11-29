@@ -1,5 +1,6 @@
 import type { MealType } from '@/database/models/NutritionLog';
 import i18n, { AVAILABLE_LANGUAGES } from '@/lang/lang';
+import { foldSpoken } from '@/utils/textTokens';
 
 /**
  * Words that name a meal rather than a food. A small voice model sometimes puts a meal name in the
@@ -26,10 +27,7 @@ const SPOKEN_ONLY_WORDS: Record<NamedMeal, readonly string[]> = {
 };
 
 function normalizeMealText(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+  return foldSpoken(text)
     .replace(/[\s-]+/g, ' ')
     .trim()
     .replace(/^[.,;:!?¡¿"']+|[.,;:!?¡¿"']+$/g, '')

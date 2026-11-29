@@ -48,6 +48,31 @@ const AI_KEY_TEST_MESSAGE_KEYS = {
   network: 'errors.aiKeyTestNetwork',
 } as const satisfies Record<AiKeyTestResult, string>;
 
+function ProviderIconBadge({
+  backgroundColor,
+  children,
+}: {
+  backgroundColor: string;
+  children: ReactNode;
+}) {
+  const theme = useTheme();
+
+  return (
+    <View
+      style={{
+        width: theme.size['8'],
+        height: theme.size['8'],
+        borderRadius: theme.borderRadius.full / 2,
+        backgroundColor,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      {children}
+    </View>
+  );
+}
+
 type AIIntegrationCardProps = {
   sectionTitle: string;
   sectionTitleColor: string;
@@ -217,25 +242,37 @@ function AIIntegrationCard({
             ) : null}
           </View>
 
-          {/* Model Selector */}
-          <Pressable onPress={onModelPress} className="overflow-hidden active:bg-bg-overlay">
-            <View className="flex-row items-center justify-between p-4">
-              <View className="min-w-0 flex-1">
-                <Text className="text-sm font-medium text-text-primary">{modelLabel}</Text>
-                <Text
-                  className="text-xs text-accent-primary"
-                  style={{
-                    marginTop: theme.spacing.padding.xsHalf,
-                  }}
-                >
-                  {modelValue || modelFallbackText}
-                </Text>
+          {/* TODO: fix IFEE */}
+          {(() => {
+            const modelRow = (
+              <View className="flex-row items-center justify-between p-4">
+                <View className="min-w-0 flex-1">
+                  <Text className="text-sm font-medium text-text-primary">{modelLabel}</Text>
+                  <Text
+                    className="text-xs text-accent-primary"
+                    style={{
+                      marginTop: theme.spacing.padding.xsHalf,
+                    }}
+                  >
+                    {modelValue || modelFallbackText}
+                  </Text>
+                </View>
+                {onModelPress ? (
+                  <View className="shrink-0 justify-center pl-2">
+                    <ChevronDown size={theme.iconSize.lg} color={theme.colors.text.tertiary} />
+                  </View>
+                ) : null}
               </View>
-              <View className="shrink-0 justify-center pl-2">
-                <ChevronDown size={theme.iconSize.lg} color={theme.colors.text.tertiary} />
-              </View>
-            </View>
-          </Pressable>
+            );
+
+            return onModelPress ? (
+              <Pressable onPress={onModelPress} className="overflow-hidden active:bg-bg-overlay">
+                {modelRow}
+              </Pressable>
+            ) : (
+              modelRow
+            );
+          })()}
         </View>
       ) : null}
     </View>
@@ -488,21 +525,12 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
         }
       },
       icon: (
-        <View
-          style={{
-            width: theme.size['8'],
-            height: theme.size['8'],
-            borderRadius: theme.borderRadius.full / 2,
-            backgroundColor: tint.background,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
+        <ProviderIconBadge backgroundColor={tint.background}>
           <Bot
             size={config.iconSize === 'lg' ? theme.iconSize.lg : theme.iconSize.md}
             color={tint.foreground}
           />
-        </View>
+        </ProviderIconBadge>
       ),
     };
   };
@@ -520,18 +548,9 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
         }
       },
       icon: (
-        <View
-          style={{
-            width: theme.size['8'],
-            height: theme.size['8'],
-            borderRadius: theme.borderRadius.full / 2,
-            backgroundColor: theme.colors.status.success20,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
+        <ProviderIconBadge backgroundColor={theme.colors.status.success20}>
           <Bot size={theme.iconSize.md} color={theme.colors.status.success} />
-        </View>
+        </ProviderIconBadge>
       ),
     },
   ];
@@ -667,7 +686,6 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
               hasUnsavedChanges={hasLocalLlmChanges}
               modelLabel={t('settings.aiSettings.localLlmModel')}
               modelValue={localStateLlmModel}
-              onModelPress={() => {}}
               extraInputs={
                 <View className="mb-4 gap-4">
                   <TextInput
@@ -699,18 +717,9 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
           subtitle={t('settings.aiBehavior.subtitle')}
           onPress={() => setBehaviorVisible(true)}
           leading={
-            <View
-              style={{
-                width: theme.size['8'],
-                height: theme.size['8'],
-                borderRadius: theme.borderRadius.full / 2,
-                backgroundColor: theme.colors.accent.primary20,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
+            <ProviderIconBadge backgroundColor={theme.colors.accent.primary20}>
               <Settings2 size={theme.iconSize.md} color={theme.colors.accent.primary} />
-            </View>
+            </ProviderIconBadge>
           }
         />
 

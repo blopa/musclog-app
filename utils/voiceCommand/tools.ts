@@ -35,6 +35,10 @@ export type VoiceExample = { say: string; arguments: string };
  */
 export type VoiceToolEffect = 'navigate' | 'prefill' | 'confirm';
 
+/** Canonical verb order for the 1.2B text model's one-line instruction. */
+export const VOICE_TEXT_VERBS = ['log', 'copy', 'open', 'write', 'start'] as const;
+export type VoiceTextVerb = (typeof VOICE_TEXT_VERBS)[number];
+
 export type VoiceToolDefinition = {
   effect: VoiceToolEffect;
   /** For the system prompt: what the tool does and which fields it reads. */
@@ -61,6 +65,10 @@ export type VoiceToolDefinition = {
     dropsOtherMeal?: boolean;
     /** Only about food, so the example turns may say that food is all the model does. */
     logsFood?: boolean;
+    /** Action verb used in the 1.2B text model's one-line instruction when offered. */
+    textVerb?: VoiceTextVerb;
+    /** Part of the measured 6-tool set that keeps the exact legacy text-model instruction. */
+    legacyTextInstruction?: boolean;
     /** What the 1.2B text model is shown instead, where its own wording measured better. */
     textModel?: { description: string; slots: Partial<Record<VoiceSlotKey, string>> };
     /** Never offered to a downloaded model: a measurement found it routes this tool badly. */
@@ -97,6 +105,8 @@ export const VOICE_TOOLS: Record<VoiceActionTool, VoiceToolDefinition> = {
       },
       order: 1,
       logsFood: true,
+      textVerb: 'copy',
+      legacyTextInstruction: true,
       // The 1.2B put the day said into `day` (the target) with the wording above.
       textModel: {
         description:
@@ -147,6 +157,8 @@ export const VOICE_TOOLS: Record<VoiceActionTool, VoiceToolDefinition> = {
       order: 0,
       logsFood: true,
       dropsOtherMeal: true,
+      textVerb: 'open',
+      legacyTextInstruction: true,
       examples: { order: 2, turns: [{ say: 'I had a banana', arguments: '{"food":"banana"}' }] },
     },
     resolve: resolveSearchFood,
@@ -164,6 +176,8 @@ export const VOICE_TOOLS: Record<VoiceActionTool, VoiceToolDefinition> = {
         day: 'The day of the weigh-in.',
       },
       order: 2,
+      textVerb: 'log',
+      legacyTextInstruction: true,
       examples: {
         order: 0,
         turns: [{ say: 'My weight is 81.5', arguments: '{"weight":"81.5"}' }],
@@ -190,6 +204,8 @@ export const VOICE_TOOLS: Record<VoiceActionTool, VoiceToolDefinition> = {
       order: 3,
       logsFood: true,
       dropsOtherMeal: true,
+      textVerb: 'log',
+      legacyTextInstruction: true,
       examples: {
         order: 3,
         turns: [
@@ -211,6 +227,8 @@ export const VOICE_TOOLS: Record<VoiceActionTool, VoiceToolDefinition> = {
       description: 'Write down a note, when the person says note, remember or write down.',
       slots: { text: 'The words of the note.' },
       order: 4,
+      textVerb: 'write',
+      legacyTextInstruction: true,
       examples: {
         order: 4,
         turns: [{ say: 'Take a note: buy more oats', arguments: '{"text":"buy more oats"}' }],
@@ -229,6 +247,8 @@ export const VOICE_TOOLS: Record<VoiceActionTool, VoiceToolDefinition> = {
       description: 'Open a screen of the app, when the person asks to see, show or open it.',
       slots: { screen: 'The screen to open. checkin is the weekly review.' },
       order: 5,
+      textVerb: 'open',
+      legacyTextInstruction: true,
       examples: {
         order: 5,
         turns: [{ say: 'Show me my progress', arguments: '{"screen":"progress"}' }],
@@ -262,6 +282,7 @@ export const VOICE_TOOLS: Record<VoiceActionTool, VoiceToolDefinition> = {
       description: 'Start a workout, when the person asks to start or begin training.',
       slots: {},
       order: 7,
+      textVerb: 'start',
       examples: { order: 7, turns: [{ say: 'Start my leg day', arguments: '{}' }] },
     },
     resolve: resolveStartWorkout,
@@ -278,6 +299,7 @@ export const VOICE_TOOLS: Record<VoiceActionTool, VoiceToolDefinition> = {
         'Record a walk or run the person did, with its distance or time. No other sport.',
       slots: { activity: 'Walk or run.', day: 'The day it happened.' },
       order: 8,
+      textVerb: 'log',
       examples: {
         order: 8,
         turns: [{ say: 'I ran 5 km in 30 minutes', arguments: '{"activity":"run"}' }],
@@ -296,6 +318,7 @@ export const VOICE_TOOLS: Record<VoiceActionTool, VoiceToolDefinition> = {
       description: 'Open the camera, to scan a barcode, photograph food or read a nutrition label.',
       slots: { camera_mode: 'Only if said: what the camera is for.' },
       order: 9,
+      textVerb: 'open',
       examples: {
         order: 9,
         turns: [{ say: 'Scan this barcode', arguments: '{"camera_mode":"barcode"}' }],
@@ -338,4 +361,14 @@ export function resolveVoiceCommand(
   }
 
   return VOICE_TOOLS[command.tool].resolve(command, context);
+}
+
+/** Whether `name` is one of the registered action tools. */
+export function isVoiceActionTool(name: string): name is VoiceActionTool {
+  return Object.prototype.hasOwnProperty.call(VOICE_TOOLS, name);
+}
+
+/** Whether the tool accepts any spoken detail slots beyond the tool pick itself. */
+export function hasVoiceToolSlots(tool: VoiceActionTool): boolean {
+  return Object.keys(VOICE_TOOLS[tool].native.slots).length > 0;
 }

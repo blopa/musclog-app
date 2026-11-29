@@ -117,3 +117,21 @@ export function readToolCalls(raw: unknown): LocalToolCall[] {
 
   return calls;
 }
+
+/** Attaches a photo (`file://` path or `data:` URL) to the last user message in engine wire format. */
+export function withPhoto(messages: ReturnType<typeof toEngineMessages>, image: string) {
+  const lastUser = [...messages].reverse().findIndex((m) => m.role === 'user');
+  const index = lastUser === -1 ? -1 : messages.length - 1 - lastUser;
+
+  return messages.map((message, position) =>
+    position === index
+      ? {
+          role: message.role,
+          content: [
+            { type: 'text', text: message.content },
+            { type: 'image_url', image_url: { url: image } },
+          ],
+        }
+      : message
+  );
+}

@@ -5,7 +5,12 @@ import type {
 } from '@/services/localModels/llamaRuntime';
 import { isRecord } from '@/utils/isRecord';
 import { slotChoices, SLOTS, type VoiceSlotKey } from '@/utils/voiceCommand/schema';
-import { VOICE_TOOLS, type VoiceExample } from '@/utils/voiceCommand/tools';
+import {
+  isVoiceActionTool,
+  VOICE_TEXT_VERBS,
+  VOICE_TOOLS,
+  type VoiceExample,
+} from '@/utils/voiceCommand/tools';
 import {
   type NativeVoiceModel,
   VOICE_ACTION_TOOLS,
@@ -118,19 +123,13 @@ const TEXT_MODEL_INSTRUCTION =
 
 /** The measured legacy sets keep their exact instruction. New sets describe the offered actions. */
 function textInstruction(offered: readonly VoiceActionTool[]): string {
-  const has = (tool: VoiceActionTool) => offered.includes(tool);
-  const coach = has('ask_coach');
-  if (!coach && !has('start_workout') && !has('log_cardio') && !has('open_camera')) {
+  const coach = offered.includes('ask_coach');
+  if (offered.every((tool) => VOICE_TOOLS[tool].native.legacyTextInstruction)) {
     return TEXT_MODEL_INSTRUCTION;
   }
 
-  const verbs = [
-    (has('log_weight') || has('log_meal') || has('log_cardio')) && 'log',
-    has('copy_meal') && 'copy',
-    (has('search_food') || has('go_to') || has('open_camera')) && 'open',
-    has('add_note') && 'write',
-    has('start_workout') && 'start',
-  ].filter(Boolean);
+  const offeredVerbs = new Set(offered.map((tool) => VOICE_TOOLS[tool].native.textVerb));
+  const verbs = VOICE_TEXT_VERBS.filter((verb) => offeredVerbs.has(verb));
   const last = verbs.pop();
   const actions = verbs.length ? `${verbs.join(', ')} or ${last}` : last;
   const requests = [
@@ -244,7 +243,7 @@ export function nativeVoiceReply(reply: {
 
     const command: NativeVoiceCommand = { ...bestSlots(call.arguments, args), tool: call.name };
     // Filler: the model writes "other" when no meal was said, and the meal then follows the clock.
-    const native = Object.entries(VOICE_TOOLS).find(([name]) => name === command.tool)?.[1].native;
+    const native = isVoiceActionTool(command.tool) ? VOICE_TOOLS[command.tool].native : undefined;
     if (native?.dropsOtherMeal && command.meal === 'other') {
       delete command.meal;
     }

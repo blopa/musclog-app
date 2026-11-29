@@ -5,19 +5,16 @@
  * accents are folded through NFD and the combining-mark range.
  */
 
-const COMBINING_MARKS = /[\u0300-\u036f]/g;
+import { foldSpoken } from '@/utils/textTokens';
+
 const SEPARATORS = /[\s.,;:!?¡¿'"“”‘’()[\]{}/\\\-–—+&*]+/;
 const MIN_MATCH_CHARS = 3;
 const MIN_LENGTH_SHARE = 2 / 3;
 /** How much of a note's wording must have been said for it to stand in for the transcript. */
 const MIN_SAID_SHARE = 0.8;
 
-function fold(text: string): string {
-  return text.toLowerCase().normalize('NFD').replace(COMBINING_MARKS, '');
-}
-
 function wordsOf(text: string): string[] {
-  return fold(text)
+  return foldSpoken(text)
     .split(SEPARATORS)
     .filter((word) => word.length > 0);
 }

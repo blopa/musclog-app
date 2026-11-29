@@ -13,6 +13,7 @@ import {
   type VoiceRoute,
   voiceRouterInput,
 } from '@/utils/voiceCommand/router';
+import type { VoiceActionTool } from '@/utils/voiceCommand/types';
 
 /** Required inline, so importing this file never loads llama.rn. */
 function runtime(): typeof import('@/services/localModels/llamaRuntime') {
@@ -28,7 +29,10 @@ let referenceMatches: boolean | null = null;
  * or its numbers differ from the trained ones): the caller then asks the language model, as it did
  * before there was a router. Never rejects.
  */
-export async function routeVoiceSentence(sentence: string): Promise<VoiceRoute | null> {
+export async function routeVoiceSentence(
+  sentence: string,
+  offered?: readonly VoiceActionTool[]
+): Promise<VoiceRoute | null> {
   if (referenceMatches === false) {
     return null;
   }
@@ -54,7 +58,11 @@ export async function routeVoiceSentence(sentence: string): Promise<VoiceRoute |
       }
     }
 
-    return routeFromEmbedding(embedding);
+    return routeFromEmbedding(
+      embedding,
+      VOICE_ROUTER_HEAD,
+      offered ? [...offered, 'none'] : undefined
+    );
   } catch (error) {
     void handleError(error, 'voiceRouter.route', { showSnackbar: false });
 

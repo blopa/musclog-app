@@ -24,7 +24,7 @@ import {
 import { parseChosenCommand, parseVoiceCommands } from '@/utils/voiceCommand/parse';
 import { getVoiceCommandSystemPrompt } from '@/utils/voiceCommand/prompt';
 import { buildVoiceCommandSchema } from '@/utils/voiceCommand/schema';
-import { resolveVoiceCommand, VOICE_TOOLS } from '@/utils/voiceCommand/tools';
+import { hasVoiceToolSlots, resolveVoiceCommand } from '@/utils/voiceCommand/tools';
 import {
   activeVoiceTools,
   canOfferVoiceTool,
@@ -130,21 +130,22 @@ export async function interpretVoiceCommand(
       SettingsService.getUnits(),
     ]);
     const { maxVoiceTools, nativeToolCalls, routesVoiceWithRouter } = providerPolicyFor(config);
-    const route = routesVoiceWithRouter && !tool ? await routeVoiceSentence(transcript) : null;
+    const available = (name: VoiceActionTool) =>
+      canOfferVoiceTool(name, { hasCamera, nativeModel: Boolean(nativeToolCalls) });
+    const selection = parseVoiceToolSelection(stored);
+    const userOffered = activeVoiceTools(selection, undefined, available);
+    const route =
+      routesVoiceWithRouter && !tool ? await routeVoiceSentence(transcript, userOffered) : null;
     // Reading the sentence cannot be interrupted; a cancel during it counts from here.
     if (signal?.aborted) {
       throw new AiCancelledError();
     }
 
-    const available = (name: VoiceActionTool) =>
-      canOfferVoiceTool(name, { hasCamera, nativeModel: Boolean(nativeToolCalls) });
     // A model that has to choose is offered only as many tools as it can choose between.
-    const modelChooses = !routesVoiceWithRouter || (!route && !tool);
-    const offered = activeVoiceTools(
-      parseVoiceToolSelection(stored),
-      modelChooses ? maxVoiceTools : undefined,
-      available
-    );
+    const offered =
+      routesVoiceWithRouter && (route || tool)
+        ? userOffered
+        : activeVoiceTools(selection, maxVoiceTools, available);
     // The camera or the model may have changed since the tool was picked.
     if (tool && !available(tool)) {
       return { kind: 'rejected', reason: 'cantDetermine', offered };
@@ -163,7 +164,7 @@ export async function interpretVoiceCommand(
     // A picked tool was offered a moment ago; it stays usable if the choice changed since.
     const usable = tool && !offered.includes(tool) ? [...offered, tool] : offered;
     const commands =
-      decided && Object.keys(VOICE_TOOLS[decided].native.slots).length === 0
+      decided && !hasVoiceToolSlots(decided)
         ? [parseChosenCommand(null, decided)]
         : await requestCommands({ ...config, signal }, transcript, usable, decided);
     if (!commands) {

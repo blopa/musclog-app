@@ -2,6 +2,7 @@
  * Reads the body weight a spoken sentence names, so a voice command is checked against what was
  * actually said rather than what the model wrote. Pure: no React Native, no database.
  */
+import { foldSpoken } from '@/utils/textTokens';
 import { toAsciiDigits } from '@/utils/voiceCommand/spokenNumbers';
 import type { VoiceWeightUnit } from '@/utils/voiceCommand/types';
 import { parseImportNumber } from '@/utils/workoutImport/parseNumber';
@@ -44,8 +45,6 @@ const WEIGHING_PREFIXES = [
   'вешу',
 ];
 
-const COMBINING_MARKS = /[\u0300-\u036f]/g;
-
 /** A run of digits with an optional decimal part, either separator. */
 const NUMBER_PATTERN = /\d+(?:[.,]\d+)?/g;
 
@@ -66,16 +65,12 @@ function normalizeTranscript(transcript: string): string {
 
 /** Every number in the text, with its position. Cells that do not parse are skipped. */
 function figuresIn(text: string): Figure[] {
-  const pattern = new RegExp(NUMBER_PATTERN.source, 'g');
   const figures: Figure[] = [];
-  let match = pattern.exec(text);
-  while (match) {
+  for (const match of text.matchAll(NUMBER_PATTERN)) {
     const value = parseImportNumber(match[0]);
     if (value !== null) {
       figures.push({ value, start: match.index, end: match.index + match[0].length });
     }
-
-    match = pattern.exec(text);
   }
 
   return figures;
@@ -83,15 +78,11 @@ function figuresIn(text: string): Figure[] {
 
 /** Every word in the text, in order, with its position. */
 function wordsIn(text: string): Word[] {
-  const pattern = new RegExp(WORD_PATTERN.source, 'g');
-  const words: Word[] = [];
-  let match = pattern.exec(text);
-  while (match) {
-    words.push({ text: match[0], start: match.index, end: match.index + match[0].length });
-    match = pattern.exec(text);
-  }
-
-  return words;
+  return [...text.matchAll(WORD_PATTERN)].map((match) => ({
+    text: match[0],
+    start: match.index,
+    end: match.index + match[0].length,
+  }));
 }
 
 /** The unit a single word names, or null when it names none. */
@@ -145,7 +136,7 @@ export function mentionsBodyWeight(transcript: string): boolean {
     return true;
   }
 
-  const folded = normalizeTranscript(transcript).normalize('NFD').replace(COMBINING_MARKS, '');
+  const folded = foldSpoken(normalizeTranscript(transcript));
 
   return wordsIn(folded).some((word) =>
     WEIGHING_PREFIXES.some((prefix) => word.text.startsWith(prefix))

@@ -7,7 +7,7 @@ import {
 } from '@/utils/voiceCommand/nativeTools';
 import { parseVoiceCommands } from '@/utils/voiceCommand/parse';
 import { SLOTS } from '@/utils/voiceCommand/schema';
-import { VOICE_TOOLS } from '@/utils/voiceCommand/tools';
+import { hasVoiceToolSlots, isVoiceActionTool, VOICE_TOOLS } from '@/utils/voiceCommand/tools';
 import { activeVoiceTools, DEFAULT_VOICE_TOOL_SELECTION } from '@/utils/voiceCommand/toolSelection';
 import { VOICE_ACTION_TOOLS, type VoiceActionTool } from '@/utils/voiceCommand/types';
 
@@ -470,5 +470,26 @@ describe('first requests with the new native voice tools', () => {
     const instruction = nativeVoiceMessages(['ask_coach'], undefined, 'text')[0].content;
     expect(instruction).toContain('asks a question');
     expect(instruction).not.toContain('log, copy');
+  });
+
+  it('assembles all offered text verbs in canonical order from the registry', () => {
+    const instruction = nativeVoiceMessages(
+      ['start_workout', 'add_note', 'open_camera', 'copy_meal', 'log_weight', 'ask_coach'],
+      undefined,
+      'text'
+    )[0].content;
+
+    expect(instruction).toBe(
+      'Call a tool only when the sentence asks the app to log, copy, open, write or start something, or asks a question or asks for advice. Otherwise reply "Okay." and call no tool. A greeting, thanks or a statement is not a request.'
+    );
+  });
+
+  it('identifies registered action tools and whether they define slots', () => {
+    expect(isVoiceActionTool('search_food')).toBe(true);
+    expect(isVoiceActionTool('none')).toBe(false);
+    expect(isVoiceActionTool('toString')).toBe(false);
+    expect(hasVoiceToolSlots('search_food')).toBe(true);
+    expect(hasVoiceToolSlots('start_workout')).toBe(false);
+    expect(hasVoiceToolSlots('ask_coach')).toBe(false);
   });
 });

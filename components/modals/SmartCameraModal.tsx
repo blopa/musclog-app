@@ -27,7 +27,6 @@ import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useTheme } from '@/hooks/useTheme';
 import { recognizeText as ocrRecognizeText } from '@/services/OcrService';
-import type { SearchResultProduct } from '@/types/openFoodFacts';
 import {
   extractMacrosFromLabelPhoto,
   extractMacrosFromLabelText,
@@ -169,6 +168,25 @@ function BottomRightControl({
   return <View className="h-12 w-12" />;
 }
 
+type AiLabelProduct = {
+  product_name: string;
+  nutriments: {
+    'energy-kcal_100g': number;
+    proteins_100g: number;
+    carbohydrates_100g: number;
+    fat_100g: number;
+  };
+  serving_size: number;
+};
+
+type CameraOverlay =
+  | { kind: 'context' }
+  | { kind: 'barcodeTextSearch' }
+  | { kind: 'addFood' }
+  | { kind: 'newCustomFood' }
+  | { kind: 'foodSearch'; initialTab: 'all' | 'myFoods' | 'openfood' | 'usda' | 'meals' }
+  | { kind: 'aiLabelDetails'; product: AiLabelProduct };
+
 type CameraModalProps = {
   visible: boolean;
   onClose: () => void;
@@ -221,19 +239,9 @@ export default function SmartCameraModal({
   );
   const meal = useMealCameraSession({ visible, cameraMode });
   const { ai } = meal;
-  const [isContextModalVisible, setIsContextModalVisible] = useState(false);
-  const [isBarcodeTextSearchModalVisible, setIsBarcodeTextSearchModalVisible] = useState(false);
+  const [activeOverlay, setActiveOverlay] = useState<CameraOverlay | null>(null);
   const [barcodeTextSearchValue, setBarcodeTextSearchValue] = useState('');
-  const [isAddFoodModalVisible, setIsAddFoodModalVisible] = useState(false);
-  const [isNewCustomFoodModalVisible, setIsNewCustomFoodModalVisible] = useState(false);
-
-  const [isFoodSearchModalVisible, setIsFoodSearchModalVisible] = useState(false);
-  const [foodSearchInitialTab, setFoodSearchInitialTab] = useState<
-    'all' | 'myFoods' | 'openfood' | 'usda' | 'meals'
-  >('all');
   const [selectedMealType, setSelectedMealType] = useState<MealType>('lunch');
-  /** Synthetic product from AI label (OCR or vision) for FoodMealTrackingDetailsModal */
-  const [productFromAiLabel, setProductFromAiLabel] = useState<SearchResultProduct | null>(null);
 
   const isBarcodeScanning = cameraMode === 'barcode-scan';
   const cameraRef = useRef<CameraViewRef>(null);
@@ -242,7 +250,8 @@ export default function SmartCameraModal({
   const barcode = useBarcodeScanner({ visible, onBarcodeScanned, onClose });
   const { isSearchingBarcodeRef } = barcode;
 
-  const isFoodDetailsModalVisible = barcode.detectedBarcode !== null || productFromAiLabel !== null;
+  const aiLabelProduct = activeOverlay?.kind === 'aiLabelDetails' ? activeOverlay.product : null;
+  const isFoodDetailsModalVisible = barcode.detectedBarcode !== null || aiLabelProduct !== null;
 
   const handleClose = useCallback(() => {
     isSearchingBarcodeRef.current = false;
@@ -274,13 +283,9 @@ export default function SmartCameraModal({
   // missing from this list leaves the camera feed live behind that modal.
   const isAnyChildModalVisible = [
     meal.isSheetVisible,
-    isContextModalVisible,
-    isBarcodeTextSearchModalVisible,
+    activeOverlay !== null,
     barcode.isFoodNotFoundModalVisible,
-    isFoodDetailsModalVisible,
-    isAddFoodModalVisible,
-    isNewCustomFoodModalVisible,
-    isFoodSearchModalVisible,
+    barcode.detectedBarcode !== null,
     meal.review !== null,
     opticalOffer.isReceiveVisible,
   ].some(Boolean);
@@ -288,25 +293,22 @@ export default function SmartCameraModal({
   const isCameraActive =
     visible && !barcode.isSearchingBarcode && !ai.processing && !isAnyChildModalVisible;
 
-  /** Map AI label macro result to synthetic SearchResultProduct for FoodMealTrackingDetailsModal. */
-  const macroEstimateToSearchResultProduct = useCallback(
-    (result: MacroEstimate): SearchResultProduct => {
-      const grams = result.grams ?? 100;
-      const scale = 100 / grams;
+  /** Map AI label macro result to synthetic product for FoodMealTrackingDetailsModal. */
+  const macroEstimateToAiLabelProduct = useCallback((result: MacroEstimate): AiLabelProduct => {
+    const grams = result.grams ?? 100;
+    const scale = 100 / grams;
 
-      return {
-        product_name: result.name,
-        nutriments: {
-          'energy-kcal_100g': result.kcal * scale,
-          proteins_100g: result.protein * scale,
-          carbohydrates_100g: result.carbs * scale,
-          fat_100g: result.fat * scale,
-        },
-        serving_size: grams,
-      } as unknown as SearchResultProduct;
-    },
-    []
-  );
+    return {
+      product_name: result.name,
+      nutriments: {
+        'energy-kcal_100g': result.kcal * scale,
+        proteins_100g: result.protein * scale,
+        carbohydrates_100g: result.carbs * scale,
+        fat_100g: result.fat * scale,
+      },
+      serving_size: grams,
+    };
+  }, []);
 
   // Update camera mode when mode prop changes
   useEffect(() => {
@@ -323,12 +325,7 @@ export default function SmartCameraModal({
   useEffect(() => {
     if (!visible) {
       const reset = () => {
-        setIsContextModalVisible(false);
-        setIsBarcodeTextSearchModalVisible(false);
-        setIsAddFoodModalVisible(false);
-        setIsNewCustomFoodModalVisible(false);
-        setIsFoodSearchModalVisible(false);
-        setProductFromAiLabel(null);
+        setActiveOverlay(null);
         isSearchingBarcodeRef.current = false;
       };
 
@@ -407,7 +404,10 @@ export default function SmartCameraModal({
               fat: result.fat,
             })
           );
-          setProductFromAiLabel(macroEstimateToSearchResultProduct(result));
+          setActiveOverlay({
+            kind: 'aiLabelDetails',
+            product: macroEstimateToAiLabelProduct(result),
+          });
 
           return null;
         },
@@ -422,7 +422,7 @@ export default function SmartCameraModal({
       isAIVisionEnabled,
       i18n.language,
       i18n.resolvedLanguage,
-      macroEstimateToSearchResultProduct,
+      macroEstimateToAiLabelProduct,
       runCameraAiTask,
       isAiBusy,
       t,
@@ -480,11 +480,11 @@ export default function SmartCameraModal({
 
   const handleFoodDetailsClose = useCallback(() => {
     barcode.handleFoodDetailsClose();
-    setProductFromAiLabel(null);
+    setActiveOverlay((prev) => (prev?.kind === 'aiLabelDetails' ? null : prev));
   }, [barcode]);
 
   const handleAddFoodClose = useCallback(() => {
-    setIsAddFoodModalVisible(false);
+    setActiveOverlay(null);
   }, []);
 
   const handleCreateCustomFood = useCallback(() => {
@@ -492,24 +492,20 @@ export default function SmartCameraModal({
     // On iOS, presenting a modal while a sibling is still active causes the
     // new presentation to be silently dropped (UIViewController hierarchy bug).
     barcode.handleFoodNotFoundClose();
-    setIsAddFoodModalVisible(false);
-    setIsFoodSearchModalVisible(false);
-    setIsNewCustomFoodModalVisible(true);
+    setActiveOverlay({ kind: 'newCustomFood' });
   }, [barcode]);
 
   const handleNewCustomFoodClose = useCallback(() => {
-    setIsNewCustomFoodModalVisible(false);
+    setActiveOverlay(null);
   }, []);
 
   const handleTrackCustomMeal = useCallback(() => {
-    setIsAddFoodModalVisible(false);
-    setFoodSearchInitialTab('meals');
-    setIsFoodSearchModalVisible(true);
+    setActiveOverlay({ kind: 'foodSearch', initialTab: 'meals' });
   }, []);
 
   const handleMealTypeSelect = useCallback((mealType: MealType) => {
     setSelectedMealType(mealType);
-    setIsAddFoodModalVisible(false);
+    setActiveOverlay(null);
   }, []);
 
   const handleAiCameraPress = useCallback(() => {
@@ -539,14 +535,13 @@ export default function SmartCameraModal({
     if (onOpenFoodSearch) {
       onOpenFoodSearch(selectedMealType);
     } else {
-      setFoodSearchInitialTab('all');
-      setIsFoodSearchModalVisible(true);
+      setActiveOverlay({ kind: 'foodSearch', initialTab: 'all' });
     }
   }, [onOpenFoodSearch, selectedMealType]);
 
   const handleBarcodeTextSearchSubmit = useCallback(() => {
     const value = barcodeTextSearchValue.trim();
-    setIsBarcodeTextSearchModalVisible(false);
+    setActiveOverlay(null);
     setBarcodeTextSearchValue('');
     barcode.handleBarcodeTextSearchSubmit(value);
   }, [barcode, barcodeTextSearchValue]);
@@ -557,8 +552,8 @@ export default function SmartCameraModal({
       cameraMode={cameraMode}
       hideCameraModePicker={hideCameraModePicker}
       isAiEnabled={isAiEnabled}
-      onContextPress={() => setIsContextModalVisible(true)}
-      onTextSearchPress={() => setIsBarcodeTextSearchModalVisible(true)}
+      onContextPress={() => setActiveOverlay({ kind: 'context' })}
+      onTextSearchPress={() => setActiveOverlay({ kind: 'barcodeTextSearch' })}
       showTextSearch={shouldShowBarcodeTextSearch}
       collectsMealPhotos={meal.collectsPhotos}
       mealDraft={
@@ -664,10 +659,10 @@ export default function SmartCameraModal({
         ) : null}
 
         {/* Context Modal */}
-        {isContextModalVisible ? (
+        {activeOverlay?.kind === 'context' ? (
           <AINutritionTrackingContextModal
-            visible={isContextModalVisible}
-            onClose={() => setIsContextModalVisible(false)}
+            visible={true}
+            onClose={() => setActiveOverlay(null)}
             onApply={meal.applyNote}
             initialDescription={meal.typedNote.description}
             initialTags={meal.typedNote.tags}
@@ -676,12 +671,12 @@ export default function SmartCameraModal({
         ) : null}
 
         {/* Barcode Text Search Sheet */}
-        {isBarcodeTextSearchModalVisible ? (
+        {activeOverlay?.kind === 'barcodeTextSearch' ? (
           <BarcodeTextSearchSheet
-            visible={isBarcodeTextSearchModalVisible}
+            visible={true}
             value={barcodeTextSearchValue}
             onChangeText={setBarcodeTextSearchValue}
-            onClose={() => setIsBarcodeTextSearchModalVisible(false)}
+            onClose={() => setActiveOverlay(null)}
             onSubmit={handleBarcodeTextSearchSubmit}
           />
         ) : null}
@@ -691,13 +686,13 @@ export default function SmartCameraModal({
           <FoodMealTrackingDetailsModal
             visible={isFoodDetailsModalVisible}
             onClose={handleFoodDetailsClose}
-            barcode={productFromAiLabel ? null : barcode.detectedBarcode}
-            productFromSearch={productFromAiLabel ?? undefined}
+            barcode={aiLabelProduct ? null : barcode.detectedBarcode}
+            productFromSearch={aiLabelProduct ?? undefined}
             onBarcodeLookupComplete={barcode.handleBarcodeLookupComplete}
             onFoodTracked={handleClose}
             isAiEnabled={isAiEnabled}
-            canEdit={!!productFromAiLabel}
-            aiOutputKind={productFromAiLabel ? 'import' : undefined}
+            canEdit={!!aiLabelProduct}
+            aiOutputKind={aiLabelProduct ? 'import' : undefined}
             initialDate={logDate}
             initialMealType={mealTypeForLog}
           />
@@ -716,9 +711,9 @@ export default function SmartCameraModal({
         ) : null}
 
         {/* Add Food Modal */}
-        {isAddFoodModalVisible ? (
+        {activeOverlay?.kind === 'addFood' ? (
           <AddFoodModal
-            visible={isAddFoodModalVisible}
+            visible={true}
             onClose={handleAddFoodClose}
             onMealTypeSelect={handleMealTypeSelect}
             onAiCameraPress={isAIVisionEnabled ? handleAiCameraPress : undefined}
@@ -730,9 +725,9 @@ export default function SmartCameraModal({
         ) : null}
 
         {/* New Custom Food Modal */}
-        {isNewCustomFoodModalVisible ? (
+        {activeOverlay?.kind === 'newCustomFood' ? (
           <CreateCustomFoodModal
-            visible={isNewCustomFoodModalVisible}
+            visible={true}
             trackFoodAfterSave={true}
             onClose={handleNewCustomFoodClose}
             isAiEnabled={isAiEnabled}
@@ -740,12 +735,12 @@ export default function SmartCameraModal({
         ) : null}
 
         {/* Food Search Modal */}
-        {isFoodSearchModalVisible ? (
+        {activeOverlay?.kind === 'foodSearch' ? (
           <FoodSearchModal
-            visible={isFoodSearchModalVisible}
-            onClose={() => setIsFoodSearchModalVisible(false)}
+            visible={true}
+            onClose={() => setActiveOverlay(null)}
             mealType={selectedMealType}
-            initialTab={foodSearchInitialTab}
+            initialTab={activeOverlay.initialTab}
             onBarcodeScanPress={handleScanBarcodePress}
             onCreatePress={handleCreateCustomFood}
             isAiEnabled={isAiEnabled}

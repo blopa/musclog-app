@@ -17,7 +17,7 @@ import type {
   LocalToolCall,
   LocalToolDefinition,
 } from './llamaRuntime';
-import { readToolCalls, toEngineMessages, toEngineTools } from './localToolMessages';
+import { readToolCalls, toEngineMessages, toEngineTools, withPhoto } from './localToolMessages';
 
 export type {
   LocalChatMessage,
@@ -48,23 +48,6 @@ export async function embedWithVoiceRouter(_texts: readonly string[]): Promise<n
   return null;
 }
 
-function withPhoto(messages: ReturnType<typeof toEngineMessages>, image: string) {
-  const lastUser = [...messages].reverse().findIndex((m) => m.role === 'user');
-  const index = lastUser === -1 ? -1 : messages.length - 1 - lastUser;
-
-  return messages.map((message, position) =>
-    position === index
-      ? {
-          role: message.role,
-          content: [
-            { type: 'text', text: message.content },
-            { type: 'image_url', image_url: { url: image } },
-          ],
-        }
-      : message
-  );
-}
-
 async function run(params: LocalGenerateParams): Promise<LocalGenerateResult> {
   if (params.tools && params.schema) {
     throw new Error('A local request takes tools or a schema, never both.');
@@ -83,6 +66,7 @@ async function run(params: LocalGenerateParams): Promise<LocalGenerateResult> {
     !params.schema && !params.image && !params.tools
       ? (DEFAULT_LOCAL_MODEL.textSampling ?? null)
       : null;
+
   const body = {
     messages: params.image
       ? withPhoto(toEngineMessages(params.messages), params.image)
@@ -127,6 +111,7 @@ async function run(params: LocalGenerateParams): Promise<LocalGenerateResult> {
       '[devLocalModel] llama-server is unreachable; start it with scripts/dev-local-model-server.sh',
       error
     );
+
     throw new OnDeviceUnavailableError('loadFailed');
   }
 
