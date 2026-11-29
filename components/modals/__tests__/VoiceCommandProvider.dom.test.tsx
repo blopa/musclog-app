@@ -11,6 +11,7 @@ const mockShowSnackbar = jest.fn();
 const mockOpenCoach = jest.fn();
 const mockEstimateMeal = jest.fn();
 const mockOpenCamera = jest.fn();
+const mockKeepScreenAwake = jest.fn();
 const mockSettings = { isAiConfigured: true, aiProvider: 'gemini', isAiMealPhotoEnabled: true };
 const mockLock = { locked: false };
 const mockCycle = { isActive: true };
@@ -31,6 +32,9 @@ jest.mock('@/context/SnackbarContext', () => ({
 jest.mock('@/components/CoachContext', () => ({ useCoach: () => ({ openCoach: mockOpenCoach }) }));
 jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => mockSettings,
+}));
+jest.mock('@/hooks/useKeepScreenAwake', () => ({
+  useKeepScreenAwake: (tag: string, enabled: boolean) => mockKeepScreenAwake(tag, enabled),
 }));
 jest.mock('@/components/CameraView', () => ({ useHasCamera: () => true }));
 jest.mock('@/context/SmartCameraContext', () => ({
@@ -527,6 +531,28 @@ describe('VoiceCommandProvider', () => {
     expect(mockLogTrackedMeal).not.toHaveBeenCalled();
   });
 
+  it('keeps the screen awake while estimating a meal and releases it for review', async () => {
+    mockInterpret.mockResolvedValue({
+      kind: 'action',
+      offered: ['log_meal'],
+      action: { kind: 'logMeal', day: DAY, mealType: 'lunch', description: 'soup' },
+    });
+    let finishEstimate: () => void = () => {};
+    mockEstimateMeal.mockImplementation(({ onEstimate }) => {
+      finishEstimate = () => onEstimate(REVIEW);
+      return new Promise(() => {});
+    });
+    renderProvider();
+
+    fireEvent.click(screen.getByText('submit'));
+    await waitFor(() => expect(screen.getByTestId('modal-state').textContent).toBe('estimating'));
+    expect(mockKeepScreenAwake).toHaveBeenLastCalledWith('voice-command-processing', true);
+
+    act(() => finishEstimate());
+    expect(screen.getByTestId('modal-state').textContent).toBe('mealReview');
+    expect(mockKeepScreenAwake).toHaveBeenLastCalledWith('voice-command-processing', false);
+  });
+
   it('closes the meal review without logging when the estimate fails', async () => {
     mockInterpret.mockResolvedValue({
       kind: 'action',
@@ -697,9 +723,11 @@ describe('VoiceCommandProvider', () => {
 
     fireEvent.click(screen.getByText('submit'));
     expect(screen.getByTestId('modal-state').textContent).toBe('working');
+    expect(mockKeepScreenAwake).toHaveBeenLastCalledWith('voice-command-processing', true);
 
     fireEvent.click(screen.getByText('modal-cancel'));
     expect(screen.getByTestId('modal-state').textContent).toBe('closed');
+    expect(mockKeepScreenAwake).toHaveBeenLastCalledWith('voice-command-processing', false);
 
     await act(async () => {
       resolveRequest({

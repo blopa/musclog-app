@@ -24,6 +24,7 @@ import { HOME_ROUTE, NAV_DESTINATIONS } from '@/components/navigation/navDestina
 import { useAppLock } from '@/context/AppLockContext';
 import { useSmartCamera } from '@/context/SmartCameraContext';
 import { useSnackbar } from '@/context/SnackbarContext';
+import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
 import { isNavItemAvailable } from '@/hooks/useNavigationItems';
 import { useOnDeviceStatus } from '@/hooks/useOnDeviceStatus';
@@ -82,6 +83,11 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
   const locale = i18n.resolvedLanguage ?? i18n.language;
 
   const [state, setState] = useState<VoiceCommandModalState | null>(null);
+  useKeepScreenAwake(
+    'voice-command-processing',
+    state?.kind === 'working' || state?.kind === 'estimating'
+  );
+
   // Only the newest request may act. Apple's on-device engine cannot be aborted, so a cancelled
   // request can still answer later.
   const generationRef = useRef(0);
