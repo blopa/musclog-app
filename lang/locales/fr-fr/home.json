@@ -1,5 +1,10 @@
 {
   "home": {
+    "updateAvailable": {
+      "message": "Une version plus récente est peut-être disponible.",
+      "view": "Voir la version",
+      "dismiss": "Fermer l’avis de mise à jour"
+    },
     "accountMenu": "Ouvrir le menu du compte",
     "actions": {
       "startWorkout": "Commencer\nséance",

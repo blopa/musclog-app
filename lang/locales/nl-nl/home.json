@@ -1,5 +1,10 @@
 {
   "home": {
+    "updateAvailable": {
+      "message": "Er is mogelijk een nieuwere versie beschikbaar.",
+      "view": "Bekijk release",
+      "dismiss": "Updatemelding sluiten"
+    },
     "accountMenu": "Accountmenu openen",
     "actions": {
       "startWorkout": "Start\nWorkout",

@@ -1,0 +1,66 @@
+import { X } from 'lucide-react-native';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Linking, Platform, Text, View } from 'react-native';
+
+import { IconButton } from '@/components/theme/IconButton';
+import { TextButton } from '@/components/theme/TextButton';
+import { checkAppUpdate, dismissAppUpdate } from '@/services/appUpdate';
+
+const RELEASES_URL = 'https://github.com/blopa/musclog-app/releases/latest';
+
+export function AppUpdateBanner() {
+  const { t } = useTranslation();
+  const [version, setVersion] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (Platform.OS === 'web' || __DEV__) {
+      return;
+    }
+
+    const controller = new AbortController();
+    void checkAppUpdate(controller.signal)
+      .then((available) => {
+        if (!controller.signal.aborted) {
+          setVersion(available);
+        }
+      })
+      .catch(() => {});
+
+    return () => controller.abort();
+  }, []);
+
+  if (!version) {
+    return null;
+  }
+
+  const dismiss = () => {
+    setVersion(null);
+    void dismissAppUpdate(version).catch(() => {});
+  };
+
+  return (
+    <View
+      className="flex-row items-center gap-2 rounded-card border border-border-light bg-bg-card px-4 py-2"
+      testID="app-update-banner"
+    >
+      <View className="min-w-0 flex-1">
+        <Text className="text-sm text-text-primary">{t('home.updateAvailable.message')}</Text>
+        <TextButton
+          label={t('home.updateAvailable.view')}
+          onPress={() => {
+            void Linking.openURL(RELEASES_URL).catch(() => {});
+          }}
+          testID="app-update-view"
+        />
+      </View>
+      <IconButton
+        icon={X}
+        variant="ghost"
+        accessibilityLabel={t('home.updateAvailable.dismiss')}
+        onPress={dismiss}
+        testID="app-update-dismiss"
+      />
+    </View>
+  );
+}

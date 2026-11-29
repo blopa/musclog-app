@@ -15,6 +15,7 @@ import { useCoach } from '@/components/CoachContext';
 import { ComebackCard } from '@/components/comeback/ComebackCard';
 import ConfettiOverlay from '@/components/ConfettiOverlay';
 import { DailySummaryBottomMenu } from '@/components/DailySummaryBottomMenu';
+import { AppUpdateBanner } from '@/components/home/AppUpdateBanner';
 import { DailyHomeFooter } from '@/components/home/DailyHomeFooter';
 import { DailyHomeSummary } from '@/components/home/DailyHomeSummary';
 import { HomeActionsRow } from '@/components/home/HomeActionsRow';
@@ -456,6 +457,7 @@ export default function HomeScreen() {
         </View>
 
         <View className="mx-4 mb-4 gap-4">
+          <AppUpdateBanner />
           <ComebackCard />
           <YearInReviewCard />
           <WorkoutTodayCard activeOnly />
