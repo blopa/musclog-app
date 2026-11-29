@@ -12,10 +12,10 @@ import { WhatsNewIconBadge } from './WhatsNewIconBadge';
 import { whatsNewIcons } from './whatsNewIcons';
 import { WhatsNewText } from './WhatsNewText';
 
-/** Modest on purpose: an upgrade intro already runs past one screen. */
+/** Modest on purpose: an intro that lists the pages already fills the screen. */
 const INTRO_POSE_HEIGHT = 144;
 
-/** A release's own intro is a banner: Loggy takes this share of the window's height... */
+/** A release's intro with its own promises is a banner: Loggy takes this share of the height... */
 const RELEASE_POSE_HEIGHT_SHARE = 0.26;
 /** ...within these bounds, so a short phone still fits the copy and the promises below him. */
 const RELEASE_POSE_MIN_HEIGHT = 140;
@@ -29,26 +29,21 @@ function pickIntroPose(): LoggyPoseName {
 }
 
 /**
- * The tour's first page. It is centred in the space the footer leaves, leads with Loggy in a random pose and
- * larger type than the pages after it, and — for an upgrade — lists what the pages cover, so the
- * person knows what the tour holds before choosing to take it or skip it.
+ * The tour's first page. It is centred in the space the footer leaves, leads with Loggy (a random
+ * pose, or the one a release's own intro names) and larger type than the pages after it, and lists
+ * what the pages cover, so the person knows what the tour holds before choosing to take it or skip
+ * it.
  */
-export function WhatsNewIntro({
-  flow,
-  showHighlights,
-}: {
-  flow: WhatsNewFlow;
-  showHighlights: boolean;
-}) {
+export function WhatsNewIntro({ flow }: { flow: WhatsNewFlow }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const { formatInteger } = useFormatAppNumber();
   // Lazy initial state: picked once per mount, so a re-render never swaps the pose under the reader.
   const [pose] = useState(pickIntroPose);
   const { intro } = flow;
-  // A release that brings its own intro already says what its pages are about; the list is kept
-  // only when the tour also carries pages from older releases the banner does not mention.
-  const listPages = showHighlights && (!intro || flow.releaseVersions.length > 1);
+  // A release whose intro makes its own promises already says what its pages are about; the list
+  // is then kept only when the tour also carries pages from older releases it does not mention.
+  const listPages = !intro?.items || flow.releaseVersions.length > 1;
   const headlines = listPages
     ? flow.pages.flatMap((page) => {
         const key = pageHeadlineKey(page);
@@ -59,7 +54,7 @@ export function WhatsNewIntro({
   return (
     <View className="flex-1 justify-center gap-6 py-6">
       {intro ? (
-        <ReleaseIntro intro={intro} />
+        <ReleaseIntro intro={intro} listsPages={listPages} />
       ) : (
         <View className="items-center gap-5">
           {/* Loggy opens the tour, and only the first page: every later page keeps its own icon. */}
@@ -79,13 +74,13 @@ export function WhatsNewIntro({
           >
             {t('whatsNew.intro.description')}
           </WhatsNewText>
-          {showHighlights && flow.truncated ? (
-            <Text className="text-center text-sm text-text-secondary">
-              {t('whatsNew.intro.truncated')}
-            </Text>
-          ) : null}
         </View>
       )}
+      {flow.truncated ? (
+        <Text className="text-center text-sm text-text-secondary">
+          {t('whatsNew.intro.truncated')}
+        </Text>
+      ) : null}
 
       {headlines.length > 0 ? (
         <View className="gap-3 rounded-card bg-bg-overlay p-4">
@@ -125,21 +120,29 @@ export function WhatsNewIntro({
 }
 
 /**
- * The first page a release wrote for itself: a banner rather than a table of contents, with a
- * big Loggy, a bold headline and its promises as large filled rows. With "Show Loggy" off the
- * heart badge stands in, so the page never opens on a gap.
+ * The first page a release wrote for itself: its own Loggy, a bold headline and, when it has them,
+ * its promises as large filled rows. Loggy is drawn big unless the list of pages follows. With
+ * "Show Loggy" off the intro's icon (a heart without one) stands in, so the page never opens on a
+ * gap.
  */
-function ReleaseIntro({ intro }: { intro: NonNullable<WhatsNewFlow['intro']> }) {
+function ReleaseIntro({
+  intro,
+  listsPages,
+}: {
+  intro: NonNullable<WhatsNewFlow['intro']>;
+  listsPages: boolean;
+}) {
   const { t } = useTranslation();
   const theme = useTheme();
   const loggyVisible = useLoggyVisible();
   const { height: windowHeight } = useWindowDimensions();
-  const poseHeight = Math.round(
+  const bannerPoseHeight = Math.round(
     Math.min(
       RELEASE_POSE_MAX_HEIGHT,
       Math.max(RELEASE_POSE_MIN_HEIGHT, windowHeight * RELEASE_POSE_HEIGHT_SHARE)
     )
   );
+  const poseHeight = listsPages ? INTRO_POSE_HEIGHT : bannerPoseHeight;
 
   return (
     <View className="gap-6">
@@ -147,12 +150,12 @@ function ReleaseIntro({ intro }: { intro: NonNullable<WhatsNewFlow['intro']> }) 
         {intro.pose && loggyVisible ? (
           <LoggyPose pose={intro.pose} height={poseHeight} />
         ) : (
-          <WhatsNewIconBadge icon={Heart} />
+          <WhatsNewIconBadge icon={intro.icon ? whatsNewIcons[intro.icon] : Heart} />
         )}
         <WhatsNewText
           accessibilityRole="header"
-          size={40}
-          minSize={30}
+          size={listsPages ? 36 : 40}
+          minSize={listsPages ? 28 : 30}
           lineHeightRatio={1.2}
           className="text-center text-4xl font-bold text-text-primary"
         >

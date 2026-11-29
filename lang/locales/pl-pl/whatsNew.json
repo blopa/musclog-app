@@ -379,86 +379,105 @@
         }
       },
       "v2_18_15": {
-        "voice": {
-          "title": "Polecenia głosowe",
+        "intro": {
+          "title": "Polecenia głosowe już są!",
           "description": "Ustaw środkowy przycisk na mowę, a następnie przytrzymaj go, aby mówić. Po skonfigurowaniu AI Musclog może zamienić Twoje słowa w działanie."
         },
-        "log": {
-          "title": "Powiedz na przykład",
+        "phrases": {
+          "title": "Po prostu to powiedz",
+          "description": "Dotknij zdania, aby zobaczyć, co się stanie. Nic nie zostanie zapisane, dopóki nie potwierdzisz.",
           "items": {
             "logMeal": {
+              "say": "Zjadłem dwa jajka i tost",
               "label": "Zapisz posiłek",
-              "description": "Powiedz „Zjadłem dwa jajka i tost”. Musclog oszacuje posiłek i otworzy go, żebyś mógł sprawdzić, zanim zostanie zapisany."
-            },
-            "logWeight": {
-              "label": "Zapisz wagę",
-              "description": "Powiedz „Ważę 82,4”. Pomiar otworzy się do potwierdzenia, w Twojej jednostce."
+              "description": "Musclog oszacuje posiłek i otworzy go, żebyś mógł sprawdzić, zanim zostanie zapisany."
             },
             "copyMeal": {
+              "say": "Zjadłem to samo śniadanie co wczoraj",
               "label": "Skopiuj posiłek lub dzień",
-              "description": "Powiedz „Takie samo śniadanie jak wczoraj”. Kopiowanie otworzy się z wybranym dniem, gotowe do potwierdzenia."
+              "description": "Kopiowanie otworzy się z wybranym dniem, gotowe do potwierdzenia."
             },
             "searchFood": {
+              "say": "Wyszukaj płatki owsiane na obiad",
               "label": "Wyszukaj produkt",
-              "description": "Powiedz „Znajdź płatki owsiane na obiad”. Wyszukiwanie produktów otworzy się z Twoimi słowami."
+              "description": "Wyszukiwanie produktów otworzy się z Twoimi słowami."
             },
-            "addNote": {
-              "label": "Zrób notatkę",
-              "description": "Powiedz „Notatka: kupić więcej płatków”. Nowa notatka otworzy się z Twoimi słowami, gotowa do zapisania."
-            }
-          }
-        },
-        "go": {
-          "title": "Przechodź i zaczynaj",
-          "items": {
-            "goTo": {
-              "label": "Otwórz ekran",
-              "description": "Powiedz „Pokaż mój tygodniowy przegląd”. Musclog przeniesie Cię od razu tam."
-            },
-            "askCoach": {
-              "label": "Zapytaj trenera",
-              "description": "Powiedz „Ile białka potrzebuję?”. Twoje pytanie jest gotowe do wysłania."
+            "logWeight": {
+              "say": "Ważę 82,4",
+              "label": "Zapisz moją wagę",
+              "description": "Pomiar otworzy się do potwierdzenia, w Twojej jednostce."
             },
             "startWorkout": {
+              "say": "Zacznij mój trening nóg",
               "label": "Rozpocznij trening",
-              "description": "Powiedz „Zacznij mój trening nóg”. Wznowi trening w toku albo otworzy zapisany, żebyś mógł go zacząć."
+              "description": "Musclog wznowi trening w toku albo otworzy zapisany, żebyś mógł go zacząć."
             },
             "logCardio": {
+              "say": "Przebiegłem 5 km w 30 minut",
               "label": "Zapisz spacer lub bieg",
-              "description": "Powiedz „Przebiegłem 5 km w 30 minut”. Dystans i czas są już wpisane, wystarczy zapisać."
+              "description": "Dystans i czas są już wpisane, wystarczy zapisać."
             },
             "openCamera": {
+              "say": "Zeskanuj kod kreskowy",
               "label": "Otwórz aparat",
-              "description": "Powiedz „Zeskanuj kod kreskowy”. Aparat otworzy się w trybie, o który prosiłeś."
+              "description": "Aparat otworzy się w trybie, o który prosiłeś."
+            },
+            "addNote": {
+              "say": "Notatka: kup więcej płatków owsianych",
+              "label": "Zrób notatkę",
+              "description": "Nowa notatka otworzy się z Twoimi słowami, gotowa do zapisania."
+            },
+            "goTo": {
+              "say": "Pokaż mój przegląd tygodnia",
+              "label": "Otwórz ekran",
+              "description": "Musclog przeniesie Cię od razu tam."
+            },
+            "askCoach": {
+              "say": "Ile białka potrzebuję?",
+              "label": "Zapytaj trenera",
+              "description": "Twoje pytanie jest gotowe do wysłania."
             }
           }
         },
-        "privacy": {
-          "title": "Jak przetwarzany jest głos",
-          "description": "Na obsługiwanych telefonach mowa jest zamieniana na tekst na urządzeniu. W przeglądarce dźwięk może zostać wysłany do dostawcy rozpoznawania mowy. AI w chmurze otrzymuje słowa; AI na urządzeniu przetwarza je na telefonie."
-        },
-        "setup": {
-          "title": "Konfiguracja",
-          "items": {
-            "button": {
-              "label": "Włącz przycisk głosowy",
-              "description": "Wybierz opcję Głos na tekst w ustawieniu Środkowy przycisk (Wygląd i ekran główny). Przycisk pojawia się tylko w telefonach, które potrafią zamienić mowę na tekst na urządzeniu."
+        "hold": {
+          "title": "Przytrzymaj, mów, puść",
+          "description": "Środkowy przycisk słucha, dopóki go trzymasz.",
+          "steps": {
+            "lock": {
+              "label": "Przesuń w górę, aby zablokować",
+              "description": "Gdy skończysz, naciśnij wyślij."
             },
-            "tools": {
-              "label": "Wybierz polecenia",
-              "description": "W Narzędziach głosowych w Zachowaniu AI wybierz, spośród jakich poleceń AI może wybierać. Mniejsze modele na urządzeniu wybierają naraz spośród mniejszej liczby."
+            "speak": {
+              "label": "Przytrzymaj i mów",
+              "description": "Puść, gdy skończysz."
             },
-            "ai": {
-              "label": "Skonfiguruj AI do poleceń",
-              "description": "Bez AI nadal zobaczysz, co powiedziałeś, ale nic nie zostanie wykonane."
+            "cancel": {
+              "label": "Przesuń w dół, aby anulować",
+              "description": "Nic nie stanie się z tym, co powiedziano."
             }
           }
         },
         "choice": {
           "title": "Środkowy przycisk",
-          "description": "Wybierz działanie środkowego przycisku. Możesz to później zmienić w ustawieniach wyglądu i ekranu głównego.",
           "camera": "Aparat",
           "voice": "Mowa na tekst"
+        },
+        "notes": {
+          "title": "Warto wiedzieć",
+          "items": {
+            "ai": {
+              "label": "Skonfiguruj AI do poleceń",
+              "description": "Bez AI nadal zobaczysz, co powiedziałeś, ale nic nie zostanie wykonane. W Narzędziach głosowych w Zachowaniu AI wybierz, spośród jakich poleceń AI może wybierać. Mniejsze modele na urządzeniu wybierają naraz spośród mniejszej liczby."
+            },
+            "privacy": {
+              "label": "Jak przetwarzany jest głos",
+              "description": "Na obsługiwanych telefonach mowa jest zamieniana na tekst na urządzeniu. W przeglądarce dźwięk może zostać wysłany do dostawcy rozpoznawania mowy. AI w chmurze otrzymuje słowa; AI na urządzeniu przetwarza je na telefonie."
+            },
+            "button": {
+              "label": "Środkowy przycisk",
+              "description": "Możesz to później zmienić w sekcji „Wygląd i ekran główny”."
+            }
+          }
         }
       }
     }

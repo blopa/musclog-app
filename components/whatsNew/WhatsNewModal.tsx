@@ -30,7 +30,6 @@ import { WhatsNewIntro } from './WhatsNewIntro';
 type Props = {
   visible: boolean;
   flow: WhatsNewFlow;
-  mode: 'upgrade' | 'replay';
   onDismiss: () => void | Promise<void>;
   onNavigate: (route: WhatsNewRoute) => void;
 };
@@ -61,7 +60,7 @@ function renderActionModal(
   }
 }
 
-export function WhatsNewModal({ visible, flow, mode, onDismiss, onNavigate }: Props) {
+export function WhatsNewModal({ visible, flow, onDismiss, onNavigate }: Props) {
   const { t } = useTranslation();
   const theme = useTheme();
   const { formatInteger } = useFormatAppNumber();
@@ -165,11 +164,7 @@ export function WhatsNewModal({ visible, flow, mode, onDismiss, onNavigate }: Pr
             gap: theme.spacing.gap.xl,
           }}
         >
-          {pageIndex === 0 ? (
-            <WhatsNewIntro flow={flow} showHighlights={mode === 'upgrade'} />
-          ) : (
-            pageBlocks
-          )}
+          {pageIndex === 0 ? <WhatsNewIntro flow={flow} /> : pageBlocks}
         </ScrollView>
         {FadeIndicator}
       </View>

@@ -191,3 +191,58 @@ describe('a release intro', () => {
     expect(result.issues).toHaveLength(3);
   });
 });
+
+const phrase = {
+  id: 'meal',
+  icon: 'flame',
+  pose: 'eating',
+  sayKey: 'whatsNew.say',
+  labelKey: 'whatsNew.label',
+  descriptionKey: 'whatsNew.description',
+};
+const step = {
+  id: 'speak',
+  icon: 'mic',
+  labelKey: 'whatsNew.label',
+  descriptionKey: 'whatsNew.description',
+};
+const titled = { titleKey: 'whatsNew.title', descriptionKey: 'whatsNew.description' };
+
+test.each([
+  ['phrases', phrase, { pose: undefined }],
+  ['phrases', phrase, { pose: 'unknown' }],
+  ['phrases', phrase, { sayKey: 'other.say' }],
+  ['phrases', phrase, { descriptionKey: undefined }],
+  ['phrases', phrase, { icon: undefined }],
+  ['steps', step, { icon: 'unknown' }],
+  ['steps', step, { labelKey: undefined }],
+  ['steps', step, { highlight: 'yes' }],
+])('%s drops a malformed item and keeps its siblings: %#', (type, item, broken) => {
+  const result = parse([
+    {
+      ...titled,
+      id: 'block',
+      type,
+      items: [
+        { ...item, ...broken },
+        { ...item, id: 'valid' },
+      ],
+    },
+  ]);
+  const block = result.release?.pages[0].blocks[0];
+
+  expect(result.issues.length).toBeGreaterThan(0);
+  expect(block && 'items' in block ? block.items.map((kept) => kept.id) : []).toEqual(['valid']);
+});
+
+test.each(['phrases', 'steps'])('%s needs a heading, a description and an item', (type) => {
+  const item = type === 'phrases' ? phrase : step;
+  for (const broken of [{ titleKey: undefined }, { descriptionKey: undefined }, { items: [] }]) {
+    const result = parse([
+      { ...titled, id: 'block', type, items: [item], ...broken },
+      { ...info, id: 'valid' },
+    ]);
+
+    expect(result.release?.pages[0].blocks.map((block) => block.id)).toEqual(['valid']);
+  }
+});

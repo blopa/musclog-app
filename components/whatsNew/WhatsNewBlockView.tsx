@@ -16,7 +16,9 @@ import type { WhatsNewAction } from '@/utils/whatsNew/catalog';
 import type { WhatsNewBlock } from '@/utils/whatsNew/schema';
 
 import { whatsNewIcons } from './whatsNewIcons';
+import { WhatsNewPhrases } from './WhatsNewPhrases';
 import { WhatsNewPicture } from './WhatsNewPicture';
+import { WhatsNewSteps } from './WhatsNewSteps';
 import { WhatsNewText } from './WhatsNewText';
 
 type Props = {
@@ -118,6 +120,10 @@ export function WhatsNewBlockView({ block, choices, onAction, disabled }: Props)
           })}
         </View>
       );
+    case 'phrases':
+      return <WhatsNewPhrases block={block} />;
+    case 'steps':
+      return <WhatsNewSteps block={block} />;
     case 'action':
       return (
         <View className="gap-2">

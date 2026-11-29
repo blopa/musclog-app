@@ -30,17 +30,22 @@ export const WHATS_NEW_ICONS = [
   'key',
   'languages',
   'database',
+  'lock',
+  'trash',
 ] as const;
 export type WhatsNewIconName = (typeof WHATS_NEW_ICONS)[number];
 
 /**
- * Loggy poses an info block may show in place of its icon (a subset of `LoggyPoseName`). Each is
- * the joke or the job of the page that names it: `running` introduces him, `writing` is the
- * import (and, in 2.18.0, the meal camera's notes: you write a few lines beside your photos),
- * `trophy` the year story, `flex` strength levels and `magnify` the training-load map;
- * `iron` (dumbbell overhead, VIP rosette, an IRON kettlebell) opens the Musclog Iron tour. The
- * on-device AI pages use `celebrating` (the AI now on the phone), `magnify` (it looks at your meal
- * photo) and `reading` (you read and check every result).
+ * Loggy poses a release may name (a subset of `LoggyPoseName`). Each is the joke or the job of the
+ * page that names it: `running` introduces him, `writing` is the import (and, in 2.18.0, the meal
+ * camera's notes: you write a few lines beside your photos), `trophy` the year story, `flex`
+ * strength levels and `magnify` the training-load map; `iron` (dumbbell overhead, VIP rosette, an
+ * IRON kettlebell) opens the Musclog Iron tour. The on-device AI pages use `celebrating` (the AI
+ * now on the phone), `magnify` (it looks at your meal photo) and `reading` (you read and check
+ * every result). On the voice page (2.18.15) he acts out whichever sentence is tapped: `eating`
+ * (a meal), `coffee` (the same breakfast again), `magnify` (a food search), `flex` (a weigh-in),
+ * `lifting` (a workout), `running` (a run), `salad` (the camera), `writing` (a note), `pointing`
+ * (a screen) and `thinking` (a question).
  */
 export const WHATS_NEW_POSES = [
   'celebrating',
@@ -51,6 +56,12 @@ export const WHATS_NEW_POSES = [
   'flex',
   'magnify',
   'reading',
+  'eating',
+  'coffee',
+  'lifting',
+  'salad',
+  'pointing',
+  'thinking',
 ] as const satisfies readonly LoggyPoseName[];
 export type WhatsNewPoseName = (typeof WHATS_NEW_POSES)[number];
 

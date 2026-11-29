@@ -379,86 +379,105 @@
         }
       },
       "v2_18_15": {
-        "voice": {
-          "title": "Comandos de voz",
+        "intro": {
+          "title": "¡Ya están aquí los comandos de voz!",
           "description": "Cambia el botón central a voz y mantenlo pulsado para hablar. Con la IA configurada, Musclog puede convertir tus palabras en una acción."
         },
-        "log": {
-          "title": "Prueba a decir",
+        "phrases": {
+          "title": "Solo dilo",
+          "description": "Toca una frase para ver qué pasa. No se guarda nada hasta que confirmes.",
           "items": {
             "logMeal": {
+              "say": "Comí dos huevos y tostadas",
               "label": "Registrar una comida",
-              "description": "Di «Comí dos huevos y una tostada». Musclog la estima y la abre para que la revises antes de guardarla."
-            },
-            "logWeight": {
-              "label": "Registrar tu peso",
-              "description": "Di «Peso 82,4». El registro se abre para que lo confirmes, en tu unidad."
+              "description": "Musclog la estima y la abre para que la revises antes de guardarla."
             },
             "copyMeal": {
+              "say": "He tomado el mismo desayuno que ayer",
               "label": "Copiar una comida o un día",
-              "description": "Di «El mismo desayuno que ayer». La copia se abre con ese día ya elegido, lista para confirmar."
+              "description": "La copia se abre con ese día ya elegido, lista para confirmar."
             },
             "searchFood": {
+              "say": "Busca avena para el almuerzo",
               "label": "Buscar un alimento",
-              "description": "Di «Busca avena para el almuerzo». La búsqueda de alimentos se abre con tus palabras."
+              "description": "La búsqueda de alimentos se abre con tus palabras."
             },
-            "addNote": {
-              "label": "Tomar una nota",
-              "description": "Di «Nota: comprar más avena». Se abre una nota nueva con tus palabras, lista para guardar."
-            }
-          }
-        },
-        "go": {
-          "title": "Moverte y empezar cosas",
-          "items": {
-            "goTo": {
-              "label": "Abrir una pantalla",
-              "description": "Di «Muéstrame mi revisión semanal». Musclog te lleva directamente."
-            },
-            "askCoach": {
-              "label": "Preguntar al entrenador",
-              "description": "Di «¿Cuánta proteína necesito?». Tu pregunta está lista para enviar."
+            "logWeight": {
+              "say": "Peso 82,4",
+              "label": "Registrar mi peso",
+              "description": "El registro se abre para que lo confirmes, en tu unidad."
             },
             "startWorkout": {
+              "say": "Empieza mi día de pierna",
               "label": "Empezar un entrenamiento",
-              "description": "Di «Empieza mi día de piernas». Retoma un entrenamiento en curso o abre el guardado para empezarlo."
+              "description": "Musclog retoma un entrenamiento en curso o abre el guardado para empezarlo."
             },
             "logCardio": {
+              "say": "Corrí 5 km en 30 minutos",
               "label": "Registrar un paseo o una carrera",
-              "description": "Di «Corrí 5 km en 30 minutos». La distancia y el tiempo ya están puestos para que los guardes."
+              "description": "La distancia y el tiempo ya están puestos para que los guardes."
             },
             "openCamera": {
+              "say": "Escanea un código de barras",
               "label": "Abrir la cámara",
-              "description": "Di «Escanear un código de barras». La cámara se abre en el modo que pediste."
+              "description": "La cámara se abre en el modo que pediste."
+            },
+            "addNote": {
+              "say": "Nota: comprar más avena",
+              "label": "Tomar una nota",
+              "description": "Se abre una nota nueva con tus palabras, lista para guardar."
+            },
+            "goTo": {
+              "say": "Muéstrame mi revisión semanal",
+              "label": "Abrir una pantalla",
+              "description": "Musclog te lleva directamente."
+            },
+            "askCoach": {
+              "say": "¿Cuánta proteína necesito?",
+              "label": "Preguntar al coach",
+              "description": "Tu pregunta está lista para enviar."
             }
           }
         },
-        "privacy": {
-          "title": "Cómo se procesa tu voz",
-          "description": "En teléfonos compatibles, la voz se convierte en texto en el dispositivo. En la web, el navegador puede enviar audio a su proveedor de voz. Una IA en la nube recibe las palabras; la IA en el dispositivo las procesa en tu teléfono."
-        },
-        "setup": {
-          "title": "Configúralo",
-          "items": {
-            "button": {
-              "label": "Activar el botón de voz",
-              "description": "Elige Voz a texto en Botón central, dentro de Apariencia e inicio. El botón solo aparece en teléfonos que pueden convertir la voz en texto en el propio dispositivo."
+        "hold": {
+          "title": "Mantén, habla y suelta",
+          "description": "El botón central escucha mientras lo mantienes pulsado.",
+          "steps": {
+            "lock": {
+              "label": "Desliza hacia arriba para bloquear",
+              "description": "Toca enviar cuando termines."
             },
-            "tools": {
-              "label": "Elige los comandos",
-              "description": "En Herramientas de voz, dentro de Comportamiento de la IA, elige qué comandos puede usar la IA. Los modelos pequeños en el dispositivo eligen entre menos a la vez."
+            "speak": {
+              "label": "Mantén pulsado y habla",
+              "description": "Suelta cuando termines."
             },
-            "ai": {
-              "label": "Configura la IA para los comandos",
-              "description": "Sin IA sigues viendo lo que dijiste, pero no se ejecuta nada."
+            "cancel": {
+              "label": "Desliza hacia abajo para cancelar",
+              "description": "No se hace nada con lo que has dicho."
             }
           }
         },
         "choice": {
           "title": "Botón central",
-          "description": "Elige qué hace el botón central. Puedes cambiarlo después en Apariencia e inicio.",
           "camera": "Cámara",
           "voice": "Voz a texto"
+        },
+        "notes": {
+          "title": "Conviene saber",
+          "items": {
+            "ai": {
+              "label": "Configura la IA para los comandos",
+              "description": "Sin IA sigues viendo lo que dijiste, pero no se ejecuta nada. En Herramientas de voz, dentro de Comportamiento de la IA, elige qué comandos puede usar la IA. Los modelos pequeños en el dispositivo eligen entre menos a la vez."
+            },
+            "privacy": {
+              "label": "Cómo se procesa tu voz",
+              "description": "En teléfonos compatibles, la voz se convierte en texto en el dispositivo. En la web, el navegador puede enviar audio a su proveedor de voz. Una IA en la nube recibe las palabras; la IA en el dispositivo las procesa en tu teléfono."
+            },
+            "button": {
+              "label": "Botón central",
+              "description": "Puedes cambiarlo después en Apariencia e inicio."
+            }
+          }
         }
       }
     }

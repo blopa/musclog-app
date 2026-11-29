@@ -8,8 +8,10 @@ import { useTheme } from '@/hooks/useTheme';
  *   equipment, weight-unit override, restriction kind, injury expiry).
  * - `solid`: a compact action or a single-letter choice on the overlay surface, selected = full
  *   accent fill (the session action chips, the review weekday, the rest-timer presets).
+ * - `speech`: something a person says, drawn as a speech bubble (a square bottom-left corner) that
+ *   wraps onto more lines; selected = full accent fill (the sentences on What's new).
  */
-export type ChipVariant = 'outline' | 'solid';
+export type ChipVariant = 'outline' | 'solid' | 'speech';
 
 /**
  * `radio`/`checkbox` report `selected` as checked to a screen reader; `button` is a plain action
@@ -46,6 +48,7 @@ export function Chip({
 }: ChipProps) {
   const theme = useTheme();
   const isOutline = variant === 'outline';
+  const isSpeech = variant === 'speech';
 
   let surface: string;
   let ink: string;
@@ -57,6 +60,7 @@ export function Chip({
     ink = selected ? theme.colors.accent.primary : theme.colors.text.primary;
     textClass = selected ? 'text-accent-primary' : 'text-text-primary';
   } else {
+    // `speech` is filled like `solid`; only its shape and its wrapping differ.
     surface = selected
       ? 'border-transparent bg-accent-primary'
       : 'border-transparent bg-bg-overlay';
@@ -82,10 +86,16 @@ export function Chip({
       onPress={onPress}
       testID={testID}
       hitSlop={4}
-      className={`min-h-9 min-w-9 flex-row items-center justify-center gap-1.5 rounded-control border px-3 active:opacity-70 ${surface}`}
+      className={`min-h-9 min-w-9 flex-row items-center justify-center border active:opacity-70 ${
+        isSpeech
+          ? 'max-w-full gap-2 rounded-card rounded-bl-tag px-3 py-2'
+          : 'gap-1.5 rounded-control px-3'
+      } ${surface}`}
     >
       {Icon ? <Icon size={theme.iconSize.sm} color={ink} /> : null}
-      <Text className={`text-sm font-medium ${textClass}`}>{label}</Text>
+      <Text className={`text-sm font-medium ${isSpeech ? 'shrink' : ''} ${textClass}`}>
+        {label}
+      </Text>
     </Pressable>
   );
 }

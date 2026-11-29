@@ -13,6 +13,7 @@ import {
   Languages,
   Layout,
   List,
+  Lock,
   type LucideIcon,
   Mic,
   Scale,
@@ -23,6 +24,7 @@ import {
   Smile,
   Target,
   Timer,
+  Trash2,
   TrendingUp,
   Undo2,
   WifiOff,
@@ -57,4 +59,6 @@ export const whatsNewIcons: Record<WhatsNewIconName, LucideIcon> = {
   key: KeyRound,
   languages: Languages,
   database: Database,
+  lock: Lock,
+  trash: Trash2,
 };

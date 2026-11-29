@@ -406,8 +406,11 @@ const EM_DASH_ALLOWLIST = [
   'cycle.json:cycle.comparison.symptomLegend',
   'cycle.json:cycle.comparison.numberLegend',
 ];
-/** The two goal-achieved celebrations; everything else reads flat. */
-const EXCLAMATION_CEILING = 2;
+/**
+ * The two goal-achieved celebrations and the "Voice commands are here!" headline the owner asked
+ * for; everything else reads flat.
+ */
+const EXCLAMATION_CEILING = 3;
 /** Sparkles means AI. Every file here draws it on an AI affordance only. */
 const SPARKLES_ALLOWLIST = [
   'app/app/(tabs)/nutrition/food.tsx',

@@ -379,86 +379,105 @@
         }
       },
       "v2_18_15": {
-        "voice": {
-          "title": "Sprachbefehle",
+        "intro": {
+          "title": "Sprachbefehle sind da!",
           "description": "Stelle die mittlere Schaltfläche auf Sprache um und halte sie zum Sprechen gedrückt. Mit eingerichteter KI kann Musclog deine Worte in eine Aktion umsetzen."
         },
-        "log": {
-          "title": "Sag zum Beispiel",
+        "phrases": {
+          "title": "Sag es einfach",
+          "description": "Tippe auf einen Satz und sieh, was passiert. Nichts wird gespeichert, bevor du bestätigst.",
           "items": {
             "logMeal": {
+              "say": "Ich hatte zwei Eier und Toast",
               "label": "Eine Mahlzeit eintragen",
-              "description": "Sag „Ich hatte zwei Eier und Toast.“ Musclog schätzt die Mahlzeit und öffnet sie, damit du sie prüfst, bevor sie gespeichert wird."
-            },
-            "logWeight": {
-              "label": "Gewicht eintragen",
-              "description": "Sag „Ich wiege 82,4.“ Der Eintrag öffnet sich zur Bestätigung, in deiner eigenen Einheit."
+              "description": "Musclog schätzt die Mahlzeit und öffnet sie, damit du sie prüfst, bevor sie gespeichert wird."
             },
             "copyMeal": {
-              "label": "Eine Mahlzeit oder einen Tag kopieren",
-              "description": "Sag „Dasselbe Frühstück wie gestern.“ Das Kopieren öffnet sich mit dem genannten Tag, bereit zur Bestätigung."
+              "say": "Ich hatte dasselbe Frühstück wie gestern",
+              "label": "Mahlzeit oder Tag kopieren",
+              "description": "Das Kopieren öffnet sich mit dem genannten Tag, bereit zur Bestätigung."
             },
             "searchFood": {
-              "label": "Nach einem Lebensmittel suchen",
-              "description": "Sag „Suche Hafer zum Mittagessen.“ Die Lebensmittelsuche öffnet sich mit deinen Worten."
+              "say": "Suche Haferflocken fürs Mittagessen",
+              "label": "Lebensmittel suchen",
+              "description": "Die Lebensmittelsuche öffnet sich mit deinen Worten."
             },
-            "addNote": {
-              "label": "Eine Notiz anlegen",
-              "description": "Sag „Notiz: mehr Hafer kaufen.“ Eine neue Notiz öffnet sich mit deinen Worten, bereit zum Speichern."
-            }
-          }
-        },
-        "go": {
-          "title": "Navigieren und Training starten",
-          "items": {
-            "goTo": {
-              "label": "Einen Bildschirm öffnen",
-              "description": "Sag „Zeig mir meine Wochenauswertung.“ Musclog bringt dich direkt dorthin."
-            },
-            "askCoach": {
-              "label": "Den Coach fragen",
-              "description": "Sag „Wie viel Protein brauche ich?“ Deine Frage ist bereit zum Senden."
+            "logWeight": {
+              "say": "Ich wiege 82,4",
+              "label": "Mein Gewicht eintragen",
+              "description": "Der Eintrag öffnet sich zur Bestätigung, in deiner eigenen Einheit."
             },
             "startWorkout": {
+              "say": "Starte mein Beintraining",
               "label": "Ein Training starten",
-              "description": "Sag „Starte mein Beintraining.“ Es nimmt ein laufendes Training wieder auf oder öffnet dein gespeichertes zum Starten."
+              "description": "Musclog nimmt ein laufendes Training wieder auf oder öffnet dein gespeichertes zum Starten."
             },
             "logCardio": {
-              "label": "Spaziergang oder Lauf eintragen",
-              "description": "Sag „Ich bin 5 km in 30 Minuten gelaufen.“ Strecke und Zeit sind schon eingetragen, du musst nur speichern."
+              "say": "Ich bin 5 km in 30 Minuten gelaufen",
+              "label": "Einen Spaziergang oder Lauf eintragen",
+              "description": "Strecke und Zeit sind schon eingetragen, du musst nur speichern."
             },
             "openCamera": {
+              "say": "Scan einen Barcode",
               "label": "Die Kamera öffnen",
-              "description": "Sag „Barcode scannen.“ Die Kamera öffnet sich im gewünschten Modus."
+              "description": "Die Kamera öffnet sich im gewünschten Modus."
+            },
+            "addNote": {
+              "say": "Notiz: Haferflocken kaufen",
+              "label": "Eine Notiz schreiben",
+              "description": "Eine neue Notiz öffnet sich mit deinen Worten, bereit zum Speichern."
+            },
+            "goTo": {
+              "say": "Zeig mir meinen Wochenrückblick",
+              "label": "Einen Bildschirm öffnen",
+              "description": "Musclog bringt dich direkt dorthin."
+            },
+            "askCoach": {
+              "say": "Wie viel Eiweiß brauche ich?",
+              "label": "Den Coach fragen",
+              "description": "Deine Frage ist bereit zum Senden."
             }
           }
         },
-        "privacy": {
-          "title": "So wird deine Stimme verarbeitet",
-          "description": "Auf unterstützten Smartphones wird Sprache auf dem Gerät in Text umgewandelt. Im Web kann dein Browser Audio an seinen Sprachanbieter senden. Eine Cloud-KI erhält die Wörter; eine lokale KI verarbeitet sie auf deinem Smartphone."
-        },
-        "setup": {
-          "title": "Einrichten",
-          "items": {
-            "button": {
-              "label": "Die Sprachtaste einschalten",
-              "description": "Wähle unter Mittlere Taste in Darstellung und Startseite „Sprache zu Text“. Die Taste erscheint nur auf Telefonen, die Sprache auf dem Gerät in Text umwandeln können."
+        "hold": {
+          "title": "Halten, sprechen, loslassen",
+          "description": "Die mittlere Taste hört zu, solange du sie gedrückt hältst.",
+          "steps": {
+            "lock": {
+              "label": "Zum Sperren nach oben wischen",
+              "description": "Tippe auf Senden, wenn du fertig bist."
             },
-            "tools": {
-              "label": "Befehle auswählen",
-              "description": "Wähle unter Sprachwerkzeuge bei KI-Verhalten, aus welchen Befehlen die KI wählen darf. Kleinere Modelle auf dem Gerät wählen jeweils zwischen weniger."
+            "speak": {
+              "label": "Halten und sprechen",
+              "description": "Lass los, wenn du fertig bist."
             },
-            "ai": {
-              "label": "KI für Befehle einrichten",
-              "description": "Ohne KI siehst du, was du gesagt hast, aber es wird nichts ausgeführt."
+            "cancel": {
+              "label": "Zum Abbrechen nach unten wischen",
+              "description": "Mit dem Gesagten passiert nichts."
             }
           }
         },
         "choice": {
           "title": "Mittlere Schaltfläche",
-          "description": "Wähle die Funktion der mittleren Schaltfläche. Du kannst dies später unter Erscheinungsbild und Startseite ändern.",
           "camera": "Kamera",
           "voice": "Spracheingabe"
+        },
+        "notes": {
+          "title": "Gut zu wissen",
+          "items": {
+            "ai": {
+              "label": "KI für Befehle einrichten",
+              "description": "Ohne KI siehst du, was du gesagt hast, aber es wird nichts ausgeführt. Wähle unter Sprachwerkzeuge bei KI-Verhalten, aus welchen Befehlen die KI wählen darf. Kleinere Modelle auf dem Gerät wählen jeweils zwischen weniger."
+            },
+            "privacy": {
+              "label": "So wird deine Stimme verarbeitet",
+              "description": "Auf unterstützten Smartphones wird Sprache auf dem Gerät in Text umgewandelt. Im Web kann dein Browser Audio an seinen Sprachanbieter senden. Eine Cloud-KI erhält die Wörter; eine lokale KI verarbeitet sie auf deinem Smartphone."
+            },
+            "button": {
+              "label": "Mittlere Schaltfläche",
+              "description": "Du kannst dies später unter „Darstellung und Startseite“ ändern."
+            }
+          }
         }
       }
     }

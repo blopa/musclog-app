@@ -92,7 +92,6 @@ export function WhatsNewDebugSection() {
         <WhatsNewModal
           visible
           flow={preview}
-          mode="replay"
           onDismiss={() => setPreview(null)}
           onNavigate={(route) => router.navigate(route)}
         />
