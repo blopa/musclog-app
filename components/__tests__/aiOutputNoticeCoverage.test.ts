@@ -64,7 +64,7 @@ describe('AI output notice coverage', () => {
 
   it('the AI label scan passes its notice to the food details sheet', () => {
     expect(read('components/modals/SmartCameraModal.tsx')).toContain(
-      "aiOutputKind={productFromAiLabel ? 'import' : undefined}"
+      "aiOutputKind={aiLabelProduct ? 'import' : undefined}"
     );
     expect(read('components/modals/FoodMealTrackingDetailsModal.tsx')).toContain(
       '<AiOutputNotice kind={aiOutputKind} />'
