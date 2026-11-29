@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -71,7 +71,7 @@ export function useUnifiedFoodSearch({
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState(searchTerm);
   const [apiCompleted, setApiCompleted] = useState(false);
   const [firstResolvedApi, setFirstResolvedApi] = useState<'openfood' | 'usda' | null>(null);
-  const abortControllerRef = useRef<AbortController | null>(null);
+  const queryClient = useQueryClient();
   const prevDebouncedRef = useRef(searchTerm.trim());
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -188,111 +188,90 @@ export function useUnifiedFoodSearch({
     refetch: retryAPI,
   } = useQuery({
     queryKey: ['food-search-api', debouncedSearchTerm, apiOffset],
-    queryFn: async () => {
-      // Cancel previous request if still pending
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort();
+    // Reading `signal` is what lets the library cancel a request nobody is waiting for. A cancelled
+    // request must reject: anything it returns is cached as the answer for its term.
+    queryFn: async ({ signal }) => {
+      if (!includeAPI || !debouncedSearchTerm || debouncedSearchTerm.length < 2) {
+        return [];
       }
 
-      // Create new abort controller for this request
-      const abortController = new AbortController();
-      abortControllerRef.current = abortController;
+      // Languages supported by OFF with significant product data.
+      // Full taxonomy: https://github.com/openfoodfacts/openfoodfacts-server/blob/645053e9b62ac25b23e061d522de950309be2c4b/taxonomies/languages.txt
+      const supportedLangs = [
+        'ar',
+        'bg',
+        'bn',
+        'ca',
+        'cs',
+        'da',
+        'de',
+        'el',
+        'en',
+        'es',
+        'et',
+        'fa',
+        'fi',
+        'fr',
+        'he',
+        'hr',
+        'hu',
+        'hy',
+        'id',
+        'it',
+        'ja',
+        'ka',
+        'kk',
+        'ko',
+        'lt',
+        'lv',
+        'mk',
+        'ms',
+        'nb',
+        'nl',
+        'pl',
+        'pt',
+        'ro',
+        'ru',
+        'sk',
+        'sl',
+        'sq',
+        'sr',
+        'sv',
+        'ta',
+        'th',
+        'tr',
+        'uk',
+        'ur',
+        'uz',
+        'vi',
+        'xx',
+        'zh',
+      ];
 
-      try {
-        if (!includeAPI || !debouncedSearchTerm || debouncedSearchTerm.length < 2) {
-          return [];
-        }
+      const localizedFields = supportedLangs
+        .flatMap((lang) => [`product_name_${lang}`, `generic_name_${lang}`])
+        .join(',');
 
-        // Languages supported by OFF with significant product data.
-        // Full taxonomy: https://github.com/openfoodfacts/openfoodfacts-server/blob/645053e9b62ac25b23e061d522de950309be2c4b/taxonomies/languages.txt
-        const supportedLangs = [
-          'ar',
-          'bg',
-          'bn',
-          'ca',
-          'cs',
-          'da',
-          'de',
-          'el',
-          'en',
-          'es',
-          'et',
-          'fa',
-          'fi',
-          'fr',
-          'he',
-          'hr',
-          'hu',
-          'hy',
-          'id',
-          'it',
-          'ja',
-          'ka',
-          'kk',
-          'ko',
-          'lt',
-          'lv',
-          'mk',
-          'ms',
-          'nb',
-          'nl',
-          'pl',
-          'pt',
-          'ro',
-          'ru',
-          'sk',
-          'sl',
-          'sq',
-          'sr',
-          'sv',
-          'ta',
-          'th',
-          'tr',
-          'uk',
-          'ur',
-          'uz',
-          'vi',
-          'xx',
-          'zh',
-        ];
+      // v2 API doesn't support text search, so we use the v1 search endpoint directly
+      const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(debouncedSearchTerm)}&json=1&page_size=${apiLimit}&page=${Math.floor(apiOffset / apiLimit) + 1}&fields=code,product_name,brands,generic_name,nutriments,serving_size,categories,image_url,image_small_url,nutriscore_grade,ecoscore_grade,nova_group,labels_tags,ingredients_analysis_tags,${localizedFields}`;
 
-        const localizedFields = supportedLangs
-          .flatMap((lang) => [`product_name_${lang}`, `generic_name_${lang}`])
-          .join(',');
+      const response = await fetch(url, { signal });
 
-        // v2 API doesn't support text search, so we use the v1 search endpoint directly
-        const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(debouncedSearchTerm)}&json=1&page_size=${apiLimit}&page=${Math.floor(apiOffset / apiLimit) + 1}&fields=code,product_name,brands,generic_name,nutriments,serving_size,categories,image_url,image_small_url,nutriscore_grade,ecoscore_grade,nova_group,labels_tags,ingredients_analysis_tags,${localizedFields}`;
-
-        const response = await fetch(url, { signal: abortController.signal });
-
-        if (!response.ok) {
-          throw new Error('Failed to fetch from Open Food Facts');
-        }
-
-        const result = await response.json();
-
-        if (!result.products || result.products.length === 0) {
-          return [];
-        }
-
-        const products: SearchResultProduct[] = result.products.filter(
-          (product: SearchResultProduct) => getProductName(product).found
-        );
-
-        return products;
-      } catch (error) {
-        // Don't throw error for aborted requests
-        if (error instanceof Error && error.name === 'AbortError') {
-          return [];
-        }
-
-        throw error;
-      } finally {
-        // Clean up abort controller if this is the current request
-        if (abortControllerRef.current === abortController) {
-          abortControllerRef.current = null;
-        }
+      if (!response.ok) {
+        throw new Error('Failed to fetch from Open Food Facts');
       }
+
+      const result = await response.json();
+
+      if (!result.products || result.products.length === 0) {
+        return [];
+      }
+
+      const products: SearchResultProduct[] = result.products.filter(
+        (product: SearchResultProduct) => getProductName(product).found
+      );
+
+      return products;
     },
     enabled:
       enabled &&
@@ -538,20 +517,9 @@ export function useUnifiedFoodSearch({
   const hasApiResults = apiResultsFormatted.length > 0 || usdaResultsFormatted.length > 0;
 
   const cancelSearch = useCallback(() => {
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-      abortControllerRef.current = null;
-    }
-  }, []);
-
-  // Cleanup abort controller on unmount
-  useEffect(() => {
-    return () => {
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort();
-      }
-    };
-  }, []);
+    void queryClient.cancelQueries({ queryKey: ['food-search-api'] });
+    void queryClient.cancelQueries({ queryKey: ['food-search-usda'] });
+  }, [queryClient]);
 
   return {
     results: combinedResults,

@@ -53,6 +53,11 @@ const PLAY_LOCALES = {
   'nl-NL': 'nl-NL',
   'pt-BR': 'pt-BR',
   ru: 'ru-RU',
+  'de-DE': 'de-DE',
+  'fr-FR': 'fr-FR',
+  it: 'it-IT',
+  pl: 'pl-PL',
+  tr: 'tr-TR',
 };
 
 // Project locale -> App Store Connect locale (its folder under ios/appstore/screenshots).
@@ -62,6 +67,11 @@ const APP_STORE_LOCALES = {
   'nl-NL': 'nl-NL',
   'pt-BR': 'pt-BR',
   ru: 'ru',
+  'de-DE': 'de-DE',
+  'fr-FR': 'fr-FR',
+  it: 'it',
+  pl: 'pl',
+  tr: 'tr',
 };
 
 // Play's phone screenshot rules: each side 320–3840 px, the long side at most twice the short one.
@@ -80,7 +90,7 @@ const OUTPUT_WIDTH = 1080;
 
 // An embedded font has no weight range, so each weight is its own family. They are Google Fonts'
 // static instances (its v1 CSS API serves static TrueType files), fetched once and cached. The v1
-// API sends only the Latin subset unless asked, and the Russian listing needs Cyrillic.
+// API sends only the Latin subset unless asked: Russian needs Cyrillic, Polish and Turkish latin-ext.
 const FONT_SUBSETS = 'latin,latin-ext,cyrillic,cyrillic-ext';
 const FONT_SOURCES = {
   'Manrope ExtraBold': { family: 'Manrope', weight: 800 },
@@ -817,7 +827,7 @@ if (require.main === module) {
     fail(error.message);
   }
 
-  // --locales en-US,ru renders only those languages (a full render takes about 9 minutes).
+  // --locales en-US,ru renders only those languages (about 5 minutes each on software WebGL).
   const only = option('--locales')?.split(',');
   run(target, only).catch((error) => fail(error.stack ?? error.message));
 }

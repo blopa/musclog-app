@@ -77,11 +77,11 @@
           "type": "text",
           "position": {
             "x": 120,
-            "y": 170
+            "y": 146
           },
           "size": {
             "width": 1920,
-            "height": 340
+            "height": 388
           },
           "rotation": 0,
           "scale": 1,
@@ -169,6 +169,71 @@
           "phone": {
             "screenshotSrc": "musclog:google-play/phone/ru-RU/01-home.png"
           }
+        },
+        "de-DE": {
+          "headline": {
+            "content": "Training und Essen in einer App",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Ohne Konto und Werbung. Deine Daten bleiben auf dem Handy.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/de-DE/01-home.png"
+          }
+        },
+        "fr-FR": {
+          "headline": {
+            "content": "Muscu et repas dans une appli",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Sans compte ni pubs. Tes données restent sur ton téléphone.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/fr-FR/01-home.png"
+          }
+        },
+        "it": {
+          "headline": {
+            "content": "Allenamento e pasti in un'app",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Senza account né pubblicità. I dati restano sul telefono.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/it-IT/01-home.png"
+          }
+        },
+        "pl": {
+          "headline": {
+            "content": "Trening i jedzenie w jednej aplikacji",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Bez konta i reklam. Dane zostają w Twoim telefonie.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/pl-PL/01-home.png"
+          }
+        },
+        "tr": {
+          "headline": {
+            "content": "Antrenman ve beslenme tek uygulamada",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Hesap yok, reklam yok. Verilerin telefonunda kalır.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/tr-TR/01-home.png"
+          }
         }
       },
       "localization": {
@@ -186,6 +251,21 @@
           {
             "code": "ru",
             "autoFont": false
+          },
+          {
+            "code": "de-DE"
+          },
+          {
+            "code": "fr-FR"
+          },
+          {
+            "code": "it"
+          },
+          {
+            "code": "pl"
+          },
+          {
+            "code": "tr"
           }
         ]
       }
@@ -250,11 +330,11 @@
           "type": "text",
           "position": {
             "x": 120,
-            "y": 170
+            "y": 146
           },
           "size": {
             "width": 1920,
-            "height": 340
+            "height": 388
           },
           "rotation": 0,
           "scale": 1,
@@ -342,6 +422,71 @@
           "phone": {
             "screenshotSrc": "musclog:google-play/phone/ru-RU/02-workout.png"
           }
+        },
+        "de-DE": {
+          "headline": {
+            "content": "Jeden Satz beim Training loggen",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Pausentimer, Aufwärmsätze und ein Ziel für jeden Satz.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/de-DE/02-workout.png"
+          }
+        },
+        "fr-FR": {
+          "headline": {
+            "content": "Note chaque série à l'entraînement",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Minuteur de repos, échauffement et un objectif par série.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/fr-FR/02-workout.png"
+          }
+        },
+        "it": {
+          "headline": {
+            "content": "Registra ogni serie mentre ti alleni",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Timer di recupero, riscaldamento e un obiettivo per serie.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/it-IT/02-workout.png"
+          }
+        },
+        "pl": {
+          "headline": {
+            "content": "Zapisuj każdą serię na treningu",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Timer przerw, rozgrzewka i cel dla każdej serii.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/pl-PL/02-workout.png"
+          }
+        },
+        "tr": {
+          "headline": {
+            "content": "Antrenmanda her seti kaydet",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Dinlenme sayacı, ısınma setleri ve her sete bir hedef.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/tr-TR/02-workout.png"
+          }
         }
       },
       "localization": {
@@ -359,6 +504,21 @@
           {
             "code": "ru",
             "autoFont": false
+          },
+          {
+            "code": "de-DE"
+          },
+          {
+            "code": "fr-FR"
+          },
+          {
+            "code": "it"
+          },
+          {
+            "code": "pl"
+          },
+          {
+            "code": "tr"
           }
         ]
       }
@@ -423,11 +583,11 @@
           "type": "text",
           "position": {
             "x": 120,
-            "y": 170
+            "y": 146
           },
           "size": {
             "width": 1920,
-            "height": 340
+            "height": 388
           },
           "rotation": 0,
           "scale": 1,
@@ -515,6 +675,71 @@
           "phone": {
             "screenshotSrc": "musclog:google-play/phone/ru-RU/03-food-details.png"
           }
+        },
+        "de-DE": {
+          "headline": {
+            "content": "Essen erfassen, wie du willst",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Suchen, Barcode scannen oder eigene Mahlzeiten erstellen.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/de-DE/03-food-details.png"
+          }
+        },
+        "fr-FR": {
+          "headline": {
+            "content": "Suis tes repas à ta façon",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Cherche, scanne un code-barres ou crée tes repas.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/fr-FR/03-food-details.png"
+          }
+        },
+        "it": {
+          "headline": {
+            "content": "Traccia il cibo a modo tuo",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Cerca, scansiona un codice a barre o crea i tuoi pasti.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/it-IT/03-food-details.png"
+          }
+        },
+        "pl": {
+          "headline": {
+            "content": "Śledź jedzenie po swojemu",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Szukaj, skanuj kod kreskowy lub twórz własne posiłki.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/pl-PL/03-food-details.png"
+          }
+        },
+        "tr": {
+          "headline": {
+            "content": "Yemeğini kendi yönteminle takip et",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Ara, barkod tara veya kendi öğünlerini oluştur.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/tr-TR/03-food-details.png"
+          }
         }
       },
       "localization": {
@@ -532,6 +757,21 @@
           {
             "code": "ru",
             "autoFont": false
+          },
+          {
+            "code": "de-DE"
+          },
+          {
+            "code": "fr-FR"
+          },
+          {
+            "code": "it"
+          },
+          {
+            "code": "pl"
+          },
+          {
+            "code": "tr"
           }
         ]
       }
@@ -596,11 +836,11 @@
           "type": "text",
           "position": {
             "x": 120,
-            "y": 170
+            "y": 146
           },
           "size": {
             "width": 1920,
-            "height": 340
+            "height": 388
           },
           "rotation": 0,
           "scale": 1,
@@ -688,6 +928,71 @@
           "phone": {
             "screenshotSrc": "musclog:google-play/phone/ru-RU/04-food.png"
           }
+        },
+        "de-DE": {
+          "headline": {
+            "content": "Wisse, was du isst",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Jede Mahlzeit mit Kalorien und Makros.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/de-DE/04-food.png"
+          }
+        },
+        "fr-FR": {
+          "headline": {
+            "content": "Sache ce que tu manges",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Chaque repas avec ses calories et ses macros.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/fr-FR/04-food.png"
+          }
+        },
+        "it": {
+          "headline": {
+            "content": "Scopri cosa mangi",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Ogni pasto con le sue calorie e i macronutrienti.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/it-IT/04-food.png"
+          }
+        },
+        "pl": {
+          "headline": {
+            "content": "Wiedz, co jesz",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Każdy posiłek z kaloriami i makroskładnikami.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/pl-PL/04-food.png"
+          }
+        },
+        "tr": {
+          "headline": {
+            "content": "Ne yediğini bil",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Her öğün, kalorisi ve makrolarıyla.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/tr-TR/04-food.png"
+          }
         }
       },
       "localization": {
@@ -705,6 +1010,21 @@
           {
             "code": "ru",
             "autoFont": false
+          },
+          {
+            "code": "de-DE"
+          },
+          {
+            "code": "fr-FR"
+          },
+          {
+            "code": "it"
+          },
+          {
+            "code": "pl"
+          },
+          {
+            "code": "tr"
           }
         ]
       }
@@ -769,11 +1089,11 @@
           "type": "text",
           "position": {
             "x": 120,
-            "y": 170
+            "y": 146
           },
           "size": {
             "width": 1920,
-            "height": 340
+            "height": 388
           },
           "rotation": 0,
           "scale": 1,
@@ -861,6 +1181,71 @@
           "phone": {
             "screenshotSrc": "musclog:google-play/phone/ru-RU/05-progress.png"
           }
+        },
+        "de-DE": {
+          "headline": {
+            "content": "Verfolge deinen Fortschritt",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Gewicht, Maße und Ernährung als Diagramme im Zeitverlauf.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/de-DE/05-progress.png"
+          }
+        },
+        "fr-FR": {
+          "headline": {
+            "content": "Suis tes progrès",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Poids, mensurations et nutrition, en graphiques au fil du temps.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/fr-FR/05-progress.png"
+          }
+        },
+        "it": {
+          "headline": {
+            "content": "Segui i tuoi progressi",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Peso, misure e alimentazione in grafici nel tempo.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/it-IT/05-progress.png"
+          }
+        },
+        "pl": {
+          "headline": {
+            "content": "Obserwuj swoje postępy",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Waga, pomiary i odżywianie na wykresach w czasie.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/pl-PL/05-progress.png"
+          }
+        },
+        "tr": {
+          "headline": {
+            "content": "İlerlemeni izle",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Kilo, ölçüler ve beslenme, zaman içinde grafiklerle.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/tr-TR/05-progress.png"
+          }
         }
       },
       "localization": {
@@ -878,6 +1263,21 @@
           {
             "code": "ru",
             "autoFont": false
+          },
+          {
+            "code": "de-DE"
+          },
+          {
+            "code": "fr-FR"
+          },
+          {
+            "code": "it"
+          },
+          {
+            "code": "pl"
+          },
+          {
+            "code": "tr"
           }
         ]
       }
@@ -942,11 +1342,11 @@
           "type": "text",
           "position": {
             "x": 120,
-            "y": 170
+            "y": 146
           },
           "size": {
             "width": 1920,
-            "height": 340
+            "height": 388
           },
           "rotation": 0,
           "scale": 1,
@@ -1034,6 +1434,71 @@
           "phone": {
             "screenshotSrc": "musclog:google-play/phone/ru-RU/06-past-workout.png"
           }
+        },
+        "de-DE": {
+          "headline": {
+            "content": "Sieh, welche Muskeln du trainierst",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Jedes erfasste Training und die Muskeln, die es gefordert hat.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/de-DE/06-past-workout.png"
+          }
+        },
+        "fr-FR": {
+          "headline": {
+            "content": "Vois les muscles que tu travailles",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Chaque séance notée et les muscles qu'elle a sollicités.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/fr-FR/06-past-workout.png"
+          }
+        },
+        "it": {
+          "headline": {
+            "content": "Guarda i muscoli che alleni",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Ogni allenamento registrato e i muscoli che ha coinvolto.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/it-IT/06-past-workout.png"
+          }
+        },
+        "pl": {
+          "headline": {
+            "content": "Zobacz, które mięśnie trenujesz",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Każdy zapisany trening i mięśnie, które w nim pracowały.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/pl-PL/06-past-workout.png"
+          }
+        },
+        "tr": {
+          "headline": {
+            "content": "Çalıştırdığın kasları gör",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Kaydettiğin her antrenman ve çalıştırdığı kaslar.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/tr-TR/06-past-workout.png"
+          }
         }
       },
       "localization": {
@@ -1051,6 +1516,21 @@
           {
             "code": "ru",
             "autoFont": false
+          },
+          {
+            "code": "de-DE"
+          },
+          {
+            "code": "fr-FR"
+          },
+          {
+            "code": "it"
+          },
+          {
+            "code": "pl"
+          },
+          {
+            "code": "tr"
           }
         ]
       }
@@ -1115,11 +1595,11 @@
           "type": "text",
           "position": {
             "x": 120,
-            "y": 170
+            "y": 146
           },
           "size": {
             "width": 1920,
-            "height": 340
+            "height": 388
           },
           "rotation": 0,
           "scale": 1,
@@ -1207,6 +1687,71 @@
           "phone": {
             "screenshotSrc": "musclog:google-play/phone/ru-RU/07-weekly-review.png"
           }
+        },
+        "de-DE": {
+          "headline": {
+            "content": "Dein Wochenrückblick",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Kalorienziele, die deinem echten Gewichtstrend folgen.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/de-DE/07-weekly-review.png"
+          }
+        },
+        "fr-FR": {
+          "headline": {
+            "content": "Fais le bilan de ta semaine",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Des objectifs caloriques qui suivent ta vraie tendance de poids.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/fr-FR/07-weekly-review.png"
+          }
+        },
+        "it": {
+          "headline": {
+            "content": "Rivedi la tua settimana",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Obiettivi calorici che seguono il vero andamento del tuo peso.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/it-IT/07-weekly-review.png"
+          }
+        },
+        "pl": {
+          "headline": {
+            "content": "Podsumuj swój tydzień",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Cele kaloryczne zgodne z prawdziwym trendem Twojej wagi.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/pl-PL/07-weekly-review.png"
+          }
+        },
+        "tr": {
+          "headline": {
+            "content": "Haftanı gözden geçir",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Gerçek kilo eğilimini izleyen kalori hedefleri.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/tr-TR/07-weekly-review.png"
+          }
         }
       },
       "localization": {
@@ -1224,6 +1769,21 @@
           {
             "code": "ru",
             "autoFont": false
+          },
+          {
+            "code": "de-DE"
+          },
+          {
+            "code": "fr-FR"
+          },
+          {
+            "code": "it"
+          },
+          {
+            "code": "pl"
+          },
+          {
+            "code": "tr"
           }
         ]
       }
@@ -1288,11 +1848,11 @@
           "type": "text",
           "position": {
             "x": 120,
-            "y": 170
+            "y": 146
           },
           "size": {
             "width": 1920,
-            "height": 340
+            "height": 388
           },
           "rotation": 0,
           "scale": 1,
@@ -1380,6 +1940,71 @@
           "phone": {
             "screenshotSrc": "musclog:google-play/phone/ru-RU/08-goals.png"
           }
+        },
+        "de-DE": {
+          "headline": {
+            "content": "Pläne für deine Woche",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Ernährungs- und Fitnessziele mit wöchentlichen Check-ins.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/de-DE/08-goals.png"
+          }
+        },
+        "fr-FR": {
+          "headline": {
+            "content": "Des plans pour ta semaine",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Objectifs nutrition et fitness, avec un bilan chaque semaine.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/fr-FR/08-goals.png"
+          }
+        },
+        "it": {
+          "headline": {
+            "content": "Piani per la tua settimana",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Obiettivi di nutrizione e fitness, con check-in settimanali.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/it-IT/08-goals.png"
+          }
+        },
+        "pl": {
+          "headline": {
+            "content": "Plany na Twój tydzień",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Cele żywieniowe i treningowe z cotygodniową kontrolą.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/pl-PL/08-goals.png"
+          }
+        },
+        "tr": {
+          "headline": {
+            "content": "Haftan için planlar",
+            "origin": "manual"
+          },
+          "subheadline": {
+            "content": "Haftalık kontrollerle beslenme ve fitness hedefleri.",
+            "origin": "manual"
+          },
+          "phone": {
+            "screenshotSrc": "musclog:google-play/phone/tr-TR/08-goals.png"
+          }
         }
       },
       "localization": {
@@ -1397,6 +2022,21 @@
           {
             "code": "ru",
             "autoFont": false
+          },
+          {
+            "code": "de-DE"
+          },
+          {
+            "code": "fr-FR"
+          },
+          {
+            "code": "it"
+          },
+          {
+            "code": "pl"
+          },
+          {
+            "code": "tr"
           }
         ]
       }

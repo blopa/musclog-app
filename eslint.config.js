@@ -94,6 +94,15 @@ module.exports = defineConfig([
     },
   },
   {
+    // TypeScript already reports a missing member of a namespace import, and this rule is one of
+    // the slowest. It stays on for the files `npm run typecheck` does not read.
+    files: ['**/*.{ts,tsx,mts,cts}'],
+    ignores: ['tests/**', 'playwright*.config.ts'],
+    rules: {
+      'import/namespace': 'off',
+    },
+  },
+  {
     files: [
       '**/*.test.ts',
       '**/*.test.tsx',

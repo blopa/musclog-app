@@ -87,7 +87,7 @@ export function ScannedFoodDetailsModal({
   const [amount, setAmount] = useState(100);
   const [localCanEdit, setLocalCanEdit] = useState(alwaysAllowFoodEditing);
 
-  const { data: productData, isLoading, error } = useFoodProductDetails(barcode);
+  const { data: productData, isLoading } = useFoodProductDetails(barcode);
 
   // Once every other provider has been exhausted, fall back to manual editing.
   const enableEditing = useCallback(() => setLocalCanEdit(true), []);
@@ -571,7 +571,7 @@ export function ScannedFoodDetailsModal({
       );
     }
 
-    if (error || !isScannedProductSuccess) {
+    if (!isScannedProductSuccess) {
       return (
         <View className="flex-1 items-center justify-center py-8">
           <Text

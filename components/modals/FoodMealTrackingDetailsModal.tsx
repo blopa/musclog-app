@@ -410,10 +410,11 @@ export function FoodMealTrackingDetailsModal({
       ? productFromSearch.fdcId
       : null;
 
-  const { data: productDetails, isLoading: isLoadingDetails } = useFoodProductDetails(
-    barcodeForHook,
-    usdaIdForHook
-  );
+  const {
+    data: productDetails,
+    isLoading: isLoadingDetails,
+    isLoadingError: didDetailsLookupFail,
+  } = useFoodProductDetails(barcodeForHook, usdaIdForHook);
 
   // Once every other provider has been exhausted, fall back to manual editing.
   const enableEditing = useCallback(() => setLocalCanEdit(true), []);
@@ -561,7 +562,8 @@ export function FoodMealTrackingDetailsModal({
         return;
       }
 
-      if (productDetails) {
+      // A lookup that could not be completed ends the search too, or the camera waits forever.
+      if (productDetails || didDetailsLookupFail) {
         if (!isSuccessStatus(productDetails?.status) && !productFromSearch && !food && !meal) {
           setIsFoodNotFoundModalVisible(true);
         } else if (isSuccessStatus(productDetails?.status)) {
@@ -575,6 +577,7 @@ export function FoodMealTrackingDetailsModal({
     resolveVisibility();
   }, [
     productDetails,
+    didDetailsLookupFail,
     productFromSearch,
     food,
     localFood,

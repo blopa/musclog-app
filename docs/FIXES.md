@@ -3,6 +3,12 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## Food search cancellation and barcode lookup failures (2026-11-29)
+
+Cancelled Open Food Facts searches could be cached as empty results, and barcode provider failures
+could be cached as missing products. Search cancellation now propagates; only genuine misses are
+cached as missing, while transient provider failures surface as errors.
+
 ## The voice router never routed anything on a phone (2026-11-28)
 
 ### Symptom
