@@ -34,16 +34,31 @@ async function sha256Hex(bytes) {
 }
 
 /** Returns {ok:true} or {ok:false, status, reason}. */
-export async function serverVerify({ rcId, publicKey, purpose, nonce, bodyBytes, signature, expectedPurpose }) {
+export async function serverVerify({
+  rcId,
+  publicKey,
+  purpose,
+  nonce,
+  bodyBytes,
+  signature,
+  expectedPurpose,
+}) {
   if (purpose !== expectedPurpose) return { ok: false, status: 400, reason: 'purpose' };
   if (!(publicKey instanceof Uint8Array) || publicKey.length !== 65 || publicKey[0] !== 4)
     return { ok: false, status: 400, reason: 'key_format' };
   if (!(signature instanceof Uint8Array) || signature.length !== 64)
     return { ok: false, status: 400, reason: 'sig_format' };
-  if ('mlg1_' + (await sha256Hex(publicKey)) !== rcId) return { ok: false, status: 400, reason: 'rc_id_mismatch' };
+  if ('mlg1_' + (await sha256Hex(publicKey)) !== rcId)
+    return { ok: false, status: 400, reason: 'rc_id_mismatch' };
   let key;
   try {
-    key = await crypto.subtle.importKey('raw', publicKey, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+    key = await crypto.subtle.importKey(
+      'raw',
+      publicKey,
+      { name: 'ECDSA', namedCurve: 'P-256' },
+      false,
+      ['verify']
+    );
   } catch {
     return { ok: false, status: 400, reason: 'key_import' }; // not on curve
   }

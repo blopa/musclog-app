@@ -62,6 +62,7 @@ export function WhatsNewBlockView({ block, choices, onAction, disabled }: Props)
       if (block.setting === 'navCenterAction' && !canOfferVoiceInput(Platform)) {
         return null;
       }
+
       return (
         <ChoiceBlock
           block={block}

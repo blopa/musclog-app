@@ -21,9 +21,13 @@ const COLORS = 4; // a single Game Boy Color background palette holds 4 colors
 mkdirSync(outDir, { recursive: true });
 
 await sharp(src)
-    .resize(SIZE, SIZE, { kernel: 'nearest', fit: 'contain', background: { r: 255, g: 255, b: 255, alpha: 1 } })
-    .flatten({ background: { r: 255, g: 255, b: 255 } })
-    .png({ palette: true, colors: COLORS, dither: 0 })
-    .toFile(out);
+  .resize(SIZE, SIZE, {
+    kernel: 'nearest',
+    fit: 'contain',
+    background: { r: 255, g: 255, b: 255, alpha: 1 },
+  })
+  .flatten({ background: { r: 255, g: 255, b: 255 } })
+  .png({ palette: true, colors: COLORS, dither: 0 })
+  .toFile(out);
 
 console.log(`Wrote ${out} (${SIZE}x${SIZE}, ${COLORS} colors).`);

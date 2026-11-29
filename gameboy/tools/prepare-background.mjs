@@ -22,11 +22,11 @@ const HEIGHT = 144;
 const COLORS = 4; // a single Game Boy Color background palette holds 4 colors
 
 await sharp(src)
-    .resize(WIDTH, HEIGHT, { kernel: 'nearest', fit: 'cover', position: 'center' })
-    .flatten({ background: { r: 0, g: 0, b: 0 } })
-    // dither: 0 keeps flat color regions flat so png2asset dedupes tiles aggressively
-    // (a dithered image explodes the unique-tile count past the 256-tile limit).
-    .png({ palette: true, colors: COLORS, dither: 0 })
-    .toFile(out);
+  .resize(WIDTH, HEIGHT, { kernel: 'nearest', fit: 'cover', position: 'center' })
+  .flatten({ background: { r: 0, g: 0, b: 0 } })
+  // dither: 0 keeps flat color regions flat so png2asset dedupes tiles aggressively
+  // (a dithered image explodes the unique-tile count past the 256-tile limit).
+  .png({ palette: true, colors: COLORS, dither: 0 })
+  .toFile(out);
 
 console.log(`Wrote ${out} (${WIDTH}x${HEIGHT}, ${COLORS} colors).`);

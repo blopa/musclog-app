@@ -8,7 +8,18 @@ it('runs in workerd', () => {
 });
 serverCases(v, hexToBytes); // vectors produced by Node client, verified inside workerd with WebCrypto
 it('workerd roundtrip with in-runtime noble signing', async () => {
-  const k = clientKeygen(); const body = new Uint8Array([9, 9]);
+  const k = clientKeygen();
+  const body = new Uint8Array([9, 9]);
   const sig = clientSign(k.secretKey, 'session', k.rcId, 'zz', body);
-  expect(await serverVerify({ rcId: k.rcId, publicKey: k.publicKey, purpose: 'session', expectedPurpose: 'session', nonce: 'zz', bodyBytes: body, signature: sig })).toEqual({ ok: true });
+  expect(
+    await serverVerify({
+      rcId: k.rcId,
+      publicKey: k.publicKey,
+      purpose: 'session',
+      expectedPurpose: 'session',
+      nonce: 'zz',
+      bodyBytes: body,
+      signature: sig,
+    })
+  ).toEqual({ ok: true });
 });

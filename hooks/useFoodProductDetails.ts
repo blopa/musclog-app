@@ -195,6 +195,7 @@ async function findBarcodeProduct(
     if (signal.aborted) {
       throw Object.assign(new Error('Product lookup cancelled'), { name: 'AbortError' });
     }
+
     try {
       const found = await firstFoundProduct(sources, barcode, signal);
       if (found) {
@@ -204,6 +205,7 @@ async function findBarcodeProduct(
       if (signal.aborted) {
         throw error;
       }
+
       if (!failure || error instanceof ProductLookupTimeoutError) {
         failure = error;
       }
