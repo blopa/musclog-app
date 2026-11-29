@@ -544,9 +544,9 @@ subtitle.
     `lifting`).
   - **Beginnings.** The onboarding landing (`default`, in place of the app mark the splash already
     showed), the last setup step (`lifting`), the first page of What's new (a random `pointing`,
-    `wave`, `flex` or `default`, or, when a release brings its own intro, its `pose` drawn larger as a banner: 2.17.5's `iron` Musclog Iron page; a later page keeps its icon unless it names a
+    `wave`, `flex` or `default`, or, when a release brings its own intro, its `pose`: `celebrating` over 2.18.15's voice headline, drawn larger as a banner when the intro makes its own promises, as 2.17.5's `iron` Musclog Iron page does; a later page keeps its icon unless it names a
     `pose` — the 2.16.0 pages do, each the page's own subject: `running`, `writing`, `trophy`, `flex`, `magnify`, sized
-    from the window height in `WhatsNewPicture`) and the one-time Weekly Review welcome (`pointing`, at the board that explains the ritual).
+    from the window height in `WhatsNewPicture`; the 2.18.15 voice page, where he acts out whichever sentence is tapped, one pose at a time) and the one-time Weekly Review welcome (`pointing`, at the board that explains the ritual).
   - **Finishing a workout** (`celebrating`, or `trophy` when the session set a personal record). The confetti on that screen
     brings no second Loggy (`ConfettiOverlay withLoggy={false}`).
   - **Once-ever firsts** (first meal, workout, goal, `ConfettiActivity`): `ConfettiOverlay` shows a
@@ -636,7 +636,8 @@ subtitle.
   theme names).
 - No em dashes in copy: use a comma, a colon, parentheses or two sentences. The dash survives only
   as a value placeholder (an empty pace, the "not logged" mark in a legend).
-- No exclamation marks except a genuine celebration (a goal achieved). Confirmations read flat
+- No exclamation marks except a genuine celebration (a goal achieved) and the one "Voice commands
+  are here!" headline of the 2.18.15 What's new tour, which the owner asked for. Confirmations read flat
   ("Meal saved."), and the UI makes no marketing claims ("2M+ items").
 - Sparkles means AI. It marks an AI affordance (already gated on `isAiConfigured`) and nothing
   else: automatic targets use a trend icon, What's new a megaphone.
