@@ -5,7 +5,7 @@
   "expo.inlineModules.xcodeProjectTargets": "{\"mainTarget\":\"MusclogLiftLogRepeat\",\"targets\":[]}",
   "ios.deploymentTarget": "17.0",
   "ios.forceStaticLinking": "[]",
-  "apple.extraPods": "[{\"name\":\"GoogleMLKit/MLKitCore\",\"version\":\"8.0.0\"},{\"name\":\"GoogleMLKit/BarcodeScanning\",\"version\":\"8.0.0\"}]",
+  "apple.extraPods": "[{\"name\":\"GoogleMLKit/MLKitCore\",\"version\":\"8.0.0\"},{\"name\":\"GoogleMLKit/BarcodeScanning\",\"version\":\"8.0.0\"},{\"name\":\"onnxruntime-c\",\"podspec\":\"../podspecs/onnxruntime-c.podspec.json\"}]",
   "apple.privacyManifestAggregationEnabled": "true",
   "EXPO_USE_PRECOMPILED_MODULES": "true"
 }

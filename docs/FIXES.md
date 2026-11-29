@@ -3,6 +3,27 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## iOS builds failed downloading ONNX Runtime (2026-11-29)
+
+`pod install` stopped at `onnxruntime-c` 1.30.0 with curl error 60: `download.onnxruntime.ai`, the
+only source its CocoaPods spec names, served a certificate for `*.azureedge.net` only. Third-party
+reports date it to about 2026-11-21, shortly after reports that `microsoft/onnxruntime` had vanished
+from GitHub; the storage host other projects switched to answered 404. Retrying does not help. The pod
+is needed by `@gutenye/ocr-react-native`, the iOS OCR.
+
+**Fix**: `podspecs/onnxruntime-c.podspec.json` is the published spec with another source, Microsoft's
+own NuGet package `Microsoft.ML.OnnxRuntime` of the same version, which carries the iOS
+`onnxruntime.xcframework`. Its `prepare_command` unzips the framework and copies the headers into the
+layout the original pod had. The package's SHA-512 matched nuget.org's catalogue entry (published
+2026-09-10, before the outage), and the spec pins its SHA-256. `app.json` registers it through
+`expo-build-properties` `ios.extraPods`, mirrored in `ios/Podfile.properties.json`.
+
+Checked on Linux with CocoaPods 1.17.0 (download, checksum, layout, the switch from a trunk lock
+entry) and a `g++` syntax check of the OCR library's `onnx.cpp` against those headers. Compiling and
+running it on iOS can only be checked by a build. Changing the version means changing the URL, the
+checksum and `Podfile.lock` together (`utils/__tests__/iosOnnxRuntimePod.test.ts`). Remove the
+override once CocoaPods publishes a spec that downloads again.
+
 ## llama.rn did not compile for iOS on React Native 0.88 (2026-11-29)
 
 `RNLlama.mm`'s `install:` cast `bridge.batchedBridge` to `RCTCxxBridge` to read the JS runtime, and

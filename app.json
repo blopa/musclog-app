@@ -87,6 +87,10 @@
               {
                 "name": "GoogleMLKit/BarcodeScanning",
                 "version": "8.0.0"
+              },
+              {
+                "name": "onnxruntime-c",
+                "podspec": "../podspecs/onnxruntime-c.podspec.json"
               }
             ]
           }

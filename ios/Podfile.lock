@@ -3020,6 +3020,7 @@ DEPENDENCIES:
   - llama-rn (from `../node_modules/llama.rn`)
   - NitroModules (from `../node_modules/react-native-nitro-modules`)
   - OnDeviceAi (from `../modules/on-device-ai/ios`)
+  - onnxruntime-c (from `../podspecs/onnxruntime-c.podspec.json`)
   - RCT-Folly (from `build/rndeps-facades/RCT-Folly`)
   - RCTDeprecation (from `build/rncore-facades/RCTDeprecation`)
   - RCTRequired (from `build/rncore-facades/RCTRequired`)
@@ -3144,7 +3145,6 @@ SPEC REPOS:
     - MLKitVision
     - MultiplatformBleAdapter
     - nanopb
-    - onnxruntime-c
     - OpenCV
     - PromisesObjC
     - PurchasesHybridCommon
@@ -3287,6 +3287,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-nitro-modules"
   OnDeviceAi:
     :path: "../modules/on-device-ai/ios"
+  onnxruntime-c:
+    :podspec: "../podspecs/onnxruntime-c.podspec.json"
   RCT-Folly:
     :path: build/rndeps-facades/RCT-Folly
   RCTDeprecation:
@@ -3583,7 +3585,7 @@ SPEC CHECKSUMS:
   nanopb: fad817b59e0457d11a5dfbde799381cd727c1275
   NitroModules: f1a11047ebbb0202a7d0033d6e99ad0527d34b00
   OnDeviceAi: 45d7a1ebc1a5654c65ae6cd82161fbf09f549130
-  onnxruntime-c: 36ca0f2cdbc89c6b330ec5287c3faf5ca6ed394d
+  onnxruntime-c: 39e21a9d6710eb09849547db2e37f3db68a06c82
   OpenCV: 681e0451c1e54c5930a8922277f817ed5d5ab459
   PromisesObjC: 752c3227f599e3467650e47ea36f433eeb10c273
   PurchasesHybridCommon: bf709f728705c2bfa3c41300b3c9db816379aed6
