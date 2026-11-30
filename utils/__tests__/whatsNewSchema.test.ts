@@ -274,7 +274,10 @@ describe('a hero block', () => {
     ['an unknown pose', { pose: 'unknown' }],
     ['an empty items list', { items: [] }],
   ])('drops a hero block with %s and keeps valid siblings', (_label, broken) => {
-    const result = parse([{ ...hero, ...broken }, { ...info, id: 'valid' }]);
+    const result = parse([
+      { ...hero, ...broken },
+      { ...info, id: 'valid' },
+    ]);
 
     expect(result.issues.length).toBeGreaterThan(0);
     expect(result.release?.pages[0].blocks.map((block) => block.id)).toEqual(['valid']);
