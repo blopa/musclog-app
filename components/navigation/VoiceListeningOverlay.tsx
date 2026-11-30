@@ -35,7 +35,8 @@ type VoiceListeningOverlayProps = {
  * What a hold that records looks like, inside `NavOverlayFrame`: the middle shows what is being
  * heard over a live waveform, and above the button it says where to slide. A locked hold shows a
  * cancel button instead, and the microphone below it has become the send button. The waveform and
- * the lock target take the theme's accent, like the microphone.
+ * the lock target take the theme's accent, like the microphone. The sideways hint gives its line to
+ * the words once there are some, or a long dictation runs into the lock on a small screen.
  */
 export function VoiceListeningOverlay({
   phase,
@@ -119,7 +120,7 @@ export function VoiceListeningOverlay({
               <OverlayHint text={t('voiceInput.overlay.slideUpToLock')} />
             </View>
             <OverlayHint text={t('voiceInput.overlay.releaseHint')} />
-            {canSwitchToCamera ? (
+            {canSwitchToCamera && !caption ? (
               <OverlayHint text={t('voiceInput.overlay.swipeSideToCamera')} />
             ) : null}
             <SwipeDownToCancelHint progress={drag.down} />

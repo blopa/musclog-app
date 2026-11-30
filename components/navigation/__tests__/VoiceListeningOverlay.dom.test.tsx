@@ -81,6 +81,12 @@ describe('VoiceListeningOverlay', () => {
     );
 
     expect(screen.getByText('voiceInput.overlay.swipeSideToCamera')).toBeTruthy();
+
+    rerender(
+      <VoiceListeningOverlay {...baseProps} phase="listening" liveText="eggs" canSwitchToCamera />
+    );
+
+    expect(screen.queryByText('voiceInput.overlay.swipeSideToCamera')).toBeNull();
   });
 
   it('offers a cancel button once locked', () => {
