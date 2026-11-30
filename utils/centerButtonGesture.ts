@@ -12,9 +12,6 @@ export const VOICE_LOCK_DISTANCE = 80;
 
 export const VOICE_CANCEL_DISTANCE = 36;
 
-/** A swipe up that lets go this fast was a flick, not a hold: the recording stays on. */
-export const CENTER_FLICK_MS = 500;
-
 export type CenterDrag = {
   up: number;
   down: number;
@@ -60,14 +57,8 @@ export type CenterGesture =
   | { stage: 'menu'; origin: CenterPoint; drag: CenterDrag }
   /** The menu's finger lifted; only a following `press` makes it a release, not a cancel. */
   | { stage: 'released' }
-  /** A finger is down on a recording it can still steer. */
-  | {
-      stage: 'talking';
-      origin: CenterPoint;
-      drag: CenterDrag;
-      since: number;
-      via: NavCenterAction;
-    }
+  /** A finger is down on a microphone recording it can still steer. */
+  | { stage: 'talking'; origin: CenterPoint; drag: CenterDrag }
   /** This touch has done its thing; whatever else it reports is ignored. */
   | { stage: 'spent' };
 
@@ -83,11 +74,11 @@ export type CenterContext = {
 };
 
 export type CenterEvent =
-  | { type: 'pressIn'; point: CenterPoint; at: number }
+  | { type: 'pressIn'; point: CenterPoint }
   | { type: 'holdElapsed' }
-  | { type: 'move'; point: CenterPoint; at: number }
+  | { type: 'move'; point: CenterPoint }
   | { type: 'press' }
-  | { type: 'pressOut'; at: number; webRelease: boolean };
+  | { type: 'pressOut'; webRelease: boolean };
 
 export type CenterEffect =
   | 'openCamera'
@@ -117,10 +108,7 @@ const offset = (origin: CenterPoint, point: CenterPoint) => ({
   dy: point.y - origin.y,
 });
 
-function onPressIn(
-  { point, at }: { point: CenterPoint; at: number },
-  { mode, canRecord, recording }: CenterContext
-): CenterStep {
+function onPressIn(point: CenterPoint, { mode, canRecord, recording }: CenterContext): CenterStep {
   if (recording === 'locked') {
     return step(SPENT, 'pressRecorder');
   }
@@ -130,10 +118,7 @@ function onPressIn(
   }
 
   if (mode === 'voice') {
-    return step(
-      { stage: 'talking', origin: point, drag: NO_CENTER_DRAG, since: at, via: 'voice' },
-      'pressRecorder'
-    );
+    return step({ stage: 'talking', origin: point, drag: NO_CENTER_DRAG }, 'pressRecorder');
   }
 
   return step(canRecord ? { stage: 'armed', origin: point } : IDLE_CENTER_GESTURE);
@@ -141,7 +126,7 @@ function onPressIn(
 
 function onMenuMove(
   gesture: Extract<CenterGesture, { stage: 'menu' }>,
-  { point, at }: { point: CenterPoint; at: number },
+  point: CenterPoint,
   { canSwitch }: CenterContext
 ): CenterStep {
   const drag = centerDrag(offset(gesture.origin, point), {
@@ -151,10 +136,7 @@ function onMenuMove(
 
   switch (drag.action) {
     case 'up':
-      return step(
-        { stage: 'talking', origin: point, drag: NO_CENTER_DRAG, since: at, via: 'camera' },
-        'pressRecorder'
-      );
+      return step(SPENT, 'pressRecorder', 'lockRecorder');
     case 'down':
       return step(SPENT, 'cancelMenu');
     case 'side':
@@ -171,7 +153,7 @@ function onTalkingMove(
 ): CenterStep {
   const drag = centerDrag(offset(gesture.origin, point), {
     upDistance: VOICE_LOCK_DISTANCE,
-    canSwitch: canSwitch && gesture.via === 'voice',
+    canSwitch,
   });
 
   switch (drag.action) {
@@ -186,28 +168,24 @@ function onTalkingMove(
   }
 }
 
-function onMove(
-  gesture: CenterGesture,
-  event: { point: CenterPoint; at: number },
-  context: CenterContext
-): CenterStep {
+function onMove(gesture: CenterGesture, point: CenterPoint, context: CenterContext): CenterStep {
   if (gesture.stage === 'menu') {
-    return onMenuMove(gesture, event, context);
+    return onMenuMove(gesture, point, context);
   }
 
   if (gesture.stage === 'talking') {
-    return onTalkingMove(gesture, event.point, context);
+    return onTalkingMove(gesture, point, context);
   }
 
   if (gesture.stage === 'armed') {
-    const { dx, dy } = offset(gesture.origin, event.point);
+    const { dx, dy } = offset(gesture.origin, point);
     if (Math.hypot(dx, dy) < CENTER_MOVE_SLOP) {
       return step(gesture);
     }
 
     const menu = onMenuMove(
       { stage: 'menu', origin: gesture.origin, drag: NO_CENTER_DRAG },
-      event,
+      point,
       context
     );
 
@@ -239,10 +217,7 @@ function onPress(gesture: CenterGesture, { mode, recording }: CenterContext): Ce
     : step(IDLE_CENTER_GESTURE);
 }
 
-function onPressOut(
-  gesture: CenterGesture,
-  { at, webRelease }: { at: number; webRelease: boolean }
-): CenterStep {
+function onPressOut(gesture: CenterGesture, webRelease: boolean): CenterStep {
   if (gesture.stage === 'armed') {
     return step(IDLE_CENTER_GESTURE);
   }
@@ -252,9 +227,7 @@ function onPressOut(
   }
 
   if (gesture.stage === 'talking') {
-    const flicked = gesture.via === 'camera' && at - gesture.since < CENTER_FLICK_MS;
-
-    return step(SPENT, flicked ? 'lockRecorder' : 'releaseRecorder');
+    return step(SPENT, 'releaseRecorder');
   }
 
   return step(gesture);
@@ -267,16 +240,16 @@ export function stepCenterGesture(
 ): CenterStep {
   switch (event.type) {
     case 'pressIn':
-      return onPressIn(event, context);
+      return onPressIn(event.point, context);
     case 'holdElapsed':
       return gesture.stage === 'armed'
         ? step({ stage: 'menu', origin: gesture.origin, drag: NO_CENTER_DRAG }, 'openMenu')
         : step(gesture);
     case 'move':
-      return onMove(gesture, event, context);
+      return onMove(gesture, event.point, context);
     case 'press':
       return onPress(gesture, context);
     case 'pressOut':
-      return onPressOut(gesture, event);
+      return onPressOut(gesture, event.webRelease);
   }
 }

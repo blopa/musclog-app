@@ -184,7 +184,8 @@ test.describe('Voice command screenshots', () => {
   }, testInfo) => {
     await installFakeCamera(page);
     const session = await startSession(page, testInfo);
-    const { shot, instantShot, visibleText, tap, openHome, pressCamera, startHold } = session;
+    const { shot, instantShot, visibleText, tap, openHome, press, pressCamera, startHold } =
+      session;
     const slide = (x: number, y: number) => page.mouse.move(x, y, { steps: 8 });
     const cameraScreen = page
       .getByText(
@@ -240,9 +241,11 @@ test.describe('Voice command screenshots', () => {
     await openCameraHome();
     origin = await holdCamera();
     await slide(origin.x, origin.y - PAST_RECORD);
-    await visibleText(voice.listening);
+    await visibleText(voice.overlay.lockedHint);
     await instantShot('47-camera-recording-held', 900);
     await page.evaluate(() => window.__fakeSpeech.say('Same breakfast as yesterday', true));
+    await page.mouse.up();
+    await press();
     await page.mouse.up();
     await visibleText(voice.resultTitle);
 

@@ -91,6 +91,9 @@ export function CenterNavButton({
       onLayout={onLayout}
     >
       <View
+        // React Native drops the rest of a touch whose target view is removed, and the icon is
+        // replaced under a held finger, so the circle takes the touch instead of the icon.
+        pointerEvents="box-only"
         className="items-center justify-center rounded-full"
         style={[
           {

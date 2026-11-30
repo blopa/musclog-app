@@ -184,7 +184,7 @@ describe('CenterNavControl', () => {
     expect(screen.queryByTestId('hold-menu')).toBeNull();
   });
 
-  it('starts a recording when the held finger moves up', () => {
+  it('starts a locked recording when the held finger moves up', () => {
     const onCameraPress = jest.fn();
     renderControl({ onCameraPress });
 
@@ -193,7 +193,16 @@ describe('CenterNavControl', () => {
       buttonProps().onPressMove?.(point(100, 230));
     });
 
+    act(() => {
+      buttonProps().onPressOut?.(point(100, 230));
+    });
+    act(() => {
+      buttonProps().onPress();
+    });
+
     expect(mockHold.onPressIn).toHaveBeenCalledTimes(1);
+    expect(mockHold.lock).toHaveBeenCalledTimes(1);
+    expect(mockHold.onPressOut).not.toHaveBeenCalled();
     expect(onCameraPress).not.toHaveBeenCalled();
   });
 

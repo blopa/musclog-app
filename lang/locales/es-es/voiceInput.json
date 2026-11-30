@@ -53,7 +53,7 @@
       "nothingHeard": {
         "title": "No se oyeron palabras",
         "message": "Musclog no captó nada. Mantén pulsado el botón, habla y suéltalo.",
-        "messageCamera": "Musclog no captó nada. Mantén pulsado el botón de la cámara, desliza hacia arriba, habla y luego suelta."
+        "messageCamera": "Musclog no captó nada. Mantén pulsado el botón de la cámara, desliza hacia arriba, habla y luego toca enviar."
       },
       "failed": {
         "title": "Se detuvo la escucha",

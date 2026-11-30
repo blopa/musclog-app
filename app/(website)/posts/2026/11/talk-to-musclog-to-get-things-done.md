@@ -8,7 +8,7 @@ tags: ['Musclog', 'Voice', 'On-device AI', 'Machine Learning', 'Privacy', 'Open 
 
 Sometimes I know exactly what I want to put in Musclog, but getting there means finding the right screen, tapping through a form and typing it all out. That feels especially silly when the thing I want to record is a sentence: “I had two eggs and toast for breakfast.”
 
-Musclog can now turn sentences like that into actions. Hold the big button in the middle of the navigation bar (swipe up first if it is showing the camera), say what you want, and let go. The app opens the right place with the details it understood, ready for you to check.
+Musclog can now turn sentences like that into actions. Hold the big button in the middle of the navigation bar, say what you want, and let go. If the button is showing the camera, hold it, swipe up, say what you want, and tap send. The app opens the right place with the details it understood, ready for you to check.
 
 ![Musclog listening to a voice command, with the recognized words above the microphone](/images/blog/2026/11/voice-listening.webp)
 
@@ -18,7 +18,7 @@ It sounds simple, but getting the app to choose the right action turned out to b
 
 The big button in the middle of the navigation bar starts out as the camera, and you don't have to give that up to use your voice. A tap opens the camera as usual. Hold it, and the screen shows what you can do from there:
 
-- **Swipe up** to speak. Keep holding and let go when you're done, or flick up and let go to keep talking hands-free.
+- **Swipe up** to speak. The recording stays on after you lift your finger, so tap the send button when you're done.
 - **Swipe left or right** to turn the button into a microphone.
 - **Swipe down** to cancel.
 - **Let go** without swiping to open the camera.
@@ -29,7 +29,7 @@ If you talk more than you take photos, keep it as a microphone. Then you only ho
 
 ![The Center button setting offers Camera or Voice to text](/images/blog/2026/11/voice-picker.webp)
 
-Once Musclog is listening, you can slide your finger up to lock the microphone and keep talking hands-free, then tap the send button. Slide down to cancel. You will see the words as they are recognized, so you can tell if your phone heard something unexpected.
+While you hold the microphone, you can slide your finger up to lock it and keep talking hands-free, then tap the send button. Slide down to cancel. You will see the words as they are recognized, so you can tell if your phone heard something unexpected.
 
 Letting go has to finish your sentence, not cut it off. Getting that right on Android meant changing the speech library, which I explain in [how I patched expo-speech-recognition](/blog/2026/11/patching-expo-speech-recognition-so-letting-go-keeps-your-words).
 

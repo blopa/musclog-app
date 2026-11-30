@@ -530,6 +530,28 @@ describe('useHoldToTranscribe', () => {
       expect(result.current.outcome).toBeNull();
     });
 
+    it('keeps a locked hold through the permission dialog, to report the answer', async () => {
+      let answer: (value: { granted: boolean; canAskAgain: boolean }) => void = () => {};
+      speech.getPermissionsAsync.mockResolvedValue({ granted: false, canAskAgain: true });
+      speech.requestPermissionsAsync.mockReturnValueOnce(
+        new Promise((resolve) => {
+          answer = resolve;
+        })
+      );
+      const { result } = renderHook(() => useHoldToTranscribe({ viaCamera: true }));
+      act(() => result.current.onPressIn());
+      act(() => result.current.lock());
+      await flush();
+      act(() => result.current.cancel());
+
+      await act(async () => answer({ granted: true, canAskAgain: true }));
+
+      expect(mockShowSnackbar).toHaveBeenCalledWith('success', 'voiceInput.holdHintCamera');
+      expect(speech.start).not.toHaveBeenCalled();
+      expect(result.current.locked).toBe(false);
+      expect(result.current.phase).toBe('idle');
+    });
+
     it('never starts a hold cancelled while it was preparing', async () => {
       const { result } = renderHook(() => useHoldToTranscribe());
       act(() => result.current.onPressIn());

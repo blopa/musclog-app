@@ -53,7 +53,7 @@
       "nothingHeard": {
         "title": "No words heard",
         "message": "Musclog did not catch anything. Hold the button, speak, then let go.",
-        "messageCamera": "Musclog did not catch anything. Hold the camera button, swipe up, speak, then let go."
+        "messageCamera": "Musclog did not catch anything. Hold the camera button, swipe up, speak, then tap send."
       },
       "failed": {
         "title": "Listening stopped",

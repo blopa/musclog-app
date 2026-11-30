@@ -53,7 +53,7 @@
       "nothingHeard": {
         "title": "Hiç kelime duyulmadı",
         "message": "Musclog bir şey yakalayamadı. Düğmeyi basılı tut, konuş ve bırak.",
-        "messageCamera": "Musclog bir şey duymadı. Kamera düğmesini basılı tut, yukarı kaydır, konuş, sonra bırak."
+        "messageCamera": "Musclog bir şey duymadı. Kamera düğmesini basılı tut, yukarı kaydır, konuş, sonra gönder düğmesine dokun."
       },
       "failed": {
         "title": "Dinleme durdu",

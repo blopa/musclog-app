@@ -44,6 +44,7 @@ type Hold = {
   pressedAt: number;
   releasedAt: number | null;
   locked: boolean;
+  askingPermission: boolean;
   session: Session | null;
 };
 
@@ -271,6 +272,7 @@ async function prepareRecognition(hold: Hold, host: RecognitionSessionHost): Pro
           return;
         }
 
+        hold.askingPermission = true;
         permission = await speech.requestPermissionsAsync();
         if (isStale()) {
           return;
@@ -371,7 +373,13 @@ export function createRecognitionController() {
         return;
       }
 
-      const hold: Hold = { pressedAt: Date.now(), releasedAt: null, locked: false, session: null };
+      const hold: Hold = {
+        pressedAt: Date.now(),
+        releasedAt: null,
+        locked: false,
+        askingPermission: false,
+        session: null,
+      };
       current = hold;
       sessionHost = {
         ...host,
@@ -398,7 +406,9 @@ export function createRecognitionController() {
       return current ? lockRecognitionHold(current) : false;
     },
     cancel(): boolean {
-      if (!current) {
+      // Android reports the app as backgrounded under its permission dialog, which cancels a locked
+      // hold. A hold that had to ask never records, so it stays to report the answer.
+      if (!current || current.askingPermission) {
         return false;
       }
 

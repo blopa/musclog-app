@@ -211,7 +211,7 @@ export function CenterNavControl({
 
   const onButtonPressIn = (event: GestureResponderEvent) => {
     clearHoldTimer();
-    dispatch({ type: 'pressIn', point: pointOf(event), at: Date.now() });
+    dispatch({ type: 'pressIn', point: pointOf(event) });
     if (gestureRef.current.stage === 'armed') {
       holdTimer.current = setTimeout(() => dispatch({ type: 'holdElapsed' }), CENTER_HOLD_MS);
     }
@@ -315,14 +315,11 @@ export function CenterNavControl({
         onPressIn={hasGestures ? onButtonPressIn : undefined}
         onPressOut={
           hasGestures
-            ? (event) =>
-                dispatch({ type: 'pressOut', at: Date.now(), webRelease: isWebRelease(event) })
+            ? (event) => dispatch({ type: 'pressOut', webRelease: isWebRelease(event) })
             : undefined
         }
         onPressMove={
-          hasGestures
-            ? (event) => dispatch({ type: 'move', point: pointOf(event), at: Date.now() })
-            : undefined
+          hasGestures ? (event) => dispatch({ type: 'move', point: pointOf(event) }) : undefined
         }
         offsetX={drag.side * BUTTON_NUDGE}
         offsetY={(drag.down - drag.up) * BUTTON_NUDGE}

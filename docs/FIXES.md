@@ -3,6 +3,27 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## Recording from the camera button never saw the finger lift (2026-11-30)
+
+**Symptom** (phone): with the center button as the camera, holding it and swiping up started a
+recording that stayed on after the finger left, while the button showed a microphone instead of send.
+The same swipe on the microphone button locked correctly.
+
+**Cause**: the touch landed on the button's icon, and starting the recording replaced the `Camera`
+icon component with `Mic`, removing the view that owned the touch. React Native 0.88 disables the
+event target of an unmounted view and drops events that have none (`dispatchEvent` in the Fabric
+renderer, with `enableNativeEventTargetEventDispatching` on), so no later move or release reached
+the button. The microphone button keeps the same icon until it locks, which is why its swipe worked.
+A finger that landed on the circle around the icon was not affected, and neither was a mouse in the
+browser captures.
+
+**Fix**: the circle in `CenterNavButton` takes the touch (`pointerEvents="box-only"`), so no icon
+can be the target. At the same time the camera's swipe up was changed to lock the recording at once,
+and `cancel()` now leaves a hold that is asking for the microphone permission alone. Not yet
+confirmed on a device.
+
+**Removal condition**: keep it while the button changes what it draws during a touch.
+
 ## The camera another app was using was reported as a bug (2026-11-30)
 
 Sentry: `device/camera-already-in-use: The given Camera Device is already in use!`, tag `context:

@@ -1,5 +1,4 @@
 import {
-  CENTER_FLICK_MS,
   CENTER_MOVE_SLOP,
   CENTER_RECORD_DISTANCE,
   CENTER_SWITCH_DISTANCE,
@@ -24,15 +23,15 @@ const CAMERA: CenterContext = {
 };
 const MIC: CenterContext = { ...CAMERA, mode: 'voice' };
 
-const down = (at = 0): CenterEvent => ({ type: 'pressIn', point: ORIGIN, at });
+const down: CenterEvent = { type: 'pressIn', point: ORIGIN };
 const hold: CenterEvent = { type: 'holdElapsed' };
-const move = (dx: number, dy: number, at = 400): CenterEvent => ({
+const move = (dx: number, dy: number): CenterEvent => ({
   type: 'move',
   point: { x: ORIGIN.x + dx, y: ORIGIN.y + dy },
-  at,
 });
 const press: CenterEvent = { type: 'press' };
-const up = (at: number, webRelease = false): CenterEvent => ({ type: 'pressOut', at, webRelease });
+const up: CenterEvent = { type: 'pressOut', webRelease: false };
+const webUp: CenterEvent = { type: 'pressOut', webRelease: true };
 
 function run(context: CenterContext, ...events: CenterEvent[]) {
   let gesture: CenterGesture = IDLE_CENTER_GESTURE;
@@ -88,94 +87,81 @@ describe('centerDrag', () => {
 
 describe('camera button', () => {
   it('opens the camera on a tap', () => {
-    expect(run(CAMERA, down(), press, up(90)).effects).toEqual(['openCamera']);
-    expect(run(CAMERA, down(), up(90), press).effects).toEqual(['openCamera']);
+    expect(run(CAMERA, down, press, up).effects).toEqual(['openCamera']);
+    expect(run(CAMERA, down, up, press).effects).toEqual(['openCamera']);
   });
 
   it('opens the camera once when a held menu is let go on a phone', () => {
-    expect(run(CAMERA, down(), hold, up(900), press).effects).toEqual(['openMenu', 'openCamera']);
+    expect(run(CAMERA, down, hold, up, press).effects).toEqual(['openMenu', 'openCamera']);
   });
 
   it('opens the camera once when a held menu is let go in a browser', () => {
-    expect(run(CAMERA, down(), hold, up(900, true)).effects).toEqual(['openMenu', 'openCamera']);
-    expect(run(CAMERA, down(), hold, up(900, true), press).effects).toEqual([
-      'openMenu',
-      'openCamera',
-    ]);
+    expect(run(CAMERA, down, hold, webUp).effects).toEqual(['openMenu', 'openCamera']);
+    expect(run(CAMERA, down, hold, webUp, press).effects).toEqual(['openMenu', 'openCamera']);
   });
 
   it('does nothing when the touch is taken away from a held menu', () => {
-    const cancelled = run(CAMERA, down(), hold, up(900));
+    const cancelled = run(CAMERA, down, hold, up);
 
     expect(cancelled.effects).toEqual(['openMenu']);
     expect(cancelled.gesture.stage).not.toBe('menu');
   });
 
   it('cancels on a swipe down, and the release after it opens nothing', () => {
-    expect(
-      run(CAMERA, down(), hold, move(0, VOICE_CANCEL_DISTANCE), up(900), press).effects
-    ).toEqual(['openMenu', 'cancelMenu']);
+    expect(run(CAMERA, down, hold, move(0, VOICE_CANCEL_DISTANCE), up, press).effects).toEqual([
+      'openMenu',
+      'cancelMenu',
+    ]);
   });
 
   it.each([-CENTER_SWITCH_DISTANCE, CENTER_SWITCH_DISTANCE])(
     'switches the button on a swipe of %i sideways',
     (dx) => {
-      expect(run(CAMERA, down(), hold, move(dx, 0), up(900), press).effects).toEqual([
+      expect(run(CAMERA, down, hold, move(dx, 0), up, press).effects).toEqual([
         'openMenu',
         'switchMode',
       ]);
     }
   );
 
-  it('starts recording on a swipe up and sends it when let go', () => {
+  it('starts a hands-free recording on a swipe up, which letting go leaves on', () => {
+    expect(run(CAMERA, down, hold, move(0, -CENTER_RECORD_DISTANCE), up, press).effects).toEqual([
+      'openMenu',
+      'pressRecorder',
+      'lockRecorder',
+    ]);
+  });
+
+  it('does the same for a swipe up quick enough that the press is reported first', () => {
+    expect(run(CAMERA, down, move(0, -CENTER_RECORD_DISTANCE), press, up).effects).toEqual([
+      'openMenu',
+      'pressRecorder',
+      'lockRecorder',
+    ]);
+  });
+
+  it('ignores where the finger goes after the swipe up', () => {
     expect(
       run(
         CAMERA,
-        down(),
-        hold,
-        move(0, -CENTER_RECORD_DISTANCE, 400),
-        up(400 + CENTER_FLICK_MS),
-        press
-      ).effects
-    ).toEqual(['openMenu', 'pressRecorder', 'releaseRecorder']);
-  });
-
-  it('keeps recording hands-free when the swipe up was a flick', () => {
-    expect(
-      run(CAMERA, down(), move(0, -CENTER_RECORD_DISTANCE, 80), press, up(160)).effects
-    ).toEqual(['openMenu', 'pressRecorder', 'lockRecorder']);
-  });
-
-  it('measures lock and cancel from where the recording started', () => {
-    const recording = [down(), hold, move(0, -CENTER_RECORD_DISTANCE)] as const;
-
-    expect(
-      run(CAMERA, ...recording, move(0, -CENTER_RECORD_DISTANCE - VOICE_LOCK_DISTANCE)).effects
-    ).toEqual(['openMenu', 'pressRecorder', 'lockRecorder']);
-    expect(
-      run(CAMERA, ...recording, move(0, -CENTER_RECORD_DISTANCE + VOICE_CANCEL_DISTANCE)).effects
-    ).toEqual(['openMenu', 'pressRecorder', 'cancelRecorder']);
-  });
-
-  it('does not switch while recording from the camera button', () => {
-    expect(
-      run(
-        CAMERA,
-        down(),
+        down,
         hold,
         move(0, -CENTER_RECORD_DISTANCE),
-        move(CENTER_SWITCH_DISTANCE * 2, -CENTER_RECORD_DISTANCE)
+        move(0, -CENTER_RECORD_DISTANCE - VOICE_LOCK_DISTANCE),
+        move(0, VOICE_CANCEL_DISTANCE),
+        move(CENTER_SWITCH_DISTANCE * 2, 0),
+        up
       ).effects
-    ).toEqual(['openMenu', 'pressRecorder']);
+    ).toEqual(['openMenu', 'pressRecorder', 'lockRecorder']);
   });
 
   it('shows the menu as soon as the finger clearly moves', () => {
-    expect(run(CAMERA, down(), move(0, -CENTER_MOVE_SLOP + 1)).gesture.stage).toBe('armed');
-    expect(run(CAMERA, down(), move(0, -CENTER_MOVE_SLOP)).gesture.stage).toBe('menu');
+    expect(run(CAMERA, down, move(0, -CENTER_MOVE_SLOP + 1)).gesture.stage).toBe('armed');
+    expect(run(CAMERA, down, move(0, -CENTER_MOVE_SLOP)).gesture.stage).toBe('menu');
   });
 
   it('hands back the same gesture while the drag reads the same', () => {
-    const held = run(CAMERA, down(), hold, move(0, -14)).gesture;
+    const held = run(CAMERA, down, hold, move(0, -14)).gesture;
 
     expect(stepCenterGesture(held, move(0, -15), CAMERA).gesture).toBe(held);
   });
@@ -183,9 +169,7 @@ describe('camera button', () => {
   it('stays a plain button where nothing can record', () => {
     const plain = { ...CAMERA, canRecord: false, canSwitch: false };
 
-    expect(run(plain, down(), hold, move(200, -200), press, up(900)).effects).toEqual([
-      'openCamera',
-    ]);
+    expect(run(plain, down, hold, move(200, -200), press, up).effects).toEqual(['openCamera']);
   });
 
   it('opens the camera for a click that had no touch, as a screen reader sends', () => {
@@ -195,26 +179,26 @@ describe('camera button', () => {
 
 describe('microphone button', () => {
   it('records from the press and sends on release', () => {
-    expect(run(MIC, down(), up(900)).effects).toEqual(['pressRecorder', 'releaseRecorder']);
+    expect(run(MIC, down, up).effects).toEqual(['pressRecorder', 'releaseRecorder']);
   });
 
   it('never locks a short hold by itself', () => {
-    expect(run(MIC, down(), up(100)).effects).toEqual(['pressRecorder', 'releaseRecorder']);
+    expect(run(MIC, down, up).effects).toEqual(['pressRecorder', 'releaseRecorder']);
   });
 
   it('locks upwards and cancels downwards', () => {
-    expect(run(MIC, down(), move(0, -VOICE_LOCK_DISTANCE), up(900)).effects).toEqual([
+    expect(run(MIC, down, move(0, -VOICE_LOCK_DISTANCE), up).effects).toEqual([
       'pressRecorder',
       'lockRecorder',
     ]);
-    expect(run(MIC, down(), move(0, VOICE_CANCEL_DISTANCE), up(900)).effects).toEqual([
+    expect(run(MIC, down, move(0, VOICE_CANCEL_DISTANCE), up).effects).toEqual([
       'pressRecorder',
       'cancelRecorder',
     ]);
   });
 
   it('throws the words away and switches on a sideways swipe', () => {
-    expect(run(MIC, down(), move(-CENTER_SWITCH_DISTANCE, 0), up(900), press).effects).toEqual([
+    expect(run(MIC, down, move(-CENTER_SWITCH_DISTANCE, 0), up, press).effects).toEqual([
       'pressRecorder',
       'cancelRecorder',
       'switchMode',
@@ -223,7 +207,7 @@ describe('microphone button', () => {
 
   it('does not switch where there is no camera to switch to', () => {
     expect(
-      run({ ...MIC, canSwitch: false }, down(), move(CENTER_SWITCH_DISTANCE, 0)).effects
+      run({ ...MIC, canSwitch: false }, down, move(CENTER_SWITCH_DISTANCE, 0)).effects
     ).toEqual(['pressRecorder']);
   });
 
@@ -234,7 +218,7 @@ describe('microphone button', () => {
 
 describe('a recording that is already running', () => {
   it.each([CAMERA, MIC])('is sent by one touch on a locked $mode button', (context) => {
-    expect(run({ ...context, recording: 'locked' }, down(), up(100), press).effects).toEqual([
+    expect(run({ ...context, recording: 'locked' }, down, up, press).effects).toEqual([
       'pressRecorder',
     ]);
   });
@@ -244,6 +228,6 @@ describe('a recording that is already running', () => {
   });
 
   it('is left alone while it finishes', () => {
-    expect(run({ ...CAMERA, recording: 'busy' }, down(), hold, up(900), press).effects).toEqual([]);
+    expect(run({ ...CAMERA, recording: 'busy' }, down, hold, up, press).effects).toEqual([]);
   });
 });

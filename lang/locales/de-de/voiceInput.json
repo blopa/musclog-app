@@ -53,7 +53,7 @@
       "nothingHeard": {
         "title": "Keine Worte gehört",
         "message": "Musclog hat nichts aufgefangen. Halte die Taste gedrückt, sprich und lass los.",
-        "messageCamera": "Musclog hat nichts verstanden. Halte die Kamera-Taste gedrückt, wische nach oben, sprich und lass dann los."
+        "messageCamera": "Musclog hat nichts verstanden. Halte die Kamera-Taste gedrückt, wische nach oben, sprich und tippe dann auf Senden."
       },
       "failed": {
         "title": "Zuhören beendet",

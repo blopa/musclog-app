@@ -53,7 +53,7 @@
       "nothingHeard": {
         "title": "Geen woorden gehoord",
         "message": "Musclog heeft niets opgevangen. Houd de knop ingedrukt, spreek en laat los.",
-        "messageCamera": "Musclog heeft niets opgevangen. Houd de cameraknop ingedrukt, veeg omhoog, spreek en laat dan los."
+        "messageCamera": "Musclog heeft niets opgevangen. Houd de cameraknop ingedrukt, veeg omhoog, spreek en tik dan op verzenden."
       },
       "failed": {
         "title": "Luisteren gestopt",

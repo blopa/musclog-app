@@ -53,7 +53,7 @@
       "nothingHeard": {
         "title": "Nie usłyszano słów",
         "message": "Musclog niczego nie wychwycił. Przytrzymaj przycisk, mów i puść.",
-        "messageCamera": "Musclog niczego nie usłyszał. Przytrzymaj przycisk aparatu, przesuń w górę, mów, a potem puść."
+        "messageCamera": "Musclog niczego nie usłyszał. Przytrzymaj przycisk aparatu, przesuń w górę, mów, a potem naciśnij wyślij."
       },
       "failed": {
         "title": "Słuchanie zatrzymane",
