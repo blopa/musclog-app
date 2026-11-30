@@ -7,8 +7,15 @@
       "slideUpToLock": "Scorri in alto per bloccare",
       "slideDownToCancel": "Scorri in basso per annullare",
       "lockedHint": "Tocca invia quando hai finito",
+      "lockedHintAutoSend": "Smetti di parlare o tocca invia quando hai finito",
       "send": "Invia quello che hai detto",
       "swipeSideToCamera": "Scorri di lato per passare alla fotocamera"
+    },
+    "autoSend": {
+      "title": "Invio dopo una pausa",
+      "hint": "Una registrazione bloccata si invia da sola quando smetti di parlare per questo tempo. Mentre tieni premuto il pulsante, rilasciarlo la invia.",
+      "off": "Disattivato",
+      "seconds": "{{seconds}} s"
     },
     "holdMenu": {
       "releaseForCamera": "Rilascia per aprire la fotocamera",

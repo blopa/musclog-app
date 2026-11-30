@@ -36,6 +36,7 @@ const baseProps = {
   buttonTop: 100,
   canSwitchToCamera: false,
   locked: false,
+  autoSends: false,
   drag: NO_CENTER_DRAG,
   onCancel: jest.fn(),
 };
@@ -105,6 +106,13 @@ describe('VoiceListeningOverlay', () => {
     expect(screen.getByText('voiceInput.overlay.lockedHint')).toBeTruthy();
     fireEvent.click(screen.getByLabelText('common.cancel'));
     expect(onCancel).toHaveBeenCalled();
+  });
+
+  it('says a locked recording also sends itself when it does', () => {
+    render(<VoiceListeningOverlay {...baseProps} phase="listening" liveText="" locked autoSends />);
+
+    expect(screen.getByText('voiceInput.overlay.lockedHintAutoSend')).toBeTruthy();
+    expect(screen.queryByText('voiceInput.overlay.lockedHint')).toBeNull();
   });
 
   it('says it is finishing once let go', () => {

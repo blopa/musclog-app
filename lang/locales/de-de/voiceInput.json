@@ -7,8 +7,15 @@
       "slideUpToLock": "Zum Sperren nach oben wischen",
       "slideDownToCancel": "Zum Abbrechen nach unten wischen",
       "lockedHint": "Tippe auf Senden, wenn du fertig bist",
+      "lockedHintAutoSend": "Hör auf zu sprechen oder tippe auf Senden, wenn du fertig bist",
       "send": "Gesagtes senden",
       "swipeSideToCamera": "Zur Seite wischen, um zur Kamera zu wechseln"
+    },
+    "autoSend": {
+      "title": "Nach einer Pause senden",
+      "hint": "Eine gesperrte Aufnahme wird automatisch gesendet, sobald du so lange nicht mehr sprichst. Solange du die Taste hältst, wird sie beim Loslassen gesendet.",
+      "off": "Aus",
+      "seconds": "{{seconds}} s"
     },
     "holdMenu": {
       "releaseForCamera": "Loslassen, um die Kamera zu öffnen",

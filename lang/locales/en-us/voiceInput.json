@@ -7,8 +7,15 @@
       "slideUpToLock": "Swipe up to lock",
       "slideDownToCancel": "Swipe down to cancel",
       "lockedHint": "Tap send when you're done",
+      "lockedHintAutoSend": "Stop talking or tap send when you're done",
       "send": "Send what you said",
       "swipeSideToCamera": "Swipe sideways to switch to the camera"
+    },
+    "autoSend": {
+      "title": "Send after a pause",
+      "hint": "A locked recording sends itself once you stop talking for this long. While you hold the button, letting go sends it.",
+      "off": "Off",
+      "seconds": "{{seconds}} s"
     },
     "holdMenu": {
       "releaseForCamera": "Let go to open the camera",

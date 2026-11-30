@@ -7,8 +7,15 @@
       "slideUpToLock": "Przesuń w górę, aby zablokować",
       "slideDownToCancel": "Przesuń w dół, aby anulować",
       "lockedHint": "Gdy skończysz, naciśnij wyślij",
+      "lockedHintAutoSend": "Przestań mówić lub naciśnij wyślij, gdy skończysz",
       "send": "Wyślij to, co powiedziano",
       "swipeSideToCamera": "Przesuń w bok, aby przełączyć na aparat"
+    },
+    "autoSend": {
+      "title": "Wysyłanie po pauzie",
+      "hint": "Zablokowane nagranie wysyła się samo, gdy przestaniesz mówić na tak długo. Gdy przytrzymujesz przycisk, jego puszczenie wysyła nagranie.",
+      "off": "Wyłączone",
+      "seconds": "{{seconds}} s"
     },
     "holdMenu": {
       "releaseForCamera": "Puść, aby otworzyć aparat",

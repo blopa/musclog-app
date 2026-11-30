@@ -491,6 +491,172 @@ describe('useHoldToTranscribe', () => {
     });
   });
 
+  describe('auto send', () => {
+    const startedHold = async (autoSendSeconds?: number) => {
+      const hook = await pressAndStart(
+        renderHook(() => useHoldToTranscribe({ autoSendSeconds: autoSendSeconds ?? 2 }))
+      );
+      act(() => emit('start'));
+      return hook;
+    };
+
+    const lockedWithWords = async (words = 'ola') => {
+      const hook = await startedHold();
+      act(() => emit('result', { isFinal: false, results: [{ transcript: words }] }));
+      act(() => hook.result.current.lock());
+      return hook;
+    };
+
+    it('sends a locked hold once it has been quiet for the wait', async () => {
+      const { result } = await lockedWithWords();
+      act(() => {
+        jest.advanceTimersByTime(1999);
+      });
+      expect(speech.stop).not.toHaveBeenCalled();
+
+      act(() => {
+        jest.advanceTimersByTime(1);
+      });
+      expect(speech.stop).toHaveBeenCalledTimes(1);
+      expect(result.current.phase).toBe('finishing');
+
+      act(() => emit('end'));
+      expect(result.current.outcome).toEqual({ kind: 'text', text: 'ola' });
+    });
+
+    it('restarts the wait when new words arrive', async () => {
+      const { result } = await lockedWithWords('two');
+      act(() => {
+        jest.advanceTimersByTime(1500);
+      });
+      act(() => emit('result', { isFinal: false, results: [{ transcript: 'two eggs' }] }));
+      act(() => {
+        jest.advanceTimersByTime(1500);
+      });
+      expect(speech.stop).not.toHaveBeenCalled();
+
+      act(() => {
+        jest.advanceTimersByTime(500);
+      });
+      expect(speech.stop).toHaveBeenCalledTimes(1);
+      expect(result.current.phase).toBe('finishing');
+    });
+
+    it('does not restart the wait for a repeated identical result', async () => {
+      const { result } = await lockedWithWords('two');
+      act(() => {
+        jest.advanceTimersByTime(1500);
+      });
+      act(() => emit('result', { isFinal: false, results: [{ transcript: 'two' }] }));
+      act(() => {
+        jest.advanceTimersByTime(500);
+      });
+      expect(speech.stop).toHaveBeenCalledTimes(1);
+      expect(result.current.phase).toBe('finishing');
+    });
+
+    it('never sends a locked hold that heard no words', async () => {
+      const hook = await startedHold();
+      act(() => hook.result.current.lock());
+      act(() => {
+        jest.advanceTimersByTime(60000);
+      });
+      expect(speech.stop).not.toHaveBeenCalled();
+      expect(hook.result.current.phase).toBe('listening');
+    });
+
+    it('never sends a hold the finger is still on', async () => {
+      const hook = await startedHold();
+      act(() => emit('result', { isFinal: false, results: [{ transcript: 'ola' }] }));
+      act(() => {
+        jest.advanceTimersByTime(60000);
+      });
+      expect(speech.stop).not.toHaveBeenCalled();
+      expect(hook.result.current.phase).toBe('listening');
+    });
+
+    it('starts the wait at lock when the words came before it', async () => {
+      const hook = await startedHold();
+      act(() => emit('result', { isFinal: false, results: [{ transcript: 'ola' }] }));
+      act(() => {
+        jest.advanceTimersByTime(1500);
+      });
+      act(() => hook.result.current.lock());
+      act(() => {
+        jest.advanceTimersByTime(1999);
+      });
+      expect(speech.stop).not.toHaveBeenCalled();
+
+      act(() => {
+        jest.advanceTimersByTime(1);
+      });
+      expect(speech.stop).toHaveBeenCalledTimes(1);
+    });
+
+    it('never sends when the wait is 0', async () => {
+      const hook = await pressAndStart(
+        renderHook(() => useHoldToTranscribe({ autoSendSeconds: 0 }))
+      );
+      act(() => emit('start'));
+      act(() => emit('result', { isFinal: false, results: [{ transcript: 'ola' }] }));
+      act(() => hook.result.current.lock());
+      act(() => {
+        jest.advanceTimersByTime(60000);
+      });
+      expect(speech.stop).not.toHaveBeenCalled();
+    });
+
+    it('never sends when no wait is given', async () => {
+      const hook = await pressAndStart(renderHook(() => useHoldToTranscribe()));
+      act(() => emit('start'));
+      act(() => emit('result', { isFinal: false, results: [{ transcript: 'ola' }] }));
+      act(() => hook.result.current.lock());
+      act(() => {
+        jest.advanceTimersByTime(60000);
+      });
+      expect(speech.stop).not.toHaveBeenCalled();
+    });
+
+    it('stops only once when the person sends before the wait ends', async () => {
+      const { result } = await lockedWithWords();
+      act(() => result.current.onPressIn());
+      expect(speech.stop).toHaveBeenCalledTimes(1);
+
+      act(() => {
+        jest.advanceTimersByTime(5000);
+      });
+      expect(speech.stop).toHaveBeenCalledTimes(1);
+    });
+
+    it('clears the wait on cancel', async () => {
+      const { result } = await lockedWithWords();
+      act(() => result.current.cancel());
+      act(() => {
+        jest.advanceTimersByTime(5000);
+      });
+      expect(speech.stop).not.toHaveBeenCalled();
+    });
+
+    it('keeps the running wait across a recognizer that restarts itself', async () => {
+      const { result } = await lockedWithWords('um');
+      act(() => {
+        jest.advanceTimersByTime(1000);
+      });
+      act(() => emit('end'));
+      expect(speech.start).toHaveBeenCalledTimes(2);
+
+      act(() => {
+        jest.advanceTimersByTime(1000);
+      });
+      expect(result.current.phase).toBe('finishing');
+
+      act(() => emit('start'));
+      expect(speech.stop).toHaveBeenCalledTimes(1);
+      act(() => emit('end'));
+      expect(result.current.outcome).toEqual({ kind: 'text', text: 'um' });
+    });
+  });
+
   describe('cancel', () => {
     it('throws the words away without an outcome or a hint', async () => {
       const onText = jest.fn(() => true);

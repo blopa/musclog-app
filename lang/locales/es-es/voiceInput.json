@@ -7,8 +7,15 @@
       "slideUpToLock": "Desliza hacia arriba para bloquear",
       "slideDownToCancel": "Desliza hacia abajo para cancelar",
       "lockedHint": "Toca enviar cuando termines",
+      "lockedHintAutoSend": "Deja de hablar o toca enviar cuando termines",
       "send": "Enviar lo que has dicho",
       "swipeSideToCamera": "Desliza hacia los lados para cambiar a la cámara"
+    },
+    "autoSend": {
+      "title": "Enviar tras una pausa",
+      "hint": "Una grabación bloqueada se envía sola cuando dejas de hablar durante este tiempo. Mientras mantienes pulsado el botón, al soltarlo se envía.",
+      "off": "Desactivado",
+      "seconds": "{{seconds}} s"
     },
     "holdMenu": {
       "releaseForCamera": "Suelta para abrir la cámara",

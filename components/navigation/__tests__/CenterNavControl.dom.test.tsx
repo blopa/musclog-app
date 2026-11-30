@@ -22,6 +22,7 @@ const mockShowSnackbar = jest.fn();
 const mockSubmit = jest.fn();
 const mockHandleError = jest.fn();
 const mockUseLockedHoldGuards = jest.fn();
+const mockUseHoldToTranscribe = jest.fn();
 const mockHold = {
   phase: 'idle',
   locked: false,
@@ -67,7 +68,11 @@ jest.mock('@/components/modals/VoiceTranscriptModal', () => ({
   },
 }));
 jest.mock('@/hooks/useHoldToTranscribe', () => ({
-  useHoldToTranscribe: () => mockHold,
+  useHoldToTranscribe: (options: unknown) => {
+    mockUseHoldToTranscribe(options);
+
+    return mockHold;
+  },
 }));
 jest.mock('@/hooks/useLockedHoldGuards', () => ({
   useLockedHoldGuards: (...args: unknown[]) => mockUseLockedHoldGuards(...args),
@@ -120,6 +125,7 @@ const renderControl = (overrides: Partial<Parameters<typeof CenterNavControl>[0]
       cameraActive={false}
       onCameraPress={jest.fn()}
       frameHeight={800}
+      autoSendSeconds={2}
       {...overrides}
     />
   );
@@ -164,6 +170,14 @@ describe('CenterNavControl', () => {
 
     expect(onCameraPress).toHaveBeenCalledTimes(1);
     expect(mockHold.onPressIn).not.toHaveBeenCalled();
+  });
+
+  it('hands the chosen pause to the recorder', () => {
+    renderControl({ autoSendSeconds: 10 });
+
+    expect(mockUseHoldToTranscribe).toHaveBeenLastCalledWith(
+      expect.objectContaining({ autoSendSeconds: 10 })
+    );
   });
 
   it('shows the hold menu after a long press, and letting go opens the camera', () => {

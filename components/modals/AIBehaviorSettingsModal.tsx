@@ -10,6 +10,7 @@ import {
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { ThinkingLevelPicker } from '@/components/ai/ThinkingLevelPicker';
 import { CoachPersonaPicker } from '@/components/coach/CoachPersonaPicker';
+import { VoiceAutoSendPicker } from '@/components/settings/VoiceAutoSendPicker';
 import { VoiceToolsSheet } from '@/components/settings/VoiceToolsSheet';
 import NewNumericalInput from '@/components/theme/NewNumericalInput';
 import { SectionLabel } from '@/components/theme/SectionLabel';
@@ -67,7 +68,7 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
   const [isCustomPromptsVisible, setIsCustomPromptsVisible] = useSubModalVisibility(visible);
   const [isVoiceToolsVisible, setIsVoiceToolsVisible] = useSubModalVisibility(visible);
   const { aiProvider, isAiConfigured } = useSettings();
-  const showVoiceTools = isAiConfigured && canOfferVoiceInput(Platform);
+  const showVoiceSection = canOfferVoiceInput(Platform);
   const isOnDeviceActive = aiProvider === 'on-device';
 
   const {
@@ -265,47 +266,52 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
           <CoachPersonaPicker />
         </View>
 
-        {showVoiceTools ? (
+        {showVoiceSection ? (
           <View>
             <SectionLabel className="mb-2 px-1">{t('voiceInput.tools.sectionTitle')}</SectionLabel>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setIsVoiceToolsVisible(true)}
-              className="overflow-hidden rounded-control border bg-bg-card active:bg-bg-tint"
-              style={{
-                borderColor: theme.colors.border.light,
-                borderWidth: theme.borderWidth.thin,
-              }}
-            >
-              <View className="flex-row items-center justify-between p-4">
-                <View className="min-w-0 flex-1 flex-row items-center gap-3">
-                  <View
-                    style={{
-                      width: theme.size['8'],
-                      height: theme.size['8'],
-                      borderRadius: theme.borderRadius.full / 2,
-                      backgroundColor: theme.colors.accent.primary20,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0,
-                    }}
-                  >
-                    <Mic size={theme.iconSize.md} color={theme.colors.accent.primary} />
+            <View className="gap-4">
+              {isAiConfigured ? (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setIsVoiceToolsVisible(true)}
+                  className="overflow-hidden rounded-control border bg-bg-card active:bg-bg-tint"
+                  style={{
+                    borderColor: theme.colors.border.light,
+                    borderWidth: theme.borderWidth.thin,
+                  }}
+                >
+                  <View className="flex-row items-center justify-between p-4">
+                    <View className="min-w-0 flex-1 flex-row items-center gap-3">
+                      <View
+                        style={{
+                          width: theme.size['8'],
+                          height: theme.size['8'],
+                          borderRadius: theme.borderRadius.full / 2,
+                          backgroundColor: theme.colors.accent.primary20,
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <Mic size={theme.iconSize.md} color={theme.colors.accent.primary} />
+                      </View>
+                      <View className="min-w-0 flex-1">
+                        <Text className="text-sm font-medium text-text-primary">
+                          {t('voiceInput.tools.rowTitle')}
+                        </Text>
+                        <Text className="text-xs text-text-secondary" style={{ marginTop: 2 }}>
+                          {t('voiceInput.tools.rowDescription')}
+                        </Text>
+                      </View>
+                    </View>
+                    <View className="shrink-0 justify-center pl-2">
+                      <ChevronRight size={theme.iconSize.md} color={theme.colors.text.tertiary} />
+                    </View>
                   </View>
-                  <View className="min-w-0 flex-1">
-                    <Text className="text-sm font-medium text-text-primary">
-                      {t('voiceInput.tools.rowTitle')}
-                    </Text>
-                    <Text className="text-xs text-text-secondary" style={{ marginTop: 2 }}>
-                      {t('voiceInput.tools.rowDescription')}
-                    </Text>
-                  </View>
-                </View>
-                <View className="shrink-0 justify-center pl-2">
-                  <ChevronRight size={theme.iconSize.md} color={theme.colors.text.tertiary} />
-                </View>
-              </View>
-            </Pressable>
+                </Pressable>
+              ) : null}
+              <VoiceAutoSendPicker parentVisible={visible} />
+            </View>
           </View>
         ) : null}
 

@@ -7,8 +7,15 @@
       "slideUpToLock": "Deslize para cima para travar",
       "slideDownToCancel": "Deslize para baixo para cancelar",
       "lockedHint": "Toque em enviar quando terminar",
+      "lockedHintAutoSend": "Pare de falar ou toque em enviar quando terminar",
       "send": "Enviar o que você disse",
       "swipeSideToCamera": "Deslize para os lados para mudar para a câmera"
+    },
+    "autoSend": {
+      "title": "Enviar após uma pausa",
+      "hint": "Uma gravação travada se envia sozinha quando você para de falar por este tempo. Enquanto segura o botão, soltá-lo envia.",
+      "off": "Desativado",
+      "seconds": "{{seconds}} s"
     },
     "holdMenu": {
       "releaseForCamera": "Solte para abrir a câmera",

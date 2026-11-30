@@ -287,6 +287,19 @@ export const VOICE_COMMAND_TOOLS_SETTING_TYPE = 'voice_command_tools';
 
 export const NAV_CENTER_ACTION_SETTING_TYPE = 'nav_center_action';
 
+export const VOICE_AUTO_SEND_SECONDS_SETTING_TYPE = 'voice_auto_send_seconds';
+
+export const VOICE_AUTO_SEND_OPTIONS = [0, 2, 3, 5, 10, 15] as const;
+export type VoiceAutoSendSeconds = (typeof VOICE_AUTO_SEND_OPTIONS)[number];
+export const DEFAULT_VOICE_AUTO_SEND_SECONDS: VoiceAutoSendSeconds = 2;
+
+export function parseVoiceAutoSendSeconds(raw: string | null | undefined): VoiceAutoSendSeconds {
+  return (
+    VOICE_AUTO_SEND_OPTIONS.find((option) => String(option) === raw) ??
+    DEFAULT_VOICE_AUTO_SEND_SECONDS
+  );
+}
+
 export const NAV_CENTER_ACTIONS = ['camera', 'voice'] as const;
 export type NavCenterAction = (typeof NAV_CENTER_ACTIONS)[number];
 

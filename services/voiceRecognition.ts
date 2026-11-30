@@ -58,16 +58,25 @@ type Session = {
   silentRestarts: number;
   subscriptions: { remove: () => void }[];
   finishTimer: ReturnType<typeof setTimeout> | null;
+  silenceTimer: ReturnType<typeof setTimeout> | null;
 };
 
 type RecognitionSessionHost = {
   locale: string;
+  autoSendMs: number;
   level: VoiceLevelMeter;
   getCurrentHold: () => Hold | null;
   onPhaseChange: (phase: 'listening' | 'finishing') => void;
   onLiveText: (text: string) => void;
   onEnd: (result: VoiceOutcome) => void;
 };
+
+function clearSilenceTimer(session: Session): void {
+  if (session.silenceTimer) {
+    clearTimeout(session.silenceTimer);
+    session.silenceTimer = null;
+  }
+}
 
 function closeRecognitionSession(hold: Hold): Session | null {
   const { session } = hold;
@@ -77,6 +86,7 @@ function closeRecognitionSession(hold: Hold): Session | null {
 
   session.subscriptions.forEach((subscription) => subscription.remove());
   session.subscriptions = [];
+  clearSilenceTimer(session);
   if (session.finishTimer) {
     clearTimeout(session.finishTimer);
     session.finishTimer = null;
@@ -116,6 +126,30 @@ function abandonRecognitionSession(session: Session, host: RecognitionSessionHos
   session.speech.abort();
 }
 
+/** Only a locked hold sends itself: a held one already ends when the finger lets go. */
+function restartSilenceTimer(hold: Hold, host: RecognitionSessionHost): void {
+  const { session } = hold;
+  if (!session) {
+    return;
+  }
+
+  clearSilenceTimer(session);
+  const waitsForSilence =
+    host.autoSendMs > 0 &&
+    hold.locked &&
+    hold.releasedAt === null &&
+    transcriptText(session.transcript) !== '';
+  if (!waitsForSilence) {
+    return;
+  }
+
+  session.silenceTimer = setTimeout(() => {
+    if (host.getCurrentHold() === hold && hold.session === session) {
+      releaseRecognitionHold(hold, host);
+    }
+  }, host.autoSendMs);
+}
+
 function startRecognitionSession(
   hold: Hold,
   speech: SpeechModule,
@@ -131,6 +165,7 @@ function startRecognitionSession(
     silentRestarts: 0,
     subscriptions: [],
     finishTimer: null,
+    silenceTimer: null,
   };
 
   const isLive = () => host.getCurrentHold()?.session === session;
@@ -208,6 +243,9 @@ function startRecognitionSession(
       }
 
       host.onLiveText(text);
+      if (text !== heard) {
+        restartSilenceTimer(hold, host);
+      }
     }),
     speech.addListener('error', (event: ExpoSpeechRecognitionErrorEvent) => {
       if (!isLive()) {
@@ -323,6 +361,7 @@ function releaseRecognitionHold(hold: Hold, host: RecognitionSessionHost): void 
     return;
   }
 
+  clearSilenceTimer(session);
   host.onPhaseChange('finishing');
   if (session.started) {
     session.speech.stop();
@@ -352,6 +391,7 @@ function cancelRecognitionHold(hold: Hold): void {
 
 export type RecognitionHost = {
   locale: string;
+  autoSendMs: number;
   level: VoiceLevelMeter;
   onStart: () => void;
   onPhaseChange: (phase: 'listening' | 'finishing') => void;
@@ -403,7 +443,15 @@ export function createRecognitionController() {
       }
     },
     lock(): boolean {
-      return current ? lockRecognitionHold(current) : false;
+      if (!current || !lockRecognitionHold(current)) {
+        return false;
+      }
+
+      if (sessionHost) {
+        restartSilenceTimer(current, sessionHost);
+      }
+
+      return true;
     },
     cancel(): boolean {
       // Android reports the app as backgrounded under its permission dialog, which cancels a locked

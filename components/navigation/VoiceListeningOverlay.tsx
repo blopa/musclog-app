@@ -23,6 +23,7 @@ const CAPTION_FONT_SIZE = {
 type VoiceListeningOverlayProps = {
   phase: Exclude<HoldToTranscribePhase, 'idle'>;
   locked: boolean;
+  autoSends: boolean;
   drag: CenterDrag;
   onCancel: () => void;
   liveText: string;
@@ -41,6 +42,7 @@ type VoiceListeningOverlayProps = {
 export function VoiceListeningOverlay({
   phase,
   locked,
+  autoSends,
   drag,
   onCancel,
   liveText,
@@ -100,7 +102,13 @@ export function VoiceListeningOverlay({
               />
               <OverlayHint text={t('common.cancel')} />
             </View>
-            <OverlayHint text={t('voiceInput.overlay.lockedHint')} />
+            <OverlayHint
+              text={t(
+                autoSends
+                  ? 'voiceInput.overlay.lockedHintAutoSend'
+                  : 'voiceInput.overlay.lockedHint'
+              )}
+            />
           </>
         ) : null}
         {!finishing && !locked ? (

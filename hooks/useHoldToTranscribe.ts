@@ -34,6 +34,8 @@ export type HoldToTranscribeOptions = {
   onText?: (text: string) => boolean;
   /** The button is the camera, so how to record is a swipe up from it. */
   viaCamera?: boolean;
+  /** Quiet after the last new word before a locked hold sends itself; 0 or absent never does. */
+  autoSendSeconds?: number;
 };
 
 export function useHoldToTranscribe(options?: HoldToTranscribeOptions): HoldToTranscribe {
@@ -41,6 +43,7 @@ export function useHoldToTranscribe(options?: HoldToTranscribeOptions): HoldToTr
   const { showSnackbar } = useSnackbar();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const viaCamera = options?.viaCamera ?? false;
+  const autoSendMs = (options?.autoSendSeconds ?? 0) * 1000;
   const holdHintKey = viaCamera ? 'voiceInput.holdHintCamera' : 'voiceInput.holdHint';
   const downloadDoneKey = viaCamera ? 'voiceInput.downloadDoneCamera' : 'voiceInput.downloadDone';
 
@@ -77,6 +80,7 @@ export function useHoldToTranscribe(options?: HoldToTranscribeOptions): HoldToTr
   const sessionHost = useMemo<RecognitionHost>(
     () => ({
       locale,
+      autoSendMs,
       level,
       onStart: () => {
         setOutcome(null);
@@ -87,7 +91,7 @@ export function useHoldToTranscribe(options?: HoldToTranscribeOptions): HoldToTr
       onLiveText: setLiveText,
       onEnd: endHold,
     }),
-    [endHold, level, locale]
+    [autoSendMs, endHold, level, locale]
   );
 
   const onPressIn = useCallback(() => controller.press(sessionHost), [controller, sessionHost]);

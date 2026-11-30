@@ -133,6 +133,7 @@ const REGISTERED_SETTINGS = [
   'showLoggy',
   'foodDiaryGrouping',
   'navCenterAction',
+  'voiceAutoSendSeconds',
   'energyUnit',
 ] as const satisfies readonly SettingName[];
 

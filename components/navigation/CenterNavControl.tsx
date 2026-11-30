@@ -85,6 +85,7 @@ type CenterNavControlProps = {
   cameraActive: boolean;
   onCameraPress: () => void;
   frameHeight: number;
+  autoSendSeconds: number;
 };
 
 /**
@@ -99,6 +100,7 @@ export function CenterNavControl({
   cameraActive,
   onCameraPress,
   frameHeight,
+  autoSendSeconds,
 }: CenterNavControlProps) {
   const { t } = useTranslation();
   const { showSnackbar } = useSnackbar();
@@ -125,6 +127,7 @@ export function CenterNavControl({
     allowBrowserRecognition,
   } = useHoldToTranscribe({
     viaCamera,
+    autoSendSeconds,
     onText: (text) => {
       if (ready) {
         submit(text);
@@ -284,6 +287,7 @@ export function CenterNavControl({
             <VoiceListeningOverlay
               phase={phase}
               locked={locked}
+              autoSends={autoSendSeconds > 0}
               drag={drag}
               onCancel={cancel}
               liveText={liveText}

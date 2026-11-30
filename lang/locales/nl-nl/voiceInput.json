@@ -7,8 +7,15 @@
       "slideUpToLock": "Veeg omhoog om te vergrendelen",
       "slideDownToCancel": "Veeg omlaag om te annuleren",
       "lockedHint": "Tik op verzenden als je klaar bent",
+      "lockedHintAutoSend": "Stop met praten of tik op verzenden als je klaar bent",
       "send": "Verzend wat je zei",
       "swipeSideToCamera": "Veeg opzij om naar de camera te schakelen"
+    },
+    "autoSend": {
+      "title": "Verzenden na een pauze",
+      "hint": "Een vergrendelde opname wordt zelf verzonden zodra je zo lang niet meer praat. Terwijl je de knop ingedrukt houdt, verzend je door los te laten.",
+      "off": "Uit",
+      "seconds": "{{seconds}} sec"
     },
     "holdMenu": {
       "releaseForCamera": "Laat los om de camera te openen",

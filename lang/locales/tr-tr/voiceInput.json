@@ -7,8 +7,15 @@
       "slideUpToLock": "Kilitlemek için yukarı kaydır",
       "slideDownToCancel": "İptal etmek için aşağı kaydır",
       "lockedHint": "Bitirince gönder düğmesine dokun",
+      "lockedHintAutoSend": "Konuşmayı bırak ya da bitirince gönder düğmesine dokun",
       "send": "Söylediklerini gönder",
       "swipeSideToCamera": "Kameraya geçmek için yana kaydır"
+    },
+    "autoSend": {
+      "title": "Duraklamadan sonra gönder",
+      "hint": "Kilitli kayıt, bu süre konuşmayı bıraktığında kendiliğinden gönderilir. Düğmeyi basılı tutarken parmağını çekmek kaydı gönderir.",
+      "off": "Kapalı",
+      "seconds": "{{seconds}} sn"
     },
     "holdMenu": {
       "releaseForCamera": "Kamerayı açmak için bırak",

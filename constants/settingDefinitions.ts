@@ -53,6 +53,7 @@ import {
   parseRestAlertSound,
   parseRestHapticStrength,
   parseRestHeadsUpSeconds,
+  parseVoiceAutoSendSeconds,
   parseWorkoutAutonomy,
   PREMIUM_CONSENT_VERSION_SETTING_TYPE,
   REST_ALERT_SOUND_SETTING_TYPE,
@@ -68,7 +69,9 @@ import {
   SHOW_LOGGY_SETTING_TYPE,
   USE_HOSTED_AI_SETTING_TYPE,
   USE_THINKING_MODE_SETTING_TYPE,
+  VOICE_AUTO_SEND_SECONDS_SETTING_TYPE,
   VOICE_COMMAND_TOOLS_SETTING_TYPE,
+  type VoiceAutoSendSeconds,
   WEEKLY_REVIEW_WELCOME_SEEN_SETTING_TYPE,
   WORKOUT_AUTONOMY_SETTING_TYPE,
   WORKOUT_VIEW_SETTING_TYPE,
@@ -213,6 +216,12 @@ export const SETTINGS = {
     parseFoodDiaryGrouping
   ),
   voiceCommandTools: textSetting(VOICE_COMMAND_TOOLS_SETTING_TYPE),
+  voiceAutoSendSeconds: {
+    type: VOICE_AUTO_SEND_SECONDS_SETTING_TYPE,
+    defaultValue: parseVoiceAutoSendSeconds(''),
+    parse: parseVoiceAutoSendSeconds,
+    serialize: (seconds) => String(seconds),
+  } satisfies SettingDefinition<VoiceAutoSendSeconds>,
   navCenterAction: choiceSetting<NavCenterAction>(
     NAV_CENTER_ACTION_SETTING_TYPE,
     parseNavCenterAction

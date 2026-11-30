@@ -131,7 +131,7 @@ test.describe('Voice command screenshots', () => {
     await page.mouse.move(origin.x, origin.y + PARTWAY_DOWN, { steps: 8 });
     await instantShot('10-slide-down-to-cancel', 500);
     await page.mouse.move(origin.x, origin.y - PAST_LOCK, { steps: 12 });
-    await visibleText(voice.overlay.lockedHint);
+    await visibleText(voice.overlay.lockedHintAutoSend);
     await page.mouse.up();
     await instantShot('11-locked', 500);
 
@@ -241,7 +241,7 @@ test.describe('Voice command screenshots', () => {
     await openCameraHome();
     origin = await holdCamera();
     await slide(origin.x, origin.y - PAST_RECORD);
-    await visibleText(voice.overlay.lockedHint);
+    await visibleText(voice.overlay.lockedHintAutoSend);
     await instantShot('47-camera-recording-held', 900);
     await page.evaluate(() => window.__fakeSpeech.say('Same breakfast as yesterday', true));
     await page.mouse.up();
@@ -253,10 +253,10 @@ test.describe('Voice command screenshots', () => {
     origin = await holdCamera();
     await page.mouse.move(origin.x, origin.y - PAST_RECORD);
     await page.mouse.up();
-    await visibleText(voice.overlay.lockedHint);
+    await visibleText(voice.overlay.lockedHintAutoSend);
     await instantShot('48-camera-recording-after-flick', 600);
     await page.getByRole('button', { name: commonCopy.common.cancel, exact: true }).last().click();
-    await expect(page.getByText(voice.overlay.lockedHint)).toHaveCount(0);
+    await expect(page.getByText(voice.overlay.lockedHintAutoSend)).toHaveCount(0);
 
     origin = await holdCamera();
     await slide(origin.x + PAST_SWITCH, origin.y);
@@ -313,6 +313,11 @@ test.describe('Voice command screenshots', () => {
     const toolsRow = page.getByText(voice.tools.rowDescription, { exact: true }).last();
     await toolsRow.evaluate((node) => node.scrollIntoView({ block: 'center' }));
     await shot('19-ai-behavior-voice-tools');
+    await tap(voice.autoSend.title);
+    await visibleText(voice.autoSend.hint);
+    await shot('52-send-after-a-pause-menu');
+    await page.keyboard.press('Escape');
+    await expect(page.getByText(voice.autoSend.hint)).toHaveCount(0);
     await toolsRow.click();
     await visibleText(voice.tools.sheetSubtitle);
     await shot('20-voice-tools-sheet');
