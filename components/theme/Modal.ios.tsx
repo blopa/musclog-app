@@ -4,6 +4,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AppLockOverlay } from '@/components/lock/AppLockOverlay';
+import { SnackbarHost } from '@/components/SnackbarHost';
 
 export type ShellAwareModalProps = {
   visible: boolean;
@@ -42,6 +43,7 @@ export function Modal({
       <GestureHandlerRootView style={{ flex: 1 }}>
         <SafeAreaProvider initialMetrics={initialWindowMetrics}>
           {children}
+          <SnackbarHost />
           <AppLockOverlay />
         </SafeAreaProvider>
       </GestureHandlerRootView>
