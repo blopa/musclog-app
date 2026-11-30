@@ -35,7 +35,7 @@ describe('AINotConfiguredModal Premium row', () => {
 describe('AISettingsModal Premium entry', () => {
   it('puts PremiumCard above the free tier section', () => {
     const card = SETTINGS.indexOf('<PremiumCard onPress={() => setPremiumVisible(true)} />');
-    const freeTier = SETTINGS.indexOf('Musclog Free Tier Section');
+    const freeTier = SETTINGS.indexOf("t('settings.aiSettings.musclogFreeTier.sectionTitle')");
     expect(card).toBeGreaterThan(-1);
     expect(card).toBeLessThan(freeTier);
   });
