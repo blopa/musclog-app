@@ -11,6 +11,7 @@
     "back": "Voltar",
     "done": "Concluir",
     "skip": "Pular por enquanto",
+    "notNow": "Agora não",
     "pageOf": "Página {{current}} de {{total}}",
     "saveFailed": "Não foi possível salvar esta escolha. Tente novamente.",
     "loadFailed": "Não foi possível carregar esta escolha.",
@@ -482,8 +483,17 @@
       },
       "v2_19_0": {
         "supporter": {
-          "title": "Apoie o Musclog, se quiser",
-          "description": "O Musclog continua gratuito, com todos os recursos. Se quiser ajudar a mantê-lo, agora há três pequenas compras de apoio únicas. Elas adicionam só um selo e nada mais. Você as encontra em Configurações, em Ajuda e feedback."
+          "title": "Dá uma força?",
+          "description": "Uma pessoa só faz o Musclog: eu. Se ele ganhou um lugar no seu celular, você pode ajudar a mantê-lo.",
+          "items": {
+            "once": "Um pagamento pequeno, sem assinatura",
+            "badge": "Um selo no seu perfil e no ícone do app",
+            "free": "Todos os recursos continuam gratuitos"
+          },
+          "action": {
+            "label": "Apoiar o Musclog",
+            "description": "Depois, você encontra isso em Configurações, em Ajuda e feedback."
+          }
         }
       }
     }

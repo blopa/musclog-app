@@ -11,6 +11,7 @@
     "back": "Zurück",
     "done": "Fertig",
     "skip": "Vorerst überspringen",
+    "notNow": "Nicht jetzt",
     "pageOf": "Seite {{current}} von {{total}}",
     "saveFailed": "Diese Auswahl konnte nicht gespeichert werden. Bitte versuche es erneut.",
     "loadFailed": "Diese Auswahl konnte nicht geladen werden.",
@@ -482,8 +483,17 @@
       },
       "v2_19_0": {
         "supporter": {
-          "title": "Unterstütze Musclog, wenn du möchtest",
-          "description": "Musclog bleibt kostenlos, mit allen Funktionen. Wenn du die Entwicklung finanziell unterstützen möchtest, gibt es jetzt drei kleine Einmalkäufe zur Unterstützung. Sie fügen nur ein Abzeichen hinzu und sonst nichts. Du findest sie unter Einstellungen, bei Hilfe und Feedback."
+          "title": "Hilfst du mit?",
+          "description": "Eine Person macht Musclog: ich. Wenn es sich einen Platz auf deinem Handy verdient hat, kannst du es mitfinanzieren.",
+          "items": {
+            "once": "Einmal zahlen, kein Abo",
+            "badge": "Ein Abzeichen im Profil und am App-Symbol",
+            "free": "Alle Funktionen bleiben kostenlos"
+          },
+          "action": {
+            "label": "Musclog unterstützen",
+            "description": "Du findest das später unter Einstellungen, bei Hilfe und Feedback."
+          }
         }
       }
     }

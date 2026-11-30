@@ -6,6 +6,7 @@ import { AccessibilityInfo, ScrollView, Text, View } from 'react-native';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { LogCardioModal } from '@/components/modals/LogCardioModal';
 import { PremiumModal } from '@/components/modals/PremiumModal';
+import { SupporterModal } from '@/components/modals/SupporterModal';
 import { WorkoutImportModal } from '@/components/modals/WorkoutImportModal';
 import { WorkoutSettingsModal } from '@/components/modals/WorkoutSettingsModal';
 import { Button } from '@/components/theme/Button';
@@ -22,9 +23,10 @@ import {
   type WhatsNewModalAction,
   type WhatsNewRoute,
 } from '@/utils/whatsNew/catalog';
-import type { WhatsNewFlow } from '@/utils/whatsNew/flow';
+import { isSinglePageTour, type WhatsNewFlow } from '@/utils/whatsNew/flow';
 
 import { WhatsNewBlockView } from './WhatsNewBlockView';
+import { whatsNewIcons } from './whatsNewIcons';
 import { WhatsNewIntro } from './WhatsNewIntro';
 
 type Props = {
@@ -55,6 +57,8 @@ function renderActionModal(
       return <WorkoutImportModal visible={visible} onClose={onClose} />;
     case 'openPremium':
       return <PremiumModal visible={visible} onClose={onClose} />;
+    case 'openSupporter':
+      return <SupporterModal visible={visible} onClose={onClose} />;
     default:
       return unhandledModalAction(action);
   }
@@ -69,6 +73,8 @@ export function WhatsNewModal({ visible, flow, onDismiss, onNavigate }: Props) {
     visible,
     null
   );
+  // Once the pinned button has been used, the way out is "Done", not "Not now".
+  const [openedPinned, setOpenedPinned] = useSubModalState(visible, false);
   const [closing, setClosing] = useState(false);
   const [closeFailed, setCloseFailed] = useSubModalState(visible, false);
   const closingRef = useRef(false);
@@ -77,7 +83,8 @@ export function WhatsNewModal({ visible, flow, onDismiss, onNavigate }: Props) {
   const { scrollProps, FadeIndicator, scrollRef } = useScrollFade();
   const choices = useWhatsNewChoiceValues(visible && activeAction === null);
   const busy = closing || Object.values(choices.saving).some(Boolean);
-  const total = flow.pages.length + 1;
+  const singlePage = isSinglePageTour(flow);
+  const total = singlePage ? 1 : flow.pages.length + 1;
   const pageLabel = t('whatsNew.pageOf', {
     current: formatInteger(pageIndex + 1),
     total: formatInteger(total),
@@ -86,9 +93,11 @@ export function WhatsNewModal({ visible, flow, onDismiss, onNavigate }: Props) {
   useEffect(() => {
     if (visible) {
       scrollRef.current?.scrollTo({ y: 0, animated: false });
-      AccessibilityInfo.announceForAccessibility(pageLabel);
+      if (total > 1) {
+        AccessibilityInfo.announceForAccessibility(pageLabel);
+      }
     }
-  }, [visible, pageIndex, pageLabel, scrollRef]);
+  }, [visible, pageIndex, pageLabel, total, scrollRef]);
 
   const dismiss = async (route?: WhatsNewRoute) => {
     if (closingRef.current || busy || activeAction !== null) {
@@ -120,18 +129,84 @@ export function WhatsNewModal({ visible, flow, onDismiss, onNavigate }: Props) {
     }
   };
 
-  const page = flow.pages[pageIndex - 1];
+  const page = flow.pages[singlePage ? 0 : pageIndex - 1];
+  // On a one-page tour the page's main button sits in the footer, where it cannot scroll away.
+  const pinned = singlePage
+    ? page.blocks.find((block) => block.type === 'action' && block.primary)
+    : undefined;
+  const pinnedAction = pinned?.type === 'action' ? pinned : null;
   const pageBlocks = page
-    ? page.blocks.map((block) => (
-        <WhatsNewBlockView
-          key={`${page.key}:${block.id}`}
-          block={block}
-          choices={choices}
-          onAction={action}
-          disabled={busy}
-        />
-      ))
+    ? page.blocks
+        .filter((block) => block !== pinned)
+        .map((block) => (
+          <WhatsNewBlockView
+            key={`${page.key}:${block.id}`}
+            block={block}
+            choices={choices}
+            onAction={action}
+            disabled={busy}
+          />
+        ))
     : null;
+
+  const singlePageFooter = (
+    <View className="gap-3">
+      {pinnedAction ? (
+        <>
+          {pinnedAction.descriptionKey ? (
+            <Text className="text-center text-sm text-text-secondary">
+              {t(pinnedAction.descriptionKey)}
+            </Text>
+          ) : null}
+          <Button
+            width="full"
+            label={t(pinnedAction.labelKey)}
+            icon={pinnedAction.icon ? whatsNewIcons[pinnedAction.icon] : undefined}
+            disabled={busy}
+            onPress={() => {
+              setOpenedPinned(true);
+              action(pinnedAction.action);
+            }}
+          />
+        </>
+      ) : null}
+      <Button
+        width="full"
+        variant={pinnedAction ? 'outline' : 'accent'}
+        label={t(pinnedAction && !openedPinned ? 'whatsNew.notNow' : 'whatsNew.done')}
+        disabled={busy}
+        loading={closing}
+        onPress={() => void dismiss()}
+      />
+    </View>
+  );
+
+  const pagedFooter = (
+    <>
+      <View accessible accessibilityLabel={pageLabel}>
+        <PageIndicators totalPages={total} currentPage={pageIndex} />
+      </View>
+      <View className="flex-row gap-3">
+        {/* Skip sits where Back does on every later page, so the footer never changes shape. */}
+        <Button
+          width="flex-1"
+          variant="outline"
+          label={t(pageIndex > 0 ? 'whatsNew.back' : 'whatsNew.skip')}
+          disabled={busy}
+          onPress={() => (pageIndex > 0 ? setPageIndex((index) => index - 1) : void dismiss())}
+        />
+        <Button
+          width="flex-1"
+          label={t(pageIndex === total - 1 ? 'whatsNew.done' : 'whatsNew.next')}
+          disabled={busy}
+          loading={closing}
+          onPress={() =>
+            pageIndex === total - 1 ? void dismiss() : setPageIndex((index) => index + 1)
+          }
+        />
+      </View>
+    </>
+  );
 
   return (
     <FullScreenModal
@@ -162,9 +237,11 @@ export function WhatsNewModal({ visible, flow, onDismiss, onNavigate }: Props) {
             flexGrow: 1,
             padding: theme.spacing.padding.lg,
             gap: theme.spacing.gap.xl,
+            paddingVertical: singlePage ? theme.spacing.padding.sm : theme.spacing.padding.lg,
+            justifyContent: singlePage ? 'center' : undefined,
           }}
         >
-          {pageIndex === 0 ? <WhatsNewIntro flow={flow} /> : pageBlocks}
+          {!singlePage && pageIndex === 0 ? <WhatsNewIntro flow={flow} /> : pageBlocks}
         </ScrollView>
         {FadeIndicator}
       </View>
@@ -174,28 +251,7 @@ export function WhatsNewModal({ visible, flow, onDismiss, onNavigate }: Props) {
             {t('whatsNew.dismissFailed')}
           </Text>
         ) : null}
-        <View accessible accessibilityLabel={pageLabel}>
-          <PageIndicators totalPages={total} currentPage={pageIndex} />
-        </View>
-        <View className="flex-row gap-3">
-          {/* Skip sits where Back does on every later page, so the footer never changes shape. */}
-          <Button
-            width="flex-1"
-            variant="outline"
-            label={t(pageIndex > 0 ? 'whatsNew.back' : 'whatsNew.skip')}
-            disabled={busy}
-            onPress={() => (pageIndex > 0 ? setPageIndex((index) => index - 1) : void dismiss())}
-          />
-          <Button
-            width="flex-1"
-            label={t(pageIndex === total - 1 ? 'whatsNew.done' : 'whatsNew.next')}
-            disabled={busy}
-            loading={closing}
-            onPress={() =>
-              pageIndex === total - 1 ? void dismiss() : setPageIndex((index) => index + 1)
-            }
-          />
-        </View>
+        {singlePage ? singlePageFooter : pagedFooter}
       </View>
       {renderActionModal(activeAction, visible, () => setActiveAction(null))}
     </FullScreenModal>

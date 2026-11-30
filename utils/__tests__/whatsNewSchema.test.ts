@@ -246,3 +246,53 @@ test.each(['phrases', 'steps'])('%s needs a heading, a description and an item',
     expect(result.release?.pages[0].blocks.map((block) => block.id)).toEqual(['valid']);
   }
 });
+
+describe('a hero block', () => {
+  const hero = {
+    id: 'hero',
+    type: 'hero',
+    pose: 'lifting',
+    icon: 'heart',
+    titleKey: 'whatsNew.title',
+    descriptionKey: 'whatsNew.description',
+    items: [
+      { id: 'once', icon: 'heart', labelKey: 'whatsNew.label' },
+      { id: 'badge', icon: 'smile', labelKey: 'whatsNew.label' },
+    ],
+  };
+
+  it('keeps a valid hero block with its pose, icon and items', () => {
+    const result = parse([hero]);
+
+    expect(result.issues).toEqual([]);
+    expect(result.release?.pages[0].blocks).toEqual([hero]);
+  });
+
+  test.each([
+    ['a missing titleKey', { titleKey: undefined }],
+    ['a missing descriptionKey', { descriptionKey: undefined }],
+    ['an unknown pose', { pose: 'unknown' }],
+    ['an empty items list', { items: [] }],
+  ])('drops a hero block with %s and keeps valid siblings', (_label, broken) => {
+    const result = parse([{ ...hero, ...broken }, { ...info, id: 'valid' }]);
+
+    expect(result.issues.length).toBeGreaterThan(0);
+    expect(result.release?.pages[0].blocks.map((block) => block.id)).toEqual(['valid']);
+  });
+
+  it('drops one malformed item and keeps its valid siblings', () => {
+    const result = parse([
+      {
+        ...hero,
+        items: [
+          { id: 'bad', icon: 'unknown', labelKey: 'whatsNew.label' },
+          { id: 'good', icon: 'heart', labelKey: 'whatsNew.label' },
+        ],
+      },
+    ]);
+
+    expect(result.issues.length).toBeGreaterThan(0);
+    const kept = result.release?.pages[0].blocks[0];
+    expect(kept && 'items' in kept ? kept.items.map((item) => item.id) : []).toEqual(['good']);
+  });
+});

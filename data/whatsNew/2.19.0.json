@@ -7,10 +7,37 @@
       "blocks": [
         {
           "id": "supporter",
-          "type": "info",
+          "type": "hero",
+          "pose": "lifting",
           "icon": "heart",
           "titleKey": "whatsNew.releases.v2_19_0.supporter.title",
-          "descriptionKey": "whatsNew.releases.v2_19_0.supporter.description"
+          "descriptionKey": "whatsNew.releases.v2_19_0.supporter.description",
+          "items": [
+            {
+              "id": "once",
+              "icon": "heart",
+              "labelKey": "whatsNew.releases.v2_19_0.supporter.items.once"
+            },
+            {
+              "id": "badge",
+              "icon": "smile",
+              "labelKey": "whatsNew.releases.v2_19_0.supporter.items.badge"
+            },
+            {
+              "id": "free",
+              "icon": "shield",
+              "labelKey": "whatsNew.releases.v2_19_0.supporter.items.free"
+            }
+          ]
+        },
+        {
+          "id": "open",
+          "type": "action",
+          "action": "openSupporter",
+          "icon": "heart",
+          "labelKey": "whatsNew.releases.v2_19_0.supporter.action.label",
+          "descriptionKey": "whatsNew.releases.v2_19_0.supporter.action.description",
+          "primary": true
         }
       ]
     }

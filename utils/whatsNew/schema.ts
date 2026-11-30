@@ -41,9 +41,28 @@ export type WhatsNewStep = {
   descriptionKey: WhatsNewKey;
   highlight?: boolean;
 };
+/** A short promise, drawn as a large filled row under a headline. */
+export type WhatsNewPromise = { id: string; icon: WhatsNewIconName; labelKey: WhatsNewKey };
+/**
+ * A big headline with Loggy over it and a few promises under it: a release intro, or a `hero`
+ * block. `icon` stands in for the pose while Loggy is hidden.
+ */
+export type WhatsNewHeroCopy = {
+  titleKey: WhatsNewKey;
+  descriptionKey?: WhatsNewKey;
+  pose?: WhatsNewPoseName;
+  icon?: WhatsNewIconName;
+  items?: WhatsNewPromise[];
+};
+
 export type WhatsNewBlock = BlockBase &
   (
     | (Copy & { type: 'info'; titleKey: WhatsNewKey; pose?: WhatsNewPoseName })
+    | (WhatsNewHeroCopy & {
+        type: 'hero';
+        descriptionKey: WhatsNewKey;
+        items: WhatsNewPromise[];
+      })
     | (Omit<Copy, 'icon'> & {
         type: 'choice';
         setting: WhatsNewSetting;
@@ -70,18 +89,10 @@ export type WhatsNewBlock = BlockBase &
 export type WhatsNewPage = BlockBase & { blocks: WhatsNewBlock[]; requires?: WhatsNewCondition };
 /**
  * A release's own first page, shown in place of the generic "What's new in Musclog" intro when
- * this release is the newest one in the tour. `requires` gates it like a page; `items` are short
- * promises drawn as large rows under the description, in place of the list of pages. `icon` stands
- * in for the pose while Loggy is hidden.
+ * this release is the newest one in the tour. `requires` gates it like a page; `items` are drawn
+ * in place of the list of pages.
  */
-export type WhatsNewIntroCopy = {
-  titleKey: WhatsNewKey;
-  descriptionKey?: WhatsNewKey;
-  pose?: WhatsNewPoseName;
-  icon?: WhatsNewIconName;
-  requires?: WhatsNewCondition;
-  items?: { id: string; icon: WhatsNewIconName; labelKey: WhatsNewKey }[];
-};
+export type WhatsNewIntroCopy = WhatsNewHeroCopy & { requires?: WhatsNewCondition };
 export type WhatsNewRelease = {
   version: string;
   pages: WhatsNewPage[];
@@ -222,6 +233,28 @@ export function parseWhatsNewRelease(
         }
 
         break;
+      case 'hero': {
+        properties(value, [...common, 'icon', 'pose', 'titleKey', 'descriptionKey', 'items'], path);
+        if (value.pose !== undefined && !contains(WHATS_NEW_POSES, value.pose)) {
+          issue(path, 'unknown pose');
+          return null;
+        }
+
+        if (!copy(value, ['titleKey', 'descriptionKey'], path)) {
+          return null;
+        }
+
+        const items = parseItems(
+          value.items,
+          ['id', 'icon', 'labelKey'],
+          ['labelKey'],
+          path,
+          () => true
+        );
+
+        return items ? ({ ...value, items } as WhatsNewBlock) : null;
+      }
+
       case 'choice': {
         properties(value, [...common, 'setting', 'titleKey', 'descriptionKey', 'options'], path);
         if (!copy(value, ['titleKey'], path)) {

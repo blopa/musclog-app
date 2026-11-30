@@ -536,7 +536,7 @@ subtitle.
     showed), the last setup step (`lifting`), the first page of What's new (a random `pointing`,
     `wave`, `flex` or `default`, or, when a release brings its own intro, its `pose`: `celebrating` over 2.18.15's voice headline, drawn larger as a banner when the intro makes its own promises, as 2.17.5's `iron` Musclog Iron page does; a later page keeps its icon unless it names a
     `pose` — the 2.16.0 pages do, each the page's own subject: `running`, `writing`, `trophy`, `flex`, `magnify`, sized
-    from the window height in `WhatsNewPicture`; the 2.18.15 voice page, where he acts out whichever sentence is tapped, one pose at a time) and the one-time Weekly Review welcome (`pointing`, at the board that explains the ritual).
+    from the window height in `WhatsNewPicture`; the 2.18.15 voice page, where he acts out whichever sentence is tapped, one pose at a time; the 2.19.0 supporter screen, a `hero` block where he is `lifting` under "Spot me?") and the one-time Weekly Review welcome (`pointing`, at the board that explains the ritual).
   - **The supporter thank-you** (`celebrating`): on the Support Musclog sheet, only once a purchase
     or restore goes through, in place of the heart mark. The sheet otherwise shows the mark, and
     the supporter badge (heart on a white disc plus the word "Supporter", the same colours in every

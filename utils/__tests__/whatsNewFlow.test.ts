@@ -1,10 +1,11 @@
 import {
+  isSinglePageTour,
   pageHeadlineDetailKeys,
   pageHeadlineKey,
   selectReplayFlow,
   selectWhatsNewFlow,
 } from '../whatsNew/flow';
-import type { WhatsNewContext } from '../whatsNew/catalog';
+import { EMPTY_WHATS_NEW_CONTEXT, type WhatsNewContext } from '../whatsNew/catalog';
 import type { WhatsNewBlock, WhatsNewRelease } from '../whatsNew/schema';
 
 function release(version: string, count = 2): WhatsNewRelease {
@@ -373,5 +374,64 @@ describe('the intro a release brings', () => {
         context: { cycleTracking: false, premium: true, onDeviceAiPossible: false },
       }).intro
     ).not.toBeNull();
+  });
+});
+
+describe('isSinglePageTour', () => {
+  const withIntro = {
+    version: '2.14.0',
+    intro: { titleKey: 'whatsNew.title' },
+    pages: [{ id: 'p0', blocks: [{ id: 'info', type: 'info', titleKey: 'whatsNew.title' }] }],
+  } as WhatsNewRelease;
+  const flowOf = (releasesInput: WhatsNewRelease[]) =>
+    selectWhatsNewFlow({ releases: releasesInput, seenThrough: null, currentVersion: '2.15.0' });
+
+  it('is true for one page without an intro', () => {
+    expect(isSinglePageTour(flowOf([release('2.14.0', 1)]))).toBe(true);
+  });
+
+  it('is false for one page with a release intro', () => {
+    const flow = flowOf([withIntro]);
+    expect(flow.pages).toHaveLength(1);
+    expect(isSinglePageTour(flow)).toBe(false);
+  });
+
+  it('is false for two pages', () => {
+    expect(isSinglePageTour(flowOf([release('2.14.0', 2)]))).toBe(false);
+  });
+
+  it('is false for zero pages', () => {
+    expect(isSinglePageTour(flowOf([]))).toBe(false);
+  });
+});
+
+describe('the bundled 2.19.0 supporter release', () => {
+  const { whatsNewReleases } = jest.requireActual('@/data/whatsNew/releases') as {
+    whatsNewReleases: WhatsNewRelease[];
+  };
+  const input = {
+    releases: whatsNewReleases,
+    seenThrough: '2.18.15',
+    currentVersion: '2.19.0',
+  };
+
+  it('is a single page with a hero block then a primary openSupporter action when supporter is on', () => {
+    const flow = selectWhatsNewFlow({
+      ...input,
+      context: { ...EMPTY_WHATS_NEW_CONTEXT, supporter: true },
+    });
+
+    expect(flow.releaseVersions).toEqual(['2.19.0']);
+    expect(flow.pages).toHaveLength(1);
+    expect(isSinglePageTour(flow)).toBe(true);
+    const blocks = flow.pages[0].blocks;
+    expect(blocks.map((block) => block.type)).toEqual(['hero', 'action']);
+    expect(blocks[1]).toMatchObject({ type: 'action', action: 'openSupporter', primary: true });
+  });
+
+  it('has no pages when supporter is off', () => {
+    const flow = selectWhatsNewFlow({ ...input, context: EMPTY_WHATS_NEW_CONTEXT });
+
+    expect(flow.pages).toEqual([]);
   });
 });

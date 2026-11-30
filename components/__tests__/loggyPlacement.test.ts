@@ -24,6 +24,8 @@ const MAY_RENDER_LOGGY: Record<string, string> = {
     'the thank-you moment, once a supporter purchase or restore goes through',
   'components/theme/EmptyStateCard.tsx': 'whole-screen first use only (the `bare` form)',
   'components/weeklyReview/WeeklyReviewWelcome.tsx': 'the one-time introduction',
+  'components/whatsNew/WhatsNewHero.tsx':
+    'the tour banners: a release intro, and the 2.19.0 supporter screen (lifting, "Spot me?")',
   'components/whatsNew/WhatsNewIntro.tsx': 'the first page of the tour only',
   'components/whatsNew/WhatsNewPhrases.tsx':
     'the voice page of the 2.18.15 tour: he acts out whichever sentence is tapped',

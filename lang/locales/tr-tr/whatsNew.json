@@ -11,6 +11,7 @@
     "back": "Geri",
     "done": "Bitti",
     "skip": "Şimdilik atla",
+    "notNow": "Şimdi değil",
     "pageOf": "Sayfa {{current}} / {{total}}",
     "saveFailed": "Bu seçim kaydedilemedi. Lütfen tekrar dene.",
     "loadFailed": "Bu seçim yüklenemedi.",
@@ -482,8 +483,17 @@
       },
       "v2_19_0": {
         "supporter": {
-          "title": "İsterseniz Musclog'u destekleyin",
-          "description": "Musclog tüm özellikleriyle ücretsiz kalmaya devam ediyor. Geliştirmeyi finanse etmek isterseniz, artık üç küçük tek seferlik destek satın alımı var. Yalnızca bir rozet ekler, başka bir şey eklemez. Ayarlar içinde, Yardım ve geri bildirim altında bulabilirsiniz."
+          "title": "Bir el atar mısınız?",
+          "description": "Musclog'u tek bir kişi yapıyor: ben. Telefonunuzda bir yeri hak ettiyse, finanse edilmesine yardımcı olabilirsiniz.",
+          "items": {
+            "once": "Tek seferlik küçük ödeme, abonelik yok",
+            "badge": "Profilinizde ve uygulama simgesinde rozet",
+            "free": "Tüm özellikler yine ücretsiz kalır"
+          },
+          "action": {
+            "label": "Musclog'u destekle",
+            "description": "Daha sonra Ayarlar içinde, Yardım ve geri bildirim altında bulabilirsiniz."
+          }
         }
       }
     }

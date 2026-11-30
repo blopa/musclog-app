@@ -11,6 +11,7 @@
     "back": "Terug",
     "done": "Klaar",
     "skip": "Nu overslaan",
+    "notNow": "Niet nu",
     "pageOf": "Pagina {{current}} van {{total}}",
     "saveFailed": "Deze keuze kon niet worden opgeslagen. Probeer het opnieuw.",
     "loadFailed": "Deze keuze kon niet worden geladen.",
@@ -482,8 +483,17 @@
       },
       "v2_19_0": {
         "supporter": {
-          "title": "Steun Musclog, als je wilt",
-          "description": "Musclog blijft gratis, met alle functies. Als je het wilt helpen financieren, zijn er nu drie kleine eenmalige steunaankopen. Ze voegen alleen een badge toe en verder niets. Je vindt ze in Instellingen, onder Hulp en feedback."
+          "title": "Help je een handje?",
+          "description": "Eén persoon maakt Musclog: ik. Heeft het een plekje op je telefoon verdiend? Dan kun je het helpen financieren.",
+          "items": {
+            "once": "Eén kleine betaling, geen abonnement",
+            "badge": "Een badge op je profiel en app-icoon",
+            "free": "Alle functies blijven sowieso gratis"
+          },
+          "action": {
+            "label": "Steun Musclog",
+            "description": "Later vind je dit in Instellingen, onder Hulp en feedback."
+          }
         }
       }
     }

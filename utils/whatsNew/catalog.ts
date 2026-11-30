@@ -45,7 +45,8 @@ export type WhatsNewIconName = (typeof WHATS_NEW_ICONS)[number];
  * every result). On the voice page (2.18.15) he acts out whichever sentence is tapped: `eating`
  * (a meal), `coffee` (the same breakfast again), `magnify` (a food search), `flex` (a weigh-in),
  * `lifting` (a workout), `running` (a run), `salad` (the camera), `writing` (a note), `pointing`
- * (a screen) and `thinking` (a question).
+ * (a screen) and `thinking` (a question). The 2.19.0 supporter screen uses `lifting` under
+ * "Spot me?".
  */
 export const WHATS_NEW_POSES = [
   'celebrating',
@@ -147,6 +148,7 @@ export const WHATS_NEW_ACTIONS = [
   'openProgress',
   'openPremium',
   'openOnDeviceAiSetup',
+  'openSupporter',
 ] as const;
 export type WhatsNewAction = (typeof WHATS_NEW_ACTIONS)[number];
 export const WHATS_NEW_ACTION_CATALOG = {
@@ -159,6 +161,7 @@ export const WHATS_NEW_ACTION_CATALOG = {
   openYearInReview: { kind: 'route', route: YEAR_IN_REVIEW_ROUTE },
   openProgress: { kind: 'route', route: '/app/progress' },
   openPremium: { kind: 'modal' },
+  openSupporter: { kind: 'modal' },
   openOnDeviceAiSetup: {
     kind: 'route',
     route: aiStepRoute(ON_DEVICE_AI_ROUTE, { nextRoute: '/app/settings' }),

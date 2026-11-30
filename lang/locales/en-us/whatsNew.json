@@ -11,6 +11,7 @@
     "back": "Back",
     "done": "Done",
     "skip": "Skip for now",
+    "notNow": "Not now",
     "pageOf": "Page {{current}} of {{total}}",
     "saveFailed": "Couldn’t save this choice. Please try again.",
     "loadFailed": "Couldn’t load this choice.",
@@ -482,8 +483,17 @@
       },
       "v2_19_0": {
         "supporter": {
-          "title": "Support Musclog, if you like",
-          "description": "Musclog stays free, every feature included. If you'd like to help fund it, there are now three small one-time supporter purchases. They add a badge and nothing else. You'll find them in Settings, under Help & feedback."
+          "title": "Spot me?",
+          "description": "One person makes Musclog: me. If it has earned a spot on your phone, you can help fund it.",
+          "items": {
+            "once": "One small payment, no subscription",
+            "badge": "A badge on your profile and app icon",
+            "free": "Every feature stays free either way"
+          },
+          "action": {
+            "label": "Support Musclog",
+            "description": "Later, you'll find it in Settings, under Help & feedback."
+          }
         }
       }
     }

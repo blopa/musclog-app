@@ -15,6 +15,7 @@ import { canOfferVoiceInput } from '@/utils/voiceInput';
 import type { WhatsNewAction } from '@/utils/whatsNew/catalog';
 import type { WhatsNewBlock } from '@/utils/whatsNew/schema';
 
+import { WhatsNewHero } from './WhatsNewHero';
 import { whatsNewIcons } from './whatsNewIcons';
 import { WhatsNewPhrases } from './WhatsNewPhrases';
 import { WhatsNewPicture } from './WhatsNewPicture';
@@ -58,6 +59,8 @@ export function WhatsNewBlockView({ block, choices, onAction, disabled }: Props)
       );
     }
 
+    case 'hero':
+      return <WhatsNewHero copy={block} />;
     case 'choice':
       if (block.setting === 'navCenterAction' && !canOfferVoiceInput(Platform)) {
         return null;

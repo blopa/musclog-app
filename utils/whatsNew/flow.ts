@@ -101,6 +101,14 @@ export function selectReplayFlow(input: FlowInput): WhatsNewFlow {
 }
 
 /**
+ * A tour of one page, from a release with no intro of its own, is shown as just that page: a first
+ * page announcing a single other page says nothing. Its primary action is pinned in the footer.
+ */
+export function isSinglePageTour(flow: WhatsNewFlow): boolean {
+  return flow.pages.length === 1 && !flow.intro;
+}
+
+/**
  * The line that names a page in the intro's "what's in this tour" list: the first block that has a
  * heading of its own (an action block's label stands in for one). `null` when a page has none, in
  * which case the page simply is not listed.
