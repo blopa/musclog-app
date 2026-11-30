@@ -1,0 +1,33 @@
+{"tool":"go_to","batch":1,"text":"show me my progress from the last 30 days"}
+{"tool":"go_to","batch":1,"text":"open the body metrics screen"}
+{"tool":"go_to","batch":1,"text":"take me to the weekly review for week 3"}
+{"tool":"go_to","batch":1,"text":"can you open my food diary for yesterday"}
+{"tool":"go_to","batch":1,"text":"go to settings and open the units section"}
+{"tool":"go_to","batch":1,"text":"pull up the charts for the last 90 days"}
+{"tool":"go_to","batch":1,"text":"take me to my cycle tab"}
+{"tool":"go_to","batch":1,"text":"i want to see my exercise history from 2 weeks ago"}
+{"tool":"go_to","batch":1,"text":"go to the nutrition screen and show the 7 day average"}
+{"tool":"go_to","batch":1,"text":"open the page with my strength levels"}
+{"tool":"go_to","batch":1,"text":"show me the weight graph for the whole year"}
+{"tool":"go_to","batch":1,"text":"bring up my workout summary from last tuesday"}
+{"tool":"go_to","batch":1,"text":"open the profile page real quick"}
+{"tool":"go_to","batch":1,"text":"go to the weekly review i skipped on the 5th"}
+{"tool":"go_to","batch":1,"text":"where do i see my 1rm estimates"}
+{"tool":"go_to","batch":1,"text":"open my saved meals list and show the top 10"}
+{"tool":"go_to","batch":1,"text":"show me the calendar view of the 4 weeks i trained"}
+{"tool":"go_to","batch":1,"text":"take me to the notes page"}
+{"tool":"go_to","batch":1,"text":"open my goals screen with the 3 targets"}
+{"tool":"go_to","batch":1,"text":"go to the progress tab and show training load for 12 weeks"}
+{"tool":"go_to","batch":1,"text":"can you open the coach chat"}
+{"tool":"go_to","batch":1,"text":"show me my body fat graph from the last 6 months"}
+{"tool":"go_to","batch":1,"text":"go to the exercise library and show me the bench press page"}
+{"tool":"go_to","batch":1,"text":"open my workout plans for the 4 day split"}
+{"tool":"go_to","batch":1,"text":"show me the screen with my app lock settings"}
+{"tool":"go_to","batch":1,"text":"bring me to the food search please"}
+{"tool":"go_to","batch":1,"text":"i wanna see my lifting history going back to january"}
+{"tool":"go_to","batch":1,"text":"take me to the reminder settings"}
+{"tool":"go_to","batch":1,"text":"show my weekly totals for the past 2 months"}
+{"tool":"go_to","batch":1,"text":"open the page that shows my body measurement history"}
+{"tool":"go_to","batch":1,"text":"go to the home screen"}
+{"tool":"go_to","batch":1,"text":"open the cardio log from the last 7 days"}
+{"tool":"go_to","batch":1,"text":"show me what i did in september"}
