@@ -766,6 +766,12 @@
       "photoCount_many": "{{count}} of {{max}} photos",
       "reviewPhotos_few": "Review {{count}} photos",
       "reviewPhotos_many": "Review {{count}} photos"
+    },
+    "estimateReview": {
+      "logFood": "Log food",
+      "fromDatabase": "From your food database",
+      "newFood": "New food",
+      "logged": "Food logged"
     }
   }
 }

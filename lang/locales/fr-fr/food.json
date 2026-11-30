@@ -766,6 +766,12 @@
       "photoCount_many": "{{count}} sur {{max}} photos",
       "reviewPhotos_few": "Vérifier {{count}} photos",
       "reviewPhotos_many": "Vérifier {{count}} photos"
+    },
+    "estimateReview": {
+      "logFood": "Enregistrer l'aliment",
+      "fromDatabase": "Issu de ta base d'aliments",
+      "newFood": "Nouvel aliment",
+      "logged": "Aliment enregistré"
     }
   }
 }

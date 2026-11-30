@@ -766,6 +766,12 @@
       "photoCount_many": "{{count}} von {{max}} Fotos",
       "reviewPhotos_few": "{{count}} Fotos prüfen",
       "reviewPhotos_many": "{{count}} Fotos prüfen"
+    },
+    "estimateReview": {
+      "logFood": "Lebensmittel erfassen",
+      "fromDatabase": "Aus deiner Lebensmitteldatenbank",
+      "newFood": "Neues Lebensmittel",
+      "logged": "Lebensmittel eingetragen"
     }
   }
 }

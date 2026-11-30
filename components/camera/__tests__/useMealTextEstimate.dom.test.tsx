@@ -71,7 +71,7 @@ describe('useMealTextEstimate', () => {
     expect(onEstimate).toHaveBeenCalledTimes(1);
     const review = onEstimate.mock.calls[0][0];
     expect(review.ingredients).toEqual([INGREDIENT]);
-    expect(review.meal.name).toBe('Porridge');
+    expect(review.meal.name).toBe('oats');
     expect(review.meal.calories).toBe(300);
     expect(review.meal.grams).toBe(80);
   });

@@ -396,7 +396,12 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
         consumedTime: time,
       });
       mealSavedRef.current = true;
-      showSnackbar('success', t('voiceInput.command.mealLogged'));
+      showSnackbar(
+        'success',
+        state.review.ingredients.length === 1
+          ? t('food.estimateReview.logged')
+          : t('voiceInput.command.mealLogged')
+      );
       router.navigate({
         pathname: NAV_DESTINATIONS.food.route,
         params: { date: formatLocalCalendarDayIso(date) },

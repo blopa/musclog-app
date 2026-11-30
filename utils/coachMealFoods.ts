@@ -5,11 +5,11 @@ import { NutritionService } from '@/database/services/NutritionService';
 
 import { reportAiError, type TrackMealIngredient } from './coachAI';
 import {
+  bestFoodMatches,
   type FoodCandidate,
   matchNameOf,
-  pickFoodMatch,
   searchSpellingsFor,
-  searchTermsFor,
+  shareOneName,
 } from './localFoodPhoto';
 
 function toFoodCandidate(food: Food): FoodCandidate | null {
@@ -59,6 +59,26 @@ async function fetchCandidatesForTerms(terms: readonly string[]): Promise<FoodCa
   return [...byId.values()];
 }
 
+async function chooseFoodMatch(
+  name: string,
+  candidates: readonly FoodCandidate[]
+): Promise<FoodCandidate | null> {
+  const best = bestFoodMatches(name, candidates);
+  if (best.length < 2) {
+    return best[0] ?? null;
+  }
+
+  if (!shareOneName(best)) {
+    return null;
+  }
+
+  const lastLoggedId = await NutritionService.getMostRecentlyLoggedFoodId(
+    best.map((candidate) => candidate.id)
+  );
+
+  return best.find((candidate) => candidate.id === lastLoggedId) ?? null;
+}
+
 export async function matchIngredientsToOwnFoods(
   ingredients: readonly { name: string; grams: number; englishName?: string }[]
 ): Promise<{
@@ -69,18 +89,17 @@ export async function matchIngredientsToOwnFoods(
   const unmatched: { name: string; grams: number }[] = [];
 
   try {
-    const entries = ingredients.map((ingredient) => {
-      const lookupName = matchNameOf(ingredient);
-
-      return { ingredient, lookupName, terms: searchTermsFor(lookupName) };
-    });
+    const entries = ingredients.map((ingredient) => ({
+      ingredient,
+      lookupName: matchNameOf(ingredient),
+    }));
     const candidates = await fetchCandidatesForTerms(
       entries.flatMap((entry) => searchSpellingsFor(entry.lookupName))
     );
 
-    for (const { ingredient, lookupName, terms } of entries) {
+    for (const { ingredient, lookupName } of entries) {
       const { name, grams } = ingredient;
-      const match = terms.length > 0 ? pickFoodMatch(lookupName, candidates) : null;
+      const match = await chooseFoodMatch(lookupName, candidates);
       if (match) {
         stubs.push({ name, grams, foodId: match.id, kcal: 0, protein: 0, carbs: 0, fat: 0 });
       } else {

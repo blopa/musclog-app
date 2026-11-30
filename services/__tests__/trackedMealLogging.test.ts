@@ -73,7 +73,7 @@ describe('logTrackedMeal', () => {
     });
   });
 
-  it('logs a single food on its own, linked to its food when it has one', async () => {
+  it('logs a single food on its own, with no meal name, linked to its food when it has one', async () => {
     await logTrackedMeal({
       ingredients: [rice],
       date,
@@ -92,7 +92,7 @@ describe('logTrackedMeal', () => {
     expect(food.imageUrl).toBeUndefined();
     expect(mealType).toBe('dinner');
     expect(grams).toBe(150);
-    expect(options).toEqual(expect.objectContaining({ consumedTime }));
+    expect(options).toEqual({ consumedTime });
   });
 });
 

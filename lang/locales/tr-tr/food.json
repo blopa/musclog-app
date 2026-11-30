@@ -766,6 +766,12 @@
       "photoCount_many": "{{count}} / {{max}} fotoğraf",
       "reviewPhotos_few": "{{count}} fotoğrafı gözden geçir",
       "reviewPhotos_many": "{{count}} fotoğrafı gözden geçir"
+    },
+    "estimateReview": {
+      "logFood": "Besini kaydet",
+      "fromDatabase": "Besin veritabanından",
+      "newFood": "Yeni besin",
+      "logged": "Besin kaydedildi"
     }
   }
 }

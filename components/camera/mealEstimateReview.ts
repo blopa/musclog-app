@@ -20,12 +20,18 @@ export function mealEstimateReview(
     return null;
   }
 
+  const typed = name?.trim();
+  const single = ingredients.length === 1 ? ingredients[0] : undefined;
+  const foods = single && typed && !single.foodId ? [{ ...single, name: typed }] : ingredients;
+
   return {
     meal: {
-      ...trackedMealTotals(ingredients),
-      name: name?.trim() || result.meals[0]?.mealName || result.meals[0]?.mealType || fallback,
+      ...trackedMealTotals(foods),
+      name: single
+        ? foods[0].name
+        : typed || result.meals[0]?.mealName || result.meals[0]?.mealType || fallback,
       type: fallback,
     },
-    ingredients,
+    ingredients: foods,
   };
 }

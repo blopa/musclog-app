@@ -9,6 +9,7 @@ import { FilterTabs } from '@/components/FilterTabs';
 import { ServingSizeSelector } from '@/components/ServingSizeSelector';
 import { Button } from '@/components/theme/Button';
 import { useSettings } from '@/hooks/useSettings';
+import { useStoredFoodName } from '@/hooks/useStoredFoodName';
 import { useTheme } from '@/hooks/useTheme';
 import { localCalendarDayDate } from '@/utils/calendarDate';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
@@ -28,6 +29,7 @@ type Ingredient = {
   carbs: number;
   fat: number;
   grams: number;
+  foodId?: string;
 };
 
 type LogMealModalProps = {
@@ -150,6 +152,16 @@ export function LogMealModal({
     [ingredients, portionScale]
   );
 
+  const singleFood = ingredients?.length === 1 ? ingredients[0] : undefined;
+  const storedFoodName = useStoredFoodName(singleFood?.foodId);
+  const heading = singleFood ? t('food.estimateReview.logFood') : t('meals.logMeal');
+  let cardCategory = meal.type;
+  if (singleFood) {
+    cardCategory = singleFood.foodId
+      ? t('food.estimateReview.fromDatabase')
+      : t('food.estimateReview.newFood');
+  }
+
   const handlePortionGramsChange = useCallback((g: number) => {
     setPortionGrams(clampPortionGrams(g));
   }, []);
@@ -175,7 +187,7 @@ export function LogMealModal({
 
   const footer = (
     <Button
-      label={t('meals.logMeal')}
+      label={heading}
       variant="gradientCta"
       size="md"
       width="full"
@@ -190,7 +202,7 @@ export function LogMealModal({
     <FullScreenModal
       visible={visible}
       onClose={onClose}
-      title={t('meals.logMeal')}
+      title={heading}
       footer={footer}
       scrollable
       closable={!isLogging}
@@ -198,8 +210,8 @@ export function LogMealModal({
       <View className="mb-6 mt-6 gap-6 px-4">
         <FoodNutritionSectionCard
           food={{
-            name: meal.name,
-            category: meal.type,
+            name: singleFood ? (storedFoodName ?? singleFood.name) : meal.name,
+            category: cardCategory,
             calories: scaledMeal.calories,
             protein: scaledMeal.protein,
             carbs: scaledMeal.carbs,
@@ -212,7 +224,7 @@ export function LogMealModal({
           servingBasis="per_serving"
           isLoadingDetails={false}
           intuitiveMode={intuitiveEatingMode}
-          ingredients={scaledIngredients}
+          ingredients={singleFood ? undefined : scaledIngredients}
         />
 
         <AiOutputNotice kind="estimate" />

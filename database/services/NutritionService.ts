@@ -13,7 +13,7 @@ import Food from '@/database/models/Food';
 import { KEEP_MEAL_TYPES, type MealTypeTarget } from '@/database/models/mealTypeTarget';
 import NutritionLog, { MealType } from '@/database/models/NutritionLog';
 import { getNutritionDayCoverage, loggedOrFastedDayKeys } from '@/database/nutritionDayCoverage';
-import { fetchMapByIds } from '@/database/queryByIds';
+import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
 import { MealService } from '@/database/services/MealService';
 import i18n from '@/lang/lang';
 import {
@@ -1261,6 +1261,21 @@ export class NutritionService {
     publishNutritionChanges('NutritionService.logCustomMeal', { updated: [log] });
 
     return log;
+  }
+
+  static async getMostRecentlyLoggedFoodId(
+    foodIds: readonly string[]
+  ): Promise<string | undefined> {
+    const logs = await fetchByIds<NutritionLog>(
+      'nutrition_logs',
+      'food_id',
+      foodIds,
+      Q.where('deleted_at', Q.eq(null)),
+      Q.sortBy('date', Q.desc),
+      Q.take(1)
+    );
+
+    return [...logs].sort((a, b) => b.date - a.date)[0]?.foodId;
   }
 
   static async normalizeAiMealIngredients<

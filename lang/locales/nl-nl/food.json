@@ -766,6 +766,12 @@
       "photoCount_many": "{{count}} van {{max}} foto's",
       "reviewPhotos_few": "{{count}} foto's controleren",
       "reviewPhotos_many": "{{count}} foto's controleren"
+    },
+    "estimateReview": {
+      "logFood": "Item bijhouden",
+      "fromDatabase": "Uit je voedingsdatabase",
+      "newFood": "Nieuw item",
+      "logged": "Item toegevoegd"
     }
   }
 }

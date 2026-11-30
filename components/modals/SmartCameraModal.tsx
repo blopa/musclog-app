@@ -486,9 +486,13 @@ export default function SmartCameraModal({
   }, []);
 
   const handleLogMeal = async (data: LogMealData) => {
+    const isSingleFood = meal.review?.ingredients.length === 1;
     try {
       await meal.logReview(data);
-      showSnackbar('success', t('food.aiCamera.mealLoggedSuccess'));
+      showSnackbar(
+        'success',
+        isSingleFood ? t('food.estimateReview.logged') : t('food.aiCamera.mealLoggedSuccess')
+      );
       triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG);
       onClose();
     } catch (error) {

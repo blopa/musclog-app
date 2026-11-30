@@ -15,11 +15,24 @@ jest.mock('@/utils/coachAI', () => ({ reportAiError: jest.fn() }));
 jest.mock('@/database/services/NutritionService', () => ({
   NutritionService: {
     normalizeAiMealIngredients: jest.fn(async (ingredients: unknown[]) => ingredients),
+    getMostRecentlyLoggedFoodId: jest.fn(),
   },
 }));
 
 const mockSearchFoodsByTerms = FoodService.searchFoodsByTerms as jest.Mock;
 const mockNormalize = NutritionService.normalizeAiMealIngredients as jest.Mock;
+const mockLastLogged = NutritionService.getMostRecentlyLoggedFoodId as jest.Mock;
+
+const food = (id: string, name: string) => ({
+  id,
+  name,
+  calories: 130,
+  protein: 3,
+  carbs: 28,
+  fat: 0.3,
+  fiber: 0,
+  nutritionBasis: 'per_100g',
+});
 
 describe('coachMealFoods batched lookup', () => {
   beforeEach(() => {
@@ -66,5 +79,55 @@ describe('coachMealFoods batched lookup', () => {
     expect(res.matched.map((item) => item.foodId)).toEqual(['f-chicken', 'f-oil']);
     expect(res.unmatched).toEqual([{ name: 'Chicken thigh', grams: 100 }]);
     expect(reportAiError).not.toHaveBeenCalled();
+  });
+});
+
+describe('matchIngredientsToOwnFoods with several equally good foods', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockNormalize.mockImplementation(async (stubs: unknown[]) => stubs);
+  });
+
+  const rice = [{ name: 'Basmati rice', grams: 92 }];
+
+  it('takes the one logged last when they share the name', async () => {
+    mockSearchFoodsByTerms.mockResolvedValue([
+      food('older', 'Basmati rice'),
+      food('recent', 'Rice, basmati'),
+    ]);
+    mockLastLogged.mockResolvedValue('recent');
+
+    const res = await matchIngredientsToOwnFoods(rice);
+
+    expect(mockLastLogged).toHaveBeenCalledWith(['older', 'recent']);
+    expect(res.matched.map((item) => item.foodId)).toEqual(['recent']);
+    expect(res.unmatched).toEqual([]);
+  });
+
+  it('leaves them unmatched when none of them was ever logged', async () => {
+    mockSearchFoodsByTerms.mockResolvedValue([
+      food('a', 'Basmati rice'),
+      food('b', 'Basmati rice'),
+    ]);
+    mockLastLogged.mockResolvedValue(undefined);
+
+    const res = await matchIngredientsToOwnFoods(rice);
+
+    expect(res.matched).toEqual([]);
+    expect(res.unmatched).toEqual(rice);
+    expect(reportAiError).not.toHaveBeenCalled();
+  });
+
+  it('does not let history choose between differently named foods', async () => {
+    mockSearchFoodsByTerms.mockResolvedValue([
+      food('a', 'Basmati rice pudding'),
+      food('b', 'Basmati rice salad'),
+    ]);
+    mockLastLogged.mockResolvedValue('a');
+
+    const res = await matchIngredientsToOwnFoods(rice);
+
+    expect(mockLastLogged).not.toHaveBeenCalled();
+    expect(res.matched).toEqual([]);
   });
 });

@@ -52,7 +52,7 @@ export async function logTrackedMeal(params: {
       date,
       mealType,
       food.grams,
-      { loggedMealName: mealName, consumedTime }
+      { consumedTime }
     );
     return;
   }

@@ -766,6 +766,12 @@
       "discardMessage": "Zdjęcia i notatki zostaną utracone.",
       "discard": "Odrzuć",
       "keepEditing": "Edytuj dalej"
+    },
+    "estimateReview": {
+      "logFood": "Zapisz produkt",
+      "fromDatabase": "Z Twojej bazy produktów",
+      "newFood": "Nowy produkt",
+      "logged": "Produkt zapisany"
     }
   }
 }
