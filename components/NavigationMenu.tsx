@@ -1,15 +1,14 @@
 import * as Haptics from 'expo-haptics';
 import { usePathname, useRouter } from 'expo-router';
-import { Camera, Home } from 'lucide-react-native';
+import { Home } from 'lucide-react-native';
 import { memo, type ReactNode, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, Text, View } from 'react-native';
 
 import { useHasCamera } from '@/components/CameraView';
 import { CoachUnreadBadgeIcon } from '@/components/CoachUnreadBadgeIcon';
-import { CenterNavButton } from '@/components/navigation/CenterNavButton';
+import { CenterNavControl } from '@/components/navigation/CenterNavControl';
 import { HOME_ROUTE, isHomePath, NAV_DESTINATIONS } from '@/components/navigation/navDestinations';
-import { VoiceNavButton } from '@/components/navigation/VoiceNavButton';
 import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 import type { NavItemKey } from '@/constants/settings';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
@@ -74,24 +73,6 @@ function NavSlotButton({
   );
 }
 
-type CameraNavButtonProps = {
-  active: boolean;
-  onPress: () => void;
-};
-
-function CameraNavButton({ active, onPress }: CameraNavButtonProps) {
-  const { t } = useTranslation();
-
-  return (
-    <CenterNavButton
-      icon={Camera}
-      accessibilityLabel={t('common.a11y.openCamera')}
-      active={active}
-      onPress={onPress}
-    />
-  );
-}
-
 type NavSlotConfig = {
   activePath?: string;
   alsoActiveFor?: string;
@@ -124,10 +105,9 @@ export const NavigationMenu = memo(function NavigationMenu({
   const { 1: navSlot1, 2: navSlot2, 3: navSlot3 } = rawSlots;
   const hasCamera = useHasCamera();
   const { navCenterAction } = useSettings();
-  const centerAction = resolveNavCenterAction(navCenterAction, {
-    voiceAvailable: canOfferVoiceInput(Platform),
-    hasCamera,
-  });
+  const voiceAvailable = canOfferVoiceInput(Platform);
+  const centerAction = resolveNavCenterAction(navCenterAction, { voiceAvailable, hasCamera });
+  const canSwitchCenterAction = voiceAvailable && hasCamera;
   const insets = useAppSafeAreaInsets();
 
   const isPathActive = useCallback(
@@ -238,10 +218,16 @@ export const NavigationMenu = memo(function NavigationMenu({
 
         {renderNavSlot(navSlot1)}
 
-        {centerAction === 'camera' ? (
-          <CameraNavButton active={cameraFabActive} onPress={onCameraPress} />
+        {centerAction ? (
+          <CenterNavControl
+            mode={centerAction}
+            canRecord={voiceAvailable}
+            canSwitch={canSwitchCenterAction}
+            cameraActive={cameraFabActive}
+            onCameraPress={onCameraPress}
+            frameHeight={frameHeight}
+          />
         ) : null}
-        {centerAction === 'voice' ? <VoiceNavButton frameHeight={frameHeight} /> : null}
 
         {renderNavSlot(navSlot2)}
 

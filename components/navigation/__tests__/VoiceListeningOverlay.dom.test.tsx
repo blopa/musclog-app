@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 
 import { VoiceListeningOverlay } from '@/components/navigation/VoiceListeningOverlay';
 import { VoiceWaveform } from '@/components/navigation/VoiceWaveform';
+import { NO_CENTER_DRAG } from '@/utils/centerButtonGesture';
 import { VOICE_CAPTION_MAX_CHARS, voiceCaption } from '@/utils/voiceInput';
 import { createVoiceLevelMeter, WAVEFORM_TICK_MS } from '@/utils/voiceLevel';
 
@@ -32,11 +33,10 @@ jest.mock('react-i18next', () => ({
 
 const baseProps = {
   level: createVoiceLevelMeter(),
-  frameHeight: 800,
-  bottomOffset: 0,
   buttonTop: 100,
+  canSwitchToCamera: false,
   locked: false,
-  drag: { lock: 0, cancel: 0, action: null },
+  drag: NO_CENTER_DRAG,
   onCancel: jest.fn(),
 };
 
@@ -67,6 +67,20 @@ describe('VoiceListeningOverlay', () => {
     expect(screen.getByText('voiceInput.overlay.slideUpToLock')).toBeTruthy();
     expect(screen.getByText('voiceInput.overlay.slideDownToCancel')).toBeTruthy();
     expect(screen.queryByLabelText('common.cancel')).toBeNull();
+  });
+
+  it('says a sideways swipe makes it the camera only where it can', () => {
+    const { rerender } = render(
+      <VoiceListeningOverlay {...baseProps} phase="listening" liveText="" />
+    );
+
+    expect(screen.queryByText('voiceInput.overlay.swipeSideToCamera')).toBeNull();
+
+    rerender(
+      <VoiceListeningOverlay {...baseProps} phase="listening" liveText="" canSwitchToCamera />
+    );
+
+    expect(screen.getByText('voiceInput.overlay.swipeSideToCamera')).toBeTruthy();
   });
 
   it('offers a cancel button once locked', () => {

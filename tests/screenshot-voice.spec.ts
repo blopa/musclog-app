@@ -32,6 +32,11 @@ const FAKE_API_KEY = 'sk-screenshots-not-a-real-key';
 const PARTWAY_UP = 56;
 const PARTWAY_DOWN = 22;
 const PAST_LOCK = 110;
+const PARTWAY_RECORD = 40;
+const PAST_RECORD = 70;
+const PARTWAY_SIDE = 44;
+const PAST_SWITCH = 90;
+const PAST_CANCEL = 50;
 
 const LONG_DICTATION =
   'Note for next week: move leg day to Thursday, add two sets of hamstring curls, keep the ' +
@@ -100,8 +105,9 @@ test.describe('Voice command screenshots', () => {
     // --- A hold --------------------------------------------------------------------------------
     // The first hold in a browser asks before the browser hears anything.
     await press();
-    await visibleText(voice.failure.browserNotice.title);
+    await page.waitForTimeout(400);
     await page.mouse.up();
+    await visibleText(voice.failure.browserNotice.title);
     await shot('04-browser-notice');
     await tap(voice.allow);
     await visibleText(voice.holdHint);
@@ -151,8 +157,9 @@ test.describe('Voice command screenshots', () => {
     await openHome();
     await page.evaluate(() => window.__fakeSpeech.setPermission('denied'));
     await press();
-    await visibleText(voice.failure.permission.title);
+    await page.waitForTimeout(400);
     await page.mouse.up();
+    await visibleText(voice.failure.permission.title);
     await shot('15-failure-microphone-off');
 
     const recognizerFailures = [
@@ -165,10 +172,111 @@ test.describe('Voice command screenshots', () => {
       await startHold();
       await page.waitForTimeout(600);
       await page.evaluate((error) => window.__fakeSpeech.fail(error), code);
-      await visibleText(title);
+      await page.waitForTimeout(400);
       await page.mouse.up();
+      await visibleText(title);
       await shot(name);
     }
+  });
+
+  test('Capture the swipes that switch the button and hold the camera', async ({
+    page,
+  }, testInfo) => {
+    await installFakeCamera(page);
+    const session = await startSession(page, testInfo);
+    const { shot, instantShot, visibleText, tap, openHome, pressCamera, startHold } = session;
+    const slide = (x: number, y: number) => page.mouse.move(x, y, { steps: 8 });
+    const cameraScreen = page
+      .getByText(
+        new RegExp(
+          `^(${foodCopy.food.aiCamera.barcodeTitle}|${foodCopy.food.aiCamera.mealTitle}|${foodCopy.food.aiCamera.labelTitle})$`
+        )
+      )
+      .locator('visible=true');
+    const openCameraHome = async () => {
+      await navigateTo(page, APP_URL);
+      await cameraButton(page).first().waitFor({ timeout: 30000 });
+    };
+    const holdCamera = async () => {
+      const point = await pressCamera();
+      await visibleText(voice.holdMenu.releaseForCamera);
+
+      return point;
+    };
+
+    await turnOffDemoAi(session);
+    await openCameraHome();
+    await holdCamera();
+    await instantShot('43-camera-hold-menu', 600);
+    await page.mouse.up();
+    await cameraScreen.first().waitFor({ timeout: 30000 });
+    await shot('44-camera-opened-after-hold');
+
+    await openCameraHome();
+    await pressCamera();
+    await page.mouse.up();
+    await cameraScreen.first().waitFor({ timeout: 30000 });
+
+    await openCameraHome();
+    let origin = await holdCamera();
+    await slide(origin.x, origin.y - PARTWAY_RECORD);
+    await instantShot('45-camera-swipe-up', 500);
+    await slide(origin.x - PARTWAY_SIDE, origin.y);
+    await instantShot('46-camera-swipe-sideways', 500);
+    await slide(origin.x, origin.y + PAST_CANCEL);
+    await page.mouse.up();
+    await page.waitForTimeout(1000);
+    await expect(page.getByText(voice.holdMenu.releaseForCamera)).toHaveCount(0);
+    await expect(cameraScreen).toHaveCount(0);
+
+    // The first recording in a browser asks first.
+    origin = await holdCamera();
+    await slide(origin.x, origin.y - PAST_RECORD);
+    await page.mouse.up();
+    await visibleText(voice.failure.browserNotice.title);
+    await tap(voice.allow);
+    await visibleText(voice.holdHintCamera);
+
+    await openCameraHome();
+    origin = await holdCamera();
+    await slide(origin.x, origin.y - PAST_RECORD);
+    await visibleText(voice.listening);
+    await instantShot('47-camera-recording-held', 900);
+    await page.evaluate(() => window.__fakeSpeech.say('Same breakfast as yesterday', true));
+    await page.mouse.up();
+    await visibleText(voice.resultTitle);
+
+    await openCameraHome();
+    origin = await holdCamera();
+    await page.mouse.move(origin.x, origin.y - PAST_RECORD);
+    await page.mouse.up();
+    await visibleText(voice.overlay.lockedHint);
+    await instantShot('48-camera-recording-after-flick', 600);
+    await page.getByRole('button', { name: commonCopy.common.cancel, exact: true }).last().click();
+    await expect(page.getByText(voice.overlay.lockedHint)).toHaveCount(0);
+
+    origin = await holdCamera();
+    await slide(origin.x + PAST_SWITCH, origin.y);
+    await visibleText(voice.switched.voice);
+    await page.mouse.up();
+    await instantShot('49-switched-to-microphone', 400);
+    await expect(cameraScreen).toHaveCount(0);
+
+    await openHome();
+    origin = await startHold();
+    await slide(origin.x - PARTWAY_SIDE, origin.y);
+    await instantShot('50-microphone-swipe-to-camera', 500);
+    await slide(origin.x - PAST_SWITCH, origin.y);
+    await visibleText(voice.switched.camera);
+    await page.mouse.up();
+    await instantShot('51-switched-to-camera', 400);
+    await expect(cameraButton(page).locator('visible=true').last()).toBeVisible();
+    await expect(page.getByText(voice.listening)).toHaveCount(0);
+
+    // The choice is stored, not only drawn.
+    await page.waitForTimeout(2000);
+    await openCameraHome();
+    await expect(microphone(page).locator('visible=true')).toHaveCount(0);
   });
 
   test('Capture the Voice tools and what each command opens', async ({ page }, testInfo) => {
@@ -182,8 +290,9 @@ test.describe('Voice command screenshots', () => {
     await chooseMicrophone(session);
     await openHome();
     await press();
-    await visibleText(voice.failure.browserNotice.title);
+    await page.waitForTimeout(400);
     await page.mouse.up();
+    await visibleText(voice.failure.browserNotice.title);
     await tap(voice.allow);
     await visibleText(voice.holdHint);
 
@@ -381,10 +490,14 @@ async function startSession(page: Page, testInfo: TestInfo) {
       .first()
       .waitFor({ timeout: 30000 });
   };
-  const press = async () => {
-    const box = await microphone(page).locator('visible=true').last().boundingBox();
+  const pressButton = async (button: ReturnType<typeof microphone>) => {
+    if ((await button.locator('visible=true').count()) === 0) {
+      throw new Error('The center button is not on screen');
+    }
+
+    const box = await button.locator('visible=true').last().boundingBox();
     if (!box) {
-      throw new Error('The microphone button is not on screen');
+      throw new Error('The center button is not on screen');
     }
 
     const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
@@ -393,6 +506,8 @@ async function startSession(page: Page, testInfo: TestInfo) {
 
     return point;
   };
+  const press = () => pressButton(microphone(page));
+  const pressCamera = () => pressButton(cameraButton(page));
   const startHold = async () => {
     const point = await press();
     await visibleText(voice.listening);
@@ -405,6 +520,7 @@ async function startSession(page: Page, testInfo: TestInfo) {
     page,
     visibleText,
     press,
+    pressCamera,
     startHold,
     shot: (name: string, waitTime = 1200) => capture(page, file(name), waitTime),
     instantShot: async (name: string, waitTime = 300) => {
@@ -453,6 +569,10 @@ async function chooseMicrophone({ page, tap }: Session) {
   await clickTopmost(voiceOption);
   // LokiJS autosaves every 500ms; leaving earlier discards the choice.
   await page.waitForTimeout(2000);
+}
+
+function cameraButton(page: Page) {
+  return page.getByRole('button', { name: commonCopy.common.a11y.openCamera, exact: true });
 }
 
 function microphone(page: Page) {

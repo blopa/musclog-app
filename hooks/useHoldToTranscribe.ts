@@ -32,12 +32,17 @@ export type HoldToTranscribe = {
 
 export type HoldToTranscribeOptions = {
   onText?: (text: string) => boolean;
+  /** The button is the camera, so how to record is a swipe up from it. */
+  viaCamera?: boolean;
 };
 
 export function useHoldToTranscribe(options?: HoldToTranscribeOptions): HoldToTranscribe {
   const { t, i18n } = useTranslation();
   const { showSnackbar } = useSnackbar();
   const locale = i18n.resolvedLanguage ?? i18n.language;
+  const viaCamera = options?.viaCamera ?? false;
+  const holdHintKey = viaCamera ? 'voiceInput.holdHintCamera' : 'voiceInput.holdHint';
+  const downloadDoneKey = viaCamera ? 'voiceInput.downloadDoneCamera' : 'voiceInput.downloadDone';
 
   const [phase, setPhase] = useState<HoldToTranscribePhase>('idle');
   const [liveText, setLiveText] = useState('');
@@ -57,7 +62,7 @@ export function useHoldToTranscribe(options?: HoldToTranscribeOptions): HoldToTr
       setLiveText('');
       setLocked(false);
       if (result.kind === 'tooShort') {
-        showSnackbar('success', t('voiceInput.holdHint'));
+        showSnackbar('success', t(holdHintKey));
         return;
       }
 
@@ -66,7 +71,7 @@ export function useHoldToTranscribe(options?: HoldToTranscribeOptions): HoldToTr
         setOutcome(result);
       }
     },
-    [showSnackbar, t]
+    [holdHintKey, showSnackbar, t]
   );
 
   const sessionHost = useMemo<RecognitionHost>(
@@ -108,19 +113,19 @@ export function useHoldToTranscribe(options?: HoldToTranscribeOptions): HoldToTr
     setOutcome(null);
     const status = await triggerLanguageDownload(locale, t('voiceInput.downloadFailed'));
     if (status === 'download_success') {
-      showSnackbar('success', t('voiceInput.downloadDone'));
+      showSnackbar('success', t(downloadDoneKey));
     } else if (status === 'download_scheduled') {
       showSnackbar('success', t('voiceInput.downloadScheduled'));
     }
     // 'opened_dialog' (Android 13): the system's own dialog tells the person what happens.
-  }, [locale, showSnackbar, t]);
+  }, [downloadDoneKey, locale, showSnackbar, t]);
 
   const allowBrowserRecognition = useCallback(async () => {
     setOutcome(null);
     if (await acceptBrowserSpeechRecognition()) {
-      showSnackbar('success', t('voiceInput.holdHint'));
+      showSnackbar('success', t(holdHintKey));
     }
-  }, [showSnackbar, t]);
+  }, [holdHintKey, showSnackbar, t]);
 
   return {
     phase,

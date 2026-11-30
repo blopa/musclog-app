@@ -279,6 +279,10 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/NavigationMenu.tsx': {
     unaudited: 'the bottom tab bar, not a modal; audited on every screen that shows it',
   },
+  'components/navigation/CenterHoldMenu.tsx': {
+    unaudited:
+      'shown only while the center button is held; captured by tests/screenshot-voice.spec.ts',
+  },
   'components/WorkoutDetailsMenu.tsx': {
     unaudited: 'not scripted yet: Workouts → a workout card’s menu',
   },

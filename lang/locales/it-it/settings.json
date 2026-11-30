@@ -487,11 +487,11 @@
       "centerButton": {
         "label": "Pulsante centrale",
         "popupTitle": "Pulsante centrale",
-        "popupSubtitle": "Scegli cosa fa il grande pulsante al centro della barra.",
+        "popupSubtitle": "Scegli cosa fa il grande pulsante al centro della barra. Puoi anche cambiarlo tenendolo premuto e scorrendo di lato.",
         "options": {
           "camera": {
             "label": "Fotocamera",
-            "description": "Apre la fotocamera intelligente per codici a barre, etichette e foto dei pasti."
+            "description": "Apre la fotocamera intelligente per codici a barre, etichette e foto dei pasti. Tienilo premuto e scorri in alto per parlare."
           },
           "voice": {
             "label": "Voce in testo",

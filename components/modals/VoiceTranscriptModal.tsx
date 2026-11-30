@@ -8,6 +8,7 @@ import type { VoiceFailure } from '@/utils/voiceInput';
 
 type VoiceTranscriptModalProps = {
   outcome: HoldToTranscribeOutcome | null;
+  viaCamera?: boolean;
   onClose: () => void;
   onDownloadLanguage: () => void;
   onAllowBrowser: () => void;
@@ -57,7 +58,16 @@ const WEB_FAILURE_COPY: Partial<Record<VoiceFailure, { titleKey: string; message
 
 const LANGUAGE_MISSING_ANDROID_MESSAGE_KEY = 'voiceInput.failure.languageMissing.messageAndroid';
 
-function failureCopy(failure: VoiceFailure): { titleKey: string; messageKey: string } {
+const NOTHING_HEARD_CAMERA_MESSAGE_KEY = 'voiceInput.failure.nothingHeard.messageCamera';
+
+function failureCopy(
+  failure: VoiceFailure,
+  viaCamera: boolean
+): { titleKey: string; messageKey: string } {
+  if (failure === 'nothingHeard' && viaCamera) {
+    return { ...FAILURE_COPY[failure], messageKey: NOTHING_HEARD_CAMERA_MESSAGE_KEY };
+  }
+
   if (Platform.OS === 'web') {
     return WEB_FAILURE_COPY[failure] ?? FAILURE_COPY[failure];
   }
@@ -71,6 +81,7 @@ function failureCopy(failure: VoiceFailure): { titleKey: string; messageKey: str
 
 export function VoiceTranscriptModal({
   outcome,
+  viaCamera = false,
   onClose,
   onDownloadLanguage,
   onAllowBrowser,
@@ -82,7 +93,7 @@ export function VoiceTranscriptModal({
   if (outcome?.kind === 'text') {
     title = t('voiceInput.resultTitle');
   } else if (failure) {
-    title = t(failureCopy(failure).titleKey);
+    title = t(failureCopy(failure, viaCamera).titleKey);
   }
 
   const footer = (
@@ -161,7 +172,9 @@ export function VoiceTranscriptModal({
         </Text>
       ) : null}
       {failure ? (
-        <Text className="text-base text-text-primary">{t(failureCopy(failure).messageKey)}</Text>
+        <Text className="text-base text-text-primary">
+          {t(failureCopy(failure, viaCamera).messageKey)}
+        </Text>
       ) : null}
     </CenteredModal>
   );

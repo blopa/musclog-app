@@ -483,11 +483,11 @@
       "centerButton": {
         "label": "Center button",
         "popupTitle": "Center button",
-        "popupSubtitle": "Choose what the big button in the middle of the bar does.",
+        "popupSubtitle": "Choose what the big button in the middle of the bar does. You can also switch by holding it and swiping sideways.",
         "options": {
           "camera": {
             "label": "Camera",
-            "description": "Opens the smart camera for barcodes, labels and meal photos."
+            "description": "Opens the smart camera for barcodes, labels and meal photos. Hold it and swipe up to speak."
           },
           "voice": {
             "label": "Voice to text",

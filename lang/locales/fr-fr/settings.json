@@ -487,11 +487,11 @@
       "centerButton": {
         "label": "Bouton central",
         "popupTitle": "Bouton central",
-        "popupSubtitle": "Choisis ce que fait le gros bouton au milieu de la barre.",
+        "popupSubtitle": "Choisis ce que fait le gros bouton au milieu de la barre. Tu peux aussi changer en le maintenant et en balayant sur le côté.",
         "options": {
           "camera": {
             "label": "Caméra",
-            "description": "Ouvre la caméra intelligente pour les codes-barres, les étiquettes et les photos de repas."
+            "description": "Ouvre la caméra intelligente pour les codes-barres, les étiquettes et les photos de repas. Maintiens-le et balaie vers le haut pour parler."
           },
           "voice": {
             "label": "Voix vers texte",

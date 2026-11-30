@@ -23,32 +23,7 @@ export const MIN_VOICE_HOLD_MS = 400;
 
 export const VOICE_FINISH_TIMEOUT_MS = 6000;
 
-export const VOICE_LOCK_DISTANCE = 80;
-
-export const VOICE_CANCEL_DISTANCE = 36;
-
 export const MAX_LOCKED_SILENT_RESTARTS = 3;
-
-export type VoiceDrag = { lock: number; cancel: number; action: 'lock' | 'cancel' | null };
-
-export const NO_VOICE_DRAG: VoiceDrag = { lock: 0, cancel: 0, action: null };
-
-const dragProgress = (distance: number, full: number) =>
-  Math.floor(Math.min(Math.max(distance / full, 0), 1) * 10) / 10;
-
-export function voiceDrag(dy: number): VoiceDrag {
-  const lock = dragProgress(-dy, VOICE_LOCK_DISTANCE);
-  const cancel = dragProgress(dy, VOICE_CANCEL_DISTANCE);
-  let action: VoiceDrag['action'] = null;
-
-  if (lock === 1) {
-    action = 'lock';
-  } else if (cancel === 1) {
-    action = 'cancel';
-  }
-
-  return { lock, cancel, action };
-}
 
 export type SpeechPlatform = { OS: string; Version: string | number };
 

@@ -2,29 +2,38 @@
 title: 'You can now talk to Musclog to get things done'
 date: '2026-11-29'
 category: 'product-updates'
-description: 'Hold the microphone and ask Musclog to log a meal, find a food, open a workout or take a note. Here is how voice commands work, and why I ended up building a small model to choose the right action.'
+description: 'Hold the center button and ask Musclog to log a meal, find a food, open a workout or take a note. Here is how voice commands work, and why I ended up building a small model to choose the right action.'
 tags: ['Musclog', 'Voice', 'On-device AI', 'Machine Learning', 'Privacy', 'Open Source']
 ---
 
 Sometimes I know exactly what I want to put in Musclog, but getting there means finding the right screen, tapping through a form and typing it all out. That feels especially silly when the thing I want to record is a sentence: “I had two eggs and toast for breakfast.”
 
-Musclog can now turn sentences like that into actions. Hold the microphone, say what you want, and let go. The app opens the right place with the details it understood, ready for you to check.
+Musclog can now turn sentences like that into actions. Hold the big button in the middle of the navigation bar (swipe up first if it is showing the camera), say what you want, and let go. The app opens the right place with the details it understood, ready for you to check.
 
 ![Musclog listening to a voice command, with the recognized words above the microphone](/images/blog/2026/11/voice-listening.webp)
 
 It sounds simple, but getting the app to choose the right action turned out to be a much more interesting problem than I expected. I ended up making a small model just for that decision. First, here's what you can do with it.
 
-## Turn on the microphone
+## One button for the camera and your voice
 
-Go to **Settings → Appearance and home → Navigation bar → Center button** and choose **Voice to text**. The big button in the middle of the navigation bar becomes a microphone. Hold it while you speak and release it when you're done.
+The big button in the middle of the navigation bar starts out as the camera, and you don't have to give that up to use your voice. A tap opens the camera as usual. Hold it, and the screen shows what you can do from there:
+
+- **Swipe up** to speak. Keep holding and let go when you're done, or flick up and let go to keep talking hands-free.
+- **Swipe left or right** to turn the button into a microphone.
+- **Swipe down** to cancel.
+- **Let go** without swiping to open the camera.
+
+![Holding the camera button shows swipe up to speak, swipe sideways to switch to the microphone and swipe down to cancel](/images/blog/2026/11/voice-camera-hold.webp)
+
+If you talk more than you take photos, keep it as a microphone. Then you only hold it, speak and let go, and a swipe to either side brings the camera back. You can also choose **Camera** or **Voice to text** under **Settings → Appearance and home → Navigation bar → Center button**.
 
 ![The Center button setting offers Camera or Voice to text](/images/blog/2026/11/voice-picker.webp)
 
-You can also slide your finger up to lock the microphone and keep talking hands-free, then tap the send button. Slide down to cancel. You will see the words as they are recognized, so you can tell if your phone heard something unexpected.
+Once Musclog is listening, you can slide your finger up to lock the microphone and keep talking hands-free, then tap the send button. Slide down to cancel. You will see the words as they are recognized, so you can tell if your phone heard something unexpected.
 
 Letting go has to finish your sentence, not cut it off. Getting that right on Android meant changing the speech library, which I explain in [how I patched expo-speech-recognition](/blog/2026/11/patching-expo-speech-recognition-so-letting-go-keeps-your-words).
 
-Voice recognition is available on iOS, Android 13 and newer, and web browsers that support speech recognition. On a phone, you may need to download the language or enable its dictation first. Set up an AI provider to turn the text into an action; without one, the recognized text opens in a window instead.
+Voice recognition is available on iOS, Android 13 and newer, and web browsers that support speech recognition. Where it isn't, the camera button just opens the camera. On a phone, you may need to download the language or enable its dictation first. Set up an AI provider to turn the text into an action; without one, the recognized text opens in a window instead.
 
 ## Things you can say
 

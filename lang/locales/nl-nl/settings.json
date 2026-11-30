@@ -487,11 +487,11 @@
       "centerButton": {
         "label": "Middelste knop",
         "popupTitle": "Middelste knop",
-        "popupSubtitle": "Kies wat de grote knop in het midden van de balk doet.",
+        "popupSubtitle": "Kies wat de grote knop in het midden van de balk doet. Je kunt ook wisselen door hem ingedrukt te houden en opzij te vegen.",
         "options": {
           "camera": {
             "label": "Camera",
-            "description": "Opent de slimme camera voor barcodes, etiketten en maaltijdfoto's."
+            "description": "Opent de slimme camera voor barcodes, etiketten en maaltijdfoto's. Houd ingedrukt en veeg omhoog om te spreken."
           },
           "voice": {
             "label": "Spraak naar tekst",

@@ -44,11 +44,13 @@ sits on the preview therefore uses fixed tokens (`text.alwaysWhite`, `overlay.al
 `background.scrim*`), never `text.primary`, `background.primary`, `neutralWash` or `ink*`, which flip with
 the palette. A surface that truly must pin a palette wraps in `ThemeScope` from
 `context/ThemeContext.tsx`, which changes the context value and NativeWind variables together; do not
-add a second forced-theme context or hand-pick a parallel set of tokens. The hold-to-talk overlay
-(`VoiceListeningOverlay`) is the same kind of surface: the fixed `background.scrim90` with
+add a second forced-theme context or hand-pick a parallel set of tokens. The held center button's
+overlay (`NavOverlayFrame`: hold-to-talk and the camera's hold menu) is the same kind of surface: the fixed `background.scrim90` with
 `text.alwaysWhite` ink in every theme, with the theme's accent only on the waveform and the
 microphone it leaves lit, plus the lock target once the sliding finger is halfway there (and the
-error color on the cancel hint as it slides down).
+error color on the cancel hint as it slides down), the camera menu's microphone (always accent, as
+the thing swiping up does) and the side target a sideways swipe is taking. Every swipe the button
+takes is written on that overlay: a gesture nobody can see is not offered.
 
 Loggy is the other such surface, in part. His outline, cream, tan, coral, sky and gold are fixed,
 like a photo, but his three greens follow the theme (`constants/loggyTheme.js`: a pink theme draws a

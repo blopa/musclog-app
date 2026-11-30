@@ -206,6 +206,14 @@ describe('useHoldToTranscribe', () => {
     expect(result.current.phase).toBe('idle');
   });
 
+  it('names the swipe up when the button is the camera', async () => {
+    speech.getPermissionsAsync.mockResolvedValue({ granted: false, canAskAgain: true });
+
+    await pressAndStart(renderHook(() => useHoldToTranscribe({ viaCamera: true })));
+
+    expect(mockShowSnackbar).toHaveBeenCalledWith('success', 'voiceInput.holdHintCamera');
+  });
+
   it('reports a refused permission', async () => {
     speech.getPermissionsAsync.mockResolvedValue({ granted: false, canAskAgain: true });
     speech.requestPermissionsAsync.mockResolvedValue({ granted: false, canAskAgain: true });

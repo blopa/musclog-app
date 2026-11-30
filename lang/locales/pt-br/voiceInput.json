@@ -7,13 +7,28 @@
       "slideUpToLock": "Deslize para cima para travar",
       "slideDownToCancel": "Deslize para baixo para cancelar",
       "lockedHint": "Toque em enviar quando terminar",
-      "send": "Enviar o que você disse"
+      "send": "Enviar o que você disse",
+      "swipeSideToCamera": "Deslize para os lados para mudar para a câmera"
+    },
+    "holdMenu": {
+      "releaseForCamera": "Solte para abrir a câmera",
+      "swipeUpToSpeak": "Deslize para cima para falar",
+      "swipeSideToVoice": "Deslize para os lados para mudar para o microfone",
+      "actionRecord": "Gravar o que você diz",
+      "actionSwitchToVoice": "Trocar o botão para o microfone",
+      "actionSwitchToCamera": "Trocar o botão para a câmera"
+    },
+    "switched": {
+      "camera": "O botão central agora é a câmera.",
+      "voice": "O botão central agora é o microfone."
     },
     "holdHint": "Segure o botão do microfone enquanto fala e depois solte.",
+    "holdHintCamera": "Segure o botão da câmera, deslize para cima e fale.",
     "resultTitle": "O que você disse",
     "openSettings": "Abrir configurações",
     "downloadLanguage": "Baixar idioma",
     "downloadDone": "Baixado. Segure o botão do microfone para falar.",
+    "downloadDoneCamera": "Baixado. Segure o botão da câmera e deslize para cima para falar.",
     "downloadScheduled": "O download está na fila e terminará depois, por exemplo no Wi-Fi.",
     "downloadFailed": "Não foi possível baixar o idioma. Tente novamente mais tarde.",
     "failure": {
@@ -37,7 +52,8 @@
       },
       "nothingHeard": {
         "title": "Nenhuma palavra ouvida",
-        "message": "O Musclog não captou nada. Segure o botão, fale e solte."
+        "message": "O Musclog não captou nada. Segure o botão, fale e solte.",
+        "messageCamera": "O Musclog não captou nada. Segure o botão da câmera, deslize para cima, fale e depois solte."
       },
       "failed": {
         "title": "Escuta interrompida",
