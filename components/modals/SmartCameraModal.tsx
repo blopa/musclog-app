@@ -486,7 +486,7 @@ export default function SmartCameraModal({
   }, []);
 
   const handleLogMeal = async (data: LogMealData) => {
-    const isSingleFood = meal.review?.ingredients.length === 1;
+    const isSingleFood = data.ingredients.length === 1;
     try {
       await meal.logReview(data);
       showSnackbar(

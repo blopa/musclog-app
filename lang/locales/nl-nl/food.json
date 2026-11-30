@@ -771,7 +771,17 @@
       "logFood": "Item bijhouden",
       "fromDatabase": "Uit je voedingsdatabase",
       "newFood": "Nieuw item",
-      "logged": "Item toegevoegd"
+      "logged": "Item toegevoegd",
+      "yourFood": "Jouw item",
+      "savedEstimate": "Opgeslagen schatting",
+      "estimate": "Schatting",
+      "change": "Wijzigen",
+      "changeSingle": "Item wijzigen",
+      "changeFood": "{{name}} wijzigen",
+      "chooseFood": "Kies een item",
+      "perServing": "Dit item wordt per portie geteld en kan niet op gewicht worden ingevoerd. Kies een ander.",
+      "noNutrition": "Dit item heeft geen voedingswaarden. Kies een ander.",
+      "replaceFailed": "Dit item kon niet worden gebruikt. Probeer het opnieuw."
     }
   }
 }

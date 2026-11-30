@@ -771,7 +771,17 @@
       "logFood": "Enregistrer l'aliment",
       "fromDatabase": "Issu de ta base d'aliments",
       "newFood": "Nouvel aliment",
-      "logged": "Aliment enregistré"
+      "logged": "Aliment enregistré",
+      "yourFood": "Ton aliment",
+      "savedEstimate": "Estimation enregistrée",
+      "estimate": "Estimation",
+      "change": "Changer",
+      "changeSingle": "Changer d'aliment",
+      "changeFood": "Changer {{name}}",
+      "chooseFood": "Choisis un aliment",
+      "perServing": "Cet aliment est compté par portion et ne peut pas être saisi au poids. Choisis-en un autre.",
+      "noNutrition": "Cet aliment n'a pas de valeurs nutritionnelles. Choisis-en un autre.",
+      "replaceFailed": "Impossible d'utiliser cet aliment. Réessaie."
     }
   }
 }

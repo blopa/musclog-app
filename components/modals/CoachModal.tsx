@@ -1673,11 +1673,11 @@ export function CoachModal({
           meal={mealForLogMealModal}
           ingredients={selectedMealForTracking.ingredients}
           initialMealType={selectedMealForTracking.mealTypeIdentifier}
-          onLogMeal={async ({ date, time, mealType: logMealType, portionGrams }) => {
+          onLogMeal={async ({ date, time, mealType: logMealType, portionGrams, ingredients }) => {
             await markMealAsTracked(
               selectedMealForTracking.messageId,
               selectedMealForTracking.mealIndex,
-              selectedMealForTracking.ingredients,
+              ingredients,
               date,
               logMealType,
               portionGrams,

@@ -137,6 +137,7 @@ jest.mock('@/components/modals/VoiceCommandModal', () => ({
                 time: null,
                 mealType: 'lunch',
                 portionGrams: 150,
+                ingredients: [{ name: 'oats', grams: 120 }],
               })
             }
           >
@@ -588,7 +589,7 @@ describe('VoiceCommandProvider', () => {
     expect(mockLogTrackedMeal).toHaveBeenCalledTimes(1);
     expect(mockLogTrackedMeal).toHaveBeenCalledWith(
       expect.objectContaining({
-        ingredients: REVIEW.ingredients,
+        ingredients: [{ name: 'oats', grams: 120 }],
         mealType: 'lunch',
         portionGrams: 150,
         mealName: 'Oats',

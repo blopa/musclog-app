@@ -771,7 +771,17 @@
       "logFood": "Besini kaydet",
       "fromDatabase": "Besin veritabanından",
       "newFood": "Yeni besin",
-      "logged": "Besin kaydedildi"
+      "logged": "Besin kaydedildi",
+      "yourFood": "Senin besinin",
+      "savedEstimate": "Kayıtlı tahmin",
+      "estimate": "Tahmin",
+      "change": "Değiştir",
+      "changeSingle": "Besini değiştir",
+      "changeFood": "{{name}} öğesini değiştir",
+      "chooseFood": "Bir besin seç",
+      "perServing": "Bu besin porsiyonla sayılıyor, ağırlıkla girilemez. Başka birini seç.",
+      "noNutrition": "Bu besinin besin değeri yok. Başka birini seç.",
+      "replaceFailed": "Bu besin kullanılamadı. Tekrar dene."
     }
   }
 }

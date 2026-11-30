@@ -382,13 +382,13 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
   );
 
   const logMeal = useCallback(
-    async ({ date, time, mealType, portionGrams }: LogMealData) => {
+    async ({ date, time, mealType, portionGrams, ingredients }: LogMealData) => {
       if (state?.kind !== 'mealReview') {
         return;
       }
 
       await logTrackedMeal({
-        ingredients: state.review.ingredients,
+        ingredients,
         date,
         mealType,
         portionGrams,
@@ -398,7 +398,7 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
       mealSavedRef.current = true;
       showSnackbar(
         'success',
-        state.review.ingredients.length === 1
+        ingredients.length === 1
           ? t('food.estimateReview.logged')
           : t('voiceInput.command.mealLogged')
       );

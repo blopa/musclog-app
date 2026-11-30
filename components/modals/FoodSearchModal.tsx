@@ -337,6 +337,7 @@ export function FoodSearchModal({
   const [searchQuery, setSearchQuery] = useState('');
   const [searchSessionIcon, setSearchSessionIcon] = useState<LucideIcon>(pickRandomFoodIcon);
   const [activeFilter, setActiveFilter] = useState('all');
+  const isPickMode = !!onFoodPicked;
   const [selectedFood, setSelectedFood] = useState<FoodItem | null>(null);
   const [selectedMeal, setSelectedMeal] = useState<Meal | null>(null);
   const [isFoodDetailsVisible, setIsFoodDetailsVisible] = useState(false);
@@ -820,18 +821,23 @@ export function FoodSearchModal({
             },
           ]
         : []),
-      {
-        id: 'meals',
-        label: getMealsTabLabel({
-          searchQuery,
-          filteredCount: filteredMealCardsData.length,
-          totalCount: mealsTotalCount,
-          t,
-        }),
-      },
+      ...(isPickMode
+        ? []
+        : [
+            {
+              id: 'meals',
+              label: getMealsTabLabel({
+                searchQuery,
+                filteredCount: filteredMealCardsData.length,
+                totalCount: mealsTotalCount,
+                t,
+              }),
+            },
+          ]),
     ];
   }, [
     t,
+    isPickMode,
     resultsBySource.all.length,
     resultsBySource.api.length,
     resultsBySource.usda.length,
@@ -848,7 +854,7 @@ export function FoodSearchModal({
     }
 
     const update = () => {
-      setActiveFilter(initialTab);
+      setActiveFilter(isPickMode && initialTab === 'meals' ? 'all' : initialTab);
 
       if (initialQuery) {
         setSearchQuery(initialQuery);
@@ -856,7 +862,7 @@ export function FoodSearchModal({
     };
 
     update();
-  }, [initialTab, initialQuery, visible]);
+  }, [initialTab, initialQuery, visible, isPickMode]);
 
   useEffect(() => {
     const syncFilter = () => {
@@ -867,10 +873,14 @@ export function FoodSearchModal({
       if (activeFilter === 'usda' && resultsBySource.usda.length === 0) {
         setActiveFilter('all');
       }
+
+      if (isPickMode && activeFilter === 'meals') {
+        setActiveFilter('all');
+      }
     };
 
     syncFilter();
-  }, [activeFilter, resultsBySource.api.length, resultsBySource.usda.length]);
+  }, [activeFilter, isPickMode, resultsBySource.api.length, resultsBySource.usda.length]);
 
   const handleFoodClick = (food: UnifiedFoodResult) => {
     const foodItem: FoodItem = {
@@ -982,6 +992,7 @@ export function FoodSearchModal({
     },
     recent: recentFoods,
     showYesterday:
+      !isPickMode &&
       !isLoadingYesterday &&
       !hasItemsTrackedForSelectedDate &&
       !!yesterdayMealData &&
@@ -1176,24 +1187,29 @@ export function FoodSearchModal({
     }
   };
 
-  const headerRight = (
-    <Pressable onPress={onCreatePress}>
-      <Text className="text-sm font-semibold text-accent-primary">
-        {t('foodSearch.createFood')}
-      </Text>
-    </Pressable>
-  );
+  const headerRight =
+    isPickMode && !onCreatePress ? undefined : (
+      <Pressable onPress={onCreatePress}>
+        <Text className="text-sm font-semibold text-accent-primary">
+          {t('foodSearch.createFood')}
+        </Text>
+      </Pressable>
+    );
 
   return (
     <>
       <FullScreenModal
         visible={visible}
         onClose={onClose}
-        title={t('food.meals.addFoodTo', {
-          meal: mealType
-            ? t(`food.meals.${mealType === 'snack' ? 'snacks' : mealType}`)
-            : t('food.meals.other'),
-        })}
+        title={
+          isPickMode
+            ? t('food.estimateReview.chooseFood')
+            : t('food.meals.addFoodTo', {
+                meal: mealType
+                  ? t(`food.meals.${mealType === 'snack' ? 'snacks' : mealType}`)
+                  : t('food.meals.other'),
+              })
+        }
         headerRight={headerRight}
         scrollable={false}
       >

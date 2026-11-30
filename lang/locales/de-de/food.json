@@ -771,7 +771,17 @@
       "logFood": "Lebensmittel erfassen",
       "fromDatabase": "Aus deiner Lebensmitteldatenbank",
       "newFood": "Neues Lebensmittel",
-      "logged": "Lebensmittel eingetragen"
+      "logged": "Lebensmittel eingetragen",
+      "yourFood": "Dein Lebensmittel",
+      "savedEstimate": "Gespeicherte Schätzung",
+      "estimate": "Schätzung",
+      "change": "Ändern",
+      "changeSingle": "Lebensmittel ändern",
+      "changeFood": "{{name}} ändern",
+      "chooseFood": "Lebensmittel auswählen",
+      "perServing": "Dieses Lebensmittel wird pro Portion gezählt und kann nicht nach Gewicht eingetragen werden. Wähle ein anderes.",
+      "noNutrition": "Dieses Lebensmittel hat keine Nährwerte. Wähle ein anderes.",
+      "replaceFailed": "Dieses Lebensmittel konnte nicht verwendet werden. Versuche es erneut."
     }
   }
 }

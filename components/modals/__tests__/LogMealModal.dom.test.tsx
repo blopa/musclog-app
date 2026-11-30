@@ -1,11 +1,55 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 import { LogMealModal } from '@/components/modals/LogMealModal';
 import { FoodService } from '@/database/services/FoodService';
+import { ingredientFromPickedFood } from '@/services/pickedFoodIngredient';
 
 const mockGetFoodById = jest.fn();
 jest.mock('@/database/services/FoodService', () => ({
   FoodService: { getFoodById: (...args: unknown[]) => mockGetFoodById(...args) },
+}));
+jest.mock('@/services/pickedFoodIngredient', () => ({ ingredientFromPickedFood: jest.fn() }));
+const mockShowSnackbar = jest.fn();
+jest.mock('@/context/SnackbarContext', () => ({
+  useSnackbar: () => ({ showSnackbar: mockShowSnackbar }),
+}));
+jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
+jest.mock('@/hooks/useFoodMass', () => ({
+  useFoodMass: () => ({ formatMass: (grams: number) => `${grams}g` }),
+}));
+jest.mock('@/hooks/useEnergyUnit', () => ({
+  useEnergyUnit: () => ({ formatEnergyWithUnit: (kcal: number) => `${kcal} kcal` }),
+}));
+jest.mock('@/components/modals/FoodSearchModal', () => ({
+  FoodSearchModal: ({
+    initialQuery,
+    onFoodPicked,
+  }: {
+    initialQuery: string;
+    onFoodPicked: (food: unknown) => void;
+  }) => (
+    <div>
+      <span>search:{initialQuery}</span>
+      <button onClick={() => onFoodPicked({ id: 'p1', name: 'Picked', source: 'local' })}>
+        pick
+      </button>
+    </div>
+  ),
+}));
+jest.mock('@/components/theme/TextButton', () => ({
+  TextButton: ({
+    label,
+    onPress,
+    disabled,
+  }: {
+    label: string;
+    onPress: () => void;
+    disabled?: boolean;
+  }) => (
+    <button disabled={disabled} onClick={onPress}>
+      {label}
+    </button>
+  ),
 }));
 jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) => key } }));
 jest.mock('react-i18next', () => ({
@@ -15,19 +59,22 @@ jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTh
 jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({ intuitiveEatingMode: false }),
 }));
-jest.mock('@/utils/flushLoadingPaint', () => ({ flushLoadingPaint: jest.fn() }));
+jest.mock('@/utils/flushLoadingPaint', () => ({
+  flushLoadingPaint: jest.fn(() => Promise.resolve()),
+}));
 jest.mock('@/components/ai/AiOutputNotice', () => ({ AiOutputNotice: () => null }));
 jest.mock('@/components/cards/FoodNutritionSectionCard', () => ({
   FoodNutritionSectionCard: ({
     food,
     ingredients,
   }: {
-    food: { name: string; category: string };
+    food: { name: string; category: string; calories: number };
     ingredients?: unknown[];
   }) => (
     <div>
       <span>{food.name}</span>
       <span>{food.category}</span>
+      <span data-testid="card-kcal">{Math.round(food.calories)}</span>
       <span>{ingredients ? ingredients.length : 'none'}</span>
     </div>
   ),
@@ -53,8 +100,18 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
     ) : null,
 }));
 jest.mock('@/components/theme/Button', () => ({
-  Button: ({ label, onPress }: { label: string; onPress: () => void }) => (
-    <button onClick={onPress}>{label}</button>
+  Button: ({
+    label,
+    onPress,
+    disabled,
+  }: {
+    label: string;
+    onPress: () => void;
+    disabled?: boolean;
+  }) => (
+    <button disabled={disabled} onClick={onPress}>
+      {label}
+    </button>
   ),
 }));
 jest.mock('@/components/ServingSizeSelector', () => ({
@@ -76,6 +133,8 @@ jest.mock('@/components/modals/TimePickerModal', () => ({
   TimePickerModal: () => null,
 }));
 
+const mockIngredientFromPickedFood = jest.mocked(ingredientFromPickedFood);
+
 const meal = {
   name: 'Breakfast',
   type: 'Custom meal',
@@ -86,12 +145,19 @@ const meal = {
   grams: 92,
 };
 
-function renderModal(ingredients: Parameters<typeof LogMealModal>[0]['ingredients']) {
+const rice = { name: 'Rice', kcal: 120, protein: 3, carbs: 26, fat: 0, grams: 92, foodId: 'f1' };
+const oats = { name: 'Oats', kcal: 60, protein: 3, carbs: 5, fat: 3, grams: 40, foodId: 'f2' };
+const milk = { name: 'Milk', kcal: 80, protein: 3, carbs: 5, fat: 3, grams: 100 };
+
+function renderModal(
+  ingredients: Parameters<typeof LogMealModal>[0]['ingredients'],
+  onLogMeal = jest.fn()
+) {
   return render(
     <LogMealModal
       visible
       onClose={jest.fn()}
-      onLogMeal={jest.fn()}
+      onLogMeal={onLogMeal}
       meal={meal}
       ingredients={ingredients}
     />
@@ -100,15 +166,22 @@ function renderModal(ingredients: Parameters<typeof LogMealModal>[0]['ingredient
 
 describe('LogMealModal', () => {
   beforeEach(() => {
+    jest.clearAllMocks();
     mockGetFoodById.mockReset();
+    mockGetFoodById.mockImplementation(async (id: string) => {
+      if (id === 'f1') {
+        return { name: 'Arborio Rice', isAiGenerated: false };
+      }
+      if (id === 'f2') {
+        return { name: 'Saved Oats', isAiGenerated: true };
+      }
+
+      return null;
+    });
   });
 
   it('shows the stored food name for a single ingredient with a foodId', async () => {
-    mockGetFoodById.mockResolvedValue({ name: 'Arborio Rice' });
-
-    renderModal([
-      { name: 'Rice', kcal: 120, protein: 3, carbs: 26, fat: 0, grams: 92, foodId: 'f1' },
-    ]);
+    renderModal([rice]);
 
     expect(await screen.findByText('Arborio Rice')).toBeTruthy();
     expect(screen.getByText('food.estimateReview.fromDatabase')).toBeTruthy();
@@ -126,16 +199,16 @@ describe('LogMealModal', () => {
     expect(mockGetFoodById).not.toHaveBeenCalled();
   });
 
-  it('keeps the ingredient name when the stored food is missing', async () => {
+  it('shows no source label when the stored food is missing', async () => {
     mockGetFoodById.mockResolvedValue(null);
 
-    renderModal([
-      { name: 'Rice', kcal: 120, protein: 3, carbs: 26, fat: 0, grams: 92, foodId: 'f1' },
-    ]);
+    renderModal([rice]);
 
     await waitFor(() => expect(mockGetFoodById).toHaveBeenCalledWith('f1'));
     expect(screen.getByText('Rice')).toBeTruthy();
-    expect(screen.getByText('food.estimateReview.fromDatabase')).toBeTruthy();
+    expect(screen.queryByText('food.estimateReview.fromDatabase')).toBeNull();
+    expect(screen.queryByText('food.estimateReview.savedEstimate')).toBeNull();
+    expect(screen.queryByText('food.estimateReview.newFood')).toBeNull();
   });
 
   it('shows the meal and its ingredient count for several ingredients', () => {
@@ -149,5 +222,107 @@ describe('LogMealModal', () => {
     expect(screen.getByText('2')).toBeTruthy();
     expect(screen.getAllByText('meals.logMeal')).toHaveLength(2);
     expect(mockGetFoodById).not.toHaveBeenCalled();
+  });
+
+  it('tags each row with its source', async () => {
+    renderModal([rice, oats, { name: 'Milk', kcal: 80, protein: 3, carbs: 5, fat: 3, grams: 100 }]);
+
+    expect(await screen.findByText('Saved Oats')).toBeTruthy();
+    expect(screen.getByText(/food\.estimateReview\.yourFood/)).toBeTruthy();
+    expect(screen.getByText(/food\.estimateReview\.savedEstimate/)).toBeTruthy();
+    expect(screen.getByText(/food\.estimateReview\.estimate/)).toBeTruthy();
+  });
+
+  it('opens the search with the original name of the changed row and replaces it with the picked food', async () => {
+    mockIngredientFromPickedFood.mockResolvedValue({
+      ok: true,
+      ingredient: {
+        name: 'Oats',
+        kcal: 200,
+        protein: 9,
+        carbs: 30,
+        fat: 4,
+        grams: 40,
+        foodId: 'p1',
+      },
+    });
+    const onLogMeal = jest.fn();
+    renderModal([rice, oats, milk], onLogMeal);
+
+    expect(await screen.findByText('Saved Oats')).toBeTruthy();
+    await waitFor(() => expect(screen.getByTestId('card-kcal').textContent).toBe('260'));
+
+    fireEvent.click(screen.getAllByText('food.estimateReview.change')[1]);
+
+    expect(screen.getByText('search:Oats')).toBeTruthy();
+
+    fireEvent.click(screen.getByText('pick'));
+
+    await waitFor(() => expect(screen.getByTestId('card-kcal').textContent).toBe('400'));
+    expect(mockIngredientFromPickedFood).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'Oats', foodId: 'f2', grams: 40 }),
+      expect.objectContaining({ id: 'p1', name: 'Picked', source: 'local' })
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'meals.logMeal' }));
+
+    await waitFor(() => expect(onLogMeal).toHaveBeenCalledTimes(1));
+    expect(onLogMeal).toHaveBeenCalledWith(
+      expect.objectContaining({
+        portionGrams: 92,
+        ingredients: [
+          rice,
+          { name: 'Oats', kcal: 200, protein: 9, carbs: 30, fat: 4, grams: 40, foodId: 'p1' },
+          milk,
+        ],
+      })
+    );
+  });
+
+  it('replaces a single food from the change button', async () => {
+    mockIngredientFromPickedFood.mockResolvedValue({
+      ok: true,
+      ingredient: {
+        name: 'Rice',
+        kcal: 200,
+        protein: 4,
+        carbs: 40,
+        fat: 1,
+        grams: 92,
+        foodId: 'p1',
+      },
+    });
+    renderModal([{ name: 'Rice', kcal: 120, protein: 3, carbs: 26, fat: 0, grams: 92 }]);
+
+    fireEvent.click(screen.getByText('food.estimateReview.changeSingle'));
+    expect(screen.getByText('search:Rice')).toBeTruthy();
+
+    fireEvent.click(screen.getByText('pick'));
+
+    await waitFor(() => expect(screen.getByTestId('card-kcal').textContent).toBe('200'));
+  });
+
+  it('keeps the list and reports the refusal when the picked food is per serving', async () => {
+    mockIngredientFromPickedFood.mockResolvedValue({ ok: false, reason: 'perServing' });
+    renderModal([rice, oats]);
+
+    expect(await screen.findByText('Saved Oats')).toBeTruthy();
+    fireEvent.click(screen.getAllByText('food.estimateReview.change')[0]);
+    fireEvent.click(screen.getByText('pick'));
+
+    await waitFor(() =>
+      expect(mockShowSnackbar).toHaveBeenCalledWith('error', 'food.estimateReview.perServing')
+    );
+    expect(screen.getByTestId('card-kcal').textContent).toBe('180');
+    expect(screen.getByText('Saved Oats')).toBeTruthy();
+    expect(screen.getByText('Arborio Rice')).toBeTruthy();
+  });
+
+  it('labels a single AI-saved food as a saved estimate', async () => {
+    renderModal([{ ...oats }]);
+
+    expect(await screen.findByText('food.estimateReview.savedEstimate')).toBeTruthy();
+    const card = screen.getByText('Saved Oats').parentElement;
+    expect(card && within(card).getByText('food.estimateReview.savedEstimate')).toBeTruthy();
   });
 });

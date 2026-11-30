@@ -771,7 +771,17 @@
       "logFood": "Registra alimento",
       "fromDatabase": "Dal tuo database degli alimenti",
       "newFood": "Nuovo alimento",
-      "logged": "Alimento registrato"
+      "logged": "Alimento registrato",
+      "yourFood": "Tuo alimento",
+      "savedEstimate": "Stima salvata",
+      "estimate": "Stima",
+      "change": "Cambia",
+      "changeSingle": "Cambia alimento",
+      "changeFood": "Cambia {{name}}",
+      "chooseFood": "Scegli un alimento",
+      "perServing": "Questo alimento è contato a porzioni e non può essere inserito a peso. Scegline un altro.",
+      "noNutrition": "Questo alimento non ha valori nutrizionali. Scegline un altro.",
+      "replaceFailed": "Impossibile usare questo alimento. Riprova."
     }
   }
 }
