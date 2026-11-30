@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 
 import { APP_LOCK_SCOPES_SETTING_TYPE, UNITS_SETTING_TYPE } from '@/constants/settings';
@@ -110,11 +110,10 @@ describe('useSettings', () => {
 
     const { result } = renderHook(() => useSettings(), { wrapper });
 
-    // Gate on `isLoading` rather than on `units`: the pre-emit default is imperial too,
-    // so waiting on `units` alone would pass before the setting had been read at all.
-    await waitFor(() => {
-      expect(result.current.isLoading).toBe(false);
-    });
+    // Flush the mocked database-ready promise and subscription before checking the default
+    // imperial value, which is also present before the settings have been read.
+    await act(async () => {});
+    expect(result.current.isLoading).toBe(false);
     expect(result.current.units).toBe('imperial');
     expect(result.current.weightUnit).toBe('lbs');
     expect(result.current.heightUnit).toBe('in');
