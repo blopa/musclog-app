@@ -22,8 +22,8 @@ function fiveToolSets(): VoiceActionTool[][] {
 }
 
 describe('getVoiceCommandSystemPrompt', () => {
-  it('checks all 252 combinations of five tools', () => {
-    expect(fiveToolSets()).toHaveLength(252);
+  it('checks all 462 combinations of five tools', () => {
+    expect(fiveToolSets()).toHaveLength(462);
   });
 
   it('names every tool', () => {

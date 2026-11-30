@@ -79,6 +79,7 @@
         "copyMeal": "Mahlzeit oder Tag kopieren",
         "searchFood": "Lebensmittel suchen",
         "logWeight": "Mein Gewicht eintragen",
+        "logMeasurement": "Körpermaß eintragen",
         "logMeal": "Eine Mahlzeit eintragen",
         "addNote": "Eine Notiz schreiben",
         "goTo": "Einen Bildschirm öffnen",
@@ -101,10 +102,23 @@
         "saved": "Gewicht gespeichert",
         "saveError": "Dein Gewicht konnte nicht gespeichert werden"
       },
+      "measurement": {
+        "title": "Deine Maße eintragen",
+        "hint": "Prüfe die Zahlen, bevor du speicherst.",
+        "empty": "Aus deiner Aussage wurde kein Maß erkannt. Füge unten eins hinzu.",
+        "add": "Ein Maß hinzufügen",
+        "remove": "{{part}} entfernen",
+        "saved_one": "Maß gespeichert",
+        "saved_few": "{{count}} Maße gespeichert",
+        "saved_many": "{{count}} Maße gespeichert",
+        "saved_other": "{{count}} Maße gespeichert",
+        "saveError": "Deine Maße konnten nicht gespeichert werden"
+      },
       "capability": {
         "copyMeal": "„Ich hatte dasselbe Frühstück wie gestern“",
         "searchFood": "„Suche Haferflocken fürs Mittagessen“",
         "logWeight": "„Ich wiege 82,4“",
+        "logMeasurement": "„Meine Taille ist 84 Zentimeter“",
         "logMeal": "„Ich hatte zwei Eier und Toast“",
         "addNote": "„Notiz: Haferflocken kaufen“",
         "goTo": "„Zeig mir meinen Wochenrückblick“",

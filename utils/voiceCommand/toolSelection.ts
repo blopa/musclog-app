@@ -12,6 +12,7 @@ export const DEFAULT_VOICE_TOOL_SELECTION: readonly VoiceActionTool[] = [
   'start_workout',
   'log_cardio',
   'open_camera',
+  'log_measurement',
 ];
 
 export type VoiceToolContext = {

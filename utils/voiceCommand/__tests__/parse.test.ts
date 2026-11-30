@@ -26,6 +26,7 @@ describe('parseVoiceCommands', () => {
         screen: null,
         cameraMode: null,
         activity: null,
+        bodyPart: null,
       },
     ]);
   });
@@ -86,6 +87,7 @@ describe('parseVoiceCommands', () => {
       screen: null,
       cameraMode: null,
       activity: null,
+      bodyPart: null,
     });
   });
 
@@ -174,6 +176,7 @@ describe('parseVoiceCommands', () => {
         screen: null,
         cameraMode: null,
         activity: null,
+        bodyPart: null,
       },
     ]);
   });
@@ -208,6 +211,7 @@ describe('parseChosenCommand', () => {
       screen: null,
       cameraMode: null,
       activity: null,
+      bodyPart: null,
     });
   });
 

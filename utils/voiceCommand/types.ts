@@ -14,6 +14,7 @@ export const VOICE_ACTION_TOOLS = [
   'start_workout',
   'log_cardio',
   'open_camera',
+  'log_measurement',
 ] as const;
 export type VoiceActionTool = (typeof VOICE_ACTION_TOOLS)[number];
 
@@ -71,6 +72,20 @@ export type VoiceCameraMode = (typeof VOICE_CAMERA_MODES)[number];
 
 export const VOICE_ACTIVITIES = ['walk', 'run'] as const satisfies readonly CardioActivity[];
 
+export const VOICE_MEASUREMENT_PARTS = [
+  'chest',
+  'waist',
+  'hips',
+  'arms',
+  'thighs',
+  'calves',
+  'neck',
+  'shoulders',
+] as const;
+export type VoiceMeasurementPart = (typeof VOICE_MEASUREMENT_PARTS)[number];
+
+export type VoiceMeasurementEntry = { type: VoiceMeasurementPart; cm: number };
+
 export const MAX_VOICE_COMMANDS = 1;
 export const MAX_VOICE_FOOD_CHARS = 80;
 export const MAX_VOICE_NOTE_CHARS = 2000;
@@ -88,6 +103,7 @@ export type VoiceCommand = {
   screen: VoiceScreen | null;
   cameraMode: VoiceCameraMode | null;
   activity: CardioActivity | null;
+  bodyPart: VoiceMeasurementPart | null;
 };
 
 export type VoiceAction =
@@ -114,6 +130,7 @@ export type VoiceAction =
       mealType: MealType;
       description: string;
     }
+  | { kind: 'logMeasurement'; day: Date; entries: VoiceMeasurementEntry[] }
   | { kind: 'addNote'; body: string }
   | { kind: 'goTo'; screen: VoiceScreen }
   | { kind: 'askCoach'; text: string }

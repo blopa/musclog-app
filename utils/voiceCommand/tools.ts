@@ -5,6 +5,7 @@ import {
   resolveGoTo,
   resolveLogCardio,
   resolveLogMeal,
+  resolveLogMeasurement,
   resolveLogWeight,
   resolveOpenCamera,
   resolveSearchFood,
@@ -296,6 +297,30 @@ export const VOICE_TOOLS: Record<VoiceActionTool, VoiceToolDefinition> = {
       },
     },
     resolve: resolveOpenCamera,
+  },
+  log_measurement: {
+    effect: 'confirm',
+    promptLine:
+      'log_measurement: a body size (waist, chest, hips, arms, thighs, calves, neck, shoulders). body_part, day.',
+    promptExamples: [['My waist is 84 cm', '{"tool":"log_measurement","body_part":"waist"}']],
+    titleKey: 'voiceInput.command.tool.logMeasurement',
+    labelKey: 'voiceInput.command.capability.logMeasurement',
+    native: {
+      description:
+        'Record a body measurement the person says, such as chest, waist, hips, arms, thighs, calves, neck or shoulders. Not body weight.',
+      slots: {
+        body_part: 'The body part measured.',
+        day: 'The day of the measurement.',
+      },
+      order: 10,
+      textVerb: 'log',
+      legacyTextInstruction: true,
+      examples: {
+        order: 10,
+        turns: [{ say: 'My waist is 84 centimeters', arguments: '{"body_part":"waist"}' }],
+      },
+    },
+    resolve: resolveLogMeasurement,
   },
 };
 

@@ -1400,5 +1400,105 @@
     "args": {
       "camera_mode": "barcode"
     }
+  },
+  {
+    "set": "new-heldout",
+    "text": "My waist measures 31 inches",
+    "accept": [
+      "log_measurement"
+    ],
+    "args": {
+      "part": "waist",
+      "value": 31
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Chest is 40 inches today",
+    "accept": [
+      "log_measurement"
+    ],
+    "args": {
+      "part": "chest",
+      "value": 40
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Put my biceps down as 15.5 inches",
+    "accept": [
+      "log_measurement"
+    ],
+    "args": {
+      "part": "arms",
+      "value": 15.5
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Hips at 98 centimeters",
+    "accept": [
+      "log_measurement"
+    ],
+    "args": {
+      "part": "hips",
+      "value": 98
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Thigh circumference 58 cm",
+    "accept": [
+      "log_measurement"
+    ],
+    "args": {
+      "part": "thighs",
+      "value": 58
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "I measured my neck, 38 cm",
+    "accept": [
+      "log_measurement"
+    ],
+    "args": {
+      "part": "neck",
+      "value": 38
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Log my shoulders at 118",
+    "accept": [
+      "log_measurement"
+    ],
+    "args": {
+      "part": "shoulders",
+      "value": 118
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "Calves came to 37 centimeters this morning",
+    "accept": [
+      "log_measurement"
+    ],
+    "args": {
+      "part": "calves",
+      "value": 37
+    }
+  },
+  {
+    "set": "new-heldout",
+    "text": "My waist is sore from all those crunches",
+    "accept": [],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "These pants are tight around my waist now",
+    "accept": [],
+    "args": {}
   }
 ]

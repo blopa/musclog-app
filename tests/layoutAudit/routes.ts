@@ -517,6 +517,9 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/modals/VoiceWeightSheet.tsx': {
     unaudited: 'not scripted yet: a voice weigh-in, which needs a configured AI',
   },
+  'components/modals/VoiceMeasurementSheet.tsx': {
+    unaudited: 'not scripted yet: a voice measurement, which needs a configured AI',
+  },
   'components/modals/VoiceTranscriptModal.tsx': {
     unaudited: 'not scripted yet: holding the mic needs on-device speech recognition (not on web)',
   },

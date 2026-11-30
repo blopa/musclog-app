@@ -79,6 +79,7 @@
         "copyMeal": "Een maaltijd of dag kopiëren",
         "searchFood": "Een voedingsmiddel zoeken",
         "logWeight": "Mijn gewicht noteren",
+        "logMeasurement": "Een lichaamsmaat noteren",
         "logMeal": "Een maaltijd noteren",
         "addNote": "Een notitie maken",
         "goTo": "Een scherm openen",
@@ -101,10 +102,23 @@
         "saved": "Gewicht opgeslagen",
         "saveError": "Je gewicht kon niet worden opgeslagen"
       },
+      "measurement": {
+        "title": "Je metingen noteren",
+        "hint": "Controleer de getallen voordat je opslaat.",
+        "empty": "Er is in wat je zei geen meting herkend. Voeg hieronder er een toe.",
+        "add": "Een meting toevoegen",
+        "remove": "{{part}} verwijderen",
+        "saved_one": "Meting opgeslagen",
+        "saved_few": "{{count}} metingen opgeslagen",
+        "saved_many": "{{count}} metingen opgeslagen",
+        "saved_other": "{{count}} metingen opgeslagen",
+        "saveError": "Je metingen konden niet worden opgeslagen"
+      },
       "capability": {
         "copyMeal": "„Ik had hetzelfde ontbijt als gisteren“",
         "searchFood": "„Zoek havermout voor de lunch“",
         "logWeight": "„Ik weeg 82,4“",
+        "logMeasurement": "„Mijn taille is 84 centimeter“",
         "logMeal": "„Ik had twee eieren en toast“",
         "addNote": "„Notitie: havermout kopen“",
         "goTo": "„Toon mijn weekoverzicht“",

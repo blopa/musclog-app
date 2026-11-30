@@ -4,6 +4,7 @@ import {
   resolveCopyMeal,
   resolveGoTo,
   resolveLogMeal,
+  resolveLogMeasurement,
   resolveLogWeight,
   resolveLogCardio,
   resolveOpenCamera,
@@ -34,6 +35,7 @@ function command(overrides: Partial<VoiceCommand> = {}): VoiceCommand {
     screen: null,
     cameraMode: null,
     activity: null,
+    bodyPart: null,
     ...overrides,
   };
 }
@@ -581,5 +583,99 @@ describe('resolveGoTo', () => {
       ok: true,
       action: { kind: 'goTo', screen: 'home' },
     });
+  });
+});
+
+describe('resolveLogMeasurement', () => {
+  const measure = (
+    transcript: string,
+    overrides: Partial<VoiceCommand> = {},
+    extra: Partial<{ chosen: boolean; units: 'metric' | 'imperial' }> = {}
+  ) =>
+    resolveLogMeasurement(command({ tool: 'log_measurement', ...overrides }), {
+      now: NOW,
+      transcript,
+      weightUnit: 'kg',
+      units: 'metric',
+      ...extra,
+    });
+
+  it('takes every entry from the transcript, in centimeters', () => {
+    expect(measure('chest 102, waist 84', { bodyPart: 'waist' })).toEqual({
+      ok: true,
+      action: {
+        kind: 'logMeasurement',
+        day: localMidnight(2026, 10, 26),
+        entries: [
+          { type: 'chest', cm: 102 },
+          { type: 'waist', cm: 84 },
+        ],
+      },
+    });
+  });
+
+  it('accepts a model that gave no body part when the transcript has an entry', () => {
+    expect(measure('my waist is 84').ok).toBe(true);
+  });
+
+  it('is undetermined when the transcript yields no plausible entry', () => {
+    expect(measure('my waist is sore', { bodyPart: 'waist' })).toEqual({
+      ok: false,
+      reason: 'cantDetermine',
+    });
+    expect(measure('waist 200 cm', { bodyPart: 'waist' })).toEqual({
+      ok: false,
+      reason: 'cantDetermine',
+    });
+  });
+
+  it('is undetermined when the model named a part the transcript did not measure', () => {
+    expect(measure('waist 84', { bodyPart: 'chest' })).toEqual({
+      ok: false,
+      reason: 'cantDetermine',
+    });
+  });
+
+  it('is undetermined for tomorrow', () => {
+    expect(measure('waist 84', { bodyPart: 'waist', day: 'tomorrow' })).toEqual({
+      ok: false,
+      reason: 'cantDetermine',
+    });
+  });
+
+  it('reads yesterday as yesterday', () => {
+    const result = measure('waist 84', { bodyPart: 'waist', day: 'yesterday' });
+
+    expect(result.ok && result.action.kind === 'logMeasurement' && result.action.day).toEqual(
+      localMidnight(2026, 10, 25)
+    );
+  });
+
+  it('opens the sheet with whatever was read when the person picked the tool', () => {
+    expect(measure('hello', {}, { chosen: true })).toEqual({
+      ok: true,
+      action: { kind: 'logMeasurement', day: localMidnight(2026, 10, 26), entries: [] },
+    });
+    expect(measure('chest 100', { bodyPart: 'waist' }, { chosen: true })).toEqual({
+      ok: true,
+      action: {
+        kind: 'logMeasurement',
+        day: localMidnight(2026, 10, 26),
+        entries: [{ type: 'chest', cm: 100 }],
+      },
+    });
+  });
+
+  it('reads the account unit when none is said, through the tool registry', () => {
+    const result = resolveVoiceCommand(command({ tool: 'log_measurement', bodyPart: 'waist' }), {
+      now: NOW,
+      transcript: 'waist 32',
+      weightUnit: 'lb',
+      units: 'imperial',
+    });
+
+    expect(
+      result.ok && result.action.kind === 'logMeasurement' && result.action.entries[0].cm
+    ).toBeCloseTo(81.28, 2);
   });
 });

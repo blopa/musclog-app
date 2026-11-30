@@ -92,6 +92,7 @@ describe('nativeVoiceExamples', () => {
           screen: null,
           cameraMode: null,
           activity: null,
+          bodyPart: null,
         },
       ],
       [
@@ -107,6 +108,7 @@ describe('nativeVoiceExamples', () => {
           screen: null,
           cameraMode: null,
           activity: null,
+          bodyPart: null,
         },
       ],
       [
@@ -122,6 +124,7 @@ describe('nativeVoiceExamples', () => {
           screen: null,
           cameraMode: null,
           activity: null,
+          bodyPart: null,
         },
       ],
     ]);
@@ -384,6 +387,7 @@ describe('frozen native voice output', () => {
       'start_workout',
       'log_cardio',
       'open_camera',
+      'log_measurement',
     ]);
   });
 });
@@ -438,8 +442,12 @@ describe("the downloaded models' default set", () => {
 
 describe('native placement guarantees', () => {
   it('places every action tool once in the offer order and once in the example order', () => {
-    const offered = VOICE_ACTION_TOOLS.map((name) => VOICE_TOOLS[name].native.order).sort();
-    const shown = VOICE_ACTION_TOOLS.map((name) => VOICE_TOOLS[name].native.examples.order).sort();
+    const offered = VOICE_ACTION_TOOLS.map((name) => VOICE_TOOLS[name].native.order).sort(
+      (a, b) => a - b
+    );
+    const shown = VOICE_ACTION_TOOLS.map((name) => VOICE_TOOLS[name].native.examples.order).sort(
+      (a, b) => a - b
+    );
 
     expect(offered).toEqual(VOICE_ACTION_TOOLS.map((_, index) => index));
     expect(shown).toEqual(VOICE_ACTION_TOOLS.map((_, index) => index));

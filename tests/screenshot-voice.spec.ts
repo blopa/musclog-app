@@ -442,6 +442,27 @@ test.describe('Voice command screenshots', () => {
     );
 
     await openHome();
+    ai.reply('voice_command', command('log_measurement', { body_part: 'waist' }));
+    await speak('Chest 102 centimeters and waist 84 centimeters');
+    await visibleText(voice.command.measurement.title);
+    await shot('37a-measurement');
+    await page.keyboard.press('Escape');
+    await visibleText(voice.command.wrongTask);
+    await page.waitForTimeout(700);
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+
+    await openHome();
+    ai.reply('voice_command', command('none'));
+    await speak('Hello there');
+    await visibleText(voice.command.pickTitle);
+    ai.reply('voice_command', command('log_measurement'));
+    await tap(voice.command.tool.logMeasurement);
+    await visibleText(voice.command.measurement.empty);
+    await shot('37b-measurement-empty');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(700);
+
+    await openHome();
     ai.fail('voice_command', 400);
     await speak('Log my lunch');
     await visibleText(voice.command.failed);

@@ -61,7 +61,7 @@ describe('VoiceToolsSheet', () => {
   it('lists every tool with the chosen ones first in pick order', async () => {
     const rows = await renderLoaded();
 
-    expect(rows).toHaveLength(10);
+    expect(rows).toHaveLength(11);
     expect(rows[0].textContent).toContain('voiceInput.command.tool.searchFood');
     expect(rows[1].textContent).toContain('voiceInput.command.tool.copyMeal');
     expect(rows[2].textContent).toContain('voiceInput.command.tool.logWeight');
@@ -71,7 +71,7 @@ describe('VoiceToolsSheet', () => {
     hasCamera.mockReturnValue(false);
     const rows = await renderLoaded();
 
-    expect(rows).toHaveLength(9);
+    expect(rows).toHaveLength(10);
     expect(rows.some((row) => row.textContent?.includes(VOICE_TOOLS.open_camera.titleKey))).toBe(
       false
     );

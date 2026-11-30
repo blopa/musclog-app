@@ -10,6 +10,7 @@
     "start_workout": ["Empieza mi rutina de pecho", "quiero comenzar el entrenamiento de hoy", "arranca el entreno de espalda", "vamos a entrenar piernas, inicia la sesión", "Iniciar entrenamiento de empuje"],
     "log_cardio": ["He corrido cinco kilómetros", "anduve cuarenta minutos esta tarde", "Registra una caminata de 3 km", "salí a correr media hora", "hoy he hecho 8 km corriendo en 45 minutos"],
     "open_camera": ["Escanea este código de barras", "abre la cámara para hacer una foto de mi plato", "quiero leer la etiqueta nutricional", "saca una foto a la comida", "escanear producto con la cámara"],
+    "log_measurement": ["Mi cintura mide 84 centímetros", "pecho 102", "apunta mis brazos en 38 centímetros", "mis caderas son 98 cm", "el muslo me mide 60 centímetros"],
     "none": ["Hola, qué tal", "no copies la cena de ayer", "normalmente desayuno avena", "ya apunté mi carrera de esta mañana", "he nadado media hora", "quizá salga a correr mañana", "qué agujetas tengo", "gracias, perfecto", "me encanta el chocolate", "no voy a entrenar hoy"]
   },
   "pt": {
@@ -23,6 +24,7 @@
     "start_workout": ["Começa o treino de peito", "bora iniciar o treino de hoje", "inicia meu treino de costas", "quero começar o treino de perna agora", "iniciar o treino de bíceps"],
     "log_cardio": ["Corri 6 quilômetros hoje", "caminhei por uma hora no parque", "registra uma corrida de 25 minutos", "fiz uma caminhada de 4 km de manhã", "ontem corri dez km em 52 minutos"],
     "open_camera": ["Lê esse código de barras", "abre a câmera pra tirar foto do prato", "escaneia a tabela nutricional", "tira uma foto da minha refeição", "quero escanear um produto"],
+    "log_measurement": ["Minha cintura está com 84 centímetros", "peito 102", "registra meu braço em 38 cm", "quadril 98", "coxa com 60 centímetros"],
     "none": ["Oi, tudo bem?", "não repete o jantar de ontem", "geralmente eu janto tarde", "já registrei minha caminhada", "joguei futebol por uma hora", "acho que vou correr amanhã", "meu corpo tá todo dolorido", "valeu, obrigado", "adoro pizza", "hoje não vou treinar"]
   },
   "nl": {
@@ -36,6 +38,7 @@
     "start_workout": ["Start mijn borsttraining", "begin de training van vandaag", "ik wil nu mijn beentraining starten", "start de rugworkout", "laten we beginnen met push day"],
     "log_cardio": ["Ik heb vijf kilometer hardgelopen", "vanmiddag een uur gewandeld", "log een wandeling van 4 km", "ik ben 30 minuten gaan rennen", "gisteren 8 kilometer gelopen in 50 minuten"],
     "open_camera": ["Scan deze streepjescode", "open de camera voor een foto van mijn bord", "lees het voedingsetiket", "maak een foto van mijn eten", "ik wil een product scannen"],
+    "log_measurement": ["Mijn taille is 84 centimeter", "borst 102 cm", "noteer mijn bovenarm als 38 centimeter", "mijn heupen zijn 98 cm", "dij 60 centimeter"],
     "none": ["Hoi, alles goed?", "herhaal het ontbijt van gisteren niet", "meestal eet ik havermout", "mijn rondje hardlopen staat er al in", "ik heb een uur gezwommen", "misschien ga ik morgen sporten", "wat heb ik spierpijn", "top, bedankt", "ik ben dol op kaas", "vandaag sla ik de training over"]
   },
   "ru": {
@@ -49,6 +52,7 @@
     "start_workout": ["Начни тренировку груди", "запусти сегодняшнюю тренировку", "хочу начать тренировку спины", "старт тренировки ног", "давай начнём жимовой день"],
     "log_cardio": ["Я пробежал пять километров", "гулял час в парке", "запиши прогулку три километра", "утром бегала тридцать минут", "вчера пробежал 10 км за 55 минут"],
     "open_camera": ["Отсканируй штрихкод", "открой камеру, сфотографирую тарелку", "считай этикетку с составом", "сделай фото еды", "хочу отсканировать продукт"],
+    "log_measurement": ["Моя талия 84 сантиметра", "грудь 102 см", "запиши обхват руки 38 см", "обхват бёдер 98 сантиметров", "обхват шеи 38"],
     "none": ["Привет, как дела?", "не повторяй вчерашний ужин", "обычно я ем кашу на завтрак", "пробежку я уже записал", "плавал полчаса", "может, завтра пойду бегать", "ноги болят после вчерашнего", "спасибо, отлично", "люблю шоколад", "сегодня тренировки не будет"]
   },
   "de": {
@@ -62,6 +66,7 @@
     "start_workout": ["Starte mein Brusttraining", "das heutige Training beginnen", "ich will jetzt mit dem Beintraining anfangen", "Rückenworkout starten", "los gehts mit dem Push-Tag"],
     "log_cardio": ["Ich bin fünf Kilometer gelaufen", "war eine Stunde spazieren", "trag einen Spaziergang von 3 km ein", "heute früh 30 Minuten gejoggt", "gestern 8 km in 48 Minuten gelaufen"],
     "open_camera": ["Scanne den Strichcode", "mach die Kamera auf, ich will meinen Teller fotografieren", "Nährwerttabelle einscannen", "fotografier mein Essen", "ich möchte ein Produkt scannen"],
+    "log_measurement": ["Meine Taille ist 84 Zentimeter", "Brustumfang 102 cm", "trag meinen Oberarm mit 38 Zentimeter ein", "Hüfte 98 cm", "der Oberschenkel misst 60 Zentimeter"],
     "none": ["Hallo, wie geht's?", "wiederhole das Abendessen von gestern nicht", "normalerweise esse ich Müsli", "den Lauf habe ich schon eingetragen", "ich war eine Stunde schwimmen", "vielleicht gehe ich morgen laufen", "ich habe so Muskelkater", "super, danke", "ich liebe Schokolade", "heute fällt das Training aus"]
   },
   "fr": {
@@ -75,6 +80,7 @@
     "start_workout": ["Lance ma séance pectoraux", "démarre l'entraînement du jour", "je veux commencer la séance jambes", "commencer la séance dos", "allez, on démarre le push day"],
     "log_cardio": ["J'ai couru cinq kilomètres", "j'ai marché une heure au parc", "enregistre une marche de 3 km", "trente minutes de footing ce matin", "hier j'ai couru 10 km en 55 minutes"],
     "open_camera": ["Scanne ce code-barres", "ouvre l'appareil photo pour mon assiette", "lis le tableau nutritionnel", "prends mon repas en photo", "je veux scanner un produit"],
+    "log_measurement": ["Mon tour de taille fait 84 centimètres", "tour de poitrine 102 cm", "note mon biceps à 38 cm", "hanches 98 centimètres", "ma cuisse mesure 60 cm"],
     "none": ["Salut, ça va ?", "ne répète pas le dîner d'hier", "d'habitude je mange des céréales", "ma course est déjà enregistrée", "j'ai fait une heure de natation", "j'irai peut-être courir demain", "j'ai des courbatures partout", "super, merci", "j'adore le chocolat", "pas de sport aujourd'hui"]
   },
   "it": {
@@ -88,6 +94,7 @@
     "start_workout": ["Avvia l'allenamento petto", "inizia l'allenamento di oggi", "voglio cominciare le gambe adesso", "inizia la scheda dorso", "dai, partiamo con il push day"],
     "log_cardio": ["Ho corso cinque chilometri", "ho camminato un'ora al parco", "registra una camminata di 3 km", "mezz'ora di corsetta stamattina", "ieri ho corso 10 km in 55 minuti"],
     "open_camera": ["Scansiona questo codice a barre", "apri la fotocamera per il piatto", "leggi l'etichetta nutrizionale", "fotografa il mio pasto", "voglio scansionare un prodotto"],
+    "log_measurement": ["La mia vita è 84 centimetri", "petto 102 cm", "segna il braccio a 38 centimetri", "fianchi 98 cm", "la coscia misura 60 centimetri"],
     "none": ["Ciao, come va?", "non ripetere la cena di ieri", "di solito mangio i cereali", "la corsa l'ho già segnata", "ho nuotato per un'ora", "forse domani vado a correre", "ho i muscoli indolenziti", "perfetto, grazie", "adoro il cioccolato", "oggi niente palestra"]
   },
   "pl": {
@@ -101,6 +108,7 @@
     "start_workout": ["Rozpocznij trening klatki", "zacznij dzisiejszy trening", "chcę teraz zacząć nogi", "start treningu pleców", "dawaj, lecimy z dniem push"],
     "log_cardio": ["Przebiegłem pięć kilometrów", "spacerowałam godzinę po parku", "zapisz spacer trzy kilometry", "rano biegałem przez trzydzieści minut", "wczoraj przebiegłam 10 km w 55 minut"],
     "open_camera": ["Zeskanuj ten kod kreskowy", "włącz aparat, zrobię zdjęcie talerza", "odczytaj tabelę wartości odżywczych", "zrób zdjęcie mojego posiłku", "chcę zeskanować produkt"],
+    "log_measurement": ["Mój obwód talii to 84 centymetry", "klatka piersiowa 102 cm", "zapisz ramię 38 cm", "biodra 98 centymetrów", "udo mierzy 60 centymetrów"],
     "none": ["Cześć, co słychać?", "nie powtarzaj wczorajszej kolacji", "zwykle jem płatki", "bieganie już zapisałem", "pływałem godzinę", "może jutro pójdę pobiegać", "mam straszne zakwasy", "super, dzięki", "uwielbiam czekoladę", "dzisiaj nie ćwiczę"]
   },
   "tr": {
@@ -114,6 +122,7 @@
     "start_workout": ["hazırım, kol günü açılsın", "çekiş antrenmanına giriş yapalım", "salondayım, seansı başlatır mısın", "tüm vücut programına şimdi geçip başlayalım", "ısınmayı bitirdim, antrenman başlasın artık"],
     "log_cardio": ["sahilde üç bin metre tempolu yürüdüm", "bu sabah 12 kilometrelik koşu tamam, ekle", "bir saat on beş dakika yürüyüş yaptık", "az evvel parkurda yirmi dakika koştum", "cumartesi 6,5 km koşmuştum, onu da gir"],
     "open_camera": ["kamerayla bu yoğurt kabının kodunu okuyalım", "önümdeki tabağın resmini çekeceğim, kamera lazım", "ambalajın arkasındaki içindekiler tablosunu tarat", "ürün kodu okuma modunu getir", "salatamı kaydetmek için bir kare alalım"],
+    "log_measurement": ["Belim 84 santimetre", "göğüs 102 cm", "kolum 38 santimetre olarak kaydet", "kalçam 98 cm", "uyluk ölçüm 60 santimetre"],
     "none": ["antrenmanı şimdilik başlatmasan iyi olur", "perşembeki yemeği kopyalamana gerek yok", "öğle yemeği çoktan listede duruyor", "akşamları genelde hafif atıştırırım", "bisikletle işe gidip geldim", "haftaya belki yüzmeye yazılırım", "dizlerim bugün zonkluyor", "herkese hayırlı sabahlar", "kuzenim geçen ay on kilo vermiş", "yok ya, kamera falan açma"]
   }
 }

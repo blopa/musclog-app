@@ -4,6 +4,7 @@ import { mealTypeForHour } from '@/utils/mealTypeForHour';
 import { isFoodSaid, isMostlySaid } from '@/utils/voiceCommand/grounding';
 import { mealOfWord } from '@/utils/voiceCommand/mealWords';
 import { readSpokenActivity, readSpokenCardio } from '@/utils/voiceCommand/spokenCardio';
+import { readSpokenMeasurementEntries } from '@/utils/voiceCommand/spokenMeasurement';
 import { mentionsBodyWeight, readSpokenWeight } from '@/utils/voiceCommand/spokenWeight';
 import {
   VOICE_WEEKDAYS,
@@ -156,6 +157,27 @@ export function resolveLogWeight(
   return {
     ok: true,
     action: { kind: 'logWeight', day: relativeDay(day, now), weightKg },
+  };
+}
+
+export function resolveLogMeasurement(
+  command: VoiceCommand,
+  { now, transcript, units, chosen }: VoiceResolveContext
+): VoiceResolution {
+  const entries = readSpokenMeasurementEntries(transcript, units);
+  if (!chosen) {
+    const namesItsPart =
+      command.bodyPart === null || entries.some((entry) => entry.type === command.bodyPart);
+    if (entries.length === 0 || !namesItsPart || command.day === 'tomorrow') {
+      return { ok: false, reason: 'cantDetermine' };
+    }
+  }
+
+  const day = command.day === 'tomorrow' ? null : command.day;
+
+  return {
+    ok: true,
+    action: { kind: 'logMeasurement', day: relativeDay(day, now), entries },
   };
 }
 

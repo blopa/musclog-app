@@ -84,6 +84,7 @@ jest.mock('@/components/modals/VoiceCommandModal', () => ({
     onCancel,
     onPickTool,
     onWeighInClose,
+    onMeasurementClose,
     onLogMeal,
     onMealReviewClose,
     onPickWorkout,
@@ -99,6 +100,7 @@ jest.mock('@/components/modals/VoiceCommandModal', () => ({
     onCancel: () => void;
     onPickTool: (transcript: string, tool: string) => void;
     onWeighInClose: (saved: boolean) => void;
+    onMeasurementClose: (saved: boolean) => void;
     onLogMeal: (data: unknown) => Promise<void>;
     onMealReviewClose: () => void;
     onPickWorkout: (workout: { templateId: string; name: string; planId?: string }) => void;
@@ -124,6 +126,9 @@ jest.mock('@/components/modals/VoiceCommandModal', () => ({
       ) : null}
       {state?.kind === 'pick' ? (
         <button onClick={() => onPickTool(state.transcript, 'copy_meal')}>modal-pick</button>
+      ) : null}
+      {state?.kind === 'measurement' ? (
+        <button onClick={() => onMeasurementClose(true)}>modal-measurement-saved</button>
       ) : null}
       {state?.kind === 'weight' ? (
         <button onClick={() => onWeighInClose(true)}>modal-weigh-saved</button>
@@ -508,6 +513,26 @@ describe('VoiceCommandProvider', () => {
     await waitFor(() => expect(screen.getByTestId('modal-state').textContent).toBe('weight'));
     expect(mockNavigate).not.toHaveBeenCalled();
     expect(mockLogTrackedMeal).not.toHaveBeenCalled();
+  });
+
+  it('shows the measurement state for a logMeasurement action and writes nothing itself', async () => {
+    mockInterpret.mockResolvedValue({
+      kind: 'action',
+      offered: ['log_measurement'],
+      action: { kind: 'logMeasurement', day: DAY, entries: [{ type: 'waist', cm: 84 }] },
+    });
+    renderProvider();
+
+    fireEvent.click(screen.getByText('submit'));
+
+    await waitFor(() => expect(screen.getByTestId('modal-state').textContent).toBe('measurement'));
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(mockLogTrackedMeal).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText('modal-measurement-saved'));
+
+    expect(screen.getByTestId('modal-state').textContent).toBe('closed');
+    expect(mockShowSnackbar).not.toHaveBeenCalled();
   });
 
   it('starts the meal estimate for logMeal and then shows the review', async () => {

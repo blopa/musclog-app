@@ -252,6 +252,10 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
           setState({ kind: 'weight', transcript, weighIn: action });
 
           return;
+        case 'logMeasurement':
+          setState({ kind: 'measurement', transcript, measurement: action });
+
+          return;
         case 'logMeal':
           startMealEstimate(transcript, action);
 
@@ -371,7 +375,7 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
     [close, openCoach]
   );
 
-  const closeWeighIn = useCallback(
+  const closeSavedSheet = useCallback(
     (saved: boolean) => {
       close();
       if (!saved) {
@@ -446,7 +450,8 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
         onCancel={cancel}
         onAskCoach={askCoach}
         onPickTool={submit}
-        onWeighInClose={closeWeighIn}
+        onWeighInClose={closeSavedSheet}
+        onMeasurementClose={closeSavedSheet}
         onLogMeal={logMeal}
         onMealReviewClose={closeMealReview}
         onPickWorkout={openWorkoutPreview}
