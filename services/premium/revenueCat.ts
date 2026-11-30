@@ -1,7 +1,9 @@
 import { Platform } from 'react-native';
 import type { PurchasesOfferings, PurchasesPackage } from 'react-native-purchases';
 
+import { SUPPORTER_PRODUCT_IDS, type SupporterProductId } from '@/constants/supporter';
 import { reportPremiumFailure } from '@/services/premium/premiumTelemetry';
+import { noteCustomerInfo } from '@/services/supporter/supporterStore';
 import { RC_ID_PATTERN } from '@/utils/premium/deviceKeyCrypto';
 import { summarizeCustomerInfo, summarizePurchase } from '@/utils/premium/harnessResult';
 
@@ -10,8 +12,10 @@ const NOT_CONFIGURED = 'RevenueCat is not configured: call configure first';
 
 /** RevenueCat's store error codes the app tells apart. */
 export const STORE_CANCELLED = '1';
+export const STORE_NOT_ALLOWED = '3';
 export const STORE_NETWORK_ERROR = '10';
 export const STORE_ALREADY_PURCHASED = '6';
+export const STORE_PAYMENT_PENDING = '20';
 export const STORE_OFFLINE_ERROR = '35';
 
 /** The store's two ways of saying the connection failed: nothing Musclog or the person did wrong. */
@@ -78,9 +82,25 @@ export function findMonthlyPackage(offerings: PurchasesOfferings): PurchasesPack
   return null;
 }
 
-export async function configureRevenueCat(
-  rcId: string
-): Promise<{ appUserID: string; alreadyConfigured: boolean; matchesRequested: boolean }> {
+type ConfigureResult = {
+  appUserID: string;
+  alreadyConfigured: boolean;
+  matchesRequested: boolean;
+};
+
+// Musclog Iron and the supporter purchases can both ask at once, and configuring has an `await`
+// between the check and the `configure` call: calls run one after another, so only one configures.
+let configureQueue: Promise<unknown> = Promise.resolve();
+
+export function configureRevenueCat(rcId: string): Promise<ConfigureResult> {
+  const run = configureQueue.then(() => configureOnce(rcId));
+
+  configureQueue = run.catch(() => undefined);
+
+  return run;
+}
+
+async function configureOnce(rcId: string): Promise<ConfigureResult> {
   if (!rcId || !RC_ID_PATTERN.test(rcId)) {
     throw new Error('RevenueCat id must match mlg1_ followed by 64 hex characters');
   }
@@ -119,6 +139,15 @@ export async function configureRevenueCat(
   Purchases.configure({ apiKey, appUserID: rcId });
   sdkConfigured = true;
   configuredAppUserId = rcId;
+
+  try {
+    // A purchase approved or restored in the background reaches the supporter record this way.
+    Purchases.addCustomerInfoUpdateListener((info) => {
+      void noteCustomerInfo(summarizeCustomerInfo(info));
+    });
+  } catch {
+    // Best effort: every purchase, restore and supporter screen records what it sees anyway.
+  }
 
   return { appUserID: rcId, alreadyConfigured: false, matchesRequested: true };
 }
@@ -228,4 +257,80 @@ export async function getMonthlyPriceString(rcId: string): Promise<string | null
 
     return null;
   }
+}
+
+/** One supporter amount as the store sells it: the price string is the store's own. */
+export type SupporterOffer = { productId: SupporterProductId; priceString: string };
+
+async function fetchSupporterStoreProducts(ids: readonly SupporterProductId[]) {
+  const {
+    PRODUCT_CATEGORY,
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+  }: typeof import('react-native-purchases') = require('react-native-purchases');
+
+  // One-time products: without the category Android looks for subscriptions and finds nothing.
+  return purchasesSdk().getProducts([...ids], PRODUCT_CATEGORY.NON_SUBSCRIPTION);
+}
+
+/**
+ * The supporter amounts the store offers, smallest first, with its prices. Configures nothing: call
+ * `ensureRevenueCatIdentity` first. A store that never answers reads as a dropped connection.
+ */
+export async function getSupporterOffers(): Promise<SupporterOffer[]> {
+  requireConfigured();
+
+  const products = await withStoreTimeout(
+    fetchSupporterStoreProducts(SUPPORTER_PRODUCT_IDS),
+    PRICE_LOOKUP_TIMEOUT_MS
+  );
+
+  return SUPPORTER_PRODUCT_IDS.flatMap((productId) => {
+    const found = products.find((product) => product.identifier === productId);
+
+    return found ? [{ productId, priceString: found.priceString }] : [];
+  });
+}
+
+/**
+ * Opens the store's purchase sheet for one amount. Resolves null when the store does not sell it.
+ * `beforeSheet` runs once the product is found, right before the store takes over.
+ */
+export async function buySupporterProduct(
+  productId: SupporterProductId,
+  beforeSheet: () => Promise<unknown>
+): Promise<ReturnType<typeof summarizePurchase> | null> {
+  requireConfigured();
+
+  const products = await withStoreTimeout(
+    fetchSupporterStoreProducts([productId]),
+    PRICE_LOOKUP_TIMEOUT_MS
+  );
+  const product = products.find((candidate) => candidate.identifier === productId);
+
+  if (!product) {
+    return null;
+  }
+
+  await beforeSheet();
+
+  // The purchase itself has no timeout: the person may take as long as they like on the sheet.
+  return summarizePurchase(await purchasesSdk().purchaseStoreProduct(product));
+}
+
+/** What RevenueCat knows about this id now, asking its server instead of the SDK's cache. */
+export async function getFreshCustomerInfo(): Promise<ReturnType<typeof summarizeCustomerInfo>> {
+  requireConfigured();
+
+  const Purchases = purchasesSdk();
+
+  return summarizeCustomerInfo(
+    await withStoreTimeout(
+      (async () => {
+        await Purchases.invalidateCustomerInfoCache();
+
+        return Purchases.getCustomerInfo();
+      })(),
+      PRICE_LOOKUP_TIMEOUT_MS
+    )
+  );
 }

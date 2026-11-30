@@ -16,6 +16,7 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { Alert, Platform, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/theme/Button';
+import { SUPPORTER_PRODUCT_IDS } from '@/constants/supporter';
 import { useTheme } from '@/hooks/useTheme';
 import {
   DEVICE_KEY_STORAGE_DESCRIPTION,
@@ -27,8 +28,10 @@ import {
 } from '@/services/premium/deviceKeyStore';
 import {
   buyMonthly,
+  buySupporterProduct,
   configureRevenueCat,
   getConfiguredAppUserId,
+  getSupporterOffers,
   logInTo,
   restorePurchases,
   revenueCatApiKey,
@@ -367,6 +370,21 @@ function RevenueCatSection({
         disabled={busy}
         onPress={() => void run('restore', restorePurchases)}
       />
+      <Button
+        label="Fetch supporter products"
+        disabled={busy}
+        onPress={() => void run('supporterOffers', getSupporterOffers)}
+      />
+      {SUPPORTER_PRODUCT_IDS.map((productId) => (
+        <Button
+          key={productId}
+          label={`Buy ${productId}`}
+          disabled={busy}
+          onPress={() =>
+            void run('buySupporter', () => buySupporterProduct(productId, async () => undefined))
+          }
+        />
+      ))}
       <Button
         label="syncPurchases"
         disabled={busy}

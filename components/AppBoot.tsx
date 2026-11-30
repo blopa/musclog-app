@@ -26,6 +26,7 @@ import { recoverInterruptedCoachReply } from '@/services/coachReplyStream';
 import { healthDataSyncService } from '@/services/healthDataSync';
 import { refreshAllNotifications } from '@/services/notificationRefresh';
 import { NotificationService } from '@/services/NotificationService';
+import { checkPendingSupporter } from '@/services/supporter/supporterService';
 import { getActiveWorkoutLogId, pruneWorkoutInsights } from '@/utils/activeWorkoutStorage';
 import { captureBootException } from '@/utils/bootErrorReporting';
 import { configureDailyTasks } from '@/utils/configureDailyTasks';
@@ -140,6 +141,28 @@ export function AppBoot() {
         .catch((err) => captureBootException(err, 'configureDailyTasks.bootStartup')),
       notificationInit,
     ]).catch((err) => captureBootException(err, 'AppBoot.nativeBootTasks'));
+  }, []);
+
+  useEffect(() => {
+    if (Platform.OS === 'web' || isStaticExport) {
+      return;
+    }
+
+    // A supporter purchase that never got a result (pending approval, the app closed during it) is
+    // looked at again on start and on every return. With nothing pending this only reads storage.
+    const check = () => {
+      checkPendingSupporter().catch((err) => captureBootException(err, 'checkPendingSupporter'));
+    };
+
+    check();
+
+    const subscription = AppState.addEventListener('change', (status) => {
+      if (status === 'active') {
+        check();
+      }
+    });
+
+    return () => subscription.remove();
   }, []);
 
   useEffect(() => {

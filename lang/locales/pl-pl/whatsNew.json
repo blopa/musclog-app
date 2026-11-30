@@ -479,6 +479,12 @@
             }
           }
         }
+      },
+      "v2_19_0": {
+        "supporter": {
+          "title": "Wesprzyj Musclog, jeśli chcesz",
+          "description": "Musclog pozostaje darmowy, z wszystkimi funkcjami. Jeśli chcesz pomóc go finansować, są teraz trzy małe jednorazowe zakupy wspierające. Dodają tylko odznakę i nic więcej. Znajdziesz je w: Ustawienia, w sekcji Pomoc i opinie."
+        }
       }
     }
   }

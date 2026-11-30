@@ -12,6 +12,7 @@ import {
   PREMIUM_DEVICE_STATE,
   REVIEW_PROMPT_STATE,
   SETTINGS_MIRROR_STORAGE_KEY,
+  SUPPORTER_DEVICE_STATE,
   TEMP_NUTRITION_PLAN,
   VOICE_BROWSER_NOTICE_ACCEPTED,
 } from '@/constants/misc';
@@ -56,6 +57,16 @@ export const ASYNC_STORAGE_EXCLUDED_KEYS = new Set([
   LOCAL_ROUTER_MODEL_DOWNLOAD_STATE,
   // Consent given in one browser: a restore elsewhere asks again.
   VOICE_BROWSER_NOTICE_ACCEPTED,
+  // A supporter purchase belongs to a store account: another device finds it by restoring.
+  SUPPORTER_DEVICE_STATE,
+]);
+
+/**
+ * Keys a restore drops from the incoming file, so a hand-made or foreign backup cannot write them.
+ * Being in `ASYNC_STORAGE_EXCLUDED_KEYS` only keeps them out of exports and spares the local value.
+ */
+export const ASYNC_STORAGE_NEVER_RESTORED_KEYS: ReadonlySet<string> = new Set([
+  SUPPORTER_DEVICE_STATE,
 ]);
 
 export const WEB_BACKUP_DATA_PREFIX = 'musclog_backup_data_';

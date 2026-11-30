@@ -321,6 +321,16 @@ export default function Privacy() {
                   </ul>
                 </div>
 
+                {/* Supporter purchases */}
+                <div>
+                  <h3 className="mb-2 text-base font-semibold text-text-primary">
+                    {t('sections.collecting.supporter.title')}
+                  </h3>
+                  <p className="text-sm leading-relaxed" style={{ color: BODY_TEXT_SOFT }}>
+                    {t('sections.collecting.supporter.content')}
+                  </p>
+                </div>
+
                 {/* Food Databases */}
                 <div>
                   <h3 className="mb-2 text-base font-semibold text-text-primary">

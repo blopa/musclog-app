@@ -39,13 +39,15 @@ Uygulama şu dillerde sunulmaktadır: İngilizce, İspanyolca, Felemenkçe, Port
 • Koçun seninle nasıl konuşacağını seç. Musclog'da hiçbir şey yapay zekâ gerektirmez.
 
 <b>Musclog Iron (isteğe bağlı)</b>
-Musclog Iron, kendi anahtarın olmadan yapay zekâ isteklerini yanıtlayan aylık bir aboneliktir. Ödeme mağaza hesabından tahsil edilir ve iptal etmediğin sürece her ay otomatik yenilenir; yenilemeden en az 24 saat önce mağaza hesabı ayarlarından iptal edebilirsin. Musclog'un geri kalanı ücretsiz kalır. Koşullar: https://musclog.app/en/terms
+Musclog Iron, kendi anahtarın olmadan yapay zekâ isteklerini yanıtlayan aylık bir aboneliktir. Ödeme mağaza hesabından tahsil edilir ve iptal etmediğin sürece her ay otomatik yenilenir; yenilemeden en az 24 saat önce mağaza hesabı ayarlarından iptal edebilirsin. Diğer özellikler ücretsiz kalır. Koşullar: https://musclog.app/en/terms
+
+İsteğe bağlı tek seferlik alımlar yalnızca destekçi rozeti ekler.
 
 <b>Tasarımdan itibaren gizli</b>
 • Kilo, vücut yağı ve yemek günlükleri cihazında şifrelenir.
 • Tüm uygulamayı ya da yalnızca döngü, antrenman, yemek veya ilerleme verilerini biyometrik veya kilit koduyla kilitle.
-• Verilerini dışa aktar veya yedekle ya da QR kodları tarayarak bulut olmadan başka bir telefona taşı.
-• Anonim çökme raporları hataların düzeltilmesine yardımcı olur ve ayarlardan kapatılabilir.
+• Verilerini dışa aktar, yedekle ya da QR kodlarıyla bulutsuz başka telefona taşı.
+• Anonim çökme raporları hata düzeltmeye yardımcı olur; kapatılabilir.
 • Ana ekran widget'ları ve birkaç renk teması.
 
 Musclog tıbbi bir cihaz değildir; herhangi bir tıbbi durumu teşhis etmez, tedavi etmez, iyileştirmez veya önlemez. Tıbbi tavsiye, teşhis veya tedavi için bir sağlık uzmanına danış.

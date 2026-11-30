@@ -130,6 +130,25 @@ export default function Terms() {
       ),
     },
     {
+      title: t('sections.supporter.title'),
+      content: (
+        <>
+          <p className="mb-4 leading-relaxed" style={{ color: BODY_TEXT_SOFT }}>
+            {t('sections.supporter.content1')}
+          </p>
+          <p className="mb-4 leading-relaxed" style={{ color: BODY_TEXT_SOFT }}>
+            {t('sections.supporter.content2')}
+          </p>
+          <p className="mb-4 leading-relaxed" style={{ color: BODY_TEXT_SOFT }}>
+            {t('sections.supporter.content3')}
+          </p>
+          <p className="leading-relaxed" style={{ color: BODY_TEXT_SOFT }}>
+            {t('sections.supporter.content4')}
+          </p>
+        </>
+      ),
+    },
+    {
       title: t('sections.aiOutput.title'),
       content: (
         <>

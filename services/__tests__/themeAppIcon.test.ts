@@ -9,6 +9,7 @@ const mockNativeModule: {
   } | null;
 } = { current: null };
 const mockHandleError = jest.fn();
+const mockShouldBadgeAppIcon = jest.fn<Promise<boolean>, []>();
 
 jest.mock('react-native', () => ({
   Platform: mockPlatform,
@@ -23,6 +24,9 @@ jest.mock('@/modules/theme-app-icon', () => ({
   get themeAppIconModule() {
     return mockNativeModule.current;
   },
+}));
+jest.mock('@/services/supporter/supporterStore', () => ({
+  shouldBadgeAppIcon: () => mockShouldBadgeAppIcon(),
 }));
 jest.mock('@/utils/handleError', () => ({
   handleError: (...args: unknown[]) => mockHandleError(...args),
@@ -49,6 +53,8 @@ const flush = () => new Promise((resolve) => setImmediate(resolve));
 beforeEach(() => {
   mockListeners.length = 0;
   mockHandleError.mockReset();
+  mockShouldBadgeAppIcon.mockReset();
+  mockShouldBadgeAppIcon.mockResolvedValue(false);
   mockNativeModule.current = null;
   mockPlatform.OS = 'ios';
 });
@@ -125,5 +131,80 @@ describe('syncAppIconWithTheme', () => {
     expect(mockHandleError).toHaveBeenCalledWith(expect.any(Error), 'themeAppIcon.apply', {
       showSnackbar: false,
     });
+  });
+
+  it('uses the badged icon when the supporter badge is on, for a theme, the default theme and system', async () => {
+    mockShouldBadgeAppIcon.mockResolvedValue(true);
+    const native = nativeModule(null);
+    const { syncAppIconWithTheme } = loadService();
+
+    await syncAppIconWithTheme('kinetic-volt');
+    expect(native.setAppIcon).toHaveBeenLastCalledWith('KineticVoltSupporter');
+
+    await syncAppIconWithTheme('kinetic-depth');
+    expect(native.setAppIcon).toHaveBeenLastCalledWith('KineticDepthSupporter');
+
+    await syncAppIconWithTheme('system');
+    expect(native.setAppIcon).toHaveBeenLastCalledWith('KineticDepthSupporter');
+  });
+
+  it('uses the badged icon on Android too', async () => {
+    mockPlatform.OS = 'android';
+    mockShouldBadgeAppIcon.mockResolvedValue(true);
+    nativeModule(null);
+    const { syncAppIconWithTheme } = loadService();
+
+    await syncAppIconWithTheme('kinetic-light');
+    expect(mockListeners).toHaveLength(1);
+    const native = mockNativeModule.current!;
+    mockListeners[0]('background');
+    await flush();
+    expect(native.setAppIcon).toHaveBeenCalledWith('KineticLightSupporter');
+  });
+
+  it('reports false on Android when the launcher already shows the wanted icon', async () => {
+    mockPlatform.OS = 'android';
+    nativeModule('KineticBlush');
+    const { syncAppIconWithTheme } = loadService();
+
+    await expect(syncAppIconWithTheme('kinetic-blush')).resolves.toBe(false);
+  });
+
+  it('reports true on Android when the launcher shows a different icon', async () => {
+    mockPlatform.OS = 'android';
+    nativeModule('KineticBlush');
+    const { syncAppIconWithTheme } = loadService();
+
+    await expect(syncAppIconWithTheme('kinetic-volt')).resolves.toBe(true);
+  });
+
+  it('picking A, then B, then A before backgrounding applies A, never B', async () => {
+    mockPlatform.OS = 'android';
+    const native = nativeModule(null);
+    const { syncAppIconWithTheme } = loadService();
+
+    await syncAppIconWithTheme('kinetic-light');
+    await syncAppIconWithTheme('kinetic-blush');
+    await syncAppIconWithTheme('kinetic-light');
+    mockListeners[0]('background');
+    await flush();
+
+    expect(native.setAppIcon).toHaveBeenCalledTimes(1);
+    expect(native.setAppIcon).toHaveBeenCalledWith('KineticLight');
+    expect(native.setAppIcon).not.toHaveBeenCalledWith('KineticBlush');
+  });
+
+  it('applies nothing when A is already shown and is picked again after B', async () => {
+    mockPlatform.OS = 'android';
+    const native = nativeModule('KineticLight');
+    const { syncAppIconWithTheme } = loadService();
+
+    await syncAppIconWithTheme('kinetic-blush');
+    await syncAppIconWithTheme('kinetic-light');
+    mockListeners[0]('background');
+    await flush();
+
+    expect(native.setAppIcon).not.toHaveBeenCalledWith('KineticBlush');
+    expect(native.setAppIcon).not.toHaveBeenCalled();
   });
 });

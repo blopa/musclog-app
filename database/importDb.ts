@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 
 import {
   ASYNC_STORAGE_EXCLUDED_KEYS,
+  ASYNC_STORAGE_NEVER_RESTORED_KEYS,
   isRestoreForcedOffSetting,
   RESTORE_ORDER,
 } from '@/constants/exportImport';
@@ -493,7 +494,7 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
     const pairs: [string, string][] = Object.entries(
       asyncStorageData as Record<string, string | null>
     )
-      .filter(([, value]) => value != null)
+      .filter(([key, value]) => value != null && !ASYNC_STORAGE_NEVER_RESTORED_KEYS.has(key))
       .map(([key, value]) => [key, value as string]);
     await replaceAppAsyncStorage(pairs, ASYNC_STORAGE_EXCLUDED_KEYS);
   } else {

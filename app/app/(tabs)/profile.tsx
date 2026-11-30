@@ -30,6 +30,7 @@ import {
 } from '@/components/modals/EditFitnessDetailsModal';
 import { EditPersonalInfoModal } from '@/components/modals/EditPersonalInfoModal';
 import ShowMoreButton from '@/components/ShowMoreButton';
+import { SupporterBadge } from '@/components/supporter/SupporterBadge';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { IconButton } from '@/components/theme/IconButton';
 import { ListGroup } from '@/components/theme/ListGroup';
@@ -41,6 +42,7 @@ import { UserService } from '@/database/services/UserService';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
 import { useSettings } from '@/hooks/useSettings';
+import { useSupporterRecord } from '@/hooks/useSupporter';
 import { useSyncTracking } from '@/hooks/useSyncTracking';
 import { useTheme } from '@/hooks/useTheme';
 import { useUser } from '@/hooks/useUser';
@@ -118,6 +120,7 @@ export default function ProfileScreen() {
     resumeTracking,
   } = useMenstrualCycle();
   const { units, weightUnit, heightUnit, showWeightPrediction } = useSettings();
+  const isSupporter = useSupporterRecord()?.owned === true;
   const { formatDecimal, formatInteger } = useFormatAppNumber();
 
   const { user: dbUser, isLoading: isLoadingUser } = useUser();
@@ -401,9 +404,12 @@ export default function ProfileScreen() {
                     <Edit size={theme.iconSize.sm} color={theme.colors.text.onAccent} />
                   </Pressable>
                 </View>
-                <Text className="mb-1 text-center text-xl font-semibold text-text-primary">
-                  {dbUser?.fullName || t('profile.loading')}
-                </Text>
+                <View className="mb-1 flex-row flex-wrap items-center justify-center gap-2 px-4">
+                  <Text className="shrink text-center text-xl font-semibold text-text-primary">
+                    {dbUser?.fullName || t('profile.loading')}
+                  </Text>
+                  {isSupporter ? <SupporterBadge /> : null}
+                </View>
                 {dbUser?.fitnessGoal ? (
                   <Text className="text-center text-sm text-text-secondary">
                     {t('profile.goal')}:{' '}

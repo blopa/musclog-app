@@ -108,5 +108,12 @@ export const REVIEW_PROMPT_STATE = 'reviewPromptState';
 // would claim an enrollment its own key never made.
 export const PREMIUM_DEVICE_STATE = 'premiumDeviceState';
 
+/**
+ * Device-local supporter record (badge, bought amounts, a purchase still pending): never exported,
+ * never taken from a backup, kept through a reseed and "Delete all data".
+ * See `services/supporter/supporterStore.ts`.
+ */
+export const SUPPORTER_DEVICE_STATE = 'supporterDeviceState';
+
 // The one-time "how a set works" tip in the live workout session; set once it is dismissed.
 export const WORKOUT_FIRST_TIP_SEEN = 'workoutFirstTipSeen';

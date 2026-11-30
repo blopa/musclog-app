@@ -1,0 +1,45 @@
+{
+  "supporter": {
+    "title": "Musclog unterstützen",
+    "row": {
+      "title": "Musclog unterstützen",
+      "subtitle": "Optionaler Einmalkauf",
+      "restoreSubtitle": "Einen Unterstützungskauf wiederherstellen",
+      "thanksSubtitle": "Du unterstützt Musclog. Danke."
+    },
+    "headline": "Musclog ist kostenlos, und jede Funktion bleibt kostenlos.",
+    "note": "Ich habe gesagt, dass alles kostenlos bleibt. Das sperrt nichts, aber man kann dafür bezahlen, deshalb sage ich dir genau, was es ist.",
+    "explanation": "Wähle einen Betrag. Jeder ist ein Einmalkauf mit demselben Dank: ein Unterstützer-Abzeichen in deinem Profil und auf dem App-Symbol. Es schaltet keine Funktionen frei.",
+    "notIron": "Das ist nicht Musclog Iron und enthält keine gehostete KI.",
+    "storeAccount": "Der Kauf gehört zu deinem Store-Konto. Stelle ihn nach einer Neuinstallation wieder her. Er wandert nicht zwischen App-Stores.",
+    "noPressure": "Kein Druck: Musclog funktioniert genauso ohne ihn.",
+    "buy": "Mit {{price}} unterstützen",
+    "bought": "Gekauft · {{price}}",
+    "restore": "Kauf wiederherstellen",
+    "iconToggle": "Abzeichen auf dem App-Symbol anzeigen",
+    "badge": {
+      "label": "Unterstützer",
+      "accessibility": "Musclog-Unterstützer"
+    },
+    "loading": "Preise werden geladen…",
+    "working": {
+      "purchase": "Warten auf den Store…",
+      "restore": "Deine Käufe werden geprüft…"
+    },
+    "notice": {
+      "thank_you": "Danke. Dein Abzeichen ist bereit.",
+      "restored": "Dein Unterstützer-Abzeichen ist zurück.",
+      "nothing_found": "Auf diesem Store-Konto wurde kein Unterstützungskauf gefunden. Prüfe, ob du mit dem Konto angemeldet bist, das du verwendet hast.",
+      "pending": "Warten auf die Genehmigung der Zahlung. Das Abzeichen erscheint, sobald der Store es bestätigt. Du musst nicht noch einmal zahlen.",
+      "network": "Der Store ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
+      "not_allowed": "Dieses Gerät oder Konto kann keine Käufe tätigen.",
+      "not_available": "Unterstützungskäufe sind gerade nicht verfügbar.",
+      "device_key": "Musclog konnte den Kaufschlüssel dieses Geräts nicht lesen und kann den Store daher nicht erreichen. Schreib an {{email}}.",
+      "failed": "Der Kauf hat nicht geklappt. Wurdest du belastet, tippe auf Kauf wiederherstellen.",
+      "restore_failed": "Der Kauf konnte nicht wiederhergestellt werden. Versuche es erneut.",
+      "load_failed": "Die Preise konnten nicht geladen werden. Versuche es erneut."
+    },
+    "terms": "Nutzungsbedingungen",
+    "privacy": "Datenschutzerklärung"
+  }
+}

@@ -605,7 +605,7 @@
     "privacy": {
       "titleStart": "Privacybeleid",
       "titleHighlight": "",
-      "lastUpdated": "Laatst bijgewerkt: 27 november 2026",
+      "lastUpdated": "Laatst bijgewerkt: 29 november 2026",
       "highlights": {
         "dataProtection": {
           "title": "Gegevensbescherming",
@@ -680,7 +680,8 @@
               "Gegevens die u zelf exporteert, back-upt, deelt of naar een ander apparaat verplaatst.",
               "Gebruiksgegevens van bezoeken aan de website (zie \"Website-analyse\" hieronder).",
               "Verzoeken voor oefenfoto's, die de applicatie van musclog.app laadt wanneer ze worden getoond. Zoals elk webverzoek onthullen ze Uw IP-adres aan de webserver.",
-              "Een rapport dat U kiest te versturen over een AI-antwoord (zie “Anonieme crashrapporten” hieronder)."
+              "Een rapport dat U kiest te versturen over een AI-antwoord (zie “Anonieme crashrapporten” hieronder).",
+              "Het openen van het scherm „Steun Musclog“, of het kopen of herstellen van een steunaankoop, waarbij RevenueCat en Uw appwinkel worden benaderd (zie „Steunaankopen“ hieronder)."
             ]
           },
           "usageData": {
@@ -731,6 +732,10 @@
           "foodData": {
             "title": "Voedingsdatabases",
             "content": "Wanneer U naar een voedingsmiddel zoekt of een barcode scant, wordt de zoektekst of barcode gestuurd naar de voedingsdatabase die in de instellingen van de applicatie is gekozen: Open Food Facts, de USDA FoodData Central-database of de eigen voedingsdatabase van Musclog, die productinformatie van supermarkten in Nederland bevat. Er wordt geen account, naam of andere persoonlijke informatie aan deze verzoeken gekoppeld, hoewel ze, zoals elk internetverzoek, Uw IP-adres onthullen aan de dienst die ze ontvangt. U kunt ook kiezen alleen te zoeken in de voedingsmiddelen die op Uw Apparaat zijn opgeslagen."
+          },
+          "supporter": {
+            "title": "Steunaankopen",
+            "content": "Als U het scherm „Steun Musclog“ in de applicatie opent, of een steunaankoop doet of herstelt, maakt de applicatie een identificatie aan uit een sleutel die op Uw Apparaat blijft (dezelfde die Musclog Iron gebruikt), en neemt contact op met RevenueCat, zodat de prijzen van de winkel getoond en Uw aankoop bevestigd kunnen worden. RevenueCat verwerkt die identificatie, Uw aankoopstatus bij de winkel en de technische gegevens die een app-aankoopdienst verwerkt, zoals Uw IP-adres. Zolang een aankoop nog op een resultaat wacht, controleert de applicatie die opnieuw wanneer ze start of wanneer U er naar terugkeert. Musclog ontvangt geen naam, e-mailadres of betaalgegevens: betalen gebeurt via Apple of Google. De steunbadge wordt op Uw Apparaat opgeslagen en maakt geen deel uit van back-ups. Het verwijderen van alle gegevens in de applicatie behoudt hem, omdat hij een aankoop vastlegt; het verwijderen van de applicatie haalt hem van het apparaat."
           }
         },
         "trainingData": {
@@ -755,7 +760,7 @@
           "items": [
             "Met de providers die u kiest: zoekopdrachten naar voeding gaan naar de voedingsdatabase die u selecteert en AI-verzoeken gaan naar de AI-provider die u configureert.",
             "Met Hugging Face, als u het AI-model op het apparaat wilt downloaden: net als bij elk bestandsdownload vertelt het verzoek Hugging Face het IP-adres van uw apparaat. Het model draait daarna op uw apparaat, en wat u het vraagt blijft op uw apparaat.",
-            "Met Dienstverleners die delen van de Dienst voor Ons uitvoeren: Sentry (crashrapporten, rapporten die U over AI-antwoorden verstuurt, en foutrapporten van de dienst van Musclog Iron die geen berichtinhoud of identificaties bevatten), OpenRouter en Google (de gratis Musclog AI-optie), Cloudflare, OpenRouter of Otari, en RevenueCat (Musclog Iron), GitHub en Cloudflare (hosting van de website) en Google Analytics (de website, alleen nadat U analyse heeft geaccepteerd).",
+            "Met Dienstverleners die delen van de Dienst voor Ons uitvoeren: Sentry (crashrapporten, rapporten die U over AI-antwoorden verstuurt, en foutrapporten van de dienst van Musclog Iron die geen berichtinhoud of identificaties bevatten), OpenRouter en Google (de gratis Musclog AI-optie), Cloudflare, OpenRouter of Otari, en RevenueCat (Musclog Iron), RevenueCat (steunaankopen), GitHub en Cloudflare (hosting van de website) en Google Analytics (de website, alleen nadat U analyse heeft geaccepteerd).",
             "Wanneer de wet dit vereist, zoals beschreven onder \"Openbaarmaking van uw Persoonsgegevens\".",
             "Met uw toestemming, bijvoorbeeld wanneer u zelf gegevens exporteert of deelt.",
             "Wij verkopen uw gegevens niet en delen ze niet met adverteerders of datahandelaren."
@@ -763,15 +768,15 @@
         },
         "retention": {
           "title": "Bewaring van uw Persoonsgegevens",
-          "content": "Gegevens in de applicatie blijven op Uw Apparaat totdat u ze verwijdert of de applicatie verwijdert. Anonieme crashrapporten worden door Sentry gedurende een beperkte periode bewaard en daarna verwijderd. OpenRouter bewaart de inhoud van verzoeken die via de gratis Musclog AI-optie worden verzonden niet; Google kan ze bewaren zoals beschreven onder \"Optionele AI-functies\". Bij Musclog Iron slaan noch OpenRouter noch Otari de inhoud van verzoeken op, behalve de controle door OpenRouter die onder \"Optionele AI-functies\" wordt beschreven. De dienst van Musclog Iron bewaart de vingerafdruk van elk verzoek 7 dagen nadat erop is geantwoord, de gebruiksaantallen 60 dagen nadat de factureringsperiode waartoe ze behoren is afgelopen, en de apparaatidentificatie totdat U Ons vraagt die te verwijderen (zie \"Uw Persoonsgegevens verwijderen\" hieronder: neem per e-mail contact met Ons op). Er wordt geen berichten- of fotogegevens bewaard. Website-analysegegevens worden bewaard zoals beschreven onder \"Website-analyse\"."
+          "content": "Gegevens in de applicatie blijven op Uw Apparaat totdat u ze verwijdert of de applicatie verwijdert. Anonieme crashrapporten worden door Sentry gedurende een beperkte periode bewaard en daarna verwijderd. OpenRouter bewaart de inhoud van verzoeken die via de gratis Musclog AI-optie worden verzonden niet; Google kan ze bewaren zoals beschreven onder \"Optionele AI-functies\". Bij Musclog Iron slaan noch OpenRouter noch Otari de inhoud van verzoeken op, behalve de controle door OpenRouter die onder \"Optionele AI-functies\" wordt beschreven. De dienst van Musclog Iron bewaart de vingerafdruk van elk verzoek 7 dagen nadat erop is geantwoord, de gebruiksaantallen 60 dagen nadat de factureringsperiode waartoe ze behoren is afgelopen, en de apparaatidentificatie totdat U Ons vraagt die te verwijderen (zie \"Uw Persoonsgegevens verwijderen\" hieronder: neem per e-mail contact met Ons op). Er wordt geen berichten- of fotogegevens bewaard. Gegevens over steunaankopen worden bewaard door RevenueCat en Uw appwinkel onder hun eigen beleid. Website-analysegegevens worden bewaard zoals beschreven onder \"Website-analyse\"."
         },
         "transfer": {
           "title": "Overdracht van uw Persoonsgegevens",
-          "content": "Crashrapporten, zoekopdrachten naar voeding, AI-verzoeken, abonnementscontroles en website-analyses worden verwerkt door de diensten die in dit Privacybeleid worden genoemd. Deze kunnen zich buiten Uw land en buiten de Europese Economische Ruimte bevinden (bijvoorbeeld Cloudflare, OpenRouter, Otari, RevenueCat en Sentry), waar de wetgeving inzake gegevensbescherming kan verschillen van die in Uw rechtsgebied. Wanneer dit gebeurt, vertrouwen Wij op de waarborgen die elke aanbieder biedt, zoals het EU-VS Data Privacy Framework of de standaardcontractbepalingen van de Europese Commissie. Musclog neemt redelijke maatregelen om ervoor te zorgen dat deze gegevens veilig en in overeenstemming met dit Privacybeleid worden behandeld."
+          "content": "Crashrapporten, zoekopdrachten naar voeding, AI-verzoeken, abonnements- en aankoopcontroles en website-analyses worden verwerkt door de diensten die in dit Privacybeleid worden genoemd. Deze kunnen zich buiten Uw land en buiten de Europese Economische Ruimte bevinden (bijvoorbeeld Cloudflare, OpenRouter, Otari, RevenueCat en Sentry), waar de wetgeving inzake gegevensbescherming kan verschillen van die in Uw rechtsgebied. Wanneer dit gebeurt, vertrouwen Wij op de waarborgen die elke aanbieder biedt, zoals het EU-VS Data Privacy Framework of de standaardcontractbepalingen van de Europese Commissie. Musclog neemt redelijke maatregelen om ervoor te zorgen dat deze gegevens veilig en in overeenstemming met dit Privacybeleid worden behandeld."
         },
         "deletion": {
           "title": "Uw Persoonsgegevens verwijderen",
-          "content": "Omdat Uw gegevens op Uw Apparaat zijn opgeslagen, kunt U ze op elk moment verwijderen: verwijder afzonderlijke items, verwijder alle gegevens via de gegevensinstellingen van de applicatie, of verwijder de applicatie. Musclog heeft geen account dat verwijderd kan worden, en Musclog Iron heeft er ook geen nodig: \"Musclog Iron op dit apparaat resetten\" in de applicatie vergeet de Musclog Iron-registratie en apparaatsleutel van dit apparaat, maar zegt Uw abonnement niet op, dat U beheert in Uw account bij de appwinkel. Als U wilt dat Wij helpen bij het verwijderen van een crashrapport of andere gegevens die Uw Apparaat hebben verlaten, inclusief het apparaat-identificatienummer van Musclog Iron, neem dan per e-mail contact met Ons op; Wij verwerken zulke verzoeken binnen één maand."
+          "content": "Omdat Uw gegevens op Uw Apparaat zijn opgeslagen, kunt U ze op elk moment verwijderen: verwijder afzonderlijke items, verwijder alle gegevens via de gegevensinstellingen van de applicatie, of verwijder de applicatie. Musclog heeft geen account dat verwijderd kan worden, en Musclog Iron heeft er ook geen nodig: \"Musclog Iron op dit apparaat resetten\" in de applicatie vergeet de Musclog Iron-registratie en apparaatsleutel van dit apparaat, maar zegt Uw abonnement niet op, dat U beheert in Uw account bij de appwinkel. Als U wilt dat Wij helpen bij het verwijderen van een crashrapport of andere gegevens die Uw Apparaat hebben verlaten, inclusief het apparaat-identificatienummer dat Musclog Iron en steunaankopen gebruiken, neem dan per e-mail contact met Ons op; Wij verwerken zulke verzoeken binnen één maand."
         },
         "disclosure": {
           "title": "Openbaarmaking van uw Persoonsgegevens",
@@ -836,6 +841,7 @@
           "content": "Waar de AVG van toepassing is, verwerken Wij Persoonsgegevens op de volgende grondslagen:",
           "items": [
             "Om Uw Musclog Iron-abonnement te controleren en het apparaat-identificatienummer en de gebruiksaantallen bij te houden: de uitvoering van Onze overeenkomst met U (art. 6 lid 1 sub b AVG) en Ons gerechtvaardigd belang om misbruik en ongecontroleerde kosten te voorkomen (art. 6 lid 1 sub f AVG).",
+            "Om de prijs van een steunaankoop te tonen, te bevestigen en te herstellen: de uitvoering van de overeenkomst die U vraagt (art. 6 lid 1 sub b AVG).",
             "Om Uw verzoeken naar de gratis Musclog AI-optie, naar Musclog Iron of naar een door U ingestelde aanbieder te sturen: Uw toestemming (art. 6 lid 1 sub a AVG), gegeven in de applicatie voordat er iets wordt verzonden. Als die verzoeken gezondheidsgegevens bevatten, zoals lichaamsmaten, voeding of trainingen, is dit Uw uitdrukkelijke toestemming (art. 9 lid 2 sub a AVG). U kunt die intrekken door de functie uit te schakelen.",
             "Anonieme crashrapporten: Ons gerechtvaardigd belang om bugs te vinden en te verhelpen (art. 6 lid 1 sub f AVG). U kunt bezwaar maken door ze uit te schakelen.",
             "Website-analyses: Uw toestemming (art. 6 lid 1 sub a AVG), zoals beschreven onder \"Website-analyses\"."
@@ -886,7 +892,7 @@
     "terms": {
       "titleStart": "Algemene",
       "conditions": "Voorwaarden",
-      "lastUpdated": "Laatst bijgewerkt: 27 november 2026",
+      "lastUpdated": "Laatst bijgewerkt: 29 november 2026",
       "highlights": {
         "agreement": {
           "title": "Gebruikersovereenkomst",
@@ -942,7 +948,7 @@
         },
         "subscription": {
           "title": "Musclog Iron-abonnement",
-          "content1": "Musclog Iron is een optioneel maandelijks abonnement dat AI-verzoeken beantwoordt via de gehoste dienst van Musclog, zodat u uw eigen sleutel niet nodig hebt. Al het andere in Musclog is gratis, en de gratis Musclog AI-optie en uw eigen sleutels blijven zonder dit abonnement werken. De gehoste dienst van Musclog stuurt Uw verzoeken door via een AI-gateway, OpenRouter of Otari (van Mozilla.ai), naar AI-modelaanbieders. Hoe zij Uw verzoeken verwerken, wordt beschreven in Ons Privacybeleid en in hun eigen privacybeleid en voorwaarden, hieronder gelinkt.",
+          "content1": "Musclog Iron is een optioneel maandelijks abonnement dat AI-verzoeken beantwoordt via de gehoste dienst van Musclog, zodat u uw eigen sleutel niet nodig hebt. Elke andere functie in Musclog is gratis, en de gratis Musclog AI-optie en uw eigen sleutels blijven zonder dit abonnement werken. De gehoste dienst van Musclog stuurt Uw verzoeken door via een AI-gateway, OpenRouter of Otari (van Mozilla.ai), naar AI-modelaanbieders. Hoe zij Uw verzoeken verwerken, wordt beschreven in Ons Privacybeleid en in hun eigen privacybeleid en voorwaarden, hieronder gelinkt.",
           "content2": "Het abonnement wordt verkocht en gefactureerd door Apple of Google, niet door Ons. De prijs wordt in de applicatie getoond, in uw valuta, voordat u koopt. De betaling wordt bij bevestiging van uw appwinkelaccount in rekening gebracht, en het abonnement wordt elke maand automatisch verlengd, tenzij u het minstens 24 uur voor het einde van de lopende periode opzegt. U kunt het beheren of opzeggen in de instellingen van uw appwinkelaccount, en terugbetalingen worden door de winkel afgehandeld volgens haar eigen beleid.",
           "content3": "Musclog Iron omvat een beperkt tegoed aan AI-verzoeken, en de applicatie toont hoeveel er nog over is. Wanneer het op is, wordt gehoste AI gepauzeerd tot het wordt vernieuwd, en uw eigen sleutels en de gratis optie blijven werken. Aankopen herstellen in de applicatie zet Musclog Iron weer aan voor een apparaat dat is aangemeld met het appwinkelaccount waarmee is gekocht.",
           "content4": "Wij kunnen Musclog Iron wijzigen om een geldige reden, zoals een wetswijziging of een wijziging bij de aanbieders waarop het steunt. Als een wijziging het voor U merkbaar slechter maakt, laten Wij het U vooraf weten en kunt U kosteloos opzeggen voordat ze ingaat. Als Wij het stopzetten, kondigen Wij dat aan in de applicatie en op deze website en stoppen Wij eerst met nieuwe abonnementen. Voor elke periode die U hebt betaald en niet kunt gebruiken, kunt U bij de winkel om terugbetaling vragen, en Wij ondersteunen dat verzoek.",
@@ -993,6 +999,13 @@
         "eligibility": {
           "title": "Leeftijd",
           "content": "U moet minstens 16 jaar oud zijn om Musclog te gebruiken. Musclog Iron en de gratis Musclog AI-optie zijn alleen voor mensen van 18 jaar en ouder. Aanbieders van AI-opties die U met Uw eigen sleutel verbindt, hebben hun eigen leeftijdsregels."
+        },
+        "supporter": {
+          "title": "Steunaankopen",
+          "content1": "Musclog biedt optionele eenmalige steunaankopen aan, in drie bedragen, om de ontwikkeling te helpen financieren. Elke aankoop geeft hetzelfde bedankje: een steunbadge op Uw profiel en op het app-icoon. Ze ontgrendelen geen functies, zijn geen Musclog Iron-abonnement en bevatten geen gehoste AI. Elke functie van Musclog werkt hetzelfde zonder een van deze aankopen.",
+          "content2": "Een steunaankoop wordt verkocht en gefactureerd door Apple of Google, niet door Ons. De prijs wordt in de applicatie, in Uw valuta, getoond voordat U koopt. U betaalt eenmalig en de aankoop wordt niet verlengd. Terugbetalingen worden door de winkel afgehandeld volgens diens eigen beleid.",
+          "content3": "De aankoop hoort bij het winkelaccount waarmee hij is gedaan. „Aankoop herstellen“ in de applicatie zet de badge weer aan op een apparaat dat is aangemeld bij dat account. Hij wordt niet overgedragen tussen appwinkels.",
+          "content4": "Als U in de Europese Unie of de Europese Economische Ruimte woont, heeft U 14 dagen vanaf de dag van aankoop om zonder opgave van reden van de aankoop af te zien. Om af te zien, laat U Ons dat duidelijk weten via support@musclog.app of op het hieronder genoemde postadres, of vraag een terugbetaling aan via de winkel waar U hebt gekocht. Niets in deze sectie beperkt een recht dat U hebt op grond van consumentenrecht."
         }
       },
       "contact": {
@@ -1168,7 +1181,7 @@
             },
             {
               "question": "Heeft Musclog een abonnement?",
-              "answer": "Musclog is gratis te gebruiken. Loggen, plannen, geschiedenis, grafieken, importeren, exporteren en de gratis AI-opties kosten niets. Musclog Iron is een optioneel maandelijks abonnement dat een gehoste AI-quota toevoegt, zodat u geen eigen sleutel nodig hebt. U hebt het nooit nodig om de rest van de app te gebruiken."
+              "answer": "Musclog is gratis te gebruiken. Loggen, plannen, geschiedenis, grafieken, importeren, exporteren en de gratis AI-opties kosten niets. Musclog Iron is een optioneel maandelijks abonnement dat een gehoste AI-quota toevoegt, zodat u geen eigen sleutel nodig hebt. Daarnaast zijn er optionele eenmalige steunaankopen, die de ontwikkeling helpen financieren en alleen een badge toevoegen. U hebt geen van beide nodig om de app te gebruiken."
             },
             {
               "question": "Kan ik de AI vertrouwen?",

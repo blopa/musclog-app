@@ -24,6 +24,7 @@ import {
   STORE_CANCELLED,
   storeErrorCodeOf,
 } from '@/services/premium/revenueCat';
+import { noteCustomerInfo } from '@/services/supporter/supporterStore';
 import { hexToBytes } from '@/utils/premium/deviceKeyCrypto';
 import {
   type FetchLike,
@@ -271,7 +272,8 @@ type PurchaseStepResult =
 async function restoreStep(rcId: string): Promise<PurchaseStepResult> {
   try {
     await ensureRevenueCatIdentity(rcId);
-    await restorePurchases();
+    // A restore may also bring back a supporter badge.
+    await noteCustomerInfo(await restorePurchases());
 
     return { rcId };
   } catch (e) {
@@ -291,7 +293,9 @@ async function restoreStep(rcId: string): Promise<PurchaseStepResult> {
 async function purchaseStep(rcId: string): Promise<PurchaseStepResult> {
   try {
     await ensureRevenueCatIdentity(rcId);
-    await buyMonthly();
+    const bought = await buyMonthly();
+
+    await noteCustomerInfo(bought?.customerInfo);
 
     return { rcId };
   } catch (e) {

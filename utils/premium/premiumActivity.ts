@@ -5,7 +5,12 @@ import { createListeners } from '@/utils/createListeners';
 // Pure and relative-import-only (no React, no service). Never persisted, never carries a token.
 import type { PremiumActionFailure } from './premiumState';
 
-export type PremiumActivityKind = 'subscribe' | 'restore' | 'reset' | 'toggle';
+/**
+ * `supporter` and `supporterRestore` are the supporter purchases. They share this one lock because
+ * they drive the same store SDK; their results are kept in their own store, never here.
+ */
+export type PremiumActivityKind =
+  'subscribe' | 'restore' | 'reset' | 'toggle' | 'supporter' | 'supporterRestore';
 
 /** What the purchase flow reports: the store sheet, then the Worker's check (once per attempt). */
 export type PremiumProgress = 'store' | 'confirming';

@@ -138,3 +138,44 @@ describe('restoreDatabase AsyncStorage ordering', () => {
     ]);
   });
 });
+
+describe('restoreDatabase and the supporter record', () => {
+  const SUPPORTER_KEY = 'supporterDeviceState';
+  const LOCAL_SUPPORTER = JSON.stringify({ owned: true, products: ['musclog_supporter_small'] });
+  const FOREIGN_SUPPORTER = JSON.stringify({ owned: true, products: ['musclog_supporter_large'] });
+
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    const keys = await AsyncStorage.getAllKeys();
+    if (keys.length > 0) {
+      await AsyncStorage.multiRemove([...keys]);
+    }
+
+    await AsyncStorage.multiSet([
+      ['currentUserSyncId', 'local-user'],
+      ['onboardingCompleted', 'true'],
+      ['seeding_complete', 'true'],
+      [SUPPORTER_KEY, LOCAL_SUPPORTER],
+    ]);
+  });
+
+  // A hand-made or foreign backup must not be able to write a supporter badge into this phone.
+  it('does not write a supporter record carried by the backup, and keeps the local one', async () => {
+    const dump = JSON.stringify({
+      _async_storage_: {
+        currentUserSyncId: 'imported-user',
+        onboardingCompleted: 'true',
+        seeding_complete: 'true',
+        [SUPPORTER_KEY]: FOREIGN_SUPPORTER,
+      },
+      _exportPlatform: 'android',
+      _exportVersion: 26,
+      users: [],
+    });
+
+    await restoreDatabase(dump);
+
+    expect(await AsyncStorage.getItem(SUPPORTER_KEY)).toBe(LOCAL_SUPPORTER);
+    expect(await AsyncStorage.getItem('currentUserSyncId')).toBe('imported-user');
+  });
+});

@@ -479,6 +479,12 @@
             }
           }
         }
+      },
+      "v2_19_0": {
+        "supporter": {
+          "title": "Soutenez Musclog, si vous le souhaitez",
+          "description": "Musclog reste gratuit, avec toutes ses fonctionnalités. Si vous voulez aider à le financer, il existe désormais trois petits achats de soutien ponctuels. Ils ajoutent seulement un badge et rien d'autre. Vous les trouverez dans Réglages, sous Aide et retours."
+        }
       }
     }
   }

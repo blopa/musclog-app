@@ -37,13 +37,15 @@ Musclog es un registro de entrenamiento y contador de calorías gratuito y de c�
 • Elige cómo te habla el coach. Nada requiere IA.
 
 <b>Musclog Iron (opcional)</b>
-Musclog Iron es una suscripción mensual que responde a las peticiones de IA sin tu propia clave. El pago se carga en tu cuenta de la tienda y se renueva cada mes salvo que lo canceles en los ajustes de tu cuenta de la tienda al menos 24 horas antes de la renovación. Todo lo demás de Musclog sigue siendo gratuito. Condiciones: https://musclog.app/en/terms
+Musclog Iron es una suscripción mensual que responde a las peticiones de IA sin tu propia clave. El pago se carga en tu cuenta de la tienda y se renueva cada mes salvo que lo canceles en los ajustes de tu cuenta de la tienda al menos 24 horas antes de la renovación. Las demás funciones siguen siendo gratis. Condiciones: https://musclog.app/en/terms
+
+Compras únicas opcionales añaden solo una insignia de apoyo.
 
 <b>Privado por diseño</b>
 • El peso, la grasa corporal y los registros de comidas se cifran en tu dispositivo.
 • Bloquea toda la app o solo ciclo, entrenamiento, comidas o progreso, con biometría o código del móvil.
 • Exporta o respalda tus datos, o pásalos a otro móvil con códigos QR, sin nube.
-• Los informes de fallos anónimos ayudan a corregir errores y se desactivan en ajustes.
-• Widgets, temas de color e idiomas: English, Español, Nederlands, Português (Brasil), Русский, Deutsch, Français, Italiano, Polski y Türkçe.
+• Los informes anónimos de fallos ayudan a corregirlos y son desactivables.
+• Widgets, temas e idiomas: English, Español, Nederlands, Português (Brasil), Русский, Deutsch, Français, Italiano, Polski y Türkçe.
 
 Musclog no es un producto sanitario y no diagnostica, trata, cura ni previene ninguna afección médica. Consulta a un profesional sanitario para recibir consejo, diagnóstico o tratamiento médico.

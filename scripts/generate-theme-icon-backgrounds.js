@@ -5,13 +5,29 @@ const { Buffer } = require('node:buffer');
 const path = require('node:path');
 const sharp = require('sharp');
 
-const { themeIconBackgroundColor } = require('../constants/themeAppIcons');
+const { themeIconBackgroundColor, themeIconFileName } = require('../constants/themeAppIcons');
 const { THEME_DEFINITIONS, THEME_IDS } = require('../theme.registry');
 
 const RECOLOR_STOPS = [
   { at: 0, token: 'brandBright' },
   { at: 1, token: 'statusInfo' },
 ];
+/**
+ * Where the supporter badge goes, in a 1024 canvas: its centre, its radius, and how far the
+ * lettering moves up to make room. The two outputs are cropped differently, so they differ:
+ * - `adaptive` (transparent art, the Android foreground): launchers cut it to their own shape, so
+ *   the badge stays inside the adaptive-icon safe zone (radius 313 around the centre) and the
+ *   lettering, which ends at y 660, moves up to clear it.
+ * - `opaque` (the iOS icon): the whole square shows, so the badge sits in the tile's bottom-right
+ *   corner, below the lettering.
+ */
+const BADGE_PLACEMENT = Object.freeze({
+  adaptive: Object.freeze({ cx: 680, cy: 686, radius: 70, textLift: 50 }),
+  opaque: Object.freeze({ cx: 768, cy: 772, radius: 78, textLift: 0 }),
+});
+const BADGE_CANVAS = 1024;
+/** The badge art's disc, outline included, as a share of the art's width (79 of 160). */
+const BADGE_ART_RADIUS = 79 / 160;
 const PALETTE_THEME_ID_OVERRIDES = {
   'kinetic-depth': 'kinetic-light',
   'kinetic-light': 'kinetic-depth',
@@ -81,6 +97,32 @@ function recolorPixels(data, width, height, palette) {
   return data;
 }
 
+/** The lettering (moved up if the placement asks) and the badge, sized to the artwork. */
+async function supporterLayers(placement, { badgePath, textPath, width, height }) {
+  const scale = width / BADGE_CANVAS;
+  const lift = Math.round((placement.textLift * height) / BADGE_CANVAS);
+  const text =
+    lift > 0
+      ? await sharp(textPath)
+          .extract({ left: 0, top: lift, width, height: height - lift })
+          .extend({ bottom: lift, background: { r: 0, g: 0, b: 0, alpha: 0 } })
+          .png()
+          .toBuffer()
+      : textPath;
+  const size = Math.max(1, Math.round((placement.radius / BADGE_ART_RADIUS) * scale));
+  const badge = await sharp(badgePath).resize(size, size).png().toBuffer();
+
+  return [
+    { input: text, blend: 'over' },
+    {
+      input: badge,
+      blend: 'over',
+      left: Math.round(placement.cx * scale - size / 2),
+      top: Math.round((placement.cy * height) / BADGE_CANVAS - size / 2),
+    },
+  ];
+}
+
 async function generateThemeIconBackgrounds(options = {}) {
   const repositoryRoot = path.dirname(require.resolve('../theme.registry'));
   const sourcePath = options.sourcePath ?? path.join(repositoryRoot, 'assets', 'icon-bg-color.png');
@@ -89,6 +131,8 @@ async function generateThemeIconBackgrounds(options = {}) {
   const textPath = options.textPath ?? path.join(repositoryRoot, 'assets', 'icon-bg-text.png');
   const outputDirectory =
     options.outputDirectory ?? path.join(repositoryRoot, 'assets', 'theme-icons');
+  const badgePath =
+    options.badgePath ?? path.join(repositoryRoot, 'assets', 'icon-supporter-badge.svg');
   const logger = options.logger ?? console;
   const { data, info } = await sharp(sourcePath)
     .ensureAlpha()
@@ -113,32 +157,58 @@ async function generateThemeIconBackgrounds(options = {}) {
     );
   }
 
+  const adaptiveBadge = await supporterLayers(BADGE_PLACEMENT.adaptive, {
+    badgePath,
+    textPath,
+    width: info.width,
+    height: info.height,
+  });
+  const opaqueBadge = await supporterLayers(BADGE_PLACEMENT.opaque, {
+    badgePath,
+    textPath,
+    width: info.width,
+    height: info.height,
+  });
+  const plainLayers = [
+    { input: glassEffectPath, blend: 'over' },
+    { input: textPath, blend: 'over' },
+  ];
+
   const opaqueDirectory = path.join(outputDirectory, 'opaque');
   await mkdir(opaqueDirectory, { recursive: true });
   const generated = [];
   for (const themeId of THEME_IDS) {
-    const outputPath = path.join(outputDirectory, `icon-bg-${themeId}.png`);
-    const pixels = Buffer.from(data);
     const paletteThemeId = PALETTE_THEME_ID_OVERRIDES[themeId] ?? themeId;
+    const pixels = Buffer.from(data);
     recolorPixels(pixels, info.width, info.height, THEME_DEFINITIONS[paletteThemeId].palette);
-    await sharp(pixels, { raw: { channels: 4, height: info.height, width: info.width } })
-      .composite([
-        { input: glassEffectPath, blend: 'over' },
-        { input: textPath, blend: 'over' },
-      ])
-      .png()
-      .toFile(outputPath);
-    // iOS rejects transparent app icons, so the alternate-icon set ships this copy
-    // flattened onto the theme's own surface (the Android adaptive background too).
-    await sharp(outputPath)
-      .flatten({ background: themeIconBackgroundColor(themeId) })
-      .png()
-      .toFile(path.join(opaqueDirectory, `icon-bg-${themeId}.png`));
-    generated.push(outputPath);
+    const compose = (layers) =>
+      sharp(pixels, { raw: { channels: 4, height: info.height, width: info.width } })
+        .composite(layers)
+        .png();
+    // iOS rejects transparent app icons, so the alternate-icon set ships a copy flattened onto
+    // the theme's own surface (the Android adaptive background too).
+    const flatten = (artwork, outputPath) =>
+      sharp(artwork)
+        .flatten({ background: themeIconBackgroundColor(themeId) })
+        .png()
+        .toFile(outputPath);
+
+    for (const badged of [false, true]) {
+      const fileName = themeIconFileName(themeId, { badged });
+      const outputPath = path.join(outputDirectory, fileName);
+      await compose(
+        badged ? [{ input: glassEffectPath, blend: 'over' }, ...adaptiveBadge] : plainLayers
+      ).toFile(outputPath);
+      const opaqueSource = badged
+        ? await compose([{ input: glassEffectPath, blend: 'over' }, ...opaqueBadge]).toBuffer()
+        : outputPath;
+      await flatten(opaqueSource, path.join(opaqueDirectory, fileName));
+      generated.push(outputPath);
+    }
   }
 
   logger.log(
-    `Generated ${generated.length} theme icon backgrounds in ${outputDirectory} (opaque copies in ${opaqueDirectory}).`
+    `Generated ${generated.length} theme icon backgrounds (plain and supporter) in ${outputDirectory} (opaque copies in ${opaqueDirectory}).`
   );
   return generated;
 }
@@ -150,4 +220,9 @@ if (require.main === module) {
   });
 }
 
-module.exports = { generateThemeIconBackgrounds, interpolateColor, recolorPixels };
+module.exports = {
+  BADGE_PLACEMENT,
+  generateThemeIconBackgrounds,
+  interpolateColor,
+  recolorPixels,
+};

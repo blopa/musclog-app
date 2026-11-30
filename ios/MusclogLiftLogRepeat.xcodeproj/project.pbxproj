@@ -654,7 +654,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 90B8DD76150A2DC081BE79CC /* Pods-MusclogLiftLogRepeat.debug.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIconKineticLight AppIconKineticShock AppIconKineticVolt AppIconKineticBlush AppIconKineticVaria AppIconKineticScope";
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIconKineticLight AppIconKineticShock AppIconKineticVolt AppIconKineticBlush AppIconKineticVaria AppIconKineticScope AppIconKineticDepthSupporter AppIconKineticLightSupporter AppIconKineticShockSupporter AppIconKineticVoltSupporter AppIconKineticBlushSupporter AppIconKineticVariaSupporter AppIconKineticScopeSupporter";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
@@ -695,7 +695,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 2A98C94C73D5288EEB045FF9 /* Pods-MusclogLiftLogRepeat.release.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIconKineticLight AppIconKineticShock AppIconKineticVolt AppIconKineticBlush AppIconKineticVaria AppIconKineticScope";
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIconKineticLight AppIconKineticShock AppIconKineticVolt AppIconKineticBlush AppIconKineticVaria AppIconKineticScope AppIconKineticDepthSupporter AppIconKineticLightSupporter AppIconKineticShockSupporter AppIconKineticVoltSupporter AppIconKineticBlushSupporter AppIconKineticVariaSupporter AppIconKineticScopeSupporter";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";

@@ -8,6 +8,7 @@ import {
 import { Platform } from 'react-native';
 
 import { DATABASE_NAME, ENCRYPTION_KEY } from '@/constants/database';
+import { SUPPORTER_DEVICE_STATE } from '@/constants/misc';
 import { database } from '@/database/database-instance';
 import { waitForBootMigrations } from '@/database/dbReady';
 import { reloadApp } from '@/utils/app';
@@ -53,6 +54,10 @@ export async function clearAllAppData(): Promise<void> {
     await database.unsafeResetDatabase();
   });
 
+  // A bought supporter badge is a purchase, not data the person entered: it is read before the
+  // wipe and written back after the files are gone (AsyncStorage may keep its own files there).
+  const supporter = await AsyncStorage.getItem(SUPPORTER_DEVICE_STATE).catch(() => null);
+
   await AsyncStorage.clear();
   await deleteStoredEncryptionKey(ENCRYPTION_KEY);
 
@@ -60,6 +65,11 @@ export async function clearAllAppData(): Promise<void> {
     deleteDirectoryContents(cacheDirectory),
     deleteDirectoryContents(documentDirectory, (childName) => DATABASE_FILE_NAMES.has(childName)),
   ]);
+
+  if (supporter !== null) {
+    // Restore finds the purchase again if this write fails.
+    await AsyncStorage.setItem(SUPPORTER_DEVICE_STATE, supporter).catch(() => undefined);
+  }
 
   await reloadApp();
 }

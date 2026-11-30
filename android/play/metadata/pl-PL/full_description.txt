@@ -39,13 +39,15 @@ Aplikacja jest dostępna po angielsku, hiszpańsku, niderlandzku, portugalsku (B
 • Wybierz, jak trener ma się do Ciebie zwracać. Nic w Musclog nie wymaga AI.
 
 <b>Musclog Iron (opcjonalnie)</b>
-Musclog Iron to miesięczna subskrypcja, która odpowiada na zapytania AI bez Twojego własnego klucza. Płatność jest pobierana z konta w Twoim sklepie i odnawia się automatycznie co miesiąc, chyba że anulujesz ją w ustawieniach konta w sklepie co najmniej 24 godziny przed odnowieniem. Wszystko inne w Musclog pozostaje bezpłatne. Regulamin: https://musclog.app/en/terms
+Musclog Iron to miesięczna subskrypcja, która odpowiada na zapytania AI bez Twojego własnego klucza. Płatność jest pobierana z konta w Twoim sklepie i odnawia się automatycznie co miesiąc, chyba że anulujesz ją w ustawieniach konta w sklepie co najmniej 24 godziny przed odnowieniem. Pozostałe funkcje są bezpłatne. Regulamin: https://musclog.app/en/terms
+
+Opcjonalne zakupy jednorazowe dodają tylko odznakę wsparcia.
 
 <b>Prywatność od podstaw</b>
 • Waga, tkanka tłuszczowa i dziennik żywieniowy są szyfrowane na Twoim urządzeniu.
 • Zablokuj całą aplikację lub tylko dane o cyklu, treningach, jedzeniu albo postępach (biometria lub kod).
 • Eksportuj, twórz kopie zapasowe lub przenieś dane na inny telefon skanem kodów QR, bez chmury.
 • Anonimowe raporty o błędach pomagają je naprawiać; można je wyłączyć.
-• Widżety na ekran główny i kilka motywów kolorystycznych.
+• Widżety na ekran główny i kilka motywów.
 
 Musclog nie jest wyrobem medycznym i nie diagnozuje, nie leczy, nie wyleczy ani nie zapobiega żadnym schorzeniom. Skonsultuj się z lekarzem w sprawie porady medycznej, diagnozy lub leczenia.

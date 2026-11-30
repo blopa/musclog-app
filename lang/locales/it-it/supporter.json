@@ -1,0 +1,45 @@
+{
+  "supporter": {
+    "title": "Sostieni Musclog",
+    "row": {
+      "title": "Sostieni Musclog",
+      "subtitle": "Acquisto unico facoltativo",
+      "restoreSubtitle": "Ripristina un acquisto di sostegno",
+      "thanksSubtitle": "Sei un sostenitore. Grazie."
+    },
+    "headline": "Musclog è gratuito, e ogni funzione resta gratuita.",
+    "note": "Ho detto che tutto sarebbe stato gratuito. Questo non blocca nulla, ma è qualcosa che si può pagare, quindi ecco esattamente di cosa si tratta.",
+    "explanation": "Scegli un importo. Ognuno è un acquisto unico con lo stesso ringraziamento: un badge da sostenitore sul profilo e sull'icona dell'app. Non sblocca nessuna funzione.",
+    "notIron": "Questo non è Musclog Iron e non include AI ospitata.",
+    "storeAccount": "L'acquisto appartiene al tuo account store. Ripristinalo dopo aver reinstallato. Non passa da uno store di app all'altro.",
+    "noPressure": "Nessuna pressione: Musclog funziona allo stesso modo senza.",
+    "buy": "Sostieni con {{price}}",
+    "bought": "Acquistato · {{price}}",
+    "restore": "Ripristina acquisto",
+    "iconToggle": "Mostra il badge sull'icona dell'app",
+    "badge": {
+      "label": "Sostenitore",
+      "accessibility": "Sostenitore di Musclog"
+    },
+    "loading": "Caricamento dei prezzi…",
+    "working": {
+      "purchase": "In attesa dello store…",
+      "restore": "Controllo dei tuoi acquisti…"
+    },
+    "notice": {
+      "thank_you": "Grazie. Il tuo badge è pronto.",
+      "restored": "Il tuo badge da sostenitore è tornato.",
+      "nothing_found": "Nessun acquisto di sostegno trovato su questo account store. Verifica di aver effettuato l'accesso con l'account che hai usato.",
+      "pending": "In attesa dell'approvazione del pagamento. Il badge compare quando lo store lo conferma. Non devi pagare di nuovo.",
+      "network": "Impossibile raggiungere lo store. Controlla la connessione e riprova.",
+      "not_allowed": "Questo dispositivo o account non può effettuare acquisti.",
+      "not_available": "Gli acquisti di sostegno non sono disponibili al momento.",
+      "device_key": "Musclog non è riuscito a leggere la chiave di acquisto di questo dispositivo, quindi non può raggiungere lo store. Scrivi a {{email}}.",
+      "failed": "L'acquisto non è andato a buon fine. Se ti hanno addebitato l'importo, tocca Ripristina acquisto.",
+      "restore_failed": "Impossibile ripristinare l'acquisto. Riprova.",
+      "load_failed": "Impossibile caricare i prezzi. Riprova."
+    },
+    "terms": "Termini",
+    "privacy": "Informativa sulla privacy"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "supporter": {
+    "title": "Wesprzyj Musclog",
+    "row": {
+      "title": "Wesprzyj Musclog",
+      "subtitle": "Opcjonalny zakup jednorazowy",
+      "restoreSubtitle": "Przywróć zakup wspierający",
+      "thanksSubtitle": "Jesteś wspierającym. Dziękujemy."
+    },
+    "headline": "Musclog jest darmowy, a każda funkcja pozostaje bezpłatna.",
+    "note": "Obietnica brzmiała: wszystko za darmo. To niczego nie blokuje, ale za to można zapłacić, więc wyjaśniam dokładnie, czym to jest.",
+    "explanation": "Wybierz kwotę. Każda to zakup jednorazowy z tym samym podziękowaniem: odznaka wspierającego w profilu i na ikonie aplikacji. Nie odblokowuje żadnych funkcji.",
+    "notIron": "To nie jest Musclog Iron i nie zawiera hostowanej AI.",
+    "storeAccount": "Zakup jest przypisany do Twojego konta w sklepie. Przywróć go po ponownej instalacji. Nie przenosi się między sklepami z aplikacjami.",
+    "noPressure": "Bez presji: Musclog działa tak samo bez niego.",
+    "buy": "Wesprzyj za {{price}}",
+    "bought": "Kupiono · {{price}}",
+    "restore": "Przywróć zakup",
+    "iconToggle": "Pokaż odznakę na ikonie aplikacji",
+    "badge": {
+      "label": "Wspierający",
+      "accessibility": "Wspierający Musclog"
+    },
+    "loading": "Ładowanie cen…",
+    "working": {
+      "purchase": "Oczekiwanie na sklep…",
+      "restore": "Sprawdzanie zakupów…"
+    },
+    "notice": {
+      "thank_you": "Dziękujemy. Twoja odznaka jest gotowa.",
+      "restored": "Twoja odznaka wspierającego wróciła.",
+      "nothing_found": "Nie znaleziono zakupu wspierającego na tym koncie w sklepie. Sprawdź, czy jesteś zalogowany na konto, którego użyłeś.",
+      "pending": "Czekamy na zatwierdzenie płatności. Odznaka pojawi się, gdy sklep to potwierdzi. Nie musisz płacić ponownie.",
+      "network": "Nie udało się połączyć ze sklepem. Sprawdź połączenie i spróbuj ponownie.",
+      "not_allowed": "To urządzenie lub konto nie może dokonywać zakupów.",
+      "not_available": "Zakupy wspierające są teraz niedostępne.",
+      "device_key": "Musclog nie mógł odczytać klucza zakupu tego urządzenia, więc nie może połączyć się ze sklepem. Napisz na {{email}}.",
+      "failed": "Zakup nie został zrealizowany. Jeśli zostałeś obciążony, dotknij Przywróć zakup.",
+      "restore_failed": "Nie udało się przywrócić zakupu. Spróbuj ponownie.",
+      "load_failed": "Nie udało się załadować cen. Spróbuj ponownie."
+    },
+    "terms": "Regulamin",
+    "privacy": "Polityka prywatności"
+  }
+}

@@ -270,8 +270,9 @@ export const UNAUDITED_ROUTES: UnauditedRoute[] = [
 
 /**
  * The fixture buttons the app-store capture spec does not click but the audit does: a modal it
- * never captures, four inline pickers that open a date/time sheet, and the eight Premium states
- * (unreleased, so never in a store screenshot).
+ * never captures, four inline pickers that open a date/time sheet, the Premium states and the
+ * Supporter states (unreleased, or priced by the store, so never in a store screenshot). Append
+ * only: the list is an index, and new entries go at the end.
  */
 export const AUDIT_ONLY_MODAL_BUTTONS = [
   'Open AI Behavior Modal',
@@ -293,6 +294,16 @@ export const AUDIT_ONLY_MODAL_BUTTONS = [
   'Open Premium Modal (Confirming Subscription)',
   'Open Premium Modal (Confirming Slowly)',
   'Open Premium Modal (Resetting)',
+  'Open Supporter Modal (Loading)',
+  'Open Supporter Modal (Ready)',
+  'Open Supporter Modal (Long Prices)',
+  'Open Supporter Modal (Thank You)',
+  'Open Supporter Modal (Pending)',
+  'Open Supporter Modal (Buying)',
+  'Open Supporter Modal (Offline)',
+  'Open Supporter Modal (Not Allowed)',
+  'Open Supporter Modal (Restore Only)',
+  'Open Supporter Modal (Failed)',
 ];
 
 export const MODAL_AUDIT_BUTTONS: string[] = [...MODAL_BUTTON_TEXTS, ...AUDIT_ONLY_MODAL_BUTTONS];
@@ -333,6 +344,7 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/modals/AINotConfiguredModal.tsx': { fixture: 'Open AI Not Configured Modal' },
   // One fixture button per state (the first is named here; the other seven are in MODAL_BUTTON_TEXTS).
   'components/modals/PremiumModal.tsx': { fixture: 'Open Premium Modal (Loading)' },
+  'components/modals/SupporterModal.tsx': { fixture: 'Open Supporter Modal (Loading)' },
   'components/camera/MealPhotoDetailsModal.tsx': { fixture: 'Open Meal Photo Details Modal' },
   'components/modals/AINutritionTrackingContextModal.tsx': {
     fixture: 'Open AI Nutrition Context Modal',

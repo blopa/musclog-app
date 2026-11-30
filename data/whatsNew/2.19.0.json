@@ -1,0 +1,18 @@
+{
+  "version": "2.19.0",
+  "pages": [
+    {
+      "id": "supporter",
+      "requires": "supporter",
+      "blocks": [
+        {
+          "id": "supporter",
+          "type": "info",
+          "icon": "heart",
+          "titleKey": "whatsNew.releases.v2_19_0.supporter.title",
+          "descriptionKey": "whatsNew.releases.v2_19_0.supporter.description"
+        }
+      ]
+    }
+  ]
+}

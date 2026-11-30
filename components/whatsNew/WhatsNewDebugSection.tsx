@@ -82,7 +82,12 @@ export function WhatsNewDebugSection() {
               selectReplayFlow({
                 releases: [release],
                 currentVersion: release.version,
-                context: { cycleTracking: true, premium: true, onDeviceAiPossible: true },
+                context: {
+                  cycleTracking: true,
+                  premium: true,
+                  onDeviceAiPossible: true,
+                  supporter: true,
+                },
               })
             )
           }

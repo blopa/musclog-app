@@ -479,6 +479,12 @@
             }
           }
         }
+      },
+      "v2_19_0": {
+        "supporter": {
+          "title": "Unterstütze Musclog, wenn du möchtest",
+          "description": "Musclog bleibt kostenlos, mit allen Funktionen. Wenn du die Entwicklung finanziell unterstützen möchtest, gibt es jetzt drei kleine Einmalkäufe zur Unterstützung. Sie fügen nur ein Abzeichen hinzu und sonst nichts. Du findest sie unter Einstellungen, bei Hilfe und Feedback."
+        }
       }
     }
   }

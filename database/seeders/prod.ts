@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 
 import { COACH_WELCOME_KEYS, COACH_WELCOME_PAYLOAD_JSON } from '@/constants/coachWelcome';
 import { ENCRYPTION_KEY, SEEDING_COMPLETE_KEY } from '@/constants/database';
+import { SUPPORTER_DEVICE_STATE } from '@/constants/misc';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import {
   ALL_CONFETTI_ACTIVITIES,
@@ -48,8 +49,9 @@ export interface SeedProductionDataOptions {
 const clearAsyncStorage = async () => {
   try {
     // Keeps the encryption key and, on web, the stored recovery points: a reseed is
-    // exactly the moment a user needs a backup to restore from.
-    await clearAppAsyncStorage([ENCRYPTION_KEY]);
+    // exactly the moment a user needs a backup to restore from. A bought supporter badge is
+    // not app data, so a reseed leaves it too.
+    await clearAppAsyncStorage([ENCRYPTION_KEY, SUPPORTER_DEVICE_STATE]);
     console.log('AsyncStorage has been cleared successfully.');
   } catch (error) {
     console.error('Error clearing AsyncStorage:', error);

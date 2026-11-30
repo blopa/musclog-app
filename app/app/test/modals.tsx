@@ -79,6 +79,8 @@ import { PastWorkoutsHistoryFilterMenu } from '@/components/modals/PastWorkoutsH
 import PastWorkoutsHistoryModal from '@/components/modals/PastWorkoutsHistoryModal';
 import { PortionSizesPickerModal } from '@/components/modals/PortionSizesPickerModal';
 import { PremiumModal } from '@/components/modals/PremiumModal';
+import { SupporterModal } from '@/components/modals/SupporterModal';
+import { SUPPORTER_FIXTURE_STATES } from '@/components/supporter/supporterFixtureStates';
 import { RecentNutritionHistoryModal } from '@/components/modals/RecentNutritionHistoryModal';
 import { ReplaceExerciseModal } from '@/components/modals/ReplaceExerciseModal';
 import { RetrospectiveNutritionModal } from '@/components/modals/RetrospectiveNutritionModal';
@@ -106,6 +108,7 @@ import { type EnrichedWorkoutLogSet, WorkoutService } from '@/database/services/
 import { useDefaultNutritionGoals } from '@/hooks/useDefaultNutritionGoals';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
 import { PremiumFixtureContext } from '@/hooks/usePremium';
+import { SupporterFixtureContext } from '@/hooks/useSupporter';
 import { localDayStartMs } from '@/utils/calendarDate';
 import {
   EMPTY_MEAL_PHOTO_DRAFT,
@@ -233,6 +236,8 @@ export default function ModalsTestScreen() {
   });
   // Premium Modal: the id of the state to render, null while closed.
   const [premiumFixtureId, setPremiumFixtureId] = useState<string | null>(null);
+  // Supporter Modal: the id of the state to render, null while closed.
+  const [supporterFixtureId, setSupporterFixtureId] = useState<string | null>(null);
 
   // Replace Exercise Modal
   const [isReplaceExerciseVisible, setIsReplaceExerciseVisible] = useState(false);
@@ -858,6 +863,84 @@ export default function ModalsTestScreen() {
               variant="outline"
               width="full"
               onPress={() => setPremiumFixtureId('resetting')}
+            />
+          </View>
+
+          {/* Supporter Modal (audit only: unreleased price copy, never in a store screenshot) */}
+          <View className="mb-6">
+            <Text className="mb-2 text-lg font-semibold text-text-primary">Supporter Modal</Text>
+            <Text className="mb-4 text-sm text-text-secondary">
+              Optional supporter purchases in each state (loading, prices, thank you, pending,
+              buying, errors).
+            </Text>
+            <Button
+              label="Open Supporter Modal (Loading)"
+              variant="outline"
+              width="full"
+              onPress={() => setSupporterFixtureId('loading')}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Supporter Modal (Ready)"
+              variant="outline"
+              width="full"
+              onPress={() => setSupporterFixtureId('ready')}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Supporter Modal (Long Prices)"
+              variant="outline"
+              width="full"
+              onPress={() => setSupporterFixtureId('long-prices')}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Supporter Modal (Thank You)"
+              variant="outline"
+              width="full"
+              onPress={() => setSupporterFixtureId('owned')}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Supporter Modal (Pending)"
+              variant="outline"
+              width="full"
+              onPress={() => setSupporterFixtureId('pending')}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Supporter Modal (Buying)"
+              variant="outline"
+              width="full"
+              onPress={() => setSupporterFixtureId('buying')}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Supporter Modal (Offline)"
+              variant="outline"
+              width="full"
+              onPress={() => setSupporterFixtureId('offline')}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Supporter Modal (Not Allowed)"
+              variant="outline"
+              width="full"
+              onPress={() => setSupporterFixtureId('not-allowed')}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Supporter Modal (Restore Only)"
+              variant="outline"
+              width="full"
+              onPress={() => setSupporterFixtureId('restore-only')}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Supporter Modal (Failed)"
+              variant="outline"
+              width="full"
+              onPress={() => setSupporterFixtureId('failed')}
             />
           </View>
 
@@ -2082,6 +2165,21 @@ export default function ModalsTestScreen() {
           onClose={() => setPremiumFixtureId(null)}
         />
       </PremiumFixtureContext.Provider>
+
+      {/* One SupporterModal; the fixture context feeds it the chosen state. */}
+      <SupporterFixtureContext.Provider
+        value={
+          supporterFixtureId === null
+            ? null
+            : (SUPPORTER_FIXTURE_STATES.find((state) => state.id === supporterFixtureId)?.build() ??
+              null)
+        }
+      >
+        <SupporterModal
+          visible={supporterFixtureId !== null}
+          onClose={() => setSupporterFixtureId(null)}
+        />
+      </SupporterFixtureContext.Provider>
 
       <AddFoodModal
         visible={isAddFoodVisible}

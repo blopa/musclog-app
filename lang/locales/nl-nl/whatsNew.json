@@ -479,6 +479,12 @@
             }
           }
         }
+      },
+      "v2_19_0": {
+        "supporter": {
+          "title": "Steun Musclog, als je wilt",
+          "description": "Musclog blijft gratis, met alle functies. Als je het wilt helpen financieren, zijn er nu drie kleine eenmalige steunaankopen. Ze voegen alleen een badge toe en verder niets. Je vindt ze in Instellingen, onder Hulp en feedback."
+        }
       }
     }
   }

@@ -146,6 +146,16 @@ For a maintainer who has the accounts. Each step names the doc section that has 
 
 Open (not part of this list): an authenticated delete-device endpoint and a remove-other-device call stay an open design (plan section 16); build it only if the maintainer asks.
 
+## Supporter gate (before the supporter purchases ship)
+
+The supporter purchases (`AGENTS.md`, `constants/supporter.ts`) use the same project and per-device ids as Iron, and restore behaviour ("Transfer to new App User ID") applies to **new purchases** too. The Worker keeps a phone's enrollment only if the subscription's id stays the same, which G2 has to show. On a harness build with sandbox purchases, with phone A holding Iron and phone B signed in to the same store account:
+
+1. B buys a supporter amount. Check A 6 hours later and after a renewal: Iron still works, no `removed` or `revoked`.
+2. Repeat with B tapping Restore on the supporter screen, and with B only opening that screen.
+3. Also: a pending payment with the app killed (Play's slow test card), a refund, and a reinstall on each platform.
+
+**Stop and do not release if A loses Iron.** The `supporter` entitlement is separate from `premium` and the Worker's allowlist never names the supporter products.
+
 ## Running G2 and G9
 
 The matrix is `spikes/premium-p0/revenuecat/REPORT.md` (steps 1-20); the harness is the client and `scripts/premium-record-g2.js` is the recorder. Nothing here is verified against real accounts yet: the first run is also the test of this section.

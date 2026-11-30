@@ -479,6 +479,12 @@
             }
           }
         }
+      },
+      "v2_19_0": {
+        "supporter": {
+          "title": "İsterseniz Musclog'u destekleyin",
+          "description": "Musclog tüm özellikleriyle ücretsiz kalmaya devam ediyor. Geliştirmeyi finanse etmek isterseniz, artık üç küçük tek seferlik destek satın alımı var. Yalnızca bir rozet ekler, başka bir şey eklemez. Ayarlar içinde, Yardım ve geri bildirim altında bulabilirsiniz."
+        }
       }
     }
   }

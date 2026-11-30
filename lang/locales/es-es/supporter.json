@@ -1,0 +1,45 @@
+{
+  "supporter": {
+    "title": "Apoya a Musclog",
+    "row": {
+      "title": "Apoya a Musclog",
+      "subtitle": "Compra única opcional",
+      "restoreSubtitle": "Restaura una compra de apoyo",
+      "thanksSubtitle": "Ya apoyas a Musclog. Gracias."
+    },
+    "headline": "Musclog es gratis, y cada función sigue siendo gratis.",
+    "note": "Dije que todo sería gratis. Esto no bloquea nada, pero se puede pagar, así que te explico exactamente qué es.",
+    "explanation": "Elige un importe. Cada uno es una compra única con el mismo agradecimiento: una insignia de colaborador en tu perfil y en el icono de la app. No desbloquea ninguna función.",
+    "notIron": "Esto no es Musclog Iron y no incluye IA alojada.",
+    "storeAccount": "La compra pertenece a tu cuenta de la tienda. Restáurala tras reinstalar. No se traslada entre tiendas de apps.",
+    "noPressure": "Sin presión: Musclog funciona igual sin ella.",
+    "buy": "Apoyar con {{price}}",
+    "bought": "Comprado · {{price}}",
+    "restore": "Restaurar compra",
+    "iconToggle": "Mostrar la insignia en el icono de la app",
+    "badge": {
+      "label": "Colaborador",
+      "accessibility": "Colaborador de Musclog"
+    },
+    "loading": "Cargando precios…",
+    "working": {
+      "purchase": "Esperando a la tienda…",
+      "restore": "Revisando tus compras…"
+    },
+    "notice": {
+      "thank_you": "Gracias. Tu insignia está lista.",
+      "restored": "Tu insignia de colaborador ha vuelto.",
+      "nothing_found": "No se encontró ninguna compra de apoyo en esta cuenta de la tienda. Comprueba que has iniciado sesión con la cuenta que usaste.",
+      "pending": "Esperando a que se apruebe el pago. La insignia aparece cuando la tienda lo confirma. No necesitas pagar de nuevo.",
+      "network": "No se pudo conectar con la tienda. Revisa tu conexión e inténtalo de nuevo.",
+      "not_allowed": "Este dispositivo o cuenta no puede hacer compras.",
+      "not_available": "Las compras de apoyo no están disponibles ahora mismo.",
+      "device_key": "Musclog no pudo leer la clave de compra de este dispositivo, así que no puede conectar con la tienda. Escribe a {{email}}.",
+      "failed": "La compra no se completó. Si te cobraron, toca Restaurar compra.",
+      "restore_failed": "No se pudo restaurar la compra. Inténtalo de nuevo.",
+      "load_failed": "No se pudieron cargar los precios. Inténtalo de nuevo."
+    },
+    "terms": "Términos",
+    "privacy": "Política de privacidad"
+  }
+}

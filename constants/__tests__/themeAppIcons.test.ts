@@ -12,14 +12,16 @@ const {
   DEFAULT_APP_ICON_THEME,
   appIconName,
   appIconNameForPreference,
+  APP_ICON_VARIANTS,
   themeIconBackgroundColor,
   themeIconOpaqueSourcePath,
   themeIconSourcePath,
 } = require('../themeAppIcons') as {
+  APP_ICON_VARIANTS: readonly { themeId: string; badged: boolean }[];
   ALTERNATE_APP_ICON_THEME_IDS: readonly string[];
   DEFAULT_APP_ICON_THEME: string;
   appIconName: (themeId: string) => string;
-  appIconNameForPreference: (preference: string) => string | null;
+  appIconNameForPreference: (preference: string, options?: { badged?: boolean }) => string | null;
   themeIconBackgroundColor: (themeId: string) => string;
   themeIconOpaqueSourcePath: (themeId: string) => string;
   themeIconSourcePath: (themeId: string) => string;
@@ -72,5 +74,41 @@ describe('theme app icons', () => {
       themeIconBackgroundColor(DEFAULT_APP_ICON_THEME)
     );
     expect(expo.plugins).toContain('./plugins/withThemeAppIcons');
+  });
+
+  it('names the badged icon of every theme, the default included, for the system and unknown preferences too', () => {
+    for (const themeId of THEME_IDS) {
+      expect(appIconNameForPreference(themeId, { badged: true })).toBe(
+        `${appIconName(themeId)}Supporter`
+      );
+    }
+    expect(appIconNameForPreference('system', { badged: true })).toBe(
+      `${appIconName(DEFAULT_APP_ICON_THEME)}Supporter`
+    );
+    expect(appIconNameForPreference('kinetic-from-the-future', { badged: true })).toBe(
+      `${appIconName(DEFAULT_APP_ICON_THEME)}Supporter`
+    );
+  });
+
+  it('keeps the unbadged names unchanged when the badge option is given as false', () => {
+    expect(appIconNameForPreference('system', { badged: false })).toBeNull();
+    expect(appIconNameForPreference('kinetic-light', { badged: false })).toBe('KineticLight');
+  });
+
+  it('has a transparent and an opaque badged artwork on disk for every variant', () => {
+    for (const { themeId, badged } of APP_ICON_VARIANTS) {
+      expect(existsSync(path.join(repositoryRoot, themeIconSourcePath(themeId, { badged })))).toBe(
+        true
+      );
+      expect(
+        existsSync(path.join(repositoryRoot, themeIconOpaqueSourcePath(themeId, { badged })))
+      ).toBe(true);
+    }
+  });
+
+  it('gives every variant a unique icon name', () => {
+    const names = APP_ICON_VARIANTS.map(({ themeId, badged }) => appIconName(themeId, { badged }));
+    expect(new Set(names).size).toBe(APP_ICON_VARIANTS.length);
+    expect(APP_ICON_VARIANTS).toHaveLength(THEME_IDS.length * 2 - 1);
   });
 });

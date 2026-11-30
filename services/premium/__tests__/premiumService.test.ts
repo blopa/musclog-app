@@ -74,6 +74,10 @@ jest.mock('@/services/premium/premiumTelemetry', () => ({
   reportPremiumFailure: jest.fn(),
 }));
 
+jest.mock('@/services/supporter/supporterStore', () => ({
+  noteCustomerInfo: jest.fn(async () => false),
+}));
+
 const report = reportPremiumFailure as jest.Mock;
 
 const BASE = 'https://ai.test';
@@ -887,5 +891,32 @@ describe('the Worker URL scheme', () => {
     expect(hostedAiBaseUrl()).toBe('http://127.0.0.1:8787');
     process.env.EXPO_PUBLIC_HOSTED_AI_BASE_URL = 'ftp://worker.example';
     expect(hostedAiBaseUrl()).toBeNull();
+  });
+});
+
+describe('supporter records from Musclog Iron purchases and restores', () => {
+  const { noteCustomerInfo } = jest.requireMock('@/services/supporter/supporterStore') as {
+    noteCustomerInfo: jest.Mock;
+  };
+
+  it('restoreAndEnroll records support from the restore result', async () => {
+    const info = { activeEntitlementIds: ['supporter'], allPurchasedProductIdentifiers: [] };
+    rc.restorePurchases.mockResolvedValueOnce(info as never);
+
+    await restoreAndEnroll();
+
+    expect(noteCustomerInfo).toHaveBeenCalledWith(info);
+  });
+
+  it('purchaseAndEnroll records support from the purchase result', async () => {
+    const customerInfo = {
+      activeEntitlementIds: ['supporter'],
+      allPurchasedProductIdentifiers: [],
+    };
+    rc.buyMonthly.mockResolvedValueOnce({ productIdentifier: 'x', customerInfo } as never);
+
+    await purchaseAndEnroll();
+
+    expect(noteCustomerInfo).toHaveBeenCalledWith(customerInfo);
   });
 });

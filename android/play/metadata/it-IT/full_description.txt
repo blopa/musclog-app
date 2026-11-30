@@ -1,14 +1,14 @@
 <b>Registra allenamenti e pasti in un'unica app: senza account e senza pubblicità.</b>
-Musclog è un diario di allenamento e un contacalorie gratuito e open source. Suggerisce il carico della prossima sessione in base all'ultima, scansiona i codici a barre e funziona offline. I tuoi registri sono salvati sul telefono.
+Musclog è un diario di allenamento e un contacalorie gratuito e open source. Suggerisce il carico della prossima sessione in base all'ultima, scansiona i codici a barre e funziona offline. I tuoi registri restano sul telefono.
 
 L'app è disponibile in inglese, spagnolo, olandese, portoghese (Brasile), russo, tedesco, francese, italiano, polacco e turco.
 
 <b>Niente è bloccato</b>
 • Routine e programmi di allenamento illimitati, e tutta la tua cronologia.
-• Ogni grafico, esportazione e backup è incluso e gratuito.
+• Grafici, esportazioni e backup: tutti gratuiti.
 
 <b>Diario di allenamento e tracker per la palestra</b>
-• Registra serie, ripetizioni e carichi in pochi secondi, con timer di recupero, serie di riscaldamento, superserie e note.
+• Registra serie, ripetizioni e carichi in pochi secondi: recupero, riscaldamento, superserie e note.
 • Sovraccarico progressivo semplice: Musclog suggerisce carico e ripetizioni successivi e spiega ogni numero che modifica. Scegli doppia progressione, regole lineari o in percentuale, o mantieni il controllo.
 • Monitora lo sforzo con l'RPE o le ripetizioni in riserva (RIR).
 • Più di 870 esercizi con foto e muscoli coinvolti, ricercabili nella tua lingua, o aggiungi i tuoi.
@@ -39,13 +39,15 @@ L'app è disponibile in inglese, spagnolo, olandese, portoghese (Brasile), russo
 • Scegli come ti parla il coach. Niente in Musclog richiede l'IA.
 
 <b>Musclog Iron (facoltativo)</b>
-Musclog Iron è un abbonamento mensile che risponde alle richieste di IA senza una tua chiave. Il pagamento viene addebitato sul tuo account dello store e si rinnova automaticamente ogni mese, a meno che non annulli nelle impostazioni del tuo account dello store almeno 24 ore prima del rinnovo. Tutto il resto di Musclog resta gratuito. Termini: https://musclog.app/en/terms
+Musclog Iron è un abbonamento mensile che risponde alle richieste di IA senza una tua chiave. Il pagamento viene addebitato sul tuo account dello store e si rinnova automaticamente ogni mese, a meno che non annulli nelle impostazioni del tuo account dello store almeno 24 ore prima del rinnovo. Le altre funzioni restano gratuite. Termini: https://musclog.app/en/terms
+
+Acquisti unici facoltativi aggiungono solo un badge sostenitore.
 
 <b>Privacy fin dall'origine</b>
 • Peso, grasso corporeo e diari alimentari sono cifrati sul dispositivo.
-• Blocca l'intera app o solo ciclo, allenamento, alimentazione o progressi, con biometria o codice del telefono.
+• Blocca l'intera app o solo ciclo, allenamento, alimentazione o progressi, con biometria o codice.
 • Esporta o salva i dati, o trasferiscili su un altro telefono via QR, senza cloud.
 • Report anonimi sugli arresti per correggere i bug, disattivabili.
-• Widget per la schermata Home e diversi temi di colore.
+• Widget per la Home e diversi temi di colore.
 
 Musclog non è un dispositivo medico e non diagnostica, cura, guarisce né previene alcuna condizione medica. Consulta un medico o un altro operatore sanitario per consigli, diagnosi o trattamenti medici.

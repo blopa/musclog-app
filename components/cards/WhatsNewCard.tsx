@@ -11,6 +11,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { getAppVersion } from '@/utils/appVersion';
 import { hasLocalAiOption } from '@/utils/onDeviceStatus';
 import { isPremiumUiEnabled } from '@/utils/premium/premiumUiFlag';
+import { isSupporterSellingEnabled } from '@/utils/supporter/supporterAvailability';
 import { selectReplayFlow } from '@/utils/whatsNew/flow';
 
 import { SettingsCard } from './SettingsCard';
@@ -28,7 +29,12 @@ export function WhatsNewCard() {
       selectReplayFlow({
         releases: whatsNewReleases,
         currentVersion: getAppVersion(),
-        context: { cycleTracking, premium: isPremiumUiEnabled(), onDeviceAiPossible },
+        context: {
+          cycleTracking,
+          premium: isPremiumUiEnabled(),
+          onDeviceAiPossible,
+          supporter: isSupporterSellingEnabled(),
+        },
       }),
     [cycleTracking, onDeviceAiPossible]
   );

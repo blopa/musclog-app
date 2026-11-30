@@ -479,6 +479,12 @@
             }
           }
         }
+      },
+      "v2_19_0": {
+        "supporter": {
+          "title": "Apoie o Musclog, se quiser",
+          "description": "O Musclog continua gratuito, com todos os recursos. Se quiser ajudar a mantê-lo, agora há três pequenas compras de apoio únicas. Elas adicionam só um selo e nada mais. Você as encontra em Configurações, em Ajuda e feedback."
+        }
       }
     }
   }

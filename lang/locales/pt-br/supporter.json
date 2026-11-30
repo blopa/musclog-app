@@ -1,0 +1,45 @@
+{
+  "supporter": {
+    "title": "Apoie o Musclog",
+    "row": {
+      "title": "Apoie o Musclog",
+      "subtitle": "Compra única opcional",
+      "restoreSubtitle": "Restaurar uma compra de apoio",
+      "thanksSubtitle": "Você é um apoiador. Obrigado."
+    },
+    "headline": "O Musclog é gratuito, e todos os recursos continuam gratuitos.",
+    "note": "Eu disse que tudo seria gratuito. Isto não bloqueia nada, mas é algo que você pode pagar, então veja exatamente o que é.",
+    "explanation": "Escolha um valor. Cada um é uma compra única com o mesmo agradecimento: um selo de apoiador no seu perfil e no ícone do app. Não desbloqueia nenhum recurso.",
+    "notIron": "Isto não é o Musclog Iron e não inclui IA hospedada.",
+    "storeAccount": "A compra fica na sua conta da loja. Restaure-a depois de reinstalar. Ela não passa de uma loja de apps para outra.",
+    "noPressure": "Sem pressão: o Musclog funciona igual sem ela.",
+    "buy": "Apoiar por {{price}}",
+    "bought": "Comprado · {{price}}",
+    "restore": "Restaurar compra",
+    "iconToggle": "Mostrar o selo no ícone do app",
+    "badge": {
+      "label": "Apoiador",
+      "accessibility": "Apoiador do Musclog"
+    },
+    "loading": "Carregando preços…",
+    "working": {
+      "purchase": "Aguardando a loja…",
+      "restore": "Verificando suas compras…"
+    },
+    "notice": {
+      "thank_you": "Obrigado. Seu selo está pronto.",
+      "restored": "Seu selo de apoiador voltou.",
+      "nothing_found": "Nenhuma compra de apoio foi encontrada nesta conta da loja. Confira se você entrou com a conta que usou.",
+      "pending": "Aguardando a aprovação do pagamento. O selo aparece quando a loja confirmar. Você não precisa pagar de novo.",
+      "network": "Não foi possível conectar à loja. Verifique sua conexão e tente de novo.",
+      "not_allowed": "Este dispositivo ou conta não pode fazer compras.",
+      "not_available": "Compras de apoio não estão disponíveis no momento.",
+      "device_key": "O Musclog não conseguiu ler a chave de compra deste dispositivo, então não consegue acessar a loja. Escreva para {{email}}.",
+      "failed": "A compra não foi concluída. Se você foi cobrado, toque em Restaurar compra.",
+      "restore_failed": "Não foi possível restaurar a compra. Tente de novo.",
+      "load_failed": "Não foi possível carregar os preços. Tente de novo."
+    },
+    "terms": "Termos",
+    "privacy": "Política de privacidade"
+  }
+}

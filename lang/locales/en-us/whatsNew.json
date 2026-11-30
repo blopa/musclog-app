@@ -479,6 +479,12 @@
             }
           }
         }
+      },
+      "v2_19_0": {
+        "supporter": {
+          "title": "Support Musclog, if you like",
+          "description": "Musclog stays free, every feature included. If you'd like to help fund it, there are now three small one-time supporter purchases. They add a badge and nothing else. You'll find them in Settings, under Help & feedback."
+        }
       }
     }
   }

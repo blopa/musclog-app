@@ -13,17 +13,26 @@ const purchases = {
   syncPurchases: jest.fn(),
   logIn: jest.fn(),
   getCustomerInfo: jest.fn(),
+  invalidateCustomerInfoCache: jest.fn(async () => undefined),
+  addCustomerInfoUpdateListener: jest.fn(),
+  getProducts: jest.fn(),
+  purchaseStoreProduct: jest.fn(),
 };
 const mockFactory = jest.fn(() => ({
   __esModule: true,
   default: purchases,
   LOG_LEVEL: { DEBUG: 'DEBUG', ERROR: 'ERROR' },
+  PRODUCT_CATEGORY: { NON_SUBSCRIPTION: 'NON_SUBSCRIPTION' },
 }));
 
 jest.mock('react-native-purchases', () => mockFactory());
 
 jest.mock('@/services/premium/premiumTelemetry', () => ({
   reportPremiumFailure: jest.fn(),
+}));
+
+jest.mock('@/services/supporter/supporterStore', () => ({
+  noteCustomerInfo: jest.fn(async () => false),
 }));
 
 const platform = { OS: 'ios' };
@@ -254,5 +263,109 @@ describe('revenueCat', () => {
     const src = fs.readFileSync(path.join(__dirname, '..', 'revenueCat.ts'), 'utf8');
 
     expect(src).not.toContain('logOut');
+  });
+});
+
+describe('configuring RevenueCat once', () => {
+  it('two concurrent configure calls configure the SDK exactly once', async () => {
+    const h = load();
+
+    const [first, second] = await Promise.all([
+      h.configureRevenueCat(RC_ID),
+      h.configureRevenueCat(RC_ID),
+    ]);
+
+    expect(purchases.configure).toHaveBeenCalledTimes(1);
+    expect(first.alreadyConfigured).toBe(false);
+    expect(second.alreadyConfigured).toBe(true);
+  });
+
+  it('registers a customer info listener that records support', async () => {
+    const { noteCustomerInfo } = jest.requireMock('@/services/supporter/supporterStore') as {
+      noteCustomerInfo: jest.Mock;
+    };
+    const h = load();
+
+    await h.configureRevenueCat(RC_ID);
+
+    expect(purchases.addCustomerInfoUpdateListener).toHaveBeenCalledTimes(1);
+    const listener = purchases.addCustomerInfoUpdateListener.mock.calls[0][0] as (
+      info: unknown
+    ) => void;
+    listener({
+      entitlements: { active: { supporter: {} } },
+      allPurchasedProductIdentifiers: ['musclog_supporter_small'],
+    });
+
+    expect(noteCustomerInfo).toHaveBeenCalledWith(
+      expect.objectContaining({
+        activeEntitlementIds: ['supporter'],
+        allPurchasedProductIdentifiers: ['musclog_supporter_small'],
+      })
+    );
+  });
+});
+
+describe('supporter store products', () => {
+  it('asks for the non-subscription products and returns them smallest first', async () => {
+    purchases.getProducts.mockResolvedValueOnce([
+      { identifier: 'musclog_supporter_large', priceString: '$9' },
+      { identifier: 'musclog_supporter_small', priceString: '$1' },
+      { identifier: 'musclog_supporter_medium', priceString: '$3' },
+    ]);
+
+    const offers = await load()
+      .getSupporterOffers()
+      .catch((e: Error) => e);
+
+    // Not configured in this test: the call must refuse, never query the store.
+    expect(offers).toBeInstanceOf(Error);
+    expect(purchases.getProducts).not.toHaveBeenCalled();
+
+    const h = load();
+    await h.configureRevenueCat(RC_ID);
+    const ordered = await h.getSupporterOffers();
+
+    expect(purchases.getProducts).toHaveBeenCalledWith(
+      ['musclog_supporter_small', 'musclog_supporter_medium', 'musclog_supporter_large'],
+      'NON_SUBSCRIPTION'
+    );
+    expect(ordered).toEqual([
+      { productId: 'musclog_supporter_small', priceString: '$1' },
+      { productId: 'musclog_supporter_medium', priceString: '$3' },
+      { productId: 'musclog_supporter_large', priceString: '$9' },
+    ]);
+  });
+
+  it('calls beforeSheet before the store sheet opens', async () => {
+    const order: string[] = [];
+    purchases.getProducts.mockResolvedValueOnce([
+      { identifier: 'musclog_supporter_small', priceString: '$1' },
+    ]);
+    purchases.purchaseStoreProduct.mockImplementationOnce(async () => {
+      order.push('sheet');
+
+      return { productIdentifier: 'musclog_supporter_small', customerInfo: {} };
+    });
+
+    const h = load();
+    await h.configureRevenueCat(RC_ID);
+    await h.buySupporterProduct('musclog_supporter_small', async () => {
+      order.push('beforeSheet');
+    });
+
+    expect(order).toEqual(['beforeSheet', 'sheet']);
+  });
+
+  it('returns null and never calls beforeSheet when the store does not sell the product', async () => {
+    purchases.getProducts.mockResolvedValueOnce([]);
+    const beforeSheet = jest.fn(async () => undefined);
+
+    const h = load();
+    await h.configureRevenueCat(RC_ID);
+
+    await expect(h.buySupporterProduct('musclog_supporter_large', beforeSheet)).resolves.toBeNull();
+    expect(beforeSheet).not.toHaveBeenCalled();
+    expect(purchases.purchaseStoreProduct).not.toHaveBeenCalled();
   });
 });
