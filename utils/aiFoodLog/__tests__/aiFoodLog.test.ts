@@ -394,7 +394,6 @@ describe('planning a log', () => {
     ]);
 
     expect(storedMealCarbs(own[0])).toBe(54);
-    // A matched food's carbs come from Musclog already including their fiber.
     expect(storedMealCarbs(matched[0])).toBe(27);
     expect(sumIngredients([...own, ...matched])).toMatchObject({ carbs: 81, fiber: 7 });
   });

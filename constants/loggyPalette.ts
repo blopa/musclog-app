@@ -1,11 +1,3 @@
-/**
- * The colours of Loggy's own artwork (`assets/avatars/loggy-poses/*.svg`), the green he was drawn
- * in. On an ordinary screen his three greens follow the theme (`constants/loggyTheme.js`), but a
- * surface built around him cannot: a green log on an emerald or rose brand fill disappears, and a
- * pink one on a coral poster would too. So such a surface takes its ground from here and not from
- * the theme, and draws him `appearance="classic"` (see docs/DESIGN.md, "Surfaces that do not follow
- * the theme"). `constants/__tests__/loggyPalette.test.ts` holds these to the artwork.
- */
 export const LOGGY_PALETTE = {
   ink: '#1b314d',
   paper: '#fcf9f4',
@@ -17,22 +9,16 @@ export const LOGGY_PALETTE = {
   tan: '#efd9b4',
 } as const;
 
-/** A poster's flat ground and everything drawn on it. */
 export type PosterGround = {
   background: string;
-  /** All text and the strongest marks. */
   ink: string;
-  /** The one highlighted mark in a chart: the longest run, the busiest month. */
   highlight: string;
-  /** A filled mark that is not the highlight. */
   mark: string;
-  /** An empty cell or a bar's track. */
   track: string;
 };
 
 export type PosterGroundName = 'yellow' | 'sky' | 'coral' | 'tan' | 'paper' | 'ink';
 
-/** `#rrggbb` plus a two-digit alpha. Both runtimes read it, and it needs no theme. */
 function withAlpha(hex: string, alpha: number): string {
   const channel = Math.round(alpha * 255)
     .toString(16)

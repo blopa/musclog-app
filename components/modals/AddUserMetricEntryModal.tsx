@@ -31,7 +31,6 @@ import { FullScreenModal } from './FullScreenModal';
 import { TimePickerInput } from './TimePickerInput';
 import { TimePickerModal } from './TimePickerModal';
 
-// UI metric type - subset of UserMetricType for this modal
 type MetricType = Extract<UserMetricType, 'weight' | 'body_fat' | 'height'>;
 
 type MetricConfig = {
@@ -46,11 +45,9 @@ type AddUserMetricEntryModalProps = {
   visible: boolean;
   onClose: () => void;
   onSave?: () => void;
-  /** The day the entry starts on; defaults to today. Read once, when the modal mounts. */
   initialDate?: Date;
 };
 
-// Map metric types to page indices
 const metricToPageIndex: Record<MetricType, number> = {
   weight: 0,
   body_fat: 1,
@@ -76,7 +73,7 @@ export default function AddUserMetricEntryModal({
   const [weight, setWeight] = useState(DEFAULT_WEIGHT_KG);
   const [bodyFat, setBodyFat] = useState(15.0);
   const [height, setHeight] = useState(DEFAULT_HEIGHT_CM);
-  const [mood, setMood] = useState(3); // 0-4: Poor, Low, Okay, Good, Great
+  const [mood, setMood] = useState(3);
   const [selectedDate, setSelectedDate] = useState(() =>
     localCalendarDayDate(initialDate ?? new Date())
   );
@@ -85,7 +82,6 @@ export default function AddUserMetricEntryModal({
   const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
   const [isTimePickerVisible, setIsTimePickerVisible] = useState(false);
   const [pagerHeight, setPagerHeight] = useState<number | null>(null);
-  /** The width between the stepper buttons, which the big number has to fit. */
   const { width: valueSlotWidth, fontScale, onLayout: onValueSlotLayout } = useMeasuredWidth();
   const [isSaving, setIsSaving] = useState(false);
 
@@ -128,7 +124,6 @@ export default function AddUserMetricEntryModal({
     };
   }, [units, t]);
 
-  // Reset weight/height to display-unit defaults when modal opens or units change
   useEffect(() => {
     if (visible) {
       const syncDefaults = () => {
@@ -152,7 +147,6 @@ export default function AddUserMetricEntryModal({
     }
   }, [visible]);
 
-  // Sync PagerView when selectedMetric changes
   useEffect(() => {
     const pageIndex = metricToPageIndex[selectedMetric];
     pagerRef.current?.setPage(pageIndex);
@@ -272,7 +266,6 @@ export default function AddUserMetricEntryModal({
         }
       });
 
-      // Call onSave callback if provided
       if (onSaveCallback) {
         onSaveCallback();
       }
@@ -287,7 +280,6 @@ export default function AddUserMetricEntryModal({
     }
   };
 
-  // Render full metric entry card content for a specific metric type
   const renderMetricEntry = (metric: MetricType) => {
     const config = metricConfigs[metric];
     let value = height;
@@ -331,13 +323,11 @@ export default function AddUserMetricEntryModal({
 
     return (
       <View className="p-6">
-        {/* Metric Input Section */}
         <View>
           <Text className="mb-4 text-center text-xs font-semibold text-text-secondary">
             {config.label} ({config.unit})
           </Text>
 
-          {/* Stepper Controls */}
           <View
             className="mb-6 flex-row items-center justify-between"
             style={{
@@ -363,7 +353,6 @@ export default function AddUserMetricEntryModal({
             <View className="min-w-0 flex-1 items-center" onLayout={onValueSlotLayout}>
               <Text
                 className="text-center font-bold text-text-primary"
-                // 60pt does not fit between the buttons at large text ("154" ran under both).
                 style={{
                   fontSize: fitLineFontSize(valueText, valueSlotWidth, {
                     maxSize: theme.typography.fontSize['6xl'],
@@ -392,7 +381,6 @@ export default function AddUserMetricEntryModal({
             </Pressable>
           </View>
 
-          {/* Quick Increment Buttons */}
           <View
             className="mb-6 flex-row flex-wrap justify-center"
             style={{ gap: theme.spacing.gap.md }}
@@ -412,7 +400,6 @@ export default function AddUserMetricEntryModal({
           </View>
         </View>
 
-        {/* Divider */}
         <View
           className="mb-6"
           style={{
@@ -421,7 +408,6 @@ export default function AddUserMetricEntryModal({
           }}
         />
 
-        {/* Date and Time Sections */}
         <View className="pb-4">
           <View style={{ gap: theme.spacing.gap.base }}>
             <DatePickerInput
@@ -436,7 +422,6 @@ export default function AddUserMetricEntryModal({
             />
           </View>
 
-          {/* Note Section */}
           <View className="mt-3">
             <TextInput
               label={t('bodyMetrics.addEntry.note')}
@@ -473,7 +458,6 @@ export default function AddUserMetricEntryModal({
       }
     >
       <View className="flex-1">
-        {/* Content */}
         <KeyboardAwareScrollView
           className="flex-1"
           showsVerticalScrollIndicator={false}
@@ -486,7 +470,6 @@ export default function AddUserMetricEntryModal({
               paddingBottom: theme.spacing.padding['3xl'] * 2,
             }}
           >
-            {/* Metric Selector */}
             <SegmentedControl
               options={metricOptions}
               value={selectedMetric}
@@ -494,10 +477,8 @@ export default function AddUserMetricEntryModal({
               variant="gradient"
             />
 
-            {/* Metric Entry Group - Input, Date, and Time */}
             <GenericCard variant="flat">
               <View style={{ overflow: 'hidden' }}>
-                {/* Measure content height on first render */}
                 <View
                   style={{ position: 'absolute', opacity: 0, pointerEvents: 'none' }}
                   onLayout={(e) => {
@@ -520,23 +501,18 @@ export default function AddUserMetricEntryModal({
                   scrollEnabled={true}
                   overdrag={false}
                 >
-                  {/* Weight Page */}
                   <View key="weight">{renderMetricEntry('weight')}</View>
-                  {/* Body Fat Page */}
                   <View key="body_fat">{renderMetricEntry('body_fat')}</View>
-                  {/* Height Page */}
                   <View key="height">{renderMetricEntry('height')}</View>
                 </PagerView>
               </View>
             </GenericCard>
 
-            {/* Mood Slider Section */}
             <MoodSelectorCard value={mood} onChange={setMood} />
           </View>
         </KeyboardAwareScrollView>
       </View>
 
-      {/* Date Picker Modal */}
       <DatePickerModal
         visible={isDatePickerVisible}
         onClose={() => setIsDatePickerVisible(false)}
@@ -544,7 +520,6 @@ export default function AddUserMetricEntryModal({
         onDateSelect={handleDateSelect}
       />
 
-      {/* Time Picker Modal */}
       <TimePickerModal
         visible={isTimePickerVisible}
         onClose={() => setIsTimePickerVisible(false)}

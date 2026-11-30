@@ -1,9 +1,6 @@
-// What a calorie goal screen must say out loud before someone saves it. Pure.
-
 import type { Gender } from '@/database/models/User';
 import { bmiFromWeightAndHeightM, getMinCalories } from '@/utils/nutritionCalculator';
 
-/** The adult BMI below which the WHO calls a person underweight. */
 export const UNDERWEIGHT_BMI = 18.5;
 
 export type GoalSafetyWarning = 'belowMinimum' | 'underweightCut' | 'goalUnderweight';
@@ -11,7 +8,6 @@ export type GoalSafetyWarning = 'belowMinimum' | 'underweightCut' | 'goalUnderwe
 type GoalSafetyInput = {
   calories: number;
   gender: Gender;
-  /** True when the goal is a calorie deficit. */
   isCut: boolean;
   weightKg?: number | null;
   heightM?: number | null;

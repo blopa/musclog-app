@@ -12,11 +12,6 @@ import {
 
 const WRONG_TASK_SNACKBAR_MS = 6000;
 
-/**
- * Performs the voice commands of the given kinds on the screen that was navigated to for them. Only
- * the focused screen takes the pending action, so a second copy lower in the stack never opens a
- * modal nobody sees. `kinds` must be a stable (module-level) list.
- */
 export function useVoiceActions<K extends VoiceActionKind>(
   kinds: readonly K[],
   perform: (action: Extract<VoiceAction, { kind: K }>) => void
@@ -42,7 +37,6 @@ export function useVoiceActions<K extends VoiceActionKind>(
   );
 }
 
-/** A snackbar offering the AI settings, in case the model picked the wrong task. */
 export function useWrongTaskNotice() {
   const router = useRouter();
   const { t } = useTranslation();
@@ -59,13 +53,7 @@ export function useWrongTaskNotice() {
   }, [router, showSnackbar, t]);
 }
 
-/**
- * Watches the sheet a voice command opens and shows the wrong-task notice once it closes, confirmed
- * or not: not sooner, so it is never hidden behind the sheet and tapping it can leave the screen.
- * `begin` marks that a command opened the sheet; `forget` that the person opened it themselves.
- */
 export function useVoiceTask(isOpen: boolean) {
-  // 'opening' from the command until its sheet is seen open, then 'open' until it closes.
   const taskRef = useRef<'opening' | 'open' | null>(null);
   const notice = useWrongTaskNotice();
 

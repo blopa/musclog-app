@@ -42,10 +42,8 @@ import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
-/** The comeback holds counts of workouts, food and weight, so either area's lock holds the screen. */
 const COMEBACK_LOCK_AREAS = ['workout', 'nutrition'] as const;
 
-/** '+' / '−' / '' so a change in weight reads with its direction. */
 function signOf(change: number): string {
   if (change > 0) {
     return '+';

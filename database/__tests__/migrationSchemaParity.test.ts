@@ -1,10 +1,3 @@
-/**
- * The migrations and `schema.ts` describe the same database twice, and WatermelonDB checks neither
- * against the other: a column added to the schema but not to its migration exists on a fresh
- * install and is missing on every upgraded phone (reads come back `undefined`, writes are dropped);
- * the reverse leaves a column the app never declares. These tests make that drift a build failure.
- */
-
 import type { ColumnSchema } from '@nozbe/watermelondb';
 
 import { CURRENT_DATABASE_VERSION } from '@/constants/database';
@@ -18,7 +11,6 @@ type Step =
 
 const sorted = migrations.sortedMigrations as unknown as { toVersion: number; steps: Step[] }[];
 
-/** Every column a migration declares, with the version that declared it. */
 const migratedColumns = sorted.flatMap(({ toVersion, steps }) =>
   steps.flatMap((step) => {
     if (step.type === 'create_table') {
@@ -51,11 +43,11 @@ const normalized = (column: ColumnSchema) => ({
  * Never add a column from v27 onwards here: new drift is a bug in the migration being written.
  */
 const KNOWN_SHIPPED_DRIFT = new Set<string>([
-  'exercise_goals.exercise_id', // v8: migration has no index, schema indexes it
-  'exercise_goals.goal_type', // v8: migration has no index, schema indexes it
-  'saved_for_later_items.food_id', // v10: migration has no index, schema indexes it
-  'workout_log_sets.set_type', // v16: migration made it optional, schema requires it
-  'workout_template_sets.set_type', // v16: migration made it optional, schema requires it
+  'exercise_goals.exercise_id',
+  'exercise_goals.goal_type',
+  'saved_for_later_items.food_id',
+  'workout_log_sets.set_type',
+  'workout_template_sets.set_type',
 ]);
 
 describe('migrations ↔ schema parity', () => {
@@ -96,9 +88,6 @@ describe('migrations ↔ schema parity', () => {
   });
 
   it('migrates every column of every table a migration created', () => {
-    // A table created by a migration must get ALL of its schema columns from migrations: either
-    // in its createTable or in a later addColumns. (Tables older than the first migration came
-    // from the base schema and cannot be checked this way.)
     const createdTables = new Set(
       sorted.flatMap(({ steps }) =>
         steps.flatMap((step) => (step.type === 'create_table' ? [step.schema.name] : []))
@@ -116,8 +105,6 @@ describe('migrations ↔ schema parity', () => {
   });
 
   it('migrates every column added to an existing table since v27', () => {
-    // The base tables cannot be diffed as a whole, so this pins the recent additions explicitly:
-    // each is declared by exactly one migration.
     const recent = [
       'exercises.search_text',
       'workout_logs.notes',
@@ -139,10 +126,6 @@ describe('migrations ↔ schema parity', () => {
 });
 
 describe('measurement columns are metric, and say so', () => {
-  // The database always stores metric (kg, m, g); the UI converts. Older columns predate the
-  // naming rule (`workout_log_sets.weight` is kilograms), so it applies from v27 on: a new number
-  // column that holds a mass or a distance names its metric unit, so nobody can mistake it for a
-  // display value and write pounds or miles into it.
   const MEASUREMENT = /weight|distance|height|length|mass|load|increment/;
   const METRIC_SUFFIX = /_(kg|g|grams|m|cm)$/;
 
@@ -159,8 +142,6 @@ describe('measurement columns are metric, and say so', () => {
   });
 
   it('keeps unit preferences as display overrides, never as a unit for stored numbers', () => {
-    // `weight_unit` columns only choose how kilograms are SHOWN. They must be strings next to
-    // kilogram columns, never a number column's own unit.
     const unitColumns = migratedColumns.filter(({ column }) => column.name === 'weight_unit');
 
     expect(unitColumns.map(({ table }) => table).sort()).toEqual([

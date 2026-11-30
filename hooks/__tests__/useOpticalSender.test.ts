@@ -98,8 +98,6 @@ describe('useOpticalSender payload building', () => {
   });
 
   it('keeps a manually chosen density and speed across a re-pack', async () => {
-    // The quality controls sit on the same screen as the photo toggle, so re-packing must not
-    // snap the density back to whatever calibration recommended.
     const buildPayload = jest.fn(async () => ({
       exportVersion: OPTICAL_EXPORT_VERSION_SHARE,
       json: '{"small":true}',

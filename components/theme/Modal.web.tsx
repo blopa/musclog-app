@@ -16,10 +16,6 @@ export type ShellAwareModalProps = {
   statusBarTranslucent?: boolean;
 };
 
-/**
- * On web in the desktop phone frame, portals modal content into the shell host so layers stay inside the frame.
- * Otherwise uses React Native `Modal` (including react-native-web’s body portal).
- */
 export function Modal({
   visible,
   children,

@@ -1,4 +1,3 @@
-// Web has no Premium: every action reports it, nothing is read or written.
 import type { PremiumOverview } from '@/services/premium/premiumActions';
 import type { PremiumProgress } from '@/utils/premium/premiumActivity';
 import type { PremiumResult, PremiumStatus, SessionGrant } from '@/utils/premium/premiumState';

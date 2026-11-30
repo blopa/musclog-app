@@ -2,12 +2,6 @@
  * @jest-environment jsdom
  */
 
-/**
- * Before settings load, `language` is a default (en-US), not the user's choice. Applying it
- * switched the app to English for the seconds the settings table took to load and then back,
- * so the initializer waits; `AppDbReadyGate` has already applied the mirrored language by then.
- */
-
 import { render } from '@testing-library/react';
 import { createElement } from 'react';
 

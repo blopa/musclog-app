@@ -3,18 +3,11 @@ import { muscleGroupFamily } from '@/database/models/muscleGroupFamily';
 
 import { type GymSnapshot, isEquipmentAvailable } from './gym';
 
-/**
- * Why an exercise should not be suggested. In strictness order:
- *  - `never`    — the user said so, with no condition;
- *  - `injury`   — it hurts; may expire when the injury heals;
- *  - `dislike`  — they just don't like it. The only soft one: it is demoted, not removed.
- */
 export type RestrictionKind = 'dislike' | 'injury' | 'never';
 
 export interface ActiveRestriction {
   exerciseId: string;
   kind: RestrictionKind;
-  /** When an injury is expected to have healed. Absent or null means it does not expire. */
   expiresAt?: number | null;
 }
 
@@ -28,9 +21,7 @@ export interface SubstitutionExercise {
 
 export interface SubstitutionContext {
   restrictions: readonly ActiveRestriction[];
-  /** The gym being trained in; `null` restricts nothing. */
   gym?: Pick<GymSnapshot, 'equipment'> | null;
-  /** Exercises the user has done recently: a mild tie-breaker towards familiar movements. */
   recentExerciseIds?: ReadonlySet<string>;
   now?: number;
 }
@@ -38,7 +29,6 @@ export interface SubstitutionContext {
 export interface RankedSubstitute<T extends SubstitutionExercise> {
   exercise: T;
   score: number;
-  /** In the same body region as the exercise being replaced. */
   sameFamily: boolean;
   disliked: boolean;
 }
@@ -55,7 +45,6 @@ const DISLIKED = -60;
 export const isRestrictionActive = (restriction: ActiveRestriction, now: number): boolean =>
   restriction.expiresAt == null || restriction.expiresAt > now;
 
-/** The restriction in force for an exercise. When several exist the strictest wins. */
 export function activeRestrictionFor(
   exerciseId: string,
   restrictions: readonly ActiveRestriction[],
@@ -70,11 +59,6 @@ export function activeRestrictionFor(
     .sort((a, b) => strictness[b.kind] - strictness[a.kind])[0];
 }
 
-/**
- * Whether an exercise must be left out entirely, and why. The precedence is deliberate: a pain
- * report or a "never" outranks anything an algorithm might score, and a missing machine outranks a
- * preference. A dislike is NOT an exclusion — see `rankSubstitutes`.
- */
 export function exerciseExclusionReason(
   exercise: Pick<SubstitutionExercise, 'id' | 'equipmentType'>,
   ctx: SubstitutionContext
@@ -95,21 +79,12 @@ export function exerciseExclusionReason(
   return null;
 }
 
-/**
- * Whether the restriction in force for an exercise is a dislike: it stays reachable, but is
- * flagged and ranked down rather than recommended.
- */
 export const isDisliked = (
   exerciseId: string,
   restrictions: readonly ActiveRestriction[],
   now: number = Date.now()
 ): boolean => activeRestrictionFor(exerciseId, restrictions, now)?.kind === 'dislike';
 
-/**
- * The exercises a restriction removes from every list (`never`, an active `injury`) — what a
- * SQL-side filter must leave out so pages stay full. Goes through {@link activeRestrictionFor}, so
- * a healed injury is not excluded and a dislike never is.
- */
 export function excludedExerciseIds(
   restrictions: readonly ActiveRestriction[],
   now: number = Date.now()
@@ -120,7 +95,6 @@ export function excludedExerciseIds(
   });
 }
 
-/** False for anything a suggestion, a generated plan or a swap list must never contain. */
 export function isExerciseSuggestible(
   exercise: Pick<SubstitutionExercise, 'id' | 'equipmentType'>,
   ctx: SubstitutionContext
@@ -128,13 +102,6 @@ export function isExerciseSuggestible(
   return exerciseExclusionReason(exercise, ctx) === null;
 }
 
-/**
- * Orders the exercises that could stand in for `current`, best first.
- *
- * Excluded exercises (never, injury, equipment the gym lacks) are dropped. A disliked exercise
- * stays but is flagged and pushed down, so it remains reachable without being recommended.
- * `current` itself is never offered. Ties break alphabetically so the order is stable.
- */
 export function rankSubstitutes<T extends SubstitutionExercise>(
   current: SubstitutionExercise,
   candidates: readonly T[],
@@ -178,7 +145,6 @@ export function rankSubstitutes<T extends SubstitutionExercise>(
     .sort((a, b) => b.score - a.score || a.exercise.name.localeCompare(b.exercise.name));
 }
 
-/** Why the user swapped an exercise mid-session. Recorded on the log exercise. */
 export const SUBSTITUTION_REASONS = [
   'equipment_unavailable',
   'pain',
@@ -194,26 +160,17 @@ export type SubstitutionReason = (typeof SUBSTITUTION_REASONS)[number];
 export const isSubstitutionReason = (value: unknown): value is SubstitutionReason =>
   typeof value === 'string' && (SUBSTITUTION_REASONS as readonly string[]).includes(value);
 
-/**
- * Reasons that describe THIS session only. Swapping because the cable station was occupied must
- * never quietly rewrite what the user prefers or what their gym has — which is the whole point of
- * "just today" — so nothing is offered for these beyond the swap itself.
- */
 export const SESSION_ONLY_REASONS: readonly SubstitutionReason[] = [
   'just_today',
   'machine_occupied',
 ];
 
-/** What the user chose to remember alongside a swap. Everything here is opt-in. */
 export interface SubstitutionOutcome {
   reason: SubstitutionReason;
-  /** Stop suggesting the exercise that was swapped out. */
   restriction?: { kind: RestrictionKind; expiresAt?: number | null };
-  /** The swapped-out exercise's equipment is missing from the active gym: remove it there. */
   removeEquipmentFromGym?: boolean;
 }
 
-/** The restriction a reason most plausibly implies, offered as the default choice (never applied silently). */
 export function restrictionKindForReason(
   reason: SubstitutionReason
 ): Exclude<RestrictionKind, 'never'> | null {
@@ -228,7 +185,6 @@ export function restrictionKindForReason(
   return null;
 }
 
-/** How long an injury should keep an exercise out of suggestions. `open` never expires by itself. */
 export const INJURY_EXPIRY_OPTIONS = ['2w', '4w', '12w', 'open'] as const;
 
 export type InjuryExpiryOption = (typeof INJURY_EXPIRY_OPTIONS)[number];
@@ -240,7 +196,6 @@ const INJURY_EXPIRY_DAYS: Record<Exclude<InjuryExpiryOption, 'open'>, number> = 
   '12w': 84,
 };
 
-/** When an injury should have healed, or `null` for "until I say otherwise". */
 export function injuryExpiryTimestamp(
   option: InjuryExpiryOption,
   now: number = Date.now()
@@ -248,7 +203,6 @@ export function injuryExpiryTimestamp(
   return option === 'open' ? null : now + INJURY_EXPIRY_DAYS[option] * MS_PER_DAY;
 }
 
-/** The option a stored expiry was most likely created from, so a form can show it selected. */
 export function injuryExpiryOptionFor(
   expiresAt: number | null | undefined,
   now: number = Date.now()

@@ -3,7 +3,6 @@ import { join } from 'path';
 
 const root = join(__dirname, '..', '..');
 
-/** Strip comments so a documented prop name can't satisfy an assertion. */
 function code(path: string): string {
   return readFileSync(join(root, path), 'utf8')
     .replace(/\/\*[\s\S]*?\*\//g, '')

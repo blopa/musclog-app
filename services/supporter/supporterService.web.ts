@@ -1,4 +1,3 @@
-// Web sells nothing: every call reports it, nothing touches a store or the network.
 import type { SupporterProductId } from '@/constants/supporter';
 import type { SupporterOffer } from '@/services/premium/revenueCat';
 import type { SupporterFailure } from '@/utils/supporter/supporterReport';

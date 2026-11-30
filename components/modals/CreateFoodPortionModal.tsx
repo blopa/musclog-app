@@ -53,7 +53,6 @@ export function CreateFoodPortionModal({
         weight: weight,
         icon: selectedIcon,
       });
-      // Reset form
       setPortionName('');
       setWeight(100);
       setSelectedIcon('ramen-dining');
@@ -62,7 +61,6 @@ export function CreateFoodPortionModal({
   };
 
   const handleCancel = () => {
-    // Reset form
     setPortionName('');
     setWeight(100);
     setSelectedIcon('ramen-dining');
@@ -98,7 +96,6 @@ export function CreateFoodPortionModal({
     >
       <View className="flex-1 px-4 pt-4">
         <View className="flex-col gap-6">
-          {/* Portion Name Input */}
           <View className="space-y-2">
             <Text className="px-1 text-xs font-semibold text-text-tertiary">
               {t('portionName')}
@@ -112,7 +109,6 @@ export function CreateFoodPortionModal({
             />
           </View>
 
-          {/* Weight Input */}
           <StepperInput
             label={t('weightInUnit', { unit: mass.unitLabel })}
             value={mass.toDisplay(weight)}
@@ -123,7 +119,6 @@ export function CreateFoodPortionModal({
             unit={mass.unitLabel}
           />
 
-          {/* Icon Selection */}
           <View className="space-y-3">
             <Text className="px-1 text-xs font-semibold text-text-tertiary">{t('selectIcon')}</Text>
             <AvatarSelector

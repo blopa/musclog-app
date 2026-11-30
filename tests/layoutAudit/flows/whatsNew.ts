@@ -12,10 +12,8 @@ import {
 } from '@/tests/layoutAudit/flowKit';
 import { countOpenLayers } from '@/tests/layoutAudit/inPage';
 
-/** A version older than every announcement, as an upgrade from an old install has stored. */
 const OLD_SEEN_THROUGH = '2.0.0';
 
-/** The tour's actions that open a modal inside it (`WHATS_NEW_ACTION_CATALOG`), by step. */
 const MODAL_ACTION_STEPS: Record<string, string> = {
   openWorkoutSettings: 'whats-new (workout settings)',
   openCardioLog: 'whats-new (cardio log)',
@@ -28,10 +26,6 @@ interface ReleaseBlock {
   items?: { action?: string; labelKey?: string }[];
 }
 
-/**
- * The label key of every modal action in the bundled releases, by action. Read from the release
- * files rather than listed here, so a new page with one of these actions is opened too.
- */
 export function modalActionLabelKeys(
   releases: { pages: { blocks: ReleaseBlock[] }[] }[]
 ): Map<string, string> {
@@ -57,11 +51,6 @@ function bundledReleases() {
     .map((file) => JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')));
 }
 
-/**
- * The What's new tour as an upgrader meets it on Home (every release since the stored version,
- * merged), page by page with each modal action opened once, then the Settings replay of the newest
- * release. The tour is never finished or skipped, so nothing marks it seen.
- */
 export const whatsNewFlow: FlowRunner = async (ctx) => {
   const { page } = ctx;
   await page.goto(APP_URL, { timeout: 60000 });
@@ -88,10 +77,6 @@ export const whatsNewFlow: FlowRunner = async (ctx) => {
   await walkTour(ctx, 'whats-new (replay intro)', 'whats-new (replay page)', new Map());
 };
 
-/**
- * Measures the intro, then every page through Next until the last (whose button says Done), and
- * opens each still-pending modal action on the page that offers it.
- */
 async function walkTour(
   ctx: FlowContext,
   introStep: string,

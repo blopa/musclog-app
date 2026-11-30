@@ -65,7 +65,6 @@ describe('useWorkTimer', () => {
     });
     expect(onFinish).toHaveBeenCalledTimes(1);
     expect(result.current.mode).toBe('ready');
-    // Ready again with the same length, so the next timed set is one tap away.
     expect(result.current.remaining).toBe(30);
     expect(notifications.cancelWorkTimerNotification).toHaveBeenCalled();
   });

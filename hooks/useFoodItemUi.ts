@@ -7,10 +7,6 @@ import { closeMenuDialog } from '@/hooks/closeMenuDialog';
 type FoodLogDetails = ResolvedLogEntry & { mealType: MealType };
 type FoodDialog = null | 'menu' | 'details';
 
-/**
- * UI state of a single food card: its menu and the edit/duplicate sheet it opens. Moving,
- * splitting and deleting a food are not here — they go through `DiaryActionPanels`.
- */
 export function useFoodItemUi() {
   const [selectedFoodItem, setSelectedFoodItem] = useState<ResolvedLogEntry | null>(null);
   const [selectedFoodLogDetails, setSelectedFoodLogDetails] = useState<FoodLogDetails | null>(null);

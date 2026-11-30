@@ -550,8 +550,6 @@ describe('WorkoutImportService undo and listing', () => {
     );
     const { batchId } = await commit(sessions, [['Barbell Squat', existing(squatId)]]);
 
-    // WatermelonDB requires a prepared update to reach batch() in the same tick, so nothing may be
-    // prepared ahead of the batch it belongs to.
     const prepared = jest.spyOn(softDelete, 'prepareSoftDelete');
     const realBatch = database.batch.bind(database);
     const preparedAtEachBatch: number[] = [];

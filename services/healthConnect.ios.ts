@@ -1,7 +1,3 @@
-/**
- * Apple Health (HealthKit) — API surface aligned with `healthConnect.android.ts` for shared call sites.
- */
-
 import {
   AuthorizationStatus,
   authorizationStatusFor,
@@ -23,7 +19,6 @@ import {
 } from './healthConnectErrors';
 import { REQUIRED_HEALTH_PERMISSIONS } from './healthPermissionsShared';
 
-/** Mirrors Android `HealthConnectStatus` */
 export enum HealthConnectStatus {
   NOT_INITIALIZED = 'NOT_INITIALIZED',
   INITIALIZING = 'INITIALIZING',
@@ -39,7 +34,6 @@ export interface TimeRangeFilter {
   endTime: string;
 }
 
-/** Same labels as Android Health Connect `Permission` / `RecordType`. */
 export type HealthRecordType =
   | 'Height'
   | 'Weight'

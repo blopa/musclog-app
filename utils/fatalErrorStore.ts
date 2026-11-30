@@ -26,9 +26,7 @@ function notify(): void {
   listeners.forEach((listener) => {
     try {
       listener();
-    } catch {
-      // A broken listener must not stop the others from showing the screen.
-    }
+    } catch {}
   });
 }
 
@@ -68,11 +66,6 @@ const MODULE_TARGET: FatalErrorTarget = {
   hasSubscribers: hasFatalErrorSubscribers,
 };
 
-/**
- * A fatal error in a release build goes to the screen when one is mounted; everything else (a
- * non-fatal error, development's red box, a fatal with nothing to show it) goes to `previous`.
- * Never throws: on any failure it falls back to `previous`.
- */
 export function createGracefulFatalHandler(
   previous: GlobalErrorHandler,
   { isDev, target = MODULE_TARGET }: { isDev: boolean; target?: FatalErrorTarget }
@@ -97,7 +90,6 @@ export function createGracefulFatalHandler(
 
 let installed = false;
 
-/** Wraps React Native's global error handler once. A no-op where there is no `ErrorUtils`. */
 export function installGracefulFatalHandler(
   errorUtils: ErrorUtilsLike | undefined = (globalThis as { ErrorUtils?: ErrorUtilsLike })
     .ErrorUtils,
@@ -111,7 +103,6 @@ export function installGracefulFatalHandler(
   errorUtils.setGlobalHandler(createGracefulFatalHandler(errorUtils.getGlobalHandler(), { isDev }));
 }
 
-/** Test helper: forget the installation and any shown error. */
 export function resetFatalErrorStoreForTests(): void {
   installed = false;
   shown = null;

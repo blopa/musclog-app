@@ -25,10 +25,6 @@ import { FaqPageJsonLd, type FaqPageJsonLdItem } from '@/components/website/Webs
 import { SUPPORT_MAILTO_URL } from '@/constants/misc';
 ('use client');
 
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
-
 interface Citation {
   label: string;
   url: string;
@@ -54,10 +50,6 @@ interface FaqCategory {
   bgColor: string;
   items: FaqItem[];
 }
-
-// ---------------------------------------------------------------------------
-// Static visual config (non-translatable)
-// ---------------------------------------------------------------------------
 
 const CATEGORY_VISUAL_CONFIG = {
   general: {
@@ -87,10 +79,6 @@ const CATEGORY_VISUAL_CONFIG = {
 } as const;
 
 type CategoryId = keyof typeof CATEGORY_VISUAL_CONFIG;
-
-// ---------------------------------------------------------------------------
-// Sub-components
-// ---------------------------------------------------------------------------
 
 function CitationChip({ label, url }: Citation) {
   return (
@@ -254,10 +242,6 @@ function AccordionItem({
   );
 }
 
-// ---------------------------------------------------------------------------
-// Page
-// ---------------------------------------------------------------------------
-
 export default function Faq() {
   const { t } = useTranslation(undefined, { keyPrefix: 'website.faq' });
 
@@ -298,7 +282,6 @@ export default function Faq() {
       <FaqPageJsonLd items={jsonLdItems} />
       <main className="relative overflow-hidden pb-24 pt-24">
         <div className="container relative z-10 mx-auto max-w-4xl px-4">
-          {/* Hero */}
           <div className="mb-14 text-center">
             <WebsiteLoggy pose="thinking" className="mx-auto mb-6 h-28 w-auto md:h-36" />
             <h1 className="mb-4 text-4xl font-bold text-text-primary md:text-5xl">
@@ -313,7 +296,6 @@ export default function Faq() {
             </p>
           </div>
 
-          {/* Category tabs */}
           <div className="mb-8 flex flex-wrap justify-center gap-2">
             {faqCategories.map((cat) => {
               const isActive = cat.id === activeCategoryId;
@@ -337,7 +319,6 @@ export default function Faq() {
             })}
           </div>
 
-          {/* Category header */}
           <div
             className="mb-6 flex items-center gap-3 rounded-card border px-5 py-4"
             style={{
@@ -362,7 +343,6 @@ export default function Faq() {
             </div>
           </div>
 
-          {/* Accordion */}
           <div className="space-y-3">
             {activeCategory.items.map((item) => (
               <AccordionItem
@@ -378,7 +358,6 @@ export default function Faq() {
             ))}
           </div>
 
-          {/* Footer note */}
           <div
             className="mt-14 rounded-card border p-6 text-center"
             style={{

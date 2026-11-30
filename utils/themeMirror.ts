@@ -2,30 +2,10 @@ import type { ThemeId, ThemeOption } from '@/constants/settings';
 import { themeCssVariables } from '@/theme.tokens';
 import { createListeners } from '@/utils/createListeners';
 
-/**
- * The theme preference as the web build can always reach it.
- *
- * It exists because the settings table is not available to every page. On the
- * marketing site nobody has onboarded, so `runDatabaseBootSequence` never calls
- * `markDbReady()` and `SettingsProvider` never subscribes — the site would be
- * stuck on the default palette forever. And even where the table *is* readable,
- * it opens several frames after the first paint, long enough to show a whole
- * page in the wrong colours.
- *
- * So this module holds two things: the preference itself, which is what the
- * site's picker writes and `ThemeProvider` falls back to, and the resolved
- * `--c-*` map, which the blocking script in `app/+html.tsx` replays before the
- * body renders. Inside the app the settings table stays authoritative wherever
- * it can be read; this is the stand-in, and `ThemeProvider` refreshes it from the
- * real row as soon as one arrives. On the website it is the other way round
- * (`ThemeProvider preferMirror`): every theme change in this browser reaches the
- * mirror, so it wins, and `WebsiteThemeSync` copies it back into the row.
- */
 export const THEME_MIRROR_STORAGE_KEY = 'musclog_theme';
 
 export type ThemeMirror = {
   preference: ThemeOption;
-  /** Filled in by `recordResolvedTheme`; absent until a provider has rendered once. */
   themeId?: ThemeId;
   variables?: Record<string, string>;
 };
@@ -61,9 +41,7 @@ function commit(next: ThemeMirror): void {
 
   try {
     storage()?.setItem(THEME_MIRROR_STORAGE_KEY, JSON.stringify(next));
-  } catch {
-    // A full or blocked store costs the pre-paint optimisation, nothing else.
-  }
+  } catch {}
 
   notify();
 }
@@ -74,20 +52,14 @@ export function getThemeMirror(): null | ThemeMirror {
   return snapshot;
 }
 
-/** Server snapshot for `useSyncExternalStore`: static rendering has no storage. */
 export function getServerThemeMirror(): null {
   return null;
 }
 
-/**
- * Record a preference chosen where the settings table cannot be observed.
- * The palette itself is filled in by `recordResolvedTheme` on the next render.
- */
 export function setMirroredThemePreference(preference: ThemeOption): void {
   commit({ ...snapshot, preference });
 }
 
-/** Called by `ThemeProvider` with the palette actually in force. */
 export function recordResolvedTheme(preference: ThemeOption, themeId: ThemeId): void {
   if (snapshot?.preference === preference && snapshot?.themeId === themeId) {
     return;

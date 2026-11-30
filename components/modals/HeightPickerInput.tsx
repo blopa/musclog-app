@@ -5,20 +5,16 @@ import { Pressable, Text, View } from 'react-native';
 import { useTheme } from '@/hooks/useTheme';
 
 export type HeightPickerInputProps = {
-  /** Total height in inches. */
   totalInches: number;
   onPress: () => void;
   label?: string;
   hideLabel?: boolean;
-  /** When true, show placeholder text instead of a real height (e.g. unset). */
   unset?: boolean;
   unsetPlaceholder?: string;
   disabled?: boolean;
-  /** Tailwind classes on the outer wrapper `View`. */
   className?: string;
 };
 
-/** Format total inches as "5 ft 7 in". */
 export function formatImperialHeight(totalInches: number): string {
   const totalRounded = Math.round(totalInches);
   const feet = Math.floor(totalRounded / 12);

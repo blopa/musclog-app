@@ -44,7 +44,6 @@ export interface OpticalReceiverState {
   payloadBytes: number;
   elapsedSeconds: number;
   averageBytesPerSecond: number;
-  /** The code scanner's analysis resolution. Drives the density advice in the no-signal hint. */
   analysisFrame?: { width: number; height: number };
   showNoSignalHint: boolean;
   meta?: OpticalContainerMeta;
@@ -73,23 +72,10 @@ export function useOpticalReceiver(options: { active: boolean }) {
   const noSignalRef = useRef(new NoSignalHintTimer());
   const analysisRef = useRef<undefined | { width: number; height: number }>(undefined);
   const outcomeRef = useRef<null | 'checksum-failed' | 'complete'>(null);
-  /**
-   * One-way latch: the publishing interval has already acted on `outcomeRef` and moved the flow
-   * out of `collecting`. Cleared only by `reset`.
-   */
   const leftCollectingRef = useRef(false);
-  /** The reassembled container, held so a wrong passphrase costs a re-prompt and not a rescan. */
   const containerRef = useRef<null | Uint8Array>(null);
   const jsonRef = useRef<null | string>(null);
   const unpackingRef = useRef(false);
-  /**
-   * Bumped by every `reset`. `unpackOpticalContainer` decompresses and verifies — and decrypts,
-   * when a passphrase is involved — which takes long enough for the user to close the modal or
-   * start a new scan while it is in flight. The hook stays mounted when the modal closes, so
-   * without this a stale continuation would publish its JSON over whatever came after it: a
-   * reopened screen landing straight in `verified` on the PREVIOUS payload, or a newer scan being
-   * silently replaced by an older one. Mirrors the sender's `generationRef`.
-   */
   const generationRef = useRef(0);
 
   useKeepScreenAwake('optical-receive', active);
@@ -130,8 +116,6 @@ export function useOpticalReceiver(options: { active: boolean }) {
     }
 
     const generation = generationRef.current;
-    // Every publish below is gated on this: a `reset` during the await makes the result obsolete,
-    // and obsolete results are dropped rather than written over the newer state.
     const isCurrent = () => generationRef.current === generation;
 
     unpackingRef.current = true;
@@ -163,13 +147,9 @@ export function useOpticalReceiver(options: { active: boolean }) {
         ...previous,
         errorCode: code,
         errorMessage: error instanceof Error ? error.message : String(error),
-        // A passphrase problem is recoverable in place — the container is still in memory, so the
-        // user retypes rather than re-scanning the whole stream.
         phase: code === 'needs-passphrase' || code === 'bad-passphrase' ? 'passphrase' : 'error',
       }));
     } finally {
-      // A newer generation owns the flag now, so a stale run must not clear it out from under the
-      // unpack that replaced it.
       if (isCurrent()) {
         unpackingRef.current = false;
       }
@@ -201,16 +181,8 @@ export function useOpticalReceiver(options: { active: boolean }) {
     setState((previous) => ({ ...previous, showNoSignalHint: false }));
   }, []);
 
-  /** The verified dump, ready for `restoreDatabase`. Non-null only in the `verified` phase. */
   const takeJson = useCallback(() => jsonRef.current, []);
 
-  /**
-   * The camera session is genuinely streaming — wired to vision-camera's `onStarted`, not to the
-   * screen becoming visible. The distinction matters: while the OS permission prompt is up, or
-   * while the session is still binding, no frames can arrive, and arming the countdown then would
-   * pop "nothing is coming through — move the phones closer" over a dialog asking for camera
-   * access.
-   */
   const cameraStarted = useCallback(() => {
     noSignalRef.current.cameraStarted(Date.now());
   }, []);
@@ -223,9 +195,6 @@ export function useOpticalReceiver(options: { active: boolean }) {
     const id = setInterval(() => {
       const stats = receiverRef.current.stats;
       const now = Date.now();
-      // The receiver starts this clock only after a valid optical frame and restarts it when the
-      // sender changes streams. Unrelated QR codes and a density change must not dilute the ETA or
-      // throughput with time spent on a different payload.
       const elapsed = stats.startedAtMs ? (now - stats.startedAtMs) / 1000 : 0;
       const progress = estimateTransferProgress(
         stats.k,
@@ -236,25 +205,9 @@ export function useOpticalReceiver(options: { active: boolean }) {
 
       noSignalRef.current.tick(now);
 
-      // `estimateTransferProgress` deliberately asymptotes to 99% and never reaches 1: mid-flight
-      // it cannot know how many more frames this particular stream will need, and a bar that sits
-      // at 100% while frames keep arriving is worse than one that never quite gets there.
-      //
-      // But completion is a fact, not an estimate. Without this the bar jumped from wherever the
-      // frame curve happened to be — around 95%, because the peeling cascade solves every
-      // remaining block in a single step, so the blocks-based term never gets a tick of its own —
-      // straight to the verified screen, and 100% was never displayed.
       const isComplete = outcomeRef.current === 'complete';
       const fraction = isComplete ? 1 : progress.fraction;
 
-      // The collecting → unpacking/error transition is taken HERE, in the interval, rather than in
-      // the scanner callback: camera teardown and container unpacking must never run inside a
-      // native callback.
-      //
-      // It is also taken BEFORE `setState` rather than inside the updater. React may invoke an
-      // updater more than once, and kicking off an async unpack from inside one is a side effect
-      // in a place required to be pure. `leftCollectingRef` is a one-way latch rather than a read
-      // of the published phase, so the decision needs no render to have committed first.
       const failed = !leftCollectingRef.current && outcomeRef.current === 'checksum-failed';
       if (!leftCollectingRef.current && outcomeRef.current) {
         leftCollectingRef.current = true;
@@ -285,8 +238,6 @@ export function useOpticalReceiver(options: { active: boolean }) {
     return () => clearInterval(id);
   }, [active, unpack]);
 
-  // Leaving the app mid-scan is a pause, not a failure — the fountain has no notion of a
-  // connection, so pointing the camera back at the sender simply resumes.
   useEffect(() => {
     if (!active) {
       return;

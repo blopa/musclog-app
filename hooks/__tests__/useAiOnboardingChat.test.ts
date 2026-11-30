@@ -262,7 +262,6 @@ describe('useAiOnboardingChat', () => {
     });
     await waitFor(() => expect(mockSend).toHaveBeenCalled());
 
-    // The real helper throws AiCancelledError; mirror it here.
     const { AiCancelledError } = jest.requireActual('@/utils/aiErrors');
     mockSend.mockImplementation(
       (config: { signal: AbortSignal }) =>

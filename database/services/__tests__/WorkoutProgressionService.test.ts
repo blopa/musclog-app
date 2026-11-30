@@ -23,10 +23,6 @@ jest.mock('@nozbe/watermelondb', () => ({
   },
 }));
 
-// Modules further down the graph still reach the database through the `database/index`
-// barrel; loading it for real would evaluate every WatermelonDB model against the `Q`-only
-// mock above (`class X extends Model` with `Model` undefined), so point it at the same
-// mocked instance.
 jest.mock('../../index', () => require('../../database-instance'));
 
 jest.mock('../../database-instance', () => {
@@ -43,11 +39,6 @@ jest.mock('../../database-instance', () => {
     fetch: jest.fn().mockResolvedValue([]),
   };
 
-  // Model `markAsDeleted` methods are `@writer`s, so a service holding an open write block
-  // has to reach them through `writer.callWriter`. Real WatermelonDB throws
-  // "callReader/callWriter call must call a reader/writer synchronously" when the callback
-  // is not a writer, and deadlocks when a writer is called without it — neither is
-  // observable through a bare `{}` writer, so expose the spy and let tests assert on it.
   const mockCallWriter = jest.fn((work: () => unknown) => Promise.resolve(work()));
   const mockWriter = { callWriter: mockCallWriter } as any;
 
@@ -66,11 +57,6 @@ jest.mock('../../database-instance', () => {
 
 const mockDatabase = database as jest.Mocked<typeof database>;
 
-/**
- * A collection stub that always answers both `find` and `query`. The service makes
- * incidental lookups around the call under test (calorie estimate, health sync); those
- * are caught and ignored by the service, but only if the collection responds at all.
- */
 const collection = (overrides: { fetch?: jest.Mock; find?: jest.Mock } = {}) => ({
   create: jest.fn().mockResolvedValue({}),
   find: overrides.find ?? jest.fn().mockResolvedValue(null),
@@ -84,8 +70,6 @@ const collection = (overrides: { fetch?: jest.Mock; find?: jest.Mock } = {}) => 
 describe('WorkoutProgressionService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    // `clearAllMocks` does not drain a `mockReturnValueOnce` queue, so a test that queues
-    // more collections than the service consumes would leak into the next one.
     mockDatabase.get.mockReset();
     mockDatabase.get.mockReturnValue(collection() as any);
   });
@@ -113,19 +97,13 @@ describe('WorkoutProgressionService', () => {
 
     const bench = { id: 'bench', equipmentType: 'barbell', mechanicType: 'compound' };
 
-    /**
-     * Installs the tables `applyStartProgression` reads: this workout's log exercises and sets,
-     * the exercise catalogue, and the previous session's log exercise + performed sets.
-     */
     function installHistory(options: {
       sets: any[];
       previousSets?: any[];
-      /** The session before the previous one, for rules that look two sessions back. */
       earlierSets?: any[];
       exercise?: Record<string, unknown>;
       userSettings?: any[];
       onHistoryRead?: () => void;
-      /** When each history workout was completed. Rows are returned newest-WRITTEN first. */
       completedAt?: { previous: number; earlier: number };
     }) {
       const previousLogExercise = { id: 'prev-le', workoutLogId: 'wl-prev', createdAt: 2 };
@@ -147,8 +125,6 @@ describe('WorkoutProgressionService', () => {
           }) as any;
         }
         if (table === 'workout_log_exercises') {
-          // The same collection is read for this workout and for history; history is the one
-          // filtered by `workout_log_id != this workout`, so tell them apart by the clauses.
           return {
             query: jest.fn((...clauses: any[]) => ({
               fetch: jest.fn(async () => {
@@ -169,7 +145,6 @@ describe('WorkoutProgressionService', () => {
         if (table === 'workout_log_sets') {
           return {
             query: jest.fn((...clauses: any[]) => ({
-              // History reads every past session's sets in one `oneOf` query.
               fetch: jest.fn(async () => {
                 const ids: unknown[] =
                   clauses.find((c) => c?.field === 'log_exercise_id')?.condition ?? [];
@@ -201,7 +176,6 @@ describe('WorkoutProgressionService', () => {
       });
     }
 
-    /** Last session: `weight` kg for 8 reps, the given reps in reserve on every working set. */
     const lastSession = (weight: number, repsInReserve: number) => [
       { weight, reps: 8, repsInReserve, setOrder: 1, completionStatus: 'performed' },
       { weight, reps: 8, repsInReserve, setOrder: 2, completionStatus: 'performed' },
@@ -229,7 +203,7 @@ describe('WorkoutProgressionService', () => {
 
       expect(changed).toBe(3);
       for (const set of sets) {
-        expect(set.weight).toBe(65); // 62 + the 2.5 kg step, to a whole kilogram
+        expect(set.weight).toBe(65);
         expect(set.reps).toBe(8);
         expect(JSON.parse(set.adjustmentJson)).toMatchObject({
           cause: 'progression',
@@ -253,9 +227,6 @@ describe('WorkoutProgressionService', () => {
 
       await WorkoutProgressionService.applyStartProgression('wl-1');
 
-      // 62 kg (136.69 lb) + the 5 lb step = 141.69 lb → 140 lb: a bar loads in pairs of 2.5 lb
-      // plates, so 142 cannot be built. A metric rounding would have stored 65 kg, which this lifter
-      // would read as 143.3 lb.
       expect(kgToDisplay(sets[0].weight, 'imperial')).toBeCloseTo(140, 6);
     });
 
@@ -353,7 +324,7 @@ describe('WorkoutProgressionService', () => {
 
       await WorkoutProgressionService.applyStartProgression('wl-1');
 
-      expect(sets[0].weight).toBe(62.5); // 70 − 10%, on a 2.5 kg multiple
+      expect(sets[0].weight).toBe(62.5);
       expect(JSON.parse(sets[0].adjustmentJson)).toMatchObject({
         cause: 'deload',
         field: 'weight',
@@ -378,7 +349,6 @@ describe('WorkoutProgressionService', () => {
     });
 
     it('takes "last time" from the latest workout, not the latest row written', async () => {
-      // The newest-written row belongs to an OLDER workout (an exercise added to it afterwards).
       const sets = [planned('s1')];
       installHistory({
         sets,
@@ -476,7 +446,6 @@ describe('WorkoutProgressionService', () => {
     });
 
     describe('a repeat or lighter week chosen in the Weekly Review', () => {
-      /** Layers a `weekly_reviews` row over whatever `installHistory` set up. */
       function installWeek(
         decision: 'repeat' | 'lighter',
         window = { from: Date.now() - 1000, until: Date.now() + 10_000_000 }
@@ -514,9 +483,6 @@ describe('WorkoutProgressionService', () => {
         const live = sets.filter((set) => !set.deletedAt);
         expect(live.map((set) => set.id)).toEqual(['s1', 's2', 's3']);
         expect(sets[3].deletedAt).toEqual(expect.any(Number));
-        // The first two sets follow last session's 62 kg: less 10% (6.2 kg beats the 2.5 kg step)
-        // = 55.8, snapped DOWN to 55. Last session had no third set, so the third lightens the
-        // plan's own 60 kg: 54, snapped down to 52.5 — never rounded back up towards the plan.
         const expected = [55, 55, 52.5];
         for (const [index, set] of live.entries()) {
           expect(set.weight).toBe(expected[index]);
@@ -540,8 +506,6 @@ describe('WorkoutProgressionService', () => {
 
         const projection = await WorkoutProgressionService.projectAdHocExercise(exercise);
 
-        // Last session was easy (4 in reserve), which would normally add load. The chosen lighter
-        // week wins: 62 kg less 10%, snapped down, and no heavier than last time.
         expect(projection?.sets.length).toBeGreaterThan(0);
         for (const set of projection!.sets) {
           expect(set.weight).toBeLessThan(62);
@@ -561,7 +525,6 @@ describe('WorkoutProgressionService', () => {
         for (const set of sets) {
           expect(set).toMatchObject({ weight: 60, reps: 8, repsInReserve: 1 });
         }
-        // The block is a four-set plan again, not a three-set one.
         expect(JSON.parse(sets[0].prescriptionJson)).toMatchObject({
           workingSetCount: 4,
           override: 'plan',
@@ -610,7 +573,6 @@ describe('WorkoutProgressionService', () => {
 
       it('repeats last session instead of progressing, and keeps every set', async () => {
         const sets = [planned('s1'), planned('s2', { setOrder: 2 })];
-        // Left four in reserve: the automatic path would add a step; a repeat must not.
         installHistory({ sets, previousSets: lastSession(62, 4) });
         installWeek('repeat');
 
@@ -644,7 +606,6 @@ describe('WorkoutProgressionService', () => {
 
         await WorkoutProgressionService.applyStartProgression('wl-1');
 
-        // Back to the ordinary automatic path: nothing was dropped.
         expect(sets.every((set) => !set.deletedAt)).toBe(true);
       });
 
@@ -667,16 +628,13 @@ describe('WorkoutProgressionService', () => {
           sets,
           previousSets: lastSession(56, 4),
           earlierSets: lastSession(62, 2),
-          // The most recent session happened inside the lighter week.
           completedAt: { previous: 5000, earlier: 500 },
         });
         installWeek('lighter', lighterWindow);
-        // The decision's window is over by the time this workout starts, so only history applies.
         jest.spyOn(Date, 'now').mockReturnValue(20_000);
 
         await WorkoutProgressionService.applyStartProgression('wl-1');
 
-        // Built from the 62 kg session (2 in reserve → hold at the target), not the 56 kg one.
         expect(sets[0].weight).toBeGreaterThanOrEqual(62);
       });
     });
@@ -714,10 +672,6 @@ describe('WorkoutProgressionService', () => {
           completionStatus: 'performed',
         }));
 
-      /**
-       * History as comeback mode reads it twice: the unfiltered sessions, and — when the query carries
-       * a `completed_at < baseBefore` clause — only the pre-break one.
-       */
       function installComebackHistory(options: {
         sets: any[];
         preBreakSets?: any[];
@@ -822,7 +776,6 @@ describe('WorkoutProgressionService', () => {
 
         await WorkoutProgressionService.applyStartProgression('wl-1');
 
-        // The cutoff is the fixed baseBefore, never the (restartable) start of the comeback.
         expect(Q.lt).toHaveBeenCalledWith(startedAt);
         expect(Q.lt).not.toHaveBeenCalledWith(startedAt + 7 * DAY);
       });
@@ -928,7 +881,6 @@ describe('WorkoutProgressionService', () => {
         await WorkoutProgressionService.applyStartProgression('wl-1');
 
         expect(sets.every((set) => !set.deletedAt)).toBe(true);
-        // Ordinary progression from the latest session (85 kg), not the 100 kg before the break.
         expect(sets[0].weight).toBeGreaterThanOrEqual(85);
         expect(sets[0].weight).toBeLessThan(100);
         expect(JSON.parse(sets[0].adjustmentJson ?? 'null')?.source).toBeUndefined();

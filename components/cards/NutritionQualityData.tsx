@@ -120,7 +120,6 @@ function NovaRow({ group, description }: { group: number; description: string })
           borderRadius: 10,
           alignItems: 'center',
           justifyContent: 'center',
-          // No shadow or `elevation` — see NutriScoreCard above.
         }}
       >
         <Text style={{ color: colors.text, fontWeight: '700', fontSize: 20, lineHeight: 24 }}>

@@ -48,8 +48,6 @@ describe('Game Boy bundled food identity', () => {
       [...usdaFoundationFoods, ...commonFoundationFoods].map((row) => row.external_id)
     );
 
-    // The rebuilt food's name, barcode and micros all come from that row, so an id with no seed
-    // behind it would import as a nameless husk.
     expect(FOOD_EXTERNAL_IDS.filter((id) => !seeds.has(id))).toEqual([]);
   });
 
@@ -63,8 +61,6 @@ describe('Game Boy bundled food identity', () => {
   });
 
   it('resolves nothing for a custom or unknown index', () => {
-    // A cartridge food the user typed in has no bundled identity, and an index past the end comes
-    // from a newer cartridge. Both fall back to the tuple the cartridge sends alongside.
     expect(isCartridgeCustomFoodIndex(GAME_BOY_CUSTOM_FOOD_BASE + 4)).toBe(true);
     expect(externalIdForCartridgeFoodIndex(GAME_BOY_CUSTOM_FOOD_BASE + 4)).toBeUndefined();
     expect(catalogueFoodForCartridgeIndex(FOOD_EXTERNAL_IDS.length)).toBeUndefined();

@@ -27,8 +27,6 @@ describe('blog post share row', () => {
   });
 
   it('renders every share button through the shared chrome', () => {
-    // One `chrome(...)` spread per button: the aria-label, the hover color, and the reset opt-out
-    // below all live there, so a button added without it would silently lose all three.
     expect([...source.matchAll(/\{\.\.\.chrome\(/g)]).toHaveLength(NETWORKS.length);
     expect([...source.matchAll(/ShareButton\b/g)]).toHaveLength(NETWORKS.length * 3);
   });
@@ -78,7 +76,6 @@ describe('blog post share row', () => {
   });
 
   it('lays the buttons out as an even grid on phones and one row from `sm` up', () => {
-    // Eight 44px targets do not fit one phone-width row, and plain wrapping strands the last one.
     expect(source).toContain('grid grid-cols-4 place-items-center gap-2 sm:flex');
     expect(source).toContain('sm:justify-end');
   });

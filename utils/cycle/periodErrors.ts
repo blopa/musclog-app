@@ -7,7 +7,6 @@ const KEYS = {
   period_not_found: 'cycle.errors.notFound',
 } as const;
 
-/** The translation key for a period-rule failure, or the generic one for anything else. */
 export function periodErrorKey(error: unknown): string {
   return error instanceof PeriodRuleViolation ? KEYS[error.code] : 'errors.somethingWentWrong';
 }

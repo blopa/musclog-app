@@ -27,13 +27,11 @@ describe('buildWarmupSets', () => {
   });
 
   it('skips the empty-bar set when the first ramp set is already about the bar', () => {
-    // 40% of 60 kg snaps to 25 kg: a separate 20 kg set would be a duplicate of it.
     expect(metric('barbell', 60)[0]).toEqual({ weightKg: 25, reps: 5 });
     expect(metric('dumbbell', 100).some((set) => set.reps === EMPTY_BAR_REPS)).toBe(false);
   });
 
   it('snaps every weight to something the bar can be loaded to', () => {
-    // 40% of 60 is 24 kg, which a bar with 1.25 kg plates cannot make — it becomes 25 kg.
     expect(metric('barbell', 60)).toEqual([
       { weightKg: 25, reps: 5 },
       { weightKg: 35, reps: 3 },
@@ -71,7 +69,6 @@ describe('buildWarmupSets', () => {
   });
 
   it('drops duplicates and sets too close to the working weight for a very light lift', () => {
-    // 2, 3 and 4 kg all snap to 2.5 or 5 — and 5 is not below 90% of 5. Only one set survives.
     expect(metric('dumbbell', 5)).toEqual([{ weightKg: 2.5, reps: 5 }]);
   });
 
@@ -90,7 +87,6 @@ describe('buildWarmupSets', () => {
         expect(set.weightKg).toBeLessThan(working * 0.9);
         expect(set.weightKg).toBeGreaterThanOrEqual(gym.barWeightKg);
         expect(repsInRamp).toContain(set.reps);
-        // Loadable exactly: the plates make it with nothing left over.
         expect(platesPerSide(set.weightKg, gym).remainderKg).toBe(0);
         previous = set.weightKg;
       }

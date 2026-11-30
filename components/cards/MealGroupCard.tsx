@@ -36,13 +36,10 @@ type MealGroupCardProps = {
   onPress?: () => void;
   onMorePress?: () => void;
   onLongPress?: () => void;
-  /** A selection is running: the menu button gives way to a checkbox. */
   selectionMode?: boolean;
   selected?: boolean;
   intuitiveMode?: boolean;
-  /** Compact: small photo, one-line name, kcal only (macros are in the details modal). */
   variant?: 'default' | 'compact';
-  /** Exact time the meal was eaten, shown in the time-grouped diary. */
   timeLabel?: string;
 };
 
@@ -157,7 +154,6 @@ export const MealGroupCard = memo(function MealGroupCard({
 
   const { Icon, bgColor, iconColor } = getMealIconAndColor(mealType, theme);
 
-  // While a selection runs the menu button gives way to the card's checkbox.
   let trailingControl = null;
   if (selectionMode) {
     trailingControl = <CardSelectionCheck selected={selected} />;
@@ -174,7 +170,6 @@ export const MealGroupCard = memo(function MealGroupCard({
       selected={selected}
     >
       <View className={`flex-row items-center ${isCompact ? 'gap-3 px-4 py-2' : 'gap-4 p-4'}`}>
-        {/* Meal icon or photo */}
         <View
           className={`flex-shrink-0 items-center justify-center overflow-hidden rounded-control ${
             isCompact ? 'h-10 w-10' : 'h-16 w-16'
@@ -195,7 +190,6 @@ export const MealGroupCard = memo(function MealGroupCard({
         </View>
 
         <View className="min-w-0 flex-1">
-          {/* Meal name + badge */}
           <View className="mb-1 flex-row items-center gap-2">
             <Text
               className={`flex-1 font-semibold text-text-primary ${isCompact ? 'text-base' : 'text-lg'}`}
@@ -213,7 +207,6 @@ export const MealGroupCard = memo(function MealGroupCard({
             </View>
           </View>
 
-          {/* Calories row */}
           <View className="mb-0.5 flex-row flex-wrap items-center gap-x-3 gap-y-0.5">
             {timeLabel ? (
               <Text className="text-xs font-semibold tabular-nums text-text-primary">
@@ -229,7 +222,6 @@ export const MealGroupCard = memo(function MealGroupCard({
             />
           </View>
 
-          {/* Macros row */}
           {isCompact ? null : (
             <View className="flex-row flex-wrap items-center gap-x-3 gap-y-0.5">
               <MacroItem

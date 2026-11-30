@@ -17,28 +17,20 @@ import { ConfirmationModal } from './ConfirmationModal';
 import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
 
-/** How long the quiet period offered after recording a loss lasts. */
 export const LOSS_QUIET_DAYS = 28;
 
 type CycleContextModalProps = {
   visible: boolean;
   onClose: () => void;
-  /** Editing an existing change; omitted to record a new one starting today. */
   context?: CycleContextDto | null;
 };
 
-/**
- * Records a change in life stage or contraception from a date on. Changes are appended, so the
- * history stays intact and the cycles from before a change keep being judged by what applied
- * then.
- */
 export function CycleContextModal({ visible, onClose, context }: CycleContextModalProps) {
   const { t } = useTranslation();
   const { activeContext, setContext, removeContext, updateConfig } = useMenstrualCycle();
   const [lifeStage, setLifeStage] = useState<CycleLifeStage>('regular');
   const [contraception, setContraception] = useState<ContraceptionMethod>('none');
   const [from, setFrom] = useState<Date>(() => localCalendarDayDate(new Date()));
-  // One sub-surface at a time: the date picker, or the quiet-period offer after a loss.
   const [sub, setSub] = useSubModalState<'date' | 'lossQuiet' | null>(visible, null);
   const [isSaving, setIsSaving] = useState(false);
   const editing = context ?? null;
@@ -62,9 +54,6 @@ export function CycleContextModal({ visible, onClose, context }: CycleContextMod
     setIsSaving(true);
     try {
       await setContext({ effectiveFrom: localDayStartMs(from), lifeStage, contraception });
-      // Recording a loss already stops every prediction and period reminder (the context
-      // suppresses them on the reschedule that follows this write). What is left — the daily
-      // check-in and other routines — is offered a quiet period rather than silenced by default.
       if (lifeStage === 'pregnancy_loss' && activeContext?.lifeStage !== 'pregnancy_loss') {
         setSub('lossQuiet');
         return;

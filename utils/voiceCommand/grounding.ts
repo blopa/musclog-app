@@ -10,7 +10,6 @@ import { foldSpoken } from '@/utils/textTokens';
 const SEPARATORS = /[\s.,;:!?¡¿'"“”‘’()[\]{}/\\\-–—+&*]+/;
 const MIN_MATCH_CHARS = 3;
 const MIN_LENGTH_SHARE = 2 / 3;
-/** How much of a note's wording must have been said for it to stand in for the transcript. */
 const MIN_SAID_SHARE = 0.8;
 
 function wordsOf(text: string): string[] {
@@ -33,7 +32,6 @@ function wordsMatch(a: string, b: string): boolean {
   );
 }
 
-/** True when the food a model named was said: one of its words matches a word of the transcript. */
 export function isFoodSaid(food: string, transcript: string): boolean {
   const foodWords = wordsOf(food);
   if (foodWords.length === 0) {
@@ -41,7 +39,6 @@ export function isFoodSaid(food: string, transcript: string): boolean {
   }
 
   const spokenWords = wordsOf(transcript);
-  // German compounds: "Apfel kuchen" said as "Apfelkuchen".
   if (foodWords.length > 1 && spokenWords.join('').includes(foodWords.join(''))) {
     return true;
   }
@@ -54,7 +51,6 @@ export function isFoodSaid(food: string, transcript: string): boolean {
   return longWords.some((word) => spokenWords.some((spoken) => wordsMatch(word, spoken)));
 }
 
-/** True when nearly every word of `text` was said, so it can stand in for the transcript. */
 export function isMostlySaid(text: string, transcript: string): boolean {
   const words = wordsOf(text);
   if (words.length === 0) {

@@ -14,7 +14,6 @@ export type ButtonVariant =
   | 'roseOutline';
 
 export type ButtonMetrics = {
-  /** The button's height for a one-line label; a wrapped label grows past it. */
   minHeight: number;
   paddingVertical: number;
   paddingHorizontal: number;
@@ -25,12 +24,6 @@ export type ButtonMetrics = {
   gap: number;
 };
 
-/**
- * One size table for `Button.tsx` and `Button.web.tsx`. Heights are fixed steps rather than
- * padding plus line height, so two buttons of the same size are the same height whatever their
- * label: `sm` is the smallest that still meets the 44pt target, `xs` is only for dense rows that
- * pad their own hit area. Every size is semibold on the control radius.
- */
 export function getButtonMetrics(theme: Theme): Record<ButtonSize, ButtonMetrics> {
   const { fontSize } = theme.typography;
   const base = {
@@ -87,7 +80,6 @@ export function getButtonMetrics(theme: Theme): Record<ButtonSize, ButtonMetrics
   };
 }
 
-/** The fill behind the label. Every button is flat: `gradientCta` is `accent` by another name. */
 export function getButtonFill(
   theme: Theme,
   variant: ButtonVariant,
@@ -137,7 +129,6 @@ export function getButtonInk(theme: Theme, variant: ButtonVariant, isDisabled: b
   }
 }
 
-/** Secondary buttons keep their accent icon; every other variant draws its icon in the label ink. */
 export function getButtonIconInk(
   theme: Theme,
   variant: ButtonVariant,

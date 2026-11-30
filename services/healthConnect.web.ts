@@ -1,7 +1,3 @@
-/**
- * Web stub — no native health integration.
- */
-
 import { HealthConnectErrorFactory } from './healthConnectErrors';
 
 export enum HealthConnectStatus {

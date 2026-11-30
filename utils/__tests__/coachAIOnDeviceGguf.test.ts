@@ -64,7 +64,6 @@ jest.mock('@/database/services/FoodService', () => ({
 }));
 jest.mock('@/database/services/NutritionService', () => ({
   NutritionService: {
-    // Same contract as the real one: a known id gets real numbers, an unknown id is stripped.
     normalizeAiMealIngredients: jest.fn(async (ingredients: { foodId?: string }[]) =>
       ingredients.map((ingredient) => {
         if (ingredient.foodId === 'food-rice') {
@@ -229,8 +228,6 @@ describe('sendCoachMessage on the downloaded engine', () => {
   });
 
   it('answers an empty generation with an empty reply, never the apology as the coach’s words', async () => {
-    // The reply service reads an empty reply as a failed send (message taken back, composer
-    // restored). A saved apology would sit in the history, and a small model copies its replies.
     mockSendLocalMessage.mockResolvedValue('<|im_end|>');
 
     const reply = await sendCoachMessage(gguf, [], 'hi');
@@ -249,11 +246,8 @@ describe('sendCoachMessage on the downloaded engine', () => {
     await sendCoachMessage(gguf, history, 'thanks');
 
     const [messages, , , extra] = mockSendLocalMessage.mock.calls[0];
-    // 6 history turns + the new message
     expect(messages).toHaveLength(7);
     expect(messages[0].content).toBe('turn 4');
-    // (messages, system prompt, signal, usage callback): nothing is sampled differently, the
-    // penalties are gone
     expect(extra).toEqual(expect.any(Function));
     expect(mockSendLocalMessage.mock.calls[0]).toHaveLength(4);
   });
@@ -327,7 +321,6 @@ describe('a chat reply that copies an earlier coach turn, on the downloaded engi
   ];
   const chunksOf = (text: string) => text.match(/\S+\s*/g) ?? [];
 
-  /** A mock of the runtime's stream that stops, like llama.rn, once its signal is aborted. */
   const streaming =
     (text: string, signals?: AbortSignal[]) =>
     async (_m: unknown, _s: unknown, onDelta: (d: string) => void, signal?: AbortSignal) => {
@@ -359,11 +352,9 @@ describe('a chat reply that copies an earlier coach turn, on the downloaded engi
     expect(reply.msg4User).toBe('Of course. What do you want to work on next?');
     expect(mockStreamLocalMessage).toHaveBeenCalledTimes(2);
     expect(signals[0].aborted).toBe(true);
-    // Nothing of the copy reached the screen, only the second reply did.
     expect(seen.length).toBeGreaterThan(0);
     expect(seen.every((text) => !text.includes('pushing muscles'))).toBe(true);
     expect(seen[seen.length - 1]).toBe('Of course. What do you want to work on next?');
-    // The second request holds the person's messages and no coach turn, run into one message.
     const [secondMessages] = mockStreamLocalMessage.mock.calls[1];
     expect(secondMessages).toHaveLength(1);
     expect(secondMessages[0].role).toBe('user');
@@ -506,7 +497,6 @@ describe('estimateNutritionFromPhoto on the downloaded engine', () => {
           ],
         })
       )
-      // The follow-up estimate for the unmatched item.
       .mockResolvedValueOnce(
         JSON.stringify({
           foods: [{ name: 'mystery stew', kcal: 150, protein: 10, carbs: 10, fat: 7.5 }],
@@ -518,14 +508,12 @@ describe('estimateNutritionFromPhoto on the downloaded engine', () => {
 
     const result = await estimateNutritionFromPhoto(gguf, 'data:image/jpeg;base64,AAAA');
 
-    // The photo request carried the image and the identify schema, and never asked for macros.
     const [messages, , schemaSent, options] = mockSendLocalStructuredRaw.mock.calls[0];
     expect(messages[0].content).toMatch(/photo/i);
     expect(JSON.stringify(schemaSent)).not.toMatch(/kcal|calorie|protein/i);
     expect(options.image).toBe('data:image/jpeg;base64,AAAA');
 
     const ingredients = result?.meals[0].ingredients ?? [];
-    // The person's own wording is kept; the numbers are the matched food's.
     expect(ingredients.find((i) => i.name === 'white rice')).toMatchObject({
       foodId: 'food-rice',
       kcal: 195,
@@ -600,7 +588,6 @@ describe('estimateNutritionFromPhoto on the downloaded engine', () => {
     mockSendLocalStructuredRaw.mockResolvedValue('{"items":[]}');
     await estimateNutritionFromPhoto(gguf, 'AAAA');
 
-    // A valid answer, even an empty one, never reaches the retry or the repair call.
     expect(mockSendLocalStructuredRaw).toHaveBeenCalledTimes(1);
   });
 });
@@ -649,7 +636,6 @@ describe('estimateNutritionFromPhoto on the downloaded engine, by thinking level
 
     expect(photoCalls()).toBe(2);
     expect(mockSendLocalStructuredRaw).toHaveBeenCalledTimes(4);
-    // The second reading is asked warmer, so it can differ from the first.
     expect(mockSendLocalStructuredRaw.mock.calls[0][3].temperature).toBeUndefined();
     expect(mockSendLocalStructuredRaw.mock.calls[1][3].temperature).toBeGreaterThan(0);
     const ingredients = result?.meals[0].ingredients ?? [];

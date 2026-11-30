@@ -103,15 +103,10 @@ type BottomRightControlProps = {
   onContextPress: () => void;
   onTextSearchPress: () => void;
   showTextSearch: boolean;
-  /** The detailed meal flow: the slot reopens the photo sheet instead of the pre-photo context. */
   mealDraft?: { firstPhotoUri: string; count: number; label: string; onPress: () => void } | null;
   collectsMealPhotos: boolean;
 };
 
-/**
- * The slot to the right of the shutter. A component rather than a value built in
- * the modal body, so its `useTheme()` resolves where it is rendered.
- */
 function BottomRightControl({
   aiContext,
   cameraMode,
@@ -193,24 +188,14 @@ type CameraModalProps = {
   mode?: CameraMode;
   hideCameraModePicker?: boolean;
   isAiEnabled?: boolean;
-  /** When false, the meal-photo mode button is hidden and the mode falls back to ai-label-scan. */
   isAIVisionEnabled?: boolean;
   useOcrBeforeAi?: boolean;
-  /** Shows a manual barcode search entry point while the camera is in barcode mode. */
   showBarcodeTextSearch?: boolean;
   logDate?: Date;
   mealTypeForLog?: MealType;
-  /** Called when user wants to open food search. Parent should close camera and open food search to avoid nested modals. */
   onOpenFoodSearch?: (mealType: MealType) => void;
-  /**
-   * When provided, the camera operates in "return barcode" mode: any detected barcode (live, shutter,
-   * or gallery) is forwarded to this callback and the modal closes — the internal food-details and
-   * food-not-found flows are bypassed entirely. The parent owns what to do with the barcode value.
-   */
   onBarcodeScanned?: (data: string) => void;
-  /** Camera permission state managed by SmartCameraContext. null = still checking. */
   permissionGranted: boolean | null;
-  /** Request camera permission — called when user taps "Grant Permission". */
   onRequestPermission: () => void;
 };
 
@@ -258,9 +243,6 @@ export default function SmartCameraModal({
     onClose();
   }, [isSearchingBarcodeRef, onClose]);
 
-  // The camera's own close (X and Android back). While it is open only to add photos to a
-  // draft, closing goes back to the details sheet instead of throwing the draft away. A running
-  // estimate keeps the old behaviour (close cancels it), since the sheet cannot start another.
   const handleShellClose = () => {
     if (meal.controls.addingToDraft && !ai.processing) {
       meal.openSheet();
@@ -278,9 +260,6 @@ export default function SmartCameraModal({
     onFinished: handleClose,
   });
 
-  // Every conditionally-rendered child modal in the JSX below MUST have its visibility
-  // flag listed here — the camera is active only while none of them covers it. A flag
-  // missing from this list leaves the camera feed live behind that modal.
   const isAnyChildModalVisible = [
     meal.isSheetVisible,
     activeOverlay !== null,
@@ -293,7 +272,6 @@ export default function SmartCameraModal({
   const isCameraActive =
     visible && !barcode.isSearchingBarcode && !ai.processing && !isAnyChildModalVisible;
 
-  /** Map AI label macro result to synthetic product for FoodMealTrackingDetailsModal. */
   const macroEstimateToAiLabelProduct = useCallback((result: MacroEstimate): AiLabelProduct => {
     const grams = result.grams ?? 100;
     const scale = 100 / grams;
@@ -310,7 +288,6 @@ export default function SmartCameraModal({
     };
   }, []);
 
-  // Update camera mode when mode prop changes
   useEffect(() => {
     if (mode) {
       const syncMode = () => {
@@ -362,7 +339,6 @@ export default function SmartCameraModal({
         task: async ({ signal, config }) => {
           let result: MacroEstimate | null = null;
 
-          // On-device meal vision identifies foods. Label scanning uses OCR and text extraction.
           if (useOcrBeforeAi || !isAIVisionEnabled || config.provider === 'on-device') {
             const ocrLanguage = i18n.resolvedLanguage ?? i18n.language;
             const { text } = await ocrRecognizeText(fileUri, ocrLanguage);
@@ -437,9 +413,6 @@ export default function SmartCameraModal({
     gallerySelectionLimit: meal.controls.gallerySelectionLimit,
   });
 
-  // A full draft (added to from the details sheet) has no slot left: the shutter and gallery send
-  // the person back to the sheet, where a photo can be removed, instead of taking a photo that
-  // the draft would drop.
   const { isDraftFull, openSheet } = meal;
 
   const handleShutterPress = useCallback(() => {
@@ -462,8 +435,6 @@ export default function SmartCameraModal({
     pickFromGallery();
   }, [isDraftFull, openSheet, pickFromGallery]);
 
-  // Barcode mode reads the live preview, so it offers no shutter at all; omitting the handler is
-  // what hides the button (see SmartCameraShell's `onShutterPress`).
   const shutterPress = isBarcodeScanning ? undefined : handleShutterPress;
 
   const handleFlashToggle = useCallback(() => {
@@ -522,7 +493,6 @@ export default function SmartCameraModal({
       console.error('Error logging meal:', error);
       handleError(error, 'SmartCameraModal.handleLogMeal');
       showSnackbar('error', t('food.aiCamera.mealLoggingFailed'));
-      // The review stays open with its draft, so the person can try again.
       throw error;
     }
   };
@@ -574,7 +544,6 @@ export default function SmartCameraModal({
   }
 
   const barcodeNotice = isBarcodeScanning ? opticalOffer.notice : null;
-  // Switching modes while adding photos to a meal draft would orphan the draft.
   const showModePicker = !hideCameraModePicker && !meal.controls.addingToDraft;
 
   return (
@@ -620,7 +589,6 @@ export default function SmartCameraModal({
         onGalleryPress={handleGalleryPress}
         onShutterPress={shutterPress}
         bottomRightControl={bottomRightControl}
-        // Keep persistent photo errors and barcode notices in the same in-flow slot.
         noticeSlot={
           cameraMode === 'ai-meal-photo' && meal.error ? (
             <View className="rounded-control bg-status-error/10 p-3">
@@ -641,10 +609,8 @@ export default function SmartCameraModal({
         isAIVisionEnabled={isAIVisionEnabled}
         onModeChange={handleModeChange}
       >
-        {/* Optical transfer offer — the receive screen must live inside this modal's tree. */}
         {opticalOffer.receiver}
 
-        {/* Detailed meal flow: the photos so far and their optional details. */}
         {meal.isSheetVisible ? (
           <MealPhotoDetailsModal
             visible={meal.isSheetVisible}
@@ -658,7 +624,6 @@ export default function SmartCameraModal({
           />
         ) : null}
 
-        {/* Context Modal */}
         {activeOverlay?.kind === 'context' ? (
           <AINutritionTrackingContextModal
             visible={true}
@@ -670,7 +635,6 @@ export default function SmartCameraModal({
           />
         ) : null}
 
-        {/* Barcode Text Search Sheet */}
         {activeOverlay?.kind === 'barcodeTextSearch' ? (
           <BarcodeTextSearchSheet
             visible={true}
@@ -681,7 +645,6 @@ export default function SmartCameraModal({
           />
         ) : null}
 
-        {/* Food Details Modal */}
         {isFoodDetailsModalVisible ? (
           <FoodMealTrackingDetailsModal
             visible={isFoodDetailsModalVisible}
@@ -698,7 +661,6 @@ export default function SmartCameraModal({
           />
         ) : null}
 
-        {/* Food Not Found Modal */}
         {barcode.isFoodNotFoundModalVisible ? (
           <FoodNotFoundModal
             visible={barcode.isFoodNotFoundModalVisible}
@@ -710,7 +672,6 @@ export default function SmartCameraModal({
           />
         ) : null}
 
-        {/* Add Food Modal */}
         {activeOverlay?.kind === 'addFood' ? (
           <AddFoodModal
             visible={true}
@@ -724,7 +685,6 @@ export default function SmartCameraModal({
           />
         ) : null}
 
-        {/* New Custom Food Modal */}
         {activeOverlay?.kind === 'newCustomFood' ? (
           <CreateCustomFoodModal
             visible={true}
@@ -734,7 +694,6 @@ export default function SmartCameraModal({
           />
         ) : null}
 
-        {/* Food Search Modal */}
         {activeOverlay?.kind === 'foodSearch' ? (
           <FoodSearchModal
             visible={true}
@@ -747,7 +706,6 @@ export default function SmartCameraModal({
           />
         ) : null}
 
-        {/* Log Meal Modal */}
         {meal.review ? (
           <LogMealModal
             visible={true}

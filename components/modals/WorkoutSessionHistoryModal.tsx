@@ -46,16 +46,12 @@ export type { SetData } from '../WorkoutHistorySetRow';
 export type WorkoutHistoryModalProps = {
   visible: boolean;
   onClose: () => void;
-  // When isPreview is false: workoutLog is required
   workoutLog?: WorkoutLog | null;
-  // When isPreview is true: workoutTemplate is required
   workoutTemplate?: WorkoutTemplate | null;
   sets?: EnrichedWorkoutLogSet[];
   templateSets?: (WorkoutTemplateSet | EnrichedWorkoutTemplateSet)[];
   exercises?: Exercise[];
-  /** exercise_order-sorted log exercises — used to display exercises in correct order */
   logExercises?: { exerciseId: string }[];
-  /** exercise_order-sorted template exercises — used to display exercises in correct order in preview mode */
   templateExercises?: { exerciseId: string }[];
   currentSetOrder?: number | null;
   isPreview?: boolean;
@@ -84,7 +80,6 @@ export function WorkoutSessionHistoryModal({
   const { unitsFor } = useExerciseUserSettings();
   const { locale, formatInteger, formatNumber } = useFormatAppNumber();
   const { shareText } = useNativeShareText();
-  // The session's total volume sums exercises with different units, so it stays in the account's.
   const units = accountUnits;
   const weightUnitKey = getWeightUnitI18nKey(units);
   const [isSharing, setIsSharing] = useState(false);
@@ -92,7 +87,6 @@ export function WorkoutSessionHistoryModal({
 
   const [bodyWeightKg, setBodyWeightKg] = useState(0);
   const [recommendations, setRecommendations] = useState<TemplateRecommendation[]>([]);
-  // The "past sessions" button only appears once this workout has been completed at least once.
   const hasPastSessions = useTemplateHasSessions(
     isPreview ? workoutTemplate?.id : undefined,
     visible
@@ -123,7 +117,6 @@ export function WorkoutSessionHistoryModal({
 
   const sessionTime = useSessionTotalTime({ startTime: workoutLog?.startedAt });
 
-  // Determine workout name based on mode
   const workoutName = useMemo(() => {
     if (isPreview && workoutTemplate) {
       return workoutTemplate.name || 'Workout';
@@ -132,15 +125,12 @@ export function WorkoutSessionHistoryModal({
     return workoutLog?.workoutName || 'Workout';
   }, [isPreview, workoutTemplate, workoutLog]);
 
-  // Transform workout data into ExerciseData format
   const exerciseDataList = useMemo(() => {
     if (isPreview) {
-      // Preview mode: use template sets
       if (!workoutTemplate || templateSets.length === 0 || exercises.length === 0) {
         return [];
       }
 
-      // Group template sets by exercise
       const exerciseMap = new Map<string, Exercise>();
       exercises.forEach((ex) => exerciseMap.set(ex.id, ex));
 
@@ -154,12 +144,10 @@ export function WorkoutSessionHistoryModal({
         exerciseGroups.get(exerciseId)!.push(set);
       });
 
-      // Sort sets within each exercise by set_order
       exerciseGroups.forEach((exerciseSets) => {
         exerciseSets.sort((a, b) => (a.setOrder ?? 0) - (b.setOrder ?? 0));
       });
 
-      // Use templateExercises order when available, otherwise fall back to Map insertion order
       const exerciseOrder = templateExercises
         ? templateExercises.map((te) => te.exerciseId).filter((id) => exerciseGroups.has(id))
         : Array.from(exerciseGroups.keys());
@@ -174,21 +162,18 @@ export function WorkoutSessionHistoryModal({
         const exerciseSets = exerciseGroups.get(exerciseId) || [];
         const exerciseUnits = unitsFor(exerciseId);
 
-        // No time in preview mode
         const exerciseTime = '';
 
-        // Transform template sets to SetData format
         const transformedSets = exerciseSets.map((set, setIndex) => {
           return {
             setNumber: setIndex + 1,
             weight: displayWeightKgNumeric(set.targetWeight ?? 0, exerciseUnits),
             reps: set.targetReps ?? 0,
-            partials: 0, // Templates don't have partials
-            isCurrent: false, // No current set in preview
+            partials: 0,
+            isCurrent: false,
           };
         });
 
-        // No progress in preview mode (all sets are 0%)
         const setProgress = exerciseSets.map(() => 0);
 
         result.push({
@@ -204,12 +189,10 @@ export function WorkoutSessionHistoryModal({
 
       return result;
     } else {
-      // Session mode: use workout log sets
       if (!workoutLog || sets.length === 0 || exercises.length === 0) {
         return [];
       }
 
-      // Group sets by exercise
       const exerciseMap = new Map<string, Exercise>();
       exercises.forEach((ex) => exerciseMap.set(ex.id, ex));
 
@@ -223,12 +206,10 @@ export function WorkoutSessionHistoryModal({
         exerciseGroups.get(exerciseId)!.push(set);
       });
 
-      // Sort sets within each exercise by set_order
       exerciseGroups.forEach((exerciseSets) => {
         exerciseSets.sort((a, b) => (a.setOrder ?? 0) - (b.setOrder ?? 0));
       });
 
-      // Use logExercises order when available, otherwise fall back to Map insertion order
       const exerciseOrder = logExercises
         ? logExercises.map((le) => le.exerciseId).filter((id) => exerciseGroups.has(id))
         : Array.from(exerciseGroups.keys());
@@ -243,7 +224,6 @@ export function WorkoutSessionHistoryModal({
         const exerciseSets = exerciseGroups.get(exerciseId) || [];
         const exerciseUnits = unitsFor(exerciseId);
 
-        // Find the first set's time (use startedAt for first exercise, estimate for others)
         let exerciseTime = '';
         if (index === 0 && workoutLog.startedAt) {
           const date = new Date(workoutLog.startedAt);
@@ -253,11 +233,9 @@ export function WorkoutSessionHistoryModal({
           const displayHours = hours % 12 || 12;
           exerciseTime = `${displayHours}:${String(minutes).padStart(2, '0')} ${ampm}`;
         } else {
-          // Estimate time for subsequent exercises (could be improved with actual timestamps)
           exerciseTime = '';
         }
 
-        // Transform sets
         let workingSetNumber = 0;
         const transformedSets = exerciseSets.map((set) => {
           const isCurrent = (set.setOrder ?? 0) === currentSetOrder;
@@ -277,18 +255,17 @@ export function WorkoutSessionHistoryModal({
           };
         });
 
-        // Calculate set progress (100% if completed, 0% if not started, partial if current)
         const setProgress = exerciseSets.map((set) => {
           if (isSkippedWorkoutSet(set)) {
             return 0;
           }
 
           if (isPerformedWorkoutSet(set)) {
-            return 100; // Completed
+            return 100;
           } else if (set.setOrder === currentSetOrder) {
-            return 50; // Current set (in progress)
+            return 50;
           } else {
-            return 0; // Not started
+            return 0;
           }
         });
 
@@ -334,10 +311,9 @@ export function WorkoutSessionHistoryModal({
     [locale, units, totalVolume]
   );
 
-  // Count completed sets (only for session mode)
   const completedSetsCount = useMemo(() => {
     if (isPreview) {
-      return 0; // No completed sets in preview
+      return 0;
     }
 
     return sets.filter(isPerformedWorkoutSet).length;
@@ -438,7 +414,6 @@ export function WorkoutSessionHistoryModal({
     }
   }, [isSharing, shareMessage, shareText, t, workoutName]);
 
-  // Prepare footer content for preview mode
   const footerContent = useMemo(() => {
     if (isPreview && onStartWorkout) {
       return (
@@ -495,7 +470,6 @@ export function WorkoutSessionHistoryModal({
       footer={footerContent}
     >
       <View className="gap-6 px-4 pb-8 pt-4">
-        {/* Workout Summary: the workout's name leads, then what each exercise will start at. */}
         <View className="gap-2">
           <View className="flex-row items-center justify-between gap-3">
             <View className="min-w-0 flex-1">
@@ -526,7 +500,6 @@ export function WorkoutSessionHistoryModal({
             ) : null}
           </View>
 
-          {/* Stats Pills */}
           <View className="mt-1 flex-row flex-wrap items-center gap-x-3 gap-y-2">
             <View
               className="flex-row items-center gap-1.5 rounded-control px-3 py-1.5"
@@ -562,16 +535,12 @@ export function WorkoutSessionHistoryModal({
           />
         ) : null}
 
-        {/* Divider */}
         <View className="h-px" style={{ backgroundColor: theme.colors.border.light }} />
 
-        {/* Exercises List: in a preview, each exercise with the targets it will start at. */}
         <View className="flex-col gap-3">{exercisesList}</View>
-        {/* Bottom spacing */}
         <View className="h-8" />
       </View>
 
-      {/* Mounted only while open so its filters start fresh for whichever workout is previewed. */}
       {isPreview && workoutTemplate && isTemplateHistoryVisible ? (
         <PastWorkoutsHistoryModal
           visible={true}

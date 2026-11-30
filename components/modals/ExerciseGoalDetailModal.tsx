@@ -179,7 +179,6 @@ export function ExerciseGoalDetailModal({
   const render1RMContent = () => {
     return (
       <View className="gap-5">
-        {/* Stats Grid */}
         <GenericCard variant="flat">
           <View className="p-4">
             <View className="mb-4 flex-row flex-wrap gap-3">
@@ -234,7 +233,6 @@ export function ExerciseGoalDetailModal({
               </View>
             </View>
 
-            {/* Progress bar */}
             <View className="mb-1 flex-row justify-between">
               <Text className="text-xs text-text-secondary">
                 {t('exerciseGoals.detail.achievement')}
@@ -254,7 +252,6 @@ export function ExerciseGoalDetailModal({
           </View>
         </GenericCard>
 
-        {/* Chart */}
         {chartData.length > 0 ? (
           <GenericCard variant="flat">
             <View className="p-4">
@@ -291,10 +288,8 @@ export function ExerciseGoalDetailModal({
           </GenericCard>
         ) : null}
 
-        {/* Status message */}
         {renderProjectionStatus()}
 
-        {/* Meta info */}
         {goal.targetDate || goal.notes ? (
           <GenericCard variant="flat">
             <View className="gap-3 p-4">

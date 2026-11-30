@@ -20,7 +20,6 @@ export class AiInvalidKeyError extends Error {
   }
 }
 
-/** The request did not finish in time. Retried once; a stalled request usually stays stalled. */
 export class AiTimeoutError extends Error {
   constructor(message = 'The AI request timed out') {
     super(message);
@@ -28,7 +27,6 @@ export class AiTimeoutError extends Error {
   }
 }
 
-/** The caller aborted the request (a Cancel button). Never an error worth reporting or retrying. */
 export class AiCancelledError extends Error {
   constructor(message = 'The AI request was cancelled') {
     super(message);
@@ -36,11 +34,6 @@ export class AiCancelledError extends Error {
   }
 }
 
-/**
- * The on-device model cannot answer right now: nothing is installed yet, the system model is not
- * ready, or it failed to load (usually memory). There is deliberately no fallback to another
- * provider, because the data recipient would change; the person is told what to fix.
- */
 export type OnDeviceUnavailableReason =
   'notReady' | 'loadFailed' | 'photosNotInstalled' | 'photosUnsupported';
 
@@ -54,10 +47,8 @@ export class OnDeviceUnavailableError extends Error {
   }
 }
 
-/** Providers where the user supplies the key. Gateway, hosted and on-device never become a key error. */
 const USER_KEY_PROVIDERS: ReadonlySet<CoachAIProvider> = new Set(['gemini', 'openai', 'claude']);
 
-/** The fields the provider SDKs put on a failure; every one may be absent. */
 interface SdkErrorShape {
   name?: unknown;
   message?: unknown;
@@ -68,7 +59,6 @@ interface SdkErrorShape {
   error?: { code?: unknown; message?: unknown; status?: unknown; details?: unknown };
 }
 
-/** Anything can be thrown; read it as the loose shape above (an empty one for a non-object). */
 const asSdkError = (error: unknown): SdkErrorShape =>
   typeof error === 'object' && error !== null ? (error as SdkErrorShape) : {};
 
@@ -82,9 +72,7 @@ function textOf(error: SdkErrorShape): string {
   if (details) {
     try {
       parts.push(JSON.stringify(details));
-    } catch {
-      // A circular detail is not worth failing a classification over.
-    }
+    } catch {}
   }
 
   return parts
@@ -96,7 +84,6 @@ function textOf(error: SdkErrorShape): string {
 const KEY_SIGNALS = ['api_key_invalid', 'api key not valid', 'api key expired', 'invalid api key'];
 const PERMISSION_SIGNALS = ['api key', 'api_key', 'permission', 'unauthor', 'forbidden', 'denied'];
 
-/** True when the provider rejected the credential itself. Deliberately narrow. */
 export function isInvalidApiKeyError(error: unknown): boolean {
   if (error instanceof AiInvalidKeyError) {
     return true;
@@ -126,7 +113,6 @@ export function isInvalidApiKeyError(error: unknown): boolean {
   return false;
 }
 
-/** True for our own timeout and for what the SDKs throw when a request stalls. */
 export function isAiTimeoutError(error: unknown): boolean {
   if (error instanceof AiTimeoutError) {
     return true;
@@ -150,10 +136,6 @@ export function isAiTimeoutError(error: unknown): boolean {
  * Gemini SDK lets through: expo/fetch's `fetch failed: …` and RN's `Network request failed`.
  */
 export function isAiConnectionError(error: unknown): boolean {
-  // The SDKs are loaded here, when a failure is classified, and not at the top of the
-  // module: many components and hooks import this file for the typed errors and must not load them
-  // (the pattern of services/premium/revenueCat.ts). A class that is missing, as in a partly mocked
-  // SDK, is skipped rather than throwing from inside the classification of another failure.
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const openAiModule = require('openai');
   // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -172,11 +154,6 @@ export function isAiConnectionError(error: unknown): boolean {
   return message.startsWith('fetch failed:') || message === 'network request failed';
 }
 
-/**
- * The single classification point for "the user can fix this": maps a raw failure to a typed error,
- * or `null` when it is something else (a bug, a rate limit, a dropped connection). Credit and rate
- * limit errors keep their own classes in `coachAI.ts`.
- */
 export function toUserFacingAiError(
   error: unknown,
   provider: CoachAIProvider
@@ -196,14 +173,12 @@ export function toUserFacingAiError(
   return null;
 }
 
-/** Rethrows a typed, user-actionable error; returns for everything else so the caller carries on. */
 export function rethrowUserFacingAiError(error: unknown): void {
   if (
     error instanceof AiInvalidKeyError ||
     error instanceof AiTimeoutError ||
     error instanceof AiCancelledError ||
     error instanceof OnDeviceUnavailableError ||
-    // Every hosted failure is typed and user-actionable; none may turn into the generic credits text.
     hostedErrorKindOf(error) !== null
   ) {
     throw error;
@@ -220,10 +195,6 @@ const PROVIDER_LABELS: Record<CoachAIProvider, string> = {
   'on-device': 'On-device',
 };
 
-/**
- * The sentence for a typed error, or `null` for anything else. Takes the translator so it stays
- * pure; the keys are literal so `npm run check-translations` sees them.
- */
 export function describeAiError(
   error: unknown,
   t: (key: string, options?: Record<string, unknown>) => string,
@@ -263,7 +234,6 @@ function describeHostedError(
   locale?: string
 ): string {
   if (error.hostedKind === 'budget') {
-    // The one kind with a variant: the reset date is named when the Worker gave a usable one.
     const date = formatMediumDate(error.resetsAt, locale ?? 'en');
     return date ? t(HOSTED_KINDS.budget.i18nKey, { date }) : t('errors.hostedBudgetNoDate');
   }
@@ -271,7 +241,6 @@ function describeHostedError(
   return t(HOSTED_KINDS[error.hostedKind].i18nKey);
 }
 
-/** Providers for which the Cancel/timeout machinery and a key test make sense. */
 export function providerUsesUserKey(provider: CoachAIProvider): boolean {
   return USER_KEY_PROVIDERS.has(provider);
 }

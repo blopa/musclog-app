@@ -9,7 +9,6 @@ import {
 import { readEncryptedJson, writeEncryptedJson } from '@/utils/encryptedJsonStorage';
 import { isRecord } from '@/utils/isRecord';
 
-/** The answers the guided personalized screens keep between them. */
 export const PERSONALIZED_SETUP_KEYS = [
   'fullName',
   'units',
@@ -20,23 +19,12 @@ export const PERSONALIZED_SETUP_KEYS = [
   'weightGoal',
 ] as const;
 
-/** The metric body answers held for prefill; weight and height are shown in the person's own unit. */
 export const BODY_STATS_KEYS = ['birthDate', 'heightCm', 'weightKg', 'bodyFatPercent'] as const;
 
-/**
- * What the guided personalized screens accumulate in AsyncStorage. These are the contract's own
- * answers (see `OnboardingAnswersDraft`), so the AI onboarding writes the same shape (see
- * `stageAnswersForGuided`), which is how switching from a conversation to the forms prefills every
- * screen instead of starting from hard-coded defaults.
- */
 export type PersonalizedSetupData = Pick<
   OnboardingAnswersDraft,
   (typeof PERSONALIZED_SETUP_KEYS)[number]
 > & {
-  /**
-   * Set when the person already chose an AI provider in the AI setup (free tier or their own key),
-   * so the later "Musclog AI" step must not offer the free tier on top of the key they just tested.
-   */
   skipMusclogApi?: boolean;
 };
 
@@ -45,7 +33,6 @@ export type BodyStatsDraft = Pick<
   (typeof BODY_STATS_KEYS)[number] | 'dobEstimated'
 >;
 
-/** The body answers of a draft; the "estimated" flag only travels next to the birthday it describes. */
 export function pickBodyStats(draft: OnboardingAnswersDraft): BodyStatsDraft {
   return {
     ...pickAnswers(draft, BODY_STATS_KEYS),
@@ -53,7 +40,6 @@ export function pickBodyStats(draft: OnboardingAnswersDraft): BodyStatsDraft {
   };
 }
 
-/** Reads stored setup answers; every value goes through the contract's validator, the rest is dropped. */
 export function parsePersonalizedSetup(raw: string | null | undefined): PersonalizedSetupData {
   if (!raw) {
     return {};
@@ -80,7 +66,6 @@ export async function readPersonalizedSetup(): Promise<PersonalizedSetupData> {
   return parsePersonalizedSetup(await AsyncStorage.getItem(PERSONALIZED_SETUP_DATA));
 }
 
-/** Read, merge, write: each screen adds its own answers without disturbing the others. */
 export async function mergePersonalizedSetup(
   patch: PersonalizedSetupData
 ): Promise<PersonalizedSetupData> {
@@ -89,7 +74,6 @@ export async function mergePersonalizedSetup(
   return merged;
 }
 
-/** Validates a stored body draft with the contract's bounds, so a hand-edited value cannot slip in. */
 export function parseBodyStatsDraft(raw: unknown): BodyStatsDraft {
   return pickBodyStats(sanitizeDraft(raw, new Date()));
 }

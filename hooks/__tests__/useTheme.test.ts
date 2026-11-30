@@ -65,9 +65,6 @@ describe('theme context', () => {
       THEME_DEFINITIONS['kinetic-shock'].palette.brandPrimary
     );
 
-    // The provider is the only consumer of the settings row: reading three theme
-    // hooks must cost no more reads than reading one. The mirror is already warm
-    // from the render above, so neither pass carries its extra commit render.
     mockUseSettings.mockClear();
     renderHook(readTheme, { wrapper });
     const withThreeHooks = mockUseSettings.mock.calls.length;
@@ -79,8 +76,6 @@ describe('theme context', () => {
   });
 
   it('falls back to the mirrored preference while the settings row is unreadable', () => {
-    // The marketing site never onboards, so `markDbReady()` is never called and
-    // `isLoading` stays true forever. See `utils/themeMirror`.
     mockUseSettings.mockReturnValue({ isLoading: true, theme: 'system' });
     setMirroredThemePreference('kinetic-volt');
 
@@ -133,8 +128,6 @@ describe('theme context', () => {
   });
 
   it('lets the mirror outrank a readable settings row when asked, as the website does', () => {
-    // The website's write to the row can be lost before a slow database opens; the mirror holds
-    // the newer choice (see `WebsiteThemeSync`).
     setMirroredThemePreference('kinetic-volt');
     mockUseSettings.mockReturnValue({ isLoading: false, theme: 'kinetic-blush' });
     const websiteWrapper = ({ children }: { children: ReactNode }) =>
@@ -194,8 +187,6 @@ describe('theme context', () => {
 
     unmount();
 
-    // Removing them would drop the page back to the Tailwind defaults mid-session,
-    // which on web means every unthemed surface flashes the light palette.
     expect(document.documentElement.style.getPropertyValue('--c-bg-primary')).toBe(published);
     expect(mockColorSchemeSet).toHaveBeenLastCalledWith('system');
   });

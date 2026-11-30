@@ -90,7 +90,6 @@ describe('parseWorkoutPlanText', () => {
 
     expect(result.ok && result.plan.workouts[0].exercises).toEqual([
       { exerciseSlug: 'Barbell_Squat', sets: 3, reps: 12, minReps: 8 },
-      // A bottom that is not below the top is not a range.
       { exerciseSlug: 'Barbell_Curl', sets: 3, reps: 10 },
     ]);
   });
@@ -199,7 +198,6 @@ describe('resolvePlanExercises', () => {
       CATALOGUE
     );
 
-    // Barbell_Squat and its Portuguese name are one exercise, so it appears once.
     expect(workouts[0].exercises.map((exercise) => exercise.exerciseSlug)).toEqual([
       'Barbell_Squat',
       '3_4_Sit-Up',
@@ -337,7 +335,6 @@ describe('parseWorkoutPlanText with an open link', () => {
   });
 
   it('reads a link the prompt rule produced (Python quote with safe="")', () => {
-    // urllib.parse.quote(minified, safe='') escapes everything but A-Za-z0-9_.-~
     const python = json.replace(/[^A-Za-z0-9_.\-~]/g, (character) =>
       Array.from(
         Buffer.from(character, 'utf8'),

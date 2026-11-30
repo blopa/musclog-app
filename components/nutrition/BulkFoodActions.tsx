@@ -25,21 +25,12 @@ import { mealFoodsFromEntries } from './foodTypes';
 type BulkFoodActionsProps = {
   selection: DiarySelection;
   intuitiveMode: boolean;
-  /** Ends selection mode. */
   onClearSelection: () => void;
-  /** Hands the selection to `DiaryActionPanels`, which owns the sheet and the write. */
   onRequestPanel: (panel: DiaryPanelKind) => void;
-  /** Opens the screen's own CreateMealModal, prefilled. */
   onCreateMeal: (foods: { food: Food; amount: number }[]) => void;
-  /** Hands the logs to the screen's existing save-for-later flow. */
   onSaveForLater: (logs: NutritionLog[], mealType: MealType) => void;
 };
 
-/**
- * The pinned bar of a long-press selection and the menu of what can be done with it. It only
- * chooses: the move/copy, scale, combine and delete sheets and their writes belong to
- * `DiaryActionPanels`, the same host a food's, a meal's and a grouped meal's menus use.
- */
 export function BulkFoodActions({
   selection,
   intuitiveMode,
@@ -75,7 +66,6 @@ export function BulkFoodActions({
     onClearSelection();
   };
 
-  // A selection that is already exactly one meal card has nothing to combine.
   const canCombine = !(groups.length === 1 && itemCount === 1);
 
   const menuItems: BottomPopUpMenuItem[] = [
@@ -91,8 +81,6 @@ export function BulkFoodActions({
       description: t('food.selection.moveDesc'),
       onPress: () => onRequestPanel('move'),
     },
-    // Per-serving foods have no gram weight, so a selection made only of them has no total
-    // to scale from.
     ...(totalGrams > 0
       ? [
           {

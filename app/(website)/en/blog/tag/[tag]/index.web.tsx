@@ -21,7 +21,6 @@ export default function BlogTag() {
   return <BlogListingPage {...useLoaderData<typeof loader>()} />;
 }
 
-// The tag's label is free text from the posts, so it is read from the same loader the page uses.
 export const generateMetadata: GenerateMetadataFunction = async (_request, params) => {
   const { loadBlogTagPageForRoute } = await import('@/utils/blogPosts.server');
   const { tag, tagLabel } = await loadBlogTagPageForRoute(params.tag);

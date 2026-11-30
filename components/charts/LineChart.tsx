@@ -14,63 +14,36 @@ export type LineChartDataPoint = {
 };
 
 export type LineChartProps = {
-  /** Array of data points to display on the chart */
   data: LineChartDataPoint[];
-  /** Height of the chart in pixels (default: 192) */
   height?: number;
-  /** Width of the chart domain (default: 400) */
   chartWidth?: number;
-  /** Height of the chart domain (default: 150) */
   chartHeight?: number;
-  /** Color of the line (default: theme accent primary) */
   lineColor?: string;
-  /** Color of the area fill (default: theme accent primary30) */
   areaColor?: string;
-  /** Width of the line stroke (default: 3) */
   lineWidth?: number;
-  /** Whether to show the last data point as a circle marker (default: true) */
   showLastPoint?: boolean;
-  /** Size of the last point marker (default: 10) */
   lastPointSize?: number;
-  /** Color of the last point marker stroke (default: theme background card) */
   lastPointStrokeColor?: string;
-  /** Width of the last point marker stroke (default: 2) */
   lastPointStrokeWidth?: number;
-  /** Custom X-axis domain [min, max] (default: [0, chartWidth]) */
   xDomain?: [number, number];
-  /** Custom Y-axis domain [min, max] (default: [0, chartHeight]) */
   yDomain?: [number, number];
-  /** Interpolation method for the line (default: "monotoneX") */
   interpolation?:
     'linear' | 'monotoneX' | 'monotoneY' | 'natural' | 'step' | 'stepBefore' | 'stepAfter';
-  /** Whether to show grid lines (default: true) */
   showGridLines?: boolean;
-  /** Color of grid lines (default: theme border light) */
   gridLineColor?: string;
-  /** Grid line tick values for Y-axis (default: calculated based on chartHeight) */
   gridTickValues?: number[];
-  /** Custom X-axis labels to display below the chart */
   xAxisLabels?: XAxisLabel[];
-  /** Y-axis labels overlaid on the chart. yDomainValue should be in the y-domain space [yDomain[0], yDomain[1]]. */
   yAxisLabels?: { label: string; yDomainValue: number }[];
-  /** Custom margin top for the chart container (default: 16) */
   marginTop?: number;
-  /** Custom margin bottom for X-axis labels (default: 16) */
   marginBottom?: number;
-  /** Custom className for the container */
   className?: string;
-  /** Enable touch interaction to show a tooltip on press (default: false) */
   interactive?: boolean;
-  /** Format the tooltip label for a given data point (default: shows rounded y value) */
   tooltipFormatter?: (point: LineChartDataPoint) => string;
-  /** Optional independent observations rendered as dots without a connecting line. */
   scatterData?: LineChartDataPoint[];
   scatterColor?: string;
   scatterRadius?: number;
   accessibilityLabel?: string;
-  /** Called when the user starts touching the chart — use to disable parent ScrollView */
   onInteractionStart?: () => void;
-  /** Called when the user stops touching the chart — use to re-enable parent ScrollView */
   onInteractionEnd?: () => void;
 };
 
@@ -151,8 +124,6 @@ export function LineChart({
   }
 
   const xDomainFinal = xDomain ?? [0, chartWidth];
-  // The last point sits on the chart's right edge and, when it is the peak, on its top edge, so it
-  // is drawn inside a margin of its own radius and stroke instead of being cut in half.
   const edgePadding = showLastPoint ? lastPointSize / 2 + lastPointStrokeWidth : 0;
   const yDomainFinal = yDomain ?? [0, chartHeight];
   const curveType = INTERPOLATION_TO_CURVE[interpolation];

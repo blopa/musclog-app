@@ -5,7 +5,6 @@ describe('qrCodeSvgData', () => {
   it('returns a square module grid with one path segment per dark module', () => {
     const { size, path } = qrCodeSvgData(GOOGLE_PLAY_URL);
 
-    // QR sizes are 17 + 4 * version, so any valid code is at least 21 modules wide.
     expect(size).toBeGreaterThanOrEqual(21);
     expect((size - 17) % 4).toBe(0);
     expect(path.startsWith('M')).toBe(true);

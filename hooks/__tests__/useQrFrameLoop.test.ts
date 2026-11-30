@@ -8,10 +8,6 @@ import { useQrFrameLoop } from '@/hooks/useQrFrameLoop';
 import { getOpticalPreset } from '@/utils/optical/presets';
 import { newOpticalSessionId, OpticalStream } from '@/utils/optical/senderSession';
 
-/**
- * These pin the three behaviours the send screen and the bench screen used to implement
- * separately. A regression here is a regression in both.
- */
 describe('useQrFrameLoop', () => {
   const preset = getOpticalPreset('tiny');
 
@@ -35,8 +31,6 @@ describe('useQrFrameLoop', () => {
       result.current.setFps(10);
     });
 
-    // One pending timeout, and each tick queues exactly one successor — never more. A
-    // setInterval-style loop would let callbacks pile up once a frame costs more than a period.
     expect(jest.getTimerCount()).toBe(1);
     act(() => {
       jest.advanceTimersByTime(500);
@@ -83,7 +77,6 @@ describe('useQrFrameLoop', () => {
     const stats = result.current.readStats();
     expect(stats.cacheTarget).toBe(3);
     expect(stats.cachedFrames).toBe(3);
-    // More frames were shown than were ever encoded — the surplus came from the cache.
     expect(stats.framesShown).toBeGreaterThan(3);
     expect(onEncode).toHaveBeenCalledTimes(3);
     expect(onFrame).toHaveBeenCalledTimes(stats.framesShown);
@@ -137,11 +130,6 @@ describe('useQrFrameLoop', () => {
   });
 
   it('hands out an identity-stable controller', () => {
-    // A fresh object literal per render was the only unstable thing this hook produced, and it
-    // propagated: the bench puts the loop in a `useEffect` dep array to push fps (so that effect
-    // ran on every render), and `useOpticalSender`'s whole public API takes `[loop]`, which made
-    // `stop`/`reset`/`setPreset` unstable too. A hook whose reason for existing is "never tear the
-    // loop down" must not hand out churn.
     const onFrame = jest.fn();
     const { rerender, result } = renderHook(
       ({ running }: { running: boolean }) => useQrFrameLoop({ onFrame, running }),
@@ -152,7 +140,6 @@ describe('useQrFrameLoop', () => {
     rerender({ running: false });
     expect(result.current).toBe(first);
 
-    // A caller that rebuilds its handlers each render must not churn it either.
     const { rerender: rerenderHandlers, result: handlerResult } = renderHook(() =>
       useQrFrameLoop({ onFrame: () => {}, running: false })
     );
@@ -164,8 +151,6 @@ describe('useQrFrameLoop', () => {
   it('reports the rate it is pacing to, so callers need no mirrored ref', () => {
     const { result } = renderHook(() => useQrFrameLoop({ onFrame: jest.fn(), running: false }));
 
-    // `useOpticalSender` kept its own `fpsRef` in lockstep with `setFps` — two sources of truth
-    // for one number. The loop owns it; callers read it back.
     act(() => result.current.setFps(23));
     expect(result.current.readFps()).toBe(23);
   });

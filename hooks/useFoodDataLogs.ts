@@ -157,7 +157,7 @@ function mergeIntoDayGroups(
     .map(([dateTimestamp, items]) => ({
       date: formatRelativeDate(dateTimestamp, t, locale),
       dateTimestamp,
-      items: items.sort((a, b) => a.id.localeCompare(b.id)), // stable order within day
+      items: items.sort((a, b) => a.id.localeCompare(b.id)),
     }))
     .sort((a, b) => b.dateTimestamp - a.dateTimestamp);
 }
@@ -266,7 +266,6 @@ export function useFoodDataLogs({
 
     setIsLoadingMore(true);
 
-    // Small delay to ensure React processes the state update and shows loading state
     await new Promise<void>((resolve) => setTimeout(resolve, 1));
 
     try {

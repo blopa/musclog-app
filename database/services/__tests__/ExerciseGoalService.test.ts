@@ -20,16 +20,12 @@ jest.mock('@nozbe/watermelondb', () => ({
 jest.mock('@/database/database-instance', () => ({
   database: {
     get: jest.fn(),
-    // `ExerciseGoal.markAsDeleted` is a `@writer`, so a service with an open write block has
-    // to reach it through `writer.callWriter` rather than nesting a second writer.
     write: jest.fn(async (callback: (writer?: unknown) => unknown) =>
       callback({ callWriter: (work: () => unknown) => Promise.resolve(work()) })
     ),
   },
 }));
 
-// Reading a 1RM goal's inputs pulls in analytics and the user services; their models need the real
-// WatermelonDB, which this file replaces with a `Q`-only stub, so they are stubbed at the seam.
 jest.mock('@/database/services/WorkoutAnalytics', () => ({
   WorkoutAnalytics: {
     getProgressiveOverloadData: jest.fn(),
@@ -53,7 +49,6 @@ const mockDatabase = database as jest.Mocked<typeof database>;
 const IS_NULL = { kind: 'eq', value: null };
 const IS_NOT_NULL = { kind: 'notEq', value: null };
 
-/** A stored goal whose `update` applies the mutator to the record itself. */
 function stubGoal(overrides: Record<string, unknown> = {}) {
   const record: any = {
     id: 'goal-1',
@@ -69,10 +64,6 @@ function stubGoal(overrides: Record<string, unknown> = {}) {
   return record;
 }
 
-/**
- * Wires `database.get` to one collection. `fetchResults` is consumed one call at a
- * time so a method issuing several queries can be given a different answer for each.
- */
 function withCollection(options: {
   fetchResults?: unknown[][];
   find?: jest.Mock;
@@ -200,8 +191,6 @@ describe('ExerciseGoalService', () => {
         targetWeight: 120,
       });
 
-      // Superseding the old goal and inserting the new one must be one transaction,
-      // otherwise a crash between them leaves the user with zero or two active goals.
       expect(supersededInsideWrite).toBe(true);
       expect(previous.effectiveUntil).toEqual(expect.any(Number));
       expect(result).toBe(created);
@@ -337,7 +326,6 @@ describe('ExerciseGoalService', () => {
 
       expect(goal.markAsDeleted).toHaveBeenCalledTimes(1);
       expect(previous.effectiveUntil).toBeNull();
-      // Only goals that predate the deleted one may be restored.
       expect(Q.where).toHaveBeenCalledWith('created_at', { kind: 'lt', value: 5_000 });
       expect(Q.where).toHaveBeenCalledWith('effective_until', IS_NOT_NULL);
       expect(mockDatabase.write).toHaveBeenCalledTimes(1);
@@ -352,7 +340,6 @@ describe('ExerciseGoalService', () => {
 
       await ExerciseGoalService.deleteGoal('goal-1');
 
-      // The exercise-scoped query replaces the type-only one, so it is the last built.
       const lastClauses = query.mock.calls[query.mock.calls.length - 1];
       expect(lastClauses).toContainEqual({ field: 'exercise_id', condition: 'ex-7' });
       expect(lastClauses).toContainEqual({ field: 'goal_type', condition: '1rm' });
@@ -440,7 +427,6 @@ describe('1RM goal evaluation', () => {
       excludeWindows: [{ from: Date.now() - 10 * DAY, until: Date.now() }],
     });
     expect(inputs?.dataPoints.map((p) => p.estimated1RM)).toEqual([100]);
-    // The recent average spans the last two weeks and cannot be filtered by date.
     expect(inputs?.recentAverage1RM).toBeNull();
   });
 

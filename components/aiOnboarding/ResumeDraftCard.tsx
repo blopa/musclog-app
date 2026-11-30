@@ -9,7 +9,6 @@ type ResumeDraftCardProps = {
   onStartOver: () => void;
 };
 
-/** Offered when an unfinished AI setup is saved: pick it up, or throw it away and begin again. */
 export function ResumeDraftCard({ onContinue, onStartOver }: ResumeDraftCardProps) {
   const theme = useTheme();
   const { t } = useTranslation();

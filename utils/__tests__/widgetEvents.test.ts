@@ -41,9 +41,6 @@ describe('widgetEvents', () => {
     expect(() => widgetEvents.emitNutritionWidgetUpdate()).not.toThrow();
   });
 
-  // The emitter exists to decouple database services from widget helpers; a widget helper
-  // that throws (e.g. no native widget host) must not take down the service call that
-  // triggered the update.
   it('isolates a throwing listener so later listeners still run and the emit does not throw', () => {
     const throwing = jest.fn(() => {
       throw new Error('widget host unavailable');

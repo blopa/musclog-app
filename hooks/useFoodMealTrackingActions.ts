@@ -12,7 +12,6 @@ type UseFoodMealTrackingActionsParams = {
   target: FoodMealTrackingActionTarget;
   selection: FoodMealTrackingActionSelection;
   nutrition: FoodMealTrackingActionNutrition;
-  /** Context label passed to {@link handleError} when the track action fails. */
   errorContext: string;
   callbacks: {
     onAddFood?: (data: { servingSize: number; meal: string; date: Date }) => void;
@@ -27,10 +26,6 @@ type UseFoodMealTrackingActionsParams = {
   };
 };
 
-/**
- * Owns the "add food / log meal" action: drives the {@link FoodMealTrackingActionService}, fans the
- * result out to the host callbacks, and tracks its own in-flight (`isAddingFood`) state.
- */
 export function useFoodMealTrackingActions({
   target,
   selection,

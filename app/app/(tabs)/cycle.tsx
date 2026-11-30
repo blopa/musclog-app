@@ -46,10 +46,6 @@ import type { CycleContextDto, CyclePeriodDto } from '@/utils/cycle/types';
 
 type HistoryTab = 'calendar' | 'history' | 'comparison' | 'trends';
 
-/**
- * One sheet or modal at a time. A flag per surface let several be "open" at once and put seven
- * modals side by side, the shape iOS drops modals for (see `local/no-sibling-modals`).
- */
 type Panel =
   | { kind: 'day' }
   | { kind: 'restore' }
@@ -86,7 +82,6 @@ export default function CycleScreen() {
 
   const [tab, setTab] = useState<HistoryTab>('calendar');
   const [selectedDate, setSelectedDate] = useState(() => localCalendarDayDate(new Date()));
-  // The last panel stays mounted after it closes, so its closing animation can play.
   const [panel, setPanelState] = useState<Panel | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const setPanel = (next: Panel) => {
@@ -94,9 +89,6 @@ export default function CycleScreen() {
     setPanelOpen(true);
   };
 
-  // A tapped reminder lands here with `?reminder=<kind>`: explain it once, then drop the param so
-  // returning to the screen does not reopen the sheet. Adjusting state during render rather than
-  // in an effect, so the sheet is part of the first frame.
   const [handledReminder, setHandledReminder] = useState<string | undefined>(undefined);
   if (reminder !== handledReminder) {
     setHandledReminder(reminder);
@@ -179,8 +171,6 @@ export default function CycleScreen() {
 
   return (
     <MasterLayout>
-      {/* One short title with where the cycle is as its subtitle. The day itself is shown once,
-          inside the wheel; a "15/28" badge up here repeated it. */}
       <ScreenHeader
         title={t('cycle.title')}
         destination="cycle"
@@ -244,7 +234,6 @@ export default function CycleScreen() {
                 </View>
               ) : (
                 <>
-                  {/* Today: the one period action, and logging the day. */}
                   {guidance.hidePeriodActions ? null : (
                     <View className="mb-6 gap-3">
                       {activePeriod ? (
@@ -293,7 +282,6 @@ export default function CycleScreen() {
                     />
                   </View>
 
-                  {/* The forecast: the wheel and what the estimate rests on. */}
                   {cycleDay != null && !guidance.hidePeriodActions ? (
                     <View className="mb-6 items-center justify-center">
                       <PhaseWheel
@@ -377,7 +365,6 @@ export default function CycleScreen() {
           </AnimatedContent>
         </KeyboardAwareScrollView>
 
-        {/* Inside the gate: if the cycle area re-locks, an open sheet goes with it. */}
         {renderPanel()}
       </AreaLockGate>
     </MasterLayout>

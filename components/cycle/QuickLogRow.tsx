@@ -17,14 +17,9 @@ import type { BleedingLevel } from '@/utils/cycle/types';
 import { handleError } from '@/utils/handleError';
 
 type QuickLogRowProps = {
-  /** Local midnight ms of the day being logged. */
   day: number;
 };
 
-/**
- * The two-second path: tap a bleeding level or one of the pinned symptoms and it is saved,
- * with no form. Anything richer is the day sheet.
- */
 export function QuickLogRow({ day }: QuickLogRowProps) {
   const { t } = useTranslation();
   const { cycleQuickLogRaw } = useSettings();

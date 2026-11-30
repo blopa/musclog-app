@@ -72,7 +72,7 @@ describe('aggregate', () => {
       entry({ profile: '344x882-fs1.3', locale: 'en-US' }),
       entry({ profile: '360x772-fs1.3', locale: 'en-US' }),
       entry({ profile: '344x882-fs1.3', locale: 'ru-RU' }),
-      entry({ profile: '344x882-fs1.3', locale: 'ru-RU' }), // the same pass twice
+      entry({ profile: '344x882-fs1.3', locale: 'ru-RU' }),
     ]);
     expect(report.groups).toHaveLength(1);
     expect(report.groups[0].occurrences).toHaveLength(3);
@@ -215,7 +215,6 @@ describe('app chrome', () => {
     expect(report.groups).toHaveLength(1);
     expect(report.groups[0]).toMatchObject({ surface: 'screen', name: CHROME_SCOPE_NAME });
     expect(report.screens.find((screen) => screen.name === CHROME_SCOPE_NAME)?.errors).toBe(1);
-    // The screens it was seen on keep no error of their own.
     expect(report.screens.find((screen) => screen.name === 'food')?.errors).toBe(0);
   });
 

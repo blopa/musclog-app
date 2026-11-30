@@ -7,11 +7,6 @@ import { aiSetupRoute, type AiSetupScreen, resolveAiSetupMode } from '@/utils/on
 import { useAiGuidedExit } from './useAiGuidedExit';
 import { useAiOnboardingDraft } from './useAiOnboardingDraft';
 
-/**
- * What every AI-setup screen starts from: the mode in the route, the saved session for it, the way
- * out to the forms, the mode's wording and a typed way to move between the setup screens. The route
- * helper returns a plain string, so the one cast that expo-router's typed routes need lives here.
- */
 export function useAiSetupSession() {
   const router = useRouter();
   const mode = resolveAiSetupMode(useLocalSearchParams<{ mode?: string }>().mode);

@@ -5,10 +5,6 @@ import { closeMenuDialog } from '@/hooks/closeMenuDialog';
 
 type MealGroupDialog = null | 'menu' | 'details' | 'insights';
 
-/**
- * UI state of a grouped meal card: its menu, its details sheet and the AI insights sheet. Copying,
- * moving, splitting, scaling and deleting a group are not here — they go through `DiaryActionPanels`.
- */
 export function useMealGroupUi() {
   const [selectedMealGroup, setSelectedMealGroup] = useState<MealGroup | null>(null);
   const [dialog, setDialog] = useState<MealGroupDialog>(null);

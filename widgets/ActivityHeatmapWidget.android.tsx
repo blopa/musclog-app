@@ -57,7 +57,6 @@ function ActivityHeatmapWidget(props: ActivityWidgetSnapshot) {
     );
   };
 
-  // Oldest days first, so the two rows read like lines of text.
   const squares = (levels: number[], rowKey: string) => (
     <Column horizontalAlignment="start">
       {squareRow(levels.slice(0, squaresPerRow), `${rowKey}-a`)}

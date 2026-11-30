@@ -1,10 +1,6 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
-/**
- * The dev seeder pulls in the whole database layer, so this reads its source rather than running
- * it. It pins that the water prompt is switched off only behind the screenshot-build flag.
- */
 describe('dev seeder screenshot mode', () => {
   const source = readFileSync(join(__dirname, '..', 'seeders', 'dev.ts'), 'utf8');
 

@@ -22,7 +22,6 @@ export default function PersonalizedGoalsScreen() {
   const { t } = useTranslation();
   const { columns, onGridLayout } = useOptionColumns(
     FITNESS_OPTIONS.map((opt) => t(opt.labelKey)),
-    // Card padding and border, icon, the gaps beside it, the radio dot.
     { fontSize: theme.typography.fontSize.sm, chrome: 81, gap: 16 }
   );
   const router = useRouter();
@@ -31,7 +30,6 @@ export default function PersonalizedGoalsScreen() {
   const [weightGoal, setWeightGoal] = useState<WeightGoal>('maintain');
   const [isSaving, setIsSaving] = useState(false);
 
-  // Answers given earlier (including through the AI setup) come back prefilled instead of reset.
   useEffect(() => {
     let cancelled = false;
     readPersonalizedSetup().then((saved) => {
@@ -91,7 +89,6 @@ export default function PersonalizedGoalsScreen() {
               {t('onboarding.quickGoals.subtitle')}
             </Text>
 
-            {/* Fitness Focus */}
             <View className="mb-8 gap-3">
               <Text className="text-xs font-semibold" style={{ color: theme.colors.text.tertiary }}>
                 {t('onboarding.quickGoals.fitnessFocus').toUpperCase()}
@@ -118,7 +115,6 @@ export default function PersonalizedGoalsScreen() {
                         flexDirection: 'row',
                         alignItems: 'center',
                         justifyContent: 'space-between',
-                        // A long label wraps in its own column and never runs under the dot.
                         gap: 8,
                       }}
                       accessibilityRole="radio"
@@ -161,7 +157,6 @@ export default function PersonalizedGoalsScreen() {
               </View>
             </View>
 
-            {/* Weight Goal */}
             <View className="gap-3">
               <View className="flex-row items-center gap-1">
                 <Text

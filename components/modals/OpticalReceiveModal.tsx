@@ -1,18 +1,3 @@
-/**
- * Optical transfer — the receiving screen, and the guards in front of the restore.
- *
- * `restoreDatabase` WIPES this phone's database. Data arriving off a camera deserves more ceremony
- * than a file the user deliberately picked, so nothing is offered until it has passed both
- * integrity gates (the frame header's FNV over the reassembled container, then the container's
- * SHA-256 over the decrypted, decompressed JSON), and the wipe itself is behind a version check, a
- * destructive confirmation and device biometrics.
- *
- * Which of the eight screens is showing is decided once, by `resolveOpticalReceiveScreen` — see
- * `./opticalReceiveScreen.ts` for why that is not inlined here.
- *
- * Progress is FRAMES COLLECTED, not blocks solved — see `docs/RESEARCH.md`.
- */
-
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -57,7 +42,6 @@ interface OpticalReceiveModalProps {
   onShareImported?: () => void;
 }
 
-/** A destructive action awaiting confirmation, in the shape the shared `ConfirmationModal` takes. */
 interface DestructiveConfirmation {
   confirmLabel: string;
   isLoading?: boolean;
@@ -79,8 +63,6 @@ export function OpticalReceiveModal({
   const { showSnackbar } = useSnackbar();
   const { formatInteger, formatRoundedDecimal } = useFormatAppNumber();
 
-  // KB throughout: a transfer this size never reaches MB, and switching units partway through
-  // would make the two halves of "12.3 KB / 130.4 KB" incomparable at a glance.
   const formatKb = useCallback(
     (bytes: number) => `${formatRoundedDecimal(bytes / 1024, 1)} KB`,
     [formatRoundedDecimal]
@@ -93,8 +75,6 @@ export function OpticalReceiveModal({
   const [restored, setRestored] = useState(false);
   const [savingShare, setSavingShare] = useState(false);
   const [shareResult, setShareResult] = useState<ShareImportResult>();
-  // The replace request itself, not a boolean: it is built by the panel that knows the share's
-  // kind, so the confirmation below commits it without re-deriving what it is confirming.
   const [pendingReplace, setPendingReplace] = useSubModalState<ShareImportRequest | undefined>(
     visible,
     undefined
@@ -104,9 +84,6 @@ export function OpticalReceiveModal({
 
   const { analysisFrame, errorCode, fraction, meta, phase, showNoSignalHint } = receiver;
 
-  // Depends on `takeJson` (a stable `useCallback(…, [])`) rather than on `receiver`, which
-  // `useOpticalReceiver` rebuilds as a fresh object on every render — that would re-run a full
-  // JSON.parse plus envelope validation on each of them.
   const { takeJson } = receiver;
   const isShare = phase === 'verified' && meta?.payloadKind === OPTICAL_PAYLOAD_KIND_SHARE;
   const parsedShare = useMemo<ParsedShare | undefined>(() => {
@@ -128,13 +105,8 @@ export function OpticalReceiveModal({
 
   const screen = resolveOpticalReceiveScreen({ accept, errorCode, meta, parsedShare, phase });
 
-  // Only the scanning phase goes full-bleed camera; every later phase is an ordinary sheet of text
-  // and buttons that still wants the modal's header (and its back arrow, which is the only way out
-  // of them — the in-camera close button is gone by then).
   const isScanning = screen.kind === 'scanning';
 
-  // Identity-stable: the scanner reports availability from an effect, so a fresh function each
-  // render would re-run it on every parent render.
   const handleTorchAvailabilityChange = useCallback((available: boolean) => {
     setTorchAvailable(available);
     if (!available) {
@@ -149,7 +121,6 @@ export function OpticalReceiveModal({
     setSavingShare(false);
     setShareResult(undefined);
     setPendingReplace(undefined);
-    // Never leave the torch burning behind a closed modal.
     setTorchEnabled(false);
     onClose();
   }, [onClose, receiver, setPendingReplace]);
@@ -160,10 +131,6 @@ export function OpticalReceiveModal({
       return;
     }
 
-    // Set before the biometric prompt, not after: the confirmation modal is still on screen while
-    // the system sheet is up and again while the write runs, and on a large database that write
-    // can take a minute. Without this the user comes back from the fingerprint to a dialog that
-    // looks identical to the one they just tapped, with no indication anything is happening.
     setRestoring(true);
 
     const authenticated = await authenticateForDangerousAction(
@@ -176,8 +143,6 @@ export function OpticalReceiveModal({
     }
 
     try {
-      // One argument: our passphrase lives at the container layer and has already been removed.
-      // Passing it here would make restoreDatabase try to AES-decrypt already-plain JSON.
       await restoreDatabase(json);
       setRestored(true);
       showSnackbar('success', t('opticalTransfer.receive.restored'));
@@ -205,8 +170,6 @@ export function OpticalReceiveModal({
       try {
         const result = await importShareEnvelope(request);
         setShareResult(result);
-        // The same sentence the success panel shows — the snackbar used to keep a second table of
-        // the identical keys.
         showSnackbar('success', shareSavedSentence({ envelope, formatInteger, result, t }).title);
         onShareImported?.();
       } catch (error) {
@@ -230,10 +193,6 @@ export function OpticalReceiveModal({
     />
   );
 
-  /**
-   * The destructive step waiting on the user, if any. Both of this screen's destructive actions
-   * resolve here so they can share one `ConfirmationModal` — see the note where it is rendered.
-   */
   const resolveConfirmation = (): DestructiveConfirmation | undefined => {
     if (screen.kind === 'database' && confirmVisible) {
       return {
@@ -281,10 +240,6 @@ export function OpticalReceiveModal({
                 torchEnabled={torchEnabled}
               />
 
-              {/* The camera's own chrome, in place of the modal header: close on the left, torch on
-                  the right (dropped entirely on web and on torchless devices). Absolute so it floats
-                  over the feed on both platforms — the native scanner fills its parent, the web one
-                  lays out in flow. */}
               <View className="absolute inset-x-0 top-0">
                 <SmartCameraTopActions
                   flashEnabled={torchEnabled}
@@ -298,8 +253,6 @@ export function OpticalReceiveModal({
               {showNoSignalHint ? (
                 <OpticalCameraHintCard
                   className="absolute inset-x-4 bottom-4"
-                  // Every tip is something to change on the OTHER phone or in the setup: the
-                  // receiver is where the problem is visible, the sender is where it is fixable.
                   message={t('opticalTransfer.receive.noSignalTips')}
                   title={t('opticalTransfer.receive.noSignalTitle')}
                   warning={
@@ -320,13 +273,6 @@ export function OpticalReceiveModal({
 
             <View className="gap-2 p-4" style={{ backgroundColor: theme.colors.background.card }}>
               <Text className="text-2xl font-bold text-text-primary">
-                {/*
-                  Two decimals because a slow transfer moves less than a whole percent a second,
-                  and a number that sits still reads as a stall. The KB pair is derived from the
-                  same fraction rather than from solved blocks: peeling back-loads, so a literal
-                  "bytes reconstructed" counter would read 0 KB for most of the transfer and then
-                  jump to the total.
-                */}
                 {receiver.payloadBytes > 0
                   ? t('opticalTransfer.receive.percentWithSize', {
                       percent: formatRoundedDecimal(fraction * 100, 2),
@@ -345,8 +291,6 @@ export function OpticalReceiveModal({
                   style={{
                     backgroundColor: theme.colors.accent.primary,
                     height: '100%',
-                    // Unrounded, so the bar creeps visibly on a slow transfer instead of sitting
-                    // still for several seconds and then stepping a whole percent.
                     width: `${Math.min(100, fraction * 100)}%`,
                   }}
                 />
@@ -446,9 +390,6 @@ export function OpticalReceiveModal({
                 <Text className="text-center text-text-secondary">
                   {t('opticalTransfer.receive.restartPrompt')}
                 </Text>
-                {/* A guaranteed manual path: this feature depends on a reload to re-read the
-                    restored database, and reloadApp() has historically been unreliable in release
-                    builds. Never leave the user with no way forward. */}
                 <Button
                   label={t('opticalTransfer.receive.restartNow')}
                   onPress={() => void reloadApp()}
@@ -460,7 +401,6 @@ export function OpticalReceiveModal({
             ) : null}
 
             {!restored && restoring ? (
-              // A large database takes tens of seconds to write. Say so, and say not to leave.
               <View className="gap-2 py-4">
                 <ProgressIndicator message={t('opticalTransfer.receive.restoring')} />
                 <Text className="text-center text-xs text-text-tertiary">
@@ -541,7 +481,6 @@ export function OpticalReceiveModal({
                   : 'opticalTransfer.receive.failed'
               )}
             </Text>
-            {/* Nothing was wiped: the guards run before the restore, not after. */}
             <Text className="text-center text-xs text-text-tertiary">
               {t('opticalTransfer.receive.nothingChanged')}
             </Text>
@@ -557,8 +496,6 @@ export function OpticalReceiveModal({
       scrollable={false}
       showHeader={!isScanning}
       subtitle={t('opticalTransfer.receive.subtitle')}
-      // Generic on purpose: which kind of share is arriving is unknowable until the whole stream
-      // has been reassembled, and this header is up from the first frame.
       title={
         accept === 'share'
           ? t('opticalTransfer.share.receiveTitle')
@@ -575,8 +512,6 @@ export function OpticalReceiveModal({
             screen and a day replace to the `share` screen. */}
         <ConfirmationModal
           confirmLabel={confirmation?.confirmLabel ?? ''}
-          // Disables both buttons, spins the confirm button, and blocks backdrop/back dismissal
-          // for the whole biometric-plus-write sequence.
           isLoading={confirmation?.isLoading ?? false}
           message={confirmation?.message ?? ''}
           onClose={() => confirmation?.onClose()}

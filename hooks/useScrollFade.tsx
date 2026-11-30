@@ -10,11 +10,6 @@ import { addOpacityToHex } from '@/theme';
 
 import { useTheme } from './useTheme';
 
-/**
- * How loud the cue is. `full` (a tall fade and a 44pt chevron disc) suits a screen whose whole point
- * is below the fold (the paywall, the What's new tour). `subtle` (a short fade and a small chevron)
- * suits a form whose last field merely slips under a pinned footer button (Log meal, Track food).
- */
 export type ScrollCueVariant = 'full' | 'subtle';
 
 const CUE_LOOK: Record<
@@ -25,13 +20,6 @@ const CUE_LOOK: Record<
   subtle: { fade: 32, disc: 24, icon: 16, bottom: 4, opacity: 0.5 },
 };
 
-/**
- * A vertical scroller's "there is more below" cue: a fade into the surface the scroller sits on
- * (never a fixed scrim, which turned the bottom of a light theme dark) and a chevron that scrolls
- * to the end. Spread `scrollProps` on the ScrollView, render `FadeIndicator` over it, and use the
- * returned `scrollRef` for any scrolling of your own. A scroller whose ref the caller already owns
- * passes it in, so the chevron scrolls that one.
- */
 export function useScrollFade(
   externalRef?: RefObject<ScrollViewInstance | null>,
   variant: ScrollCueVariant = 'full'
@@ -94,8 +82,6 @@ export function useScrollFade(
           accessibilityRole="button"
           accessibilityLabel={t('common.a11y.scrollDown')}
           onPress={() => scrollRef.current?.scrollToEnd({ animated: true })}
-          // A small disc keeps a full-size touch target, except downwards, where the cue ends on
-          // the footer's button and must not take its taps.
           hitSlop={{ top: slop, left: slop, right: slop, bottom: Math.min(slop, look.bottom) }}
           style={{
             position: 'absolute',

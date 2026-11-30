@@ -15,7 +15,6 @@ type MacroProps = {
   value: string;
   color: string;
   intuitiveMode?: boolean;
-  /** A hairline on the left, separating it from the macro before it. */
   divided?: boolean;
 };
 
@@ -53,7 +52,6 @@ type MealItemCardProps = {
     carbs: string;
     fat: string;
   };
-  /** optional image source (local require or remote uri) */
   image?: ImageSourcePropType;
   onMenuPress: () => void;
 };
@@ -130,8 +128,6 @@ export function MealItemCard({
             </View>
             <MenuButton size="sm" onPress={onMenuPress} color={theme.colors.text.secondary} />
           </View>
-          {/* Wraps when the three do not fit beside the picture (large text, two-decimal values)
-              instead of running the last one out of the card. */}
           <View className="flex-row flex-wrap gap-y-1 pt-2">
             <Macro
               label={t('food.macros.proteinLegend')}

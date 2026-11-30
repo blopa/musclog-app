@@ -8,13 +8,11 @@ import { ageForCalculations } from '@/utils/ageGate';
 export type Gender = 'male' | 'female' | 'other';
 export type LiftingExperience = 'beginner' | 'intermediate' | 'advanced';
 export type FitnessGoal = 'hypertrophy' | 'strength' | 'endurance' | 'weight_loss' | 'general';
-/** User's body composition goal: lose weight, gain muscle, or maintain. */
 export type WeightGoal = 'lose' | 'gain' | 'maintain';
 
 export interface UserProfileUpdate {
   fullName?: string;
   email?: string | null;
-  /** `null` removes the birthday. */
   dateOfBirth?: number | null;
   gender?: Gender;
   fitnessGoal?: FitnessGoal;
@@ -32,10 +30,10 @@ export default class User extends Model {
 
   @field('full_name') declare fullName: string;
   @field('email') email?: string;
-  @field('date_of_birth') dateOfBirth?: number | null; // optional: a person need not say
+  @field('date_of_birth') dateOfBirth?: number | null;
   @field('gender') declare gender: Gender;
   @field('fitness_goal') declare fitnessGoal: FitnessGoal;
-  @field('weight_goal') weightGoal?: WeightGoal; // optional for backward compatibility
+  @field('weight_goal') weightGoal?: WeightGoal;
   @field('activity_level') declare activityLevel: number;
   @field('lifting_experience') declare liftingExperience: LiftingExperience;
   @field('avatar_icon') avatarIcon?: AvatarIcon;
@@ -47,17 +45,10 @@ export default class User extends Model {
   @field('updated_at') declare updatedAt: number;
   @field('deleted_at') deletedAt?: number;
 
-  /**
-   * The age to calculate with. Without a birthday it is an assumed one, so check `dateOfBirth`
-   * (through `asBirthday`) before showing it as the person's own.
-   */
   getAge(): number {
     return ageForCalculations(this.dateOfBirth);
   }
 
-  /**
-   * Update user profile with validation
-   */
   @writer
   async updateProfile(data: UserProfileUpdate): Promise<void> {
     await this.update((user) => {

@@ -53,7 +53,6 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 
       setSnackbars((prev) => [...prev, newSnackbar]);
 
-      // Auto-dismiss after specified duration
       if (duration > 0) {
         setTimeout(() => {
           setSnackbars((prev) => prev.filter((s) => s.id !== id));
@@ -67,7 +66,6 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
     setSnackbars((prev) => prev.filter((s) => s.id !== id));
   }, []);
 
-  // Register the snackbar service for global access
   useEffect(() => {
     registerSnackbarService(showSnackbar);
     return () => {
@@ -92,7 +90,6 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
       {children}
 
       {Platform.OS === 'web' ? (
-        /* Web: viewport-fixed on narrow; shell-relative on desktop phone frame */
         <View
           style={[
             webBottomDockStyle,

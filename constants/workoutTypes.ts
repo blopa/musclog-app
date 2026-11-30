@@ -1,7 +1,3 @@
-/**
- * Workout type used for templates and logs (strength, cardio, flexibility, calisthenics, other).
- */
-
 export type WorkoutType = 'strength' | 'cardio' | 'flexibility' | 'calisthenics' | 'other' | 'free';
 
 export const WORKOUT_TYPES: WorkoutType[] = [

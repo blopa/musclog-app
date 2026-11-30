@@ -14,7 +14,6 @@ type CreateWorkoutOptionsModalProps = {
   onCreateEmptyTemplate: () => void;
   onBrowseTemplates: () => void;
   onStartFreeTraining?: () => void;
-  /** Opens the ChatGPT/Claude hand-off; offered without an in-app AI provider, so it is not gated. */
   onBuildWithExternalAi?: () => void;
   isAiEnabled?: boolean;
 };
@@ -39,7 +38,6 @@ export function CreateWorkoutOptionsModal({
       title={t('workouts.createWorkoutOptionsModal.header')}
       scrollable={true}
     >
-      {/* Background Glows */}
       <View style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
         <View
           style={{
@@ -75,7 +73,6 @@ export function CreateWorkoutOptionsModal({
           paddingBottom: theme.spacing.padding['3xl'],
         }}
       >
-        {/* Title */}
         <View style={{ marginBottom: theme.spacing.padding['2xl'] }}>
           <Text
             style={{

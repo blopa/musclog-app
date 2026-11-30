@@ -9,7 +9,6 @@ const base =
   process.env.MUSCLOG_TEST_BASE_URL ?? `http://localhost:${process.env.MUSCLOG_TEST_PORT ?? 8081}`;
 const ORIGIN = 'https://musclog.app';
 
-/** Parses an exported page in the browser and reads the head tags the checks below look at. */
 function readMetadata(page: Page, source: string) {
   return page.evaluate((html) => {
     const document = new DOMParser().parseFromString(html, 'text/html');
@@ -43,11 +42,9 @@ test.describe('SDK 58 compatibility', () => {
       (match) => new URL(match[1]).pathname
     );
     const registeredPaths = Object.values(websiteRoutes).map((route) => route.path);
-    // `/open` and `/test` are deliberately unprefixed: real pages with their own metadata.
     const unprefixedByDesign = registeredPaths.filter(
       (path) => localePrefixesFor(path).length === 0
     );
-    // Every other registered path is an unprefixed address: it serves the English page, whose canonical is its /en/… twin.
     const legacyPaths = registeredPaths.filter((path) => localePrefixesFor(path).length > 0);
 
     for (const path of new Set([...sitemapPaths, ...unprefixedByDesign])) {
@@ -118,8 +115,6 @@ test.describe('SDK 58 compatibility', () => {
     await page.goto(`${base}/app/onboarding/landing?demoModeEnabled=true`);
     await page.waitForURL(/\/app\/?$/, { timeout: 120000 });
     await page.goto(`${base}/app/nutrition/food`);
-    // A fresh database has no food logged, so the diary shows its empty state instead of the
-    // scan buttons.
     await expect(page.getByRole('button', { name: 'Log your meal' })).toBeVisible({
       timeout: 30000,
     });
@@ -134,7 +129,6 @@ test.describe('SDK 58 compatibility', () => {
   });
 
   test.describe('unprefixed addresses', () => {
-    /** The development server forwards unprefixed addresses instead, so skip without the built copy. */
     async function requireBuiltDist(request: import('@playwright/test').APIRequestContext) {
       const response = await request.get(`${base}/tools/one-rep-max`);
       const html = await response.text();
@@ -175,7 +169,6 @@ test.describe('SDK 58 compatibility', () => {
 
       await page.getByRole('button', { name: 'Preferences', exact: true }).click();
       await page.getByRole('tab', { name: 'Language', exact: true }).click();
-      // The picker keeps the query and hash; the link also proves the router read the patched URL.
       await expect(page.locator('a[hreflang="es"]')).toHaveAttribute(
         'href',
         '/es/tools/one-rep-max?x=1#top'

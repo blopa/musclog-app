@@ -5,10 +5,6 @@ import type {
   TrainingReasonCode,
 } from '@/utils/trainingWeekDecision';
 
-/**
- * Whole translation keys, never suffixes completed at the call site: `scripts/check-translations.js`
- * only sees literal keys, so a built-up `trainingDecision.${x}.title` would read as unused.
- */
 export const DECISION_COPY = {
   progress: {
     title: 'weeklyReview.trainingDecision.progress.title',
@@ -55,11 +51,9 @@ export const ONE_RM_STATUS_KEYS = {
   notEnoughData: 'weeklyReview.goals.oneRm.notEnoughData',
 } as const satisfies Record<OneRmStatus, string>;
 
-/** Whether a verdict is good news, so the pill can be tinted and not only worded. */
 export const isGoodStatus = (status: ConsistencyStatus | OneRmStatus): boolean =>
   status === 'met' || status === 'exceeded' || status === 'reached' || status === 'onPace';
 
-/** The history line for a review: what was decided for training, then for nutrition. */
 export function historyLabelKeys(review: {
   trainingDecision?: TrainingDecision | null;
   nutritionDecision?: string | null;
@@ -75,6 +69,5 @@ export function historyLabelKeys(review: {
     keys.push('weeklyReview.kept');
   }
 
-  // A legacy row: training was only acknowledged, and nutrition may be undecided.
   return keys.length ? keys : ['weeklyReview.trainingOnly'];
 }

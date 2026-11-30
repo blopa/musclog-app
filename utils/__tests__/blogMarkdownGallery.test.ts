@@ -17,7 +17,6 @@ describe('blog gallery', () => {
     expect(html).toContain(
       '<img src="/a.webp" alt="Start a workout" loading="lazy" decoding="async">'
     );
-    // The track is a named, keyboard-focusable region: a scrolling box with neither is a trap.
     expect(html).toContain(
       '<div class="blog-gallery-track" role="region" aria-label="Image gallery, 3 images" tabindex="0">'
     );

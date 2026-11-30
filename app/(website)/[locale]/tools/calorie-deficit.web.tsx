@@ -27,7 +27,6 @@ import type { Gender } from '@/database/models';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { kgToDisplay } from '@/utils/unitConversion';
 
-/** The local calendar day as `YYYY-MM-DD`, for the date input's minimum. */
 function localIsoDay(date: Date): string {
   const pad = (value: number) => String(value).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;

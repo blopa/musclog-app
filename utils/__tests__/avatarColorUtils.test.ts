@@ -3,7 +3,6 @@ import type { AvatarColor } from '@/types/AvatarColor';
 
 import { getAvatarBackgroundColor, getAvatarColor } from '@/utils/avatarColorUtils';
 
-/** Every member of the `AvatarColor` union. */
 const AVATAR_COLORS: AvatarColor[] = [
   'emerald',
   'blue',
@@ -15,7 +14,6 @@ const AVATAR_COLORS: AvatarColor[] = [
   'indigo',
 ];
 
-// The real token set, so a token renamed or dropped from theme.tokens.js fails here.
 const theme = { colors: themeColors } as unknown as Parameters<typeof getAvatarColor>[0];
 
 describe('avatarColorUtils', () => {
@@ -32,8 +30,6 @@ describe('avatarColorUtils', () => {
     });
 
     it('falls back to the accent colour for an unknown colour name', () => {
-      // A colour persisted by an older build that no longer exists must not render
-      // `undefined` into a style prop.
       expect(getAvatarColor(theme, 'chartreuse' as AvatarColor)).toBe(themeColors.accent.primary);
     });
 
@@ -74,7 +70,6 @@ describe('avatarColorUtils', () => {
   });
 
   it('reads colours from the theme it is given, not from a module-level import', () => {
-    // Both light and dark themes are passed in at call time; the helper must honour them.
     const customTheme = {
       colors: {
         accent: { primary: '#fallback', primary20: '#fallback20' },

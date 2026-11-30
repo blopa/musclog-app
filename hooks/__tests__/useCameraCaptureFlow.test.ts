@@ -64,8 +64,6 @@ describe('useCameraCaptureFlow', () => {
   });
 
   describe('takePicture', () => {
-    // Same crop step as a gallery pick: the user gets to trim the shot before it is analysed,
-    // and `process` only ever sees a cropped image.
     it('routes the shutter photo through the crop tool at the configured quality', async () => {
       const { result, takePictureAsync, process } = renderFlow({ quality: 0.85 });
 
@@ -123,9 +121,6 @@ describe('useCameraCaptureFlow', () => {
   });
 
   describe('pickFromGallery', () => {
-    // The crop is the only lossy step: the picker is asked for the image uncompressed, so the
-    // requested quality is applied once rather than compounding into ~0.72 and costing the AI /
-    // barcode paths the label legibility they depend on.
     it('applies the configured quality at the crop step only, then processes it', async () => {
       const { result, process } = renderFlow({ quality: 0.85 });
 

@@ -16,18 +16,10 @@ import type { WeightUnitOverride } from '@/utils/unitConversion';
 
 type ExerciseUserSettingsSectionProps = {
   exerciseId: string;
-  /** Bodyweight exercises also pick the reps they climb to before progressing another way. */
   isBodyweight?: boolean;
-  /** The ceiling this movement climbs to until the user picks one (`defaultRepCeilingFor`). */
   defaultRepCeiling?: number;
 };
 
-/**
- * The user's own settings for one exercise: the unit its weights are shown in, a note that is
- * pinned above the set in every workout and, for bodyweight work, its rep ceiling. The unit and the
- * ceiling apply the moment they are tapped; the note is saved with its button, because a half-typed
- * cue should not be written on every keystroke.
- */
 export function ExerciseUserSettingsSection({
   exerciseId,
   isBodyweight = false,
@@ -42,7 +34,6 @@ export function ExerciseUserSettingsSection({
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Show what is on disk until the user starts typing; their draft is never overwritten after that.
   const noteValue = isDirty ? draft : (stored.note ?? '');
 
   const chooseUnit = async (unit: WeightUnitOverride | null) => {

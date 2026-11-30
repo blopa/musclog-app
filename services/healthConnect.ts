@@ -1,8 +1,3 @@
-/**
- * Health Connect Core Service
- * Wrapper around react-native-health-connect with comprehensive error handling
- */
-
 import { Platform } from 'react-native';
 import {
   aggregateRecord,
@@ -33,9 +28,6 @@ import {
 } from './healthConnectErrors';
 import { REQUIRED_HEALTH_PERMISSIONS } from './healthPermissionsShared';
 
-/**
- * Health Connect initialization status
- */
 export enum HealthConnectStatus {
   NOT_INITIALIZED = 'NOT_INITIALIZED',
   INITIALIZING = 'INITIALIZING',
@@ -45,42 +37,25 @@ export enum HealthConnectStatus {
   ERROR = 'ERROR',
 }
 
-/**
- * Time range filter interface
- */
 export interface TimeRangeFilter {
   operator: 'between';
-  startTime: string; // ISO string
-  endTime: string; // ISO string
+  startTime: string;
+  endTime: string;
 }
 
-/**
- * Required permissions for musclog app
- */
 export const REQUIRED_PERMISSIONS: Permission[] = [
   ...(REQUIRED_HEALTH_PERMISSIONS as Permission[]),
 ];
 
-/**
- * Health Connect Service
- * Singleton service for managing Health Connect interactions
- */
 class HealthConnectService {
   private status: HealthConnectStatus = HealthConnectStatus.NOT_INITIALIZED;
   private initializationPromise: Promise<void> | null = null;
 
-  /**
-   * Get current Health Connect status
-   */
   getStatus(): HealthConnectStatus {
     return this.status;
   }
 
-  /**
-   * Check if Health Connect is available on device
-   */
   async checkAvailability(): Promise<HealthConnectStatus> {
-    // Health Connect is Android-only
     if (Platform.OS !== 'android') {
       this.status = HealthConnectStatus.NOT_SUPPORTED;
       return this.status;
@@ -109,17 +84,11 @@ class HealthConnectService {
     }
   }
 
-  /**
-   * Initialize Health Connect SDK
-   * Safe to call multiple times - will reuse existing initialization
-   */
   async initializeHealthConnect(): Promise<void> {
-    // Return existing initialization if in progress
     if (this.initializationPromise) {
       return this.initializationPromise;
     }
 
-    // Already initialized successfully
     if (this.status === HealthConnectStatus.AVAILABLE) {
       return Promise.resolve();
     }
@@ -128,7 +97,6 @@ class HealthConnectService {
       try {
         this.status = HealthConnectStatus.INITIALIZING;
 
-        // First check availability
         const availabilityStatus = await this.checkAvailability();
 
         if (availabilityStatus === HealthConnectStatus.NOT_SUPPORTED) {
@@ -147,7 +115,6 @@ class HealthConnectService {
           );
         }
 
-        // Initialize the SDK
         const isInitialized = await initialize();
 
         if (!isInitialized) {
@@ -161,7 +128,7 @@ class HealthConnectService {
         this.status = HealthConnectStatus.AVAILABLE;
       } catch (error) {
         this.status = HealthConnectStatus.ERROR;
-        this.initializationPromise = null; // Allow retry
+        this.initializationPromise = null;
         throw error instanceof HealthConnectError
           ? error
           : HealthConnectErrorFactory.unknownError(error as Error);
@@ -173,9 +140,6 @@ class HealthConnectService {
     return this.initializationPromise;
   }
 
-  /**
-   * Request permissions for Health Connect data access
-   */
   async requestPermissions(
     permissions: Permission[] = REQUIRED_PERMISSIONS
   ): Promise<{ granted: Permission[]; denied: Permission[] }> {
@@ -184,7 +148,6 @@ class HealthConnectService {
 
       const grantedPermissions = await requestPermission(permissions);
 
-      // Compare requested vs granted to identify denied permissions
       const granted: Permission[] = [];
       const denied: Permission[] = [];
 
@@ -218,9 +181,6 @@ class HealthConnectService {
     }
   }
 
-  /**
-   * Get currently granted permissions
-   */
   async getGrantedPermissions(): Promise<Permission[]> {
     try {
       await this.ensureInitialized();
@@ -231,9 +191,6 @@ class HealthConnectService {
     }
   }
 
-  /**
-   * Check if all required permissions are granted
-   */
   async hasAllRequiredPermissions(): Promise<boolean> {
     try {
       const granted = await this.getGrantedPermissions();
@@ -249,9 +206,6 @@ class HealthConnectService {
     }
   }
 
-  /**
-   * Check if at least one permission is granted
-   */
   async hasAnyPermission(): Promise<boolean> {
     try {
       const granted = await this.getGrantedPermissions();
@@ -262,9 +216,6 @@ class HealthConnectService {
     }
   }
 
-  /**
-   * Check if a specific record type and access type are granted
-   */
   async hasPermissionForRecordType(
     recordType: RecordType,
     accessType: 'read' | 'write' = 'read'
@@ -278,15 +229,11 @@ class HealthConnectService {
     }
   }
 
-  /**
-   * Get permissions grouped by record type
-   */
   async getGrantedPermissionsByType(): Promise<Map<RecordType, { read: boolean; write: boolean }>> {
     try {
       const granted = await this.getGrantedPermissions();
       const permMap = new Map<RecordType, { read: boolean; write: boolean }>();
 
-      // Initialize all record types
       const allRecordTypes = Array.from(
         new Set(REQUIRED_PERMISSIONS.map((p) => p.recordType))
       ) as RecordType[];
@@ -305,9 +252,6 @@ class HealthConnectService {
     }
   }
 
-  /**
-   * Get permission statistics
-   */
   async getPermissionStats(): Promise<{
     total: number;
     granted: number;
@@ -344,9 +288,6 @@ class HealthConnectService {
     }
   }
 
-  /**
-   * Revoke all Health Connect permissions
-   */
   async revokeAllPermissions(): Promise<void> {
     try {
       await this.ensureInitialized();
@@ -357,9 +298,6 @@ class HealthConnectService {
     }
   }
 
-  /**
-   * Read records from Health Connect (supports pagination via pageToken).
-   */
   async readRecords<T extends RecordType>(
     recordType: T,
     timeRangeFilter: TimeRangeFilter,
@@ -368,7 +306,6 @@ class HealthConnectService {
     try {
       await this.ensureInitialized();
 
-      // Validate time range
       if (timeRangeFilter.startTime >= timeRangeFilter.endTime) {
         throw new HealthConnectError(
           HealthConnectErrorCode.INVALID_TIME_RANGE,
@@ -393,9 +330,6 @@ class HealthConnectService {
     }
   }
 
-  /**
-   * Insert records to Health Connect
-   */
   async insertRecords(records: HealthConnectRecord[]): Promise<string[]> {
     try {
       await this.ensureInitialized();
@@ -420,9 +354,6 @@ class HealthConnectService {
     }
   }
 
-  /**
-   * Aggregate records for analysis
-   */
   async aggregateRecords<T extends AggregateResultRecordType>(
     recordType: T,
     timeRangeFilter: TimeRangeFilter,
@@ -434,7 +365,7 @@ class HealthConnectService {
       const result = await aggregateRecord<T>({
         recordType,
         timeRangeFilter,
-        dataOriginFilter: [], // Include all data sources
+        dataOriginFilter: [],
       });
 
       return result as AggregateResult<T>;
@@ -444,9 +375,6 @@ class HealthConnectService {
     }
   }
 
-  /**
-   * Delete records by UUIDs
-   */
   async deleteRecordsByUuids(recordType: RecordType, recordIdsList: string[]): Promise<void> {
     try {
       await this.ensureInitialized();
@@ -462,9 +390,6 @@ class HealthConnectService {
     }
   }
 
-  /**
-   * Delete records by time range
-   */
   async deleteRecordsByTimeRange(
     recordType: RecordType,
     timeRangeFilter: TimeRangeFilter
@@ -479,9 +404,6 @@ class HealthConnectService {
     }
   }
 
-  /**
-   * Open Health Connect settings
-   */
   async openSettings(): Promise<void> {
     try {
       await this.ensureInitialized();
@@ -492,9 +414,6 @@ class HealthConnectService {
     }
   }
 
-  /**
-   * Open Health Connect data management
-   */
   async openDataManagement(): Promise<void> {
     try {
       await this.ensureInitialized();
@@ -505,9 +424,6 @@ class HealthConnectService {
     }
   }
 
-  /**
-   * Ensure Health Connect is initialized before operation
-   */
   private async ensureInitialized(): Promise<void> {
     if (this.status === HealthConnectStatus.AVAILABLE) {
       return;
@@ -517,5 +433,4 @@ class HealthConnectService {
   }
 }
 
-// Export singleton instance
 export const healthConnectService = new HealthConnectService();

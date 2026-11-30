@@ -6,7 +6,6 @@ import type NutritionCheckin from '@/database/models/NutritionCheckin';
 import { NutritionCheckinService } from '@/database/services/NutritionCheckinService';
 
 export interface UseNutritionCheckinsParams {
-  /** Nutrition goal id to load check-ins for. When null/undefined, no fetch. */
   nutritionGoalId: string | null | undefined;
   visible?: boolean;
 }
@@ -17,9 +16,6 @@ export interface UseNutritionCheckinsResult {
   refresh: () => Promise<void>;
 }
 
-/**
- * Hook for nutrition check-ins of a given goal. Reactive to DB changes.
- */
 export function useNutritionCheckins({
   nutritionGoalId,
   visible = true,
@@ -51,8 +47,6 @@ export function useNutritionCheckins({
       return;
     }
 
-    // Inline initial load so setState calls are inside a local async function,
-    // not directly in the effect body (avoids react-hooks/set-state-in-effect)
     const loadInitial = async () => {
       setIsLoading(true);
       try {

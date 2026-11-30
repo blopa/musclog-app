@@ -20,7 +20,6 @@ import {
 import { WorkoutLibrarySkeleton } from './WorkoutLibrarySkeleton';
 import { WorkoutPlanSection } from './WorkoutPlanSection';
 
-/** Archived workouts are listed flat: a plan lists what you would train next, not your history. */
 const FLAT_FILTERS = new Set(['archived']);
 
 interface WorkoutLibraryContentProps {
@@ -65,14 +64,6 @@ export function WorkoutLibraryContent({
   const hasSearchQuery = Boolean(searchQuery);
   const showPlanSections = !FLAT_FILTERS.has(activeFilter) && plans.length > 0;
 
-  /**
-   * One grouping pass feeds every layout below.
-   *
-   * When plan sections are off, `plans` is passed as empty and `unplanned` comes back as the whole
-   * filtered library — which is exactly the flat list. That is why there is no second filter here:
-   * a parallel "filteredTemplates" had to re-implement the type filter and the search matcher, and
-   * both copies had already drifted from the ones in `groupTemplatesByPlan`.
-   */
   const { sections, unplanned } = useMemo(
     () =>
       groupTemplatesByPlan(
@@ -89,7 +80,6 @@ export function WorkoutLibraryContent({
     [activeFilter, memberships, plans, searchQuery, showPlanSections, templates]
   );
 
-  /** Searching flattens the sections: a plan heading per result reads better than empty groups. */
   const searchResults = useMemo(
     () => [
       ...sections.flatMap((section) =>
@@ -119,9 +109,7 @@ export function WorkoutLibraryContent({
         title={t('errors.connectionTimeout.title')}
         description={t('errors.connectionTimeout.description')}
         buttonLabel={t('errors.connectionTimeout.tryAgain')}
-        onButtonPress={() => {
-          // Reactive hooks clear the error when their data source updates.
-        }}
+        onButtonPress={() => {}}
       />
     );
   }
@@ -142,7 +130,6 @@ export function WorkoutLibraryContent({
             onButtonPress={onClearSearch}
           />
         ) : (
-          // First use: the library is the screen, so Loggy stands where the icon would.
           <EmptyStateCard
             icon={Dumbbell}
             pose="lifting"
@@ -159,7 +146,6 @@ export function WorkoutLibraryContent({
     );
   }
 
-  // Flat list: no plans to group by, or searching (where a heading per result beats empty groups).
   if (!showPlanSections || hasSearchQuery) {
     return (
       <>
@@ -179,8 +165,6 @@ export function WorkoutLibraryContent({
                   exerciseCount={template.exerciseCount}
                   duration={template.duration}
                   icon={template.icon}
-                  // The Today card above the library is the screen's one primary action, so no
-                  // library card is drawn as a second, competing hero.
                   variant="standard"
                   onStart={() => onStartWorkout(template.id, plan?.id)}
                   onPress={() => onPreviewWorkout(template.id, plan?.id)}

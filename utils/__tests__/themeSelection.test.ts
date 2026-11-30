@@ -47,9 +47,6 @@ describe('named theme selection', () => {
     }
   });
 
-  // Seam visibility, ink contrast, legend separation and hue naming all live in
-  // `theme.audit.js`, which `npm run check-palette` prints and this asserts. One
-  // definition of the rules, so the report and the gate cannot drift.
   it('passes the palette audit on every named theme', () => {
     expect(auditThemes()).toEqual([]);
   });
@@ -62,8 +59,6 @@ describe('named theme selection', () => {
     ).toBeGreaterThanOrEqual(4.5);
   });
 
-  // These had zero consumers when a gradient cleanup landed — pinned
-  // so a future copy-paste doesn't quietly reintroduce an unused gradient.
   it('keeps the retired gradient tokens gone', () => {
     const retired = [
       'primary',

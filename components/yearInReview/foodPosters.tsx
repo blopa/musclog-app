@@ -25,7 +25,6 @@ import { monthNames } from '@/utils/yearInReview/monthNames';
 import { YEAR_MEAL_TYPES, type YearMealType } from '@/utils/yearInReview/types';
 import { monthlyLoggedDays } from '@/utils/yearInReview/yearCharts';
 
-/** Whole keys: the diary's own meal names, so the poster says what the diary says. */
 const MEAL_LABEL_KEYS: Record<YearMealType, string> = {
   breakfast: 'food.meals.breakfast',
   lunch: 'food.meals.lunch',
@@ -34,7 +33,6 @@ const MEAL_LABEL_KEYS: Record<YearMealType, string> = {
   other: 'food.meals.other',
 };
 
-/** The one-line joke under the winning meal. Statements about the meal, never about the person. */
 const MEAL_CAPTION_KEYS: Record<YearMealType, string> = {
   breakfast: 'yearInReview.favouriteMeal.captions.breakfast',
   lunch: 'yearInReview.favouriteMeal.captions.lunch',
@@ -49,9 +47,7 @@ const MACRO_LABEL_KEYS = {
   fat: 'yearInReview.macros.fat',
 } as const;
 
-/** The meal bars' column beside the mascot, as a share of the poster's width. */
 const MEAL_BARS_SHARE = 0.58;
-/** The protein comparison's column: wider, but short of the leaf on Loggy's head. */
 const PROTEIN_LINE_SHARE = 0.7;
 const MACRO_BARS_SHARE = 0.66;
 
@@ -87,7 +83,6 @@ export function FoodStreakPoster({ card, review, locale }: PosterCardProps<'food
         value={formatGroupedInteger(card.days)}
         caption={t('yearInReview.foodStreak.body', { count: card.days })}
       />
-      {/* The caption sits above the bars: below them it runs behind Loggy's head. */}
       <BodyText className="mt-4" fontSize={16}>
         {t('yearInReview.foodStreak.chart')}
       </BodyText>
@@ -117,7 +112,6 @@ export function FavouriteMealPoster({ card }: PosterCardProps<'favouriteMeal'>) 
         maxSize={72}
       />
       <View className="mt-3 gap-2" style={column}>
-        {/* A type never logged is no row: "Other, 0 days" is clutter, not a figure. */}
         {YEAR_MEAL_TYPES.filter((type) => card.counts[type] > 0).map((type) => (
           <YearShareBar
             key={type}
@@ -145,8 +139,6 @@ export function ProteinPoster({ card, units }: PosterCardProps<'protein'>) {
   const comparison = proteinComparison(card.proteinG);
   const breasts = chickenBreastsOf(card.proteinG);
 
-  // A `switch` of literal `t()` calls rather than a table of keys: each is a plural base key
-  // (`_one`, `_other`, ...) that `check-translations` only recognises inside a call.
   const comparisonText = (id: ProteinComparisonId, count: number): string => {
     const options = { count, n: formatInteger(count) };
     switch (id) {
@@ -167,7 +159,6 @@ export function ProteinPoster({ card, units }: PosterCardProps<'protein'>) {
         value={formatDecimal(display, massFractionDigits(display))}
         caption={t('yearInReview.protein.caption', { unit })}
       />
-      {/* The sum is the point, so say where it comes from: grams of protein, not of food. */}
       <BodyText className="mt-3">{t('yearInReview.protein.body')}</BodyText>
       {comparison ? (
         <BodyText className="mt-3" semibold style={column}>

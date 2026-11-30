@@ -47,8 +47,6 @@ import {
 } from '@/utils/repMarkerData';
 ('use client');
 
-// ── Main page ───────────────────────────────────────────────────────────────
-
 export default function RepMarkerPage() {
   const { t } = useTranslation(undefined, { keyPrefix: 'website.repMarker' });
 
@@ -67,8 +65,6 @@ export default function RepMarkerPage() {
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const startedAtMs = chartData?.startedAtMs ?? 0;
-
-  // ── File handlers ──────────────────────────────────────────────────────
 
   const handleVideoFile = (file: File) => {
     if (videoUrl) {
@@ -98,7 +94,6 @@ export default function RepMarkerPage() {
         setJsonData(parsed);
         setJsonName(file.name);
         setChartData(cd);
-        // Existing markers are stored as absolute wall-clock ms (Python format).
         setMarkers(
           parsed.repMarkers?.length
             ? [...parsed.repMarkers].sort((a, b) => a.startMs - b.startMs)
@@ -114,8 +109,6 @@ export default function RepMarkerPage() {
 
     reader.readAsText(file);
   };
-
-  // ── Marking actions ────────────────────────────────────────────────────
 
   const triggerMarkStart = useCallback(() => {
     const video = videoRef.current;
@@ -154,8 +147,6 @@ export default function RepMarkerPage() {
     setMarkState('idle');
   };
 
-  // ── Keyboard shortcuts ─────────────────────────────────────────────────
-
   useEffect(() => {
     if (phase !== 'editor') {
       return;
@@ -190,8 +181,6 @@ export default function RepMarkerPage() {
     return () => window.removeEventListener('keydown', handleKey);
   }, [phase, triggerMarkStart, triggerMarkEnd]);
 
-  // ── Download JSON (full original + repMarkers in absolute ms) ───────────
-
   const handleDownload = () => {
     if (!jsonData) {
       return;
@@ -210,15 +199,12 @@ export default function RepMarkerPage() {
     URL.revokeObjectURL(url);
   };
 
-  // ── Render ─────────────────────────────────────────────────────────────
-
   const markerCount = markers.length;
 
   return (
     <>
       <main className="relative min-h-screen overflow-hidden pb-20 pt-28">
         <div className="container relative z-10 mx-auto max-w-7xl px-4">
-          {/* Title */}
           <div className="mb-8 text-center">
             <h1 className="mb-3 text-4xl font-bold tracking-tight text-text-primary md:text-5xl">
               {t('title')}
@@ -231,7 +217,6 @@ export default function RepMarkerPage() {
             </p>
           </div>
 
-          {/* ── Upload phase ─────────────────────────────────────────────────── */}
           {phase === 'upload' ? (
             <div className="mx-auto max-w-2xl">
               <div className="grid gap-4 sm:grid-cols-2">
@@ -258,15 +243,11 @@ export default function RepMarkerPage() {
             </div>
           ) : null}
 
-          {/* ── Editor phase ─────────────────────────────────────────────────── */}
           {phase === 'editor' && chartData ? (
             <div className="flex flex-col gap-4">
-              {/* Top panels: video + two complementary charts */}
               <div className="grid gap-4 lg:grid-cols-2">
-                {/* Video player */}
                 <div
                   className="self-start overflow-hidden rounded-card border"
-                  // The letterbox behind the video stays dark in every palette.
                   style={{ backgroundColor: scrim(1), borderColor: CARD_BORDER }}
                 >
                   <video
@@ -283,9 +264,6 @@ export default function RepMarkerPage() {
                   </div>
                 </div>
 
-                {/* Charts: A = device orientation, B = raw acceleration. Both are
-                    drift-free, so reps show as clear oscillations; integrated
-                    position lives in chart B but is hidden by default. */}
                 <div className="flex flex-col gap-4">
                   <ChartPanel
                     title={t('chartOrientationTitle')}
@@ -312,7 +290,6 @@ export default function RepMarkerPage() {
                 </div>
               </div>
 
-              {/* Controls bar */}
               <div
                 className="flex flex-wrap items-center gap-2 rounded-card border px-5 py-4"
                 style={{ backgroundColor: CARD_BG, borderColor: CARD_BORDER }}
@@ -389,12 +366,10 @@ export default function RepMarkerPage() {
                 </div>
               </div>
 
-              {/* Keyboard hint */}
               <p className="text-center text-xs" style={{ color: MUTED }}>
                 {t('keyboardHint')}
               </p>
 
-              {/* Markers table */}
               <div
                 className="overflow-hidden rounded-card border"
                 style={{ backgroundColor: CARD_BG, borderColor: CARD_BORDER }}
@@ -493,7 +468,6 @@ export default function RepMarkerPage() {
                 )}
               </div>
 
-              {/* Re-upload links */}
               <div className="flex items-center justify-center gap-4">
                 <button
                   type="button"

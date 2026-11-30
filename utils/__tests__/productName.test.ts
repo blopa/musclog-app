@@ -55,7 +55,6 @@ describe('getProductName', () => {
     });
 
     it('never reads USDA’s description field for an OFF product', () => {
-      // `description` belongs to USDA; treating it as an OFF name would mislabel products.
       expectUnknown({ code: '1', description: 'Not a name' });
     });
   });

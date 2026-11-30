@@ -26,7 +26,6 @@ jest.mock('@/database/database-instance', () => ({
 
 const mockDatabase = database as jest.Mocked<typeof database>;
 
-/** A chainable query stub — `extend` returns itself so clause order is observable. */
 function stubQuery(rows: unknown[] = []) {
   const query: any = {
     extend: jest.fn(() => query),
@@ -35,7 +34,6 @@ function stubQuery(rows: unknown[] = []) {
   return query;
 }
 
-/** A stored message whose `update` and `prepareUpdate` apply the mutator to the record itself. */
 function stubMessage(overrides: Record<string, unknown> = {}) {
   const record: any = {
     id: 'msg-1',
@@ -217,7 +215,6 @@ describe('ChatService', () => {
 
       expect(mockDatabase.write).toHaveBeenCalledTimes(1);
       expect(messages.map((m) => typeof m.deletedAt)).toEqual(['number', 'number']);
-      // A single `now` for the whole clear keeps the batch consistent.
       expect(messages[0].deletedAt).toBe(messages[1].deletedAt);
     });
 
@@ -248,10 +245,6 @@ describe('ChatService', () => {
     };
     const legacy = new Set(["Hi, I'm Loggy, your AI coach."]);
 
-    /**
-     * Every context is counted first and read only when it holds exactly one message, so the stub
-     * answers a count and a fetch from the same rows.
-     */
     function mockContexts(byContext: Record<string, unknown[]>) {
       const contextOf = (clauses: { field: string; condition: unknown }[]) =>
         String(clauses.find((clause) => clause.field === 'context')?.condition);
@@ -300,7 +293,6 @@ describe('ChatService', () => {
 
       expect(collectionQuery).toHaveBeenCalledTimes(3);
       expect(queries.map((query) => query.fetchCount.mock.calls.length)).toEqual([1, 1, 1]);
-      // Real history is counted, never loaded.
       expect(queries.map((query) => query.fetch.mock.calls.length)).toEqual([1, 0, 0]);
     });
 

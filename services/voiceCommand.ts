@@ -37,21 +37,13 @@ import type {
   VoiceRejection,
 } from '@/utils/voiceCommand/types';
 
-/** `offered`: the tools the request offered, which the person can pick from to say what they meant. */
 export type VoiceCommandOutcome =
   | { kind: 'action'; action: VoiceAction; offered: VoiceActionTool[] }
   | { kind: 'rejected'; reason: VoiceRejection; offered: VoiceActionTool[] }
-  /** No AI provider can answer. */
   | { kind: 'unavailable' };
 
 const OPERATION = 'voiceCommand';
 
-/**
- * Asks the model which of the offered commands the sentence is and reads its answer: the commands,
- * or null for an answer that cannot be read. No custom prompts, memories or persona on either path:
- * they must not change which action runs. `chosen` is the tool the person picked after a first try
- * failed: the request offers only that tool, and its answer is always read as that tool.
- */
 async function requestCommands(
   config: CoachAIConfig,
   transcript: string,
@@ -63,9 +55,6 @@ async function requestCommands(
 
   const { nativeToolCalls, nativeVoiceModel } = providerPolicyFor(config);
   if (nativeToolCalls) {
-    // The model's own format: what this model is given first (example turns or an instruction), then
-    // the sentence as a plain user turn (it is a turn of a conversation, not text spliced into a
-    // prompt, so nothing is escaped).
     const reply = await requestNativeToolCall(config, {
       operation: OPERATION,
       messages: [
@@ -73,7 +62,6 @@ async function requestCommands(
         { role: 'user', content: prepareChatText(transcript) },
       ],
       tools: buildNativeVoiceTools(offered, chosen, nativeVoiceModel),
-      // The transcript is what the person said: it stays out of the debug dump.
       redactDump: true,
     });
 
@@ -98,18 +86,6 @@ async function requestCommands(
   return chosen ? read(null) : null;
 }
 
-/**
- * Works out what a spoken sentence asks the app to do, among the tools the person chose (those this
- * phone can run, cut to what the model in use can choose between). It only decides: nothing is
- * written, and the model's answer is relative words that code resolves against `now`. At most one
- * model request. Throws on a provider failure (typed errors as they are, a spent allowance with its
- * message) and `AiCancelledError` on a cancel. With `tool` (the person's pick) the answer is always
- * that tool's action.
- *
- * With the voice router (`ProviderPolicy.routesVoiceWithRouter`) the phone picks the tool first and
- * the model is asked only for that tool's details. The pick is checked like a model's first answer,
- * not like a person's: code may still refuse it.
- */
 export async function interpretVoiceCommand(
   transcript: string,
   {
@@ -135,17 +111,14 @@ export async function interpretVoiceCommand(
     const selection = parseVoiceToolSelection(stored);
     const userOffered = activeVoiceTools(selection, undefined, available);
     const route = routesVoiceWithRouter && !tool ? await routeVoiceSentence(transcript) : null;
-    // Reading the sentence cannot be interrupted; a cancel during it counts from here.
     if (signal?.aborted) {
       throw new AiCancelledError();
     }
 
-    // A model that has to choose is offered only as many tools as it can choose between.
     const offered =
       routesVoiceWithRouter && (route || tool)
         ? userOffered
         : activeVoiceTools(selection, maxVoiceTools, available);
-    // The camera or the model may have changed since the tool was picked.
     if (tool && !available(tool)) {
       return { kind: 'rejected', reason: 'cantDetermine', offered };
     }
@@ -158,9 +131,7 @@ export async function interpretVoiceCommand(
       return { kind: 'rejected', reason: 'cantDetermine', offered };
     }
 
-    // The tool is already decided when the person picked it, or the router did.
     const decided = tool ?? route?.label;
-    // A picked tool was offered a moment ago; it stays usable if the choice changed since.
     const usable = tool && !offered.includes(tool) ? [...offered, tool] : offered;
     const commands =
       decided && !hasVoiceToolSlots(decided)
@@ -190,7 +161,6 @@ export async function interpretVoiceCommand(
       : { kind: 'rejected', reason: resolution.reason, offered };
   } catch (error) {
     rethrowUserFacingAiError(error);
-    // Tags and context only: the transcript never leaves with a report.
     reportAiError(error, 'voiceCommand.interpret');
 
     if (isAiCreditsError(error)) {

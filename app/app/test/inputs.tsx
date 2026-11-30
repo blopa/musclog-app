@@ -89,7 +89,6 @@ export default function InputsTestScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-bg-primary" edges={['top']}>
-      {/* Header */}
       <View className="flex-row items-center justify-between bg-bg-primary/90 px-4 pb-2 pt-4">
         <Pressable className="h-12 w-12 shrink-0 items-center justify-center rounded-full active:bg-ink/10">
           <ArrowLeft size={theme.iconSize.xl} color={theme.colors.text.primary} />
@@ -104,7 +103,6 @@ export default function InputsTestScreen() {
         showsVerticalScrollIndicator={false}
         bottomOffset={16}
       >
-        {/* Title Section */}
         <View className="px-6 pb-2 pt-6">
           <Text
             className="font-bold leading-tight text-text-primary"

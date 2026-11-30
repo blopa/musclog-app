@@ -23,7 +23,6 @@ export const CARE_TOPIC_LABEL_KEYS: Record<CareTopic, string> = {
   pregnancy_loss: 'cycle.complete.education.pregnancy_loss',
 };
 
-/** Educational destinations, not an automated diagnosis or urgency classification. */
 export function careTopics(log: CycleDayLogDto | undefined, stage: CycleLifeStage): CareTopic[] {
   const topics = new Set<CareTopic>(['pms']);
   if (

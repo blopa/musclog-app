@@ -1,9 +1,5 @@
 import type { MuscleSlug } from '@/utils/muscleGroupMapping';
 
-/**
- * Whole translation keys, one per body-map slug. Callers never build a key from a slug, so the
- * translation checker sees every key and a new slug fails the build until it is named here.
- */
 export const MUSCLE_LABEL_KEYS = {
   abs: 'muscleLoad.muscles.abs',
   adductors: 'muscleLoad.muscles.adductors',

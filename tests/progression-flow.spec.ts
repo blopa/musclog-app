@@ -60,8 +60,6 @@ test('logs, switches views, restores timer and drafts, undoes targets, reviews i
   await expect(weights.nth(1)).toHaveValue('60');
   await expect(weights.nth(2)).toHaveValue('60');
   await page.goto(`${app}/weekly-review`);
-  // The fixture has activity in the reviewed week and nobody has dismissed the one-time welcome
-  // sheet, so it opens over the review and intercepts every tap until it is closed.
   const gotIt = page.getByRole('button', { name: copy.weeklyReview.welcome.cta, exact: true });
   await expect(gotIt).toBeVisible();
   await gotIt.click();
@@ -77,9 +75,6 @@ test('logs, switches views, restores timer and drafts, undoes targets, reviews i
   await expect(
     page.getByRole('button', { name: copy.weeklyReview.applyTomorrow, exact: true })
   ).toBeEnabled();
-  // The fixture finished a workout in the reviewed week, so training asks for a decision. Keep
-  // progressing is the one that leaves the rest of this run's session untouched (a repeat or a
-  // lighter week would rewrite the numbers the steps below check).
   const decision = page.getByTestId('review-training-decision');
   await expect(decision).toBeVisible();
   await decision
@@ -96,7 +91,6 @@ test('logs, switches views, restores timer and drafts, undoes targets, reviews i
   await expect(page.getByTestId('review-nutrition')).toContainText(copy.weeklyReview.applied);
   for (const path of ['', '/workout/workouts', '/nutrition/food']) {
     await page.goto(`${app}${path}`);
-    // Food's entry lives in the summary card's menu once the review card is not due.
     if (
       path === '/nutrition/food' &&
       !(await page.getByTestId('weekly-review-entry').isVisible())

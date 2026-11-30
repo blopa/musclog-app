@@ -1,5 +1,3 @@
-// Thin client for the Premium Worker identity routes (services/premium-worker/src/routes).
-// Pure: fetch is injected. A caller that logs a body passes it through `redactTokens` first.
 import { parseWorkerError } from './workerError';
 
 export type FetchLike = (
@@ -7,7 +5,6 @@ export type FetchLike = (
   init?: { method?: string; headers?: Record<string, string>; body?: string }
 ) => Promise<{ status: number; ok: boolean; json(): Promise<unknown> }>;
 
-/** How long an identity-route call may take before it counts as a dropped connection. */
 export const HOSTED_REQUEST_TIMEOUT_MS = 20_000;
 
 export type HostedResult = {
@@ -19,7 +16,6 @@ export type HostedResult = {
 
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 
-/** Unpadded base64url. */
 export function toBase64Url(bytes: Uint8Array): string {
   let out = '';
 
@@ -46,7 +42,6 @@ function isTokenKey(key: string): boolean {
   return key === 'token' || key.endsWith('_token');
 }
 
-/** Copy of `value` with every token string replaced by its length and 8-char prefix. */
 export function redactTokens(value: unknown): unknown {
   if (Array.isArray(value)) {
     return value.map(redactTokens);

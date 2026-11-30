@@ -9,19 +9,9 @@ import { useWeeklyReviewStatus } from '@/hooks/useWeeklyReviewStatus';
 
 type WeeklyReviewCardProps = {
   compact?: boolean;
-  /**
-   * Home's form: a card only while a week is waiting (or half done), otherwise a single
-   * line that still names the next review. A permanent card on Home repeated, every day, what the
-   * line says.
-   */
   quietUntilReady?: boolean;
 };
 
-/**
- * The way into Weekly Review from Home, Workouts and Food. It says which week is waiting and
- * whether it is done, so the review is something the user sees rather than a screen they have to
- * remember exists.
- */
 export function WeeklyReviewCard({
   compact = false,
   quietUntilReady = false,
@@ -80,10 +70,6 @@ export function WeeklyReviewCard({
     );
   }
 
-  // A review that is waiting is deliberately loud: accent border, tinted fill, solid icon chip and
-  // solid status badge. It is a once-a-week call to action, and the accent frame is what makes it
-  // read as "something is due" rather than another row. A deslop pass flattened it once and the
-  // owner asked for it back, so deslopGuards.test.ts pins it. Do not strip it again.
   return (
     <Pressable
       accessibilityRole="button"
@@ -104,8 +90,6 @@ export function WeeklyReviewCard({
         <Text className={`font-semibold text-text-primary ${compact ? 'text-sm' : 'text-base'}`}>
           {t('weeklyReview.title')}
         </Text>
-        {/* Status as its own badge on the second line: beside the title it ran into it, and in
-            compact mode the week it refers to was not shown at all. */}
         <View className="flex-row flex-wrap items-center" style={{ gap: 6 }}>
           <View
             className={`flex-row items-center rounded-tag px-2 py-0.5 ${ready ? 'bg-accent-primary' : 'bg-bg-tint'}`}

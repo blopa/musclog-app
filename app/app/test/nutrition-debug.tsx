@@ -28,7 +28,6 @@ const MEAL_TABS: { id: MealType; label: string }[] = [
   { id: 'other', label: 'Other' },
 ];
 
-/** Whole calendar days from `start` to `end` inclusive (both normalized to local midnight). */
 function inclusiveDayCount(start: Date, end: Date): number {
   const startMs = localCalendarDayDate(start).getTime();
   const endMs = localCalendarDayDate(end).getTime();
@@ -39,11 +38,6 @@ function inclusiveDayCount(start: Date, end: Date): number {
   return Math.round((endMs - startMs) / 86_400_000) + 1;
 }
 
-/**
- * Resolve a picked search result to a persisted `foods` row id. Local results already point at a
- * real row; external ones (OFF / USDA) carry only per-100g macros, so we materialize a lightweight
- * custom food from them. Fidelity of micros is intentionally not preserved — this is a debug seeder.
- */
 async function resolveFoodId(food: UnifiedFoodResult): Promise<string> {
   if (food.source === 'local') {
     return food.id;
@@ -103,7 +97,6 @@ function BulkTrackFoodModal({ visible, food, onClose, onTracked }: BulkTrackModa
       const cursor = localCalendarDayDate(startDate);
       const lastMs = localCalendarDayDate(endDate).getTime();
       while (cursor.getTime() <= lastMs) {
-        // `nutrition_logs.date` is a consumed datetime; stamp the chosen day with "now".
         const consumedAt = withCurrentTimeOnDay(localCalendarDayDate(cursor));
         await NutritionService.logFood(foodId, consumedAt, mealType, weight);
         count += 1;
@@ -142,7 +135,6 @@ function BulkTrackFoodModal({ visible, food, onClose, onTracked }: BulkTrackModa
       }
     >
       <View className="gap-6 p-4">
-        {/* Picked food summary */}
         <GenericCard variant="flat">
           <View className="flex-row items-center gap-3 p-4">
             <View className="h-10 w-10 items-center justify-center rounded-control bg-bg-card">
@@ -161,7 +153,6 @@ function BulkTrackFoodModal({ visible, food, onClose, onTracked }: BulkTrackModa
           </View>
         </GenericCard>
 
-        {/* Date range */}
         <View className="gap-3">
           <DatePickerInput
             label="Start date"
@@ -187,7 +178,6 @@ function BulkTrackFoodModal({ visible, food, onClose, onTracked }: BulkTrackModa
           ) : null}
         </View>
 
-        {/* Meal type */}
         <View>
           <Text className="mb-3 text-xs font-semibold uppercase tracking-wider text-text-secondary">
             Meal
@@ -201,7 +191,6 @@ function BulkTrackFoodModal({ visible, food, onClose, onTracked }: BulkTrackModa
           />
         </View>
 
-        {/* Weight */}
         <TextInput
           label="Weight (g)"
           value={weightText}
@@ -220,7 +209,6 @@ function BulkTrackFoodModal({ visible, food, onClose, onTracked }: BulkTrackModa
           onDateSelect={(date) => {
             const day = localCalendarDayDate(date);
             setStartDate(day);
-            // Keep the range valid: pull the end forward if it now precedes the start.
             setEndDate((prev) => (prev.getTime() < day.getTime() ? day : prev));
             setIsStartPickerVisible(false);
           }}
@@ -313,7 +301,6 @@ export default function NutritionDebugScreen() {
           visible={isBulkTrackVisible}
           food={pickedFood}
           onClose={() => {
-            // Cancel: drop the picked food and fall back to the still-open search modal.
             setIsBulkTrackVisible(false);
             setPickedFood(null);
           }}

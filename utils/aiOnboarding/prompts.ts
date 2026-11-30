@@ -14,22 +14,12 @@ import {
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
 import { TRAINING_DAYS_OPTIONS } from '@/utils/onboardingTraining';
 
-/**
- * The system prompt for the in-app setup chat. It lives with the onboarding code, not in
- * `utils/prompts.ts`, on purpose: that file appends the person's custom AI prompts and memories,
- * which can contain personal details that must not ride along with a setup conversation. This
- * prompt has no parameter for stored profile data either, so there is nothing to leak.
- */
-
 export type ChatPromptInput = {
   mode: 'onboarding' | 'profile';
   language: string;
-  /** Answers collected in this conversation so far (never the saved profile). */
   draft: OnboardingAnswersDraft;
-  /** Short wording for models with a small context window (on-device, local). */
   compact: boolean;
   today: Date;
-  /** Values the last reply put in the patch that were not accepted. */
   rejected?: FieldIssue[];
 };
 

@@ -74,13 +74,6 @@ export function inferBarcodeNutritionSource(
   return null;
 }
 
-/**
- * Resolves the concrete external source for a product on the **save** path, where a product must be
- * written under some source. Unlike {@link inferBarcodeNutritionSource} this never returns null: it
- * extends the inference with a product-shape fallback (USDA `fdcId`, explicit `source` tags) and
- * defaults to `'openfood'`. Single source of truth for source detection across the food-details
- * modals and {@link parseCoreMacrosFromAlternateSource}.
- */
 export function resolveExternalFoodSource(
   details: ProductDetailsQueryData | null | undefined,
   productFromSearch: BarcodeSearchProduct | null | undefined
@@ -103,14 +96,6 @@ export function resolveExternalFoodSource(
   return 'openfood';
 }
 
-/**
- * Quality badges for a product-details state, dispatched on its already-resolved source rather
- * than re-sniffing field shapes. USDA carries no quality data, so it resolves to undefined
- * instead of being read with another provider's field names.
- *
- * Pass the source from {@link inferBarcodeNutritionSource} (or {@link resolveExternalFoodSource})
- * — do not re-derive it at the call site.
- */
 export function getExternalProductDisplayQuality(
   source: BarcodeNutritionSource,
   details: ProductDetailsQueryData | null | undefined
@@ -174,7 +159,6 @@ export function parseServingSizeFromProduct(
   return undefined;
 }
 
-/** Per-100g nutrition extracted from an external product (core macros + the tracked micros). */
 export type ProductNutritionPer100g = {
   calories: number;
   protein: number;
@@ -190,8 +174,6 @@ export type ProductNutritionPer100g = {
   zinc: number;
 };
 
-// Deliberately distinct from openFoodFactsMapper's EMPTY_OPEN_FOOD_FACTS_NUTRITION: this shape
-// (ProductNutritionPer100g) is the cross-source product shape and omits `salt`. Do not "dedupe" them.
 export const EMPTY_PRODUCT_NUTRITION: ProductNutritionPer100g = {
   calories: 0,
   protein: 0,
@@ -267,16 +249,10 @@ function parseUSDANutritionPer100g(product: USDAFood): ProductNutritionPer100g {
 }
 
 function parseOFFNutritionPer100g(product: OpenFoodFactsNutritionProduct): ProductNutritionPer100g {
-  // The OFF parser's shape is ProductNutritionPer100g plus `salt`; drop the extra `salt` field so
-  // the result matches the (salt-less) cross-source product shape.
   const { salt, ...nutrition } = parseOpenFoodFactsNutritionPer100g(product).nutrition;
   return nutrition;
 }
 
-/**
- * Parses source-less nutriment blobs that are already in the app's food convention.
- * Used for synthetic AI-label products, not external catalog ingestion.
- */
 export function parsePlainNutrimentsNutritionPer100g(
   product: OpenFoodFactsNutritionProduct
 ): ProductNutritionPer100g | null {
@@ -307,11 +283,6 @@ export function parsePlainNutrimentsNutritionPer100g(
   };
 }
 
-/**
- * Canonical per-source → per-100g nutrition extraction for external catalog products
- * (musclog / USDA / Open Food Facts). Single source of truth shared by the food-details modals
- * and {@link parseCoreMacrosFromAlternateSource}.
- */
 export function parseProductNutritionPer100g(
   source: ExternalFoodProductSource,
   product: OpenFoodFactsNutritionProduct | USDAFood | MusclogProduct
@@ -327,7 +298,6 @@ export function parseProductNutritionPer100g(
   return parseOFFNutritionPer100g(product as OpenFoodFactsNutritionProduct);
 }
 
-/** Picks the tracked micros out of a parsed nutrition object, skipping non-finite / zero trace values. */
 export function microsFromNutrition(n: Partial<ProductNutritionPer100g>): MicrosData {
   const out: MicrosData = {};
   if (typeof n.sugar === 'number' && Number.isFinite(n.sugar)) {
@@ -381,7 +351,6 @@ export function parseCoreMacrosFromAlternateSource(state: ProductDetailsQueryDat
   return { calories, protein, carbs, fat, fiber };
 }
 
-/** True when all of the core macros (calories, protein, carbs, fat, fiber) are effectively zero. */
 export function areCoreMacrosEffectivelyZero(data: {
   calories?: unknown;
   protein?: unknown;

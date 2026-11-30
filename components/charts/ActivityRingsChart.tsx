@@ -6,38 +6,26 @@ import Svg, { Circle } from 'react-native-svg';
 import { useTheme } from '@/hooks/useTheme';
 
 export type ActivityRingConfig = {
-  /** Progress 0–1 (e.g. 0.8 for 80%) */
   progress: number;
-  /** Stroke color (e.g. '#00FFA2') */
   color: string;
-  /** Legend label (e.g. 'Move') */
   label: string;
-  /** Legend value (e.g. '80%') */
   value: string;
 };
 
 export type ActivityRingsChartProps = {
-  /** Card title (e.g. 'Daily Goals') */
   title?: string;
-  /** Card subtitle (e.g. 'Activity Rings') */
   subtitle?: string;
-  /** Up to 3 rings, outer to inner (default: Move 80%, Steps 65%, Rest 45%) */
   rings?: ActivityRingConfig[];
-  /** Center value (e.g. '82') */
   centerValue?: string;
-  /** Center label (e.g. 'Score') */
   centerLabel?: string;
-  /** Size of the rings container in px (default: 224) */
   size?: number;
-  /** Border color for track (default: theme border) */
   trackColor?: string;
-  /** Stroke width in viewBox units (default: 8) */
   strokeWidth?: number;
   className?: string;
 };
 
 const VIEWBOX_SIZE = 100;
-const RADII = [40, 30, 20]; // outer to inner
+const RADII = [40, 30, 20];
 
 export function ActivityRingsChart({
   title,

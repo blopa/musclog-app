@@ -126,15 +126,11 @@ export function AppBoot() {
       waitForDbReady().then(() =>
         healthDataSyncService
           .syncFromHealthPlatform({ lookbackDays: 7, trigger: 'background' })
-          // .catch((err) => captureBootException(err, 'HealthDataSync.bootSync'))
-          // purposely error silently since the user choose to not allow it.
           .catch(() => undefined)
       ),
-      // Before the daily insights, so a reply the app was closed on is settled first.
       waitForDbReady()
         .then(() => recoverInterruptedCoachReply())
         .catch((err) => captureBootException(err, 'recoverInterruptedCoachReply'))
-        // Before the daily insights too, so nothing is sent for someone under 18.
         .then(() => enforceCloudAiAge())
         .catch((err) => captureBootException(err, 'enforceCloudAiAge'))
         .then(() => configureDailyTasks())
@@ -148,8 +144,6 @@ export function AppBoot() {
       return;
     }
 
-    // A supporter purchase that never got a result (pending approval, the app closed during it) is
-    // looked at again on start and on every return. With nothing pending this only reads storage.
     const check = () => {
       checkPendingSupporter().catch((err) => captureBootException(err, 'checkPendingSupporter'));
     };
@@ -259,8 +253,6 @@ export function AppBoot() {
         focusManager.setFocused(status === 'active');
       }
 
-      // Reminders are one-offs laid out over the next days, so each foreground tops the window up
-      // (and applies a pause or quiet hours that changed since).
       if (status === 'active' && Platform.OS !== 'web') {
         void waitForDbReady()
           .then(() => refreshAllNotifications())

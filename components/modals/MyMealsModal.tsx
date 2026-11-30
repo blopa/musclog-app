@@ -47,7 +47,6 @@ import { FullScreenModal } from './FullScreenModal';
 import { OpticalReceiveModal } from './OpticalReceiveModal';
 import { ShareOpticalSendModal } from './ShareOpticalSendModal';
 
-// Type for transformed meal data that matches MealItemCard props
 type MealCardData = {
   id: string;
   title: string;
@@ -61,11 +60,6 @@ type MealCardData = {
   image: any;
 };
 
-/**
- * A derived meal tag. The `id` is the stable identity filters and translations key off;
- * `label` is display-only. Filtering on the label would compare an English filter id
- * against a translated string and silently match nothing outside `en-US`.
- */
 type MealTag = { id: MealTagId; label: string };
 
 type MealTagId = 'breakfast' | 'dinner' | 'high-protein' | 'keto' | 'lunch' | 'vegetarian';
@@ -90,12 +84,10 @@ const deriveTags = (
     ids.push('high-protein');
   }
 
-  // Keto friendly (low carbs)
   if (nutrients.carbs < 20) {
     ids.push('keto');
   }
 
-  // Check for vegetarian keywords
   const fullText = `${name} ${description || ''}`.toLowerCase();
   if (
     fullText.includes('vegetarian') ||
@@ -104,7 +96,6 @@ const deriveTags = (
     ids.push('vegetarian');
   }
 
-  // Infer meal type from name
   const lowerName = name.toLowerCase();
   if (
     lowerName.includes('breakfast') ||
@@ -124,7 +115,6 @@ const deriveTags = (
 type MyMealsModalProps = {
   visible: boolean;
   onClose: () => void;
-  /** Pre-selected meal type to use when logging a meal. */
   initialMealType?: MealType;
 };
 
@@ -190,7 +180,6 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
 
   useKeepScreenAwake('my-meals-ai-generation', visible && isGeneratingMealAI);
 
-  // Load only 10 meals initially with pagination
   const { meals, isLoading, isLoadingMore, hasMore, loadMore, refresh } = useMeals({
     mode: 'list',
     initialLimit: 10,
@@ -198,14 +187,12 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
     getAll: false,
     sortBy: 'name',
     sortOrder: 'asc',
-    visible, // avoid loading while modal is hidden
+    visible,
   }) as UseMealsResultBasic;
 
-  // State to store transformed meal data with nutrients
   const [mealCardsData, setMealCardsData] = useState<MealCardData[]>([]);
   const [isTransforming, setIsTransforming] = useState(false);
 
-  // Map to store meal objects by ID for quick lookup
   const mealsMap = useMemo(() => {
     const map = new Map<string, Meal>();
     meals.forEach((meal) => {
@@ -214,7 +201,6 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
     return map;
   }, [meals]);
 
-  // Transform meals to card data format
   useEffect(() => {
     const transformMeals = async () => {
       if (meals.length === 0) {
@@ -264,11 +250,9 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
     transformMeals();
   }, [meals, t, formatRoundedDecimal]);
 
-  // Filter meals based on active filter and search query
   const filteredMeals = useMemo(() => {
     let filtered = mealCardsData;
 
-    // Apply search filter
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase().trim();
       filtered = filtered.filter((meal) => {
@@ -279,7 +263,6 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
       });
     }
 
-    // Apply category filter
     if (activeFilter !== 'all') {
       filtered = filtered.filter((meal) => meal.tags.some((tag) => tag.id === activeFilter));
     }
@@ -287,10 +270,9 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
     return filtered;
   }, [mealCardsData, activeFilter, searchQuery]);
 
-  // Handlers for AddMealModal options
   const handleCreateMeal = () => {
     setAddMealModalVisible(false);
-    setTimeout(() => setCreateMealModalVisible(true), 300); // Wait for modal close animation
+    setTimeout(() => setCreateMealModalVisible(true), 300);
   };
 
   const handleDynamicMealCreator = () => {
@@ -340,21 +322,15 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
           return;
         }
 
-        // Merge all ingredients across returned meal types into one meal template.
-        // Normalize first: for ingredients matched to foundation foods (foodId present),
-        // the LLM returns 0 macros and expects us to look up the real values from the DB.
         const allIngredients = result.meals.flatMap((m) => m.ingredients);
         const normalized = await NutritionService.normalizeAiMealIngredients(allIngredients);
 
         const foodItems = await Promise.all(
           normalized.map(async (ingredient) => {
-            // normalizeAiMealIngredients strips the foodId of any ingredient whose food is
-            // missing or deleted, so a remaining foodId always points at a live food.
             if (ingredient.foodId) {
               return { foodId: ingredient.foodId, amount: ingredient.grams };
             }
 
-            // aiIngredientMacrosPer100g normalizes carbs from the LLM's net convention to total.
             const macros = aiIngredientMacrosPer100g(ingredient);
             const food = await FoodService.createCustomFood(ingredient.name, {
               calories: roundToDecimalPlaces(macros.calories),
@@ -379,7 +355,6 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
         await refresh();
         showSnackbar('success', t('meals.generateAI.successMessage'));
       } catch (error) {
-        // A rejected key, a timeout or a spent allowance says what to fix; anything else is ours.
         reportAiError(error, 'MyMealsModal.handleGenerateMealAIWithContext');
         showSnackbar('error', describeAiError(error, t) ?? t('meals.generateAI.errorMessage'));
       } finally {
@@ -493,7 +468,6 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
     }
   };
 
-  // just clean up state here, do not log again.
   const handleLogMeal = useCallback(
     async (_data: { meal: string; date: Date }) => {
       await refresh();
@@ -565,9 +539,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
       }
     >
       <View className="flex-1 bg-bg-primary">
-        {/* Header */}
         <View className="px-4 pb-4 pt-6">
-          {/* Search Input */}
           <TextInput
             label=""
             value={searchQuery}
@@ -578,7 +550,6 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
           />
         </View>
 
-        {/* Filter Tabs */}
         <View className="mb-6">
           <FilterTabs
             tabs={FILTER_TABS}
@@ -588,7 +559,6 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
           />
         </View>
 
-        {/* Meal List */}
         <FlatList
           className="flex-1"
           data={showLoading ? EMPTY_MEALS : filteredMeals}
@@ -641,14 +611,12 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
             ) : (
               <View className="items-center pt-4">
                 {isLoadingMore ? <ActivityIndicator color={theme.colors.accent.primary} /> : null}
-                {/* Bottom spacing for FAB and TabBar */}
                 <View style={{ height: theme.size['120'] }} />
               </View>
             )
           }
         />
 
-        {/* AddMealModal */}
         {addMealModalVisible ? (
           <AddMealModal
             visible={addMealModalVisible}
@@ -660,7 +628,6 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
             isAiEnabled={isAiConfigured}
           />
         ) : null}
-        {/* AI Meal Generation Context Modal */}
         {generateMealContextVisible ? (
           <AINutritionTrackingContextModal
             visible={generateMealContextVisible}
@@ -672,7 +639,6 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
             applyLabel={t('meals.generateAI.applyLabel')}
           />
         ) : null}
-        {/* Dynamic Meal Creator */}
         {dynamicMealCreatorVisible ? (
           <DynamicMealCreatorModal
             visible={dynamicMealCreatorVisible}
@@ -684,7 +650,6 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
             }}
           />
         ) : null}
-        {/* CreateMealModal (create or edit) */}
         {createMealModalVisible || !!editMealId ? (
           <CreateMealModal
             visible={createMealModalVisible || !!editMealId}
@@ -698,7 +663,6 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
             }}
           />
         ) : null}
-        {/* Meal Options Menu */}
         {menuMealId ? (
           <BottomPopUpMenu
             visible={!!menuMealId}
@@ -765,7 +729,6 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
             visible={importVisible}
           />
         ) : null}
-        {/* FoodDetailsModal for Meal */}
         {logMealModalVisible && selectedMealForLogging ? (
           <FoodMealTrackingDetailsModal
             visible={logMealModalVisible}
@@ -780,7 +743,6 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
             initialMealType={initialMealType}
           />
         ) : null}
-        {/* Delete Confirmation Modal */}
         <ConfirmationModal
           visible={!!deleteMealId}
           onClose={() => setDeleteMealId(null)}

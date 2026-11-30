@@ -1,24 +1,3 @@
-/**
- * The web receiving path's decoder.
- *
- * THE TEST THAT MATTERS is the round trip: a frame produced by the REAL sender pipeline
- * (`encodeQrAlphanumericFixed` → `rasterizeQr`), rendered the way a camera would actually see it,
- * must come back out of the decoder byte-identical. That is the whole web transfer in miniature
- * minus the camera, and it is what proves the decoder can read OUR presets rather than "some QR
- * code" — the presets are pinned to versions and filled to capacity, which is not what a QR
- * library's own test corpus looks like.
- *
- * `cameraFrame` is deliberately not a clean render. A pixel-perfect integer-scaled bitmap is the
- * one input every decoder handles, so testing on one proves nothing about a phone screen held in
- * front of a webcam. It area-samples at a fractional scale (a real sensor integrates over the
- * pixel, so module edges land grey), blurs, adds deterministic noise, sits the code off-centre in
- * a darker room, and never fills the frame.
- *
- * That harness is also the evidence behind the decoder choice recorded in `webQrDecode.ts`: on
- * these same 18 frames `@zxing/library` (pure JS) read 5, taking 10–280 ms, while zxing-cpp via
- * wasm read 18 in 2–12 ms.
- */
-
 import { readFileSync } from 'node:fs';
 
 import { BASE44_ALPHABET } from '@/utils/optical/base44';
@@ -38,7 +17,6 @@ import {
   supportsNativeBarcodeDetector,
 } from '@/utils/optical/webQrDecode';
 
-/** Deterministic base44-alphabet filler of an exact character length. */
 function fillerText(chars: number): string {
   let out = '';
   for (let index = 0; index < chars; index++) {
@@ -61,8 +39,6 @@ function cameraFrame(
   const originX = (width - codePx) / 2 + 11;
   const originY = (height - codePx) / 2 - 7;
 
-  // Area sampling: each output pixel integrates over its own footprint, so a module edge that
-  // falls mid-pixel comes out grey rather than snapping to one side.
   const luminance = new Float64Array(width * height);
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
@@ -121,9 +97,6 @@ function senderRaster(presetId: string): { raster: QrRaster; text: string } {
 
 beforeAll(async () => {
   resetOpticalWasmReader();
-  // In the browser the binary is fetched from our own origin (`public/zxing_reader.wasm`, put
-  // there by `scripts/sync-web-wasm.js`). Node has no fetch target, so hand the loader the bytes
-  // — this is the same file the web build serves.
   const binary = readFileSync(require.resolve('zxing-wasm/reader/zxing_reader.wasm'));
   await loadOpticalWasmReader({
     wasmBinary: binary.buffer.slice(binary.byteOffset, binary.byteOffset + binary.byteLength),
@@ -131,8 +104,6 @@ beforeAll(async () => {
 });
 
 describe('decodeQrFromRgba', () => {
-  // The default density, the middle of the ladder, and the densest preset the manual override can
-  // reach — at both a phone-webcam resolution and a laptop one.
   const presets = ['tiny', 'standard', 'max'];
   // 640×480 is what Android's code scanner analyses at (see `presets.ts`); 1280×720 stands in for
   // a laptop webcam. Rendering the frame costs far more here than decoding it, so the resolutions
@@ -197,8 +168,6 @@ describe('createOpticalWebQrDecoder', () => {
 
     expect(decoder.kind).toBe('native');
     await expect(decoder.decode({} as CanvasImageSource, readFrame)).resolves.toBe('FRAME');
-    // The native path reads the video element directly; asking for pixels would mean a full-frame
-    // copy per frame for nothing.
     expect(readFrame).not.toHaveBeenCalled();
   });
 

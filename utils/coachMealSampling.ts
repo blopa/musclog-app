@@ -22,11 +22,6 @@ import type { MealImage } from './mealImages';
 import type { MealObservation } from './mealObservation';
 import { providerPolicyFor } from './providerPolicy';
 
-/**
- * The numbers of an ingredient that kept a food id are that food's own, at the grams the readings
- * agreed on. The averaging takes medians over every reading, including readings that estimated the
- * same food instead of matching it, so the matched foods are read from the database again.
- */
 async function withFoodNumbers(response: TrackMealResponse): Promise<TrackMealResponse> {
   const meals = await Promise.all(
     response.meals.map(async (meal) => ({
@@ -38,16 +33,8 @@ async function withFoodNumbers(response: TrackMealResponse): Promise<TrackMealRe
   return { ...response, meals };
 }
 
-/** One answered sample: the look it read (-1 for none) and whether it needed the plausibility recheck. */
 type Sample = { answer: TrackMealResponse; look: number; rechecked: boolean };
 
-/**
- * The meal estimate of High and Tokenmaxxing. Samples of the verified path (Tokenmaxxing runs
- * several and code keeps what most of them agree on), then rounds of review: the model, shown the
- * estimate beside the description or photo, names what is missing or off, code applies it and
- * estimates what was added, and the result replaces the estimate only when it has no more
- * implausible figures than before. Medium is one sample and no review: the verified path itself.
- */
 export async function trackMealThinking(
   config: CoachAIConfig,
   level: ThinkingLevel,
@@ -56,14 +43,11 @@ export async function trackMealThinking(
   onProgress?: MealEstimateProgressListener
 ): Promise<TrackMealResponse | null> {
   const pipeline = THINKING_PIPELINE[level];
-  // A small model invents detail when asked to describe, so it has no first look.
   const mealLooks = providerPolicyFor(config).skipsMealFirstLook ? null : pipeline.mealLooks;
   const perLook = mealLooks?.samplesPerLook ?? 1;
   const looks: MealObservation[] = [];
   const samples: Sample[] = [];
 
-  // Each first look is its own request, so a mistake in one never reaches every sample. A look that
-  // fails or reads as nothing is left out: an extra request can only help, never fail the estimate.
   const takeLooks = (count: number) =>
     bestEffort(
       'coachAI.observeMeal',
@@ -81,9 +65,6 @@ export async function trackMealThinking(
       (): MealObservation[] => []
     );
 
-  // `count` verified samples; sample `i` reads look `floor(i / perLook)` of `stageLooks` (none: the
-  // plain estimate). `runSamples` leaves failed samples out. Only the first sample reports its
-  // steps: several at once would interleave their lines.
   const takeStage = async (stageLooks: MealObservation[], firstLook: number, count: number) => {
     const answered = await runSamples(
       config,
@@ -115,11 +96,6 @@ export async function trackMealThinking(
     return answered;
   };
 
-  // Looks come in stages. A level that exits early takes ONE look and the samples that read it first;
-  // when they agree and nothing flags doubt (the look lists nothing uncertain, no sample needed the
-  // plausibility recheck) the estimate is stable and the remaining looks are never made. Anything
-  // else (an unsettled stage, a look that failed or read as nothing, samples that all failed) goes
-  // on to the remaining looks and their samples.
   const stages = mealLooks
     ? (pipeline.earlyExit ? [1, mealLooks.looks - 1] : [mealLooks.looks]).filter((n) => n > 0)
     : [];
@@ -150,7 +126,6 @@ export async function trackMealThinking(
   }
 
   if (samples.length === 0) {
-    // No look read anything (or the level has none): the plain estimate, as at every level.
     await takeStage([], 0, pipeline.samples);
   }
 

@@ -1,17 +1,3 @@
-/**
- * Builds a `meal` share out of what the user actually logged — the diary's Breakfast/Lunch/Dinner
- * section — rather than out of a saved recipe.
- *
- * There is deliberately no `loggedMeal` share kind. A logged meal and a saved meal describe the
- * same thing (a named set of foods with amounts), so this synthesizes the `meals` row the receiver
- * would have had and reuses `MEAL_SHARE_SPEC` end to end: the same envelope, the same preview, the
- * same dedupe, and no new branch on the receiving phone. The receiver saves it into My Meals.
- *
- * A nutrition log and a `meal_foods` row read `amount` + `portion_id` identically — servings for a
- * per-serving food, `amount × portion.gramWeight` grams with a portion, plain grams without one —
- * so the amounts transfer as-is rather than being flattened to grams.
- */
-
 import type Food from '@/database/models/Food';
 import type FoodFoodPortion from '@/database/models/FoodFoodPortion';
 import type FoodPortion from '@/database/models/FoodPortion';
@@ -35,15 +21,9 @@ import {
   shareSenderPayload,
 } from './shareRecords';
 
-/**
- * The envelope-local id of the meal that never existed on this phone. Ids are namespaced per table
- * and remapped by `planShareImport`, so a fixed string is safe — and keeps the payload byte-stable
- * for a given diary, which a random id would not.
- */
 const SYNTHETIC_MEAL_ID = 'logged-meal';
 
 export interface BuildLoggedMealShareOptions {
-  /** What the receiver will see this meal called — the sender's meal-section label. */
   name: string;
 }
 
@@ -64,11 +44,6 @@ async function relatedFood(log: NutritionLog): Promise<Food | undefined> {
   }
 }
 
-/**
- * The log's portion, but only when it can travel: a portion owned by a meal (or by some other food)
- * has no owner in this envelope to point at, and carrying it would fail the import on a foreign key
- * that cannot resolve.
- */
 async function carriablePortion(log: NutritionLog, food: Food): Promise<FoodPortion | undefined> {
   if (!log.portionId) {
     return undefined;
@@ -90,8 +65,6 @@ async function carriablePortion(log: NutritionLog, food: Food): Promise<FoodPort
 async function resolveIngredient(log: NutritionLog): Promise<LoggedIngredient | undefined> {
   const food = await relatedFood(log);
   if (!food) {
-    // A log whose food was deleted carries only an encrypted snapshot, which is not a food row the
-    // receiver could save. Skipping it is the same call the saved-meal builder makes.
     return undefined;
   }
 
@@ -99,9 +72,7 @@ async function resolveIngredient(log: NutritionLog): Promise<LoggedIngredient | 
   const nutrients = await log.getNutrients();
   const amount = portion
     ? log.amount
-    : // Without a portion the amount has to already mean what a portion-less row means: servings
-      // for a per-serving food, grams for everything else.
-      food.resolvedNutritionBasis === 'per_serving'
+    : food.resolvedNutritionBasis === 'per_serving'
       ? log.amount
       : await log.getGramWeight();
 
@@ -143,8 +114,6 @@ export async function buildLoggedMealShareEnvelope(
     is_ai_generated: false,
     is_favorite: false,
     name: options.name,
-    // The receiver's own defaults for a hand-made meal (`MealService.createMeal`): the whole thing
-    // is one recipe of one serving.
     nutrition_basis: 'per_recipe',
     recipe_servings_count: 1,
     updated_at: now,
@@ -196,8 +165,6 @@ export async function buildLoggedMealShareEnvelope(
         food_portions: [...portions.values()].map(shareRow),
         foods: [...foods.values()].map((food) => {
           const row = shareRow(food);
-          // A logged meal has no photo of its own, and its ingredients' photos are not what the
-          // user asked to send.
           applyCarriedFoodImage(row, false);
           return row;
         }),
@@ -216,7 +183,6 @@ export async function buildLoggedMealShareEnvelope(
         totals,
       },
     },
-    // There is no photo to offer, so the send screen never shows the toggle for this kind.
     photo: 'none',
   };
 }

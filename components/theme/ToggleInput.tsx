@@ -21,11 +21,8 @@ type TogglableSettingsProps = {
   header?: ReactNode;
 };
 
-/** The room a switch takes beside the text on either platform (Android 52, iOS 51), gap excluded. */
 const SWITCH_WIDTH = 52;
-/** The leading icon tile when it has not been measured yet (`theme.size['10']`). */
 const DEFAULT_ICON_WIDTH = 40;
-/** The smallest the row's text is drawn when even the whole row cannot hold its longest word. */
 const MIN_TEXT_SIZE = 12;
 
 function ToggleRow({ item }: { item: ToggleItem }) {
@@ -36,9 +33,6 @@ function ToggleRow({ item }: { item: ToggleItem }) {
   const gap = theme.spacing.gap.sm;
   const rowPadding = theme.spacing.padding.md;
 
-  // A long word (Dutch "Supplementherinneringen", Russian "редактирование") must never be broken.
-  // In order: the switch drops under the text so the text gets the whole row, the icon gives its
-  // room away (always while cramped), and only then does the type shrink a little.
   const { showIcon, stackSwitch, fontSize } = layoutToggleRow(
     item.subtitle ? [item.label, item.subtitle] : [item.label],
     insetWidth(rowWidth, rowPadding),
@@ -64,7 +58,6 @@ function ToggleRow({ item }: { item: ToggleItem }) {
             flexDirection: stackSwitch ? 'column' : 'row',
             alignItems: stackSwitch ? 'stretch' : 'center',
             justifyContent: 'space-between',
-            // A gap, so a wrapped description never runs under the switch's own box.
             gap,
             padding: rowPadding,
             backgroundColor: pressed ? theme.colors.background.tint : undefined,
@@ -116,7 +109,6 @@ function ToggleRow({ item }: { item: ToggleItem }) {
               value={item.value}
               onValueChange={item.onValueChange}
               trackColor={{
-                // The hairline grey, not the tinted surface: that one is invisible on a card.
                 false: theme.colors.background.hairline,
                 true: theme.colors.accent.primary,
               }}

@@ -16,11 +16,6 @@ import { appExerciseId, buildExerciseCloudUrl } from '@/utils/exerciseImage';
 
 import { MuscleService } from './MuscleService';
 
-/**
- * The fields the catalogue owns on an exercise row — the single definition of the
- * catalogue-entry-to-database projection, used to create a row, to detect drift on an
- * existing one, and to repair it. Adding a catalogue-owned column is one edit here.
- */
 interface CatalogueExerciseFields {
   muscleGroup: MuscleGroup;
   equipmentType: EquipmentType;
@@ -30,11 +25,6 @@ interface CatalogueExerciseFields {
   imageUrl: string;
 }
 
-/**
- * `searchText` is derived from the catalogue entry AND the user's aliases, so it is reconciled
- * beside the catalogue fields but is deliberately not one of them: `exerciseMatchesCatalogue`
- * (and so `isComplete`, which gates retiring the legacy catalogue) must not care about it.
- */
 type CatalogueExerciseChanges = Partial<CatalogueExerciseFields> & { searchText?: string };
 
 function catalogueExerciseFields(entry: ExerciseCatalogueEntry): CatalogueExerciseFields {
@@ -61,10 +51,6 @@ async function fetchExerciseMuscles(exerciseIds: string[]): Promise<ExerciseMusc
   return fetchByIds<ExerciseMuscle>('exercise_muscles', 'exercise_id', exerciseIds);
 }
 
-/**
- * The link set an entry should have, keyed by muscle id. A target muscle is `secondary` only when
- * the catalogue names it solely as a secondary muscle; anything else is `primary`.
- */
 function desiredLinks(
   entry: ExerciseCatalogueEntry,
   muscleNameToId: ReadonlyMap<string, string>
@@ -152,11 +138,6 @@ interface CatalogueDatabaseState {
   linksByExerciseId: Map<string, ExerciseMuscle[]>;
 }
 
-/**
- * Loads every row `sync` and `isComplete` reason about. Both need the same two independent
- * queries, so they run together; callers filter soft-deleted links themselves, because
- * `sync` has to see them (to destroy them) and `isComplete` must not count them.
- */
 async function loadCatalogueDatabaseState(catalogueIds: string[]): Promise<CatalogueDatabaseState> {
   const [allExercises, links] = await Promise.all([
     database.get<Exercise>('exercises').query().fetch(),
@@ -198,7 +179,6 @@ async function activeMuscleIdsByName(): Promise<Map<string, string>> {
   return new Map(muscles.map((muscle) => [muscle.name, muscle.id]));
 }
 
-/** Owns the exact database projection of the bundled exercise catalogue. */
 export class AppExerciseCatalogueService {
   static async sync(
     seededMuscleNameToId?: Map<string, string>
@@ -334,7 +314,6 @@ export class AppExerciseCatalogueService {
     return report;
   }
 
-  /** May be called inside an existing writer; it never opens a write action itself. */
   static async isComplete(): Promise<boolean> {
     const catalogue = getExerciseCatalogue();
     const catalogueIds = catalogue.map(({ exerciseSlug }) => appExerciseId(exerciseSlug));

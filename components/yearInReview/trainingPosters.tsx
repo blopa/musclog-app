@@ -31,7 +31,6 @@ import {
   yearWeekStrip,
 } from '@/utils/yearInReview/yearCharts';
 
-/** Whole keys, so the bucket names are visible to the translation check. */
 const BUCKET_KEYS: Record<TrainingTimeBucket, string> = {
   morning: 'yearInReview.trainingTime.buckets.morning',
   afternoon: 'yearInReview.trainingTime.buckets.afternoon',
@@ -42,14 +41,8 @@ const BUCKET_KEYS: Record<TrainingTimeBucket, string> = {
 const BUCKET_ORDER: TrainingTimeBucket[] = ['morning', 'afternoon', 'evening', 'night'];
 
 const SECONDS_PER_HOUR = 3600;
-/** The calendar page's title and figure, at design scale. */
 const CALENDAR_HEADER_HEIGHT = 112;
-/** The colour key under the calendar, at design scale. */
 const CALENDAR_LEGEND_HEIGHT = 32;
-/**
- * The calendar's three marks. They sit on the paper ground, where teal, coral and ink all read,
- * and stay distinct from the empty track.
- */
 const CALENDAR_MARK_COLORS = {
   workout: LOGGY_PALETTE.teal,
   food: LOGGY_PALETTE.coral,

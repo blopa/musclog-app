@@ -1,7 +1,3 @@
-/**
- * Reads the body weight a spoken sentence names, so a voice command is checked against what was
- * actually said rather than what the model wrote. Pure: no React Native, no database.
- */
 import { foldSpoken } from '@/utils/textTokens';
 import { toAsciiDigits } from '@/utils/voiceCommand/spokenNumbers';
 import type { VoiceWeightUnit } from '@/utils/voiceCommand/types';
@@ -9,24 +5,12 @@ import { parseImportNumber } from '@/utils/workoutImport/parseNumber';
 
 export type SpokenWeight = { value: number; unit: VoiceWeightUnit | null };
 
-/** Words that name kilograms, matched by prefix so "kilos" and "kilogramos" both count. */
 const KG_PREFIXES = ['kg', 'kilo', 'quilo', 'chilo', 'chili', 'кг', 'кило'];
 
-/** Words that name pounds, matched by prefix. */
 const LB_PREFIXES = ['lb', 'pound', 'libr', 'libbr', 'livre', 'funt', 'фунт'];
 
-/**
- * Kilometres start with "kilo" too, so these prefixes are never a unit. Turkish "kilom" (my weight)
- * shares the spelling, and the sentence is then read as having no unit rather than as kilograms.
- */
 const NOT_A_UNIT_PREFIXES = ['kilom', 'quilom'];
 
-/**
- * German "Pfund" and Dutch "pond" are deliberately not listed: colloquially they mean 500 g, not a
- * pound, so a weight said that way is read with no unit.
- */
-
-/** Words about weighing oneself, accents folded, matched by prefix. */
 const WEIGHING_PREFIXES = [
   'weigh',
   'peso',
@@ -45,25 +29,20 @@ const WEIGHING_PREFIXES = [
   'вешу',
 ];
 
-/** A run of digits with an optional decimal part, either separator. */
 const NUMBER_PATTERN = /\d+(?:[.,]\d+)?/g;
 
-/** A clock time such as 8:30, which is not a weight. */
 const CLOCK_TIME_PATTERN = /\d{1,2}:\d{2}/g;
 
-/** A word: Latin with diacritics, or Cyrillic. Explicit ranges, since Hermes has no \p{L}. */
 const WORD_PATTERN = /[a-zÀ-ɏЀ-ӿ]+/g;
 
 type Figure = { value: number; start: number; end: number };
 type Word = { text: string; start: number; end: number };
 
-/** ASCII digits, lowercase, and clock times removed (they are not weights). */
 function normalizeTranscript(transcript: string): string {
   const ascii = toAsciiDigits(transcript).toLowerCase();
   return ascii.replace(CLOCK_TIME_PATTERN, ' ');
 }
 
-/** Every number in the text, with its position. Cells that do not parse are skipped. */
 function figuresIn(text: string): Figure[] {
   const figures: Figure[] = [];
   for (const match of text.matchAll(NUMBER_PATTERN)) {
@@ -76,7 +55,6 @@ function figuresIn(text: string): Figure[] {
   return figures;
 }
 
-/** Every word in the text, in order, with its position. */
 function wordsIn(text: string): Word[] {
   return [...text.matchAll(WORD_PATTERN)].map((match) => ({
     text: match[0],
@@ -85,7 +63,6 @@ function wordsIn(text: string): Word[] {
   }));
 }
 
-/** The unit a single word names, or null when it names none. */
 function unitOf(word: string): VoiceWeightUnit | null {
   if (NOT_A_UNIT_PREFIXES.some((prefix) => word.startsWith(prefix))) {
     return null;
@@ -102,11 +79,6 @@ function unitOf(word: string): VoiceWeightUnit | null {
   return null;
 }
 
-/**
- * The weight and its unit as said, or null when there is no number or two different numbers (then
- * it is not known which one is the weight). The unit is the first word right after the number,
- * else the word right before it.
- */
 export function readSpokenWeight(transcript: string): SpokenWeight | null {
   const text = normalizeTranscript(transcript);
   const figures = figuresIn(text);
@@ -127,10 +99,6 @@ export function readSpokenWeight(transcript: string): SpokenWeight | null {
   return { value: first.value, unit };
 }
 
-/**
- * Whether the sentence is about a body weight: it names a unit next to the number or uses a word for
- * weighing. A lone number ("I'm 30") is an age or a count, not a weigh-in.
- */
 export function mentionsBodyWeight(transcript: string): boolean {
   if (readSpokenWeight(transcript)?.unit) {
     return true;

@@ -7,12 +7,9 @@ import type { HoldToTranscribeOutcome } from '@/hooks/useHoldToTranscribe';
 import type { VoiceFailure } from '@/utils/voiceInput';
 
 type VoiceTranscriptModalProps = {
-  /** What the last hold produced; the modal is open exactly while this is set. */
   outcome: HoldToTranscribeOutcome | null;
   onClose: () => void;
-  /** Android only: asks the system to download the speech model. */
   onDownloadLanguage: () => void;
-  /** Web only: accepts that the browser does the speech recognition. */
   onAllowBrowser: () => void;
 };
 
@@ -21,7 +18,6 @@ const FAILURE_COPY: Record<VoiceFailure, { titleKey: string; messageKey: string 
     titleKey: 'voiceInput.failure.permission.title',
     messageKey: 'voiceInput.failure.permission.message',
   },
-  // The message depends on the platform: see `failureMessageKey`.
   languageMissing: {
     titleKey: 'voiceInput.failure.languageMissing.title',
     messageKey: 'voiceInput.failure.languageMissing.messageIos',
@@ -44,7 +40,6 @@ const FAILURE_COPY: Record<VoiceFailure, { titleKey: string; messageKey: string 
   },
 };
 
-/** The failures whose phone wording (settings, downloads, offline) is wrong in a browser. */
 const WEB_FAILURE_COPY: Partial<Record<VoiceFailure, { titleKey: string; messageKey: string }>> = {
   permission: {
     titleKey: 'voiceInput.failure.permission.title',
@@ -74,10 +69,6 @@ function failureCopy(failure: VoiceFailure): { titleKey: string; messageKey: str
   return FAILURE_COPY[failure];
 }
 
-/**
- * The result of a voice hold: the transcript with an OK, or why there is none (with the one action
- * that can fix it). Rendered by `VoiceNavButton`, inside its own tree.
- */
 export function VoiceTranscriptModal({
   outcome,
   onClose,

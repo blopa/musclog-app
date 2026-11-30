@@ -36,8 +36,6 @@ export function Slider({
   const [containerWidth, setContainerWidth] = useState(0);
   const [displayValue, setDisplayValue] = useState(value);
 
-  // Sync display value when prop changes (e.g. external reset). Skip if already equal to avoid
-  // unnecessary setState and potential feedback loops with native slider's onValueChange.
   useEffect(() => {
     if (value !== displayValue) {
       const sync = () => {
@@ -50,15 +48,11 @@ export function Slider({
 
   const handleValueChange = (val: number) => {
     setDisplayValue(val);
-    // Only notify parent when value actually changed to avoid feedback loop:
-    // native slider can fire onValueChange when receiving new `value` prop, which would
-    // call setState in parent → re-render → effect syncs displayValue → loop.
     if (val !== value) {
       onChange(val);
     }
   };
 
-  // Math for gradient variant only
   const thumbRadius = theme.spacing.padding.md;
   const progress = (displayValue - min) / (max - min);
   const effectiveTrackWidth = Math.max(0, containerWidth - thumbRadius * 2);
@@ -69,7 +63,6 @@ export function Slider({
       className="h-10 w-full justify-center"
       onLayout={(e) => setContainerWidth(e.nativeEvent.layout.width)}
     >
-      {/* Custom background track (only for gradient variant) */}
       {variant === 'gradient' ? (
         <View
           className="absolute left-0.5 right-0.5 h-1.5 rounded-full"
@@ -77,7 +70,6 @@ export function Slider({
         />
       ) : null}
 
-      {/* Progress Fill (Custom mask for gradient only) */}
       {variant === 'gradient' && useGradient && containerWidth > 0 ? (
         <View
           className="absolute left-0.5 h-1.5 overflow-hidden rounded-full"

@@ -8,17 +8,12 @@ export type WhatsNewFlow = {
   pages: { key: string; version: string; blocks: WhatsNewBlock[] }[];
   releaseVersions: string[];
   truncated: boolean;
-  /**
-   * The newest release's own first page, when it has one whose condition holds; `null` keeps the
-   * generic intro. Only a release with pages in this tour can supply it.
-   */
   intro: WhatsNewIntroCopy | null;
 };
 type FlowInput = {
   releases: readonly WhatsNewRelease[];
   currentVersion: string;
   maxPages?: number;
-  /** Facts that gate conditional pages; omitted means none hold. */
   context?: WhatsNewContext;
 };
 
@@ -70,7 +65,6 @@ export function selectWhatsNewFlow({
     remaining -= selected.length;
     return selected;
   });
-  // `groups` is newest first here, so the first release with pages in the tour is the newest.
   const newestShown = eligible.find((_, index) => groups[index].length > 0);
   const intro = newestShown?.intro;
   const pages = groups.reverse().flat();
@@ -100,19 +94,10 @@ export function selectReplayFlow(input: FlowInput): WhatsNewFlow {
   return { pages: [], releaseVersions: [], truncated: false, intro: null };
 }
 
-/**
- * A tour of one page, from a release with no intro of its own, is shown as just that page: a first
- * page announcing a single other page says nothing. Its primary action is pinned in the footer.
- */
 export function isSinglePageTour(flow: WhatsNewFlow): boolean {
   return flow.pages.length === 1 && !flow.intro;
 }
 
-/**
- * The line that names a page in the intro's "what's in this tour" list: the first block that has a
- * heading of its own (an action block's label stands in for one). `null` when a page has none, in
- * which case the page simply is not listed.
- */
 export function pageHeadlineKey(page: WhatsNewFlow['pages'][number]): WhatsNewKey | null {
   for (const block of page.blocks) {
     const key = block.type === 'action' ? block.labelKey : block.titleKey;
@@ -124,10 +109,6 @@ export function pageHeadlineKey(page: WhatsNewFlow['pages'][number]): WhatsNewKe
   return null;
 }
 
-/**
- * Supporting copy for the same block that supplies the intro headline. Feature lists use
- * their item labels to explain broad headings like "Also new"; other blocks use their description.
- */
 export function pageHeadlineDetailKeys(page: WhatsNewFlow['pages'][number]): WhatsNewKey[] {
   for (const block of page.blocks) {
     const key = block.type === 'action' ? block.labelKey : block.titleKey;

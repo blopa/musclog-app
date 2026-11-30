@@ -86,18 +86,10 @@ import {
 import { type OnDeviceEngineChoice, parseOnDeviceEngineChoice } from '@/utils/onDeviceEngine';
 import { clampRestSeconds } from '@/utils/restTimer';
 
-/**
- * One setting stored as a string in the `settings` table: where it lives, what it is when nothing
- * is stored, and how it reads and writes. The ONE definition of a setting's default and parsing —
- * `SettingsService.get`/`set` and `SettingsContext` both go through it, where each used to spell
- * the default itself (so the service and the reactive context could disagree about it).
- */
 export type SettingDefinition<T> = {
   type: string;
   defaultValue: T;
-  /** Reads a stored value; must accept anything, since rows can come from a newer build or backup. */
   parse: (raw: string) => T;
-  /** Writes a value. May throw to refuse one that must never be stored. */
   serialize: (value: T) => string;
 };
 
@@ -115,7 +107,6 @@ const textSetting = (type: string): SettingDefinition<string> => ({
   serialize: (value) => value,
 });
 
-/** A closed set of string values whose parser already maps anything unknown to the default. */
 const choiceSetting = <T extends string>(
   type: string,
   parse: (raw: string) => T
@@ -127,31 +118,21 @@ const isWeekday = (value: number) => Number.isInteger(value) && value >= 0 && va
 export type WorkoutView = 'inline' | 'guided';
 
 export const SETTINGS = {
-  /** Raw stored model; read it through `resolveClaudeModel` (`utils/aiModels.ts`). */
   claudeModel: textSetting(CLAUDE_MODEL_SETTING_TYPE),
   enableClaude: booleanSetting(ENABLE_CLAUDE_SETTING_TYPE, true),
   useHostedAi: booleanSetting(USE_HOSTED_AI_SETTING_TYPE, false),
-  /**
-   * How hard the AI thinks (`utils/aiThinkingLevel.ts`). Kept under the key of the old "Use thinking
-   * mode" switch, whose `'true'` reads as `medium`; read it for a request through
-   * `effectiveThinkingLevel`, never raw.
-   */
   thinkingLevel: choiceSetting<ThinkingLevel>(USE_THINKING_MODE_SETTING_TYPE, parseThinkingLevel),
-  /** How much detail a photo keeps on its way to any AI provider; unknown values read as the default. */
   aiImageQuality: choiceSetting<AiImageTier>(AI_IMAGE_QUALITY_SETTING_TYPE, parseAiImageTier),
-  /** Which engine answers when on-device AI is on; resolve it with `resolveOnDeviceEngine`. */
   onDeviceEngine: choiceSetting<OnDeviceEngineChoice>(
     ON_DEVICE_ENGINE_SETTING_TYPE,
     parseOnDeviceEngineChoice
   ),
-  /** Which AI consents were given, which wording and when (`utils/aiConsent.ts`). */
   aiConsentRecords: {
     type: AI_CONSENT_RECORDS_SETTING_TYPE,
     defaultValue: {},
     parse: parseAiConsentRecords,
     serialize: (records) => JSON.stringify(records),
   } satisfies SettingDefinition<AiConsentRecords>,
-  /** Consent version for hosted AI (`utils/premium/premiumConsent.ts`); null until given. */
   premiumConsentVersion: {
     type: PREMIUM_CONSENT_VERSION_SETTING_TYPE,
     defaultValue: null,
@@ -200,7 +181,6 @@ export const SETTINGS = {
     parse: (raw) => clampRestSeconds(Number(raw)),
     serialize: (seconds) => String(clampRestSeconds(seconds)),
   } satisfies SettingDefinition<number>,
-  /** `null` when no gym is active; stored as an empty string. */
   activeGymId: {
     type: ACTIVE_GYM_ID_SETTING_TYPE,
     defaultValue: null,
@@ -209,7 +189,6 @@ export const SETTINGS = {
   } satisfies SettingDefinition<string | null>,
   showHomeSteps: booleanSetting(SHOW_HOME_STEPS_SETTING_TYPE, true),
   coachPersona: choiceSetting<CoachPersonaId>(COACH_PERSONA_SETTING_TYPE, parseCoachPersonaId),
-  /** The persona the user wrote; large (avatar), so read through `useCoachPersona`, not the context. */
   coachCustomPersona: {
     type: COACH_CUSTOM_PERSONA_SETTING_TYPE,
     defaultValue: parseCustomPersona(null),
@@ -221,7 +200,6 @@ export const SETTINGS = {
     HOME_HEATMAP_LAYOUT_SETTING_TYPE,
     parseHomeHeatmapLayout
   ),
-  /** Display unit for energy; values are always stored and computed in kcal. */
   energyUnit: choiceSetting<EnergyUnit>(ENERGY_UNIT_SETTING_TYPE, parseEnergyUnit),
   foodDiaryCompact: booleanSetting(FOOD_DIARY_COMPACT_SETTING_TYPE, false),
   animatedLoggy: booleanSetting(ANIMATED_LOGGY_SETTING_TYPE, true),
@@ -234,9 +212,7 @@ export const SETTINGS = {
     FOOD_DIARY_GROUPING_SETTING_TYPE,
     parseFoodDiaryGrouping
   ),
-  /** Raw list of chosen voice tools; read it through `parseVoiceToolSelection`. */
   voiceCommandTools: textSetting(VOICE_COMMAND_TOOLS_SETTING_TYPE),
-  /** What the bottom bar's centre button does; resolve it with `resolveNavCenterAction`. */
   navCenterAction: choiceSetting<NavCenterAction>(
     NAV_CENTER_ACTION_SETTING_TYPE,
     parseNavCenterAction
@@ -244,7 +220,6 @@ export const SETTINGS = {
   workoutView: choiceSetting<WorkoutView>(WORKOUT_VIEW_SETTING_TYPE, (raw) =>
     raw === 'inline' ? 'inline' : 'guided'
   ),
-  /** The weekday (0 = Sunday) a Weekly Review falls due. */
   reviewWeekday: {
     type: REVIEW_WEEKDAY_SETTING_TYPE,
     defaultValue: DEFAULT_REVIEW_WEEKDAY,
@@ -262,14 +237,12 @@ export const SETTINGS = {
   } satisfies SettingDefinition<number>,
   notificationsWeeklyReview: booleanSetting(NOTIFICATIONS_WEEKLY_REVIEW_SETTING_TYPE, false),
   weeklyReviewWelcomeSeen: booleanSetting(WEEKLY_REVIEW_WELCOME_SEEN_SETTING_TYPE, false),
-  /** Comeback mode's whole state; see `ComebackState`. Read through `useComebackState`, not the context. */
   comebackState: {
     type: COMEBACK_STATE_SETTING_TYPE,
     defaultValue: parseComebackState(null),
     parse: parseComebackState,
     serialize: serializeComebackState,
   } satisfies SettingDefinition<ComebackState>,
-  /** Null until the user dismisses this year's card; a stored year hides that year's card only. */
   yearReviewDismissedYear: {
     type: YEAR_REVIEW_DISMISSED_YEAR_SETTING_TYPE,
     defaultValue: null,
@@ -283,10 +256,8 @@ export const SETTINGS = {
 
 export type SettingName = keyof typeof SETTINGS;
 
-/** What a named setting reads to. */
 export type SettingValue<N extends SettingName> = ReturnType<(typeof SETTINGS)[N]['parse']>;
 
-/** The defaults of several settings at once, each under its `SETTINGS` name. */
 export function defaultSettings<N extends SettingName>(
   names: readonly N[]
 ): { [K in N]: SettingValue<K> } {
@@ -295,7 +266,6 @@ export function defaultSettings<N extends SettingName>(
   };
 }
 
-/** Several settings out of an already-loaded `type → value` map, each under its `SETTINGS` name. */
 export function readSettings<N extends SettingName>(
   map: ReadonlyMap<string, string>,
   names: readonly N[]
@@ -307,10 +277,8 @@ export function readSettings<N extends SettingName>(
   };
 }
 
-/** Reads a setting out of an already-loaded `type → value` map (the reactive context's view). */
 export function readSetting<T>(
   map: ReadonlyMap<string, string>,
-  // Reading needs no `serialize`, which is what keeps a union of definitions assignable here.
   setting: Pick<SettingDefinition<T>, 'type' | 'defaultValue' | 'parse'>
 ): T {
   const raw = map.get(setting.type);

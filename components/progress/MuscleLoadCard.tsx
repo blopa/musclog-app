@@ -21,7 +21,6 @@ import {
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnit } from '@/utils/units';
 
-/** Two figures side by side have to fit a padded card on a 390-wide phone. */
 const BODY_MAP_SCALE = 0.72;
 
 interface MuscleLoadCardProps {
@@ -30,17 +29,12 @@ interface MuscleLoadCardProps {
   isLoading: boolean;
 }
 
-/**
- * What was trained in the last week, drawn on the body map. Load, never readiness: the copy says
- * what was done, and nothing here rates a muscle.
- */
 export function MuscleLoadCard({ load, sets, isLoading }: MuscleLoadCardProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const dateFnsLocale = useDateFnsLocale();
   const { formatDecimal } = useFormatAppNumber();
   const { unitsFor } = useExerciseUserSettings();
-  // The time of the tap is kept with the muscle, so the list is read from state, not during render.
   const [selection, setSelection] = useState<{ slug: MuscleSlug; now: number } | null>(null);
   const selected = selection?.slug ?? null;
 

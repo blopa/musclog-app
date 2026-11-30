@@ -41,7 +41,6 @@ import ptPrograms from '@/lang/locales/pt-br/websitePrograms.json';
 import ruPrograms from '@/lang/locales/ru-ru/websitePrograms.json';
 import trPrograms from '@/lang/locales/tr-tr/websitePrograms.json';
 
-/** Every program in every language: the language is part of this page's own route. */
 export async function generateStaticParams(): Promise<{ locale: string; slug: string }[]> {
   return WEBSITE_LOCALES.flatMap(({ prefix }) =>
     PROGRAM_SLUGS.map((slug) => ({ locale: prefix, slug }))

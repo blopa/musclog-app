@@ -1,14 +1,3 @@
-/**
- * Progression rules a user attaches to an exercise of a workout: the method the numbers move by,
- * stored as data (`workout_template_exercises.progression_json`) instead of being the one algorithm
- * the app ships. An exercise with no rule keeps the automatic progression (`computeStartTarget`),
- * which is unchanged.
- *
- * A rule only ever reads PERFORMED reps and loads, never reps in reserve: RIR is optional, and a
- * performed set that was never rated carries a 0 placeholder that would read as "to failure". The
- * one exception is the percentage rule's estimated 1RM, where a rated RIR only makes the estimate
- * better and an unrated 0 costs nothing.
- */
 export const PROGRESSION_RULE_TYPES = [
   'double_progression',
   'linear',
@@ -18,14 +7,12 @@ export const PROGRESSION_RULE_TYPES = [
 
 export type ProgressionRuleType = (typeof PROGRESSION_RULE_TYPES)[number];
 
-/** Work in a rep range at one load; when every set reaches the top, add load and start again. */
 export type DoubleProgressionRule = {
   type: 'double_progression';
   repMin: number;
   repMax: number;
 };
 
-/** Fixed reps; add load after every session that got them all, deload after repeated misses. */
 export type LinearProgressionRule = {
   type: 'linear';
   reps: number;
@@ -33,7 +20,6 @@ export type LinearProgressionRule = {
   deloadPercent: number;
 };
 
-/** One heavy set progressed through a rep range, then back-off sets at a share of its load. */
 export type TopSetBackoffRule = {
   type: 'top_set_backoff';
   repMin: number;
@@ -42,13 +28,6 @@ export type TopSetBackoffRule = {
   backoffReps: number;
 };
 
-/**
- * Every working set at a share of a training max. The training max is carried from session to
- * session (see {@link resolveTrainingMax}): it goes up one load step after a session that got every
- * rep, and is cut by `resetPercent` after `failuresBeforeReset` sessions in a row that missed reps
- * at it (the 5/3/1 reset — without it a lifter who outgrew a training max was held there forever).
- * `trainingMaxKg` is where it starts; without one it is estimated from the last session.
- */
 export type PercentageRule = {
   type: 'percentage';
   reps: number;
@@ -59,7 +38,6 @@ export type PercentageRule = {
   trainingMaxKg?: number;
 };
 
-/** Set when the user restarts a rule's history: sessions run under an older reset are ignored. */
 export type ResetMarker = { resetAt?: number };
 
 export type ProgressionRule = (
@@ -73,16 +51,8 @@ type NumericField<R> = {
 
 export type FieldBounds = { min: number; max: number; step: number };
 
-/**
- * How many recent sessions a rule may look back over. The history read and the linear rule's
- * deload threshold share it, so the threshold can never ask for more sessions than are read.
- */
 export const PROGRESSION_HISTORY_SESSIONS = 5;
 
-/**
- * The one definition of every field's range, shared by the parser (an out-of-range value makes the
- * whole rule untrusted) and the editor (its steppers clamp to it), so they cannot disagree.
- */
 export const PROGRESSION_RULE_BOUNDS = {
   double_progression: {
     repMin: { min: 1, max: 50, step: 1 },
@@ -144,11 +114,6 @@ const isFiniteNumber = (value: unknown): value is number =>
 const inBounds = (value: unknown, bounds: FieldBounds): value is number =>
   isFiniteNumber(value) && value >= bounds.min && value <= bounds.max;
 
-/**
- * Fields added after rules were first stored. A rule saved before one existed carries no value for
- * it, which means "the default" — not an untrusted rule — so the parser fills it in instead of
- * dropping every rule written by an older build.
- */
 const FIELDS_ADDED_LATER: Partial<Record<ProgressionRuleType, Record<string, number>>> = {
   percentage: {
     failuresBeforeReset: DEFAULT_PROGRESSION_RULES.percentage.failuresBeforeReset,
@@ -156,11 +121,6 @@ const FIELDS_ADDED_LATER: Partial<Record<ProgressionRuleType, Record<string, num
   },
 };
 
-/**
- * Reduces an unknown value to a rule carrying only the fields its type declares, or null when it is
- * not a valid rule. A row can come from a newer build, a backup or a share: a rule that cannot be
- * trusted is dropped (the exercise falls back to the automatic progression) rather than run.
- */
 function toProgressionRule(value: unknown): ProgressionRule | null {
   if (!value || typeof value !== 'object') {
     return null;
@@ -181,7 +141,6 @@ function toProgressionRule(value: unknown): ProgressionRule | null {
   const addedLater = FIELDS_ADDED_LATER[type as ProgressionRuleType] ?? {};
   for (const [field, fieldBounds] of Object.entries(bounds)) {
     const fieldValue = candidate[field] ?? addedLater[field];
-    // The training max is the only optional field: absent means "estimate it".
     if (field === 'trainingMaxKg' && fieldValue == null) {
       continue;
     }
@@ -212,12 +171,10 @@ function parseJson(raw: string | null | undefined): unknown {
   }
 }
 
-/** The rule stored on a template or log exercise, or null for "automatic". */
 export function parseProgressionRule(raw: string | null | undefined): ProgressionRule | null {
   return toProgressionRule(parseJson(raw));
 }
 
-/** The column value for a rule; `undefined` (no rule) stores nothing. */
 export function serializeProgressionRule(
   rule: ProgressionRule | null | undefined
 ): string | undefined {
@@ -225,14 +182,8 @@ export function serializeProgressionRule(
   return normalized ? JSON.stringify(normalized) : undefined;
 }
 
-/**
- * What a session's copy of its rule remembers beyond the rule itself. Only the percentage rule has
- * any: the training max that session was loaded from. Lives on `workout_log_exercises`
- * (never on a template, where it would be overwritten by the next save of the workout).
- */
 export type ProgressionSessionState = { trainingMaxKg: number };
 
-/** A log exercise's column: the rule as it stood when the session started, plus its state. */
 export function serializeSessionProgression(
   rule: ProgressionRule,
   state: ProgressionSessionState | null

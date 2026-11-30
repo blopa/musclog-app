@@ -7,11 +7,7 @@ import ExerciseMuscle, { type MuscleRole } from '@/database/models/ExerciseMuscl
 import Muscle from '@/database/models/Muscle';
 import i18n from '@/lang/lang';
 
-// Canonical muscle catalogue — single source of truth for seeding.
-// displayNameKey must resolve via i18n.t(); all keys exist under exercises.muscleGroups.* in
-// every locale so no separate muscles.json file is needed.
 export const MUSCLE_SEED_DATA: { name: string; muscleGroup: string; displayNameKey: string }[] = [
-  // Chest
   {
     name: 'pectoralis_major',
     muscleGroup: 'chest',
@@ -22,7 +18,6 @@ export const MUSCLE_SEED_DATA: { name: string; muscleGroup: string; displayNameK
     muscleGroup: 'chest',
     displayNameKey: 'exercises.muscleGroups.serratus_anterior',
   },
-  // Back
   { name: 'lats', muscleGroup: 'back', displayNameKey: 'exercises.muscleGroups.lats' },
   { name: 'rhomboids', muscleGroup: 'back', displayNameKey: 'exercises.muscleGroups.rhomboids' },
   { name: 'traps', muscleGroup: 'back', displayNameKey: 'exercises.muscleGroups.traps' },
@@ -51,7 +46,6 @@ export const MUSCLE_SEED_DATA: { name: string; muscleGroup: string; displayNameK
     muscleGroup: 'back',
     displayNameKey: 'exercises.muscleGroups.quadratus_lumborum',
   },
-  // Shoulders
   {
     name: 'anterior_deltoid',
     muscleGroup: 'shoulders',
@@ -72,7 +66,6 @@ export const MUSCLE_SEED_DATA: { name: string; muscleGroup: string; displayNameK
     muscleGroup: 'shoulders',
     displayNameKey: 'exercises.muscleGroups.shoulders',
   },
-  // Arms
   { name: 'biceps', muscleGroup: 'arms', displayNameKey: 'exercises.muscleGroups.biceps' },
   {
     name: 'brachialis',
@@ -81,7 +74,6 @@ export const MUSCLE_SEED_DATA: { name: string; muscleGroup: string; displayNameK
   },
   { name: 'triceps', muscleGroup: 'arms', displayNameKey: 'exercises.muscleGroups.triceps' },
   { name: 'forearms', muscleGroup: 'arms', displayNameKey: 'exercises.muscleGroups.forearms' },
-  // Core
   {
     name: 'rectus_abdominis',
     muscleGroup: 'core',
@@ -102,7 +94,6 @@ export const MUSCLE_SEED_DATA: { name: string; muscleGroup: string; displayNameK
     muscleGroup: 'core',
     displayNameKey: 'exercises.muscleGroups.internal_obliques',
   },
-  // Legs
   {
     name: 'quadriceps',
     muscleGroup: 'legs',
@@ -143,9 +134,6 @@ export const MUSCLE_SEED_DATA: { name: string; muscleGroup: string; displayNameK
 ];
 
 export class MuscleService {
-  /**
-   * Get all muscles (non-deleted), sorted by muscle_group then name.
-   */
   static async getAllMuscles(): Promise<Muscle[]> {
     return database
       .get<Muscle>('muscles')
@@ -157,9 +145,6 @@ export class MuscleService {
       .fetch();
   }
 
-  /**
-   * Get all muscles for a given exercise, via exercise_muscles junction.
-   */
   static async getMusclesForExercise(exerciseId: string): Promise<Muscle[]> {
     const links = await database
       .get<ExerciseMuscle>('exercise_muscles')
@@ -177,10 +162,6 @@ export class MuscleService {
       .fetch();
   }
 
-  /**
-   * Get muscles for multiple exercises at once.
-   * Returns a map of exerciseId -> Muscle[].
-   */
   static async getMusclesForExercises(exerciseIds: string[]): Promise<Map<string, Muscle[]>> {
     if (exerciseIds.length === 0) {
       return new Map();
@@ -218,10 +199,6 @@ export class MuscleService {
     return result;
   }
 
-  /**
-   * Get all exercises targeting a specific muscle (by muscle name).
-   * Returns exercise IDs.
-   */
   static async getExerciseIdsForMuscle(muscleName: string): Promise<string[]> {
     const muscles = await database
       .get<Muscle>('muscles')
@@ -243,11 +220,6 @@ export class MuscleService {
     return [...new Set(links.map((l) => l.exerciseId))];
   }
 
-  /**
-   * Replace the full set of muscles linked to an exercise.
-   * Soft-deletes removed links and creates new ones in a single batch.
-   * Safe to call from any context — manages its own write block.
-   */
   static async setMusclesForExercise(
     exerciseId: string,
     muscleIds: string[],
@@ -291,11 +263,6 @@ export class MuscleService {
     });
   }
 
-  /**
-   * Seed the muscles table from MUSCLE_SEED_DATA.
-   * Returns a name→id map for all muscles (existing + newly created).
-   * Safe to call repeatedly — skips muscles that already exist.
-   */
   static async seedMuscles(): Promise<Map<string, string>> {
     const existing = await database
       .get<Muscle>('muscles')
@@ -309,7 +276,6 @@ export class MuscleService {
     if (missing.length > 0) {
       const now = Date.now();
 
-      // prepareCreate assigns IDs synchronously so we can populate the map before the batch runs
       const prepared = missing.map((data) => {
         const displayName = i18n.exists(data.displayNameKey)
           ? i18n.t(data.displayNameKey)
@@ -339,17 +305,6 @@ export class MuscleService {
     return existingByName;
   }
 
-  /**
-   * Backfills exercise_muscles for user exercises that currently have no muscle links.
-   * Bundled catalogue links are owned and exactly reconciled by
-   * `AppExerciseCatalogueService`; this fallback only preserves links for user exercises
-   * imported from older databases by matching their canonical English name.
-   * Safe to call repeatedly — exercises that already have links are skipped.
-   *
-   * @param muscleNameToId Optional pre-fetched map from seedMuscles(). When
-   *   provided, an extra seedMuscles() call is avoided (useful in the seeder
-   *   where the map is already in hand).
-   */
   static async backfillExerciseMuscles(muscleNameToId?: Map<string, string>): Promise<void> {
     const nameToTargetMuscles = new Map<string, string[]>(
       getExerciseCatalogue('en-US').map(({ name, targetMuscles }) => [
@@ -389,7 +344,6 @@ export class MuscleService {
 
     const now = Date.now();
 
-    // Collect all junction records up front so the write block is a single batch
     const junctionRecords = toProcess.flatMap((exercise) => {
       const muscles = nameToTargetMuscles.get((exercise.name ?? '').toLowerCase());
       if (!muscles?.length) {

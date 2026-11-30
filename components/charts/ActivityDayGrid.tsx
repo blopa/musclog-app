@@ -16,30 +16,15 @@ const MAX_CELL = 18;
 
 export type ActivityDayGridProps = {
   days: ActivityHeatmapDay[];
-  /** Last day shown. Defaults to today. */
   endDate?: Date;
-  /** Days drawn, ending on `endDate`. */
   dayCount: number;
-  /** Squares per row; the days wrap oldest to newest, left to right, top to bottom. */
   columns: number;
-  /** The day value that earns the darkest step. Defaults to the busiest day shown. */
   maxValue?: number;
-  /** Says what a day's number counts ("3 workouts"). */
   describeValue: (value: number) => string;
-  /** The header while no day is selected. */
   title: string;
   className?: string;
 };
 
-/**
- * The heatmap for a half-width card: the last `dayCount` days as a few short rows of squares, with
- * no weekday structure, so a month takes about three rows instead of the seven a calendar needs.
- * Squares are sized to the measured width and capped, so the grid never scrolls.
- *
- * Tapping a square (hovering, on web) reads out that day in the header, where the title was, so the
- * card never changes height. Levels come from `buildActivityStrip`, the same as the other forms.
- * All strings arrive translated; the date comes from `Intl`.
- */
 export function ActivityDayGrid({
   days,
   endDate,
@@ -81,8 +66,6 @@ export function ActivityDayGrid({
 
   const select = (iso: string) => {
     notifyChartActive(chartId);
-    // On touch a second tap on the same square clears it; on web it is the hover that selects, and
-    // the click that follows must not undo that.
     setSelectedIso((current) => (current === iso && Platform.OS !== 'web' ? null : iso));
   };
 
@@ -96,7 +79,6 @@ export function ActivityDayGrid({
 
   return (
     <View className={className}>
-      {/* A fixed-height header: the title gives way to the readout, so selecting never shifts the grid. */}
       <View className="mb-2 min-h-[20px] justify-center">
         <Text
           accessibilityRole="header"

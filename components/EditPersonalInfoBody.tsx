@@ -84,7 +84,6 @@ export function EditPersonalInfoBody({
 
   const currentDate = parseDobDisplayStringToPickerDate(dob);
 
-  // Handle date selection from picker
   const handleDateSelect = (date: Date) => {
     const answer = asBirthday(localCalendarDayDate(date));
     if (answer) {
@@ -92,7 +91,6 @@ export function EditPersonalInfoBody({
     }
   };
 
-  // Call onFormChange whenever form data changes
   useEffect(() => {
     if (onFormChange) {
       onFormChange({
@@ -115,7 +113,6 @@ export function EditPersonalInfoBody({
 
   return (
     <View className="flex-1 px-4 pt-2">
-      {/* Avatar Section */}
       <View className="py-6">
         <AvatarSelector
           selectedAvatar={avatarIcon}
@@ -130,7 +127,6 @@ export function EditPersonalInfoBody({
         />
       </View>
 
-      {/* Form Fields */}
       <View className="mt-2 gap-6">
         <TextInput
           label={t('editPersonalInfo.fullName')}
@@ -243,7 +239,6 @@ export function EditPersonalInfoBody({
         </View>
       ) : null}
 
-      {/* Date Picker Modal */}
       <DatePickerModal
         visible={isDatePickerVisible}
         onClose={() => setIsDatePickerVisible(false)}

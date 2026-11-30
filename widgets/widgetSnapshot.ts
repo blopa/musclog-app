@@ -16,11 +16,9 @@ export type WidgetPalette = {
   protein: string;
   carbs: string;
   fat: string;
-  /** The unfilled part of a progress ring or bar: `text` at low alpha, so it suits every palette. */
   track: string;
 };
 
-/** `stale` shows only `refreshMessage`: no values yet, or yesterday's after midnight. */
 export type NutritionWidgetState = 'ready' | 'stale';
 
 export type NutritionWidgetSnapshot = {
@@ -47,7 +45,6 @@ export type CameraWidgetSnapshot = {
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 const TRACK_OPACITY = 0x1f / 255;
 
-/** `color` at `opacity` as `#rrggbbaa`; a color that is not `#rrggbb` is returned unchanged. */
 export function widgetColorWithAlpha(color: string, opacity: number): string {
   if (!HEX_COLOR.test(color)) {
     return color;
@@ -119,7 +116,6 @@ export function buildNutritionWidgetSnapshot({
   palette: WidgetPalette;
   locale: string;
   translate: (key: string) => string;
-  /** The unit calories are SHOWN in; the inputs are always kilocalories. */
   energyUnit?: 'kcal' | 'kj';
 }): NutritionWidgetSnapshot {
   const carbs = digestibleCarbs(nutrients.carbs, nutrients.fiber);

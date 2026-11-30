@@ -65,7 +65,6 @@ describe('ConfirmationModal', () => {
     const scroller = screen.getByTestId('confirmation-modal-scroll');
 
     expect(scroller.textContent).toContain('A long consent message.');
-    // The title and the buttons must stay on screen while the message scrolls.
     expect(scroller.contains(screen.getByText('Dialog title'))).toBe(false);
     expect(scroller.contains(screen.getByText('Agree'))).toBe(false);
     expect(scroller.contains(screen.getByText('Not now'))).toBe(false);
@@ -77,7 +76,6 @@ describe('ConfirmationModal', () => {
     const scroller = screen.getByTestId('confirmation-modal-scroll');
     const cue = screen.getByTestId('scroll-cue');
 
-    // The cue is a sibling of the scroller (drawn over the scroll area), never over the buttons.
     expect(cue.parentElement).toBe(scroller.parentElement);
     expect(cue.contains(screen.getByText('Agree'))).toBe(false);
   });

@@ -22,8 +22,6 @@ function NutritionWidget(props: NutritionWidgetSnapshot, environment: WidgetEnvi
   const { palette } = props;
   const isMedium = environment.widgetFamily === 'systemMedium';
   const ringSize = isMedium ? 104 : 96;
-  // The gauge is drawn smaller than the ring box and scaled back up by the inverse, which keeps
-  // its stroke thin.
   const gaugeInset = 0.7;
 
   const dateLabel = (color: string) => (

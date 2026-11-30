@@ -65,9 +65,6 @@ describe('WorkoutTemplateRepository', () => {
     ]);
   });
 
-  // getAll is deliberately archive-agnostic: it backs surfaces that must still resolve a
-  // template the user has archived (e.g. an old workout log pointing at it). Adding an
-  // is_archived clause here would make those references dangle.
   it('getAll includes archived templates and only filters soft-deleted rows', () => {
     const { query } = stubTemplatesCollection();
 

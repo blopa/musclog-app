@@ -38,11 +38,6 @@ import { widgetEvents } from '@/utils/widgetEvents';
 
 import { DatabaseRepairService, retryAfterRepair } from './DatabaseRepairService';
 
-/**
- * The live (non-soft-deleted) foods for `foodIds`, keyed by id. Soft deletion is filtered
- * in SQL rather than after the fetch, so a caller can never forget the `deletedAt` check,
- * and the lookup is chunked so a large id list cannot blow SQLite's parameter limit.
- */
 function fetchLiveFoodsByIds(foodIds: readonly string[]): Promise<Map<string, Food>> {
   return fetchMapByIds<Food>('foods', 'id', foodIds, Q.where('deleted_at', Q.eq(null)));
 }
@@ -51,11 +46,6 @@ function triggerWidgetUpdate(): void {
   widgetEvents.emitNutritionWidgetUpdate();
 }
 
-/**
- * One completion path for user mutations: refresh local surfaces and mirror changed records.
- * The mirror is best effort and slow (permission checks, platform round trips), so it never
- * holds up the edit that triggered it; the exports serialize per log and never throw.
- */
 function publishNutritionChanges(
   label: string,
   {
@@ -73,23 +63,12 @@ function publishNutritionChanges(
   }
 }
 
-/**
- * The consumed datetime `log` lands on when it is re-anchored onto `targetDate` at the
- * time-of-day it was originally consumed. The source wall-clock time is read back through
- * the log's own offset so a DST change or a trip between the two days can't shift it into
- * a different hour.
- */
 function reanchoredOnDay(log: NutritionLog, targetDate: Date) {
   return consumedDateTimeFromDate(
     combineLocalDateAndTime(targetDate, wallClockDateInTimezone(log.date, log.timezone))
   );
 }
 
-/**
- * Helper function to retry database queries that fail during database reset.
- * WatermelonDB throws an error when queries are attempted during reset.
- * This function retries the query with exponential backoff.
- */
 async function retryOnResetError<T>(
   queryFn: () => Promise<T>,
   maxRetries: number = 3,
@@ -104,7 +83,6 @@ async function retryOnResetError<T>(
         message.includes('database is being reset') || message.includes('underlyingAdapter');
 
       if (isResetError && attempt < maxRetries - 1) {
-        // Exponential backoff: 100ms, 200ms, 400ms
         const delay = initialDelay * Math.pow(2, attempt);
         await new Promise((resolve) => setTimeout(resolve, delay));
         continue;
@@ -117,10 +95,6 @@ async function retryOnResetError<T>(
   throw new Error('Max retries exceeded');
 }
 
-/**
- * Scale every log in the meal proportionally so combined gram weight matches `newTotalGrams`.
- * Top-level export avoids rare cases where a class static is missing on the runtime object.
- */
 export async function scaleMealNutritionLogsToTotalGrams(
   entries: { log: NutritionLog; gramWeight: number }[],
   newTotalGrams: number
@@ -138,9 +112,6 @@ export async function scaleMealNutritionLogsToTotalGrams(
 
   const prepared = await Promise.all(
     entries.map(async ({ log, gramWeight }) => {
-      // A per-serving log has no gram weight (its amount is a serving count), so it adds
-      // nothing to the total — but it is still part of the meal and scales by the same
-      // ratio. Rewriting it through grams set its amount to 0.
       if (gramWeight <= 0) {
         return {
           log,
@@ -194,9 +165,6 @@ export async function scaleMealNutritionLogsToTotalGrams(
 }
 
 export class NutritionService {
-  /**
-   * Log food consumption. Stores a snapshot of the food's macros/micros per 100g at log time.
-   */
   static async logFood(
     foodId: string,
     date: Date,
@@ -278,7 +246,6 @@ export class NutritionService {
         });
       });
 
-      // Imported records already exist on the platform and must not be echoed back.
       publishNutritionChanges('NutritionService.logFood', {
         updated: externalId ? [] : [log],
       });
@@ -286,9 +253,6 @@ export class NutritionService {
       return log;
     } catch (error) {
       if (!repairAttempted) {
-        // logFood reads from `foods` and `food_food_portions` before writing to
-        // `nutrition_logs`, so corruption in either group can cause this to fail.
-        // Repair both in parallel and retry if either had effect.
         const [nutritionRepair, foodsRepair] = await Promise.all([
           DatabaseRepairService.repairIfNeeded(error, REPAIR_DESCRIPTORS.nutritionLogs),
           DatabaseRepairService.repairIfNeeded(error, REPAIR_DESCRIPTORS.foods),
@@ -317,9 +281,6 @@ export class NutritionService {
     }
   }
 
-  /**
-   * Get all nutrition logs for a specific date
-   */
   static async getNutritionLogsForDate(date: Date): Promise<NutritionLog[]> {
     return this.getNutritionLogsForDateInternal(date);
   }
@@ -354,10 +315,6 @@ export class NutritionService {
     }
   }
 
-  /**
-   * Get nutrition logs with pagination (for Manage Food Data modal).
-   * Ordered by date desc, then created_at desc. Most recent first.
-   */
   static async getNutritionLogsPaginated(limit: number, offset: number): Promise<NutritionLog[]> {
     let query = database
       .get<NutritionLog>('nutrition_logs')
@@ -378,7 +335,6 @@ export class NutritionService {
     return await query.fetch();
   }
 
-  /** The newest live log consumed at or before `maxDate`, or null. One indexed `take(1)` read. */
   static async getLatestLogOnOrBefore(maxDate: number): Promise<NutritionLog | null> {
     const [latest] = await database
       .get<NutritionLog>('nutrition_logs')
@@ -393,9 +349,6 @@ export class NutritionService {
     return latest ?? null;
   }
 
-  /**
-   * Get nutrition logs for a date range
-   */
   static async getNutritionLogsForDateRange(
     startDate: Date,
     endDate: Date
@@ -412,9 +365,6 @@ export class NutritionService {
     return range.filterRecords(raw);
   }
 
-  /**
-   * Get nutrition logs for a specific meal type on a date
-   */
   static async getNutritionLogsForMeal(date: Date, mealType: MealType): Promise<NutritionLog[]> {
     const range = dayKeyRangeForLocalDate(date);
 
@@ -430,9 +380,6 @@ export class NutritionService {
     return range.filterRecords(raw);
   }
 
-  /**
-   * Calculate total nutrients for a date
-   */
   static async getDailyNutrients(date: Date): Promise<{
     calories: number;
     protein: number;
@@ -490,7 +437,6 @@ export class NutritionService {
           totals.byMealType[mealType].fiber += nutrients.fiber;
           totals.byMealType[mealType].alcohol += nutrients.alcohol;
         } catch (error) {
-          // Skip individual log errors to prevent total failure
           console.error('Error calculating nutrients for log:', error);
           handleError(error, 'NutritionService.getDailyNutrients.logLoop');
           continue;
@@ -501,7 +447,6 @@ export class NutritionService {
     } catch (error) {
       console.error('Error getting daily nutrients:', error);
       handleError(error, 'NutritionService.getDailyNutrients');
-      // Return default values on error
       return {
         calories: 0,
         protein: 0,
@@ -520,9 +465,6 @@ export class NutritionService {
     }
   }
 
-  /**
-   * Calculate nutrients for a date range
-   */
   static async getRangeNutrients(
     startDate: Date,
     endDate: Date
@@ -532,11 +474,6 @@ export class NutritionService {
     carbs: number;
     fat: number;
     fiber: number;
-    /**
-     * Distinct logged-or-fasted days in the range (the averaging divisor). Only set when the
-     * fasting-day feature is on; `undefined` otherwise, so callers fall back to their own
-     * default day count (calendar span / lookback window).
-     */
     effectiveDayCount?: number;
     dailyAverages: { calories: number; protein: number; carbs: number; fat: number; fiber: number };
   }> {
@@ -557,10 +494,6 @@ export class NutritionService {
       totalFiber += nutrients.fiber;
     }
 
-    // Divisor: by default every calendar day in the range (empty days count as 0 kcal).
-    // With the fasting-day feature on, divide instead by the days that actually had food
-    // plus the days the user flagged as fasted, so forgotten-log days don't drag the
-    // average down while intentional fasts still count as a real 0-kcal day.
     let days = differenceInCalendarDays(endDate, startDate) + 1;
     let effectiveDayCount: number | undefined;
     const range = dayKeyRange(utcDayKeyFromLocalDate(startDate), utcDayKeyFromLocalDate(endDate));
@@ -587,9 +520,6 @@ export class NutritionService {
     };
   }
 
-  /**
-   * Update nutrition log
-   */
   static async updateNutritionLog(
     id: string,
     updates: {
@@ -639,9 +569,6 @@ export class NutritionService {
     return updatedLog;
   }
 
-  /**
-   * Delete nutrition log
-   */
   static async deleteNutritionLog(id: string): Promise<void> {
     return this.deleteNutritionLogInternal(id);
   }
@@ -671,9 +598,6 @@ export class NutritionService {
     }
   }
 
-  /**
-   * @see scaleMealNutritionLogsToTotalGrams
-   */
   static async scaleNutritionLogsProportionalToTotalGrams(
     entries: { log: NutritionLog; gramWeight: number }[],
     newTotalGrams: number
@@ -681,11 +605,6 @@ export class NutritionService {
     return scaleMealNutritionLogsToTotalGrams(entries, newTotalGrams);
   }
 
-  /**
-   * Merge duplicate nutrition logs (same food) within a meal.
-   * Updates the first log of each duplicate group with the combined gram weight,
-   * clears its portionId so amount is interpreted as grams, then deletes the rest.
-   */
   static async mergeDuplicateNutritionLogs(
     toUpdate: { log: NutritionLog; newAmount: number }[],
     toDelete: NutritionLog[]
@@ -715,9 +634,6 @@ export class NutritionService {
     });
   }
 
-  /**
-   * Delete multiple nutrition logs at once (e.g. all items in a meal section)
-   */
   static async deleteNutritionLogsBatch(logs: NutritionLog[]): Promise<void> {
     const now = Date.now();
     await database.write(async () => {
@@ -734,21 +650,6 @@ export class NutritionService {
     publishNutritionChanges('NutritionService.deleteNutritionLogsBatch', { deleted: logs });
   }
 
-  /**
-   * Copy or move logs onto a target day.
-   *
-   * Every log is re-anchored to the wall-clock time it was consumed at (`nutrition_logs.date`
-   * is a consumed datetime, not a day key), so the time-grouped diary shows copied and moved
-   * food where it was eaten. `target` only decides the meal type:
-   * - a {@link MealType} relocates every log into that meal;
-   * - {@link KEEP_MEAL_TYPES} keeps each log's own meal type — the "repeat this whole day" case.
-   *
-   * A copy duplicates the encrypted snapshot fields as-is so nothing is re-encrypted, and keeps
-   * `groupId` so grouped meals keep their name and image on the destination day. `externalId`
-   * is deliberately not copied — the copy is a new entry, not the same external record.
-   *
-   * Returns the number of logs transferred.
-   */
   static async transferNutritionLogs(
     logs: NutritionLog[],
     mode: 'copy' | 'move',
@@ -759,9 +660,6 @@ export class NutritionService {
       return 0;
     }
 
-    // The meal type is the only thing `target` decides: every log keeps the wall-clock time it
-    // was consumed at, so the time diary doesn't pile moved or copied food at the moment of the
-    // copy.
     const placementOf = (log: NutritionLog) => ({
       consumed: reanchoredOnDay(log, targetDate),
       type: target === KEEP_MEAL_TYPES ? log.type : target,
@@ -820,14 +718,6 @@ export class NutritionService {
     return logs.length;
   }
 
-  /**
-   * Recent calendar days that have at least one logged food, newest first — the
-   * candidate list for "copy a past day into this one".
-   *
-   * Deliberately bounded by `lookbackDays` rather than scanning the whole table the
-   * way the streak calculations do: a picker only ever shows a handful of days, and
-   * the full scan is expensive enough that `utils/macroStreak.ts` has to cache it.
-   */
   static async getRecentLoggedDays(
     limit: number = 14,
     lookbackDays: number = 60,
@@ -839,7 +729,6 @@ export class NutritionService {
 
     const byDayKey = new Map<number, NutritionLog[]>();
     for (const log of logs) {
-      // Filter before grouping so a day with only other meals drops out of the list.
       if (options?.mealType !== undefined && log.type !== options.mealType) {
         continue;
       }
@@ -857,8 +746,6 @@ export class NutritionService {
       }
     }
 
-    // Slice before decrypting: calories need getNutrients() per log, and only the
-    // days that actually get rendered are worth paying that for.
     const recentDayKeys = [...byDayKey.keys()].sort((a, b) => b - a).slice(0, limit);
 
     return await Promise.all(
@@ -875,16 +762,6 @@ export class NutritionService {
     );
   }
 
-  /**
-   * File `logs` under one meal: they share `groupId`, `mealName` when given and, when
-   * `mealType` is given, that meal type too (the diary groups cards by meal type AND group,
-   * so a meal split across two types would render as two cards). Undoing
-   * {@link ungroupNutritionLogs} passes only the original `groupId`, since unpacking never
-   * touched the names.
-   *
-   * This and `ungroupNutritionLogs` are the only writers that change the grouping of logs
-   * that already exist.
-   */
   static async groupNutritionLogs(
     logs: NutritionLog[],
     group: { groupId: string; mealName?: string; mealType?: MealType }
@@ -918,12 +795,6 @@ export class NutritionService {
     });
   }
 
-  /**
-   * Turn a grouped meal back into loose foods ("Unpack meal"). Only `groupId` is cleared:
-   * `loggedMealName` stays, because a loose log carrying a meal name is already a normal
-   * state (a single-food AI log has one and no group), a loose card shows the food's own
-   * name anyway, and `MealService.getMealSuggestions` counts meals by that name.
-   */
   static async ungroupNutritionLogs(logs: NutritionLog[]): Promise<void> {
     if (logs.length === 0) {
       return;
@@ -944,11 +815,6 @@ export class NutritionService {
     triggerWidgetUpdate();
   }
 
-  /**
-   * Split nutrition logs: move `splitPercentage`% to a new date/meal type while
-   * reducing the original logs to the remaining percentage. Both operations are
-   * performed in a single atomic batch write.
-   */
   static async splitNutritionLogsToDate(
     logs: NutritionLog[],
     targetDate: Date,
@@ -962,10 +828,8 @@ export class NutritionService {
     await database.write(async () => {
       const now = Date.now();
       await database.batch(
-        // Create new logs at splitRatio of the original amount
         ...logs.map((log) => {
           const created = database.get<NutritionLog>('nutrition_logs').prepareCreate((record) => {
-            // Keeps the time of day the food was eaten at (see `transferNutritionLogs`).
             const consumed = reanchoredOnDay(log, targetDate);
             record.foodId = log.foodId;
             record.date = consumed.timestamp;
@@ -993,7 +857,6 @@ export class NutritionService {
 
           return created;
         }),
-        // Reduce original logs to remainRatio of the original amount
         ...logs.map((log) =>
           log.prepareUpdate((record) => {
             record.amount = log.amount * remainRatio;
@@ -1008,15 +871,11 @@ export class NutritionService {
     });
   }
 
-  /**
-   * Get recent foods (for quick logging)
-   */
   static async getRecentFoods(
     limit: number = 10,
     date?: Date,
     mealType?: MealType
   ): Promise<{ food: Food; lastGramWeight: number }[]> {
-    // If a date is provided, limit recent logs to that date (today by default).
     const range = date ? dayKeyRangeForLocalDate(date) : null;
     let query = database
       .get<NutritionLog>('nutrition_logs')
@@ -1030,8 +889,6 @@ export class NutritionService {
       query = query.extend(Q.where('type', mealType));
     }
 
-    // Day-range queries must trim timezone overscan before limiting; otherwise adjacent-day
-    // rows can consume the DB-side take() window and hide valid logs for the requested day.
     const sortedQuery = query.extend(Q.sortBy('created_at', Q.desc));
     let recentLogs = await (range ? sortedQuery : sortedQuery.extend(Q.take(limit * 5))).fetch();
 
@@ -1039,7 +896,6 @@ export class NutritionService {
       recentLogs = range.filterRecords(recentLogs);
     }
 
-    // Keep the most recent log per food ID (already sorted desc, so first occurrence wins).
     const mostRecentLogByFoodId = new Map<string, NutritionLog>();
     for (const log of recentLogs) {
       if (log.foodId && !mostRecentLogByFoodId.has(log.foodId)) {
@@ -1067,9 +923,6 @@ export class NutritionService {
     return settled.filter((item): item is { food: Food; lastGramWeight: number } => item !== null);
   }
 
-  /**
-   * Get recent nutrition logs with gramWeight (for recent tracked foods display)
-   */
   static async getRecentNutritionLogs(
     limit: number = 10,
     date?: Date
@@ -1089,7 +942,6 @@ export class NutritionService {
       displayName: string;
     }[]
   > {
-    // If a date is provided, limit recent logs to that date (today by default).
     const range = date ? dayKeyRangeForLocalDate(date) : null;
     let query = database
       .get<NutritionLog>('nutrition_logs')
@@ -1111,9 +963,7 @@ export class NutritionService {
         let food: Food | null = null;
         try {
           food = await log.food;
-        } catch {
-          // Food may be deleted; we still show the log using snapshot name and nutrients
-        }
+        } catch {}
 
         const [nutrients, gramWeight, displayName] = await Promise.all([
           log.getNutrients(),
@@ -1128,9 +978,6 @@ export class NutritionService {
     return resolved;
   }
 
-  /**
-   * Get favorite foods
-   */
   static async getFavoriteFoods(limit: number = 10, offset: number = 0): Promise<Food[]> {
     if (!database) {
       return [];
@@ -1151,9 +998,6 @@ export class NutritionService {
     return await query.fetch();
   }
 
-  /**
-   * Get favorite foods count
-   */
   static async getFavoriteFoodsCount(): Promise<number> {
     if (!database) {
       return 0;
@@ -1167,9 +1011,6 @@ export class NutritionService {
     return favoriteFoods.length;
   }
 
-  /**
-   * Get most eaten foods
-   */
   static async getMostEatenFoods(limit: number = 10): Promise<{ food: Food; count: number }[]> {
     // TODO: This is a simplified version - consider adding a counter table for accurate counts
     const logs = await database
@@ -1201,9 +1042,6 @@ export class NutritionService {
     return results;
   }
 
-  /**
-   * Get most eaten foods filtered by meal type
-   */
   static async getMostEatenFoodsByMealType(
     mealType: MealType,
     limit: number = 10
@@ -1237,9 +1075,6 @@ export class NutritionService {
     return results;
   }
 
-  /**
-   * Get nutrition streak (consecutive days with logged food)
-   */
   static async getNutritionStreak(): Promise<number> {
     const logs = await database
       .get<NutritionLog>('nutrition_logs')
@@ -1269,21 +1104,6 @@ export class NutritionService {
     return streak;
   }
 
-  /**
-   * Count the longest run of consecutive calendar days with at least one logged food,
-   * walking backwards from **yesterday** (the current day is intentionally excluded) until
-   * the first day without any log.
-   *
-   * Day boundaries are timezone-aware: each log is normalized to the calendar day the user
-   * experienced via {@link utcNormalizedDayKey} (re-applying the log's stored timezone offset),
-   * and "today" is the device-local calendar day. Back-filled past days and long gaps are not
-   * tracked — only the unbroken streak ending at yesterday counts.
-   *
-   * This scans every non-deleted log into a day-key Set. Because back-dated logs can extend a
-   * streak arbitrarily far into the past, the scan can't be safely bounded by a date window, so
-   * we rely on the caller-side once-per-local-day cache in `utils/macroStreak.ts` to keep the
-   * full read off the hot path.
-   */
   static async getMacroLoggingStreak(date: Date = new Date()): Promise<number> {
     const logs = await database
       .get<NutritionLog>('nutrition_logs')
@@ -1298,7 +1118,6 @@ export class NutritionService {
 
     const todayKey = utcDayKeyFromLocalDate(date);
     let streak = 0;
-    // Start at yesterday so the current (possibly incomplete) day never affects the streak.
     let cursor = todayKey - MS_PER_SOLAR_DAY;
     while (loggedDayKeys.has(cursor)) {
       streak++;
@@ -1308,9 +1127,6 @@ export class NutritionService {
     return streak;
   }
 
-  /**
-   * Duplicate nutrition log (create a copy)
-   */
   static async duplicateNutritionLog(id: string): Promise<NutritionLog> {
     const copy = await database.write(async () => {
       const originalLog = await database.get<NutritionLog>('nutrition_logs').find(id);
@@ -1321,7 +1137,6 @@ export class NutritionService {
 
       const now = Date.now();
 
-      // Create new nutrition log with same data and snapshot (copy ciphertext)
       return await database.get<NutritionLog>('nutrition_logs').create((log) => {
         log.foodId = originalLog.foodId;
         log.amount = originalLog.amount;
@@ -1349,9 +1164,6 @@ export class NutritionService {
     return copy;
   }
 
-  /**
-   * Log a custom AI-generated meal. Creates a temporary food entry and logs it.
-   */
   static async logCustomMeal(
     mealData: {
       name: string;
@@ -1365,10 +1177,9 @@ export class NutritionService {
     },
     date: Date,
     mealType: MealType,
-    amount: number = 100, // Default to 100g for custom meals
+    amount: number = 100,
     options?: { groupId?: string; loggedMealName?: string; consumedTime?: Date }
   ): Promise<NutritionLog> {
-    // `consumedTime` sets the time of day on `date`; leaving it out keeps "that day, right now".
     const consumed = consumedDateTimeOnDay(date, options?.consumedTime);
 
     if (mealData.foodId) {
@@ -1387,18 +1198,15 @@ export class NutritionService {
     const log = await database.write(async () => {
       const now = Date.now();
 
-      // Normalize macros to 100g (convention for both Food model and snapshot)
       const normalizedCalories = Math.max(0, (mealData.calories / amount) * 100);
       const normalizedProtein = Math.max(0, (mealData.protein / amount) * 100);
       const normalizedFat = Math.max(0, (mealData.fat / amount) * 100);
       const normalizedFiber = Math.max(0, ((mealData.fiber ?? 0) / amount) * 100);
-      // LLM returns net carbs (see FOOD_SOURCE_CARBS_CONVENTION.ai); store canonical total.
       const normalizedCarbs = totalCarbsForFoodSource('ai', {
         carbs: (mealData.carbs / amount) * 100,
         fiber: normalizedFiber,
       });
 
-      // Create a temporary food entry for the AI-generated meal
       const tempFood = await database.get<Food>('foods').create((food) => {
         food.isAiGenerated = true;
         food.name = mealData.name;
@@ -1419,7 +1227,6 @@ export class NutritionService {
         food.updatedAt = now;
       });
 
-      // Create encrypted snapshot for the nutrition log
       const encrypted = await encryptNutritionLogSnapshot({
         loggedFoodName: mealData.name,
         loggedCalories: normalizedCalories,
@@ -1456,11 +1263,6 @@ export class NutritionService {
     return log;
   }
 
-  /**
-   * Normalize AI meal ingredients so that ingredients with a known foodId use
-   * the database food's per-100g macros scaled to the ingredient's gram amount.
-   * This ensures the chat preview total matches what will actually be logged.
-   */
   static async normalizeAiMealIngredients<
     T extends {
       kcal: number;
@@ -1472,10 +1274,6 @@ export class NutritionService {
       foodId?: string;
     },
   >(ingredients: T[]): Promise<T[]> {
-    // Deliberately unguarded: a failed lookup must reject rather than leave `foodMap`
-    // empty, which would strip every ingredient's foodId at once. Foundation-food matches
-    // arrive with zero macros and rely on this lookup for real values, so silently
-    // treating them all as "missing" would log the whole meal at 0 kcal.
     const foodMap = await fetchLiveFoodsByIds(
       ingredients.map((ingredient) => ingredient.foodId).filter((id): id is string => Boolean(id))
     );
@@ -1488,8 +1286,6 @@ export class NutritionService {
       const food = foodMap.get(ingredient.foodId);
 
       if (!food) {
-        // Food not found — fall back to LLM values and strip the invalid foodId
-        // so callers create a custom food instead of linking a missing record.
         const { foodId: _, ...rest } = ingredient;
         return rest as T;
       }
@@ -1506,9 +1302,6 @@ export class NutritionService {
     });
   }
 
-  /**
-   * Log multiple custom AI-generated meals in a batch.
-   */
   static async logCustomMealsBatch(
     ingredients: {
       name: string;
@@ -1526,7 +1319,6 @@ export class NutritionService {
       groupId?: string;
       loggedMealName?: string;
       imageUrl?: string;
-      /** Time of day on `date`; omit for "that day, right now". */
       consumedTime?: Date;
     }
   ): Promise<NutritionLog[]> {
@@ -1536,14 +1328,11 @@ export class NutritionService {
     const logs = await database.write(async () => {
       const createdLogs: NutritionLog[] = [];
 
-      // Pre-fetch every referenced food in one batched query to avoid N+1 lookups.
       const foodsMap = await fetchLiveFoodsByIds(
         ingredients.map((ingredient) => ingredient.foodId).filter((id): id is string => Boolean(id))
       );
 
       for (const ingredient of ingredients) {
-        // A known food logs a snapshot of the stored record; anything else falls through
-        // to the custom-food path below.
         const food = ingredient.foodId ? foodsMap.get(ingredient.foodId) : undefined;
         if (food) {
           const encrypted = await encryptNutritionLogSnapshot({
@@ -1579,16 +1368,14 @@ export class NutritionService {
           continue;
         }
 
-        // Per-100g macros with carbs normalized from the LLM's net convention to canonical total.
         const macros = aiIngredientMacrosPer100g(ingredient);
 
-        // Create a temporary food entry for each ingredient
         const tempFood = await database.get<Food>('foods').create((food) => {
           food.isAiGenerated = true;
           food.name = ingredient.name;
           food.brand = undefined;
           food.barcode = undefined;
-          food.calories = Math.max(0, macros.calories); // Normalize to 100g
+          food.calories = Math.max(0, macros.calories);
           food.protein = Math.max(0, macros.protein);
           food.carbs = macros.carbs;
           food.fat = Math.max(0, macros.fat);
@@ -1603,7 +1390,6 @@ export class NutritionService {
           food.updatedAt = now;
         });
 
-        // Create encrypted snapshot for the nutrition log (convention is per 100g)
         const encrypted = await encryptNutritionLogSnapshot({
           loggedFoodName: ingredient.name,
           loggedCalories: Math.max(0, macros.calories),

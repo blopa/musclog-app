@@ -122,7 +122,6 @@ describe('recommendTrainingWeek', () => {
 
   it('reads an exercise that deloaded on its own as a stall too, for users without 1RM goals', () => {
     const grinding = { ...base, ratedSets: 8, averageRir: 0.2, goals: [] };
-    // One deload alone is below the repeated-deloads threshold; with grinding it is a fatigue signal.
     expect(recommendTrainingWeek({ ...grinding, deloadedExercises: 1 })).toEqual({
       decision: 'lighter',
       reasons: [{ code: 'lowReserveStalled' }],
@@ -235,7 +234,6 @@ describe('decidedWeeksSinceLighter', () => {
       row(4, 'progress'),
     ];
 
-    // Without the boundary the pre-comeback weeks would make four weeks "since lighter".
     expect(decidedWeeksSinceLighter(reviews)).toBe(4);
     expect(decidedWeeksSinceLighter(reviews, week(6))).toBe(2);
   });

@@ -24,14 +24,8 @@ import {
 
 interface AppLockContextType {
   isLocked: (scope: AppLockScope) => boolean;
-  /** The app is in the background with a lock on: draw the privacy cover. */
   obscured: boolean;
-  /**
-   * The lock settings are not known yet, so every scope reads as locked. Cover the content, but do
-   * not ask to authenticate: most people have no lock at all.
-   */
   pending: boolean;
-  /** Asks the device to authenticate; resolves true and unlocks on success. */
   unlock: () => Promise<boolean>;
   lock: () => void;
 }
@@ -91,10 +85,6 @@ export function AppLockProvider({ children }: { children: ReactNode }) {
   return <AppLockContext.Provider value={value}>{children}</AppLockContext.Provider>;
 }
 
-/**
- * For surfaces that can render outside the provider (the shared Modal primitive is also used by
- * screens mounted before it): null there, instead of throwing.
- */
 export function useOptionalAppLock(): AppLockContextType | null {
   return useContext(AppLockContext) ?? null;
 }

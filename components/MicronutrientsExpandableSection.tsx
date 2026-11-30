@@ -103,7 +103,6 @@ export function micronutrientFormStringsFromMicros(
   return next;
 }
 
-/** Parsed micronutrient overrides: only keys with non-empty trimmed input (cleared field = omit = fall back to base). */
 export function parseMicronutrientFormStringsToPartial(
   form: MicronutrientFormStrings,
   decimalSeparator: ',' | '.'

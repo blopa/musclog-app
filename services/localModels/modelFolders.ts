@@ -1,8 +1,3 @@
-/**
- * The on-disk layout of a downloaded on-device model: where its folders are and what a scan of
- * them finds. Pure file-system helpers, no download state (that lives in `modelStore.ts`, which
- * imports this file and never the other way round).
- */
 import * as FileSystem from 'expo-file-system/legacy';
 
 import type { LocalModelManifest } from '@/constants/localModels';
@@ -19,7 +14,6 @@ import {
 export type InstalledLocalModel = {
   manifest: LocalModelManifest;
   modelPath: string;
-  /** Null for a text-only install. */
   projectorPath: string | null;
 };
 
@@ -37,7 +31,6 @@ export function partialUri(root: string, manifest: LocalModelManifest) {
   return `${root}/.partial/${installFolderName(manifest)}`;
 }
 
-/** A failure of the on-device model's files or downloads, reported without a snackbar. */
 export function reportModelFailure(error: unknown, operation: string) {
   void handleError(error, `localModels.${operation}`, { showSnackbar: false });
 }
@@ -53,9 +46,7 @@ export async function ensureDirectory(uri: string) {
 export async function removeQuietly(uri: string) {
   try {
     await FileSystem.deleteAsync(uri, { idempotent: true });
-  } catch {
-    // Nothing useful to do: the next install attempt cleans the same path again.
-  }
+  } catch {}
 }
 
 export async function readRecord(folderUri: string): Promise<InstalledRecord | null> {
@@ -99,19 +90,14 @@ export function modelPathsFromRecord(
 }
 
 export type ModelsScan = {
-  /** Every entry of the models folder, as listed. */
   folders: string[];
   current: InstalledRecord | null;
-  /** The newest usable older revision, with its folder name. */
   older: InstalledRecord | null;
   olderFolder: string | null;
-  /** Entries that are not a complete install of any revision. */
   incomplete: string[];
-  /** Every older revision's folder, including the newest (`olderFolder`). */
   validOlderFolders: string[];
 };
 
-/** Reads every folder's `installed.json` once and sorts them into current, older and incomplete. */
 export async function scanModels(
   modelsDir: string,
   manifest: LocalModelManifest

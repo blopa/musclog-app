@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 
-/** How often the deadline is re-read. Short, so a throttled background tab catches up promptly. */
 const TICK_MS = 250;
 
 /**

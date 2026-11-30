@@ -59,13 +59,6 @@ function createMockSchedule(overrides: Partial<any> = {}) {
   return schedule;
 }
 
-/**
- * Wires `database.get` for the four collections this service touches.
- *
- * `livePlans` is what a `workout_plans` query resolves to — the plan-liveness check — while
- * `findPlan` is what `.find(id)` returns. They are separate because a plan can be findable and
- * still be deleted, which is exactly the case the ownership rules have to survive.
- */
 function mockCollections(options: {
   findPlan?: any;
   livePlans?: any[];
@@ -139,8 +132,6 @@ describe('WorkoutPlanService', () => {
     });
 
     it('retires the standalone schedules of every workout it files', async () => {
-      // Otherwise the old rows stay dormant — invisible while the membership exists, then back on
-      // the calendar the moment the workout leaves the plan.
       const schedule = createMockSchedule({ templateId: 'push' });
       mockCollections({ schedules: [schedule] });
 
@@ -251,8 +242,6 @@ describe('WorkoutPlanService', () => {
     });
 
     it('clears existing weekdays when a plan changes from weekly to rotating', async () => {
-      // The cycle change and the weekday clearing it implies are one batch: there is no API that
-      // can commit the first without the second.
       const plan = createMockWorkoutPlan({ cycleType: 'weekly' });
       const membership = createMockWorkoutPlanTemplate({ templateId: 'push', weekDays: [0, 3] });
       mockRepository.getMembershipsForPlan.mockReturnValue({
@@ -283,7 +272,6 @@ describe('WorkoutPlanService', () => {
   });
 
   it('exposes no way to change plan fields and membership separately', () => {
-    // Splitting them lets a cycle-type change commit while its weekday clearing does not.
     expect(WorkoutPlanService).not.toHaveProperty('updatePlan');
     expect(WorkoutPlanService).not.toHaveProperty('setPlanMemberships');
   });
@@ -350,8 +338,6 @@ describe('WorkoutPlanService', () => {
     });
 
     it('omits plan ids whose plan is deleted or missing from the resolved membership set', async () => {
-      // A stale plan id must not suppress standalone schedules in saveTemplate: the membership
-      // would never be created, so the workout really is Unplanned and still owns its calendar.
       mockRepository.getMembershipsForTemplate.mockReturnValue({
         fetch: jest.fn().mockResolvedValue([]),
       } as any);
@@ -368,9 +354,6 @@ describe('WorkoutPlanService', () => {
     });
 
     it('retires an EXISTING membership whose plan no longer exists', async () => {
-      // The liveness check has to cover junction rows that are already there, not just ids being
-      // added — otherwise a workout keeps looking planned to a plan that is gone and can never
-      // get its own schedule back.
       const orphan = createMockWorkoutPlanTemplate({ planId: 'deleted-plan' });
       mockRepository.getMembershipsForTemplate.mockReturnValue({
         fetch: jest.fn().mockResolvedValue([orphan]),

@@ -3,12 +3,6 @@ import { SettingsService } from '@/database/services/SettingsService';
 import { type CoachAIConfig } from '../coachAI';
 import { trackMeal } from '../coachMealEstimate';
 
-/**
- * A meal's ingredients that the model named without a confirmed food id are looked up BY NAME in
- * the foods this phone has before anything is estimated, for every provider. The model sees at most
- * 200 foundation foods (a local server none), so its claimed ids miss what the person really eats.
- */
-
 const mockSendOnDeviceStructured = jest.fn();
 const mockCreate = jest.fn();
 const mockSearchFoods = jest.fn();
@@ -17,7 +11,6 @@ jest.mock('openai', () => {
   const OpenAIMock = jest.fn().mockImplementation(() => ({
     chat: { completions: { create: (...args: unknown[]) => mockCreate(...args) } },
   }));
-  // The error classes `reportAiError` tests an error against (`isAiConnectionError`).
   class APIConnectionError extends Error {}
 
   return Object.assign(OpenAIMock, { __esModule: true, default: OpenAIMock, APIConnectionError });
@@ -53,7 +46,6 @@ jest.mock('@/database/services/FoodService', () => ({
   },
 }));
 
-// Per 100 g, as the real lookup scales them by grams.
 const PER_100G: Record<string, { kcal: number; protein: number; carbs: number; fat: number }> = {
   'own-chicken': { kcal: 165, protein: 31, carbs: 0, fat: 3.6 },
   'own-olive': { kcal: 884, protein: 0, carbs: 0, fat: 100 },
@@ -62,8 +54,6 @@ const PER_100G: Record<string, { kcal: number; protein: number; carbs: number; f
 
 jest.mock('@/database/services/NutritionService', () => ({
   NutritionService: {
-    // The real contract: a known foodId gets its own numbers scaled to the grams, any other id is
-    // stripped so the ingredient reads as unmatched.
     normalizeAiMealIngredients: jest.fn(async (ingredients: { foodId?: string; grams: number }[]) =>
       ingredients.map((ingredient) => {
         if (!ingredient.foodId) {
@@ -112,7 +102,6 @@ const stored = (id: string, name: string, extra: Partial<StoredFood> = {}): Stor
   ...extra,
 });
 
-/** A foods table the `LIKE %term%` lookup reads. */
 function useFoods(foods: StoredFood[]) {
   mockSearchFoods.mockImplementation(async (term: string) =>
     foods.filter((food) => food.name.toLowerCase().includes(term.toLowerCase()))
@@ -142,7 +131,6 @@ describe('trackMeal: unmatched ingredients are matched to the person’s foods b
           { name: 'Mystery sauce', grams: 20 },
         ])
       )
-      // The on-device estimate asks for a label per 100 g; 200 kcal at 20 g is 40.
       .mockResolvedValueOnce({
         foods: [{ name: 'Mystery sauce', kcal: 200, protein: 1, carbs: 40, fat: 1 }],
       });
@@ -369,8 +357,6 @@ describe('trackMeal: an ingredient a review adds is matched by name too', () => 
     const result = await trackMeal(ON_DEVICE, 'chicken');
 
     expect(calls.review).toBeGreaterThan(0);
-    // High reads a label twice, but every label request is about the original chicken: the oil
-    // never needed one.
     expect(calls.label.length).toBeGreaterThan(0);
     for (const prompt of calls.label) {
       expect(prompt).toContain('Chicken breast');

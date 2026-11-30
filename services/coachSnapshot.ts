@@ -15,11 +15,9 @@ import {
 import { kgToDisplay, storedWeightToKg } from '@/utils/unitConversion';
 import { getWeightUnit } from '@/utils/units';
 
-/** How far back the weight trend looks, and the least span that counts as a trend. */
 const WEIGHT_TREND_DAYS = 28;
 const WEIGHT_TREND_MIN_DAYS = 7;
 
-/** Runs one reader; a failing source just leaves its line out instead of failing the chat. */
 async function attempt<T>(label: string, read: () => Promise<T>, fallback: T): Promise<T> {
   try {
     return await read();
@@ -32,7 +30,6 @@ async function attempt<T>(label: string, read: () => Promise<T>, fallback: T): P
 async function readNutrition(
   now: Date
 ): Promise<Pick<CoachSnapshotInput, 'targets' | 'eatenToday' | 'loggedFoodToday'>> {
-  // Intuitive eating: the app states no calorie goal and neither does the coach.
   if (await SettingsService.getIntuitiveEatingMode()) {
     return { targets: null, eatenToday: null, loggedFoodToday: false };
   }
@@ -55,7 +52,6 @@ async function readNutrition(
   const eatenToday: SnapshotMacros = {
     calories: daily.calories,
     protein: daily.protein,
-    // Goal carbs are net, logged carbs include fiber: compare like with like.
     carbs: digestibleCarbs(daily.carbs, daily.fiber),
     fat: daily.fat,
     fiber: daily.fiber,
@@ -104,7 +100,6 @@ async function readWeightChange(now: Date): Promise<CoachSnapshotInput['weightCh
 
 async function readWorkout(now: Date): Promise<CoachSnapshotInput['workout']> {
   const upcoming = await WorkoutTodayRepository.upcoming(now);
-  // A suggestion made only because a workout rested longest is not "in their plan".
   const planned = upcoming.filter((item) => item.lastCompletedAt == null);
   const pick = planned.find((item) => !item.completedToday) ?? planned[0];
 
@@ -128,11 +123,6 @@ async function readTrainingWeek(now: Date): Promise<CoachSnapshotInput['training
     : null;
 }
 
-/**
- * The "right now" block of the chat prompt: today's intake against the targets, the weight trend,
- * today's workout and a live Weekly Review decision. Every source is optional; '' when none has
- * anything to say. Reads are plaintext except today's logs and two weigh-ins (decrypted once).
- */
 export async function loadCoachSnapshot(now: Date = new Date()): Promise<string> {
   const [nutrition, weightChange, workout, trainingWeek] = await Promise.all([
     attempt('nutrition', () => readNutrition(now), {

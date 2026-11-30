@@ -76,7 +76,6 @@ describe('insight fact-check rounds', () => {
     await expect(insights()).resolves.toBe('You ate 120 g of protein.');
     expect(mockCreate).toHaveBeenCalledTimes(2);
     expect(lastUserMessage(1)).toContain('Figures not found in the data: 150');
-    // The draft is the model's own previous turn, not quoted inside the instruction.
     const turns = mockCreate.mock.calls[1][0].messages;
     expect(turns.at(-2)).toEqual({ role: 'assistant', content: 'You ate 150 g of protein.' });
   });
@@ -116,7 +115,6 @@ describe('insight fact-check rounds', () => {
     mockCreate.mockResolvedValue(text('You ate 120 g of protein.'));
 
     await expect(insights()).resolves.toBe('You ate 120 g of protein.');
-    // The draft and one fact-check; the second round is never asked.
     expect(mockCreate).toHaveBeenCalledTimes(2);
   });
 
@@ -188,7 +186,6 @@ describe('plan critique rounds', () => {
 
     expect(mockCreate).toHaveBeenCalledTimes(2);
     expect(lastUserMessage(1)).toContain('lists exercise 1 more than once.');
-    // The answer under review is the model's own previous turn.
     expect(mockCreate.mock.calls[1][0].messages.at(-2).role).toBe('assistant');
     expect(result?.workoutPlan[0].exercises.map((e) => e.exerciseId)).toEqual(['1', '2']);
   });

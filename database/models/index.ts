@@ -1,4 +1,3 @@
-// Export all models
 export { default as AiCustomPrompt } from './AiCustomPrompt';
 export { default as BleDevice } from './BleDevice';
 export { default as ChatMessage } from './ChatMessage';
@@ -43,7 +42,6 @@ export { default as WorkoutTemplate } from './WorkoutTemplate';
 export { default as WorkoutTemplateExercise } from './WorkoutTemplateExercise';
 export { default as WorkoutTemplateSet } from './WorkoutTemplateSet';
 
-// Export types
 export type { ChatMessageType, ChatSender } from './ChatMessage';
 export type { DebugDumpDirection } from './DebugDump';
 export type { EquipmentType, ExerciseSource, MechanicType, MuscleGroup } from './Exercise';

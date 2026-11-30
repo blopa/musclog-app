@@ -11,29 +11,13 @@ import {
 } from './report';
 import type { Finding, Severity } from './types';
 
-/**
- * `report.html`: every audited page as a screenshot, grouped by screen and laid out by language
- * and phone size, with the findings outlined on top. One self-contained file (the data, the
- * styles and the script are inline); only the screenshots are separate, next to it.
- *
- * The page draws itself in the browser from the embedded data (`viewer.js`), so this module only
- * shapes that data and writes the shell.
- */
-
 export interface ViewerFinding {
-  /** Kind of finding. */
   k: Finding['kind'];
-  /** Severity. */
   s: Severity;
-  /** Message. */
   m: string;
-  /** Fingerprint, shared by every occurrence of the same defect. */
   f: string;
-  /** Accepted in the baseline. */
   a: boolean;
-  /** Found in the fixed chrome every screen shares (reported once, not per screen). */
   c: boolean;
-  /** Outline rects `[x, y, w, h]` in the page's own CSS pixels. */
   r: number[][];
 }
 
@@ -47,7 +31,6 @@ export interface ViewerEntry {
   pass: ShardEntry['pass'];
   status: ShardEntry['status'];
   note?: string;
-  /** Screenshot path relative to the report. */
   shot?: string;
   viewport: { w: number; h: number };
   findings: ViewerFinding[];
@@ -67,14 +50,12 @@ function profileOrder(profile: string): [number, number, string] {
   return match ? [Number(match[1]), Number(match[3]), profile] : [Infinity, 0, profile];
 }
 
-/** Narrowest phone first, then normal before large text. */
 export function compareProfiles(a: string, b: string): number {
   const [aWidth, aScale, aName] = profileOrder(a);
   const [bWidth, bScale, bName] = profileOrder(b);
   return aWidth - bWidth || aScale - bScale || aName.localeCompare(bName);
 }
 
-/** English first, the stretched-English pass last, the rest alphabetical. */
 export function compareLocales(a: string, b: string): number {
   const rank = (locale: string) => {
     if (locale === 'en-US') {

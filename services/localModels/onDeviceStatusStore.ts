@@ -1,9 +1,3 @@
-/**
- * One reactive answer to "can on-device AI answer right now?", shared by the provider probe, the
- * settings context, the onboarding and settings screens and the coach. Module-level, like
- * `premiumStore`: nothing runs at import, `refreshOnDeviceStatus` reads the settings and the
- * system once, and the downloaded model's own store pushes download progress in.
- */
 import * as Device from 'expo-device';
 import { AppState, Platform } from 'react-native';
 
@@ -39,10 +33,6 @@ async function readChoice(): Promise<OnDeviceEngineChoice> {
   return SettingsService.get(SETTINGS.onDeviceEngine);
 }
 
-/**
- * Everything one run of the store knows. A probe writes into the session it started in, and the
- * test reset replaces the session, so a probe still in flight at reset writes into a dead one.
- */
 type Session = {
   readings: Readings;
   initialized: boolean;
@@ -73,7 +63,6 @@ let session = createSession();
 const { subscribe, notify, clear: clearListeners } = createListeners();
 
 function deviceOk(): boolean {
-  // The dev web bridge runs on the desktop's llama-server, so the phone gate does not apply.
   if (isDevWebLocalModel()) {
     return true;
   }
@@ -103,13 +92,9 @@ function wire(target: Session) {
     return;
   }
 
-  // Download progress and installs arrive from the model store.
   target.unsubscribeModel = localModelStore.subscribe(() => recompute(target));
-  // The optional text model decides who answers a message about pain (`ProviderPolicy`).
   target.unsubscribeTextModel = localTextModelStore.subscribe(() => recompute(target));
-  // The voice router decides how a voice command is read (`ProviderPolicy`).
   target.unsubscribeRouter = localRouterStore.subscribe(() => recompute(target));
-  // The person may have switched Apple Intelligence on in iOS Settings while the app was away.
   target.appStateSubscription = AppState.addEventListener('change', (next) => {
     if (next === 'active') {
       void refreshOnDeviceStatus();
@@ -131,7 +116,6 @@ export function getOnDeviceStatusSnapshot(): OnDeviceStatus {
 
 export const subscribeOnDeviceStatus = subscribe;
 
-/** One probe. Never rejects: a failure is reported once and the last snapshot stays. */
 async function probe(target: Session): Promise<OnDeviceStatus> {
   try {
     const [engineChoice, appleAvailability] = await Promise.all([
@@ -155,7 +139,6 @@ function startProbe(target: Session): Promise<OnDeviceStatus> {
   const run = probe(target);
   target.running = run;
   void run.then(() => {
-    // A pending trailing probe keeps the slot until it starts, so nothing slips in between.
     if (target.running === run && !target.trailing) {
       target.running = null;
     }
@@ -164,11 +147,6 @@ function startProbe(target: Session): Promise<OnDeviceStatus> {
   return run;
 }
 
-/**
- * Re-reads the engine choice, Apple's availability and the installed model, then publishes. At
- * most one probe runs: calls made while it runs share ONE trailing probe that starts after it (so
- * a call made after a settings write always sees a fresh read). Never rejects.
- */
 export function refreshOnDeviceStatus(): Promise<OnDeviceStatus> {
   const target = session;
   wire(target);
@@ -187,7 +165,6 @@ export function refreshOnDeviceStatus(): Promise<OnDeviceStatus> {
   return target.trailing;
 }
 
-/** Test seam: a new session; whatever the old one still runs writes into a dead one. */
 export function resetOnDeviceStatusForTests() {
   session.unsubscribeModel?.();
   session.unsubscribeTextModel?.();

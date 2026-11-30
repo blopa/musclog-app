@@ -22,8 +22,6 @@ export function WeeklyHomeSummary({ date, onCreateWorkoutGoalPress }: WeeklyHome
     isLoading: isLoadingStreak,
   } = useMacroStreak({ date });
   const { state: comebackState, phase: comebackPhase, today } = useComebackState();
-  // While a comeback runs, "days in a row" is replaced by "active days this week"; a hard 0 is the
-  // opposite of the message. Null until read, so the streak never flashes first.
   const comebackRunning = comebackState.status === 'active' && comebackPhase === 'ramp';
   const [activeDays, setActiveDays] = useState<number | null>(null);
   useEffect(() => {
@@ -43,7 +41,6 @@ export function WeeklyHomeSummary({ date, onCreateWorkoutGoalPress }: WeeklyHome
     return () => {
       cancelled = true;
     };
-    // `today` re-reads at midnight; the state changes when a minimum day is logged.
   }, [comebackRunning, comebackState, today]);
   const showActiveDays = comebackRunning && activeDays !== null;
   const {

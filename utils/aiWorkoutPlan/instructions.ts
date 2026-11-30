@@ -12,13 +12,10 @@ import {
   SETS_RANGE,
 } from './contract';
 
-/** Bump when the wording of the rules changes in a way an assistant could behave differently on. */
 export const WORKOUT_INSTRUCTIONS_REVISION = 2;
 
-/** The file an assistant is asked to hand back; the import screen names it too. */
 export const WORKOUT_PLAN_FILE_NAME = 'musclog-workout-plan.json';
 
-/** The compact JSON Schema handed to the assistant, built from the schema the app validates with. */
 export function buildPlanJsonSchema(): Record<string, unknown> {
   const generated = z.toJSONSchema(planDocumentSchema, { io: 'input' }) as Record<string, unknown>;
   const properties = { ...(generated.properties as Record<string, unknown>) };
@@ -34,14 +31,6 @@ export function buildPlanJsonSchema(): Record<string, unknown> {
   };
 }
 
-/**
- * The instructions an external assistant follows to interview the person about the plan they want
- * and write it as a link and a JSON file Musclog imports. They hold the rules, the schema and the list of exercise
- * slugs the app knows, and nothing about the person: no profile, no history, no key.
- *
- * Treated as best effort: the assistant on the other side may lack tools, so the import still
- * validates everything and reports what it could not use.
- */
 export function buildWorkoutPlanInstructions({
   language,
   exerciseSlugs,

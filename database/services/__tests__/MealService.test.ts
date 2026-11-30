@@ -112,7 +112,6 @@ function wire(
   return { meals, mealFoods, nutritionLogs };
 }
 
-/** A stored meal; `foods` is what `meal.mealFoods.fetch()` resolves to. */
 function stubMeal(overrides: Record<string, unknown> = {}, foods: unknown[] = []) {
   const record: any = {
     id: 'meal-1',
@@ -231,8 +230,6 @@ describe('MealService', () => {
       });
     });
 
-    // A meal saved without its meal_food rows looks fine in the list but has no macros,
-    // so the save verifies itself rather than trusting the batch.
     it('fails loudly when fewer meal_food rows come back than were written', async () => {
       wire({ mealFind: stubMeal({}, [{}]) });
 
@@ -332,10 +329,6 @@ describe('MealService', () => {
     });
 
     it('orders non-favourite meals by how often they were logged, then newest first', async () => {
-      // Usage is counted by `logged_meal_name` — never by `group_id`, which is a fresh UUID
-      // for AI meals and, for saved meals, the same `meal.id` on every logging (so distinct
-      // group ids collapse every use into one). A fixture keyed on meal ids would pass
-      // against a frequency map that cannot count anything correctly in production.
       wire({
         mealRows: [
           stubMeal({ id: 'a', name: 'Favourite', isFavorite: true }),
@@ -345,12 +338,9 @@ describe('MealService', () => {
           stubMeal({ id: 'e', name: 'Never logged, oldest', createdAt: 0 }),
         ],
         nutritionLogRows: [
-          // One meal logged twice; the first occurrence spans two ingredient rows that
-          // share a group id and must count once.
           { id: 'l1', loggedMealName: 'Logged twice', groupId: 'g1', date: 1000 },
           { id: 'l2', loggedMealName: 'Logged twice', groupId: 'g1', date: 1000 },
           { id: 'l3', loggedMealName: 'Logged twice', groupId: 'g2', date: 2000 },
-          // A single-food log carries no group id and still counts as one occurrence.
           { id: 'l4', loggedMealName: 'Logged once', date: 3000 },
         ],
       });
@@ -411,7 +401,6 @@ describe('MealService', () => {
       expect(meal.preparedWeightGrams).toBe(500);
     });
 
-    // The nullable fields use `in updates`, not `!== undefined`, so an explicit null clears.
     it('clears nullable fields when they are explicitly set to null', async () => {
       const meal = stubMeal();
       wire({ mealFind: meal });
@@ -443,8 +432,6 @@ describe('MealService', () => {
   });
 
   describe('writer nesting', () => {
-    // `MealFood.updateAmount` is a @writer; nesting a second database.write() around it
-    // would stall the write queue, so it has to join the open one via callWriter.
     it('runs updateMealFoodAmount through callWriter inside a single transaction', async () => {
       const mealFood = stubMealFood();
       wire({ mealFoodFind: mealFood });

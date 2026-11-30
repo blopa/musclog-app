@@ -15,15 +15,10 @@ const POINTS: readonly { key: string; icon: LucideIcon; textKey: string }[] = [
   { key: 'control', icon: CalendarCheck, textKey: 'weeklyReview.welcome.control' },
 ];
 
-/**
- * The one-time introduction shown the first time a Weekly Review has something in it. `onClose`
- * is the only way out and is where the caller records that it was seen.
- */
 export function WeeklyReviewWelcome({
   weekdayLabel,
   onClose,
 }: {
-  /** The review day, already localized ("Monday"). */
   weekdayLabel: string;
   onClose: () => void;
 }) {
@@ -40,7 +35,6 @@ export function WeeklyReviewWelcome({
       footer={<Button label={t('weeklyReview.welcome.cta')} width="full" onPress={onClose} />}
     >
       <View className="gap-4 pb-4" testID="weekly-review-welcome">
-        {/* Shown once, the first time a review has something in it: Loggy introduces the ritual. */}
         {showLoggy ? (
           <View className="items-center">
             <LoggyPose pose="pointing" height={WELCOME_POSE_HEIGHT} />

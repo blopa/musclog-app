@@ -9,13 +9,11 @@ import {
 import { digestibleCarbs } from './carbsConvention';
 import { roundToDecimalPlaces } from './roundDecimal';
 
-/** Coerce API / DB values that may be strings (e.g. "0") into finite numbers for macro comparisons. */
 export function toFiniteMacro(value: unknown): number {
   const n = typeof value === 'number' ? value : Number(value);
   return Number.isFinite(n) ? n : 0;
 }
 
-/** True if any of protein, carbs, fat, or fiber is non-zero (per 100g). */
 export function hasAnyMacroValue(data: {
   protein?: unknown;
   carbs?: unknown;
@@ -30,10 +28,6 @@ export function hasAnyMacroValue(data: {
   );
 }
 
-/**
- * US-style energy from macros (per 100g): total carbohydrate includes fiber; fiber is counted at 2 kcal/g.
- * digestible carbs = max(0, carbs − fiber). Alcohol contributes 7 kcal/g.
- */
 export function inferCaloriesFromMacrosPer100g(
   protein: unknown,
   carbs: unknown,
@@ -97,9 +91,6 @@ export function applyInferredCaloriesFromMacrosIfNeeded(
   };
 }
 
-/**
- * Rounded per-100g kcal for list/search UI: when energy is missing or zero, infer from macros if possible.
- */
 export function resolveRoundedPer100gCaloriesForDisplay(input: {
   calories?: unknown;
   protein?: unknown;

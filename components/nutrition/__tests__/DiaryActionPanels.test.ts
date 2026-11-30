@@ -2,12 +2,6 @@
  * @jest-environment jsdom
  */
 
-/**
- * The host every diary surface (a food, a meal section, a grouped meal, a long-press selection)
- * files its actions with. The sheets are stubbed down to their props, so these pin what the host
- * itself owns: which write runs, what is reported, and what happens when it fails.
- */
-
 import { act, render } from '@testing-library/react';
 import { createElement } from 'react';
 

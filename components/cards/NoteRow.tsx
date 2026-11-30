@@ -5,10 +5,6 @@ import { useTheme } from '@/hooks/useTheme';
 
 import type { NoteListItemProps } from './noteListItem';
 
-/**
- * The flat "Earlier" row. Deliberately recedes against the elevated `NoteCard` tiles: no border,
- * no shadow, a step-down radius, timestamp above the text, and a tighter clamp.
- */
 export function NoteRow({ note, relativeTime, onPress, onMenuPress }: NoteListItemProps) {
   const theme = useTheme();
 

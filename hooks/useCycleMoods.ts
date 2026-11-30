@@ -8,7 +8,6 @@ import type UserMetric from '@/database/models/UserMetric';
 import { calendarDateFromRecordDay } from '@/utils/calendarDate';
 import type { MoodPoint } from '@/utils/cycle/cycleInsights';
 
-/** Shared mood stays observable so cycle summaries and exports include edits made elsewhere. */
 export function useCycleMoods(enabled = true) {
   const [moods, setMoods] = useState<MoodPoint[]>([]);
   const [isLoading, setLoading] = useState(true);
@@ -43,8 +42,6 @@ export function useCycleMoods(enabled = true) {
                 return;
               }
 
-              // Only values on the shared 0–4 scale: anything else cannot be labelled, compared
-              // or exported (the cycle file format rejects it), so one bad row cannot break them.
               setMoods([
                 ...new Map(
                   points.filter((point) => isMoodValue(point.value)).map((p) => [p.date, p])

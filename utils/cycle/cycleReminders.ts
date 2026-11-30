@@ -14,7 +14,6 @@ export type CycleReminderKind =
   | 'backup'
   | 'pill';
 
-/** Ordered for settings and previews: estimates first, then routines the person scheduled. */
 export const CYCLE_REMINDER_KINDS: readonly CycleReminderKind[] = [
   'period-start',
   'period-due',
@@ -30,10 +29,6 @@ export function isCycleReminderKind(value: string): value is CycleReminderKind {
   return (CYCLE_REMINDER_KINDS as readonly string[]).includes(value);
 }
 
-/**
- * Where a reminder's date comes from. A prediction is an estimate from the person's own cycles; a
- * routine is a time they chose. Settings and the "why did I get this?" sheet both say which.
- */
 export const CYCLE_REMINDER_BASIS: Record<CycleReminderKind, 'estimate' | 'routine'> = {
   'period-start': 'estimate',
   'period-due': 'estimate',
@@ -45,24 +40,13 @@ export const CYCLE_REMINDER_BASIS: Record<CycleReminderKind, 'estimate' | 'routi
   backup: 'routine',
 };
 
-/**
- * Reminders a pause does not silence. A pill reminder is an adherence tool the person relies on;
- * pausing "the cycle notifications" while grieving or travelling must not make them miss a pill.
- */
 export const PAUSE_EXEMPT: ReadonlySet<CycleReminderKind> = new Set(['pill']);
 
 export interface CycleReminder {
   kind: CycleReminderKind;
-  /** The first (or only) time it fires. */
   date: Date;
-  /** Fires every day at `date`'s time: one OS slot instead of a month of one-shot reminders. */
   repeatsDaily?: boolean;
-  /** For the wording: the estimated range or day the reminder is about. */
   range?: { from: number; to: number };
-  /**
-   * The last one-shot planned ahead: nothing more is scheduled until the app is opened, and the
-   * reminder says so instead of the series ending in silence.
-   */
   renewalDue?: boolean;
 }
 
@@ -76,7 +60,6 @@ export const DEFAULT_CYCLE_REMINDERS: CycleReminderPreferences = {
   endCheck: false,
 };
 
-/** Days of one-shot pill reminders planned ahead; renewed whenever the app comes to the foreground. */
 export const PILL_HORIZON_DAYS = 28;
 
 export const DEFAULT_PILL_SCHEDULE: Omit<PillSchedule, 'packStart'> = {
@@ -87,7 +70,6 @@ export const DEFAULT_PILL_SCHEDULE: Omit<PillSchedule, 'packStart'> = {
   breakDays: 7,
 };
 
-/** Shared opt-ins for newly planned reminders and copies already snoozed with the OS. */
 function isReminderEnabled(
   kind: CycleReminderKind,
   prefs: CycleReminderPreferences,
@@ -113,14 +95,12 @@ function isReminderEnabled(
   }
 }
 
-/** Whether a pause is in force at `nowMs`. `until: null` pauses until the person resumes. */
 export function isPaused(prefs: CycleReminderPreferences, nowMs: number): boolean {
   const pause = prefs.pause;
 
   return pause != null && (pause.until == null || pause.until > nowMs);
 }
 
-/** Whether `day` is a pill-taking day of the schedule (not a pill-free day). */
 export function isPillDay(schedule: PillSchedule, day: number): boolean {
   if (schedule.breakDays === 0) {
     return day >= schedule.packStart;
@@ -135,12 +115,6 @@ export function isPillDay(schedule: PillSchedule, day: number): boolean {
   return offset % length < schedule.activeDays;
 }
 
-/**
- * Every cycle reminder that should be scheduled now, in one pure pass. Predictions only exist for
- * an estimate the screen would show (the timeline already folds in the context: hormonal methods,
- * pregnancy, a loss, no-bleeding tracking), so changing the context cancels them on the next
- * reschedule. Dates use calendar arithmetic, so they survive a DST change.
- */
 export function planCycleReminders(
   timeline: CycleTimeline | null,
   nowMs: number,
@@ -186,7 +160,6 @@ export function planCycleReminders(
       reminders.push({ kind: 'period-due', date: atTime(prediction.mostLikely), range });
     }
 
-    // The day after the latest plausible start: "longer than your recent pattern", never "late".
     if (enabled('period-late')) {
       reminders.push({
         kind: 'period-late',
@@ -264,13 +237,10 @@ export function planCycleReminders(
       return true;
     }
 
-    // A repeating reminder cannot start later, so a paused one waits for the next reschedule
-    // after the pause ends (every app foreground); a one-shot after the pause is kept.
     return !r.repeatsDaily && r.date.getTime() > pauseEnd;
   });
 }
 
-/** The soonest reminder that will fire, for the settings' "next reminder" line. */
 export function nextReminder(reminders: CycleReminder[]): CycleReminder | null {
   return reminders.reduce<CycleReminder | null>(
     (soonest, r) => (!soonest || r.date.getTime() < soonest.date.getTime() ? r : soonest),
@@ -278,22 +248,11 @@ export function nextReminder(reminders: CycleReminder[]): CycleReminder | null {
   );
 }
 
-/** "Later" on a pill reminder: soon enough to still be the same dose window. */
 export const PILL_LATER_MINUTES = 30;
-/** "Snooze" on any other cycle reminder. */
 export const CYCLE_SNOOZE_MINUTES = 60;
 
-/** The one answer a pill reminder's buttons record on the day; the diary shows it as ordinary data. */
 export type PillAnswer = 'taken' | 'skipped';
 
-/**
- * Whether a snoozed copy of a reminder may still fire. A snooze outlives the reschedule that
- * ordinary reminders are replaced by, so it has to be re-checked against what the plan would say
- * now: a pause silences everything but the pill, and an estimate (a period or a fertile window)
- * must not be repeated after a context change — pregnancy, a loss, a hormonal method — has taken
- * the prediction away. A routine the person scheduled (daily check-in, backup, pill) has no such
- * dependency.
- */
 export function isSnoozeStillValid(
   kind: CycleReminderKind,
   state: {

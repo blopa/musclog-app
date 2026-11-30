@@ -1,7 +1,3 @@
-/**
- * Theme configuration for the app
- * Centralizes colors, typography, spacing, and other design tokens
- */
 import { Appearance } from 'react-native';
 
 import { THEME_IDS, type ThemeId } from './constants/settings';
@@ -20,12 +16,10 @@ type FixGradientTokens<T> = {
   [K in keyof T]: T[K] extends readonly unknown[] ? GradientStops : T[K];
 };
 
-/** Everything that does not depend on the palette. Shared by every theme. */
 const staticTokens = {
   typography: {
-    // Font sizes
     fontSize: {
-      xxs: 10, // Extra extra small font size (for badges, etc.)
+      xxs: 10,
       xs: 12,
       sm: 14,
       base: 16,
@@ -41,7 +35,6 @@ const staticTokens = {
       '8xl': 96,
     },
 
-    // Font weights
     fontWeight: {
       normal: '400',
       medium: '500',
@@ -51,14 +44,12 @@ const staticTokens = {
       black: '900',
     },
 
-    // Line heights
     lineHeight: {
       tight: 1.25,
       normal: 1.5,
       relaxed: 1.75,
     },
 
-    // Letter spacing
     letterSpacing: {
       tight: -0.5,
       normal: 0,
@@ -69,9 +60,8 @@ const staticTokens = {
   },
 
   spacing: {
-    // Padding
     padding: {
-      zero: 0, // Zero padding
+      zero: 0,
       xs: 4,
       sm: 8,
       md: 12,
@@ -81,24 +71,20 @@ const staticTokens = {
       '2xl': 32,
       '3xl': 48,
       '80': 80,
-      // Additional padding values for fractional spacing
-      '1half': 6, // 1.5 * 4 = 6px
-      '2half': 10, // 2.5 * 4 = 10px
-      '3half': 14, // 3.5 * 4 = 14px
-      '4half': 18, // 4.5 * 4 = 18px
-      // Specific padding values found in codebase
+      '1half': 6,
+      '2half': 10,
+      '3half': 14,
+      '4half': 18,
       '5': 20,
       '6': 24,
-      '4xl': 120, // Large padding for footer spacing
-      '5xl': 160, // Padding for modal content
-      // Fractional padding values
-      xsHalf: 2, // xs / 2 = 4 / 2 = 2px
+      '4xl': 120,
+      '5xl': 160,
+      xsHalf: 2,
       bottomButton: 165,
     },
 
-    // Margin/Gap
     gap: {
-      zero: 0, // Zero gap
+      zero: 0,
       xs: 4,
       sm: 8,
       md: 12,
@@ -107,23 +93,19 @@ const staticTokens = {
       xl: 24,
       '2xl': 32,
       '3xl': 48,
-      // Additional gap values for fractional spacing
-      '2half': 10, // 2.5 * 4 = 10px
-      '3half': 14, // 3.5 * 4 = 14px
-      '4half': 18, // 4.5 * 4 = 18px
-      // Specific gap values found in codebase
+      '2half': 10,
+      '3half': 14,
+      '4half': 18,
       '8': 8,
-      // Very small spacing values
-      '1': 1, // 1px gap (for dividers)
-      '2': 2, // 2px gap
+      '1': 1,
+      '2': 2,
     },
 
-    // Margin (same values as padding for consistency)
     margin: {
-      zero: 0, // Zero margin
-      '2': 2, // 2px margin
+      zero: 0,
+      '2': 2,
       xs: 4,
-      '1half': 6, // 1.5 * 4 = 6px
+      '1half': 6,
       sm: 8,
       md: 12,
       base: 16,
@@ -140,12 +122,8 @@ const staticTokens = {
   },
 
   borderRadius: {
-    // The scale, named by role (theme.shape.js). New code reads these.
     ...RADIUS,
     full: 9999,
-    // Size-named aliases kept for existing call sites, each resolved onto the role it was used
-    // for: `md` was the input/small-button radius, `lg`/`xl` the card radius, `2xl` and up the
-    // sheet and dialog radius.
     xs: RADIUS.tag,
     sm: RADIUS.control,
     md: RADIUS.control,
@@ -154,96 +132,85 @@ const staticTokens = {
     '2xl': RADIUS.sheet,
     '3xl': RADIUS.sheet,
     '4xl': RADIUS.sheet,
-    // Literal values for shapes that are not part of the scale.
-    '2': 2, // 2px border radius (for small dots)
-    '10': 10, // 10px border radius
-    '20': 20, // 20px border radius
-    '125': 125, // 125px for large circular backgrounds
-    '150': 150, // 150px for large circular backgrounds
+    '2': 2,
+    '10': 10,
+    '20': 20,
+    '125': 125,
+    '150': 150,
   },
 
-  // Border widths
   borderWidth: {
-    none: 0, // No border
+    none: 0,
     thin: 1,
     medium: 2,
-    thick: 3, // 3px border width (for group indicators)
-    // Additional border widths
-    accent: 5, // For accent borders like snackbar
-    thick6: 6, // 6px border width
+    thick: 3,
+    accent: 5,
+    thick6: 6,
   },
 
-  // Negative offsets (for decorative positioning, glows, badges, etc.)
   offset: {
-    glowSmall: -1, // Small offset for border glows
-    badge: -8, // Badge positioning offset
-    glowMedium: -40, // Medium offset for glow effects
-    glowLarge: -50, // Large offset for glow effects
+    glowSmall: -1,
+    badge: -8,
+    glowMedium: -40,
+    glowLarge: -50,
   },
 
-  // Stroke widths (for icons and SVG)
   strokeWidth: {
-    none: 0, // No stroke
-    extraThin: 0.5, // 0.5px stroke width
+    none: 0,
+    extraThin: 0.5,
     thin: 1,
-    medium: 2, // 2px stroke width
+    medium: 2,
     thick: 3,
   },
 
-  // Shadow offset values (for individual shadow properties)
   shadowOffset: {
-    zero: { width: 0, height: 0 }, // No offset
-    sm: { width: 0, height: 1 }, // Small offset
-    md: { width: 0, height: 2 }, // Medium offset
-    lg: { width: 0, height: 4 }, // Large offset
+    zero: { width: 0, height: 0 },
+    sm: { width: 0, height: 1 },
+    md: { width: 0, height: 2 },
+    lg: { width: 0, height: 4 },
   },
 
-  // Shadow opacity values (for individual shadow properties)
   shadowOpacity: {
-    veryLight: 0.03, // Very light shadow (3%)
-    light: 0.1, // Light shadow (10%)
-    medium: 0.3, // Medium shadow (30%)
-    mediumHeavy: 0.4, // Medium-heavy shadow (40%)
-    medium50: 0.5, // Medium shadow (50%)
-    heavy: 0.8, // Heavy shadow (80%)
-    full: 1.0, // Full opacity
+    veryLight: 0.03,
+    light: 0.1,
+    medium: 0.3,
+    mediumHeavy: 0.4,
+    medium50: 0.5,
+    heavy: 0.8,
+    full: 1.0,
   },
 
-  // Shadow radius values (for individual shadow properties)
   shadowRadius: {
-    sm: 2, // Small radius
-    md: 8, // Medium radius
-    lg: 10, // Large radius
-    xl: 20, // Extra large radius
-    '2xl': 40, // 2x extra large radius
+    sm: 2,
+    md: 8,
+    lg: 10,
+    xl: 20,
+    '2xl': 40,
   },
 
-  // Elevation values (for Android shadow elevation)
   elevation: {
-    none: 0, // No elevation
-    sm: 2, // Small elevation
-    md: 3, // Medium elevation
-    lg: 5, // Large elevation
-    xl: 8, // Extra large elevation
-    '2xl': 10, // 2x extra large elevation
-    '3xl': 20, // 3x extra large elevation
+    none: 0,
+    sm: 2,
+    md: 3,
+    lg: 5,
+    xl: 8,
+    '2xl': 10,
+    '3xl': 20,
   },
 
-  // Z-index values (for layering elements)
   zIndex: {
-    base: 0, // Base layer
-    aboveBase: 1, // Just above base layer (for sliders, etc.)
-    overlayLow: 5, // Low-level overlays (gradients, backgrounds)
-    dropdown: 10, // Dropdown menus
-    sticky: 20, // Sticky headers
-    overlay: 30, // Overlays
-    modal: 40, // Modals
-    popover: 50, // Popovers and tooltips
-    tooltip: 100, // Tooltips
-    max: 2000, // Maximum z-index (for critical overlays)
+    base: 0,
+    aboveBase: 1,
+    overlayLow: 5,
+    dropdown: 10,
+    sticky: 20,
+    overlay: 30,
+    modal: 40,
+    popover: 50,
+    tooltip: 100,
+    max: 2000,
   },
 
-  // Icon sizes
   iconSize: {
     xs: 14,
     sm: 16,
@@ -256,11 +223,9 @@ const staticTokens = {
     '5xl': 48,
     '6xl': 64,
     '7xl': 96,
-    // Large background icons
     background: 160,
   },
 
-  // Common sizes (for width, height, etc.)
   size: {
     xs: 4,
     sm: 8,
@@ -272,7 +237,6 @@ const staticTokens = {
     '3xl': 48,
     '4xl': 64,
     '5xl': 80,
-    // Specific sizes (matching Tailwind scale)
     '1': 4,
     '2': 8,
     '3': 12,
@@ -294,39 +258,36 @@ const staticTokens = {
     '48': 192,
     '56': 224,
     '64': 256,
-    '44': 44, // 44px size (for button heights)
-    '60': 60, // 60px size (common width)
-    '96': 96, // 96px size (for widths)
-    '100': 100, // Common spacing/height value
-    '120': 120, // Common spacing/height value
-    '150': 150, // Common size value
-    '180': 180, // Common height value (for cards)
-    '400': 400, // Common max width value
-    '480': 480, // Common max width value
-    '160': 160, // Common size value (for illustrations/glows)
-    '240': 240, // Common min width value (for cards)
-    '250': 250, // Common size value (for background glows)
-    '256': 256, // Common size value (for illustrations)
-    '280': 280, // Common max width value
-    '300': 300, // Common size value (for background glows)
-    '384': 384, // Common height value
-    // Fractional sizes (using valid keys)
-    half: 2, // 0.5 * 4 = 2px
-    '1half': 6, // 1.5 * 4 = 6px
-    '2half': 10, // 2.5 * 4 = 10px
-    '3half': 14, // 3.5 * 4 = 14px
+    '44': 44,
+    '60': 60,
+    '96': 96,
+    '100': 100,
+    '120': 120,
+    '150': 150,
+    '180': 180,
+    '400': 400,
+    '480': 480,
+    '160': 160,
+    '240': 240,
+    '250': 250,
+    '256': 256,
+    '280': 280,
+    '300': 300,
+    '384': 384,
+    half: 2,
+    '1half': 6,
+    '2half': 10,
+    '3half': 14,
   },
 
-  // Max widths
   maxWidth: {
     sm: 384,
     md: 416,
     lg: 520,
-    '400': 400, // 400px max width
-    '480': 480, // 480px max width
+    '400': 400,
+    '480': 480,
   },
 
-  // Component-specific sizes
   components: {
     button: {
       height: {
@@ -337,18 +298,13 @@ const staticTokens = {
     },
   },
 
-  // Aspect ratios
   aspectRatio: {
-    square: 1, // 1:1
-    portrait: 4 / 5, // 4:5 (portrait)
-    landscape: 4 / 3, // 4:3 (landscape)
+    square: 1,
+    portrait: 4 / 5,
+    landscape: 4 / 3,
   },
 } as const;
 
-/**
- * Shadows are palette-dependent: `palette.shadow` is the scrim colour, which stays
- * dark in every theme, and the coloured glows follow their accent.
- */
 function createShadows(palette: ThemePalette) {
   return {
     sm: {
@@ -379,7 +335,6 @@ function createShadows(palette: ThemePalette) {
       shadowRadius: 8,
       elevation: 5,
     },
-    // Additional shadow variants
     none: {
       shadowColor: palette.shadow,
       shadowOffset: { width: 0, height: 0 },
@@ -387,7 +342,6 @@ function createShadows(palette: ThemePalette) {
       shadowRadius: 0,
       elevation: 0,
     },
-    // Specific shadow radius values
     radius3: {
       shadowColor: palette.shadow,
       shadowOffset: { width: 0, height: 2 },
@@ -430,7 +384,6 @@ function createShadows(palette: ThemePalette) {
       shadowRadius: 40,
       elevation: 20,
     },
-    // Custom shadow for sliders
     slider: {
       shadowColor: palette.shadow,
       shadowOffset: { width: 0, height: 0 },
@@ -473,20 +426,12 @@ export const THEMES = Object.fromEntries(
   THEME_IDS.map((themeId) => [themeId, createTheme(themeColorsById[themeId])])
 ) as Record<ThemeId, Theme>;
 
-// Aliases for the call sites whose concern is specifically display mode — a
-// push notification's accent, or a widget that cannot read the preference.
 export const darkTheme = THEMES[DEFAULT_THEME_BY_MODE.dark];
 export const lightTheme = THEMES[DEFAULT_THEME_BY_MODE.light];
 
-// Type exports for TypeScript
 export type ThemeColors = Theme['colors'];
 export type ThemeTypography = Theme['typography'];
 
-/**
- * Asynchronously get the active theme based on user preference and system settings.
- * Use this in non-React parts (like services or background tasks).
- * This will not dynamically update if the theme is changed while the code is running.
- */
 export async function getTheme(): Promise<Theme> {
   try {
     const preference = await SettingsService.getThemePreference();

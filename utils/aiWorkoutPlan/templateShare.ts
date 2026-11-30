@@ -15,14 +15,12 @@ import {
   WORKOUT_NAME_MAX,
 } from './contract';
 
-/** What the share needs of one saved set (a subset of `WorkoutTemplateSet`). */
 export type ShareableTemplateSet = {
   targetReps: number;
   restTimeAfter?: number | null;
   setType?: string | null;
 };
 
-/** What the share needs of one saved exercise block (a subset of `WorkoutTemplateExercise`). */
 export type ShareableTemplateExercise = {
   exerciseId: string;
   notes?: string | null;
@@ -38,19 +36,12 @@ export type ShareableTemplate = {
 
 export type TemplateShare = {
   url: string;
-  /** Exercises left out: custom exercises have no catalogue slug the other phone could resolve. */
   skippedExercises: number;
 };
 
 const clamp = (value: number, [min, max]: readonly [number, number]) =>
   Math.min(max, Math.max(min, Math.round(value)));
 
-/**
- * Turns one saved workout into the `musclog-workout-plan` document the import review reads, with a
- * single workout. Only catalogue exercises can travel (the document names exercises by slug, and a
- * custom exercise exists on this phone only); warm-up sets are not part of the plan; the document
- * carries no loads, the receiver's own profile suggests them. Returns null when nothing is left.
- */
 export function templateToPlanDocument(
   template: ShareableTemplate
 ): { document: Record<string, unknown>; skippedExercises: number } | null {
@@ -115,11 +106,6 @@ export function templateToPlanDocument(
   };
 }
 
-/**
- * The `https://musclog.app/open#workout=…` link for a saved workout, or null when nothing can be
- * shared or the link would exceed the size the rest of the open-link code accepts. The payload sits
- * in the URL fragment, so no server ever sees it.
- */
 export function buildTemplateShare(template: ShareableTemplate): TemplateShare | null {
   const built = templateToPlanDocument(template);
 

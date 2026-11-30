@@ -6,13 +6,11 @@ import type { GatedAiProvider } from '@/hooks/useAiConsentGate';
 import { AI_ACCURACY_CONSENT_KEY, withAiAccuracyConsent } from '@/utils/aiConsent';
 
 type AiProviderConsentModalProps = {
-  /** The provider being asked about, or null while nothing is being asked. */
   provider: GatedAiProvider | null;
   onClose: () => void;
   onConfirm: () => void;
 };
 
-/** The question asked before the free tier or one of the person's own providers gets any data. */
 export function AiProviderConsentModal({
   provider,
   onClose,

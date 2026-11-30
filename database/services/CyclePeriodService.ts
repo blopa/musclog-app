@@ -40,7 +40,6 @@ const payloadOf = (dto: CyclePeriodDto): PeriodPayload => ({
   note: dto.note,
 });
 
-/** An end date and its kind must agree: only `open` and `unknown` may have no end date. */
 function normalizeEnd(endDate: number | null | undefined, endKind: PeriodEndKind | undefined) {
   if (endDate == null) {
     return {
@@ -55,13 +54,7 @@ function normalizeEnd(endDate: number | null | undefined, endKind: PeriodEndKind
   };
 }
 
-/**
- * Period writes. Every method reads the cycle's periods INSIDE its own writer (so two concurrent
- * edits cannot both pass the overlap check against the same snapshot) and the encryption key is
- * resolved before the writer opens so a keystore read never sits on the write lock.
- */
 export class CyclePeriodService {
-  /** Create a period; a second request for the same start day returns the existing one. */
   static async create(cycleId: string, rawInput: NewPeriod): Promise<CyclePeriodDto> {
     await primeCycleEncryption();
     const input = { ...rawInput, startDate: localDayStartFromUtcMs(rawInput.startDate) };
@@ -98,10 +91,6 @@ export class CyclePeriodService {
     });
   }
 
-  /**
-   * "My period started": closes whatever period was still open as `unknown` (the user never
-   * said when it ended, so no end is invented) and opens a new one, in one batch.
-   */
   static async start(cycleId: string, rawStartDate: number): Promise<CyclePeriodDto> {
     await primeCycleEncryption();
     const startDate = localDayStartFromUtcMs(rawStartDate);
@@ -164,10 +153,8 @@ export class CyclePeriodService {
     });
   }
 
-  /** "My period ended": ends the open period that started on or before `endDate`. */
   static async end(cycleId: string, rawEndDate: number): Promise<void> {
     await primeCycleEncryption();
-    // A day, like every start date: a mid-day instant would make the period one day longer.
     const endDate = localDayStartFromUtcMs(rawEndDate);
 
     await database.write(async () => {
@@ -243,7 +230,6 @@ export class CyclePeriodService {
     });
   }
 
-  /** Undo of `remove`. Refused (overlap) if the user has since logged something in its place. */
   static async restore(id: string): Promise<void> {
     await primeCycleEncryption();
 

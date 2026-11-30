@@ -35,19 +35,6 @@ export const WHATS_NEW_ICONS = [
 ] as const;
 export type WhatsNewIconName = (typeof WHATS_NEW_ICONS)[number];
 
-/**
- * Loggy poses a release may name (a subset of `LoggyPoseName`). Each is the joke or the job of the
- * page that names it: `running` introduces him, `writing` is the import (and, in 2.18.0, the meal
- * camera's notes: you write a few lines beside your photos), `trophy` the year story, `flex`
- * strength levels and `magnify` the training-load map; `iron` (dumbbell overhead, VIP rosette, an
- * IRON kettlebell) opens the Musclog Iron tour. The on-device AI pages use `celebrating` (the AI
- * now on the phone), `magnify` (it looks at your meal photo) and `reading` (you read and check
- * every result). On the voice page (2.18.15) he acts out whichever sentence is tapped: `eating`
- * (a meal), `coffee` (the same breakfast again), `magnify` (a food search), `flex` (a weigh-in),
- * `lifting` (a workout), `running` (a run), `salad` (the camera), `writing` (a note), `pointing`
- * (a screen) and `thinking` (a question). The 2.19.0 supporter screen uses `lifting` under
- * "Spot me?".
- */
 export const WHATS_NEW_POSES = [
   'celebrating',
   'iron',
@@ -66,7 +53,6 @@ export const WHATS_NEW_POSES = [
 ] as const satisfies readonly LoggyPoseName[];
 export type WhatsNewPoseName = (typeof WHATS_NEW_POSES)[number];
 
-/** Facts about the person's data that can gate a whole page of a release. */
 export const WHATS_NEW_CONDITIONS = [
   'cycleTracking',
   'premium',
@@ -75,7 +61,6 @@ export const WHATS_NEW_CONDITIONS = [
 ] as const;
 export type WhatsNewCondition = (typeof WHATS_NEW_CONDITIONS)[number];
 export type WhatsNewContext = Record<WhatsNewCondition, boolean>;
-/** Nothing is known: every conditional page stays hidden. */
 export const EMPTY_WHATS_NEW_CONTEXT: WhatsNewContext = {
   cycleTracking: false,
   premium: false,

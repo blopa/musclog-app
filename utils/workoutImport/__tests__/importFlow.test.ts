@@ -164,7 +164,6 @@ describe('importFlowReducer', () => {
 
     state = importFlowReducer(state, { type: 'clearChoice', name: 'Bench Press' });
 
-    // With no choice the commit would skip the name, and its sets would silently vanish.
     expect(state.choices['Bench Press']).toEqual(proposed);
     expect(resolutionsFor(state).get('Bench Press')?.kind).toBe('existing');
   });

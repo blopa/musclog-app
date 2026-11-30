@@ -33,7 +33,6 @@ export function EndWorkoutModal({
 
   useEffect(() => {
     if (visible) {
-      // Animate in
       Animated.parallel([
         Animated.spring(scaleAnim, {
           toValue: 1,
@@ -48,7 +47,6 @@ export function EndWorkoutModal({
         }),
       ]).start();
     } else {
-      // Animate out
       Animated.parallel([
         Animated.timing(scaleAnim, {
           toValue: 0,
@@ -74,13 +72,11 @@ export function EndWorkoutModal({
       onRequestClose={isBusy ? () => {} : onClose}
       statusBarTranslucent={Platform.OS !== 'web'}
     >
-      {/* Backdrop */}
       <Pressable
         className="flex-1 items-center justify-center p-4"
         style={[{ backgroundColor: theme.colors.overlay.scrim60 }, webBackdropStyle]}
         onPress={isBusy ? undefined : onClose}
       >
-        {/* Modal Content */}
         <Pressable
           onPress={(e) => e.stopPropagation()}
           style={{ width: '100%', maxWidth: theme.size['384'] }}
@@ -102,7 +98,6 @@ export function EndWorkoutModal({
                 borderRadius: theme.borderRadius['3xl'],
               }}
             >
-              {/* Header */}
               <View
                 style={{
                   borderBottomWidth: theme.borderWidth.thin,
@@ -113,8 +108,6 @@ export function EndWorkoutModal({
                   className={`flex-row items-center justify-between gap-3 ${cramped ? 'p-5' : 'p-6'}`}
                 >
                   <View className="min-w-0 flex-1 flex-row items-center gap-3">
-                    {/* The flag tile is decoration: on a cramped layout the title gets the width
-                        it needs, so no word in it breaks. */}
                     {cramped ? null : (
                       <View className="h-12 w-12 shrink-0 items-center justify-center rounded-full bg-bg-tint">
                         <Flag
@@ -140,14 +133,12 @@ export function EndWorkoutModal({
                 </View>
               </View>
 
-              {/* Content */}
               <View className="p-6">
                 <Text className="text-base leading-relaxed text-text-primary">
                   {t('endWorkout.confirmation')}
                 </Text>
               </View>
 
-              {/* Action Buttons */}
               <View className="gap-3 px-4 pb-6">
                 <Button
                   label={t('endWorkout.finishAndSave')}
@@ -160,11 +151,9 @@ export function EndWorkoutModal({
                     }
 
                     setIsSaving(true);
-                    // Small delay to allow React to render the loading state before closing
                     await new Promise<void>((resolve) => setTimeout(resolve, 1));
                     try {
                       await (onFinishAndSave?.() ?? Promise.resolve());
-                      // Don't call onClose — parent either navigates (screen unmounts) or hides this modal via state; closing first would cause a flash.
                     } finally {
                       setIsSaving(false);
                     }
@@ -185,11 +174,9 @@ export function EndWorkoutModal({
                     }
 
                     setIsDiscarding(true);
-                    // Small delay to allow React to render the loading state before closing
                     await new Promise<void>((resolve) => setTimeout(resolve, 1));
                     try {
                       await (onFinishAndDiscard?.() ?? Promise.resolve());
-                      // Don't call onClose — parent navigates or updates state; closing first would cause a flash.
                     } finally {
                       setIsDiscarding(false);
                     }

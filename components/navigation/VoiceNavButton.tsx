@@ -16,36 +16,22 @@ import { useHoldToTranscribe } from '@/hooks/useHoldToTranscribe';
 import { useLockedHoldGuards } from '@/hooks/useLockedHoldGuards';
 import { NO_VOICE_DRAG, voiceDrag } from '@/utils/voiceInput';
 
-/** The hold is read from press in and out; see `CenterNavButton`'s `onLongPress`. */
 const keepHolding = () => {};
 
-/** How far the microphone leans with a sliding finger: enough to feel it, short of the hints. */
 const BUTTON_NUDGE = 14;
 
-/** The button's box in the bar's row before its first layout: the bar's padding and an 80pt circle. */
 const ESTIMATED_BUTTON_BOX = { y: 8, height: 80 };
 
 type VoiceNavButtonProps = {
-  /** The height of the screen the bar sits on; 0 until `MasterLayout` has measured it. */
   frameHeight: number;
 };
 
-/**
- * The bottom bar's centre microphone: hold to speak, let go to have Musclog act on it
- * (`VoiceCommandProvider`), or, with no AI ready, to see the text in a modal. Sliding the held
- * finger up locks the hold (the button then sends it), sliding down cancels it.
- *
- * While a hold runs, `VoiceListeningOverlay` dims the whole screen under the button. It returns a
- * fragment so the overlay is an absolutely positioned child of the bar's `relative flex-row`
- * (it takes no part in the row's layout, so the button keeps its slot).
- */
 export function VoiceNavButton({ frameHeight }: VoiceNavButtonProps) {
   const { t } = useTranslation();
   const { ready, submit } = useVoiceCommands();
   const insets = useAppSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
   const [buttonBox, setButtonBox] = useState(ESTIMATED_BUTTON_BOX);
-  /** Where the holding finger went down; null once its slide has nothing left to decide. */
   const startY = useRef<number | null>(null);
   const [drag, setDrag] = useState(NO_VOICE_DRAG);
   const {
@@ -115,8 +101,6 @@ export function VoiceNavButton({ frameHeight }: VoiceNavButtonProps) {
     );
   };
 
-  // The row's padding is even, so the space under the button is its offset from the row's top;
-  // the bar then pads the screen's bottom inset (`NavigationMenu`).
   const buttonTop = insets.bottom + buttonBox.y + buttonBox.height;
 
   return (

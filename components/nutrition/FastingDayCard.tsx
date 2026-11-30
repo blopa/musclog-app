@@ -12,12 +12,6 @@ type FastingDayCardProps = {
   loading?: boolean;
 };
 
-/**
- * Shown in the food diary when the selected day has no logged food and the fasting-day feature
- * is enabled. Lets the user flag the day as an intentional fast (a real 0-kcal day) or clear the
- * flag. Marking is confirmed by the caller via a ConfirmationModal; unmarking is not, so the
- * fasted row says "Unmark" where the chevron would be rather than relying on the row tap alone.
- */
 export function FastingDayCard({
   isFasted,
   onMark,

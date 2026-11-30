@@ -8,7 +8,6 @@ const read = (file: string) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 
 const workflow = read('.github/workflows/release-android-apk.yml');
 
-/** The text of one job, from its key to the next job. */
 function job(name: string): string {
   const jobs = workflow.slice(workflow.indexOf('\njobs:\n'));
   const match = jobs.match(new RegExp(`\\n  ${name}:\\n([\\s\\S]*?)(?=\\n  \\w+:\\n|$)`));
@@ -19,7 +18,6 @@ function job(name: string): string {
   return match[1];
 }
 
-/** The `run: |` script of the step with this name, dedented, so a test can execute it. */
 function script(stepName: string): string {
   const step = workflow.split(`- name: ${stepName}\n`)[1]?.split('\n      - name: ')[0];
   const block = step?.split(/^\s+run: \|\n/m)[1];

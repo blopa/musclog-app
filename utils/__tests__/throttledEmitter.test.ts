@@ -51,7 +51,6 @@ describe('createThrottledEmitter', () => {
     }
 
     advance(50);
-    // 20 pushes over 200 ms at a 50 ms interval
     expect(emit.mock.calls.length).toBeLessThanOrEqual(6);
     expect(emit.mock.calls[emit.mock.calls.length - 1]).toEqual([19]);
   });

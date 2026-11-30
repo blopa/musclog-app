@@ -9,16 +9,11 @@ import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 type FoodSelectionBarProps = {
   itemCount: number;
   calories: number;
-  /** Intuitive eating hides calorie figures everywhere, this bar included. */
   intuitiveMode: boolean;
   onClose: () => void;
   onActionsPress: () => void;
 };
 
-/**
- * Pinned to the bottom of the food diary while a long-press selection runs: what is selected,
- * a way out, and the one button that opens what can be done with it.
- */
 export function FoodSelectionBar({
   itemCount,
   calories,

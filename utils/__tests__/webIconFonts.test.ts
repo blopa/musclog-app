@@ -28,7 +28,6 @@ jest.mock(
 jest.mock('@/components/DeferredAppBoot', () => ({ DeferredAppBoot: () => null }));
 jest.mock('@/hooks/useBootColors', () => ({ useBootColors: () => ({ surfaceCard: '#fff' }) }));
 jest.mock('@/utils/bootErrorReporting', () => ({ captureBootException: jest.fn() }));
-// The root layout starts crash handling at module load; on web both calls do nothing.
 jest.mock('@/utils/crashReporting', () => ({ startCrashReportingAtLaunch: jest.fn() }));
 jest.mock('@/utils/fatalErrorStore', () => ({ installGracefulFatalHandler: jest.fn() }));
 

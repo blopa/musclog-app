@@ -61,7 +61,6 @@ export default function QuickPreferencesScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View className="px-6 pt-6">
-            {/* Title */}
             <Text className="mb-1 text-2xl font-bold" style={{ color: theme.colors.text.primary }}>
               {t('onboarding.quickPreferences.title')}
             </Text>
@@ -75,7 +74,6 @@ export default function QuickPreferencesScreen() {
               {t('onboarding.quickPreferences.subtitle')}
             </Text>
 
-            {/* Unit System */}
             <View className="mb-8 gap-3">
               <Text className="text-xs font-semibold" style={{ color: theme.colors.text.tertiary }}>
                 {t('onboarding.quickPreferences.unitSystem').toUpperCase()}
@@ -91,13 +89,11 @@ export default function QuickPreferencesScreen() {
               />
             </View>
 
-            {/* Gender */}
             <View className="gap-3">
               <Text className="text-xs font-semibold" style={{ color: theme.colors.text.tertiary }}>
                 {t('onboarding.quickPreferences.gender').toUpperCase()}
               </Text>
 
-              {/* Info note */}
               <View
                 className="rounded-control p-3"
                 style={{ backgroundColor: theme.colors.background.cardElevated }}
@@ -113,7 +109,6 @@ export default function QuickPreferencesScreen() {
                 </Text>
               </View>
 
-              {/* Gender options */}
               {genderOptions.map((opt) => {
                 const isSelected = gender === opt.value;
                 return (

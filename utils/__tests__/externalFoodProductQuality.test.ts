@@ -6,7 +6,6 @@ import {
   resolveExternalFoodSource,
 } from '@/utils/externalFoodProduct';
 
-/** A minimal OFF barcode-detail state: no `source` field, recognised by its product shape. */
 const offDetails = {
   status: 'success',
   product: {
@@ -54,8 +53,6 @@ describe('externalFoodProduct — source resolution and quality dispatch', () =>
     });
 
     it('returns null when the source genuinely cannot be determined', () => {
-      // Deliberately null rather than a guess: the barcode screen shows "no nutrition data"
-      // instead of silently reading the blob with the wrong provider's field names.
       expect(inferBarcodeNutritionSource(null, null)).toBeNull();
       expect(inferBarcodeNutritionSource({ status: 'failure', code: '123' }, null)).toBeNull();
       expect(
@@ -85,8 +82,6 @@ describe('externalFoodProduct — source resolution and quality dispatch', () =>
     });
 
     it('falls back to a source tag carried on the nested product', () => {
-      // Reachable only when the state itself is not a successful OFF product state — otherwise the
-      // OFF guard inside inferBarcodeNutritionSource already claims it.
       expect(
         resolveExternalFoodSource(
           { status: 'failure', product: { source: 'musclog', name: 'Kaas' } } as any,
@@ -96,8 +91,6 @@ describe('externalFoodProduct — source resolution and quality dispatch', () =>
     });
 
     it('never returns null — the save path must write the product under some source', () => {
-      // Unlike inferBarcodeNutritionSource, this runs where a decision is mandatory; OFF is the
-      // documented default.
       expect(resolveExternalFoodSource(null, null)).toBe('openfood');
       expect(resolveExternalFoodSource({ status: 'failure' }, {})).toBe('openfood');
     });
@@ -122,8 +115,6 @@ describe('externalFoodProduct — source resolution and quality dispatch', () =>
     });
 
     it('resolves USDA to undefined instead of sniffing another provider’s field names', () => {
-      // The invariant from AGENTS.md: dispatch on the already-resolved source. Even if a USDA
-      // payload happened to carry an OFF-shaped field, it must not be read as a badge.
       const contaminated = {
         status: 'success',
         source: 'usda',

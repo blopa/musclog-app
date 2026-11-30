@@ -12,10 +12,6 @@ type BodyweightRepCeilingPickerProps = {
   disabled?: boolean;
 };
 
-/**
- * How many reps an unloaded bodyweight exercise climbs to before the app stops adding them and
- * suggests a harder way to progress. A fixed set of choices, never a typed number.
- */
 export function BodyweightRepCeilingPicker({
   value,
   onChange,

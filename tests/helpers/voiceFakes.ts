@@ -1,22 +1,10 @@
-/**
- * What a voice command needs and a headless browser does not have: a microphone that hears what
- * the test says, an AI that answers what the test wants, and a camera worth looking through. All
- * are stand-ins at the edge (the Web Speech API, the provider's HTTP endpoint and
- * `getUserMedia`), so every screen in between is the app's own.
- */
 import type { Page } from '@playwright/test';
 
-/** Drives the fake recognizer from the test. Every call is about the hold in progress. */
 export type FakeSpeechControl = {
-  /** What the microphone permission reads as on the next hold. */
   setPermission: (state: 'granted' | 'denied') => void;
-  /** Keeps the recognizer from ending when the button is let go, so "Finishing" stays up. */
   holdEnd: (hold: boolean) => void;
-  /** One recognition result: what has been heard so far (`isFinal` closes the sentence). */
   say: (text: string, isFinal: boolean) => void;
-  /** Interim results growing a word at a time, as a person speaking would produce them. */
   dictate: (text: string, msPerWord: number) => void;
-  /** A recognizer error with this Web Speech API code, after which the session ends. */
   fail: (code: string) => void;
   end: () => void;
 };
@@ -27,7 +15,6 @@ declare global {
   }
 }
 
-/** Runs in the page before the app does, so it must use nothing from this module. */
 function installInPage() {
   let current: EventTarget | null = null;
   let permission = 'granted';
@@ -109,16 +96,13 @@ export async function installFakeSpeech(page: Page) {
   await page.addInitScript(installInPage);
 }
 
-/** Runs in the page before the app does, so it must use nothing from this module. */
 function installCameraInPage() {
   const getUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-  // Bar and gap widths with no barcode's start pattern, so the scanner never reads a product.
   const widths = [5, 9, 3, 5, 13, 7, 3, 11, 5, 3, 9, 9, 7, 3, 5, 13, 3, 7];
 
   const draw = (context: CanvasRenderingContext2D) => {
     context.fillStyle = '#1d1916';
     context.fillRect(0, 0, 720, 1280);
-    // The package, its top flap and its label.
     context.fillStyle = '#7d5f41';
     context.fillRect(70, 230, 580, 800);
     context.fillStyle = '#6d5238';
@@ -164,7 +148,6 @@ function installCameraInPage() {
   };
 }
 
-/** A camera looking at a package with a barcode, in place of the browser's moving test pattern. */
 export async function installFakeCamera(page: Page) {
   await page.addInitScript(installCameraInPage);
 }
@@ -172,13 +155,9 @@ export async function installFakeCamera(page: Page) {
 type Answer = { status: number; value: unknown };
 
 export type FakeAi = {
-  /** Answers every request for this reply schema with `value`, until told otherwise. */
   reply: (schema: string, value: unknown) => void;
-  /** Answers every request for this reply schema with an HTTP error. */
   fail: (schema: string, status: number) => void;
-  /** Leaves requests for this schema waiting until the returned function answers them. */
   hold: (schema: string) => (value: unknown) => void;
-  /** Schema names that were asked for without an answer being set: the run should have none. */
   unexpected: string[];
 };
 
@@ -205,10 +184,6 @@ function completion(value: unknown) {
   };
 }
 
-/**
- * Stands in for the OpenAI API (the app is set up with a made-up key), choosing each answer by the
- * name of the JSON schema the request asks for. Nothing reaches OpenAI.
- */
 export async function installFakeAi(page: Page): Promise<FakeAi> {
   const answers = new Map<string, Promise<Answer>>();
   const unexpected: string[] = [];
@@ -227,7 +202,6 @@ export async function installFakeAi(page: Page): Promise<FakeAi> {
     }
 
     const { status, value } = (await pending) ?? { status: 400, value: null };
-    // A reload while a request was held leaves nobody to answer.
     await route
       .fulfill({
         status,

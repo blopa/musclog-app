@@ -79,7 +79,6 @@ test('replays the newest live release, regardless of history, capped', () => {
 });
 
 describe('first production release with the tour (2.15.2)', () => {
-  // The real registry, not a fixture: this is the promise made to every user who updates.
   const { whatsNewReleases } = jest.requireActual('@/data/whatsNew/releases') as {
     whatsNewReleases: WhatsNewRelease[];
   };

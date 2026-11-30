@@ -13,7 +13,6 @@ export async function generateStaticParams(): Promise<{ page: string; tag: strin
   return getBlogTagSummaries(posts).flatMap(({ tag }) => {
     const { totalPages } = paginateBlogPosts(postsWithTag(posts, tag), 1);
 
-    // Page 1 is the tag root, which is its own route — see `blogRoutes.js`.
     return Array.from({ length: Math.max(0, totalPages - 1) }, (_, index) => ({
       page: String(index + 2),
       tag,

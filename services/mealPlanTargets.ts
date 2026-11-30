@@ -17,14 +17,8 @@ export type MealPlanMacroTargets = {
   fiber: number;
 };
 
-/** Height used for the on-the-spot plan when the person never entered one. */
 const FALLBACK_HEIGHT_CM = 170;
 
-/**
- * A generated meal plan never aims below the minimum Musclog recommends, even when a goal typed by
- * hand does, unless the person turned that minimum off in Advanced settings. Protein, carbs and fat
- * grow with the calories.
- */
 async function atLeastMinimumCalories(
   targets: MealPlanMacroTargets
 ): Promise<MealPlanMacroTargets> {
@@ -49,11 +43,6 @@ async function atLeastMinimumCalories(
   };
 }
 
-/**
- * The daily targets a generated meal plan aims for: the person's current goal as it resolves
- * today, else a plan calculated on the spot from their profile and latest weight. Undefined when
- * there is neither (no goal and no weigh-in), so the plan is generated without targets.
- */
 export async function resolveMealPlanMacroTargets(): Promise<MealPlanMacroTargets | undefined> {
   const currentGoal = await NutritionGoalService.getCurrent();
   if (currentGoal) {

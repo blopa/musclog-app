@@ -1,19 +1,10 @@
-// Several independent readings of one extraction (a nutrition label, past workouts, a food log),
-// combined field by field, with the fields they disagreed on listed so only those are asked again.
-// An optional arbiter (a fresh reading of the whole input) is threaded through the SAME recursion,
-// aligned the way the readings were (by key, by identity or by index), and settles only the nodes
-// the readings disputed.
-// Pure and relative-import-only. Used from the High thinking level up (`extractionSamples`).
-
 import { median } from 'simple-statistics';
 
 export type CombinedExtraction = {
   value: unknown;
-  /** JSON paths (`pastWorkouts[0].sets[2].reps`) where the readings did not agree. */
   disputed: string[];
 };
 
-/** Two readings of a number agree within 5%, or within half a unit for small values. */
 function closeEnough(a: number, b: number): boolean {
   return Math.abs(a - b) <= Math.max(0.5, 0.05 * Math.max(Math.abs(a), Math.abs(b)));
 }
@@ -53,7 +44,6 @@ function combineNumbers(values: number[], path: string, arbiter: unknown): Combi
   return { value: integers ? Math.round(middle) : middle, disputed: agreed ? [] : [path] };
 }
 
-/** Strings, booleans, nulls and mixed kinds: the reading most samples share, else the first. */
 function combineByVote(values: unknown[], path: string, arbiter: unknown): CombinedExtraction {
   const keyOf = (value: unknown) =>
     typeof value === 'string' ? `s:${normalizeText(value)}` : `j:${JSON.stringify(value)}`;
@@ -81,7 +71,6 @@ function combineByVote(values: unknown[], path: string, arbiter: unknown): Combi
 
 const IDENTITY_KEYS = ['date', 'title', 'name', 'productTitle'] as const;
 
-/** `date|title|name|productTitle` (normalized) of an object item; null when it has none. */
 function identityOf(item: unknown): string | null {
   if (!isPlainObject(item)) {
     return null;
@@ -98,7 +87,6 @@ function identityOf(item: unknown): string | null {
   return parts.length > 0 ? parts.join('|') : null;
 }
 
-/** Items keyed by a unique identity; null when the list is no array or any item lacks/repeats one. */
 function keyByIdentity(list: unknown): Map<string, unknown> | null {
   if (!Array.isArray(list)) {
     return null;
@@ -117,11 +105,6 @@ function keyByIdentity(list: unknown): Map<string, unknown> | null {
   return byIdentity;
 }
 
-/**
- * Lists whose items all carry a unique identity are matched by identity, so readings that list the
- * same entries in another order combine per entry (and the arbiter is looked up the same way).
- * Null when any item lacks one, or repeats one.
- */
 function combineByIdentity(
   values: unknown[][],
   path: string,
@@ -251,7 +234,6 @@ function combineObjects(
   return { value: combined, disputed };
 }
 
-/** `arbiter` is the arbiter's value aligned to this node; undefined when it has none here. */
 function combineAt(values: unknown[], path: string, arbiter: unknown): CombinedExtraction {
   if (values.length === 1) {
     return { value: values[0], disputed: [] };
@@ -272,19 +254,6 @@ function combineAt(values: unknown[], path: string, arbiter: unknown): CombinedE
   return combineByVote(values, path, arbiter);
 }
 
-/**
- * Combines readings of one extraction. Numbers that agree (within `closeEnough`) take their median
- * (rounded when every reading was a whole number); text, booleans and anything else take the
- * reading a strict majority shares, else the first sample's; lists of the same length are combined
- * item by item, otherwise the length most readings share wins (the first sample's on a tie); an
- * object keeps a key a strict majority of readings has. With two readings any disagreement is
- * disputed; with three, only a field no two of them agree on. One reading is returned as it is.
- *
- * `disputed` always lists what the READINGS disputed. With an `arbiter` (a fresh reading of the
- * whole input), it settles exactly those places: aligned by key, by identity or by index like the
- * readings were, it replaces the combined value where it has one (not undefined; at the root not
- * null) and a place it left out stays as combined. It cannot change what every reading agreed on.
- */
 export function combineExtractions(
   samples: unknown[],
   options: { arbiter?: unknown } = {}

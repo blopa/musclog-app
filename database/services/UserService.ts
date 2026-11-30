@@ -18,11 +18,6 @@ import {
 } from '@/utils/currentUserStorage';
 
 export class UserService {
-  /**
-   * Get the current user (single user per device).
-   * Uses stored sync_id from AsyncStorage so "current user" is stable across
-   * DB recreates and future sync (Firebase / WatermelonDB sync).
-   */
   static async getCurrentUser(): Promise<User | null> {
     const storedSyncId = await getCurrentUserSyncId();
 
@@ -36,11 +31,9 @@ export class UserService {
         return users[0];
       }
 
-      // Stored ID no longer exists (e.g. DB reset / sync removed user) — clear and fall through
       await clearCurrentUserSyncId();
     }
 
-    // Fallback: first non-deleted user (e.g. first launch or migration)
     const users = await database
       .get<User>('users')
       .query(Q.where('deleted_at', Q.eq(null)))
@@ -52,14 +45,10 @@ export class UserService {
 
     const user = users[0];
 
-    // Persist so next time we resolve by sync_id
     await setCurrentUserSyncId(user.syncId);
     return user;
   }
 
-  /**
-   * Update user profile
-   */
   static async updateUserProfile(data: UserProfileUpdate): Promise<User> {
     const user = await this.getCurrentUser();
 
@@ -69,14 +58,9 @@ export class UserService {
 
     await user.updateProfile(data);
 
-    // Reload to get updated values
-
     return await database.get<User>('users').find(user.id);
   }
 
-  /**
-   * Initialize user profile if none exists
-   */
   static async initializeUser(initialData: {
     fullName: string;
     dateOfBirth?: number | null;
@@ -96,7 +80,7 @@ export class UserService {
     }
 
     const now = Date.now();
-    const syncId = randomUUID(); // Generate UUID for cloud sync
+    const syncId = randomUUID();
 
     const user = await database.write(async () => {
       return await database.get<User>('users').create((u) => {
@@ -120,18 +104,11 @@ export class UserService {
     return user;
   }
 
-  /**
-   * Check if user profile exists
-   */
   static async hasUserProfile(): Promise<boolean> {
     const user = await this.getCurrentUser();
     return user !== null;
   }
 
-  /**
-   * Ensure user has a sync_id (for backward compatibility)
-   * Generates sync_id if missing
-   */
   static async ensureSyncId(): Promise<User> {
     const user = await this.getCurrentUser();
 
@@ -139,12 +116,10 @@ export class UserService {
       throw new Error('No user found. Please initialize user profile first.');
     }
 
-    // If sync_id already exists, return user
     if (user.syncId) {
       return user;
     }
 
-    // Generate and save sync_id
     const syncId = randomUUID();
 
     await database.write(async () => {
@@ -154,20 +129,15 @@ export class UserService {
       });
     });
 
-    // Reload to get updated values
     return await database.get<User>('users').find(user.id);
   }
 
-  /**
-   * Get user's sync_id for sync operations
-   */
   static async getSyncId(): Promise<string | null> {
     const user = await this.getCurrentUser();
     if (!user) {
       return null;
     }
 
-    // Ensure sync_id exists (for backward compatibility)
     if (!user.syncId) {
       const updatedUser = await this.ensureSyncId();
       return updatedUser.syncId;
@@ -176,9 +146,6 @@ export class UserService {
     return user.syncId;
   }
 
-  /**
-   * Link OAuth account to existing user
-   */
   static async linkOAuthAccount(
     provider: 'google' | 'apple' | string,
     accountId: string
@@ -197,13 +164,9 @@ export class UserService {
       });
     });
 
-    // Reload to get updated values
     return await database.get<User>('users').find(user.id);
   }
 
-  /**
-   * Unlink OAuth account from user
-   */
   static async unlinkOAuthAccount(): Promise<User> {
     const user = await this.getCurrentUser();
 
@@ -212,7 +175,7 @@ export class UserService {
     }
 
     if (!user.externalAccountId) {
-      return user; // Already unlinked
+      return user;
     }
 
     await database.write(async () => {
@@ -223,13 +186,9 @@ export class UserService {
       });
     });
 
-    // Reload to get updated values
     return await database.get<User>('users').find(user.id);
   }
 
-  /**
-   * Check if user has OAuth account linked
-   */
   static async hasLinkedAccount(): Promise<boolean> {
     const user = await this.getCurrentUser();
     return user !== null && user.externalAccountId !== undefined;

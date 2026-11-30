@@ -16,17 +16,10 @@ import {
   mealPhotoDraftReducer,
 } from '@/utils/mealPhotoDraft';
 
-/** What the person said about the next photo before taking it (the quick flow and label scans). */
 export type PhotoNote = { description: string; tags: string[] };
 
 const EMPTY_NOTE: PhotoNote = { description: '', tags: [] };
 
-/**
- * One meal from camera to diary: the photos collected, the estimate in flight, the review waiting to
- * be confirmed, and the one decision between the two flows (`ai_meal_camera_flow`). `detailed`
- * collects photos into a draft and estimates from its sheet; `quick` estimates each shutter press.
- * Closing the camera forgets all of it.
- */
 export function useMealCameraSession({
   visible,
   cameraMode,
@@ -83,12 +76,10 @@ export function useMealCameraSession({
     dispatch({ type: 'reset' });
   }, []);
 
-  /** A photo taken or picked in meal-photo mode. */
   const takePhoto = useCallback(
     async (uri: string) => {
       setError(null);
       if (detailed) {
-        // The detailed flow collects photos first; the estimate runs from the sheet.
         dispatch({ type: 'addPhoto', uri, limit: photoLimit });
         setIsSheetVisible(true);
 
@@ -135,7 +126,6 @@ export function useMealCameraSession({
 
   const dismissReview = useCallback(() => setReview(null), []);
 
-  /** Writes the reviewed meal to the diary. Throws when it cannot, leaving no photo behind. */
   const logReview = useCallback(
     async ({ date, time, mealType, portionGrams }: LogMealData) => {
       if (!review) {
@@ -144,7 +134,6 @@ export function useMealCameraSession({
 
       const imageUrl = await copyImageToDocumentDirectory(review.photoUri).catch(() => undefined);
       try {
-        // An estimate is logged food by food, through the same logger the coach chat uses.
         await logTrackedMeal({
           ingredients: review.ingredients,
           date,
@@ -170,13 +159,11 @@ export function useMealCameraSession({
 
   return {
     ai,
-    /** Meal photos are collected into a draft (the slot beside the shutter shows it). */
     collectsPhotos: detailed && isMealPhotoMode,
     draft,
     dispatch,
     photoLimit,
     controls,
-    /** A draft being added to has no slot left: a photo taken now would be dropped. */
     isDraftFull: controls.addingToDraft && !controls.canAddPhoto,
     isSheetVisible,
     openSheet,

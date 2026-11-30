@@ -5,37 +5,23 @@ import { Line, Polygon, Svg, Text as SvgText } from 'react-native-svg';
 import { useTheme } from '@/hooks/useTheme';
 
 export type SpiderChartProps = {
-  /** Chart title */
   title?: string;
-  /** Chart subtitle (e.g. "Weekly Analysis") */
   subtitle?: string;
-  /** Axis labels (e.g. ["Strength", "Stamina", "Recovery", "Flexibility", "Speed"]) */
   axes: string[];
-  /** Values per axis, 0–100 (same length as axes) */
   values: number[];
-  /** Color for the data polygon (default: theme accent / mint) */
   dataColor?: string;
-  /** Fill opacity for the data polygon (default: 0.15) */
   dataFillOpacity?: number;
-  /** Optional center score (e.g. 88) */
   centerScore?: number;
-  /** Label below center score (e.g. "PTS") */
   centerScoreLabel?: string;
   primaryLabel?: string;
   secondaryLabel?: string;
-  /** Primary focus label (e.g. "Power Output") */
   primaryFocus?: string;
-  /** Area to improve label (e.g. "Flexibility") */
   areaToImprove?: string;
-  /** Number of concentric grid levels (default: 4) */
   gridLevels?: number;
-  /** Size of the SVG viewBox and container (default: 300) */
   size?: number;
-  /** Custom className */
   className?: string;
 };
 
-/** Angle in degrees for vertex i (0 at top, then clockwise). */
 function vertexAngle(i: number, count: number): number {
   return -90 + (i * 360) / count;
 }
@@ -44,7 +30,6 @@ function degToRad(deg: number): number {
   return (deg * Math.PI) / 180;
 }
 
-/** Vertex position: center (cx,cy), radius R, vertex index i, total count n. */
 function vertex(cx: number, cy: number, R: number, i: number, n: number): { x: number; y: number } {
   const angle = degToRad(vertexAngle(i, n));
   return {
@@ -53,7 +38,6 @@ function vertex(cx: number, cy: number, R: number, i: number, n: number): { x: n
   };
 }
 
-/** Polygon points string for a regular polygon. */
 function polygonPoints(cx: number, cy: number, R: number, n: number): string {
   return Array.from({ length: n }, (_, i) => vertex(cx, cy, R, i, n))
     .map((p) => `${p.x},${p.y}`)
@@ -89,7 +73,6 @@ export function SpiderChart({
 
   const cx = size / 2;
   const cy = size / 2;
-  // Keep the radar slightly smaller so translated axis labels fit on mobile.
   const maxRadius = size * 0.34;
 
   const gridColor = theme.colors?.border?.light ?? DEFAULT_GRID_COLOR;
@@ -97,19 +80,16 @@ export function SpiderChart({
   const textPrimary = theme.colors.text.primary;
   const dataColorResolved = dataColor ?? theme.colors?.accent?.primary ?? DEFAULT_DATA_COLOR;
 
-  // Concentric grid polygons (outer to inner)
   const gridPolygons = Array.from({ length: gridLevels }, (_, level) => {
     const r = maxRadius * (1 - (level / gridLevels) * (1 - 0.05));
     return polygonPoints(cx, cy, r, n);
   });
 
-  // Radial lines from center to each vertex
   const radialLines = Array.from({ length: n }, (_, i) => {
     const p = vertex(cx, cy, maxRadius, i, n);
     return { x1: cx, y1: cy, x2: p.x, y2: p.y };
   });
 
-  // Data polygon: value 0-100 maps to radius 0 to maxRadius
   const dataPoints = Array.from({ length: n }, (_, i) => {
     const v = Math.max(0, Math.min(100, values[i] ?? 0));
     const r = (v / 100) * maxRadius;
@@ -117,12 +97,10 @@ export function SpiderChart({
   });
   const dataPointsStr = dataPoints.map((p) => `${p.x},${p.y}`).join(' ');
 
-  // Label positions: slightly outside the outer polygon
   const labelRadius = maxRadius + size * 0.09;
   const labelPositions = Array.from({ length: n }, (_, i) => {
     const p = vertex(cx, cy, labelRadius, i, n);
     const angle = vertexAngle(i, n);
-    // text-anchor: middle for top/bottom, start for right, end for left
     let anchor: 'start' | 'middle' | 'end' = 'middle';
     if (angle > -30 && angle < 30) {
       anchor = 'start';
@@ -172,7 +150,6 @@ export function SpiderChart({
           height="100%"
           style={{ overflow: 'visible' }}
         >
-          {/* Concentric grid polygons */}
           {gridPolygons.map((points, idx) => (
             <Polygon
               key={idx}
@@ -182,7 +159,6 @@ export function SpiderChart({
               strokeWidth={theme.borderWidth.thin}
             />
           ))}
-          {/* Radial lines */}
           {radialLines.map((line, idx) => (
             <Line
               key={idx}
@@ -194,7 +170,6 @@ export function SpiderChart({
               strokeWidth={theme.borderWidth.thin}
             />
           ))}
-          {/* Data polygon */}
           <Polygon
             points={dataPointsStr}
             fill={dataColorResolved}
@@ -203,7 +178,6 @@ export function SpiderChart({
             strokeWidth={theme.borderWidth.medium}
             strokeLinejoin="round"
           />
-          {/* Axis labels */}
           {labelPositions.map((pos, idx) => (
             <SvgText
               key={idx}
@@ -220,7 +194,6 @@ export function SpiderChart({
           ))}
         </Svg>
 
-        {/* Center score overlay */}
         {centerScore != null ? (
           <View
             pointerEvents="none"
@@ -270,7 +243,6 @@ export function SpiderChart({
         ) : null}
       </View>
 
-      {/* Footer: Primary Focus & Area to Improve */}
       {primaryFocus != null || areaToImprove != null ? (
         <View
           className="mt-8 flex-row gap-4 border-t border-border-default pt-6"

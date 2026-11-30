@@ -1,4 +1,3 @@
-/** How far back a workout must have been trained to count as part of the user's current rotation. */
 export const ROTATION_LOOKBACK_DAYS = 42;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -7,19 +6,9 @@ export type RotationLog = { templateId?: string | null; completedAt?: number | n
 
 export type RotationSuggestion = {
   templateId: string;
-  /** When it was last completed: the reason it is suggested. */
   lastCompletedAt: number;
 };
 
-/**
- * "What do I train now?" for someone with no schedule and no rotating plan — most users. Among the
- * workouts they have actually trained in the last {@link ROTATION_LOOKBACK_DAYS}, the one rested
- * longest is the next in their de-facto split (push → pull → legs repeats without being declared).
- * Returns null when nothing qualifies, or when a workout was already finished today: the card then
- * shows that, rather than pushing a second session.
- *
- * Only `templateIds` that are still live (not archived/deleted) may be suggested.
- */
 export function pickRotationSuggestion(
   logs: RotationLog[],
   templateIds: ReadonlySet<string>,

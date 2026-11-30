@@ -10,7 +10,6 @@ describe('getPastPeriodQuickDates', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.useFakeTimers();
-    // Mid-afternoon so a "start of local day" result is unambiguously earlier than `now`.
     jest.setSystemTime(new Date(2026, 4, 20, 15, 30, 0));
   });
 
@@ -36,16 +35,14 @@ describe('getPastPeriodQuickDates', () => {
     const quickDates = getPastPeriodQuickDates(t);
 
     expect(quickDates[0].date.getFullYear()).toBe(2026);
-    expect(quickDates[0].date.getMonth()).toBe(3); // April
+    expect(quickDates[0].date.getMonth()).toBe(3);
     expect(quickDates[0].date.getDate()).toBe(22);
     expect(quickDates[1].date.getDate()).toBe(25);
-    expect(quickDates[1].date.getMonth()).toBe(2); // March
+    expect(quickDates[1].date.getMonth()).toBe(2);
     expect(quickDates[2].date.getDate()).toBe(25);
-    expect(quickDates[2].date.getMonth()).toBe(1); // February
+    expect(quickDates[2].date.getMonth()).toBe(1);
   });
 
-  // These feed a date picker, which must receive a clean local calendar day — a stray
-  // time-of-day would leak into the stored cycle start date.
   it('returns local midnight, never the current time of day', () => {
     for (const { date } of getPastPeriodQuickDates(t)) {
       expect(date.getHours()).toBe(0);
@@ -55,10 +52,6 @@ describe('getPastPeriodQuickDates', () => {
     }
   });
 
-  // Whole weeks back must land on the same weekday and stay at local midnight even across a
-  // DST boundary — which is why this uses date-fns `subWeeks` rather than n * 7 * 86_400_000.
-  // (2026-05-20 minus 8/12 weeks crosses the spring-forward transition in DST timezones, so the
-  // raw millisecond delta is deliberately NOT a flat 28 days.)
   it('keeps the same weekday and local midnight across a DST transition', () => {
     const quickDates = getPastPeriodQuickDates(t);
     const todayWeekday = new Date().getDay();

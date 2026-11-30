@@ -10,7 +10,6 @@ import Animated, {
 } from 'react-native-reanimated';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
-// Match iOS's native edge-swipe zone (~20pt from the left edge)
 const EDGE_ZONE_WIDTH = 20;
 
 type Props = {

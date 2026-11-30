@@ -13,10 +13,6 @@ import {
   shouldBackOffReminders,
 } from '@/utils/comeback/comebackNotifications';
 
-/**
- * The facts comeback mode needs to plan reminders, read once for the whole pass. A failure here must
- * never stop the reminders themselves, so it reads as "no comeback, no lapse".
- */
 async function loadComebackContext(): Promise<ComebackReminderContext> {
   const now = Date.now();
   try {
@@ -38,10 +34,6 @@ async function loadComebackContext(): Promise<ComebackReminderContext> {
   }
 }
 
-/**
- * Re-plans every offline reminder. Cheap and idempotent: boot, foreground and workout end all call
- * it. The planners touch disjoint notification types, so they run side by side.
- */
 export async function refreshAllNotifications(): Promise<void> {
   if (Platform.OS === 'web') {
     return;
@@ -57,7 +49,6 @@ export async function refreshAllNotifications(): Promise<void> {
     NutritionNotificationService.scheduleCheckinNotifications(),
     CycleNotificationService.scheduleMenstrualCycleNotifications(),
     ComebackNotificationService.scheduleWelcomeBack(comeback),
-    // A failed year-review plan must not stop the reminders above (or the rest of this pass).
     YearReviewNotificationService.scheduleYearReview({ backOff }).catch(() => undefined),
   ]);
 }

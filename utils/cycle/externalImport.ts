@@ -61,7 +61,6 @@ function importDate(value: string, order: ImportColumns['dateOrder']): string {
   return `${year}-${(order === 'dmy' ? b : a).padStart(2, '0')}-${(order === 'dmy' ? a : b).padStart(2, '0')}`;
 }
 
-/** User-reviewed column mapping. Ambiguous flow labels and dates fail instead of being guessed. */
 export function convertExternalCsv(text: string, mapping: ImportColumns, now = Date.now()): string {
   const rows = parseCycleCsv(text);
   if (!rows.length || rows.length > 30000 || !mapping.date || !(mapping.date in rows[0])) {

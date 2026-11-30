@@ -34,7 +34,6 @@ type WorkoutImportModalProps = {
   onClose: () => void;
 };
 
-/** One child modal at a time: each is a single element in the one panel slot (see `local/no-sibling-modals`). */
 type Panel =
   | { kind: 'none' }
   | { kind: 'paste' }
@@ -121,7 +120,6 @@ export function WorkoutImportModal({ visible, onClose }: WorkoutImportModalProps
     [flow]
   );
 
-  // A single child element: the panel slot never mounts two modals at once.
   const renderPanel = () => {
     if (panel.kind === 'paste') {
       return <ImportWorkoutsModal visible onClose={() => setPanel({ kind: 'none' })} />;
@@ -237,7 +235,6 @@ export function WorkoutImportModal({ visible, onClose }: WorkoutImportModalProps
         <View className="gap-2">
           {state.saveFailed ? <ImportSaveFailedNotice /> : null}
           <Button
-            // A disabled button says what it is waiting for, right where the thumb is.
             label={
               unresolved > 0 && !state.matchesLoading
                 ? t('workoutImport.review.unresolved', { count: unresolved })
@@ -293,7 +290,6 @@ export function WorkoutImportModal({ visible, onClose }: WorkoutImportModalProps
   );
 }
 
-/** Shown in place of the save button's hint when the last save failed and the choices were kept. */
 function ImportSaveFailedNotice() {
   const { t } = useTranslation();
   return (

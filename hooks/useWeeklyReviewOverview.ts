@@ -6,15 +6,6 @@ import { WeeklyReviewService } from '@/database/services/WeeklyReviewService';
 
 type Overview = Awaited<ReturnType<typeof WeeklyReviewService.overview>>;
 
-/**
- * Evidence is refreshed on every return from logging, even when review status hasn't changed.
- *
- * Each result is stored with the selection it was loaded for, and `data` is only returned while that
- * selection is still current. Switching reviews therefore shows the spinner without the caller
- * clearing anything — and re-selecting the review already on screen keeps it. The screen used to
- * clear the data itself and rely on the selection change to reload, so tapping the history row that
- * was already open emptied the page and left the spinner up forever.
- */
 export function useWeeklyReviewOverview(reviewId?: string, day?: string) {
   const key = `${reviewId ?? ''}|${day ?? ''}`;
   const [loaded, setLoaded] = useState<{ key: string; overview: Overview } | null>(null);

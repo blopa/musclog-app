@@ -102,7 +102,6 @@ export async function writeCycleHealth(logs: CycleDayLogDto[]): Promise<number> 
   await authorize(true);
   let written = 0;
   for (const log of logs) {
-    // Remove only this app's previous samples when a manual entry changes type or is cleared.
     for (const [type, kind] of [
       [FLOW, 'flow'],
       [SPOTTING, 'spotting'],

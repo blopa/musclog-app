@@ -5,49 +5,26 @@ import { Pressable, Text, View } from 'react-native';
 import { ListGroupContext } from '@/components/theme/ListGroup';
 import { useTheme } from '@/hooks/useTheme';
 
-/**
- * - `card`: a bordered card row, for a list of records (past reviews).
- * - `filled`: the overlay surface, for an action inside a card or sheet (the "Why?" actions,
- *   today's workouts, the rule summary).
- * - `grouped`: no surface or radius of its own; it lives inside a `ListGroup`, which supplies both
- *   and the hairlines between rows.
- */
 export type ListRowVariant = 'card' | 'filled' | 'grouped';
 
 type ListRowProps = {
   title: string;
   onPress?: () => void;
-  /** One line under the title. */
   subtitle?: string;
-  /** Small label above the title. */
   overline?: string;
   icon?: ComponentType<{ size: number; color: string }>;
   iconColor?: string;
-  /** Replaces the icon with any element of the caller's own (a coach's avatar picture). */
   leading?: ReactNode;
-  /** Overrides the title color (a destructive row uses the error color). */
   titleColor?: string;
-  /**
-   * The row's current value ("Unrated", "RIR 2"), shown before the chevron. Use this rather than
-   * `trailing` for a row that opens something: `trailing` replaces the chevron, and a value with
-   * no chevron next to it reads as a label, not as something to tap.
-   */
   value?: string;
-  /** Replaces the default chevron (a play icon, a spinner). `null` shows nothing. */
   trailing?: ReactNode | null;
   variant?: ListRowVariant;
-  /**
-   * Makes the row one choice among several (a radio): pass `true`/`false` for whether it is the
-   * picked one. Leave it out for an ordinary tappable row. A choice shows its own check instead of
-   * a chevron, unless `trailing` says otherwise.
-   */
   selected?: boolean;
   disabled?: boolean;
   accessibilityLabel?: string;
   testID?: string;
 };
 
-/** A tappable row: an optional icon, a title with optional supporting text, and a trailing cue. */
 export function ListRow({
   title,
   onPress,
@@ -76,9 +53,7 @@ export function ListRow({
     surface = '';
   }
 
-  // A choice always carries a border so picking one does not shift its neighbours.
   let choiceBorder = '';
-  // Inside a group the hairlines already separate the rows; the icon and the check mark the pick.
   if (isChoice && !isGrouped) {
     choiceBorder = selected ? 'border-2 border-accent-primary' : 'border-2 border-transparent';
   }

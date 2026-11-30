@@ -30,7 +30,6 @@ type ThemeButtonProps = {
   className?: string;
   style?: React.CSSProperties;
   testID?: string;
-  /** What a screen reader says instead of the label, when the label needs its row for context. */
   accessibilityLabel?: string;
 };
 
@@ -47,8 +46,6 @@ function getWidthStyle(width: ThemeButtonWidth): React.CSSProperties {
     case 'flex-2':
       return { flex: 2, minWidth: 'min-content' };
     default:
-      // Never squeezed below its label by a neighbour: a row of actions wraps (flex-wrap) instead.
-      // The cap keeps a label wider than its container wrapping by word inside the button.
       return { alignSelf: 'flex-start', flexShrink: 0, maxWidth: '100%' };
   }
 }

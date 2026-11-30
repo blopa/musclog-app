@@ -12,7 +12,6 @@ import {
 import { getCurrentTimezone } from '@/utils/timezone';
 
 export class CycleHealthImportService {
-  /** One batch; imported observations never replace a self-reported field or create period starts. */
   static async import(input: DatedHealthObservation[]): Promise<number> {
     const grouped = groupHealthObservations(input);
     await primeCycleEncryption();

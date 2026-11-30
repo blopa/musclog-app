@@ -4,8 +4,6 @@ import { join } from 'path';
 const read = (path: string) => readFileSync(join(__dirname, '..', '..', path), 'utf8');
 
 describe('open link wiring', () => {
-  // The area lock does not mount its children while locked, so the payload has to be held on the
-  // screen ABOVE the gate: it then waits for the unlock and the review opens after it.
   it.each([
     [
       'app/app/(tabs)/workout/workouts.tsx',

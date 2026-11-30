@@ -224,7 +224,6 @@ describe('GymService.removeEquipment', () => {
   });
 });
 
-// Keep `decorate` referenced so a refactor of the fake cannot silently drop the writer spies.
 test('the fake database decorates rows with writer spies', () => {
   expect(decorate({}).markAsDeleted).toBeDefined();
 });

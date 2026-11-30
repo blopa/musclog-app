@@ -77,7 +77,6 @@ describe('useComebackState', () => {
       ])
     );
 
-    // Day 13 since the start: week 2 of the ramp.
     expect(result.current.week).toBe(2);
     expect(result.current.phase).toBe('ramp');
     expect(result.current.ramp?.targetRir).toBe(3);

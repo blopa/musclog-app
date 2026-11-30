@@ -17,9 +17,6 @@ import { withExpoBaseUrl } from '@/utils/withExpoBaseUrl';
 const GB_SCREEN_WIDTH = 160;
 const GB_SCREEN_HEIGHT = 144;
 
-// Hold a tap for at least this long (~5 frames at 60fps) so the emulator's
-// per-frame joypad poll reliably samples it, even when the press and release
-// land within a single frame.
 const MIN_PRESS_MS = 90;
 
 const ROM_URL = withExpoBaseUrl('/images/musclog.gbc');
@@ -36,7 +33,6 @@ const DPAD_GLYPHS: Record<'UP' | 'RIGHT' | 'DOWN' | 'LEFT', string> = {
   LEFT: '<',
 };
 
-// Keyboard mapping for desktop play (lower-cased key -> joypad button).
 const KEY_MAP: Record<string, JoypadButton> = {
   arrowup: 'UP',
   w: 'UP',
@@ -58,20 +54,11 @@ export default function GameBoy() {
   const { t } = useTranslation(undefined, { keyPrefix: 'website.gameboy' });
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const joypadRef = useRef<WasmBoyJoypadState>({});
-  // The configured WasmBoy module, cached once the emulator starts so input can
-  // be flushed synchronously (see flushJoypad below).
   const wasmBoyRef = useRef<{ setJoypadState: (state: WasmBoyJoypadState) => void } | null>(null);
-  // When each button was last pressed, plus any pending delayed-release timers,
-  // so a quick tap is held long enough for the emulator to sample it.
   const pressedAtRef = useRef<Partial<Record<JoypadButton, number>>>({});
   const releaseTimersRef = useRef<Partial<Record<JoypadButton, ReturnType<typeof setTimeout>>>>({});
   const [status, setStatus] = useState<Status>('idle');
 
-  // Push the current joypad ref into the running emulator. This MUST stay
-  // synchronous so it reads joypadRef at call time. An earlier version awaited a
-  // dynamic import() first, so by the time it read the ref a fast press+release
-  // had already flipped the button back to false — the press never reached the
-  // emulator and on-screen taps appeared to do nothing.
   const flushJoypad = useCallback(() => {
     wasmBoyRef.current?.setJoypadState({ ...joypadRef.current });
   }, []);
@@ -106,8 +93,6 @@ export default function GameBoy() {
         return;
       }
 
-      // Defer the release until the press has been held for MIN_PRESS_MS so the
-      // emulator's per-frame joypad poll reliably sees a quick tap.
       const heldForMs = Date.now() - (pressedAtRef.current[button] ?? 0);
       const remainingMs = MIN_PRESS_MS - heldForMs;
       if (remainingMs > 0) {
@@ -166,10 +151,6 @@ export default function GameBoy() {
 
       const rom = new Uint8Array(await response.arrayBuffer());
 
-      // Hand the ROM save data before it boots. Normal mode only seeds today's
-      // date for not-yet-onboarded saves; demo mode force-writes a deterministic
-      // fully onboarded SRAM image with recent nutrition/bodyweight/workout data.
-      // Best-effort: a failure here must never block play.
       try {
         const seedResult = shouldSeedDevData()
           ? await seedGameBoyDemoData(rom)
@@ -190,8 +171,6 @@ export default function GameBoy() {
     }
   }, []);
 
-  // Dev-only: decode and log the persisted cartridge SRAM on load so the whole
-  // save (profile, weigh-ins, food log, workouts, custom foods) is inspectable.
   useEffect(() => {
     // TODO: eventually use this to read/write back to the Gameboy stated, based on what is saved into the
     // indexedDb "musclog" database, used in the progress.web.tsx screen
@@ -225,12 +204,6 @@ export default function GameBoy() {
     }
   }, []);
 
-  // While playing, react to the user leaving or backgrounding the page. Persist
-  // the save on a periodic safety-net interval, on pagehide, on
-  // visibilitychange→hidden, and on cleanup (covers client-side navigation away,
-  // which fires no unload event). Also release any held buttons on blur or when
-  // hidden, so a button can't stick down when focus is lost mid-press (no
-  // keyup/pointerup ever arrives).
   useEffect(() => {
     if (status !== 'playing') {
       return;
@@ -258,7 +231,6 @@ export default function GameBoy() {
     };
   }, [status, persistSave, releaseAllButtons]);
 
-  // Keyboard input (desktop), only while playing.
   useEffect(() => {
     if (status !== 'playing') {
       return;
@@ -285,7 +257,6 @@ export default function GameBoy() {
     };
   }, [status, setButton]);
 
-  // Stop the emulator worker/RAF loop when leaving the page.
   useEffect(() => {
     return () => {
       void import('wasmboy').then(({ WasmBoy }) => {
@@ -296,8 +267,6 @@ export default function GameBoy() {
     };
   }, []);
 
-  // Clear any pending delayed button releases on unmount so no timer fires after
-  // the component is gone.
   useEffect(() => {
     const timers = releaseTimersRef.current;
     return () => {
@@ -344,7 +313,6 @@ export default function GameBoy() {
             {t('subtitle')}
           </p>
 
-          {/* Console screen */}
           <div className="relative mt-10 w-full max-w-sm rounded-sheet border border-ink/10 bg-scrim-base/70 p-4">
             <div className="relative aspect-[160/144] w-full overflow-hidden rounded-control bg-scrim-base">
               <canvas
@@ -363,7 +331,6 @@ export default function GameBoy() {
             </div>
           </div>
 
-          {/* Touch controls */}
           <TouchControls onPress={setButton} disabled={status !== 'playing'} t={t} />
 
           <p className="mt-8 max-w-md text-xs leading-5 text-text-tertiary">{t('controlsHint')}</p>
@@ -405,7 +372,6 @@ function TouchControls({ onPress, disabled, t }: TouchControlsProps) {
       className="mt-8 flex w-full max-w-sm select-none items-center justify-between gap-6"
       style={{ touchAction: 'none', opacity: disabled ? 0.4 : 1 }}
     >
-      {/* D-pad */}
       <div className="relative h-36 w-36">
         <PadButton
           button="UP"
@@ -445,7 +411,6 @@ function TouchControls({ onPress, disabled, t }: TouchControlsProps) {
         </PadButton>
       </div>
 
-      {/* Action + system buttons */}
       <div className="flex flex-col items-center gap-4">
         <div className="flex items-center gap-4">
           <RoundButton button="B" label={t('bButton')} onPress={onPress} disabled={disabled}>

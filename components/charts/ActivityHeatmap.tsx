@@ -29,7 +29,6 @@ import {
   buildActivityHeatmap,
 } from '@/utils/activityHeatmap';
 
-/** Square sizing; the compact form trades the weekday column and some size for a narrower card. */
 const SIZING = {
   regular: { gap: 3, minCell: 12, maxCell: 18 },
   compact: { gap: 2, minCell: 8, maxCell: 14 },
@@ -39,53 +38,32 @@ const WEEKDAY_COLUMN_GAP = 8;
 const MONTH_ROW_HEIGHT = 16;
 const MONTH_ROW_GAP = 6;
 const LEGEND_SWATCH = 12;
-/** Width of the fade, and of the arrow button on it, that marks a hidden side of the grid. */
 const EDGE_FADE_WIDTH = 48;
-/** Share of the visible width one arrow press scrolls, so the last column stays in view. */
 const PAGE_SHARE = 0.75;
 
 export type ActivityHeatmapDayInfo = {
   date: Date;
-  /** The date already formatted for the active language. */
   dateLabel: string;
   value: number;
 };
 
 export type ActivityHeatmapProps = {
-  /** One entry per day with activity; days left out count as 0. */
   days: ActivityHeatmapDay[];
   title?: string;
   subtitle?: string;
-  /** Last day shown. Defaults to today. */
   endDate?: Date;
-  /** Weeks to draw (1-53, default 26). Wider than the card scrolls, showing the latest weeks. */
   weeks?: number;
-  /** 0 = Sunday (default, like the date picker), 1 = Monday. */
   weekStartsOn?: 0 | 1;
-  /** The day value that earns the darkest step. Defaults to the busiest day shown. */
   maxValue?: number;
-  /** Colour of the filled steps. Defaults to the theme's primary accent. */
   accentColor?: string;
-  /**
-   * Text for the selected day and for each cell's screen-reader label. The default is the date and
-   * the bare number; pass this to say what the number counts ("3 workouts").
-   */
   describeDay?: (info: ActivityHeatmapDayInfo) => string;
-  /** Ends of the legend. Omit to hide the legend. */
   legend?: { less: string; more: string };
-  /**
-   * The form for a card about half the screen wide: no weekday column, smaller squares and a
-   * shorter date in the readout. Pair it with fewer `weeks` and no `legend`.
-   */
   compact?: boolean;
-  /** Screen-reader names for the arrows that appear when weeks are hidden to either side. */
   scrollLabels?: { earlier: string; later: string };
-  /** Shown under the grid while no day is selected. */
   summary?: string;
   className?: string;
 };
 
-/** Gradient into the card surface along one edge, marking weeks hidden past it. */
 function EdgeFade({ side, surface }: { side: 'left' | 'right'; surface: string }) {
   return (
     <LinearGradient
@@ -98,10 +76,6 @@ function EdgeFade({ side, surface }: { side: 'left' | 'right'; surface: string }
   );
 }
 
-/**
- * The arrow on a faded edge. A phone swipes; a mouse has no horizontal wheel, so on web this is
- * the only way to the hidden weeks, and on touch it doubles as the "this scrolls" cue.
- */
 function EdgeArrow({
   side,
   top,
@@ -142,18 +116,6 @@ function EdgeArrow({
   );
 }
 
-/**
- * A GitHub-style contribution grid: one column per week, one row per weekday, the darkest
- * squares being the busiest days.
- *
- * Plain views, so one file serves Android, iOS and web (no `.web.tsx`, no Skia). Squares shrink to
- * fit the card down to a readable minimum and then scroll sideways, opening on the latest week.
- * Weeks hidden past either edge fade into the card surface (`useSurfaceColor`) behind an arrow
- * that scrolls them into view.
- * Tapping a square (hovering, on web) reads out that day beneath the grid. Every string arrives
- * from the caller already translated; month and weekday names come from `Intl` for the app's
- * language.
- */
 export function ActivityHeatmap({
   days,
   title,
@@ -210,7 +172,6 @@ export function ActivityHeatmap({
       }),
     [locale]
   );
-  // The readout of a half-width card has room for a month and a day, not a weekday and a year.
   const shortDateFormat = useMemo(
     () => new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' }),
     [locale]
@@ -279,8 +240,6 @@ export function ActivityHeatmap({
 
   const select = (iso: string) => {
     notifyChartActive(chartId);
-    // On touch a second tap on the same square clears it; on web it is the hover that selects,
-    // and the click that follows must not undo that.
     setSelectedIso((current) => (current === iso && Platform.OS !== 'web' ? null : iso));
   };
 
@@ -288,11 +247,6 @@ export function ActivityHeatmap({
 
   return (
     <View className={className}>
-      {/*
-        The width that decides the square size is measured here, one level inside the caller's
-        `className`: on the root it would include the card padding the caller adds, so the grid
-        would be sized for room it does not have and scroll when it should fit.
-      */}
       <View onLayout={handleLayout}>
         {title != null || subtitle != null ? (
           <View className="mb-4">
@@ -311,7 +265,6 @@ export function ActivityHeatmap({
         ) : null}
 
         <View className="flex-row" style={{ gap: WEEKDAY_COLUMN_GAP }}>
-          {/* Weekday labels stay put while the weeks scroll. Every other row, as there is no room for all seven. */}
           {compact ? null : (
             <View
               style={{ width: WEEKDAY_COLUMN_WIDTH, paddingTop: MONTH_ROW_HEIGHT + MONTH_ROW_GAP }}

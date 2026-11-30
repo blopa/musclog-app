@@ -13,11 +13,6 @@ import {
   type TrainingSetupData,
 } from '@/utils/onboardingTraining';
 
-/**
- * Turns the onboarding training answers into real settings: the load-suggestion preference and a
- * first gym profile (made active). Safe to run twice — a profile is only created when the user has
- * none, so backing out of the flow and finishing it again does not stack gyms.
- */
 export async function applyTrainingSetup(data: TrainingSetupData): Promise<void> {
   await SettingsService.set(SETTINGS.workoutAutonomy, data.autonomy);
   await ensureGymForLocation(data.location);
@@ -26,12 +21,6 @@ export async function applyTrainingSetup(data: TrainingSetupData): Promise<void>
   }
 }
 
-/**
- * Starts comeback mode for someone who said, during onboarding, that they are coming back. There is
- * no history to ease from, so `baseBefore` stays null and no load is scaled; the ramp still caps
- * sets and reps in reserve. A comeback that is already running is left alone, so finishing the flow
- * twice does not restart week 1.
- */
 async function startOnboardingComeback(data: TrainingSetupData): Promise<void> {
   const breakLength = data.comingBack?.breakLength;
   const today = localDayStartMs(new Date());
@@ -53,11 +42,6 @@ async function startOnboardingComeback(data: TrainingSetupData): Promise<void> {
   );
 }
 
-/**
- * Makes sure the user has a gym profile, creating the one a place to train implies (and making it
- * active) only when they have none. Returns whether it created one. Shared by onboarding and a
- * comeback's setup, so neither can stack a second profile on top of an existing one.
- */
 export async function ensureGymForLocation(location: TrainingLocation): Promise<boolean> {
   if ((await GymService.getGyms()).length > 0) {
     return false;

@@ -44,7 +44,6 @@ const icon = jest.mocked(syncAppIconWithTheme);
 
 beforeEach(() => {
   jest.clearAllMocks();
-  // The premium activity lock is module-level: release whatever an earlier test left running.
   const running = getPremiumActivity();
   if (running) {
     endPremiumActivity(running.kind, { ok: false, failure: null });

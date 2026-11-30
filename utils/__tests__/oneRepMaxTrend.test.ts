@@ -30,7 +30,6 @@ describe('summarizeOneRepMaxTrend', () => {
   });
 
   it('decides steadiness in the unit the user actually sees', () => {
-    // 0.03 kg disappears at one decimal place, but the same change is 0.1 lb and does not.
     const data = [point(1, 100), point(2, 100.03)];
 
     expect(summarizeOneRepMaxTrend(data, 'metric').kind).toBe('steady');

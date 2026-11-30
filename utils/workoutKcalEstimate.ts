@@ -11,10 +11,6 @@ type EstimatedSet = WorkoutSetCompletionState & {
   reps?: number | null;
 };
 
-/**
- * Estimated energy for a finished workout (MWEM, performed sets only), rounded to whole kcal.
- * A set whose exercise is not in `exercises` contributes nothing.
- */
 export function estimateWorkoutKcalFromSets(
   profile: WorkoutEnergyProfile,
   sets: readonly EstimatedSet[],

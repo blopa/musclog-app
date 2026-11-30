@@ -13,9 +13,7 @@ export interface ProgramExercise {
   exerciseSlug: string;
   name: string;
   sets: number;
-  /** The top of the rep range, or the only number. */
   reps: number;
-  /** The bottom of the range, only when it differs from `reps`. */
   minReps?: number;
   restSeconds?: number;
   notes?: string;
@@ -23,9 +21,7 @@ export interface ProgramExercise {
 }
 
 export interface ProgramDay {
-  /** 1-based position in the program, not the template's day number (which can skip). */
   position: number;
-  /** The program's own name for the day ("Upper A"), when it has one. */
   name: string | null;
   exercises: ProgramExercise[];
 }
@@ -33,7 +29,6 @@ export interface ProgramDay {
 export interface Program {
   slug: string;
   title: string;
-  /** The bundled description, when the program has one (most do not). */
   description: string | null;
   difficulty: WorkoutTemplateDifficulty;
   durationMinutes: number | null;
@@ -42,13 +37,6 @@ export interface Program {
 
 const definitions = workoutTemplatesData as RawWorkoutTemplateDefinition[];
 
-/**
- * The bundled programs in the order the index lists them, in the visitor's language. Structure
- * (days, exercises, sets, reps) comes from the same `data/workoutTemplatesData.json` the app
- * creates plans from; titles, descriptions and day names from the locale copy; exercise names
- * from the exercise catalogue. A program is joined to its copy by the template's array index, the
- * way `getWorkoutTemplates` does.
- */
 export function listPrograms(locale: string | undefined): Program[] {
   const copies = getWorkoutTemplates(locale);
   const names = new Map(
@@ -107,15 +95,8 @@ export function getProgram(slug: string, locale: string | undefined): Program | 
   return listPrograms(locale).find((program) => program.slug === slug) ?? null;
 }
 
-/** Workouts in a program: one per day, so "3 workouts" is a count of the plan, not a schedule. */
 export const workoutCount = (program: Program): number => program.days.length;
 
-/**
- * The program as the `musclog-workout-plan` document the app's import review reads
- * (`utils/aiWorkoutPlan/contract.ts`), so an "Open in Musclog" link takes the SAME road into the
- * app as a plan an assistant wrote. It carries no loads (the app suggests them from the person's
- * profile) and no weekdays (the plan rotates until the person picks days).
- */
 export function programToPlanDocument(program: Program, dayLabel: (position: number) => string) {
   return {
     schema: PLAN_SCHEMA_ID,
@@ -138,7 +119,6 @@ export function programToPlanDocument(program: Program, dayLabel: (position: num
   };
 }
 
-/** `https://musclog.app/open#workout=…`: opens the import review in the app, or the bridge page. */
 export function programOpenUrl(program: Program, dayLabel: (position: number) => string): string {
   return buildOpenHttpsUrl({
     kind: 'workout',

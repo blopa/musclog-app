@@ -134,7 +134,6 @@ describe('searching', () => {
 
   it('matches the abbreviation itself only as a whole word, never inside another word', () => {
     expect(search(['Hurdle Hops'], 'rdl')).toBe(false);
-    // "bb" sits inside "dumbbell"; it must mean barbell, not "any dumbbell exercise".
     expect(search(['Dumbbell Curl'], 'bb curl')).toBe(false);
     expect(search(['Barbell Curl'], 'bb curl')).toBe(true);
     expect(search(['Romanian Deadlift'], 'dl')).toBe(true);
@@ -172,10 +171,9 @@ describe('searching', () => {
   });
 
   it('treats % and _ as separators, not wildcards', () => {
-    expect(search(['Barbell Curl'], '%')).toBe(true); // no searchable words → no filter
+    expect(search(['Barbell Curl'], '%')).toBe(true);
     expect(search(['Barbell Curl'], 'barbell%')).toBe(true);
     expect(search(['Barbell Curl'], 'xyz_curl')).toBe(false);
-    // Whatever the user types, no wildcard can reach the LIKE pattern built from these terms.
     expect(JSON.stringify(exerciseSearchTerms('b_rb%ll 100%'))).not.toMatch(/[%_]/);
   });
 

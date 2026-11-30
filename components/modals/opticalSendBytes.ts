@@ -1,16 +1,3 @@
-/**
- * Optical transfer — how the send screen states a payload's size.
- *
- * Lives beside the modal rather than inside it so the thresholds are testable without a renderer,
- * the same way `opticalReceiveScreen.ts` holds the receive modal's screen resolution.
- *
- * The rule that matters is the small end. The card used to round every size below 1 MB with
- * `Math.round(bytes / 1024)`, which is fine for a database dump and useless for a single food:
- * a share is 1–5 KB, so turning the photo toggle on and adding a ~90-byte photo URL produced a
- * byte-for-byte identical "1 KB to transfer (4 KB of data)". The toggle read as broken. One
- * decimal below 10 KB makes changes at that scale visible; above it the fraction is noise.
- */
-
 export interface TransferByteFormatters {
   formatInteger: (value: number) => string;
   formatRoundedDecimal: (
@@ -23,7 +10,6 @@ export interface TransferByteFormatters {
 const KB = 1024;
 const MB = 1024 * 1024;
 
-/** Below this, a whole-KB readout hides the differences a share-sized payload is made of. */
 const DECIMAL_KB_CEILING = 10 * KB;
 
 /**

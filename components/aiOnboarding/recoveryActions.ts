@@ -2,14 +2,10 @@ import type { AiOnboardingErrorKind } from '@/utils/aiOnboarding/chatState';
 
 export type RecoveryAction =
   | 'retry'
-  /** Enter a new key for the same provider. */
   | 'replaceKey'
   | 'switchProvider'
-  /** Musclog Iron: subscribe or restore. */
   | 'renewPremium'
-  /** Musclog Iron: restore the purchase on this device. */
   | 'restorePremium'
-  /** Free AI hit its daily limit: the way on is the person's own key. */
   | 'ownKey'
   | 'useExternal'
   | 'continueGuided';
@@ -20,11 +16,6 @@ export type Recovery = {
   actions: readonly RecoveryAction[];
 };
 
-/**
- * What the person is told, and which exits they are offered, for each way the chat can fail.
- * Every failure ends with a way to finish without this AI (`continueGuided`), so no provider
- * problem can trap anyone in the setup.
- */
 export const RECOVERY: Record<AiOnboardingErrorKind, Recovery> = {
   offline: {
     titleKey: 'aiOnboarding.recovery.offline.title',

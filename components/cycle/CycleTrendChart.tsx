@@ -5,7 +5,6 @@ import Svg, { Circle, Line } from 'react-native-svg';
 import { useTheme } from '@/hooks/useTheme';
 import type { TrendPoint } from '@/utils/cycle/historyAnalysis';
 
-/** Separate dots preserve missing days instead of drawing invented measurements between them. */
 export function CycleTrendChart({ points, label }: { points: TrendPoint[]; label: string }) {
   const { t } = useTranslation();
   const theme = useTheme();

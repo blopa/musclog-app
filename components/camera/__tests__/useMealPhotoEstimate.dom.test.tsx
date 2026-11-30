@@ -22,7 +22,6 @@ jest.mock('@/utils/coachMealEstimate', () => ({ estimateNutritionFromPhoto: jest
 jest.mock('@/utils/file', () => ({ readFileAsStringAsync: jest.fn() }));
 jest.mock('@/utils/snackbarService', () => ({ showSnackbar: jest.fn() }));
 
-/** The estimate over the real camera request lifecycle, as the camera wires it. */
 function renderEstimate() {
   return renderHook(() => {
     const ai = useCameraAiProcessing();
@@ -143,7 +142,6 @@ test('totals carbs the way the diary will show them: estimated carbs are net, ma
   const hook = renderEstimate();
   await act(async () => hook.result.current.submit({ photos: ['only'], ...on }));
 
-  // 20 net + 5 fiber for the estimated bar, 28 (already total) for the matched rice.
   expect(on.onEstimate).toHaveBeenCalledWith(
     expect.objectContaining({
       meal: expect.objectContaining({ carbs: 53 }),

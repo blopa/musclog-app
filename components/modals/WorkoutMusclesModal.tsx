@@ -30,9 +30,6 @@ function samplesToChartPoints(samples: BleWorkoutSample[]): LineChartDataPoint[]
 
 const emptyChartMap = new Map<string, LineChartDataPoint[]>();
 
-// Returns null while loading, emptyChartMap when there are no sets, or
-// the populated Map once all files resolve. Loading state is derived from
-// a key comparison to avoid synchronous setState inside the effect body.
 function useSetRepCharts(sets: ExerciseSetRef[]): Map<string, LineChartDataPoint[]> | null {
   const [loadedKey, setLoadedKey] = useState('');
   const [charts, setCharts] = useState<Map<string, LineChartDataPoint[]>>(new Map());
@@ -75,7 +72,6 @@ type WorkoutMusclesModalProps = {
   title?: string;
   muscleGroups: (string | null | undefined)[];
   exerciseSets?: ExerciseSetRef[];
-  /** This exercise's volume across sessions of the same workout; shown above the muscles. */
   volumeTrend?: VolumeTrend | null;
 };
 

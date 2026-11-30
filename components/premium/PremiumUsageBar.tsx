@@ -9,7 +9,6 @@ import { PREMIUM_WARNING_PCT } from '@/utils/premium/premiumUiState';
 
 export type PremiumUsageTone = 'normal' | 'warning' | 'error';
 
-/** Colour is never the only signal: the text under the bar says the same thing at each tone. */
 export function usageTone(usedPct: number): PremiumUsageTone {
   if (usedPct >= 100) {
     return 'error';
@@ -22,7 +21,6 @@ export function usageTone(usedPct: number): PremiumUsageTone {
   return 'normal';
 }
 
-/** The renewal date in the app language, or null when the stored instant is missing or unreadable. */
 export function formatRenewalDate(iso: string | null, locale: string): string | null {
   return formatMediumDate(iso, locale);
 }
@@ -74,7 +72,6 @@ export function PremiumUsageBar({ usedPct, resetsAt }: PremiumUsageBarProps) {
           style={{ width: `${fill}%`, backgroundColor: fillColor }}
         />
       </View>
-      {/* The warning and the full state are the modal's notice (one message, not two). */}
       {renews ? (
         <Text
           style={{ color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.sm }}

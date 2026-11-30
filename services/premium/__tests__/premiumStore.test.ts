@@ -1,5 +1,3 @@
-// The module-level Premium store: one shared overview request, the action runner that reloads the
-// overview after a success, and the failure it keeps for the next screen. Everything under it is mocked.
 const mockLoad = jest.fn();
 const mockDisable = jest.fn(async (_status: string) => false);
 

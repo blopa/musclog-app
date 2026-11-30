@@ -42,11 +42,6 @@ const MACRO_COLUMNS = ['calories', 'protein', 'carbs', 'fat', 'fiber'] as const;
 const IDENTITY_EPSILON = 1e-6;
 const QUERY_VALUE_BATCH_SIZE = 500;
 
-/**
- * Where a received photo is written, and how it is taken back if the write that follows fails. The
- * kind picks the store (`ShareKindSpec.assetStore`) so a shared food's photo lands beside the app's
- * other food photos rather than in the meals directory.
- */
 const ASSET_STORES: Record<
   ShareAssetStore,
   { save: (base64: string) => Promise<string>; remove: (uri: string) => Promise<void> }
@@ -64,48 +59,18 @@ async function removeAssetUris(
 
 export interface ShareImportResult {
   kind: MusclogShareEnvelope['kind'];
-  /** The record the share was about, for kinds that are about one — see `ShareKindSpec.rootTable`. */
   rootId?: string;
   reused: ReusedShareRow[];
-  /** How many existing rows this import soft-deleted to make room. Only `'replace'` produces any. */
   replaced: number;
 }
 
-/**
- * What to do when the receiver already has entries on the day a `nutritionDay` share covers.
- *
- * There is no safe default, which is why the receive screen asks: `'add'` on a day that was already
- * logged double-counts it, and `'replace'` on a day the user has since edited by hand throws that
- * work away. Both are legitimate — re-importing a cartridge day you already scanned wants
- * `'replace'`, adding a friend's lunch to your own day wants `'add'`.
- */
 export type NutritionDayImportMode = 'add' | 'replace';
 
-/**
- * An envelope together with whatever that KIND of envelope needs in order to be imported.
- *
- * One argument rather than `(envelope, options?)` so the two cannot drift apart: a day share is the
- * only kind with a choice to make, and pairing the choice with the envelope in a discriminated
- * union is what makes "a day share with no mode" unrepresentable instead of a runtime error thrown
- * two layers below the screen that should have asked. Callers narrow on `envelope.kind` — which
- * `components/modals/shareImportPanels.tsx` already does to pick the buttons — and the request
- * falls out of the arm they are already in.
- */
 export type ShareImportRequest =
   | { envelope: FoodShareEnvelope | MealShareEnvelope }
   | { dayMode: NutritionDayImportMode; envelope: NutritionDayShareEnvelope };
 
-/**
- * What a dedupe resolver may know about the rows resolved before it. Populated table by table in
- * `spec.tables` order, which is why that list is documented as dependency order: a portion can only
- * ask whether its owning food was reused because `foods` is resolved first.
- */
 export interface ShareDedupeContext {
-  /**
-   * The receiver's existing record that an already-resolved row matched, or `undefined` when the
-   * row will be created fresh. Never a generated id — `planShareImport` mints those later, so a
-   * value here always names a record the receiver already had.
-   */
   reusedLocalId: (table: string, sourceId: string | undefined) => string | undefined;
 }
 
@@ -238,15 +203,6 @@ function portionSizeMatches(stored: null | number | undefined, incoming: unknown
   return Math.abs(storedGrams - incomingGrams) <= IDENTITY_EPSILON;
 }
 
-/**
- * Name + size is the identity a user reasons about. `kind` and `scope` come along because a named
- * portion and a mass portion are not the same thing, and neither are a globally offered portion and
- * one private to a single item.
- *
- * `source` is deliberately NOT part of it: `MEAL_SHARE_SPEC.forcedColumns` stamps every imported
- * portion `custom`, so matching on it would make receiving the same meal twice duplicate every
- * `basic` portion the first receive had already localized.
- */
 function portionIdentityMatches(portion: FoodPortion, row: ShareRow): boolean {
   return (
     portion.name === stringValue(row.name) &&
@@ -318,10 +274,6 @@ async function resolvePortions(
       continue;
     }
 
-    // Owner scoping, not just name matching: an unowned portion may only match the receiver's
-    // unowned ones, and an owned one only the portions of the food it came in with — and only when
-    // that food was REUSED, since a newly created food has no existing portions to borrow. A
-    // portion owned by the meal (the share's root, always new) has no candidates at all.
     const candidates = portionCandidates(row, name, globalsByName, ownedByOwnerId, context);
 
     const match = candidates?.find((portion) => portionIdentityMatches(portion, row));
@@ -333,10 +285,6 @@ async function resolvePortions(
   return resolutions;
 }
 
-/**
- * The query behind each `ShareKindSpec.dedupe` strategy. Adding a strategy means adding an entry
- * here and naming it in a kind's spec — the loop below never learns a table name.
- */
 const DEDUPE_RESOLVERS: Record<
   Exclude<ShareDedupeStrategy, 'create'>,
   (rows: ShareRow[], context: ShareDedupeContext) => Promise<Record<string, string>>
@@ -345,16 +293,6 @@ const DEDUPE_RESOLVERS: Record<
   'portion-identity': resolvePortions,
 };
 
-/**
- * The transform behind each `ShareKindSpec.encrypt` strategy: plaintext on the wire in, this
- * device's ciphertext out. Registry-shaped for the same reason `DEDUPE_RESOLVERS` is — the loop
- * that applies it never learns a table name.
- *
- * A share is written with the SENDER's encryption key, which the receiver does not have, so these
- * columns cross the wire in the clear and are re-encrypted here. That mirrors what a database
- * restore does with `nutrition_logs` (`database/importDb.ts`), and it is why the plaintext form is
- * the builder's responsibility rather than a raw `_raw` copy.
- */
 const ENCRYPT_TRANSFORMS: Record<
   ShareEncryptStrategy,
   (row: ShareRow) => Promise<Record<string, unknown>>
@@ -373,14 +311,6 @@ const ENCRYPT_TRANSFORMS: Record<
   },
 };
 
-/**
- * Re-encrypts the columns each table declares, BEFORE the writer opens.
- *
- * Deliberately not done inside the transaction with the rest of the row work: every value goes
- * through `getEncryptionKey()`, and WatermelonDB serialises writers — holding the write lock across
- * dozens of key reads and AES calls would block every other write in the app for no reason. Nothing
- * here reads the database, so there is no time-of-check window to protect.
- */
 async function encryptShareRecords(
   spec: ShareKindSpec,
   records: Record<string, ShareRow[]>
@@ -404,7 +334,6 @@ async function encryptShareRecords(
   return encrypted;
 }
 
-/** The shape `ShareKindSpec.replaceable` promises: a day-bucketed row that can be soft-deleted. */
 interface ReplaceableRecord extends Model {
   date: number;
   deletedAt?: number;
@@ -412,17 +341,6 @@ interface ReplaceableRecord extends Model {
   updatedAt: number;
 }
 
-/**
- * The receiver's own live rows of `table` on the calendar days the incoming rows cover.
- *
- * Day membership is decided the way every other day-bucketed read in the app decides it: by each
- * row's own stored `date` + `timezone` through `utcNormalizedDayKey`, with the widened DB bounds
- * from `dayRangeClauses` trimmed by `filterRecords`. Deriving the target days from the incoming rows
- * rather than from `summary.dayKey` keeps the rows that get removed and the rows that get written
- * in exact agreement — a summary is display metadata, and nothing destructive should hinge on it.
- *
- * The table comes from the spec, so this never names one itself.
- */
 async function existingRowsOnSharedDays(
   table: string,
   rows: ShareRow[]
@@ -438,8 +356,6 @@ async function existingRowsOnSharedDays(
     return [];
   }
 
-  // One range over min..max: a day share is a single day in practice, and a contiguous range is
-  // one indexed query instead of one per day.
   const range = dayKeyRange(Math.min(...dayKeys), Math.max(...dayKeys));
   const shared = new Set(dayKeys);
   const candidates = await database
@@ -483,8 +399,6 @@ export async function importShareEnvelope(request: ShareImportRequest): Promise<
     throw new Error(`Unsupported share kind: ${envelope.kind}`);
   }
 
-  // A kind that offers no choice cannot be asked to replace, and a kind that does cannot arrive
-  // without one — `ShareImportRequest` pairs the two, so there is nothing to validate here.
   const replaceTable =
     'dayMode' in request && request.dayMode === 'replace' ? spec.replaceable : undefined;
 
@@ -516,23 +430,13 @@ export async function importShareEnvelope(request: ShareImportRequest): Promise<
         rootId: 'rootId' in envelope ? envelope.rootId : undefined,
       });
 
-      // Read AND write inside the one writer: the rows to retire are chosen from the same
-      // serialized transaction that inserts their replacements, so a second import cannot observe
-      // the pre-delete state and leave both copies behind.
       const replacing = replaceTable
         ? await existingRowsOnSharedDays(replaceTable, records[replaceTable] ?? [])
         : [];
 
-      // Soft delete, stamped the way every model's own `markAsDeleted` stamps it. Prepared rather
-      // than called, because a `@writer` cannot be invoked from inside an open writer. Preparing
-      // mutates the cached records at once, so `commitPrepared` restores them if the batch rejects:
-      // otherwise the cache would keep the day's logs deleted while the database still has them.
       await commitPrepared(database, replacing, () => [
         ...replacing.map((log) => prepareSoftDelete(log, now)),
         ...plan.creates.map(({ row, table }) =>
-          // `row` contains raw schema column names and reached here through `spec.columns`. The
-          // allowlist is the trust boundary; WatermelonDB then sanitizes every value against the
-          // collection schema without assigning attacker-controlled properties onto a model.
           prepareLocalCreateFromRaw(database.get(table), row)
         ),
       ]);

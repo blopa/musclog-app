@@ -8,50 +8,29 @@ import { useTheme } from '@/hooks/useTheme';
 import { getXAxisLabelEdgeMargin, XAxisLabel } from '@/utils/chartUtils';
 
 export type BarChartDataPoint = {
-  /** X value (category index or numeric label) */
   x: number;
-  /** Y value (bar height) */
   y: number;
 };
 
 export type BarChartProps = {
-  /** Array of data points to display as bars */
   data: BarChartDataPoint[];
-  /** Height of the chart in pixels (default: 192) */
   height?: number;
-  /** Color of the bars (default: theme accent primary) */
   barColor?: string;
-  /** Padding between bars, 0–1 (default: 0.2) */
   innerPadding?: number;
-  /** Radius for top-left and top-right corners of bars (default: 4) */
   roundedCornerRadius?: number;
-  /** Whether to show grid lines (default: true) */
   showGridLines?: boolean;
-  /** Color of grid lines (default: theme border light) */
   gridLineColor?: string;
-  /** Custom X-axis domain [min, max] */
   xDomain?: [number, number];
-  /** Custom Y-axis domain [min, max] */
   yDomain?: [number, number];
-  /** Custom X-axis labels to display below the chart */
   xAxisLabels?: XAxisLabel[];
-  /** Y-axis labels overlaid on the chart. yDomainValue should be in the y-domain space [yDomain[0], yDomain[1]]. */
   yAxisLabels?: { label: string; yDomainValue: number }[];
-  /** Custom margin top for the chart container (default: 16) */
   marginTop?: number;
-  /** Custom margin bottom for X-axis labels (default: 16) */
   marginBottom?: number;
-  /** Custom className for the container */
   className?: string;
-  /** Domain padding to prevent first/last bar from being clipped (default: { left: 20, right: 20, top: 10 }) */
   domainPadding?: { left?: number; right?: number; top?: number; bottom?: number };
-  /** Enable touch interaction to show a tooltip on press (default: true) */
   interactive?: boolean;
-  /** Format the tooltip label for a given data point (default: shows rounded y value) */
   tooltipFormatter?: (point: BarChartDataPoint) => string;
-  /** Called when the user starts touching the chart — use to disable parent ScrollView */
   onInteractionStart?: () => void;
-  /** Called when the user stops touching the chart — use to re-enable parent ScrollView */
   onInteractionEnd?: () => void;
 };
 

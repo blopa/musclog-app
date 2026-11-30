@@ -54,7 +54,6 @@ const firstReply = {
     },
   ],
 };
-// Label per 100 g: 550 kcal = 4*20 + 4*5 + 9*50, so 10 g is 55 kcal, 2 / 0.5 / 5 g.
 const labelReply = {
   foods: [{ name: 'Almonds', kcal: 550, protein: 20, carbs: 5, fat: 50 }],
 };
@@ -101,7 +100,6 @@ describe('on-device missing-ingredient macros', () => {
     const [, fiberPrompt, fiberSchema] = mockSendStructured.mock.calls[2];
     expect(fiberPrompt).toContain('per 100 g');
     expect(JSON.stringify(fiberSchema)).toContain('fiber');
-    // 4 g/100 g at 10 g = 0.4 g; carbs 0.5 -> 0.1 net; kcal 8 + 0.4 + 45 + 0.8 = 54
     expect(result?.meals[0].ingredients[0]).toMatchObject({ fiber: 0.4, carbs: 0.1, kcal: 54 });
   });
 
@@ -118,7 +116,6 @@ describe('on-device missing-ingredient macros', () => {
   });
 
   it('makes no second request when fiber is hidden', async () => {
-    // Index 3 is fiber: '11101' hides it.
     mockGetNutritionDisplay.mockResolvedValue('11101');
     mockSendStructured.mockResolvedValueOnce(firstReply).mockResolvedValueOnce(labelReply);
 
@@ -147,7 +144,6 @@ describe('on-device missing-ingredient macros', () => {
       .mockResolvedValueOnce(labelReply)
       .mockRejectedValueOnce(new AiCancelledError());
 
-    // A cancel reaches the caller as it is (no meal), unlike a plain fiber failure, which keeps the meal.
     await expect(trackMeal(ON_DEVICE, 'almonds')).rejects.toBeInstanceOf(AiCancelledError);
   });
 

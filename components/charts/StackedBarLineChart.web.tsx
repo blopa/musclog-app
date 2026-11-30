@@ -27,7 +27,6 @@ export type StackedBarLineChartDatum = {
   lineValue: number;
 };
 
-/** View props plus web mouse events (RN Web renders View as div and supports these) */
 type ViewWithMouseProps = ViewProps & {
   onClick?: (e: MouseEvent<HTMLElement>) => void;
 };
@@ -104,7 +103,6 @@ export function StackedBarLineChart({
     stackColors?.[2] ?? DEFAULT_STACK_COLORS[2],
     stackColors?.[3] ?? DEFAULT_STACK_COLORS[3],
   ];
-  // Use a color distinct from stack (blue, red, yellow, green)
   const lineColorResolved = lineColor ?? theme.colors.text.primary;
 
   if (data.length === 0) {
@@ -432,7 +430,6 @@ export function StackedBarLineChart({
       <View
         style={{
           flexDirection: 'row',
-          // Wraps: two long series names side by side ran past both edges of the card.
           flexWrap: 'wrap',
           justifyContent: 'center',
           alignItems: 'center',

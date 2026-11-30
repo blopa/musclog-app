@@ -59,7 +59,6 @@ export const WHATS_NEW_SETTING_IO: SettingIO = {
       try {
         await NutritionNotificationService.scheduleWeeklyReviewNotification();
       } catch (error) {
-        // Match the reverted choice if notification scheduling fails after the setting saved.
         await SettingsService.set(SETTINGS.reviewWeekday, previous);
         await NutritionNotificationService.scheduleWeeklyReviewNotification().catch(
           () => undefined

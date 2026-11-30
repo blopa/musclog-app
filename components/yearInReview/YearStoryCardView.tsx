@@ -53,7 +53,6 @@ function WeightPoster({ card, units }: PosterCardProps<'weight'>) {
   const change = kgToDisplay(card.changeKg, units);
   const unchanged = Math.round(Math.abs(change) * 10) === 0;
   const amount = formatDecimal(Math.abs(change), 1);
-  // A plain sign, never "lost" or "gained": the number is the whole statement.
   let value = amount;
   if (!unchanged) {
     value = `${change < 0 ? '−' : '+'}${amount}`;
@@ -97,7 +96,6 @@ function OutroPoster({ card, review, units }: PosterCardProps<'outro'>) {
   const { formatGroupedInteger } = useFormatAppNumber();
   const unit = useWeightUnitLabel(units);
   const proteinG = review.macroGrams?.protein ?? 0;
-  // A line the review has no figure for is left out, not shown as zero.
   const recap = [
     { label: t('yearInReview.share.sessions'), value: review.sessions },
     { label: t('yearInReview.share.activeDays'), value: review.activeDays },
@@ -131,10 +129,6 @@ type Props = PosterData & {
   size: PosterSize;
 };
 
-/**
- * One story poster. Each poster is whole translated text with the numbers already formatted for
- * the account's language; the layout (ground, pose, scale) comes from the card's `PosterScope`.
- */
 export function YearStoryCardView({ card, size, ...data }: Props) {
   return (
     <PosterScope kind={card.kind} size={size}>
@@ -143,7 +137,6 @@ export function YearStoryCardView({ card, size, ...data }: Props) {
   );
 }
 
-/** A `switch`, not a lookup table: each arm hands its poster the card narrowed to its own kind. */
 function PosterByKind({ card, ...data }: PosterData & { card: YearStoryCard }) {
   switch (card.kind) {
     case 'intro':

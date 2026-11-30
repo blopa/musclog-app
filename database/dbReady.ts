@@ -39,7 +39,6 @@ const _dbReadyPromise = new Promise<void>((resolve, reject) => {
 });
 void _dbReadyPromise.catch(() => {});
 
-/** Call this once after seedProductionData() has fully completed. */
 export const markDbReady = (): void => {
   if (_isReady || _readyError) {
     return;
@@ -49,7 +48,6 @@ export const markDbReady = (): void => {
   _resolve();
 };
 
-/** Call when boot proves the database cannot be made ready in this session. */
 export const markDbReadyFailed = (error: unknown): void => {
   if (_isReady || _readyError) {
     return;
@@ -59,13 +57,10 @@ export const markDbReadyFailed = (error: unknown): void => {
   _reject(error);
 };
 
-/** Await this before any boot-time DB access to avoid the reset race. */
 export const waitForDbReady = (): Promise<void> => _dbReadyPromise;
 
-/** Synchronous check for callers that need to defer optional work until DB reads are safe. */
 export const isDbReady = (): boolean => _isReady;
 
-/** Last terminal boot error, if DB readiness failed before the app could open. */
 export const getDbReadyError = (): unknown => _readyError;
 
 /**
@@ -83,7 +78,6 @@ export const getDbReadyError = (): unknown => _readyError;
  */
 let _bootMigrations: Promise<void> | null = null;
 
-/** Registers the running boot migration chain; returns the chain unchanged. */
 export const trackBootMigrations = (chain: Promise<void>): Promise<void> => {
   const settled: Promise<void> = chain
     .catch(() => {})
@@ -96,5 +90,4 @@ export const trackBootMigrations = (chain: Promise<void>): Promise<void> => {
   return chain;
 };
 
-/** Resolves once no boot migration is running. Never rejects. */
 export const waitForBootMigrations = (): Promise<void> => _bootMigrations ?? Promise.resolve();

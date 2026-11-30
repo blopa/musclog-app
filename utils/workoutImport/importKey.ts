@@ -1,8 +1,3 @@
-/**
- * Stable session keys. Built from the date text as read in the file (not epoch
- * ms), so the same file gives the same keys on every device and timezone, and
- * independent of the weight unit.
- */
 import { parseDateText } from './parseDate';
 import type { ImportedSession, WorkoutImportSource } from './types';
 
@@ -15,14 +10,12 @@ export function buildImportKey(
   return `${source}:${hash64Hex(`${canonicalStart(rawStart)}\u001f${name}`)}`;
 }
 
-/** Separates a session's key from the index of a cardio log it wrote. */
 export const CARDIO_KEY_INFIX = '#cardio';
 
 export function cardioImportKey(sessionKey: string, index: number): string {
   return `${sessionKey}${CARDIO_KEY_INFIX}${index}`;
 }
 
-/** Every key a session writes. A cardio-only session has no strength log, so all of them count. */
 export function sessionImportKeys(session: ImportedSession): string[] {
   return [
     session.importKey,
@@ -30,7 +23,6 @@ export function sessionImportKeys(session: ImportedSession): string[] {
   ];
 }
 
-/** Whether any key the session writes is already in `keys` (the live keys, or those queued so far). */
 export function isSessionPresent(session: ImportedSession, keys: ReadonlySet<string>): boolean {
   return sessionImportKeys(session).some((key) => keys.has(key));
 }
@@ -42,7 +34,6 @@ function canonicalStart(raw: string): string {
   }
 
   if (parsed.zoned) {
-    // Zoned text is kept as written: converting it would depend on the device's timezone.
     return `zoned:${collapseSpaces(raw).toUpperCase()}`;
   }
 
@@ -67,7 +58,6 @@ function fnv1a(text: string, seed: number): number {
   return hash >>> 0;
 }
 
-/** Two FNV-1a passes with different seeds: 64 bits as 16 hex characters. */
 function hash64Hex(text: string): string {
   return (
     fnv1a(text, FNV_OFFSET_A).toString(16).padStart(8, '0') +

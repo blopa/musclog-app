@@ -2,7 +2,6 @@ import { parseWorkoutImport } from '../sessions';
 
 import type { WorkoutImportResult } from '../types';
 
-// Fixed reference: 5 November 2026, midday, local time.
 const NOW = new Date(2026, 10, 5, 12, 0);
 
 function parse(text: string, assumedWeightUnit: 'kg' | 'lbs' = 'kg'): WorkoutImportResult {
@@ -86,7 +85,6 @@ describe('Strong classic', () => {
     ]);
 
     const bench = session.exercises[0];
-    // Exercise note first, then the distinct per-set note.
     expect(bench.notes).toBe('Pause on chest\nFelt good');
     expect(bench.sets.map((set) => set.setType)).toEqual([
       'normal',

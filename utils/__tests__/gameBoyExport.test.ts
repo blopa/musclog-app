@@ -124,8 +124,6 @@ describe('Musclog GB compact database export', () => {
       expect.objectContaining({ food_id: 'gb-f-32770', amount: 80 }),
     ]);
 
-    // Both cartridge indices sit inside the frozen table, so they resolve to bundled
-    // catalogue rows and the dump creates no exercises of its own.
     expect(dump.workout_log_exercises).toHaveLength(2);
     expect(dump.exercises).toEqual([]);
     expect(dump.workout_log_sets).toEqual([
@@ -193,8 +191,6 @@ describe('Musclog GB compact database export', () => {
     );
   });
 
-  // The enums only decode on the fallback path: an index inside the frozen table resolves to
-  // a catalogue row that already carries these fields, so the cartridge's copy is ignored.
   it('decodes every exercise enum from the shared wire contract for unmapped exercises', () => {
     const unmapped = GAME_BOY_EXERCISE_SLUGS.length;
     const fixture = compactFixture();
@@ -298,8 +294,6 @@ describe('Musclog GB compact database export', () => {
   it('maps cartridge exercises onto the bundled catalogue instead of cloning them', () => {
     const dump = gameBoyExportToDatabaseDump(parseGameBoyExport(compactFixture()));
 
-    // Index 3 and 9 in the frozen cartridge table; the app owns their real rows, so the
-    // dump must reference them rather than re-create "BENCH PRESS" as a user exercise.
     const benchId = `fx-${GAME_BOY_EXERCISE_SLUGS[3]}`;
     const flyId = `fx-${GAME_BOY_EXERCISE_SLUGS[9]}`;
     expect(dump.exercises).toEqual([]);

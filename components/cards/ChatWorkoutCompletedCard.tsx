@@ -36,7 +36,6 @@ export function ChatWorkoutCompletedCard({
         minWidth: theme.size['240'],
       }}
     >
-      {/* Header */}
       <View
         className="p-4"
         style={{
@@ -69,7 +68,6 @@ export function ChatWorkoutCompletedCard({
         </View>
       </View>
 
-      {/* Stats */}
       <View className="flex-row p-4">
         <View className="flex-1">
           <Text className="text-xs font-semibold" style={{ color: theme.colors.text.tertiary }}>
@@ -98,7 +96,6 @@ export function ChatWorkoutCompletedCard({
         </View>
       </View>
 
-      {/* Buttons */}
       {onViewDetails || onViewMuscles ? (
         <View className="gap-2 px-4 pb-4">
           {onViewDetails ? (

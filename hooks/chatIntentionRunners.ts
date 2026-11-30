@@ -1,9 +1,3 @@
-// What each armed coach intention that is answered in one go does: ask the model, write the result
-// to the database, and describe it as a coach reply. `useChatMessages` only decides when the
-// person's own message is saved and what happens to it when an intention fails.
-//
-// A runner never touches the chat state. It returns the reply and its payload, or says which
-// intention failed, and the hook shows the matching message.
 import type { TFunction } from 'i18next';
 
 import type {
@@ -34,10 +28,8 @@ export type IntentionRun =
   | { ok: true; reply: CoachResponse; payloadJson: string }
   | { ok: false; failure: IntentionFailure };
 
-/** Which one-go intention produced nothing; the hook turns it into its error message. */
 export type IntentionFailure = 'mealPlan' | 'workoutPlan' | 'trackMeal';
 
-/** The conversation a plan is generated from: the last few entries and the message just sent. */
 export type PlanConversation = readonly ChatHistoryEntry[];
 
 type Context = 'nutrition' | 'exercise' | 'general';
@@ -90,7 +82,6 @@ export async function runWorkoutPlanIntention(
     return { ok: false, failure: 'workoutPlan' };
   }
 
-  // Creates the templates in the database; the payload tells the UI which ones to render.
   const processed = await processWorkoutPlanResponse(workoutPlan);
   const payload: WorkoutPlanPayload = {
     type: 'workoutPlan',
@@ -129,8 +120,6 @@ export async function runTrackMealIntention(
     return { ok: false, failure: 'trackMeal' };
   }
 
-  // Replace the model's estimate with the stored values for every ingredient matched to a local
-  // food (foodId), so the preview in the chat is what will actually be logged.
   const meals = await Promise.all(
     result.meals.map(async (meal) => ({
       ...meal,
@@ -140,7 +129,6 @@ export async function runTrackMealIntention(
   const totalCalories = Math.round(
     meals.flatMap((meal) => meal.ingredients).reduce((total, item) => total + item.kcal, 0)
   );
-  // A photo that cannot be saved does not stop the meal from being offered, but it is not silent.
   const mealImageUri = base64Image
     ? await saveBase64ImageToFile(base64Image).catch((error: unknown) => {
         void handleError(error, 'chatIntentionRunners.saveMealPhoto', { showSnackbar: false });

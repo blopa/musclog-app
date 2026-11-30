@@ -32,7 +32,6 @@ describe('musclogProduct', () => {
     });
 
     it('keeps an explicit false label, but omits labels the product never reported', () => {
-      // `false` is real information ("confirmed not vegan") and must survive the != null check.
       const labels = getMusclogQualityScores({ vegan: false, organic: true }).labels;
       expect(labels).toEqual({ organic: true, vegan: false });
       expect(labels).not.toHaveProperty('vegetarian');
@@ -78,7 +77,6 @@ describe('musclogProduct', () => {
 
   describe('getMusclogNutritionPer100g', () => {
     it('adds fiber to carbs — the Dutch "Koolhydraten" label is EU net carbs', () => {
-      // Musclog scrapes EU supermarkets, so carbs exclude fiber; canonical total = 22 + 3.
       const nutrition = getMusclogNutritionPer100g({ carbs: 22, fiber: 3 });
       expect(nutrition.carbs).toBe(25);
       expect(nutrition.fiber).toBe(3);

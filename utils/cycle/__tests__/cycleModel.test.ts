@@ -123,7 +123,6 @@ describe('computePredictionStats', () => {
     );
     expect(stats.variability).toBe('regular');
     expect(stats.confidence).toBe('high');
-    // The longest cycle is still reported as it happened.
     expect(stats.rangeHigh).toBe(40);
   });
 
@@ -182,8 +181,6 @@ describe('computeCycleTimeline', () => {
   });
 
   it('never names an ovulation-derived phase unless the fertility estimate is on', () => {
-    // Regression: the wheel and header said "Ovulatory" with the opt-in off, which is the same
-    // cycle-length-minus-14 guess as the fertile window under another name.
     for (let n = 56; n < 56 + 28; n++) {
       const off = computeCycleTimeline(periods, stats, { today: day(n) });
       expect(['menstrual', 'between', null]).toContain(off.currentPhase);
@@ -195,8 +192,6 @@ describe('computeCycleTimeline', () => {
   });
 
   it('agrees with the snapshot about an open period on every day it is ongoing', () => {
-    // Regression: an open period on day 7 with a 5-day average showed "Period, day 7" in the
-    // banner while the phase read "Follicular".
     const open = [
       ...periodsAt(0, 28),
       { startDate: day(56), endDate: null, endKind: 'open' as const },
@@ -290,9 +285,6 @@ describe('context exclusion and suppression', () => {
 });
 
 describe('daylight-saving safety', () => {
-  // Local midnights spanning the autumn clock change in most northern zones. Where the machine
-  // running the tests observes DST this fails if a date is computed as start + N * 24h; in a zone
-  // without DST it still pins that every predicted date lands on a local midnight.
   const localDay = (y: number, m: number, d: number) => new Date(y, m, d).getTime();
   const starts = [localDay(2026, 7, 5), localDay(2026, 8, 2), localDay(2026, 8, 30)];
   const periods: CyclePeriodInput[] = starts.map((s) => ({

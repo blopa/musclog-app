@@ -56,7 +56,6 @@ export default class UserMetric extends Model {
   @field('updated_at') declare updatedAt: number;
   @field('deleted_at') deletedAt?: number;
 
-  // Relation to notes
   @children('user_metrics_notes') declare notes: UserMetricsNote[];
 
   @writer
@@ -67,7 +66,6 @@ export default class UserMetric extends Model {
     });
   }
 
-  /** Decrypt value and unit. Date is stored plain. Use for display and calculations. */
   async getDecrypted(): Promise<DecryptedUserMetricFields> {
     const [value, unit] = await Promise.all([
       decryptNumber(this.valueRaw),
@@ -77,7 +75,6 @@ export default class UserMetric extends Model {
     return { value, unit: (unit as Unit) || undefined, date: this.date };
   }
 
-  /** Get the note for this metric from the notes table */
   async getNote(): Promise<string | undefined> {
     const notesCollection = this.database.get<UserMetricsNote>('user_metrics_notes');
     const notes = await notesCollection
@@ -87,14 +84,12 @@ export default class UserMetric extends Model {
     return notes[0]?.note;
   }
 
-  /** Add or update a note for this metric. Requires a write transaction. */
   async setNote(noteText: string): Promise<void> {
     const database = this.database;
     const now = Date.now();
 
     const notesCollection = database.get<UserMetricsNote>('user_metrics_notes');
 
-    // First, mark any existing notes as deleted
     const existingNotes = await notesCollection
       .query(Q.where('user_metric_id', this.id), Q.where('deleted_at', Q.eq(null)))
       .fetch();
@@ -106,7 +101,6 @@ export default class UserMetric extends Model {
       });
     }
 
-    // Create new note if text is provided
     if (noteText.trim()) {
       await notesCollection.create((note) => {
         note.userMetricId = this.id;

@@ -3,11 +3,6 @@ import { AI_PROVIDER_STRENGTH } from '@/constants/ai';
 import type { ComebackKey } from '@/utils/comeback/comebackCopy';
 import type { ComebackAnswers } from '@/utils/comeback/comebackState';
 
-/**
- * Tailored "how to keep logging" tips for the nutrition half. Ordered, keyed by whole translation keys,
- * and aware of which AI features can actually run, so a tip is never a button that dead-ends.
- */
-
 export type ComebackTipAction =
   | 'smartCameraMeal'
   | 'coachTrackMeal'
@@ -22,20 +17,16 @@ export type ComebackTip = {
   titleKey: ComebackKey;
   descriptionKey: ComebackKey;
   action: ComebackTipAction;
-  /** Present when `action` is not 'none'. */
   actionLabelKey?: ComebackKey;
 };
 
 export type ComebackRecommendationContext = {
   isAiConfigured: boolean;
   isAiMealPhotoEnabled: boolean;
-  /** The provider that would answer; null when none is configured. */
   aiProvider: AiProviderKind | null;
-  /** Whether the device has a camera. Without one, no tip may open the camera. */
   hasCamera: boolean;
 };
 
-/** Actions that open the camera; dropped entirely when the device has none. */
 const CAMERA_ACTIONS: ReadonlySet<ComebackTipAction> = new Set(['smartCameraMeal', 'barcodeScan']);
 
 function tip(id: string, action: ComebackTipAction = 'none'): ComebackTip {
@@ -54,7 +45,6 @@ function isBasicProvider(ctx: ComebackRecommendationContext): boolean {
   return ctx.aiProvider !== null && AI_PROVIDER_STRENGTH[ctx.aiProvider] === 'basic';
 }
 
-/** The AI-assisted ways to log, or the one tip that sets AI up when nothing is configured. */
 function aiTips(ctx: ComebackRecommendationContext): ComebackTip[] {
   if (!ctx.isAiConfigured) {
     return [tip('setupAi', 'aiSettings')];
@@ -93,11 +83,6 @@ function recommendationsFor(
   }
 }
 
-/**
- * Tailored tips for the way the person eats. Tips that open the camera are removed when the device
- * has none; every branch keeps at least one tip that needs nothing (saved meals, copying a day, or
- * the AI setup tip).
- */
 export function comebackRecommendations(
   answers: ComebackAnswers,
   ctx: ComebackRecommendationContext

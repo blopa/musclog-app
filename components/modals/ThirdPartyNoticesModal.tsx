@@ -9,7 +9,6 @@ import { useTheme } from '@/hooks/useTheme';
 
 type ThirdPartyNotice = (typeof notices)[number];
 
-// One string for every package line keeps the list cheap to render.
 const packageLines = openSourceNotices.packages
   .map((pkg) => [pkg.name, pkg.version, pkg.license, pkg.copyright].filter(Boolean).join(' · '))
   .join('\n');

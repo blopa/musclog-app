@@ -75,12 +75,10 @@ async function stored() {
   return raw ? JSON.parse(raw) : null;
 }
 
-/** A store error the way the SDK throws it: a `code`, optionally a cancel flag. */
 function storeError(code: string, extra: Record<string, unknown> = {}) {
   return Object.assign(new Error(`store ${code}`), { code, ...extra });
 }
 
-/** The store sheet opens (beforeSheet runs), then the purchase fails with `error`. */
 function failSheet(error: unknown) {
   rc.buySupporterProduct.mockImplementationOnce(async (_id, beforeSheet) => {
     await beforeSheet();

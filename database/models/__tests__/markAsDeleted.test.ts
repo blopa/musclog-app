@@ -28,10 +28,8 @@ import { schema } from '@/database/schema';
 
 const MODELS_DIR = path.join(__dirname, '..');
 
-// A `@writer` on its own line above the method, or inline before it — both are used.
 const WRITER_MARK_AS_DELETED = /@writer\s+(?:async\s+)?markAsDeleted\s*\([^)]*\)[^{]*\{/;
 
-/** The method body starting at `from` (the index of its opening brace). */
 function methodBody(source: string, from: number): string {
   let depth = 0;
   for (let i = from; i < source.length; i++) {
@@ -77,7 +75,6 @@ describe('model markAsDeleted overrides', () => {
     (file) => {
       const { source } = softDeletableModels.find((model) => model.file === file)!;
 
-      // Without this the model silently inherits WatermelonDB's Sync tombstone instead.
       expect(source).toMatch(WRITER_MARK_AS_DELETED);
 
       const match = source.match(WRITER_MARK_AS_DELETED)!;

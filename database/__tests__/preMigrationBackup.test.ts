@@ -89,7 +89,6 @@ describe('native safety backups', () => {
     mockDocumentDirectory = 'file:///documents/';
   });
 
-  // Source level: the writers load the exporter with a dynamic import Jest cannot run.
   it('are written to the documents directory, never the cache the system may empty', () => {
     for (const file of ['preMigrationBackup.ts', 'preMigrationCapture.ts']) {
       const source = readFileSync(join(__dirname, '..', file), 'utf8');

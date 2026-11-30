@@ -101,7 +101,6 @@ describe('FoodMealTrackingDetailsModal barcode lookup', () => {
     );
 
     await waitFor(() => expect(screen.getByText('food-not-found')).toBeTruthy());
-    // The camera hides its "searching" overlay on this call.
     expect(onBarcodeLookupComplete).toHaveBeenCalled();
     expect(global.fetch).toHaveBeenCalledTimes(2);
   });

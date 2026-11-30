@@ -2,11 +2,6 @@
  * @jest-environment jsdom
  */
 
-/**
- * The WitMotion sensor module is a rarely used feature. Importing it, or mounting a screen that
- * only might use it, must not touch the native module; only a subscription or an action does.
- */
-
 const mockNative = {
   addListener: jest.fn(),
   getState: jest.fn(async () => ({})),
@@ -25,7 +20,6 @@ type Fresh = typeof import('@/modules/witmotion-ble') & {
   renderHook: typeof import('@testing-library/react/pure').renderHook;
 };
 
-/** A new client singleton, with React and the testing library from the same module registry. */
 function loadFresh(): Fresh {
   let loaded: Fresh | undefined;
 

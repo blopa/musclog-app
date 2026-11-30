@@ -5,11 +5,7 @@ import Food from '@/database/models/Food';
 import FoodPortion from '@/database/models/FoodPortion';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
 
-// Utility functions for working with portions
 export const FoodPortionUtils = {
-  /**
-   * Prefer the 100g app catalog portion, else any app catalog portion.
-   */
   getDefaultPortion: (portions: FoodPortion[]): FoodPortion | null => {
     return (
       portions.find((p) => p.resolvedSource === 'basic' && p.gramWeight === 100) ||
@@ -18,16 +14,10 @@ export const FoodPortionUtils = {
     );
   },
 
-  /**
-   * User-defined portions (`source !== 'app'`).
-   */
   getNonDefaultPortions: (portions: FoodPortion[]): FoodPortion[] => {
     return portions.filter((p) => p.resolvedSource !== 'basic');
   },
 
-  /**
-   * Sort with app catalog portions first, then by name.
-   */
   sortPortions: (portions: FoodPortion[]): FoodPortion[] => {
     return [...portions].sort((a, b) => {
       const aApp = a.resolvedSource === 'basic';
@@ -41,20 +31,17 @@ export const FoodPortionUtils = {
   },
 };
 
-// Hook parameters
 export interface UseFoodPortionsParams {
-  mode?: 'all' | 'paginated'; // Default: 'all'
-  initialLimit?: number; // For paginated mode, default: 10
-  batchSize?: number; // For paginated mode, default: 10
-  getAll?: boolean; // For paginated mode: if true, fetch all portions (no pagination)
-  /** Paginated mode without `food`: when true, return all portion sources (not only `source === 'app'`). */
+  mode?: 'all' | 'paginated';
+  initialLimit?: number;
+  batchSize?: number;
+  getAll?: boolean;
   includeAllPortionSources?: boolean;
-  enableReactivity?: boolean; // Default: true
-  visible?: boolean; // For modal visibility control, default: true
-  food?: Food; // Optional food to get food-specific portions
+  enableReactivity?: boolean;
+  visible?: boolean;
+  food?: Food;
 }
 
-// Return type for all mode
 export type UseFoodPortionsResultAll = {
   portions: FoodPortion[];
   allGlobalPortions: FoodPortion[];
@@ -63,7 +50,6 @@ export type UseFoodPortionsResultAll = {
   refresh: () => Promise<void>;
 };
 
-// Return type for paginated mode
 export type UseFoodPortionsResultPaginated = {
   portions: FoodPortion[];
   isLoading: boolean;
@@ -76,7 +62,6 @@ export type UseFoodPortionsResultPaginated = {
 
 export type UseFoodPortionsResult = UseFoodPortionsResultAll | UseFoodPortionsResultPaginated;
 
-// Function overloads for proper type narrowing
 export function useFoodPortions(
   params?: UseFoodPortionsParams & { mode?: 'all' }
 ): UseFoodPortionsResultAll;
@@ -95,23 +80,19 @@ export function useFoodPortions({
   visible = true,
   food,
 }: UseFoodPortionsParams = {}): UseFoodPortionsResult {
-  // State for all mode
   const [allPortions, setAllPortions] = useState<FoodPortion[]>([]);
   const [isLoadingAll, setIsLoadingAll] = useState(true);
   const [errorAll, setErrorAll] = useState<string | null>(null);
 
-  // State for food-specific portions
   const [foodSpecificPortions, setFoodSpecificPortions] = useState<FoodPortion[]>([]);
   const [isLoadingFood, setIsLoadingFood] = useState(false);
 
-  // State for paginated mode
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const [currentOffset, setCurrentOffset] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
-  // Load initial batch of portions (paginated mode)
   const loadInitialPortions = useCallback(async () => {
     if (!visible) {
       setIsLoading(false);
@@ -124,12 +105,10 @@ export function useFoodPortions({
 
     try {
       if (getAll) {
-        // Fetch all portions (no pagination)
         const allPortionsData = await FoodPortionService.getAllPortions();
         setAllPortions(allPortionsData);
         setHasMore(false);
       } else {
-        // Newest first (created_at desc); fetch one extra row to detect hasMore
         const pageSize = initialLimit;
         const sourceOpt = includeAllPortionSources ? undefined : { source: 'basic' as const };
         const batch = await FoodPortionService.getPortionsPaginated(pageSize + 1, 0, sourceOpt);
@@ -158,7 +137,6 @@ export function useFoodPortions({
     }
   }, [visible, initialLimit, getAll, includeAllPortionSources]);
 
-  // Load more portions (pagination)
   const loadMore = useCallback(async () => {
     if (isLoadingMore || !hasMore || !visible || getAll) {
       return;
@@ -167,7 +145,6 @@ export function useFoodPortions({
     setIsLoadingMore(true);
     setError(null);
 
-    // Small delay to ensure React processes the state update and shows loading state
     await new Promise<void>((resolve) => setTimeout(resolve, 1));
 
     try {
@@ -201,7 +178,6 @@ export function useFoodPortions({
     }
   }, [isLoadingMore, hasMore, visible, currentOffset, batchSize, getAll, includeAllPortionSources]);
 
-  // Load food-specific portions when food changes
   useEffect(() => {
     const loadFoodPortions = async () => {
       if (!food) {
@@ -225,7 +201,6 @@ export function useFoodPortions({
     loadFoodPortions();
   }, [food]);
 
-  // All mode: Load all portions on mount or when visible changes
   useEffect(() => {
     if (mode !== 'all') {
       return;
@@ -254,7 +229,6 @@ export function useFoodPortions({
     loadAllPortions();
   }, [mode, visible, enableReactivity]);
 
-  // Paginated mode: Load initial portions on mount or when params change
   useEffect(() => {
     if (mode !== 'paginated') {
       return;
@@ -271,7 +245,6 @@ export function useFoodPortions({
     run();
   }, [mode, enableReactivity, loadInitialPortions]);
 
-  // Refresh function for all mode
   const refreshAll = useCallback(async () => {
     setIsLoadingAll(true);
     setErrorAll(null);
@@ -288,14 +261,11 @@ export function useFoodPortions({
     }
   }, []);
 
-  // Refresh function for paginated mode
   const refreshPaginated = useCallback(async () => {
     await loadInitialPortions();
   }, [loadInitialPortions]);
 
-  // Determine which portions to return based on food availability
   const getEffectivePortions = useCallback(() => {
-    // If food is provided and has specific portions, use those
     if (food && foodSpecificPortions.length > 0) {
       return foodSpecificPortions;
     }
@@ -307,7 +277,6 @@ export function useFoodPortions({
     return allPortions.filter((portion) => portion.resolvedSource === 'basic');
   }, [food, foodSpecificPortions, allPortions, includeAllPortionSources]);
 
-  // Return appropriate type based on mode
   if (mode === 'all') {
     const effectivePortions = getEffectivePortions();
 

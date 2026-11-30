@@ -42,7 +42,6 @@ describe('parseUiAutomatorDump', () => {
     expect(byLabel('Scan button')?.kind).toBe('interactive');
     expect(byLabel('Weight')?.kind).toBe('input');
     expect(byLabel('Avatar')?.kind).toBe('image');
-    // A container with no text, no click and no description is not a node.
     expect(parsed.snapshot.nodes.map((node) => node.label)).not.toContain('');
   });
 

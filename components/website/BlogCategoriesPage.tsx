@@ -8,11 +8,6 @@ import { blogCategoryPath, blogPagePath } from './blogRoutes';
 import { BODY_TEXT, BODY_TEXT_SOFT, BRAND_GREEN_BRIGHT } from './websiteColors';
 import { WebsiteSeo } from './WebsiteSeo';
 
-/**
- * `/blog/category`: every category of the blog with its article count, each linking to that
- * category's listing. The set comes from the posts' own frontmatter (`loadBlogCategorySummaries`),
- * so a new category appears here as soon as a post uses it.
- */
 export function BlogCategoriesPage({ categories }: { categories: BlogCategorySummary[] }) {
   const { t } = useTranslation(undefined, { keyPrefix: 'website.blog' });
   const href = useWebsiteHref();

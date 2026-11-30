@@ -1,13 +1,5 @@
 import { OPEN_LINK_BASE_URL, OPEN_LINK_SUGGESTED_MAX_CHARS, type OpenLinkKind } from './openLink';
 
-/**
- * The steps that end an assistant's brief: turn the confirmed JSON into one tappable link that
- * opens Musclog on the review screen, keep the JSON itself as a fallback, and say how to use both.
- * Shared by the workout-plan and food-log prompts so the encoding rule is written once. Kept out of
- * `openLink.ts` so that module, which the startup path imports, stays small.
- *
- * `firstStep` is the number of the first step, so the list continues the prompt's own numbering.
- */
 export function buildOpenLinkSteps({
   kind,
   fileName,

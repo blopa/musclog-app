@@ -1,8 +1,3 @@
-/**
- * Imperative `expo-speech-recognition` session lifecycle: lazy native module loading, permission and
- * browser-notice preflight, recognizer listener wiring, locked-hold restarts, finish timeout, and
- * setup actions. React state lives in `hooks/useHoldToTranscribe.ts`.
- */
 import * as Haptics from 'expo-haptics';
 import type {
   ExpoSpeechRecognitionErrorEvent,
@@ -39,17 +34,12 @@ export type SpeechModule =
 export type OfflineModelDownloadStatus =
   'download_success' | 'opened_dialog' | 'download_scheduled';
 
-/**
- * The recognizer is loaded on the first hold, never at import: a bar that shows the camera, and
- * every Jest suite that renders the bar, never touches the native module.
- */
 export function loadSpeechModule(): SpeechModule {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const mod: typeof import('expo-speech-recognition') = require('expo-speech-recognition');
   return mod.ExpoSpeechRecognitionModule;
 }
 
-/** One press of the button: when it happened and the recognition session it started, if any. */
 type Hold = {
   pressedAt: number;
   releasedAt: number | null;
@@ -61,17 +51,14 @@ type Session = {
   speech: SpeechModule;
   transcript: Transcript;
   failure: VoiceFailure | null;
-  /** The last error code, kept only to report an unexpected failure (never any speech). */
   errorCode: string | null;
   started: boolean;
-  /** For a locked hold's restarts: what was heard when the recognizer last started. */
   textAtStart: string;
   silentRestarts: number;
   subscriptions: { remove: () => void }[];
   finishTimer: ReturnType<typeof setTimeout> | null;
 };
 
-/** Hook-owned state and UI callbacks wired into an imperative recognition session. */
 type RecognitionSessionHost = {
   locale: string;
   level: VoiceLevelMeter;
@@ -81,9 +68,6 @@ type RecognitionSessionHost = {
   onEnd: (result: VoiceOutcome) => void;
 };
 
-/**
- * Drops the session's listeners and timer and returns it; the caller decides what the hold became.
- */
 function closeRecognitionSession(hold: Hold): Session | null {
   const { session } = hold;
   if (!session) {
@@ -116,7 +100,6 @@ function finishRecognitionSession(session: Session, host: RecognitionSessionHost
   });
 
   if (result.kind === 'failure' && result.failure === 'failed') {
-    // Tags only: the code says which recognizer path failed; nothing that was said is sent.
     void handleError(
       new Error(`speech-recognition-${session.errorCode ?? 'unknown'}`),
       'voiceInput.recognition',
@@ -127,19 +110,11 @@ function finishRecognitionSession(session: Session, host: RecognitionSessionHost
   host.onEnd(result);
 }
 
-/**
- * The recognizer did not end in time: the hold closes with what was heard. A result that arrives
- * after this is deliberately ignored, because the session's listeners are removed first.
- */
 function abandonRecognitionSession(session: Session, host: RecognitionSessionHost): void {
   finishRecognitionSession(session, host);
   session.speech.abort();
 }
 
-/**
- * Starts continuous on-device (or browser on web) speech recognition for `hold` and wires events
- * to `host`.
- */
 function startRecognitionSession(
   hold: Hold,
   speech: SpeechModule,
@@ -157,7 +132,6 @@ function startRecognitionSession(
     finishTimer: null,
   };
 
-  // A listener of a session that was closed, or of a hold that is over, does nothing.
   const isLive = () => host.getCurrentHold()?.session === session;
   // A browser reports no level: there the waveform shows recognized speech arriving instead.
   const measuresLevel = Platform.OS !== 'web';
@@ -167,20 +141,17 @@ function startRecognitionSession(
     speech.start({
       lang: host.locale,
       interimResults: true,
-      // Keeps listening through pauses until the person lets go (Android 13+, iOS).
       continuous: true,
       requiresOnDeviceRecognition: true,
       addsPunctuation: true,
       maxAlternatives: 1,
       iosTaskHint: 'dictation',
-      // Drives the overlay's waveform; the level is read on the device and goes nowhere else.
       volumeChangeEventOptions: {
         enabled: measuresLevel,
         intervalMillis: VOICE_LEVEL_INTERVAL_MS,
       },
     });
 
-  // A recognizer ends by itself after a silence or a time limit. A locked hold goes on.
   const resume = (): boolean => {
     if (!hold.locked || hold.releasedAt !== null) {
       return false;
@@ -214,7 +185,6 @@ function startRecognitionSession(
       }
 
       session.started = true;
-      // Let go before the recognizer was ready: stop now that it can be stopped.
       if (hold.releasedAt !== null) {
         speech.stop();
       } else {
@@ -274,13 +244,7 @@ function startRecognitionSession(
   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
 }
 
-/**
- * Checks permission/browser notice and recognizer availability, then starts `hold`'s session if
- * it has not gone stale or been released while waiting.
- */
 async function prepareRecognition(hold: Hold, host: RecognitionSessionHost): Promise<void> {
-  // A hold that is no longer the current one (unmounted, or replaced) must not touch state after
-  // an await. Read after EVERY await.
   const isStale = () => host.getCurrentHold() !== hold;
 
   try {
@@ -312,8 +276,6 @@ async function prepareRecognition(hold: Hold, host: RecognitionSessionHost): Pro
           return;
         }
 
-        // The system dialog took the finger off the button, so this hold is over either way:
-        // allowed, the person is told to hold again.
         host.onEnd(
           permission.granted ? { kind: 'tooShort' } : { kind: 'failure', failure: 'permission' }
         );
@@ -332,7 +294,6 @@ async function prepareRecognition(hold: Hold, host: RecognitionSessionHost): Pro
       return;
     }
 
-    // Unmounted, or another hold took over, while the checks ran.
     if (isStale()) {
       return;
     }
@@ -353,12 +314,10 @@ async function prepareRecognition(hold: Hold, host: RecognitionSessionHost): Pro
   }
 }
 
-/** The end of a hold's speaking: the recognizer is stopped and asked for its last result. */
 function releaseRecognitionHold(hold: Hold, host: RecognitionSessionHost): void {
   hold.releasedAt = Date.now();
   const { session } = hold;
   if (!session) {
-    // Still preparing: `prepareRecognition` sees the release and ends the hold.
     return;
   }
 
@@ -374,7 +333,6 @@ function releaseRecognitionHold(hold: Hold, host: RecognitionSessionHost): void 
   }, VOICE_FINISH_TIMEOUT_MS);
 }
 
-/** Marks an active, unreleased hold as locked and triggers haptic confirmation. */
 function lockRecognitionHold(hold: Hold): boolean {
   if (hold.locked || hold.releasedAt !== null) {
     return false;
@@ -385,13 +343,11 @@ function lockRecognitionHold(hold: Hold): boolean {
   return true;
 }
 
-/** Aborts a cancelled hold's session and triggers haptic confirmation. */
 function cancelRecognitionHold(hold: Hold): void {
   closeRecognitionSession(hold)?.speech.abort();
   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
 }
 
-/** UI callbacks for a hold. Session state and cleanup remain private to the controller. */
 export type RecognitionHost = {
   locale: string;
   level: VoiceLevelMeter;
@@ -401,7 +357,6 @@ export type RecognitionHost = {
   onEnd: (result: VoiceOutcome) => void;
 };
 
-/** Owns one hold at a time, including pending permission checks and recognizer cleanup. */
 export function createRecognitionController() {
   let current: Hold | null = null;
   let sessionHost: RecognitionSessionHost | null = null;
@@ -464,7 +419,6 @@ export function createRecognitionController() {
   };
 }
 
-/** Android only: asks the system to download the speech model for `locale`. */
 export async function triggerLanguageDownload(
   locale: string,
   errorMessage: string
@@ -480,7 +434,6 @@ export async function triggerLanguageDownload(
   }
 }
 
-/** Web only: records acceptance of the browser speech-recognition notice. */
 export async function acceptBrowserSpeechRecognition(): Promise<boolean> {
   try {
     await acceptBrowserVoice();

@@ -25,7 +25,6 @@ const PR_TYPE_KEYS = {
   volume: 'weeklyReview.prTypes.volume',
 } as const;
 
-/** The summary's progression half: records set today, and what the next session will ask for. */
 export function WorkoutSummaryProgression({ logId }: { logId: string }) {
   const { t } = useTranslation();
   const theme = useTheme();

@@ -41,7 +41,6 @@ function renderSheet() {
   return render(<VoiceToolsSheet visible onClose={jest.fn()} />);
 }
 
-/** Waits for the stored choice to load, so the rows are read in their final order. */
 async function renderLoaded() {
   renderSheet();
   await waitFor(() => expect(screen.getAllByRole('checkbox')[0].textContent).toContain('search'));

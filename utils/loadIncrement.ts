@@ -5,16 +5,8 @@ import { defaultWeightIncrementKg, type GymSnapshot, isBarLoadedEquipment } from
 import { roundToLoadable } from './plateCalculator';
 import { kgToDisplay } from './unitConversion';
 
-/** The numeric input's step with no gym configured: the app's long-standing half-unit nudge. */
 const LEGACY_INPUT_STEP = 0.5;
 
-/**
- * The smallest change in load worth making, in kg.
- *
- * On a barbell it is one pair of the lightest plate the gym has (the plates go on both sides, so
- * the load moves by twice that plate); anywhere else it is the gym's own increment. Without a gym
- * it is the app's default step (2.5 kg / 5 lb) — what progression always used.
- */
 export function incrementFor(
   equipmentType: EquipmentType | string | undefined,
   gym: GymSnapshot | null | undefined,
@@ -34,13 +26,6 @@ export function incrementFor(
   return gym.weightIncrementKg;
 }
 
-/**
- * The +/- step for a weight input, in the unit the input displays.
- *
- * With a gym, one tap moves to the next load the equipment can actually be set to. Without one the
- * step stays the legacy half unit: inventing a coarser step for someone who never configured
- * anything would make small corrections impossible.
- */
 export function weightInputStep(
   equipmentType: EquipmentType | string | undefined,
   gym: GymSnapshot | null | undefined,
@@ -54,22 +39,10 @@ export function weightInputStep(
 }
 
 export interface LoadStep {
-  /** The smallest sensible change in load, in kg (see `incrementFor`). */
   incrementKg: number;
-  /** Snaps a computed load (kg) to one the lifter can really set and will see as a round number. */
   roundLoad: (kg: number) => number;
 }
 
-/**
- * How a computed load may move for one exercise: the step to progress by, and the snap to a load
- * that can really be set. Every progression path (start of workout, ad-hoc suggestion, between
- * sets) takes both from here, so they cannot disagree.
- *
- * `units` must be the exercise's RESOLVED unit (`resolveWeightUnits`: exercise → gym → account),
- * never the account's alone. Without a gym it decides the whole step and the rounding: an exercise
- * pinned to pounds for a metric account must move in 5 lb and land on whole pounds, not on
- * whole kilograms that read as 143.3 lb.
- */
 export function loadStepFor(
   equipmentType: EquipmentType | string | undefined,
   gym: GymSnapshot | null | undefined,

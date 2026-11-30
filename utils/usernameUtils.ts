@@ -6,9 +6,6 @@ const DEFAULT_USERNAMES_BY_GENDER: Record<Gender, string[]> = {
   other: ['StrongLifter', 'PowerBuilder', 'IronAthlete'],
 };
 
-/**
- * Generates a default username based on gender with a random 4-digit suffix.
- */
 export function getDefaultUsernameForGender(gender: Gender): string {
   const usernames = DEFAULT_USERNAMES_BY_GENDER[gender] ?? DEFAULT_USERNAMES_BY_GENDER.other;
   const username = usernames[Math.floor(Math.random() * usernames.length)];

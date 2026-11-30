@@ -21,7 +21,6 @@ import {
 useWeeklyProgressionDatabase();
 
 describe('the training half of a review is a decision', () => {
-  /** Finishes a workout inside the reviewed week, so the user has trained and the week has data. */
   async function finishedWorkout(at: number) {
     const w = await workout();
     await database.write(() =>
@@ -142,7 +141,6 @@ describe('the training half of a review is a decision', () => {
     expect(overview.training.proposal.goals).toEqual([
       expect.objectContaining({ kind: 'consistency', target: 3, done: 1, status: 'missed' }),
     ]);
-    // One workout this week and none the week before: two misses in a row.
     expect(overview.training.consistencySuggestion).toEqual({ kind: 'lower', to: 1 });
   });
 

@@ -8,10 +8,6 @@ import {
 
 const localValues = new Map<string, string>();
 
-/**
- * Minimal IndexedDB double: enough of `open` → `transaction` → `objectStore` for the
- * get/put/delete the store issues, plus a quota failure on demand.
- */
 function installFakeIndexedDb(): { failWrites: boolean; records: Map<string, string> } {
   const state = { failWrites: false, records: new Map<string, string>() };
   const fireLater = (run: () => void) => setTimeout(run, 0);

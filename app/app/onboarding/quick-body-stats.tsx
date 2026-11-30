@@ -77,18 +77,14 @@ export default function QuickBodyStatsScreen() {
           setSetupData(parsed);
           resolvedUnits = parsed.units ?? 'metric';
         }
-      } catch {
-        // ignore
-      }
+      } catch {}
 
       try {
         const training = parseTrainingSetup(await AsyncStorage.getItem(TRAINING_SETUP_DATA));
         if (training?.experience) {
           setLiftingExperience(training.experience);
         }
-      } catch {
-        // keep the beginner default
-      }
+      } catch {}
 
       const prefill = await getHealthBodyMetricsPrefill(resolvedUnits);
       if (prefill.weight) {
@@ -122,7 +118,6 @@ export default function QuickBodyStatsScreen() {
       const now = Date.now();
       const timezone = getCurrentTimezone();
 
-      // Save user metrics
       await Promise.all([
         UserMetricService.createMetric({
           type: 'weight',
@@ -156,7 +151,6 @@ export default function QuickBodyStatsScreen() {
       const training = parseTrainingSetup(await AsyncStorage.getItem(TRAINING_SETUP_DATA));
       const weightGoal = setupData.weightGoal ?? 'maintain';
 
-      // Create or update user profile
       const existingUser = await UserService.getCurrentUser();
       const randomName = getDefaultUsernameForGender(gender);
       const dob = birthday ? localDayStartMs(birthday) : null;
@@ -182,7 +176,6 @@ export default function QuickBodyStatsScreen() {
         });
       }
 
-      // Calculate nutrition plan
       const plan = calculateNutritionPlan({
         gender,
         weightKg,
@@ -224,7 +217,6 @@ export default function QuickBodyStatsScreen() {
           bottomOffset={16}
         >
           <View className="gap-6 px-6 pt-6">
-            {/* Title */}
             <View>
               <Text
                 className="mb-1 text-2xl font-bold"
@@ -294,7 +286,6 @@ export default function QuickBodyStatsScreen() {
               </View>
             </View>
 
-            {/* Birthday */}
             <View className="gap-2">
               <Text className="text-xs font-semibold" style={{ color: theme.colors.text.tertiary }}>
                 {t('onboarding.quickBodyStats.birthday').toUpperCase()}
@@ -317,7 +308,6 @@ export default function QuickBodyStatsScreen() {
               <BirthdayNotes birthday={birthday} onClear={() => setBirthday(null)} />
             </View>
 
-            {/* Body Fat % */}
             <View className="gap-3">
               <Text className="text-xs font-semibold" style={{ color: theme.colors.text.tertiary }}>
                 {t('onboarding.quickBodyStats.bodyFat').toUpperCase()}

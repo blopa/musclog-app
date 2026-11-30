@@ -15,7 +15,6 @@ jest.mock('react-i18next', () => ({
   }),
 }));
 
-/** The fill is the bar's only child; its width is the clamped percentage. */
 function fillWidth(): string {
   const bar = screen.getByRole('progressbar');
   return (bar.firstElementChild as HTMLElement).style.width;
@@ -27,7 +26,7 @@ describe('PremiumUsageBar', () => {
 
     expect(screen.getByText('premium.usage.used:{"pct":"43"}')).toBeTruthy();
     expect(screen.getByRole('progressbar')).toBeTruthy();
-    expect(fillWidth()).toBe('42.6%'); // the fill keeps the exact value; only the label rounds
+    expect(fillWidth()).toBe('42.6%');
   });
 
   it('carries no warning text of its own: the modal notice says it once', () => {

@@ -43,7 +43,6 @@ describe('calculateExerciseVolume', () => {
       { weight: 100, reps: 10, repsInReserve: 2 },
     ];
 
-    // 128.26 + 134.4, the same per-set values pinned in the calculateSetVolume tests.
     expect(calculateExerciseVolume(sets, { equipmentType: 'barbell' }, 80)).toBeCloseTo(262.66, 2);
   });
 
@@ -53,7 +52,6 @@ describe('calculateExerciseVolume', () => {
       { weight: 20, reps: 10, repsInReserve: 0 },
     ];
 
-    // 20 kg + 80 kg bodyweight = 100 kg per set.
     expect(calculateExerciseVolume(sets, { equipmentType: 'bodyweight' }, 80)).toBeCloseTo(
       256.52,
       2

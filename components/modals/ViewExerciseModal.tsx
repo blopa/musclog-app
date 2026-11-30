@@ -62,9 +62,7 @@ import { useEditRecord } from './GenericEditModal/useEditRecord';
 export type ViewExerciseModalProps = {
   visible: boolean;
   onClose: () => void;
-  /** When only exerciseId is provided, exercise is fetched from the database. */
   exerciseId?: string | null;
-  /** Pre-loaded exercise (e.g. from list). If both are provided, exerciseId is used to fetch fresh data when visible. */
   exercise?: ExerciseModel | null;
   onExerciseDeleted?: () => void;
   onExerciseUpdated?: () => void;
@@ -307,9 +305,7 @@ export default function ViewExerciseModal({
 
         return parts.join('. ');
       }
-    } catch {
-      // ignore
-    }
+    } catch {}
 
     return null;
   };
@@ -446,7 +442,6 @@ export default function ViewExerciseModal({
       return '';
     }
 
-    // `sessions` is always at least 2 here, so the copy needs no plural forms.
     const sessions = formatRoundedDecimal(trendSummary.sessions, 0);
     if (trendSummary.kind === 'steady') {
       return t('exercises.viewExercise.oneRepMaxTrendSteady', { sessions });

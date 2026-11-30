@@ -11,19 +11,13 @@ import { useTheme } from '@/hooks/useTheme';
 type PasteJsonSheetProps = {
   visible: boolean;
   onClose: () => void;
-  /** Receives the pasted text; the caller validates it and reports a problem through `error`. */
   onSubmit: (text: string) => void;
   error?: string | null;
-  /** Wording for a caller that is not onboarding; each falls back to the setup-file copy. */
   title?: string;
   subtitle?: string;
   placeholder?: string;
 };
 
-/**
- * Where a setup written by ChatGPT or Claude can be pasted when saving a file was not possible.
- * The text is never sent anywhere from here: it is handed to the caller, which validates it.
- */
 export function PasteJsonSheet({
   visible,
   onClose,

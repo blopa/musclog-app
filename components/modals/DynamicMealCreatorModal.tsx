@@ -93,7 +93,6 @@ type DynamicMealCreatorModalProps = {
   visible: boolean;
   onClose: () => void;
   onSaved: () => void;
-  /** Called before closing when a meal is created for the first time, so the parent can trigger confetti. */
   onFirstMealCreated?: () => void;
 };
 
@@ -326,7 +325,6 @@ export default function DynamicMealCreatorModal({
       >
         {step === 'builder' ? (
           <View className="flex-1 px-4 pt-4">
-            {/* Nutrition summary */}
             {ingredients.length > 0 ? (
               <View className="mb-4">
                 <MealNutritionHighlightCard
@@ -339,7 +337,6 @@ export default function DynamicMealCreatorModal({
               </View>
             ) : null}
 
-            {/* Ingredient list */}
             <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
               {ingredients.length === 0 ? (
                 <View className="items-center justify-center py-12">
@@ -369,7 +366,6 @@ export default function DynamicMealCreatorModal({
               )}
             </ScrollView>
 
-            {/* Add food button */}
             <View className="py-4">
               <Button
                 label={t('meals.dynamicCreator.addFood')}
@@ -387,7 +383,6 @@ export default function DynamicMealCreatorModal({
             showsVerticalScrollIndicator={false}
             bottomOffset={16}
           >
-            {/* Nutrition recap */}
             <MealNutritionHighlightCard
               caption={t('meals.dynamicCreator.ingredientsSummary', { count: ingredients.length })}
               calories={totals.calories}
@@ -396,7 +391,6 @@ export default function DynamicMealCreatorModal({
               fat={totals.fat}
             />
 
-            {/* Ingredient recap list */}
             <View className="gap-1.5">
               {ingredients.map((ingredient) => (
                 <IngredientRow
@@ -410,7 +404,6 @@ export default function DynamicMealCreatorModal({
               ))}
             </View>
 
-            {/* Meal name */}
             <View className="gap-1">
               <TextInput
                 label={t('meals.dynamicCreator.mealNameLabel')}
@@ -431,7 +424,6 @@ export default function DynamicMealCreatorModal({
               ) : null}
             </View>
 
-            {/* Description */}
             <TextInput
               label={t('meals.dynamicCreator.descriptionLabel')}
               value={mealDescription}
@@ -440,7 +432,6 @@ export default function DynamicMealCreatorModal({
               multiline
             />
 
-            {/* Portion creation */}
             <View className="gap-4">
               <Text className="text-sm font-medium text-text-secondary">
                 {t('food.foodDetails.serving')}
@@ -492,7 +483,6 @@ export default function DynamicMealCreatorModal({
               ) : null}
             </View>
             <View className="mb-6">
-              {/* Prepared weight */}
               <StepperInput
                 label={t('food.createMeal.preparedWeight', { unit: massUnit })}
                 value={preparedWeightGrams ?? 0}
@@ -517,7 +507,6 @@ export default function DynamicMealCreatorModal({
                 {t('food.createMeal.preparedWeightHelper')}
               </Text>
             </View>
-            {/* Bottom spacing for footer */}
             <View style={{ height: theme.size['20'] }} />
           </KeyboardAwareScrollView>
         )}

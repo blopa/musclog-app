@@ -29,7 +29,6 @@ describe('proteinComparison', () => {
   });
 
   it('measures grams of protein, so the answer is the same in every unit system', () => {
-    // 45 kg of protein is 99.2 lb; either way it is two barbells' worth.
     expect(proteinComparison(45_000)?.count).toBe(2);
   });
 });

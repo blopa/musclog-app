@@ -26,13 +26,6 @@ type VoiceToolsSheetProps = {
   onClose: () => void;
 };
 
-/**
- * Chooses which voice tools are offered. Tools this device cannot run (no camera) are hidden.
- * Chosen tools come first in pick order, and the number on a row is the position a model is offered
- * it in. A divider marks the first chosen tool past the model's limit: those are kept but not used,
- * and a tool the downloaded model is not offered shows a note instead of a number. A text button
- * restores the recommended order when the choice differs from it.
- */
 export function VoiceToolsSheet({ visible, onClose }: VoiceToolsSheetProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -61,7 +54,6 @@ export function VoiceToolsSheet({ visible, onClose }: VoiceToolsSheetProps) {
   const supported = (tool: VoiceActionTool) => isVoiceToolSupported(tool, nativeModel);
 
   const handleToggle = (tool: VoiceActionTool) => {
-    // An empty selection is one still loading: a tap then must not replace the stored choice.
     const next =
       selection.length === 0
         ? selection
@@ -88,7 +80,6 @@ export function VoiceToolsSheet({ visible, onClose }: VoiceToolsSheetProps) {
   const unchosen = VOICE_ACTION_TOOLS.filter((tool) => onDevice(tool) && !selection.includes(tool));
   const rows: VoiceActionTool[] = [...visibleChosen, ...unchosen];
 
-  // The chosen tools the model is offered, in pick order: the first `max` of them are used.
   const counted = visibleChosen.filter(supported);
   const dividerTool = max !== undefined && counted.length > max ? counted[max] : undefined;
   const isRecommended =

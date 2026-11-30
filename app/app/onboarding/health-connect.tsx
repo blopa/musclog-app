@@ -14,26 +14,6 @@ import { useScrollFade } from '@/hooks/useScrollFade';
 import { useSyncTracking } from '@/hooks/useSyncTracking';
 import { useTheme } from '@/hooks/useTheme';
 
-/**
- * Health Connect Onboarding Screen
- * Allows users to connect and sync health data from Health Connect
- *
- * Implemented features:
- * - SDK availability check and initialization
- * - Permission request for all required data types:
- *   - Height (read)
- *   - Weight (read)
- *   - BodyFat (read)
- *   - Nutrition (read/write)
- *   - TotalCaloriesBurned (read/write)
- *   - ActiveCaloriesBurned (read/write)
- *   - BasalMetabolicRate (read)
- *   - ExerciseSession (read/write)
- *   - LeanBodyMass (read/write)
- * - Data sync orchestration with error handling
- * - Retry logic and offline support
- * - Data validation and deduplication
- */
 export default function HealthConnectScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -51,7 +31,6 @@ export default function HealthConnectScreen() {
   const quickStepNum = quickStep ? Number(quickStep) : null;
   const quickTotalNum = quickTotal ? Number(quickTotal) : 5;
 
-  // Health Connect initialization and permissions
   const {
     status,
     isAvailable,
@@ -65,7 +44,6 @@ export default function HealthConnectScreen() {
     error: hcError,
   } = useHealthConnectPermissions();
 
-  // Sync tracking
   const { enableSync, isSyncing, error: syncError } = useSyncTracking();
   const isUnsupportedPlatform = Platform.OS === 'web' || status === 'NOT_SUPPORTED';
   let primaryLabel = t('onboarding.healthConnect.allowHealthAccess');
@@ -120,10 +98,7 @@ export default function HealthConnectScreen() {
           showsVerticalScrollIndicator={false}
           {...scrollProps}
         >
-          {/* Main Content */}
-          {/* No illustration: the four data types below say what connecting shares. */}
           <View className="flex-col items-center px-6 pt-12">
-            {/* Typography Block */}
             <View className="mb-8 w-full gap-4 text-center">
               <View className="flex-row flex-wrap items-center justify-center">
                 <Text
@@ -159,9 +134,7 @@ export default function HealthConnectScreen() {
               </Text>
             </View>
 
-            {/* Category Buttons Grid */}
             <View className="mb-8 w-full flex-row flex-wrap gap-3">
-              {/* Nutrition */}
               <HealthCategoryCard
                 icon={UtensilsCrossed}
                 label={t('onboarding.healthConnect.categories.nutrition')}
@@ -169,7 +142,6 @@ export default function HealthConnectScreen() {
                 iconColor={theme.colors.status.indigoLight}
               />
 
-              {/* Weight */}
               <HealthCategoryCard
                 icon={Scale}
                 label={t('onboarding.healthConnect.categories.weight')}
@@ -177,7 +149,6 @@ export default function HealthConnectScreen() {
                 iconColor={theme.colors.status.brandBright}
               />
 
-              {/* Sleep */}
               <HealthCategoryCard
                 icon={Moon}
                 label={t('onboarding.healthConnect.categories.sleep')}
@@ -185,7 +156,6 @@ export default function HealthConnectScreen() {
                 iconColor={theme.colors.accent.primary}
               />
 
-              {/* Body Composition */}
               <HealthCategoryCard
                 icon={Dumbbell}
                 label={t('onboarding.healthConnect.categories.bodyComposition')}
@@ -195,7 +165,6 @@ export default function HealthConnectScreen() {
             </View>
           </View>
           <View className="px-6 pb-6">
-            {/* Error Display */}
             {hcError || syncError ? (
               <View
                 className="mb-4 rounded-control p-3"
@@ -212,7 +181,6 @@ export default function HealthConnectScreen() {
               </View>
             ) : null}
 
-            {/* Connected count (moved out of button) */}
             {hasAnyPermission ? (
               <>
                 <Text
@@ -252,7 +220,6 @@ export default function HealthConnectScreen() {
               </>
             ) : null}
 
-            {/* Loading State */}
             {isInitializing || isSyncing || isProcessing ? (
               <View className="mb-4 flex-row items-center justify-center gap-2">
                 <ActivityIndicator size="small" color={theme.colors.status.brandBright} />
@@ -269,7 +236,6 @@ export default function HealthConnectScreen() {
               </View>
             ) : null}
 
-            {/* Primary Button */}
             <Button
               label={primaryLabel}
               onPress={async () => {
@@ -281,7 +247,6 @@ export default function HealthConnectScreen() {
                   }
 
                   if (!isAvailable) {
-                    // Not available, show settings to install
                     await openSettings();
                     return;
                   }
@@ -292,7 +257,6 @@ export default function HealthConnectScreen() {
                     return;
                   }
 
-                  // Request permissions
                   setPermissionsRequested(true);
                   const granted = await requestPermissions();
 
@@ -325,7 +289,6 @@ export default function HealthConnectScreen() {
               text={t('onboarding.healthConnect.maybeLater')}
             />
 
-            {/* Privacy Statement */}
             <Text
               className="mt-4 text-center leading-relaxed"
               style={{

@@ -14,7 +14,6 @@ function resolveNode(profiles: Record<string, BuildProfile>, name: string): stri
   return profile.node ?? (profile.extends ? resolveNode(profiles, profile.extends) : undefined);
 }
 
-/** Every file under a directory, recursively, as paths relative to the project root. */
 function listFiles(dir: string): string[] {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name);
@@ -56,7 +55,6 @@ describe('Node version pin', () => {
       engineMajor
     );
 
-    // Workflows, plus every composite action (.github/actions/**/action.yml) they run steps from.
     const githubFiles = [
       ...listFiles(path.join(PROJECT_ROOT, '.github/workflows')),
       ...listFiles(path.join(PROJECT_ROOT, '.github/actions')).filter((file) =>

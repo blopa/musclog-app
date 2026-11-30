@@ -15,7 +15,6 @@ import { BODY_TEXT, BRAND_GREEN_BRIGHT, ink } from '@/components/website/website
 import { fixedMetadataFor, fixedPageSeo } from '@/components/website/websiteMetadata';
 import websiteRoutes from '@/components/website/websiteRoutes.json';
 
-/** Whole keys, so `check-translations` sees every one of them. */
 const GROUP_COPY: Record<ToolGroup, { title: string; body: string }> = {
   strength: {
     title: 'index.groups.strength.title',

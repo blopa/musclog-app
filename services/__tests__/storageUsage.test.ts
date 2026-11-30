@@ -87,7 +87,6 @@ describe('measureStorage', () => {
       recoveryPoints: 900,
       exerciseImages: 100,
       localAiModels: 7000,
-      // old.csv + new.csv + ImagePicker/p.jpg; not backup.json, not ble-workout-tracking
       temporary: 5 + 7 + 20,
     });
     expect(report?.totalBytes).toBe(1200 + 300 + 900 + 100 + 7000 + 32);

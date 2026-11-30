@@ -24,14 +24,11 @@ describe('startAdjustmentMessageKey', () => {
     expect(
       startAdjustmentMessageKey(adjustment({ field: 'reps', now: { weightKg: 60, reps: 9 } }))
     ).toBe(START_ADJUSTMENT_MESSAGE_KEYS.progressionReps);
-    // The top of a reps-first range: more load AND the reps start over.
     expect(startAdjustmentMessageKey(adjustment({ now: { weightKg: 65, reps: 6 } }))).toBe(
       START_ADJUSTMENT_MESSAGE_KEYS.progressionWeightReps
     );
   });
 
-  // The regression: a plan of 8 reps, last time 10, deloaded in weight. The reps card was marked
-  // "adjusted" (10 ≠ the plan's 8) beside a sentence that only talked about weight.
   it('mentions the reps whenever they moved relative to the plan, for every cause', () => {
     const repsMoved = { now: { weightKg: 65, reps: 10 } };
     expect(startAdjustmentMessageKey(adjustment({ cause: 'deload', ...repsMoved }))).toBe(
@@ -93,7 +90,6 @@ describe('startAdjustmentMessageKey', () => {
   });
 
   it('only ever returns keys the locale files define', () => {
-    // Loaded from the real English file: a renamed or removed key would fail here, not in the app.
     const en = require('../../../lang/locales/en-us/workoutSession.json').workoutSession.adjustment;
     for (const key of Object.values(START_ADJUSTMENT_MESSAGE_KEYS)) {
       const leaf = key.replace('workoutSession.adjustment.', '');

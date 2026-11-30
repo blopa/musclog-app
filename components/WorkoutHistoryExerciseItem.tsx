@@ -8,17 +8,12 @@ import { useTheme } from '@/hooks/useTheme';
 
 import { PARTIALS_COLUMN_FLEX, SetData, SetRow, WEIGHT_COLUMN_FLEX } from './WorkoutHistorySetRow';
 
-/**
- * Exercise data for display in workout history.
- * Extends Exercise model fields with UI-specific properties.
- */
 export type ExerciseData = Pick<Exercise, 'id' | 'name'> & {
   time: string;
   exerciseNumber: number;
   image?: any;
   sets: SetData[];
-  setProgress?: number[]; // Progress percentage for each set (0-100)
-  /** The unit this exercise's weights are shown in (its own override, else the account's). */
+  setProgress?: number[];
   weightUnitKey?: 'workoutSession.kg' | 'workoutSession.lb';
 };
 
@@ -37,13 +32,11 @@ export function ExerciseItem({
 }: ExerciseItemProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  // The table is indented past the timeline; a cramped layout needs that room for its columns.
   const isCramped = useIsCramped();
   const hasCurrentSet = exercise.sets.some((set) => set.isCurrent && !set.isSkipped);
 
   return (
     <View className="relative mb-6">
-      {/* Timeline line */}
       {!isLast ? (
         <View
           className="absolute top-12 w-0.5"
@@ -55,9 +48,7 @@ export function ExerciseItem({
         />
       ) : null}
 
-      {/* Exercise Header */}
       <View className="relative z-10 mb-3 flex-row items-center gap-3">
-        {/* Checkmark Icon */}
         <View
           className="h-10 w-10 shrink-0 items-center justify-center rounded-full border-2"
           style={{
@@ -71,7 +62,6 @@ export function ExerciseItem({
           />
         </View>
 
-        {/* Exercise Info */}
         <View className="flex-1">
           <View className="mb-1 flex-row items-center gap-2">
             <Text className="text-sm font-semibold text-text-secondary">{exercise.time}</Text>
@@ -86,7 +76,6 @@ export function ExerciseItem({
           <Text className="text-lg font-semibold text-text-primary">{exercise.name}</Text>
         </View>
 
-        {/* Exercise Image */}
         {exercise.image ? (
           <View className="h-8 w-8 overflow-hidden rounded-control border border-border-light">
             <Image source={exercise.image} className="h-full w-full" resizeMode="cover" />
@@ -94,7 +83,6 @@ export function ExerciseItem({
         ) : null}
       </View>
 
-      {/* Sets Table */}
       <View className={isCramped ? '' : 'ml-5 pl-8'}>
         <View
           className="overflow-hidden rounded-control border"
@@ -103,9 +91,7 @@ export function ExerciseItem({
             borderColor: theme.colors.border.accent,
           }}
         >
-          {/* Table Header */}
           <View
-            // px-2 matches the rows' container padding below, so each header sits over its values.
             className="flex-row border-b px-2"
             style={{
               borderBottomColor: theme.colors.border.light,
@@ -137,7 +123,6 @@ export function ExerciseItem({
             ) : null}
           </View>
 
-          {/* Sets Rows */}
           <View className="gap-1 p-2">
             {exercise.sets.map((set, index) => (
               <SetRow
@@ -150,7 +135,6 @@ export function ExerciseItem({
             ))}
           </View>
 
-          {/* Progress Bars */}
           {exercise.setProgress && exercise.setProgress.length > 0 ? (
             <View
               className="flex-row items-end gap-1 border-t px-4 pb-3 pt-1"

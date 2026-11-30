@@ -188,7 +188,6 @@ export default function Calculator() {
   const set = (patch: Partial<FormState>) => setForm((prev) => ({ ...prev, ...patch }));
 
   const plan = useMemo(() => {
-    // No calorie plan for anyone under the age Musclog is for.
     if (!form.age || form.age < MINIMUM_APP_AGE || !form.weightKg || !form.heightCm) {
       return null;
     }
@@ -253,7 +252,6 @@ export default function Calculator() {
     <>
       <main className="relative overflow-hidden pb-20 pt-28">
         <div className="container relative z-10 mx-auto max-w-6xl px-4">
-          {/* Title */}
           <div className="mb-10 text-center">
             <h1 className="mb-3 text-4xl font-bold tracking-tight text-text-primary md:text-6xl">
               {t('titleStart')}{' '}
@@ -269,14 +267,11 @@ export default function Calculator() {
             </p>
           </div>
 
-          {/* Main grid */}
           <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
-            {/* ── Form ─────────────────────────────────────────────────── */}
             <div
               className="rounded-card border p-6 md:p-8"
               style={{ backgroundColor: CARD_BG, borderColor: CARD_BORDER }}
             >
-              {/* Form header */}
               <div className="mb-6 flex items-center gap-2">
                 <div
                   className="flex h-7 w-7 items-center justify-center rounded-inner border"
@@ -292,7 +287,6 @@ export default function Calculator() {
                 </span>
               </div>
 
-              {/* AGE + GENDER */}
               <div className="mb-4 grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <label
@@ -342,7 +336,6 @@ export default function Calculator() {
                 </div>
               </div>
 
-              {/* WEIGHT + HEIGHT */}
               <div className="mb-4 grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <label
@@ -385,7 +378,6 @@ export default function Calculator() {
                 </div>
               </div>
 
-              {/* BODY FAT + EXPERIENCE */}
               <div className="mb-4 grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <label
@@ -426,7 +418,6 @@ export default function Calculator() {
                 </div>
               </div>
 
-              {/* ACTIVITY LEVEL */}
               <div className="mb-4 space-y-1.5">
                 <label
                   className="text-xs font-semibold tracking-widest"
@@ -443,7 +434,6 @@ export default function Calculator() {
                 />
               </div>
 
-              {/* WEIGHT GOAL */}
               <div className="mb-4 space-y-1.5">
                 <label
                   className="text-xs font-semibold tracking-widest"
@@ -472,7 +462,6 @@ export default function Calculator() {
                 </div>
               </div>
 
-              {/* TRAINING FOCUS */}
               <div className="mb-6 space-y-1.5">
                 <label
                   className="text-xs font-semibold tracking-widest"
@@ -510,7 +499,6 @@ export default function Calculator() {
                 </div>
               </div>
 
-              {/* Realtime badge */}
               <div
                 className="flex items-center justify-center gap-2 rounded-control py-3"
                 style={{
@@ -524,7 +512,6 @@ export default function Calculator() {
               </div>
             </div>
 
-            {/* ── Results ──────────────────────────────────────────────── */}
             <div className="flex flex-col gap-4">
               <p className="text-sm leading-relaxed" style={{ color: BODY_TEXT_SOFT }}>
                 {t('disclaimer')}
@@ -535,7 +522,6 @@ export default function Calculator() {
                 </p>
               ) : null}
 
-              {/* BMR + TDEE */}
               <div className="grid grid-cols-2 gap-3">
                 <div
                   className="rounded-card border p-4"
@@ -581,7 +567,6 @@ export default function Calculator() {
                 </div>
               </div>
 
-              {/* BMI + FFMI */}
               <div className="grid grid-cols-2 gap-3">
                 <div
                   className="rounded-card border p-4"
@@ -617,7 +602,6 @@ export default function Calculator() {
                 </div>
               </div>
 
-              {/* Macro Profile */}
               <div
                 className="rounded-card border p-5"
                 style={{ backgroundColor: CARD_BG, borderColor: CARD_BORDER }}
@@ -685,7 +669,6 @@ export default function Calculator() {
                 ))}
               </div>
 
-              {/* Metabolic Velocity */}
               <div
                 className="rounded-card border p-4"
                 style={{ backgroundColor: CARD_BG, borderColor: CARD_BORDER }}
@@ -712,7 +695,6 @@ export default function Calculator() {
                 </div>
               </div>
 
-              {/* Daily Calorie Target */}
               <div
                 className="rounded-card border p-4"
                 style={{ backgroundColor: CARD_BG, borderColor: CARD_BORDER }}

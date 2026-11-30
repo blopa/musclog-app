@@ -15,7 +15,6 @@ function importRows(parsed: ImportRow, table: string): ImportRow[] {
   return Array.isArray(rows) ? rows.filter(isImportRow) : [];
 }
 
-/** Normalizes pre-v26 workout-set lifecycle fields before restore validation. */
 export function normalizeWorkoutSetCompletionForImport(parsed: unknown): void {
   if (
     !isImportRow(parsed) ||

@@ -11,15 +11,6 @@ function code(...segments: string[]): string {
 
 const CALLS_THE_HOOK = /\buseDailyNutritionSummary\s*\(/;
 
-/**
- * `useDailyNutritionSummary` is two live queries — the active goal and the day's logs,
- * each with its own per-row decryption — so the home screen subscribes exactly once and
- * passes the result down.
- *
- * It briefly did not: the stat strip's calories were fetched at the route level while
- * `DailyHomeSummary` fetched the identical day again for the card, so one screen ran the
- * whole thing twice. Nothing failed, and nothing was visible in either file on its own.
- */
 describe('home screen daily-nutrition ownership', () => {
   it('subscribes exactly once, at the route level', () => {
     const screen = code('app', 'app', '(tabs)', 'index.tsx');

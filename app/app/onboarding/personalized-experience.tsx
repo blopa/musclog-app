@@ -87,7 +87,6 @@ const ACTIVITY_OPTIONS: ActivityOption[] = [
   },
 ];
 
-/** One radio row of a choice list: an icon tile (dropped when cramped), the words and a radio dot. */
 function ChoiceRow({
   option,
   isSelected,
@@ -99,7 +98,6 @@ function ChoiceRow({
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
-  // The leading icon tile gives its room to the label when the layout is cramped.
   const isCramped = useIsCramped();
   const Icon = option.icon;
 
@@ -175,7 +173,6 @@ export default function PersonalizedExperienceScreen() {
   const [activityLevel, setActivityLevel] = useState<ActivityLevel>(2);
   const [isSaving, setIsSaving] = useState(false);
 
-  // Answers given earlier (including through the AI setup) come back prefilled instead of reset.
   useEffect(() => {
     let cancelled = false;
     readPersonalizedSetup().then((saved) => {
@@ -238,7 +235,6 @@ export default function PersonalizedExperienceScreen() {
               {t('onboarding.personalizedExperience.subtitle')}
             </Text>
 
-            {/* Training Experience */}
             <View className="mb-8 gap-3">
               <Text className="text-xs font-semibold" style={{ color: theme.colors.text.tertiary }}>
                 {t('onboarding.personalizedExperience.experienceLabel')}
@@ -254,7 +250,6 @@ export default function PersonalizedExperienceScreen() {
               ))}
             </View>
 
-            {/* Activity Level */}
             <View className="gap-3">
               <Text className="text-xs font-semibold" style={{ color: theme.colors.text.tertiary }}>
                 {t('onboarding.personalizedExperience.activityLevelLabel')}

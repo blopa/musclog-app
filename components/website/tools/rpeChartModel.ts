@@ -6,25 +6,16 @@ import { calculateAverage1RM, calculateWeightForTargetRIR } from '@/utils/workou
 
 import { isInRange, isWholeInRange, parseToolNumber } from './toolNumbers';
 
-/** The RPE columns of the chart, highest effort first. */
 export const CHART_RPES = [10, 9, 8, 7, 6] as const;
-/** The rep rows of the chart. */
 export const CHART_REPS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
-/** The RPE values the calculator offers. */
 export const CALCULATOR_RPES = [10, 9, 8, 7, 6, 5] as const;
 export const MAX_CALCULATOR_REPS = 10;
 export const MAX_CALCULATOR_WEIGHT_KG = 2500;
 
-/** Reps in reserve for an RPE. Every RPE the tool offers is rated, so this is never null here. */
 export function reserveForRpe(rpe: number): number {
   return repsInReserveFromRpe(rpe) ?? 0;
 }
 
-/**
- * The share of a one-rep max a set of `reps` at `rpe` lifts, in whole percent. It is the app's
- * averaged formula (`calculateAverage1RM`) run at a weight of 1, so a chart cell and a logged set
- * use the same arithmetic.
- */
 export function percentOfOneRepMax(reps: number, rpe: number): number {
   const multiplier = calculateAverage1RM(1, reps, reserveForRpe(rpe));
   return Math.round(100 / multiplier);
@@ -56,11 +47,6 @@ export interface RpeCalculatorInput {
 export type RpeCalculatorValidation =
   { ok: true; input: RpeCalculatorInput } | { ok: false; problem: RpeCalculatorProblem | null };
 
-/**
- * Reads the calculator's typed fields. `problem: null` while a field is still empty. The weight
- * is typed in the visitor's units and converted to kilograms here. RPE comes from a choice, so
- * it is already one of the offered values.
- */
 export function validateRpeCalculator({
   units,
   weightText,
@@ -103,11 +89,8 @@ export function validateRpeCalculator({
 }
 
 export interface RpeCalculatorResult {
-  /** The one-rep max the set implies, in kilograms. */
   oneRepMaxKg: number;
-  /** The load for the target reps at the target RPE, in kilograms, unrounded. */
   targetKg: number;
-  /** The same load rounded to what a bar with standard plates can make, in kilograms. */
   roundedTargetKg: number;
 }
 

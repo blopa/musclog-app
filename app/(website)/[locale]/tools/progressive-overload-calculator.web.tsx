@@ -59,7 +59,6 @@ export default function ProgressiveOverloadToolPage() {
     units
   );
   const problem = validation.ok ? null : validation.problem;
-  // A barbell needs a readable gym; the other equipment uses a standard one.
   const plan =
     validation.ok && (!isBarbell || gymState.gym)
       ? planOverload(validation.input, { units, equipment, mode, gym: gymState.gym })

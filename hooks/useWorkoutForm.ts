@@ -298,7 +298,6 @@ export function useWorkoutForm({ templateId, onSaveSuccess }: UseWorkoutFormPara
   );
 
   return {
-    // State
     workoutTitle,
     description,
     workoutInsights,
@@ -314,7 +313,6 @@ export function useWorkoutForm({ templateId, onSaveSuccess }: UseWorkoutFormPara
     exerciseMetadata,
     isEditMode,
 
-    // Setters
     setWorkoutTitle,
     setDescription,
     setWorkoutInsights,
@@ -326,7 +324,6 @@ export function useWorkoutForm({ templateId, onSaveSuccess }: UseWorkoutFormPara
     setExercises,
     setExerciseMetadata,
 
-    // Handlers
     toggleDay,
     handleAddExerciseWithMetadata,
     handleSave,

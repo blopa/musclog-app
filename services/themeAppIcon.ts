@@ -50,7 +50,6 @@ function ensureBackgroundSubscription(): void {
   });
 }
 
-/** Whether the launcher already shows this icon; an unreadable answer counts as "no". */
 async function isShownIcon(name: string | null): Promise<boolean> {
   try {
     return (await themeAppIconModule?.getAppIcon()) === name;
@@ -59,16 +58,6 @@ async function isShownIcon(name: string | null): Promise<boolean> {
   }
 }
 
-/**
- * Switch the launcher icon to match a theme, with the supporter badge when the person has one and
- * wants it. Call it only for something the person just did: a theme pick, a supporter purchase or
- * restore, or the badge toggle. Never at boot: the icon cannot follow anything that happens while
- * the app is not running, and iOS alerts on every switch. The `system` preference keeps the default
- * theme's icon. Never throws — a failed switch leaves the old icon and is reported.
- *
- * Resolves `true` when a switch was deferred until the app is next backgrounded (Android), so the
- * caller can say so instead of leaving the person wondering whether it worked.
- */
 export async function syncAppIconWithTheme(preference: ThemeOption): Promise<boolean> {
   if (!themeAppIconModule) {
     return false;

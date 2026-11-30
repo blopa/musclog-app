@@ -307,7 +307,6 @@ describe('AppExerciseCatalogueService', () => {
 
   it('removes duplicate and stale links while normalizing retained roles', async () => {
     const links = currentCatalogueLinks();
-    // The pre-secondary-muscle state: every link was written as primary.
     links.find(({ muscleId }) => muscleId === 'muscle-triceps')!.role = 'primary';
     mockDb.setTables({
       exercises: currentCatalogue(),
@@ -461,7 +460,6 @@ describe('AppExerciseCatalogueService search_text', () => {
   });
 
   it('does not let a missing search_text make the catalogue look incomplete', async () => {
-    // isComplete gates retiring the legacy catalogue; derived search data must not block that.
     mockDb.setTables({
       exercises: currentCatalogue(),
       exercise_muscles: currentCatalogueLinks(),

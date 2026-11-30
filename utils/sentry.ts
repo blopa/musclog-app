@@ -12,19 +12,15 @@ async function checkConsentAndInitialize(): Promise<boolean> {
     const settings = await SettingsService.getAnonymousBugReport();
 
     if (!settings) {
-      return false; // User has not consented
+      return false;
     }
 
-    // Initialize Sentry if not already done
     initializeSentry();
 
     return true;
   } catch (_) {
-    // The database is unreadable: fall back to the device-local copy of the user's choice.
-    // Never recorded (null) keeps the default, which is on.
     const remembered = await readRememberedCrashReportConsent();
 
-    // Show message to user about database issue
     showSnackbar('error', i18n.t('errors.databaseError.title'), {
       subtitle: i18n.t('errors.databaseError.description'),
     });

@@ -110,11 +110,11 @@ function pickRandomFoodIcon(): LucideIcon {
 }
 
 type FoodItem = UnifiedFoodResult & {
-  iconName?: string; // Lucide icon name, e.g. 'utensils-crossed'
+  iconName?: string;
   iconColor?: string;
   iconBgColor?: string;
   image?: ImageSourcePropType;
-  grade?: string; // e.g., "A", "A+"
+  grade?: string;
   gradeColor?: string;
   lastGramWeight?: number;
 };
@@ -122,36 +122,17 @@ type FoodItem = UnifiedFoodResult & {
 type FoodSearchModalProps = {
   visible: boolean;
   onClose: () => void;
-  mealType?: MealType; // e.g., "Breakfast", "Lunch", etc. If not provided, inferred from current hour
-  /** Date to use when logging food (e.g. the date currently selected on the food screen). */
+  mealType?: MealType;
   logDate?: Date;
   initialTab?: 'all' | 'myFoods' | 'openfood' | 'usda' | 'meals';
-  /**
-   * Text to search for as soon as the modal opens (e.g. from a voice request). Applied only when
-   * it is a non-empty string; when absent the search box keeps whatever the person had typed.
-   */
   initialQuery?: string;
   onCreatePress?: () => void;
-  /** The barcode icon in the search field renders only while this is supplied. */
   onBarcodeScanPress?: () => void;
   onFoodSelect?: (food: FoodItem) => void;
-  /**
-   * When provided, picking a food short-circuits the built-in tracking-details flow and hands
-   * the raw {@link FoodItem} to the caller instead (e.g. a debug/bulk-tracking screen that wants
-   * to drive its own logging). The caller is responsible for closing the modal.
-   */
   onFoodPicked?: (food: FoodItem) => void;
-  /**
-   * Follow-up modals opened from this modal (e.g. after {@link onFoodPicked}). Rendered inside the
-   * outer `FullScreenModal` so iOS presents them from the active controller — see
-   * `docs/FIXES.md`. Not for visible content; use only to host child modals.
-   */
   children?: ReactNode;
-  /** Called when food(s) have been tracked so the parent can refresh logs (e.g. daily nutrition list). */
   onFoodTracked?: () => void;
-  /** Called before closing when a nutrition log is tracked for the first time, so the parent can trigger confetti. */
   onFirstNutritionLog?: () => void;
-  /** When false, the "Try AI Camera" option in FoodNotFoundModal is hidden. Defaults to true. */
   isAiEnabled?: boolean;
 };
 
@@ -280,7 +261,6 @@ function MealSearchCard({ mealData, onAddPress, intuitiveMode = false }: MealSea
 
   return (
     <Pressable className="flex-row items-center gap-3 rounded-card border border-border-light bg-bg-tint p-3 active:scale-[0.98]">
-      {/* Icon/Image */}
       <View
         className="h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-control border"
         style={{
@@ -300,7 +280,6 @@ function MealSearchCard({ mealData, onAddPress, intuitiveMode = false }: MealSea
         )}
       </View>
 
-      {/* Content */}
       <View className="min-w-0 flex-1">
         <Text className="flex-1 truncate pr-2 font-semibold text-text-primary" numberOfLines={1}>
           {mealData.name}
@@ -319,7 +298,6 @@ function MealSearchCard({ mealData, onAddPress, intuitiveMode = false }: MealSea
         </Text>
       </View>
 
-      {/* Add Button */}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('common.a11y.add')}
@@ -376,10 +354,6 @@ export function FoodSearchModal({
       logDate,
     });
 
-  // When this modal is hidden (for any reason), tear down every child modal that
-  // was opened inside it. Without this, a sub-modal that was visible when the parent
-  // closed (e.g. RecentNutritionHistoryModal opened → food tracked → FoodSearchModal
-  // closed) keeps its native window alive and intercepts touches on the next open.
   useEffect(() => {
     if (!visible) {
       const reset = () => {
@@ -395,7 +369,6 @@ export function FoodSearchModal({
     }
   }, [visible]);
 
-  // Load the standard 100g portion name when modal is visible
   useEffect(() => {
     if (!visible) {
       return;
@@ -412,7 +385,6 @@ export function FoodSearchModal({
     };
   }, [visible]);
 
-  // Pick a new random food icon each time the user starts a new search
   useEffect(() => {
     if (searchQuery) {
       const randomize = () => {
@@ -423,7 +395,6 @@ export function FoodSearchModal({
     }
   }, [searchQuery]);
 
-  // Get recent local foods for the "Recent History" section
   const { recentFoods: recentFoodsRaw } = useNutritionLogs({
     mode: 'recent',
     mealType,
@@ -479,16 +450,14 @@ export function FoodSearchModal({
     portion100gName,
   ]);
 
-  // Calculate API limits based on food search source setting
   const { apiLimit: openFoodLimit, usdaLimit } = useMemo(() => {
     if (foodSearchSource === 'both') {
-      return { apiLimit: 10, usdaLimit: 10 }; // 10 from each source
+      return { apiLimit: 10, usdaLimit: 10 };
     }
 
-    return { apiLimit: 20, usdaLimit: 20 }; // 20 from single source
+    return { apiLimit: 20, usdaLimit: 20 };
   }, [foodSearchSource]);
 
-  // Use unified search for both local and API results
   const {
     resultsBySource,
     isLoadingLocal,
@@ -563,7 +532,7 @@ export function FoodSearchModal({
     totalCount: favoriteFoodsCount,
     error: favoriteFoodsError,
   } = useFavoriteFoods({
-    visible: visible && !searchQuery, // Always load count, but only load foods when not searching
+    visible: visible && !searchQuery,
     initialLimit: 10,
     batchSize: 10,
     enableReactivity: true,
@@ -601,12 +570,10 @@ export function FoodSearchModal({
       setIsLoadingSuggested(true);
 
       try {
-        // Use the mealType prop if provided, otherwise infer from current hour
         let mealKey: MealType;
         let titleKey = 'foodSearch.commonFoods';
 
         if (mealType) {
-          // Use provided mealType
           mealKey = mealType;
           if (mealType === 'breakfast') {
             titleKey = 'foodSearch.commonBreakfastFoods';
@@ -618,7 +585,6 @@ export function FoodSearchModal({
             titleKey = 'foodSearch.commonDinnerFoods';
           }
         } else {
-          // Fallback: infer from current hour
           const hour = new Date().getHours();
           if (hour < 10) {
             mealKey = 'breakfast';
@@ -637,11 +603,9 @@ export function FoodSearchModal({
           }
         }
 
-        // Try to get most eaten for this meal type
         const byMeal = await NutritionService.getMostEatenFoodsByMealType(mealKey as any, 5);
         let foodsArr = byMeal.map((r) => r.food).filter(Boolean);
 
-        // Fallback to most eaten overall
         if (!foodsArr || foodsArr.length === 0) {
           const most = await NutritionService.getMostEatenFoods(5);
           foodsArr = most.map((r) => r.food).filter(Boolean);
@@ -652,7 +616,6 @@ export function FoodSearchModal({
           setSuggestedTitle(t(titleKey));
         }
 
-        // Map to FoodItem
         const mapped = foodsArr.map(
           (f) =>
             ({
@@ -720,7 +683,6 @@ export function FoodSearchModal({
     portion100gName,
   ]);
 
-  // Memoized mapping of favorite foods to FoodItem format
   const favoriteFoods = useMemo(() => {
     return favoriteFoodsRaw.map(
       (f) =>
@@ -766,7 +728,6 @@ export function FoodSearchModal({
     portion100gName,
   ]);
 
-  // Transform meals to card data with nutrients
   useEffect(() => {
     const transformMeals = async () => {
       if (meals.length === 0) {
@@ -800,13 +761,11 @@ export function FoodSearchModal({
     transformMeals();
   }, [meals]);
 
-  // Handle meal selection - open FoodDetailsModal instead of directly logging
   const handleMealSelect = (meal: Meal) => {
     setSelectedMeal(meal);
     setIsMealDetailsVisible(true);
   };
 
-  // Filter meals by search query (client-side, on name + description)
   const filteredMealCardsData = useMemo(() => {
     if (!searchQuery.trim()) {
       return mealCardsData;
@@ -820,12 +779,10 @@ export function FoodSearchModal({
     );
   }, [mealCardsData, searchQuery]);
 
-  // Helper function to format count with "99+" limit
   const formatCount = useCallback((count: number): string => {
     return count > 99 ? '99+' : count.toString();
   }, []);
 
-  // Get filtered results based on active filter
   const filteredResults = useMemo(() => {
     switch (activeFilter) {
       case 'myFoods':
@@ -901,7 +858,6 @@ export function FoodSearchModal({
     update();
   }, [initialTab, initialQuery, visible]);
 
-  // If Open Food Facts or USDA tab is hidden (0 items) but was selected, switch to 'all'
   useEffect(() => {
     const syncFilter = () => {
       if (activeFilter === 'openfood' && resultsBySource.api.length === 0) {
@@ -917,7 +873,6 @@ export function FoodSearchModal({
   }, [activeFilter, resultsBySource.api.length, resultsBySource.usda.length]);
 
   const handleFoodClick = (food: UnifiedFoodResult) => {
-    // Convert to FoodItem format
     const foodItem: FoodItem = {
       ...food,
       iconName: food.source === 'local' ? 'utensils-crossed' : undefined,
@@ -929,8 +884,6 @@ export function FoodSearchModal({
     // leaving it visible would stack two native modal windows and block touches.
     setIsRecentNutritionHistoryModalVisible(false);
 
-    // Opt-in pick mode: hand the raw food to the caller instead of opening the built-in
-    // tracking-details modal (the caller owns closing + logging).
     if (onFoodPicked) {
       onFoodPicked(foodItem);
       return;
@@ -949,9 +902,7 @@ export function FoodSearchModal({
       return;
     }
 
-    // TypeScript: assign to const to narrow the type after the guard check
     const currentMealType: MealType = mealType;
-    // Non-interactive quick-add: stamp the chosen day with the current time.
     const targetDate = withCurrentTimeOnDay(localCalendarDayDate(logDate ?? new Date()));
     setIsAddingSameAsYesterday(true);
     try {
@@ -1046,7 +997,6 @@ export function FoodSearchModal({
     meals: { load: loadMoreMeals, isLoadingMore: isLoadingMoreMeals },
   };
 
-  // FlatList can fire this several times while one page is in flight; load each page once.
   const handleEndReached = () => {
     if (endReached && !pagers[endReached].isLoadingMore) {
       pagers[endReached].load();
@@ -1249,7 +1199,6 @@ export function FoodSearchModal({
       >
         <View className="h-4" />
         <View className="flex-1 bg-bg-primary">
-          {/* Search Bar */}
           <View className="border-b border-border-light bg-bg-primary px-4 pb-2">
             <View className="relative">
               <View
@@ -1293,7 +1242,6 @@ export function FoodSearchModal({
             </View>
           </View>
 
-          {/* Filter Tabs */}
           <View className="border-b border-border-light bg-bg-primary">
             <UnderlineTabs
               tabs={FILTER_TABS}
@@ -1302,7 +1250,6 @@ export function FoodSearchModal({
             />
           </View>
 
-          {/* Content: one virtualized list of rows; see foodSearchRows.ts for the paging rules. */}
           <FlatList
             data={rows}
             keyExtractor={(row) => row.key}
@@ -1320,7 +1267,6 @@ export function FoodSearchModal({
           />
         </View>
 
-        {/* Food Details Modal */}
         {selectedFood ? (
           <FoodMealTrackingDetailsModal
             visible={isFoodDetailsVisible}
@@ -1344,7 +1290,6 @@ export function FoodSearchModal({
             initialDate={logDate}
             initialServingSize={selectedFood.lastGramWeight}
             onAddFood={(data) => {
-              // Call the original onFoodSelect with the food and additional data
               onFoodSelect?.({
                 ...selectedFood,
                 servingSize: data.servingSize,
@@ -1365,7 +1310,6 @@ export function FoodSearchModal({
           />
         ) : null}
 
-        {/* Meal Details Modal */}
         {selectedMeal ? (
           <FoodMealTrackingDetailsModal
             visible={isMealDetailsVisible}
@@ -1377,8 +1321,6 @@ export function FoodSearchModal({
             initialMealType={mealType}
             initialDate={logDate}
             onLogMeal={(data) => {
-              // Call the original onFoodSelect if provided (for consistency)
-              // Note: meals don't have servingSize, so we pass undefined
               onFoodSelect?.({
                 id: selectedMeal.id,
                 name: selectedMeal.name || '',
@@ -1419,7 +1361,6 @@ export function FoodSearchModal({
           isLoading={isAddingSameAsYesterday}
         />
 
-        {/* Follow-up modals hosted under the active modal (iOS presenter safety). */}
         {children}
       </FullScreenModal>
     </>

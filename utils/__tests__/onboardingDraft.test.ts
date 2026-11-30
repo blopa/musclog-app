@@ -11,7 +11,6 @@ import {
   writeBodyStatsDraft,
 } from '@/utils/onboardingDraft';
 
-// Reversible stand-in for the AES helpers; the point here is that the stored text is not the JSON.
 jest.mock('@/database/encryptionHelpers', () => ({
   encryptOptionalString: async (value: string) => `enc:${Buffer.from(value).toString('base64')}`,
   decryptOptionalString: async (cipher: string) =>
@@ -107,7 +106,6 @@ describe('parseBodyStatsDraft', () => {
       heightCm: 100,
       weightKg: 30,
     });
-    // The guided screens once accepted 50–300 cm and 10–500 kg; the contract is narrower.
     expect(parseBodyStatsDraft({ heightCm: 60, weightKg: 400 })).toEqual({});
   });
 

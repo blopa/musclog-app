@@ -1,21 +1,15 @@
-// IMPORTANT: only list models that support vision and language
-// Last updated: October 2026
-
 // Documentation: https://ai.google.dev/gemini-api/docs/models
 // Shutdown dates: https://ai.google.dev/gemini-api/docs/deprecations
 // The 2.5 models are not shut down but only stay available to projects that already used them, so
 // they are no longer offered. Anything a user has stored that is not listed here is replaced by the
 // default (see `utils/aiModels.ts`), so removing a model from this list retires it for everyone.
 export const GEMINI_MODELS = {
-  // Gemini 4: flagship
   GEMINI_4_ARGON: { model: 'gemini-4-argon', value: 'gemini-4-argon' },
 
-  // Gemini 3.x: Flash tiers (3.8 is Google's recommendation for new projects)
   GEMINI_3_8_FLASH: { model: 'gemini-3.8-flash', value: 'gemini-3.8-flash' },
   GEMINI_3_6_FLASH: { model: 'gemini-3.6-flash', value: 'gemini-3.6-flash' },
   GEMINI_3_5_FLASH_LITE: { model: 'gemini-3.5-flash-lite', value: 'gemini-3.5-flash-lite' },
 
-  // Gemini 3.1 Pro has no stable release yet
   GEMINI_3_1_PRO: { model: 'gemini-3.1-pro-preview', value: 'gemini-3.1-pro-preview' },
 } as const;
 
@@ -45,7 +39,6 @@ export const CLAUDE_MODELS = {
 
 export const DEFAULT_CLAUDE_MODEL = CLAUDE_MODELS.CLAUDE_OPUS_5_5.value;
 
-/** Which provider answers AI requests; the order mirrors `AiService.getAiConfig()`'s priority. */
 export const AI_PROVIDER_KINDS = [
   'hosted',
   'gateway',
@@ -57,11 +50,6 @@ export const AI_PROVIDER_KINDS = [
 ] as const;
 export type AiProviderKind = (typeof AI_PROVIDER_KINDS)[number];
 
-/**
- * How well a provider handles messy real-world food (a restaurant plate, a vague description).
- * The hosted models are strong; the small on-device and local ones are fine for simple meals but
- * guess more on a dish they cannot see well, so tips that lean on AI say so for them.
- */
 export const AI_PROVIDER_STRENGTH: Record<AiProviderKind, 'strong' | 'basic'> = {
   hosted: 'strong',
   gateway: 'strong',

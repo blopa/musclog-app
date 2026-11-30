@@ -1,16 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-/**
- * The copy for a blog listing page, with the "all posts" / "one category" branch resolved ONCE.
- *
- * Both halves of a listing page need the same five strings: the visible header (`BlogPostListing`)
- * and the page metadata — `<title>`, meta description, and the `CollectionPage` JSON-LD name
- * (`BlogListingPage`). Resolving the branch per string meant the same `category ? … : …` ternary
- * five times in the component and again in its wrapper, with nothing keeping the heading and the
- * meta description in agreement.
- */
 export interface BlogListingCopy {
-  /** The translated category name, or `undefined` outside a category listing. */
   categoryLabel?: string;
   description: string;
   empty: string;
@@ -18,10 +8,6 @@ export interface BlogListingCopy {
   title: string;
 }
 
-/**
- * `category` is a category key (translated here); `tagLabel` is a tag as written on the posts, which
- * is free text and so is shown as-is. Pass at most one of them.
- */
 export function useBlogListingCopy(category?: string, tagLabel?: string): BlogListingCopy {
   const { t } = useTranslation(undefined, { keyPrefix: 'website.blog' });
 

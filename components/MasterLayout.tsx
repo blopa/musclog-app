@@ -18,15 +18,12 @@ export function MasterLayout({ children, showNavigationMenu = true }: MasterLayo
   const { openCamera } = useSmartCamera();
   const { openCoach } = useCoach();
   const insets = useAppSafeAreaInsets();
-  // The voice overlay covers this frame, which is not the window on the web's desktop phone frame.
   const [frameHeight, setFrameHeight] = useState(0);
   const handleLayout = useCallback(
     (event: LayoutChangeEvent) => setFrameHeight(event.nativeEvent.layout.height),
     []
   );
 
-  // Stable reference so NavigationMenu (wrapped in memo) does not re-render
-  // when this layout re-renders due to screen state changes.
   const handleCameraPress = useCallback(
     () => openCamera({ showBarcodeTextSearch: true }),
     [openCamera]
@@ -42,7 +39,6 @@ export function MasterLayout({ children, showNavigationMenu = true }: MasterLayo
       onLayout={showNavigationMenu ? handleLayout : undefined}
       style={{
         paddingTop: insets.top,
-        // Full-height screens (no app nav) still render edge-to-edge; pad the system nav / home indicator.
         ...(!showNavigationMenu ? { paddingBottom: insets.bottom } : null),
       }}
     >

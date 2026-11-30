@@ -26,7 +26,6 @@ const HOSTED_KIND_TO_RECOVERY: Record<
   alreadyProcessed: 'hostedBusy',
 };
 
-/** Maps whatever a provider call threw to what the person is told and which exits we offer. */
 export function classifyAiOnboardingError(error: unknown): AiOnboardingErrorKind {
   if (error instanceof AiCancelledError) {
     return 'cancelled';
@@ -44,7 +43,6 @@ export function classifyAiOnboardingError(error: unknown): AiOnboardingErrorKind
     return 'gatewayLimit';
   }
 
-  // Before the generic credits check: a hosted budget error counts as a credits error too.
   const hosted = hostedErrorKindOf(error);
   if (hosted) {
     return HOSTED_KIND_TO_RECOVERY[hosted];

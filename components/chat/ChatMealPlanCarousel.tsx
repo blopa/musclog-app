@@ -21,7 +21,6 @@ type ChatMealPlanCarouselProps = {
 
 const MAX_VISIBLE_MEALS = 4;
 
-/** Fixed card width to match coach chat mocks (compact horizontal carousel). */
 const MEAL_CARD_WIDTH = 156;
 const SEE_ALL_CARD_WIDTH = 88;
 
@@ -42,7 +41,6 @@ export function ChatMealPlanCarousel({ meals, onSeeAll }: ChatMealPlanCarouselPr
 
   return (
     <View className="mt-2" style={{ width: screenWidth, marginLeft: -theme.spacing.padding.base }}>
-      {/* Avatar at the top */}
       <View className="mb-2 flex-row items-center gap-2 px-4">
         <View
           className="rounded-full"

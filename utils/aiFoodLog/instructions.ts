@@ -11,16 +11,12 @@ import {
   MAX_FOODS,
 } from './contract';
 
-/** Bump when the wording of the rules changes in a way an assistant could behave differently on. */
 export const FOOD_LOG_INSTRUCTIONS_REVISION = 2;
 
-/** The file an assistant is asked to hand back; the import screen names it too. */
 export const FOOD_LOG_FILE_NAME = 'musclog-food-log.json';
 
-/** A foundation food as the prompt lists it: Musclog's own id and the name to match against. */
 export type FoundationFoodReference = { id: string; name: string };
 
-/** The compact JSON Schema handed to the assistant, built from the schema the app validates with. */
 export function buildFoodLogJsonSchema({
   withFoodIds,
 }: {
@@ -42,15 +38,6 @@ export function buildFoodLogJsonSchema({
   };
 }
 
-/**
- * The instructions an external assistant follows to find out what the person ate and write it as
- * a file Musclog imports. They hold the rules, the schema and, when the person allows it, the list
- * of foundation foods Musclog can match, and nothing about the person: no profile, no history, no
- * key.
- *
- * Treated as best effort: the assistant on the other side may lack tools, so the import still
- * validates everything and reports what it could not use.
- */
 export function buildFoodLogInstructions({
   language,
   foundationFoods = [],

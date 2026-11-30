@@ -38,7 +38,6 @@ describe('nutritionHeatmapDays', () => {
   it('counts distinct meal types, not food rows', () => {
     const days = nutritionHeatmapDays([
       { date: at(12, 8), type: 'breakfast' },
-      // One AI meal expanded into many ingredient rows is still one lunch.
       { date: at(12, 13), type: 'lunch' },
       { date: at(12, 13), type: 'lunch' },
       { date: at(12, 13), type: 'lunch' },
@@ -49,11 +48,8 @@ describe('nutritionHeatmapDays', () => {
   });
 
   it("buckets a log by the timezone it was recorded in, not the device's", () => {
-    // 2026-10-12 23:30 in UTC+02:00 is 21:30 UTC the same day; stored with its offset it must stay
-    // on the 12th however the viewing device is configured.
     const days = nutritionHeatmapDays([
       { date: Date.UTC(2026, 9, 12, 21, 30), timezone: '+02:00', type: 'dinner' },
-      // 2026-10-12 23:30 in UTC-05:00 is the 13th 04:30 UTC, yet still the 12th for the person.
       { date: Date.UTC(2026, 9, 13, 4, 30), timezone: '-05:00', type: 'snack' },
     ]);
 

@@ -7,8 +7,6 @@ const mockStorage = new Map<string, string>();
 const mockUrls: string[] = [];
 let mockFree = 10e9;
 
-// The router's manifest is read from this JSON when `modelStore` loads, so each test sets it and
-// loads a fresh copy of the module.
 const mockRouterJson = {
   repository: '',
   revision: '',
@@ -122,7 +120,6 @@ jest.mock('@/modules/on-device-ai', () => ({
 
 type ModelStoreModule = typeof import('../modelStore');
 
-/** Loads `modelStore` fresh with the router manifest set to `repository`, `revision`. */
 function loadStore(repository: string, revision: string): ModelStoreModule {
   mockRouterJson.repository = repository;
   mockRouterJson.revision = revision;
@@ -184,7 +181,6 @@ describe('localRouterStore', () => {
     await older.localRouterStore.start();
     expect(mockFs.has(`${installedFolder(REVISION_A)}/installed.json`)).toBe(true);
 
-    // The manifest moves on to a newer revision: the older install is never handed out.
     const newer = loadStore('someone/router', REVISION_B);
     await newer.localRouterStore.refresh();
 

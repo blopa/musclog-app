@@ -39,7 +39,6 @@ import { getWeightUnitI18nKey } from '@/utils/units';
 import { formatWorkoutDuration } from '@/utils/workout';
 import { buildWorkoutCompletedSummaryForLLM } from '@/utils/workoutAI';
 
-// Reopening an old summary must not count as a fresh finish.
 const JUST_FINISHED_WINDOW_MS = 15 * 60 * 1000;
 const REVIEW_MOMENT_DELAY_MS = 2500;
 
@@ -71,8 +70,6 @@ export default function WorkoutSummaryScreen() {
 
   useKeepScreenAwake('workout-feedback', isFeedbackLoading);
 
-  // A store-rating moment is a workout that was just finished, on a visit that did not also show
-  // the Health prompt, counted after the celebration has played.
   const healthPromptShownRef = useRef(false);
   const reviewMomentTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
@@ -84,8 +81,6 @@ export default function WorkoutSummaryScreen() {
     []
   );
 
-  // Onboarding holds the Health Connect / Health prompt back until a first workout is finished.
-  // Consumed on read, so it is offered exactly once.
   useEffect(() => {
     let cancelled = false;
     const consumeHealthPrompt = async () => {
@@ -117,9 +112,6 @@ export default function WorkoutSummaryScreen() {
         return;
       }
 
-      // Prevent processing the same workout multiple times.
-      // Must be set before the first await to prevent re-runs triggered by
-      // dependency changes (e.g. units/i18n loading) from racing past this guard.
       if (processedWorkoutRef.current === workoutLogId) {
         return;
       }
@@ -130,10 +122,8 @@ export default function WorkoutSummaryScreen() {
         setIsLoading(true);
         setError(null);
 
-        // Get workout with details
         const { workoutLog } = await WorkoutService.getWorkoutWithDetails(workoutLogId);
 
-        // Complete workout if not already completed
         let completedWorkout = workoutLog;
         let personalRecordsData: Awaited<
           ReturnType<typeof WorkoutService.completeWorkout>
@@ -146,7 +136,6 @@ export default function WorkoutSummaryScreen() {
           personalRecordsData = await WorkoutAnalytics.detectPersonalRecords(workoutLog);
         }
 
-        // Calculate total time
         let durationStr = `0 ${t('common.min')}`;
         if (completedWorkout.startedAt && completedWorkout.completedAt) {
           const durationMs = completedWorkout.completedAt - completedWorkout.startedAt;
@@ -156,7 +145,6 @@ export default function WorkoutSummaryScreen() {
           setTotalTime(durationStr);
         }
 
-        // Format volume with user's preferred units
         const weightUnitKey = getWeightUnitI18nKey(units);
         const weightUnit = t(weightUnitKey);
         let volumeStr = `0 ${weightUnit}`;
@@ -172,19 +160,16 @@ export default function WorkoutSummaryScreen() {
 
         setVolume(volumeStr);
 
-        // Set calories burned
         if (completedWorkout.caloriesBurned && completedWorkout.caloriesBurned > 0) {
           setCaloriesBurned(completedWorkout.caloriesBurned);
         }
 
-        // Set personal records count
         const prsCount =
           personalRecordsData && Array.isArray(personalRecordsData)
             ? personalRecordsData.length
             : 0;
         setPersonalRecords(prsCount);
 
-        // Check for goal progress
         const relevantExerciseIds = [...new Set(personalRecordsData.map((pr) => pr.exerciseId))];
         const progress: {
           exerciseName: string;
@@ -215,7 +200,6 @@ export default function WorkoutSummaryScreen() {
 
         setGoalProgress(progress);
 
-        // Build rich summary for the LLM (as if the user said "I just completed...")
         const llmSummary = await buildWorkoutCompletedSummaryForLLM(workoutLogId, {
           volumeStr,
           durationStr,
@@ -224,8 +208,6 @@ export default function WorkoutSummaryScreen() {
           format: 'json',
         });
 
-        // Save workout completion message to the shared coach chat session.
-        // UI shows it as a card from Loggy; when sending to the LLM we use llmSummary as a user message.
         const workoutCompletedPayload: WorkoutCompletedPayload = {
           type: 'workoutCompleted',
           workoutLogId,
@@ -245,7 +227,6 @@ export default function WorkoutSummaryScreen() {
           payloadJson: JSON.stringify(workoutCompletedPayload),
         });
 
-        // Badge the mode the message was saved under, not the coach as a whole.
         setUnreadCount('exercise', (prev) => prev + 1);
 
         setShowConfetti(true);
@@ -317,8 +298,6 @@ export default function WorkoutSummaryScreen() {
         return;
       }
 
-      // The coach writes the feedback where the person can watch it, so leave for Home and open
-      // the coach there right away.
       await SettingsService.setCoachConversationContext('exercise');
       void startCoachReply({
         kind: 'workoutFeedback',
@@ -382,7 +361,6 @@ export default function WorkoutSummaryScreen() {
           />
         ) : null}
       </WorkoutSummaryCelebration>
-      {/* The celebration above already stands Loggy up, so the confetti brings only itself. */}
       {showConfetti ? <ConfettiOverlay withLoggy={false} /> : null}
       <ConfirmationModal
         visible={showHealthPrompt}

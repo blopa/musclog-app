@@ -1,12 +1,3 @@
-/**
- * The sender/receiver session pair — everything the two phones do except the light itself.
- *
- * These drive `OpticalStream` straight into `OpticalReceiver`, so they cover the full chain:
- * fountain encode → frame header → base44 → base44 → frame parse → fountain decode → FNV. The
- * only untested links are the QR symbol (covered by opticalQrEncode.test.ts, including a real
- * decoder round trip) and the camera.
- */
-
 import { fnv1a } from '@/utils/optical/frameProtocol';
 import { getOpticalPreset, OPTICAL_PRESETS } from '@/utils/optical/presets';
 import { OpticalReceiver } from '@/utils/optical/receiverSession';
@@ -20,7 +11,6 @@ function payloadOf(byteLength: number, salt = 0): Uint8Array {
   return payload;
 }
 
-/** Run a transfer, optionally dropping frames, and return what the receiver ended up with. */
 function transfer(
   payload: Uint8Array,
   presetId = 'standard',
@@ -77,7 +67,6 @@ describe('OpticalStream', () => {
     expect(stream.seq).toBe(0);
     expect(stream.next()).toBe(first);
     expect(stream.seq).toBe(1);
-    // Same seq must always give the same frame — the receiver dedupes on seq.
     expect(stream.frameText(0)).toBe(first);
   });
 
@@ -120,7 +109,6 @@ describe('end-to-end transfer', () => {
   });
 
   it('treats dropped frames as a time cost, not a correctness one', () => {
-    // The whole reason for a fountain: no back-channel, so loss must only slow things down.
     const payload = payloadOf(120_000);
     const clean = transfer(payload);
     const lossy = transfer(payload, 'standard', { dropEvery: 3 });
@@ -128,13 +116,10 @@ describe('end-to-end transfer', () => {
     expect(lossy.result).toBe('complete');
     expect(lossy.receiver.takeContainer()).toEqual(payload);
     expect(lossy.sent).toBeGreaterThan(clean.sent);
-    // Distinct frames needed must not inflate; only their arrival is slower.
     expect(lossy.receiver.stats.framesNew).toBeLessThan(clean.receiver.stats.framesNew * 1.3);
   });
 
   it('reports overhead in the range the ETA model assumes', () => {
-    // progress.ts predicts frames-needed from expectedFountainOverhead(); if reality drifts far
-    // from it the receiver's ETA becomes fiction.
     const { receiver, k } = transfer(payloadOf(300_000));
     const overhead = receiver.stats.framesNew / k;
 
@@ -156,7 +141,6 @@ describe('OpticalReceiver robustness', () => {
   });
 
   it('counts a re-read of the same on-screen code as a duplicate', () => {
-    // The common case: the camera runs faster than the sender's frame rate.
     const stream = new OpticalStream(payloadOf(60_000), getOpticalPreset('standard'), 5);
     const receiver = new OpticalReceiver();
     const text = stream.next();
@@ -167,7 +151,6 @@ describe('OpticalReceiver robustness', () => {
     }
 
     expect(receiver.stats.framesNew).toBe(1);
-    // Must be exactly 5 — an accumulating counter would report 15 here.
     expect(receiver.stats.framesDup).toBe(5);
   });
 
@@ -183,15 +166,12 @@ describe('OpticalReceiver robustness', () => {
     expect(receiver.accept(first.next(), 1)).toBe('accepted');
     expect(receiver.stats.framesNew).toBe(2);
 
-    // Same session id, different payload — must start over, not accumulate.
     expect(receiver.accept(second.next(), 2)).toBe('reset');
     expect(receiver.stats.framesNew).toBe(1);
     expect(receiver.stats.totalLen).toBe(90_000);
   });
 
   it('completes a restarted sender on the same payload without restarting the decode', () => {
-    // streamIdentity includes payloadFnv, so an identical payload resumes into the same decoder.
-    // Identical k/sessionId/seq produce an identical frame, so this is correct.
     const preset = getOpticalPreset('standard');
     const payload = payloadOf(60_000);
     const receiver = new OpticalReceiver();
@@ -208,14 +188,11 @@ describe('OpticalReceiver robustness', () => {
   });
 
   it('reports checksum-failed rather than handing back corrupt bytes', () => {
-    // The gate that stops a corrupted stream from ever reaching restoreDatabase().
     const preset = getOpticalPreset('standard');
     const payload = payloadOf(preset.blockLen);
     const stream = new OpticalStream(payload, preset, 9);
     const receiver = new OpticalReceiver();
 
-    // k=1, so frame 0 alone completes it. Corrupt one payload character, leaving the header
-    // (and so the declared FNV) intact.
     const text = stream.frameText(0);
     const headerChars = 30;
     const corrupted =

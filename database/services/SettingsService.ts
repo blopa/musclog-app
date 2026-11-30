@@ -106,11 +106,6 @@ type CoachQuickSettingsUpdate = {
   useOcrBeforeAi?: boolean;
 };
 
-/**
- * A queue that runs read-merge-write updates of ONE setting one at a time, so two quick edits cannot
- * start from the same snapshot and drop each other's change. The queue survives a failed update,
- * or one rejection would wedge every later write.
- */
 function createUpdateQueue(): <T>(run: () => Promise<T>) => Promise<T> {
   let tail: Promise<unknown> = Promise.resolve();
 
@@ -122,17 +117,11 @@ function createUpdateQueue(): <T>(run: () => Promise<T>) => Promise<T> {
   };
 }
 
-/** See `SettingsService.updateComebackState`. */
 const enqueueComebackUpdate = createUpdateQueue();
 
-/** See `SettingsService.updateCoachCustomPersona`. */
 const enqueueCoachPersonaUpdate = createUpdateQueue();
 
 export class SettingsService {
-  /**
-   * Get the current units setting ('metric' | 'imperial').
-   * Defaults to 'metric' if not set.
-   */
   static async getUnits(): Promise<'metric' | 'imperial'> {
     const settings = await database
       .get<Setting>('settings')
@@ -145,16 +134,10 @@ export class SettingsService {
     return settings[0].value === '1' ? 'imperial' : 'metric';
   }
 
-  /**
-   * Upsert the use body fat for calculations setting
-   */
   static async setUseBfForCalculations(value: boolean) {
     await SettingsService.setBooleanSetting(USE_BF_FOR_CALCULATIONS_SETTING_TYPE, value);
   }
 
-  /**
-   * Upsert the units setting ('metric' | 'imperial')
-   */
   static async setUnits(units: 'metric' | 'imperial') {
     const now = Date.now();
 
@@ -182,14 +165,12 @@ export class SettingsService {
     });
   }
 
-  /** Get the named theme preference, normalizing values written by older releases. */
   static async getThemePreference(): Promise<ThemeOption> {
     return normalizeThemeOption(
       await SettingsService.getStringSetting(THEME_SETTING_TYPE, 'system')
     );
   }
 
-  /** Upsert the system preference or a named theme. */
   static async setTheme(theme: ThemeOption) {
     const now = Date.now();
 
@@ -215,49 +196,32 @@ export class SettingsService {
     });
   }
 
-  /**
-   * Upsert the connect health data setting
-   */
   static async setConnectHealthData(value: boolean) {
     await SettingsService.setBooleanSetting(CONNECT_HEALTH_DATA_SETTING_TYPE, value);
   }
 
-  /**
-   * Upsert the read health data setting
-   */
   static async setReadHealthData(value: boolean) {
     await SettingsService.setBooleanSetting(READ_HEALTH_DATA_SETTING_TYPE, value);
   }
 
-  /**
-   * Upsert the write health data setting
-   */
   static async setWriteHealthData(value: boolean) {
     await SettingsService.setBooleanSetting(WRITE_HEALTH_DATA_SETTING_TYPE, value);
   }
 
-  /**
-   * Upsert the anonymous bug report setting
-   */
   static async setAnonymousBugReport(value: boolean) {
     await SettingsService.setBooleanSetting(ANONYMOUS_BUG_REPORT_SETTING_TYPE, value);
-    // Turning it on starts reporting now; turning it off stops it, native crash handler included.
     await syncCrashReporting(value);
   }
 
-  /**
-   * Get the anonymous bug report setting
-   */
   static async getAnonymousBugReport(): Promise<boolean> {
     const settings = await database
       .get<Setting>('settings')
       .query(Q.where('type', ANONYMOUS_BUG_REPORT_SETTING_TYPE), Q.where('deleted_at', Q.eq(null)))
       .fetch();
 
-    let value = true; // Default to true for existing users
+    let value = true;
 
     if (settings.length > 0) {
-      // If multiple settings exist, use the most recent one
       const mostRecent = settings.reduce((latest, current) =>
         current.updatedAt > latest.updatedAt ? current : latest
       );
@@ -265,72 +229,43 @@ export class SettingsService {
       value = mostRecent.value === 'true';
     }
 
-    // The stored value is the authority: it corrects the launch-time start, which read the
-    // device-local copy (stale after restoring a backup with the setting off, missing before).
     void syncCrashReporting(value);
 
     return value;
   }
 
-  /**
-   * Upsert the Google Gemini API key setting (stored encrypted)
-   */
   static async setGoogleGeminiApiKey(value: string) {
     await SettingsService.setEncryptedStringSetting(GOOGLE_GEMINI_API_KEY_SETTING_TYPE, value);
   }
 
-  /**
-   * Upsert the Google Gemini model setting
-   */
   static async setGoogleGeminiModel(value: string) {
     await SettingsService.setStringSetting(GOOGLE_GEMINI_MODEL_SETTING_TYPE, value);
   }
 
-  /**
-   * Upsert the OpenAI API key setting (stored encrypted)
-   */
   static async setOpenAiApiKey(value: string) {
     await SettingsService.setEncryptedStringSetting(OPENAI_API_KEY_SETTING_TYPE, value);
   }
 
-  /**
-   * Upsert the OpenAI model setting
-   */
   static async setOpenAiModel(value: string) {
     await SettingsService.setStringSetting(OPENAI_MODEL_SETTING_TYPE, value);
   }
 
-  /**
-   * Upsert the Anthropic Claude API key setting (stored encrypted)
-   */
   static async setClaudeApiKey(value: string) {
     await SettingsService.setEncryptedStringSetting(CLAUDE_API_KEY_SETTING_TYPE, value);
   }
 
-  /**
-   * Upsert the Local LLM API key setting (stored encrypted)
-   */
   static async setLocalLlmApiKey(value: string) {
     await SettingsService.setEncryptedStringSetting(LOCAL_LLM_API_KEY_SETTING_TYPE, value);
   }
 
-  /**
-   * Upsert the Local LLM model setting
-   */
   static async setLocalLlmModel(value: string) {
     await SettingsService.setStringSetting(LOCAL_LLM_MODEL_SETTING_TYPE, value);
   }
 
-  /**
-   * Upsert the Local LLM base URL setting
-   */
   static async setLocalLlmBaseUrl(value: string) {
     await SettingsService.setStringSetting(LOCAL_LLM_BASE_URL_SETTING_TYPE, value);
   }
 
-  /**
-   * Upsert the enable Google Gemini setting
-   */
   static async setEnableGoogleGemini(value: boolean) {
     try {
       await SettingsService.setBooleanSetting(ENABLE_GOOGLE_GEMINI_SETTING_TYPE, value);
@@ -340,9 +275,6 @@ export class SettingsService {
     }
   }
 
-  /**
-   * Upsert the enable OpenAI setting
-   */
   static async setEnableOpenAi(value: boolean) {
     try {
       await SettingsService.setBooleanSetting(ENABLE_OPENAI_SETTING_TYPE, value);
@@ -352,9 +284,6 @@ export class SettingsService {
     }
   }
 
-  /**
-   * Upsert the enable Local LLM setting
-   */
   static async setEnableLocalLlm(value: boolean) {
     try {
       await SettingsService.setBooleanSetting(ENABLE_LOCAL_LLM_SETTING_TYPE, value);
@@ -364,9 +293,6 @@ export class SettingsService {
     }
   }
 
-  /**
-   * Upsert the daily nutrition insights setting
-   */
   static async setDailyNutritionInsights(value: boolean) {
     try {
       await SettingsService.setBooleanSetting(DAILY_NUTRITION_INSIGHTS_SETTING_TYPE, value);
@@ -376,9 +302,6 @@ export class SettingsService {
     }
   }
 
-  /**
-   * Upsert the workout insights setting
-   */
   static async setWorkoutInsights(value: boolean) {
     try {
       await SettingsService.setBooleanSetting(WORKOUT_INSIGHTS_SETTING_TYPE, value);
@@ -388,79 +311,46 @@ export class SettingsService {
     }
   }
 
-  /**
-   * Upsert the notifications setting
-   */
   static async setNotifications(value: boolean) {
     await SettingsService.setBooleanSetting(NOTIFICATIONS_SETTING_TYPE, value);
   }
 
-  /**
-   * Upsert the workout reminders notification setting
-   */
   static async setNotificationsWorkoutReminders(value: boolean) {
     await SettingsService.setBooleanSetting(NOTIFICATIONS_WORKOUT_REMINDERS_SETTING_TYPE, value);
   }
 
-  /**
-   * Upsert the active workout notification setting
-   */
   static async setNotificationsActiveWorkout(value: boolean) {
     await SettingsService.setBooleanSetting(NOTIFICATIONS_ACTIVE_WORKOUT_SETTING_TYPE, value);
   }
 
-  /**
-   * Upsert the nutrition overview notification setting
-   */
   static async setNotificationsNutritionOverview(value: boolean) {
     await SettingsService.setBooleanSetting(NOTIFICATIONS_NUTRITION_OVERVIEW_SETTING_TYPE, value);
   }
 
-  /**
-   * Upsert the menstrual cycle notification setting
-   */
   static async setNotificationsMenstrualCycle(value: boolean) {
     await SettingsService.setBooleanSetting(NOTIFICATIONS_MENSTRUAL_CYCLE_SETTING_TYPE, value);
   }
 
-  /**
-   * Upsert the rest timer alert notification setting
-   */
   static async setNotificationsRestTimer(value: boolean) {
     await SettingsService.setBooleanSetting(NOTIFICATIONS_REST_TIMER_SETTING_TYPE, value);
   }
 
-  /**
-   * Upsert the workout duration warning notification setting
-   */
   static async setNotificationsWorkoutDuration(value: boolean) {
     await SettingsService.setBooleanSetting(NOTIFICATIONS_WORKOUT_DURATION_SETTING_TYPE, value);
   }
 
-  /**
-   * Set the coach conversation context
-   */
   static async setCoachConversationContext(value: 'general' | 'exercise' | 'nutrition') {
     await SettingsService.setStringSetting(CONVERSATION_CONTEXT, value);
   }
 
-  /**
-   * Upsert the use OCR before AI setting
-   */
   static async setUseOcrBeforeAi(value: boolean) {
     await SettingsService.setBooleanSetting(USE_OCR_BEFORE_AI_SETTING_TYPE, value);
   }
 
-  /**
-   * Upsert the send foundation foods to LLM setting
-   */
   static async setSendFoundationFoodsToLlm(value: boolean) {
     await SettingsService.setBooleanSetting(SEND_FOUNDATION_FOODS_TO_LLM_SETTING_TYPE, value);
   }
 
-  /**
-   * Persist the coach quick settings together so the modal cannot leave a partial update.
-   */
   static async setCoachQuickSettings(settings: CoachQuickSettingsUpdate) {
     const updates: SettingValueUpdate[] = [
       {
@@ -495,23 +385,14 @@ export class SettingsService {
     await SettingsService.setBooleanSetting(DUMP_LLM_REQUESTS_SETTING_TYPE, value);
   }
 
-  /**
-   * Upsert the WitMotion chart payload generation setting
-   */
   static async setBleGenerateChartPayload(value: boolean) {
     await SettingsService.setBooleanSetting(BLE_GENERATE_CHART_PAYLOAD_SETTING_TYPE, value);
   }
 
-  /**
-   * Upsert the language setting
-   */
   static async setLanguage(language: string) {
     await SettingsService.setStringSetting(LANGUAGE_SETTING_TYPE, language);
   }
 
-  /**
-   * Get the language setting
-   */
   static async getLanguage(): Promise<string> {
     const settings = await database
       .get<Setting>('settings')
@@ -524,8 +405,6 @@ export class SettingsService {
 
     return settings[0].value;
   }
-
-  // --- AI Settings Getters ---
 
   static async getGoogleGeminiApiKey(): Promise<string> {
     return SettingsService.getEncryptedStringSetting(GOOGLE_GEMINI_API_KEY_SETTING_TYPE);
@@ -605,7 +484,6 @@ export class SettingsService {
     );
   }
 
-  /** Merges a patch into the stored preferences (read and write, so two fields never clobber each other). */
   static async updateNotificationPreferences(
     patch: Partial<NotificationPreferences>
   ): Promise<NotificationPreferences> {
@@ -624,13 +502,6 @@ export class SettingsService {
     return SettingsService.get(SETTINGS.comebackState);
   }
 
-  /**
-   * Read-merge-write for comeback mode. Taps arrive back to back ("I did my minimum today" twice, a
-   * check-in racing a restart), and each one appends to a list or advances a counter, so the updates
-   * run one at a time through a queue: two concurrent read-then-write cycles would each start from the
-   * same snapshot and the second would silently drop the first's change. The result is normalized by
-   * `parseComebackState`, so a caller cannot store an out-of-range value.
-   */
   static updateComebackState(
     patchOrUpdater: Partial<ComebackState> | ((current: ComebackState) => ComebackState)
   ): Promise<ComebackState> {
@@ -647,11 +518,6 @@ export class SettingsService {
     });
   }
 
-  /**
-   * Read-merge-write for the custom persona. The name, voice and avatar are saved from separate
-   * controls, so the queue runs them one at a time. The result is normalized (trimmed, capped, avatar
-   * checked) by `normalizeCustomPersona`, so a caller cannot store an oversized value.
-   */
   static updateCoachCustomPersona(patch: Partial<CustomCoachPersona>): Promise<CustomCoachPersona> {
     return enqueueCoachPersonaUpdate(async () => {
       const current = await SettingsService.get(SETTINGS.coachCustomPersona);
@@ -695,72 +561,42 @@ export class SettingsService {
     return SettingsService.getBooleanSetting(WORKOUT_INSIGHTS_SETTING_TYPE, false);
   }
 
-  /**
-   * Upsert the food search source setting ('both' | 'openfood' | 'usda')
-   */
   static async setFoodSearchSource(source: FoodSearchSource) {
     await SettingsService.setStringSetting(FOOD_SEARCH_SOURCE_SETTING_TYPE, source);
   }
 
-  /**
-   * Upsert the nutrition log history days setting ('none' | '7' | '30' | '60' | '90')
-   */
   static async setNutritionLogHistoryDays(days: NutritionLogHistoryDays) {
     await SettingsService.setStringSetting(NUTRITION_LOG_HISTORY_DAYS_SETTING_TYPE, days);
   }
 
-  /**
-   * Upsert the workout history days setting ('none' | '7' | '30' | '60' | '90')
-   */
   static async setWorkoutHistoryDays(days: WorkoutHistoryDays) {
     await SettingsService.setStringSetting(WORKOUT_HISTORY_DAYS_SETTING_TYPE, days);
   }
 
-  /**
-   * Upsert the chart tooltip position setting ('left' | 'right')
-   */
   static async setChartTooltipPosition(position: 'left' | 'right') {
     await SettingsService.setStringSetting(CHART_TOOLTIP_POSITION_SETTING_TYPE, position);
   }
 
-  /**
-   * Upsert the max AI memories setting
-   */
   static async setMaxAiMemories(value: number) {
     await SettingsService.setStringSetting(MAX_AI_MEMORIES_SETTING_TYPE, value.toString());
   }
 
-  /**
-   * Upsert the show daily mood prompt setting
-   */
   static async setShowDailyMoodPrompt(value: boolean) {
     await SettingsService.setBooleanSetting(SHOW_DAILY_MOOD_PROMPT_SETTING_TYPE, value);
   }
 
-  /**
-   * Upsert the show daily water prompt setting
-   */
   static async setShowDailyWaterPrompt(value: boolean) {
     await SettingsService.setBooleanSetting(SHOW_DAILY_WATER_PROMPT_SETTING_TYPE, value);
   }
 
-  /**
-   * Upsert the show daily supplement prompt setting
-   */
   static async setShowDailySupplementPrompt(value: boolean) {
     await SettingsService.setBooleanSetting(SHOW_DAILY_SUPPLEMENT_PROMPT_SETTING_TYPE, value);
   }
 
-  /**
-   * Get the show daily water prompt setting.
-   */
   static async getShowDailyWaterPrompt(): Promise<boolean> {
     return SettingsService.getBooleanSetting(SHOW_DAILY_WATER_PROMPT_SETTING_TYPE, true);
   }
 
-  /**
-   * Persist the local-day timestamp for the last answered home water prompt.
-   */
   static async setLastHomeWaterPromptAnsweredDay(dayStartMs: number) {
     await SettingsService.setStringSetting(
       LAST_HOME_WATER_PROMPT_ANSWERED_DAY_SETTING_TYPE,
@@ -768,9 +604,6 @@ export class SettingsService {
     );
   }
 
-  /**
-   * Get the local-day timestamp for the last answered home water prompt.
-   */
   static async getLastHomeWaterPromptAnsweredDay(): Promise<number | null> {
     const raw = await SettingsService.getStringSetting(
       LAST_HOME_WATER_PROMPT_ANSWERED_DAY_SETTING_TYPE,
@@ -780,39 +613,22 @@ export class SettingsService {
     return Number.isFinite(parsed) ? parsed : null;
   }
 
-  /**
-   * Upsert the always allow food editing setting
-   */
   static async setAlwaysAllowFoodEditing(value: boolean) {
     await SettingsService.setBooleanSetting(ALWAYS_ALLOW_FOOD_EDITING_SETTING_TYPE, value);
   }
 
-  /**
-   * Upsert the show weight prediction setting
-   */
   static async setShowWeightPrediction(value: boolean) {
     await SettingsService.setBooleanSetting(SHOW_WEIGHT_PREDICTION_SETTING_TYPE, value);
   }
 
-  /**
-   * Upsert the require export encryption setting
-   */
   static async setRequireExportEncryption(value: boolean) {
     await SettingsService.setBooleanSetting(REQUIRE_EXPORT_ENCRYPTION_SETTING_TYPE, value);
   }
 
-  /**
-   * Upsert the disable minimum calories setting
-   */
   static async setDisableMinimumCalories(value: boolean) {
     await SettingsService.setBooleanSetting(DISABLE_MINIMUM_CALORIES_SETTING_TYPE, value);
   }
 
-  /**
-   * One-time migration: enable require-export-encryption by default for users
-   * who have never explicitly configured it. Safe to call on every boot — exits
-   * immediately if the setting already exists in the DB.
-   */
   static async migrateRequireExportEncryptionDefault() {
     const existing = await database
       .get<Setting>('settings')
@@ -827,59 +643,34 @@ export class SettingsService {
     }
   }
 
-  /**
-   * Get the require export encryption setting
-   */
   static async getRequireExportEncryption(): Promise<boolean> {
     return SettingsService.getBooleanSetting(REQUIRE_EXPORT_ENCRYPTION_SETTING_TYPE, true);
   }
 
-  /**
-   * Get the disable minimum calories setting
-   */
   static async getDisableMinimumCalories(): Promise<boolean> {
     return SettingsService.getBooleanSetting(DISABLE_MINIMUM_CALORIES_SETTING_TYPE, false);
   }
 
-  /**
-   * Get the use body fat for calculations setting
-   */
   static async getUseBfForCalculations(): Promise<boolean> {
     return SettingsService.getBooleanSetting(USE_BF_FOR_CALCULATIONS_SETTING_TYPE, false);
   }
 
-  /**
-   * Get the always allow food editing setting
-   */
   static async getAlwaysAllowFoodEditing(): Promise<boolean> {
     return SettingsService.getBooleanSetting(ALWAYS_ALLOW_FOOD_EDITING_SETTING_TYPE, false);
   }
 
-  /**
-   * Upsert the advanced data management setting
-   */
   static async setAdvancedDataManagement(value: boolean) {
     await SettingsService.setBooleanSetting(ADVANCED_DATA_MANAGEMENT_SETTING_TYPE, value);
   }
 
-  /**
-   * Upsert the intuitive eating mode setting
-   */
   static async setIntuitiveEatingMode(value: boolean) {
     await SettingsService.setBooleanSetting(INTUITIVE_EATING_MODE_SETTING_TYPE, value);
   }
 
-  /**
-   * Get the intuitive eating mode setting
-   */
   static async getIntuitiveEatingMode(): Promise<boolean> {
     return SettingsService.getBooleanSetting(INTUITIVE_EATING_MODE_SETTING_TYPE, false);
   }
 
-  // ── Cycle tracking and app lock ──────────────────────────────────────────────────────────
-
-  /** Back to defaults after "delete all cycle data". The app lock choice is left as the user set it. */
-  /** Puts every cycle preference back to its default, in one write. */
   static async resetCycleSettings() {
     await SettingsService.resetToDefaults([
       SETTINGS.cycleShowPredictions,
@@ -891,24 +682,14 @@ export class SettingsService {
     ]);
   }
 
-  /**
-   * Upsert the fasting-day feature setting
-   */
   static async setEnableFastedDay(value: boolean) {
     await SettingsService.setBooleanSetting(ENABLE_FASTED_DAY_SETTING_TYPE, value);
   }
 
-  /**
-   * Get the fasting-day feature setting. Defaults to false (opt-in).
-   */
   static async getEnableFastedDay(): Promise<boolean> {
     return SettingsService.getBooleanSetting(ENABLE_FASTED_DAY_SETTING_TYPE, false);
   }
 
-  /**
-   * Get the progression mode setting ('reps_first' | 'weight_first').
-   * Defaults to 'reps_first'.
-   */
   static async getProgressionMode(): Promise<ProgressionMode> {
     return (await SettingsService.getStringSetting(
       PROGRESSION_MODE_SETTING_TYPE,
@@ -916,17 +697,10 @@ export class SettingsService {
     )) as ProgressionMode;
   }
 
-  /**
-   * Upsert the progression mode setting ('reps_first' | 'weight_first')
-   */
   static async setProgressionMode(mode: ProgressionMode) {
     await SettingsService.setStringSetting(PROGRESSION_MODE_SETTING_TYPE, mode);
   }
 
-  /**
-   * Get which summary card to show on the home screen ('daily_summary' | 'weekly_streak').
-   * Defaults to 'daily_summary'.
-   */
   static async getHomeSummaryCard(): Promise<HomeSummaryCard> {
     return (await SettingsService.getStringSetting(
       HOME_SUMMARY_CARD_SETTING_TYPE,
@@ -934,24 +708,14 @@ export class SettingsService {
     )) as HomeSummaryCard;
   }
 
-  /**
-   * Upsert which summary card to show on the home screen ('daily_summary' | 'weekly_streak')
-   */
   static async setHomeSummaryCard(card: HomeSummaryCard) {
     await SettingsService.setStringSetting(HOME_SUMMARY_CARD_SETTING_TYPE, card);
   }
 
-  /**
-   * Get the raw home quick-actions setting. Callers run it through
-   * `parseHomeActions`, which owns the validation and the default.
-   */
   static async getHomeActions(): Promise<string> {
     return await SettingsService.getStringSetting(HOME_ACTIONS_SETTING_TYPE, '');
   }
 
-  /**
-   * Upsert which quick actions the home screen shows, in display order.
-   */
   static async setHomeActions(keys: readonly HomeActionKey[]) {
     await SettingsService.setStringSetting(
       HOME_ACTIONS_SETTING_TYPE,
@@ -959,36 +723,19 @@ export class SettingsService {
     );
   }
 
-  /**
-   * Upsert the nutrition display setting.
-   * Binary string of length 5: positions 0-4 map to carbs, protein, fats, fiber, alcohol.
-   * '1' = visible, '0' = hidden. Default: '11111'.
-   */
   static async setNutritionDisplay(value: string) {
     await SettingsService.setStringSetting(NUTRITION_DISPLAY_SETTING_TYPE, value);
   }
 
-  /**
-   * Get the nutrition display setting.
-   * Returns a 5-char binary string. Defaults to '11111' (all visible).
-   */
   static async getNutritionDisplay(): Promise<string> {
     return SettingsService.getStringSetting(NUTRITION_DISPLAY_SETTING_TYPE, '11111');
   }
 
-  /**
-   * Get the max AI memories setting.
-   * Defaults to 50 if not set.
-   */
   static async getMaxAiMemories(): Promise<number> {
     const value = await SettingsService.getStringSetting(MAX_AI_MEMORIES_SETTING_TYPE, '50');
     return parseInt(value, 10) || 50;
   }
 
-  /**
-   * Get the food search source setting.
-   * Defaults to 'both' if not set.
-   */
   static async getFoodSearchSource(): Promise<FoodSearchSource> {
     return (await SettingsService.getStringSetting(
       FOOD_SEARCH_SOURCE_SETTING_TYPE,
@@ -996,10 +743,6 @@ export class SettingsService {
     )) as FoodSearchSource;
   }
 
-  /**
-   * Get the nutrition log history days setting.
-   * Defaults to 'none' if not set.
-   */
   static async getNutritionLogHistoryDays(): Promise<NutritionLogHistoryDays> {
     return (await SettingsService.getStringSetting(
       NUTRITION_LOG_HISTORY_DAYS_SETTING_TYPE,
@@ -1007,10 +750,6 @@ export class SettingsService {
     )) as NutritionLogHistoryDays;
   }
 
-  /**
-   * Get the workout history days setting.
-   * Defaults to 'none' if not set.
-   */
   static async getWorkoutHistoryDays(): Promise<WorkoutHistoryDays> {
     return (await SettingsService.getStringSetting(
       WORKOUT_HISTORY_DAYS_SETTING_TYPE,
@@ -1018,23 +757,11 @@ export class SettingsService {
     )) as WorkoutHistoryDays;
   }
 
-  // --- Private helpers ---
-
-  /**
-   * Reads a setting through its definition (`constants/settingDefinitions.ts`): the stored value
-   * parsed, or the definition's default when nothing is stored. Prefer this over adding another
-   * get/set pair here — a definition is one line, and `SettingsContext` reads the same one.
-   */
   static async get<T>(setting: SettingDefinition<T>): Promise<T> {
     const raw = await SettingsService.getRawSetting(setting.type);
     return raw === undefined ? setting.defaultValue : setting.parse(raw);
   }
 
-  /**
-   * Emits a setting's parsed value now and on every later write. `observeWithColumns`: a write
-   * updates the row in place, which plain `observe()` would never emit. Resolves duplicates the way
-   * `get` does (the most recently updated row wins).
-   */
   static observe<T>(setting: SettingDefinition<T>): Observable<T> {
     return database
       .get<Setting>('settings')
@@ -1052,14 +779,12 @@ export class SettingsService {
       );
   }
 
-  /** Writes a setting through its definition, which may refuse a value it must never store. */
   static async set<T>(setting: SettingDefinition<T>, value: T): Promise<void> {
     await SettingsService.setSettingValues([
       { type: setting.type, value: setting.serialize(value) },
     ]);
   }
 
-  /** Resets several settings to their defaults in one write, so a reset cannot half-apply. */
   static async resetToDefaults(settings: readonly SettingDefinition<any>[]): Promise<void> {
     await SettingsService.setSettingValues(
       settings.map((setting) => ({
@@ -1069,7 +794,6 @@ export class SettingsService {
     );
   }
 
-  /** The most recent stored value of a setting type, or `undefined` when there is no row. */
   private static async getRawSetting(type: string): Promise<string | undefined> {
     const settings = await database
       .get<Setting>('settings')
@@ -1100,10 +824,6 @@ export class SettingsService {
     await SettingsService.setSettingValues([{ type, value: value.toString() }]);
   }
 
-  /**
-   * Get the nav item key for a customizable nav slot (1=left, 2=right of camera, 3=rightmost).
-   * Defaults: slot 1 = workouts, slot 2 = food, slot 3 = profile.
-   */
   static async getNavSlot(slot: 1 | 2 | 3): Promise<NavItemKey> {
     const defaults: Record<1 | 2 | 3, NavItemKey> = {
       1: 'workouts',
@@ -1121,9 +841,6 @@ export class SettingsService {
     return value as NavItemKey;
   }
 
-  /**
-   * Upsert the nav item key for a customizable nav slot.
-   */
   static async setNavSlot(slot: 1 | 2 | 3, item: NavItemKey) {
     let type = NAV_SLOT_3_SETTING_TYPE;
     if (slot === 1) {
@@ -1135,10 +852,6 @@ export class SettingsService {
     await SettingsService.setStringSetting(type, item);
   }
 
-  /**
-   * Atomically swap two nav slots in a single database write to avoid intermediate
-   * states that would cause the nav bar to briefly show duplicate items.
-   */
   static async swapNavSlots(
     slotA: 1 | 2 | 3,
     itemA: NavItemKey,
@@ -1202,10 +915,6 @@ export class SettingsService {
     });
   }
 
-  /**
-   * One-time boot migration: if an API key is stored as plaintext (pre-encryption),
-   * re-save it encrypted. Already-encrypted values are left untouched.
-   */
   static async migrateApiKeysToEncrypted(): Promise<void> {
     await Promise.all([
       SettingsService.migrateApiKey(GOOGLE_GEMINI_API_KEY_SETTING_TYPE),
@@ -1223,18 +932,12 @@ export class SettingsService {
 
     const decrypted = await decryptDatabaseValue(raw);
     if (decrypted) {
-      // Non-empty decryption result → already encrypted, nothing to do.
       return;
     }
 
-    // Decryption returned empty → value is legacy plaintext → encrypt and re-save.
     await SettingsService.setEncryptedStringSetting(type, raw);
   }
 
-  /**
-   * Read an encrypted string setting and decrypt it.
-   * Falls back to the raw value for legacy plaintext entries already in the DB.
-   */
   private static async getEncryptedStringSetting(type: string): Promise<string> {
     const raw = await SettingsService.getStringSetting(type, '');
     if (!raw) {
@@ -1242,15 +945,9 @@ export class SettingsService {
     }
 
     const decrypted = await decryptDatabaseValue(raw);
-    // If AES decryption produced a non-empty result, it was an encrypted value.
-    // Otherwise fall back to the raw value (legacy plaintext stored before encryption was added).
     return decrypted || raw;
   }
 
-  /**
-   * Encrypt a string value and upsert it into the settings table.
-   * Stores an empty string when the value is empty.
-   */
   private static async setEncryptedStringSetting(type: string, value: string) {
     const encrypted = await encryptOptionalString(value);
     await SettingsService.setStringSetting(type, encrypted);
@@ -1260,10 +957,6 @@ export class SettingsService {
     await SettingsService.setBooleanSetting(USE_ON_DEVICE_AI_SETTING_TYPE, value);
   }
 
-  /**
-   * Switches on-device AI on with `engine`. Both rows commit in one write so a failure cannot leave
-   * on-device AI on with a stale engine.
-   */
   static async enableOnDeviceAi(engine: 'apple' | 'gguf'): Promise<void> {
     await SettingsService.setSettingValues([
       { type: USE_ON_DEVICE_AI_SETTING_TYPE, value: 'true' },
@@ -1283,9 +976,6 @@ export class SettingsService {
     return SettingsService.getBooleanSetting(USE_MUSCLOG_FREE_TIER_SETTING_TYPE, false);
   }
 
-  /**
-   * Helper method to upsert string settings
-   */
   private static async setStringSetting(type: string, value: string) {
     await SettingsService.setSettingValues([{ type, value }]);
   }

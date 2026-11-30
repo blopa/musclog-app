@@ -22,7 +22,6 @@ jest.mock('@/services/premium/premiumService', () => ({
   fetchPremiumConfig: jest.fn(),
 }));
 
-// The real service loads the native database; only the one read this module makes is needed.
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: { get: jest.fn() },
 }));
@@ -50,7 +49,6 @@ function setSize(width: number, height: number): void {
   );
 }
 
-// A mock encoder: the output length in characters falls as quality falls.
 function encoderAt(scale: number) {
   return async (_uri: string, _actions: unknown, options: { compress: number }) => ({
     uri: 'file:///out.jpg',
@@ -212,7 +210,6 @@ describe('prepareHostedImage with several photos', () => {
 
   it('gives each photo a share of the body, so five photos are squeezed harder than one', async () => {
     setSize(4000, 3000);
-    // Output is always 200 KB decoded: over the five-photo share (~97 KB), so every quality step runs.
     manipulate.mockImplementation(encoderAt(1_000_000));
 
     await prepareHostedImage('A'.repeat(4_000_000), 'image/jpeg', 1);
@@ -233,7 +230,6 @@ describe('prepareHostedImage with several photos', () => {
       },
     });
     setSize(1000, 800);
-    // 300 KB decoded fits a 4 MiB body shared by five, but not the default 512 KB one.
     const input = 'A'.repeat(400_000);
 
     await prepareHostedImage(input, 'image/jpeg', 5);

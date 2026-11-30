@@ -14,7 +14,6 @@ import {
   Wind,
 } from 'lucide-react-native';
 
-/** Lucide components for `FoodPortion.icon` string ids (seed + user portions). */
 const FOOD_PORTION_ICON_MAP: Record<string, LucideIcon> = {
   droplet: Droplet,
   scale: Scale,

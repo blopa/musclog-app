@@ -11,12 +11,6 @@ import {
   scrollLargestToEnd,
 } from '../inPage';
 
-/**
- * jsdom has no layout, so each element declares its box in `data-rect="x,y,w,h"` and these stubs
- * answer the geometry calls the collector makes. What is under test is the collector's own
- * logic: which nodes it records, how it nests them, what it clips and what it can reach.
- */
-
 function rectOf(element: Element) {
   const raw = element.getAttribute('data-rect');
   const [x, y, w, h] = raw ? raw.split(',').map(Number) : [0, 0, 0, 0];
@@ -42,7 +36,6 @@ beforeAll(() => {
     const parent =
       container.nodeType === Node.TEXT_NODE ? container.parentElement : (container as Element);
     const box = rectOf(parent ?? document.body);
-    // `data-lines="2"` stands for text the browser wrapped onto two lines.
     const rects =
       parent?.getAttribute('data-lines') === '2' ? [box, { ...box, top: box.top + 20 }] : [box];
     return rects as unknown as DOMRectList;
@@ -146,7 +139,6 @@ describe('collectLayoutSnapshot', () => {
     scroller('#s', 600, 200);
     const text = byLabel(collectLayoutSnapshot({ onlyNew: false }), 'Straddles the edge');
     expect(text?.lossRatio).toBe(0);
-    // It is still only half on screen right now.
     expect(text?.visible[0].h).toBe(20);
   });
 
@@ -206,7 +198,6 @@ describe('collectLayoutSnapshot', () => {
     );
     const snapshot = collectLayoutSnapshot({ onlyNew: false });
     expect(byLabel(snapshot, 'Barcode')?.rects).toEqual([{ x: 16, y: 0, w: 244, h: 48 }]);
-    // No padding: the whole box is where the text can be.
     expect(byLabel(snapshot, 'Plain')?.rects).toEqual([{ x: 0, y: 100, w: 300, h: 48 }]);
   });
 
@@ -277,7 +268,6 @@ describe('collectLayoutSnapshot', () => {
       (node) => node.kind === 'interactive'
     );
     expect(control?.coveredShare).toBe(1);
-    // The bar is absolute over the scroller, not fixed, yet the list scrolls under it.
     expect(control?.coveredByFixed).toBe(true);
     document.elementFromPoint = () => null;
   });
@@ -327,10 +317,6 @@ describe('collectLayoutSnapshot', () => {
 });
 
 describe('isolateTopLayer', () => {
-  /**
-   * The page, two closed modal hosts, an open sheet and a sub-sheet opened over it. A real host is
-   * 0 px wide and its `position: fixed` content carries the box, as the sub-sheet's does here.
-   */
   const STACKED = `
     <div class="shell"><div id="root"><p data-rect="0,0,100,20">Page</p></div></div>
     <div data-rect="0,0,360,780"></div>

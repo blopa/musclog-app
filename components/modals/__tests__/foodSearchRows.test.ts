@@ -90,7 +90,6 @@ describe('buildFoodSearchRows: search results', () => {
       'show-more-local',
       'show-more-openfood',
     ]);
-    // The inline row follows its own section, before the next divider.
     const showLocal = rows.findIndex((row) => row.key === 'show-more-local');
     expect(rows[showLocal + 1]).toMatchObject({ key: 'divider-openfood' });
   });
@@ -186,7 +185,6 @@ describe('buildFoodSearchRows: search results', () => {
       })
     );
     expect(kinds(rows)).toEqual(['header', 'meal']);
-    // A search filters the loaded meals client-side; it does not page.
     expect(endReached).toBeNull();
   });
 });

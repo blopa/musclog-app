@@ -46,9 +46,7 @@ export function BleWorkoutDataModal({ visible, onClose }: BleWorkoutDataModalPro
   const refresh = useCallback(async () => {
     setIsLoading(true);
     try {
-      await cleanupStaleBleWorkoutTrackingFiles().catch(() => {
-        // Silent best-effort cleanup.
-      });
+      await cleanupStaleBleWorkoutTrackingFiles().catch(() => {});
       const loaded = await loadAllBleWorkoutFiles();
       setFiles(loaded);
     } catch (err) {
@@ -158,9 +156,7 @@ export function BleWorkoutDataModal({ visible, onClose }: BleWorkoutDataModalPro
       });
     } finally {
       if (zipUri) {
-        await deleteBleWorkoutArchiveFile(zipUri).catch(() => {
-          // Best-effort cleanup only.
-        });
+        await deleteBleWorkoutArchiveFile(zipUri).catch(() => {});
       }
 
       setIsSharingAll(false);

@@ -23,7 +23,6 @@ describe('readOpticalStreamIdentity', () => {
   it('identifies a frame and holds the identity across seq', () => {
     const first = readOpticalStreamIdentity(frameText({ seq: 0 }));
     expect(first).not.toBeNull();
-    // `seq` is the one header field that varies inside a stream, so it must not be part of the key.
     expect(readOpticalStreamIdentity(frameText({ seq: 91 }))).toBe(first);
     expect(readOpticalStreamIdentity(frameText({ sessionId: 0x1111 }))).not.toBe(first);
   });
@@ -43,9 +42,6 @@ describe('OpticalFrameProbe', () => {
     const probe = new OpticalFrameProbe();
     expect(OPTICAL_PROBE_MIN_FRAMES).toBe(2);
 
-    // The first frame must already be reported as ours. If it fell through to the barcode lookup
-    // the camera would tear down for a "food not found" sheet and the second frame — the one that
-    // triggers the prompt — would never arrive.
     expect(probe.observe(frameText({ seq: 1 }))).toBe('frame');
     expect(probe.observe(frameText({ seq: 2 }))).toBe('detected');
   });
@@ -55,7 +51,6 @@ describe('OpticalFrameProbe', () => {
     probe.observe(frameText({ seq: 1 }));
     probe.observe(frameText({ seq: 2 }));
 
-    // MLKit fires 15–30×/s; re-announcing on every one of them would restart the prompt forever.
     expect(probe.observe(frameText({ seq: 3 }))).toBe('frame');
     expect(probe.observe(frameText({ seq: 4 }))).toBe('frame');
   });
@@ -66,11 +61,9 @@ describe('OpticalFrameProbe', () => {
     expect(probe.observe(frameText({ seq: 2 }))).toBe('detected');
 
     probe.dismiss();
-    // Still not a food barcode just because the user waved the prompt away.
     expect(probe.observe(frameText({ seq: 3 }))).toBe('frame');
     expect(probe.observe(frameText({ seq: 4 }))).toBe('frame');
 
-    // A restarted sender on a different payload is a new offer, not the dismissed one.
     probe.observe(frameText({ sessionId: 0x4321, seq: 1 }));
     expect(probe.observe(frameText({ sessionId: 0x4321, seq: 2 }))).toBe('detected');
   });

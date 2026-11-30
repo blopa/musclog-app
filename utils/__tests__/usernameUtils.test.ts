@@ -18,8 +18,6 @@ describe('usernameUtils', () => {
   });
 
   it('keeps the suffix inside 1000-9999 so it is always exactly 4 digits', () => {
-    // Math.floor(1000 + random * 9000) can never reach 10000, so the name is never
-    // 5 digits and never collides with a 3-digit shape.
     for (let i = 0; i < 500; i += 1) {
       const username = getDefaultUsernameForGender('other');
       const suffix = Number(username.slice(-4));
@@ -39,8 +37,6 @@ describe('usernameUtils', () => {
   });
 
   it('gives every gender the same neutral name pool', () => {
-    // The pools are intentionally identical today; a divergence should be a deliberate
-    // product decision, not an accident.
     for (const name of NAMES) {
       const index = NAMES.indexOf(name);
       jest

@@ -29,26 +29,20 @@ export function isHighProteinFood(protein: number, calories: number): boolean {
 }
 
 export function isHighFiberFood(totalCarbs: number, dietaryFiber: number, calories: number) {
-  // 1. Presence Check: Must contain at least *some* fiber.
-  // (This also prevents division by zero in the ratio check below).
   if (dietaryFiber <= 0) {
     return false;
   }
 
-  // 2. Caloric Cost Rule: Must provide at least 3 grams of fiber per 100 calories.
-  // We use a fallback for 0 calorie items to prevent division by zero.
   const fiberPer100Cals = calories > 0 ? (dietaryFiber / calories) * 100 : dietaryFiber * 100;
   if (fiberPer100Cals < 3) {
     return false;
   }
 
-  // 3. Carb Quality Rule: The ratio of total carbs to fiber must be 5:1 or better (lower).
   const carbToFiberRatio = totalCarbs / dietaryFiber;
   if (carbToFiberRatio > 5) {
     return false;
   }
 
-  // If it survives, it is genuinely high-fiber!
   return true;
 }
 

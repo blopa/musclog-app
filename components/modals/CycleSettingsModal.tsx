@@ -38,11 +38,9 @@ type CycleSettingsModalProps = {
   onClose: () => void;
 };
 
-/** One sub-surface at a time, rendered inside this modal and inside the lock gate. */
 type Sub =
   'context' | 'portability' | 'data' | 'summary' | 'fertility' | 'delete' | 'backups' | null;
 
-/** Usual-length edits save as they are made, after this pause (and at once on close). */
 const LENGTH_SAVE_DELAY_MS = 600;
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -54,12 +52,6 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-/**
- * Everything about the cycle that is a preference rather than a log entry: reminders, usual
- * lengths, what is shown (predictions, the optional fertility estimate), who can open it, and
- * getting data out or removing it for good. Every control saves when it changes; there is no
- * Save button that only some of them obey.
- */
 export function CycleSettingsModal({ visible, onClose }: CycleSettingsModalProps) {
   const { t } = useTranslation();
   const router = useRouter();
@@ -92,8 +84,6 @@ export function CycleSettingsModal({ visible, onClose }: CycleSettingsModalProps
     }
   };
 
-  // Steppers fire once per tap; one write per pause, not per tap. Flushed when the modal closes,
-  // so an edit followed straight away by closing is never lost.
   const pendingLengths = useRef<CycleConfigPatch | null>(null);
   const lengthTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const flushLengths = () => {
@@ -244,7 +234,6 @@ export function CycleSettingsModal({ visible, onClose }: CycleSettingsModalProps
 
               {cycle ? (
                 <Section title={t('cycle.settings.sectionUsual')}>
-                  {/* key forces remount on each open so the form starts from the saved values */}
                   <EditCycleSetupData
                     key={visible ? 'open' : 'closed'}
                     initialData={{

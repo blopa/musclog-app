@@ -42,7 +42,6 @@ export function GoalCreationMethodModal({
           {t('goalsManagement.goalCreationMethod.subtitle')}
         </Text>
 
-        {/* Guided option — recommended */}
         <GoalOptionItem
           icon={<ListChecks size={theme.iconSize.md} color={theme.colors.accent.primary} />}
           title={t('goalsManagement.goalCreationMethod.guidedTitle')}
@@ -51,7 +50,6 @@ export function GoalCreationMethodModal({
           isRecommended={true}
         />
 
-        {/* Auto-calculate option */}
         <GoalOptionItem
           icon={<Calculator size={theme.iconSize.md} color={theme.colors.text.secondary} />}
           title={t('goalsManagement.goalCreationMethod.autoCalculateTitle')}
@@ -59,7 +57,6 @@ export function GoalCreationMethodModal({
           onPress={onSelectAutoCalculate}
         />
 
-        {/* Manual option */}
         <GoalOptionItem
           icon={<PenLine size={theme.iconSize.md} color={theme.colors.text.secondary} />}
           title={t('goalsManagement.goalCreationMethod.manualTitle')}

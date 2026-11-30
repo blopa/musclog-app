@@ -10,7 +10,6 @@ import commonFoundationFoods from '@/data/common_foundation_foods.json';
 import usdaFoundationFoods from '@/data/usda_foundation_foods.json';
 import { AVAILABLE_LANGUAGES, FOUNDATION_FOOD_COPIES_BY_LOCALE } from '@/lang/lang';
 
-// Entry used throughout: lettuce mix, same row in both seed files and every copy file.
 const LETTUCE_ID = '1703909';
 const LETTUCE_EN_NAME = 'Spring Mix a Medley of Baby Lettuces & Greens';
 const LETTUCE_EN_DESCRIPTION = 'Lettuce, leaf, green, raw';
@@ -77,12 +76,9 @@ describe('foundation food copies', () => {
 
   it('applies every override in scripts/foundation-food-translation-overrides.json', () => {
     if (!fs.existsSync(OVERRIDES_PATH)) {
-      // The overrides file is optional until a translation fix is needed.
       return;
     }
 
-    // Shape: { "<language>": { "<externalId>": { "name"?: string, "description"?: string } } }, where
-    // <language> is the bare language code ("de") of a copy locale ("de-DE").
     const overrides = JSON.parse(fs.readFileSync(OVERRIDES_PATH, 'utf8')) as Record<
       string,
       Record<string, { name?: string; description?: string }>

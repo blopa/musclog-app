@@ -61,7 +61,6 @@ export function ChatMealCard({ meals, onViewDetails }: ChatMealCardProps) {
         minWidth: theme.size['240'],
       }}
     >
-      {/* Summary header */}
       <View className="flex-row items-baseline justify-between px-4 pb-2 pt-4">
         <Text className="text-xs font-semibold" style={{ color: theme.colors.text.tertiary }}>
           {t('meals.chatMealCard.mealCount', { count: meals.length })}
@@ -82,16 +81,13 @@ export function ChatMealCard({ meals, onViewDetails }: ChatMealCardProps) {
         </View>
       </View>
 
-      {/* Per-meal rows */}
       {meals.map((meal, index) => (
         <View key={index}>
-          {/* Divider */}
           <View
             style={{ height: theme.borderWidth.thin, backgroundColor: theme.colors.border.light }}
           />
 
           <View className="px-4 py-3">
-            {/* Meal type label + calories */}
             <View className="mb-2 flex-row items-baseline justify-between">
               <Text className="text-xs font-semibold" style={{ color: theme.colors.text.tertiary }}>
                 {getMealLabel(meal.mealType)}
@@ -108,7 +104,6 @@ export function ChatMealCard({ meals, onViewDetails }: ChatMealCardProps) {
               </Text>
             </View>
 
-            {/* Macros row */}
             <View
               className="mb-3 flex-row items-center justify-between rounded-control p-2"
               style={{ backgroundColor: theme.colors.background.primary }}
@@ -178,7 +173,6 @@ export function ChatMealCard({ meals, onViewDetails }: ChatMealCardProps) {
               </View>
             </View>
 
-            {/* CTA button */}
             {meal.wasTracked ? (
               <View
                 className="flex-row items-center justify-center gap-1.5 rounded-control py-1.5"

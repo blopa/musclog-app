@@ -1,8 +1,3 @@
-/**
- * Which saved workout a sentence names. It never guesses: every word of the name must have been
- * said, and at least one of them must be more than a word of asking ("workout", "day"). The names
- * stay on the phone; no model sees them. Pure: no React Native, no database.
- */
 import { normalizeExerciseText, stemToken, tokenizeExerciseText } from '@/utils/exerciseSearch';
 import { numberWordValue, toAsciiDigits } from '@/utils/voiceCommand/spokenNumbers';
 import { GENERIC_WORKOUT_WORDS } from '@/utils/voiceCommand/workoutWords';
@@ -10,11 +5,9 @@ import { GENERIC_WORKOUT_WORDS } from '@/utils/voiceCommand/workoutWords';
 export type MatchableWorkout = {
   templateId: string;
   name: string;
-  /** The plans it belongs to: a plan's name may be said with the workout's. */
   plans: readonly { planId: string; planName: string }[];
 };
 
-/** A workout to show or open, with the plan it was meant through. */
 export type WorkoutChoice = {
   templateId: string;
   name: string;
@@ -22,12 +15,10 @@ export type WorkoutChoice = {
   planName?: string;
 };
 
-/** Whether the sentence asks for a workout without a word that could name one. */
 export function namesNoWorkout(transcript: string): boolean {
   return tokenizeExerciseText(transcript).every((word) => GENERIC_WORKOUT_WORDS.has(word));
 }
 
-/** A workout nobody named a plan of: it carries its plan only when it has exactly one. */
 export function toWorkoutChoice({ templateId, name, plans }: MatchableWorkout): WorkoutChoice {
   return plans.length === 1 ? { templateId, name, ...plans[0] } : { templateId, name };
 }
@@ -40,7 +31,6 @@ function longest(matches: Match[]): Match[] {
   return matches.filter((match) => match.length === length);
 }
 
-/** How the sentence names this workout: through its plans where one was said, else by its name. */
 function workoutTokens(text: string): string[] {
   return normalizeExerciseText(toAsciiDigits(text)).split(' ').filter(Boolean);
 }
@@ -88,10 +78,6 @@ function matchesOf(workout: MatchableWorkout, said: readonly string[]): Match[] 
   return throughPlans.length > 0 ? longest(throughPlans) : match(name, toWorkoutChoice(workout));
 }
 
-/**
- * The workouts the sentence names, keeping only those with the longest names ("Push day" over
- * "Push"). More than one means it cannot be told which was meant.
- */
 export function matchWorkoutsBySpeech(
   workouts: readonly MatchableWorkout[],
   transcript: string

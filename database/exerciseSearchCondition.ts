@@ -9,14 +9,6 @@ import { exerciseSearchTerms, normalizeExerciseText } from '@/utils/exerciseSear
 // make a Cyrillic query match any string of the same length.
 const containsWord = (word: string) => Q.where('search_text', Q.like(`%${word}%`));
 
-/**
- * The `exercises` condition for a search box, or `null` when the text has no searchable words.
- *
- * A row matches when every query word is found in its precomputed `search_text`; an abbreviation
- * word matches any of its expansions (see `EXERCISE_ABBREVIATIONS`). Rows the boot backfill has not
- * reached yet have no `search_text`, so they are matched by `name` instead — a plain substring
- * match, exactly what search did before this column existed.
- */
 export function exerciseSearchCondition(searchTerm: string): Where | null {
   const terms = exerciseSearchTerms(searchTerm);
   if (terms.length === 0) {

@@ -90,7 +90,6 @@ function headersOf(init: unknown): Record<string, string> {
   return out;
 }
 
-/** Scripted HTTP: each request takes the next reply; `ok` once the script is used up. */
 function installFetch(replies: Reply[]) {
   const seen: { headers: Record<string, string> }[] = [];
   const fetchMock = jest.fn(async (_input: unknown, init?: RequestInit) => {
@@ -124,7 +123,6 @@ function installFetch(replies: Reply[]) {
   return { seen, fetchMock };
 }
 
-/** Runs a call while advancing fake time, so backoff delays and timeouts resolve. */
 async function settle<T>(promise: Promise<T>): Promise<T> {
   let done = false;
   const tracked = promise.finally(() => {
@@ -289,8 +287,6 @@ describe('hosted idempotency', () => {
     const start = source.indexOf('function buildOpenAIClient');
     const end = source.indexOf('\n}\n', start);
     const body = source.slice(start, end);
-    // The client sets no default headers at all: the key travels per call, through the options
-    // `withLlmRetry` hands the request.
     expect(body).not.toMatch(/defaultHeaders/);
     expect(body).not.toMatch(/Idempotency-Key/i);
     expect(body).not.toMatch(/idempotencyKey/);

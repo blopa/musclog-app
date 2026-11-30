@@ -29,7 +29,6 @@ import { THEME_DEFINITIONS } from '@/theme.registry';
 import { setMirroredThemePreference } from '@/utils/themeMirror';
 
 const THEME_OPTIONS = ['system', ...THEME_IDS] as const satisfies readonly ThemeOption[];
-// The native names are by design untranslated: each language is named in itself.
 const LANGUAGE_LABELS: Record<string, { badge: string; label: string }> = {
   en: { badge: 'EN', label: 'English' },
   es: { badge: 'ES', label: 'Español' },
@@ -94,7 +93,6 @@ export function WebsitePreferences() {
   const [activeTab, setActiveTab] = useState<'language' | 'theme'>('language');
   const [isOpen, setIsOpen] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0 });
-  // A counter, not a flag: choosing another language again restarts the notice's timer.
   const [noticeId, setNoticeId] = useState<number | null>(null);
   const dismissNotice = useCallback(() => setNoticeId(null), []);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -158,13 +156,9 @@ export function WebsitePreferences() {
     };
   }, [isOpen, activeTab]);
 
-  // The panel only exists after a click, so the address can be read straight from the window.
   const page = isOpen ? parsePublicPath(window.location.pathname) : null;
   const logicalTarget = page ? `${page.path}${window.location.search}${window.location.hash}` : '/';
-  // A page with a translated URL is switched by navigating; the blog and unprefixed pages
-  // (`/open`) have no other language, so the chrome changes in place.
   const navigates = page !== null && page.locale !== null && localeScopeOf(page.path) === 'all';
-  // The blog's posts stay English, so after an in-place switch the visitor is told so.
   const englishOnly = page !== null && localeScopeOf(page.path) === 'en';
   const currentLocale = page?.locale && navigates ? page.locale : i18nLocale;
 
@@ -302,7 +296,6 @@ export function WebsitePreferences() {
                                         error
                                       )
                                     );
-                                  // Choosing a language is done, as it is when the page navigates.
                                   setIsOpen(false);
                                   triggerRef.current?.focus();
                                   setNoticeId((current) =>
@@ -353,7 +346,6 @@ export function WebsitePreferences() {
                         label={t(`settings.theme.options.${option}.label`)}
                         selected={themePreference === option}
                         onSelect={() => {
-                          // The public site observes the mirror before the app settings database.
                           setMirroredThemePreference(option);
                           SettingsService.setTheme(option).catch((error) =>
                             console.warn('[WebsitePreferences] Failed to save theme:', error)

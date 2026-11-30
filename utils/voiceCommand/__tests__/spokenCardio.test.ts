@@ -1,6 +1,5 @@
 import { readSpokenActivity, readSpokenCardio } from '@/utils/voiceCommand/spokenCardio';
 
-/** One real sentence per shape, in each bundled language. */
 const SENTENCES = [
   {
     language: 'en',

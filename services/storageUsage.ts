@@ -22,7 +22,6 @@ import {
 export type StorageCategorySize = { id: StorageCategoryId; bytes: number };
 export type StorageReport = { categories: StorageCategorySize[]; totalBytes: number };
 
-/** Photos the person took of foods, meals and custom exercises: theirs, never offered for clearing. */
 const USER_PHOTO_DIRECTORIES = ['foods', 'meals', 'exercises', 'food_images'] as const;
 const EXERCISE_IMAGE_CACHE_DIRECTORY = 'exercise-images';
 const SENSOR_RECORDING_DIRECTORY = 'ble-workout-data';
@@ -53,7 +52,6 @@ async function infoOf(
   }
 }
 
-/** Total bytes of a file, or of every file below a directory. Unreadable entries count as 0. */
 async function sizeOf(uri: string): Promise<number> {
   const info = await infoOf(uri);
   if (!info.exists) {
@@ -98,7 +96,6 @@ async function readCacheEntries(): Promise<CacheEntry[]> {
         return null;
       }
 
-      // A directory's own `size` is not its contents; only measure the ones we may delete.
       const bytes = info.isDirectory
         ? TEMPORARY_CACHE_DIRECTORIES.has(name)
           ? await sizeOf(uri)
@@ -112,7 +109,6 @@ async function readCacheEntries(): Promise<CacheEntry[]> {
   return entries.filter((entry): entry is CacheEntry => entry !== null);
 }
 
-/** The safety backups (and their sidecars) registered in the backup index: never temporary. */
 async function protectedBackupUris(): Promise<Set<string>> {
   const backups = await getStoredBackups();
   const uris = new Set<string>();
@@ -146,7 +142,6 @@ async function databaseBytes(): Promise<number> {
   return sizes.reduce((sum, size) => sum + size, 0);
 }
 
-/** Measures every category; null where the platform has no file system access (web). */
 export async function measureStorage(): Promise<StorageReport | null> {
   if (!isStorageUsageSupported() || !documentDirectory) {
     return null;
@@ -165,7 +160,6 @@ export async function measureStorage(): Promise<StorageReport | null> {
       protectedBackupUris(),
     ]);
 
-  // By URI, wherever they sit: new ones are in the documents directory, older ones in the cache.
   const recoveryPoints = (await Promise.all([...protectedUris].map(sizeOf))).reduce(
     (sum, size) => sum + size,
     0
@@ -194,7 +188,6 @@ async function deleteAll(uris: string[]): Promise<void> {
   await Promise.all(uris.map((uri) => deleteAsync(uri, { idempotent: true })));
 }
 
-/** Deletes the downloaded exercise pictures; they download again the next time one is shown. */
 async function clearExerciseImages(): Promise<number> {
   if (!documentDirectory) {
     return 0;
@@ -207,7 +200,6 @@ async function clearExerciseImages(): Promise<number> {
   return before;
 }
 
-/** Deletes the downloaded on-device AI model (unloading it first); AI settings downloads it again. */
 async function clearLocalAiModels(): Promise<number> {
   const root = getLocalModelRoot();
   const before = root ? await sizeOf(root) : 0;
@@ -216,10 +208,6 @@ async function clearLocalAiModels(): Promise<number> {
   return before;
 }
 
-/**
- * Deletes leftover export, share and photo-editing files older than an hour. Registered safety
- * backups, the live sensor recording and every library-owned cache directory are left alone.
- */
 async function clearTemporaryFiles(): Promise<number> {
   const [entries, protectedUris] = await Promise.all([readCacheEntries(), protectedBackupUris()]);
   const { remove } = planTemporaryCleanup(entries, protectedUris, Date.now());
@@ -228,7 +216,6 @@ async function clearTemporaryFiles(): Promise<number> {
   return remove.reduce((sum, entry) => sum + entry.bytes, 0);
 }
 
-/** Clears one category and returns the bytes it freed. Throws if the platform has no storage. */
 export async function clearStorageCategory(id: ClearableStorageCategoryId): Promise<number> {
   if (!isStorageUsageSupported()) {
     throw new Error('Storage cleanup is not available on this platform');

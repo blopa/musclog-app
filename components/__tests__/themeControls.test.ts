@@ -3,19 +3,12 @@ import { join } from 'path';
 
 const root = join(__dirname, '..', '..');
 
-/**
- * Source with comments stripped. Like `statStrip.test.ts`, these assertions are about what the
- * components render, and the repo has no component-rendering harness, so they read the source; the
- * comments name the very patterns the rules forbid, so matching on code only keeps a failure
- * meaning what it says.
- */
 function code(path: string): string {
   return readFileSync(join(root, path), 'utf8')
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/(^|[^:])\/\/.*$/gm, '$1');
 }
 
-/** The props of the first `<Tag` element in `source`, up to its closing `>` or `/>`. */
 function elementProps(source: string, tag: string): string {
   const start = source.indexOf(`<${tag}`);
   expect(start).toBeGreaterThanOrEqual(0);
@@ -43,16 +36,11 @@ describe('NumericTextField', () => {
   });
 
   it('outlines its surface instead of relying on a fill that can match the sheet', () => {
-    // The set-details sheet is painted `cardElevated`, which was also the field's only surface,
-    // so its effort inputs had no visible edge. A surfaced field is outlined like `TextInput`,
-    // the outline turns accent while focused, and a `field` uses `TextInput`'s `card` fill.
     expect(source).toMatch(/surface \? theme\.colors\.background\.ink10/);
     expect(source).toMatch(
       /focused && surface\)\s*\{\s*borderColor = theme\.colors\.accent\.primary/
     );
     expect(source).toMatch(/size === 'field' \? theme\.colors\.background\.card :/);
-    // A hairline outline like every input; the bottom edge is the heavier one, constant so that
-    // marking a field (the accent underline) never shifts it.
     expect(source).toMatch(/borderWidth: theme\.borderWidth\.thin,/);
     expect(source).toMatch(/borderBottomWidth: theme\.borderWidth\.medium,/);
   });
@@ -62,8 +50,6 @@ describe('ListRow', () => {
   const source = code('components/theme/ListRow.tsx');
 
   it('shows a value next to the chevron rather than in its place', () => {
-    // `trailing` replaces the chevron; the effort row passed its value there and lost the only cue
-    // that it opens a sheet. `value` renders before whatever trailing cue the row keeps.
     const valueAt = source.indexOf('{value ? (');
     const trailingAt = source.indexOf('{trailing === undefined ? defaultTrailing : trailing}');
     expect(valueAt).toBeGreaterThanOrEqual(0);
@@ -73,16 +59,11 @@ describe('ListRow', () => {
   it.each(['components/workout/session/GuidedExerciseView.tsx'])(
     '%s keeps the chevron on rows that show a value',
     (path) => {
-      // A text value handed to `trailing` is the pattern that hid the "Effort and details" tap cue.
       expect(code(path)).not.toMatch(/trailing=\{\s*<Text/);
     }
   );
 });
 
-/**
- * Screens whose controls were hand-rolled `Pressable`s and raw `TextInput`s, now built from the
- * theme components. A new control in one of them belongs in `components/theme/` too.
- */
 const THEMED_FILES = [
   'app/app/(tabs)/weekly-review.tsx',
   'app/app/test/progression-flow.tsx',
@@ -105,7 +86,6 @@ const THEMED_FILES = [
   'components/workout/session/SetDetailsSheet.tsx',
 ];
 
-/** React Native's own `TextInput`, as opposed to the theme's. */
 const RAW_TEXT_INPUT = /import\s*\{[^}]*\bTextInput\b[^}]*\}\s*from\s*'react-native'/;
 
 describe('theme controls', () => {
@@ -119,8 +99,6 @@ describe('theme controls', () => {
   });
 
   it('marks the selected segment with the accent in every full-width variant', () => {
-    // `elevated` and `outline` drew the selected segment as `bg-card` on the `bg-cardElevated`
-    // track, which was barely distinguishable from the unselected options.
     const source = code('components/theme/SegmentedControl.tsx');
     expect(source).toMatch(
       /\{isSelected \? \(\s*<View\s+style=\{\{[^}]*backgroundColor: theme.colors.accent.primary/
@@ -136,15 +114,12 @@ describe('theme controls', () => {
     'components/modals/CreateWorkoutModal.tsx',
     'components/modals/PastWorkoutsHistoryFilterMenu.tsx',
   ])('%s inks its segment icons for the accent fill', (path) => {
-    // A static accent or primary-ink icon vanishes on the selected segment's accent fill.
     const source = code(path);
     expect(source).toMatch(/icon: \(selected: boolean\) =>/);
     expect(source).toContain('selected ? theme.colors.text.onAccent : theme.colors.text.secondary');
   });
 
   it('announces every segment as a radio, whatever the variant', () => {
-    // The pill was a radiogroup while the full-width variants were buttons, so the same control
-    // read as two different things to a screen reader.
     const source = code('components/theme/SegmentedControl.tsx');
     expect(source.match(/accessibilityRole="radiogroup"/g)).toHaveLength(2);
     expect(source.match(/accessibilityRole="radio"/g)).toHaveLength(2);
@@ -153,9 +128,6 @@ describe('theme controls', () => {
   });
 
   it('uses the full-width pill for every setting value in the notification settings', () => {
-    // A form of settings mixed four pills with one full-width elevated control, which looks like
-    // a view switcher and made the same kind of choice look like two; and pills that hugged their
-    // options left a ragged edge beside the full-width cards (see docs/DESIGN.md → Buttons).
     const source = code('components/modals/NotificationsSettingsModal.tsx');
     const controls = source.split('<SegmentedControl').slice(1);
     expect(controls.length).toBeGreaterThan(0);
@@ -173,8 +145,6 @@ describe('theme controls', () => {
   });
 
   it('lets a full-width pill size to its labels and wrap when they cannot share the track', () => {
-    // Even thirds broke "Estructurado" mid-word at large text; the even split now holds only while
-    // every label's longest word fits its share (`labelsFitEvenly`), and the track wraps.
     const source = code('components/theme/SegmentedControl.tsx');
     expect(source).toContain("'flex-auto justify-center'");
     expect(source).toMatch(/flex-row flex-wrap gap-1 rounded-control bg-bg-tint p-1/);

@@ -165,7 +165,6 @@ export default function ProfileScreen() {
     void syncInBackground();
   }, [syncInBackground]);
 
-  // Transform metrics and user data into stats array format
   const stats: {
     id: string;
     titleKey: string;
@@ -186,7 +185,6 @@ export default function ProfileScreen() {
     iconColor: string;
   }[] = [];
 
-  // Weight stat
   if (metrics?.weight !== undefined) {
     const weightGoal = dbUser?.weightGoal ?? 'maintain';
     const isGainPhase = weightGoal === 'gain';
@@ -202,7 +200,6 @@ export default function ProfileScreen() {
     });
   }
 
-  // Height stat
   if (metrics?.height !== undefined) {
     stats.push({
       id: 'height',
@@ -215,7 +212,6 @@ export default function ProfileScreen() {
     });
   }
 
-  // Body fat stat
   if (metrics?.bodyFat !== undefined) {
     const weightGoal = dbUser?.weightGoal ?? 'maintain';
     const isGainPhase = weightGoal === 'gain';
@@ -231,9 +227,7 @@ export default function ProfileScreen() {
     });
   }
 
-  // BMI stat
   if (metrics?.weight !== undefined && metrics?.height !== undefined) {
-    // Calculate BMI and get status using helper function
     const bmiResult = calculateBMIWithStatus(
       metrics.weight,
       metrics.height,
@@ -253,7 +247,6 @@ export default function ProfileScreen() {
     });
   }
 
-  // Age stat, only for a person who gave a birthday
   if (dbUser && asBirthday(dbUser.dateOfBirth) !== null) {
     stats.push({
       id: 'age',
@@ -264,7 +257,6 @@ export default function ProfileScreen() {
     });
   }
 
-  // Gender stat (from user)
   if (dbUser) {
     const genderKey = getGenderKey(dbUser.gender);
 
@@ -305,7 +297,6 @@ export default function ProfileScreen() {
         hasPausedCycle: pausedCycle != null,
       });
       if (trackingAction === 'pause') {
-        // Pausing keeps every record; turning it back on resumes the same history.
         await deactivateTracking();
       } else if (trackingAction === 'resume') {
         await resumeTracking();
@@ -347,14 +338,12 @@ export default function ProfileScreen() {
         }
       />
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-        {/* Syncing Indicator */}
         {isSyncing ? (
           <View className="px-4 pt-6">
             <ProgressIndicator message={t('profile.syncing.healthKit')} />
           </View>
         ) : null}
 
-        {/* User Profile Section */}
         <View className="mb-6 mt-5 items-center">
           {isLoadingUser ? (
             <View className="items-center gap-3">
@@ -423,7 +412,6 @@ export default function ProfileScreen() {
           )}
         </View>
 
-        {/* Current Stats Section */}
         <View className="mb-6 px-4">
           <View className="flex-row items-center justify-between">
             <Text className="text-lg font-semibold text-text-primary">
@@ -467,7 +455,6 @@ export default function ProfileScreen() {
           </View>
         </View>
 
-        {/* Weight Prediction Card */}
         {showWeightPrediction &&
         weightPrediction.shouldShow &&
         weightPrediction.predictedWeightKg !== null ? (
@@ -499,7 +486,6 @@ export default function ProfileScreen() {
           </View>
         ) : null}
 
-        {/* Management Section */}
         <View className="mb-6 px-4">
           <Text className="mb-2 text-lg font-semibold text-text-primary">
             {t('profile.management')}
@@ -517,7 +503,6 @@ export default function ProfileScreen() {
                   } else if (item.id === 'fitness') {
                     setIsEditFitnessVisible(true);
                   } else if (item.id === 'ai') {
-                    // Not gated on a configured AI: the ChatGPT/Claude route needs none.
                     router.navigate(aiSetupRoute('setup', 'profile') as never);
                   } else if (item.id === 'preferences') {
                     router.navigate('/app/settings');
@@ -528,7 +513,6 @@ export default function ProfileScreen() {
           </ListGroup>
         </View>
 
-        {/* Bottom spacing for navigation */}
         <View className="h-24" />
       </ScrollView>
 
@@ -566,7 +550,6 @@ export default function ProfileScreen() {
         initialData={
           dbUser && metrics
             ? {
-                // ISO, the one shape the form and the save both read in every language.
                 dob:
                   asBirthday(dbUser.dateOfBirth) !== null
                     ? formatLocalCalendarDayIso(new Date(dbUser.dateOfBirth as number))

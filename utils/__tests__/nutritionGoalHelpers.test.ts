@@ -8,8 +8,6 @@ describe('normalizeNutritionGoalTargetWeight', () => {
     expect(normalizeNutritionGoalTargetWeight(82.5)).toBe(82.5);
   });
 
-  // 0 is what an empty numeric input parses to; treating it as "no target" is what stops a
-  // dynamic goal from projecting towards a 0 kg bodyweight.
   it.each([
     ['zero', 0],
     ['a negative weight', -5],
@@ -31,7 +29,6 @@ describe('isDynamicNutritionGoalValid', () => {
     expect(isDynamicNutritionGoalValid(undefined)).toBe(true);
   });
 
-  // A static goal has fixed macros, so target weight/date are irrelevant and must not block save.
   it('treats a non-dynamic goal as valid even with no target weight or date', () => {
     expect(isDynamicNutritionGoalValid({ isDynamic: false })).toBe(true);
     expect(isDynamicNutritionGoalValid({})).toBe(true);
@@ -46,8 +43,6 @@ describe('isDynamicNutritionGoalValid', () => {
     ).toBe(true);
   });
 
-  // A dynamic goal interpolates macros between today and the target, so it is unsatisfiable
-  // without both endpoints — the modal's save button is gated on exactly this.
   it.each([
     ['no target date', { isDynamic: true, targetWeight: 80, targetDate: null }],
     ['no target weight', { isDynamic: true, targetWeight: null, targetDate: 1_700_000_000 }],
@@ -58,7 +53,6 @@ describe('isDynamicNutritionGoalValid', () => {
     expect(isDynamicNutritionGoalValid(goal)).toBe(false);
   });
 
-  // A target date of 0 is a real epoch value, not "unset" — the guard is `!= null`, so it passes.
   it('accepts a dynamic goal whose target date is epoch 0', () => {
     expect(isDynamicNutritionGoalValid({ isDynamic: true, targetWeight: 80, targetDate: 0 })).toBe(
       true

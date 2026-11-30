@@ -11,12 +11,6 @@ import { COMEBACK_OFFER_MIN_GAP_DAYS, COMEBACK_STALL_DAYS } from '@/utils/comeba
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/**
- * A comeback from offer to graduation. The demo has activity up to today, so the clock moves on
- * past the lapse threshold and Home offers a comeback; its setup is walked step by step and
- * finished, then the running plan, its tailor and edit questionnaires, a stall and graduation are
- * each reached by moving the clock again. Nothing is written to fake a state.
- */
 export const comebackFlow: FlowRunner = async (ctx) => {
   const { page } = ctx;
   const start = Date.now() + (COMEBACK_OFFER_MIN_GAP_DAYS + 2) * DAY_MS;
@@ -60,19 +54,12 @@ export const comebackFlow: FlowRunner = async (ctx) => {
   await ctx.screen('comeback (graduated)');
 };
 
-/** Opens `url` with the page's clock fixed at `at`, as if the person came back that day. */
 async function atTime(ctx: FlowContext, at: number, url: string): Promise<void> {
   await ctx.page.clock.setFixedTime(new Date(at));
   await ctx.page.goto(url, { timeout: 60000 });
   await ctx.settle(1500);
 }
 
-/**
- * Measures each step of the comeback questionnaire, moving on with its own Next (the default
- * answers are valid on every step). The last step's button no longer says Next: it starts or saves
- * the plan. With `finish: false` the questionnaire is closed there instead, leaving the running
- * plan as it was.
- */
 async function walkSetup(
   ctx: FlowContext,
   step: string,

@@ -1,4 +1,3 @@
-// Harness-only RevenueCat reads (the Premium identity harness screen). Not used by the feature.
 import { purchasesSdk, requireConfigured } from '@/services/premium/revenueCat';
 import { summarizeCustomerInfo, toJsonSafe } from '@/utils/premium/harnessResult';
 

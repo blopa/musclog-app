@@ -36,7 +36,6 @@ export default function WarmUpCalculatorToolPage() {
 
   const validation = validateWorkingWeight(working, units);
   const problem = validation.ok ? null : validation.problem;
-  // A barbell needs a readable gym; the other equipment uses a standard one.
   const gym = isBarbell ? gymState.gym : null;
   const plan =
     validation.ok && (!isBarbell || gym)

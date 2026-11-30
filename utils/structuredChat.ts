@@ -16,29 +16,16 @@ import { contextCharsFor } from '@/utils/providerPolicy';
 import type { StructuredDialect } from '@/utils/structuredDialect';
 
 export type StructuredTurnRequest = {
-  /** Names the call in debug dumps and retry logs. */
   operation: string;
   systemPrompt: string;
-  /** The conversation so far, without the message being sent. */
   history: ChatHistoryEntry[];
   userMessage: string;
-  /** Each provider takes the schema in a slightly different dialect. */
   buildSchema: (dialect: StructuredDialect) => object;
   schemaName: string;
 };
 
-/** A person's chat message is capped, not rewritten: nothing here executes what the model returns. */
 const STRUCTURED_TURN_MAX_USER_CHARS = 2000;
 
-/**
- * One turn of a multi-turn conversation whose reply must match a JSON schema. Unlike
- * `generateStructured` it keeps history, and it throws typed errors (bad key, timeout, cancel,
- * exhausted credits, dropped connection) instead of returning null, so the caller can offer the
- * right next step. A reply that is not valid JSON comes back as `malformed` rather than an error.
- *
- * The message is trusted no more than any other user text: it is length-capped, and the caller
- * validates what comes back before using any of it.
- */
 export async function sendStructuredChatTurn(
   config: CoachAIConfig,
   request: StructuredTurnRequest

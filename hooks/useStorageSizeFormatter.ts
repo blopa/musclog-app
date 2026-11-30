@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { formatStorageSize, type StorageUnitKey } from '@/utils/storageUsage';
 
-/** "219 MB", "1.4 GB": the Storage screen's size format, with each language's own unit labels. */
 export function useStorageSizeFormatter(): (bytes: number) => string {
   const { t } = useTranslation();
   const { locale } = useFormatAppNumber();

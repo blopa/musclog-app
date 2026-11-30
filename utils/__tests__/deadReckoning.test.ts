@@ -1,14 +1,10 @@
 import { computePosition, type DeadReckoningSample } from '@/utils/deadReckoning';
 
-const SAMPLE_MS = 10; // 100 Hz
+const SAMPLE_MS = 10;
 
-// Tiny deterministic sensor jitter. Real IMU data always carries noise; perfectly
-// clean synthetic input (e.g. accel exactly [0,0,1]) hits the Madgwick gradient's
-// zero fixed point and produces NaN, which never happens with real recordings.
 const aJitter = (i: number, axis: number) => 0.0015 * Math.sin(i * 0.7 + axis * 2.1);
 const gJitter = (i: number, axis: number) => 0.05 * Math.sin(i * 0.9 + axis * 1.3);
 
-/** A still, level sensor: gravity on +Z, no rotation (with realistic jitter). */
 function buildStationaryLevel(n: number): DeadReckoningSample[] {
   return Array.from({ length: n }, (_, i) => ({
     accel: { x: aJitter(i, 0), y: aJitter(i, 1), z: 1 + aJitter(i, 2) },
@@ -17,7 +13,6 @@ function buildStationaryLevel(n: number): DeadReckoningSample[] {
   }));
 }
 
-/** A still sensor tilted 90° so gravity reads on the sensor's +X axis. */
 function buildStationaryTilted(n: number): DeadReckoningSample[] {
   return Array.from({ length: n }, (_, i) => ({
     accel: { x: 1 + aJitter(i, 0), y: aJitter(i, 1), z: aJitter(i, 2) },
@@ -26,7 +21,6 @@ function buildStationaryTilted(n: number): DeadReckoningSample[] {
   }));
 }
 
-/** Rest → vertical acceleration bump (changes |accel| → non-stationary) → rest. */
 function buildMotion(): DeadReckoningSample[] {
   return Array.from({ length: 120 }, (_, i) => {
     if (i < 30 || i >= 90) {
@@ -61,7 +55,6 @@ describe('computePosition', () => {
     });
 
     it('derives the sample rate from the timestamps', () => {
-      // 99 intervals across 0.99 s → 100 Hz
       expect(computePosition(buildStationaryLevel(100)).srHz).toBeCloseTo(100, 5);
     });
 
@@ -125,9 +118,9 @@ describe('computePosition', () => {
 
     it('distinguishes rest from a motion burst', () => {
       const r = computePosition(buildMotion());
-      expect(r.stationary[10]).toBe(true); // initial rest
-      expect(r.stationary[60]).toBe(false); // acceleration bump
-      expect(r.stationary[110]).toBe(true); // final rest
+      expect(r.stationary[10]).toBe(true);
+      expect(r.stationary[60]).toBe(false);
+      expect(r.stationary[110]).toBe(true);
     });
   });
 
@@ -136,7 +129,6 @@ describe('computePosition', () => {
       const r = computePosition(buildStationaryTilted(100));
       expect(r.accelMagG[0]).toBeCloseTo(1, 3);
       expect(allFinite(r.px) && allFinite(r.py) && allFinite(r.pz)).toBe(true);
-      // A still (if tilted) sensor must not accumulate displacement.
       for (const v of [...r.px, ...r.py, ...r.pz]) {
         expect(v).toBeCloseTo(0, 6);
       }

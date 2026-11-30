@@ -50,7 +50,6 @@ describe('getXAxisLabels', () => {
   });
 
   it('keeps the gaps between subsampled labels even', () => {
-    // Seven points used to print indices 0, 1, 2, 4, 5, 6: one gap twice the others.
     const labels = getXAxisLabels(Array.from({ length: 7 }, (_, i) => ({ x: i })));
     const gaps = labels.slice(1).map((l, i) => l.positionPercent - labels[i].positionPercent);
     expect(labels[0].positionPercent).toBe(0);
@@ -123,15 +122,12 @@ describe('getPaddedYDomain', () => {
 
 describe('maxXLabelsForWidth', () => {
   it('keeps the full cap on a large phone and wider', () => {
-    // The plot loses about 150px to the page, the card and two y axes, so six 44px slots need a
-    // window of about 370px; the narrowest phones print five.
     expect(maxXLabelsForWidth(390)).toBe(MAX_X_LABELS);
     expect(maxXLabelsForWidth(1280)).toBe(MAX_X_LABELS);
     expect(maxXLabelsForWidth(344)).toBe(MAX_X_LABELS - 1);
   });
 
   it('prints fewer labels as the layout narrows, never fewer than the two ends', () => {
-    // A 344px phone at 1.3x text lays out in 264px.
     expect(maxXLabelsForWidth(264)).toBeLessThan(MAX_X_LABELS);
     expect(maxXLabelsForWidth(264)).toBeGreaterThanOrEqual(2);
     expect(maxXLabelsForWidth(100)).toBe(2);
@@ -182,10 +178,6 @@ describe('getXAxisLabelEdgeMargin', () => {
   });
 
   it('moves a centred label by half the margin, so the web offset must clear half the text', () => {
-    // A margin on a centred item shifts it by margin / 2, so the old web offset of 10 moved the
-    // last label only 5px. The label's right end sits half its width (about 14px for "07/11" at
-    // 10px) past the plot edge; the web offset must pull most of that back (a few pixels past the
-    // edge is a warning, 20% of the ink cut is an error) without crowding the neighbouring label.
     const shift = Math.abs(getXAxisLabelEdgeMargin(100, X_AXIS_LABEL_EDGE_MARGIN_WEB)) / 2;
     const overhang = (5 * 10 * 0.56) / 2 - shift;
     expect(shift).toBeGreaterThan(5);

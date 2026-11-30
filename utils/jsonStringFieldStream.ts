@@ -1,17 +1,3 @@
-/**
- * Reads one top-level string field out of a JSON object that is still being generated.
- *
- * The coach's free-chat reply is a JSON object (`msg4User`, `sumMsg`, …) but only `msg4User` is
- * shown, and it is the first property, so it can be displayed while the rest is still arriving.
- * The reader works on the whole text received so far, so a chunk may end anywhere — inside an
- * escape, inside a `\uXXXX`, between a surrogate pair. What is returned is always a prefix of the
- * value `JSON.parse` will give once the object is complete; the complete text, not this, is what
- * gets saved.
- *
- * Output that is evidently not a JSON object (a local model that ignored the schema) is passed
- * through as is, which is what `parseCoachResponse` does with such a reply.
- */
-
 const FENCE = '```json';
 const SIMPLE_ESCAPES: Record<string, string> = {
   '"': '"',
@@ -37,10 +23,6 @@ function skipWhitespace(raw: string, from: number): number {
   return i;
 }
 
-/**
- * Decodes the JSON string starting at `raw[start]` (the opening quote). `done` is false while the
- * closing quote has not arrived, and `value` then is still the readable prefix.
- */
 function decodeString(raw: string, start: number): { value: string; end: number; closed: boolean } {
   let value = '';
   let i = start + 1;
@@ -58,7 +40,7 @@ function decodeString(raw: string, start: number): { value: string; end: number;
 
     const next = raw[i + 1];
     if (next === undefined) {
-      break; // the escape is split across chunks
+      break;
     }
 
     if (next === 'u') {
@@ -69,7 +51,6 @@ function decodeString(raw: string, start: number): { value: string; end: number;
 
       const code = Number.parseInt(hex, 16);
       if (Number.isNaN(code)) {
-        // Malformed escape: keep it literally rather than lose the rest of the reply.
         value += '\\u';
         i += 2;
         continue;
@@ -87,7 +68,6 @@ function decodeString(raw: string, start: number): { value: string; end: number;
   return { value, end: raw.length, closed: false };
 }
 
-/** Skips one JSON value of any type, so the scan can move on to the next key. */
 function skipValue(raw: string, from: number): Scan<null> {
   const start = skipWhitespace(raw, from);
   if (start >= raw.length) {
@@ -130,7 +110,6 @@ function skipValue(raw: string, from: number): Scan<null> {
     return { done: false };
   }
 
-  // number, true, false, null: runs until a delimiter, which has to be there to know it ended
   let i = start;
   while (i < raw.length && raw[i] !== ',' && raw[i] !== '}') {
     i += 1;
@@ -139,20 +118,14 @@ function skipValue(raw: string, from: number): Scan<null> {
   return i < raw.length ? { done: true, value: null, end: i } : { done: false };
 }
 
-/** Drops a trailing high surrogate, which would render as a replacement character until its pair arrives. */
 function withoutDanglingSurrogate(value: string): string {
   const last = value.charCodeAt(value.length - 1);
   return last >= 0xd800 && last <= 0xdbff ? value.slice(0, -1) : value;
 }
 
-/**
- * The readable prefix of `field` in the (possibly incomplete) JSON `raw`; `''` while it has not
- * started. Anything that is not a JSON object is returned unchanged.
- */
 export function readJsonStringField(raw: string, field: string): string {
   let text = raw.trimStart();
   if (text.startsWith('`')) {
-    // "```json\n{…" — also while the fence itself is still arriving.
     if (text.length < FENCE.length && FENCE.startsWith(text.toLowerCase())) {
       return '';
     }
@@ -180,7 +153,7 @@ export function readJsonStringField(raw: string, field: string): string {
     }
 
     if (text[i] !== '"') {
-      return ''; // not the object we expect; the complete parse will decide what to show
+      return '';
     }
 
     const key = decodeString(text, i);
@@ -215,9 +188,7 @@ export function readJsonStringField(raw: string, field: string): string {
 }
 
 export type JsonStringFieldReader = {
-  /** Adds a chunk and returns everything readable so far. */
   push: (chunk: string) => string;
-  /** Everything received, unparsed. */
   raw: () => string;
 };
 

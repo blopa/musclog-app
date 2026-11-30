@@ -6,12 +6,9 @@ import { useTheme } from '@/hooks/useTheme';
 import { buildSlugIntensityMap, type MuscleSlug } from '@/utils/muscleGroupMapping';
 
 type BodyHighlighterProps = {
-  /** Exercise muscle groups; each hit shades its slugs. Ignored when `slugIntensities` is given. */
   muscleGroups?: (string | null | undefined)[];
-  /** Ready-made shading per slug (1 to 3). Replaces the `muscleGroups` derivation when given. */
   slugIntensities?: ReadonlyMap<MuscleSlug, number>;
   onMusclePress?: (slug: MuscleSlug) => void;
-  /** Figure size; a card narrower than the screen needs it below the default. */
   scale?: number;
 };
 

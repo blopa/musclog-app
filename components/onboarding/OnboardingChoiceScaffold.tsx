@@ -20,10 +20,6 @@ type OnboardingChoiceScaffoldProps = {
   children: ReactNode;
 };
 
-/**
- * Shared layout chrome for single-select onboarding choice screens: optional progress bar,
- * scrollable header and radiogroup, scroll-fade cue and floating bottom action bar.
- */
 export function OnboardingChoiceScaffold({
   heading,
   intro,

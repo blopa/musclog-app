@@ -9,10 +9,8 @@ import { foldSpoken, spokenWords } from '@/utils/textTokens';
 
 export { foldSpoken, spokenWords };
 
-/** Start of each non-ASCII decimal digit block (Arabic-Indic, Extended, Devanagari, full-width). */
 const DIGIT_BASES = [0x0660, 0x06f0, 0x0966, 0xff10];
 
-/** Maps one character to ASCII where it is another script's digit or a decimal separator. */
 function toAsciiChar(ch: string): string {
   const code = ch.charCodeAt(0);
   for (const base of DIGIT_BASES) {
@@ -21,7 +19,6 @@ function toAsciiChar(ch: string): string {
     }
   }
 
-  // Arabic decimal separator and full-width full stop read as a point, full-width comma as a comma.
   if (code === 0x066b || code === 0xff0e) {
     return '.';
   }
@@ -33,16 +30,10 @@ function toAsciiChar(ch: string): string {
   return ch;
 }
 
-/** The text with ASCII digits and decimal separators. */
 export function toAsciiDigits(text: string): string {
   return text.split('').map(toAsciiChar).join('');
 }
 
-/**
- * One to nineteen and the tens, in the ten bundled languages. The article forms of "one" are in
- * `ARTICLE_WORDS` instead. Left out on purpose: "mil" (a thousand in Spanish and Portuguese, a mile
- * in Polish and Turkish).
- */
 const NUMBER_WORDS: Record<number, string> = {
   1: 'one eins jeden jedna jedno jedną jednej один одна одно одну bir',
   1.5: 'anderthalb eineinhalb anderhalf półtora półtorej полтора полторы',
@@ -80,20 +71,16 @@ const NUMBER_BY_WORD = new Map<string, number>(
   )
 );
 
-/** The number a folded word names, or null. */
 export function numberWordValue(word: string): number | null {
   return NUMBER_BY_WORD.get(word) ?? null;
 }
 
-/** "a" and "an", which count as one only in front of a unit ("an hour"). */
 export const ARTICLE_WORDS = spokenWords(
   'a an ein eine einen einem einer een un une uno una um uma'
 );
 
-/** A half of what follows ("half an hour"), or what is added ("one and a half"). */
 export const HALF_WORDS = spokenWords(
   'half halb halbe halben halbes halve medio media meio meia demi demie mezzo mezza mezz pół половина половиной пол yarım buçuk'
 );
 
-/** The words that join the parts of one quantity ("an hour and a half"). */
 export const CONNECTOR_WORDS = spokenWords('and und en y e et i и с ve plus');

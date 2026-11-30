@@ -7,14 +7,12 @@ const WORKFLOW = '.github/workflows/premium-checks.yml';
 const read = (file: string) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 
 const raw = read(WORKFLOW);
-// Comments explain the rules (and name what is forbidden), so rules apply to what runs.
 const code = raw
   .split('\n')
   .filter((line) => !/^\s*#/.test(line))
   .map((line) => line.replace(/\s+#\s.*$/, ''))
   .join('\n');
 
-// The script's own name says "deploy"; it is only ever run as a dry run (checked below).
 const withoutScriptName = code.split('premium-deploy.sh').join('');
 
 describe('premium-checks workflow (checks only, never an apply or a deploy)', () => {
@@ -31,7 +29,6 @@ describe('premium-checks workflow (checks only, never an apply or a deploy)', ()
   });
 
   it('runs scripts/premium-deploy.sh only as a dry run', () => {
-    // shellcheck names the file too; only a line that passes an environment runs it.
     const invocations = code
       .split('\n')
       .filter((line) => /premium-deploy\.sh\s+\S+/.test(line) && /run:\s+scripts\//.test(line));
@@ -89,7 +86,6 @@ describe('premium-checks workflow (checks only, never an apply or a deploy)', ()
       'docs/PREMIUM_WORKER.md',
       WORKFLOW,
     ]) {
-      // Once under pull_request and once under push.
       expect(code.split(`'${filePath}'`)).toHaveLength(3);
     }
   });
@@ -128,7 +124,6 @@ describe('premium-checks workflow (checks only, never an apply or a deploy)', ()
     expect(required).not.toBeNull();
     expect(versions.length).toBeGreaterThan(0);
     for (const version of versions) {
-      // "~> 1.13" allows 1.13 and every later 1.x.
       const [major, minor] = version.split('.').map(Number);
       expect(version).toMatch(/^\d+\.\d+\.\d+$/);
       expect(major).toBe(Number(required![1]));

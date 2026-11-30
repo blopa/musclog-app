@@ -15,24 +15,15 @@ import { FullScreenModal } from './FullScreenModal';
 import PastWorkoutDetailModal from './PastWorkoutDetailModal';
 import { PastWorkoutsHistoryFilterMenu } from './PastWorkoutsHistoryFilterMenu';
 
-// UI filter muscle group type (includes database types + UI aggregations)
-type FilterMuscleGroup =
-  | MuscleGroup
-  | 'full-body' // UI variant of 'full_body'
-  | 'legs' // UI aggregate: quads, hamstrings, glutes, calves
-  | 'arms' // UI aggregate: biceps, triceps, forearms
-  | 'core'; // UI aggregate: abs
+type FilterMuscleGroup = MuscleGroup | 'full-body' | 'legs' | 'arms' | 'core';
 
 type WorkoutHistoryModalProps = {
   visible: boolean;
   onClose: () => void;
-  /** Only list sessions started from this workout template. Defaults to all workouts. */
   templateId?: string;
-  /** Overrides the default title, e.g. with the workout's name. */
   title?: string;
 };
 
-// Search and Filter Header Component
 type SearchAndFilterHeaderProps = {
   searchQuery: string;
   onSearchChange: (query: string) => void;
@@ -82,7 +73,6 @@ function SearchAndFilterHeader({
   );
 }
 
-// Loading Skeleton Component
 function WorkoutHistorySkeleton() {
   const theme = useTheme();
   return (
@@ -154,7 +144,6 @@ function WorkoutHistorySkeleton() {
   );
 }
 
-// Empty State Component
 type EmptyStateProps = {
   hasSearchQuery: boolean;
   isRangeLimited: boolean;
@@ -187,7 +176,6 @@ function ItemSeparator() {
   return <View className="h-3" />;
 }
 
-// Workout Card Component
 type WorkoutCardProps = {
   workout: WorkoutHistoryItem;
   opacity: number;
@@ -267,8 +255,6 @@ function WorkoutCard({ workout, opacity, onPress }: WorkoutCardPropsWithHandler)
             ) : null}
           </View>
 
-          {/* Tiles size to their label ("Длительность") and wrap onto a second row only when the
-              three cannot sit side by side, instead of breaking the word. */}
           <View className="flex-row flex-wrap gap-2">
             {workout.stats.map((stat, statIndex) => (
               <View
@@ -305,7 +291,6 @@ function WorkoutCard({ workout, opacity, onPress }: WorkoutCardPropsWithHandler)
   );
 }
 
-// Month heading rendered as a SectionList section header
 function MonthHeader({ title, isLastMonth }: { title: string; isLastMonth: boolean }) {
   const theme = useTheme();
 
@@ -323,7 +308,6 @@ function MonthHeader({ title, isLastMonth }: { title: string; isLastMonth: boole
   );
 }
 
-// Footer shown while the next page is loading
 function LoadingMoreFooter({ isLoadingMore }: { isLoadingMore: boolean }) {
   const theme = useTheme();
 
@@ -451,7 +435,6 @@ function PastWorkoutsHistoryModal({
         )}
       </View>
 
-      {/* Filter Menu */}
       <PastWorkoutsHistoryFilterMenu
         visible={isFilterMenuVisible}
         onClose={() => setIsFilterMenuVisible(false)}

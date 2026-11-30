@@ -10,18 +10,11 @@ import { WhatsNewIconBadge } from './WhatsNewIconBadge';
 import { whatsNewIcons } from './whatsNewIcons';
 import { WhatsNewText } from './WhatsNewText';
 
-/** Over a list of pages Loggy stays modest, so the list still shows. */
 const COMPACT_POSE_HEIGHT = 144;
-/** Otherwise this is a banner and he takes this share of the height... */
 const BANNER_POSE_HEIGHT_SHARE = 0.21;
-/** ...within these bounds, so a short phone still fits the copy and the promises below him. */
 const BANNER_POSE_MIN_HEIGHT = 110;
 const BANNER_POSE_MAX_HEIGHT = 220;
 
-/**
- * A banner: Loggy, a bold headline and the promises as large filled rows. With "Show Loggy" off the
- * copy's icon (a heart without one) stands in, so the screen never opens on a gap.
- */
 export function WhatsNewHero({
   copy,
   compact = false,

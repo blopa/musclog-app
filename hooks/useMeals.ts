@@ -8,21 +8,19 @@ import MealFood from '@/database/models/MealFood';
 import { MealService } from '@/database/services/MealService';
 import { handleError } from '@/utils/handleError';
 
-// Hook parameters
 export interface UseMealsParams {
-  mode?: 'list' | 'search' | 'favorites' | 'with-foods'; // Default: 'list'
-  searchTerm?: string; // For search mode
-  initialLimit?: number; // Default: 20
-  batchSize?: number; // Default: 20
-  getAll?: boolean; // If true, fetch all meals (no pagination)
-  enableReactivity?: boolean; // Default: true
-  visible?: boolean; // For modal visibility control, default: true
-  sortBy?: 'name' | 'created_at' | 'updated_at'; // Default: 'name'
-  sortOrder?: 'asc' | 'desc'; // Default: 'asc'
-  mealId?: string; // For with-foods mode to get specific meal with its foods
+  mode?: 'list' | 'search' | 'favorites' | 'with-foods';
+  searchTerm?: string;
+  initialLimit?: number;
+  batchSize?: number;
+  getAll?: boolean;
+  enableReactivity?: boolean;
+  visible?: boolean;
+  sortBy?: 'name' | 'created_at' | 'updated_at';
+  sortOrder?: 'asc' | 'desc';
+  mealId?: string;
 }
 
-// Return type for list/search/favorites mode
 export type UseMealsResultBasic = {
   meals: Meal[];
   isLoading: boolean;
@@ -33,7 +31,6 @@ export type UseMealsResultBasic = {
   totalCount?: number;
 };
 
-// Return type for with-foods mode
 export type UseMealsResultWithFoods = {
   meal: Meal | null;
   foods: MealFood[];
@@ -50,9 +47,6 @@ export type UseMealsResultWithFoods = {
 
 export type UseMealsResult = UseMealsResultBasic | UseMealsResultWithFoods;
 
-/**
- * Hook for managing meals data with reactive updates
- */
 export function useMeals({
   mode = 'list',
   searchTerm,
@@ -65,7 +59,6 @@ export function useMeals({
   sortOrder = 'asc',
   mealId,
 }: UseMealsParams = {}): UseMealsResult {
-  // State for basic modes
   const [meals, setMeals] = useState<Meal[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
@@ -73,7 +66,6 @@ export function useMeals({
   const [currentOffset, setCurrentOffset] = useState(0);
   const [totalCount, setTotalCount] = useState<number | undefined>();
 
-  // State for with-foods mode
   const [meal, setMeal] = useState<Meal | null>(null);
   const [foods, setFoods] = useState<MealFood[]>([]);
   const [totalNutrients, setTotalNutrients] = useState<
@@ -87,7 +79,6 @@ export function useMeals({
     | undefined
   >();
 
-  // Load initial batch of meals (basic modes)
   const loadInitialMeals = useCallback(async () => {
     if (!visible || mode === 'with-foods') {
       if (mode !== 'with-foods') {
@@ -104,23 +95,18 @@ export function useMeals({
       let mealsList: Meal[];
 
       if (mode === 'search' && searchTerm) {
-        // Search mode
         mealsList = await MealService.searchMeals(searchTerm);
-        setHasMore(false); // No pagination for search currently
+        setHasMore(false);
         setCurrentOffset(mealsList.length);
       } else if (mode === 'favorites') {
-        // Favorites mode
         mealsList = await MealService.getFavoriteMeals();
-        setHasMore(false); // No pagination for favorites currently
+        setHasMore(false);
         setCurrentOffset(mealsList.length);
       } else {
-        // List mode
         if (getAll) {
-          // Fetch all meals (no pagination)
           mealsList = await MealService.getAllMeals();
           setHasMore(false);
         } else {
-          // Fetch initial batch - since MealService doesn't have pagination, get all and slice
           const allMeals = await MealService.getAllMeals();
           mealsList = allMeals.slice(0, initialLimit);
           setHasMore(allMeals.length > initialLimit);
@@ -130,7 +116,6 @@ export function useMeals({
 
       setMeals(mealsList);
 
-      // Get total count for list mode
       if (mode === 'list') {
         const allMeals = await MealService.getAllMeals();
         setTotalCount(allMeals.length);
@@ -145,7 +130,6 @@ export function useMeals({
     }
   }, [visible, mode, searchTerm, initialLimit, getAll]);
 
-  // Load specific meal with foods (with-foods mode)
   const loadMealWithFoods = useCallback(async () => {
     if (!visible || mode !== 'with-foods' || !mealId) {
       if (mode === 'with-foods' && !mealId) {
@@ -164,7 +148,6 @@ export function useMeals({
         setMeal(result.meal);
         setFoods(result.foods);
 
-        // Calculate total nutrients
         const nutrients = await result.meal.getTotalNutrients();
         setTotalNutrients(nutrients);
       } else {
@@ -183,7 +166,6 @@ export function useMeals({
     }
   }, [visible, mode, mealId]);
 
-  // Load more meals (pagination)
   const loadMore = useCallback(async () => {
     if (
       isLoadingMore ||
@@ -194,17 +176,14 @@ export function useMeals({
       mode === 'favorites' ||
       mode === 'with-foods'
     ) {
-      // Don't load more for search/favorites/with-foods modes or if getAll is true
       return;
     }
 
     setIsLoadingMore(true);
 
-    // Small delay to ensure React processes the state update and shows loading state
     await new Promise<void>((resolve) => setTimeout(resolve, 1));
 
     try {
-      // Get all meals and slice the next batch
       const allMeals = await MealService.getAllMeals();
       const moreMeals = allMeals.slice(currentOffset, currentOffset + batchSize);
 
@@ -214,13 +193,11 @@ export function useMeals({
         return;
       }
 
-      // Append to existing meals
       setMeals((prev) => [...prev, ...moreMeals]);
 
       const newOffset = currentOffset + moreMeals.length;
       setCurrentOffset(newOffset);
 
-      // Check if there are more meals
       if (moreMeals.length < batchSize) {
         setHasMore(false);
       } else {
@@ -235,7 +212,6 @@ export function useMeals({
     }
   }, [isLoadingMore, hasMore, visible, currentOffset, batchSize, mode, getAll]);
 
-  // Refresh data
   const refresh = useCallback(async () => {
     if (mode === 'with-foods') {
       await loadMealWithFoods();
@@ -244,10 +220,8 @@ export function useMeals({
     }
   }, [mode, loadInitialMeals, loadMealWithFoods]);
 
-  // Observe database changes for reactivity
   useEffect(() => {
     if (!enableReactivity || !visible) {
-      // Still load initial data even if reactivity is disabled
       if (visible) {
         const run = () => {
           if (mode === 'with-foods') {
@@ -263,21 +237,20 @@ export function useMeals({
       return;
     }
 
-    // Build query based on mode
-    let query = database.get<Meal>('meals').query(
-      Q.where('deleted_at', Q.eq(null)),
-      Q.sortBy(sortBy, sortOrder === 'asc' ? Q.asc : Q.desc),
-      Q.take(1) // Only need to know if there are any changes
-    );
+    let query = database
+      .get<Meal>('meals')
+      .query(
+        Q.where('deleted_at', Q.eq(null)),
+        Q.sortBy(sortBy, sortOrder === 'asc' ? Q.asc : Q.desc),
+        Q.take(1)
+      );
 
-    // Add mode-specific filters
     if (mode === 'favorites') {
       query = query.extend(Q.where('is_favorite', true));
     }
 
     const subscription = query.observe().subscribe({
       next: () => {
-        // When a meal is created/updated, reload the data
         refresh();
       },
       error: (err) => {
@@ -285,7 +258,6 @@ export function useMeals({
       },
     });
 
-    // Load initial data
     const runInit = () => {
       void refresh();
     };
@@ -304,7 +276,6 @@ export function useMeals({
     loadInitialMeals,
   ]);
 
-  // Memoized result for basic modes
   const basicResult = useMemo(
     () => ({
       meals,
@@ -318,7 +289,6 @@ export function useMeals({
     [meals, isLoading, isLoadingMore, hasMore, loadMore, refresh, totalCount]
   );
 
-  // Memoized result for with-foods mode
   const withFoodsResult = useMemo(
     () => ({
       meal,
@@ -330,7 +300,6 @@ export function useMeals({
     [meal, foods, isLoading, refresh, totalNutrients]
   );
 
-  // Return appropriate type based on mode
   return (mode === 'with-foods' ? withFoodsResult : basicResult) as UseMealsResult;
 }
 

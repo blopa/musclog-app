@@ -18,8 +18,8 @@ export default class MealFood extends Model {
 
   @field('meal_id') declare mealId: string;
   @field('food_id') declare foodId: string;
-  @field('amount') declare amount: number; // How much of the food
-  @field('portion_id') portionId?: string; // If null, assume base unit (grams)
+  @field('amount') declare amount: number;
+  @field('portion_id') portionId?: string;
 
   @field('created_at') declare createdAt: number;
   @field('updated_at') declare updatedAt: number;
@@ -53,16 +53,13 @@ export default class MealFood extends Model {
     });
   }
 
-  // Get the actual gram weight for this meal food entry
   async getGramWeight(): Promise<number> {
     try {
       const food = await this.food;
       if (food?.resolvedNutritionBasis === 'per_serving') {
         return 0;
       }
-    } catch {
-      // Fall through to portion/gram logic
-    }
+    } catch {}
 
     if (this.portionId) {
       try {
@@ -75,11 +72,9 @@ export default class MealFood extends Model {
       }
     }
 
-    // If no portion, assume amount is in grams
     return this.amount;
   }
 
-  // Get a gram-equivalent for meal scaling/reference math.
   async getReferenceGramWeight(): Promise<number> {
     try {
       const food = await this.food;
@@ -89,16 +84,12 @@ export default class MealFood extends Model {
           try {
             const portion = await this.portion;
             baseGrams = portion?.gramWeight ?? baseGrams;
-          } catch {
-            // Fall back to the food default portion grams.
-          }
+          } catch {}
         }
 
         return this.amount * baseGrams;
       }
-    } catch {
-      // Fall through to portion/gram logic
-    }
+    } catch {}
 
     return this.getGramWeight();
   }
@@ -132,7 +123,6 @@ export default class MealFood extends Model {
     }
   }
 
-  // Get nutrients for this specific meal food entry
   async getNutrients(): Promise<{
     calories: number;
     protein: number;
@@ -181,8 +171,6 @@ export default class MealFood extends Model {
       try {
         const portion = await this.portion;
         if (portion) {
-          // Use portion-based calculation
-          // amount = number of portions
           const totalGrams = this.amount * (portion.gramWeight ?? 0);
           return food.getNutrientsForAmount(totalGrams);
         }
@@ -191,7 +179,6 @@ export default class MealFood extends Model {
       }
     }
 
-    // Use direct amount (assume grams)
     return food.getNutrientsForAmount(this.amount);
   }
 }

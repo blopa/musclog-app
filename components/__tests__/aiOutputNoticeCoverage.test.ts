@@ -4,14 +4,9 @@ import { join } from 'path';
 import { AI_OUTPUT_NOTICE_KEYS } from '@/components/ai/aiOutputNoticeCopy';
 import enAi from '@/lang/locales/en-us/ai.json';
 
-// AI output is labelled wherever it reaches the person, and every consent that turns on an AI
-// option Musclog runs ends with the accuracy acknowledgement the Terms refer to. Source-level, so a
-// refactor that drops a notice or the consent paragraph fails here. A new AI surface joins a list.
-
 const ROOT = join(__dirname, '..', '..');
 const read = (path: string) => readFileSync(join(ROOT, path), 'utf8').replace(/\s+/g, ' ');
 
-/** Where AI output (or the switch that turns an AI option on) is shown, and the notice it uses. */
 const NOTICE_SURFACES: readonly [file: string, kind: string][] = [
   ['components/modals/CoachModal.tsx', 'kind="chat"'],
   ['components/modals/LogMealModal.tsx', 'kind="estimate"'],
@@ -29,7 +24,6 @@ const NOTICE_SURFACES: readonly [file: string, kind: string][] = [
   ['app/app/onboarding/on-device-ai.tsx', 'kind="settings"'],
 ];
 
-/** Consents for an AI option Musclog runs: each message ends with the accuracy paragraph. */
 const CONSENTS: readonly [file: string, bodyKey: string][] = [
   ['components/modals/PremiumModal.tsx', 'premium.consent.body'],
   [
@@ -38,7 +32,6 @@ const CONSENTS: readonly [file: string, bodyKey: string][] = [
   ],
 ];
 
-/** Screens that turn an AI option on through the shared consent question. */
 const CONSENT_SCREENS = [
   'components/modals/AISettingsModal.tsx',
   'app/app/onboarding/ai-provider.tsx',
@@ -78,7 +71,6 @@ describe('AI output notice coverage', () => {
   });
 
   it.each(CONSENTS)('%s ends its consent with the accuracy paragraph', (file, bodyKey) => {
-    // Line breaks differ between call sites, so compare with every space removed.
     const compact = read(file).replace(/\s/g, '');
 
     expect(compact).toContain(`withAiAccuracyConsent(t('${bodyKey}'),t(AI_ACCURACY_CONSENT_KEY))`);

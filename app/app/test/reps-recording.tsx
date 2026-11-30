@@ -42,7 +42,6 @@ import {
 import { toFileUri } from '@/utils/file';
 import { showSnackbar } from '@/utils/snackbarService';
 
-// Isolated component — useExercises re-renders don't affect the parent screen
 function ExercisePickerModal({
   visible,
   onClose,
@@ -165,8 +164,6 @@ export default function RepsRecordingScreen() {
   const [isCameraInitialized, setIsCameraInitialized] = useState(false);
 
   const cameraDevice = useUsableCameraDevice('back');
-  // Mirrors the previous expo-camera videoQuality="720p" — keeps training clips small and
-  // consistent across recording sessions.
   const cameraFormat = useCameraFormat(cameraDevice, [
     { videoResolution: { width: 1280, height: 720 } },
   ]);
@@ -204,7 +201,6 @@ export default function RepsRecordingScreen() {
     void requestWitPermissions();
   }, [requestWitPermissions]);
 
-  // Elapsed timer — independent 1s interval, no BLE involvement
   useEffect(() => {
     if (!isRecording) {
       return;
@@ -257,9 +253,7 @@ export default function RepsRecordingScreen() {
     } catch {
       try {
         tempFile.delete();
-      } catch {
-        // Best-effort cleanup only.
-      }
+      } catch {}
     }
   }, []);
 
@@ -302,7 +296,6 @@ export default function RepsRecordingScreen() {
         try {
           new File(uri).delete();
         } catch (err) {
-          // File may already be gone — log and continue so the row still gets removed.
           console.warn('[reps-recording] failed to delete file', uri, err);
         }
       }
@@ -328,7 +321,6 @@ export default function RepsRecordingScreen() {
       const tempFile = createBleWorkoutTrackingTempFile(randomUUID());
       tempFileRef.current = tempFile;
       sampleCountRef.current = 0;
-      // Capture device + exercise at start — save doesn't depend on live state
       capturedDeviceRef.current = wit.connectedDevice
         ? { id: wit.connectedDevice.id, name: wit.connectedDevice.name }
         : null;
@@ -343,10 +335,6 @@ export default function RepsRecordingScreen() {
       setIsRecording(true);
       setElapsedMs(0);
 
-      // Capture start time once outside the closure so the batch handler
-      // can drop pre-roll samples — the first batch after subscribe contains
-      // packets the native module buffered before this call ran, which would
-      // shift the chart's t=0 earlier than the video's t=0.
       const recordingStartedAtMs = startedAtRef.current;
 
       unsubscribeBatchRef.current?.();
@@ -473,7 +461,6 @@ export default function RepsRecordingScreen() {
         return;
       }
 
-      // Handle Save immediately now
       const reps = parseInt(repsInput, 10) || 0;
       const exercise = capturedExerciseRef.current;
       const device = capturedDeviceRef.current;
@@ -587,7 +574,6 @@ export default function RepsRecordingScreen() {
           </View>
         </View>
 
-        {/* BLE Sensor */}
         <GenericCard variant="flat">
           <View className="gap-3 p-4">
             <View className="flex-row items-center gap-3">
@@ -663,7 +649,6 @@ export default function RepsRecordingScreen() {
           </View>
         </GenericCard>
 
-        {/* Exercise + Controls */}
         <GenericCard variant="flat">
           <View className="gap-3 p-4">
             <Text className="font-semibold text-text-primary">Exercise</Text>
@@ -757,7 +742,6 @@ export default function RepsRecordingScreen() {
           </View>
         </GenericCard>
 
-        {/* Camera */}
         <GenericCard variant="flat">
           <View className="gap-3 p-4">
             <View className="flex-row items-center justify-between">
@@ -833,7 +817,6 @@ export default function RepsRecordingScreen() {
           </View>
         </GenericCard>
 
-        {/* This Session */}
         <GenericCard variant="flat">
           <View className="gap-2 p-4">
             <View className="flex-row items-center justify-between">

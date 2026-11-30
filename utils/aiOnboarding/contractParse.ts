@@ -18,7 +18,6 @@ export type ContractParseResult =
       ok: true;
       draft: OnboardingAnswersDraft;
       issues: FieldIssue[];
-      /** Dotted paths of keys the contract does not know; they were ignored, never applied. */
       droppedKeys: string[];
       warnings: AnswerWarning[];
     }
@@ -33,7 +32,6 @@ export function utf8ByteLength(text: string): number {
     } else if (code < 0x800) {
       bytes += 2;
     } else if (code >= 0xd800 && code <= 0xdbff) {
-      // A surrogate pair encodes one code point in 4 bytes.
       bytes += 4;
       index += 1;
     } else {
@@ -78,10 +76,6 @@ function firstBalancedObject(text: string): string | null {
   return null;
 }
 
-/**
- * Assistants wrap JSON in code fences or add a sentence around it. Prefer a fenced block, then the
- * first balanced object; plain JSON passes through untouched.
- */
 export function extractJsonCandidate(text: string): string | null {
   const trimmed = text.trim();
   if (!trimmed) {
@@ -126,12 +120,6 @@ function collectDroppedKeys(document: Record<string, unknown>): string[] {
   return dropped;
 }
 
-/**
- * Reads pasted or imported text as an onboarding document. Everything inside is data: it is
- * length-capped, schema-identified, version-checked and then validated field by field. A newer
- * major version is refused rather than half-understood; extra keys within the version we know are
- * ignored and reported.
- */
 export function parseContractText(text: string, today: Date): ContractParseResult {
   if (!text.trim()) {
     return { ok: false, error: 'empty' };

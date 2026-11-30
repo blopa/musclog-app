@@ -13,7 +13,6 @@ jest.mock('expo-image-manipulator', () => ({
   SaveFormat: { JPEG: 'jpeg' },
 }));
 
-// The real service loads the native database; only the one read this module makes is needed.
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: { get: jest.fn() },
 }));
@@ -28,7 +27,6 @@ function setSize(width: number, height: number): void {
   );
 }
 
-// A mock encoder: the output is small, so one pass always fits.
 function smallEncoder() {
   return async () => ({ uri: 'file:///out.jpg', width: 1, height: 1, base64: 'A'.repeat(1000) });
 }
@@ -70,7 +68,6 @@ describe('prepareOwnKeyImage', () => {
   it('splits the byte budget between photos and lowers the pixel cap', async () => {
     getSetting.mockResolvedValue('max');
     setSize(4000, 3000);
-    // 4 MiB / 40 photos is ~105 KB each, under the 120 KB line.
     manipulate.mockImplementation(smallEncoder());
 
     await prepareOwnKeyImage('A'.repeat(4_000_000), 'image/png', 40);
@@ -94,7 +91,6 @@ describe('prepareOwnKeyImage', () => {
   it('steps the quality down until the result fits the byte limit', async () => {
     getSetting.mockResolvedValue('max');
     setSize(4000, 3000);
-    // Bigger than the 4 MB own-key limit at 0.85 and 0.75, small enough at 0.65.
     manipulate.mockImplementation(async (_u: string, _a: unknown, o: { compress: number }) => ({
       uri: 'x',
       width: 1,

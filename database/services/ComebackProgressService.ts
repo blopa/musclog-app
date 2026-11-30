@@ -12,27 +12,16 @@ import { calendarWeekBounds } from '@/utils/notificationPolicy';
 import { storedWeightToKg } from '@/utils/unitConversion';
 
 export type ComebackProgress = {
-  /** Completed workouts since day 1 (a logged walk or run counts). */
   workouts: number;
-  /** Distinct days with food logged since day 1. */
   foodDays: number;
-  /** Days the person did their minimum. */
   minimumDays: number;
-  /** The weight at day 1 and the recent average, kg; null until there are weigh-ins to compare. */
   weight: { startKg: number; nowKg: number } | null;
 };
 
-/** How far back from day 1 a weigh-in still counts as "the weight I started at". */
 const START_WEIGHT_LOOKBACK_DAYS = 14;
-/** The recent weight is the average of this many days, so one noisy morning does not move it. */
 const RECENT_WEIGHT_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/**
- * "Since you came back": what the person has done, measured against day 1 — never against their
- * old peak. A comeback that compared today with a lift from two years ago would only ever report
- * how far there is left to go.
- */
 export class ComebackProgressService {
   static async summarize(
     state: ComebackState,
@@ -62,10 +51,6 @@ export class ComebackProgressService {
     return { workouts, foodDays, minimumDays, weight };
   }
 
-  /**
-   * Days this calendar week (Monday first) on which the person trained, logged food or did their
-   * minimum — what the streak card shows instead of a consecutive streak while a comeback runs.
-   */
   static async activeDaysThisWeek(state: ComebackState, now: number = Date.now()): Promise<number> {
     const week = calendarWeekBounds(new Date(now));
     const weekStart = week.start.getTime();
@@ -78,8 +63,6 @@ export class ComebackProgressService {
           Q.where('deleted_at', Q.eq(null))
         )
         .fetch(),
-      // Food dates are datetimes with an offset, so the window is widened by a day each way and the
-      // exact local day is decided below.
       database
         .get<NutritionLog>('nutrition_logs')
         .query(
@@ -121,8 +104,6 @@ export class ComebackProgressService {
       return storedWeightToKg(value.value, value.unit);
     };
 
-    // Day 1 is the first weigh-in from the last two weeks before it onwards: setup logs one for
-    // today when the person types it, and otherwise the latest recent one stands in.
     const start = rows[0];
     const recentFrom = addDays(new Date(now), -RECENT_WEIGHT_DAYS).getTime();
     const recent = rows.filter((row) => row.date >= recentFrom);

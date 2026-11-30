@@ -9,18 +9,13 @@ import { useTheme } from '@/hooks/useTheme';
 import type { RestPhase } from '@/utils/restTimer';
 
 type RestTimerProps = {
-  restTime: number; // in seconds
+  restTime: number;
   rotationAnim: Animated.Value;
-  initialRestTime?: number; // Initial rest time for progress calculation
-  /** Where the countdown is: resting, in the last seconds ("get ready"), or finished. */
+  initialRestTime?: number;
   phase?: RestPhase;
 };
 
-// The digits are sized from the ring, not fixed: on a wide screen they grow with it instead of
-// leaving a small number in a big circle. The ring is square, so its width is its diameter.
 const DIGITS_PER_RING_WIDTH = 0.26;
-// The ring is square, so on a short window it must not take more than this share of the height:
-// the screen also has the header, the next set and the controls to fit beneath it.
 const RING_HEIGHT_SHARE = 0.3;
 
 export function RestTimer({
@@ -38,7 +33,6 @@ export function RestTimer({
       ? Math.round(ringWidth * DIGITS_PER_RING_WIDTH)
       : Number(theme.typography.fontSize['7xl']);
 
-  // Colour alone cannot carry this: the phase is also a word, and is announced to screen readers.
   const phaseColor = {
     resting: theme.colors.accent.primary,
     getReady: theme.colors.status.warning,
@@ -57,10 +51,9 @@ export function RestTimer({
     return `${formatTime(mins)}:${formatTime(secs)}`;
   };
 
-  // Calculate progress for circular ring (0 to 1)
   const totalRestTime = initialRestTime || DEFAULT_REST_SECONDS;
   const progress = totalRestTime > 0 ? Math.max(0, Math.min(1, restTime / totalRestTime)) : 0;
-  const circumference = 2 * Math.PI * 46; // radius = 46
+  const circumference = 2 * Math.PI * 46;
   const strokeDashoffset = circumference * (1 - progress);
 
   const spin = rotationAnim.interpolate({
@@ -76,7 +69,6 @@ export function RestTimer({
       accessibilityRole="timer"
       accessibilityLabel={t('restTimer.a11yRemaining', { time: formatRestTime(restTime) })}
     >
-      {/* Background glow */}
       <View className="absolute inset-4 overflow-hidden rounded-full">
         <View
           style={{
@@ -87,7 +79,6 @@ export function RestTimer({
         />
       </View>
 
-      {/* SVG Circular Progress */}
       <View className="h-full w-full items-center justify-center">
         <Svg
           width="100%"
@@ -95,7 +86,6 @@ export function RestTimer({
           viewBox="0 0 100 100"
           style={{ transform: [{ rotate: '-90deg' }] }}
         >
-          {/* Background circle */}
           <Circle
             cx="50"
             cy="50"
@@ -105,7 +95,6 @@ export function RestTimer({
             strokeOpacity={theme.colors.opacity.medium}
             strokeWidth={theme.strokeWidth.thick}
           />
-          {/* Progress circle */}
           <Circle
             cx="50"
             cy="50"
@@ -121,7 +110,6 @@ export function RestTimer({
         </Svg>
       </View>
 
-      {/* Timer Text */}
       <View className="absolute inset-0 items-center justify-center">
         <Text
           className="font-bold tabular-nums leading-none text-text-primary"
@@ -133,7 +121,6 @@ export function RestTimer({
           <Animated.View style={{ transform: [{ rotate: spin }] }}>
             <Activity size={theme.iconSize.lg} color={phaseColor} />
           </Animated.View>
-          {/* A polite live region: spoken when the phase changes, not every second. */}
           <Text
             className="text-lg font-semibold"
             style={{ color: phase === 'resting' ? theme.colors.text.secondary : phaseColor }}

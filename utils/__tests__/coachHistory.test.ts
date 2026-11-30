@@ -10,7 +10,6 @@ import {
   VERBATIM_TURNS,
 } from '../coachHistory';
 
-// 2026-11-22 14:05 local
 const NOW = new Date(2026, 10, 22, 14, 5).getTime();
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;

@@ -73,7 +73,6 @@ function normalizePathname(pathname: string | null | undefined): string {
 }
 
 function routeKeyForPathname(pathname: string | null | undefined): WebsiteSeoRouteKey | null {
-  // The routes are registered by their logical path; the public one starts with the language.
   return ROUTE_KEY_BY_PATH[stripLocalePrefix(normalizePathname(pathname))] ?? null;
 }
 
@@ -103,7 +102,6 @@ export function WebsiteSeo({
   );
 }
 
-/** Client-side metadata for a page the route registry cannot describe (a program, by slug). */
 export function WebsitePageSeo({ page }: { page: PageSeo }) {
   return <PageMetadata page={page} />;
 }
@@ -136,7 +134,6 @@ export interface BlogTagSeoProps {
   title: string;
 }
 
-/** A tag listing is metadata-wise the same page as a category listing, filed under the tag's name. */
 export function BlogTagSeo({ tagLabel, ...props }: BlogTagSeoProps) {
   return <BlogCategorySeo {...props} category={tagLabel} />;
 }

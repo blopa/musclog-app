@@ -3,7 +3,6 @@ import { ActivityIndicator, View } from 'react-native';
 import { MasterLayout } from '@/components/MasterLayout';
 import { useTheme } from '@/hooks/useTheme';
 
-/** Shown while a saved AI-setup session is being read. */
 export function AiSetupLoading() {
   const theme = useTheme();
 

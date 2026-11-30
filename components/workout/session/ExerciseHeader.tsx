@@ -16,12 +16,10 @@ import {
 
 import { hidesContentToTheRight } from './scrollOverflow';
 
-/** Width of the edge fade that signals more chips past the right edge. */
 const EDGE_FADE_WIDTH = 32;
 
 export type SessionExerciseAction = 'warmup' | 'swap' | 'notes' | 'more';
 
-/** "Chest • Barbell" — the same line the guided hero has always shown under the name. */
 export function useExerciseCategory(exercise: Exercise | undefined) {
   const { t } = useTranslation();
   if (!exercise) {
@@ -57,17 +55,12 @@ export function ExerciseThumbnail({ exercise, size = 52 }: { exercise: Exercise;
   );
 }
 
-/**
- * The labelled actions beside an exercise heading. Labels stay visible: an icon-only row hid the
- * warm-up and swap features in the first version of this screen.
- */
 export function ExerciseActionChips({
   warmup,
   onAction,
   disabled,
   canSwap,
 }: {
-  /** What the warm-up chip does now: add a ramp, remove planned warm-ups, or nothing to offer. */
   warmup: 'add' | 'remove' | null;
   onAction: (action: SessionExerciseAction) => void;
   disabled?: boolean;
@@ -96,9 +89,6 @@ export function ExerciseActionChips({
     { action: 'more', label: t('trainingFlow.actions.more'), icon: MoreHorizontal, enabled: true },
   ];
   return (
-    // One row that scrolls sideways rather than wrapping: wrapped, "More" fell onto a second line
-    // and the four chips took more height than the set they sit above. Because a cut-off chip
-    // alone does not say "this scrolls", an edge fade shows while chips are hidden to the right.
     <View>
       <ScrollView
         horizontal

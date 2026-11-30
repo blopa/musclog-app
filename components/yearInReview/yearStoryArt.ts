@@ -5,15 +5,9 @@ import type { YearStoryCard } from '@/utils/yearInReview/storyCards';
 type StoryArt = {
   ground: PosterGroundName;
   pose: LoggyPoseName | null;
-  /** Height of the mascot as a share of the poster. */
   poseShare: number;
 };
 
-/**
- * Each card's ground, pose and pose size. The pose is the card's joke (the longest run is running,
- * the busiest month is a panic, the personal records get the trophy), never praise. The calendar has no pose because the year fills the
- * poster. Neighbouring cards sit on different grounds, so moving on always reads as a new page.
- */
 export const YEAR_STORY_ART: Record<YearStoryCard['kind'], StoryArt> = {
   intro: { ground: 'yellow', pose: 'wave', poseShare: 0.58 },
   sessions: { ground: 'sky', pose: 'default', poseShare: 0.5 },

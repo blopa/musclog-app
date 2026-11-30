@@ -3,11 +3,8 @@ import { MS_PER_SOLAR_DAY } from '@/utils/calendarDate';
 import { median } from './cycleHistory';
 import type { CycleDayLogDto, CycleHistoryEntry, CyclePeriodInput } from './types';
 
-/** An insight needs at least this many cycles to compare. Fewer is an anecdote, not a pattern. */
 export const MIN_INSIGHT_CYCLES = 3;
-/** Only the most recent cycles are examined, so an old pattern does not outlive the person. */
 export const MAX_INSIGHT_CYCLES = 6;
-/** "Near the start of a period" means this many days either side of a logged start. */
 export const NEAR_START_DAYS = 2;
 const MIN_HIT_SHARE = 0.6;
 const HIGH_PAIN = 6;
@@ -24,18 +21,14 @@ export type InsightKind =
   | 'sleep_near_start';
 
 export interface InsightEvidence {
-  /** Local-midnight starts of the cycles the observation rests on. */
   cycleStarts: number[];
-  /** The individual days that were logged, for "view the data". */
   days: number[];
   workoutIds: string[];
 }
 
 export interface Insight {
   kind: InsightKind;
-  /** Stable per observation, so a dismissal or a list key can refer to it. */
   id: string;
-  /** Interpolation values; `symptom` is a symptom key the UI translates. */
   params: Record<string, string | number>;
   evidence: InsightEvidence;
 }
@@ -49,20 +42,10 @@ export interface WorkoutPoint {
   id: string;
   date: number;
   volume: number;
-  /**
-   * Which workout this was (template id, else its name). Sessions are only compared with the
-   * same workout: a leg day near a period start against an arm day otherwise is not a finding.
-   */
   workoutKey: string;
 }
 
-/**
- * Workouts need more cycles than the other observations: session volume is noisier than a
- * symptom tick, and with three of five cycles a 15% dip appears by chance alone about half the
- * time when each comparison is a coin flip.
- */
 export const MIN_WORKOUT_INSIGHT_CYCLES = 4;
-/** A comparable workout needs this many sessions away from any period start as its baseline. */
 const MIN_BASELINE_SESSIONS = 2;
 
 export interface InsightInput {
@@ -94,8 +77,6 @@ function symptomInsights(input: InsightInput, starts: number[], before = false):
     before ? dayDiff(start, day) >= -7 && dayDiff(start, day) <= -1 : nearStart(start, day);
   const out: Insight[] = [];
 
-  // A cycle only counts when something was logged around its start; otherwise "no cramps" and
-  // "never opened the app" would look the same.
   const logged = starts.filter((s) =>
     input.dayLogs.some((l) => matches(s, l.date) && (l.noSymptoms || l.symptoms.length > 0))
   );
@@ -226,7 +207,6 @@ function bleedingDurationInsight(history: CycleHistoryEntry[]): Insight[] {
 
 const mean = (values: number[]) => values.reduce((s, v) => s + v, 0) / values.length;
 
-/** Cycle windows run from one logged start to the next (the last runs to `end`). */
 function cycleWindows(starts: number[], end: number) {
   return starts.map((start, i) => ({ start, end: starts[i + 1] ?? end }));
 }
@@ -270,7 +250,6 @@ function workoutInsight(input: InsightInput, starts: number[]): Insight[] {
   const workouts = input.workouts ?? [];
   const nearAny = (date: number) => starts.some((start) => nearStart(start, date));
 
-  // Each workout's own typical volume, from sessions away from every period start.
   const baselineByKey = new Map<string, number>();
   const awayByKey = new Map<string, number[]>();
   for (const w of workouts) {
@@ -318,7 +297,6 @@ function workoutInsight(input: InsightInput, starts: number[]): Insight[] {
     : [];
 }
 
-/** Compares energy or sleep in the days around each start with the rest of that cycle. */
 function recoveryInsight(
   input: InsightInput,
   starts: number[],
@@ -348,7 +326,6 @@ function recoveryInsight(
       mean(rest.map((d) => value(d)!)) - (metric === 'energy' ? 1 : 0.5)
     ) {
       hits.push(window.start);
-      // The days the observation is ABOUT, like every other insight's evidence.
       days.push(...near.map((d) => d.date));
     }
   }
@@ -365,11 +342,6 @@ function recoveryInsight(
     : [];
 }
 
-/**
- * Observations from the person's OWN records. Each one states how many of how many cycles it
- * rests on and carries the exact days behind it. Nothing here says a phase CAUSED anything, and
- * nothing is produced from fewer than three cycles.
- */
 export function computeInsights(input: InsightInput): Insight[] {
   const starts = recentStarts(input.periods);
   if (starts.length < MIN_INSIGHT_CYCLES) {

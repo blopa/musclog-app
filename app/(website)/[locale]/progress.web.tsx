@@ -117,8 +117,6 @@ function formatNumber(locale: string, value: number, maximumFractionDigits = 1) 
 }
 
 function formatDateLabel(locale: string, value: number) {
-  // ProgressService date points are UTC-normalized day keys (so a record lands on the
-  // calendar day it was recorded, in any timezone) — format them as UTC to match native.
   return formatUtcNormalizedDayIntl(value, locale);
 }
 

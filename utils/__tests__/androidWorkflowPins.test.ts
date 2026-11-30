@@ -9,7 +9,6 @@ const APK = '.github/workflows/release-android-apk.yml';
 const SETUP = '.github/actions/setup-android-build/action.yml';
 const GPLAY_SHA256 = 'e951a13d8a35bdab43e8b4ba25ab22e45bb1487a7d27ae5b97faf2f9bb66c72e';
 
-/** The value of every `uses:` line in a workflow or action file. */
 function usesRefs(source: string): string[] {
   return source
     .split('\n')

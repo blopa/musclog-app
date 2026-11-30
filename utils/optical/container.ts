@@ -61,10 +61,7 @@ import { utf8Decode, utf8Encode } from './utf8';
 export const OPTICAL_CONTAINER_HEADER_LEN = 92;
 export const OPTICAL_CONTAINER_VERSION = 1;
 
-/** A whole-database dump, restored by `restoreDatabase`. The default, and what byte 54 read as
- *  before the field existed. */
 export const OPTICAL_PAYLOAD_KIND_DATABASE = 0;
-/** A `_musclogShare` envelope carrying a subset of records — see `utils/share/shareEnvelope.ts`. */
 export const OPTICAL_PAYLOAD_KIND_SHARE = 1;
 
 /**
@@ -83,13 +80,11 @@ export const OPTICAL_PAYLOAD_KIND_SHARE = 1;
  */
 export const OPTICAL_EXPORT_VERSION_SHARE = 0xffff;
 
-/** Ceiling on the inflated JSON. Bounds `gunzipChunked` against a hostile declared length. */
 export const MAX_OPTICAL_PLAIN_BYTES = 64 * 1024 * 1024;
 
-const MAGIC = [0x4d, 0x4c, 0x4f, 0x47]; // 'MLOG'
+const MAGIC = [0x4d, 0x4c, 0x4f, 0x47];
 const FLAG_GZIP = 1;
 const FLAG_AES = 2;
-/** Below this, gzip's own header costs more than it saves. */
 const MIN_GZIP_INPUT = 512;
 const GZIP_MIN_SAVING = 64;
 
@@ -103,10 +98,6 @@ export type OpticalContainerErrorCode =
   | 'unexpected-passphrase'
   | 'unsupported-version';
 
-/**
- * The code matters as much as the message: the UI has to tell "wrong passphrase" (re-prompt, the
- * container is still in memory, zero rescan cost) apart from "corrupt" (rescan everything).
- */
 export class OpticalContainerError extends Error {
   constructor(
     readonly code: OpticalContainerErrorCode,
@@ -128,7 +119,6 @@ export interface OpticalContainerMeta {
   sha256: Uint8Array;
   kdfId: number;
   cipherId: number;
-  /** OPTICAL_PAYLOAD_KIND_*. Readers must treat an unrecognised value as "not for me". */
   payloadKind: number;
   kdfIterations: number;
   kdfSalt: Uint8Array;
@@ -144,7 +134,6 @@ export interface PackOpticalOptions {
   nowMs?: number;
   kdfIterations?: number;
   onProgress?: OpticalPackProgress;
-  /** OPTICAL_PAYLOAD_KIND_*. Defaults to a database dump, which is what byte 54 meant before. */
   payloadKind?: number;
 }
 
@@ -154,13 +143,6 @@ export interface UnpackOpticalOptions {
   maxPlainBytes?: number;
 }
 
-/**
- * Lifts `_exportVersion` without parsing the whole dump. `dumpRowsToJson` writes it first with
- * two-space indent, so it is always inside the first few dozen characters.
- *
- * Only used for a friendly pre-wipe "this backup is newer than this app" gate — `restoreDatabase`'s
- * Zod pass remains the authority on whether the dump is actually usable.
- */
 export function readExportVersion(json: string): number {
   return Number(/"_exportVersion"\s*:\s*(\d+)/.exec(json.slice(0, 512))?.[1] ?? 0);
 }
@@ -192,8 +174,6 @@ export async function packOpticalContainer(
     const compressed = await gzipChunked(plain, {
       onProgress: (fraction) => onProgress?.('compressing', fraction),
     });
-    // Keep it only if it actually helped — an incompressible payload would otherwise pay gzip's
-    // framing for nothing.
     if (compressed.length + GZIP_MIN_SAVING < plain.length) {
       body = compressed;
       gzip = true;
@@ -353,7 +333,6 @@ export async function unpackOpticalContainer(
   onProgress?.('hashing', 0);
   const digest = sha256(plain);
   if (plain.length !== meta.plainLen || !bytesEqual(digest, meta.sha256)) {
-    // The authority on both integrity and passphrase correctness.
     throw new OpticalContainerError(
       meta.encrypted ? 'bad-passphrase' : 'checksum',
       'Payload failed its checksum'

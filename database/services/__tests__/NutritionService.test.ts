@@ -33,9 +33,6 @@ jest.mock('@nozbe/watermelondb', () => ({
   },
 }));
 
-// `@/database` merely re-exports this module, so mocking only that would leave
-// `queryByIds` (and every model) holding the real instance and, through it, the native
-// adapter.
 jest.mock('@/database/database-instance', () => ({
   database: {
     get: jest.fn(),
@@ -60,8 +57,6 @@ jest.mock('@/services/nutritionHealthExport', () => ({
 
 jest.mock('@/database/services/MealService', () => ({ MealService: {} }));
 
-// The copy path moves ciphertext verbatim and never decrypts, so the real helpers (which
-// pull in expo-secure-store) are dead weight here.
 jest.mock('@/database/encryptionHelpers', () => ({
   decryptNumber: jest.fn(),
   encryptNumber: jest.fn(),
@@ -70,8 +65,6 @@ jest.mock('@/database/encryptionHelpers', () => ({
 
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 
-// Reaches the real database instance (and through it, the native adapter) which neither
-// method under test touches.
 jest.mock('@/database/nutritionDayCoverage', () => ({
   getNutritionDayCoverage: jest.fn(),
   loggedOrFastedDayKeys: jest.fn(),
@@ -102,7 +95,6 @@ type LogOverrides = Partial<{
   calories: number;
 }>;
 
-/** A stand-in for a stored log — only the fields the copy path reads. */
 function mockLog(overrides: LogOverrides = {}): NutritionLog {
   const {
     id = 'log-1',
@@ -149,7 +141,6 @@ function mockLog(overrides: LogOverrides = {}): NutritionLog {
   } as unknown as NutritionLog;
 }
 
-/** Captures the records `prepareCreate` builds so assertions can read them back. */
 function captureCreatedRecords() {
   const created: Record<string, unknown>[] = [];
   const prepareCreate = jest.fn((callback: (record: Record<string, unknown>) => void) => {
@@ -163,10 +154,6 @@ function captureCreatedRecords() {
   return { created, prepareCreate };
 }
 
-/**
- * Gives `log` a `prepareUpdate` that applies the writer's callback to an empty draft, so a
- * test can tell which fields an update set (present in the draft) from those it left alone.
- */
 function capturePreparedUpdate(log: NutritionLog) {
   const draft: Record<string, unknown> = {};
   (log as unknown as { prepareUpdate: jest.Mock }).prepareUpdate = jest.fn(
@@ -269,12 +256,10 @@ describe('NutritionService.transferNutritionLogs (copy, keeping meals)', () => {
 
     const [copiedBreakfast, copiedDinner] = created.map((r) => r.date as number);
 
-    // Both land on the target calendar day...
     const targetDayKey = utcDayKeyFromLocalDate(targetDate);
     expect(utcNormalizedDayKey(copiedBreakfast, created[0].timezone as string)).toBe(targetDayKey);
     expect(utcNormalizedDayKey(copiedDinner, created[1].timezone as string)).toBe(targetDayKey);
 
-    // ...but the two source times are still distinct and match their originals.
     const breakfastWallClock = wallClockDateInTimezone(breakfast.date, breakfast.timezone);
     const dinnerWallClock = wallClockDateInTimezone(dinner.date, dinner.timezone);
     expect(new Date(copiedBreakfast).getHours()).toBe(breakfastWallClock.getHours());
@@ -284,8 +269,6 @@ describe('NutritionService.transferNutritionLogs (copy, keeping meals)', () => {
 
   it('preserves the source wall-clock time when its stored timezone differs from the target', async () => {
     const { created } = captureCreatedRecords();
-    // 18:45 in India is 13:15 UTC. Reading the instant directly would therefore
-    // copy the wrong time-of-day onto the target date.
     const source = mockLog({
       date: Date.UTC(2026, 6, 14, 13, 15),
       timezone: '+05:30',
@@ -341,14 +324,12 @@ describe('NutritionService.getRecentLoggedDays', () => {
     jest.clearAllMocks();
   });
 
-  /** Wires the range query to return `logs`. */
   function withLogs(logs: NutritionLog[]) {
     mockDatabase.get.mockReturnValue({
       query: jest.fn().mockReturnValue({ fetch: jest.fn().mockResolvedValue(logs) }),
     } as any);
   }
 
-  /** A log placed at local noon `daysAgo` days back, so day bucketing is unambiguous. */
   function logDaysAgo(
     daysAgo: number,
     id: string,
@@ -459,7 +440,6 @@ describe('NutritionService.getRecentLoggedDays', () => {
 });
 
 describe('NutritionService.normalizeAiMealIngredients', () => {
-  /** A `foods` collection that counts how it was reached. */
   function wireFoods(rows: Record<string, unknown>[]) {
     const fetch = jest.fn().mockResolvedValue(rows);
     const query = jest.fn(() => ({ fetch }));
@@ -510,7 +490,6 @@ describe('NutritionService.normalizeAiMealIngredients', () => {
     expect(query).toHaveBeenCalledTimes(1);
     expect(find).not.toHaveBeenCalled();
     expect(result).toHaveLength(50);
-    // Scaled from the stored per-100g values, not the zeroes the LLM sent.
     expect(result[0]).toMatchObject({ kcal: 100, protein: 10, carbs: 20, fat: 5, fiber: 2 });
   });
 
@@ -539,8 +518,6 @@ describe('NutritionService.normalizeAiMealIngredients', () => {
   });
 
   it('rejects when the lookup fails instead of silently unlinking every ingredient', async () => {
-    // A swallowed failure would leave the map empty, strip every foodId, and log a
-    // foundation-food meal at the zero macros the LLM deliberately sent.
     const fetch = jest.fn().mockRejectedValue(new Error('db unavailable'));
     mockDatabase.get.mockReturnValue({ query: jest.fn(() => ({ fetch })) } as any);
 
@@ -567,13 +544,9 @@ describe('NutritionService.logCustomMeal consumedTime', () => {
   it('logs the chosen time of day on the chosen day', async () => {
     const logFood = jest.spyOn(NutritionService, 'logFood').mockResolvedValue({} as NutritionLog);
 
-    await NutritionService.logCustomMeal(
-      meal,
-      new Date(2026, 2, 10, 23, 59), // the day picked; its own time-of-day must not leak through
-      'breakfast',
-      100,
-      { consumedTime: new Date(2020, 0, 1, 8, 30) } // only the wall-clock time matters
-    );
+    await NutritionService.logCustomMeal(meal, new Date(2026, 2, 10, 23, 59), 'breakfast', 100, {
+      consumedTime: new Date(2020, 0, 1, 8, 30),
+    });
 
     const consumed = logFood.mock.calls[0][1] as Date;
     expect([consumed.getFullYear(), consumed.getMonth(), consumed.getDate()]).toEqual([
@@ -956,7 +929,6 @@ describe('scaleMealNutritionLogsToTotalGrams', () => {
     (servings as unknown as { snapshotBasis: string }).snapshotBasis = 'per_serving';
     const [gramsDraft, servingsDraft] = [grams, servings].map(capturePreparedUpdate);
 
-    // Only the rice has a gram weight; doubling the meal doubles the bars too.
     await scaleMealNutritionLogsToTotalGrams(
       [
         { log: grams, gramWeight: 100 },

@@ -12,7 +12,6 @@ import { UserMetricService } from './UserMetricService';
 import { UserService } from './UserService';
 import { type ProgressiveOverloadDataPoint, WorkoutAnalytics } from './WorkoutAnalytics';
 
-/** Everything `projectGoal` needs about a 1RM goal that has to be read from the database. */
 export interface OneRmGoalInputs {
   dataPoints: ProgressiveOverloadDataPoint[];
   hasPerformed1RMDate: number | null;
@@ -23,23 +22,16 @@ export interface OneRmGoalInputs {
   muscleGroup: MuscleGroup | null;
 }
 
-/** A span of time whose training should not count as evidence (a deliberately lighter week). */
 export type ExcludedWindow = { from: number; until: number };
 
-/** How far back `getRecentFirstSetAverage1RM` looks. Keep in step with its default. */
 const RECENT_AVERAGE_WEEKS = 2;
 
-/**
- * Input for creating or updating an ExerciseGoal.
- * Note: All weight values (targetWeight, baseline1rm) must be provided in KILOGRAMS.
- * The UI layer is responsible for converting from/to Imperial units if necessary.
- */
 export interface ExerciseGoalInput {
   goalType: ExerciseGoalType;
   exerciseId?: string;
   exerciseNameSnapshot?: string;
-  targetWeight?: number; // Always in kg
-  baseline1rm?: number; // Always in kg
+  targetWeight?: number;
+  baseline1rm?: number;
   targetSessionsPerWeek?: number;
   targetStepsPerDay?: number;
   targetDistanceM?: number;
@@ -50,13 +42,6 @@ export interface ExerciseGoalInput {
 }
 
 export class ExerciseGoalService {
-  /**
-   * Reads what the projection of a 1RM goal is built from. Shared by the goal screens and the
-   * Weekly Review so the two cannot disagree about whether a lift is on pace.
-   *
-   * `excludeWindows` leaves deliberately light training out: its data points are dropped, and the
-   * "recent average" shortcut is skipped when it would span one (it cannot be filtered by date).
-   */
   static async load1rmGoalInputs(
     goal: ExerciseGoal,
     options: { excludeWindows?: readonly ExcludedWindow[] } = {}
@@ -95,7 +80,6 @@ export class ExerciseGoalService {
     };
   }
 
-  /** The projection of a 1RM goal, or null when it has no target or no baseline to measure from. */
   static project1rmGoal(
     goal: ExerciseGoal,
     inputs: OneRmGoalInputs,
@@ -124,7 +108,6 @@ export class ExerciseGoalService {
     });
   }
 
-  /** Reads and projects in one go, for callers that have no use for the inputs themselves. */
   static async evaluate1rmGoal(
     goal: ExerciseGoal,
     options: { excludeWindows?: readonly ExcludedWindow[] } = {}
@@ -133,9 +116,6 @@ export class ExerciseGoalService {
     return inputs ? this.project1rmGoal(goal, inputs) : null;
   }
 
-  /**
-   * Get all active goals (effective_until IS NULL and not deleted)
-   */
   static async getActiveGoals(): Promise<ExerciseGoal[]> {
     return await database
       .get<ExerciseGoal>('exercise_goals')
@@ -147,9 +127,6 @@ export class ExerciseGoalService {
       .fetch();
   }
 
-  /**
-   * Get the active workout consistency goal, if the user has one.
-   */
   static async getActiveConsistencyGoal(): Promise<ExerciseGoal | null> {
     const goals = await database
       .get<ExerciseGoal>('exercise_goals')
@@ -165,9 +142,6 @@ export class ExerciseGoalService {
     return goals[0] ?? null;
   }
 
-  /**
-   * Get active goal for a specific exercise + type combination
-   */
   static async getActiveGoalForExercise(
     exerciseId: string,
     goalType: ExerciseGoalType
@@ -185,9 +159,6 @@ export class ExerciseGoalService {
     return goals[0] ?? null;
   }
 
-  /**
-   * Get paginated history (effective_until IS NOT NULL)
-   */
   static async getGoalHistory(limit?: number, offset?: number): Promise<ExerciseGoal[]> {
     let query = database
       .get<ExerciseGoal>('exercise_goals')
@@ -208,14 +179,9 @@ export class ExerciseGoalService {
     return await query.fetch();
   }
 
-  /**
-   * Save a new goal. Automatically supersedes any existing active goal
-   * for the same (exercise_id, goal_type) pair in a single transaction.
-   */
   static async saveGoal(data: ExerciseGoalInput): Promise<ExerciseGoal> {
     const now = Date.now();
 
-    // Read BEFORE entering the write block
     let existingGoalToSupersede: ExerciseGoal | null = null;
     let existingConsistencyGoals: ExerciseGoal[] = [];
 
@@ -235,7 +201,6 @@ export class ExerciseGoalService {
     }
 
     return await database.write(async () => {
-      // Supersede old goals
       if (existingGoalToSupersede) {
         await existingGoalToSupersede.update((record) => {
           record.effectiveUntil = now;
@@ -250,7 +215,6 @@ export class ExerciseGoalService {
         });
       }
 
-      // Create new goal
       return await database.get<ExerciseGoal>('exercise_goals').create((record) => {
         record.exerciseId = data.exerciseId ?? null;
         record.exerciseNameSnapshot = data.exerciseNameSnapshot ?? null;
@@ -272,9 +236,6 @@ export class ExerciseGoalService {
     });
   }
 
-  /**
-   * Update an existing goal. Does NOT modify baseline_1rm.
-   */
   static async updateGoal(id: string, updates: Partial<ExerciseGoalInput>): Promise<ExerciseGoal> {
     return await database.write(async () => {
       const goal = await database.get<ExerciseGoal>('exercise_goals').find(id);
@@ -307,9 +268,6 @@ export class ExerciseGoalService {
     });
   }
 
-  /**
-   * Get active goal for a specific exercise (any goal type)
-   */
   static async getActiveGoalsForExercise(exerciseId: string): Promise<ExerciseGoal[]> {
     return await database
       .get<ExerciseGoal>('exercise_goals')
@@ -321,9 +279,6 @@ export class ExerciseGoalService {
       .fetch();
   }
 
-  /**
-   * Update only the baseline 1RM for a goal.
-   */
   static async updateBaseline1rm(id: string, baseline1rm: number): Promise<ExerciseGoal> {
     return await database.write(async () => {
       const goal = await database.get<ExerciseGoal>('exercise_goals').find(id);
@@ -348,11 +303,8 @@ export class ExerciseGoalService {
       const goalType = goal.goalType;
       const exerciseId = goal.exerciseId;
 
-      // markAsDeleted is a @writer, so it has to join this transaction via callWriter
-      // rather than nest a new one (which would stall the queue).
       await writer.callWriter(() => goal.markAsDeleted());
 
-      // If this was an active goal, try to restore the previous one
       if (wasActive) {
         let query = database
           .get<ExerciseGoal>('exercise_goals')
@@ -365,7 +317,6 @@ export class ExerciseGoalService {
             Q.take(1)
           );
 
-        // For 1RM goals, also filter by exercise
         if (goalType === '1rm' && exerciseId) {
           query = database
             .get<ExerciseGoal>('exercise_goals')

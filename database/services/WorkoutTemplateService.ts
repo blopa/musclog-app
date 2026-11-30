@@ -43,10 +43,6 @@ import { UserService } from './UserService';
 import { type CreateWorkoutPlanData, WorkoutPlanService } from './WorkoutPlanService';
 import { WorkoutProgressionService } from './WorkoutProgressionService';
 
-/**
- * Exercise data for workout template creation/editing.
- * Combines Exercise model fields with WorkoutTemplateExercise and WorkoutTemplateSet data.
- */
 export type ExerciseInWorkout = Pick<Exercise, 'id'> & {
   label: string;
   description: string;
@@ -61,7 +57,6 @@ export type ExerciseInWorkout = Pick<Exercise, 'id'> & {
   isBodyweight: boolean;
   restTimeAfter?: number;
   setType?: string;
-  /** The exercise's progression rule; null/undefined keeps the automatic progression. */
   progression?: ProgressionRule | null;
 };
 
@@ -74,10 +69,6 @@ export interface SaveTemplateData {
   icon?: string;
   exercises: ExerciseInWorkout[];
   selectedDays: number[];
-  /**
-   * Replacement plan membership. undefined leaves memberships untouched; [] moves the template
-   * to Unplanned. Never default this field to an empty array.
-   */
   planIds?: string[];
 }
 
@@ -88,9 +79,6 @@ export interface PlanTemplateInput {
 }
 
 export class WorkoutTemplateService {
-  /**
-   * Get template with all details (exercises, sets, and schedule)
-   */
   static async getTemplateWithDetails(templateId: string): Promise<{
     template: WorkoutTemplate;
     templateExercises: WorkoutTemplateExercise[];
@@ -155,10 +143,6 @@ export class WorkoutTemplateService {
     }
   }
 
-  /**
-   * Get a template by exact name (for AI context: upcoming workout details).
-   * Returns null if not found or multiple exist (first match by created_at asc).
-   */
   static async getTemplateByName(name: string): Promise<WorkoutTemplate | null> {
     const templates = await database
       .get<WorkoutTemplate>('workout_templates')
@@ -167,9 +151,6 @@ export class WorkoutTemplateService {
     return templates[0] ?? null;
   }
 
-  /**
-   * Convert template exercises and sets to ExerciseInWorkout array
-   */
   static async convertTemplateExercisesToUI(
     templateExercises: WorkoutTemplateExercise[],
     sets: WorkoutTemplateSet[]
@@ -254,21 +235,12 @@ export class WorkoutTemplateService {
     return exercisesInWorkout;
   }
 
-  /**
-   * Save or update workout template
-   */
   static async saveTemplate(data: SaveTemplateData): Promise<WorkoutTemplate> {
     const now = Date.now();
 
     return database.write(() => this.saveTemplateInWriter(data, now));
   }
 
-  /**
-   * The exercise and set rows for one template, as unsaved prepared creates.
-   *
-   * Set order runs across the whole template rather than restarting per exercise, which is what
-   * `set_order` means everywhere else in the app.
-   */
   private static prepareTemplateExerciseGraph(
     templateId: string,
     exercises: ExerciseInWorkout[],
@@ -361,10 +333,6 @@ export class WorkoutTemplateService {
     return records;
   }
 
-  /**
-   * A brand-new template and its whole graph, prepared and unsaved. Pure — no reads, no writes —
-   * so a caller building several templates can commit all of them in one batch.
-   */
   private static prepareNewTemplate(
     data: SaveTemplateData,
     now: number
@@ -387,7 +355,6 @@ export class WorkoutTemplateService {
     };
   }
 
-  /** Standalone weekday rows for a template that owns its own calendar. */
   private static prepareSchedules(templateId: string, days: number[], now: number): Model[] {
     const collection = database.get<Schedule>('schedules');
     return days
@@ -402,22 +369,11 @@ export class WorkoutTemplateService {
       );
   }
 
-  /**
-   * Every record a save implies, prepared but uncommitted, plus the template it targets.
-   *
-   * Reads first, then a single pure prepare pass. `database.write()` serialises writers but does
-   * NOT roll back a batch that already landed, so anything committed before a later step throws
-   * stays committed — the reason this returns records instead of writing them itself.
-   */
   private static async prepareNewTemplateSave(
     data: SaveTemplateData,
     now: number
   ): Promise<{ template: WorkoutTemplate; records: Model[] }> {
     const created = this.prepareNewTemplate(data, now);
-    // Nothing exists to conflict with a brand-new template, so membership and schedules are the
-    // only remaining question and `activePlanIds` decides it exactly as in the edit path — which
-    // is why this is written the same way, rather than as a ternary whose empty arm needs casts
-    // to line up with the call's return type.
     let activePlanIds: string[] = [];
     let membershipRecords: Model[] = [];
 
@@ -442,15 +398,6 @@ export class WorkoutTemplateService {
     };
   }
 
-  /**
-   * The edit path of {@link saveTemplate}: reads everything the save will touch, then prepares and
-   * commits it all inside `commitPrepared`.
-   *
-   * Every existing record is snapshotted first. If any `prepareUpdate` throws mid-pass, the ones
-   * already prepared would stay "pending" in WatermelonDB's model cache and make every retry fail
-   * on the template itself until the app restarts (Sentry WORKOUT-M1/M2). `commitPrepared` restores
-   * them, and `database.batch` clears pending state itself, so a failed batch is already safe.
-   */
   private static async saveExistingTemplate(
     data: SaveTemplateData,
     templateId: string,
@@ -476,7 +423,6 @@ export class WorkoutTemplateService {
         .get<Schedule>('schedules')
         .query(Q.where('template_id', templateId), Q.where('deleted_at', Q.eq(null)))
         .fetch(),
-      // Only a membership sync prepares updates on these rows; otherwise they are never touched.
       data.planIds !== undefined
         ? WorkoutPlanRepository.getMembershipsForTemplate(templateId).fetch()
         : Promise.resolve([]),
@@ -489,11 +435,8 @@ export class WorkoutTemplateService {
       ...existingSchedules,
       ...existingMemberships,
     ];
-    // Inside the writer nothing legitimately holds these pending, so a leftover state from an
-    // abandoned prepare would otherwise fail every save of this workout until the app restarts.
     const stale = clearStalePending(owned);
     if (stale.length > 0) {
-      // Unexplained leak: say what was stuck and what failed before it. Never blocks the save.
       const lastFailure = getLastCommitFailure();
       void captureMessage('Stale pending records cleared before saving a workout', {
         level: 'warning',
@@ -514,10 +457,6 @@ export class WorkoutTemplateService {
     }
 
     await commitPrepared(database, owned, async () => {
-      // Resolve plan membership BEFORE deciding schedules: calendar ownership depends on the
-      // outcome. A template with at least one active membership takes its weekdays from that
-      // membership, so writing standalone `schedules` for it too would leave two live calendar
-      // stores for one workout — dormant rows that silently resurrect if it later leaves the plan.
       let membershipRecords: Model[] = [];
       let activePlanIds: string[] = [];
 
@@ -525,13 +464,9 @@ export class WorkoutTemplateService {
         ({ activePlanIds, records: membershipRecords } =
           await WorkoutPlanService.prepareSyncTemplateMemberships(templateId, data.planIds, now));
       } else if (data.selectedDays.length > 0) {
-        // planIds omitted means "leave memberships alone", so read the current set. Only worth a
-        // query when there are days that would otherwise be written.
         activePlanIds = await WorkoutPlanService.getActivePlanIdsForTemplate(templateId);
       }
 
-      // Joining a plan already retires the standalone schedules (the membership sync prepares
-      // them). Preparing the same row twice in one pass is the "pending changes" error.
       const alreadyPrepared = new Set(membershipRecords.map((record) => record.id));
       const softDelete = <T extends Model & { deletedAt?: number; updatedAt: number }>(record: T) =>
         record.prepareUpdate((draft) => {
@@ -549,7 +484,6 @@ export class WorkoutTemplateService {
               : parseWorkoutInsightsType(t.workoutInsightsType);
           t.type = data.type ?? t.type;
           t.icon = data.icon ?? t.icon;
-          // Standalone calendar data lives in schedules. Clear any deprecated compatibility copy.
           t.weekDaysJson = undefined;
           t.updatedAt = now;
         }),
@@ -586,13 +520,6 @@ export class WorkoutTemplateService {
     return template;
   }
 
-  /**
-   * Creates a plan and all of its workouts as ONE batch.
-   *
-   * The whole graph is prepared before anything is written, because a WatermelonDB writer
-   * serialises work but does not roll it back: committing template by template and then failing on
-   * the plan would leave orphaned workouts, exercises and sets behind with no plan to reach them.
-   */
   static async createPlanWithTemplates(
     planData: Omit<CreateWorkoutPlanData, 'memberships'>,
     inputs: PlanTemplateInput[]
@@ -622,9 +549,6 @@ export class WorkoutTemplateService {
     });
   }
 
-  /**
-   * Get all active workout templates with metadata (exercise count, last completed, etc.)
-   */
   static async getAllTemplatesWithMetadata(scope: 'active' | 'archived' = 'active'): Promise<
     {
       id: string;
@@ -633,26 +557,22 @@ export class WorkoutTemplateService {
       type?: string;
       icon?: string;
       exerciseCount: number;
-      lastCompleted?: string; // Formatted relative date string
+      lastCompleted?: string;
       lastCompletedTimestamp?: number;
-      duration?: string; // Formatted duration string
+      duration?: string;
       image?: any;
     }[]
   > {
-    // Fetch templates based on scope
     const templates =
       scope === 'archived'
         ? await WorkoutTemplateRepository.getArchived().fetch()
         : await WorkoutTemplateRepository.getActive().fetch();
 
-    // Process each template to get metadata
     const templatesWithMetadata = await Promise.all(
       templates.map((template) => this.processTemplateMetadata(template))
     );
 
-    // Sort by last completed (most recent first), then by creation date
     templatesWithMetadata.sort((a, b) => {
-      // If one has lastCompleted and other doesn't, prioritize the one with lastCompleted
       if (a.lastCompletedTimestamp && !b.lastCompletedTimestamp) {
         return -1;
       }
@@ -661,21 +581,16 @@ export class WorkoutTemplateService {
         return 1;
       }
 
-      // If both have lastCompleted, sort by timestamp (most recent first)
       if (a.lastCompletedTimestamp && b.lastCompletedTimestamp) {
         return b.lastCompletedTimestamp - a.lastCompletedTimestamp;
       }
 
-      // If neither has lastCompleted, maintain original order (by created_at desc)
       return 0;
     });
 
     return templatesWithMetadata;
   }
 
-  /**
-   * Helper function to process a single template and get its metadata
-   */
   private static async processTemplateMetadata(template: WorkoutTemplate): Promise<{
     id: string;
     name: string;
@@ -691,7 +606,6 @@ export class WorkoutTemplateService {
     const templateExercises = (await template.templateExercises?.fetch()) ?? [];
     const exerciseCount = templateExercises.filter((te) => !te.deletedAt).length;
 
-    // Get last completed workout log for this template
     const workoutLogs = await database
       .get<WorkoutLog>('workout_logs')
       .query(
@@ -712,7 +626,6 @@ export class WorkoutTemplateService {
       lastCompletedTimestamp = lastLog.completedAt || undefined;
 
       if (lastCompletedTimestamp) {
-        // Format relative date
         const date = new Date(lastCompletedTimestamp);
         const now = new Date();
         const diffMs = now.getTime() - date.getTime();
@@ -728,14 +641,12 @@ export class WorkoutTemplateService {
           lastCompleted = i18n.t('common.oneWeekAgo');
         } else if (diffDays < 30) {
           const weeks = Math.floor(diffDays / 7);
-          // When diffDays >= 14, weeks >= 2, so always plural
           lastCompleted = i18n.t('common.weeksAgo', { count: weeks });
         } else {
           const months = Math.floor(diffDays / 30);
           lastCompleted = i18n.t('common.monthsAgo', { count: months });
         }
 
-        // Calculate duration if available
         if (lastLog.startedAt && lastLog.completedAt) {
           const durationMinutes = Math.round((lastLog.completedAt - lastLog.startedAt) / 60000);
           if (durationMinutes < 60) {
@@ -762,14 +673,10 @@ export class WorkoutTemplateService {
       lastCompleted,
       lastCompletedTimestamp,
       duration,
-      image: require('../../assets/musclog-icon-fallback.png'), // Default image for now
+      image: require('../../assets/musclog-icon-fallback.png'),
     };
   }
 
-  /**
-   * Get workout templates with pagination (for Manage Workout Template Data modal).
-   * Active templates only, ordered by created_at desc.
-   */
   static async getWorkoutTemplatesPaginated(
     limit: number,
     offset: number
@@ -786,9 +693,6 @@ export class WorkoutTemplateService {
     return await query.fetch();
   }
 
-  /**
-   * Get templates with metadata and pagination support
-   */
   static async getTemplatesWithMetadataPaginated(
     limit?: number,
     offset?: number,
@@ -807,7 +711,6 @@ export class WorkoutTemplateService {
       image?: any;
     }[]
   > {
-    // Fetch templates with pagination based on scope
     let query =
       scope === 'archived'
         ? WorkoutTemplateRepository.getArchived()
@@ -815,7 +718,6 @@ export class WorkoutTemplateService {
 
     if (limit) {
       if (offset !== undefined && offset !== null && offset > 0) {
-        // Apply both skip and take together - skip must come before take
         query = query.extend(Q.skip(offset), Q.take(limit));
       } else {
         query = query.extend(Q.take(limit));
@@ -824,14 +726,11 @@ export class WorkoutTemplateService {
 
     const templates = await query.fetch();
 
-    // Process each template to get metadata
     const templatesWithMetadata = await Promise.all(
       templates.map((template) => this.processTemplateMetadata(template))
     );
 
-    // Sort by last completed (most recent first), then by creation date
     templatesWithMetadata.sort((a, b) => {
-      // If one has lastCompleted and other doesn't, prioritize the one with lastCompleted
       if (a.lastCompletedTimestamp && !b.lastCompletedTimestamp) {
         return -1;
       }
@@ -840,37 +739,16 @@ export class WorkoutTemplateService {
         return 1;
       }
 
-      // If both have lastCompleted, sort by timestamp (most recent first)
       if (a.lastCompletedTimestamp && b.lastCompletedTimestamp) {
         return b.lastCompletedTimestamp - a.lastCompletedTimestamp;
       }
 
-      // If neither has lastCompleted, maintain original order (by created_at desc)
       return 0;
     });
 
     return templatesWithMetadata;
   }
 
-  /**
-   * Calculate suggested weight for an exercise based on user profile and exercise characteristics
-   *
-   * Formula based on strength standards research:
-   * - Uses bodyweight multipliers from established strength standards (ExRx.net, Strength Level)
-   * - Experience factors derived from strength standards ratios:
-   *   - Beginner: ~40% of intermediate capacity (based on strength standards showing beginners lift ~0.5x BW vs intermediate ~1.25x BW for bench)
-   *   - Intermediate: 100% (baseline)
-   *   - Advanced: ~140% of intermediate capacity (based on advanced lifters achieving ~1.75x BW vs intermediate ~1.25x BW)
-   * - Age factors: Conservative reduction for older adults, though research shows resistance training remains effective
-   *
-   * References:
-   * - Strength Standards: https://exrx.net/WorkoutTools/StrengthStandards
-   * - Bodyweight multipliers vary by exercise and experience level
-   *
-   * Note: Weight is always stored in kg in the database. The result is rounded to a whole number
-   * in `units` — the unit this exercise's weights are SHOWN in (`resolveWeightUnits`), so a lifter
-   * in pounds sees a clean 135, not 134.9.
-   */
   private static calculateSuggestedWeight(
     userWeightKg: number,
     loadMultiplier: number,
@@ -879,64 +757,41 @@ export class WorkoutTemplateService {
     isBodyweight: boolean,
     units: Units
   ): number {
-    // Bodyweight exercises always return 0
     if (isBodyweight || loadMultiplier === 0) {
       return 0;
     }
 
-    // Experience factor based on strength standards research
-    // Strength standards show: Beginner ~0.5x BW, Intermediate ~1.25x BW, Advanced ~1.75x BW (for bench press)
-    // Normalized to intermediate as baseline (1.0):
     let experienceFactor: number;
     switch (liftingExperience) {
       case 'beginner':
-        // Beginner lifts ~40% of intermediate capacity (0.5/1.25 = 0.4)
-        // Using 0.4 for conservative starting point
         experienceFactor = 0.4;
         break;
       case 'intermediate':
-        // Intermediate is the baseline (100%)
         experienceFactor = 1.0;
         break;
       case 'advanced':
-        // Self-declared and unproven: with no logged set to go on, an advanced lifter starts at
-        // the intermediate load and works up, rather than at 1.4 times it.
         experienceFactor = 1.0;
         break;
       default:
-        // Unknown experience level, default to intermediate
         experienceFactor = 1.0;
     }
 
-    // Age factor: Conservative reduction for older users
-    // Research shows resistance training remains effective for older adults, but we apply
-    // slight reduction for safety and recovery considerations
     let ageFactor: number;
     if (age < 35) {
-      ageFactor = 1.0; // No reduction for younger adults
+      ageFactor = 1.0;
     } else if (age < 50) {
-      ageFactor = 0.95; // 5% reduction for middle-aged adults
+      ageFactor = 0.95;
     } else if (age < 65) {
-      ageFactor = 0.9; // 10% reduction for older adults
+      ageFactor = 0.9;
     } else {
-      ageFactor = 0.85; // 15% reduction for seniors (still effective per research)
+      ageFactor = 0.85;
     }
 
-    // Calculate suggested weight: userWeight × loadMultiplier × experienceFactor × ageFactor
-    // The loadMultiplier represents the typical bodyweight multiplier for the exercise at intermediate level
-    // We then adjust based on experience and age
     const suggestedWeightKg = userWeightKg * loadMultiplier * experienceFactor * ageFactor;
 
     return roundWeightForUnits(suggestedWeightKg, units);
   }
 
-  /**
-   * Get suggested weight (kg) and reps for an exercise when adding to a session.
-   * Logic:
-   * 1. Check user history for this specific exercise (most recent logged set).
-   * 2. If no history, fall back to profile-based calculation.
-   * Reps: compound → 10, isolation/machine/etc → 14.
-   */
   static async getSuggestedWeightAndRepsForExercise(
     exerciseId: string
   ): Promise<{ weightKg: number; reps: number }> {
@@ -950,12 +805,9 @@ export class WorkoutTemplateService {
       return { weightKg: 0, reps: defaultReps };
     }
 
-    // The step and the rounding follow the gym's equipment and the unit THIS exercise is shown in.
-    // A failure to read the gym must never stop a suggestion, so it falls back to no gym.
     const gym = await GymService.getActiveGym().catch(() => null);
     const units = (await ExerciseUserSettingsService.getWeightUnitsResolver(gym))(exerciseId);
 
-    // 1. Try to get from history with Smart Double Progression
     try {
       const projection = await WorkoutProgressionService.projectAdHocExercise(exercise);
       if (projection?.sets[0]) {
@@ -966,7 +818,6 @@ export class WorkoutTemplateService {
       handleError(err, 'WorkoutTemplateService.getSuggestedWeight');
     }
 
-    // 2. Fallback to profile-based calculation
     const user = await UserService.getCurrentUser();
     const weightMetric = await UserMetricService.getLatest('weight');
 
@@ -1000,24 +851,14 @@ export class WorkoutTemplateService {
     return { weightKg, reps };
   }
 
-  /**
-   * Create workout templates from a JSON template, splitting by day
-   * Each day becomes a separate workout template
-   */
   static async createWorkoutsFromJsonTemplate(
     rawTemplate: RawWorkoutTemplate,
     options: {
-      /**
-       * `'weekly'` pins the workouts to `weekDays` (alternating A/B) so the plan's reminders and the
-       * calendar fire on those days. Omitted, the plan rotates through its workouts with no weekdays
-       * — what the program catalogue and the first-workout screen have always done.
-       */
       cycleType?: 'weekly';
       weekDays?: number[];
     } = {}
   ): Promise<{ plan: WorkoutPlan | null; templates: WorkoutTemplate[] }> {
     const theme = await getTheme();
-    // Validate that exercises is an array
     if (!Array.isArray(rawTemplate.exercises)) {
       throw new Error('Template exercises must be an array');
     }
@@ -1044,12 +885,10 @@ export class WorkoutTemplateService {
       throw new Error('Template has no valid exercises');
     }
 
-    // Fetch user context for weight calculation
     const user = await UserService.getCurrentUser();
     const weightMetric = await UserMetricService.getLatest('weight');
 
-    // Convert user weight to kg (default to 70 kg if not available)
-    let userWeightKg = 70; // Default fallback
+    let userWeightKg = 70;
     if (weightMetric) {
       const decrypted = await weightMetric.getDecrypted();
       userWeightKg = decrypted.value;
@@ -1058,10 +897,8 @@ export class WorkoutTemplateService {
       }
     }
 
-    // Get user lifting experience (default to 'intermediate' if not available)
     const liftingExperience = user?.liftingExperience || 'intermediate';
 
-    // Get user age (default to 30 if not available, which gives ageFactor 1.0)
     const age = user ? user.getAge() : 30;
 
     const allExercises = await database
@@ -1073,7 +910,6 @@ export class WorkoutTemplateService {
       await GymService.getActiveGym().catch(() => null)
     );
 
-    // Group exercises by day
     const exercisesByDay = new Map<number, typeof exercises>();
     exercises.forEach((exercise) => {
       const day = exercise.day;
@@ -1084,7 +920,6 @@ export class WorkoutTemplateService {
       exercisesByDay.get(day)!.push(exercise);
     });
 
-    // Get unique days and sort them
     const days = Array.from(exercisesByDay.keys()).sort((a, b) => a - b);
 
     const planTemplates: PlanTemplateInput[] = [];
@@ -1092,8 +927,6 @@ export class WorkoutTemplateService {
     for (const day of days) {
       const dayExercises = exercisesByDay.get(day)!;
 
-      // Group exercises by catalogue slug (in case the same exercise appears multiple times)
-      // We'll combine them into a single exercise entry with the sets/reps from the first occurrence
       const exerciseMap = new Map<string, (typeof exercises)[0]>();
       dayExercises.forEach((exercise) => {
         if (!exerciseMap.has(exercise.exerciseSlug)) {
@@ -1101,7 +934,6 @@ export class WorkoutTemplateService {
         }
       });
 
-      // Convert to ExerciseInWorkout format
       const exercisesInWorkout: ExerciseInWorkout[] = [];
       for (const [exerciseSlug, exerciseData] of exerciseMap) {
         const databaseExerciseId = appExerciseId(exerciseSlug);
@@ -1121,7 +953,6 @@ export class WorkoutTemplateService {
           : theme.colors.accent.primary10;
         const iconColor = isBodyweight ? theme.colors.text.secondary : theme.colors.accent.primary;
 
-        // Calculate suggested weight based on user profile and exercise characteristics
         const loadMultiplier = dbExercise.loadMultiplier ?? 1.0;
         const suggestedWeight = this.calculateSuggestedWeight(
           userWeightKg,
@@ -1140,8 +971,7 @@ export class WorkoutTemplateService {
           iconBgColor,
           iconColor,
           groupId: exerciseData.supersetGroup
-            ? // Group ids are only compared within one template, so repeat imports may safely reuse it.
-              `${rawTemplate.title}-day-${day}-${exerciseData.supersetGroup}`
+            ? `${rawTemplate.title}-day-${day}-${exerciseData.supersetGroup}`
             : undefined,
           notes:
             [
@@ -1166,7 +996,6 @@ export class WorkoutTemplateService {
         continue;
       }
 
-      // Create workout template name
       const dayName = rawTemplate.dayNames?.[String(day)];
       const templateName =
         dayName ?? i18n.t('workouts.plans.defaultDayName', { day, defaultValue: `Day ${day}` });
@@ -1192,7 +1021,6 @@ export class WorkoutTemplateService {
     let inputs = planTemplates;
     if (weekly) {
       const assigned = distributeWeekDays(planTemplates.length, options.weekDays ?? []);
-      // A workout with no weekday would never be scheduled in a weekly plan, so it is left out.
       inputs = planTemplates
         .map((input, index) => ({ ...input, weekDays: assigned[index] }))
         .filter((input) => input.weekDays.length > 0)
@@ -1211,25 +1039,16 @@ export class WorkoutTemplateService {
     );
   }
 
-  /**
-   * Archive a workout template
-   */
   static async archiveTemplate(templateId: string): Promise<void> {
     const template = await database.get<WorkoutTemplate>('workout_templates').find(templateId);
     await template.archive();
   }
 
-  /**
-   * Unarchive a workout template
-   */
   static async unarchiveTemplate(templateId: string): Promise<void> {
     const template = await database.get<WorkoutTemplate>('workout_templates').find(templateId);
     await template.unarchive();
   }
 
-  /**
-   * Duplicate a workout template (create a copy)
-   */
   static async duplicateTemplate(templateId: string): Promise<WorkoutTemplate> {
     return await database.write(async () => {
       const { template, templateExercises, sets, schedule } =
@@ -1324,9 +1143,6 @@ export class WorkoutTemplateService {
     });
   }
 
-  /**
-   * Get all archived templates with metadata
-   */
   static async getArchivedTemplatesWithMetadata(): Promise<
     {
       id: string;
@@ -1391,9 +1207,6 @@ export class WorkoutTemplateService {
     return templatesWithMetadata;
   }
 
-  /**
-   * Format timestamp to relative date string (e.g., "2 days ago", "1 week ago")
-   */
   private static formatRelativeDate(timestamp: number): string {
     const now = Date.now();
     const diffMs = now - timestamp;
@@ -1429,13 +1242,6 @@ export class WorkoutTemplateService {
     return i18n.t('common.yearsAgo', { count: years });
   }
 
-  /**
-   * Build the share message for a workout template: its name, optional description and bullet-listed
-   * exercise names, then, when its catalogue exercises can travel, an `https://musclog.app/open#workout=…`
-   * link that opens the import review in the app (or the bridge page with the store buttons for
-   * someone without it). The list stays above the link so a recipient who cannot open it still reads
-   * the workout. Custom exercises are named in the list but never in the link (see `buildTemplateShare`).
-   */
   static async getShareMessage(templateId: string): Promise<string> {
     const { template, templateExercises, sets } = await this.getTemplateWithDetails(templateId);
     const exerciseIds = [
@@ -1476,9 +1282,6 @@ export class WorkoutTemplateService {
     return lines.join('\n');
   }
 
-  /**
-   * Delete workout template (soft delete)
-   */
   static async deleteTemplate(id: string): Promise<void> {
     return this.deleteTemplateInternal(id);
   }
@@ -1539,9 +1342,6 @@ export class WorkoutTemplateService {
     }
   }
 
-  /**
-   * Update workout template
-   */
   static async updateTemplate(
     id: string,
     updates: {

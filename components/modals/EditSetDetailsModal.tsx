@@ -20,9 +20,7 @@ type EditSetDetailsModalProps = {
   initialPartials: number;
   initialRepsInReserve: number;
   showRir?: boolean;
-  /** The +/- step of the weight input, in the displayed unit. Follows the active gym's plates. */
   weightStep?: number;
-  /** The unit the weight is entered in (the exercise's own, else the account's). */
   units?: Units;
 };
 
@@ -48,7 +46,6 @@ export function EditSetDetailsModal({
   const [partials, setPartials] = useState(initialPartials);
   const [repsInReserve, setRepsInReserve] = useState(initialRepsInReserve);
 
-  // Reset values when modal opens
   useEffect(() => {
     if (visible) {
       const syncValues = () => {
@@ -93,7 +90,6 @@ export function EditSetDetailsModal({
       }
     >
       <View className="gap-6">
-        {/* Weight */}
         <NewNumericalInput
           label={`${t('workoutSession.weight')} (${t(weightUnitKey)})`}
           value={weight}
@@ -102,7 +98,6 @@ export function EditSetDetailsModal({
           step={weightStep}
         />
 
-        {/* Reps */}
         <NewNumericalInput
           label={t('workoutSession.reps')}
           value={reps}
@@ -111,7 +106,6 @@ export function EditSetDetailsModal({
           step={1}
         />
 
-        {/* Partial Reps */}
         <NewNumericalInput
           label={t('editSetDetails.partialReps')}
           value={partials}
@@ -120,7 +114,6 @@ export function EditSetDetailsModal({
           step={1}
         />
 
-        {/* Reps in Reserve */}
         {showRir ? (
           <NewNumericalInput
             label={t('editSetDetails.repsInReserve')}

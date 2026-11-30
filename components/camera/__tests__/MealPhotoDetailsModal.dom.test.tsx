@@ -8,7 +8,6 @@ jest.mock('@/utils/webPhoneFrame', () => ({ useWebModalLayerStyle: () => ({}) })
 jest.mock('@/components/ZoomableThumbnail', () => ({
   ZoomableThumbnail: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
-// The shell is covered by its own tests; here only its children and footer matter.
 jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: ({
     visible,

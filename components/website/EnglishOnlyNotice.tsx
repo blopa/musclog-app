@@ -6,19 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { localeForLanguage } from '@/components/website/localeRoutes';
 import { hue, surface } from '@/components/website/websiteColors';
 
-/** How long the notice stays on screen before it goes away by itself. */
 export const ENGLISH_ONLY_NOTICE_MS = 7000;
 
-/**
- * The note shown when a visitor switches language on a page that only exists in English (the blog):
- * the interface changes language but the address and the posts stay English, so this says so.
- *
- * It sits at the top, under the header, because the cookie banner owns the bottom of the screen.
- * It is portalled to `<body>` like the preferences panel (the header would otherwise be its
- * containing block), reads its own text so it follows the language that was just chosen, and is
- * a polite `status` region rather than an alert: nothing is wrong, the visitor is being told.
- * `onDismiss` must be stable, since the timer restarts whenever it changes.
- */
 export function EnglishOnlyNotice({ onDismiss }: { onDismiss: () => void }) {
   const { t, i18n } = useTranslation();
 

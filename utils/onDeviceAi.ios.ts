@@ -39,7 +39,6 @@ export async function getAppleAvailability(): Promise<AppleAvailability> {
   }
 }
 
-/** Does Apple's model support this app language (a BCP 47 tag such as `pt-BR`)? */
 export async function isAppleLocaleSupported(languageTag: string): Promise<boolean> {
   if (Platform.OS !== 'ios' || !onDeviceAiModule) {
     return false;
@@ -53,10 +52,6 @@ export async function isAppleLocaleSupported(languageTag: string): Promise<boole
   }
 }
 
-/**
- * Fast check: this iPhone can use Apple Intelligence (eligible, with it switched off or still
- * downloading counting as capable). Always false on Android/web. Use this for UI visibility.
- */
 export async function isOnDeviceAiCapable(): Promise<boolean> {
   const availability = await getAppleAvailability();
 
@@ -75,7 +70,6 @@ export async function isOnDeviceAiAvailable(): Promise<boolean> {
   return (await getAppleAvailability()) === 'available';
 }
 
-/** Throws the typed "not ready" error instead of letting the native call fail with its own text. */
 async function assertAppleReady(): Promise<void> {
   if (!(await isOnDeviceAiAvailable())) {
     throw new OnDeviceUnavailableError('notReady');

@@ -70,8 +70,6 @@ describe('the Loggy files the website serves', () => {
     expect(PALETTE_IDS.length).toBeLessThan(THEME_IDS.length);
   });
 
-  // A stale copy means the artwork or a theme's greens changed and `npm run generate-loggy` was
-  // not run.
   it.each(Object.keys(published))('%s is what the generator writes', (relative) => {
     expect(readFileSync(join(OUTPUT_DIR, relative), 'utf8')).toBe(published[relative]);
   });
@@ -109,7 +107,6 @@ describe('the Loggy files the website serves', () => {
 
         expect(still).toBe(stillSvg(animated));
         expect(still).toMatch(/\* \{ animation: none !important; \}/);
-        // The same drawing, so it is the same weight rather than the 200 KB generated still.
         expect(still.length - animated.length).toBeLessThan(100);
       }
     }
@@ -137,8 +134,6 @@ describe('the Loggy files the website serves', () => {
   it.each([...WEBSITE_LOGGY_POSES])(
     '%s stills itself under reduced motion and loads nothing else',
     (pose) => {
-      // Opened on its own, the file stops its keyframes by its own media query; shown as a CSS
-      // background it never runs a script or fetches a second file.
       for (const paletteId of PALETTE_IDS) {
         const svg = published[`${paletteId}/${fileName(pose)}`];
 
@@ -247,7 +242,6 @@ describe('WebsiteLoggy', () => {
     );
     expect(element.style.aspectRatio).toBe('560 / 640');
     expect(websiteLoggyBox('wave')).toEqual({ aspectRatio: '560 / 640' });
-    // It names no file: the stylesheet picks the one for the theme and for reduced motion.
     expect(container.querySelector('img, picture, source')).toBeNull();
     expect(container.innerHTML).not.toMatch(/\.svg|src=/);
   });

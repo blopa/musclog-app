@@ -8,10 +8,6 @@ import {
 
 type ScheduledNotification = Notifications.NotificationRequest;
 
-/**
- * Cancels the scheduled notifications that match, in parallel. Pass `scheduled` when the caller
- * already read the list, so one planning pass does not read it twice.
- */
 export async function cancelScheduledWhere(
   matches: (notification: ScheduledNotification) => boolean,
   scheduled?: ScheduledNotification[]
@@ -26,11 +22,9 @@ export async function cancelScheduledWhere(
   );
 }
 
-/** Cancels every scheduled notification whose `data.type` is `type`. */
 export const cancelScheduledByType = (type: string, scheduled?: ScheduledNotification[]) =>
   cancelScheduledWhere((notification) => notification.content.data?.type === type, scheduled);
 
-/** Preferences failing to load must never stop a reminder, so this falls back to the defaults. */
 export async function loadNotificationPreferences(): Promise<NotificationPreferences> {
   try {
     return await SettingsService.getNotificationPreferences();

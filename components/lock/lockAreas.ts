@@ -5,18 +5,12 @@ import type { AppLockScope } from '@/constants/settings';
 
 type LockAreaCopy = {
   icon: ComponentType<{ size?: number; color?: string }>;
-  /** The toggle in settings and what it covers. */
   labelKey: string;
   hintKey: string;
-  /** What the lock screen says in place of the area's content. `app` has the full-screen cover. */
   lockedTitleKey: string;
   lockedDescriptionKey: string;
 };
 
-/**
- * Whole-key tables rather than `t(`lock.areas.${scope}.label`)`, so `check-translations` and a
- * grep for a key both see them. A `Record`, so a new scope fails the build until it has copy.
- */
 export const LOCK_AREA_COPY: Record<AppLockScope, LockAreaCopy> = {
   app: {
     icon: Lock,

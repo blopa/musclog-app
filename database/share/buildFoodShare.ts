@@ -1,11 +1,3 @@
-/**
- * Builds a `food` share: one food, the portions linked to it, and optionally its photo.
- *
- * The same food graph a meal share carries per ingredient, rooted at the food instead of reached
- * through it — so a food that arrives on its own and the same food that arrives inside a meal
- * dedupe against exactly the same rows on the receiver.
- */
-
 import { database } from '@/database/database-instance';
 import type Food from '@/database/models/Food';
 import type FoodFoodPortion from '@/database/models/FoodFoodPortion';
@@ -31,12 +23,6 @@ export interface BuildFoodShareOptions {
   includeImage: boolean;
 }
 
-/**
- * A portion is carried only when it belongs to nobody or to this food. A portion owned by some
- * other record has no owner in this envelope to point at, and `FOOD_SHARE_SPEC` deliberately
- * discriminates `owner_id` to `foods` alone — carrying one would fail the import on a foreign key
- * that cannot resolve.
- */
 function isCarriablePortion(portion: FoodPortion, foodId: string): boolean {
   return !portion.ownerType || (portion.ownerType === 'food' && portion.ownerId === foodId);
 }
@@ -63,7 +49,6 @@ export async function buildFoodShareEnvelope(
           ? { link, portion }
           : undefined;
       } catch {
-        // A broken portion link does not make the food itself unshareable.
         return undefined;
       }
     })
@@ -107,7 +92,6 @@ export async function buildFoodShareEnvelope(
       summary: {
         brand: food.brand || undefined,
         description: food.description || undefined,
-        // The value, not the asset: a remote photo rides along as a URL and embeds nothing.
         hasImage: Boolean(image.value),
         name: food.name,
         nutrients: {

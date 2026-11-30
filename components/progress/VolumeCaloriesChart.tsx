@@ -52,7 +52,6 @@ export function VolumeCaloriesChart({ allData, units }: VolumeCaloriesChartProps
   }
 
   const maxVol = Math.max(...data.map((d) => d.weeklyVolume), 1);
-  // The data stays in kcal; the chart draws the person's unit.
   const maxCal = Math.max(...data.map((d) => toDisplay(d.dailyCalories)), 1);
   const xAxisLabels = getXAxisLabels(
     data.map((d) => ({ x: d.date })),

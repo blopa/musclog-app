@@ -3,11 +3,6 @@ import { type AccessibilityState, Pressable, Text } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
 
-/**
- * `accent` for an ordinary secondary action ("Show all", "Edit goal"), `danger` for a quiet
- * destructive one that must not compete with the primary button beside it ("Discard"), `muted`
- * for an opt-out ("No gym").
- */
 export type TextButtonTone = 'accent' | 'danger' | 'muted';
 
 type TextButtonProps = {
@@ -15,9 +10,7 @@ type TextButtonProps = {
   onPress?: () => void;
   tone?: TextButtonTone;
   icon?: LucideIcon;
-  /** `right` for a disclosure chevron that follows the label. */
   iconPosition?: 'left' | 'right';
-  /** `start` hugs the label (left-aligned in a column); `center` fills the row and centers it. */
   align?: 'start' | 'center';
   disabled?: boolean;
   accessibilityLabel?: string;
@@ -25,10 +18,6 @@ type TextButtonProps = {
   testID?: string;
 };
 
-/**
- * A text-only action: the lowest-emphasis button, for a secondary step beside a `Button`. The
- * label alone is the visible surface, so the touch target is padded to the 44pt minimum.
- */
 export function TextButton({
   label,
   onPress,

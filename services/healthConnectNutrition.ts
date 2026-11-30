@@ -1,22 +1,3 @@
-/**
- * Reads Nutrition records from Health Connect and reconciles them with the
- * local nutrition_logs table using external_id.
- *
- * Design notes:
- *  - NutritionLog requires a food_id. We use one shared sentinel Food record
- *    (name='Health Connect Import', source='health_connect', all macros=0).
- *    The actual macro data lives in the encrypted snapshot fields of each log,
- *    which NutritionLog.getNutrients() already prefers over the Food record.
- *  - amount=100 (grams) so the scale factor is 1 and snapshot values are absolute.
- *  - Only logs with a non-null external_id participate in delete reconciliation.
- *    User-entered logs (external_id IS NULL) are never modified.
- *
- * Sync behaviour:
- *  - New HC record → create NutritionLog (+ sentinel Food if needed)
- *  - Existing HC record, data changed → update snapshot + updated_at
- *  - Local user-entered logs (external_id IS NULL) → never touched
- */
-
 import { Q } from '@nozbe/watermelondb';
 import type { RecordResult } from 'react-native-health-connect';
 import { RecordingMethod } from 'react-native-health-connect';
@@ -73,7 +54,6 @@ async function isWriteSyncEnabled(): Promise<boolean> {
   }
 }
 
-/** Maps app MealType string to Health Connect mealType integer. */
 function mealTypeToHC(mealType: MealType): number {
   switch (mealType) {
     case 'breakfast':
@@ -90,10 +70,9 @@ function mealTypeToHC(mealType: MealType): number {
 }
 
 export interface NutritionWriteParams {
-  /** The record this write replaces. Health Connect replaces by `logId`; only HealthKit needs it. */
   externalId?: string;
-  logId: string; // WatermelonDB record ID – used as clientRecordId for deduplication
-  date: number; // unix ms – the consumed datetime (day + time of day), not a day key
+  logId: string;
+  date: number;
   mealType: MealType;
   foodName: string;
   calories: number;
@@ -103,12 +82,6 @@ export interface NutritionWriteParams {
   fiber: number;
 }
 
-/**
- * Write a nutrition log to Health Connect, replacing its earlier record: Health Connect
- * replaces a record with the same clientRecordId and a higher version, so a new log and an edit
- * are the same call. Returns the id to store as `external_id`.
- * Never throws – all errors are caught and logged.
- */
 export async function writeNutritionLogToHealthConnect(
   params: NutritionWriteParams
 ): Promise<NutritionHealthWriteResult> {
@@ -192,7 +165,6 @@ export interface NutritionSyncCounts {
   skipped: number;
 }
 
-/** Maps Health Connect mealType integer to app MealType string. */
 function mapMealType(hcMealType: number | undefined): MealType {
   switch (hcMealType) {
     case 1:
@@ -232,10 +204,6 @@ function extractHcRecordTimezone(
   return undefined;
 }
 
-/**
- * Find-or-create the sentinel Food record used as food_id for all HC nutrition logs.
- * Must be called inside a database.write() transaction.
- */
 async function getOrCreateSentinelFood(): Promise<Food> {
   const existing = await database
     .get<Food>('foods')
@@ -285,9 +253,6 @@ async function getOrCreateSentinelFood(): Promise<Food> {
   return food;
 }
 
-/**
- * Sync Nutrition records from Health Connect for the given time window.
- */
 export async function syncNutritionFromHealthConnect(
   timeRange: { startTime: number; endTime: number },
   options: { retryAttempts?: number; reportErrors?: boolean } = {}
@@ -359,7 +324,6 @@ async function syncNutritionOnce(timeRange: {
 
   counts.totalRead = allHcRecords.length;
 
-  // 2. Build map of HC records keyed by externalId
   type HCNutritionEntry = {
     externalId: string;
     date: number;
@@ -371,7 +335,6 @@ async function syncNutritionOnce(timeRange: {
     fat: number;
     fiber: number;
     timezone: string;
-    /** `nutrition_logs.id` Musclog stamped as clientRecordId when it wrote this record. */
     originLogId?: string;
   };
 
@@ -398,7 +361,6 @@ async function syncNutritionOnce(timeRange: {
     });
   }
 
-  // 3. Load local HC-sourced nutrition logs in the time window
   const localLogs = await database
     .get<NutritionLog>('nutrition_logs')
     .query(
@@ -423,7 +385,6 @@ async function syncNutritionOnce(timeRange: {
     }
   }
 
-  // 4. Reconcile in a single write transaction
   const HC_INDEXING_GRACE_MS = 30 * 60 * 1000;
 
   await database.write(async () => {
@@ -433,8 +394,6 @@ async function syncNutritionOnce(timeRange: {
     for (const [externalId, entry] of hcMap.entries()) {
       const disposition = await reconcileOwnedRecord(externalId, entry.originLogId, ownership);
       if (disposition !== 'foreign') {
-        // Musclog's own record or one the user deleted: the local side is the authority, so
-        // never import it again nor overwrite the log from the (possibly stale) copy.
         if (disposition === 'orphan') {
           orphanedOwnRecordIds.push(externalId);
         }
@@ -446,7 +405,6 @@ async function syncNutritionOnce(timeRange: {
       const existing = localByExternalId.get(externalId);
 
       if (!existing) {
-        // CREATE new NutritionLog
         const encrypted = await encryptNutritionLogSnapshot({
           loggedFoodName: entry.foodName,
           loggedCalories: entry.calories,
@@ -461,7 +419,7 @@ async function syncNutritionOnce(timeRange: {
           log.externalId = externalId;
           log.date = entry.date;
           log.type = entry.mealType;
-          log.amount = 100; // scale = 1 — snapshot holds absolute values
+          log.amount = 100;
           log.loggedFoodNameRaw = encrypted.loggedFoodName;
           log.loggedCaloriesRaw = encrypted.loggedCalories;
           log.loggedProteinRaw = encrypted.loggedProtein;
@@ -475,7 +433,6 @@ async function syncNutritionOnce(timeRange: {
         });
         counts.written++;
       } else {
-        // UPDATE if snapshot macros or metadata changed
         const snapshot = await existing.getDecryptedSnapshot();
         const changed =
           Math.abs((snapshot.loggedCalories ?? 0) - entry.calories) > 0.01 ||
@@ -523,7 +480,6 @@ async function syncNutritionOnce(timeRange: {
     //  2. Grace period — records created recently may not be indexed by HC yet.
     if (allHcRecords.length > 0) {
       for (const [localExternalId, localLog] of localByExternalId.entries()) {
-        // Local logs are authoritative even when a mirror write failed or is not indexed yet.
         if (ownership.ownedLogIds.has(localLog.id)) {
           continue;
         }
@@ -543,7 +499,6 @@ async function syncNutritionOnce(timeRange: {
     }
   });
 
-  // Records Musclog wrote for logs the user has since deleted: clean the stale copy up.
   await deleteNutritionLogsFromHealthConnect(orphanedOwnRecordIds);
 
   return counts;

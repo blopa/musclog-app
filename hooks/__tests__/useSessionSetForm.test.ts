@@ -38,10 +38,9 @@ describe('useSessionSetForm', () => {
     const { result, rerender } = renderForm({ data, units: 'metric' });
 
     act(() => result.current.setWeight(105));
-    // A re-emission rebuilds the set object; the stored numbers are what identify it.
     rerender({ data: setData(100), units: 'imperial' });
 
-    expect(result.current.weight).toBeCloseTo(231.49, 2); // 105 kg, not the stored 100 kg
+    expect(result.current.weight).toBeCloseTo(231.49, 2);
   });
 
   it('re-reads the form when the stored set changes', () => {

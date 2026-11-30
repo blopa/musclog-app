@@ -84,13 +84,11 @@ describe('calorie warnings', () => {
         recommendation({ ...low, minimumCalories: 1500, minimumCaloriesDisabled: true })
       )
     ).toBe(true);
-    // With the floor on, the recommendation is clamped to it, so it cannot be below.
     expect(
       isBelowCalorieFloor(
         recommendation({ ...low, minimumCalories: 1500, minimumCaloriesDisabled: false })
       )
     ).toBe(false);
-    // Snapshots saved before the floor was recorded say nothing.
     expect(isBelowCalorieFloor(recommendation(low))).toBe(false);
     expect(isBelowCalorieFloor(null)).toBe(false);
   });

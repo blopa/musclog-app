@@ -21,18 +21,8 @@ import {
 import { parseFoodLogText } from '@/utils/aiFoodLog/parse';
 import { handleError } from '@/utils/handleError';
 
-/**
- * The most foundation foods listed in the prompt. The in-app prompts use the same cap
- * (`getFoundationFoodsPrompt`), which keeps the pasted text a size a chat box accepts.
- */
 const FOUNDATION_FOODS_LIMIT = 200;
 
-/**
- * The instructions to paste into ChatGPT or Claude. Foundation foods are listed only while the
- * person lets foods be sent to an LLM (`sendFoundationFoodsToLlm`, the same switch the in-app AI
- * respects), and a failure to read them only costs the prompt its list: the file is still valid
- * without one.
- */
 export async function loadFoodLogInstructions(language: string): Promise<string> {
   let foundationFoods: FoundationFoodReference[] = [];
   try {
@@ -52,22 +42,14 @@ export async function loadFoodLogInstructions(language: string): Promise<string>
 
 export type ExternalFoodLogReview = {
   log: FoodLogDraft;
-  /** Everything that can be logged, with Musclog's own macros where a foundation food matched. */
   ingredients: FoodLogIngredient[];
-  /** Foods in the file that could not be read at all. */
   skippedFoods: number;
-  /** Foods that named a foundation id Musclog does not have and gave no numbers of their own. */
   unresolvedNames: string[];
 };
 
 export type ExternalFoodLogReadResult =
   ({ ok: true } & ExternalFoodLogReview) | { ok: false; error: FoodLogParseError };
 
-/**
- * Reads pasted or imported text into something that can be reviewed. A food that matched a
- * foundation food takes Musclog's macros for the amount (`normalizeAiMealIngredients`, whose
- * lookup failure is deliberately left to reject: carrying on would log those foods at 0 kcal).
- */
 export async function readExternalFoodLog(text: string): Promise<ExternalFoodLogReadResult> {
   const parsed = parseFoodLogText(text);
   if (!parsed.ok) {
@@ -92,12 +74,6 @@ export async function readExternalFoodLog(text: string): Promise<ExternalFoodLog
   };
 }
 
-/**
- * Logs the reviewed foods in one write. Two or more foods the person chose to group share a fresh
- * group id and a meal name (an AI meal, like the coach's), anything else is a set of loose
- * entries. Carbs reach the service as the assistant's NET carbs, which it converts to the
- * canonical total for the `ai` source.
- */
 export function logExternalFoods({
   ingredients,
   date,
@@ -106,9 +82,7 @@ export function logExternalFoods({
   grouping,
 }: {
   ingredients: readonly FoodLogIngredient[];
-  /** The calendar day. */
   date: Date;
-  /** The time of day on it. */
   time: Date;
   mealType: MealType;
   grouping: FoodLogGrouping;

@@ -3,7 +3,6 @@ import { Linking, Text } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
 
-/** Whole keys, so the translation check sees each one, and where each source states its terms. */
 const CREDITS: Record<string, { textKey: string; url: string | null }> = {
   openfood: {
     textKey: 'foodSearch.credit.openFoodFacts',
@@ -13,10 +12,6 @@ const CREDITS: Record<string, { textKey: string; url: string | null }> = {
   musclog: { textKey: 'foodSearch.credit.musclog', url: null },
 };
 
-/**
- * Says where a food's data came from. Open Food Facts requires this credit wherever its data is
- * shown; foods the person made themselves get none.
- */
 export function FoodSourceCredit({ source }: { source: string | null | undefined }) {
   const theme = useTheme();
   const { t } = useTranslation();

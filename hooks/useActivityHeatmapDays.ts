@@ -8,15 +8,6 @@ import { handleError } from '@/utils/handleError';
 
 const NO_DAYS: ActivityHeatmapDay[] = [];
 
-/**
- * The live days for one heatmap, ending on `endDate`. The query reaches one week further back
- * than `weeks` so the grid's first, partial week is complete whichever weekday it starts on.
- * Starts empty, which draws an empty grid rather than a spinner: a heatmap is a glance, and the
- * first emission lands within a frame or two of mounting.
- *
- * `enabled: false` subscribes to nothing and returns no days, for a caller that calls one hook per
- * source but shows only some of them.
- */
 export function useActivityHeatmapDays(
   source: ActivityHeatmapSource,
   endDate: Date,

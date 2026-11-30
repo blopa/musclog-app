@@ -1,6 +1,3 @@
-// Render tests for the Premium entry rows. With the Premium kill switch on (the default here, since
-// jest.setup sets EXPO_PUBLIC_HIDE_PREMIUM_UI=1) the real usePremium() reports enabled=false and the
-// rows must render nothing. A forced enabled=true is the sanity check that the rows can be seen.
 import { render, screen } from '@testing-library/react';
 import { createElement } from 'react';
 
@@ -17,8 +14,6 @@ jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en-US' } }),
   initReactI18next: { type: '3rdParty', init: () => undefined },
 }));
-// The real usePremium imports the settings service and the database; this suite only needs its flag
-// answer, so the storage layer is stubbed out.
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: { get: jest.fn(async () => null), observe: jest.fn() },
 }));
@@ -155,7 +150,6 @@ describe('AI provider screen Premium row', () => {
     render(createElement(AiProviderScreen));
     expect(screen.queryByText('aiOnboarding.provider.premiumTitle')).toBeNull();
     expect(screen.queryByText('aiOnboarding.provider.premiumHint')).toBeNull();
-    // The rows around it are still there, so the screen did render.
     expect(screen.getByText('aiOnboarding.provider.intro')).toBeTruthy();
     expect(screen.getByText('aiOnboarding.provider.names.gemini')).toBeTruthy();
   });

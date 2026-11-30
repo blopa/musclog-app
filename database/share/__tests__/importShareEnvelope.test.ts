@@ -23,8 +23,6 @@ jest.mock('@nozbe/watermelondb', () => ({
   },
 }));
 
-// The receiver re-encrypts the plaintext macro snapshot with ITS key; the values themselves are not
-// what these tests are about, so the transform is stubbed to something recognisable.
 jest.mock('@/database/encryptionHelpers', () => ({
   encryptNutritionLogSnapshot: jest.fn(async (plain: Record<string, unknown>) => ({
     loggedCalories: `enc:${plain.loggedCalories}`,
@@ -76,9 +74,7 @@ const mockDatabase = database as jest.Mocked<typeof database>;
 interface EnvelopeOptions {
   image?: boolean;
   foodPortions?: ShareRow[];
-  /** Attaches the ingredient to this portion, the way a real per-serving ingredient is stored. */
   ingredientPortionId?: string;
-  /** Links the meal itself to this portion, the way a recipe serving size is stored. */
   mealPortionId?: string;
 }
 
@@ -151,14 +147,9 @@ function envelope(options: EnvelopeOptions = {}): MealShareEnvelope {
 
 interface FoodEnvelopeOptions {
   image?: boolean;
-  /** A portion private to the shared food, the shape a per-serving custom food stores. */
   ownedPortion?: boolean;
 }
 
-/**
- * A `food` share: the same food graph a meal share carries per ingredient, rooted at the food. It
- * reuses the meal envelope's food row deliberately — the two must dedupe against the same identity.
- */
 function foodEnvelope(options: FoodEnvelopeOptions = {}): FoodShareEnvelope {
   return {
     _musclogShare: 1,
@@ -216,12 +207,6 @@ function foodEnvelope(options: FoodEnvelopeOptions = {}): FoodShareEnvelope {
   };
 }
 
-/**
- * A food the receiver already has, carrying BOTH its raw columns (what the query clauses filter on)
- * and the model accessors the identity checks read. Keeping the two derived from one bag is what
- * lets the mock below apply clauses for real, so a test can no longer pass by handing every query
- * the same candidate.
- */
 function storedFood(overrides: Record<string, unknown> = {}) {
   const columns = {
     barcode: '123',
@@ -310,7 +295,6 @@ function wire(
   return { created, queriedTables };
 }
 
-/** Created records stay in their raw schema shape, just like `prepareCreateFromDirtyRaw` input. */
 const createdId = (records: any[] | undefined, index = 0) => records?.[index]?._raw?.id;
 const createdColumn = (records: any[] | undefined, column: string, index = 0) =>
   records?.[index]?._raw?.[column];
@@ -395,8 +379,6 @@ describe('importShareEnvelope', () => {
     });
   });
 
-  // The three lookups are an OR, not a short circuit: a barcoded ingredient whose barcode nothing
-  // answers still gets the name + macros check, so it matches the copy a receiver typed in by hand.
   it('falls through to name and macros when the incoming barcode matches nothing', async () => {
     const { created } = wire({
       foods: [storedFood({ barcode: null, external_id: null })],
@@ -434,8 +416,6 @@ describe('importShareEnvelope', () => {
   });
 
   it('only looks for matches in the tables the kind spec marks for dedupe', async () => {
-    // The strategy per table lives in MEAL_SHARE_SPEC.dedupe, not in this module. Tables left at
-    // the default 'create' must never be queried, so an imported meal is always a new meal.
     const { created, queriedTables } = wire({ foods: [storedFood()] });
     const result = await importShareEnvelope({ envelope: envelope() });
 
@@ -486,8 +466,6 @@ describe('importShareEnvelope', () => {
       expect(result.rootId).toBe(createdId(created.foods));
     });
 
-    // A food-private portion is only meaningful under its owner, and in this kind the only owner is
-    // the shared food itself — so it must point at the copy that was just created.
     it('repoints a food-private portion at the newly created food', async () => {
       const { created } = wire();
       await importShareEnvelope({ envelope: foodEnvelope({ ownedPortion: true }) });
@@ -496,8 +474,6 @@ describe('importShareEnvelope', () => {
       expect(createdColumn(created.food_portions, 'owner_type')).toBe('food');
     });
 
-    // The whole envelope is one food. When the receiver already has it, the share collapses to
-    // nothing written at all — the existing food keeps the portions it already had.
     it('writes nothing when the receiver already has the food', async () => {
       const { created } = wire({ foods: [storedFood()] });
       const result = await importShareEnvelope({ envelope: foodEnvelope() });
@@ -539,7 +515,6 @@ describe('importShareEnvelope', () => {
       });
     });
 
-    // A shared food's photo belongs beside the app's other food photos, not in the meals folder.
     it('writes its photo to the food image store and takes it back if the batch fails', async () => {
       wire();
       await importShareEnvelope({ envelope: foodEnvelope({ image: true }) });
@@ -567,8 +542,6 @@ describe('importShareEnvelope', () => {
       ...overrides,
     });
 
-    // A per-serving custom food stores its serving as a portion PRIVATE to that food
-    // (`FoodService.createCustomFood`), which is the shape that used to be recreated every time.
     const ownedPortion = (overrides: ShareRow = {}): ShareRow => ({
       id: 'sender-portion',
       kind: 'named',
@@ -598,9 +571,6 @@ describe('importShareEnvelope', () => {
       expect(createdColumn(created.meal_foods, 'portion_id')).toBe('local-portion');
     });
 
-    // `forcedColumns` stamps every imported portion `custom`, so a first receive turns the sender's
-    // `basic` portion into a local `custom` one. Matching on source would make the second receive
-    // duplicate it, and the third duplicate it again.
     it('reuses a portion whose source differs, so receiving the same meal twice adds nothing', async () => {
       const { created } = wire({ food_portions: [storedPortion({ source: 'custom' })] });
       const result = await importShareEnvelope({
@@ -664,8 +634,6 @@ describe('importShareEnvelope', () => {
       expect(createdColumn(created.meal_foods, 'portion_id')).toBe('local-serving');
     });
 
-    // Scoping is enforced by the query, not by the identity check: an identical portion hanging off
-    // some other food must not be borrowed.
     it('never reuses an identical portion owned by a different food', async () => {
       const { created } = wire({
         foods: [storedFood()],
@@ -718,13 +686,10 @@ describe('importShareEnvelope', () => {
 
       expect(result.reused.filter((item) => item.table === 'food_portions')).toHaveLength(0);
       expect(created.food_portions).toHaveLength(1);
-      // The fresh portion hangs off the food that was just created, never off the receiver's.
       expect(createdColumn(created.food_portions, 'owner_id')).toBe(createdId(created.foods));
       expect(createdColumn(created.food_portions, 'owner_id')).not.toBe('local-food');
     });
 
-    // The meal is the share's root and is always new, so there is no existing owner to match
-    // against — a meal-owned portion must be recreated even when its name and size look familiar.
     it('never reuses a meal-owned portion', async () => {
       const { created } = wire({
         foods: [storedFood()],
@@ -758,14 +723,6 @@ describe('importShareEnvelope', () => {
   });
 });
 
-/**
- * A `nutritionDay` share: one day of the diary, which the receiver MERGES rather than restores.
- *
- * Two things separate it from the other kinds and are what these tests hold down — the macro
- * snapshot crosses the wire in plaintext and has to be re-encrypted with this device's key, and the
- * user picks between adding to the day and replacing it, which is the only destructive path any
- * share has.
- */
 const DAY_MS = Date.UTC(2026, 7, 14, 12, 0, 0);
 
 function dayEnvelope(overrides: Partial<ShareRow>[] = []): NutritionDayShareEnvelope {
@@ -837,7 +794,6 @@ function dayEnvelope(overrides: Partial<ShareRow>[] = []): NutritionDayShareEnve
   };
 }
 
-/** A log the receiver already has, in both its raw and accessor shapes (see `storedFood`). */
 function storedLog(overrides: Record<string, unknown> = {}) {
   const columns = {
     date: DAY_MS,
@@ -864,11 +820,6 @@ describe('importShareEnvelope — nutritionDay', () => {
     });
   });
 
-  // There is deliberately no "refuses to guess between adding and replacing" test here any more.
-  // Defaulting either way is a data-loss bug in one direction and a double-counted day in the
-  // other, and that used to be a runtime throw worth asserting. `ShareImportRequest` now pairs a
-  // `nutritionDay` envelope with its mode in a discriminated union, so a day import naming no mode
-  // does not compile — and this file is not typechecked (`tsconfig.json` excludes `__tests__`, and
   // Jest transforms via Babel), so a `@ts-expect-error` here would assert nothing at all.
 
   it('re-encrypts the plaintext snapshot with this device key before writing', async () => {
@@ -876,8 +827,6 @@ describe('importShareEnvelope — nutritionDay', () => {
 
     await importShareEnvelope({ dayMode: 'add', envelope: dayEnvelope() });
 
-    // The wire carries plaintext because the sender's key means nothing here; what lands in the
-    // database must be ciphertext all the same.
     expect(createdColumn(created.nutrition_logs, 'logged_calories')).toBe('enc:100');
     expect(createdColumn(created.nutrition_logs, 'logged_food_name')).toBe('enc:Shared food');
   });
@@ -889,8 +838,6 @@ describe('importShareEnvelope — nutritionDay', () => {
 
     expect(created.foods).toBeUndefined();
     expect(createdColumn(created.nutrition_logs, 'food_id')).toBe('local-food');
-    // `date` + `timezone` travel unchanged: that pair is what files the entry on the sender's
-    // calendar day no matter which timezone the receiver is in.
     expect(createdColumn(created.nutrition_logs, 'date')).toBe(DAY_MS);
     expect(createdColumn(created.nutrition_logs, 'timezone')).toBe('+00:00');
     expect(result.replaced).toBe(0);
@@ -913,8 +860,6 @@ describe('importShareEnvelope — nutritionDay', () => {
 
     const result = await importShareEnvelope({ dayMode: 'replace', envelope: dayEnvelope() });
 
-    // Membership is decided by each row's own date + timezone, the way every day-bucketed read in
-    // the app decides it — never by the summary's dayKey, which is display metadata.
     expect(sameDay.prepareUpdate).toHaveBeenCalledTimes(1);
     expect(otherDay.prepareUpdate).not.toHaveBeenCalled();
     expect(result.replaced).toBe(1);
@@ -926,8 +871,6 @@ describe('importShareEnvelope — nutritionDay', () => {
 
     await importShareEnvelope({ dayMode: 'replace', envelope: dayEnvelope() });
 
-    // One batch, one writer: a delete that commits without its replacement would leave the user
-    // with an emptied day.
     expect(mockDatabase.write).toHaveBeenCalledTimes(1);
     expect(mockDatabase.batch).toHaveBeenCalledTimes(1);
     const [mutator] = existing.prepareUpdate.mock.calls[0];
@@ -941,7 +884,6 @@ describe('importShareEnvelope — nutritionDay', () => {
     const existing: any = storedLog();
     existing._raw = { id: 'local-log', deleted_at: null };
     existing._preparedState = null;
-    // WatermelonDB mutates the cached record the moment an update is prepared.
     existing.prepareUpdate.mockImplementation((mutator: (record: any) => void) => {
       existing._raw = { ...existing._raw, deleted_at: 123 };
       existing._preparedState = 'update';
@@ -972,8 +914,6 @@ describe('importShareEnvelope — nutritionDay', () => {
     });
 
     const groups = created.nutrition_logs.map((record: any) => record._raw.group_id);
-    // Entries logged together stay together, but under an id minted here — the sender's may be a
-    // `meals` id, and reusing it could collide with an unrelated local group.
     expect(groups[0]).toBe(groups[1]);
     expect(groups[2]).not.toBe(groups[0]);
     expect(groups).not.toContain('sender-group');

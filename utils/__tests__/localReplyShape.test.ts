@@ -50,7 +50,6 @@ describe('repairReplyJson', () => {
 });
 
 describe('stripStreamingTemplateTokens', () => {
-  /** What the bubble shows after each chunk of a stream. */
   const frames = (chunks: string[]) => {
     let raw = '';
 

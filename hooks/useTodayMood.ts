@@ -5,9 +5,6 @@ import { database } from '@/database';
 import UserMetric from '@/database/models/UserMetric';
 import { localDayHalfOpenRange } from '@/utils/calendarDate';
 
-/**
- * Hook to check if a mood entry exists for today.
- */
 export function useTodayMood() {
   const [hasMoodToday, setHasMoodToday] = useState(false);
   const [isLoading, setIsLoading] = useState(true);

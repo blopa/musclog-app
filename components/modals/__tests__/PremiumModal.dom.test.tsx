@@ -30,7 +30,6 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
 jest.mock('@/hooks/useSubModalVisibility', () => {
   const react = require('react');
   return {
-    // The real hook starts closed; the dialog opens only on a request.
     useSubModalVisibility: () => react.useState(false),
   };
 });
@@ -42,7 +41,6 @@ jest.mock('react-i18next', () => ({
     i18n: { language: 'en-US', resolvedLanguage: 'en-US' },
   }),
 }));
-// The real modal chrome is out of scope here: render its children only while visible.
 jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: ({ visible, children, title, footer, overlay }: any) =>
     visible ? (
@@ -118,13 +116,11 @@ describe('PremiumModal', () => {
   });
 
   describe('notices', () => {
-    // 'exhausted' depends on the renewal date and has its own tests below.
     const plainNotices = (Object.keys(PREMIUM_NOTICES) as PremiumNotice[]).filter(
       (notice) => notice !== 'exhausted'
     );
 
     it.each(plainNotices)('renders the %s notice key', (notice) => {
-      // A view carrying the notice directly; the phase does not matter for the text.
       mockUsePremium.mockReturnValue(
         premiumWith({
           ...buildPremiumViewModel(input({ status: 'active' as never })),
@@ -259,10 +255,7 @@ describe('PremiumModal', () => {
       fireEvent.click(screen.getByRole('switch'));
 
       expect(screen.getByText('premium.consent.title')).toBeTruthy();
-      // The consent ends with the AI-accuracy acknowledgement, after the body.
       expect(screen.getByText(/premium\.consent\.body\s+ai\.disclaimer\.consent/)).toBeTruthy();
-      // The consent text is long (and longer in other languages): its body must scroll on a small
-      // screen so the buttons never fall below the fold.
       expect(screen.getByText('premium.consent.title').parentElement?.dataset.scrollable).toBe(
         'true'
       );
@@ -491,7 +484,6 @@ describe('PremiumModal busy feedback', () => {
     const line = screen.getByText(PREMIUM_BUSY_KEYS[stage]);
     expect(line.closest('[aria-live]')?.getAttribute('aria-live')).toBe('polite');
     expect(screen.getByText('premium.subscribe')).toBeTruthy();
-    // The quiet Restore link beside it is disabled while anything runs.
     expect(
       screen.getByText('premium.restore').closest('[aria-disabled]')?.getAttribute('aria-disabled')
     ).toBe('true');

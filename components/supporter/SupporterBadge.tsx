@@ -4,7 +4,6 @@ import { Text, View } from 'react-native';
 import { SupporterMark } from '@/components/supporter/SupporterMark';
 import { useTheme } from '@/hooks/useTheme';
 
-/** The heart and the word beside a supporter's name: never the colour or the shape alone. */
 export function SupporterBadge() {
   const theme = useTheme();
   const { t } = useTranslation();

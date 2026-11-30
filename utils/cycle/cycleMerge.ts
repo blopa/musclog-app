@@ -13,7 +13,6 @@ export interface CycleMergeExisting {
   moods: (MoodPoint & { id: string })[];
 }
 
-/** Preview and commit share these rules; commit re-reads inside the writer. Existing dates win by default. */
 export function planCycleMerge(
   incoming: CycleTransfer,
   existing: CycleMergeExisting,
@@ -49,7 +48,6 @@ export function planCycleMerge(
   dayLogs.add = dayLogs.add.filter((log) => !isEmptyDayLog(log));
   const contexts = mergeByDate(incoming.contexts, existing.contexts, 'effectiveFrom', choice);
   const moods = mergeByDate(incoming.moods, existing.moods, 'date', choice);
-  // Import field definitions even when preferences are kept, so their historic values stay readable.
   const fields = new Map((existing.config.customFields ?? []).map((f) => [f.id, f]));
   for (const field of incoming.config?.customFields ?? []) {
     const old = fields.get(field.id);

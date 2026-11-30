@@ -1,8 +1,3 @@
-// Problems code can see in a generated plan, for the critique round of the High and Tokenmaxxing
-// thinking levels: the critic is told about them, and a revision is kept only when it has no more of
-// them than the plan it revises. Pure and relative-import-only. Each finding is one short English
-// sentence for the model; only constraints the request really stated are checked.
-
 import type {
   CalculateVolumeResponse,
   GenerateMealPlanResponse,
@@ -10,10 +5,8 @@ import type {
 } from './coachAI';
 import { ingredientMacroProblems } from './mealPlausibility';
 
-/** Sane bounds for one prescription; outside them a number is a typo, not a programme. */
 const MAX_SETS = 10;
 const MAX_REPS = 50;
-/** How far a day of a meal plan may be from the targets it was asked to meet. */
 const MEAL_PLAN_TARGET_SHARE = 0.1;
 
 const isCount = (value: unknown, max: number) =>

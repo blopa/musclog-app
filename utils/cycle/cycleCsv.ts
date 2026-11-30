@@ -2,10 +2,6 @@ import { format } from 'date-fns';
 
 import type { CycleContextDto, CycleDayLogDto, CycleHistoryEntry, CyclePeriodDto } from './types';
 
-/**
- * A cell for RFC 4180 CSV. Quoted when it holds a comma, quote or newline. A leading = + - @ is
- * defused so a free-text note opened in a spreadsheet cannot run as a formula.
- */
 export function csvCell(value: string | number | boolean | null | undefined): string {
   if (value == null) {
     return '';
@@ -22,7 +18,6 @@ export function csvCell(value: string | number | boolean | null | undefined): st
 const row = (cells: (string | number | boolean | null | undefined)[]) =>
   cells.map(csvCell).join(',');
 
-/** ISO calendar date of a stored local-midnight instant: locale-independent on purpose. */
 export const csvDate = (ms: number | null | undefined) =>
   ms == null ? '' : format(new Date(ms), 'yyyy-MM-dd');
 
@@ -107,7 +102,6 @@ export function dayLogsCsv(
         d.pain,
         d.energy,
         d.noSymptoms,
-        // "key:severity" pairs; severity 1 mild, 2 moderate, 3 severe, empty when not rated.
         d.symptoms.map((s) => `${s.key}:${s.severity ?? ''}`).join(';'),
         d.note,
         moodByDate.get(d.date),

@@ -1,8 +1,3 @@
-/**
- * OCR Service for Web
- * Uses tesseract.js for in-browser on-device OCR.
- */
-
 import { createWorker } from 'tesseract.js';
 
 import { mapAppLanguageToOcrLanguage } from '@/utils/ocr';
@@ -31,6 +26,4 @@ export async function getAvailableLanguages(): Promise<string[]> {
   return ['eng', 'spa', 'por', 'nld', 'deu', 'fra', 'rus'];
 }
 
-export async function terminateOcr(): Promise<void> {
-  // workers are terminated after each call
-}
+export async function terminateOcr(): Promise<void> {}

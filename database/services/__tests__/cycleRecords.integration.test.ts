@@ -41,12 +41,6 @@ import { PeriodRuleViolation } from '@/utils/cycle/periodRules';
 
 const D = MS_PER_SOLAR_DAY;
 
-/**
- * What an encrypted column must hold: CryptoJS's OpenSSL envelope (base64 of "Salted__" followed by
- * the salt and ciphertext) and nothing else. Plaintext JSON always has `{`, `"` and `:`, which base64
- * never does, so this can never pass by accident. Searching the ciphertext for a plaintext value
- * was flaky: a short string like "30" turns up in random base64 now and then.
- */
 const CIPHERTEXT = /^U2FsdGVkX1[A-Za-z0-9+/]+={0,2}$/;
 
 describe('encrypted storage', () => {
@@ -303,8 +297,8 @@ async function seedLegacy() {
       c.updatedAt = day(0);
     });
     const periods = [
-      { s: day(1), e: day(5) }, // equals the invented average: estimated
-      { s: day(30), e: day(32) }, // differs: logged
+      { s: day(1), e: day(5) },
+      { s: day(30), e: day(32) },
     ].map(({ s, e }) =>
       database.get<PeriodLog>('period_logs').prepareCreate((p) => {
         p.menstrualCycleId = cycle.id;
@@ -376,7 +370,6 @@ describe('CycleDataEncryptionMigration', () => {
       useHormonalBirthControl: false,
     });
 
-    // The plaintext originals must be gone, not merely hidden.
     expect(await database.get('period_logs').query().fetchCount()).toBe(0);
     expect(
       await database
@@ -532,7 +525,6 @@ describe('backup round trip', () => {
     expect(await database.get('period_logs').query().fetchCount()).toBe(0);
     expect(await database.get('user_metrics').query().fetchCount()).toBe(0);
     const periods = (await livePeriods('cyc1')).sort((a, b) => a.startDate - b.startDate);
-    // The second period was left open more than two weeks before the restore: a forgotten end.
     expect(periods.map((p) => p.endKind)).toEqual(['logged', 'unknown']);
     const [log] = await readDayLogs(await CycleRepository.dayLogs().fetch());
     expect(log.symptoms).toEqual([{ key: 'acne', severity: null }]);
@@ -547,7 +539,6 @@ describe('backup round trip', () => {
   });
 });
 
-// The new journal fields remain in the same encrypted payload and survive old-format defaults.
 describe('cycle journal and shared mood', () => {
   const blank = (date: number) => ({
     date,
@@ -700,7 +691,6 @@ describe('deleted cycle text does not linger', () => {
     const id = await newCycle([{ startDate: day(1), endDate: day(4) }]);
     const [period] = await livePeriods(id);
     await CyclePeriodService.remove(period.id);
-    // Undo still works within the session.
     await CyclePeriodService.restore(period.id);
     expect(await livePeriods(id)).toHaveLength(1);
 
@@ -726,7 +716,6 @@ describe('deleted cycle text does not linger', () => {
     expect(portable.cycle_day_logs[0]._decrypted).toBe(true);
     expect(JSON.parse(portable.cycle_day_logs[0].payload)).toMatchObject({ note: 'only mine' });
 
-    // Restoring the at-rest copy on the same device brings the records back.
     await restoreDatabase(recoveryPoint);
     const [log] = await readDayLogs(await CycleRepository.dayLogs().fetch());
     expect(log.note).toBe('only mine');

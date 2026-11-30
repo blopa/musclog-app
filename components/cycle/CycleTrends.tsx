@@ -133,7 +133,6 @@ export function CycleTrends({ onSelectDay }: { onSelectDay: (day: number) => voi
       ))}
       <View className="flex-row flex-wrap gap-2">
         {options.map((key) => (
-          // A long translated label wraps inside the chip instead of running past the row.
           <View key={key} className="max-w-full">
             <Chip label={label(key)} selected={key === metric} onPress={() => setMetric(key)} />
           </View>

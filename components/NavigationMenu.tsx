@@ -22,7 +22,6 @@ import { canOfferVoiceInput, resolveNavCenterAction } from '@/utils/voiceInput';
 type NavigationMenuProps = {
   onCoachPress: () => void;
   onCameraPress: () => void;
-  /** The height of the screen the bar sits on, which the voice overlay covers; 0 until measured. */
   frameHeight: number;
 };
 
@@ -36,10 +35,6 @@ type NavSlotButtonProps = {
   accessibilityLabel?: string;
 };
 
-/**
- * One tab in the bottom bar. Every destination — the fixed Home tab, each customisable slot —
- * renders through this, so active colouring and stroke weights are defined once.
- */
 function NavSlotButton({
   icon,
   label,
@@ -68,9 +63,6 @@ function NavSlotButton({
           />
         ) : null}
       </View>
-      {/* One line, held to the slot: a label wider than its fifth of the bar used to spill into the
-          neighbouring tab and the camera button. Labels are written to fit; this keeps one that
-          does not (a long translation, a large font) from overlapping instead. */}
       <Text
         maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
         numberOfLines={1}
@@ -87,9 +79,6 @@ type CameraNavButtonProps = {
   onPress: () => void;
 };
 
-/**
- * The bottom bar's centre camera button. The bar renders it only while the device has a camera.
- */
 function CameraNavButton({ active, onPress }: CameraNavButtonProps) {
   const { t } = useTranslation();
 
@@ -104,32 +93,12 @@ function CameraNavButton({ active, onPress }: CameraNavButtonProps) {
 }
 
 type NavSlotConfig = {
-  /**
-   * Route prefix that marks this slot active, when it is broader than the destination's own
-   * route (workouts lands on a sub-route; the food diary highlights for the whole section).
-   * Defaults to `NAV_DESTINATIONS[key].route`.
-   */
   activePath?: string;
-  /** Second prefix that also counts as active — profile owns the progress screen. */
   alsoActiveFor?: string;
-  /** Haptic + route prefetch on press-in. Worth it only for the heaviest screen. */
   prefetch?: boolean;
-  /**
-   * Press navigates even while active. Required wherever `alsoActiveFor` is set, since "active"
-   * there does not imply "already on the target" — no-oping would strand the user.
-   */
   navigateWhenActive?: boolean;
 };
 
-/**
- * Bottom-bar-only routing modifiers. Icon, label and destination route come from the shared
- * `NAV_DESTINATIONS` map, so this table holds nothing the account menu or slot picker would also
- * need — only how the *bar* treats a slot.
- *
- * `coach` is deliberately absent: it has no route, never shows an active state, and renders an
- * unread badge, so it stays an explicit branch in `renderNavSlot` rather than growing this table
- * fields it alone would use.
- */
 const NAV_SLOTS: Record<Exclude<NavItemKey, 'coach'>, NavSlotConfig> = {
   workouts: { activePath: '/app/workout' },
   food: { activePath: '/app/nutrition/' },
@@ -174,7 +143,6 @@ export const NavigationMenu = memo(function NavigationMenu({
 
   const renderNavSlot = useCallback(
     (slotKey: NavItemKey) => {
-      // The coach has no route: it never reads active and carries its own unread badge.
       if (slotKey === 'coach') {
         return (
           <NavSlotButton
@@ -199,8 +167,6 @@ export const NavigationMenu = memo(function NavigationMenu({
 
       const slot = NAV_SLOTS[slotKey];
       const { alsoActiveFor, prefetch } = slot;
-      // Typed `string`, not `string | null`: `coach` is the only routeless destination and it
-      // returned above, so the narrowed key can only index entries with a real route.
       const { icon: Icon, route: destination } = NAV_DESTINATIONS[slotKey];
       const active =
         isPathActive(slot.activePath ?? destination) ||
@@ -253,7 +219,6 @@ export const NavigationMenu = memo(function NavigationMenu({
       }}
     >
       <View className="relative flex-row items-stretch px-4 py-2">
-        {/* Home - always fixed */}
         <NavSlotButton
           active={homeActive}
           label={t('home.navigation.home')}
@@ -271,20 +236,15 @@ export const NavigationMenu = memo(function NavigationMenu({
           }
         />
 
-        {/* Slot 1 - customizable */}
         {renderNavSlot(navSlot1)}
 
-        {/* Centre button - the camera or the hold-to-speak microphone (a setting); nothing when the
-            chosen action is unavailable on this device (no camera). */}
         {centerAction === 'camera' ? (
           <CameraNavButton active={cameraFabActive} onPress={onCameraPress} />
         ) : null}
         {centerAction === 'voice' ? <VoiceNavButton frameHeight={frameHeight} /> : null}
 
-        {/* Slot 2 - customizable */}
         {renderNavSlot(navSlot2)}
 
-        {/* Slot 3 - customizable */}
         {renderNavSlot(navSlot3)}
       </View>
     </View>

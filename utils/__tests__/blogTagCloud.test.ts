@@ -12,7 +12,6 @@ describe('tagCloudLevel', () => {
   });
 
   it('spreads a skewed set of counts instead of leaving nearly everything smallest', () => {
-    // Linear scaling would give a 3 out of 16 the smallest step; on a log scale it is bigger.
     expect(tagCloudLevel(3, 1, 16)).toBeGreaterThan(0);
   });
 

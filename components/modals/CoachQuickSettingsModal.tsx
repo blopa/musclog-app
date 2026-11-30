@@ -21,15 +21,6 @@ type CoachQuickSettingsModalProps = {
   onClose: () => void;
 };
 
-/**
- * A lightweight "quick settings" surface reachable from the coach chat options.
- *
- * Unlike the main AI settings screen (which auto-saves via useDebouncedSettings),
- * this modal keeps all edits in local state and only persists them when the user
- * taps "Save". "Cancel" discards every pending change. Saving writes straight to
- * SettingsService; the SettingsContext DB subscription propagates the new values
- * to the rest of the app.
- */
 export function CoachQuickSettingsModal({ visible, onClose }: CoachQuickSettingsModalProps) {
   const { t } = useTranslation();
   const settings = useSettings();
@@ -43,15 +34,10 @@ export function CoachQuickSettingsModal({ visible, onClose }: CoachQuickSettings
 
   const [isSaving, setIsSaving] = useState(false);
 
-  // On-device AI forces OCR on and disables foundation foods, mirroring AI behavior settings.
   const isOnDeviceActive = settings.aiProvider === 'on-device';
 
-  // Snapshot the current settings into local state whenever the modal opens, so
-  // Cancel reliably discards edits and Save starts from the persisted values.
   useEffect(() => {
     if (visible) {
-      // Wrapped in a function (not called directly in the effect body) to satisfy
-      // react-hooks/set-state-in-effect — this is a deliberate snapshot-on-open.
       const snapshot = () => {
         setThinkingLevel(settings.thinkingLevel);
         setUseOcrBeforeAi(settings.useOcrBeforeAi);
@@ -62,7 +48,6 @@ export function CoachQuickSettingsModal({ visible, onClose }: CoachQuickSettings
 
       snapshot();
     }
-    // Intentionally only re-run when visibility changes — we want a snapshot at open.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
 
@@ -74,7 +59,6 @@ export function CoachQuickSettingsModal({ visible, onClose }: CoachQuickSettings
         sendFoundationFoodsToLlm,
         nutritionLogHistoryDays,
         workoutHistoryDays,
-        // OCR is hidden / managed automatically while on-device AI is active.
         ...(isOnDeviceActive ? {} : { useOcrBeforeAi }),
       });
       onClose();

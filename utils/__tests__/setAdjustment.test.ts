@@ -17,7 +17,6 @@ describe('computeIntraSessionAdjustment', () => {
   };
 
   it('re-targets reps and carries the previous load over in reps_first mode', () => {
-    // 12 kg x 11 @ 0 RIR averages out to a ~15.75 kg 1RM; holding 2 RIR at 12 kg lands on 9 reps.
     const result = computeIntraSessionAdjustment({
       ...base,
       previousSet: { weight: 12, reps: 11, repsInReserve: 0 },
@@ -88,9 +87,6 @@ describe('computeIntraSessionAdjustment', () => {
   });
 
   it('reports a bare carry-over when the target RIR needs no further change', () => {
-    // The planned 18 kg gives way to the 12 kg actually lifted, and 12 kg is already the weight
-    // that matches the previous set's 1RM at 11 reps held at 2 RIR — same total effort, so the
-    // target-RIR step has nothing left to change and only the carry-over is reported.
     const result = computeIntraSessionAdjustment({
       ...base,
       progressionMode: 'weight_first',
@@ -143,8 +139,6 @@ describe('computeIntraSessionAdjustment', () => {
   });
 
   it('counts bodyweight toward the estimate for unloaded bodyweight movements', () => {
-    // A pull-up logged with no added weight: without the bodyweight term there is no load to
-    // estimate from at all, and the set would be re-targeted down to a single rep.
     const previousSet = { weight: 0, reps: 10, repsInReserve: 0 };
     const plannedSet = { weight: 0, reps: 3, repsInReserve: 0 };
 
@@ -163,17 +157,10 @@ describe('computeIntraSessionAdjustment', () => {
 
     expect(loaded.adjustment?.estimatedOneRepMaxKg).toBeCloseTo(89.78, 1);
     expect(unloaded.adjustment?.estimatedOneRepMaxKg).toBe(0);
-    // 10 reps matched the previous set exactly; the plan names no target, so the set is held two
-    // reps short of it. Without the bodyweight term there is no load to estimate from at all and
-    // the set collapses to the single-rep floor.
     expect(loaded.reps).toBe(10 - DEFAULT_TARGET_REPS_IN_RESERVE);
     expect(unloaded.reps).toBe(1);
   });
 
-  // A planned set carries 0 until something names a target, which is the shape every set reaching
-  // the live session actually has — `reps_in_reserve` is a non-null column and `repeatWorkout`
-  // resets it to 0. Constructing these with the field absent would test a value the app cannot
-  // produce, and would let the default silently stop applying.
   it('falls back to the default target RIR when the plan names no target', () => {
     const result = computeIntraSessionAdjustment({
       ...base,
@@ -238,7 +225,6 @@ describe('which numbers carry the adjusted marker', () => {
       weight: false,
       reps: true,
     });
-    // A progression that reset the reps moved BOTH numbers, and both are the app's.
     expect(adjustedFields(start({ now: { weightKg: 65, reps: 6 } }))).toEqual({
       weight: true,
       reps: true,

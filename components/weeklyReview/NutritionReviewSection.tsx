@@ -54,11 +54,6 @@ const MODE_KEYS = {
   weekly: 'weeklyReview.modes.weekly',
 } as const;
 
-/**
- * The Nutrition half of a Weekly Review: this week's evidence, the recommended targets beside the
- * current ones, and the decision. Approved targets start tomorrow and stay put until the next
- * review; keeping the current ones is always a first-class answer.
- */
 export function NutritionReviewSection({
   data,
   busy,
@@ -78,11 +73,8 @@ export function NutritionReviewSection({
   onEdit: () => void;
   onSwitchWeekly: () => void;
   onEditGoal: () => void;
-  /** Opens weight entry on `day` (local midnight), a day of the reviewed week with no weigh-in. */
   onLogWeight: (day: number) => void;
-  /** Opens the food diary on `day` (local midnight), a day of the reviewed week with no food. */
   onLogFood: (day: number) => void;
-  /** Opens today's food diary: a first meal belongs to the week being built, not the one reviewed. */
   onLogFirstMeal: () => void;
 }) {
   const { t } = useTranslation();
@@ -119,7 +111,6 @@ export function NutritionReviewSection({
   const decided = !!data.review?.nutritionReviewedAt;
   const signed = (value: number) =>
     formatNumber(value, { signDisplay: 'exceptZero', maximumFractionDigits: 0 });
-  // Targets are stored in kcal and grams. Calories are shown in the person's unit, grams unchanged.
   const shownTarget = (field: TargetField, value: number) =>
     field === 'totalCalories' ? toDisplay(value) : value;
   const targetText = (field: TargetField, value: number) =>
@@ -143,7 +134,6 @@ export function NutritionReviewSection({
   } else if ('expenditure' in why) {
     reason = t(why.key, { expenditure: formatEnergyWithUnit(why.expenditure) });
   } else {
-    // `collectData` states the thresholds `canApply` checks, so the copy cannot drift from them.
     reason = t(why.key, {
       food: formatInteger(MIN_WEEKLY_FOOD_DAYS),
       weight: formatInteger(MIN_WEEKLY_WEIGHT_ENTRIES),
@@ -155,7 +145,6 @@ export function NutritionReviewSection({
     !!recommendation &&
     isLargeCalorieChange(data.current.totalCalories, recommendation.targets.totalCalories);
   const belowFloor = !decided && isBelowCalorieFloor(recommendation);
-  // Until the week has enough evidence the recommendation is an estimate: shown, but not offered.
   const estimate = !decided && !!recommendation && !recommendation.canApply;
   let recommendedColumnKey:
     'weeklyReview.savedShort' | 'weeklyReview.estimateShort' | 'weeklyReview.recommended' =
@@ -177,8 +166,6 @@ export function NutritionReviewSection({
         {applied && data.review?.nutritionReviewedAt ? (
           <Text className="text-sm text-text-secondary">
             {t('weeklyReview.effective', {
-              // Approved targets start the next local calendar day (see `WeeklyReviewService.decide`);
-              // adding 24 hours lands on the wrong day across a daylight-saving change.
               date: date(
                 localDayKeyPlusCalendarDays(
                   localDayStartFromUtcMs(data.review.nutritionReviewedAt),
@@ -234,8 +221,6 @@ export function NutritionReviewSection({
       </View>
     );
   } else if (data.periodEnded) {
-    // A past review can be acknowledged but never approved: its targets describe a week that is no
-    // longer the one being lived, and approving would replace tomorrow's targets with them.
     decision = (
       <View className="gap-3">
         <Text className="text-sm text-text-secondary">{t('weeklyReview.endedHint')}</Text>
@@ -252,8 +237,6 @@ export function NutritionReviewSection({
     const { foodDay, weightDay } = data.gaps;
     decision = (
       <View className="gap-3">
-        {/* Each button opens the reviewed week on a day still missing, never today: a closed
-            week cannot gain evidence from anything logged after it. */}
         {weightDay != null || foodDay != null ? (
           <View className="flex-row flex-wrap gap-2">
             {weightDay != null ? (
@@ -295,8 +278,6 @@ export function NutritionReviewSection({
           disabled={busy}
           onPress={onApply}
         />
-        {/* Each action takes half the row but wraps to its own line when a label cannot fit
-            beside the other (flex-1 has no basis, so it never wraps). */}
         <View className="flex-row flex-wrap gap-3">
           <View className="grow basis-[140px]">
             <Button
@@ -388,7 +369,6 @@ export function NutritionReviewSection({
               key={field}
               className={`flex-row items-center px-3 py-2.5 ${index ? 'border-t border-border-light' : ''}`}
             >
-              {/* The label already carries its unit: "Calories (kcal)". */}
               <Text className="flex-1 text-sm text-text-primary">
                 {t(MACRO_LABEL_KEYS[field], { unit: unitLabel })}
               </Text>
@@ -449,7 +429,6 @@ export function NutritionReviewSection({
             })}
           </Text>
           <TextButton
-            // The week under review, not today: that is the log this warning asks to check.
             onPress={() => onLogFood(data.period.start)}
             label={t('weeklyReview.reviewFoodLog')}
           />
@@ -463,15 +442,8 @@ export function NutritionReviewSection({
   );
 }
 
-/** The four targets shown when there is no week to compare them with. Fiber stays in the table. */
 const COMPACT_TARGET_FIELDS = ['totalCalories', 'protein', 'carbs', 'fats'] as const;
 
-/**
- * A nutrition half with no food in the reviewed week: there is nothing to compare, so the targets
- * shrink to one strip and the page asks for the missing evidence instead. A user who has never
- * logged a meal is sent to today's diary — the reviewed week is over, and their first review is
- * built from the week they are in. A week off is filled in on the reviewed week itself.
- */
 function NutritionEmptyState({
   data,
   first,
@@ -505,7 +477,6 @@ function NutritionEmptyState({
   if (decided) {
     footer = decidedBlock;
   } else if (reviewable) {
-    // The training half has something in it, so the week waits on a nutrition answer to close.
     footer = (
       <Button
         label={t('weeklyReview.keep')}

@@ -39,7 +39,6 @@ describe('resolveOpticalReceiveScreen', () => {
   });
 
   it('refuses a database payload when the caller only accepts a share', () => {
-    // A food camera must never offer a full restore: that wipes the phone.
     expect(resolve({ accept: 'share', meta: meta(), phase: 'verified' })).toEqual({
       kind: 'refused',
       reason: 'database',
@@ -74,8 +73,6 @@ describe('resolveOpticalReceiveScreen', () => {
   });
 
   it('lets a refusal outrank every later phase', () => {
-    // The refusal used to be a separate block that both the unpacking and passphrase branches had
-    // to negate by hand. Precedence now lives in one place.
     for (const phase of ['unpacking', 'passphrase', 'verified'] as const) {
       expect(resolve({ accept: 'share', meta: meta(), phase }).kind).toBe('refused');
     }
@@ -121,8 +118,6 @@ describe('resolveOpticalReceiveScreen', () => {
     ['not-a-share', false],
     ['too-large', false],
   ] as const)('maps share failure %s to tooNew=%s', (code, tooNew) => {
-    // Only "this build is behind" codes may say "update the other phone". Saying it for a broken
-    // payload sends the user chasing a version mismatch that does not exist — the v2.11.0 bug.
     expect(
       resolve({
         meta: meta({ payloadKind: OPTICAL_PAYLOAD_KIND_SHARE }),

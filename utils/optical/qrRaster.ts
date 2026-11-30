@@ -19,15 +19,13 @@
  */
 
 const WHITE = 0xffffffff;
-const BLACK = 0xff000000; // opaque black: alpha in the high byte, little-endian
+const BLACK = 0xff000000;
 
 export interface QrRaster {
-  /** Pixels per side: moduleCount + 2 × margin. One module = one pixel. */
   size: number;
   pixels: Uint32Array;
 }
 
-/** `modules` is row-major, truthy = dark. */
 export function rasterizeQr(
   moduleCount: number,
   modules: ArrayLike<number>,

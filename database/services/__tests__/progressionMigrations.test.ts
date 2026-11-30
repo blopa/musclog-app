@@ -39,7 +39,6 @@ it('uses identical target/review table definitions for native migration and Loki
   expect(CURRENT_DATABASE_VERSION).toBe(38);
   const laterColumns = new Set(weeklyReviewTrainingColumns.map((column) => column.name));
   for (const step of migration32.steps.filter((step) => step.type === 'create_table')) {
-    // v32 created the table; v34 added the training columns on top of it.
     const current = schema.tables[step.schema.name];
     expect({
       ...current,
@@ -192,7 +191,6 @@ it('migrates existing SQLite records through v31 through v35 without changing le
       sqlite.prepare('SELECT target_mode FROM nutrition_goals WHERE id = ?').get('legacy')
         .target_mode
     ).toBeNull();
-    // v35 adds the rep ceiling without touching an existing exercise's unit or note.
     expect({
       ...sqlite
         .prepare('SELECT weight_unit, note, rep_ceiling FROM exercise_user_settings WHERE id = ?')

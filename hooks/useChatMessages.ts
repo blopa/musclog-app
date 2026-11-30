@@ -120,8 +120,6 @@ export interface ExtendedIMessage extends IMessage {
 const INITIAL_LIMIT = 10;
 const BATCH_SIZE = 10;
 
-// Who the coach is (name, picture) is the persona's business and drawn by the chat; a message only
-// records that the coach said it.
 const COACH_USER = { _id: 2 };
 
 function toGiftedMessage(record: ChatMessage): ExtendedIMessage {
@@ -178,7 +176,6 @@ function toGiftedMessage(record: ChatMessage): ExtendedIMessage {
           }),
         };
       } else if (isLegacyTrackMealPayload(payload)) {
-        // Legacy flat format: { type: 'trackMeal', mealType, ingredients }
         const ingredients: TrackMealIngredient[] = payload.ingredients ?? [];
         msg.meal = {
           messageId: record.id,
@@ -195,9 +192,7 @@ function toGiftedMessage(record: ChatMessage): ExtendedIMessage {
           ],
         };
       }
-    } catch {
-      // ignore malformed payload
-    }
+    } catch {}
   }
 
   return msg;
@@ -206,18 +201,12 @@ function toGiftedMessage(record: ChatMessage): ExtendedIMessage {
 export type UseChatMessagesResult = {
   messages: ExtendedIMessage[];
   pendingCoachMessage: ExtendedIMessage | null;
-  /**
-   * The coach's reply while it is being written (never saved as such): its text so far. Null
-   * until the first words arrive, and again once the finished reply is among `messages`.
-   */
   streamingMessage: ExtendedIMessage | null;
-  /** `reviewing` while a reply that is double-checked before it is shown has no text yet. */
   replyPhase: 'reviewing' | null;
   pendingIntention: ChatIntention | null;
   isLoading: boolean;
   isLoadingMore: boolean;
   isSending: boolean;
-  /** The current step of a tracked-meal estimate, or null when none is running. */
   trackMealProgress: MealEstimateProgressLine | null;
   hasMore: boolean;
   loadMore: () => Promise<void>;
@@ -225,15 +214,11 @@ export type UseChatMessagesResult = {
   clearHistory: (conversationContext?: 'general' | 'exercise' | 'nutrition') => Promise<void>;
   addPendingCoachMessage: (msg: ExtendedIMessage) => void;
   clearPendingCoachMessage: () => void;
-  /** When set, the last send failed and this text should be shown in the input so the user can retry. */
   failedMessageText: string | null;
   clearFailedMessageText: () => void;
-  /** Base64 photo of a Track Meal send that failed; the composer takes it back as an attachment. */
   failedMessageImage: string | null;
   clearFailedMessageImage: () => void;
-  /** Ephemeral coach error message (not persisted). Shown in UI until user sends again. */
   ephemeralErrorAsMessage: ExtendedIMessage | null;
-  /** True when the last error was due to insufficient AI credits/quota. */
   isCreditsError: boolean;
   deleteMessage: (messageId: string | number) => Promise<void>;
   markMealAsTracked: (
@@ -244,14 +229,8 @@ export type UseChatMessagesResult = {
     logMealType: MealType,
     portionGrams: number,
     mealName?: string,
-    /** Time of day on `date`; omit for "that day, right now". */
     consumedTime?: Date
   ) => Promise<void>;
-  /**
-   * Arms an intention: persists it under `CHAT_INTENTION_KEY` and mirrors it into state. Paired
-   * with `clearIntention` so this hook stays the *only* writer of that key — a second writer
-   * elsewhere would race this hook's own load, which reads the key on mount.
-   */
   setIntention: (intention: ChatIntention) => Promise<void>;
   clearIntention: () => Promise<void>;
   showConfetti: boolean;
@@ -259,11 +238,6 @@ export type UseChatMessagesResult = {
 
 export function useChatMessages(
   conversationContext: 'general' | 'exercise' | 'nutrition' = 'general',
-  /**
-   * Arms this intention as the chat loads, for callers that open the coach with one already
-   * chosen (a note's "Track this"). Seeded inside the load effect rather than by a separate
-   * effect in the modal, so there is exactly one writer of `CHAT_INTENTION_KEY` per mount.
-   */
   initialIntention?: ChatIntention
 ): UseChatMessagesResult {
   const { t } = useTranslation();
@@ -284,31 +258,20 @@ export function useChatMessages(
   const [pendingIntention, setPendingIntention] = useState<ChatIntention | null>(null);
   const coachReply = useCoachReply();
 
-  // Consumed exactly once, by the first run of the load effect below. Switching conversation
-  // context re-runs that effect, and re-arming an intention the user has since cleared would be
-  // wrong — so the caller's request is taken, not re-read.
   const requestedIntentionRef = useRef<ChatIntention | null>(initialIntention ?? null);
-  // ASC-ordered cache of all loaded records for building AI history
   const rawMessagesRef = useRef<ChatMessage[]>([]);
-  // Ref mirror for pendingCoachMessage to avoid stale closure in sendMessage
   const pendingCoachMessageRef = useRef<ExtendedIMessage | null>(null);
-  // Rate limiting: track last send timestamp to prevent spam
   const lastSendTimeRef = useRef<number>(0);
-  const MIN_SEND_INTERVAL_MS = 1000; // Minimum 1 second between messages
+  const MIN_SEND_INTERVAL_MS = 1000;
 
-  // Initial load and reload when context changes
   useEffect(() => {
     let cancelled = false;
     const doTask = async () => {
       setIsLoading(true);
-      // Reset state when context changes
       setCurrentOffset(0);
       setHasMore(false);
       rawMessagesRef.current = [];
 
-      // Seed the armed intention. A caller-supplied one wins and is persisted right here, so this
-      // effect stays the single writer of CHAT_INTENTION_KEY on mount — a second writer (an effect
-      // in CoachModal, say) would race this read and could silently lose the arm.
       const requestedIntention = requestedIntentionRef.current;
       requestedIntentionRef.current = null;
 
@@ -334,18 +297,14 @@ export function useChatMessages(
 
         // records are DESC (newest first) — right for GiftedChat
         setMessages(records.map(toGiftedMessage));
-        // Store ASC copy for AI history building
         rawMessagesRef.current = [...records].reverse();
         setCurrentOffset(records.length);
 
-        // A message whose reply failed while nobody was looking (or that the app was closed on)
-        // goes back into the composer, like any failed send.
         const restoredText = await consumeRestoredComposerText(conversationContext);
         if (!cancelled && restoredText !== null) {
           setFailedMessageText(restoredText);
         }
 
-        // Check if there are older messages
         const lookAhead = await ChatService.getMessagesByContext(
           conversationContext,
           1,
@@ -371,11 +330,8 @@ export function useChatMessages(
     };
   }, [conversationContext]);
 
-  // Tells the reply service this conversation is on screen (so a reply for it is not "unread").
   useEffect(() => registerCoachReplyViewer(conversationContext), [conversationContext]);
 
-  // The reply is written by `coachReplyStream`, which outlives this hook; this is how its outcome
-  // reaches the chat that is showing.
   useEffect(
     () =>
       subscribeCoachReplyEvents((event) => {
@@ -398,7 +354,6 @@ export function useChatMessages(
           return;
         }
 
-        // The reply failed: the message sent for it was taken back, and the person gets it again.
         const takenBack = event.userRecordId;
         if (takenBack) {
           rawMessagesRef.current = rawMessagesRef.current.filter(
@@ -417,7 +372,6 @@ export function useChatMessages(
           setEphemeralCreditsError(true);
           setEphemeralErrorMessage(t('coach.errors.creditsExhausted'));
         } else {
-          // A rejected key or a timeout is something the user can act on, so say which.
           const actionable = event.error ? describeAiError(event.error, t) : null;
           setEphemeralErrorMessage(actionable ?? event.fallbackMessage);
         }
@@ -443,10 +397,8 @@ export function useChatMessages(
         return;
       }
 
-      // Prepend older records to ASC history ref
       rawMessagesRef.current = [...[...olderRecords].reverse(), ...rawMessagesRef.current];
 
-      // Append to GiftedChat messages (older = further down the DESC list)
       setMessages((prev) => [...prev, ...olderRecords.map(toGiftedMessage)]);
 
       const newOffset = currentOffset + olderRecords.length;
@@ -505,14 +457,12 @@ export function useChatMessages(
       try {
         await ChatService.deleteMessagesByContext(target);
 
-        // Get message IDs to remove before filtering rawMessagesRef
         const messageIdsToRemove = rawMessagesRef.current
           .filter((r) => r.context === target)
           .map((r) => r.id);
 
         rawMessagesRef.current = rawMessagesRef.current.filter((r) => r.context !== target);
 
-        // Remove messages from UI state if we're viewing the cleared context
         if (target === conversationContext) {
           setMessages((prev) => prev.filter((m) => !messageIdsToRemove.includes(String(m._id))));
           setCurrentOffset(0);
@@ -537,7 +487,6 @@ export function useChatMessages(
     [conversationContext, pendingIntention]
   );
 
-  /** Takes a message the person sent back out of the conversation, as if it had not been sent. */
   const discardUserMessage = useCallback(async (record: ChatMessage | null) => {
     if (!record) {
       return;
@@ -549,10 +498,6 @@ export function useChatMessages(
     setMessages((prev) => prev.filter((m) => m._id !== recordId));
   }, []);
 
-  /**
-   * Gives up on a send: the message goes back out of the conversation, its text back to the
-   * composer so the person can retry, and `message` says why.
-   */
   const abandonSend = useCallback(
     async (record: ChatMessage | null, text: string, message: string) => {
       await discardUserMessage(record);
@@ -562,7 +507,6 @@ export function useChatMessages(
     [discardUserMessage]
   );
 
-  /** Why a one-go intention produced nothing. */
   const failureMessage = useCallback(
     (failure: IntentionFailure): string => {
       switch (failure) {
@@ -583,13 +527,11 @@ export function useChatMessages(
         return;
       }
 
-      // One reply is written at a time, whichever conversation it is for.
       if (isCoachReplyBusy()) {
         setEphemeralErrorMessage(t('coach.errors.replyInProgress'));
         return;
       }
 
-      // Rate limiting: prevent rapid-fire requests
       const now = Date.now();
       const timeSinceLastSend = now - lastSendTimeRef.current;
       if (timeSinceLastSend < MIN_SEND_INTERVAL_MS) {
@@ -602,33 +544,23 @@ export function useChatMessages(
 
       lastSendTimeRef.current = now;
 
-      setEphemeralErrorMessage(null); // Clear any previous error when user sends again
+      setEphemeralErrorMessage(null);
       setEphemeralCreditsError(false);
-      clearFailedMessageText(); // Clear input immediately when user sends; if request fails we set it again
+      clearFailedMessageText();
       setIsSending(true);
       let userRecord: ChatMessage | null = null;
-      // Track Meal with a photo shows an in-memory draft bubble until the estimate succeeds;
-      // `finally` discards it exactly once unless the send completed.
       let draftId: string | null = null;
       let completed = false;
       try {
-        // 1. Check for pending chat intention (e.g., GENERATE_MY_WORKOUTS)
         const pendingIntention = await AsyncStorage.getItem(CHAT_INTENTION_KEY);
 
-        // 1b. Clear in-memory pending coach message (visual-only; do not save to DB or send to API)
         if (pendingCoachMessageRef.current) {
           pendingCoachMessageRef.current = null;
           setPendingCoachMessage(null);
         }
 
-        // Photo estimates should not appear in history until the estimate succeeds. The image
-        // remains in the composer while this async work runs, and a failed estimate leaves no
-        // persisted chat row to clean up.
         const deferredTrackMealMessage = pendingIntention === TRACK_MEAL && !!base64Image;
 
-        // The row is not saved yet, but the bubble is shown at once, in memory only. A failure
-        // removes it and hands the photo back to the composer; a success replaces it with the
-        // saved row.
         draftId = deferredTrackMealMessage ? `draft-${randomUUID()}` : null;
         const shownDraftId = draftId;
         if (shownDraftId && base64Image) {
@@ -646,7 +578,6 @@ export function useChatMessages(
           ]);
         }
 
-        // 2. Persist ordinary messages immediately. Track Meal saves its message after success.
         const imagePayload: ImagePayload | undefined = base64Image
           ? { type: 'image', image: base64Image }
           : undefined;
@@ -671,7 +602,6 @@ export function useChatMessages(
           userRecord = await saveUserMessage();
         }
 
-        // 3. Read AI config via AiService
         const aiConfig = await AiService.getAiConfig();
 
         if (!aiConfig) {
@@ -680,19 +610,12 @@ export function useChatMessages(
           return;
         }
 
-        // An intention armed under a cloud AI stays armed after a switch to AI on the phone. What
-        // that cannot carry out is refused here: a plan prompt does not even fit its context window.
         const armed = parseChatIntention(pendingIntention);
         if (armed && intentionNeedsCloudAi(armed, aiConfig.provider)) {
           await abandonSend(userRecord, text, t('coach.errors.featureRequiresCloudAi'));
           return;
         }
 
-        // 4. Build the chat history.
-        // The last VERBATIM_TURNS turns go back word for word (their wording, numbers and voice are
-        // what keep a reply part of one conversation); older ones in the window are shortened
-        // locally. Exclude the current user message: it is passed separately to sendCoachMessage
-        // so it is not sent twice. Only messages of this conversation context count.
         const contextFilteredHistory = rawMessagesRef.current.filter(
           (record) => record.context === conversationContext
         );
@@ -708,14 +631,10 @@ export function useChatMessages(
           try {
             return JSON.parse(record.payloadJson) as ChatMessagePayload;
           } catch {
-            return null; // malformed payload
+            return null;
           }
         };
 
-        // A finished-workout card is shown as Loggy in the UI but sent as a user message. Only the
-        // newest one is expanded into the full session (it is a lot of tokens, and the older ones
-        // are in the prompt's own workout history); the others are a single line. A small model
-        // gets every card as a single line (`compactWorkoutCards`).
         const newestWorkoutCardIndex = providerPolicyFor(aiConfig).compactWorkoutCards
           ? -1
           : historyWithoutCurrentMessage.reduce((found, record, index) => {
@@ -769,8 +688,6 @@ export function useChatMessages(
           historyWithoutCurrentMessage.map(buildHistoryEntry)
         );
 
-        // 5. Route based on pending intention or default to chat
-        // The last 6 entries and the message just sent, so the model sees the recent back-and-forth.
         const recentConversation = [
           ...historyEntries.slice(-6),
           { role: 'user' as const, content: text.trim() },
@@ -798,8 +715,6 @@ export function useChatMessages(
           const end = localCalendarDayDate(new Date());
           const start = localCalendarDayPlusDays(end, -7);
 
-          // Written by the reply service, which saves it (and uses up the armed intention) even
-          // if the coach is closed meanwhile; this send is done once the request is on its way.
           void startCoachReply({
             kind: pendingIntention === ANALYZE_PROGRESS ? 'analyzeProgress' : 'nutritionCheck',
             aiConfig,
@@ -812,7 +727,6 @@ export function useChatMessages(
           });
           return;
         } else {
-          // Default: a regular chat message, written (and saved) by the reply service
           if (!userRecord) {
             throw new Error('The message was not saved');
           }
@@ -833,10 +747,8 @@ export function useChatMessages(
           return;
         }
 
-        // A Track Meal photo's own message is saved only now that the estimate worked.
         userRecord ??= await saveUserMessage();
 
-        // 6. Persist the coach reply (the streamed replies are saved by the reply service)
         const coachRecord = await persistCoachReply({
           context: conversationContext,
           reply: run.reply,
@@ -847,8 +759,6 @@ export function useChatMessages(
         setMessages((prev) => [toGiftedMessage(coachRecord), ...prev]);
         setCurrentOffset((prev) => prev + 1);
 
-        // The intention is used up once its answer is saved, so a send that fails earlier leaves it
-        // armed for the retry.
         await AsyncStorage.removeItem(CHAT_INTENTION_KEY).catch((error) => {
           handleError(error, 'useChatMessages.clearIntention');
         });
@@ -857,10 +767,7 @@ export function useChatMessages(
         completed = true;
       } catch (error) {
         console.error('[useChatMessages] sendMessage error:', error);
-        // Typed, user-fixable failures (a rejected key, a spent allowance) are filtered out here.
         reportAiError(error, 'useChatMessages.sendMessage');
-        // A rejected key or a timeout is something the user can act on, so say which. This also
-        // covers Track Meal, whose user row is deliberately not saved until analysis succeeds.
         const actionable = describeAiError(error, t);
         const creditsExhausted = error instanceof AiCreditsError || isAiCreditsError(error);
         if (creditsExhausted) {
@@ -961,8 +868,6 @@ export function useChatMessages(
     [triggerConfetti]
   );
 
-  // The reply being written, if it is for the conversation on screen. It stays a draft here: the
-  // reply service saves it and announces it, and `messages` then gets the real record.
   const replyHere = coachReply?.context === conversationContext ? coachReply : null;
   const streamingMessage: ExtendedIMessage | null = replyHere?.text
     ? {
@@ -972,9 +877,7 @@ export function useChatMessages(
         user: COACH_USER,
       }
     : null;
-  // Sending stays off from the moment the message goes out until the reply is saved.
   const isReplyPending = replyHere !== null;
-  // A Tokenmaxxing reply is drafted unseen and then double-checked: said while nothing shows yet.
   const replyPhase = replyHere && !replyHere.text ? (replyHere.phase ?? null) : null;
 
   const ephemeralErrorAsMessage = useMemo((): ExtendedIMessage | null => {

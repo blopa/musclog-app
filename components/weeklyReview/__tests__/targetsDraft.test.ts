@@ -18,7 +18,6 @@ describe('readTargetsDraft', () => {
   });
 
   it('reads an untouched recommendation back exactly, without flagging it', () => {
-    // The app's own recommendation is within 5% of its macro total (fiber is set on top).
     const reading = readTargetsDraft(draft(), 'en-US');
     expect(reading.targets).toEqual(targets);
     expect(reading.invalid).toEqual([]);
@@ -48,7 +47,6 @@ describe('readTargetsDraft', () => {
   });
 
   it('does not read the other separator as grouping', () => {
-    // The lenient parser would read "2.400" as 2,4 kcal in Dutch.
     expect(readTargetsDraft(draft({ totalCalories: '2.400' }), 'nl-NL').invalid).toContain(
       'totalCalories'
     );

@@ -43,7 +43,6 @@ export function ExerciseTransitionScreen({
 
   return (
     <View className="flex-1" style={{ backgroundColor: theme.colors.background.primary }}>
-      {/* Header: Total Time */}
       <View className="z-10 flex items-center justify-center px-4 pb-2 pt-6">
         <Text
           className="text-4xl font-bold tabular-nums leading-none"
@@ -59,7 +58,6 @@ export function ExerciseTransitionScreen({
         </Text>
       </View>
 
-      {/* Main Content - scrollable to avoid broken layout on small screens */}
       <ScrollView
         className="flex-1"
         contentContainerStyle={{
@@ -69,7 +67,6 @@ export function ExerciseTransitionScreen({
         }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Completion Status */}
         <View className="items-center justify-center py-4">
           <View
             className="mb-3 rounded-full p-3"
@@ -88,7 +85,6 @@ export function ExerciseTransitionScreen({
           </Text>
         </View>
 
-        {/* Up Next Divider */}
         <View className="mt-2 flex-row items-center gap-4">
           <View className="h-px flex-1" style={{ backgroundColor: theme.colors.border.default }} />
           <Text className="text-xs font-semibold" style={{ color: theme.colors.text.secondary }}>
@@ -97,7 +93,6 @@ export function ExerciseTransitionScreen({
           <View className="h-px flex-1" style={{ backgroundColor: theme.colors.border.default }} />
         </View>
 
-        {/* Next Exercise Card */}
         {nextExercise ? (
           <GenericCard
             variant="flat"
@@ -149,13 +144,10 @@ export function ExerciseTransitionScreen({
               className="flex flex-col gap-4 p-5"
               style={{ backgroundColor: theme.colors.background.primary }}
             >
-              {/* Target and Rest - same row as design */}
               <View
                 className="flex-row items-start justify-between border-b pb-4"
                 style={{ borderBottomColor: theme.colors.border.default }}
               >
-                {/* The target takes the row's free width so its sets · reps · weight line can wrap;
-                    without a width it ran past the card's clipped edge at large text. */}
                 <View className="min-w-0 flex-1 flex-col pr-3">
                   <Text
                     className="mb-1 text-xs font-semibold"
@@ -221,7 +213,6 @@ export function ExerciseTransitionScreen({
                 </View>
               </View>
 
-              {/* Equipment */}
               <View className="flex flex-col gap-2">
                 <Text
                   className="text-xs font-semibold"
@@ -266,7 +257,6 @@ export function ExerciseTransitionScreen({
         )}
       </ScrollView>
 
-      {/* Footer - gradient CTA per design */}
       <View
         className="z-10 w-full px-5 pb-8 pt-4"
         style={{

@@ -18,10 +18,6 @@ function triggerWidgetUpdate(): void {
 }
 
 export class SavedForLaterService {
-  /**
-   * Snapshot a list of nutrition logs and save them as a group for later.
-   * Then deletes the original nutrition logs.
-   */
   static async saveGroupForLater(
     logs: NutritionLog[],
     name: string,
@@ -57,7 +53,6 @@ export class SavedForLaterService {
         const saveFactor = Math.min(percentage, 100) / 100;
         const remainFactor = 1 - saveFactor;
 
-        // 1. Prepare the group
         const group = database
           .get<SavedForLaterGroup>('saved_for_later_groups')
           .prepareCreate((record) => {
@@ -70,7 +65,6 @@ export class SavedForLaterService {
             record.updatedAt = now;
           });
 
-        // 2. Create items for each log, scaled to the saved percentage
         const itemsPrepared = logs.map((log) =>
           database.get<SavedForLaterItem>('saved_for_later_items').prepareCreate((item) => {
             item.groupId = group.id;
@@ -91,7 +85,6 @@ export class SavedForLaterService {
           })
         );
 
-        // 3. For a full save (100%), delete originals; for partial, reduce their amounts
         const logsToProcess =
           remainFactor <= 0
             ? logs.map((log) =>
@@ -135,9 +128,6 @@ export class SavedForLaterService {
     }
   }
 
-  /**
-   * Get all saved for later groups, ordered by creation date (newest first).
-   */
   static async getAllGroups(): Promise<SavedForLaterGroup[]> {
     return this.getAllGroupsInternal();
   }
@@ -165,10 +155,6 @@ export class SavedForLaterService {
     }
   }
 
-  /**
-   * Get every saved group together with its live items, in one items query
-   * (instead of one `group.items.fetch()` per group).
-   */
   static async getAllGroupsWithItems(): Promise<
     { group: SavedForLaterGroup; items: SavedForLaterItem[] }[]
   > {
@@ -193,9 +179,6 @@ export class SavedForLaterService {
     return groups.map((group) => ({ group, items: itemsByGroupId.get(group.id) ?? [] }));
   }
 
-  /**
-   * Get a group with its items.
-   */
   static async getGroupWithItems(groupId: string): Promise<{
     group: SavedForLaterGroup;
     items: SavedForLaterItem[];
@@ -229,9 +212,6 @@ export class SavedForLaterService {
     }
   }
 
-  /**
-   * Checks if there are any saved meals.
-   */
   static async hasAnyGroups(): Promise<boolean> {
     const groups = await database
       .get<SavedForLaterGroup>('saved_for_later_groups')
@@ -240,10 +220,6 @@ export class SavedForLaterService {
     return groups.length > 0;
   }
 
-  /**
-   * Restore a saved group to the nutrition logs for a target date and meal type.
-   * Then deletes the saved group and its items.
-   */
   static async trackGroup(
     groupId: string,
     targetDate: Date,
@@ -255,7 +231,6 @@ export class SavedForLaterService {
     await database.write(async () => {
       const now = Date.now();
 
-      // 1. Recreate nutrition logs
       const logsPrepared = items.map((item) =>
         database.get<NutritionLog>('nutrition_logs').prepareCreate((log) => {
           log.foodId = item.foodId!;
@@ -278,7 +253,6 @@ export class SavedForLaterService {
         })
       );
 
-      // 2. Delete the saved group and items
       const groupToDelete = group.prepareUpdate((record) => {
         record.deletedAt = now;
         record.updatedAt = now;
@@ -297,9 +271,6 @@ export class SavedForLaterService {
     triggerWidgetUpdate();
   }
 
-  /**
-   * Delete a saved group and its items.
-   */
   static async deleteGroup(groupId: string): Promise<void> {
     const { group, items } = await this.getGroupWithItems(groupId);
 

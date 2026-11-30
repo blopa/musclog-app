@@ -35,10 +35,6 @@ jest.mock('@nozbe/watermelondb', () => ({
   },
 }));
 
-// Modules further down the graph still reach the database through the `database/index`
-// barrel; loading it for real would evaluate every WatermelonDB model against the `Q`-only
-// mock above (`class X extends Model` with `Model` undefined), so point it at the same
-// mocked instance.
 jest.mock('../../index', () => require('../../database-instance'));
 
 jest.mock('../../database-instance', () => {
@@ -55,11 +51,6 @@ jest.mock('../../database-instance', () => {
     fetch: jest.fn().mockResolvedValue([]),
   };
 
-  // Model `markAsDeleted` methods are `@writer`s, so a service holding an open write block
-  // has to reach them through `writer.callWriter`. Real WatermelonDB throws
-  // "callReader/callWriter call must call a reader/writer synchronously" when the callback
-  // is not a writer, and deadlocks when a writer is called without it — neither is
-  // observable through a bare `{}` writer, so expose the spy and let tests assert on it.
   const mockCallWriter = jest.fn((work: () => unknown) => Promise.resolve(work()));
   const mockWriter = { callWriter: mockCallWriter } as any;
 
@@ -83,16 +74,12 @@ jest.mock('../WorkoutAnalytics', () => ({
   },
 }));
 
-// The active workout is tracked by id in AsyncStorage, not by querying for an
-// uncompleted `workout_logs` row.
 jest.mock('@/utils/activeWorkoutStorage', () => ({
   clearActiveWorkoutLogId: jest.fn().mockResolvedValue(undefined),
   getActiveWorkoutLogId: jest.fn().mockResolvedValue(null),
   setActiveWorkoutLogId: jest.fn().mockResolvedValue(undefined),
 }));
 
-// `completeWorkout` does a best-effort calorie estimate and Health Connect sync after the
-// workout is closed. Neither is under test here, so stub the collaborators they reach for.
 jest.mock('../UserMetricService', () => ({
   UserMetricService: {
     getLatest: jest.fn().mockResolvedValue(null),
@@ -121,11 +108,6 @@ const mockGetActiveWorkoutLogId = getActiveWorkoutLogId as jest.MockedFunction<
   typeof getActiveWorkoutLogId
 >;
 
-/**
- * A collection stub that always answers both `find` and `query`. The service makes
- * incidental lookups around the call under test (calorie estimate, health sync); those
- * are caught and ignored by the service, but only if the collection responds at all.
- */
 const collection = (overrides: { fetch?: jest.Mock; find?: jest.Mock } = {}) => ({
   create: jest.fn().mockResolvedValue({}),
   find: overrides.find ?? jest.fn().mockResolvedValue(null),
@@ -136,12 +118,6 @@ const collection = (overrides: { fetch?: jest.Mock; find?: jest.Mock } = {}) => 
   }),
 });
 
-/**
- * Points `database.get(table)` at per-table rows. Reads that walk several tables in a
- * fixed order (`getWorkoutWithDetails`: log -> log exercises -> sets -> exercises) are
- * far easier to follow this way than as a chain of `mockReturnValueOnce`s. A table may
- * also be given an explicit collection override instead of a row list.
- */
 function installTables(tables: Record<string, any[] | { find?: jest.Mock }>) {
   mockDatabase.get.mockImplementation((table: string) => {
     const entry = tables[table];
@@ -158,8 +134,6 @@ function installTables(tables: Record<string, any[] | { find?: jest.Mock }>) {
 describe('WorkoutService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    // `clearAllMocks` does not drain a `mockReturnValueOnce` queue, so a test that queues
-    // more collections than the service consumes would leak into the next one.
     mockDatabase.get.mockReset();
     mockGetActiveWorkoutLogId.mockReset();
     mockGetActiveWorkoutLogId.mockResolvedValue(null);
@@ -227,7 +201,6 @@ describe('WorkoutService', () => {
         deletedAt: null,
       });
 
-      // A stored id whose workout is still open is what blocks a new workout.
       mockGetActiveWorkoutLogId.mockResolvedValue('workout-active');
 
       mockDatabase.get.mockImplementation(
@@ -240,8 +213,6 @@ describe('WorkoutService', () => {
       );
 
       const attempt = WorkoutService.startWorkoutFromTemplate('template-1');
-      // Rethrown as its own type, unwrapped, so the screen can explain the refusal instead of
-      // reporting it to Sentry as "Failed to start workout".
       await expect(attempt).rejects.toBeInstanceOf(ActiveWorkoutExistsError);
       await expect(attempt).rejects.toThrow(
         'There is already an active workout. Please complete it first.'
@@ -333,8 +304,6 @@ describe('WorkoutService', () => {
         collection({ find: jest.fn().mockResolvedValue(activeWorkout) }) as any
       );
 
-      // The guard used to sit inside the lookup's try, so its own catch swallowed it, cleared
-      // the open session's id and started a second workout on top of it.
       await expect(WorkoutService.startFreeWorkout('Free')).rejects.toBeInstanceOf(
         ActiveWorkoutExistsError
       );
@@ -403,8 +372,6 @@ describe('WorkoutService', () => {
     });
 
     it('should return the stored workout even when other workouts are still open', async () => {
-      // The active workout is identified by the id in storage, so an unrelated
-      // uncompleted log must not be picked up.
       const storedWorkout = createMockWorkoutLog({
         id: 'workout-2',
         completedAt: null,
@@ -591,7 +558,7 @@ describe('WorkoutService', () => {
 
   describe('getUpcomingScheduledWorkouts', () => {
     it('should return templates for correct day of week', async () => {
-      const date = new Date('2024-01-15'); // Monday
+      const date = new Date('2024-01-15');
       const schedule = createMockSchedule({
         templateId: 'template-1',
         dayOfWeek: 'Monday',
@@ -616,7 +583,7 @@ describe('WorkoutService', () => {
     });
 
     it('should return empty array when no schedules for day', async () => {
-      const date = new Date('2024-01-15'); // Monday
+      const date = new Date('2024-01-15');
 
       installTables({ workout_plans: [], workout_plan_templates: [], schedules: [] });
 
@@ -626,7 +593,7 @@ describe('WorkoutService', () => {
     });
 
     it('uses weekly membership days and ignores a planned template standalone schedule', async () => {
-      const date = new Date('2024-01-15'); // Monday
+      const date = new Date('2024-01-15');
       const template = createMockWorkoutTemplate({ id: 'template-1', deletedAt: null });
       installTables({
         workout_plans: [{ id: 'plan-1', cycleType: 'weekly' }],
@@ -641,7 +608,7 @@ describe('WorkoutService', () => {
     });
 
     it('excludes rotating members and reactivates standalone rows after unfiling', async () => {
-      const date = new Date('2024-01-19'); // Friday
+      const date = new Date('2024-01-19');
       const template = createMockWorkoutTemplate({ id: 'template-1', deletedAt: null });
       installTables({
         workout_plans: [{ id: 'rotation', cycleType: 'rotating' }],
@@ -958,7 +925,6 @@ describe('WorkoutService', () => {
 
       const result = await WorkoutService.getWorkoutStatistics(timeframe);
 
-      // Should only count workout1's volume (1000), others should default to 0
       expect(result.totalVolume).toBe(1000);
       expect(result.totalWorkouts).toBe(4);
       expect(result.averageVolumePerWorkout).toBe(250);
@@ -1054,7 +1020,6 @@ describe('WorkoutService', () => {
         WorkoutService.updateWorkoutSets('workout-1', [], ['set-1', 'missing-set'])
       ).rejects.toThrow('Failed to update workout sets: Workout set missing-set not found');
 
-      // One batched lookup covering deletions and updates together, not one `find` each.
       expect(setsCollection.query).toHaveBeenCalledTimes(1);
       expect(setsCollection.find).not.toHaveBeenCalled();
       expect(existingSet.prepareUpdate).not.toHaveBeenCalled();
@@ -1064,8 +1029,6 @@ describe('WorkoutService', () => {
 
   describe('reorderWorkoutLogExercises', () => {
     it('aborts on an unknown exercise id rather than renumbering the survivors', async () => {
-      // Silently skipping a missing id used to leave the remaining exercises reordered and
-      // their sets renumbered against a list the caller never asked for.
       const known = { id: 'log-exercise-1', prepareUpdate: jest.fn() };
       const exercisesCollection = collection({ fetch: jest.fn().mockResolvedValue([known]) });
 
@@ -1164,7 +1127,6 @@ describe('WorkoutService', () => {
       const result = await WorkoutService.getWorkoutWithDetails('workout-1');
 
       expect(result.workoutLog).toBe(workoutLog);
-      // Sets come back enriched with the exercise their log-exercise points at.
       expect(result.sets.map((s) => [s.id, s.exerciseId])).toEqual([
         ['set-1', 'ex-1'],
         ['set-2', 'ex-2'],
@@ -1295,7 +1257,6 @@ describe('WorkoutService', () => {
         deletedAt: null,
       });
 
-      // Two log exercises point at ex-1 and one at ex-2, so the exercise lookup must dedupe.
       const logExercise1 = createMockWorkoutLogExercise({ id: 'le-1', exerciseId: 'ex-1' });
       const logExercise2 = createMockWorkoutLogExercise({ id: 'le-2', exerciseId: 'ex-1' });
       const logExercise3 = createMockWorkoutLogExercise({ id: 'le-3', exerciseId: 'ex-2' });
@@ -1357,7 +1318,6 @@ describe('WorkoutService', () => {
         extend: jest.fn().mockReturnThis(),
       };
 
-      // Reset mock to ensure clean state
       mockDatabase.get.mockReset();
       mockDatabase.get
         .mockReturnValueOnce({
@@ -1512,13 +1472,6 @@ describe('WorkoutService', () => {
   });
 
   describe('deleteWorkoutLog', () => {
-    /**
-     * `WorkoutLog` was the one model that never overrode `markAsDeleted`, so this call
-     * landed on WatermelonDB's base implementation — which is not a `@writer` and so never
-     * satisfies `callWriter`'s "must call a writer synchronously" invariant. Every delete
-     * threw, after the log itself had already been tombstoned, leaving its exercises and
-     * sets behind. Assert the whole tree is soft-deleted through the open writer.
-     */
     it('soft-deletes the log and its exercises and sets through the open writer', async () => {
       const workoutLog = createMockWorkoutLog({ markAsDeleted: jest.fn() });
       const logExercise = createMockWorkoutLogExercise({
@@ -1538,7 +1491,6 @@ describe('WorkoutService', () => {
       expect(workoutLog.markAsDeleted).toHaveBeenCalledTimes(1);
       expect(logExercise.markAsDeleted).toHaveBeenCalledTimes(1);
       expect(set.markAsDeleted).toHaveBeenCalledTimes(1);
-      // Every one of them is a `@writer`, so every one has to join the open transaction.
       expect(mockCallWriter).toHaveBeenCalledTimes(3);
     });
   });

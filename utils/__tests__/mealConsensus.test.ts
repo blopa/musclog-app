@@ -52,7 +52,6 @@ describe('consensusMeals', () => {
       { meals: [meal([ing('Rice', 150, 150)])] },
     ]);
     const rice = result.meals[0].ingredients[0];
-    // per gram: 1, 2, 1 -> 1; grams: 100, 200, 150 -> 150
     expect(rice.grams).toBe(150);
     expect(rice.kcal).toBe(150);
     expect(rice.protein).toBe(15);
@@ -169,7 +168,6 @@ describe('consensusMeals', () => {
 
     it('filters by layout first and uses the groups that remain', () => {
       const two = { meals: [meal([ing('Egg', 50, 70)]), meal([ing('Toast', 30, 80)])] };
-      // The only group-1 sample has another layout, so one group remains: majority rule.
       const result = consensusMeals([riceButter, riceButter, rice, two], [0, 0, 0, 1]);
       expect(result.meals).toHaveLength(1);
       expect(names(result)).toEqual(['Rice', 'Butter']);
@@ -179,7 +177,6 @@ describe('consensusMeals', () => {
       const samples = [riceButter, rice, riceButter, rice];
       expect(consensusMeals(samples)).toEqual(consensusMeals(samples, undefined));
       expect(names(consensusMeals(samples))).toEqual(['Rice']);
-      // The same samples with two looks keep the half that found it.
       expect(names(consensusMeals(samples, [0, 0, 1, 1]))).toEqual(['Rice', 'Butter']);
     });
   });

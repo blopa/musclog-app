@@ -17,11 +17,6 @@ const INITIAL_LOADING: MealLoadingState = {
   mergeDuplicates: false,
 };
 
-/**
- * UI state of a meal section: its menu, adding food, building a meal, AI insights and merging
- * duplicates. Copying, moving, splitting, scaling and deleting a section are not here — they go
- * through `DiaryActionPanels`.
- */
 export function useMealUi() {
   const [addFoodModalPreselectedMealType, setAddFoodModalPreselectedMealType] =
     useState<MealType | null>(null);

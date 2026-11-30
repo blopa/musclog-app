@@ -131,7 +131,6 @@ export async function writeCycleHealth(logs: CycleDayLogDto[]): Promise<number> 
     }
   }
 
-  // Reconcile only this app's identifiers for the selected live logs; never delete by time range.
   for (const log of logs) {
     await deleteRecordsByUuids('MenstruationFlow', [], [`musclog-cycle-${log.id}-flow`]);
     await deleteRecordsByUuids('IntermenstrualBleeding', [], [`musclog-cycle-${log.id}-spotting`]);

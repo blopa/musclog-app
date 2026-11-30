@@ -51,7 +51,6 @@ function parseBounds(value: string | undefined): Rect | null {
 
 export interface ParsedDump {
   snapshot: LayoutSnapshot;
-  /** `keys[i]` identifies `snapshot.nodes[i]` across dumps, for "what appeared since" diffs. */
   keys: string[];
 }
 
@@ -71,11 +70,6 @@ function toDp(rect: Rect, density: number): Rect {
   return { x: round(rect.x), y: round(rect.y), w: round(rect.w), h: round(rect.h) };
 }
 
-/**
- * @param xml        the output of `uiautomator dump`
- * @param density    the display density as a multiplier (dpi / 160), to report dp, not pixels
- * @param screenPx   the physical screen size in pixels
- */
 export function parseUiAutomatorDump(
   xml: string,
   density: number,
@@ -173,7 +167,6 @@ function intersectWithScreen(rect: Rect, viewport: { width: number; height: numb
   return right <= x || bottom <= y ? null : { x, y, w: right - x, h: bottom - y };
 }
 
-/** Keeps only the nodes whose key was not in `baseline` — what a tap added to the screen. */
 export function newSince(parsed: ParsedDump, baseline: Set<string>): LayoutSnapshot {
   const keep = new Map<number, number>();
   const nodes: LayoutNode[] = [];
@@ -210,7 +203,6 @@ export function parseWmDensity(output: string): number | null {
   return match ? Number(match[1]) : null;
 }
 
-/** The `adb shell` arguments that make a device draw the profile's layout. */
 export function displayCommands(profile: AuditProfile): string[][] {
   const { pxWidth, pxHeight, density } = profile.device;
   return [

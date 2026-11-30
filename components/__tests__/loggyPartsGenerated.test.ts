@@ -33,7 +33,6 @@ const generated = generateAll();
 const stills = Object.entries(generated).filter(([file]) => file.includes('loggy-poses'));
 const animated = Object.entries(generated).filter(([file]) => file.includes('loggy-animated'));
 
-/** A copy of the part library to edit, so a test never touches the real parts. */
 function withTemporaryParts(edit: (dir: string) => void): Record<string, string> {
   const dir = mkdtempSync(join(tmpdir(), 'loggy-parts-'));
 
@@ -51,7 +50,6 @@ function editFile(file: string, change: (text: string) => string) {
   writeFileSync(file, change(readFileSync(file, 'utf8')));
 }
 
-/** Contents of the generated file for `pose`, `kind` being 'poses' (still) or 'animated'. */
 function output(files: Record<string, string>, kind: 'animated' | 'poses', pose: string): string {
   const entry = Object.entries(files).find(([file]) =>
     file.endsWith(`loggy-${kind}/loggy-${pose}.svg`)
@@ -65,8 +63,6 @@ function output(files: Record<string, string>, kind: 'animated' | 'poses', pose:
 }
 
 describe('generated Loggy SVGs', () => {
-  // The SVGs are committed (the app imports them, and the animated ones feed
-  // `generate-loggy-animated`), so a part edited without `npm run generate-loggy` would ship stale.
   it('are up to date with the parts', () => {
     for (const [file, contents] of Object.entries(generated)) {
       expect({ file, same: readFileSync(file, 'utf8') === contents }).toEqual({
@@ -118,8 +114,6 @@ describe('every part in the library', () => {
     expect(refs.length).toBeGreaterThan(50);
   });
 
-  // Includes the parts no pose stacks yet (the pointing arm), which would otherwise only fail the
-  // day someone uses them.
   it.each(refs)('%s reads as one group in palette classes', (ref) => {
     expect(() => library.part(ref)).not.toThrow();
   });
@@ -139,13 +133,10 @@ describe('a part is drawn once', () => {
       )
     );
 
-    // Every pose that keeps the alternates carries it hidden; of the animated twins only the
-    // default one does (the rest drop the faces they hide).
     expect(output(files, 'poses', 'wave')).toContain('d="m1 2l3 4z"');
     expect(output(files, 'animated', 'default')).toContain('d="m1 2l3 4z"');
     expect(output(files, 'animated', 'wave')).not.toContain('d="m1 2l3 4z"');
     expect(output(files, 'poses', 'default')).toContain('d="m1 2l3 4z"');
-    // A pose with a single face never drew it.
     expect(output(files, 'poses', 'flex')).not.toContain('d="m1 2l3 4z"');
   });
 
@@ -168,7 +159,6 @@ describe('a part is drawn once', () => {
       }
     }
 
-    // The thinking pose keeps its own log, so the shared one's edit must not reach it.
     expect(output(files, 'poses', 'thinking')).not.toContain('d="m5 6l7 8z"');
   });
 

@@ -53,14 +53,12 @@ describe('useScrollFade', () => {
   it('recomputes isAtBottom on onLayout and onContentSizeChange as well as onScroll', () => {
     const { result } = renderHook(() => useScrollFade(), { wrapper });
 
-    // Content overflows initially -> cue is shown.
     act(() => {
       result.current.scrollProps.onLayout({ nativeEvent: { layout: { height: 200 } } });
       result.current.scrollProps.onContentSizeChange(300, 500);
     });
     expect(result.current.FadeIndicator).not.toBeNull();
 
-    // Scroll to the bottom -> cue hides.
     act(() => {
       result.current.scrollProps.onScroll({
         nativeEvent: {
@@ -72,13 +70,11 @@ describe('useScrollFade', () => {
     });
     expect(result.current.FadeIndicator).toBeNull();
 
-    // Content grows while scroll offset stays at 300 -> no longer at bottom, cue reappears.
     act(() => {
       result.current.scrollProps.onContentSizeChange(300, 700);
     });
     expect(result.current.FadeIndicator).not.toBeNull();
 
-    // Container grows enough to show up to the end -> at bottom again, cue hides.
     act(() => {
       result.current.scrollProps.onLayout({ nativeEvent: { layout: { height: 400 } } });
     });

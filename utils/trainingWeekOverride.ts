@@ -13,21 +13,16 @@ export type WeekOverrideSetChange = {
   setId: string;
   weightKg: number;
   reps: number;
-  /** The reps in reserve the planned set aims for; only a lighter week sets one. */
   repsInReserve?: number;
-  /** Null when the numbers did not move (a bodyweight lighter week only loses sets). */
   adjustment: StartSetAdjustment | null;
 };
 
 export type WeekOverridePlan = {
   changes: WeekOverrideSetChange[];
-  /** Trailing planned working sets a lighter week removes. */
   dropSetIds: string[];
-  /** Working sets left after the change, recorded so a partial block never implies full success. */
   workingSetCount: number;
 };
 
-/** The planned sets as a week override leaves them: changed numbers, dropped sets removed. */
 export function applyWeekOverride(
   planned: readonly WeekOverrideSet[],
   plan: Pick<WeekOverridePlan, 'changes' | 'dropSetIds'>
@@ -42,20 +37,6 @@ export function applyWeekOverride(
     });
 }
 
-/**
- * What a Weekly Review decision of "repeat" or "lighter" does to one exercise's planned working
- * sets. Pure, so the arithmetic is testable without a database.
- *
- * - `repeat`: every set takes the weight and reps of its counterpart last time, so the week starts
- *   where the last one ended. No history means nothing to repeat and the plan stands.
- * - `lighter`: every set takes `deloadedLoad` of last time's load (the app's one deload
- *   definition), keeps the plan's reps, and aims for plenty in reserve; the trailing third of the
- *   working sets is dropped.
- *
- * `last` is the previous session's performed working sets. A lighter week with no history still
- * lightens the plan's own loads; its explanation then restates the plan as "last time" because the
- * stored shape needs one, and the wording for a review-sourced adjustment never claims otherwise.
- */
 export function planWeekOverride(input: {
   kind: WeekOverrideKind;
   planned: readonly WeekOverrideSet[];
@@ -110,14 +91,8 @@ export function planWeekOverride(input: {
   };
 }
 
-/** What decides a workout's starting numbers instead of the ordinary projection. */
 export type StartOverride = { kind: WeekOverrideKind } | { kind: 'comeback'; ramp: WorkoutRamp };
 
-/**
- * Which override governs a session start. An active comeback ramp beats a Weekly Review's repeat or
- * lighter week: the person opted in to an eased restart, so a week decision made on thin, months-old
- * evidence must not push the loads back up (or, worse, apply a second reduction on top of it).
- */
 export function resolveStartOverride({
   comeback,
   week,
@@ -132,26 +107,10 @@ export function resolveStartOverride({
   return week ? { kind: week } : null;
 }
 
-/**
- * What one week of the comeback ramp does to one exercise's planned working sets. Pure.
- *
- * - Sets: at most `ramp.maxWorkingSets` of them are kept; the trailing ones are dropped.
- * - Effort: every kept set aims for the ramp's reps in reserve, which also stops between-sets
- *   re-targeting from pushing the load straight back up.
- * - Load: only when this exercise HAS pre-break history (`base`). The ramp then asks for a share of
- *   that session's load, snapped DOWN to a load that is really lighter ({@link loadBelow}) so a
- *   small weight cannot round back up to what it was meant to ease. It never goes below what the
- *   person already lifted in an earlier session of this comeback (`earlier`): a lifter who turned
- *   out stronger than the ramp is not told to lift less. With no history the plan's own load stands
- *   — a template's loads are already profile-based, and scaling them again would cut them twice.
- * - Reps stay the plan's; a bodyweight set (load 0) only loses sets.
- */
 export function planComebackOverride(input: {
   ramp: WorkoutRamp;
   planned: readonly WeekOverrideSet[];
-  /** The pre-break session's performed working sets (empty = no history for this exercise). */
   base: readonly HistorySet[];
-  /** The latest session of this comeback, if any: the floor for the load. */
   earlier: readonly HistorySet[];
   step: RuleLoadStep;
 }): WeekOverridePlan {

@@ -4,11 +4,6 @@ import OpenAI from 'openai';
 import { foodLookupProperties } from './prompts';
 import type { MealSchemaDialect } from './structuredDialect';
 
-/**
- * The second look at a meal estimate (Thinking: High and up). Structured output, so persona-free.
- * The model sees the estimate and the person's description or photo and names only what the
- * evidence shows is missing or off; empty lists are a complete answer.
- */
 export const getMealReviewPrompt = (
   meal: {
     mealName?: string;
@@ -97,13 +92,6 @@ export const getMealReviewFunctions = (
   ];
 };
 
-/**
- * The first look at a meal (Thinking: Tokenmaxxing). Structured output, so persona-free.
- * Seeing is kept apart from estimating: the answer holds no calories and no weight of any food, and
- * is handed to the recipe extraction as notes. The scene comes first because portion weights are
- * only as good as the sense of scale behind them: the container, how big it is, how it is held and
- * where it was served say more about a portion than the food names do.
- */
 export const getMealObservationPrompt = (language?: string): string => {
   const sections = [
     'You are looking at a meal, from a photo and/or a written description, before anyone estimates it.',
@@ -201,11 +189,6 @@ export const getMealObservationFunctions = ():
   },
 ];
 
-/**
- * The note every request of a multi-photo meal estimate carries in its user message, so the system
- * prompts can keep saying "the photo": several photos are one meal seen more than once, and a food
- * that shows up in two of them is still one food. Empty for a single photo.
- */
 export function getMultiPhotoMealNote(photoCount: number): string {
   if (photoCount <= 1) {
     return '';

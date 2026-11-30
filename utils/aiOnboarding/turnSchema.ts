@@ -12,13 +12,6 @@ import {
 import { isRecord } from '@/utils/isRecord';
 import type { StructuredDialect } from '@/utils/structuredDialect';
 
-/**
- * The shape of one assistant turn: what to say, what the person just told it, what it is asking
- * about, and whether it thinks the answers are ready to review. The patch is flat (a model fills
- * a flat object more reliably than the nested contract) and is turned back into the contract's
- * shape and validated by {@link parseAiTurn} before any of it is used.
- */
-
 type PatchField = {
   type: 'string' | 'integer' | 'number';
   description: string;
@@ -99,7 +92,6 @@ function patchProperty(field: PatchField, dialect: StructuredDialect): Record<st
   const enumValues = field.enum;
   switch (dialect) {
     case 'openai':
-      // Strict mode needs every property required, so "nothing this turn" is an explicit null.
       return {
         type: [field.type, 'null'],
         ...(enumValues ? { enum: [...enumValues, null] } : {}),
@@ -123,7 +115,6 @@ function patchProperty(field: PatchField, dialect: StructuredDialect): Record<st
   }
 }
 
-/** The JSON Schema for one assistant turn, in the dialect the provider accepts. */
 export function buildTurnJsonSchema(dialect: StructuredDialect): object {
   const patchProperties = Object.fromEntries(
     TURN_PATCH_KEYS.map((key) => [key, patchProperty(TURN_PATCH_FIELDS[key], dialect)])
@@ -163,12 +154,10 @@ export type ParsedAiTurn =
       draftPatch: OnboardingAnswersDraft;
       askedFields: FieldKey[];
       readyForReview: boolean;
-      /** Values from this turn that failed validation; the next prompt asks for them again. */
       rejected: FieldIssue[];
     }
   | { ok: false };
 
-/** Validates one assistant turn. `null` in the patch means "nothing new", never "erase". */
 export function parseAiTurn(value: unknown, today: Date): ParsedAiTurn {
   if (!isRecord(value) || typeof value.reply !== 'string' || !value.reply.trim()) {
     return { ok: false };

@@ -16,13 +16,6 @@ import {
   targetsDraftFrom,
 } from './targetsDraft';
 
-/**
- * Edits a Weekly Review's recommended targets before applying them. Calories stay editable — the
- * recommendation does not add up exactly, so deriving them would quietly change it — but the sheet
- * shows what the macros add up to and offers to use that when the two disagree, so a hand-edit
- * cannot leave a calorie target and macros describing different days. Every field is checked as it
- * is typed, and Apply waits until all of them read.
- */
 export function TargetsEditorSheet({
   initial,
   busy,
@@ -32,7 +25,6 @@ export function TargetsEditorSheet({
 }: {
   initial: NutritionTargets;
   busy: boolean;
-  /** The last apply was refused or failed. */
   saveFailed: boolean;
   onApply: (targets: NutritionTargets) => void;
   onClose: () => void;

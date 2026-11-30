@@ -15,14 +15,9 @@ import { setPendingOpenLink } from '@/utils/openLinkInbox';
 // - open links (`https://musclog.app/open#workout=...`, utils/openLink.ts): the payload is stashed
 //   for the screen that owns it and the initial route is that screen.
 
-/** Valid deep link actions that can be processed */
 const VALID_ACTIONS = ['open-camera', 'open-nutrition', 'open-cycle', 'open-home'] as const;
 type ValidAction = (typeof VALID_ACTIONS)[number];
 
-/**
- * Validates that the action parameter is in the allowlist of known safe actions.
- * This prevents potential security issues from unexpected deep link parameters.
- */
 function isValidAction(action: string | null): action is ValidAction {
   if (!action) {
     return false;
@@ -33,16 +28,12 @@ function isValidAction(action: string | null): action is ValidAction {
 
 export const redirectSystemPath = async ({ path, initial }: { path: string; initial: boolean }) => {
   try {
-    // An open link (`https://musclog.app/open#workout=...`) is checked first: its payload is free
-    // text and may contain "action=", which must not reach the widget branch below.
     const open = parseOpenLink(path);
     if (open.matches) {
-      // Like the widget shortcuts, stay inert until onboarding is done.
       if (!(await isOnboardingCompleted())) {
         return null;
       }
 
-      // The payload waits for the screen that owns it; a link with none just opens the app.
       setPendingOpenLink(open.link);
       return open.link ? OPEN_LINK_ROUTES[open.link.kind] : '/app';
     }
@@ -52,13 +43,11 @@ export const redirectSystemPath = async ({ path, initial }: { path: string; init
       const url = new URL(fullUrl);
       const action = url.searchParams.get('action');
 
-      // Validate action against allowlist to prevent injection attacks
       if (!isValidAction(action)) {
         console.warn(`[redirectSystemPath] Ignoring invalid deep link action: ${action}`);
         return path;
       }
 
-      // Widget shortcuts should stay inert until the user has completed onboarding.
       const completed = await isOnboardingCompleted();
       if (!completed) {
         return null;
@@ -77,19 +66,15 @@ export const redirectSystemPath = async ({ path, initial }: { path: string; init
         return '/app/nutrition/food';
       }
 
-      // The cycle lock gates the screen itself; the widget only ever opens it.
       if (action === 'open-cycle') {
         return '/app/cycle';
       }
 
-      // The activity heatmap widget opens Home, where the heatmaps live.
       if (action === 'open-home') {
         return '/app';
       }
     }
-  } catch {
-    // Fallback: return the path as-is
-  }
+  } catch {}
 
   return path;
 };

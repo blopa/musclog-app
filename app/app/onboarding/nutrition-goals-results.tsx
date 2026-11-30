@@ -71,7 +71,6 @@ export default function NutritionGoalsResults() {
     plan?: string;
     quickSetup?: string;
     personalizedSetup?: string;
-    /** `profile` when reached from "Update my profile with AI": save the goal, then go back. */
     context?: string;
   }>();
   const aiGenerated = params.aiGenerated === 'true';
@@ -81,8 +80,6 @@ export default function NutritionGoalsResults() {
   const [isSaving, setIsSaving] = useState(false);
   const [storedPlan, setStoredPlan] = useState<NutritionPlan | null>(null);
 
-  // Parse the plan from route params (AI-generated) or fall back to DB (manual)
-  // prefer AsyncStorage when aiGenerated; fall back to route param for backwards compatibility
   const parsedPlanFromParams = useMemo<NutritionPlan | null>(() => {
     if (params.plan) {
       try {
@@ -110,16 +107,13 @@ export default function NutritionGoalsResults() {
               }
 
               return;
-            } catch {
-              // ignore parse errors and fall back to params
-            }
+            } catch {}
           }
         } catch (e) {
           console.warn('Failed to read stored nutrition plan:', e);
         }
       }
 
-      // fallback to param-based plan
       if (parsedPlanFromParams && isMounted) {
         setStoredPlan(parsedPlanFromParams);
       }
@@ -134,7 +128,6 @@ export default function NutritionGoalsResults() {
 
   const parsedPlan = storedPlan;
 
-  // For manual entry, load saved goal from DB
   const {
     goal: savedGoal,
     resolvedMacros: savedGoalMacros,
@@ -143,7 +136,6 @@ export default function NutritionGoalsResults() {
     mode: 'current',
   });
 
-  // Resolve display data: prefer parsedPlan (AI), fall back to savedGoal (manual)
   const displayData = useMemo(() => {
     if (parsedPlan) {
       const weightChange = roundToDecimalPlaces(
@@ -211,7 +203,6 @@ export default function NutritionGoalsResults() {
     return null;
   }, [parsedPlan, savedGoal, savedGoalMacros]);
 
-  // Build projection chart data (marker in display unit)
   const projectionLength = 10;
   const projectionData = useMemo(() => {
     if (!displayData?.hasProjection) {
@@ -231,7 +222,6 @@ export default function NutritionGoalsResults() {
     });
   }, [displayData, units, t, weightUnitKey, formatDecimal]);
 
-  // Determine eating phase from the calorie delta
   const eatingPhase = useMemo<EatingPhase>(() => {
     if (!parsedPlan) {
       return savedGoal?.eatingPhase ?? 'maintain';
@@ -248,7 +238,6 @@ export default function NutritionGoalsResults() {
     return 'maintain';
   }, [parsedPlan, savedGoal]);
 
-  // Trending icon and memoized weight change label must be declared as hooks here
   const weightChangeLabel = useMemo(() => {
     if (!displayData) {
       return '';
@@ -294,7 +283,6 @@ export default function NutritionGoalsResults() {
     return `${fmt(lowDisplay)}–${fmt(highDisplay)}`;
   }, [maintenanceMuscleRange, units, formatDecimal, formatInteger]);
 
-  // Helper functions to format weight values consistently
   const formatProjectedWeight = useMemo(() => {
     if (!displayData) {
       return '0';
@@ -329,7 +317,6 @@ export default function NutritionGoalsResults() {
 
     setIsSaving(true);
     try {
-      // Only save if this is an AI-generated plan (manual already saved in nutrition-goals screen)
       if (aiGenerated && parsedPlan) {
         let heightM = 0;
         let currentBodyFatPercent: number | null = null;
@@ -396,12 +383,8 @@ export default function NutritionGoalsResults() {
             await NutritionCheckinService.createBatch(savedGoal.id, weeklyData);
           }
         }
-        // TEMP_NUTRITION_PLAN is cleared when onboarding completes (onboardingService.setOnboardingCompleted)
       }
 
-      // Anyone who answered the training questions ends on a concrete first workout. The rest keep
-      // the old ending, with the Health prompt that used to sit at the start of the setup.
-      // Updating a finished profile applies none of that (see resolveResultsCompletion).
       const training = isProfileContext
         ? null
         : parseTrainingSetup(await AsyncStorage.getItem(TRAINING_SETUP_DATA));
@@ -418,7 +401,6 @@ export default function NutritionGoalsResults() {
       if (completion.completeOnboarding) {
         await setOnboardingCompleted(CURRENT_ONBOARDING_VERSION);
       } else {
-        // Onboarding completion clears the temporary plan; a profile update has to do it itself.
         await AsyncStorage.removeItem(TEMP_NUTRITION_PLAN);
       }
 
@@ -431,7 +413,6 @@ export default function NutritionGoalsResults() {
     }
   };
 
-  // Formatted weight change with sign, numeric only (unit shown separately)
   const formattedWeightChange = useMemo(() => {
     if (!displayData) {
       return '0';
@@ -448,7 +429,6 @@ export default function NutritionGoalsResults() {
     return `${sign}${body}`;
   }, [displayData, units, formatDecimal, formatInteger]);
 
-  // Loading state for manual flow
   if (!aiGenerated && isLoadingGoal) {
     return (
       <MasterLayout showNavigationMenu={false}>
@@ -459,7 +439,6 @@ export default function NutritionGoalsResults() {
     );
   }
 
-  // Whether we have a meaningful calorie range from body fat uncertainty
   const hasCalorieRange =
     displayData?.minTargetCalories !== undefined &&
     displayData?.maxTargetCalories !== undefined &&
@@ -467,7 +446,6 @@ export default function NutritionGoalsResults() {
 
   const formattedCalories = displayData ? formatEnergy(displayData.targetCalories) : '0';
 
-  // The range key is "Range: {{range}}", so the unit is part of the range value.
   const formattedCalorieRange = hasCalorieRange
     ? `${formatEnergy(displayData!.minTargetCalories!)} – ${formatEnergy(displayData!.maxTargetCalories!)} ${unitLabel}`
     : null;
@@ -489,7 +467,6 @@ export default function NutritionGoalsResults() {
       >
         <View className="px-6 py-2" />
         <View className="flex-col items-center px-6 pb-8">
-          {/* Header */}
           <View className="mb-8 items-center text-center">
             {aiGenerated ? (
               <View className="mb-3 flex-row items-center gap-1.5">
@@ -539,7 +516,6 @@ export default function NutritionGoalsResults() {
             <HealthDisclaimer className="mt-3 max-w-[300px] text-center" />
           </View>
 
-          {/* Daily Calorie Target Card */}
           <View
             className="relative mb-6 w-full overflow-hidden rounded-card p-8"
             style={{
@@ -559,7 +535,6 @@ export default function NutritionGoalsResults() {
               }}
             />
 
-            {/* Bolt Icon */}
             <View className="absolute right-0 top-0 p-4">
               <MaterialIcons
                 name="bolt"
@@ -678,9 +653,7 @@ export default function NutritionGoalsResults() {
             </View>
           </View>
 
-          {/* Macros Grid */}
           <View className="mb-8 w-full flex-row gap-3">
-            {/* Protein */}
             <GenericCard
               variant="flat"
               containerStyle={{
@@ -722,7 +695,6 @@ export default function NutritionGoalsResults() {
               </Text>
             </GenericCard>
 
-            {/* Carbs */}
             <GenericCard
               variant="flat"
               containerStyle={{
@@ -764,7 +736,6 @@ export default function NutritionGoalsResults() {
               </Text>
             </GenericCard>
 
-            {/* Fats */}
             <GenericCard
               variant="flat"
               containerStyle={{
@@ -807,7 +778,6 @@ export default function NutritionGoalsResults() {
             </GenericCard>
           </View>
 
-          {/* Macro Sources Note */}
           {aiGenerated ? (
             <View className="mb-6 w-full px-2">
               <Text
@@ -824,7 +794,6 @@ export default function NutritionGoalsResults() {
             </View>
           ) : null}
 
-          {/* Manual plan: macro split bar + tips (when aiGenerated is false) */}
           {!aiGenerated && displayData ? (
             <>
               <View className="mb-6 w-full">
@@ -951,7 +920,6 @@ export default function NutritionGoalsResults() {
             </>
           ) : null}
 
-          {/* 90-Day Projection Card (only for AI-generated plans) */}
           {displayData?.hasProjection ? (
             <GenericCard
               variant="flat"
@@ -1166,7 +1134,6 @@ export default function NutritionGoalsResults() {
         <View pointerEvents="none" style={{ height: theme.spacing.margin['7xl'] }} />
       </ScrollView>
 
-      {/* Bottom Actions */}
       <BottomButtonWrapper>
         <Button
           label={aiGenerated ? t('nutritionGoals.acceptAndContinue') : t('nutritionGoals.continue')}

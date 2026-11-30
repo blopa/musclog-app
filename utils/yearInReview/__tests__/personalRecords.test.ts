@@ -75,7 +75,6 @@ describe('countYearPersonalRecords', () => {
   it('counts only records achieved in the year, against the whole history', () => {
     const sessions: PersonalRecordSession[] = [
       { achievedAt: at(2025, 10, 5), sets: [bench(100)] },
-      // A record in December 2025 sets the baseline for 2026, but is not a 2026 record.
       { achievedAt: at(2025, 11, 31), sets: [bench(110)] },
       { achievedAt: at(2026, 0, 3), sets: [bench(115)] },
     ];

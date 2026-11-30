@@ -9,7 +9,6 @@ describe('isCompactSetTable', () => {
   it('goes compact below the threshold, measured in text-scaled points', () => {
     expect(isCompactSetTable(COMPACT_SET_TABLE_WIDTH, 1)).toBe(false);
     expect(isCompactSetTable(COMPACT_SET_TABLE_WIDTH - 1, 1)).toBe(true);
-    // 411pt at 1.3x text is a 316pt layout.
     expect(isCompactSetTable(411, 1.3)).toBe(true);
   });
 });

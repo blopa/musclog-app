@@ -5,7 +5,6 @@ import { darkColors } from '@/theme.tokens';
 
 const root = join(__dirname, '..', '..');
 
-/** Source without comments, so the explanatory comment naming `className` cannot match. */
 function code(...segments: string[]): string {
   return readFileSync(join(root, ...segments), 'utf8')
     .replace(/\/\*[\s\S]*?\*\//g, '')

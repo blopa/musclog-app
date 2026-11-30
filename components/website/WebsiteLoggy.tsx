@@ -6,13 +6,6 @@ import {
 } from '@/components/website/websiteLoggyAssets';
 import { useSettings } from '@/hooks/useSettings';
 
-/**
- * Whether the visitor wants Loggy at all (the app's "Show Loggy" setting; the web demo shares the
- * browser's storage with the website). While settings are still loading he is drawn, which is also
- * what the static HTML contains, so hydration matches. `WebsiteLoggy` already renders nothing when
- * this is false; a caller reads it only when he stands in for something else (the exercise list's
- * "no results" falls back to its icon).
- */
 export function useWebsiteLoggyVisible(): boolean {
   const { isLoading, showLoggy } = useSettings();
 
@@ -21,7 +14,6 @@ export function useWebsiteLoggyVisible(): boolean {
 
 type WebsiteLoggyProps = {
   pose: WebsiteLoggyPose;
-  /** Sizing and placement only (`h-36 w-auto`): give a height or a width, the ratio follows. */
   className?: string;
 };
 

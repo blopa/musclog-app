@@ -20,29 +20,21 @@ export type CameraAiTaskContext = {
 export type RunCameraAiTaskParams = {
   timerName: string;
   logLabel: string;
-  /** Returns null/undefined on success, or a user-facing error message on failure. */
   task: (ctx: CameraAiTaskContext) => Promise<string | null | undefined>;
   onError?: (message: string) => void;
   onFinish?: (outcome: 'done' | 'cancelled' | 'error') => void;
 };
 
 export type CameraAiProcessing = {
-  /** Runs one request; does nothing while another is in flight. */
   run: (params: RunCameraAiTaskParams) => Promise<void>;
   processing: boolean;
   progress: MealEstimateProgressLine | null;
   setProgress: (progress: MealEstimateProgressLine | null) => void;
   isBusy: () => boolean;
-  /** Cancels the running request (the Cancel button). */
   cancel: () => void;
-  /** Cancels it and forgets it, so the next request can start at once (the camera closed). */
   abandon: () => void;
 };
 
-/**
- * Shared execution lifecycle for SmartCamera AI requests: one request at a time, its processing and
- * progress state, phase timing, cancellation checks, and error translation. Unmounting cancels it.
- */
 export function useCameraAiProcessing(): CameraAiProcessing {
   const { t } = useTranslation();
   const abortRef = useRef<AbortController | null>(null);
@@ -108,7 +100,6 @@ export function useCameraAiProcessing(): CameraAiProcessing {
         outcome = controller.signal.aborted ? 'cancelled' : 'error';
         if (!controller.signal.aborted) {
           console.error(`[SmartCamera] ${logLabel}:`, error);
-          // A typed, user-fixable failure (a rejected key, a timeout) is filtered out here.
           reportAiError(error, timerName);
           errorMessage = describeAiError(error, t) ?? t('food.aiCamera.aiAnalysisFailed');
         }

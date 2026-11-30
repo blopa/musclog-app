@@ -17,7 +17,6 @@ import { useSettings } from './useSettings';
 import { useUser } from './useUser';
 import { useUserMetrics } from './useUserMetrics';
 
-/** Minimum days since last weigh-in before we show a prediction */
 const MIN_DAYS_SINCE_WEIGHT = 4;
 
 function average(values: number[]): number | null {
@@ -42,13 +41,9 @@ function getAverageStepCalories(
 }
 
 export interface UseWeightPredictionResult {
-  /** Whether the prediction card should be shown */
   shouldShow: boolean;
-  /** Predicted weight in kg */
   predictedWeightKg: number | null;
-  /** Whether the user had completed workouts since the last weigh-in */
   hadWorkouts: boolean;
-  /** Average daily steps since the last weigh-in, or null if no data */
   avgDailySteps: number | null;
   isLoading: boolean;
 }
@@ -80,10 +75,8 @@ export function useWeightPrediction(): UseWeightPredictionResult {
 
         const today = new Date();
         const todayStart = localDayStartMs(today);
-        // Start of the minimum gap window
         const windowStart = localDayKeyPlusCalendarDays(todayStart, -MIN_DAYS_SINCE_WEIGHT);
 
-        // Condition 1: no weight logged in the last MIN_DAYS_SINCE_WEIGHT days
         const latestWeight = await UserMetricService.getLatest('weight');
         if (!latestWeight) {
           setConditionsMet(false);
@@ -91,12 +84,10 @@ export function useWeightPrediction(): UseWeightPredictionResult {
         }
 
         if (latestWeight.date >= windowStart) {
-          // Weight was logged too recently → nothing to predict
           setConditionsMet(false);
           return;
         }
 
-        // Condition 2: collect calorie data for every day since the last weigh-in
         const daysSinceLastWeight = Math.round((todayStart - latestWeight.date) / MS_PER_SOLAR_DAY);
         const currentPeriodEnd = localDayKeyPlusCalendarDays(todayStart, -1);
 
@@ -109,7 +100,6 @@ export function useWeightPrediction(): UseWeightPredictionResult {
           }
         }
 
-        // Need at least MIN_DAYS_SINCE_WEIGHT days of calorie data to make a useful prediction
         if (caloriesPerDay.length < MIN_DAYS_SINCE_WEIGHT) {
           setConditionsMet(false);
           return;
@@ -123,7 +113,6 @@ export function useWeightPrediction(): UseWeightPredictionResult {
           ? storedHeightToCm(heightDecrypted.value, heightDecrypted.unit)
           : null;
 
-        // Activity data since last weigh-in: workouts and steps
         const sinceLastWeighIn = {
           startDate: latestWeight.date,
           endDate: currentPeriodEnd,
@@ -233,10 +222,6 @@ export function useWeightPrediction(): UseWeightPredictionResult {
       recentCalories.reduce((sum, dayCalories) => sum + (dayCalories - tdee), 0) -
       stepCalorieAdjustmentKcal;
 
-    // If the user had no declared lifting experience but was actively working out
-    // during the period, treat them as at least intermediate so the prediction
-    // reflects realistic muscle-vs-fat composition rather than defaulting to a
-    // beginner split.
     const inferredExperience =
       user?.liftingExperience ?? (hadWorkouts ? 'intermediate' : undefined);
 

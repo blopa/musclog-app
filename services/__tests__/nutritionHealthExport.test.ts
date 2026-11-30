@@ -60,7 +60,6 @@ describe('nutritionHealthExport', () => {
     jest.resetAllMocks();
     jest.mocked(decryptOptionalString).mockResolvedValue('Rice');
     Object.defineProperty(Platform, 'OS', { value: 'android', configurable: true });
-    // Imported (sentinel-food) logs are the ones missing from `ownedLogIds`.
     mockLoadState.mockResolvedValue({
       ignoredRecordIds: new Set(),
       ownedLogIds: new Set(['log-1']),
@@ -107,7 +106,6 @@ describe('nutritionHealthExport', () => {
 
     await exportLogToHealthPlatform(log, 'test');
 
-    // The other app's record is never replaced or deleted: no earlier id is passed.
     expect(mockReplace).toHaveBeenCalledWith(expect.objectContaining({ externalId: undefined }));
     expect(mockRecordTakeover).toHaveBeenCalledWith('log-1', 'hc-foreign');
     expect(log.externalId).toBe('hc-own');

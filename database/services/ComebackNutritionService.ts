@@ -26,25 +26,12 @@ type TargetNumbers = Pick<
 >;
 
 export type ComebackNutritionResult =
-  /** The goal now holds `after`; `before` is what it held (null when there was no goal). */
   | { status: 'applied'; before: TargetNumbers | null; after: ComebackNutritionTargets }
-  /** "Keep my current targets", or nothing to change. */
   | { status: 'unchanged' }
-  /** No profile (weight, height, user) to calculate from. */
   | { status: 'noProfile' }
-  /** The targets were changed by someone else since setup (a Weekly Review): left alone. */
   | { status: 'changedSince' };
 
-/**
- * The nutrition half of a comeback: targets that start at maintenance and only later take a small,
- * offered deficit, and the gentler ways to track in the meantime.
- *
- * Every target write goes through `NutritionGoalService` — `updateGoal` for an existing goal, which
- * closes and creates the target period in one batch, `saveGoals` when there is none yet. Comeback
- * never writes periods itself: a second period writer is how targets end up disagreeing.
- */
 export class ComebackNutritionService {
-  /** What the targets are calculated from, or null when the user has no weight/height yet. */
   static async loadProfile(): Promise<ComebackNutritionProfile | null> {
     const [user, weight, height, bodyFat, useBodyFat, goal] = await Promise.all([
       UserService.getCurrentUser(),
@@ -78,7 +65,6 @@ export class ComebackNutritionService {
     };
   }
 
-  /** The latest weigh-in in kilograms and when it was logged, for the "80 kg, 4 months ago" line. */
   static async latestWeight(): Promise<{ weightKg: number; date: number } | null> {
     const metric = await UserMetricService.getLatest('weight');
     if (!metric) {
@@ -90,7 +76,6 @@ export class ComebackNutritionService {
     return { weightKg: storedWeightToKg(value.value, value.unit), date: metric.date };
   }
 
-  /** Logs a weigh-in for today (kilograms) and returns it, so it can serve as day 1. */
   static async logTodayWeight(weightKg: number): Promise<void> {
     await UserMetricService.createMetric({
       type: 'weight',
@@ -101,7 +86,6 @@ export class ComebackNutritionService {
     });
   }
 
-  /** What the targets would be, without writing anything (the plan summary and the week-2 offer). */
   static async preview(
     answers: ComebackAnswers,
     options: { applyDeficit: boolean }
@@ -111,11 +95,6 @@ export class ComebackNutritionService {
     return profile ? computeComebackTargets(profile, answers, options) : null;
   }
 
-  /**
-   * Writes the targets for `answers`. Setup calls it with `applyDeficit: false` (maintenance first);
-   * the week-2 check-in calls it again with `true` once the person accepts. The second call first
-   * checks the goal still holds what setup wrote, and stands down if a Weekly Review has changed it.
-   */
   static async apply(
     answers: ComebackAnswers,
     { applyDeficit }: { applyDeficit: boolean }
@@ -171,18 +150,10 @@ export class ComebackNutritionService {
     return { status: 'applied', before, after };
   }
 
-  /** Whether the answers ask for a deficit at all, i.e. whether week 2 has anything to offer. */
   static wantsDeficit(answers: ComebackAnswers): boolean {
     return wantsComebackDeficit(answers);
   }
 
-  /**
-   * One-tap tracking depth. These are plain, reversible preferences the person flips on purpose; they
-   * are never switched silently and never restored automatically.
-   *  - `mealsOnly`: intuitive-eating mode, so the diary lists meals without numbers.
-   *  - `caloriesProtein`: numbers back on, with protein the only macro shown.
-   *  - `full`: numbers on, every macro shown.
-   */
   static async setTrackingDepth(depth: ComebackTrackingDepth): Promise<void> {
     if (depth === 'mealsOnly') {
       await SettingsService.setIntuitiveEatingMode(true);
@@ -196,7 +167,6 @@ export class ComebackNutritionService {
     );
   }
 
-  /** The depth the current settings amount to, for showing the right toggle state. */
   static async currentTrackingDepth(): Promise<ComebackTrackingDepth> {
     const [intuitive, display] = await Promise.all([
       SettingsService.getIntuitiveEatingMode(),

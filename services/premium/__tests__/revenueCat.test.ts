@@ -318,7 +318,6 @@ describe('supporter store products', () => {
       .getSupporterOffers()
       .catch((e: Error) => e);
 
-    // Not configured in this test: the call must refuse, never query the store.
     expect(offers).toBeInstanceOf(Error);
     expect(purchases.getProducts).not.toHaveBeenCalled();
 

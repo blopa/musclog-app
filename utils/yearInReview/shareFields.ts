@@ -1,16 +1,10 @@
 import type { YearInReview } from '@/utils/yearInReview/types';
 
 export interface ShareFieldOptions {
-  /** The user turned on "Include weight change". Off, the weight never reaches the image. */
   includeWeight: boolean;
-  /** The user turned on "Include nutrition". Off, no food figure reaches the image. */
   includeNutrition: boolean;
 }
 
-/**
- * The only figures the share image may draw. Everything not chosen is null, so the image cannot
- * show it even by accident. Cycle data is not part of the review at all.
- */
 export interface YearShareFields {
   year: number;
   sessions: number | null;
@@ -21,7 +15,6 @@ export interface YearShareFields {
   weightChangeKg: number | null;
   mealsLogged: number | null;
   nutritionDaysLogged: number | null;
-  /** Grams of protein in the year's food logs. */
   proteinGrams: number | null;
 }
 

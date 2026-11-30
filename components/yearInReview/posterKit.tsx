@@ -16,29 +16,23 @@ import type { YearInReview } from '@/utils/yearInReview/types';
 
 export const POSTER_PADDING = 24;
 const HERO_SIZE = 132;
-/** The free column beside the mascot, as a share of the poster's width. */
 const BESIDE_LOGGY_SHARE = 0.38;
-/** How far the mascot hangs past the poster's edge, so it stands in the frame, not on a shelf. */
 const POSE_BLEED_RIGHT = 12;
 const POSE_BLEED_BOTTOM = 4;
 
 export type PosterSize = { width: number; height: number };
 
-/** What a poster's children read instead of being handed it: one card's ground, pose and room. */
 type PosterLayout = {
   ground: PosterGround;
   pose: LoggyPoseName | null;
   poseShare: number;
   size: PosterSize;
-  /** The sizes drawn for a 600pt poster, scaled to this one. */
   scale: number;
-  /** The width inside the poster's padding. */
   innerWidth: number;
 };
 
 const PosterLayoutContext = createContext<PosterLayout | null>(null);
 
-/** Gives every poster component below it the layout of `kind` at `size`. */
 export function PosterScope({
   kind,
   size,
@@ -74,11 +68,9 @@ export function usePoster(): PosterLayout {
   return layout;
 }
 
-/** What every poster of the story reads besides its card: the review and how to write it. */
 export type PosterData = {
   review: YearInReview;
   units: Units;
-  /** BCP 47 tag for month names, from the app language. */
   locale: string;
 };
 
@@ -86,16 +78,11 @@ export type PosterCardProps<K extends YearStoryCard['kind']> = PosterData & {
   card: Extract<YearStoryCard, { kind: K }>;
 };
 
-/** The translated weight unit ("kg", "lbs") of the account. */
 export function useWeightUnitLabel(units: Units): string {
   const { t } = useTranslation();
   return t(getWeightUnitI18nKey(units));
 }
 
-/**
- * The style that keeps text off the mascot: a column of `share` of the poster beside him, or the
- * full width when he is hidden or the poster has no pose.
- */
 export function useLoggyColumn(share = BESIDE_LOGGY_SHARE): ViewStyle | undefined {
   const { pose, size } = usePoster();
   const showLoggy = useLoggyVisible();
@@ -103,7 +90,6 @@ export function useLoggyColumn(share = BESIDE_LOGGY_SHARE): ViewStyle | undefine
   return pose && showLoggy ? { maxWidth: size.width * share } : undefined;
 }
 
-/** One page of the story: a flat ground, a title, the content, and Loggy standing in the corner. */
 export function Poster({ title, children }: { title: string; children: ReactNode }) {
   const { ground, pose, poseShare, size, scale } = usePoster();
   const showLoggy = useLoggyVisible();
@@ -116,12 +102,9 @@ export function Poster({ title, children }: { title: string; children: ReactNode
           pointerEvents="none"
           style={{ bottom: -POSE_BLEED_BOTTOM, position: 'absolute', right: -POSE_BLEED_RIGHT }}
         >
-          {/* Classic green: the ground is Loggy's own colour, not the theme's, and a pink log
-              on the coral poster would disappear. */}
           <LoggyPose appearance="classic" pose={pose} height={size.height * poseShare} />
         </Animated.View>
       ) : null}
-      {/* A style, not a class: NativeWind does not reach reanimated's Animated.View. */}
       <Animated.View entering={FadeIn.duration(260)} style={{ flex: 1, padding: POSTER_PADDING }}>
         <Text
           accessibilityRole="header"
@@ -140,11 +123,9 @@ export function Poster({ title, children }: { title: string; children: ReactNode
 type HeroProps = {
   value: string;
   caption?: string;
-  /** Cap for a word rather than a number ("September"). */
   maxSize?: number;
 };
 
-/** The one number a poster exists to show. */
 export function Hero({ value, caption, maxSize = HERO_SIZE }: HeroProps) {
   const { ground, scale, innerWidth } = usePoster();
   const fontSize = fitFontSize(value, innerWidth, maxSize * scale);
@@ -172,7 +153,6 @@ export function Hero({ value, caption, maxSize = HERO_SIZE }: HeroProps) {
   );
 }
 
-/** A supporting figure in the free corner beside Loggy. */
 export function SideStat({ value, label }: { value: string; label: string }) {
   const { ground, scale, size } = usePoster();
   const fontSize = fitFontSize(value, size.width * BESIDE_LOGGY_SHARE, 56 * scale);
@@ -198,7 +178,6 @@ export function SideStat({ value, label }: { value: string; label: string }) {
   );
 }
 
-/** Keeps text off the mascot: the bottom-left column beside him (the full width when he is hidden). */
 export function BesideLoggy({ children }: { children: ReactNode }) {
   return (
     <View className="mt-auto gap-4" style={useLoggyColumn()}>
@@ -209,15 +188,12 @@ export function BesideLoggy({ children }: { children: ReactNode }) {
 
 type BodyTextProps = {
   children: ReactNode;
-  /** Spacing from the content above, as classes (`mt-3`). */
   className?: string;
-  /** At design scale. */
   fontSize?: number;
   semibold?: boolean;
   style?: ViewStyle;
 };
 
-/** The sentence under a poster's figure. */
 export function BodyText({
   children,
   className = '',

@@ -28,7 +28,6 @@ export function CaloriesBurnedCard() {
     <>
       <GenericCard variant="flat">
         <View className="flex flex-col gap-1 p-6">
-          {/* Header row */}
           <View className="flex-row items-center justify-between gap-2">
             <View className="min-w-0 flex-1 flex-row items-center gap-2">
               <MaterialIcons

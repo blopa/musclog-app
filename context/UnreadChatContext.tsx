@@ -20,15 +20,12 @@ type SetUnreadCountArg = number | ((prev: number) => number);
 export type UnreadCountsByContext = Record<ConversationContext, number>;
 
 type UnreadChatContextType = {
-  /** Total across every conversation context — what the nav bar coach badge shows. */
   unreadCount: number;
-  /** Per-conversation-context counts, so the coach's mode switcher can badge each mode. */
   unreadCountsByContext: UnreadCountsByContext;
   setUnreadCount: (
     conversationContext: ConversationContext,
     countOrUpdater: SetUnreadCountArg
   ) => Promise<void>;
-  /** Clears one conversation context, or every one of them when called without an argument. */
   clearUnreadCount: (conversationContext?: ConversationContext) => Promise<void>;
 };
 
@@ -47,9 +44,6 @@ const parseStoredCounts = (stored: null | string): UnreadCountsByContext => {
   try {
     const parsed: unknown = JSON.parse(stored);
 
-    // Legacy shape: a bare total, written before counts were split per context. Every writer that
-    // could produce one targeted the exercise context (workout summaries), so attribute it there
-    // instead of dropping the badge the user already has.
     if (typeof parsed === 'number') {
       return { ...EMPTY_COUNTS, exercise: normalizeCount(parsed) };
     }
@@ -62,9 +56,7 @@ const parseStoredCounts = (stored: null | string): UnreadCountsByContext => {
         nutrition: normalizeCount(record.nutrition),
       };
     }
-  } catch {
-    // Unparseable store (hand-edited, or written by a build that used another shape) — start clean.
-  }
+  } catch {}
 
   return EMPTY_COUNTS;
 };
@@ -120,8 +112,6 @@ export function UnreadChatProvider({ children }: { children: ReactNode }) {
     [persistCounts]
   );
 
-  // A reply that finished while that conversation was not on screen (the coach was closed, or open
-  // on another conversation) is unread. One shown live is not.
   useEffect(
     () =>
       subscribeCoachReplyEvents((event) => {

@@ -45,17 +45,10 @@ import {
 
 interface OpticalScannerCameraProps {
   active: boolean;
-  /**
-   * MUST be identity-stable (a `useCallback(…, [])` writing to refs) — it is called on every
-   * decoded frame, and anything that triggers a React render per call starves the decode.
-   */
   onCodeScanned: (codes: Code[], frame: CodeScannerFrame) => void;
   onError?: (error: Error) => void;
-  /** Fires when the camera is actually producing frames — not when this component mounts. */
   onStarted?: () => void;
-  /** Accepted for parity with native; a browser gives us no torch control, so it does nothing. */
   torchEnabled?: boolean;
-  /** Always reports `false` here — see the torch note in the header. */
   onTorchAvailabilityChange?: (available: boolean) => void;
 }
 
@@ -86,7 +79,6 @@ export function OpticalScannerCamera({
   const frameHandleRef = useRef<null | number>(null);
   const timerRef = useRef<null | ReturnType<typeof setTimeout>>(null);
 
-  // Held in refs so the frame pump never has to be rebuilt — see the identity note on the props.
   const onCodeScannedRef = useRef(onCodeScanned);
   const onStartedRef = useRef(onStarted);
   useEffect(() => {
@@ -95,10 +87,8 @@ export function OpticalScannerCamera({
   });
 
   const [status, setStatus] = useState<ScannerStatus>('idle');
-  /** Bumped by the retry button; the camera effect keys off it so a refusal can be re-asked. */
   const [attempt, setAttempt] = useState(0);
 
-  /** Copy the current video frame into a canvas and hand back its pixels. Wasm path only. */
   const readFrame = useCallback((): null | RgbaFrame => {
     const video = videoRef.current;
     if (!video?.videoWidth || !video.videoHeight) {
@@ -130,8 +120,6 @@ export function OpticalScannerCamera({
 
     let cancelled = false;
     runningRef.current = true;
-    // Captured now rather than read in the cleanup: the element is rendered unconditionally, and
-    // the cleanup has to stop the tracks on the same one it started.
     const videoElement = videoRef.current;
 
     const scheduleNext = () => {
@@ -161,9 +149,6 @@ export function OpticalScannerCamera({
       decodingRef.current = true;
       try {
         const value = await decoder.decode(video, readFrame);
-        // Reported on every attempt, not only on a hit: the receiver uses the frame size to warn
-        // that the capture resolution is too low to decode this density, and a stream that never
-        // decodes is exactly when that warning has to appear.
         onCodeScannedRef.current(value ? ([{ value }] as Code[]) : [], {
           height: video.videoHeight,
           width: video.videoWidth,
@@ -280,8 +265,6 @@ export function OpticalScannerCamera({
         }}
       />
 
-      {/* Aiming aid only — the decoder reads the whole video frame, not just what is inside the
-          window. Suppressed while blocked, so the permission copy is not dimmed by the scrim. */}
       {status === 'blocked' ? null : <SmartCameraFrameOverlay variant="portrait" />}
 
       {status === 'blocked' ? (
@@ -290,8 +273,6 @@ export function OpticalScannerCamera({
             {t('opticalTransfer.receive.cameraPermissionTitle')}
           </Text>
           <Text className="text-center text-sm text-text-secondary">
-            {/* No "open settings" here: a browser's camera permission lives in the page's own site
-                settings, which no API can open for us. The copy tells the user where to look. */}
             {t('opticalTransfer.receive.cameraPermissionBrowser')}
           </Text>
           <Button

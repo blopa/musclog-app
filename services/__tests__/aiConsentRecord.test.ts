@@ -5,7 +5,6 @@ jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: { get: jest.fn(), set: jest.fn() },
 }));
 
-// A store whose reads and writes take a tick, so two unqueued calls would both read the old map.
 let stored: Record<string, unknown> = {};
 const tick = () => new Promise((resolve) => setTimeout(resolve, 5));
 

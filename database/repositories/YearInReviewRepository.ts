@@ -25,20 +25,13 @@ import type {
 } from '@/utils/yearInReview/types';
 
 export interface YearInReviewLoadOptions {
-  /** False skips the two weight decrypts, e.g. while the progress lock is held. */
   includeWeight: boolean;
 }
 
-/** Logs between two awaits of the macro walk, so a big year yields to the UI instead of freezing it. */
 const NUTRITION_LOGS_PER_SLICE = 50;
 
-/** Imports from these apps carry no time of day, so the session's clock time is not a fact. */
 const TIMELESS_IMPORT_SOURCES = new Set(['fitnotes', 'fitnotes2']);
 
-/**
- * Sessions are read from one day before 1 January to one day after 31 December: the engine decides
- * each session's year from its own offset, so a session near the boundary must be in the read.
- */
 function yearBounds(year: number): {
   readStart: number;
   readEnd: number;
@@ -56,11 +49,9 @@ function yearBounds(year: number): {
   };
 }
 
-/** What the weight card gets while the progress area is locked: no weigh-in is read at all. */
 const NO_WEIGH_INS: Promise<Pick<YearInReviewInput, 'firstWeighIn' | 'lastWeighIn'>> =
   Promise.resolve({ firstWeighIn: null, lastWeighIn: null });
 
-/** A set as the loader reads it: the engine's input plus what the record rule needs. */
 type LoggedSet = {
   exerciseId: string;
   equipmentType: string | undefined;
@@ -68,24 +59,15 @@ type LoggedSet = {
   set: YearSetInput;
 };
 
-/** Whether a session's duration and clock time are real, from its import source. */
 function importFlags(log: WorkoutLog): { durationKnown: boolean; timeKnown: boolean } {
   const source = log.importSource;
   return {
-    // A file with no end time records completion equal to the start: the length is unknown, not zero.
     durationKnown: !(source && log.completedAt === log.startedAt),
     timeKnown: !(source && TIMELESS_IMPORT_SOURCES.has(source)),
   };
 }
 
-/**
- * Reads the data for "Your year in Musclog". Everything comes from plaintext columns except the
- * two weight rows (decrypted only when the weight card can show them) and the macros of the year's
- * food logs: the protein and macro posters add those up, three decrypts per log, the one place the
- * review decrypts food. The cycle tables are never read.
- */
 export class YearInReviewRepository {
-  /** Whether any completed session could fall in `year`. A single-row read, for the Home card. */
   static async hasCompletedSession(year: number): Promise<boolean> {
     const { readStart, readEnd } = yearBounds(year);
     const rows = await database
@@ -108,7 +90,6 @@ export class YearInReviewRepository {
   ): Promise<YearInReviewInput> {
     const { readStart, readEnd, yearStart, yearEnd } = yearBounds(year);
 
-    // The three reads share nothing, and the food macros are a decrypt per log: start them together.
     const [workoutData, nutritionData, weighIns] = await Promise.all([
       YearInReviewRepository.readWorkouts(readStart, readEnd),
       YearInReviewRepository.readNutrition(yearStart, yearEnd),
@@ -120,10 +101,6 @@ export class YearInReviewRepository {
     return { year, ...workoutData, ...nutritionData, ...weighIns };
   }
 
-  /**
-   * The sessions of the read window as the engine takes them, and the personal records found over
-   * the whole history before it: records need every earlier session, so the walk covers all of it.
-   */
   private static async readWorkouts(
     readStart: number,
     readEnd: number
@@ -133,7 +110,6 @@ export class YearInReviewRepository {
       oldestFirst: true,
     });
     const logExerciseById = new Map(logExercises.map((le) => [le.id, le]));
-    // Deleted exercises included: history keeps their name, and a retired one was still trained.
     const exercises = await fetchMapByIds<Exercise>('exercises', 'id', [
       ...new Set(logExercises.map((le) => le.exerciseId)),
     ]);
@@ -205,7 +181,6 @@ export class YearInReviewRepository {
     return { workouts, personalRecords: findPersonalRecords(allSessions) };
   }
 
-  /** The year's food: logged days, meal types and the macro totals. */
   private static async readNutrition(
     yearStart: Date,
     yearEnd: Date
@@ -222,7 +197,6 @@ export class YearInReviewRepository {
     };
   }
 
-  /** The year's live food logs, trimmed to the days asked for (the query widens the range). */
   private static async readFoodLogs(yearStart: Date, yearEnd: Date): Promise<NutritionLog[]> {
     const range = dayKeyRange(utcDayKeyFromLocalDate(yearStart), utcDayKeyFromLocalDate(yearEnd));
     const logs = await database
@@ -233,7 +207,6 @@ export class YearInReviewRepository {
     return range.filterRecords(logs);
   }
 
-  /** Protein, carbs and fat of every log, in grams; `null` when there are no logs. */
   private static async sumMacros(
     logs: readonly NutritionLog[]
   ): Promise<YearNutritionTotalsInput | null> {
@@ -256,7 +229,6 @@ export class YearInReviewRepository {
     return totals;
   }
 
-  /** The earliest and latest weigh-in of the year. Two rows, so at most two decrypts. */
   private static async readWeighIns(
     yearStart: Date,
     yearEnd: Date

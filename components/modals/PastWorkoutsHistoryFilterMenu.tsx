@@ -13,14 +13,7 @@ import { useTheme } from '@/hooks/useTheme';
 
 type WorkoutType = 'all' | 'strength' | 'cardio' | 'hiit' | 'yoga';
 type DateRange = '30' | '90' | 'all';
-// UI-specific muscle group type for filtering (aggregated categories)
-// Combines database MuscleGroup values with UI aggregations ('legs', 'arms', 'core', 'full-body')
-type FilterMuscleGroup =
-  | MuscleGroup
-  | 'full-body' // UI variant of 'full_body'
-  | 'legs' // UI aggregate: quads, hamstrings, glutes, calves
-  | 'arms' // UI aggregate: biceps, triceps, forearms
-  | 'core'; // UI aggregate: abs
+type FilterMuscleGroup = MuscleGroup | 'full-body' | 'legs' | 'arms' | 'core';
 
 type PastWorkoutsHistoryFilterMenuProps = {
   visible: boolean;
@@ -61,7 +54,6 @@ export function PastWorkoutsHistoryFilterMenu({
   );
   const [minDuration, setMinDuration] = useState(initialFilters?.minDuration || 0);
 
-  // Reset to initial filters when modal opens or initialFilters change
   useEffect(() => {
     if (visible && initialFilters) {
       const syncFilters = () => {
@@ -218,7 +210,6 @@ export function PastWorkoutsHistoryFilterMenu({
           gap: theme.spacing.gap['2xl'],
         }}
       >
-        {/* Drag Handle */}
         <View
           style={{
             alignSelf: 'center',
@@ -231,7 +222,6 @@ export function PastWorkoutsHistoryFilterMenu({
           }}
         />
 
-        {/* Workout Type Section */}
         <View>
           <Text
             style={{
@@ -252,7 +242,6 @@ export function PastWorkoutsHistoryFilterMenu({
           />
         </View>
 
-        {/* Date Range Section */}
         <View>
           <Text
             style={{
@@ -272,7 +261,6 @@ export function PastWorkoutsHistoryFilterMenu({
           />
         </View>
 
-        {/* Muscle Group Section */}
         <View>
           <Text
             style={{
@@ -322,7 +310,6 @@ export function PastWorkoutsHistoryFilterMenu({
           </View>
         </View>
 
-        {/* Min. Duration Section */}
         <View>
           <View
             style={{

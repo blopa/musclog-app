@@ -48,7 +48,6 @@ export function MacrosPizzaChart({
       : []),
   ].filter((d) => d.value > 0);
 
-  // If all values are 0, show a placeholder background circle with a valid macro color
   if (data.length === 0) {
     data.push({ value: 1, color: theme.colors.macros.protein.bg as MacroColor, label: 'empty' });
   }

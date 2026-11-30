@@ -97,12 +97,10 @@ describe('utils/weekdays', () => {
 
   describe('jsDayToWeekdayIndex', () => {
     it('maps JS getDay onto a Monday-first index', () => {
-      // JS: 0 = Sunday … 6 = Saturday.
       expect([0, 1, 2, 3, 4, 5, 6].map(jsDayToWeekdayIndex)).toEqual([6, 0, 1, 2, 3, 4, 5]);
     });
 
     it('round-trips through indexToDayName', () => {
-      // A Sunday `Date` must resolve to the 'Sunday' schedule row, not Saturday's.
       expect(indexToDayName(jsDayToWeekdayIndex(0))).toBe('Sunday');
       expect(indexToDayName(jsDayToWeekdayIndex(1))).toBe('Monday');
     });

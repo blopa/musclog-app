@@ -64,7 +64,6 @@ jest.mock('@/database/services/ChatService', () => ({
 jest.mock('@/database/services/AiCustomPromptService', () => ({
   AiCustomPromptService: { createPrompt: (...args: unknown[]) => mockCreatePrompt(...args) },
 }));
-// The real helper encrypts with the device key; the tests only care about what is stored.
 jest.mock('@/utils/encryptedJsonStorage', () => {
   const storage = jest.requireActual(
     '@react-native-async-storage/async-storage/jest/async-storage-mock'
@@ -182,7 +181,6 @@ describe('coachReplyStream', () => {
         async (_c: unknown, _h: unknown, _t: unknown, _x: unknown, stream: CoachStream) => {
           stream.onPhase?.('reviewing');
           stream.onText('Checked.');
-          // A late phase call after text arrived changes nothing.
           stream.onPhase?.('reviewing');
           return { msg4User: 'Checked.', sumMsg: 'Checked.' };
         }
@@ -341,7 +339,6 @@ describe('coachReplyStream', () => {
         }),
       ]);
       expect(await AsyncStorage.getItem(COACH_REPLY_JOURNAL)).toBeNull();
-      // nobody was listening to put it in the composer, so it waits for the next time
       expect(await consumeRestoredComposerText('general')).toBe('hello coach');
       expect(await consumeRestoredComposerText('general')).toBeNull();
     });

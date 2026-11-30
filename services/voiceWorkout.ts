@@ -11,13 +11,9 @@ import {
 } from '@/utils/voiceCommand/workoutMatch';
 
 export type SpokenWorkoutLookup =
-  /** A workout is already running: it is the one to show. */
   | { kind: 'active'; workoutLogId: string }
-  /** The one workout that was named. */
   | { kind: 'found'; workout: WorkoutChoice }
-  /** The person says which: never empty. */
   | { kind: 'choose'; workouts: WorkoutChoice[] }
-  /** There is no saved workout. */
   | { kind: 'none' };
 
 async function savedWorkouts(): Promise<MatchableWorkout[]> {
@@ -48,10 +44,6 @@ async function todaysWorkout(): Promise<WorkoutChoice | null> {
     : null;
 }
 
-/**
- * Finds what "start ... workout" means on this phone. It only reads. One named workout is found;
- * with none named at all, today's is offered; anything else is for the person to pick.
- */
 export async function findSpokenWorkout(said: string): Promise<SpokenWorkoutLookup> {
   const active = await WorkoutService.getActiveWorkout();
   if (active) {

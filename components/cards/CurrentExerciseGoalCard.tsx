@@ -295,7 +295,6 @@ export function CurrentExerciseGoalCard({
   };
 
   const renderConsistencyGoal = () => {
-    // Basic implementation for consistency goal
     return (
       <View className="p-4">
         <View className="mb-4 flex-row items-center justify-between">

@@ -30,17 +30,8 @@ import { fixedMetadataFor } from '@/components/website/websiteMetadata';
 import { DownloadModal } from '@/components/website/WebsiteWrapper';
 ('use client');
 
-// ---------------------------------------------------------------------------
-// Language-independent comparison data.
-//
-// App display names are proper nouns and are intentionally NOT translated.
-// Feature-row labels and cell notes are translation KEYS resolved at render
-// time from `website.alternatives.*` (see lang/locales/*/website.json).
-// ---------------------------------------------------------------------------
-
 const AMBER = hue('amber');
 
-// Column order — shared by every table. `musclog` is always first and highlighted.
 interface App {
   id: string;
   name: string;
@@ -61,20 +52,16 @@ const APPS: App[] = [
 
 type Status = 'full' | 'partial' | 'none';
 
-// A cell is either a bare status or `[status, noteKey]`. The note key resolves
-// against `website.alternatives.notes.<key>`.
 type Cell = Status | [Status, string];
 
 interface Row {
-  id: string; // resolves against the section's `rows.<id>` label
-  cells: Cell[]; // aligned to APPS order (length 8)
-  // `inverse` rows (e.g. "Ads in free version") flip polarity: a filled status
-  // is a downside, so they render as Yes/Some/No text pills instead of icons.
+  id: string;
+  cells: Cell[];
   inverse?: boolean;
 }
 
 interface Section {
-  id: string; // resolves against `sections.<id>`
+  id: string;
   icon: typeof ShieldCheck;
   accent: string;
   rows: Row[];
@@ -304,7 +291,6 @@ const SECTIONS: Section[] = [
   },
 ];
 
-// Category-winner table: label key -> winning app name (proper noun) + accent.
 const WINNERS: { id: string; app: string; musclog?: boolean }[] = [
   { id: 'overallCoverage', app: 'Musclog', musclog: true },
   { id: 'privacyOwnership', app: 'Musclog', musclog: true },
@@ -320,10 +306,6 @@ const WINNERS: { id: string; app: string; musclog?: boolean }[] = [
   { id: 'liftingProgramme', app: 'MacroFactor Workouts' },
   { id: 'gameboy', app: 'Musclog', musclog: true },
 ];
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
 
 function statusOf(cell: Cell): Status {
   return Array.isArray(cell) ? cell[0] : cell;
@@ -345,15 +327,10 @@ function StatusIcon({ status }: { status: Status }) {
   return <Minus size={15} color={MUTED} />;
 }
 
-// ---------------------------------------------------------------------------
-// Comparison table
-// ---------------------------------------------------------------------------
-
 const FEATURE_COL_WIDTH = 220;
 const APP_COL_WIDTH = 104;
 
 function InverseCell({ status, t }: { status: Status; t: (k: string) => string }) {
-  // Reversed polarity: "full" = has ads (bad), "none" = no ads (good).
   const map = {
     full: { key: 'notes.yes', color: AMBER, bg: hue('amber', 0.12) },
     partial: { key: 'notes.some', color: AMBER, bg: hue('amber', 0.1) },
@@ -370,10 +347,6 @@ function InverseCell({ status, t }: { status: Status; t: (k: string) => string }
   );
 }
 
-// ---------------------------------------------------------------------------
-// Page
-// ---------------------------------------------------------------------------
-
 export default function Alternatives() {
   const href = useWebsiteHref();
   const { t } = useTranslation(undefined, { keyPrefix: 'website.alternatives' });
@@ -384,7 +357,6 @@ export default function Alternatives() {
   return (
     <main className="relative overflow-hidden pb-24 pt-24">
       <div className="container relative z-10 mx-auto max-w-5xl px-4">
-        {/* Hero */}
         <div className="mb-10 text-center">
           <h1 className="mb-4 text-4xl font-bold text-text-primary md:text-5xl">
             {t('titlePrefix')}{' '}
@@ -398,7 +370,6 @@ export default function Alternatives() {
           </p>
         </div>
 
-        {/* Legend */}
         <div
           className="mx-auto mb-4 flex max-w-2xl flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-card border px-5 py-3"
           style={{
@@ -439,7 +410,6 @@ export default function Alternatives() {
           {t('asOf')}
         </p>
 
-        {/* Sections */}
         <div className="space-y-16">
           {SECTIONS.map((section) => {
             const Icon = section.icon;
@@ -474,7 +444,6 @@ export default function Alternatives() {
           })}
         </div>
 
-        {/* Category winners */}
         <section className="mt-20">
           <div className="mb-5 flex items-center gap-3">
             <div
@@ -538,7 +507,6 @@ export default function Alternatives() {
           </div>
         </section>
 
-        {/* Conclusion */}
         <section className="mt-16">
           <div
             className="rounded-card border p-6 md:p-8"
@@ -572,7 +540,6 @@ export default function Alternatives() {
           </div>
         </section>
 
-        {/* Detailed one-to-one comparisons */}
         <section className="mt-16">
           <h2 className="mb-3 text-xl font-bold text-text-primary">{comparisonsT('otherApps')}</h2>
           <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
@@ -590,7 +557,6 @@ export default function Alternatives() {
           </ul>
         </section>
 
-        {/* CTA */}
         <section className="mt-16 text-center">
           <h2 className="mb-3 text-2xl font-bold text-text-primary md:text-3xl">
             {t('cta.title')}
@@ -608,7 +574,6 @@ export default function Alternatives() {
           </DownloadModal>
         </section>
 
-        {/* Disclaimer */}
         <p
           className="mx-auto mt-14 max-w-2xl text-center text-xs leading-relaxed"
           style={{ color: MUTED }}

@@ -104,7 +104,6 @@ describe('readExternalFoodLog', () => {
   });
 
   it('leaves out a food whose id is unknown and that brought no numbers, rather than log 0 kcal', async () => {
-    // The real lookup drops the id it cannot find and leaves the zeros it was given.
     mockNormalize.mockImplementation(async (ingredients: { foodId?: string }[]) =>
       ingredients.map(({ foodId: _gone, ...rest }) => rest)
     );

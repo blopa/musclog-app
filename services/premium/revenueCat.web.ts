@@ -15,7 +15,6 @@ export function isStoreNetworkError(code: string | undefined): boolean {
   return code === STORE_NETWORK_ERROR || code === STORE_OFFLINE_ERROR;
 }
 
-/** Web has no store to wait for; the constant exists so the web twin exports everything the native module does. */
 export const PRICE_LOOKUP_TIMEOUT_MS = 15_000;
 
 export function revenueCatApiKey(): string | null {

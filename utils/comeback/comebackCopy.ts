@@ -11,12 +11,6 @@ import type {
 } from '@/utils/comeback/comebackState';
 import type { TrainingLocation } from '@/utils/onboardingTraining';
 
-/**
- * Whole translation keys for every enumerated answer. They are held in tables rather than built as
- * `t(`comeback.x.${value}`)` because `scripts/check-translations.js` cannot see a key assembled at the
- * call site, and a `Record` makes a new answer a build error until it has its copy.
- */
-
 export type ComebackKey = `comeback.${string}`;
 
 export const TRACK_LABEL_KEYS: Record<ComebackTrack, ComebackKey> = {
@@ -99,7 +93,6 @@ export const WHERE_LABEL_KEYS: Record<TrainingLocation, ComebackKey> = {
   minimal: 'comeback.setup.where.minimal',
 };
 
-/** Days-a-week choices: the label and the line that says why fewer is the better start. */
 export const DAYS_CHOICES = [
   { value: 1, labelKey: 'comeback.setup.days.one' },
   { value: 2, labelKey: 'comeback.setup.days.two', recommended: true },

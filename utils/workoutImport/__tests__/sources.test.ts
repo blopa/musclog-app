@@ -43,7 +43,6 @@ describe('buildColumnMap and cellAt', () => {
   });
 
   it('keeps __proto__ and constructor as ordinary keys', () => {
-    // Underscores are non-alphanumeric, so the header normalises to "proto".
     const map = buildColumnMap(['__proto__', 'constructor', 'Category']);
     const row = ['a', 'b', '__proto__'];
     expect(map.has('proto')).toBe(true);

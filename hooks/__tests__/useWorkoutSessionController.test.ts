@@ -133,7 +133,6 @@ it('lengthens a running rest, moves its reminder, and keeps one rest id until a 
   await act(() => hook.result.current.adjustRest(30));
   expect(hook.result.current.restSeconds).toBeGreaterThan(85);
   expect(hook.result.current.restTotal).toBe(90);
-  // Adjusting is the same rest: a panel the user expanded for it stays expanded.
   expect(hook.result.current.restId).toBe(id);
   expect(NotificationService.cancelRestTimerNotification).toHaveBeenCalled();
   expect(NotificationService.scheduleRestTimerNotification).toHaveBeenLastCalledWith(
@@ -228,8 +227,6 @@ it('discarding deletes the log and everything that would outlive it, without rel
   await act(() => hook.result.current.discard());
 
   expect(WorkoutService.deleteWorkoutLog).toHaveBeenCalledWith('log');
-  // A pending "rest over" reminder and the resume-workout pointer would otherwise point at a
-  // deleted log.
   expect(clearRestTimerEndAt).toHaveBeenCalled();
   expect(NotificationService.cancelRestTimerNotification).toHaveBeenCalled();
   expect(clearActiveWorkoutLogId).toHaveBeenCalled();
@@ -256,7 +253,6 @@ it('a failed discard keeps the session and its drafts', async () => {
 it('only runs its clock while a rest is counting down', async () => {
   (getRestTimerEndAt as jest.Mock).mockResolvedValueOnce(null);
   const interval = jest.spyOn(global, 'setInterval');
-  // `waitFor` polls with its own interval; the controller's clock is the one-second one.
   const clocks = () => interval.mock.calls.filter(([, delay]) => delay === 1000).length;
   const hook = renderHook(() => useWorkoutSessionController('log', [set], options));
   await waitFor(() => expect(hook.result.current.busy).toBe(false));
@@ -274,16 +270,13 @@ it('coalesces back-to-back edits into one write that keeps every one of them', a
   await waitFor(() => expect(hook.result.current.busy).toBe(false));
   setItem.mockClear();
 
-  // Two edits in one batch: the second must build on the first, not on a stale render.
   act(() => {
     hook.result.current.edit('s1', { weight: '62', reps: '10' });
     hook.result.current.edit('s2', { weight: '40', reps: '12' });
   });
 
   expect(Object.keys(hook.result.current.drafts)).toEqual(['s1', 's2']);
-  // Typing is debounced: nothing is written per keystroke...
   expect(setItem).not.toHaveBeenCalled();
-  // ...and the single write that lands carries both edits.
   await waitFor(() => expect(setItem).toHaveBeenCalledTimes(1));
   expect(JSON.parse((await AsyncStorage.getItem('workout_drafts_log')) as string)).toMatchObject({
     s1: { weight: '62' },

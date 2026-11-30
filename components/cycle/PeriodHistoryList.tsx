@@ -11,11 +11,6 @@ type PeriodHistoryListProps = {
   onEdit: (period: CyclePeriodDto) => void;
 };
 
-/**
- * One row per logged period, newest first: its dates, how long it lasted (with an honest chip
- * when the end is estimated or unknown), and the length of the cycle to the next one. A cycle
- * that is not used for predictions stays in the list, muted, with the reason in words.
- */
 export function PeriodHistoryList({ periods, history, onEdit }: PeriodHistoryListProps) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();

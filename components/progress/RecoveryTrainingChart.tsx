@@ -91,7 +91,7 @@ export function RecoveryTrainingChart({ allData }: RecoveryTrainingChartProps) {
             style={{
               position: 'absolute',
               left: 6,
-              top: (1 - label.yDomainValue / 11) * 250 - 6 + 20, // +20 for header text
+              top: (1 - label.yDomainValue / 11) * 250 - 6 + 20,
               fontSize: theme.typography.fontSize.xxs,
               fontWeight: '600',
               color: theme.colors.text.tertiary,
@@ -115,9 +115,6 @@ export function RecoveryTrainingChart({ allData }: RecoveryTrainingChartProps) {
               <Scatter
                 points={points.y}
                 radius={(pt) => {
-                  // pt is { x: number, xValue: number, y: number, yValue: number }
-                  // We want to find the corresponding bubbleData point.
-                  // bubbleData is sorted by x.
                   const datum = bubbleData.find((d) => d.x === (pt.xValue as number));
                   return datum ? datum.r : 5;
                 }}

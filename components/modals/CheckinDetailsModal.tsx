@@ -258,7 +258,6 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
       }
     >
       <View style={{ padding: 24 }}>
-        {/* Status Ring */}
         <View className="mb-12 items-center">
           <View
             className="h-48 w-48 items-center justify-center rounded-full border-[10px]"
@@ -284,7 +283,6 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
           </Text>
         </View>
 
-        {/* Warning if not enough data */}
         {!hasEnoughData ? (
           <View
             className="mb-8 flex-row items-center gap-3 rounded-card border p-4"
@@ -307,7 +305,6 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
           </View>
         ) : null}
 
-        {/* Weight Trend Card */}
         <GenericCard
           variant="flat"
           containerStyle={{
@@ -369,8 +366,6 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
                 dayInstant.getDay()
               ];
               return {
-                // A cramped width cannot fit seven three-letter names, so the strip shows the
-                // initial; the full day name stays in the translation, not on screen.
                 label: cramped
                   ? t(`common.days.letter.${dayKey}`)
                   : t(`common.days.short.${dayKey}`),
@@ -382,7 +377,6 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
           />
         </GenericCard>
 
-        {/* Weekly Breakdown */}
         <View className="mb-4 flex-row items-center justify-between">
           <Text className="text-lg font-semibold text-text-primary">
             {t('nutrition.checkin.weeklyBreakdown')}

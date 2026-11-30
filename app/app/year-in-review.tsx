@@ -22,15 +22,12 @@ import { useTheme } from '@/hooks/useTheme';
 import { useYearInReview } from '@/hooks/useYearInReview';
 import { yearReviewSeason } from '@/utils/yearInReview/season';
 
-/** The workout and nutrition records this review reads. The weight card has its own progress check. */
 const YEAR_IN_REVIEW_LOCK_AREAS: AppLockArea[] = ['workout', 'nutrition'];
 
-/** A tap on the left of the poster goes back, the rest goes on, like any story. */
 const BACK_TAP_SHARE = 0.3;
 const EMPTY_POSE_HEIGHT = 240;
 const SHARE_BUTTON_FLEX = 1.6;
 
-/** Accepts only a plausible year; anything else falls back to the season's year. */
 function yearFromParam(value: string | undefined, fallback: number): number {
   const year = Number(value);
   return Number.isInteger(year) && year >= 1970 && year <= 2100 ? year : fallback;
@@ -102,7 +99,6 @@ export default function YearInReviewScreen() {
             <YearMessage
               pose="magnify"
               message={t('yearInReview.empty')}
-              // Settings opens the last finished year, which a first-year user does not have.
               actionLabel={
                 year < thisYear ? t('yearInReview.seeYear', { year: String(thisYear) }) : undefined
               }
@@ -141,11 +137,6 @@ export default function YearInReviewScreen() {
                     size={poster}
                   />
                 ) : null}
-                {/*
-                  Two zones rather than one reading the tap's position: `locationX` is measured from
-                  whichever child was hit, so tapping Loggy on the left read as a tap on the right.
-                  A shortcut only: the buttons below stay the way in for a screen reader.
-                */}
                 <View className="absolute inset-0 flex-row">
                   <Pressable accessible={false} onPress={back} style={{ flex: BACK_TAP_SHARE }} />
                   <Pressable
@@ -176,7 +167,6 @@ export default function YearInReviewScreen() {
                       />
                     </View>
                     {canShare ? (
-                      // The wider of the two: "Поделиться" with its icon broke mid-word at half.
                       <View style={{ flex: SHARE_BUTTON_FLEX }}>
                         <Button
                           label={t('yearInReview.shareButton')}
@@ -224,7 +214,6 @@ type YearMessageProps = {
   onAction: () => void;
 };
 
-/** The screen when there is no story to tell: Loggy, one sentence and the way forward. */
 function YearMessage({ pose, message, actionLabel, onAction }: YearMessageProps) {
   return (
     <View className="flex-1 items-center justify-center gap-6 px-4">

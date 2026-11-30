@@ -7,14 +7,9 @@ import type { ChatMessage } from '@/utils/aiOnboarding/chatState';
 
 type ChatTranscriptProps = {
   messages: ChatMessage[];
-  /** A turn is waiting for the assistant's reply. */
   sending: boolean;
 };
 
-/**
- * The conversation as plain text bubbles. The assistant's words come from a model, so they are
- * never parsed as markdown or links: whatever it writes is shown as text and nothing more.
- */
 export function ChatTranscript({ messages, sending }: ChatTranscriptProps) {
   const theme = useTheme();
   const { t } = useTranslation();

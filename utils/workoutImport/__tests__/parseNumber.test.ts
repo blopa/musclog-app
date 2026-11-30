@@ -22,7 +22,6 @@ describe('parseImportNumber', () => {
     expect(parseImportNumber('1.234,5')).toBe(1234.5);
     expect(parseImportNumber('1,234,567')).toBe(1234567);
     expect(parseImportNumber('1.234.567')).toBe(1234567);
-    // A lone comma is a decimal comma, so 1,234 is 1.234 rather than a guess.
     expect(parseImportNumber('1,234')).toBe(1.234);
   });
 

@@ -5,13 +5,6 @@ import { DEFAULT_LANG } from '@/lang/lang';
 import { formatDisplayGrams } from './formatDisplayWeight';
 import { getMassUnitLabel } from './unitConversion';
 
-/**
- * Get a display string for the serving size of a food
- * Based on the food's default portion.
- * @param food
- * @param units - When 'imperial', amount is shown in oz; otherwise g.
- * @param locale
- */
 export async function getFoodServingDisplay(
   food: Food,
   units: Units = 'metric',
@@ -32,9 +25,6 @@ export async function getFoodServingDisplay(
   return `${formatDisplayGrams(locale, units, 100)} ${unit}`;
 }
 
-/**
- * Get a simple mass-based serving display (g or oz based on units).
- */
 export function getSimpleServingDisplay(
   gramWeight: number = 100,
   units: Units = 'metric',

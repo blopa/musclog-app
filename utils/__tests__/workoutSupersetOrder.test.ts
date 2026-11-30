@@ -79,15 +79,15 @@ describe('workoutSupersetOrder', () => {
 
     it('mixed: ungrouped then grouped', () => {
       const sets = [
-        set(1, 'exA'), // ungrouped
-        set(2, 'exA'), // ungrouped
+        set(1, 'exA'),
+        set(2, 'exA'),
         set(3, 'exB', 'g1'),
         set(4, 'exB', 'g1'),
         set(5, 'exC', 'g1'),
         set(6, 'exC', 'g1'),
       ];
       const ordered = getEffectiveOrder(sets);
-      expect(ordered.map((s) => s.setOrder)).toEqual([1, 2, 3, 5, 4, 6]); // group g1: exB min 3, exC min 5 → round0: 3,5 round1: 4,6
+      expect(ordered.map((s) => s.setOrder)).toEqual([1, 2, 3, 5, 4, 6]);
     });
   });
 
@@ -99,7 +99,7 @@ describe('workoutSupersetOrder', () => {
     it('returns first set when all unlogged', () => {
       const sets = [set(2, 'exA'), set(1, 'exB')];
       const first = getFirstUnloggedInEffectiveOrder(sets);
-      expect(first?.setOrder).toBe(1); // effective order: 1, 2 → first unlogged is 1
+      expect(first?.setOrder).toBe(1);
     });
 
     it('skips completed and skipped sets', () => {
@@ -110,7 +110,7 @@ describe('workoutSupersetOrder', () => {
         set(4, 'exB'),
       ];
       const first = getFirstUnloggedInEffectiveOrder(sets);
-      expect(first?.setOrder).toBe(2); // effective order 1,2,3,4; 1 completed, 2 unlogged
+      expect(first?.setOrder).toBe(2);
     });
 
     it('returns first unlogged in superset order', () => {
@@ -121,7 +121,6 @@ describe('workoutSupersetOrder', () => {
         set(4, 'exB', 'g1'),
         set(5, 'exB', 'g1'),
       ];
-      // Effective order: 1,4,2,5,3. First unlogged = 4
       const first = getFirstUnloggedInEffectiveOrder(sets);
       expect(first?.setOrder).toBe(4);
     });
@@ -145,7 +144,6 @@ describe('workoutSupersetOrder', () => {
         set(3, 'exB', 'g1'),
         set(4, 'exB', 'g1'),
       ];
-      // Effective: 1, 3, 2, 4. After 1 → next unlogged is 3
       expect(getNextSetInEffectiveOrder(sets, 1)?.setOrder).toBe(3);
       expect(getNextSetInEffectiveOrder(sets, 3)?.setOrder).toBe(2);
       expect(getNextSetInEffectiveOrder(sets, 2)?.setOrder).toBe(4);
@@ -166,10 +164,10 @@ describe('workoutSupersetOrder', () => {
         set(3, 'exB', 'g1'),
         set(4, 'exB', 'g1'),
       ];
-      expect(getRoundIndexWithinGroup(sets[0], sets)).toBe(0); // exA first set
-      expect(getRoundIndexWithinGroup(sets[1], sets)).toBe(1); // exA second set
-      expect(getRoundIndexWithinGroup(sets[2], sets)).toBe(0); // exB first set
-      expect(getRoundIndexWithinGroup(sets[3], sets)).toBe(1); // exB second set
+      expect(getRoundIndexWithinGroup(sets[0], sets)).toBe(0);
+      expect(getRoundIndexWithinGroup(sets[1], sets)).toBe(1);
+      expect(getRoundIndexWithinGroup(sets[2], sets)).toBe(0);
+      expect(getRoundIndexWithinGroup(sets[3], sets)).toBe(1);
     });
   });
 
@@ -196,7 +194,6 @@ describe('workoutSupersetOrder', () => {
         set(3, 'exB', 'g1'),
         set(4, 'exB', 'g1'),
       ];
-      // Effective order: 1, 3, 2, 4. Completed 1 (exA set1), next 3 (exB set1) → same round
       expect(isNextInSameSupersetRound(sets[0], sets[2], sets)).toBe(true);
     });
 
@@ -207,7 +204,6 @@ describe('workoutSupersetOrder', () => {
         set(3, 'exB', 'g1'),
         set(4, 'exB', 'g1'),
       ];
-      // Completed 3 (exB set1), next 2 (exA set2) → different round
       expect(isNextInSameSupersetRound(sets[2], sets[1], sets)).toBe(false);
     });
   });

@@ -12,8 +12,6 @@ describe('computePopoverTop', () => {
   });
 
   it('flips above the trigger when the space below is too tight', () => {
-    // A popover anchored low in the panel — 690px down an 844px viewport — used
-    // to render off the bottom of the screen.
     expect(
       computePopoverTop({
         triggerRect: { top: 640, bottom: 690 },

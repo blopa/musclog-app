@@ -63,11 +63,6 @@ import { ExerciseUserSettingsService } from './ExerciseUserSettingsService';
 import { GymService } from './GymService';
 import { SettingsService } from './SettingsService';
 
-/**
- * How many past log exercises are read before ordering by when their workout happened. Wider than
- * the sessions a rule looks back over, so a few late-written rows cannot push the real latest
- * sessions out of the window.
- */
 const HISTORY_CANDIDATE_WINDOW = PROGRESSION_HISTORY_SESSIONS * 4;
 
 export type TemplateRecommendation = ExerciseRecommendation & {
@@ -79,37 +74,25 @@ type ProgressionContext = {
   automatic: boolean;
   mode: Awaited<ReturnType<typeof SettingsService.getProgressionMode>>;
   gym: GymSnapshot | null;
-  /** Training done in a lighter week is deliberately below capacity, so it is no baseline. */
   lighterWindows: readonly { from: number; until: number }[];
   unitsFor: (exerciseId: string) => Units;
   repCeilingFor: (exercise: Exercise) => number;
-  /** The comeback ramp shaping workouts today (null = none), and the dates its baselines key off. */
   comeback: {
     ramp: WorkoutRamp | null;
-    /** Sessions completed before this are the pre-break baseline the ramp scales. */
     baseBefore: number | null;
-    /** Sessions completed from this day on are the comeback's own: the load floor. */
     startedAt: number | null;
   };
 };
 
-/** What the comeback ramp needs from one exercise's history. */
 type ComebackSets = { base: readonly HistorySet[]; earlier: readonly HistorySet[] };
 
-/** What the session start does to one exercise's planned working sets. */
 type ExerciseStartPlan = WeekOverridePlan & {
-  /** The rule state to write onto the log exercise, or null to leave it as copied. */
   state: ProgressionSessionState | null;
-  /** The same decision as a recommendation to show (Add/Swap), sets already applied. */
   recommendation: ExerciseRecommendation;
 };
 
 export class WorkoutProgressionService {
-  /** Add/Swap use the same completed history and projection as previews and session starts. */
   static async projectAdHocExercise(exercise: Exercise): Promise<ExerciseRecommendation | null> {
-    // A repeat or lighter week the user chose in the Weekly Review governs an exercise added or
-    // swapped in mid-session exactly as it governs the rest of the workout (`planExercise`), or a
-    // replacement during a lighter week would start at a normal (or progressed) load.
     const [context, week] = await Promise.all([
       this.context(),
       progressesLoad(exercise.mechanicType) ? TrainingWeekRepository.activeTrainingWeek() : null,
@@ -155,9 +138,6 @@ export class WorkoutProgressionService {
       Q.where('deleted_at', Q.eq(null))
     );
     const context = await this.context();
-    // While a comeback ramp runs the session starts from the eased numbers, not from this plain
-    // projection, so listing it would promise loads the session never uses (the same reason the
-    // Weekly Review hides it once a repeat or lighter week is chosen).
     if (context.comeback.ramp) {
       return [];
     }
@@ -231,7 +211,6 @@ export class WorkoutProgressionService {
       unitsFor,
       repCeilingFor,
       comeback: {
-        // The nutrition-only track never eases workouts.
         ramp: tracksWorkouts(comebackState.track)
           ? currentWorkoutRamp(comebackState, localDayStartMs(new Date()))
           : null,
@@ -241,12 +220,6 @@ export class WorkoutProgressionService {
     };
   }
 
-  /**
-   * The comeback ramp's view of one exercise: its pre-break session (history strictly before
-   * `baseBefore`, filtered in the query so a few comeback weeks cannot push it out of the candidate
-   * window) and the latest session of this comeback, which sets the load floor. `history` is the
-   * ordinary, unfiltered one. Null when no ramp is running.
-   */
   private static async comebackSets(
     context: ProgressionContext,
     history: readonly HistorySession[],
@@ -273,10 +246,6 @@ export class WorkoutProgressionService {
       TrainingWeekRepository.activeTrainingWeek(),
     ]);
     const hasRule = rules.some((rule) => rule != null);
-    // A repeat or lighter week the user chose in the Weekly Review applies even when autonomy is
-    // `manual`: manual means the app does not change numbers on its own, and this is not on its own.
-    // The comeback ramp is the same kind of explicit choice, and it applies to exercises with no
-    // history too (their sets and effort are still eased).
     const ramp = context.comeback.ramp;
     if (!context.automatic && !hasRule && !week && !ramp) {
       return 0;
@@ -376,8 +345,6 @@ export class WorkoutProgressionService {
                   established: true,
                   workingSetCount: plan.workingSetCount,
                   plan: original,
-                  // A lighter week overwrites the reps in reserve and drops sets; keep what undo
-                  // needs to put the whole plan back.
                   ...(change?.repsInReserve != null ? { planRepsInReserve: originalRir } : {}),
                   ...(plan.dropSetIds.length ? { droppedSetIds: plan.dropSetIds } : {}),
                   recommendation: change?.adjustment?.now ?? original,
@@ -420,12 +387,6 @@ export class WorkoutProgressionService {
     });
   }
 
-  /**
-   * What the session start does to one exercise, in ONE shape whichever decided it: a Weekly
-   * Review's repeat or lighter week, or the exercise's rule / the automatic progression. The writer
-   * applies the shape and never needs to know which of them produced it, and `recommendation` is the
-   * same decision as Add/Swap shows it — so "the week beats the projection" is decided here only.
-   */
   private static planExercise({
     exercise,
     planned,
@@ -442,9 +403,7 @@ export class WorkoutProgressionService {
     rule: ProgressionRule | null;
     context: ProgressionContext;
     week: WeekOverrideKind | null;
-    /** The comeback ramp's view of this exercise; null when no ramp is running. */
     comeback?: ComebackSets | null;
-    /** The "plan" is a copy of last session (Add/Swap), not a template's prescription. */
     plannedFromHistory?: boolean;
   }): ExerciseStartPlan {
     const step = loadStepFor(exercise.equipmentType, context.gym, context.unitsFor(exercise.id));
@@ -469,9 +428,6 @@ export class WorkoutProgressionService {
       };
     }
 
-    // A week the review overrode is not a session the rule can learn from, so it does not advance
-    // the remembered state — but it hands the last session's state on (while it still belongs to
-    // this rule), or the next normal session would start the rule over.
     const overridePlan =
       override.kind === 'comeback' && comeback
         ? planComebackOverride({
@@ -499,7 +455,6 @@ export class WorkoutProgressionService {
     };
   }
 
-  /** The exercise- and account-dependent half of every projection, built in one place. */
   private static projectionInput(
     exercise: Exercise,
     context: ProgressionContext,
@@ -519,8 +474,6 @@ export class WorkoutProgressionService {
 
   static async revertStartAdjustment(logExerciseId: string): Promise<number> {
     return database.write(async () => {
-      // Soft-deleted sets are read too: a lighter week removes trailing sets, and undo brings back
-      // exactly the ones it recorded (never a set the user deleted themselves).
       const rows = await database
         .get<WorkoutLogSet>('workout_log_sets')
         .query(Q.where('log_exercise_id', logExerciseId))
@@ -601,7 +554,6 @@ export class WorkoutProgressionService {
     excludeId?: string,
     templateExerciseId?: string,
     excludeWindows: readonly { from: number; until: number }[] = [],
-    /** Only sessions completed strictly before this (ms): comeback mode's pre-break baseline. */
     before?: number
   ): Promise<HistorySession[]> {
     const candidates = await database
@@ -614,8 +566,6 @@ export class WorkoutProgressionService {
         Q.on('workout_logs', [
           Q.where('completed_at', Q.notEq(null)),
           Q.where('deleted_at', Q.eq(null)),
-          // In the query, not in memory: the candidate pool is a few dozen rows, and a handful of
-          // comeback weeks would push the pre-break sessions out of it.
           ...(before === undefined ? [] : [Q.where('completed_at', Q.lt(before))]),
         ]),
         Q.sortBy('created_at', Q.desc),
@@ -641,7 +591,6 @@ export class WorkoutProgressionService {
       .filter((row) => !inLighterWeek(row))
       .sort((a, b) => happenedAt(b) - happenedAt(a))
       .slice(0, PROGRESSION_HISTORY_SESSIONS);
-    // One query for every session's sets, not one per session.
     const allSets = await fetchByIds<WorkoutLogSet>(
       'workout_log_sets',
       'log_exercise_id',

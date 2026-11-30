@@ -92,7 +92,6 @@ describe('installGracefulFatalHandler', () => {
 
     installGracefulFatalHandler(errorUtils, false);
 
-    // What Sentry's ReactNativeErrorHandlers integration does at init: wrap whatever is installed.
     const wrapped = errorUtils.getGlobalHandler();
     errorUtils.setGlobalHandler((error, isFatal) => {
       order.push('sentry');

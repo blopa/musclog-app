@@ -12,12 +12,6 @@ export interface InsightSessions {
   [workoutId: string]: { name: string; date: number };
 }
 
-/**
- * Personal observations from the person's own cycle log, mood and workouts. Workouts are read when
- * the day or period count changes, without the sessions of a deliberately lighter week (a Weekly
- * Review deload), which would otherwise read as "lower volume near your period"; the observations
- * themselves are pure.
- */
 export function useCycleInsights(): { insights: Insight[]; sessions: InsightSessions } {
   const { periods, history, dayLogs, moods, today, isActive } = useMenstrualCycle();
   const [workouts, setWorkouts] = useState<WorkoutPoint[]>([]);

@@ -17,11 +17,11 @@ import { getMassUnitI18nKey } from '@/utils/units';
 import { FullScreenModal } from './FullScreenModal';
 
 type FoodItem = UnifiedFoodResult & {
-  iconName?: string; // Lucide icon name, e.g. 'utensils-crossed'
+  iconName?: string;
   iconColor?: string;
   iconBgColor?: string;
   image?: ImageSourcePropType;
-  grade?: string; // e.g., "A", "A+"
+  grade?: string;
   gradeColor?: string;
   lastGramWeight?: number;
 };

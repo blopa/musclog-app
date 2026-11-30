@@ -333,7 +333,7 @@ describe('useChatMessages with the reply service', () => {
     });
 
     it('hands a chat message to the reply service and returns without waiting for the reply', async () => {
-      mockStartCoachReply.mockReturnValue(new Promise(() => {})); // never settles: not awaited
+      mockStartCoachReply.mockReturnValue(new Promise(() => {}));
       const { result } = await loaded();
 
       await act(async () => {
@@ -349,7 +349,6 @@ describe('useChatMessages with the reply service', () => {
           history: [],
         })
       );
-      // the sent message is on screen at once; the reply arrives through the service
       expect(result.current.messages.map((message) => message._id)).toEqual(['u-new']);
       expect(result.current.isSending).toBe(false);
     });
@@ -436,7 +435,6 @@ describe('useChatMessages with the reply service', () => {
       );
     });
 
-    // The plan prompt (the whole exercise list) is several times the on-device context window.
     it.each(['GENERATE_MY_WORKOUTS', 'GENERATE_MEAL_PLAN'])(
       'never asks AI on the phone for an armed %s',
       async (intention) => {
@@ -517,7 +515,6 @@ describe('useChatMessages with the reply service', () => {
       await waitFor(() => expect(trackMeal).toHaveBeenCalled());
       expect(result.current.isSending).toBe(true);
       expect(mockSaveMessage).not.toHaveBeenCalled();
-      // The message is already in the chat, in memory only, while the estimate runs.
       expect(result.current.messages).toHaveLength(1);
       expect(result.current.messages[0]).toEqual(
         expect.objectContaining({
@@ -557,7 +554,6 @@ describe('useChatMessages with the reply service', () => {
       expect(result.current.failedMessageText).toBe('Dinner');
       expect(result.current.failedMessageImage).toBe('base64-photo');
       expect(result.current.ephemeralErrorAsMessage?.text).toBe('coach.errors.generalError');
-      // The failure reaches Sentry with where it happened, not just the console.
       const { reportAiError } = jest.requireMock('@/utils/coachAI');
       expect(reportAiError).toHaveBeenCalledWith(expect.any(Error), 'useChatMessages.sendMessage');
     });

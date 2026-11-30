@@ -23,7 +23,6 @@ import { handleError } from '@/utils/handleError';
 import { resolveRestSeconds } from '@/utils/restTimer';
 import { isPerformedWorkoutSet } from '@/utils/workoutSetCompletion';
 
-/** How long typing may sit unsaved before a draft is written. */
 const DRAFT_PERSIST_DEBOUNCE_MS = 400;
 
 export type SessionDraft = {
@@ -32,10 +31,6 @@ export type SessionDraft = {
   rir?: string;
   rpe?: string;
   partials?: string;
-  /**
-   * The unit and locale `weight` was typed in. A draft is a display string, so without these a
-   * unit switch mid-session re-reads "105" as pounds and logs 47.63 kg.
-   */
   weightUnits?: Units;
   weightLocale?: string;
 };
@@ -51,11 +46,7 @@ export function useWorkoutSessionController(
   // from inside an updater is a side effect React may run twice.
   const draftsRef = useRef(drafts);
   const [restEnd, setRestEnd] = useState<number | null>(null);
-  // Length of the rest that is running, for the progress bar. Not persisted: after a restart the
-  // time still left stands in for it.
   const [restTotal, setRestTotal] = useState(0);
-  // Identifies one rest from its start to its end, so a view can remember a choice made during it
-  // (the expanded timer panel) without an effect resetting it when the next rest begins.
   const [restId, setRestId] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const [busy, setBusy] = useState(false);
@@ -103,9 +94,6 @@ export function useWorkoutSessionController(
       live = false;
     };
   }, [logId, key]);
-  // The clock only matters while a rest is counting down. Ticking all session long re-rendered every
-  // set row once a second for nothing. Whoever starts or restores a rest also resets `now`, so the
-  // first frame of a rest never reads a stale clock.
   useEffect(() => {
     if (restEnd == null) {
       return;
@@ -114,7 +102,6 @@ export function useWorkoutSessionController(
     const tick = () => {
       const current = Date.now();
       setNow(current);
-      // Once the rest has run out the remaining time stays at zero; stop re-rendering for it.
       if (current >= restEnd) {
         clearInterval(timer);
       }
@@ -128,8 +115,6 @@ export function useWorkoutSessionController(
     };
   }, [restEnd]);
 
-  // While this hook is mounted the rest countdown and its haptics are on screen, so the rest alert
-  // need not also pop a banner over it.
   useEffect(() => {
     NotificationService.setRestCueVisible(true);
     return () => NotificationService.setRestCueVisible(false);
@@ -149,15 +134,12 @@ export function useWorkoutSessionController(
     }
   };
 
-  /** Writes any keystroke still waiting out its debounce. */
   const flushPersist = () => {
     if (persistTimer.current) {
       persist(draftsRef.current);
     }
   };
 
-  // Typing a weight would otherwise serialize and write every draft on every keystroke. Anything
-  // that must not be lost (completing a set, backgrounding, leaving the screen) flushes at once.
   const flushRef = useRef(flushPersist);
   useEffect(() => {
     flushRef.current = flushPersist;
@@ -173,18 +155,12 @@ export function useWorkoutSessionController(
       flushRef.current();
     };
   }, []);
-  /** Replaces the drafts and saves them. */
   const commitDrafts = (next: Record<string, Partial<SessionDraft>>) => {
     draftsRef.current = next;
     setDrafts(next);
     persist(next);
   };
 
-  /**
-   * Records what the user typed. `patch` carries ONLY the fields they changed: the draft is merged
-   * over whatever was already typed, never over the displayed values, because a weight or reps
-   * entry marks the number as the user's own and stops the app re-targeting it.
-   */
   const edit = (id: string, patch: Partial<SessionDraft>) => {
     const next = { ...draftsRef.current, [id]: { ...draftsRef.current[id], ...patch } };
     draftsRef.current = next;
@@ -205,10 +181,6 @@ export function useWorkoutSessionController(
     }
   };
 
-  /**
-   * A rest timer is a convenience: when storing it or scheduling its reminder fails, the countdown
-   * on screen is still right, so the failure is reported and the caller carries on.
-   */
   const safely = async (context: string, action: () => Promise<void>) => {
     try {
       await action();
@@ -232,7 +204,6 @@ export function useWorkoutSessionController(
       await NotificationService.scheduleRestTimerNotification(seconds, logId);
     });
 
-  /** Lengthens or shortens the rest that is running; its reminder moves with it. */
   const adjustRest = (deltaSeconds: number) =>
     safely('adjustRest', async () => {
       if (!logId || !restEnd) {
@@ -256,7 +227,6 @@ export function useWorkoutSessionController(
       await NotificationService.cancelRestTimerNotification();
     });
 
-  /** Drops the typed-but-unsaved drafts and their stored copy, once pending writes have landed. */
   const clearPersistedDrafts = async () => {
     if (persistTimer.current) {
       clearTimeout(persistTimer.current);
@@ -272,11 +242,6 @@ export function useWorkoutSessionController(
     setDrafts({});
   };
 
-  /**
-   * Runs one session action exclusively and reports whether it happened: `false` means it was
-   * refused (another action is running, or there is no log) or it failed. A failure is recorded in
-   * `error` for the screen to show and reported once here, so callers never need a catch.
-   */
   const run = async (
     action: () => Promise<void>,
     { refresh = true }: { refresh?: boolean } = {}
@@ -335,11 +300,6 @@ export function useWorkoutSessionController(
       await WorkoutSessionService.saveSet(logId!, id, 'skipped');
     });
 
-  /**
-   * Drops the typed weight and reps of one exercise's unfinished sets, keeping effort and
-   * partials. A draft overrides the saved value by set ID, so anything that rewrites those
-   * numbers on the user's behalf (undo, swap) must call this or the old typing wins.
-   */
   const clearValueDrafts = (logExerciseId: string) => {
     const affected = new Set(
       sets
@@ -365,7 +325,6 @@ export function useWorkoutSessionController(
     commitDrafts(next);
   };
 
-  /** "Use the plan's" for one exercise: only its unfinished sets go back to the prescription. */
   const revert = (logExerciseId: string) =>
     run(async () => {
       await WorkoutProgressionService.revertStartAdjustment(logExerciseId);
@@ -379,12 +338,6 @@ export function useWorkoutSessionController(
       await clearPersistedDrafts();
     });
 
-  /**
-   * Throws the session away. Everything that outlives the screen goes with it: the stored active
-   * workout (or Home keeps offering to resume a deleted log), a scheduled "rest over" reminder,
-   * and the persisted drafts. It skips `run`'s refresh, which would reload a log that no longer
-   * exists.
-   */
   const discard = () =>
     run(
       async () => {

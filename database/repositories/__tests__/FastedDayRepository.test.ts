@@ -25,8 +25,6 @@ jest.mock('@nozbe/watermelondb', () => ({
   },
 }));
 
-// Controllable WatermelonDB stub: `state.rows` is whatever the fasted_days query returns,
-// `state.created`/`state.batched` capture everything the repository prepares and commits.
 jest.mock('@/database/database-instance', () => {
   const state: { rows: any[]; created: any[]; batched: any[][] } = {
     rows: [],
@@ -73,12 +71,6 @@ const { database, __state: state, __collection: collection, __fetch: fetch } = d
 const eq = (value: unknown) => ({ op: 'eq', value });
 const where = (field: string, comparison: unknown) => ({ clause: 'where', field, comparison });
 
-/**
- * A stored fasted_days row, with a `prepareUpdate` that applies its patch in place.
- * `timezone` defaults to the offset in effect at `date` — the matched (date, timezone)
- * pair the repository itself writes — so a row built from a device-local instant buckets
- * onto that same local day. Pass `timezone` explicitly to simulate another device.
- */
 function makeRow({ date, ...overrides }: Record<string, unknown> & { date: number }) {
   const row: any = {
     id: 'row-1',
@@ -130,8 +122,6 @@ describe('FastedDayRepository', () => {
       expect(clausesOf()).toEqual(dayRangeClauses(dayKeyRangeForLocalDate(DAY)));
     });
 
-    // No deleted_at clause here on purpose: markFasted needs to SEE a soft-deleted row for
-    // that day so it can revive it instead of inserting a second row for the same day.
     it('reads rows in any deleted state, then filters actives in memory', async () => {
       setRows(makeRow({ date: DAY.getTime(), deletedAt: 5_000 }));
 
@@ -146,10 +136,6 @@ describe('FastedDayRepository', () => {
       await expect(FastedDayRepository.isFasted(DAY)).resolves.toBe(false);
     });
 
-    // AGENTS.md: a fasted day is stamped with `date` + `timezone` like nutrition_logs, so
-    // `utcNormalizedDayKey(date, timezone)` shares the exact bucket space. The widened DB
-    // bounds over-scan by ±14h; `range.filterRecords` must trim that back by each row's
-    // own stored offset, or a neighbouring day's flag would count as today's.
     it('buckets rows by their own stored timezone, not the raw timestamp (widen-then-trim)', async () => {
       const amsterdamOnTheDay = makeRow({
         id: 'amsterdam',
@@ -179,8 +165,6 @@ describe('FastedDayRepository', () => {
   });
 
   describe('markFasted', () => {
-    // The whole point of the (date, timezone) pair: the key this row produces must be
-    // identical to the key a nutrition log consumed on the same day would produce.
     it('stamps date+timezone so utcNormalizedDayKey matches the nutrition-log day key', async () => {
       setRows();
 
@@ -194,7 +178,6 @@ describe('FastedDayRepository', () => {
       expect(database.batch).toHaveBeenCalledWith(created);
     });
 
-    // Mirrors nutrition_logs.date, which is a consumed datetime rather than a day key.
     it('stores a consumed datetime, not a midnight day key', async () => {
       setRows();
 
@@ -213,8 +196,6 @@ describe('FastedDayRepository', () => {
       expect(database.batch).not.toHaveBeenCalled();
     });
 
-    // The unified-denominator rule counts DISTINCT days; duplicates would still collapse in
-    // the Set, but leaving them around lets an unmark miss one and resurrect the flag.
     it('collapses duplicate active rows for one day down to a single flag', async () => {
       const keeper = makeRow({ id: 'keeper', date: DAY.getTime() });
       const duplicate = makeRow({ id: 'duplicate', date: DAY.getTime() });
@@ -228,7 +209,6 @@ describe('FastedDayRepository', () => {
       expect(collection.prepareCreate).not.toHaveBeenCalled();
     });
 
-    // Soft-delete-then-re-mark: one row per day, revived rather than duplicated.
     it('revives a soft-deleted row instead of inserting a second row for the same day', async () => {
       const previouslyUnmarked = makeRow({
         id: 'revived',
@@ -248,9 +228,6 @@ describe('FastedDayRepository', () => {
       expect(database.batch).toHaveBeenCalledWith({ kind: 'update', id: 'revived' });
     });
 
-    // AGENTS.md read-then-write rule: the "does a row already exist for this day?" read
-    // must happen inside the same database.write() as the insert, or two concurrent marks
-    // both observe an empty day and each insert a row.
     it('reads the existing rows INSIDE the write block (TOCTOU guard)', async () => {
       setRows();
       let fetchedDuringWrite = false;
@@ -360,8 +337,6 @@ describe('FastedDayRepository', () => {
       );
     });
 
-    // Two flags on the same calendar day must not inflate `effectiveDayCount`, which is a
-    // denominator for every historical macro average.
     it('collapses several rows on one calendar day into a single day key', async () => {
       setRows(
         makeRow({ id: 'morning', date: Date.UTC(2026, 0, 15, 8, 0), timezone: '+00:00' }),
@@ -388,8 +363,6 @@ describe('FastedDayRepository', () => {
   });
 
   describe('getAllFastedDayKeys', () => {
-    // Streak paths cannot be windowed: a back-dated flag can extend a streak arbitrarily
-    // far, so this read must carry no date bounds at all.
     it('reads unbounded, filtering only soft-deleted rows', async () => {
       setRows(makeRow({ date: Date.UTC(2020, 5, 1, 12, 0), timezone: '+00:00' }));
 

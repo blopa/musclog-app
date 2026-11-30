@@ -10,7 +10,6 @@ export default class UserMetricsNote extends Model {
   @field('updated_at') declare updatedAt: number;
   @field('deleted_at') deletedAt?: number;
 
-  // Relation to the parent UserMetric
   @relation('user_metrics', 'user_metric_id') declare userMetric: any;
 
   @writer

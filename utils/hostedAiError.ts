@@ -1,10 +1,3 @@
-/**
- * Musclog Iron (hosted) failures: one error class, one kind per thing the person can act on, and
- * the one function that reads a Worker answer. Relative imports only, so `aiErrors.ts` can read the
- * kind without a cycle and the Worker's tests could load it.
- *
- * Messages are fixed: the Worker's own text never reaches the user.
- */
 import { setHostedSignal } from './premium/hostedSignal';
 import type { PremiumActionFailure } from './premium/premiumState';
 import {
@@ -28,20 +21,12 @@ export type HostedErrorKind =
 type HostedSignal = Parameters<typeof setHostedSignal>[0];
 
 interface HostedKindSpec {
-  /** Fixed English message on the error; the Worker's own text never reaches the user. */
   message: string;
-  /** What the Premium screens are told (`premium/hostedSignal.ts`), or `null` for none. */
   signal: HostedSignal | null;
-  /** The translation key `describeAiError` shows. Literal, so `check-translations` sees it. */
   i18nKey: string;
-  /** Whether `withLlmRetry` may repeat the request with the same idempotency key by default. */
   retryable: boolean;
 }
 
-/**
- * The one description of every hosted kind: its message, the signal it sends, its copy key and
- * whether it is retryable by default. `Record` makes a new kind fail the build until it is here.
- */
 export const HOSTED_KINDS: Record<HostedErrorKind, HostedKindSpec> = {
   budget: {
     message: 'Musclog Iron: the monthly allowance is used up',
@@ -101,7 +86,6 @@ export const HOSTED_KINDS: Record<HostedErrorKind, HostedKindSpec> = {
 
 export class HostedAiError extends Error {
   readonly hostedKind: HostedErrorKind;
-  /** Only the statuses `withLlmRetry` may repeat with the same idempotency key. */
   readonly retryable: boolean;
   readonly resetsAt?: string;
   readonly retryAfterSeconds?: number;
@@ -119,17 +103,14 @@ export class HostedAiError extends Error {
   }
 }
 
-/** The hosted failure kind of a thrown error, or `null` for anything else. */
 export function hostedErrorKindOf(error: unknown): HostedErrorKind | null {
   return error instanceof HostedAiError ? error.hostedKind : null;
 }
 
-/** A hosted failure `withLlmRetry` may repeat, with the same idempotency key. */
 export function isRetryableHostedError(error: unknown): boolean {
   return error instanceof HostedAiError && error.retryable;
 }
 
-/** Maps a failed session-token grant (from `AiService`) to the hosted error, without any request. */
 export function hostedGrantError(failure: PremiumActionFailure): HostedAiError {
   if (failure === 'unknown_device') {
     return new HostedAiError('removed');
@@ -167,13 +148,8 @@ export function readWorkerBody(failure: SdkFailure): WorkerError {
   };
 }
 
-/** Whether a Worker code equals one the app reacts to; a misspelt literal is a type error. */
 const is = (code: string, expected: WorkerErrorCode): boolean => code === expected;
 
-/**
- * Maps an SDK failure from the Musclog Worker to a hosted error, or `null` when it is not one the
- * Worker produces.
- */
 export function toHostedAiError(error: unknown): HostedAiError | null {
   if (error instanceof HostedAiError) {
     return error;
@@ -223,7 +199,6 @@ export function toHostedAiError(error: unknown): HostedAiError | null {
   }
 }
 
-/** Reports a hosted failure to the Premium screens (see `premium/hostedSignal.ts`). */
 export function noteHostedError(error: HostedAiError): void {
   setHostedSignal(HOSTED_KINDS[error.hostedKind].signal);
 }

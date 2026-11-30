@@ -20,25 +20,12 @@ const SETTINGS_COLUMNS = ['weight_unit', 'note', 'rep_ceiling', 'updated_at'];
 export interface ExerciseSettingsView {
   weightUnit: WeightUnitOverride | undefined;
   note: string | undefined;
-  /**
-   * The reps the user picked for an unloaded bodyweight exercise to climb to, or `undefined` when
-   * they have not picked one — the default depends on the movement (`defaultRepCeilingFor`), which
-   * this hook does not know.
-   */
   repCeiling: BodyweightRepCeiling | undefined;
 }
 
 export interface UseExerciseUserSettingsResult {
-  /** The settings of one exercise, or none. */
   get: (exerciseId: string | undefined) => ExerciseSettingsView;
-  /** Every pinned weight unit by exercise id. */
   weightUnitByExerciseId: ReadonlyMap<string, WeightUnitOverride>;
-  /**
-   * The unit system an exercise's weights are shown and entered in: its own override, else the
-   * active gym's, else the account's. The ONE way a screen resolves it — the gym and the account
-   * are read here, so no screen can forget one of them (`undefined` gives the gym/account unit).
-   * `ExerciseUserSettingsService.getWeightUnitsResolver` is the service-side twin.
-   */
   unitsFor: (exerciseId: string | undefined) => Units;
   isLoading: boolean;
 }
@@ -49,11 +36,6 @@ const NO_SETTINGS: ExerciseSettingsView = {
   repCeiling: undefined,
 };
 
-/**
- * Per-exercise preferences, observed. The table is tiny (one row per exercise the user has
- * customised), so one subscription for all of them serves every screen — a row is updated in
- * place, which is why this uses `observeWithColumns` rather than `observe`.
- */
 export function useExerciseUserSettings(): UseExerciseUserSettingsResult {
   const { units: accountUnits } = useSettings();
   const { gym } = useActiveGym();

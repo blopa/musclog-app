@@ -12,19 +12,13 @@ import { getWeightUnitI18nKey } from '@/utils/units';
 import { macroMassInUnits, massFractionDigits } from '@/utils/yearInReview/foodFigures';
 import type { YearShareFields } from '@/utils/yearInReview/shareFields';
 
-/** Fixed logical size, so the captured PNG has the same proportions on every device. */
 export const YEAR_SHARE_CARD_WIDTH = 330;
-/**
- * 9:16, a story's shape. Seven figures fill four rows, and the third row's right-hand figure has to
- * clear Loggy's raised arm: at 500 the protein (and, before it, the weight) label sat behind him.
- */
 export const YEAR_SHARE_CARD_HEIGHT = 587;
 
 const PADDING = 20;
 const POSE_HEIGHT = 210;
 const YEAR_SIZE = 96;
 const STAT_SIZE = 36;
-/** Two figures a row, in the width left inside the padding. */
 const STAT_COLUMN = (YEAR_SHARE_CARD_WIDTH - PADDING * 2 - 16) / 2;
 
 const ground = POSTER_GROUNDS.yellow;
@@ -60,12 +54,6 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
-/**
- * The image that gets shared, a poster in the story's colours. It draws exactly what
- * `selectShareFields` hands it: a field the user did not choose is null and is not rendered, so no
- * weight or food figure can appear by accident. Type does not follow the device's font scale,
- * because the image has a fixed size and is read on someone else's screen.
- */
 export function YearShareCard({ captureRef, fields, units }: Props) {
   const { t } = useTranslation();
   const showLoggy = useLoggyVisible();

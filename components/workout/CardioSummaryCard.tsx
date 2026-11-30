@@ -7,16 +7,10 @@ import type { CardioActivity } from '@/utils/cardioEnergy';
 
 type CardioSummaryCardProps = {
   activity: CardioActivity;
-  /** Already formatted, with its unit ("5.2 km"). */
   distance: string;
-  /** Already formatted ("5:30 /km"), or null when the session has no pace. */
   pace: string | null;
 };
 
-/**
- * What a logged walk or run is about. It has no sets, so the exercise list is empty and this card
- * is where its distance and pace live — the detail view must not read as a workout with nothing in it.
- */
 export function CardioSummaryCard({ activity, distance, pace }: CardioSummaryCardProps) {
   const theme = useTheme();
   const { t } = useTranslation();

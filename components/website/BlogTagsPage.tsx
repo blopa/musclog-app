@@ -15,12 +15,6 @@ import { WebsiteSeo } from './WebsiteSeo';
  */
 const TAG_SIZE_CLASSES = ['text-sm', 'text-lg', 'text-2xl', 'text-4xl', 'text-5xl'] as const;
 
-/**
- * `/blog/tag`: every tag of the blog as a cloud, the more articles carry a tag the bigger it is.
- * The set comes from the posts' own frontmatter (`loadBlogTagSummaries`), so a new tag appears here
- * as soon as a post uses it. The article count is in the markup (and the tooltip) as well as the
- * size, so the ranking is never conveyed by size alone.
- */
 export function BlogTagsPage({ tags }: { tags: BlogTagSummary[] }) {
   const { t } = useTranslation(undefined, { keyPrefix: 'website.blog' });
   const href = useWebsiteHref();

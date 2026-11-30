@@ -99,7 +99,6 @@ export function TrainingConsistencyChart({
           </Text>
         </View>
       ) : null}
-      {/* Header */}
       <View className="mb-6 flex-row items-center justify-between" style={{ marginBottom: 24 }}>
         <View>
           {title != null ? (
@@ -147,7 +146,6 @@ export function TrainingConsistencyChart({
         ) : null}
       </View>
 
-      {/* Grid: explicit height per cell so it renders on web */}
       <View
         style={{
           height: gridHeight,
@@ -202,7 +200,6 @@ export function TrainingConsistencyChart({
         ))}
       </View>
 
-      {/* Legend */}
       <View
         className="mt-4 flex-row items-center justify-between"
         style={{

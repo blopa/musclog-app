@@ -1,9 +1,3 @@
-// The supporter purchases against the store, through RevenueCat. Native only (web stub beside it).
-// Nothing here runs at module scope, and nothing runs at boot unless a purchase is still pending.
-//
-// It shares the device's key-derived RevenueCat id with Musclog Iron and must not disturb Iron: it
-// never writes Iron's state, never resets the device key, and restores only when asked to (RevenueCat
-// moves a restored or newly bought subscription to this id).
 import type { SupporterProductId } from '@/constants/supporter';
 import { getOrCreateDeviceKey, loadDeviceKeyInfo } from '@/services/premium/deviceKeyStore';
 import {
@@ -41,7 +35,6 @@ export type SupporterResult = { ok: true } | { ok: false; failure: SupporterFail
 export type SupporterOffersResult =
   { ok: true; offers: SupporterOffer[] } | { ok: false; failure: SupporterFailure };
 
-/** Reports a fault (and nothing else) and hands the failure back. Never throws. */
 function failed(
   stage: SupporterStage,
   failure: SupporterFailure,
@@ -57,9 +50,7 @@ function failed(
         fingerprint: report.fingerprint,
       }).catch(() => {});
     }
-  } catch {
-    // Reporting must never change what the person sees.
-  }
+  } catch {}
 
   return { ok: false, failure };
 }
@@ -86,7 +77,6 @@ function storeFailure(stage: SupporterStage, e: unknown) {
   return failed(stage, failureOf(e, code), code);
 }
 
-/** Points RevenueCat at this device's id, making the key on first use. */
 async function connect(stage: SupporterStage): Promise<SupporterResult> {
   if (!revenueCatApiKey()) {
     return failed(stage, 'not_available');
@@ -97,7 +87,6 @@ async function connect(stage: SupporterStage): Promise<SupporterResult> {
   try {
     ({ rcId } = await getOrCreateDeviceKey());
   } catch {
-    // A damaged key is shown, never replaced: a new key would orphan a Musclog Iron enrollment.
     return failed(stage, 'device_key');
   }
 
@@ -110,10 +99,6 @@ async function connect(stage: SupporterStage): Promise<SupporterResult> {
   return { ok: true };
 }
 
-/**
- * What the supporter screen needs on opening. It records any support the store already shows for
- * this id (an iPhone reinstall usually keeps the id) and, where buying is offered, reads the prices.
- */
 export async function loadSupporterOffers({
   selling,
 }: {
@@ -125,7 +110,6 @@ export async function loadSupporterOffers({
     return connected;
   }
 
-  // Best effort and beside the prices: its failure must not hide them.
   const noted = getFreshCustomerInfo()
     .then(noteCustomerInfo)
     .catch(() => false);
@@ -145,7 +129,6 @@ export async function loadSupporterOffers({
   }
 }
 
-/** Store-verified restore, only ever on a tap. */
 export async function restoreSupporter(): Promise<SupporterResult> {
   const connected = await connect('restore');
 
@@ -172,7 +155,6 @@ export async function purchaseSupporter(productId: SupporterProductId): Promise<
   }
 
   try {
-    // Marked before the store sheet: if the app dies during it, the next start checks the result.
     const bought = await buySupporterProduct(productId, () =>
       startPendingPurchase(productId, Date.now())
     );
@@ -184,7 +166,6 @@ export async function purchaseSupporter(productId: SupporterProductId): Promise<
     await noteCustomerInfo(bought.customerInfo);
 
     if (!isSupporterInfo(bought.customerInfo)) {
-      // Charged but not shown as a supporter: left pending, so it is checked again.
       return failed('purchase', 'failed', 'no_entitlement');
     }
 
@@ -208,12 +189,10 @@ export async function purchaseSupporter(productId: SupporterProductId): Promise<
       await clearPendingPurchase();
     }
 
-    // After a dropped connection or an unknown error the result is unknown: it stays pending.
     return failed('purchase', failure, code);
   }
 }
 
-/** Looks again at a purchase that had no result. Does nothing (no SDK) when none is pending. */
 export async function checkPendingSupporter(): Promise<void> {
   const { pending } = await loadSupporterRecord();
 
@@ -232,7 +211,6 @@ export async function checkPendingSupporter(): Promise<void> {
   }
 
   try {
-    // Never makes a key: with none, nothing was bought under this install.
     const key = await loadDeviceKeyInfo();
 
     if (!key) {

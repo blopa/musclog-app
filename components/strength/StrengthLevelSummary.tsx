@@ -18,7 +18,6 @@ import { getWeightUnitI18nKey } from '@/utils/units';
 
 export const OPENPOWERLIFTING_URL = 'https://www.openpowerlifting.org';
 
-/** Whole keys, so the translation scanner sees every label. */
 const LEVEL_LABEL_KEYS: Record<
   StrengthLevel,
   | 'strengthLevels.levels.beginner'
@@ -40,10 +39,6 @@ type StrengthLevelSummaryProps = {
   estimated1RmKg: number;
 };
 
-/**
- * A lift's level in words, a five-step scale, and where the lift stands against the next level.
- * The level is always spelled out, so the scale's fill is never the only signal.
- */
 export function StrengthLevelSummary({
   exerciseId,
   grade,
@@ -127,10 +122,6 @@ export function StrengthLevelSummary({
   );
 }
 
-/**
- * The attribution that goes wherever a level is shown. It opens on request: three lines of small
- * print under every level pushed the lifts themselves apart.
- */
 export function StrengthHowItWorks() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);

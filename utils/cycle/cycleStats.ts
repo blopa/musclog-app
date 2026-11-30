@@ -17,26 +17,17 @@ import type { CycleHistoryEntry, CycleVariability, PredictionConfidence } from '
 export const DEFAULT_CYCLE_LENGTH = 28;
 
 export interface PredictionWindow {
-  /** Days before `predictedLength` the window opens (zero or negative). */
   earlyDays: number;
-  /** Days after `predictedLength` the window closes (zero or positive). */
   lateDays: number;
 }
 
 export interface PredictionStats {
   usableCount: number;
   periodCount: number;
-  /** Plain median usable cycle length, or the configured fallback when none is usable yet. */
   medianLength: number;
-  /**
-   * The cycle length the prediction is centred on: a median that weights recent cycles more, so
-   * a lasting change is followed within a few cycles. Equals `medianLength` while cycles are steady.
-   */
   predictedLength: number;
-  /** Shortest and longest usable cycle. Shown to the user as facts, so never trimmed. */
   rangeLow: number;
   rangeHigh: number;
-  /** Shortest-to-longest spread behind `variability`, without one outlier (see constants). */
   spread: number;
   variability: CycleVariability;
   confidence: PredictionConfidence;
@@ -58,10 +49,6 @@ function lower(confidence: PredictionConfidence): PredictionConfidence {
   return CONFIDENCE_ORDER[Math.max(1, CONFIDENCE_ORDER.indexOf(confidence) - 1)];
 }
 
-/**
- * Median where each value counts by its weight. With equal weights it is exactly `median`,
- * including the average of the two middle values for an even count.
- */
 export function weightedMedian(values: number[], weights: number[]): number {
   const pairs = values.map((value, i) => ({ value, weight: weights[i] }));
   pairs.sort((a, b) => a.value - b.value);
@@ -82,14 +69,12 @@ export function weightedMedian(values: number[], weights: number[]): number {
   return pairs[pairs.length - 1].value;
 }
 
-/** Recency-weighted median of cycle lengths, oldest first; the newest cycle has weight 1. */
 export function recentWeightedLength(lengths: number[]): number {
   const weights = lengths.map((_, i) => 0.5 ** ((lengths.length - 1 - i) / RECENT_CYCLE_HALF_LIFE));
 
   return weightedMedian(lengths, weights);
 }
 
-/** Shortest-to-longest spread, leaving out the cycle farthest from the median once there are enough. */
 function robustSpread(lengths: number[]): number {
   if (lengths.length === 0) {
     return 0;
@@ -108,13 +93,6 @@ function robustSpread(lengths: number[]): number {
   return Math.max(...kept) - Math.min(...kept);
 }
 
-/**
- * The window around the predicted start: the shortest and longest recent cycles, widened by a
- * margin while there are few of them. The benchmark in `__tests__/predictionBenchmark.test.ts`
- * compared it with a window learned from the person's own past prediction errors (no narrower at
- * the same hit rate) and with one that leaves out an outlier (about 10% more starts missed).
- * This is not a probability interval.
- */
 function predictionWindow(
   predictedLength: number,
   rangeLow: number,
@@ -134,11 +112,6 @@ function predictionWindow(
   };
 }
 
-/**
- * Prediction inputs from a cycle history. Confidence depends on how many cycles were actually
- * usable AND how much they vary, not on how many periods were logged: four starts 70 days apart
- * are four logs but a poor basis for a date.
- */
 export function computePredictionStats(
   history: CycleHistoryEntry[],
   fallback: StatsFallback = {}

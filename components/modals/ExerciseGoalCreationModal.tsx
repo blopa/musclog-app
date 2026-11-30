@@ -156,7 +156,6 @@ export default function ExerciseGoalCreationModal({
     batchSize: 20,
   });
 
-  // Live projection preview
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
   const [exerciseDataPoints, setExerciseDataPoints] = useState<ProgressiveOverloadDataPoint[]>([]);
   const [current1RM, setCurrent1RM] = useState<number | null>(null);
@@ -224,8 +223,6 @@ export default function ExerciseGoalCreationModal({
             setTargetWeightDisplay(nextTargetDisplay);
           } else {
             setCurrent1RM(null);
-            // No history: suggest bodyWeight × loadMultiplier as a default target.
-            // This equals the novice→intermediate threshold used in the goal projection.
             const defaultTargetKg =
               Math.round((bw * (selectedExercise.loadMultiplier ?? 1.0)) / 2.5) * 2.5;
             setTargetWeightDisplay(
@@ -237,8 +234,6 @@ export default function ExerciseGoalCreationModal({
     }
   }, [selectedExercise, goalType, units]);
 
-  // Recalculate target date whenever the target weight changes,
-  // as long as the user hasn't manually overridden it.
   useEffect(() => {
     if (
       goalType !== '1rm' ||
@@ -646,7 +641,6 @@ export default function ExerciseGoalCreationModal({
 
   const renderSummaryStep = () => (
     <View style={{ gap: 16 }}>
-      {/* Hero */}
       <View
         style={{
           borderRadius: 24,
@@ -717,7 +711,6 @@ export default function ExerciseGoalCreationModal({
         </View>
       </View>
 
-      {/* Exercise Card */}
       <View
         style={{
           borderRadius: 20,
@@ -769,7 +762,6 @@ export default function ExerciseGoalCreationModal({
         </View>
       </View>
 
-      {/* Type + Target Row */}
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <View
           style={{
@@ -890,7 +882,6 @@ export default function ExerciseGoalCreationModal({
         </View>
       </View>
 
-      {/* Target Date */}
       <DatePickerInput
         label={t('exerciseGoals.creation.targetDateShort')}
         selectedDate={targetDate || addMonths(new Date(), 3)}
@@ -902,7 +893,6 @@ export default function ExerciseGoalCreationModal({
         dateDisplay="stacked"
       />
 
-      {/* Projection info (optional extra) */}
       {projection?.projectedWeeks ? (
         <View
           style={{

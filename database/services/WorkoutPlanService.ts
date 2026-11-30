@@ -69,30 +69,7 @@ function uniqueMembershipInputs(inputs: PlanMembershipInput[]): PlanMembershipIn
   });
 }
 
-/**
- * Plans and the workouts filed under them.
- *
- * Two rules are enforced here rather than left to callers, because a caller that forgets either one
- * leaves the database in a state the readers cannot describe:
- *
- *  1. **Plan fields and the plan's full membership are one write.** `savePlan` is the only way to
- *     change an existing plan. There is deliberately no `updatePlan` + `setPlanMemberships` pair:
- *     splitting them lets a cycle-type change commit while the weekday clearing it implies does
- *     not, and the plan editor edits both at once anyway.
- *  2. **A workout has exactly one calendar owner.** The moment a workout gains a plan membership,
- *     its standalone `schedules` rows are soft-deleted in the SAME batch — see
- *     {@link WorkoutPlanService.prepareStandaloneScheduleCleanup}. Leaving them behind is not
- *     cosmetic: `resolveWorkoutSchedules` ignores them while a membership exists, so they are
- *     invisible right up until the workout leaves the plan and its old schedule silently returns.
- */
 export class WorkoutPlanService {
-  /**
-   * Soft-deletes the standalone `schedules` of workouts that now belong to a plan.
-   *
-   * Called on every path that can create a membership. Passing a template that already had one
-   * costs nothing — it has no active schedules left to find — so callers pass their whole
-   * membership set rather than trying to work out which ones are new.
-   */
   private static async prepareStandaloneScheduleCleanup(
     templateIds: string[],
     now: number
@@ -114,10 +91,6 @@ export class WorkoutPlanService {
     );
   }
 
-  /**
-   * Returns UNSAVED prepared records — a caller inside a writer batches them itself, and
-   * WatermelonDB writers must not nest.
-   */
   static async prepareCreatePlan(
     data: CreateWorkoutPlanData,
     now = Date.now()
@@ -136,8 +109,6 @@ export class WorkoutPlanService {
 
     return {
       plan,
-      // A brand-new plan has no existing memberships, so the same diff that powers `savePlan`
-      // produces exactly the creates a bespoke loop used to.
       records: [
         plan,
         ...this.prepareMembershipChanges(plan.id, cycleType, [], memberships, now),
@@ -157,7 +128,6 @@ export class WorkoutPlanService {
     });
   }
 
-  /** The only way to change an existing plan: fields and full membership, in one batch. */
   static async savePlan(
     planId: string,
     patch: UpdateWorkoutPlanData,
@@ -216,10 +186,6 @@ export class WorkoutPlanService {
     await plan.markAsDeleted();
   }
 
-  /**
-   * The membership diff for one plan. Pure record preparation — `normalizeWeekDays` is what makes
-   * a switch to a rotating cycle drop every stored weekday, so no caller needs to do that itself.
-   */
   private static prepareMembershipChanges(
     planId: string,
     cycleType: WorkoutPlanCycleType,
@@ -290,20 +256,11 @@ export class WorkoutPlanService {
     });
   }
 
-  /**
-   * Active plan ids a template currently belongs to. Callers use this to decide calendar
-   * ownership: a template with at least one active membership takes its weekdays from that
-   * membership, so it must not also carry standalone `schedules` rows.
-   *
-   * Memberships whose plan no longer exists are excluded — that plan cannot schedule anything, so
-   * treating the workout as planned would strand it with no calendar owner at all.
-   */
   static async getActivePlanIdsForTemplate(templateId: string): Promise<string[]> {
     const memberships = await WorkoutPlanRepository.getMembershipsForTemplate(templateId).fetch();
     return this.filterLivePlanIds(memberships.map((membership) => membership.planId));
   }
 
-  /** The subset of `planIds` naming a plan that exists and is not deleted. */
   private static async filterLivePlanIds(planIds: string[]): Promise<string[]> {
     const unique = [...new Set(planIds.filter(Boolean))];
     if (unique.length === 0) {
@@ -318,15 +275,6 @@ export class WorkoutPlanService {
     return unique.filter((planId) => live.has(planId));
   }
 
-  /**
-   * Returns UNSAVED prepared records for the caller to `database.batch()` — it never opens a
-   * writer itself, because `saveTemplate` already owns one and WatermelonDB writers must not nest.
-   *
-   * `activePlanIds` is the membership set the template will have once `records` are committed,
-   * with plan ids that reference a deleted or missing plan already dropped — including ids that
-   * an EXISTING junction row points at, whose memberships are soft-deleted here rather than left
-   * to make the workout look planned to a plan that is gone.
-   */
   static async prepareSyncTemplateMemberships(
     templateId: string,
     planIds: string[],
@@ -334,8 +282,6 @@ export class WorkoutPlanService {
   ): Promise<{ activePlanIds: string[]; records: Model[] }> {
     const existing = await WorkoutPlanRepository.getMembershipsForTemplate(templateId).fetch();
     const desiredPlanIds = [...new Set(planIds.filter(Boolean))];
-    // One liveness query covering both halves of the diff: an id we are about to add and an id an
-    // existing row already points at are equally worthless if the plan behind them is gone.
     const livePlanIds = new Set(
       await this.filterLivePlanIds([
         ...desiredPlanIds,
@@ -381,22 +327,12 @@ export class WorkoutPlanService {
     }
 
     if (activePlanIds.length > 0) {
-      // The workout is planned, so the plan owns its calendar. See the class doc.
       records.push(...(await this.prepareStandaloneScheduleCleanup([templateId], now)));
     }
 
     return { activePlanIds, records };
   }
 
-  /**
-   * A plan and its memberships as a ONE-SHOT read, for the plan editor.
-   *
-   * Deliberately not the `useWorkoutPlans()` subscription the rest of the UI uses: a form is not a
-   * live view of the database. Seeding editable state from an observable means every unrelated
-   * membership emission re-seeds it, and the user's half-typed name, chosen icon and reordered
-   * workouts are replaced by whatever is on disk. Read it once when the editor opens; the editor's
-   * own Save is what puts it back.
-   */
   static async getPlanSnapshot(
     planId: string
   ): Promise<null | { plan: WorkoutPlan; memberships: WorkoutPlanTemplate[] }> {

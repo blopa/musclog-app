@@ -15,7 +15,6 @@ jest.mock('@/database/database-instance', () => ({
 
 const mockDatabase = database as jest.Mocked<typeof database>;
 
-/** Returns the row for every id the query was handed, so chunking is observable. */
 function wireCollection() {
   const fetch = jest.fn();
   const query = jest.fn((clause: any) => {

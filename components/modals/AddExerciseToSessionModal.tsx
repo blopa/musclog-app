@@ -157,7 +157,6 @@ export function AddExerciseToSessionModal({
     return grouped;
   }, [allExercises, restrictionKindById, theme, t]);
 
-  // Search is handled at the DB level via searchTerm in useExercises; here we only filter by muscle tab
   const filteredExercises = useMemo(
     () => exerciseOptions[activeMuscle],
     [exerciseOptions, activeMuscle]
@@ -195,9 +194,7 @@ export function AddExerciseToSessionModal({
           await WorkoutTemplateService.getSuggestedWeightAndRepsForExercise(selectedExerciseId);
         suggestedWeightKg = suggested.weightKg;
         suggestedReps = suggested.reps;
-      } catch {
-        // Use defaults (0, 0) if suggestion fails
-      }
+      } catch {}
 
       const log = await database.get<WorkoutLog>('workout_logs').find(workoutLogId);
       await log.addAdHocExerciseSets(selectedExerciseId, numberOfSets, {

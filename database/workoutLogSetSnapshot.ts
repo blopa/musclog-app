@@ -17,7 +17,6 @@ export type WorkoutLogSetSnapshot = {
   difficultyLevel?: number;
   setType: string;
   setOrder: number;
-  /** Raw JSON of a start adjustment; read it through `parseStartAdjustment`. */
   adjustmentJson?: string;
   prescriptionJson?: string;
   rirRecorded?: boolean;
@@ -50,7 +49,6 @@ function optionalNumberValue(
   return typeof model === 'number' ? model : undefined;
 }
 
-/** Canonical plain-data projection for workout-log set reads. */
 export function toWorkoutLogSetSnapshot(set: WorkoutLogSet): WorkoutLogSetSnapshot {
   const raw = rawRecord(set);
   const rawStatus = Object.prototype.hasOwnProperty.call(raw, 'completion_status')

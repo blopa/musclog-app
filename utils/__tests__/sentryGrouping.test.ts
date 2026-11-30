@@ -19,7 +19,6 @@ function loadBeforeSend(): BeforeSend {
   return beforeSend!;
 }
 
-/** What the SDK builds for `captureMessage`: the message plus a synthetic stack trace. */
 function messageEvent(message: string, fingerprint?: string[]): ErrorEvent {
   return {
     type: undefined,
@@ -32,8 +31,6 @@ function messageEvent(message: string, fingerprint?: string[]): ErrorEvent {
 describe('how Sentry groups our messages', () => {
   const beforeSend = loadBeforeSend();
 
-  // `captureMessage` in utils/sentry.ts sends after an await, so every message carries the same
-  // stack trace: without a grouping key Sentry files all of them as one issue.
   it('keeps the grouping key a caller set', () => {
     const sent = beforeSend(
       messageEvent('premium-purchase-purchase_failed', ['premium', 'purchase', 'purchase_failed'])

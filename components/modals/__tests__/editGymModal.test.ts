@@ -2,14 +2,6 @@
  * @jest-environment jsdom
  */
 
-/**
- * The gym editor's unit handling. The gym's `weight_unit` is a display OVERRIDE that outranks the
- * account setting, so it may only ever hold what the user explicitly picked: the first version
- * copied the account's unit onto every saved gym, which then kept showing the old unit after the
- * account was switched. The form also holds its weights in kilograms, so flipping the unit mockPicker
- * re-expresses a value instead of drifting it (20 kg → 44.09 lb → 19.999 kg).
- */
-
 import { act, render } from '@testing-library/react';
 import { createElement } from 'react';
 

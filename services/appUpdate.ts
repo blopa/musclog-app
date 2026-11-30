@@ -6,7 +6,6 @@ import { compareVersions, parseVersion } from '@/utils/whatsNew/version';
 const LATEST_RELEASE_URL = 'https://api.github.com/repos/blopa/musclog-app/releases/latest';
 const DISMISSED_VERSION_KEY = 'app_update_dismissed_version';
 
-/** Returns a newer, undismissed GitHub release, or null if there is none. */
 export async function checkAppUpdate(signal: AbortSignal): Promise<string | null> {
   const response = await fetch(LATEST_RELEASE_URL, { signal });
   if (!response.ok) {

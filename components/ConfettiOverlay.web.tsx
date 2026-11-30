@@ -5,9 +5,7 @@ import { LoggyCameo } from '@/components/LoggyCameo';
 import type { LoggyPoseName } from '@/components/LoggyPose';
 
 type Props = {
-  /** See `ConfettiOverlay.tsx`: the default, and off for a screen that already shows him. */
   withLoggy?: boolean;
-  /** See `ConfettiOverlay.tsx`. */
   pose?: LoggyPoseName;
 };
 
@@ -39,8 +37,6 @@ const ConfettiOverlay = ({ withLoggy = true, pose }: Props) => {
     return null;
   }
 
-  // Fixed to the viewport like the confetti canvas: this overlay mounts inside whichever screen
-  // fired it, and Loggy belongs at the bottom of the window, not of that screen's container.
   return (
     <div
       aria-hidden

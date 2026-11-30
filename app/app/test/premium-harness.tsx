@@ -1,15 +1,3 @@
-/**
- * Premium identity harness: a TEST TOOL for the RevenueCat identity matrix (G2/G9) and the
- * on-device crypto timing (G11) of plan docs/plans/musclog-premium.md (6.1, 11, 15). Not a feature.
- *
- * Entry is the deep link `com.werules.logger://app/test/premium-harness`; nothing links here.
- * The route is guarded by `app/app/test/_layout.tsx`: in a production build it is reachable only
- * with the flag `EXPO_PUBLIC_PREMIUM_HARNESS=1` (the `premium-harness` EAS profile). This screen
- * repeats that check at render time and touches no SDK or key when it fails.
- *
- * There is deliberately no RevenueCat logOut here: the matrix must observe what a stuck identity does.
- */
-
 import * as Clipboard from 'expo-clipboard';
 import * as Crypto from 'expo-crypto';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
@@ -81,10 +69,6 @@ function pause(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
-// ---------------------------------------------------------------------------------------------
-// Small presentational pieces
-// ---------------------------------------------------------------------------------------------
-
 function Section({ title, children }: { title: string; children: ReactNode }) {
   const theme = useTheme();
 
@@ -139,17 +123,12 @@ function Note({ text, warn }: { text: string; warn?: boolean }) {
   );
 }
 
-// ---------------------------------------------------------------------------------------------
-// State hooks
-// ---------------------------------------------------------------------------------------------
-
 type KeyState = {
   info: DeviceKeyInfo | null;
   loadError: string | null;
   reload: () => Promise<void>;
 };
 
-/** Reads the stored key on open. Never creates one. */
 function useStoredKey(): KeyState {
   const [info, setInfo] = useState<DeviceKeyInfo | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -193,7 +172,6 @@ type Runner = {
   clear: () => void;
 };
 
-/** One logged, serialized action at a time. Never throws to the UI. */
 function useActionRunner(currentRcId: string | null): Runner {
   const [log, setLog] = useState<HarnessLogEntry[]>([]);
   const [busy, setBusy] = useState(false);
@@ -244,10 +222,6 @@ function useActionRunner(currentRcId: string | null): Runner {
 
   return { log, busy, run, clear };
 }
-
-// ---------------------------------------------------------------------------------------------
-// Sections
-// ---------------------------------------------------------------------------------------------
 
 function BuildInfoSection({ hasKey }: { hasKey: boolean }) {
   return (
@@ -647,10 +621,6 @@ function LogSection({ runner }: { runner: Runner }) {
     </Section>
   );
 }
-
-// ---------------------------------------------------------------------------------------------
-// Screen
-// ---------------------------------------------------------------------------------------------
 
 function Harness() {
   const theme = useTheme();

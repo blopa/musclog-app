@@ -4,23 +4,15 @@ import path from 'path';
 import { compareSeverity, worstSeverity } from './analyze';
 import type { Finding, Severity, Viewport } from './types';
 
-/** Where a run writes its shards, screenshots and the merged report. Gitignored. */
 export const REPORT_DIR = path.resolve(process.cwd(), 'layout-audit-report');
 export const SHARD_DIR = path.join(REPORT_DIR, 'shards');
 export const SCREENSHOT_DIR = path.join(REPORT_DIR, 'screens');
-/** Findings the team has looked at and accepted, so a strict run only fails on new ones. */
 export const BASELINE_PATH = path.resolve(process.cwd(), 'tests', 'layoutAudit', 'baseline.json');
 
 export type Surface = 'screen' | 'modal';
-/** Where `report.html` files an entry: the three tests of the audit. */
-/**
- * `flows` holds what is reached by tapping through a state a URL cannot carry (a live workout, the
- * What's new tour, a Weekly Review being decided, a comeback being set up), one entry per step.
- */
 export type ReportGroup = 'screens' | 'onboarding' | 'modals' | 'flows';
 export type EntryStatus = 'audited' | 'redirected' | 'skipped' | 'failed';
 
-/** One audited page or modal under one profile and locale. */
 export interface ShardEntry {
   platform: 'web' | 'android';
   profile: string;
@@ -32,18 +24,14 @@ export interface ShardEntry {
   name: string;
   url: string;
   status: EntryStatus;
-  /** Why it was not audited (a redirect target, a missing prerequisite, an error). */
   note?: string;
-  /** `top` is the first screenful, `end` after scrolling the main scroller to its end. */
   pass: 'top' | 'end';
   findings: Finding[];
-  /** Path relative to the report directory. */
   screenshot?: string;
 }
 
 export interface Baseline {
   version: 1;
-  /** Fingerprint → why it is accepted. */
   accepted: Record<string, string>;
 }
 
@@ -72,9 +60,7 @@ export interface ScreenSummary {
   errors: number;
   warnings: number;
   infos: number;
-  /** Profiles that produced at least one error or warning for this screen. */
   profilesAffected: string[];
-  /** Audit attempts for the screen, by status. */
   statuses: Record<EntryStatus, number>;
   notes: string[];
 }
@@ -90,10 +76,6 @@ export interface Report {
 
 const MAX_LABEL = 40;
 
-/**
- * Stable across viewports so one defect seen on five profiles is one finding: the kind, the
- * screen and the labels involved, never a coordinate or a profile.
- */
 export function fingerprint(finding: Finding, surface: Surface, name: string): string {
   const labels = finding.labels
     .map((label) => label.toLowerCase().replace(/\s+/g, ' ').trim().slice(0, MAX_LABEL))
@@ -102,7 +84,6 @@ export function fingerprint(finding: Finding, surface: Surface, name: string): s
   return [finding.kind, scope.surface, scope.name, ...labels].join('|');
 }
 
-/** A finding on this many different screens is a component they share, not a defect of each. */
 export const SHARED_CHROME_MIN_SCREENS = 3;
 
 function sharedKey(finding: Finding): string {
@@ -112,12 +93,6 @@ function sharedKey(finding: Finding): string {
   return [finding.kind, ...labels].join('|');
 }
 
-/**
- * Flags the findings that belong to chrome the screens share. The bottom bar is not always
- * `position: fixed`, so besides what the page reports as fixed, a finding with the same kind and
- * labels on `SHARED_CHROME_MIN_SCREENS` or more different screens counts: it is one component.
- * Modals are left alone, and the result is the same whichever order the entries arrive in.
- */
 export function markSharedChrome(entries: ShardEntry[]): ShardEntry[] {
   const screensByKey = new Map<string, Set<string>>();
   for (const entry of entries) {
@@ -148,7 +123,6 @@ export function markSharedChrome(entries: ShardEntry[]): ShardEntry[] {
   });
 }
 
-/** Where a finding is filed in the report: its screen, or the chrome every screen shares. */
 export const CHROME_SCOPE_NAME = 'app chrome (on every screen)';
 
 export function findingScope(
@@ -156,7 +130,6 @@ export function findingScope(
   surface: Surface,
   name: string
 ): { surface: Surface; name: string } {
-  // A modal is itself a fixed layer, so everything in it would read as chrome; only screens share one.
   return finding.chrome === true && surface === 'screen'
     ? { surface: 'screen', name: CHROME_SCOPE_NAME }
     : { surface, name };
@@ -172,9 +145,7 @@ export function readBaseline(baselinePath = BASELINE_PATH): Baseline {
     if (parsed.version === 1 && parsed.accepted && typeof parsed.accepted === 'object') {
       return { version: 1, accepted: parsed.accepted };
     }
-  } catch {
-    // A missing or unreadable baseline accepts nothing.
-  }
+  } catch {}
 
   return emptyBaseline();
 }
@@ -313,12 +284,10 @@ export function aggregate(
   };
 }
 
-/** Error-level findings the baseline has not accepted: what a strict run fails on. */
 export function newErrors(report: Report): GroupedFinding[] {
   return report.groups.filter((group) => group.severity === 'error' && !group.accepted);
 }
 
-/** A baseline accepting every current error and warning (`MUSCLOG_LAYOUT_UPDATE_BASELINE=1`). */
 export function baselineFrom(report: Report, previous: Baseline = emptyBaseline()): Baseline {
   const accepted: Record<string, string> = {};
   for (const group of report.groups) {

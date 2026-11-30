@@ -25,12 +25,6 @@ import {
   weightUnitOverrideFor,
 } from '@/utils/unitConversion';
 
-/**
- * Every `UserMetricType` in `database/models/UserMetric.ts`. Kept here so that the
- * partition asserted below (weight / length / passthrough) is checked against the
- * *complete* set — a newly added metric type that needs conversion must be classified,
- * and one that does not must stay a passthrough.
- */
 const ALL_METRIC_TYPES = [
   'weight',
   'body_fat',
@@ -77,8 +71,6 @@ const LENGTH_TYPES = [
 
 const BOTH_UNITS: Units[] = ['metric', 'imperial'];
 
-// Exact conversion factors (NIST): assertions below are derived from these rather than
-// from whatever `convert` happens to return, so a bad factor would be caught.
 const LB_PER_KG = 2.2046226218487757;
 const CM_PER_IN = 2.54;
 const G_PER_OZ = 28.349523125;
@@ -125,7 +117,6 @@ describe('unitConversion', () => {
     });
 
     it('converts entered lb back to kg in imperial', () => {
-      // The example in AGENTS.md: 180 lb entered by an imperial user stores as ~81.6 kg.
       expect(displayToKg(180, 'imperial')).toBeCloseTo(81.6466, 4);
       expect(displayToKg(LB_PER_KG, 'imperial')).toBeCloseTo(1, 10);
     });
@@ -217,8 +208,6 @@ describe('unitConversion', () => {
     });
 
     it('leaves unitless / already-universal types untouched even in imperial', () => {
-      // %, kcal, mood, steps and BMI/FFMI have no imperial equivalent — converting them
-      // would silently corrupt stored values.
       const passthrough = ALL_METRIC_TYPES.filter(
         (t) => !isWeightMetricType(t) && !isLengthMetricType(t)
       );
@@ -243,8 +232,6 @@ describe('unitConversion', () => {
     });
 
     it('ignores a stale stored unit for convertible types (units setting wins)', () => {
-      // A legacy row may carry unit 'lbs' while holding kg; the label must follow the
-      // user's current setting, never the stored string.
       expect(metricDisplayUnit('weight', 'metric', 'lbs')).toBe('kg');
       expect(metricDisplayUnit('height', 'imperial', 'cm')).toBe('in');
     });
@@ -275,7 +262,6 @@ describe('unitConversion', () => {
     });
 
     it("only normalises the exact 'lbs' spelling (not 'lb')", () => {
-      // Guards against double-converting rows that already use the canonical 'lb'.
       expect(storedWeightToKg(180, 'lb')).toBe(180);
     });
 
@@ -344,7 +330,6 @@ describe('unitConversion', () => {
         [{ key: 'weight', type: 'weight' }],
         'imperial'
       );
-      // AGENTS.md example: 75 kg shows as ~165.3 lb.
       expect(shown.weight).toBeCloseTo(165.3, 1);
     });
   });
@@ -373,7 +358,6 @@ describe('resolveWeightUnits', () => {
     expect(resolveWeightUnits({ account: 'imperial', gym: null, exercise: undefined })).toBe(
       'imperial'
     );
-    // A junk exercise value must not hide a valid gym one.
     expect(resolveWeightUnits({ account: 'metric', gym: 'lbs', exercise: 'oops' })).toBe(
       'imperial'
     );
@@ -410,9 +394,7 @@ describe('distance and pace', () => {
   });
 
   it('computes pace per kilometre or per mile', () => {
-    // 5 km in 25 min = 5:00 per km.
     expect(paceSecondsPerDisplayUnit(5000, 1500, 'metric')).toBeCloseTo(300, 6);
-    // The same run is about 8:03 per mile.
     expect(paceSecondsPerDisplayUnit(5000, 1500, 'imperial')).toBeCloseTo(482.8, 0);
   });
 

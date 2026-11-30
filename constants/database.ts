@@ -2,8 +2,6 @@ export const DEFAULT_BATCH_SIZE = 5;
 
 export const CURRENT_DATABASE_VERSION = 38;
 
-// Build-time toggle for the nutrition-log loss detection/telemetry in dbDurability.ts.
-// Flip per build to enable/disable the baseline writes and Sentry loss reports.
 export const ENABLE_DB_LOSS_DETECTION = true;
 
 export const SEEDING_COMPLETE_KEY = 'seeding_complete';
@@ -78,8 +76,4 @@ export const REPAIR_DESCRIPTORS = {
   },
 } satisfies Record<string, TableGroupDescriptor>;
 
-/**
- * AsyncStorage note that this install has had an encryption key, so a later "no key" is seen as
- * the fault it is. Device-local: never part of a backup.
- */
 export const ENCRYPTION_KEY_SEEN = 'encryption_key_seen';

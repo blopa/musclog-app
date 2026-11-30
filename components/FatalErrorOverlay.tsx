@@ -7,16 +7,6 @@ import { Button } from '@/components/theme/Button';
 import { useTheme } from '@/hooks/useTheme';
 import { clearFatalError, getFatalError, subscribeFatalError } from '@/utils/fatalErrorStore';
 
-/**
- * What a release build shows after an uncaught JS error, instead of closing (see
- * `utils/fatalErrorStore.ts`). The error has already gone to Sentry by the time it is shown, when
- * crash reports are on. Restarting is the only way on: whatever was running when it threw may have
- * stopped half way, so the app is not trusted to carry on.
- *
- * Drawn at the app's root AND inside `components/theme/Modal`, like `AppLockOverlay`: a native
- * modal is its own window, and an error while one was open would otherwise show behind it. Kept
- * light for that reason; the reload code is required on press only.
- */
 export function FatalErrorOverlay() {
   const fatal = useSyncExternalStore(subscribeFatalError, getFatalError, getFatalError);
 
@@ -29,7 +19,6 @@ export function FatalErrorOverlay() {
 
 function restartAfterFatalError(): void {
   clearFatalError();
-  // Inline require keeps expo-router and expo-updates out of every modal's import graph.
   const { reloadApp } = require('@/utils/app') as typeof import('@/utils/app');
 
   void reloadApp();
@@ -56,7 +45,6 @@ function FatalErrorScreen() {
         label={t('errors.reload')}
         onPress={restartAfterFatalError}
         variant="accent"
-        // Button defaults to alignSelf: 'flex-start', which beats the parent's items-center.
         style={{ alignSelf: 'center' }}
       />
     </View>

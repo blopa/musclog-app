@@ -1,6 +1,5 @@
 import { addColumns } from '@nozbe/watermelondb/Schema/migrations';
 
-/** Where an imported workout came from, so a repeated import adds nothing and one can be undone. */
 const migrationV38 = {
   toVersion: 38,
   steps: [

@@ -9,14 +9,9 @@ type MealTypeButtonProps = {
   label: string;
   onPress: () => void;
   span?: number;
-  /**
-   * Share of the row this tile takes (a `flex` weight). The tile is a direct child of its row, so
-   * the row's `alignItems: stretch` makes every tile in it as tall as the tallest one.
-   */
   flex?: number;
 };
 
-/** A meal-type tile: one neutral icon, accent on press. Meals are not color-coded. */
 export function MealTypeButton({
   icon: Icon,
   label,

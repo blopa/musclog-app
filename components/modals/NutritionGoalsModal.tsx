@@ -43,7 +43,6 @@ function buildNutritionGoalsFromInitialValues(
   };
 }
 
-// Re-export for convenience
 export type { NutritionGoals, NutritionGoalsInitialValues };
 
 export function NutritionGoalsModal({
@@ -94,7 +93,6 @@ export function NutritionGoalsModal({
     }
 
     setIsSaving(true);
-    // Small delay to allow React to render the loading state before heavy save work starts.
     await new Promise<void>((resolve) => setTimeout(resolve, 1));
 
     try {

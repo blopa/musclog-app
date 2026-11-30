@@ -14,13 +14,9 @@ export type RecentLoggedDay = {
 };
 
 type UseCopyDaySourceParams = {
-  /** Only query while the modal is open. */
   enabled: boolean;
-  /** The day being copied *into* — excluded from its own candidate list. */
   targetDate: Date;
-  /** Chosen source day, or null before the user picks one. */
   sourceDate: Date | null;
-  /** Limit both the candidate days and the preview to one meal of the source day. */
   mealType?: MealType;
 };
 
@@ -29,21 +25,12 @@ type UseCopyDaySourceResult = {
   isLoadingRecentDays: boolean;
   sections: CopyDaySection[];
   isLoadingPreview: boolean;
-  /** True once a source day has loaded and turned out to have no logs. */
   isSourceEmpty: boolean;
 };
 
 const RECENT_DAY_LIMIT = 14;
 const RECENT_DAY_LOOKBACK_DAYS = 60;
 
-/**
- * Loads the two reads the copy-day modal needs: the candidate source days, and the
- * preview for whichever day the user picked.
- *
- * Deliberately not `useNutritionLogs` — that hook's WatermelonDB observer is scoped
- * to the *viewed* day, whereas the source day is a one-off read that should not
- * re-render the diary or hold a subscription open.
- */
 export function useCopyDaySource({
   enabled,
   targetDate,
@@ -130,16 +117,12 @@ export function useCopyDaySource({
           mealType === undefined
             ? await NutritionService.getNutritionLogsForDate(dayToLoad)
             : await NutritionService.getNutritionLogsForMeal(dayToLoad, mealType);
-        // Same relation resolution the diary does, so labels and calories match what
-        // the user saw on that day.
         const resolved = await Promise.all(
           logs.map(async (log) => {
             let food: Food | null = null;
             try {
               food = await log.food;
-            } catch {
-              // Food may be deleted; the snapshot still carries name and nutrients.
-            }
+            } catch {}
 
             const [nutrients, gramWeight, displayName] = await Promise.all([
               log.getNutrients(),
@@ -172,8 +155,6 @@ export function useCopyDaySource({
     return () => {
       cancelled = true;
     };
-    // `sourceDayKey` (not the Date identity) is the real dependency — a new Date object
-    // for the same calendar day must not retrigger the read.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, sourceDayKey, mealType]);
 

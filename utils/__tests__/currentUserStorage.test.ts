@@ -45,7 +45,6 @@ describe('currentUserStorage', () => {
     await expect(getCurrentUserSyncId()).resolves.toBeNull();
   });
 
-  // A read failure must never crash a caller resolving "who am I" — it degrades to "no user".
   it('swallows a read failure and resolves null', async () => {
     (AsyncStorage.getItem as jest.Mock).mockRejectedValueOnce(new Error('storage offline'));
 
@@ -53,8 +52,6 @@ describe('currentUserStorage', () => {
     expect(consoleErrorSpy).toHaveBeenCalled();
   });
 
-  // Writes, by contrast, must surface: silently dropping the sync id would leave the app
-  // resolving the wrong (or no) current user.
   it('rethrows when persisting fails', async () => {
     (AsyncStorage.setItem as jest.Mock).mockRejectedValueOnce(new Error('disk full'));
 

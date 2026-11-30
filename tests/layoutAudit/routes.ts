@@ -1,34 +1,16 @@
-/**
- * Every route under `app/app/` the layout audit knows about, and every button of the
- * `/app/test/modals` fixture. `routes.test.ts` fails when a screen or a fixture button exists
- * that is listed in neither place, so coverage cannot rot silently.
- */
-
 import { MODAL_BUTTON_TEXTS } from '@/tests/helpers/modalFixture';
 
 export interface AuditRoute {
-  /** The report name. */
   name: string;
-  /** Path under `/app`, with an optional query string. */
   path: string;
-  /** The route file it stands for, relative to `app/app/` and without the extension. */
   file: string;
-  /** Needs a signed-off onboarding (demo data) before it shows what a user sees. */
   area: 'main' | 'onboarding';
-  /**
-   * A sheet the route opens by itself the first time (a one-time welcome). It would otherwise sit
-   * over every capture, hiding the screen and flagging everything under it as occluded, so the
-   * audit measures the sheet alone, dismisses it through its button, then measures the screen.
-   */
   introSheet?: {
-    /** The `testID` of a view inside the sheet. */
     testId: string;
-    /** Where the dismiss button's translated label lives: a `lang/locales/<locale>/<file>.json` key path. */
     dismiss: { file: string; keyPath: string[] };
   };
 }
 
-/** A route file that is deliberately not audited, with the reason. */
 export interface UnauditedRoute {
   file: string;
   reason: string;
@@ -64,10 +46,6 @@ export const MAIN_ROUTES: AuditRoute[] = [
   { name: 'workouts', path: '/workout/workouts', file: 'workout/workouts', area: 'main' },
 ];
 
-/**
- * Onboarding is audited in a context that has not finished it. Several screens read a draft the
- * earlier steps write and may redirect without one; the report records where each one landed.
- */
 export const ONBOARDING_ROUTES: AuditRoute[] = [
   { name: 'landing', path: '/onboarding/landing', file: 'onboarding/landing' },
   { name: 'quick-goals', path: '/onboarding/quick-goals', file: 'onboarding/quick-goals' },
@@ -144,16 +122,8 @@ export const ONBOARDING_ROUTES: AuditRoute[] = [
   { name: 'ai-review', path: '/onboarding/ai-review', file: 'onboarding/ai-review' },
 ].map((route) => ({ ...route, area: 'onboarding' as const }));
 
-/**
- * A state no URL can carry, reached by tapping through the app (see `tests/layoutAudit/flows/`).
- * Each flow runs in its own seeded browser context, since it changes the data as it goes (a
- * workout is started and finished, a review decided, a comeback begun). `steps` are the report
- * names the flow measures; one ending in `)` may carry a variant inside the brackets
- * (`whats-new (tour page 3)`), and measuring a name that is not declared here fails that step.
- */
 export interface AuditFlow {
   name: string;
-  /** Route files under `app/app/` the flow audits (they need no entry of their own). */
   files: string[];
   steps: string[];
 }
@@ -259,7 +229,6 @@ export const AUDIT_FLOWS: AuditFlow[] = [
   },
 ];
 
-/** Route files that are not audited at all, with the reason. */
 export const UNAUDITED_ROUTES: UnauditedRoute[] = [
   { file: '_layout', reason: 'layout, renders no screen of its own' },
   {
@@ -268,12 +237,6 @@ export const UNAUDITED_ROUTES: UnauditedRoute[] = [
   },
 ];
 
-/**
- * The fixture buttons the app-store capture spec does not click but the audit does: a modal it
- * never captures, four inline pickers that open a date/time sheet, the Premium states and the
- * Supporter states (unreleased, or priced by the store, so never in a store screenshot). Append
- * only: the list is an index, and new entries go at the end.
- */
 export const AUDIT_ONLY_MODAL_BUTTONS = [
   'Open AI Behavior Modal',
   'Open Cycle Settings Modal',
@@ -308,13 +271,6 @@ export const AUDIT_ONLY_MODAL_BUTTONS = [
 
 export const MODAL_AUDIT_BUTTONS: string[] = [...MODAL_BUTTON_TEXTS, ...AUDIT_ONLY_MODAL_BUTTONS];
 
-/**
- * How each modal, sheet and menu under `components/` is audited: through a `/app/test/modals`
- * button (with the fixture's props), a flow step (with real data, reached by tapping), or not at
- * all and why. `routes.test.ts` fails when a `*Modal`, `*Sheet` or `*Menu` file is missing here,
- * so a new one cannot go unaudited without a line saying so. "not scripted yet" marks a reachable
- * one no flow opens: that is a gap to close, not a reason.
- */
 export type ModalCoverage = { fixture: string } | { flow: string } | { unaudited: string };
 
 export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
@@ -342,7 +298,6 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/cycle/PredictionDetailsSheet.tsx': { flow: 'cycle (prediction details)' },
   'components/cycle/ReminderExplainerSheet.tsx': { flow: 'cycle (reminder explainer)' },
   'components/modals/AINotConfiguredModal.tsx': { fixture: 'Open AI Not Configured Modal' },
-  // One fixture button per state (the first is named here; the other seven are in MODAL_BUTTON_TEXTS).
   'components/modals/PremiumModal.tsx': { fixture: 'Open Premium Modal (Loading)' },
   'components/modals/SupporterModal.tsx': { fixture: 'Open Supporter Modal (Loading)' },
   'components/camera/MealPhotoDetailsModal.tsx': { fixture: 'Open Meal Photo Details Modal' },

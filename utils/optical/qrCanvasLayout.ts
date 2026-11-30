@@ -13,9 +13,7 @@
  */
 
 export interface QrCanvasLayout {
-  /** Whole device pixels per module. Never below 1 — a sub-module scale is not renderable. */
   scale: number;
-  /** The size to give the canvas, in dp/CSS px. `scale × size` device pixels, exactly. */
   sizeDp: number;
 }
 

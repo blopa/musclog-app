@@ -1,5 +1,3 @@
-// Which "still working" line a hosted AI wait shows, if any. `waiting` is true from the moment a
-// request starts until its first text (or its end); the timer is one timeout, not a loop.
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
 import {

@@ -77,7 +77,6 @@ describe('cycle corrections and uncertainty', () => {
       checked: 2,
       hits: 2,
       meanErrorDays: 0,
-      // Two usable cycles: day 21–35 (15 days); three: day 25–31 (7 days).
       meanWindowDays: 11,
     });
   });
@@ -113,9 +112,7 @@ describe('journal and record ownership', () => {
   });
   it("keeps the pill reminder's answer through an edit of the day, and lets the person clear it", () => {
     const original = { pill: 'taken' as const, sleepHours: 7 };
-    // The day sheet drafts every stored field, so an unrelated edit must not drop the answer.
     expect(resolveObservationDraft(observationDraft(original), config, original)).toEqual(original);
-    // Tapping the chosen answer again blanks the draft entry, which removes it.
     expect(
       resolveObservationDraft({ ...observationDraft(original), pill: '' }, config, original)
     ).toEqual({ sleepHours: 7 });
@@ -257,8 +254,6 @@ describe('reminder personalization and education', () => {
       period: false,
     };
     const reminders = planCycleReminders(timeline, day(1), { preferences, backupDays: 30 });
-    // One repeating reminder, not 28 one-shots: iOS keeps at most 64 pending notifications for
-    // the whole app, so a month of check-ins crowded out workout and weekly-review reminders.
     const daily = reminders.filter((r) => r.kind === 'daily-log');
     expect(daily).toHaveLength(1);
     expect(daily[0].repeatsDaily).toBe(true);

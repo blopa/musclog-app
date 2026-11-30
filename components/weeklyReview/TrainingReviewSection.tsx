@@ -44,7 +44,6 @@ import {
 
 type Overview = Awaited<ReturnType<typeof WeeklyReviewService.overview>>;
 
-/** Records shown before "Show all": enough to celebrate, few enough to reach the next section. */
 const VISIBLE_RECORDS = 3;
 
 const FEELS: ComebackFeel[] = ['easy', 'right', 'hard'];
@@ -55,10 +54,6 @@ const PR_TYPE_KEYS = {
   volume: 'weeklyReview.prTypes.volume',
 } as const;
 
-/**
- * A review section's header: its title and whether it is done, in words as well as colour. `null`
- * hides the badge — a week with nothing in it has nothing "to review".
- */
 export function ReviewSectionHeader({
   title,
   icon: Icon,
@@ -71,8 +66,6 @@ export function ReviewSectionHeader({
   const { t } = useTranslation();
   const theme = useTheme();
   return (
-    // The badge wraps under the title when a long one ("Entrenamiento") leaves it no room, rather
-    // than running past the edge of the card.
     <View className="flex-row flex-wrap items-center gap-x-3 gap-y-2">
       <View className="h-10 w-10 items-center justify-center rounded-control bg-accent-primary/10">
         <Icon size={theme.iconSize.md} color={theme.colors.accent.primary} />
@@ -96,14 +89,6 @@ export function ReviewSectionHeader({
   );
 }
 
-/**
- * The Training half of a Weekly Review: what was done, how it measured up against the user's
- * fitness goals, and a decision for next week (keep progressing, repeat, or a lighter week) that
- * changes how the next workouts start — the training counterpart of the nutrition decision.
- *
- * A week without workouts drops the summary of zeros for an empty state; a user who has never
- * logged one is pointed at their first and is not asked to decide anything.
- */
 export function TrainingReviewSection({
   data,
   busy,
@@ -118,15 +103,11 @@ export function TrainingReviewSection({
   data: Overview;
   busy: boolean;
   onDecide: (decision: TrainingDecision) => void;
-  /** Answers the comeback week-2/4 check-in; it closes the training half like a 'progress' decision. */
   onComebackCheckin: (week: 2 | 4, feel: ComebackFeel) => void;
-  /** Applies a suggested workouts-per-week target; only ever called from a tap. */
   onChangeConsistencyGoal: (sessionsPerWeek: number) => void;
-  /** Opens the fitness goals editor. */
   onOpenGoals: () => void;
   onPreviewNext: () => void;
   onEditPlan: () => void;
-  /** Opens Workouts, where a first workout is started. */
   onLogWorkout: () => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -139,11 +120,9 @@ export function TrainingReviewSection({
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const { training } = data;
   const recordRows = summarizeWeeklyRecords(training.records);
-  // Someone who has never finished a workout is not asked to decide, so there is nothing pending.
   const reviewed = !!training.reviewedAt || !data.activity.everWorkout;
   const decided = training.decision;
   const choice = picked ?? training.proposal.recommended;
-  // A decided week shows the evidence it was decided on; an open one shows today's.
   const verdicts = decided?.goals ?? training.proposal.goals;
   const reasons = decided?.reasons ?? training.proposal.reasons;
   const state = trainingHalfState(data.activity);
@@ -310,7 +289,6 @@ export function TrainingReviewSection({
           ) : null}
         </View>
       ) : null}
-      {/* A first-timer already has the "Log your first workout" button above. */}
       {!training.next && state !== 'first' ? (
         <Text className="text-sm text-text-secondary">{t('weeklyReview.noWorkout')}</Text>
       ) : null}
@@ -434,7 +412,6 @@ export function TrainingReviewSection({
   );
 }
 
-/** One fitness goal and how the reviewed week measured up against it. */
 function GoalVerdictRow({
   verdict,
   locale,

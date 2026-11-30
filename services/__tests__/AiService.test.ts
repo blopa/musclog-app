@@ -40,7 +40,6 @@ jest.mock('@/services/localModels/onDeviceStatusStore', () => {
 });
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 
-/** Settings read through a `SettingDefinition`, keyed by their stored type. */
 function setSettings(values: Record<string, unknown>, definitions: Record<string, unknown> = {}) {
   const stored = { [ENABLE_CLAUDE_SETTING_TYPE]: false, ...definitions };
   mockSettings.get = jest.fn(async (definition: { type: string; defaultValue: unknown }) =>
@@ -205,7 +204,6 @@ describe('AiService.getAiConfig', () => {
 
     const pending = AiService.getAiConfig();
     await Promise.resolve();
-    // The language read started while the gateway read was still outstanding.
     expect(order).toEqual(['start-gateway', 'start-language']);
     release();
     await pending;
@@ -281,8 +279,6 @@ describe('AiService.getAiConfigForProvider', () => {
     await expect(AiService.getAiConfigForProvider('gateway')).resolves.toBeNull();
     await expect(AiService.getAiConfigForProvider('on-device')).resolves.toBeNull();
 
-    // Chosen on-device AI answers with its config even when the engine is not ready: the request
-    // then fails with a typed error, never by quietly going to another provider.
     setSettings({ getUseOnDeviceAi: true });
     await expect(AiService.getAiConfigForProvider('on-device')).resolves.toMatchObject({
       provider: 'on-device',

@@ -1,32 +1,16 @@
-/**
- * TypeScript port of training-data/train.py + predict.py — Segment-and-Score pipeline.
- *
- * Steps:
- *   1. preprocessTo1d    — unwrap Euler angles, EMA-smooth, Butterworth bandpass all 6 axes,
- *                          select the most periodic axis via spectral concentration score.
- *   2. overSegment       — valley-to-valley / peak-to-peak candidate full-rep segments.
- *   3. extractFeatures   — 41-feature vector per segment (must exactly match Python training).
- *   4. classifySegment   — dispatches to the RandomForestClassifier for metadata.mechanicType
- *                          (falling back to the general model), see ./repCountingModel/index.ts.
- *   5. detectPhases      — analytical split at the turning point → Phase A / Phase B timing + speed.
- */
-
 import mlMax from 'ml-array-max';
 import mlMin from 'ml-array-min';
 
 import { MECHANIC_TYPES, normalizeMechanicType } from './mechanicType';
 import { classifySegment } from './repCountingModel';
 
-// ─── Band-pass bounds (see train.py for rationale) ───────────────────────────
 const BP_LO_HZ = 0.1;
 const BP_HI_HZ = 3.0;
 
-// ─── Over-segmentation constants (mirror train.py exactly) ───────────────────
 const OVER_SEG_PROMINENCE_FRAC = 0.03;
 const MIN_SEG_DURATION_MS = 300;
 const MIN_HALF_REP_MS = 150;
 
-// ─── Categorical lists (sorted, same as Python) ───────────────────────────────
 const MUSCLE_GROUPS = [
   'abdomen',
   'arms',
@@ -56,11 +40,7 @@ const EQUIPMENT_TYPES = [
   'unknown',
 ];
 
-// ─── Chart payload constants ──────────────────────────────────────────────────
-// Same logic as visualize_loocv.py: 10 pts per predicted rep, floored here.
 const CHART_MIN_SIGNAL_POINTS = 50;
-
-// ─── Public types ─────────────────────────────────────────────────────────────
 
 export interface MotionSample {
   timestamp: number;
@@ -100,13 +80,11 @@ export interface BleSetChartRepAnnotation {
 }
 
 export interface BleSetChartPayload {
-  /** Downsampled preprocessed 1D signal — x in seconds from start, y in signal units */
   signal: { x: number; y: number }[];
   reps: BleSetChartRepAnnotation[];
   yMin: number;
   yMax: number;
   durationS: number;
-  /** Approximate JSON byte size of this payload */
   sizeBytes: number;
 }
 
@@ -119,8 +97,6 @@ export interface SegmentAndScoreResult {
   error?: string;
 }
 
-// ─── Internal segment representation ─────────────────────────────────────────
-
 interface Segment {
   startIdx: number;
   turningIdx: number;
@@ -129,8 +105,6 @@ interface Segment {
   turningTs: number;
   endTs: number;
 }
-
-// ─── Array helpers ────────────────────────────────────────────────────────────
 
 function arrArgMax(arr: number[]): number {
   let best = 0;
@@ -154,12 +128,6 @@ function arrArgMin(arr: number[]): number {
   return best;
 }
 
-// ─── Step 1a — Butterworth bandpass (2nd-order, bilinear transform) ───────────
-//
-// Verified against scipy.signal.butter(2, [lo/nyq, hi/nyq], btype='band').
-// Pre-warping: Ω = 2*tan(π*f/fs).  Bilinear: s → 2*(z−1)/(z+1).
-// Result is always a 4th-order filter: b = [k, 0, −2k, 0, k].
-
 function butterworthBPCoeffs(fl: number, fh: number, fs: number): { b: number[]; a: number[] } {
   const Ol = 2 * Math.tan((Math.PI * fl) / fs);
   const Oh = 2 * Math.tan((Math.PI * fh) / fs);
@@ -167,11 +135,9 @@ function butterworthBPCoeffs(fl: number, fh: number, fs: number): { b: number[];
   const w0sq = Ol * Oh;
   const sq2 = Math.SQRT2;
 
-  // Analog BP coefficients (descending s-power, s^4 … s^0)
   const numA: number[] = [0, 0, BW * BW, 0, 0];
   const denA: number[] = [1, sq2 * BW, 2 * w0sq + BW * BW, sq2 * BW * w0sq, w0sq * w0sq];
 
-  // Polynomial multiply (coefficients in ascending powers of z)
   function polyMul(p: number[], q: number[]): number[] {
     const r = new Array<number>(p.length + q.length - 1).fill(0);
     for (let i = 0; i < p.length; i++) {
@@ -183,12 +149,10 @@ function butterworthBPCoeffs(fl: number, fh: number, fs: number): { b: number[];
     return r;
   }
 
-  // Apply bilinear s → 2*(z-1)/(z+1): result = Σ_k coeffs[n-k]*2^k*(z-1)^k*(z+1)^(n-k)
   function bilinear(coeffs: number[]): number[] {
     const n = 4;
     const res = new Float64Array(n + 1);
 
-    // Build (z-1)^k and (z+1)^k tables (ascending z powers)
     const zm1pow: number[][] = [[1]];
     const zp1pow: number[][] = [[1]];
     for (let k = 1; k <= n; k++) {
@@ -197,7 +161,7 @@ function butterworthBPCoeffs(fl: number, fh: number, fs: number): { b: number[];
     }
 
     for (let k = 0; k <= n; k++) {
-      const ak = coeffs[n - k]; // coefficient of s^k (descending → ascending index)
+      const ak = coeffs[n - k];
       if (ak === 0) {
         continue;
       }
@@ -209,7 +173,6 @@ function butterworthBPCoeffs(fl: number, fh: number, fs: number): { b: number[];
       }
     }
 
-    // Ascending → descending z-powers
     return Array.from(res).reverse();
   }
 
@@ -219,7 +182,6 @@ function butterworthBPCoeffs(fl: number, fh: number, fs: number): { b: number[];
   return { b: bRaw.map((v) => v / a0), a: aRaw.map((v) => v / a0) };
 }
 
-// Direct Form II IIR filter (one pass)
 function applyIIR(b: number[], a: number[], x: number[]): number[] {
   const order = Math.max(b.length, a.length) - 1;
   const y = new Array<number>(x.length).fill(0);
@@ -237,14 +199,11 @@ function applyIIR(b: number[], a: number[], x: number[]): number[] {
   return y;
 }
 
-// Zero-phase forward-backward filter (equivalent to scipy filtfilt)
 function filtfilt(b: number[], a: number[], x: number[]): number[] {
   const y1 = applyIIR(b, a, x);
   const y2r = applyIIR(b, a, [...y1].reverse());
   return y2r.reverse();
 }
-
-// ─── Step 1b — Spectral concentration score (Goertzel DFT) ───────────────────
 
 function spectralScore(signal: number[], sr: number): number {
   const n = signal.length;
@@ -259,7 +218,6 @@ function spectralScore(signal: number[], sr: number): number {
   let maxPower = 0;
   let totalPower = 0;
 
-  // Goertzel algorithm: O(N) per bin, avoids per-sample trig
   for (let k = loK; k <= hiK; k++) {
     const omega = (2 * Math.PI * k) / n;
     const coeff = 2 * Math.cos(omega);
@@ -281,8 +239,6 @@ function spectralScore(signal: number[], sr: number): number {
 
   return totalPower > 1e-10 ? maxPower / totalPower : 0;
 }
-
-// ─── Step 1c — Preprocessing: select best axis → 1D bandpass-filtered signal ──
 
 function unwrapAxis(values: number[]): number[] {
   if (values.length === 0) {
@@ -325,11 +281,9 @@ function preprocessTo1d(samples: MotionSample[]): { signal1d: number[]; timestam
   const dur = (ts[n - 1] - ts[0]) / 1000;
   const sr = n / Math.max(dur, 1e-6);
 
-  // EMA window ≈ 0.5 % of samples (mirrors Python's Savitzky-Golay smoothing role)
-  const win = Math.max(5, Math.round(n * 0.005) | 1); // odd
+  const win = Math.max(5, Math.round(n * 0.005) | 1);
   const alpha = 2 / (win + 1);
 
-  // Unwrapped Euler angles + raw accelerometer
   const angAxes: number[][] = [
     unwrapAxis(samples.map((s) => s.angle.x)),
     unwrapAxis(samples.map((s) => s.angle.y)),
@@ -370,9 +324,6 @@ function preprocessTo1d(samples: MotionSample[]): { signal1d: number[]; timestam
   return { signal1d: bestSig, timestamps: ts };
 }
 
-// ─── Step 2 — Over-segmentation ───────────────────────────────────────────────
-
-// Simplified peak detector: local max within a window, with rough prominence check.
 function findPeaksLocal(signal: number[], minProminence: number, minDist: number): number[] {
   const peaks: number[] = [];
   const n = signal.length;
@@ -382,7 +333,6 @@ function findPeaksLocal(signal: number[], minProminence: number, minDist: number
       continue;
     }
 
-    // Must be the max within [i-minDist, i+minDist]
     const lo = Math.max(0, i - minDist);
     const hi = Math.min(n - 1, i + minDist);
     let isMax = true;
@@ -397,7 +347,6 @@ function findPeaksLocal(signal: number[], minProminence: number, minDist: number
       continue;
     }
 
-    // Rough prominence: depth to nearest valley on each side
     let leftMin = signal[i];
     for (let j = i - 1; j >= lo; j--) {
       if (signal[j] < leftMin) {
@@ -486,8 +435,6 @@ function overSegment(signal1d: number[], timestamps: number[]): Segment[] {
   return durCV(segsV) <= durCV(segsP) ? segsV : segsP;
 }
 
-// ─── Step 3 — Feature extraction (must match Python SEGMENT_FEATURE_COLS exactly) ──
-
 function extractFeatures(
   segIdx: number,
   seg: Segment,
@@ -505,10 +452,8 @@ function extractFeatures(
 
   const globalRange = Math.max(mlMax(signal1d) - mlMin(signal1d), 1e-9);
 
-  // Prominence of the turning point (simplified global approximation)
   let prominence: number;
   if (signal1d[ti] >= signal1d[si]) {
-    // Turning point is a peak
     let leftMin = Infinity,
       rightMin = Infinity;
     for (let j = 0; j <= ti; j++) {
@@ -525,7 +470,6 @@ function extractFeatures(
 
     prominence = Math.max(0, signal1d[ti] - Math.max(leftMin, rightMin));
   } else {
-    // Turning point is a trough
     let leftMax = -Infinity,
       rightMax = -Infinity;
     for (let j = 0; j <= ti; j++) {
@@ -543,7 +487,6 @@ function extractFeatures(
     prominence = Math.max(0, Math.min(leftMax, rightMax) - signal1d[ti]);
   }
 
-  // Context features across all segments in this recording
   const allDurs = allSegs.map((sg) => sg.endTs - sg.startTs);
   const medDur = [...allDurs].sort((a, b) => a - b)[Math.floor(allDurs.length / 2)] ?? 1;
   const relAmp = amplitude / globalRange;
@@ -578,11 +521,8 @@ function extractFeatures(
 
   const setNumber = Number(metadata.setNumber ?? 1);
 
-  // One-hot categorical (fallback to 'unknown' for unrecognised values)
   const mg = (metadata.muscleGroup ?? 'unknown').toLowerCase();
   const eq = (metadata.equipmentType ?? 'unknown').toLowerCase();
-  // Same normalization the model dispatcher uses, so the mechanic_* one-hot
-  // and the chosen model always agree on the bucket. See utils/mechanicType.ts.
   const mt = normalizeMechanicType(metadata.mechanicType);
 
   const muscleVec = MUSCLE_GROUPS.map((g) =>
@@ -610,8 +550,6 @@ function extractFeatures(
   ];
 }
 
-// ─── Step 4 — Phase detection (analytical) ────────────────────────────────────
-
 function detectPhases(seg: Segment, signal1d: number[], timestamps: number[]) {
   const { startIdx: si, endIdx: ei } = seg;
   const chunk = signal1d.slice(si, ei + 1);
@@ -636,8 +574,6 @@ function detectPhases(seg: Segment, signal1d: number[], timestamps: number[]) {
   };
 }
 
-// ─── Chart payload builder ────────────────────────────────────────────────────
-
 function buildBleSetChartPayload(
   signal1d: number[],
   timestamps: number[],
@@ -648,7 +584,6 @@ function buildBleSetChartPayload(
   const recStart = timestamps[0];
   const durationS = (timestamps[n - 1] - recStart) / 1000;
 
-  // 10 pts per predicted rep, floored at CHART_MIN_SIGNAL_POINTS
   const maxPts = Math.max(repPairs.length * 10, CHART_MIN_SIGNAL_POINTS);
   const step = Math.max(1, Math.floor(n / maxPts));
 
@@ -696,8 +631,6 @@ function buildBleSetChartPayload(
     sizeBytes: JSON.stringify(payloadWithoutSize).length,
   };
 }
-
-// ─── Main pipeline ─────────────────────────────────────────────────────────────
 
 export function segmentAndScore(
   samples: MotionSample[],

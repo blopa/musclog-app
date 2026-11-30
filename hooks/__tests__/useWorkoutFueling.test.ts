@@ -2,7 +2,6 @@
  * @jest-environment jsdom
  */
 
-// Mock these BEFORE any imports
 import { renderHook, waitFor } from '@testing-library/react';
 
 import { NutritionService } from '@/database/services/NutritionService';
@@ -57,7 +56,6 @@ describe('useWorkoutFueling', () => {
     const afternoonStart = new Date();
     afternoonStart.setHours(14, 0, 0, 0);
 
-    // Mock 30g carbs today (threshold is 70g)
     (NutritionService.getNutritionLogsForDate as jest.Mock).mockImplementation((date) => {
       return Promise.resolve([
         {
@@ -78,7 +76,6 @@ describe('useWorkoutFueling', () => {
     const afternoonStart = new Date();
     afternoonStart.setHours(14, 0, 0, 0);
 
-    // Mock 80g carbs today (threshold is 70g)
     (NutritionService.getNutritionLogsForDate as jest.Mock).mockImplementation((date) => {
       return Promise.resolve([
         {
@@ -99,20 +96,17 @@ describe('useWorkoutFueling', () => {
     const morningStart = new Date();
     morningStart.setHours(8, 0, 0, 0);
 
-    // Threshold is 70g
     (NutritionService.getNutritionLogsForDate as jest.Mock).mockImplementation((date) => {
       const d = new Date(date);
       const today = new Date();
       today.setHours(0, 0, 0, 0);
 
       if (d.getTime() < today.getTime()) {
-        // Yesterday's dinner
         return Promise.resolve([
           { type: 'dinner', getNutrients: () => Promise.resolve({ carbs: 20 }) },
-          { type: 'snack', getNutrients: () => Promise.resolve({ carbs: 50 }) }, // should be ignored
+          { type: 'snack', getNutrients: () => Promise.resolve({ carbs: 50 }) },
         ]);
       } else {
-        // Today's breakfast
         return Promise.resolve([
           { type: 'breakfast', getNutrients: () => Promise.resolve({ carbs: 10 }) },
         ]);
@@ -122,7 +116,6 @@ describe('useWorkoutFueling', () => {
     const { result } = renderHook(() => useWorkoutFueling(morningStart.getTime()));
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
-    // Total fueling carbs = 20 (dinner) + 10 (breakfast) = 30 < 70
     expect(result.current.status).toBe('low');
     expect(result.current.totalCarbs).toBe(30);
     expect(result.current.windowHours).toBe(14);
@@ -132,19 +125,16 @@ describe('useWorkoutFueling', () => {
     const morningStart = new Date();
     morningStart.setHours(8, 0, 0, 0);
 
-    // Threshold is 70g
     (NutritionService.getNutritionLogsForDate as jest.Mock).mockImplementation((date) => {
       const d = new Date(date);
       const today = new Date();
       today.setHours(0, 0, 0, 0);
 
       if (d.getTime() < today.getTime()) {
-        // Yesterday's dinner
         return Promise.resolve([
           { type: 'dinner', getNutrients: () => Promise.resolve({ carbs: 50 }) },
         ]);
       } else {
-        // Today's breakfast
         return Promise.resolve([
           { type: 'breakfast', getNutrients: () => Promise.resolve({ carbs: 30 }) },
         ]);
@@ -154,7 +144,6 @@ describe('useWorkoutFueling', () => {
     const { result } = renderHook(() => useWorkoutFueling(morningStart.getTime()));
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
-    // Total fueling carbs = 50 (dinner) + 30 (breakfast) = 80 > 70
     expect(result.current.status).toBe('optimal');
     expect(result.current.totalCarbs).toBe(80);
     expect(result.current.windowHours).toBe(14);

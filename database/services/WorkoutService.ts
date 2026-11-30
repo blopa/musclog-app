@@ -59,7 +59,6 @@ export type EnrichedWorkoutLogSet = WorkoutLogSetSnapshot & {
   exerciseId: string;
   groupId?: string;
   notes?: string;
-  /** Set by the live session when it re-targets the planned set — see `computeIntraSessionAdjustment`. */
   adjustment?: SetAdjustment;
   isSkipped: boolean;
 };
@@ -77,7 +76,6 @@ type WorkoutSetUpdateFields = {
   weight?: number;
   partials?: number;
   restTimeAfter?: number;
-  /** A number rates the set's effort; `null` clears the rating (unrated). */
   repsInReserve?: number | null;
   difficultyLevel?: number | null;
   completionStatus?: WorkoutSetCompletionStatus;
@@ -96,10 +94,6 @@ export type WorkoutSetUpdate =
       exerciseId?: never;
     });
 
-/**
- * Starting a workout while another one is still open. This is an expected user-state refusal,
- * not a failure: callers should point the user at the open session rather than report it.
- */
 export class ActiveWorkoutExistsError extends Error {
   constructor() {
     super('There is already an active workout. Please complete it first.');
@@ -136,9 +130,6 @@ export class WorkoutService {
     }
   }
 
-  /**
-   * Start a workout from a template (deep copy operation)
-   */
   static async startWorkoutFromTemplate(templateId: string, planId?: string): Promise<WorkoutLog> {
     return this.startWorkoutFromTemplateInternal(templateId, planId);
   }
@@ -155,17 +146,12 @@ export class WorkoutService {
         throw new Error('Cannot start workout from a deleted template');
       }
 
-      // Check if there's already an active workout in AsyncStorage
       const activeWorkoutLogId = await getActiveWorkoutLogId();
       if (activeWorkoutLogId) {
-        // Verify the workout still exists. Only the lookup is guarded: the
-        // "already active" check below must stay outside the try, or its own catch
-        // swallows the guard and silently starts a second workout.
         let activeWorkout: null | WorkoutLog = null;
         try {
           activeWorkout = await database.get<WorkoutLog>('workout_logs').find(activeWorkoutLogId);
         } catch {
-          // Workout doesn't exist, clear it from storage
           await clearActiveWorkoutLogId();
         }
 
@@ -174,23 +160,18 @@ export class WorkoutService {
             throw new ActiveWorkoutExistsError();
           }
 
-          // Workout was completed or deleted, clear it from storage
           await clearActiveWorkoutLogId();
         }
       }
 
       const workoutLog = await template.startWorkout(planId);
 
-      // Progress the numbers from the last session when the user asked for suggestions. Best
-      // effort: a failure here must never stop a workout from starting — it just keeps the plan's
-      // own numbers.
       try {
         await WorkoutProgressionService.applyStartProgression(workoutLog.id);
       } catch (progressionError) {
         handleError(progressionError, 'WorkoutProgressionService.applyStartProgression');
       }
 
-      // Store the active workout log ID in AsyncStorage
       await setActiveWorkoutLogId(workoutLog.id);
 
       return workoutLog;
@@ -217,10 +198,6 @@ export class WorkoutService {
     }
   }
 
-  /**
-   * Start a free training session (no template). Creates an empty WorkoutLog
-   * and sets it as the active workout.
-   */
   static async startFreeWorkout(
     workoutName: string = 'Free Training',
     externalId?: string
@@ -236,8 +213,6 @@ export class WorkoutService {
     try {
       const activeWorkoutLogId = await getActiveWorkoutLogId();
       if (activeWorkoutLogId) {
-        // Only the lookup is guarded, as in startWorkoutFromTemplateInternal: a throw inside this
-        // try would be swallowed by its own catch and silently start a second workout.
         let activeWorkout: null | WorkoutLog = null;
         try {
           activeWorkout = await database.get<WorkoutLog>('workout_logs').find(activeWorkoutLogId);
@@ -298,10 +273,6 @@ export class WorkoutService {
     }
   }
 
-  /**
-   * Get the currently active workout (not completed)
-   * Uses AsyncStorage to track the active workout
-   */
   static async getActiveWorkout(): Promise<WorkoutLog | null> {
     return this.getActiveWorkoutInternal();
   }
@@ -317,9 +288,7 @@ export class WorkoutService {
     try {
       const workoutLog = await database.get<WorkoutLog>('workout_logs').find(activeWorkoutLogId);
 
-      // Verify the workout is still active (not completed or deleted)
       if (workoutLog.completedAt || workoutLog.deletedAt) {
-        // Clear from storage if it's no longer active
         await clearActiveWorkoutLogId();
         return null;
       }
@@ -336,15 +305,11 @@ export class WorkoutService {
         }
       }
 
-      // Workout doesn't exist, clear from storage
       await clearActiveWorkoutLogId();
       return null;
     }
   }
 
-  /**
-   * Get workout history with optional timeframe and pagination
-   */
   static async getWorkoutHistory(
     timeframe?: { startDate: number; endDate: number },
     limit?: number,
@@ -375,12 +340,6 @@ export class WorkoutService {
     return await this.getCompletedWorkoutCount(getRollingWeeklyWorkoutRange(date));
   }
 
-  /**
-   * Estimated energy for a finished workout (MWEM, performed sets only), rounded to whole kcal.
-   * Returns 0 when it cannot be estimated (no user or weight on file, no usable sets). Shared by
-   * completing a live workout and by the Musclog 1.x conversion, which stored no calories at all
-   * and passes the `profile` it loaded once rather than having it re-read for every workout.
-   */
   static async estimateWorkoutKcal(
     workoutLogId: string,
     profile?: WorkoutEnergyProfile
@@ -394,10 +353,6 @@ export class WorkoutService {
     return estimateWorkoutKcalFromSets(resolvedProfile, sets, exercises);
   }
 
-  /**
-   * The one definition of "completed, not deleted, newest first", with the optional filters every
-   * caller composes: a date window, a page and a workout template.
-   */
   private static async fetchCompletedLogs(query: CompletedLogsQuery): Promise<WorkoutLog[]> {
     const build = () => {
       const { timeframe, limit, offset, templateId } = query;
@@ -440,10 +395,6 @@ export class WorkoutService {
     }
   }
 
-  /**
-   * Get completed workout logs by workout name (e.g. for AI context: past occurrences of the same workout).
-   * Ordered by started_at desc (most recent first).
-   */
   static async getWorkoutLogsByWorkoutName(
     workoutName: string,
     limit?: number
@@ -486,9 +437,6 @@ export class WorkoutService {
     }
   }
 
-  /**
-   * Get upcoming scheduled workouts for a specific date
-   */
   static async getUpcomingScheduledWorkouts(date: Date): Promise<WorkoutTemplate[]> {
     const dayIndex = jsDayToWeekdayIndex(date.getDay());
     const resolved = await WorkoutPlanRepository.getResolvedSchedules();
@@ -512,9 +460,6 @@ export class WorkoutService {
     return templates;
   }
 
-  /**
-   * Complete a workout and run analytics
-   */
   static async completeWorkout(workoutLogId: string): Promise<{
     workoutLog: WorkoutLog;
     personalRecords: Awaited<ReturnType<typeof WorkoutAnalytics.detectPersonalRecords>>;
@@ -536,20 +481,16 @@ export class WorkoutService {
         throw new Error('Workout is already completed');
       }
 
-      // Complete the workout (this calculates volume)
       const bodyWeightKg = await UserMetricService.getUserBodyWeightKgForVolume();
       await workoutLog.completeWorkout(bodyWeightKg);
 
-      // Clear active workout from AsyncStorage
       const activeWorkoutLogId = await getActiveWorkoutLogId();
       if (activeWorkoutLogId === workoutLogId) {
         await clearActiveWorkoutLogId();
       }
 
-      // Reload to get updated values
       const completedWorkout = await database.get<WorkoutLog>('workout_logs').find(workoutLogId);
 
-      // Calculate calories burned using MWEM (best-effort, never blocks completion)
       try {
         const totalKcal = await this.estimateWorkoutKcal(workoutLogId);
         if (totalKcal > 0) {
@@ -564,10 +505,8 @@ export class WorkoutService {
         handleError(err, 'WorkoutService.calculateMwemCalories');
       }
 
-      // Detect personal records
       const personalRecords = await WorkoutAnalytics.detectPersonalRecords(completedWorkout);
 
-      // Write to Health Connect if permission granted (best-effort, never fails workout completion)
       try {
         const units = await SettingsService.getUnits();
         const { sets, exercises } = await this.getWorkoutWithDetails(workoutLogId);
@@ -642,9 +581,6 @@ export class WorkoutService {
     }
   }
 
-  /**
-   * Update workout log feedback (exhaustion level, workout score and the session note). Call after user submits session feedback.
-   */
   static async updateWorkoutLogFeedback(
     workoutLogId: string,
     feedback: { exhaustionLevel?: number; workoutScore?: number; notes?: string | null }
@@ -653,9 +589,6 @@ export class WorkoutService {
     await workoutLog.updateFeedback(feedback);
   }
 
-  /**
-   * Get workout statistics for a timeframe
-   */
   static async getWorkoutStatistics(timeframe: { startDate: number; endDate: number }): Promise<{
     totalWorkouts: number;
     totalVolume: number;
@@ -683,11 +616,6 @@ export class WorkoutService {
     };
   }
 
-  /**
-   * Pure helper: build enriched set objects from log exercises and raw set records.
-   * Uses the canonical snapshot adapter so every consumer sees the same DB projection.
-   * Shared by getWorkoutWithDetails and reactive observable pipelines.
-   */
   static buildEnrichedSetsFromRecords(
     logExercises: {
       id: string;
@@ -732,7 +660,6 @@ export class WorkoutService {
         groupId: logExercise?.groupId,
         notes: logExercise?.notes,
         progressionJson: logExercise?.progressionJson,
-        // Only a set still to be done carries its start explanation; once performed it is history.
         adjustment:
           (isPlannedWorkoutSet(snapshot)
             ? (parseSetPrescription(snapshot.prescriptionJson)?.intraAdjustment ??
@@ -742,10 +669,6 @@ export class WorkoutService {
     });
   }
 
-  /**
-   * Get workout log with all sets and exercise details.
-   * Returns enriched sets with exerciseId, groupId, and notes denormalized from WorkoutLogExercise.
-   */
   static async getWorkoutWithDetails(workoutLogId: string): Promise<{
     workoutLog: WorkoutLog;
     sets: EnrichedWorkoutLogSet[];
@@ -800,8 +723,6 @@ export class WorkoutService {
           supersetSlotId: le.supersetSlotId,
           groupId: le.groupId,
           notes: le.notes,
-          // The session's rule copy: without it every refresh after a set read the exercise as
-          // automatic and dropped the rule's badge and between-sets behaviour.
           progressionJson: le.progressionJson,
         })),
         rawSets
@@ -837,15 +758,10 @@ export class WorkoutService {
     }
   }
 
-  /**
-   * Update multiple workout log sets (existing or new) and recompute parent workout totals
-   * Separates new sets (create) from existing sets (update) based on isNew flag
-   * Also handles deletion of removed sets
-   */
   static async updateWorkoutSets(
     workoutLogId: string,
     updates: WorkoutSetUpdate[],
-    deletedSetIds?: string[] // IDs of sets to delete
+    deletedSetIds?: string[]
   ): Promise<{ workoutLogId: string; totalVolume: number }> {
     try {
       const deletionIds = [...new Set(deletedSetIds ?? [])];
@@ -892,8 +808,6 @@ export class WorkoutService {
       const logSetsCollection = database.get<WorkoutLogSet>('workout_log_sets');
       const logExercisesCollection = database.get<WorkoutLogExercise>('workout_log_exercises');
 
-      // Perform direct writes so we can edit sets even if the workout is marked completed.
-      // This intentionally bypasses WorkoutLog.updateSet which prevents edits on completed workouts.
       const workoutLog = await database.write(async () => {
         const log = await database.get<WorkoutLog>('workout_logs').find(workoutLogId);
         if (log.deletedAt) {
@@ -911,8 +825,6 @@ export class WorkoutService {
         const setsToDelete: WorkoutLogSet[] = [];
         const existingSetById = new Map<string, WorkoutLogSet>();
 
-        // Resolve every fallible lookup before preparing any model changes. A missing or
-        // cross-workout id therefore aborts without leaving a model in prepared state.
         const updateSetIds = updates.filter((u) => !u.isNew).map((u) => u.setId);
         const setById = await fetchMapByIds<WorkoutLogSet>('workout_log_sets', 'id', [
           ...deletionIds,
@@ -1067,9 +979,6 @@ export class WorkoutService {
     }
   }
 
-  /**
-   * Update workout metadata (startedAt, completedAt)
-   */
   static async updateWorkoutMetadata(
     workoutLogId: string,
     data: { startedAt?: number; completedAt?: number; timezone?: string }
@@ -1107,9 +1016,6 @@ export class WorkoutService {
     }
   }
 
-  /**
-   * Reorder workout log exercises and update set_order for all sets.
-   */
   static async reorderWorkoutLogExercises(
     workoutLogId: string,
     orderedLogExercises: { id: string; groupId?: string }[]
@@ -1128,10 +1034,6 @@ export class WorkoutService {
 
         const orderedIds = orderedLogExercises.map((e) => e.id);
 
-        // Resolve every lookup before preparing any change: a caller naming an unknown
-        // exercise must abort, not silently reorder the remaining ones and renumber their
-        // sets against a list nobody asked for — and not leave half the list in prepared
-        // state either, which is why the whole order is resolved before the first update.
         const logExercisesMap = await fetchMapByIds<WorkoutLogExercise>(
           'workout_log_exercises',
           'id',
@@ -1146,7 +1048,6 @@ export class WorkoutService {
           return { groupId, logEx };
         });
 
-        // Update WorkoutLogExercise orders
         resolvedOrder.forEach(({ groupId, logEx }, index) => {
           preparedUpdates.push(
             logEx.prepareUpdate((record) => {
@@ -1157,7 +1058,6 @@ export class WorkoutService {
           );
         });
 
-        // Fetch all related sets in one batch, then group and sort them in memory.
         const allSets = await fetchByIds<WorkoutLogSet>(
           'workout_log_sets',
           'log_exercise_id',
@@ -1175,13 +1075,10 @@ export class WorkoutService {
           }
         }
 
-        // Ensure sets are ordered by their original set_order asc
         for (const sets of setsByLogExId.values()) {
           sets.sort((a, b) => a.setOrder - b.setOrder);
         }
 
-        // Update all WorkoutLogSet orders to match the new exercise order
-        // assigning them sequentially
         let currentSetOrder = 1;
         for (const { id } of orderedLogExercises) {
           const sets = setsByLogExId.get(id) || [];
@@ -1208,11 +1105,6 @@ export class WorkoutService {
     }
   }
 
-  /**
-   * Volume of one exercise in each of the last `limit` sessions of the same workout up to and
-   * including `workoutLogId`, oldest first. Only performed working sets count, like workout
-   * volume. Empty when the log was not started from a template.
-   */
   static async getExerciseVolumeHistory(
     workoutLogId: string,
     exerciseId: string,
@@ -1270,10 +1162,6 @@ export class WorkoutService {
       }));
   }
 
-  /**
-   * Completed sessions of a workout template, newest first. Takes the same date window and page
-   * as `getWorkoutHistory`.
-   */
   static async getWorkoutLogsByTemplate(
     templateId: string,
     options: Omit<CompletedLogsQuery, 'templateId'> = {}
@@ -1281,15 +1169,10 @@ export class WorkoutService {
     return this.fetchCompletedLogs({ ...options, templateId });
   }
 
-  /** Whether the template has been completed at least once. */
   static async hasCompletedSessions(templateId: string): Promise<boolean> {
     return (await this.getWorkoutLogsByTemplate(templateId, { limit: 1 })).length > 0;
   }
 
-  /**
-   * Get the current set (first unlogged set in superset-effective order) for a workout.
-   * Returns enriched set with exerciseId denormalized.
-   */
   static async getCurrentSet(workoutLogId: string): Promise<{
     set: EnrichedWorkoutLogSet;
     exercise: Exercise;
@@ -1305,10 +1188,6 @@ export class WorkoutService {
     return { set: currentSet, exercise };
   }
 
-  /**
-   * Get the next set (in superset-effective order) after the set with the given set_order.
-   * Returns enriched set with exerciseId denormalized.
-   */
   static async getNextSet(
     workoutLogId: string,
     currentSetOrder: number
@@ -1327,14 +1206,11 @@ export class WorkoutService {
     return { set: nextSet, exercise };
   }
 
-  /**
-   * Get workout progress metadata (current set = first unlogged in superset-effective order)
-   */
   static async getWorkoutProgress(workoutLogId: string): Promise<{
     totalSets: number;
     completedSets: number;
     currentSetOrder: number | null;
-    exerciseGrouping: Map<string, number[]>; // exerciseId -> set_order[]
+    exerciseGrouping: Map<string, number[]>;
   }> {
     const { sets } = await this.getWorkoutWithDetails(workoutLogId);
 
@@ -1343,7 +1219,6 @@ export class WorkoutService {
     const currentSet = getFirstUnloggedInEffectiveOrder(sets);
     const currentSetOrder = currentSet?.setOrder ?? null;
 
-    // Group sets by exercise
     const exerciseGrouping = new Map<string, number[]>();
     sets.forEach((set) => {
       const exerciseId = set.exerciseId ?? '';
@@ -1362,9 +1237,6 @@ export class WorkoutService {
     };
   }
 
-  /**
-   * Delete workout log (soft delete)
-   */
   static async deleteWorkoutLog(id: string): Promise<void> {
     const deletedSetIds: string[] = [];
 
@@ -1373,7 +1245,6 @@ export class WorkoutService {
       // Use callWriter to avoid nested writes since markAsDeleted is a @writer method
       await writer.callWriter(() => workoutLog.markAsDeleted());
 
-      // Also soft-delete all associated log exercises and their sets
       const logExercises = await database
         .get<WorkoutLogExercise>('workout_log_exercises')
         .query(Q.where('workout_log_id', id), Q.where('deleted_at', Q.eq(null)))
@@ -1399,9 +1270,6 @@ export class WorkoutService {
     void deleteBleDataPointsFiles(deletedSetIds).catch(() => {});
   }
 
-  /**
-   * Duplicate workout log (create a copy with all exercise blocks and sets, marked as not completed)
-   */
   static async duplicateWorkoutLog(id: string): Promise<WorkoutLog> {
     return await database.write(async () => {
       const originalLog = await database.get<WorkoutLog>('workout_logs').find(id);
@@ -1412,7 +1280,6 @@ export class WorkoutService {
 
       const now = Date.now();
 
-      // Get all log exercises from the original workout
       const originalLogExercises = await database
         .get<WorkoutLogExercise>('workout_log_exercises')
         .query(
@@ -1422,7 +1289,6 @@ export class WorkoutService {
         )
         .fetch();
 
-      // Create new workout log with "(Copy)" suffix
       const operations: Model[] = [];
       const originalSets = await fetchByIds<WorkoutLogSet>(
         'workout_log_sets',
@@ -1430,7 +1296,6 @@ export class WorkoutService {
         originalLogExercises.map((row) => row.id),
         Q.where('deleted_at', Q.eq(null))
       );
-      // fetchByIds chunks its queries, so order across the whole result here.
       originalSets.sort((a, b) => a.setOrder - b.setOrder);
       const setsByLogExerciseId = new Map<string, WorkoutLogSet[]>();
       for (const originalSet of originalSets) {
@@ -1449,7 +1314,7 @@ export class WorkoutService {
         log.icon = originalLog.icon ?? undefined;
         log.startedAt = now;
         log.timezone = getCurrentTimezone();
-        log.completedAt = undefined; // Not completed yet
+        log.completedAt = undefined;
         log.totalVolume = 0;
         log.exhaustionLevel = undefined;
         log.workoutScore = undefined;
@@ -1458,7 +1323,6 @@ export class WorkoutService {
       });
 
       operations.push(newLog);
-      // Copy all log exercises and their sets
       for (const originalLogExercise of originalLogExercises) {
         const newLogExercise = database
           .get<WorkoutLogExercise>('workout_log_exercises')
@@ -1501,11 +1365,6 @@ export class WorkoutService {
     });
   }
 
-  /**
-   * Backfill totalVolume for all completed workout logs that have a NULL volume.
-   * This runs after the v3 migration which wiped old reps×weight values so they
-   * can be replaced with the accurate average-1RM formula.
-   */
   static async backfillNullTotalVolumes(): Promise<void> {
     const logs = await database
       .get<WorkoutLog>('workout_logs')

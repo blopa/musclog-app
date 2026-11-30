@@ -9,7 +9,6 @@ import { MS_PER_SOLAR_DAY } from '@/utils/calendarDate';
 import { MUSCLE_LOAD_WINDOW_DAYS, type MuscleLoadSet } from '@/utils/muscleLoad';
 import { isWorkingSet } from '@/utils/workoutSetCompletion';
 
-/** A counted set, with what the UI needs to name it. */
 export type MuscleLoadSetDetail = MuscleLoadSet & {
   exerciseId: string;
   exerciseName: string;
@@ -18,14 +17,6 @@ export type MuscleLoadSetDetail = MuscleLoadSet & {
   workoutName: string;
 };
 
-/**
- * Sets from the muscle-load window, read from plaintext columns only.
- *
- * A set has no timestamp of its own, so each set takes its session's `completed_at`. That is the
- * moment the work was finished, and every set of one session shares it, so a session's sets age
- * together. Only completed, live sessions count. Warm-ups and sets that were not performed are
- * returned flagged, and `computeMuscleLoad` decides what they add (nothing).
- */
 export class MuscleLoadRepository {
   static async fetchRecentSets(now: number): Promise<MuscleLoadSetDetail[]> {
     const since = now - MUSCLE_LOAD_WINDOW_DAYS * MS_PER_SOLAR_DAY;

@@ -14,8 +14,6 @@ export function WeekdayPicker({ days, selectedDays, onToggleDay }: WeekdayPicker
     <View
       style={{
         flexDirection: 'row',
-        // Seven 40pt targets are wider than a phone at large text: wrap rather than cut the last
-        // days off, and keep the targets at full size.
         flexWrap: 'wrap',
         rowGap: theme.spacing.gap.sm,
         justifyContent: 'space-between',

@@ -47,7 +47,6 @@ function RestrictionRow({ row }: { row: ExerciseRestriction }) {
   const { t } = useTranslation();
   const { locale } = useFormatAppNumber();
   const [name, setName] = useState('');
-  // Read once per row: render must be pure, and "healed" does not need to flip while this is open.
   const [now] = useState(() => Date.now());
 
   useEffect(() => {
@@ -109,10 +108,6 @@ function RestrictionRow({ row }: { row: ExerciseRestriction }) {
   );
 }
 
-/**
- * Workout preferences that outlive a single session: the gyms the user trains in and the exercises
- * they never want suggested.
- */
 export function WorkoutSettingsModal({ visible, onClose }: WorkoutSettingsModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();

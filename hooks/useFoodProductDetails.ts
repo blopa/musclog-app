@@ -37,10 +37,6 @@ class ProductLookupTimeoutError extends Error {
   }
 }
 
-/**
- * A provider's answer, or null when it says it does not have the product (404). Everything else
- * (offline, timeout, rate limit, server error) throws, so it is never cached as an answer.
- */
 async function fetchProductJson<T>(url: string, signal?: AbortSignal): Promise<T | null> {
   const controller = new AbortController();
   const abort = () => controller.abort();
@@ -118,7 +114,6 @@ type BarcodeLookup = (
   signal?: AbortSignal
 ) => Promise<ProductDetailsQueryData | null>;
 
-/** One lookup per provider: the product, null when the provider lacks it, or a throw. */
 const BARCODE_LOOKUPS: Record<ExternalFoodProductSource, BarcodeLookup> = {
   openfood: fetchOFFProductByBarcode,
   usda: async (barcode, signal) => {
@@ -131,10 +126,6 @@ const BARCODE_LOOKUPS: Record<ExternalFoodProductSource, BarcodeLookup> = {
   },
 };
 
-/**
- * Asks the sources in parallel. The first to find the product wins and the others are aborted.
- * Null when every source answered that it lacks it; throws when none found it and one failed.
- */
 async function firstFoundProduct(
   sources: ExternalFoodProductSource[],
   barcode: string,
@@ -173,11 +164,6 @@ async function firstFoundProduct(
   }
 }
 
-/**
- * Looks a barcode up in the sources the setting allows: Open Food Facts and USDA together, then
- * Musclog. Null means they all lack the product. A source that could not be asked makes a miss an
- * error, because the product may be there.
- */
 async function findBarcodeProduct(
   barcode: string,
   searchSource: FoodSearchSource,
@@ -219,11 +205,6 @@ async function findBarcodeProduct(
   return null;
 }
 
-/**
- * Cross-source barcode lookup behind the "try another source" flow. Fetches every provider
- * other than {@link currentSource} in parallel and returns the first result whose core macros
- * are non-zero, or `null` when no other provider yields usable nutrition.
- */
 export async function findAlternateBarcodeSource(
   barcode: string,
   currentSource: BarcodeNutritionSource
@@ -245,10 +226,6 @@ export async function findAlternateBarcodeSource(
   return found ?? null;
 }
 
-/**
- * `data` is the product, or `status: 'failure'` when the sources lack it. A lookup that could not
- * be completed is an error (`isLoadingError`) and is tried again the next time it is asked for.
- */
 export function useFoodProductDetails(
   barcode: string | null,
   usdaId: string | number | null = null
@@ -272,7 +249,6 @@ export function useFoodProductDetails(
     },
     enabled: Boolean(barcode || usdaId),
     staleTime: 1000 * 60 * 10,
-    // Someone is waiting at the camera: one more try, but never a second 20 second wait.
     retry: (failureCount, error) =>
       failureCount < 1 && !(error instanceof ProductLookupTimeoutError),
     // Every lookup must end in an answer or an error; the default pauses it while a browser is offline.

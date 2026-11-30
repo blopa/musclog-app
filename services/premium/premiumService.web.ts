@@ -1,4 +1,3 @@
-// Web has no Premium: every call reports it, nothing touches storage or the network.
 import type {
   HostedConfig,
   PremiumResult,

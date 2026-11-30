@@ -37,7 +37,6 @@ const config = (provider: 'local' | 'openai'): CoachAIConfig => ({
   language: 'en-US',
 });
 
-// Alternating turns, oldest first.
 const history = Array.from({ length: 10 }, (_, i) => ({
   role: i % 2 === 0 ? ('user' as const) : ('coach' as const),
   content: `turn ${i}`,
@@ -56,7 +55,6 @@ describe('local chat request', () => {
     const body = mockCreate.mock.calls[0][0];
     expect(body.frequency_penalty).toBeGreaterThan(0);
     expect(body.presence_penalty).toBeGreaterThan(0);
-    // system + 6 history turns + the new message
     expect(body.messages).toHaveLength(8);
     expect(body.messages[1].content).toContain('turn 4');
     expect(body.messages.at(-1).content).toContain('thanks');
@@ -151,7 +149,6 @@ describe('local structured replies', () => {
     expect(result).toEqual({ kind: 'ok', value: { n: 7 } });
     expect(mockCreate).toHaveBeenCalledTimes(2);
     expect(mockCreate.mock.calls[1][0].messages[1].content).toContain('I cannot do that');
-    // Counted, so how often a small model needs the repair is visible.
     expect(reportAiEvent).toHaveBeenCalledWith('ai-structured-reply-repaired', {
       provider: 'local',
       operation: 'test',

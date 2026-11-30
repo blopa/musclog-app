@@ -12,10 +12,6 @@ import { rawQueryViaWatermelon } from '@/database/wmdbRaw';
 import { deleteBleDataPointsFiles } from '@/utils/bleWorkoutDataStorage';
 import { handleError } from '@/utils/handleError';
 
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
-
 type IntegrityIssue = {
   table: string;
   message: string;
@@ -29,11 +25,6 @@ export interface DatabaseRepairResult {
   deletedRootIds: string[];
   issues: IntegrityIssue[];
 }
-
-// ---------------------------------------------------------------------------
-// Resolution chain — maps each table to the sequence of SQL lookups needed
-// to walk from a corrupt row (rowid) up to the root record's id.
-// ---------------------------------------------------------------------------
 
 type LookupStep = {
   table: string;
@@ -79,10 +70,6 @@ function buildResolutionChains(descriptor: TableGroupDescriptor): Map<string, Lo
   traverse(descriptor.children, []);
   return chains;
 }
-
-// ---------------------------------------------------------------------------
-// SQLite helpers
-// ---------------------------------------------------------------------------
 
 function escapeId(identifier: string): string {
   return `"${identifier.replace(/"/g, '""')}"`;
@@ -148,19 +135,14 @@ async function collectIntegrityIssues(
 
       const matchedTable = [...watchedTables].find((t) => message.includes(t));
       if (matchedTable) {
-        // Known table — extract rowId so the resolver can walk up the chain.
         issues.push(parseIntegrityIssue(matchedTable, message));
       } else {
-        // Table name not in the message (page-level or index-only report).
-        // Include without a rowId: the resolver will skip it, but its presence
-        // keeps postReindexIssues.length > 0 so repair still proceeds.
         issues.push({ table: rootTable, message });
       }
     }
 
     return issues;
   } catch (error) {
-    // If the PRAGMA itself errors, the DB state is unknowable — treat as an issue.
     return [
       {
         table: rootTable,
@@ -235,10 +217,6 @@ async function reindexTables(tableNames: readonly string[]): Promise<boolean> {
   }
 }
 
-// Recursively soft-deletes children (depth-first) then the parent record.
-// Must be called from within an open database.write() block.
-// When collectByTable is provided, each deleted record's ID is appended to the
-// corresponding table entry so callers can do post-write cleanup (e.g. files).
 async function cascadeMarkDeleted(
   writer: Parameters<Parameters<typeof database.write>[0]>[0],
   records: Model[],
@@ -277,8 +255,6 @@ async function cascadeMarkDeleted(
   }
 }
 
-// Returns the IDs that were actually successfully soft-deleted (may be fewer than
-// the input if individual deletions fail and roll back).
 async function softDeleteRootRecords(
   rootIds: string[],
   descriptor: TableGroupDescriptor
@@ -290,9 +266,6 @@ async function softDeleteRootRecords(
 
   const deletedIds: string[] = [];
 
-  // One write transaction per root so each deletion is atomic: if anything
-  // fails mid-tree the entire transaction rolls back, leaving that root's
-  // graph untouched rather than in a partially-deleted state.
   for (const rootId of uniqueIds) {
     const collectByTable = new Map<string, string[]>();
     try {
@@ -316,7 +289,6 @@ async function softDeleteRootRecords(
       void deleteBleDataPointsFiles(deletedSetIds).catch(() => {});
     } catch (error) {
       handleError(error, 'DatabaseRepairService.softDeleteRootRecords');
-      // Log and continue — don't let one failed deletion abort the rest.
     }
   }
 
@@ -338,10 +310,6 @@ function allTablesInDescriptor(descriptor: TableGroupDescriptor): string[] {
   collect(descriptor.children);
   return tables;
 }
-
-// ---------------------------------------------------------------------------
-// Core repair orchestration
-// ---------------------------------------------------------------------------
 
 async function runRepair(
   error: unknown,
@@ -379,7 +347,6 @@ async function runRepair(
     return result;
   }
 
-  // postReindexIssues.length > 0 is guaranteed here.
   const rootIdsToDelete = await resolveRootIdsFromIssues(postReindexIssues, chains);
 
   if (rootIdsToDelete.length === 0) {
@@ -397,15 +364,7 @@ async function runRepair(
   return result;
 }
 
-// ---------------------------------------------------------------------------
-// Per-group in-flight deduplication
-// ---------------------------------------------------------------------------
-
 const repairsInFlight = new Map<string, Promise<DatabaseRepairResult>>();
-
-// ---------------------------------------------------------------------------
-// Public API
-// ---------------------------------------------------------------------------
 
 export class DatabaseRepairService {
   static async repairIfNeeded(
@@ -448,12 +407,6 @@ export class DatabaseRepairService {
   }
 }
 
-/**
- * Convenience wrapper used by service catch blocks.
- * Attempts repair; if something was fixed, retries the operation once.
- * Returns `undefined` if repair had no effect or the retry also failed,
- * so callers can safely check `repaired !== undefined` even when T includes null.
- */
 export async function retryAfterRepair<T>(
   error: unknown,
   descriptor: TableGroupDescriptor,

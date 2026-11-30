@@ -40,31 +40,18 @@ import { FullScreenModal } from './FullScreenModal';
 type EditGymModalProps = {
   visible: boolean;
   onClose: () => void;
-  /** The gym to edit, or `null` to create one. */
   gym: GymSnapshot | null;
-  /** True when no other gym exists, so the new one should become the active gym straight away. */
   isFirstGym?: boolean;
 };
 
 type PlateRow = { weightKg: number; count: number };
 
-// Plates come in quarters (1.25 kg, 2.5 lb): two decimals keep exactly what people type.
 const DISPLAY_DECIMALS = 2;
 const roundDisplay = (value: number) =>
   Math.round(value * 10 ** DISPLAY_DECIMALS) / 10 ** DISPLAY_DECIMALS;
-/** Fine adjustment of the smallest step: stacks and dumbbells come in odd jumps. */
 const INCREMENT_NUDGE = 0.5;
-/** Fine adjustment of a new plate's weight: change plates go down to a quarter of a unit. */
 const PLATE_NUDGE = 0.25;
 
-/**
- * Create or edit a gym profile. The form works in the gym's display unit — the one the user
- * pinned for it, else the account's — and converts to kilograms once, on save: a lifter in pounds
- * types "45" and the app stores 20.4116567.
- *
- * The pinned unit is only ever what the user chose in the picker. It must never be copied from the
- * account on save, or switching the account's units later would leave every gym on the old one.
- */
 export function EditGymModal({ visible, onClose, gym, isFirstGym = false }: EditGymModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -73,8 +60,6 @@ export function EditGymModal({ visible, onClose, gym, isFirstGym = false }: Edit
   const { showSnackbar } = useSnackbar();
 
   const [name, setName] = useState('');
-  // Weights are held in kilograms, like the plates: the picked unit only changes how they are
-  // shown and typed, so switching it back and forth can never drift a value.
   const [barKg, setBarKg] = useState(0);
   const [incrementKg, setIncrementKg] = useState(0);
   const [plates, setPlates] = useState<PlateRow[]>([]);
@@ -87,14 +72,10 @@ export function EditGymModal({ visible, onClose, gym, isFirstGym = false }: Edit
   const units = resolveWeightUnits({ account: accountUnits, gym: unitChoice });
   const unit = t(getWeightUnitI18nKey(units));
   const shown = (kg: number) => roundDisplay(kgToDisplay(kg, units));
-  // A nudge happens on the number the user sees, then goes back to kilograms.
   const nudged = (kg: number, delta: number, min: number) =>
     displayToKg(Math.max(min, roundDisplay(shown(kg) + delta)), units);
-  // The bar moves by the default step (2.5 kg / 5 lb); a new plate starts at twice it.
   const barStep = shown(defaultWeightIncrementKg(units));
 
-  // Seed the form each time the modal opens (or switches gym). It is a snapshot on purpose: a
-  // subscription would overwrite what the user is typing whenever any gym changes.
   const gymId = gym?.id ?? null;
   useEffect(() => {
     if (!visible) {
@@ -119,7 +100,6 @@ export function EditGymModal({ visible, onClose, gym, isFirstGym = false }: Edit
     };
 
     seed();
-    // `gym` is read through its id: the object changes identity on every unrelated gym edit.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, gymId, accountUnits]);
 

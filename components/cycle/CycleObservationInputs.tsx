@@ -9,7 +9,6 @@ import { OBSERVATION_FIELD_LABEL_KEYS } from '@/utils/cycle/preferences';
 import type { CycleConfig } from '@/utils/cycle/types';
 import { getTemperatureUnitLabel } from '@/utils/unitConversion';
 
-/** Whole keys, so `check-translations` sees them. */
 const PILL_ANSWER_KEYS = {
   taken: 'cycle.daySheet.pill.taken',
   skipped: 'cycle.daySheet.pill.skipped',
@@ -35,7 +34,6 @@ export function CycleObservationInputs({
         kind = 'number';
       }
 
-      // The draft holds temperature in the person's own unit (see observationDraft).
       const label =
         key === 'temperatureC'
           ? `${t(OBSERVATION_FIELD_LABEL_KEYS[key])} (${getTemperatureUnitLabel(units)})`
@@ -119,8 +117,6 @@ export function CycleObservationInputs({
 
   return (
     <View className="gap-4">
-      {/* Written by the pill reminder's buttons, so it appears only once an answer exists — and then
-          it can be corrected here, since a tap on a lock screen is easy to get wrong. */}
       {value.pill ? (
         <View className="gap-2">
           <Text className="text-sm font-semibold text-text-primary">

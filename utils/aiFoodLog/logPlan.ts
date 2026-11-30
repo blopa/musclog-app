@@ -2,11 +2,6 @@ import { storedMealCarbs } from '@/utils/carbsConvention';
 
 import { type FoodLogFood, MEAL_NAME_MAX } from './contract';
 
-/**
- * A food shaped for `NutritionService.normalizeAiMealIngredients` (which keys energy as `kcal`)
- * and for the review. `hasOwnMacros` remembers whether the file gave the numbers itself: a food
- * that only named a foundation `foodId` counts only while that id resolves.
- */
 export type FoodLogIngredient = {
   name: string;
   kcal: number;
@@ -19,7 +14,6 @@ export type FoodLogIngredient = {
   hasOwnMacros: boolean;
 };
 
-/** One food of a batch, in the shape `NutritionService.logCustomMealsBatch` takes. */
 export type FoodLogBatchIngredient = {
   name: string;
   calories: number;
@@ -57,11 +51,6 @@ export function toIngredients(foods: readonly FoodLogFood[]): FoodLogIngredient[
   }));
 }
 
-/**
- * Splits foods after the foundation lookup. `normalizeAiMealIngredients` drops the `foodId` of an
- * id it cannot find, which leaves a food with no id and, if the file gave none, zero macros:
- * logging that would record a 0 kcal food, so it is reported and left out instead.
- */
 export function partitionResolved(ingredients: readonly FoodLogIngredient[]): {
   usable: FoodLogIngredient[];
   unresolved: FoodLogIngredient[];
@@ -79,10 +68,6 @@ export function partitionResolved(ingredients: readonly FoodLogIngredient[]): {
   return { usable, unresolved };
 }
 
-/**
- * What the review totals: energy and macros as they will appear in the diary once logged, so the
- * figures the person checks are the figures they get.
- */
 export function sumIngredients(ingredients: readonly FoodLogIngredient[]): FoodLogTotals {
   return ingredients.reduce<FoodLogTotals>(
     (totals, ingredient) => ({
@@ -111,17 +96,12 @@ export function toBatchIngredients(
   }));
 }
 
-/** Foods can only be one meal when there are at least two of them. */
 export function canGroupFoods(count: number): boolean {
   return count >= 2;
 }
 
 export type FoodLogGrouping = { group: boolean; mealName: string };
 
-/**
- * The assistant says "one meal" by naming it; the person can still turn that off in the review.
- * `foodCount` is the foods that survived the import, not the ones the file listed.
- */
 export function defaultGrouping(foodCount: number, mealName?: string): FoodLogGrouping {
   return {
     group: canGroupFoods(foodCount) && Boolean(mealName),
@@ -129,7 +109,6 @@ export function defaultGrouping(foodCount: number, mealName?: string): FoodLogGr
   };
 }
 
-/** A name for a grouped meal the person left blank: its foods, trimmed to the name limit. */
 function nameFromFoods(foods: readonly { name: string }[]): string {
   const joined = foods.map((food) => food.name).join(', ');
   return joined.length <= MEAL_NAME_MAX
@@ -137,10 +116,6 @@ function nameFromFoods(foods: readonly { name: string }[]): string {
     : `${joined.slice(0, MEAL_NAME_MAX - 1).trimEnd()}…`;
 }
 
-/**
- * Whether the foods are logged as one meal, and under what name. A single food, or a switch left
- * off, logs loose entries; a grouped meal always has a name.
- */
 export function resolveGrouping(
   foods: readonly { name: string }[],
   { group, mealName }: FoodLogGrouping

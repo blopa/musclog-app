@@ -4,10 +4,6 @@ import { Text } from 'react-native';
 
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 
-/**
- * Says that a TDEE was measured over an earlier stretch of tracking (the recent weeks had too
- * little data), and how to refresh it. Shown wherever such a TDEE is shown as a number.
- */
 export function PastTdeeWindowNote({
   startMs,
   endMs,

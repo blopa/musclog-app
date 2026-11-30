@@ -73,8 +73,6 @@ describe('activeWorkoutStorage', () => {
   });
 
   describe('clearActiveWorkoutLogId', () => {
-    // The id and its insight key are removed in one multiRemove so a concurrent read can
-    // never observe "no active workout, but insights for it still dismissed".
     it('removes the id and the workout-scoped insight key in a single atomic multiRemove', async () => {
       await setActiveWorkoutLogId('log-1');
       await setInsightDismissed('log-1', 'fueling');
@@ -122,7 +120,6 @@ describe('activeWorkoutStorage', () => {
 
   describe('dismissed insights', () => {
     it('round-trips a dismissed insight and merges it into an existing record', async () => {
-      // A record written by an older build (its phase card is gone) is kept, not clobbered.
       await AsyncStorage.setItem('workout_insights_log-1', JSON.stringify({ hormonal: true }));
       await expect(getDismissedInsights('log-1')).resolves.toEqual({ hormonal: true });
 
@@ -137,8 +134,6 @@ describe('activeWorkoutStorage', () => {
       await expect(getDismissedInsights('log-unknown')).resolves.toEqual({});
     });
 
-    // Corrupt JSON (a half-written value, a schema change) must degrade to "nothing dismissed"
-    // rather than blowing up the workout screen that renders the insight cards.
     it('returns an empty object when the stored JSON is unparseable', async () => {
       await AsyncStorage.setItem(INSIGHTS_KEY('log-1'), '{not json');
 
@@ -151,8 +146,6 @@ describe('activeWorkoutStorage', () => {
       await expect(getDismissedInsights('log-2')).resolves.toEqual({});
     });
 
-    // Dismissing an insight is a cosmetic preference: a storage failure must not bubble up
-    // into the tap handler.
     it('swallows a write failure', async () => {
       (AsyncStorage.setItem as jest.Mock).mockRejectedValueOnce(new Error('disk full'));
 
@@ -169,8 +162,6 @@ describe('activeWorkoutStorage', () => {
       await expect(AsyncStorage.getItem(REST_TIMER_WORKOUT_KEY)).resolves.toBe('log-1');
     });
 
-    // A timer left behind by a previous workout must not leak into the next one, otherwise
-    // the new workout opens with a phantom (or already-expired) rest countdown.
     it('returns null when the stored timer belongs to a different workout', async () => {
       await setRestTimerEndAt('log-1', 1_700_000_000_000);
 

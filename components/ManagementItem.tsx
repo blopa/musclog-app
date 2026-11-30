@@ -9,7 +9,6 @@ type ManagementItemProps = {
   onPress?: () => void;
 };
 
-/** One entry of the Profile "Management" list. A row of a `ListGroup`. */
 export function ManagementItem({ title, description, icon, onPress }: ManagementItemProps) {
   return (
     <ListRow variant="grouped" icon={icon} title={title} subtitle={description} onPress={onPress} />

@@ -2,7 +2,6 @@ import type { AppleAvailability } from '@/modules/on-device-ai';
 
 export type OnDeviceMessage = { role: 'user' | 'assistant'; content: string };
 
-/** Apple Intelligence exists on iOS only. */
 export async function getAppleAvailability(): Promise<AppleAvailability> {
   return 'unsupportedOs';
 }

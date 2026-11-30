@@ -66,15 +66,13 @@ describe('frame header', () => {
     );
     expect(parseFrame(good)).not.toBeNull();
 
-    // A QR code from somewhere else — this is the common case, not an edge case.
     const wrongMagic = good.slice();
     wrongMagic[0] = 0xd2;
     expect(parseFrame(wrongMagic)).toBeNull();
 
-    expect(parseFrame(good.subarray(0, HEADER_LEN))).toBeNull(); // header with no block
-    expect(parseFrame(good.subarray(0, good.length - 1))).toBeNull(); // truncated block
+    expect(parseFrame(good.subarray(0, HEADER_LEN))).toBeNull();
+    expect(parseFrame(good.subarray(0, good.length - 1))).toBeNull();
 
-    // k=0 would divide by zero downstream; blockLen/totalLen=0 are equally nonsensical.
     for (const [offset, setter] of [
       [8, 'setUint16'],
       [10, 'setUint16'],
@@ -87,8 +85,6 @@ describe('frame header', () => {
   });
 
   it('parses a frame sitting at a non-zero byteOffset', () => {
-    // parseFrame builds its DataView from byteOffset/byteLength. A frame that arrives as a
-    // subarray of a larger buffer must not read its neighbours' bytes.
     const header: FrameHeader = {
       sessionId: 7,
       seq: 9,
@@ -117,8 +113,6 @@ describe('streamIdentity', () => {
   };
 
   it('is invariant in seq and only seq', () => {
-    // seq is the one field that varies within a stream; every other field changing means this is
-    // a different transfer and the decoder must be rebuilt.
     expect(streamIdentity({ ...base, seq: 99999 })).toBe(streamIdentity(base));
 
     const varying: (keyof FrameHeader)[] = ['sessionId', 'k', 'blockLen', 'totalLen', 'payloadFnv'];
@@ -128,9 +122,6 @@ describe('streamIdentity', () => {
   });
 
   it('cannot be confused by its own separator', () => {
-    // Without a separator, {k:1, blockLen:23} and {k:12, blockLen:3} would collide — and a
-    // mismatched frame fed into the wrong decoder corrupts it silently, surfacing only as a
-    // checksum failure after the whole transfer has run.
     expect(streamIdentity({ ...base, k: 1, blockLen: 23 })).not.toBe(
       streamIdentity({ ...base, k: 12, blockLen: 3 })
     );
@@ -141,8 +132,8 @@ describe('fnv1a', () => {
   it('matches its recorded values', () => {
     // Used as the frame header's payload checksum, so it is wire format too.
     expect(fnv1a(new Uint8Array(0))).toBe(0x811c9dc5);
-    expect(fnv1a(new Uint8Array([0x61]))).toBe(0xe40c292c); // "a"
-    expect(fnv1a(new Uint8Array([0x61, 0x62, 0x63]))).toBe(0x1a47e90b); // "abc"
+    expect(fnv1a(new Uint8Array([0x61]))).toBe(0xe40c292c);
+    expect(fnv1a(new Uint8Array([0x61, 0x62, 0x63]))).toBe(0x1a47e90b);
   });
 
   it('returns an unsigned 32-bit value', () => {

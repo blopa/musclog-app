@@ -13,60 +13,27 @@ import { createVoiceLevelMeter, type VoiceLevelMeter } from '@/utils/voiceLevel'
 
 export type HoldToTranscribePhase = 'idle' | 'preparing' | 'listening' | 'finishing';
 
-/** What the person is shown once a hold ends; a tap's "hold it" hint is a snackbar instead. */
 export type HoldToTranscribeOutcome = Exclude<VoiceOutcome, { kind: 'tooShort' }>;
 
 export type HoldToTranscribe = {
-  /** `preparing` covers permission and availability checks, `finishing` the wait for the last result. */
   phase: HoldToTranscribePhase;
-  /** The hold goes on without a finger on the button, until a press on it or `cancel`. */
   locked: boolean;
-  /** What this hold has heard so far, for a live caption; empty outside a hold. */
   liveText: string;
-  /**
-   * The microphone level of the running hold, for a waveform: measured on a phone, one burst per
-   * recognized result on the web (`utils/voiceLevel.ts`). Stable for the hook's lifetime and reset
-   * at every session start; reading it never re-renders.
-   */
   level: VoiceLevelMeter;
-  /** The last hold's text or failure, until `dismissOutcome`. */
   outcome: HoldToTranscribeOutcome | null;
-  /** Starts a hold; on a locked one, finishes it. */
   onPressIn: () => void;
-  /** Finishes the hold, unless it is locked. */
   onPressOut: () => void;
-  /** Keeps the running hold going after the finger leaves. */
   lock: () => void;
-  /** Throws the running hold away: no text, no outcome. */
   cancel: () => void;
   dismissOutcome: () => void;
-  /** Android only: asks the system to download the speech model for the app's language. */
   downloadLanguage: () => Promise<void>;
-  /** Web only: accepts the notice about the browser doing the speech recognition. */
   allowBrowserRecognition: () => Promise<void>;
 };
 
 export type HoldToTranscribeOptions = {
-  /**
-   * Takes a successful transcript instead of the transcript modal. Returning `true` means the
-   * caller handled it (`outcome` stays null); `false` falls back to showing it. Failures and
-   * too-short taps never reach it. Read through a ref, so a new function identity is harmless.
-   */
   onText?: (text: string) => boolean;
 };
 
-/**
- * Hold-to-talk speech to text in the app's language: recognized on the device on a phone, by the
- * browser on the web.
- *
- * One hold is one recognition session: press-in checks permission and availability, then starts
- * continuous recognition; letting go stops it and the final text (or why there is none) becomes
- * `outcome`, unless `options.onText` takes the text. A hold can also be locked, which keeps it
- * listening (restarting a recognizer that ends by itself) until the next press, or cancelled.
- * Listeners exist only while this instance's session runs, so the copies of the bottom bar that
- * hidden tabs keep mounted never react to another bar's session. The pure rules are
- * `utils/voiceInput.ts`, and the imperative recognizer session lives in `services/voiceRecognition.ts`.
- */
 export function useHoldToTranscribe(options?: HoldToTranscribeOptions): HoldToTranscribe {
   const { t, i18n } = useTranslation();
   const { showSnackbar } = useSnackbar();

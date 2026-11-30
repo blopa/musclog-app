@@ -24,7 +24,6 @@ export type MuscleSlug =
   | 'upper-back';
 
 export const MUSCLE_TO_SLUGS: Record<string, MuscleSlug[]> = {
-  // Primary muscle groups
   abdomen: ['abs', 'obliques'],
   arms: ['biceps', 'triceps', 'forearm'],
   back: ['upper-back', 'lower-back', 'trapezius'],
@@ -33,7 +32,6 @@ export const MUSCLE_TO_SLUGS: Record<string, MuscleSlug[]> = {
   glutes: ['gluteal'],
   legs: ['quadriceps', 'hamstring', 'gluteal', 'calves'],
   shoulders: ['deltoids'],
-  // Legacy / alternate primary group names
   abs: ['abs', 'obliques'],
   biceps: ['biceps'],
   calves: ['calves'],
@@ -41,7 +39,6 @@ export const MUSCLE_TO_SLUGS: Record<string, MuscleSlug[]> = {
   hamstrings: ['hamstring'],
   quads: ['quadriceps'],
   triceps: ['triceps'],
-  // Target muscles
   abductors: ['gluteal'],
   adductors: ['adductors'],
   anterior_deltoid: ['deltoids'],
@@ -66,7 +63,6 @@ export const MUSCLE_TO_SLUGS: Record<string, MuscleSlug[]> = {
   transverse_abdominis: ['abs'],
   traps: ['trapezius'],
   upper_traps: ['trapezius'],
-  // Special groups
   full_body: [
     'chest',
     'upper-back',

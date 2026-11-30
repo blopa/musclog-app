@@ -12,7 +12,6 @@ const STORED: MirroredSettings = {
   appLockScopesRaw: 'cycle',
 };
 
-// The mirror keeps its snapshot at module scope, so each test loads a fresh copy.
 function loadMirror(): Mirror {
   let mirror!: Mirror;
   jest.isolateModules(() => {
@@ -66,8 +65,6 @@ describe('settings mirror', () => {
     expect(mirror.getSettingsMirror()?.theme).toBe('kinetic-light');
   });
 
-  // A partial mirror must not count as one: SettingsProvider treats any mirror as knowing the
-  // lock scopes, so a copy missing them would read as "no lock".
   it.each([
     ['corrupt JSON', '{not json'],
     ['missing lock scopes', JSON.stringify({ ...STORED, appLockScopesRaw: undefined })],

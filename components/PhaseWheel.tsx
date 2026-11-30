@@ -11,10 +11,8 @@ import type { CyclePhase, PhaseSegment } from '@/utils/cycle/cycleTimeline';
 
 type PhaseWheelProps = {
   currentPhase: CyclePhase | null;
-  /** Days since the last logged period start. */
   cycleDay: number;
   totalDays: number;
-  /** From the cycle timeline. Null when the layout would be a guess (late, hidden). */
   segments: PhaseSegment[] | null;
 };
 
@@ -49,25 +47,19 @@ export function PhaseWheel({ currentPhase, cycleDay, totalDays, segments }: Phas
 
   const size = 260;
   const strokeWidth = 16;
-  const markerRadius = strokeWidth / 2 + 4; // 12 — day indicator circle radius
-  // Constrain ring radius so the marker never clips the SVG boundary
-  const radius = size / 2 - strokeWidth / 2 - markerRadius - 2; // 116
+  const markerRadius = strokeWidth / 2 + 4;
+  const radius = size / 2 - strokeWidth / 2 - markerRadius - 2;
   const center = size / 2;
   const circumference = 2 * Math.PI * radius;
 
-  // Small angular gap (in degrees) between segments for visual clarity
   const gapDeg = (3 / circumference) * 360;
 
-  // Current day indicator angle (progress through the cycle)
-  // Clamped so an overdue period parks the marker at the end instead of wrapping to Day 1.
   const dayRotation = (Math.min(cycleDay - 1, totalDays) / totalDays) * 360;
 
   return (
     <View className="items-center justify-center" style={{ width: size, height: size }}>
       <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-        {/* Outer G rotates origin so 0° = top (12 o'clock) */}
         <G transform={`rotate(-90, ${center}, ${center})`}>
-          {/* Track background */}
           <Circle
             cx={center}
             cy={center}
@@ -77,13 +69,11 @@ export function PhaseWheel({ currentPhase, cycleDay, totalDays, segments }: Phas
             fill="transparent"
           />
 
-          {/* Phase arcs */}
           {PHASES.map((phase) => {
             const startDay = phase.startDay;
             const rawStartDeg = (startDay / totalDays) * 360;
             const rawSweepDeg = (phase.length / totalDays) * 360;
 
-            // Inset each segment by half the gap on each side
             const startDeg = rawStartDeg + gapDeg / 2;
             const sweepDeg = rawSweepDeg - gapDeg;
 
@@ -107,7 +97,6 @@ export function PhaseWheel({ currentPhase, cycleDay, totalDays, segments }: Phas
             );
           })}
 
-          {/* Current day marker */}
           <G transform={`rotate(${dayRotation}, ${center}, ${center})`}>
             <Circle
               cx={center + radius}
@@ -121,7 +110,6 @@ export function PhaseWheel({ currentPhase, cycleDay, totalDays, segments }: Phas
         </G>
       </Svg>
 
-      {/* Center overlay: what was logged (the day count), then the estimated phase */}
       <View className="absolute items-center justify-center">
         <Text className="text-xs font-semibold text-text-tertiary">{t('focus.day')}</Text>
         <Text className="text-5xl font-bold text-text-primary">{formatInteger(cycleDay)}</Text>

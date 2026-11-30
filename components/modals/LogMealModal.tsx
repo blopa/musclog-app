@@ -41,17 +41,11 @@ type LogMealModalProps = {
     protein: number;
     carbs: number;
     fat: number;
-    /** Grams the displayed macros refer to; defaults to 100g when omitted. */
     grams?: number;
   };
   ingredients?: Ingredient[];
   initialMealType?: MealType;
   initialDate?: Date;
-  /**
-   * Awaited: the modal stays open (and says nothing) until the save finishes, and stays open when it
-   * throws, so a failed save does not look like a logged meal. `date` is the calendar day and `time`
-   * the time of day on it; combine them with `combineLocalDateAndTime`.
-   */
   onLogMeal: (data: LogMealData) => void | Promise<void>;
 };
 
@@ -89,7 +83,6 @@ export function LogMealModal({
     localCalendarDayDate(initialDate ?? new Date())
   );
   const [showDatePicker, setShowDatePicker] = useState(false);
-  // Read once: render must be pure, and a meal logged "now" is the common case.
   const [selectedTime, setSelectedTime] = useState(() => new Date());
   const [showTimePicker, setShowTimePicker] = useState(false);
   const [selectedMealType, setSelectedMealType] = useState<MealType>(initialMealType ?? 'lunch');
@@ -174,7 +167,6 @@ export function LogMealModal({
       });
       onClose();
     } catch (error) {
-      // The host reports its own failure; staying open lets the user retry without redoing the form.
       console.error('[LogMealModal] logging failed:', error);
     } finally {
       setIsLogging(false);
@@ -240,7 +232,6 @@ export function LogMealModal({
           variant="default"
         />
 
-        {/* Meal Type Selector */}
         <View>
           <Text
             className="mb-3 text-xs font-semibold"

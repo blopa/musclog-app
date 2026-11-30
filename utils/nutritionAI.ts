@@ -6,9 +6,6 @@ import { aiIngredientMacrosPer100g } from './carbsConvention';
 import type { GenerateMealPlanResponse, MacroEstimate, NutritionEntry } from './coachAI';
 import { roundToDecimalPlaces } from './roundDecimal';
 
-/**
- * Normalize macros by weight (convert to per-100g)
- */
 export function normalizeMacrosByGrams(macros: MacroEstimate, grams: number): MacroEstimate {
   if (grams <= 0) {
     return macros;
@@ -28,9 +25,6 @@ export function normalizeMacrosByGrams(macros: MacroEstimate, grams: number): Ma
   };
 }
 
-/**
- * Merge duplicate foods from parsed nutrition (same name, same day)
- */
 export function mergeDuplicateFoods(entries: NutritionEntry[]): NutritionEntry[] {
   const merged = new Map<string, NutritionEntry>();
 
@@ -56,9 +50,6 @@ export function mergeDuplicateFoods(entries: NutritionEntry[]): NutritionEntry[]
   return Array.from(merged.values());
 }
 
-/**
- * Validate nutrition entry values
- */
 export function isValidNutritionEntry(entry: NutritionEntry): boolean {
   return !!(
     entry.productTitle &&
@@ -72,9 +63,6 @@ export function isValidNutritionEntry(entry: NutritionEntry): boolean {
   );
 }
 
-/**
- * Convert meal type number to readable string
- */
 export function mealTypeToString(mealType: number): string {
   const types: Record<number, string> = {
     1: 'Breakfast',
@@ -86,9 +74,6 @@ export function mealTypeToString(mealType: number): string {
   return types[mealType] || 'Unknown';
 }
 
-/**
- * Calculate daily totals from nutrition entries
- */
 export function calculateNutritionTotals(entries: NutritionEntry[]) {
   return {
     totalCalories: entries.reduce((sum, e) => sum + e.calories, 0),
@@ -101,10 +86,6 @@ export function calculateNutritionTotals(entries: NutritionEntry[]) {
   };
 }
 
-/**
- * Process generated meal plan response from AI
- * Creates new meal templates in the database
- */
 export async function processMealPlanResponse(response: GenerateMealPlanResponse): Promise<{
   mealIds: string[];
   description: string;
@@ -135,18 +116,15 @@ export async function processMealPlanResponse(response: GenerateMealPlanResponse
       let totalCarbs = 0;
       let totalFats = 0;
 
-      // Normalize first: fill in real macros for any ingredient matched to a foundation food
       const normalizedIngredients = await NutritionService.normalizeAiMealIngredients(
         aiMeal.ingredients
       );
 
       for (const ingredient of normalizedIngredients) {
-        // Reuse the existing food when the LLM matched a foundation food; create custom otherwise
         let foodId: string;
         if (ingredient.foodId) {
           foodId = ingredient.foodId;
         } else {
-          // aiIngredientMacrosPer100g normalizes carbs from the LLM's net convention to total.
           const macros = aiIngredientMacrosPer100g(ingredient);
           const food = await FoodService.createCustomFood(ingredient.name, {
             calories: roundToDecimalPlaces(macros.calories),
@@ -171,7 +149,6 @@ export async function processMealPlanResponse(response: GenerateMealPlanResponse
 
       const mealName = `${aiMeal.name} (Day ${aiMeal.day})`;
 
-      // Create the meal template
       const meal = await MealService.createMealFromFoods(
         mealName,
         foodItems,

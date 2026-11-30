@@ -13,7 +13,6 @@ type Node = {
   items?: Node;
 };
 
-/** Every object in a schema, so a strict-mode rule can be checked at any depth. */
 function objects(node: Node, found: Node[] = []): Node[] {
   if (node.type === 'object') {
     found.push(node);

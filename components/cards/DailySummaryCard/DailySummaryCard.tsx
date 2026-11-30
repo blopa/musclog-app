@@ -45,11 +45,6 @@ type DailySummaryCardProps = {
   highlightThresholdStyle?: 'default' | 'none' | 'simple';
   menuButton?: React.ReactNode;
   intuitiveMode?: boolean;
-  /**
-   * 5-char binary string controlling which macros are shown.
-   * Positions: 0=carbs, 1=protein, 2=fats, 3=fiber, 4=alcohol.
-   * Defaults to '11111' (show all). Pass from useSettings().nutritionDisplay.
-   */
   nutritionDisplay?: string;
   weeklyAverages?: WeeklyAverages;
 };
@@ -79,7 +74,6 @@ export function DailySummaryCard({
   const [currentPage, setCurrentPage] = useState(0);
   const hasWeeklyData = weeklyAverages != null;
 
-  // Calculate enabled macros count (excluding alcohol since it's displayed separately)
   const enabledMacrosCount = [showCarbs, showProtein, showFats, showFiber].filter(Boolean).length;
 
   const [isNarrowProtein, isNarrowCarbs, isNarrowFats, isNarrowFiber] = isNarrowLayout(
@@ -247,9 +241,7 @@ export function DailySummaryCard({
             }
           }}
         >
-          {/* Page 1 — Today */}
           <View style={{ width: pageWidth }} className="gap-3 p-4">
-            {/* Main calorie section */}
             <View className="gap-2">
               <View className="flex-row items-center justify-between">
                 <View className="flex-row items-start gap-1">
@@ -295,7 +287,6 @@ export function DailySummaryCard({
                 {menuButton ? menuButton : null}
               </View>
 
-              {/* Progress bar */}
               <View className="gap-1.5">
                 <View className="flex-row items-center justify-between">
                   {intuitiveMode ? (
@@ -353,12 +344,10 @@ export function DailySummaryCard({
               </View>
             </View>
 
-            {/* Macros grid */}
             {dailyMacroItems.length > 0 ? (
               <View className="flex-row gap-2">
                 {dailyMacroItems.map((macro) => (
                   <View key={macro.label} className="min-w-0 flex-1 gap-1.5">
-                    {/* Label above the figure: side by side they fought for width and the label truncated. */}
                     <View className="gap-0.5">
                       <Text
                         className="font-semibold tabular-nums"
@@ -385,8 +374,6 @@ export function DailySummaryCard({
                         />
                       ) : null}
                       {!highlightThresholds || macro.status === 'not-reached' ? (
-                        // Wraps: a four-column row is narrow, and "131,9/180g" used to run into
-                        // the next column's figure at large text or in a longer language.
                         <View className="flex-row flex-wrap items-baseline">
                           <Text
                             className="text-xs font-semibold tabular-nums"
@@ -412,8 +399,6 @@ export function DailySummaryCard({
                         </View>
                       ) : null}
                     </View>
-                    {/* Value over goal and the bar already say how far along it is; a percentage
-                        was a third encoding of the same number. */}
                     <View
                       className="h-1 overflow-hidden rounded-full"
                       style={{ backgroundColor: theme.colors.colorfulCard.track }}
@@ -433,7 +418,6 @@ export function DailySummaryCard({
               </View>
             ) : null}
 
-            {/* Alcohol */}
             {showAlcohol && secondaryNutrients && (secondaryNutrients.alcohol ?? 0) > 0 ? (
               <View
                 className="flex-row items-center justify-start pt-2"
@@ -469,10 +453,8 @@ export function DailySummaryCard({
             ) : null}
           </View>
 
-          {/* Page 2 — Weekly Average */}
           {hasWeeklyData ? (
             <View style={{ width: pageWidth }} className="gap-3 p-4">
-              {/* Average calorie number, labelled the way page 1 labels its goal. */}
               <View className="flex-row items-center justify-between">
                 <View className="flex-row items-start gap-1">
                   <Text
@@ -509,11 +491,6 @@ export function DailySummaryCard({
                 {menuButton ? menuButton : null}
               </View>
 
-              {/*
-                The same strip the home screen's energy row uses, so the two reads of
-                "a handful of numbers to scan across" look identical; only the palette
-                differs, because this one sits on the hero card.
-              */}
               <StatStrip
                 items={weeklyMacroItems.map((macro) => ({
                   key: macro.label,
@@ -534,7 +511,6 @@ export function DailySummaryCard({
           ) : null}
         </ScrollView>
 
-        {/* Pagination dots */}
         {hasWeeklyData ? (
           <View className="flex-row justify-center gap-1.5 pb-2">
             {[0, 1].map((i) => (

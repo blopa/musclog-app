@@ -3,13 +3,10 @@ import { render, screen } from '@testing-library/react';
 import { GenericCard } from '@/components/cards/GenericCard';
 import { useSurfaceColor } from '@/context/SurfaceColorContext';
 
-// Scope's card is a step lighter than its page, which is exactly where a fade to the wrong
-// surface shows as a band, so it is the palette the cases below run on.
 const mockTheme = () => require('@/theme').THEMES['kinetic-scope'];
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => mockTheme() }));
 
-/** Reads what a fade inside the card would fade into. */
 function SurfaceProbe() {
   return <span data-testid="surface">{useSurfaceColor()}</span>;
 }

@@ -1,9 +1,3 @@
-/**
- * Turning downloaded files into an install: hash them against the manifest, move them into
- * `models/<id>@<revision>/` through a staging folder, write `installed.json` last, then drop the
- * revisions this one replaces. It publishes nothing: the store hears about each phase through
- * `onPhase`.
- */
 import * as FileSystem from 'expo-file-system/legacy';
 
 import type { LocalModelManifest } from '@/constants/localModels';
@@ -33,13 +27,8 @@ export class ChecksumError extends Error {
   }
 }
 
-/** Frees the loaded model, so no file is pulled from under it. */
 export type UnloadRuntime = () => Promise<void>;
 
-/**
- * Removes the installs the current revision replaces. The runtime is unloaded first when there is
- * anything to remove, because it may hold one of them open.
- */
 export async function pruneStaleInstalls(
   modelsDir: string,
   folders: readonly string[],
@@ -112,7 +101,6 @@ export async function verifyAndInstall(options: {
     await removeQuietly(target);
     checkCancelled();
     await FileSystem.moveAsync({ from: staging, to: target });
-    // Last: its presence is what says every file above is in place.
     await FileSystem.writeAsStringAsync(
       `${target}/${INSTALLED_FILE}`,
       JSON.stringify(buildInstalledRecord(manifest, selection, Date.now()))

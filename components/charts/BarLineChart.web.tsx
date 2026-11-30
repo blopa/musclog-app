@@ -15,7 +15,6 @@ import {
   XAxisLabel,
 } from '@/utils/chartUtils';
 
-/** View props plus web mouse events (RN Web renders View as div and supports these) */
 type ViewWithMouseProps = ViewProps & {
   onClick?: (e: MouseEvent<HTMLElement>) => void;
 };
@@ -136,7 +135,6 @@ export function BarLineChart({
       ) : null}
 
       <View style={{ height, position: 'relative' }}>
-        {/* Y-axis labels aligned exactly with VictoryChart plot area */}
         <View
           style={{
             position: 'absolute',
@@ -398,7 +396,6 @@ export function BarLineChart({
       <View
         style={{
           flexDirection: 'row',
-          // Wraps: two long series names side by side ran past both edges of the card.
           flexWrap: 'wrap',
           justifyContent: 'center',
           alignItems: 'center',

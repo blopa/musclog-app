@@ -81,7 +81,6 @@ function makeCollection(prefix: string, options: { find?: unknown; rows?: unknow
 
 type Collections = Record<string, ReturnType<typeof makeCollection>>;
 
-/** Routes `database.get(table)` to a per-table stub, creating empty ones on demand. */
 function wire(config: Record<string, { find?: unknown; rows?: unknown[] }> = {}): Collections {
   const map: Collections = {};
   mockDatabase.get.mockImplementation(
@@ -189,8 +188,6 @@ describe('FoodService', () => {
       });
     });
 
-    // A named portion with no gram weight cannot anchor per-100g maths, so it must not
-    // become the default.
     it('falls back to a mass portion when the selected portion carries no gram weight', async () => {
       wire();
       mockPortions.getPortionById.mockResolvedValue({ id: 'portion-slice' } as any);
@@ -326,8 +323,6 @@ describe('FoodService', () => {
       expect(map.foods.created[0].externalId).toBe('custom-external');
     });
 
-    // Quality badges are optional; writing `undefined` would overwrite a real grade with
-    // a blank one, so absent scores must leave the columns untouched.
     it('only writes quality badges that the product actually carries', async () => {
       const map = wire();
 
@@ -574,7 +569,6 @@ describe('FoodService', () => {
     });
 
     describe('foundation foods matched by their bundled copy', () => {
-      /** Name matches come back for every query except one filtered by `external_id`. */
       function wireByClause(nameRows: unknown[], foundationRows: unknown[]) {
         const queries: unknown[][] = [];
         const query = jest.fn((...clauses: unknown[]) => {
@@ -686,8 +680,6 @@ describe('FoodService', () => {
 
       await FoodService.deleteFood('food-1');
 
-      // One writer, four @writer calls joined into it — nesting database.write() here
-      // would stall the queue.
       expect(mockDatabase.write).toHaveBeenCalledTimes(1);
       expect(callWriter).toHaveBeenCalledTimes(4);
       expect(food.markAsDeleted).toHaveBeenCalledTimes(1);

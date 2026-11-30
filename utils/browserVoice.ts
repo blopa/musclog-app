@@ -17,7 +17,6 @@ export async function acceptBrowserVoice(): Promise<void> {
   await AsyncStorage.setItem(VOICE_BROWSER_NOTICE_ACCEPTED, 'true');
 }
 
-/** `null` when the browser cannot say: it then asks when recognition starts. */
 async function microphonePermissionState(): Promise<PermissionState | null> {
   try {
     const status = await navigator.permissions?.query({ name: 'microphone' as PermissionName });

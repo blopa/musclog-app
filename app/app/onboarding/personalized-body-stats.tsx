@@ -39,7 +39,6 @@ import { setCurrentOnboardingStep } from '@/utils/onboardingService';
 import { cmToDisplay, displayToCm, displayToKg, kgToDisplay } from '@/utils/unitConversion';
 import { getHeightUnit, getWeightUnit } from '@/utils/units';
 
-/** A measurement as the text field shows it: one decimal at most, no trailing zero. */
 const toFieldText = (value: number): string => String(Math.round(value * 10) / 10);
 
 export default function PersonalizedBodyStatsScreen() {
@@ -68,8 +67,6 @@ export default function PersonalizedBodyStatsScreen() {
       setSetupData(saved);
       const resolvedUnits = saved.units ?? 'metric';
 
-      // What the person already answered (here before, or in the AI setup) wins over a Health
-      // prefill, which only fills the gaps.
       const draft = await readBodyStatsDraft();
       const prefill = await getHealthBodyMetricsPrefill(resolvedUnits);
 
@@ -125,8 +122,6 @@ export default function PersonalizedBodyStatsScreen() {
         weightGoal: setupData.weightGoal ?? 'maintain',
       };
 
-      // Kept so going back and forth shows what was typed, and saved through the one profile
-      // writer, which updates today's readings instead of stacking new ones.
       await writeBodyStatsDraft(pickBodyStats(answers));
       await commitOnboardingProfile(answers, { useBodyFat: useBfForCalculations });
       await setCurrentOnboardingStep('/app/onboarding/personalized-body-stats');
@@ -234,7 +229,6 @@ export default function PersonalizedBodyStatsScreen() {
               </View>
             </View>
 
-            {/* Birthday */}
             <View className="gap-2">
               <Text className="text-xs font-semibold" style={{ color: theme.colors.text.tertiary }}>
                 {t('onboarding.quickBodyStats.birthday').toUpperCase()}
@@ -265,7 +259,6 @@ export default function PersonalizedBodyStatsScreen() {
               />
             </View>
 
-            {/* Body Fat % */}
             <View className="gap-3">
               <Text className="text-xs font-semibold" style={{ color: theme.colors.text.tertiary }}>
                 {t('onboarding.quickBodyStats.bodyFat').toUpperCase()}

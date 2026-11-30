@@ -14,7 +14,6 @@ type MenuButtonProps = {
   color?: string;
   className?: string;
   style?: ViewStyle;
-  /** What the menu is for ("Day summary options"); a kebab glyph says nothing to a screen reader. */
   accessibilityLabel?: string;
   testID?: string;
 };
@@ -23,8 +22,6 @@ const getSizeConfig = (theme: Theme) => {
   return {
     sm: {
       iconSize: theme.iconSize.sm,
-      // 32pt, the audit's smallest acceptable target: the glyph is 16pt, and a 24pt box around it
-      // was a quarter smaller than anything else a thumb is asked to hit.
       touchableSize: 'h-8 w-8',
       padding: 'p-1',
     },

@@ -23,7 +23,6 @@ export type TrendMetric =
   | `custom:${string}`;
 const FLOW = { none: 0, spotting: 1, light: 2, medium: 3, heavy: 4, very_heavy: 5 };
 
-/** Missing values are omitted, never interpolated into symptom-free days. */
 export function trendPoints(
   logs: CycleDayLogDto[],
   moods: MoodPoint[],
@@ -61,7 +60,6 @@ export function trendPoints(
     .sort((a, b) => a.date - b.date);
 }
 
-/** Search only local records; all tokens must match. No health text is sent to an AI service. */
 export function searchCycleLogs(
   logs: CycleDayLogDto[],
   query: string,
@@ -118,14 +116,9 @@ export interface PredictionEvaluation {
   checked: number;
   hits: number;
   meanErrorDays: number | null;
-  /**
-   * Average number of days the predicted window spans, inclusive. A wider window always hits more
-   * often, so a hit rate means nothing without it.
-   */
   meanWindowDays: number | null;
 }
 
-/** Retrospective one-step evaluation; each window uses only earlier starts. Not clinical validation. */
 export function evaluatePredictions(
   periods: CyclePeriodDto[],
   history: CycleHistoryEntry[],

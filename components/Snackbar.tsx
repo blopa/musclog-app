@@ -91,7 +91,6 @@ export function Snackbar({ snackbar, onDismiss }: SnackbarProps) {
           ...theme.shadows.lg,
         }}
       >
-        {/* Icon */}
         <View
           className="h-10 w-10 flex-shrink-0 items-center justify-center rounded-full"
           style={{
@@ -105,7 +104,6 @@ export function Snackbar({ snackbar, onDismiss }: SnackbarProps) {
           )}
         </View>
 
-        {/* Content */}
         <Pressable
           className="min-w-0 flex-1"
           accessibilityRole={snackbar.onPress ? 'button' : undefined}
@@ -122,7 +120,6 @@ export function Snackbar({ snackbar, onDismiss }: SnackbarProps) {
           ) : null}
         </Pressable>
 
-        {/* Action Button */}
         <View className="flex-shrink-0 flex-row flex-wrap items-center justify-end gap-2">
           {snackbar.secondaryAction ? (
             <Pressable

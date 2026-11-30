@@ -131,10 +131,6 @@ export async function workout(
   });
 }
 
-/**
- * A percentage-rule session at a carried 120 kg training max, then a Weekly Review repeat week whose
- * log exercise runs `nextRule`. Returns the state the repeat week's session ends up carrying.
- */
 export async function repeatWeekState(
   nextRule?: (rule: ProgressionRule) => ProgressionRule
 ): Promise<number | undefined> {
@@ -216,7 +212,6 @@ export async function repeatWeekState(
   return parseSessionProgressionState(next.block.progressionJson)?.trainingMaxKg;
 }
 
-/** Registers the per-test database reset and the teardown every weekly-progression suite shares. */
 export function useWeeklyProgressionDatabase(): void {
   afterAll(() => {
     const adapter = database.adapter.underlyingAdapter as unknown as {

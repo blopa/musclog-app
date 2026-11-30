@@ -8,48 +8,28 @@ import { useTheme } from '@/hooks/useTheme';
 import { getXAxisLabelEdgeMargin, XAxisLabel } from '@/utils/chartUtils';
 
 export type BarLineChartDatum = {
-  /** X value (e.g. 0 = Mon, 1 = Tue, ...) */
   x: number;
-  /** Bar series value (e.g. steps) */
   steps: number;
-  /** Line series value (e.g. heart rate bpm) */
   heartRate: number;
 };
 
 export type BarLineChartProps = {
-  /** Chart title */
   title?: string;
-  /** Chart subtitle */
   subtitle?: string;
-  /** Label for the bar series (left Y-axis, e.g. "Steps Taken") */
   barSeriesLabel?: string;
-  /** Label for the line series (right Y-axis, e.g. "Avg Heart Rate") */
   lineSeriesLabel?: string;
-  /** Array of data points */
   data: BarLineChartDatum[];
-  /** Height of the chart in pixels (default: 256) */
   height?: number;
-  /** Bar color (default: theme accent primary / neon) */
   barColor?: string;
-  /** Line color (default: theme amber/warning for contrast) */
   lineColor?: string;
-  /** Left Y-axis domain [min, max] for bar series (default: [0, 12000]) */
   stepsDomain?: [number, number];
-  /** Right Y-axis domain [min, max] for line series (default: [60, 140]) */
   heartRateDomain?: [number, number];
-  /** Left Y-axis tick labels (default: 0, 3k, 6k, 9k, 12k) */
   leftAxisLabels?: string[];
-  /** Right Y-axis tick labels (default: 60, 80, 100, 120, 140) */
   rightAxisLabels?: string[];
-  /** X-axis labels (e.g. ['Mon', 'Tue', ...]) */
   xAxisLabels?: XAxisLabel[];
-  /** Format bar tooltip (default: formats steps with commas) */
   stepsFormatter?: (value: number) => string;
-  /** Format line tooltip (default: value as string) */
   heartRateFormatter?: (value: number) => string;
-  /** Enable touch tooltips (default: true) */
   interactive?: boolean;
-  /** Custom className for container */
   className?: string;
 };
 
@@ -175,7 +155,6 @@ export function BarLineChart({
           containerWidthRef.current = e.nativeEvent.layout.width;
         }}
       >
-        {/* Left Y-axis labels */}
         <View
           style={{
             position: 'absolute',
@@ -201,7 +180,6 @@ export function BarLineChart({
           ))}
         </View>
 
-        {/* Right Y-axis labels */}
         <View
           style={{
             position: 'absolute',
@@ -228,7 +206,6 @@ export function BarLineChart({
           ))}
         </View>
 
-        {/* Chart area inset for axes */}
         <View style={{ position: 'absolute', left: 32, right: 32, top: 0, bottom: 0 }}>
           <CartesianChart
             data={chartData}
@@ -374,7 +351,6 @@ export function BarLineChart({
         </View>
       ) : null}
 
-      {/* Legend */}
       <View
         className="flex-row flex-wrap items-center justify-center gap-x-6 gap-y-1"
         style={{ marginTop: 16 }}

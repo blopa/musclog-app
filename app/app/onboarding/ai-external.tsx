@@ -17,7 +17,6 @@ import { MAX_CONTRACT_BYTES } from '@/utils/aiOnboarding/contract';
 import { type ContractParseError, parseContractText } from '@/utils/aiOnboarding/contractParse';
 import { buildExternalInstructions } from '@/utils/aiOnboarding/instructions';
 
-/** What the person is told for each way an imported file can be unusable. */
 const IMPORT_ERROR_KEYS: Record<ContractParseError, string> = {
   empty: EMPTY_IMPORT_ERROR_KEY,
   tooLarge: 'aiOnboarding.external.errors.tooLarge',
@@ -42,16 +41,10 @@ const HANDOFF_COPY: ExternalHandoffCopy = {
   tooLarge: IMPORT_ERROR_KEYS.tooLarge,
 };
 
-/**
- * The hand-off to ChatGPT or Claude and the way back. Leaving is explained first; the instructions
- * are always copied, because neither service documents a link that fills its chat box. Coming back
- * is by file or by pasted text, both validated here exactly as an in-app answer would be.
- */
 export default function AiExternalScreen() {
   const { t, i18n } = useTranslation();
   const { copy, draftApi, goGuided, go } = useAiSetupSession();
 
-  /** Validates imported text; on success the answers replace the draft's and the review opens. */
   const accept = async (text: string): Promise<string | null> => {
     const result = parseContractText(text, new Date());
     if (!result.ok) {

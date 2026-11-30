@@ -14,7 +14,6 @@ jest.mock('@/database/database-instance', () => ({
     write: jest.fn(async (fn: () => Promise<void>) => fn()),
     unsafeResetDatabase: jest.fn(async () => {
       order.push('reset');
-      // Stop right after the reset: the rest of the seeding is not under test.
       throw new Error('stop-after-reset');
     }),
     get: jest.fn(),

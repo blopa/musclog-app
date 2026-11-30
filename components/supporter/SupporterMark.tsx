@@ -4,7 +4,6 @@ import { View } from 'react-native';
 import { SUPPORTER_MARK_COLORS } from '@/constants/supporter';
 import { useTheme } from '@/hooks/useTheme';
 
-/** The heart on its white disc, as the badged app icon draws it. Decorative: words name it. */
 export function SupporterMark({ size }: { size: number }) {
   const theme = useTheme();
 

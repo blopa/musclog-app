@@ -1,8 +1,3 @@
-/**
- * Maps one CSV record of a known export to a row draft: strings trimmed, units
- * converted to kg and metres, numeric sanity checked. Session grouping and
- * skipping happen in sessions.ts.
- */
 import type { CardioActivity } from '@/utils/cardioEnergy';
 
 import { parseDateText } from './parseDate';
@@ -25,11 +20,9 @@ import type { ImportedSetType, ImportWeightUnit, WorkoutImportSource } from './t
 
 export interface RowDraft {
   line: number;
-  /** 'ignore' rows (Strong rest timers) vanish without a skip record. */
   role: 'ignore' | 'set' | 'note';
   startRaw: string;
   workoutName: string;
-  /** Strong `Workout #`; keeps two workouts with the same name and day apart. */
   sessionTag: string;
   sessionNotes: string | null;
   sessionDurationSeconds: number | null;
@@ -44,7 +37,6 @@ export interface RowDraft {
   rpe: number | null;
   distanceM: number | null;
   durationSeconds: number | null;
-  /** A value was negative or over a product limit: the row is a broken cell. */
   fault: boolean;
 }
 
@@ -109,10 +101,6 @@ export function mapRow(cells: readonly string[], line: number, ctx: MappingConte
   }
 }
 
-/**
- * Cardio is a walk or run by name, matched on whole words. A walk word wins
- * over a run word; `treadmill` alone is a run.
- */
 export function cardioActivityFor(name: string): CardioActivity | null {
   const words = new Set(foldUnitText(name).split(' '));
   if (STRENGTH_WALK_WORDS.some((word) => words.has(word))) {
@@ -130,7 +118,6 @@ export function cardioActivityFor(name: string): CardioActivity | null {
   return null;
 }
 
-/** A walking lunge or a farmer's walk logged by distance is lifting, not a walk. */
 const STRENGTH_WALK_WORDS = [
   'lunge',
   'lunges',
@@ -247,10 +234,6 @@ interface Measures {
   fault: boolean;
 }
 
-/**
- * Weight, reps, RPE, distance and set time. Zero where the source said zero
- * is kept as zero for reps and weight; a zero time or distance is absent.
- */
 function readMeasures(
   cells: readonly string[],
   ctx: MappingContext,
@@ -360,7 +343,6 @@ function readDistanceM(cells: readonly string[], ctx: MappingContext): Reading {
     return ABSENT;
   }
 
-  // A per-row unit beats the header unit; an unknown unit means metres.
   const rowFactor = distanceUnitFactor(cellAtIndex(cells, ctx.distanceUnitIndex));
   const meters = amount * (rowFactor ?? ctx.distance.factor ?? 1);
   if (amount < 0 || meters > MAX_IMPORT_DISTANCE_M) {
@@ -370,7 +352,6 @@ function readDistanceM(cells: readonly string[], ctx: MappingContext): Reading {
   return meters === 0 ? ABSENT : { value: meters, fault: false };
 }
 
-/** Hevy's workout length is its end minus its start, when both read in the same way. */
 function hevyDuration(start: string, end: string): number | null {
   const startParsed = parseDateText(start);
   const endParsed = parseDateText(end);
@@ -412,7 +393,6 @@ function hevySetType(raw: string): ImportedSetType {
   return 'normal';
 }
 
-/** Hevy writes line breaks inside notes as the two characters backslash and n. */
 function decodeLineBreaks(text: string): string {
   return text.replace(/\\r\\n|\\n/g, '\n');
 }

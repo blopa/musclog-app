@@ -68,10 +68,8 @@ function formatLogDateTime(
   localeTag: string,
   t: TFunction
 ): string {
-  // Format the time as it appeared on the recording-timezone wall clock.
   const timeStr = formatTimeInTimezone(logDate, timezone, localeTag);
 
-  // Compare day keys so "today/yesterday" reflects the recording calendar day.
   const logDayKey = utcNormalizedDayKey(logDate, timezone);
   const todayKey = utcDayKeyFromLocalDate(new Date());
   const yesterdayKey = todayKey - MS_PER_SOLAR_DAY;
@@ -91,8 +89,6 @@ export function FoodMealDetailsModal({ visible, onClose, entry }: FoodMealDetail
   const theme = useTheme();
   const { t } = useTranslation();
   const { units, intuitiveEatingMode } = useSettings();
-  // Consumed micros, tagged with the log they belong to so switching entries never
-  // briefly shows the previous entry's values while the new lookup resolves.
   const [resolvedMicros, setResolvedMicros] = useState<{
     logId: string;
     micros: MicrosData;

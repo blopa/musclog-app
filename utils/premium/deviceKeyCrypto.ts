@@ -9,7 +9,6 @@ export type SignPurpose = 'enroll' | 'session';
 const EMPTY = new Uint8Array(0);
 const encoder = new TextEncoder();
 
-/** The group order n; a canonical (low-S) signature has s <= (n - 1) / 2. */
 const HALF_N = (p256.Point.Fn.ORDER - 1n) / 2n;
 
 export function bytesToHex(bytes: Uint8Array): string {

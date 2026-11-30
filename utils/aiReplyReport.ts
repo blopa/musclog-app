@@ -1,18 +1,10 @@
-// A report of one AI reply as a Sentry user-feedback envelope. Pure: nothing is sent here.
-//
-// Built by hand, not through the Sentry SDK, on purpose: the SDK is running only while "Anonymous
-// bug report" is on, and a report the person sends themselves must work either way without turning
-// crash reporting on behind their back.
-
 import { formatAppVersion } from '@/utils/appVersionLabel';
 import type { FeedbackEnvironment } from '@/utils/feedbackLinks';
 
-/** Sentry refuses a longer user-feedback message. */
 export const AI_REPORT_MAX_MESSAGE_CHARS = 4000;
 
 export type SentryTarget = { dsn: string; envelopeUrl: string };
 
-/** Reads `https://<key>@<host>/<project>`; null when there is no usable DSN. */
 export function parseSentryDsn(dsn: string | undefined | null): SentryTarget | null {
   const match = /^(https?):\/\/([^:@/]+)(?::[^@/]*)?@([^/]+)((?:\/[^/]+)*)\/(\d+)\/?$/.exec(
     dsn?.trim() ?? ''
@@ -32,14 +24,12 @@ export function parseSentryDsn(dsn: string | undefined | null): SentryTarget | n
 
 type EnvelopeInput = {
   target: SentryTarget;
-  /** 32 hexadecimal characters. */
   eventId: string;
   now: Date;
   reply: string;
   env: FeedbackEnvironment;
 };
 
-/** The reply and the app's version, platform and language. Nothing about the person. */
 export function buildAiReportEnvelope({ target, eventId, now, reply, env }: EnvelopeInput): string {
   const message = reply.slice(0, AI_REPORT_MAX_MESSAGE_CHARS) || '(empty reply)';
 

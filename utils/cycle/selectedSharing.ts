@@ -4,7 +4,6 @@ import type { CycleDayLogDto } from './types';
 
 export const SHARING_FIELDS = ['bleeding', 'symptoms', 'pain', 'energy', 'mood', 'note'] as const;
 export type SharingField = (typeof SHARING_FIELDS)[number];
-/** Deliberately omit settings, fertility, medication, sex, tags, context, and all imported data. */
 export function selectedCycleSharing(
   logs: CycleDayLogDto[],
   moods: MoodPoint[],

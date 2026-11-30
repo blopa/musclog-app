@@ -137,8 +137,6 @@ it('a repeat week hands the accumulated training max on instead of resetting the
 });
 
 it('a repeat week does not pair a changed starting max or a reset with the old training max', async () => {
-  // Carrying 120 kg next to the new rule would make the next session see an unchanged rule and
-  // keep loading from 120 kg, silently ignoring what the user just set.
   expect(await repeatWeekState((rule) => ({ ...rule, trainingMaxKg: 90 }))).toBeUndefined();
   expect(await repeatWeekState((rule) => ({ ...rule, resetAt: Date.now() }))).toBeUndefined();
 });
@@ -497,8 +495,6 @@ it('keeps the exercise rule on sets reloaded after a save, so the session does n
     weight: 60,
     reps: 10,
   });
-  // `refresh` reloads through this path; it used to drop `progressionJson`, so every set after the
-  // first completion read as rule-free and lost its badge and between-sets behaviour.
   const { sets } = await WorkoutService.getWorkoutWithDetails(w.log.id);
   expect(sets).toHaveLength(3);
   expect(sets.every((set) => set.progressionJson === rule)).toBe(true);

@@ -88,7 +88,6 @@ describe('hapticBeat', () => {
   });
 
   it('fires for where a skipped-ahead jump lands, not for the beats it skipped', () => {
-    // Backgrounded at 8 s, resumed with 1 s left: one tick for 1, none for the skipped 3 and 2.
     expect(hapticBeat(8, 1)).toBe('tick');
     expect(hapticBeat(8, 0)).toBe('done');
     expect(hapticBeat(8, 5)).toBeNull();

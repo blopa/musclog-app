@@ -20,7 +20,6 @@ describe('handleError', () => {
 
     await handleError(error, 'FoodSearchModal.handleSameAsYesterday');
 
-    // A hint's `data` field never reaches the event, so the context must be in captureContext.
     expect(mockCaptureException).toHaveBeenCalledWith(error, {
       captureContext: { tags: { context: 'FoodSearchModal.handleSameAsYesterday' } },
     });

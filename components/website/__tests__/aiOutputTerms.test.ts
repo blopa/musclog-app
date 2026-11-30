@@ -1,10 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'fs';
 import { join } from 'path';
 
-// The Terms' "AI Features and AI Output" section and the pointers to it are legal text: every
-// language must carry every clause, in the same order, or a reader in that language agrees to less
-// than the English page says.
-
 const ROOT = join(__dirname, '..', '..', '..');
 const LOCALES_DIR = join(ROOT, 'lang', 'locales');
 const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');

@@ -1,28 +1,12 @@
 import { MEAL_TYPES, type ResolvedLogEntry } from '@/components/nutrition/foodTypes';
 import type { MealType } from '@/database/models/NutritionLog';
 
-/**
- * Selection model for "copy a past day into this one".
- *
- * Grouped meals (logs sharing a `group_id`) collapse into a single tickable row —
- * copying half of an AI-generated or saved meal would leave a group that no longer
- * adds up, so a group is always all-or-nothing. Loose logs stay individual rows.
- * This mirrors how the diary itself splits a day (`ungroupedByType` vs
- * `mealGroupsByType` in `app/app/(tabs)/nutrition/food.tsx`).
- *
- * Selection is tracked as the set of *deselected* row ids rather than selected ones,
- * so "everything ticked" is the natural empty state and rows that arrive later (a
- * different source day being loaded) are ticked without an initialization pass.
- */
-
 export type CopyDayItemKind = 'group' | 'single';
 
 export type CopyDayItem = {
-  /** Log id for a loose entry, group id for a grouped meal. Unique within a day. */
   id: string;
   kind: CopyDayItemKind;
   label: string;
-  /** Every log this row would copy. */
   logIds: string[];
   calories: number;
 };
@@ -39,11 +23,6 @@ export type CopyDaySelectionSummary = {
   calories: number;
 };
 
-/**
- * Build the preview sections for a source day. Sections with no items are omitted,
- * so the modal never renders an empty "Lunch" heading; ordering follows the diary's
- * canonical {@link MEAL_TYPES}.
- */
 export function buildCopyDaySections(entries: ResolvedLogEntry[]): CopyDaySection[] {
   return MEAL_TYPES.map(({ type, titleKey }) => ({
     mealType: type,
@@ -55,8 +34,6 @@ export function buildCopyDaySections(entries: ResolvedLogEntry[]): CopyDaySectio
 function buildItemsForMealType(entries: ResolvedLogEntry[], mealType: MealType): CopyDayItem[] {
   const mealEntries = entries.filter((entry) => entry.log.type === mealType);
   const items: CopyDayItem[] = [];
-  // Insertion-ordered so grouped meals appear where their first log sat, keeping the
-  // preview in the same order the user saw on the source day.
   const groups = new Map<string, ResolvedLogEntry[]>();
 
   for (const entry of mealEntries) {
@@ -78,7 +55,6 @@ function buildItemsForMealType(entries: ResolvedLogEntry[], mealType: MealType):
       existing.push(entry);
     } else {
       groups.set(groupId, [entry]);
-      // Placeholder keeps the group in first-seen position; filled in below.
       items.push({ id: groupId, kind: 'group', label: '', logIds: [], calories: 0 });
     }
   }
@@ -98,7 +74,6 @@ function buildItemsForMealType(entries: ResolvedLogEntry[], mealType: MealType):
   });
 }
 
-/** Rows currently ticked, in section order. */
 export function selectedItems(
   sections: CopyDaySection[],
   deselectedItemIds: ReadonlySet<string>
@@ -108,7 +83,6 @@ export function selectedItems(
   );
 }
 
-/** The logs a confirm would actually write. */
 export function selectedLogIds(
   sections: CopyDaySection[],
   deselectedItemIds: ReadonlySet<string>
@@ -116,7 +90,6 @@ export function selectedLogIds(
   return selectedItems(sections, deselectedItemIds).flatMap((item) => item.logIds);
 }
 
-/** Totals for the footer: "copying N items · X kcal". */
 export function copyDaySelectionSummary(
   sections: CopyDaySection[],
   deselectedItemIds: ReadonlySet<string>
@@ -130,7 +103,6 @@ export function copyDaySelectionSummary(
   };
 }
 
-/** Every row id in the day — the "deselect all" target. */
 export function allCopyDayItemIds(sections: CopyDaySection[]): string[] {
   return sections.flatMap((section) => section.items.map((item) => item.id));
 }

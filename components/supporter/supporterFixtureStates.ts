@@ -1,7 +1,3 @@
-// The supporter sheet states the `/app/test/modals` fixture renders (one button each). Each is the
-// screen's own state, built by hand: no store, no service, no network. Every action is an inert
-// no-op, so nothing a fixture button does can reach the store. Audit-only: the app-store capture
-// never clicks these, and no price in them is shown in a store screenshot.
 import { SUPPORTER_PRODUCT_IDS, type SupporterProductId } from '@/constants/supporter';
 import type { UseSupporter } from '@/hooks/useSupporter';
 import type { SupporterNotice, SupporterOfferState } from '@/services/supporter/supporterActions';
@@ -33,7 +29,6 @@ const readyOffers = (prices: readonly string[]): SupporterOfferState => ({
 const DEFAULT_PRICES = ['€1.00', '€3.00', '€5.00'] as const;
 const LONG_PRICES = ['TRY 1,299.99', 'IDR 49.000,00', 'ARS 12.999,00'] as const;
 
-/** Inert actions: they resolve at once and change nothing. */
 function fixtureFor(input: {
   offer: SupporterOfferState;
   notice?: SupporterNotice | null;

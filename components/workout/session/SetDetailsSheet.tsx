@@ -9,17 +9,12 @@ import type { SessionDraft } from '@/hooks/useWorkoutSessionController';
 
 import { type EffortDraftField, effortDraftProblems } from './setDraft';
 
-/** What to tell the user when an effort field is out of range; whole keys, never built. */
 const EFFORT_PROBLEM_KEYS = {
   rir: 'trainingFlow.invalidRir',
   rpe: 'trainingFlow.invalidRpe',
   partials: 'trainingFlow.invalidPartials',
 } as const satisfies Record<EffortDraftField, string>;
 
-/**
- * The optional part of logging a set: effort (RIR/RPE) and partial reps, plus skipping it. Nothing
- * here is needed to complete a set; leaving RIR empty records the set as unrated rather than as 0.
- */
 export function SetDetailsSheet({
   title,
   draft,

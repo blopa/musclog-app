@@ -1,10 +1,6 @@
 import { kgToDisplay } from '@/utils/unitConversion';
 import type { TrainingTimeBucket, YearInReview, YearMealType } from '@/utils/yearInReview/types';
 
-/**
- * The story is a list of cards, one per statistic, in the order the screen shows them. Each card
- * carries plain numbers (kilograms, seconds, month index); the screen formats and translates them.
- */
 export type YearStoryCard =
   | { kind: 'intro'; year: number }
   | { kind: 'sessions'; sessions: number; activeDays: number | null }
@@ -24,14 +20,9 @@ export type YearStoryCard =
   | { kind: 'outro'; year: number };
 
 export interface StoryCardOptions {
-  /** False while the progress lock is held: the weight card never appears. */
   showWeight: boolean;
 }
 
-/**
- * Cards for a year, in story order. A card whose statistic is null is left out, and an empty year
- * has no story at all (the screen shows one quiet line instead).
- */
 export function buildYearStoryCards(
   review: YearInReview,
   { showWeight }: StoryCardOptions
@@ -104,7 +95,6 @@ export function buildYearStoryCards(
   return cards.filter((card): card is YearStoryCard => card !== null);
 }
 
-/** The volume in the account's units, unrounded: the screen rounds it for display. */
 export function volumeInUnits(totalVolumeKg: number, units: 'metric' | 'imperial'): number {
   return kgToDisplay(totalVolumeKg, units);
 }

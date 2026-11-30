@@ -135,7 +135,6 @@ function grantBody(usedPct = 10) {
   };
 }
 
-/** Default Worker: challenge issues a nonce, enroll and session grant, usage and config answer. */
 function workerFetch(overrides: Partial<Record<string, (init?: RequestInit) => unknown>> = {}) {
   let counter = 0;
 
@@ -193,7 +192,6 @@ function stateOf(): Record<string, unknown> {
   return JSON.parse(saved.get(PREMIUM_DEVICE_STATE) ?? '{}') as Record<string, unknown>;
 }
 
-/** Signs with whichever key is current, the way the real key store does. */
 function wireSigning() {
   keyStore.signWithDeviceKey.mockImplementation(
     async (purpose: 'enroll' | 'session', nonce: string) => {
@@ -244,7 +242,6 @@ beforeEach(() => {
 
     return { appUserID: keys.rcId, alreadyConfigured: false, matchesRequested: true };
   });
-  // Mirrors the real helper: configure, then log in when the SDK answers under another id.
   rc.ensureRevenueCatIdentity.mockImplementation(async (rcId: string) => {
     const configured = await rc.configureRevenueCat(rcId);
 
@@ -268,8 +265,6 @@ beforeEach(() => {
   fetchMock = workerFetch();
   global.fetch = fetchMock as unknown as typeof fetch;
 
-  // enrollWithRetry sleeps through setTimeout: run every sleep at once so no test waits. The hosted
-  // client's request timeout (HOSTED_REQUEST_TIMEOUT_MS) must never fire, or every call would fail.
   jest.spyOn(global, 'setTimeout').mockImplementation(((cb: () => void, ms?: number) => {
     if (ms !== undefined && ms >= HOSTED_REQUEST_TIMEOUT_MS) {
       return 0;

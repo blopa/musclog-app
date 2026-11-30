@@ -15,16 +15,9 @@ import { useTheme } from '@/hooks/useTheme';
 type ExternalAssistantHandoffProps = {
   copy: ExternalHandoffCopy;
   handoff: ReturnType<typeof useExternalAssistantImport>;
-  /** Anything that belongs under the two sections, such as a way out. */
   children?: ReactNode;
 };
 
-/**
- * The step where the person leaves for ChatGPT or Claude and comes back with a file: what will
- * happen, the ways to take the instructions along, and the ways to bring the result back. The
- * behaviour is `useExternalAssistantImport`; the words are the caller's {@link ExternalHandoffCopy}.
- * The paste sheet is not drawn here: it is a modal, and the caller keeps it beside this view.
- */
 export function ExternalAssistantHandoff({
   copy,
   handoff,

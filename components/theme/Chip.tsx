@@ -3,20 +3,8 @@ import { Pressable, Text } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
 
-/**
- * - `outline`: a choice among several, selected = accent-tinted fill and accent border (gym
- *   equipment, weight-unit override, restriction kind, injury expiry).
- * - `solid`: a compact action or a single-letter choice on the overlay surface, selected = full
- *   accent fill (the session action chips, the review weekday, the rest-timer presets).
- * - `speech`: something a person says, drawn as a speech bubble (a square bottom-left corner) that
- *   wraps onto more lines; selected = full accent fill (the sentences on What's new).
- */
 export type ChipVariant = 'outline' | 'solid' | 'speech';
 
-/**
- * `radio`/`checkbox` report `selected` as checked to a screen reader; `button` is a plain action
- * that has no selected state of its own.
- */
 export type ChipRole = 'radio' | 'checkbox' | 'button';
 
 type ChipProps = {
@@ -31,10 +19,6 @@ type ChipProps = {
   testID?: string;
 };
 
-/**
- * A compact choice or action on the control radius. Drawn 36pt tall and padded out to a 44pt
- * touch target with `hitSlop`, so a row of chips stays dense without shrinking what you can hit.
- */
 export function Chip({
   label,
   onPress,
@@ -60,7 +44,6 @@ export function Chip({
     ink = selected ? theme.colors.accent.primary : theme.colors.text.primary;
     textClass = selected ? 'text-accent-primary' : 'text-text-primary';
   } else {
-    // `speech` is filled like `solid`; only its shape and its wrapping differ.
     surface = selected ? 'border-transparent bg-accent-primary' : 'border-transparent bg-bg-tint';
     ink = selected ? theme.colors.text.onAccent : theme.colors.text.primary;
     textClass = selected ? 'text-text-on-accent' : 'text-text-primary';

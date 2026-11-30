@@ -30,19 +30,8 @@ export type CapturedTableRows = Record<string, Record<string, unknown>[]>;
 
 export type DumpDatabaseOptions = {
   includeDeletedRecords?: boolean;
-  /**
-   * Keep cycle payloads as this device's ciphertext instead of decrypting them. Set for the
-   * automatic on-device recovery points, which are restored on the same device: an unattended
-   * JSON copy of a reproductive diary must not sit in the cache folder in plaintext. A user's own
-   * export (and a recovery point they choose to download) is decrypted, so it opens anywhere.
-   */
   keepCycleCiphertext?: boolean;
   exportVersion?: number;
-  // AsyncStorage snapshot to embed as `_async_storage_` in the dump. Absent (or
-  // empty) means the dump carries no AsyncStorage section. This module never
-  // captures live AsyncStorage itself — callers that want the live state pass
-  // `await captureAsyncStorageDump()` explicitly (see exportDb.ts), and snapshot
-  // conversions pass their captured sidecar (see sqliteBackupConvert.ts).
   asyncStorageData?: AsyncStorageDump;
 };
 
@@ -52,7 +41,6 @@ type DumpRowsOptions = {
   asyncStorageData?: AsyncStorageDump;
 };
 
-/** SQL to list user tables (excludes SQLite-internal tables). */
 export const LIST_USER_TABLES_SQL =
   "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%';";
 
@@ -60,10 +48,6 @@ export function quoteIdentifier(identifier: string): string {
   return `"${identifier.replace(/"/g, '""')}"`;
 }
 
-/**
- * SELECT-all for a table. Optionally excludes WatermelonDB tombstones
- * (`_status = 'deleted'`) so restore can't resurrect deleted records.
- */
 export function selectAllRowsSql(tableName: string, includeDeletedRecords = true): string {
   const deletedRecordsClause = includeDeletedRecords ? '' : " WHERE _status != 'deleted'";
   return `SELECT * FROM ${quoteIdentifier(tableName)}${deletedRecordsClause};`;
@@ -117,8 +101,6 @@ export async function dumpRowsToJson(
 
     if (CYCLE_PAYLOAD_TABLES.has(tableName) || tableName === 'menstrual_cycles') {
       const column = tableName === 'menstrual_cycles' ? 'config' : 'payload';
-      // A removed cycle record never leaves the device: restore does not need it, and an export
-      // would otherwise carry the text the person deleted.
       const live = rows.filter((row) => row.deleted_at == null);
       if (options.keepCycleCiphertext) {
         dbData[tableName] = live;
@@ -129,7 +111,6 @@ export async function dumpRowsToJson(
         live.map(async (row) => {
           const text = await decryptCycleText(row[column] as string | undefined);
 
-          // A value that will not decrypt is exported untouched rather than dropped or corrupted.
           return text == null ? row : { ...row, [column]: text, _decrypted: true };
         })
       );
@@ -198,12 +179,6 @@ export async function dumpDatabaseWithQueryRunner(
   });
 }
 
-/**
- * A recovery point made with `keepCycleCiphertext`, turned into an ordinary portable export: the
- * cycle payloads are decrypted with this device's key and flagged `_decrypted`, which is what
- * `restoreDatabase` re-encrypts on whichever device imports it. Used when the person downloads a
- * recovery point; rows that will not decrypt stay as they are.
- */
 export async function decryptCyclePayloadsInDump(json: string): Promise<string> {
   const dump = JSON.parse(json) as Record<string, unknown>;
   for (const tableName of [...CYCLE_PAYLOAD_TABLES, 'menstrual_cycles']) {

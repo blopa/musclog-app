@@ -14,18 +14,11 @@ import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 type CombineIntoMealModalProps = {
   visible: boolean;
   onClose: () => void;
-  /** Resolves when the logs are grouped; the sheet stays open (name intact) if it throws. */
   onConfirm: (mealName: string, mealType: MealType) => Promise<void>;
   initialMealType: MealType;
   itemCount: number;
 };
 
-/**
- * Name the diary items being combined into one meal card, and pick the meal it goes in —
- * the diary groups cards by meal type, so a combined meal has exactly one.
- *
- * Mounted only while open, so each opening starts from a blank name and `initialMealType`.
- */
 export function CombineIntoMealModal({
   visible,
   onClose,
@@ -53,7 +46,6 @@ export function CombineIntoMealModal({
       await onConfirm(trimmedName, mealType);
       onClose();
     } catch {
-      // The caller reports the failure; keep the sheet open so the name is not lost.
     } finally {
       setIsSubmitting(false);
     }

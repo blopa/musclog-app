@@ -288,7 +288,6 @@ it('counts a week as reviewable only when it holds activity', async () => {
     })
   );
   expect(await weekHadActivity(period.start, period.end)).toBe(true);
-  // A workout finished after the week ended belongs to the next review, not this one.
   expect(await weekHadActivity(period.end, period.end + 1)).toBe(false);
 });
 
@@ -302,7 +301,6 @@ it('reports what the week holds and whether the user has ever logged', async () 
     everFood: false,
   });
 
-  // A workout finished after the reviewed week: not this week's, but the user is no first-timer.
   const w = await workout();
   await database.write(() =>
     w.log.update((r) => {
@@ -369,7 +367,6 @@ it('counts flagged fasts as food days and points the review at the days it is mi
   await goal();
   const period = weeklyReviewPeriod();
   const day = (offset: number) => localDayKeyPlusCalendarDays(period.start, offset);
-  // Food on the first four days of the week; nothing on days 4–6, and no weigh-ins at all.
   jest
     .spyOn(NutritionService, 'getNutritionLogsForDateRange')
     .mockResolvedValue(
@@ -380,13 +377,8 @@ it('counts flagged fasts as food days and points the review at the days it is mi
   try {
     const short = await WeeklyReviewService.overview();
     expect(short.nutrition).toMatchObject({ foodDays: 4, weightDays: 0, canApply: false });
-    // The earliest day still missing food, and the latest still missing a weigh-in — both inside
-    // the reviewed week, never today.
     expect(short.gaps).toEqual({ foodDay: day(4), weightDay: day(6) });
 
-    // Day 4 flagged as a fast gives five food days, but two weigh-ins are still not enough: two
-    // noisy readings can fake a trend, so the review asks for another weigh-in on the latest day
-    // that has none.
     (SettingsService.getEnableFastedDay as jest.Mock).mockResolvedValue(true);
     jest
       .spyOn(FastedDayRepository, 'getFastedDayKeysForRange')
@@ -404,7 +396,6 @@ it('counts flagged fasts as food days and points the review at the days it is mi
     expect(twoWeighIns.nutrition).toMatchObject({ foodDays: 5, weightDays: 2, canApply: false });
     expect(twoWeighIns.gaps).toEqual({ foodDay: null, weightDay: day(6) });
 
-    // The third weigh-in makes the week usable.
     weighIns([1, 3, 5]);
     const enough = await WeeklyReviewService.overview();
     expect(enough.nutrition).toMatchObject({ foodDays: 5, weightDays: 3, canApply: true });

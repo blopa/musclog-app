@@ -16,7 +16,6 @@ const base = (over: Partial<StrengthGradeInput>): StrengthGradeInput => ({
   ...over,
 });
 
-// Male, factor 1, bodyweight 100, benchmark 1: normalized strength equals e1RM / 100.
 const atRs = (rs: number, over: Partial<StrengthGradeInput> = {}) =>
   gradeStrength(base({ estimated1RmKg: rs * 100, ...over }));
 
@@ -119,8 +118,6 @@ describe('gradeStrength', () => {
 
   describe('female', () => {
     it('grades a female leg lift with the leg factor', () => {
-      // 1.2 × 100 × 1 × 0.75 reference: the lifter reaches normalized 1.6 on legs,
-      // but only 1.2 / 0.7 on the flat default.
       const legs = gradeStrength(
         base({ gender: 'female', muscleGroup: 'legs', estimated1RmKg: 120 })
       );
@@ -144,7 +141,6 @@ describe('gradeStrength', () => {
 
   describe('other', () => {
     it('grades on the male scale and reports the female scale when they differ', () => {
-      // Male scale: 0.9 (novice). Female chest scale: 0.9 / 0.6 = 1.5 (advanced).
       const grade = gradeStrength(
         base({ gender: 'other', muscleGroup: 'chest', estimated1RmKg: 90 })
       );
@@ -155,7 +151,6 @@ describe('gradeStrength', () => {
     });
 
     it('returns null upperLevel when both scales grade the same', () => {
-      // Male scale 0.3 and female chest scale 0.5 are both beginner.
       const grade = gradeStrength(
         base({ gender: 'other', muscleGroup: 'chest', estimated1RmKg: 30 })
       );
@@ -164,7 +159,6 @@ describe('gradeStrength', () => {
     });
 
     it('reports null upperLevel when both scales reach elite', () => {
-      // Male 2.0 and female legs 2.0 / 0.75 = 2.7 are both elite.
       const grade = gradeStrength(
         base({ gender: 'other', muscleGroup: 'legs', estimated1RmKg: 300 })
       );
@@ -195,7 +189,6 @@ describe('gradeStrength', () => {
   describe('consistency with goal projection', () => {
     const dayMs = 24 * 60 * 60 * 1000;
 
-    /** A three-point series rising exactly `slopeKgPerWeek`, so the regression returns that slope. */
     const risingSeries = (endKg: number, slopeKgPerWeek: number): ProgressiveOverloadDataPoint[] =>
       [0, 1, 2].map((week) => ({
         date: week * 7 * dayMs,
@@ -206,8 +199,6 @@ describe('gradeStrength', () => {
       }));
 
     it('treats a lifter as advanced in projection exactly when the grade is advanced or above', () => {
-      // A 0.07 kg/week slope is above the advanced stalling line (0.05) and below the novice one (0.1).
-      // It reads on_track only when projection tiers the lifter as advanced.
       const samples = [0.4, 0.8, 1.2, 1.45, 1.5, 1.55, 1.7, 1.9, 2.2];
       for (const rs of samples) {
         const e1rm = rs * 100;

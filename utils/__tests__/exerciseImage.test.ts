@@ -119,9 +119,6 @@ describe('exercise catalogue rendering architecture', () => {
 });
 
 describe('exercise image cache web stub', () => {
-  // Shared code imports this module unconditionally, so on web every native export the stub
-  // lacks resolves to `undefined` and throws only when called — the retired-image purge in
-  // LegacyExerciseCatalogueMigration shipped exactly that way.
   it('exports every function the native module exports', () => {
     const nativeModule = jest.requireActual('@/utils/exerciseImageCache');
     const webModule = jest.requireActual('@/utils/exerciseImageCache.web');

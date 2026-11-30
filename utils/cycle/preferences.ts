@@ -18,7 +18,6 @@ export const OBSERVATION_FIELDS = [
   'pregnancyTest',
 ] as const;
 
-/** Whole keys per field, so `check-translations` sees them and a new field must declare one. */
 export const OBSERVATION_FIELD_LABEL_KEYS: Record<(typeof OBSERVATION_FIELDS)[number], string> = {
   sleepHours: 'cycle.personalize.fields.sleepHours',
   temperatureC: 'cycle.personalize.fields.temperatureC',

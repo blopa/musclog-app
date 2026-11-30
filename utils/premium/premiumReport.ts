@@ -1,13 +1,8 @@
-// Pure description of what a Premium failure reports to Sentry. No React Native, no storage.
-// Tags carry only the stage, the failure kind, an HTTP status and a store error code: never an
-// rc_id, a token, a key, a price or any message text.
-
 import type { PremiumActionFailure } from './premiumState';
 
 export type PremiumStage =
   'purchase' | 'restore' | 'enroll' | 'session' | 'usage' | 'config' | 'price';
 
-/** What the person did that led to an enroll: bought, restored, or enrolled a device known to be subscribed. */
 export type PremiumFlow = 'purchase' | 'restore' | 'enroll';
 
 export type PremiumReportDetail = { status?: number; storeErrorCode?: string; flow?: PremiumFlow };
@@ -48,8 +43,6 @@ export function premiumFailureReport(
     return null;
   }
 
-  // A restore that finds no subscription is the answer to "do I own Iron?", not a fault: anyone can
-  // tap Restore, since there is no account. A purchase that ends here is a real problem and is kept.
   if (stage === 'enroll' && failure === 'subscription_required' && detail.flow === 'restore') {
     return null;
   }

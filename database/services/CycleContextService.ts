@@ -19,10 +19,6 @@ export interface ContextInput {
 }
 
 export class CycleContextService {
-  /**
-   * Records a change of life stage or contraception from a date on. History is kept (each change
-   * is a row); a second change for the same day replaces the first rather than stacking.
-   */
   static async set(cycleId: string, input: ContextInput): Promise<void> {
     await primeCycleEncryption();
     const effectiveFrom = localDayStartFromUtcMs(input.effectiveFrom);
@@ -60,7 +56,6 @@ export class CycleContextService {
     });
   }
 
-  /** Destroyed, not soft-deleted: there is no undo, and a tombstone would keep the text. */
   static async remove(id: string): Promise<void> {
     await database.write(async () => {
       const record = await database.get<CycleContext>('cycle_contexts').find(id);

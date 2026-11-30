@@ -19,10 +19,8 @@ import type { VoiceLevelMeter } from '@/utils/voiceLevel';
 
 const FADE_MS = 160;
 
-/** Under the microphone button (`CenterNavButton`, `z-10`), over every other part of the bar. */
 export const VOICE_OVERLAY_Z_INDEX = 5;
 
-/** The caption is already large; past this it would push the waveform off a small screen. */
 const MAX_CAPTION_FONT_SCALE = 1.2;
 
 const CAPTION_FONT_SIZE = {
@@ -33,18 +31,13 @@ const CAPTION_FONT_SIZE = {
 
 type VoiceListeningOverlayProps = {
   phase: Exclude<HoldToTranscribePhase, 'idle'>;
-  /** The hold goes on without a finger: a cancel button replaces the slide hints. */
   locked: boolean;
-  /** How far the held finger has slid towards locking or cancelling. */
   drag: VoiceDrag;
   onCancel: () => void;
   liveText: string;
   level: VoiceLevelMeter;
-  /** The height of the screen the bar sits on (`MasterLayout`'s frame). */
   frameHeight: number;
-  /** How far below the overlay's parent (the bar's row) the screen ends: the bar's bottom inset. */
   bottomOffset: number;
-  /** From the screen's bottom edge to the top of the microphone button; the hint sits above it. */
   buttonTop: number;
 };
 

@@ -37,7 +37,6 @@ export default function SnackbarTestScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-bg-primary" edges={['top']}>
-      {/* Header */}
       <View
         className="border-b bg-bg-primary"
         style={{ borderColor: theme.colors.background.tint }}
@@ -54,10 +53,8 @@ export default function SnackbarTestScreen() {
         </View>
       </View>
 
-      {/* Content */}
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
         <View className="space-y-8 px-4 py-8">
-          {/* Feedback States Section */}
           <View className="gap-6">
             <Text className="text-4xl font-bold text-text-primary">Feedback States</Text>
 
@@ -69,9 +66,7 @@ export default function SnackbarTestScreen() {
               non-intrusive messages appear at the bottom of the screen.
             </Text>
 
-            {/* Buttons */}
             <View className="gap-4 pt-4">
-              {/* Success Button */}
               <Pressable
                 onPress={triggerSuccessSnackbar}
                 className="flex-row items-center gap-4 rounded-card p-6"
@@ -97,7 +92,6 @@ export default function SnackbarTestScreen() {
                 />
               </Pressable>
 
-              {/* Error Button */}
               <Pressable
                 onPress={triggerErrorSnackbar}
                 className="flex-row items-center gap-4 rounded-card p-6"
@@ -123,7 +117,6 @@ export default function SnackbarTestScreen() {
                 />
               </Pressable>
 
-              {/* Dual Action Button */}
               <Pressable
                 onPress={triggerDualActionSnackbar}
                 className="flex-row items-center gap-4 rounded-card p-6"
@@ -151,7 +144,6 @@ export default function SnackbarTestScreen() {
             </View>
           </View>
 
-          {/* Live Preview Section */}
           <View className="gap-4 pt-8">
             <View className="flex-row items-center gap-4">
               <View
@@ -176,7 +168,6 @@ export default function SnackbarTestScreen() {
           </View>
         </View>
 
-        {/* Bottom spacing for snackbars */}
         <View style={{ height: theme.size['64'] }} />
       </ScrollView>
     </SafeAreaView>

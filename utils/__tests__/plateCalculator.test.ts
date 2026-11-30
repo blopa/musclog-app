@@ -43,7 +43,6 @@ describe('platesPerSide', () => {
   });
 
   it('reports how far short a target falls when the smallest plate is too big', () => {
-    // 0.5 kg a side is below the 1.25 kg plate.
     expect(platesPerSide(21, commercial)).toMatchObject({
       platesPerSide: [],
       loadedKg: 20,
@@ -59,7 +58,6 @@ describe('platesPerSide', () => {
     });
   });
 
-  // Greedy takes the 20 and is stuck 5 short; the exact answer is 15 + 10.
   it('finds the exact load when a greedy choice would miss it', () => {
     const limited = {
       barWeightKg: 20,
@@ -89,11 +87,9 @@ describe('platesPerSide', () => {
         { weightKg: 10, count: 2 },
       ],
     });
-    // 20 + 15 + 10 = 45 a side is all there is.
     expect(load.loadedKg).toBe(110);
     expect(load.remainderKg).toBe(10);
 
-    // Three plates make one pair and a spare that cannot be loaded symmetrically.
     expect(
       platesPerSide(100, { barWeightKg: 20, plates: [{ weightKg: 20, count: 3 }] })
     ).toMatchObject({
@@ -115,7 +111,7 @@ describe('platesPerSide', () => {
     const load = platesPerSide(displayToKg(225, 'imperial'), gym);
 
     expect(load.platesPerSide).toHaveLength(1);
-    expect(load.platesPerSide[0].count).toBe(2); // 2 × 45 lb a side
+    expect(load.platesPerSide[0].count).toBe(2);
     expect(kgToDisplay(load.loadedKg, 'imperial')).toBeCloseTo(225, 0);
   });
 

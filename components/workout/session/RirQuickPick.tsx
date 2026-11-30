@@ -4,21 +4,14 @@ import { Text, View } from 'react-native';
 import { Chip } from '@/components/theme/Chip';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 
-/** Reps in reserve the quick pick offers; the last one stands for "three or more". */
 export const RIR_QUICK_VALUES = [0, 1, 2, 3] as const;
 
-/**
- * One tap to rate a set's effort: reps in reserve is what the automatic progression runs on, and
- * buried behind a details sheet most sets went unrated. Tapping the chosen value again clears it
- * (unrated, never a silent 0).
- */
 export function RirQuickPick({
   value,
   disabled,
   onChange,
   testID,
 }: {
-  /** The draft's RIR text; empty or blank means unrated. */
   value: string | undefined;
   disabled?: boolean;
   onChange: (rir: string) => void;

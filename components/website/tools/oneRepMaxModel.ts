@@ -8,14 +8,11 @@ import {
 
 import { isInRange, isWholeInRange, parseToolNumber } from './toolNumbers';
 
-/** Reps in reserve the app accepts on a set (RIR 0 to 9). */
 export const MAX_REPS_IN_RESERVE = 9;
 export const MAX_ONE_REP_MAX_WEIGHT = 2500;
 
-/** The percentages the table lists, heaviest first. */
 export const ONE_REP_MAX_PERCENTAGES = [100, 95, 90, 85, 80, 75, 70, 65, 60, 55, 50] as const;
 
-/** The seven formulas the app averages, in the order it averages them. */
 export const ONE_REP_MAX_FORMULAS: readonly FormulaType[] = [
   'Epley',
   'Brzycki',
@@ -37,12 +34,6 @@ export type OneRepMaxProblem = 'weight' | 'reps' | 'repsTooHigh' | 'reserve';
 export type OneRepMaxValidation =
   { ok: true; input: OneRepMaxInput } | { ok: false; problem: OneRepMaxProblem | null };
 
-/**
- * Reads the three fields. `problem: null` means nothing has been typed yet (no message wanted);
- * a named problem is a field that has text but cannot be used. Reps above `MAX_E1RM_REPS` are
- * refused on purpose: the app gives no estimate for them either, because a long set measures
- * endurance, and every formula drifts further from the truth the more reps it extrapolates.
- */
 export function validateOneRepMaxInput(
   weightText: string,
   repsText: string,
@@ -78,29 +69,18 @@ export function validateOneRepMaxInput(
 export interface OneRepMaxRow {
   percent: number;
   weight: number;
-  /** Reps to failure the average of the formulas gives at that load. */
   reps: number;
-  /**
-   * True above `MAX_E1RM_REPS`: the formulas are stretched past the range the app trusts for a
-   * logged set, so the page marks the figure instead of presenting it like the others.
-   */
   extrapolated: boolean;
 }
 
 export interface OneRepMaxEstimate {
-  /** The average of the seven formulas: the number the app uses. */
   oneRepMax: number;
-  /** The lowest and highest single-formula estimates, so the spread is visible. */
   low: number;
   high: number;
   formulas: { formula: FormulaType; value: number }[];
   rows: OneRepMaxRow[];
 }
 
-/**
- * The estimate and the percentage table, from the SAME functions the app uses for a logged set
- * (`calculateAverage1RM`, `calculateRepsForTargetRIR`), so this page and the app cannot disagree.
- */
 export function estimateOneRepMax({
   weight,
   reps,

@@ -131,7 +131,6 @@ export class GatewayRateLimitError extends AiCreditsError {
 }
 
 export function isAiCreditsError(error: any): boolean {
-  // A used-up Premium allowance is a credits problem too (the person can use their own key).
   if (error instanceof AiCreditsError || hostedErrorKindOf(error) === 'budget') {
     return true;
   }
@@ -168,35 +167,19 @@ export function isAiCreditsError(error: any): boolean {
   return false;
 }
 
-/**
- * Hosted Premium kinds that reach Sentry: `unavailable` (the Worker failed: 5xx, hosted_disabled,
- * an expired session), `alreadyProcessed` (the app's idempotency key is broken) and
- * `consentRequired` (the consent header the Worker needs never arrived). Every other
- * hosted kind (budget, daily limit, subscription, removed, daily full, busy) is the subscriber's
- * normal state or a retry the app already handles, so it stays out.
- */
 const HOSTED_KINDS_REPORTED = new Set<HostedErrorKind>([
   'unavailable',
   'alreadyProcessed',
-  // The app sent no consent version, or an old one: the app and the Worker disagree on it.
   'consentRequired',
 ]);
 
-/**
- * A rate limit or exhausted quota is the provider refusing the request, not a Musclog bug: it is
- * reported to the user (see `AiCreditsError`) but must not reach Sentry, where every busy hour on a
- * shared key or the gateway's daily cap filed an unactionable `429 status code (no body)` event.
- * A dropped connection (`isAiConnectionError`) is likewise the user's network, not ours.
- */
 export function reportAiError(error: unknown, context: string): void {
   const hostedKind = hostedErrorKindOf(error);
   handleError(error, context, {
     sendToSentry:
       !isAiCreditsError(error) &&
       !isAiConnectionError(error) &&
-      // Typed Premium failures are the Worker's answer, except the kinds that are real faults.
       (hostedKind === null || HOSTED_KINDS_REPORTED.has(hostedKind)) &&
-      // A rejected key, a timeout and a cancel are the user's configuration or network, not bugs.
       !(
         error instanceof AiInvalidKeyError ||
         error instanceof AiTimeoutError ||
@@ -214,30 +197,20 @@ type CoachAIConfigFields = {
   model: string;
   baseUrl?: string;
   language?: string;
-  /** Aborts the request when the caller cancels (a Cancel button). */
   signal?: AbortSignal;
-  /** Overrides the default request timeout, in milliseconds. */
   timeoutMs?: number;
-  /** Set by daily background tasks, so their thinking level is capped (`effectiveThinkingLevel`). */
   background?: boolean;
-  /** Iron consent version accepted on this device. */
   hostedConsentVersion?: number;
-  /** Every request of this config keeps what it carries out of the debug dump (spoken words). */
   redactDump?: boolean;
 };
 
-/** What only an `on-device` config carries: which engine answers and whether it can read photos. */
 type OnDeviceFields = {
   engine: OnDeviceEngine;
-  /** The engine can read a food photo (the downloaded model with its projector). */
   vision: boolean;
-  /** The downloaded model's optional text model is installed (undefined: it is not). */
   textModel?: boolean;
-  /** The optional voice router is installed (undefined: it is not). */
   voiceRouter?: boolean;
 };
 
-/** Every other provider has neither field, so `config.engine` reads the same on all of them. */
 type NoOnDeviceFields = {
   engine?: undefined;
   vision?: undefined;
@@ -245,12 +218,6 @@ type NoOnDeviceFields = {
   voiceRouter?: undefined;
 };
 
-/**
- * A config that can send, or a hosted one whose session token could not be minted (built by
- * `AiService`): the second carries why, and its requests fail with the matching hosted error
- * without being sent, so the data recipient never changes silently. The failure exists only on the
- * hosted variant, and the engine only on the `on-device` one (`OnDeviceConfig`).
- */
 export type CoachAIConfig =
   | (Omit<CoachAIConfigFields, 'provider'> & {
       provider: Exclude<CoachAIProvider, 'on-device'>;
@@ -273,24 +240,14 @@ export function isOnDeviceConfig(config: CoachAIConfig): config is OnDeviceConfi
   return config.provider === 'on-device';
 }
 
-/**
- * The thinking level a request runs at: the stored setting, lowered by the provider (the free tier
- * never thinks) and by background tasks (`effectiveThinkingLevel`).
- */
 export async function thinkingLevelFor(config: CoachAIConfig): Promise<ThinkingLevel> {
   return effectiveThinkingLevel(await SettingsService.get(SETTINGS.thinkingLevel), config);
 }
 
-/** The effort a job gets: its row of `AI_TASK_EFFORT` for the request's thinking level. */
 async function resolveEffort(config: CoachAIConfig, task: AiTask): Promise<AiEffort> {
   return effortFor(task, await thinkingLevelFor(config));
 }
 
-/**
- * The `reasoning_effort` of an OpenAI-protocol request: the provider's own rule decides whether it
- * sends one (`ProviderPolicy.reasoningEffort`: OpenAI itself and Musclog Iron, never a local server
- * or the free tier, whose models may reject the field).
- */
 async function openAiReasoning(
   config: CoachAIConfig,
   effort: AiEffort
@@ -340,7 +297,6 @@ export async function logLlmDebugEvent(params: {
   operation: string;
   payload: unknown;
   config?: CoachAIConfig;
-  /** The dump records that the call happened and nothing it carried (a voice transcript). */
   redact?: boolean;
 }): Promise<void> {
   try {
@@ -360,36 +316,23 @@ export type ChatHistoryEntry = HistoryTurn;
 
 export type CoachResponse = {
   msg4User: string;
-  /** Only older replies and the templated ones carry one; the model is no longer asked for it. */
   sumMsg?: string;
   sumUserMsg?: string;
   rememberMe?: string;
 };
 
-/**
- * Pass one to a reply function to see the reply while it is written. `onText` gets the visible text
- * so far (never a fragment), each time it grows. Without it the call is one request, one answer.
- */
 export type CoachStream = {
   onText: (textSoFar: string) => void;
-  /** Said once, before any text, when the reply is first drafted unseen and then double-checked. */
   onPhase?: (phase: 'reviewing') => void;
 };
 
 type StreamSink = {
   onDelta: (delta: string) => void;
-  /** Starts a new attempt: whatever a failed attempt had received is forgotten. */
   reset: () => void;
-  /** True once text has reached `onText`. From then on a failure is not retried. */
   hasEmitted: () => boolean;
-  /** Everything received, unparsed. */
   raw: () => string;
 };
 
-/**
- * `plain`: the text is the reply. `coachJson`: the text is the coach's JSON object, of which only
- * `msg4User` is shown (it is the first property, so it can be shown while the rest is written).
- */
 function createStreamSink(stream: CoachStream, mode: 'plain' | 'coachJson'): StreamSink {
   let raw = '';
   let shown = '';
@@ -450,62 +393,37 @@ async function buildClaudeParams(
   };
 }
 
-// --- One completion, whatever the provider ---
-
-/**
- * What every request needs, on-device ones included. The chat reply, a plain-text insight and a
- * structured job are the same request with a different `schema` and `sink`, so they share this one
- * funnel (`runPrepared`): it is the only place the debug dump is written and the usage recorded.
- */
 type CompletionRequest = {
-  /** Names the call in debug dumps, retry logs and token usage. */
   operation: string;
   system: string;
-  /** The conversation before `userMessage`. */
   turns: readonly ChatHistoryEntry[];
   userMessage: string;
   images?: readonly MealImage[];
-  /** What kind of job this is, which decides how hard the model reasons. */
   task: AiTask;
-  /** A reply that must fit this JSON schema (a structured job, or the chat reply object). */
   schema?: { name: string; body: object };
-  /** Streams the reply into this sink; without one the call is a single request. */
   sink?: StreamSink | null;
-  /** Free chat only: the provider's repetition penalties and prompt caching. */
   chat?: boolean;
-  /** Sampling temperature, for the downloaded model only (a warmer retry of an unusable reply). */
   temperature?: number;
-  /** Keeps what the request and reply say out of the debug dump. */
   redactDump?: boolean;
 };
 
 type Completion = {
   text: string;
   stop?: StopSignal;
-  /** A structured reply the engine already parsed (Apple's guided generation). */
   value?: unknown;
 };
 
-/** What one attempt answers: the completion and what it cost. */
 type Sent<C extends Completion> = C & { usage: LlmUsage | null };
 
-/**
- * A request ready to send: what the debug dump shows, and one attempt of each shape. The retry loop,
- * the stream's bookkeeping, the dump and the usage are `runPrepared`'s, never a provider's.
- */
 type PreparedCall<C extends Completion = Completion> = {
   payload: unknown;
-  /** One attempt that answers at once. */
   once: LlmRequest<Sent<C>>;
-  /** One attempt that feeds the sink as the reply is written. */
   stream: (sink: StreamSink) => LlmRequest<Sent<C>>;
-  /** Apple's system model keeps its own path: no retry, timeout or abort race. */
   unmanaged?: boolean;
 };
 
 type RoleMessage = { role: 'user' | 'assistant'; content: string };
 
-/** A turn as the providers that speak in `user` / `assistant` roles take it. */
 function toRoleMessage(entry: ChatHistoryEntry): RoleMessage {
   return { role: entry.role === 'coach' ? 'assistant' : 'user', content: entry.content };
 }
@@ -522,7 +440,6 @@ async function prepareGeminiCall(
       model: config.model,
       generationConfig: buildGeminiGenerationConfig(config.model, {
         effort: await resolveEffort(config, request.task),
-        // A reply that must fit a schema is JSON; a plain-text insight is not.
         ...(schema ? { responseSchema: schema.body } : { json: false }),
       }),
     },
@@ -614,7 +531,6 @@ async function prepareOpenAiCall(
       const chunks = await client.chat.completions.create({ ...payload, stream: true }, options);
       for await (const chunk of chunks) {
         touch();
-        // Only present when the provider sends it (OpenRouter does, on the last chunk).
         usage = mergeLlmUsage(usage, extractLlmUsage(chunk));
         const delta = chunk.choices[0]?.delta?.content;
         if (delta) {
@@ -667,7 +583,6 @@ async function prepareClaudeCall(
         usage: extractLlmUsage(message),
       };
     },
-    // A stream has no HTTP timeout to stay under, so it may ask for more tokens.
     stream: (sink) => async (signal, touch) => {
       const events = client.messages.stream(
         { ...params, max_tokens: CLAUDE_STREAM_MAX_TOKENS },
@@ -686,12 +601,6 @@ async function prepareClaudeCall(
   };
 }
 
-/**
- * The downloaded model or Apple's system model, picked by the engine. Both take the conversation in
- * roles; only the downloaded model reads a photo (the first: a meal of several is read one request
- * at a time) and a temperature, and its schema becomes a grammar whose text the caller still checks.
- * Apple's guided generation answers with the value itself.
- */
 function prepareOnDeviceCall(config: OnDeviceConfig, request: CompletionRequest): PreparedCall {
   const { system, schema, temperature } = request;
   const messages: RoleMessage[] = [
@@ -720,7 +629,6 @@ function prepareOnDeviceCall(config: OnDeviceConfig, request: CompletionRequest)
         const text = schema
           ? await sendLocalStructuredRaw(messages, system, schema.body, {
               signal,
-              // Every token resets the timeout, so it limits a stall, not model load plus generation.
               onDelta: () => touch(),
               onUsage,
               ...(photo ? { image: `data:${photo.mimeType};base64,${photo.base64}` } : {}),
@@ -774,10 +682,6 @@ function prepareOnDeviceCall(config: OnDeviceConfig, request: CompletionRequest)
   };
 }
 
-/**
- * Sends a prepared request: retried and timed out by `withLlmRetry` (a stream is retried only until
- * its first text shows), written to the debug dump on both sides, and its cost recorded.
- */
 async function runPrepared<C extends Completion>(
   config: CoachAIConfig,
   call: PreparedCall<C>,
@@ -801,7 +705,6 @@ async function runPrepared<C extends Completion>(
         return call.stream(sink)(signal, touch, options);
       }
     : call.once;
-  // An unmanaged call reads the person's cancel itself and has no timeout to keep alive.
   const signal = config.signal ?? new AbortController().signal;
   const { usage, ...completion } = call.unmanaged
     ? await attempt(signal, () => {}, { signal })
@@ -818,7 +721,6 @@ async function runPrepared<C extends Completion>(
   return completion;
 }
 
-/** One request to whatever answers for this config, on the phone or off it. */
 async function complete(config: CoachAIConfig, request: CompletionRequest): Promise<Completion> {
   let call: PreparedCall;
   if (isOnDeviceConfig(config)) {
@@ -833,10 +735,6 @@ async function complete(config: CoachAIConfig, request: CompletionRequest): Prom
 
   return runPrepared(config, call, request);
 }
-
-/**
- * Response types for various AI functions
- */
 
 export type WorkoutPlan = {
   title: string;
@@ -931,7 +829,6 @@ export type TrackMealResponse = {
 
 export type RecipeIngredient = {
   name: string;
-  /** The food's plain English name, used only to find it among the stored foods; never shown. */
   englishName?: string;
   grams: number;
   foodId?: string;
@@ -968,7 +865,7 @@ export type NutritionEntry = {
   carbs: number;
   fat: number;
   protein: number;
-  mealType: number; // 1=Breakfast, 2=Lunch, 3=Dinner, 4=Snack, 5=Other
+  mealType: number;
   fiber?: number;
   sodium?: number;
   sugar?: number;
@@ -989,11 +886,6 @@ const rememberMeProperty = {
   },
 };
 
-/**
- * `remember_me` is required (an empty string means "nothing"): strict structured output wants every
- * property listed, and a small model fills a required field more reliably than it opts into an
- * optional one.
- */
 const CHAT_PROPERTY_ORDER = ['msg4User', 'remember_me'];
 
 function buildResponseSchema() {
@@ -1023,10 +915,6 @@ export function normalizeHistory(history: readonly ChatHistoryEntry[]): ChatHist
   return result;
 }
 
-/**
- * Truncates chat history to fit within a character budget,
- * keeping the most recent messages.
- */
 export function truncateHistoryByBudget(
   history: ChatHistoryEntry[],
   maxChars: number
@@ -1034,12 +922,8 @@ export function truncateHistoryByBudget(
   let currentChars = 0;
   const truncated: ChatHistoryEntry[] = [];
 
-  // Traverse backwards to keep the most recent, relevant context
   for (let i = history.length - 1; i >= 0; i--) {
     const msgLength = history[i].content.length;
-    // If adding this message exceeds budget, stop if we already have context.
-    // If it's the very first message (most recent) and it's too big, we keep it
-    // but the model might still fail; however, we prioritize having at least one message.
     if (currentChars + msgLength > maxChars && truncated.length > 0) {
       break;
     }
@@ -1051,13 +935,9 @@ export function truncateHistoryByBudget(
   return truncated;
 }
 
-// --- Helper Functions ---
-
-/** The answer text of a Gemini response and its `finishReason`, warning when there is no text. */
 function extractGeminiReply(response: any): { text: string; finishReason?: string } {
   const { text, finishReason, blockReason, thoughtOnly } = extractGeminiText(response);
   if (!text.trim()) {
-    // An empty answer has several different causes; say which, so "analyzing forever" is debuggable.
     console.warn(
       `[coachAI] Gemini returned no answer text (finishReason=${finishReason ?? 'none'}, blockReason=${blockReason ?? 'none'}, thoughtOnly=${thoughtOnly})`
     );
@@ -1067,17 +947,12 @@ function extractGeminiReply(response: any): { text: string; finishReason?: strin
 }
 
 function parseCoachResponse(raw: string): CoachResponse {
-  // The same ladder every structured reply gets (fences and template tokens, the JSON inside text,
-  // `jsonrepair`), so almost-JSON from a small model is not shown to the person as raw JSON.
   const parsed = parseStructuredJson<Record<string, unknown>>(raw);
   const fields =
     parsed.kind === 'ok' && typeof parsed.value === 'object' ? (parsed.value ?? {}) : {};
   const text = (field: string): string | undefined =>
     typeof fields[field] === 'string' ? (fields[field] as string) : undefined;
 
-  // Cut off, too broken to repair or missing the reply field: the field can often still be read out
-  // of the text (`readJsonStringField` passes text that is not a JSON object through), and otherwise
-  // the text itself is the reply.
   const stripped = stripTemplateTokens(raw);
   const readable = readJsonStringField(stripped, 'msg4User');
 
@@ -1089,7 +964,6 @@ function parseCoachResponse(raw: string): CoachResponse {
   };
 }
 
-/** The latest turns a free-chat reply is sent, under the provider's turn cap when it has one. */
 function latestChatTurns(history: ChatHistoryEntry[], config: CoachAIConfig): ChatHistoryEntry[] {
   const max = providerPolicyFor(config).maxChatHistoryTurns;
 
@@ -1153,10 +1027,6 @@ function makeSchemaStrict(schema: any): any {
   return schema;
 }
 
-/**
- * The chat system prompt. A session the conversation already carries in full (the workout just
- * finished) is left out of the prompt's own list of recent workouts, or the model reads it twice.
- */
 function chatSystemPrompt(
   config: CoachAIConfig,
   history: ChatHistoryEntry[],
@@ -1169,7 +1039,6 @@ function chatSystemPrompt(
   });
 }
 
-/** The usage of a finished Claude stream. Telemetry only: whatever goes wrong, the reply stands. */
 async function finalClaudeUsage(events: {
   finalMessage?: () => Promise<unknown>;
 }): Promise<LlmUsage | null> {
@@ -1180,14 +1049,11 @@ async function finalClaudeUsage(events: {
   }
 }
 
-/** Keeps what a request cost, so cache hits and bloat can be seen. */
 function noteUsage(config: CoachAIConfig, operation: string, usage: LlmUsage | null): void {
   if (usage) {
     recordLlmUsage({ operation, provider: config.provider, usage });
   }
 }
-
-// --- Provider Implementations ---
 
 /**
  * The senders are transport only: the system prompt and the trimmed turns arrive ready, and any
@@ -1224,7 +1090,6 @@ async function sendViaCloud(
   return parseCoachResponse(reply.text);
 }
 
-/** Words of a reply read before any of it is shown, to tell a copy of an earlier coach turn. */
 const COPY_GATE_WORDS = 12;
 
 /**
@@ -1268,7 +1133,6 @@ async function runOnDeviceChatReply(
     return ask(config, 'sendCoachMessage', history, userMessage, sink);
   }
 
-  // Two reasons to stop a generation: the person's cancel, and the gate finding a copy.
   const stop = new AbortController();
   const stopWithPerson = () => stop.abort();
   if (config.signal?.aborted) {
@@ -1314,7 +1178,6 @@ async function runOnDeviceChatReply(
       copied = isCopiedReply(stripTemplateTokens(first), earlierReplies);
     }
   } catch (error) {
-    // Only the gate's own stop is expected here; the person's cancel and every failure go on.
     if (!(error instanceof AiCancelledError) || !copied || config.signal?.aborted) {
       throw error;
     }
@@ -1331,8 +1194,6 @@ async function runOnDeviceChatReply(
     operation: 'sendCoachMessage',
   });
 
-  // The person's own messages only, run together into one the way `normalizeHistory` does, so the
-  // model has no coach turn left to copy. The retry goes through the same cancel and retry rules.
   const [own] = normalizeHistory([
     ...history.filter((e) => e.role !== 'coach'),
     { role: 'user', content: userMessage },
@@ -1348,7 +1209,6 @@ async function sendViaOnDevice(
   userMessage: string,
   stream?: CoachStream
 ): Promise<CoachResponse> {
-  // Chat-template tokens a model leaks (`<|im_start|>assistant …`) never reach the person.
   const raw = stripTemplateTokens(
     await runOnDeviceChatReply(
       config,
@@ -1359,25 +1219,13 @@ async function sendViaOnDevice(
     )
   );
 
-  // An empty reply stays empty: the reply service takes the person's message back and offers a
-  // retry. Saving the apology as the coach's answer put it into the history, and a small model
-  // copies its own earlier replies.
   return { msg4User: raw, sumMsg: raw.slice(0, 120) };
 }
 
-// --- Helpers for insight/parsing/vision ---
-
 const INSIGHTS_USER_MESSAGE = 'Based on the data above, provide your analysis and insights.';
 
-/**
- * Text a review round, an arbiter or a first look adds to a request that was already sent. It is
- * written by code, so it never goes through `wrapUserContent` (which cuts at 2,000 characters and
- * escapes quotes and newlines); only the person's own words are sanitized, once, in the original.
- */
 export type FollowUp = {
-  /** The answer being reviewed. It becomes the model's own turn, whole and word for word. */
   answer?: string;
-  /** What to do now. It is the last user turn. */
   instruction: string;
 };
 
@@ -1406,15 +1254,10 @@ export function followUpOf<R extends { history: ChatHistoryEntry[]; userMessage:
   };
 }
 
-/** The language line a plain-text request without conversation history ends its system prompt with. */
 function withLanguageNote(systemPrompt: string, config: CoachAIConfig): string {
   return `${systemPrompt}\n\nRespond in the following language/locale: ${config.language ?? DEFAULT_LANG}.`;
 }
 
-/**
- * One plain-text reply from the configured provider, as it came back. The user message arrives
- * ready to send: the person's words were sanitized by the caller, a follow-up is trusted text.
- */
 async function requestPlainText(
   config: CoachAIConfig,
   operation: string,
@@ -1424,7 +1267,6 @@ async function requestPlainText(
   stream: CoachStream | undefined,
   task: AiTask
 ): Promise<string> {
-  // The on-device engines have a small window and take alternating roles.
   const turns = isOnDeviceConfig(config)
     ? normalizeHistory(
         truncateHistoryByBudget(
@@ -1446,10 +1288,6 @@ async function requestPlainText(
   ).text;
 }
 
-/**
- * The JSON Schema of the first function of a `get*Functions()` list. Gemini's declarations and
- * OpenAI's functions both carry it as `parameters`, so one reader serves every dialect.
- */
 export function schemaOfFunction(fns: readonly { parameters?: unknown }[]): object {
   const parameters = fns[0]?.parameters;
   if (typeof parameters !== 'object' || parameters === null) {
@@ -1470,12 +1308,9 @@ export function schemaOfFunction(fns: readonly { parameters?: unknown }[]): obje
 }
 
 export type StructuredRequest = {
-  /** Names the call in debug dumps and retry logs. */
   operation: string;
   schemaName: string;
-  /** Already carries any language note. */
   systemPrompt: string;
-  /** The conversation so far, without the message being sent. */
   history: ChatHistoryEntry[];
   userMessage: string;
   /**
@@ -1484,22 +1319,12 @@ export type StructuredRequest = {
    * several photos is read one request at a time (`estimateMealFromPhotoOnDevice`).
    */
   images?: readonly MealImage[];
-  /** Each provider takes the schema in a slightly different dialect. */
   buildSchema: (dialect: StructuredDialect) => object;
-  /** What kind of job this is, which decides how hard the model reasons. Defaults to extraction. */
   task?: AiTask;
-  /** Sampling temperature, for the downloaded model only (a warmer retry of an unusable reply). */
   temperature?: number;
-  /** Keeps what the request and reply say out of the debug dump. */
   redactDump?: boolean;
 };
 
-/**
- * Last resort for a local model's structured reply: one text-only structured request that is asked to
- * correct the broken reply against the schema, sent through the same funnel and shape check. It runs
- * only after the parser, `jsonrepair` and the schema check all failed, so a good reply never pays for
- * it. A failure of the repair call leaves the original failure; only a cancel is rethrown.
- */
 export async function repairStructuredWithModel<T>(
   config: CoachAIConfig,
   operation: string,
@@ -1507,8 +1332,6 @@ export async function repairStructuredWithModel<T>(
   schema: object,
   options: Pick<StructuredRequest, 'redactDump'> = {}
 ): Promise<StructuredResult<T> | null> {
-  // A reply longer than a repair request can carry would be cut short, and the model would answer
-  // with the part it saw: a repaired list that silently lost its tail. Better no repair at all.
   if (!broken.trim() || broken.length > MAX_JSON_REPAIR_INPUT_CHARS) {
     return null;
   }
@@ -1535,21 +1358,12 @@ export async function repairStructuredWithModel<T>(
       throw error;
     }
 
-    // The original failure stands, but a repair that itself breaks is worth knowing about.
     reportAiError(error, 'coachAI.repairStructured');
 
     return null;
   }
 }
 
-/**
- * The one shape check and repair of a structured reply from a provider that does not enforce its
- * schema (`structuredReplies: 'repaired'`): a reply that is malformed or misses the schema gets one repair
- * call. The downloaded model is held to its schema, since its grammar is enforced by a runtime we do
- * not control and nothing may read its answer unchecked. A custom server's reply that parsed but
- * missed part of the schema is kept when the repair does not do better, because callers of an
- * OpenAI-compatible endpoint have always tolerated a partial answer.
- */
 async function reviveLocalStructured<T>(
   config: CoachAIConfig,
   { operation, redactDump }: Pick<StructuredRequest, 'operation' | 'redactDump'>,
@@ -1576,18 +1390,15 @@ async function reviveLocalStructured<T>(
     return repaired;
   }
 
-  // Still unusable: the reply stays as a tolerant server's partial answer, or fails the request.
   reportAiEvent('ai-structured-reply-unusable', telemetry);
 
   return policy.keepsPartialStructuredReply && result.kind === 'ok' ? result : checked;
 }
 
-/** `estimateMissingIngredients.repair` and `estimateMissingIngredients` are one operation to count. */
 function operationFamily(operation: string): string {
   return operation.split('.')[0];
 }
 
-/** The schema dialect a structured request to this provider (and on-device, engine) is written in. */
 function structuredDialect(config: CoachAIConfig): StructuredDialect {
   switch (config.provider) {
     case 'on-device':
@@ -1600,37 +1411,20 @@ function structuredDialect(config: CoachAIConfig): StructuredDialect {
   }
 }
 
-/**
- * The dialect the meal schemas (recipe, estimate, review, meal plan) are built in: the provider's own,
- * except a custom local server, which enforces no schema, so none of the lookup fields is required
- * of it (a missing required field would cost a repair request on every estimate).
- */
 export function mealSchemaDialect(config: CoachAIConfig): MealSchemaDialect {
   return config.provider === 'local' ? 'optional' : structuredDialect(config);
 }
 
-/**
- * The one place a reply that must match a JSON schema is requested from a provider: the on-device
- * model, Gemini, Claude, or an OpenAI-compatible endpoint. A reply that is not valid JSON comes back as
- * `malformed`; a provider failure is thrown as it happened, for the caller to classify.
- * `generateStructured` (one shot, null on bad output) and `sendStructuredChatTurn` (multi-turn,
- * typed errors) are both thin callers of this.
- */
 export async function requestStructured<T = unknown>(
   config: CoachAIConfig,
   request: StructuredRequest
 ): Promise<StructuredResult<T>> {
-  // Built once, in the provider's dialect; a repair call reuses it.
   const schema = request.buildSchema(structuredDialect(config));
   const result = await requestStructuredOnce<T>(config, request, schema);
 
   return reviveLocalStructured(config, request, result, schema);
 }
 
-/**
- * Reports a reply a provider cut off at its token limit: the provider, the operation and the
- * provider's own stop signal, never a word of the reply. Fire and forget, like the other telemetry.
- */
 function reportTruncatedReply(
   config: Pick<CoachAIConfig, 'provider'>,
   operation: string,
@@ -1646,9 +1440,7 @@ function reportTruncatedReply(
       },
       fingerprint: ['ai-structured-reply-truncated', config.provider, operation],
     }).catch(() => {});
-  } catch {
-    // Never throws.
-  }
+  } catch {}
 }
 
 /**
@@ -1684,7 +1476,6 @@ function readStructuredReply<T>(
   return parseStructuredJson<T>(text);
 }
 
-/** One structured request, with the schema already built in `structuredDialect(config)`. */
 export async function requestStructuredOnce<T = unknown>(
   config: CoachAIConfig,
   request: StructuredRequest,
@@ -1710,10 +1501,8 @@ export async function requestStructuredOnce<T = unknown>(
 
 export type NativeToolCallRequest = {
   operation: string;
-  /** The whole conversation the model sees, example turns included; no system prompt is added. */
   messages: LocalChatMessage[];
   tools: LocalToolDefinition[];
-  /** Keeps what the request and reply say out of the debug dump. */
   redactDump?: boolean;
 };
 
@@ -1730,7 +1519,6 @@ export async function requestNativeToolCall(
   request: NativeToolCallRequest
 ): Promise<NativeToolCallReply> {
   if (!isOnDeviceConfig(config) || config.engine !== 'gguf') {
-    // Only the downloaded model has a tool-call format of its own; the policy decides who calls this.
     throw new Error(`[coachAI] ${request.operation}: ${config.provider} has no native tool calls`);
   }
 
@@ -1753,7 +1541,6 @@ export async function requestNativeToolCall(
     {
       payload: { messages, tools },
       once,
-      // A tool call is read whole: nothing is shown while it is written.
       stream: () => once,
     },
     { operation, redactDump }
@@ -1762,24 +1549,14 @@ export async function requestNativeToolCall(
   return { text, toolCalls };
 }
 
-/** One structured job that is not a conversation turn: what is asked and what must come back. */
 export type StructuredJob = {
   systemPrompt: string;
   schema: object;
-  /** Names the schema for the provider and the reports. */
   schemaName?: string;
-  /** Decides how hard the model reasons. Extraction unless said otherwise. */
   task?: AiTask;
-  /** A review round, an arbiter or a first look added to the original request. */
   followUp?: FollowUp;
 };
 
-/**
- * One structured request that is not a conversation turn. `userMessage` is sent as given: text the
- * person (or a label) wrote goes through `wrapUserContent` or `prepareChatText` at the caller, which
- * knows which part of the message that is; text written by code (an instruction, a transcript the
- * app built) must reach the model whole and unescaped.
- */
 export async function generateStructured<T>(
   config: CoachAIConfig,
   {
@@ -1810,7 +1587,6 @@ export async function generateStructured<T>(
 
     return result.kind === 'ok' ? result.value : null;
   } catch (error) {
-    // An on-device engine has no retry layer to classify its failures, so a bad run is "no answer".
     if (
       !providerPolicyFor(config).structuredFailureIsNoAnswer ||
       error instanceof OnDeviceUnavailableError ||
@@ -1838,10 +1614,6 @@ function claudeImageType(mimeType: string): ClaudeImageType {
   return CLAUDE_IMAGE_TYPES.find((type) => type === mimeType) ?? 'image/jpeg';
 }
 
-/**
- * Loaded inline because the image codec is a native module that text-only requests never need (the
- * pattern of `utils/providerPolicy.ts` and `services/premium/revenueCat.ts`).
- */
 function prepareOwnKeyImageLazily(
   base64: string,
   mimeType: string,
@@ -1853,12 +1625,6 @@ function prepareOwnKeyImageLazily(
   return aiImage.prepareOwnKeyImage(base64, mimeType, count);
 }
 
-/**
- * Prepares every photo of one request, once: each at the detail the person chose in AI settings,
- * holding the photos together to what the request may carry (Musclog Iron's body cap is shared by
- * all of them). A meal estimate prepares its photos once and reuses the result for every look,
- * sample and review, instead of re-encoding the same photos in each request.
- */
 export async function prepareMealImages(
   config: CoachAIConfig,
   images: readonly MealImage[]
@@ -1866,7 +1632,6 @@ export async function prepareMealImages(
   const prepareImage = providerPolicyFor(config).prepareImage ?? prepareOwnKeyImageLazily;
   const count = images.length;
   const prepared: MealImage[] = [];
-  // One after another: the codec is a native module and each photo can be several megabytes.
   for (const image of images) {
     prepared.push(await prepareImage(image.base64, image.mimeType, count));
   }
@@ -1874,12 +1639,6 @@ export async function prepareMealImages(
   return prepared;
 }
 
-/**
- * The single funnel for every provider's photo request, for one photo or several of the same meal.
- * Every provider gets the photos at the detail the person chose in AI settings. Musclog Iron has
- * its own step: it also holds the photos to the Worker's limits, and refuses them while the Worker
- * has photos off. `prepared` says the photos were already prepared by `prepareMealImages`.
- */
 export async function generateWithImagesStructured<T>(
   config: CoachAIConfig,
   {
@@ -1893,14 +1652,12 @@ export async function generateWithImagesStructured<T>(
     followUp,
   }: StructuredJob & {
     images: readonly MealImage[];
-    /** The person's own notes about the photos. */
     userMessageSuffix?: string;
     prepared?: boolean;
   }
 ): Promise<T | null> {
   const images = prepared ? [...rawImages] : await prepareMealImages(config, rawImages);
 
-  // Wrap user message suffix with delimiters to prevent prompt injection
   const sanitizedSuffix = userMessageSuffix?.trim()
     ? wrapUserContent(userMessageSuffix.trim())
     : '';
@@ -1928,12 +1685,6 @@ export async function generateWithImagesStructured<T>(
   return result.kind === 'ok' ? result.value : null;
 }
 
-/**
- * The foundation foods this request offers the model, with the map that reads its answer back, or
- * null when this provider leaves them out (the on-device model has no room) or the person turned
- * "Send foundation foods to AI" off. Built once per request: the prompt and the reading of the answer
- * use the same object, so a food's reference number always means the line the model saw.
- */
 export async function foundationFoodsFor(
   config: CoachAIConfig,
   style: 'estimate' | 'recipe'
@@ -1947,18 +1698,11 @@ export async function foundationFoodsFor(
     : null;
 }
 
-/**
- * How a chat request is put together and sent for one config: decided once, so the flow around it
- * (the draft, the review, a failure) never asks which provider it is talking to.
- */
 type ChatTransport = {
-  /** The history and the person's message as this provider is sent them. */
   history: ChatHistoryEntry[];
   message: string;
-  /** A reply given without asking the model, or null. */
   cannedReply: string | null;
   systemPrompt: () => Promise<string>;
-  /** Characters the earlier turns may take, given what the message and a review exchange take. */
   historyBudget: (reservedChars: number) => number;
   send: (
     systemPrompt: string,
@@ -1968,10 +1712,6 @@ type ChatTransport = {
   ) => Promise<CoachResponse>;
 };
 
-/**
- * The on-device engines keep their tight budget and their own date line, so no time tags are added,
- * and a message about pain or an injury is handled by their safeguard (`utils/painMention.ts`).
- */
 function onDeviceChatTransport(
   config: OnDeviceConfig,
   history: ChatHistoryEntry[],
@@ -1996,11 +1736,6 @@ function onDeviceChatTransport(
   };
 }
 
-/**
- * Gemini, Claude and every OpenAI-compatible provider (OpenAI, a custom local server, the free tier
- * through OpenRouter, and Musclog Iron). Every user turn carries the time it was sent, the newest
- * also how long the pause was.
- */
 function cloudChatTransport(
   config: CoachAIConfig,
   history: ChatHistoryEntry[],
@@ -2026,15 +1761,11 @@ export async function sendCoachMessage(
   context?: 'nutrition' | 'exercise' | 'general',
   stream?: CoachStream
 ): Promise<CoachResponse> {
-  // The person's own message goes through as typed (see `prepareChatText`); it used to be escaped
-  // as if it were text spliced into a template, so the model read "I\'m" and "\n".
   const text = prepareChatText(userMessage);
   const transport = isOnDeviceConfig(config)
     ? onDeviceChatTransport(config, history, text, context)
     : cloudChatTransport(config, history, text, context);
 
-  // Whether any text reached the person: a reply that fails after that is taken back by the caller,
-  // never replaced by an apology.
   let shown = false;
   const target: CoachStream | undefined = stream && {
     ...stream,
@@ -2061,11 +1792,8 @@ export async function sendCoachMessage(
       return { msg4User: cannedReply, sumMsg: cannedReply.slice(0, 120) };
     }
 
-    // Built once, from the full history (the excludes), and reused by the draft and the review.
     const systemPrompt = await transport.systemPrompt();
 
-    // Per dispatched message: the review instruction is longer than the person's message, and a
-    // review round also carries the exchange under review (`exchange`), which always stays whole.
     const dispatch = (
       message: string,
       to?: CoachStream,
@@ -2086,7 +1814,6 @@ export async function sendCoachMessage(
 
     const level = await thinkingLevelFor(config);
 
-    // The on-device engines answer in one request at every level (`ProviderPolicy.skipsChatReview`).
     if (!THINKING_PIPELINE[level].chatReview || providerPolicyFor(config).skipsChatReview) {
       return await dispatch(transport.message, target);
     }
@@ -2097,12 +1824,6 @@ export async function sendCoachMessage(
   }
 }
 
-/**
- * What a chat request that threw turns into: a cancel, a typed user-actionable error and a reply
- * that was already on screen (taken back by the caller; an apology saved as the coach's answer would
- * sit next to half of the real one) are rethrown; a spent quota is an `AiCreditsError`; anything else
- * becomes a generic apology without the internals.
- */
 async function failedCoachReply(
   error: unknown,
   config: CoachAIConfig,
@@ -2123,7 +1844,6 @@ async function failedCoachReply(
   });
   console.error('[coachAI] sendCoachMessage error:', error);
 
-  // Log detailed error for debugging but don't expose internals to user
   reportAiError(error, 'coachAI.sendCoachMessage');
 
   if (isAiCreditsError(error)) {
@@ -2138,12 +1858,6 @@ async function failedCoachReply(
   };
 }
 
-/**
- * The highest thinking level answers twice: the first reply is drafted unseen, then a review
- * request, with the same system prompt and history, checks it against the history and the app data
- * and writes the final reply, which is the one streamed. A failing draft throws (the caller gives
- * the apology a single request would); a failing review (not a cancel) keeps the draft.
- */
 async function draftAndReviewCoachReply(
   config: CoachAIConfig,
   message: string,
@@ -2162,8 +1876,6 @@ async function draftAndReviewCoachReply(
   }
 
   try {
-    // The draft is the model's own previous reply (and the person's message the turn before it), so
-    // the instruction quotes nothing: a small model has no markers to copy back into its answer.
     const reviewed = await dispatch(
       getChatReviewInstruction(config.language ?? DEFAULT_LANG),
       stream,
@@ -2195,18 +1907,6 @@ async function draftAndReviewCoachReply(
   }
 }
 
-/**
- * AI FUNCTION DISPATCHERS
- * These delegate to provider-specific implementations
- */
-
-/**
- * An insight at the person's thinking level. Off and Medium make the single request they always
- * made. From High up the answer is drafted unseen, then fact-checked for `reviewRounds` rounds with
- * the same system prompt (so the data and the voice stay): the corrector is told which figures the
- * data does not hold (`ungroundedFigures`), and a correction is kept only when it has no more of them.
- * The final text then reaches the stream once, so what was shown is what is saved.
- */
 async function generateInsight(
   config: CoachAIConfig,
   systemPrompt: string,
@@ -2214,9 +1914,6 @@ async function generateInsight(
   recentConversation?: ChatHistoryEntry[],
   stream?: CoachStream
 ): Promise<string> {
-  // The one request every pass sends: the draft as it is, a fact-check round with the draft as the
-  // model's own turn and a trusted instruction after it (`followUpOf`). The person's words are
-  // sanitized once, here; nothing added later goes through `wrapUserContent`.
   const hasHistory = Boolean(recentConversation?.length);
   const original = {
     systemPrompt: hasHistory ? systemPrompt : withLanguageNote(systemPrompt, config),
@@ -2228,7 +1925,6 @@ async function generateInsight(
     operation: string,
     target?: CoachStream
   ): Promise<string> =>
-    // Leaked chat-template tokens are removed from every pass, as `generateTextWithHistory` does.
     stripTemplateTokens(
       await requestPlainText(
         config,
@@ -2242,7 +1938,6 @@ async function generateInsight(
     );
   const draftOperation = hasHistory ? 'generateTextWithHistory' : 'generateText';
   const pipeline = THINKING_PIPELINE[await thinkingLevelFor(config)];
-  // The downloaded model answers once at every level (`ProviderPolicy.skipsInsightFactCheck`).
   const rounds = providerPolicyFor(config).skipsInsightFactCheck ? 0 : pipeline.reviewRounds;
   if (rounds === 0) {
     return send(original, draftOperation, stream);
@@ -2281,12 +1976,6 @@ async function generateInsight(
   return final;
 }
 
-/**
- * A plan at the person's thinking level. Off and Medium make the single request they always made.
- * From High up the answer gets `reviewRounds` critique rounds: the same request again, with the
- * current answer and the problems code found in it (`planFindings`), and the revision is kept only
- * when it parses and has no more problems than the answer it revises.
- */
 async function generatePlan<T>(
   config: CoachAIConfig,
   request: (followUp?: FollowUp) => Promise<T | null | undefined>,
@@ -2317,13 +2006,6 @@ async function generatePlan<T>(
   });
 }
 
-/**
- * The shell every user-facing AI function shares. A failure the person can act on (a rejected key, a
- * timeout, a spent allowance) is shown to them, and any failure reaches Sentry through
- * `reportAiError`, which leaves out what the person fixes themselves. The function then answers
- * null, as every caller expects. `name` is the exported function's name, so an event names its
- * feature.
- */
 async function userFacing<T>(name: string, run: () => Promise<T | null>): Promise<T | null> {
   try {
     return await run();
@@ -2335,18 +2017,12 @@ async function userFacing<T>(name: string, run: () => Promise<T | null>): Promis
   }
 }
 
-/** What an insight request says when the person added remarks, or the default ask when not. */
 function remarksMessage(userRemarks?: string): string {
   return userRemarks?.trim()
     ? `User's remarks before analysis: ${userRemarks.trim()}\n\nProvide your analysis.`
     : INSIGHTS_USER_MESSAGE;
 }
 
-/**
- * A conversation as one block of text, for a request that is not a chat turn (a plan built from what
- * was said): the person's words as typed, the coach's as written. Nothing is cut or escaped as a
- * whole: only the sanitizer's per-message limit applies to what the person wrote.
- */
 function conversationTranscript(history: readonly ChatHistoryEntry[]): string {
   return history
     .map((entry) =>
@@ -2355,11 +2031,6 @@ function conversationTranscript(history: readonly ChatHistoryEntry[]): string {
     .join('\n\n');
 }
 
-/**
- * Get nutrition insights for a date range.
- * Optional userRemarks are passed to the model so it can factor them into the analysis.
- * Optional recentConversation (e.g. last 3 messages) gives the model context so it doesn't reply as if starting fresh.
- */
 export async function getNutritionInsights(
   config: CoachAIConfig,
   startDate: string,
@@ -2389,9 +2060,6 @@ export async function getNutritionInsights(
   });
 }
 
-/**
- * Generate a meal plan from conversation history
- */
 export async function generateMealPlan(
   config: CoachAIConfig,
   history: ChatHistoryEntry[],
@@ -2400,7 +2068,6 @@ export async function generateMealPlan(
 ): Promise<GenerateMealPlanResponse | null> {
   return userFacing('generateMealPlan', async () => {
     const lang = config.language ?? DEFAULT_LANG;
-    // One list for the whole plan: a revision round reads its answer against the list the first one saw.
     const foundation = await foundationFoodsFor(config, 'estimate');
     const systemPrompt = await getGenerateMealPlanPrompt(
       lang,
@@ -2427,15 +2094,10 @@ export async function generateMealPlan(
       (plan) => mealPlanFindings(plan, macroTargets)
     );
 
-    // The references stay as the model wrote them while a critique round re-reads the plan, so a
-    // revision speaks the same language as the list in the system prompt; the real ids come last.
     return plan ? resolveFoundationRefsInMeals(plan, foundation) : null;
   });
 }
 
-/**
- * Generate a workout plan from conversation history
- */
 export async function generateWorkoutPlan(
   config: CoachAIConfig,
   history: ChatHistoryEntry[],
@@ -2469,9 +2131,6 @@ export async function generateWorkoutPlan(
   });
 }
 
-/**
- * Calculate next workout volume based on performance
- */
 export async function calculateNextWorkoutVolume(
   config: CoachAIConfig,
   workoutTitle: string,
@@ -2504,9 +2163,6 @@ export async function calculateNextWorkoutVolume(
   });
 }
 
-/**
- * Get insights about an upcoming workout
- */
 export async function getWorkoutInsights(
   config: CoachAIConfig,
   workoutTitle: string
@@ -2522,9 +2178,6 @@ export async function getWorkoutInsights(
   });
 }
 
-/**
- * Get feedback on a recently completed workout (by workout log id).
- */
 export async function getRecentWorkoutInsights(
   config: CoachAIConfig,
   workoutLogId: string,
@@ -2544,11 +2197,6 @@ export async function getRecentWorkoutInsights(
   });
 }
 
-/**
- * Get insights about recent workouts in a date range.
- * Optional userRemarks are passed to the model so it can factor them into the analysis.
- * Optional recentConversation (e.g. last 3 messages) gives the model context so it doesn't reply as if starting fresh.
- */
 export async function getRecentWorkoutsInsights(
   config: CoachAIConfig,
   startDate: string,
@@ -2578,9 +2226,6 @@ export async function getRecentWorkoutsInsights(
   });
 }
 
-/**
- * Get volume trend analysis for a specific workout
- */
 export async function getWorkoutVolumeInsights(
   config: CoachAIConfig,
   workoutTitle: string
@@ -2596,25 +2241,12 @@ export async function getWorkoutVolumeInsights(
   });
 }
 
-/**
- * One extraction (a label, past workouts, a food log) at the person's thinking level. Off and
- * Medium make the single request they always made; High reads the input twice, together, and
- * Tokenmaxxing reads it twice and takes a third reading only when the first two disagree on some
- * field (`extractionSamples`, `EXTRACTION_FIRST_READINGS`). A reading that fails or says nothing is
- * no evidence, so a level that exits early spends what is left of its budget on another one instead
- * of ending on a single reading. Code combines the readings field by field (`combineExtractions`).
- * Only when they still disagree is one more request made: the same request with the readings and
- * the disputed fields appended, whose answer is used when it parses. A failed arbiter keeps the
- * combined readings; a cancel stops everything.
- */
 async function extractWithConsensus<T>(
   config: CoachAIConfig,
   request: (followUp?: FollowUp) => Promise<T | null | undefined>
 ): Promise<T | null> {
   const level = await thinkingLevelFor(config);
   const samples = extractionSamples(level);
-  // A level that exits early reads `EXTRACTION_FIRST_READINGS` first and takes the rest only when
-  // those disagree; the others read everything at once.
   const firstReadings = THINKING_PIPELINE[level].earlyExit
     ? Math.min(EXTRACTION_FIRST_READINGS, samples)
     : samples;
@@ -2623,8 +2255,6 @@ async function extractWithConsensus<T>(
     onDroppedFailure: (error) => reportAiError(error, 'coachAI.extractionReading'),
   });
 
-  // Further readings only ever add evidence: when they all fail, what there is stands (a cancel
-  // stops everything).
   const takeMoreReadings = async (): Promise<void> => {
     const count = samples - requested;
     requested = samples;
@@ -2658,7 +2288,6 @@ async function extractWithConsensus<T>(
   }
 
   if (requested < samples) {
-    // The first readings disagree: one more reading settles a two-to-one split.
     await takeMoreReadings();
     ({ value, disputed } = combineExtractions(readings));
     if (disputed.length === 0) {
@@ -2671,8 +2300,6 @@ async function extractWithConsensus<T>(
       instruction: getExtractionArbiterMessage(readings, disputed),
     });
 
-    // The arbiter settles only the fields the readings disputed (aligned to them the way the
-    // readings were aligned to each other); what they agreed on stays.
     return arbiter == null ? (value as T) : (combineExtractions(readings, { arbiter }).value as T);
   } catch (error) {
     if (error instanceof AiCancelledError) {
@@ -2684,9 +2311,6 @@ async function extractWithConsensus<T>(
   }
 }
 
-/**
- * Extract macros from a nutrition label photo
- */
 export async function extractMacrosFromLabelPhoto(
   config: CoachAIConfig,
   base64Image: string,
@@ -2712,10 +2336,6 @@ export async function extractMacrosFromLabelPhoto(
   });
 }
 
-/**
- * Extract macros from OCR text of a nutrition label (no image sent to AI).
- * Use when the app has already run OCR and only the text is available.
- */
 export async function extractMacrosFromLabelText(
   config: CoachAIConfig,
   ocrText: string,
@@ -2729,7 +2349,6 @@ export async function extractMacrosFromLabelText(
 
     const systemPrompt = await withCustomPrompts(getExtractMacrosFromLabelTextPrompt());
     const schema = schemaOfFunction(getEstimateMacrosFunctions(true));
-    // What was read off a label and what the person wrote are both untrusted text.
     const userMessage = wrapUserContent(
       (ocrText.trim() || 'No text extracted from the label.') +
         (contextText ? `\n\n${contextText}` : '')
@@ -2747,9 +2366,6 @@ export async function extractMacrosFromLabelText(
   });
 }
 
-/**
- * Parse past workouts from natural language
- */
 export async function parsePastWorkouts(
   config: CoachAIConfig,
   userMessage: string,
@@ -2775,9 +2391,6 @@ export async function parsePastWorkouts(
   });
 }
 
-/**
- * Parse past nutrition from natural language
- */
 export async function parsePastNutrition(
   config: CoachAIConfig,
   userMessage: string
@@ -2802,9 +2415,6 @@ export async function parsePastNutrition(
   });
 }
 
-/**
- * Parse nutrition from a natural language description of a past day
- */
 export async function parseRetrospectiveNutrition(
   config: CoachAIConfig,
   userMessage: string,
@@ -2830,9 +2440,6 @@ export async function parseRetrospectiveNutrition(
   });
 }
 
-/**
- * Get AI critique/insights for a single meal.
- */
 export async function getMealCritique(
   config: CoachAIConfig,
   mealType: string,

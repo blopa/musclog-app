@@ -2,13 +2,6 @@ import type { MealType } from '@/database/models/NutritionLog';
 import i18n, { AVAILABLE_LANGUAGES } from '@/lang/lang';
 import { foldSpoken } from '@/utils/textTokens';
 
-/**
- * Words that name a meal rather than a food. A small voice model sometimes puts a meal name in the
- * food slot ("search for the food 'breakfast'"); the caller uses this to open the copy review
- * instead. The words are the app's own meal names in every bundled language, since a person may
- * speak a language other than the one a food was named in.
- */
-
 type NamedMeal = Exclude<MealType, 'other'>;
 
 const MEAL_LABEL_KEYS: Record<NamedMeal, readonly string[]> = {
@@ -18,7 +11,6 @@ const MEAL_LABEL_KEYS: Record<NamedMeal, readonly string[]> = {
   snack: ['food.meals.snack', 'food.meals.snacks'],
 };
 
-/** Everyday words people say that the app never shows as a meal's name. */
 const SPOKEN_ONLY_WORDS: Record<NamedMeal, readonly string[]> = {
   breakfast: ['pequeno almoço'],
   lunch: [],
@@ -49,7 +41,6 @@ function buildMealByWord(): Map<string, MealType> {
   return words;
 }
 
-/** The meal a whole text names, or null when it names none (or names a food as well). */
 export function mealOfWord(text: string): MealType | null {
   mealByWord ??= buildMealByWord();
 

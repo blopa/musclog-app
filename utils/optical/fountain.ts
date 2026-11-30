@@ -67,10 +67,6 @@ export function dlog(x: number): number {
 const SOLITON_C = 0.1;
 const SOLITON_DELTA = 0.5;
 
-/**
- * Robust-soliton degree CDF for k source blocks. Exported for the same wire-format pinning
- * reason as dlog() and frameIndices().
- */
 export function solitonCdf(k: number): Float64Array {
   const cdf = new Float64Array(k);
   if (k === 1) {
@@ -102,10 +98,6 @@ export function solitonCdf(k: number): Float64Array {
   return cdf;
 }
 
-/**
- * Exported (decimen keeps it module-private) purely so the golden vectors can pin it directly
- * rather than inferring it through frameIndices().
- */
 export function frameSeed(sessionId: number, seq: number): number {
   let h = (Math.imul(sessionId + 1, 0x9e3779b1) ^ (seq + 0x85ebca6b)) | 0;
   h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
@@ -126,7 +118,6 @@ export function frameIndices(
 ): number[] {
   const rnd = splitmix32(frameSeed(sessionId, seq));
 
-  // inverse-CDF sample the degree
   const u = rnd() * 2 ** -32;
   let lo = 0;
   let hi = k - 1;
@@ -141,7 +132,6 @@ export function frameIndices(
 
   const d = Math.min(k, lo + 1);
   if (d > k >> 3) {
-    // large degree: partial Fisher–Yates over an identity array
     const scratch = new Uint32Array(k);
     for (let i = 0; i < k; i++) {
       scratch[i] = i;
@@ -264,7 +254,7 @@ export class LTDecoder {
     }
 
     if (idx.size === 0) {
-      return; // fully redundant
+      return;
     }
 
     if (idx.size === 1) {
@@ -284,14 +274,6 @@ export class LTDecoder {
     }
   }
 
-  /**
-   * Peeling cascade: solve a block, reduce every frame waiting on it, repeat. `byBlock` is the
-   * block → pending-frames index that keeps this O(edges) rather than O(frames) per step.
-   *
-   * Note for progress UX: this cascade BACK-LOADS — blocks solved stays near zero and then
-   * hockey-sticks to done, while frame *arrival* is linear. Show frames collected, not blocks
-   * solved, or the progress bar looks stalled and then teleports. See ./progress.ts.
-   */
   private resolve(b0: number, w0: Uint32Array): void {
     const queue: [number, Uint32Array][] = [[b0, w0]];
     while (queue.length > 0) {

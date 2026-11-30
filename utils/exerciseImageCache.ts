@@ -5,10 +5,6 @@ import { exerciseImageCacheKey } from '@/utils/exerciseImage';
 
 const CACHE_DIR_NAME = 'exercise-images';
 
-/**
- * Returns a local cached URI for the given cloud image URL, downloading it if needed.
- * Returns null if the download fails or the URL is invalid.
- */
 export async function getCachedExerciseImageUri(cloudUrl: string): Promise<null | string> {
   try {
     const filename = exerciseImageCacheKey(cloudUrl);
@@ -32,7 +28,6 @@ export async function getCachedExerciseImageUri(cloudUrl: string): Promise<null 
       return cachedFile.uri;
     }
 
-    // Clean up a partial file on non-200
     if (cachedFile.exists) {
       cachedFile.delete();
     }
@@ -43,11 +38,6 @@ export async function getCachedExerciseImageUri(cloudUrl: string): Promise<null 
   }
 }
 
-/**
- * Deletes the `exercise<N>.png` files cached from the retired catalogue. The cache has no
- * eviction, so without this sweep every user carries up to 256 dead PNGs — the images they
- * viewed before upgrading — in their document directory forever. Safe to call repeatedly.
- */
 export function purgeRetiredExerciseImageCache(): number {
   try {
     const cacheDir = new Directory(Paths.document, CACHE_DIR_NAME);

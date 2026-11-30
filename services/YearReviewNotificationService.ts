@@ -12,14 +12,9 @@ import {
 } from '@/services/notificationScheduling';
 import { planYearReviewNotification } from '@/utils/yearInReview/yearReviewNotification';
 
-/** Stable per year, so a re-plan replaces the notice rather than stacking a second one. */
 export const yearReviewNotificationIdentifier = (year: number) => `year-review-${year}`;
 
 export class YearReviewNotificationService {
-  /**
-   * Plans the one year-end notice. Everything the planner decides on is read here, and the pure
-   * planner decides whether and when. Cancelled and re-planned on every pass.
-   */
   static async scheduleYearReview({ backOff }: { backOff: boolean }): Promise<void> {
     if (Platform.OS === 'web') {
       return;

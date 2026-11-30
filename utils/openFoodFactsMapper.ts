@@ -14,7 +14,6 @@ import { getMassUnitI18nKey } from './units';
 
 export type { ProductNameResult } from './productName';
 
-// All possible Open Food Facts nutriment properties
 const NUTRIMENT_PROPERTIES = [
   'carbohydrates',
   'carbohydrates_100g',
@@ -215,7 +214,6 @@ export type OpenFoodFactsNutritionProduct =
       nutrition?: SuccessFoodProductState['product']['nutrition'];
     });
 
-// Helper function to get nutriments with fallback to nutriments_estimated
 export function getNutrimentsWithFallback(
   product: OpenFoodFactsNutritionProduct
 ): NutrimentsWithEstimated | null {
@@ -233,13 +231,12 @@ export function getNutrimentsWithFallback(
     product?.nutriments && typeof product.nutriments === 'object' ? product.nutriments : {};
 
   return {
-    ...nutriments, // Priority: actual measured values
-    ...estimated, // Fallback: estimated values only if real ones missing
+    ...nutriments,
+    ...estimated,
     isEstimated: !!(product?.nutriments_estimated && !product?.nutriments),
   } as NutrimentsWithEstimated;
 }
 
-/** Read numeric value from OFF v3 nutrient (e.g. { value: 123 } or { value_per_100g: 123 }). */
 function v3NutrientValue(n: unknown): number {
   if (n == null) {
     return 0;
@@ -252,7 +249,6 @@ function v3NutrientValue(n: unknown): number {
   return typeof v === 'number' && !Number.isNaN(v) ? v : 0;
 }
 
-/** Get flat nutriments from OFF v3 product.nutrition (aggregated_set or first input_set). */
 export function getNutrimentsFromV3Nutrition(
   product: OpenFoodFactsNutritionProduct
 ): Record<string, number> | null {
@@ -275,7 +271,6 @@ export function getNutrimentsFromV3Nutrition(
     salt: v3NutrientValue(set.salt),
   };
 
-  // Add all other nutriments from NUTRIMENT_PROPERTIES that aren't already included
   const baseNutriments = [
     'energy-kcal',
     'proteins',
@@ -289,7 +284,6 @@ export function getNutrimentsFromV3Nutrition(
   ];
 
   NUTRIMENT_PROPERTIES.forEach((prop) => {
-    // Skip the ones already added and skip unit/label properties
     if (!baseNutriments.includes(prop) && !prop.includes('_unit') && !prop.includes('_label')) {
       result[prop] = v3NutrientValue(set[prop]);
     }
@@ -298,12 +292,10 @@ export function getNutrimentsFromV3Nutrition(
   return result;
 }
 
-// Helper function to extract nutriment value with fallback hierarchy (exported for use in modals)
 export function getNutrimentValue(
   nutriments: Record<string, unknown>,
   baseName: string
 ): number | undefined {
-  // Priority order: _100g > _serving > base name > _value
   const value100g = nutriments[`${baseName}_100g`];
   const valueServing = nutriments[`${baseName}_serving`];
   const baseValue = nutriments[baseName];
@@ -342,7 +334,6 @@ export function resolveOpenFoodFactsFiberPer100g(nutriments: Record<string, unkn
   return 0;
 }
 
-// Map all nutriments to a comprehensive object
 function mapAllNutriments(nutriments: unknown): Record<string, unknown> {
   if (!nutriments || typeof nutriments !== 'object') {
     return {};
@@ -351,7 +342,6 @@ function mapAllNutriments(nutriments: unknown): Record<string, unknown> {
   const rawNutriments = nutriments as Record<string, unknown>;
   const mappedNutriments: Record<string, unknown> = {};
 
-  // Extract all available nutriments using the properties array
   NUTRIMENT_PROPERTIES.forEach((prop) => {
     if (rawNutriments[prop] !== undefined) {
       mappedNutriments[prop] = rawNutriments[prop];
@@ -389,8 +379,6 @@ export type ParsedOpenFoodFactsNutrition = {
   roundedCaloriesForDisplay: number;
 };
 
-// Deliberately distinct from externalFoodProduct's EMPTY_PRODUCT_NUTRITION: this OFF-specific shape
-// carries `salt` (OFF reports salt separately from sodium). Do not "dedupe" them.
 const EMPTY_OPEN_FOOD_FACTS_NUTRITION: OpenFoodFactsNutritionPer100g = {
   calories: 0,
   protein: 0,
@@ -496,18 +484,6 @@ export function parseOpenFoodFactsNutritionPer100g(
   };
 }
 
-// Main function to convert Open Food Facts product to UnifiedFoodResult
-/**
- * Extract FoodLabels from an OFF product's labels_tags and ingredients_analysis_tags.
- * Used for both barcode (V3) and text-search (V2) paths.
- *
- * vegan/vegetarian/palmOilFree are three-state:
- *   true  = confirmed (e.g. en:vegan)
- *   false = confirmed NOT (e.g. en:non-vegan)
- *   undefined = unknown / maybe
- *
- * organic / fairTrade are true-or-undefined (absence of label ≠ not organic).
- */
 export function extractLabelsFromOFFProduct(product: {
   labels_tags?: string[];
   ingredients_analysis_tags?: string[];
@@ -569,7 +545,6 @@ export function extractLabelsFromOFFProduct(product: {
   return Object.keys(result).length > 0 ? result : undefined;
 }
 
-/** The subset of an OFF product (V2 search item or V3 product) carrying quality badges. */
 export type OpenFoodFactsQualityProduct = {
   nutriscore_grade?: unknown;
   ecoscore_grade?: unknown;
@@ -578,13 +553,6 @@ export type OpenFoodFactsQualityProduct = {
   ingredients_analysis_tags?: string[];
 };
 
-/**
- * Normalizes an Open Food Facts product's quality badges into {@link FoodDisplayQuality},
- * lowercasing the letter grades OFF returns in mixed case. Returns undefined when the product
- * carries no quality data at all, so callers can skip rendering the section entirely.
- *
- * Single source of truth for reading these OFF fields — do not re-inline the field names.
- */
 export function getOffDisplayQuality(
   product: OpenFoodFactsQualityProduct | null | undefined
 ): FoodDisplayQuality | undefined {
@@ -635,7 +603,6 @@ export function mapOpenFoodFactsProduct(
   const sodium = nutrimentValue('sodium');
   const salt = nutrimentValue('salt');
 
-  // Extract vitamins and minerals
   const vitaminA = nutrimentValue('vitamin-a');
   const vitaminC = nutrimentValue('vitamin-c');
   const vitaminE = nutrimentValue('vitamin-e');
@@ -646,21 +613,17 @@ export function mapOpenFoodFactsProduct(
   const potassium = nutrimentValue('potassium');
   const zinc = nutrimentValue('zinc');
 
-  // Extract other compounds
   const cholesterol = nutrimentValue('cholesterol');
   const caffeine = nutrimentValue('caffeine');
   const alcohol = nutrimentValue('alcohol');
 
-  // Extract additional fats
   const transFat = nutrimentValue('trans-fat');
   const polyunsaturatedFat = nutrimentValue('polyunsaturated-fat');
   const monounsaturatedFat = nutrimentValue('monounsaturated-fat');
 
-  // Extract nutrition scores
   const nutritionScoreFr = nutrimentValue('nutrition-score-fr');
   const nutritionScoreUk = nutrimentValue('nutrition-score-uk');
 
-  // Extract ingredient estimates
   const fruitsVegetablesNutsEstimate = nutrimentValue(
     'fruits-vegetables-nuts-estimate-from-ingredients'
   );
@@ -668,10 +631,8 @@ export function mapOpenFoodFactsProduct(
     'fruits-vegetables-legumes-estimate-from-ingredients'
   );
 
-  // Extract environmental data
   const carbonFootprint = nutrimentValue('carbon-footprint-from-known-ingredients');
 
-  // Extract product scores
   const {
     nutriScore: nutriscoreGrade,
     ecoScore: ecoscoreGrade,
@@ -698,10 +659,8 @@ export function mapOpenFoodFactsProduct(
     carbs,
     fat,
     fiber,
-    // Include comprehensive nutriments data
     nutriments: {
       ...allNutriments,
-      // Structured access to common nutrients
       macronutrients: {
         protein,
         carbs,
@@ -754,13 +713,6 @@ export function mapOpenFoodFactsProduct(
   };
 }
 
-/**
- * All possible types passed to getProductName across the codebase:
- * - SearchResultProduct (V2 search result item)
- * - ProductV3 (V3 product, e.g. from FoodService.createFromV3Product)
- * - SuccessFoodProductState (V3 barcode-detail response with .product)
- * - Wrapper shapes from API: { product } or { products: [...] }
- */
 export type GetProductNameInput =
   | SearchResultProduct
   | ProductV3
@@ -768,10 +720,8 @@ export type GetProductNameInput =
   | { product?: SearchResultProduct | ProductV3 }
   | { products?: (SearchResultProduct | ProductV3)[] };
 
-/** Backward-compatible string wrapper. New code should import from `utils/productName` directly. */
 export function getProductName(data: GetProductNameInput | null | undefined): string {
   return _getProductName(data).name;
 }
 
-// Export the properties array for reference
 export { NUTRIMENT_PROPERTIES };

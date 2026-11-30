@@ -17,7 +17,6 @@ type CategoryGroupedDiaryProps = DiaryCardsProps & {
   mealGroupsByType: Record<MealType, MealGroup[]>;
 };
 
-/** One section per meal type. */
 export function CategoryGroupedDiary({
   byMealType,
   ungroupedByType,
@@ -36,7 +35,6 @@ export function CategoryGroupedDiary({
         const totals = byMealType?.[type];
         const hasItems = groups.length > 0 || foods.length > 0;
 
-        // Compact hides empty meals; the add row below keeps every category reachable.
         if (compact && !hasItems) {
           return null;
         }

@@ -37,12 +37,6 @@ describe('useWorkoutSessionState', () => {
     jest.clearAllMocks();
   });
 
-  /**
-   * Between-sets re-targeting is decided and persisted by `WorkoutSessionService.saveSet` (see
-   * `WorkoutSessionService.test.ts`). The session reads the sets exactly as stored, so a planned set
-   * whose previous set was performed keeps its stored numbers here — recomputing them would give the
-   * screen a second, divergent opinion about what the next set should be.
-   */
   it('exposes the current set exactly as stored, without recomputing its targets', async () => {
     const mockSets = [
       {

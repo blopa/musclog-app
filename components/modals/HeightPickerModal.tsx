@@ -18,7 +18,6 @@ import { FullScreenModal } from './FullScreenModal';
 const ITEM_HEIGHT = 64;
 const PICKER_HEIGHT = ITEM_HEIGHT * 3;
 
-// 1 ft to 8 ft — covers all realistic human heights
 const FEET_ITEMS = Array.from({ length: 8 }, (_, i) => String(i + 1));
 const INCHES_ITEMS = Array.from({ length: 12 }, (_, i) => String(i).padStart(2, '0'));
 
@@ -128,7 +127,6 @@ function ScrollPicker({
   );
 }
 
-/** Convert total inches to { feetIndex, inchesIndex } for the pickers. */
 function totalInchesToPickerIndices(totalInches: number): {
   feetIndex: number;
   inchesIndex: number;
@@ -139,7 +137,6 @@ function totalInchesToPickerIndices(totalInches: number): {
   return { feetIndex: feet - 1, inchesIndex: inches };
 }
 
-/** Convert picker indices back to total inches. */
 function pickerIndicesToTotalInches(feetIndex: number, inchesIndex: number): number {
   return (feetIndex + 1) * 12 + inchesIndex;
 }
@@ -162,7 +159,7 @@ export function HeightPickerModal({
   const theme = useTheme();
   const { t } = useTranslation();
 
-  const initial = totalInchesToPickerIndices(totalInches || 67); // default ~5'7"
+  const initial = totalInchesToPickerIndices(totalInches || 67);
   const [feetIndex, setFeetIndex] = useState(initial.feetIndex);
   const [inchesIndex, setInchesIndex] = useState(initial.inchesIndex);
   const [pickerKey, setPickerKey] = useState(0);
@@ -224,7 +221,6 @@ export function HeightPickerModal({
       visible={visible}
     >
       <View className="flex-1 items-center bg-bg-primary px-5 pt-8">
-        {/* Height display */}
         <View className="mb-8 items-center">
           <View className="flex-row items-end">
             <Text
@@ -287,12 +283,10 @@ export function HeightPickerModal({
           </Text>
         </View>
 
-        {/* Picker card */}
         <View
           className="w-full"
           style={{ backgroundColor: cardBg, borderRadius: 24, overflow: 'hidden' }}
         >
-          {/* Column labels */}
           <View className="flex-row px-6 pb-1 pt-5">
             <Text
               className="flex-1 text-center"
@@ -317,7 +311,6 @@ export function HeightPickerModal({
             </Text>
           </View>
 
-          {/* Scroll pickers */}
           <View className="flex-row items-center px-4 pb-2">
             <ScrollPicker
               key={`feet-${pickerKey}`}

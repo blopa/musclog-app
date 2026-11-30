@@ -14,15 +14,7 @@ import {
   utcNormalizedDayKey,
 } from '@/utils/calendarDate';
 
-/**
- * Persists the days a user explicitly marked as fasting (ate nothing). Each row is stamped
- * with a consumed-datetime style `date` + `timezone` (mirroring nutrition_logs) so that
- * `utcNormalizedDayKey(row.date, row.timezone)` lands on exactly the same calendar-day key
- * a nutrition log on that day would — letting every historical average bucket fasted days
- * without any key-space mismatch.
- */
 export class FastedDayRepository {
-  /** All rows (any deleted state) that fall on the calendar day of `date`. */
   private static async fetchRowsForDay(date: Date): Promise<FastedDay[]> {
     const range = dayKeyRangeForLocalDate(date);
     const raw = await database
@@ -35,18 +27,14 @@ export class FastedDayRepository {
   private static async bustStreakCache(): Promise<void> {
     try {
       await AsyncStorage.removeItem(MACRO_STREAK_STATE);
-    } catch {
-      // Best-effort: the streak simply recomputes on the next local day if this fails.
-    }
+    } catch {}
   }
 
-  /** True when the calendar day of `date` is currently flagged as fasted. */
   static async isFasted(date: Date): Promise<boolean> {
     const rows = await this.fetchRowsForDay(date);
     return rows.some((row) => row.deletedAt == null);
   }
 
-  /** Mark the calendar day of `date` as fasted (idempotent; un-deletes a prior flag if present). */
   static async markFasted(date: Date): Promise<void> {
     const { timestamp, timezone } = consumedDateTimeOnDay(date);
     let shouldBustCache = false;
@@ -104,7 +92,6 @@ export class FastedDayRepository {
     }
   }
 
-  /** Remove the fasted flag from the calendar day of `date`. */
   static async unmarkFasted(date: Date): Promise<void> {
     let shouldBustCache = false;
 
@@ -132,11 +119,6 @@ export class FastedDayRepository {
     }
   }
 
-  /**
-   * UTC-normalized day keys of every flagged fasted day whose calendar day falls within `range`.
-   * Same key space as `utcNormalizedDayKey(log.date, log.timezone)`, so callers can union these
-   * directly with logged-day keys.
-   */
   static async getFastedDayKeysForRange(range: DayKeyRange): Promise<Set<number>> {
     const raw = await database
       .get<FastedDay>('fasted_days')
@@ -148,21 +130,12 @@ export class FastedDayRepository {
     );
   }
 
-  /**
-   * UTC-normalized day keys of every flagged fasted day whose calendar day falls within
-   * `[startDate, endDate]` (inclusive). Same key space as `utcNormalizedDayKey(log.date,
-   * log.timezone)`, so callers can union these directly with logged-day keys.
-   */
   static async getFastedDayKeys(startDate: Date, endDate: Date): Promise<Set<number>> {
     return this.getFastedDayKeysForRange(
       dayKeyRange(utcDayKeyFromLocalDate(startDate), utcDayKeyFromLocalDate(endDate))
     );
   }
 
-  /**
-   * UTC-normalized day keys of every flagged fasted day (unbounded). Used by the streak
-   * paths, which can't be windowed because a back-dated flag can extend a streak arbitrarily.
-   */
   static async getAllFastedDayKeys(): Promise<Set<number>> {
     const rows = await database
       .get<FastedDay>('fasted_days')

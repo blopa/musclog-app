@@ -8,15 +8,8 @@ import { PROFILE_ROUTE } from '@/utils/onboardingRoutes';
 
 import type { AiOnboardingDraftApi } from './useAiOnboardingDraft';
 
-/** The first guided screen after the AI setup: the same one the Personalized setup starts on. */
 export const GUIDED_START_ROUTE = '/app/onboarding/personalized-preferences';
 
-/**
- * "Do this with forms instead", available from every AI-setup screen. In onboarding it hands
- * whatever has been answered, and any provider already chosen, to the guided screens so each opens
- * prefilled, then drops the AI session. From the profile it simply goes back: the profile already
- * has its own editor. Either way the person is never stuck in the AI flow.
- */
 export function useAiGuidedExit(
   mode: AiOnboardingMode,
   draftApi: Pick<AiOnboardingDraftApi, 'draft' | 'hasSaved' | 'discard'>
@@ -36,7 +29,6 @@ export function useAiGuidedExit(
         discard();
       }
     } catch (error) {
-      // The forms still open, just without the carried-over answers.
       handleError(error, 'useAiGuidedExit');
     }
 

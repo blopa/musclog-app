@@ -41,7 +41,6 @@ import { getWeightUnitI18nKey } from '@/utils/units';
 
 import { FullScreenModal } from './FullScreenModal';
 
-// UI-specific muscle group filter type (subset of MuscleGroup + 'all')
 type MuscleGroupFilter = 'all' | 'chest' | 'back' | 'legs' | 'arms';
 
 type ExerciseId = string;
@@ -61,7 +60,6 @@ type AddExerciseModalProps = {
   onAddExercise?: (data: AddExerciseData) => void;
 };
 
-// Helper function to normalize muscle group names from database to UI categories
 const normalizeMuscleGroup = (muscleGroup: MuscleGroup | string): MuscleGroupFilter | null => {
   const normalized = muscleGroup.toLowerCase();
   if (normalized.includes('chest')) {
@@ -95,7 +93,6 @@ const normalizeMuscleGroup = (muscleGroup: MuscleGroup | string): MuscleGroupFil
   return null;
 };
 
-// Helper function to determine exercise type from mechanic/equipment
 const getExerciseType = (
   mechanicType: string,
   equipmentType: string
@@ -118,7 +115,6 @@ const getExerciseType = (
   return 'isolation' as MechanicType;
 };
 
-// Helper function to get icon for exercise type
 const getExerciseIcon = (type: string) => {
   if (type === 'bodyweight') {
     return User;
@@ -149,7 +145,7 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
   const [sets, setSets] = useState('3');
   const [reps, setReps] = useState('10');
   const [weight, setWeight] = useState('60');
-  const [restTime, setRestTime] = useState('60'); // Rest time in seconds
+  const [restTime, setRestTime] = useState('60');
   const [setType, setSetType] = useState<SetType>('normal');
   const [isSetTypePickerVisible, setIsSetTypePickerVisible] = useState(false);
   const [notes, setNotes] = useState('');
@@ -170,14 +166,12 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
     batchSize: 20,
   });
 
-  // Exercises the user avoids stay selectable — adding one is a deliberate act — but are marked.
   const { active: restrictions } = useExerciseRestrictions();
   const restrictionKindById = useMemo(
     () => new Map(restrictions.map((restriction) => [restriction.exerciseId, restriction.kind])),
     [restrictions]
   );
 
-  // Group exercises by muscle group
   const exercises = useMemo(() => {
     const groupedExercises: Record<MuscleGroupFilter, ExerciseOption[]> = {
       all: [],
@@ -190,7 +184,7 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
     allExercises.forEach((exercise) => {
       const muscleGroup = normalizeMuscleGroup(exercise.muscleGroup ?? '');
       if (!muscleGroup) {
-        return; // Skip exercises that don't match our categories
+        return;
       }
 
       const exerciseType = getExerciseType(
@@ -222,9 +216,7 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
         type: exerciseType,
       };
 
-      // Add to specific muscle group
       groupedExercises[muscleGroup].push(exerciseOption);
-      // Also add to 'all' group
       groupedExercises.all.push(exerciseOption);
     });
 
@@ -239,7 +231,6 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
     t,
   ]);
 
-  // Memoize muscleTabs to avoid recreating array and translation calls on every render
   const muscleTabs = useMemo(
     () => [
       { id: 'all', label: t('workouts.addExercise.muscleGroups.all') },
@@ -251,7 +242,6 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
     [t]
   );
 
-  // Reset selection, drop-set, and notes when modal opens
   useEffect(() => {
     if (visible) {
       const reset = () => {
@@ -267,7 +257,6 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
     }
   }, [visible]);
 
-  // Update selected exercise when active muscle changes - clear selection if it doesn't exist in new group
   useEffect(() => {
     const currentGroupExercises = exercises[activeMuscle];
     const clearSelection = () => {
@@ -275,7 +264,6 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
     };
 
     if (currentGroupExercises.length > 0 && selectedExerciseId) {
-      // Clear selection if it doesn't exist in the new group
       const exerciseExists = currentGroupExercises.some((ex) => ex.id === selectedExerciseId);
       if (!exerciseExists) {
         clearSelection();
@@ -283,15 +271,11 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
     } else if (currentGroupExercises.length === 0) {
       clearSelection();
     }
-    // Only run when activeMuscle or exercises change, not when selectedExerciseId changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeMuscle, exercises]);
 
-  // Memoize filteredExercises to avoid recomputing on every render
-  // Search is handled at the DB level via searchTerm in useExercises; here we only filter by muscle tab
   const filteredExercises = useMemo(() => exercises[activeMuscle], [exercises, activeMuscle]);
 
-  // Memoize placeholder text to avoid translation calls and find() on every render
   const placeholderText = useMemo(
     () =>
       activeMuscle === 'all'
@@ -302,7 +286,6 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
     [activeMuscle, muscleTabs, t]
   );
 
-  // Memoize empty state message to avoid translation calls and find() on every render
   const emptyStateMessage = useMemo(
     () =>
       searchQuery
@@ -313,22 +296,18 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
     [searchQuery, activeMuscle, muscleTabs, t]
   );
 
-  // Update ref whenever selectedExerciseId changes
   useEffect(() => {
     selectedExerciseIdRef.current = selectedExerciseId;
   }, [selectedExerciseId]);
 
-  // Stabilize onSelect callback to prevent OptionsSelector from re-rendering
   const handleSelectExercise = useCallback((id: ExerciseId) => {
     setSelectedExerciseId(id);
   }, []);
 
-  // Handle change button - clears selection to show the exercise list again
   const handleChangeExercise = useCallback(() => {
     setSelectedExerciseId(null);
   }, []);
 
-  // Get the selected exercise data for display
   const selectedExercise = useMemo(() => {
     if (!selectedExerciseId) {
       return null;
@@ -523,7 +502,6 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
           </View>
         ) : (
           <>
-            {/* Target Muscle Section */}
             <View className="mb-6">
               <View className="mb-4 flex-row items-center justify-between">
                 <Text
@@ -546,7 +524,6 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
               />
             </View>
 
-            {/* Search Input (themed) */}
             <View className="mb-6">
               <TextInput
                 label=""
@@ -557,18 +534,14 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
               />
             </View>
 
-            {/* Exercise List */}
             <View className="mb-8">{exerciseListContent}</View>
           </>
         )}
 
-        {/* Create Set Card */}
         <View
           className="rounded-card border bg-bg-card p-5"
           style={{ borderColor: theme.colors.background.ink5 }}
         >
-          {/* The title and the bodyweight switch share the row while both fit; otherwise the
-              switch drops under the title instead of running over it. */}
           <View className="mb-6 flex-row flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <Text
               className="min-w-0 shrink"
@@ -603,7 +576,6 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
           </View>
 
           <View className="gap-6">
-            {/* Sets & Reps */}
             <View className="mb-4">
               <StepperInlineInput
                 label={t('workouts.addExercise.sets')}
@@ -631,7 +603,6 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
               />
             </View>
 
-            {/* Weight & Rest Time */}
             <View className="mb-4">
               <StepperInlineInput
                 label={t('workouts.addExercise.weight')}
@@ -712,7 +683,6 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
           items={setTypeMenuItems}
         />
 
-        {/* How this exercise's numbers move from session to session */}
         <View className="mt-6">
           <ProgressionRuleRow value={progression} onPress={() => setIsRuleSheetVisible(true)} />
         </View>
@@ -727,7 +697,6 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
           />
         ) : null}
 
-        {/* Notes Section */}
         <View className="mt-6">
           <TextInput
             label={t('workouts.addExercise.notes')}

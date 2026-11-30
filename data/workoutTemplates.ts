@@ -28,11 +28,6 @@ export type RawWorkoutTemplateExercise = {
   supersetGroup?: string;
 };
 
-/**
- * Shape of `workoutTemplatesData.json`: structural data only. Its `__title` is a reading aid for
- * maintainers, never a source of user-facing copy — titles and descriptions come from the locale
- * files (`workoutTemplatesEnUS.json` and friends), so `applyWorkoutTemplateCopies` drops it.
- */
 export type RawWorkoutTemplateDefinition = Omit<RawWorkoutTemplate, 'description' | 'title'> & {
   __title?: string;
 };
@@ -61,9 +56,6 @@ export function getWorkoutTemplates(locale = DEFAULT_LANG): RawWorkoutTemplate[]
     );
   const copies = WORKOUT_TEMPLATE_COPIES_BY_LOCALE[matchingLocale ?? DEFAULT_LANG];
 
-  // The JSON files give each entry its own inferred shape (some have day names, some do not), which
-  // TypeScript unions into a type no single `WorkoutTemplateCopy` accepts; the structure is checked
-  // by `workoutTemplatesData.test.ts`.
   return applyWorkoutTemplateCopies(
     workoutTemplatesData as RawWorkoutTemplateDefinition[],
     copies as WorkoutTemplateCopy[]

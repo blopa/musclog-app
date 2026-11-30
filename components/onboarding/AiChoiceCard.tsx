@@ -5,15 +5,12 @@ import { useTheme } from '@/hooks/useTheme';
 
 export type AiChoicePoint = {
   text: string;
-  /** `plus` is something the option gives; `minus` is a limit the person should know about. */
   kind: 'plus' | 'minus';
 };
 
 type AiChoiceCardProps = {
   title: string;
-  /** A short tag beside the title ("Most private", "Free"). */
   badge?: string;
-  /** The option's cost, on its own line under the title. */
   price?: string;
   points: readonly AiChoicePoint[];
   selected: boolean;
@@ -22,10 +19,6 @@ type AiChoiceCardProps = {
   testID?: string;
 };
 
-/**
- * One choice on the onboarding AI step: a radio card whose points say what the option gives and
- * what it costs the person, so the three options can be compared without opening anything.
- */
 export function AiChoiceCard({
   title,
   badge,

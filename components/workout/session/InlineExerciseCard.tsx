@@ -22,10 +22,6 @@ import { InlineSetRow, SetTableHeader } from './InlineSetRow';
 import { canRevertStartAdjustment, type SessionBlock } from './sessionModel';
 import type { SetDraftField } from './setDraft';
 
-/**
- * One exercise of the Inline view: heading, where its targets come from, labelled actions, and a
- * table of its sets that are edited and completed in place.
- */
 export function InlineExerciseCard({
   block,
   exercise,
@@ -59,7 +55,6 @@ export function InlineExerciseCard({
   notes: SessionNote[];
   warmup: 'add' | 'remove' | null;
   busy: boolean;
-  /** The set and field that stopped the last completion, until the user edits that set. */
   problem?: { setId: string; field: SetDraftField } | null;
   onWhy: () => void;
   onRevert: () => void;
@@ -68,7 +63,6 @@ export function InlineExerciseCard({
   onComplete: (setId: string) => void;
   onSkip: (setId: string) => void;
   onDetails: (setId: string) => void;
-  /** The table hint is shown once per workout (on the first card), not under every exercise. */
   showHint?: boolean;
 }) {
   const { t } = useTranslation();
@@ -77,8 +71,6 @@ export function InlineExerciseCard({
   const category = useExerciseCategory(exercise);
   const allDone = block.doneCount === block.rows.length;
   return (
-    // The card paints its own surface, so it publishes it: the action row's edge fade blends into
-    // the card instead of the screen behind it.
     <SurfaceColorProvider color={theme.colors.background.card}>
       <View
         className={`gap-3 rounded-card border bg-bg-card p-4 ${isCurrent ? 'border-accent-primary' : 'border-border-light'}`}

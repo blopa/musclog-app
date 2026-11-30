@@ -35,9 +35,7 @@ function writeStorage(key: string, value: string): void {
   memory.set(key, value);
   try {
     window.localStorage.setItem(key, value);
-  } catch {
-    // Kept in memory above.
-  }
+  } catch {}
 
   listeners.forEach((listener) => listener());
 }
@@ -51,10 +49,6 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
-/**
- * A stored string. `null` on the server and on the first client render, so the static HTML and
- * hydration agree; the stored value arrives on the next render.
- */
 function useStoredString(key: string): string | null {
   return useSyncExternalStore(
     subscribe,
@@ -63,7 +57,6 @@ function useStoredString(key: string): string | null {
   );
 }
 
-/** The visitor's unit system, remembered in this browser; metric until one is chosen. */
 export function useToolUnits(): [Units, (units: Units) => void] {
   const stored = useStoredString(TOOL_UNITS_STORAGE_KEY);
   const setUnits = useCallback((next: Units) => writeStorage(TOOL_UNITS_STORAGE_KEY, next), []);
@@ -71,7 +64,6 @@ export function useToolUnits(): [Units, (units: Units) => void] {
   return [parseStoredUnits(stored) ?? 'metric', setUnits];
 }
 
-/** The shared "your gym" form for one unit system, remembered per unit system. */
 export function useToolGym(units: Units) {
   const key = GYM_FORM_STORAGE_KEY_PREFIX + units;
   const stored = useStoredString(key);

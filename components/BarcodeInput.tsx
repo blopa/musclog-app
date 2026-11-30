@@ -10,7 +10,6 @@ type BarcodeInputProps = {
   value: string;
   onChangeText: (text: string) => void;
   placeholder?: string;
-  /** The scan button renders only while this is supplied. */
   onScanPress?: () => void;
 };
 

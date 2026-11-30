@@ -45,8 +45,6 @@ describe('NoteService', () => {
       expect(query.mock.calls[0]).toHaveLength(3);
     });
 
-    // Returning the Query (not fetched rows) is what lets useNotes observe the same definition
-    // instead of re-inlining the clauses — keep it lazy.
     it('does not fetch: the caller decides between observing and fetching', () => {
       const fetch = jest.fn();
       mockDatabase.get.mockReturnValue({ query: jest.fn().mockReturnValue({ fetch }) } as any);
@@ -169,7 +167,6 @@ describe('NoteService', () => {
       await NoteService.deleteNote('note-1');
 
       expect(markAsDeleted).toHaveBeenCalledTimes(1);
-      // Nesting database.write() around a @writer deadlocks WatermelonDB.
       expect(mockDatabase.write).not.toHaveBeenCalled();
     });
   });

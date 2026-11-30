@@ -3,7 +3,6 @@ import 'react-native-get-random-values';
 import CryptoJS from 'crypto-js';
 import { z } from 'zod';
 
-/** Password-based backups use a slow KDF and authenticated ciphertext, unlike device-key values. */
 export const CYCLE_BACKUP_KDF_ITERATIONS = 210_000;
 const envelopeSchema = z
   .object({

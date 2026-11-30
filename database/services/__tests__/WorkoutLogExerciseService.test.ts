@@ -19,10 +19,6 @@ jest.mock('@nozbe/watermelondb', () => ({
   },
 }));
 
-// Modules further down the graph still reach the database through the `database/index`
-// barrel; loading it for real would evaluate every WatermelonDB model against the `Q`-only
-// mock above (`class X extends Model` with `Model` undefined), so point it at the same
-// mocked instance.
 jest.mock('../../index', () => require('../../database-instance'));
 
 jest.mock('../../database-instance', () => {
@@ -39,11 +35,6 @@ jest.mock('../../database-instance', () => {
     fetch: jest.fn().mockResolvedValue([]),
   };
 
-  // Model `markAsDeleted` methods are `@writer`s, so a service holding an open write block
-  // has to reach them through `writer.callWriter`. Real WatermelonDB throws
-  // "callReader/callWriter call must call a reader/writer synchronously" when the callback
-  // is not a writer, and deadlocks when a writer is called without it — neither is
-  // observable through a bare `{}` writer, so expose the spy and let tests assert on it.
   const mockCallWriter = jest.fn((work: () => unknown) => Promise.resolve(work()));
   const mockWriter = { callWriter: mockCallWriter } as any;
 
@@ -62,11 +53,6 @@ jest.mock('../../database-instance', () => {
 
 const mockDatabase = database as jest.Mocked<typeof database>;
 
-/**
- * A collection stub that always answers both `find` and `query`. The service makes
- * incidental lookups around the call under test (calorie estimate, health sync); those
- * are caught and ignored by the service, but only if the collection responds at all.
- */
 const collection = (overrides: { fetch?: jest.Mock; find?: jest.Mock } = {}) => ({
   create: jest.fn().mockResolvedValue({}),
   find: overrides.find ?? jest.fn().mockResolvedValue(null),
@@ -77,12 +63,6 @@ const collection = (overrides: { fetch?: jest.Mock; find?: jest.Mock } = {}) => 
   }),
 });
 
-/**
- * Points `database.get(table)` at per-table rows. Reads that walk several tables in a
- * fixed order (`getWorkoutWithDetails`: log -> log exercises -> sets -> exercises) are
- * far easier to follow this way than as a chain of `mockReturnValueOnce`s. A table may
- * also be given an explicit collection override instead of a row list.
- */
 function installTables(tables: Record<string, any[] | { find?: jest.Mock }>) {
   mockDatabase.get.mockImplementation((table: string) => {
     const entry = tables[table];
@@ -99,14 +79,11 @@ function installTables(tables: Record<string, any[] | { find?: jest.Mock }>) {
 describe('WorkoutLogExerciseService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    // `clearAllMocks` does not drain a `mockReturnValueOnce` queue, so a test that queues
-    // more collections than the service consumes would leak into the next one.
     mockDatabase.get.mockReset();
     mockDatabase.get.mockReturnValue(collection() as any);
   });
 
   describe('replaceLogExercise', () => {
-    /** A log exercise / set stand-in whose `prepareUpdate` applies the updater immediately. */
     const record = (fields: Record<string, unknown>) => {
       const row: any = { ...fields };
       row.prepareUpdate = jest.fn((updater: (draft: any) => void) => {
@@ -176,7 +153,6 @@ describe('WorkoutLogExerciseService', () => {
 
       expect(plannedA.weight).toBe(12.5);
       expect(plannedB.weight).toBe(12.5);
-      // The writer reads the block's full history before deciding whether it must split.
       expect(mockDatabase.batch).toHaveBeenCalledWith(block, plannedA, plannedB);
     });
 
@@ -321,7 +297,6 @@ describe('WorkoutLogExerciseService', () => {
       return row;
     };
 
-    /** Points the three tables the warm-up writer reads at the given rows. */
     function installWorkout(sets: any[]) {
       const created: any[] = [];
       mockDatabase.get.mockImplementation((table: string) => {
@@ -366,7 +341,6 @@ describe('WorkoutLogExerciseService', () => {
         completionStatus: 'planned',
         setType: 'normal',
       });
-      // A DIFFERENT exercise later in the workout: set_order is workout-wide, so it must shift too.
       const squat = setRecord({
         id: 'squat-1',
         logExerciseId: 'le-squat',
@@ -400,7 +374,6 @@ describe('WorkoutLogExerciseService', () => {
           completionStatus: 'planned',
         }),
       ]);
-      // One batch: the session can never be observed with two sets sharing an order.
       expect(mockDatabase.batch).toHaveBeenCalledTimes(1);
     });
 

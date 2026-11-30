@@ -45,7 +45,6 @@ import { handleError } from '@/utils/handleError';
 import { getCurrentTimezone } from '@/utils/timezone';
 import { parseWorkoutInsightsType } from '@/utils/workoutInsightsType';
 
-/** Step keys for progress reporting during migration (for landing screen copy). */
 export type MigrationStepKey =
   | 'fitness_goals'
   | 'user_metrics'
@@ -106,11 +105,6 @@ const getOldEncryptionKey = async (): Promise<string | null> => {
   }
 };
 
-/**
- * Where the 1.x rows come from. Omitted, it is the 1.x database file left on the device
- * by an app upgrade, whose `UserMetrics`/`UserNutrition` values are encrypted. A 1.x JSON
- * backup is loaded into an in-memory database instead, and its values are plaintext.
- */
 export interface MigrationSource {
   database: SQLiteDatabase;
   valuesEncrypted: boolean;
@@ -120,14 +114,10 @@ export class MigrationService {
   private oldDB: SQLiteDatabase | null = null;
   private valuesEncrypted = true;
 
-  /** Old Exercise id (number) → new exercise id (string). Populated during migrateExercises(). */
   private exerciseIdMap: Map<number, string> = new Map();
-  /** Old Workout id (number) → new workout_templates id (string). Populated during migrateWorkouts(). */
   private workoutIdToTemplateId: Map<number, string> = new Map();
-  /** Old WorkoutEvent id (number) → new workout_logs id (string). Populated during migrateWorkoutLogs(). */
   private workoutEventIdToLogId: Map<number, string> = new Map();
   private unmatchedLogFoodIds: Map<string, string> = new Map();
-  /** Old Food id (number) → new foods id (string). Populated during migrateFoods(). */
   private foodIdMap: Map<number, string> = new Map();
 
   constructor(source?: MigrationSource) {
@@ -153,10 +143,6 @@ export class MigrationService {
     }
   }
 
-  /**
-   * Read a `UserMetrics`/`UserNutrition` value the way the source stores it. Running AES
-   * over a plaintext backup value would return garbage, not the number.
-   */
   private async readProtectedValue(value: unknown): Promise<string> {
     if (this.valuesEncrypted) {
       return decryptDatabaseValue(value as string | undefined);
@@ -165,10 +151,6 @@ export class MigrationService {
     return value == null ? '' : String(value);
   }
 
-  /**
-   * Returns a progress callback that throttles updates to ~every 1% (or at 0 and total)
-   * so we don't flood the UI on large tables.
-   */
   private createProgressReporter(
     step: MigrationStepKey,
     onProgress: ((info: MigrationProgressInfo) => void) | undefined
@@ -192,9 +174,6 @@ export class MigrationService {
     };
   }
 
-  /**
-   * Check if old database exists and is accessible
-   */
   async checkOldDatabaseExists(): Promise<boolean> {
     if (!this.oldDB) {
       return false;
@@ -228,9 +207,6 @@ export class MigrationService {
     }
   }
 
-  /**
-   * Get table names from old database
-   */
   async getOldDatabaseTables(): Promise<string[]> {
     if (!this.oldDB) {
       throw new Error('Old database not available');
@@ -245,9 +221,6 @@ export class MigrationService {
     return result.map((row: any) => row.name);
   }
 
-  /**
-   * Check if a table exists in the old database
-   */
   private async tableExists(tableName: string): Promise<boolean> {
     if (!this.oldDB) {
       return false;
@@ -270,9 +243,6 @@ export class MigrationService {
     }
   }
 
-  /**
-   * Get table schema for a specific table
-   */
   async getTableSchema(
     tableName: string
   ): Promise<{ name: string; type: string; notnull: boolean; pk: boolean }[]> {
@@ -289,19 +259,14 @@ export class MigrationService {
     }));
   }
 
-  /**
-   * Convert TEXT timestamp to Unix timestamp (number)
-   */
   private convertTimestamp(textTimestamp: string | null): number {
     if (!textTimestamp) {
       return Date.now();
     }
 
     try {
-      // Handle ISO format and other common timestamp formats
       const date = new Date(textTimestamp);
       if (isNaN(date.getTime())) {
-        // If parsing fails, use current time
         return Date.now();
       }
 
@@ -313,9 +278,6 @@ export class MigrationService {
     }
   }
 
-  /**
-   * Migrate fitness goals from old FitnessGoals table to new nutrition_goals table
-   */
   private async migrateFitnessGoals(
     reportProgress?: (current: number, total: number) => void
   ): Promise<number> {
@@ -323,7 +285,6 @@ export class MigrationService {
       throw new Error('Old database not available');
     }
 
-    // Check if FitnessGoals table exists
     const tableExists = await this.tableExists('FitnessGoals');
     if (!tableExists) {
       console.log('FitnessGoals table does not exist - skipping migration');
@@ -353,9 +314,9 @@ export class MigrationService {
             newGoal.targetBodyFat = Number(oldGoal.bodyFat) || 0;
             newGoal.targetBmi = Number(oldGoal.bmi) || 0;
             newGoal.targetFfmi = Number(oldGoal.ffmi) || 0;
-            newGoal.eatingPhase = 'maintain'; // Default value
-            newGoal.targetDate = null; // Optional field
-            newGoal.effectiveUntil = null; // Current goals have no end date
+            newGoal.eatingPhase = 'maintain';
+            newGoal.targetDate = null;
+            newGoal.effectiveUntil = null;
             newGoal.createdAt = this.convertTimestamp(oldGoal.createdAt);
             newGoal.updatedAt = this.convertTimestamp(oldGoal.createdAt);
             newGoal.deletedAt = oldGoal.deletedAt
@@ -376,9 +337,6 @@ export class MigrationService {
     return migratedCount;
   }
 
-  /**
-   * Migrate user metrics from old UserMetrics table to new user_metrics table
-   */
   private async migrateUserMetrics(
     reportProgress?: (current: number, total: number) => void
   ): Promise<number> {
@@ -386,7 +344,6 @@ export class MigrationService {
       throw new Error('Old database not available');
     }
 
-    // Check if UserMetrics table exists
     const tableExists = await this.tableExists('UserMetrics');
     if (!tableExists) {
       console.log('UserMetrics table does not exist - skipping migration');
@@ -413,7 +370,6 @@ export class MigrationService {
       const baseTimestamp = this.convertTimestamp(oldMetric.createdAt);
       const dateTimestamp = localDayStartFromUtcMs(this.convertTimestamp(oldMetric.date));
 
-      // Create separate records for each metric type
       const metricTypes = [
         { field: 'weight', type: 'weight' as const, unit: 'kg', convert: (value: number) => value },
         {
@@ -421,7 +377,7 @@ export class MigrationService {
           type: 'height' as const,
           unit: 'cm',
           convert: (value: number) =>
-            value < 3 ? (convert(value, 'm').to('cm') as number) : value, // height might be in cm or m
+            value < 3 ? (convert(value, 'm').to('cm') as number) : value,
         },
         {
           field: 'fatPercentage',
@@ -435,15 +391,11 @@ export class MigrationService {
         const encryptedValue = oldMetric[metricType.field];
         if (encryptedValue && encryptedValue !== '' && encryptedValue !== null) {
           try {
-            // Try to decrypt the value
             const decryptedValue = await this.readProtectedValue(encryptedValue);
             const numericValue = parseFloat(decryptedValue);
 
             if (!isNaN(numericValue)) {
               const finalValue = metricType.convert(numericValue);
-              // console.log(
-              //   `Migrating ${metricType.type}: ${finalValue} ${metricType.unit} from date ${oldMetric.date}`
-              // );
               const encrypted = await encryptUserMetricFields({
                 value: finalValue,
                 unit: metricType.unit,
@@ -475,7 +427,6 @@ export class MigrationService {
               encryptedValue
             );
             handleError(error, 'MigrationService.migrateUserMetricsEntry');
-            // Continue with other metrics instead of failing completely
           }
         }
       }
@@ -487,9 +438,6 @@ export class MigrationService {
     return migratedCount;
   }
 
-  /**
-   * Migrate user profiles from old User table to new users table
-   */
   private async migrateUsers(
     reportProgress?: (current: number, total: number) => void
   ): Promise<number> {
@@ -497,7 +445,6 @@ export class MigrationService {
       throw new Error('Old database not available');
     }
 
-    // Check if User table exists
     const tableExists = await this.tableExists('User');
     if (!tableExists) {
       console.log('User table does not exist - skipping migration');
@@ -519,19 +466,18 @@ export class MigrationService {
         await database.write(async () => {
           await database.get<User>('users').create((newUser) => {
             newUser.fullName = oldUser.name || '';
-            newUser.email = undefined; // Old schema doesn't have email, set to undefined as it's optional
-            // A missing or unreadable 1.x birthday converts to "now": that is no birthday.
+            newUser.email = undefined;
             newUser.dateOfBirth = asBirthday(this.convertTimestamp(oldUser.birthday));
             newUser.gender = this.mapGender(oldUser.gender);
             newUser.fitnessGoal = this.mapFitnessGoal(oldUser.fitnessGoals);
             newUser.weightGoal = this.mapFitnessGoalToWeightGoal(oldUser.fitnessGoals);
-            newUser.activityLevel = this.mapActivityLevel(oldUser.activityLevel); // Map text to number
-            newUser.liftingExperience = this.mapLiftingExperience(oldUser.liftingExperience); // Map text to enum
-            newUser.avatarIcon = undefined; // Not present in old schema
-            newUser.avatarColor = undefined; // Not present in old schema
-            newUser.syncId = randomUUID(); // Generate new sync ID
-            newUser.externalAccountId = undefined; // Not present in old schema
-            newUser.externalAccountProvider = undefined; // Not present in old schema
+            newUser.activityLevel = this.mapActivityLevel(oldUser.activityLevel);
+            newUser.liftingExperience = this.mapLiftingExperience(oldUser.liftingExperience);
+            newUser.avatarIcon = undefined;
+            newUser.avatarColor = undefined;
+            newUser.syncId = randomUUID();
+            newUser.externalAccountId = undefined;
+            newUser.externalAccountProvider = undefined;
             newUser.createdAt = this.convertTimestamp(oldUser.createdAt);
             newUser.updatedAt = this.convertTimestamp(oldUser.createdAt);
             newUser.deletedAt = oldUser.deletedAt
@@ -552,9 +498,6 @@ export class MigrationService {
     return migratedCount;
   }
 
-  /**
-   * Migrate food items from old Food table to new foods table
-   */
   private async migrateFoods(
     reportProgress?: (current: number, total: number) => void
   ): Promise<number> {
@@ -562,7 +505,6 @@ export class MigrationService {
       throw new Error('Old database not available');
     }
 
-    // Check if Food table exists
     const tableExists = await this.tableExists('Food');
     if (!tableExists) {
       console.log('Food table does not exist - skipping migration');
@@ -581,10 +523,8 @@ export class MigrationService {
 
     for (const oldFood of oldFoods) {
       try {
-        // Build micros JSON object from old micro fields
         const micros: Record<string, number> = {};
 
-        // Add micro nutrients if they exist and are not null
         const microFields = [
           'zinc',
           'vitaminK',
@@ -626,19 +566,19 @@ export class MigrationService {
 
         const newFood = await database.write(async () =>
           database.get<Food>('foods').create((newFoodRecord) => {
-            newFoodRecord.isAiGenerated = false; // Old foods are not AI generated
+            newFoodRecord.isAiGenerated = false;
             newFoodRecord.name = oldFood.name || '';
             newFoodRecord.brand = oldFood.brand || null;
-            newFoodRecord.barcode = oldFood.productCode || null; // Map productCode to barcode
+            newFoodRecord.barcode = oldFood.productCode || null;
             newFoodRecord.calories = Number(oldFood.calories) || 0;
             newFoodRecord.protein = Number(oldFood.protein) || 0;
-            newFoodRecord.carbs = Number(oldFood.totalCarbohydrate) || 0; // Map totalCarbohydrate to carbs
-            newFoodRecord.fat = Number(oldFood.totalFat) || 0; // Map totalFat to fat
+            newFoodRecord.carbs = Number(oldFood.totalCarbohydrate) || 0;
+            newFoodRecord.fat = Number(oldFood.totalFat) || 0;
             newFoodRecord.fiber = Number(oldFood.fiber) || 0;
             newFoodRecord.micros = Object.keys(micros).length > 0 ? micros : undefined;
             newFoodRecord.isFavorite = Boolean(oldFood.isFavorite) || false;
-            newFoodRecord.source = oldFood.source || 'user'; // Default to user if not specified
-            newFoodRecord.imageUrl = undefined; // Not present in old schema
+            newFoodRecord.source = oldFood.source || 'user';
+            newFoodRecord.imageUrl = undefined;
             newFoodRecord.createdAt = this.convertTimestamp(oldFood.createdAt);
             newFoodRecord.updatedAt = this.convertTimestamp(oldFood.createdAt);
             newFoodRecord.deletedAt = oldFood.deletedAt
@@ -660,10 +600,6 @@ export class MigrationService {
     return migratedCount;
   }
 
-  /**
-   * Find a food with similar nutritional profile (by macro percentages) when exact name match fails.
-   * Compares % of calories from protein/carbs/fat so total vs per-100g values can match.
-   */
   private async findFoodByNutritionalProfile(
     calories: number,
     protein: number,
@@ -681,7 +617,6 @@ export class MigrationService {
         .fetch();
 
       const logCalFromProtein = protein * CALORIES_FOR_PROTEIN;
-      // Fiber is unknown here usually, so the legacy log carbs are already the digestible amount.
       const logCalFromCarbs = digestibleCarbs(carbs, 0) * CALORIES_FOR_CARBS;
       const logCalFromFat = fat * CALORIES_FOR_FAT;
       const logPctProtein = calories > 0 ? logCalFromProtein / calories : 0;
@@ -724,9 +659,6 @@ export class MigrationService {
     }
   }
 
-  /**
-   * Migrate nutrition logs from old UserNutrition table to new nutrition_logs table
-   */
   private async migrateNutritionLogs(
     reportProgress?: (current: number, total: number) => void
   ): Promise<number> {
@@ -734,7 +666,6 @@ export class MigrationService {
       throw new Error('Old database not available');
     }
 
-    // Check if UserNutrition table exists
     const tableExists = await this.tableExists('UserNutrition');
     if (!tableExists) {
       console.log('UserNutrition table does not exist - skipping migration');
@@ -754,7 +685,6 @@ export class MigrationService {
 
     for (const oldLog of oldNutritionLogs) {
       try {
-        // Decrypt all the encrypted fields
         const name = await this.readProtectedValue(oldLog.name);
         const calories = await this.readProtectedValue(oldLog.calories);
         const protein = await this.readProtectedValue(oldLog.protein);
@@ -771,10 +701,8 @@ export class MigrationService {
         const grams = await this.readProtectedValue(oldLog.grams);
         const mealType = await this.readProtectedValue(oldLog.mealType);
 
-        // Build micros JSON object from old micro fields
         const micros: Record<string, number> = {};
 
-        // Add micro nutrients if they exist and are not null after decryption
         const microFields = [
           { field: 'alcohol', value: alcohol },
           { field: 'sugar', value: sugar },
@@ -791,7 +719,6 @@ export class MigrationService {
           }
         }
 
-        // Find the food by looking at the exact same name
         let newFoodId = '';
         let foodMatchMethod = '';
 
@@ -806,7 +733,6 @@ export class MigrationService {
               newFoodId = matchingFoods[0].id;
               foodMatchMethod = 'name';
             } else {
-              // Fallback: find a food with the same nutritional profile
               const caloriesNum = parseFloat(calories) || 0;
               const proteinNum = parseFloat(protein) || 0;
               const carbsNum = parseFloat(carbohydrate) || 0;
@@ -822,7 +748,6 @@ export class MigrationService {
               foodMatchMethod = newFoodId ? 'nutritional_profile' : 'none';
             }
           } catch (error) {
-            // Fallback: find a food with the same nutritional profile
             const caloriesNum = parseFloat(calories) || 0;
             const proteinNum = parseFloat(protein) || 0;
             const carbsNum = parseFloat(carbohydrate) || 0;
@@ -838,7 +763,6 @@ export class MigrationService {
             foodMatchMethod = newFoodId ? 'nutritional_profile' : 'none';
           }
         } else {
-          // Fallback: find a food with the same nutritional profile
           const caloriesNum = parseFloat(calories) || 0;
           const proteinNum = parseFloat(protein) || 0;
           const carbsNum = parseFloat(carbohydrate) || 0;
@@ -850,24 +774,6 @@ export class MigrationService {
           foodMatchMethod = newFoodId ? 'nutritional_profile' : 'none';
         }
 
-        // Log nutrition entries that couldn't be matched to foods
-        // if (!newFoodId) {
-        //   console.log('Nutrition log not migrated - no matching food found:', {
-        //     name: name || 'unnamed',
-        //     calories: parseFloat(calories) || 0,
-        //     protein: parseFloat(protein) || 0,
-        //     carbs: parseFloat(carbohydrate) || 0,
-        //     fat: parseFloat(fat) || 0,
-        //     date: oldLog.date,
-        //     mealType: mealType,
-        //     matchMethod: foodMatchMethod
-        //   });
-        // } else {
-        //   console.log('Food found!!!', newFoodId);
-        // }
-
-        // Nothing matched (zero-calorie drinks, sweeteners...): keep the entry by giving it a
-        // food of its own, one per distinct name, instead of dropping the user's log.
         if (!newFoodId && name?.trim()) {
           const fallbackName = name.trim();
           const cachedFoodId = this.unmatchedLogFoodIds.get(fallbackName.toLowerCase());
@@ -906,7 +812,6 @@ export class MigrationService {
 
         let gramsConsumed = parseFloat(grams) || 0;
 
-        // When grams is null in the old DB, infer from the linked food's calories per 100g (if we found a food)
         if (gramsConsumed === 0 && newFoodId) {
           const loggedCalories = parseFloat(calories) || 0;
           if (loggedCalories > 0) {
@@ -915,18 +820,13 @@ export class MigrationService {
               if (food?.calories > 0) {
                 gramsConsumed = (loggedCalories * 100) / food.calories;
               }
-            } catch {
-              // Food missing or not found; keep gramsConsumed 0
-            }
+            } catch {}
           }
         }
 
-        // When we still have no grams (e.g. no matching food found), store totals as "per 100g" with amount 100
-        // so the snapshot displays correctly (scale = 1 in getNutrients). Otherwise we'd store zeros.
         const useUnknownGramsConvention = gramsConsumed === 0;
         const effectiveGrams = useUnknownGramsConvention ? 100 : gramsConsumed;
 
-        // Convert macros from actual consumed values to per-100g values for the new system
         const caloriesPer100g =
           effectiveGrams > 0 ? ((parseFloat(calories) || 0) * 100) / effectiveGrams : 0;
         const proteinPer100g =
@@ -964,7 +864,7 @@ export class MigrationService {
             newLog.timezone = consumed.timezone;
             newLog.type = this.mapMealType(mealType, createdAt);
             newLog.amount = amountToStore;
-            newLog.portionId = undefined; // Not present in old schema
+            newLog.portionId = undefined;
             newLog.loggedFoodNameRaw = encrypted.loggedFoodName;
             newLog.loggedCaloriesRaw = encrypted.loggedCalories;
             newLog.loggedProteinRaw = encrypted.loggedProtein;
@@ -983,7 +883,6 @@ export class MigrationService {
       } catch (error) {
         console.error('Error migrating nutrition log:', error, 'Data:', oldLog);
         handleError(error, 'MigrationService.migrateNutritionLog');
-        // Continue with other logs instead of failing completely
       }
 
       processedRows++;
@@ -994,9 +893,6 @@ export class MigrationService {
     return migratedCount;
   }
 
-  /**
-   * Migrate exercises from old Exercise table to new exercises table
-   */
   private async migrateExercises(
     reportProgress?: (current: number, total: number) => void
   ): Promise<number> {
@@ -1004,7 +900,6 @@ export class MigrationService {
       throw new Error('Old database not available');
     }
 
-    // Check if Exercise table exists
     const tableExists = await this.tableExists('Exercise');
     if (!tableExists) {
       console.log('Exercise table does not exist - skipping migration');
@@ -1024,7 +919,6 @@ export class MigrationService {
     for (const oldExercise of oldExercises) {
       const name = (oldExercise.name || '').trim();
       try {
-        // If an exercise with the same name already exists (e.g. from prod seed), reuse it so we only add the missing ones
         const existing = await database
           .get<Exercise>('exercises')
           .query(Q.where('name', name), Q.where('deleted_at', Q.eq(null)))
@@ -1041,9 +935,9 @@ export class MigrationService {
           database.get<Exercise>('exercises').create((newExercise) => {
             newExercise.name = name || '';
             newExercise.description = oldExercise.description || '';
-            newExercise.imageUrl = undefined; // dont map image
-            newExercise.muscleGroup = oldExercise.muscleGroup || 'other'; // Map muscleGroup to muscle_group
-            newExercise.equipmentType = this.mapExerciseType(oldExercise.type); // Map type to equipment_type
+            newExercise.imageUrl = undefined;
+            newExercise.muscleGroup = oldExercise.muscleGroup || 'other';
+            newExercise.equipmentType = this.mapExerciseType(oldExercise.type);
             newExercise.mechanicType = this.determineMechanicType(
               oldExercise.type,
               oldExercise.muscleGroup
@@ -1074,9 +968,6 @@ export class MigrationService {
     return migratedCount;
   }
 
-  /**
-   * Map old exercise type to new equipment type
-   */
   private mapExerciseType(type: string): EquipmentType {
     if (!type) {
       return 'bodyweight';
@@ -1125,7 +1016,6 @@ export class MigrationService {
     const lowerType = type.toLowerCase();
     const lowerMuscleGroup = muscleGroup.toLowerCase();
 
-    // Compound movements typically involve multiple muscle groups
     const compoundKeywords = [
       'squat',
       'deadlift',
@@ -1144,9 +1034,6 @@ export class MigrationService {
     return isCompoundType || isCompoundMuscle ? 'compound' : 'isolation';
   }
 
-  /**
-   * Determine load multiplier based on exercise type and muscle group
-   */
   private determineLoadMultiplier(type: string, muscleGroup: string): number {
     if (!type || !muscleGroup) {
       return 1.0;
@@ -1155,7 +1042,6 @@ export class MigrationService {
     const lowerType = type.toLowerCase();
     const lowerMuscleGroup = muscleGroup.toLowerCase();
 
-    // Higher multipliers for heavy compound movements
     if (lowerType.includes('squat') || lowerType.includes('deadlift')) {
       return 1.5;
     }
@@ -1168,7 +1054,6 @@ export class MigrationService {
       return 1.2;
     }
 
-    // Lower multipliers for isolation exercises
     if (lowerMuscleGroup.includes('biceps') || lowerMuscleGroup.includes('triceps')) {
       return 0.8;
     }
@@ -1181,12 +1066,9 @@ export class MigrationService {
       return 0.6;
     }
 
-    return 1.0; // Default multiplier
+    return 1.0;
   }
 
-  /**
-   * Map old meal type to new meal type format
-   */
   private mapMealType(
     mealType: string | number,
     createdAt?: number
@@ -1214,7 +1096,6 @@ export class MigrationService {
       return 'other';
     }
 
-    // Handle numeric values from old database
     const numericMealType = typeof mealType === 'string' ? parseInt(mealType, 10) : mealType;
 
     if (!isNaN(numericMealType)) {
@@ -1233,7 +1114,6 @@ export class MigrationService {
       }
     }
 
-    // Fallback to string matching for any non-numeric values
     const lowerMealType = mealType.toString().toLowerCase();
 
     if (lowerMealType.includes('breakfast')) {
@@ -1255,9 +1135,6 @@ export class MigrationService {
     return 'other';
   }
 
-  /**
-   * Migrate workouts from old Workout table to new workout_templates table
-   */
   private async migrateWorkouts(
     reportProgress?: (current: number, total: number) => void
   ): Promise<number> {
@@ -1265,7 +1142,6 @@ export class MigrationService {
       throw new Error('Old database not available');
     }
 
-    // Check if Workout table exists
     const tableExists = await this.tableExists('Workout');
     if (!tableExists) {
       console.log('Workout table does not exist - skipping migration');
@@ -1292,7 +1168,7 @@ export class MigrationService {
               oldWorkout.volumeCalculationType
             );
             newWorkout.weekDaysJson = this.mapRecurringOnWeek(oldWorkout.recurringOnWeek);
-            newWorkout.isArchived = false; // Default to false for old workouts
+            newWorkout.isArchived = false;
             newWorkout.createdAt = this.convertTimestamp(oldWorkout.createdAt);
             newWorkout.updatedAt = this.convertTimestamp(oldWorkout.createdAt);
             newWorkout.deletedAt = oldWorkout.deletedAt
@@ -1314,9 +1190,6 @@ export class MigrationService {
     return migratedCount;
   }
 
-  /**
-   * Map old recurringOnWeek string to new weekDaysJson array
-   */
   private mapRecurringOnWeek(recurringOnWeek: string): number[] {
     if (!recurringOnWeek) {
       return [];
@@ -1338,9 +1211,6 @@ export class MigrationService {
     return dayIndex !== undefined ? [dayIndex] : [];
   }
 
-  /**
-   * Migrate workout logs from old WorkoutEvent table to new workout_logs table
-   */
   private async migrateWorkoutLogs(
     reportProgress?: (current: number, total: number) => void
   ): Promise<number> {
@@ -1348,7 +1218,6 @@ export class MigrationService {
       throw new Error('Old database not available');
     }
 
-    // Check if WorkoutEvent table exists
     const tableExists = await this.tableExists('WorkoutEvent');
     if (!tableExists) {
       console.log('WorkoutEvent table does not exist - skipping migration');
@@ -1380,7 +1249,6 @@ export class MigrationService {
           this.volumeOfEventBlocks(this.parseEventBlocks(oldWorkoutLog));
         const newLog = await database.write(async () =>
           database.get<WorkoutLog>('workout_logs').create((newWorkoutLog) => {
-            // The 1.x workout id means nothing here: point at the template it became.
             newWorkoutLog.templateId =
               this.workoutIdToTemplateId.get(Number(oldWorkoutLog.workoutId)) ||
               oldWorkoutLog.workoutId?.toString() ||
@@ -1389,7 +1257,7 @@ export class MigrationService {
             newWorkoutLog.startedAt = startedAt;
             newWorkoutLog.completedAt = completedAt;
             newWorkoutLog.totalVolume = totalVolume;
-            newWorkoutLog.caloriesBurned = 0; // Not present in old schema, default to 0
+            newWorkoutLog.caloriesBurned = 0;
             newWorkoutLog.exhaustionLevel = oldWorkoutLog.exhaustionLevel || 0;
             newWorkoutLog.workoutScore = oldWorkoutLog.workoutScore || 0;
             newWorkoutLog.createdAt = this.convertTimestamp(oldWorkoutLog.createdAt);
@@ -1413,11 +1281,6 @@ export class MigrationService {
     return migratedCount;
   }
 
-  /**
-   * Migrate sets from old Set table (where workoutId points to Workout) to workout_template_sets
-   * @param totalForProgress Total count from getMigrationSummary() for progress display
-   * @param reportProgress
-   */
   private async migrateWorkoutTemplateSets(
     totalForProgress: number,
     reportProgress?: (current: number, total: number) => void
@@ -1426,7 +1289,6 @@ export class MigrationService {
       throw new Error('Old database not available');
     }
 
-    // Check if Workout table exists (needed for template sets)
     const workoutTableExists = await this.tableExists('Workout');
     const setTableExists = await this.tableExists('Set');
 
@@ -1455,7 +1317,6 @@ export class MigrationService {
         [oldWorkout.id]
       )) as Record<string, any>[];
 
-      // Group sets by exerciseId to create exercise blocks
       const setsByExercise = new Map<string, Record<string, any>[]>();
       const exerciseOrder: string[] = [];
 
@@ -1473,14 +1334,12 @@ export class MigrationService {
         setsByExercise.get(newExerciseId)!.push(oldSet);
       }
 
-      // Create exercise blocks and their sets
       let exerciseIdx = 1;
       for (const exerciseId of exerciseOrder) {
         const exerciseSets = setsByExercise.get(exerciseId)!;
         const firstSet = exerciseSets[0];
 
         try {
-          // Create template exercise block
           const templateExercise = await database.write(async () =>
             database.get<WorkoutTemplateExercise>('workout_template_exercises').create((te) => {
               te.templateId = newTemplateId;
@@ -1493,7 +1352,6 @@ export class MigrationService {
             })
           );
 
-          // Create sets linked to the exercise block
           for (const oldSet of exerciseSets) {
             await database.write(async () => {
               await database.get<WorkoutTemplateSet>('workout_template_sets').create((ts) => {
@@ -1529,12 +1387,6 @@ export class MigrationService {
     return migratedCount;
   }
 
-  /**
-   * Fills in `calories_burned` for the logs this run created, from their migrated sets, with the
-   * same estimate a freshly completed workout gets. The body (user, latest weight/height) is read
-   * once, and every estimate is committed in a single batch; a workout that cannot be estimated
-   * stays at 0.
-   */
   private async estimateMigratedWorkoutCalories(): Promise<number> {
     const profile = await loadWorkoutEnergyProfile();
     if (!profile) {
@@ -1573,11 +1425,6 @@ export class MigrationService {
     return estimates.size;
   }
 
-  /**
-   * Migrate sets from old Set table (where workoutId points to WorkoutEvent) to workout_log_sets
-   * @param totalForProgress Total count from getMigrationSummary() for progress display
-   * @param reportProgress
-   */
   private async migrateWorkoutLogSets(
     totalForProgress: number,
     reportProgress?: (current: number, total: number) => void
@@ -1586,7 +1433,6 @@ export class MigrationService {
       throw new Error('Old database not available');
     }
 
-    // Performed sets live in WorkoutEvent.exerciseData, so only that table is needed
     if (!(await this.tableExists('WorkoutEvent'))) {
       console.log('WorkoutEvent table does not exist - skipping log sets migration');
       reportProgress?.(0, totalForProgress);
@@ -1607,9 +1453,6 @@ export class MigrationService {
         continue;
       }
 
-      // A 1.x session keeps what was performed in `exerciseData`. `Set.workoutId` points at the
-      // `Workout` template (see migrateWorkoutTemplateSets), never at the event, so reading
-      // `Set` by event id attached template sets to unrelated sessions.
       let exerciseIdx = 1;
       for (const block of this.parseEventBlocks(oldEvent)) {
         const exerciseId = this.exerciseIdMap.get(Number(block.exerciseId));
@@ -1621,7 +1464,6 @@ export class MigrationService {
         const firstSet = exerciseSets[0];
 
         try {
-          // Create log exercise block
           const logExercise = await database.write(async () =>
             database.get<WorkoutLogExercise>('workout_log_exercises').create((le) => {
               le.workoutLogId = newLogId;
@@ -1634,7 +1476,6 @@ export class MigrationService {
             })
           );
 
-          // Create sets linked to the exercise block
           let setIdx = 0;
           for (const oldSet of exerciseSets) {
             setIdx++;
@@ -1681,11 +1522,6 @@ export class MigrationService {
     return migratedCount;
   }
 
-  /**
-   * A 1.x `WorkoutEvent` is either a scheduled/upcoming placeholder or a performed session.
-   * Placeholders carry no sets and are not history; a row without a `status` column (older
-   * 1.x versions) counts as performed, and a placeholder that nevertheless holds sets is kept.
-   */
   private isPerformedWorkoutEvent(event: Record<string, any>): boolean {
     const status = typeof event.status === 'string' ? event.status.toLowerCase() : '';
     if (status !== 'scheduled' && status !== 'upcoming') {
@@ -1695,10 +1531,6 @@ export class MigrationService {
     return this.parseEventBlocks(event).length > 0;
   }
 
-  /**
-   * The performed sets of a 1.x session: `exerciseData` is a JSON array of
-   * `{ exerciseId, sets: [...] }`. Anything malformed is dropped rather than throwing.
-   */
   private parseEventBlocks(
     event: Record<string, any>
   ): { exerciseId: number; sets: Record<string, any>[] }[] {
@@ -1730,7 +1562,6 @@ export class MigrationService {
     return blocks;
   }
 
-  /** A 1.x set weight in kilograms; `unitSystem: 'imperial'` sets were stored in pounds. */
   private setWeightKg(set: Record<string, any>): number {
     const weight = Number(set.weight);
     if (!Number.isFinite(weight)) {
@@ -1751,10 +1582,6 @@ export class MigrationService {
     return Math.round(volume * 100) / 100;
   }
 
-  /**
-   * Migrate the 1.x coach conversation. Only plain text messages carry over; the
-   * `recentWorkout` cards pointed at 1.x workout ids that no longer exist.
-   */
   private async migrateChatMessages(): Promise<number> {
     if (!this.oldDB || !(await this.tableExists('Chat'))) {
       return 0;
@@ -1790,15 +1617,11 @@ export class MigrationService {
     return migratedCount;
   }
 
-  /**
-   * Parse workout volume from old workoutVolume text field
-   */
   private parseWorkoutVolume(workoutVolume: string): number {
     if (!workoutVolume) {
       return 0;
     }
 
-    // Try to parse as JSON first (if it's stored as JSON)
     try {
       const parsed = JSON.parse(workoutVolume);
       if (typeof parsed === 'number') {
@@ -1809,7 +1632,6 @@ export class MigrationService {
         return parsed.total;
       }
     } catch {
-      // If not JSON, try to parse as number
       const num = parseFloat(workoutVolume);
       return isNaN(num) ? 0 : num;
     }
@@ -1817,9 +1639,6 @@ export class MigrationService {
     return 0;
   }
 
-  /**
-   * Map old fitness goals string to new weight goal format
-   */
   private mapFitnessGoalToWeightGoal(fitnessGoals: string): 'lose' | 'gain' | 'maintain' {
     if (!fitnessGoals) {
       return 'maintain';
@@ -1835,9 +1654,6 @@ export class MigrationService {
     return 'maintain';
   }
 
-  /**
-   * Map old fitness goals string to new fitness goal format
-   */
   private mapFitnessGoal(
     fitnessGoals: string
   ): 'hypertrophy' | 'strength' | 'endurance' | 'weight_loss' | 'general' {
@@ -1847,7 +1663,6 @@ export class MigrationService {
 
     const lowerGoals = fitnessGoals.toLowerCase();
 
-    // Check for weight loss related terms
     if (lowerGoals.includes('lose') && lowerGoals.includes('weight')) {
       return 'weight_loss';
     }
@@ -1856,7 +1671,6 @@ export class MigrationService {
       return 'weight_loss';
     }
 
-    // Check for muscle building/hypertrophy related terms
     if (
       lowerGoals.includes('gain') &&
       (lowerGoals.includes('muscle') || lowerGoals.includes('mass'))
@@ -1872,7 +1686,6 @@ export class MigrationService {
       return 'hypertrophy';
     }
 
-    // Check for strength related terms
     if (
       lowerGoals.includes('strength') ||
       lowerGoals.includes('power') ||
@@ -1881,7 +1694,6 @@ export class MigrationService {
       return 'strength';
     }
 
-    // Check for endurance related terms
     if (
       lowerGoals.includes('endurance') ||
       lowerGoals.includes('cardio') ||
@@ -1890,7 +1702,6 @@ export class MigrationService {
       return 'endurance';
     }
 
-    // Check for general fitness terms
     if (lowerGoals.includes('maintain') && lowerGoals.includes('weight')) {
       return 'general';
     }
@@ -1903,11 +1714,9 @@ export class MigrationService {
       return 'general';
     }
 
-    // Default fallback
     return 'general';
   }
 
-  /** Lazy-built map: normalized translation string → canonical 'male' | 'female' | 'other'. */
   private genderReverseMap: Map<string, 'male' | 'female' | 'other'> | null = null;
 
   private getGenderReverseMap(): Map<string, 'male' | 'female' | 'other'> {
@@ -1936,9 +1745,7 @@ export class MigrationService {
               map.set(normalized, canonical);
             }
           }
-        } catch {
-          // Skip missing keys
-        }
+        } catch {}
       }
     }
 
@@ -1946,9 +1753,6 @@ export class MigrationService {
     return map;
   }
 
-  /**
-   * Map old gender text to new gender format (supports any locale via translation lookup).
-   */
   private mapGender(gender: string): 'male' | 'female' | 'other' {
     if (!gender) {
       return 'other';
@@ -1963,13 +1767,10 @@ export class MigrationService {
     return 'other';
   }
 
-  /**
-   * Map old activity level text to new activity level number
-   */
   private mapActivityLevel(activityLevel: string): number {
     if (!activityLevel) {
       return 3;
-    } // Default to moderate
+    }
 
     const lowerLevel = activityLevel.toLowerCase().trim();
     if (lowerLevel === 'sedentary') {
@@ -1984,14 +1785,10 @@ export class MigrationService {
       return 5;
     }
 
-    // Try to parse as number if no text match
     const num = parseInt(activityLevel, 10);
     return isNaN(num) ? 3 : Math.min(5, Math.max(1, num));
   }
 
-  /**
-   * Map old lifting experience text to new lifting experience enum
-   */
   private mapLiftingExperience(
     liftingExperience: string
   ): 'beginner' | 'intermediate' | 'advanced' {
@@ -2008,14 +1805,10 @@ export class MigrationService {
       return 'advanced';
     }
 
-    return 'beginner'; // Default fallback
+    return 'beginner';
   }
 
-  /**
-   * Validate migration integrity
-   */
   private async validateMigration(result: MigrationResult): Promise<void> {
-    // Check that we have the expected number of records
     const nutritionGoalsCount = await database
       .get<NutritionGoal>('nutrition_goals')
       .query()
@@ -2043,7 +1836,6 @@ export class MigrationService {
       `Migration validation: ${nutritionGoalsCount} nutrition goals, ${userMetricsCount} user metrics, ${usersCount} users, ${foodsCount} foods, ${nutritionLogsCount} nutrition logs, ${exercisesCount} exercises, ${workoutsCount} workouts, ${workoutLogsCount} workout logs, ${templateSetsCount} template sets, ${logSetsCount} log sets`
     );
 
-    // Basic validation - ensure we have some data if migration succeeded
     if (result.details.fitnessGoalsMigrated > 0 && nutritionGoalsCount === 0) {
       throw new Error('Fitness goals migration validation failed');
     }
@@ -2088,9 +1880,6 @@ export class MigrationService {
     }
   }
 
-  /**
-   * Execute complete migration
-   */
   async migrateAll(options?: MigrateAllOptions): Promise<MigrationResult> {
     const onProgress = options?.onProgress;
     const result: MigrationResult = {
@@ -2121,14 +1910,12 @@ export class MigrationService {
     };
 
     try {
-      // Step 1: Check if old database exists
       if (!(await this.checkOldDatabaseExists())) {
         throw new Error('Old database not found or not accessible');
       }
 
       console.log('Database exists... Starting migration from old database...');
 
-      // Debug: List all tables in development mode
       if (!isProduction()) {
         try {
           const tables = await this.getOldDatabaseTables();
@@ -2148,49 +1935,40 @@ export class MigrationService {
 
       const report = (step: MigrationStepKey) => this.createProgressReporter(step, onProgress);
 
-      // Step 2: Migrate Fitness Goals
       console.log('Migrating fitness goals...');
       result.details.fitnessGoalsMigrated = await this.migrateFitnessGoals(report('fitness_goals'));
       result.fitnessGoals = result.details.fitnessGoalsMigrated;
 
-      // Step 3: Migrate User Metrics
       console.log('Migrating user metrics...');
       result.details.userMetricsMigrated = await this.migrateUserMetrics(report('user_metrics'));
       result.userMetrics = result.details.userMetricsMigrated;
 
-      // Step 4: Migrate Users
       console.log('Migrating users...');
       result.details.usersMigrated = await this.migrateUsers(report('users'));
       result.users = result.details.usersMigrated;
 
-      // Step 5: Migrate Foods
       console.log('Migrating foods...');
       result.details.foodsMigrated = await this.migrateFoods(report('foods'));
       result.foods = result.details.foodsMigrated;
 
-      // Step 6: Migrate Nutrition Logs
       console.log('Migrating nutrition logs...');
       result.details.nutritionLogsMigrated = await this.migrateNutritionLogs(
         report('nutrition_logs')
       );
       result.nutritionLogs = result.details.nutritionLogsMigrated;
 
-      // Step 7: Migrate Exercises
       console.log('Migrating exercises...');
       result.details.exercisesMigrated = await this.migrateExercises(report('exercises'));
       result.exercises = result.details.exercisesMigrated;
 
-      // Step 8: Migrate Workouts
       console.log('Migrating workouts...');
       result.details.workoutsMigrated = await this.migrateWorkouts(report('workouts'));
       result.workouts = result.details.workoutsMigrated;
 
-      // Step 9: Migrate Workout Logs
       console.log('Migrating workout logs...');
       result.details.workoutLogsMigrated = await this.migrateWorkoutLogs(report('workout_logs'));
       result.workoutLogs = result.details.workoutLogsMigrated;
 
-      // Step 10: Migrate template sets
       console.log('Migrating workout template sets...');
       result.details.templateSetsMigrated = await this.migrateWorkoutTemplateSets(
         summary.templateSetsCount,
@@ -2198,7 +1976,6 @@ export class MigrationService {
       );
       result.templateSets = result.details.templateSetsMigrated;
 
-      // Step 11: Migrate log sets
       console.log('Migrating workout log sets...');
       result.details.logSetsMigrated = await this.migrateWorkoutLogSets(
         summary.logSetsCount,
@@ -2206,8 +1983,6 @@ export class MigrationService {
       );
       result.workoutLogSets = result.details.logSetsMigrated;
 
-      // 1.x stored no calories, and the logs were created with 0. Best effort: a failure here
-      // leaves them at 0 rather than failing a migration whose data is already in.
       try {
         console.log('Estimating calories burned for migrated workouts...');
         await this.estimateMigratedWorkoutCalories();
@@ -2216,7 +1991,6 @@ export class MigrationService {
         handleError(error, 'MigrationService.estimateMigratedWorkoutCalories');
       }
 
-      // Chat history is nice to have; losing it must not fail the migration
       try {
         console.log('Migrating chat messages...');
         await this.migrateChatMessages();
@@ -2225,12 +1999,10 @@ export class MigrationService {
         handleError(error, 'MigrationService.migrateChatMessages');
       }
 
-      // Step 11: Deduplicate food entries
       console.log('Deduplicating food entries...');
       const deduplicationResult = await this.deduplicateFoods();
       console.log(`Deduplicated ${deduplicationResult.duplicatesRemoved} duplicate food entries`);
 
-      // Step 12: Validate migration
       onProgress?.({ step: 'validating' });
       console.log('Validating migration...');
       await this.validateMigration(result);
@@ -2248,9 +2020,6 @@ export class MigrationService {
     return result;
   }
 
-  /**
-   * Get migration summary without actually migrating
-   */
   async getMigrationSummary(): Promise<{
     fitnessGoalsCount: number;
     userMetricsCount: number;
@@ -2395,9 +2164,6 @@ export class MigrationService {
     };
   }
 
-  /**
-   * Find and remove duplicate food entries after migration
-   */
   private async deduplicateFoods(): Promise<{ duplicatesRemoved: number }> {
     const allFoods = await database
       .get<Food>('foods')
@@ -2405,9 +2171,8 @@ export class MigrationService {
       .fetch();
 
     const processedGroups = new Set<string>();
-    const foodIdMap = new Map<string, string>(); // oldFoodId -> newFoodId to keep
+    const foodIdMap = new Map<string, string>();
 
-    // First pass: find duplicates by barcode (highest priority)
     const foodsByBarcode = new Map<string, Food[]>();
     for (const food of allFoods) {
       if (food.barcode) {
@@ -2419,7 +2184,6 @@ export class MigrationService {
       }
     }
 
-    // Process barcode duplicates
     for (const [barcode, duplicateFoods] of foodsByBarcode) {
       if (duplicateFoods.length > 1) {
         const foodToKeep = this.selectBestFoodToKeep(duplicateFoods);
@@ -2433,10 +2197,8 @@ export class MigrationService {
       }
     }
 
-    // Second pass: find duplicates by nutritional profile (name + macros + calories)
     const foodsByProfile = new Map<string, Food[]>();
     for (const food of allFoods) {
-      // Skip foods already processed by barcode
       if (food.barcode && processedGroups.has(`barcode:${food.barcode}`)) {
         continue;
       }
@@ -2449,7 +2211,6 @@ export class MigrationService {
       foodsByProfile.get(profileKey)!.push(food);
     }
 
-    // Process nutritional profile duplicates
     for (const [profile, duplicateFoods] of foodsByProfile) {
       if (duplicateFoods.length > 1) {
         const foodToKeep = this.selectBestFoodToKeep(duplicateFoods);
@@ -2463,11 +2224,9 @@ export class MigrationService {
       }
     }
 
-    // Update all references and delete duplicates
     let totalRemoved = 0;
     for (const [oldFoodId, newFoodId] of foodIdMap) {
       await database.write(async (writer) => {
-        // Update nutrition_logs
         const nutritionLogs = await database
           .get<NutritionLog>('nutrition_logs')
           .query(Q.where('food_id', oldFoodId))
@@ -2479,7 +2238,6 @@ export class MigrationService {
           });
         }
 
-        // Update meal_foods
         const mealFoods = await database
           .get<MealFood>('meal_foods')
           .query(Q.where('food_id', oldFoodId))
@@ -2491,7 +2249,6 @@ export class MigrationService {
           });
         }
 
-        // Update food_food_portions
         const foodFoodPortions = await database
           .get<FoodFoodPortion>('food_food_portions')
           .query(Q.where('food_id', oldFoodId))
@@ -2503,8 +2260,6 @@ export class MigrationService {
           });
         }
 
-        // Delete the duplicate food. `Food.markAsDeleted` is a @writer; call it via
-        // callWriter so it joins this transaction instead of nesting a new one.
         const foodToDelete = await database.get<Food>('foods').find(oldFoodId);
         await writer.callWriter(() => foodToDelete.markAsDeleted());
         totalRemoved++;
@@ -2514,27 +2269,18 @@ export class MigrationService {
     return { duplicatesRemoved: totalRemoved };
   }
 
-  /**
-   * Create a unique key for food based on name and nutritional profile
-   */
   private createFoodProfileKey(food: Food): string {
     const normalizedName = (food.name || '').toLowerCase().trim();
     const calories = Math.round(food.calories);
-    const protein = Math.round(food.protein * 10) / 10; // Round to 1 decimal
+    const protein = Math.round(food.protein * 10) / 10;
     const carbs = Math.round(food.carbs * 10) / 10;
     const fat = Math.round(food.fat * 10) / 10;
 
     return `${normalizedName}|${calories}|${protein}|${carbs}|${fat}`;
   }
 
-  /**
-   * Select the best food to keep from a group of duplicates
-   * Priority: AI-generated > user-created with more complete data > older entry
-   */
   private selectBestFoodToKeep(duplicateFoods: Food[]): Food {
-    // Sort by priority: AI-generated first, then by completeness, then by creation date
     const sorted = [...duplicateFoods].sort((a, b) => {
-      // AI-generated foods take priority
       if (a.isAiGenerated && !b.isAiGenerated) {
         return -1;
       }
@@ -2543,23 +2289,18 @@ export class MigrationService {
         return 1;
       }
 
-      // Prefer foods with more complete data (brand, micros, etc.)
       const aScore = this.calculateFoodCompletenessScore(a);
       const bScore = this.calculateFoodCompletenessScore(b);
       if (aScore !== bScore) {
         return bScore - aScore;
       }
 
-      // Prefer older entries (original)
       return a.createdAt - b.createdAt;
     });
 
     return sorted[0];
   }
 
-  /**
-   * Calculate a score for food completeness
-   */
   private calculateFoodCompletenessScore(food: Food): number {
     let score = 0;
 
@@ -2581,7 +2322,7 @@ export class MigrationService {
 
     if (food.source === 'user') {
       score += 1;
-    } // Prefer user-entered over unknown
+    }
 
     return score;
   }

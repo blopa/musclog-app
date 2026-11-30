@@ -7,7 +7,6 @@ import { UserMetricService } from '@/database/services/UserMetricService';
 import { darkTheme as theme } from '@/theme';
 import { transformWorkoutToDetailData } from '@/utils/workoutDetail';
 
-// `@/utils/workoutHistory` (imported for `getWorkoutIcon`) reaches the database instance.
 jest.mock('@/database', () => ({ database: { get: jest.fn() } }));
 
 jest.mock('@/database/services/WorkoutAnalytics', () => ({
@@ -22,8 +21,6 @@ jest.mock('@/database/services/UserMetricService', () => ({
   UserMetricService: { getUserBodyWeightKgForVolume: jest.fn() },
 }));
 
-// Booting the real i18next bundle is unnecessary; only the active language and the
-// date-fns locale lookup are read (by `workoutHistory` and `chartUtils`).
 jest.mock('@/lang/lang', () => {
   const { enUS: locale } = require('date-fns/locale');
   return {
@@ -33,7 +30,6 @@ jest.mock('@/lang/lang', () => {
   };
 });
 
-/** Echoes the translation key so weight strings can be asserted verbatim. */
 const t = ((key: string) => key) as unknown as TFunction;
 
 const detectPersonalRecords = WorkoutAnalytics.detectPersonalRecords as jest.Mock;
@@ -92,7 +88,6 @@ function workoutLog(overrides: Record<string, unknown> = {}) {
   } as never;
 }
 
-/** Runs the transform with the fixed formatting context these tests share. */
 function transform(
   log: unknown,
   sets: unknown[],
@@ -308,7 +303,6 @@ describe('transformWorkoutToDetailData — exercise grouping', () => {
   });
 
   it('throws when a set references an exercise that was not loaded', async () => {
-    // Better to fail loudly than to render a detail sheet with a nameless exercise.
     await expect(
       transform(workoutLog(), [logSet({ exerciseId: 'ex-missing' })], [exercise()])
     ).rejects.toThrow('Exercise ex-missing not found');
@@ -332,7 +326,6 @@ describe('transformWorkoutToDetailData — set formatting', () => {
   });
 
   it('converts to pounds in imperial mode', async () => {
-    // Storage is always kg; only the display layer converts.
     const result = await transform(
       workoutLog(),
       [logSet({ weight: 100 })],
@@ -454,8 +447,6 @@ describe('transformWorkoutToDetailData — personal record highlighting', () => 
   });
 
   it('resolves bodyweight PRs against the same body weight the detector was given', async () => {
-    // A single body weight read is shared by `detectPersonalRecords` and the volume match,
-    // so a bodyweight set's computed volume lines up with the reported record.
     getBodyWeight.mockResolvedValue(75);
     detectPersonalRecords.mockResolvedValue([]);
 
@@ -512,7 +503,6 @@ describe('transformWorkoutToDetailData — volume trend', () => {
   });
 
   it('is empty when the historical logs are all incomplete', async () => {
-    // Logs without a completedAt or a volume are dropped, which can take the series below two.
     getWorkoutLogsByTemplate.mockResolvedValue([
       { id: 'wl-1', totalVolume: 1000, startedAt: HISTORY_START, completedAt: null },
       { id: 'wl-0', totalVolume: null, startedAt: HISTORY_START, completedAt: HISTORY_START },
@@ -566,8 +556,6 @@ describe('transformWorkoutToDetailData — volume trend', () => {
   });
 
   it('reports 0% when the current workout is the oldest in the series', async () => {
-    // With no earlier session there is nothing to compare against, so the chart still
-    // renders but the delta badge stays neutral.
     getWorkoutLogsByTemplate.mockResolvedValue([
       historicalLog('wl-1', 800, 0),
       historicalLog('wl-2', 1000, 7),
@@ -600,7 +588,6 @@ describe('transformWorkoutToDetailData — volume trend', () => {
       [exercise()]
     );
 
-    // The chart's y axis points up: the largest volume sits at y = 100.
     expect(result.volumeTrend.data).toEqual([
       { x: 0, y: 0 },
       { x: 1, y: 50 },
@@ -651,7 +638,6 @@ describe('transformWorkoutToDetailData — volume trend', () => {
   });
 
   it('prepends the current workout when the template query has not caught up with it', async () => {
-    // The current log is only added if it has both a volume and a completedAt.
     getWorkoutLogsByTemplate.mockResolvedValue([
       historicalLog('wl-0', 800, 0),
       historicalLog('wl-old', 700, -7),

@@ -32,19 +32,19 @@ export default class WorkoutLog extends Model {
   @field('workout_name') declare workoutName: string;
   @field('started_at') declare startedAt: number;
   @field('completed_at') completedAt?: number;
-  @field('timezone') timezone?: string; // UTC offset captured when the session was started (e.g. "-05:00")
+  @field('timezone') timezone?: string;
   @field('total_volume') totalVolume?: number;
   @field('calories_burned') caloriesBurned?: number;
   @field('icon') icon?: string;
   @field('type') type?: string;
   @field('exhaustion_level') exhaustionLevel?: number;
   @field('workout_score') workoutScore?: number;
-  @field('notes') notes?: string; // how the whole session went
-  @field('distance_m') distanceM?: number; // a logged walk/run, in metres
-  @field('activity') activity?: string; // 'walk' | 'run' for a quick cardio log
-  @field('import_source') importSource?: string; // the app a file import came from
-  @field('import_key') importKey?: string; // stable session identity across imports
-  @field('import_batch_id') importBatchId?: string; // one per import, for undo
+  @field('notes') notes?: string;
+  @field('distance_m') distanceM?: number;
+  @field('activity') activity?: string;
+  @field('import_source') importSource?: string;
+  @field('import_key') importKey?: string;
+  @field('import_batch_id') importBatchId?: string;
   @field('created_at') declare createdAt: number;
   @field('updated_at') declare updatedAt: number;
   @field('deleted_at') deletedAt?: number;
@@ -53,8 +53,6 @@ export default class WorkoutLog extends Model {
   @relation('workout_templates', 'template_id') template?: WorkoutTemplate;
   @relation('workout_plans', 'plan_id') plan?: WorkoutPlan;
 
-  // Only the log itself — its exercises and sets are cascaded by
-  // `WorkoutService.deleteWorkoutLog`, which also cleans up the BLE data-point files.
   @writer
   async markAsDeleted(): Promise<void> {
     const now = Date.now();
@@ -96,8 +94,6 @@ export default class WorkoutLog extends Model {
         : [];
     const exerciseById = new Map(exercises.map((e) => [e.id, e]));
 
-    // Fetch all sets in a single query (getAllSets already filters deleted)
-    // Working sets only: a warm-up is real work but must not inflate the session's volume.
     const allSets = (await this.getAllSets()).filter(isWorkingSet);
     const setsByLogExId = new Map<string, WorkoutLogSet[]>();
     for (const set of allSets) {
@@ -161,8 +157,6 @@ export default class WorkoutLog extends Model {
         updatedSet.weight = data.weight;
       }
 
-      // The numbers are now the user's own (an edit, or the set being performed), so the app's
-      // account of where they came from no longer applies.
       if (data.reps !== undefined || data.weight !== undefined) {
         updatedSet.adjustmentJson = undefined;
       }
@@ -336,8 +330,6 @@ export default class WorkoutLog extends Model {
       throw new Error(`Set with id ${setId} not found`);
     }
 
-    // `WorkoutLogSet.markAsDeleted` is a @writer; nesting it inside this one would enqueue a
-    // second writer behind the one already running and deadlock the queue.
     await this.callWriter(() => set.markAsDeleted());
 
     await this.update((log) => {
@@ -355,8 +347,6 @@ export default class WorkoutLog extends Model {
     const now = Date.now();
     const sets = await this.getAllSets();
 
-    // Preserve planned sets in history, but mark every unsubmitted one skipped so the detail
-    // screen can distinguish the original plan from work the user actually performed.
     const skippedSetUpdates = sets.filter(isPlannedWorkoutSet).map((set) =>
       set.prepareUpdate((record) => {
         record.completionStatus = 'skipped';
@@ -376,7 +366,6 @@ export default class WorkoutLog extends Model {
   async updateFeedback(feedback: {
     exhaustionLevel?: number;
     workoutScore?: number;
-    /** `undefined` leaves the note alone; blank or `null` clears it. */
     notes?: string | null;
   }): Promise<void> {
     const now = Date.now();

@@ -111,7 +111,6 @@ async function addSet(
   });
 }
 
-/** A trained lift: one log, one block, the given sets. Returns the block id. */
 async function trainLift(
   exerciseId: string,
   sets: Parameters<typeof addSet>[1][],
@@ -152,7 +151,6 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-/** The grades alone; the state also says whether a missing weigh-in is what is withholding them. */
 async function fetchGrades(exerciseIds: readonly string[], now: number) {
   return (await StrengthLevelRepository.fetchGradeState(exerciseIds, now)).grades;
 }

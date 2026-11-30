@@ -97,8 +97,6 @@ describe('restoreLegacyV1Database', () => {
     ]);
   });
 
-  // Loading the file is the step that can reject a bad backup, so it happens while the
-  // current data is still intact; the recovery point is taken before the reset.
   it('loads the backup, then backs up, then resets and migrates', async () => {
     await restoreLegacyV1Database(LEGACY_DUMP);
 
@@ -145,7 +143,6 @@ describe('restoreDatabase with a 1.x backup', () => {
     mockSteps.length = 0;
   });
 
-  // A 1.x dump has none of the 2.0 tables, so the 2.0 validation would reject it.
   it('routes it to the 1.x import instead of the 2.0 validation', async () => {
     const { validateExportDump } = jest.requireMock('@/database/schemaToZod');
 
@@ -156,7 +153,6 @@ describe('restoreDatabase with a 1.x backup', () => {
     expect(createPreRestoreBackup).toHaveBeenCalled();
   });
 
-  // 1.x wrapped the file with the same CryptoJS AES call, so a 1.x passphrase opens it.
   it('opens a passphrase-protected 1.x backup', async () => {
     const { encrypt } = jest.requireActual('@/utils/encryption');
     const encrypted = await encrypt(JSON.stringify(LEGACY_DUMP), 'hunter2');

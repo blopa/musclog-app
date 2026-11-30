@@ -1,9 +1,3 @@
-/**
- * Pure helpers for the coach's shared memories: normalising text, deciding
- * whether a new memory repeats or replaces an existing one, and formatting
- * the list for the system prompt. No React Native or database imports.
- */
-
 export type MemoryVerdict =
   { kind: 'new' } | { kind: 'duplicate'; index: number } | { kind: 'supersedes'; index: number };
 
@@ -46,11 +40,6 @@ function jaccard(a: Set<string>, b: Set<string>): number {
   return union === 0 ? 0 : shared / union;
 }
 
-/**
- * `existing` is newest first. A candidate is a duplicate when its normalised
- * text is equal to an existing entry; it supersedes the first entry that
- * shares most of its words (both sides need at least three words).
- */
 export function classifyMemory(candidate: string, existing: string[]): MemoryVerdict {
   const normalizedCandidate = normalizeMemoryText(candidate);
   const candidateWords = memoryWords(candidate);

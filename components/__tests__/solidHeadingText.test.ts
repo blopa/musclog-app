@@ -3,8 +3,6 @@ import { join } from 'path';
 
 const root = join(__dirname, '..', '..');
 
-// Source checks follow the existing component suites: Jest has no screen-rendering harness.
-// Screen titles (Workouts, Notes, …) come from `ScreenHeader`, checked at the end of this file.
 const headings = [
   ['app/app/onboarding/health-connect.tsx', 'onboarding.healthConnect.health'],
   ['components/RestOverTitle.tsx', 'restOver.over'],

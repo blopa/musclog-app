@@ -87,7 +87,6 @@ describe('clearAllAppData keeps the supporter record', () => {
 });
 
 describe('reseed keeps the supporter record', () => {
-  // Running the reseed needs the whole boot chain; the call site is pinned by its source text.
   it('passes the supporter key to clearAppAsyncStorage in database/seeders/prod.ts', () => {
     const source = fs.readFileSync(path.join(root, 'database/seeders/prod.ts'), 'utf8');
 

@@ -76,7 +76,6 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
   const { t } = useTranslation();
   const { showSnackbar } = useSnackbar();
 
-  // Use debounced settings for instant UI updates
   const {
     requireExportEncryption: debouncedRequireExportEncryption,
     handleRequireExportEncryptionChange,
@@ -85,14 +84,12 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
     flushAllPendingChanges,
   } = useDebouncedSettings(500);
 
-  // Flush pending settings changes when modal closes
   useEffect(() => {
     if (!visible) {
       flushAllPendingChanges();
     }
   }, [visible, flushAllPendingChanges]);
 
-  // Export / Import modals and state
   const [exportModalVisible, setExportModalVisible] = useState(false);
   const [importModalVisible, setImportModalVisible] = useState(false);
   const [encryptionPhrase, setEncryptionPhrase] = useState('');
@@ -105,11 +102,9 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
   const [workoutImportVisible, setWorkoutImportVisible] = useSubModalVisibility(visible);
   const [storageVisible, setStorageVisible] = useSubModalVisibility(visible);
 
-  // Disable encryption confirmation modal state
   const [disableEncryptionModalVisible, setDisableEncryptionModalVisible] = useState(false);
   const [disableEncryptionConfirmText, setDisableEncryptionConfirmText] = useState('');
 
-  // Advanced data management confirmation modal state
   const [advancedDataConfirmModalVisible, setAdvancedDataConfirmModalVisible] = useState(false);
   const [clearAppDataModalVisible, setClearAppDataModalVisible] = useState(false);
 
@@ -174,7 +169,6 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
   const onRequireExportEncryptionToggle = useCallback(
     async (value: boolean) => {
       if (!value && debouncedRequireExportEncryption) {
-        // User is trying to disable - attempt biometric auth first
         try {
           const hasHardware = await LocalAuthentication.hasHardwareAsync();
           const isEnrolled = await LocalAuthentication.isEnrolledAsync();
@@ -192,7 +186,6 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
               result.error === 'app_cancel' ||
               result.error === 'system_cancel'
             ) {
-              // User canceled biometric auth, don't fallback to manual phrase
               return;
             }
           }
@@ -200,10 +193,8 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
           handleError(error, 'AdvancedSettingsModal.onValueChange.biometrics');
         }
 
-        // Fallback to manual phrase confirmation if biometrics unavailable or failed
         setDisableEncryptionModalVisible(true);
       } else {
-        // Enabling or no change - proceed normally
         handleRequireExportEncryptionChange(value);
       }
     },
@@ -213,7 +204,6 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
   const onAdvancedDataManagementToggle = useCallback(
     async (value: boolean) => {
       if (value && !debouncedAdvancedDataManagement) {
-        // Show warning confirmation first
         setAdvancedDataConfirmModalVisible(true);
       } else {
         handleAdvancedDataManagementChange(value);
@@ -224,7 +214,6 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
 
   const onAdvancedDataManagementConfirmed = useCallback(async () => {
     setAdvancedDataConfirmModalVisible(false);
-    // Request biometric auth after user confirms the warning
     try {
       const hasHardware = await LocalAuthentication.hasHardwareAsync();
       const isEnrolled = await LocalAuthentication.isEnrolledAsync();
@@ -238,18 +227,15 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
           handleAdvancedDataManagementChange(true);
         }
 
-        // If cancelled or failed, do nothing — setting stays disabled
         return;
       }
     } catch (error) {
       handleError(error, 'DataSettingsModal.onAdvancedDataManagementConfirmed.biometrics');
     }
 
-    // No biometric hardware — confirmation was enough
     handleAdvancedDataManagementChange(true);
   }, [t, handleAdvancedDataManagementChange]);
 
-  // Data log modal visibility – each row opens its corresponding modal
   const [showFoodDataModal, setShowFoodDataModal] = useState(false);
   const [showNutritionLogsModal, setShowNutritionLogsModal] = useState(false);
   const [showMealsModal, setShowMealsModal] = useState(false);
@@ -270,12 +256,10 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
       title={t('settings.advancedSettings.title')}
     >
       <View className="gap-6 px-4 py-6" style={{ minHeight: '100%' }}>
-        {/* Data Portability Section */}
         <View>
           <SectionLabel className="mb-2 px-1">
             {t('settings.advancedSettings.dataPortability')}
           </SectionLabel>
-          {/* There is no account and no server copy: an export is the only backup there is. */}
           <Text className="mb-3 px-1 text-sm text-text-secondary">
             {t('settings.advancedSettings.backupReminder')}
           </Text>
@@ -350,7 +334,6 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
           />
         </View>
 
-        {/* Sensor Data Section */}
         <View>
           <SectionLabel className="mb-2 px-1">{t('bleWorkoutData.sectionTitle')}</SectionLabel>
           <ListGroup>
@@ -363,7 +346,6 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
           </ListGroup>
         </View>
 
-        {/* Advanced Data Management Toggle */}
         <View>
           <ToggleInput
             items={[
@@ -392,7 +374,6 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
           />
         </View>
 
-        {/* Data Management Section */}
         {debouncedAdvancedDataManagement ? (
           <View>
             <SectionLabel className="mb-2 px-1">
@@ -515,7 +496,6 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
         >
           {t('settings.advancedSettings.dangerZone')}
         </Text>
-        {/* Clear App Data */}
         <ListGroup>
           <SettingsCard
             icon={<Database size={theme.iconSize.xl} color={theme.colors.status.error} />}

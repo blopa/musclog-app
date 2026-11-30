@@ -18,10 +18,8 @@ import type { SupporterNotice } from '@/services/supporter/supporterActions';
 import { PREMIUM_PRIVACY_PATH, PREMIUM_TERMS_PATH } from '@/utils/premium/premiumLinks';
 import { websitePageUrl } from '@/utils/websiteUrl';
 
-/** `load_failed` is a failed price lookup: nothing was bought or restored. */
 type Message = SupporterNotice | 'load_failed';
 
-/** One whole key per message, so the translation check sees each string. */
 export const SUPPORTER_MESSAGE_KEYS: Record<Message, string> = {
   thank_you: 'supporter.notice.thank_you',
   restored: 'supporter.notice.restored',
@@ -41,7 +39,6 @@ const WORKING_KEYS: Record<SupporterWork, string> = {
   restore: 'supporter.working.restore',
 };
 
-/** Failures that trying again may fix. */
 const RETRYABLE: ReadonlySet<Message> = new Set(['network', 'not_available', 'load_failed']);
 
 type SupporterModalProps = {
@@ -65,8 +62,6 @@ export function SupporterModal({ visible, onClose }: SupporterModalProps) {
     offerProblem = offer.failure === 'failed' ? 'load_failed' : offer.failure;
   }
 
-  // The last action's message wins over the one about opening the screen; a pending payment is
-  // shown from the record, so it is still there the next time.
   let message: Message | null = notice ?? offerProblem;
 
   if (awaiting && (message === null || message === 'pending')) {
@@ -221,7 +216,6 @@ export function SupporterModal({ visible, onClose }: SupporterModalProps) {
           />
         ) : null}
 
-        {/* Without prices there is nothing to pick: the message above says why. */}
         {selling && offer.status !== 'error' ? (
           <View className="gap-4">
             <Text

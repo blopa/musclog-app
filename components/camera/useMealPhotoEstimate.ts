@@ -14,9 +14,7 @@ import { mealEstimateProgressLine } from '@/utils/mealEstimateProgress';
 import type { MealPhotoContext } from '@/utils/mealPhotoContext';
 import { showSnackbar } from '@/utils/snackbarService';
 
-/** A photographed meal waiting for the person to confirm it. */
 export type MealReview = MealEstimateReview & {
-  /** The first photo of the meal, saved with it. */
   photoUri: string;
 };
 
@@ -25,13 +23,10 @@ type Submission = {
   context?: MealPhotoContext;
   name?: string;
   onEstimate: (review: MealReview) => void;
-  /** The reason an estimate failed, in the person's language. */
   onError: (message: string) => void;
-  /** The estimate ended without a meal: it failed or was cancelled. */
   onFailure?: () => void;
 };
 
-/** Estimates one meal from its photos, as one camera AI request. */
 export function useMealPhotoEstimate({ run, setProgress }: CameraAiProcessing) {
   const { t } = useTranslation();
   const { formatEnergyWithUnit } = useEnergyUnit();

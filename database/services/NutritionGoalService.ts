@@ -67,10 +67,6 @@ export interface NutritionGoalInput {
 }
 
 export class NutritionGoalService {
-  /**
-   * Get the current nutrition goal (effective_until IS NULL).
-   * If multiple exist, returns the most recently created one.
-   */
   static async getCurrent(): Promise<NutritionGoal | null> {
     return this.getCurrentInternal();
   }
@@ -101,12 +97,6 @@ export class NutritionGoalService {
     }
   }
 
-  /**
-   * Get the nutrition goal that was active on the given date (local timezone).
-   * A goal is active on date D if created_at <= endOfDay(D) and
-   * (effective_until === null || effective_until > endOfDay(D)).
-   * Returns the latest such goal by created_at, or null if none.
-   */
   static async getGoalForDate(date: Date): Promise<NutritionGoal | null> {
     return this.getGoalForDateInternal(date);
   }
@@ -146,9 +136,6 @@ export class NutritionGoalService {
     }
   }
 
-  /**
-   * Save a new snapshot of goals. Supersedes all current goals (sets effective_until = now on each).
-   */
   static async saveGoals(
     data: NutritionGoalInput,
     shouldDeleteCheckins = true
@@ -221,8 +208,6 @@ export class NutritionGoalService {
     });
 
     if (shouldDeleteCheckins) {
-      // Soft-delete check-ins that belonged to the superseded goals. Run outside the
-      // write block above to avoid nesting write transactions.
       for (const goalId of supersededGoalIds) {
         await NutritionCheckinService.deleteByGoalId(goalId, true);
       }
@@ -231,9 +216,6 @@ export class NutritionGoalService {
     return newGoal;
   }
 
-  /**
-   * Get history of goals (for retrospective). Most recent first.
-   */
   static async getHistory(limit?: number): Promise<NutritionGoal[]> {
     let query = database
       .get<NutritionGoal>('nutrition_goals')
@@ -245,17 +227,11 @@ export class NutritionGoalService {
     return await query.fetch();
   }
 
-  /**
-   * Get goals history with pagination support (similar to WorkoutService.getWorkoutHistory).
-   * Most recent first.
-   */
   static async getGoalsHistory(limit?: number, offset?: number): Promise<NutritionGoal[]> {
-    let query = database.get<NutritionGoal>('nutrition_goals').query(
-      Q.where('deleted_at', Q.eq(null)),
-      Q.sortBy('created_at', Q.desc) // Most recent first
-    );
+    let query = database
+      .get<NutritionGoal>('nutrition_goals')
+      .query(Q.where('deleted_at', Q.eq(null)), Q.sortBy('created_at', Q.desc));
 
-    // Apply pagination (same pattern as WorkoutService.getWorkoutHistory)
     if (limit) {
       if (offset !== undefined && offset !== null && offset > 0) {
         // Apply both skip and take together - skip must come before take
@@ -268,9 +244,6 @@ export class NutritionGoalService {
     return await query.fetch();
   }
 
-  /**
-   * Update nutrition goal
-   */
   static async updateGoal(
     id: string,
     updates: Partial<NutritionGoalInput>,
@@ -383,11 +356,6 @@ export class NutritionGoalService {
     return updatedGoal;
   }
 
-  /**
-   * Regenerate weekly check-ins for a specific goal.
-   * Deletes existing check-ins and generates new ones based on the goal's
-   * parameters and user metrics at the time the goal was created.
-   */
   static async regenerateCheckins(goalId: string): Promise<void> {
     const goal = await database.get<NutritionGoal>('nutrition_goals').find(goalId);
 
@@ -407,7 +375,6 @@ export class NutritionGoalService {
 
     await NutritionCheckinService.deleteByGoalId(goalId, true);
 
-    // Fetch metrics active at the time the goal was created
     const heightMetric = await database
       .get<UserMetric>('user_metrics')
       .query(
@@ -493,11 +460,6 @@ export class NutritionGoalService {
     }
   }
 
-  /**
-   * Insert a goal that started at a specific past (or present) date.
-   * Finds the goal that was active during startDate, splits its period at startDate,
-   * and creates the new goal with the correct effectiveUntil.
-   */
   static async addGoalAtDate(data: NutritionGoalInput, startDate: number): Promise<NutritionGoal> {
     NutritionTargetService.validateTargets(data);
     const normalizedTargetWeight = normalizeNutritionGoalTargetWeight(data.targetWeight);
@@ -510,19 +472,16 @@ export class NutritionGoalService {
     return await database.write(async () => {
       const now = Date.now();
 
-      // All non-deleted goals, oldest first
       const allGoals = await database
         .get<NutritionGoal>('nutrition_goals')
         .query(Q.where('deleted_at', Q.eq(null)), Q.sortBy('created_at', Q.asc))
         .fetch();
 
-      // Find the goal whose active period includes startDate
       const prevGoal = allGoals.find(
         (g) =>
           g.createdAt <= startDate && (g.effectiveUntil == null || g.effectiveUntil > startDate)
       );
 
-      // New goal inherits prevGoal's effectiveUntil
       const newEffectiveUntil = prevGoal?.effectiveUntil ?? null;
 
       const superseded = prevGoal
@@ -592,17 +551,11 @@ export class NutritionGoalService {
     });
   }
 
-  /**
-   * Delete nutrition goal (soft delete).
-   * If deleting the current goal (effectiveUntil == null), promotes the previous
-   * goal to current by clearing its effectiveUntil.
-   */
   static async deleteGoal(id: string): Promise<void> {
     await database.write(async (writer) => {
       const goal = await database.get<NutritionGoal>('nutrition_goals').find(id);
 
       if (goal.effectiveUntil == null) {
-        // This is the current goal — promote the previous one
         const previousGoals = await database
           .get<NutritionGoal>('nutrition_goals')
           .query(

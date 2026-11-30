@@ -18,25 +18,13 @@ import { NutritionHealthRepository } from '@/database/repositories/NutritionHeal
 import { HC_SENTINEL_FOOD_SOURCE } from './healthConnectConstants';
 
 export type OwnershipContext = {
-  /** Local logs (live or soft-deleted) whose id some health record names as its origin. */
   ownLogs: ReadonlyMap<string, NutritionLog>;
-  /** `external_id`s of soft-deleted logs: the user removed these, they must not come back. */
   tombstonedExternalIds: ReadonlySet<string>;
-  /** Originals superseded by Musclog's own corrected copy (see `utils/healthTakeover.ts`). */
   ignoredRecordIds: ReadonlySet<string>;
-  /** Local authority, including legacy non-sentinel logs and persisted takeovers. */
   ownedLogIds: ReadonlySet<string>;
-  /** Matching platform IDs of locally owned logs, even when origin metadata is absent. */
   ownedExternalIds: ReadonlySet<string>;
 };
 
-/**
- * - `adopt`: Musclog's own record and its local log is alive — keep the local data, just make
- *   sure the log points at this record.
- * - `orphan`: Musclog's own record but the local log was deleted — the health copy is stale.
- * - `tombstoned`: another app's record that the user already deleted here.
- * - `foreign`: another app's record — reconcile as usual.
- */
 export type HealthRecordDisposition = 'adopt' | 'orphan' | 'tombstoned' | 'foreign';
 
 export function classifyHealthRecord(
@@ -62,12 +50,6 @@ export function classifyHealthRecord(
     : 'foreign';
 }
 
-/**
- * Applies the local-authority rule to a record that is not a plain foreign import: Musclog's own
- * mirror (link it to its log when the link is missing) or a stale/deleted one. Returns its
- * disposition; anything but `foreign` means the pull must skip the record. Call inside the
- * writer, and delete the `orphan` records from the platform afterwards.
- */
 export async function reconcileOwnedRecord(
   externalId: string,
   originLogId: string | undefined,
@@ -76,8 +58,6 @@ export async function reconcileOwnedRecord(
   const disposition = classifyHealthRecord(externalId, originLogId, context);
   if (disposition === 'adopt') {
     const own = context.ownLogs.get(originLogId ?? '');
-    // A pull may have read an older mirror before a replacement finished.
-    // Adopt only a missing link; never overwrite a newer export’s stored id.
     if (own && !own.externalId) {
       await own.update((log) => {
         log.externalId = externalId;
@@ -88,11 +68,6 @@ export async function reconcileOwnedRecord(
   return disposition;
 }
 
-/**
- * The other app's record an exported log was imported from, if Musclog has not taken it over
- * yet or a takeover is still being retried. Such a record is never replaced or deleted.
- * `context` must come from `loadOwnershipContext([], [log.externalId], [log])`.
- */
 export function importedOriginalRecordId(
   log: Pick<NutritionLog, 'id' | 'externalId'>,
   context: OwnershipContext
@@ -101,7 +76,6 @@ export function importedOriginalRecordId(
     return undefined;
   }
 
-  // A failed first takeover is already owned, yet still points at the ignored original.
   return context.ignoredRecordIds.has(log.externalId) || !context.ownedLogIds.has(log.id)
     ? log.externalId
     : undefined;
@@ -134,8 +108,6 @@ export async function loadOwnershipContext(
   const ownedLogIds = new Set([...persisted.ownedLogIds, ...ownLogs.keys()]);
   for (const log of localLogs) {
     const food = foods.get(log.foodId);
-    // A non-sentinel food proves a legacy row is ours even before ownership was recorded.
-    // Missing food is not evidence of local ownership: imported rows must remain reconcilable.
     if (food && food.source !== HC_SENTINEL_FOOD_SOURCE) {
       ownedLogIds.add(log.id);
     }

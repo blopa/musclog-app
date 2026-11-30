@@ -67,7 +67,6 @@ export async function clearAllAppData(): Promise<void> {
   ]);
 
   if (supporter !== null) {
-    // Restore finds the purchase again if this write fails.
     await AsyncStorage.setItem(SUPPORTER_DEVICE_STATE, supporter).catch(() => undefined);
   }
 

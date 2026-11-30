@@ -1,13 +1,3 @@
-/**
- * The last turn of a coach reply's review round (highest thinking level). The system prompt and the
- * history are the chat's own, and the conversation already ends with the person's message and the
- * draft written for it as the model's own previous reply, so nothing is quoted here and there are
- * no markers for a small model to copy back into its answer.
- *
- * It is the one second pass no code judges, so it is a checklist, not an open "improve this": four
- * named checks, and a draft that passes all of them comes back UNCHANGED. An open review can make a
- * correct answer worse (longer, more hedged, a different voice), and nothing downstream would notice.
- */
 export const getChatReviewInstruction = (language: string): string =>
   [
     "Review round. Your previous reply above is a draft of the answer to the person's last message; it has not been sent.",
@@ -21,11 +11,6 @@ export const getChatReviewInstruction = (language: string): string =>
     'Write only the reply the person will read. Never mention that a draft, a review or a second pass exists.',
   ].join('\n');
 
-/**
- * Added to an extraction's own user message (a label, past workouts, a food log) when
- * independent readings of the same input disagreed (High and Tokenmaxxing thinking levels). The
- * readings are quoted as data, so whatever they say is checked, never followed.
- */
 export const getExtractionArbiterMessage = (readings: unknown[], disputed: string[]): string =>
   [
     'Independent readings of this same input disagree on some fields.',
@@ -41,11 +26,6 @@ export const getExtractionArbiterMessage = (readings: unknown[], disputed: strin
     ]),
   ].join('\n');
 
-/**
- * The last user turn of a plan's critique round (High and Tokenmaxxing thinking levels). The
- * original request and the answer under review are already in the conversation (the answer as the
- * model's own previous message), so this carries only what code found in it.
- */
 export const getPlanReviewInstruction = (findings: string[]): string =>
   [
     'Review round. Your previous message is an answer already written for the request above.',
@@ -56,11 +36,6 @@ export const getPlanReviewInstruction = (findings: string[]): string =>
     ...(findings.length > 0 ? findings.slice(0, 40).map((finding) => `- ${finding}`) : ['- none']),
   ].join('\n');
 
-/**
- * The last user turn of an insight's fact-check round (High and Tokenmaxxing thinking levels). The
- * system prompt, the request and the draft (the model's own previous message) are the ones it just
- * answered, so the data and the voice stay the same. On a later round the text may also be tightened.
- */
 export const getInsightFactCheckInstruction = (ungrounded: string[], tighten: boolean): string =>
   [
     'Fact-check round. Your previous message is a draft answer written for the request above from the data above.',

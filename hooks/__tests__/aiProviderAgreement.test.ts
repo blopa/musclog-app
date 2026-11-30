@@ -19,10 +19,6 @@ import { SettingsProvider } from '@/context/SettingsContext';
 import { useSettings } from '@/hooks/useSettings';
 import AiService from '@/services/AiService';
 
-// The probe in AiService and the three hand-written copies in SettingsContext must agree on which
-// provider answers. This drives the real context from a table of setting combinations and compares
-// its `aiProvider`, `isAiConfigured` and `isAiMealPhotoEnabled` with `AiService.getAiConfig()`.
-
 const mockStore: Record<string, unknown> = {};
 const mockNamed: Record<string, unknown> = {};
 const mockFlagValue = { on: false };
@@ -86,7 +82,6 @@ jest.mock('@/services/localModels/onDeviceStatusStore', () => {
 });
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 
-// The settings table the provider observes: one row per stored setting type.
 type FakeSetting = { id: string; type: string; updatedAt: number; value: string };
 const mockRows: { current: FakeSetting[] } = { current: [] };
 const mockQuery = {

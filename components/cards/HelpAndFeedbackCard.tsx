@@ -19,11 +19,6 @@ import {
 
 import { SettingsCard } from './SettingsCard';
 
-/**
- * One place to report a bug, ask for a feature, join the community or email support. Every route
- * is a link the user's own browser or mail app opens with the version, platform and language
- * pre-filled — nothing is sent from here, and nothing about the person is included.
- */
 export function HelpAndFeedbackCard() {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
@@ -56,8 +51,6 @@ export function HelpAndFeedbackCard() {
     onPress,
   });
 
-  // The one way in to the supporter screen. It stays while buying is off (iOS before its release,
-  // or the kill switch), because Restore and the badge settings live there.
   const supporterHint = () => {
     if (isSupporter) {
       return t('supporter.row.thanksSubtitle');
@@ -82,7 +75,6 @@ export function HelpAndFeedbackCard() {
       t('settings.helpAndFeedback.githubHint'),
       () => open(buildIssueUrl('feature', environment()))
     ),
-    // No community server yet: the item simply does not exist until there is an invite.
     ...(discordUrl
       ? [
           item(
@@ -93,8 +85,6 @@ export function HelpAndFeedbackCard() {
           ),
         ]
       : []),
-    // The iOS build is TestFlight-only, so there is no public listing to rate yet. A button opens
-    // the store page (Google's guidance); only the idle-moment prompt uses `requestReview()`.
     ...(Platform.OS === 'ios'
       ? []
       : [
@@ -108,7 +98,6 @@ export function HelpAndFeedbackCard() {
     item(Mail, t('settings.helpAndFeedback.email'), t('settings.helpAndFeedback.emailHint'), () =>
       open(buildSupportMailto(environment()))
     ),
-    // Last, so it is found by someone looking and never pushed at anyone.
     ...(isSupporterStoreAvailable()
       ? [item(Heart, t('supporter.row.title'), supporterHint(), () => setIsSupporterVisible(true))]
       : []),
@@ -128,7 +117,6 @@ export function HelpAndFeedbackCard() {
         title={t('settings.helpAndFeedback.title')}
         items={items}
       />
-      {/* The menu closes before this opens, so the two are never up together. */}
       {/* eslint-disable-next-line local/no-sibling-modals */}
       <SupporterModal visible={isSupporterVisible} onClose={() => setIsSupporterVisible(false)} />
     </>

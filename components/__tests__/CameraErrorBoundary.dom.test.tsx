@@ -32,7 +32,6 @@ function FlakyCamera() {
   return <span>camera preview</span>;
 }
 
-/** Throws from a session callback the way CameraView rethrows `onError` during render. */
 function SessionErrorCamera() {
   const [error, setError] = useState<Error | null>(null);
 
@@ -61,7 +60,6 @@ describe('CameraErrorBoundary', () => {
 
   beforeEach(() => {
     shouldThrow = true;
-    // React logs every caught render error; the test asserts on the outcome instead.
     consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined);
   });
 

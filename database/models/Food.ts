@@ -5,19 +5,16 @@ import { FoodFoodPortion, MealFood, NutritionLog } from './index';
 
 // TODO: import data from https://www.eurofir.org/food-information/food-composition-databases/
 export interface MicrosData {
-  // Basic micronutrients
   sugar?: number;
   alcohol?: number;
   monoFat?: number;
   polyFat?: number;
 
-  // Fats
   monounsaturatedFat?: number;
   saturatedFat?: number;
   transFat?: number;
   unsaturatedFat?: number;
 
-  // Vitamins
   zinc?: number;
   vitaminK?: number;
   vitaminC?: number;
@@ -80,7 +77,6 @@ export default class Food extends Model {
   @field('description') description?: string;
   @field('external_id') externalId?: string;
 
-  // Macros per standard serving (usually 100g or 1 serving)
   @field('calories') declare calories: number;
   @field('protein') declare protein: number;
   @field('carbs') declare carbs: number;
@@ -90,24 +86,20 @@ export default class Food extends Model {
   @field('ecoscore') ecoscore?: string;
   @field('nova_group') novaGroup?: number;
 
-  // Extended data stored as JSON
   @json('micros_json', (data: any): MicrosData => {
     if (typeof data === 'object' && data !== null) {
       return {
-        // Basic micronutrients
         sugar: typeof data.sugar === 'number' ? data.sugar : undefined,
         alcohol: typeof data.alcohol === 'number' ? data.alcohol : undefined,
         monoFat: typeof data.monoFat === 'number' ? data.monoFat : undefined,
         polyFat: typeof data.polyFat === 'number' ? data.polyFat : undefined,
 
-        // Fats
         monounsaturatedFat:
           typeof data.monounsaturatedFat === 'number' ? data.monounsaturatedFat : undefined,
         saturatedFat: typeof data.saturatedFat === 'number' ? data.saturatedFat : undefined,
         transFat: typeof data.transFat === 'number' ? data.transFat : undefined,
         unsaturatedFat: typeof data.unsaturatedFat === 'number' ? data.unsaturatedFat : undefined,
 
-        // Vitamins
         zinc: typeof data.zinc === 'number' ? data.zinc : undefined,
         vitaminK: typeof data.vitaminK === 'number' ? data.vitaminK : undefined,
         vitaminC: typeof data.vitaminC === 'number' ? data.vitaminC : undefined,
@@ -164,8 +156,8 @@ export default class Food extends Model {
   labels?: FoodLabels;
 
   @field('is_favorite') declare isFavorite: boolean;
-  @field('source') source?: string; // 'user', 'usda', 'ai', 'openfood', 'foundation'
-  @field('image_url') imageUrl?: string; // URL to product image
+  @field('source') source?: string;
+  @field('image_url') imageUrl?: string;
   @field('nutrition_basis') nutritionBasis?: FoodNutritionBasis;
 
   @field('created_at') declare createdAt: number;
@@ -200,10 +192,6 @@ export default class Food extends Model {
     });
   }
 
-  // Helper methods for nutritional calculations
-  /**
-   * Get the default portion for this food
-   */
   async getDefaultPortionAsync() {
     try {
       const ffp = await this.foodPortions.fetch();
@@ -218,9 +206,6 @@ export default class Food extends Model {
     return null;
   }
 
-  /**
-   * Get all portions for this food
-   */
   async getPortionsAsync() {
     try {
       const ffp = await this.foodPortions.fetch();
@@ -234,9 +219,6 @@ export default class Food extends Model {
     }
   }
 
-  /**
-   * Get the base gram weight for this food's default portion
-   */
   async getBaseGramWeight(): Promise<number> {
     const portion = await this.getDefaultPortionAsync();
     return portion?.gramWeight ?? 100;
@@ -247,8 +229,6 @@ export default class Food extends Model {
   }
 
   getCaloriesPer100g(): number {
-    // Macros are stored as-is; we assume they refer to a standard 100g serving
-    // New code should use portion-based calculations instead
     return this.calories;
   }
 
@@ -268,10 +248,6 @@ export default class Food extends Model {
     return this.fat;
   }
 
-  /**
-   * Get nutrients for a given amount in grams
-   * @param amountInGrams - Amount in grams to calculate nutrients for
-   */
   getNutrientsForAmount(amountInGrams: number): {
     calories: number;
     protein: number;
@@ -280,7 +256,6 @@ export default class Food extends Model {
     fiber: number;
     micros?: MicrosData;
   } {
-    // All macros are stored per 100g by convention
     const gramMultiplier = amountInGrams / 100;
 
     return {

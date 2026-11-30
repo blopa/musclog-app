@@ -44,24 +44,13 @@ async function loadLegacyTables(source: SQLiteDatabase, plans: LegacyV1TablePlan
   });
 }
 
-/**
- * Restore a Musclog 1.x JSON backup: a full replace, like `restoreDatabase`.
- *
- * The rows go into an in-memory SQLite database (never a file, so nothing can land next
- * to `musclog.db`) and `MigrationService` converts them exactly as it converts the 1.x
- * database an app upgrade leaves behind. The database is then reset and seeded the way a
- * fresh install is, with that migration in place of the device's own.
- */
 export async function restoreLegacyV1Database(dump: LegacyV1Dump): Promise<void> {
   const source = await openDatabaseAsync(':memory:');
 
   try {
-    // Build the source before anything is wiped: a file that cannot be loaded fails here.
     await loadLegacyTables(source, planLegacyV1Tables(dump));
     const migrationService = new MigrationService({ database: source, valuesEncrypted: false });
 
-    // A 1.x backup carries no 2.0 settings, so keep the device's units and language rather
-    // than letting the seeder fall back to locale defaults.
     const units = await SettingsService.getUnits();
     const language = await SettingsService.getLanguage();
 

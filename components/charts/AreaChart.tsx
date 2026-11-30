@@ -13,61 +13,39 @@ import {
   AREA_TOOLTIP_WIDTH as TOOLTIP_WIDTH,
 } from './chartConstants';
 
-/** Map chart points to victory-native PointsArray (includes xValue, yValue) */
 function toPointsArray(
   pts: { x: number; y: number }[]
 ): { x: number; y: number; xValue: number; yValue: number }[] {
   return pts.map((p) => ({ x: p.x, y: p.y, xValue: p.x, yValue: p.y }));
 }
 
-/** One data point: x plus one value per series key (e.g. protein, fats, carbs) */
 export type AreaChartDatum = { x: number; [key: string]: number };
 
-/** Config for each series: key in data, label in legend, color, optional legend value (e.g. "42%") */
 export type AreaChartSeriesConfig = {
   key: string;
   label: string;
   color: string;
-  /** Optional value shown in legend (e.g. "42%") */
   value?: string;
 };
 
 export type AreaChartProps = {
-  /** Chart title */
   title?: string;
-  /** Chart subtitle */
   subtitle?: string;
-  /** Data points; each has x and one numeric value per series key */
   data: AreaChartDatum[];
-  /** Series definitions (order = draw order bottom to top) */
   series: AreaChartSeriesConfig[];
-  /** Height of the chart in pixels (default: 256) */
   height?: number;
-  /** X domain [min, max] (default: from data) */
   xDomain?: [number, number];
-  /** Y domain [min, max] (default: [0, 100]) */
   yDomain?: [number, number];
-  /** X-axis labels below the chart */
   xAxisLabels?: XAxisLabel[];
-  /** Y-axis labels on the left */
   yAxisLabels?: { label: string; yDomainValue: number }[];
-  /** Peak marker: which series and which point index; optional label (e.g. "Peak") */
   peak?: { seriesKey: string; pointIndex: number; label?: string };
-  /** Whether to show grid lines (default: true) */
   showGridLines?: boolean;
-  /** Grid line color (default: theme border) */
   gridLineColor?: string;
-  /** Area fill opacity 0–1 (default: 0.35) */
   areaOpacity?: number;
-  /** Custom margin top (default: 16) */
   marginTop?: number;
-  /** Custom margin bottom for X labels (default: 16) */
   marginBottom?: number;
-  /** Custom className */
   className?: string;
-  /** Enable touch interaction to show a tooltip on press (default: true) */
   interactive?: boolean;
-  /** Format the tooltip label for a given data point (default: shows rounded y values) */
   tooltipFormatter?: (point: AreaChartDatum) => string;
 };
 
@@ -139,7 +117,6 @@ export function AreaChart({
   const xDomainFinal: [number, number] = xDomain ?? [data[0].x, data[data.length - 1].x];
   const lineColorResolved = gridLineColor ?? theme.colors.border.light;
 
-  /** Hex color with alpha for area fill */
   const withAlpha = (hex: string, alpha: number): string => {
     const r = parseInt(hex.slice(1, 3), 16);
     const g = parseInt(hex.slice(3, 5), 16);
@@ -200,7 +177,6 @@ export function AreaChart({
       ) : null}
 
       <View style={{ height, position: 'relative' }}>
-        {/* Y-axis labels */}
         {yAxisLabels != null && yAxisLabels.length > 0 ? (
           <View
             style={{
@@ -228,7 +204,6 @@ export function AreaChart({
           </View>
         ) : null}
 
-        {/* Chart area: symmetric horizontal padding */}
         <View
           style={{
             position: 'absolute',
@@ -342,7 +317,6 @@ export function AreaChart({
           </View>
         ) : null}
 
-        {/* Peak label tooltip - position from chart width (updated in onLayout) */}
         {peak != null && peak.label != null && peakDataX != null && chartWidth > 0 ? (
           <View
             pointerEvents="none"
@@ -381,7 +355,6 @@ export function AreaChart({
         ) : null}
       </View>
 
-      {/* X-axis labels */}
       {xAxisLabels != null && xAxisLabels.length > 0 ? (
         <View
           style={{
@@ -421,7 +394,6 @@ export function AreaChart({
         </View>
       ) : null}
 
-      {/* Legend */}
       {series.length > 0 ? (
         <View
           className="flex-row justify-around border-t border-border-default"

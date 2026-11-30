@@ -15,7 +15,6 @@ import { SUPPORT_EMAIL, SUPPORT_MAILTO_URL } from '@/constants/misc';
 
 export default function Terms() {
   const { t } = useTranslation(undefined, { keyPrefix: 'website.terms' });
-  // The operator line is shared by the privacy, terms and contact pages, so it lives under contact.
   const { t: tWebsite } = useTranslation(undefined, { keyPrefix: 'website.contact' });
 
   const highlights = [
@@ -47,7 +46,6 @@ export default function Terms() {
     { term: t('sections.definitions.you.term'), def: t('sections.definitions.you.def') },
   ];
 
-  // A list in the locale file: every language carries the same clauses, in the same order.
   const aiOutputItems = t('sections.aiOutput.items', { returnObjects: true }) as string[];
 
   const sections = [
@@ -235,7 +233,6 @@ export default function Terms() {
     <>
       <main className="relative overflow-hidden pb-20 pt-24">
         <div className="container relative z-10 mx-auto max-w-5xl px-4">
-          {/* Title */}
           <div className="mb-10 text-center">
             <h1 className="mb-3 text-4xl font-bold text-text-primary md:text-5xl">
               {t('titleStart')} <span style={{ color: BRAND_GREEN_BRIGHT }}>{t('conditions')}</span>
@@ -245,7 +242,6 @@ export default function Terms() {
             </p>
           </div>
 
-          {/* Highlight cards */}
           <div className="mb-12 grid grid-cols-1 gap-4 sm:grid-cols-3">
             {highlights.map(({ icon: Icon, title, description }) => (
               <div
@@ -275,12 +271,10 @@ export default function Terms() {
             ))}
           </div>
 
-          {/* Intro */}
           <p className="mb-10 leading-relaxed" style={{ color: BODY_TEXT_SOFT }}>
             {t('intro')}
           </p>
 
-          {/* Sections */}
           <div className="space-y-10">
             {sections.map((section) => (
               <section key={section.title}>
@@ -292,7 +286,6 @@ export default function Terms() {
             ))}
           </div>
 
-          {/* Contact callout */}
           <div
             className="mt-14 rounded-control border p-6"
             style={{

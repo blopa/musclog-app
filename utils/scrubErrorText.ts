@@ -1,9 +1,3 @@
-// What an error message may carry into a crash report. Pure.
-//
-// A message is written by whichever library failed, and some quote the value they choked on: a food
-// name, a chat line, a request. This takes out what could be the person's, and keeps what a
-// developer needs: the wording and the identifiers.
-
 export const MAX_ERROR_TEXT_CHARS = 300;
 
 const SECRET_PATTERNS = [
@@ -13,7 +7,6 @@ const SECRET_PATTERNS = [
 ];
 const EMAIL = /[^\s@"'<>]+@[^\s@"'<>]+\.[A-Za-z]{2,}/g;
 const URL_QUERY = /(\bhttps?:\/\/[^\s?#"']+)[?#][^\s"']*/g;
-/** A quoted value that is not a plain identifier (it has a space, or is very long) is free text. */
 const QUOTED = /(["'`])((?:(?!\1)[^\\\n]|\\.)*)\1/g;
 const IDENTIFIER = /^[\w$.[\]()/-]{0,40}$/;
 const OBJECT_BODY = /\{[^{}]*\}/g;

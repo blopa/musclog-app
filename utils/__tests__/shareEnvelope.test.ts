@@ -103,10 +103,6 @@ describe('parseShareEnvelope', () => {
     expect(parseShareEnvelope(JSON.stringify(share))).toEqual(share);
   });
 
-  // v2.11.0's builder wrote WatermelonDB's `null` straight into the summary for every optional
-  // measurement the meal did not set — which is most meals — and the receiver rejected the lot.
-  // Reading null as absent is what lets a phone on this build receive from a phone still on that
-  // one; stripping it is what keeps the returned envelope matching its `?: number` typing.
   it('reads an explicit null as an absent optional field', () => {
     const share = mealShare();
     const withNulls = {
@@ -133,9 +129,6 @@ describe('parseShareEnvelope', () => {
     expect(parseShareEnvelope(JSON.stringify(share))).toEqual(share);
   });
 
-  // Same treatment as the meal summary's optional measurements: WatermelonDB hands a builder
-  // `null` for an unset optional column, and an explicit null must read as "not set" rather than
-  // failing the whole receive.
   it('reads an explicit null as an absent optional food field', () => {
     const share = foodShare();
     const withNulls = {
@@ -205,8 +198,6 @@ describe('parseShareEnvelope', () => {
   });
 
   it('rejects a day share that claims a root nobody will read', () => {
-    // Both directions are enforced: a rooted kind must name its root, a rootless one must not
-    // smuggle one past a parser that would ignore it.
     const rooted = { ...dayShare(), rootId: 'log-1', rootTable: 'nutrition_logs' };
     expectCode(() => parseShareEnvelope(JSON.stringify(rooted)), 'malformed');
   });
@@ -279,8 +270,6 @@ describe('share registry', () => {
         }
       }
 
-      // A rootless kind (a day of eating) carries no root row at all; a rooted one must ship the
-      // table its envelope points into.
       if (spec.rootTable !== null) {
         expect(spec.tables.includes(spec.rootTable)).toBe(true);
       }
@@ -291,8 +280,6 @@ describe('share registry', () => {
       ]) {
         expect(spec.tables.includes(table)).toBe(true);
       }
-      // The drop parent must name a real foreign key of its own table — it used to be inferred
-      // from property order, so a reordered spec silently changed which parent was consulted.
       for (const [table, parentColumn] of Object.entries(spec.dropWhenParentReused)) {
         expect(Object.keys(spec.foreignKeys[table] ?? {})).toContain(parentColumn);
       }

@@ -30,7 +30,6 @@ const v27Steps = (
 function lokiWithPreV27Exercises() {
   const loki = new Loki('test.db', { env: 'NA' });
   const exercises = loki.addCollection('exercises', { unique: ['id'], disableMeta: true });
-  // Rows written before v27: the column does not exist on them at all.
   exercises.insert({ id: 'user-1', name: 'My Press', _status: 'synced', _changed: '' });
   exercises.insert({ id: 'catalogue-1', name: 'Squat', _status: 'synced', _changed: '' });
   return loki;
@@ -74,7 +73,6 @@ describe('exercises.search_text on web (LokiJS)', () => {
     const loki = lokiWithPreV27Exercises();
     runV27OnLoki(loki);
 
-    // What the catalogue sync (or a previous backfill run) leaves behind.
     const exercises = loki.getCollection('exercises');
     exercises.update({ ...exercises.findOne({ id: 'catalogue-1' }), search_text: 'squat' });
 

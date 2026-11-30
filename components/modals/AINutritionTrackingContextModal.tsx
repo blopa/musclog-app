@@ -100,7 +100,6 @@ export function AINutritionTrackingContextModal({
 
         <AiOutputNotice kind="estimate" />
 
-        {/* Action Buttons */}
         <View className="flex-row flex-wrap gap-3">
           <Pressable
             onPress={handleCancel}

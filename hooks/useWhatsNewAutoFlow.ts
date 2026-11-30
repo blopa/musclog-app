@@ -10,11 +10,9 @@ import { loadWhatsNewContext } from '@/utils/whatsNew/context';
 import { selectWhatsNewFlow, type WhatsNewFlow } from '@/utils/whatsNew/flow';
 import { getWhatsNewSeenThrough, markWhatsNewSeenThrough } from '@/utils/whatsNew/storage';
 
-// A cached evaluation survives home blur/remount without consuming an unfinished tour.
 let evaluation: Promise<WhatsNewFlow | null> | undefined;
 let handled = false;
 
-/** Debug tools only: re-arm the once-per-session gate after editing the stored version. */
 export function resetWhatsNewAutoFlowSession() {
   evaluation = undefined;
   handled = false;
@@ -23,7 +21,7 @@ export function resetWhatsNewAutoFlowSession() {
 async function evaluate(): Promise<WhatsNewFlow | null> {
   await waitForDbReady();
   if (!(await isOnboardingCompleted())) {
-    evaluation = undefined; // Fresh onboarding may complete later in this JS session.
+    evaluation = undefined;
     return null;
   }
 
@@ -81,7 +79,6 @@ export function useWhatsNewAutoFlow({ suppressed = false }: { suppressed?: boole
   }, [focused, suppressed]);
 
   const dismiss = useCallback(async () => {
-    // Failure leaves the tour open, so the user can retry and a route never races storage.
     await markWhatsNewSeenThrough(getAppVersion());
     handled = true;
     setFlow(null);

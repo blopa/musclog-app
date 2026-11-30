@@ -44,8 +44,6 @@ export default function BlogPostPage() {
   const href = useWebsiteHref();
   const canonicalPath = blogPostPath(post.slug);
   const category = t(`categories.${post.category}`);
-  // The site chrome is translated, the posts themselves are not — so every non-English reader gets
-  // told that up front, in their own language, instead of hitting a wall of English mid-scroll.
   const isEnglish = locale.toLowerCase().startsWith('en');
 
   return (

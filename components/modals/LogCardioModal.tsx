@@ -31,18 +31,12 @@ import { TimePickerModal } from './TimePickerModal';
 type LogCardioModalProps = {
   visible: boolean;
   onClose: () => void;
-  /** Called after the log is saved, so the host can refresh whatever lists workouts. */
   onLogged?: () => void;
-  /** Starting values for a log a voice command already understood. Omitted: the defaults. */
   initial?: LogCardioInitial;
 };
 
-/**
- * Starting values for the form. Unsaid values are zero, so Save refuses until they are filled.
- */
 export type LogCardioInitial = {
   activity: CardioActivity;
-  /** Null: not said, the field starts at zero. */
   distanceM: number | null;
   durationS: number | null;
   endedAt: Date;
@@ -54,13 +48,6 @@ const DISTANCE_STEP = 0.5;
 const MINUTE_STEP = 5;
 const MAX_WATCH_CALORIES = 20000;
 
-/**
- * Logs a finished walk or run in a few taps: no session, no sets. The form holds display values
- * (km or mi); `buildCardioDraft` turns them into the metres and seconds the service stores, and the
- * pace and calorie preview are computed from that same draft, so what the user sees is what is saved.
- *
- * The host mounts this only while it is open, so each open starts from the defaults or from `initial`.
- */
 export function LogCardioModal({ visible, onClose, onLogged, initial }: LogCardioModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -69,7 +56,6 @@ export function LogCardioModal({ visible, onClose, onLogged, initial }: LogCardi
   const { formatEnergyWithUnit } = useEnergyUnit();
   const { showSnackbar } = useSnackbar();
 
-  // Lazy initialisers: render must be pure, so "now" and the split are read once, not per render.
   const [activity, setActivity] = useState<CardioActivity>(() =>
     initial ? initial.activity : 'run'
   );
@@ -111,9 +97,7 @@ export function LogCardioModal({ visible, onClose, onLogged, initial }: LogCardi
           setBodyMassKg(kg);
         }
       })
-      .catch(() => {
-        // Without a weight the estimate is simply unavailable; the log can still be saved.
-      });
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
@@ -178,7 +162,6 @@ export function LogCardioModal({ visible, onClose, onLogged, initial }: LogCardi
 
   const unitLabel = getDistanceUnitLabel(units);
 
-  // Both manually entered and voice-prefilled drafts need a distance and duration before saving.
   const footer = (
     <Button
       label={t('cardio.save')}

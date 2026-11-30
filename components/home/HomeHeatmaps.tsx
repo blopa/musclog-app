@@ -19,16 +19,10 @@ import {
   WORKOUT_HEATMAP_MAX_VALUE,
 } from '@/utils/activityHeatmapData';
 
-/** Weeks drawn by the full-width card, which fits 18 on a phone without scrolling. */
 export const HOME_HEATMAP_FULL_WEEKS = 18;
 
-/**
- * Days drawn by the two compact forms: each row of the strip, and each half-width card of the
- * side-by-side layout, which wraps them into `HOME_HEATMAP_DAY_GRID_COLUMNS` squares per row.
- */
 export const HOME_HEATMAP_STRIP_DAYS = 30;
 export const HOME_HEATMAP_DAY_GRID_COLUMNS = 10;
-/** Weeks a query reaches back to cover `HOME_HEATMAP_STRIP_DAYS`, plus the hook's spare week. */
 const STRIP_QUERY_WEEKS = Math.ceil(HOME_HEATMAP_STRIP_DAYS / 7);
 
 const MAX_VALUE: Record<ActivityHeatmapSource, number> = {
@@ -38,7 +32,6 @@ const MAX_VALUE: Record<ActivityHeatmapSource, number> = {
 
 const SOURCE_ICON = { workouts: Dumbbell, nutrition: Utensils } as const;
 
-/** What a day's number counts, per source. Whole keys, so the translation checker can see them. */
 function useDescribeValue(source: ActivityHeatmapSource) {
   const { t } = useTranslation();
 
@@ -93,7 +86,6 @@ function HomeHeatmapCard({ source, today }: HomeHeatmapCardProps) {
   );
 }
 
-/** One half of the side-by-side layout: the title over the last 30 days, three short rows. */
 function HomeHeatmapDayGridCard({ source, today }: HomeHeatmapCardProps) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -125,10 +117,6 @@ type HomeHeatmapStripCardProps = {
   today: Date;
 };
 
-/**
- * One card for every selected heatmap, a thin row each. A source that is not selected is passed
- * `enabled: false`, so it costs no query.
- */
 function HomeHeatmapStripCard({ sources, today }: HomeHeatmapStripCardProps) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -177,19 +165,9 @@ function HomeHeatmapStripCard({ sources, today }: HomeHeatmapStripCardProps) {
 }
 
 type HomeHeatmapsProps = {
-  /** The day the grids end on; the screen already tracks it across midnight. */
   today: Date;
 };
 
-/**
- * The home screen's activity heatmaps, as the user configured them (`homeHeatmaps`,
- * `homeHeatmapLayout`). Self-gating: with the setting off it renders nothing and subscribes to
- * nothing, so the home screen pays for these only when they are shown.
- *
- * Two heatmaps are either stacked at full width or share one row as two small cards (the last 30 days, title only). The
- * `compact` layout instead puts every selected heatmap in ONE short card, a thin 30-day row each. A single
- * heatmap is always full width: half a row with nothing beside it would only waste the space.
- */
 export function HomeHeatmaps({ today }: HomeHeatmapsProps) {
   const { homeHeatmaps, homeHeatmapLayout } = useSettings();
 

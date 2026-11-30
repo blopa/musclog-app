@@ -17,13 +17,11 @@ jest.mock('@/constants/platform', () => ({
 
 const START = new Date('2026-03-14T10:00:00.000Z').getTime();
 
-/** Wall clock driven independently of the timer queue, so a tick can be fired without time passing. */
 let now = START;
 const setNow = (value: number) => {
   now = value;
 };
 
-/** Fire the 1s interval `count` times without advancing `Date.now()` itself. */
 const tick = (count = 1) => {
   act(() => {
     for (let i = 0; i < count; i += 1) {
@@ -36,7 +34,6 @@ describe('useSessionTotalTime', () => {
   beforeEach(() => {
     mockStaticExport = false;
     now = START;
-    // `Date` stays real so the tests, not the timer queue, decide what time it is.
     jest.useFakeTimers({ doNotFake: ['Date'] });
     jest.spyOn(Date, 'now').mockImplementation(() => now);
   });
@@ -48,8 +45,7 @@ describe('useSessionTotalTime', () => {
 
   describe('anchored to a startTime (resuming a workout)', () => {
     it('reports the already-elapsed time immediately, without waiting a tick', () => {
-      // Reopening a session mid-workout must not flash 00:00:00 for a second.
-      setNow(START + 3_725_000); // 1h 2m 5s
+      setNow(START + 3_725_000);
 
       const { result } = renderHook(() => useSessionTotalTime({ startTime: START }));
 
@@ -96,8 +92,6 @@ describe('useSessionTotalTime', () => {
     });
 
     it('keeps the same object identity when the elapsed second has not changed', () => {
-      // The state setter bails out on an unchanged tick so consumers do not re-render
-      // when the displayed h:m:s is identical.
       const { result } = renderHook(() => useSessionTotalTime({ startTime: START }));
       const first = result.current;
 
@@ -161,7 +155,6 @@ describe('useSessionTotalTime', () => {
       tick();
       expect(result.current).toEqual({ hours: 0, minutes: 0, seconds: 1 });
 
-      // The clock jumping forward must not affect the increment-based fallback.
       setNow(START + 500_000);
       tick(2);
       expect(result.current).toEqual({ hours: 0, minutes: 0, seconds: 3 });

@@ -28,12 +28,6 @@ async function artworkFileUri(): Promise<string> {
   return cached.localUri ? absoluteFileUri(cached.localUri) : '';
 }
 
-/**
- * Copies the Smart Camera widget's artwork into the folder the widgets can read, and answers its
- * URI, or `''` when there is none (a snapshot never carries a null). It is replaced once per launch
- * rather than only when missing, so a changed artwork reaches installs that already hold the old
- * file (a 1024px copy once broke the iOS tile for good).
- */
 export async function copyCameraArtwork(directory: string): Promise<string> {
   const source = await artworkFileUri();
   const destination = new File(directory, 'smart-camera.png');
@@ -42,7 +36,6 @@ export async function copyCameraArtwork(directory: string): Promise<string> {
       destination.delete();
     }
 
-    // Awaited: a copy that fails must reach the caller, never end as an unhandled rejection.
     await new File(source).copy(destination);
   }
 

@@ -1,5 +1,3 @@
-/** THIS FILE IS DEPRECATED AND FOR DEBUGGING USE ONLY **/
-
 import mlMax from 'ml-array-max';
 import mlMin from 'ml-array-min';
 import { PCA } from 'ml-pca';
@@ -26,29 +24,6 @@ export interface RepAnalysisSummary {
   durationMs: number;
 }
 
-// Rep counting uses the dominant angle axis (x or y, selected by signal range).
-// The signal is smoothed with EMA, then turning points with a minimum-delta
-// filter detect direction reversals. Each rep is scored when three consecutive
-// turning points form a full excursion.
-//
-// Two types of outlier turning points are removed:
-//
-//   Leading: if the first TP is in the opposite direction from the TP median
-//   (e.g. rack exercises where the unracking spike is directionally opposite
-//   to the actual working range), those leading TPs are trimmed.
-//
-//   Trailing: only when the median half-amplitude (medH) is representative of
-//   the exercise amplitude (signalRange / (2 × medH) < 2), an Otsu threshold
-//   on consecutive half-amplitudes trims the trailing TP when Otsu detects a
-//   bimodal distribution (outlier re-rack amplitude vs regular exercise range).
-//
-// TODO: there's a lot of magic here and stuff based specifically for my weight lifting style, like REP_ACCEL_Z_DOUBLET_GAP_MS
-// consider in the future to train a small model based on data from different lifters
-//
-// When trimming occurs the rep height threshold adapts to 2 × medH × 0.45.
-// For cable/stack machines where x/y barely move, we fall back to accel.z peaks.
-// A peak-cluster cross-check corrects the rare case where a re-rack or stutter
-// TP creates exactly one spurious extra triplet.
 const REP_ANGLE_SMOOTH_ALPHA = 0.15;
 const REP_TURNING_POINT_MIN_DELTA_FRACTION = 0.15;
 const REP_HEIGHT_THRESHOLD_FRACTION = 0.45;
@@ -60,16 +35,12 @@ const REP_ACCEL_Z_SMOOTH_ALPHA = 0.15;
 const REP_ACCEL_Z_PEAK_THRESHOLD_FRACTION = 0.3;
 const REP_ACCEL_Z_LOOSE_PEAK_THRESHOLD_FRACTION = 0.2;
 const REP_ACCEL_Z_MIN_PEAK_GAP_MS = 100;
-// Peaks within this gap in the loose pass are doublets (noise bounce), not reps.
 const REP_ACCEL_Z_DOUBLET_GAP_MS = 500;
-// When signalRange / (2 × medH) is below this value, medH is considered a
-// reliable proxy for the exercise half-amplitude, enabling IQR trailing trim.
 const REP_MEDH_REPRESENTATIVE_RATIO = 2;
 
 const RECONCILE_MIN_PEAK_GAP_MS = 300;
 const RECONCILE_MAX_SEEK_ITERATIONS = 30;
 
-// Original floor-based median (upper median for even-length arrays)
 function floorMedian(values: number[]): number {
   if (values.length === 0) {
     return 0;
@@ -92,8 +63,6 @@ function smoothEma(values: number[], alpha: number): number[] {
   return smoothed;
 }
 
-// OLS linear detrend: fits the best-fit line through all points (minimises
-// sum of squared residuals) rather than connecting only the two endpoints.
 function detrendLinear(values: number[]): number[] {
   if (values.length < 2) {
     return values.slice();
@@ -144,14 +113,11 @@ function collectPeakClusterCandidate(
   }
 
   const step = Math.floor(REP_PEAK_CLUSTER_SG_WINDOW / 2);
-  // SG uses a symmetric centered window, so peaks are neither shifted in time
-  // nor attenuated in amplitude — unlike causal EMA smoothing.
   const smoothed = savitzkyGolay(values, 1, {
     windowSize: REP_PEAK_CLUSTER_SG_WINDOW,
     polynomial: REP_PEAK_CLUSTER_SG_POLYNOMIAL,
     derivative: 0,
   });
-  // SG output is shorter by `step` samples on each end; align timestamps.
   const trimmedTimestamps = timestamps.slice(step, timestamps.length - step);
 
   const centered = detrendLinear(smoothed);
@@ -238,7 +204,6 @@ function filterCloseTurningPoints(tps: [number, number][], minGapMs: number): [n
     const [curTs, curVal] = tps[i];
 
     if (curTs - prevTs < minGapMs) {
-      // Keep the more extreme (larger absolute) value
       if (Math.abs(curVal) > Math.abs(prevVal)) {
         filtered[filtered.length - 1] = tps[i];
       }
@@ -250,15 +215,6 @@ function filterCloseTurningPoints(tps: [number, number][], minGapMs: number): [n
   return filtered;
 }
 
-// Removes boundary turning points that don't belong to the exercise cluster.
-//
-// Leading trim: strips TPs that are in the opposite direction from the
-// exercise median (e.g. setup spike from unracking a barbell). Purely
-// data-driven — no timing heuristics.
-//
-// Trailing trim: only when medH is representative (ratio < threshold) and
-// Otsu detects a bimodal distribution in the half-amplitudes (regular exercise
-// range vs outlier re-rack amplitude), strips the trailing TP.
 function trimBoundaryTurningPoints(
   tps: [number, number][],
   tpMedian: number,
@@ -269,7 +225,6 @@ function trimBoundaryTurningPoints(
     return tps;
   }
 
-  // Leading trim: direction-based
   let start = 0;
   const firstOppositeToMedian = (tps[0][1] > 0 && tpMedian < 0) || (tps[0][1] < 0 && tpMedian > 0);
 
@@ -284,7 +239,6 @@ function trimBoundaryTurningPoints(
 
   let end = tps.length;
 
-  // Trailing trim: IQR-based, only when medH is a reliable half-amplitude proxy
   const ratio = medH > 0 ? signalRange / (2 * medH) : Infinity;
   if (ratio < REP_MEDH_REPRESENTATIVE_RATIO) {
     const halfAmps: number[] = [];
@@ -293,9 +247,6 @@ function trimBoundaryTurningPoints(
     }
 
     if (halfAmps.length > 0) {
-      // Otsu finds the optimal threshold between regular-rep half-amplitudes
-      // and the outlier re-rack amplitude. Skip trim when the distribution is
-      // unimodal (Otsu returns ≤ median, meaning no clear outlier class exists).
       const fence = otsuThreshold(halfAmps);
 
       if (fence > floorMedian(halfAmps)) {
@@ -310,11 +261,6 @@ function trimBoundaryTurningPoints(
   return tps.slice(start, end);
 }
 
-// Removes turning points whose value falls strictly between their predecessor
-// and successor — these are noise blips within a monotone excursion (e.g. a
-// brief stall mid-rep that flips the trend without a meaningful reversal).
-// Iterates until no more monotone TPs remain (cascading removals are rare but
-// possible when consecutive noise blips are adjacent).
 function removeMonotoneTurningPoints(tps: [number, number][]): [number, number][] {
   let current = tps;
 
@@ -419,8 +365,6 @@ export function analyzeRecordedReps(samples: MotionSample[]): RepAnalysisSummary
   const centeredRaw = smoothed.map((value) => value - baseline);
   const signalRangeRaw = mlMax(centeredRaw) - mlMin(centeredRaw);
 
-  // When gyro drift is dominant (start/end differ by ≥ 65 % of signal range),
-  // linear detrend removes the accumulated error before turning-point analysis.
   const driftWindowSize = Math.min(20, Math.floor(centeredRaw.length * 0.05));
   const startMean =
     centeredRaw.slice(0, driftWindowSize).reduce((s, v) => s + v, 0) / driftWindowSize;
@@ -433,13 +377,10 @@ export function analyzeRecordedReps(samples: MotionSample[]): RepAnalysisSummary
 
   const rawTurningPoints = collectTurningPoints(centered, timestamps, minTurningPointDelta);
   const closeTrimmedTurningPoints = filterCloseTurningPoints(rawTurningPoints, 300);
-  // Monotone TP cleanup: only needed for detrended signals where gyro-drift
-  // correction can leave sub-amplitude noise peaks inside a rep's excursion.
   const filteredTurningPoints = driftActive
     ? removeMonotoneTurningPoints(closeTrimmedTurningPoints)
     : closeTrimmedTurningPoints;
 
-  // Pre-compute cluster characteristics from all filtered TPs
   const allHalfAmps: number[] = [];
   for (let i = 0; i < filteredTurningPoints.length - 1; i++) {
     allHalfAmps.push(Math.abs(filteredTurningPoints[i + 1][1] - filteredTurningPoints[i][1]));
@@ -456,16 +397,12 @@ export function analyzeRecordedReps(samples: MotionSample[]): RepAnalysisSummary
     signalRange
   );
   const trimHappened = trimmedTurningPoints.length < filteredTurningPoints.length;
-  // Leading trim means a setup/unrack phase was detected, which also implies a
-  // potential re-rack at the end that the triplet scorer may count as a rep.
   const leadingTrimHappened =
     trimHappened &&
     filteredTurningPoints.length > 0 &&
     trimmedTurningPoints.length > 0 &&
     trimmedTurningPoints[0] !== filteredTurningPoints[0];
 
-  // When trimming removed setup/racking TPs, the remaining cluster's medH is
-  // the right scale reference for the threshold. Otherwise use signal range.
   let repHeightThreshold: number;
   if (trimHappened) {
     const trimmedHalfAmps: number[] = [];
@@ -501,10 +438,6 @@ export function analyzeRecordedReps(samples: MotionSample[]): RepAnalysisSummary
 
   const peakClusterCandidates: { count: number; score: number }[] = [];
 
-  // PCA on the 2D angle data: the PC1 projection captures the true axis of
-  // maximum variance, including diagonal motion that pure x/y axes miss.
-  // Adding it as an extra candidate strengthens the cross-check without
-  // touching the main turning-point path.
   const pc1Scores = new PCA(samples.map((s) => [s.angle.x, s.angle.y]))
     .predict(samples.map((s) => [s.angle.x, s.angle.y]))
     .to2DArray()
@@ -536,11 +469,6 @@ export function analyzeRecordedReps(samples: MotionSample[]): RepAnalysisSummary
     }
   }
 
-  // When leading trim detected a setup/unrack, there's likely also a re-rack at
-  // the end that the triplet scorer can miscount as one extra rep. A peak cluster
-  // at repCount - 1 is the signal that this happened. Guard on leadingTrimHappened
-  // so the correction never fires for clean exercises where peak counting simply
-  // undershoots by 1 due to amplitude variation.
   if (leadingTrimHappened) {
     const downByOneCandidates = peakClusterCandidates.filter(
       (candidate) => candidate.count === repCount - 1
@@ -574,9 +502,6 @@ export function analyzeRecordedReps(samples: MotionSample[]): RepAnalysisSummary
       REP_ACCEL_Z_MIN_PEAK_GAP_MS
     );
 
-    // Prefer the loose count when it finds more peaks that are all well-spaced.
-    // If any consecutive pair is suspiciously close (doublet bounce from a lower
-    // threshold), the loose pass is over-sensitive — fall back to the strict count.
     const hasDoublets = loosePeakTs.some(
       (t, i) => i > 0 && t - loosePeakTs[i - 1] < REP_ACCEL_Z_DOUBLET_GAP_MS
     );
@@ -602,17 +527,6 @@ export interface ReconciledRepResult {
   repDurationsMs: number[];
 }
 
-/**
- * Uses the ML model's rep count as ground truth and bends the peak detector to
- * match it, producing a per-rep duration array as a byproduct.
- *
- * Three-stage reconciliation:
- *   1. Target seek  — binary-search the peak threshold until the detector finds
- *      exactly mlRepCount peaks.
- *   2. Amplitude pruning — if the seek overshoots, keep the N tallest peaks.
- *   3. Outlier splitting — if the seek undershoots, split the longest inter-peak
- *      gaps until the duration count reaches mlRepCount − 1.
- */
 export function reconcileRepCounts(
   samples: MotionSample[],
   mlRepCount: number
@@ -628,16 +542,13 @@ export function reconcileRepCounts(
   const angX = samples.map((s) => s.angle.x);
   const angY = samples.map((s) => s.angle.y);
 
-  // Dominant axis — same selection as analyzeRecordedReps
   const rawValues = mlMax(angX) - mlMin(angX) >= mlMax(angY) - mlMin(angY) ? angX : angY;
 
-  // EMA smooth → subtract first-20 baseline
   const smoothed = smoothEma(rawValues, REP_ANGLE_SMOOTH_ALPHA);
   const baseline = floorMedian(smoothed.slice(0, Math.min(20, n)));
   const centeredRaw = smoothed.map((v) => v - baseline);
   const signalRangeRaw = mlMax(centeredRaw) - mlMin(centeredRaw);
 
-  // Linear detrend when gyro drift dominates (same 65 % threshold as analyzeRecordedReps)
   const driftWindow = Math.min(20, Math.floor(n * 0.05));
   const startMean = centeredRaw.slice(0, driftWindow).reduce((s, v) => s + v, 0) / driftWindow;
   const endMean = centeredRaw.slice(-driftWindow).reduce((s, v) => s + v, 0) / driftWindow;
@@ -652,8 +563,6 @@ export function reconcileRepCounts(
     return { repCount: target, repDurationsMs: [] };
   }
 
-  // Positive-peak finder on the already-processed signal.
-  // thresholdFraction ∈ [0, 1]: 0 = find nearly every peak, 1 = find nothing.
   function findPeaks(thresholdFraction: number): [number, number][] {
     const threshold = signalMin + signalRange * thresholdFraction;
     const result: [number, number][] = [];
@@ -672,7 +581,6 @@ export function reconcileRepCounts(
     return result;
   }
 
-  // Stage 1: binary search — raise/lower threshold until peak count hits target.
   let lo = 0.0;
   let hi = 1.0;
   let bestPeaks = findPeaks(0.0);
@@ -687,9 +595,9 @@ export function reconcileRepCounts(
     }
 
     if (peaks.length > target) {
-      lo = mid; // too many peaks → raise threshold to suppress minor ones
+      lo = mid;
     } else {
-      hi = mid; // too few peaks → lower threshold to surface smaller ones
+      hi = mid;
     }
 
     if (Math.abs(peaks.length - target) < Math.abs(bestPeaks.length - target)) {
@@ -697,8 +605,6 @@ export function reconcileRepCounts(
     }
   }
 
-  // Stage 2: amplitude pruning — if we still have more peaks than target, keep
-  // the N tallest (they are most likely to be genuine reps), then re-sort by time.
   if (bestPeaks.length > target) {
     bestPeaks = [...bestPeaks]
       .sort((a, b) => b[1] - a[1])
@@ -712,13 +618,9 @@ export function reconcileRepCounts(
     return { repCount: target, repDurationsMs: [] };
   }
 
-  // Inter-peak durations: N peaks → N−1 gaps
   const rawDurations = peakTimestamps.slice(1).map((ts, i) => ts - peakTimestamps[i]);
 
-  // Stage 3: outlier splitting — if the seek couldn't reach target, we're short
-  // by (target − peakCount) peaks, which means (target − peakCount) missing gaps.
-  // Split the longest gap repeatedly until the duration array is the right size.
-  const missingGaps = target - bestPeaks.length; // = (target−1) − rawDurations.length
+  const missingGaps = target - bestPeaks.length;
 
   if (missingGaps > 0) {
     const durations = [...rawDurations];

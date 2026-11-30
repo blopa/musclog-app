@@ -47,8 +47,6 @@ describe('nutritionGoalToInitialValues', () => {
     expect(result).not.toHaveProperty('targetFfmi');
   });
 
-  // The record's createdAt is the goal's start date — dynamic goals interpolate from it, so it
-  // must be carried into the form rather than re-derived.
   it('uses the record’s createdAt as the goal start date', () => {
     expect(nutritionGoalToInitialValues(goalRecord).goalStartDate).toBe(1_690_000_000_000);
   });
@@ -105,8 +103,6 @@ describe('nutritionGoalsToInput', () => {
     });
   });
 
-  // goalStartDate is the record's createdAt, owned by the DB layer — echoing the form's copy back
-  // on save would let an edit rewrite when the goal began.
   it('drops goalStartDate — the start date is the record’s createdAt, not a user-editable field', () => {
     expect(nutritionGoalsToInput(formGoals)).not.toHaveProperty('goalStartDate');
   });
@@ -116,8 +112,6 @@ describe('nutritionGoalsToInput', () => {
     expect(nutritionGoalsToInput({ ...formGoals, targetWeight: -3 }).targetWeight).toBeNull();
   });
 
-  // The DB columns are nullable; leaving them `undefined` would skip the column on update and
-  // strand a previously-set target instead of clearing it.
   it('coerces every optional target from undefined to an explicit null', () => {
     const result = nutritionGoalsToInput({
       totalCalories: 2000,

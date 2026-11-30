@@ -25,14 +25,9 @@ export type VoiceWeighIn = Extract<VoiceAction, { kind: 'logWeight' }>;
 
 type VoiceWeightSheetProps = {
   weighIn: VoiceWeighIn;
-  /** Closed; `saved` says whether the weight was written. */
   onClose: (saved: boolean) => void;
 };
 
-/**
- * The confirmation of a spoken weigh-in: the weight, in the person's unit, and the day, both
- * editable, and a button that writes exactly one weight entry. Mounted only while a weigh-in waits.
- */
 export function VoiceWeightSheet({ weighIn, onClose }: VoiceWeightSheetProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
@@ -46,7 +41,6 @@ export function VoiceWeightSheet({ weighIn, onClose }: VoiceWeightSheetProps) {
         )
   );
   const today = localCalendarDayDate(new Date());
-  // The day said, and today and yesterday to choose between when it was one of them.
   const days = [today, localCalendarDayPlusDays(today, -1)];
   if (!days.some((day) => day.getTime() === weighIn.day.getTime())) {
     days.push(weighIn.day);
@@ -56,7 +50,6 @@ export function VoiceWeightSheet({ weighIn, onClose }: VoiceWeightSheetProps) {
   const [isSaving, setIsSaving] = useState(false);
   const value = parseStrictLocalizedNumber(draft, separator);
   const isValid = value !== null && value > 0;
-  // An empty field is not an error yet: only a typed value that cannot be saved is outlined.
   const isInvalid = draft !== '' && !isValid;
 
   const dayLabel = (day: Date) => {

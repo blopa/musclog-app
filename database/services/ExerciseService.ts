@@ -12,15 +12,9 @@ import Exercise, {
 import type ExerciseAlias from '@/database/models/ExerciseAlias';
 import { MAX_BATCH_OPERATIONS, MAX_QUERY_IDS } from '@/database/queryByIds';
 
-/**
- * Filters for the paginated exercise list. The array filters run in SQL so a page is always full:
- * hiding rows after the fetch would leave short pages and break "load more".
- */
 export interface ExerciseListFilters {
   muscleGroup?: string;
-  /** Any of these `muscle_group` values — a body region spans both vocabularies. */
   muscleGroups?: readonly string[];
-  /** Only these `equipment_type` values. `[]` matches nothing. */
   equipmentTypes?: readonly string[];
   /**
    * Exercises to leave out. Capped at `MAX_QUERY_IDS` by SQLite's bound-parameter limit, which is
@@ -30,7 +24,6 @@ export interface ExerciseListFilters {
   searchTerm?: string;
 }
 
-/** The live aliases of one exercise, as plain text. Callable from inside an open writer. */
 async function fetchAliasTexts(exerciseId: string): Promise<string[]> {
   const aliases = await database
     .get<ExerciseAlias>('exercise_aliases')
@@ -40,9 +33,6 @@ async function fetchAliasTexts(exerciseId: string): Promise<string[]> {
 }
 
 export class ExerciseService {
-  /**
-   * Get all exercises (non-deleted), sorted with app exercises first by JSON order, then user exercises by name
-   */
   static async getAllExercises(): Promise<Exercise[]> {
     return await database
       .get<Exercise>('exercises')
@@ -55,9 +45,6 @@ export class ExerciseService {
       .fetch();
   }
 
-  /**
-   * Get exercises by muscle group
-   */
   static async getExercisesByMuscleGroup(muscleGroup: MuscleGroup | string): Promise<Exercise[]> {
     return await database
       .get<Exercise>('exercises')
@@ -71,9 +58,6 @@ export class ExerciseService {
       .fetch();
   }
 
-  /**
-   * Get exercises by equipment type
-   */
   static async getExercisesByEquipmentType(
     equipmentType: EquipmentType | string
   ): Promise<Exercise[]> {
@@ -89,9 +73,6 @@ export class ExerciseService {
       .fetch();
   }
 
-  /**
-   * Get exercises by mechanic type
-   */
   static async getExercisesByMechanicType(
     mechanicType: MechanicType | string
   ): Promise<Exercise[]> {
@@ -107,9 +88,6 @@ export class ExerciseService {
       .fetch();
   }
 
-  /**
-   * Search exercises by name, alias, abbreviation or plural — see `exerciseSearchCondition`.
-   */
   static async searchExercises(searchTerm: string): Promise<Exercise[]> {
     const searchCondition = exerciseSearchCondition(searchTerm);
 
@@ -125,9 +103,6 @@ export class ExerciseService {
       .fetch();
   }
 
-  /**
-   * Get exercise by ID
-   */
   static async getExerciseById(id: string): Promise<Exercise | null> {
     try {
       const exercise = await database.get<Exercise>('exercises').find(id);
@@ -137,9 +112,6 @@ export class ExerciseService {
     }
   }
 
-  /**
-   * Create a new exercise
-   */
   static async createExercise(
     name: string,
     description: string,
@@ -169,9 +141,6 @@ export class ExerciseService {
     });
   }
 
-  /**
-   * Update exercise
-   */
   static async updateExercise(
     id: string,
     updates: {
@@ -191,7 +160,6 @@ export class ExerciseService {
         throw new Error('Cannot update deleted exercise');
       }
 
-      // Read inside the writer: the new search text has to include whatever aliases exist now.
       const aliases = updates.name !== undefined ? await fetchAliasTexts(id) : [];
 
       await exercise.update((record) => {
@@ -231,19 +199,11 @@ export class ExerciseService {
     });
   }
 
-  /**
-   * Delete exercise (soft delete)
-   */
   static async deleteExercise(id: string): Promise<void> {
     const exercise = await database.get<Exercise>('exercises').find(id);
-    // markAsDeleted is a @writer method, so it already manages its own write transaction
     await exercise.markAsDeleted();
   }
 
-  /**
-   * Get exercises with pagination (for Manage Exercise Data modal).
-   * Ordered by created_at desc. Most recent first.
-   */
   static async getExercisesPaginated(limit: number, offset: number): Promise<Exercise[]> {
     let query = database
       .get<Exercise>('exercises')
@@ -260,11 +220,6 @@ export class ExerciseService {
     return await query.fetch();
   }
 
-  /**
-   * Get exercises with pagination and optional filters (for Replace Exercise modal).
-   * Ordered by catalogue position, then user name, with id as a stable page tiebreaker.
-   * Supports filter by muscle group and/or search by name.
-   */
   static async getExercisesPaginatedFiltered(
     limit: number,
     offset: number,
@@ -281,7 +236,6 @@ export class ExerciseService {
     }
 
     if (filters?.equipmentTypes) {
-      // An empty list is a real answer ("no equipment is available"), not "no filter".
       query = query.extend(Q.where('equipment_type', Q.oneOf([...filters.equipmentTypes])));
     }
 
@@ -313,15 +267,6 @@ export class ExerciseService {
     return await query.fetch();
   }
 
-  /**
-   * Fills `search_text` for every exercise that does not have it yet — user-created exercises
-   * from before the column existed, restored backups, and clones. Catalogue rows are normally
-   * filled by `AppExerciseCatalogueService.sync` first; this catches whatever is left.
-   *
-   * Derived data, so `updated_at` is left alone: bumping it would only churn list subscriptions.
-   * Bounded batches keep a large library from becoming one huge write; a run interrupted midway
-   * resumes by itself because it only ever selects rows still missing the column.
-   */
   static async backfillSearchText(): Promise<number> {
     const preflight = await database
       .get<Exercise>('exercises')
@@ -368,9 +313,6 @@ export class ExerciseService {
     });
   }
 
-  /**
-   * Get frequently used exercises (based on workout logs)
-   */
   static async getFrequentlyUsedExercises(limit: number = 10): Promise<Exercise[]> {
     // TODO: Implement exercise usage tracking and frequency calculation
     // This is a simplified version - in a real app you might want to add a usage counter
@@ -387,9 +329,6 @@ export class ExerciseService {
       .fetch();
   }
 
-  /**
-   * Duplicate exercise (create a copy)
-   */
   static async duplicateExercise(id: string): Promise<Exercise> {
     return await database.write(async () => {
       const originalExercise = await database.get<Exercise>('exercises').find(id);
@@ -400,7 +339,6 @@ export class ExerciseService {
 
       const now = Date.now();
 
-      // Create new exercise with "(Copy)" suffix
       return await database.get<Exercise>('exercises').create((exercise) => {
         exercise.name = `${originalExercise.name} (Copy)`;
         exercise.description = originalExercise.description;
@@ -410,7 +348,6 @@ export class ExerciseService {
         exercise.mechanicType = originalExercise.mechanicType;
         exercise.source = 'user';
         exercise.loadMultiplier = originalExercise.loadMultiplier;
-        // The copy is a new exercise: it is findable by its own name, not the original's aliases.
         exercise.searchText = computeExerciseSearchText(exercise, []);
         exercise.createdAt = now;
         exercise.updatedAt = now;
@@ -418,15 +355,6 @@ export class ExerciseService {
     });
   }
 
-  /**
-   * Backfills the `source` field for exercises that predate the column addition.
-   * Exercises with no source are ordered by creation date (oldest first); the first
-   * `appExerciseCount` are assumed to be app-seeded and get `'app'`, the rest get `'user'`.
-   * The default count is a frozen historical heuristic, not the current catalogue size.
-   * Anything it identifies as an old app exercise is retired by
-   * `LegacyExerciseCatalogueMigration` later in the same boot, which is the intended outcome.
-   * Safe to call on every app start — it's a no-op when all exercises already have a source.
-   */
   static async backfillExerciseSources(appExerciseCount: number = 183): Promise<void> {
     const unsourced = await database
       .get<Exercise>('exercises')

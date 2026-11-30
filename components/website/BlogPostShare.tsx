@@ -25,7 +25,6 @@ import { DEFAULT_LOCALE_PREFIX } from './localeRoutes';
 import { BODY_TEXT_SOFT, ink } from './websiteColors';
 import { absoluteUrl, seoImageUrl } from './websiteMetadata';
 
-/** Posts are published in English only, so they are shared with the English preview image. */
 const SHARE_IMAGE_URL = seoImageUrl(DEFAULT_LOCALE_PREFIX);
 
 /**
@@ -59,7 +58,6 @@ const BUTTON_CLASS =
   'blog-share-button inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-ink/10 bg-ink/[0.04] p-0 transition duration-200';
 
 export interface BlogPostShareProps {
-  /** The post's site-relative path, as given to `BlogPostSeo`. */
   canonicalPath: string;
   description?: string;
   title: string;
@@ -90,11 +88,6 @@ export function BlogPostShare({ canonicalPath, description, title }: BlogPostSha
         {t('title')}
       </h2>
 
-      {/*
-        Eight 44px targets do not fit one row on a phone, and letting them wrap leaves a lone
-        button stranded on the second line — so narrow screens lay them out as an even 4x2 grid
-        and only the wider layout puts them back on a single row.
-      */}
       <div className="grid grid-cols-4 place-items-center gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-end sm:gap-3">
         <XShareButton url={url} text={title} {...chrome('x', 'X')}>
           <XLegacyIcon {...ICON_PROPS} />

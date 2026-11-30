@@ -20,9 +20,6 @@ function sourceFiles(directory: string): string[] {
 }
 
 describe('web components read theme ink', () => {
-  // The app's custom properties are `--c-*` channel triplets (`rgb(var(--c-text-primary))`). There
-  // is no `--text-primary`, so `var(--text-primary, #fff)` always drew its fallback: white values
-  // and grey labels on every theme, unreadable on the light card of Kinetic Light.
   it('never reads a --text-* custom property, which does not exist', () => {
     const offenders = ['components', 'app', 'hooks', 'utils'].flatMap((directory) =>
       sourceFiles(join(root, directory)).filter((file) =>

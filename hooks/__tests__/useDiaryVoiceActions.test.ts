@@ -11,8 +11,6 @@ import {
 } from '@/utils/voiceCommand/voiceActionInbox';
 import type { VoiceAction } from '@/utils/voiceCommand/types';
 
-// The mocked focus effect runs its callback only while `mockFocused.current` is true, like the real
-// one runs only for the focused screen.
 const mockFocused = { current: true };
 jest.mock('expo-router', () => ({
   useRouter: () => ({ navigate: (...args: unknown[]) => mockNavigate(...args) }),

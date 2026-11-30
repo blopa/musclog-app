@@ -20,16 +20,10 @@ type ReviewFieldRowProps = {
   units: Units;
   formatters: AnswerFormatters;
   onChange: (draft: OnboardingAnswersDraft) => void;
-  /** A required answer is missing or was rejected: the row is outlined until it is fixed. */
   needsAttention?: boolean;
-  /** Profile mode: the saved value, and whether this change will be applied. */
   comparison?: { current: string | null; changed: boolean; kept: boolean; onToggle: () => void };
 };
 
-/**
- * One answer on the review. Tapping it opens the matching editor beneath it, so the person can fix
- * a value where they see it instead of going back through a conversation or a form.
- */
 export function ReviewFieldRow({
   field,
   draft,

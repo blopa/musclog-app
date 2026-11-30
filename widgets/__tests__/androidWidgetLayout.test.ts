@@ -20,13 +20,9 @@ const mockSupportedViews = [
 const SUPPORTED_VIEWS = new Set(mockSupportedViews);
 // Glance containers hold at most this many children.
 const MAX_CHILDREN = 10;
-// The activity widget's declared minWidth in app.json, in dp: the narrowest 2-cell footprint.
 const ACTIVITY_MIN_WIDTH_DP = 110;
-// The shortest one-cell height a portrait launcher gives a widget, in dp.
 const ACTIVITY_MIN_HEIGHT_DP = 80;
-// The nutrition widget's declared minWidth in app.json, in dp: the narrowest it can be placed.
 const NUTRITION_MIN_WIDTH_DP = 250;
-// Room the macro column needs for a label, its value and a readable bar.
 const MIN_MACRO_COLUMN_DP = 110;
 const SUPPORTED_MODIFIERS = new Set([
   'background',
@@ -49,7 +45,6 @@ jest.mock('@expo/ui/jetpack-compose', () => {
     ({ children, ...props }: { children?: unknown } & Record<string, unknown>): Node => ({
       name,
       props,
-      // Text nodes carry their string content as children; only views are layout nodes.
       children: ([] as unknown[])
         .concat(children ?? [])
         .flat(Infinity)
@@ -187,7 +182,6 @@ describe('Android widget layouts', () => {
       }
     });
 
-    // 30 squares for each of the two sources (two rows of 15), each a fixed box in a level color.
     expect(squares).toHaveLength(2 * 30);
     const colors = new Set(activity.levelColors);
     const SQUARE = { width: 4, height: 7 };
@@ -229,7 +223,6 @@ describe('Android widget layouts', () => {
       expect(rowWidth + padding.start + padding.end).toBeLessThanOrEqual(ACTIVITY_MIN_WIDTH_DP);
     }
 
-    // One cell of height: two labels (10sp, about 13dp), their two strips each and the spacers between.
     let spacers = 0;
     walk(content, (node) => {
       const fixed = modifiersOf(node).find((modifier) => modifier.$type === 'height');

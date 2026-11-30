@@ -1,7 +1,3 @@
-/**
- * Web has no filesystem to install a model into: every call reports "unsupported" and does
- * nothing. Same exports as `modelStore.ts` (`platformModuleParity`).
- */
 import { DEFAULT_LOCAL_MODEL, LOCAL_TEXT_MODEL, VOICE_ROUTER_MODEL } from '@/constants/localModels';
 import {
   DEFAULT_LOCAL_MODEL_SELECTION,
@@ -16,8 +12,6 @@ import type { LocalModelSnapshot, LocalModelStore } from './modelStore';
 
 export type { LocalModelSnapshot, LocalModelStore };
 
-// Under the dev server the model "is installed": `llamaRuntime.web.ts` forwards to a desktop
-// llama-server (`devWebBridge.ts`). Production web stays unsupported, and so do the optional models.
 const devBridge = isDevWebLocalModel();
 const snapshot: LocalModelSnapshot = {
   supported: devBridge,

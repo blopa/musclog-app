@@ -16,7 +16,6 @@ type NewWorkoutCardProps = {
 
 export function NewWorkoutCard({ icon, title, subtitle, onPress }: NewWorkoutCardProps) {
   const theme = useTheme();
-  // When the layout is cramped the icon tile and the chevron would leave the title a word's width; they give way.
   const isCramped = useIsCramped();
 
   return (

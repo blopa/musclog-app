@@ -6,18 +6,18 @@ export type ImportedSetType = 'normal' | 'warmup' | 'failure' | 'drop_set';
 
 export interface ImportedSet {
   setType: ImportedSetType;
-  reps: number; // 0 when the row carried no reps (timed set)
-  weightKg: number; // 0 for bodyweight; full precision, never rounded
-  rpe: number | null; // 1..10, null = not rated
-  durationSeconds: number | null; // a timed set (plank), null otherwise
-  distanceM: number | null; // a loaded carry etc.
+  reps: number;
+  weightKg: number;
+  rpe: number | null;
+  durationSeconds: number | null;
+  distanceM: number | null;
 }
 
 export interface ImportedExerciseBlock {
-  name: string; // the exact name from the file, trimmed
-  category: string | null; // FitNotes Category, when present
-  notes: string | null; // exercise note + distinct per-set notes, joined with newlines
-  supersetKey: string | null; // Hevy superset_id
+  name: string;
+  category: string | null;
+  notes: string | null;
+  supersetKey: string | null;
   sets: ImportedSet[];
 }
 
@@ -32,9 +32,9 @@ export interface ImportedCardio {
 export interface ImportedSession {
   importKey: string;
   source: WorkoutImportSource;
-  name: string; // workout name, or '' when the file has none (FitNotes)
-  day: string; // local calendar day 'yyyy-MM-dd'
-  startMinutes: number | null; // minutes after local midnight; null = the file has only a day
+  name: string;
+  day: string;
+  startMinutes: number | null;
   durationSeconds: number | null;
   notes: string | null;
   exercises: ImportedExerciseBlock[];
@@ -60,7 +60,6 @@ export type WorkoutImportResult =
     }
   | { ok: false; failure: ImportFailure };
 
-/** What a finished import reports; written by the commit service, shown by the summary step. */
 export interface ImportSummary {
   batchId: string;
   sessionsImported: number;

@@ -32,7 +32,6 @@ type Props = {
 export function WhatsNewBlockView({ block, choices, onAction, disabled }: Props) {
   const { t } = useTranslation();
   const theme = useTheme();
-  // Decoration beside a label gives way when the window is cramped; the label keeps its words.
   const cramped = useIsCramped();
   const description =
     'descriptionKey' in block && block.descriptionKey ? t(block.descriptionKey) : undefined;
@@ -99,8 +98,6 @@ export function WhatsNewBlockView({ block, choices, onAction, disabled }: Props)
                 onPress={() => onAction(item.action!)}
               />
             ) : (
-              // Not tappable, so not drawn as a card: a filled row beside the tappable ListRows
-              // read as one more button that did nothing.
               <View key={item.id} className="flex-row items-center gap-3 px-4 py-2">
                 {cramped ? null : (
                   <Icon size={theme.iconSize.md} color={theme.colors.accent.primary} />
@@ -156,7 +153,6 @@ type ChoiceBlockProps = {
   disabled?: boolean;
 };
 
-/** One setting question. Each state returns early so no ternary has to nest. */
 function ChoiceBlock({ block, choices, description, disabled }: ChoiceBlockProps) {
   const { t } = useTranslation();
   const theme = useTheme();

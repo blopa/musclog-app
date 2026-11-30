@@ -68,7 +68,6 @@ import { runEntryOnboardingRedirect } from '@/utils/entryOnboardingRedirect';
 import { handleError } from '@/utils/handleError';
 import { nutritionGoalsToInput, nutritionGoalToInitialValues } from '@/utils/nutritionGoals';
 
-// Set by +native-intent.tsx on cold start to defer widget action until navigator is ready
 declare global {
   var __PENDING_WIDGET_ACTION: string | undefined;
 }
@@ -87,7 +86,6 @@ function drainPendingWidgetAction(
   }
 }
 
-// No notification system yet, so leave it like this for now
 const SHOW_NOTIFICATIONS = false;
 
 const GOALS_MANAGEMENT_TAB = {
@@ -126,10 +124,6 @@ export default function HomeScreen() {
 
   const [today, setToday] = useState(() => localCalendarDayDate(new Date()));
 
-  // The single owner of today's nutrition on this screen: the summary card renders it and
-  // the stat strip needs the calories out of it. `useDailyNutritionSummary` is two live
-  // queries with their own decryption, so subscribing per consumer ran the whole thing
-  // twice for one calendar day. The weekly-streak card needs none of it, hence the gate.
   const needsDailyNutrition = homeSummaryCard !== 'weekly_streak' || showHomeSteps;
   const dailySummary = useDailyNutritionSummary({ date: today, visible: needsDailyNutrition });
   const currentNutritionGoal = dailySummary.nutritionGoal;
@@ -166,7 +160,6 @@ export default function HomeScreen() {
     };
   }, [openCamera]);
 
-  // Get recent foods for display (limit to today's logs)
   const { recentNutritionLogs, isLoading: isLoadingRecentFoods } = useNutritionLogs({
     mode: 'recent-logs',
     date: today,
@@ -213,7 +206,6 @@ export default function HomeScreen() {
     ? getAvatarDisplayProps(theme, dbUser.avatarIcon, dbUser.avatarColor)
     : null;
 
-  // Use reactive hook for recent workouts - only load when visible
   const { workouts: recentWorkouts, isLoading: isLoadingRecent } = useWorkoutHistory({
     initialLimit: 2,
     groupByMonth: false,
@@ -221,7 +213,6 @@ export default function HomeScreen() {
     skipPRDetection: true,
   });
 
-  // Memoize modal close handlers to prevent unnecessary re-renders
   const handleCloseUserMenu = useCallback(() => setIsUserMenuVisible(false), []);
   const handleCloseNotifications = useCallback(() => setIsNotificationsVisible(false), []);
   const handleCloseWorkoutHistory = useCallback(() => setIsWorkoutHistoryVisible(false), []);
@@ -261,7 +252,6 @@ export default function HomeScreen() {
     [router, openCamera]
   );
 
-  // Memoize modal action handlers
   const handleMealTypeSelect = useCallback((mealType: MealType) => {
     setSelectedMealType(mealType);
     setIsAddFoodVisible(false);
@@ -347,8 +337,6 @@ export default function HomeScreen() {
     openCamera({ mode: 'barcode-scan', mealType: selectedMealType, showBarcodeTextSearch: true });
   }, [openCamera, selectedMealType]);
 
-  // Handle widget action stored by +native-intent.tsx on cold start (camera only —
-  // screen-based actions like open-nutrition are routed directly by redirectSystemPath)
   useEffect(() => {
     if (!navigationState?.key) {
       return;
@@ -357,24 +345,18 @@ export default function HomeScreen() {
     drainPendingWidgetAction(openCamera);
   }, [navigationState?.key, openCamera]);
 
-  // On web we navigate directly to /app, so we need to check here if we need to run onboarding redirect.
-  // pathname is intentionally excluded from deps: usePathname() updates globally on every navigation,
-  // which would re-trigger this effect and redirect the user back to /app from any other screen.
   useEffect(() => {
     if (Platform.OS !== 'web' || !navigationState?.key) {
       return;
     }
 
     runEntryOnboardingRedirect(router, 'app.index.web', '/app').then((redirected) => {
-      // redirected === false means onboarding is confirmed complete (not an error-driven redirect).
-      // triggerConfetti is deduplication-safe: it's a no-op once the activity is already celebrated.
       if (redirected === false) {
         triggerConfetti(ConfettiActivity.ONBOARDING_CONFIRMED);
       }
     });
   }, [navigationState?.key, router, triggerConfetti]);
 
-  // Handle widget deep link when app is already running (warm start)
   useEffect(() => {
     const handleUrl = ({ url }: { url: string }) => {
       const { queryParams } = ExpoLinking.parse(url);
@@ -394,10 +376,6 @@ export default function HomeScreen() {
       <WhatsNewAutoPrompt suppressed={widgetCameraLaunch} />
       {showConfetti ? <ConfettiOverlay /> : null}
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-        {/* Header: the avatar as the way into the account menu, then the day this screen is
-            about. The avatar sits on the left so it lines up with the avatar the account menu
-            opens with. A time-of-day greeting and the version string used to sit here; the
-            version lives in Settings > About. */}
         <View className="flex-row items-center gap-3 px-4 py-3">
           <Pressable
             accessibilityRole="button"
@@ -462,7 +440,6 @@ export default function HomeScreen() {
           <YearInReviewCard />
           <WorkoutTodayCard activeOnly />
         </View>
-        {/* Daily Summary Card */}
         <View className="mb-4 px-4">
           {homeSummaryCard === 'weekly_streak' ? (
             <WeeklyHomeSummary
@@ -483,10 +460,7 @@ export default function HomeScreen() {
             <DailyHomeFooter
               date={today}
               tdee={currentTdee}
-              // The daily summary card prints today's calories; the streak card does not.
               cardShowsEaten={homeSummaryCard !== 'weekly_streak'}
-              // `null` withholds the energy half of the strip: there is no goal to balance
-              // against in intuitive-eating mode, or before one has been set.
               consumedKcal={
                 intuitiveEatingMode || !currentNutritionGoal ? null : dailySummary.calories.consumed
               }
@@ -494,7 +468,6 @@ export default function HomeScreen() {
           ) : null}
         </View>
 
-        {/* Home prompts */}
         <View className="mx-4">
           <HomeMoodPrompt onVisibilityChange={setIsMoodPromptVisible} />
           <HomeWaterPrompt
@@ -507,7 +480,6 @@ export default function HomeScreen() {
           />
         </View>
 
-        {/* Action Buttons */}
         <HomeActionsRow selected={homeActions} onActionPress={(key) => homeActionHandlers[key]()} />
         <View className="mx-4 mb-4">
           <WeeklyReviewCard compact quietUntilReady />
@@ -605,7 +577,6 @@ export default function HomeScreen() {
           )}
         </View>
 
-        {/* Recent Workouts */}
         <View className="mx-4 mb-6">
           <View className="flex-row items-center justify-between">
             <Text className="text-lg font-semibold text-text-primary">
@@ -677,11 +648,9 @@ export default function HomeScreen() {
           )}
         </View>
 
-        {/* Bottom spacing for navigation */}
         <View className="h-24" />
       </ScrollView>
 
-      {/* User Menu Modal */}
       <UserMenuModal
         visible={isUserMenuVisible}
         onClose={handleCloseUserMenu}
@@ -697,7 +666,6 @@ export default function HomeScreen() {
         })}
       />
 
-      {/* Notifications Modal */}
       <NotificationsModal
         visible={isNotificationsVisible}
         onClose={handleCloseNotifications}
@@ -707,20 +675,17 @@ export default function HomeScreen() {
         }}
       />
 
-      {/* Workout History Modal */}
       <PastWorkoutsHistoryModal
         visible={isWorkoutHistoryVisible}
         onClose={handleCloseWorkoutHistory}
       />
 
-      {/* Workout Detail Modal */}
       <PastWorkoutDetailModal
         visible={!!selectedWorkoutId}
         onClose={handleCloseWorkoutDetail}
         workoutId={selectedWorkoutId || ''}
       />
 
-      {/* Add Food Modal */}
       <AddFoodModal
         visible={isAddFoodVisible}
         onClose={handleCloseAddFood}
@@ -733,7 +698,6 @@ export default function HomeScreen() {
         isAiEnabled={isAiConfigured}
       />
 
-      {/* Nutrition Goals Modal */}
       <NutritionGoalsModal
         visible={isNutritionGoalsVisible}
         onClose={handleCloseNutritionGoals}
@@ -753,7 +717,6 @@ export default function HomeScreen() {
         isEditing={true}
       />
 
-      {/* Food Search Modal */}
       <FoodSearchModal
         visible={isFoodSearchVisible}
         onClose={handleCloseFoodSearch}
@@ -765,12 +728,10 @@ export default function HomeScreen() {
         isAiEnabled={isAiConfigured}
       />
 
-      {/* Quick walk/run log: mounted only while open so each open starts from the defaults */}
       {isLogCardioVisible ? (
         <LogCardioModal visible={isLogCardioVisible} onClose={() => setIsLogCardioVisible(false)} />
       ) : null}
 
-      {/* My Meals Modal */}
       <MyMealsModal visible={isMyMealsVisible} onClose={handleCloseMyMeals} />
 
       <DailySummaryBottomMenu
@@ -781,14 +742,12 @@ export default function HomeScreen() {
         showEditCurrentGoal={currentNutritionGoal != null}
       />
 
-      {/* Goals Management Modal */}
       <GoalsManagementModal
         visible={isGoalsManagementModalVisible}
         onClose={handleCloseGoalsManagement}
         tab={goalsManagementTab}
       />
 
-      {/* Create Custom Food Modal */}
       <CreateCustomFoodModal
         visible={isCreateCustomFoodVisible}
         trackFoodAfterSave={true}
@@ -796,7 +755,6 @@ export default function HomeScreen() {
         isAiEnabled={isAiConfigured}
       />
 
-      {/* Tracked Food Log Details Modal */}
       <FoodMealDetailsModal
         visible={selectedLogEntry !== null}
         onClose={() => setSelectedLogEntry(null)}

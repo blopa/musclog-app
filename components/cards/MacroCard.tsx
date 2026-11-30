@@ -32,16 +32,12 @@ export function MacroCard({
 
   const isNarrow = windowWidth < 380;
 
-  // Map common macro names to their short versions if available
   const getResponsiveName = () => {
     if (!isNarrow) {
       return name;
     }
 
     const lowerName = name.toLowerCase();
-    // Use the localized protein/carbs/fat name to match if possible,
-    // but typically the name passed in is already translated (e.g., "Proteína").
-    // We'll check if it matches the current translation of the macro names.
     if (lowerName === t('food.macros.protein').toLowerCase()) {
       return t('food.macros.proteinShort');
     }
@@ -80,8 +76,6 @@ export function MacroCard({
             </Text>
           </View>
         ) : (
-          // The goal drops under the amount when a card is too narrow for both ("42g / 150g" in a
-          // third of a phone at large text), instead of being cut off by the card.
           <View className="mb-3 flex-row flex-wrap items-baseline gap-x-1">
             <Text className="text-2xl font-bold tabular-nums text-text-primary">{amount}</Text>
             <Text className="text-sm text-text-secondary">

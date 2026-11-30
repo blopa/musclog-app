@@ -7,10 +7,8 @@ import {
 } from '@/utils/yearInReview/engine';
 import type { YearInReviewInput, YearSetInput, YearWorkoutInput } from '@/utils/yearInReview/types';
 
-/** An instant written with its own offset, so the expectations do not depend on the test machine. */
 const at = (iso: string): number => Date.parse(iso);
 
-/** Device-local instant, for the cases that exercise a null timezone. */
 const localAt = (year: number, month: number, day: number, hour: number, minute = 0): number =>
   new Date(year, month - 1, day, hour, minute).getTime();
 
@@ -116,7 +114,6 @@ describe('buildYearInReview: year boundaries by local start day', () => {
   });
 
   it('keeps a session whose UTC instant is already next year in the year it started locally', () => {
-    // 23:30 on 31 Dec at -05:00 is 04:30 UTC on 1 Jan, but it is still the old year locally.
     const result = buildYearInReview({
       ...emptyInput(2027),
       workouts: [workout({ startedAt: at('2026-12-31T23:30:00-05:00'), timezone: '-05:00' })],
@@ -340,7 +337,6 @@ describe('buildYearInReview: volume and top exercises', () => {
 
 describe('buildYearInReview: streaks across ISO weeks', () => {
   it('counts a week that starts in one year and holds sessions of the next', () => {
-    // Week of Mon 28 Dec 2026 to Sun 3 Jan 2027: its Monday is in 2026, but 1 Jan is in 2027.
     const sessions = ['2027-01-01', '2027-01-05', '2027-01-12'].map((day) =>
       workout({ startedAt: at(`${day}T09:00:00+00:00`), timezone: '+00:00' })
     );
@@ -360,7 +356,6 @@ describe('buildYearInReview: streaks across ISO weeks', () => {
   });
 
   it('keeps a week straddling New Year as one week', () => {
-    // Tue 29 Dec 2026 and Sat 2 Jan 2027 share one ISO week; the next week is not contiguous.
     const toYear2026 = buildYearInReview({
       ...emptyInput(2026),
       workouts: [workout({ startedAt: at('2026-12-29T09:00:00+00:00'), timezone: '+00:00' })],

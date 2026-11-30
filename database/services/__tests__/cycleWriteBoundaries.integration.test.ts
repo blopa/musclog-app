@@ -36,7 +36,6 @@ async function newCycle() {
   return database.get<MenstrualCycle>('menstrual_cycles').find(id);
 }
 
-/** Reject at the adapter boundary, after WatermelonDB has prepared cached models. */
 async function expectRollback(records: Model[], action: () => Promise<unknown>) {
   const before = records.map((r) => ({ ...r._raw }));
   const batch = jest.spyOn(database.adapter, 'batch').mockRejectedValueOnce(new Error('disk full'));

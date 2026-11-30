@@ -24,11 +24,6 @@ export type WeightOption = {
   icon: LucideIcon;
 };
 
-/**
- * The goal choices the quick and personalized goal screens offer. They live here, not in each
- * route file, so the two screens cannot disagree about which fitness goals exist: `weight_loss`
- * is a valid profile goal that one list had silently left out.
- */
 export const FITNESS_OPTIONS: FitnessOption[] = [
   { value: 'hypertrophy', labelKey: 'onboarding.quickGoals.buildMuscle', icon: Dumbbell },
   { value: 'strength', labelKey: 'onboarding.quickGoals.strength', icon: Zap },

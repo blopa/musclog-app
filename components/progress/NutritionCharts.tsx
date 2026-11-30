@@ -67,32 +67,27 @@ export function NutritionCharts({ nutritionHistory, weightHistory, units }: Nutr
   const [isTransitioning, setIsTransitioning] = useState(false);
   const frameRef = useRef<number | null>(null);
 
-  // Reset transitioning state after the view has changed and rendered
   useEffect(() => {
     if (!isTransitioning) {
       return;
     }
 
-    // Wait for the next frame to ensure the chart has rendered
     frameRef.current = requestAnimationFrame(() => {
-      // Wait one more frame to ensure layout is complete
       frameRef.current = requestAnimationFrame(() => {
         setIsTransitioning(false);
         frameRef.current = null;
       });
     });
 
-    // Cleanup on unmount or when view changes before transition completes
     return () => {
       if (frameRef.current !== null) {
         cancelAnimationFrame(frameRef.current);
         frameRef.current = null;
       }
     };
-  }, [view, isTransitioning]); // When view changes and we're transitioning, wait for render
+  }, [view, isTransitioning]);
 
   const handleViewChange = (newView: NutritionView) => {
-    // Prevent rapid clicks during transition
     if (isTransitioning || newView === view) {
       return;
     }
@@ -101,7 +96,6 @@ export function NutritionCharts({ nutritionHistory, weightHistory, units }: Nutr
     setView(newView);
   };
 
-  // Match nutrition and weight points by date - memoized to prevent unnecessary recalculations
   const combinedData = useMemo(() => {
     return nutritionHistory.map((n) => {
       const closestWeight = weightHistory.reduce(

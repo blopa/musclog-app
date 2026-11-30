@@ -44,9 +44,7 @@ export type OpticalPresetId = 'micro' | 'tiny' | 'compact' | 'standard' | 'dense
 export interface OpticalPreset {
   readonly id: OpticalPresetId;
   readonly qrVersion: number;
-  /** 17 + 4 × version — the QR spec's dimension formula. */
   readonly moduleCount: number;
-  /** Whole frame: header + block. Always even, so base44 emits only full 3-char triples. */
   readonly frameBytes: number;
   readonly blockLen: number;
   readonly defaultFps: number;
@@ -77,25 +75,8 @@ export const OPTICAL_PRESETS: readonly OpticalPreset[] = [
 
 export const DEFAULT_OPTICAL_PRESET_ID: OpticalPresetId = 'tiny';
 
-/**
- * Calibration will not recommend anything denser than this, whatever the throughput numbers say.
- *
- * FIELD EVIDENCE, and the reason this ceiling exists: a fast sender makes every preset hit the
- * display-rate cap, so ranking purely on bytes/second picks the DENSEST one — and that is exactly
- * backwards. A 3.6 MB transfer at `dense` took an hour on real phones because the receiving camera
- * could not hold focus on the code; frames that do not decode have zero throughput, which a
- * sender-side measurement cannot see.
- *
- * Autofocus tolerance falls off far faster than px/module suggests: a sparse code stays readable
- * while slightly blurred, a dense one does not. So the ladder above exists for manual override and
- * for measurement, but automatic selection stays in the comfortable half of it.
- */
 export const MAX_RECOMMENDED_OPTICAL_PRESET_ID: OpticalPresetId = 'tiny';
 
-/**
- * The quiet zone the spec requires around a symbol. Rendered as part of the raster rather than
- * left to the surrounding layout, so the margin survives however the canvas is positioned.
- */
 export const QR_QUIET_ZONE_MODULES = 4;
 
 export function getOpticalPreset(id: string): OpticalPreset {
@@ -115,7 +96,6 @@ export function alphanumericBits(chars: number): number {
   return 11 * Math.floor(chars / 2) + 6 * (chars % 2);
 }
 
-/** base44 emits 3 characters per 2 bytes, so a whole frame is exactly this many characters. */
 export function base44CharsForBytes(bytes: number): number {
   return Math.floor(bytes / 2) * 3 + (bytes % 2) * 2;
 }

@@ -65,17 +65,12 @@ export type ComebackSetupModalProps = {
   visible: boolean;
   onClose: () => void;
   mode?: SetupMode;
-  /** Whole days since the last workout / food log, when the offer detected a break. */
   workoutGapDays?: number | null;
   foodGapDays?: number | null;
-  /** The half(s) that lapsed; the track starts on it. */
   suggestedTrack?: ComebackTrack | null;
-  /** The break length the gap implies; the person can change it. */
   detectedBreak?: ComebackAnswers['breakLength'];
-  /** Answers already known (onboarding, or the running comeback when editing). */
   initialAnswers?: ComebackAnswers;
   initialTrack?: ComebackTrack;
-  /** Called once the comeback has started (or the edit saved), with what setup did. */
   onDone: (result: ComebackSetupResult | null) => void;
 };
 
@@ -106,7 +101,6 @@ const ENERGY_HINT_KEYS: Record<(typeof COMEBACK_ENERGY)[number], ComebackKey> = 
   low: 'comeback.setup.energy.lowHint',
 };
 
-/** Steps that are questions: each can be skipped, which clears its answer. */
 const SKIPPABLE: readonly SetupStepKey[] = [
   'where',
   'days',
@@ -174,7 +168,6 @@ function ComebackSetupBody({
     };
   }, [visible]);
 
-  // The "where" question starts on the answer the active gym profile already gives.
   const inferredLocation = gym ? inferTrainingLocation(gym.equipment) : undefined;
   const resolvedAnswers = useMemo<ComebackAnswers>(
     () =>
@@ -634,8 +627,6 @@ function ComebackSetupBody({
       {SKIPPABLE.includes(stepKey) ? (
         <TextButton label={t('comeback.setup.skip')} onPress={skip} />
       ) : null}
-      {/* Two buttons share the row while both fit; otherwise the row wraps and each takes the full
-          width, so the Russian final label is never pushed past the dialog's edge. */}
       <View className="flex-row flex-wrap gap-3">
         <View className="grow basis-[140px]">
           <Button
@@ -684,11 +675,6 @@ function ComebackSetupBody({
   );
 }
 
-/**
- * The modal re-seeds from its props every time it opens. The body is remounted per opening (keyed
- * on a counter bumped when `visible` turns true) so its state starts from the props directly,
- * rather than being reset from an effect after a stale first render.
- */
 export function ComebackSetupModal(props: ComebackSetupModalProps) {
   const [openings, setOpenings] = useState(0);
   const [wasVisible, setWasVisible] = useState(props.visible);

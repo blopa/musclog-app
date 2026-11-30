@@ -5,10 +5,6 @@ import type { FeedbackEnvironment } from '@/utils/feedbackLinks';
 
 const SEND_TIMEOUT_MS = 10_000;
 
-/**
- * Sends the report the person confirmed. Resolves false when it could not be delivered (no
- * reporting address in this build, offline, refused), so the screen can offer the mail draft.
- */
 export async function sendAiReplyReport(reply: string, env: FeedbackEnvironment): Promise<boolean> {
   const target = parseSentryDsn(process.env.EXPO_PUBLIC_SENTRY_DSN);
 

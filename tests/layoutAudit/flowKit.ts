@@ -5,33 +5,19 @@ import path from 'path';
 import { countOpenLayers } from './inPage';
 import type { AuditFlow } from './routes';
 
-/**
- * What a flow (`tests/layoutAudit/flows/`) gets from the spec: the page, the locale's copy and a
- * way to measure each step it reaches. A flow drives the app the way a person does (taps, never a
- * hand-made URL where a tap reaches the same state) and names every step it measures; the names
- * are declared in `AUDIT_FLOWS` (`routes.ts`), and measuring an undeclared one fails the step.
- */
 export interface FlowContext {
   page: Page;
-  /** The app's language for this run, e.g. `ru-RU`. */
   locale: string;
-  /** The locale's own copy at `lang/locales/<locale>/<file>.json` → `keyPath` (English fallback). */
   copy: (file: string, keyPath: string[], fallback?: string) => string;
-  /** Waits for the page to finish loading and its text to stop changing. */
   settle: (extraMs?: number) => Promise<void>;
-  /** Measures the whole page as `step` (a variant such as a page number goes inside the brackets). */
   screen: (step: string, variant?: string) => Promise<void>;
-  /** Measures only the topmost open overlay (a sheet, a modal, a tour page) as `step`. */
   overlay: (step: string, variant?: string) => Promise<void>;
-  /** Records that `step` could not be reached, and why. */
   skip: (step: string, note: string, variant?: string) => void;
-  /** The live rows of a table in the app's own database (read-only; see `readLokiChunks`). */
   rows: (table: string) => Promise<Record<string, unknown>[]>;
 }
 
 export type FlowRunner = (ctx: FlowContext) => Promise<void>;
 
-/** `weekly-review (applied)` + `2` → `weekly-review (applied 2)`. */
 export function stepName(step: string, variant?: string): string {
   if (!variant) {
     return step;
@@ -40,7 +26,6 @@ export function stepName(step: string, variant?: string): string {
   return step.endsWith(')') ? `${step.slice(0, -1)} ${variant})` : `${step} (${variant})`;
 }
 
-/** The declared step a measured name belongs to, or null when the flow never declared it. */
 export function declaredStep(flow: AuditFlow, name: string): string | null {
   return (
     flow.steps.find(
@@ -49,11 +34,6 @@ export function declaredStep(flow: AuditFlow, name: string): string | null {
   );
 }
 
-/**
- * A flow runs when `MUSCLOG_LAYOUT_ONLY` names it or any of its steps; it then measures the steps
- * that are wanted (all of them when the flow itself is named). It still drives through the others,
- * because a later step's state is built on the earlier ones.
- */
 export function flowSelection(
   flow: AuditFlow,
   wanted: (name: string) => boolean
@@ -67,10 +47,6 @@ export function flowSelection(
 
 const COPY_ROOT = path.resolve(__dirname, '..', '..', 'lang', 'locales');
 
-/**
- * Reads one string of the locale's own copy (`lang/locales/<locale>/<file>.json`, at `keyPath`);
- * English when the locale has none, `fallback` when neither does.
- */
 export function localeCopy(
   locale: string,
   file: string,
@@ -90,15 +66,12 @@ export function localeCopy(
       if (typeof value === 'string' && value.length > 0) {
         return value;
       }
-    } catch {
-      // Try the next directory.
-    }
+    } catch {}
   }
 
   return fallback;
 }
 
-/** i18next's `{{name}}` placeholders, so a label with one can still be matched. */
 export function copyPattern(copy: string, { prefix = false } = {}): RegExp {
   const parts = copy.split(/\{\{[^}]+\}\}/).map(escapeRegExp);
   return new RegExp(`^${parts.join('.+?')}${prefix ? '' : '$'}`);
@@ -161,7 +134,6 @@ export async function clickTopmost(locator: Locator): Promise<void> {
       continue;
     }
 
-    // Centred, not "if needed": scrolled only to the bottom edge it would sit under the tab bar.
     await candidate
       .evaluate((node) => node.scrollIntoView({ block: 'center', inline: 'center' }))
       .catch(() => undefined);
@@ -183,7 +155,6 @@ export async function clickTopmost(locator: Locator): Promise<void> {
     }
   }
 
-  // Nothing on screen: bring the first match into view and let Playwright report what blocks it.
   await locator.first().scrollIntoViewIfNeeded();
   await locator.first().click({ timeout: 5000 });
 }

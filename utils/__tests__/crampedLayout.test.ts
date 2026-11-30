@@ -8,7 +8,6 @@ describe('isCrampedLayout', () => {
   });
 
   it('is true when large text leaves a phone under the threshold, however it arrives', () => {
-    // Native: the width stays and the scale grows. Web and the audit: the layout narrows.
     expect(isCrampedLayout(360, 1.3)).toBe(true);
     expect(isCrampedLayout(264, 1)).toBe(true);
     expect(isCrampedLayout(344, 1.3)).toBe(true);

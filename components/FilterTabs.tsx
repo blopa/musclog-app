@@ -16,13 +16,8 @@ import { useSurfaceColor } from '@/context/SurfaceColorContext';
 import { useTheme } from '@/hooks/useTheme';
 import { addOpacityToHex } from '@/theme';
 
-/** Width of the edge fade that signals more tabs past the right edge. */
 const EDGE_FADE_WIDTH = 40;
 
-/**
- * How opaque the fade is at each stop, left to right. An eased ramp (slow start, slow finish)
- * reads as the chips dissolving; a straight two-stop ramp showed a visible edge where it began.
- */
 const EDGE_FADE_STOPS = [
   { alpha: 0, location: 0 },
   { alpha: 0.35, location: 0.35 },
@@ -86,7 +81,6 @@ export function FilterTabs({
         return (
           <Pressable
             key={tab.id}
-            // Same geometry as `Chip`: 36pt drawn, padded out to the 44pt target.
             hitSlop={4}
             className={`min-h-9 flex-row items-center rounded-control border px-4 ${
               isActive ? 'border-transparent bg-accent-primary' : 'border-border-light bg-bg-tint'
@@ -122,7 +116,6 @@ export function FilterTabs({
       })}
     </ScrollView>
   );
-  // A cut-off tab alone does not say "this scrolls", so an edge fade shows while tabs are hidden.
   const content = (
     <View>
       {scroller}

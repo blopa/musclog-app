@@ -17,11 +17,9 @@ import type { MealGroup, ResolvedLogEntry } from './foodTypes';
 type TimeGroupedDiaryProps = DiaryCardsProps & {
   ungroupedByType: Record<MealType, ResolvedLogEntry[]>;
   mealGroupsByType: Record<MealType, MealGroup[]>;
-  /** BCP-47 tag used to format hours and times. */
   localeTag: string;
 };
 
-/** Hourly sections in the order food was eaten; entries keep their meal category. */
 export function TimeGroupedDiary({
   ungroupedByType,
   mealGroupsByType,

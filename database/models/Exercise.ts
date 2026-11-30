@@ -5,14 +5,7 @@ import WorkoutLog from './WorkoutLog';
 import WorkoutLogExercise from './WorkoutLogExercise';
 import WorkoutTemplateExercise from './WorkoutTemplateExercise';
 
-// Two vocabularies coexist in `muscle_group` and both must stay in this union.
-// The bundled catalogue and `CreateExerciseModal` write the coarse names
-// (declared by the generated entries in `data/exercisesData.json`);
-// exercises migrated from the legacy database carry the fine-grained ones.
-// Anything reading `muscleGroup` has to handle both — see the group sets in
-// `utils/workoutEnergyCalculator.ts`.
 export type MuscleGroup =
-  // coarse — bundled catalogue and user-created exercises
   | 'abdomen'
   | 'arms'
   | 'back'
@@ -22,7 +15,6 @@ export type MuscleGroup =
   | 'glutes'
   | 'legs'
   | 'shoulders'
-  // fine-grained — legacy migrated exercises
   | 'abs'
   | 'biceps'
   | 'calves'

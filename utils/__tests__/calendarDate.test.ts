@@ -175,16 +175,11 @@ describe('calendarDate', () => {
 });
 
 describe('fasting-day timezone round-trip', () => {
-  // A fasting day is stored with a consumed-datetime style (date, timezone) pair, exactly like a
-  // nutrition log. This locks the invariant that reading it back with the STORED timezone
-  // (utcNormalizedDayKey) resolves to the same calendar-day key a picked local Date maps to
-  // (utcDayKeyFromLocalDate) — so fasted days and food logs on the same day share a bucket
-  // regardless of where the row is later read.
   const days = [
-    new Date(2026, 0, 15), // winter
-    new Date(2026, 6, 8), // summer (different DST offset in many zones)
-    new Date(2026, 2, 29), // near a common DST transition
-    new Date(2026, 9, 25), // near another common DST transition
+    new Date(2026, 0, 15),
+    new Date(2026, 6, 8),
+    new Date(2026, 2, 29),
+    new Date(2026, 9, 25),
   ];
 
   it.each(days)('stored (date, timezone) resolves to the picked calendar day (%s)', (day) => {

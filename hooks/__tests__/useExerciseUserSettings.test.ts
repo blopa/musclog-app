@@ -57,8 +57,6 @@ describe('useExerciseUserSettings().unitsFor', () => {
   });
 
   it('applies the gym to every screen without the screen passing it', async () => {
-    // History, past-workout detail and the edit modal used to call `unitsFor(id, account)` and
-    // silently skip the gym the live session honoured, showing one set in two units.
     mockGymUnit = 'lbs';
     const { unitsFor } = await render();
 

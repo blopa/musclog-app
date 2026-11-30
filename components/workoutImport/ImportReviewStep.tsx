@@ -26,7 +26,6 @@ type ImportReviewStepProps = {
   onRememberChange: (name: string, value: boolean) => void;
 };
 
-/** Whole keys, so the translation scanner sees every reason. */
 const SKIP_REASON_TEXT_KEY = {
   badDate: 'workoutImport.skipReason.badDate',
   futureDate: 'workoutImport.skipReason.futureDate',
@@ -128,7 +127,6 @@ export function ImportReviewStep(props: ImportReviewStepProps) {
       data={items}
       keyExtractor={(item) => item.key}
       ListHeaderComponent={header}
-      // The modal's footer is overlaid on the list, so leave room to scroll past it.
       contentContainerStyle={{ paddingBottom: theme.spacing.padding['4xl'] }}
       initialNumToRender={20}
       maxToRenderPerBatch={20}

@@ -313,7 +313,6 @@ export default function WorkoutSessionOverviewModal({
     }
   }, [visible]);
 
-  // Load real workout data
   const {
     workoutLog,
     sets,
@@ -324,13 +323,11 @@ export default function WorkoutSessionOverviewModal({
     error,
   } = useActiveWorkout(workoutLogId);
 
-  // Transform database models to UI format
   const exerciseData = useMemo(() => {
     if (!sets || !dbExercises || sets.length === 0) {
       return [];
     }
 
-    // Group sets by exercise
     const exerciseGroups = new Map<string, EnrichedWorkoutLogSet[]>();
     sets.forEach((set) => {
       const blockId = set.logExerciseId;
@@ -341,7 +338,6 @@ export default function WorkoutSessionOverviewModal({
       exerciseGroups.get(blockId)!.push(set);
     });
 
-    // Transform to UI format
     const exerciseList: ExerciseUIData[] = [];
     exerciseGroups.forEach((exerciseSets, blockId) => {
       const exercise = dbExercises.find((ex) => ex.id === exerciseSets[0].exerciseId);
@@ -405,10 +401,8 @@ export default function WorkoutSessionOverviewModal({
     },
   ];
 
-  // Determine if workout has started (has any completed sets)
   const hasStarted = progress.completedSets > 0;
 
-  // Determine button text and action
   const getButtonProps = () => {
     if (!hasStarted) {
       return {

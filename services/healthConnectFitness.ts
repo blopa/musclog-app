@@ -1,13 +1,3 @@
-/**
- * Reads fitness metrics (Height, Weight, BodyFat, etc.) from Health Connect
- * and reconciles them with the local user_metrics table using external_id.
- *
- * Sync behaviour per record type:
- *  - New HC record (externalId not in local DB) → create UserMetric with externalId
- *  - Existing HC record (externalId found locally) → update if value changed
- *  - Local user-entered records (external_id IS NULL) → never touched
- */
-
 import { Q } from '@nozbe/watermelondb';
 import type { RecordResult, RecordType } from 'react-native-health-connect';
 import { RecordingMethod } from 'react-native-health-connect';
@@ -82,7 +72,6 @@ async function isWriteSyncEnabled(): Promise<boolean> {
   }
 }
 
-/** Maps UserMetricType to its Health Connect RecordType for writing. */
 const METRIC_TYPE_TO_HC: Partial<Record<string, RecordType>> = {
   weight: 'Weight',
   height: 'Height',
@@ -91,23 +80,18 @@ const METRIC_TYPE_TO_HC: Partial<Record<string, RecordType>> = {
 };
 
 export interface UserMetricWriteParams {
-  metricId: string; // WatermelonDB record ID – used as clientRecordId for deduplication
-  type: string; // UserMetricType
-  value: number; // in app-native units (kg, cm, %, etc.)
-  date: number; // unix ms
+  metricId: string;
+  type: string;
+  value: number;
+  date: number;
 }
 
-/**
- * Write a single user metric to Health Connect.
- * Returns the HC-assigned record ID (to store as externalId), or undefined on failure.
- * Never throws – all errors are caught and logged.
- */
 export async function writeUserMetricToHealthConnect(
   params: UserMetricWriteParams
 ): Promise<string | undefined> {
   const hcType = METRIC_TYPE_TO_HC[params.type];
   if (!hcType) {
-    return undefined; // unsupported metric type — no HC mapping
+    return undefined;
   }
 
   if (!(await isWriteSyncEnabled())) {
@@ -193,9 +177,6 @@ const FITNESS_METRIC_TYPES: {
   { hcType: 'BasalMetabolicRate', transformer: HealthDataTransformer.transformBMR },
 ];
 
-/**
- * Sync all supported fitness metric types from Health Connect for the given time window.
- */
 export async function syncFitnessMetrics(
   timeRange: { startTime: number; endTime: number },
   options: { retryAttempts?: number; skipValidation?: boolean; reportErrors?: boolean } = {}
@@ -264,14 +245,6 @@ export async function syncFitnessMetrics(
   return totals;
 }
 
-// ---------------------------------------------------------------------------
-// Daily steps sync (aggregated — different from point-in-time metric sync)
-// ---------------------------------------------------------------------------
-
-/**
- * Reads Steps records from Health Connect, aggregates by local calendar day,
- * and upserts one `daily_steps` UserMetric per day.
- */
 export async function syncDailySteps(timeRange: {
   startTime: number;
   endTime: number;
@@ -303,23 +276,19 @@ export async function syncDailySteps(timeRange: {
   const hcRecords = allHcRecords;
   counts.totalRead = hcRecords.length;
 
-  // Aggregate step counts by local calendar day (midnight ms)
   const stepsByDay = new Map<number, number>();
   for (const record of hcRecords) {
     try {
       const ts = TimestampConverter.isoToUnix(record.startTime);
       const dayMs = localDayStartMs(new Date(ts));
       stepsByDay.set(dayMs, (stepsByDay.get(dayMs) ?? 0) + (record.count ?? 0));
-    } catch {
-      // skip malformed records
-    }
+    } catch {}
   }
 
   if (stepsByDay.size === 0) {
     return counts;
   }
 
-  // Load existing daily_steps metrics for the window
   const existingMetrics = await database
     .get<UserMetric>('user_metrics')
     .query(
@@ -376,10 +345,6 @@ export async function syncDailySteps(timeRange: {
   return counts;
 }
 
-// ---------------------------------------------------------------------------
-// Internal helpers
-// ---------------------------------------------------------------------------
-
 async function syncMetricTypeWithRetry(
   hcType: RecordType,
   transformer: (record: any) => Omit<TransformedMetric, 'externalId'>,
@@ -420,7 +385,6 @@ async function syncOneMetricType(
     skipped: 0,
   };
 
-  // 1. Read from Health Connect (paginated – HC returns max 1000 per call)
   const timeRangeFilter = {
     operator: 'between' as const,
     startTime: TimestampConverter.unixToIso(timeRange.startTime),
@@ -443,7 +407,6 @@ async function syncOneMetricType(
 
   counts.totalRead = allHcRecords.length;
 
-  // 2. Transform + validate → Map<externalId, TransformedMetric>
   const hcMap = new Map<string, TransformedMetric>();
   for (const hcRecord of allHcRecords) {
     try {
@@ -465,9 +428,6 @@ async function syncOneMetricType(
     }
   }
 
-  // 3. Load local HC-sourced metrics for this type in the window.
-  // Use HC_TO_APP_METRIC_MAP so the query works even when hcMap is empty
-  // (avoids the Q.oneOf([]) invalid-SQL crash).
   const expectedMetricType = HC_TO_APP_METRIC_MAP[hcType as string];
   if (!expectedMetricType) {
     return counts;
@@ -493,14 +453,12 @@ async function syncOneMetricType(
 
   const HC_INDEXING_GRACE_MS = 30 * 60 * 1000; // 30 min — newly-written records may not be indexed yet
 
-  // 4. Reconcile in a single write transaction
   const now = Date.now();
   await database.write(async () => {
     for (const [externalId, record] of hcMap.entries()) {
       const existing = localByExternalId.get(externalId);
 
       if (!existing) {
-        // CREATE
         const encrypted = await encryptUserMetricFields({
           value: record.value,
           unit: record.unit,
@@ -518,7 +476,6 @@ async function syncOneMetricType(
         });
         counts.written++;
       } else {
-        // UPDATE if value changed
         const decrypted = await existing.getDecrypted();
         if (Math.abs(decrypted.value - record.value) > 0.0001) {
           const encrypted = await encryptUserMetricFields({

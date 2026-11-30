@@ -5,14 +5,11 @@ import { NutritionService } from '@/database/services/NutritionService';
 import { utcDayKeyFromLocalDate } from '@/utils/calendarDate';
 
 export type MacroStreak = {
-  /** Consecutive logged days ending at yesterday (current day excluded). */
   currentStreak: number;
-  /** Longest current streak ever observed, persisted across days. */
   bestStreak: number;
 };
 
 type MacroStreakState = MacroStreak & {
-  /** UTC-midnight key of the local day this was last computed on. */
   computedDayKey: number;
 };
 
@@ -38,16 +35,6 @@ async function readState(): Promise<MacroStreakState | null> {
   }
 }
 
-/**
- * Return the user's macro-logging streak, recomputing from the database at most once per
- * local calendar day. On the first read of a new day it recomputes the current streak
- * (consecutive logged days ending yesterday), promotes `bestStreak` when the current run is
- * longer, persists the result, and caches it for the rest of the day. Subsequent reads on the
- * same day return the cached values without touching the database.
- *
- * The best streak is only ever grown here, never recomputed historically — matching the
- * "replace it when the current streak is bigger" rule.
- */
 export async function getMacroStreak(date: Date = new Date()): Promise<MacroStreak> {
   const todayKey = utcDayKeyFromLocalDate(date);
   const stored = await readState();
@@ -62,9 +49,7 @@ export async function getMacroStreak(date: Date = new Date()): Promise<MacroStre
   const nextState: MacroStreakState = { computedDayKey: todayKey, currentStreak, bestStreak };
   try {
     await AsyncStorage.setItem(MACRO_STREAK_STATE, JSON.stringify(nextState));
-  } catch {
-    // Persisting the cache is best-effort; the streak still displays this session.
-  }
+  } catch {}
 
   return { currentStreak, bestStreak };
 }

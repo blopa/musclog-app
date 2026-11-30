@@ -20,16 +20,12 @@ describe('HOME_ACTIONS', () => {
       expect(HOME_ACTIONS[key]).toBeDefined();
       expect(HOME_ACTIONS[key].labelKey).toMatch(/^home\.actions\./);
       expect(HOME_ACTIONS[key].icon).toBeDefined();
-      // Declared per entry, never a fallthrough default: this is what stops a new key
-      // being silently offered on every device because nobody decided about it.
       expect(typeof HOME_ACTIONS[key].isAvailable).toBe('function');
     }
 
     expect(Object.keys(HOME_ACTIONS).sort()).toEqual([...HOME_ACTION_KEYS].sort());
   });
 
-  // Two actions sharing an icon are indistinguishable in the picker's list rows, where
-  // the icon is the only thing separating them from the label beside it.
   it('gives every action its own icon', () => {
     const icons = HOME_ACTION_KEYS.map((key) => HOME_ACTIONS[key].icon);
 
@@ -50,8 +46,6 @@ describe('log_cardio', () => {
 });
 
 describe('homeActionListLabel', () => {
-  // The tile label is two lines to fit the square button; a list row is one line, and
-  // no locale carries a second copy of the words just for that.
   it('collapses the tile label break into a space', () => {
     expect(homeActionListLabel('Track\nFood')).toBe('Track Food');
     expect(homeActionListLabel('Записать\nеду')).toBe('Записать еду');
@@ -62,8 +56,6 @@ describe('homeActionListLabel', () => {
 describe('orderHomeActionRows', () => {
   const available: HomeActionKey[] = ['start_workout', 'track_food', 'my_meals', 'add_note'];
 
-  // The chosen block has to read exactly as the home row does, or the position badges
-  // are pointing at an order the user cannot see.
   it('lists chosen actions first, in pick order', () => {
     expect(orderHomeActionRows(['add_note', 'start_workout'], available)).toEqual([
       'add_note',
@@ -100,8 +92,6 @@ describe('HOME_ACTIONS[key].isAvailable', () => {
   const isAvailable = (key: HomeActionKey, context: HomeActionContext) =>
     HOME_ACTIONS[key].isAvailable(context);
 
-  // Per the AI-affordance gating rule: an action inside a sheet must not advertise an
-  // LLM feature the user has no provider for, because tapping it would dead-end.
   it('hides the AI photo action when no provider is configured', () => {
     expect(isAvailable('ai_photo', native)).toBe(true);
     expect(isAvailable('ai_photo', { ...native, isAiConfigured: false })).toBe(false);
@@ -127,8 +117,6 @@ describe('HOME_ACTIONS[key].isAvailable', () => {
     expect(isAvailable('track_food', { ...native, hasCamera: false })).toBe(true);
   });
 
-  // The home screen renders whatever survives this filter, so a key with no gate of its
-  // own must stay available rather than silently emptying the action row.
   it('allows every ungated action on a configured native device', () => {
     const gated: HomeActionKey[] = ['ai_photo', 'scan_barcode'];
 
@@ -137,9 +125,6 @@ describe('HOME_ACTIONS[key].isAvailable', () => {
     }
   });
 
-  // Every catalogue entry must be reachable on some device. An action that can never be
-  // offered is dead config, a dead handler and a dead translation in every locale — which
-  // is what `log_weight` and `log_cardio` were before they were removed.
   it('has no permanently unavailable action', () => {
     for (const key of HOME_ACTION_KEYS) {
       const reachable = [
@@ -169,8 +154,6 @@ describe('reconcileHomeActions', () => {
     ]);
   });
 
-  // Opening the same database on web left anyone who had picked the camera actions below
-  // the floor, and a home row with one tile in it reads as a bug rather than a preference.
   it('tops a short selection back up to the floor', () => {
     const reconciled = reconcileHomeActions(['add_note', 'scan_barcode'], available);
 

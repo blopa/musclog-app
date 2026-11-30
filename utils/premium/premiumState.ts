@@ -5,15 +5,12 @@
 import { isRecord } from '../isRecord';
 import { IDENTITY_ERROR_CODES } from './workerError';
 
-/** Refresh the session token this long before it expires (plan 11 item 3). */
 export const TOKEN_REFRESH_MARGIN_MS = 5 * 60_000;
 
-/** Period statuses the Worker reports on `/v1/usage` and `/v1/session`. */
 export const PREMIUM_PERIOD_STATUSES = ['active', 'exhausted', 'revoked'] as const;
 
 export type PremiumPeriodStatus = (typeof PREMIUM_PERIOD_STATUSES)[number];
 
-/** Identity codes the app tells apart (from `workerError.ts`). Anything else is `unknown`. */
 export type PremiumFailureKind =
   | (typeof IDENTITY_ERROR_CODES)[number]
   | 'unavailable'
@@ -42,23 +39,19 @@ export type HostedConfig = {
   enabled: boolean;
   acceptingNew: boolean;
   visionEnabled: boolean;
-  // The app sends a per-request reasoning effort only when the Worker says it takes one.
   reasoningEffort: boolean;
   image: {
     maxPx: number;
     maxBytes: number;
     quality: number;
-    // Photos one request may carry, and the Worker's body cap in bytes (null: the app's default).
     maxImages: number;
     bodyMaxBytes: number | null;
   } | null;
   minAppVersion: string | null;
 };
 
-/** What the app shows: a period status once enrolled, or why there is none. */
 export type PremiumStatus = 'not_enrolled' | 'removed' | PremiumPeriodStatus;
 
-/** Maps a Worker answer to one failure kind. Never carries a message from the server. */
 export function failureKindOf(result: {
   status: number;
   errorCode: string | null;
@@ -84,7 +77,6 @@ export function isEntitlementLag(kind: PremiumFailureKind): boolean {
   return kind === 'subscription_required' || kind === 'entitlement_unavailable';
 }
 
-/** `{ count, max }` with whole numbers, `max >= 1` and `count <= max`, else null. */
 export function parseDevices(value: unknown): PremiumDevices | null {
   if (!isRecord(value)) {
     return null;
@@ -107,19 +99,16 @@ export function parseDevices(value: unknown): PremiumDevices | null {
   return { count, max };
 }
 
-/** A percentage from 0 to 100, else null. */
 export function parsePercent(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 100
     ? value
     : null;
 }
 
-/** An ISO instant, else null (a non-string, the empty string or anything `Date.parse` cannot read). */
 export function parseIsoDate(value: unknown): string | null {
   return typeof value === 'string' && !Number.isNaN(Date.parse(value)) ? value : null;
 }
 
-/** `/v1/enroll` and `/v1/session` share one response shape. */
 export function parseSessionGrant(body: unknown): SessionGrant | null {
   if (!isRecord(body) || !isRecord(body.period)) {
     return null;
@@ -176,7 +165,6 @@ export function parseHostedConfig(body: unknown): HostedConfig | null {
       ? {
           maxPx: image.maxPx,
           maxBytes: image.maxBytes,
-          // The Worker keeps JPEG quality as a whole percent (1 to 100); the app works in 0 to 1.
           quality: image.quality / 100,
           maxImages:
             Number.isInteger(image.maxImages) && (image.maxImages as number) >= 1
@@ -207,7 +195,6 @@ export function tokenNeedsRefresh(
   return nowMs >= expiresAtMs - marginMs;
 }
 
-/** What the app shows. Status comes from the Worker's answers, never from local CustomerInfo. */
 export function derivePremiumStatus(input: {
   enrolledRcId: string | null;
   removed: boolean;
@@ -224,7 +211,6 @@ export function derivePremiumStatus(input: {
   return input.lastStatus ?? 'active';
 }
 
-/** Failures the app-facing service adds to the Worker's: nothing here came from a server body. */
 export type PremiumActionFailure =
   | PremiumFailureKind
   | 'not_available'

@@ -5,7 +5,6 @@ import { getCurrentTimezone } from '@/utils/timezone';
 
 type ImportRow = Record<string, unknown>;
 
-/** Exports before this version stored cycle data as plaintext period_logs + flow/symptom metrics. */
 export const ENCRYPTED_CYCLE_EXPORT_VERSION = 36;
 
 const LEGACY_METRIC_TYPES = new Set(['period_flow', 'period_symptoms']);
@@ -21,12 +20,6 @@ const rowsOf = (parsed: ImportRow, table: string): ImportRow[] => {
 
 const isLive = (row: ImportRow) => row.deleted_at == null && row._status !== 'deleted';
 
-/**
- * Translates a pre-v36 backup into the current cycle tables before validation, so restoring an
- * old export lands in encrypted records instead of resurrecting the plaintext ones. Uses the same
- * conversion as the on-device boot migration. Rows are emitted as `_decrypted` plaintext payloads;
- * the importer encrypts them with this device's key like every other sensitive table.
- */
 export function normalizeCycleDataForImport(
   parsed: unknown,
   makeId: () => string = randomUUID
@@ -81,7 +74,6 @@ export function normalizeCycleDataForImport(
         notes: p.notes == null ? null : String(p.notes),
         timezone: typeof p.timezone === 'string' && p.timezone ? p.timezone : null,
       })),
-      // Installs that predate period_logs only carried the cached anchor on the cycle row.
       ...liveCycles
         .filter(
           (c) =>
@@ -131,7 +123,6 @@ export function normalizeCycleDataForImport(
     cycle._decrypted = true;
   }
 
-  // Blank the plaintext copies on every cycle row, deleted ones included.
   for (const cycle of cycles) {
     cycle.avg_cycle_length = 28;
     cycle.avg_period_duration = 5;

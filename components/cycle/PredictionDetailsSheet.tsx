@@ -14,11 +14,6 @@ type PredictionDetailsSheetProps = {
   onClose: () => void;
 };
 
-/**
- * What the estimate rests on: how many cycles, their median and range, and each cycle with
- * whether it was used and why not. A cycle can be switched out of the calculation (a mislogged
- * one should not distort every later estimate), and switching it back in is just as easy.
- */
 export function PredictionDetailsSheet({ visible, onClose }: PredictionDetailsSheetProps) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();

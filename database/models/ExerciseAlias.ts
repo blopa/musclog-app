@@ -1,11 +1,6 @@
 import { Model } from '@nozbe/watermelondb';
 import { field, writer } from '@nozbe/watermelondb/decorators';
 
-/**
- * A user-defined alternative name for an exercise ("BP" for bench press). Never edit one directly:
- * `ExerciseAliasService` rewrites the owning exercise's `search_text` in the same write, which is
- * the only reason an alias is searchable.
- */
 export default class ExerciseAlias extends Model {
   static table = 'exercise_aliases';
 

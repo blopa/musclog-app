@@ -1,13 +1,6 @@
 import { VOICE_NON_ACTIONS, VOICE_TOOLS } from '@/utils/voiceCommand/tools';
 import { VOICE_ACTION_TOOLS, type VoiceActionTool } from '@/utils/voiceCommand/types';
 
-/**
- * The whole system prompt of a voice command. Deliberately short (Apple's on-device model has
- * little context) and built without custom prompts, memories or a persona, so nothing a person
- * wrote for the coach can change which action runs.
- */
-
-/** Examples that run nothing, but for the question, which is the coach's when that is offered. */
 function nonActionExamples(offered: readonly VoiceActionTool[]): [said: string, command: string][] {
   const question = offered.includes('ask_coach') ? 'ask_coach' : 'none';
 
@@ -18,7 +11,6 @@ function nonActionExamples(offered: readonly VoiceActionTool[]): [said: string, 
   ];
 }
 
-/** The prompt naming the offered tools. `chosen`: the person picked which one they meant. */
 export function getVoiceCommandSystemPrompt(
   offered: readonly VoiceActionTool[] = VOICE_ACTION_TOOLS,
   chosen?: VoiceActionTool

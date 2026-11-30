@@ -44,7 +44,6 @@ describe('activity widget snapshot', () => {
     const workouts = rowLevels(snapshot, 'workouts');
     expect(workouts).toHaveLength(30);
     expect(workouts[29]).toBeGreaterThan(0);
-    // 29 days before today is the first square; the day before that is out of the window.
     expect(workouts[0]).toBeGreaterThan(0);
     expect(workouts.slice(1, 29).every((level) => level === 0)).toBe(true);
   });
@@ -58,7 +57,6 @@ describe('activity widget snapshot', () => {
       ]
     );
 
-    // One workout is the third of four steps; all four meals is the darkest, one meal the lightest.
     expect(rowLevels(snapshot, 'workouts')[29]).toBe(3);
     expect(rowLevels(snapshot, 'nutrition').slice(28)).toEqual([1, 4]);
   });
@@ -106,7 +104,6 @@ describe('expiredActivityWidgetSnapshot', () => {
     expect(after[28]).toBe(before[29]);
     expect(after[29]).toBe(0);
     expect(expired.state).toBe('ready');
-    // The input is not mutated.
     expect(rowLevels(snapshot, 'workouts')).toBe(before);
   });
 

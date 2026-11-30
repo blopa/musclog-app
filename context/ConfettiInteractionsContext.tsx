@@ -43,7 +43,6 @@ export const useConfettiInteractions = () => {
 export const ConfettiInteractionsProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  // null = not yet loaded; Set = loaded (may be empty = all done)
   const pendingRef = useRef<Set<string> | null>(null);
   const isMountedRef = useRef(true);
   const [loadStateGate] = useState(() => {
@@ -64,7 +63,6 @@ export const ConfettiInteractionsProvider: React.FC<{ children: React.ReactNode 
       try {
         const stored = await AsyncStorage.getItem(CONFETTI_INTERACTIONS_KEY);
 
-        // Fast path: sentinel means all activities have been celebrated.
         if (stored === CONFETTI_ALL_DONE_SENTINEL) {
           pendingRef.current = new Set();
           return;
@@ -73,24 +71,17 @@ export const ConfettiInteractionsProvider: React.FC<{ children: React.ReactNode 
         if (stored === null) {
           const onboardingDone = await AsyncStorage.getItem(ONBOARDING_COMPLETED);
           if (onboardingDone !== 'true') {
-            // Fresh install (seeder hasn't written the key yet): prime all activities in memory
-            // so confetti fires correctly during onboarding. Do NOT write to storage — the
-            // seeder will do that once it finishes seeding.
             pendingRef.current = new Set(ALL_CONFETTI_ACTIVITIES);
           }
 
-          // Existing user upgrading (onboarding done, key absent): AppBoot.tsx runs the DB
-          // migration and writes the key. Keep pendingRef empty for this boot.
           return;
         }
 
         const parsed = JSON.parse(stored);
 
         if (Array.isArray(parsed)) {
-          // New format: array of pending activity strings.
           const pending = new Set<string>(parsed);
 
-          // If onboarding is already done, onboarding confetti should not be pending.
           const onboardingDone = await AsyncStorage.getItem(ONBOARDING_COMPLETED);
           if (onboardingDone === 'true') {
             let changed = false;
@@ -112,8 +103,6 @@ export const ConfettiInteractionsProvider: React.FC<{ children: React.ReactNode 
 
           pendingRef.current = pending;
         } else if (typeof parsed === 'object' && parsed !== null) {
-          // Old format: { [activity]: true } dict of *completed* activities.
-          // Migrate: pending = all activities NOT marked true in the old dict.
           const completed = new Set(
             Object.entries(parsed as Record<string, unknown>)
               .filter(([, v]) => v === true)
@@ -151,7 +140,6 @@ export const ConfettiInteractionsProvider: React.FC<{ children: React.ReactNode 
 
       const pending = pendingRef.current;
 
-      // Fast path: nothing pending.
       if (!pending || pending.size === 0 || !pending.has(activity)) {
         return false;
       }

@@ -1,20 +1,6 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
-/**
- * These components render through React Native primitives that this repo cannot mount under Jest,
- * so the rules are checked at source level. Only the invariants are pinned, not how each gate is
- * spelled, so a refactor that keeps the behaviour passes:
- *
- * 1. Leaves never read the camera hook.
- * 2. Each leaf's camera prop is optional and its button is conditional on that prop.
- * 3. The camera fact has one source: SmartCameraContext exposes no `hasCamera` and keeps the backstop.
- * 4. The form scanner gates itself; its callers pass `openScanner` through without the hook.
- * 5. Screen owners that supply camera handlers read `hasCamera`.
- * 6. Other owners read `useHasCamera()` from CameraView.
- *
- * Whitespace is collapsed before matching, so formatting (indentation, line breaks) is never pinned.
- */
 const ROOT = join(__dirname, '..', '..');
 
 function source(relativePath: string): string {

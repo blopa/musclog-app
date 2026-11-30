@@ -12,7 +12,6 @@ type EditPersonalInfoModalProps = {
   onClose: () => void;
   onSave?: (data: PersonalInfo & { photoUri?: string }) => void;
   initialData?: PersonalInfo & { photoUri?: string };
-  /** When true, date of birth is edited under Fitness details instead. */
   hideDob?: boolean;
 };
 

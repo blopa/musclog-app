@@ -33,26 +33,19 @@ import { DatePickerModal } from './DatePickerModal';
 type CopyDayFromHistoryModalProps = {
   visible: boolean;
   onClose: () => void;
-  /** The day being copied into. */
   targetDate: Date;
-  /** Items already logged on the target day — drives the "will be added on top" note. */
   targetDayItemCount: number;
   onConfirm: (logIds: string[], sourceDate: Date) => Promise<void>;
   isLoading?: boolean;
-  /** Day the source starts on when the modal opens (for example, yesterday from a voice command). */
   initialSourceDate?: Date | null;
-  /** Copy only this meal of the source day; the title names it. */
   sourceMealType?: MealType;
-  /** The meal being copied into; shows a one-line note under the target notice. */
   targetMealType?: MealType;
 };
 
-/** The meal's heading, from the diary's own table. */
 function mealTitleKey(mealType: MealType): string {
   return MEAL_TYPES.find((meal) => meal.type === mealType)?.titleKey ?? 'food.meals.other';
 }
 
-/** A UTC-normalized day key rendered as a device-local Date for pickers and queries. */
 function localDateFromDayKey(dayKey: number): Date {
   return calendarDateFromRecordDay(dayKey, '+00:00');
 }
@@ -97,7 +90,6 @@ export function CopyDayFromHistoryModal({
       }
     };
 
-    // Opening with a preset day starts on it; the preview then loads like a picked day.
     const preselect = () => {
       setSourceDate(initialSourceDate ? localCalendarDayDate(initialSourceDate) : null);
     };
@@ -106,13 +98,11 @@ export function CopyDayFromHistoryModal({
     if (visible) {
       preselect();
     }
-    // Only the open transition matters; a changed preset while open is not re-applied.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
 
   const chooseSourceDate = (date: Date) => {
     setSourceDate(localCalendarDayDate(date));
-    // A different day is a different set of rows; start it fully ticked.
     setDeselectedItemIds(new Set());
   };
 
@@ -153,8 +143,6 @@ export function CopyDayFromHistoryModal({
   };
 
   const isConfirmDisabled = isBusy || !sourceDate || summary.itemCount === 0;
-  // Copying "today into today" would just duplicate the day, and the source list already
-  // excludes it — cap the manual picker at yesterday so the two agree.
   const latestSelectableSourceDate = localCalendarDayPlusDays(targetDate, -1);
 
   const renderRecentDay = (day: RecentLoggedDay) => {
@@ -349,7 +337,6 @@ export function CopyDayFromHistoryModal({
         pointerEvents={isBusy ? 'none' : 'auto'}
         style={{ opacity: isBusy ? 0.65 : 1 }}
       >
-        {/* Heads-up: the copy is additive, so say so before the user commits. */}
         {targetDayItemCount > 0 ? (
           <View
             className="flex-row items-center gap-3 rounded-control px-4 py-3"
@@ -381,7 +368,6 @@ export function CopyDayFromHistoryModal({
           </Text>
         )}
 
-        {/* Recent days that actually have food — faster than hunting through a calendar. */}
         <View className="gap-2">
           <Text className="text-xs font-semibold" style={{ color: theme.colors.text.secondary }}>
             {t('food.actions.copyDayRecentDays')}
@@ -409,7 +395,6 @@ export function CopyDayFromHistoryModal({
           )}
         </View>
 
-        {/* Older than the recent window: fall back to the full picker. */}
         <DatePickerInput
           label={t('food.actions.sourceDate')}
           selectedDate={sourceDate ?? latestSelectableSourceDate}

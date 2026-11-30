@@ -281,7 +281,6 @@ describe('starting a download', () => {
     expect(await localModelStore.getInstalled()).toBeNull();
     expect([...mockFs.keys()].some((key) => key.includes('installed.json'))).toBe(false);
     expect([...mockFs.keys()].some((key) => key.includes('/.partial'))).toBe(false);
-    // A published file that no longer hashes to its manifest is a fault to look at, not just a retry.
     expect(reportAiEvent).toHaveBeenCalledWith(
       'local-model-checksum-mismatch',
       expect.objectContaining({ file: 'LFM2.5-VL-450M-Q4_0.gguf' })
@@ -367,7 +366,6 @@ describe('starting a download', () => {
     const download = localModelStore.start({ withProjector: false });
     await ready;
 
-    // Simulate download finishing right before pauseAsync fails.
     mockFs.set(dest, { dir: false, size: file.bytes });
     finish({ status: 200, uri: dest });
     const pause = localModelStore.pause();
@@ -605,7 +603,6 @@ function modelDestination() {
   };
 }
 
-/** A download that stays open until `finish` is called, with a configurable pause. */
 function holdNextDownload(pauseAsync: () => Promise<unknown>) {
   const fs = jest.requireMock('expo-file-system/legacy');
   const handle = {} as {
@@ -630,7 +627,6 @@ function holdNextDownload(pauseAsync: () => Promise<unknown>) {
   return handle;
 }
 
-/** Holds the next `deleteAsync` call open until the returned `release` is called. */
 function gateNextDelete() {
   const fs = jest.requireMock('expo-file-system/legacy');
   const original = fs.deleteAsync.getMockImplementation();

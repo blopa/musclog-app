@@ -6,11 +6,6 @@ import {
   contractDocumentSchema,
 } from '@/utils/aiOnboarding/contract';
 
-/**
- * The compact, versioned JSON Schema handed to external assistants. Built from the same zod
- * pieces the app validates with, so the document an assistant is told to write and the document
- * Musclog accepts cannot drift apart.
- */
 export function buildContractJsonSchema(): Record<string, unknown> {
   const generated = z.toJSONSchema(contractDocumentSchema, { io: 'input' }) as Record<
     string,

@@ -42,7 +42,6 @@ export default function DeloadCalculatorToolPage() {
 
   const validation = validateDeloadInput(weight, sets, units);
   const problem = validation.ok ? null : validation.problem;
-  // A barbell needs a readable gym; the other equipment uses a standard one.
   const plan =
     validation.ok && (!isBarbell || gymState.gym)
       ? planDeload(validation.input, { units, equipment, gym: gymState.gym })

@@ -1,15 +1,3 @@
-/**
- * Optical transfer — the entry point.
- *
- * Picks a direction and collects the optional passphrase, then hands off to the send or receive
- * screen. Both are mounted as children rather than siblings (see `docs/FIXES.md`).
- *
- * On the passphrase: the QR stream is plaintext light — anything on the sending screen is readable
- * by any camera pointed at it for the duration. A passphrase is what makes a bystander's recording
- * useless. It is optional because both phones are usually in the same pair of hands, and it must
- * be typed identically on both.
- */
-
 import { ScanLine, Send } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -42,8 +30,6 @@ export function OpticalTransferModal({ visible, onClose }: OpticalTransferModalP
   const [receiveVisible, setReceiveVisible] = useSubModalVisibility(visible);
   const [passphrase, setPassphrase] = useState('');
 
-  // The same setting that forces a passphrase on file exports applies here — the optical channel
-  // is strictly more exposed than a file the user hands to one app.
   const passphraseRequired = Boolean(requireExportEncryption);
   const canSend = !passphraseRequired || passphrase.length > 0;
 
@@ -94,9 +80,6 @@ export function OpticalTransferModal({ visible, onClose }: OpticalTransferModalP
           ) : null}
         </View>
 
-        {/* Web is a first-class end of a transfer, not a degraded one — a laptop screen is a
-            better sender than a phone, and its webcam a workable receiver. What is worth saying is
-            which half of the hardware each direction uses. */}
         {Platform.OS === 'web' ? (
           <Text className="text-xs text-text-tertiary">{t('opticalTransfer.webNote')}</Text>
         ) : null}

@@ -46,12 +46,6 @@ export class ChatService {
     });
   }
 
-  /**
-   * Fetch messages for a context, newest-first (DESC), with optional pagination.
-   * @param context The conversation context ('general' | 'exercise' | 'nutrition')
-   * @param limit  How many messages to return
-   * @param offset How many messages to skip (for load-more of older messages)
-   */
   static async getMessagesByContext(
     context: ChatMessageContext,
     limit?: number,
@@ -127,16 +121,6 @@ export class ChatService {
       .fetch();
   }
 
-  /**
-   * Rewrites the seeded welcome message of every conversation that still holds nothing else, so a
-   * new coach persona greets the user in its own name. A conversation counts as untouched when its
-   * ONLY live message is a coach message that is the welcome — either marked with the `welcome`
-   * payload or, for installs seeded before the marker existed, one of `legacyTexts` (the welcome in
-   * every bundled language). Anything else (a reply, an insight, an exchange) is real history and
-   * is never touched, nor even loaded: each conversation is counted first and read only when it
-   * holds exactly one message. Reads and the one batch of writes share a writer, so a message
-   * arriving in between cannot be overwritten by a rewrite decided before it.
-   */
   static async rewriteUntouchedWelcomeMessages(
     textsByContext: Record<ChatMessageContext, string>,
     legacyTexts: ReadonlySet<string>
@@ -185,10 +169,6 @@ export class ChatService {
     });
   }
 
-  /**
-   * Soft-delete all messages for a specific conversation context.
-   * @param context The conversation context to delete ('general' | 'exercise' | 'nutrition')
-   */
   static async deleteMessagesByContext(context: ChatMessageContext): Promise<void> {
     const messages = await database
       .get<ChatMessage>('chat_messages')

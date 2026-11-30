@@ -10,12 +10,6 @@ import { TRAINING_DAYS_OPTIONS } from '@/utils/onboardingTraining';
 import { cmToDisplay, kgToDisplay } from '@/utils/unitConversion';
 import { getHeightUnit, getWeightUnit } from '@/utils/units';
 
-/**
- * How each answer is named and shown. These are whole translation keys in tables rather than keys
- * built at the call site, so `check-translations` can see them, and so the compiler (these are
- * `Record<FieldKey, …>`) demands a decision when the contract gains an answer.
- */
-
 export const FIELD_LABEL_KEYS: Record<FieldKey, string> = {
   fullName: 'aiOnboarding.fields.fullName',
   units: 'aiOnboarding.fields.units',
@@ -39,7 +33,6 @@ export type ReviewSection = {
   fields: readonly FieldKey[];
 };
 
-/** The review groups answers the way the guided screens do, in the same order. */
 export const REVIEW_SECTIONS: readonly ReviewSection[] = [
   {
     titleKey: 'aiOnboarding.review.sections.aboutYou',
@@ -60,7 +53,6 @@ export const REVIEW_SECTIONS: readonly ReviewSection[] = [
   },
 ];
 
-/** Answers that may be left out. Everything else must be present before setup can be applied. */
 export const OPTIONAL_FIELDS: ReadonlySet<FieldKey> = new Set<FieldKey>([
   'fullName',
   'birthDate',
@@ -73,7 +65,6 @@ export const OPTIONAL_FIELDS: ReadonlySet<FieldKey> = new Set<FieldKey>([
 
 export type Choice = { value: string | number; labelKey?: string; labelText?: string };
 
-/** The choices of an answer picked from a fixed list, in the contract's own order. */
 function choicesFor<V extends string | number>(
   values: readonly V[],
   labelKeys: Record<V, string>
@@ -81,10 +72,6 @@ function choicesFor<V extends string | number>(
   return values.map((value) => ({ value, labelKey: labelKeys[value] }));
 }
 
-/**
- * The offered values come from the contract's enumerations and the labels are the ones the guided
- * screens already use, so the two paths can never offer or name a choice differently.
- */
 export const FIELD_CHOICES: Partial<Record<FieldKey, readonly Choice[]>> = {
   units: choicesFor(CONTRACT_ENUMS.units, {
     metric: 'onboarding.quickPreferences.metric',
@@ -114,7 +101,6 @@ export const FIELD_CHOICES: Partial<Record<FieldKey, readonly Choice[]>> = {
     weight_loss: 'onboarding.quickGoals.weightLoss',
     general: 'onboarding.quickGoals.general',
   }),
-  // Offered in the order the guided screen shows them, not the enumeration's.
   weightGoal: choicesFor(['lose', 'maintain', 'gain'] as const satisfies readonly WeightGoal[], {
     lose: 'onboarding.quickGoals.lose',
     maintain: 'onboarding.quickGoals.maintain',
@@ -151,7 +137,6 @@ export type AnswerFormatters = {
   formatDate: (isoDate: string) => string;
 };
 
-/** The text shown for one answer, or null when it has not been answered. */
 export function formatAnswer(
   field: FieldKey,
   draft: OnboardingAnswersDraft,

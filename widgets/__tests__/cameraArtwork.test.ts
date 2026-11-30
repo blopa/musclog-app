@@ -1,6 +1,5 @@
 import { copyCameraArtwork } from '@/widgets/cameraArtwork';
 
-/** What the "disk" holds, by URI. */
 const mockFiles = new Set<string>();
 
 jest.mock('../../assets/camera-widget.png', () => 1, { virtual: true });

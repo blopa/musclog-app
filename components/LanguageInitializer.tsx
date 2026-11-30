@@ -8,14 +8,10 @@ export function LanguageInitializer() {
   const { isLoading, language } = useSettings();
 
   useEffect(() => {
-    // Until settings load, `language` is a default (or the mirrored value that
-    // `AppDbReadyGate` has already applied); switching to a default would flash
-    // English before the stored language arrives.
     if (isStaticExport || isLoading) {
       return;
     }
 
-    // Only set the language if it's different from the current language
     if (language && i18n.language !== language) {
       i18n.changeLanguage(language).catch((err) => {
         console.warn('[LanguageInitializer] Failed to change language:', err);

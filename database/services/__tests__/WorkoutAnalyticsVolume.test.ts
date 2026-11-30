@@ -97,7 +97,7 @@ describe('WorkoutAnalytics', () => {
         { endDate: Date.now(), startDate: Date.now() - 2000 }
       );
 
-      expect(result[0].totalVolume).toBe(vol(105, 10)); // Only workout-2
+      expect(result[0].totalVolume).toBe(vol(105, 10));
     });
 
     it('looks every exercise up in one query instead of one find per set', async () => {
@@ -137,7 +137,6 @@ describe('WorkoutAnalytics', () => {
 
     it('should handle exercise not found gracefully', async () => {
       const fixture = buildFixture({
-        // No `exercises` row for ex-1.
         sets: [{ exerciseId: 'ex-1', workoutLogId: 'workout-1', weight: 100, reps: 10 }],
         workouts: [{ id: 'workout-1', startedAt: Date.now() }],
       });
@@ -176,7 +175,7 @@ describe('WorkoutAnalytics', () => {
       ]);
 
       expect(result[0].totalVolume).toBeCloseTo(vol(100, 10) + vol(105, 10), 5);
-      expect(result[0].exerciseCount).toBe(1); // Same exercise
+      expect(result[0].exerciseCount).toBe(1);
     });
   });
 

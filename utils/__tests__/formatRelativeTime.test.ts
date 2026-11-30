@@ -2,7 +2,6 @@ import { enUS } from 'date-fns/locale';
 
 import { formatRelativeTime } from '@/utils/formatRelativeTime';
 
-// Echoes the key plus the interpolated values so assertions can see both.
 const t = ((key: string, options?: Record<string, unknown>) =>
   options ? `${key}:${JSON.stringify(options)}` : key) as any;
 
@@ -10,7 +9,6 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
-// Fixed clock: tests must never read the real one.
 const NOW = new Date('2026-08-05T12:00:00Z').getTime();
 
 const format = (timestamp: number, now = NOW) =>
@@ -77,7 +75,6 @@ describe('formatRelativeTime', () => {
     });
     const { value } = JSON.parse(result.slice(result.indexOf(':') + 1));
 
-    // ar-EG renders digits in Eastern Arabic numerals — proof the locale reached Intl.
     expect(value).not.toBe('45');
     expect(typeof value).toBe('string');
   });

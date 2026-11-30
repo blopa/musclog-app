@@ -33,7 +33,6 @@ const DESCRIPTION_KEYS: Record<PeriodLogMode, string> = {
 type PeriodLogModalProps = {
   visible: boolean;
   onClose: () => void;
-  /** When true, the modal logs period end instead of period start */
   mode?: PeriodLogMode;
   initialDate?: Date;
 };
@@ -51,7 +50,6 @@ export function PeriodLogModal({
   const [selectedDate, setSelectedDate] = useState<Date>(() =>
     localCalendarDayDate(initialDate ?? new Date())
   );
-  // One picker serves both dates: a modal may not contain sibling modals.
   const [picker, setPicker] = useState<'start' | 'end' | null>(null);
   const [endChoice, setEndChoice] = useState<EndChoice>({ kind: 'unknown', date: null });
   const [isSaving, setIsSaving] = useState(false);

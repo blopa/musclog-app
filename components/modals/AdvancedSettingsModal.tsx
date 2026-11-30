@@ -361,7 +361,6 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
       title={t('settings.appBehaviorSettings.title')}
     >
       <View className="gap-6 px-4 py-6" style={{ minHeight: '100%' }}>
-        {/* Reminders Section */}
         <View>
           <SectionLabel className="mb-2 px-1">
             {t('settings.advancedSettings.reminders')}
@@ -377,7 +376,6 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
           </ListGroup>
         </View>
 
-        {/* Privacy & Diagnostics Section */}
         <View>
           <SectionLabel className="mb-2 px-1">
             {t('settings.advancedSettings.privacyDiagnostics')}
@@ -387,7 +385,6 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
           <ToggleInput items={behaviorItems} />
         </View>
 
-        {/* Workouts Section */}
         <View>
           <SectionLabel className="mb-2 px-1">
             {t('settings.advancedSettings.workouts')}
@@ -420,13 +417,11 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
           />
         </View>
 
-        {/* Charts Section */}
         <View>
           <SectionLabel className="mb-2 px-1">{t('settings.advancedSettings.charts')}</SectionLabel>
           <ToggleInput items={chartTooltipPositionItems} />
         </View>
 
-        {/* Nutrition Section */}
         <View>
           <SectionLabel className="mb-2 px-1">
             {t('settings.advancedSettings.nutrition')}

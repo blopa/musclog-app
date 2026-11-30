@@ -31,8 +31,6 @@ export function useFoodScreenModals() {
   const [isCopyDayModalVisible, setIsCopyDayModalVisible] = useState(false);
   const [isCopyDayLoading, setIsCopyDayLoading] = useState(false);
 
-  // The query is optional: opening without one clears any query left from an earlier open.
-  // Only a non-empty string is kept, so a stray value (such as an event object) is never read.
   const openFoodSearch = useCallback((tab: FoodSearchTab = 'all', query?: string) => {
     setFoodSearchInitialTab(tab);
     setFoodSearchInitialQuery(typeof query === 'string' && query.trim() ? query : undefined);
@@ -75,11 +73,6 @@ export function useFoodScreenModals() {
     setSaveForLaterPendingMealType(null);
   }, []);
 
-  // Each group below is a plain object literal rebuilt every render, but every function it
-  // contains is already stable (useCallback with no deps beyond its own setters). Consumers
-  // that need a stable dependency should depend on the specific function they use (e.g.
-  // `savedForLater.setHasItems`), not on the group object itself — the group's own identity is
-  // *not* stable and isn't meant to be relied on in a dependency array.
   return {
     foodSearch: {
       initialTab: foodSearchInitialTab,

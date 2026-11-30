@@ -7,7 +7,6 @@ import { configureBasicGenAI } from './gemini';
 
 export type AiKeyTestResult = 'ok' | 'rejected' | 'network';
 
-/** How long a key test may take. A bad connection should say so, not spin. */
 const KEY_TEST_TIMEOUT_MS = 15_000;
 
 async function withTimeout<T>(work: Promise<T>): Promise<T> {
@@ -24,12 +23,6 @@ async function withTimeout<T>(work: Promise<T>): Promise<T> {
   }
 }
 
-/**
- * Checks a key with the cheapest request each provider offers, so a typo is caught while the user is
- * still on the settings screen instead of on their first scan. It tests the key as typed, saved or
- * not. "rejected" means the provider said no; anything else that failed (offline, DNS, a timeout) is
- * "network" — the key may be fine, and saying it was rejected would send the user to retype it.
- */
 export async function testApiKey(
   provider: 'gemini' | 'openai' | 'claude',
   apiKey: string,
@@ -51,7 +44,6 @@ export async function testApiKey(
         client.generateContent({ contents: [{ role: 'user', parts: [{ text: 'ping' }] }] })
       );
     } else if (provider === 'claude') {
-      // Listing models is free and needs only a valid key, so no model has to be chosen or billed.
       await withTimeout(buildClaudeClient(key, 0).models.list({ limit: 1 }));
     } else {
       const client = new OpenAI({ apiKey: key, dangerouslyAllowBrowser: true, maxRetries: 0 });

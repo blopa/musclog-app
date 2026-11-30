@@ -11,29 +11,21 @@
  * declaration like any other, so it substitutes `var()` normally.
  */
 
-/** Opaque tokens are stored as bare `r g b` channels, so alpha is a caller's choice. */
 const channels = (token: string, alpha?: number) =>
   alpha === undefined ? `rgb(var(--c-${token}))` : `rgb(var(--c-${token}) / ${alpha})`;
 
-/** On-surface ink: the hairlines and washes that used to be spelled `rgba(255,255,255,a)`. */
 export const ink = (alpha: number) => channels('ink-DEFAULT', alpha);
 
-/** The brand at working strength — buttons, links, active borders. */
 export const brand = (alpha?: number) => channels('accent-primary', alpha);
 
-/** The brand at its most luminous — glows, hero highlights, icon strokes. */
 export const brandBright = (alpha?: number) => channels('accent-bright', alpha);
 
-/** What a backdrop darkens towards. Dark in every palette, by definition. */
 export const scrim = (alpha: number) => channels('scrim-base', alpha);
 
-/** The page ground, for the bars and sheets that float above it. */
 export const surface = (alpha?: number) => channels('bg-primary', alpha);
 
-/** The raised ground a card sits on. */
 export const surfaceCard = (alpha?: number) => channels('bg-card', alpha);
 
-/** Semantic hues for decorative accents (feature icons, comparison chips, charts). */
 export const hue = (
   name: 'amber' | 'error' | 'indigo' | 'info' | 'pink' | 'purple' | 'rose' | 'success' | 'warning',
   alpha?: number
@@ -41,7 +33,6 @@ export const hue = (
 
 export const BRAND_GREEN = brand();
 export const BRAND_GREEN_BRIGHT = brandBright();
-/** Ink on the brand — near-black on green in the dark palettes, white in the light ones. */
 export const ON_BRAND = channels('text-on-accent');
 
 export const HEADING_TEXT = channels('text-primary');

@@ -1,12 +1,6 @@
-// Applying a review of a meal estimate. Pure and relative-import-only. A second look at a meal
-// (with the description or photo) answers two things: what was eaten but is not listed, and which
-// portions look wrong. Code applies the portions (scaling the numbers by the gram ratio) and hands
-// back what to estimate; a figure the model gives for an ingredient is never taken as it is.
-
 import type { TrackedMeal, TrackMealIngredient } from './coachAI';
 import { normalizeFoodName } from './foodName';
 
-/** `englishName` is the plain English name of a missing ingredient, used only to find it among the stored foods. */
 export type MealReviewItem = { name: string; grams: number; englishName?: string };
 
 export type MealReview = {
@@ -42,11 +36,6 @@ function scaled(ingredient: TrackMealIngredient, grams: number): TrackMealIngred
   };
 }
 
-/**
- * The meal with its corrected portions, and the ingredients the review says are missing (name and
- * grams only, to be estimated). A correction that names no listed ingredient, or gives grams that
- * are not a positive number, is ignored; so is a "missing" ingredient the meal already lists.
- */
 export function applyMealReview(
   meal: TrackedMeal,
   review: MealReview | null | undefined

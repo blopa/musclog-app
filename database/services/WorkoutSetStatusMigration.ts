@@ -8,7 +8,6 @@ import { inferLegacyWorkoutSetCompletionStatus } from '@/utils/workoutSetComplet
 
 const MIGRATION_BATCH_SIZE = 200;
 
-/** LokiJS fallback for v26; native SQLite performs the same rewrite in migration-v26. */
 export class WorkoutSetStatusMigration {
   static async run(): Promise<void> {
     while (true) {

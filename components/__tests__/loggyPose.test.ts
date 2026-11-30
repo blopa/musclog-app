@@ -5,13 +5,11 @@ const root = join(__dirname, '..', '..');
 const POSES = join(root, 'assets', 'avatars', 'loggy-poses');
 const ANIMATED = join(root, 'assets', 'avatars', 'loggy-animated');
 const source = readFileSync(join(root, 'components', 'LoggyPose.tsx'), 'utf8');
-// The generator writes the pose table, so a pose with a drawing cannot be left out of it.
 const registry = readFileSync(
   join(root, 'components', 'loggy', 'animated', 'loggyPoses.ts'),
   'utf8'
 );
 
-/** The aspect the component draws at: width over height of the SVG's own `viewBox`. */
 function viewBoxAspect(file: string): number {
   const match = /viewBox="\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)\s*"/.exec(
     readFileSync(file, 'utf8')
@@ -31,8 +29,6 @@ describe('LoggyPose', () => {
     expect(svgs.length).toBeGreaterThan(0);
   });
 
-  // The still is the generated component drawn without a clock, so the pose table holds the one
-  // component per pose; its proportions are written into it by the generator, from the same SVG.
   it.each(svgs)('%s is in the pose table with its generated component', (svg) => {
     const pose = svg.replace(/^loggy-/, '').replace(/\.svg$/, '');
     const component = `Loggy${pose.charAt(0).toUpperCase()}${pose.slice(1)}Animated`;
@@ -79,8 +75,6 @@ describe('animated Loggy', () => {
     expect(viewBoxAspect(join(ANIMATED, svg))).toBeCloseTo(viewBoxAspect(join(POSES, svg)), 2);
   });
 
-  // A copy drawn some other way (the wave was once raster layers) drifts from its still and
-  // splits at the joints it moves.
   it.each(animated)('%s is drawn from its still, path for path', (svg) => {
     const file = readFileSync(join(ANIMATED, svg), 'utf8');
     const still = new Set(readFileSync(join(POSES, svg), 'utf8').match(/<path [^>]*\/>/g) ?? []);
@@ -91,8 +85,6 @@ describe('animated Loggy', () => {
     expect(paths.filter((path) => !still.has(path))).toEqual([]);
   });
 
-  // Each component is generated and paints Loggy's greens from `colors`, so a theme can recolour
-  // him; a pose that kept the hex would stay emerald in every theme.
   it.each(animated)('%s paints his greens from the colours it is given', (svg) => {
     const pose = svg.replace(/^loggy-/, '').replace(/\.svg$/, '');
     const component = `Loggy${pose.charAt(0).toUpperCase()}${pose.slice(1)}Animated`;
@@ -103,8 +95,6 @@ describe('animated Loggy', () => {
 
     expect(generated).toContain('fill={colors.body}');
     expect(generated).not.toContain('var(');
-    // The salad's lettuce is food, drawn in the same greens in every theme; no other pose has a
-    // fixed copy of one.
     if (pose !== 'salad') {
       expect(generated).not.toMatch(/"#(47ad92|2f7e78|3d9183)"/i);
     }

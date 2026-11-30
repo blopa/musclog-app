@@ -10,13 +10,12 @@ type AccordionProps = {
   isOpen: boolean;
   onToggle: () => void;
   children: ReactNode;
-  // Optional props for customization
   count?: number;
   icon?: ComponentType<{ size: number; color: string }>;
-  headerContent?: ReactNode; // Custom header content if icon/count doesn't fit
+  headerContent?: ReactNode;
   className?: string;
   animationDuration?: number;
-  maxHeight?: number; // Max height for content animation
+  maxHeight?: number;
 };
 
 export function Accordion({

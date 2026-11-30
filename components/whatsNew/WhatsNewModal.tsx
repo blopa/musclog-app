@@ -40,7 +40,6 @@ function unhandledModalAction(action: never): never {
   throw new Error(`Missing What's new modal: ${action}`);
 }
 
-/** The one modal an action block opened, rendered inside the tour so iOS can present it. */
 function renderActionModal(
   action: WhatsNewModalAction | null,
   visible: boolean,
@@ -73,13 +72,10 @@ export function WhatsNewModal({ visible, flow, onDismiss, onNavigate }: Props) {
     visible,
     null
   );
-  // Once the pinned button has been used, the way out is "Done", not "Not now".
   const [openedPinned, setOpenedPinned] = useSubModalState(visible, false);
   const [closing, setClosing] = useState(false);
   const [closeFailed, setCloseFailed] = useSubModalState(visible, false);
   const closingRef = useRef(false);
-  // The tour can run past one screen (an upgrade across releases lists every page), so it shows
-  // a fade and a chevron while there is more below.
   const { scrollProps, FadeIndicator, scrollRef } = useScrollFade();
   const choices = useWhatsNewChoiceValues(visible && activeAction === null);
   const busy = closing || Object.values(choices.saving).some(Boolean);
@@ -130,7 +126,6 @@ export function WhatsNewModal({ visible, flow, onDismiss, onNavigate }: Props) {
   };
 
   const page = flow.pages[singlePage ? 0 : pageIndex - 1];
-  // On a one-page tour the page's main button sits in the footer, where it cannot scroll away.
   const pinned = singlePage
     ? page.blocks.find((block) => block.type === 'action' && block.primary)
     : undefined;
@@ -187,7 +182,6 @@ export function WhatsNewModal({ visible, flow, onDismiss, onNavigate }: Props) {
         <PageIndicators totalPages={total} currentPage={pageIndex} />
       </View>
       <View className="flex-row gap-3">
-        {/* Skip sits where Back does on every later page, so the footer never changes shape. */}
         <Button
           width="flex-1"
           variant="outline"

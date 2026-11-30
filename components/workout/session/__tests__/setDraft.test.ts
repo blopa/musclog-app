@@ -35,7 +35,6 @@ describe('draftFromSet', () => {
     expect(draftFromSet(set({ rirRecorded: true, repsInReserve: 0 }), 'metric', 'en-US').rir).toBe(
       '0'
     );
-    // Legacy performed sets carry no flag; their stored value is shown as it always was.
     expect(
       draftFromSet(set({ completionStatus: 'performed', repsInReserve: 2 }), 'metric', 'en-US').rir
     ).toBe('2');
@@ -156,7 +155,6 @@ describe('setDraftProblem', () => {
   it('refuses an emptied reps field instead of saving a performed set of 0 reps', () => {
     expect(setDraftProblem(draft('60', ''), 'en-US')).toBe('reps');
     expect(setDraftProblem(draft('60', '  '), 'en-US')).toBe('reps');
-    // Number('') is 0: this is exactly what used to reach the writer.
     expect(valuesFromDraft(draft('60', ''), 'metric', 'en-US', false).reps).toBe(0);
   });
 
@@ -170,7 +168,6 @@ describe('setDraftProblem', () => {
     expect(setDraftProblem(draft('', '8'), 'en-US')).toBe('weight');
     expect(setDraftProblem(draft('abc', '8'), 'en-US')).toBe('weight');
     expect(setDraftProblem(draft('-5', '8'), 'en-US')).toBe('weight');
-    // Dutch writes 62,5; the lenient parser reads "62.5" there as 625, so it must not pass.
     expect(setDraftProblem(draft('62.5', '8'), 'nl-NL')).toBe('weight');
   });
 });

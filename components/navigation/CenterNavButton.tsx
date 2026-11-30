@@ -11,7 +11,6 @@ import {
 import { useTheme } from '@/hooks/useTheme';
 import { addOpacityToHex } from '@/theme';
 
-/** Larger than any screen, so a held finger never counts as having left the button. */
 const KEEP_TOUCH = { top: 4000, bottom: 4000, left: 4000, right: 4000 };
 
 /**
@@ -32,18 +31,12 @@ type CenterNavButtonProps = {
    * goes, instead of releasing once it leaves the button.
    */
   onPressMove?: (event: GestureResponderEvent) => void;
-  /** Moves the circle with a held finger. */
   offsetY?: number;
   /** On the web, a handler here keeps a long touch from opening the browser's context menu. */
   onLongPress?: () => void;
-  /** Where the button sits in the bar's row; the voice overlay places its hint above it. */
   onLayout?: (event: LayoutChangeEvent) => void;
 };
 
-/**
- * The round accent button in the middle of the bottom bar. The camera and the microphone both
- * render through it, so the circle, its size on a narrow screen and the active fill live here once.
- */
 export function CenterNavButton({
   icon: Icon,
   accessibilityLabel,

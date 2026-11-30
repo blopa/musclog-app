@@ -187,11 +187,6 @@ const CAMPAIGN_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign'] as const;
 
 export type CampaignParams = Partial<Record<(typeof CAMPAIGN_PARAMS)[number], string>>;
 
-/**
- * Remembers the `utm_*` tags of the landing URL for the tab's session (first touch wins), so a
- * store click several pages later can still say which post sent the visitor. Stays in
- * sessionStorage: nothing leaves the browser until the visitor accepts analytics.
- */
 export function captureCampaign() {
   if (!canUseDom()) {
     return;
@@ -214,9 +209,7 @@ export function captureCampaign() {
     if (Object.keys(campaign).length > 0) {
       window.sessionStorage.setItem(CAMPAIGN_STORAGE_KEY, JSON.stringify(campaign));
     }
-  } catch {
-    // Storage can be blocked (private windows); attribution is best effort.
-  }
+  } catch {}
 }
 
 export function getCampaign(): CampaignParams {
@@ -243,10 +236,6 @@ export function getCampaign(): CampaignParams {
   }
 }
 
-/**
- * Adds the remembered campaign to a Google Play URL as the install `referrer`, which Play Console
- * reports per tag. Without a campaign the URL is returned unchanged.
- */
 export function withPlayReferrer(url: string): string {
   const campaign = getCampaign();
   const referrer = new URLSearchParams(campaign as Record<string, string>).toString();

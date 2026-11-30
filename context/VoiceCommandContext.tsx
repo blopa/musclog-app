@@ -43,12 +43,10 @@ import { setPendingVoiceAction } from '@/utils/voiceCommand/voiceActionInbox';
 import type { WorkoutChoice } from '@/utils/voiceCommand/workoutMatch';
 
 type VoiceCommandContextType = {
-  /** Whether a spoken sentence can be turned into an action right now. */
   ready: boolean;
   submit: (transcript: string) => void;
 };
 
-/** Without a provider (a component rendered on its own) voice stays a plain transcript. */
 const VoiceCommandContext = createContext<VoiceCommandContextType>({
   ready: false,
   submit: () => {},
@@ -57,12 +55,6 @@ const VoiceCommandContext = createContext<VoiceCommandContextType>({
 const ERROR_SNACKBAR_MS = 4000;
 const FAILED_MESSAGE = { messageKey: 'voiceInput.command.failed' };
 
-/**
- * The one owner of a voice command, mounted once: each tab keeps its own copy of the bottom bar,
- * so the request, its modal and its outcome live here rather than in the button that was held. A
- * command for a screen is handed to it through the inbox; a weigh-in, a meal and a walk or run are
- * confirmed in sheets of this modal, so they never open over a tab the person has moved to.
- */
 export function VoiceCommandProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { t, i18n } = useTranslation();
@@ -110,10 +102,8 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
     setState(null);
   }, [abandon]);
 
-  // A lock may engage while the lookup runs or while its list is already visible.
   useEffect(() => {
     if (workoutLocked && state?.kind === 'workoutChoice') {
-      // Clear the hidden list when navigating away so it cannot reappear after unlock.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setState(null);
       router.navigate(NAV_DESTINATIONS.workouts.route);
@@ -247,7 +237,6 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
 
           return;
         case 'goTo':
-          // A screen this person does not have is answered like any other misread command.
           if (action.screen !== 'home' && !isNavItemAvailable(action.screen, isCycleActive)) {
             setState({ kind: 'pick', transcript, offered });
 
@@ -274,7 +263,6 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
           return;
         case 'openCamera': {
           setState(null);
-          // A photo mode only while the AI in use reads photos; else what the camera button opens.
           const mode = action.mode === 'barcode-scan' || isAiMealPhotoEnabled ? action.mode : null;
           openCamera({ ...(mode ? { mode } : {}), showBarcodeTextSearch: true });
 
@@ -298,7 +286,6 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
               activity: action.activity,
               distanceM: action.distanceM,
               durationS: action.durationS,
-              // The day that was said, at the current time.
               endedAt: combineLocalDateAndTime(action.day, new Date()),
             },
           });
@@ -323,7 +310,6 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
   const submit = useCallback(
     (transcript: string, tool?: VoiceActionTool) => {
       abandon();
-      // A command no screen took yet is replaced by this one.
       setPendingVoiceAction(null);
       const generation = generationRef.current;
       const controller = new AbortController();
@@ -341,7 +327,6 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
             return;
           }
 
-          // Whatever the reason, the person says what they meant and it is tried again.
           if (outcome.kind === 'rejected') {
             setState({ kind: 'pick', transcript, offered: outcome.offered });
 
@@ -427,7 +412,6 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
     }
   }, [close, showWrongTaskNotice]);
 
-  // Leaving the workout list without a pick: the command may have been the wrong one.
   const cancel = useCallback(() => {
     close();
     if (state?.kind === 'workoutChoice') {

@@ -11,7 +11,7 @@ type DateTimeSelectorCardProps = {
   onEdit: () => void;
   label: string;
   formattedValue: string;
-  noCard?: boolean; // When true, renders without GenericCard wrapper
+  noCard?: boolean;
 };
 
 export function DateTimeSelectorCard({

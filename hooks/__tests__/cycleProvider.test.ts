@@ -131,7 +131,6 @@ it('observes shared mood once for every cycle surface, and only while a cycle ex
   expect(result.current.moods).toEqual([{ date: 1, value: 3 }]);
   expect(result.current.moodsLoading).toBe(false);
   expect(mockMoods).toHaveBeenLastCalledWith(true);
-  // `today` is a local midnight that only moves with the calendar day, not a minute clock.
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   expect(result.current.today).toBe(today.getTime());
@@ -139,7 +138,6 @@ it('observes shared mood once for every cycle surface, and only while a cycle ex
 });
 
 it('does not observe cycles until the database is ready, then shows the cycle created meanwhile', async () => {
-  // A new install mounts the provider while first-run seeding still resets the database.
   let markReady!: () => void;
   mockDbReady = new Promise<void>((resolve) => {
     markReady = resolve;

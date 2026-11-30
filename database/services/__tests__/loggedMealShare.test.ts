@@ -116,7 +116,6 @@ describe('buildLoggedMealShareEnvelope', () => {
       { name: 'Breakfast · 10/8/2026' }
     );
 
-    // The receiver's importer only ever sees a `meal` kind — there is no logged-meal kind to learn.
     expect(envelope.kind).toBe('meal');
     expect(envelope.rootTable).toBe('meals');
     expect(envelope.records.meals[0]).toMatchObject({
@@ -136,8 +135,6 @@ describe('buildLoggedMealShareEnvelope', () => {
     ]);
     expect(envelope.records.meal_foods[1]).not.toHaveProperty('portion_id');
     expect(envelope.records.foods.map((row) => row.id)).toEqual(['food-1', 'food-2']);
-    // The logged portion plus each food's default portion, so the receiver's copy opens with the
-    // serving size the sender sees.
     expect(envelope.records.food_portions.map((row) => row.id).sort()).toEqual([
       'food-1-default',
       'food-2-default',
@@ -157,8 +154,6 @@ describe('buildLoggedMealShareEnvelope', () => {
     });
   });
 
-  // A portion owned by a meal has no owner in the envelope to point at. Dropping it alone would
-  // silently reinterpret the amount as grams, so the amount is converted along with it.
   it('converts the amount to grams when the logged portion cannot travel', async () => {
     const rice = food('food-1', 'Rice', 'per_100g');
     const bowl = portion('portion-bowl', 'Bowl', { owner_id: 'meal-9', owner_type: 'meal' });
@@ -195,13 +190,8 @@ describe('buildLoggedMealShareEnvelope', () => {
 
     const payload = await buildLoggedMealSharePayload([log('log-1', rice)], { name: 'Breakfast' });
 
-    // The container fields come from the one `shareSenderPayload` helper all three builders share.
-    // The receiver refuses a payload whose `payloadKind` it does not recognise, so a divergence
-    // here fails on the OTHER phone.
     expect(payload.payloadKind).toBe(OPTICAL_PAYLOAD_KIND_SHARE);
     expect(payload.exportVersion).toBe(OPTICAL_EXPORT_VERSION_SHARE);
-    // A logged meal has no photo of its own, so the send screen offers no toggle and says nothing
-    // about photos.
     expect(payload.photo).toBe('none');
     expect(payload.json).not.toContain('null');
     const parsed = parseShareEnvelope(payload.json);

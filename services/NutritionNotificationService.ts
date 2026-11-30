@@ -18,7 +18,6 @@ import { localDayKeyPlusCalendarDaysFromNow, localDayStartMs } from '@/utils/cal
 import { isSuppressed, planNutritionOverview } from '@/utils/notificationPolicy';
 import { weeklyReviewPeriod } from '@/utils/weeklyReviewPeriod';
 
-/** Offline nutrition reminders: the evening overview, check-ins and the weekly review. */
 export class NutritionNotificationService {
   static async scheduleNutritionOverview(options: { backOff?: boolean } = {}) {
     if (Platform.OS === 'web') {
@@ -28,15 +27,12 @@ export class NutritionNotificationService {
     const isEnabled = await SettingsService.getNotificationsNutritionOverview();
     const isNotificationsEnabled = await SettingsService.getNotifications();
 
-    // Clear existing
     await cancelScheduledByType('nutrition-overview');
 
     if (!isEnabled || !isNotificationsEnabled || options.backOff) {
       return;
     }
 
-    // One-offs for the coming week rather than a repeating trigger, so a pause or quiet hours can drop
-    // individual evenings. They are re-planned on boot and every foreground.
     const prefs = await loadNotificationPreferences();
     await Promise.all(
       planNutritionOverview(new Date(), prefs).map((date) =>
@@ -61,15 +57,12 @@ export class NutritionNotificationService {
 
     await NutritionNotificationService.scheduleWeeklyReviewNotification();
 
-    // Clear existing check-in notifications
     await cancelScheduledByType('nutrition-checkin');
 
     if (!isNotificationsEnabled) {
       return;
     }
 
-    // Fetch pending check-ins for the next 30 calendar days.
-    // checkin_date stores local-midnight ms, so both bounds must be calendar-day keys.
     const todayDayStart = localDayStartMs(new Date());
     const thirtyDaysFromNow = localDayKeyPlusCalendarDaysFromNow(30);
 
@@ -94,7 +87,6 @@ export class NutritionNotificationService {
       }
 
       const date = new Date(checkin.checkinDate);
-      // Set to 8 AM local time on the check-in day
       date.setHours(8, 0, 0, 0);
 
       if (date.getTime() <= Date.now() || isSuppressed(date, prefs)) {

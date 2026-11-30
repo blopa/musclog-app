@@ -22,12 +22,10 @@ describe('needsPremiumConsent', () => {
   });
 
   it('asks again, on the next turn-on, from a consent given before meal photos were named', () => {
-    // Version 2 named workouts, meals and body measurements but not photos.
     expect(needsPremiumConsent({ storedVersion: 2, nextValue: true })).toBe(true);
   });
 
   it('asks again, on the next turn-on, from a consent that named only OpenRouter', () => {
-    // Version 3 named one gateway; version 4 names OpenRouter and Otari.
     expect(needsPremiumConsent({ storedVersion: 3, nextValue: true })).toBe(true);
   });
 

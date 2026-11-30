@@ -141,13 +141,6 @@ async function prepareSavedForLaterItemCreate(
 
 const CYCLE_PAYLOAD_TABLES = new Set(['cycle_periods', 'cycle_day_logs', 'cycle_contexts']);
 
-/**
- * Restore the database from a dump string (full replace).
- * Decrypts with optional phrase, then clears and repopulates tables in dependency order.
- * Re-encrypts user_metrics, nutrition_logs, saved_for_later_groups and
- * saved_for_later_items using the current device key.
- * Original record IDs from the backup are preserved exactly.
- */
 export async function restoreDatabase(dump: string, decryptionPhrase?: string): Promise<void> {
   let jsonString = dump;
   if (decryptionPhrase && decryptionPhrase.trim()) {
@@ -156,22 +149,15 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
 
   const parsed: unknown = parseDatabaseExportJson(jsonString);
 
-  // A Musclog 1.x backup is the old SQLite schema, not an older version of this one.
   if (isLegacyV1Dump(parsed)) {
     await restoreLegacyV1Database(parsed);
     return;
   }
 
-  // Pre-v26 exports used RPE=0 and is_skipped as an implicit lifecycle. Normalize that
-  // relationship-aware legacy shape once, before validation and persistence.
   normalizeWorkoutSetCompletionForImport(parsed);
 
-  // Pre-v36 exports carry plaintext cycle tables; translate them into the encrypted records.
   normalizeCycleDataForImport(parsed);
 
-  // Pre-validate migration: exports before v16 store is_drop_set (boolean) instead of
-  // set_type (string) on workout_log_sets and workout_template_sets.
-  // Normalise in-place before Zod validation so old backups pass schema validation.
   if (
     isImportRow(parsed) &&
     typeof parsed._exportVersion === 'number' &&
@@ -195,7 +181,6 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
     }
   }
 
-  // Validate the export data against schema (generated from WatermelonDB schema)
   const validationResult: ValidationResult = validateExportDump(parsed);
 
   if (!validationResult.success) {
@@ -210,17 +195,8 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
   const dbData: ExportDump = validationResult.data as ExportDump;
   const importBleDevices = isSameExportPlatform(dbData._exportPlatform, getExportPlatform());
 
-  // AsyncStorage is swapped over at the very end, once the database is populated
-  // (see the `replaceAppAsyncStorage` call below). Wiping it up front left the app
-  // looking un-onboarded and un-seeded for the whole restore, and made the pre-restore
-  // backup capture an empty AsyncStorage.
   const asyncStorageData = dbData._async_storage_;
 
-  // Capture the current unit_system value before wiping the database.
-  // Backups from Android users who never explicitly changed units won't include a
-  // unit_system row (setUnits() is only called on explicit change). Without this
-  // snapshot, the app falls back to getDefaultUnits() after import, which returns
-  // 'imperial' for US-locale browsers even when the user was on metric.
   const preWipeUnitsRows = await database
     .get('settings')
     .query(Q.where('type', UNITS_SETTING_TYPE), Q.where('deleted_at', Q.eq(null)))
@@ -228,8 +204,6 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
   const preWipeUnitsValue: string =
     preWipeUnitsRows.length > 0 ? (preWipeUnitsRows[0] as any).value : '0';
 
-  // Phase 1: Prepare create operations.
-  // Reads and async encryption happen here so the write blocks stay synchronous-safe.
   const createOperations: any[] = [];
 
   for (const tableName of RESTORE_ORDER) {
@@ -239,7 +213,6 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
 
     const collection = database.get(tableName as any);
 
-    // Access table data using type assertion since tableName is dynamic
     const rows = (dbData as Record<string, unknown>)[tableName];
     if (!Array.isArray(rows)) {
       continue;
@@ -252,22 +225,15 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
         continue;
       }
 
-      // Exports include WatermelonDB's internal tombstones for diagnostics.
-      // Restoring them would resurrect records the local database considers deleted.
       if (raw._status === 'deleted') {
         continue;
       }
 
-      // A restore never takes the options that send data off the phone, nor the consent records
-      // that would vouch for them (SETTINGS_FORCED_OFF_ON_RESTORE_TYPES). Skipping the row leaves
-      // the setting at its default, so the person is asked again.
       if (tableName === 'settings' && isRestoreForcedOffSetting(String(raw.type))) {
         continue;
       }
 
       if (typeof raw.timezone === 'string' && raw.timezone) {
-        // Older exports may store IANA names. Resolve once at the row's own instant
-        // so every restore path consumes the same fixed "±HH:MM" offset value.
         const instantMs = Number(raw.started_at ?? raw.date ?? raw.created_at ?? Date.now());
         raw.timezone = normalizeTimezoneToOffset(raw.timezone, new Date(instantMs));
       }
@@ -388,8 +354,6 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
         raw.completed = false;
       }
 
-      // Cycle payloads travel as plaintext (`_decrypted`) and are encrypted with THIS device's key.
-      // The key is resolved here, before the batch is written, never inside the write lock.
       if (raw._decrypted === true) {
         if (CYCLE_PAYLOAD_TABLES.has(tableName) && typeof raw.payload === 'string') {
           raw.payload = await encryptCycleText(raw.payload);
@@ -405,8 +369,6 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
     }
   }
 
-  // If the backup doesn't include an active unit_system row, inject one using the
-  // pre-wipe value so the app doesn't silently switch units after import.
   const settingsRows = Array.isArray((dbData as any).settings) ? (dbData as any).settings : [];
   const backupHasUnitSystem = settingsRows.some(
     (row: any) => row.type === UNITS_SETTING_TYPE && row.deleted_at == null
@@ -423,11 +385,8 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
     );
   }
 
-  // A restore offered right after onboarding seeding would otherwise reset the
-  // database under a boot migration that is still querying it.
   await waitForBootMigrations();
 
-  // Phase 1.5: Create a pre-restore backup of the current database.
   await createPreRestoreBackup();
 
   // Phase 2: Wipe the database completely before restoring.
@@ -443,36 +402,24 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
     await database.unsafeResetDatabase();
   });
 
-  // Phase 3: Populate the fresh database with the backup data.
   if (createOperations.length > 0) {
     await database.write(async () => {
       await database.batch(createOperations);
     });
   }
 
-  // Rebuild the muscle catalogue. Backups created before muscles/exercise_muscles
-  // were added to RESTORE_ORDER do not contain it.
   const muscleNameToId = await MuscleService.seedMuscles();
 
-  // Backfill exercises.source for backups created before export version 2 (when
-  // the source column didn't exist yet). Safe no-op if all rows already have a value.
   if (dbData._exportVersion < 2) {
     await ExerciseService.backfillExerciseSources();
   }
 
-  // Reconcile every bundled row and its exact target-muscle set, then preserve the
-  // old English-name fallback only for imported user exercises.
   await AppExerciseCatalogueService.sync(muscleNameToId);
   await MuscleService.backfillExerciseMuscles(muscleNameToId);
 
-  // Backfill food_portions.source for backups created before export version 3 (when
-  // the source column didn't exist yet). Safe no-op if all rows already have a value.
   if (dbData._exportVersion < 3) {
     await FoodPortionService.backfillPortionSources();
 
-    // Backups before export version 4 stored totalVolume using the old reps×weight
-    // formula. Reset all values to NULL so the boot-time backfill in _layout.tsx
-    // recalculates everything with the new average-1RM formula after the app reloads.
     const workoutLogs = await database.get('workout_logs').query().fetch();
     if (workoutLogs.length > 0) {
       const now = Date.now();
@@ -489,7 +436,6 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
     }
   }
 
-  // Restore AsyncStorage values from the backup (only if async storage data was included in import)
   if (asyncStorageData && typeof asyncStorageData === 'object') {
     const pairs: [string, string][] = Object.entries(
       asyncStorageData as Record<string, string | null>
@@ -498,7 +444,6 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
       .map(([key, value]) => [key, value as string]);
     await replaceAppAsyncStorage(pairs, ASYNC_STORAGE_EXCLUDED_KEYS);
   } else {
-    // Compact and older exports have no app metadata.
     await markImportedProfileOnboarded(findImportedCurrentUserSyncId(dbData));
   }
 
@@ -514,12 +459,8 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
     }
   }
 
-  // The restored AsyncStorage may contain a stale durability baseline from the
-  // backup; re-anchor it to the restored row count so the next boot's loss
-  // detector doesn't fire a false "nutrition logs lost" report.
   await updateNutritionLogCountBaseline();
 
-  // Reload the app after importing is complete
   await resetWidgets();
   await reloadApp();
 }

@@ -14,11 +14,9 @@ import type { AiOnboardingErrorKind } from '@/utils/aiOnboarding/chatState';
 type AiErrorRecoveryProps = {
   kind: AiOnboardingErrorKind;
   onAction: (action: RecoveryAction) => void;
-  /** The setup is updating a profile, where "continue guided" means editing by hand. */
   profileMode?: boolean;
 };
 
-/** What went wrong in plain words, with the next steps for that failure; the first is the main one. */
 export function AiErrorRecovery({ kind, onAction, profileMode = false }: AiErrorRecoveryProps) {
   const { t } = useTranslation();
   const recovery = RECOVERY[kind];

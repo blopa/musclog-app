@@ -1,7 +1,3 @@
-/**
- * Web stub — no native health integration.
- */
-
 export const HC_LAST_SYNC_TYPE = 'health_connect_last_sync';
 
 export enum SyncStatus {

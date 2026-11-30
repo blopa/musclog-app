@@ -7,13 +7,6 @@ import type {
   SubstitutionReason,
 } from '@/utils/exerciseSubstitution';
 
-/**
- * Whole translation keys for the swap and restriction UI, one entry per option. They are tables
- * rather than `t(\`...${id}\`)` at the call site because a key assembled at runtime is invisible to
- * `npm run check-translations` (and to anyone grepping a key during a rename), and a
- * `Record<Union, …>` makes a new option fail the build until its copy is wired.
- */
-
 export const FAMILY_LABEL_KEYS = {
   all: 'replaceExercise.families.all',
   torso: 'replaceExercise.families.torso',
@@ -54,7 +47,6 @@ export const SUBSTITUTION_REASON_KEYS = {
   },
 } as const satisfies Record<SubstitutionReason, { label: string; description: string }>;
 
-/** The "remember this" toggle: only the reasons that imply a restriction have one. */
 export const REMEMBER_CHOICE_KEYS = {
   injury: {
     label: 'replaceExercise.reason.remember.injury',
@@ -73,14 +65,12 @@ export const INJURY_EXPIRY_LABEL_KEYS = {
   open: 'workoutSettings.restrictions.expiry.open',
 } as const satisfies Record<InjuryExpiryOption, string>;
 
-/** The kind named in the gym settings' list of restricted exercises. */
 export const RESTRICTION_KIND_LABEL_KEYS = {
   never: 'workoutSettings.restrictions.kind.never',
   injury: 'workoutSettings.restrictions.kind.injury',
   dislike: 'workoutSettings.restrictions.kind.dislike',
 } as const satisfies Record<RestrictionKind, string>;
 
-/** The exercise view's choice: a restriction kind, or `allow` for none. */
 export const RESTRICTION_CHOICE_KEYS = {
   allow: { label: 'exercises.viewExercise.restriction.allow', explain: null },
   dislike: {

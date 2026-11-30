@@ -33,7 +33,6 @@ type QuickDateOption = {
   date: Date;
 };
 
-/** How a day is marked in the grid: `tracked` is a filled circle, `fasted` a dashed ring. */
 export type DatePickerDayStatus = 'tracked' | 'fasted';
 
 type DatePickerModalProps = {
@@ -46,11 +45,6 @@ type DatePickerModalProps = {
   minYear?: number;
   maxYear?: number;
   quickDates?: QuickDateOption[];
-  /**
-   * Marks days in the grid. Called with the first and last day on screen (including the
-   * neighbouring months' days) each time the modal opens or the month changes; the result is
-   * keyed by `utcDayKeyFromLocalDate(day)`, and days absent from it are left unmarked.
-   */
   loadDayStatuses?: (
     gridStart: Date,
     gridEnd: Date
@@ -98,8 +92,6 @@ export function DatePickerModal({
   const gridStartMs = days[0].getTime();
   const gridEndMs = days[days.length - 1].getTime();
 
-  // Statuses are fetched per visible grid and kept while the next month loads, so the marks do
-  // not flicker away on every month change. A failed read just leaves the grid unmarked.
   useEffect(() => {
     if (!visible || !loadDayStatuses) {
       return;
@@ -205,7 +197,6 @@ export function DatePickerModal({
     setIsMonthYearPickerVisible(true);
   };
 
-  // Generate years based on props or default to current year ± 10 years
   const currentYear = getYear(new Date());
   const defaultMinYear = currentYear - 10;
   const defaultMaxYear = currentYear + 10;
@@ -226,7 +217,6 @@ export function DatePickerModal({
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: 8 }}
         >
-          {/* Title Section */}
           <View className="px-4 pb-6 pt-2">
             <Text className="mb-1 text-sm font-semibold text-accent-primary">
               {t('datePicker.selectDate')}
@@ -239,13 +229,11 @@ export function DatePickerModal({
             </Text>
           </View>
 
-          {/* Calendar */}
           <View className="px-4">
             <View
               className="rounded-card border bg-bg-card p-5"
               style={{ borderColor: theme.colors.background.ink5 }}
             >
-              {/* Month Navigation */}
               <View className="mb-6 flex-row items-center justify-between px-1">
                 <Pressable
                   className="flex-row items-center gap-1 rounded-control px-2 py-1"
@@ -276,7 +264,6 @@ export function DatePickerModal({
                 </View>
               </View>
 
-              {/* Week Days Header */}
               <View className="mb-4 flex-row">
                 {weekDayLetters.map((day, index) => (
                   <View key={index} className="flex-1">
@@ -287,7 +274,6 @@ export function DatePickerModal({
                 ))}
               </View>
 
-              {/* Calendar Grid */}
               <View className="flex-row flex-wrap">
                 {days.map((day, index) => {
                   const isCurrentMonth = isSameMonth(day, currentMonth);
@@ -354,7 +340,6 @@ export function DatePickerModal({
                 })}
               </View>
 
-              {/* Legend: only the marks that actually appear on screen */}
               {legendStatuses.length > 0 ? (
                 <View
                   className="mt-4 flex-row flex-wrap items-center justify-center"
@@ -372,7 +357,6 @@ export function DatePickerModal({
               ) : null}
             </View>
 
-            {/* Quick Date Buttons */}
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -417,7 +401,6 @@ export function DatePickerModal({
           </View>
         </ScrollView>
 
-        {/* Footer */}
         <View className="p-6 pt-4" pointerEvents="auto">
           <View
             className="mb-6 h-px"
@@ -446,7 +429,6 @@ export function DatePickerModal({
         </View>
       </View>
 
-      {/* Month/Year Picker Modal */}
       {isMonthYearPickerVisible ? (
         <Modal
           visible={isMonthYearPickerVisible}
@@ -469,7 +451,6 @@ export function DatePickerModal({
                 {t('datePicker.selectMonthYear')}
               </Text>
 
-              {/* Month Grid */}
               <View className="mb-6">
                 <Text className="mb-3 text-sm font-semibold text-text-secondary">
                   {t('datePicker.month')}
@@ -509,7 +490,6 @@ export function DatePickerModal({
                 </View>
               </View>
 
-              {/* Year List */}
               <View>
                 <Text className="mb-3 text-sm font-semibold text-text-secondary">
                   {t('datePicker.year')}
@@ -545,7 +525,6 @@ export function DatePickerModal({
                 </ScrollView>
               </View>
 
-              {/* Footer Buttons */}
               <View className="mt-6 flex-row items-stretch gap-3">
                 <Button
                   label={t('datePicker.cancel')}

@@ -9,8 +9,6 @@ import { createElement, type ReactNode } from 'react';
 import { UNREAD_CHAT_MESSAGES_COUNT } from '@/constants/misc';
 import { UnreadChatProvider, useUnreadChat } from '@/context/UnreadChatContext';
 
-// Under jsdom the real module reports a static web export, which makes the provider skip its
-// hydration read — exactly the path these tests are about.
 jest.mock('@/constants/platform', () => ({ isStaticExport: false }));
 
 const wrapper = ({ children }: { children: ReactNode }) =>

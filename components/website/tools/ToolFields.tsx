@@ -20,7 +20,6 @@ import type { Units } from '@/constants/settings';
 const inputClass =
   'w-full rounded-control border px-3 py-2.5 text-sm transition-colors focus:outline-none focus:ring-1 focus:ring-accent-bright/40';
 
-/** A raised card the form or the results sit in. */
 export function ToolPanel({ children, title }: { children: ReactNode; title?: string }) {
   return (
     <section
@@ -38,18 +37,12 @@ interface NumberFieldProps {
   label: string;
   value: string;
   onChange: (value: string) => void;
-  /** Unit or other text drawn after the number, e.g. "kg". */
   suffix?: string;
   hint?: string;
   invalid?: boolean;
-  /** "decimal" opens the decimal keypad on a phone; "numeric" the integer one. */
   inputMode?: 'decimal' | 'numeric';
 }
 
-/**
- * A typed number, held by the page as the visitor's own string (so "62," survives while typing and
- * an empty field is "nothing entered", not 0). The page parses it with `parseToolNumber`.
- */
 export function NumberField({
   id,
   label,
@@ -104,7 +97,6 @@ interface ChoiceFieldProps<T extends string | number> {
   onChange: (value: T) => void;
 }
 
-/** A small set of mutually exclusive choices as buttons (a radio group, keyboard reachable). */
 export function ChoiceField<T extends string | number>({
   label,
   value,
@@ -142,7 +134,6 @@ export function ChoiceField<T extends string | number>({
   );
 }
 
-/** The kg / lb switch every weight tool carries. */
 export function UnitsField({
   units,
   onChange,
@@ -164,7 +155,6 @@ export function UnitsField({
   );
 }
 
-/** One result: a label, a large figure and an optional note under it. */
 export function ResultStat({
   label,
   value,
@@ -197,7 +187,6 @@ export function ResultStat({
   );
 }
 
-/** A line of explanation under a result: `info` for context, `warning` for a limit the page hit. */
 export function ToolNotice({
   children,
   tone = 'info',

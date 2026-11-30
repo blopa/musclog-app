@@ -52,12 +52,12 @@ describe('deviceViewports', () => {
 
   it('turns pixels into CSS pixels with each assumed density and sorts narrowest first', () => {
     expect(viewports.map((viewport) => viewport.id)).toEqual([
-      '344x882', // 904x2316 at 2.625
-      '360x800', // 1080x2400 at 3
-      '362x926', // 904x2316 at 2.5
-      '393x873', // 1080x2400 at 2.75
-      '400x800', // 999x2000 at the fallback density 2.5
-      '411x914', // 1080x2400 at 2.625
+      '344x882',
+      '360x800',
+      '362x926',
+      '393x873',
+      '400x800',
+      '411x914',
     ]);
   });
 

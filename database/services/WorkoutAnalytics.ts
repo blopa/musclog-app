@@ -58,9 +58,6 @@ export interface MuscleGroupVolume {
 }
 
 export class WorkoutAnalytics {
-  /**
-   * Get enriched sets for a workout log (sets with exerciseId and workoutLogId denormalized)
-   */
   private static async getEnrichedSetsForWorkout(workoutLog: WorkoutLog): Promise<EnrichedSet[]> {
     const logExercises = await workoutLog.logExercises.fetch();
     const activeExercises = logExercises.filter((le) => !le.deletedAt);
@@ -75,9 +72,7 @@ export class WorkoutAnalytics {
       .query(
         Q.where('log_exercise_id', Q.oneOf(logExerciseIds)),
         Q.where('completion_status', 'performed'),
-        // Warm-ups are real work but not working sets: see `isWorkingSet`.
         Q.where('set_type', Q.notEq(WARMUP_SET_TYPE)),
-        // A timed set (reps 0, e.g. a loaded carry) has no rep count to rank or project.
         Q.where('reps', Q.notEq(0)),
         Q.where('deleted_at', Q.eq(null))
       )
@@ -98,9 +93,6 @@ export class WorkoutAnalytics {
     });
   }
 
-  /**
-   * Get all historical enriched sets for an exercise (excluding a specific workout)
-   */
   private static async getHistoricalSetsForExercise(
     exerciseId: string,
     excludeWorkoutId: string
@@ -124,9 +116,7 @@ export class WorkoutAnalytics {
       .query(
         Q.where('log_exercise_id', Q.oneOf(logExerciseIds)),
         Q.where('completion_status', 'performed'),
-        // Warm-ups are real work but not working sets: see `isWorkingSet`.
         Q.where('set_type', Q.notEq(WARMUP_SET_TYPE)),
-        // A timed set (reps 0, e.g. a loaded carry) has no rep count to rank or project.
         Q.where('reps', Q.notEq(0)),
         Q.where('deleted_at', Q.eq(null))
       )
@@ -147,9 +137,6 @@ export class WorkoutAnalytics {
     });
   }
 
-  /**
-   * Detect personal records in a completed workout log
-   */
   static async detectPersonalRecords(
     workoutLog: WorkoutLog,
     bodyWeightKg?: number
@@ -313,9 +300,6 @@ export class WorkoutAnalytics {
     return records;
   }
 
-  /**
-   * Get progressive overload data for an exercise over time
-   */
   static async getProgressiveOverloadData(
     exerciseId: string,
     timeframe?: { startDate: number; endDate: number }
@@ -338,22 +322,18 @@ export class WorkoutAnalytics {
 
     const bodyWeightKg = await UserMetricService.getUserBodyWeightKgForVolume();
 
-    // Get all sets for these log exercises
     const logExerciseIds = logExercises.map((le) => le.id);
     const rawSets = await database
       .get<WorkoutLogSet>('workout_log_sets')
       .query(
         Q.where('log_exercise_id', Q.oneOf(logExerciseIds)),
         Q.where('completion_status', 'performed'),
-        // Warm-ups are real work but not working sets: see `isWorkingSet`.
         Q.where('set_type', Q.notEq(WARMUP_SET_TYPE)),
-        // A timed set (reps 0, e.g. a loaded carry) has no rep count to rank or project.
         Q.where('reps', Q.notEq(0)),
         Q.where('deleted_at', Q.eq(null))
       )
       .fetch();
 
-    // Create a map to get workoutLogId from logExerciseId
     const logExerciseMap = new Map<string, string>();
     logExercises.forEach((le) => {
       logExerciseMap.set(le.id, le.workoutLogId);
@@ -364,7 +344,6 @@ export class WorkoutAnalytics {
       workoutLogId: logExerciseMap.get(set.logExerciseId) ?? '',
     }));
 
-    // Filter by timeframe if provided
     let validSets = sets;
     if (timeframe) {
       const workoutIds = new Set(
@@ -381,7 +360,6 @@ export class WorkoutAnalytics {
       );
       validSets = sets.filter((s) => workoutIds.has(s.workoutLogId ?? ''));
     } else {
-      // Only include sets from completed workouts
       const completedWorkoutIds = new Set(
         (
           await database
@@ -402,7 +380,6 @@ export class WorkoutAnalytics {
         bodyWeightKg
       );
 
-    // Group by workout and get best set per workout (by algorithm volume)
     const workoutData = new Map<string, (typeof sets)[0]>();
 
     for (const set of validSets) {
@@ -413,7 +390,6 @@ export class WorkoutAnalytics {
       }
     }
 
-    // Convert to data points with dates
     const dataPoints: ProgressiveOverloadDataPoint[] = [];
 
     for (const [workoutId, set] of workoutData.entries()) {
@@ -433,20 +409,13 @@ export class WorkoutAnalytics {
           ),
         });
       } catch (error) {
-        // Skip if workout not found
         continue;
       }
     }
 
-    // Sort by date
     return dataPoints.sort((a, b) => a.date - b.date);
   }
 
-  /**
-   * Get the date (started_at) of the first workout where the user logged an actual
-   * 1RM set at or above targetWeight for a given exercise since a specific date.
-   * Returns null if no such workout exists.
-   */
   static async getPerformed1RMDate(
     exerciseId: string,
     targetWeight: number,
@@ -469,7 +438,6 @@ export class WorkoutAnalytics {
       .query(
         Q.where('log_exercise_id', Q.oneOf(logExerciseIds)),
         Q.where('completion_status', 'performed'),
-        // Warm-ups are real work but not working sets: see `isWorkingSet`.
         Q.where('set_type', Q.notEq(WARMUP_SET_TYPE)),
         Q.where('reps', 1),
         Q.where('weight', Q.gte(targetWeight)),
@@ -499,12 +467,6 @@ export class WorkoutAnalytics {
     return workouts[0]?.startedAt ?? null;
   }
 
-  /**
-   * Get the average estimated 1RM from the first set of a given exercise
-   * across completed workouts in the last N weeks.
-   * This smooths out daily variance and fatigue by averaging first-set
-   * performance rather than relying on a single latest workout.
-   */
   static async getRecentFirstSetAverage1RM(
     exerciseId: string,
     weeks: number = 2
@@ -552,9 +514,7 @@ export class WorkoutAnalytics {
       .query(
         Q.where('log_exercise_id', Q.oneOf(logExerciseIds)),
         Q.where('completion_status', 'performed'),
-        // Warm-ups are real work but not working sets: see `isWorkingSet`.
         Q.where('set_type', Q.notEq(WARMUP_SET_TYPE)),
-        // A timed set (reps 0, e.g. a loaded carry) has no rep count to rank or project.
         Q.where('reps', Q.notEq(0)),
         Q.where('deleted_at', Q.eq(null))
       )
@@ -564,7 +524,6 @@ export class WorkoutAnalytics {
 
     const sets = toPerformedWorkoutLogSetSnapshots(rawSets);
 
-    // Group by workout and pick the true first set (lowest set_order, then earliest created_at)
     const setsByWorkout = new Map<string, typeof sets>();
     for (const set of sets) {
       const workoutId = logExerciseMap.get(set.logExerciseId) ?? '';
@@ -612,16 +571,12 @@ export class WorkoutAnalytics {
     return { average1RM, setCount: firstSet1RMs.length };
   }
 
-  /**
-   * Calculate total volume per muscle group for a set of workouts
-   */
   static async calculateMuscleGroupVolume(
     workoutLogs: WorkoutLog[],
     timeframe?: { startDate: number; endDate: number }
   ): Promise<MuscleGroupVolume[]> {
     const muscleGroupVolume = new Map<string, { volume: number; exercises: Set<string> }>();
 
-    // Filter workouts by timeframe if provided
     let validWorkouts = workoutLogs;
     if (timeframe) {
       validWorkouts = workoutLogs.filter(
@@ -635,8 +590,6 @@ export class WorkoutAnalytics {
       validWorkouts.map((workout) => this.getEnrichedSetsForWorkout(workout))
     );
 
-    // One batched lookup instead of a `find` per set. No `deleted_at` filter: a retired exercise
-    // still counts towards the history it was logged in (as the per-id `find` always did).
     const exercisesById = await fetchMapByIds<Exercise>(
       'exercises',
       'id',
@@ -647,7 +600,6 @@ export class WorkoutAnalytics {
       for (const set of sets) {
         const exercise = exercisesById.get(set.exerciseId ?? '');
         if (!exercise) {
-          // Skip if exercise not found
           continue;
         }
 
@@ -670,7 +622,6 @@ export class WorkoutAnalytics {
       }
     }
 
-    // Convert to array
     return Array.from(muscleGroupVolume.entries()).map(([muscleGroup, data]) => ({
       muscleGroup,
       totalVolume: data.volume,
@@ -678,10 +629,6 @@ export class WorkoutAnalytics {
     }));
   }
 
-  /**
-   * Get personal best weight for an exercise (from completed workout logs).
-   * Returns the highest weight ever logged for that exercise, or null if none.
-   */
   static async getPersonalBestForExercise(
     exerciseId: string
   ): Promise<{ weight: number; unit: string } | null> {
@@ -696,9 +643,6 @@ export class WorkoutAnalytics {
     return { weight: Math.round(best.weight * 10) / 10, unit };
   }
 
-  /**
-   * Get average frequency (times per week) an exercise was performed over the last N weeks.
-   */
   static async getAverageFrequencyPerWeek(
     exerciseId: string,
     weeks: number = 12
@@ -718,7 +662,6 @@ export class WorkoutAnalytics {
       .query(
         Q.where('log_exercise_id', Q.oneOf(logExerciseIds)),
         Q.where('completion_status', 'performed'),
-        // Warm-ups are real work but not working sets: see `isWorkingSet`.
         Q.where('set_type', Q.notEq(WARMUP_SET_TYPE)),
         Q.where('deleted_at', Q.eq(null))
       )

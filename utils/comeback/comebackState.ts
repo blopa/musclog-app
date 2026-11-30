@@ -1,15 +1,5 @@
 import { TRAINING_LOCATIONS, type TrainingLocation } from '@/utils/onboardingTraining';
 
-/**
- * The persisted shape of "comeback mode": a person returning after weeks or months away who has opted
- * in to an eased restart. Everything is plain JSON in one setting (`comeback_state`) and read field by
- * field, so a hand-edited, backed-up or newer-version value degrades to a default instead of throwing.
- *
- * Whether the person is still in the ramp is DERIVED from `startedAt`/`weekShift`/`endedAt`
- * (`comebackPhase`), never stored: a restored backup can carry an old `active` state, and a stored flag
- * would read "week 14 of 4".
- */
-
 export const COMEBACK_STATUSES = ['none', 'active', 'ended'] as const;
 export type ComebackStatus = (typeof COMEBACK_STATUSES)[number];
 
@@ -45,18 +35,14 @@ export type ComebackFeel = (typeof COMEBACK_FEELS)[number];
 
 export const MIN_COMEBACK_DAYS_PER_WEEK = 1;
 export const MAX_COMEBACK_DAYS_PER_WEEK = 4;
-/** A held week ("too hard") can push the ramp back at most this far, so it always ends. */
 export const MAX_WEEK_SHIFT = 8;
 const MAX_MINIMUM_DAYS = 120;
 
-/** Every field is optional: a missing one means "not asked" or "skipped". */
 export type ComebackAnswers = {
   breakLength?: BreakLength;
   location?: TrainingLocation;
   daysPerWeek?: number;
-  /** Monday-first (0 = Monday … 6 = Sunday, as `WeekdayPicker` and plans store it), ascending and unique. */
   weekDays?: number[];
-  /** `HH:mm`, local. */
   time?: string;
   start?: ComebackStartChoice;
   eating?: ComebackEating;
@@ -74,33 +60,16 @@ export type ComebackCheckpoint = {
 export type ComebackState = {
   status: ComebackStatus;
   track: ComebackTrack;
-  /** Local-midnight ms of day 1. "Restart week 1" resets it. */
   startedAt: number | null;
-  /**
-   * Cutoff for the pre-break baseline: sessions completed before it are what the ramp scales.
-   * Set ONCE, when a comeback first starts, and never moved by a restart — otherwise a second attempt
-   * would take the first attempt's eased sessions as its baseline and ease them again.
-   */
   baseBefore: number | null;
-  /** Set on graduation or when the person ends it, so the window can be rebuilt afterwards. */
   endedAt: number | null;
-  /** Weeks held back by "too hard" check-ins. */
   weekShift: number;
   answers: ComebackAnswers;
   checkpoints: ComebackCheckpoint[];
-  /** `yyyy-MM-dd` days the person did their minimum. */
   minimumDays: string[];
-  /** Remembers which gap an "offer" was declined for, so a new gap re-arms it. */
   offerDismissal: { at: number; lastActivityAt: number } | null;
-  /**
-   * The calorie target setup (or an accepted deficit) wrote to the nutrition goal. A later offer to
-   * take the deficit checks the goal still holds it: if a Weekly Review changed the targets since,
-   * the offer stands down instead of overwriting the person's newer numbers.
-   */
   appliedTargets: { totalCalories: number; at: number } | null;
-  /** What the person said to the week-2 offer of a small deficit; null = not asked yet. */
   deficitDecision: ComebackDeficitDecision | null;
-  /** The plan created for "a short plan for me", so starting again never creates a second one. */
   shortPlanId: string | null;
 };
 
@@ -266,7 +235,6 @@ function parseDismissal(value: unknown): ComebackState['offerDismissal'] {
   return at !== null && lastActivityAt !== null ? { at, lastActivityAt } : null;
 }
 
-/** Reads the stored JSON field by field; anything malformed is replaced by its default. */
 export function parseComebackState(raw: string | null | undefined): ComebackState {
   if (!raw) {
     return { ...DEFAULT_COMEBACK_STATE, answers: {}, checkpoints: [], minimumDays: [] };
@@ -311,12 +279,10 @@ export function serializeComebackState(state: ComebackState): string {
   return JSON.stringify(state);
 }
 
-/** True when the state's track includes the workout half. */
 export function tracksWorkouts(track: ComebackTrack): boolean {
   return track !== 'nutrition';
 }
 
-/** True when the state's track includes the nutrition half. */
 export function tracksNutrition(track: ComebackTrack): boolean {
   return track !== 'workout';
 }

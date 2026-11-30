@@ -13,11 +13,6 @@ type Device = {
 
 const format = (photoWidth: number, photoHeight: number) => ({ photoWidth, photoHeight });
 
-/**
- * The camera list of the phone this was found on (Poco X3 NFC, LineageOS, Android 15), in the
- * order CameraX reports it. 22 (2 MP macro) has no formats and crashed the camera; 25 is the 2 MP
- * depth sensor with the same specs, given a format here to prove the auxiliary rule drops it too.
- */
 const POCO_X3: Device[] = [
   { id: '0', position: 'back', formats: [format(4624, 3472), format(9248, 6944)] },
   { id: '1', position: 'front', formats: [format(5184, 3880)] },
@@ -37,7 +32,6 @@ describe('usableCameraDevices', () => {
 
     expect(back).not.toContain('22');
     expect(back).not.toContain('25');
-    // 13 MP is under a quarter of 64 MP: the ultra-wide is an auxiliary camera here too.
     expect(back).not.toContain('21');
   });
 

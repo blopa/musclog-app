@@ -155,8 +155,6 @@ describe('on-device chat prompt', () => {
   });
 
   it('stays short for this fixture', async () => {
-    // Measured at 1,167 characters for this fixture (on-device, general, male, hypertrophy,
-    // snapshot stubbed). 1,500 leaves headroom for wording changes, and fails if boilerplate returns.
     const prompt = await onDevicePrompt();
 
     expect(prompt.length).toBeLessThan(1500);

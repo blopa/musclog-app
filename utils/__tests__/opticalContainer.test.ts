@@ -1,11 +1,3 @@
-/**
- * The payload pipeline: UTF-8 ⇄ bytes, gzip, optional AES, and the MLOG container around them.
- *
- * The properties worth defending here are mostly about *refusing* things: a container from a
- * newer app, a hostile declared length, a wrong passphrase, a corrupted byte. Everything that
- * reaches `restoreDatabase` wipes the receiving phone, so "fails loudly" is the requirement.
- */
-
 import {
   MAX_OPTICAL_PLAIN_BYTES,
   OPTICAL_CONTAINER_HEADER_LEN,
@@ -56,8 +48,6 @@ describe('utf8', () => {
   });
 
   it('handles astral-plane characters across the internal chunk boundary', () => {
-    // The decoder emits UTF-16 units in fixed chunks; a surrogate pair split across a flush would
-    // corrupt silently. 4095 filler chars puts the pair exactly on the seam.
     for (const padding of [4094, 4095, 4096, 4097]) {
       const text = `${'a'.repeat(padding)}𝄞${'b'.repeat(10)}`;
       expect(utf8Decode(utf8Encode(text))).toBe(text);
@@ -71,7 +61,6 @@ describe('utf8', () => {
   });
 
   it('does not read past the end of a truncated sequence', () => {
-    // Never expected — SHA-256 gates this — but it must not produce NaN code units.
     const truncated = utf8Encode('é').subarray(0, 1);
     expect(() => utf8Decode(truncated)).not.toThrow();
     expect(utf8Decode(truncated)).not.toContain('NaN');
@@ -86,7 +75,6 @@ describe('gzip', () => {
   });
 
   it('compresses a real-shaped dump substantially', async () => {
-    // ~9x is what a real export achieves; anything near 1x means something changed upstream.
     const plain = utf8Encode(sampleDump(2000));
     const gz = await gzipChunked(plain);
     expect(plain.length / gz.length).toBeGreaterThan(4);
@@ -100,7 +88,6 @@ describe('gzip', () => {
   });
 
   it('round-trips across the internal slice boundary', async () => {
-    // 256 KB slices; a payload straddling one must not lose or duplicate bytes.
     const plain = new Uint8Array(600 * 1024);
     for (let i = 0; i < plain.length; i++) {
       plain[i] = (i * 31) & 0xff;
@@ -110,8 +97,6 @@ describe('gzip', () => {
   });
 
   it('aborts an inflate that exceeds the caller’s ceiling', async () => {
-    // The bytes arrived over an open optical channel, so gzip's declared size is a hint and the
-    // real defence is counting output as it lands.
     const bomb = await gzipChunked(new Uint8Array(2 * 1024 * 1024));
     expect(bomb.length).toBeLessThan(64 * 1024);
     await expect(gunzipChunked(bomb, 64 * 1024)).rejects.toBeInstanceOf(
@@ -152,9 +137,6 @@ describe('container round trip', () => {
   });
 
   it('compresses before encrypting', async () => {
-    // The ordering the whole design depends on: ciphertext is incompressible, so encrypting first
-    // would cost ~9x the transfer time. An encrypted container must still be far smaller than the
-    // plaintext it carries.
     const json = sampleDump(2000);
     const { container } = await packOpticalContainer(json, {
       passphrase: 'pw',
@@ -164,7 +146,6 @@ describe('container round trip', () => {
   });
 
   it('skips gzip when it would not help', async () => {
-    // A tiny payload pays gzip's framing for nothing.
     const { meta } = await packOpticalContainer('{"a":1}');
     expect(meta.gzip).toBe(false);
     expect(meta.plainLen).toBe(7);
@@ -267,8 +248,6 @@ describe('container rejection', () => {
   });
 
   it('distinguishes "needs a passphrase" from "corrupt"', async () => {
-    // Load-bearing for the UI: one re-prompts with the container still in memory, the other
-    // means rescanning the whole stream.
     const { container } = await packOpticalContainer(sampleDump(), {
       passphrase: 'right',
       kdfIterations: 64,
@@ -290,7 +269,6 @@ describe('container rejection', () => {
   });
 
   it('catches a corrupted body with the checksum', async () => {
-    // The gate that stops damaged bytes from ever reaching restoreDatabase().
     const { container } = await packed();
     const corrupted = container.slice();
     corrupted[corrupted.length - 20] ^= 0xff;
@@ -299,8 +277,6 @@ describe('container rejection', () => {
   });
 
   it('catches a corrupted body even when gzip happens to survive it', async () => {
-    // An uncompressible payload skips gzip, so only SHA-256 stands between a flipped bit and the
-    // database. Flip one and confirm it is caught.
     const json = `{"_exportVersion":24,"blob":"${'x'.repeat(40)}"}`;
     const { container, meta } = await packOpticalContainer(json);
     expect(meta.gzip).toBe(false);
@@ -320,8 +296,6 @@ describe('readExportVersion', () => {
 
   it('returns 0 when it cannot find one', () => {
     expect(readExportVersion('{}')).toBe(0);
-    // Beyond the window it scans — the field is written first, so this cannot happen for a real
-    // dump, and guessing from deep in the file would be worse than reporting nothing.
     expect(readExportVersion(`{"pad":"${'x'.repeat(600)}","_exportVersion":24}`)).toBe(0);
   });
 });

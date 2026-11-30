@@ -23,12 +23,7 @@ type CenteredModalProps = {
   children: ReactNode;
   footer?: ReactNode;
   maxWidth?: number;
-  /** When true, backdrop, X, and Android back do not dismiss the modal. */
   isLoading?: boolean;
-  /**
-   * For a body that can outgrow a short window (large text, a small phone): the sheet is bounded
-   * to the window and only the body scrolls, so the title row and footer stay on screen.
-   */
   scrollable?: boolean;
 };
 
@@ -57,7 +52,6 @@ export function CenteredModal({
       onRequestClose={isLoading ? () => {} : onClose}
       statusBarTranslucent={Platform.OS !== 'web'}
     >
-      {/* Root fills the screen; backdrop tap is a sibling behind the sheet so ScrollView inside the sheet can scroll on native (Pressable ancestors steal pan gestures). */}
       <View
         className="flex-1"
         style={[{ backgroundColor: theme.colors.overlay.scrim60 }, webBackdropStyle]}
@@ -69,11 +63,9 @@ export function CenteredModal({
             style={{
               backgroundColor: sheetSurfaceColor(theme),
               maxWidth: maxWidth || theme.size['384'],
-              // The wrapper around the sheet pads it by 16 on each side (p-4).
               maxHeight: scrollable ? windowHeight - 32 : undefined,
             }}
           >
-            {/* Header */}
             <View
               style={{
                 borderBottomWidth: theme.borderWidth.thin,
@@ -99,10 +91,8 @@ export function CenteredModal({
               </View>
             </View>
 
-            {/* Content */}
             {scrollable ? <ScrollView style={{ flexShrink: 1 }}>{body}</ScrollView> : body}
 
-            {/* Footer */}
             {footer ? (
               <View className="border-t border-border-dark bg-bg-tint/50 px-5 py-3">{footer}</View>
             ) : null}

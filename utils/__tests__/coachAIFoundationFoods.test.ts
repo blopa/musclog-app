@@ -3,13 +3,6 @@ import { SettingsService } from '@/database/services/SettingsService';
 import { type CoachAIConfig, generateMealPlan } from '../coachAI';
 import { trackMeal } from '../coachMealEstimate';
 
-/**
- * The foundation foods a meal estimate offers: every one of them, one `reference|name` line each in a
- * stable order, to every provider that takes them (a custom local server now too), read back by
- * reference against the very list that was sent; and an English name next to the displayed one so a
- * name in another language still finds the stored food.
- */
-
 const mockCreate = jest.fn();
 const mockSendOnDeviceStructured = jest.fn();
 const mockSearchFoods = jest.fn();
@@ -53,7 +46,6 @@ jest.mock('@/database/services/FoodService', () => ({
     getFoundationFoodsSorted: (...args: unknown[]) => mockFoundation(...args),
   },
 }));
-// The plan prompt reads the person's profile; only the foundation block matters here.
 jest.mock('../prompts', () => ({
   ...jest.requireActual('../prompts'),
   getGenerateMealPlanPrompt: jest.fn(
@@ -67,7 +59,6 @@ jest.mock('../prompts', () => ({
   ),
 }));
 
-// Per 100 g, as the real lookup scales them by grams.
 const PER_100G: Record<string, { kcal: number; protein: number; carbs: number; fat: number }> = {
   'fx-broccoli': { kcal: 34, protein: 2.8, carbs: 7, fat: 0.4 },
   'own-oats': { kcal: 389, protein: 17, carbs: 66, fat: 7 },
@@ -103,7 +94,6 @@ jest.mock('@/database/services/NutritionService', () => ({
 
 const UUID_BROCCOLI = 'fx-broccoli';
 const FOUNDATION = [
-  // Deliberately out of order: the list is sorted by name.
   { id: UUID_BROCCOLI, name: 'Broccoli, raw' },
   { id: 'fx-almond-milk', name: 'Almond Milk' },
 ];
@@ -123,7 +113,6 @@ const oneMeal = (ingredients: Record<string, unknown>[]) => ({
   meals: [{ mealType: 'lunch', mealName: 'Lunch', ingredients }],
 });
 
-// Numbers that hang together, so nothing is re-estimated by the plausibility check.
 const PLAUSIBLE = { kcal: 165, protein: 10, carbs: 20, fat: 5, fiber: 0 };
 
 type StoredFood = {
@@ -148,7 +137,6 @@ const stored = (id: string, name: string, description?: string): StoredFood => (
   fiber: 0,
 });
 
-/** A foods table the `LIKE %term%` lookup reads; the description only when the caller asks for it. */
 function useFoods(foods: StoredFood[]) {
   mockSearchFoods.mockImplementation(
     async (term: string, options?: { includeDescription?: boolean }) =>
@@ -257,7 +245,7 @@ describe('a reference the model returns is read against the list it was sent', (
             name: 'Brócolis',
             englishName: 'broccoli',
             grams: 200,
-            foodId: '2', // sorted: 1 = Almond Milk, 2 = Broccoli, raw
+            foodId: '2',
             kcal: 0,
             protein: 0,
             carbs: 0,

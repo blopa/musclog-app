@@ -5,7 +5,6 @@ import { useTheme } from '@/hooks/useTheme';
 
 const CIRCLE_SIZE = 72;
 
-/** An icon in a soft accent circle: the tour's way of giving a heading something to anchor to. */
 export function WhatsNewIconBadge({ icon: Icon }: { icon: LucideIcon }) {
   const theme = useTheme();
   return (

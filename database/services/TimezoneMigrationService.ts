@@ -12,7 +12,6 @@ import { getCurrentTimezone, getTimezoneAt } from '@/utils/timezone';
 
 type TimezoneBackfillable = Model & { timezone?: string; updatedAt: number };
 
-// Tables that gained a `timezone` column in v21 but predate it for existing rows.
 const TIMEZONE_BACKFILL_TABLES = [
   'menstrual_cycles',
   'nutrition_checkins',
@@ -38,11 +37,6 @@ function dateWithCreatedAtTimeOfDay(
 }
 
 export class TimezoneMigrationService {
-  /**
-   * One-time backfill: ensure all rows in newly timezone-aware tables have a
-   * timezone offset. Uses the current device timezone as a best-effort fallback
-   * for rows created before the offset was captured at write time.
-   */
   static async backfillMissingTimezones(): Promise<void> {
     const fetched = await Promise.all(
       TIMEZONE_BACKFILL_TABLES.map((table) =>
@@ -73,12 +67,6 @@ export class TimezoneMigrationService {
     });
   }
 
-  /**
-   * Idempotent shape repair for nutrition logs written before `nutrition_logs.timezone`
-   * existed. Uses the device-local offset at each row's stored date as a best-effort
-   * approximation and, for legacy midnight day keys, restores a consumed time-of-day
-   * from `created_at`.
-   */
   static async repairNullTimezoneNutritionLogs(): Promise<void> {
     const logs = await database
       .get<NutritionLog>('nutrition_logs')
@@ -116,16 +104,6 @@ export class TimezoneMigrationService {
     });
   }
 
-  /**
-   * One-time backfill for `nutrition_logs.date` gaining a time-of-day component.
-   * Legacy rows stored `date` at local midnight (a day key). For those, preserve
-   * the user-picked calendar day but stamp it with the time-of-day from
-   * `created_at` (best-effort).
-   *
-   * Must run exactly once (gated via `runOnce` in AppBoot): now that the time
-   * picker ships, a midnight `date` can be a deliberate user choice, so the caller
-   * passes a persisted cutoff to exclude rows created after the first attempt began.
-   */
   static async backfillConsumedTimeFromCreatedAt(cutoffMs: number = Date.now()): Promise<void> {
     const logs = await database
       .get<NutritionLog>('nutrition_logs')

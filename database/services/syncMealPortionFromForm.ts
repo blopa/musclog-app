@@ -8,7 +8,6 @@ interface SyncMealPortionFromFormOptions {
   servingGrams: number;
 }
 
-/** Rebuilds a meal's private default portion from create/edit form state. */
 export async function syncMealPortionFromForm(
   mealId: string,
   options: SyncMealPortionFromFormOptions

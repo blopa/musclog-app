@@ -24,7 +24,6 @@ export type WhatsNewFeature = Copy & {
   labelKey: WhatsNewKey;
   action?: WhatsNewAction;
 };
-/** A sentence the person can say: tapping it shows `pose` beside what it does. */
 export type WhatsNewPhrase = {
   id: string;
   icon: WhatsNewIconName;
@@ -33,7 +32,6 @@ export type WhatsNewPhrase = {
   labelKey: WhatsNewKey;
   descriptionKey: WhatsNewKey;
 };
-/** One part of a gesture or sequence; the `highlight` one is where it starts and is drawn large. */
 export type WhatsNewStep = {
   id: string;
   icon: WhatsNewIconName;
@@ -41,12 +39,7 @@ export type WhatsNewStep = {
   descriptionKey: WhatsNewKey;
   highlight?: boolean;
 };
-/** A short promise, drawn as a large filled row under a headline. */
 export type WhatsNewPromise = { id: string; icon: WhatsNewIconName; labelKey: WhatsNewKey };
-/**
- * A big headline with Loggy over it and a few promises under it: a release intro, or a `hero`
- * block. `icon` stands in for the pose while Loggy is hidden.
- */
 export type WhatsNewHeroCopy = {
   titleKey: WhatsNewKey;
   descriptionKey?: WhatsNewKey;
@@ -81,17 +74,10 @@ export type WhatsNewBlock = BlockBase &
         type: 'action';
         action: WhatsNewAction;
         labelKey: WhatsNewKey;
-        /** The page's main button, drawn filled; the others stay outlined. */
         primary?: boolean;
       })
   );
-/** `requires` shows the page only to people for whom that condition holds. */
 export type WhatsNewPage = BlockBase & { blocks: WhatsNewBlock[]; requires?: WhatsNewCondition };
-/**
- * A release's own first page, shown in place of the generic "What's new in Musclog" intro when
- * this release is the newest one in the tour. `requires` gates it like a page; `items` are drawn
- * in place of the list of pages.
- */
 export type WhatsNewIntroCopy = WhatsNewHeroCopy & { requires?: WhatsNewCondition };
 export type WhatsNewRelease = {
   version: string;
@@ -106,7 +92,6 @@ const isKey = (value: unknown): value is WhatsNewKey =>
 const contains = (values: readonly string[], value: unknown) =>
   typeof value === 'string' && values.includes(value);
 
-/** Fail closed at the smallest usable unit; retain valid siblings for older app builds. */
 export function parseWhatsNewRelease(
   raw: unknown,
   fileName: string
@@ -168,7 +153,6 @@ export function parseWhatsNewRelease(
     return true;
   };
 
-  /** A block's items, each invalid one dropped on its own; `null` when none is left. */
   const parseItems = (
     value: unknown,
     allowed: string[],
@@ -406,7 +390,6 @@ export function parseWhatsNewRelease(
     return value as WhatsNewBlock;
   };
 
-  // A broken intro is dropped on its own: the tour falls back to the generic first page.
   const parseIntro = (value: unknown, path: string): WhatsNewIntroCopy | undefined => {
     if (!isObject(value)) {
       issue(path, 'invalid intro');

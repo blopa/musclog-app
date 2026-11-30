@@ -4,22 +4,13 @@ import WorkoutLogSet from '@/database/models/WorkoutLogSet';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
 
-/**
- * Set data for display in workout history.
- * Extends WorkoutLogSet model fields with UI-specific properties.
- */
 export type SetData = Pick<WorkoutLogSet, 'weight' | 'reps' | 'partials'> & {
   setNumber: number;
   isCurrent?: boolean;
   isSkipped?: boolean;
-  /** A warm-up is shown as "W" and does not take up a number in the working sets' numbering. */
   isWarmup?: boolean;
 };
 
-/**
- * Column weights shared with `SetRow` so the header sits over its values. Weight carries a unit
- * ("176.4 lb") and partial reps a long header, so neither gets a third of what is left.
- */
 export const WEIGHT_COLUMN_FLEX = 1.3;
 export const PARTIALS_COLUMN_FLEX = 0.95;
 
@@ -57,7 +48,7 @@ export function SetRow({ set, isPreview = false, weightUnitSuffix }: SetRowProps
     <View
       className="flex-row items-center rounded-tag py-1.5"
       style={{
-        paddingVertical: theme.spacing.padding['1half'], // 6px
+        paddingVertical: theme.spacing.padding['1half'],
         borderRadius: theme.borderRadius.sm,
         backgroundColor: isHighlighted ? theme.colors.accent.primary10 : 'transparent',
         borderWidth: isHighlighted ? theme.borderWidth.thin : 0,
@@ -65,7 +56,6 @@ export function SetRow({ set, isPreview = false, weightUnitSuffix }: SetRowProps
         opacity: isSkipped ? 0.7 : 1,
       }}
     >
-      {/* Set Number */}
       <View className="w-6 items-center">
         <View
           className="h-5 w-5 items-center justify-center rounded-full"
@@ -87,7 +77,6 @@ export function SetRow({ set, isPreview = false, weightUnitSuffix }: SetRowProps
         </View>
       </View>
 
-      {/* Weight */}
       <View className="min-w-0 items-center px-0.5" style={{ flex: WEIGHT_COLUMN_FLEX }}>
         <Text
           className={`${isCramped ? 'text-sm' : 'text-base'} font-semibold tabular-nums`}
@@ -98,7 +87,6 @@ export function SetRow({ set, isPreview = false, weightUnitSuffix }: SetRowProps
         </Text>
       </View>
 
-      {/* Reps */}
       <View className="min-w-0 flex-1 items-center px-0.5">
         <Text
           className="text-base font-semibold tabular-nums"
@@ -108,7 +96,6 @@ export function SetRow({ set, isPreview = false, weightUnitSuffix }: SetRowProps
         </Text>
       </View>
 
-      {/* Partials */}
       {!isPreview ? (
         <View className="min-w-0 items-center px-0.5" style={{ flex: PARTIALS_COLUMN_FLEX }}>
           <Text

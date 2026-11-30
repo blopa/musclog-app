@@ -17,7 +17,6 @@ import { stripSiteName, type ToolKey, toolPath, type ToolRouteKey, TOOLS } from 
 
 export interface ToolSection {
   title: string;
-  /** Paragraphs, in order. */
   body: string[];
 }
 
@@ -30,23 +29,13 @@ interface ToolLayoutProps {
   routeKey: ToolRouteKey;
   title: string;
   intro: string;
-  /** The interactive part: the form and its results. */
   children: ReactNode;
-  /** "How it works": plain explanation under the tool. */
   sections?: ToolSection[];
-  /** Studies and references behind the numbers, linked. */
   sources?: ToolSource[];
-  /** Other tools worth a link from this one. */
   related?: ToolKey[];
-  /** Blog posts that explain the same topic in full, linked under the tool. */
   articles?: ToolSource[];
 }
 
-/**
- * The frame every /tools page shares: heading, the tool itself, plain-language explanation,
- * sources, links to sibling tools and the one call to action (the store buttons). The page owns
- * its copy and passes it in translated, so a new tool is a form and a function, not a layout.
- */
 export function ToolLayout({
   routeKey,
   title,

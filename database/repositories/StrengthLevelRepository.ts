@@ -24,10 +24,6 @@ export interface ExerciseStrengthGrade {
 
 export interface StrengthGradeState {
   grades: Map<string, ExerciseStrengthGrade>;
-  /**
-   * A listed lift has a working set in the window but there is no weigh-in, so no level can be
-   * shown. Lets the card say what is missing instead of rendering nothing.
-   */
   performedWithoutWeighIn: boolean;
 }
 
@@ -36,10 +32,6 @@ export const EMPTY_STRENGTH_STATE: StrengthGradeState = {
   performedWithoutWeighIn: false,
 };
 
-/**
- * Strength levels for the lifts that have one. Sets are plaintext; the only decryption is the
- * latest body weight, read once per call. The user's sex comes from the plaintext user row.
- */
 export class StrengthLevelRepository {
   static async fetchGradeState(
     exerciseIds: readonly string[],

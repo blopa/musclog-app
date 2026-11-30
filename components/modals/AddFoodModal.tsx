@@ -25,17 +25,12 @@ type AddFoodModalProps = {
   visible: boolean;
   onClose: () => void;
   onMealTypeSelect?: (mealType: MealType) => void;
-  /** Each camera method renders only while its handler is supplied (the AI one also needs `isAiEnabled`). */
   onAiCameraPress?: () => void;
   onScanBarcodePress?: () => void;
   onSearchFoodPress?: () => void;
   onCreateCustomFoodPress?: () => void;
   onTrackCustomMealPress?: () => void;
   onQuickTrackMealPress?: () => void;
-  /**
-   * Track with ChatGPT or Claude outside the app. Offered whenever the caller supplies it, even with
-   * no AI provider set up: the assistant is the person's own and Musclog only reads its file back.
-   */
   onTrackWithExternalAiPress?: () => void;
   isAiEnabled?: boolean;
   showTrackByMealType?: boolean;
@@ -102,12 +97,9 @@ export function AddFoodModal({
         contentContainerStyle={{ paddingBottom: theme.spacing.padding.xl }}
       >
         <View className="gap-8">
-          {/* Track by Meal Type */}
           {showTrackByMealType ? (
             <View>
               <SectionLabel className="mb-3">{t('food.addFoodModal.trackByMealType')}</SectionLabel>
-              {/* Two explicit rows, not a wrapping row of percentage-width wrappers: Yoga sizes
-                  those inconsistently, which blew the tiles up on a phone (fine on web). */}
               <View style={{ gap: theme.spacing.gap.md }}>
                 <View className="flex-row" style={{ gap: theme.spacing.gap.md }}>
                   {mealTypes.slice(0, 3).map((meal) => (
@@ -149,7 +141,6 @@ export function AddFoodModal({
             </View>
           ) : null}
 
-          {/* Tracking Method */}
           <View>
             <SectionLabel className="mb-3">{t('food.addFoodModal.trackingMethod')}</SectionLabel>
             <View className="gap-3">
@@ -217,8 +208,6 @@ export function AddFoodModal({
                   />
                 ) : null}
               </ListGroup>
-              {/* Wraps: two outline buttons with long labels cannot share a phone-width row without
-                  breaking a word, so they stack. */}
               <View className="flex-row flex-wrap items-stretch gap-3 pt-1">
                 <Button
                   label={t('food.addFoodModal.createCustomFood')}

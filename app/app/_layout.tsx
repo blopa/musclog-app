@@ -58,13 +58,9 @@ const queryClient = new QueryClient({
   },
 });
 
-// Inner component that has access to theme context
 function AppContent() {
   const { theme, themeMode } = useThemeContext();
 
-  // On web, run the pre-migration backup check before <Migrations> mounts so
-  // that JS-level data transformations in Migrations.tsx cannot run first.
-  // On native this state is initialised to true (no gate needed).
   const [webBackupDone, setWebBackupDone] = useState(Platform.OS !== 'web');
 
   useEffect(() => {
@@ -78,7 +74,6 @@ function AppContent() {
   }, []);
 
   useEffect(() => {
-    // Lock orientation to portrait on phones, allow all orientations on tablets
     async function configureOrientation() {
       if (Platform.OS === 'web') {
         return;
@@ -98,8 +93,6 @@ function AppContent() {
   }, []);
 
   if (!webBackupDone) {
-    // Show a blank screen in the app's background colour while the backup check
-    // runs (typically < 1 s). Avoids a jarring flash on first load after upgrade.
     return <View style={{ flex: 1, backgroundColor: theme.colors.background.primary }} />;
   }
 
@@ -111,8 +104,6 @@ function AppContent() {
       ) : null}
       <LanguageInitializer />
       <WidgetSync />
-      {/* One tab navigator for the main destinations, however a screen gets there: see
-          `singleTabsRouter`. */}
       <Stack
         UNSTABLE_router={singleTabsRouter}
         screenOptions={{

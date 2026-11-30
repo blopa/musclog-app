@@ -1,7 +1,3 @@
-/**
- * Cleaning for what the downloaded on-device model writes: chat-template control tokens it leaks
- * into a reply, the JSON inside surrounding text, and almost-JSON repaired with `jsonrepair`.
- */
 import { jsonrepair } from 'jsonrepair';
 
 import { validateAgainstSchema } from './aiSchemaValidate';
@@ -44,7 +40,6 @@ const REASONING_BLOCK = new RegExp(`<(${REASONING_NAMES})>[\\s\\S]*?</\\1>`, 'gi
 const REASONING_CLOSE_ONLY = new RegExp(`^[\\s\\S]*?</(?:${REASONING_NAMES})>`, 'i');
 const REASONING_OPEN = new RegExp(`<(?:${REASONING_NAMES})>`, 'i');
 
-/** Removes reasoning blocks; text after an opening tag that never closes is unfinished reasoning. */
 function stripReasoning(text: string): string {
   let result = text.replace(REASONING_BLOCK, '').replace(REASONING_CLOSE_ONLY, '');
   const open = REASONING_OPEN.exec(result);
@@ -67,16 +62,11 @@ export function stripTemplateTokens(text: string): string {
   return stripMarkers(stripReasoning(text)).trim();
 }
 
-/**
- * The end of a stream that may still become a template token: a lone `<`, a half-written `<|im_e`,
- * or a complete header whose role word is still arriving (`<|im_start|>assi`).
- */
 const PARTIAL_TEMPLATE_TOKEN = /<(?:\|[A-Za-z0-9_]*\|?)?$/;
 const HEADER_WITH_PARTIAL_ROLE =
   /(?:<\|(?:im_start|start_header_id|start_of_turn)\|>|<start_of_turn>)\s*([A-Za-z]*)$/;
 const ROLE_WORDS = ['assistant', 'model'];
 
-// Whole tags a stream may still be spelling out, so a trailing `<thi` or `[IN` is held back.
 const SPELLED_TAGS = [
   ...REASONING_TAGS.flatMap((tag) => [`<${tag}>`, `</${tag}>`]),
   '<start_of_turn>',
@@ -100,11 +90,6 @@ function endsWithPartialTag(text: string): number {
   return cut;
 }
 
-/**
- * `stripTemplateTokens` for text that is still being streamed: whatever may still turn into a
- * token is held back until the next chunk says, so nothing flickers on screen and off again. Only
- * the start is trimmed: the trailing space of a word still being written is kept.
- */
 export function stripStreamingTemplateTokens(text: string): string {
   let held = stripReasoning(text);
   const header = HEADER_WITH_PARTIAL_ROLE.exec(held);
@@ -118,10 +103,6 @@ export function stripStreamingTemplateTokens(text: string): string {
   return stripMarkers(held.slice(0, endsWithPartialTag(held))).trimStart();
 }
 
-/**
- * The JSON inside a reply that has other text around it: from the first `{` or `[` to the last
- * matching closer. Null when there is no such span. The caller still parses and schema-checks it.
- */
 export function jsonSpan(text: string): string | null {
   const start = text.search(/[{[]/);
   if (start === -1) {
@@ -155,25 +136,14 @@ export function repairReplyJson(text: string): unknown {
 
     try {
       return JSON.parse(jsonrepair(candidate));
-    } catch {
-      // Try the next candidate.
-    }
+    } catch {}
   }
 
   return undefined;
 }
 
-/**
- * The longest broken reply sent back for repair; real replies are a few hundred characters. A longer
- * one is not repaired at all (`repairStructuredWithModel`): sending part of it would get back a
- * "repaired" reply that lost the rest.
- */
 export const MAX_JSON_REPAIR_INPUT_CHARS = 2000;
 
-/**
- * System prompt of the last-resort repair call: text only, the schema the reply had to match. Used
- * for any local model's structured reply; the photo flow keeps its own food-specific wording.
- */
 export function jsonRepairPrompt(schema: object): string {
   return [
     'You repair one malformed JSON reply. Return only the corrected JSON, with no other text.',
@@ -190,22 +160,11 @@ export type StructuredResult<T = unknown> =
   | { kind: 'ok'; value: T }
   | {
       kind: 'malformed';
-      /** The full reply text (or the value's JSON), so the repair request sees every item. */
       raw: string;
-      /**
-       * Set when the provider cut the reply off at its token limit and the reply was therefore not
-       * repaired. `finishReason` is the provider's own stop signal, never reply content.
-       */
       reason?: 'truncated';
       finishReason?: string;
     };
 
-/**
- * The shape gate for a small local model (the downloaded one or a custom server): a value that
- * parsed but does not match the schema it was asked for is `malformed`, so no feature normalizer
- * reads it unchecked. A result that already passed comes back unchanged. Cloud providers enforce the
- * schema server-side, so their replies are not checked.
- */
 export function checkStructuredShape<T>(
   result: StructuredResult<T>,
   schema: object,
@@ -220,7 +179,6 @@ export function checkStructuredShape<T>(
     return result;
   }
 
-  // The path names a field, never a value, so nothing the person wrote is logged.
   console.warn(`[coachAI] ${operation}: local reply failed the schema at ${check.path}`);
 
   return {
@@ -234,21 +192,15 @@ export function parseStructuredJson<T>(raw: string): StructuredResult<T> {
   if (clean) {
     try {
       return { kind: 'ok', value: JSON.parse(clean) as T };
-    } catch {
-      // Not plain JSON: try the JSON inside the text before calling it malformed.
-    }
+    } catch {}
 
     const span = jsonSpan(clean);
     if (span) {
       try {
         return { kind: 'ok', value: JSON.parse(span) as T };
-      } catch {
-        // Try the repair below.
-      }
+      } catch {}
     }
 
-    // Almost-JSON (trailing commas, single quotes, a reply cut off by the token limit). The schema
-    // check that follows is still the judge of whether the repaired value is usable.
     const repaired = repairReplyJson(clean);
     if (repaired !== undefined) {
       return { kind: 'ok', value: repaired as T };

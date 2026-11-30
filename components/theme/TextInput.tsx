@@ -34,11 +34,6 @@ type TestInputProps = {
 
 const ANIMATION_DURATION = 100;
 
-/**
- * Uses React Native's Animated API (not React state) to track focus and style accordingly.
- * On web, uses focus-within CSS. On native, uses Animated.Value updated via onFocus/onBlur.
- * This is a "native" React Native approach without useState/useReducer/useRef hooks.
- */
 export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
   (
     {
@@ -67,8 +62,6 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
 
     useImperativeHandle(ref, () => inputRef.current!);
 
-    // Use Animated.Value (React Native native API, not a React hook)
-    // Create once per component instance using useMemo to avoid recreating
     const focusAnim = useMemo(() => new Animated.Value(0), []);
 
     const handleFocus = () => {
@@ -89,7 +82,6 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
       onBlur?.();
     };
 
-    // Interpolate colors based on focus state
     const borderColor = focusAnim.interpolate({
       inputRange: [0, 1],
       outputRange: [theme.colors.background.ink10, theme.colors.accent.primary],
@@ -167,7 +159,6 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
               'min-h-12 items-start py-3': multiline,
               'h-12 items-center': !multiline,
             })}
-            // Focus is the accent border alone: no glow, and no elevation on Android.
             style={{ borderColor }}
           >
             <RNTextInput

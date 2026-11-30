@@ -11,7 +11,6 @@ export const CameraProcessingIndicator = ({
   statusLine = null,
 }: {
   cameraMode?: 'ai-meal-photo' | 'ai-label-scan' | 'barcode-scan' | null;
-  /** The current step of an AI meal estimate; replaces the sub text while given. */
   statusLine?: MealEstimateProgressLine | null;
 }) => {
   const theme = useTheme();
@@ -58,9 +57,7 @@ export const CameraProcessingIndicator = ({
 
   return (
     <View className="flex-1 items-center justify-center">
-      {/* Animated Ring */}
       <View className="relative h-24 w-24">
-        {/* Static faint ring */}
         <View
           className="absolute inset-0 rounded-full border-4"
           style={{
@@ -68,7 +65,6 @@ export const CameraProcessingIndicator = ({
           }}
         />
 
-        {/* Gradient spinning ring */}
         <Animated.View
           className="absolute inset-0 rounded-full border-4"
           style={{
@@ -80,7 +76,6 @@ export const CameraProcessingIndicator = ({
           }}
         />
 
-        {/* Center Icon */}
         <View className="absolute inset-0 items-center justify-center">
           <View className="h-8 w-8 items-center justify-center">
             <Svg
@@ -101,7 +96,6 @@ export const CameraProcessingIndicator = ({
         </View>
       </View>
 
-      {/* Text */}
       <View className="mt-6">
         <Text
           className="text-center text-xl font-semibold"

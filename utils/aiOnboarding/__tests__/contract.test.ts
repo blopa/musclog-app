@@ -143,7 +143,6 @@ describe('normalizeAnswers', () => {
 
   describe('birthday and age', () => {
     it.each([
-      // Any age from 5 to 100 is accepted; under 16 is told about, never refused.
       ['2010-10-30', null],
       ['2010-10-31', null],
       ['2021-10-30', null],
@@ -349,7 +348,6 @@ describe('missingRequiredFields', () => {
       missingRequiredFields({ ...complete, trainingDaysPerWeek: 3, trainingLocation: 'gym' })
     ).toEqual([]);
     expect(isCompleteAnswers({ ...complete, breakLength: '1to3m' })).toBe(false);
-    // The required-only check ignores training, which a saved profile never fully has.
     expect(hasRequiredAnswers({ ...complete, breakLength: '1to3m' })).toBe(true);
     expect(hasRequiredAnswers({ ...complete, heightCm: undefined })).toBe(false);
   });

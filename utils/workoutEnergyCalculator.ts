@@ -14,17 +14,9 @@ import type { EquipmentType, Gender, MechanicType, MuscleGroup } from '@/databas
 // `Exercise.ts` would drag the WatermelonDB model class into a module that must stay pure.
 import { muscleGroupFamily } from '@/database/models/muscleGroupFamily';
 
-// ---------------------------------------------------------------------------
-// Constants
-// ---------------------------------------------------------------------------
-
-const G = 9.80665; // m/s² — acceleration due to gravity
-const J_TO_KCAL = 4184; // Joules per kilocalorie
-const EFFICIENCY = 0.22; // Human skeletal muscle mechanical efficiency (~22%)
-
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
+const G = 9.80665;
+const J_TO_KCAL = 4184;
+const EFFICIENCY = 0.22;
 
 export interface MWEMExerciseInput {
   mechanicType: MechanicType;
@@ -47,15 +39,6 @@ export interface MWEMInput {
   exercise: MWEMExerciseInput;
   sets: MWEMSetInput[];
 }
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-
-// `muscle_group` holds either the coarse or the fine-grained vocabulary, so neither can be
-// matched by name here. `muscleGroupFamily` collapses both — see `MUSCLE_GROUP_FAMILY` in
-// `database/models/muscleGroupFamily.ts` for why a local Set of group names is a silent, total
-// miss rather than a type error.
 
 function resolveDisplacementFactor(muscleGroup: MuscleGroup, mechanicType: MechanicType): number {
   if (muscleGroupFamily(muscleGroup) === 'legs') {
@@ -97,21 +80,6 @@ function resolveAnaerobicMultiplier(
   return equipmentType === 'bodyweight' || mechanicType === 'compound' ? 1.5 : 1.1;
 }
 
-// ---------------------------------------------------------------------------
-// Core calculation
-// ---------------------------------------------------------------------------
-
-/**
- * Calculate total kilocalories burned for a single exercise across all sets.
- *
- * Sets with zero weight on non-bodyweight exercises are skipped (unlogged sets).
- *
- * A `loadMultiplier` of 0 zeroes the exercise, and that is deliberate — it is
- * reserved for movements with no displacement to credit (isometric holds like the
- * plank and wall sit, and cardio). Bodyweight exercises are not in that category:
- * each carries the fraction of body mass its movement actually shifts, so a
- * pull-up is 0.99 and a push-up 0.70. See the `loadMultiplier` entry in AGENTS.md.
- */
 export function calculateExerciseKcal(input: MWEMInput): number {
   const { user, exercise, sets } = input;
   const { weightKg, heightCm, gender } = user;
@@ -148,9 +116,6 @@ export function calculateExerciseKcal(input: MWEMInput): number {
   return totalKcal;
 }
 
-/**
- * Calculate total kilocalories burned across multiple exercises in a workout.
- */
 export function calculateWorkoutKcal(inputs: MWEMInput[]): number {
   return inputs.reduce((sum, input) => sum + calculateExerciseKcal(input), 0);
 }

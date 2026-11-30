@@ -25,8 +25,6 @@ describe('usdaMapper', () => {
 
   describe('mapUSDAFoodToUnified', () => {
     it('keeps "Carbohydrate, by difference" as-is because it already includes fiber', () => {
-      // Nutrient 1005 = 100 - (water + protein + fat + ash + alcohol), i.e. the canonical total.
-      // Adding fiber here would double-count it against the fiber macro. See AGENTS.md.
       const result = mapUSDAFoodToUnified({
         fdcId: 1,
         description: 'Oats',
@@ -49,7 +47,6 @@ describe('usdaMapper', () => {
     });
 
     it('infers display calories from the macros when USDA reports no energy', () => {
-      // 4*10 + 4*(30 - 4 fiber) + 9*5 + 2*4 = 40 + 104 + 45 + 8 = 197 kcal/100g.
       const result = mapUSDAFoodToUnified({
         fdcId: 3,
         description: 'No energy',
@@ -140,13 +137,10 @@ describe('usdaMapper', () => {
         'imperial'
       );
 
-      // 100 g ≈ 3.53 oz -> rounded to 4 for the description line.
       expect(result.description).toBe('Acme • 250 kcal per 4 oz');
     });
 
     it('carries no quality badges at all — USDA has no Nutri-Score / Eco-Score / NOVA data', () => {
-      // The invariant: USDA must resolve to undefined quality rather than being sniffed with
-      // another provider's field names. See AGENTS.md "Food quality badges".
       const result = mapUSDAFoodToUnified({
         fdcId: 12,
         description: 'Plain',

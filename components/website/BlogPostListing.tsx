@@ -40,11 +40,6 @@ const paginationLinkClass =
 const disabledPaginationClass =
   'inline-flex min-w-32 items-center justify-center gap-2 rounded-full border border-ink/10 px-5 py-3 text-sm font-bold opacity-40';
 
-/**
- * A previous/next control, rendered as a dead label when there is no such page. Both ends are the
- * same control with the chevron on the other side, so they share one implementation rather than
- * two mirrored JSX blocks that have to be kept in visual sync.
- */
 function PaginationStep({
   href,
   label,
@@ -87,7 +82,6 @@ function PaginationStep({
 
 interface BlogPostListingProps extends BlogPostPage {
   category?: string;
-  /** Set (with `tagLabel`) on a tag's listing; its pagination links stay under `/blog/tag/<tag>`. */
   tag?: string;
   tagLabel?: string;
 }

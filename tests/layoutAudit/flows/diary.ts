@@ -6,14 +6,8 @@ import {
   type FlowRunner,
 } from '@/tests/layoutAudit/flowKit';
 
-/** A loose entry of the demo's diary (seed data is English in every locale). */
 const LOOSE_FOOD = 'Greek Yogurt';
 
-/**
- * The food diary with today's entries (the demo's plus the audit seed's snack, "other" entry and
- * a saved meal logged as one group): a loose entry and the group opened, My meals and a saved meal
- * in it, the day summary menu, and the bulk selection a long press starts.
- */
 export const diaryFlow: FlowRunner = async (ctx) => {
   const { page } = ctx;
   await page.goto(`${APP_URL}/nutrition/food`, { timeout: 60000 });
@@ -41,8 +35,6 @@ export const diaryFlow: FlowRunner = async (ctx) => {
   );
   await ctx.settle(1000);
   await ctx.overlay('diary (my meals)');
-  // A saved meal opens through its card's menu; Track there opens the meal itself. The meal is the
-  // first one the list shows without scrolling.
   const viewport = page.viewportSize()?.height ?? 0;
   let card = null;
   for (const name of (await ctx.rows('meals')).map((row) => String(row.name ?? ''))) {

@@ -22,16 +22,9 @@ export type YesterdayMealData = {
 export interface UseYesterdayMealDataParams {
   visible: boolean;
   mealType: MealType | null | undefined;
-  /** Date we're logging for (e.g. today). Used to hide the block if this meal type already has items for that date. */
   logDate?: Date;
 }
 
-/**
- * Loads yesterday's meal logs for the given meal type (e.g. breakfast, lunch).
- * Used by the "Same as yesterday" card in FoodSearchModal.
- * Also returns whether the selected meal type has any items tracked for logDate (today);
- * the card should only show when there are none.
- */
 export function useYesterdayMealData({ visible, mealType, logDate }: UseYesterdayMealDataParams): {
   yesterdayMealData: YesterdayMealData | null;
   isLoadingYesterday: boolean;

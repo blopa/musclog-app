@@ -51,7 +51,6 @@ export function SameAsYesterdayCard({
             gap: theme.spacing.gap.xl,
           }}
         >
-          {/* Content column: reserves space so it never overlaps the button */}
           <View
             className="min-w-0 flex-1"
             style={{
@@ -180,7 +179,6 @@ export function SameAsYesterdayCard({
               ))}
             </View>
           </View>
-          {/* Add All button - fixed width so content never clips under it */}
           <View
             className="flex-col items-center"
             style={{

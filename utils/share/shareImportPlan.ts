@@ -22,7 +22,6 @@ export interface ShareImportPlan {
   creates: PlannedShareRow[];
   reused: ReusedShareRow[];
   idMap: Record<string, Record<string, string>>;
-  /** The local id of the share's root row, or `undefined` for a kind with no root row. */
   rootId?: string;
 }
 
@@ -55,14 +54,6 @@ function resolveTargetTable(target: ShareForeignKeyTarget, row: ShareRow): strin
   return typeof type === 'string' ? target.polymorphic.typeToTable[type] : undefined;
 }
 
-/**
- * Reduces an incoming row to `id` plus the columns its table declares in `ShareKindSpec.columns`.
- *
- * An allowlist rather than a denylist of control fields: the row comes from another phone over a
- * camera, so it may only carry columns this share kind deliberately exposes. Everything that
- * survives is handed to WatermelonDB's `prepareCreateFromDirtyRaw`, which applies the table schema
- * and ignores non-columns instead of assigning keys onto the model instance.
- */
 function sanitizeRow(row: ShareRow, allowedColumns: readonly string[]): ShareRow | undefined {
   if (row.deleted_at != null || row._status === 'deleted') {
     return undefined;
@@ -72,23 +63,10 @@ function sanitizeRow(row: ShareRow, allowedColumns: readonly string[]): ShareRow
   return Object.fromEntries(Object.entries(row).filter(([key]) => allowed.has(key)));
 }
 
-/**
- * The composite key identifying one row across tables. A single helper on purpose: the referenced
- * set and the lookup that consults it must agree exactly, and two separately-written template
- * literals are one typo away from silently never matching (which prunes rows that ARE referenced
- * and then fails the whole import on the dangling foreign key).
- */
 function referenceKey(table: string, sourceId: string): string {
   return `${table}::${sourceId}`;
 }
 
-/**
- * Every row that some other row points at, as {@link referenceKey} strings.
- *
- * Built once per prune pass instead of re-scanning every row's foreign keys for every candidate:
- * the pruning loop repeats until it reaches a fixpoint, so the naive form was a scan inside a
- * filter inside a loop against a 2000-row ceiling.
- */
 function referencedKeys(spec: ShareKindSpec, rows: WorkingRow[]): Set<string> {
   const referenced = new Set<string>();
   for (const candidate of rows) {
@@ -132,8 +110,6 @@ export function planShareImport(
     return localId;
   };
 
-  // One fresh id per DISTINCT incoming grouping value, keyed by `table::column::value` so two
-  // tables (or two columns) that happen to carry the same string are not fused into one group.
   const regeneratedValues = new Map<string, string>();
   const regeneratedValue = (table: string, column: string, incoming: string): string => {
     const key = `${table}::${column}::${incoming}`;
@@ -194,7 +170,6 @@ export function planShareImport(
     });
   }
 
-  // Dropping an unreferenced row can orphan the row IT pointed at, so this repeats to a fixpoint.
   let pruned = true;
   while (pruned) {
     pruned = false;
@@ -277,8 +252,6 @@ export function planShareImport(
     });
   }
 
-  // A kind with no root row (a day of eating) plans nothing extra here: there is no record the
-  // import is "about", so there is nothing to hand back and nothing to fail on.
   if (spec.rootTable === null) {
     return { creates, idMap, reused };
   }

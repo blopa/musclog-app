@@ -3,12 +3,6 @@ import { join } from 'path';
 
 const read = (file: string) => readFileSync(join(__dirname, '..', '..', file), 'utf8');
 
-/**
- * The Add food sheet rendered fine on web and broke on a phone (tiles as tall as the sheet, the
- * list below drawn over them): a tile with `flexGrow` inside a `flex: 1` wrapper of a wrapping row
- * of percentage-width cells. Yoga and a browser size that differently, so the tiles are direct
- * children of two plain rows and never grow on the cross axis.
- */
 describe('Add food sheet layout', () => {
   const tile = read('components/MealTypeButton.tsx');
   const modal = read('components/modals/AddFoodModal.tsx');

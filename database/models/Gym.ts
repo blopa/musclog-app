@@ -1,10 +1,6 @@
 import { Model } from '@nozbe/watermelondb';
 import { field, writer } from '@nozbe/watermelondb/decorators';
 
-/**
- * A named gym profile. The two list columns are raw JSON: read a gym through `snapshotFromGymRow`
- * (utils/gym.ts), which parses and validates them in one place, rather than parsing them here.
- */
 export default class Gym extends Model {
   static table = 'gyms';
 

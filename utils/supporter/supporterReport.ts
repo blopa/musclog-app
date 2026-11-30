@@ -1,6 +1,3 @@
-// Pure description of what a supporter purchase failure reports to Sentry. Tags carry only the
-// stage, the failure kind and a store error code: never an id, a product, a price or message text.
-
 export type SupporterStage = 'offer' | 'purchase' | 'restore' | 'check';
 
 export type SupporterFailure =
@@ -21,7 +18,6 @@ export type SupporterFailureReport = {
   fingerprint: string[];
 };
 
-/** Faults worth knowing about. The rest are answers the person sees and can act on. */
 const REPORTED: ReadonlySet<SupporterFailure> = new Set(['device_key', 'failed', 'not_available']);
 
 export function supporterFailureReport(

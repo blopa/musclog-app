@@ -20,7 +20,6 @@ describe('formatDisplayWeight', () => {
     });
 
     it('converts to lb and rounds to one decimal in imperial', () => {
-      // 100 kg = 220.4622... lb
       expect(displayWeightKgNumeric(100, 'imperial')).toBe(220.5);
     });
 
@@ -58,7 +57,6 @@ describe('formatDisplayWeight', () => {
     });
 
     it('never emits a thousands separator (grouping is off app-wide)', () => {
-      // A grouped "1.000" in de-DE would read as 1 kg to a German user.
       expect(formatDisplayWeightKg('de-DE', 'metric', 1000)).toBe('1000');
       expect(formatDisplayWeightKg('en-US', 'metric', 12345.6)).toBe('12345.6');
     });
@@ -75,7 +73,6 @@ describe('formatDisplayWeight', () => {
     });
 
     it('converts grams to oz in imperial, to one decimal', () => {
-      // 100 g = 3.5274 oz
       expect(formatDisplayGrams('en-US', 'imperial', 100)).toBe('3.5');
       expect(formatDisplayGrams('de-DE', 'imperial', 100)).toBe('3,5');
     });

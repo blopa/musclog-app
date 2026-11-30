@@ -13,7 +13,7 @@ import { MenuButton } from './theme/MenuButton';
 type WorkoutTimeTrackerProps = {
   onClose?: () => void;
   onOptionsPress?: () => void;
-  startTime?: number; // Timestamp in milliseconds
+  startTime?: number;
   initialTime?: { hours: number; minutes: number; seconds: number };
 };
 
@@ -26,8 +26,6 @@ export function WorkoutTimeTracker({
   const theme = useTheme();
   const { t } = useTranslation();
   const time = useSessionTotalTime({ startTime, initialTime });
-  // The clock is one line whatever the width: beside two 48px buttons a narrow phone at large text
-  // has less room than "00:00:00" needs at the design size, so it shrinks to the slot it was given.
   const { width: clockWidth, fontScale, onLayout: onClockLayout } = useMeasuredWidth();
   const clock = formatDuration(time.hours, time.minutes, time.seconds);
   const clockFontSize = fitLineFontSize(clock, clockWidth, {

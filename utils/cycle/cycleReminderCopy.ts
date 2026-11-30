@@ -4,7 +4,6 @@ import type { CycleNotificationStyle } from '@/constants/settings';
 
 import type { CycleReminder, CycleReminderKind } from './cycleReminders';
 
-/** Every reminder's name, for the "next reminder" line and the explainer sheet. */
 export const REMINDER_LABEL_KEYS: Record<CycleReminderKind, string> = {
   'period-start': 'cycle.reminders.periodStart.label',
   'period-due': 'cycle.reminders.periodDue.label',
@@ -17,20 +16,12 @@ export const REMINDER_LABEL_KEYS: Record<CycleReminderKind, string> = {
 };
 
 interface KindCopy {
-  /** Detailed: says plainly what it is about. */
   detailedTitle: string;
   detailedBody: string;
-  /** Detailed, when the estimate spans more than one day ("between {{from}} and {{to}}"). */
   detailedRangeBody?: string;
-  /** Subtle: names the task, never periods, fertility or pills. */
   subtleBody: string;
 }
 
-/**
- * Every cycle reminder's wording, in one table. A `Record` so a new kind fails the build until its
- * three registers are written; whole keys so `check-translations` sees them. The detailed period
- * copy states a range and calls it an estimate; the "late" copy never mentions pregnancy.
- */
 export const CYCLE_REMINDER_COPY: Record<CycleReminderKind, KindCopy> = {
   'period-start': {
     detailedTitle: 'cycle.notifications.periodStart.title',
@@ -77,10 +68,6 @@ export const CYCLE_REMINDER_COPY: Record<CycleReminderKind, KindCopy> = {
   },
 };
 
-/**
- * The exact title and body a reminder shows, for scheduling and for the settings preview alike,
- * so the preview can never promise wording the lock screen does not use.
- */
 export function cycleReminderContent(
   reminder: Pick<CycleReminder, 'kind' | 'range' | 'renewalDue'>,
   style: CycleNotificationStyle,
@@ -89,7 +76,6 @@ export function cycleReminderContent(
 ): { title: string; body: string } {
   const content = baseReminderContent(reminder, style, t, locale);
 
-  // Names no topic, so it is safe on a lock screen at every privacy level.
   return reminder.renewalDue
     ? { ...content, body: `${content.body} ${t('cycle.notifications.renewReminders')}` }
     : content;

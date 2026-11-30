@@ -7,19 +7,12 @@ import { buildYearStoryCards, type YearStoryCard } from '@/utils/yearInReview/st
 import type { YearInReview, YearInReviewInput } from '@/utils/yearInReview/types';
 
 type UseYearInReviewResult = {
-  /** Null until the year has loaded, and for as long as the load has failed. */
   review: YearInReview | null;
   cards: YearStoryCard[];
   failed: boolean;
   retry: () => void;
 };
 
-/**
- * Loads one year of data for "Your year in Musclog" and turns it into the review and its story
- * cards. `showWeight` is false while the progress area is locked: no weigh-in is read at all.
- * Only the newest load may publish, and a result for another year is never returned, so the
- * previous year's figures do not linger under a new one.
- */
 export function useYearInReview(year: number, showWeight: boolean): UseYearInReviewResult {
   const [input, setInput] = useState<YearInReviewInput | null>(null);
   const [failed, setFailed] = useState(false);

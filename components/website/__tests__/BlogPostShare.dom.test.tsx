@@ -22,7 +22,6 @@ function renderShare() {
   render(<BlogPostShare canonicalPath={POST_PATH} description={DESCRIPTION} title={TITLE} />);
 }
 
-/** The URL of the last share window a button asked `window.open` for. */
 function openedUrl(spy: jest.SpyInstance): URL {
   const [url] = spy.mock.calls[spy.mock.calls.length - 1] as [string];
   return new URL(url);

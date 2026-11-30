@@ -1,9 +1,7 @@
 import type { PremiumNotice } from '@/utils/premium/premiumUiState';
 
-/** What a notice looks like: info is neutral, warning and error are the status hues. */
 export type PremiumNoticeTone = 'info' | 'warning' | 'error';
 
-/** One entry per notice: its whole translation key (so the translation check sees each string) and its tone. */
 export const PREMIUM_NOTICES: Record<PremiumNotice, { key: string; tone: PremiumNoticeTone }> = {
   offline: { key: 'premium.notice.offline', tone: 'warning' },
   purchase_cancelled: { key: 'premium.notice.purchase_cancelled', tone: 'info' },
@@ -20,10 +18,6 @@ export const PREMIUM_NOTICES: Record<PremiumNotice, { key: string; tone: Premium
   warning80: { key: 'premium.notice.warning80', tone: 'warning' },
 };
 
-/**
- * The translation key and placeholders of a notice. Only the used-up allowance depends on
- * something else (the renewal date, which may be unknown), so the choice lives here, not in the modal.
- */
 export function premiumNoticeCopy(
   notice: PremiumNotice,
   renewalDate: string | null

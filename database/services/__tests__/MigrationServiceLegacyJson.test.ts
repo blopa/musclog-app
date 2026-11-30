@@ -71,10 +71,6 @@ jest.mock('@/database/database-instance', () => ({
   },
 }));
 
-/**
- * The real SQL the 1.x import runs, executed by Node's SQLite behind the slice of the
- * expo-sqlite API `MigrationService` uses.
- */
 function loadLegacyDump(dump: LegacyV1Dump): SQLiteDatabase {
   const sqlite = new DatabaseSync(':memory:');
   for (const plan of planLegacyV1Tables(dump)) {
@@ -128,8 +124,6 @@ describe('MigrationService over a 1.x JSON backup', () => {
     jest.clearAllMocks();
   });
 
-  // The import creates every table, so the summary's count and JOIN queries run even
-  // when the backup lacks a table (no FitnessGoals, Food, Exercise... here).
   it('runs every summary query against the rebuilt tables', async () => {
     const service = new MigrationService({
       database: loadLegacyDump(DUMP),
@@ -145,7 +139,6 @@ describe('MigrationService over a 1.x JSON backup', () => {
     expect(summary.templateSetsCount).toBe(2);
   });
 
-  // AES over a plaintext "80.5" yields garbage, so a backup must never reach decryption.
   it('reads plaintext values without decrypting them', async () => {
     const service = new MigrationService({
       database: loadLegacyDump(DUMP),
@@ -179,7 +172,6 @@ describe('MigrationService over a 1.x JSON backup', () => {
     expect(mockCreated.map(({ record }) => record.valueRaw)).toEqual(['70']);
   });
 
-  // The 1.x timestamp conversion answers "now" for what it cannot read, which is nobody's birthday.
   it('migrates a missing or unreadable birthday as no birthday', async () => {
     const service = new MigrationService({
       database: loadLegacyDump({
@@ -365,7 +357,6 @@ describe('MigrationService 1.x workout history', () => {
     const created = mockCreated.filter(({ table }) => table === 'workout_log_sets');
     expect(created.map(({ record }) => record.reps)).toEqual([8, 6]);
     expect(created.map(({ record }) => record.setOrder)).toEqual([1, 2]);
-    // imperial sets were stored in pounds, the database is always kilograms
     expect(created[0].record.weight).toBe(100);
     expect(created[1].record.weight as number).toBeCloseTo(99.79, 1);
     expect(created.every(({ record }) => record.rirRecorded === false)).toBe(true);

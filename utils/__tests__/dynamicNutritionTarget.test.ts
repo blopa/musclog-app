@@ -17,7 +17,6 @@ import {
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
     getDisableMinimumCalories: jest.fn(() => Promise.resolve(false)),
-    // Defaults to false, matching SettingsService's own default.
     getUseBfForCalculations: jest.fn(() => Promise.resolve(false)),
   },
 }));
@@ -39,7 +38,6 @@ jest.mock('../historicalNutritionParams', () => ({
   getLatestHistoricalNutritionWindow: jest.fn(),
 }));
 
-/** What the daily path's window read returns: a recent window, a past one, or nothing. */
 function mockDailyHistory(
   params: Partial<HistoricalNutritionParams> | null,
   past?: { startMs: number; endMs: number }
@@ -144,7 +142,6 @@ describe('resolveDailyMacros', () => {
       fiber: 25,
       isDynamic: true,
       usedEmpiricalData: true,
-      // The floor travels with the macros so the Weekly Review can warn below it.
       minimumCalories: 1500,
       minimumCaloriesDisabled: false,
       tdee: 2600,
@@ -179,7 +176,6 @@ describe('resolveDailyMacros', () => {
       fiber: 25,
       isDynamic: true,
       usedEmpiricalData: false,
-      // The floor travels with the macros so the Weekly Review can warn below it.
       minimumCalories: 1500,
       minimumCaloriesDisabled: false,
       tdee: 2600,
@@ -196,9 +192,6 @@ describe('resolveDailyMacros', () => {
       }
       return Promise.resolve(null);
     });
-    // Mock an extreme scenario (losing 10kg in 30 days while eating 1000kcal)
-    // that might lead to negative targets if not floored.
-    // calculateNutritionPlan should already be using getMinCalories internally.
     mockDailyHistory({
       historicalTotalCalories: 30000,
       historicalTotalDays: 30,
@@ -206,7 +199,6 @@ describe('resolveDailyMacros', () => {
       historicalFinalWeightKg: 90,
     });
 
-    // Manual override for mock to simulate the calculator applying the floor.
     (calculateNutritionPlan as jest.Mock).mockReturnValue({
       targetCalories: 1500,
       tdee: 2200,
@@ -458,6 +450,5 @@ it('weekly recommendations include available expenditure history even with an ex
     expect.objectContaining({ excludeUnloggedDays: true })
   );
   expect(calculateNutritionPlan).toHaveBeenCalledWith(expect.objectContaining(historical));
-  // The review judges its own week: an earlier tracked period must never stand in for it.
   expect(getLatestHistoricalNutritionWindow).not.toHaveBeenCalled();
 });

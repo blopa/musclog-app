@@ -93,7 +93,6 @@ export default function CreateWorkoutModal({
     ? exercises.find((exercise) => exercise.id === ruleExerciseId)
     : undefined;
 
-  // Membership is written by this form's own Save, so confirming the picker only closes it.
   const planAssignment = usePlanAssignment({
     onChange: setSelectedPlanIds,
     onConfirm: () => {},
@@ -139,7 +138,6 @@ export default function CreateWorkoutModal({
         />
       }
     >
-      {/* Background Glows */}
       <View style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
         <View
           style={{
@@ -176,7 +174,6 @@ export default function CreateWorkoutModal({
         }}
         bottomOffset={16}
       >
-        {/* Essentials Section */}
         <View style={{ marginBottom: theme.spacing.gap.xl }}>
           <Text
             style={{
@@ -191,7 +188,6 @@ export default function CreateWorkoutModal({
           </Text>
 
           <View style={{ gap: theme.spacing.gap.base }}>
-            {/* Title Input */}
             <TextInput
               label={t('createWorkout.workoutTitle')}
               value={workoutTitle}
@@ -201,7 +197,6 @@ export default function CreateWorkoutModal({
               onBlur={() => setFocusedField(null)}
             />
 
-            {/* Description Input */}
             <TextInput
               label={t('createWorkout.description')}
               value={description}
@@ -214,7 +209,6 @@ export default function CreateWorkoutModal({
             />
           </View>
 
-          {/* Workout Type */}
           <View
             style={{
               marginTop: theme.spacing.gap.base,
@@ -269,7 +263,6 @@ export default function CreateWorkoutModal({
             </View>
           </View>
 
-          {/* Workout Icon */}
           <View
             style={{
               marginTop: theme.spacing.gap.base,
@@ -347,7 +340,6 @@ export default function CreateWorkoutModal({
           </View>
         </View>
 
-        {/* Intelligence Section */}
         <View style={{ marginBottom: theme.spacing.gap.xl }}>
           <Text
             style={{
@@ -400,7 +392,6 @@ export default function CreateWorkoutModal({
           </View>
         </View>
 
-        {/* Routine Section */}
         <View style={{ marginBottom: theme.spacing.gap.xl }}>
           <Text
             style={{
@@ -490,7 +481,6 @@ export default function CreateWorkoutModal({
           </View>
         </View>
 
-        {/* Exercises Section */}
         <View style={{ marginBottom: theme.spacing.gap.xl }}>
           <Text
             style={{
@@ -523,7 +513,6 @@ export default function CreateWorkoutModal({
                   title={t('createWorkout.exercisesInWorkout')}
                   options={exercises.map((exercise) => ({
                     ...exercise,
-                    // The row names its rule, and tapping it opens the rule sheet.
                     description: `${exercise.description.replace(/\s*@\s*$/, '')} · ${progressionRuleSummary(
                       t,
                       exerciseMetadata.get(exercise.id)?.progression,

@@ -1,6 +1,5 @@
 import { addColumns } from '@nozbe/watermelondb/Schema/migrations';
 
-/** Per-exercise bodyweight rep ceiling (`utils/bodyweightRepCeiling.ts`). Purely additive. */
 const migrationV35 = {
   toVersion: 35,
   steps: [

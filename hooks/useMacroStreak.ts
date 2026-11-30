@@ -11,10 +11,6 @@ type UseMacroStreakParams = {
   visible?: boolean;
 };
 
-/**
- * Reads the macro-logging streak (current + best) via {@link getMacroStreak}, which recomputes
- * from the database at most once per local calendar day and caches the rest in AsyncStorage.
- */
 export function useMacroStreak({
   date,
   visible = true,

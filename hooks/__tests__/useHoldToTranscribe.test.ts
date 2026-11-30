@@ -581,7 +581,6 @@ describe('useHoldToTranscribe', () => {
   });
 
   describe('onText', () => {
-    /** Holds, speaks 'bom dia', lets go and ends the recognizer session. */
     const speakAndRelease = async (result: { current: HoldToTranscribe }) => {
       act(() => result.current.onPressIn());
       await flush();

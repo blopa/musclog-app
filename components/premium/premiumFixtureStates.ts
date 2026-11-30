@@ -1,6 +1,3 @@
-// The eight Premium states the `/app/test/modals` fixture renders (one button each). Every view is
-// the real view model, built from a mocked input, so the screen shows what the app would show in
-// that state. Pure: no React Native, no service, no network.
 import type { UsePremium } from '@/hooks/usePremium';
 import type { HostedSignal } from '@/utils/premium/hostedSignal';
 import type { PremiumActivity } from '@/utils/premium/premiumActivity';
@@ -122,7 +119,6 @@ export const PREMIUM_FIXTURE_STATES: readonly PremiumFixtureState[] = [
     build: () =>
       premiumFor({ status: 'not_enrolled', config: CONFIG_ON, lastActionFailure: 'network' }),
   },
-  // Busy states, appended (never reordered): the audit reaches them as 'Open Premium Modal (<label>)'.
   {
     id: 'store-wait',
     label: 'Waiting For Store',

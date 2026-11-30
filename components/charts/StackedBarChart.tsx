@@ -12,48 +12,29 @@ import {
   STACKED_BAR_TOOLTIP_WIDTH as TOOLTIP_WIDTH,
 } from './chartConstants';
 
-/** One bar: x plus up to 4 segment values (e.g. [coffee, chocolate, soda, iceCream]) */
 export type StackedBarChartDatum = {
   x: number;
   segments: [number, number?, number?, number?];
 };
 
 export type StackedBarChartProps = {
-  /** Array of data points; each has x and up to 4 segment values */
   data: StackedBarChartDatum[];
-  /** Height of the chart in pixels (default: 192) */
   height?: number;
-  /** Colors for each stack layer (default: theme-based; up to 4) */
   stackColors?: [string, string?, string?, string?];
-  /** Padding between bars, 0–1 (default: 0.2) */
   innerPadding?: number;
-  /** Whether to show grid lines (default: true) */
   showGridLines?: boolean;
-  /** Color of grid lines (default: theme border light) */
   gridLineColor?: string;
-  /** Custom X-axis domain [min, max] */
   xDomain?: [number, number];
-  /** Custom Y-axis domain [min, max]; default [0, max total across bars] */
   yDomain?: [number, number];
-  /** Custom X-axis labels below the chart */
   xAxisLabels?: XAxisLabel[];
-  /** Y-axis labels overlaid on the chart */
   yAxisLabels?: { label: string; yDomainValue: number }[];
-  /** Custom margin top (default: 16) */
   marginTop?: number;
-  /** Custom margin bottom for X labels (default: 16) */
   marginBottom?: number;
-  /** Optional total labels above each bar (e.g. "$19") */
   showTotalLabels?: boolean;
-  /** Format total label (default: value as string) */
   totalLabelFormatter?: (total: number, datum: StackedBarChartDatum) => string;
-  /** Custom className */
   className?: string;
-  /** Domain padding (default: { left: 20, right: 20, top: 10 }) */
   domainPadding?: { left?: number; right?: number; top?: number; bottom?: number };
-  /** Enable touch interaction to show a tooltip on press (default: true) */
   interactive?: boolean;
-  /** Format the tooltip label for a given data point (default: shows rounded total) */
   tooltipFormatter?: (point: StackedBarChartDatum) => string;
 };
 

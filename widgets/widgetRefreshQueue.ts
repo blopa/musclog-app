@@ -1,4 +1,3 @@
-/** Serializes refreshes, discarding results invalidated by newer data or disposal. */
 export function createWidgetRefreshQueue<T>(
   read: () => Promise<T>,
   publish: (value: T) => void,

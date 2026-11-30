@@ -1,15 +1,3 @@
-/**
- * The competitor comparison pages (/alternatives/<id>). Only language-independent data lives here:
- * the app's proper name, the date its facts were last checked and, for each fact row, the page
- * the claim comes from. The wording is in `websiteAlternativesPages.json`, where `apps.<id>.facts`
- * has one entry per source below, in the same order (a test pins the counts).
- *
- * Rules for a row: the competitor's column states only what the linked page says, as of
- * `checkedOn`; free-tier limits change, so the date is shown on the page and the numbers must be
- * re-checked before `checkedOn` is moved forward. The Musclog column states only what the app does.
- * Google Play's metadata policy forbids this kind of comparison in the store listing, never on our
- * own site.
- */
 export const COMPETITORS = [
   {
     id: 'strong',

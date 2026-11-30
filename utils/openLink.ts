@@ -16,7 +16,6 @@
 export const OPEN_LINK_SCHEME = 'com.werules.logger';
 export const OPEN_LINK_PATH = '/open';
 
-/** The https spelling an assistant is told to write, and the one tests build links with. */
 export const OPEN_LINK_BASE_URL = 'https://musclog.app/open';
 
 /**
@@ -31,7 +30,6 @@ export const OPEN_LINK_SUGGESTED_MAX_CHARS = 8000;
  */
 export const OPEN_FORWARD_SECONDS = 5;
 
-/** What a link can carry. Each kind opens the screen that owns the matching import. */
 export const OPEN_LINK_KINDS = ['workout', 'food'] as const;
 export type OpenLinkKind = (typeof OPEN_LINK_KINDS)[number];
 
@@ -42,7 +40,6 @@ export const OPEN_LINK_ROUTES: Record<OpenLinkKind, string> = {
   food: '/app/nutrition/food',
 };
 
-/** Same ceiling as an imported setup file (`MAX_CONTRACT_BYTES`), counted in characters. */
 export const MAX_OPEN_LINK_PAYLOAD_CHARS = 64 * 1024;
 
 const HTTPS_OPEN_URL = /^https:\/\/musclog\.app\/open\/?(?:\?[^#]*)?$/i;
@@ -61,11 +58,6 @@ function decodePayload(raw: string): string {
   }
 }
 
-/**
- * Reads `kind=<payload>` from a URL fragment (with or without the leading `#`). Everything after
- * the FIRST `=` is the payload: JSON holds `&` and `=`, so the fragment is never split further.
- * Returns null for an unknown kind, an empty payload or one over the size ceiling.
- */
 export function parseOpenFragment(fragment: string): OpenLink | null {
   const text = fragment.startsWith('#') ? fragment.slice(1) : fragment;
   const separator = text.indexOf('=');
@@ -85,10 +77,6 @@ export function parseOpenFragment(fragment: string): OpenLink | null {
 
 export type OpenLinkParse = { matches: false } | { matches: true; link: OpenLink | null };
 
-/**
- * `matches` says whether the URL is an open link at all; `link` is its payload, or null when the
- * link carries nothing usable (the app then just opens).
- */
 export function parseOpenLink(url: string): OpenLinkParse {
   const hashIndex = url.indexOf('#');
   const head = hashIndex < 0 ? url : url.slice(0, hashIndex);
@@ -112,12 +100,10 @@ export function encodeOpenPayload(text: string): string {
   );
 }
 
-/** The https form of an open link, the shape the assistant writes. */
 export function buildOpenHttpsUrl(link: OpenLink): string {
   return `${OPEN_LINK_BASE_URL}#${link.kind}=${encodeOpenPayload(link.payload)}`;
 }
 
-/** The custom-scheme twin of an open link, for the bridge page's "Open in Musclog" button. */
 export function buildOpenSchemeUrl(link: OpenLink): string {
   return `${OPEN_LINK_SCHEME}://open#${link.kind}=${encodeOpenPayload(link.payload)}`;
 }
@@ -125,12 +111,6 @@ export function buildOpenSchemeUrl(link: OpenLink): string {
 const OPEN_URL_IN_TEXT =
   /(?:https:\/\/musclog\.app\/open|com\.werules\.logger:\/\/\/?open)[^\s)\]>"<]*/gi;
 
-/**
- * Finds the first open link that carries a payload inside arbitrary text: a markdown `[label](url)`,
- * `<url>`, a bare URL or a whole copied chat message. A URL ends at whitespace or `)`, `]`, `>`,
- * `"` or `<`. Each candidate goes through {@link parseOpenLink}, so the host and exact-path rules
- * stay in one place.
- */
 export function findOpenLinkInText(text: string): OpenLink | null {
   for (const match of text.matchAll(OPEN_URL_IN_TEXT)) {
     const parsed = parseOpenLink(match[0]);

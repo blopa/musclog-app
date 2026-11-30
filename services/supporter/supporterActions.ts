@@ -1,6 +1,3 @@
-// What the supporter screen is doing, at module level so it outlives the screen: closing it during a
-// purchase loses neither the result nor the message. Purchases and restores share Musclog Iron's busy
-// lock (`utils/premium/premiumActivity.ts`), because both drive the same store SDK.
 import type { SupporterProductId } from '@/constants/supporter';
 import { SettingsService } from '@/database/services/SettingsService';
 import type { SupporterOffer } from '@/services/premium/revenueCat';
@@ -26,14 +23,12 @@ export type SupporterOfferState =
   | { status: 'ready'; offers: SupporterOffer[] }
   | { status: 'error'; failure: SupporterFailure };
 
-/** The message about the last action. A cancel says nothing. */
 export type SupporterNotice =
   'thank_you' | 'restored' | 'restore_failed' | Exclude<SupporterFailure, 'cancelled' | 'busy'>;
 
 export type SupporterScreenState = {
   offer: SupporterOfferState;
   notice: SupporterNotice | null;
-  /** The amount being bought right now. */
   buying: SupporterProductId | null;
 };
 
@@ -54,10 +49,8 @@ export function getSupporterScreenState(): SupporterScreenState {
   return state;
 }
 
-/** Reads the prices (and any support the store already shows). Concurrent callers share one read. */
 export function refreshSupporterOffers(): Promise<void> {
   if (!offerInFlight) {
-    // Prices already on screen stay there while they are read again.
     if (state.offer.status !== 'ready') {
       publish({ offer: { status: 'loading' } });
     }
@@ -79,7 +72,6 @@ export function refreshSupporterOffers(): Promise<void> {
   return offerInFlight;
 }
 
-/** Moves the launcher icon to match; true when Android will apply it after the app is left. */
 async function applyAppIcon(): Promise<boolean> {
   try {
     return await syncAppIconWithTheme(await SettingsService.getThemePreference());
@@ -120,18 +112,15 @@ async function runStoreAction(
 
     publish({
       notice: noticeFor(kind, failure),
-      // Nothing can be bought here: the buttons go, the explanation stays.
       ...(failure === 'not_allowed' ? { offer: { status: 'error' as const, failure } } : {}),
     });
 
     return false;
   } finally {
-    // The result is this store's; the Musclog Iron screen shows nothing of it.
     endPremiumActivity(kind, { ok: false, failure: null });
   }
 }
 
-/** Resolves true when the badged icon is waiting for the app to be left (Android). */
 export function buySupport(productId: SupporterProductId): Promise<boolean> {
   return runStoreAction('supporter', 'thank_you', async () => {
     publish({ buying: productId });
@@ -148,21 +137,18 @@ export function restoreSupport(): Promise<boolean> {
   return runStoreAction('supporterRestore', 'restored', restoreSupporter);
 }
 
-/** The "show the badge on the app icon" switch. Resolves as `buySupport` does. */
 export async function setBadgeOnIcon(on: boolean): Promise<boolean> {
   await setSupporterIconBadge(on);
 
   return applyAppIcon();
 }
 
-/** A message belongs to the screen it was shown on: closing it forgets it. */
 export function dismissSupporterNotice(): void {
   if (state.notice !== null) {
     publish({ notice: null });
   }
 }
 
-/** Tests only. */
 export function resetSupporterActions(): void {
   state = INITIAL;
   offerInFlight = null;

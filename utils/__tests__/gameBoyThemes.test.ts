@@ -1,8 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-// `theme.registry.js` is plain CommonJS shared with Tailwind's Node process, and the
-// generator reads it the same way.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { DEFAULT_THEME_BY_MODE, THEME_IDS } = require('../../theme.registry');
 

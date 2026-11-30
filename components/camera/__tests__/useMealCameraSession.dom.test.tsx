@@ -43,7 +43,6 @@ const render = () =>
     initialProps: { visible: true },
   });
 
-/** Takes a photo in the quick flow and lets the estimate answer with `review`. */
 async function reviewing() {
   mockEstimate.mockImplementation(async ({ onEstimate }) => onEstimate(review));
   const hook = render();

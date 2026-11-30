@@ -162,7 +162,7 @@ function mergeIntoDayGroups(
     .map(([dateTimestamp, items]) => ({
       date: formatRelativeDate(dateTimestamp, t, locale),
       dateTimestamp,
-      items: items.sort((a, b) => a.id.localeCompare(b.id)), // stable order within day
+      items: items.sort((a, b) => a.id.localeCompare(b.id)),
     }))
     .sort((a, b) => b.dateTimestamp - a.dateTimestamp);
 }

@@ -5,30 +5,19 @@ import { Text, View } from 'react-native';
 import { useTheme } from '@/hooks/useTheme';
 
 export type CycleSegmentConfig = {
-  /** Width ratio 0–1 (e.g. 0.2 for 20%) */
   width: number;
-  /** Segment color (e.g. '#BF5AF2') */
   color: string;
-  /** Label below (e.g. 'Menstrual') */
   label: string;
-  /** Optional opacity 0–1 (default: 1) */
   opacity?: number;
 };
 
 export type CycleTrackingChartProps = {
-  /** Card title (e.g. 'Cycle Tracking') */
   title?: string;
-  /** Current phase label (e.g. 'Follicular Phase • Day 12') */
   phaseLabel?: string;
-  /** Optional badge: { title: 'Conception Chance', value: 'Peak Window' } */
   badge?: { title: string; value: string };
-  /** Segments left to right (e.g. Menstrual, Follicular, Ovulatory, Luteal) */
   segments?: CycleSegmentConfig[];
-  /** Position of TODAY marker, 0–1 (e.g. 0.42 for 42%) */
   todayPosition: number;
-  /** Height of the bar in px (default: 24) */
   barHeight?: number;
-  /** Whether to show pulsing dot next to phase label (default: true) */
   showPhasePulse?: boolean;
   className?: string;
 };

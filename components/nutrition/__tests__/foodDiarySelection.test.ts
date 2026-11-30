@@ -54,7 +54,6 @@ const oats = entry('oats', 'breakfast');
 const coffee = entry('coffee', 'breakfast', { gramWeight: 0, calories: 5 });
 const bowlRice = entry('bowl-rice', 'lunch', { groupId: 'bowl', gramWeight: 150 });
 const bowlChicken = entry('bowl-chicken', 'lunch', { groupId: 'bowl', gramWeight: 120 });
-// The same group id logged into a second meal type renders as a second, separate card.
 const bowlLeftover = entry('bowl-leftover', 'dinner', { groupId: 'bowl', gramWeight: 80 });
 const apple = entry('apple', 'snack');
 
@@ -115,7 +114,6 @@ describe('resolveDiarySelection', () => {
 
     const mixed = resolve([diaryLogKey('apple'), diaryLogKey('oats')]);
     expect(mixed.commonMealType).toBeNull();
-    // Diary order, not selection order.
     expect(mixed.mealTypes).toEqual(['breakfast', 'snack']);
   });
 

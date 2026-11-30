@@ -23,14 +23,9 @@ type EditPeriodModalProps = {
   visible: boolean;
   onClose: () => void;
   period: CyclePeriodDto | null;
-  /** Only the most recent period can still be "ongoing". */
   isLatest: boolean;
 };
 
-/**
- * Corrects a logged period: its start, how it ended, and (via delete + undo) whether it should
- * exist at all. Overlaps are validated inside the write, so two quick edits cannot both pass.
- */
 export function EditPeriodModal({ visible, onClose, period, isLatest }: EditPeriodModalProps) {
   const { t } = useTranslation();
   const { showSnackbar } = useSnackbar();

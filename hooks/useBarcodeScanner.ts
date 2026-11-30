@@ -51,9 +51,6 @@ export function useBarcodeScanner({ visible, onBarcodeScanned, onClose }: UseBar
         return;
       }
 
-      // Before the search latch, so a stream the user is pointed at keeps feeding the probe
-      // instead of being swallowed by the first frame's own lookup. `'detected'` fires at most
-      // once per stream, which is what keeps a 15–30/s callback from thrashing React state.
       const probed = opticalProbeRef.current.observe(data);
       if (probed !== 'ignored') {
         if (probed === 'detected') {

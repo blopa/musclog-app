@@ -26,7 +26,6 @@ import { canOfferVoiceInput } from '@/utils/voiceInput';
 import { AiCustomPromptsModal } from './AiCustomPromptsModal';
 import { FullScreenModal } from './FullScreenModal';
 
-/** One whole key per meal camera flow (label and what it does), so the translation check sees each. */
 export const AI_MEAL_CAMERA_FLOW_KEYS: Record<AiMealCameraFlow, { label: string; hint: string }> = {
   detailed: {
     label: 'settings.aiSettings.mealCameraFlow.detailed',
@@ -38,7 +37,6 @@ export const AI_MEAL_CAMERA_FLOW_KEYS: Record<AiMealCameraFlow, { label: string;
   },
 };
 
-/** One whole key per photo quality tier (label and what it means), so the translation check sees each. */
 export const AI_IMAGE_TIER_KEYS: Record<AiImageTier, { label: string; hint: string }> = {
   low: {
     label: 'settings.aiSettings.photoQuality.tier.low.label',
@@ -63,11 +61,6 @@ type AIBehaviorSettingsModalProps = {
   onClose: () => void;
 };
 
-/**
- * How the AI behaves once a provider is chosen: daily insights, how hard it thinks, what it
- * remembers, how photos are prepared, the coach's personality and custom prompts. Which provider
- * answers (keys, models, Musclog Iron, on-device) is `AISettingsModal`.
- */
 export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettingsModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -101,7 +94,6 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
     flushAllPendingChanges,
   } = useDebouncedSettings(500);
 
-  // Flush pending settings changes when the modal closes.
   useEffect(() => {
     if (!visible) {
       flushAllPendingChanges();
@@ -156,7 +148,6 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
   return (
     <FullScreenModal visible={visible} onClose={onClose} title={t('settings.aiBehavior.title')}>
       <View className="gap-6 px-4 py-6" style={{ minHeight: '100%' }}>
-        {/* How hard it thinks comes first: it decides how many requests every other feature makes. */}
         <ThinkingLevelPicker
           value={debouncedThinkingLevel}
           onChange={handleThinkingLevelChange}
@@ -164,7 +155,6 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
           parentVisible={visible}
         />
 
-        {/* Insights & Alerts Section */}
         <View>
           <SectionLabel className="mb-2 px-1">
             {t('settings.aiSettings.insightsAlerts')}
@@ -175,7 +165,6 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
           </View>
         </View>
 
-        {/* Memory Settings Section */}
         <View>
           <SectionLabel className="mb-2 px-1">
             {t('settings.aiSettings.memorySettings')}
@@ -207,7 +196,6 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
           </View>
         </View>
 
-        {/* Image Processing Section */}
         <View>
           <SectionLabel className="mb-2 px-1">
             {t('settings.aiSettings.imageProcessing')}
@@ -219,7 +207,6 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
             sendFoundationFoodsToLlm={debouncedSendFoundationFoodsToLlm}
             onSendFoundationFoodsToLlmChange={handleSendFoundationFoodsToLlmChange}
           />
-          {/* Photos shrink before they leave the device on native; web sends them as they are. */}
           {Platform.OS !== 'web' ? (
             <View
               className="mt-4 gap-2 px-1"
@@ -270,7 +257,6 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
           </View>
         </View>
 
-        {/* Coach personality */}
         <View>
           <SectionLabel className="mb-1 px-1">{t('coach.personaPicker.title')}</SectionLabel>
           <Text className="mb-2 px-1 text-xs text-text-secondary">
@@ -323,7 +309,6 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
           </View>
         ) : null}
 
-        {/* Custom Prompts Section */}
         <View>
           <SectionLabel className="mb-2 px-1">
             {t('settings.aiSettings.customPrompts')}

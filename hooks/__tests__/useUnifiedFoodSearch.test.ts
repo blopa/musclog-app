@@ -14,7 +14,6 @@ jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-// The mappers translate through the app's i18n instance, which needs the whole React binding.
 jest.mock('@/lang/lang', () => ({
   __esModule: true,
   default: { t: (key: string) => key, language: 'en-US', resolvedLanguage: 'en-US' },
@@ -49,7 +48,6 @@ type PendingRequest = {
 
 let requests: PendingRequest[] = [];
 
-/** Like the real `fetch`: stays pending until answered, rejects when its signal aborts. */
 function installFetch() {
   global.fetch = jest.fn(
     (url: string, init?: { signal?: AbortSignal }) =>

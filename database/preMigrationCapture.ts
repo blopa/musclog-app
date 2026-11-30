@@ -29,14 +29,8 @@ import { registerPreMigrationDbBackup } from './preMigrationBackup';
  * used to stall for minutes. The JSON conversion is deferred to restore time.
  */
 
-// Escape a filesystem path for embedding as a single-quoted SQL string literal.
 const sqlQuote = (value: string): string => `'${value.replace(/'/g, "''")}'`;
 
-/**
- * Writes a consistent `.db` snapshot of the open database into the documents
- * directory (the system may empty the cache) via `VACUUM INTO`, then registers it in the backup
- * index. Synchronous copy so it finishes before the adapter opens.
- */
 function captureDbSnapshotSync(db: SQLiteDatabase, fromVersion: number, toVersion: number): void {
   if (!documentDirectory) {
     console.warn(
@@ -51,16 +45,6 @@ function captureDbSnapshotSync(db: SQLiteDatabase, fromVersion: number, toVersio
   registerPreMigrationDbBackup(backupUri, fromVersion, toVersion);
 }
 
-/**
- * Reads PRAGMA user_version and, when a schema migration that can touch existing
- * rows is pending, writes a consistent `.db` snapshot synchronously via
- * `VACUUM INTO` (it must finish before the adapter opens the file and the
- * migration starts mutating it) and registers it via preMigrationBackup.ts.
- * Purely-additive migrations (createTable / addColumns) skip the snapshot — see
- * pendingMigrationsCanTouchExistingData — because they cannot lose data and a
- * snapshot there just slows the boot. Returns the current on-disk version for
- * migration diagnostics, or null if it can't be read.
- */
 export function preparePreMigrationBackupBeforeAdapter(
   toVersion: number,
   migrations: SchemaMigrations
@@ -87,8 +71,6 @@ export function preparePreMigrationBackupBeforeAdapter(
   } finally {
     try {
       db?.closeSync();
-    } catch {
-      // best effort
-    }
+    } catch {}
   }
 }

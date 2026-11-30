@@ -127,8 +127,6 @@ export function getMusclogNutritionPer100g(product: MusclogProduct): MusclogNutr
   return {
     calories: parseMusclogNumber(product.kcal ?? product.calories),
     protein: parseMusclogNumber(product.protein),
-    // Musclog scrapes EU (Dutch) supermarket labels → "Koolhydraten" is net carbs (fiber-excluded);
-    // normalize to canonical total (= carbs + fiber).
     carbs: totalCarbsForFoodSource('musclog', { carbs, fiber }),
     fat: parseMusclogNumber(product.fat),
     fiber,

@@ -1,7 +1,3 @@
-/**
- * Fitness metrics sync from Apple Health (HealthKit) — mirrors Android reconciliation logic.
- */
-
 import {
   AuthorizationStatus,
   authorizationStatusFor,
@@ -289,10 +285,6 @@ export async function syncFitnessMetrics(
   return totals;
 }
 
-/**
- * Reads step count samples from HealthKit, aggregates by local calendar day,
- * and upserts one `daily_steps` UserMetric per day.
- */
 export async function syncDailySteps(timeRange: {
   startTime: number;
   endTime: number;
@@ -313,7 +305,6 @@ export async function syncDailySteps(timeRange: {
 
   counts.totalRead = samples.length;
 
-  // Aggregate step counts by local calendar day (midnight ms)
   const stepsByDay = new Map<number, number>();
   for (const sample of samples) {
     const dayMs = localDayStartMs(sample.startDate);

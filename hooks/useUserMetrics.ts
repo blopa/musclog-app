@@ -20,19 +20,17 @@ export interface UserMetrics {
   bmi?: number;
 }
 
-// Hook parameters
 export interface UseUserMetricsParams {
-  mode?: 'latest' | 'history'; // Default: 'latest'
-  metricType?: MetricType; // For history mode: filter by type ('weight', 'height', 'bodyFat', etc.)
-  dateRange?: { startDate: number; endDate: number }; // For history mode: filter by date range
-  initialLimit?: number; // For history mode, default: 5 (ignored if getAll is true)
-  batchSize?: number; // For history mode, default: 5 (ignored if getAll is true)
-  getAll?: boolean; // For history mode: if true, fetch all metrics of the specified type (no pagination)
-  enableReactivity?: boolean; // Default: true
-  visible?: boolean; // For modal visibility control, default: true
+  mode?: 'latest' | 'history';
+  metricType?: MetricType;
+  dateRange?: { startDate: number; endDate: number };
+  initialLimit?: number;
+  batchSize?: number;
+  getAll?: boolean;
+  enableReactivity?: boolean;
+  visible?: boolean;
 }
 
-// Return type for latest mode
 export type UseUserMetricsResultLatest = {
   metrics: UserMetrics | null;
   isLoading: boolean;
@@ -43,7 +41,6 @@ export type UserMetricWithDecrypted = {
   decrypted: DecryptedUserMetricFields;
 };
 
-// Return type for history mode
 export type UseUserMetricsResultHistory = {
   metrics: UserMetricWithDecrypted[];
   latest: UserMetrics | null;
@@ -55,10 +52,6 @@ export type UseUserMetricsResultHistory = {
 
 export type UseUserMetricsResult = UseUserMetricsResultLatest | UseUserMetricsResultHistory;
 
-/**
- * Calculate BMI from weight (kg) and height (cm).
- * Used internally after normalizing to canonical metric.
- */
 function calculateBMIFromMetric(weightKg: number, heightCm: number): number {
   if (heightCm <= 0) {
     return 0;
@@ -68,9 +61,6 @@ function calculateBMIFromMetric(weightKg: number, heightCm: number): number {
   return weightKg / (heightM * heightM);
 }
 
-/**
- * Normalize stored weight value to canonical kg (for legacy lbs).
- */
 function normalizeWeightToKg(value: number, unit?: string | null): number {
   if (unit === 'lbs') {
     return convert(value, 'lb').to('kg') as number;
@@ -79,9 +69,6 @@ function normalizeWeightToKg(value: number, unit?: string | null): number {
   return value;
 }
 
-/**
- * Normalize stored height value to canonical cm (for legacy in).
- */
 function normalizeHeightToCm(value: number, unit?: string | null): number {
   if (unit === 'in') {
     return convert(value, 'in').to('cm') as number;
@@ -90,10 +77,6 @@ function normalizeHeightToCm(value: number, unit?: string | null): number {
   return value;
 }
 
-/**
- * Convert decrypted metric fields to UserMetrics object.
- * Normalizes stored values to kg/cm (legacy lbs/in), then converts to display unit.
- */
 function convertDecryptedToUserMetrics(
   weightDec: DecryptedUserMetricFields | null,
   heightDec: DecryptedUserMetricFields | null,
@@ -132,7 +115,6 @@ function convertDecryptedToUserMetrics(
   };
 }
 
-// Function overloads for proper type narrowing
 export function useUserMetrics(
   params?: UseUserMetricsParams & { mode?: 'latest' }
 ): UseUserMetricsResultLatest;
@@ -153,11 +135,9 @@ export function useUserMetrics({
 }: UseUserMetricsParams = {}): UseUserMetricsResult {
   const { units } = useSettings();
 
-  // State for latest mode
   const [latestMetrics, setLatestMetrics] = useState<UserMetrics | null>(null);
   const [isLoadingLatest, setIsLoadingLatest] = useState(true);
 
-  // State for history mode (with decrypted for display)
   const [metrics, setMetrics] = useState<UserMetricWithDecrypted[]>([]);
   const [latestValues, setLatestValues] = useState<UserMetrics | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -165,7 +145,6 @@ export function useUserMetrics({
   const [hasMore, setHasMore] = useState(true);
   const [currentOffset, setCurrentOffset] = useState(0);
 
-  // Load initial batch of metrics (history mode)
   const loadInitialMetrics = useCallback(async () => {
     if (!visible) {
       setIsLoading(false);
@@ -247,20 +226,16 @@ export function useUserMetrics({
     }
   }, [visible, initialLimit, metricType, dateRange, getAll, units]);
 
-  // Load more metrics (pagination)
   const loadMore = useCallback(async () => {
     if (isLoadingMore || !hasMore || !visible || getAll) {
-      // Don't load more if getAll is true (all metrics already loaded)
       return;
     }
 
     setIsLoadingMore(true);
 
-    // Small delay to ensure React processes the state update and shows loading state
     await new Promise<void>((resolve) => setTimeout(resolve, 1));
 
     try {
-      // Fetch next batch
       const metricsHistory = await UserMetricService.getMetricsHistory(
         metricType,
         dateRange,
@@ -282,11 +257,9 @@ export function useUserMetrics({
       const newOffset = currentOffset + metricsHistory.length;
       setCurrentOffset(newOffset);
 
-      // Check if there are more metrics
       if (metricsHistory.length < batchSize) {
         setHasMore(false);
       } else {
-        // Check if there's a next batch
         const nextBatch = await UserMetricService.getMetricsHistory(
           metricType,
           dateRange,
@@ -303,13 +276,11 @@ export function useUserMetrics({
     }
   }, [isLoadingMore, hasMore, visible, currentOffset, batchSize, metricType, dateRange, getAll]);
 
-  // Latest mode: Observe latest values for weight, height, bodyFat
   useEffect(() => {
     if (mode !== 'latest') {
       return;
     }
 
-    // Observe any change to user_metrics and refetch latest via service
     const metricsQuery = database
       .get<UserMetric>('user_metrics')
       .query(Q.where('deleted_at', Q.eq(null)), Q.sortBy('created_at', Q.desc), Q.take(1));
@@ -341,14 +312,12 @@ export function useUserMetrics({
     return () => subscription.unsubscribe();
   }, [mode, units]);
 
-  // History mode: Observe for new metrics to trigger reload (reactivity)
   useEffect(() => {
     if (mode !== 'history') {
       return;
     }
 
     if (!enableReactivity || !visible) {
-      // Still load initial data even if reactivity is disabled
       if (visible) {
         const run = () => {
           void loadInitialMetrics();
@@ -360,7 +329,6 @@ export function useUserMetrics({
       return;
     }
 
-    // Observe any change to trigger reload; date filtering is done in DB in UserMetricService.getMetricsHistory.
     let query = database
       .get<UserMetric>('user_metrics')
       .query(Q.where('deleted_at', Q.eq(null)), Q.sortBy('created_at', Q.desc), Q.take(1));
@@ -378,7 +346,6 @@ export function useUserMetrics({
 
     const subscription = query.observe().subscribe({
       next: () => {
-        // When a new metric is created/updated, reload the initial batch
         loadInitialMetrics();
       },
       error: (err) => {
@@ -386,7 +353,6 @@ export function useUserMetrics({
       },
     });
 
-    // Load initial data
     const runInit = () => {
       void loadInitialMetrics();
     };
@@ -396,7 +362,6 @@ export function useUserMetrics({
     return () => subscription.unsubscribe();
   }, [mode, enableReactivity, visible, metricType, dateRange, loadInitialMetrics]);
 
-  // Latest mode result
   const latestResult = useMemo(
     () => ({
       metrics: latestMetrics,
@@ -405,7 +370,6 @@ export function useUserMetrics({
     [latestMetrics, isLoadingLatest]
   );
 
-  // History mode result
   const historyResult = useMemo(
     () => ({
       metrics,
@@ -418,6 +382,5 @@ export function useUserMetrics({
     [metrics, latestValues, isLoading, isLoadingMore, hasMore, loadMore]
   );
 
-  // Return appropriate type based on mode
   return (mode === 'history' ? historyResult : latestResult) as UseUserMetricsResult;
 }

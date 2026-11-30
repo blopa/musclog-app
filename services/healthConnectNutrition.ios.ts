@@ -1,7 +1,3 @@
-/**
- * Nutrition sync from Apple Health — food correlations (HKCorrelationTypeIdentifierFood).
- */
-
 import {
   AuthorizationStatus,
   authorizationStatusFor,
@@ -82,7 +78,6 @@ function mealTypeToHc(mealType: MealType): number {
 }
 
 export interface NutritionWriteParams {
-  /** The record this write replaces (the log's earlier correlation). It is deleted first. */
   externalId?: string;
   logId: string;
   date: number;
@@ -112,10 +107,6 @@ function extractQuantity(objects: readonly unknown[], id: string): number {
   return 0;
 }
 
-/**
- * Local ownership is persisted before this call. If deletion or saving fails, the caller keeps
- * the earlier id for a retry, and a missing platform record must never delete the local log.
- */
 export async function writeNutritionLogToHealthConnect(
   params: NutritionWriteParams
 ): Promise<NutritionHealthWriteResult> {
@@ -200,7 +191,6 @@ const DIETARY_QUANTITY_TYPES = [
   'HKQuantityTypeIdentifierDietaryFiber',
 ] as const;
 
-/** Strict deletion is used by replacement: never create a second copy after cleanup fails. */
 async function deleteNutritionRecords(externalIds: string[]): Promise<void> {
   const correlations = await queryCorrelationSamples('HKCorrelationTypeIdentifierFood', {
     limit: 0,
@@ -237,7 +227,6 @@ async function deleteNutritionRecords(externalIds: string[]): Promise<void> {
   }
 }
 
-/** Remove correlations and their quantity samples. Public cleanup remains best effort. */
 export async function deleteNutritionLogsFromHealthConnect(externalIds: string[]): Promise<void> {
   if (externalIds.length === 0 || !(await isWriteSyncEnabled())) {
     return;
@@ -390,7 +379,6 @@ async function syncNutritionOnce(timeRange: {
     fat: number;
     fiber: number;
     timezone: string;
-    /** `nutrition_logs.id` Musclog stamped as HKExternalUUID when it saved this correlation. */
     originLogId?: string;
   };
 
@@ -463,8 +451,6 @@ async function syncNutritionOnce(timeRange: {
     for (const [externalId, entry] of hcMap.entries()) {
       const disposition = await reconcileOwnedRecord(externalId, entry.originLogId, ownership);
       if (disposition !== 'foreign') {
-        // Musclog's own record or one the user deleted: the local side is the authority, so
-        // never import it again nor overwrite the log from the (possibly stale) copy.
         if (disposition === 'orphan') {
           orphanedOwnRecordIds.push(externalId);
         }
@@ -546,7 +532,6 @@ async function syncNutritionOnce(timeRange: {
 
     if (correlations.length > 0) {
       for (const [localExternalId, localLog] of localByExternalId.entries()) {
-        // Local logs are authoritative even when a mirror write failed or is not indexed yet.
         if (ownership.ownedLogIds.has(localLog.id)) {
           continue;
         }

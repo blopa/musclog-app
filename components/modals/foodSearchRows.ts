@@ -1,17 +1,5 @@
 import type { TFunction } from 'i18next';
 
-/**
- * The food search modal's content as one flat list of rows, so it renders in a virtualized
- * `FlatList` instead of a `ScrollView` + `.map()` per section. Pure (no React Native imports) so
- * the section and paging rules run in the Jest `node` project.
- *
- * Paging: a search stacks up to three independently paginated sources (your foods, Open Food Facts,
- * USDA). Only the LAST section can page on scroll — the end of a middle section is never the end of
- * the list, and inserting rows above the viewport would shift what the user is reading. So the tail
- * section is returned as `endReached` (the screen loads it from `onEndReached`), and every earlier
- * section that has more gets an inline `showMore` row instead.
- */
-
 export type PagedSource = 'local' | 'openfood' | 'usda' | 'favorites' | 'meals';
 export type ResultSource = 'local' | 'openfood' | 'usda';
 export type FoodSearchFilter = 'all' | 'myFoods' | 'openfood' | 'usda' | 'meals';
@@ -19,7 +7,6 @@ export type FoodSearchFilter = 'all' | 'myFoods' | 'openfood' | 'usda' | 'meals'
 type FoodLike = { id: string; name?: string | null };
 type MealLike = { meal: { id: string } };
 
-/** How the card draws a food's icon: by the source it came from in a search, or as stored. */
 export type FoodRowDecoration = 'local' | 'api' | 'usda' | 'plain';
 
 export type FoodSearchRow<TFood extends FoodLike, TMeal extends MealLike> =
@@ -61,7 +48,6 @@ export type FoodSearchRowsInput<TFood extends FoodLike, TMeal extends MealLike> 
     showCancel: boolean;
     firstResolvedApi: ResultSource | null | undefined;
     results: { local: TFood[]; api: TFood[]; usda: TFood[] };
-    /** The results the active tab counts (`all` for the All tab, one source otherwise). */
     filteredCount: number;
     paging: Record<ResultSource, SourcePaging>;
   };
@@ -74,7 +60,6 @@ export type FoodSearchRowsInput<TFood extends FoodLike, TMeal extends MealLike> 
 
 export type FoodSearchRows<TFood extends FoodLike, TMeal extends MealLike> = {
   rows: FoodSearchRow<TFood, TMeal>[];
-  /** The source `onEndReached` loads, or `null` when the list's tail has no more pages. */
   endReached: PagedSource | null;
 };
 
@@ -83,10 +68,6 @@ type Section<TFood extends FoodLike, TMeal extends MealLike> = {
   paging?: Paging;
 };
 
-/**
- * Only the search sources can sit above another section. Favorites and meals are always the only
- * paged section on their tab, so they always page on scroll and never show this row.
- */
 const SHOW_MORE_KEYS: Record<ResultSource, string> = {
   local: 'foodSearch.loadMoreLocal',
   openfood: 'foodSearch.loadMoreAPI',
@@ -244,7 +225,6 @@ function searchSections<TFood extends FoodLike, TMeal extends MealLike>(
       });
     }
 
-    // Open Food Facts and USDA, ordered by whichever answered first.
     const apiOrder: ('openfood' | 'usda')[] =
       search.firstResolvedApi === 'usda' ? ['usda', 'openfood'] : ['openfood', 'usda'];
     for (const source of apiOrder) {
@@ -265,9 +245,6 @@ function searchSections<TFood extends FoodLike, TMeal extends MealLike>(
             }),
           },
           ...foodRows<TFood, TMeal>(source, foods, source === 'openfood' ? 'api' : 'usda'),
-          // The error is for the page that failed (Retry refetches it), so the pages already
-          // loaded stay on screen above it. Paging on scroll makes a late failure likely, and
-          // replacing 20 results with an error card threw away what the user was reading.
           ...(error ? [{ kind: 'sourceError' as const, key: `error-${source}`, source }] : []),
         ],
         paging: { source, ...paging[source] },

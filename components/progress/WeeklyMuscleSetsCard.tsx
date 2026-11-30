@@ -18,10 +18,6 @@ interface WeeklyMuscleSetsCardProps {
   load: ReadonlyMap<MuscleSlug, MuscleLoadEntry>;
 }
 
-/**
- * Weekly sets per muscle against the 10 to 20 range. States the numbers and where they fall; it
- * never calls a balance good or bad.
- */
 export function WeeklyMuscleSetsCard({ load }: WeeklyMuscleSetsCardProps) {
   const { t } = useTranslation();
   const theme = useTheme();

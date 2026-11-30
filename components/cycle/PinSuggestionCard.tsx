@@ -11,10 +11,6 @@ import { MAX_QUICK_LOG, parseQuickLog, suggestPin, togglePinned } from '@/utils/
 import { cycleSymptomLabel } from '@/utils/cycle/preferences';
 import { handleError } from '@/utils/handleError';
 
-/**
- * Offers to pin a symptom the person keeps logging, once, after enough evidence. The quick log
- * starts empty-handed and learns, rather than opening with a hundred-item taxonomy.
- */
 export function PinSuggestionCard() {
   const { t } = useTranslation();
   const { cycleQuickLogRaw } = useSettings();
@@ -58,7 +54,6 @@ export function PinSuggestionCard() {
 
   const answer = async (pin: boolean) => {
     try {
-      // Remember the offer either way, so a "no thanks" is not asked again.
       await updateConfig((current) => ({
         pinSuggested: [...new Set([...(current.pinSuggested ?? offered), key])],
         ...(pin

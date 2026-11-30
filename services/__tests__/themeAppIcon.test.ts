@@ -116,7 +116,6 @@ describe('syncAppIconWithTheme', () => {
     expect(native.setAppIcon).toHaveBeenCalledTimes(1);
     expect(native.setAppIcon).toHaveBeenCalledWith('KineticBlush');
 
-    // Applied once; later backgrounds have nothing pending.
     mockListeners[0]('background');
     await flush();
     expect(native.setAppIcon).toHaveBeenCalledTimes(1);

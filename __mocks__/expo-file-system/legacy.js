@@ -1,6 +1,3 @@
-// Manual mock for the `expo-file-system/legacy` entry point — see the sibling
-// `expo-file-system.js` mock for why the real module cannot load under Jest.
-
 module.exports = {
   cacheDirectory: 'file:///cache/',
   copyAsync: jest.fn().mockResolvedValue(undefined),

@@ -23,18 +23,10 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const PAUSE_DAYS = 7;
 
 type WorkoutReminderExplainerSheetProps = {
-  /** The tapped reminder's context; null keeps the sheet closed. */
   reminder: (Partial<WorkoutReminderContext> & { templateId: string }) | null;
   onClose: () => void;
 };
 
-/**
- * "Why did I get this?", opened by tapping a workout reminder: which workout and weekday it is
- * for, where that day comes from (a plan or the workout's own schedule), when it fires relative to
- * the planned time, and the three ways out — pause every reminder for a week, turn workout
- * reminders off, or open the settings that hold the lead time. A reminder that cannot explain
- * itself is one people switch off wholesale; this makes the narrower options one tap away.
- */
 export function WorkoutReminderExplainerSheet({
   reminder,
   onClose,
@@ -44,7 +36,6 @@ export function WorkoutReminderExplainerSheet({
   const { locale } = useFormatAppNumber();
   const [workoutName, setWorkoutName] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  // Rendered inside the sheet, not beside it: a second modal as a sibling is dropped by iOS.
   const [isSettingsVisible, setIsSettingsVisible] = useState(false);
   const templateId = reminder?.templateId ?? null;
 
@@ -70,7 +61,6 @@ export function WorkoutReminderExplainerSheet({
     };
   }, [templateId]);
 
-  // Writes the choice, then re-plans so the next reminder reflects it before the sheet closes.
   const apply = async (change: () => Promise<unknown>, confirmation: string) => {
     if (busy) {
       return;

@@ -8,11 +8,6 @@ import {
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 
-/**
- * The persona in effect for a provider, read from the stored settings: the user's pick after every
- * fallback (on-device AI and an unfinished custom persona both resolve to Loggy). Prompts and the
- * welcome rewrite both read it here, so neither depends on what a screen last rendered.
- */
 export async function getActiveCoachPersona(
   provider?: AiProviderKind | null
 ): Promise<ResolvedCoachPersona> {

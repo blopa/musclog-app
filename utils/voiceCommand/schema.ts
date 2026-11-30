@@ -17,20 +17,8 @@ import {
   type VoiceCommand,
 } from '@/utils/voiceCommand/types';
 
-/**
- * The schema of a voice reply, per provider dialect. Every command is one flat object whose slots
- * are optional: the local shape check and `makeSchemaStrict` cannot follow a union, so a new tool
- * adds a slot here only when none of these fits.
- */
-
-/** The fields of a parsed command that hold what a slot said. */
 type CommandField = Exclude<keyof VoiceCommand, 'tool'>;
 
-/**
- * One slot: the command field it fills, and how its value is read. `choices`: one of a list.
- * `text`: the person's own words, cut at `maxChars`. `number`: digits, which a model that does not
- * follow the string type may write as a JSON number.
- */
 type Slot = { field: CommandField; description: string } & (
   | { kind: 'choice'; choices: readonly string[] }
   | { kind: 'text'; maxChars: number }
@@ -99,14 +87,12 @@ export type VoiceSlotKey = keyof typeof SLOTS;
 
 export const SLOT_KEYS = Object.keys(SLOTS) as VoiceSlotKey[];
 
-/** The values a slot may take, or null for a free one. */
 export function slotChoices(key: VoiceSlotKey): readonly string[] | null {
   const slot: Slot = SLOTS[key];
 
   return slot.kind === 'choice' ? slot.choices : null;
 }
 
-/** A slot nobody spoke about: required-but-null for strict OpenAI, nullable for Gemini, else absent. */
 function slotProperty(key: VoiceSlotKey, dialect: StructuredDialect): Record<string, unknown> {
   const { description } = SLOTS[key];
   const choices = slotChoices(key);
@@ -131,10 +117,6 @@ function slotProperty(key: VoiceSlotKey, dialect: StructuredDialect): Record<str
   }
 }
 
-/**
- * The schema for the offered tools: their names (and the two non-actions), and only the slots they
- * read. `chosen`: the person picked the tool, so it is the one name the schema allows.
- */
 export function buildVoiceCommandSchema(
   dialect: StructuredDialect,
   offered: readonly VoiceActionTool[] = VOICE_ACTION_TOOLS,

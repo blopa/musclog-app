@@ -83,7 +83,6 @@ describe('getMacroGoalStatus', () => {
   });
 
   it('treats a missing value as not-reached rather than as zero-vs-zero "reached"', () => {
-    // A macro the user has not logged yet must not render as a met goal.
     expect(getMacroGoalStatus(undefined, 0)).toBe('not-reached');
     expect(getMacroGoalStatus(undefined, 100)).toBe('not-reached');
   });
@@ -117,17 +116,14 @@ describe('isNarrowLayout', () => {
   });
 
   it('uses the narrow layout for every column on a very small screen', () => {
-    // 300 is under both the 450 base threshold and the 360 "very narrow" one.
     expect(isNarrowLayout('en-US', 300)).toEqual([true, true, true, true]);
   });
 
   it('applies a lower "very narrow" bar to fats and fiber only', () => {
-    // 400 < 450 (narrow) but 400 >= 360 (0.8 * 450), so only protein/carbs flip.
     expect(isNarrowLayout('en-US', 380)).toEqual([true, true, false, false]);
   });
 
   it('goes narrow sooner for languages with longer words', () => {
-    // es-ES multiplies the threshold by 1.25, so 500px is narrow in Spanish but not English.
     expect(LANGUAGE_MULTIPLIERS['es-ES']).toBeGreaterThan(1);
     expect(isNarrowLayout('en-US', 500)[0]).toBe(false);
     expect(isNarrowLayout('es-ES', 500)[0]).toBe(true);
@@ -144,14 +140,12 @@ describe('isNarrowLayout', () => {
   });
 
   it('relaxes the threshold when fewer macros share the row', () => {
-    // 300px is narrow with 4 macros, but 2 macros get 60% of the threshold (270px).
     expect(isNarrowLayout('en-US', 300, undefined, undefined, 4)[0]).toBe(true);
     expect(isNarrowLayout('en-US', 300, undefined, undefined, 2)[0]).toBe(false);
     expect(isNarrowLayout('en-US', 300, undefined, undefined, 3)[0]).toBe(false);
   });
 
   it('short-labels every column when all four macros are shown', () => {
-    // With 4 columns of ~80px, fats/fiber must not keep the roomier long labels.
     expect(isNarrowLayout('en-US', 380, undefined, undefined, 4)).toEqual([true, true, true, true]);
   });
 
@@ -159,7 +153,6 @@ describe('isNarrowLayout', () => {
     const small = { protein: 100, carbs: 200, fats: 60, fiber: 30 };
     const large = { protein: 100, carbs: 2000, fats: 60, fiber: 30 };
 
-    // 430px sits between 450*0.9 (405) and 450, so only the 4-digit case stays wide.
     expect(isNarrowLayout('en-US', 430, small, small)[0]).toBe(true);
     expect(isNarrowLayout('en-US', 430, large, large)[0]).toBe(false);
   });
@@ -168,7 +161,6 @@ describe('isNarrowLayout', () => {
     const fourDigit = { protein: 1000, carbs: 1000, fats: 1000, fiber: 1000 };
     const fiveDigit = { protein: 10000, carbs: 10000, fats: 10000, fiber: 10000 };
 
-    // 450*0.9 = 405; 450*0.9*0.8 = 324.
     expect(isNarrowLayout('en-US', 380, fourDigit, fourDigit)[0]).toBe(true);
     expect(isNarrowLayout('en-US', 380, fiveDigit, fiveDigit)[0]).toBe(false);
   });

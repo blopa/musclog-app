@@ -1,11 +1,5 @@
 import websiteRoutes from '@/components/website/websiteRoutes.json';
 
-/**
- * The lifter-facing tools under /tools, in the order the index page lists them. Each one is a
- * route in `websiteRoutes.json` (path, sitemap, llms.txt) with a `website.seo.routes.<routeKey>`
- * title and description in every locale, so a tool's name on the index page, in the related-tools
- * list and in the search result are one piece of copy.
- */
 export const TOOLS = [
   { key: 'oneRepMax', routeKey: 'toolOneRepMax', group: 'strength' },
   { key: 'plateCalculator', routeKey: 'toolPlateCalculator', group: 'strength' },
@@ -21,7 +15,6 @@ export const TOOLS = [
   { key: 'nutritionLogTemplate', routeKey: 'toolNutritionLogTemplate', group: 'nutrition' },
 ] as const;
 
-/** How the index page sorts the tools: by what the lifter is trying to do, not by file name. */
 export const TOOL_GROUPS = ['strength', 'training', 'nutrition'] as const;
 export type ToolGroup = (typeof TOOL_GROUPS)[number];
 
@@ -33,7 +26,6 @@ export function toolPath(key: ToolKey): string {
   return websiteRoutes[tool.routeKey].path;
 }
 
-/** `Title | Musclog` becomes `Title`: the site name belongs in the tab, not on a card. */
 export function stripSiteName(title: string): string {
   return title.replace(/\s*\|\s*Musclog\s*$/, '');
 }

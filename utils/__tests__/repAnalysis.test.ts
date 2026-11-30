@@ -6,9 +6,6 @@ import { analyzeRecordedReps, reconcileRepCounts } from '@/utils/repAnalysis';
 
 const RAW_DATA_DIR = join(__dirname, '../../training-data/raw-data');
 
-// The recordings are gitignored (`training-data/.gitignore`: `raw-data/*`), so they only
-// exist on a machine that has downloaded them. They also live in dated subdirectories
-// rather than flat in `raw-data/`, so resolve a name across the known locations.
 const RAW_DATA_SUBDIRS = ['', 'old_new', 'old'];
 
 const SINGLE_SAMPLE: MotionSample = {
@@ -37,8 +34,6 @@ function loadRepsJson(fileName: string = 'slow_reps.json'): MotionSample[] {
   return raw.samples;
 }
 
-// Without the recordings this suite has nothing to assert against, so skip rather than
-// fail on a fresh checkout. Run `npm run download-training-data` to fetch them.
 const describeWithRecordings = resolveRepsJson('slow_reps.json') ? describe : describe.skip;
 
 describeWithRecordings('analyzeRecordedReps', () => {
@@ -186,7 +181,6 @@ describe('reconcileRepCounts', () => {
     });
 
     it('prunes excess peaks to match a lower ml count (amplitude pruning)', () => {
-      // normal_pace.json has ~10 peaks — requesting 6 should prune → 5 gaps
       const samples = loadRepsJson('normal_pace.json');
       const result = reconcileRepCounts(samples, 6);
       expect(result.repCount).toBe(6);
@@ -196,7 +190,6 @@ describe('reconcileRepCounts', () => {
     });
 
     it('splits outlier durations to reach a higher ml count (outlier splitting)', () => {
-      // slow_reps.json has ~3 peaks — requesting 6 forces splits: 2 raw gaps → 5 gaps
       const samples = loadRepsJson('slow_reps.json');
       const result = reconcileRepCounts(samples, 6);
       expect(result.repCount).toBe(6);

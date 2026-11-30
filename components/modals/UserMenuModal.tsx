@@ -43,11 +43,6 @@ type UserMenuModalProps = {
   onDebugMenuPress?: () => void;
 };
 
-/**
- * Account-menu order. Deliberately not `NAV_ITEM_KEYS` order — an account menu leads with the
- * account — so it is spelled out, but `NavItemKeyList` makes the compiler reject a list that
- * misses a destination, which a bare `NavItemKey[]` would happily accept.
- */
 const USER_MENU_ORDER = [
   'profile',
   'progress',
@@ -60,7 +55,6 @@ const USER_MENU_ORDER = [
   'settings',
 ] as const satisfies NavItemKeyList;
 
-/** The coach carries an unread badge, so it draws its own icon rather than the plain glyph. */
 function CoachMenuIcon({ size, color }: { size: number; color: string }) {
   const theme = useTheme();
 
@@ -90,10 +84,8 @@ export function UserMenuModal({
 
   const webBackdropStyle = useWebModalLayerStyle({ variant: 'fullscreen' });
 
-  // Track which menu item is currently loading
   const [loadingItem, setLoadingItem] = useState<string | null>(null);
 
-  // Navigate and close modal after navigation transition completes
   const navigateAndClose = useCallback(
     (itemKey: string, navigateFn: () => void) => {
       setLoadingItem(itemKey);
@@ -106,9 +98,6 @@ export function UserMenuModal({
     [onClose]
   );
 
-  // A few destinations let the host screen intercept the press instead of routing; the rest just
-  // navigate to the destination's own route. `coach` has no route at all, so it is *only* ever
-  // reachable through its handler and disappears from the menu when none is supplied.
   const pressHandlerOverrides: Partial<Record<NavItemKey, (() => void) | undefined>> = {
     profile: onProfilePress,
     progress: onProgressPress,
@@ -117,8 +106,6 @@ export function UserMenuModal({
     coach: onCoachPress,
   };
 
-  // Nine entries rendered inside a modal — cheap enough to build on every render, which keeps the
-  // list free of a memo whose dependency list would have to restate every override prop.
   const menuItems = USER_MENU_ORDER.filter(
     (item) => !isInNav(item) && isNavItemAvailable(item, isCycleActive)
   )
@@ -147,7 +134,6 @@ export function UserMenuModal({
       onRequestClose={onClose}
       statusBarTranslucent={Platform.OS !== 'web'}
     >
-      {/* Backdrop */}
       <Pressable
         className="flex-1"
         style={[{ backgroundColor: theme.colors.overlay.scrim60 }, webBackdropStyle]}
@@ -162,9 +148,7 @@ export function UserMenuModal({
               : undefined
           }
         >
-          {/* Modal Content */}
           <View className="overflow-hidden rounded-b-sheet border-b border-border-dark bg-bg-card">
-            {/* Header */}
             <View className="border-b border-border-dark">
               <View className="flex-row items-center justify-between p-6">
                 <View className="flex-row items-center gap-4">
@@ -218,7 +202,6 @@ export function UserMenuModal({
               </View>
             </View>
 
-            {/* Menu Items */}
             <View className="py-2">
               <ListGroup flush>
                 {menuItems.map(({ item, label, icon, onPress }) => (
@@ -249,7 +232,6 @@ export function UserMenuModal({
               </ListGroup>
             </View>
 
-            {/* Bottom breathing room */}
             <View className="h-4" />
           </View>
         </SafeAreaView>

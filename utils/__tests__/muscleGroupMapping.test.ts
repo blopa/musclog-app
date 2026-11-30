@@ -1,14 +1,12 @@
 import type { MuscleSlug } from '@/utils/muscleGroupMapping';
 import { buildSlugIntensityMap, MUSCLE_TO_SLUGS } from '@/utils/muscleGroupMapping';
 
-/** Sorted entries, so assertions don't depend on Map insertion order. */
 function entries(map: Map<MuscleSlug, number>): [MuscleSlug, number][] {
   return [...map.entries()].sort(([a], [b]) => a.localeCompare(b));
 }
 
 describe('buildSlugIntensityMap', () => {
   it('returns an empty map for no muscle groups', () => {
-    // `BodyHighlighter` keys its "no muscle data" empty state off `size === 0`.
     expect(buildSlugIntensityMap([]).size).toBe(0);
   });
 
@@ -22,12 +20,10 @@ describe('buildSlugIntensityMap', () => {
   });
 
   it('accumulates intensity when several exercises hit the same slug', () => {
-    // Intensity is a per-slug hit count: two chest exercises shade the chest twice as hard.
     expect(buildSlugIntensityMap(['chest', 'chest', 'chest']).get('chest')).toBe(3);
   });
 
   it('sums overlapping groups slug by slug rather than replacing them', () => {
-    // `legs` and `glutes` both contain `gluteal`; only that slug should stack.
     const map = buildSlugIntensityMap(['legs', 'glutes']);
     expect(map.get('gluteal')).toBe(2);
     expect(map.get('quadriceps')).toBe(1);
@@ -35,21 +31,17 @@ describe('buildSlugIntensityMap', () => {
   });
 
   it('treats a legacy alias and its primary group as the same slugs', () => {
-    // `abs` is the legacy spelling of `abdomen`; both must shade the same muscles.
     expect(entries(buildSlugIntensityMap(['abs']))).toEqual(
       entries(buildSlugIntensityMap(['abdomen']))
     );
   });
 
   it('lowercases the incoming group before lookup', () => {
-    // Exercise rows are not case-normalised on write, so 'Chest' must still resolve.
     expect(buildSlugIntensityMap(['Chest']).get('chest')).toBe(1);
     expect(buildSlugIntensityMap(['FULL_BODY']).size).toBe(MUSCLE_TO_SLUGS.full_body.length);
   });
 
   it('skips null/undefined/empty entries instead of throwing', () => {
-    // The caller signature is `(string | null | undefined)[]` — a workout can contain
-    // exercises whose muscle_group column was never filled in.
     const map = buildSlugIntensityMap([null, undefined, '', 'chest']);
     expect(entries(map)).toEqual([['chest', 1]]);
   });
@@ -60,7 +52,6 @@ describe('buildSlugIntensityMap', () => {
   });
 
   it('maps cardio and other to no slugs at all, so a cardio-only workout has no body map', () => {
-    // Deliberate empty entries in the table: nothing to highlight, not "unknown".
     expect(buildSlugIntensityMap(['cardio', 'other']).size).toBe(0);
   });
 
@@ -73,7 +64,6 @@ describe('buildSlugIntensityMap', () => {
 
 describe('MUSCLE_TO_SLUGS', () => {
   it('keys MUSCLE_TO_SLUGS in lowercase, since lookups are always lowercased', () => {
-    // An upper-case key would be permanently unreachable through buildSlugIntensityMap.
     const nonLowercase = Object.keys(MUSCLE_TO_SLUGS).filter((key) => key !== key.toLowerCase());
     expect(nonLowercase).toEqual([]);
   });

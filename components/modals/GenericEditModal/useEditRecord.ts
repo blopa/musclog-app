@@ -24,7 +24,6 @@ type UseEditRecordResult = {
   save: (values: EditFormValues) => Promise<void>;
 };
 
-// Map entity type to table name
 const ENTITY_TABLE_MAP: Record<DataLogModalVariant, string> = {
   meal: 'meals',
   nutrition_log: 'nutrition_logs',
@@ -83,7 +82,6 @@ export function useEditRecord(
           if (isWeightMetricType(type) || isLengthMetricType(type)) {
             const decrypted = await (record as UserMetric).getDecrypted();
             const rawValue = (values.value as number) ?? 0;
-            // Normalize legacy stored units to metric, then convert to display
             const normalizedValue = isWeightMetricType(type)
               ? storedWeightToKg(rawValue, decrypted.unit)
               : storedHeightToCm(rawValue, decrypted.unit);

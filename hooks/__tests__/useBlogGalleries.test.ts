@@ -11,7 +11,6 @@ interface Layout {
   scrollWidth: number;
 }
 
-/** A post's HTML, from the real renderer, in the container the page gives the hook. */
 function mountPost(layout: Layout) {
   const container = document.createElement('div');
   container.id = 'post';

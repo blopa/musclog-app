@@ -3,8 +3,6 @@ import { PREMIUM_CONSENT_VERSION } from '@/utils/premium/premiumConsent';
 
 import AiService from '../AiService';
 
-// One store for every setting, read through the definitions the probes use (`get`) and through the
-// named getters the other providers use. Anything not set falls back to the definition default.
 const store: Record<string, unknown> = {};
 const named: Record<string, unknown> = {};
 

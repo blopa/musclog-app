@@ -17,10 +17,6 @@ type SelectedExerciseCardProps = {
   onChange?: () => void;
 };
 
-/**
- * SelectedExerciseCard - Displays the currently selected exercise
- * with an option to change it.
- */
 export function SelectedExerciseCard({
   exerciseName,
   exerciseCategory,
@@ -30,7 +26,6 @@ export function SelectedExerciseCard({
   const theme = useTheme();
   const { t } = useTranslation();
 
-  // Translate muscle group and exercise type
   const translatedCategory = exerciseCategory
     ? t(getMuscleGroupTranslationKey(exerciseCategory))
     : '';
@@ -40,7 +35,6 @@ export function SelectedExerciseCard({
   return (
     <GenericCard variant="flat">
       <View className="flex-row items-center gap-4 p-4">
-        {/* Icon Container */}
         <View
           className="h-12 w-12 shrink-0 items-center justify-center rounded-control"
           style={{ backgroundColor: theme.colors.accent.primary20 }}
@@ -52,12 +46,11 @@ export function SelectedExerciseCard({
           />
         </View>
 
-        {/* Exercise Info */}
         <View className="min-w-0 flex-1">
           <Text
             className="mb-0.5 font-bold"
             style={{
-              fontSize: theme.typography.fontSize.xxs + 2, // 10px
+              fontSize: theme.typography.fontSize.xxs + 2,
               color: theme.colors.accent.primary,
             }}
           >
@@ -87,7 +80,6 @@ export function SelectedExerciseCard({
           ) : null}
         </View>
 
-        {/* Change Button */}
         {onChange ? (
           <Pressable onPress={onChange} className="flex-col items-center justify-center gap-0.5">
             <MaterialIcons
@@ -98,7 +90,7 @@ export function SelectedExerciseCard({
             <Text
               className="font-bold"
               style={{
-                fontSize: theme.typography.fontSize.xxs + 1, // 9px
+                fontSize: theme.typography.fontSize.xxs + 1,
                 color: theme.colors.accent.primary,
               }}
             >

@@ -6,7 +6,6 @@ import { isSupporterSellingEnabled } from '@/utils/supporter/supporterAvailabili
 
 import type { WhatsNewContext } from './catalog';
 
-/** Reads, outside React, the facts that gate conditional What's new pages. */
 export async function loadWhatsNewContext(): Promise<WhatsNewContext> {
   const onDeviceAiPossible = await refreshOnDeviceStatus().then(
     (status) => hasLocalAiOption(status),

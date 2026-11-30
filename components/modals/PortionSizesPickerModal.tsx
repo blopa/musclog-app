@@ -106,7 +106,6 @@ export function PortionSizesPickerModal({
     }
   }, [visible]);
 
-  // Paginated global portions (newest first); app + user-created via includeAllPortionSources
   const {
     portions: loadedPortions,
     isLoading,
@@ -122,7 +121,6 @@ export function PortionSizesPickerModal({
     visible,
   });
 
-  // Sync localSelectedIds when selectedIds prop changes
   useEffect(() => {
     const sync = () => {
       setLocalSelectedIds(selectedIds);
@@ -131,7 +129,6 @@ export function PortionSizesPickerModal({
     sync();
   }, [selectedIds]);
 
-  // Portions are already ordered newest-first (see FoodPortionService.getPortionsPaginated)
   const selectorOptions = useMemo((): SelectorOption<string>[] => {
     return (loadedPortions as FoodPortion[]).map((portion: FoodPortion) => {
       const IconComponent = getFoodPortionIconComponent(portion.icon);
@@ -202,7 +199,6 @@ export function PortionSizesPickerModal({
     return map;
   }, [loadedPortions]);
 
-  // Filter options based on search query
   const filteredOptions = useMemo(() => {
     const selectedIdSet = new Set(localSelectedIds);
     const filteredByTab = selectorOptions.filter((option) => {
@@ -249,22 +245,18 @@ export function PortionSizesPickerModal({
     icon: string;
   }) => {
     try {
-      // Create or get existing portion
       const created = await FoodPortionService.getOrCreatePortion(
         newPortion.name,
         newPortion.weight,
         newPortion.icon
       );
 
-      // Refresh portions list from DB
       try {
         await refresh?.();
       } catch (err) {
-        // ignore refresh errors but log
         console.error('Error refreshing portions after create:', err);
       }
 
-      // Select the newly created portion
       if (created && created.id) {
         setLocalSelectedIds((prev) => Array.from(new Set([...prev, created.id])));
       }
@@ -312,7 +304,6 @@ export function PortionSizesPickerModal({
           paddingVertical: theme.spacing.padding.sm,
         }}
       >
-        {/* Search Input (themed) */}
         <View
           style={{
             marginBottom: theme.spacing.padding.lg,
@@ -372,7 +363,6 @@ export function PortionSizesPickerModal({
             onTabChange={setActiveTab}
           />
 
-          {/* Loading State */}
           {isLoading ? (
             <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
               <ActivityIndicator size="large" color={theme.colors.accent.primary} />

@@ -17,14 +17,9 @@ type MealContextFieldsProps = {
   tags: string[];
   onToggleTag: (tagLabel: string) => void;
   tagsLabel: string;
-  /** Optional fields placed between the description input and the quick-tag chips. */
   middleSlot?: ReactNode;
 };
 
-/**
- * Shared meal context description input and quick-tag chips used by both the pre-photo
- * AI context sheet and the detailed meal photo sheet.
- */
 export function MealContextFields({
   description,
   onDescriptionChange,

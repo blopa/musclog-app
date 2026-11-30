@@ -13,7 +13,6 @@ describe('foodEatenFromPer100g', () => {
 
   it('estimates calories from the macros when the label calories are empty', () => {
     const result = foodEatenFromPer100g(base);
-    // 12 x 4 + 60 x 4 + 7 x 9 = 351 kcal per 100 g, so 526.5 for 150 g.
     expect(result).toMatchObject({ ok: true, result: { kcalEstimated: true } });
     expect(result.ok && result.result.kcal).toBeCloseTo(526.5);
   });

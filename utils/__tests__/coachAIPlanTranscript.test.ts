@@ -47,7 +47,6 @@ const planReply = {
   choices: [{ message: { content: JSON.stringify({ meals: [], workouts: [], planName: 'P' }) } }],
 };
 
-// Alternating turns, each far longer than a few hundred characters, ending on the person's ask.
 const filler = (label: string) => `${label} ${'word '.repeat(110)}`.trim();
 const conversation = [
   { role: 'user' as const, content: filler('turn-one') },

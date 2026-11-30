@@ -18,11 +18,6 @@ export class PeriodRuleViolation extends Error {
 
 type Interval = Pick<CyclePeriodInput, 'startDate' | 'endDate' | 'endKind'>;
 
-/**
- * Last day a period occupies. Only a period the user said is still going runs to infinity: one
- * whose end is unknown occupies its start day, otherwise a forgotten end would make every later
- * period "overlap" it.
- */
 export function periodLastDay(period: Interval): number {
   if (period.endDate != null) {
     return period.endDate;
@@ -37,11 +32,6 @@ export function isOpenPeriod(period: Interval): boolean {
   return period.endDate == null && (period.endKind === 'open' || period.endKind === undefined);
 }
 
-/**
- * The ONE answer to "is this period still going today?", read by the timeline (phase, wheel) and
- * the snapshot (banner, "Period ended" button) alike. An open period counts until
- * `STALE_OPEN_PERIOD_DAYS` after its start; after that the end was forgotten, not ongoing.
- */
 export function isOngoingPeriod(period: Interval, today: number): boolean {
   const start = localDayStartFromUtcMs(period.startDate);
   const day = localDayStartFromUtcMs(today);
@@ -74,7 +64,6 @@ export function isFutureDay(day: number, now = Date.now()): boolean {
   return localDayStartFromUtcMs(day) > localDayStartFromUtcMs(now);
 }
 
-/** Throws a PeriodRuleViolation when the candidate cannot be stored next to `existing`. */
 export function assertValidPeriod<T extends Interval & { id: string }>(
   existing: T[],
   candidate: Interval,
@@ -99,11 +88,6 @@ export interface InitialPeriod {
   endKind?: PeriodEndKind;
 }
 
-/**
- * Periods entered during setup: de-duplicated by start day, oldest first. An entry without an end
- * stays honest about it: `unknown`, except the most recent one when it began within an average
- * period length ago, which may still be going (`open`).
- */
 export function normalizeInitialPeriods(
   periods: InitialPeriod[],
   avgPeriodDuration: number,
@@ -137,7 +121,6 @@ export function normalizeInitialPeriods(
   });
 }
 
-/** Whether `day` falls inside any of the periods (an open one counts as still going). */
 export function periodCoversDay(periods: Interval[], day: number): boolean {
   return periods.some((p) => day >= p.startDate && day <= periodLastDay(p));
 }

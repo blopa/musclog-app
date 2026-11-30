@@ -9,20 +9,6 @@ import {
 } from '@/utils/externalDocument';
 import { isRecord } from '@/utils/isRecord';
 
-/**
- * The food-log contract: the one shape ChatGPT or Claude is asked to write when someone tracks
- * food outside the app. Everything that comes back (a file or pasted text) is untrusted until it
- * has been through {@link normalizeFoodLog}.
- *
- * A document is one or more foods eaten together, each with the macros of the amount eaten (not
- * per 100 g), the same shape the in-app AI meal tracker works with. It carries no date or time:
- * those are the person's to confirm in the review. A food may instead name a foundation food by
- * `foodId`, in which case Musclog's own macros replace whatever the file says.
- *
- * `carbs` is NET (digestible) carbohydrate, total carbohydrate minus fiber, and `fiber` is its own
- * field. That is the convention every AI estimate in the app uses (`FOOD_SOURCE_CARBS_CONVENTION.ai`)
- * and `NutritionService` stores the canonical total from it, so the instructions must say so.
- */
 export const FOOD_LOG_SCHEMA_ID = 'musclog-food-log';
 export const FOOD_LOG_MAJOR = 1;
 export const MAX_FOOD_LOG_BYTES = 64 * 1024;
@@ -50,7 +36,6 @@ const caloriesSchema = z.number().min(0).max(CALORIES_MAX);
 const macroSchema = z.number().min(0).max(MACRO_GRAMS_MAX);
 const foodIdSchema = z.string().min(1).max(FOOD_ID_MAX);
 
-/** A food that carries its own macros: the shape handed out when no foundation foods are offered. */
 const foodSchema = z.strictObject({
   name: nameSchema,
   grams: gramsSchema,
@@ -61,7 +46,6 @@ const foodSchema = z.strictObject({
   fiber: macroSchema.optional(),
 });
 
-/** With foundation foods on offer, a match names `foodId` and may leave the macros out. */
 const foodWithIdSchema = z.strictObject({
   name: nameSchema,
   grams: gramsSchema,
@@ -73,11 +57,6 @@ const foodWithIdSchema = z.strictObject({
   fiber: macroSchema.optional(),
 });
 
-/**
- * The document an external assistant is asked to produce. Strict, so the schema forbids stray
- * keys. Two shapes of food exist because the JSON Schema is what the assistant reads: offering
- * `foodId` only when foundation foods are in the prompt keeps the file it writes unambiguous.
- */
 export function buildFoodLogDocumentSchema({ withFoodIds }: { withFoodIds: boolean }) {
   return z.strictObject({
     schema: z.literal(FOOD_LOG_SCHEMA_ID),
@@ -91,11 +70,9 @@ export function buildFoodLogDocumentSchema({ withFoodIds }: { withFoodIds: boole
   });
 }
 
-/** One food as read from a file: bounded, trimmed, numbers rounded to one decimal. */
 export type FoodLogFood = {
   name: string;
   grams: number;
-  /** Absent only when the file named a `foodId` and left the macros to Musclog. */
   calories?: number;
   protein?: number;
   carbs?: number;
@@ -106,7 +83,6 @@ export type FoodLogFood = {
 
 export type FoodLogDraft = {
   mealType?: FoodLogMealType;
-  /** Set when the assistant says the foods were one dish or plate. */
   mealName?: string;
   foods: FoodLogFood[];
 };
@@ -117,7 +93,6 @@ export type NormalizedFoodLog =
   | {
       ok: true;
       log: FoodLogDraft;
-      /** Foods that were unusable (bad numbers, no name, over the cap) and left out. */
       skippedFoods: number;
     }
   | {
@@ -127,10 +102,6 @@ export type NormalizedFoodLog =
 
 const round1 = (value: number): number => Math.round(value * 10) / 10;
 
-/**
- * A number from a number or a numeric string ("150", "1,5"); anything else is not a number.
- * Assistants answering in Portuguese or Dutch sometimes write a decimal comma inside a string.
- */
 function toNumber(value: unknown): number | undefined {
   if (typeof value === 'number' && Number.isFinite(value)) {
     return value;
@@ -143,7 +114,6 @@ function toNumber(value: unknown): number | undefined {
   return undefined;
 }
 
-/** A number kept only when it sits inside the range the contract allows; never clamped. */
 function bounded(value: unknown, schema: z.ZodNumber): number | undefined {
   const number = toNumber(value);
   if (number === undefined) {
@@ -172,8 +142,6 @@ function readFood(raw: unknown): FoodLogFood | null {
   const fat = bounded(raw.fat, macroSchema);
   const fiber = bounded(raw.fiber, macroSchema);
 
-  // Without a foundation match the food stands on its own numbers, so all four must be usable. A
-  // food that does name one may omit them: Musclog's own macros replace them on import.
   const hasMacros =
     calories !== undefined && protein !== undefined && carbs !== undefined && fat !== undefined;
   if (!foodId && !hasMacros) {
@@ -192,12 +160,6 @@ function readFood(raw: unknown): FoodLogFood | null {
   };
 }
 
-/**
- * Reads an already parsed document into a draft. Lenient where an assistant is likely to slip
- * (numbers as strings, a stray key) and strict about identity: the wrong schema or a newer major
- * version is refused rather than half-understood. A food that cannot be read is left out and
- * counted, never repaired by guessing.
- */
 export function normalizeFoodLog(parsed: unknown): NormalizedFoodLog {
   const envelope = readEnvelope(parsed, { schemaId: FOOD_LOG_SCHEMA_ID, major: FOOD_LOG_MAJOR });
   if (!envelope.ok) {

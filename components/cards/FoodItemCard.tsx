@@ -35,7 +35,6 @@ type FoodItemCardProps = {
   onPress?: () => void;
   onMorePress?: () => void;
   onLongPress?: () => void;
-  /** A selection is running: the menu button gives way to a checkbox. */
   selectionMode?: boolean;
   selected?: boolean;
   protein?: number;
@@ -45,7 +44,6 @@ type FoodItemCardProps = {
   mealType?: 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'other';
   variant?: 'default' | 'compact';
   intuitiveMode?: boolean;
-  /** Exact time the food was eaten, shown in the time-grouped diary. */
   timeLabel?: string;
 };
 
@@ -63,7 +61,6 @@ const MacroItem = ({
   label?: string;
   unit?: string;
   shortLabel?: string;
-  /** `integer` = kcal-style; `decimal1` = grams/macros */
   valueMode?: 'integer' | 'decimal1';
   intuitiveMode?: boolean;
 }) => {
@@ -128,7 +125,6 @@ export const FoodItemCard = memo(function FoodItemCard({
   const { units } = useSettings();
   const { toDisplay, unitLabel } = useEnergyUnit();
   const [imageError, setImageError] = useState(false);
-  // Only a remote or file photo can be opened full screen; a bundled asset has no uri.
   const imageUri =
     image && typeof image === 'object' && !Array.isArray(image) && 'uri' in image
       ? image.uri
@@ -140,15 +136,12 @@ export const FoodItemCard = memo(function FoodItemCard({
   const f = fat ?? 0;
   const g = gramsToDisplay(portion ?? 0, units);
   const massUnit = getMassUnitLabel(units);
-  // Macros are grams in both unit systems (see AGENTS.md); only the serving weight converts.
-  // Labelling them with `massUnit` printed "62oz Protein" for a chicken breast on imperial.
   const macroUnit = t('common.units.g');
 
   const handleImageError = () => {
     setImageError(true);
   };
 
-  // Reset image error state when image prop changes
   useEffect(() => {
     if (image) {
       const reset = () => {
@@ -159,7 +152,6 @@ export const FoodItemCard = memo(function FoodItemCard({
     }
   }, [image]);
 
-  // While a selection runs the menu button gives way to the card's checkbox.
   let trailingControl = null;
   if (selectionMode) {
     trailingControl = <CardSelectionCheck selected={selected} />;
@@ -217,8 +209,6 @@ export const FoodItemCard = memo(function FoodItemCard({
           {description && variant === 'default' ? (
             <Text className="mb-1 truncate text-sm text-text-secondary">{description}</Text>
           ) : null}
-          {/* The figure rows wrap instead of running on: at large text or in a longer language they
-              used to overflow the card and slide under the menu button. */}
           <View className="flex-row flex-wrap items-center gap-x-3 gap-y-0.5">
             {timeLabel ? (
               <Text className="text-xs font-semibold tabular-nums text-text-primary">

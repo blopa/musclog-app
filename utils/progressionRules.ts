@@ -12,7 +12,6 @@ import type { StartAdjustmentCause, StartRuleDetail } from './setAdjustment';
 import { deloadedLoad, loadBelow, type StartSetChange } from './setProgression';
 import { calculateAverage1RM } from './workoutCalculator';
 
-/** One performed working set of a past session, in set order. */
 export type HistorySet = {
   weightKg: number;
   reps: number;
@@ -21,28 +20,14 @@ export type HistorySet = {
   prescribedIndex?: number;
 };
 
-/** A past session of the exercise, as far as a rule is concerned. */
 export type HistorySession = {
-  /** When the session's workout was completed (ms). Optional: only comeback mode reads it. */
   completedAt?: number;
-  /** Every prescribed working set of that session was performed. */
   allPrescribedSetsPerformed: boolean;
-  /** Its performed working sets in set order; never empty. */
   sets: HistorySet[];
-  /** The rule that session ran under, and what it remembered. Absent for an unruled session. */
   rule: ProgressionRule | null;
   state: ProgressionSessionState | null;
 };
 
-/**
- * The state a session that does NOT advance the rule (a Weekly Review's repeat or lighter week)
- * hands on from `last`, so the next ordinary session continues from it — or null when it must not.
- *
- * It may only be handed on while it still belongs to this rule: the same percentage method, the same
- * starting training max and the same reset. Pairing the current rule with an older rule's state
- * would hide the user's change from {@link resolveTrainingMax}, which detects a new starting max or
- * a reset precisely by comparing the rule with the one the last session ran under.
- */
 export function carriedSessionState(
   rule: ProgressionRule | null,
   last: HistorySession | undefined
@@ -61,9 +46,7 @@ export function carriedSessionState(
 }
 
 export type RuleLoadStep = {
-  /** The smallest sensible change in load, in kg (`loadStepFor`). */
   incrementKg: number;
-  /** Snaps a computed load to one the equipment can really be set to. */
   roundLoad: (kg: number) => number;
 };
 
@@ -71,11 +54,9 @@ export type PlannedRuleSet = { id: string; weight: number; reps: number };
 
 export type RulePlan = {
   changes: StartSetChange[];
-  /** State this session's copy of the rule must remember (see {@link ProgressionSessionState}). */
   state: ProgressionSessionState | null;
 };
 
-/** Whether a rule can set loads for an exercise that has no history yet. */
 export const ruleWorksWithoutHistory = (rule: ProgressionRule): boolean =>
   rule.type === 'percentage' && rule.trainingMaxKg != null;
 
@@ -86,11 +67,6 @@ type SetTarget = {
   rule: StartRuleDetail;
 };
 
-/**
- * The performed set that stood at prescription position `index` last time, if any. The one
- * definition of "the same set last time", shared by the rules, a review's week override and the
- * prescription the session start records.
- */
 export const counterpartAt = (sets: readonly HistorySet[], index: number): HistorySet | undefined =>
   sets.find((set, i) => (set.prescribedIndex ?? i) === index);
 
@@ -99,15 +75,6 @@ const causeFromLoad = (next: number, previous: number): StartAdjustmentCause =>
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
-/**
- * One rep range worked at one load: the double progression rule, and the top set of the top set +
- * back-off rule. `last` is the performed set this target follows from.
- *
- * Missing the bottom of the range deloads only when the session before missed it too, at the same
- * load (`missedBefore`): a single short session is a bad day, and the first answer to it is to hold
- * the load and aim for the bottom of the range again — the same patience the linear rule's
- * `failuresBeforeDeload` gives.
- */
 function rangeTarget(
   last: HistorySet,
   allReachedTop: boolean,
@@ -128,7 +95,6 @@ function rangeTarget(
 
   const deloaded = deloadedLoad(last.weightKg, step);
   if (bestReps < repMin && last.weightKg > 0) {
-    // With nothing lighter to load, a second miss can only hold.
     return missedBefore && deloaded < last.weightKg
       ? {
           weightKg: deloaded,
@@ -154,10 +120,6 @@ function rangeTarget(
   };
 }
 
-/**
- * Whether `before` — the session ahead of the last one — also fell short of `repMin` at the last
- * session's load, which is what turns a miss into a stall worth deloading for.
- */
 function missedAtSameLoad(
   before: HistorySession | undefined,
   lastLoadKg: number,
@@ -179,7 +141,6 @@ function missedAtSameLoad(
   );
 }
 
-/** Double progression: each set aims one rep past its counterpart last time, within the range. */
 function doubleProgressionTargets(
   rule: DoubleProgressionRule,
   planned: readonly PlannedRuleSet[],
@@ -192,8 +153,6 @@ function doubleProgressionTargets(
     last.sets.length >= planned.length &&
     last.sets.every((set) => set.reps >= rule.repMax);
   const bestReps = Math.max(...last.sets.map((set) => set.reps));
-  // Load moves for the whole exercise at once, from its first working set; while it holds, each
-  // set aims one rep past its own counterpart.
   const lead = rangeTarget(
     last.sets[0],
     allReachedTop,
@@ -222,12 +181,6 @@ function doubleProgressionTargets(
   });
 }
 
-/**
- * Whether a past session got every rep it PRESCRIBED. A session is judged against the reps its own
- * copy of the rule asked for, not the rule as edited since: raising a rule from 5 to 8 reps must not
- * turn two successful 5-rep sessions into failures (and lower the training max). `currentReps` is
- * only the fallback for a session that ran no rep-based rule.
- */
 const sessionGotEveryRep = (session: HistorySession, currentReps: number) => {
   const reps = session.rule && 'reps' in session.rule ? session.rule.reps : currentReps;
   return (
@@ -244,10 +197,6 @@ const linearDetail = (rule: LinearProgressionRule) => ({
   deloadPercent: rule.deloadPercent,
 });
 
-/**
- * Linear progression. Misses are counted only at the load of the last session: after a deload the
- * count starts again, instead of the misses that caused it triggering another one straight away.
- */
 function linearTargets(
   rule: LinearProgressionRule & ResetMarker,
   planned: readonly PlannedRuleSet[],
@@ -284,8 +233,6 @@ function linearTargets(
       failures++;
     }
 
-    // The rule's own percentage, snapped DOWN to a load that is really lighter: rounding to the
-    // nearest load could land back on the load being failed and hold the lifter there forever.
     const deloaded = loadBelow(lastLoad, lastLoad * (1 - rule.deloadPercent / 100), step);
     target =
       failures >= rule.failuresBeforeDeload && deloaded < lastLoad
@@ -306,10 +253,6 @@ function linearTargets(
   return planned.map(() => target);
 }
 
-/**
- * The top set + back-off targets when there is no top set to follow from: the plan's first set
- * stands as the top set, and every later one is loaded at `backoffPercent` of it.
- */
 function topSetBackoffWithoutHistory(
   rule: TopSetBackoffRule,
   planned: readonly PlannedRuleSet[],
@@ -332,11 +275,6 @@ function topSetBackoffWithoutHistory(
   );
 }
 
-/**
- * Top set + back-offs: the first working set is the top set, every later one a back-off at
- * `backoffPercent` of the top set's load. Back-offs are recomputed from the top set actually
- * performed once the session is under way (`computeIntraSessionAdjustment`).
- */
 function topSetBackoffTargets(
   rule: TopSetBackoffRule,
   planned: readonly PlannedRuleSet[],
@@ -372,17 +310,6 @@ function topSetBackoffTargets(
   return planned.map((_, index) => (index === 0 ? top : backoff));
 }
 
-/**
- * The training max a percentage session is loaded from, and why. In order: the user changed the
- * rule's starting training max since the last session (their number wins); the last session
- * carried one (up a step if it got every rep; cut by `resetPercent` once `failuresBeforeReset`
- * sessions in a row missed reps at it; otherwise held); the rule names one; or it is estimated from
- * the last session's best set.
- *
- * Re-estimating every session instead would ratchet the loads down: a set at 72% of a 1RM for 3
- * reps implies a lower 1RM than the lifter has, unless every set was rated for reps in reserve.
- * That is why a stall cuts the carried number by a fixed share rather than re-estimating it.
- */
 export function resolveTrainingMax(
   rule: PercentageRule & ResetMarker,
   history: readonly HistorySession[],
@@ -441,11 +368,6 @@ export function resolveTrainingMax(
   };
 }
 
-/**
- * Sessions in a row, most recent first, that ran this same rule (same start, same reset) at
- * `trainingMaxKg` and missed reps. A session at another training max ends the streak, so after a
- * reset the misses that caused it cannot trigger another one straight away.
- */
 function consecutiveMissesAtTrainingMax(
   rule: PercentageRule & ResetMarker,
   history: readonly HistorySession[],
@@ -484,8 +406,6 @@ function percentageTargets(
 
   const exactKg = (trainingMax.trainingMaxKg * rule.percentOfTrainingMax) / 100;
   const previousLoad = history[0]?.sets[0].weightKg;
-  // A lowered training max must lower the load: rounding to the nearest load could land back on
-  // the one the lifter kept missing.
   const weightKg =
     trainingMax.source === 'lowered' && previousLoad != null
       ? loadBelow(previousLoad, exactKg, step)
@@ -511,7 +431,6 @@ function percentageTargets(
   };
 }
 
-/** What a rule prescribes for an exercise with no history: the plan, held, in the rule's terms. */
 function targetsWithoutHistory(
   rule: Exclude<ProgressionRule, PercentageRule>,
   planned: readonly PlannedRuleSet[],
@@ -562,15 +481,6 @@ function ruleTargets(
   }
 }
 
-/**
- * The start-of-workout changes a rule makes to an exercise's planned working sets (warm-ups
- * excluded, in set order), each with the explanation it carries.
- *
- * Unlike the automatic progression — which rewrites only a block of straight sets — a rule owns
- * every working set of its exercise: the top set + back-off rule exists precisely to prescribe sets
- * that differ. `history` is most recent first and may be empty only for a rule that
- * {@link ruleWorksWithoutHistory}. A set whose target equals the plan is not touched.
- */
 export function planRuleChanges(
   rule: ProgressionRule,
   planned: readonly PlannedRuleSet[],
@@ -604,7 +514,6 @@ export function planRuleChanges(
         from: field === 'weight' ? set.weight : set.reps,
         to: field === 'weight' ? target.weightKg : target.reps,
         plan: { weightKg: set.weight, reps: set.reps },
-        // A rule with no history (a set training max) has no "last time": it reads as the plan.
         last: counterpart
           ? {
               weightKg: counterpart.weightKg,

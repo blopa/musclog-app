@@ -18,12 +18,10 @@ describe('nextLevelDisplay', () => {
   });
 
   it('converts to pounds and shows whole pounds, rounded up', () => {
-    // 100 kg is 220.46 lb: the next whole pound up is 221, never a figure below the threshold.
     expect(nextLevelDisplay(100, 'imperial')).toBe(221);
   });
 
   it('keeps an exact step exact despite float error', () => {
-    // A threshold a hair above an exact step still reads as that step.
     expect(nextLevelDisplay(80.00000000001, 'metric')).toBe(80);
   });
 

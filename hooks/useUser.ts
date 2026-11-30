@@ -33,7 +33,6 @@ export function useUser(): UseUserResult {
     return () => subscription.unsubscribe();
   }, []);
 
-  // Memoize the return value to prevent unnecessary re-renders
   return useMemo(
     () => ({
       user,

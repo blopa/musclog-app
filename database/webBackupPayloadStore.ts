@@ -37,9 +37,7 @@ function readLegacyPayload(key: string): null | string {
 function removeLegacyPayload(key: string): void {
   try {
     localStorage.removeItem(legacyKey(key));
-  } catch {
-    // A payload we cannot reach is already unreadable; the index drops it either way.
-  }
+  } catch {}
 }
 
 function openDatabase(): Promise<IDBDatabase> {
@@ -72,10 +70,6 @@ function runTransaction<T>(
         const transaction = db.transaction(IDB_STORE, mode);
         const request = operation(transaction.objectStore(IDB_STORE));
 
-        // Every terminal path closes the connection. Closing only on success leaked a
-        // handle per failure — and the quota-exceeded abort is exactly the failure this
-        // module exists to survive and then retries against, so the leak compounded until
-        // a future IDB_VERSION bump would hang on `onblocked`.
         const settle = (finish: () => void) => {
           db.close();
           finish();
@@ -94,7 +88,6 @@ function runTransaction<T>(
   );
 }
 
-/** Read a payload, falling back to the pre-IndexedDB localStorage location. */
 export async function readWebBackupPayload(key: string): Promise<null | string> {
   if (getIndexedDb()) {
     try {
@@ -102,20 +95,16 @@ export async function readWebBackupPayload(key: string): Promise<null | string> 
       if (typeof stored === 'string') {
         return stored;
       }
-    } catch {
-      // Fall through to the legacy location rather than losing an older recovery point.
-    }
+    } catch {}
   }
 
   return readLegacyPayload(key);
 }
 
-/** True when the payload already exists in either store. */
 export async function hasWebBackupPayload(key: string): Promise<boolean> {
   return (await readWebBackupPayload(key)) !== null;
 }
 
-/** Persist a payload. Rejects (typically with `QuotaExceededError`) when it does not fit. */
 export async function writeWebBackupPayload(key: string, content: string): Promise<void> {
   if (getIndexedDb()) {
     await runTransaction('readwrite', (store) => store.put(content, key));
@@ -125,7 +114,6 @@ export async function writeWebBackupPayload(key: string, content: string): Promi
   localStorage.setItem(legacyKey(key), content);
 }
 
-/** Drop a payload from both the current and the legacy location. */
 export async function deleteWebBackupPayload(key: string): Promise<void> {
   removeLegacyPayload(key);
 
@@ -135,7 +123,5 @@ export async function deleteWebBackupPayload(key: string): Promise<void> {
 
   try {
     await runTransaction('readwrite', (store) => store.delete(key));
-  } catch {
-    // An unreachable store cannot hold the payload back from being re-created later.
-  }
+  } catch {}
 }

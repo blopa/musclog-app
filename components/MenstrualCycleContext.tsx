@@ -49,9 +49,7 @@ import type {
 } from '@/utils/cycle/types';
 
 export interface MenstrualCycleContextType {
-  /** The active cycle, or null when tracking was never set up or is paused. */
   cycle: MenstrualCycle | null;
-  /** A cycle whose tracking was switched off. Its history is kept so tracking can resume. */
   pausedCycle: MenstrualCycle | null;
   isLoading: boolean;
   isActive: boolean;
@@ -59,10 +57,6 @@ export interface MenstrualCycleContextType {
   periods: CyclePeriodDto[];
   dayLogs: CycleDayLogDto[];
   contexts: CycleContextDto[];
-  /**
-   * Shared mood (the `user_metrics` mood the Home prompt writes), observed once here for every
-   * cycle surface. Each of them used to open its own subscription and decrypt every mood again.
-   */
   moods: MoodPoint[];
   moodsLoading: boolean;
   moodsError: boolean;
@@ -70,15 +64,8 @@ export interface MenstrualCycleContextType {
   guidance: ContextGuidance;
   history: CycleHistoryEntry[];
   predictionStats: PredictionStats;
-  /**
-   * The single phase/prediction model; the wheel, cards and reminders all read it. Its
-   * `elapsedDay`, `currentPhase` and `prediction` are the cycle day, phase and next-period
-   * estimate: read them here rather than through a copy.
-   */
   timeline: CycleTimeline | null;
-  /** The period the user said is still going (the same predicate the timeline's phase uses). */
   activePeriod: CyclePeriodDto | null;
-  /** Local midnight ms of today; changes only when the calendar day does. */
   today: number;
   createCycle: (input: NewCycleInput) => Promise<void>;
   updateConfig: (update: CycleConfigUpdate) => Promise<void>;
@@ -106,10 +93,6 @@ const MenstrualCycleContext = createContext<MenstrualCycleContextType | undefine
 const PAYLOAD_COLUMNS = ['payload', 'updated_at', 'deleted_at'];
 const EMPTY: never[] = [];
 
-/**
- * Observes a query and decrypts every emission. A token drops a result that finished after a
- * newer one started, since decryption is async and emissions can overlap.
- */
 function useDecryptedQuery<R extends Model, T>(
   query: Query<R> | null,
   read: (records: R[]) => Promise<T[]>,
@@ -145,18 +128,14 @@ function useDecryptedQuery<R extends Model, T>(
       latest += 1;
       subscription.unsubscribe();
     };
-    // `query` is rebuilt per render; `deps` carries the identity the caller actually means.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 
-  // With nothing to observe the answer is empty, whatever the previous query last emitted.
   return isStaticExport || !query ? EMPTY : value;
 }
 
 export function MenstrualCycleProvider({ children }: { children: ReactNode }) {
   const { cycleShowPredictions, cycleShowFertility } = useSettingsContext();
-  // Models mutate in place; capture the cipher at emission time so config-only
-  // writes have an immutable state identity and trigger decryption immediately.
   const [tracked, setTracked] = useState<{
     cycle: MenstrualCycle | null;
     pausedCycle: MenstrualCycle | null;
@@ -164,7 +143,6 @@ export function MenstrualCycleProvider({ children }: { children: ReactNode }) {
   }>({ cycle: null, pausedCycle: null, configCipher: null });
   const { cycle, pausedCycle, configCipher: trackedConfigCipher } = tracked;
   const [config, setConfig] = useState<CycleConfig>(DEFAULT_CYCLE_CONFIG);
-  // isStaticExport is a build-time constant — no async loading on static export
   const [isLoading, setIsLoading] = useState(!isStaticExport);
   const today = useLocalToday();
 
@@ -238,7 +216,6 @@ export function MenstrualCycleProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-    // The cipher changes whenever the config does; the model identity alone would not.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trackedCycle?.id, trackedConfigCipher]);
 
@@ -253,8 +230,6 @@ export function MenstrualCycleProvider({ children }: { children: ReactNode }) {
     readContexts,
     [trackedCycleId]
   );
-  // Day logs carry no cycle id (they survive a pause/resume), but with no cycle at all there is
-  // nothing to show them on, so nothing is observed or decrypted.
   const dayLogs = useDecryptedQuery(
     trackedCycleId ? CycleRepository.dayLogs() : null,
     readDayLogs,

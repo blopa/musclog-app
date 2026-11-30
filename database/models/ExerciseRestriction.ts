@@ -3,11 +3,6 @@ import { field, writer } from '@nozbe/watermelondb/decorators';
 
 import type { RestrictionKind } from '@/utils/exerciseSubstitution';
 
-/**
- * An exercise the user does not want suggested. At most one live row per exercise —
- * `ExerciseRestrictionService.set` replaces instead of stacking, so a row's `kind` is the answer,
- * not one vote among several.
- */
 export default class ExerciseRestriction extends Model {
   static table = 'exercise_restrictions';
 

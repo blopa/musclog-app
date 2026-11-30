@@ -124,7 +124,6 @@ describe('useWorkoutTemplates', () => {
       }) => {
         subscribeNext = handlers.next;
         errorHandler = handlers.error!;
-        // Emit error synchronously
         setTimeout(() => errorHandler(new Error('db error')), 0);
         unsubscribeFn = jest.fn();
         return { unsubscribe: unsubscribeFn };
@@ -186,7 +185,6 @@ describe('useWorkoutTemplates', () => {
       expect(result.current.isLoading).toBe(false);
     });
 
-    // Emit new data
     act(() => {
       subscribeNext([
         { id: '1', name: 'Push Day' },
@@ -233,9 +231,6 @@ describe('useWorkoutTemplates', () => {
         },
       ];
 
-      // Serve the paginated query from a fixed dataset rather than a fixed call order:
-      // the hook loads the initial batch both from `runInit` and from the observable's
-      // first emit, and each load also issues a "is there more?" probe.
       const allTemplates = [...initialTemplates, ...moreTemplates];
       (WorkoutTemplateService.getTemplatesWithMetadataPaginated as jest.Mock).mockImplementation(
         async (limit?: number, offset?: number) => {
@@ -261,7 +256,6 @@ describe('useWorkoutTemplates', () => {
       expect(result.current.isLoadingMore).toBe(false);
       expect(result.current.error).toBe(null);
 
-      // Test loadMore
       await act(async () => {
         await result.current.loadMore();
       });
@@ -307,7 +301,6 @@ describe('useWorkoutTemplates', () => {
 
       expect(result.current.templates).toEqual(allTemplates);
       expect(result.current.hasMore).toBe(false);
-      // `getAll` means "no limit, no offset" — the scope is still passed through.
       expect(WorkoutTemplateService.getTemplatesWithMetadataPaginated).toHaveBeenCalledWith(
         undefined,
         undefined,
@@ -358,12 +351,10 @@ describe('useWorkoutTemplates', () => {
         WorkoutTemplateService.getTemplatesWithMetadataPaginated as jest.Mock
       ).mock.calls.length;
 
-      // Try to load more
       await act(async () => {
         await result.current.loadMore();
       });
 
-      // Should not make additional calls
       expect(WorkoutTemplateService.getTemplatesWithMetadataPaginated).toHaveBeenCalledTimes(
         initialCallCount
       );

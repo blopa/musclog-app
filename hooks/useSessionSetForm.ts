@@ -4,20 +4,9 @@ import type { Units } from '@/constants/settings';
 import type { CurrentSetData } from '@/hooks/useActiveWorkout';
 import { displayToKg, kgToDisplay } from '@/utils/unitConversion';
 
-/** Identifies the stored numbers of a set: a change here means the form must be re-read. */
 const storedSetKey = ({ set }: CurrentSetData) =>
   `${set.id}|${set.weight}|${set.reps}|${set.partials}|${set.repsInReserve}`;
 
-/**
- * The numbers the session screen shows for the set in front of the user. The weight is held in
- * the DISPLAY unit (`units`, already resolved for this exercise) and converted to kilograms only
- * when it is saved.
- *
- * The form is re-read from the set whenever the set or its stored numbers change. When only the
- * unit changes — the exercise's unit is switched mid-set — the weight on screen is re-expressed
- * in the new unit instead, so an unsaved edit survives and is never reinterpreted: 100 kg typed
- * becomes 220.5 lb, not 100 lb.
- */
 export function useSessionSetForm(currentSetData: CurrentSetData | null, units: Units) {
   const [weight, setWeight] = useState(0);
   const [reps, setReps] = useState(0);

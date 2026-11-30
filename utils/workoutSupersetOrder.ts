@@ -1,12 +1,5 @@
-/**
- * Superset-aware ordering for workout sets.
- * When sets share a group_id, they are ordered by "rounds": round 0 = first set of each
- * exercise in the group, round 1 = second set of each, etc.
- */
-
 import { isPlannedWorkoutSet, type WorkoutSetCompletionState } from './workoutSetCompletion';
 
-/** Minimal shape needed for superset ordering; WorkoutLogSet and plain objects satisfy this. */
 export interface SetLike extends WorkoutSetCompletionState {
   setOrder: number;
   groupId?: string | null;
@@ -16,7 +9,6 @@ export interface SetLike extends WorkoutSetCompletionState {
   id?: string;
 }
 
-/** Catalogue identity can repeat or change mid-session; rounds belong to the original block slot. */
 function exerciseSlotId(set: SetLike): string {
   return set.supersetSlotId ?? set.logExerciseId ?? set.exerciseId ?? '';
 }
@@ -25,13 +17,6 @@ function isUnlogged(set: SetLike): boolean {
   return isPlannedWorkoutSet(set);
 }
 
-/**
- * Returns sets in effective (superset) order.
- * - Ungrouped sets: order by set_order, in place relative to each other.
- * - Grouped sets: group by groupId; within each group, order exercises by min set_order;
- *   then for each round index r, take the r-th set of each exercise (if exists).
- * - Multiple groups: ordered by the minimum set_order of each group.
- */
 export function getEffectiveOrder<T extends SetLike>(sets: T[]): T[] {
   if (sets.length === 0) {
     return [];
@@ -42,12 +27,9 @@ export function getEffectiveOrder<T extends SetLike>(sets: T[]): T[] {
 
   const result: T[] = [];
 
-  // Sort ungrouped by set_order and add to result in order (we'll interleave with groups)
   const ungroupedSorted = [...ungrouped].sort((a, b) => (a.setOrder ?? 0) - (b.setOrder ?? 0));
 
-  // Group by group_id
   const groupIds = [...new Set(grouped.map((s) => s.groupId).filter(Boolean))] as string[];
-  // Order groups by min set_order of any set in the group
   const groupMinOrder = new Map<string, number>();
   groupIds.forEach((gid) => {
     const groupSets = grouped.filter((s) => s.groupId === gid);
@@ -58,8 +40,6 @@ export function getEffectiveOrder<T extends SetLike>(sets: T[]): T[] {
     (a, b) => (groupMinOrder.get(a) ?? 0) - (groupMinOrder.get(b) ?? 0)
   );
 
-  // Build effective order: we need to merge "runs" of ungrouped and grouped blocks in set_order space
-  // Simpler approach: collect all "blocks" (ungrouped run or one group) with their min set_order, sort blocks, then expand each block in effective order
   const blocks: { minOrder: number; sets: T[] }[] = [];
 
   ungroupedSorted.forEach((s) => {
@@ -72,7 +52,6 @@ export function getEffectiveOrder<T extends SetLike>(sets: T[]): T[] {
     blocks.push({ minOrder, sets: groupSets });
   });
 
-  // Sort blocks by minOrder
   blocks.sort((a, b) => a.minOrder - b.minOrder);
 
   for (const block of blocks) {
@@ -85,12 +64,10 @@ export function getEffectiveOrder<T extends SetLike>(sets: T[]): T[] {
     }
 
     if (block.sets.length === 1) {
-      // Single set in a group (only one exercise in group)
       result.push(block.sets[0]);
       continue;
     }
 
-    // Group: order exercises by min set_order, then round-major
     const byExercise = new Map<string, T[]>();
     block.sets.forEach((s) => {
       const eid = exerciseSlotId(s);
@@ -123,18 +100,11 @@ export function getEffectiveOrder<T extends SetLike>(sets: T[]): T[] {
   return result;
 }
 
-/**
- * Returns the first set in effective order that is unlogged and not skipped.
- */
 export function getFirstUnloggedInEffectiveOrder<T extends SetLike>(sets: T[]): T | null {
   const ordered = getEffectiveOrder(sets);
   return ordered.find(isUnlogged) ?? null;
 }
 
-/**
- * Returns the next set in effective order after the set with the given set_order
- * that is unlogged and not skipped. If completedSetOrder is the last set, returns null.
- */
 export function getNextSetInEffectiveOrder<T extends SetLike>(
   sets: T[],
   completedSetOrder: number
@@ -154,10 +124,6 @@ export function getNextSetInEffectiveOrder<T extends SetLike>(
   return null;
 }
 
-/**
- * Round index of a set within its group (0 = first set of that exercise in the group).
- * For ungrouped sets, returns 0.
- */
 export function getRoundIndexWithinGroup<T extends SetLike>(set: T, sets: T[]): number {
   const gid = set.groupId;
   if (gid == null || gid === '') {
@@ -182,10 +148,6 @@ export function getRoundIndexWithinGroup<T extends SetLike>(set: T, sets: T[]): 
   return pos >= 0 ? pos : 0;
 }
 
-/**
- * True if the next set (in effective order) after completedSet is in the same superset round:
- * same group_id and same round index. Used to decide whether to show rest or go straight to next exercise.
- */
 export function isNextInSameSupersetRound<T extends SetLike>(
   completedSet: T,
   nextSet: T | null,

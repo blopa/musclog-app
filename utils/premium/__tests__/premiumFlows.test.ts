@@ -35,7 +35,6 @@ function reply(status: number, body: unknown): Reply {
   return { status, body };
 }
 
-/** A fake fetch that routes by method and path and records every call. */
 function makeFetch(handle: (call: Call) => Reply) {
   const calls: Call[] = [];
   const fetch: FetchLike = async (url, init) => {
@@ -64,7 +63,6 @@ function realSigner() {
   return sign as jest.Mock<ReturnType<Signer>, Parameters<Signer>> & Signer;
 }
 
-/** Issues a fresh nonce per challenge and answers enroll/session with the given replies. */
 function workerRoutes(opts: {
   challenge?: () => Reply;
   enroll?: (call: Call) => Reply;

@@ -20,11 +20,9 @@ const APP_DIR = path.join(ROOT, 'app', 'app');
 function routeFiles(directory: string, prefix = ''): string[] {
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     if (entry.isDirectory()) {
-      // `test/` holds developer fixtures, not screens a person can reach.
       if (entry.name === 'test') {
         return [];
       }
-      // A route group such as `(tabs)` adds no URL segment, so it is not part of the route name.
       const isGroup = /^\(.*\)$/.test(entry.name);
       return routeFiles(
         path.join(directory, entry.name),
@@ -164,7 +162,6 @@ describe('modal fixture coverage', () => {
 });
 
 describe('modal coverage', () => {
-  /** Every modal, sheet and menu component: the files a person can open over a screen. */
   function overlayFiles(directory: string, prefix: string): string[] {
     return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
       if (entry.isDirectory()) {

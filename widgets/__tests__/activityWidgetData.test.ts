@@ -27,7 +27,6 @@ it('reads both sources for the 30 days ending today', async () => {
   expect(calls.map(([source]) => source).sort()).toEqual(['nutrition', 'workouts']);
   for (const [, start, end] of calls) {
     expect(end).toBe(today);
-    // 30 days including today: the first is 29 days back.
     expect(start.getFullYear()).toBe(2026);
     expect(start.getMonth()).toBe(8);
     expect(start.getDate()).toBe(18);

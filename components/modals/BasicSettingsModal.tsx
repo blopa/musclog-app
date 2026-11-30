@@ -70,7 +70,6 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
   const { t } = useTranslation();
   const { syncNow, isSyncing, isSyncEnabled } = useSyncTracking();
 
-  // Use debounced settings for instant UI updates
   const {
     units,
     connectHealthData: debouncedConnectHealthData,
@@ -95,12 +94,10 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
   const [foodSearchMenuVisible, setFoodSearchMenuVisible] = useState(false);
   const [languageMenuVisible, setLanguageMenuVisible] = useState(false);
   const [translateConfirmVisible, setTranslateConfirmVisible] = useState(false);
-  // Kept after the dialog closes, so its text does not change while it animates out.
   const [translateKind, setTranslateKind] = useState<CatalogueKind>('foods');
   const [isTranslating, setIsTranslating] = useState(false);
   const { showSnackbar } = useSnackbar();
 
-  // Flush pending settings changes when modal closes
   useEffect(() => {
     if (!visible) {
       flushAllPendingChanges();
@@ -258,7 +255,6 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
   return (
     <FullScreenModal visible={visible} onClose={onClose} title={t('settings.basicSettings.title')}>
       <View className="gap-8 py-6">
-        {/* Units Section */}
         <View
           style={{
             marginHorizontal: theme.spacing.padding.base,
@@ -276,7 +272,6 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
           </View>
         </View>
 
-        {/* Energy unit: display only, data stays in kilocalories */}
         <View
           style={{
             marginHorizontal: theme.spacing.padding.base,
@@ -316,7 +311,6 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
           </View>
         ) : null}
 
-        {/* Localization Section */}
         <View
           style={{
             marginHorizontal: theme.spacing.padding.base,
@@ -363,7 +357,6 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
           </ListGroup>
         </View>
 
-        {/* Integrations Section */}
         <View
           style={{
             marginHorizontal: theme.spacing.padding.base,

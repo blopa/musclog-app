@@ -7,50 +7,29 @@ import { useTheme } from '@/hooks/useTheme';
 import { getXAxisLabelEdgeMargin, XAxisLabel } from '@/utils/chartUtils';
 
 export type StackedBarLineChartDatum = {
-  /** X value (e.g. 0 = Mon, 1 = Tue, ...) */
   x: number;
-  /** Stacked bar segments (up to 4 values per bar) */
   segments: [number, number?, number?, number?];
-  /** Line series value (e.g. heart rate bpm) */
   lineValue: number;
 };
 
 export type StackedBarLineChartProps = {
-  /** Chart title */
   title?: string;
-  /** Chart subtitle */
   subtitle?: string;
-  /** Label for the stacked bar series (left Y-axis) */
   barSeriesLabel?: string;
-  /** Label for the line series (right Y-axis) */
   lineSeriesLabel?: string;
-  /** Array of data points */
   data: StackedBarLineChartDatum[];
-  /** Height of the chart in pixels (default: 256) */
   height?: number;
-  /** Colors for each stack layer (default: theme-based; up to 4) */
   stackColors?: [string, string?, string?, string?];
-  /** Line color (default: theme amber/warning) */
   lineColor?: string;
-  /** Left Y-axis domain [min, max] for stacked bars (default: [0, max total]) */
   stackedDomain?: [number, number];
-  /** Right Y-axis domain [min, max] for line (default: [60, 140]) */
   lineDomain?: [number, number];
-  /** Padding between bars, 0–1 (default: 0.35) */
   innerPadding?: number;
-  /** Left Y-axis tick labels */
   leftAxisLabels?: string[];
-  /** Right Y-axis tick labels */
   rightAxisLabels?: string[];
-  /** X-axis labels (e.g. ['Mon', 'Tue', ...]) */
   xAxisLabels?: XAxisLabel[];
-  /** Format stacked total tooltip */
   totalFormatter?: (total: number, datum: StackedBarLineChartDatum) => string;
-  /** Format line tooltip */
   lineFormatter?: (value: number) => string;
-  /** Enable touch tooltips (default: true) */
   interactive?: boolean;
-  /** Custom className for container */
   className?: string;
 };
 
@@ -201,7 +180,6 @@ export function StackedBarLineChart({
           containerWidthRef.current = e.nativeEvent.layout.width;
         }}
       >
-        {/* Left Y-axis labels */}
         <View
           style={{
             position: 'absolute',
@@ -227,7 +205,6 @@ export function StackedBarLineChart({
           ))}
         </View>
 
-        {/* Right Y-axis labels */}
         <View
           style={{
             position: 'absolute',
@@ -401,7 +378,6 @@ export function StackedBarLineChart({
         </View>
       ) : null}
 
-      {/* Legend: stacked bar (4 small squares) + line */}
       <View
         className="flex-row flex-wrap items-center justify-center gap-x-6 gap-y-1"
         style={{ marginTop: 16 }}

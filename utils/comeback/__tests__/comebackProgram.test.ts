@@ -42,7 +42,6 @@ describe('comebackWeek', () => {
   });
 
   it('is not thrown off by a clock change inside the window', () => {
-    // Late October crosses the end of daylight saving time in much of Europe.
     const start = new Date(2026, 9, 20).getTime();
     const later = new Date(2026, 9, 27).getTime();
 

@@ -25,17 +25,14 @@ const mockMarkFasted = FastedDayRepository.markFasted as jest.Mock;
 const mockUnmarkFasted = FastedDayRepository.unmarkFasted as jest.Mock;
 const mockHandleError = handleError as jest.Mock;
 
-// All dates are built with the local-time constructor so the assertions hold in any timezone.
 const YESTERDAY = new Date(2026, 5, 14, 13, 0);
 const TODAY = new Date(2026, 5, 15, 8, 30);
 const TOMORROW = new Date(2026, 5, 16, 9, 0);
 
 const CLOCK_MORNING = new Date(2026, 5, 15, 9, 0).getTime();
-/** One minute before FASTING_DAY_TODAY_MIN_HOUR (20:00). */
 const CLOCK_1959 = new Date(2026, 5, 15, 19, 59).getTime();
 const CLOCK_2000 = new Date(2026, 5, 15, 20, 0).getTime();
 
-/** Lets the repository promise chain (`.then` → `.catch` → setState) settle. */
 const flush = async () => {
   await act(async () => {
     await Promise.resolve();
@@ -96,7 +93,6 @@ describe('useFastingDay', () => {
     expect(result.current.showFastingMarkPrompt).toBe(false);
   });
 
-  // FASTING_DAY_TODAY_MIN_HOUR = 20: a not-yet-eaten morning must not be prompted as a fast.
   it('does not offer the current day before 20:00 local', async () => {
     jest.setSystemTime(CLOCK_1959);
 
@@ -174,12 +170,9 @@ describe('useFastingDay', () => {
 
     expect(mockHandleError).toHaveBeenCalledWith(error, 'food.loadFastedDay');
     expect(result.current.isFastedDayView).toBe(false);
-    // Resolved as "not fasted", so the mark affordance is still offered.
     expect(result.current.showFastingMarkPrompt).toBe(true);
   });
 
-  // The resolved flag is tagged with the day it belongs to, so a day switch reads as
-  // "not yet known" rather than briefly reusing the previous day's answer.
   it('does not flash the previous day flag while a newly selected day is still loading', async () => {
     mockIsFasted.mockResolvedValue(true);
     const { result, rerender } = render({ selectedDate: YESTERDAY });

@@ -251,7 +251,6 @@ describe('voiceCaption', () => {
     expect(caption.startsWith('…')).toBe(true);
     expect(caption.length - 1).toBeLessThanOrEqual(VOICE_CAPTION_MAX_CHARS);
     expect(caption.endsWith('word79')).toBe(true);
-    // The first kept word is whole.
     expect(words).toContain(` ${caption.slice(1).split(' ')[0]} `);
   });
 

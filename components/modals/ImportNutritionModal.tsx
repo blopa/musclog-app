@@ -83,11 +83,9 @@ export function ImportNutritionModal({
         bottomOffset={16}
       >
         <View className="flex-1 px-4 py-6">
-          {/* Instructions */}
           <Text className="mb-4 text-sm text-text-secondary">
             {t('nutrition.importInstructions')}
           </Text>
-          {/* Text Input */}
           <TextInput
             value={rawText}
             onChangeText={setRawText}
@@ -104,14 +102,12 @@ export function ImportNutritionModal({
             }}
             editable={!isProcessing}
           />
-          {/* Format Info */}
           <View className="mb-6 rounded-card bg-status-warning/10 p-4">
             <Text className="mb-2 text-xs font-semibold text-status-warning">
               {t('nutrition.supportedFormats')}
             </Text>
             <Text className="text-xs text-text-secondary">{t('nutrition.importFormatInfo')}</Text>
           </View>
-          {/* Character Count */}
           <Text className="mb-4 text-xs text-text-tertiary">
             {t('common.labelColonValue', {
               label: t('nutrition.characters'),
@@ -121,7 +117,6 @@ export function ImportNutritionModal({
         </View>
       </KeyboardAwareScrollView>
 
-      {/* Action Buttons */}
       <View className="border-t px-4 py-4" style={{ borderColor: theme.colors.border.light }}>
         <Pressable
           onPress={handleProcessText}

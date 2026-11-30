@@ -34,8 +34,6 @@ export default class NutritionGoal extends Model {
 
   @children('nutrition_checkins') declare checkins: Query<NutritionCheckin>;
 
-  // Only the goal itself — its check-ins are soft-deleted separately by
-  // `NutritionCheckinService.deleteByGoalId`, which the delete paths already call.
   @writer
   async markAsDeleted(): Promise<void> {
     const now = Date.now();

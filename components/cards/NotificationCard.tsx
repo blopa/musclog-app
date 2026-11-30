@@ -34,7 +34,6 @@ export function NotificationCard({
   const { t } = useTranslation();
   const content = (
     <View className="flex-row gap-4">
-      {/* Icon */}
       <View
         className="h-14 w-14 flex-shrink-0 items-center justify-center rounded-full"
         style={{ backgroundColor: iconBg }}
@@ -42,7 +41,6 @@ export function NotificationCard({
         {icon}
       </View>
 
-      {/* Content */}
       <View className="min-w-0 flex-1">
         <View className="mb-2 flex-row items-start justify-between gap-2">
           <Text className="text-lg font-semibold text-text-primary">{title}</Text>
@@ -66,8 +64,6 @@ export function NotificationCard({
           )}
         </View>
 
-        {/* The action and the time share the row while both fit; otherwise the time drops to its
-            own line instead of being cut off by the card's edge. */}
         <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-2">
           {hasAction ? (
             <>

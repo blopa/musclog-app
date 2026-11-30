@@ -18,9 +18,9 @@ import { isResolvedWorkoutSet, isWorkingSet } from '@/utils/workoutSetCompletion
 
 import { FullScreenModal } from './FullScreenModal';
 
-const SUCCESS_ICON_SIZE = 112; // size-28 in design (7rem)
-const INNER_ICON_OFFSET = 8; // inset-2 => 8px
-const CARD_IMAGE_SIZE = 80; // size-20
+const SUCCESS_ICON_SIZE = 112;
+const INNER_ICON_OFFSET = 8;
+const CARD_IMAGE_SIZE = 80;
 
 type FreeSessionExerciseCompleteModalProps = {
   visible: boolean;
@@ -29,13 +29,10 @@ type FreeSessionExerciseCompleteModalProps = {
   sets: EnrichedWorkoutLogSet[];
   exerciseId: string;
   units: Units;
-  /** Optional exercise image URL; if not set, the workout icon (dumbbell/bodyweight) is shown. */
   exerciseImageUrl?: string | null;
-  /** Equipment type for icon fallback when exerciseImageUrl is not set (e.g. "bodyweight" | "dumbbell"). */
   equipmentType?: string | null;
   onAddNextExercise: () => void;
   onFinishWorkout: () => void;
-  /** True while finish workout is in progress (disables buttons, shows loading on finish). */
   isFinishing?: boolean;
 };
 
@@ -71,7 +68,6 @@ export function FreeSessionExerciseCompleteModal({
   const { setsCompleted, totalVolumeKg } = useMemo(() => {
     const exerciseSets = sets.filter((s) => s.exerciseId === exerciseId);
     const completed = exerciseSets.filter(isResolvedWorkoutSet).length;
-    // Volume is a working-set measure: a warm-up is counted in the sets done, not in the load.
     const performedSets = exerciseSets.filter(isWorkingSet);
 
     const volume = calculateExerciseVolume(
@@ -105,7 +101,6 @@ export function FreeSessionExerciseCompleteModal({
       scrollable={false}
       closable={false}
     >
-      {/* Scrolls, so a short or cramped screen reaches the buttons instead of cutting them off. */}
       <ScrollView
         className="flex-1 px-4"
         contentContainerStyle={{ flexGrow: 1, paddingBottom: theme.spacing.padding.lg }}
@@ -121,7 +116,6 @@ export function FreeSessionExerciseCompleteModal({
         </View>
 
         <View className="grow items-center justify-center">
-          {/* Success icon: dual-color ring + solid brand-fill circle with check */}
           <View className="mb-8 items-center justify-center">
             <View
               className="absolute rounded-full"
@@ -166,7 +160,6 @@ export function FreeSessionExerciseCompleteModal({
             </Text>
           </View>
 
-          {/* Exercise summary card */}
           <GenericCard
             variant="flat"
             containerStyle={{ marginBottom: theme.spacing.margin['2xl'] }}
@@ -247,7 +240,6 @@ export function FreeSessionExerciseCompleteModal({
             </View>
           </GenericCard>
 
-          {/* Buttons */}
           <View className="w-full gap-3">
             <Button
               label={t('freeTraining.exerciseComplete.addNextExercise')}

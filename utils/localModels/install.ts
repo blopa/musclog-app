@@ -1,9 +1,3 @@
-/**
- * Pure rules of installing a downloaded model: what is fetched from where, whether there is room,
- * what counts as a complete install, and the states a download moves through. The service
- * (`services/localModels/modelStore.ts`) does the I/O; everything decidable lives here so it is
- * tested without a phone.
- */
 import type { LocalModelFile, LocalModelManifest } from '@/constants/localModels';
 import { LOCAL_MODEL_FREE_SPACE_MARGIN_BYTES } from '@/constants/localModels';
 
@@ -21,12 +15,10 @@ export type LocalModelInstallState =
 
 export const NOT_INSTALLED: LocalModelInstallState = { kind: 'notInstalled' };
 
-/** What the person chose to download: the model alone, or with the photo projector. */
 export type LocalModelSelection = { withProjector: boolean };
 
 export const DEFAULT_LOCAL_MODEL_SELECTION: LocalModelSelection = { withProjector: true };
 
-/** The files a selection downloads, in the order they are fetched (model first). */
 export function filesFor(
   manifest: LocalModelManifest,
   selection: LocalModelSelection
@@ -41,12 +33,10 @@ export function totalDownloadBytes(
   return filesFor(manifest, selection).reduce((sum, file) => sum + file.bytes, 0);
 }
 
-/** The manifest names a repository and a pinned commit to download from; without them nothing can. */
 export function isPublishedModel(manifest: Pick<LocalModelManifest, 'repo' | 'revision'>): boolean {
   return manifest.repo.includes('/') && /^[0-9a-f]{40}$/.test(manifest.revision);
 }
 
-/** `https://huggingface.co/<repo>/resolve/<revision>/<path>`: always the pinned commit. */
 export function modelFileUrl(manifest: LocalModelManifest, file: LocalModelFile): string {
   return `https://huggingface.co/${manifest.repo}/resolve/${manifest.revision}/${encodeURI(file.path)}`;
 }
@@ -61,7 +51,6 @@ export function requiredFreeBytes(
 export type SpaceCheck =
   { enough: true } | { enough: false; neededBytes: number; freeBytes: number };
 
-/** An unreadable free-space figure does not block: the download itself fails with `noSpace`. */
 export function checkSpace(
   freeBytes: number | null | undefined,
   manifest: LocalModelManifest,
@@ -76,7 +65,6 @@ export function checkSpace(
   return freeBytes >= neededBytes ? { enough: true } : { enough: false, neededBytes, freeBytes };
 }
 
-/** `0..1` of the whole selection; 0 until the total is known. */
 export function downloadFraction(receivedBytes: number, totalBytes: number): number {
   if (!(totalBytes > 0) || !(receivedBytes > 0)) {
     return 0;
@@ -85,7 +73,6 @@ export function downloadFraction(receivedBytes: number, totalBytes: number): num
   return Math.min(1, receivedBytes / totalBytes);
 }
 
-/** What `installed.json` holds; written LAST, so its presence means every file is in place. */
 export type InstalledRecord = {
   id: string;
   revision: string;
@@ -111,11 +98,6 @@ export function buildInstalledRecord(
   };
 }
 
-/**
- * A file path from `installed.json` is joined onto the model folder (services/localModels/
- * modelFolders.ts), so anything that could leave that folder or name another location is refused:
- * an absolute path, a backslash, a URL scheme, or a `..` segment.
- */
 export function isSafeInstallPath(path: string): boolean {
   if (!path || path.startsWith('/') || path.includes('\\') || path.includes('://')) {
     return false;
@@ -124,7 +106,6 @@ export function isSafeInstallPath(path: string): boolean {
   return !path.split('/').includes('..');
 }
 
-/** Tolerant parse: anything that is not a record of ours reads as "not installed". */
 export function parseInstalledRecord(text: string | null | undefined): InstalledRecord | null {
   if (!text) {
     return null;
@@ -158,11 +139,6 @@ export function parseInstalledRecord(text: string | null | undefined): Installed
   }
 }
 
-/**
- * Is this record a complete, current install of `manifest`? Same id and pinned revision, and every
- * non-optional file present with the manifest's size and hash. A newer manifest revision makes an
- * older install "stale" (`isUpdateAvailable`), not "ready".
- */
 export function isCurrentInstall(
   record: InstalledRecord | null,
   manifest: LocalModelManifest
@@ -188,7 +164,6 @@ export function installHasProjector(record: InstalledRecord | null): boolean {
   return !!record && record.files.some((file) => file.role === 'projector');
 }
 
-/** An install of the same model at an older revision: usable until the new one is installed. */
 export function isUpdateAvailable(
   record: InstalledRecord | null,
   manifest: LocalModelManifest
@@ -202,12 +177,10 @@ export function isUpdateAvailable(
   );
 }
 
-/** Folder names `<id>@<revision>` inside the models folder. */
 export function installFolderName(manifest: Pick<LocalModelManifest, 'id' | 'revision'>): string {
   return `${manifest.id}@${manifest.revision}`;
 }
 
-/** Install folders to delete: everything but the current one, once it is complete. */
 export function staleInstallFolders(
   folders: readonly string[],
   manifest: LocalModelManifest,
@@ -222,14 +195,9 @@ export function staleInstallFolders(
   return folders.filter((name) => name !== keep);
 }
 
-/** Messages of a transport that really is offline or flaky. */
 export const NETWORK_MESSAGE =
   /network|timed out|timeout|offline|connection|unable to resolve|unknownhost|socket|ssl|internet/i;
 
-/**
- * A failure from the transport, mapped to a reason the UI can say in words. `status` is the HTTP
- * status when there was one; `message` the thrown error's text.
- */
 export function classifyDownloadFailure(
   status: number | null | undefined,
   message: string | null | undefined
@@ -263,11 +231,9 @@ export function classifyDownloadFailure(
     return 'network';
   }
 
-  // Not something we can name: say "interrupted, try again" rather than blaming the connection.
   return 'interrupted';
 }
 
-/** Does the app's language appear in the model's trained languages? `pt-BR` matches `pt`. */
 export function modelSupportsLanguage(
   manifest: Pick<LocalModelManifest, 'languages'>,
   appLanguage: string | null | undefined

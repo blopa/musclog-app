@@ -35,7 +35,6 @@ export function useExerciseGoalProgress(goal: ExerciseGoal): UseExerciseGoalProg
   );
   const [isLoading, setIsLoading] = useState(true);
 
-  // Sync local baseline state when the goal instance changes (e.g. modal opens)
   useEffect(() => {
     const syncBaseline = () => {
       setCurrentBaseline1rm(goal.baseline1rm ?? null);
@@ -70,7 +69,6 @@ export function useExerciseGoalProgress(goal: ExerciseGoal): UseExerciseGoalProg
     }
   }, [goal]);
 
-  // Initial load
   useEffect(() => {
     const run = () => {
       void loadData();
@@ -79,7 +77,6 @@ export function useExerciseGoalProgress(goal: ExerciseGoal): UseExerciseGoalProg
     run();
   }, [loadData]);
 
-  // Reactive subscription: re-run whenever relevant tables change
   useEffect(() => {
     let debounceTimer: ReturnType<typeof setTimeout> | null = null;
     let subscription: any = null;

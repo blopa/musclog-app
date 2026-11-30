@@ -1,23 +1,15 @@
 import fs from 'fs';
 import path from 'path';
 
-/**
- * Locales for the layout audit. Translated text is the most common reason a layout that fits in
- * English breaks (Russian and Dutch run long), so a default run covers every bundled locale, not
- * just English. `pseudo` is an extra: English stretched by `applyPseudoLocale`.
- */
-
 const LOCALES_DIR = path.resolve(process.cwd(), 'lang', 'locales');
 const SOURCE_LOCALE_DIRECTORY = 'en-us';
 const MIN_SIGNATURE_LENGTH = 8;
 
-/** `ru-ru` → `ru-RU`, the tag Playwright and the app's language setting use. */
 export function localeTag(directory: string): string {
   const [language, region] = directory.split('-');
   return region ? `${language}-${region.toUpperCase()}` : language;
 }
 
-/** `ru-RU` → `ru-ru`, the folder under `lang/locales`. */
 export function localeDirectory(locale: string): string {
   return locale.toLowerCase();
 }
@@ -38,10 +30,6 @@ export function bundledLocales(localesDir = LOCALES_DIR): string[] {
     .sort(englishFirst);
 }
 
-/**
- * `MUSCLOG_LAYOUT_LOCALES`: a comma list of locale tags. `all` (the default) means every bundled
- * locale; `pseudo` adds the stretched-English pass. Duplicates are dropped, order is kept.
- */
 export function resolveLocales(value: string | undefined, localesDir = LOCALES_DIR): string[] {
   const requested = (value ?? 'all')
     .split(',')
@@ -73,11 +61,6 @@ function localeStrings(directory: string, localesDir: string): string[] {
     );
 }
 
-/**
- * Strings that appear in this locale's copy but not in English: if one is on screen, the app is
- * rendering in this locale. Interpolated and multi-line strings are left out, since the page
- * shows them with values filled in. English has none, so it always passes.
- */
 export function localeSignatures(locale: string, localesDir = LOCALES_DIR): string[] {
   const directory = localeDirectory(locale);
   if (directory === SOURCE_LOCALE_DIRECTORY || !fs.existsSync(path.join(localesDir, directory))) {

@@ -29,7 +29,6 @@ import type { BodyMetricsHistoryFilters } from './BodyMetricsHistoryFilterMenu';
 import { BodyMetricsHistoryFilterMenu, DEFAULT_FILTERS } from './BodyMetricsHistoryFilterMenu';
 import { FullScreenModal } from './FullScreenModal';
 
-// UI-facing metric keys
 type UiMetricType = 'weight' | 'bodyFat' | 'bmi' | 'ffmi';
 type TimePeriod = '30D' | '3M' | '6M' | '1Y';
 
@@ -54,7 +53,6 @@ type MetricData = {
   label: string;
 };
 
-// Helper function to format relative date
 function formatRelativeDate(timestamp: number, t: TFunction, locale: Locale): string {
   const date = new Date(timestamp);
   const timeStr = format(date, 'hh:mm a', { locale });
@@ -117,7 +115,6 @@ export default function BodyMetricsHistoryModal({
     { label: t('bodyMetrics.metrics.ffmi'), value: 'ffmi' },
   ];
 
-  // BMI and FFMI are derived from weight history + latest height (+ body fat for FFMI)
   const [latestHeightCm, setLatestHeightCm] = useState<number | null>(null);
   const [latestBodyFatPct, setLatestBodyFatPct] = useState<number | null>(null);
 
@@ -149,8 +146,6 @@ export default function BodyMetricsHistoryModal({
     }
   }, [selectedMetric]);
 
-  // Map UI metric keys to the DB type to fetch.
-  // BMI and FFMI are computed from weight entries using the latest height (and body fat for FFMI).
   const mapUiMetricToAppMetric = (m: UiMetricType): AppMetricType => {
     switch (m) {
       case 'weight':
@@ -163,7 +158,6 @@ export default function BodyMetricsHistoryModal({
     }
   };
 
-  // Calculate date range based on selected period
   const dateRange = useMemo(() => {
     const today = new Date();
     const endDate = today.getTime();
@@ -181,7 +175,6 @@ export default function BodyMetricsHistoryModal({
     return { startDate, endDate };
   }, [selectedPeriod]);
 
-  // Use hook for paginated history (for list display)
   const {
     metrics: paginatedMetrics,
     isLoading,
@@ -198,17 +191,15 @@ export default function BodyMetricsHistoryModal({
     visible,
   });
 
-  // Use hook for all metrics (for chart display)
   const { metrics: allMetricsForChart } = useUserMetrics({
     mode: 'history',
     metricType: mapUiMetricToAppMetric(selectedMetric),
     dateRange,
     getAll: true,
-    enableReactivity: false, // Chart doesn't need reactivity
+    enableReactivity: false,
     visible,
   });
 
-  // Helper to get unit for metric type (uses settings for weight)
   const getMetricUnit = useCallback(
     (type: UiMetricType): string => {
       switch (type) {
@@ -226,7 +217,6 @@ export default function BodyMetricsHistoryModal({
     [units]
   );
 
-  // Helper to get label for metric type
   const getMetricLabel = useCallback(
     (type: UiMetricType): string => {
       return t(`bodyMetrics.metrics.${type}`);
@@ -234,8 +224,6 @@ export default function BodyMetricsHistoryModal({
     [t]
   );
 
-  // Helper to get display value. Returns null when a derived metric cannot be computed
-  // (BMI: no height data; FFMI: no height or no body fat data).
   const getDisplayValue = useCallback(
     (value: number, storedUnit?: string | null): number | null => {
       if (selectedMetric === 'weight') {
@@ -254,7 +242,6 @@ export default function BodyMetricsHistoryModal({
           return weightKg / (heightM * heightM);
         }
 
-        // FFMI requires body fat — can't compute without it
         if (latestBodyFatPct === null) {
           return null;
         }
@@ -268,7 +255,6 @@ export default function BodyMetricsHistoryModal({
     [selectedMetric, units, latestHeightCm, latestBodyFatPct]
   );
 
-  // Helper to process metrics into history entries
   const processMetricsToEntries = useCallback(
     (metrics: UserMetricWithDecrypted[], unit: string): HistoryEntry[] => {
       const entries: HistoryEntry[] = [];
@@ -343,7 +329,6 @@ export default function BodyMetricsHistoryModal({
     ]
   );
 
-  // Process paginated metrics into history entries
   const historyEntries = useMemo(() => {
     if (!paginatedMetrics || paginatedMetrics.length === 0) {
       return [];
@@ -352,7 +337,6 @@ export default function BodyMetricsHistoryModal({
     const unit = getMetricUnit(selectedMetric);
     const entries = processMetricsToEntries(paginatedMetrics, unit);
 
-    // Apply trend filter
     const trendFiltered =
       activeFilters.trend === 'all'
         ? entries
@@ -365,11 +349,9 @@ export default function BodyMetricsHistoryModal({
               return e.changeType === 'down';
             }
 
-            // noChange
             return e.changeType === null;
           });
 
-    // Apply sort order
     if (activeFilters.sortOrder === 'oldestFirst') {
       return [...trendFiltered].reverse();
     }
@@ -377,7 +359,6 @@ export default function BodyMetricsHistoryModal({
     return trendFiltered;
   }, [paginatedMetrics, selectedMetric, getMetricUnit, processMetricsToEntries, activeFilters]);
 
-  // Get current metric data from latest entry (weight in display unit)
   const currentMetric = useMemo<MetricData | null>(() => {
     if (!paginatedMetrics || paginatedMetrics.length === 0) {
       return null;
@@ -411,7 +392,6 @@ export default function BodyMetricsHistoryModal({
     formatInteger,
   ]);
 
-  // Generate chart data from all metrics
   const chartData = useMemo(() => {
     if (!allMetricsForChart || allMetricsForChart.length === 0) {
       return [];
@@ -429,15 +409,12 @@ export default function BodyMetricsHistoryModal({
     return sortedMetrics.map((metric, index) => {
       const normalizedY =
         ((metric.decrypted.value - minValue + padding) / (range + padding * 2)) * 150;
-      // X-axis: distribute evenly across 400 width
-      // Handle single data point case
       const normalizedX =
         sortedMetrics.length === 1 ? 200 : (index / (sortedMetrics.length - 1)) * 400;
       return { x: normalizedX, y: Math.max(0, Math.min(150, normalizedY)) };
     });
   }, [allMetricsForChart]);
 
-  // Y-axis labels (min, mid, max) with display values
   const yAxisLabels = useMemo(() => {
     if (!allMetricsForChart || allMetricsForChart.length === 0) {
       return [];
@@ -480,7 +457,6 @@ export default function BodyMetricsHistoryModal({
     ];
   }, [allMetricsForChart, selectedMetric, getDisplayValue, getMetricUnit, formatDecimal]);
 
-  // X-axis labels from actual date range
   const xAxisLabels = useMemo(() => {
     if (!allMetricsForChart || allMetricsForChart.length === 0) {
       return [];
@@ -546,7 +522,6 @@ export default function BodyMetricsHistoryModal({
         ListEmptyComponent={
           isLoading ? (
             <View className="mb-3 px-4">
-              {/* Skeleton loaders for history entries */}
               {[1, 2, 3, 4, 5].map((i) => (
                 <View key={i} className="mb-3">
                   <GenericCard variant="flat">
@@ -585,7 +560,6 @@ export default function BodyMetricsHistoryModal({
         }
         ListHeaderComponent={
           <View className="mt-2 px-4">
-            {/* Metric Selector */}
             <View className="mb-6">
               <SegmentedControl
                 options={metricOptions}
@@ -595,7 +569,6 @@ export default function BodyMetricsHistoryModal({
               />
             </View>
 
-            {/* Current Metric Card */}
             <View className="mb-6">
               {isLoading ? (
                 <GenericCard variant="flat">
@@ -629,7 +602,6 @@ export default function BodyMetricsHistoryModal({
                         />
                       </View>
                     </View>
-                    {/* Chart skeleton */}
                     <SkeletonLoader
                       width="100%"
                       height={theme.size['40']}
@@ -640,8 +612,6 @@ export default function BodyMetricsHistoryModal({
               ) : currentMetric ? (
                 <GenericCard variant="flat">
                   <View className="p-5">
-                    {/* The title and the range picker share the row while both fit; otherwise the
-                        picker drops under the figure instead of running off the card's edge. */}
                     <View className="mb-6 flex-row flex-wrap items-center justify-between gap-3">
                       <View className="min-w-0 shrink">
                         <Text className="mb-1 text-xs font-medium text-text-secondary">
@@ -743,7 +713,6 @@ export default function BodyMetricsHistoryModal({
                       </View>
                     </View>
 
-                    {/* Chart */}
                     <LineChart
                       data={chartData}
                       xAxisLabels={xAxisLabels}
@@ -764,7 +733,6 @@ export default function BodyMetricsHistoryModal({
               )}
             </View>
 
-            {/* History Section */}
             <View className="mb-6">
               <View className="mb-4 flex-row items-center justify-between px-1">
                 <Text className="text-lg font-semibold text-text-primary">

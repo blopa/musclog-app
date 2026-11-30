@@ -37,10 +37,6 @@ const HOSTED: CoachAIConfig = {
 
 type Reply = { status: number; body: unknown; headers?: Record<string, string> };
 
-/**
- * Runs one logical request through the real OpenAI client against a scripted Worker that always
- * answers `reply`, and reports the thrown error and how many HTTP attempts it took.
- */
 async function failWith(reply: Reply, config: CoachAIConfig = HOSTED) {
   const calls = { count: 0 };
   const fetchMock = jest.fn(async () => {
@@ -395,7 +391,6 @@ describe('hosted errors', () => {
 
       reportAiError(new HostedAiError('unavailable'), 'coachAI.test');
       reportAiError(new HostedAiError('alreadyProcessed'), 'coachAI.test');
-      // The app and the Worker disagree on the consent version: a bug, never the person's state.
       reportAiError(new HostedAiError('consentRequired'), 'coachAI.test');
 
       expect(handle.mock.calls[0][2]).toEqual({ sendToSentry: true });

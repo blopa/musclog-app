@@ -10,11 +10,6 @@ import {
 
 type HostedPhotoConfig = { limits: ImageLimits; visionEnabled: boolean | null };
 
-/**
- * The limits for this photo: the person's tier, held to the Worker's photo limits (cached by
- * `fetchPremiumConfig`), which also keep the request under its body cap. Defaults when the config
- * cannot be read.
- */
 async function loadPhotoConfig(count: number): Promise<HostedPhotoConfig> {
   const tier = await loadAiImageTier();
 
@@ -33,9 +28,7 @@ async function loadPhotoConfig(count: number): Promise<HostedPhotoConfig> {
         visionEnabled: result.value.visionEnabled,
       };
     }
-  } catch {
-    // Fall through to the defaults: a config problem must never block a meal photo.
-  }
+  } catch {}
 
   return {
     limits: limitsForTier(tier, effectiveImageLimits(DEFAULT_HOSTED_IMAGE, { count })),
@@ -43,11 +36,6 @@ async function loadPhotoConfig(count: number): Promise<HostedPhotoConfig> {
   };
 }
 
-/**
- * Prepares a photo for Musclog Iron: the tier the person picked, held to the Worker's limits so the
- * request fits its body cap. Throws a hosted `unavailable` error when the Worker has switched
- * photos off. A resize problem never blocks a photo (see `resizeForAi`).
- */
 export async function prepareHostedImage(
   base64: string,
   mimeType: string,
@@ -55,7 +43,6 @@ export async function prepareHostedImage(
 ): Promise<PreparedImage> {
   const { limits, visionEnabled } = await loadPhotoConfig(count);
 
-  // The Worker says photos are off right now: say so instead of sending a request it will refuse.
   if (visionEnabled === false) {
     throw new HostedAiError('unavailable');
   }
@@ -63,7 +50,6 @@ export async function prepareHostedImage(
   return resizeForAi(base64, mimeType, limits);
 }
 
-/** How many photos one hosted request may carry; 1 when the config cannot be read or photos are off. Never throws. */
 export async function loadHostedMaxImages(): Promise<number> {
   try {
     const result = await fetchPremiumConfig();
@@ -71,9 +57,7 @@ export async function loadHostedMaxImages(): Promise<number> {
     if (result.ok && result.value.visionEnabled) {
       return result.value.image?.maxImages ?? DEFAULT_HOSTED_MAX_IMAGES;
     }
-  } catch {
-    // Fall through: a config problem means one photo.
-  }
+  } catch {}
 
   return DEFAULT_HOSTED_MAX_IMAGES;
 }

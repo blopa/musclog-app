@@ -8,19 +8,6 @@ export interface WeightPoint {
 export const TREND_WEIGHT_ALPHA = 0.1;
 export const TREND_WEIGHT_WARMUP_DAYS = 28;
 
-/**
- * Collapses every reading that shares a day key into one point at that day's mean, ascending.
- *
- * Someone who weighs in morning and evening has two readings for one day, and every consumer of a
- * daily series — the trend filter, the chart's scatter dots, the weekly check-in — needs them to
- * be one. This was implemented separately in each of those places (and a fourth time, as
- * last-wins rather than mean, in the empirical-TDEE window), so "what is my weight on day X" had
- * more than one answer depending on which screen asked.
- *
- * `skipNonPositive` drops zero/negative and non-finite readings, which only the trend filter wants:
- * a 0 kg reading is corrupt data that would drag the whole exponential filter down for weeks,
- * whereas a chart series has already been validated upstream and should plot what it was given.
- */
 export function averagePointsByDay(
   points: WeightPoint[],
   options: { skipNonPositive?: boolean } = {}

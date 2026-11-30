@@ -14,8 +14,6 @@ import {
 
 import { ACCENT_RED } from './chartChannels';
 
-// ── Drop zone component ─────────────────────────────────────────────────────
-
 function dropZoneBorderColor({
   hasError,
   isLoaded,

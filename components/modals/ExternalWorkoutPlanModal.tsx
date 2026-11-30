@@ -28,7 +28,6 @@ import { handleError } from '@/utils/handleError';
 
 import { FullScreenModal } from './FullScreenModal';
 
-/** What the person is told for each way an imported file can be unusable. */
 const IMPORT_ERROR_KEYS: Record<PlanParseError, string> = {
   empty: EMPTY_IMPORT_ERROR_KEY,
   tooLarge: 'workouts.externalPlan.errors.tooLarge',
@@ -59,23 +58,12 @@ const HANDOFF_COPY: ExternalHandoffCopy = {
 type ExternalWorkoutPlanModalProps = {
   visible: boolean;
   onClose: () => void;
-  /** Called once the plan exists, so the screen behind can refresh. */
   onCreated?: () => void;
-  /**
-   * The text of a tapped open link (`/open#workout=…`). Read once per `key`: success opens the
-   * review directly, failure explains why on the first step.
-   */
   incoming?: IncomingOpenLink | null;
 };
 
 type Review = { resolved: ResolvedPlan; skippedExercises: number };
 
-/**
- * Builds a workout plan with ChatGPT or Claude outside the app: the instructions (rules, schema and
- * every exercise slug) are copied, the assistant interviews the person and writes a JSON file, and
- * the file comes back here by import or paste. Nothing is saved until the person has reviewed what
- * was understood, and only exercises that exist in the catalogue are ever created.
- */
 export function ExternalWorkoutPlanModal({
   visible,
   onClose,
@@ -97,7 +85,6 @@ export function ExternalWorkoutPlanModal({
     [catalogue]
   );
 
-  /** Validates imported text; on success the review opens. Returns the problem to show, if any. */
   const accept = (text: string): string | null => {
     const result = parseWorkoutPlanText(text);
     if (!result.ok) {
@@ -120,8 +107,6 @@ export function ExternalWorkoutPlanModal({
   };
 
   const handoff = useExternalAssistantImport({
-    // The prompt carries the whole exercise list, so a prefilled link is rarely short enough; the
-    // clipboard copy is what always works.
     buildInstructions: () =>
       buildWorkoutPlanInstructions({
         language: locale,
@@ -174,7 +159,6 @@ export function ExternalWorkoutPlanModal({
   };
 
   const weekdayLabels = (days: number[]) => {
-    // 2024-01-01 is a Monday, so day index N is the Nth day after it.
     const formatter = new Intl.DateTimeFormat(locale, { weekday: 'short' });
     return days.map((day) => formatter.format(new Date(2024, 0, 1 + day))).join(', ');
   };

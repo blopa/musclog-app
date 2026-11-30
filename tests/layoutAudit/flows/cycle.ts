@@ -9,12 +9,6 @@ import {
 } from '@/tests/layoutAudit/flowKit';
 import { CYCLE_REMINDER_KINDS } from '@/utils/cycle/cycleReminders';
 
-/**
- * The cycle screen with records behind it (the demo's four periods plus the audit seed's day logs
- * and context): a logged day's sheet opened from the calendar, each sheet the screen
- * opens, the three history tabs besides the calendar with a period opened for editing, and the
- * explainer a tapped reminder opens.
- */
 export const cycleFlow: FlowRunner = async (ctx) => {
   const { page } = ctx;
   const cy = (...keys: string[]) => ctx.copy('cycle', ['cycle', ...keys]);
@@ -39,8 +33,6 @@ export const cycleFlow: FlowRunner = async (ctx) => {
   await page.goto(`${APP_URL}/cycle`, { timeout: 60000 });
   await ctx.settle();
 
-  // A calendar day whose label says something was logged (the seed logs two days this month);
-  // tapping it opens that day's log.
   const logged = new RegExp(`, ${escapeRegExp(cy('calendar', 'a11y', 'observation'))}`);
   if (await open('cycle (day log)', logged, 'overlay')) {
     await closeOverlay(ctx);
@@ -81,7 +73,6 @@ export const cycleFlow: FlowRunner = async (ctx) => {
   await ctx.overlay('cycle (reminder explainer)');
 };
 
-/** The history section's tabs are plain text controls under the calendar. */
 async function historyTab(ctx: FlowContext, label: string, step: string): Promise<void> {
   await clickTopmost(ctx.page.getByText(label, { exact: true }));
   await ctx.settle(1000);

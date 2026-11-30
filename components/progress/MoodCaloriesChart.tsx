@@ -63,7 +63,6 @@ export function MoodCaloriesChart({ allData }: MoodCaloriesChartProps) {
     );
   }
 
-  // The data stays in kcal; the chart draws the person's unit.
   const maxCal = Math.max(...data.map((d) => toDisplay(d.calories)), 1);
 
   const xAxisLabels = getXAxisLabels(

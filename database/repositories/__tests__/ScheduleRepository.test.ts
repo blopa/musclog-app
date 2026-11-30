@@ -45,8 +45,6 @@ describe('ScheduleRepository.getForDay', () => {
     expect(result).toBe(builtQuery);
   });
 
-  // The weekday is the caller's raw string, so a typo/casing mismatch must narrow the
-  // result rather than silently widening it — assert it is passed through verbatim.
   it('passes the weekday through verbatim without normalizing it', () => {
     const { query } = stubSchedulesCollection();
 

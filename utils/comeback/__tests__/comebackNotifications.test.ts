@@ -14,7 +14,6 @@ const prefs = (patch: Partial<NotificationPreferences> = {}): NotificationPrefer
 });
 
 const DAY = 24 * 60 * 60 * 1000;
-// Wednesday 14 Oct 2026, 10:00 local.
 const NOW = new Date(2026, 9, 14, 10, 0, 0).getTime();
 const context = (patch: Partial<Parameters<typeof shouldBackOffReminders>[0]> = {}) => ({
   lastActivityAt: NOW - 3 * DAY,
