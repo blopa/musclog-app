@@ -1,15 +1,17 @@
 import { TFunction } from 'i18next';
-import { Clock, LucideScale, Utensils } from 'lucide-react-native';
+import { Clock, LucideScale, Pencil, Utensils } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { FoodNutritionSectionCard } from '@/components/cards/FoodNutritionSectionCard';
 import { GenericCard } from '@/components/cards/GenericCard';
+import { Button } from '@/components/theme/Button';
 import type { MealType } from '@/database/models';
 import Food, { type MicrosData } from '@/database/models/Food';
 import NutritionLog from '@/database/models/NutritionLog';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import i18n from '@/lang/lang';
 import {
@@ -23,6 +25,7 @@ import { formatDisplayGrams } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
 import { getMassUnitLabel } from '@/utils/unitConversion';
 
+import { FoodMealTrackingDetailsModal } from './FoodMealTrackingDetailsModal';
 import { FullScreenModal } from './FullScreenModal';
 
 type LogEntry = {
@@ -44,6 +47,7 @@ type LogEntry = {
 type FoodMealDetailsModalProps = {
   visible: boolean;
   onClose: () => void;
+  onSaved: () => void;
   entry: LogEntry | null;
 };
 
@@ -85,10 +89,16 @@ function formatLogDateTime(
   return `${formatUtcNormalizedDayIntl(logDayKey, localeTag)}, ${timeStr}`;
 }
 
-export function FoodMealDetailsModal({ visible, onClose, entry }: FoodMealDetailsModalProps) {
+export function FoodMealDetailsModal({
+  visible,
+  onClose,
+  onSaved,
+  entry,
+}: FoodMealDetailsModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const { units, intuitiveEatingMode } = useSettings();
+  const { units, intuitiveEatingMode, isAiConfigured } = useSettings();
+  const [isEditing, setIsEditing] = useSubModalVisibility(visible);
   const [resolvedMicros, setResolvedMicros] = useState<{
     logId: string;
     micros: MicrosData;
@@ -152,18 +162,30 @@ export function FoodMealDetailsModal({ visible, onClose, entry }: FoodMealDetail
   const ecoScore = log.loggedEcoscore || food?.ecoscore;
   const novaGroup = log.loggedNovaGroup ?? food?.novaGroup;
 
+  const handleSaved = () => {
+    onSaved();
+    onClose();
+  };
+
   return (
     <FullScreenModal
       visible={visible}
       onClose={onClose}
       title={t('food.logDetails.title')}
-      scrollable={false}
+      footer={
+        <View className="pb-6">
+          <Button
+            label={t('food.actions.edit')}
+            icon={Pencil}
+            variant="accent"
+            size="sm"
+            width="full"
+            onPress={() => setIsEditing(true)}
+          />
+        </View>
+      }
     >
-      <ScrollView
-        className="flex-1"
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ padding: theme.spacing.padding.base, paddingBottom: 40 }}
-      >
+      <View style={{ padding: theme.spacing.padding.base }}>
         <GenericCard variant="raised">
           <View className="p-5">
             <Text className="mb-5 text-xl font-semibold text-text-primary">{displayName}</Text>
@@ -228,7 +250,18 @@ export function FoodMealDetailsModal({ visible, onClose, entry }: FoodMealDetail
           }}
           protein={nutrients.protein}
         />
-      </ScrollView>
+      </View>
+
+      {isEditing ? (
+        <FoodMealTrackingDetailsModal
+          visible
+          food={food}
+          foodLog={log}
+          onClose={() => setIsEditing(false)}
+          onFoodTracked={handleSaved}
+          isAiEnabled={isAiConfigured}
+        />
+      ) : null}
     </FullScreenModal>
   );
 }

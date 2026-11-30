@@ -160,7 +160,11 @@ export default function HomeScreen() {
     };
   }, [openCamera]);
 
-  const { recentNutritionLogs, isLoading: isLoadingRecentFoods } = useNutritionLogs({
+  const {
+    recentNutritionLogs,
+    isLoading: isLoadingRecentFoods,
+    refresh: refreshRecentNutritionLogs,
+  } = useNutritionLogs({
     mode: 'recent-logs',
     date: today,
   });
@@ -758,6 +762,10 @@ export default function HomeScreen() {
       <FoodMealDetailsModal
         visible={selectedLogEntry !== null}
         onClose={() => setSelectedLogEntry(null)}
+        onSaved={() => {
+          void refreshRecentNutritionLogs();
+          void dailySummary.refresh();
+        }}
         entry={selectedLogEntry}
       />
     </MasterLayout>

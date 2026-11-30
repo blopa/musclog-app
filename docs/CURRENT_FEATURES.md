@@ -89,6 +89,7 @@ The source of truth for user-facing features that ship today, grouped by area.
 - Save meal templates for quick reuse
 - Meal suggestions surface your non-favourite saved meals ordered by how often you have logged them in the last 60 days, newest-first for meals you have not logged yet
 - Scale meal portions up or down while maintaining macro ratios
+- Change a tracked quantity from its details screen (food diary and Home): a tracked food has an Edit button; a tracked meal has a button that adjusts its total serving size, and tapping one of its foods changes just that one. Saving returns to where you were
 - Log meals retroactively for past dates
 - Move, copy, combine, or group meal entries
 - Bulk-edit the diary: long-press any food or meal card to start a selection, tap more cards to add or remove them, then copy or move them to another day (a selection spanning several meals can keep each item in its own meal), change their combined portion, combine them into one named meal, save them as a reusable meal, save them for later, or delete them. Android back, changing day or leaving the screen ends the selection
