@@ -310,9 +310,11 @@ export default function SmartCameraModal({
     }
   }, [visible, isSearchingBarcodeRef]);
 
+  const isScanningForBarcode = isBarcodeScanning && isCameraActive && permissionGranted === true;
+
   useKeepScreenAwake(
-    'smart-camera-processing',
-    visible && (ai.processing || barcode.isSearchingBarcode)
+    'smart-camera',
+    visible && (ai.processing || barcode.isSearchingBarcode || isScanningForBarcode)
   );
 
   const { takePhoto, clearError, note } = meal;
