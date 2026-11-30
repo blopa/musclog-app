@@ -354,7 +354,6 @@
 {"tool":"log_measurement","batch":2,"text":"Chest is 39.5 inches"}
 {"tool":"log_measurement","batch":2,"text":"Hips are 39 inches"}
 {"tool":"log_measurement","batch":2,"text":"My arms are 14.5 inches"}
-{"tool":"log_measurement","batch":2,"text":"Thighs are 23 inches"}
 {"tool":"log_measurement","batch":2,"text":"Calves are 15.5 inches"}
 {"tool":"log_measurement","batch":2,"text":"My neck is 15.5 inches"}
 {"tool":"log_measurement","batch":2,"text":"Shoulders are 46 inches"}
@@ -387,7 +386,6 @@
 {"tool":"log_measurement","batch":2,"text":"My hips are 40 inches"}
 {"tool":"log_measurement","batch":2,"text":"Arms are 15 inches"}
 {"tool":"log_measurement","batch":2,"text":"Thighs are 24.2 inches"}
-{"tool":"log_measurement","batch":2,"text":"Calves are 16 inches"}
 {"tool":"log_measurement","batch":2,"text":"My neck is 16 inches"}
 {"tool":"log_measurement","batch":2,"text":"Shoulders are 47 inches"}
 {"tool":"log_measurement","batch":3,"text":"Log my left bicep flexed at 38 cm"}
@@ -1378,7 +1376,6 @@
 {"tool":"log_measurement","batch":7,"text":"stomach 75"}
 {"tool":"log_measurement","batch":7,"text":"left calf 37.5 cm"}
 {"tool":"log_measurement","batch":7,"text":"guns 14.2 inches"}
-{"tool":"log_measurement","batch":7,"text":"right thigh 24.5 inches"}
 {"tool":"log_measurement","batch":7,"text":"gut 93"}
 {"tool":"log_measurement","batch":7,"text":"left bicep 38.5 cm"}
 {"tool":"log_measurement","batch":7,"text":"butt 39.8 inches"}
@@ -2082,3 +2079,5 @@
 {"tool":"log_measurement","batch":10,"text":"I took a reading on my left bicep so save my left bicep at 38.5 cm"}
 {"tool":"log_measurement","batch":10,"text":"I checked my butt in inches today so put down my butt as 39.8 inches"}
 {"tool":"log_measurement","batch":10,"text":"I took a reading on my right leg so add my right leg at 59 centimeters"}
+{"tool":"log_measurement","batch":1,"text":"Record my waist measurement as thirty-two inches."}
+{"tool":"log_measurement","batch":1,"text":"Log my hip measurement as thirty-eight inches."}
