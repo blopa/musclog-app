@@ -1,8 +1,9 @@
 import { format, isSameMinute } from 'date-fns';
-import { Clock, Edit, SquarePen } from 'lucide-react-native';
+import { Clock, Edit } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
+import { PickerFieldSurface } from '@/components/modals/PickerFieldSurface';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -64,21 +65,6 @@ export function TimePickerInput({
   }
 
   const showUnsetPlaceholder = Boolean(unset && unsetPlaceholder);
-  const showClearCta = Boolean(showClearButton && !unset && onClear);
-  const pressableSurfaceClasses = embedded
-    ? 'rounded-control bg-transparent'
-    : `rounded-control border border-ink/10 bg-bg-card`;
-
-  const rowClasses = embedded
-    ? 'min-w-0 w-full flex-row items-center overflow-hidden p-0'
-    : `w-full flex-row items-center ${isCompact ? 'p-3' : 'p-4'}`;
-
-  const TrailingIcon = (
-    <Edit
-      size={isCompact ? theme.iconSize.xs : theme.iconSize.sm}
-      color={theme.colors.text.secondary}
-    />
-  );
 
   return (
     <View className={className}>
@@ -87,66 +73,54 @@ export function TimePickerInput({
           {label ?? t('food.foodDetails.time')}
         </Text>
       ) : null}
-      <View className={`${pressableSurfaceClasses} flex-row items-center`}>
-        <View className={rowClasses}>
-          <Pressable
-            accessibilityRole="button"
-            className="min-w-0 flex-1"
-            onPress={onPress}
-            disabled={disabled}
+      <PickerFieldSurface
+        onPress={onPress}
+        disabled={disabled}
+        embedded={embedded}
+        isCompact={isCompact}
+        clear={
+          showClearButton && !unset && onClear
+            ? {
+                label: clearLabel ?? t('timePicker.clearTime'),
+                accessibilityLabel: t('timePicker.clearTime'),
+                onPress: onClear,
+              }
+            : undefined
+        }
+      >
+        <View className={`min-w-0 flex-1 flex-row items-center ${isCompact ? 'gap-2' : 'gap-3'}`}>
+          <View
+            className={`items-center justify-center rounded-full ${isCompact ? 'h-8 w-8' : 'h-10 w-10'}`}
+            style={{
+              backgroundColor: theme.colors.status.indigo20,
+            }}
           >
-            <View className={`min-w-0 flex-row items-center ${isCompact ? 'gap-2' : 'gap-3'}`}>
-              <View
-                className={`items-center justify-center rounded-full ${isCompact ? 'h-8 w-8' : 'h-10 w-10'}`}
-                style={{
-                  backgroundColor: theme.colors.status.indigo20,
-                }}
-              >
-                <Clock
-                  size={isCompact ? theme.iconSize.sm : theme.iconSize.md}
-                  color={theme.colors.accent.primary}
-                />
-              </View>
-              <View className="min-w-0 flex-1">
-                {showUnsetPlaceholder ? (
-                  <Text className="font-medium text-text-tertiary">{unsetPlaceholder}</Text>
-                ) : (
-                  <>
-                    <Text className="font-medium text-text-primary">
-                      {matchesNow
-                        ? t('timePicker.now')
-                        : format(selectedTime, 'p', { locale: dateFnsLocale })}
-                    </Text>
-                    <Text className="text-xs text-text-secondary">
-                      {timezoneLabel ??
-                        (matchesNow
-                          ? format(selectedTime, 'p', { locale: dateFnsLocale })
-                          : format(selectedTime, 'zzzz', { locale: dateFnsLocale }))}
-                    </Text>
-                  </>
-                )}
-              </View>
-            </View>
-          </Pressable>
-          {showClearCta ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('timePicker.clearTime')}
-              className="ml-auto shrink-0 flex-row items-center gap-1 pl-2"
-              onPress={onClear}
-              disabled={disabled}
-              hitSlop={8}
-            >
-              <SquarePen size={theme.iconSize.xs} color={theme.colors.accent.primary} />
-              <Text className="text-sm font-medium text-accent-primary">
-                {clearLabel ?? t('timePicker.clearTime')}
-              </Text>
-            </Pressable>
-          ) : TrailingIcon ? (
-            <View className="shrink-0 justify-center pl-2">{TrailingIcon}</View>
-          ) : null}
+            <Clock
+              size={isCompact ? theme.iconSize.sm : theme.iconSize.md}
+              color={theme.colors.accent.primary}
+            />
+          </View>
+          <View className="min-w-0 flex-1">
+            {showUnsetPlaceholder ? (
+              <Text className="font-medium text-text-tertiary">{unsetPlaceholder}</Text>
+            ) : (
+              <>
+                <Text className="font-medium text-text-primary">
+                  {matchesNow
+                    ? t('timePicker.now')
+                    : format(selectedTime, 'p', { locale: dateFnsLocale })}
+                </Text>
+                <Text className="text-xs text-text-secondary">
+                  {timezoneLabel ??
+                    (matchesNow
+                      ? format(selectedTime, 'p', { locale: dateFnsLocale })
+                      : format(selectedTime, 'zzzz', { locale: dateFnsLocale }))}
+                </Text>
+              </>
+            )}
+          </View>
         </View>
-      </View>
+      </PickerFieldSurface>
     </View>
   );
 }

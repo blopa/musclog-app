@@ -1,0 +1,78 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+
+import { DatePickerInput } from '@/components/modals/DatePickerInput';
+import { TimePickerInput } from '@/components/modals/TimePickerInput';
+
+jest.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
+jest.mock('@/hooks/useDateFnsLocale', () => ({ useDateFnsLocale: () => undefined }));
+jest.mock('@/hooks/useTheme', () => ({
+  useTheme: () => ({
+    iconSize: { xs: 16, sm: 20, md: 24 },
+    colors: {
+      accent: { primary: 'green' },
+      text: { secondary: 'gray' },
+      status: { indigo20: 'navy' },
+    },
+  }),
+}));
+jest.mock('lucide-react-native', () => ({
+  Calendar: () => <span data-testid="calendar-icon" />,
+  Clock: () => <span data-testid="clock-icon" />,
+  Edit: () => <span data-testid="edit-icon" />,
+  SquarePen: () => <span data-testid="clear-icon" />,
+}));
+
+const selected = new Date(2020, 0, 15, 14, 10);
+
+describe.each([
+  [
+    'DatePickerInput',
+    'datePicker.clearDate',
+    (onPress: () => void, onClear?: () => void) => (
+      <DatePickerInput
+        selectedDate={selected}
+        onPress={onPress}
+        onClear={onClear}
+        showClearButton={Boolean(onClear)}
+        variant="default"
+      />
+    ),
+  ],
+  [
+    'TimePickerInput',
+    'timePicker.clearTime',
+    (onPress: () => void, onClear?: () => void) => (
+      <TimePickerInput
+        selectedTime={selected}
+        onPress={onPress}
+        onClear={onClear}
+        showClearButton={Boolean(onClear)}
+        variant="default"
+      />
+    ),
+  ],
+])('%s', (_name, clearKey, renderField) => {
+  it('opens the picker from the edit icon', () => {
+    const onPress = jest.fn();
+    render(renderField(onPress));
+
+    fireEvent.click(screen.getByTestId('edit-icon'));
+
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the clear button separate from the picker button', () => {
+    const onPress = jest.fn();
+    const onClear = jest.fn();
+    render(renderField(onPress, onClear));
+
+    const clear = screen.getByRole('button', { name: clearKey });
+    fireEvent.click(clear);
+
+    expect(onClear).toHaveBeenCalledTimes(1);
+    expect(onPress).not.toHaveBeenCalled();
+    expect(clear.parentElement?.closest('button, [role="button"]')).toBeNull();
+  });
+});
