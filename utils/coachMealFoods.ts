@@ -1,9 +1,11 @@
 import { getEnglishFoundationFoodText } from '@/data/foundationFoodCatalogue';
 import type Food from '@/database/models/Food';
+import { FoodAliasService } from '@/database/services/FoodAliasService';
 import { FoodService } from '@/database/services/FoodService';
 import { NutritionService } from '@/database/services/NutritionService';
 
 import { reportAiError, type TrackMealIngredient } from './coachAI';
+import { normalizeFoodName } from './foodName';
 import {
   bestFoodMatches,
   type FoodCandidate,
@@ -79,6 +81,40 @@ async function chooseFoodMatch(
   return best.find((candidate) => candidate.id === lastLoggedId) ?? null;
 }
 
+type NamedIngredient = { name: string; englishName?: string };
+
+async function rememberedFoodIds(
+  ingredients: readonly NamedIngredient[]
+): Promise<(string | undefined)[]> {
+  try {
+    const found = await FoodAliasService.findFoodIds(
+      ingredients.flatMap(({ name, englishName }) => (englishName ? [name, englishName] : [name]))
+    );
+
+    return ingredients.map(
+      ({ name, englishName }) =>
+        found.get(normalizeFoodName(name)) ??
+        (englishName ? found.get(normalizeFoodName(englishName)) : undefined)
+    );
+  } catch (error) {
+    reportAiError(error, 'coachAI.rememberedFoods');
+
+    return ingredients.map(() => undefined);
+  }
+}
+
+export async function withRememberedFoods<T extends NamedIngredient & { foodId?: string }>(
+  ingredients: readonly T[]
+): Promise<T[]> {
+  const remembered = await rememberedFoodIds(ingredients);
+
+  return ingredients.map((ingredient, index) => {
+    const foodId = remembered[index];
+
+    return foodId ? { ...ingredient, foodId } : ingredient;
+  });
+}
+
 export async function matchIngredientsToOwnFoods(
   ingredients: readonly { name: string; grams: number; englishName?: string }[]
 ): Promise<{
@@ -87,21 +123,25 @@ export async function matchIngredientsToOwnFoods(
 }> {
   const stubs: TrackMealIngredient[] = [];
   const unmatched: { name: string; grams: number }[] = [];
+  const remembered = await rememberedFoodIds(ingredients);
 
   try {
-    const entries = ingredients.map((ingredient) => ({
+    const entries = ingredients.map((ingredient, index) => ({
       ingredient,
       lookupName: matchNameOf(ingredient),
+      rememberedId: remembered[index],
     }));
     const candidates = await fetchCandidatesForTerms(
-      entries.flatMap((entry) => searchSpellingsFor(entry.lookupName))
+      entries
+        .filter((entry) => !entry.rememberedId)
+        .flatMap((entry) => searchSpellingsFor(entry.lookupName))
     );
 
-    for (const { ingredient, lookupName } of entries) {
+    for (const { ingredient, lookupName, rememberedId } of entries) {
       const { name, grams } = ingredient;
-      const match = await chooseFoodMatch(lookupName, candidates);
-      if (match) {
-        stubs.push({ name, grams, foodId: match.id, kcal: 0, protein: 0, carbs: 0, fat: 0 });
+      const foodId = rememberedId ?? (await chooseFoodMatch(lookupName, candidates))?.id;
+      if (foodId) {
+        stubs.push({ name, grams, foodId, kcal: 0, protein: 0, carbs: 0, fat: 0 });
       } else {
         unmatched.push({ name, grams });
       }

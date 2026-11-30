@@ -671,6 +671,17 @@ export const schema = appSchema({
     }),
 
     tableSchema({
+      name: 'food_aliases',
+      columns: [
+        { name: 'alias', type: 'string', isIndexed: true },
+        { name: 'food_id', type: 'string', isIndexed: true },
+        { name: 'created_at', type: 'number' },
+        { name: 'updated_at', type: 'number' },
+        { name: 'deleted_at', type: 'number', isOptional: true },
+      ],
+    }),
+
+    tableSchema({
       name: 'gyms',
       columns: [
         { name: 'name', type: 'string' },

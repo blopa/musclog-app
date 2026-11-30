@@ -24,7 +24,7 @@ import {
   type TrackMealIngredient,
   type TrackMealResponse,
 } from './coachAI';
-import { matchIngredientsToOwnFoods } from './coachMealFoods';
+import { matchIngredientsToOwnFoods, withRememberedFoods } from './coachMealFoods';
 import { alignEstimates } from './foodName';
 import { resolveFoundationRefs, resolveFoundationRefsInMeals } from './foundationFoodList';
 import type { MealEstimateProgressListener } from './mealEstimateProgress';
@@ -460,7 +460,7 @@ export async function refineTrackedMeals(
       ingredients: await finalizeMealIngredients(
         config,
         meal.mealName ?? meal.mealType,
-        resolveFoundationRefs(original, foundation),
+        await withRememberedFoods(resolveFoundationRefs(original, foundation)),
         onProgress,
         claimedFoodId
       ),
@@ -476,7 +476,8 @@ async function completeMealIngredients(
   ingredients: readonly RecipeIngredient[],
   onProgress?: MealEstimateProgressListener
 ): Promise<RecheckedIngredients> {
-  const claimedSource = ingredients.filter((ingredient) => ingredient.foodId);
+  const preferred = await withRememberedFoods(ingredients);
+  const claimedSource = preferred.filter((ingredient) => ingredient.foodId);
   const claimedStubs: TrackMealIngredient[] = claimedSource.map((ingredient) => ({
     ...numberless(ingredient),
     foodId: ingredient.foodId,
@@ -485,7 +486,7 @@ async function completeMealIngredients(
   const claimed = normalizedClaimed.filter((ingredient) => ingredient.foodId);
   const unconfirmed = claimedSource.filter((_, index) => !normalizedClaimed[index]?.foodId);
   const byName = await matchIngredientsToOwnFoods([
-    ...ingredients.filter((ingredient) => !ingredient.foodId),
+    ...preferred.filter((ingredient) => !ingredient.foodId),
     ...unconfirmed,
   ]);
   const matched = [...claimed, ...byName.matched];

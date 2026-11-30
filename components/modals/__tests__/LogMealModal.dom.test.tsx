@@ -3,12 +3,17 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { LogMealModal } from '@/components/modals/LogMealModal';
 import { FoodService } from '@/database/services/FoodService';
 import { ingredientFromPickedFood } from '@/services/pickedFoodIngredient';
+import { handleError } from '@/utils/handleError';
 
 const mockGetFoodById = jest.fn();
 jest.mock('@/database/services/FoodService', () => ({
   FoodService: { getFoodById: (...args: unknown[]) => mockGetFoodById(...args) },
 }));
 jest.mock('@/services/pickedFoodIngredient', () => ({ ingredientFromPickedFood: jest.fn() }));
+const mockRemember = jest.fn();
+jest.mock('@/database/services/FoodAliasService', () => ({
+  FoodAliasService: { remember: (...args: unknown[]) => mockRemember(...args) },
+}));
 const mockShowSnackbar = jest.fn();
 jest.mock('@/context/SnackbarContext', () => ({
   useSnackbar: () => ({ showSnackbar: mockShowSnackbar }),
@@ -151,12 +156,13 @@ const milk = { name: 'Milk', kcal: 80, protein: 3, carbs: 5, fat: 3, grams: 100 
 
 function renderModal(
   ingredients: Parameters<typeof LogMealModal>[0]['ingredients'],
-  onLogMeal = jest.fn()
+  onLogMeal = jest.fn(),
+  onClose = jest.fn()
 ) {
   return render(
     <LogMealModal
       visible
-      onClose={jest.fn()}
+      onClose={onClose}
       onLogMeal={onLogMeal}
       meal={meal}
       ingredients={ingredients}
@@ -168,6 +174,8 @@ describe('LogMealModal', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockGetFoodById.mockReset();
+    mockRemember.mockReset();
+    mockRemember.mockResolvedValue(undefined);
     mockGetFoodById.mockImplementation(async (id: string) => {
       if (id === 'f1') {
         return { name: 'Arborio Rice', isAiGenerated: false };
@@ -324,5 +332,112 @@ describe('LogMealModal', () => {
     expect(await screen.findByText('food.estimateReview.savedEstimate')).toBeTruthy();
     const card = screen.getByText('Saved Oats').parentElement;
     expect(card && within(card).getByText('food.estimateReview.savedEstimate')).toBeTruthy();
+  });
+
+  describe('remembering a changed food', () => {
+    const picked = { name: 'Oats', kcal: 200, protein: 9, carbs: 30, fat: 4, grams: 40 };
+
+    const changeOats = async () => {
+      expect(await screen.findByText('Saved Oats')).toBeTruthy();
+      fireEvent.click(screen.getAllByText('food.estimateReview.change')[1]);
+      fireEvent.click(screen.getByText('pick'));
+      await waitFor(() => expect(screen.getByTestId('card-kcal').textContent).toBe('400'));
+    };
+
+    const log = () => fireEvent.click(screen.getByRole('button', { name: 'meals.logMeal' }));
+
+    beforeEach(() => {
+      mockIngredientFromPickedFood.mockResolvedValue({
+        ok: true,
+        ingredient: { ...picked, foodId: 'p1' },
+      });
+    });
+
+    it('saves the picked rows, and only those, after the meal is logged', async () => {
+      let finishLogging: () => void = () => {};
+      const onLogMeal = jest.fn(
+        () =>
+          new Promise<void>((resolve) => {
+            finishLogging = resolve;
+          })
+      );
+      renderModal([rice, oats, milk], onLogMeal);
+      await changeOats();
+
+      log();
+
+      await waitFor(() => expect(onLogMeal).toHaveBeenCalledTimes(1));
+      expect(mockRemember).not.toHaveBeenCalled();
+
+      finishLogging();
+
+      await waitFor(() =>
+        expect(mockRemember).toHaveBeenCalledWith([{ name: 'Oats', foodId: 'p1' }])
+      );
+      expect(mockRemember).toHaveBeenCalledTimes(1);
+    });
+
+    it('saves nothing for a review that is closed without logging', async () => {
+      const view = renderModal([rice, oats, milk]);
+      await changeOats();
+
+      view.unmount();
+
+      expect(mockRemember).not.toHaveBeenCalled();
+    });
+
+    it('never saves an automatic match', async () => {
+      const onClose = jest.fn();
+      renderModal([rice, oats, milk], jest.fn(), onClose);
+
+      log();
+
+      await waitFor(() => expect(onClose).toHaveBeenCalled());
+      expect(mockRemember).not.toHaveBeenCalled();
+    });
+
+    it('saves nothing for a refused pick', async () => {
+      mockIngredientFromPickedFood.mockResolvedValue({ ok: false, reason: 'perServing' });
+      const onClose = jest.fn();
+      renderModal([rice, oats, milk], jest.fn(), onClose);
+      expect(await screen.findByText('Saved Oats')).toBeTruthy();
+      fireEvent.click(screen.getAllByText('food.estimateReview.change')[1]);
+      fireEvent.click(screen.getByText('pick'));
+      await waitFor(() => expect(mockShowSnackbar).toHaveBeenCalled());
+
+      log();
+
+      await waitFor(() => expect(onClose).toHaveBeenCalled());
+      expect(mockRemember).not.toHaveBeenCalled();
+    });
+
+    it('saves nothing when logging fails', async () => {
+      const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+      renderModal([rice, oats, milk], jest.fn().mockRejectedValue(new Error('disk full')));
+      await changeOats();
+
+      log();
+
+      await waitFor(() => expect(error).toHaveBeenCalled());
+      expect(mockRemember).not.toHaveBeenCalled();
+      error.mockRestore();
+    });
+
+    it('still closes, and reports it, when saving the pick fails', async () => {
+      const failure = new Error('database is closed');
+      mockRemember.mockRejectedValue(failure);
+      const onClose = jest.fn();
+      renderModal([rice, oats, milk], jest.fn(), onClose);
+      await changeOats();
+
+      log();
+
+      await waitFor(() => expect(onClose).toHaveBeenCalled());
+      await waitFor(() =>
+        expect(handleError).toHaveBeenCalledWith(failure, 'LogMealModal.rememberPickedFoods', {
+          showSnackbar: false,
+        })
+      );
+    });
   });
 });

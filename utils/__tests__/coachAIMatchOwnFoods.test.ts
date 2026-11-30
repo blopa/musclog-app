@@ -6,6 +6,11 @@ import { trackMeal } from '../coachMealEstimate';
 const mockSendOnDeviceStructured = jest.fn();
 const mockCreate = jest.fn();
 const mockSearchFoods = jest.fn();
+const mockFindRemembered = jest.fn();
+
+jest.mock('@/database/services/FoodAliasService', () => ({
+  FoodAliasService: { findFoodIds: (...args: unknown[]) => mockFindRemembered(...args) },
+}));
 
 jest.mock('openai', () => {
   const OpenAIMock = jest.fn().mockImplementation(() => ({
@@ -50,7 +55,13 @@ const PER_100G: Record<string, { kcal: number; protein: number; carbs: number; f
   'own-chicken': { kcal: 165, protein: 31, carbs: 0, fat: 3.6 },
   'own-olive': { kcal: 884, protein: 0, carbs: 0, fat: 100 },
   'own-rice': { kcal: 130, protein: 2.7, carbs: 28, fat: 0.3 },
+  'picked-rice': { kcal: 200, protein: 4, carbs: 44, fat: 1 },
 };
+
+const remember = (pairs: Record<string, string>) =>
+  mockFindRemembered.mockImplementation(async () => new Map(Object.entries(pairs)));
+
+beforeEach(() => remember({}));
 
 jest.mock('@/database/services/NutritionService', () => ({
   NutritionService: {
@@ -378,5 +389,162 @@ describe('trackMeal: an ingredient a review adds is matched by name too', () => 
     const sauce = result?.meals[0].ingredients.find((item) => item.name === 'Mystery sauce');
     expect(sauce?.foodId).toBeUndefined();
     expect(sauce?.kcal).toBeCloseTo(40, 0);
+  });
+});
+
+describe('trackMeal: a remembered pick', () => {
+  const localServer = {
+    provider: 'local',
+    model: 'llama',
+    apiKey: 'k',
+    baseUrl: 'http://localhost:1234/v1',
+  } as CoachAIConfig;
+
+  beforeEach(() => {
+    mockSendOnDeviceStructured.mockReset();
+    mockCreate.mockReset();
+    mockSearchFoods.mockReset();
+    mockSearchFoods.mockResolvedValue([]);
+    (SettingsService.get as jest.Mock).mockResolvedValue('medium');
+  });
+
+  afterAll(() => (SettingsService.get as jest.Mock).mockResolvedValue('medium'));
+
+  it('beats a food id the model claimed, and needs no estimate request', async () => {
+    remember({ rice: 'picked-rice' });
+    mockSendOnDeviceStructured.mockResolvedValueOnce(
+      recipe([{ name: 'Rice', grams: 150, foodId: 'own-rice' }])
+    );
+
+    const result = await trackMeal(ON_DEVICE, 'rice');
+
+    expect(mockSendOnDeviceStructured).toHaveBeenCalledTimes(1);
+    expect(result?.meals[0].ingredients).toEqual([
+      expect.objectContaining({ name: 'Rice', grams: 150, foodId: 'picked-rice', kcal: 300 }),
+    ]);
+  });
+
+  it('leaves the remembered ingredient out of the estimate request', async () => {
+    remember({ rice: 'picked-rice' });
+    mockSendOnDeviceStructured
+      .mockResolvedValueOnce(
+        recipe([
+          { name: 'Rice', grams: 100 },
+          { name: 'Mystery sauce', grams: 20 },
+        ])
+      )
+      .mockResolvedValueOnce({
+        foods: [{ name: 'Mystery sauce', kcal: 200, protein: 1, carbs: 40, fat: 1 }],
+      });
+    const progress: unknown[] = [];
+
+    await trackMeal(ON_DEVICE, 'rice with sauce', undefined, (step) => progress.push(step));
+
+    expect(mockSendOnDeviceStructured).toHaveBeenCalledTimes(2);
+    expect(mockSendOnDeviceStructured.mock.calls[1][1]).not.toContain('Rice');
+    expect(progress).toContainEqual({ step: 'estimating', count: 1, matched: 1 });
+  });
+
+  it('replaces the model numbers with the food numbers when thinking is off', async () => {
+    (SettingsService.get as jest.Mock).mockResolvedValue('off');
+    remember({ rice: 'picked-rice' });
+    mockSendOnDeviceStructured.mockResolvedValueOnce(
+      recipe([{ name: 'Rice', grams: 150, kcal: 100, protein: 2, carbs: 20, fat: 1 } as never])
+    );
+
+    const result = await trackMeal(ON_DEVICE, 'rice');
+
+    expect(mockSendOnDeviceStructured).toHaveBeenCalledTimes(1);
+    expect(result?.meals[0].ingredients).toEqual([
+      expect.objectContaining({ name: 'Rice', grams: 150, foodId: 'picked-rice', kcal: 300 }),
+    ]);
+  });
+
+  it('asks for no estimate when thinking is off and the model gave only an invented id', async () => {
+    (SettingsService.get as jest.Mock).mockResolvedValue('off');
+    remember({ rice: 'picked-rice' });
+    mockSendOnDeviceStructured.mockResolvedValueOnce(
+      recipe([
+        {
+          name: 'Rice',
+          grams: 100,
+          foodId: 'invented',
+          kcal: 0,
+          protein: 0,
+          carbs: 0,
+          fat: 0,
+        } as never,
+      ])
+    );
+
+    const result = await trackMeal(ON_DEVICE, 'rice');
+
+    expect(mockSendOnDeviceStructured).toHaveBeenCalledTimes(1);
+    expect(result?.meals[0].ingredients[0]).toMatchObject({ foodId: 'picked-rice', kcal: 200 });
+  });
+
+  it('is used for an ingredient a review adds, with no estimate for it', async () => {
+    (SettingsService.get as jest.Mock).mockResolvedValue('high');
+    remember({ 'olive oil': 'own-olive' });
+    const labelPrompts: string[] = [];
+    mockSendOnDeviceStructured.mockImplementation(async (_config, prompt: string) => {
+      if (prompt.includes('reviewing a meal estimate')) {
+        return { missingIngredients: [{ name: 'Olive oil', grams: 10 }], corrections: [] };
+      }
+
+      if (prompt.includes('Nutrition facts labels')) {
+        labelPrompts.push(prompt);
+
+        return { foods: [{ name: 'Chicken breast', kcal: 165, protein: 31, carbs: 0, fat: 3.6 }] };
+      }
+
+      return recipe([{ name: 'Chicken breast', grams: 100 }]);
+    });
+
+    const result = await trackMeal(ON_DEVICE, 'chicken');
+
+    for (const prompt of labelPrompts) {
+      expect(prompt).not.toContain('Olive oil');
+    }
+    expect(result?.meals[0].ingredients.find((item) => item.name === 'Olive oil')).toMatchObject({
+      foodId: 'own-olive',
+      kcal: 88.4,
+    });
+  });
+
+  it('never tells the provider which food a name stands for', async () => {
+    remember({ 'chicken breast': 'own-chicken' });
+    const reply = (value: unknown) => ({
+      choices: [{ message: { content: JSON.stringify(value) } }],
+    });
+    mockCreate
+      .mockResolvedValueOnce(
+        reply(
+          recipe([
+            { name: 'Chicken breast', grams: 150 },
+            { name: 'Mystery sauce', grams: 20 },
+          ])
+        )
+      )
+      .mockResolvedValueOnce(
+        reply({
+          ingredients: [
+            {
+              name: 'Mystery sauce',
+              grams: 20,
+              kcal: 40,
+              protein: 0.2,
+              carbs: 8,
+              fat: 0.2,
+              fiber: 0,
+            },
+          ],
+        })
+      );
+
+    await trackMeal(localServer, 'chicken with sauce');
+
+    expect(mockCreate).toHaveBeenCalledTimes(2);
+    expect(JSON.stringify(mockCreate.mock.calls)).not.toContain('own-chicken');
   });
 });
