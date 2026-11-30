@@ -5,6 +5,7 @@ import { Text, View } from 'react-native';
 
 import { Button } from '@/components/theme/Button';
 import { useTheme } from '@/hooks/useTheme';
+import { isCameraRefusedByDevice } from '@/utils/cameraAvailability';
 import { handleError } from '@/utils/handleError';
 
 type CameraErrorBoundaryProps = {
@@ -53,7 +54,10 @@ export class CameraErrorBoundary extends Component<
 }
 
 export function reportCameraError(error: unknown, context: string): void {
-  handleError(error, context, { showSnackbar: false }).catch(() => {});
+  handleError(error, context, {
+    showSnackbar: false,
+    sendToSentry: !isCameraRefusedByDevice(error),
+  }).catch(() => {});
 }
 
 const BODY_KEYS = {

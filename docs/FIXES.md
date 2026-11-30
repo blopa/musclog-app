@@ -3,6 +3,23 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## The camera another app was using was reported as a bug (2026-11-30)
+
+Sentry: `device/camera-already-in-use: The given Camera Device is already in use!`, tag `context:
+CameraView`, build 2.18.17+365, one phone, one event. vision-camera maps CameraX's
+`ERROR_CAMERA_IN_USE` to it, which Android raises when a higher-priority client holds the camera
+(a call, another camera app, another process). Musclog did not cause it and cannot fix it: both
+camera surfaces already unmount their `Camera` while a child modal is open (`isCameraActive` in
+`SmartCameraModal` and `BarcodeCameraModal`), and the person already gets `CameraUnavailable` with
+Try again. The report was only noise. `system/camera-is-restricted` (CameraX `ERROR_CAMERA_DISABLED`,
+a device policy) is the same kind of refusal.
+
+**Fix**: `reportCameraError` (`components/CameraErrorBoundary.tsx`) passes `sendToSentry: false` for
+those two codes (`isCameraRefusedByDevice`, `utils/cameraAvailability.ts`, reading the error's `code`
+or `name`); the fallback screen is unchanged. Every other camera error is still reported, among them
+`device/invalid-device` and `system/max-cameras-in-use`, which can mean a camera of ours is mounted
+twice. A new vision-camera code goes into that set only when the cause is outside the app.
+
 ## Health Connect read failures named no cause (2026-11-30)
 
 Sentry: `HealthConnectError: Failed to read Steps from Health Connect` and `… ActiveCaloriesBurned …`

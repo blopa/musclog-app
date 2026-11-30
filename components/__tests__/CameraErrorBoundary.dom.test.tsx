@@ -1,7 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 
-import { CameraErrorBoundary, CameraUnavailable } from '@/components/CameraErrorBoundary';
+import {
+  CameraErrorBoundary,
+  CameraUnavailable,
+  reportCameraError,
+} from '@/components/CameraErrorBoundary';
+import { handleError } from '@/utils/handleError';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn(() => Promise.resolve()) }));
@@ -111,5 +116,33 @@ describe('CameraUnavailable', () => {
 
     expect(screen.getByText('camera.unavailable.body')).toBeTruthy();
     expect(screen.queryByText('camera.unavailable.retry')).toBeNull();
+  });
+});
+
+describe('reportCameraError', () => {
+  const visionCameraError = (code: string) => Object.assign(new Error(code), { code });
+
+  beforeEach(() => jest.mocked(handleError).mockClear());
+
+  it('keeps a camera another app holds out of Sentry', () => {
+    const error = visionCameraError('device/camera-already-in-use');
+
+    reportCameraError(error, 'CameraView');
+
+    expect(handleError).toHaveBeenCalledWith(error, 'CameraView', {
+      showSnackbar: false,
+      sendToSentry: false,
+    });
+  });
+
+  it('still reports a camera failure the app may have caused', () => {
+    const error = visionCameraError('device/invalid-device');
+
+    reportCameraError(error, 'CameraView');
+
+    expect(handleError).toHaveBeenCalledWith(error, 'CameraView', {
+      showSnackbar: false,
+      sendToSentry: true,
+    });
   });
 });

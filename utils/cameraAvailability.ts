@@ -57,3 +57,20 @@ export function readHasCamera(
     return true;
   }
 }
+
+const CAMERA_REFUSED_BY_DEVICE_CODES: ReadonlySet<string> = new Set([
+  'device/camera-already-in-use',
+  'system/camera-is-restricted',
+]);
+
+export function isCameraRefusedByDevice(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) {
+    return false;
+  }
+
+  const { code, name } = error as { code?: unknown; name?: unknown };
+
+  return [code, name].some(
+    (value) => typeof value === 'string' && CAMERA_REFUSED_BY_DEVICE_CODES.has(value)
+  );
+}

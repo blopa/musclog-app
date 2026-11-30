@@ -1,4 +1,5 @@
 import {
+  isCameraRefusedByDevice,
   isUsableCameraDevice,
   MIN_PHOTO_PIXEL_SHARE,
   readHasCamera,
@@ -101,5 +102,56 @@ describe('readHasCamera', () => {
       })
     ).toBe(true);
     expect(readHasCamera(() => undefined)).toBe(true);
+  });
+});
+
+class VisionCameraError extends Error {
+  constructor(
+    readonly code: string,
+    message: string
+  ) {
+    super(`[${code}]: ${message}`);
+    this.name = code;
+  }
+}
+
+describe('isCameraRefusedByDevice', () => {
+  it('is true when another app holds the camera or a device policy turned it off', () => {
+    expect(
+      isCameraRefusedByDevice(
+        new VisionCameraError(
+          'device/camera-already-in-use',
+          'The given Camera Device is already in use!'
+        )
+      )
+    ).toBe(true);
+    expect(
+      isCameraRefusedByDevice(
+        new VisionCameraError('system/camera-is-restricted', 'restricted by the operating system')
+      )
+    ).toBe(true);
+  });
+
+  it('reads the error name when there is no code', () => {
+    const error = new Error('in use');
+    error.name = 'device/camera-already-in-use';
+
+    expect(isCameraRefusedByDevice(error)).toBe(true);
+  });
+
+  it('is false for a failure the app may have caused', () => {
+    expect(
+      isCameraRefusedByDevice(new VisionCameraError('device/invalid-device', 'no formats'))
+    ).toBe(false);
+    expect(
+      isCameraRefusedByDevice(new VisionCameraError('system/max-cameras-in-use', 'too many'))
+    ).toBe(false);
+    expect(isCameraRefusedByDevice(new Error('boom'))).toBe(false);
+  });
+
+  it('is false for anything that is not an error object', () => {
+    expect(isCameraRefusedByDevice(null)).toBe(false);
+    expect(isCameraRefusedByDevice(undefined)).toBe(false);
+    expect(isCameraRefusedByDevice('device/camera-already-in-use')).toBe(false);
   });
 });
