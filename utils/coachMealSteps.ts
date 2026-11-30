@@ -485,10 +485,11 @@ async function completeMealIngredients(
   const normalizedClaimed = await NutritionService.normalizeAiMealIngredients(claimedStubs);
   const claimed = normalizedClaimed.filter((ingredient) => ingredient.foodId);
   const unconfirmed = claimedSource.filter((_, index) => !normalizedClaimed[index]?.foodId);
-  const byName = await matchIngredientsToOwnFoods([
-    ...preferred.filter((ingredient) => !ingredient.foodId),
-    ...unconfirmed,
-  ]);
+  const unclaimed = [...preferred.filter((ingredient) => !ingredient.foodId), ...unconfirmed];
+  const byName = await matchIngredientsToOwnFoods(
+    unclaimed,
+    unclaimed.map(() => undefined)
+  );
   const matched = [...claimed, ...byName.matched];
   if (byName.unmatched.length === 0) {
     return { ingredients: matched, rechecked: false };

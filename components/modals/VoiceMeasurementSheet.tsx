@@ -11,11 +11,8 @@ import { NumericTextField } from '@/components/theme/NumericTextField';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { useSettings } from '@/hooks/useSettings';
-import {
-  localCalendarDayDate,
-  localCalendarDayPlusDays,
-  localDayStartMs,
-} from '@/utils/calendarDate';
+import { useVoiceDayChoice } from '@/hooks/useVoiceDayChoice';
+import { localDayStartMs } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
 import { getDecimalSeparator, parseStrictLocalizedNumber } from '@/utils/localizedDecimalInput';
 import { showSnackbar } from '@/utils/snackbarService';
@@ -68,31 +65,13 @@ export function VoiceMeasurementSheet({ measurement, onClose }: VoiceMeasurement
       return { type, draft, readDraft: draft, readCm: cm };
     })
   );
-  const today = localCalendarDayDate(new Date());
-  const days = [today, localCalendarDayPlusDays(today, -1)];
-  if (!days.some((day) => day.getTime() === measurement.day.getTime())) {
-    days.push(measurement.day);
-  }
-
-  const [dayTime, setDayTime] = useState(() => measurement.day.getTime());
+  const { days, dayTime, setDayTime, dayLabel } = useVoiceDayChoice(measurement.day);
   const [isSaving, setIsSaving] = useState(false);
 
   const parsed = rows.map((row) => parseStrictLocalizedNumber(row.draft, separator));
   const isValid = rows.length > 0 && parsed.every((value) => value !== null && value > 0);
   const missing = VOICE_MEASUREMENT_PARTS.filter((part) => !rows.some((row) => row.type === part));
   const unitLabel = getHeightUnit(units);
-
-  const dayLabel = (day: Date) => {
-    if (day.getTime() === today.getTime()) {
-      return t('common.today');
-    }
-
-    if (day.getTime() === days[1].getTime()) {
-      return t('common.yesterday');
-    }
-
-    return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(day);
-  };
 
   const edit = (type: VoiceMeasurementPart, draft: string) =>
     setRows((current) => current.map((row) => (row.type === type ? { ...row, draft } : row)));
@@ -109,27 +88,24 @@ export function VoiceMeasurementSheet({ measurement, onClose }: VoiceMeasurement
     }
 
     setIsSaving(true);
-    let savedCount = 0;
+    const date = localDayStartMs(new Date(dayTime));
+    const timezone = getCurrentTimezone();
     try {
-      for (const [index, row] of rows.entries()) {
-        const typed = parsed[index] ?? 0;
-        await UserMetricService.createMetric({
-          type: row.type,
-          value:
-            row.readCm !== null && row.draft === row.readDraft
-              ? row.readCm
-              : displayToCm(typed, units),
-          unit: 'cm',
-          date: localDayStartMs(new Date(dayTime)),
-          timezone: getCurrentTimezone(),
-        });
-        savedCount += 1;
-      }
+      const metrics = rows.map((row, index) => ({
+        type: row.type,
+        value:
+          row.readCm !== null && row.draft === row.readDraft
+            ? row.readCm
+            : displayToCm(parsed[index] ?? 0, units),
+        unit: 'cm',
+        date,
+        timezone,
+      }));
+      await UserMetricService.createMetrics(metrics);
 
-      showSnackbar('success', t('voiceInput.command.measurement.saved', { count: savedCount }));
+      showSnackbar('success', t('voiceInput.command.measurement.saved', { count: metrics.length }));
       onClose(true);
     } catch (error) {
-      setRows((current) => current.slice(savedCount));
       await handleError(error, 'VoiceMeasurementSheet.save', {
         snackbarMessage: t('voiceInput.command.measurement.saveError'),
       });

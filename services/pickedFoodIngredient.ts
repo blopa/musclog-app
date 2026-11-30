@@ -71,7 +71,7 @@ export async function ingredientFromPickedFood(
     throw new Error('Picked food could not be saved');
   }
 
-  if (food.resolvedNutritionBasis === 'per_serving') {
+  if (!food.canScaleByGrams) {
     return { ok: false, reason: 'perServing' };
   }
 

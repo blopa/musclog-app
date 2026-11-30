@@ -4,10 +4,14 @@ import { FoodService } from '@/database/services/FoodService';
 
 export type StoredFoodSummary = { name: string; isAiGenerated: boolean };
 
+const NO_FOODS: ReadonlyMap<string, StoredFoodSummary> = new Map();
+
+type LoadedFoods = { idList: string; foods: ReadonlyMap<string, StoredFoodSummary> };
+
 export function useStoredFoods(
   items: readonly { foodId?: string }[]
 ): ReadonlyMap<string, StoredFoodSummary> {
-  const [foods, setFoods] = useState<ReadonlyMap<string, StoredFoodSummary>>(() => new Map());
+  const [loaded, setLoaded] = useState<LoadedFoods>({ idList: '', foods: NO_FOODS });
   const idList = [...new Set(items.flatMap((item) => (item.foodId ? [item.foodId] : [])))]
     .sort()
     .join(',');
@@ -18,18 +22,20 @@ export function useStoredFoods(
     }
 
     let cancelled = false;
-    void Promise.all(
-      idList.split(',').map(async (id) => {
-        const food = await FoodService.getFoodById(id);
-
-        return food
-          ? ([id, { name: food.name, isAiGenerated: food.isAiGenerated }] as const)
-          : null;
-      })
-    ).then((entries) => {
-      if (!cancelled) {
-        setFoods(new Map(entries.flatMap((entry) => (entry ? [entry] : []))));
+    void FoodService.getLiveFoodsByIds(idList.split(',')).then((byId) => {
+      if (cancelled) {
+        return;
       }
+
+      setLoaded({
+        idList,
+        foods: new Map(
+          [...byId].map(([id, food]) => [
+            id,
+            { name: food.name, isAiGenerated: food.isAiGenerated },
+          ])
+        ),
+      });
     });
 
     return () => {
@@ -37,5 +43,5 @@ export function useStoredFoods(
     };
   }, [idList]);
 
-  return foods;
+  return idList && loaded.idList === idList ? loaded.foods : NO_FOODS;
 }

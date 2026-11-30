@@ -290,10 +290,7 @@ function scoreCandidate(wanted: ReadonlySet<string>, candidate: FoodCandidate): 
   return descriptionFitsBetter ? byDescription : byName;
 }
 
-export function bestFoodMatches(
-  name: string,
-  candidates: readonly FoodCandidate[]
-): FoodCandidate[] {
+function bestFoodMatches(name: string, candidates: readonly FoodCandidate[]): FoodCandidate[] {
   const wanted = new Set(tokenize(name));
   if (wanted.size === 0) {
     return [];
@@ -307,21 +304,26 @@ export function bestFoodMatches(
   return scored.filter((entry) => entry.extra === fewestExtra).map((entry) => entry.candidate);
 }
 
-export function pickFoodMatch(
-  name: string,
-  candidates: readonly FoodCandidate[]
-): FoodCandidate | null {
-  const best = bestFoodMatches(name, candidates);
-
-  return best.length === 1 ? best[0] : null;
-}
-
-export function shareOneName(candidates: readonly FoodCandidate[]): boolean {
+function shareOneName(candidates: readonly FoodCandidate[]): boolean {
   const names = new Set(
     candidates.map((candidate) => [...new Set(tokenize(candidate.name))].sort().join(' '))
   );
 
   return names.size === 1 && !names.has('');
+}
+
+export type FoodMatchDecision = { match: FoodCandidate | null; tied: FoodCandidate[] };
+
+export function decideFoodMatch(
+  name: string,
+  candidates: readonly FoodCandidate[]
+): FoodMatchDecision {
+  const best = bestFoodMatches(name, candidates);
+  if (best.length === 1) {
+    return { match: best[0], tied: [] };
+  }
+
+  return { match: null, tied: shareOneName(best) ? best : [] };
 }
 
 export function photoMealName(names: readonly string[]): string | undefined {

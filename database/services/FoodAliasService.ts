@@ -1,9 +1,9 @@
 import { Q } from '@nozbe/watermelondb';
 
 import { database } from '@/database/database-instance';
-import type Food from '@/database/models/Food';
 import type FoodAlias from '@/database/models/FoodAlias';
-import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
+import { fetchByIds } from '@/database/queryByIds';
+import { FoodService } from '@/database/services/FoodService';
 import { normalizeFoodName } from '@/utils/foodName';
 
 export type PickedFood = { name: string; foodId: string };
@@ -15,20 +15,13 @@ function fetchLiveAliases(keys: readonly string[]): Promise<FoodAlias[]> {
 export class FoodAliasService {
   static async findFoodIds(names: readonly string[]): Promise<Map<string, string>> {
     const aliases = await fetchLiveAliases(names.map(normalizeFoodName).filter(Boolean));
-    const foods = await fetchMapByIds<Food>(
-      'foods',
-      'id',
-      aliases.map(({ foodId }) => foodId),
-      Q.where('deleted_at', Q.eq(null))
-    );
+    const foods = await FoodService.getLiveFoodsByIds(aliases.map(({ foodId }) => foodId));
 
     return new Map(
       aliases.flatMap(({ alias, foodId }) => {
         const food = foods.get(foodId);
 
-        return food && food.resolvedNutritionBasis !== 'per_serving'
-          ? [[alias, foodId] as const]
-          : [];
+        return food && food.canScaleByGrams ? [[alias, foodId] as const] : [];
       })
     );
   }
@@ -39,6 +32,7 @@ export class FoodAliasService {
         .map(({ name, foodId }) => [normalizeFoodName(name), foodId] as const)
         .filter(([key]) => key)
     );
+
     if (foodIdByKey.size === 0) {
       return;
     }

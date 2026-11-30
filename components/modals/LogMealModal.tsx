@@ -9,20 +9,14 @@ import { FilterTabs } from '@/components/FilterTabs';
 import { ServingSizeSelector } from '@/components/ServingSizeSelector';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
-import { useSnackbar } from '@/context/SnackbarContext';
-import { FoodAliasService, type PickedFood } from '@/database/services/FoodAliasService';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useMealReviewFoods } from '@/hooks/useMealReviewFoods';
 import { useSettings } from '@/hooks/useSettings';
-import { type StoredFoodSummary, useStoredFoods } from '@/hooks/useStoredFoods';
 import { useTheme } from '@/hooks/useTheme';
-import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
-import { ingredientFromPickedFood } from '@/services/pickedFoodIngredient';
 import { localCalendarDayDate } from '@/utils/calendarDate';
 import { storedMealCarbs } from '@/utils/carbsConvention';
 import type { TrackMealIngredient } from '@/utils/coachAI';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
-import { handleError } from '@/utils/handleError';
-import { trackedMealTotals } from '@/utils/trackedMealTotals';
+import { singleFoodOf, trackedMealTotals } from '@/utils/trackedMealTotals';
 
 import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
@@ -67,38 +61,6 @@ const SINGLE_FOOD_SOURCES = {
   estimate: { labelKey: 'food.estimateReview.newFood' },
 } as const satisfies Record<MealReviewFoodSource, { labelKey: string }>;
 
-const REFUSED_PICKS = {
-  perServing: { messageKey: 'food.estimateReview.perServing' },
-  noNutrition: { messageKey: 'food.estimateReview.noNutrition' },
-} as const;
-
-function foodSource(
-  food: TrackMealIngredient,
-  stored: StoredFoodSummary | undefined
-): MealReviewFoodSource | null {
-  if (!food.foodId) {
-    return 'estimate';
-  }
-
-  if (!stored) {
-    return null;
-  }
-
-  return stored.isAiGenerated ? 'savedEstimate' : 'yours';
-}
-
-async function rememberPickedFoods(picks: PickedFood[]): Promise<void> {
-  if (picks.length === 0) {
-    return;
-  }
-
-  try {
-    await FoodAliasService.remember(picks);
-  } catch (error) {
-    handleError(error, 'LogMealModal.rememberPickedFoods', { showSnackbar: false });
-  }
-}
-
 const MIN_PORTION_G = 1;
 const MAX_PORTION_G = 9999;
 
@@ -122,16 +84,16 @@ export function LogMealModal({
   const { t } = useTranslation();
   const theme = useTheme();
   const { intuitiveEatingMode } = useSettings();
-  const { showSnackbar } = useSnackbar();
-  const [foods, setFoods] = useState(() => ingredients ?? []);
-  const [changedRows, setChangedRows] = useState<ReadonlySet<number>>(() => new Set());
-  const [changingIndex, setChangingIndex] = useState<number | null>(null);
-  const [isReplacing, setIsReplacing] = useState(false);
-  useOnChange(ingredients, () => {
-    setFoods(ingredients ?? []);
-    setChangedRows(new Set());
-  });
-  const storedFoods = useStoredFoods(foods);
+  const {
+    foods,
+    items,
+    changingFood,
+    isReplacing,
+    startChange,
+    cancelChange,
+    replace,
+    rememberChanged,
+  } = useMealReviewFoods(ingredients);
   const [selectedDate, setSelectedDate] = useState(() =>
     localCalendarDayDate(initialDate ?? new Date())
   );
@@ -172,12 +134,12 @@ export function LogMealModal({
       const reset = () => {
         setShowDatePicker(false);
         setShowTimePicker(false);
-        setChangingIndex(null);
+        cancelChange();
       };
 
       reset();
     }
-  }, [visible]);
+  }, [visible, cancelChange]);
 
   const portionScale = portionGrams / referenceGrams;
 
@@ -190,55 +152,22 @@ export function LogMealModal({
     fat: totals.fat * portionScale,
   };
 
-  const reviewFoods = foods.map((food) => {
-    const stored = food.foodId ? storedFoods.get(food.foodId) : undefined;
+  const reviewFoods = items.map(({ food, name, source }) => ({
+    name,
+    kcal: food.kcal * portionScale,
+    protein: food.protein * portionScale,
+    carbs: storedMealCarbs(food) * portionScale,
+    fat: food.fat * portionScale,
+    grams: food.grams * portionScale,
+    source,
+  }));
 
-    return {
-      name: stored?.name ?? food.name,
-      kcal: food.kcal * portionScale,
-      protein: food.protein * portionScale,
-      carbs: storedMealCarbs(food) * portionScale,
-      fat: food.fat * portionScale,
-      grams: food.grams * portionScale,
-      source: foodSource(food, stored),
-    };
-  });
-
-  const singleFood = reviewFoods.length === 1 ? reviewFoods[0] : undefined;
+  const singleFood = singleFoodOf(reviewFoods);
   const heading = singleFood ? t('food.estimateReview.logFood') : t('meals.logMeal');
   let cardCategory = meal.type;
   if (singleFood) {
     cardCategory = singleFood.source ? t(SINGLE_FOOD_SOURCES[singleFood.source].labelKey) : '';
   }
-
-  const replaceFood = useCallback(
-    async (picked: UnifiedFoodResult) => {
-      const index = changingIndex;
-      setChangingIndex(null);
-      if (index === null) {
-        return;
-      }
-
-      setIsReplacing(true);
-      try {
-        const result = await ingredientFromPickedFood(foods[index], picked);
-        if (result.ok) {
-          setFoods((current) =>
-            current.map((food, position) => (position === index ? result.ingredient : food))
-          );
-          setChangedRows((current) => new Set(current).add(index));
-        } else {
-          showSnackbar('error', t(REFUSED_PICKS[result.reason].messageKey));
-        }
-      } catch (error) {
-        handleError(error, 'LogMealModal.replaceFood', { showSnackbar: false });
-        showSnackbar('error', t('food.estimateReview.replaceFailed'));
-      } finally {
-        setIsReplacing(false);
-      }
-    },
-    [changingIndex, foods, showSnackbar, t]
-  );
 
   const handlePortionGramsChange = useCallback((g: number) => {
     setPortionGrams(clampPortionGrams(g));
@@ -256,11 +185,7 @@ export function LogMealModal({
         portionGrams: clampPortionGrams(portionGrams),
         ingredients: foods,
       });
-      await rememberPickedFoods(
-        foods.flatMap(({ name, foodId }, index) =>
-          changedRows.has(index) && foodId ? [{ name, foodId }] : []
-        )
-      );
+      await rememberChanged();
       onClose();
     } catch (error) {
       console.error('[LogMealModal] logging failed:', error);
@@ -268,11 +193,11 @@ export function LogMealModal({
       setIsLogging(false);
     }
   }, [
-    changedRows,
     foods,
     onClose,
     onLogMeal,
     portionGrams,
+    rememberChanged,
     selectedDate,
     selectedMealType,
     selectedTime,
@@ -328,7 +253,7 @@ export function LogMealModal({
             align="center"
             icon={Repeat}
             disabled={isLogging || isReplacing}
-            onPress={() => setChangingIndex(0)}
+            onPress={() => startChange(0)}
           />
         ) : null}
 
@@ -337,7 +262,7 @@ export function LogMealModal({
             foods={reviewFoods}
             intuitiveMode={intuitiveEatingMode}
             disabled={isLogging || isReplacing}
-            onChange={setChangingIndex}
+            onChange={startChange}
           />
         ) : null}
 
@@ -395,13 +320,13 @@ export function LogMealModal({
         title={t('timePicker.selectTime')}
         onTimeSelect={setSelectedTime}
       />
-      {changingIndex !== null && foods[changingIndex] ? (
+      {changingFood ? (
         <FoodSearchModal
           visible
-          onClose={() => setChangingIndex(null)}
-          initialQuery={foods[changingIndex].name}
+          onClose={cancelChange}
+          initialQuery={changingFood.name}
           mealType={selectedMealType}
-          onFoodPicked={(picked) => void replaceFood(picked)}
+          onFoodPicked={(picked) => void replace(picked)}
         />
       ) : null}
     </FullScreenModal>

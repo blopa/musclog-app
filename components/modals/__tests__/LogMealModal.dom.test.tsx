@@ -5,9 +5,9 @@ import { FoodService } from '@/database/services/FoodService';
 import { ingredientFromPickedFood } from '@/services/pickedFoodIngredient';
 import { handleError } from '@/utils/handleError';
 
-const mockGetFoodById = jest.fn();
+const mockGetLiveFoodsByIds = jest.fn();
 jest.mock('@/database/services/FoodService', () => ({
-  FoodService: { getFoodById: (...args: unknown[]) => mockGetFoodById(...args) },
+  FoodService: { getLiveFoodsByIds: (...args: unknown[]) => mockGetLiveFoodsByIds(...args) },
 }));
 jest.mock('@/services/pickedFoodIngredient', () => ({ ingredientFromPickedFood: jest.fn() }));
 const mockRemember = jest.fn();
@@ -173,18 +173,16 @@ function renderModal(
 describe('LogMealModal', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockGetFoodById.mockReset();
+    mockGetLiveFoodsByIds.mockReset();
     mockRemember.mockReset();
     mockRemember.mockResolvedValue(undefined);
-    mockGetFoodById.mockImplementation(async (id: string) => {
-      if (id === 'f1') {
-        return { name: 'Arborio Rice', isAiGenerated: false };
-      }
-      if (id === 'f2') {
-        return { name: 'Saved Oats', isAiGenerated: true };
-      }
+    mockGetLiveFoodsByIds.mockImplementation(async (ids: string[]) => {
+      const stored: Record<string, { name: string; isAiGenerated: boolean }> = {
+        f1: { name: 'Arborio Rice', isAiGenerated: false },
+        f2: { name: 'Saved Oats', isAiGenerated: true },
+      };
 
-      return null;
+      return new Map(ids.flatMap((id) => (stored[id] ? [[id, stored[id]] as const] : [])));
     });
   });
 
@@ -195,7 +193,7 @@ describe('LogMealModal', () => {
     expect(screen.getByText('food.estimateReview.fromDatabase')).toBeTruthy();
     expect(screen.getByText('none')).toBeTruthy();
     expect(screen.getAllByText('food.estimateReview.logFood')).toHaveLength(2);
-    expect(mockGetFoodById).toHaveBeenCalledWith('f1');
+    expect(mockGetLiveFoodsByIds).toHaveBeenCalledWith(['f1']);
   });
 
   it('shows the ingredient name for a single new food without a foodId', async () => {
@@ -204,15 +202,15 @@ describe('LogMealModal', () => {
     expect(screen.getByText('Rice')).toBeTruthy();
     expect(screen.getByText('food.estimateReview.newFood')).toBeTruthy();
     expect(screen.getByText('none')).toBeTruthy();
-    expect(mockGetFoodById).not.toHaveBeenCalled();
+    expect(mockGetLiveFoodsByIds).not.toHaveBeenCalled();
   });
 
   it('shows no source label when the stored food is missing', async () => {
-    mockGetFoodById.mockResolvedValue(null);
+    mockGetLiveFoodsByIds.mockResolvedValue(new Map());
 
     renderModal([rice]);
 
-    await waitFor(() => expect(mockGetFoodById).toHaveBeenCalledWith('f1'));
+    await waitFor(() => expect(mockGetLiveFoodsByIds).toHaveBeenCalledWith(['f1']));
     expect(screen.getByText('Rice')).toBeTruthy();
     expect(screen.queryByText('food.estimateReview.fromDatabase')).toBeNull();
     expect(screen.queryByText('food.estimateReview.savedEstimate')).toBeNull();
@@ -229,7 +227,7 @@ describe('LogMealModal', () => {
     expect(screen.getByText('Custom meal')).toBeTruthy();
     expect(screen.getByText('2')).toBeTruthy();
     expect(screen.getAllByText('meals.logMeal')).toHaveLength(2);
-    expect(mockGetFoodById).not.toHaveBeenCalled();
+    expect(mockGetLiveFoodsByIds).not.toHaveBeenCalled();
   });
 
   it('tags each row with its source', async () => {
@@ -434,7 +432,7 @@ describe('LogMealModal', () => {
 
       await waitFor(() => expect(onClose).toHaveBeenCalled());
       await waitFor(() =>
-        expect(handleError).toHaveBeenCalledWith(failure, 'LogMealModal.rememberPickedFoods', {
+        expect(handleError).toHaveBeenCalledWith(failure, 'useMealReviewFoods.rememberChanged', {
           showSnackbar: false,
         })
       );

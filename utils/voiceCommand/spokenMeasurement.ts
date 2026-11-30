@@ -1,13 +1,15 @@
 import type { Units } from '@/constants/settings';
 import { displayToCm } from '@/utils/unitConversion';
+import { PART_WORDS } from '@/utils/voiceCommand/spokenMeasurementWords';
 import {
-  ARTICLE_WORDS,
-  CONNECTOR_WORDS,
   foldSpoken,
-  HALF_WORDS,
+  halfLengthAt,
+  isConnector,
+  normalizeSpoken,
   numberWordValue,
+  readSpelledNumber,
+  type SpokenToken,
   spokenWords,
-  toAsciiDigits,
 } from '@/utils/voiceCommand/spokenNumbers';
 import type { VoiceMeasurementEntry, VoiceMeasurementPart } from '@/utils/voiceCommand/types';
 import { parseImportNumber } from '@/utils/workoutImport/parseNumber';
@@ -31,21 +33,6 @@ export const MEASUREMENT_RANGES_CM: Record<VoiceMeasurementPart, { min: number; 
   shoulders: { min: 80, max: 170 },
 };
 
-const PART_WORDS: Record<VoiceMeasurementPart, string> = {
-  chest:
-    'chest* pec pecs pectoral* bust* brust* poitrine* torse* pector* pecho* torax* petto torace borst* klatk* klatce piers* peito* peitoral* груд* gogus* göğüs*',
-  waist:
-    'waist* belly bellies stomach* tummy gut abdom* midsection taille* bauch* ventre ceintur* cintura* barriga* vientre panza abdomen abdome* vita pancia addome* girovita buik* middel talia* tali* talii brzuch* pas* талия тали* живот* пояс* bel beli belim belimi belin karin* karın* karn*',
-  hips: 'hip hips butt butts buttocks booty glute* hufte* gesaß* gesas* hintern* hanche* fesse* fessier* bassin* cadera* gluteo* nalga* trasero* fianc* anca anche sedere* heup* heupen billen biodr* pośladk* quadril* quadri* bumbum nadega* bunda* таз* ягодиц* бедер kalça* kalca* popo',
-  arms: 'arm arms bicep* tricep* biceps arme armen oberarm* bizeps* bizep* bras brazo* braccio braccia bicipit* bovenarm* ramie* ramion* braço* braco* бицепс* рук* biseps* pazu* kol kolum kolun kolu kollar kollarim',
-  thighs:
-    'thigh* leg legs quad* quads oberschenkel* schenkel* bein beine cuisse* jambe* muslo* pierna* coscia cosce gamba gambe dij* dijen bovenbeen* benen ud uda udo udzie udach noga nogi nodze nogę nogach coxa* perna* бедр* нога ноги ногу ноге ногах uyluk* bacak*',
-  calves:
-    'calf calve* calves wade* waden mollet* pantorrilla* gemelo* polpacc* kuit* kuiten łydk* panturrilh* икр* голен* baldır* baldir*',
-  neck: 'neck* hals* cou nuque cuello* collo nek szyj* szyi szyje pescoço* pescoco* шея шеи шею шее шеей boyun*',
-  shoulders: 'shoulder* schulter* epaule* hombro* spall* schouder* bark* barki ombro* плеч* omuz*',
-};
-
 const PART_EXACT = new Map<string, VoiceMeasurementPart>();
 const PART_PREFIXES: [prefix: string, part: VoiceMeasurementPart][] = [];
 for (const [part, list] of Object.entries(PART_WORDS) as [VoiceMeasurementPart, string][]) {
@@ -65,19 +52,12 @@ const INCH_PREFIXES = [...spokenWords('inch pulgad polegad zoll pouce pollic dui
 const INCH_WORDS = spokenWords('in inc inc cal cala cale cali calu calach calami');
 const IN_WORD = 'in';
 
-const HUNDRED_WORDS = spokenWords('hundred hundert honderd cien ciento cem cento cent sto сто yüz');
-const TURKISH_ONES = spokenWords('bir iki üç dört beş altı yedi sekiz dokuz');
-
 const CLOCK_TIME_PATTERN = /\d{1,2}:\d{2}/g;
 const TOKEN_PATTERN = /(\d+(?:[.,]\d+)?)|([a-zß-ɏЀ-ӿ]+)|(["″”“]|'')/g;
 
 const MAX_WORDS_BETWEEN = 4;
 
-type Token = {
-  kind: 'number' | 'word' | 'quote';
-  word: string;
-  value: number | null;
-};
+type Token = SpokenToken & { kind: 'number' | 'word' | 'quote' };
 
 function partOf(word: string): VoiceMeasurementPart | null {
   const exact = PART_EXACT.get(word);
@@ -101,7 +81,7 @@ function unitOfWord(word: string): SpokenLengthUnit | null {
 }
 
 function tokenize(transcript: string): Token[] {
-  const text = toAsciiDigits(transcript).normalize('NFC').toLowerCase();
+  const text = normalizeSpoken(transcript);
   const tokens: Token[] = [];
   for (const [raw, digits, word, quote] of text
     .replace(CLOCK_TIME_PATTERN, ' ')
@@ -117,86 +97,6 @@ function tokenize(transcript: string): Token[] {
   }
 
   return tokens;
-}
-
-function isNumberWord(token: Token | undefined): token is Token & { value: number } {
-  return token?.kind === 'word' && token.value !== null;
-}
-
-function isLoneNumberWord(token: Token | undefined, next: Token | undefined): boolean {
-  if (!isNumberWord(token)) {
-    return false;
-  }
-
-  return token.word !== 'on' || (next !== undefined && TURKISH_ONES.has(next.word));
-}
-
-function tensAndOnes(tokens: Token[], at: number): { value: number; length: number } | null {
-  const tens = tokens[at];
-  if (!isLoneNumberWord(tens, tokens[at + 1]) || !isNumberWord(tens)) {
-    return null;
-  }
-
-  if (tens.value < 20 || tens.value % 10 !== 0) {
-    return { value: tens.value, length: 1 };
-  }
-
-  const joined = tokens[at + 1] && CONNECTOR_WORDS.has(tokens[at + 1].word) ? 1 : 0;
-  const ones = tokens[at + 1 + joined];
-  if (isNumberWord(ones) && ones.value < 10 && Number.isInteger(ones.value)) {
-    return { value: tens.value + ones.value, length: 2 + joined };
-  }
-
-  return { value: tens.value, length: 1 };
-}
-
-function spelledNumber(tokens: Token[], at: number): { value: number; length: number } | null {
-  const first = tokens[at];
-  const article = first && ARTICLE_WORDS.has(first.word);
-  const lead = article ? at + 1 : at;
-  const multiplier = tokens[lead];
-  const hundredsAt = isNumberWord(multiplier) && HUNDRED_WORDS.has(tokens[lead + 1]?.word ?? '');
-  if (hundredsAt && isNumberWord(multiplier)) {
-    return withRest(tokens, lead + 2, multiplier.value * 100, lead + 2 - at);
-  }
-
-  if (multiplier && HUNDRED_WORDS.has(multiplier.word)) {
-    return withRest(tokens, lead + 1, 100, lead + 1 - at);
-  }
-
-  return tensAndOnes(tokens, at);
-}
-
-function withRest(
-  tokens: Token[],
-  at: number,
-  base: number,
-  length: number
-): { value: number; length: number } {
-  const joined = tokens[at] && CONNECTOR_WORDS.has(tokens[at].word) ? 1 : 0;
-  const rest = tensAndOnes(tokens, at + joined);
-  if (rest && rest.value < 100) {
-    return { value: base + rest.value, length: length + joined + rest.length };
-  }
-
-  return { value: base, length };
-}
-
-function withHalf(tokens: Token[], at: number, value: number): { value: number; length: number } {
-  let cursor = at;
-  if (tokens[cursor] && CONNECTOR_WORDS.has(tokens[cursor].word)) {
-    cursor += 1;
-  }
-
-  if (tokens[cursor] && ARTICLE_WORDS.has(tokens[cursor].word)) {
-    cursor += 1;
-  }
-
-  if (tokens[cursor] && HALF_WORDS.has(tokens[cursor].word)) {
-    return { value: value + 0.5, length: cursor + 1 - at };
-  }
-
-  return { value, length: 0 };
 }
 
 type Element =
@@ -222,7 +122,7 @@ function unitAfter(tokens: Token[], at: number): { unit: SpokenLengthUnit; lengt
     const after = tokens[at + 1];
     const endsThere = after === undefined || partOf(after.word) !== null;
 
-    return endsThere || CONNECTOR_WORDS.has(after.word) ? { unit, length: 1 } : null;
+    return endsThere || isConnector(after) ? { unit, length: 1 } : null;
   }
 
   return unit ? { unit, length: 1 } : null;
@@ -237,18 +137,18 @@ function elementsOf(tokens: Token[]): Element[] {
     if (token.kind === 'number' && token.value !== null) {
       read = { value: token.value, length: 1 };
     } else if (token.kind === 'word') {
-      read = spelledNumber(tokens, index);
+      read = readSpelledNumber(tokens, index);
     }
 
     const part = token.kind === 'word' ? partOf(token.word) : null;
     if (read && !part) {
-      const half = withHalf(tokens, index + read.length, read.value);
-      const end = index + read.length + half.length;
+      const halfLength = halfLengthAt(tokens, index + read.length);
+      const end = index + read.length + halfLength;
       const unit = unitAfter(tokens, end);
       elements.push({
         kind: 'number',
         at: index,
-        value: half.value,
+        value: read.value + (halfLength > 0 ? 0.5 : 0),
         unit: unit?.unit ?? null,
       });
       index = end + (unit?.length ?? 0);

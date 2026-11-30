@@ -7,9 +7,9 @@ import {
 import { handleError } from '@/utils/handleError';
 import { showSnackbar } from '@/utils/snackbarService';
 
-const mockCreateMetric = jest.fn();
+const mockCreateMetrics = jest.fn();
 jest.mock('@/database/services/UserMetricService', () => ({
-  UserMetricService: { createMetric: (...args: unknown[]) => mockCreateMetric(...args) },
+  UserMetricService: { createMetrics: (...args: unknown[]) => mockCreateMetrics(...args) },
 }));
 jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) => key } }));
 jest.mock('react-i18next', () => ({
@@ -129,7 +129,7 @@ const field = (part: string) =>
 beforeEach(() => {
   jest.clearAllMocks();
   mockUnits = 'metric';
-  mockCreateMetric.mockResolvedValue(undefined);
+  mockCreateMetrics.mockResolvedValue([]);
 });
 
 describe('VoiceMeasurementSheet', () => {
@@ -147,33 +147,29 @@ describe('VoiceMeasurementSheet', () => {
     expect(screen.getByText('voiceInput.command.measurement.hint')).toBeTruthy();
   });
 
-  it('writes one cm metric per row on the day said, and nothing before Save', async () => {
+  it('writes every row in one call on the day said, and nothing before Save', async () => {
     const { onClose } = renderSheet(
       measurement([
         { type: 'chest', cm: 102 },
         { type: 'waist', cm: 84 },
       ])
     );
-    expect(mockCreateMetric).not.toHaveBeenCalled();
+    expect(mockCreateMetrics).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByText('common.save'));
 
     await waitFor(() => expect(onClose).toHaveBeenCalledWith(true));
-    expect(mockCreateMetric).toHaveBeenCalledTimes(2);
-    expect(mockCreateMetric).toHaveBeenNthCalledWith(
-      1,
+    expect(mockCreateMetrics).toHaveBeenCalledTimes(1);
+    expect(mockCreateMetrics).toHaveBeenCalledWith([
       expect.objectContaining({
         type: 'chest',
         unit: 'cm',
         value: 102,
         timezone: 'UTC',
         date: DAY.getTime(),
-      })
-    );
-    expect(mockCreateMetric).toHaveBeenNthCalledWith(
-      2,
-      expect.objectContaining({ type: 'waist', unit: 'cm', value: 84 })
-    );
+      }),
+      expect.objectContaining({ type: 'waist', unit: 'cm', value: 84, date: DAY.getTime() }),
+    ]);
     expect(showSnackbar).toHaveBeenCalledWith('success', 'voiceInput.command.measurement.saved:2');
   });
 
@@ -187,8 +183,8 @@ describe('VoiceMeasurementSheet', () => {
     fireEvent.click(screen.getByText('common.save'));
 
     await waitFor(() => expect(onClose).toHaveBeenCalledWith(true));
-    expect(mockCreateMetric.mock.calls[0][0].value).toBeCloseTo(38.1, 5);
-    expect(mockCreateMetric.mock.calls[0][0].unit).toBe('cm');
+    expect(mockCreateMetrics.mock.calls[0][0][0].value).toBeCloseTo(38.1, 5);
+    expect(mockCreateMetrics.mock.calls[0][0][0].unit).toBe('cm');
   });
 
   it('saves the exact centimeters of a field left untouched on an imperial account', async () => {
@@ -198,7 +194,7 @@ describe('VoiceMeasurementSheet', () => {
     fireEvent.click(screen.getByText('common.save'));
 
     await waitFor(() => expect(onClose).toHaveBeenCalledWith(true));
-    expect(mockCreateMetric.mock.calls[0][0].value).toBe(83.97);
+    expect(mockCreateMetrics.mock.calls[0][0][0].value).toBe(83.97);
   });
 
   it('removes a row and saves only the others', async () => {
@@ -214,8 +210,8 @@ describe('VoiceMeasurementSheet', () => {
     fireEvent.click(screen.getByText('common.save'));
 
     await waitFor(() => expect(onClose).toHaveBeenCalledWith(true));
-    expect(mockCreateMetric).toHaveBeenCalledTimes(1);
-    expect(mockCreateMetric).toHaveBeenCalledWith(expect.objectContaining({ type: 'waist' }));
+    expect(mockCreateMetrics).toHaveBeenCalledTimes(1);
+    expect(mockCreateMetrics).toHaveBeenCalledWith([expect.objectContaining({ type: 'waist' })]);
   });
 
   it('starts empty with a note, adds a part from its chip and disables Save until it has a value', async () => {
@@ -229,9 +225,9 @@ describe('VoiceMeasurementSheet', () => {
     fireEvent.click(screen.getByText('common.save'));
 
     await waitFor(() => expect(onClose).toHaveBeenCalledWith(true));
-    expect(mockCreateMetric).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'neck', value: 38 })
-    );
+    expect(mockCreateMetrics).toHaveBeenCalledWith([
+      expect.objectContaining({ type: 'neck', value: 38 }),
+    ]);
   });
 
   it('disables Save for an invalid or zero value and writes nothing', () => {
@@ -241,11 +237,11 @@ describe('VoiceMeasurementSheet', () => {
     expect((screen.getByText('common.save') as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(field('waist'), { target: { value: '0' } });
     expect((screen.getByText('common.save') as HTMLButtonElement).disabled).toBe(true);
-    expect(mockCreateMetric).not.toHaveBeenCalled();
+    expect(mockCreateMetrics).not.toHaveBeenCalled();
   });
 
-  it('keeps the sheet open on a failure and retries only the rows not yet saved', async () => {
-    mockCreateMetric.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('db'));
+  it('keeps every row when the save fails, so Save can be retried with all of them', async () => {
+    mockCreateMetrics.mockRejectedValueOnce(new Error('db'));
     const { onClose } = renderSheet(
       measurement([
         { type: 'chest', cm: 102 },
@@ -257,14 +253,15 @@ describe('VoiceMeasurementSheet', () => {
 
     await waitFor(() => expect(handleError).toHaveBeenCalled());
     expect(onClose).not.toHaveBeenCalled();
-    expect(screen.queryByLabelText('bodyMetrics.metrics.chest')).toBeNull();
+    expect(field('chest').value).toBe('102');
+    expect(field('waist').value).toBe('84');
 
-    mockCreateMetric.mockResolvedValue(undefined);
     fireEvent.click(screen.getByText('common.save'));
 
     await waitFor(() => expect(onClose).toHaveBeenCalledWith(true));
-    expect(mockCreateMetric).toHaveBeenCalledTimes(3);
-    expect(mockCreateMetric.mock.calls[2][0].type).toBe('waist');
+    expect(mockCreateMetrics).toHaveBeenCalledTimes(2);
+    expect(mockCreateMetrics.mock.calls[1][0]).toHaveLength(2);
+    expect(showSnackbar).toHaveBeenCalledWith('success', 'voiceInput.command.measurement.saved:2');
   });
 
   it('closes unsaved when dismissed', () => {
@@ -273,6 +270,6 @@ describe('VoiceMeasurementSheet', () => {
     fireEvent.click(screen.getByText('dismiss'));
 
     expect(onClose).toHaveBeenCalledWith(false);
-    expect(mockCreateMetric).not.toHaveBeenCalled();
+    expect(mockCreateMetrics).not.toHaveBeenCalled();
   });
 });

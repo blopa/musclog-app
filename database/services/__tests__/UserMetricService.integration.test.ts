@@ -1,0 +1,48 @@
+import '@/database/services/__tests__/cycleTestSetup';
+
+import { database } from '@/database/database-instance';
+import type UserMetric from '@/database/models/UserMetric';
+import { UserMetricService } from '@/database/services/UserMetricService';
+
+const DAY = new Date(2026, 10, 26).getTime();
+
+describe('UserMetricService.createMetrics', () => {
+  it('returns an empty list and does not touch the database for no input', async () => {
+    const writeSpy = jest.spyOn(database, 'write');
+
+    await expect(UserMetricService.createMetrics([])).resolves.toEqual([]);
+    expect(writeSpy).not.toHaveBeenCalled();
+
+    writeSpy.mockRestore();
+  });
+
+  it('writes every metric in one database write and one batch', async () => {
+    const writeSpy = jest.spyOn(database, 'write');
+    const batchSpy = jest.spyOn(database, 'batch');
+
+    const created = await UserMetricService.createMetrics([
+      { type: 'chest', value: 102, unit: 'cm', date: DAY, timezone: 'UTC' },
+      { type: 'waist', value: 84, unit: 'cm', date: DAY, timezone: 'UTC' },
+      { type: 'neck', value: 38, unit: 'cm', date: DAY, timezone: 'UTC' },
+    ]);
+
+    expect(created).toHaveLength(3);
+    expect(created.map((metric: UserMetric) => metric.type)).toEqual(['chest', 'waist', 'neck']);
+    expect(writeSpy).toHaveBeenCalledTimes(1);
+    expect(batchSpy).toHaveBeenCalledTimes(1);
+
+    writeSpy.mockRestore();
+    batchSpy.mockRestore();
+  });
+
+  it('stores each value encrypted and keeps the day and timezone', async () => {
+    const [metric] = await UserMetricService.createMetrics([
+      { type: 'arms', value: 38.1, unit: 'cm', date: DAY, timezone: 'Europe/Amsterdam' },
+    ]);
+
+    expect(metric.valueRaw).toBeTruthy();
+    expect(metric.valueRaw).not.toBe('38.1');
+    expect(metric.date).toBe(DAY);
+    expect(metric.timezone).toBe('Europe/Amsterdam');
+  });
+});

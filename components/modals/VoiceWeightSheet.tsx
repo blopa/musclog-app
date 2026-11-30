@@ -8,11 +8,8 @@ import { NumericTextField } from '@/components/theme/NumericTextField';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { useSettings } from '@/hooks/useSettings';
-import {
-  localCalendarDayDate,
-  localCalendarDayPlusDays,
-  localDayStartMs,
-} from '@/utils/calendarDate';
+import { useVoiceDayChoice } from '@/hooks/useVoiceDayChoice';
+import { localDayStartMs } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
 import { getDecimalSeparator, parseStrictLocalizedNumber } from '@/utils/localizedDecimalInput';
 import { showSnackbar } from '@/utils/snackbarService';
@@ -40,29 +37,11 @@ export function VoiceWeightSheet({ weighIn, onClose }: VoiceWeightSheetProps) {
           kgToDisplay(weighIn.weightKg, units)
         )
   );
-  const today = localCalendarDayDate(new Date());
-  const days = [today, localCalendarDayPlusDays(today, -1)];
-  if (!days.some((day) => day.getTime() === weighIn.day.getTime())) {
-    days.push(weighIn.day);
-  }
-
-  const [dayTime, setDayTime] = useState(() => weighIn.day.getTime());
+  const { days, dayTime, setDayTime, dayLabel } = useVoiceDayChoice(weighIn.day);
   const [isSaving, setIsSaving] = useState(false);
   const value = parseStrictLocalizedNumber(draft, separator);
   const isValid = value !== null && value > 0;
   const isInvalid = draft !== '' && !isValid;
-
-  const dayLabel = (day: Date) => {
-    if (day.getTime() === today.getTime()) {
-      return t('common.today');
-    }
-
-    if (day.getTime() === days[1].getTime()) {
-      return t('common.yesterday');
-    }
-
-    return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(day);
-  };
 
   const save = async () => {
     if (!isValid) {

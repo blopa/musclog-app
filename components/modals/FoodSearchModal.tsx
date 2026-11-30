@@ -337,7 +337,8 @@ export function FoodSearchModal({
   const [searchQuery, setSearchQuery] = useState('');
   const [searchSessionIcon, setSearchSessionIcon] = useState<LucideIcon>(pickRandomFoodIcon);
   const [activeFilter, setActiveFilter] = useState('all');
-  const isPickMode = !!onFoodPicked;
+  const searchMode = { isPick: !!onFoodPicked, showMealsTab: !onFoodPicked };
+  const activeTab = !searchMode.showMealsTab && activeFilter === 'meals' ? 'all' : activeFilter;
   const [selectedFood, setSelectedFood] = useState<FoodItem | null>(null);
   const [selectedMeal, setSelectedMeal] = useState<Meal | null>(null);
   const [isFoodDetailsVisible, setIsFoodDetailsVisible] = useState(false);
@@ -785,7 +786,7 @@ export function FoodSearchModal({
   }, []);
 
   const filteredResults = useMemo(() => {
-    switch (activeFilter) {
+    switch (activeTab) {
       case 'myFoods':
         return resultsBySource.local;
       case 'openfood':
@@ -796,7 +797,7 @@ export function FoodSearchModal({
       default:
         return resultsBySource.all;
     }
-  }, [activeFilter, resultsBySource]);
+  }, [activeTab, resultsBySource]);
 
   const FILTER_TABS = useMemo(() => {
     return [
@@ -821,7 +822,7 @@ export function FoodSearchModal({
             },
           ]
         : []),
-      ...(isPickMode
+      ...(!searchMode.showMealsTab
         ? []
         : [
             {
@@ -837,7 +838,7 @@ export function FoodSearchModal({
     ];
   }, [
     t,
-    isPickMode,
+    searchMode.showMealsTab,
     resultsBySource.all.length,
     resultsBySource.api.length,
     resultsBySource.usda.length,
@@ -854,7 +855,7 @@ export function FoodSearchModal({
     }
 
     const update = () => {
-      setActiveFilter(isPickMode && initialTab === 'meals' ? 'all' : initialTab);
+      setActiveFilter(initialTab);
 
       if (initialQuery) {
         setSearchQuery(initialQuery);
@@ -862,7 +863,7 @@ export function FoodSearchModal({
     };
 
     update();
-  }, [initialTab, initialQuery, visible, isPickMode]);
+  }, [initialTab, initialQuery, visible, searchMode.isPick]);
 
   useEffect(() => {
     const syncFilter = () => {
@@ -873,14 +874,10 @@ export function FoodSearchModal({
       if (activeFilter === 'usda' && resultsBySource.usda.length === 0) {
         setActiveFilter('all');
       }
-
-      if (isPickMode && activeFilter === 'meals') {
-        setActiveFilter('all');
-      }
     };
 
     syncFilter();
-  }, [activeFilter, isPickMode, resultsBySource.api.length, resultsBySource.usda.length]);
+  }, [activeFilter, resultsBySource.api.length, resultsBySource.usda.length]);
 
   const handleFoodClick = (food: UnifiedFoodResult) => {
     const foodItem: FoodItem = {
@@ -953,7 +950,7 @@ export function FoodSearchModal({
   const { rows, endReached } = buildFoodSearchRows<FoodItem, MealCardData>({
     t,
     searchQuery,
-    activeFilter: activeFilter as FoodSearchFilter,
+    activeFilter: activeTab as FoodSearchFilter,
     search: {
       isInitialLoad,
       isLoadingLocal,
@@ -992,7 +989,7 @@ export function FoodSearchModal({
     },
     recent: recentFoods,
     showYesterday:
-      !isPickMode &&
+      !searchMode.isPick &&
       !isLoadingYesterday &&
       !hasItemsTrackedForSelectedDate &&
       !!yesterdayMealData &&
@@ -1188,7 +1185,7 @@ export function FoodSearchModal({
   };
 
   const headerRight =
-    isPickMode && !onCreatePress ? undefined : (
+    searchMode.isPick && !onCreatePress ? undefined : (
       <Pressable onPress={onCreatePress}>
         <Text className="text-sm font-semibold text-accent-primary">
           {t('foodSearch.createFood')}
@@ -1202,7 +1199,7 @@ export function FoodSearchModal({
         visible={visible}
         onClose={onClose}
         title={
-          isPickMode
+          searchMode.isPick
             ? t('food.estimateReview.chooseFood')
             : t('food.meals.addFoodTo', {
                 meal: mealType
@@ -1259,11 +1256,7 @@ export function FoodSearchModal({
           </View>
 
           <View className="border-b border-border-light bg-bg-primary">
-            <UnderlineTabs
-              tabs={FILTER_TABS}
-              activeTab={activeFilter}
-              onTabChange={setActiveFilter}
-            />
+            <UnderlineTabs tabs={FILTER_TABS} activeTab={activeTab} onTabChange={setActiveFilter} />
           </View>
 
           <FlatList

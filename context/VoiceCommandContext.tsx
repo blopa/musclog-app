@@ -38,6 +38,7 @@ import { aiReadiness } from '@/utils/aiReadiness';
 import { combineLocalDateAndTime, formatLocalCalendarDayIso } from '@/utils/calendarDate';
 import { AiCreditsError } from '@/utils/coachAI';
 import { handleError } from '@/utils/handleError';
+import { singleFoodOf } from '@/utils/trackedMealTotals';
 import type { VoiceAction, VoiceActionTool, VoiceScreen } from '@/utils/voiceCommand/types';
 import { setPendingVoiceAction } from '@/utils/voiceCommand/voiceActionInbox';
 import type { WorkoutChoice } from '@/utils/voiceCommand/workoutMatch';
@@ -402,7 +403,7 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
       mealSavedRef.current = true;
       showSnackbar(
         'success',
-        ingredients.length === 1
+        singleFoodOf(ingredients)
           ? t('food.estimateReview.logged')
           : t('voiceInput.command.mealLogged')
       );

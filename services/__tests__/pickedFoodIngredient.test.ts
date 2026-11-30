@@ -40,7 +40,10 @@ const ingredient: TrackMealIngredient = {
 };
 
 function food(overrides: Partial<Food> & { id: string; resolvedNutritionBasis?: string }): Food {
-  return overrides as unknown as Food;
+  return {
+    canScaleByGrams: overrides.resolvedNutritionBasis !== 'per_serving',
+    ...overrides,
+  } as unknown as Food;
 }
 
 beforeEach(() => {

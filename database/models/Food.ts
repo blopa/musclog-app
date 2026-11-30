@@ -228,6 +228,10 @@ export default class Food extends Model {
     return this.nutritionBasis === 'per_serving' ? 'per_serving' : 'per_100g';
   }
 
+  get canScaleByGrams(): boolean {
+    return this.resolvedNutritionBasis !== 'per_serving';
+  }
+
   getCaloriesPer100g(): number {
     return this.calories;
   }

@@ -8,7 +8,7 @@ import FoodAlias from '@/database/models/FoodAlias';
 import FoodFoodPortion from '@/database/models/FoodFoodPortion';
 import FoodPortion from '@/database/models/FoodPortion';
 import MealFood from '@/database/models/MealFood';
-import { fetchByIds } from '@/database/queryByIds';
+import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
 import { ProductV3 } from '@/types/openFoodFacts';
 import { getMusclogQualityScores, type MusclogProduct } from '@/utils/musclogProduct';
 import { getProductName } from '@/utils/openFoodFactsMapper';
@@ -587,6 +587,10 @@ export class FoodService {
     } catch (error) {
       return null;
     }
+  }
+
+  static getLiveFoodsByIds(foodIds: readonly string[]): Promise<Map<string, Food>> {
+    return fetchMapByIds<Food>('foods', 'id', foodIds, Q.where('deleted_at', Q.eq(null)));
   }
 
   static async getFoodById(id: string): Promise<Food | null> {
