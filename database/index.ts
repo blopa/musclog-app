@@ -1,5 +1,4 @@
 export { database } from './database-instance';
-
 export { default as ChatMessage } from './models/ChatMessage';
 export { default as DebugDump } from './models/DebugDump';
 export { default as Exercise } from './models/Exercise';
@@ -16,7 +15,6 @@ export { default as WorkoutPlan } from './models/WorkoutPlan';
 export { default as WorkoutPlanTemplate } from './models/WorkoutPlanTemplate';
 export { default as WorkoutTemplate } from './models/WorkoutTemplate';
 export { default as WorkoutTemplateSet } from './models/WorkoutTemplateSet';
-
 export { ScheduleRepository } from './repositories/ScheduleRepository';
 export { WorkoutLogRepository } from './repositories/WorkoutLogRepository';
 export { WorkoutPlanRepository } from './repositories/WorkoutPlanRepository';
