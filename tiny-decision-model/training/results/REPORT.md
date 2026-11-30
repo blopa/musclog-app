@@ -1,6 +1,6 @@
 # Voice command router
 
-2026-12-01 00:26. Encoder `multilingual-e5-small-q8_0-trimmed.gguf` (53 MB) on llama.cpp (version: 10256 (6c8dcaa7a)), desktop CPU, no phone.
+2026-12-01 00:33. Encoder `multilingual-e5-small-q8_0-trimmed.gguf` (53 MB) on llama.cpp (version: 10256 (6c8dcaa7a)), desktop CPU, no phone.
 
 - Training sentences: 64597 (de 1808, en 48411, es 1800, fr 1811, nl 1801, pl 1806, pt 1795, ru 1806, tr 3559).
 - Repeated rows: 902.
