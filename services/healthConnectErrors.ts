@@ -120,6 +120,14 @@ export function isHealthPermissionError(error: unknown): error is HealthConnectE
   return error instanceof HealthConnectError && HEALTH_PERMISSION_ERROR_CODES.has(error.code);
 }
 
+const NATIVE_ERROR_CODE = /^[A-Z][A-Z0-9_]{1,40}$/;
+
+function nativeErrorCode(error: Error | undefined): string | undefined {
+  const code = (error as { code?: unknown } | undefined)?.code;
+
+  return typeof code === 'string' && NATIVE_ERROR_CODE.test(code) ? code : undefined;
+}
+
 export class HealthConnectErrorFactory {
   static sdkNotAvailable(originalError?: Error): HealthConnectError {
     return new HealthConnectError(
@@ -152,13 +160,17 @@ export class HealthConnectErrorFactory {
   }
 
   static readFailed(recordType: string, originalError?: Error): HealthConnectError {
+    const nativeCode = nativeErrorCode(originalError);
+
     return new HealthConnectError(
       HealthConnectErrorCode.READ_FAILED,
-      `Failed to read ${recordType} from Health Connect`,
+      nativeCode
+        ? `Failed to read ${recordType} from Health Connect (${nativeCode})`
+        : `Failed to read ${recordType} from Health Connect`,
       {
         originalError,
         retryable: true,
-        context: { recordType },
+        context: nativeCode ? { recordType, nativeCode } : { recordType },
       }
     );
   }

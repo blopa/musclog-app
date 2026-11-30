@@ -172,6 +172,34 @@ describe('HealthConnectErrorFactory', () => {
     expect(error.context).toEqual({ recordType: 'BodyFat' });
   });
 
+  describe('readFailed with a native rejection', () => {
+    const nativeRejection = (code: unknown) =>
+      Object.assign(new Error('Caller 4c1f has no access to the record'), { code });
+
+    it('names the native error code, so a failed read says why instead of only what', () => {
+      const error = HealthConnectErrorFactory.readFailed(
+        'Steps',
+        nativeRejection('SERVICE_UNAVAILABLE')
+      );
+
+      expect(error.message).toBe('Failed to read Steps from Health Connect (SERVICE_UNAVAILABLE)');
+      expect(error.context).toEqual({ recordType: 'Steps', nativeCode: 'SERVICE_UNAVAILABLE' });
+    });
+
+    it.each([
+      ['a code that is not an identifier', 'Caller 4c1f has no access'],
+      ['a numeric code', 500],
+      ['a lowercase code', 'service_unavailable'],
+      ['an empty code', ''],
+      ['no code', undefined],
+    ])('leaves the message alone for %s, so no free text reaches Sentry', (_label, code) => {
+      const error = HealthConnectErrorFactory.readFailed('Steps', nativeRejection(code));
+
+      expect(error.message).toBe('Failed to read Steps from Health Connect');
+      expect(error.context).toEqual({ recordType: 'Steps' });
+    });
+  });
+
   it('captures both sides of a sync conflict so the resolver can compare them', () => {
     const error = HealthConnectErrorFactory.syncConflict('weight', 80, 81.5);
 

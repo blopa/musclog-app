@@ -3,6 +3,24 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## Health Connect read failures named no cause (2026-11-30)
+
+Sentry: `HealthConnectError: Failed to read Steps from Health Connect` and `… ActiveCaloriesBurned …`
+(`healthConnectFitness.android.syncDailySteps` / `syncLoop`), build 2.18.17+365, one Samsung phone, one
+manual sync: three failed reads of `ActiveCaloriesBurned`, then `Steps`. The event held no stack and
+no cause, so nothing said whether the permission was gone, Health Connect had stopped or its read quota
+was spent. `react-native-health-connect` rejects with a code that tells them apart (`PERMISSION_ERROR`,
+`SERVICE_UNAVAILABLE`, `IO_EXCEPTION`, `UNDERLYING_ERROR`, …), but `HealthConnectErrorFactory.readFailed`
+kept the rejection only in `originalError`, which Sentry never sends.
+
+**Fix**: `readFailed` puts that code in the message (`Failed to read Steps from Health Connect
+(SERVICE_UNAVAILABLE)`) and in `context.nativeCode`, only when it is an upper-case identifier, so the
+native text (which can name a package or a record) never travels. Each cause is now its own Sentry
+issue. The root cause of the 2026-11-30 event is still unknown. When the next one arrives, a
+`PERMISSION_ERROR` means the read should be treated like `isHealthPermissionError` (silent, with the
+"permission revoked" message), and `SERVICE_UNAVAILABLE` or `UNDERLYING_ERROR` on every type means
+Health Connect itself (quota, sync in progress) and a manual sync should not report it.
+
 ## Workout generation was offered to AI on the phone (2026-11-29)
 
 Sentry: `Error: Context is full`, `coachAI.generateStructured[generateWorkoutPlan]`, build
