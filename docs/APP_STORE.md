@@ -314,7 +314,7 @@ All three are `READY_TO_SUBMIT`: ten localizations, every territory, Family Shar
 2. Attach the three purchases to the version.
 3. Add to the App Review notes: "Settings, Help & feedback, Support Musclog: three optional one-time purchases that each give the same supporter badge on the profile and the app icon. They unlock no features and are separate from the Musclog Iron subscription. Restore purchase is on the same screen."
 
-App Privacy labels: unchanged (Purchase History, User ID and Device ID are already listed for RevenueCat). App Store Server Notifications must point at RevenueCat (not set as of 2026-11-30).
+App Privacy labels: unchanged (Purchase History, User ID and Device ID are already listed for RevenueCat). App Store Server Notifications must point at RevenueCat (set for Production and Sandbox, Version 2, as of 2026-11-30).
 
 ## The Premium identity harness build
 
