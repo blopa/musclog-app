@@ -233,6 +233,7 @@ export function ZoomableImageModal({ visible, onClose, uri }: ZoomableImageModal
   );
 }
 
+// NativeWind doesn't reach GestureHandlerRootView or Reanimated's Animated.View.
 const styles = StyleSheet.create({
   root: { flex: 1 },
   backdrop: { backgroundColor: '#000' },
