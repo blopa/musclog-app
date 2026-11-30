@@ -8,7 +8,9 @@ import { database } from '@/database/database-instance';
 import { dumpDatabase } from '@/database/exportDb.web';
 import { restoreDatabase } from '@/database/importDb';
 import Food from '@/database/models/Food';
+import type FoodAlias from '@/database/models/FoodAlias';
 import { FoodAliasService } from '@/database/services/FoodAliasService';
+import { FoodService } from '@/database/services/FoodService';
 
 const food = (name: string, nutritionBasis?: 'per_serving') =>
   database.write(() =>
@@ -102,6 +104,27 @@ describe('FoodAliasService', () => {
     await FoodAliasService.remember([{ name: 'protein bar', foodId: bar.id }]);
 
     await expect(FoodAliasService.findFoodIds(['protein bar'])).resolves.toEqual(new Map());
+  });
+
+  it('forgets the picks of a food when the food is deleted, and only those', async () => {
+    const gone = await food('Rice G');
+    const kept = await food('Rice H');
+    await FoodAliasService.remember([
+      { name: 'arroz', foodId: gone.id },
+      { name: 'rice g', foodId: gone.id },
+      { name: 'arroz integral', foodId: kept.id },
+    ]);
+
+    await FoodService.deleteFood(gone.id);
+
+    const live = await database
+      .get<FoodAlias>('food_aliases')
+      .query(Q.where('deleted_at', Q.eq(null)))
+      .fetch();
+    expect(live.map(({ alias, foodId }) => [alias, foodId])).toEqual([['arroz integral', kept.id]]);
+    await expect(FoodAliasService.findFoodIds(['arroz', 'arroz integral'])).resolves.toEqual(
+      new Map([['arroz integral', kept.id]])
+    );
   });
 
   it('carries remembered names through a backup round trip', async () => {

@@ -4,6 +4,7 @@ import convert from 'convert';
 import { findFoundationFoodExternalIds } from '@/data/foundationFoodCatalogue';
 import { database } from '@/database/database-instance';
 import Food, { type FoodLabels, type MicrosData } from '@/database/models/Food';
+import FoodAlias from '@/database/models/FoodAlias';
 import FoodFoodPortion from '@/database/models/FoodFoodPortion';
 import FoodPortion from '@/database/models/FoodPortion';
 import MealFood from '@/database/models/MealFood';
@@ -696,6 +697,14 @@ export class FoodService {
         .fetch();
       for (const ffp of foodFoodPortions) {
         await writer.callWriter(() => ffp.markAsDeleted());
+      }
+
+      const aliases = await database
+        .get<FoodAlias>('food_aliases')
+        .query(Q.where('food_id', id), Q.where('deleted_at', Q.eq(null)))
+        .fetch();
+      for (const alias of aliases) {
+        await writer.callWriter(() => alias.markAsDeleted());
       }
     });
   }
