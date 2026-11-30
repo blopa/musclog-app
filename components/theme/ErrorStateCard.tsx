@@ -24,7 +24,6 @@ export function ErrorStateCard({
   const defaultButtonLabel = buttonLabel || t('common.tryAgain');
   return (
     <View className="flex-col items-center gap-4 rounded-card border-2 border-dashed border-status-error/20 bg-status-error/5 p-6">
-      {/* Icon */}
       <View
         className="h-12 w-12 items-center justify-center rounded-full"
         style={{ backgroundColor: theme.colors.status.error10 }}
@@ -32,13 +31,11 @@ export function ErrorStateCard({
         <Icon size={theme.iconSize.xl} color={theme.colors.status.error} />
       </View>
 
-      {/* Content */}
       <View className="items-center">
         <Text className="mb-1 text-center font-bold text-text-primary">{title}</Text>
         <Text className="text-center text-sm text-text-secondary">{description}</Text>
       </View>
 
-      {/* Button */}
       {onButtonPress ? (
         <Pressable
           className="mt-2 flex-row items-center gap-2 rounded-control border border-accent-primary px-6 py-2 active:scale-95"

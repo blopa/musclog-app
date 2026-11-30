@@ -19,15 +19,9 @@ type ChatDraftApi = {
   update: (patch: DraftPatch) => Promise<void>;
 };
 
-/** What the last reply said about the next step: the answers it asked about, and whether to review. */
 type ReplyHints = { askedFields: FieldKey[]; readyForReview: boolean };
 const NO_HINTS: ReplyHints = { askedFields: [], readyForReview: false };
 
-/**
- * The setup conversation. It keeps its own transcript in the AI-setup draft and never touches
- * `chat_messages`, the coach's history, or the coach's prompts. The turn itself (ask, validate,
- * merge) is `runOnboardingTurn`; this hook owns the transcript, the in-flight request and saving.
- */
 export function useAiOnboardingChat({ draft, update }: ChatDraftApi) {
   const { provider, mode } = draft;
   const [chat, dispatch] = useReducer(chatReducer, initialChatState);
@@ -38,11 +32,8 @@ export function useAiOnboardingChat({ draft, update }: ChatDraftApi) {
   const sendingRef = useRef(false);
   const persistedMessages = useRef<ChatMessage[]>(draft.messages);
 
-  // Resume: the saved transcript is the starting state, and a turn cut off mid-flight shows as
-  // unanswered with Retry rather than silently vanishing.
   useEffect(() => {
     dispatch({ type: 'hydrate', messages: persistedMessages.current });
-    // Only on mount: later changes come from this hook itself.
   }, []);
 
   useEffect(() => {
@@ -127,7 +118,6 @@ export function useAiOnboardingChat({ draft, update }: ChatDraftApi) {
     await runTurn(chat.messages.slice(0, -1), last.text);
   }, [chat.messages, runTurn]);
 
-  /** Stops a turn in flight; the message goes back to the composer instead of being lost. */
   const cancel = useCallback(() => {
     const last = chat.messages[chat.messages.length - 1];
     if (last?.role === 'user') {

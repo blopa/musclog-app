@@ -27,10 +27,6 @@ import {
 } from './unitConversion';
 import { getDefaultUsernameForGender } from './usernameUtils';
 
-/**
- * Display DOB using the user's locale (numeric day/month/year).
- * For parsing user input back to storage, use {@link parseDobStringToLocalDayStartMs}.
- */
 export function formatDateOfBirthFromTimestamp(
   timestamp: number,
   localeTag: string = DEFAULT_LANG
@@ -50,9 +46,6 @@ export function parseMmDdYyyyDateOfBirthToLocalDayStartMs(dob: string): number {
   return localDayStartMs(new Date(year, month, day));
 }
 
-/**
- * Parse DOB from UI: prefers unambiguous `yyyy-MM-dd`, then legacy US `MM/DD/YYYY`.
- */
 export function parseDobStringToLocalDayStartMs(dob: string): number {
   const s = dob.trim();
   if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
@@ -62,10 +55,6 @@ export function parseDobStringToLocalDayStartMs(dob: string): number {
   return parseMmDdYyyyDateOfBirthToLocalDayStartMs(s);
 }
 
-/**
- * Parse stored/display DOB for pickers: supports MM/DD/YYYY and yyyy-MM-dd (ISO date-only).
- * Returns local start-of-day for consistent DatePicker display.
- */
 export function parseDobDisplayStringToPickerDate(dobString: string): Date {
   const s = dobString.trim();
   if (!s) {
@@ -86,9 +75,6 @@ export function parseDobDisplayStringToPickerDate(dobString: string): Date {
   return localCalendarDayDate(new Date());
 }
 
-/**
- * Load initial fitness form data from user + latest metrics (same source as onboarding).
- */
 export async function loadFitnessDetailsInitialData(
   units: 'imperial' | 'metric',
   localeTag: string = DEFAULT_LANG
@@ -147,14 +133,8 @@ export async function loadFitnessDetailsInitialData(
   };
 }
 
-/**
- * A profile write in storage terms: metric values, a birthday as local-midnight milliseconds, and
- * every field optional so a partial update (the profile "update with AI" flow) touches only what
- * it names. {@link persistFitnessDetails} is the form-shaped entry that delegates here.
- */
 export type FitnessProfileWrite = {
   fullName?: string;
-  /** `null` removes the birthday; leaving it out keeps what is stored. */
   dateOfBirthMs?: number | null;
   gender?: Gender;
   fitnessGoal?: FitnessGoal;
@@ -167,7 +147,6 @@ export type FitnessProfileWrite = {
   units?: Units;
 };
 
-/** One reading per metric per local day: the first write creates it, later ones update it. */
 async function upsertTodayMetric(
   type: 'weight' | 'height' | 'body_fat',
   value: number,
@@ -194,12 +173,6 @@ async function upsertTodayMetric(
   }
 }
 
-/**
- * The single writer for the profile's fitness fields: user row, today's body metrics, and the unit
- * system. Idempotent for a given day, so going back and forth in onboarding never stacks readings.
- * A missing user is created only when the fields a user needs are all present; an existing user
- * receives just the fields given.
- */
 export async function persistFitnessProfile(data: FitnessProfileWrite): Promise<User> {
   const fullName = data.fullName?.trim() || undefined;
   let user = await UserService.getCurrentUser();
@@ -231,7 +204,6 @@ export async function persistFitnessProfile(data: FitnessProfileWrite): Promise<
     });
   }
 
-  // One reading per metric, each its own row, so the three upserts do not wait for each other.
   await Promise.all([
     data.weightKg !== undefined && data.weightKg > 0
       ? upsertTodayMetric('weight', data.weightKg, 'kg')
@@ -251,16 +223,11 @@ export async function persistFitnessProfile(data: FitnessProfileWrite): Promise<
   return user;
 }
 
-/**
- * Persist fitness details (user profile fields + today's body metrics + units).
- * Mirrors onboarding `saveFitnessData` behavior.
- */
 export async function persistFitnessDetails(data: FitnessDetails): Promise<void> {
   const weightDisplay = parseFloat(data.weight);
   const heightDisplay = parseFloat(data.height);
 
   await persistFitnessProfile({
-    // The form holds the whole answer, so an empty birthday means the person has none.
     dateOfBirthMs: data.dob?.trim() ? parseDobStringToLocalDayStartMs(data.dob) : null,
     gender: data.gender,
     fitnessGoal: data.fitnessGoal,

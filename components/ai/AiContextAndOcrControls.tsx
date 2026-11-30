@@ -14,10 +14,6 @@ type AiHistoryPickersProps = {
   onWorkoutHistoryDaysChange: (value: WorkoutHistoryDays) => void;
 };
 
-/**
- * Shared nutrition-log and workout history window pickers used by both the main AI
- * behavior settings screen and the coach quick-settings modal.
- */
 export function AiHistoryPickers({
   nutritionLogHistoryDays,
   onNutritionLogHistoryDaysChange,
@@ -41,20 +37,14 @@ export function AiHistoryPickers({
 }
 
 type AiOcrAndFoundationTogglesProps = {
-  /** True when the active resolved provider (`aiProvider`) is `'on-device'`. */
   isOnDevice: boolean;
   useOcrBeforeAi: boolean;
   onUseOcrBeforeAiChange: (value: boolean) => void;
   sendFoundationFoodsToLlm: boolean;
   onSendFoundationFoodsToLlmChange: (value: boolean) => void;
-  /** Quick settings hides the OCR row while on-device AI manages OCR implicitly. */
   hideOcrWhenOnDevice?: boolean;
 };
 
-/**
- * Shared OCR-before-AI and Foundation Foods toggles for AI settings and coach quick settings.
- * On-device AI forces OCR on and disables Foundation Foods.
- */
 export function AiOcrAndFoundationToggles({
   isOnDevice,
   useOcrBeforeAi,

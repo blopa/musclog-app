@@ -98,8 +98,6 @@ export default function RestTimerScreen() {
 
   const { defaultRestSeconds, restTimerHaptics, restHapticStrength, restHeadsUpSeconds } =
     useSettings();
-  // The placeholder is the configured default, so the ring is drawn against the right length even
-  // before the set's own rest is read (it used to be a hard-coded 90 against a real 60).
   const [restTime, setRestTime] = useState(defaultRestSeconds);
   const [initialRestTime, setInitialRestTime] = useState(defaultRestSeconds);
   const [isTimerReady, setIsTimerReady] = useState(false);
@@ -109,14 +107,11 @@ export default function RestTimerScreen() {
   const [isWorkoutOverviewModalVisible, setIsWorkoutOverviewModalVisible] = useState(false);
   const [rotationAnim] = useState(() => new Animated.Value(0));
   const countdownIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  // Wall-clock timestamp (ms) when the rest period should end.
-  // Stored in a ref so interval callbacks always read the latest value without re-creating the interval.
   const endAtRef = useRef<number>(0);
 
   const hasRequiredParams = Boolean(workoutLogId && completedSetOrder !== null);
   const isLoading = hasRequiredParams ? sessionLoading : false;
 
-  // Helper function to determine error state
   const getRestTimerError = (): string | null => {
     if (!hasRequiredParams) {
       return t('restTimer.missingWorkoutData');
@@ -135,7 +130,6 @@ export default function RestTimerScreen() {
 
   const error = getRestTimerError();
 
-  // Navigate after rest: skip exercise-transition when next set is in same superset group
   const navigateToNextScreen = useCallback(async () => {
     await clearRestTimerEndAt();
 
@@ -157,7 +151,6 @@ export default function RestTimerScreen() {
 
     const differentExercise = completedSet && nextSet.exercise.id !== completedSet.exercise.id;
 
-    // Only show exercise-transition when switching to a different exercise that is NOT in the same superset
     if (differentExercise && !sameSupersetGroup) {
       router.replace(
         `/app/workout/exercise-transition?workoutLogId=${workoutLogId}&completedExerciseId=${completedSet.exercise.id}&nextExerciseId=${nextSet.exercise.id}`
@@ -171,8 +164,6 @@ export default function RestTimerScreen() {
     );
   }, [completedSet, nextSet, router, workoutLogId]);
 
-  // Resolve rest timer from AsyncStorage (resumed session) or calculate fresh from the completed set.
-  // Uses wall-clock end timestamp so the countdown is immune to app backgrounding.
   useEffect(() => {
     if (!completedSet || !workoutLogId) {
       return;
@@ -182,12 +173,10 @@ export default function RestTimerScreen() {
       const storedEndAt = await getRestTimerEndAt(workoutLogId);
 
       if (storedEndAt !== null) {
-        // Resumed: recalculate from the persisted end timestamp.
         const remaining = Math.ceil((storedEndAt - Date.now()) / 1000);
         endAtRef.current = storedEndAt;
 
         if (remaining <= 0) {
-          // Timer already elapsed while the app was closed — navigate immediately.
           navigateToNextScreen();
           return;
         }
@@ -197,7 +186,6 @@ export default function RestTimerScreen() {
         setRestTime(remaining);
         setIsTimerReady(true);
       } else {
-        // Fresh timer: compute the end timestamp and persist it.
         const duration = resolveRestSeconds(completedSet.set.restTimeAfter, defaultRestSeconds);
         const endAt = Date.now() + duration * 1000;
         endAtRef.current = endAt;
@@ -209,7 +197,6 @@ export default function RestTimerScreen() {
     };
 
     init();
-    // Only run once when completedSet first becomes available.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [completedSet, workoutLogId]);
 
@@ -218,7 +205,6 @@ export default function RestTimerScreen() {
     return () => NotificationService.setRestCueVisible(false);
   }, []);
 
-  // Schedule rest timer notification when rest begins, cancel on unmount (covers skip, auto-navigate, end workout)
   useEffect(() => {
     if (isLoading || !completedSet || initialRestTime <= 0) {
       return;
@@ -231,8 +217,6 @@ export default function RestTimerScreen() {
     };
   }, [isLoading, completedSet, initialRestTime]);
 
-  // Wall-clock countdown: recalculates remaining time from endAtRef on every tick.
-  // Survives app backgrounding because it uses Date.now() instead of state decrement.
   useEffect(() => {
     if (isStaticExport || isLoading || !isTimerReady) {
       return;
@@ -240,7 +224,7 @@ export default function RestTimerScreen() {
 
     if (countdownIntervalRef.current) {
       return;
-    } // Already running
+    }
 
     countdownIntervalRef.current = setInterval(() => {
       const remaining = Math.max(0, Math.ceil((endAtRef.current - Date.now()) / 1000));
@@ -260,10 +244,8 @@ export default function RestTimerScreen() {
         countdownIntervalRef.current = null;
       }
     };
-  }, [isLoading, isTimerReady]); // Start once when timer is ready; endAtRef is a ref so no need to list it
+  }, [isLoading, isTimerReady]);
 
-  // Haptic countdown. Driven by the transition onto a value (see `hapticBeat`), so an unrelated
-  // re-render never buzzes twice.
   const lastRemainingRef = useRef<number | null>(null);
   useEffect(() => {
     if (!isTimerReady) {
@@ -290,7 +272,6 @@ export default function RestTimerScreen() {
 
   const phase = restPhase(restTime, initialRestTime, restHeadsUpSeconds);
 
-  // Navigate when countdown reaches 0
   useEffect(() => {
     if (restTime === 0 && !isLoading && workoutLogId) {
       const timer = setTimeout(() => {
@@ -300,7 +281,6 @@ export default function RestTimerScreen() {
     }
   }, [restTime, isLoading, workoutLogId, completedSet, nextSet, router, navigateToNextScreen]);
 
-  // Spinning loader animation
   useEffect(() => {
     Animated.loop(
       Animated.timing(rotationAnim, {
@@ -312,7 +292,6 @@ export default function RestTimerScreen() {
   }, [rotationAnim]);
 
   const handleMinus5s = () => {
-    // Shift the end timestamp back by 5 s (floor at 1 s from now so we don't go negative)
     endAtRef.current = Math.max(Date.now() + 1_000, endAtRef.current - 5_000);
     const remaining = Math.max(0, Math.ceil((endAtRef.current - Date.now()) / 1000));
     setRestTime(remaining);
@@ -321,7 +300,6 @@ export default function RestTimerScreen() {
       setRestTimerEndAt(workoutLogId, endAtRef.current);
     }
 
-    // Persist change to DB
     const doTask = async () => {
       try {
         if (workoutLog && completedSet) {
@@ -337,7 +315,6 @@ export default function RestTimerScreen() {
   };
 
   const handlePlus5s = () => {
-    // Shift the end timestamp forward by 5 s
     endAtRef.current += 5_000;
     const remaining = Math.ceil((endAtRef.current - Date.now()) / 1000);
     setRestTime(remaining);
@@ -412,7 +389,6 @@ export default function RestTimerScreen() {
             }}
           />
 
-          {/* Header */}
           <View className="relative z-20">
             <WorkoutTimeTracker
               onClose={() => setIsEndWorkoutModalVisible(true)}
@@ -421,8 +397,6 @@ export default function RestTimerScreen() {
             />
           </View>
 
-          {/* Main Content. The timer, controls and cards stack in one scroller: a fixed flex column
-              let the controls and the "Done" row overlap the next-set card on short screens. */}
           <ScrollView
             className="z-10 flex-1"
             contentContainerStyle={{
@@ -434,7 +408,6 @@ export default function RestTimerScreen() {
             showsVerticalScrollIndicator={false}
           >
             <View className="items-center gap-10 px-6">
-              {/* Timer */}
               <RestTimer
                 restTime={restTime}
                 rotationAnim={rotationAnim}
@@ -442,7 +415,6 @@ export default function RestTimerScreen() {
                 phase={phase}
               />
 
-              {/* What is coming, large enough to read from across the gym */}
               {nextSet ? (
                 <View className="items-center gap-1" testID="rest-up-next">
                   <Text
@@ -460,7 +432,6 @@ export default function RestTimerScreen() {
                 </View>
               ) : null}
 
-              {/* Controls */}
               <RestTimerControls
                 onMinus5s={handleMinus5s}
                 onSkipRest={handleSkipRest}
@@ -468,8 +439,6 @@ export default function RestTimerScreen() {
               />
             </View>
             <View className="mx-auto w-full max-w-lg gap-4 px-4 pb-8">
-              {/* Completed Exercise. The name and the set summary wrap onto their own lines
-                  instead of pushing each other past the card's edge. */}
               <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-1 px-2">
                 <View className="min-w-0 grow basis-[160px] flex-row items-center gap-2">
                   <CheckCircle size={theme.iconSize.md} color={theme.colors.accent.primary} />
@@ -490,7 +459,6 @@ export default function RestTimerScreen() {
                 </Text>
               </View>
 
-              {/* Next Exercise Card */}
               {nextSet ? (
                 <DetailedItemCard
                   item={{
@@ -558,18 +526,15 @@ export default function RestTimerScreen() {
               }
             }}
             onFinishAndDiscard={async () => {
-              // Clear active workout from storage when discarding
               if (workoutLog) {
                 await clearActiveWorkoutLogId();
               }
 
-              // navigate to workout screen
               router.replace('/app/workout/workouts');
             }}
           />
         ) : null}
 
-        {/* Workout Session Overview Modal */}
         {isWorkoutOverviewModalVisible ? (
           <WorkoutSessionOverviewModal
             visible={isWorkoutOverviewModalVisible}

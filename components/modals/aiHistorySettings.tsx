@@ -10,13 +10,11 @@ import { PickerButton } from '@/components/theme/PickerButton';
 import type { NutritionLogHistoryDays, WorkoutHistoryDays } from '@/constants/settings';
 import { useTheme } from '@/hooks/useTheme';
 
-/** Both history settings share the same day-count union. */
 type HistoryDays = NutritionLogHistoryDays | WorkoutHistoryDays;
 
 type HistoryKind = 'nutrition' | 'workout';
 
 type HistoryConfig = {
-  /** Translation-key prefix under `settings.aiSettings`, e.g. `nutritionLogHistoryDays`. */
   keyPrefix: string;
   icon: ComponentType<{ size: number; color: string }>;
 };
@@ -56,11 +54,6 @@ type HistoryPickerFieldProps = {
   onChange: (value: HistoryDays) => void;
 };
 
-/**
- * Bordered "history days" picker card plus its selection menu. Used by both the main
- * AI settings screen and the coach quick-settings modal; `kind` switches the translation
- * keys and icon between the nutrition-log and workout variants.
- */
 export function HistoryPickerField({ kind, value, onChange }: HistoryPickerFieldProps) {
   const theme = useTheme();
   const { t } = useTranslation();

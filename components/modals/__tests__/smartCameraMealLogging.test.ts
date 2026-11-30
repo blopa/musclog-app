@@ -1,8 +1,6 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
-// SmartCameraModal is too large to render in a unit test; this pins that it logs nothing itself
-// (`useMealCameraSession.dom.test.tsx` covers how the session writes a meal).
 const source = readFileSync(join(__dirname, '..', 'SmartCameraModal.tsx'), 'utf8').replace(
   /\s+/g,
   ' '

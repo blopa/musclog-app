@@ -117,11 +117,10 @@ describe('rankSubstitutes', () => {
 
   it('prefers the same body region, then the same mechanic and equipment', () => {
     const ranked = rankSubstitutes(bench, pool, ctx());
-    // Chest compounds first; the leg exercise last; shoulders share the torso family with chest.
     expect(ids(ranked).indexOf('Squat')).toBe(ranked.length - 1);
     expect(ranked.find((r) => r.exercise.id === 'Squat')?.sameFamily).toBe(false);
     expect(ranked.find((r) => r.exercise.id === 'Shoulder Press')?.sameFamily).toBe(true);
-    expect(ids(ranked)[0]).toBe('Dumbbell Bench'); // same group + mechanic, dumbbell vs. barbell
+    expect(ids(ranked)[0]).toBe('Dumbbell Bench');
     expect(ids(ranked).indexOf('Cable Fly')).toBeGreaterThan(ids(ranked).indexOf('Machine Press'));
   });
 
@@ -174,7 +173,6 @@ describe('rankSubstitutes', () => {
   });
 
   it('understands both muscle-group vocabularies', () => {
-    // 'quads' (legacy, fine-grained) and 'legs' (catalogue, coarse) are the same region.
     const ranked = rankSubstitutes(ex('Leg Extension', 'quads', 'plate_machine'), [squat], ctx());
     expect(ranked[0].sameFamily).toBe(true);
   });
@@ -236,7 +234,6 @@ describe('excludedExerciseIds / isDisliked', () => {
     { exerciseId: 'squat', kind: 'injury' as const, expiresAt: now + 10 },
     { exerciseId: 'healed', kind: 'injury' as const, expiresAt: now - 10 },
     { exerciseId: 'fly', kind: 'dislike' as const },
-    // A stricter restriction on the same exercise wins over a dislike.
     { exerciseId: 'dips', kind: 'dislike' as const },
     { exerciseId: 'dips', kind: 'never' as const },
   ];

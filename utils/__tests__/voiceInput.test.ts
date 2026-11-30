@@ -6,16 +6,12 @@ import {
   EMPTY_TRANSCRIPT,
   MAX_LOCKED_SILENT_RESTARTS,
   MIN_VOICE_HOLD_MS,
-  NO_VOICE_DRAG,
   resolveNavCenterAction,
   shouldResumeLockedHold,
   transcriptText,
-  VOICE_CANCEL_DISTANCE,
   VOICE_CAPTION_MAX_CHARS,
-  VOICE_LOCK_DISTANCE,
   voiceCaption,
   voiceCaptionSize,
-  voiceDrag,
   voiceFailureForError,
   voiceOutcome,
 } from '@/utils/voiceInput';
@@ -251,7 +247,6 @@ describe('voiceCaption', () => {
     expect(caption.startsWith('…')).toBe(true);
     expect(caption.length - 1).toBeLessThanOrEqual(VOICE_CAPTION_MAX_CHARS);
     expect(caption.endsWith('word79')).toBe(true);
-    // The first kept word is whole.
     expect(words).toContain(` ${caption.slice(1).split(' ')[0]} `);
   });
 
@@ -275,16 +270,6 @@ describe('voiceCaptionSize', () => {
     expect(voiceCaptionSize('a'.repeat(61))).toBe('medium');
     expect(voiceCaptionSize('a'.repeat(140))).toBe('medium');
     expect(voiceCaptionSize('a'.repeat(141))).toBe('small');
-  });
-});
-
-describe('voiceDrag', () => {
-  it('locks after a slide up and cancels after a slide down', () => {
-    expect(voiceDrag(0)).toEqual(NO_VOICE_DRAG);
-    expect(voiceDrag(-VOICE_LOCK_DISTANCE / 2)).toEqual({ lock: 0.5, cancel: 0, action: null });
-    expect(voiceDrag(-VOICE_LOCK_DISTANCE).action).toBe('lock');
-    expect(voiceDrag(VOICE_CANCEL_DISTANCE - 1).action).toBeNull();
-    expect(voiceDrag(VOICE_CANCEL_DISTANCE).action).toBe('cancel');
   });
 });
 

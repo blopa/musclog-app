@@ -18,7 +18,6 @@ function frontmatter(file: string): Record<string, unknown> {
 }
 
 function tomlString(file: string, key: string): string | undefined {
-  // Agent files are flat, so a top-level `key = "value"` line is enough; no TOML parser needed.
   return new RegExp(`^${key}\\s*=\\s*"([^"\\n]*)"`, 'm').exec(read(file))?.[1];
 }
 
@@ -30,7 +29,6 @@ function orchestrationSection(): { text: string; endsAtByte: number } {
   return { text: agents.slice(start, end), endsAtByte: Buffer.byteLength(agents.slice(0, end)) };
 }
 
-/** The "pins" table in AGENTS.md is the human-edited source of truth for each tool's models. */
 function pins(): Record<string, { worker: string; lite: string }> {
   const rows: Record<string, { worker: string; lite: string }> = {};
   for (const line of orchestrationSection().text.split('\n')) {
@@ -47,10 +45,10 @@ function pins(): Record<string, { worker: string; lite: string }> {
 function isIgnoredByGit(file: string): boolean {
   try {
     execFileSync('git', ['check-ignore', '-q', file], { cwd: ROOT });
-    return true; // exit 0: ignored
+    return true;
   } catch (error) {
     if ((error as { status?: number }).status === 1) {
-      return false; // exit 1: not ignored
+      return false;
     }
     throw error;
   }

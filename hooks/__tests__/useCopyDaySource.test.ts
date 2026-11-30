@@ -96,7 +96,6 @@ describe('useCopyDaySource', () => {
     expect(result.current.recentDays).toEqual([]);
   });
 
-  // The day being copied *into* must never be offered as its own source.
   it('lists candidate days excluding the target day', async () => {
     const { result } = render();
 
@@ -114,12 +113,9 @@ describe('useCopyDaySource', () => {
 
     expect(mockGetLogsForDate).not.toHaveBeenCalled();
     expect(result.current.sections).toEqual([]);
-    // Nothing has been loaded, so the modal must not claim the day is empty.
     expect(result.current.isSourceEmpty).toBe(false);
   });
 
-  // Grouped logs (an AI/saved meal) collapse into one all-or-nothing row; loose logs stay
-  // individual, and sections follow the diary's canonical meal order.
   it('builds the source-day preview with grouped meals collapsed into a single row', async () => {
     mockGetLogsForDate.mockResolvedValue([
       makeLog({ calories: 300, id: 'l1', name: 'Oats', type: 'breakfast' }),
@@ -144,8 +140,6 @@ describe('useCopyDaySource', () => {
     expect(result.current.isSourceEmpty).toBe(false);
   });
 
-  // The log snapshot still carries the name and nutrients, so a since-deleted food relation
-  // must not blank out the row.
   it('still previews a log whose food relation no longer resolves', async () => {
     mockGetLogsForDate.mockResolvedValue([
       makeLog({ calories: 90, foodMissing: true, id: 'l1', name: 'Deleted apple' }),
@@ -164,8 +158,6 @@ describe('useCopyDaySource', () => {
     expect(result.current.sections).toEqual([]);
   });
 
-  // The effect keys off the day key, not the Date identity — a re-render with a fresh Date for
-  // the same calendar day must not re-issue the read.
   it('does not reload the preview for a new Date on the same calendar day', async () => {
     const { rerender, result } = render({ sourceDate: SOURCE_DATE });
 

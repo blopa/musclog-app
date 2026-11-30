@@ -92,7 +92,6 @@ export default function NewExerciseTransitionScreen() {
 
         const nextEx = await database.get<Exercise>('exercises').find(params.nextExerciseId);
 
-        // Sets are linked via workout_log_exercises (no workout_log_id or exercise_id on workout_log_sets)
         const logExercisesForNext = await database
           .get<WorkoutLogExercise>('workout_log_exercises')
           .query(
@@ -191,7 +190,6 @@ export default function NewExerciseTransitionScreen() {
     }
   };
 
-  // Live-updating session time (same approach as rest-timer, workout-session, rest-over)
   const sessionTime = useSessionTotalTime({
     startTime: workoutLog?.startedAt,
     initialTime: { hours: 0, minutes: 0, seconds: 0 },

@@ -15,15 +15,6 @@ import { kgToDisplay } from './unitConversion';
 import { getWeightUnit } from './units';
 import { dayNameToIndex } from './weekdays';
 
-// ============================================================================
-// Duration Formatting
-// ============================================================================
-
-/**
- * Formats a workout duration in minutes.
- * - < 60 min → { value: '45', suffix: 'min' }
- * - >= 60 min → { value: '1:03', suffix: '' }  (HH:MM, hours can exceed 24)
- */
 export function formatWorkoutDuration(totalMinutes: number): { value: string; suffix: string } {
   if (totalMinutes < 60) {
     return { value: String(Math.max(0, totalMinutes)), suffix: i18n.t('common.min') };
@@ -34,11 +25,6 @@ export function formatWorkoutDuration(totalMinutes: number): { value: string; su
   return { value: `${hours}:${String(mins).padStart(2, '0')}`, suffix: '' };
 }
 
-/**
- * Splits a duration label built from {@link formatWorkoutDuration} ("45 min", "1:03") back into its
- * number and its unit for a stat row. Splitting on the last space works in every language; matching
- * an English "m|min" pattern turned "0 min" into "0in" + "m" and could never match «мин».
- */
 export function splitDurationLabel(label: string): { value: string; suffix?: string } {
   const trimmed = label.trim();
   const space = trimmed.lastIndexOf(' ');
@@ -49,11 +35,6 @@ export function splitDurationLabel(label: string): { value: string; suffix?: str
   return { value: trimmed.slice(0, space), suffix: trimmed.slice(space + 1) };
 }
 
-// ============================================================================
-// Day Mapping Utilities
-// ============================================================================
-
-// Day labels for WeekdayPicker (Monday through Sunday)
 export function getWeekdayLabels(): string[] {
   return [
     i18n.t('common.days.letter.mon'),
@@ -66,30 +47,17 @@ export function getWeekdayLabels(): string[] {
   ];
 }
 
-// The index ↔ day-name mapping lives in `utils/weekdays.ts` so pure consumers can import it
-// without dragging this module's icons, theme and i18n along.
-
-// ============================================================================
-// Exercise UI Helpers
-// ============================================================================
-
 export interface ExerciseIconConfig {
   icon: LucideIcon;
   iconBgColor: string;
   iconColor: string;
 }
 
-/**
- * Determine if an exercise is bodyweight based on equipment type
- */
 export function isBodyweightExercise(equipmentType?: EquipmentType | string): boolean {
   const type = equipmentType?.toLowerCase() || '';
   return type.includes('bodyweight') || type.includes('body weight');
 }
 
-/**
- * Get icon and colors for an exercise based on whether it's bodyweight
- */
 export function getExerciseIconConfig(theme: Theme, isBodyweight: boolean): ExerciseIconConfig {
   return {
     icon: isBodyweight ? User : Dumbbell,
@@ -98,15 +66,6 @@ export function getExerciseIconConfig(theme: Theme, isBodyweight: boolean): Exer
   };
 }
 
-/**
- * Format exercise description from sets, reps, and optionally weight.
- * @param sets
- * @param reps
- * @param weight
- * @param isBodyweight
- * @param units
- * @param appNumberLocale — `Intl` locale for decimal separator (default: current i18n language)
- */
 export function formatExerciseDescription(
   sets: number,
   reps: number,
@@ -135,9 +94,6 @@ export function formatExerciseDescription(
   return i18n.t('workouts.addExercise.exerciseDescription', { sets, reps });
 }
 
-/**
- * Subtitle + optional weight highlight for exercise rows (e.g. template editor list).
- */
 export function formatExerciseListRowMeta(
   sets: number,
   reps: number,
@@ -166,10 +122,6 @@ export function formatExerciseListRowMeta(
   };
 }
 
-// ============================================================================
-// Exercise Option Creation
-// ============================================================================
-
 export interface ExerciseMetadata {
   sets: number;
   reps: number;
@@ -179,7 +131,6 @@ export interface ExerciseMetadata {
   groupId?: string;
   setType?: string;
   notes?: string;
-  /** The exercise's progression rule; absent keeps the automatic progression. */
   progression?: ProgressionRule | null;
 }
 
@@ -193,10 +144,6 @@ export interface CreateExerciseOptionParams {
   units?: Units;
 }
 
-/**
- * Create a SelectorOption from exercise data
- * This combines exercise info with metadata (sets/reps/weight)
- */
 export function createExerciseOption(
   theme: Theme,
   params: CreateExerciseOptionParams
@@ -226,13 +173,6 @@ export function createExerciseOption(
   };
 }
 
-// ============================================================================
-// Exercise Metadata Management
-// ============================================================================
-
-/**
- * Extract metadata from ExerciseInWorkout, excluding UI fields
- */
 export function extractExerciseMetadata(exercise: ExerciseInWorkout): ExerciseMetadata {
   return {
     sets: exercise.sets,
@@ -247,9 +187,6 @@ export function extractExerciseMetadata(exercise: ExerciseInWorkout): ExerciseMe
   };
 }
 
-/**
- * Update metadata map when exercises are reordered or grouped
- */
 export function updateMetadataWithGroupIds(
   currentMetadata: Map<string, ExerciseMetadata>,
   reorderedExercises: SelectorOption<string>[]
@@ -277,9 +214,6 @@ export function updateMetadataWithGroupIds(
   return updated;
 }
 
-/**
- * Convert exercises with metadata to ExerciseInWorkout format
- */
 export function exercisesToWorkoutFormat(
   exercises: SelectorOption<string>[],
   metadata: Map<string, ExerciseMetadata>
@@ -316,13 +250,6 @@ export function exercisesToWorkoutFormat(
   });
 }
 
-// ============================================================================
-// Template Data Transformation
-// ============================================================================
-
-/**
- * Transform exercises from WorkoutTemplateService to SelectorOption format
- */
 export function transformExercisesToOptions(
   exercisesInWorkout: ExerciseInWorkout[],
   units: Units
@@ -343,34 +270,21 @@ export function transformExercisesToOptions(
   });
 }
 
-/**
- * Transform schedule days to WeekdayPicker indices
- */
 export function transformScheduleDays(schedule: Schedule[]): number[] {
   return schedule.map((s) => dayNameToIndex(s.dayOfWeek ?? '')).filter((idx) => idx !== -1);
 }
 
-// ============================================================================
-// Validation Utilities
-// ============================================================================
-
-/**
- * Validate workout title
- */
 export function validateWorkoutTitle(title: string): { valid: boolean; error?: string } {
   if (!title.trim()) {
     return {
       valid: false,
-      error: 'titleRequired', // Translation key
+      error: 'titleRequired',
     };
   }
 
   return { valid: true };
 }
 
-/**
- * Format time to HH:MM:SS format
- */
 export function formatDuration(hours: number, minutes: number, seconds: number): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;

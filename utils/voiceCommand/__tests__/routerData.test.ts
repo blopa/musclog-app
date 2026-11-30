@@ -46,7 +46,6 @@ describe('data/voiceRouterModel.json', () => {
     ).toBe(true);
   });
 
-  // A retrained encoder empties the record until `publish.sh` runs: such a build offers no download.
   it('is published, so builds offer the download', () => {
     expect(isPublishedModel(VOICE_ROUTER_MODEL)).toBe(true);
   });

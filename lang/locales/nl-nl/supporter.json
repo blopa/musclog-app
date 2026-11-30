@@ -1,0 +1,45 @@
+{
+  "supporter": {
+    "title": "Steun Musclog",
+    "row": {
+      "title": "Steun Musclog",
+      "subtitle": "Optionele eenmalige aankoop",
+      "restoreSubtitle": "Herstel een steunaankoop",
+      "thanksSubtitle": "Je bent een supporter. Bedankt."
+    },
+    "headline": "Musclog is gratis, en elke functie blijft gratis.",
+    "note": "Ik zei dat alles gratis zou blijven. Dit ontgrendelt niets, maar je kunt er wel voor betalen, dus hier is precies wat het is.",
+    "explanation": "Kies een bedrag. Elk is een eenmalige aankoop met dezelfde dank: een supporterbadge op je profiel en op het app-icoon. Het ontgrendelt geen functies.",
+    "notIron": "Dit is geen Musclog Iron en bevat geen gehoste AI.",
+    "storeAccount": "De aankoop hoort bij je storeaccount. Herstel hem na het opnieuw installeren. Hij gaat niet mee tussen app-stores.",
+    "noPressure": "Geen druk: Musclog werkt hetzelfde zonder.",
+    "buy": "Steun met {{price}}",
+    "bought": "Gekocht · {{price}}",
+    "restore": "Aankoop herstellen",
+    "iconToggle": "Badge op het app-icoon tonen",
+    "badge": {
+      "label": "Supporter",
+      "accessibility": "Musclog-supporter"
+    },
+    "loading": "Prijzen laden…",
+    "working": {
+      "purchase": "Wachten op de store…",
+      "restore": "Je aankopen controleren…"
+    },
+    "notice": {
+      "thank_you": "Bedankt. Je badge is klaar.",
+      "restored": "Je supporterbadge is terug.",
+      "nothing_found": "Geen steunaankoop gevonden op dit storeaccount. Controleer of je bent ingelogd met het account dat je gebruikte.",
+      "pending": "Wachten tot de betaling is goedgekeurd. De badge verschijnt zodra de store dit bevestigt. Je hoeft niet opnieuw te betalen.",
+      "network": "De store kon niet worden bereikt. Controleer je verbinding en probeer het opnieuw.",
+      "not_allowed": "Dit apparaat of account kan geen aankopen doen.",
+      "not_available": "Steunaankopen zijn nu niet beschikbaar.",
+      "device_key": "Musclog kon de aankoopsleutel van dit apparaat niet lezen, dus kan het de store niet bereiken. Schrijf naar {{email}}.",
+      "failed": "De aankoop is niet gelukt. Als je bent belast, tik op Aankoop herstellen.",
+      "restore_failed": "De aankoop kon niet worden hersteld. Probeer het opnieuw.",
+      "load_failed": "De prijzen konden niet worden geladen. Probeer het opnieuw."
+    },
+    "terms": "Voorwaarden",
+    "privacy": "Privacyverklaring"
+  }
+}

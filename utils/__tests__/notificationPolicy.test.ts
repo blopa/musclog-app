@@ -17,7 +17,6 @@ const prefs = (patch: Partial<NotificationPreferences> = {}): NotificationPrefer
   ...patch,
 });
 
-// Wednesday 14 Oct 2026, 10:00 local.
 const NOW = new Date(2026, 9, 14, 10, 0, 0);
 
 describe('parseNotificationPreferences', () => {
@@ -69,7 +68,6 @@ describe('quiet hours and pause', () => {
 });
 
 describe('planWorkoutReminders', () => {
-  // Wednesday is index 2 (Monday-first).
   const sources = [
     { templateId: 'push', dayIndex: 2, reminderTime: '18:00' },
     { templateId: 'pull', dayIndex: 4, reminderTime: '09:00' },
@@ -112,7 +110,6 @@ describe('planWorkoutReminders', () => {
       completedTemplateIdsToday: new Set(),
     });
 
-    // 17:30 has passed, so today's push reminder is gone; next Wednesday's is 17:30.
     expect(planned.filter((reminder) => reminder.templateId === 'push')).toHaveLength(1);
     expect(planned.find((reminder) => reminder.templateId === 'push')?.date).toEqual(
       new Date(2026, 9, 21, 17, 30)
@@ -202,14 +199,13 @@ describe('activeWorkoutClock', () => {
 
 describe('planWorkoutReminders context', () => {
   it("carries the plan's weekday and time so a reminder can explain itself", () => {
-    const now = new Date(2026, 9, 14, 10); // Wednesday
+    const now = new Date(2026, 9, 14, 10);
     const [reminder] = planWorkoutReminders({
       now,
       sources: [{ templateId: 't1', planId: 'p1', dayIndex: 4, reminderTime: '07:30' }],
       prefs: { ...DEFAULT_NOTIFICATION_PREFERENCES, reminderLeadMinutes: 30 },
       completedTemplateIdsToday: new Set(),
     });
-    // Fires 30 minutes early, but is still ABOUT Friday at 07:30.
     expect(reminder.date).toEqual(new Date(2026, 9, 16, 7, 0));
     expect(reminder).toMatchObject({
       templateId: 't1',

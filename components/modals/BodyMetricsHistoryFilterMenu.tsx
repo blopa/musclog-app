@@ -121,7 +121,6 @@ export function BodyMetricsHistoryFilterMenu({
       }
     >
       <View style={{ gap: theme.spacing.gap['2xl'] }}>
-        {/* Drag Handle */}
         <View
           style={{
             alignSelf: 'center',
@@ -134,7 +133,6 @@ export function BodyMetricsHistoryFilterMenu({
           }}
         />
 
-        {/* Sort Order Section */}
         <View>
           <Text
             style={{
@@ -154,7 +152,6 @@ export function BodyMetricsHistoryFilterMenu({
           />
         </View>
 
-        {/* Trend Section */}
         <View>
           <Text
             style={{

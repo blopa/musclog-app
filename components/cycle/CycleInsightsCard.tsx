@@ -14,11 +14,6 @@ import { insightSentence } from './insightCopy';
 
 const MAX_SHOWN = 3;
 
-/**
- * What the person's own records show, as observations: how many of how many cycles, the days
- * behind it, and a plain note that it comes only from their log. Nothing here says a phase caused
- * anything, and nothing appears until there are at least three cycles to compare.
- */
 export function CycleInsightsCard() {
   const { t, i18n } = useTranslation();
   const theme = useTheme();

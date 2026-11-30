@@ -93,11 +93,6 @@ const bootTwice = async () => {
   await runDatabaseBootSequence(() => false);
 };
 
-/**
- * Logged fiber is encrypted, so the nutrition-log repair loads and decrypts every log the user has
- * ever recorded — about 1,900 decrypts on a three-year diary — and it used to run on every launch.
- * Every writer clamps fiber now, so only rows from before that fix can be negative.
- */
 describe('negative-fiber boot repairs', () => {
   beforeEach(async () => {
     jest.clearAllMocks();

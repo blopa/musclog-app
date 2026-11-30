@@ -11,21 +11,13 @@ import { WhatsNewIconBadge } from './WhatsNewIconBadge';
 import { whatsNewIcons } from './whatsNewIcons';
 import { WhatsNewText } from './WhatsNewText';
 
-/** Loggy's slot is square: no pose here is wider than it is tall, so none moves the words. */
 const STAGE_SIZE = 112;
 
-/**
- * Sentences to try, as speech bubbles around a stage. Tapping one puts it on the stage: Loggy acts
- * it out beside what Musclog would do with it. The stage sits between the two halves of the bubbles
- * so the answer stays on screen wherever a short phone has scrolled. With "Show Loggy" off the
- * sentence's icon stands in, and a cramped window gives the stage's whole width to the words.
- */
 export function WhatsNewPhrases({ block }: { block: Extract<WhatsNewBlock, { type: 'phrases' }> }) {
   const { t } = useTranslation();
   const loggyVisible = useLoggyVisible();
   const cramped = useIsCramped();
   const [selectedId, setSelectedId] = useState(block.items[0].id);
-  // The stage only ever grows, so a shorter answer never pulls the bubbles up under the finger.
   const [stageHeight, setStageHeight] = useState(0);
   const selected = block.items.find((item) => item.id === selectedId) ?? block.items[0];
   const half = Math.ceil(block.items.length / 2);

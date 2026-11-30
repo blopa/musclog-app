@@ -16,36 +16,11 @@ import { WEEKLY_REVIEW_ROUTE } from '@/constants/weeklyReviewRoute';
 
 export type NavDestination = {
   icon: LucideIcon;
-  /** Label in the bottom bar, where space is tight. */
   labelKey: string;
-  /** Label in the account menu, which has room for a fuller phrasing. */
   menuLabelKey: string;
-  /**
-   * Where this destination navigates. `null` for `coach`, which opens a modal rather than a route
-   * — every surface that lists it supplies its own handler and skips routing entirely.
-   */
   route: null | string;
 };
 
-/**
- * Every navigation destination's icon, labels and route, shared by all three surfaces that list
- * destinations: the bottom bar (`NavigationMenu`), the account menu (`UserMenuModal`) and the slot
- * picker (`VisualSettingsModal`). A destination therefore picks its icon and route **once**.
- *
- * Bar-specific routing modifiers (which prefix marks the tab active, prefetch) stay in
- * `NAV_SLOTS` in `NavigationMenu.tsx` — they mean nothing to the other two surfaces.
- *
- * Being a `Record<NavItemKey, …>` is load-bearing: adding a key to `NAV_ITEM_KEYS` fails the build
- * here until the destination is described, rather than silently going missing from a menu.
- *
- * Labels are spelled out rather than derived from the key (`userMenu.${key}`) so
- * `scripts/check-translations.js` — which scans `*Key:` fields in `components/**` — can see them.
- *
- * `as const satisfies` rather than a plain annotation: the `satisfies` half still forces every key
- * to be present and well-shaped, while `as const` keeps each entry's literal type. That is what
- * lets `NavigationMenu` read `route` as a plain `string` once `coach` (the only `null` route) has
- * been branched away — no cast, and no fallback branch papering over the invariant.
- */
 export const NAV_DESTINATIONS = {
   workouts: {
     icon: Dumbbell,
@@ -105,7 +80,6 @@ export const NAV_DESTINATIONS = {
 
 export const HOME_ROUTE = '/app';
 
-/** Whether `pathname` is the Home screen. */
 export function isHomePath(pathname: string): boolean {
   return pathname === HOME_ROUTE || pathname === `${HOME_ROUTE}/`;
 }

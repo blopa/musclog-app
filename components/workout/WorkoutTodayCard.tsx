@@ -22,12 +22,6 @@ import { isResolvedWorkoutSet } from '@/utils/workoutSetCompletion';
 
 type ActiveSession = { log: WorkoutLog; done: number; total: number };
 
-/**
- * "What do I train now?" at the top of Workouts (and, while a workout is running, on Home): resume
- * the session in progress, or start today's scheduled workout / the next one in a rotating plan.
- * The gym and whether starting targets are suggested sit underneath, because both change the numbers
- * the user is about to see.
- */
 export function WorkoutTodayCard({
   activeOnly = false,
   onPreview,
@@ -37,7 +31,6 @@ export function WorkoutTodayCard({
   activeOnly?: boolean;
   onPreview?: (templateId: string, planId?: string) => void;
   onDiscard?: () => void;
-  /** Bump to reload the card while it stays focused (e.g. after the host discards the session). */
   refreshKey?: number;
 }) {
   const { t, i18n } = useTranslation();
@@ -100,7 +93,6 @@ export function WorkoutTodayCard({
   const resume = () =>
     active && router.push(`/app/workout/workout-session?workoutLogId=${active.log.id}`);
 
-  // Context, not controls: plain muted text, because pills read as buttons that did nothing.
   const context = activeOnly ? null : (
     <View className="flex-row flex-wrap items-center gap-x-4 gap-y-1">
       <View className="flex-row items-center gap-1.5">

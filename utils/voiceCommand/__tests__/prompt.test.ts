@@ -5,7 +5,6 @@ import {
   type VoiceActionTool,
 } from '@/utils/voiceCommand/types';
 
-/** Every set of five action tools, the largest set a request offers short of all ten. */
 function fiveToolSets(): VoiceActionTool[][] {
   const sets: VoiceActionTool[][] = [];
   const collect = (start: number, current: VoiceActionTool[]) => {

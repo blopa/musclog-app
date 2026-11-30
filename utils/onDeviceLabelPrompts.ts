@@ -1,7 +1,6 @@
 import { FunctionDeclaration } from '@google/genai';
 import OpenAI from 'openai';
 
-/** On-device prompts: a tiny model is best at a nutrition-facts label per 100 g, by name only. */
 export const getOnDeviceLabelPrompt = (names: string[]): string =>
   `Nutrition facts labels, per 100 g, for each food in this list:\n${JSON.stringify(names)}`;
 

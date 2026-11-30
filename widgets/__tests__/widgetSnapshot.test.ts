@@ -54,7 +54,6 @@ describe('nutrition widget snapshots', () => {
 
   it('derives a translucent track from the text color', () => {
     expect(widgetTrackColor('#0f1a16')).toBe('#0f1a161f');
-    // Anything that is not plain #rrggbb is passed through rather than corrupted.
     expect(widgetTrackColor('rgba(1, 2, 3, 0.5)')).toBe('rgba(1, 2, 3, 0.5)');
     expect(INITIAL_WIDGET_PALETTE.track).toBe(`${INITIAL_WIDGET_PALETTE.text}1f`);
   });
@@ -88,7 +87,6 @@ describe('nutrition widget snapshots', () => {
     expect(kcal.calorieTarget).toContain('common.energyUnit.kcal');
     expect(kj.calorieTarget).toContain('common.energyUnit.kj');
     expect(Number(kj.calories)).toBe(Math.round(Number(kcal.calories) * 4.184));
-    // Macros are grams, never converted.
     expect(kj.macros.map((macro) => macro.value)).toEqual(kcal.macros.map((macro) => macro.value));
   });
 

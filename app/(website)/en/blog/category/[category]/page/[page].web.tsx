@@ -14,7 +14,6 @@ export async function generateStaticParams(): Promise<{ category: string; page: 
     const categoryPosts = posts.filter((post) => post.category === category);
     const { totalPages } = paginateBlogPosts(categoryPosts, 1);
 
-    // Page 1 is the category root, which is its own route — see `blogRoutes.js`.
     return Array.from({ length: Math.max(0, totalPages - 1) }, (_, index) => ({
       category,
       page: String(index + 2),

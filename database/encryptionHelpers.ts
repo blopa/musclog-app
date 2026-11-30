@@ -1,8 +1,3 @@
-/**
- * Helpers for encrypting/decrypting database field values.
- * Numbers and dates are serialized to string before encrypt, parsed after decrypt.
- */
-
 import {
   decryptDatabaseValue,
   encrypt,
@@ -139,7 +134,6 @@ export async function readSavedForLaterGroupNote(row: Record<string, unknown>): 
   return decryptOptionalString(row.note as string | undefined);
 }
 
-/** Encrypt a string (optional). Empty/undefined returns ''. */
 export async function encryptOptionalString(value: string | undefined | null): Promise<string> {
   if (value === undefined || value === null) {
     return '';
@@ -153,7 +147,6 @@ export async function encryptOptionalString(value: string | undefined | null): P
   return encryptDatabaseValue(trimmed);
 }
 
-/** Decrypt to string. Empty cipher returns ''. */
 export async function decryptOptionalString(cipher: string | undefined | null): Promise<string> {
   if (!cipher || !String(cipher).trim()) {
     return '';
@@ -162,7 +155,6 @@ export async function decryptOptionalString(cipher: string | undefined | null): 
   return decryptDatabaseValue(cipher);
 }
 
-/** Encrypt a number (including 0). */
 export async function encryptNumber(value: number): Promise<string> {
   const text = String(value);
   if (text === '' || (text !== '0' && Number.isNaN(Number(text)))) {
@@ -173,7 +165,6 @@ export async function encryptNumber(value: number): Promise<string> {
   return encrypt(text, key);
 }
 
-/** Decrypt to number. Returns 0 if empty or invalid. Handles legacy plaintext in DB. */
 export async function decryptNumber(cipher: string | undefined | null): Promise<number> {
   if (!cipher || String(cipher).trim() === '') {
     return 0;
@@ -194,22 +185,18 @@ export async function decryptNumber(cipher: string | undefined | null): Promise<
     }
   }
 
-  // Legacy: value may be stored as plain number string (e.g. after schema migration)
   const asNum = parseFloat(trimmed);
   return Number.isNaN(asNum) ? 0 : asNum;
 }
 
-/** Encrypt a date (timestamp number). */
 export async function encryptDate(value: number): Promise<string> {
   return encryptNumber(value);
 }
 
-/** Decrypt to date (timestamp). Handles legacy plaintext. */
 export async function decryptDate(cipher: string | undefined | null): Promise<number> {
   return decryptNumber(cipher);
 }
 
-/** Encrypt JSON object (e.g. micros) as string. */
 export async function encryptJson(
   value: Record<string, number | undefined> | undefined | null
 ): Promise<string> {
@@ -221,7 +208,6 @@ export async function encryptJson(
   return encryptDatabaseValue(text);
 }
 
-/** Decrypt and parse JSON object. Returns {} if empty or invalid. Handles legacy plain JSON. */
 export async function decryptJson(
   cipher: string | undefined | null
 ): Promise<Record<string, number>> {
@@ -268,7 +254,6 @@ export async function decryptJson(
   return tryParse(trimmed) ?? {};
 }
 
-/** Batch-encrypt nutrition log snapshot for create/update. */
 export async function encryptNutritionLogSnapshot(plain: NutritionLogSnapshotPlain): Promise<{
   loggedFoodName: string;
   loggedCalories: string;
@@ -307,7 +292,6 @@ export async function encryptNutritionLogSnapshot(plain: NutritionLogSnapshotPla
   };
 }
 
-/** Batch-encrypt user_metrics value and unit. Note is now stored separately (not encrypted). Date is stored plain (not encrypted). */
 export async function encryptUserMetricFields(plain: {
   value: number;
   unit?: string;

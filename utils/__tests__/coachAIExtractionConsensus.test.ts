@@ -98,7 +98,6 @@ describe('extractions at each thinking level', () => {
     mockCreate
       .mockResolvedValueOnce(reply(label(10)))
       .mockResolvedValueOnce(reply(label(16)))
-      // The arbiter settles protein, but also rewrites the calories and the name the readings shared.
       .mockResolvedValueOnce(reply({ ...label(12), calories: 999, name: 'Something else' }));
 
     const result = await extractMacrosFromLabelText(openai, 'Protein 12 g');
@@ -139,7 +138,6 @@ describe('extractions at each thinking level', () => {
     const result = await extractMacrosFromLabelText(openai, 'Protein 12 g');
 
     expect(mockCreate).toHaveBeenCalledTimes(4);
-    // The first two readings carry no arbiter note, the fourth request does.
     expect(lastUserMessage(2)).not.toContain('Disputed fields');
     expect(lastUserMessage(3)).toContain('Disputed fields: protein');
     expect(result).toMatchObject({ protein: 12 });

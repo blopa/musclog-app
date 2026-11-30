@@ -102,7 +102,6 @@ export function EditPhysicalStatsBody({
   return (
     <>
       <View className="gap-8 px-4 pb-6 pt-2">
-        {/* Units */}
         <View className="gap-2">
           <Text className="ml-1 text-sm font-semibold text-text-tertiary">
             {t('editFitnessDetails.units')}
@@ -135,7 +134,6 @@ export function EditPhysicalStatsBody({
           />
         </View>
 
-        {/* Date of Birth */}
         <View className="gap-2">
           <Text className="ml-1 text-sm font-semibold text-text-tertiary">
             {t('editPersonalInfo.dateOfBirth')}
@@ -153,7 +151,6 @@ export function EditPhysicalStatsBody({
           />
         </View>
 
-        {/* Gender */}
         <View className="gap-2">
           <Text className="ml-1 text-sm font-semibold text-text-tertiary">
             {t('editFitnessDetails.gender')}
@@ -169,7 +166,6 @@ export function EditPhysicalStatsBody({
           />
         </View>
 
-        {/* Body Stats */}
         <View className="gap-4">
           <Text className="ml-1 text-xl font-bold text-text-primary">
             {t('editFitnessDetails.bodyStats')}
@@ -220,7 +216,6 @@ export function EditPhysicalStatsBody({
             </View>
           </View>
 
-          {/* Fat Percentage */}
           <View className="mt-4">
             <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-1">
               <Text className="text-sm font-medium text-text-secondary">

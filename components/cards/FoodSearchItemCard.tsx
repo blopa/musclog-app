@@ -9,12 +9,12 @@ import { addOpacityToHex } from '@/theme';
 import { blurFilter } from '@/utils/blurFilter';
 
 type FoodItem = UnifiedFoodResult & {
-  iconComponent?: LucideIcon; // Lucide icon component
-  iconName?: string; // Lucide icon name, e.g. 'utensils-crossed'
+  iconComponent?: LucideIcon;
+  iconName?: string;
   iconColor?: string;
   iconBgColor?: string;
   image?: ImageSourcePropType;
-  grade?: string; // e.g., "A", "A+"
+  grade?: string;
   gradeColor?: string;
 };
 
@@ -85,7 +85,6 @@ export function FoodSearchItemCard({
       className="flex-row items-center gap-3 rounded-card border border-border-light bg-bg-tint p-3 active:scale-[0.98]"
       onPress={onAddPress}
     >
-      {/* Icon/Image */}
       <View
         className="h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-control border"
         style={{
@@ -98,7 +97,6 @@ export function FoodSearchItemCard({
         {renderFoodVisual()}
       </View>
 
-      {/* Content */}
       <View className="min-w-0 flex-1">
         <View className="flex-row items-start justify-between">
           <Text className="flex-1 truncate pr-2 font-semibold text-text-primary" numberOfLines={1}>
@@ -143,7 +141,6 @@ export function FoodSearchItemCard({
         </Text>
       </View>
 
-      {/* Add Button */}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('common.a11y.add')}

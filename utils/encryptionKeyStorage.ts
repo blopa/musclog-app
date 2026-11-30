@@ -7,9 +7,6 @@ export const getStoredEncryptionKey = async (key: string): Promise<null | string
     return secureValue;
   }
 
-  // Fallback: check AsyncStorage for keys stored before the SecureStore migration.
-  // Migrate on-the-fly to avoid a race condition where getEncryptionKey() generates
-  // a new key before the Migrations.tsx useEffect has had a chance to run.
   const legacyValue = await AsyncStorage.getItem(key);
   if (legacyValue) {
     await SecureStore.setItemAsync(key, legacyValue);

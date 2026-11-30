@@ -6,11 +6,6 @@ import type { WitMotionHookResult } from './types';
 const subscribeToNothing = () => () => undefined;
 
 export type UseWitMotionOptions = {
-  /**
-   * `false` keeps the native module asleep: the hook returns the idle state and does not
-   * subscribe. A screen that is only mounted (a hidden modal, a workout with no saved sensor)
-   * passes `false`; the actions still work and wake the module when called.
-   */
   enabled?: boolean;
 };
 

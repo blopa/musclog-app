@@ -14,11 +14,6 @@ import { canEnableAppLock } from '@/utils/appLock';
 import { changeLockScope } from '@/utils/appLockScopeChange';
 import { handleError } from '@/utils/handleError';
 
-/**
- * One switch per lockable part of the app: the whole app, and the cycle, workout, nutrition and
- * progress areas on their own. Every change is itself behind the device credential, so someone
- * holding an unlocked phone cannot simply switch the lock off.
- */
 export function AppLockSettings() {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -48,7 +43,6 @@ export function AppLockSettings() {
   const items = APP_LOCK_SCOPES.map((scope) => {
     const copy = LOCK_AREA_COPY[scope];
     const Icon = copy.icon;
-    // The whole-app lock already asks before every area, so the individual switches are moot.
     const covered = wholeApp && scope !== 'app';
 
     return {

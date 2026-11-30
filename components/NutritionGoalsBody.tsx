@@ -78,7 +78,6 @@ import { StepperInlineInput } from './theme/StepperInlineInput';
 
 const CALORIES_STEP = 12;
 
-/** Whole keys, so the translation check sees each one. */
 const GOAL_SAFETY_WARNING_KEYS: Record<GoalSafetyWarning, string> = {
   belowMinimum: 'nutritionGoals.safety.belowMinimum',
   underweightCut: 'nutritionGoals.safety.underweightCut',
@@ -127,7 +126,6 @@ function getMacroInsight(
   carbsPercentage: number,
   fatsPercentage: number
 ) {
-  // Keto: Very low carbs (5-15%), high fat (55-65%), moderate protein (25-35%)
   if (carbsPercentage <= 15 && fatsPercentage >= 55 && fatsPercentage <= 65) {
     return {
       title: i18n.t('nutritionGoals.dietTypes.keto.title'),
@@ -135,7 +133,6 @@ function getMacroInsight(
     };
   }
 
-  // Low Carb: Low carbs (10-25%), higher fat (45-60%)
   if (carbsPercentage <= 25 && carbsPercentage > 15 && fatsPercentage >= 45) {
     return {
       title: i18n.t('nutritionGoals.dietTypes.lowCarb.title'),
@@ -143,7 +140,6 @@ function getMacroInsight(
     };
   }
 
-  // High Protein: 35%+ protein
   if (proteinPercentage >= 35) {
     if (carbsPercentage >= 40) {
       return {
@@ -158,7 +154,6 @@ function getMacroInsight(
     }
   }
 
-  // High Carb: 50%+ carbs
   if (carbsPercentage >= 50) {
     return {
       title: i18n.t('nutritionGoals.dietTypes.highCarb.title'),
@@ -166,7 +161,6 @@ function getMacroInsight(
     };
   }
 
-  // Balanced: More flexible range around balanced macros
   if (
     carbsPercentage >= 30 &&
     carbsPercentage <= 50 &&
@@ -181,7 +175,6 @@ function getMacroInsight(
     };
   }
 
-  // Moderate Fat: Higher fat (40-50%), moderate protein/carbs
   if (fatsPercentage >= 40 && fatsPercentage <= 50) {
     return {
       title: i18n.t('nutritionGoals.dietTypes.moderateFat.title'),
@@ -189,7 +182,6 @@ function getMacroInsight(
     };
   }
 
-  // Low Fat: Low fat (<20%), higher protein/carbs
   if (fatsPercentage < 20) {
     return {
       title: i18n.t('nutritionGoals.dietTypes.lowFat.title'),
@@ -197,7 +189,6 @@ function getMacroInsight(
     };
   }
 
-  // Default/Fallback
   return {
     title: i18n.t('nutritionGoals.dietTypes.custom.title'),
     subtitle: i18n.t('nutritionGoals.dietTypes.custom.subtitle'),
@@ -231,7 +222,6 @@ function MacrosDistributionChart({
   const fatsPercentage = totalCals > 0 ? ((fats * CALORIES_FOR_FAT) / totalCals) * 100 : 0;
   const fiberPercentage = totalCals > 0 ? ((fiber * CALORIES_FOR_FIBER) / totalCals) * 100 : 0;
 
-  // Insights are typically based on non-fiber macro split
   const macroInsight = getMacroInsight(proteinPercentage, carbsPercentage, fatsPercentage);
 
   return (
@@ -307,7 +297,6 @@ export function NutritionGoalsBody({
   const { units } = useSettings();
   const { formatEnergy, formatEnergyWithUnit, unitLabel, toDisplay, kcalAfterEdit } =
     useEnergyUnit();
-  // The calorie field is typed in the person's unit; the goal itself is always kilocalories.
   const calorieFieldText = useCallback(
     (kcal: number) => String(Math.round(toDisplay(kcal))),
     [toDisplay]
@@ -389,7 +378,6 @@ export function NutritionGoalsBody({
     syncMacroRatios();
   }, [syncMacroRatios]);
 
-  // Dynamically compute sensible max values for macros depending on eating phase
   const macroMax = useMemo(() => {
     switch (eatingPhase) {
       case 'cut':
@@ -471,8 +459,6 @@ export function NutritionGoalsBody({
     units,
   ]);
 
-  // When dynamic mode is turned on, ensure target weight is set (it's required for dynamic goals).
-  // Prefer the user's actual current weight; fall back to the generic default only if unavailable.
   useEffect(() => {
     const syncWeight = () => {
       if (isDynamic && targetWeight === null) {
@@ -491,7 +477,6 @@ export function NutritionGoalsBody({
     syncWeight();
   }, [isDynamic, targetWeight, latestWeightKg, units]);
 
-  // Load user's height once on mount so we can derive BMI and FFMI
   useEffect(() => {
     UserMetricService.getLatest('height').then((metric) => {
       if (!metric) {
@@ -509,7 +494,6 @@ export function NutritionGoalsBody({
     });
   }, []);
 
-  // Load user's latest weight and body fat for macro inference
   useEffect(() => {
     UserMetricService.getLatest('weight').then((metric) => {
       if (!metric) {
@@ -538,7 +522,6 @@ export function NutritionGoalsBody({
   const { user } = useUser();
   const { disableMinimumCalories, useBfForCalculations } = useSettings();
 
-  // Recalculate macros when eating phase changes if inputs are still pristine
   useEffect(() => {
     if (eatingPhase === previousEatingPhase.current) {
       return;
@@ -575,8 +558,6 @@ export function NutritionGoalsBody({
         disableMinimumCalories,
       });
 
-      // When a target weight and date are set, use the date-aware calorie function
-      // (same as the wizard) so switching phases recalculates correctly for the goal.
       let finalCalories = plan.targetCalories;
       if (eatingPhase !== 'maintain' && targetDate != null && targetWeight != null) {
         const targetWeightKg = displayToKg(targetWeight, units);
@@ -602,8 +583,6 @@ export function NutritionGoalsBody({
         }
       }
 
-      // Always from calculateMacros, never the base plan's: protein is anchored on the goal weight
-      // when one is set, which the base plan does not know about.
       const macros = calculateMacros(finalCalories, fitnessGoal, {
         weightKg: latestWeightKg,
         bodyFatPercent: useBfForCalculations ? (latestBodyFatPercent ?? undefined) : undefined,
@@ -633,9 +612,7 @@ export function NutritionGoalsBody({
       };
 
       applyMacros();
-    } catch {
-      // ignore
-    }
+    } catch {}
   }, [
     disableMinimumCalories,
     eatingPhase,
@@ -751,7 +728,6 @@ export function NutritionGoalsBody({
     [totalCalories]
   );
 
-  // Calorie input sync
   useEffect(() => {
     if (!isCalorieEditing) {
       const sync = () => {
@@ -783,7 +759,6 @@ export function NutritionGoalsBody({
     }
   };
 
-  // Auto-recalculate BMI when target weight changes (only while BMI is active)
   useEffect(() => {
     if (userHeightM === null || targetWeight === null) {
       return;
@@ -803,7 +778,6 @@ export function NutritionGoalsBody({
     recalcBmi();
   }, [targetWeight, userHeightM, units]);
 
-  // Auto-recalculate FFMI when target weight or body fat changes (only while FFMI is active and body fat is set)
   useEffect(() => {
     if (userHeightM === null || targetWeight === null || !targetBodyFat) {
       return;
@@ -823,8 +797,6 @@ export function NutritionGoalsBody({
     recalcFfmi();
   }, [targetWeight, targetBodyFat, userHeightM, units]);
 
-  // If the eating phase changes to a lower-max (e.g. bulk -> cut), clamp current macro values
-  // so they never exceed the allowed maximum for the selected phase.
   useEffect(() => {
     const clampMacros = () => {
       setProtein((curr) => {
@@ -912,7 +884,6 @@ export function NutritionGoalsBody({
   const effectiveFiber = isDynamic ? (dynamicPreview?.fiber ?? fiber) : fiber;
   const effectiveTdeeEstimate = isDynamic ? (dynamicPreview?.tdee ?? tdeeEstimate) : tdeeEstimate;
 
-  // Call onFormChange whenever form data changes
   useEffect(() => {
     if (onFormChange) {
       onFormChange({
@@ -987,8 +958,6 @@ export function NutritionGoalsBody({
     units,
   ]);
 
-  // Calculate total calories from macros (protein and net carbs are 4 kcal/g, fats are 9 kcal/g, fiber is 2 kcal/g)
-  // Skip recalculation on initial mount when initialGoals is provided to preserve the plan's targetCalories.
   useEffect(() => {
     if (isInitialMount.current && initialGoals?.totalCalories != null) {
       isInitialMount.current = false;
@@ -1010,16 +979,13 @@ export function NutritionGoalsBody({
     setTotalCalories(Math.round(calculatedCalories));
   }, [protein, carbs, fats, fiber, initialGoals?.totalCalories]);
 
-  // Web-specific ScrollView styles to prevent browser gestures
   const webScrollViewStyle =
     Platform.OS === 'web'
       ? ({
-          // Allow vertical scrolling but prevent horizontal browser gestures
           touchAction: 'pan-y',
         } as any)
       : {};
 
-  // A dynamic goal needs its target weight, so it can be set but not cleared.
   const setTargetWeightAction = {
     label: t('editFitnessDetails.fatPercentageNotSet'),
     onPress: () => {
@@ -1040,12 +1006,10 @@ export function NutritionGoalsBody({
   return (
     <ScrollView className="flex-1" showsVerticalScrollIndicator={false} style={webScrollViewStyle}>
       <View className="gap-4 px-6 pb-6 pt-2">
-        {/* Subtitle */}
         {showSubtitle ? (
           <Text className="mb-2 text-sm text-text-secondary">{t('nutritionGoals.subtitle')}</Text>
         ) : null}
 
-        {/* Goal mode */}
         <View className="gap-2">
           <Text className="ml-1 text-sm font-medium text-text-secondary">
             {t('nutritionGoals.goalMode')}
@@ -1066,7 +1030,6 @@ export function NutritionGoalsBody({
           </Text>
         </View>
 
-        {/* Dynamic mode info callout */}
         {isDynamic ? (
           <View
             className="rounded-card border p-4"
@@ -1083,7 +1046,6 @@ export function NutritionGoalsBody({
           </View>
         ) : null}
 
-        {/* Total Daily Calories Card */}
         {!isDynamic ? (
           <View
             className="relative mb-6 overflow-hidden rounded-card border p-6"
@@ -1113,8 +1075,6 @@ export function NutritionGoalsBody({
                   <Minus size={theme.iconSize.lg} color={theme.colors.text.primary} />
                 </Pressable>
 
-                {/* The unit wraps under the figure when the card is too narrow for both beside the
-                    two buttons (large text); a fixed minimum width pushed the buttons out of the card. */}
                 <View className="min-w-0 shrink flex-row flex-wrap items-baseline justify-center gap-x-2">
                   {isDynamic ? (
                     isResolvingDynamicPreview ? (
@@ -1220,7 +1180,6 @@ export function NutritionGoalsBody({
           </View>
         ) : null}
 
-        {/* Eating Phase */}
         {!hideEatingPhase ? (
           <View className="gap-2">
             <Text className="ml-1 text-sm font-medium text-text-secondary">
@@ -1238,7 +1197,6 @@ export function NutritionGoalsBody({
           </View>
         ) : null}
 
-        {/* Goal Start Date (only shown in create mode) */}
         {showGoalStartDate ? (
           <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-2 overflow-hidden rounded-card border border-border-accent bg-bg-card p-4">
             <View className="min-w-0 shrink grow basis-[150px] flex-row items-center gap-3 pr-2">
@@ -1294,7 +1252,6 @@ export function NutritionGoalsBody({
           />
         ) : null}
 
-        {/* Daily Macro Targets — hidden in dynamic mode */}
         {!isDynamic ? (
           <>
             <Text
@@ -1422,12 +1379,10 @@ export function NutritionGoalsBody({
               />
             </View>
 
-            {/* Macros Distribution Chart */}
             <MacrosDistributionChart protein={protein} carbs={carbs} fats={fats} fiber={fiber} />
           </>
         ) : null}
 
-        {/* Target Body Metrics */}
         <Text
           className="mb-2 mt-8 font-bold text-text-secondary"
           style={{ fontSize: theme.typography.fontSize.xs }}
@@ -1435,7 +1390,6 @@ export function NutritionGoalsBody({
           {t('nutritionGoals.targetBodyMetrics')}
         </Text>
         <View className="gap-4">
-          {/* Target Weight */}
           <View className="gap-3">
             <TargetFieldHeader
               label={t('nutritionGoals.targetWeight')}
@@ -1473,7 +1427,6 @@ export function NutritionGoalsBody({
             ) : null}
           </View>
 
-          {/* Target Body Fat */}
           <View className="gap-3">
             <TargetFieldHeader
               label={t('nutritionGoals.targetBodyFat')}
@@ -1502,7 +1455,6 @@ export function NutritionGoalsBody({
             ) : null}
           </View>
 
-          {/* Target BMI */}
           <View className="gap-3">
             <TargetFieldHeader
               label={t('nutritionGoals.targetBMI')}
@@ -1538,7 +1490,6 @@ export function NutritionGoalsBody({
             ) : null}
           </View>
 
-          {/* Target FFMI */}
           <View className="gap-3">
             <TargetFieldHeader
               label={t('nutritionGoals.targetFFMI')}
@@ -1576,7 +1527,6 @@ export function NutritionGoalsBody({
             ) : null}
           </View>
 
-          {/* Target date for body metrics */}
           <View
             className="flex-row flex-wrap items-center justify-between gap-3 overflow-hidden rounded-card border bg-bg-card p-4"
             style={{
@@ -1586,8 +1536,6 @@ export function NutritionGoalsBody({
                   : theme.colors.border.brand,
             }}
           >
-            {/* Label and date wrap onto two lines when the two halves of a phone-width card leave
-                neither enough room (the date was squeezed to a sliver at large text). */}
             <View className="min-w-0 shrink grow basis-[120px] flex-row items-center gap-3 pr-2">
               {showIcons ? (
                 <View
@@ -1642,7 +1590,6 @@ export function NutritionGoalsBody({
           />
         ) : null}
 
-        {/* Said before saving, whichever button saves it. */}
         <View className="mt-6 gap-2">
           {goalSafetyWarnings({
             calories: effectiveCalories,
@@ -1663,7 +1610,6 @@ export function NutritionGoalsBody({
           <HealthDisclaimer />
         </View>
 
-        {/* Save Button */}
         {showSaveButton ? (
           <View
             className="mt-8 border-t pt-6"

@@ -29,7 +29,6 @@ type LogSetPerformanceModalProps = {
     partials: number;
     repsInReserve: number;
   }) => void;
-  /** True while the confirm action is in progress (disables buttons, shows loading on log set). */
   isSaving?: boolean;
   onEditSetDetails?: (data: {
     weight: number;
@@ -37,9 +36,7 @@ type LogSetPerformanceModalProps = {
     partials: number;
     repsInReserve: number;
   }) => void;
-  /** The +/- step of the weight input, in the displayed unit. Follows the active gym's plates. */
   weightStep?: number;
-  /** The unit the weight is entered in (the exercise's own, else the account's). */
   units?: Units;
 };
 
@@ -97,7 +94,6 @@ export function LogSetPerformanceModal({
   );
   const [repsInReserve, setRepsInReserve] = useState(initialRepsInReserve);
 
-  // Update local state when props change
   useEffect(() => {
     if (visible) {
       const syncValues = () => {
@@ -114,7 +110,6 @@ export function LogSetPerformanceModal({
 
   const handleConfirm = () => {
     onConfirm?.({ rpe, weight, reps, partials, repsInReserve });
-    // Don't call onClose — parent navigates or shows next screen; closing first would cause a flash
   };
 
   // Web-specific ScrollView styles to prevent browser gestures
@@ -214,7 +209,6 @@ export function LogSetPerformanceModal({
             </View>
           </View>
 
-          {/* RPE Section */}
           <View className="rounded-card border border-border-accent bg-bg-tint p-5">
             <View className="mb-4 flex-row items-center justify-between">
               <Text className="text-sm font-semibold text-text-secondary">
@@ -228,7 +222,6 @@ export function LogSetPerformanceModal({
               </Text>
             </View>
 
-            {/* RPE Slider */}
             <View className="mb-2" style={webSliderContainerStyle}>
               <Slider
                 value={rpe}
@@ -240,7 +233,6 @@ export function LogSetPerformanceModal({
               />
             </View>
 
-            {/* RPE Labels */}
             <View className="flex-row justify-between">
               <Text
                 className="font-medium text-text-secondary"

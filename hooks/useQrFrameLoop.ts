@@ -34,34 +34,24 @@ import type { OpticalStream } from '@/utils/optical/senderSession';
 export interface QrFrameLoopStats {
   framesShown: number;
   cachedFrames: number;
-  /** Frames a safely loopable cache needs, or 0 when this payload cannot have one. */
   cacheTarget: number;
 }
 
 export interface QrFrameLoopOptions {
-  /** Drives the loop. Flipping to false clears the pending timer. */
   running: boolean;
   onFrame: (raster: QrRaster, stats: QrFrameLoopStats) => void;
-  /** Wall time a live encode cost, in ms. Only fires while the cache is still filling. */
   onEncode?: (durationMs: number) => void;
 }
 
 export interface QrFrameLoop {
-  /** Install a stream and its cache plan. Resets the cursor, the cache and the frame count. */
   install: (stream: OpticalStream, cacheFrames: number) => void;
   clear: () => void;
   setFps: (fps: number) => void;
-  /**
-   * The rate the loop is currently pacing to. The loop owns this value — callers read it back
-   * rather than mirroring it in a ref of their own, which is two sources of truth for one number.
-   */
   readFps: () => number;
-  /** Current counters, read straight off refs — safe to poll. */
   readStats: () => QrFrameLoopStats;
 }
 
 const DEFAULT_FPS = 8;
-/** Never schedule closer than this, so the thread yields between frames. */
 const MIN_FRAME_PERIOD_MS = 16;
 
 export function useQrFrameLoop(options: QrFrameLoopOptions): QrFrameLoop {
@@ -89,20 +79,8 @@ export function useQrFrameLoop(options: QrFrameLoopOptions): QrFrameLoop {
     []
   );
 
-  /**
-   * Both preconditions — a stream is installed and the caller wants it running — are held in refs
-   * and can be satisfied in either order. Whichever arrives second starts the loop, so a caller
-   * that installs before arming and a caller that arms before installing both work. The earlier
-   * copies of this loop only worked because their callers happened to install first, which is an
-   * ordering requirement nothing stated or enforced.
-   */
   const runningRef = useRef(running);
 
-  /**
-   * The scheduled tick, in a ref so it can name itself when queuing its successor without the
-   * hook's callbacks becoming mutually recursive. Populated by the effect below, which is declared
-   * before the arming effect so it has always run by the time anything can call `start`.
-   */
   const tickRef = useRef<null | (() => void)>(null);
 
   const start = useCallback(() => {
@@ -203,11 +181,6 @@ export function useQrFrameLoop(options: QrFrameLoopOptions): QrFrameLoop {
     };
   }, [running, start]);
 
-  // Memoized, not a fresh literal per render. Every member is already identity-stable, so a new
-  // wrapper object would be the ONLY unstable thing this hook produces — and it propagates: a
-  // consumer that puts the loop in a dep array (the bench does, to push fps) re-runs that effect
-  // on every render, and `useOpticalSender`'s whole public API becomes unstable by taking `[loop]`.
-  // A hook whose reason for existing is "never tear the loop down" must not hand out churn.
   return useMemo(
     () => ({ clear, install, readFps, readStats, setFps }),
     [clear, install, readFps, readStats, setFps]

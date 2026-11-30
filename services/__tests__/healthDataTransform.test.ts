@@ -12,8 +12,6 @@ import {
   WeightConverter,
 } from '@/services/healthDataTransform';
 
-// Echo `key|{interpolation}` so the assertions can pin the *numbers handed to i18n*
-// without coupling to the wording in `lang/locales`.
 jest.mock('@/lang/lang', () => ({
   __esModule: true,
   default: {
@@ -44,7 +42,6 @@ describe('HeightConverter', () => {
     expect(HeightConverter.formatHeight(181, UnitSystem.IMPERIAL)).toBe(
       'common.heightFormatImperial|{"feet":5,"inches":11}'
     );
-    // Exactly 6ft — the remainder must be 0, not 12.
     expect(HeightConverter.formatHeight(182.88, UnitSystem.IMPERIAL)).toBe(
       'common.heightFormatImperial|{"feet":6,"inches":0}'
     );
@@ -205,8 +202,6 @@ describe('DataValidator.isOutlier', () => {
   });
 
   it('does not flag anything when every sample is identical (zero variance)', () => {
-    // stdDev is 0, so the z-score is NaN — which must fall through as "not an outlier"
-    // rather than throwing or flagging every reading.
     expect(DataValidator.isOutlier(5, [5, 5, 5, 5])).toBe(false);
   });
 });

@@ -2,16 +2,9 @@ import { readdirSync, readFileSync, statSync } from 'fs';
 import { join, relative } from 'path';
 import * as ts from 'typescript';
 
-/**
- * A button that draws only an icon says nothing to a screen reader unless it carries a label.
- * `IconButton` already makes `accessibilityLabel` a required prop; this catches the hand-rolled
- * `Pressable`/`TouchableOpacity` that wraps a lone icon. It reads the JSX rather than grepping, so
- * a label on a following line or a `Text` further down the tree is understood.
- */
 const root = join(__dirname, '..', '..');
 const TOUCHABLES = new Set(['Pressable', 'TouchableOpacity', 'TouchableHighlight']);
 const LABEL_PROPS = ['accessibilityLabel', 'aria-label', 'accessibilityLabelledBy'];
-/** Components that draw their own visible text, so a touchable around them is not icon-only. */
 const TEXT_COMPONENTS = new Set(['Button', 'TextButton', 'ListRow', 'Chip']);
 
 function sourceFiles(dir: string, out: string[] = []): string[] {
@@ -67,7 +60,6 @@ function iconOnlyTouchables(file: string, source: string): number[] {
       const labelled = attrs.some(
         (attr) => ts.isJsxAttribute(attr) && LABEL_PROPS.includes(attr.name.getText(sf))
       );
-      // A render-prop child is too dynamic to judge.
       const dynamic = node.children.some(
         (child) =>
           ts.isJsxExpression(child) &&

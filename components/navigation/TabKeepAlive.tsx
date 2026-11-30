@@ -10,11 +10,6 @@ import {
   touchKeptTab,
 } from '@/utils/tabKeepAlive';
 
-/**
- * Which tab screens stay mounted while hidden (`utils/tabKeepAlive.ts` holds the rule). One
- * module-level store because there is one tab navigator (`components/navigation/singleTabsRouter.ts`
- * keeps it that way) and every tab's gate must agree on the same order.
- */
 const limit = keepAliveLimit(Device.totalMemory);
 let order: readonly string[] = [];
 const listeners = new Set<() => void>();
@@ -37,10 +32,6 @@ function subscribe(listener: () => void) {
 
 const getSnapshot = () => order;
 
-/**
- * Wraps one tab's screen (the tab navigator's `screenLayout`). A hidden tab outside the kept set
- * renders nothing, which unmounts it; opening it again builds it fresh.
- */
 function TabKeepAlive({ routeKey, children }: { routeKey: string; children: ReactNode }) {
   const focused = useIsFocused();
   const kept = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
@@ -54,7 +45,6 @@ function TabKeepAlive({ routeKey, children }: { routeKey: string; children: Reac
   return shouldRenderTab(kept, routeKey, focused) ? children : null;
 }
 
-/** `screenLayout` for the tab navigator (`app/app/(tabs)/_layout.tsx`). */
 export function renderTabScreenLayout({
   route,
   children,

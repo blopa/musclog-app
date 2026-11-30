@@ -25,7 +25,6 @@ jest.mock('@/database/database-instance', () => ({
 
 const { Q } = jest.requireMock('@nozbe/watermelondb');
 
-/** Rebuilds the query/observer chain and hands back the hooks into it. */
 function mockNotesTable() {
   const subject = new Subject<unknown[]>();
   const unsubscribe = jest.fn();

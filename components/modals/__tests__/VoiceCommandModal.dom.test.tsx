@@ -55,7 +55,6 @@ jest.mock('@/components/theme/Button', () => ({
     <button onClick={onPress}>{label}</button>
   ),
 }));
-// The sheets have their own tests; here they only show that the modal mounts the right one.
 jest.mock('@/components/modals/VoiceWeightSheet', () => ({
   VoiceWeightSheet: ({ onClose }: { onClose: (saved: boolean) => void }) => (
     <div>

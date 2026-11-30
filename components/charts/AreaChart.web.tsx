@@ -29,7 +29,6 @@ import {
   AREA_TOOLTIP_WIDTH as TOOLTIP_WIDTH,
 } from './chartConstants';
 
-/** View props plus web mouse events (RN Web renders View as div and supports these) */
 type ViewWithMouseProps = ViewProps & {
   onClick?: (e: MouseEvent<HTMLElement>) => void;
 };
@@ -60,9 +59,7 @@ export type AreaChartProps = {
   marginTop?: number;
   marginBottom?: number;
   className?: string;
-  /** Enable touch/hover interaction to show a tooltip (default: true) */
   interactive?: boolean;
-  /** Format the tooltip label for a given data point (default: shows rounded y values) */
   tooltipFormatter?: (point: AreaChartDatum) => string;
 };
 
@@ -112,7 +109,6 @@ export function AreaChart({
 
   const xDomainFinal: [number, number] = xDomain ?? [data[0].x, data[data.length - 1].x];
   const xAxisGap = 0;
-  // Web: tight gap between chart and x-axis labels; marginBottom not used for this
   const gapChartToLabels = 2;
   const chartHeight = height - gapChartToLabels - xAxisGap;
   const gridColor = gridLineColor ?? theme.colors.border.light;
@@ -127,7 +123,6 @@ export function AreaChart({
         }
       : null;
 
-  // Web: minimal top/bottom padding so chart uses card space
   const padding = { top: 0, bottom: 0, left: 20, right: 20 };
   const yTickValues = yAxisLabels?.map((l) => l.yDomainValue) ?? [0, 25, 50, 75, 100];
 

@@ -7,7 +7,6 @@ import type { AvatarIcon } from '@/types/AvatarIcon';
 import { getAvatarBackgroundColor, getAvatarColor } from '@/utils/avatarColorUtils';
 import { getAvatarDisplayProps, getAvatarIcon } from '@/utils/avatarUtils';
 
-/** Every member of the `AvatarIcon` union (types/AvatarIcon.ts). */
 const AVATAR_ICONS: AvatarIcon[] = [
   'person',
   'fitness_center',
@@ -48,8 +47,6 @@ describe('avatarUtils', () => {
     });
 
     it('has a mapping for every icon except the one that legitimately is the person icon', () => {
-      // Without this, a missing map entry would silently fall through to `User` and the
-      // user's chosen avatar would quietly change.
       const fellBackToUser = AVATAR_ICONS.filter((icon) => getAvatarIcon(icon) === User);
       expect(fellBackToUser).toEqual(['person']);
     });

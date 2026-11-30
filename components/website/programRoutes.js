@@ -1,15 +1,3 @@
-/**
- * The free workout programs on the website (/programs and /programs/<slug>), as plain CommonJS
- * because `scripts/generate-web-seo-files.js` runs outside the bundle and must read the same
- * slugs the router builds pages for (the same arrangement as `blogRoutes.js`).
- *
- * A slug is chosen per program and keyed by the bundled template's `__title` in
- * `data/workoutTemplatesData.json`, which is stable. Never derive a slug from the template's
- * position in the array or from its translated title: either would silently move a URL. The
- * order of this table is the order the index lists programs in, most searched-for first.
- * `components/website/programs/__tests__/programsModel.test.ts` pins that every bundled template
- * has exactly one slug and every slug names a template.
- */
 const PROGRAM_SLUGS_BY_TEMPLATE_TITLE = {
   'Push Pull Legs (PPL)': 'push-pull-legs',
   'Upper/Lower 4-Day Split': 'upper-lower-4-day',

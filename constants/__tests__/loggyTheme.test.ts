@@ -41,7 +41,6 @@ function contrast(a: string, b: string): number {
   return (light + 0.05) / (dark + 0.05);
 }
 
-/** Hue in degrees of an `#rrggbb` colour, enough to tell a pink log from a green one. */
 function hue(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16) / 255);
   const max = Math.max(r, g, b);
@@ -96,8 +95,6 @@ describe('Loggy theme colours', () => {
     }
   });
 
-  // A pink theme with a green log would be the bug this feature exists to fix. The body takes the
-  // brand's hue (a few degrees either side), so the log reads as part of the theme.
   it.each(THEME_IDS)('%s draws Loggy in a hue near its brand', (themeId) => {
     const { brandPrimary } = THEME_DEFINITIONS[themeId as keyof typeof THEME_DEFINITIONS].palette;
     const classicOffset = circularDistance(
@@ -112,7 +109,6 @@ describe('Loggy theme colours', () => {
     ).toBeLessThanOrEqual(tolerance);
   });
 
-  // The roles darken in the order the artwork shades them, so a stripe still reads as a stripe.
   it.each(THEME_IDS)('%s keeps body lighter than shade, shade lighter than deep', (themeId) => {
     const { body, shade, deep } = LOGGY_COLORS_BY_THEME[themeId];
 
@@ -120,8 +116,6 @@ describe('Loggy theme colours', () => {
     expect(luminance(shade)).toBeGreaterThan(luminance(deep));
   });
 
-  // His ink outline is the same navy in every theme, so the log must stand apart from it, and from
-  // the theme's own surfaces: a Loggy that melts into the page is the failure to rule out.
   it.each(THEME_IDS)('%s keeps the log apart from his outline and from its surfaces', (themeId) => {
     const { palette } = THEME_DEFINITIONS[themeId as keyof typeof THEME_DEFINITIONS];
     const { body } = LOGGY_COLORS_BY_THEME[themeId];
@@ -158,7 +152,6 @@ describe('the themed classes of the palette', () => {
     }
   });
 
-  // Lettuce is food, not Loggy: it stays green when the log turns pink.
   it('keeps the greens of the salad as fixed classes the themes do not reach', () => {
     for (const part of ['bowl/salad.svg', 'fork/salad.svg']) {
       const svg = readFileSync(join(PARTS, part), 'utf8');

@@ -7,7 +7,6 @@ import { useTheme } from '@/hooks/useTheme';
 import { isAppleLocaleSupported } from '@/utils/onDeviceAi';
 import type { OnDeviceStatusState } from '@/utils/onDeviceStatus';
 
-/** One whole key per Apple state worth saying, so the translation check sees each sentence. */
 const APPLE_STATUS_KEYS = {
   ready: 'onDeviceAi.apple.status.ready',
   appleOff: 'onDeviceAi.apple.status.appleOff',
@@ -16,15 +15,10 @@ const APPLE_STATUS_KEYS = {
 
 type AppleIntelligenceStatusProps = {
   appleState: OnDeviceStatusState;
-  /** `'note'` in Settings (tertiary, xs) or `'body'` in Onboarding (secondary, sm). */
   tone?: 'note' | 'body';
   className?: string;
 };
 
-/**
- * Apple Intelligence readiness message, unsupported-language note and Settings shortcut.
- * Shared between AI Settings and the on-device AI onboarding options screen.
- */
 export function AppleIntelligenceStatus({
   appleState,
   tone = 'note',

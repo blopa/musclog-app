@@ -100,7 +100,6 @@ describe('Claude provider', () => {
     expect(params).not.toHaveProperty('temperature');
     expect(params).not.toHaveProperty('thinking');
     expect(params).not.toHaveProperty('tool_choice');
-    // The seeded welcome is not sent, so the conversation starts with the user.
     expect(params.messages[0]).toEqual({
       role: 'user',
       content: expect.stringContaining('What should I eat?'),

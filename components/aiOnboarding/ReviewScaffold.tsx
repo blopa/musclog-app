@@ -34,13 +34,8 @@ const WARNING_KEYS: Record<AnswerWarning['code'], string> = {
   unusualBodyMeasurements: 'aiOnboarding.review.warnings.unusualBodyMeasurements',
 };
 
-/** Per-row extras a review mode adds: the attention outline, or a comparison with what is saved. */
 type RowExtras = Pick<ComponentProps<typeof ReviewFieldRow>, 'needsAttention' | 'comparison'>;
 
-/**
- * The apply button's state: one run at a time, and a failure that stays visible (with a retry)
- * until the person edits an answer or tries again.
- */
 export function useReviewApply(work: () => Promise<void>) {
   const [applying, setApplying] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -76,22 +71,13 @@ type ReviewScaffoldProps = {
   apply: ReturnType<typeof useReviewApply>;
   onBack: () => void;
   onExit: () => void;
-  /** Shows a spinner under the intro while the mode is still loading what it compares against. */
   loading?: boolean;
-  /** Fields the mode lists; every field of a section by default. */
   isVisible?: (field: FieldKey) => boolean;
   rowExtras?: (field: FieldKey, formatters: AnswerFormatters) => RowExtras;
-  /** Mode-specific content between the answers and the warnings. */
   beforeWarnings?: ReactNode;
-  /** Mode-specific content between the warnings and the apply button. */
   afterWarnings?: ReactNode;
 };
 
-/**
- * The review shell both modes share: every answer in one place, editable in place, warnings, and
- * one apply button. Nothing is saved until the person applies; what applying does, and what each
- * row compares against, is the mode's own (`OnboardingReview`, `ProfileReview`).
- */
 export function ReviewScaffold({
   draftApi,
   introKey,

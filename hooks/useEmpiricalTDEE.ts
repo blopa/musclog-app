@@ -12,31 +12,18 @@ import { useUser } from './useUser';
 import { useUserMetrics } from './useUserMetrics';
 
 export interface UseEmpiricalTDEEConfig {
-  /** Number of days to look back for historical data (default: 30) */
   lookbackDays?: number;
-  /** Minimum days with nutrition data required (default: 7) */
   minNutritionDays?: number;
-  /** Use weekly averages for body fat (default: true); weight always uses trend endpoints. */
   useWeeklyFatAverages?: boolean;
-  /** Fallback TDEE value when calculation fails (default: 2850) */
   fallbackValue?: number;
 }
 
 export interface UseEmpiricalTDEEResult {
-  /** Calculated TDEE value */
   tdee: number;
-  /** Whether any data is still loading */
   isLoading: boolean;
-  /** Whether empirical data was used for calculation */
   usedEmpiricalData: boolean;
-  /** Historical nutrition data if available */
   historicalData: HistoricalNutritionParams | null;
-  /**
-   * The tracked period the empirical TDEE was measured over. `fromPastWindow` means the recent
-   * lookback had too little data and an earlier period stood in — say so wherever the TDEE shows.
-   */
   historicalWindow: Omit<HistoricalNutritionWindow, 'params'> | null;
-  /** Error information if calculation failed */
   error: string | null;
 }
 
@@ -56,7 +43,6 @@ export function useEmpiricalTDEE(config: UseEmpiricalTDEEConfig = {}): UseEmpiri
   const [historicalLoading, setHistoricalLoading] = useState(true);
   const [historicalError, setHistoricalError] = useState<string | null>(null);
 
-  // Fetch historical nutrition data
   useEffect(() => {
     const fetchHistoricalData = async () => {
       try {
@@ -82,33 +68,27 @@ export function useEmpiricalTDEE(config: UseEmpiricalTDEEConfig = {}): UseEmpiri
     fetchHistoricalData();
   }, [lookbackDays, minNutritionDays, useWeeklyFatAverages]);
 
-  // Calculate TDEE when data is available
   const { tdee, usedEmpiricalData, calculationError } = useMemo(() => {
-    // Default result
     const result = {
       tdee: fallbackValue,
       usedEmpiricalData: false,
       calculationError: null as string | null,
     };
 
-    // Check if we have required user and metrics data
     if (!user || !metrics?.weight || !metrics?.height) {
       return result;
     }
 
-    // Still loading data
     if (userLoading || metricsLoading || historicalLoading) {
       return result;
     }
 
     try {
-      // Build TDEE parameters
       const tdeeParams: TDEEParams = {
         activityLevel: user.activityLevel,
         liftingExperience: user.liftingExperience,
       };
 
-      // Add empirical data if available
       if (historicalData) {
         tdeeParams.totalCalories = historicalData.historicalTotalCalories;
         tdeeParams.totalDays = historicalData.historicalTotalDays;

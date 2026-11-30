@@ -35,9 +35,6 @@ describe('groupTemplatesByPlan', () => {
   });
 
   it('returns the whole filtered library as unplanned when given no plans', () => {
-    // `WorkoutLibraryContent` leans on this for its flat layouts (archived filter, no plans yet):
-    // it passes `plans: []` and renders `unplanned`, instead of keeping a second filtering pass
-    // that had to re-implement the type filter and the search matcher.
     const memberships: PlanMembershipSummary[] = [
       { planId: 'weekly', templateId: 'push', weekDays: [0], position: 0 },
     ];

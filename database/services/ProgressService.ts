@@ -64,7 +64,6 @@ export interface MuscleGroupSets {
   sets: number;
 }
 
-/** Per-day averages: sum of logged intake divided by number of days with nutrition logs. */
 export interface AverageIntakeForPeriod {
   calories: number;
   protein: number;
@@ -111,7 +110,6 @@ export interface BodyCompProteinPoint {
 
 export interface CycleBandPoint {
   date: number;
-  /** Where the day sits relative to the user's own logged bleeding (no phase is estimated). */
   band: PeriodBand;
   workoutScore: number;
   energyLevel: number;
@@ -135,7 +133,7 @@ export interface MacroMusclePoint {
 
 export interface MoodPoint {
   date: number;
-  mood: number; // average 0-4
+  mood: number;
 }
 
 export interface MoodCaloriesPoint {
@@ -197,9 +195,6 @@ export interface ProgressData {
 }
 
 export class ProgressService {
-  /**
-   * Main entry point to fetch all data for the progress screen
-   */
   static async getProgressData(
     startDate: number,
     endDate: number,
@@ -210,7 +205,6 @@ export class ProgressService {
     const isImperial = units === 'imperial';
     const dateRange = { startDate, endDate };
 
-    // 1. Fetch Body Metrics
     const weightMetrics = await UserMetricService.getMetricsHistory('weight', {
       startDate: localDayKeyPlusCalendarDays(startDate, -TREND_WEIGHT_WARMUP_DAYS),
       endDate,
@@ -241,9 +235,8 @@ export class ProgressService {
     );
     const weightPoints = preparedWeight.raw;
     const weightTrendPoints = preparedWeight.trend;
-    const fatPoints = await this.decryptMetricPoints(fatMetrics, false, true); // Body fat % - no unit conversion needed
+    const fatPoints = await this.decryptMetricPoints(fatMetrics, false, true);
 
-    // 2. Fetch Nutrition
     const nutritionLogs = await NutritionService.getNutritionLogsForDateRange(
       new Date(startDate),
       new Date(endDate)
@@ -267,7 +260,6 @@ export class ProgressService {
     );
     nutritionDaily = nutritionDayResult.days;
 
-    // 3. Fetch Workouts
     const workoutLogs = await database
       .get<WorkoutLog>('workout_logs')
       .query(
@@ -282,7 +274,6 @@ export class ProgressService {
       ? []
       : await this.calculateMuscleGroupSets(workoutLogs);
 
-    // 4. Fetch Measurements
     const measurementTypes: UserMetricType[] = [
       'chest',
       'waist',
@@ -297,12 +288,10 @@ export class ProgressService {
     for (const type of measurementTypes) {
       const metrics = await UserMetricService.getMetricsHistory(type, dateRange);
       if (metrics.length > 0) {
-        // Body measurements are stored in cm, convert to inches for imperial
         measurementsHistory[type] = await this.decryptMetricPoints(metrics, isImperial, false);
       }
     }
 
-    // 5. Fetch Mood Metrics
     const moodMetrics = await UserMetricService.getMetricsHistory('mood', dateRange);
     const moodPoints = await this.decryptMetricPoints(moodMetrics, false);
 
@@ -326,7 +315,6 @@ export class ProgressService {
       supplementNameById
     );
 
-    // 5b. Calculate FFMI
     const ffmiHistory = this.calculateFFMIHistory(
       visibleWeightPointsKg,
       fatPoints,
@@ -334,7 +322,6 @@ export class ProgressService {
       false
     );
 
-    // 6. Handle Weekly Averages if requested
     let finalWeightPoints = weightPoints;
     let finalFatPoints = fatPoints;
     let finalFfmiPoints = ffmiHistory;
@@ -349,7 +336,6 @@ export class ProgressService {
       finalWorkoutVolume = this.aggregateVolumeWeekly(workoutVolumeHistory);
     }
 
-    // 7. Calculate Insights
     const insights = await this.calculateInsights(
       weightPoints,
       weightTrendPoints,
@@ -362,7 +348,6 @@ export class ProgressService {
       nutritionDayResult.fastedDaysEnabled
     );
 
-    // 8. Calculate New Correlation Data
     const correlationHistory = this.calculateCorrelationHistory(
       workoutVolumeHistory,
       nutritionDaily,
@@ -447,15 +432,11 @@ export class ProgressService {
     const points = await Promise.all(
       metrics.map(async (m) => {
         const d = await m.getDecrypted();
-        // Database stores values in metric (kg for weight, cm for measurements)
-        // Convert to display units if user has imperial selected
         let value = d.value;
         if (isImperial) {
           if (isWeight) {
-            // Weight: convert kg to lbs
             value = kgToDisplay(d.value, 'imperial');
           } else {
-            // Measurements: convert cm to inches
             value = cmToDisplay(d.value, 'imperial');
           }
         }
@@ -643,8 +624,6 @@ export class ProgressService {
 
     const weeksMap = new Map<number, number[]>();
 
-    // Use Sunday-to-Saturday weeks or just 7-day windows?
-    // Let's use 7-day windows from the first point for simplicity
     const firstDate = points[0].date;
 
     for (const p of points) {
@@ -744,10 +723,6 @@ export class ProgressService {
     ]);
     const eatingPhase = currentGoal?.eatingPhase || 'maintain';
 
-    // Two windows, because they anchor on different weight series: TDEE reads the smoothed trend
-    // (so day-to-day water swings don't masquerade as energy balance), while body composition
-    // reads the raw scale weights it is meant to describe. `anchorsInKg` is the single place the
-    // imperial conversion and the body-fat gate are applied, so the two can never drift apart.
     const anchorsInKg = (window: EmpiricalTDEEWindow) => ({
       initialWeight: isImperial
         ? (convert(window.initialWeight, 'lb').to('kg') as number)
@@ -772,18 +747,10 @@ export class ProgressService {
       calculateEmpiricalTDEEWindow(rawWeightPoints, fatPoints, startDate, endDate)
     );
 
-    // Only include calories within the period covered by the measurements.
-    // We use [start, end) interval for calories because the final weight measurement
-    // is typically taken at the start of the final day.
-    // empiricalStart/End are already UTC-normalized day keys (from decryptMetricPoints).
     const empiricalDayEntries = nutritionDaily.filter(
       (n) => n.date >= empiricalStart && n.date < empiricalEnd
     );
     const empiricalCalories = empiricalDayEntries.reduce((acc, curr) => acc + curr.calories, 0);
-    // Divisor for empirical TDEE: the weight-measurement span by default. With the fasting-day
-    // feature on, divide instead by the days that actually had food plus the flagged fasted
-    // days in the window (empiricalDayEntries already includes injected fasted 0-kcal days),
-    // so forgotten-log days don't understate intake while real fasts still count.
     const empiricalTdeeDays =
       useEffectiveNutritionDays && empiricalDayEntries.length > 0
         ? empiricalDayEntries.length
@@ -926,12 +893,10 @@ export class ProgressService {
   }
 
   private static getStartOfAggregation(date: number, aggregation: TimeAggregation): number {
-    // date is a UTC-normalized day key (midnight UTC). Use UTC accessors so the result
-    // is the same on every device timezone.
     const d = new Date(date);
     if (aggregation === 'weekly') {
-      const day = d.getUTCDay(); // 0 = Sunday
-      const diff = day === 0 ? -6 : 1 - day; // Monday start
+      const day = d.getUTCDay();
+      const diff = day === 0 ? -6 : 1 - day;
       return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + diff);
     }
 
@@ -939,7 +904,7 @@ export class ProgressService {
       return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
     }
 
-    return date; // daily — already a UTC midnight key
+    return date;
   }
 
   private static getWorkoutLogDayKey(log: WorkoutLog): number {
@@ -972,8 +937,8 @@ export class ProgressService {
     return Array.from(groupedData.entries())
       .map(([date, data]) => ({
         date,
-        weeklyVolume: aggregation === 'daily' ? data.volume : data.volume, // Sum for week/month
-        dailyCalories: data.calories / data.count, // Average for week/month
+        weeklyVolume: aggregation === 'daily' ? data.volume : data.volume,
+        dailyCalories: data.calories / data.count,
       }))
       .sort((a, b) => a.date - b.date);
   }
@@ -1042,7 +1007,6 @@ export class ProgressService {
 
     const history: CycleBandPoint[] = [];
 
-    // Get energy levels from user metrics
     const energyMetrics = await UserMetricService.getMetricsHistory('mood', { startDate, endDate });
     const energyPoints = await this.decryptMetricPoints(energyMetrics, false);
 
@@ -1134,7 +1098,6 @@ export class ProgressService {
   ): Promise<MacroMusclePoint[]> {
     const history: MacroMusclePoint[] = [];
 
-    // Get all exercises in these logs to group by muscle group
     const logIds = workoutLogs.map((l) => l.id);
     const allLogExercises =
       logIds.length > 0
@@ -1155,7 +1118,6 @@ export class ProgressService {
     const exerciseMap = new Map(allExercises.map((e) => [e.id, e]));
     const bodyWeightKg = await UserMetricService.getUserBodyWeightKgForVolume();
 
-    // Fetch all sets for all log exercises at once
     const logExIds = allLogExercises.map((le) => le.id);
     const allSets =
       logExIds.length > 0

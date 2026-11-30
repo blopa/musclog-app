@@ -43,19 +43,8 @@ import { setCurrentOnboardingStep } from '@/utils/onboardingService';
 import { parseTrainingSetup } from '@/utils/onboardingTraining';
 import { storedHeightToCm, storedWeightToKg } from '@/utils/unitConversion';
 
-/**
- * The one place confirmed onboarding answers become real data, whichever path produced them (an
- * AI chat, an imported file) and whichever mode asked (first-time onboarding, or a later profile
- * update). The guided body-stats screen shares {@link commitOnboardingProfile}, so a person who
- * moves between the forms and the AI is never saved by two different writers.
- */
-
 const inFlight = new Map<string, Promise<unknown>>();
 
-/**
- * Applying is guarded per draft: a second tap, a second screen or a retry racing the first run
- * joins the one in flight instead of starting another (which could create the user twice).
- */
 function runOnce<T>(draftId: string, run: () => Promise<T>): Promise<T> {
   const running = inFlight.get(draftId) as Promise<T> | undefined;
   if (running) {
@@ -81,17 +70,11 @@ async function setApplyState(
   await writeAiDraft(applyState ? { ...rest, applyState } : rest);
 }
 
-/**
- * Switching from the AI setup to the forms: hands the confirmed answers to the guided screens'
- * own drafts so each one opens prefilled. Nothing is written to the database here; the forms
- * save as they always do.
- */
 export async function stageAnswersForGuided(
   draft: OnboardingAnswersDraft,
   { skipMusclogApi }: { skipMusclogApi: boolean }
 ): Promise<void> {
   const training = toTrainingSetup(draft);
-  // Three different storage entries, so none waits for another.
   await Promise.all([
     mergePersonalizedSetup(toPersonalizedSetup(draft, { skipMusclogApi })),
     writeBodyStatsDraft(pickBodyStats(draft)),
@@ -101,16 +84,11 @@ export async function stageAnswersForGuided(
   await deleteAiDraft();
 }
 
-/**
- * Saves the profile and prepares the first nutrition plan. Shared by the AI apply and the guided
- * body-stats screen. Every step is an upsert or an overwrite, so running it again is safe.
- */
 export async function commitOnboardingProfile(
   answers: CompleteOnboardingAnswers,
   { useBodyFat }: { useBodyFat: boolean }
 ): Promise<NutritionPlan> {
   const write = toProfileWrite(answers);
-  // These are all the answers, so no birthday among them means the profile has none.
   await persistFitnessProfile({ ...write, dateOfBirthMs: write.dateOfBirthMs ?? null });
 
   const training = parseTrainingSetup(await AsyncStorage.getItem(TRAINING_SETUP_DATA));
@@ -121,7 +99,6 @@ export async function commitOnboardingProfile(
   return plan;
 }
 
-/** The answers the guided screens have collected so far, in the contract's shape. */
 export async function readGuidedAnswers(): Promise<OnboardingAnswersDraft> {
   const [personalized, body, training] = await Promise.all([
     readPersonalizedSetup(),
@@ -132,10 +109,6 @@ export async function readGuidedAnswers(): Promise<OnboardingAnswersDraft> {
   return fromGuidedDrafts(personalized, body, parseTrainingSetup(training));
 }
 
-/**
- * First-time onboarding: applies the confirmed answers and returns the next screen, where the
- * guided chain takes over (cycle question, nutrition plan, first workout).
- */
 export function applyOnboardingAnswers(
   answers: CompleteOnboardingAnswers,
   {
@@ -161,7 +134,6 @@ export function applyOnboardingAnswers(
       await commitOnboardingProfile(answers, { useBodyFat });
       await setCurrentOnboardingStep(PERSONALIZED_CYCLE_ROUTE);
     } catch (error) {
-      // The conversation stays so the review can offer Retry; every step above is repeatable.
       await setApplyState('onboarding', draftId, undefined);
       throw error;
     }
@@ -172,7 +144,6 @@ export function applyOnboardingAnswers(
   });
 }
 
-/** What is saved now, in the draft's shape; absent values stay absent so the diff can say so. */
 export async function loadProfileSnapshot(): Promise<ProfileSnapshot> {
   const [user, units, autonomy, weight, height, bodyFat] = await Promise.all([
     UserService.getCurrentUser(),
@@ -211,20 +182,8 @@ export async function loadProfileSnapshot(): Promise<ProfileSnapshot> {
 }
 
 export type ProfileApplyNote =
-  /** A gym already exists, so the chosen place to train created nothing. */
-  | 'gymKept'
-  /** Days per week is not stored outside a comeback plan, so it was not applied. */
-  | 'daysNotApplied'
-  /** Coming back after a break is started from Comeback, never silently from here. */
-  | 'comebackNotStarted'
-  /** Nutrition targets were not recalculated because the profile is missing something. */
-  | 'recalculationSkipped';
+  'gymKept' | 'daysNotApplied' | 'comebackNotStarted' | 'recalculationSkipped';
 
-/**
- * Updating an existing profile: writes only the fields the person kept, applies the coaching
- * style, and optionally prepares a recalculated nutrition plan for the results screen. It never
- * completes onboarding, never starts a comeback and never creates a gym when one exists.
- */
 export function applyProfileUpdate(
   draft: OnboardingAnswersDraft,
   {

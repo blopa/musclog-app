@@ -20,23 +20,16 @@ import { handleError } from '@/utils/handleError';
 import { normalizeNote } from '@/utils/noteText';
 import { WARMUP_REST_SECONDS, type WarmupSetPrescription } from '@/utils/warmupSets';
 
-/** The exercise an action is about, through one of its sets (which names its log block). */
 export type SessionExerciseTarget = { set: EnrichedWorkoutLogSet; exercise: Exercise };
 
 type SessionExerciseActionsInput = {
   target: SessionExerciseTarget | null;
   gym: GymSnapshot | null;
-  /** The exercise-wide note as stored, to tell whether the sheet changed it. */
   exerciseNote: string | undefined;
   refresh: () => Promise<void> | void;
   setIsSaving: (saving: boolean) => void;
 };
 
-/**
- * What the live session can do to the exercise in front of the user — swap it, note it, warm up for
- * it, undo the start-of-workout progression — each one a single service call followed by a refresh.
- * Kept out of the session screen so the screen stays about presenting the set.
- */
 export function useSessionExerciseActions({
   target,
   gym,
@@ -48,12 +41,6 @@ export function useSessionExerciseActions({
   const { showSnackbar } = useSnackbar();
   const logExerciseId = target?.set.logExerciseId;
 
-  /**
-   * Runs one write with the saving spinner up, refreshes, reports a failure in a snackbar, and
-   * says whether it went through. The failure is already shown to
-   * the user here, so callers only need the result to decide what to do next — never to undo
-   * something (clearing typed values, closing a sheet) as though the action had succeeded.
-   */
   const runSaving = async (
     label: string,
     work: (logExerciseId: string) => Promise<unknown>
@@ -88,8 +75,6 @@ export function useSessionExerciseActions({
     const replaced = target.exercise;
 
     return runSaving('handleReplaceExercise', async (id) => {
-      // The still-planned sets carry the OLD exercise's load: a planned 80 kg bench is not an
-      // 80 kg dumbbell fly. The suggestion is read before the write, which only touches this log.
       const { weightKg } = await WorkoutTemplateService.getSuggestedWeightAndRepsForExercise(
         exercise.id
       );
@@ -98,8 +83,6 @@ export function useSessionExerciseActions({
         plannedWeightKg: weightKg,
       });
 
-      // What the user chose to remember is saved only once the swap itself has succeeded — and a
-      // failure there is reported on its own: the swap DID happen, so it must not read as failed.
       try {
         if (outcome.restriction) {
           const saved = await ExerciseRestrictionService.set(
@@ -149,7 +132,6 @@ export function useSessionExerciseActions({
       WorkoutProgressionService.revertStartAdjustment(id)
     );
 
-  // Throws on failure: the notes sheet keeps itself open with the draft and says so.
   const saveNotes = async ({
     sessionNote,
     exerciseNote: nextExerciseNote,
@@ -160,7 +142,6 @@ export function useSessionExerciseActions({
       return;
     }
 
-    // Asking for the template copy writes even an unchanged note: it is what keeps it.
     if (alsoSaveToTemplate || normalizeNote(sessionNote) !== normalizeNote(target.set.notes)) {
       await WorkoutLogExerciseService.saveLogExerciseNote(logExerciseId, sessionNote, {
         alsoSaveToTemplate,

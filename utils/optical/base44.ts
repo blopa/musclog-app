@@ -32,12 +32,7 @@
 export const BASE44_ALPHABET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ$%*+-./:';
 
 const RADIX = 44;
-const RADIX_SQ = RADIX * RADIX; // 1936
-
-/**
- * charCode → digit, or -1. Sized 128 because the alphabet's highest character is 'Z' (90); any
- * code point at or above the table length is rejected as out-of-alphabet.
- */
+const RADIX_SQ = RADIX * RADIX;
 
 function buildDigitTable(): Int8Array {
   const table = new Int8Array(128).fill(-1);
@@ -63,8 +58,6 @@ export function base44Encode(bytes: Uint8Array): string {
     );
   }
 
-  // A trailing odd byte becomes 2 chars (44² = 1936 ≥ 256). Frames never hit this — every
-  // preset's frameBytes is even — but the codec is total, and the tests exercise it.
   if (pairs < bytes.length) {
     const v = bytes[pairs];
     out.push(BASE44_ALPHABET[(v / RADIX) | 0], BASE44_ALPHABET[v % RADIX]);
@@ -73,17 +66,8 @@ export function base44Encode(bytes: Uint8Array): string {
   return out.join('');
 }
 
-/**
- * Returns null on ANY malformed input rather than throwing.
- *
- * This runs on every single scanner callback, and the camera happily hands us QR codes from
- * cereal boxes, URLs, and half-decoded garbage. A throw here would either cost a try/catch on
- * the hot path or take down the receive screen; "not one of ours" is an expected, uninteresting
- * outcome, not an error.
- */
 export function base44Decode(text: string): Uint8Array | null {
   const remainder = text.length % 3;
-  // 1 leftover char cannot encode anything: 2 chars carry a byte, 3 carry two.
   if (remainder === 1) {
     return null;
   }
@@ -101,7 +85,6 @@ export function base44Decode(text: string): Uint8Array | null {
     }
 
     const v = d0 * RADIX_SQ + d1 * RADIX + d2;
-    // 44³ overshoots 2¹⁶, so the top of the digit space is not a valid byte pair.
     if (v > 0xffff) {
       return null;
     }

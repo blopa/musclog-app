@@ -3,31 +3,20 @@ import { Pressable, type StyleProp, Text, type TextStyle, View } from 'react-nat
 
 import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 
-/**
- * One cell of a stat strip. The value arrives already formatted for the active locale —
- * the strip draws numbers, it never formats them.
- */
 export type StatStripItem = {
   key: string;
   value: string;
-  /** Rendered small next to the value; omit for a unitless figure such as a step count. */
   unit?: string;
   label: string;
   valueColor: string;
   icon?: ReactNode;
-  /** Extra style for the number — today only the intuitive-eating blur. */
   valueStyle?: StyleProp<TextStyle>;
   onPress?: () => void;
   accessibilityLabel?: string;
 };
 
-/**
- * The colors a strip needs, so one layout can sit on a plain card or on the hero
- * gradient without the layout itself knowing which surface it is on.
- */
 export type StatStripPalette = {
   background: string;
-  /** Container outline and the hairlines between cells. */
   border: string;
   label: string;
   unit: string;
@@ -37,10 +26,6 @@ type StatStripProps = {
   items: StatStripItem[];
   palette: StatStripPalette;
   className?: string;
-  /**
-   * `md` for a strip sharing a screen with other figures (Home). `lg` when the strip is the
-   * screen's main read: a few results to take in, not to scan past.
-   */
   size?: 'md' | 'lg';
 };
 
@@ -49,14 +34,6 @@ const SIZE = {
   lg: { value: 'text-2xl', unit: 'text-sm', label: 'text-sm', cell: 'py-3' },
 } as const;
 
-/**
- * A row of labelled figures divided by hairlines: the number first, its label under it.
- *
- * This is the single implementation of that layout. The home screen's energy strip
- * (`DailyHomeFooter`) and the daily summary card's weekly-average macros are the same
- * kind of read — a handful of numbers to scan across — and drew themselves two
- * different ways before this component existed.
- */
 export function StatStrip({ className, items, palette, size = 'md' }: StatStripProps) {
   if (items.length === 0) {
     return null;
@@ -86,11 +63,6 @@ export function StatStrip({ className, items, palette, size = 'md' }: StatStripP
           </Text>
         ) : null}
       </View>
-      {/*
-        Two lines, because "Burned so far" and its translations do not fit a quarter of
-        the row on one. The number stays on the first line in every cell either way, so
-        the row still reads across.
-      */}
       <Text
         className={`mt-0.5 text-center font-medium ${type.label}`}
         maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}

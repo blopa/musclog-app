@@ -27,7 +27,6 @@ jest.mock('@/database/services/SettingsService', () => ({
 
 jest.mock('@/database/services/NutritionService', () => ({
   NutritionService: {
-    // Mirrors the real contract: a known foodId gets real macros, any other foodId is stripped.
     normalizeAiMealIngredients: jest.fn(async (ingredients: { foodId?: string }[]) =>
       ingredients.map((ingredient) => {
         if (!ingredient.foodId) {

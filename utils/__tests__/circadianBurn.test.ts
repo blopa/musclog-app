@@ -24,8 +24,6 @@ describe('CIRCADIAN_SEGMENTS', () => {
     });
   });
 
-  // Each phase owns exactly one 240-minute block of the day; the early-sleep block is the
-  // one split across midnight, so its two segments have to add back up to a whole block.
   it('gives every phase exactly its block worth of minutes', () => {
     const minutesByBlock = new Map<string, number>();
 
@@ -45,8 +43,6 @@ describe('circadianBurnedKcal', () => {
     expect(circadianBurnedKcal(TDEE, 0)).toBe(0);
   });
 
-  // The model redistributes TDEE across the day, so a full day must come back out whole —
-  // otherwise the strip would understate or overstate the day it is summarising.
   it('credits exactly the whole TDEE by the end of the day', () => {
     expect(circadianBurnedKcal(TDEE, MINUTES_PER_DAY)).toBeCloseTo(TDEE, 6);
   });
@@ -61,7 +57,6 @@ describe('circadianBurnedKcal', () => {
     }
   });
 
-  // This is the whole point of the change: at 8am the user has not spent a day's energy.
   it('credits only a fraction of the day by mid-morning', () => {
     const atEightAm = circadianBurnedKcal(TDEE, 8 * 60);
 
@@ -70,13 +65,11 @@ describe('circadianBurnedKcal', () => {
   });
 
   it('credits a completed block its full fraction', () => {
-    // 3am ends the first early-sleep segment: 180 of that block's 240 minutes.
     expect(circadianBurnedKcal(TDEE, 180)).toBeCloseTo(
       BLOCK_FRACTIONS['earlySlеep'] * (180 / 240) * TDEE,
       6
     );
 
-    // 7am additionally completes the nadir block.
     expect(circadianBurnedKcal(TDEE, 420)).toBeCloseTo(
       (BLOCK_FRACTIONS['earlySlеep'] * (180 / 240) + BLOCK_FRACTIONS.nadir) * TDEE,
       6
@@ -92,12 +85,10 @@ describe('circadianBurnedKcal', () => {
     );
   });
 
-  // A clock read before local midnight (or a nonsense negative) must not owe the user energy.
   it('credits nothing for a negative clock reading', () => {
     expect(circadianBurnedKcal(TDEE, -30)).toBe(0);
   });
 
-  // A DST day can run to 25 hours, which would otherwise credit more than a whole TDEE.
   it('never credits more than the whole TDEE on an over-long day', () => {
     expect(circadianBurnedKcal(TDEE, MINUTES_PER_DAY + 60)).toBeCloseTo(TDEE, 6);
   });

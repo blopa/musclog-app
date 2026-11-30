@@ -17,11 +17,6 @@ import type { ComebackAnswers } from '@/utils/comeback/comebackState';
 
 const FOOD_ROUTE = '/app/nutrition/food';
 
-/**
- * Tailored "how to keep logging" tips for the way the person eats. Every tip that opens something
- * is built from what is actually set up — an AI tip never appears as a button that dead-ends — and
- * there is always a tip that needs no AI at all.
- */
 export function ComebackTips({ answers }: { answers: ComebackAnswers }) {
   const { t } = useTranslation();
   const router = useRouter();

@@ -16,7 +16,6 @@ SplashScreen.setOptions({
   fade: true,
 });
 
-// Start the settings-mirror read at module load so the boot surfaces can use it too.
 void hydrateSettingsMirror();
 
 // Crash handling, in this order: the graceful handler first, so Sentry (started next, when crash

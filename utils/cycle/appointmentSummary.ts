@@ -8,7 +8,6 @@ import type {
   CyclePeriodDto,
 } from './types';
 
-/** Everything the page says that is words or formatted numbers, resolved by the caller. */
 export interface SummaryCopy {
   title: string;
   rangeLine: string;
@@ -66,7 +65,6 @@ export interface SummaryFacts {
 const HIGH_PAIN = 6;
 const MAX_SYMPTOMS = 8;
 
-/** The numbers behind the page, kept apart from the HTML so they can be tested directly. */
 export function collectSummaryFacts(input: SummaryInput): SummaryFacts {
   const periods = input.periods.filter(
     (p) => p.startDate >= input.from && p.startDate <= (input.to ?? Infinity)
@@ -147,10 +145,6 @@ export function escapeHtml(text: string): string {
 
 const e = escapeHtml;
 
-/**
- * An appointment record of what the person logged; length depends on the selected history. It states the data and
- * says it is self-recorded; it never interprets it.
- */
 export function buildAppointmentSummaryHtml(input: SummaryInput, copy: SummaryCopy): string {
   const facts = collectSummaryFacts(input);
   const byStart = new Map(facts.history.map((h) => [h.start, h]));

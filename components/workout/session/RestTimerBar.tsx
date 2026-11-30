@@ -10,7 +10,6 @@ import { useTheme } from '@/hooks/useTheme';
 import { hapticBeat, restPhase } from '@/utils/restTimer';
 import { playRestBeat } from '@/utils/restTimerHaptics';
 
-/** m:ss with locale digits — the countdown must read the same as every other number in the app. */
 export function useClockFormat() {
   const { formatInteger } = useFormatAppNumber();
   return (totalSeconds: number) => {
@@ -21,11 +20,6 @@ export function useClockFormat() {
   };
 }
 
-/**
- * The rest timer, pinned under the session so it stays visible while any set is being edited or
- * another exercise is being browsed. Collapsed it is one line; expanded it is a large panel that a
- * lifter can read from the bench. The Guided view opens it expanded, without a separate screen.
- */
 export function RestTimerBar({
   remaining,
   total,
@@ -45,7 +39,6 @@ export function RestTimerBar({
   onStart: () => void;
   onStop: () => void;
   onAdjust: (deltaSeconds: number) => void;
-  /** Opens the work timer for a timed set. Omitted while it is already open. Idle rests only. */
   onOpenWorkTimer?: () => void;
 }) {
   const { t } = useTranslation();
@@ -57,14 +50,12 @@ export function RestTimerBar({
   const lastRemaining = useRef<number | null>(null);
   useEffect(() => {
     const previous = lastRemaining.current;
-    // A rest no longer than the window has nothing to be warned about (same rule as `restPhase`).
     const beat = hapticBeat(
       previous,
       remaining,
       total > restHeadsUpSeconds ? restHeadsUpSeconds : 0
     );
     lastRemaining.current = remaining;
-    // Skipping a rest also lands on 0; only a countdown that actually ran out buzzes.
     const ranOut = beat !== 'done' || (previous != null && previous <= 2);
     if (beat && ranOut && restTimerHaptics) {
       void playRestBeat(beat, restHapticStrength);
@@ -86,8 +77,6 @@ export function RestTimerBar({
         />
       </View>
       <View className="flex-row flex-wrap items-center gap-3 px-4 py-2">
-        {/* Grows and shrinks (not `flex-1`, whose basis 0 never wraps) so the title wraps instead of
-            running under the chips beside it in long translations or at large text. */}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${label} ${resting ? clock(remaining) : ''}`}
@@ -104,7 +93,6 @@ export function RestTimerBar({
           >
             {label}
           </Text>
-          {/* Idle, the clock is the length a rest will have — it must not read as a countdown. */}
           <Text
             className={
               resting

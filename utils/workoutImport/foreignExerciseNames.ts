@@ -1,20 +1,6 @@
-/**
- * Exercise names as the common logging apps write them, mapped to the free-exercise-db slug of the
- * catalogue movement they mean. Exact catalogue matching fails for most lifts ("Bench Press
- * (Barbell)" vs "Barbell Bench Press - Medium Grip"), so this table closes that gap.
- *
- * Only a name whose catalogue row really is the same movement belongs here. An assisted pull-up is
- * not a pull-up and a leg-press calf raise is not a standing calf raise: leave the name out and it
- * is matched by the other rules or proposed as a custom exercise.
- *
- * Keys are stored in normalised form (`tokenizeExerciseText`), so case, plurals, punctuation and
- * brackets do not matter. `utils/__tests__/foreignExerciseNames.test.ts` pins that every slug exists
- * in the bundled catalogue.
- */
 import { tokenizeExerciseText } from '@/utils/exerciseSearch';
 
 const RAW_FOREIGN_EXERCISE_SLUGS: readonly (readonly [name: string, slug: string])[] = [
-  // Chest
   ['Bench Press (Barbell)', 'Barbell_Bench_Press_-_Medium_Grip'],
   ['Flat Barbell Bench Press', 'Barbell_Bench_Press_-_Medium_Grip'],
   ['Barbell Bench Press', 'Barbell_Bench_Press_-_Medium_Grip'],
@@ -41,7 +27,6 @@ const RAW_FOREIGN_EXERCISE_SLUGS: readonly (readonly [name: string, slug: string
   ['Chest Dip', 'Dips_-_Chest_Version'],
   ['Triceps Dip', 'Dips_-_Triceps_Version'],
   ['Dumbbell Pullover', 'Bent-Arm_Dumbbell_Pullover'],
-  // Legs and hips
   ['Squat (Barbell)', 'Barbell_Squat'],
   ['Barbell Squat', 'Barbell_Squat'],
   ['Back Squat (Barbell)', 'Barbell_Squat'],
@@ -75,7 +60,6 @@ const RAW_FOREIGN_EXERCISE_SLUGS: readonly (readonly [name: string, slug: string
   ['Step Up (Dumbbell)', 'Dumbbell_Step_Ups'],
   ['Glute Kickback', 'Glute_Kickback'],
   ['Glute Kickback (Cable)', 'One-Legged_Cable_Kickback'],
-  // Shoulders
   ['Overhead Press (Barbell)', 'Standing_Military_Press'],
   ['Barbell Overhead Press', 'Standing_Military_Press'],
   ['Shoulder Press (Barbell)', 'Barbell_Shoulder_Press'],
@@ -93,7 +77,6 @@ const RAW_FOREIGN_EXERCISE_SLUGS: readonly (readonly [name: string, slug: string
   ['Upright Row (Barbell)', 'Upright_Barbell_Row'],
   ['Shrug (Barbell)', 'Barbell_Shrug'],
   ['Shrug (Dumbbell)', 'Dumbbell_Shrug'],
-  // Back
   ['Bent Over Row (Barbell)', 'Bent_Over_Barbell_Row'],
   ['Barbell Bent Over Row', 'Bent_Over_Barbell_Row'],
   ['Bent Over Row (Dumbbell)', 'Bent_Over_Two-Dumbbell_Row'],
@@ -113,7 +96,6 @@ const RAW_FOREIGN_EXERCISE_SLUGS: readonly (readonly [name: string, slug: string
   ['Back Extension', 'Hyperextensions_Back_Extensions'],
   ['Hyperextension', 'Hyperextensions_Back_Extensions'],
   ['T-Bar Row', 'T-Bar_Row_with_Handle'],
-  // Arms
   ['Bicep Curl (Dumbbell)', 'Dumbbell_Bicep_Curl'],
   ['Dumbbell Curl', 'Dumbbell_Bicep_Curl'],
   ['Bicep Curl (Barbell)', 'Barbell_Curl'],
@@ -133,7 +115,6 @@ const RAW_FOREIGN_EXERCISE_SLUGS: readonly (readonly [name: string, slug: string
   ['Skull Crusher (Barbell)', 'EZ-Bar_Skullcrusher'],
   ['Skull Crusher (Dumbbell)', 'Lying_Dumbbell_Tricep_Extension'],
   ['Wrist Curl (Dumbbell)', 'Seated_Dumbbell_Palms-Down_Wrist_Curl'],
-  // Core
   ['Crunch', 'Crunches'],
   ['Sit Up', 'Sit-Up'],
   ['Plank', 'Plank'],
@@ -142,7 +123,6 @@ const RAW_FOREIGN_EXERCISE_SLUGS: readonly (readonly [name: string, slug: string
   ['Ab Wheel Rollout', 'Ab_Roller'],
   ['Reverse Crunch', 'Reverse_Crunch'],
   ['Cable Crunch', 'Rope_Crunch'],
-  // Full body and carries
   ['Farmer’s Walk', 'Farmers_Walk'],
   ['Farmers Walk', 'Farmers_Walk'],
   ['Mountain Climber', 'Mountain_Climbers'],
@@ -159,17 +139,14 @@ for (const [name, slug] of RAW_FOREIGN_EXERCISE_SLUGS) {
   }
 }
 
-/** The catalogue slug for a normalised name key, or undefined when the name is not curated. */
 export function curatedExerciseSlug(key: string): string | undefined {
   return CURATED_SLUG_BY_KEY.get(key);
 }
 
-/** Every curated slug, for the bundled-catalogue check. */
 export function curatedExerciseSlugs(): string[] {
   return [...new Set(CURATED_SLUG_BY_KEY.values())];
 }
 
-/** Raw name, slug pairs, for tests that check the table itself. */
 export function rawCuratedExerciseNames(): readonly (readonly [string, string])[] {
   return RAW_FOREIGN_EXERCISE_SLUGS;
 }

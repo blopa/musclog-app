@@ -7,13 +7,9 @@ export type MealObservationItem = {
 
 export type MealObservation = {
   mealCount: number;
-  /** One or two plain sentences: how the food is held or served, the container, the place, the angle. */
   scene: string;
-  /** Where it was served: restaurant, home, takeaway... Empty when unknown. */
   setting: string;
-  /** What holds the food: plate, bowl, box, hand... Empty when unknown. */
   container: string;
-  /** How big the container is, in words or centimetres (never the food). Empty when unknown. */
   containerSize: string;
   items: MealObservationItem[];
   scaleCues: string[];
@@ -85,7 +81,6 @@ const readItem = (value: unknown): MealObservationItem | null => {
   };
 };
 
-/** Model output, so it is read tolerantly. Null when no item survives. */
 export function parseMealObservation(value: unknown): MealObservation | null {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     return null;

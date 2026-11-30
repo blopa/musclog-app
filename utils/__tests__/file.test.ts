@@ -58,8 +58,6 @@ describe('openCropperAsync', () => {
     expect(mockOpenCropper).toHaveBeenCalledWith(CROP_OPTIONS);
   });
 
-  // The capture flow relies on null (not a rejection) to tell a dismissed crop UI apart from
-  // a real failure — a regression here surfaces error snackbars on every cancelled crop.
   it('resolves null when the module rejects with the cancellation error', async () => {
     mockOpenCropper.mockRejectedValue(new Error('Crop cancelled'));
 
@@ -97,8 +95,6 @@ describe('importDatabase', () => {
     mockRead.mockReset();
   });
 
-  // The onboarding landing screen marks onboarding complete and opens the app once this resolves,
-  // so a dismissed picker must be distinguishable from a restored database.
   it('resolves false and restores nothing when the picker is cancelled', async () => {
     mockPick.mockResolvedValue({ canceled: true, assets: null });
 

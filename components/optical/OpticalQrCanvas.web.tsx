@@ -28,7 +28,6 @@ import { type QrRaster } from '@/utils/optical/qrRaster';
 
 interface OpticalQrCanvasProps {
   raster: null | QrRaster;
-  /** Width available for the code, in CSS px. The rendered size is floored to fit whole modules. */
   budgetDp: number;
 }
 

@@ -42,23 +42,6 @@ import {
 } from './layoutAudit/routes';
 import { SETTLE_QUIET_MS, waitForQuiet, waitForStableText } from './layoutAudit/settle';
 
-/**
- * Walks the web build at a phone profile and reports the layouts that look cramped. The build is
- * the one `npm run layout:audit` makes: a static export with `EXPO_PUBLIC_SCREENSHOT_MODE=1`,
- * which is what lets the production bundle serve the `/app/test/modals` fixture.
- *
- * Environment:
- *  - MUSCLOG_LAYOUT_LOCALES   comma list of locale tags; default `all` = every bundled locale
- *                             (en-US, es-ES, nl-NL, pt-BR, ru-RU); add `pseudo` for English
- *                             lengthened by 40%
- *  - MUSCLOG_LAYOUT_ONLY      comma list; only screens/modals/flow steps whose name contains one
- *                             of them (a flow runs when its own name or any step's matches)
- *  - MUSCLOG_LAYOUT_SURFACES  comma list of `screens`, `modals`, `onboarding`, `flows` (default all)
- *  - MUSCLOG_LAYOUT_PSEUDO_FACTOR  how much `pseudo` stretches text (default 1.4)
- *  - MUSCLOG_LAYOUT_TIMING    `1` prints, per test, where its time went (waits, in-page collection,
- *                             analysis, screenshots); changes nothing else
- */
-
 const LOCALES = resolveLocales(process.env.MUSCLOG_LAYOUT_LOCALES);
 const ONLY = (process.env.MUSCLOG_LAYOUT_ONLY ?? '')
   .split(',')
@@ -71,7 +54,6 @@ const SURFACES = new Set(
 );
 const PSEUDO_FACTOR = Number(process.env.MUSCLOG_LAYOUT_PSEUDO_FACTOR ?? 1.4);
 const TIMING = process.env.MUSCLOG_LAYOUT_TIMING === '1';
-/** The locale a `pseudo` run renders in before its text is stretched. */
 const PSEUDO_BASE_LOCALE = 'en-US';
 
 const wanted = (name: string) =>
@@ -94,7 +76,6 @@ interface Auditor {
   record: (
     entry: Pick<ShardEntry, 'surface' | 'name' | 'url' | 'status' | 'note' | 'screenshot'>
   ) => void;
-  /** Screenshot of the page as it is now, for the report; undefined when it cannot be taken. */
   capture: (surface: Surface, name: string, pass: 'top' | 'end') => Promise<string | undefined>;
   flush: (suffix: string) => void;
 }
@@ -111,7 +92,6 @@ function createAuditor(
   const pseudo = localeSpec === 'pseudo';
   const entries: ShardEntry[] = [];
   const spent = new Map<string, { ms: number; calls: number }>();
-  /** Runs `run`; with `MUSCLOG_LAYOUT_TIMING=1` the time it took is added to `phase`'s total. */
   const timed = async <T>(phase: string, run: () => Promise<T> | T): Promise<T> => {
     if (!TIMING) {
       return run();
@@ -141,7 +121,6 @@ function createAuditor(
     await timed('settle: networkidle', () =>
       page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => undefined)
     );
-    // A cold route is a blank page until its bundle runs; wait for any text before measuring.
     await timed('settle: first text', () =>
       page
         .waitForFunction(() => document.body.innerText.trim().length > 0, undefined, {
@@ -149,8 +128,6 @@ function createAuditor(
         })
         .catch(() => undefined)
     );
-    // The app draws in English until its settings load from the database. Measuring that frame
-    // would audit the wrong language (and a half-loaded screen), so wait for the locale's copy.
     if (signatures.length > 0) {
       await timed('settle: locale copy', () => waitForLocale(page, signatures, 8000));
     }
@@ -163,11 +140,6 @@ function createAuditor(
     entries.push({ ...base(), pass: 'top', findings: [], ...entry });
   };
 
-  /**
-   * Every audited page is kept as a clean JPEG for `report.html`, which draws the findings over it
-   * from their rects (so the outlines can be switched off). JPEG, because a full run holds
-   * thousands of them.
-   */
   const capture: Auditor['capture'] = async (surface, name, pass) => {
     const file = path.join(
       SCREENSHOT_DIR,
@@ -264,7 +236,6 @@ function createAuditor(
   return { entries, settle, audit, record, capture, flush };
 }
 
-/** True once any of the locale-only strings is on screen. */
 function waitForLocale(page: Page, signatures: string[], timeout: number): Promise<boolean> {
   return page
     .waitForFunction(
@@ -279,10 +250,6 @@ function waitForLocale(page: Page, signatures: string[], timeout: number): Promi
     .catch(() => false);
 }
 
-/**
- * A run labelled `ru-RU` that quietly rendered English would report a layout nobody sees. The
- * first page of every test must show copy that only the requested locale has.
- */
 async function assertRendersLocale(
   page: Page,
   locale: string,
@@ -297,7 +264,6 @@ async function assertRendersLocale(
   );
 }
 
-/** The route's final pathname differs from the requested one: the app redirected. */
 function redirectedTo(page: Page, requestedUrl: string): string | null {
   const strip = (value: string) =>
     new URL(value).pathname.replace(/\/+$/, '').replace(/\.html$/, '');
@@ -357,12 +323,6 @@ async function auditRoutes(
   }
 }
 
-/**
- * Measures a route's one-time intro sheet on its own, then closes it through its button so the
- * screen underneath is measured as a person sees it afterwards. A sheet that is not there (the
- * seeded data did not trigger it) is nothing to do; one that cannot be closed is recorded and the
- * screen is measured behind it anyway.
- */
 async function auditIntroSheet(
   page: Page,
   auditor: Auditor,
@@ -456,18 +416,12 @@ async function auditModals(page: Page, auditor: Auditor): Promise<void> {
         screenshot: await auditor.capture('modal', text, 'top'),
       });
     } finally {
-      // Some fixture modals cannot be dismissed with Escape; a reload starts the next one clean.
       await page.reload({ timeout: 60000 }).catch(() => undefined);
       await page.waitForTimeout(400);
     }
   }
 }
 
-/**
- * Runs one flow from `tests/layoutAudit/flows/`. A step the flow could not reach is recorded as
- * failed, and every declared step it never got to as skipped, so a broken flow shows up in the
- * report instead of silently auditing less.
- */
 async function runFlow(
   page: Page,
   auditor: Auditor,
@@ -569,11 +523,6 @@ async function runFlow(
   }
 }
 
-/**
- * Seeds the demo data plus the audit's own extra records (in English: the labels clicked below are
- * English), then moves the app to
- * `locale` the way a person does and proves it renders there.
- */
 async function seedInLocale(
   page: Page,
   auditor: Auditor,
@@ -599,8 +548,6 @@ for (const localeSpec of LOCALES) {
     test.use({ reducedMotion: 'reduce', actionTimeout: 15000 });
     test.setTimeout(3_600_000);
 
-    // Demo seeding leaves the stored language English whatever the browser says, so a seeded app
-    // is audited in a browser that says English and then switched through Settings.
     test.describe('seeded', () => {
       test.use({ locale: 'en-US' });
 
@@ -628,8 +575,6 @@ for (const localeSpec of LOCALES) {
         }
       });
 
-      // One test (one browser context, one fresh seed) per flow: a flow changes the data as it
-      // goes, so it never shares a database with the screens above or with another flow.
       for (const flow of AUDIT_FLOWS) {
         test(`flow: ${flow.name}`, async ({ page }, testInfo) => {
           const selection = flowSelection(flow, wanted);
@@ -646,7 +591,6 @@ for (const localeSpec of LOCALES) {
       }
     });
 
-    // A fresh install has no stored language yet, so it follows the browser's locale.
     test.describe('fresh install', () => {
       test.use({ locale });
 

@@ -32,7 +32,6 @@ type RunParams = {
   task: (ctx: { signal: AbortSignal; config: Record<string, unknown> }) => Promise<string | null>;
 };
 
-/** Runs the task the way the camera's run does: its returned message is the error shown. */
 function makeAi() {
   const run = jest.fn(async (params: RunParams) => {
     const signal = new AbortController().signal;

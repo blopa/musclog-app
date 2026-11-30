@@ -487,11 +487,11 @@
       "centerButton": {
         "label": "Środkowy przycisk",
         "popupTitle": "Środkowy przycisk",
-        "popupSubtitle": "Wybierz, co robi duży przycisk na środku paska.",
+        "popupSubtitle": "Wybierz, co robi duży przycisk na środku paska. Możesz też przełączać, przytrzymując go i przesuwając w bok.",
         "options": {
           "camera": {
             "label": "Aparat",
-            "description": "Otwiera inteligentny aparat do kodów kreskowych, etykiet i zdjęć posiłków."
+            "description": "Otwiera inteligentny aparat do kodów kreskowych, etykiet i zdjęć posiłków. Przytrzymaj i przesuń w górę, aby mówić."
           },
           "voice": {
             "label": "Głos na tekst",

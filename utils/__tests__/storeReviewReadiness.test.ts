@@ -6,7 +6,6 @@ const LOCALES = fs
   .readdirSync(path.join(root, 'lang/locales'))
   .filter((entry) => fs.statSync(path.join(root, 'lang/locales', entry)).isDirectory());
 
-/** Every key path of a parsed locale file named `comingSoon` or whose English text says "coming soon". */
 function comingSoonKeys(node: unknown, trail: string[] = []): string[] {
   if (typeof node === 'string') {
     return /coming soon/i.test(node) ? [trail.join('.')] : [];
@@ -51,7 +50,6 @@ describe('store review readiness', () => {
 
     expect(rating.ageAssurance).toBe(false);
     expect(rating.parentalControls).toBe(false);
-    // The coach is an AI chat with no other user on the other side.
     expect(rating.messagingAndChat).toBe(false);
     expect(rating.userGeneratedContent).toBe(false);
   });

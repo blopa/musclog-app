@@ -454,9 +454,6 @@ describe('UserService', () => {
 
       const updatedUser = createMockUser({ id: 'user-123', syncId: 'generated-uuid-123' });
 
-      // First call: getCurrentUser() in getSyncId()
-      // Second call: getCurrentUser() in ensureSyncId()
-      // Third call: find() to reload user after update
       mockDatabase.get
         .mockReturnValueOnce({
           query: jest.fn().mockReturnValue(mockQuery),

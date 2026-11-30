@@ -204,7 +204,6 @@ describe('AiCustomPromptService', () => {
 
       await AiCustomPromptService.createPrompt('Memory', 'Likes rowing', true, 'general', 'memory');
 
-      // The query carries no context filter, so memories of every context count.
       const clauses = query.mock.calls[0];
       expect(JSON.stringify(clauses)).not.toContain('"context"');
       expect(rows[0].update).not.toHaveBeenCalled();

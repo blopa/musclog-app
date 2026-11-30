@@ -40,7 +40,6 @@ const mockGetCount = WorkoutService.getRollingWeeklyCompletedWorkoutCount as jes
 const mockGetGoal = ExerciseGoalService.getActiveConsistencyGoal as jest.Mock;
 const mockHandleError = handleError as jest.Mock;
 
-/** One rxjs Subject per observed table, so each observer can be driven independently. */
 function mockTables() {
   const subjects: Record<string, Subject<unknown[]>> = {
     exercise_goals: new Subject(),
@@ -104,7 +103,6 @@ describe('useWeeklyWorkoutProgress', () => {
     expect((mockGetCount.mock.calls[0][0] as Date).getTime()).toBe(DATE.getTime());
   });
 
-  // No consistency goal means the card renders no goal dots at all.
   it('reports a null weekly goal when no consistency goal is active', async () => {
     mockTables();
     mockGetGoal.mockResolvedValue(null);
@@ -115,8 +113,6 @@ describe('useWeeklyWorkoutProgress', () => {
     expect(result.current.weeklyGoal).toBeNull();
   });
 
-  // Only *completed*, non-deleted logs count towards the week — an abandoned session must not
-  // inflate the streak card.
   it('watches only completed, non-deleted workout logs', () => {
     const { queryArgs } = mockTables();
 

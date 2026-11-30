@@ -8,7 +8,6 @@ import { useTheme } from '@/hooks/useTheme';
 import type { ImportFailureKind } from '@/utils/workoutImport/importFlow';
 import type { ImportSummary, SkippedRow } from '@/utils/workoutImport/types';
 
-/** Whole keys, so the translation scanner sees every failure. */
 const FAILURE_TEXT_KEY = {
   empty: 'workoutImport.failure.empty',
   unknownFormat: 'workoutImport.failure.unknownFormat',
@@ -53,8 +52,6 @@ export function ImportSavingView({ done, total }: { done: number; total: number 
 
 export function ImportFailedView({ failure }: { failure: ImportFailureKind }) {
   const { t } = useTranslation();
-  // Nothing new is good news: everything is already here, so Loggy can relax. Every other failure
-  // is a file that did not fit, which is not an emergency, so he is puzzled, never in a panic.
   const nothingNew = failure === 'nothingNew';
 
   return (

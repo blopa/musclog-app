@@ -44,7 +44,6 @@ export function comparisonValue(
   }
 
   const symptom = log.symptoms.find((s) => s.key === metric.slice(8));
-  // Unrated historic symptoms still count as present, but are not given invented severity.
   if (symptom) {
     return symptom.severity ?? -1;
   }
@@ -52,7 +51,6 @@ export function comparisonValue(
   return log.noSymptoms ? 0 : null;
 }
 
-/** Align by logged starts, or by days before the NEXT logged start; no estimated hormone phases. */
 export function buildCycleComparison(
   periods: CyclePeriodInput[],
   logs: CycleDayLogDto[],

@@ -33,7 +33,6 @@ const mockGetNutritionLogs =
 const mockGetWorkoutHistory = WorkoutService.getWorkoutHistory as jest.MockedFunction<any>;
 const mockGetWorkoutWithDetails = WorkoutService.getWorkoutWithDetails as jest.MockedFunction<any>;
 
-/** Local noon on the given local calendar day, so the day key is unambiguous. */
 const localNoon = (year: number, month: number, day: number, hour = 12, minute = 0) =>
   new Date(year, month - 1, day, hour, minute).getTime();
 
@@ -64,13 +63,11 @@ const nutritionLog = (o: LogOverrides) => ({
   })),
 });
 
-/** Parse the ```json block back out of the returned prompt. */
 const parsePromptJson = (prompt: string) => {
   const lines = prompt.split('\n');
   return JSON.parse(lines[lines.indexOf('```json') + 1]);
 };
 
-/** The workout block after its one-line header: day headings and `- ` / indented lines. */
 const workoutBody = (prompt: string) => prompt.split('\n').slice(1);
 
 const DATE_HEADING = /^\d{4}-\d{2}-\d{2} (Sun|Mon|Tue|Wed|Thu|Fri|Sat)$/;
@@ -88,8 +85,6 @@ describe('coachPromptHistory', () => {
   });
 
   describe('getNutritionLogHistoryPrompt', () => {
-    // The whole point of the setting is data minimisation: 'none' must short-circuit before any
-    // query runs, so nothing about the user's diary is even read.
     it("returns '' without querying when the setting is 'none'", async () => {
       mockGetNutritionLogHistoryDays.mockResolvedValue('none');
 
@@ -121,7 +116,6 @@ describe('coachPromptHistory', () => {
       await getNutritionLogHistoryPrompt();
 
       const [startDate, endDate] = mockGetNutritionLogs.mock.calls[0];
-      // 7 days inclusive => start is 6 calendar days back.
       expect(differenceInCalendarDays(endDate, startDate)).toBe(6);
       expect(startDate.getTime()).toBe(startOfDay(startDate).getTime());
     });
@@ -167,8 +161,6 @@ describe('coachPromptHistory', () => {
       });
     });
 
-    // The diary shows a saved/AI meal as one row; sending its ingredients individually would both
-    // bloat the prompt and misrepresent what the user sees.
     it('merges same-day entries sharing a group_id into one item with summed macros', async () => {
       mockGetNutritionLogHistoryDays.mockResolvedValue('7');
       mockGetNutritionLogs.mockResolvedValue([
@@ -203,7 +195,6 @@ describe('coachPromptHistory', () => {
         p: '40g',
         c: '60g',
         f: '15g',
-        // The earliest timestamp in the group wins, so the meal is shown when it started.
         time: '12:00',
       });
     });
@@ -247,8 +238,6 @@ describe('coachPromptHistory', () => {
       expect(log.getDisplayName).toHaveBeenCalled();
     });
 
-    // Hard cap of 250 buckets keeps the prompt bounded for heavy loggers, and because the source
-    // list is walked newest-first it is the *oldest* entries that get dropped.
     it('caps the prompt at 250 entries, keeping the newest', async () => {
       mockGetNutritionLogHistoryDays.mockResolvedValue('30');
       const logs = Array.from({ length: 300 }, (_, i) =>
@@ -276,8 +265,6 @@ describe('coachPromptHistory', () => {
       expect(prompt).toContain('```json');
     });
 
-    // Prompt assembly must never take the coach down: a failed history read degrades to
-    // "no history" rather than an error the user sees.
     it("returns '' when the query throws", async () => {
       mockGetNutritionLogHistoryDays.mockResolvedValue('7');
       mockGetNutritionLogs.mockRejectedValue(new Error('db down'));
@@ -389,8 +376,6 @@ describe('coachPromptHistory', () => {
       ]);
     });
 
-    // Weights must be shown in the unit the user actually thinks in, or the coach's advice
-    // ("add 5") lands in the wrong system.
     it('formats weights in the user’s unit and says so in the preamble', async () => {
       mockGetWorkoutHistoryDays.mockResolvedValue('30');
       mockGetUnits.mockResolvedValue('imperial');
@@ -433,7 +418,6 @@ describe('coachPromptHistory', () => {
       await expect(getWorkoutLogHistoryPrompt()).resolves.toBe('');
     });
 
-    // One corrupt workout must not cost the coach the rest of the user's training history.
     it('skips a workout whose details fail to load but keeps the others', async () => {
       mockGetWorkoutHistoryDays.mockResolvedValue('30');
       mockGetUnits.mockResolvedValue('metric');

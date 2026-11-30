@@ -12,23 +12,6 @@
  * (`utils/formatAppNumber.ts` / `hooks/useFormatAppNumber.ts`) per AGENTS.md.
  */
 
-/**
- * Distinct frames per source block an LT stream needs, as a function of k.
- *
- * The often-quoted ~1.15 is asymptotic and only holds for large k. Measured upstream over 200
- * trials per k (128-byte blocks, frames fed until the decoder completes):
- *
- *     k       1     5    25    50   100   200   400   800  1600  3200
- *     p50  1.00  1.40  1.44  1.38  1.31  1.26  1.22  1.18  1.15  1.12
- *     p90  1.00  2.20  1.92  1.76  1.52  1.38  1.30  1.24  1.19  1.15
- *
- * `1.1 + 2.45/sqrt(k)` tracks the p50 closely from k≈50 up and sits just above it, which is the
- * direction that matters: an ETA that quotes too little and then keeps slipping reads as a
- * stall. Clamped at both ends.
- *
- * Note the p90 column when sizing anything that must hold a *fixed* number of frames — it is why
- * a pre-rendered frame pool is not safe at ceil(1.6k).
- */
 export function expectedFountainOverhead(sourceBlocks: number): number {
   const k = Math.max(1, sourceBlocks);
   return Math.min(1.6, Math.max(1.15, 1.1 + 2.45 / Math.sqrt(k)));
@@ -41,7 +24,6 @@ export interface TransferProgressEstimate {
   phase: 'collecting' | 'decoding';
 }
 
-/** Running payload throughput, kept consistent with the estimated bytes shown in the receiver UI. */
 export function averagePayloadBytesPerSecond(
   payloadBytes: number,
   fraction: number,
@@ -63,9 +45,6 @@ export function estimateTransferProgress(
   );
   const expectedRedundancy = expectedFrames - minimumFrames;
 
-  // Frames drive a continuously moving baseline: 0–86% while collecting the theoretical minimum,
-  // 86–96% through the expected redundancy, then an asymptotic 96–99% if this particular stream
-  // needs more. Actual decoded blocks can move the bar further ahead at any time.
   let frameFraction: number;
   if (uniqueFrames < minimumFrames) {
     frameFraction = 0.86 * (uniqueFrames / minimumFrames);
@@ -81,11 +60,6 @@ export function estimateTransferProgress(
   const phase = uniqueFrames < minimumFrames ? 'collecting' : 'decoding';
   const rate = elapsedSeconds > 0 ? uniqueFrames / elapsedSeconds : 0;
 
-  // Past the expected frame count the stream is running long — poor light, motion blur, a camera
-  // that won't hold focus. That is exactly when someone is staring at the bar wondering whether
-  // it has stalled, so keep quoting a time instead of going silent: extend the target one
-  // redundancy block at a time. The estimate steps up when a step is missed, which is honest
-  // about the transfer taking longer than the fountain's nominal overhead predicts.
   const overshoot = uniqueFrames - expectedFrames;
   const target =
     overshoot < 0

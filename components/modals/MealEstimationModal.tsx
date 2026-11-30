@@ -41,7 +41,6 @@ type MealEstimationModalProps = {
   visible: boolean;
   onClose: () => void;
   mealImage: string;
-  // In a real app, these would come from your AI service
   aiEstimationData?: {
     totalCalories: number;
     protein: MacroEstimate;
@@ -70,7 +69,6 @@ export function MealEstimationModal({
   );
   const [showDatePicker, setShowDatePicker] = useSubModalVisibility(visible);
 
-  // Default estimation data for demo purposes
   const defaultEstimationData = {
     totalCalories: 675,
     protein: { grams: 42, goal: 150, percentage: 28 },
@@ -113,7 +111,6 @@ export function MealEstimationModal({
     // TODO: Implement camera retake functionality
     // Close this modal and trigger camera retake
     onClose();
-    // In a real app, you would trigger the camera again
     console.log('Retake photo');
   };
 
@@ -149,7 +146,6 @@ export function MealEstimationModal({
           name: t('nutrition.mealEstimation.title'),
           calories: estimationData.totalCalories,
           protein: estimationData.protein.grams,
-          // The estimate comes from the LLM, whose prompt uses the net-carbs convention.
           carbs: totalCarbsForFoodSource('ai', {
             carbs: estimationData.carbs.grams,
             fiber: 0,

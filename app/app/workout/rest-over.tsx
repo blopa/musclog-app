@@ -59,7 +59,6 @@ export default function RestOverScreen() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Load next set data
   useEffect(() => {
     const loadData = async () => {
       if (!workoutLogId) {
@@ -72,7 +71,6 @@ export default function RestOverScreen() {
         setIsLoading(true);
         setError(null);
 
-        // Load workout log
         const log = await database.get<WorkoutLog>('workout_logs').find(workoutLogId);
         if (log.deletedAt) {
           throw new Error(t('restOver.workoutDeleted'));
@@ -80,11 +78,9 @@ export default function RestOverScreen() {
 
         setWorkoutLog(log);
 
-        // Load next set
         if (nextSetOrder !== null) {
           const next = await WorkoutService.getNextSet(workoutLogId, nextSetOrder - 1);
           if (next) {
-            // Calculate set number within exercise
             const allSets = await WorkoutService.getWorkoutWithDetails(workoutLogId);
             const exerciseSets = allSets.sets.filter((s) => s.exerciseId === next.set.exerciseId);
             const setNumber = exerciseSets.findIndex((s) => s.id === next.set.id) + 1;
@@ -98,7 +94,6 @@ export default function RestOverScreen() {
             });
           }
         } else {
-          // Get current set if no next set order provided
           const current = await WorkoutService.getCurrentSet(workoutLogId);
           if (current) {
             const allSets = await WorkoutService.getWorkoutWithDetails(workoutLogId);
@@ -179,7 +174,6 @@ export default function RestOverScreen() {
   return (
     <MasterLayout showNavigationMenu={false}>
       <AreaLockGate area="workout">
-        {/* Header */}
         <View className="relative z-20">
           <WorkoutTimeTracker
             onClose={() => router.back()}
@@ -188,9 +182,6 @@ export default function RestOverScreen() {
           />
         </View>
 
-        {/* Main Content. A scroller, not a fixed flex column: on a short or large-text screen the
-            icon and title were centred up over the header and the next-set card ran under the
-            footer button. Centred when it fits, scrolls when it does not. */}
         <ScrollView
           className="z-10 flex-1"
           contentContainerStyle={{
@@ -209,14 +200,12 @@ export default function RestOverScreen() {
             <RestOverNextExercise
               exercise={{
                 ...nextExercise,
-                // use memoized display weight
                 weight: nextExerciseDisplayWeight ?? '',
               }}
             />
           ) : null}
         </ScrollView>
 
-        {/* Footer */}
         <View className="z-10 w-full px-6 pb-12">
           <Button
             label={t('restOver.startNextSet')}
@@ -228,7 +217,6 @@ export default function RestOverScreen() {
           />
         </View>
 
-        {/* Workout Options Modal */}
         {isOptionsModalVisible ? (
           <WorkoutOptionsModal
             visible={isOptionsModalVisible}
@@ -251,7 +239,6 @@ export default function RestOverScreen() {
           />
         ) : null}
 
-        {/* End Workout Confirmation Modal */}
         {isEndWorkoutModalVisible ? (
           <EndWorkoutModal
             visible={isEndWorkoutModalVisible}
@@ -270,18 +257,15 @@ export default function RestOverScreen() {
               }
             }}
             onFinishAndDiscard={async () => {
-              // Clear active workout from storage when discarding
               if (workoutLog) {
                 await clearActiveWorkoutLogId();
               }
 
-              // navigate to workout screen
               router.replace('/app/workout/workouts');
             }}
           />
         ) : null}
 
-        {/* Workout Session Overview Modal */}
         {isWorkoutOverviewModalVisible ? (
           <WorkoutSessionOverviewModal
             visible={isWorkoutOverviewModalVisible}

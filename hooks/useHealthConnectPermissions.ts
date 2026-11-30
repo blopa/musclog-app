@@ -15,33 +15,26 @@ export interface PermissionStats {
 }
 
 export interface UseHealthConnectResult {
-  // Status
   status: HealthConnectStatus;
   isAvailable: boolean;
   isInitialized: boolean;
   isInitializing: boolean;
 
-  // Permissions (updated for partial support)
   hasAllPermissions: boolean;
   hasAnyPermission: boolean;
   permissionStats: PermissionStats | null;
   isCheckingPermissions: boolean;
 
-  // Actions
   initialize: () => Promise<boolean>;
   requestPermissions: () => Promise<boolean>;
   checkPermissions: () => Promise<void>;
   openSettings: () => Promise<void>;
   openDataManagement: () => Promise<void>;
 
-  // Errors
   error: HealthConnectError | null;
   clearError: () => void;
 }
 
-/**
- * Hook for managing Health Connect lifecycle
- */
 export const useHealthConnectPermissions = (): UseHealthConnectResult => {
   const { t } = useTranslation();
   const { showSnackbar } = useSnackbar();
@@ -52,14 +45,10 @@ export const useHealthConnectPermissions = (): UseHealthConnectResult => {
   const [isCheckingPermissions, setIsCheckingPermissions] = useState(false);
   const [error, setError] = useState<HealthConnectError | null>(null);
 
-  // Derived states
   const isAvailable = status === HealthConnectStatus.AVAILABLE;
   const isInitialized = status === HealthConnectStatus.AVAILABLE;
   const isInitializing = status === HealthConnectStatus.INITIALIZING;
 
-  /**
-   * Initialize Health Connect
-   */
   const initialize = useCallback(async (): Promise<boolean> => {
     if (Platform.OS === 'web') {
       setStatus(HealthConnectStatus.NOT_SUPPORTED);
@@ -77,7 +66,6 @@ export const useHealthConnectPermissions = (): UseHealthConnectResult => {
       setError(hcError);
       setStatus(HealthConnectStatus.ERROR);
 
-      // Show user-friendly error
       if (hcError.code === 'SDK_NOT_AVAILABLE') {
         showSnackbar('error', hcError.getUserMessage());
       }
@@ -86,9 +74,6 @@ export const useHealthConnectPermissions = (): UseHealthConnectResult => {
     }
   }, [showSnackbar]);
 
-  /**
-   * Check current permissions status
-   */
   const checkPermissions = useCallback(async (): Promise<void> => {
     if (!isAvailable) {
       return;
@@ -98,7 +83,6 @@ export const useHealthConnectPermissions = (): UseHealthConnectResult => {
       setIsCheckingPermissions(true);
       setError(null);
 
-      // Check all and any permissions
       const [hasAll, hasAny, stats] = await Promise.all([
         healthConnectService.hasAllRequiredPermissions(),
         healthConnectService.hasAnyPermission(),
@@ -120,9 +104,6 @@ export const useHealthConnectPermissions = (): UseHealthConnectResult => {
     }
   }, [isAvailable]);
 
-  /**
-   * Open Health Connect settings
-   */
   const openSettings = useCallback(async (): Promise<void> => {
     if (!isAvailable) {
       return;
@@ -137,9 +118,6 @@ export const useHealthConnectPermissions = (): UseHealthConnectResult => {
     }
   }, [isAvailable]);
 
-  /**
-   * Request Health Connect permissions
-   */
   const requestPermissions = useCallback(async (): Promise<boolean> => {
     if (!isAvailable) {
       showSnackbar('error', t('healthConnect.initializeFirst'));
@@ -177,9 +155,6 @@ export const useHealthConnectPermissions = (): UseHealthConnectResult => {
     }
   }, [isAvailable, openSettings, showSnackbar, t]);
 
-  /**
-   * Open Health Connect data management
-   */
   const openDataManagement = useCallback(async (): Promise<void> => {
     if (!isAvailable) {
       return;
@@ -194,14 +169,10 @@ export const useHealthConnectPermissions = (): UseHealthConnectResult => {
     }
   }, [isAvailable]);
 
-  /**
-   * Clear error state
-   */
   const clearError = useCallback(() => {
     setError(null);
   }, []);
 
-  // Auto-initialize on mount (iOS + Android)
   useEffect(() => {
     if (Platform.OS === 'ios' || Platform.OS === 'android') {
       const run = () => {
@@ -212,7 +183,6 @@ export const useHealthConnectPermissions = (): UseHealthConnectResult => {
     }
   }, [initialize]);
 
-  // Check permissions when initialized
   useEffect(() => {
     if (isInitialized) {
       const run = () => {
@@ -224,26 +194,22 @@ export const useHealthConnectPermissions = (): UseHealthConnectResult => {
   }, [isInitialized, checkPermissions]);
 
   return {
-    // Status
     status,
     isAvailable,
     isInitialized,
     isInitializing,
 
-    // Permissions (updated for partial support)
     hasAllPermissions,
     hasAnyPermission,
     permissionStats,
     isCheckingPermissions,
 
-    // Actions
     initialize,
     requestPermissions,
     checkPermissions,
     openSettings,
     openDataManagement,
 
-    // Errors
     error,
     clearError,
   };

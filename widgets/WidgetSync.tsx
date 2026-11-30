@@ -38,15 +38,12 @@ import {
   widgetPalette,
 } from './widgetSnapshot';
 
-/** What to publish when the cycle records cannot be read: nothing, never the previous values. */
 const UNREADABLE_CYCLE_INPUTS: CycleWidgetInputs = { lockScopes: ['app'], elapsedDay: null };
 
 async function readCycleInputs(): Promise<CycleWidgetInputs> {
   try {
     return await loadCycleWidgetInputs();
   } catch (error) {
-    // A home-screen widget outlives the app, so a failed read must replace what it shows rather
-    // than leave a stale day count where a lock or a style change should have hidden it.
     void handleError(error, 'widgets.cycle', { showSnackbar: false });
     return UNREADABLE_CYCLE_INPUTS;
   }
@@ -79,7 +76,6 @@ function publishDaily<T>(
 
 let cameraImage: Promise<string> | undefined;
 
-/** The artwork's file URI, or `''` when there is none: a snapshot never carries a null. */
 function sharedCameraImage(): Promise<string> {
   cameraImage ??= (
     widgetsDirectory ? copyCameraArtwork(widgetsDirectory) : Promise.resolve('')
@@ -218,8 +214,6 @@ export function WidgetSync() {
       unsubscribeReset();
       subscription.remove();
     };
-    // The lock decides whether the cycle widget may show the day, so a change to it must
-    // re-publish at once rather than at the next foreground.
   }, [isLoading, locale, t, theme, today, appLockScopes, energyUnit]);
 
   return null;

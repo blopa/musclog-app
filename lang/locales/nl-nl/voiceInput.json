@@ -7,13 +7,35 @@
       "slideUpToLock": "Veeg omhoog om te vergrendelen",
       "slideDownToCancel": "Veeg omlaag om te annuleren",
       "lockedHint": "Tik op verzenden als je klaar bent",
-      "send": "Verzend wat je zei"
+      "lockedHintAutoSend": "Stop met praten of tik op verzenden als je klaar bent",
+      "send": "Verzend wat je zei",
+      "swipeSideToCamera": "Veeg opzij om naar de camera te schakelen"
+    },
+    "autoSend": {
+      "title": "Verzenden na een pauze",
+      "hint": "Een vergrendelde opname wordt zelf verzonden zodra je zo lang niet meer praat. Terwijl je de knop ingedrukt houdt, verzend je door los te laten.",
+      "off": "Uit",
+      "seconds": "{{seconds}} sec"
+    },
+    "holdMenu": {
+      "releaseForCamera": "Laat los om de camera te openen",
+      "swipeUpToSpeak": "Veeg omhoog om te spreken",
+      "swipeSideToVoice": "Veeg opzij om naar de microfoon te schakelen",
+      "actionRecord": "Neem op wat je zegt",
+      "actionSwitchToVoice": "Zet de knop op de microfoon",
+      "actionSwitchToCamera": "Zet de knop op de camera"
+    },
+    "switched": {
+      "camera": "De middelste knop is nu de camera.",
+      "voice": "De middelste knop is nu de microfoon."
     },
     "holdHint": "Houd de microfoonknop ingedrukt terwijl je spreekt en laat dan los.",
+    "holdHintCamera": "Houd de cameraknop ingedrukt, veeg omhoog en spreek.",
     "resultTitle": "Wat je zei",
     "openSettings": "Instellingen openen",
     "downloadLanguage": "Taal downloaden",
     "downloadDone": "Gedownload. Houd de microfoonknop ingedrukt om te spreken.",
+    "downloadDoneCamera": "Gedownload. Houd de cameraknop ingedrukt en veeg omhoog om te spreken.",
     "downloadScheduled": "Het downloaden staat in de wachtrij en wordt later afgerond, bijvoorbeeld op wifi.",
     "downloadFailed": "De taal kon niet worden gedownload. Probeer het later opnieuw.",
     "failure": {
@@ -37,7 +59,8 @@
       },
       "nothingHeard": {
         "title": "Geen woorden gehoord",
-        "message": "Musclog heeft niets opgevangen. Houd de knop ingedrukt, spreek en laat los."
+        "message": "Musclog heeft niets opgevangen. Houd de knop ingedrukt, spreek en laat los.",
+        "messageCamera": "Musclog heeft niets opgevangen. Houd de cameraknop ingedrukt, veeg omhoog, spreek en tik dan op verzenden."
       },
       "failed": {
         "title": "Luisteren gestopt",

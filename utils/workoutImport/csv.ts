@@ -7,7 +7,6 @@
 export type CsvDelimiter = ',' | ';';
 
 export interface CsvRecord {
-  /** 1-based line where the record starts; a quoted field may span later lines. */
   line: number;
   cells: string[];
 }
@@ -46,7 +45,6 @@ export function parseCsvTable(text: string): CsvTable {
       let field: string;
       if (src.charCodeAt(i) === QUOTE) {
         const quoted = readQuoted(src, i + 1);
-        // Lenient: text after the closing quote joins the field up to the next delimiter.
         let k = quoted.next;
         const tailStart = k;
         while (k < n && !isFieldEnd(src.charCodeAt(k), delimiterCode)) {
@@ -73,7 +71,6 @@ export function parseCsvTable(text: string): CsvTable {
       } else if (src.charCodeAt(i) === delimiterCode) {
         i++;
         if (i >= n) {
-          // A trailing delimiter still means one more (empty) field.
           cells.push('');
           ended = true;
         }
@@ -93,10 +90,6 @@ export function parseCsvTable(text: string): CsvTable {
   return { delimiter, records };
 }
 
-/**
- * Reads the first non-blank line outside quotes and picks `;` only when it
- * occurs more often than `,`. Comma-decimal locales export semicolon files.
- */
 function sniffDelimiter(src: string): CsvDelimiter {
   let i = 0;
   while (i < src.length && (src.charCodeAt(i) === LF || src.charCodeAt(i) === CR)) {
@@ -132,7 +125,6 @@ interface QuotedRead {
   breaks: number;
 }
 
-/** Reads a quoted field body starting after the opening quote. */
 function readQuoted(src: string, start: number): QuotedRead {
   const parts: string[] = [];
   let breaks = 0;

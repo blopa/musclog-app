@@ -12,32 +12,15 @@ export type DatePickerInputProps = {
   onClear?: () => void;
   clearLabel?: string;
   alignDateContentEnd?: boolean;
-  /** When omitted, the label uses `food.foodDetails.date`. Ignored if `hideLabel` is true. */
   label?: string;
   hideLabel?: boolean;
-  /**
-   * `default` — full padding and icon sizes (e.g. food log details).
-   * `compact` — tighter row (e.g. nested / secondary fields).
-   * `inlineNav` — single-line label + small calendar (e.g. day navigator bar).
-   */
   variant?: 'default' | 'compact' | 'inlineNav';
-  /** When true, show placeholder text instead of a real date (e.g. unset DOB). */
   unset?: boolean;
   unsetPlaceholder?: string;
   disabled?: boolean;
-  /** Tailwind classes on the outer wrapper `View`. */
   className?: string;
-  /**
-   * Use inside another surface: no outer border/background on the tap target
-   * (e.g. nutrition goals row).
-   */
   embedded?: boolean;
-  /** When false, the left calendar chip is omitted (parent row already shows a calendar). */
   showLeadingIcon?: boolean;
-  /**
-   * `stacked` — weekday + full date (default).
-   * `single-line` — one short date line (e.g. embedded in nutrition goal rows).
-   */
   dateDisplay?: 'stacked' | 'single-line';
   showClearButton?: boolean;
 };

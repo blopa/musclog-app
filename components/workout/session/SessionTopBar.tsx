@@ -9,7 +9,6 @@ import { useTheme } from '@/hooks/useTheme';
 
 export type SessionView = 'inline' | 'guided';
 
-/** The two presentations, always visible: switching is a display choice, never a new session. */
 function ViewToggle({
   value,
   onChange,

@@ -9,7 +9,6 @@ const expo = appJson.expo as any;
 const INFO_PLIST = 'ios/MusclogLiftLogRepeat/Info.plist';
 const PRIVACY_INFO = 'ios/MusclogLiftLogRepeat/PrivacyInfo.xcprivacy';
 
-/** `<key>NAME</key>\n<string>VALUE</string>` pairs of a plist, enough for usage strings. */
 function plistStrings(xml: string): Record<string, string> {
   const out: Record<string, string> = {};
   for (const match of xml.matchAll(/<key>([^<]+)<\/key>\s*<string>([^<]*)<\/string>/g)) {
@@ -47,7 +46,6 @@ describe('iOS privacy configuration', () => {
       ])
     );
     for (const type of manifest.NSPrivacyCollectedDataTypes) {
-      // No account and no ads: nothing is linked to identity or used for tracking.
       expect(type.NSPrivacyCollectedDataTypeLinked).toBe(false);
       expect(type.NSPrivacyCollectedDataTypeTracking).toBe(false);
     }
@@ -63,7 +61,6 @@ describe('iOS privacy configuration', () => {
     expect(types).toEqual(
       expect.arrayContaining([
         'NSPrivacyCollectedDataTypePurchaseHistory',
-        // The RevenueCat app user id is the per-install id made from the device key.
         'NSPrivacyCollectedDataTypeUserID',
         'NSPrivacyCollectedDataTypeDeviceID',
       ])
@@ -110,7 +107,6 @@ describe('iOS privacy configuration', () => {
 
     expect(usage.length).toBeGreaterThan(0);
     for (const [key, text] of usage) {
-      // $(BUNDLE_ID) shows "com.werules.logger"; "Allow $(PRODUCT_NAME) to …" states no reason.
       expect({ key, text }).toEqual({ key, text: expect.not.stringContaining('$(BUNDLE_ID)') });
       expect({ key, text }).toEqual({ key, text: expect.not.stringMatching(/^Allow \$\(/) });
     }

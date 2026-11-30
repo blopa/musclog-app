@@ -37,7 +37,7 @@ export function HomeMoodPrompt({ onVisibilityChange }: HomeMoodPromptProps) {
   const height = useSharedValue(0);
   const marginBottom = useSharedValue(0);
 
-  const MAX_HEIGHT = 450; // Increased to ensure no clipping during animation
+  const MAX_HEIGHT = 450;
 
   useEffect(() => {
     const shouldBeVisible = !isLoading && showDailyMoodPrompt && !hasMoodToday && !isDismissed;
@@ -50,7 +50,7 @@ export function HomeMoodPrompt({ onVisibilityChange }: HomeMoodPromptProps) {
       show();
       opacity.value = withTiming(1, { duration: 400 });
       height.value = withSpring(MAX_HEIGHT, { damping: 20, stiffness: 90 });
-      marginBottom.value = withTiming(24, { duration: 400 }); // 24 is mb-6
+      marginBottom.value = withTiming(24, { duration: 400 });
     } else {
       opacity.value = withTiming(0, { duration: 300 });
       height.value = withTiming(0, { duration: 500 }, (finished) => {
@@ -100,7 +100,6 @@ export function HomeMoodPrompt({ onVisibilityChange }: HomeMoodPromptProps) {
       setIsSaving(false);
       setIsDismissed(false);
     }
-    // We don't set isSaving(false) on success because the component is unmounting anyway
   };
 
   const handleSave = () => {
@@ -109,8 +108,7 @@ export function HomeMoodPrompt({ onVisibilityChange }: HomeMoodPromptProps) {
     }
 
     setIsSaving(true);
-    setIsDismissed(true); // Trigger animation immediately
-    // Use setTimeout hack to ensure loading state is rendered before blocking DB write
+    setIsDismissed(true);
     setTimeout(performSave, 50);
   };
 

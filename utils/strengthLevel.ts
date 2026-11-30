@@ -15,7 +15,6 @@ import { calculateAverage1RM } from '@/utils/workoutCalculator';
 export const STRENGTH_LEVELS = ['beginner', 'novice', 'intermediate', 'advanced', 'elite'] as const;
 export type StrengthLevel = (typeof STRENGTH_LEVELS)[number];
 
-/** The window of recent training that counts as "current" strength. A product choice. */
 export const STRENGTH_LEVEL_WINDOW_DAYS = 180;
 
 export interface StrengthGradeInput {
@@ -28,11 +27,9 @@ export interface StrengthGradeInput {
 
 export interface StrengthGrade {
   level: StrengthLevel;
-  /** `other` only, when the female scale grades differently from the male scale. */
   upperLevel: StrengthLevel | null;
   normalizedStrength: number;
   nextLevel: StrengthLevel | null;
-  /** Estimated 1RM needed for `nextLevel`, in kg, unrounded. */
   nextLevelKg: number | null;
 }
 
@@ -44,7 +41,6 @@ export interface StrengthSetInput {
   isWorkingSet: boolean;
 }
 
-/** The tier boundary that starts each level above beginner, in ascending order. */
 const LEVEL_BOUNDARIES: readonly { level: StrengthLevel; boundary: number }[] = [
   { level: 'novice', boundary: RS_NOVICE },
   { level: 'intermediate', boundary: RS_INTERMEDIATE },
@@ -68,18 +64,11 @@ function levelFor(normalized: number): StrengthLevel {
   return level;
 }
 
-/** The boundary crossed to reach the level after `level`; null at elite. */
 function nextAbove(level: StrengthLevel): { level: StrengthLevel; boundary: number } | null {
-  // Beginner is not in the table (it has no lower boundary), so its index is -1 and the first
-  // entry, novice, is the next step.
   const index = LEVEL_BOUNDARIES.findIndex((entry) => entry.level === level);
   return LEVEL_BOUNDARIES[index + 1] ?? null;
 }
 
-/**
- * Grades a lift against the shared strength tiers. Returns null when the lift can't be graded:
- * no weigh-in, a bodyweight or cardio exercise (loadMultiplier 0), or no usable estimate.
- */
 export function gradeStrength(input: StrengthGradeInput): StrengthGrade | null {
   const { estimated1RmKg, bodyWeightKg, loadMultiplier, gender, muscleGroup } = input;
 
@@ -128,11 +117,6 @@ export function gradeStrength(input: StrengthGradeInput): StrengthGrade | null {
   };
 }
 
-/**
- * The best estimated 1RM across the working sets of a lift, or null when none qualify.
- * Warm-ups, sets over MAX_E1RM_REPS, and empty or zero-weight sets are ignored. An unrated
- * set counts as RIR 0, the same as the volume calculation.
- */
 export function bestEstimated1RmKg(sets: readonly StrengthSetInput[]): number | null {
   let best: number | null = null;
 

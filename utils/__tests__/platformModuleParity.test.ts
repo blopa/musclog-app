@@ -3,36 +3,12 @@ import { join, resolve } from 'node:path';
 
 import ts from 'typescript';
 
-/**
- * A module with `.web.ts` / `.ios.ts` / `.android.ts` siblings is one module as far as
- * every importer is concerned: Metro picks the variant, and the import site names a
- * symbol without knowing which file it will land in. So a symbol the base module
- * exports but a sibling does not is not a type error anywhere — it is a
- * `TypeError: x is not a function` on exactly one platform, at runtime.
- *
- * v2.12.2 shipped two of these: `syncDailySteps` existed only in
- * `services/healthConnectFitness.ts`, so the home screen crashed on web and iOS the
- * moment the app came back to the foreground, and `sendOnDeviceStructured` was
- * missing from `utils/onDeviceAi.web.ts`.
- *
- * The invariant is one-directional: a sibling may export MORE than the base (a
- * web-only helper such as `restoreReloadTarget` is legitimate), never less.
- */
-
 const ROOT = resolve(__dirname, '../..');
 
-// Logic layers, where modules are imported by shared cross-platform code. Route and
-// component files are deliberately out of scope: their contract is the default export,
-// and their named exports are file-local helpers.
 const SCANNED_DIRS = ['constants', 'database', 'hooks', 'services', 'utils'];
 
 const PLATFORM_SUFFIXES = ['web', 'ios', 'android', 'native'] as const;
 
-/**
- * Exports that are deliberately absent from a sibling, with the reason. Listing one
- * here is a decision; omitting it fails the build, so a new asymmetry cannot be
- * introduced silently.
- */
 const ALLOWED_OMISSIONS: Record<string, Record<string, string>> = {
   'database/preMigrationBackup.ts': {
     registerPreMigrationDbBackup:
@@ -58,11 +34,6 @@ function walk(dir: string): string[] {
   return out;
 }
 
-/**
- * Named VALUE exports only. Types are erased at runtime and TypeScript checks the
- * base module regardless of which variant Metro bundles, so a type present on one
- * platform and not another cannot produce the failure this guards.
- */
 function namedValueExportsOf(file: string): Set<string> {
   const source = ts.createSourceFile(
     file,

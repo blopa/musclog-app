@@ -32,14 +32,8 @@ export interface ResolvedMacros {
   isDynamic: true;
   usedEmpiricalData: boolean;
   tdee: number;
-  /** The minimum-calorie floor for this user (`getMinCalories`), whether or not it is enforced. */
   minimumCalories: number;
-  /** The user turned the floor off, so `totalCalories` may sit below `minimumCalories`. */
   minimumCaloriesDisabled: boolean;
-  /**
-   * Present only when the TDEE was measured over an earlier tracked period because the recent
-   * lookback had too little data (local midnights of its first and last weight anchors).
-   */
   pastEmpiricalWindow?: { startMs: number; endMs: number };
 }
 
@@ -56,10 +50,6 @@ export interface DynamicGoalTrajectoryInput {
   disableMinimumCalories: boolean;
 }
 
-/**
- * Derive the daily calories that best match a target weight by a target date while respecting
- * the selected phase bounds and minimum-calorie safety floor.
- */
 export function resolveGoalTrajectoryCalories({
   tdee,
   bmr,
@@ -120,8 +110,6 @@ export function resolveGoalTrajectoryCalories({
   return Math.round(candidates[0]?.calories ?? tdee);
 }
 
-// Deduplicate concurrent requests for the same goal/day without caching stale results
-// across later metric or nutrition-log updates.
 const inFlight = new Map<string, Promise<ResolvedMacros | null>>();
 
 type DynamicGoalLike = {
@@ -137,9 +125,7 @@ async function resolveDynamicGoalLike(
     alwaysReadHistory = false,
     recentWindowOnly = false,
   }: {
-    /** Read the logged history even when the goal has an explicit trajectory target. */
     alwaysReadHistory?: boolean;
-    /** Never fall back to an earlier tracked period (the Weekly Review judges its own week). */
     recentWindowOnly?: boolean;
   } = {}
 ): Promise<ResolvedMacros | null> {
@@ -265,11 +251,6 @@ async function resolveDynamicGoalLike(
   };
 }
 
-/**
- * Unlogged days are always left out of the intake average. The Weekly Review judges the week it
- * reviews, so it reads only the recent lookback; daily targets take the latest tracked window,
- * falling back to an earlier one after a break (see `getLatestHistoricalNutritionWindow`).
- */
 async function readHistory(
   date: Date,
   recentWindowOnly: boolean
@@ -307,11 +288,6 @@ export async function resolveDynamicGoalPreview(
   return resolveDynamicGoalLike(goal, date);
 }
 
-/**
- * The macros a Weekly Review recommends for the week ahead. Unlike the daily resolution it always
- * reads the logged history (even when the goal has an explicit trajectory) and leaves unlogged days
- * out of the averages, so a forgotten log is not mistaken for a day of eating nothing.
- */
 export async function resolveWeeklyRecommendation(
   goal: NutritionGoal,
   date: Date
@@ -319,15 +295,6 @@ export async function resolveWeeklyRecommendation(
   return resolveDynamicGoalLike(goal, date, { alwaysReadHistory: true, recentWindowOnly: true });
 }
 
-/**
- * Resolves effective macros for a dynamic nutrition goal on a given day.
- * Returns null when called on a non-dynamic goal (caller should read goal fields directly).
- *
- * Uses the last 30 days of nutrition logs + trend weight for empirical TDEE when available, or the
- * latest earlier 30 days that had enough tracking after a break (`pastEmpiricalWindow`).
- * If the goal has a target weight and target date in the future, daily calories are adjusted to
- * follow that trajectory while still respecting the chosen eating phase and calorie safety floor.
- */
 export async function resolveDailyMacros(
   goal: NutritionGoal,
   date: Date

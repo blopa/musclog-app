@@ -1,6 +1,3 @@
-// Device-local Musclog Iron state (plan 6.1). One JSON string in AsyncStorage under
-// PREMIUM_DEVICE_STATE. It never holds a token: unknown keys are dropped on every read and write.
-// Storage failures never reach callers: a read returns the empty state, a write is swallowed.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { PREMIUM_DEVICE_STATE } from '@/constants/misc';
@@ -16,14 +13,10 @@ import {
 } from '@/utils/premium/premiumState';
 
 export type PremiumLocalState = {
-  /** The key-derived id this device enrolled with. */
   rcId: string | null;
-  /** The Worker answered 401 unknown_device. */
   removed: boolean;
   lastStatus: PremiumPeriodStatus | null;
-  /** 0..100, last value from the Worker. */
   usedPct: number | null;
-  /** ISO string. */
   resetsAt: string | null;
   devices: PremiumDevices | null;
 };
@@ -37,10 +30,6 @@ export const EMPTY_PREMIUM_LOCAL_STATE: PremiumLocalState = {
   devices: null,
 };
 
-/**
- * Pure and tolerant: bad JSON, wrong types, unknown keys and out-of-range values fall back
- * field by field to the empty value. Never throws.
- */
 export function parsePremiumLocalState(raw: string | null): PremiumLocalState {
   if (typeof raw !== 'string') {
     return { ...EMPTY_PREMIUM_LOCAL_STATE };
@@ -79,7 +68,6 @@ export async function loadPremiumLocalState(): Promise<PremiumLocalState> {
   }
 }
 
-// Every read-merge-write runs one after another, so two concurrent patches cannot drop each other.
 let queue: Promise<unknown> = Promise.resolve();
 
 function enqueue<T>(task: () => Promise<T>): Promise<T> {
@@ -93,13 +81,10 @@ export function savePremiumLocalState(
 ): Promise<PremiumLocalState> {
   return enqueue(async () => {
     const current = await loadPremiumLocalState();
-    // Re-parsing drops unknown keys (a session token can never be stored) and bad values.
     const next = parsePremiumLocalState(JSON.stringify({ ...current, ...patch }));
     try {
       await AsyncStorage.setItem(PREMIUM_DEVICE_STATE, JSON.stringify(next));
-    } catch {
-      // Storage failures are swallowed: the caller still gets the state it asked to save.
-    }
+    } catch {}
 
     return next;
   });
@@ -109,8 +94,6 @@ export function clearPremiumLocalState(): Promise<void> {
   return enqueue(async () => {
     try {
       await AsyncStorage.removeItem(PREMIUM_DEVICE_STATE);
-    } catch {
-      // Swallowed, as for writes.
-    }
+    } catch {}
   });
 }

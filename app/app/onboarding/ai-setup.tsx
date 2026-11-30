@@ -11,10 +11,6 @@ import { TextButton } from '@/components/theme/TextButton';
 import { useAiSetupSession } from '@/hooks/useAiSetupSession';
 import { useTheme } from '@/hooks/useTheme';
 
-/**
- * The start of the AI setup: pick how to answer (a chat here, or ChatGPT/Claude outside the app),
- * or pick up a saved conversation. Guided setup is always one tap away.
- */
 export default function AiSetupScreen() {
   const theme = useTheme();
   const { t } = useTranslation();

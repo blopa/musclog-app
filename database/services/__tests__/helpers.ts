@@ -14,7 +14,7 @@ export function createMockDatabase() {
     fetch: jest.fn().mockResolvedValue([]),
   };
 
-  const mockWriter = {} as any; // Mock writer interface
+  const mockWriter = {} as any;
 
   return {
     get: jest.fn().mockReturnValue(mockCollection),
@@ -26,9 +26,6 @@ export function createMockDatabase() {
   };
 }
 
-/**
- * Creates a mock Setting model
- */
 export function createMockSetting(overrides: Partial<any> = {}) {
   return {
     id: 'setting-1',
@@ -45,15 +42,12 @@ export function createMockSetting(overrides: Partial<any> = {}) {
   };
 }
 
-/**
- * Creates a mock User model
- */
 export function createMockUser(overrides: Partial<any> = {}) {
   return {
     id: 'user-1',
     fullName: 'Test User',
     email: 'test@example.com',
-    dateOfBirth: Date.now() - 30 * 365 * MS_PER_SOLAR_DAY, // 30 years ago
+    dateOfBirth: Date.now() - 30 * 365 * MS_PER_SOLAR_DAY,
     gender: 'male' as const,
     fitnessGoal: 'hypertrophy',
     weightGoal: 'maintain',
@@ -74,9 +68,6 @@ export function createMockUser(overrides: Partial<any> = {}) {
   };
 }
 
-/**
- * Creates a mock NutritionGoal model
- */
 export function createMockNutritionGoal(overrides: Partial<any> = {}) {
   return {
     id: 'goal-1',
@@ -96,7 +87,6 @@ export function createMockNutritionGoal(overrides: Partial<any> = {}) {
     createdAt: Date.now(),
     updatedAt: Date.now(),
     deletedAt: null,
-    // `saveGoals` regenerates periodic check-ins, which soft-deletes the stale ones.
     markAsDeleted: jest.fn().mockResolvedValue(undefined),
     update: jest.fn((callback) => {
       callback({ updatedAt: Date.now() });
@@ -106,9 +96,6 @@ export function createMockNutritionGoal(overrides: Partial<any> = {}) {
   };
 }
 
-/**
- * Creates a mock Exercise model
- */
 export function createMockExercise(overrides: Partial<any> = {}) {
   return {
     id: 'exercise-1',
@@ -124,9 +111,6 @@ export function createMockExercise(overrides: Partial<any> = {}) {
   };
 }
 
-/**
- * Creates a mock WorkoutLog model
- */
 export function createMockWorkoutLog(overrides: Partial<any> = {}) {
   return {
     id: 'workout-1',
@@ -141,7 +125,6 @@ export function createMockWorkoutLog(overrides: Partial<any> = {}) {
     createdAt: Date.now(),
     updatedAt: Date.now(),
     deletedAt: null,
-    // Sets hang off `workout_log_exercises`, not off the log directly.
     logExercises: { fetch: jest.fn().mockResolvedValue([]) },
     completeWorkout: jest.fn().mockResolvedValue(undefined),
     update: jest.fn((callback) => {
@@ -152,10 +135,6 @@ export function createMockWorkoutLog(overrides: Partial<any> = {}) {
   };
 }
 
-/**
- * Creates a mock WorkoutLogExercise model — the join between a workout log and an
- * exercise that every set now belongs to.
- */
 export function createMockWorkoutLogExercise(overrides: Partial<any> = {}) {
   const fields = {
     id: 'log-exercise-1',
@@ -190,9 +169,6 @@ export function createMockWorkoutLogExercise(overrides: Partial<any> = {}) {
   };
 }
 
-/**
- * Creates a mock WorkoutLogSet model
- */
 export function createMockWorkoutLogSet(overrides: Partial<any> = {}) {
   const fields = {
     id: 'set-1',
@@ -218,8 +194,6 @@ export function createMockWorkoutLogSet(overrides: Partial<any> = {}) {
 
   return {
     ...fields,
-    // Services read set values straight out of `_raw` (WatermelonDB's underlying row)
-    // rather than through the model getters, so the mock has to carry the columns too.
     _raw: {
       id: fields.id,
       log_exercise_id: fields.logExerciseId,
@@ -244,9 +218,6 @@ export function createMockWorkoutLogSet(overrides: Partial<any> = {}) {
   };
 }
 
-/**
- * Creates a mock WorkoutTemplate model
- */
 export function createMockWorkoutTemplate(overrides: Partial<any> = {}) {
   const template: any = {
     id: 'template-1',
@@ -255,7 +226,6 @@ export function createMockWorkoutTemplate(overrides: Partial<any> = {}) {
     createdAt: Date.now(),
     updatedAt: Date.now(),
     deletedAt: null,
-    // Template sets hang off `workout_template_exercises`, not off the template directly.
     templateExercises: { fetch: jest.fn().mockResolvedValue([]) },
     schedules: { fetch: jest.fn().mockResolvedValue([]) },
     startWorkout: jest.fn().mockResolvedValue(createMockWorkoutLog()),
@@ -310,9 +280,6 @@ export function createMockWorkoutPlanTemplate(overrides: Partial<any> = {}) {
   return membership;
 }
 
-/**
- * Creates a mock WorkoutTemplateExercise model
- */
 export function createMockWorkoutTemplateExercise(overrides: Partial<any> = {}) {
   const templateExercise: any = {
     id: 'template-exercise-1',
@@ -337,9 +304,6 @@ export function createMockWorkoutTemplateExercise(overrides: Partial<any> = {}) 
   return templateExercise;
 }
 
-/**
- * Creates a mock WorkoutTemplateSet model
- */
 export function createMockWorkoutTemplateSet(overrides: Partial<any> = {}) {
   const templateSet: any = {
     id: 'template-set-1',
@@ -363,9 +327,6 @@ export function createMockWorkoutTemplateSet(overrides: Partial<any> = {}) {
   return templateSet;
 }
 
-/**
- * Creates a mock Schedule model
- */
 export function createMockSchedule(overrides: Partial<any> = {}) {
   const schedule: any = {
     id: 'schedule-1',
@@ -387,9 +348,6 @@ export function createMockSchedule(overrides: Partial<any> = {}) {
   return schedule;
 }
 
-/**
- * Mock Q query builder
- */
 export const mockQ = {
   where: jest.fn((field: string, condition: any) => ({ field, condition })),
   eq: jest.fn((value: any) => value),

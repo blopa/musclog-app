@@ -2,12 +2,6 @@ import { MS_PER_SOLAR_DAY } from '@/utils/calendarDate';
 import { calculateEmpiricalTDEEWindow, MetricPoint } from '@/utils/progress';
 const START_DATE = new Date('2026-01-01').getTime();
 
-/**
- * Day key for the synthetic "day i" timestamps. `calculateEmpiricalTDEEWindow` takes
- * `MetricPoint.date` values that are *already* UTC-normalized day keys and uses them
- * verbatim — it does no bucketing of its own — so the key is just the input timestamp.
- * (Re-normalizing here would also make the expectations depend on the machine timezone.)
- */
 const dayKey = (i: number) => START_DATE + i * MS_PER_SOLAR_DAY;
 
 const avgDayKeys = (indices: number[]) =>
@@ -150,9 +144,6 @@ describe('calculateEmpiricalTDEEWindow', () => {
   });
 
   it('still averages the body-fat endpoints when the weight series is presmoothed', () => {
-    // `weightsArePresmoothed` describes the WEIGHT series only. Body fat is never smoothed and
-    // does not define the window, so a long window averages it either way — the flag must not
-    // silently downgrade it to a single-day reading.
     const weightPoints: MetricPoint[] = [];
     const fatPoints: MetricPoint[] = [];
     for (let i = 0; i < 15; i++) {

@@ -16,8 +16,6 @@ describe('normalizeMechanicType', () => {
     expect(normalizeMechanicType(input)).toBe(expected);
   });
 
-  // Every one of these must land on the same bucket the training set uses,
-  // otherwise a segment's mechanic_* one-hot and its model would disagree.
   it.each([[undefined], [null], [''], ['   '], ['powerlifting'], ['compound-ish']])(
     'collapses missing or unrecognised values to unknown: %p',
     (input) => {
@@ -26,8 +24,6 @@ describe('normalizeMechanicType', () => {
   );
 
   it('keeps the list in the order the feature vector depends on', () => {
-    // MECHANIC_TYPES order fixes the mechanic_* column positions in the
-    // 42-feature vector, and must match `sorted(MECHANIC_TYPES)` in train.py.
     expect([...MECHANIC_TYPES]).toEqual([...MECHANIC_TYPES].sort());
   });
 });

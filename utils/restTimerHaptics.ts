@@ -6,13 +6,6 @@ import type { HapticBeat } from './restTimer';
 
 const STRONG_REPEAT_DELAY_MS = 180;
 
-/**
- * Plays one beat of the rest countdown: a medium tap for the heads-up, a light tick for the last
- * few seconds, a success buzz at zero. `strong` swaps in heavier impacts and doubles the final
- * buzz, for a lifter who feels the standard one through a glove or a pocket. Never throws — a
- * device without a haptic engine (and web, where expo-haptics does nothing) must not break the
- * timer.
- */
 export async function playRestBeat(
   beat: HapticBeat,
   strength: RestHapticStrength = 'standard'
@@ -34,7 +27,5 @@ export async function playRestBeat(
         strong ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light
       );
     }
-  } catch {
-    // Haptics are a nicety; the countdown itself does not depend on them.
-  }
+  } catch {}
 }

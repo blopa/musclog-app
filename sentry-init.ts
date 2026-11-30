@@ -19,11 +19,7 @@ export function initializeSentry() {
   Sentry.init({
     dsn: process.env.EXPO_PUBLIC_SENTRY_DSN ?? undefined,
     environment: isProduction() ? 'production' : 'development',
-    // A development build sends nothing: a hot reload alone files crashes that no person can meet
-    // (a re-evaluated React context, WatermelonDB's record cache), and they bury the real ones.
-    // Set EXPO_PUBLIC_SENTRY_IN_DEV=1 to try the reporting itself.
     enabled: isProduction() || process.env.EXPO_PUBLIC_SENTRY_IN_DEV === '1',
-    // Keep payloads intentionally minimal for privacy.
     sendDefaultPii: false,
     enableAutoSessionTracking: false,
     tracesSampleRate: 0,
@@ -32,7 +28,6 @@ export function initializeSentry() {
       return null;
     },
     beforeSend(event) {
-      // Keep only requested context fields.
       event.contexts = {
         app: {
           app_version: appVersion,
@@ -42,7 +37,6 @@ export function initializeSentry() {
         },
       };
 
-      // A message can quote the value that broke: take out what could be the person's.
       if (event.message) {
         event.message = scrubErrorText(event.message);
       }
@@ -53,11 +47,15 @@ export function initializeSentry() {
         }
       }
 
-      // Remove optional data we do not want to send.
-      delete event.user; // User identity context (id/email/username/ip when present)
-      delete event.request; // HTTP request metadata (URL, headers, method, etc.)
-      delete event.server_name; // Host/device name identifier
-      delete event.fingerprint; // Custom grouping key for issue grouping behavior
+      const fingerprint = event.fingerprint ?? (event.message ? [event.message] : undefined);
+
+      if (fingerprint) {
+        event.fingerprint = fingerprint.map(scrubErrorText);
+      }
+
+      delete event.user;
+      delete event.request;
+      delete event.server_name;
 
       return event;
     },
@@ -70,7 +68,6 @@ export function isSentryInitialized(): boolean {
   return isInitialized;
 }
 
-/** Shut Sentry down (native crash handler included) so nothing more is sent. */
 export async function closeSentry(): Promise<void> {
   if (!isInitialized) {
     return;
@@ -80,7 +77,5 @@ export async function closeSentry(): Promise<void> {
 
   try {
     await Sentry.close();
-  } catch {
-    // Nothing more to do: the switch is off either way.
-  }
+  } catch {}
 }

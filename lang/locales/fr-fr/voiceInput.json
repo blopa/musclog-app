@@ -7,13 +7,35 @@
       "slideUpToLock": "Balayez vers le haut pour verrouiller",
       "slideDownToCancel": "Balayez vers le bas pour annuler",
       "lockedHint": "Touchez envoyer quand vous avez fini",
-      "send": "Envoyer ce que vous avez dit"
+      "lockedHintAutoSend": "Arrêtez de parler ou touchez envoyer quand vous avez fini",
+      "send": "Envoyer ce que vous avez dit",
+      "swipeSideToCamera": "Balaie sur le côté pour passer à la caméra"
+    },
+    "autoSend": {
+      "title": "Envoi après une pause",
+      "hint": "Un enregistrement verrouillé s'envoie tout seul dès que vous arrêtez de parler pendant ce délai. Tant que vous maintenez le bouton, le relâcher l'envoie.",
+      "off": "Désactivé",
+      "seconds": "{{seconds}} s"
+    },
+    "holdMenu": {
+      "releaseForCamera": "Relâche pour ouvrir la caméra",
+      "swipeUpToSpeak": "Balaie vers le haut pour parler",
+      "swipeSideToVoice": "Balaie sur le côté pour passer au micro",
+      "actionRecord": "Enregistre ce que tu dis",
+      "actionSwitchToVoice": "Passer le bouton au micro",
+      "actionSwitchToCamera": "Passer le bouton à la caméra"
+    },
+    "switched": {
+      "camera": "Le bouton central est maintenant la caméra.",
+      "voice": "Le bouton central est maintenant le micro."
     },
     "holdHint": "Maintiens le bouton micro pendant que tu parles, puis relâche-le.",
+    "holdHintCamera": "Maintiens le bouton caméra, balaie vers le haut et parle.",
     "resultTitle": "Ce que tu as dit",
     "openSettings": "Ouvrir les réglages",
     "downloadLanguage": "Télécharger la langue",
     "downloadDone": "Téléchargé. Maintiens le bouton micro pour parler.",
+    "downloadDoneCamera": "Téléchargé. Maintiens le bouton caméra et balaie vers le haut pour parler.",
     "downloadScheduled": "Le téléchargement est en file d'attente et se terminera plus tard, par exemple en Wi-Fi.",
     "downloadFailed": "La langue n'a pas pu être téléchargée. Réessaie plus tard.",
     "failure": {
@@ -37,7 +59,8 @@
       },
       "nothingHeard": {
         "title": "Aucun mot entendu",
-        "message": "Musclog n'a rien capté. Maintiens le bouton, parle, puis relâche."
+        "message": "Musclog n'a rien capté. Maintiens le bouton, parle, puis relâche.",
+        "messageCamera": "Musclog n'a rien capté. Maintiens le bouton caméra, balaie vers le haut, parle, puis touche envoyer."
       },
       "failed": {
         "title": "Écoute interrompue",

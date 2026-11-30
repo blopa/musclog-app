@@ -73,7 +73,6 @@ describe('withLlmRetry', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     jest.spyOn(console, 'warn').mockImplementation(() => {});
-    // A jitter factor of exactly 1, so every backoff below is its base delay.
     jest.spyOn(Math, 'random').mockReturnValue(0.5);
   });
   afterEach(() => {
@@ -141,7 +140,7 @@ describe('withLlmRetry', () => {
     await jest.advanceTimersByTimeAsync(5000);
 
     expect(await settled).toBeInstanceOf(AiTimeoutError);
-    expect(request).toHaveBeenCalledTimes(2); // the one allowed retry also stalled
+    expect(request).toHaveBeenCalledTimes(2);
   });
 
   it('turns a caller cancel into AiCancelledError and does not retry', async () => {
@@ -315,7 +314,7 @@ describe('withLlmRetry', () => {
 
   describe('backoff jitter', () => {
     it('waits the jittered delay, not the bare base', async () => {
-      (Math.random as jest.Mock).mockReturnValue(0); // 0.5 x base
+      (Math.random as jest.Mock).mockReturnValue(0);
       const request = jest.fn().mockRejectedValueOnce(status(503)).mockResolvedValue('ok');
 
       const promise = withLlmRetry('t', gemini, request);
@@ -507,7 +506,6 @@ describe('withLlmRetry', () => {
       const request = jest.fn(
         (_signal: AbortSignal, touch: () => void) =>
           new Promise<string>((resolve) => {
-            // three chunks 800 ms apart: 2400 ms in total, over the 1000 ms timeout
             setTimeout(touch, 800);
             setTimeout(touch, 1600);
             setTimeout(() => resolve('done'), 2400);
@@ -525,13 +523,13 @@ describe('withLlmRetry', () => {
       const request = jest.fn(
         (signal: AbortSignal, touch: () => void) =>
           new Promise((_resolve, reject) => {
-            setTimeout(touch, 800); // one chunk, then silence
+            setTimeout(touch, 800);
             signal.addEventListener('abort', () => reject(new Error('aborted')));
           })
       );
 
       const settled = withLlmRetry('t', { ...gemini, timeoutMs: 1000 }, request).catch((e) => e);
-      await jest.advanceTimersByTimeAsync(6000); // the one allowed timeout retry stalls as well
+      await jest.advanceTimersByTimeAsync(6000);
 
       expect(await settled).toBeInstanceOf(AiTimeoutError);
       expect(request).toHaveBeenCalledTimes(2);

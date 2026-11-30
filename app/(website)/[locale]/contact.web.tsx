@@ -43,7 +43,6 @@ export default function Contact() {
       icon: ExternalLink,
       title: t('connect.github.title'),
     },
-    // No invite exists yet: a card that links to '#' is worse than no card.
     ...(DISCORD_INVITE_URL
       ? [
           {
@@ -66,7 +65,6 @@ export default function Contact() {
     <>
       <main className="relative overflow-hidden pb-20 pt-28">
         <div className="container relative z-10 mx-auto max-w-5xl px-4">
-          {/* Title */}
           <div className="mb-12 text-center">
             <h1 className="mb-4 text-4xl font-bold text-text-primary md:text-5xl">
               {t('titleStart')}{' '}
@@ -83,9 +81,7 @@ export default function Contact() {
             </p>
           </div>
 
-          {/* Two-column layout */}
           <div className="grid gap-6 lg:grid-cols-[1fr_420px]">
-            {/* Contact Form */}
             <div
               className="rounded-card border p-6 md:p-8"
               style={{
@@ -217,9 +213,7 @@ export default function Contact() {
               </form>
             </div>
 
-            {/* Right column */}
             <div className="flex flex-col gap-4">
-              {/* Connect with Us */}
               <div
                 className="rounded-card border p-6"
                 style={{
@@ -292,7 +286,6 @@ export default function Contact() {
                 </div>
               </div>
 
-              {/* Privacy First notice */}
               <div
                 className="flex items-start gap-4 rounded-card border p-5"
                 style={{

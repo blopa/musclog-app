@@ -60,7 +60,6 @@ export function useExerciseGoals({
         if (history.length < initialLimit) {
           setHasMore(false);
         } else {
-          // Check if there's more
           const next = await ExerciseGoalService.getGoalHistory(1, initialLimit);
           setHasMore(next.length > 0);
         }
@@ -103,7 +102,6 @@ export function useExerciseGoals({
     }
   }, [isLoadingMore, hasMore, mode, visible, offset, batchSize]);
 
-  // Subscribe to changes
   useEffect(() => {
     if (!visible) {
       const stopLoading = () => {
@@ -120,7 +118,6 @@ export function useExerciseGoals({
 
     run();
 
-    // Subscribe to exercise_goals table changes
     const query = database
       .get<ExerciseGoal>('exercise_goals')
       .query(Q.where('deleted_at', Q.eq(null)), Q.sortBy('created_at', Q.desc), Q.take(1));

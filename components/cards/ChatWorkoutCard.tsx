@@ -34,7 +34,6 @@ export function ChatWorkoutCard({
   const { formatEnergy, unitLabel } = useEnergyUnit();
   return (
     <GenericCard variant="flat">
-      {/* Hero Image Section */}
       <View className="relative h-32">
         <Image source={image} className="h-full w-full" resizeMode="cover" />
         <LinearGradient
@@ -55,9 +54,7 @@ export function ChatWorkoutCard({
         </View>
       </View>
 
-      {/* Content Section */}
       <View className="p-4">
-        {/* Stats Row */}
         <View className="mb-3 flex-row items-center justify-between">
           <View className="flex-row items-center gap-1">
             <Dumbbell size={theme.iconSize.sm} color={theme.colors.text.secondary} />
@@ -73,7 +70,6 @@ export function ChatWorkoutCard({
           </View>
         </View>
 
-        {/* Start Workout Button */}
         <Pressable
           className="w-full flex-row items-center justify-center gap-2 rounded-control py-2.5 active:scale-95"
           style={{ backgroundColor: theme.colors.accent.primary }}

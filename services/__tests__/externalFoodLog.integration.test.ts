@@ -1,7 +1,4 @@
 /* eslint-disable simple-import-sort/imports -- Install the shared database mocks before importing services. */
-// The real NutritionService over an in-memory database: the pure tests prove what is sent to it,
-// this proves what it stores (the assistant's NET carbs become the canonical total, a grouped meal
-// shares one group id, a matched foundation food is linked, not copied).
 jest.mock('@/services/nutritionHealthExport', () => ({
   exportLogsToHealthPlatform: jest.fn(async () => {}),
   removeLogsFromHealthPlatform: jest.fn(async () => {}),
@@ -22,7 +19,6 @@ import { logExternalFoods, readExternalFoodLog } from '../externalFoodLog';
 const file = (foods: unknown[], extra: Record<string, unknown> = {}) =>
   JSON.stringify({ schema: FOOD_LOG_SCHEMA_ID, version: FOOD_LOG_MAJOR, foods, ...extra });
 
-// 200 g of rice with 56 g NET carbs and 4 g fiber: 60 g of total carbohydrate.
 const rice = {
   name: 'White rice',
   grams: 200,
@@ -68,7 +64,6 @@ describe('logging an assistant-written file', () => {
     expect(log.amount).toBe(200);
     expect(log.type).toBe('lunch');
     expect(snapshot.loggedFoodName).toBe('White rice');
-    // Per 100 g: 28 net + 2 fiber = 30 total, which is what every other food source stores.
     expect(snapshot.loggedCarbs).toBeCloseTo(30);
     expect(snapshot.loggedFiber).toBeCloseTo(2);
     expect(snapshot.loggedCalories).toBeCloseTo(130);

@@ -206,6 +206,14 @@ describe('useHoldToTranscribe', () => {
     expect(result.current.phase).toBe('idle');
   });
 
+  it('names the swipe up when the button is the camera', async () => {
+    speech.getPermissionsAsync.mockResolvedValue({ granted: false, canAskAgain: true });
+
+    await pressAndStart(renderHook(() => useHoldToTranscribe({ viaCamera: true })));
+
+    expect(mockShowSnackbar).toHaveBeenCalledWith('success', 'voiceInput.holdHintCamera');
+  });
+
   it('reports a refused permission', async () => {
     speech.getPermissionsAsync.mockResolvedValue({ granted: false, canAskAgain: true });
     speech.requestPermissionsAsync.mockResolvedValue({ granted: false, canAskAgain: true });
@@ -483,6 +491,172 @@ describe('useHoldToTranscribe', () => {
     });
   });
 
+  describe('auto send', () => {
+    const startedHold = async (autoSendSeconds?: number) => {
+      const hook = await pressAndStart(
+        renderHook(() => useHoldToTranscribe({ autoSendSeconds: autoSendSeconds ?? 2 }))
+      );
+      act(() => emit('start'));
+      return hook;
+    };
+
+    const lockedWithWords = async (words = 'ola') => {
+      const hook = await startedHold();
+      act(() => emit('result', { isFinal: false, results: [{ transcript: words }] }));
+      act(() => hook.result.current.lock());
+      return hook;
+    };
+
+    it('sends a locked hold once it has been quiet for the wait', async () => {
+      const { result } = await lockedWithWords();
+      act(() => {
+        jest.advanceTimersByTime(1999);
+      });
+      expect(speech.stop).not.toHaveBeenCalled();
+
+      act(() => {
+        jest.advanceTimersByTime(1);
+      });
+      expect(speech.stop).toHaveBeenCalledTimes(1);
+      expect(result.current.phase).toBe('finishing');
+
+      act(() => emit('end'));
+      expect(result.current.outcome).toEqual({ kind: 'text', text: 'ola' });
+    });
+
+    it('restarts the wait when new words arrive', async () => {
+      const { result } = await lockedWithWords('two');
+      act(() => {
+        jest.advanceTimersByTime(1500);
+      });
+      act(() => emit('result', { isFinal: false, results: [{ transcript: 'two eggs' }] }));
+      act(() => {
+        jest.advanceTimersByTime(1500);
+      });
+      expect(speech.stop).not.toHaveBeenCalled();
+
+      act(() => {
+        jest.advanceTimersByTime(500);
+      });
+      expect(speech.stop).toHaveBeenCalledTimes(1);
+      expect(result.current.phase).toBe('finishing');
+    });
+
+    it('does not restart the wait for a repeated identical result', async () => {
+      const { result } = await lockedWithWords('two');
+      act(() => {
+        jest.advanceTimersByTime(1500);
+      });
+      act(() => emit('result', { isFinal: false, results: [{ transcript: 'two' }] }));
+      act(() => {
+        jest.advanceTimersByTime(500);
+      });
+      expect(speech.stop).toHaveBeenCalledTimes(1);
+      expect(result.current.phase).toBe('finishing');
+    });
+
+    it('never sends a locked hold that heard no words', async () => {
+      const hook = await startedHold();
+      act(() => hook.result.current.lock());
+      act(() => {
+        jest.advanceTimersByTime(60000);
+      });
+      expect(speech.stop).not.toHaveBeenCalled();
+      expect(hook.result.current.phase).toBe('listening');
+    });
+
+    it('never sends a hold the finger is still on', async () => {
+      const hook = await startedHold();
+      act(() => emit('result', { isFinal: false, results: [{ transcript: 'ola' }] }));
+      act(() => {
+        jest.advanceTimersByTime(60000);
+      });
+      expect(speech.stop).not.toHaveBeenCalled();
+      expect(hook.result.current.phase).toBe('listening');
+    });
+
+    it('starts the wait at lock when the words came before it', async () => {
+      const hook = await startedHold();
+      act(() => emit('result', { isFinal: false, results: [{ transcript: 'ola' }] }));
+      act(() => {
+        jest.advanceTimersByTime(1500);
+      });
+      act(() => hook.result.current.lock());
+      act(() => {
+        jest.advanceTimersByTime(1999);
+      });
+      expect(speech.stop).not.toHaveBeenCalled();
+
+      act(() => {
+        jest.advanceTimersByTime(1);
+      });
+      expect(speech.stop).toHaveBeenCalledTimes(1);
+    });
+
+    it('never sends when the wait is 0', async () => {
+      const hook = await pressAndStart(
+        renderHook(() => useHoldToTranscribe({ autoSendSeconds: 0 }))
+      );
+      act(() => emit('start'));
+      act(() => emit('result', { isFinal: false, results: [{ transcript: 'ola' }] }));
+      act(() => hook.result.current.lock());
+      act(() => {
+        jest.advanceTimersByTime(60000);
+      });
+      expect(speech.stop).not.toHaveBeenCalled();
+    });
+
+    it('never sends when no wait is given', async () => {
+      const hook = await pressAndStart(renderHook(() => useHoldToTranscribe()));
+      act(() => emit('start'));
+      act(() => emit('result', { isFinal: false, results: [{ transcript: 'ola' }] }));
+      act(() => hook.result.current.lock());
+      act(() => {
+        jest.advanceTimersByTime(60000);
+      });
+      expect(speech.stop).not.toHaveBeenCalled();
+    });
+
+    it('stops only once when the person sends before the wait ends', async () => {
+      const { result } = await lockedWithWords();
+      act(() => result.current.onPressIn());
+      expect(speech.stop).toHaveBeenCalledTimes(1);
+
+      act(() => {
+        jest.advanceTimersByTime(5000);
+      });
+      expect(speech.stop).toHaveBeenCalledTimes(1);
+    });
+
+    it('clears the wait on cancel', async () => {
+      const { result } = await lockedWithWords();
+      act(() => result.current.cancel());
+      act(() => {
+        jest.advanceTimersByTime(5000);
+      });
+      expect(speech.stop).not.toHaveBeenCalled();
+    });
+
+    it('keeps the running wait across a recognizer that restarts itself', async () => {
+      const { result } = await lockedWithWords('um');
+      act(() => {
+        jest.advanceTimersByTime(1000);
+      });
+      act(() => emit('end'));
+      expect(speech.start).toHaveBeenCalledTimes(2);
+
+      act(() => {
+        jest.advanceTimersByTime(1000);
+      });
+      expect(result.current.phase).toBe('finishing');
+
+      act(() => emit('start'));
+      expect(speech.stop).toHaveBeenCalledTimes(1);
+      act(() => emit('end'));
+      expect(result.current.outcome).toEqual({ kind: 'text', text: 'um' });
+    });
+  });
+
   describe('cancel', () => {
     it('throws the words away without an outcome or a hint', async () => {
       const onText = jest.fn(() => true);
@@ -520,6 +694,28 @@ describe('useHoldToTranscribe', () => {
       expect(speech.start).toHaveBeenCalledTimes(1);
       expect(result.current.phase).toBe('listening');
       expect(result.current.outcome).toBeNull();
+    });
+
+    it('keeps a locked hold through the permission dialog, to report the answer', async () => {
+      let answer: (value: { granted: boolean; canAskAgain: boolean }) => void = () => {};
+      speech.getPermissionsAsync.mockResolvedValue({ granted: false, canAskAgain: true });
+      speech.requestPermissionsAsync.mockReturnValueOnce(
+        new Promise((resolve) => {
+          answer = resolve;
+        })
+      );
+      const { result } = renderHook(() => useHoldToTranscribe({ viaCamera: true }));
+      act(() => result.current.onPressIn());
+      act(() => result.current.lock());
+      await flush();
+      act(() => result.current.cancel());
+
+      await act(async () => answer({ granted: true, canAskAgain: true }));
+
+      expect(mockShowSnackbar).toHaveBeenCalledWith('success', 'voiceInput.holdHintCamera');
+      expect(speech.start).not.toHaveBeenCalled();
+      expect(result.current.locked).toBe(false);
+      expect(result.current.phase).toBe('idle');
     });
 
     it('never starts a hold cancelled while it was preparing', async () => {
@@ -581,7 +777,6 @@ describe('useHoldToTranscribe', () => {
   });
 
   describe('onText', () => {
-    /** Holds, speaks 'bom dia', lets go and ends the recognizer session. */
     const speakAndRelease = async (result: { current: HoldToTranscribe }) => {
       act(() => result.current.onPressIn());
       await flush();

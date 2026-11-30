@@ -11,7 +11,6 @@ import type NutritionLog from '@/database/models/NutritionLog';
 import type { MealType } from '@/database/models/NutritionLog';
 import { useFoodDiarySelection } from '@/hooks/useFoodDiarySelection';
 
-// Focus = mounted: the cleanup the hook registers runs when the "screen" unmounts.
 jest.mock('expo-router', () => ({
   useFocusEffect: (effect: () => void | (() => void)) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a stand-in for a focus effect

@@ -1,6 +1,5 @@
 import { activityLevel, buildActivityHeatmap, buildActivityStrip } from '@/utils/activityHeatmap';
 
-// Wednesday, 14 October 2026 (local), the day the grid ends on in most cases below.
 const WEDNESDAY = new Date(2026, 9, 14);
 
 const isoOf = (cell: { iso: string } | null) => cell?.iso ?? null;
@@ -72,7 +71,6 @@ describe('buildActivityHeatmap', () => {
     const model = buildActivityHeatmap({ days: [], endDate: WEDNESDAY, weeks: 2, weekStartsOn: 0 });
     const lastColumn = model.columns[1];
 
-    // Sunday to Wednesday exist; Thursday to Saturday are in the future.
     expect(lastColumn.map(isoOf)).toEqual([
       '2026-10-11',
       '2026-10-12',
@@ -125,7 +123,6 @@ describe('buildActivityHeatmap', () => {
     expect(byIso.get('2026-10-12')?.level).toBe(2);
     expect(byIso.get('2026-10-14')?.level).toBe(4);
     expect(byIso.get('2026-10-13')?.level).toBe(0);
-    // A day outside the window neither draws nor moves the scale.
     expect(model.max).toBe(4);
     expect(model.total).toBe(6);
     expect(model.activeDays).toBe(2);
@@ -190,7 +187,6 @@ describe('buildActivityHeatmap', () => {
   });
 
   it('drops the first month label when the second would overprint it', () => {
-    // The first column is the end of September; October starts two columns later.
     const model = buildActivityHeatmap({
       days: [],
       endDate: new Date(2026, 9, 14),
@@ -231,7 +227,6 @@ describe('buildActivityStrip', () => {
   });
 
   it('keeps the days one calendar day apart across a DST change', () => {
-    // US and EU clocks both change between these dates; the keys must still be consecutive days.
     const { cells } = buildActivityStrip({
       days: [],
       endDate: new Date(2026, 10, 5),

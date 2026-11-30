@@ -21,7 +21,6 @@ export default function QuickGoalsScreen() {
   const { t } = useTranslation();
   const { columns, onGridLayout } = useOptionColumns(
     FITNESS_OPTIONS.map((opt) => t(opt.labelKey)),
-    // Card padding and border, icon, the gaps beside it, the radio dot.
     { fontSize: theme.typography.fontSize.sm, chrome: 81, gap: 16 }
   );
   const router = useRouter();
@@ -58,7 +57,6 @@ export default function QuickGoalsScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View className="px-6 pt-6">
-            {/* Title */}
             <Text className="mb-1 text-2xl font-bold" style={{ color: theme.colors.text.primary }}>
               {t('onboarding.quickGoals.title')}
             </Text>
@@ -72,7 +70,6 @@ export default function QuickGoalsScreen() {
               {t('onboarding.quickGoals.subtitle')}
             </Text>
 
-            {/* Fitness Focus */}
             <View className="mb-8 gap-3">
               <Text className="text-xs font-semibold" style={{ color: theme.colors.text.tertiary }}>
                 {t('onboarding.quickGoals.fitnessFocus').toUpperCase()}
@@ -99,7 +96,6 @@ export default function QuickGoalsScreen() {
                         flexDirection: 'row',
                         alignItems: 'center',
                         justifyContent: 'space-between',
-                        // A long label wraps in its own column and never runs under the dot.
                         gap: 8,
                       }}
                       accessibilityRole="radio"
@@ -142,7 +138,6 @@ export default function QuickGoalsScreen() {
               </View>
             </View>
 
-            {/* Weight Goal */}
             <View className="gap-3">
               <View className="flex-row items-center gap-1">
                 <Text

@@ -16,7 +16,6 @@ const compile = (css: string) => cssToReactNativeRuntime(Buffer.from(css), {});
 
 describe('react-native-css-interop box-shadow fallthrough', () => {
   it('compiles a literal box-shadow without falling through to aspect-ratio', () => {
-    // The exact declaration from `.blog-prose pre` in global.css that broke the Android build.
     expect(() => compile('.a { box-shadow: 0 18px 50px rgb(0 0 0 / 22%); }')).not.toThrow();
   });
 
@@ -27,7 +26,6 @@ describe('react-native-css-interop box-shadow fallthrough', () => {
   });
 
   it('still compiles a box-shadow written with a var(), which lightningcss leaves unparsed', () => {
-    // Tailwind's own shadow-* utilities take this path, which is why they never tripped the bug.
     expect(() => compile('.a { box-shadow: var(--tw-shadow), 0 1px 2px #000; }')).not.toThrow();
   });
 

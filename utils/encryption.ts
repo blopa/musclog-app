@@ -10,14 +10,8 @@ import { getStoredEncryptionKey, storeEncryptionKey } from './encryptionKeyStora
 const encryptionKeys = new Map<string, string>();
 const encryptionKeyLoads = new Map<string, Promise<string>>();
 
-/** How long to wait before asking the key store again for a key this install has had. */
 export const KEY_RETRY_DELAY_MS = 500;
 
-/**
- * Making a new key leaves everything encrypted with the old one unreadable, so a store that
- * suddenly answers "nothing" for a key this install has had is asked once more first, and the
- * loss is reported if it holds.
- */
 const readAgainIfSeenBefore = async (storageKey: string): Promise<null | string> => {
   if (storageKey !== ENCRYPTION_KEY || !(await AsyncStorage.getItem(ENCRYPTION_KEY_SEEN))) {
     return null;
@@ -26,7 +20,6 @@ const readAgainIfSeenBefore = async (storageKey: string): Promise<null | string>
   await new Promise((resolve) => setTimeout(resolve, KEY_RETRY_DELAY_MS));
   const again = await getStoredEncryptionKey(storageKey);
   if (!again) {
-    // Loaded here, on the rare fault only, so this module stays free of the crash reporter.
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { captureMessage } = require('./sentry') as typeof import('./sentry');
     captureMessage('encryption-key-missing');

@@ -11,11 +11,6 @@ const strip = (source: string) =>
 const PLURAL_SUFFIX = /_(zero|one|two|few|many|other)$/;
 const pascal = (key: string) => key.charAt(0).toUpperCase() + key.slice(1);
 
-/**
- * Every tool page calls the SAME pure function the app calls, through its model file. The page must
- * import its model, and the model must import each listed identifier from the app's own `utils/`
- * (never re-implement a formula in a page). `slug` is the last path segment of the route.
- */
 const SHARED_FUNCTIONS: Record<(typeof TOOLS)[number]['key'], string[]> = {
   oneRepMax: ['calculateAverage1RM', 'calculateRepsForTargetRIR', 'MAX_E1RM_REPS'],
   plateCalculator: ['platesPerSide', 'nearestLoadableKg'],
@@ -65,8 +60,6 @@ describe.each(TOOLS)('tool $key', ({ key, routeKey }) => {
         ? value.map(shape)
         : value && typeof value === 'object'
           ? Object.fromEntries(
-              // Plural forms differ by language (Russian has few and many), so `x_one`, `x_few`
-              // and `x_other` are one key.
               Object.entries(value as Record<string, unknown>)
                 .map(([k, v]) => [k.replace(PLURAL_SUFFIX, ''), shape(v)] as const)
                 .sort(([a], [b]) => a.localeCompare(b))

@@ -16,7 +16,6 @@ import type { OnDeviceStatusState } from '@/utils/onDeviceStatus';
 
 import { FullScreenModal } from './FullScreenModal';
 
-/** One whole key per state the on-device AI can be stuck in. */
 const NOT_READY_MESSAGE_KEYS: Record<Exclude<OnDeviceStatusState, 'ready'>, string> = {
   needsDownload: 'onDeviceAi.notReady.message.needsDownload',
   downloading: 'onDeviceAi.notReady.message.downloading',
@@ -30,12 +29,7 @@ const NOT_READY_MESSAGE_KEYS: Record<Exclude<OnDeviceStatusState, 'ready'>, stri
 type AINotConfiguredModalProps = {
   visible: boolean;
   onClose: () => void;
-  /** When set, shows a primary action to open AI settings (parent usually closes the modal in this handler). */
   onOpenAISettings?: () => void;
-  /**
-   * `localNotReady`: AI on this phone is the chosen provider but cannot answer yet (model not
-   * downloaded, Apple Intelligence off). It says why and offers the fix.
-   */
   variant?: 'notConfigured' | 'localNotReady';
 };
 
@@ -52,7 +46,6 @@ export function AINotConfiguredModal({
   const notReady = variant === 'localNotReady';
   const [premiumVisible, setPremiumVisible] = useSubModalVisibility(visible);
 
-  // Premium is offered only in builds where it is switched on; otherwise the footer is unchanged.
   const premiumButton = premium.enabled ? (
     <Button
       label={t('ai.notConfiguredModal.premium')}
@@ -143,7 +136,6 @@ export function AINotConfiguredModal({
     settingsFooter
   );
 
-  // With Premium off this is exactly the footer that shipped before.
   const footer = notReady ? notReadyFooter : configuredFallback;
 
   return (

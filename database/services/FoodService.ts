@@ -52,9 +52,6 @@ function matchesSearchTerm(food: Food, term: string, includeDescription: boolean
 }
 
 export class FoodService {
-  /**
-   * Create a new food from V3 product details
-   */
   static async createFromV3Product(
     product: ProductV3,
     nutritionData: {
@@ -91,8 +88,8 @@ export class FoodService {
         food.name = getProductName(product);
         food.brand = product.brands;
         food.barcode = product.code;
-        food.externalId = externalId ?? product._id; // Use provided externalId or default to product.code
-        food.imageUrl = product.image_url; // Save image URL from API
+        food.externalId = externalId ?? product._id;
+        food.imageUrl = product.image_url;
         food.description = (product as any).ingredients_text || undefined;
 
         food.calories = Math.max(0, nutritionData.calories);
@@ -101,7 +98,6 @@ export class FoodService {
         food.fat = Math.max(0, nutritionData.fat);
         food.fiber = Math.max(0, nutritionData.fiber || 0);
 
-        // Store micros
         const micros = {
           sugar: nutritionData.sugar,
           saturatedFat: nutritionData.saturatedFat,
@@ -136,7 +132,6 @@ export class FoodService {
         food.updatedAt = now;
       });
 
-      // Link food to the default portion
       await database.get<FoodFoodPortion>('food_food_portions').create((ffp) => {
         ffp.foodId = food.id;
         ffp.foodPortionId = defaultPortion.id;
@@ -149,9 +144,6 @@ export class FoodService {
     });
   }
 
-  /**
-   * Create a new food from USDA product details
-   */
   static async createFromUSDAProduct(
     product: any,
     nutritionData: {
@@ -184,7 +176,7 @@ export class FoodService {
         food.name = product.description;
         food.brand = product.brandOwner || product.brandName;
         food.barcode = product.gtinUpc || String(product.fdcId);
-        food.externalId = externalId ?? String(product.fdcId); // Use provided externalId or default to fdcId
+        food.externalId = externalId ?? String(product.fdcId);
         food.description = product.ingredients || undefined;
 
         food.calories = Math.max(0, nutritionData.calories);
@@ -193,7 +185,6 @@ export class FoodService {
         food.fat = Math.max(0, nutritionData.fat);
         food.fiber = Math.max(0, nutritionData.fiber || 0);
 
-        // Store micros
         const micros = {
           sugar: nutritionData.sugar,
           saturatedFat: nutritionData.saturatedFat,
@@ -212,7 +203,6 @@ export class FoodService {
         food.updatedAt = now;
       });
 
-      // Link food to the default portion
       await database.get<FoodFoodPortion>('food_food_portions').create((ffp) => {
         ffp.foodId = food.id;
         ffp.foodPortionId = defaultPortion.id;
@@ -225,9 +215,6 @@ export class FoodService {
     });
   }
 
-  /**
-   * Create a food entry from a Musclog API product
-   */
   static async createFromMusclogProduct(
     product: MusclogProduct & { name: string; description?: string; [key: string]: any },
     nutritionData: {
@@ -315,9 +302,6 @@ export class FoodService {
     });
   }
 
-  /**
-   * Create a custom food (user-entered)
-   */
   static async createCustomFood(
     name: string,
     nutritionData: {
@@ -344,15 +328,12 @@ export class FoodService {
     const nutritionBasis = options?.nutritionBasis ?? 'per_100g';
     const primarySelectedPortionId = options?.selectedPortionIds?.[0];
 
-    // Convert serving amount to grams
     let gramWeight = servingAmount;
     if (servingUnit === 'oz') {
       gramWeight = convert(servingAmount, 'oz').to('g');
     } else if (servingUnit === 'ml') {
-      // For ml, assume 1:1 with grams
       gramWeight = servingAmount;
     }
-    // For 'g' or other units, assume gramWeight = servingAmount
 
     let existingDefaultPortion: FoodPortion | null = null;
     if (nutritionBasis === 'per_100g') {
@@ -391,7 +372,6 @@ export class FoodService {
         food.fat = Math.max(0, nutritionData.fat);
         food.fiber = Math.max(0, nutritionData.fiber || 0);
 
-        // Store micros
         const micros = {
           sugar: nutritionData.sugar,
           saturatedFat: nutritionData.saturatedFat,
@@ -455,9 +435,6 @@ export class FoodService {
     });
   }
 
-  /**
-   * Get all foods (non-deleted)
-   */
   static async getAllFoods(): Promise<Food[]> {
     if (!database) {
       return [];
@@ -469,9 +446,6 @@ export class FoodService {
       .fetch();
   }
 
-  /**
-   * Get foods with pagination (for food library modal), most recent first
-   */
   static async getFoodsPaginated(limit: number, offset: number): Promise<Food[]> {
     if (!database) {
       return [];
@@ -490,9 +464,6 @@ export class FoodService {
     return await query.fetch();
   }
 
-  /**
-   * Get favorite foods
-   */
   static async getFavoriteFoods(): Promise<Food[]> {
     if (!database) {
       return [];
@@ -504,12 +475,6 @@ export class FoodService {
       .fetch();
   }
 
-  /**
-   * Search foods by name. With `includeDescription` a food also matches on its description: the
-   * bundled USDA foundation foods carry a generic description ("Lettuce, leaf, green, raw") under
-   * a product-like name, which is what an ingredient name should be compared with. Every other
-   * caller keeps the name-only search. Without `limit` every match is returned.
-   */
   static async searchFoods(
     searchTerm: string,
     options: { includeDescription?: boolean; limit?: number } = {}
@@ -517,10 +482,6 @@ export class FoodService {
     return FoodService.searchFoodsByTerms([searchTerm], options);
   }
 
-  /**
-   * Foundation foods matched on their bundled copy (English and the app language) rather than the
-   * stored words, which are in the first boot's language.
-   */
   private static async searchFoundationFoodCopy(
     term: string,
     includeDescription: boolean
@@ -601,9 +562,6 @@ export class FoodService {
     return [...byId.values()];
   }
 
-  /**
-   * Get food by barcode
-   */
   static async getFoodByBarcode(barcode: string): Promise<Food | null> {
     try {
       const foods = await database
@@ -617,9 +575,6 @@ export class FoodService {
     }
   }
 
-  /**
-   * Get food by external ID (from external data integrations like USDA or Open Food Facts)
-   */
   static async getFoodByExternalId(externalId: string): Promise<Food | null> {
     try {
       const foods = await database
@@ -633,9 +588,6 @@ export class FoodService {
     }
   }
 
-  /**
-   * Get food by ID
-   */
   static async getFoodById(id: string): Promise<Food | null> {
     try {
       const food = await database.get<Food>('foods').find(id);
@@ -645,9 +597,6 @@ export class FoodService {
     }
   }
 
-  /**
-   * Update food
-   */
   static async updateFood(
     id: string,
     updates: {
@@ -728,10 +677,6 @@ export class FoodService {
     });
   }
 
-  /**
-   * Delete food (soft delete)
-   * Also soft-deletes all associated meal_foods and food_food_portions.
-   */
   static async deleteFood(id: string): Promise<void> {
     return await database.write(async (writer) => {
       const food = await database.get<Food>('foods').find(id);
@@ -755,20 +700,12 @@ export class FoodService {
     });
   }
 
-  /**
-   * Toggle favorite status
-   */
   static async toggleFavorite(id: string): Promise<Food> {
-    // `Food.toggleFavorite` is a @writer (opens its own transaction); calling it
-    // inside database.write() would nest writers and stall the queue.
     const food = await database.get<Food>('foods').find(id);
     await food.toggleFavorite();
     return food;
   }
 
-  /**
-   * Duplicate food (create a copy with all portions)
-   */
   static async duplicateFood(id: string): Promise<Food> {
     return await database.write(async () => {
       const originalFood = await database.get<Food>('foods').find(id);
@@ -779,20 +716,18 @@ export class FoodService {
 
       const now = Date.now();
 
-      // Get all portions associated with this food
       const foodPortions = await database
         .get<FoodFoodPortion>('food_food_portions')
         .query(Q.where('food_id', id), Q.where('deleted_at', Q.eq(null)))
         .fetch();
 
-      // Create new food with "(Copy)" suffix
       const newFood = await database.get<Food>('foods').create((food) => {
         food.isAiGenerated = originalFood.isAiGenerated;
         food.name = `${originalFood.name} (Copy)`;
         food.brand = originalFood.brand;
         food.barcode = originalFood.barcode;
         food.description = originalFood.description;
-        food.externalId = originalFood.externalId; // Copy external ID
+        food.externalId = originalFood.externalId;
         food.imageUrl = originalFood.imageUrl;
         food.calories = originalFood.calories;
         food.protein = originalFood.protein;
@@ -800,13 +735,12 @@ export class FoodService {
         food.fat = originalFood.fat;
         food.fiber = originalFood.fiber;
         food.micros = originalFood.micros;
-        food.isFavorite = false; // New copy is not favorite by default
+        food.isFavorite = false;
         food.source = originalFood.source;
         food.createdAt = now;
         food.updatedAt = now;
       });
 
-      // Copy all portion relationships
       for (const ffp of foodPortions) {
         await database.get<FoodFoodPortion>('food_food_portions').create((newFfp) => {
           newFfp.foodId = newFood.id;
@@ -821,9 +755,6 @@ export class FoodService {
     });
   }
 
-  /**
-   * Get all foundation foods (up to a limit)
-   */
   static async getFoundationFoods(limit: number = 200): Promise<Food[]> {
     if (!database) {
       return [];
@@ -835,11 +766,6 @@ export class FoodService {
       .fetch();
   }
 
-  /**
-   * Foundation foods in name order, up to `limit`: the set a meal estimate offers the model
-   * (`utils/foundationFoodList.ts` sorts again for a result that is the same on every adapter). The
-   * order in the query only makes the cut, if one is ever needed, the same one every time.
-   */
   static async getFoundationFoodsSorted(limit: number): Promise<Food[]> {
     if (!database) {
       return [];

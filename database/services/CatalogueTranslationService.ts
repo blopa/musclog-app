@@ -15,15 +15,6 @@ function changed(stored: StoredBundledText, next: BundledText): boolean {
   return stored.name !== next.name || stored.description !== next.description;
 }
 
-/**
- * Renames the built-in foods or exercises into another language, only when the person asks
- * (Settings → Profile and units). Nothing calls it on a language change.
- *
- * Both methods return how many rows changed. Only bundled words are replaced: custom rows are not
- * read, and a name or description the person rewrote is kept. An untouched row keeps `updatedAt`
- * equal to `createdAt`, so it still reads as bundled text after a later translation fix. Each runs
- * in one batch: a half-translated catalogue is never saved.
- */
 export class CatalogueTranslationService {
   static async translateFoods(locale: string): Promise<number> {
     return database.write(async () => {
@@ -47,7 +38,6 @@ export class CatalogueTranslationService {
             return food.prepareUpdate((record) => {
               record.name = text.name;
               record.description = text.description;
-              // `prepareUpdate` stamps `updated_at` itself, so an untouched row has to be put back.
               record.updatedAt = untouched ? record.createdAt : now;
             });
           })
@@ -104,7 +94,6 @@ export class CatalogueTranslationService {
                 { id: exercise.id, name: text.name },
                 aliasTexts
               );
-              // `prepareUpdate` stamps `updated_at` itself, so an untouched row has to be put back.
               record.updatedAt = untouched ? record.createdAt : now;
             });
           })

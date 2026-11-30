@@ -1,6 +1,3 @@
-// App-facing Premium identity and session service (plan 6.1, 11). Native only (web stub beside it).
-// Nothing here runs at module scope or at boot: every entry point is called by a user action or by
-// a feature that already checked the setting. Premium status always comes from the Worker's answers.
 import {
   getOrCreateDeviceKey,
   loadDeviceKeyInfo,
@@ -17,12 +14,14 @@ import {
   buyMonthly,
   ensureRevenueCatIdentity,
   getConfiguredAppUserId,
+  isStoreNetworkError,
   logInTo,
   restorePurchases,
   STORE_ALREADY_PURCHASED,
   STORE_CANCELLED,
   storeErrorCodeOf,
 } from '@/services/premium/revenueCat';
+import { noteCustomerInfo } from '@/services/supporter/supporterStore';
 import { hexToBytes } from '@/utils/premium/deviceKeyCrypto';
 import {
   type FetchLike,
@@ -61,16 +60,13 @@ export function hostedAiBaseUrl(): string | null {
     return null;
   }
 
-  // The session token travels to this address: plain http is for a local Worker in development only.
   return url.startsWith('https://') || (__DEV__ && url.startsWith('http://')) ? url : null;
 }
 
-/** The platform `fetch`, read at call time (tests replace it), typed for the pure flows. */
 const platformFetch: FetchLike = (url, init) => fetch(url, init) as ReturnType<FetchLike>;
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-/** Adapts the key store (hex strings) to the pure flows (bytes). */
 const signer: Signer = async (purpose, nonce) => {
   const signed = await signWithDeviceKey(purpose, nonce);
 
@@ -100,10 +96,6 @@ async function withBaseUrl<T>(
   return fn(baseUrl);
 }
 
-/**
- * The session token lives in memory only: it is never stored, logged or backed up. `generation` is
- * bumped by a reset, so an enroll or session that started before it must not write the old id back.
- */
 class SessionState {
   private cached: { rcId: string; grant: SessionGrant } | null = null;
   private inFlight: Promise<PremiumResult<SessionGrant>> | null = null;
@@ -113,7 +105,6 @@ class SessionState {
     return this.generation;
   }
 
-  /** Drops the cached token (it expired, was refused, or the device was removed). */
   invalidateToken(): void {
     this.cached = null;
   }
@@ -122,7 +113,6 @@ class SessionState {
     return token === this.generation;
   }
 
-  /** The cached grant for this id, when it is still worth using. */
   usableGrant(rcId: string, nowMs: number): SessionGrant | null {
     const { cached } = this;
 
@@ -135,7 +125,6 @@ class SessionState {
     this.cached = { rcId, grant };
   }
 
-  /** The request already in flight, or `run` started now. It clears itself once settled. */
   shared(run: () => Promise<PremiumResult<SessionGrant>>): Promise<PremiumResult<SessionGrant>> {
     if (this.inFlight) {
       return this.inFlight;
@@ -190,12 +179,6 @@ async function markRemoved(startedIn: number): Promise<void> {
   await savePremiumLocalState({ removed: true });
 }
 
-/**
- * The Worker no longer finds a qualifying subscription (it lapsed, was cancelled or refunded): the
- * device stays enrolled (a new purchase or restore needs no re-enroll) but its last known status is
- * `revoked`. Without this the record kept saying `active` after the period ended, and the Premium
- * screens waited for usage that never came.
- */
 async function markLapsed(startedIn: number): Promise<void> {
   if (!session.isCurrent(startedIn)) {
     return;
@@ -205,17 +188,14 @@ async function markLapsed(startedIn: number): Promise<void> {
   await savePremiumLocalState({ lastStatus: 'revoked' });
 }
 
-/** What a refused session or usage call means for the device-local record. */
 async function noteIdentityFailure(failure: PremiumActionFailure, startedIn: number) {
   if (failure === 'unknown_device') {
-    // Evicted or removed from the subscription: report it, never re-enroll silently.
     await markRemoved(startedIn);
   } else if (failure === 'subscription_required') {
     await markLapsed(startedIn);
   }
 }
 
-/** The device key and the local record, and whether that record is this device's enrollment. */
 async function loadEnrollment() {
   const key = await loadDeviceKeyInfo().catch(() => null);
   const local = await loadPremiumLocalState();
@@ -252,7 +232,6 @@ async function enrollAndRemember(
   return result;
 }
 
-/** Enrolls this device (one attempt). Use after the subscription is known to exist. */
 export function enrollThisDevice(): Promise<PremiumResult<SessionGrant>> {
   return withBaseUrl('enroll', async (baseUrl) => {
     const startedIn = session.begin();
@@ -263,19 +242,23 @@ export function enrollThisDevice(): Promise<PremiumResult<SessionGrant>> {
 }
 
 type PurchaseStepResult =
-  { rcId: string } | { failure: 'purchase_cancelled' | 'purchase_failed' | 'restore_failed' };
+  | { rcId: string }
+  | { failure: 'network' | 'purchase_cancelled' | 'purchase_failed' | 'restore_failed' };
 
-/** Store-verified restore under the key-derived id; reports a store refusal and says it failed. */
 async function restoreStep(rcId: string): Promise<PurchaseStepResult> {
   try {
     await ensureRevenueCatIdentity(rcId);
-    await restorePurchases();
+    await noteCustomerInfo(await restorePurchases());
 
     return { rcId };
   } catch (e) {
-    reportPremiumFailure('restore', 'restore_failed', {
-      storeErrorCode: storeErrorCodeOf(e) ?? 'none',
-    });
+    const code = storeErrorCodeOf(e);
+
+    if (isStoreNetworkError(code)) {
+      return { failure: 'network' };
+    }
+
+    reportPremiumFailure('restore', 'restore_failed', { storeErrorCode: code ?? 'none' });
 
     return { failure: 'restore_failed' };
   }
@@ -284,7 +267,9 @@ async function restoreStep(rcId: string): Promise<PurchaseStepResult> {
 async function purchaseStep(rcId: string): Promise<PurchaseStepResult> {
   try {
     await ensureRevenueCatIdentity(rcId);
-    await buyMonthly();
+    const bought = await buyMonthly();
+
+    await noteCustomerInfo(bought?.customerInfo);
 
     return { rcId };
   } catch (e) {
@@ -297,6 +282,10 @@ async function purchaseStep(rcId: string): Promise<PurchaseStepResult> {
 
     if ((e as { userCancelled?: boolean }).userCancelled || code === STORE_CANCELLED) {
       return { failure: 'purchase_cancelled' };
+    }
+
+    if (isStoreNetworkError(code)) {
+      return { failure: 'network' };
     }
 
     reportPremiumFailure('purchase', 'purchase_failed', { storeErrorCode: code ?? 'none' });
@@ -326,11 +315,9 @@ function buyOrRestoreThenEnroll(
   });
 }
 
-/** Subscribe under the key-derived id, then enroll. RevenueCat is configured lazily, here. */
 export const purchaseAndEnroll = (onProgress?: (stage: PremiumProgress) => void) =>
   buyOrRestoreThenEnroll('purchase', onProgress);
 
-/** Store-verified restore under this device's id (this is also how a second device is added). */
 export const restoreAndEnroll = (onProgress?: (stage: PremiumProgress) => void) =>
   buyOrRestoreThenEnroll('restore', onProgress);
 
@@ -357,7 +344,6 @@ function mintAndRemember(rcId: string): Promise<PremiumResult<SessionGrant>> {
   });
 }
 
-/** A usable session token, refreshed 5 minutes before it expires. Never enrolls by itself. */
 export async function getSessionGrant(): Promise<PremiumResult<SessionGrant>> {
   const { key, local, enrolledHere } = await loadEnrollment();
 
@@ -380,10 +366,6 @@ export async function getSessionGrant(): Promise<PremiumResult<SessionGrant>> {
 
 type GrantFailure = Extract<PremiumResult<SessionGrant>, { ok: false }>;
 
-/**
- * Calls a session route with the cached token. A token the Worker refuses is dropped and the call
- * is made once more with a new one; any other answer (including a failure) is returned as it is.
- */
 async function withSessionToken(
   call: (token: string) => Promise<HostedResult>
 ): Promise<{ ok: true; result: HostedResult } | { ok: false; grant: GrantFailure }> {
@@ -410,7 +392,6 @@ async function withSessionToken(
   return { ok: true, result };
 }
 
-/** `/v1/usage`: a percentage and a status. Retries once with a new token if the cached one died. */
 export function refreshPremiumUsage(): Promise<PremiumResult<UsageSnapshot>> {
   return withBaseUrl('usage', async (baseUrl) => {
     const startedIn = session.begin();
@@ -450,8 +431,6 @@ export function refreshPremiumUsage(): Promise<PremiumResult<UsageSnapshot>> {
   });
 }
 
-// `/v1/config` is public and read by the Premium screen and by every hosted photo, so a burst of
-// them makes one request.
 const CONFIG_CACHE_MS = 5 * 60 * 1000;
 const CONFIG_RETRY_DELAY_MS = 800;
 const CONFIG_RETRY_KINDS: ReadonlySet<string> = new Set(['unavailable', 'network']);
@@ -467,8 +446,6 @@ export function fetchPremiumConfig(): Promise<PremiumResult<HostedConfig>> {
 
     let result = await hostedConfig(baseUrl, platformFetch);
 
-    // `/v1/config` is public and idempotent: one quiet retry absorbs an edge 5xx or a dropped
-    // connection (a 504 reached Sentry on the first day) before anything is reported.
     if (!result.ok && CONFIG_RETRY_KINDS.has(failureKindOf(result))) {
       await sleep(CONFIG_RETRY_DELAY_MS);
       result = await hostedConfig(baseUrl, platformFetch);
@@ -500,12 +477,6 @@ export function resetPremiumConfigCache(): void {
   cachedConfig = null;
 }
 
-/**
- * "Reset Premium on this device": forget the enrollment, make a new key (so a new `rc_id`) and
- * point RevenueCat at it. The person then restores and enrolls again. The old device row ages
- * out of the subscription's device allowance. If the SDK was never configured in this run, nothing
- * is configured here (it is configured lazily by the next purchase or restore).
- */
 export async function resetPremium(): Promise<{ rcId: string; revenueCatSwitched: boolean }> {
   session.reset();
   await clearPremiumLocalState();
@@ -518,9 +489,7 @@ export async function resetPremium(): Promise<{ rcId: string; revenueCatSwitched
       // identified -> identified: RevenueCat documents no merge or transfer (plan A1, G2 step 16).
       await logInTo(fresh.rcId);
       revenueCatSwitched = true;
-    } catch {
-      // The next restore reconfigures from the new key; a failure here must not undo the reset.
-    }
+    } catch {}
   }
 
   return { rcId: fresh.rcId, revenueCatSwitched };

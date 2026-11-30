@@ -1,11 +1,6 @@
 /**
  * @jest-environment jsdom
  */
-/**
- * The layout audit's extra records go through the app's own services (so encrypted records are
- * encrypted normally), add to the demo data rather than replace it, and are only seeded by a
- * screenshots build that asks for them.
- */
 const mockTables: Record<string, unknown[]> = {};
 
 jest.mock('@/database/database-instance', () => ({
@@ -112,7 +107,6 @@ describe('seedLayoutAuditData', () => {
       ['rice', 150, undefined, 'Chicken & Rice Bowl'],
       ['chicken', 200, 'p-1', 'Chicken & Rice Bowl'],
     ]);
-    // A meal with a single food is not a group, so the next one is used.
     expect(mockLogFood.mock.calls.some((call) => call[6] === 'meal-single')).toBe(false);
   });
 

@@ -25,7 +25,6 @@ import { formatAppDecimal, formatAppInteger } from './formatAppNumber';
 import { getWeightUnitI18nKey } from './units';
 import { isPerformedWorkoutSet } from './workoutSetCompletion';
 
-// Type definitions
 export type WorkoutType = 'strength' | 'cardio' | 'hiit' | 'yoga';
 
 export type WorkoutFilters = {
@@ -50,7 +49,7 @@ export type WorkoutHistoryItem = {
   id: string;
   name: string;
   date: string;
-  dateTimestamp: number; // For grouping by month
+  dateTimestamp: number;
   iconBgColor: string;
   iconBgOpacity: string;
   icon: typeof Dumbbell;
@@ -59,20 +58,13 @@ export type WorkoutHistoryItem = {
 };
 
 export type WorkoutHistorySection = {
-  /** Stable `yyyy-MM` for grouping, merging, and React keys */
   monthKey: string;
-  /** Localized month heading for display */
   month: string;
   workouts: WorkoutHistoryItem[];
 };
 
 export type TranslationFunction = (key: string, options?: Record<string, unknown>) => string;
 
-// Formatting Functions
-
-/**
- * Format duration in minutes for display. Pass `locale` (i18n) so digits/separators match the app.
- */
 export function formatDuration(minutes: number, t: TranslationFunction, locale: string): string {
   if (minutes < 60) {
     return `${formatAppInteger(locale, minutes)} ${t('common.min')}`;
@@ -89,9 +81,6 @@ export function formatDuration(minutes: number, t: TranslationFunction, locale: 
     : t('common.duration.hoursOnly', { hours: formatAppInteger(locale, hours) });
 }
 
-/**
- * Format volume with weight unit suffix (kg or lb). Pass app locale (i18n) for correct separators.
- */
 export function formatVolume(
   volume: number,
   t: TranslationFunction,
@@ -106,15 +95,9 @@ export function formatVolume(
   return `${formatAppInteger(locale, Math.round(volume))} ${unit}`;
 }
 
-// Workout Classification
-
-/**
- * Get icon and colors based on workout type
- */
 export function getWorkoutIcon(
   theme: Theme,
   workoutName: string,
-  /** The log's stored type. `cardio` is authoritative: a localized "Caminhada" has no "run" in it. */
   workoutType?: string | null
 ): IconData {
   const nameLower = workoutName.toLowerCase();
@@ -141,12 +124,8 @@ export function getWorkoutIcon(
   };
 }
 
-/**
- * Determine workout type from name
- */
 export function getWorkoutTypeFromName(
   name: string,
-  /** The log's stored type. `cardio` is authoritative; every other value falls back to the name. */
   workoutType?: string | null
 ): WorkoutType | null {
   const nameLower = name.toLowerCase();
@@ -162,16 +141,11 @@ export function getWorkoutTypeFromName(
     return 'yoga';
   }
 
-  // Default to strength for weightlifting workouts
   return 'strength';
 }
 
-/**
- * Get muscle groups from a workout
- */
 export async function getMuscleGroupsFromWorkout(workoutId: string): Promise<string[]> {
   try {
-    // Get all log exercises for this workout
     const logExercises = await database
       .get<WorkoutLogExercise>('workout_log_exercises')
       .query(Q.where('workout_log_id', workoutId), Q.where('deleted_at', Q.eq(null)))
@@ -194,7 +168,6 @@ export async function getMuscleGroupsFromWorkout(workoutId: string): Promise<str
     ).filter(isPerformedWorkoutSet);
     const performedLogExerciseIds = new Set(loggedSets.map((set) => set.logExerciseId));
 
-    // Get unique exercise IDs only for exercise blocks with at least one submitted set.
     const exerciseIds = [
       ...new Set(
         logExercises
@@ -207,7 +180,6 @@ export async function getMuscleGroupsFromWorkout(workoutId: string): Promise<str
       return [];
     }
 
-    // Get exercises and their muscle groups
     const exercises = await database
       .get<Exercise>('exercises')
       .query(
@@ -216,7 +188,6 @@ export async function getMuscleGroupsFromWorkout(workoutId: string): Promise<str
       )
       .fetch();
 
-    // Get unique muscle groups
     return [...new Set(exercises.map((ex) => (ex.muscleGroup ?? '').toLowerCase()))];
   } catch (error) {
     console.error('Error getting muscle groups from workout:', error);
@@ -224,12 +195,8 @@ export async function getMuscleGroupsFromWorkout(workoutId: string): Promise<str
   }
 }
 
-/**
- * Normalize muscle group names (match filter menu IDs)
- */
 export function normalizeMuscleGroup(group: string): string {
   const normalized = group.toLowerCase().replace(/\s+/g, '-');
-  // Map common variations
   if (normalized.includes('full') || normalized.includes('body')) {
     return 'full-body';
   }
@@ -237,11 +204,6 @@ export function normalizeMuscleGroup(group: string): string {
   return normalized;
 }
 
-// Data Processing
-
-/**
- * Calculate date range from filter
- */
 export function calculateDateRange(dateRange: '30' | '90' | 'all'): DateRange | undefined {
   if (dateRange === '30') {
     const endDate = Date.now();
@@ -255,13 +217,9 @@ export function calculateDateRange(dateRange: '30' | '90' | 'all'): DateRange | 
     return { startDate, endDate };
   }
 
-  // 'all' has no bounds
   return undefined;
 }
 
-/**
- * Process workouts and apply filters
- */
 export async function processWorkouts(
   workouts: WorkoutLog[],
   filters: WorkoutFilters,
@@ -274,18 +232,15 @@ export async function processWorkouts(
   const appLocale = i18n.resolvedLanguage ?? i18n.language;
   const processedWorkouts: (WorkoutHistoryItem | null)[] = await Promise.all(
     workouts.map(async (workout) => {
-      // Calculate duration
       const durationMinutes =
         workout.completedAt && workout.startedAt
           ? Math.round((workout.completedAt - workout.startedAt) / 60000)
           : 0;
 
-      // Apply min duration filter
       if (durationMinutes < filters.minDuration) {
         return null;
       }
 
-      // Get workout type and apply filter
       if (filters.workoutType !== 'all') {
         const workoutType = getWorkoutTypeFromName(workout.workoutName ?? '', workout.type);
         if (workoutType !== filters.workoutType) {
@@ -293,7 +248,6 @@ export async function processWorkouts(
         }
       }
 
-      // Get muscle groups and apply filter
       if (filters.muscleGroups.length > 0) {
         const workoutMuscleGroups = await getMuscleGroupsFromWorkout(workout.id);
         const normalizedWorkoutGroups = workoutMuscleGroups.map(normalizeMuscleGroup);
@@ -301,7 +255,6 @@ export async function processWorkouts(
           g.toLowerCase().replace(/\s+/g, '-')
         );
 
-        // Check if workout has any of the selected muscle groups
         const hasMatchingMuscleGroup = normalizedWorkoutGroups.some((group) =>
           normalizedFilterGroups.includes(group)
         );
@@ -311,19 +264,15 @@ export async function processWorkouts(
         }
       }
 
-      // Get PR count
       const prs = await WorkoutAnalytics.detectPersonalRecords(workout);
       const prCount = prs.length > 0 ? prs.length : null;
 
-      // Format date
       const dateTimestamp = workout.startedAt || workout.completedAt || Date.now();
       const workoutDate = new Date(dateTimestamp);
       const dateStr = format(workoutDate, 'MMM d • hh:mm a', { locale });
 
-      // Get icon and colors
       const iconData = getWorkoutIcon(theme, workout.workoutName ?? '', workout.type);
 
-      // Format stats
       const stats: { label: string; value: string }[] = [
         {
           label: t('pastWorkoutHistory.stats.duration'),
@@ -331,7 +280,6 @@ export async function processWorkouts(
         },
       ];
 
-      // A walk or run logged without sets shows what it is about: distance and pace.
       const hasCardioDistance = isCardioActivity(workout.activity) && (workout.distanceM ?? 0) > 0;
       if (hasCardioDistance) {
         stats.push({
@@ -344,7 +292,6 @@ export async function processWorkouts(
         }
       }
 
-      // Add volume if available
       if (workout.totalVolume && workout.totalVolume > 0) {
         stats.push({
           label: t('pastWorkoutHistory.stats.volume'),
@@ -352,7 +299,6 @@ export async function processWorkouts(
         });
       }
 
-      // Add calories if available
       if (workout.caloriesBurned && workout.caloriesBurned > 0) {
         stats.push({
           label: t('pastWorkoutHistory.stats.calories'),
@@ -376,13 +322,9 @@ export async function processWorkouts(
     })
   );
 
-  // Filter out null values (workouts that didn't match filters)
   return processedWorkouts.filter((workout): workout is WorkoutHistoryItem => workout !== null);
 }
 
-/**
- * Group workouts by month
- */
 export function groupWorkoutsByMonth(workouts: WorkoutHistoryItem[]): WorkoutHistorySection[] {
   const locale = getDateFnsLocale(i18n.language);
   const groupedByMonth = new Map<string, WorkoutHistoryItem[]>();
@@ -407,15 +349,11 @@ export function groupWorkoutsByMonth(workouts: WorkoutHistoryItem[]): WorkoutHis
     .sort((a, b) => b.monthKey.localeCompare(a.monthKey));
 }
 
-/**
- * Merge workout sections
- */
 export function mergeWorkoutSections(
   existing: WorkoutHistorySection[],
   newWorkouts: WorkoutHistoryItem[]
 ): WorkoutHistorySection[] {
   const locale = getDateFnsLocale(i18n.language);
-  // Create a map of existing sections and track existing workout IDs to avoid duplicates
   const sectionMap = new Map<string, WorkoutHistoryItem[]>();
   const existingWorkoutIds = new Set<string>();
 
@@ -426,9 +364,7 @@ export function mergeWorkoutSections(
     });
   });
 
-  // Add new workouts to appropriate sections (skip duplicates)
   newWorkouts.forEach((workout) => {
-    // Skip if this workout already exists
     if (existingWorkoutIds.has(workout.id)) {
       return;
     }
@@ -444,19 +380,15 @@ export function mergeWorkoutSections(
     existingWorkoutIds.add(workout.id);
   });
 
-  // Convert back to array and sort
   return Array.from(sectionMap.entries())
     .map(([monthKey, workouts]) => ({
       monthKey,
       month: formatLocalMonthYearLongFromMonthKey(monthKey, locale),
-      workouts: workouts.sort((a, b) => b.dateTimestamp - a.dateTimestamp), // Sort within month (newest first)
+      workouts: workouts.sort((a, b) => b.dateTimestamp - a.dateTimestamp),
     }))
     .sort((a, b) => b.monthKey.localeCompare(a.monthKey));
 }
 
-/**
- * Filter workouts by search query
- */
 export function filterWorkoutsBySearch(
   sections: WorkoutHistorySection[],
   searchQuery: string

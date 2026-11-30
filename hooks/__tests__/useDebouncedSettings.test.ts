@@ -13,8 +13,6 @@ jest.mock('@/hooks/useSettings', () => ({
   useSettings: jest.fn(),
 }));
 
-// The hook wires ~45 setters by reference at render time; a lazily-memoized jest.fn per
-// property keeps the mock from having to restate that list.
 jest.mock('@/database/services/SettingsService', () => {
   const setters = new Map<string, jest.Mock>();
   return {
@@ -41,11 +39,9 @@ const baseSettings = {
 };
 
 const setSettings = (overrides: Record<string, unknown> = {}) => {
-  // A fresh object each time: the DB → local sync effect keys off `actualSettings` identity.
   mockUseSettings.mockReturnValue({ ...baseSettings, ...overrides });
 };
 
-/** Fires the 200ms debounce timer and lets the resulting write settle. */
 const runDebounce = async (ms = 200) => {
   await act(async () => {
     jest.advanceTimersByTime(ms);
@@ -73,7 +69,6 @@ describe('useDebouncedSettings', () => {
 
     act(() => result.current.handleShowDailyMoodPromptChange(true));
 
-    // Optimistic: the switch flips before anything touches the database.
     expect(result.current.showDailyMoodPrompt).toBe(true);
     expect(SettingsService.setShowDailyMoodPrompt).not.toHaveBeenCalled();
 
@@ -100,8 +95,6 @@ describe('useDebouncedSettings', () => {
     expect(SettingsService.setShowDailyMoodPrompt).toHaveBeenCalledWith(true);
   });
 
-  // A settings emission caused by *another* key saving must not roll back a toggle the user
-  // just made but that hasn't been written yet.
   it('keeps a pending optimistic value when a DB update arrives for a different key', () => {
     const { rerender, result } = renderHook(() => useDebouncedSettings());
 
@@ -122,7 +115,6 @@ describe('useDebouncedSettings', () => {
     await runDebounce();
     expect(result.current.hasPendingChanges).toBe(false);
 
-    // The DB still reports false (e.g. the write failed, or another device won).
     setSettings({ showDailyMoodPrompt: false });
     act(() => rerender());
 
@@ -170,7 +162,6 @@ describe('useDebouncedSettings', () => {
 
     expect(consoleError).toHaveBeenCalled();
     expect(result.current.hasPendingChanges).toBe(false);
-    // The optimistic value stays on screen until the next DB emission corrects it.
     expect(result.current.showDailyMoodPrompt).toBe(true);
     consoleError.mockRestore();
   });

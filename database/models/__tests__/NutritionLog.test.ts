@@ -11,7 +11,6 @@ jest.mock('@/database/models/Food', () => ({ __esModule: true, default: class {}
 jest.mock('@/database/models/FoodPortion', () => ({ __esModule: true, default: class {} }));
 jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) => key } }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
-// Each "ciphertext" in these tests is the plaintext itself, so a call count is a decrypt count.
 jest.mock('@/database/encryptionHelpers', () => ({
   decryptNumber: jest.fn(async (cipher?: string) => (cipher ? Number(cipher) : 0)),
   decryptOptionalString: jest.fn(async (cipher?: string) => cipher ?? ''),
@@ -37,11 +36,6 @@ function makeLog(fields: Record<string, unknown>): NutritionLog {
 describe('NutritionLog.getNutrients', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  /**
-   * Every value is its own AES decrypt with a key derivation, and summaries call this for every
-   * log in a 30-day window. It used to decrypt the whole snapshot twice (once in hasSnapshot, once
-   * for the numbers) including the food name it never reads — ~12 decrypts per log instead of 5.
-   */
   it('decrypts each macro once and never the food name', async () => {
     const nutrients = await makeLog({}).getNutrients();
 
@@ -149,7 +143,6 @@ describe('NutritionLog.getMacroGrams', () => {
       portion: Promise.resolve({ gramWeight: 50 }),
     });
 
-    // 2 portions x 50 g = 100 g, so the per-100g snapshot counts once.
     expect(await log.getMacroGrams()).toEqual({ protein: 13, carbs: 67, fat: 7 });
   });
 

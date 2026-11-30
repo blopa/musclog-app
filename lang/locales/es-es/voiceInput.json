@@ -7,13 +7,35 @@
       "slideUpToLock": "Desliza hacia arriba para bloquear",
       "slideDownToCancel": "Desliza hacia abajo para cancelar",
       "lockedHint": "Toca enviar cuando termines",
-      "send": "Enviar lo que has dicho"
+      "lockedHintAutoSend": "Deja de hablar o toca enviar cuando termines",
+      "send": "Enviar lo que has dicho",
+      "swipeSideToCamera": "Desliza hacia los lados para cambiar a la cámara"
+    },
+    "autoSend": {
+      "title": "Enviar tras una pausa",
+      "hint": "Una grabación bloqueada se envía sola cuando dejas de hablar durante este tiempo. Mientras mantienes pulsado el botón, al soltarlo se envía.",
+      "off": "Desactivado",
+      "seconds": "{{seconds}} s"
+    },
+    "holdMenu": {
+      "releaseForCamera": "Suelta para abrir la cámara",
+      "swipeUpToSpeak": "Desliza hacia arriba para hablar",
+      "swipeSideToVoice": "Desliza hacia los lados para cambiar al micrófono",
+      "actionRecord": "Graba lo que dices",
+      "actionSwitchToVoice": "Cambia el botón al micrófono",
+      "actionSwitchToCamera": "Cambia el botón a la cámara"
+    },
+    "switched": {
+      "camera": "El botón central ahora es la cámara.",
+      "voice": "El botón central ahora es el micrófono."
     },
     "holdHint": "Mantén pulsado el botón del micrófono mientras hablas y suéltalo después.",
+    "holdHintCamera": "Mantén pulsado el botón de la cámara, desliza hacia arriba y habla.",
     "resultTitle": "Lo que dijiste",
     "openSettings": "Abrir ajustes",
     "downloadLanguage": "Descargar idioma",
     "downloadDone": "Descargado. Mantén pulsado el botón del micrófono para hablar.",
+    "downloadDoneCamera": "Descargado. Mantén pulsado el botón de la cámara y desliza hacia arriba para hablar.",
     "downloadScheduled": "La descarga está en cola y terminará más tarde, por ejemplo con Wi-Fi.",
     "downloadFailed": "No se pudo descargar el idioma. Inténtalo más tarde.",
     "failure": {
@@ -37,7 +59,8 @@
       },
       "nothingHeard": {
         "title": "No se oyeron palabras",
-        "message": "Musclog no captó nada. Mantén pulsado el botón, habla y suéltalo."
+        "message": "Musclog no captó nada. Mantén pulsado el botón, habla y suéltalo.",
+        "messageCamera": "Musclog no captó nada. Mantén pulsado el botón de la cámara, desliza hacia arriba, habla y luego toca enviar."
       },
       "failed": {
         "title": "Se detuvo la escucha",

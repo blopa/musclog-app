@@ -1,16 +1,8 @@
-/**
- * Can this phone run the downloadable model at all? Pure and conservative: it only says no when a
- * reading proves it. An unreadable figure fails open (the camera gate does the same), because the
- * worst outcome is a download offer on a phone that then declines to load, while a false "no"
- * hides a working feature.
- */
 import { LOCAL_MODEL_MIN_RAM_BYTES } from '@/constants/localModels';
 
 export type DeviceGateInput = {
   platform: 'ios' | 'android' | 'web' | string;
-  /** `Device.totalMemory`, bytes as the kernel reports them. */
   totalMemoryBytes: number | null | undefined;
-  /** `Device.supportedCpuArchitectures`. */
   cpuArchitectures: readonly string[] | null | undefined;
   minRamBytes?: number;
 };

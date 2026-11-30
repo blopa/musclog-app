@@ -14,13 +14,8 @@ function dayDiff(from: number, to: number): number {
   return Math.round((to - from) / MS_PER_SOLAR_DAY);
 }
 
-/**
- * One entry per cycle (period start to next period start), oldest first. A cycle is never
- * silently dropped: ones that should not feed predictions stay in the list with a reason.
- */
 export function buildCycleHistory(
   periods: CyclePeriodInput[],
-  /** Reason a cycle starting on this day is not a natural cycle (hormonal method, postpartum). */
   contextExclusion?: (startDate: number) => CycleExclusionReason | null
 ): CycleHistoryEntry[] {
   const sorted = [...periods].sort((a, b) => a.startDate - b.startDate);
@@ -67,8 +62,6 @@ export function buildCycleHistory(
     return entry;
   });
 
-  // A cycle much longer than the rest probably hides an unlogged period. It needs other cycles
-  // to compare with, otherwise a user with naturally long cycles would be flagged on every one.
   const candidates = entries.filter((e) => e.status === 'used');
   for (const entry of candidates) {
     const others = candidates.filter((e) => e !== entry).map((e) => e.lengthDays!);

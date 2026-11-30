@@ -1,7 +1,3 @@
-/**
- * What a store's folders hold, read once and tidied: leftovers nothing can use are removed, and
- * what is left is an install, an older install, a paused or interrupted download, or nothing.
- */
 import type { LocalModelManifest } from '@/constants/localModels';
 import {
   installFolderName,
@@ -19,16 +15,13 @@ import { pruneStaleInstalls, type UnloadRuntime } from './modelInstall';
 export type DiskState = {
   state: LocalModelInstallState;
   updateAvailable: boolean;
-  /** The installed model includes the photo projector. */
   projectorInstalled: boolean;
-  /** Set when a partial download is on disk: what it was fetching. */
   selection?: LocalModelSelection;
 };
 
 export async function inspectDisk(options: {
   root: string;
   manifest: LocalModelManifest;
-  /** What a partial download is taken to be fetching when no paused record says. */
   selection: LocalModelSelection;
   saved: SavedDownloadRecord;
   unload: UnloadRuntime;
@@ -77,7 +70,6 @@ export async function inspectDisk(options: {
   if (received > 0) {
     return {
       selection,
-      // A partial file with no resume data: the app was closed mid-download.
       state: saved
         ? {
             kind: 'paused',

@@ -3,15 +3,9 @@ import { CONTRACEPTION_METHOD_KEYS } from './types';
 
 export interface ContraceptionTraits {
   hormonal: 'yes' | 'no' | 'unknown';
-  /** How often the method stops ovulation, which is what a cycle-length estimate relies on. */
   ovulationSuppressed: 'usually' | 'sometimes' | 'no';
 }
 
-/**
- * One row per method. A `Record` so adding a method fails the build until its traits are
- * decided. Sources: NICHD contraception overview; combined methods usually stop ovulation, a
- * hormonal IUD or progestin-only pill often does not, a copper IUD never does.
- */
 export const CONTRACEPTION_TRAITS: Record<ContraceptionMethod, ContraceptionTraits> = {
   none: { hormonal: 'no', ovulationSuppressed: 'no' },
   combined_pill: { hormonal: 'yes', ovulationSuppressed: 'usually' },
@@ -38,20 +32,14 @@ export type SuppressionReason =
   'hormonal' | 'postpartum' | 'no_bleeding' | 'pregnancy' | 'pregnancy_loss' | 'menopause';
 
 export interface ContextGuidance {
-  /** Why period predictions are not shown, or null when they are. */
   suppressedReason: SuppressionReason | null;
-  /** Whether an ovulation / fertile-window estimate means anything in this context. */
   fertilityMeaningful: boolean;
-  /** Hormonal methods that only sometimes stop ovulation: predictions stay but are caveated. */
   predictionsCaveated: boolean;
-  /** Variability is expected (perimenopause, PCOS) and shown as information, not low quality. */
   variabilityIsExpected: boolean;
   hidePeriodActions: boolean;
-  /** Cycles starting in this context should not feed predictions for a natural cycle. */
   excludesCycles: 'hormonal_context' | 'postpartum_context' | 'life_context' | null;
 }
 
-/** The context in force on `day`: the latest one that has started, or the default. */
 export function contextAt(contexts: CycleContextDto[], day: number): CycleContextDto | null {
   return contexts.reduce<CycleContextDto | null>(
     (acc, c) =>
@@ -62,13 +50,8 @@ export function contextAt(contexts: CycleContextDto[], day: number): CycleContex
 
 const FERTILITY_STAGES: ReadonlySet<CycleLifeStage> = new Set(['regular']);
 
-/** Postpartum cycles need this many logged periods before a prediction means anything. */
 export const POSTPARTUM_PERIODS_REQUIRED = 2;
 
-/**
- * What a context changes. The stored method and stage used to be display-only, with a warning
- * above unchanged predictions; this makes them decide which predictions exist at all.
- */
 export function contextGuidance(
   context: Pick<CycleContextDto, 'lifeStage' | 'contraception'> | null,
   options: { periodsSinceContext?: number } = {}
@@ -118,7 +101,6 @@ export function contextGuidance(
   };
 }
 
-/** Map the retired single-value birth control column onto the method table. */
 export function contraceptionFromLegacy(type: string | null | undefined): ContraceptionMethod {
   switch (type) {
     case 'pill':

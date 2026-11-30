@@ -1,25 +1,20 @@
 import type { PlanExercise, WorkoutPlanDraft } from './contract';
 
-/** What the matcher needs to know about one catalogue exercise: its slug and every name it has. */
 export type CatalogueNames = { exerciseSlug: string; names: readonly string[] };
 
 export type ResolvedWorkout = { name?: string; exercises: PlanExercise[] };
 
 export type UnmatchedExercise = {
-  /** What the file called it. */
   requested: string;
-  /** Position of the workout in the file, for the review. */
   workoutIndex: number;
 };
 
 export type ResolvedPlan = {
   plan: WorkoutPlanDraft;
-  /** The same plan with every exercise's slug replaced by a real catalogue slug, empties dropped. */
   workouts: ResolvedWorkout[];
   unmatched: UnmatchedExercise[];
 };
 
-/** Case, accents and separators carry no meaning: "3/4 Sit-Up", "3_4_Sit-Up" and "3 4 sit up" agree. */
 export function normalizeExerciseKey(value: string): string {
   return value
     .normalize('NFKD')
@@ -29,11 +24,6 @@ export function normalizeExerciseKey(value: string): string {
     .trim();
 }
 
-/**
- * Matches each exercise the file names to a catalogue slug: the slug itself first (the assistant
- * was given the list), then a name in any bundled language. It never guesses between plausible
- * exercises: a name that is not exactly one catalogue exercise is reported, not substituted.
- */
 export function resolvePlanExercises(
   plan: WorkoutPlanDraft,
   catalogue: readonly CatalogueNames[]
@@ -70,7 +60,6 @@ export function resolvePlanExercises(
       if (!slug) {
         unmatched.push({ requested: exercise.exerciseSlug, workoutIndex });
       } else if (!exercises.some((chosen) => chosen.exerciseSlug === slug)) {
-        // One exercise appears once per workout; the template builder keeps the first anyway.
         exercises.push({ ...exercise, exerciseSlug: slug });
       }
     }

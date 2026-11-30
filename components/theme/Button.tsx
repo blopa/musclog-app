@@ -34,18 +34,12 @@ type ThemeButtonProps = {
   iconPosition?: 'left' | 'right';
   size?: ButtonSize;
   width?: ThemeButtonWidth;
-  /**
-   * `rose` / `roseOutline` are the cycle area's period actions ("My period started" / "ended"):
-   * the brand's rose without `discard`'s destructive meaning. `gradientCta` marks the one primary
-   * action of a screen; it is drawn exactly like `accent` now that buttons are flat.
-   */
   variant?: ButtonVariant;
   disabled?: boolean;
   loading?: boolean;
   className?: string;
   style?: ViewStyle;
   testID?: string;
-  /** What a screen reader says instead of the label, when the label needs its row for context. */
   accessibilityLabel?: string;
 };
 
@@ -123,7 +117,6 @@ export function Button({
   );
   const iconRowChild =
     iconElement != null ? (
-      // Keeps the icon from shrinking when a long translation wraps the label.
       <View className="shrink-0 items-center justify-center">{iconElement}</View>
     ) : null;
   const showBalanceSpacer = iconRowChild != null && width !== 'auto';
@@ -195,7 +188,6 @@ export function Button({
     borderRadius: metrics.borderRadius,
     backgroundColor: getButtonFill(theme, variant, isDisabled),
     overflow: 'hidden',
-    // Prevent stretching in flex containers
     alignSelf: 'flex-start',
     minHeight: metrics.minHeight,
     ...(width === 'auto' ? { flexShrink: 0 } : {}),

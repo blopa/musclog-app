@@ -79,7 +79,6 @@ function makeCollection(table: string, options: { find?: unknown; rows?: unknown
   return collection;
 }
 
-/** Routes `database.get(table)` to a per-table stub, creating empty ones on demand. */
 function wireDatabase(map: Record<string, CollectionStub>) {
   mockDatabase.get.mockImplementation(
     ((table: string) => (map[table] ??= makeCollection(table))) as any
@@ -87,7 +86,6 @@ function wireDatabase(map: Record<string, CollectionStub>) {
   return map;
 }
 
-/** A stored nutrition log — only the fields the save path snapshots. */
 function stubLog(overrides: Record<string, unknown> = {}) {
   const record: any = {
     id: 'log-1',
@@ -113,7 +111,6 @@ function stubLog(overrides: Record<string, unknown> = {}) {
   return record as NutritionLog & Record<string, any>;
 }
 
-/** A stored saved-for-later item as `trackGroup` / `deleteGroup` see it. */
 function stubItem(overrides: Record<string, unknown> = {}) {
   const record: any = {
     id: 'item-1',
@@ -156,8 +153,6 @@ describe('SavedForLaterService', () => {
   });
 
   describe('saveGroupForLater — note encryption', () => {
-    // AGENTS.md: unlike `notes.title` / `notes.body` (deliberately plaintext so the list
-    // query stays SQL-side), `saved_for_later_groups.note` is encrypted at rest.
     it('stores the note as ciphertext that round-trips back to the original text', async () => {
       const map = wireDatabase({});
 
@@ -299,7 +294,6 @@ describe('SavedForLaterService', () => {
       const batched = (mockDatabase.batch as jest.Mock).mock.calls[0];
       expect(batched).toHaveLength(1 + 2 + 2);
       expect(batched[0]).toBe(group);
-      // Every item points at the group created in the same batch.
       expect(map.saved_for_later_items.created.every((i) => i.groupId === group.id)).toBe(true);
       expect(widgetEvents.emitNutritionWidgetUpdate).toHaveBeenCalledTimes(1);
     });
@@ -406,7 +400,6 @@ describe('SavedForLaterService', () => {
         utcDayKeyFromLocalDate(targetDate)
       );
 
-      // Group and items are soft-deleted in the same batch that inserts the logs.
       expect(typeof group.deletedAt).toBe('number');
       expect(items.map((i) => typeof i.deletedAt)).toEqual(['number', 'number']);
       expect(mockDatabase.batch).toHaveBeenCalledTimes(1);
@@ -462,7 +455,6 @@ describe('SavedForLaterService', () => {
       expect(map.nutrition_logs?.created ?? []).toHaveLength(0);
       expect(mockDatabase.batch).toHaveBeenCalledTimes(1);
       expect((mockDatabase.batch as jest.Mock).mock.calls[0]).toHaveLength(3);
-      // Discarding a saved meal changes no consumed totals, so the widget stays put.
       expect(widgetEvents.emitNutritionWidgetUpdate).not.toHaveBeenCalled();
     });
   });

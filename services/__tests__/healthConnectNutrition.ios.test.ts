@@ -216,7 +216,6 @@ describe('iOS nutrition pull deletion policy', () => {
       tombstonedExternalIds: new Set(),
       ignoredRecordIds: new Set(),
     });
-    // Only the present record is classified; missing rows exercise the sweep itself.
     const { classifyHealthRecord } = jest.requireMock('../nutritionHealthOwnership');
     classifyHealthRecord.mockReturnValue('adopt');
 

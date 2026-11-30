@@ -1,11 +1,3 @@
-/**
- * Proposes, for each exercise name in an import file, the catalogue exercise it means. Pure: the
- * caller supplies the candidates and the saved aliases, and decides what to do with the answer.
- *
- * Order of trust: a saved alias, then an exact normalised name, then the curated table, then the
- * unambiguous fuzzy search. A name that none of them settles is `unmatched`. Guessing between
- * plausible exercises would log sets against the wrong movement, so it never happens.
- */
 import type { EquipmentType, MechanicType, MuscleGroup } from '@/database/models/Exercise';
 import { appExerciseId } from '@/utils/exerciseImage';
 import { findExerciseByName, tokenizeExerciseText } from '@/utils/exerciseSearch';
@@ -25,7 +17,6 @@ export interface ExerciseMatch {
   name: string;
   kind: ExerciseMatchKind;
   exerciseId: string | null;
-  /** The matched exercise's own name, so the person can check the match. */
   exerciseName: string | null;
   setCount: number;
   category: string | null;
@@ -36,7 +27,6 @@ export interface SavedExerciseAlias {
   exerciseId: string;
 }
 
-/** The normalised form every name is compared by. */
 export function exerciseNameKey(name: string): string {
   return tokenizeExerciseText(name).join(' ');
 }
@@ -47,7 +37,6 @@ interface NameGroup {
   category: string | null;
 }
 
-/** Strength blocks only: cardio is logged separately and never needs a catalogue exercise. */
 function groupByName(sessions: readonly ImportedSession[]): NameGroup[] {
   const groups = new Map<string, NameGroup>();
   for (const session of sessions) {
@@ -123,7 +112,6 @@ function resolveName(
   }
 
   if (exact.length > 1) {
-    // Two identical catalogue names: which one is meant is not something to guess.
     return { kind: 'unmatched', exerciseId: null };
   }
 
@@ -143,7 +131,6 @@ function resolveName(
   return { kind: 'unmatched', exerciseId: null };
 }
 
-/** One entry per distinct strength-exercise name in the sessions, most-used first. */
 export function proposeExerciseMatches(
   sessions: readonly ImportedSession[],
   candidates: readonly ExerciseMatchCandidate[],
@@ -168,16 +155,11 @@ export function proposeExerciseMatches(
     .sort((a, b) => b.setCount - a.setCount || a.name.localeCompare(b.name));
 }
 
-// ---------------------------------------------------------------------------------------------
-// Custom exercises: a best guess at the coarse fields, used only when the user accepts a new row.
-// ---------------------------------------------------------------------------------------------
-
 type CoarseMuscleGroup = Extract<
   MuscleGroup,
   'abdomen' | 'arms' | 'back' | 'chest' | 'full_body' | 'glutes' | 'legs' | 'shoulders'
 >;
 
-/** FitNotes' Category column. A Map, so a category such as `__proto__` cannot reach the prototype. */
 const CATEGORY_MUSCLE = new Map<string, MuscleGroup>([
   ['chest', 'chest'],
   ['back', 'back'],
@@ -191,7 +173,6 @@ const CATEGORY_MUSCLE = new Map<string, MuscleGroup>([
   ['cardio', 'full_body'],
 ]);
 
-/** Ordered: the first group with a matching phrase wins, so leg extensions are legs, not arms. */
 const MUSCLE_PHRASES: readonly (readonly [CoarseMuscleGroup, readonly string[]])[] = [
   [
     'legs',
@@ -322,7 +303,6 @@ const ISOLATION_PHRASES = [
   'twist',
 ];
 
-/** Phrase match on whole words: `lat` matches "Lat Pulldown" but not "Plate". */
 function mentions(key: string, phrases: readonly string[]): boolean {
   const padded = ` ${key} `;
   return phrases.some((phrase) => padded.includes(` ${phrase} `));

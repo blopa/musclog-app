@@ -70,7 +70,6 @@ describe('date-of-birth parsing and formatting', () => {
     expect(parsed.getHours()).toBe(0);
   });
 
-  // Legacy stored values are US-ordered; parsing them as ISO would silently shift the DOB.
   it('parses the legacy MM/DD/YYYY form to local midnight', () => {
     const parsed = new Date(parseDobStringToLocalDayStartMs('06/15/1990'));
 
@@ -100,8 +99,6 @@ describe('date-of-birth parsing and formatting', () => {
       expect(iso.getHours()).toBe(0);
     });
 
-    // The picker must always get a usable Date; an empty or unrecognised string falls back to
-    // today rather than an Invalid Date that would blank the control.
     it('falls back to today (local midnight) for empty or unrecognised input', () => {
       const todayStart = new Date();
       todayStart.setHours(0, 0, 0, 0);
@@ -136,7 +133,6 @@ describe('loadFitnessDetailsInitialData', () => {
     });
   });
 
-  // Metrics are stored in metric units; the form must show them in the user's chosen system.
   it('converts stored metric values into the requested display units', async () => {
     mockGetCurrentUser.mockResolvedValue(null);
     mockGetLatest.mockImplementation(async (type: string) => {
@@ -155,8 +151,6 @@ describe('loadFitnessDetailsInitialData', () => {
     expect(Number(imperial.height)).toBeCloseTo(70.87, 1);
   });
 
-  // Legacy rows can carry a non-canonical stored unit; they must be normalised before display,
-  // otherwise a lbs-stored weight would be shown as if it were kg.
   it('normalizes legacy lbs/in stored units before converting for display', async () => {
     mockGetCurrentUser.mockResolvedValue(null);
     mockGetLatest.mockImplementation(async (type: string) => {
@@ -192,7 +186,6 @@ describe('loadFitnessDetailsInitialData', () => {
     expect(result.experience).toBe('advanced');
   });
 
-  // A user record with no real DOB reports age 0; showing "1/1/1970" would look like real data.
   it('leaves the DOB blank when the user has no usable date of birth', async () => {
     mockGetCurrentUser.mockResolvedValue({
       dateOfBirth: null,
@@ -248,7 +241,6 @@ describe('persistFitnessDetails', () => {
     });
   });
 
-  // The form holds the whole answer, so a blank DOB field clears a stored birthday.
   it('clears dateOfBirth to null when the DOB field is blank', async () => {
     const updateProfile = jest.fn();
     mockGetCurrentUser.mockResolvedValue({ updateProfile });
@@ -271,7 +263,6 @@ describe('persistFitnessDetails', () => {
     expect(arg.gender).toBe('male');
   });
 
-  // The DB always stores metric; an imperial form entry must be converted on the way in.
   it('converts imperial input to kg / cm before storing', async () => {
     await persistFitnessDetails(
       details({ units: 'imperial', weight: '176.37', height: '70.87', fatPercentage: 18 })
@@ -285,12 +276,9 @@ describe('persistFitnessDetails', () => {
     expect(weight.value).toBeCloseTo(80, 1);
     expect(height.unit).toBe('cm');
     expect(height.value).toBeCloseTo(180, 1);
-    // Body fat is a percentage, so it is unit-system independent and stored verbatim.
     expect(created.find((m: any) => m.type === 'body_fat')).toMatchObject({ value: 18, unit: '%' });
   });
 
-  // One metric row per day: re-saving the profile the same day must overwrite, not append,
-  // or the weight chart grows a spike of duplicate points.
   it('updates today’s existing metric row instead of creating a duplicate', async () => {
     mockGetMetricsHistory.mockImplementation(async (type: string) =>
       type === 'weight' ? [{ id: 'metric-1' }] : []

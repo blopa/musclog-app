@@ -14,7 +14,6 @@ export function useHasCamera(): boolean {
   return true;
 }
 
-/** Same shape as the native wrapper's ref (`CameraView.tsx`), so the shared capture flow works. */
 export type CameraViewRef = {
   takePictureAsync: () => Promise<{ uri: string }>;
 };
@@ -27,7 +26,6 @@ type CameraViewProps = {
   active?: boolean;
 };
 
-/** Web-only camera that uses react-zxing under the hood */
 const WebCameraView = forwardRef<CameraViewRef, CameraViewProps>(function WebCameraView(
   { children, onBarcodeScanned, style },
   forwardedRef
@@ -45,8 +43,6 @@ const WebCameraView = forwardRef<CameraViewRef, CameraViewProps>(function WebCam
     },
   });
 
-  // The browser has no shutter: the shutter grabs the live preview frame instead. Without this
-  // the ref stayed null and the shutter button silently did nothing on web.
   useImperativeHandle(
     forwardedRef,
     () => ({
@@ -57,7 +53,6 @@ const WebCameraView = forwardRef<CameraViewRef, CameraViewProps>(function WebCam
 
   return (
     <View
-      // Absolute fill of the parent (e.g. SmartCameraModal / FullScreenModal shell), not the browser viewport
       style={[
         {
           position: 'absolute',
@@ -77,7 +72,6 @@ const WebCameraView = forwardRef<CameraViewRef, CameraViewProps>(function WebCam
         muted
         playsInline
         ref={ref as RefObject<HTMLVideoElement>}
-        // make the video fill the container and crop as needed
         style={{
           position: 'absolute',
           top: '50%',
@@ -92,7 +86,6 @@ const WebCameraView = forwardRef<CameraViewRef, CameraViewProps>(function WebCam
         }}
       />
 
-      {/* overlay children (controls/UI) above the video */}
       <View
         style={{
           position: 'absolute',

@@ -16,11 +16,6 @@ type ReminderExplainerSheetProps = {
   onChangeReminders: () => void;
 };
 
-/**
- * "Why did I get this?", opened by tapping a cycle reminder: which setting sent it, what its date
- * rests on (the person's logged cycles and how much they vary, or a time they chose), and one tap
- * to change or stop it. A reminder that cannot explain itself is one people switch off wholesale.
- */
 export function ReminderExplainerSheet({
   kind,
   onClose,

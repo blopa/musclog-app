@@ -1,17 +1,26 @@
 import { Platform } from 'react-native';
 import type { PurchasesOfferings, PurchasesPackage } from 'react-native-purchases';
 
+import { SUPPORTER_PRODUCT_IDS, type SupporterProductId } from '@/constants/supporter';
 import { reportPremiumFailure } from '@/services/premium/premiumTelemetry';
+import { noteCustomerInfo } from '@/services/supporter/supporterStore';
 import { RC_ID_PATTERN } from '@/utils/premium/deviceKeyCrypto';
 import { summarizeCustomerInfo, summarizePurchase } from '@/utils/premium/harnessResult';
 
-// The SDK is imported lazily, inside the functions, so it can never initialise at boot.
 const NOT_CONFIGURED = 'RevenueCat is not configured: call configure first';
 
 /** RevenueCat's store error codes the app tells apart. */
 export const STORE_CANCELLED = '1';
+export const STORE_NOT_ALLOWED = '3';
 export const STORE_NETWORK_ERROR = '10';
 export const STORE_ALREADY_PURCHASED = '6';
+export const STORE_PAYMENT_PENDING = '20';
+export const STORE_OFFLINE_ERROR = '35';
+
+/** The store's two ways of saying the connection failed: nothing Musclog or the person did wrong. */
+export function isStoreNetworkError(code: string | undefined): boolean {
+  return code === STORE_NETWORK_ERROR || code === STORE_OFFLINE_ERROR;
+}
 
 let configuredAppUserId: string | null = null;
 let sdkConfigured = false;
@@ -33,7 +42,6 @@ export function getConfiguredAppUserId(): string | null {
 }
 
 export function purchasesSdk() {
-  // Inline require keeps the SDK lazy under Metro and Jest alike.
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const mod: typeof import('react-native-purchases') = require('react-native-purchases');
 
@@ -46,14 +54,12 @@ export function requireConfigured(): void {
   }
 }
 
-/** The store error code of a thrown RevenueCat error, or `undefined` when it carries none. */
 export function storeErrorCodeOf(e: unknown): string | undefined {
   const code = (e as { code?: unknown } | null)?.code;
 
   return code === undefined || code === null ? undefined : String(code);
 }
 
-/** The monthly package: the current offering's, else the first MONTHLY package of any offering. */
 export function findMonthlyPackage(offerings: PurchasesOfferings): PurchasesPackage | null {
   const current = offerings.current?.monthly ?? null;
 
@@ -72,9 +78,23 @@ export function findMonthlyPackage(offerings: PurchasesOfferings): PurchasesPack
   return null;
 }
 
-export async function configureRevenueCat(
-  rcId: string
-): Promise<{ appUserID: string; alreadyConfigured: boolean; matchesRequested: boolean }> {
+type ConfigureResult = {
+  appUserID: string;
+  alreadyConfigured: boolean;
+  matchesRequested: boolean;
+};
+
+let configureQueue: Promise<unknown> = Promise.resolve();
+
+export function configureRevenueCat(rcId: string): Promise<ConfigureResult> {
+  const run = configureQueue.then(() => configureOnce(rcId));
+
+  configureQueue = run.catch(() => undefined);
+
+  return run;
+}
+
+async function configureOnce(rcId: string): Promise<ConfigureResult> {
   if (!rcId || !RC_ID_PATTERN.test(rcId)) {
     throw new Error('RevenueCat id must match mlg1_ followed by 64 hex characters');
   }
@@ -106,21 +126,21 @@ export async function configureRevenueCat(
     if (level) {
       await Purchases.setLogLevel(level);
     }
-  } catch {
-    // log level is best effort
-  }
+  } catch {}
 
   Purchases.configure({ apiKey, appUserID: rcId });
   sdkConfigured = true;
   configuredAppUserId = rcId;
 
+  try {
+    Purchases.addCustomerInfoUpdateListener((info) => {
+      void noteCustomerInfo(summarizeCustomerInfo(info));
+    });
+  } catch {}
+
   return { appUserID: rcId, alreadyConfigured: false, matchesRequested: true };
 }
 
-/**
- * Makes RevenueCat act as `rcId`. Configures it first; when it was already configured under another
- * id (an earlier `logInTo` failed and was swallowed), logs in to `rcId`. A failure throws.
- */
 export async function ensureRevenueCatIdentity(rcId: string): Promise<void> {
   const { matchesRequested } = await configureRevenueCat(rcId);
 
@@ -177,14 +197,8 @@ export async function logInTo(
   return { created: result.created, customerInfo: summarizeCustomerInfo(result.customerInfo) };
 }
 
-/**
- * The localized price of the monthly package, for the subscribe button. Configures the SDK under
- * the given key-derived id first (never anonymous); any failure is null, never a thrown error.
- */
-/** How long the paywall waits for the store's price before it shows the screen without one. */
 export const PRICE_LOOKUP_TIMEOUT_MS = 15_000;
 
-/** Rejects with RevenueCat's network code when `work` takes longer than `ms`. */
 function withStoreTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timedOut = new Promise<never>((_, reject) => {
@@ -199,8 +213,6 @@ function withStoreTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
 
 export async function getMonthlyPriceString(rcId: string): Promise<string | null> {
   try {
-    // The whole Premium overview waits for this: a store that never answers must not leave the
-    // screen on "Checking…" forever. A timeout reads as a dropped connection (not reported).
     const pkg = await withStoreTimeout(
       (async () => {
         await ensureRevenueCatIdentity(rcId);
@@ -214,12 +226,75 @@ export async function getMonthlyPriceString(rcId: string): Promise<string | null
   } catch (e) {
     const code = storeErrorCodeOf(e);
 
-    // RevenueCat's NETWORK_ERROR (10) is a dropped connection, not a fault: no subscribe price
-    // is shown and the next open retries, so it is not reported.
-    reportPremiumFailure('price', code === STORE_NETWORK_ERROR ? 'network' : 'unknown', {
+    reportPremiumFailure('price', isStoreNetworkError(code) ? 'network' : 'unknown', {
       storeErrorCode: code ?? 'none',
     });
 
     return null;
   }
+}
+
+export type SupporterOffer = { productId: SupporterProductId; priceString: string };
+
+async function fetchSupporterStoreProducts(ids: readonly SupporterProductId[]) {
+  const {
+    PRODUCT_CATEGORY,
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+  }: typeof import('react-native-purchases') = require('react-native-purchases');
+
+  // One-time products: without the category Android looks for subscriptions and finds nothing.
+  return purchasesSdk().getProducts([...ids], PRODUCT_CATEGORY.NON_SUBSCRIPTION);
+}
+
+export async function getSupporterOffers(): Promise<SupporterOffer[]> {
+  requireConfigured();
+
+  const products = await withStoreTimeout(
+    fetchSupporterStoreProducts(SUPPORTER_PRODUCT_IDS),
+    PRICE_LOOKUP_TIMEOUT_MS
+  );
+
+  return SUPPORTER_PRODUCT_IDS.flatMap((productId) => {
+    const found = products.find((product) => product.identifier === productId);
+
+    return found ? [{ productId, priceString: found.priceString }] : [];
+  });
+}
+
+export async function buySupporterProduct(
+  productId: SupporterProductId,
+  beforeSheet: () => Promise<unknown>
+): Promise<ReturnType<typeof summarizePurchase> | null> {
+  requireConfigured();
+
+  const products = await withStoreTimeout(
+    fetchSupporterStoreProducts([productId]),
+    PRICE_LOOKUP_TIMEOUT_MS
+  );
+  const product = products.find((candidate) => candidate.identifier === productId);
+
+  if (!product) {
+    return null;
+  }
+
+  await beforeSheet();
+
+  return summarizePurchase(await purchasesSdk().purchaseStoreProduct(product));
+}
+
+export async function getFreshCustomerInfo(): Promise<ReturnType<typeof summarizeCustomerInfo>> {
+  requireConfigured();
+
+  const Purchases = purchasesSdk();
+
+  return summarizeCustomerInfo(
+    await withStoreTimeout(
+      (async () => {
+        await Purchases.invalidateCustomerInfoCache();
+
+        return Purchases.getCustomerInfo();
+      })(),
+      PRICE_LOOKUP_TIMEOUT_MS
+    )
+  );
 }

@@ -18,13 +18,8 @@ import { sessionImportKeys } from '@/utils/workoutImport/importKey';
 import { parseWorkoutImport } from '@/utils/workoutImport/sessions';
 import type { ImportWeightUnit } from '@/utils/workoutImport/types';
 
-/** Larger exports (years of history) are common, so the limit is generous but finite. */
 export const MAX_IMPORT_FILE_BYTES = 30 * 1024 * 1024;
 
-/**
- * Drives the import screen. The reducer holds every decision; this hook only performs the file,
- * database and save steps and reports their results back as actions.
- */
 export function useWorkoutFileImport() {
   const { t } = useTranslation();
   const { units } = useSettings();
@@ -78,7 +73,6 @@ export function useWorkoutFileImport() {
       return;
     }
 
-    // The unit shown on the unit step must be the one this parse uses.
     const assumedWeightUnit = getWeightUnit(units);
     dispatch({ type: 'fileChosen', fileName: picked.name, text: picked.text, assumedWeightUnit });
     if (picked.text.trim() === '') {
@@ -99,7 +93,6 @@ export function useWorkoutFileImport() {
 
   const confirmUnit = useCallback(() => dispatch({ type: 'unitConfirmed' }), []);
 
-  // Matching runs once per review, against the new sessions only.
   const { step, matchesLoading, newSessions } = state;
   useEffect(() => {
     if (step !== 'review' || !matchesLoading) {

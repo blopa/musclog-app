@@ -1,8 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'fs';
 import { join } from 'path';
 
-// The Premium OpenRouter key lives only in the Worker (a `wrangler secret`). The app bundle ships
-// the free-tier key alone (`EXPO_PUBLIC_MUSCLOG_GATEWAY_AUTH_TOKEN`), which is public by design.
 const ROOT = join(__dirname, '..', '..');
 const APP_DIRS = [
   'app',

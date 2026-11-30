@@ -53,7 +53,6 @@ import {
 } from './session/setDraft';
 import { WorkTimerBar } from './session/WorkTimerBar';
 
-/** What to tell the user when a set cannot be completed as typed; whole keys, never built. */
 const INVALID_FIELD_KEYS = {
   weight: 'trainingFlow.invalidWeight',
   reps: 'trainingFlow.invalidReps',
@@ -68,11 +67,6 @@ const SESSION_MAX_WIDTH = 720;
 
 export type TrainingViewAction = 'guidance' | SessionExerciseAction;
 
-/**
- * The live session body for both views. It derives everything a view needs once — blocks, values,
- * guidance, warm-up offers — and both views write through the same controller, so switching between
- * them changes only what is drawn.
- */
 export function WorkoutTrainingView({
   sets,
   exercises,
@@ -95,9 +89,7 @@ export function WorkoutTrainingView({
   onWarmups: (logExerciseId: string, warmups: readonly WarmupSetPrescription[] | 'remove') => void;
   onAddExercise: () => void;
   onFinish: () => void;
-  /** Recording controls (sensor start/stop) that must stay reachable in both views. */
   controls?: ReactNode;
-  /** Context cards above the sets; shown in the Inline view only (Guided is the focus mode). */
   children?: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -112,12 +104,10 @@ export function WorkoutTrainingView({
   } = useSettings();
   const { gym } = useActiveGym();
   const { unitsFor, get } = useExerciseUserSettings();
-  // The user's own choice for the rest panel, remembered for one rest only.
   const [timerChoice, setTimerChoice] = useState<{ restId: number; expanded: boolean } | null>(
     null
   );
   const [detailsSetId, setDetailsSetId] = useState<string | null>(null);
-  // The set and field that stopped the last completion; cleared once the user edits that set.
   const [problem, setProblem] = useState<{ setId: string; field: SetDraftField } | null>(null);
   const scroll = useRef<KeyboardAwareScrollViewRef>(null);
   const cardPositions = useRef(new Map<string, number>());
@@ -132,8 +122,6 @@ export function WorkoutTrainingView({
     blocks.find((block) => block.logExerciseId === next?.logExerciseId) ??
     blocks[0];
 
-  // A timed set: when the countdown runs out the rest begins on its own (if the user lets rests
-  // start by themselves), and logging the set a moment later must not start it a second time.
   const workTimer = useWorkTimer({
     hapticsEnabled: restTimerHaptics,
     hapticStrength: restHapticStrength,
@@ -167,8 +155,6 @@ export function WorkoutTrainingView({
     const set = sets.find((row) => row.id === setId)!;
     const units = unitsFor(set.exerciseId);
     const draft = controller.drafts[setId];
-    // A typed weight is a display string stamped with its unit and locale: when either has changed
-    // since, it is shown converted, so the number keeps meaning the same load.
     return {
       ...draftFromSet(set, units, locale),
       ...draft,
@@ -188,7 +174,6 @@ export function WorkoutTrainingView({
       setProblem({ setId, field: invalid });
       showSnackbar('error', t(INVALID_FIELD_KEYS[invalid]));
       if (invalid === 'rir' || invalid === 'rpe' || invalid === 'partials') {
-        // These fields live in the details sheet, so the outline has to be shown there.
         setDetailsSetId(setId);
       }
 
@@ -209,8 +194,6 @@ export function WorkoutTrainingView({
           return;
         }
 
-        // Reopening is one stray tap away from un-logging a set: say so, and offer the way back.
-        // Putting it back is not a fresh set, so it must not start another rest.
         showSnackbar('success', t('trainingFlow.setReopened'), {
           action: t('trainingFlow.undo'),
           duration: 5000,
@@ -266,8 +249,6 @@ export function WorkoutTrainingView({
     return notes;
   };
 
-  // Bring the next set into view after each completion (Inline only — Guided always shows it). The
-  // next set's id is the trigger: a completion moves it even when the exercise stays the same.
   const currentBlockId = currentBlock?.logExerciseId;
   const nextSetId = next?.id;
   useEffect(() => {
@@ -281,8 +262,6 @@ export function WorkoutTrainingView({
     }
   }, [nextSetId, controller.view, currentBlockId]);
 
-  // The Guided view is read from across the room, so a rest opens its large panel there; a toggle
-  // made during a rest holds for that rest only.
   const resting = controller.restSeconds > 0;
   const timerExpanded =
     timerChoice?.restId === controller.restId
@@ -342,8 +321,6 @@ export function WorkoutTrainingView({
           onPress={onAddExercise}
         />
       ) : null}
-      {/* Once every set is resolved, Finish is THE action and is pinned in the thumb zone below;
-          before that, finishing early is the exception and stays at the end of the list. */}
       {allResolved ? null : finish}
     </View>
   );
@@ -469,7 +446,6 @@ export function WorkoutTrainingView({
         ref={scroll}
         bottomOffset={16}
         keyboardShouldPersistTaps="handled"
-        // Phones fill the width; tablets keep the set table readable instead of stretching it.
         contentContainerStyle={{
           paddingHorizontal: 16,
           paddingBottom: 32,
@@ -481,8 +457,6 @@ export function WorkoutTrainingView({
         <View className="pt-3">
           <FirstSessionTip view={controller.view} />
         </View>
-        {/* Recording controls show in both views. Context cards (fueling, cycle insights) belong to
-            Inline's full picture; Guided is the focus mode, so it leaves those out. */}
         <View
           onLayout={(event) => {
             insightsHeight.current = event.nativeEvent.layout.height;
@@ -521,7 +495,6 @@ export function WorkoutTrainingView({
         onToggleExpanded={() =>
           setTimerChoice({ restId: controller.restId, expanded: !timerExpanded })
         }
-        // Starting by hand rests as long as finishing the set would have: the set's own rest.
         onStart={() =>
           void controller.startRest(
             resolveRestSeconds(currentBlock?.focus.restTimeAfter, controller.defaultRest)

@@ -17,16 +17,12 @@ import {
 } from '@/database/encryptionHelpers';
 import * as encryption from '@/utils/encryption';
 
-// Deterministic key so every round trip is reproducible; the AES itself stays real, which
-// is the point — these helpers are the only thing standing between a weight/nutrition row
-// and plaintext on disk.
 jest.mock('@/utils/encryptionKeyStorage', () => ({
   getStoredEncryptionKey: jest.fn(async () => 'test-encryption-key'),
   storeEncryptionKey: jest.fn(async () => undefined),
   deleteStoredEncryptionKey: jest.fn(async () => undefined),
 }));
 
-/** The snake_case row shape the model/exporter hands to the decrypt path. */
 const rowFromEncrypted = (encrypted: {
   loggedFoodName: string;
   loggedCalories: string;
@@ -92,9 +88,6 @@ describe('encryptionHelpers', () => {
       await expect(decryptNumber(cipher)).resolves.toBe(-1.5);
     });
 
-    // encryptNumber deliberately bypasses encryptDatabaseValue, which collapses anything
-    // that parses as 0 to an empty column. A 0-kcal / 0 g macro must survive as a real
-    // encrypted 0, not become an empty string that reads back as "no value".
     it('encrypts a genuine 0 instead of collapsing it to an empty column', async () => {
       const cipher = await encryptNumber(0);
 
@@ -111,8 +104,6 @@ describe('encryptionHelpers', () => {
       await expect(decryptNumber(value)).resolves.toBe(0);
     });
 
-    // Rows written before the encryption migration hold a bare number string; reading one
-    // must yield the number, not 0, or a user's history would silently zero out.
     it('falls back to legacy plaintext numbers left by pre-encryption rows', async () => {
       await expect(decryptNumber('72.5')).resolves.toBe(72.5);
     });
@@ -239,8 +230,6 @@ describe('encryptionHelpers', () => {
   });
 
   describe('readPlainNutritionLogSnapshotRow', () => {
-    // Import/export rows arrive already decrypted; running them through the decrypt path
-    // instead would corrupt them, so this reader must never touch the cipher helpers.
     it('reads an already-decrypted export row without decrypting', () => {
       expect(
         readPlainNutritionLogSnapshotRow({
@@ -297,8 +286,6 @@ describe('encryptionHelpers', () => {
   });
 
   describe('nutritionLogSnapshotToExportFields', () => {
-    // The `_decrypted: true` marker is what tells the import path to take the plain reader
-    // instead of trying to decrypt export data with the new device's key.
     it('marks the row as decrypted and serializes micros back to a string', () => {
       expect(
         nutritionLogSnapshotToExportFields({
@@ -361,7 +348,6 @@ describe('encryptionHelpers', () => {
       );
     });
 
-    // Double-decrypting an export row would throw or return garbage, so the marker wins.
     it('returns an already-decrypted note verbatim without decrypting again', async () => {
       await expect(
         readSavedForLaterGroupNote({ note: 'Half portion', _decrypted: true })
@@ -388,8 +374,6 @@ describe('encryptionHelpers', () => {
       await expect(decryptOptionalString(fields.unit)).resolves.toBe('kg');
     });
 
-    // The date is deliberately NOT returned: user_metrics.date stays plaintext so calendar-day
-    // queries can run in SQL. Returning an encrypted date here would invite storing it.
     it('returns only value and unit, leaving the queryable date out entirely', async () => {
       const fields = await encryptUserMetricFields({ value: 82.4, date: 1_700_000_000 });
 

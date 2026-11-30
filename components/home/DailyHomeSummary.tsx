@@ -11,11 +11,6 @@ import { useTheme } from '@/hooks/useTheme';
 
 type DailyHomeSummaryProps = {
   date: Date;
-  /**
-   * Today's nutrition, subscribed once by the home screen and passed down. The card and
-   * the stat strip below it both need it, and `useDailyNutritionSummary` is two live
-   * queries — so it has one owner rather than one per consumer.
-   */
   summary: DailyNutritionSummary;
   intuitiveEatingMode: boolean;
   nutritionDisplay: string;

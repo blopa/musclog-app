@@ -12,13 +12,8 @@ import {
   type YearWorkoutInput,
 } from '@/utils/yearInReview/types';
 
-/** A favourite training time needs this many timed sessions; two sessions are not a pattern. */
 export const YEAR_REVIEW_MIN_TIMED_SESSIONS = 5;
 
-/*
- * Time-of-day buckets, by the local hour a session started. A product choice: night wraps past
- * midnight, so 22:00-04:59 is one bucket. Ties go to the earlier bucket in TRAINING_TIME_ORDER.
- */
 export const YEAR_REVIEW_NIGHT_START_HOUR = 22;
 export const YEAR_REVIEW_MORNING_START_HOUR = 5;
 export const YEAR_REVIEW_AFTERNOON_START_HOUR = 12;
@@ -34,16 +29,10 @@ const TRAINING_TIME_ORDER: readonly TrainingTimeBucket[] = [
 const TOP_EXERCISE_COUNT = 3;
 const MS_PER_SECOND = 1000;
 const MINUTES_PER_HOUR = 60;
-/** Real-world offsets run from UTC-12 to UTC+14. Anything outside is treated as malformed. */
 const MAX_OFFSET_MINUTES = 14 * MINUTES_PER_HOUR;
 const COMPACT_OFFSET = /^([+-]\d{2})(\d{2})$/;
 const DAY_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
-/**
- * Minutes east of UTC for a stored "±HH:MM" (or compact "±HHMM") offset, or `null` when it is
- * missing or malformed. The reading itself is the app's one offset parser; this only refuses what
- * no place on Earth has (minutes past 59, or beyond UTC+14), which falls back to device time.
- */
 export function parseOffsetMinutes(timezone: string | null): number | null {
   if (!timezone) {
     return null;
@@ -60,13 +49,10 @@ export function parseOffsetMinutes(timezone: string | null): number | null {
 
 type LocalParts = {
   year: number;
-  /** 0-11. */
   month: number;
   day: number;
   hour: number;
-  /** Days since the epoch for this calendar day; equal days share a value, adjacent days differ by 1. */
   dayNumber: number;
-  /** 0 = Monday ... 6 = Sunday. */
   weekday: number;
 };
 
@@ -77,10 +63,6 @@ function partsFromCalendar(year: number, month: number, day: number, hour: numbe
   return { year, month, day, hour, dayNumber, weekday };
 }
 
-/**
- * The local calendar fields of an instant. With a valid stored offset they come from shifting the
- * instant and reading UTC fields, so no DST rule can move a day. Without one, device time is used.
- */
 export function localPartsOf(ms: number, timezone: string | null): LocalParts {
   const offset = parseOffsetMinutes(timezone);
   if (offset === null) {
@@ -103,7 +85,6 @@ function dayKeyOf(parts: LocalParts): string {
   return `${parts.year}-${month}-${day}`;
 }
 
-/** Time-of-day bucket for an hour 0-23. */
 export function trainingTimeBucketForHour(hour: number): TrainingTimeBucket {
   if (hour >= YEAR_REVIEW_MORNING_START_HOUR && hour < YEAR_REVIEW_AFTERNOON_START_HOUR) {
     return 'morning';
@@ -125,7 +106,6 @@ type YearSession = {
   local: LocalParts;
 };
 
-/** Completed sessions whose local start day falls in `year`. */
 function sessionsInYear(workouts: readonly YearWorkoutInput[], year: number): YearSession[] {
   const sessions: YearSession[] = [];
   for (const workout of workouts) {
@@ -154,10 +134,6 @@ function workoutDaysOf(sessions: YearSession[]): { day: string; value: number }[
     .map(([day, value]) => ({ day, value }));
 }
 
-/**
- * Longest run of consecutive ISO weeks, counting only weeks that contain a session of this year.
- * A week is identified by its Monday's day number, so a week straddling New Year is one week.
- */
 function longestWeeklyStreakOf(sessions: YearSession[]): number | null {
   if (sessions.length === 0) {
     return null;
@@ -181,15 +157,10 @@ function positiveFinite(value: number): number {
   return Number.isFinite(value) && value > 0 ? value : 0;
 }
 
-/** A count or total of nothing is no figure at all, so a card never has to show a zero. */
 function positiveOrNull(value: number): number | null {
   return value > 0 ? value : null;
 }
 
-/**
- * The first of `items` with the highest positive score, or `null` when none scores: a tie goes to
- * the earlier item, so every "favourite" of the review breaks ties the same way.
- */
 function highest<T>(items: readonly T[], score: (item: T) => number): T | null {
   let best: T | null = null;
   let bestScore = 0;
@@ -204,7 +175,6 @@ function highest<T>(items: readonly T[], score: (item: T) => number): T | null {
   return best;
 }
 
-/** Whether a well-formed `yyyy-MM-dd` key falls in `year`. */
 function isDayOfYear(day: string, year: number): boolean {
   return DAY_KEY_PATTERN.test(day) && day.startsWith(`${year}-`);
 }
@@ -273,7 +243,6 @@ function busiestMonthOf(sessions: YearSession[]): YearInReview['busiestMonth'] {
   return month === null ? null : { month, sessions: counts[month] };
 }
 
-/** Sessions per time-of-day bucket, or `null` below the number of timed sessions that makes a pattern. */
 function trainingTimeCountsOf(sessions: YearSession[]): Record<TrainingTimeBucket, number> | null {
   const timed = sessions.filter(({ workout }) => workout.timeKnown);
   if (timed.length < YEAR_REVIEW_MIN_TIMED_SESSIONS) {
@@ -302,7 +271,6 @@ function favouriteTrainingTimeOf(
   return counts === null ? null : highest(TRAINING_TIME_ORDER, (bucket) => counts[bucket]);
 }
 
-/** One total per logged day, dropping malformed keys and days outside the year. */
 function mealsByDayOf(
   nutritionDays: readonly YearNutritionDayInput[],
   year: number
@@ -320,7 +288,6 @@ function mealsByDayOf(
   return byDay;
 }
 
-/** Most consecutive calendar days among `days`; `null` below two, since one day is no run. */
 function longestDayRunOf(days: Iterable<string>): number | null {
   const numbers = [...days]
     .map((day) => {
@@ -341,7 +308,6 @@ function longestDayRunOf(days: Iterable<string>): number | null {
   return best >= 2 ? best : null;
 }
 
-/** Days on which each meal type was logged, with the favourite (ties go to the earlier type). */
 function mealTypesOf(
   entries: readonly YearMealEntryInput[],
   year: number
@@ -370,7 +336,6 @@ function mealTypesOf(
   return favourite === null ? null : { counts, favourite };
 }
 
-/** Finite, non-negative grams of each macro; `null` when nothing was logged. */
 function macroGramsOf(
   totals: YearNutritionTotalsInput | null
 ): { protein: number; carbs: number; fat: number } | null {

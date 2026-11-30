@@ -90,9 +90,6 @@ describe('restoreDatabase AsyncStorage ordering', () => {
     ]);
   });
 
-  // The pre-restore backup is the user's only way back. It embeds a live AsyncStorage
-  // snapshot, so taking it after a wipe produced a "recovery point" that restores an
-  // un-onboarded, un-seeded app.
   it('takes the pre-restore backup while AsyncStorage still holds the live state', async () => {
     let keysAtBackup: string[] = [];
     jest.mocked(createPreRestoreBackup).mockImplementation(async () => {
@@ -105,9 +102,6 @@ describe('restoreDatabase AsyncStorage ordering', () => {
     expect(keysAtBackup).toContain('seeding_complete');
   });
 
-  // A restore that fails between the database wipe and the AsyncStorage swap used to leave
-  // `seeding_complete` missing, so the next boot's seedProductionData() reset the database
-  // and dropped the user back into onboarding.
   it('leaves onboarding and seeding metadata intact when the restore fails mid-way', async () => {
     mockBatch.mockRejectedValueOnce(new Error('restore blew up'));
 
@@ -117,7 +111,6 @@ describe('restoreDatabase AsyncStorage ordering', () => {
     expect(await AsyncStorage.getItem('seeding_complete')).toBe('true');
   });
 
-  // No copy of the current data, no wipe.
   it('wipes nothing when the pre-restore backup cannot be made', async () => {
     jest.mocked(createPreRestoreBackup).mockRejectedValueOnce(new Error('disk full'));
 
@@ -136,5 +129,45 @@ describe('restoreDatabase AsyncStorage ordering', () => {
       'onboardingCompleted',
       'seeding_complete',
     ]);
+  });
+});
+
+describe('restoreDatabase and the supporter record', () => {
+  const SUPPORTER_KEY = 'supporterDeviceState';
+  const LOCAL_SUPPORTER = JSON.stringify({ owned: true, products: ['musclog_supporter_small'] });
+  const FOREIGN_SUPPORTER = JSON.stringify({ owned: true, products: ['musclog_supporter_large'] });
+
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    const keys = await AsyncStorage.getAllKeys();
+    if (keys.length > 0) {
+      await AsyncStorage.multiRemove([...keys]);
+    }
+
+    await AsyncStorage.multiSet([
+      ['currentUserSyncId', 'local-user'],
+      ['onboardingCompleted', 'true'],
+      ['seeding_complete', 'true'],
+      [SUPPORTER_KEY, LOCAL_SUPPORTER],
+    ]);
+  });
+
+  it('does not write a supporter record carried by the backup, and keeps the local one', async () => {
+    const dump = JSON.stringify({
+      _async_storage_: {
+        currentUserSyncId: 'imported-user',
+        onboardingCompleted: 'true',
+        seeding_complete: 'true',
+        [SUPPORTER_KEY]: FOREIGN_SUPPORTER,
+      },
+      _exportPlatform: 'android',
+      _exportVersion: 26,
+      users: [],
+    });
+
+    await restoreDatabase(dump);
+
+    expect(await AsyncStorage.getItem(SUPPORTER_KEY)).toBe(LOCAL_SUPPORTER);
+    expect(await AsyncStorage.getItem('currentUserSyncId')).toBe('imported-user');
   });
 });

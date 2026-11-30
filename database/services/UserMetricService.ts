@@ -19,16 +19,9 @@ import { ianaZoneToTimezoneAt, isTimezoneOffset } from '@/utils/timezone';
 
 import { retryAfterRepair } from './DatabaseRepairService';
 
-// A record's UTC-normalized day key K relates to its stored instant `date` by
-// K ∈ (date − MAX_KEY_BELOW_DATE_MS, date + TIMEZONE_QUERY_BUFFER_MS] for offsets in
-// UTC−14…UTC+14: the key sits at most 14 h above the instant, and less than 24 h + 14 h
-// below it.
 const MAX_KEY_BELOW_DATE_MS = MS_PER_SOLAR_DAY + TIMEZONE_QUERY_BUFFER_MS;
 
 export class UserMetricService {
-  /**
-   * Latest user body weight in kg, or null when none is on file.
-   */
   static async getLatestWeightKg(): Promise<number | null> {
     const weightMetric = await UserMetricService.getLatest('weight');
     if (!weightMetric) {
@@ -41,9 +34,6 @@ export class UserMetricService {
       : decrypted.value;
   }
 
-  /**
-   * Latest user height in cm, or null when none is on file.
-   */
   static async getLatestHeightCm(): Promise<number | null> {
     const heightMetric = await UserMetricService.getLatest('height');
     if (!heightMetric) {
@@ -56,16 +46,10 @@ export class UserMetricService {
       : value;
   }
 
-  /**
-   * Latest user body weight in kg for volume (bodyweight exercises). Returns 0 if unknown.
-   */
   static async getUserBodyWeightKgForVolume(): Promise<number> {
     return (await UserMetricService.getLatestWeightKg()) ?? 0;
   }
 
-  /**
-   * Get a metric by id. Returns null if not found or deleted.
-   */
   static async getMetricById(id: string): Promise<UserMetric | null> {
     try {
       const metric = await database.get<UserMetric>('user_metrics').find(id);
@@ -75,10 +59,6 @@ export class UserMetricService {
     }
   }
 
-  /**
-   * Get latest metric value for a specific type (by date, then by updated_at so
-   * the most recently updated record wins when dates tie).
-   */
   static async getLatest(type: UserMetricType | string): Promise<UserMetric | null> {
     return this.getLatestInternal(type);
   }
@@ -114,20 +94,12 @@ export class UserMetricService {
     }
   }
 
-  /**
-   * Get the latest metric value for a specific type on or before a given day.
-   * Uses metric date first, then updated_at to break ties on the same day.
-   */
   static async getLatestOnOrBefore(
     type: UserMetricType | string,
     maxDate: number
   ): Promise<UserMetric | null> {
     const maxKey = utcNormalizedDayKey(maxDate, null);
 
-    // From the K-vs-date relation (see MAX_KEY_BELOW_DATE_MS): rows with
-    // date ≤ maxKey − 14 h always qualify (K ≤ maxKey), and rows with
-    // date > maxKey + 38 h never do. The anchor is the newest row guaranteed to
-    // qualify; only rows close enough to beat (or tie) it can be the true answer.
     const [anchor] = await database
       .get<UserMetric>('user_metrics')
       .query(
@@ -140,10 +112,6 @@ export class UserMetricService {
       )
       .fetch();
 
-    // Candidates that can match or beat the anchor's normalized key. The fetch is
-    // bounded without any row-count heuristic: between the anchor and maxKey − 14 h
-    // there are no rows (the anchor is the newest one below that line), so this
-    // reads at most ~2 days' worth of records around each end.
     const candidateClauses = [
       Q.where('type', type),
       Q.where('deleted_at', Q.eq(null)),
@@ -160,10 +128,6 @@ export class UserMetricService {
       .query(...candidateClauses)
       .fetch();
 
-    // Across mixed timezones a smaller raw `date` can normalize to a LATER calendar day, so the
-    // DB's date order is not the normalized-key order. Pick the true latest by normalized
-    // day key, breaking ties on updated_at (most recently written wins). The anchor itself is
-    // inside the candidate window, so it competes here too.
     let best: UserMetric | null = null;
     let bestKey = -Infinity;
     for (const metric of candidates) {
@@ -184,9 +148,6 @@ export class UserMetricService {
     return best;
   }
 
-  /**
-   * Get metrics history with pagination support.
-   */
   static async getMetricsHistory(
     type?: UserMetricType | string,
     dateRange?: { startDate: number; endDate: number },
@@ -212,8 +173,6 @@ export class UserMetricService {
         query = query.extend(Q.where('type', type));
       }
 
-      // Day-range queries are normalized to UTC day keys, then widened by ±14 h so records
-      // stored in any timezone are captured and post-filtered back to the exact day bounds.
       const range = dateRange
         ? dayKeyRange(
             utcNormalizedDayKey(dateRange.startDate, null),
@@ -224,7 +183,6 @@ export class UserMetricService {
       if (range) {
         query = query.extend(...dayRangeClauses(range));
       } else if (limit !== undefined && limit > 0) {
-        // Pagination can only be pushed to the DB when there is no day-range post-filter.
         query =
           offset && offset > 0
             ? query.extend(Q.skip(offset), Q.take(limit))
@@ -260,9 +218,6 @@ export class UserMetricService {
     }
   }
 
-  /**
-   * Create user metric (encrypts value and unit; note stored separately; date stored plain).
-   */
   static async createMetric(plain: {
     type: UserMetricType | string;
     value: number;
@@ -309,7 +264,6 @@ export class UserMetricService {
           record.updatedAt = Date.now();
         });
 
-        // Add note if provided - within the same transaction
         if (plain.note && plain.note.trim()) {
           await newMetric.setNote(plain.note.trim());
         }
@@ -317,8 +271,6 @@ export class UserMetricService {
         return newMetric;
       });
 
-      // Health Connect / Apple Health (user-entered only — health-sourced records
-      // already have externalId set and must not be written back to avoid an echo loop).
       if ((Platform.OS === 'android' || Platform.OS === 'ios') && !plain.externalId) {
         const hcId = await writeUserMetricToHealthConnect({
           metricId: metric.id,
@@ -354,9 +306,6 @@ export class UserMetricService {
     }
   }
 
-  /**
-   * Update user metric (encrypts value and unit when provided; note stored separately; date stored plain).
-   */
   static async updateMetric(
     id: string,
     updates: {
@@ -407,7 +356,6 @@ export class UserMetricService {
         record.updatedAt = Date.now();
       });
 
-      // Update note if provided - within the same transaction
       if (updates.note !== undefined) {
         await metric.setNote(updates.note);
       }
@@ -416,26 +364,13 @@ export class UserMetricService {
     return metric;
   }
 
-  /**
-   * Delete user metric (soft delete)
-   */
   static async deleteMetric(id: string): Promise<void> {
     const metric = await database.get<UserMetric>('user_metrics').find(id);
     // markAsDeleted is a @writer method, so it already manages its own write transaction
     await metric.markAsDeleted();
   }
 
-  /**
-   * One-time backfill: convert legacy `user_metrics.timezone` values stored as IANA zone
-   * names (e.g. "America/New_York") to the app's "±HH:MM" offset format. The conversion is
-   * DST-aware — each row is resolved at its own `date` — so it can't be done in SQL and runs
-   * here as an idempotent boot-time backfill (rows already in offset form are skipped).
-   * Pairs with the v20 migration; see database/migrations/2026/06/migration-v20.ts.
-   */
   static async backfillTimezoneOffsets(): Promise<void> {
-    // Legacy values are always either an IANA zone name (canonical IANA always contains a
-    // "/", e.g. "America/New_York") or the "UTC"/"GMT" fallbacks. Filtering to those means
-    // the query returns nothing once every row is in offset form, so re-runs stay cheap.
     const metrics = await database
       .get<UserMetric>('user_metrics')
       .query(

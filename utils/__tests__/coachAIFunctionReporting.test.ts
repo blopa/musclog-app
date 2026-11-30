@@ -56,7 +56,6 @@ const config: coachAI.CoachAIConfig = {
 };
 const totals = { calories: 500, protein: 30, carbs: 50, fat: 15 };
 
-// One entry per user-facing AI function: its exported name and how to call it.
 const FUNCTIONS: [string, () => Promise<unknown>][] = [
   ['getNutritionInsights', () => coachAI.getNutritionInsights(config, '2026-11-01', '2026-11-07')],
   ['getWorkoutInsights', () => coachAI.getWorkoutInsights(config, 'Legs')],

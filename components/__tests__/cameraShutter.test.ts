@@ -30,7 +30,6 @@ describe('captureWithSnapshotLadder', () => {
 
     expect(result).toEqual({ uri: 'file:///snap.jpg' });
     expect(takePhotoFallback).not.toHaveBeenCalled();
-    // A fast snapshot is the happy path — no Sentry event.
     expect(mockCaptureMessage).not.toHaveBeenCalled();
   });
 
@@ -95,7 +94,6 @@ describe('captureWithSnapshotLadder', () => {
       takePhotoFallback: jest.fn(),
     });
 
-    // Let any already-scheduled microtasks flush; the snapshot must still be blocked.
     await Promise.resolve();
     expect(takeSnapshot).not.toHaveBeenCalled();
 

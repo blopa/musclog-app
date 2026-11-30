@@ -9,7 +9,6 @@ import {
   type ReviewMoment,
 } from '@/utils/reviewPrompt';
 
-// Calls run one after another so two quick moments cannot read the same stored state.
 let queue: Promise<void> = Promise.resolve();
 
 async function record(_moment: ReviewMoment): Promise<void> {
@@ -30,7 +29,6 @@ async function record(_moment: ReviewMoment): Promise<void> {
   }
 }
 
-/** Counts a moment when the person just did something worth rating. Never throws. */
 export function recordPositiveMoment(moment: ReviewMoment): Promise<void> {
   queue = queue.then(() => record(moment));
 

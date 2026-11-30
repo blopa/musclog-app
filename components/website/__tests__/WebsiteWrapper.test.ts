@@ -58,7 +58,6 @@ describe('website header navigation', () => {
 
 import { GITHUB_LICENSE_URL, GITHUB_REPO_URL } from '@/constants/misc';
 
-/** The link table names its project URLs by constant; resolve them so the test still reads as URLs. */
 const PROJECT_URLS: Record<string, string> = {
   GITHUB_REPO_URL,
   GITHUB_LICENSE_URL,
@@ -88,8 +87,6 @@ describe('website mobile menu', () => {
   });
 
   it('hides the trigger and the portalled panel above the desktop breakpoint', () => {
-    // The panel is portalled out of the header, so it needs the breakpoint of
-    // its own rather than inheriting the header cluster's.
     expect(mobileMenu).toContain(
       'className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control border transition-colors hover:border-ink/20 hover:bg-ink/10 lg:hidden"'
     );
@@ -110,7 +107,6 @@ describe('website mobile menu', () => {
   it('closes on escape, on a backdrop press, and when a destination is chosen', () => {
     expect(mobileMenu).toContain("if (event.key === 'Escape')");
     expect(mobileMenu).toContain('onClick={() => setIsOpen(false)}');
-    // The backdrop, the external links and the in-site links all close it on click.
     expect(
       mobileMenu.match(/onClick=\{\(\) => setIsOpen\(false\)\}/g)?.length
     ).toBeGreaterThanOrEqual(3);

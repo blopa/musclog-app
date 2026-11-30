@@ -59,6 +59,20 @@ describe('VoiceTranscriptModal', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('says to swipe up when nothing was heard from the camera button', () => {
+    render(
+      <VoiceTranscriptModal
+        outcome={{ kind: 'failure', failure: 'nothingHeard' }}
+        viaCamera
+        onClose={jest.fn()}
+        onDownloadLanguage={jest.fn()}
+        onAllowBrowser={jest.fn()}
+      />
+    );
+
+    expect(screen.getByText('voiceInput.failure.nothingHeard.messageCamera')).toBeTruthy();
+  });
+
   it('offers Open settings for a denied microphone and opens the system settings', () => {
     setOS('ios');
     const openSettings = jest.fn().mockResolvedValue(undefined);

@@ -98,7 +98,6 @@ describe('warm-up sets', () => {
   it('keeps lifecycle and kind independent: a planned or skipped set is never working', () => {
     expect(isWorkingSet({ completionStatus: 'planned', setType: 'normal' })).toBe(false);
     expect(isWorkingSet({ completionStatus: 'skipped', setType: 'normal' })).toBe(false);
-    // …and a performed warm-up is still performed: history, calories and Health Connect keep it.
     expect(isPerformedWorkoutSet({ completionStatus: 'performed', setType: 'warmup' })).toBe(true);
   });
 });

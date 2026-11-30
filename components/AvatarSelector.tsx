@@ -47,7 +47,6 @@ export function AvatarSelector({
       <Text className="ml-1 text-sm font-medium text-text-secondary">{label}</Text>
 
       <View className="flex-row items-center gap-4 rounded-card border border-ink/10 bg-bg-card p-4">
-        {/* Default avatar with gradient background */}
         <View className="flex-shrink-0">
           <View
             className="h-20 w-20 items-center justify-center rounded-full border-4"
@@ -63,10 +62,8 @@ export function AvatarSelector({
           </View>
         </View>
 
-        {/* Divider */}
         <View className="h-12 w-px flex-shrink-0 bg-ink/10" />
 
-        {/* Avatar options */}
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -94,7 +91,6 @@ export function AvatarSelector({
         </ScrollView>
       </View>
 
-      {/* Color Selection */}
       {showColorPicker ? (
         <View className="flex-col gap-2">
           <Text className="ml-1 text-sm font-medium text-text-secondary">

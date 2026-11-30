@@ -2,8 +2,6 @@ import type { SchemaMigrations } from '@nozbe/watermelondb/Schema/migrations';
 
 import { pendingMigrationsCanTouchExistingData } from '../migrationSafety';
 
-// Build a minimal SchemaMigrations-shaped object; the policy only reads
-// `sortedMigrations[].toVersion` and `sortedMigrations[].steps[].type`.
 const mig = (toVersion: number, ...stepTypes: string[]) => ({
   toVersion,
   steps: stepTypes.map((type) => ({ type })),
@@ -39,11 +37,7 @@ describe('pendingMigrationsCanTouchExistingData', () => {
   });
 
   it('only considers migrations inside the pending (fromVersion, toVersion] range', () => {
-    const migrations = schema(
-      mig(20, 'sql'), // already applied — must be ignored
-      mig(23, 'create_table'), // the only pending one
-      mig(24, 'sql') // future — must be ignored
-    );
+    const migrations = schema(mig(20, 'sql'), mig(23, 'create_table'), mig(24, 'sql'));
     expect(pendingMigrationsCanTouchExistingData(migrations, 22, 23)).toBe(false);
   });
 
@@ -51,7 +45,7 @@ describe('pendingMigrationsCanTouchExistingData', () => {
     const migrations = schema(
       mig(19, 'add_columns'),
       mig(20, 'create_table'),
-      mig(21, 'sql'), // destructive, mid-range
+      mig(21, 'sql'),
       mig(22, 'add_columns'),
       mig(23, 'create_table')
     );

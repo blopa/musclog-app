@@ -25,7 +25,6 @@ type StepperInlineInputProps = {
   subtitle?: string;
   iconSize?: 'sm' | 'md';
   step?: number;
-  /** 0 = integer only; 1+ = locale decimal separator. Default 1. */
   maxFractionDigits?: number;
 };
 
@@ -164,7 +163,6 @@ export function StepperInlineInput({
 
   return (
     <View className="flex-row flex-wrap items-center justify-between gap-x-2 gap-y-3 overflow-hidden rounded-control border border-border-accent bg-bg-card p-5">
-      {/* Wraps the stepper below the label once large text leaves the label no room beside it. */}
       <View className="min-w-0 shrink grow basis-[96px] flex-row items-center gap-3">
         {Icon ? (
           <View

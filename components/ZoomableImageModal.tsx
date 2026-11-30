@@ -34,12 +34,6 @@ type ZoomableImageModalProps = {
 
 const SPRING = { damping: 20, stiffness: 220 } as const;
 
-/**
- * A full-screen photo viewer: pinch to zoom (1×–5×), drag to pan, double-tap to jump between fitted
- * and 2.5×, swipe down while fitted to close. The geometry is `zoomableImageMath.ts`; this file is
- * only gestures and layout. Sharing goes through the system share sheet (`shareImage`), which is
- * also how a photo gets saved to the device — see that file for why it is not a media-library write.
- */
 export function ZoomableImageModal({ visible, onClose, uri }: ZoomableImageModalProps) {
   const { t } = useTranslation();
   const { showSnackbar } = useSnackbar();
@@ -140,7 +134,6 @@ export function ZoomableImageModal({ visible, onClose, uri }: ZoomableImageModal
     .onUpdate((event) => {
       const viewport = { width: viewportW.value, height: viewportH.value };
       if (isAtRest(scale.value)) {
-        // Fitted: a downward drag is the start of "swipe to close", sideways drags do nothing.
         ty.set(Math.max(0, event.translationY));
         dismissProgress.set(Math.min(1, ty.value / 400));
         return;
@@ -238,7 +231,6 @@ export function ZoomableImageModal({ visible, onClose, uri }: ZoomableImageModal
   );
 }
 
-// The viewer is black-on-white-controls whatever the theme: a photo is judged against black.
 const styles = StyleSheet.create({
   root: { flex: 1 },
   backdrop: { backgroundColor: '#000' },

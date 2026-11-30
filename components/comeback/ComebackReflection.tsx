@@ -14,7 +14,6 @@ import type {
 import { COMEBACK_FEELS } from '@/utils/comeback/comebackState';
 import { handleError } from '@/utils/handleError';
 
-/** What week 12 offers for what comes next, and the nutrition goal each one means. */
 export const NEXT_PHASE_CHOICES: {
   id: string;
   labelKey: ComebackKey;
@@ -25,10 +24,6 @@ export const NEXT_PHASE_CHOICES: {
   { id: 'performance', labelKey: 'comeback.reflection.performance', goal: 'rebuild' },
 ];
 
-/**
- * The reflections after the ramp (weeks 8 and 12): "how did this week feel?" and, at 12, what the
- * next phase is. Weeks 2 and 4 are answered in the Weekly Review, where they clear its badge.
- */
 export function ComebackReflection({
   week,
   answers,
@@ -58,7 +53,6 @@ export function ComebackReflection({
     run(async () => {
       const next = { ...answers, nutritionGoal: goal };
       await ComebackService.updateAnswers({ answers: { nutritionGoal: goal } });
-      // Keep losing needs nothing new; the other two return the targets to maintenance.
       if (goal !== 'loseSlowly') {
         await ComebackNutritionService.apply(next, { applyDeficit: false });
       }

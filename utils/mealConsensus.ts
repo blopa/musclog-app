@@ -1,16 +1,3 @@
-// Combines several independent estimates of one meal into one (Tokenmaxxing).
-// Pure and relative-import-only. Two keep rules, then one median:
-// - Ungrouped: a vote. An ingredient is kept only when strictly more than half of the samples
-//   found it (a reading that saw something the others did not is more often wrong than right).
-// - Grouped (`groups[i]` is the independent first look sample i came from, and at least two looks
-//   remain after the layout filter): an ingredient is kept when AT LEAST half of the answered
-//   samples found it, whichever look they came from (with four samples, two). Requiring every look
-//   to agree let one look that missed the cooking oil or the dressing delete it from the meal, so
-//   a food that one look's two samples both saw is enough; a single sample of four still is not.
-//   With fewer than two groups left it falls back to the plain vote.
-// Every number is the median of what the readings said, per gram, so one wild figure never moves
-// the result.
-
 import { median } from 'simple-statistics';
 
 import type { TrackedMeal, TrackMealIngredient, TrackMealResponse } from './coachAI';
@@ -18,7 +5,6 @@ import { normalizeFoodName } from './foodName';
 import type { MealObservation } from './mealObservation';
 import { ingredientMacroProblems } from './mealPlausibility';
 
-/** Rounded to one decimal, the precision every merged figure is shown with. */
 const round1 = (value: number): number => Math.round(value * 10) / 10;
 
 const MACRO_KEYS = ['kcal', 'protein', 'carbs', 'fat', 'fiber'] as const;
@@ -39,12 +25,6 @@ function mostCommon(counts: number[]): number {
   return best;
 }
 
-/**
- * The occurrence whose per-gram figures are nearest the per-gram medians, scaled to `grams`. Used
- * when the field-wise medians contradict each other. Energy is linear in the macros, but a median
- * taken field by field over three or more samples is not, so the merged figures can break the
- * kcal/macro relation even though every sample kept it.
- */
 function nearestOccurrence(
   occurrences: TrackMealIngredient[],
   medians: Record<(typeof MACRO_KEYS)[number], number>,
@@ -112,7 +92,6 @@ function mergeIngredient(occurrences: TrackMealIngredient[]): TrackMealIngredien
   if (ingredientMacroProblems(fromMedians).length === 0) {
     Object.assign(merged, fromMedians);
   } else {
-    // The contradiction is in the medians, so the answer is one real reading, not a blend of them.
     const nearest = nearestOccurrence(occurrences, medians, grams);
     for (const key of MACRO_KEYS) {
       if (key === 'fiber' && noFiber) {
@@ -138,11 +117,6 @@ function mergeIngredient(occurrences: TrackMealIngredient[]): TrackMealIngredien
   return merged;
 }
 
-/**
- * Which keep rule applies to a layout's samples, given the first look each one came from. With at
- * least two independent looks an ingredient is kept when at least half of the samples found it;
- * otherwise it must be strictly more than half. No looks (undefined) means the plain vote.
- */
 export function keepsAtHalf(agreeingLooks: readonly number[] | undefined): boolean {
   return agreeingLooks ? new Set(agreeingLooks).size >= 2 : false;
 }
@@ -171,7 +145,6 @@ function mergeMeals(meals: TrackedMeal[], keepAtHalf: boolean): TrackedMeal {
     }
   }
 
-  // One entry per sample that found the ingredient (a sample names it once, see `seenInMeal`).
   const kept = (key: string): boolean => {
     const found = byName.get(key)!.length;
 
@@ -186,7 +159,6 @@ function mergeMeals(meals: TrackedMeal[], keepAtHalf: boolean): TrackedMeal {
 
 const normalizedMealName = (meal: TrackedMeal): string => normalizeFoodName(meal.mealName ?? '');
 
-/** Return source indexes in reference order only when every meal has a unique identity. */
 function alignMeals(reference: TrackedMeal[], candidate: TrackedMeal[]): number[] | undefined {
   if (reference.length === 1 && candidate.length === 1) {
     return [0];
@@ -218,12 +190,6 @@ function alignMeals(reference: TrackedMeal[], candidate: TrackedMeal[]): number[
   return used.size === candidate.length ? indexes : undefined;
 }
 
-/**
- * One meal estimate from several. With one sample it is returned as it is. The layout (how many
- * meals) is the most common one among the samples, the first sample's on a tie, and only samples
- * with that layout are merged, meal by meal. `lookOfSample[i]` is the first look `samples[i]` came
- * from; see `keepsAtHalf` for how the looks change the keep rule.
- */
 export function consensusMeals(
   samples: TrackMealResponse[],
   lookOfSample?: number[]
@@ -265,11 +231,6 @@ export function consensusMeals(
   };
 }
 
-/**
- * How far apart two estimates of one meal's total energy may be and still count as the same answer,
- * as a share of the larger one. A product choice, not a measurement: it is loose enough that two
- * honest readings of one plate agree, and tight enough that a missed oil or a doubled portion does not.
- */
 export const MEAL_AGREEMENT_KCAL_TOLERANCE = 0.15;
 
 const mealKcal = (meal: TrackedMeal): number =>
@@ -280,11 +241,6 @@ const ingredientKeys = (meal: TrackedMeal): Set<string> =>
     (meal.ingredients ?? []).map((ingredient) => normalizeFoodName(ingredient.name)).filter(Boolean)
   );
 
-/**
- * Whether two estimates read the same meal: the same number of meals, in each the same set of
- * ingredients (by normalized name; grams and order do not matter) and a total energy within
- * `tolerance` of the larger one. Two meals of zero energy agree.
- */
 export function mealsAgree(
   a: TrackMealResponse,
   b: TrackMealResponse,
@@ -317,17 +273,10 @@ export function mealsAgree(
   });
 }
 
-/** Whether a first look says it could not tell something (`MealObservation.uncertain`). */
 export function observationIsUncertain(observation: Pick<MealObservation, 'uncertain'>): boolean {
   return observation.uncertain.length > 0;
 }
 
-/**
- * Whether the first stage of a Tokenmaxxing meal estimate (one look and the samples that read it)
- * is stable enough to stop there. It needs at least two answered samples that all agree with the
- * first (`mealsAgree`), a look that lists nothing uncertain, and no sample that needed the
- * plausibility recheck. A single answered sample proves nothing, so it never settles.
- */
 export function mealStageIsSettled({
   samples,
   look,
@@ -335,7 +284,6 @@ export function mealStageIsSettled({
 }: {
   samples: TrackMealResponse[];
   look: Pick<MealObservation, 'uncertain'>;
-  /** One flag per answered sample: it needed the plausibility recheck. */
   rechecked: boolean[];
 }): boolean {
   return (

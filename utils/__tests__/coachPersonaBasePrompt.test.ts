@@ -32,7 +32,6 @@ describe('getBaseSystemPrompt', () => {
 
     expect(prompt).not.toContain('Loggy');
     expect(prompt).not.toContain('Persona:');
-    // The reply fields belong to the chat only: structured prompts share this base.
     expect(prompt).not.toContain('remember_me');
     expect(prompt).not.toContain('msg4User');
   });
@@ -52,7 +51,6 @@ describe('getBaseSystemPrompt', () => {
     const voiced = await getBaseSystemPrompt('en-US', 'general', 'gemini', persona);
 
     expect(plain).toContain('1. TONE: Warm, direct and human, like a coach who knows them');
-    // With a persona the voice is the persona's, so the core's tone line points at it instead.
     expect(voiced).toContain('1. TONE: Clear, practical');
     expect(voiced).toContain('The persona section below sets the exact voice');
   });

@@ -28,7 +28,6 @@ describe('coachMemories', () => {
     });
 
     it('reports supersedes when word overlap reaches the Jaccard threshold', () => {
-      // words: {has, bad, left, knee} vs {has, bad, right, knee}: 3 / 5 = 0.6
       expect(classifyMemory('has bad right knee', ['has bad left knee'])).toEqual({
         kind: 'supersedes',
         index: 0,
@@ -36,7 +35,6 @@ describe('coachMemories', () => {
     });
 
     it('treats overlap below the threshold as new', () => {
-      // words: {likes, morning, runs, daily} vs {likes, evening, runs, weekly}: 2 / 6
       expect(classifyMemory('likes morning runs daily', ['likes evening runs weekly'])).toEqual({
         kind: 'new',
       });

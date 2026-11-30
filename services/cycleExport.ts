@@ -72,7 +72,6 @@ function monthsAgo(nowMs: number, months: number): number {
   return localDayStartFromUtcMs(d.getTime());
 }
 
-/** Resolves every sentence and number of the appointment summary in the person's language. */
 export function buildSummaryCopy(
   t: TFunction,
   locale: string,
@@ -196,7 +195,6 @@ export function buildSummaryCopy(
   };
 }
 
-/** Builds the summary for the chosen range and opens it for printing or sharing as a PDF. */
 export async function shareAppointmentSummary(args: {
   t: TFunction;
   locale: string;

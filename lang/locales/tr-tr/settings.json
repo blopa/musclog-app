@@ -487,11 +487,11 @@
       "centerButton": {
         "label": "Orta düğme",
         "popupTitle": "Orta düğme",
-        "popupSubtitle": "Çubuğun ortasındaki büyük düğmenin ne yapacağını seç.",
+        "popupSubtitle": "Çubuğun ortasındaki büyük düğmenin ne yapacağını seç. Basılı tutup yana kaydırarak da değiştirebilirsin.",
         "options": {
           "camera": {
             "label": "Kamera",
-            "description": "Barkodlar, etiketler ve öğün fotoğrafları için akıllı kamerayı açar."
+            "description": "Barkodlar, etiketler ve öğün fotoğrafları için akıllı kamerayı açar. Basılı tut ve konuşmak için yukarı kaydır."
           },
           "voice": {
             "label": "Sesten metne",

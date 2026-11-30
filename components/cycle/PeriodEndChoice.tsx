@@ -12,18 +12,11 @@ type PeriodEndChoiceProps = {
   value: EndChoice;
   onChange: (choice: EndChoice) => void;
   usualDuration: number;
-  /** Used as the shown date until an end date is picked. */
   startDate: number;
-  /** "Still going" only makes sense for the most recent period. */
   allowOpen: boolean;
-  /** The parent owns the one date picker (a modal may not contain sibling modals). */
   onPickDate: () => void;
 };
 
-/**
- * How a period ended, as an explicit choice. "Usual length" is offered but labelled as an
- * estimate and stored as one, so a guessed end is never mistaken for a recorded one.
- */
 export function PeriodEndChoice({
   value,
   onChange,

@@ -75,7 +75,6 @@ export default function ButtonTestScreen() {
     <SafeAreaView className="flex-1 bg-bg-primary" edges={['top']}>
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
         <View className="px-6 py-6">
-          {/* Header */}
           <View className="mb-8">
             <Text className="mb-2 text-3xl font-bold text-text-primary">Button Component</Text>
             <Text className="text-base text-text-secondary">
@@ -83,7 +82,6 @@ export default function ButtonTestScreen() {
             </Text>
           </View>
 
-          {/* Interactive Example */}
           <Section title="Interactive Example">
             <View className="mb-4">
               <Text className="mb-2 text-xs font-semibold text-text-secondary">
@@ -99,14 +97,12 @@ export default function ButtonTestScreen() {
             </View>
           </Section>
 
-          {/* All Variants - Medium Size */}
           <Section title="All Variants (Medium Size)">
             {VARIANTS.map((variant) => (
               <ButtonExample key={variant} variant={variant} size="md" />
             ))}
           </Section>
 
-          {/* All Variants with Icons */}
           <Section title="All Variants with Icons">
             {VARIANTS.map((variant) => (
               <ButtonExample
@@ -118,21 +114,18 @@ export default function ButtonTestScreen() {
             ))}
           </Section>
 
-          {/* All Sizes - Accent Variant */}
           <Section title="All Sizes (Accent Variant)">
             {SIZES.map((size) => (
               <ButtonExample key={size} variant="accent" size={size} label={`Size: ${size}`} />
             ))}
           </Section>
 
-          {/* Disabled States */}
           <Section title="Disabled States">
             {VARIANTS.map((variant) => (
               <ButtonExample key={`${variant}-disabled`} variant={variant} size="md" disabled />
             ))}
           </Section>
 
-          {/* Width Variants */}
           <Section title="Width Variants">
             <View className="mb-4">
               <Text className="mb-2 text-xs font-semibold text-text-secondary">Full Width</Text>
@@ -158,7 +151,6 @@ export default function ButtonTestScreen() {
             </View>
           </Section>
 
-          {/* Common Use Cases */}
           <Section title="Common Use Cases">
             <View className="mb-4">
               <Text className="mb-2 text-xs font-semibold text-text-secondary">Primary Action</Text>
@@ -182,7 +174,6 @@ export default function ButtonTestScreen() {
             </View>
           </Section>
 
-          {/* Button Groups */}
           <Section title="Button Groups">
             <View className="mb-4">
               <Text className="mb-2 text-xs font-semibold text-text-secondary">
@@ -202,7 +193,6 @@ export default function ButtonTestScreen() {
             </View>
           </Section>
 
-          {/* Bottom spacing */}
           <View className="h-8" />
         </View>
       </ScrollView>

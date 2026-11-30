@@ -79,7 +79,6 @@ describe('ComebackProgressService.summarize', () => {
 
     expect(progress.workouts).toBe(5);
     expect(progress.foodDays).toBe(2);
-    // A minimum day logged before day 1 belongs to an earlier attempt.
     expect(progress.minimumDays).toBe(2);
   });
 
@@ -116,7 +115,6 @@ describe('ComebackProgressService.summarize', () => {
 });
 
 describe('ComebackProgressService.activeDaysThisWeek', () => {
-  // Wednesday 14 Oct 2026, midday.
   const wednesday = new Date(2026, 9, 14, 12).getTime();
 
   it('counts the distinct days of this week the person trained, ate or did their minimum', async () => {

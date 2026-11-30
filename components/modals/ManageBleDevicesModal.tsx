@@ -28,7 +28,6 @@ export function ManageBleDevicesModal({ visible, onClose }: ManageBleDevicesModa
   const { t } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
-  // Mounted with Settings; the sensor module stays asleep until this modal is open.
   const wit = useWitMotion({ enabled: visible });
   const { bleGenerateChartPayload, handleBleGenerateChartPayloadChange, flushAllPendingChanges } =
     useDebouncedSettings(500);
@@ -159,7 +158,6 @@ export function ManageBleDevicesModal({ visible, onClose }: ManageBleDevicesModa
   return (
     <FullScreenModal visible={visible} onClose={onClose} title={t('settings.bleDevices.title')}>
       <View className="gap-6 p-4">
-        {/* ── Saved sensors ───────────────────────────── */}
         <View>
           <Text className="mb-3 text-xs font-semibold text-text-tertiary">
             {t('settings.bleDevices.savedSensors')}
@@ -315,7 +313,6 @@ export function ManageBleDevicesModal({ visible, onClose }: ManageBleDevicesModa
           )}
         </View>
 
-        {/* ── Recording settings ──────────────────────── */}
         <View>
           <Text className="mb-3 text-xs font-semibold text-text-tertiary">
             {t('settings.bleDevices.recordingSettings')}
@@ -333,7 +330,6 @@ export function ManageBleDevicesModal({ visible, onClose }: ManageBleDevicesModa
           />
         </View>
 
-        {/* ── Discover new sensors ────────────────────── */}
         <View>
           <Text className="mb-3 text-xs font-semibold text-text-tertiary">
             {t('settings.bleDevices.foundSensors')}

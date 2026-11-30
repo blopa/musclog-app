@@ -13,22 +13,7 @@ import { writeSetEffort } from '@/utils/setEffort';
 import { parseSetPrescription, serializeSetPrescription } from '@/utils/setPrescription';
 import { isPlannedWorkoutSet, isWarmupSet, WARMUP_SET_TYPE } from '@/utils/workoutSetCompletion';
 
-/**
- * Edits to ONE exercise block of a running or finished session — what it is (a swap), what was
- * said about it (a note) and how it is warmed up for. Each is a single writer; none touches the
- * template the session came from unless the call says so.
- */
 export class WorkoutLogExerciseService {
-  /**
-   * Swap the exercise of one block in a session. Only the LOG changes — the template or plan the
-   * session came from is never touched, which is what makes "just today" safe.
-   *
-   * The block remembers what it replaced and why (`replaced_exercise_id`, `substitution_reason`).
-   * When a block is swapped twice, `replaced_exercise_id` keeps the ORIGINAL exercise, since that
-   * is what the plan called for. Sets already performed or skipped keep their original block and movement identity.
-   * A swap after logging splits off a new block for pending sets, in the same batch. Sets still planned get `plannedWeightKg` instead of the old exercise's load: a planned
-   * 80 kg bench is not an 80 kg dumbbell fly.
-   */
   static async replaceLogExercise(
     logExerciseId: string,
     newExerciseId: string,
@@ -146,15 +131,6 @@ export class WorkoutLogExerciseService {
     });
   }
 
-  /**
-   * Saves the note on an exercise of a running or finished session. With `alsoSaveToTemplate` the
-   * template exercise this block was copied from takes the same note, so the next time the workout
-   * is started it is already there. Both writes are one batch: a note that reaches the log but not
-   * the template (or the reverse) would leave the two disagreeing about what was said.
-   *
-   * Reports whether the template was updated — it is not when the block was added mid-session, the
-   * workout has no template, or the template exercise has since been deleted.
-   */
   static async saveLogExerciseNote(
     logExerciseId: string,
     note: string | null,
@@ -195,15 +171,6 @@ export class WorkoutLogExerciseService {
     });
   }
 
-  /**
-   * Inserts planned warm-up sets in front of an exercise's first working set.
-   *
-   * `set_order` is one ordering key for the WHOLE workout, so making room means shifting every set
-   * from the anchor onwards, not just this exercise's — all in one batch, so the session can never
-   * be observed with two sets sharing an order. Returns how many sets were added; 0 when there is
-   * nothing to warm up for (no planned working set left) or the exercise already has warm-ups, so a
-   * second tap cannot stack another ramp on the first.
-   */
   static async addWarmupSets(
     logExerciseId: string,
     warmups: readonly { weightKg: number; reps: number }[],
@@ -252,7 +219,6 @@ export class WorkoutLogExerciseService {
       const anchorRestTimeAfter = anchor.restTimeAfter;
       const collection = database.get<WorkoutLogSet>('workout_log_sets');
       const operations: Model[] = [
-        // Make room: everything at or after the anchor moves down by the number of warm-ups.
         ...allSets
           .filter((set) => set.setOrder >= anchorOrder)
           .map((set) =>
@@ -286,10 +252,6 @@ export class WorkoutLogExerciseService {
     });
   }
 
-  /**
-   * Removes the warm-ups of an exercise that have not been done yet. A performed warm-up is
-   * history and stays; remaining gaps in `set_order` are harmless because it is only ever compared.
-   */
   static async removePlannedWarmupSets(logExerciseId: string): Promise<number> {
     return await database.write(async () => {
       const sets = await database

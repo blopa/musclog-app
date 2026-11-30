@@ -104,7 +104,6 @@ describe('applyOnboardingAnswers', () => {
       { ...opts(draft.draftId), skipMusclogApi: true }
     );
 
-    // The state is persisted before the first write, and the draft still exists until the end.
     expect(order).toEqual(['persist:applying', 'step:draft']);
     expect(result).toEqual({ nextRoute: '/app/onboarding/personalized-cycle' });
     expect(mockPersist).toHaveBeenCalledWith(
@@ -147,7 +146,6 @@ describe('applyOnboardingAnswers', () => {
 
     const first = applyOnboardingAnswers(answers, opts(draft.draftId));
     const second = applyOnboardingAnswers(answers, opts(draft.draftId));
-    // Let the first run reach the (held) profile write before letting it finish.
     while (mockPersist.mock.calls.length === 0) {
       await new Promise((resolve) => setImmediate(resolve));
     }

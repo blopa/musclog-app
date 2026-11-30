@@ -47,18 +47,12 @@ import MatrixUtil from '@zxing/library/cjs/core/qrcode/encoder/MatrixUtil';
 
 import { alphanumericBits } from './presets';
 
-/**
- * Any mask 0–7 is valid — the decoder reads which one from the symbol's format information — so
- * this is a free choice. 4 matches decimen, which keeps our codes visually comparable to its
- * reference implementation when debugging side by side.
- */
 export const QR_MASK_PATTERN = 4;
 
 export type QrEcLevel = 'L' | 'M' | 'Q' | 'H';
 
 export interface QrMatrix {
   moduleCount: number;
-  /** Row-major, 1 = dark, 0 = light. Length is moduleCount². */
   modules: Uint8Array;
 }
 
@@ -81,25 +75,16 @@ function characterCountBits(version: number): number {
   return version <= 26 ? 11 : 13;
 }
 
-/** Maximum ALPHANUMERIC characters a version/ECC combination can carry. */
 export function alphanumericCapacity(version: number, ecLevel: QrEcLevel = 'L'): number {
   const ver = Version.getVersionForNumber(version);
   const ecBlocks = ver.getECBlocksForLevel(EC_LEVELS[ecLevel]);
   const dataBits = (ver.getTotalCodewords() - ecBlocks.getTotalECCodewords()) * 8;
   const available = dataBits - 4 - characterCountBits(version);
 
-  // Pairs cost 11 bits; 6 spare bits still fit one more character.
   const chars = Math.floor(available / 11) * 2;
   return available % 11 >= 6 ? chars + 1 : chars;
 }
 
-/**
- * Encode `content` as an ALPHANUMERIC QR symbol at exactly `version`, masked with `maskPattern`.
- *
- * Throws if `content` contains a character outside QR's alphanumeric set, or does not fit the
- * requested version. Callers pass base44 output, whose alphabet is chosen precisely so neither
- * can happen (see ./base44.ts and ./presets.ts).
- */
 export function encodeQrAlphanumericFixed(
   content: string,
   version: number,
@@ -109,7 +94,6 @@ export function encodeQrAlphanumericFixed(
   const ecl = EC_LEVELS[ecLevel];
   const ver = Version.getVersionForNumber(version);
 
-  // Mirrors Encoder.encode()'s body: mode marker, then length, then the data segment.
   const dataBits = new BitArray();
   Encoder.appendAlphanumericBytes(content, dataBits);
 
@@ -148,7 +132,6 @@ export function encodeQrAlphanumericFixed(
   return { moduleCount, modules };
 }
 
-/** Whether a base44 string of this length fits the version, without building the symbol. */
 export function fitsAlphanumericVersion(
   chars: number,
   version: number,

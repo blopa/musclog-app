@@ -1,8 +1,3 @@
-/**
- * The downloaded-model engine behind the `on-device` provider, with the same call shapes as the
- * Apple engine (`utils/onDeviceAi*.ts`) so `coachAI` picks one by `config.engine` and nothing else
- * differs. The runtime is required inline: importing this file never loads llama.rn.
- */
 import type {
   LocalChatMessage,
   LocalGenerateParams,
@@ -58,10 +53,6 @@ export async function streamLocalMessage(
   return result.text;
 }
 
-/**
- * A reply constrained to `schema` by grammar, returned as the raw text. The caller parses and
- * validates it (`requestStructured`); this never trusts the engine to have honoured the schema.
- */
 export async function sendLocalStructuredRaw(
   messages: LocalMessage[],
   systemPrompt: string | undefined,
@@ -81,10 +72,6 @@ export async function sendLocalStructuredRaw(
   return result.text;
 }
 
-/**
- * One request in the model's own tool-call format: the reply is either calls (parsed by the engine)
- * or plain text when no tool applies. Greedy (temperature 0), like a structured request.
- */
 export async function sendLocalToolCall(
   messages: LocalChatMessage[],
   tools: LocalToolDefinition[],

@@ -18,11 +18,6 @@ interface FactCopy {
   musclog: string;
 }
 
-/**
- * One /alternatives/<app> page: dated, sourced facts about the other app beside what Musclog does,
- * an honest "which one fits you", and how to bring a workout history over. The facts' sources are
- * in `competitors.ts` (one link per row); the wording is in `websiteAlternativesPages`.
- */
 export function CompetitorPage({ id }: { id: CompetitorId }) {
   const { i18n, t } = useTranslation(undefined, { keyPrefix: 'websiteAlternativesPages' });
   const { t: layoutT } = useTranslation(undefined, { keyPrefix: 'websiteTools.layout' });

@@ -66,7 +66,6 @@ describe('onboarding training flow wiring', () => {
     expect(results).toMatch(
       /current=\{PERSONALIZED_STEP\.results\}\s+total=\{PERSONALIZED_SETUP_STEPS\}/
     );
-    // The first workout is the step after the results.
     expect(PERSONALIZED_STEP.results).toBe(PERSONALIZED_STEP.firstWorkout - 1);
     expect(results).toContain("isPersonalizedSetup ? 'personalized' : 'quick'");
     const firstWorkout = read('app/app/onboarding/first-workout.tsx');
@@ -81,12 +80,9 @@ describe('onboarding training flow wiring', () => {
   it('applies the training answers, then ends on the first workout', () => {
     const results = read('app/app/onboarding/nutrition-goals-results.tsx');
     expect(results).toContain('applyTrainingSetup(training)');
-    // Where it ends is decided once, in onboardingRoutes, which is also what a profile update
-    // reads to skip all of this.
     expect(results).toContain('resolveResultsCompletion');
     const routes = read('utils/onboardingRoutes.ts');
     expect(routes).toContain('/app/onboarding/first-workout?mode=');
-    // Nutrition-only users keep a Health prompt rather than losing it.
     expect(routes).toContain('/app/onboarding/health-connect?nextRoute=/app');
   });
 

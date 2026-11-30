@@ -37,8 +37,6 @@ describe('applyPersonaWelcome', () => {
   });
 
   it('greets as a custom persona that was JUST saved, because it reads the stored value', async () => {
-    // The screen that triggers this holds an older render in which the custom persona was empty;
-    // nothing from that render reaches the greeting, so it cannot fall back to Loggy.
     SettingsService.get = settingsGetMock({
       coachPersona: 'custom',
       coachCustomPersona: { name: 'Coach Atlas', voice: 'Calm.', avatar: '' },

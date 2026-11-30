@@ -14,10 +14,6 @@ export type MealSectionsCallbacks = {
   onMealGroupMenuPress: (group: MealGroup) => void;
 };
 
-/**
- * Long-press selection. While it runs, a tap on a card toggles it instead of opening it, and
- * the per-card and per-section menus give way: the selection's own actions apply instead.
- */
 export type MealSectionsSelection = {
   isSelecting: boolean;
   selectedKeys: ReadonlySet<DiarySelectionKey>;
@@ -25,13 +21,11 @@ export type MealSectionsSelection = {
   onToggle: (key: DiarySelectionKey) => void;
 };
 
-/** What every diary layout needs to draw a card, whichever way it groups them. */
 export type DiaryCardsProps = {
   mealGroupImageUrls: Record<string, string>;
   intuitiveMode?: boolean;
   callbacks: MealSectionsCallbacks;
   selection: MealSectionsSelection;
-  /** Dense layout: smaller cards. */
   compact: boolean;
 };
 

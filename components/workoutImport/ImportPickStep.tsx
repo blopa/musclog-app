@@ -17,14 +17,12 @@ type ImportPickStepProps = {
 
 const HERO_POSE_HEIGHT = 156;
 
-/** Where to find each app's export: one row per app, whole keys only. */
 const EXPORT_HINTS = [
   { app: 'Strong', hintKey: 'workoutImport.pick.strongHint' },
   { app: 'Hevy', hintKey: 'workoutImport.pick.hevyHint' },
   { app: 'FitNotes', hintKey: 'workoutImport.pick.fitnotesHint' },
 ] as const;
 
-/** The file and paste actions live in the modal footer, pinned where the thumb is. */
 export function ImportPickStep({ batches, onUndo }: ImportPickStepProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
@@ -72,7 +70,6 @@ export function ImportPickStep({ batches, onUndo }: ImportPickStepProps) {
               accessibilityLabel={t('workoutImport.pick.undoLabel', {
                 source: IMPORT_SOURCE_NAMES[batch.source as WorkoutImportSource] ?? batch.source,
               })}
-              // The row is the button, so this is a label, not a second control nested in it.
               trailing={
                 <Text className="text-sm font-semibold text-status-error">
                   {t('workoutImport.pick.undo')}

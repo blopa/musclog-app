@@ -43,14 +43,12 @@ import {
 export class NotificationService {
   private static isConfigured = false;
 
-  /** True while a screen that shows the rest countdown (and fires its haptics) is mounted. */
   private static restCueVisible = false;
 
   static setRestCueVisible(visible: boolean) {
     this.restCueVisible = visible;
   }
 
-  /** Action buttons. Labels are read at registration; a language change applies on the next launch. */
   private static async registerCategories() {
     await Notifications.setNotificationCategoryAsync(NOTIFICATION_CATEGORIES.restTimer, [
       {
@@ -71,8 +69,6 @@ export class NotificationService {
         options: { opensAppToForeground: false },
       },
     ]);
-    // Neutral labels on purpose: the pill reminder's wording can be set to say nothing about pills,
-    // and a button reading "Taken" would give it away on a lock screen that shows actions.
     await Notifications.setNotificationCategoryAsync(NOTIFICATION_CATEGORIES.cycleReminder, [
       {
         identifier: NOTIFICATION_ACTIONS.cycleSnooze,
@@ -108,8 +104,6 @@ export class NotificationService {
       handleNotification: async (notification) => {
         const id = notification.request.identifier;
         const isWorkoutUpdate = id === 'active-workout-notification';
-        // The rest screen already buzzes in the hand; a banner and a chime on top of a countdown the
-        // user is looking at adds noise, not information. Only the backgrounded app gets the push.
         const isRestAlertOverVisibleTimer =
           this.restCueVisible &&
           AppState.currentState === 'active' &&
@@ -139,8 +133,6 @@ export class NotificationService {
         lightColor: darkTheme.colors.status.error,
       });
 
-      // Cycle reminders get their own channel so they can be silenced on their own in the OS
-      // settings, and so a secure lock screen hides their text whatever wording was chosen.
       await Notifications.setNotificationChannelAsync(NOTIFICATION_CHANNELS.cycle, {
         name: i18n.t('notifications.channels.cycle'),
         importance: AndroidImportance.DEFAULT,
@@ -149,12 +141,10 @@ export class NotificationService {
 
       await Notifications.setNotificationChannelAsync(NOTIFICATION_CHANNELS.activeWorkout, {
         name: i18n.t('notifications.channels.activeWorkout'),
-        importance: AndroidImportance.LOW, // Low importance for persistent notification to avoid annoying sound/popup on every update
+        importance: AndroidImportance.LOW,
         lockscreenVisibility: AndroidNotificationVisibility.PUBLIC,
       });
 
-      // The rest alert is part of the workout, not engagement: it keeps the loudest importance, and
-      // living on its own channel lets someone keep it loud while quieting every reminder.
       await Notifications.setNotificationChannelAsync(NOTIFICATION_CHANNELS.restTimer, {
         name: i18n.t('notifications.channels.restTimer'),
         importance: AndroidImportance.MAX,
@@ -162,8 +152,6 @@ export class NotificationService {
         lockscreenVisibility: AndroidNotificationVisibility.PRIVATE,
       });
 
-      // Same urgency as the rest alert, minus the chime: for the lifter who turned the sound off
-      // and for the "get ready" heads-up, which must buzz without ringing.
       await Notifications.setNotificationChannelAsync(NOTIFICATION_CHANNELS.restTimerQuiet, {
         name: i18n.t('notifications.channels.restTimerQuiet'),
         importance: AndroidImportance.HIGH,
@@ -250,7 +238,6 @@ export class NotificationService {
     await Notifications.cancelScheduledNotificationAsync(notificationId);
   }
 
-  // Active Workout Notification (Persistent)
   static async updateActiveWorkoutNotification(
     workoutName: string,
     totalTime: string,
@@ -267,7 +254,6 @@ export class NotificationService {
       return;
     }
 
-    // Both lines show on a locked screen, so the person can trade detail for privacy.
     const { lockScreenDetail } = await loadNotificationPreferences();
     const isMinimal = lockScreenDetail === 'minimal';
     const title = isMinimal
@@ -278,7 +264,6 @@ export class NotificationService {
         ? i18n.t('notifications.types.activeWorkout.body', { totalTime, currentExercise })
         : i18n.t('notifications.types.activeWorkout.bodyNoExercise', { totalTime });
 
-    // On Android, we use a fixed ID for the active workout notification to update it
     const NOTIFICATION_ID = 'active-workout-notification';
 
     await Notifications.scheduleNotificationAsync({
@@ -287,18 +272,18 @@ export class NotificationService {
         title,
         body,
         data: { type: 'active-workout', workoutLogId },
-        sticky: true, // Prevents swipe dismissal on Android - must be at top level of content
+        sticky: true,
         ...Platform.select({
           android: {
             channelId: 'workout-active',
-            autoDismiss: false, // Prevents dismissal on click
+            autoDismiss: false,
           },
           ios: {
-            interruptionLevel: 'timeSensitive', // Makes notification more prominent and persistent on iOS
+            interruptionLevel: 'timeSensitive',
           },
         }),
       } as Notifications.NotificationContentInput,
-      trigger: null, // show immediately
+      trigger: null,
     });
   }
 
@@ -310,7 +295,6 @@ export class NotificationService {
     await Notifications.dismissNotificationAsync('active-workout-notification');
   }
 
-  // Test methods - bypass settings checks for development/testing
   static async testNotification(
     title: string,
     body: string,
@@ -322,10 +306,8 @@ export class NotificationService {
       return null;
     }
 
-    // Ensure configured (configure() is idempotent)
     await this.configure();
 
-    // Request permissions if not granted
     const hasPermission = await this.requestPermissions();
     if (!hasPermission) {
       console.warn('[NotificationService] Permissions not granted for test notification');
@@ -343,7 +325,7 @@ export class NotificationService {
           },
         }),
       },
-      trigger: null, // Show immediately
+      trigger: null,
     });
   }
 
@@ -357,10 +339,8 @@ export class NotificationService {
       return;
     }
 
-    // Ensure configured (configure() is idempotent)
     await this.configure();
 
-    // Request permissions if not granted
     const hasPermission = await this.requestPermissions();
     if (!hasPermission) {
       console.warn('[NotificationService] Permissions not granted for test notification');
@@ -379,22 +359,21 @@ export class NotificationService {
       content: {
         title,
         body,
-        sticky: true, // Prevents swipe dismissal on Android - must be at top level of content
+        sticky: true,
         ...Platform.select({
           android: {
             channelId: 'workout-active',
-            autoDismiss: false, // Prevents dismissal on click
+            autoDismiss: false,
           },
           ios: {
-            interruptionLevel: 'timeSensitive', // Makes notification more prominent and persistent on iOS
+            interruptionLevel: 'timeSensitive',
           },
         }),
       } as Notifications.NotificationContentInput,
-      trigger: null, // show immediately
+      trigger: null,
     });
   }
 
-  // Workout Reminders
   static async scheduleWorkoutReminders(options: { backOff?: boolean } = {}) {
     if (Platform.OS === 'web') {
       return;
@@ -403,11 +382,8 @@ export class NotificationService {
     const isEnabled = await SettingsService.getNotificationsWorkoutReminders();
     const isNotificationsEnabled = await SettingsService.getNotifications();
 
-    // Always clear existing reminders before rescheduling
     await cancelScheduledByType('workout-reminder');
 
-    // After weeks of silence the reminders stop (see `shouldBackOffReminders`); the cancel above has
-    // already cleared the old ones.
     if (!isEnabled || !isNotificationsEnabled || options.backOff) {
       return;
     }
@@ -453,7 +429,6 @@ export class NotificationService {
               type: 'workout-reminder',
               templateId: template.id,
               planId: reminder.planId,
-              // What "Why did I get this?" explains. The plan's day and time, not the fire time.
               dayIndex: reminder.dayIndex,
               reminderTime: reminder.reminderTime,
               leadMinutes: prefs.reminderLeadMinutes,
@@ -472,7 +447,6 @@ export class NotificationService {
     );
   }
 
-  /** Templates whose workout was already finished today — their reminder for today is moot. */
   private static async getTemplateIdsCompletedToday(): Promise<Set<string>> {
     try {
       const start = localDayStartMs(new Date());
@@ -489,7 +463,6 @@ export class NotificationService {
     }
   }
 
-  // Rest Timer Alert
   static async scheduleRestTimerNotification(restSeconds: number, workoutLogId?: string | null) {
     if (Platform.OS === 'web') {
       return;
@@ -501,7 +474,6 @@ export class NotificationService {
       return;
     }
 
-    // Cancel any pre-existing rest timer notification before scheduling a new one
     await this.cancelRestTimerNotification();
 
     const [prefs, withSound, headsUpSeconds] = await Promise.all([
@@ -535,8 +507,6 @@ export class NotificationService {
       },
     });
 
-    // "Get ready": a short buzz a few seconds before the rest ends, for the lifter whose phone is
-    // face-down. Only for a rest long enough to have a before and an after.
     if (headsUpSeconds > 0 && restSeconds > headsUpSeconds + REST_HEADS_UP_MIN_GAP_SECONDS) {
       await Notifications.scheduleNotificationAsync({
         identifier: REST_TIMER_HEADS_UP_NOTIFICATION_ID,
@@ -556,8 +526,6 @@ export class NotificationService {
       });
     }
 
-    // A second, shorter-lived nudge for the person who put the phone down across the room. It is
-    // cancelled with the first one the moment the rest is skipped or the next rest starts.
     if (prefs.restTimerRepeat) {
       await Notifications.scheduleNotificationAsync({
         identifier: REST_TIMER_REPEAT_NOTIFICATION_ID,
@@ -570,11 +538,6 @@ export class NotificationService {
     }
   }
 
-  /**
-   * "Time's up" for a timed set, for the lifter who locked the phone mid-hold. It rides the rest
-   * alert's switch and sound choice: it is the same kind of cue, and a second setting for it would
-   * be one more thing to find.
-   */
   static async scheduleWorkTimerNotification(seconds: number) {
     if (Platform.OS === 'web') {
       return;
@@ -639,7 +602,6 @@ export class NotificationService {
     ]);
   }
 
-  /** The "+30s" button on the rest alert: rest a little longer, without opening the app. */
   static async extendRestFromNotification(workoutLogId?: string | null) {
     await this.scheduleRestTimerNotification(REST_ADD_SECONDS, workoutLogId);
     if (workoutLogId) {
@@ -648,7 +610,6 @@ export class NotificationService {
     }
   }
 
-  /** The "Snooze" button on a workout reminder: the same reminder again in an hour. */
   static async snoozeReminder(content: Notifications.NotificationContent) {
     if (Platform.OS === 'web') {
       return;
@@ -671,7 +632,6 @@ export class NotificationService {
     });
   }
 
-  // Unfinished workout: "did you forget to finish and log it?" after the last saved set.
   static async scheduleUnfinishedWorkoutReminder(workoutName: string) {
     if (Platform.OS === 'web') {
       return;
@@ -713,7 +673,6 @@ export class NotificationService {
     );
   }
 
-  // Weekly goal at risk — only when the user has a consistency goal and chose to be nudged.
   static async scheduleGoalAtRiskReminder(options: { backOff?: boolean } = {}) {
     if (Platform.OS === 'web') {
       return;
@@ -768,7 +727,6 @@ export class NotificationService {
     });
   }
 
-  /** What the settings screen shows so "permission granted" is never mistaken for "will arrive". */
   static async getDeliveryStatus(): Promise<{
     permission: Notifications.PermissionStatus | 'unsupported';
     pending: number;
@@ -785,7 +743,6 @@ export class NotificationService {
     return { permission: permissions.status, pending: scheduled.length };
   }
 
-  // Workout Duration Warning
   static async scheduleWorkoutDurationWarning(startedAt: number) {
     if (Platform.OS === 'web') {
       return;
@@ -797,7 +754,6 @@ export class NotificationService {
       return;
     }
 
-    // Cancel any pre-existing duration warning before scheduling
     await Notifications.cancelScheduledNotificationAsync('workout-duration-warning').catch(
       () => {}
     );
@@ -805,7 +761,6 @@ export class NotificationService {
     const FIVE_HOURS_MS = 5 * 60 * 60 * 1000;
     const secondsUntilFire = Math.floor((startedAt + FIVE_HOURS_MS - Date.now()) / 1000);
 
-    // If 5 hours have already passed, do not schedule
     if (secondsUntilFire <= 0) {
       return;
     }

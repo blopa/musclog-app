@@ -74,8 +74,6 @@ function fmtBytes(n: number): string {
 }
 
 function syntheticPayload(byteLength: number): Uint8Array {
-  // Pseudo-random so it does not compress — a synthetic payload that gzips to nothing would
-  // flatter the measurement.
   const payload = new Uint8Array(byteLength);
   let seed = 0x12345678;
   for (let i = 0; i < byteLength; i++) {
@@ -133,8 +131,6 @@ export default function OpticalBenchScreen() {
     </View>
   );
 }
-
-/* ------------------------------------------------------------------ shared UI */
 
 function ChipRow({
   options,
@@ -220,8 +216,6 @@ function Mono({ children, color }: { children: React.ReactNode; color?: string }
   );
 }
 
-/* ------------------------------------------------------------------ A1/A3/A4 */
-
 function BenchPanel() {
   const theme = useTheme();
   const [sweep, setSweep] = useState<DlogSweepResult | null>(null);
@@ -290,7 +284,6 @@ function BenchPanel() {
         setPayloadReport([...lines]);
       }
 
-      // Project transfer time at the default preset from the L6 result.
       const gz6 = gzipSync(plain, { level: 6 });
       const preset = getOpticalPreset('standard');
       const k = Math.ceil(gz6.length / preset.blockLen);
@@ -385,8 +378,6 @@ function BenchPanel() {
   );
 }
 
-/* ------------------------------------------------------------------ sender */
-
 function SendPanel() {
   const theme = useTheme();
   const { width } = useWindowDimensions();
@@ -412,8 +403,6 @@ function SendPanel() {
 
   useKeepScreenAwake('optical-bench-send', isStreaming);
 
-  // The display loop is `useQrFrameLoop` — the same one the real send screen runs, so what this
-  // screen measures is what ships. All the bench adds is the encode-cost sample.
   const handleEncode = useCallback((durationMs: number) => {
     encodeTimesRef.current.push(durationMs);
     if (encodeTimesRef.current.length > 120) {
@@ -515,9 +504,6 @@ function SendPanel() {
     setCalibrating(false);
   }, []);
 
-  // Sampler only — the display loop itself is `useQrFrameLoop`. Real fps is measured from the
-  // frames it reports rather than from the target, which is the whole point of the bench: a
-  // device that cannot keep up shows the gap here.
   useEffect(() => {
     if (!isStreaming) {
       return;
@@ -631,8 +617,6 @@ function SendPanel() {
     </ScrollView>
   );
 }
-
-/* ------------------------------------------------------------------ receiver */
 
 interface ReceiveSnapshot {
   analysis: string;

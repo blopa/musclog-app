@@ -17,27 +17,21 @@ import {
 } from '@/services/healthDataSync';
 
 export interface UseSyncTrackingResult {
-  // Sync status
   isSyncing: boolean;
   isSyncEnabled: boolean;
   lastSyncTime: number;
   lastSyncResult: SyncResult | null;
 
-  // Actions
   syncNow: (config?: { lookbackDays?: number }) => Promise<SyncResult>;
   syncInBackground: (config?: { lookbackDays?: number }) => Promise<SyncResult>;
   enableSync: () => Promise<void>;
   disableSync: () => Promise<void>;
   refreshSyncStatus: () => Promise<void>;
 
-  // Errors
   error: HealthConnectError | null;
   clearError: () => void;
 }
 
-/**
- * Hook for tracking Health Connect sync operations
- */
 export const useSyncTracking = (): UseSyncTrackingResult => {
   const { t } = useTranslation();
   const { showSnackbar } = useSnackbar();
@@ -47,9 +41,6 @@ export const useSyncTracking = (): UseSyncTrackingResult => {
   const [lastSyncResult, setLastSyncResult] = useState<SyncResult | null>(null);
   const [error, setError] = useState<HealthConnectError | null>(null);
 
-  /**
-   * Refresh sync status from service
-   */
   const refreshSyncStatus = useCallback(async (): Promise<void> => {
     try {
       const [enabled, lastSync, inProgress] = await Promise.all([
@@ -82,7 +73,6 @@ export const useSyncTracking = (): UseSyncTrackingResult => {
         if (result.status === SyncStatus.SUCCESS) {
           setLastSyncTime(result.endTime);
 
-          // Show success notification - silently skip unavailable metrics
           if (shouldShowFeedback && (result.recordsWritten > 0 || result.recordsSkipped > 0)) {
             const message =
               result.recordsWritten > 0
@@ -117,7 +107,6 @@ export const useSyncTracking = (): UseSyncTrackingResult => {
           setError(hcError);
         }
 
-        // Return error result
         const errorResult: SyncResult = {
           status: SyncStatus.ERROR,
           recordsRead: 0,
@@ -138,28 +127,22 @@ export const useSyncTracking = (): UseSyncTrackingResult => {
     [refreshSyncStatus, showSnackbar, t]
   );
 
-  /** Trigger a user-initiated sync and show native snackbar feedback. */
   const syncNow = useCallback(
     (config?: { lookbackDays?: number }) => runSync(config, 'manual'),
     [runSync]
   );
 
-  /** Trigger an automatic sync without user feedback or error state. */
   const syncInBackground = useCallback(
     (config?: { lookbackDays?: number }) => runSync(config, 'background'),
     [runSync]
   );
 
-  /**
-   * Enable automatic syncing
-   */
   const enableSync = useCallback(async (): Promise<void> => {
     try {
       setError(null);
       await healthDataSyncService.enableSync();
       setIsSyncEnabled(true);
 
-      // Trigger initial sync
       await syncNow({ lookbackDays: 30 });
     } catch (err) {
       const hcError = err as HealthConnectError;
@@ -171,9 +154,6 @@ export const useSyncTracking = (): UseSyncTrackingResult => {
     }
   }, [showSnackbar, syncNow, t]);
 
-  /**
-   * Disable automatic syncing
-   */
   const disableSync = useCallback(async (): Promise<void> => {
     try {
       setError(null);
@@ -192,14 +172,10 @@ export const useSyncTracking = (): UseSyncTrackingResult => {
     }
   }, [showSnackbar, t]);
 
-  /**
-   * Clear error state
-   */
   const clearError = useCallback(() => {
     setError(null);
   }, []);
 
-  // Load initial sync status on mount
   useEffect(() => {
     const loadStatus = () => {
       void refreshSyncStatus();
@@ -208,7 +184,6 @@ export const useSyncTracking = (): UseSyncTrackingResult => {
     loadStatus();
   }, [refreshSyncStatus]);
 
-  // Poll sync status periodically (every 30 seconds)
   useEffect(() => {
     if (isStaticExport) {
       return;
@@ -224,20 +199,17 @@ export const useSyncTracking = (): UseSyncTrackingResult => {
   }, [isSyncing, refreshSyncStatus]);
 
   return {
-    // Status
     isSyncing,
     isSyncEnabled,
     lastSyncTime,
     lastSyncResult,
 
-    // Actions
     syncNow,
     syncInBackground,
     enableSync,
     disableSync,
     refreshSyncStatus,
 
-    // Errors
     error,
     clearError,
   };

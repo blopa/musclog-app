@@ -9,7 +9,6 @@ import {
 } from '@/utils/aiThinkingLevel';
 import { authenticateForDangerousAction } from '@/utils/dangerousActionAuth';
 
-/** What the picker asks first: nothing, the High note, or the Tokenmaxxing note plus the device check. */
 export type ThinkingLevelPending = { level: ThinkingLevel; auth: boolean } | null;
 
 type Options = {
@@ -20,11 +19,6 @@ type Options = {
   parentVisible?: boolean;
 };
 
-/**
- * The flow of changing the thinking level: a pick runs `thinkingLevelChangeGate`, writes at once
- * when it asks nothing, otherwise waits for the person to confirm (and, for Tokenmaxxing, to pass
- * the device check). `onChange` is called only after every step passed.
- */
 export function useThinkingLevelChange({
   value,
   provider,

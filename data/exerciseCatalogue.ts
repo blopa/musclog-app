@@ -18,7 +18,6 @@ export interface ExerciseCatalogueEntry {
   equipmentType: EquipmentType;
   mechanicType: MechanicType;
   targetMuscles: string[];
-  /** Subset of `targetMuscles` that is secondary only; absent when every target is primary. */
   secondaryMuscles?: string[];
   loadMultiplier: number;
 }
@@ -52,10 +51,6 @@ export function resolveExerciseCopyLocale(locale: string | undefined): ExerciseC
   return EN_US;
 }
 
-/**
- * Joins structural catalogue data to localized copy through the stable upstream slug.
- * `exerciseIndex` remains display order only; changing that order can never redirect copy.
- */
 export function getExerciseCatalogue(
   requestedLocale: string | undefined = i18n.resolvedLanguage ?? i18n.language
 ): ExerciseCatalogueEntry[] {
@@ -106,11 +101,6 @@ function cachedCopyMap(locale: ExerciseCopyLocale): Map<string, ExerciseCatalogu
   return copies;
 }
 
-/**
- * A stored catalogue exercise's name and description in `locale` (English when there is no copy for
- * it); a field the person rewrote stays theirs (`swapBundledText`). An unknown slug is returned as
- * stored.
- */
 export function getExerciseText(
   exerciseSlug: string,
   stored: StoredBundledText,
@@ -131,13 +121,6 @@ export function getExerciseText(
 
 let allLocaleNamesBySlug: Map<string, string[]> | null = null;
 
-/**
- * Every bundled language's name for each catalogue exercise, keyed by slug.
- *
- * A catalogue row's stored `name` is written once, in whatever language the device used on first
- * boot, and never re-localized. Search therefore cannot rely on it: this is what lets "squat" find
- * a row that was created as "Agachamento".
- */
 export function getAllLocaleExerciseNamesBySlug(): Map<string, string[]> {
   if (!allLocaleNamesBySlug) {
     const namesBySlug = new Map<string, Set<string>>();

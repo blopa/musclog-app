@@ -14,8 +14,6 @@ const LOGO_SIZE = 128;
  */
 export function SplashLoading() {
   const colors = useBootColors();
-  // Boot migrations/seeding can run for minutes on first launch; keep the
-  // screen on so the device doesn't sleep and interrupt the work.
   useKeepScreenAwake('splash-loading');
 
   return (

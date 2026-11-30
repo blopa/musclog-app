@@ -11,6 +11,7 @@
     "back": "Terug",
     "done": "Klaar",
     "skip": "Nu overslaan",
+    "notNow": "Niet nu",
     "pageOf": "Pagina {{current}} van {{total}}",
     "saveFailed": "Deze keuze kon niet worden opgeslagen. Probeer het opnieuw.",
     "loadFailed": "Deze keuze kon niet worden geladen.",
@@ -477,6 +478,21 @@
               "label": "Middelste knop",
               "description": "Je kunt dit later aanpassen bij Uiterlijk en start."
             }
+          }
+        }
+      },
+      "v2_19_0": {
+        "supporter": {
+          "title": "Help je een handje?",
+          "description": "Eén persoon maakt Musclog: ik. Heeft het een plekje op je telefoon verdiend? Dan kun je het helpen financieren.",
+          "items": {
+            "once": "Eén kleine betaling, geen abonnement",
+            "badge": "Een badge op je profiel en app-icoon",
+            "free": "Alle functies blijven sowieso gratis"
+          },
+          "action": {
+            "label": "Steun Musclog",
+            "description": "Later vind je dit in Instellingen, onder Hulp en feedback."
           }
         }
       }

@@ -17,30 +17,24 @@ import {
 } from '@/utils/calendarDate';
 import { HISTORICAL_NUTRITION_LOOKBACK_DAYS } from '@/utils/historicalNutritionParams';
 
-// Hook parameters
 export interface UseCurrentNutritionGoalParams {
-  mode?: 'current' | 'history'; // Default: 'current'
-  /** When set, resolve the goal active on this date (e.g. Food screen). When omitted, use today. */
+  mode?: 'current' | 'history';
   date?: Date;
-  initialLimit?: number; // For history mode, default: 5
-  batchSize?: number; // For history mode, default: 5
-  enableReactivity?: boolean; // Default: true
-  visible?: boolean; // For modal visibility control, default: true
+  initialLimit?: number;
+  batchSize?: number;
+  enableReactivity?: boolean;
+  visible?: boolean;
 }
 
-// Return type for current mode
 export type UseCurrentNutritionGoalResultCurrent = {
   goal: NutritionGoal | null;
-  /** For dynamic goals: computed macros for the resolved date. Null for static goals. */
   resolvedMacros: ResolvedNutritionTargets | null;
   isLoading: boolean;
 };
 
-// Return type for history mode
 export type UseCurrentNutritionGoalResultHistory = {
   goals: NutritionGoal[];
-  current: NutritionGoal | null; // The active goal (effective_until IS NULL)
-  /** For dynamic current goal: computed macros for today. Null for static goals. */
+  current: NutritionGoal | null;
   resolvedMacros: ResolvedNutritionTargets | null;
   isLoading: boolean;
   isLoadingMore: boolean;
@@ -52,7 +46,6 @@ export type UseCurrentNutritionGoalResultHistory = {
 export type UseCurrentNutritionGoalResult =
   UseCurrentNutritionGoalResultCurrent | UseCurrentNutritionGoalResultHistory;
 
-// Function overloads for proper type narrowing
 export function useCurrentNutritionGoal(
   params?: UseCurrentNutritionGoalParams & { mode?: 'current' }
 ): UseCurrentNutritionGoalResultCurrent;
@@ -69,7 +62,6 @@ export function useCurrentNutritionGoal({
   enableReactivity = true,
   visible = true,
 }: UseCurrentNutritionGoalParams = {}): UseCurrentNutritionGoalResult {
-  // State for current mode
   const [goal, setGoal] = useState<NutritionGoal | null>(null);
   const [resolvedMacros, setResolvedNutritionTargets] = useState<ResolvedNutritionTargets | null>(
     null
@@ -78,7 +70,6 @@ export function useCurrentNutritionGoal({
   const [currentResolutionVersion, setCurrentResolutionVersion] = useState(0);
   const displayDateRef = useRef<Date>(localCalendarDayDate(date ?? new Date()));
 
-  // State for history mode
   const [goals, setGoals] = useState<NutritionGoal[]>([]);
   const [currentGoal, setCurrentGoal] = useState<NutritionGoal | null>(null);
   const [currentGoalResolvedNutritionTargets, setCurrentGoalResolvedNutritionTargets] =
@@ -89,7 +80,6 @@ export function useCurrentNutritionGoal({
   const [hasMore, setHasMore] = useState(true);
   const [currentOffset, setCurrentOffset] = useState(0);
 
-  // Load initial batch of goals (history mode)
   const loadInitialGoals = useCallback(async () => {
     if (!visible) {
       setIsLoading(false);
@@ -101,7 +91,6 @@ export function useCurrentNutritionGoal({
     setHasMore(true);
 
     try {
-      // Fetch initial batch
       const goalHistory = await NutritionGoalService.getGoalsHistory(initialLimit);
 
       if (goalHistory.length === 0) {
@@ -114,15 +103,12 @@ export function useCurrentNutritionGoal({
       setGoals(goalHistory);
       setCurrentOffset(initialLimit);
 
-      // Get current goal (effective_until IS NULL)
       const current = await NutritionGoalService.getCurrent();
       setCurrentGoal(current);
 
-      // Check if there are more goals
       if (goalHistory.length < initialLimit) {
         setHasMore(false);
       } else {
-        // Check if there's a next batch
         const nextBatch = await NutritionGoalService.getGoalsHistory(1, initialLimit);
         setHasMore(nextBatch.length > 0);
       }
@@ -135,7 +121,6 @@ export function useCurrentNutritionGoal({
     }
   }, [visible, initialLimit]);
 
-  // Load more goals (pagination)
   const loadMore = useCallback(async () => {
     if (isLoadingMore || !hasMore || !visible) {
       return;
@@ -144,7 +129,6 @@ export function useCurrentNutritionGoal({
     setIsLoadingMore(true);
 
     try {
-      // Fetch next batch
       const goalHistory = await NutritionGoalService.getGoalsHistory(batchSize, currentOffset);
 
       if (goalHistory.length === 0) {
@@ -153,17 +137,14 @@ export function useCurrentNutritionGoal({
         return;
       }
 
-      // Append to existing goals
       setGoals((prev) => [...prev, ...goalHistory]);
 
       const newOffset = currentOffset + goalHistory.length;
       setCurrentOffset(newOffset);
 
-      // Check if there are more goals
       if (goalHistory.length < batchSize) {
         setHasMore(false);
       } else {
-        // Check if there's a next batch
         const nextBatch = await NutritionGoalService.getGoalsHistory(1, newOffset);
         setHasMore(nextBatch.length > 0);
       }
@@ -175,7 +156,6 @@ export function useCurrentNutritionGoal({
     }
   }, [isLoadingMore, hasMore, visible, currentOffset, batchSize]);
 
-  // Current mode: resolve goal for display date, subscribe to changes when enableReactivity is true
   useEffect(() => {
     if (mode !== 'current') {
       return;
@@ -305,7 +285,6 @@ export function useCurrentNutritionGoal({
     return () => subscriptions.forEach((subscription) => subscription.unsubscribe());
   }, [date, mode, enableReactivity, goal]);
 
-  // Current mode: resolve dynamic macros whenever the goal or date changes
   useEffect(() => {
     if (mode !== 'current') {
       return;
@@ -364,14 +343,12 @@ export function useCurrentNutritionGoal({
     return () => subscription.unsubscribe();
   }, [enableReactivity, visible]);
 
-  // History mode: Observe for new goals to trigger reload (reactivity)
   useEffect(() => {
     if (mode !== 'history') {
       return;
     }
 
     if (!enableReactivity || !visible) {
-      // Still load initial data even if reactivity is disabled
       if (visible) {
         const run = () => {
           void loadInitialGoals();
@@ -383,16 +360,12 @@ export function useCurrentNutritionGoal({
       return;
     }
 
-    // Observe nutrition goals to detect when new ones are added
-    const query = database.get<NutritionGoal>('nutrition_goals').query(
-      Q.where('deleted_at', Q.eq(null)),
-      Q.sortBy('created_at', Q.desc),
-      Q.take(1) // Only need to know if there are any changes
-    );
+    const query = database
+      .get<NutritionGoal>('nutrition_goals')
+      .query(Q.where('deleted_at', Q.eq(null)), Q.sortBy('created_at', Q.desc), Q.take(1));
 
     const subscription = query.observe().subscribe({
       next: () => {
-        // When a new goal is created/updated, reload the initial batch
         loadInitialGoals();
       },
       error: (err) => {
@@ -400,7 +373,6 @@ export function useCurrentNutritionGoal({
       },
     });
 
-    // Load initial data
     const runInit = () => {
       void loadInitialGoals();
     };
@@ -520,7 +492,6 @@ export function useCurrentNutritionGoal({
     };
   }, [currentGoal, mode, historyResolutionVersion]);
 
-  // Current mode result
   const currentResult = useMemo(
     () => ({
       goal,
@@ -530,7 +501,6 @@ export function useCurrentNutritionGoal({
     [goal, resolvedMacros, isLoadingCurrent]
   );
 
-  // History mode result
   const historyResult = useMemo(
     () => ({
       goals,
@@ -554,6 +524,5 @@ export function useCurrentNutritionGoal({
     ]
   );
 
-  // Return appropriate type based on mode
   return (mode === 'history' ? historyResult : currentResult) as UseCurrentNutritionGoalResult;
 }

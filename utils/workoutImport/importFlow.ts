@@ -1,7 +1,3 @@
-/**
- * The import screen's state machine. Pure: the hook performs the file, database and parse work and
- * reports each result as an action, so every transition here is testable in the node project.
- */
 import type { ExerciseResolution } from './commitPlan';
 import type { ExerciseMatch } from './exerciseMatch';
 import { inferCustomExercise } from './exerciseMatch';
@@ -16,16 +12,10 @@ import type {
   WorkoutImportSource,
 } from './types';
 
-/** The parser's failures plus the ones only the flow can meet (size, nothing new, a failed read). */
 export type ImportFailureKind = ImportFailure | 'tooLarge' | 'nothingNew' | 'readFailed';
 
 export type ImportStep = 'pick' | 'unit' | 'review' | 'saving' | 'summary' | 'failed';
 
-/**
- * What the person chose for one exercise name in the file. The commit's own `ExerciseResolution`
- * for an existing exercise, plus the name the screen shows; a new exercise is only inferred from
- * the file's name and category once the import is saved (`resolutionsFor`).
- */
 export type ExerciseChoice =
   | (Extract<ExerciseResolution, { kind: 'existing' }> & { exerciseName: string })
   | { kind: 'create' }
@@ -44,9 +34,7 @@ export interface ImportFlowState {
   source: WorkoutImportSource | null;
   weightUnitStated: boolean;
   assumedWeightUnit: ImportWeightUnit;
-  /** The person has answered the unit question for this file. */
   unitConfirmed: boolean;
-  /** Sessions in the file that are not yet in the database. */
   newSessions: ImportedSession[];
   alreadyHereCount: number;
   skipped: SkippedRow[];
@@ -98,7 +86,6 @@ export type ImportFlowAction =
   | { type: 'saveFailed' }
   | { type: 'cancel' };
 
-/** Splits the file's sessions into the ones to import and the ones already here. */
 export function partitionSessions(
   sessions: readonly ImportedSession[],
   existingKeys: ReadonlySet<string>
@@ -116,7 +103,6 @@ export function partitionSessions(
   return { fresh, alreadyHere };
 }
 
-/** The default choice for a name the proposer settled: the matched exercise, no alias saved. */
 export function defaultChoicesFor(
   matches: readonly ExerciseMatch[]
 ): Record<string, ExerciseChoice> {
@@ -135,7 +121,6 @@ export function defaultChoicesFor(
   return choices;
 }
 
-/** A name needs the person's decision when no default covers it. */
 export function unresolvedNames(state: ImportFlowState): string[] {
   return state.matches
     .filter((match) => match.kind === 'unmatched' && !state.choices[match.name])
@@ -151,7 +136,6 @@ export function canSaveImport(state: ImportFlowState): boolean {
   );
 }
 
-/** Turns the person's choices into the resolution map the commit takes. Pure. */
 export function resolutionsFor(state: ImportFlowState): Map<string, ExerciseResolution> {
   const out = new Map<string, ExerciseResolution>();
   for (const match of state.matches) {
@@ -222,7 +206,6 @@ export function importFlowReducer(
     case 'parsed':
       return parsedState(state, action.result, action.existingKeys);
     case 'assumedUnitChanged':
-      // Keeps the text: the hook re-parses it and reports back with `parsed`.
       return { ...state, assumedWeightUnit: action.unit };
     case 'unitConfirmed':
       return state.step === 'unit'
@@ -238,8 +221,6 @@ export function importFlowReducer(
     case 'choose':
       return { ...state, choices: { ...state.choices, [action.name]: action.choice } };
     case 'clearChoice': {
-      // Back to what the matcher proposed. A name left with no choice is skipped at commit, so a
-      // matched name must never end up without one or its sets would silently vanish.
       const choices = { ...state.choices };
       const proposed = defaultChoicesFor(state.matches)[action.name];
       if (proposed) {
@@ -279,17 +260,14 @@ export function importFlowReducer(
     case 'saveSucceeded':
       return { ...state, step: 'summary', summary: action.summary, progress: null };
     case 'saveFailed':
-      // Stays on review so the choices survive a failed save.
       return { ...state, step: 'review', saveFailed: true, progress: null };
     case 'cancel':
-      // A save runs to completion; the modal cannot close over it.
       return state.step === 'saving' ? state : INITIAL_IMPORT_FLOW;
     default:
       return state;
   }
 }
 
-/** Proper nouns, so they live in a constant table rather than the translations. */
 export const IMPORT_SOURCE_NAMES: Record<WorkoutImportSource, string> = {
   strong: 'Strong',
   hevy: 'Hevy',
@@ -298,12 +276,10 @@ export const IMPORT_SOURCE_NAMES: Record<WorkoutImportSource, string> = {
 };
 
 export interface ReviewSections {
-  /** Names the matcher could not settle. Stable: a resolved row stays here until the screen closes. */
   needsChoice: ExerciseMatch[];
   matched: ExerciseMatch[];
 }
 
-/** Splits by the matcher's verdict rather than the person's choices, so rows never jump while tapped. */
 export function reviewSections(matches: readonly ExerciseMatch[]): ReviewSections {
   return {
     needsChoice: matches.filter((match) => match.kind === 'unmatched'),
@@ -317,7 +293,6 @@ export interface FirstWeightedSet {
   reps: number;
 }
 
-/** The first weighted set in the file: the figure the unit question is answered against. */
 export function firstWeightedSet(sessions: readonly ImportedSession[]): FirstWeightedSet | null {
   for (const session of sessions) {
     for (const block of session.exercises) {

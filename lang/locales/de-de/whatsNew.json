@@ -11,6 +11,7 @@
     "back": "Zurück",
     "done": "Fertig",
     "skip": "Vorerst überspringen",
+    "notNow": "Nicht jetzt",
     "pageOf": "Seite {{current}} von {{total}}",
     "saveFailed": "Diese Auswahl konnte nicht gespeichert werden. Bitte versuche es erneut.",
     "loadFailed": "Diese Auswahl konnte nicht geladen werden.",
@@ -477,6 +478,21 @@
               "label": "Mittlere Schaltfläche",
               "description": "Du kannst dies später unter „Darstellung und Startseite“ ändern."
             }
+          }
+        }
+      },
+      "v2_19_0": {
+        "supporter": {
+          "title": "Hilfst du mit?",
+          "description": "Eine Person macht Musclog: ich. Wenn es sich einen Platz auf deinem Handy verdient hat, kannst du es mitfinanzieren.",
+          "items": {
+            "once": "Einmal zahlen, kein Abo",
+            "badge": "Ein Abzeichen im Profil und am App-Symbol",
+            "free": "Alle Funktionen bleiben kostenlos"
+          },
+          "action": {
+            "label": "Musclog unterstützen",
+            "description": "Du findest das später unter Einstellungen, bei Hilfe und Feedback."
           }
         }
       }

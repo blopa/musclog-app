@@ -1,34 +1,19 @@
 import type { DiarySelection } from './foodDiarySelection';
 
-/**
- * What the food diary can do with a set of logs, whoever picked them. A single food, a whole
- * meal section, one grouped meal and a long-press selection are all just a `DiarySelection`
- * (`foodDiarySelection.ts`), so one host (`DiaryActionPanels`) owns the sheets and the writes
- * for all four; only the wording differs, and that is the `DIARY_SCOPE_COPY` table below.
- *
- * Pure, so the table is checked in the Jest `node` project and `check-translations` can read
- * every key (it only sees whole `…Key:` strings, never one assembled inside `t()`).
- */
-
-/** Which surface asked, which decides the wording. */
 export type DiaryActionScope = 'selection' | 'food' | 'meal' | 'group';
 
 export type DiaryTransferMode = 'copy' | 'move' | 'split';
 
-/** `combine` exists only for a long-press selection; the others work on any scope. */
 export type DiaryPanelKind = DiaryTransferMode | 'scale' | 'combine' | 'delete';
 
 export type DiaryActionRequest = {
   scope: DiaryActionScope;
   panel: DiaryPanelKind;
-  /** A snapshot taken when the action was chosen, so it outlives the menu that chose it. */
   selection: DiarySelection;
-  /** What a delete confirmation names: the food, the localized meal or the group. */
   subjectName: string;
 };
 
 type TransferCopy = {
-  /** Sheet title, counted with `{ count }`. Absent: the sheet's own default for the mode. */
   titleKey?: string;
   successKey: string;
 };
@@ -38,7 +23,6 @@ type DeleteCopy = {
   messageKey: string;
   successKey: string;
   errorKey: string;
-  /** Interpolation shared by the title and the message. */
   params: (request: DiaryActionRequest) => Record<string, string | number>;
 };
 
@@ -47,7 +31,6 @@ type ScopeCopy = {
   delete: DeleteCopy;
 };
 
-/** A transfer fails the same way whoever asked, so these are not per scope. */
 export const DIARY_TRANSFER_ERROR_KEYS = {
   copy: 'food.actions.copyError',
   move: 'food.actions.moveError',

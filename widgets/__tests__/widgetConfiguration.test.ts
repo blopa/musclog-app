@@ -18,7 +18,6 @@ it('configures both platforms, previews, identities, and existing compact Androi
     'ActivityHeatmap',
     'Cycle',
   ]);
-  // The nutrition ring needs two rows; this matches the iOS medium family.
   expect(config.widgets[0].android).toMatchObject({
     minWidth: 250,
     minHeight: 110,
@@ -26,7 +25,6 @@ it('configures both platforms, previews, identities, and existing compact Androi
     targetCellHeight: 2,
   });
   expect(config.widgets[1].android).toMatchObject({ targetCellWidth: 1, targetCellHeight: 1 });
-  // Two labelled strips of thirty 4dp squares fit one row of two cells; no title row.
   expect(config.widgets[2].android).toMatchObject({
     minWidth: 110,
     minHeight: 40,

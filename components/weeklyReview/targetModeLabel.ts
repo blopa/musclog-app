@@ -8,10 +8,6 @@ export const TARGET_MODE_KEYS = {
   weekly: 'weeklyReview.modes.weekly',
 } as const satisfies Record<NutritionTargetMode, string>;
 
-/**
- * Where today's targets come from ("Weekly targets · since Oct 12"). Food shows it as the
- * supporting line of the Weekly Review entry in the summary card's menu.
- */
 export function targetModeSummary(
   t: TFunction,
   locale: string,

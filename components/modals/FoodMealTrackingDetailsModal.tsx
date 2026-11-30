@@ -139,29 +139,20 @@ type FoodDetailsModalProps = {
   foodLog?: any;
   onClose: () => void;
   barcode?: string | null;
-  /** Preloaded product from search (avoids barcode fetch on mobile) */
   productFromSearch?: any;
   food?: Food | null;
   meal?: Meal | null;
   initialMealType?: MealType;
-  /** When adding food (not editing a log), use this as the default log date (e.g. date from food screen). */
   initialDate?: Date;
-  /** Initial serving size in grams for duplicate mode */
   initialServingSize?: number;
   source?: 'openfood' | 'usda' | 'local' | 'ai' | 'foundation';
   onAddFood?: (data: { servingSize: number; meal: string; date: Date }) => void;
   onLogMeal?: (data: { meal: string; date: Date }) => void;
-  /** Called when barcode lookup has finished (product found or not). Used to hide camera loading overlay. */
   onBarcodeLookupComplete?: () => void;
-  /** Called when food was successfully tracked (e.g. so parent can close camera modal). */
   onFoodTracked?: () => void;
-  /** Called before closing when a nutrition log is tracked for the first time, so the parent can trigger confetti. */
   onNutritionLogTracked?: () => void;
-  /** When false, the "Try AI Camera" option in FoodNotFoundModal is hidden. Defaults to true. */
   isAiEnabled?: boolean;
-  /** When true, show an edit control so the user can correct name, barcode, and macros (e.g. for AI-sourced data). */
   canEdit?: boolean;
-  /** Set only when the food shown was produced by AI (a label scan, a meal estimate): shows the shared "AI can be wrong" line. */
   aiOutputKind?: AiOutputKind;
 };
 
@@ -198,7 +189,6 @@ export function FoodMealTrackingDetailsModal({
   const { units, alwaysAllowFoodEditing, intuitiveEatingMode } = useSettings();
   const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
 
-  // Infer meal type from current time of day when no initialMealType is passed
   const inferMealTypeFromTime = (): MealType => {
     const currentHour = new Date().getHours();
 
@@ -225,12 +215,9 @@ export function FoodMealTrackingDetailsModal({
     return 100;
   });
 
-  // Guard to ensure serving size is only initialized once per product/session
   const hasInitializedServingSizeRef = useRef(false);
 
-  /** Total weight of the meal in grams (sum of all ingredients). Used when tracking a saved meal. */
   const [totalMealGrams, setTotalMealGrams] = useState(0);
-  /** Amount in grams to log (user-editable). Defaults to totalMealGrams so "1 full meal". */
   const [mealAmountGrams, setMealAmountGrams] = useState(0);
   const [selectedMeal, setSelectedMeal] = useState<MealType>(
     initialMealType ?? inferMealTypeFromTime()
@@ -247,7 +234,6 @@ export function FoodMealTrackingDetailsModal({
     () => !!meal || !!food || !!foodLog || !!productFromSearch
   );
 
-  // Ensure modal opens immediately if we have enough data from search
   useEffect(() => {
     if (!isFoodDetailsModalVisible && (!!productFromSearch || !!meal || !!food || !!foodLog)) {
       const show = () => {
@@ -274,11 +260,9 @@ export function FoodMealTrackingDetailsModal({
   const [servingUnitLabel, setServingUnitLabel] = useState<string>('');
   const [localFood, setLocalFood] = useState<Food | null>(null);
   const [hasCheckedLocalFood, setHasCheckedLocalFood] = useState(false);
-  const [matchedPortion, setMatchedPortion] = useState<FoodPortion | null>(null); // Store matched portion for new foods
-  /** Local override for canEdit — allows the modal to programmatically enable editing. */
+  const [matchedPortion, setMatchedPortion] = useState<FoodPortion | null>(null);
   const [localCanEdit, setLocalCanEdit] = useState(canEdit);
 
-  // How the modal was opened: meal / log / local Food row vs. external catalog (barcode or preloaded search product).
   const getMode = (): FoodDetailsNutritionSectionMode => {
     if (meal) {
       return 'meal';
@@ -307,7 +291,6 @@ export function FoodMealTrackingDetailsModal({
   const resolvedMealServingMode =
     meal?.resolvedNutritionBasis === 'per_serving' || meal?.resolvedNutritionBasis === 'per_gram';
 
-  // Sync localCanEdit when the canEdit prop changes or alwaysAllowFoodEditing changes.
   useEffect(() => {
     const sync = () => {
       if (alwaysAllowFoodEditing && mode !== 'meal') {
@@ -320,7 +303,6 @@ export function FoodMealTrackingDetailsModal({
     sync();
   }, [canEdit, alwaysAllowFoodEditing, mode]);
 
-  // When opening in "add" mode (not editing a log), apply initialDate from parent (e.g. food screen).
   useEffect(() => {
     if (visible && initialDate && !foodLog) {
       const sync = () => {
@@ -331,7 +313,6 @@ export function FoodMealTrackingDetailsModal({
     }
   }, [visible, initialDate, foodLog]);
 
-  // When opening in duplicate mode, apply initial serving size
   useEffect(() => {
     if (visible && initialServingSize && !foodLog) {
       const sync = () => {
@@ -342,9 +323,6 @@ export function FoodMealTrackingDetailsModal({
     }
   }, [visible, initialServingSize, foodLog]);
 
-  // Prefill the time with the current time until the user manually picks one,
-  // even when back/future-dating to another day. The stored `date` carries the
-  // picked day + this time.
   useEffect(() => {
     if (!isTimePristine) {
       return;
@@ -357,13 +335,11 @@ export function FoodMealTrackingDetailsModal({
     syncTime();
   }, [selectedDate, isTimePristine]);
 
-  // Check local database for food with barcode first
   useEffect(() => {
-    // Reset checking state when barcode changes
     const resetBarcodeState = () => {
       setHasCheckedLocalFood(false);
       setLocalFood(null);
-      setMatchedPortion(null); // Reset matched portion
+      setMatchedPortion(null);
     };
 
     resetBarcodeState();
@@ -389,7 +365,6 @@ export function FoodMealTrackingDetailsModal({
     checkLocalFood();
   }, [barcode, food, meal, productFromSearch, onBarcodeLookupComplete]);
 
-  // Fetch detailed product data only when barcode is provided, no local food, no preloaded search product, and we've checked local DB
   const barcodeForHook =
     barcode &&
     !food &&
@@ -416,12 +391,8 @@ export function FoodMealTrackingDetailsModal({
     isLoadingError: didDetailsLookupFail,
   } = useFoodProductDetails(barcodeForHook, usdaIdForHook);
 
-  // Once every other provider has been exhausted, fall back to manual editing.
   const enableEditing = useCallback(() => setLocalCanEdit(true), []);
 
-  // "Try another source" cross-provider lookup + its state cluster (refetched details, in-flight,
-  // exhausted-all-sources). Holds product data fetched from an alternate source when the primary
-  // source had zero macros.
   const {
     refetchedProductDetails,
     isRefetchingSource,
@@ -463,7 +434,6 @@ export function FoodMealTrackingDetailsModal({
     );
   }, [productFromSearch, productDetails]);
 
-  /** User-visible portion label (stored on `FoodPortion.name`); uses locale for decimal separator. */
   const generatePortionName = useCallback(
     (servingSizeGrams: number, unitsParam: Units): string => {
       const amount = formatDisplayGrams(locale, unitsParam, servingSizeGrams);
@@ -473,20 +443,16 @@ export function FoodMealTrackingDetailsModal({
     [locale]
   );
 
-  // Get default serving size from search result or barcode lookup (never return 0 – OFF data is per 100g)
   const matchServingSizeToPortion = useCallback(
     async (servingSizeGrams: number) => {
       try {
-        // Get all existing portions to find a match
         const allPortions = await FoodPortionService.getAllPortions();
 
-        // First try to find exact match
         const exactMatch = allPortions.find((p) => p.gramWeight === servingSizeGrams);
         if (exactMatch) {
           return exactMatch;
         }
 
-        // Try to find close match (within 5g)
         const closeMatch = allPortions.find(
           (p) => p.gramWeight != null && Math.abs(p.gramWeight - servingSizeGrams) <= 5
         );
@@ -494,13 +460,12 @@ export function FoodMealTrackingDetailsModal({
           return closeMatch;
         }
 
-        // Check user preference for metric or imperial and use proper units
         const portionName = generatePortionName(servingSizeGrams, units);
 
         const newPortion = await FoodPortionService.createFoodPortion(
           portionName,
           servingSizeGrams,
-          undefined, // icon
+          undefined,
           'custom',
           { kind: 'mass', scope: 'private' }
         );
@@ -521,7 +486,6 @@ export function FoodMealTrackingDetailsModal({
 
     const servingSizeGrams = parseServingSizeFromProduct(productData) || 100;
 
-    // Match serving size to existing portions and store the result
     if (!food && !localFood && (productFromSearch || productDetails)) {
       const portion = await matchServingSizeToPortion(servingSizeGrams);
       setMatchedPortion(portion);
@@ -533,20 +497,17 @@ export function FoodMealTrackingDetailsModal({
   useEffect(() => {
     const resolveVisibility = () => {
       if (meal) {
-        // Meal mode: load nutrients and show details
         setIsFoodDetailsModalVisible(true);
         setIsFavorite(meal.isFavorite);
         return;
       }
 
       if (food) {
-        // Local food already available, show details
         setIsFoodDetailsModalVisible(true);
         return;
       }
 
       if (localFood) {
-        // Local food found by barcode lookup, show details
         setIsFoodDetailsModalVisible(true);
         setIsFavorite(localFood.isFavorite);
         return;
@@ -555,14 +516,12 @@ export function FoodMealTrackingDetailsModal({
       const nutriments = productFromSearch ? getNutrimentsWithFallback(productFromSearch) : null;
       const isUSDASearchResult = productFromSearch?.source === 'usda';
 
-      // Use preloaded search result (no network fetch) – fixes Android modal not opening
       if (getProductName(productFromSearch).found && (nutriments || isUSDASearchResult)) {
         setIsFoodDetailsModalVisible(true);
         onBarcodeLookupComplete?.();
         return;
       }
 
-      // A lookup that could not be completed ends the search too, or the camera waits forever.
       if (productDetails || didDetailsLookupFail) {
         if (!isSuccessStatus(productDetails?.status) && !productFromSearch && !food && !meal) {
           setIsFoodNotFoundModalVisible(true);
@@ -587,7 +546,6 @@ export function FoodMealTrackingDetailsModal({
     initialServingSize,
   ]);
 
-  // Load meal nutrients and total grams when meal is provided
   useEffect(() => {
     if (!meal) {
       const reset = () => {
@@ -648,8 +606,6 @@ export function FoodMealTrackingDetailsModal({
           }
 
           setMealIngredientLabels(ingredientLabels);
-          // Use prepared weight as the portion reference when the user set it,
-          // otherwise fall back to the raw ingredient sum.
           const referenceGrams = Math.round(meal.preparedWeightGrams ?? rawGrams);
           setTotalMealGrams(referenceGrams);
           if (meal.resolvedNutritionBasis === 'per_recipe') {
@@ -676,7 +632,6 @@ export function FoodMealTrackingDetailsModal({
     loadMealNutrients();
   }, [locale, meal, t, units]);
 
-  // If we are given a foodLog, initialize edit mode values from it and load decrypted snapshot
   useEffect(() => {
     if (!foodLog) {
       const clear = () => {
@@ -715,8 +670,6 @@ export function FoodMealTrackingDetailsModal({
 
     const setTime = () => {
       try {
-        // Seed the picker so it shows the recording-timezone wall clock, not the
-        // device's reinterpretation of the consumed instant.
         setSelectedTime(wallClockDateInTimezone(foodLog.date, foodLog.timezone));
       } catch (e) {
         setSelectedTime(new Date());
@@ -742,9 +695,7 @@ export function FoodMealTrackingDetailsModal({
     };
   }, [foodLog]);
 
-  // Extract nutritional data from meal, barcode lookup, local food, or log snapshot
   const getNutritionalData = useCallback((): ProductNutritionPer100g => {
-    // If we have a meal, use its nutrients
     if (meal && mealNutrients) {
       return {
         ...EMPTY_PRODUCT_NUTRITION,
@@ -753,11 +704,9 @@ export function FoodMealTrackingDetailsModal({
         carbs: mealNutrients.carbs,
         fat: mealNutrients.fat,
         fiber: mealNutrients.fiber,
-        // Meals don't track sugar / saturated fat / sodium / trace micros separately.
       };
     }
 
-    // If we have a foodLog but no food (e.g. food deleted), use decrypted snapshot per 100g
     const hasSnapshot =
       foodLogDecrypted &&
       typeof foodLogDecrypted.loggedCalories === 'number' &&
@@ -779,7 +728,6 @@ export function FoodMealTrackingDetailsModal({
       };
     }
 
-    // If we have a local food, use its data directly
     if (food || localFood) {
       const foodData = food || localFood;
       return {
@@ -889,7 +837,6 @@ export function FoodMealTrackingDetailsModal({
       };
     }
 
-    // Fallback for AI-sourced products (no or unrecognized source) that carry nutriments directly
     if (productFromSearch) {
       const plainNutrition = parsePlainNutrimentsNutritionPer100g(productFromSearch);
       if (plainNutrition) {
@@ -923,7 +870,6 @@ export function FoodMealTrackingDetailsModal({
     mealNutrients,
   ]);
 
-  // Split raw data from inferred data
   const rawNutritionalData = getNutritionalData();
   const baseNutritionalData = applyInferredCaloriesFromMacrosIfNeeded(rawNutritionalData);
 
@@ -943,7 +889,6 @@ export function FoodMealTrackingDetailsModal({
     return microsFromNutrition(rawNutritionalData);
   }, [food, localFood, foodLog, foodLogDecrypted, rawNutritionalData]);
 
-  // Compute inferred calories from macros for warning display
   const inferredCaloriesPer100g = useMemo(() => {
     return inferCaloriesFromMacrosPer100g(
       rawNutritionalData.protein,
@@ -960,7 +905,6 @@ export function FoodMealTrackingDetailsModal({
     rawNutritionalData.alcohol,
   ]);
 
-  // Edit-pop-up state + shared edit handlers (overrides feed the derived nutrition below).
   const {
     editedOverrides,
     editForm,
@@ -1000,7 +944,6 @@ export function FoodMealTrackingDetailsModal({
   }, [rawNutritionalData.calories, inferredCaloriesPer100g, mode, editedOverrides]);
 
   const nutritionQuality = useMemo(() => {
-    // A stored food (or a mapped search result) already carries the quality columns directly.
     if (food || localFood) {
       return foodRecordDisplayQuality(food ?? localFood);
     }
@@ -1056,18 +999,15 @@ export function FoodMealTrackingDetailsModal({
     };
   }, [baseNutritionalData, editedOverrides, effectiveMicrosPer100g]);
 
-  // External catalog product: nutrition settled, no successful refetch yet, and all core macros are zero
   const hasAllZeroMacros = useMemo(() => {
     if (mode !== 'externalProduct' || refetchedProductDetails) {
       return false;
     }
 
-    // Wait until local DB lookup finishes so we don't use placeholder zeros before we know local vs remote data.
     if (barcode && !hasCheckedLocalFood) {
       return false;
     }
 
-    // While the barcode product query is active, wait for it to finish (not the USDA-by-id path).
     if (barcodeForHook && isLoadingDetails) {
       return false;
     }
@@ -1102,7 +1042,6 @@ export function FoodMealTrackingDetailsModal({
     productDetails,
   ]);
 
-  // Get product name from meal, barcode lookup, search result, local food, or log snapshot
   const foodMealName = useMemo(() => {
     if (editedOverrides?.name != null && editedOverrides.name.trim() !== '') {
       return editedOverrides.name.trim();
@@ -1146,7 +1085,6 @@ export function FoodMealTrackingDetailsModal({
     t,
   ]);
 
-  // Get product category/brand from meal, barcode lookup, search result, or local food
   const getProductCategory = useCallback(() => {
     if (meal) {
       return meal.description || t('meals.customMeal');
@@ -1235,7 +1173,6 @@ export function FoodMealTrackingDetailsModal({
     t,
   ]);
 
-  // Update serving size when product details or search product load
   useEffect(() => {
     if (hasInitializedServingSizeRef.current) {
       return;
@@ -1250,9 +1187,7 @@ export function FoodMealTrackingDetailsModal({
               setServingSize(Math.round(displayAmount.value * 1000) / 1000);
               hasInitializedServingSizeRef.current = true;
             }
-          } catch (e) {
-            // ignore
-          }
+          } catch (e) {}
         } else if (food || localFood) {
           const targetFood = food || localFood;
           if (targetFood?.resolvedNutritionBasis === 'per_serving') {
@@ -1417,7 +1352,6 @@ export function FoodMealTrackingDetailsModal({
     };
   }, [meal, foodLog, food, localFood, t, units]);
 
-  // For meals: scale factor = (amount to log in g) / (total meal weight in g). Min 1g to avoid zero.
   const effectiveMealAmountGrams = Math.max(1, mealAmountGrams);
   const mealScaleFactor = computeMealScaleFactor(
     meal,
@@ -1426,9 +1360,7 @@ export function FoodMealTrackingDetailsModal({
     totalMealGrams
   );
 
-  // Calculate nutritional values based on serving size (for foods) or use meal nutrients directly
   const getScaledNutrition = useCallback(() => {
-    // For meals, scale nutrients by amount in grams (mealScaleFactor)
     if (meal && mealNutrients) {
       return {
         name: foodMealName,
@@ -1440,7 +1372,6 @@ export function FoodMealTrackingDetailsModal({
       };
     }
 
-    // For foods, scale by serving size
     const scaleFactor = resolvedFoodServingMode ? servingSize : servingSize / 100;
 
     const effectiveProductDetails = refetchedProductDetails ?? productDetails;
@@ -1504,7 +1435,6 @@ export function FoodMealTrackingDetailsModal({
     { id: 'other', label: t('food.meals.other') },
   ];
 
-  // Gathers the modal-specific initial values, then hands off to the shared edit-pop-up state.
   const handleOpenEditPopUp = useCallback(() => {
     const productCode = getProductBarcodeFromSearchProduct(productFromSearch);
 
@@ -1554,8 +1484,6 @@ export function FoodMealTrackingDetailsModal({
     openEditPopUp,
   ]);
 
-  // The dispatch priority (meal > log > existing food > external product) lives here, where the
-  // mode is known, so the service receives a single tagged variant instead of a bag of optionals.
   const actionTarget = useMemo<FoodMealTrackingActionTarget>(() => {
     if (meal) {
       return { kind: 'meal', meal };
@@ -1631,7 +1559,6 @@ export function FoodMealTrackingDetailsModal({
     onClose();
   }, [onClose]);
 
-  // Reset matched portion and edit overrides when modal closes
   useEffect(() => {
     if (!visible) {
       const reset = () => {
@@ -1665,7 +1592,6 @@ export function FoodMealTrackingDetailsModal({
     );
   }
 
-  // Helper function to determine action label based on mode
   const getActionLabel = (): string => {
     if (meal) {
       return t('meals.logMeal');
@@ -1776,9 +1702,7 @@ export function FoodMealTrackingDetailsModal({
             }
           />
 
-          {/* Form Sections */}
           <View className="mt-6 gap-6">
-            {/* Same serving size input for both food and meal (editable, same UX) */}
             {mode !== 'meal' ? (
               resolvedFoodServingMode ? (
                 <View className="rounded-card border border-border-light bg-bg-card p-4">
@@ -1833,7 +1757,6 @@ export function FoodMealTrackingDetailsModal({
               />
             )}
 
-            {/* Meal Selection */}
             <View>
               <Text className="mb-3 text-xs font-semibold text-text-secondary">
                 {t('food.foodDetails.meal')}
@@ -1862,9 +1785,6 @@ export function FoodMealTrackingDetailsModal({
           </View>
         </View>
 
-        {/* footer is handled by FullScreenModal */}
-
-        {/* Date Picker Modal */}
         {isDatePickerVisible ? (
           <DatePickerModal
             visible={isDatePickerVisible}
@@ -1912,7 +1832,6 @@ export function FoodMealTrackingDetailsModal({
         >
           {editForm ? (
             <View className="gap-5">
-              {/* Food Name - same style as CreateCustomFoodModal */}
               <TextInput
                 label={t('food.foodDetails.foodName')}
                 value={editForm.name}
@@ -1923,7 +1842,6 @@ export function FoodMealTrackingDetailsModal({
                 icon={<Pencil size={theme.iconSize.md} color={theme.colors.text.tertiary} />}
               />
 
-              {/* Barcode - same layout as CreateCustomFoodModal with scan icon */}
               <BarcodeInput
                 label={t('food.foodDetails.barcode')}
                 value={editForm.barcode}
@@ -1934,7 +1852,6 @@ export function FoodMealTrackingDetailsModal({
                 onScanPress={openScanner}
               />
 
-              {/* Description */}
               <TextInput
                 label={t('food.foodDetails.description')}
                 value={editForm.description}
@@ -1946,7 +1863,6 @@ export function FoodMealTrackingDetailsModal({
                 multiline
               />
 
-              {/* Macronutrients - card layout like CreateCustomFoodModal */}
               <View className="flex-row items-center gap-2">
                 <BarChart size={theme.iconSize.lg} color={theme.colors.accent.primary} />
                 <Text className="text-xl font-bold text-text-primary">

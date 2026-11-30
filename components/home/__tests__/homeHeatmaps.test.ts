@@ -9,10 +9,6 @@ function code(...segments: string[]): string {
     .replace(/(^|[^:])\/\/.*$/gm, '$1');
 }
 
-/**
- * The home heatmaps cost two live queries each, so they must cost nothing while switched off:
- * the screen mounts one self-gating component and never subscribes on its behalf.
- */
 describe('home heatmaps', () => {
   it('is mounted once by the home screen, which reads no heatmap setting or data itself', () => {
     const screen = code('app', 'app', '(tabs)', 'index.tsx');
@@ -26,7 +22,6 @@ describe('home heatmaps', () => {
     const gate = component.indexOf("homeHeatmaps === 'none'");
 
     expect(gate).toBeGreaterThan(-1);
-    // The data hook lives in the per-card component, never above the gate.
     expect(component.indexOf('useActivityHeatmapDays(')).toBeGreaterThan(
       component.indexOf('function HomeHeatmapCard')
     );
@@ -43,7 +38,6 @@ describe('home heatmaps', () => {
     expect(component.slice(gate, component.indexOf('const sideBySide'))).toMatch(
       /<HomeHeatmapStripCard\b/
     );
-    // A source that is not shown must not subscribe.
     expect(component).toMatch(/enabled: sources\.includes\('workouts'\)/);
     expect(component).toMatch(/enabled: sources\.includes\('nutrition'\)/);
   });

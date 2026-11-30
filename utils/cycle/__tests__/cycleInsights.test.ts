@@ -102,8 +102,6 @@ describe('computeInsights', () => {
   });
 
   it('compares a session only with the same workout', () => {
-    // Regression: an arm day near every start against heavy leg days otherwise read as "your
-    // volume drops around your period".
     const workouts = periods.flatMap((p, i) => [
       { id: `arms${i}`, date: p.startDate, volume: 400, workoutKey: 'arms' },
       { id: `armsAway${i}`, date: p.startDate + 10 * 86_400_000, volume: 400, workoutKey: 'arms' },
@@ -160,7 +158,6 @@ it('finds personal sleep and energy differences only with sufficient recorded co
   });
   const sleepDays = insights.find((i) => i.kind === 'sleep_near_start')?.evidence.days;
   expect(sleepDays).toContain(day(0));
-  // Only the days near the start, not the comparison days, like every other observation.
   expect(sleepDays).not.toContain(day(7));
   expect(
     computeInsights({ periods, history: history(), dayLogs: logs.slice(0, 8) }).some(

@@ -50,10 +50,8 @@ import { NUTRITION_DAY_SHARE_SPEC } from '@/utils/share/shareKinds';
 
 export const GAME_BOY_DAY_SHARE_VERSION = gameBoyOpticalProtocol.gameBoyDayShareVersion;
 
-/** The key whose presence says "this is a cartridge day share", whatever its version turns out to be. */
 const GAME_BOY_DAY_SHARE_MARKER = '_gameBoyShare';
 
-/** [global food index, grams] — the cartridge's food-log record minus the day it already declared. */
 const dayLogSchema = z.tuple([
   z.number().int().min(0).max(65_535),
   z.number().int().min(0).max(65_535),
@@ -93,14 +91,12 @@ export function parseGameBoyDayShare(value: unknown): CompactGameBoyDayShare {
   return compact;
 }
 
-/** Envelope-local row ids. Namespaced per table and remapped on import, so fixed strings are safe. */
 function foodRowId(index: number): string {
   return `gb-day-food-${index}`;
 }
 
 interface WireFood {
   row: ShareRow;
-  /** Per-100 g macros, for scaling an entry's grams into what the receiver will display. */
   per100g: ShareNutrients;
   name: string;
 }
@@ -117,15 +113,6 @@ function wireFood(
     : catalogueFoodForCartridgeIndex(index);
   const catalogue = seed && localizeFood(seed);
 
-  // The receiver's own copy of a bundled food wins over the cartridge's, which carries only 16
-  // characters of the name and no micros. A custom food has no catalogue entry, so the tuple is
-  // all there is. Decigrams on the wire; whole grams in the database. Carbs are already TOTAL
-  // (fiber included) in the bundled tables AND in the cartridge's custom-food entry screen, which
-  // is the convention `foods.carbs` stores — so nothing is re-normalized here.
-  //
-  // Resolved ONCE: the food row and the per-100 g figures the entries are scaled from are the same
-  // numbers, and deriving them twice let them disagree. Listed field by field rather than spreading
-  // the seed row, which also carries `externalId`, `micros` and friends that are not macros.
   const per100g: ShareNutrients = catalogue
     ? {
         calories: catalogue.calories,
@@ -153,8 +140,6 @@ function wireFood(
     is_favorite: false,
     name,
     nutrition_basis: 'per_100g',
-    // A bundled food keeps the identity the receiver's own seeding used, so dedupe matches on
-    // `external_id` first. A custom food has none and falls through to name + macros.
     source: catalogue ? 'foundation' : 'gameboy',
     updated_at: nowMs,
     ...(catalogue?.barcode ? { barcode: catalogue.barcode } : undefined),
@@ -166,7 +151,6 @@ function wireFood(
   return { name, per100g, row };
 }
 
-/** Expand the compact cartridge schema into the `nutritionDay` envelope the importer consumes. */
 export function gameBoyDayShareToEnvelope(
   compact: CompactGameBoyDayShare,
   nowMs = Date.now(),
@@ -177,10 +161,6 @@ export function gameBoyDayShareToEnvelope(
     compact.foods.map((tuple) => [tuple[0], wireFood(tuple, nowMs, localizeFood)] as const)
   );
 
-  // Each log is resolved once, into the three things a log contributes: its diary row, its preview
-  // entry, and its share of the day's totals. Pairing the log with its food up front is what
-  // removes the `as WireFood` this used to need — `parseGameBoyDayShare` has already rejected a log
-  // pointing at an absent tuple, but a bare `Map.get` cannot say so.
   const resolvedLogs = compact.logs.map(([foodIndex, grams], position) => {
     const food = foods.get(foodIndex);
     if (!food) {
@@ -217,9 +197,6 @@ export function gameBoyDayShareToEnvelope(
         date: day.eventTimestamp,
         food_id: foodRowId(foodIndex),
         id: `gb-day-log-${position}`,
-        // Plaintext per-100 g snapshot; the importer re-encrypts it with this device's key. Values
-        // are per 100 g because `snapshot_basis` says so — `NutritionLog.getNutrients()` scales
-        // them by the logged gram weight.
         logged_calories: food.per100g.calories,
         logged_carbs: food.per100g.carbs,
         logged_fat: food.per100g.fat,
@@ -228,8 +205,6 @@ export function gameBoyDayShareToEnvelope(
         logged_protein: food.per100g.protein,
         snapshot_basis: 'per_100g',
         timezone: day.eventTimezone,
-        // The cartridge records no meal type, and guessing one from position in the day would
-        // invent information it never had.
         type: 'other',
         updated_at: nowMs,
       }) satisfies ShareRow
@@ -241,8 +216,6 @@ export function gameBoyDayShareToEnvelope(
     kind: 'nutritionDay',
     kindVersion: NUTRITION_DAY_SHARE_SPEC.kindVersion,
     records: {
-      // Only the foods an entry actually points at: the cartridge sends exactly those, and an
-      // unreferenced food row would be a food the receiver never asked to save.
       foods: [...foods.values()].map((food) => food.row),
       nutrition_logs: logs,
     },
@@ -255,7 +228,6 @@ export function gameBoyDayShareToEnvelope(
   };
 }
 
-/** Is this reassembled payload a Musclog GB day share rather than an app-built envelope? */
 export function isGameBoyDayShareJson(value: unknown): boolean {
   return hasCartridgeMarker(value, GAME_BOY_DAY_SHARE_MARKER);
 }

@@ -30,7 +30,6 @@ jest.mock('@/database/database-instance', () => {
         const property = clause.field.replace(/_([a-z])/g, (_m: string, c: string) =>
           c.toUpperCase()
         );
-        // `deleted_at = null` also matches a row whose column was never set (undefined).
         return clause.condition === null
           ? row[property] == null
           : row[property] === clause.condition;
@@ -172,7 +171,6 @@ describe('bodyweight rep ceiling', () => {
   });
 
   it('stores an explicit pick even when it equals the default: defaults depend on the movement', async () => {
-    // A lifter who chose 25 for pull-ups (default 15) must keep 25, so the pick itself is the row.
     await ExerciseUserSettingsService.setRepCeiling('ex-1', 25);
     expect(live()[0].repCeiling).toBe(25);
   });

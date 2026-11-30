@@ -242,7 +242,6 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
 
       setNutritionGoalsModalVisible(false);
       setPendingWizardPrefill(null);
-      // Delay so confetti fires after NutritionGoalsModal close animation (~300ms)
       triggerConfetti(ConfettiActivity.FIRST_MANUAL_NUTRITION_GOAL, 350);
     } catch (error) {
       handleError(error, 'GoalsManagementModal.handleSaveNutritionGoals', {
@@ -255,7 +254,6 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
     try {
       await ExerciseGoalService.saveGoal(data);
       setExerciseGoalCreationModalVisible(false);
-      // Delay so confetti fires after ExerciseGoalCreationModal close animation (~300ms)
       triggerConfetti(ConfettiActivity.FIRST_FITNESS_GOAL, 350);
     } catch (error) {
       console.error('Error saving exercise goal:', error);

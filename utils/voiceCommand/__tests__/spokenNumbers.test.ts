@@ -17,7 +17,6 @@ describe('toAsciiDigits', () => {
   });
 
   it('turns full-width digits into ASCII', () => {
-    // Only digits are mapped: a full-width letter is left as it is.
     expect(toAsciiDigits('５０００ ｍ')).toBe('5000 ｍ');
   });
 
@@ -65,47 +64,29 @@ describe('numberWordValue', () => {
 describe('word tables', () => {
   it('holds a half word in each Latin and Cyrillic language', () => {
     for (const word of [
-      'half', // en
-      'halb', // de
-      'halve', // nl
-      'media', // es
-      'meia', // pt
-      'demi', // fr
-      'mezza', // it
-      'pół', // pl
-      'половина', // ru
-      'yarım', // tr
+      'half',
+      'halb',
+      'halve',
+      'media',
+      'meia',
+      'demi',
+      'mezza',
+      'pół',
+      'половина',
+      'yarım',
     ]) {
       expect(HALF_WORDS.has(foldSpoken(word))).toBe(true);
     }
   });
 
   it('holds an article in each Latin language that has one', () => {
-    for (const word of [
-      'an', // en
-      'eine', // de
-      'een', // nl
-      'una', // es
-      'uma', // pt
-      'une', // fr
-      'uno', // it
-    ]) {
+    for (const word of ['an', 'eine', 'een', 'una', 'uma', 'une', 'uno']) {
       expect(ARTICLE_WORDS.has(foldSpoken(word))).toBe(true);
     }
   });
 
   it('holds a connector in each Latin and Cyrillic language', () => {
-    for (const word of [
-      'and', // en
-      'und', // de
-      'en', // nl
-      'y', // es
-      'e', // pt
-      'et', // fr
-      'i', // pl
-      'и', // ru
-      've', // tr
-    ]) {
+    for (const word of ['and', 'und', 'en', 'y', 'e', 'et', 'i', 'и', 've']) {
       expect(CONNECTOR_WORDS.has(foldSpoken(word))).toBe(true);
     }
   });

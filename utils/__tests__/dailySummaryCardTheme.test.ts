@@ -13,11 +13,6 @@ const themeEntries = THEME_IDS.map(
     ] as const
 );
 
-/**
- * The Daily Summary card is the ordinary card surface, washed with a little of the brand on the
- * dark themes. Its ink is the ordinary text ink; the rule that it stays readable on that fill lives
- * in `theme.audit.js` and is asserted for every theme at once.
- */
 describe('Daily Summary card theme', () => {
   it.each(themeEntries)(
     '%s washes the card with its own brand hue, if at all',
@@ -37,12 +32,7 @@ describe('Daily Summary card theme', () => {
   );
 });
 
-/**
- * The inset panel behind the card's weekly-average stat strip. It is the one translucent surface
- * that sits ON the card, so it must show as an inset without making the ink above it harder to read.
- */
 describe('Daily Summary card panel', () => {
-  /** Composite the panel's rgba wash over the opaque card. */
   const flatten = (wash: string, fill: string) => {
     const washed = chroma(wash);
 

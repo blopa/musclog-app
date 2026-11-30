@@ -17,10 +17,6 @@ jest.mock('@nozbe/watermelondb', () => ({
   },
 }));
 
-// Modules further down the graph still reach the database through the `database/index`
-// barrel; loading it for real would evaluate every WatermelonDB model against the `Q`-only
-// mock above (`class X extends Model` with `Model` undefined), so point it at the same
-// mocked instance.
 jest.mock('../../index', () => require('../../database-instance'));
 
 jest.mock('../../database-instance', () => {
@@ -37,11 +33,6 @@ jest.mock('../../database-instance', () => {
     fetch: jest.fn().mockResolvedValue([]),
   };
 
-  // Model `markAsDeleted` methods are `@writer`s, so a service holding an open write block
-  // has to reach them through `writer.callWriter`. Real WatermelonDB throws
-  // "callReader/callWriter call must call a reader/writer synchronously" when the callback
-  // is not a writer, and deadlocks when a writer is called without it — neither is
-  // observable through a bare `{}` writer, so expose the spy and let tests assert on it.
   const mockCallWriter = jest.fn((work: () => unknown) => Promise.resolve(work()));
   const mockWriter = { callWriter: mockCallWriter } as any;
 
@@ -71,11 +62,6 @@ jest.mock('@/services/healthConnectWorkout', () => ({
 
 const mockDatabase = database as jest.Mocked<typeof database>;
 
-/**
- * A collection stub that always answers both `find` and `query`. The service makes
- * incidental lookups around the call under test (calorie estimate, health sync); those
- * are caught and ignored by the service, but only if the collection responds at all.
- */
 const collection = (overrides: { fetch?: jest.Mock; find?: jest.Mock } = {}) => ({
   create: jest.fn().mockResolvedValue({}),
   find: overrides.find ?? jest.fn().mockResolvedValue(null),
@@ -89,8 +75,6 @@ const collection = (overrides: { fetch?: jest.Mock; find?: jest.Mock } = {}) => 
 describe('CardioLogService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    // `clearAllMocks` does not drain a `mockReturnValueOnce` queue, so a test that queues
-    // more collections than the service consumes would leak into the next one.
     mockDatabase.get.mockReset();
     mockDatabase.get.mockReturnValue(collection() as any);
   });
@@ -103,7 +87,6 @@ describe('CardioLogService', () => {
       writeWorkoutToHealthConnect: jest.Mock;
     };
 
-    /** Records what `prepareCreate` was asked to build, keyed by table. */
     function captureCreates() {
       const created: Record<string, any[]> = {};
       mockDatabase.get.mockImplementation((table: string) => {
@@ -142,7 +125,6 @@ describe('CardioLogService', () => {
       expect(created.workout_logs).toHaveLength(1);
       expect(created.workout_log_exercises).toHaveLength(1);
       expect(created.workout_log_sets).toBeUndefined();
-      // One writer for the whole log; a second write happens only to stamp a health record id.
       expect(mockDatabase.write).toHaveBeenCalledTimes(1);
       expect(mockDatabase.batch).toHaveBeenCalledTimes(1);
       expect(mockDatabase.batch).toHaveBeenCalledWith(

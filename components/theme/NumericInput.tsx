@@ -13,7 +13,6 @@ type TestNumericInputProps = {
   unitColor?: string;
   onIncrement?: () => void;
   onDecrement?: () => void;
-  // variant?: 'vertical' | 'horizontal';
 };
 
 export function NumericInput({
@@ -24,7 +23,6 @@ export function NumericInput({
   unitColor,
   onIncrement,
   onDecrement,
-  // variant = 'vertical',
 }: TestNumericInputProps) {
   const { t } = useTranslation();
   const theme = useTheme();

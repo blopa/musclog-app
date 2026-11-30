@@ -2,7 +2,7 @@ import { monthGridDays, weekdayDates } from '../monthGrid';
 
 describe('monthGridDays', () => {
   it('returns whole weeks and flags days outside the month', () => {
-    const days = monthGridDays(new Date(2024, 1, 15)); // Feb 2024 starts on a Thursday
+    const days = monthGridDays(new Date(2024, 1, 15));
     expect(days.length % 7).toBe(0);
     expect(days[0].date.getDay()).toBe(0);
     expect(days.filter((d) => d.inMonth)).toHaveLength(29);

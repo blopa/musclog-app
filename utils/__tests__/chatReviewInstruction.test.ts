@@ -7,11 +7,6 @@ jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: { get: jest.fn() },
 }));
 
-/**
- * The Tokenmaxxing chat review is the one second pass no code judges (a meal review is kept only
- * when it has fewer implausible numbers, an insight only when it has fewer ungrounded figures). So
- * the instruction is a checklist, and a draft that passes it must come back unchanged.
- */
 describe('getChatReviewInstruction', () => {
   const instruction = getChatReviewInstruction('pt-BR');
   const lines = instruction.split('\n');

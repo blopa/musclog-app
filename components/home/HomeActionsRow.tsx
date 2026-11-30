@@ -8,23 +8,10 @@ import { HOME_ACTIONS_PER_ROW, type HomeActionKey } from '@/constants/homeAction
 import { useAvailableHomeActions } from '@/hooks/useAvailableHomeActions';
 
 type HomeActionsRowProps = {
-  /** The user's stored choice, straight from settings — reconciled here, not by the caller. */
   selected: readonly HomeActionKey[];
   onActionPress: (key: HomeActionKey) => void;
 };
 
-/**
- * The home screen's quick-action grid.
- *
- * The grid is `HOME_ACTIONS_PER_ROW` wide and this is the only place that knows it:
- * `ActionButton` fills whatever box it is given rather than carrying a basis of its own,
- * so it stays usable in a layout that is not this one.
- *
- * The stored selection is reconciled rather than filtered — an action this device cannot
- * offer would otherwise leave the row short, so the gap is topped up rather than rendered
- * as a hole. `VisualSettingsModal` runs the same reconciliation and persists the result;
- * this one is for rendering only.
- */
 export function HomeActionsRow({ onActionPress, selected }: HomeActionsRowProps) {
   const { t } = useTranslation();
   const available = useAvailableHomeActions();

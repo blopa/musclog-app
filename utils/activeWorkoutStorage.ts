@@ -7,9 +7,6 @@ const WORKOUT_INSIGHTS_PREFIX = 'workout_insights_';
 const REST_TIMER_END_AT_KEY = 'rest_timer_end_at';
 const REST_TIMER_WORKOUT_KEY = 'rest_timer_workout_log_id';
 
-/**
- * Get the active workout log ID from AsyncStorage
- */
 export async function getActiveWorkoutLogId(): Promise<string | null> {
   try {
     return await AsyncStorage.getItem(ACTIVE_WORKOUT_KEY);
@@ -19,9 +16,6 @@ export async function getActiveWorkoutLogId(): Promise<string | null> {
   }
 }
 
-/**
- * Set the active workout log ID in AsyncStorage
- */
 export async function setActiveWorkoutLogId(workoutLogId: string): Promise<void> {
   try {
     await AsyncStorage.setItem(ACTIVE_WORKOUT_KEY, workoutLogId);
@@ -31,24 +25,17 @@ export async function setActiveWorkoutLogId(workoutLogId: string): Promise<void>
   }
 }
 
-/**
- * Clear the active workout log ID from AsyncStorage and dismiss the active workout notification.
- * Uses atomic multiRemove to prevent race conditions.
- */
 export async function clearActiveWorkoutLogId(): Promise<void> {
   try {
     const workoutLogId = await getActiveWorkoutLogId();
     const keysToRemove: string[] = [ACTIVE_WORKOUT_KEY];
 
-    // Collect all keys to remove in a single atomic operation
     if (workoutLogId) {
       keysToRemove.push(`${WORKOUT_INSIGHTS_PREFIX}${workoutLogId}`);
     }
 
-    // Atomic removal of all keys at once to prevent race conditions
     await AsyncStorage.multiRemove(keysToRemove);
 
-    // Dismiss notification after storage is cleared
     await NotificationService.dismissActiveWorkoutNotification();
     await NotificationService.cancelUnfinishedWorkoutReminder();
     await NotificationService.cancelRestTimerNotification();
@@ -58,17 +45,11 @@ export async function clearActiveWorkoutLogId(): Promise<void> {
   }
 }
 
-/**
- * Check if there's an active workout
- */
 export async function hasActiveWorkout(): Promise<boolean> {
   const workoutLogId = await getActiveWorkoutLogId();
   return workoutLogId !== null;
 }
 
-/**
- * Get the dismissed insights for a specific workout
- */
 export async function getDismissedInsights(workoutLogId: string): Promise<{ fueling?: boolean }> {
   try {
     const data = await AsyncStorage.getItem(`${WORKOUT_INSIGHTS_PREFIX}${workoutLogId}`);
@@ -79,9 +60,6 @@ export async function getDismissedInsights(workoutLogId: string): Promise<{ fuel
   }
 }
 
-/**
- * Mark an insight as dismissed for a specific workout
- */
 export async function setInsightDismissed(
   workoutLogId: string,
   insightType: 'fueling'
@@ -98,10 +76,6 @@ export async function setInsightDismissed(
   }
 }
 
-/**
- * Get the wall-clock end timestamp for the current rest timer.
- * Returns null if no timer is stored or it belongs to a different workout.
- */
 export async function getRestTimerEndAt(workoutLogId: string): Promise<number | null> {
   try {
     const [endAt, ownerLogId] = await Promise.all([
@@ -120,9 +94,6 @@ export async function getRestTimerEndAt(workoutLogId: string): Promise<number | 
   }
 }
 
-/**
- * Persist the wall-clock end timestamp for the current rest timer.
- */
 export async function setRestTimerEndAt(workoutLogId: string, endAt: number): Promise<void> {
   try {
     await Promise.all([
@@ -134,10 +105,6 @@ export async function setRestTimerEndAt(workoutLogId: string, endAt: number): Pr
   }
 }
 
-/**
- * Clear the rest timer end timestamp from AsyncStorage.
- * Call this when the rest is skipped, completed, or the workout ends.
- */
 export async function clearRestTimerEndAt(): Promise<void> {
   try {
     await Promise.all([
@@ -149,10 +116,6 @@ export async function clearRestTimerEndAt(): Promise<void> {
   }
 }
 
-/**
- * Prune any orphaned workout insight dismissal states from AsyncStorage.
- * Clears all insight keys except for the one belonging to the currently active workout.
- */
 export async function pruneWorkoutInsights(): Promise<void> {
   try {
     const activeWorkoutLogId = await getActiveWorkoutLogId();

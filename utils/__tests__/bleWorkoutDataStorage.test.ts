@@ -206,7 +206,6 @@ describe('bleWorkoutDataStorage', () => {
       expect(slug).toHaveLength(40);
     });
 
-    // An unnamed / entirely non-alphanumeric exercise would otherwise produce `ble__set1_...`.
     it('falls back to "exercise" when the name slugifies to nothing', () => {
       expect(buildBleWorkoutFileName('!!!', 3, 0)).toMatch(/^ble_exercise_set3_/);
     });
@@ -265,8 +264,6 @@ describe('bleWorkoutDataStorage', () => {
       expect(parsed.exerciseName).toBe('Bench Press');
     });
 
-    // The streaming path exists so a long set never has to materialise every sample in RAM;
-    // the NDJSON temp file has to come out the other side as a *valid* JSON array.
     it('streams an NDJSON temp file into a valid JSON array without loading it all into memory', async () => {
       mockDirs.add(`${TRACKING_DIR}/session-1`);
       const samplesFile = new File(`${TRACKING_DIR}/session-1`, 'samples.ndjson');
@@ -336,8 +333,6 @@ describe('bleWorkoutDataStorage', () => {
       expect(JSON.parse(lines[1]).timestamp).toBe(2);
     });
 
-    // Called from the BLE notification handler on every flush; an empty batch is the common
-    // case and must not touch the filesystem.
     it('does not write anything for an empty batch', () => {
       const file = makeNdjsonFile([]);
       const before = mockFs.get(file.uri)!.content;
@@ -383,8 +378,6 @@ describe('bleWorkoutDataStorage', () => {
       expect(files[0].uri).toBe(`${DATA_DIR}/ble_new.json`);
     });
 
-    // A truncated write (app killed mid-save) or a `data_points_*.json` sidecar must not take
-    // the whole BLE data list down with it.
     it('skips unparseable and structurally invalid files instead of throwing', async () => {
       writeFile(`${DATA_DIR}/ble_good.json`, JSON.stringify({ ...metadata(), samples: [] }));
       writeFile(`${DATA_DIR}/ble_truncated.json`, '{"version": 1, "sam');
@@ -412,9 +405,6 @@ describe('bleWorkoutDataStorage', () => {
   });
 
   describe('data point files', () => {
-    // `compressRawToDataPoints` streams the saved file line by line and only recognises a
-    // sample when the whole object sits on one line — i.e. it is coupled to the NDJSON
-    // streaming save path, which is what both production callers use.
     const saveStreamed = async (sampleCount: number) => {
       await saveBleWorkoutFile({
         ...metadata({ sampleCount }),
@@ -424,7 +414,6 @@ describe('bleWorkoutDataStorage', () => {
     };
 
     it('downsamples with a uniform stride derived from sampleCount and reps', async () => {
-      // 500 samples, 4 reps -> max(4 * 10, 50) = 50 points -> stride 10 -> 50 kept.
       const bleUri = await saveStreamed(500);
 
       const outUri = await compressRawToDataPoints(bleUri, 'set-1', 4);
@@ -435,7 +424,6 @@ describe('bleWorkoutDataStorage', () => {
       expect(points.map((p: BleWorkoutSample) => p.timestamp).slice(0, 3)).toEqual([0, 10, 20]);
     });
 
-    // Short sets must not be thinned below the floor that makes the rep chart legible.
     it('keeps every sample when there are fewer than the minimum data points', async () => {
       const bleUri = await saveStreamed(20);
 
@@ -534,7 +522,6 @@ describe('bleWorkoutDataStorage', () => {
       expect(mockFs.has(`${TRACKING_DIR}/fresh/samples.ndjson`)).toBe(true);
     });
 
-    // A session directory with no samples file is a crashed recording with nothing to recover.
     it('deletes a session directory that has no samples file at all', async () => {
       mockDirs.add(TRACKING_DIR);
       mockDirs.add(`${TRACKING_DIR}/orphan`);
@@ -551,7 +538,6 @@ describe('bleWorkoutDataStorage', () => {
       expect(deleteAsync).not.toHaveBeenCalled();
     });
 
-    // Cleanup runs on app start; a stat failure must not surface to the user.
     it('still attempts a delete when stat-ing the samples file throws', async () => {
       mockDirs.add(TRACKING_DIR);
       writeFile(`${TRACKING_DIR}/broken/samples.ndjson`, '{}');

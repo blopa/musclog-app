@@ -32,8 +32,6 @@ import type { EditFieldConfig, EditFormValues } from './types';
 
 export type SaveRecordContext = { units: Units };
 
-// Muscle groups for Exercise
-// Cover all persisted muscle_group values (create flow uses arms/legs/core too).
 const MUSCLE_GROUPS = [
   'chest',
   'back',
@@ -54,7 +52,6 @@ const MUSCLE_GROUPS = [
   'other',
 ] as const;
 
-// Equipment types for Exercise
 const EQUIPMENT_TYPES = [
   'dumbbell',
   'barbell',
@@ -70,7 +67,6 @@ const EQUIPMENT_TYPES = [
   'other',
 ] as EquipmentType[];
 
-// Mechanic types for Exercise
 const MECHANIC_TYPES = [
   'compound',
   'isolation',
@@ -81,7 +77,6 @@ const MECHANIC_TYPES = [
   'other',
 ] as MechanicType[];
 
-// User metric types
 const USER_METRIC_TYPES = [
   'weight',
   'body_fat',
@@ -109,18 +104,12 @@ const USER_METRIC_TYPES = [
   'other',
 ] as const;
 
-// Meal types for Nutrition Log
 const MEAL_TYPES = ['breakfast', 'lunch', 'dinner', 'snack', 'other'] as const;
 
-// Eating phases for Nutrition Goal
 const EATING_PHASES = ['cut', 'maintain', 'bulk'] as const;
 
-// Checkin statuses for Nutrition Checkin
 const CHECKIN_STATUSES = ['pending', 'ahead', 'onTrack', 'behind'] as const;
 
-// Only attached to entities whose stored timezone is actually read back (nutrition
-// logs, user metrics, workout logs, nutrition check-ins) — entities that merely
-// capture the offset at creation time must not expose it as an editable field.
 const TIMEZONE_FIELD: EditFieldConfig = {
   type: 'text',
   key: 'timezone',
@@ -131,20 +120,10 @@ const TIMEZONE_FIELD: EditFieldConfig = {
     typeof value === 'string' && isTimezoneOffset(value.trim()) ? null : 'common.invalidTimezone',
 };
 
-/**
- * Normalize a raw timezone form value into the trimmed `±HH:MM` string the services
- * expect, preserving "not provided": `undefined` stays `undefined` so partial-update
- * services skip the field instead of writing an empty string.
- */
 function coerceTimezoneInput(value: unknown): string | undefined {
   return value === undefined ? undefined : String(value).trim();
 }
 
-/**
- * Get edit field configuration for a given entity type.
- * @param entityType The entity type to get fields for.
- * @param units Optional user unit system, used to show correct unit labels (kg vs lbs, cm vs in).
- */
 export function getEditFields(entityType: DataLogModalVariant, units?: Units): EditFieldConfig[] {
   const weightUnitLabel = units === 'imperial' ? 'lbs' : 'kg';
   const lengthUnitLabel = units === 'imperial' ? 'in' : 'cm';
@@ -573,14 +552,10 @@ export function getEditFields(entityType: DataLogModalVariant, units?: Units): E
       ];
 
     default:
-      // For unsupported entity types, return empty array
       return [];
   }
 }
 
-/**
- * Extract initial values from a database record
- */
 export async function getInitialValues(
   entityType: DataLogModalVariant,
   record: Model
@@ -690,13 +665,6 @@ export async function getInitialValues(
   }
 }
 
-/**
- * Save updated values to the database via service layer
- * @param entityType
- * @param recordId
- * @param values
- * @param context - Optional context e.g. { units } for userMetric weight/height conversion
- */
 export async function saveRecord(
   entityType: DataLogModalVariant,
   recordId: string,
@@ -790,7 +758,6 @@ export async function saveRecord(
         amount: values.amount as number | undefined,
         mealType: values.mealType as MealType | undefined,
         timezone: coerceTimezoneInput(values.timezone),
-        // Note: portionId editing would require fetching available portions, deferred for now
       });
       break;
 
@@ -853,15 +820,10 @@ export async function saveRecord(
     }
 
     default:
-      // Implement saving for this entity type or remove from supported types
       throw new Error(`Saving not implemented for entity type: ${entityType}`);
   }
 }
 
-/**
- * Get create field configuration for a given entity type.
- * Similar to getEditFields but may include extra fields only relevant on creation (e.g. sender for chatMessage).
- */
 export function getCreateFields(entityType: DataLogModalVariant, units?: Units): EditFieldConfig[] {
   if (entityType === 'chatMessage') {
     return [
@@ -893,9 +855,6 @@ export function getCreateFields(entityType: DataLogModalVariant, units?: Units):
   return getEditFields(entityType, units);
 }
 
-/**
- * Get default (empty) initial values for creating a new record.
- */
 export function getCreateInitialValues(
   entityType: DataLogModalVariant,
   units?: Units
@@ -974,9 +933,6 @@ export function getCreateInitialValues(
   }
 }
 
-/**
- * Create a new record in the database via service layer.
- */
 export async function createRecord(
   entityType: DataLogModalVariant,
   values: EditFormValues,

@@ -9,7 +9,6 @@ export const BLEEDING_LEVELS: BleedingLevel[] = [
   'very_heavy',
 ];
 
-/** Days with actual bleeding (spotting counts: it is what a user marks on the calendar). */
 export function isBleeding(level: BleedingLevel | null | undefined): boolean {
   return level != null && level !== 'none';
 }
@@ -34,18 +33,12 @@ export function isEmptyDayLog(
   );
 }
 
-/**
- * Tapping a symptom chip adds it (unrated: "present" is a complete answer) or removes it. It used
- * to step through mild -> moderate -> severe -> off, so taking back one tap took three more and
- * the only hint was a line of small print. Severity is a separate, optional choice.
- */
 export function toggleSymptom(symptoms: DaySymptom[], key: string): DaySymptom[] {
   return symptoms.some((s) => s.key === key)
     ? symptoms.filter((s) => s.key !== key)
     : [...symptoms, { key, severity: null }];
 }
 
-/** Rate (or, with `null`, un-rate) a symptom already logged; tapping the chosen rating clears it. */
 export function setSymptomSeverity(
   symptoms: DaySymptom[],
   key: string,
@@ -56,7 +49,6 @@ export function setSymptomSeverity(
   );
 }
 
-/** Choosing "no symptoms" and logging a symptom contradict each other, so one clears the other. */
 export function withNoSymptoms(
   log: Pick<CycleDayLogDto, 'symptoms' | 'noSymptoms'>,
   noSymptoms: boolean
@@ -87,7 +79,6 @@ export function serializeQuickLog(keys: string[]): string {
   return [...new Set(keys)].slice(0, MAX_QUICK_LOG).join(',');
 }
 
-/** Pin on a full list is refused rather than silently evicting something the user chose. */
 export function togglePinned(keys: string[], key: string): string[] {
   if (keys.includes(key)) {
     return keys.filter((k) => k !== key);
@@ -96,15 +87,9 @@ export function togglePinned(keys: string[], key: string): string[] {
   return keys.length >= MAX_QUICK_LOG ? keys : [...keys, key];
 }
 
-/** Symptoms logged on at least this many days in at least this many different cycles. */
 export const PIN_SUGGESTION_MIN_DAYS = 3;
 export const PIN_SUGGESTION_MIN_CYCLES = 2;
 
-/**
- * A symptom worth offering to pin: logged often, across cycles, not pinned already and not
- * suggested before. `cycleStarts` are ascending period start days; a day belongs to the latest
- * start at or before it.
- */
 export function suggestPin(
   dayLogs: Pick<CycleDayLogDto, 'date' | 'symptoms'>[],
   cycleStarts: number[],
@@ -135,7 +120,6 @@ export function suggestPin(
   return candidates[0]?.[0] ?? null;
 }
 
-/** An empty day to build a patch on, for a day nothing was logged on yet. */
 export function blankDayLog(date: number): Omit<CycleDayLogDto, 'id' | 'timezone'> {
   return {
     date,
@@ -148,7 +132,6 @@ export function blankDayLog(date: number): Omit<CycleDayLogDto, 'id' | 'timezone
   };
 }
 
-/** Applies a patch to a day, keeping everything it does not mention. */
 export function patchDayLog(
   existing:
     | Pick<

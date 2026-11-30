@@ -27,10 +27,6 @@ type StorageUsageModalProps = {
   onClose: () => void;
 };
 
-/**
- * Translation keys are whole-key tables (never built from the id) so `check-translations` sees
- * them.
- */
 const CATEGORY_NAME_KEYS: Record<StorageCategoryId, string> = {
   database: 'settings.advancedSettings.storage.categories.database.name',
   photos: 'settings.advancedSettings.storage.categories.photos.name',
@@ -85,7 +81,6 @@ export function StorageUsageModal({ visible, onClose }: StorageUsageModalProps) 
     [locale, unitLabels]
   );
 
-  // Bumping this re-measures; the previous numbers stay on screen until the new ones arrive.
   const [reloadKey, setReloadKey] = useState(0);
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
 

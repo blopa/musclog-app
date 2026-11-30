@@ -1,28 +1,31 @@
-import { Bug, Lightbulb, Mail, MessageCircle, Star } from 'lucide-react-native';
+import { Bug, Heart, Lightbulb, Mail, MessageCircle, Star } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Platform } from 'react-native';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
+import { SupporterModal } from '@/components/modals/SupporterModal';
 import { GOOGLE_PLAY_URL } from '@/components/website/storeLinks';
 import { DISCORD_INVITE_URL } from '@/constants/misc';
 import { useSnackbar } from '@/context/SnackbarContext';
+import { useSupporterRecord } from '@/hooks/useSupporter';
 import { useTheme } from '@/hooks/useTheme';
 import { getAppBuildInfo } from '@/utils/appBuildInfo';
 import { buildIssueUrl, buildSupportMailto, type FeedbackEnvironment } from '@/utils/feedbackLinks';
+import {
+  isSupporterSellingEnabled,
+  isSupporterStoreAvailable,
+} from '@/utils/supporter/supporterAvailability';
 
 import { SettingsCard } from './SettingsCard';
 
-/**
- * One place to report a bug, ask for a feature, join the community or email support. Every route
- * is a link the user's own browser or mail app opens with the version, platform and language
- * pre-filled — nothing is sent from here, and nothing about the person is included.
- */
 export function HelpAndFeedbackCard() {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
   const { showSnackbar } = useSnackbar();
   const [isMenuVisible, setIsMenuVisible] = useState(false);
+  const [isSupporterVisible, setIsSupporterVisible] = useState(false);
+  const isSupporter = useSupporterRecord()?.owned === true;
 
   const open = (url: string) => {
     Linking.openURL(url).catch(() =>
@@ -48,6 +51,16 @@ export function HelpAndFeedbackCard() {
     onPress,
   });
 
+  const supporterHint = () => {
+    if (isSupporter) {
+      return t('supporter.row.thanksSubtitle');
+    }
+
+    return isSupporterSellingEnabled()
+      ? t('supporter.row.subtitle')
+      : t('supporter.row.restoreSubtitle');
+  };
+
   const discordUrl = DISCORD_INVITE_URL;
   const items: BottomPopUpMenuItem[] = [
     item(
@@ -62,7 +75,6 @@ export function HelpAndFeedbackCard() {
       t('settings.helpAndFeedback.githubHint'),
       () => open(buildIssueUrl('feature', environment()))
     ),
-    // No community server yet: the item simply does not exist until there is an invite.
     ...(discordUrl
       ? [
           item(
@@ -73,8 +85,6 @@ export function HelpAndFeedbackCard() {
           ),
         ]
       : []),
-    // The iOS build is TestFlight-only, so there is no public listing to rate yet. A button opens
-    // the store page (Google's guidance); only the idle-moment prompt uses `requestReview()`.
     ...(Platform.OS === 'ios'
       ? []
       : [
@@ -88,6 +98,9 @@ export function HelpAndFeedbackCard() {
     item(Mail, t('settings.helpAndFeedback.email'), t('settings.helpAndFeedback.emailHint'), () =>
       open(buildSupportMailto(environment()))
     ),
+    ...(isSupporterStoreAvailable()
+      ? [item(Heart, t('supporter.row.title'), supporterHint(), () => setIsSupporterVisible(true))]
+      : []),
   ];
 
   return (
@@ -104,6 +117,8 @@ export function HelpAndFeedbackCard() {
         title={t('settings.helpAndFeedback.title')}
         items={items}
       />
+      {/* eslint-disable-next-line local/no-sibling-modals */}
+      <SupporterModal visible={isSupporterVisible} onClose={() => setIsSupporterVisible(false)} />
     </>
   );
 }

@@ -487,11 +487,11 @@
       "centerButton": {
         "label": "Mittlere Taste",
         "popupTitle": "Mittlere Taste",
-        "popupSubtitle": "Wähle, was die große Taste in der Mitte der Leiste macht.",
+        "popupSubtitle": "Wähle, was die große Taste in der Mitte der Leiste macht. Du kannst auch wechseln, indem du sie gedrückt hältst und zur Seite wischst.",
         "options": {
           "camera": {
             "label": "Kamera",
-            "description": "Öffnet die smarte Kamera für Barcodes, Etiketten und Mahlzeitenfotos."
+            "description": "Öffnet die smarte Kamera für Barcodes, Etiketten und Mahlzeitenfotos. Gedrückt halten und nach oben wischen, um zu sprechen."
           },
           "voice": {
             "label": "Sprache zu Text",

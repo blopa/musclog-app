@@ -123,13 +123,7 @@ import { getSimpleServingDisplay } from '@/utils/foodDisplay';
 import { handleError } from '@/utils/handleError';
 import { nutritionGoalsToInput, nutritionGoalToInitialValues } from '@/utils/nutritionGoals';
 
-/**
- * Check if there are duplicate foods among UNGROUPED items only.
- * Foods with group_id are excluded from merging - they're already part of a meal group.
- * Returns true only if there are duplicates among ungrouped foods.
- */
 function mealHasUngroupedDuplicateFoods(mealFoods: { log: NutritionLog }[]): boolean {
-  // Filter out grouped foods (they have group_id)
   const ungroupedFoods = mealFoods.filter((entry) => !entry.log.groupId);
 
   const groupedByFood = new Map<string, typeof ungroupedFoods>();
@@ -229,16 +223,12 @@ export default function FoodScreen() {
   } = useMealGroupUi();
 
   const screenModals = useFoodScreenModals();
-  // A tapped open link (`/open#food=…`) goes straight to the review in the external food log modal.
   const { incoming: incomingFoodLog, clearIncoming: clearIncomingFoodLog } = useIncomingOpenLink(
     'food',
     screenModals.externalFoodLog.open
   );
-  // `date` (yyyy-MM-dd) opens the diary on a specific day, e.g. a day the Weekly Review is missing.
   const { date: dateParam } = useLocalSearchParams<{ date?: string }>();
   const [selectedDate, setSelectedDate] = useState(() => localCalendarDayFromParam(dateParam));
-  // The diary is a tab kept mounted while hidden: a later `date` arrives without a remount, and the
-  // screen can outlive midnight (if it was showing today, it moves to the new today).
   useOnChange(dateParam, (_previous, next) => {
     if (next) {
       setSelectedDate(localCalendarDayFromParam(next));
@@ -251,26 +241,19 @@ export default function FoodScreen() {
       setSelectedDate(next);
     }
   });
-  // A voice command that landed here: the copy review or the food search, on the day it named.
   const { copyScope, openWholeCopyDay } = useDiaryVoiceActions({
     setSelectedDate,
     selectMealType,
     openCopyDay: screenModals.copyDay.open,
     openFoodSearch: screenModals.foodSearch.open,
-    // Creating a custom food is where a search that found nothing continues.
     isTaskOpen:
       screenModals.copyDay.visible ||
       screenModals.foodSearch.visible ||
       screenModals.createCustomFood.visible,
   });
 
-  // The optical send target is captured before each share handler clears its menu selection, so the
-  // screen-level sender can outlive the menu that launched it. One slot, not one per kind: only
-  // one send screen can be open at a time, and `ShareSendTarget` already discriminates the kinds.
   const [shareTarget, setShareTarget] = useState<ShareSendTarget | null>(null);
 
-  // Keep camera context aware of the current date so the nav-bar camera button
-  // (which has no logDate) also opens FoodMealTrackingDetailsModal on the right date.
   useEffect(() => {
     setCurrentDate(selectedDate);
     return () => setCurrentDate(undefined);
@@ -294,7 +277,6 @@ export default function FoodScreen() {
   const [resolvedLogs, setResolvedLogs] = useState<ResolvedLogEntry[]>([]);
   const [isResolvingRelations, setIsResolvingRelations] = useState(false);
 
-  // Show skeleton until data is loaded
   const isScreenLoading = isLoading || isResolvingRelations;
 
   const closeEditCurrentGoal = screenModals.editCurrentGoal.close;
@@ -349,9 +331,7 @@ export default function FoodScreen() {
             let food: Food | null = null;
             try {
               food = await log.food;
-            } catch {
-              // Food may be deleted; we still show the log using snapshot name and nutrients
-            }
+            } catch {}
 
             const [nutrients, gramWeight, displayName] = await Promise.all([
               log.getNutrients(),
@@ -380,7 +360,6 @@ export default function FoodScreen() {
     };
   }, [logs]);
 
-  // Calculate calories consumed and macros — prefer resolved macros for dynamic goals
   const effectiveGoalCalories =
     resolvedMacros?.totalCalories ?? nutritionGoal?.totalCalories ?? 2500;
   const effectiveGoalProtein = resolvedMacros?.protein ?? nutritionGoal?.protein ?? 150;
@@ -399,7 +378,6 @@ export default function FoodScreen() {
     };
   }, [dailyNutrients, effectiveGoalCalories]);
 
-  // ALL logs by meal type — used by action handlers (delete all, move, copy, split, scale, etc.)
   const mealsByType = useMemo(() => {
     const meals: Record<string, (typeof resolvedLogs)[number][]> = {
       breakfast: [],
@@ -418,7 +396,6 @@ export default function FoodScreen() {
     return meals;
   }, [resolvedLogs]);
 
-  // Ungrouped logs only — used for rendering individual FoodItemCards
   const ungroupedByType = useMemo(() => {
     const meals: Record<string, (typeof resolvedLogs)[number][]> = {
       breakfast: [],
@@ -437,7 +414,6 @@ export default function FoodScreen() {
     return meals;
   }, [resolvedLogs]);
 
-  // Group logs that belong to a named meal (have a group_id) by meal type
   const mealGroupsByType = useMemo(() => {
     const groups: Record<string, MealGroup[]> = {
       breakfast: [],
@@ -447,7 +423,6 @@ export default function FoodScreen() {
       other: [],
     };
 
-    // Collect entries per groupId per mealType
     const groupMap: Record<string, Record<string, (typeof resolvedLogs)[number][]>> = {
       breakfast: {},
       lunch: {},
@@ -468,7 +443,6 @@ export default function FoodScreen() {
       }
     });
 
-    // Convert to array of MealGroup with aggregated totals
     Object.entries(groupMap).forEach(([type, typeGroups]) => {
       Object.entries(typeGroups).forEach(([groupId, entries]) => {
         groups[type].push({
@@ -489,8 +463,6 @@ export default function FoodScreen() {
     mealGroupsByType,
   });
 
-  // One sheet at a time. A food's menu, a meal section's menu, a grouped meal's menu and a
-  // long-press selection each file a request; `DiaryActionPanels` owns the sheet and the write.
   const [actionRequest, setActionRequest] = useState<DiaryActionRequest | null>(null);
   const finishActionRequest = () => {
     setActionRequest(null);
@@ -598,7 +570,6 @@ export default function FoodScreen() {
     };
   }, [mealGroupsByType]);
 
-  // Check if all meals are empty AND no food has ever been tracked
   const hasNoFood = !isScreenLoading && totalCount === 0;
   const {
     confirmVisible: fastingConfirmVisible,
@@ -614,17 +585,10 @@ export default function FoodScreen() {
     selectedDate,
     hasLoggedFoodOnSelectedDay: logs.length > 0,
   });
-  // Brand-new users stay on the global empty-diary onboarding card instead of the fasting-day
-  // affordance; once there's any food history, empty selected days can offer fasting actions.
   const showTrackedDayContent = !hasNoFood;
-  // Food shows the review card when a week is waiting, and on days without a summary card (empty
-  // and fasting days); otherwise the way in is the summary card's menu, which also says where
-  // today's targets come from.
   const reviewStatus = useWeeklyReviewStatus();
   const showReviewCard =
     !!reviewStatus?.ready || !resolvedMacros || !showTrackedDayContent || isFastedDayView;
-  // Same emptiness signal the fasting prompt uses (this day, not the whole diary). A day
-  // already flagged as a fast renders only FastingDayCard, so this never competes with it.
   const showCopyDayPrompt = !isScreenLoading && showTrackedDayContent && logs.length === 0;
 
   const handleSendMealGroupToPhone = () => {
@@ -694,7 +658,6 @@ export default function FoodScreen() {
       }));
       const totals = sumMacros(selectedMealGroup.entries);
 
-      // Get the meal type from the first entry
       const mealType = selectedMealGroup.entries[0]?.log.type || 'other';
 
       if (isCoachReplyBusy()) {
@@ -702,7 +665,6 @@ export default function FoodScreen() {
         return;
       }
 
-      // The coach writes the critique where the person can watch it, so open it straight away.
       await SettingsService.setCoachConversationContext('nutrition');
       void startCoachReply({
         kind: 'mealCritique',
@@ -724,10 +686,6 @@ export default function FoodScreen() {
     }
   };
 
-  /**
-   * "Unpack meal": the group's foods become loose diary items. Lossless, so it runs without a
-   * confirmation and offers Undo instead, which files the same logs back under the same group.
-   */
   const handleUnpackMealGroup = async () => {
     const mealGroup = selectedMealGroup;
     closeMealGroupMenu(true);
@@ -780,11 +738,6 @@ export default function FoodScreen() {
     }
   };
 
-  /**
-   * The "Send to phone" row. Identical on all three menus but for its description and what it
-   * captures — it was pasted out three times, so a change to the icon or the shared title had to
-   * be made three times to stay consistent.
-   */
   const sendToPhoneMenuItem = (descriptionKey: string, onPress: () => void) => ({
     icon: QrCode,
     iconColor: theme.colors.status.purple,
@@ -829,8 +782,6 @@ export default function FoodScreen() {
       description: t('food.actions.createMealDesc'),
       onPress: handleFoodCreateMeal,
     },
-    // Only a real food row can be sent: a log whose food was deleted carries an encrypted snapshot,
-    // which is not something the other phone could save.
     ...(selectedFoodItem?.food
       ? [sendToPhoneMenuItem('food.actions.sendFoodToPhoneDesc', handleSendFoodToPhone)]
       : []),
@@ -847,7 +798,6 @@ export default function FoodScreen() {
         }
       },
     },
-    // delete should always be the last one
     {
       icon: Trash2,
       iconColor: theme.colors.status.error,
@@ -888,8 +838,6 @@ export default function FoodScreen() {
       return;
     }
 
-    // The receiver saves this as an ordinary meal, so it needs a name it can be recognised by
-    // later — "Breakfast" alone would collide with every other breakfast ever received.
     setShareTarget({
       kind: 'loggedMeal',
       logs,
@@ -903,8 +851,6 @@ export default function FoodScreen() {
 
   const handleSendDayToPhone = () => {
     screenModals.dailySummaryMenu.close();
-    // The whole day, in one payload the receiver files back into its own diary — not a recipe, the
-    // way `handleSendMealToPhone` sends a section. Musclog GB's SHARE DAY sends the same kind.
     setShareTarget({
       dayKey: nutritionDayShareKey(selectedDate),
       kind: 'nutritionDay',
@@ -929,7 +875,6 @@ export default function FoodScreen() {
   };
 
   const handleConfirmMergeDuplicates = async () => {
-    // Determine if we're merging for a meal type or a meal group
     const entries = selectedMealForMenu
       ? mealsByType[selectedMealForMenu] || []
       : selectedMealGroup?.entries || [];
@@ -991,8 +936,6 @@ export default function FoodScreen() {
     screenModals.copyDay.setLoading(true);
     await flushLoadingPaint();
     try {
-      // Re-read the source day at confirm time so the write works off fresh records
-      // rather than the model instances the preview captured.
       const meals = copyScope?.meals;
       const sourceLogs = meals
         ? await NutritionService.getNutritionLogsForMeal(sourceDate, meals.source)
@@ -1146,7 +1089,6 @@ export default function FoodScreen() {
         }
       },
     },
-    // delete should always be the last one
     {
       icon: Trash2,
       iconColor: theme.colors.status.error,
@@ -1175,7 +1117,6 @@ export default function FoodScreen() {
       description: t('food.actions.scaleMealPortionDesc'),
       onPress: () => requestGroupAction('scale'),
     },
-    // A one-row group (a single-row AI meal) is one custom food: there is nothing to unpack.
     ...(selectedMealGroup && selectedMealGroup.entries.length > 1
       ? [
           {
@@ -1225,7 +1166,6 @@ export default function FoodScreen() {
         }
       },
     },
-    // delete should always be the last one
     {
       icon: Trash2,
       iconColor: theme.colors.status.error,
@@ -1291,13 +1231,10 @@ export default function FoodScreen() {
       />
       <AreaLockGate area="nutrition">
         <View className="flex-1 bg-bg-primary">
-          {/* Main Content */}
           <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
             <View className="gap-6 px-4 pt-6">
-              {/* Loading State */}
               {isScreenLoading ? (
                 <>
-                  {/* Calories Card Skeleton */}
                   <View
                     className="rounded-card border bg-bg-card p-5"
                     style={{ borderColor: theme.colors.background.ink5 }}
@@ -1333,7 +1270,6 @@ export default function FoodScreen() {
                     </View>
                   </View>
 
-                  {/* Food Item Skeletons */}
                   {[1, 2, 3].map((i) => (
                     <View
                       key={i}
@@ -1361,7 +1297,6 @@ export default function FoodScreen() {
                 <WeeklyReviewCard compact />
               ) : null}
 
-              {/* Empty State */}
               {!isScreenLoading && hasNoFood ? (
                 <EmptyStateCard
                   icon={UtensilsCrossed}
@@ -1373,7 +1308,6 @@ export default function FoodScreen() {
                 />
               ) : null}
 
-              {/* Fasted-day State: a flagged empty day shows only the fasting card */}
               {!isScreenLoading && showTrackedDayContent && isFastedDayView ? (
                 <AnimatedContent key="fasted-day" style={{ gap: theme.spacing.gap['xl'] }}>
                   <FastingDayCard
@@ -1385,7 +1319,6 @@ export default function FoodScreen() {
                 </AnimatedContent>
               ) : null}
 
-              {/* Normal State */}
               {!isScreenLoading && showTrackedDayContent && !isFastedDayView ? (
                 <AnimatedContent key="tracking" style={{ gap: theme.spacing.gap['xl'] }}>
                   <>
@@ -1401,9 +1334,6 @@ export default function FoodScreen() {
                           goal: effectiveGoalProtein,
                         },
                         carbs: {
-                          // Digestible/net carbs: the goal is net and fiber has its own bar/goal,
-                          // while food-log carbs include fiber. Show net to compare like-for-like
-                          // (avoids double-counting fiber).
                           value: digestibleCarbs(dailyNutrients?.carbs, dailyNutrients?.fiber),
                           goal: effectiveGoalCarbs,
                         },
@@ -1432,10 +1362,8 @@ export default function FoodScreen() {
 
                     {showReviewCard ? <WeeklyReviewCard compact /> : null}
 
-                    {/* Copy-day prompt: an empty day is usually a repeat of a previous one */}
                     {showCopyDayPrompt ? <CopyDayPromptCard onPress={openWholeCopyDay} /> : null}
 
-                    {/* Fasting-day prompt: offer to mark an empty day as a fast */}
                     {showFastingMarkPrompt ? (
                       <FastingDayCard
                         isFasted={false}
@@ -1445,7 +1373,6 @@ export default function FoodScreen() {
                       />
                     ) : null}
 
-                    {/* Scan Buttons */}
                     <FoodQuickActions
                       onScanBarcode={handleQuickScan}
                       onSearchFood={() => screenModals.foodSearch.open('all')}
@@ -1483,7 +1410,6 @@ export default function FoodScreen() {
                 </AnimatedContent>
               ) : null}
 
-              {/* Bottom spacing for navigation */}
               <View className="h-32" />
             </View>
           </ScrollView>
@@ -1506,7 +1432,6 @@ export default function FoodScreen() {
           ) : null}
         </View>
 
-        {/* Add Food Modal */}
         <AddFoodModal
           isAiEnabled={isAiConfigured}
           visible={isAddFoodModalVisible}
@@ -1543,7 +1468,6 @@ export default function FoodScreen() {
           }}
         />
 
-        {/* Track with ChatGPT or Claude (the assistant's file is reviewed here before it is logged) */}
         <ExternalFoodLogModal
           visible={screenModals.externalFoodLog.visible}
           onClose={() => {
@@ -1559,7 +1483,6 @@ export default function FoodScreen() {
           }}
         />
 
-        {/* Quick Track Meal (CreateMealModal in quickTrack mode) */}
         <CreateMealModal
           visible={screenModals.quickTrackMeal.visible}
           onClose={screenModals.quickTrackMeal.close}
@@ -1573,7 +1496,6 @@ export default function FoodScreen() {
           onFirstNutritionLog={() => triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG)}
           onFirstMealCreated={() => triggerConfetti(ConfettiActivity.FIRST_MEAL_CREATED)}
         />
-        {/* Create Meal Modal (prefilled from current meal foods) */}
         <CreateMealModal
           visible={isCreateMealModalVisible}
           onClose={() => {
@@ -1591,14 +1513,12 @@ export default function FoodScreen() {
           onFirstMealCreated={() => triggerConfetti(ConfettiActivity.FIRST_MEAL_CREATED)}
         />
 
-        {/* My Meals Modal */}
         <MyMealsModal
           visible={screenModals.myMeals.visible}
           onClose={screenModals.myMeals.close}
           initialMealType={selectedMealType}
         />
 
-        {/* Create Custom Food Modal */}
         <CreateCustomFoodModal
           visible={screenModals.createCustomFood.visible}
           trackFoodAfterSave={true}
@@ -1607,7 +1527,6 @@ export default function FoodScreen() {
           initialMealType={selectedMealType}
         />
 
-        {/* Food Search Modal */}
         <FoodSearchModal
           visible={screenModals.foodSearch.visible}
           onClose={screenModals.foodSearch.close}
@@ -1625,7 +1544,6 @@ export default function FoodScreen() {
           isAiEnabled={isAiConfigured}
         />
 
-        {/* Fasting Day Confirmation Modal */}
         <ConfirmationModal
           visible={fastingConfirmVisible}
           onClose={closeFastingConfirm}
@@ -1638,7 +1556,6 @@ export default function FoodScreen() {
           isLoading={fastingLoading}
         />
 
-        {/* Goals Management Modal */}
         <GoalsManagementModal
           visible={screenModals.goalsManagement.visible}
           onClose={screenModals.goalsManagement.close}
@@ -1690,7 +1607,6 @@ export default function FoodScreen() {
           isLoading={screenModals.copyDay.isLoading}
         />
 
-        {/* Food Menu Modal */}
         <BottomPopUpMenu
           visible={isFoodMenuVisible}
           onClose={closeFoodMenu}
@@ -1699,7 +1615,6 @@ export default function FoodScreen() {
           items={foodMenuItems}
         />
 
-        {/* Meal Menu Modal */}
         <BottomPopUpMenu
           visible={isMealMenuVisible}
           onClose={closeMealMenu}
@@ -1719,7 +1634,6 @@ export default function FoodScreen() {
           />
         ) : null}
 
-        {/* Merge Duplicates Confirmation Modal */}
         <ConfirmationModal
           visible={
             isMergeDuplicatesVisible
@@ -1752,7 +1666,6 @@ export default function FoodScreen() {
           isLoading={isMergeDuplicatesLoading}
         />
 
-        {/* Meal Insights Modal */}
         <MealInsightsModal
           visible={isMealInsightsVisible}
           onClose={closeMealInsights}
@@ -1761,7 +1674,6 @@ export default function FoodScreen() {
           onSubmit={handleSubmitMealInsights}
         />
 
-        {/* Save for Later Portion Modal */}
         <SaveForLaterPortionModal
           visible={screenModals.savedForLater.portionSelectorVisible}
           onClose={() => {
@@ -1788,7 +1700,6 @@ export default function FoodScreen() {
           mealType={screenModals.savedForLater.pendingMealType || undefined}
         />
 
-        {/* Food Details Modal (edit/duplicate mode) */}
         <SavedForLaterModal
           visible={screenModals.savedForLater.visible}
           onClose={screenModals.savedForLater.close}
@@ -1825,7 +1736,6 @@ export default function FoodScreen() {
                 snackbarMessage: t('food.errors.refreshFailed'),
               });
 
-              // Reload the current screen using expo-router
               router.replace('/app/nutrition/food');
             }
           }}
@@ -1838,7 +1748,6 @@ export default function FoodScreen() {
           entry={selectedFoodLogDetails}
         />
 
-        {/* Meal Group Options Menu */}
         <BottomPopUpMenu
           visible={isMealGroupMenuVisible}
           onClose={closeMealGroupMenu}
@@ -1847,7 +1756,6 @@ export default function FoodScreen() {
           items={mealGroupMenuItems}
         />
 
-        {/* Meal Group Insights Modal */}
         <MealInsightsModal
           visible={isMealGroupInsightsVisible ? selectedMealGroup !== null : false}
           onClose={closeGroupInsights}
@@ -1856,7 +1764,6 @@ export default function FoodScreen() {
           onSubmit={handleSubmitMealGroupInsights}
         />
 
-        {/* Meal Group Details Modal */}
         <MealGroupDetailsModal
           visible={isMealGroupDetailsVisible}
           onClose={closeMealGroupDetails}
@@ -1872,8 +1779,6 @@ export default function FoodScreen() {
           }
         />
 
-        {/* Copy / move / split / scale / combine / delete for a food, a meal, a grouped meal or a
-          selection. Mounted only while a request exists. */}
         <DiaryActionPanels
           request={actionRequest}
           selectedDate={selectedDate}

@@ -68,22 +68,11 @@ import {
 import { wrapUserContent } from './promptSanitizer';
 import { providerPolicyFor } from './providerPolicy';
 
-// The building blocks of a meal estimate: reading a recipe, a first look, estimating what is left,
-// checking the numbers, reviewing. `coachMealSampling` composes them per thinking level and
-// `coachMealEstimate` is the entry point; nothing here knows about thinking levels.
-
-/**
- * One structured request about a meal, from a photo or from words alone: the fork every meal request
- * makes. The person's words are sanitized here (`wrapUserContent`) because they are what `text`
- * holds; a photo request sanitizes its notes itself. The meal prompts carry their own language.
- */
 export async function generateMealStructured<T>(
   config: CoachAIConfig,
   job: {
     systemPrompt: string;
-    /** The person's own description or notes. */
     text: string;
-    /** Photos already prepared (`prepareMealImages`). */
     images: readonly MealImage[];
     schema: object;
     schemaName: string;
@@ -128,8 +117,6 @@ export async function extractRecipe(
   const systemPrompt = await withCustomPrompts(await getRecipeExtractionPrompt(foundation, lang));
   const fns = getRecipeExtractionFunctions(foundation !== null, mealSchemaDialect(config));
   const schema = schemaOfFunction(fns);
-  // A first look is notes for the request, never a replacement for the photo or description. They
-  // are code-written, so they ride as a follow-up instead of through the user-message sanitizer.
   const followUp = observation ? { instruction: formatMealObservation(observation) } : undefined;
 
   const recipe = await generateMealStructured<RecipeExtractionResponse>(config, {
@@ -141,15 +128,9 @@ export async function extractRecipe(
     followUp,
   });
 
-  // A reference number the model returned becomes the real food id here, against the list it saw.
   return recipe ? resolveFoundationRefsInMeals(recipe, foundation) : null;
 }
 
-/**
- * One structured "first look" at a meal (Tokenmaxxing): what is there, how big it looks, what fat,
- * sauce or drink is visible or likely, and what is unsure. No grams and no macros, so seeing stays
- * apart from estimating. A reply that cannot be read is no look (null), never a failed estimate.
- */
 export async function observeMeal(
   config: CoachAIConfig,
   userMessage: string,
@@ -167,7 +148,6 @@ export async function observeMeal(
   });
   const look = parseMealObservation(raw);
   if (raw != null && look === null) {
-    // The model answered, but with nothing a meal estimate can use (a quality signal, not an error).
     reportAiEvent('ai-meal-look-unusable', { provider: config.provider, operation: 'observeMeal' });
   }
 
@@ -200,11 +180,6 @@ export async function estimateMissingIngredients(
   });
 }
 
-/**
- * The on-device model is asked for a label per 100 g by name (one request); the figures are scaled
- * and made consistent in code. With fiber tracked, one more request asks for fiber per 100 g
- * (never failing the estimate).
- */
 async function estimateMissingIngredientsOnDevice(
   config: CoachAIConfig,
   newIngredients: RecipeIngredient[]
@@ -219,7 +194,6 @@ async function estimateMissingIngredientsOnDevice(
       schema: schemaOfFunction(labelFns),
       schemaName: 'estimateMissingIngredients',
     });
-  // From High up each label is asked for more than once and every figure is the median.
   const readings = extractionSamples(await thinkingLevelFor(config));
   const replies = await runSamples(config, readings, askForLabels, {
     onDroppedFailure: (error) => reportAiError(error, 'coachAI.onDeviceLabelReading'),
@@ -249,7 +223,6 @@ async function estimateMissingIngredientsOnDevice(
   return { ingredients: withFiber };
 }
 
-/** One more request for the fiber per 100 g of what was computed (only when fiber is tracked). */
 async function addOnDeviceFiber(
   config: CoachAIConfig,
   computed: OnDeviceEstimatedIngredient[]
@@ -270,22 +243,15 @@ async function addOnDeviceFiber(
   });
 }
 
-/** Progress is a courtesy to the screen: a listener that throws must never fail an estimate. */
 export function reportMealProgress(
   listener: MealEstimateProgressListener | undefined,
   progress: Parameters<MealEstimateProgressListener>[0]
 ): void {
   try {
     listener?.(progress);
-  } catch {
-    // Ignored on purpose.
-  }
+  } catch {}
 }
 
-/**
- * Runs a step that may improve an answer but must never fail it: a failure is reported and
- * `fallback()` stands in for the result. Only a cancel propagates.
- */
 export async function bestEffort<T>(
   context: string,
   run: () => Promise<T>,
@@ -304,7 +270,6 @@ export async function bestEffort<T>(
   }
 }
 
-/** An ingredient the model only named: its name and grams, and no numbers yet. */
 function numberless(ingredient: { name: string; grams: number }): TrackMealIngredient {
   return {
     name: ingredient.name,
@@ -317,7 +282,6 @@ function numberless(ingredient: { name: string; grams: number }): TrackMealIngre
   };
 }
 
-/** An ingredient with no numbers at all: the model named it but gave no energy or macros. */
 function hasNoNumbers(ingredient: TrackMealIngredient): boolean {
   return !(
     ingredient.kcal > 0 ||
@@ -341,10 +305,6 @@ function withEstimatedMacros(
   };
 }
 
-/**
- * One request that estimates the numbers of `asked`, in the order asked. An ingredient the model
- * left out comes back as null; `known` are the foods already settled, shown for context.
- */
 async function estimateIngredients(
   config: CoachAIConfig,
   mealName: string,
@@ -359,11 +319,6 @@ async function estimateIngredients(
   );
 }
 
-/**
- * Asks for the numbers of `subset` (ingredients of `ingredients`) and lets `merge` decide what each
- * one becomes, given its estimate or null when there is none; the rest pass through. Best effort:
- * a failed request is reported and every merge gets no estimate.
- */
 async function reestimateSubset(
   config: CoachAIConfig,
   mealName: string,
@@ -396,20 +351,9 @@ async function reestimateSubset(
 
 type RecheckedIngredients = {
   ingredients: TrackMealIngredient[];
-  /** The recheck had ingredients to re-estimate, a sign the first reading was unsure. */
   rechecked: boolean;
 };
 
-/**
- * Re-estimates the ingredients of a meal whose numbers cannot all be true (`mealPlausibility`):
- * energy that the macros do not add up to, macros that weigh more than the ingredient, and so on.
- * Only ingredients without a match in the person's own foods are checked, since a match's numbers
- * come from the database. It is one extra request, made only when something is off, and an
- * estimate replaces the original only when it has fewer problems. Whatever is still implausible
- * afterwards (the retry was as bad, found nothing or failed) goes through
- * `reconcileIngredientMacros`, so the figures shown never contradict each other; a failed
- * re-estimate is never a reason to fail the estimate.
- */
 async function recheckImplausibleIngredients(
   config: CoachAIConfig,
   mealName: string,
@@ -476,13 +420,6 @@ async function fillUnnumberedClaimedIngredients(
   );
 }
 
-/**
- * Post-estimate normalization of a one-request or reviewed meal: resolves food ids against the
- * database, optionally estimates claimed-id items whose id was dropped with zero macros
- * (`claimedFoodId[i]`: ingredient `i` named a food id), then rechecks any remaining implausible
- * numbers. The verified path does not come through here: `completeMealIngredients` already looked
- * its foods up.
- */
 export async function finalizeMealIngredients(
   config: CoachAIConfig,
   mealName: string,
@@ -490,7 +427,6 @@ export async function finalizeMealIngredients(
   onProgress?: MealEstimateProgressListener,
   claimedFoodId?: readonly boolean[]
 ): Promise<TrackMealIngredient[]> {
-  // Deliberately unguarded: a failed lookup must reject, never leave every id looking unmatched.
   let ingredients = await NutritionService.normalizeAiMealIngredients(rawIngredients);
 
   if (claimedFoodId) {
@@ -507,14 +443,6 @@ export async function finalizeMealIngredients(
     .ingredients;
 }
 
-/**
- * What the model's one-request estimate gets before it is shown or logged. The model may name a
- * food id this database does not have (it invents ids, or sends the string "null"); the lookup then
- * drops the id and keeps the model's numbers, which for a foundation-food match are zeros, so the
- * ingredient would be logged at 0 kcal. Those ingredients are estimated in a follow-up request, the
- * same step the verified path makes; then every ingredient that is not the person's own food gets
- * the plausibility check. With nothing to fix it makes no request.
- */
 export async function refineTrackedMeals(
   config: CoachAIConfig,
   response: TrackMealResponse,
@@ -525,8 +453,6 @@ export async function refineTrackedMeals(
 
   for (const meal of response.meals ?? []) {
     const original = meal.ingredients ?? [];
-    // Who named a food is read from the model's own answer, before its reference numbers become ids:
-    // a reference that names nothing is an invented id, and an invented id with no numbers is estimated.
     const claimedFoodId = original.map((ingredient) => Boolean(ingredient.foodId));
 
     meals.push({
@@ -544,15 +470,6 @@ export async function refineTrackedMeals(
   return { ...response, meals };
 }
 
-/**
- * Turns the ingredients of one meal that the model only named into numbers: a food id counts only
- * once the database confirms it (the model sometimes sends the string "null" or an invented id), what
- * is left without one is looked up BY NAME in the person's own foods (so a food they already have is
- * never re-estimated), and only the rest is estimated. Every ingredient asked for comes back, with the
- * grams asked for: one the estimate left out is asked for once more on its own (`rechecked`: a sign
- * the first reading was unsure) and, if that fails too, stays without numbers rather than
- * disappearing from the meal. The foods it returns are final: they were looked up here.
- */
 async function completeMealIngredients(
   config: CoachAIConfig,
   mealName: string,
@@ -566,8 +483,6 @@ async function completeMealIngredients(
   }));
   const normalizedClaimed = await NutritionService.normalizeAiMealIngredients(claimedStubs);
   const claimed = normalizedClaimed.filter((ingredient) => ingredient.foodId);
-  // The lookup keeps its input order, so an unconfirmed claim is found by position and keeps the
-  // English name the model gave it.
   const unconfirmed = claimedSource.filter((_, index) => !normalizedClaimed[index]?.foodId);
   const byName = await matchIngredientsToOwnFoods([
     ...ingredients.filter((ingredient) => !ingredient.foodId),
@@ -613,11 +528,6 @@ async function completeMealIngredients(
   };
 }
 
-/**
- * The ingredients of one meal the model only named, turned into checked numbers: looked up and
- * estimated (`completeMealIngredients`), then held to the plausibility rules
- * (`recheckImplausibleIngredients`). Every path that starts from names ends in this one step.
- */
 export async function completeAndCheckMealIngredients(
   config: CoachAIConfig,
   mealName: string,
@@ -638,15 +548,8 @@ export async function completeAndCheckMealIngredients(
   };
 }
 
-/** A meal estimated by the verified path, and whether any of it needed a second look. */
 export type VerifiedMeal = { response: TrackMealResponse; rechecked: boolean };
 
-/**
- * The verified meal estimate, used from the Medium thinking level up: it separates what the model can
- * read (the recipe: meals, ingredients, grams, the foods of the person it recognises) from what it
- * must work out (the numbers of what is left), checking each claimed food id against the database
- * in between. Slower than one request, with more of the work done by code and less left to chance.
- */
 export async function trackMealVerified(
   config: CoachAIConfig,
   userMessage: string,
@@ -723,7 +626,6 @@ export async function reviewTrackedMeal(
   }
 
   const mealName = corrected.mealName ?? corrected.mealType;
-  // An addition the person already has a food for is taken from it, not estimated.
   const { matched: fromOwnFoods, unmatched: toEstimate } = await matchIngredientsToOwnFoods(added);
   const estimated =
     toEstimate.length > 0

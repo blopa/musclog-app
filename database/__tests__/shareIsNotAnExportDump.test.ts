@@ -27,7 +27,6 @@ describe('share/export safety boundary', () => {
     };
     const parsed = JSON.parse(JSON.stringify(share));
 
-    // If this ever passes, an old build can wipe a user's database before restoring only a meal.
     expect(Object.hasOwn(parsed, '_exportVersion')).toBe(false);
     expect(validateExportDump(parsed).success).toBe(false);
   });

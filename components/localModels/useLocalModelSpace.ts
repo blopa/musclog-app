@@ -3,10 +3,6 @@ import { useEffect, useState } from 'react';
 import { getFreeDiskBytes, type LocalModelStore } from '@/services/localModels/modelStore';
 import { checkSpace, type LocalModelSelection } from '@/utils/localModels/install';
 
-/**
- * Reads free disk bytes and checks whether the selected local model files fit.
- * Shared by `LocalModelCard` and the on-device AI onboarding options screen.
- */
 export function useLocalModelSpace(
   store: LocalModelStore,
   selection: LocalModelSelection,

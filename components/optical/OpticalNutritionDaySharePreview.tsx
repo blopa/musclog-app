@@ -11,13 +11,6 @@ interface OpticalNutritionDaySharePreviewProps {
   summary: NutritionDayShareSummary;
 }
 
-/**
- * What a received day contains, before anything is written.
- *
- * The date is the headline because it is the one thing the user has to agree with: these entries
- * will be filed on that calendar day, and the add-or-replace choice underneath is about what is
- * already there.
- */
 export function OpticalNutritionDaySharePreview({ summary }: OpticalNutritionDaySharePreviewProps) {
   const { i18n, t } = useTranslation();
   const { formatRoundedDecimal } = useFormatAppNumber();
@@ -69,8 +62,6 @@ export function OpticalNutritionDaySharePreview({ summary }: OpticalNutritionDay
         })}
       </View>
 
-      {/* A Game Boy records only day + food + grams, so everything lands at midday under "Other".
-          Saying so up front stops that reading as data the transfer lost. */}
       {summary.timesUnknown ? (
         <Text className="text-xs text-text-tertiary">
           {t('opticalTransfer.share.dayTimesUnknown')}

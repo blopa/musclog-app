@@ -26,24 +26,15 @@ import {
   isWorkingSet,
 } from './workoutSetCompletion';
 
-/**
- * Set data for workout detail display.
- * Extends WorkoutLogSet model fields with UI-specific formatting and display properties.
- */
 export type WorkoutSet = Pick<WorkoutLogSet, 'reps' | 'repsInReserve' | 'rirRecorded'> & {
   setNumber: number;
-  weight: string; // Formatted weight string
-  partial: string; // Formatted partial reps count
+  weight: string;
+  partial: string;
   isHighlighted: boolean;
   isSkipped: boolean;
-  /** Shown as "W"; warm-ups do not take a number in the working sets' numbering. */
   isWarmup: boolean;
 };
 
-/**
- * Exercise data for workout detail display.
- * Extends Exercise model fields with UI-specific properties.
- */
 export type WorkoutExercise = Pick<Exercise, 'id' | 'name'> & {
   muscleGroup?: string | null;
   timeSpent: number;
@@ -60,9 +51,7 @@ export type WorkoutDetailData = {
   totalTime: number;
   volume: number;
   calories: number;
-  /** How the whole session went, as the user wrote it after finishing. */
   notes?: string;
-  /** A quick walk/run log: distance in metres and which activity it was. */
   cardio?: { distanceM: number; durationS: number; activity: 'walk' | 'run' };
   volumeTrend: VolumeTrend;
   exercises: WorkoutExercise[];
@@ -78,9 +67,6 @@ function toCardioDetail(workoutLog: WorkoutLog): WorkoutDetailData['cardio'] {
   return { distanceM, durationS, activity };
 }
 
-/**
- * Format weight for display (input in kg, output in user unit)
- */
 function formatWeight(
   weight: number,
   isBodyweight: boolean,
@@ -101,9 +87,6 @@ function formatWeight(
   return `${weightStr} ${t(unitKey)}`;
 }
 
-/**
- * Calculate volume trend from historical workout logs
- */
 async function calculateVolumeTrend(
   currentWorkoutLog: WorkoutLog,
   t: TFunction,
@@ -142,10 +125,6 @@ async function calculateVolumeTrend(
   );
 }
 
-/**
- * Volume trend of ONE exercise across the sessions of the same workout, ending at this session.
- * Empty when the workout has no template or fewer than two sessions trained the exercise.
- */
 export async function calculateExerciseVolumeTrend(
   workoutLogId: string,
   exerciseId: string,
@@ -155,9 +134,6 @@ export async function calculateExerciseVolumeTrend(
   return buildVolumeTrend(entries, workoutLogId, locale);
 }
 
-/**
- * Transform workout log data to modal format
- */
 export async function transformWorkoutToDetailData(
   workoutLog: WorkoutLog,
   sets: EnrichedWorkoutLogSet[],
@@ -166,11 +142,8 @@ export async function transformWorkoutToDetailData(
   units: Units,
   locale: Locale,
   theme: Theme,
-  /** `Intl` / `formatApp*` locale string (e.g. i18n.resolvedLanguage), not date-fns Locale */
   appNumberLocale: string,
-  /** exercise_order-sorted list of exerciseIds from workout_log_exercises */
   orderedExerciseIds?: string[],
-  /** The unit an exercise's weights are shown in (`useExerciseUserSettings().unitsFor`). */
   unitsForExercise?: (exerciseId: string) => Units
 ): Promise<WorkoutDetailData> {
   const exerciseMap = new Map<string, Exercise>();

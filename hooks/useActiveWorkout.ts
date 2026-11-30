@@ -58,7 +58,6 @@ export function useActiveWorkout(workoutLogId?: string) {
     refresh,
   } = sessionState;
 
-  // Resolve active workout when no workoutLogId provided
   useEffect(() => {
     const doResolve = () => {
       if (workoutLogId) {

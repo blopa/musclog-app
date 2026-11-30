@@ -60,8 +60,6 @@ const mockSuggestionService = ExerciseSuggestionService as jest.Mocked<
   typeof ExerciseSuggestionService
 >;
 
-// The real filtering rules over a context each test can change: what is under test here is how
-// `processWorkoutPlanResponse` applies them, not how they are stored.
 let suggestionContext: SubstitutionContext = { restrictions: [], gym: null };
 const exercise = (
   id: string,
@@ -97,7 +95,6 @@ describe('processWorkoutPlanResponse', () => {
     } as any);
   });
 
-  // The review screen reads this: nothing may be stored before the person saves.
   it('prepares a plan for review without writing anything', async () => {
     const prepared = await prepareWorkoutPlan({
       planTitle: 'Push days',
@@ -248,8 +245,6 @@ describe('processWorkoutPlanResponse', () => {
 
       await processWorkoutPlanResponse(planWith('bench', 'cable-fly'));
 
-      // db-bench is disliked, and the only other chest candidate (cable-fly) is already planned,
-      // so bench is dropped rather than duplicating it.
       expect(exercisesInCreatedPlan()).toEqual(['cable-fly']);
     });
 
@@ -423,7 +418,6 @@ describe('completed workout AI summaries', () => {
       format: 'json',
     });
 
-    // 80 kg is 176.4 lb
     expect(summary).toContain('"weight": 176.4');
     expect(summary).not.toContain('"weight": 80');
   });

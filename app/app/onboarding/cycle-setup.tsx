@@ -48,7 +48,6 @@ export default function CycleSetup() {
     quickTotal?: string;
     tracking?: CycleTrackingMode;
   }>();
-  // The tracking choice made on the previous screen decides the starting life stage, once.
   const initialLifeStage = params.tracking === 'symptoms' ? 'no_bleeding' : 'regular';
 
   const nextRoute = params.nextRoute ? decodeURIComponent(params.nextRoute) : undefined;
@@ -69,13 +68,11 @@ export default function CycleSetup() {
     const today = localCalendarDayDate(new Date());
 
     setIsPastPeriodPickerVisible(false);
-    // The picker already stops at today; this guards anything that bypasses it.
     if (localDate.getTime() > today.getTime()) {
       showSnackbar('error', t('cycle.errors.future'));
       return;
     }
 
-    // Said now, next to the list, rather than as an overlap error after "Finish".
     const sameDay = (d: Date | null | undefined) =>
       d != null && localDayStartMs(d) === localDayStartMs(localDate);
     if (
@@ -174,7 +171,6 @@ export default function CycleSetup() {
             onFormChange={setCurrentFormData}
           />
 
-          {/* Historical bleeding can be added later from the cycle history. */}
           {!isSymptomOnly ? (
             <View className="mt-8 gap-3">
               <Text className="text-base font-semibold text-text-secondary">

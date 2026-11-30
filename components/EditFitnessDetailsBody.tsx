@@ -40,12 +40,10 @@ export function EditFitnessDetailsBody({
   const showPhysical = mode === 'physical' || mode === 'both';
   const showGoals = mode === 'goals' || mode === 'both';
 
-  // Units state in the wrapper so changes in form 1 update the unit labels in form 1
   const [units, setUnits] = useState<'imperial' | 'metric'>(
     initialData?.units ?? getDefaultUnits()
   );
 
-  // Refs track latest sub-form values for save/onFormChange without causing re-renders
   const physicalRef = useRef<PhysicalStats>({
     dob: initialData?.dob ?? '',
     gender: initialData?.gender ?? 'other',

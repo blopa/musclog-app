@@ -25,12 +25,9 @@ import { OpticalReceiveModal } from './OpticalReceiveModal';
  * ("Receive it from Settings → Optical Transfer instead").
  */
 export function useOpticalStreamOffer(options: {
-  /** The camera modal's own `visible`, so the offer resets with it. */
   hostVisible: boolean;
-  /** From `useBarcodeScanner`: a stream has been confirmed and not yet dismissed. */
   detected: boolean;
   onDismiss: () => void;
-  /** Closes the whole camera modal — the user has moved on to a different job. */
   onFinished: () => void;
 }) {
   const { detected, hostVisible, onDismiss, onFinished } = options;

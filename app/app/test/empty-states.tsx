@@ -15,7 +15,6 @@ export default function EmptyStatesTestScreen() {
   const theme = useTheme();
   return (
     <SafeAreaView className="flex-1 bg-bg-primary" edges={['top']}>
-      {/* Header */}
       <View className="flex-row items-center justify-between bg-bg-primary/90 px-4 pb-2 pt-4">
         <Pressable
           className="h-10 w-10 shrink-0 items-center justify-center rounded-full"
@@ -32,7 +31,6 @@ export default function EmptyStatesTestScreen() {
       </View>
 
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-        {/* Title Section */}
         <View className="px-6 pb-2 pt-6">
           <Text
             className="font-bold leading-tight text-text-primary"
@@ -47,7 +45,6 @@ export default function EmptyStatesTestScreen() {
 
         <View className="h-8" />
 
-        {/* Empty States Section */}
         <TestSection title="Empty States" subtitle="No data available">
           <View className="gap-4">
             <EmptyStateCard
@@ -69,10 +66,8 @@ export default function EmptyStatesTestScreen() {
           </View>
         </TestSection>
 
-        {/* Loading Indicators Section */}
         <TestSection title="Loading Indicators" subtitle="Skeleton Loaders">
           <View className="gap-4">
-            {/* Workout Card Skeleton */}
             <View
               className="flex-col gap-4 rounded-control border bg-bg-card p-4"
               style={{ borderColor: theme.colors.background.ink5 }}
@@ -102,7 +97,6 @@ export default function EmptyStatesTestScreen() {
               </View>
             </View>
 
-            {/* Food Item Skeleton */}
             <View
               className="flex-row items-center justify-between rounded-control border bg-bg-card p-4"
               style={{ borderColor: theme.colors.background.ink5 }}
@@ -127,7 +121,6 @@ export default function EmptyStatesTestScreen() {
           <ProgressIndicator message="Syncing with HealthKit..." />
         </TestSection>
 
-        {/* Feedback & Errors Section */}
         <TestSection title="Feedback & Errors" subtitle="Error states">
           <ErrorStateCard
             icon={WifiOff}

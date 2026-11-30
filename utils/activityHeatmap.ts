@@ -3,30 +3,15 @@ import { addDays, startOfDay, startOfWeek, subDays, subWeeks } from 'date-fns';
 import { formatLocalCalendarDayIso, parseLocalCalendarDate } from '@/utils/calendarDate';
 import { weekdayDates } from '@/utils/monthGrid';
 
-/**
- * Pure layout model for the contribution-style activity grid (`ActivityHeatmap`): one column per
- * calendar week, one row per weekday. It knows nothing about React, themes or locales, so the
- * bucketing and the week arithmetic run in the Jest `node` project.
- *
- * Days are identified by their local `yyyy-MM-dd` string, never by a timestamp: the grid is a
- * calendar, and a day key in milliseconds drifts by an hour across a DST change.
- */
-
-/** Number of filled intensity steps. Level 0 is the empty cell, so the legend has this + 1 swatches. */
 export const ACTIVITY_HEATMAP_LEVELS = 4;
 
 export const ACTIVITY_HEATMAP_MIN_WEEKS = 1;
 export const ACTIVITY_HEATMAP_MAX_WEEKS = 53;
 
-/** Smallest gap between two month labels, in columns; closer ones would overprint each other. */
 export const ACTIVITY_HEATMAP_MIN_MONTH_LABEL_SPAN = 3;
 
 export type ActivityHeatmapLevel = 0 | 1 | 2 | 3 | 4;
 
-/**
- * Opacity of the accent over its surface for levels 1-4; level 0 is the neutral empty cell. Shared
- * by the home heatmaps and the home screen widget, so a day is the same shade in both.
- */
 export const ACTIVITY_LEVEL_OPACITY: Record<ActivityHeatmapLevel, number> = {
   0: 1,
   1: 0.32,
@@ -36,14 +21,11 @@ export const ACTIVITY_LEVEL_OPACITY: Record<ActivityHeatmapLevel, number> = {
 };
 
 export type ActivityHeatmapDay = {
-  /** Local calendar day, `yyyy-MM-dd`. */
   date: string;
-  /** Amount of activity that day (workouts, sets, ...). Negative and non-finite values count as 0. */
   value: number;
 };
 
 export type ActivityHeatmapCell = {
-  /** `yyyy-MM-dd`, also the cell's stable key. */
   iso: string;
   date: Date;
   value: number;
@@ -51,41 +33,24 @@ export type ActivityHeatmapCell = {
 };
 
 export type ActivityHeatmapMonthLabel = {
-  /** Index of the column the label sits above. */
   column: number;
-  /** First day of that column; the component formats its month with the active locale. */
   date: Date;
 };
 
 export type ActivityHeatmapModel = {
-  /**
-   * `weeks` columns of 7 rows each, rows ordered from `weekStartsOn`. A day after `endDate` is
-   * `null`, so the final, partial week keeps its row positions without drawing the future.
-   */
   columns: (ActivityHeatmapCell | null)[][];
   monthLabels: ActivityHeatmapMonthLabel[];
-  /** One date per row, for formatting the weekday labels. */
   weekdays: Date[];
-  /** The value that maps to the top level: `maxValue` when given, else the largest day in range. */
   max: number;
-  /** Sum of every day in range. */
   total: number;
-  /** Days in range with any activity. */
   activeDays: number;
 };
 
 export type BuildActivityHeatmapInput = {
   days: ActivityHeatmapDay[];
-  /** Last day shown, normally today. Defaults to today. */
   endDate?: Date;
-  /** Columns to draw, clamped to 1-53. Defaults to 26. */
   weeks?: number;
-  /** 0 = Sunday, 1 = Monday. Matches the app's date picker, which starts on Sunday. */
   weekStartsOn?: 0 | 1;
-  /**
-   * The value that earns the top level. Pass it when two grids must share a scale, or to cap an
-   * outlier day that would otherwise wash every other day out to level 1.
-   */
   maxValue?: number;
 };
 
@@ -93,10 +58,6 @@ function sanitizeValue(value: number): number {
   return Number.isFinite(value) && value > 0 ? value : 0;
 }
 
-/**
- * Intensity of a day. Any activity at all is at least level 1, so a quiet day never reads as an
- * empty one however large the maximum is; the top level is reached exactly at `max`.
- */
 export function activityLevel(value: number, max: number): ActivityHeatmapLevel {
   const safeValue = sanitizeValue(value);
   if (safeValue === 0 || !Number.isFinite(max) || max <= 0) {
@@ -119,10 +80,6 @@ function clampWeeks(weeks: number | undefined): number {
   );
 }
 
-/**
- * Sums repeated days (two workouts on one day are one busier day) and drops malformed keys,
- * which would otherwise silently land on the wrong day.
- */
 function valuesByDay(days: ActivityHeatmapDay[]): Map<string, number> {
   const byDay = new Map<string, number>();
   for (const day of days) {
@@ -135,7 +92,6 @@ function valuesByDay(days: ActivityHeatmapDay[]): Map<string, number> {
       continue;
     }
 
-    // Normalizes an impossible date such as 2026-02-31 back to a real key before it is used.
     const iso = formatLocalCalendarDayIso(parsed);
     byDay.set(iso, (byDay.get(iso) ?? 0) + sanitizeValue(day.value));
   }
@@ -156,7 +112,6 @@ export function buildActivityHeatmap({
   const endIso = formatLocalCalendarDayIso(end);
   const byDay = valuesByDay(days);
 
-  // First pass: the in-range days and their values, so the maximum is known before any level is.
   const grid: ({ iso: string; date: Date; value: number } | null)[][] = [];
   let largest = 0;
   let total = 0;
@@ -166,7 +121,6 @@ export function buildActivityHeatmap({
     for (let row = 0; row < 7; row++) {
       const date = addDays(firstWeekStart, column * 7 + row);
       const iso = formatLocalCalendarDayIso(date);
-      // `yyyy-MM-dd` strings sort chronologically, which keeps this comparison DST-proof.
       if (iso > endIso) {
         cells.push(null);
         continue;
@@ -200,10 +154,6 @@ export function buildActivityHeatmap({
   };
 }
 
-/**
- * A label above each column where the month changes, as GitHub draws it. The first column is
- * always a candidate, but it gives way to the next label when the two would overprint.
- */
 function monthLabelsFor(columns: (ActivityHeatmapCell | null)[][]): ActivityHeatmapMonthLabel[] {
   const labels: ActivityHeatmapMonthLabel[] = [];
   let previousMonth = -1;
@@ -234,22 +184,13 @@ export type ActivityStripCell = ActivityHeatmapCell;
 
 export type BuildActivityStripInput = {
   days: ActivityHeatmapDay[];
-  /** Last day shown, normally today. Defaults to today. */
   endDate?: Date;
-  /** Days to draw, ending on `endDate`; clamped to 1-366. Defaults to 30. */
   dayCount?: number;
-  /** The value that earns the top level, as for `buildActivityHeatmap`. Defaults to the busiest day. */
   maxValue?: number;
 };
 
 export const ACTIVITY_STRIP_MAX_DAYS = 366;
 
-/**
- * The compact form of the grid: the last `dayCount` days as one run of cells, oldest first, with no
- * week structure. It exists for a card that has width to spare and no height, where a 7-row calendar
- * would take most of a screen. Same bucketing and levels as `buildActivityHeatmap`, so a day reads
- * the same shade in both.
- */
 export function buildActivityStrip({
   days,
   endDate,

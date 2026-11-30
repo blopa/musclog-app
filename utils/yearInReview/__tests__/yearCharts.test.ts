@@ -35,20 +35,15 @@ describe('monthlyLoggedDays', () => {
 
 describe('yearWeekStrip', () => {
   it('has one cell per Monday-first week touching the year', () => {
-    // 2026 starts on a Thursday and ends on a Thursday: 53 weeks touch it.
     expect(yearWeekStrip(2026, [])).toHaveLength(53);
-    // 2024 starts on a Monday and ends on a Tuesday, also 53.
     expect(yearWeekStrip(2024, [])).toHaveLength(53);
-    // 2018 starts on a Monday and ends on a Monday.
     expect(yearWeekStrip(2018, [])).toHaveLength(53);
-    // 2021 starts on a Friday and ends on a Friday.
     expect(yearWeekStrip(2021, [])).toHaveLength(53);
     expect(yearWeekStrip(2023, [])).toHaveLength(53);
   });
 
   it('marks the longest run and leaves shorter ones as trained', () => {
     const cells = yearWeekStrip(2026, [
-      // A single week, then three in a row.
       day('2026-01-07'),
       day('2026-02-02'),
       day('2026-02-09'),
@@ -97,7 +92,6 @@ describe('yearCalendarMonths', () => {
   it('starts each month on its Monday-first weekday', () => {
     const months = yearCalendarMonths(2026, [], []);
 
-    // 1 January 2026 is a Thursday, 1 June 2026 a Monday, 1 March 2026 a Sunday.
     expect(months[0].leadingBlanks).toBe(3);
     expect(months[5].leadingBlanks).toBe(0);
     expect(months[2].leadingBlanks).toBe(6);

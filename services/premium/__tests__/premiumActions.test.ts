@@ -1,6 +1,3 @@
-// Orchestration for the Premium screens. Everything underneath is mocked: the test pins which
-// calls happen when (nothing at import, price only when not subscribed, usage only when subscribed,
-// a removed subscription switches hosted AI off).
 const mockSet = jest.fn(async (..._args: unknown[]) => undefined);
 const mockGet = jest.fn(async (..._args: unknown[]): Promise<unknown> => null);
 

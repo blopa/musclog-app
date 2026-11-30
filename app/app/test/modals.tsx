@@ -86,6 +86,7 @@ import { SavedForLaterModal } from '@/components/modals/SavedForLaterModal';
 import { ScannedFoodDetailsModal } from '@/components/modals/ScannedFoodDetailsModal';
 import { SelectModal } from '@/components/modals/SelectModal';
 import { SessionFeedbackModal } from '@/components/modals/SessionFeedbackModal';
+import { SupporterModal } from '@/components/modals/SupporterModal';
 import { ThirdPartyNoticesModal } from '@/components/modals/ThirdPartyNoticesModal';
 import { TimePickerInput } from '@/components/modals/TimePickerInput';
 import { TimePickerModal } from '@/components/modals/TimePickerModal';
@@ -96,6 +97,7 @@ import { WorkoutOptionsModal } from '@/components/modals/WorkoutOptionsModal';
 import { WorkoutSessionHistoryModal } from '@/components/modals/WorkoutSessionHistoryModal';
 import WorkoutSessionOverviewModal from '@/components/modals/WorkoutSessionOverviewModal';
 import { PREMIUM_FIXTURE_STATES } from '@/components/premium/premiumFixtureStates';
+import { SUPPORTER_FIXTURE_STATES } from '@/components/supporter/supporterFixtureStates';
 import { Button } from '@/components/theme/Button';
 import { ZoomableThumbnail } from '@/components/ZoomableThumbnail';
 import { useSmartCamera } from '@/context/SmartCameraContext';
@@ -106,6 +108,7 @@ import { type EnrichedWorkoutLogSet, WorkoutService } from '@/database/services/
 import { useDefaultNutritionGoals } from '@/hooks/useDefaultNutritionGoals';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
 import { PremiumFixtureContext } from '@/hooks/usePremium';
+import { SupporterFixtureContext } from '@/hooks/useSupporter';
 import { localDayStartMs } from '@/utils/calendarDate';
 import {
   EMPTY_MEAL_PHOTO_DRAFT,
@@ -115,7 +118,6 @@ import {
 
 const TEST_WORKOUT_METADATA_NOW = Date.now();
 
-// Three different bundled images stand in for cropped meal photos.
 const MEAL_PHOTO_FIXTURE_URIS = [
   require('@/assets/nutrition-tracking.png'),
   require('@/assets/app-screenshot.png'),
@@ -137,107 +139,76 @@ const MEAL_PHOTO_FIXTURE_URIS = [
 });
 
 export default function ModalsTestScreen() {
-  // Menstrual cycle data for CycleSettingsModal
   const { cycle } = useMenstrualCycle();
   const { openCamera } = useSmartCamera();
   const hasCamera = useHasCamera();
 
-  // Nutrition Goals Modal
   const [isNutritionGoalsVisible, setIsNutritionGoalsVisible] = useState(false);
   const { defaults: nutritionGoalsTestDefaults } = useDefaultNutritionGoals();
 
-  // Setting Modal
   const [isBasicSettingsVisible, setIsBasicSettingsVisible] = useState(false);
 
-  // Edit Personal Info Modal
   const [isEditPersonalInfoVisible, setIsEditPersonalInfoVisible] = useState(false);
 
-  // Edit Fitness Details Modal
   const [isEditFitnessDetailsVisible, setIsEditFitnessDetailsVisible] = useState(false);
 
-  // Confirmation Modal
   const [isConfirmationVisible, setIsConfirmationVisible] = useState(false);
   const [confirmationVariant, setConfirmationVariant] = useState<
     'default' | 'destructive' | 'primary'
   >('default');
 
-  // End Workout Modal
   const [isEndWorkoutVisible, setIsEndWorkoutVisible] = useState(false);
 
-  // User Menu Modal
   const [isUserMenuVisible, setIsUserMenuVisible] = useState(false);
-  // Data Settings Modal
   const [isDataSettingsVisible, setIsDataSettingsVisible] = useState(false);
-  // App Behavior Settings Modal
   const [isAppBehaviorSettingsVisible, setIsAppBehaviorSettingsVisible] = useState(false);
-  // AI Settings Modal
   const [isAiSettingsVisible, setIsAiSettingsVisible] = useState(false);
   const [isAiBehaviorVisible, setIsAiBehaviorVisible] = useState(false);
   const [isAiNotConfiguredVisible, setIsAiNotConfiguredVisible] = useState(false);
-  // Filter Workouts Modal
   const [isFilterWorkoutsVisible, setIsFilterWorkoutsVisible] = useState(false);
 
-  // Session Feedback Modal
   const [isSessionFeedbackVisible, setIsSessionFeedbackVisible] = useState(false);
 
-  // Edit Set Details Modal
   const [isEditSetDetailsVisible, setIsEditSetDetailsVisible] = useState(false);
 
-  // Log Set Performance Modal
   const [isLogSetPerformanceVisible, setIsLogSetPerformanceVisible] = useState(false);
 
-  // Food Details Modal
   const [isFoodDetailsVisible, setIsFoodDetailsVisible] = useState(false);
 
-  // Nutrition Log Modal
   const [isNutritionLogVisible, setIsNutritionLogVisible] = useState(false);
 
-  // Food Data Modal (Food library - Food model)
   const [isFoodDataVisible, setIsFoodDataVisible] = useState(false);
 
-  // Add Food Modal
   const [isAddFoodVisible, setIsAddFoodVisible] = useState(false);
 
-  // Add Meal Modal
   const [isAddMealVisible, setIsAddMealVisible] = useState(false);
-  // My Meals Modal
   const [isMyMealsVisible, setIsMyMealsVisible] = useState(false);
-  // Create Meal Modal
   const [isCreateMealVisible, setIsCreateMealVisible] = useState(false);
 
-  // Food Search Modal
   const [isFoodSearchVisible, setIsFoodSearchVisible] = useState(false);
-  // Food Not Found Modal (test)
   const [isFoodNotFoundVisible, setIsFoodNotFoundVisible] = useState(false);
 
-  // Notifications Modal
   const [isNotificationsVisible, setIsNotificationsVisible] = useState(false);
 
-  // Workout Options Modal
   const [isWorkoutOptionsVisible, setIsWorkoutOptionsVisible] = useState(false);
 
-  // Workout Session Overview Modal
   const [isWorkoutOverviewVisible, setIsWorkoutOverviewVisible] = useState(false);
 
-  // Create Workout Options Modal
   const [isCreateWorkoutOptionsVisible, setIsCreateWorkoutOptionsVisible] = useState(false);
   const [isExternalWorkoutPlanVisible, setIsExternalWorkoutPlanVisible] = useState(false);
   const [isExternalFoodLogVisible, setIsExternalFoodLogVisible] = useState(false);
   const [isThirdPartyNoticesVisible, setIsThirdPartyNoticesVisible] = useState(false);
-  // Meal Photo Details Modal: three local photos and a name, as after a few crops.
   const [isMealPhotoDetailsVisible, setIsMealPhotoDetailsVisible] = useState(false);
   const [mealPhotoDraft, dispatchMealPhotoDraft] = useReducer(mealPhotoDraftReducer, {
     ...EMPTY_MEAL_PHOTO_DRAFT,
     photos: MEAL_PHOTO_FIXTURE_URIS,
     name: 'Chicken and rice',
   });
-  // Premium Modal: the id of the state to render, null while closed.
   const [premiumFixtureId, setPremiumFixtureId] = useState<string | null>(null);
+  const [supporterFixtureId, setSupporterFixtureId] = useState<string | null>(null);
 
-  // Replace Exercise Modal
   const [isReplaceExerciseVisible, setIsReplaceExerciseVisible] = useState(false);
 
-  // Workout History Modal
   const [isWorkoutHistoryVisible, setIsWorkoutHistoryVisible] = useState(false);
   const [workoutHistoryData, setWorkoutHistoryData] = useState<{
     workoutLog: WorkoutLog;
@@ -245,155 +216,103 @@ export default function ModalsTestScreen() {
     exercises: Exercise[];
   } | null>(null);
 
-  // Date Picker Modal
   const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
   const [testDatePickerSelection, setTestDatePickerSelection] = useState(() => new Date());
 
-  // Add Exercise Modal
   const [isAddExerciseVisible, setIsAddExerciseVisible] = useState(false);
 
-  // Add Food Item to Meal Modal
   const [isAddFoodItemToMealVisible, setIsAddFoodItemToMealVisible] = useState(false);
 
-  // Centered Modal
   const [isCenteredModalVisible, setIsCenteredModalVisible] = useState(false);
 
-  // Coach Modal
   const [isCoachModalVisible, setIsCoachModalVisible] = useState(false);
 
-  // Full Screen Modal
   const [isFullScreenModalVisible, setIsFullScreenModalVisible] = useState(false);
 
-  // Exercises Modal
   const [isExercisesModalVisible, setIsExercisesModalVisible] = useState(false);
 
-  // View Exercise Modal
   const [isViewExerciseVisible, setIsViewExerciseVisible] = useState(false);
   const [viewExerciseId, setViewExerciseId] = useState<string | undefined>(undefined);
 
-  // Create Exercise Modal
   const [isCreateExerciseVisible, setIsCreateExerciseVisible] = useState(false);
-  // New Custom Food Modal
   const [isNewCustomFoodVisible, setIsNewCustomFoodVisible] = useState(false);
-  // Goals Management Modal
   const [isGoalsManagementVisible, setIsGoalsManagementVisible] = useState(false);
-  // Past Workouts History Modal
   const [isPastWorkoutsHistoryVisible, setIsPastWorkoutsHistoryVisible] = useState(false);
-  // Body Metrics History Modal
   const [isBodyMetricsHistoryVisible, setIsBodyMetricsHistoryVisible] = useState(false);
-  // Add User Metric Entry Modal
   const [isAddUserMetricEntryVisible, setIsAddUserMetricEntryVisible] = useState(false);
-  // Past Workout Detail Modal
   const [isPastWorkoutDetailVisible, setIsPastWorkoutDetailVisible] = useState(false);
   const [pastWorkoutDetailId, setPastWorkoutDetailId] = useState<string | undefined>(undefined);
-  // Edit Workout Metadata Modal
   const [isEditWorkoutMetadataVisible, setIsEditWorkoutMetadataVisible] = useState(false);
-  // Edit Past Workout Data Modal
   const [isEditPastWorkoutDataVisible, setIsEditPastWorkoutDataVisible] = useState(false);
-  // Create Workout Modal
   const [isCreateWorkoutVisible, setIsCreateWorkoutVisible] = useState(false);
-  // Portion Sizes Picker Modal
   const [isPortionSizesPickerVisible, setIsPortionSizesPickerVisible] = useState(false);
-  // Create Food Portion Modal
   const [isCreateFoodPortionVisible, setIsCreateFoodPortionVisible] = useState(false);
-  // Browse Templates Modal
   const [isBrowseTemplatesVisible, setIsBrowseTemplatesVisible] = useState(false);
 
-  // Log Meal Modal
   const [isLogMealVisible, setIsLogMealVisible] = useState(false);
 
-  // Meal Data Modal
   const [isMealDataVisible, setIsMealDataVisible] = useState(false);
 
-  // Exercise Data Modal
   const [isExerciseDataVisible, setIsExerciseDataVisible] = useState(false);
 
-  // Workout Log Data Modal
   const [isWorkoutLogDataVisible, setIsWorkoutLogDataVisible] = useState(false);
 
-  // Workout Template Data Modal
   const [isWorkoutTemplateDataVisible, setIsWorkoutTemplateDataVisible] = useState(false);
 
-  // User Metric Data Modal
   const [isUserMetricDataVisible, setIsUserMetricDataVisible] = useState(false);
 
-  // Food Portion Data Modal
   const [isFoodPortionDataVisible, setIsFoodPortionDataVisible] = useState(false);
 
-  // Nutrition Goal Data Modal
   const [isNutritionGoalDataVisible, setIsNutritionGoalDataVisible] = useState(false);
 
-  // Meal Estimation Modal
   const [isMealEstimationVisible, setIsMealEstimationVisible] = useState(false);
 
-  // Time Picker Modal
   const [isTimePickerVisible, setIsTimePickerVisible] = useState(false);
   const [selectedTime, setSelectedTime] = useState(new Date());
 
-  // Free Session Exercise Complete Modal
   const [isFreeSessionExerciseCompleteVisible, setIsFreeSessionExerciseCompleteVisible] =
     useState(false);
 
-  // Import Nutrition Modal
   const [isImportNutritionVisible, setIsImportNutritionVisible] = useState(false);
 
-  // Import Workouts Modal
   const [isImportWorkoutsVisible, setIsImportWorkoutsVisible] = useState(false);
 
-  // Nutrition Confirmation Modal
   const [isNutritionConfirmationVisible, setIsNutritionConfirmationVisible] = useState(false);
 
-  // Retrospective Nutrition Modal
   const [isRetrospectiveNutritionVisible, setIsRetrospectiveNutritionVisible] = useState(false);
 
-  // AI Nutrition Tracking Context Modal
   const [isAiNutritionContextVisible, setIsAiNutritionContextVisible] = useState(false);
 
-  // AI Custom Prompts Modal
   const [isAiCustomPromptsVisible, setIsAiCustomPromptsVisible] = useState(false);
 
-  // AI Custom Prompt Edit Modal
   const [isAiCustomPromptEditVisible, setIsAiCustomPromptEditVisible] = useState(false);
 
-  // Cycle Log Modal
   const [isCycleLogVisible, setIsCycleLogVisible] = useState(false);
 
-  // Cycle Settings Modal
   const [isCycleSettingsVisible, setIsCycleSettingsVisible] = useState(false);
 
-  // Generic Edit Modal
   const [isGenericEditVisible, setIsGenericEditVisible] = useState(false);
 
-  // Select Modal (option rows — native padding QA)
   const [isSelectModalTestVisible, setIsSelectModalTestVisible] = useState(false);
   const [selectModalTestValue, setSelectModalTestValue] = useState('a');
 
-  // Move Copy Meal Modal
   const [isMoveCopyMealVisible, setIsMoveCopyMealVisible] = useState(false);
   const [moveCopyMode, setMoveCopyMode] = useState<'move' | 'copy' | 'split'>('move');
 
-  // Notifications Settings Modal
   const [isNotificationsSettingsVisible, setIsNotificationsSettingsVisible] = useState(false);
 
-  // Past Workout Bottom Menu
   const [isPastWorkoutBottomMenuVisible, setIsPastWorkoutBottomMenuVisible] = useState(false);
 
-  // Past Workouts History Filter Menu
   const [isPastWorkoutsFilterVisible, setIsPastWorkoutsFilterVisible] = useState(false);
 
-  // Recent Nutrition History Modal
   const [isRecentNutritionHistoryVisible, setIsRecentNutritionHistoryVisible] = useState(false);
 
-  // Scanned Food Details Modal
   const [isScannedFoodDetailsVisible, setIsScannedFoodDetailsVisible] = useState(false);
 
-  // Visual Settings Modal
   const [isVisualSettingsVisible, setIsVisualSettingsVisible] = useState(false);
 
-  // Add Exercise To Session Modal
   const [isAddExerciseToSessionVisible, setIsAddExerciseToSessionVisible] = useState(false);
 
-  // Saved For Later Modal
   const [isSavedForLaterVisible, setIsSavedForLaterVisible] = useState(false);
 
   const handleSaveGoals = (goals: NutritionGoals) => {
@@ -404,7 +323,6 @@ export default function ModalsTestScreen() {
     <SafeAreaView className="flex-1 bg-bg-primary" edges={['top']}>
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
         <View className="px-6 py-6">
-          {/* Header */}
           <View className="mb-8">
             <Text className="mb-2 text-3xl font-bold text-text-primary">Modals Test</Text>
             <Text className="text-base text-text-secondary">
@@ -412,7 +330,6 @@ export default function ModalsTestScreen() {
             </Text>
           </View>
 
-          {/* Native row padding QA — Pressable + flex rows (verify trailing icons on device) */}
           <View className="mb-6 rounded-control border border-accent-primary/30 bg-bg-card p-4">
             <Text className="mb-1 text-lg font-semibold text-text-primary">
               Native row padding (device QA)
@@ -433,7 +350,6 @@ export default function ModalsTestScreen() {
             </Text>
           </View>
 
-          {/* Add Exercise Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Add Exercise Modal</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -447,7 +363,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Nutrition Goals Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Nutrition Goals Modal
@@ -464,7 +379,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Basic Settings Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Basic Settings Modal
@@ -481,7 +395,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Advanced Settings Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Advanced Settings Modal
@@ -503,7 +416,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* AI Settings Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">AI Settings Modal</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -531,7 +443,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Edit Personal Info Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Edit Personal Info Modal
@@ -548,7 +459,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Edit Fitness Details Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Edit Fitness Details Modal
@@ -565,7 +475,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Confirmation Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Confirmation Modal</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -605,7 +514,6 @@ export default function ModalsTestScreen() {
             </View>
           </View>
 
-          {/* End Workout Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">End Workout Modal</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -619,7 +527,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* User Menu Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">User Menu Modal</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -633,7 +540,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Session Feedback Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Session Feedback Modal
@@ -649,7 +555,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Edit Set Details Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Edit Set Details Modal
@@ -665,7 +570,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Log Set Performance Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Log Set Performance Modal
@@ -681,7 +585,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Food Details Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Food Details Modal</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -695,7 +598,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Nutrition Log Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Nutrition Log Data Modal
@@ -711,7 +613,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Food Data Modal (Food library) */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Food Data Modal</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -725,7 +626,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Add Food Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Add Food Modal</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -753,7 +653,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Meal Photo Details Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Meal Photo Details Modal
@@ -769,7 +668,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Premium Modal, one button per state */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Premium Modal</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -861,7 +759,83 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Add Meal Modal */}
+          <View className="mb-6">
+            <Text className="mb-2 text-lg font-semibold text-text-primary">Supporter Modal</Text>
+            <Text className="mb-4 text-sm text-text-secondary">
+              Optional supporter purchases in each state (loading, prices, thank you, pending,
+              buying, errors).
+            </Text>
+            <Button
+              label="Open Supporter Modal (Loading)"
+              variant="outline"
+              width="full"
+              onPress={() => setSupporterFixtureId('loading')}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Supporter Modal (Ready)"
+              variant="outline"
+              width="full"
+              onPress={() => setSupporterFixtureId('ready')}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Supporter Modal (Long Prices)"
+              variant="outline"
+              width="full"
+              onPress={() => setSupporterFixtureId('long-prices')}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Supporter Modal (Thank You)"
+              variant="outline"
+              width="full"
+              onPress={() => setSupporterFixtureId('owned')}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Supporter Modal (Pending)"
+              variant="outline"
+              width="full"
+              onPress={() => setSupporterFixtureId('pending')}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Supporter Modal (Buying)"
+              variant="outline"
+              width="full"
+              onPress={() => setSupporterFixtureId('buying')}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Supporter Modal (Offline)"
+              variant="outline"
+              width="full"
+              onPress={() => setSupporterFixtureId('offline')}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Supporter Modal (Not Allowed)"
+              variant="outline"
+              width="full"
+              onPress={() => setSupporterFixtureId('not-allowed')}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Supporter Modal (Restore Only)"
+              variant="outline"
+              width="full"
+              onPress={() => setSupporterFixtureId('restore-only')}
+            />
+            <View className="h-3" />
+            <Button
+              label="Open Supporter Modal (Failed)"
+              variant="outline"
+              width="full"
+              onPress={() => setSupporterFixtureId('failed')}
+            />
+          </View>
+
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Add Meal Modal</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -874,7 +848,6 @@ export default function ModalsTestScreen() {
               onPress={() => setIsAddMealVisible(true)}
             />
           </View>
-          {/* Create Meal Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Create Meal Modal</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -888,7 +861,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* My Meals Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">My Meals Modal</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -902,7 +874,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Food Search Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Food Search Modal</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -950,7 +921,6 @@ export default function ModalsTestScreen() {
               }
             />
           </View>
-          {/* Notifications Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Notifications Modal
@@ -966,7 +936,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Workout Options Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Workout Options Modal
@@ -1003,7 +972,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Replace Exercise Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Replace Exercise Modal
@@ -1019,7 +987,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Workout History Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Workout History Modal
@@ -1047,7 +1014,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Filter Workouts Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Filter Workouts Modal
@@ -1063,7 +1029,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Date Picker Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Date Picker Modal</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -1101,7 +1066,6 @@ export default function ModalsTestScreen() {
             </View>
           </View>
 
-          {/* Add Food Item to Meal Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Add Food Item to Meal Modal
@@ -1117,7 +1081,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Centered Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Centered Modal</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -1131,7 +1094,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Coach Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Coach Modal</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -1145,7 +1107,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Full Screen Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Full Screen Modal</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -1173,7 +1134,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Exercises Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Exercises Modal</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -1188,7 +1148,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Zoomable Image Thumbnail: tap to open the full-screen viewer */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Zoomable Image</Text>
             <ZoomableThumbnail uri="https://picsum.photos/seed/musclog/1200/800">
@@ -1199,7 +1158,6 @@ export default function ModalsTestScreen() {
             </ZoomableThumbnail>
           </View>
 
-          {/* View Exercise Modal */}
           <View className="mb-6">
             <Button
               label="Open View Exercise Modal"
@@ -1213,7 +1171,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Create Exercise Modal */}
           <View className="mb-6">
             <Button
               label="Open Create Exercise Modal"
@@ -1223,7 +1180,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Goals Management Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Goals Management Modal
@@ -1239,7 +1195,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Past Workouts History Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Past Workouts History Modal
@@ -1256,7 +1211,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Body Metrics History Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Body Metrics History Modal
@@ -1272,7 +1226,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Add User Metric Entry Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Add User Metric Entry Modal
@@ -1289,7 +1242,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Edit Past Workout Data Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Edit Past Workout Data Modal
@@ -1305,7 +1257,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Past Workout Detail Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Past Workout Detail Modal
@@ -1326,7 +1277,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Edit Workout Metadata Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Edit Workout Metadata Modal
@@ -1342,7 +1292,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Create Workout Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Create Workout Modal
@@ -1358,7 +1307,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Portion Sizes Picker Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Portion Sizes Picker Modal
@@ -1375,7 +1323,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Create Food Portion Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Create Food Portion Modal
@@ -1391,7 +1338,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Browse Templates Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Browse Templates Modal
@@ -1408,7 +1354,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Log Meal Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Log Meal Modal</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -1422,7 +1367,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Meal Data Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Meal Data Modal</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -1436,7 +1380,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Exercise Data Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Exercise Data Modal
@@ -1452,7 +1395,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Workout Log Data Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Workout Log Data Modal
@@ -1468,7 +1410,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Workout Template Data Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Workout Template Data Modal
@@ -1484,7 +1425,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* User Metric Data Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               User Metric Data Modal
@@ -1501,7 +1441,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Food Portion Data Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Food Portion Data Modal
@@ -1517,7 +1456,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Meal Estimation Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Meal Estimation Modal
@@ -1534,7 +1472,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Time Picker Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Time Picker Modal</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -1548,7 +1485,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Free Session Exercise Complete Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Free Session Exercise Complete Modal
@@ -1565,7 +1501,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Nutrition Goal Data Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Nutrition Goal Data Modal
@@ -1581,7 +1516,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Import Nutrition Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Import Nutrition Modal
@@ -1597,7 +1531,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Import Workouts Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Import Workouts Modal
@@ -1613,7 +1546,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Nutrition Confirmation Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Nutrition Confirmation Modal
@@ -1629,7 +1561,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Retrospective Nutrition Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Retrospective Nutrition Modal
@@ -1645,7 +1576,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* AI Nutrition Tracking Context Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               AI Nutrition Tracking Context Modal
@@ -1661,7 +1591,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* AI Custom Prompts Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               AI Custom Prompts Modal
@@ -1677,7 +1606,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* AI Custom Prompt Edit Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               AI Custom Prompt Edit Modal
@@ -1693,7 +1621,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Cycle Log Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Cycle Log Modal</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -1707,7 +1634,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Cycle Settings Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Cycle Settings Modal
@@ -1724,7 +1650,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Generic Edit Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Generic Edit Modal</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -1738,7 +1663,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Move Copy Meal Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Move/Copy Meal Modal
@@ -1780,7 +1704,6 @@ export default function ModalsTestScreen() {
             </View>
           </View>
 
-          {/* Notifications Settings Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Notifications Settings Modal
@@ -1796,7 +1719,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Past Workout Bottom Menu */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Past Workout Bottom Menu
@@ -1812,7 +1734,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Past Workouts History Filter Menu */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Past Workouts History Filter Menu
@@ -1828,7 +1749,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Recent Nutrition History Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Recent Nutrition History Modal
@@ -1844,7 +1764,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Scanned Food Details Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Scanned Food Details Modal
@@ -1860,7 +1779,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Smart Camera Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Smart Camera Modal</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -1874,7 +1792,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Visual Settings Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Visual Settings Modal
@@ -1890,7 +1807,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Saved For Later Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Saved For Later Modal
@@ -1906,7 +1822,6 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Add Exercise To Session Modal */}
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Add Exercise To Session Modal
@@ -1922,12 +1837,10 @@ export default function ModalsTestScreen() {
             />
           </View>
 
-          {/* Bottom spacing */}
           <View className="h-8" />
         </View>
       </ScrollView>
 
-      {/* Modals */}
       <BasicSettingsModal
         visible={isBasicSettingsVisible}
         onClose={() => setIsBasicSettingsVisible(false)}
@@ -2068,7 +1981,6 @@ export default function ModalsTestScreen() {
         logDate={new Date()}
       />
 
-      {/* One PremiumModal; the fixture context feeds it the chosen state's view. */}
       <PremiumFixtureContext.Provider
         value={
           premiumFixtureId === null
@@ -2082,6 +1994,20 @@ export default function ModalsTestScreen() {
           onClose={() => setPremiumFixtureId(null)}
         />
       </PremiumFixtureContext.Provider>
+
+      <SupporterFixtureContext.Provider
+        value={
+          supporterFixtureId === null
+            ? null
+            : (SUPPORTER_FIXTURE_STATES.find((state) => state.id === supporterFixtureId)?.build() ??
+              null)
+        }
+      >
+        <SupporterModal
+          visible={supporterFixtureId !== null}
+          onClose={() => setSupporterFixtureId(null)}
+        />
+      </SupporterFixtureContext.Provider>
 
       <AddFoodModal
         visible={isAddFoodVisible}
@@ -2230,7 +2156,7 @@ export default function ModalsTestScreen() {
       <WorkoutSessionOverviewModal
         visible={isWorkoutOverviewVisible}
         onClose={() => setIsWorkoutOverviewVisible(false)}
-        workoutLogId={undefined} // Test with no workout data
+        workoutLogId={undefined}
         onStartWorkout={() => {
           console.log('Start workout pressed');
           setIsWorkoutOverviewVisible(false);

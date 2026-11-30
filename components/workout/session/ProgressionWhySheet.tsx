@@ -24,11 +24,6 @@ import { getWeightUnitI18nKey } from '@/utils/units';
 import { GuidanceBadgeLine } from './GuidanceSummary';
 import { PROGRESSION_METHOD_KEYS } from './sessionModel';
 
-/**
- * "Why?" for an exercise's targets: the method, the reason in one sentence, the numbers the
- * calculation used, and what the user can do about it — undo for this session, or a lasting change
- * through the gym or the workout editor.
- */
 export function ProgressionWhySheet({
   exerciseName,
   state,

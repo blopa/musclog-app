@@ -18,7 +18,6 @@ type FeaturedWorkoutCardProps = {
   duration?: string;
   icon?: string;
   onStart?: () => void;
-  /** Tapping the card body previews the workout (targets, last time) without starting it. */
   onPress?: () => void;
   onMore?: () => void;
   onArchive?: () => void;
@@ -45,7 +44,6 @@ export function WorkoutCard({
       ? WORKOUT_ICON_MAP[icon as WorkoutIconName]
       : Dumbbell;
 
-  // Format lastCompleted with translations if timestamp is available
   const formatLastCompleted = (): string | undefined => {
     if (lastCompletedTimestamp) {
       const date = new Date(lastCompletedTimestamp);
@@ -70,7 +68,6 @@ export function WorkoutCard({
       }
     }
 
-    // Fallback to provided string if no timestamp
     return lastCompleted;
   };
 
@@ -79,8 +76,6 @@ export function WorkoutCard({
   return (
     <GenericCard variant="flat">
       <View className="p-4">
-        {/* Only the heading previews: a pressable card wrapping the Start button let one tap
-            fire both on web, opening the preview on top of the session it had just started. */}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={onPress ? t('workouts.previewWorkout', { name }) : undefined}

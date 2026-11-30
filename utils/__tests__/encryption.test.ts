@@ -67,7 +67,6 @@ describe('getEncryptionKey', () => {
     expect(mockGetStoredEncryptionKey).toHaveBeenCalledTimes(2);
   });
 
-  // A new key would leave every encrypted row unreadable.
   it('asks again before replacing a key this install has had', async () => {
     await AsyncStorage.setItem(ENCRYPTION_KEY_SEEN, 'true');
     mockGetStoredEncryptionKey.mockResolvedValueOnce(null).mockResolvedValueOnce('the-old-key');

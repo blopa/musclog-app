@@ -58,15 +58,10 @@ export async function runCameraWarmUp(
       if (file.exists) {
         file.delete();
       }
-    } catch {
-      // Best-effort cleanup of the throwaway warm-up photo.
-    }
+    } catch {}
   } catch (error) {
     const durationMs = Date.now() - startedAt;
 
-    // The session was torn down while this capture was in flight (camera opened then quickly
-    // dismissed) — expected teardown, not a stall. Log it, but don't emit a Sentry event that
-    // would masquerade as a real warm-up failure.
     if (!isSessionAlive()) {
       console.log(`[CameraView] warm-up capture aborted (camera closed) after ${durationMs}ms`);
       return;

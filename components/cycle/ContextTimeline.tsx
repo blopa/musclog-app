@@ -10,7 +10,6 @@ type ContextTimelineProps = {
   onEdit: (context: CycleContextDto) => void;
 };
 
-/** The history of life-stage and contraception changes, newest first. Tap one to edit it. */
 export function ContextTimeline({ contexts, onEdit }: ContextTimelineProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;

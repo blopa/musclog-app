@@ -128,8 +128,6 @@ const getConversationContextIcon = (
   }
 };
 
-// --- Custom Render Functions (Defined Outside for Stability) ---
-
 const renderMessageText = (props: any, theme: Theme) => {
   return (
     <Text
@@ -357,7 +355,6 @@ const renderAvatar = (props: any, theme: Theme, avatarSource: ImageSourcePropTyp
     return <View style={{ width: theme.size['8'] }} />;
   }
 
-  // Avatar is rendered inside ChatMealPlanCarousel for meal plan messages
   if (props.currentMessage?.mealPlan) {
     return null;
   }
@@ -407,13 +404,9 @@ const renderSend = (
   isSending: boolean
 ) => {
   const styles = getStyles(theme);
-  // The seed (restored failed text, or a caller's prefill) may not be in GiftedChat's state yet;
-  // pass it so the Send button is enabled without the user typing a character first.
   const effectiveText = (composerSeedText ?? props.text ?? '').trim();
-  // Disable send button when: no text/image OR currently sending
   const isDisabled = (!effectiveText && !hasAttachedImage) || isSending;
 
-  // Always render the send button, regardless of GiftedChat's internal logic
   return (
     <View style={styles.sendContainer}>
       <Pressable
@@ -444,18 +437,11 @@ const renderSend = (
   );
 };
 
-/** ComposerProps from gifted-chat may use a different name for the text callback; we use a relaxed type for our overrides. */
 type ComposerPropsWithText = ComposerProps & {
   text?: string;
   onTextChanged?: (text: string) => void;
 };
 
-/**
- * Wrapper that seeds GiftedChat's composer with text the user did not type. Two sources share this
- * path: the restored text of a send that failed, and a prefill from whoever opened the coach
- * (a note's "Track this"). Either way the seed is synced into GiftedChat's internal state so Send
- * works without a keystroke, and it is cleared the moment the user edits.
- */
 function SeededComposer({
   props,
   t,
@@ -478,15 +464,11 @@ function SeededComposer({
   const styles = getStyles(theme);
   const propsWithText = props as ComposerPropsWithText;
 
-  // Sync the seed into GiftedChat's internal state so Send uses it
   useEffect(() => {
     if (seedText != null) {
-      // GiftedChat's input reports edits through textInputProps.onChangeText (it has no
-      // onTextChanged), which is also how its internal text, and so Send, learns of the seed.
       propsWithText.textInputProps?.onChangeText?.(seedText);
       propsWithText.onTextChanged?.(seedText);
     }
-    // Intentionally not including props to run only when seedText is set
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seedText]);
 
@@ -630,20 +612,14 @@ const renderInputToolbar = (
   );
 };
 
-// --- Main Component ---
-
 type CoachModalProps = {
   visible: boolean;
   onClose: () => void;
-  /** Invoked after the coach closes when the user opens “My meals” from a meal plan (e.g. carousel). */
   onOpenMyMeals: () => void;
-  /** Seeds the composer without sending (e.g. “Track this” from a note). */
   initialComposerText?: string;
-  /** Intention to arm when the coach opens. Any member of the union works. */
   initialIntention?: ChatIntention;
 };
 
-/** One whole key per line, so the translation check sees both. */
 const HOSTED_WAIT_KEYS = {
   working: 'premium.wait.working',
   busy: 'premium.wait.busy',
@@ -714,8 +690,6 @@ export function CoachModal({
     ingredients: TrackMealIngredient[];
   } | null>(null);
   const [attachedImage, setAttachedImage] = useState<{ uri: string; base64: string } | null>(null);
-  // The photo leaves the composer when a Track Meal send starts (its bubble shows in the chat),
-  // so `photoSent` keeps the controls locked until the estimate finishes.
   const [photoSent, setPhotoSent] = useState(false);
   const photoSendInProgress = isSending && (attachedImage !== null || photoSent);
   const [isMenuVisible, setIsMenuVisible] = useState(false);
@@ -743,16 +717,12 @@ export function CoachModal({
     onDevice: theme.colors.status.warning,
   }[statusBadge.tone];
 
-  // Only the mode being read gets marked as read: a message that arrived for another mode keeps
-  // its badge on the switcher until the user actually switches to it. Re-running on
-  // `conversationContext` covers both entry points — opening the modal and switching modes.
   useEffect(() => {
     if (visible) {
       clearUnreadCount(conversationContext);
     }
   }, [visible, conversationContext, clearUnreadCount]);
 
-  // Ensure attached image is cleared if intention is no longer Track Meal
   useEffect(() => {
     if (pendingIntention !== TRACK_MEAL && attachedImage) {
       const clearImage = () => {
@@ -763,7 +733,6 @@ export function CoachModal({
     }
   }, [pendingIntention, attachedImage]);
 
-  // A failed Track Meal send gives the photo back as an attachment, ready to retry.
   useEffect(() => {
     if (failedMessageImage) {
       const restoreImage = () => {
@@ -821,10 +790,7 @@ export function CoachModal({
     };
   }, []);
 
-  // The typing dots are for the wait before the reply starts; once its words are showing they
-  // would sit under them.
   const isWaitingForReply = isSending && !streamingMessage;
-  // Only for Premium: a slow hosted reply says so, calmly, under the notice area.
   const hostedWaitLine = useHostedWaitCue(aiProvider === 'hosted' && isWaitingForReply);
 
   const displayMessages = [
@@ -839,12 +805,8 @@ export function CoachModal({
       const text = newMessages[0]?.text;
       const image = attachedImage?.base64;
       if (!isSending && (text || image)) {
-        // sendMessage clears the hook's failedMessageText but not our local seed, so the
-        // composer would repopulate with the prefill right after sending.
         setPrefillText(null);
         sendMessage(text ?? '', image);
-        // The photo shows in the chat at once; if the estimate fails the hook hands it back
-        // (failedMessageImage) and it returns to the composer.
         setPhotoSent(!!image);
         setAttachedImage(null);
         setComposerResetKey((k) => k + 1);
@@ -853,7 +815,6 @@ export function CoachModal({
     [sendMessage, attachedImage, isSending]
   );
 
-  /** Shows the intention's prompt as a parked coach message above the composer. */
   const parkIntentionPrompt = useCallback(
     (intention: ChatIntention) => {
       const { idPrefix, promptKey } = COACH_INTENTIONS[intention];
@@ -862,18 +823,12 @@ export function CoachModal({
         _id: `${idPrefix}-${Date.now()}`,
         text: t(promptKey),
         createdAt: new Date(),
-        // The bubble's name and avatar are drawn from the persona, not from this user object.
         user: { _id: 2 },
       });
     },
     [addPendingCoachMessage, t]
   );
 
-  // Arm and disarm are separate primitives on purpose: the chips want the toggle, while an
-  // externally requested intention (a note's "Track this") wants a plain arm — folding the two
-  // into one toggling handler is what previously forced callers to copy the arming block.
-  // Persistence is `useChatMessages`' job (`setIntention`/`clearIntention`); this only adds the
-  // chat-visible half.
   const armIntention = useCallback(
     async (intention: ChatIntention) => {
       await setIntention(intention);
@@ -893,18 +848,12 @@ export function CoachModal({
     [armIntention, disarmIntention, pendingIntention]
   );
 
-  // `useChatMessages` arms `initialIntention` itself as it loads (it owns CHAT_INTENTION_KEY, and
-  // a second writer here would race its read), so a caller-requested intention arrives as state
-  // rather than through `armIntention`. Only its prompt is left to park — pure UI, no storage, so
-  // there is no ordering to get wrong. `initialIntention` is a fixed prop and `parkIntentionPrompt`
-  // is stable, so this runs exactly once per open.
   useEffect(() => {
     if (initialIntention) {
       parkIntentionPrompt(initialIntention);
     }
   }, [initialIntention, parkIntentionPrompt]);
 
-  // The composer seed and the hook's failed-send restore share one render path.
   const composerSeedText = failedMessageText ?? prefillText;
   const clearComposerSeed = useCallback(() => {
     clearFailedMessageText();
@@ -923,7 +872,6 @@ export function CoachModal({
         return;
       }
 
-      // Create a thumbnail for efficient chat preview (max 300px)
       const { uri, base64 } = await createThumbnail(croppedPath, 300);
 
       setAttachedImage({
@@ -964,7 +912,6 @@ export function CoachModal({
           ),
         ];
       } else {
-        // Backfill may not have run yet — fall back to coarse muscle groups
         muscleNames = [
           ...new Set(performedExercises.map((e) => e.muscleGroup).filter(Boolean) as string[]),
         ];
@@ -1041,8 +988,6 @@ export function CoachModal({
                 shareText(selectedMessage.text ?? '').catch(() => {});
               },
             },
-            // Only the coach's own replies (user id 2) can be reported: Google Play's AI-content
-            // guidance expects a way to flag a generated reply from inside the app.
             ...(selectedMessage.user?._id === 2
               ? [
                   {
@@ -1203,7 +1148,6 @@ export function CoachModal({
     }
   }, [messageToDelete, deleteMessage, showSnackbar, t]);
 
-  // Reports leave from inside the app; the mail draft is only for when that cannot be delivered.
   const handleConfirmReport = useCallback(async () => {
     if (!messageToReport) {
       return;
@@ -1326,9 +1270,6 @@ export function CoachModal({
     []
   );
 
-  // Memoize GiftedChat render callbacks so message bubbles don't re-render
-  // on every keystroke / state update. The module-level render functions are
-  // stable; only the wrapper closures need to be stabilized here.
   const gcRenderBubble = useCallback(
     (props: Parameters<typeof renderBubble>[0]) =>
       renderBubble(
@@ -1417,8 +1358,6 @@ export function CoachModal({
     ]
   );
 
-  // composerSeedText must reach renderSend too: it computes the enabled state from that value,
-  // so seeding only the composer would leave Send disabled until the user typed a character.
   const gcRenderSend = useCallback(
     (props: Parameters<typeof renderSend>[0]) =>
       renderSend(
@@ -1665,7 +1604,6 @@ export function CoachModal({
           />
         </View>
 
-        {/* AI Disclaimer */}
         <View className="px-4 py-2" style={{ backgroundColor: theme.colors.background.primary }}>
           <AiOutputNotice kind="chat" align="center" />
         </View>
@@ -1714,7 +1652,6 @@ export function CoachModal({
         isLoading={isClearingHistory}
       />
 
-      {/* One dialog for the two message actions, so they can never be two modals at once. */}
       <ConfirmationModal
         visible={isDeleteMessageModalVisible || messageToReport !== null}
         onClose={() => {

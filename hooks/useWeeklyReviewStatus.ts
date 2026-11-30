@@ -13,20 +13,13 @@ import { hasWeeklyActivity } from '@/utils/weeklyReviewEmptyState';
 import { weeklyReviewPeriod } from '@/utils/weeklyReviewPeriod';
 
 export type WeeklyReviewStatus = {
-  /** A completed week is waiting for a decision. */
   ready: boolean;
   reviewed: boolean;
-  /** The day the following review becomes available. */
   next: number;
-  /** The week under review, [start, end) as local day keys. */
   start: number;
   end: number;
 };
 
-/**
- * Whether the week holds anything to review: a finished workout, a food log or a weigh-in. An empty
- * week — a new install, or a week off — is not "ready", or the badge would never go away.
- */
 export async function weekHadActivity(start: number, end: number): Promise<boolean> {
   return hasWeeklyActivity(await WeeklyReviewService.weekActivity(start, end));
 }
@@ -47,7 +40,6 @@ export function useWeeklyReviewStatus() {
     const review = reviews.find(
       (row) => row.periodEnd === period.end && (row.nutritionGoalId ?? null) === (goal?.id ?? null)
     );
-    // Someone who has never finished a workout is not asked to decide on training.
     const trainingDone =
       !activity.everWorkout ||
       reviews.some((row) => row.periodEnd === period.end && !!row.trainingReviewedAt);

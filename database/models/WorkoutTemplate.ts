@@ -50,7 +50,6 @@ export default class WorkoutTemplate extends Model {
     const memberships = planId ? [] : ((await this.planMemberships?.fetch()) ?? []);
     const resolvedPlanId = resolveWorkoutLogPlanId(planId, memberships);
 
-    // Create the workout log
     const workoutLogsCollection = this.collections.get<WorkoutLog>('workout_logs');
     const workoutLog = await workoutLogsCollection.create((log) => {
       log.workoutName = this.name;
@@ -66,7 +65,6 @@ export default class WorkoutTemplate extends Model {
       log.updatedAt = now;
     });
 
-    // Create log exercises from template exercises
     const logExercisesCollection =
       this.collections.get<WorkoutLogExercise>('workout_log_exercises');
     const logSetsCollection = this.collections.get<WorkoutLogSet>('workout_log_sets');
@@ -74,10 +72,8 @@ export default class WorkoutTemplate extends Model {
     const preparedLogExercises: WorkoutLogExercise[] = [];
     const preparedLogSets: WorkoutLogSet[] = [];
 
-    // Track mapping from template exercise ID to log exercise for set creation
     const templateExerciseToLogExercise = new Map<string, WorkoutLogExercise>();
 
-    // First, prepare all log exercises
     for (const templateExercise of activeTemplateExercises) {
       const logExercise = logExercisesCollection.prepareCreate((le) => {
         le.workoutLogId = workoutLog.id;
@@ -86,7 +82,6 @@ export default class WorkoutTemplate extends Model {
         le.notes = templateExercise.notes;
         le.exerciseOrder = templateExercise.exerciseOrder;
         le.groupId = templateExercise.groupId;
-        // The session's own copy: a later edit of the workout must not rewrite what this one ran.
         le.progressionJson = templateExercise.progressionJson;
         le.createdAt = now;
         le.updatedAt = now;
@@ -95,7 +90,6 @@ export default class WorkoutTemplate extends Model {
       templateExerciseToLogExercise.set(templateExercise.id, logExercise);
     }
 
-    // Fetch all template sets for these exercises
     const templateExerciseIds = activeTemplateExercises.map((te) => te.id);
     const templateSets =
       templateExerciseIds.length > 0
@@ -108,7 +102,6 @@ export default class WorkoutTemplate extends Model {
             .fetch()
         : [];
 
-    // Prepare all log sets from template sets
     for (const templateSet of templateSets) {
       const logExercise = templateExerciseToLogExercise.get(templateSet.templateExerciseId);
       if (!logExercise) {
@@ -133,7 +126,6 @@ export default class WorkoutTemplate extends Model {
       preparedLogSets.push(logSet);
     }
 
-    // Batch commit all log exercises and log sets atomically
     await this.collection.database.batch(...preparedLogExercises, ...preparedLogSets);
 
     return workoutLog;
@@ -146,7 +138,6 @@ export default class WorkoutTemplate extends Model {
       template.deletedAt = now;
       template.updatedAt = now;
     });
-    // Note: We don't delete related template sets or schedules to preserve historical data
   }
 
   @writer

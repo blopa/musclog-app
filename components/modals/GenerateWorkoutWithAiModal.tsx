@@ -31,7 +31,6 @@ export function GenerateWorkoutWithAiModal({ visible, onClose }: Props) {
   const theme = useTheme();
   const [preferences, setPreferences] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
-  // What the model wrote, waiting for the person to read it. Nothing is stored until they save.
   const [draft, setDraft] = useState<PreparedWorkoutPlan | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const { units } = useSettings();

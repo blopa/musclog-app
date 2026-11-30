@@ -65,12 +65,17 @@ jest.mock('@/services/premium/revenueCat', () => ({
   getConfiguredAppUserId: jest.fn(),
   STORE_ALREADY_PURCHASED: '6',
   STORE_CANCELLED: '1',
+  isStoreNetworkError: (code: string | undefined) => code === '10' || code === '35',
   storeErrorCodeOf: (e: { code?: unknown } | null) =>
     e?.code === undefined || e?.code === null ? undefined : String(e.code),
 }));
 
 jest.mock('@/services/premium/premiumTelemetry', () => ({
   reportPremiumFailure: jest.fn(),
+}));
+
+jest.mock('@/services/supporter/supporterStore', () => ({
+  noteCustomerInfo: jest.fn(async () => false),
 }));
 
 const report = reportPremiumFailure as jest.Mock;
@@ -130,7 +135,6 @@ function grantBody(usedPct = 10) {
   };
 }
 
-/** Default Worker: challenge issues a nonce, enroll and session grant, usage and config answer. */
 function workerFetch(overrides: Partial<Record<string, (init?: RequestInit) => unknown>> = {}) {
   let counter = 0;
 
@@ -188,7 +192,6 @@ function stateOf(): Record<string, unknown> {
   return JSON.parse(saved.get(PREMIUM_DEVICE_STATE) ?? '{}') as Record<string, unknown>;
 }
 
-/** Signs with whichever key is current, the way the real key store does. */
 function wireSigning() {
   keyStore.signWithDeviceKey.mockImplementation(
     async (purpose: 'enroll' | 'session', nonce: string) => {
@@ -239,7 +242,6 @@ beforeEach(() => {
 
     return { appUserID: keys.rcId, alreadyConfigured: false, matchesRequested: true };
   });
-  // Mirrors the real helper: configure, then log in when the SDK answers under another id.
   rc.ensureRevenueCatIdentity.mockImplementation(async (rcId: string) => {
     const configured = await rc.configureRevenueCat(rcId);
 
@@ -263,8 +265,6 @@ beforeEach(() => {
   fetchMock = workerFetch();
   global.fetch = fetchMock as unknown as typeof fetch;
 
-  // enrollWithRetry sleeps through setTimeout: run every sleep at once so no test waits. The hosted
-  // client's request timeout (HOSTED_REQUEST_TIMEOUT_MS) must never fire, or every call would fail.
   jest.spyOn(global, 'setTimeout').mockImplementation(((cb: () => void, ms?: number) => {
     if (ms !== undefined && ms >= HOSTED_REQUEST_TIMEOUT_MS) {
       return 0;
@@ -360,6 +360,26 @@ describe('purchaseAndEnroll', () => {
     expect(report).toHaveBeenCalledWith('restore', 'restore_failed', { storeErrorCode: '9' });
   });
 
+  // RevenueCat's NETWORK_ERROR (10) and OFFLINE_CONNECTION_ERROR (35).
+  it.each([10, 35])(
+    'reads store code %s as a dropped connection and does not report it',
+    async (code) => {
+      rc.buyMonthly.mockRejectedValueOnce(Object.assign(new Error('offline'), { code }));
+
+      expect(await purchaseAndEnroll()).toEqual({ ok: false, failure: 'network' });
+      expect(report).not.toHaveBeenCalled();
+      expect(fetchMock).not.toHaveBeenCalled();
+    }
+  );
+
+  it('reads a dropped connection during the already-owned restore as network', async () => {
+    rc.buyMonthly.mockRejectedValueOnce(Object.assign(new Error('owned'), { code: 6 }));
+    rc.restorePurchases.mockRejectedValueOnce(Object.assign(new Error('offline'), { code: 10 }));
+
+    expect(await purchaseAndEnroll()).toEqual({ ok: false, failure: 'network' });
+    expect(report).not.toHaveBeenCalled();
+  });
+
   it('does not report a cancelled purchase', async () => {
     rc.buyMonthly.mockRejectedValueOnce(Object.assign(new Error('c'), { code: 1 }));
 
@@ -409,6 +429,14 @@ describe('purchaseAndEnroll', () => {
 });
 
 describe('restoreAndEnroll', () => {
+  it('reads a dropped connection as network, not as "nothing to restore"', async () => {
+    rc.restorePurchases.mockRejectedValueOnce(Object.assign(new Error('offline'), { code: '10' }));
+
+    expect(await restoreAndEnroll()).toEqual({ ok: false, failure: 'network' });
+    expect(report).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('restores, enrolls and saves the local state with removed false', async () => {
     const result = await restoreAndEnroll();
 
@@ -858,5 +886,32 @@ describe('the Worker URL scheme', () => {
     expect(hostedAiBaseUrl()).toBe('http://127.0.0.1:8787');
     process.env.EXPO_PUBLIC_HOSTED_AI_BASE_URL = 'ftp://worker.example';
     expect(hostedAiBaseUrl()).toBeNull();
+  });
+});
+
+describe('supporter records from Musclog Iron purchases and restores', () => {
+  const { noteCustomerInfo } = jest.requireMock('@/services/supporter/supporterStore') as {
+    noteCustomerInfo: jest.Mock;
+  };
+
+  it('restoreAndEnroll records support from the restore result', async () => {
+    const info = { activeEntitlementIds: ['supporter'], allPurchasedProductIdentifiers: [] };
+    rc.restorePurchases.mockResolvedValueOnce(info as never);
+
+    await restoreAndEnroll();
+
+    expect(noteCustomerInfo).toHaveBeenCalledWith(info);
+  });
+
+  it('purchaseAndEnroll records support from the purchase result', async () => {
+    const customerInfo = {
+      activeEntitlementIds: ['supporter'],
+      allPurchasedProductIdentifiers: [],
+    };
+    rc.buyMonthly.mockResolvedValueOnce({ productIdentifier: 'x', customerInfo } as never);
+
+    await purchaseAndEnroll();
+
+    expect(noteCustomerInfo).toHaveBeenCalledWith(customerInfo);
   });
 });

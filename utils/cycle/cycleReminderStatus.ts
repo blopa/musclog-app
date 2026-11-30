@@ -7,24 +7,12 @@ import type { CycleReminderKind } from './cycleReminders';
 import type { CycleTimeline } from './cycleTimeline';
 import { addCalendarDays } from './dates';
 
-/** What the OS reports about notification delivery (`CycleNotificationService`). */
 export type DeliveryStatusInput = {
   permission: string;
   appEnabled: boolean;
   cycleEnabled: boolean;
 };
 
-/**
- * Whether cycle reminders can reach the user, as ONE value. The settings screen used to re-derive
- * this from `Platform.OS`, a nullable status and a `deliverable` flag in three places — the warning
- * tint, the "Turn on" button and the test send — each of which had to get the same three-way
- * combination right.
- *
- * - `web`: no local notifications at all.
- * - `unknown`: the status has not been read yet; say nothing either way.
- * - `noPermission` / `switchedOff`: blocked, by the OS permission or by a channel or app switch.
- * - `ok`: they will arrive.
- */
 export type CycleDeliveryState = 'web' | 'unknown' | 'noPermission' | 'switchedOff' | 'ok';
 
 export function cycleDeliveryState(
@@ -49,10 +37,6 @@ export function cycleDeliveryState(
 export const isDeliveryBlocked = (state: CycleDeliveryState): boolean =>
   state === 'noPermission' || state === 'switchedOff';
 
-/**
- * Which sentence heads the reminder settings. Delivery problems come first — a planned reminder
- * that cannot arrive is not "next" — then a pause, then the next planned reminder.
- */
 export type ReminderStatusKind =
   Exclude<CycleDeliveryState, 'unknown' | 'ok'> | 'paused' | 'next' | 'none';
 
@@ -76,11 +60,6 @@ export function reminderStatusKind({
   return hasUpcoming ? 'next' : 'none';
 }
 
-/**
- * The notification texts the settings preview shows: one per enabled reminder (the period heads-up
- * as an example when none is on), each distinct text once — in the private style every reminder
- * reads the same. Date ranges come from the current prediction, or a plausible sample without one.
- */
 export function cycleReminderPreviews({
   enabledKinds,
   timeline,

@@ -16,16 +16,10 @@ import { websitePageUrl } from '@/utils/websiteUrl';
 
 type AiOutputNoticeProps = {
   kind: AiOutputKind;
-  /** `center` under a chat or a centred result; `start` in a form or a list. */
   align?: 'start' | 'center';
   testID?: string;
 };
 
-/**
- * A short "AI can be wrong" line beside AI output. Tapping it opens the full notice. The sheet is
- * rendered inside this component, so it is a child of whatever modal holds the line (never a
- * sibling modal).
- */
 export function AiOutputNotice({ kind, align = 'start', testID }: AiOutputNoticeProps) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -60,7 +54,6 @@ type AiDisclaimerSheetProps = {
   onClose: () => void;
 };
 
-/** The full in-app notice about AI output, with a link to the Terms. */
 export function AiDisclaimerSheet({ visible, onClose }: AiDisclaimerSheetProps) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();

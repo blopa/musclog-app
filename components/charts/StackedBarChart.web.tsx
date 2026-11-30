@@ -19,7 +19,6 @@ import {
   STACKED_BAR_TOOLTIP_WIDTH as TOOLTIP_WIDTH,
 } from './chartConstants';
 
-/** View props plus web mouse events (RN Web renders View as div and supports these) */
 type ViewWithMouseProps = ViewProps & {
   onClick?: (e: MouseEvent<HTMLElement>) => void;
 };
@@ -46,9 +45,7 @@ export type StackedBarChartProps = {
   totalLabelFormatter?: (total: number, datum: StackedBarChartDatum) => string;
   className?: string;
   domainPadding?: { left?: number; right?: number; top?: number; bottom?: number };
-  /** Enable touch/hover interaction to show a tooltip (default: true) */
   interactive?: boolean;
-  /** Format the tooltip label for a given data point (default: shows rounded total) */
   tooltipFormatter?: (point: StackedBarChartDatum) => string;
 };
 

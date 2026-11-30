@@ -7,13 +7,35 @@
       "slideUpToLock": "Swipe up to lock",
       "slideDownToCancel": "Swipe down to cancel",
       "lockedHint": "Tap send when you're done",
-      "send": "Send what you said"
+      "lockedHintAutoSend": "Stop talking or tap send when you're done",
+      "send": "Send what you said",
+      "swipeSideToCamera": "Swipe sideways to switch to the camera"
+    },
+    "autoSend": {
+      "title": "Send after a pause",
+      "hint": "A locked recording sends itself once you stop talking for this long. While you hold the button, letting go sends it.",
+      "off": "Off",
+      "seconds": "{{seconds}} s"
+    },
+    "holdMenu": {
+      "releaseForCamera": "Let go to open the camera",
+      "swipeUpToSpeak": "Swipe up to speak",
+      "swipeSideToVoice": "Swipe sideways to switch to the microphone",
+      "actionRecord": "Record what you say",
+      "actionSwitchToVoice": "Switch the button to the microphone",
+      "actionSwitchToCamera": "Switch the button to the camera"
+    },
+    "switched": {
+      "camera": "The center button is now the camera.",
+      "voice": "The center button is now the microphone."
     },
     "holdHint": "Hold the microphone button while you speak, then let go.",
+    "holdHintCamera": "Hold the camera button, swipe up and speak.",
     "resultTitle": "What you said",
     "openSettings": "Open settings",
     "downloadLanguage": "Download language",
     "downloadDone": "Downloaded. Hold the microphone button to speak.",
+    "downloadDoneCamera": "Downloaded. Hold the camera button and swipe up to speak.",
     "downloadScheduled": "The download is queued and will finish later, for example on Wi-Fi.",
     "downloadFailed": "The language could not be downloaded. Try again later.",
     "failure": {
@@ -37,7 +59,8 @@
       },
       "nothingHeard": {
         "title": "No words heard",
-        "message": "Musclog did not catch anything. Hold the button, speak, then let go."
+        "message": "Musclog did not catch anything. Hold the button, speak, then let go.",
+        "messageCamera": "Musclog did not catch anything. Hold the camera button, swipe up, speak, then tap send."
       },
       "failed": {
         "title": "Listening stopped",

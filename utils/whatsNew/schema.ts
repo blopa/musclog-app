@@ -24,7 +24,6 @@ export type WhatsNewFeature = Copy & {
   labelKey: WhatsNewKey;
   action?: WhatsNewAction;
 };
-/** A sentence the person can say: tapping it shows `pose` beside what it does. */
 export type WhatsNewPhrase = {
   id: string;
   icon: WhatsNewIconName;
@@ -33,7 +32,6 @@ export type WhatsNewPhrase = {
   labelKey: WhatsNewKey;
   descriptionKey: WhatsNewKey;
 };
-/** One part of a gesture or sequence; the `highlight` one is where it starts and is drawn large. */
 export type WhatsNewStep = {
   id: string;
   icon: WhatsNewIconName;
@@ -41,9 +39,23 @@ export type WhatsNewStep = {
   descriptionKey: WhatsNewKey;
   highlight?: boolean;
 };
+export type WhatsNewPromise = { id: string; icon: WhatsNewIconName; labelKey: WhatsNewKey };
+export type WhatsNewHeroCopy = {
+  titleKey: WhatsNewKey;
+  descriptionKey?: WhatsNewKey;
+  pose?: WhatsNewPoseName;
+  icon?: WhatsNewIconName;
+  items?: WhatsNewPromise[];
+};
+
 export type WhatsNewBlock = BlockBase &
   (
     | (Copy & { type: 'info'; titleKey: WhatsNewKey; pose?: WhatsNewPoseName })
+    | (WhatsNewHeroCopy & {
+        type: 'hero';
+        descriptionKey: WhatsNewKey;
+        items: WhatsNewPromise[];
+      })
     | (Omit<Copy, 'icon'> & {
         type: 'choice';
         setting: WhatsNewSetting;
@@ -62,26 +74,11 @@ export type WhatsNewBlock = BlockBase &
         type: 'action';
         action: WhatsNewAction;
         labelKey: WhatsNewKey;
-        /** The page's main button, drawn filled; the others stay outlined. */
         primary?: boolean;
       })
   );
-/** `requires` shows the page only to people for whom that condition holds. */
 export type WhatsNewPage = BlockBase & { blocks: WhatsNewBlock[]; requires?: WhatsNewCondition };
-/**
- * A release's own first page, shown in place of the generic "What's new in Musclog" intro when
- * this release is the newest one in the tour. `requires` gates it like a page; `items` are short
- * promises drawn as large rows under the description, in place of the list of pages. `icon` stands
- * in for the pose while Loggy is hidden.
- */
-export type WhatsNewIntroCopy = {
-  titleKey: WhatsNewKey;
-  descriptionKey?: WhatsNewKey;
-  pose?: WhatsNewPoseName;
-  icon?: WhatsNewIconName;
-  requires?: WhatsNewCondition;
-  items?: { id: string; icon: WhatsNewIconName; labelKey: WhatsNewKey }[];
-};
+export type WhatsNewIntroCopy = WhatsNewHeroCopy & { requires?: WhatsNewCondition };
 export type WhatsNewRelease = {
   version: string;
   pages: WhatsNewPage[];
@@ -95,7 +92,6 @@ const isKey = (value: unknown): value is WhatsNewKey =>
 const contains = (values: readonly string[], value: unknown) =>
   typeof value === 'string' && values.includes(value);
 
-/** Fail closed at the smallest usable unit; retain valid siblings for older app builds. */
 export function parseWhatsNewRelease(
   raw: unknown,
   fileName: string
@@ -157,7 +153,6 @@ export function parseWhatsNewRelease(
     return true;
   };
 
-  /** A block's items, each invalid one dropped on its own; `null` when none is left. */
   const parseItems = (
     value: unknown,
     allowed: string[],
@@ -222,6 +217,28 @@ export function parseWhatsNewRelease(
         }
 
         break;
+      case 'hero': {
+        properties(value, [...common, 'icon', 'pose', 'titleKey', 'descriptionKey', 'items'], path);
+        if (value.pose !== undefined && !contains(WHATS_NEW_POSES, value.pose)) {
+          issue(path, 'unknown pose');
+          return null;
+        }
+
+        if (!copy(value, ['titleKey', 'descriptionKey'], path)) {
+          return null;
+        }
+
+        const items = parseItems(
+          value.items,
+          ['id', 'icon', 'labelKey'],
+          ['labelKey'],
+          path,
+          () => true
+        );
+
+        return items ? ({ ...value, items } as WhatsNewBlock) : null;
+      }
+
       case 'choice': {
         properties(value, [...common, 'setting', 'titleKey', 'descriptionKey', 'options'], path);
         if (!copy(value, ['titleKey'], path)) {
@@ -373,7 +390,6 @@ export function parseWhatsNewRelease(
     return value as WhatsNewBlock;
   };
 
-  // A broken intro is dropped on its own: the tour falls back to the generic first page.
   const parseIntro = (value: unknown, path: string): WhatsNewIntroCopy | undefined => {
     if (!isObject(value)) {
       issue(path, 'invalid intro');

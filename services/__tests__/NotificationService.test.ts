@@ -77,8 +77,6 @@ jest.mock('@/database/services/SettingsService', () => ({
   },
 }));
 
-// The cycle reads go through CycleRepository (which reaches the real database instance); the
-// decrypting readers are replaced with identity functions so a test can hand over plain DTOs.
 jest.mock('@/database/repositories/CycleRepository', () => ({
   CycleRepository: { cycles: jest.fn(), periods: jest.fn(), contexts: jest.fn() },
   readPeriods: jest.fn(async (records: unknown[]) => records),
@@ -111,11 +109,6 @@ function installTables(tables: Record<string, any[]>) {
   );
 }
 
-/**
- * Resolves the fixtures through the REAL ownership rule, so this suite still exercises plan-vs-
- * standalone precedence end to end rather than asserting against a hand-written answer that could
- * drift from what `resolveWorkoutSchedules` actually returns.
- */
 function installResolvedSchedules(
   plans: any[],
   memberships: any[],
@@ -129,7 +122,7 @@ function installResolvedSchedules(
 describe('NotificationService.scheduleWorkoutReminders', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.useFakeTimers().setSystemTime(new Date(2026, 9, 14, 10, 0, 0)); // Wednesday
+    jest.useFakeTimers().setSystemTime(new Date(2026, 9, 14, 10, 0, 0));
     mockSettingsService.getNotificationPreferences.mockResolvedValue(
       DEFAULT_NOTIFICATION_PREFERENCES
     );
@@ -178,8 +171,6 @@ describe('NotificationService.scheduleWorkoutReminders', () => {
 
     expect(mockNotifications.cancelScheduledNotificationAsync).toHaveBeenCalledTimes(1);
     expect(mockNotifications.cancelScheduledNotificationAsync).toHaveBeenCalledWith('old-workout');
-    // One-off reminders over the next 14 days (Wed 14 Oct → Tue 27 Oct): two Mondays for the plan's
-    // workout and two Tuesdays for the standalone one, never a repeating weekly trigger.
     expect(mockNotifications.scheduleNotificationAsync).toHaveBeenCalledTimes(4);
     const calls = mockNotifications.scheduleNotificationAsync.mock.calls.map(
       ([request]) => request
@@ -191,8 +182,6 @@ describe('NotificationService.scheduleWorkoutReminders', () => {
       new Date(2026, 9, 26, 8, 0),
       new Date(2026, 9, 27, 9, 15),
     ]);
-    // Each reminder carries what "Why did I get this?" explains: the plan's weekday and time, the
-    // lead it fired with, and whether the day came from a plan or the workout's own schedule.
     expect(calls[0].content.data).toEqual({
       type: 'workout-reminder',
       templateId: 'planned',
@@ -211,7 +200,6 @@ describe('NotificationService.scheduleWorkoutReminders', () => {
       leadMinutes: 0,
       fromPlan: false,
     });
-    // The calendar stores are read through the repository, not by this service.
     expect(mockGetResolvedSchedules).toHaveBeenCalledTimes(1);
     expect(mockDatabase.get).toHaveBeenCalledWith('workout_templates');
     expect(mockDatabase.get).not.toHaveBeenCalledWith('schedules');
@@ -317,7 +305,6 @@ describe('cycle reminders', () => {
     await CycleNotificationService.scheduleMenstrualCycleNotifications();
     const content = mockNotifications.scheduleNotificationAsync.mock.calls[0][0].content;
     expect(content.title).toBe('cycle.notifications.periodStart.title');
-    // A range for an estimate, never one confident date.
     expect(content.body).toBe('cycle.notifications.periodStart.bodyRange');
   });
 

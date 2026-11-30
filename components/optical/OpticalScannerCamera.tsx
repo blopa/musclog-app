@@ -44,33 +44,17 @@ import { useUsableCameraDevice } from '@/components/CameraView';
 import { SmartCameraFrameOverlay } from '@/components/SmartCameraFrame';
 import { Button } from '@/components/theme/Button';
 
-/** Module constant so the scanner config is not rebuilt on every render. */
 const QR_ONLY: CodeType[] = ['qr'];
 
 interface OpticalScannerCameraProps {
   active: boolean;
-  /**
-   * MUST be identity-stable (a `useCallback(…, [])` writing to refs). MLKit can fire this
-   * 15–30×/s; anything that triggers a React render per call starves the very work it feeds.
-   */
   onCodeScanned: (codes: Code[], frame: CodeScannerFrame) => void;
   onError?: (error: Error) => void;
-  /** Fires when the session is actually streaming — not when this component mounts. */
   onStarted?: () => void;
-  /** Ignored unless the resolved device reports a torch. */
   torchEnabled?: boolean;
-  /**
-   * Reports whether this device can light a torch at all, so the screen knows whether to offer the
-   * flash button. Answering from here rather than from a `Platform.OS` check in the screen keeps
-   * the web build — which has no torch API — honest through the same prop.
-   */
   onTorchAvailabilityChange?: (available: boolean) => void;
 }
 
-/**
- * A camera failure stays in this area: it is reported and replaced by `CameraUnavailable` with Try
- * again (see `CameraErrorBoundary`), instead of reaching the app's root and closing the screen.
- */
 export function OpticalScannerCamera(props: OpticalScannerCameraProps) {
   return (
     <CameraErrorBoundary
@@ -97,8 +81,6 @@ function ScannerCamera({
   const { t } = useTranslation();
   const device = useUsableCameraDevice('back');
   const cameraRef = useRef<Camera>(null);
-  // A session error is rethrown during render so CameraErrorBoundary reports it and shows the
-  // fallback; Try again remounts this component, which clears it.
   const [runtimeError, setRuntimeError] = useState<CameraRuntimeError | null>(null);
 
   // Permission is owned here rather than by the screen: this component is the only thing that
@@ -109,9 +91,6 @@ function ScannerCamera({
   const [permanentlyDenied, setPermanentlyDenied] = useState(false);
   const hasAutoAskedRef = useRef(false);
 
-  // The automatic ask deliberately writes no state of its own: `hasPermission` is the hook's to
-  // update, and a granted prompt re-renders us through that. Only an explicit tap below can
-  // conclude anything about a refusal.
   useEffect(() => {
     if (active && !hasPermission && !hasAutoAskedRef.current) {
       hasAutoAskedRef.current = true;
@@ -141,12 +120,8 @@ function ScannerCamera({
 
   const codeScanner = useCodeScanner({ codeTypes: QR_ONLY, onCodeScanned });
 
-  // Autofocus hunting is the top decode killer, and re-focusing is the one thing the person
-  // holding the phone can actually do about it.
   const handleFocus = useCallback((x: number, y: number) => {
-    cameraRef.current?.focus({ x, y }).catch(() => {
-      // Devices without focus support reject; nothing to recover.
-    });
+    cameraRef.current?.focus({ x, y }).catch(() => {});
   }, []);
 
   const handleRuntimeError = useCallback(
@@ -184,7 +159,6 @@ function ScannerCamera({
             permanentlyDenied ? void Linking.openSettings() : void handleAllowPress()
           }
           size="sm"
-          // Button defaults to alignSelf: 'flex-start', which beats the parent's items-center.
           style={{ alignSelf: 'center' }}
           variant="accent"
         />
@@ -224,9 +198,6 @@ function ScannerCamera({
         torch={hasTorch && torchEnabled ? 'on' : 'off'}
         video={false}
       />
-      {/* Aiming aid only — the scanner reads the whole frame, not just what is inside the window.
-          Rendered here rather than by the screen so the permission and no-camera branches above,
-          which show text instead of a feed, never get a frame drawn over them. */}
       <SmartCameraFrameOverlay variant="portrait" />
     </View>
   );

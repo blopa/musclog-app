@@ -9,10 +9,6 @@ function code(...segments: string[]): string {
     .replace(/(^|[^:])\/\/.*$/gm, '$1');
 }
 
-/**
- * The Home screen must not load a year of data to decide whether to show the offer. The card asks
- * only for a one-row existence check, and the route mounts it with no logic of its own.
- */
 describe('year-in-review card on Home', () => {
   it('is mounted once by the home screen, which reads no year-review data itself', () => {
     const screen = code('app', 'app', '(tabs)', 'index.tsx');

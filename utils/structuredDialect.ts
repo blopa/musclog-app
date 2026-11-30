@@ -1,8 +1,3 @@
-/**
- * The dialects a structured (schema-bound) request is written for, and the meal schema dialect built on
- * them. Shared by the request layer (`coachAI.ts`) and the prompt builders, so neither imports the other.
- */
-
 export type StructuredDialect = 'openai' | 'gemini' | 'claude' | 'on-device' | 'gguf';
 
 /**

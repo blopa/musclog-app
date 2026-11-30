@@ -111,7 +111,6 @@ describe('buildViewerData', () => {
     const accepted = buildViewerData(ENTRIES, { version: 1, accepted: { [key]: 'known' } });
     expect(accepted.entries[0].findings[0]).toMatchObject({ f: key, a: true });
     expect(data.entries[0].findings[0].a).toBe(false);
-    // Every occurrence of one defect shares one fingerprint.
     expect(data.entries[0].findings[0].f).toBe(data.entries[1].findings[0].f);
   });
 
@@ -175,7 +174,6 @@ describe('the HTML shell', () => {
   });
 });
 
-/** Loads the real page into the test document and runs its own script, as a browser would. */
 function openReport(data: ViewerData) {
   const parsed = new DOMParser().parseFromString(renderHtml(data), 'text/html');
   document.body.innerHTML = '<div id="app"></div>';
@@ -217,7 +215,6 @@ describe('the viewer', () => {
       'Onboarding',
       'Modals',
     ]);
-    // `food` has errors, `home` none: risk order puts food first.
     expect([...app.querySelectorAll('.section h3')].map(text)).toEqual([
       'food',
       'home',
@@ -317,7 +314,6 @@ describe('the viewer', () => {
     const state = api.defaultState(data);
     const sections = api.groupSections(api.filterEntries(data, state), data, state);
     const food = sections.find((section) => section.name === 'food');
-    // Two pages share the overlap error; the clipped warning is its own defect.
     expect(food).toMatchObject({ errors: 1, warnings: 1 });
   });
 

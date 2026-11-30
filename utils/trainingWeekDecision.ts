@@ -1,15 +1,8 @@
-/**
- * The training half of a Weekly Review: what the user decided for next week, and the frozen
- * evidence it was decided on. Pure (no database, no React) so the Jest `node` project can pin it.
- */
-
 export const TRAINING_DECISIONS = ['progress', 'repeat', 'lighter'] as const;
 export type TrainingDecision = (typeof TRAINING_DECISIONS)[number];
 
-/** How the consistency goal (workouts per week) went in the reviewed week. */
 export type ConsistencyStatus = 'met' | 'missed' | 'exceeded';
 
-/** Where a 1RM goal stands against its target date. */
 export const ONE_RM_STATUSES = [
   'reached',
   'onPace',
@@ -34,11 +27,9 @@ export type GoalVerdict =
       exerciseId: string;
       exerciseName: string;
       status: OneRmStatus;
-      /** Projected completion, local ms; null when the lift is not progressing or has no history. */
       projectedDate: number | null;
     };
 
-/** Why a decision was recommended. Codes, not sentences: the UI owns the wording. */
 export const TRAINING_REASON_CODES = [
   'noWorkouts',
   'missedConsistency',
@@ -46,7 +37,6 @@ export const TRAINING_REASON_CODES = [
   'lowReserveStalled',
   'dueForLighter',
   'onTrack',
-  /** A comeback check-in answered the training half; older builds drop this reason and keep the decision. */
   'comeback',
 ] as const;
 export type TrainingReasonCode = (typeof TRAINING_REASON_CODES)[number];
@@ -57,7 +47,6 @@ export type TrainingDecisionSnapshot = {
   recommended: TrainingDecision;
   reasons: TrainingReason[];
   goals: GoalVerdict[];
-  /** The span the decision shapes, local ms: from the moment it was made until `until`. */
   window: { from: number; until: number };
 };
 
@@ -128,11 +117,6 @@ function parseReason(value: unknown): TrainingReason | null {
   };
 }
 
-/**
- * Reads a stored snapshot. Anything malformed is `null` — a decision that cannot be trusted must
- * never change anyone's workouts, so there is no best-effort repair. Individual goal verdicts or
- * reasons that fail to parse are dropped (they only explain), the decision and window are not.
- */
 export function parseTrainingDecisionSnapshot(
   raw?: string | null
 ): TrainingDecisionSnapshot | null {
@@ -174,6 +158,5 @@ export function parseTrainingDecisionSnapshot(
 export const serializeTrainingDecisionSnapshot = (snapshot: TrainingDecisionSnapshot): string =>
   JSON.stringify(snapshot);
 
-/** Whether a decision is live at `at`: it changes workouts only between its window's ends. */
 export const isDecisionLive = (snapshot: TrainingDecisionSnapshot, at: number): boolean =>
   at >= snapshot.window.from && at < snapshot.window.until;

@@ -64,7 +64,6 @@ jest.mock('@/components/navigation/navDestinations', () => ({
     workouts: { route: '/app/workout/workouts' },
   },
 }));
-// Stable across renders, as the real hook's abandon is.
 const mockAi = {
   progress: null,
   abandon: jest.fn(),
@@ -79,7 +78,6 @@ jest.mock('@/components/camera/useMealTextEstimate', () => ({
 }));
 jest.mock('@/services/trackedMealLogging', () => ({ logTrackedMeal: jest.fn() }));
 jest.mock('@/services/voiceCommand', () => ({ interpretVoiceCommand: jest.fn() }));
-// The modal is covered by its own test: here it only shows which state the provider holds.
 jest.mock('@/components/modals/VoiceCommandModal', () => ({
   VoiceCommandModal: ({
     state,

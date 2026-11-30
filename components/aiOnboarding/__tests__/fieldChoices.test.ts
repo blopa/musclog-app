@@ -45,7 +45,6 @@ describe('tables', () => {
       trainingDaysPerWeek: [2, 3, 4, 5],
     };
     for (const [field, choices] of Object.entries(FIELD_CHOICES)) {
-      // Same set; the screens order them the way people read them (lose, maintain, gain).
       expect(choices!.map((choice) => choice.value).sort()).toEqual(
         [...contractValues[field]].sort()
       );

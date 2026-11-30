@@ -2,13 +2,6 @@
  * @jest-environment jsdom
  */
 
-/**
- * While the lock settings are still loading and nothing mirrored them, every area reads as
- * locked — but the lock screen asks the device to authenticate the moment it appears, and most
- * people have no lock at all. So "not known yet" must cover the content WITHOUT drawing the lock
- * screen, and the lock screen must still appear once the lock is known to be on.
- */
-
 import { render } from '@testing-library/react';
 import { createElement } from 'react';
 

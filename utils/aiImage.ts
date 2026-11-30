@@ -18,7 +18,6 @@ import {
 
 export type PreparedImage = { base64: string; mimeType: string };
 
-/** The tier the person picked; the default when it cannot be read, so a photo is never blocked by it. */
 export async function loadAiImageTier(): Promise<AiImageTier> {
   try {
     return await SettingsService.get(SETTINGS.aiImageQuality);
@@ -33,11 +32,6 @@ function readSize(dataUri: string): Promise<{ width: number; height: number }> {
   });
 }
 
-/**
- * Shrinks and re-encodes a photo to fit `limits`. Returns the input unchanged when it already fits
- * (a photo is never enlarged), and the original input when the resize fails: a resize problem must
- * never block a meal photo.
- */
 export async function resizeForAi(
   base64: string,
   mimeType: string,
@@ -96,11 +90,6 @@ export async function resizeForAi(
   }
 }
 
-/**
- * Prepares a photo for a provider the person pays for directly or the free tier: the tier they
- * picked in AI settings, with no provider limit above it. Musclog Iron has its own step
- * (`utils/hostedImage.ts`), which also holds the tier to the Worker's limits.
- */
 export async function prepareOwnKeyImage(
   base64: string,
   mimeType: string,
@@ -115,7 +104,6 @@ export async function prepareOwnKeyImage(
   );
 }
 
-/** Prepares a photo for the downloaded on-device model: the person's tier, capped at what it can use. */
 export async function prepareOnDeviceImage(
   base64: string,
   mimeType: string

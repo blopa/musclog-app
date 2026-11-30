@@ -62,14 +62,13 @@ export function useProgressData({ initialPreset = '30d' }: UseProgressDataParams
             start = localDayStartMs(subYears(today, 1));
             break;
           case 'all':
-            start = localDayStartMs(subYears(today, 10)); // Fallback for "all"
+            start = localDayStartMs(subYears(today, 10));
             break;
           default:
             start = localDayKeyPlusCalendarDaysFromNow(-30);
         }
       }
 
-      // Fetch data for all aggregations in parallel to check if any have data
       const [dailyData, weeklyData, monthlyData] = await Promise.all([
         ProgressService.getProgressData(start, end, useWeeklyAverages, 'daily'),
         ProgressService.getProgressData(start, end, useWeeklyAverages, 'weekly'),
@@ -107,7 +106,6 @@ export function useProgressData({ initialPreset = '30d' }: UseProgressDataParams
     setPreset('custom');
   };
 
-  // Helper function to check if any aggregation has data for charts with aggregation options
   const hasAnyAggregationData = useCallback(
     (getData: (data: ProgressData) => unknown[]): boolean => {
       if (!allAggregationData.daily || !allAggregationData.weekly || !allAggregationData.monthly) {

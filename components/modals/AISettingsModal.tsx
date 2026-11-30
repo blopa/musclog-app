@@ -136,7 +136,6 @@ type AIIntegrationCardProps = {
   apiKeyPlaceholder: string;
   apiKeyHelper?: string;
   onSaveApiKey: () => void;
-  /** Checks the key as typed against the provider. Omitted for providers with nothing to check. */
   onTestKey?: () => Promise<AiKeyTestResult>;
   hasUnsavedChanges?: boolean;
   modelLabel: string;
@@ -184,10 +183,8 @@ function AIIntegrationCard({
         {sectionTitle}
       </Text>
 
-      {/* Toggle Block */}
       <ToggleInput items={toggleItems} />
 
-      {/* Settings Block */}
       {enabled ? (
         <View
           style={{
@@ -198,7 +195,6 @@ function AIIntegrationCard({
             overflow: 'hidden',
           }}
         >
-          {/* Optional Header Content (e.g., Connect Button) */}
           {headerContent ? (
             <View
               className="w-full items-center"
@@ -212,7 +208,6 @@ function AIIntegrationCard({
             </View>
           ) : null}
 
-          {/* API Key Input */}
           <View
             style={{
               padding: theme.spacing.padding.base,
@@ -241,7 +236,6 @@ function AIIntegrationCard({
               </Text>
             ) : null}
 
-            {/* Save Button */}
             <View className="mb-2 mt-3">
               <Button
                 label={
@@ -305,8 +299,6 @@ type AISettingsModalProps = {
 
 type OwnKeyProvider = 'gemini' | 'openai' | 'claude';
 
-// Everything that differs between the three own-key providers. Translation keys are whole
-// literals so scripts/check-translations.js can see them.
 const OWN_KEY_PROVIDERS = {
   gemini: {
     sectionTitle: 'settings.aiSettings.googleGeminiIntegration',
@@ -369,10 +361,8 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
     null
   );
   const [behaviorVisible, setBehaviorVisible] = useState(false);
-  // Asked before any option starts receiving data: a switch turned on, or a key saved.
   const consent = useAiConsentGate();
   const [premiumVisible, setPremiumVisible] = useState(false);
-  // Loads the overview while this screen is open; `PremiumCard` below reads the same store.
   const premium = usePremium({ load: visible });
   const isMusclogIronActive =
     premium.enabled && premium.view.phase === 'active' && premium.useHostedAi;
@@ -391,7 +381,6 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
   const resolvedLocalLlmModel = settings.localLlmModel ?? 'llama3';
   const resolvedLocalLlmBaseUrl = settings.localLlmBaseUrl ?? 'http://localhost:11434/v1';
 
-  // Use debounced settings for instant UI updates
   const {
     enableGoogleGemini: debouncedEnableGoogleGemini,
     enableOpenAi: debouncedEnableOpenAi,
@@ -409,8 +398,6 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
   } = useDebouncedSettings(500);
   const { showSnackbar } = useSnackbar();
 
-  // A local model costs nothing per call, so deeper thinking is only upside: switching the
-  // local LLM on also turns thinking mode on (once, and only if it was off), and says so.
   const handleEnableLocalLlmWithThinking = useCallback(
     (enabled: boolean) => {
       handleEnableLocalLlmChange(enabled);
@@ -434,7 +421,6 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
   const musclogGatewayAvailable = isMusclogGatewayAvailable();
   const useMusclogGateway = effectiveUseMusclogGateway(debouncedUseMusclogFreeTier);
 
-  // Flush pending settings changes when modal closes
   useEffect(() => {
     if (!visible) {
       const flush = () => {
@@ -445,7 +431,6 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
     }
   }, [visible, flushAllPendingChanges]);
 
-  // Local state for API keys & local LLM configs (to avoid saving on every keystroke)
   const [localKeys, setLocalKeys] = useState<Record<OwnKeyProvider, string>>(savedKeys);
   const [localStateLlmApiKey, setLocalStateLlmApiKey] = useState(resolvedLocalLlmApiKey);
   const [localStateLlmModel, setLocalStateLlmModel] = useState(resolvedLocalLlmModel);
@@ -455,14 +440,11 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
     setLocalKeys((previous) => ({ ...previous, [provider]: value }));
   };
 
-  // Track if there are unsaved changes
   const hasLocalLlmChanges =
     localStateLlmApiKey !== resolvedLocalLlmApiKey ||
     localStateLlmModel !== resolvedLocalLlmModel ||
     localStateLlmBaseUrl !== resolvedLocalLlmBaseUrl;
 
-  // Save handlers
-  // The own-provider switches start on, so saving a key is often what turns the provider on.
   const saveOwnKey = (provider: OwnKeyProvider) => {
     const key = localKeys[provider];
     const save = () => {
@@ -486,12 +468,10 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
     if (debouncedEnableLocalLlm) {
       consent.request('local', saveLocalLlmConfig);
     } else {
-      // Nothing is sent while the local server is off; turning it on asks.
       saveLocalLlmConfig();
     }
   };
 
-  // Sync local state when stored settings change (e.g., when modal opens with saved values)
   useEffect(() => {
     const sync = () => {
       setLocalKeys({
@@ -628,10 +608,8 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
       <View className="gap-6 px-4 py-6" style={{ minHeight: '100%' }}>
         <AiOutputNotice kind="settings" />
 
-        {/* Musclog Iron: renders nothing while Premium is switched off in this build. */}
         <PremiumCard onPress={() => setPremiumVisible(true)} />
 
-        {/* Musclog Free Tier Section — hidden on web production builds (CORS/quota constraints) */}
         {musclogGatewayAvailable ? (
           <View className="gap-3">
             <Text
@@ -671,7 +649,6 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
           </Text>
         ) : null}
 
-        {/* Provider sections (dimmed when free tier is active) */}
         <View
           style={{ opacity: useMusclogGateway ? 0.4 : 1 }}
           pointerEvents={useMusclogGateway ? 'none' : 'auto'}
@@ -679,7 +656,6 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
           <View className="gap-6">
             {OWN_KEY_PROVIDER_ORDER.map(ownKeyCard)}
 
-            {/* Local LLM Integration Section */}
             <AIIntegrationCard
               sectionTitle={t('settings.aiSettings.localLlmIntegration')}
               sectionTitleColor={theme.colors.accent.primary}
@@ -729,7 +705,6 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
           </View>
         </View>
 
-        {/* Everything around the providers (thinking, memory, photos, persona, prompts) lives on its own screen. */}
         <ListRow
           variant="card"
           title={t('settings.aiBehavior.title')}
@@ -744,7 +719,6 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
 
         <LegalLinksCard />
 
-        {/* Model Selection Menu */}
         <BottomPopUpMenu
           visible={currentModelMenu !== null}
           onClose={() => setActiveModelMenu(null)}
@@ -753,7 +727,6 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
           items={currentModelMenu?.items ?? []}
         />
 
-        {/* Inside this FullScreenModal's tree, and never open together with a menu. */}
         {/* eslint-disable-next-line local/no-sibling-modals */}
         <AiProviderConsentModal
           provider={consent.provider}
@@ -762,13 +735,11 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
         />
       </View>
 
-      {/* Opened only from the AI behavior row, never while a menu or the consent modal is open. */}
       <AIBehaviorSettingsModal
         visible={behaviorVisible}
         onClose={() => setBehaviorVisible(false)}
       />
 
-      {/* Opened only from the Premium card at the top, never while a menu or the consent modal is open. */}
       <PremiumModal visible={premiumVisible} onClose={() => setPremiumVisible(false)} />
     </FullScreenModal>
   );

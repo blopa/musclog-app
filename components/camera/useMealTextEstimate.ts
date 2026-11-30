@@ -10,16 +10,12 @@ import { trackMealFromVoice } from '@/utils/coachMealEstimate';
 import { mealEstimateProgressLine } from '@/utils/mealEstimateProgress';
 
 type Submission = {
-  /** The spoken description of the meal. */
   transcript: string;
   onEstimate: (review: MealEstimateReview) => void;
-  /** The reason an estimate failed, in the person's language. */
   onError: (message: string) => void;
-  /** The estimate ended without a meal: it failed or was cancelled. */
   onFailure?: () => void;
 };
 
-/** Estimates one meal from what the person said, as one AI request at a time. */
 export function useMealTextEstimate({ run, setProgress }: CameraAiProcessing) {
   const { t } = useTranslation();
 
@@ -35,7 +31,6 @@ export function useMealTextEstimate({ run, setProgress }: CameraAiProcessing) {
           }
         },
         task: async ({ signal, config }) => {
-          // What was said stays out of the debug dump, on every request of the estimate.
           const result = await trackMealFromVoice(
             { ...config, redactDump: true },
             transcript,

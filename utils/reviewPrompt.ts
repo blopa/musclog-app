@@ -1,11 +1,6 @@
-/**
- * When to ask for a store rating. Pure policy: the service reads and writes the state, the OS
- * decides whether the dialog really shows (it throttles and never says).
- */
 export type ReviewMoment = 'workoutCompleted' | 'weeklyReviewDecided';
 
 export interface ReviewPromptState {
-  /** Positive moments since the last request. */
   moments: number;
   lastRequestedAt: number | null;
   requestCount: number;

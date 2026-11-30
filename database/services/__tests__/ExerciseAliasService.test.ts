@@ -15,7 +15,6 @@ jest.mock('@nozbe/watermelondb', () => ({
 jest.mock('@/database/models/Exercise', () => ({ __esModule: true, default: class {} }));
 jest.mock('@/database/models/ExerciseAlias', () => ({ __esModule: true, default: class {} }));
 
-// "Squat" is a catalogue exercise whose names exist in two languages.
 jest.mock('@/data/exerciseCatalogue', () => ({
   getAllLocaleExerciseNamesBySlug: () => new Map([['Squat', ['Squat', 'Agachamento']]]),
 }));

@@ -8,18 +8,10 @@ type SmartCameraRoundButtonProps = {
   children: ReactNode;
   disabled?: boolean;
   onPress: () => void;
-  /** Dims the button without disabling it — the AI context button uses this. */
   opacity?: number;
-  /** `sm` for the top row, `md` for the bottom-right slot. */
   size?: 'sm' | 'md';
 };
 
-/**
- * The circular control on the camera chrome.
- *
- * It reads its own colours through `useTheme()`, so the hook runs where the element is
- * rendered, not where it was constructed.
- */
 export function SmartCameraRoundButton({
   children,
   disabled = false,
@@ -46,7 +38,6 @@ export function SmartCameraRoundButton({
   );
 }
 
-/** Opens the manual barcode entry sheet. Identical in both camera modals. */
 export function SmartCameraTextSearchButton({ onPress }: { onPress: () => void }) {
   const theme = useTheme();
 
@@ -57,7 +48,6 @@ export function SmartCameraTextSearchButton({ onPress }: { onPress: () => void }
   );
 }
 
-/** Stands in for the live preview when the camera is not mounted. */
 export function SmartCameraPlaceholder() {
   const theme = useTheme();
 
@@ -67,16 +57,10 @@ export function SmartCameraPlaceholder() {
 type SmartCameraTopActionsProps = {
   onClose: () => void;
   flashEnabled?: boolean;
-  /**
-   * Omit to hide the flash button entirely — the optical receiver drops it on web and on any
-   * device whose camera has no torch, leaving close on its own.
-   */
   onFlashToggle?: () => void;
-  /** True while a capture/pick or the processing overlay runs; dims and disables everything but close. */
   controlsLocked?: boolean;
 };
 
-/** Close and flash, pinned above the frame's scrim (z-20) so they stay undimmed. */
 export function SmartCameraTopActions({
   controlsLocked = false,
   flashEnabled = false,
@@ -87,8 +71,6 @@ export function SmartCameraTopActions({
 
   return (
     <View className="relative z-20 flex-row items-center justify-between px-4 pb-2 pt-4">
-      {/* Close stays enabled while an action runs — if a native capture hangs, the
-          user must still be able to leave the modal. */}
       <SmartCameraRoundButton onPress={onClose}>
         <X size={theme.iconSize.lg} color={theme.colors.text.alwaysWhite} />
       </SmartCameraRoundButton>
@@ -111,20 +93,12 @@ export function SmartCameraTopActions({
 }
 
 type SmartCameraBottomActionsProps = {
-  /** Already wrapped in the shell's one-action-at-a-time latch. */
   onGalleryPress: () => void;
-  /**
-   * Already wrapped in the shell's latch. Omit to hide the shutter button entirely — barcode
-   * scanning reads the live preview, so it has nothing to capture manually and leaves the slot
-   * empty (the placeholder keeps the gallery and bottom-right buttons on their usual edges).
-   */
   onShutterPress?: () => void;
-  /** Slot for the bottom-right control button (text search, AI context, or empty). */
   bottomRightControl?: ReactNode;
   controlsLocked: boolean;
 };
 
-/** Gallery picker, shutter, and the owner's bottom-right slot, in one evenly spread row. */
 export function SmartCameraBottomActions({
   bottomRightControl,
   controlsLocked,
@@ -154,8 +128,6 @@ export function SmartCameraBottomActions({
         <Images size={theme.iconSize.lg} color={theme.colors.text.alwaysWhite} />
       </Pressable>
 
-      {/* Shutter Button. The owner decides whether there is one: barcode scanning reads
-          the live preview and passes no handler, leaving the slot empty. */}
       {onShutterPress ? (
         <Pressable
           accessibilityRole="button"
@@ -185,7 +157,6 @@ export function SmartCameraBottomActions({
         <View className="h-20 w-20" />
       )}
 
-      {/* Bottom-right control slot */}
       {bottomRightControl ?? <View className="h-12 w-12" />}
     </View>
   );

@@ -12,10 +12,6 @@ import { type AsyncStorageDump } from './asyncStorageBackup';
 import { dumpDatabaseWithQueryRunner, LIST_USER_TABLES_SQL } from './exportDbCore';
 import type { BackupFileMeta } from './preMigrationBackup';
 
-// The slice of a backup-index entry a conversion needs. Passing the meta (rather
-// than shredding it into positional args) keeps call sites trivial and lets the
-// conversion enforce its own invariants (a sqlite snapshot must know its schema
-// version — see below).
 export type SqliteBackupRef = Pick<BackupFileMeta, 'uri' | 'fromVersion' | 'asyncStorageUri'>;
 
 /**
@@ -55,15 +51,6 @@ async function readAsyncStorageSnapshot(uri?: string): Promise<AsyncStorageDump 
   return parsed as AsyncStorageDump;
 }
 
-/**
- * Reads a `.db` snapshot and returns the equivalent JSON export string, stamped
- * with the snapshot's own schema version (`fromVersion`) so restoreDatabase()
- * applies the right cross-version normalisation. A missing version is an error —
- * defaulting to the current version would mislabel old-schema data as current.
- *
- * Guards against a missing or empty file so a deleted/corrupt snapshot can never
- * turn a restore into a data-wipe (an empty dump would reset the DB to nothing).
- */
 export async function convertSqliteBackupToJson(backup: SqliteBackupRef): Promise<string> {
   const { uri, fromVersion, asyncStorageUri } = backup;
 
@@ -98,18 +85,10 @@ export async function convertSqliteBackupToJson(backup: SqliteBackupRef): Promis
   } finally {
     try {
       db.closeSync();
-    } catch {
-      // best effort
-    }
+    } catch {}
   }
 }
 
-/**
- * Converts a `.db` snapshot to JSON and writes it to a temporary `.json` file in
- * the cache directory, returning that file's URI. Used so a user who downloads a
- * pre-migration backup gets the portable JSON (re-importable on any device / on
- * web), not the internal SQLite file.
- */
 export async function exportSqliteBackupAsJsonFile(backup: SqliteBackupRef): Promise<string> {
   if (!cacheDirectory) {
     throw new Error('Cache directory is not available');

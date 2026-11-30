@@ -53,7 +53,6 @@ const mockHandleError = handleError as jest.Mock;
 const aiConfig = { provider: 'openai', apiKey: 'key' } as unknown as CoachAIConfig;
 const conversation: ChatHistoryEntry[] = [{ role: 'user', content: 'plan my meals' } as never];
 
-/** Echoes the key and options so assertions can read the interpolated values. */
 const t = ((key: string, options?: unknown) =>
   `${key}:${JSON.stringify(options)}`) as unknown as TFunction;
 
@@ -215,7 +214,6 @@ describe('runTrackMealIntention', () => {
         { mealType: 'lunch', ingredients: [ingredient('Rice', 200.4)] },
       ],
     });
-    // The stored food values replace the estimate: here every kcal is doubled.
     mockNormalize.mockImplementation(async (items: ReturnType<typeof ingredient>[]) =>
       items.map((item) => ({ ...item, kcal: item.kcal * 2 }))
     );
@@ -234,7 +232,6 @@ describe('runTrackMealIntention', () => {
     if (!result.ok) {
       throw new Error('expected success');
     }
-    // (100 + 200.4) * 2 = 600.8, rounded to 601.
     expect(result.reply.sumMsg).toBe('Analyzed 2 meal(s) (601 kcal total)');
     expect(result.reply.msg4User).toBe(
       `coach.success.trackMealReady:${JSON.stringify({
@@ -282,7 +279,6 @@ describe('runTrackMealIntention', () => {
       throw new Error('expected success');
     }
     expect(JSON.parse(result.payloadJson)).not.toHaveProperty('mealImageUri');
-    // The meal is still offered, but the lost photo is not silent: it reaches Sentry once.
     expect(mockHandleError).toHaveBeenCalledTimes(1);
     expect(mockHandleError).toHaveBeenCalledWith(
       expect.any(Error),

@@ -1,17 +1,6 @@
-/**
- * Utility functions for translating exercise-related data (muscle groups, equipment types, mechanic types)
- * These functions return translation keys that can be used with i18next's t() function
- */
-
-/**
- * Get translation key for muscle group
- * @param muscleGroup - Raw muscle group value from database
- * @returns Translation key for the muscle group
- */
 export function getMuscleGroupTranslationKey(muscleGroup?: string | null): string {
   const normalized = muscleGroup?.toLowerCase() || '';
 
-  // Map normalized values to translation keys
   if (normalized.includes('chest')) {
     return 'workout.muscleGroups.chest';
   }
@@ -44,20 +33,10 @@ export function getMuscleGroupTranslationKey(muscleGroup?: string | null): strin
   return 'workout.muscleGroups.other';
 }
 
-/**
- * Get translation key for exercise type/equipment
- * @param exerciseType - Raw exercise type or equipment value from database
- * @returns Translation key for the exercise type
- */
 export function getExerciseTypeTranslationKey(exerciseType?: string | null): string {
   return `workout.exerciseTypes.${exerciseType?.toLowerCase() || 'other'}`;
 }
 
-/**
- * Get translation key for mechanic type
- * @param mechanicType - Raw mechanic type value from database
- * @returns Translation key for the mechanic type
- */
 export function getMechanicTypeTranslationKey(mechanicType?: string | null): string {
   return `workout.exerciseTypes.${mechanicType?.toLowerCase() || 'other'}`;
 }

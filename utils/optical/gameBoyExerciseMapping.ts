@@ -12,20 +12,10 @@ import { appExerciseId } from '@/utils/exerciseImage';
  */
 export const GAME_BOY_EXERCISE_SLUGS: readonly string[] = gameBoyOpticalProtocol.exerciseSlugs;
 
-/** Id used for a cartridge exercise this build cannot map onto the bundled catalogue. */
 export function unmappedGameBoyExerciseId(cartridgeIndex: number): string {
   return `gb-e-${cartridgeIndex}`;
 }
 
-/**
- * Resolves a cartridge exercise index to the bundled catalogue exercise's database id.
- *
- * Returns `null` when the index is outside the frozen list, which happens only when the
- * cartridge is newer than this build. The caller then falls back to creating a plain user
- * exercise from the tuple the cartridge sent, so a newer ROM still imports — it just loses
- * the localized name, photos and target muscles for the movements this build has never
- * heard of.
- */
 export function catalogueExerciseIdForCartridgeIndex(cartridgeIndex: number): null | string {
   const slug = GAME_BOY_EXERCISE_SLUGS[cartridgeIndex];
   return slug ? appExerciseId(slug) : null;

@@ -9,19 +9,6 @@ import {
 } from '@/utils/optical/container';
 import { MusclogShareError, parseShareEnvelope } from '@/utils/share/shareEnvelope';
 
-/**
- * Sending one day of the diary from the app.
- *
- * The day builder differs from every other kind in two ways that are easy to get wrong and
- * invisible until the other phone shows the wrong thing, so both are pinned end to end through
- * `JSON.stringify` + `parseShareEnvelope`: the encrypted macro snapshot has to leave as PLAINTEXT
- * (the receiver cannot read this device's key), and each entry's own `date`/`timezone` has to
- * survive untouched, because that pair — not the summary — is what files it on the right calendar
- * day for a receiver in another timezone.
- */
-
-// `shareRecords` reaches utils/file for the thumbnail path a day share never takes; the real module
-// pulls in an ESM-only native package that Jest cannot load.
 jest.mock('@/utils/file', () => ({ createThumbnail: jest.fn() }));
 
 jest.mock('@/database/encryptionHelpers', () => ({
@@ -67,7 +54,6 @@ function food(id: string, name: string) {
       protein: 13,
     },
     deletedAt: undefined,
-    // No default portion link on this food; `foodPortions.fetch` is what the builder asks for.
     foodPortions: { fetch: jest.fn(async () => []) },
     id,
     name,
@@ -95,7 +81,6 @@ function log(options: LogOptions = {}) {
       date: options.date ?? DAY_MS,
       deleted_at: null,
       food_id: 'food-oats',
-      // Ciphertext, as it sits in the database — the builder must not ship this.
       logged_calories: 'enc:380',
       logged_carbs: 'enc:66',
       logged_fat: 'enc:7',
@@ -134,8 +119,6 @@ describe('buildNutritionDayShareEnvelope', () => {
     const wire = parseShareEnvelope(JSON.stringify(envelope));
     const [row] = wire.records.nutrition_logs;
 
-    // The stored value is ciphertext under THIS device's key, which means nothing on the other
-    // phone. `NUTRITION_DAY_SHARE_SPEC.encrypt` is the other half of this handoff.
     expect(row.logged_calories).toBe(380);
     expect(row.logged_food_name).toBe('Oats');
     expect(String(row.logged_calories)).not.toContain('enc:');
@@ -151,7 +134,6 @@ describe('buildNutritionDayShareEnvelope', () => {
     expect(row.timezone).toBe('+02:00');
     expect(row.type).toBe('dinner');
     expect(envelope.summary.entries[0].mealType).toBe('dinner');
-    // Only a Game Boy has to admit it has no times.
     expect(envelope.summary.timesUnknown).toBeUndefined();
   });
 
@@ -163,7 +145,6 @@ describe('buildNutritionDayShareEnvelope', () => {
     expect(photo).toBe('none');
     expect(envelope).not.toHaveProperty('rootId');
     expect(envelope).not.toHaveProperty('rootTable');
-    // A sender-local file path means nothing on the other phone.
     expect(envelope.records.foods[0].image_url).toBeUndefined();
     expect(() => parseShareEnvelope(JSON.stringify(envelope))).not.toThrow();
   });
@@ -187,14 +168,11 @@ describe('buildNutritionDayShareEnvelope', () => {
       dayKey: '2026-08-14',
     });
 
-    // A meal-owned portion has no owner in this envelope to point at; keeping the reference would
-    // fail the import on a foreign key that cannot resolve.
     expect(envelope.records.food_portions).toHaveLength(0);
     expect(envelope.records.nutrition_logs[0].portion_id).toBeUndefined();
   });
 
   it('refuses a day with nothing sendable, with a code the UI can translate', async () => {
-    // Matched on the code, never the English text — the send screen renders whatever is thrown.
     await expect(
       buildNutritionDayShareEnvelope([log({ deletedFood: true })], { dayKey: '2026-08-14' })
     ).rejects.toThrow(MusclogShareError);

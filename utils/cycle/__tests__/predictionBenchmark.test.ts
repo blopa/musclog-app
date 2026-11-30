@@ -7,13 +7,6 @@ import {
   SYNTHETIC_PROFILES,
 } from './syntheticCycles';
 
-/**
- * Accuracy benchmark for next-period prediction over seeded synthetic histories (see
- * `syntheticCycles.ts`). Every check is one step ahead, from earlier starts only, exactly what
- * the prediction details sheet reports to a user. Run with CYCLE_BENCHMARK_REPORT=1 to print the
- * table when tuning the model.
- */
-
 const PEOPLE_PER_PROFILE = 40;
 const CYCLES_PER_PERSON = 24;
 
@@ -66,13 +59,6 @@ if (process.env.CYCLE_BENCHMARK_REPORT) {
   );
 }
 
-/**
- * Ceilings just above the current results. The model before recency weighting scored, as
- * hit rate / mean error / mean window days: regular 0.824/1.32/6.16, typical 0.820/2.48/10.10,
- * variable 0.816/3.98/13.96, drifting 0.817/2.09/7.92, step_change 0.803/3.20/9.96,
- * rare_outlier 0.814/2.87/12.67. A change that fails here should be justified by better numbers
- * elsewhere, and these limits moved deliberately, not loosened to pass.
- */
 const LIMITS: Record<string, { maxErrorDays: number; maxWindowDays: number }> = {
   regular: { maxErrorDays: 1.4, maxWindowDays: 6.2 },
   typical: { maxErrorDays: 2.6, maxWindowDays: 10.2 },
@@ -100,7 +86,6 @@ describe('next-period prediction benchmark', () => {
   );
 
   it('follows a lasting change faster than an unweighted median would', () => {
-    // 3.20 days before recency weighting.
     expect(byProfile('step_change').meanErrorDays).toBeLessThan(2.9);
   });
 });

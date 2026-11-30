@@ -24,16 +24,6 @@ import { getCurrentTimezone } from '@/utils/timezone';
 
 const LEGACY_METRIC_TYPES = ['period_flow', 'period_symptoms'];
 
-/**
- * One-time (data-idempotent) conversion of the pre-v36 plaintext cycle data into the encrypted
- * tables. It needs the app's encryption key, so it cannot be a SQL migration.
- *
- * - Selects work by data (a cycle with no `config`, a leftover flow/symptom metric), never by a
- *   done-flag, so a restored backup that still carries old rows is converted on the next boot.
- * - A recovery backup is mandatory first: if it fails nothing is touched and a later boot retries.
- * - The old rows are destroyed (not soft-deleted) once their replacements are written, in the
- *   SAME batch, because plaintext symptom names must not linger on the device.
- */
 export class CycleDataEncryptionMigration {
   static async run(): Promise<{ migratedCycles: number; migratedDays: number }> {
     const [cycles, metrics] = await Promise.all([
@@ -50,8 +40,6 @@ export class CycleDataEncryptionMigration {
       return { migratedCycles: 0, migratedDays: 0 };
     }
 
-    // The backup and keystore access happen before acquiring the writer. The complete
-    // conversion then reads, encrypts and commits one authoritative snapshot.
     await createPreCycleEncryptionBackup();
     await primeCycleEncryption();
     const result = await database.write(async () => {
@@ -73,7 +61,6 @@ export class CycleDataEncryptionMigration {
         };
       }
 
-      // The key is already primed; finish every read and encryption before preparing models.
       const periods = await fetchByIds<PeriodLog>(
         'period_logs',
         'menstrual_cycle_id',
@@ -114,8 +101,6 @@ export class CycleDataEncryptionMigration {
             notes: p.notes,
             timezone: p.timezone,
           })),
-          // v21 installs only had the single cached anchor; the old v22 backfill turned it into a
-          // period. That job is gone, so the conversion does it for a cycle with no period rows.
           ...pendingCycles
             .filter(
               (c) => c.lastPeriodStartDate > 0 && !periods.some((p) => p.menstrualCycleId === c.id)
@@ -166,7 +151,6 @@ export class CycleDataEncryptionMigration {
           operations.push(
             cycle.prepareUpdate((c) => {
               c.config = cycleCiphers.get(c.id) ?? null;
-              // Blank the plaintext copies: they are no longer read and must not linger.
               c.avgCycleLength = 28;
               c.avgPeriodDuration = 5;
               c.useHormonalBirthControl = false;
@@ -215,8 +199,6 @@ export class CycleDataEncryptionMigration {
         }
 
         operations.push(...originals.map((record) => record.prepareDestroyPermanently()));
-        // Each adapter batch is a transaction. Splitting this list would mark a cycle
-        // migrated before its replacements and plaintext cleanup have all committed.
         return operations;
       });
       return {
@@ -239,11 +221,6 @@ export class CycleDataEncryptionMigration {
     return { migratedCycles: result.migratedCycles, migratedDays: result.migratedDays };
   }
 
-  /**
-   * The safety backup taken before the conversion is, by definition, a copy of the plaintext the
-   * conversion exists to remove. Once every converted record reads back (decrypts and parses), it
-   * has done its job and is deleted; if anything does not read back, it is kept for recovery.
-   */
   static async dropPlaintextBackupIfVerified(expectedPeriods: Map<string, number>): Promise<void> {
     try {
       for (const [cycleId, expected] of expectedPeriods) {
@@ -262,8 +239,6 @@ export class CycleDataEncryptionMigration {
       await Promise.all(
         backups.filter((b) => b.reason === 'cycle-encryption').map((b) => deleteBackup(b.uri))
       );
-    } catch {
-      // Keeping a backup is always the safe failure.
-    }
+    } catch {}
   }
 }

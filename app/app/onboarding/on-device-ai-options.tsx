@@ -36,10 +36,6 @@ function defaultOptionFor(offersApple: boolean, offersModel: boolean): Option {
   return offersModel ? 'model' : 'later';
 }
 
-/**
- * The second local-AI question: which one. Apple Intelligence (iOS, nothing to download), the
- * downloaded model (a one-off download that keeps going in the background), or decide later.
- */
 export default function OnDeviceAiOptionsScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -67,7 +63,6 @@ export default function OnDeviceAiOptionsScreen() {
 
   const handleContinue = async () => {
     setIsSaving(true);
-    // `enableOnDeviceAi` reports a failed save itself and resolves false; the person stays here.
     const saved =
       selected === 'later' ||
       (selected === 'apple'

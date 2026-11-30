@@ -177,7 +177,6 @@ describe('hreflangAlternatePaths', () => {
   });
 
   it('is the same set whichever language the page is in', () => {
-    // The set is a function of the logical path only, so every page of a cluster lists the others.
     for (const route of Object.values(routes).filter((route) => !('locales' in route))) {
       const sets = WEBSITE_LOCALES.map((locale) =>
         JSON.stringify(

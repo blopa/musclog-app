@@ -56,7 +56,6 @@ describe('explicit progression projections', () => {
       [60, 8],
       [60, 8],
     ]);
-    // The plan already is the hold target, so nothing is rewritten — and nothing deloaded.
     expect(projection.changes).toEqual([]);
   });
   it('deloads by a tenth of the load when two sessions in a row missed the bottom', () => {
@@ -65,10 +64,7 @@ describe('explicit progression projections', () => {
         history([6, 7, 5]),
         history([7, 6, 6]),
       ]).sets[0]
-      // 60 kg - max(2.5 kg step, 10% = 6 kg) = 54 kg, snapped DOWN to the 2.5 kg step: a deload
-      // never rounds up towards the load being failed. A single 2.5 kg step clears nothing.
     ).toMatchObject({ weight: 52.5, reps: 8 });
-    // A miss at a different load does not count towards the stall.
     expect(
       project(defaultProgressionRule('double_progression'), [
         history([6, 7, 5]),
@@ -102,7 +98,6 @@ describe('explicit progression projections', () => {
     expect(project(rule, [history([5, 5, 5])]).sets[0].weight).toBe(62.5);
     expect(
       project(rule, [history([4, 4, 4]), history([4, 4, 4]), history([4, 4, 4])]).sets[0].weight
-      // 60 kg less 10% = 54 kg, snapped down to 52.5 kg.
     ).toBe(52.5);
     expect(
       project(rule, [history([4, 4, 4]), history([4, 4, 4], 65), history([4, 4, 4])]).sets[0].weight
@@ -182,8 +177,6 @@ describe('explicit progression projections', () => {
       isCompound: true,
       isBodyweight: false,
     });
-    // Unrated effort never lowers the load; the reps themselves earn one more rep, with a reason
-    // that does not claim a reps-in-reserve figure nobody recorded.
     expect(projection.sets.every((set) => set.weight === 60)).toBe(true);
     expect(projection.sets.map((set) => set.reps)).toEqual([9, 9, 9]);
     expect(projection.changes[0].adjustment).toMatchObject({
@@ -211,7 +204,6 @@ describe('explicit progression projections', () => {
         ...extra,
       }).sets[0];
     expect(auto([rated(100, 7, 3)])).toEqual({ id: '1', weight: 102.5, reps: 5 });
-    // An exercise added mid-session copies its plan from history, so the generic range applies.
     expect(auto([rated(100, 7, 3)], { plannedFromHistory: true })).toEqual({
       id: '1',
       weight: 100,
@@ -326,8 +318,6 @@ describe('automatic progression stall detection', () => {
 });
 
 describe('deloads always reach a lighter load', () => {
-  // A 10 kg dumbbell, 2.5 kg steps: 10% off is 9 kg, which rounds to the NEAREST loadable weight —
-  // 10 kg, the load being failed. The deload must snap down to 7.5 kg instead of holding forever.
   const dumbbell = [{ id: 'd', weight: 10, reps: 10 }];
   const miss = (): HistorySession => ({
     sets: [{ weightKg: 10, reps: 8, repsInReserve: 0, rirRecorded: false }],
@@ -403,7 +393,6 @@ describe('percentage training max reset', () => {
       [session(3), session(3)],
       step
     );
-    // 90 kg × 80% = 72 kg, snapped down to 70 — below the 80 kg the lifter kept missing.
     expect(plan.state).toEqual({ trainingMaxKg: 90 });
     expect(plan.changes[0]).toMatchObject({
       weightKg: 70,
@@ -415,7 +404,6 @@ describe('percentage training max reset', () => {
   });
 
   it('starts counting again after a reset instead of resetting twice in a row', () => {
-    // The last session ran at the lowered 90 kg max; the misses before it were at 100 kg.
     expect(resolveTrainingMax(rule, [session(3, 90), session(3), session(3)], step)).toMatchObject({
       trainingMaxKg: 90,
       source: 'held',
@@ -440,7 +428,6 @@ describe('percentage training max reset', () => {
       failuresBeforeReset: 2,
       resetPercent: 10,
     });
-    // An out-of-range value is still untrusted, not defaulted.
     expect(
       parseProgressionRule(JSON.stringify({ ...JSON.parse(legacy), resetPercent: 90 }))
     ).toBeNull();
@@ -525,7 +512,6 @@ describe('editing a rule’s reps does not rewrite history', () => {
   });
 
   it('judges each past session against the reps it prescribed', () => {
-    // Raised from 5 to 8 reps: two successful 5-rep sessions are not failures at 8.
     expect(resolveTrainingMax({ ...old, reps: 8 }, [session(), session()], step)).toMatchObject({
       trainingMaxKg: 122.5,
       source: 'raised',

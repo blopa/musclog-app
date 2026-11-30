@@ -56,7 +56,6 @@ function retiredExerciseImageUrl(exercise: Exercise): string | undefined {
     : undefined;
 }
 
-/** One-time data cutover from the retired numeric/UUID catalogue to user-owned clones. */
 export class LegacyExerciseCatalogueMigration {
   static async run(): Promise<LegacyCatalogueMigrationReport | null> {
     const preCheck = await database.get<Exercise>('exercises').query().fetch();
@@ -68,9 +67,6 @@ export class LegacyExerciseCatalogueMigration {
       return null;
     }
 
-    // The current catalogue has only been added/reconciled so far. Capture the
-    // complete live database at this last non-destructive point; a failed backup
-    // aborts the cutover and leaves every retired row available for the next boot.
     await createPreExerciseCatalogueBackup();
 
     const report: LegacyCatalogueMigrationReport = { cloned: 0, destroyed: 0, repointed: 0 };

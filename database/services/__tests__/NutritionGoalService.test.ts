@@ -13,10 +13,6 @@ jest.mock('@nozbe/watermelondb', () => ({
   },
 }));
 
-// `NutritionGoalService` reaches the database through the `database/index` barrel;
-// loading it for real would evaluate every WatermelonDB model against the `Q`-only mock
-// above (`class X extends Model` with `Model` undefined), so point it at the same mocked
-// instance.
 jest.mock('../../index', () => require('../../database-instance'));
 
 jest.mock('../../database-instance', () => {
@@ -33,8 +29,6 @@ jest.mock('../../database-instance', () => {
     fetch: jest.fn().mockResolvedValue([]),
   };
 
-  // Model `markAsDeleted` methods are `@writer`s, so a service holding an open write block
-  // reaches them through `writer.callWriter` rather than nesting a second writer.
   const mockWriter = { callWriter: (work: () => unknown) => Promise.resolve(work()) } as any;
 
   return {
@@ -122,7 +116,7 @@ describe('NutritionGoalService', () => {
       targetBodyFat: 12,
       targetBMI: 24,
       targetFFMI: 22,
-      targetDate: Date.now() + 90 * 24 * 60 * 60 * 1000, // 90 days from now
+      targetDate: Date.now() + 90 * 24 * 60 * 60 * 1000,
     };
 
     it('should create new goal when no current goal exists', async () => {
@@ -334,7 +328,6 @@ describe('NutritionGoalService', () => {
           fiber: 30,
           eatingPhase: 'cut',
           isDynamic: true,
-          // A dynamic goal is only valid with both a target weight and a target date.
           targetWeight: 75,
           targetDate: startDate + 60 * 24 * 60 * 60 * 1000,
         },
@@ -433,7 +426,6 @@ describe('NutritionGoalService', () => {
 
       await NutritionGoalService.getHistory();
 
-      // extend should not be called with take when limit is undefined
       expect(mockQuery.extend).not.toHaveBeenCalled();
     });
   });

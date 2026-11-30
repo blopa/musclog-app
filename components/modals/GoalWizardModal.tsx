@@ -152,24 +152,19 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
 
   const defaultWeightDisplay = units === 'imperial' ? 154 : 70;
 
-  // DB state
   const [isLoadingWeight, setIsLoadingWeight] = useState(true);
   const [currentWeightKg, setCurrentWeightKg] = useState<number | null>(null);
   const [hasBodyFatData, setHasBodyFatData] = useState(false);
 
-  // Wizard state
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [goalType, setGoalType] = useState<GoalType | null>(null);
-  // Goal weight in display units; initialized from DB weight when available
   const [goalWeightDisplay, setGoalWeightDisplay] = useState(defaultWeightDisplay);
   const [targetDate, setTargetDate] = useState<Date | null>(null);
   const [hasManuallySetTargetDate, setHasManuallySetTargetDate] = useState(false);
   const [datePickerVisible, setDatePickerVisible] = useState(false);
 
-  // Load current weight from DB when modal opens
   useEffect(() => {
     if (!visible) {
-      // Reset when closed
       const reset = () => {
         setCurrentStepIndex(0);
         setGoalType(null);
@@ -210,7 +205,6 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
       .finally(() => setIsLoadingWeight(false));
   }, [visible, units, defaultWeightDisplay]);
 
-  // Steps: goal_type → goal_weight (only if lose/gain) → target_date
   const steps = useMemo<WizardStepKey[]>(() => {
     const s: WizardStepKey[] = ['goal_type'];
     if (goalType && goalType !== 'maintain') {
@@ -239,9 +233,6 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
     }
   }, [currentStep, goalType, goalWeightDisplay, targetDate]);
 
-  // Estimate how many weeks the goal will take based on weight delta and available data.
-  // Lose: 0.75% of body weight/week (midpoint of 0.5–1%) if BF data exists; else 0.5 kg/week.
-  // Gain: 0.25 kg/week (conservative lean-bulk rate).
   const calculateEstimatedTargetDate = (weightDisplay: number = goalWeightDisplay): Date | null => {
     if (!goalType || goalType === 'maintain' || !currentWeightKg) {
       return null;
@@ -255,11 +246,9 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
 
     let weeklyRateKg: number;
     if (goalType === 'lose') {
-      weeklyRateKg = hasBodyFatData
-        ? currentWeightKg * 0.0075 // 0.75% of body weight — midpoint of 0.5–1%
-        : 0.5;
+      weeklyRateKg = hasBodyFatData ? currentWeightKg * 0.0075 : 0.5;
     } else {
-      weeklyRateKg = 0.25; // conservative lean-bulk rate
+      weeklyRateKg = 0.25;
     }
 
     const weeksNeeded = Math.ceil(weightDeltaKg / Math.max(weeklyRateKg, 0.01));
@@ -271,7 +260,6 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
       handleComplete();
     } else {
       const nextStep = steps[currentStepIndex + 1];
-      // Auto-fill target date when transitioning to target_date if not manually set
       if (nextStep === 'target_date' && targetDate === null && !hasManuallySetTargetDate) {
         const estimated = calculateEstimatedTargetDate();
         if (estimated) {
@@ -403,7 +391,6 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
 
     return (
       <View style={{ gap: 16 }}>
-        {/* Current weight reference row */}
         {currentWeightDisplay !== null ? (
           <View
             style={{
@@ -447,7 +434,6 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
           </View>
         ) : null}
 
-        {/* Goal weight stepper */}
         <View
           style={{
             borderRadius: 16,
@@ -473,7 +459,6 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
           />
         </View>
 
-        {/* Tip card */}
         <View
           style={{
             flexDirection: 'row',
@@ -680,7 +665,6 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
           contentContainerStyle={{ padding: 20, paddingBottom: 32 }}
           bottomOffset={16}
         >
-          {/* Progress bar */}
           <View
             style={{
               height: 4,
@@ -700,7 +684,6 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
             />
           </View>
 
-          {/* Step indicator */}
           <Text
             style={{
               fontSize: theme.typography.fontSize.xs,
@@ -715,10 +698,8 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
             })}
           </Text>
 
-          {/* Step title — two-color for goal_weight, plain for others */}
           {renderStepTitle()}
 
-          {/* Step subtitle */}
           <Text
             style={{
               fontSize: theme.typography.fontSize.sm,
@@ -730,7 +711,6 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
             {stepSubtitles[currentStep]}
           </Text>
 
-          {/* Step content */}
           {renderStepContent()}
         </KeyboardAwareScrollView>
       )}

@@ -37,7 +37,7 @@ describe('premiumActivity stages', () => {
     jest.advanceTimersByTime(SLOW_CONFIRM_MS - 1);
     expect(getPremiumActivity()?.stage).toBe('confirming');
 
-    reportPremiumProgress('confirming'); // a retry must not push the deadline back
+    reportPremiumProgress('confirming');
     jest.advanceTimersByTime(1);
     expect(getPremiumActivity()?.stage).toBe('slow');
 
@@ -57,7 +57,7 @@ describe('premiumActivity stages', () => {
   it('reset and toggle map to their own lines and have no stage', () => {
     beginPremiumActivity('reset');
     expect(busyLineFor(getPremiumActivity())).toBe('reset');
-    reportPremiumProgress('confirming'); // ignored outside a purchase
+    reportPremiumProgress('confirming');
     expect(getPremiumActivity()?.stage).toBeNull();
     endPremiumActivity('reset', { ok: true });
 

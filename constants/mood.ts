@@ -1,4 +1,3 @@
-/** The shared mood scale: an integer from 0 (worst) to 4 (best), as `MoodSelectorCard` writes it. */
 export const MOOD_LABEL_KEYS = {
   0: 'bodyMetrics.addEntry.moods.0',
   1: 'bodyMetrics.addEntry.moods.1',

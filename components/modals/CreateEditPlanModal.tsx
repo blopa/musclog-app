@@ -22,24 +22,11 @@ import { getWorkoutIcon, WORKOUT_ICON_OPTIONS } from '@/utils/workoutIconUtils';
 import { ConfirmationModal } from './ConfirmationModal';
 import { FullScreenModal } from './FullScreenModal';
 
-/**
- * How many workouts the picker renders per page. The library is unbounded — every workout the user
- * has ever made is a candidate for a plan — and rendering them all pushed the plan's own membership
- * list far below the fold.
- */
 const WORKOUT_PICKER_PAGE_SIZE = 10;
 
 interface CreateEditPlanModalProps {
   visible: boolean;
   planId?: string;
-  /**
-   * Workouts a NEW plan starts out containing. The plan and this membership are created in one
-   * `WorkoutPlanService.createPlan` call, so "create a plan from this workout" cannot half-succeed
-   * and leave an empty plan behind. Ignored when editing, where the stored membership wins.
-   *
-   * Read once, at mount — it is an INITIAL value, and re-reading it would let a caller that
-   * rebuilds the array each render (they all do) reset the form under the user.
-   */
   initialTemplateIds?: string[];
   onClose: () => void;
   onSaved?: (planId: string) => void;
@@ -115,7 +102,6 @@ export function CreateEditPlanModal({
 
   const selectedTemplateIds = useMemo(() => members.map((member) => member.templateId), [members]);
 
-  /** Ticking a workout appends it; unticking drops it. Existing rows keep their order and days. */
   const handleSelectionChange = useCallback(
     (ids: string[]) => {
       setMembers((current) => [
@@ -153,11 +139,6 @@ export function CreateEditPlanModal({
     [setMembers]
   );
 
-  /**
-   * The members that have a workout to render. One whose workout is missing from `templates`
-   * (archived, say) stays in `members` so saving does not silently unfile it — it simply has
-   * nothing to draw.
-   */
   const visibleMembers = useMemo(
     () =>
       members.flatMap((member) => {
@@ -167,7 +148,6 @@ export function CreateEditPlanModal({
     [members, templates]
   );
 
-  /** Swaps with the neighbouring VISIBLE member, so an invisible row cannot swallow a tap. */
   const moveMember = useCallback(
     (templateId: string, direction: -1 | 1) => {
       const visibleIndex = visibleMembers.findIndex((member) => member.templateId === templateId);
@@ -213,8 +193,6 @@ export function CreateEditPlanModal({
         );
         onSaved?.(planId);
       } else {
-        // Fields and membership in one call: a plan created from a workout's picker is never
-        // committed empty and then filled by a second transaction that might fail on its own.
         const created = await WorkoutPlanService.createPlan({
           name,
           description,
@@ -265,12 +243,6 @@ export function CreateEditPlanModal({
         />
       }
     >
-      {/*
-        Padding lives on an inner View, not on `contentContainerClassName`: NativeWind only maps
-        that prop for the components it registers (RN's ScrollView/FlatList/VirtualizedList), and
-        `KeyboardAwareScrollView` is not one of them — so the classes were silently dropped and the
-        form rendered edge to edge with the last row hidden under the footer.
-      */}
       {isLoading ? (
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator size="large" color={theme.colors.accent.primary} />
@@ -332,13 +304,6 @@ export function CreateEditPlanModal({
                 </View>
               </ScrollView>
             </View>
-            {/*
-            This selector lists EVERY workout in the library, not the plan's members — ticking one
-            adds it, unticking removes it. It used to carry the "Workouts in this plan" heading,
-            which read as a member list you could only shrink: an unticked workout stayed on screen,
-            so removal looked like it had not been saved and there was no obvious way to add one.
-            The plan's actual membership is the separate, shorter list below.
-          */}
             <OptionsMultiSelector
               title={t('workouts.plans.selectorLabel')}
               options={visibleTemplateOptions}

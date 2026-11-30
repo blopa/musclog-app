@@ -52,7 +52,6 @@ export function GenericEditModal({
   const [selectMenuVisible, setSelectMenuVisible] = useState(false);
   const [currentSelectFieldKey, setCurrentSelectFieldKey] = useState<string | null>(null);
 
-  // Reset form when modal opens or initialValues change
   useEffect(() => {
     if (visible) {
       const syncValues = () => {
@@ -128,13 +127,11 @@ export function GenericEditModal({
     }
   };
 
-  // Helper function to convert select options to BottomPopUpMenuItem format
   const createBottomMenuItems = (
     options: { value: string | number; label: string }[],
     onSelect: (value: string | number) => void
   ): BottomPopUpMenuItem[] => {
     return options.map((option, index) => {
-      // Use a rotating color scheme for icons
       const colorSchemes = [
         { bg: theme.colors.accent.primary10, color: theme.colors.accent.primary },
         { bg: theme.colors.status.info10, color: theme.colors.status.info },
@@ -144,8 +141,6 @@ export function GenericEditModal({
       ];
       const colorScheme = colorSchemes[index % colorSchemes.length];
 
-      // Optional longer subtitle: e.g. food.meals.* → food.meals.descriptions.*
-      // (keys like ai.icons.Dumbbell have no parallel *.descriptions.* — skip if absent)
       const descriptionKey = option.label.replace(/\.([^.]+)$/, '.descriptions.$1');
       const title = t(option.label, option.label);
       const description = i18n.exists(descriptionKey) ? t(descriptionKey) : title;
@@ -166,7 +161,7 @@ export function GenericEditModal({
     }
 
     const value = formValues[field.key];
-    const label = t(field.label, field.label); // Try translation, fallback to raw label
+    const label = t(field.label, field.label);
 
     if (field.key === 'value' && formValues.type === 'supplement') {
       return (
@@ -319,7 +314,6 @@ export function GenericEditModal({
         const selectField = field as SelectFieldConfig;
         const options = selectField.options;
 
-        // For small number of options (<=3), use SegmentedControl
         if (options.length <= 3) {
           return (
             <View key={field.key} className="gap-2">
@@ -331,7 +325,6 @@ export function GenericEditModal({
                 }))}
                 value={String(value ?? options[0]?.value ?? '')}
                 onValueChange={(val) => {
-                  // Try to preserve the original type (string or number)
                   const originalValue = options.find((opt) => String(opt.value) === val)?.value;
                   handleFieldChange(field.key, originalValue);
                 }}
@@ -340,8 +333,6 @@ export function GenericEditModal({
           );
         }
 
-        // For longer lists, use BottomPopUpMenu
-        // Convert value to string | number | undefined (exclude boolean/null)
         const selectValue =
           typeof value === 'string' || typeof value === 'number' ? value : undefined;
         const selectedOption = options.find((opt) => opt.value === selectValue);
@@ -387,7 +378,6 @@ export function GenericEditModal({
 
       case 'date': {
         const dateField = field;
-        // Convert timestamp to Date object, or use current date as default
         const timestamp = (value as number) ?? new Date().getTime();
         const dateValue = new Date(timestamp);
 

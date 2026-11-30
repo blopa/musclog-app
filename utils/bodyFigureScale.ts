@@ -1,7 +1,6 @@
 /** One body figure is drawn `BODY_FIGURE_WIDTH * scale` wide by the body highlighter libraries. */
 export const BODY_FIGURE_WIDTH = 200;
 
-/** The smallest scale worth drawing; below it the muscles are too small to tell apart. */
 const MIN_BODY_SCALE = 0.4;
 
 /**

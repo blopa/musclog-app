@@ -15,15 +15,12 @@ describe('timestampSlug', () => {
   });
 
   it('contains no characters that are illegal in a filename', () => {
-    // The whole point of the helper: backup/export filenames must survive every
-    // filesystem, so ':' (invalid on Windows/macOS) and '.' must be gone.
     const slug = timestampSlug(new Date('2026-01-02T03:04:05.006Z'));
     expect(slug).not.toMatch(/[:.\\/]/);
     expect(slug).toMatch(SLUG_PATTERN);
   });
 
   it('is UTC-based, so the slug does not shift with the machine timezone', () => {
-    // Same instant, two constructions — the epoch value is what matters.
     const instant = Date.UTC(2026, 0, 2, 3, 4, 5);
     expect(timestampSlug(new Date(instant))).toBe('2026-01-02T03-04-05');
   });

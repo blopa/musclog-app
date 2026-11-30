@@ -1,11 +1,5 @@
 import { addColumns, createTable } from '@nozbe/watermelondb/Schema/migrations';
 
-/**
- * Encrypted cycle records. Purely additive: the three tables hold one encrypted JSON `payload`
- * each, and `menstrual_cycles.config` holds the encrypted fallback averages. The legacy
- * period_logs rows and period_flow / period_symptoms metrics are converted at boot by
- * CycleDataEncryptionMigration (it needs the app's encryption key, which SQL cannot reach).
- */
 const migrationV36 = {
   toVersion: 36,
   steps: [

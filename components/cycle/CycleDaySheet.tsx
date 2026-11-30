@@ -44,7 +44,6 @@ import { celsiusToDisplay, getTemperatureUnitLabel } from '@/utils/unitConversio
 type CycleDaySheetProps = {
   visible: boolean;
   onClose: () => void;
-  /** Local midnight ms of the day being logged. */
   day: number;
 };
 
@@ -55,18 +54,11 @@ const NOTE_MAX_LENGTH = 500;
 
 type Draft = Omit<CycleDayLogDto, 'id' | 'timezone' | 'observations'> & {
   observations: ObservationDraft;
-  /** Null = no mood that day. Only written back when `moodTouched`. */
   mood: number | null;
   moodTouched: boolean;
   showAllSymptoms: boolean;
 };
 
-/**
- * Everything about one day in one place: bleeding, symptoms with an optional severity, pain,
- * energy, mood and a note. "No symptoms today" is a real answer, kept distinct from not having
- * logged at all, and emptying the form and saving removes the record rather than leaving the old
- * one behind.
- */
 export function CycleDaySheet({ visible, onClose, day }: CycleDaySheetProps) {
   const { t, i18n } = useTranslation();
   const { formatDecimal } = useFormatAppNumber();
@@ -88,9 +80,6 @@ export function CycleDaySheet({ visible, onClose, day }: CycleDaySheetProps) {
     };
   };
 
-  // The form is a snapshot taken when the sheet opens (or moves to another day), not a
-  // subscription: a database emission while typing must not overwrite the draft. Adjusting state
-  // during render is React's sanctioned way to reset on a prop change, without an effect.
   const [session, setSession] = useState<{ day: number; open: boolean }>({ day, open: false });
   const [draft, setDraft] = useState<Draft>(draftFor);
   if (visible && (!session.open || session.day !== day)) {
@@ -100,8 +89,6 @@ export function CycleDaySheet({ visible, onClose, day }: CycleDaySheetProps) {
     setSession({ day, open: false });
   }
 
-  // Mood arrives with the cycle data; until it has, the field takes the loaded value as long as
-  // the person has not chosen one themselves.
   const loadedMood = moods.find((m) => m.date === day)?.value ?? null;
   if (!draft.moodTouched && !moodsLoading && draft.mood !== loadedMood) {
     setDraft({ ...draft, mood: loadedMood });
@@ -118,8 +105,6 @@ export function CycleDaySheet({ visible, onClose, day }: CycleDaySheetProps) {
     ...(config.customSymptoms ?? []).map((name) => ({ key: '', value: `custom:${name}` })),
   ];
   const pinnedOptions = allOptions.filter((o) => pinned.includes(o.value));
-  // Pinned symptoms first; a person with none pinned still sees a short starter list. A symptom
-  // already logged stays visible however the list is narrowed.
   const shortList = pinnedOptions.length > 0 ? pinnedOptions : allOptions.slice(0, 8);
   const visibleOptions = draft.showAllSymptoms
     ? allOptions
@@ -155,8 +140,6 @@ export function CycleDaySheet({ visible, onClose, day }: CycleDaySheetProps) {
     setIsSaving(true);
     try {
       const { bleeding, symptoms, noSymptoms, pain, energy, note } = draft;
-      // An untouched mood is left alone (undefined), so a mood that failed to load can never be
-      // overwritten and never stops the rest of the day from saving.
       await saveDayLog(
         { date: day, bleeding, symptoms, noSymptoms, pain, energy, note, observations },
         draft.moodTouched ? draft.mood : undefined

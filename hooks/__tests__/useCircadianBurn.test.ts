@@ -10,8 +10,6 @@ const HOUR = 60 * MINUTE;
 
 describe('useCircadianBurn', () => {
   beforeEach(() => {
-    // 8am local on a fixed day. Fake timers move `Date.now()` too, so advancing the
-    // timers below is what moves the wall clock.
     jest.useFakeTimers();
     jest.setSystemTime(new Date(2026, 2, 17, 8, 0, 0, 0));
   });
@@ -43,8 +41,6 @@ describe('useCircadianBurn', () => {
     expect(result.current.blockKey).toBe('midday');
   });
 
-  // A per-minute readout does not need a per-second tick, but the live counter in the
-  // science modal does, so the interval is the caller's choice.
   it('ticks at the requested interval', () => {
     const perSecond = renderHook(() => useCircadianBurn(TDEE, { tickMs: 1_000 }));
     const perMinute = renderHook(() => useCircadianBurn(TDEE));
@@ -57,8 +53,6 @@ describe('useCircadianBurn', () => {
     expect(perMinute.result.current.minutesSinceMidnight).toBeCloseTo(8 * 60, 6);
   });
 
-  // The science modal stays mounted while hidden: it must not tick behind a closed sheet,
-  // and it must not come back showing the clock as it was when it closed.
   it('stops ticking while disabled and resynchronises when re-enabled', () => {
     const { rerender, result } = renderHook(
       ({ enabled }: { enabled: boolean }) => useCircadianBurn(TDEE, { enabled }),

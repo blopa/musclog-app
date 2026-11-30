@@ -39,7 +39,6 @@ type ChoiceCard = {
   points: ChoicePoint[];
 };
 
-/** One whole key per choice, so the translation check sees every label the button can show. */
 const CTA_KEYS: Record<AiChoice, string> = {
   premium: 'onboarding.musclogApi.cta.premium',
   free: 'onboarding.musclogApi.cta.free',
@@ -53,16 +52,12 @@ export default function MusclogApiScreen() {
   const router = useRouter();
   const premium = usePremium({ load: true });
   const fixture = useContext(AiChoiceFixtureContext);
-  // On a small screen the last card can sit below the fold: the cue says there is more.
   const { scrollProps, FadeIndicator } = useScrollFade();
   const [footerHeight, setFooterHeight] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
-  // The person asked for Premium. The screen stays open until the hosted switch is on, which
-  // happens only after a purchase or restore and the Premium consent inside the Premium screen.
   const [premiumRequested, setPremiumRequested] = useState(false);
   const premiumVisible = premiumRequested && !premium.useHostedAi;
   const handedOn = useRef(false);
-  // The quiet way out for people with their own key or a local server.
   const { isAiConfigured } = useSettings();
   const [aiSettingsOpen, setAiSettingsOpen] = useState(false);
   const [aiSettingsOpened, setAiSettingsOpened] = useState(false);
@@ -83,7 +78,6 @@ export default function MusclogApiScreen() {
   const quickStepNum = quickStep ? Number(quickStep) : null;
   const quickTotalNum = quickTotal ? Number(quickTotal) : 6;
 
-  /** Saves the free-tier answer (on only when it was the choice) and moves on. */
   const finish = useCallback(
     async (enableFreeTier: boolean) => {
       setIsSaving(true);
@@ -108,7 +102,6 @@ export default function MusclogApiScreen() {
     [resolvedNextRoute, router, showSnackbar, t]
   );
 
-  // Once Premium is on, the setup carries on by itself (once: a later focus must not navigate again).
   useEffect(() => {
     if (premiumRequested && premium.useHostedAi && !handedOn.current) {
       handedOn.current = true;
@@ -116,7 +109,6 @@ export default function MusclogApiScreen() {
     }
   }, [premiumRequested, premium.useHostedAi, finish]);
 
-  // Closing the AI settings with a provider set up carries on, like finishing the step.
   useEffect(() => {
     if (aiSettingsOpened && !aiSettingsOpen && isAiConfigured && !handedOn.current) {
       handedOn.current = true;
@@ -147,7 +139,6 @@ export default function MusclogApiScreen() {
     ? t('onboarding.musclogApi.options.premium.price', { price: premium.priceString })
     : t('onboarding.musclogApi.options.premium.priceUnknown');
 
-  /** Every card's copy, one whole key per string so the translation check sees each one. */
   const choiceCards: Record<AiChoice, ChoiceCard> = {
     premium: {
       testID: 'ai-choice-premium',
@@ -241,7 +232,6 @@ export default function MusclogApiScreen() {
               })}
             </View>
 
-            {/* The free tier's consent (App Store 5.1.2(i)): shown above the button that turns it on. */}
             {selected === 'free' ? (
               <View
                 className="rounded-card p-4"

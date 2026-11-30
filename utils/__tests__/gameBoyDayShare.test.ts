@@ -11,17 +11,6 @@ import { GAME_BOY_CUSTOM_FOOD_BASE } from '@/utils/optical/gameBoyFoodMapping';
 import { parseIncomingShareJson } from '@/utils/share/parseIncomingShare';
 import { MusclogShareError } from '@/utils/share/shareEnvelope';
 
-/**
- * Musclog GB's `SHARE DAY`.
- *
- * The cartridge cannot say most of what a diary entry needs — no time of day, no meal type, no
- * barcode, and only 16 characters of a food's name — so what these tests pin is how the receiver
- * makes up the difference without inventing anything: identity comes from the frozen food index,
- * content from the seed row the app already ships, and the parts that genuinely are unknown are
- * filled with one honest default (local noon, `other`) and declared in the summary.
- */
-
-// A day the cartridge could plausibly stamp: 2026-08-14 is day 9722 since 2000-01-01.
 const SHARED_DAY = 9722;
 const NOW = Date.UTC(2026, 7, 14, 9, 0, 0);
 
@@ -36,17 +25,14 @@ const seedFor = (index: number) =>
     (row) => row.external_id === FOOD_EXTERNAL_IDS[index]
   ) as Record<string, string>;
 
-/** The first bundled food, which the app's own seeding also creates from the same source row. */
 const BUNDLED_INDEX = 0;
 const BUNDLED_SEED = seedFor(BUNDLED_INDEX);
-/** A common-set food: bundled on the cartridge, and NOT seeded by the app. */
 const COMMON_INDEX = FOOD_EXTERNAL_IDS.findIndex((id) => id.startsWith('common:'));
 
 const compactFixture = () => ({
   _gameBoyShare: 1,
   day: SHARED_DAY,
   foods: [
-    // Names arrive truncated to 16 characters, which is exactly why the index carries identity.
     [BUNDLED_INDEX, 'Lettuce, leaf, g', 20, 8, 0, 42, 8],
     [GAME_BOY_CUSTOM_FOOD_BASE + 3, 'GRANNYS STEW', 210, 180, 70, 120, 20],
   ],
@@ -65,8 +51,6 @@ describe('parseGameBoyDayShare', () => {
   it('rejects a schema version this build does not know as "the sender is newer"', () => {
     const payload = { ...compactFixture(), _gameBoyShare: 99 };
 
-    // Distinct from `malformed` on purpose: this is the one failure where telling the user to
-    // update the app is the right advice.
     expect(() => parseGameBoyDayShare(payload)).toThrow(GameBoyExportError);
     expect(() => parseGameBoyDayShare(payload)).toThrow(/Unsupported/);
   });
@@ -88,8 +72,6 @@ describe('gameBoyDayShareToEnvelope', () => {
     const envelope = gameBoyDayShareToEnvelope(parseGameBoyDayShare(compactFixture()), NOW);
     const food = envelope.records.foods.find((row) => row.external_id === BUNDLED_SEED.external_id);
 
-    // Identity first: `external_id` is the importer's top dedupe branch, so this food is REUSED
-    // rather than recreated under the cartridge's truncated label.
     expect(food).toBeDefined();
     expect(food?.name).toBe(BUNDLED_SEED.name);
     expect(food?.name).not.toBe('Lettuce, leaf, g');
@@ -118,7 +100,6 @@ describe('gameBoyDayShareToEnvelope', () => {
     expect(custom).toBeDefined();
     expect(custom?.external_id).toBeUndefined();
     expect(custom?.source).toBe('gameboy');
-    // Decigrams on the wire, grams in the database.
     expect(custom?.protein).toBe(18);
     expect(custom?.carbs).toBe(12);
   });
@@ -131,8 +112,6 @@ describe('gameBoyDayShareToEnvelope', () => {
       logs: [[futureIndex, 100]],
     };
 
-    // A cartridge newer than this build is not a reason to refuse the transfer: the tuple it sent
-    // alongside the index is exactly the fallback for this.
     const envelope = gameBoyDayShareToEnvelope(parseGameBoyDayShare(compact), NOW);
     expect(envelope.records.foods[0].name).toBe('FUTURE FOOD');
     expect(envelope.records.foods[0].external_id).toBeUndefined();
@@ -147,7 +126,6 @@ describe('gameBoyDayShareToEnvelope', () => {
       expect(stamped.getFullYear()).toBe(2026);
       expect(stamped.getMonth()).toBe(7);
       expect(stamped.getDate()).toBe(14);
-      // The cartridge records no meal type; guessing one from position would invent data.
       expect(log.type).toBe('other');
       expect(log.timezone).toBeTruthy();
     }
@@ -159,12 +137,9 @@ describe('gameBoyDayShareToEnvelope', () => {
     const envelope = gameBoyDayShareToEnvelope(parseGameBoyDayShare(compactFixture()), NOW);
     const [lettuce] = envelope.records.nutrition_logs;
 
-    // `snapshot_basis: per_100g` means NutritionLog.getNutrients() scales by the logged grams, so
-    // the stored numbers stay per 100 g — storing the scaled ones would double-count the amount.
     expect(lettuce.snapshot_basis).toBe('per_100g');
     expect(lettuce.amount).toBe(150);
     expect(lettuce.logged_calories).toBe(Number(BUNDLED_SEED.kcal));
-    // The summary, by contrast, is what the user reads, so it IS scaled.
     expect(envelope.summary.entries[0].calories).toBeCloseTo(Number(BUNDLED_SEED.kcal) * 1.5, 5);
   });
 
@@ -180,15 +155,12 @@ describe('parseIncomingShareJson', () => {
     const envelope = parseIncomingShareJson(JSON.stringify(compactFixture()));
 
     expect(envelope.kind).toBe('nutritionDay');
-    // A day has no root row, and the parser rejects a rootless kind that claims one.
     expect(envelope).not.toHaveProperty('rootId');
   });
 
   it('reports an unknown cartridge version as "this phone is behind"', () => {
     const payload = JSON.stringify({ ...compactFixture(), _gameBoyShare: 99 });
 
-    // The receive screen shows "sent by a newer version" for exactly these two codes; every other
-    // failure is a broken payload, which is a different sentence.
     expect(() => parseIncomingShareJson(payload)).toThrow(
       expect.objectContaining({ code: 'unsupported-kind' })
     );

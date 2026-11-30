@@ -53,9 +53,6 @@ export interface CheckinMetrics {
 }
 
 export class NutritionCheckinService {
-  /**
-   * Get all check-ins for a nutrition goal, ordered by checkin_date ascending.
-   */
   static async getByGoalId(nutritionGoalId: string): Promise<NutritionCheckin[]> {
     return await database
       .get<NutritionCheckin>('nutrition_checkins')
@@ -67,9 +64,6 @@ export class NutritionCheckinService {
       .fetch();
   }
 
-  /**
-   * Get a single check-in by id.
-   */
   static async getById(id: string): Promise<NutritionCheckin | null> {
     const rows = await database
       .get<NutritionCheckin>('nutrition_checkins')
@@ -78,9 +72,6 @@ export class NutritionCheckinService {
     return rows.length > 0 ? rows[0] : null;
   }
 
-  /**
-   * Get all check-ins with pagination support, ordered by checkin_date descending.
-   */
   static async getHistory(limit?: number, offset?: number): Promise<NutritionCheckin[]> {
     let query = database
       .get<NutritionCheckin>('nutrition_checkins')
@@ -97,10 +88,6 @@ export class NutritionCheckinService {
     return await query.fetch();
   }
 
-  /**
-   * Check-ins that have already happened, newest first. Milestone goals pre-create check-ins for
-   * future dates, which a "history" list must not show as previous ones.
-   */
   static async getPastHistory(
     limit: number,
     now: number = Date.now()
@@ -116,17 +103,9 @@ export class NutritionCheckinService {
       .fetch();
   }
 
-  /**
-   * Compute metrics for a check-in based on logs from the 7 days ending on checkinDate.
-   */
   static async getCheckinMetrics(checkin: NutritionCheckin): Promise<CheckinMetrics> {
     const tz = checkin.timezone;
 
-    // Two frames, each matched to the column it filters:
-    //  - Stored-frame midnights (periodStart/End) for workout_logs.started_at, a true instant.
-    //  - UTC-normalized day keys (periodStartKey/EndKey) for the day-keyed `date` columns of
-    //    metrics and nutrition logs. Day records are bucketed by their OWN stored timezone, so a
-    //    weight logged while travelling lands on the calendar day the user experienced.
     const periodEnd = dayStartInTimezone(checkin.checkinDate, tz);
     const periodStart = periodEnd - 7 * MS_PER_SOLAR_DAY;
     const prevPeriodStart = periodEnd - 14 * MS_PER_SOLAR_DAY;
@@ -137,7 +116,6 @@ export class NutritionCheckinService {
     const dayIndexInPeriod = (recordDate: number, timezone: string | null | undefined): number =>
       Math.round((utcNormalizedDayKey(recordDate, timezone) - periodStartKey) / MS_PER_SOLAR_DAY);
 
-    // Fetch all check-ins for the same goal to compute weekInfo
     const allCheckins = await NutritionCheckinService.getByGoalId(checkin.nutritionGoalId);
     const currentIndex = allCheckins.findIndex((c) => c.id === checkin.id);
     const weekInfo = {
@@ -145,8 +123,6 @@ export class NutritionCheckinService {
       total: allCheckins.length,
     };
 
-    // DB bounds for the [periodStartKey, periodEndKey) window, widened ±14 h to capture records
-    // stored in any timezone; `range.matches` trims the overscan back to the exact day window.
     const range = dayKeyRange(periodStartKey, periodEndKey, { inclusiveEnd: false });
     const weightRange = dayKeyRange(
       periodStartKey - TREND_WEIGHT_WARMUP_DAYS * MS_PER_SOLAR_DAY,
@@ -167,9 +143,6 @@ export class NutritionCheckinService {
     const weightMetrics = weightRange.filterRecords(weightMetricsRaw);
 
     const observedWeights: WeightPoint[] = [];
-    // Keyed by slot in the 7-day period rather than by day key, because that is what the returned
-    // `dailyWeights` array is indexed by — but the collapse itself is `averagePointsByDay`, the
-    // same one the trend filter and the chart use, so a two-weigh-in day means one thing app-wide.
     const currentWeightsInPeriod: WeightPoint[] = [];
     for (const metric of weightMetrics) {
       const { value, unit } = await metric.getDecrypted();
@@ -184,7 +157,6 @@ export class NutritionCheckinService {
       }
     }
 
-    // Build daily weights array (7 slots, one per day)
     const dailyWeights: number[] = Array(7).fill(0);
     for (const { date: dayIndex, value } of averagePointsByDay(currentWeightsInPeriod)) {
       dailyWeights[dayIndex] = value;
@@ -227,7 +199,6 @@ export class NutritionCheckinService {
 
     const nutritionLogs = range.filterRecords(nutritionLogsRaw);
 
-    // Group nutrition logs by day and sum calories per day, keyed by the log's own timezone.
     const caloriesByDay = new Map<number, number>();
     for (const log of nutritionLogs) {
       const snapshot = await log.getDecryptedSnapshot();
@@ -242,7 +213,6 @@ export class NutritionCheckinService {
     const avgCalories = daysWithLogs > 0 ? Math.round(totalCalories / daysWithLogs) : 0;
     const consistency = Math.round((daysWithLogs / 7) * 100);
 
-    // Fetch workout logs for current period
     const workoutLogs = await database
       .get<WorkoutLog>('workout_logs')
       .query(
@@ -260,7 +230,6 @@ export class NutritionCheckinService {
       return sum;
     }, 0);
 
-    // Fetch workout logs for prior period to compute trend
     const prevWorkoutLogs = await database
       .get<WorkoutLog>('workout_logs')
       .query(
@@ -280,7 +249,6 @@ export class NutritionCheckinService {
     const activeMinutesTrend =
       prevWorkoutLogs.length > 0 ? activeMinutes - prevActiveMinutes : null;
 
-    // Determine status using 0.5% weight deviation threshold
     const threshold = checkin.targetWeight * 0.005;
     let status: 'ahead' | 'onTrack' | 'behind';
     if (Math.abs(targetWeightDelta) <= threshold) {
@@ -322,9 +290,6 @@ export class NutritionCheckinService {
     };
   }
 
-  /**
-   * Create a new check-in for a nutrition goal.
-   */
   static async create(
     nutritionGoalId: string,
     data: NutritionCheckinInput
@@ -346,9 +311,6 @@ export class NutritionCheckinService {
     });
   }
 
-  /**
-   * Create multiple check-ins for a nutrition goal in a single batch operation.
-   */
   static async createBatch(
     nutritionGoalId: string,
     checkins: NutritionCheckinInput[]
@@ -381,9 +343,6 @@ export class NutritionCheckinService {
     });
   }
 
-  /**
-   * Update a check-in.
-   */
   static async update(
     id: string,
     updates: Partial<NutritionCheckinInput>
@@ -431,9 +390,6 @@ export class NutritionCheckinService {
     });
   }
 
-  /**
-   * Soft-delete a check-in.
-   */
   static async delete(id: string): Promise<void> {
     await database.write(async (writer) => {
       const checkin = await database.get<NutritionCheckin>('nutrition_checkins').find(id);
@@ -443,10 +399,6 @@ export class NutritionCheckinService {
     });
   }
 
-  /**
-   * Soft-delete all check-ins belonging to a given nutrition goal.
-   * Called when a goal is superseded so its check-ins don't linger as dead data.
-   */
   static async deleteByGoalId(goalId: string, pendingOnly = false): Promise<void> {
     await database.write(async (writer) => {
       const checkins = await database

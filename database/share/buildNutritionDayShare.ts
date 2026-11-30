@@ -1,24 +1,3 @@
-/**
- * Builds a `nutritionDay` share: one calendar day of the food diary, as diary entries.
- *
- * The neighbouring `buildLoggedMealShare` sends a diary SECTION as a meal, which the receiver saves
- * into My Meals as a recipe. This is the other thing a user might mean by sharing what they ate:
- * the day itself, restored into the receiver's diary on the same date, with each entry's amount,
- * meal type and consumed time intact. Musclog GB's `SHARE DAY` produces the same kind through
- * `utils/optical/gameBoyDayShare.ts`, so both senders land on one receive path.
- *
- * Two things are carried differently from every other share kind:
- *
- * - **`date` + `timezone` travel unchanged.** That pair is how the app buckets a log into a
- *   calendar day (`utcNormalizedDayKey` re-applies the stored offset), so passing them through is
- *   what makes a day sent from UTC+2 still read as that day on a phone in UTC-5. Nothing rewrites a
- *   date on import.
- * - **The encrypted macro snapshot goes out as plaintext.** `logged_*` columns are encrypted with
- *   the SENDER's key, which the receiver does not have, so they are decrypted here and re-encrypted
- *   on the far side — the same handoff a database export/restore performs. `NUTRITION_DAY_SHARE_SPEC`
- *   declares that contract via `encrypt`.
- */
-
 import {
   decryptNutritionLogSnapshotRow,
   nutritionLogSnapshotToExportFields,
@@ -48,7 +27,6 @@ import {
 } from './shareRecords';
 
 export interface BuildNutritionDayShareOptions {
-  /** The day being sent, `YYYY-MM-DD`. Display metadata — the rows file themselves. */
   dayKey: string;
 }
 
@@ -69,11 +47,6 @@ async function relatedFood(log: NutritionLog): Promise<Food | undefined> {
   }
 }
 
-/**
- * The log's portion, but only when it can travel: a portion owned by a meal (or by another food)
- * has no owner in this envelope to point at, and carrying it would fail the import on a foreign key
- * that cannot resolve. Same rule as the logged-meal builder.
- */
 async function carriablePortion(log: NutritionLog, food: Food): Promise<FoodPortion | undefined> {
   if (!log.portionId) {
     return undefined;
@@ -95,8 +68,6 @@ async function carriablePortion(log: NutritionLog, food: Food): Promise<FoodPort
 async function resolveEntry(log: NutritionLog): Promise<ResolvedEntry | undefined> {
   const food = await relatedFood(log);
   if (!food) {
-    // A log whose food was deleted keeps only its encrypted snapshot, which is not a food row the
-    // receiver could reference. Skipping it is the same call every other builder makes.
     return undefined;
   }
 
@@ -108,7 +79,6 @@ async function resolveEntry(log: NutritionLog): Promise<ResolvedEntry | undefine
 
   const row: ShareRow = {
     ...shareRow(log),
-    // Plaintext, overwriting the ciphertext `shareRow` copied out of `_raw`.
     logged_calories: snapshot.logged_calories,
     logged_carbs: snapshot.logged_carbs,
     logged_fat: snapshot.logged_fat,
@@ -118,7 +88,6 @@ async function resolveEntry(log: NutritionLog): Promise<ResolvedEntry | undefine
     logged_protein: snapshot.logged_protein,
   };
   if (!portion) {
-    // The portion did not travel, so the reference to it must not either.
     delete row.portion_id;
   }
 
@@ -148,8 +117,6 @@ export async function buildNutritionDayShareEnvelope(
   const entries = resolved.filter((entry): entry is ResolvedEntry => Boolean(entry));
 
   if (entries.length === 0) {
-    // Same typed failure the meal builder raises, so the send screen can say it in the user's
-    // language instead of matching on an English message.
     throw new MusclogShareError('no-ingredients', 'Cannot share a day with nothing logged');
   }
 
@@ -192,8 +159,6 @@ export async function buildNutritionDayShareEnvelope(
         food_portions: [...portions.values()].map(shareRow),
         foods: [...foods.values()].map((food) => {
           const row = shareRow(food);
-          // A day carries no pictures: the diary rows have none, and the ingredients' photos are
-          // not what the user asked to send.
           applyCarriedFoodImage(row, false);
           return row;
         }),
@@ -216,7 +181,6 @@ export async function buildNutritionDaySharePayload(
   return shareSenderPayload(await buildNutritionDayShareEnvelope(logs, options));
 }
 
-/** The `YYYY-MM-DD` key a device-local diary date is shared as. */
 export function nutritionDayShareKey(date: Date): string {
   return formatLocalCalendarDayIso(date);
 }

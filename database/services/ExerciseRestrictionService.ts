@@ -22,15 +22,7 @@ export function toActiveRestriction(row: ExerciseRestriction): ActiveRestriction
   return { exerciseId: row.exerciseId, kind: row.kind, expiresAt: row.expiresAt ?? null };
 }
 
-/**
- * Exercises the user does not want suggested. There is at most one live row per exercise: `set`
- * replaces, so a row's `kind` is the answer rather than one of several votes.
- *
- * An expired injury stays in the table (the manager shows it as healed) but is no longer
- * "active" — `listActive` and every consumer go through `isRestrictionActive`.
- */
 export class ExerciseRestrictionService {
-  /** Live rows, newest first. Observe with `observeWithColumns` — it is sorted. */
   static restrictionsQuery(): Query<ExerciseRestriction> {
     return database
       .get<ExerciseRestriction>('exercise_restrictions')
@@ -41,7 +33,6 @@ export class ExerciseRestrictionService {
     return await ExerciseRestrictionService.restrictionsQuery().fetch();
   }
 
-  /** Restrictions in force right now: live rows whose expiry has not passed. */
   static async listActive(now: number = Date.now()): Promise<ActiveRestriction[]> {
     return (await ExerciseRestrictionService.listAll())
       .map(toActiveRestriction)
@@ -67,7 +58,6 @@ export class ExerciseRestrictionService {
       const existing = live.filter((row) => row.exerciseId === exerciseId);
       const now = Date.now();
       const note = options.note?.trim() || undefined;
-      // Only an injury heals; a "never" or a dislike has no end date to carry.
       const expiresAt = kind === 'injury' ? (options.expiresAt ?? undefined) : undefined;
 
       if (existing.length === 0 && live.length >= MAX_EXERCISE_RESTRICTIONS) {
@@ -96,7 +86,6 @@ export class ExerciseRestrictionService {
                 row.deletedAt = undefined;
               }),
             ]),
-        // A restored backup or an older build could have left two live rows; keep one.
         ...duplicates.map((row) => prepareSoftDelete(row, now)),
       ];
 

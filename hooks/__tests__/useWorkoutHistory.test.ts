@@ -30,7 +30,6 @@ const createMockObservable = (initialEmit: FakeWorkoutLog[], shouldError = false
       subscribeNext = handlers.next;
       errorHandler = handlers.error;
       if (shouldError && handlers.error) {
-        // Call error handler immediately if shouldError is true
         setTimeout(() => handlers.error!(new Error('Observable error')), 0);
       } else {
         handlers.next(initialEmit);
@@ -88,7 +87,6 @@ jest.mock('../../utils/workoutHistory', () => ({
     return undefined;
   }),
   processWorkouts: jest.fn(async (workouts: any[], filters: any, t: any, units: any) => {
-    // Simple mock - just return workouts as WorkoutHistoryItems
     return workouts.map((w) => ({
       id: w.id,
       name: w.workoutName,
@@ -156,7 +154,6 @@ jest.mock('react-i18next', () => ({
   // `i18n.use(initReactI18next)`, which throws on an undefined module.
   initReactI18next: jest.requireActual('react-i18next').initReactI18next,
   useTranslation: () => ({
-    // `useDateFnsLocale` reads `i18n.language` off the same hook result.
     i18n: { language: 'en-US' },
     t: (key: string) => {
       const translations: Record<string, string> = {
@@ -192,7 +189,6 @@ jest.mock('../useSettings', () => ({
   }),
 }));
 
-// Mock image assets
 jest.mock('../../assets/musclog-icon-fallback.png', () => 'mock-icon.png', { virtual: true });
 
 describe('useWorkoutHistory', () => {
@@ -232,7 +228,6 @@ describe('useWorkoutHistory', () => {
       );
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
-      // The "is there more?" probe asks for the one row after the first page.
       expect(WorkoutService.getWorkoutLogsByTemplate).toHaveBeenCalledWith('template-1', {
         timeframe: undefined,
         limit: 1,
@@ -537,7 +532,6 @@ describe('useWorkoutHistory', () => {
         });
 
         await waitFor(() => {
-          // Search filtering happens client-side
           expect(result.current.searchQuery).toBe('Push');
         });
       }
@@ -552,7 +546,6 @@ describe('useWorkoutHistory', () => {
         })
       );
 
-      // When visible is false, should not load data
       expect(result.current.isLoading).toBe(true);
     });
   });
@@ -570,19 +563,14 @@ describe('useWorkoutHistory', () => {
       );
 
       await waitFor(() => {
-        // Should still load data, but not set up observation
         expect(WorkoutService.getWorkoutHistory).toHaveBeenCalled();
       });
-
-      // The observe should not be called when reactivity is disabled
-      // (though it might be called for the initial load check)
     });
 
     it('handles error in reactivity subscription', async () => {
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
       (WorkoutService.getWorkoutHistory as jest.Mock).mockResolvedValue([]);
 
-      // Create observable that will call error handler
       let errorHandler: ((e: unknown) => void) | undefined;
       const mockObservable = {
         subscribe: (handlers: {
@@ -591,7 +579,7 @@ describe('useWorkoutHistory', () => {
         }) => {
           subscribeNext = handlers.next;
           errorHandler = handlers.error;
-          handlers.next([]); // Initial emit
+          handlers.next([]);
           unsubscribeFn = jest.fn();
           return { unsubscribe: unsubscribeFn };
         },
@@ -611,7 +599,6 @@ describe('useWorkoutHistory', () => {
         expect(errorHandler).toBeDefined();
       });
 
-      // Trigger error in subscription
       const testError = new Error('Observable subscription error');
       if (errorHandler) {
         errorHandler(testError);
@@ -621,7 +608,6 @@ describe('useWorkoutHistory', () => {
         expect(consoleErrorSpy).toHaveBeenCalledWith('Error observing workout history:', testError);
       });
 
-      // Hook should continue to work after error
       expect(WorkoutService.getWorkoutHistory).toHaveBeenCalled();
 
       consoleErrorSpy.mockRestore();
@@ -634,7 +620,7 @@ describe('useWorkoutHistory', () => {
     // week" day that isn't also today or yesterday, so a relative "N days ago" fixture
     // formats as "Aug 3" / "Yesterday" instead of a weekday name. Thursday has one.
     // Only `Date` is faked — the timers stay real so `waitFor` behaves normally.
-    const FIXED_NOW = new Date(2026, 7, 6, 12, 0, 0, 0); // Thursday, 6 August 2026, local noon
+    const FIXED_NOW = new Date(2026, 7, 6, 12, 0, 0, 0);
 
     beforeAll(() => {
       jest.useFakeTimers({
@@ -663,7 +649,6 @@ describe('useWorkoutHistory', () => {
     });
 
     it('formats today date correctly', async () => {
-      // Create a date for today at noon to avoid edge cases at midnight
       const today = new Date();
       today.setHours(12, 0, 0, 0);
       const todayTimestamp = today.getTime();
@@ -672,7 +657,7 @@ describe('useWorkoutHistory', () => {
         {
           id: '1',
           workoutName: 'Today Workout',
-          startedAt: todayTimestamp - 3600000, // 1 hour before noon
+          startedAt: todayTimestamp - 3600000,
           completedAt: todayTimestamp,
           caloriesBurned: 200,
         } as any,
@@ -693,13 +678,11 @@ describe('useWorkoutHistory', () => {
       });
 
       if ('workouts' in result.current) {
-        // Should be "Today" (translated)
         expect(result.current.workouts[0].date).toBe('Today');
       }
     });
 
     it('formats this week date correctly', async () => {
-      // Monday of the pinned week — earlier this week, but neither today nor yesterday
       const thisWeekDate = new Date(2026, 7, 3, 12, 0, 0, 0);
       const thisWeekTimestamp = thisWeekDate.getTime();
 
@@ -728,7 +711,6 @@ describe('useWorkoutHistory', () => {
       });
 
       if ('workouts' in result.current) {
-        // Should be a day name like "Monday", "Tuesday", etc.
         expect(result.current.workouts[0].date).toMatch(
           /^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)$/
         );
@@ -736,7 +718,6 @@ describe('useWorkoutHistory', () => {
     });
 
     it('formats older dates correctly', async () => {
-      // Use a date from more than a week ago
       const olderDate = new Date();
       olderDate.setDate(olderDate.getDate() - 10);
       const olderTimestamp = olderDate.getTime();
@@ -766,7 +747,6 @@ describe('useWorkoutHistory', () => {
       });
 
       if ('workouts' in result.current) {
-        // Should be formatted as "MMM d" like "Jan 15"
         expect(result.current.workouts[0].date).toMatch(/^[A-Za-z]{3} \d{1,2}$/);
       }
     });
@@ -841,7 +821,6 @@ describe('useWorkoutHistory', () => {
           })
         );
 
-        // When visible is false, should not load
         expect(result.current.isLoading).toBe(true);
 
         if ('workouts' in result.current) {
@@ -852,7 +831,6 @@ describe('useWorkoutHistory', () => {
             await result.current.loadMore();
           });
 
-          // Should not have made additional calls since visible is false
           expect(WorkoutService.getWorkoutHistory).toHaveBeenCalledTimes(initialCallCount);
         }
       });
@@ -864,7 +842,7 @@ describe('useWorkoutHistory', () => {
       const now = Date.now();
       const mockWorkoutLogs = [
         { id: '1', workoutName: 'Workout 1', startedAt: now - 3600000, completedAt: now },
-      ] as any; // Only 1 workout when initialLimit is 2
+      ] as any;
 
       (WorkoutService.getWorkoutHistory as jest.Mock).mockResolvedValue(mockWorkoutLogs);
       (WorkoutAnalytics.detectPersonalRecords as jest.Mock).mockResolvedValue([]);
@@ -878,7 +856,7 @@ describe('useWorkoutHistory', () => {
 
       await waitFor(() => {
         expect(result.current.isLoading).toBe(false);
-        expect(result.current.hasMore).toBe(false); // Should be false because fewer than initialLimit
+        expect(result.current.hasMore).toBe(false);
       });
     });
 
@@ -887,11 +865,11 @@ describe('useWorkoutHistory', () => {
       const initialWorkouts = [
         { id: '1', workoutName: 'Workout 1', startedAt: now - 3600000, completedAt: now },
         { id: '2', workoutName: 'Workout 2', startedAt: now - 7200000, completedAt: now - 3600000 },
-      ] as any; // Exactly initialLimit (2)
+      ] as any;
 
       (WorkoutService.getWorkoutHistory as jest.Mock)
         .mockResolvedValueOnce(initialWorkouts)
-        .mockResolvedValueOnce([]); // hasMore check - no more
+        .mockResolvedValueOnce([]);
 
       (WorkoutAnalytics.detectPersonalRecords as jest.Mock).mockResolvedValue([]);
 
@@ -904,7 +882,7 @@ describe('useWorkoutHistory', () => {
 
       await waitFor(() => {
         expect(result.current.isLoading).toBe(false);
-        expect(result.current.hasMore).toBe(false); // Should be false because no next batch
+        expect(result.current.hasMore).toBe(false);
       });
     });
   });
@@ -940,7 +918,6 @@ describe('useWorkoutHistory', () => {
           expect(result.current.filters.workoutType).toBe('strength');
           expect(result.current.filters.dateRange).toBe('30');
           expect(result.current.filters.minDuration).toBe(30);
-          // muscleGroups should remain from initial
           expect(result.current.filters.muscleGroups).toEqual(initialFilters.muscleGroups);
         });
       }
@@ -962,7 +939,6 @@ describe('useWorkoutHistory', () => {
       });
 
       if ('sections' in result.current) {
-        // Apply some filters first
         act(() => {
           result.current.handleApplyFilters({
             workoutType: 'strength',
@@ -976,7 +952,6 @@ describe('useWorkoutHistory', () => {
           expect(result.current.filters.workoutType).toBe('strength');
         });
 
-        // Now clear filters
         act(() => {
           result.current.handleClearFilters();
         });
@@ -1010,7 +985,6 @@ describe('useWorkoutHistory', () => {
       if ('sections' in result.current) {
         const initialFilters = { ...result.current.filters };
 
-        // Apply only workoutType
         act(() => {
           result.current.handleApplyFilters({
             workoutType: 'cardio',
@@ -1019,7 +993,6 @@ describe('useWorkoutHistory', () => {
 
         await waitFor(() => {
           expect(result.current.filters.workoutType).toBe('cardio');
-          // Other filters should remain unchanged
           expect(result.current.filters.dateRange).toBe(initialFilters.dateRange);
           expect(result.current.filters.muscleGroups).toEqual(initialFilters.muscleGroups);
           expect(result.current.filters.minDuration).toBe(initialFilters.minDuration);
@@ -1043,9 +1016,9 @@ describe('useWorkoutHistory', () => {
 
       (WorkoutService.getWorkoutHistory as jest.Mock)
         .mockResolvedValueOnce(initialWorkouts)
-        .mockResolvedValueOnce([]) // hasMore check
-        .mockResolvedValueOnce(filteredWorkouts) // Reload after filter change
-        .mockResolvedValueOnce([]); // hasMore check after filter change
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce(filteredWorkouts)
+        .mockResolvedValueOnce([]);
 
       (WorkoutAnalytics.detectPersonalRecords as jest.Mock).mockResolvedValue([]);
 
@@ -1062,7 +1035,6 @@ describe('useWorkoutHistory', () => {
       });
 
       if ('sections' in result.current) {
-        // Change workoutType filter - this should trigger reload
         act(() => {
           result.current.handleApplyFilters({
             workoutType: 'strength',
@@ -1157,12 +1129,11 @@ describe('useWorkoutHistory', () => {
         { id: '1', workoutName: 'Workout 1', startedAt: now - 3600000, completedAt: now },
       ] as any;
 
-      // Mock processWorkouts to return empty array
       (processWorkouts as jest.Mock).mockResolvedValueOnce([]);
 
       (WorkoutService.getWorkoutHistory as jest.Mock)
         .mockResolvedValueOnce(mockWorkouts)
-        .mockResolvedValueOnce([]); // hasMore check
+        .mockResolvedValueOnce([]);
 
       (WorkoutAnalytics.detectPersonalRecords as jest.Mock).mockResolvedValue([]);
 
@@ -1179,7 +1150,6 @@ describe('useWorkoutHistory', () => {
       });
 
       if ('sections' in result.current) {
-        // Sections should be empty when processWorkouts returns empty
         expect(result.current.sections).toEqual([]);
       }
     });
@@ -1191,7 +1161,7 @@ describe('useWorkoutHistory', () => {
           id: '1',
           workoutName: 'Incomplete Workout',
           startedAt: now - 3600000,
-          completedAt: null, // No completedAt
+          completedAt: null,
           caloriesBurned: 0,
         } as any,
       ];
@@ -1213,9 +1183,7 @@ describe('useWorkoutHistory', () => {
       if ('workouts' in result.current) {
         expect(result.current.workouts).toHaveLength(1);
         expect(result.current.workouts[0].name).toBe('Incomplete Workout');
-        // Duration should be 0 when completedAt is null
         expect(result.current.workouts[0].duration).toBe('0m');
-        // Date should use startedAt or fallback
         expect(result.current.workouts[0].date).toBeDefined();
       }
     });
@@ -1248,9 +1216,7 @@ describe('useWorkoutHistory', () => {
       if ('workouts' in result.current) {
         expect(result.current.workouts).toHaveLength(1);
         expect(result.current.workouts[0].name).toBe('No Date Workout');
-        // Duration should be 0
         expect(result.current.workouts[0].duration).toBe('0m');
-        // Date should fallback to current time
         expect(result.current.workouts[0].date).toBeDefined();
       }
     });

@@ -5,16 +5,13 @@ import {
 } from '@/utils/cardioEnergy';
 
 describe('estimateCardioKcal (ACSM, level ground, gross)', () => {
-  // 70 kg for 30 min.
   it('walks 3 km in 30 min: VO2 = 0.1 * 100 + 3.5 = 13.5 ml/kg/min -> 142 kcal', () => {
-    // 13.5 * 70 * 30 / 1000 * 5 = 141.75
     expect(
       estimateCardioKcal({ activity: 'walk', distanceM: 3000, durationS: 1800, bodyMassKg: 70 })
     ).toBe(142);
   });
 
   it('runs 5 km in 30 min: VO2 = 0.2 * 166.67 + 3.5 = 36.83 -> 387 kcal', () => {
-    // 36.8333 * 70 * 30 / 1000 * 5 = 386.75
     expect(
       estimateCardioKcal({ activity: 'run', distanceM: 5000, durationS: 1800, bodyMassKg: 70 })
     ).toBe(387);
@@ -71,7 +68,6 @@ describe('estimateCardioKcal (ACSM, level ground, gross)', () => {
   });
 
   it('still charges resting metabolism when there is no distance', () => {
-    // 3.5 * 70 * 30 / 1000 * 5 = 36.75
     expect(
       estimateCardioKcal({ activity: 'walk', distanceM: 0, durationS: 1800, bodyMassKg: 70 })
     ).toBe(37);

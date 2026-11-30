@@ -1,15 +1,6 @@
-/**
- * Cell readers for numbers, durations and unit words. Pure: no React Native, no database.
- */
-
-// Product limits: values above these are a broken cell, not a heavy lift.
-/** Heaviest load a single set may carry (kg). */
 export const MAX_IMPORT_WEIGHT_KG = 1000;
-/** Most reps a single set may record. */
 export const MAX_IMPORT_REPS = 1000;
-/** Longest single distance a set may record (m). */
 export const MAX_IMPORT_DISTANCE_M = 1_000_000;
-/** Longest duration a set or whole workout may record (s). */
 export const MAX_IMPORT_SET_SECONDS = 86_400;
 
 export const LB_TO_KG = 0.45359237;
@@ -22,11 +13,6 @@ const GROUPED_DOT_COMMA = /^[+-]?\d{1,3}(?:\.\d{3})+(?:,\d*)?$/;
 const GROUPED_COMMAS = /^[+-]?\d{1,3}(?:,\d{3})+$/;
 const GROUPED_DOTS = /^[+-]?\d{1,3}(?:\.\d{3})+$/;
 
-/**
- * A decimal comma (`102,5`) or decimal point (`102.5`). Thousands separators
- * are read only when they are unambiguous: both separators present, or
- * repeated (`1,234,567`, `1.234.567`). A lone `1,234` is a decimal comma.
- */
 export function parseImportNumber(cell: string | null | undefined): number | null {
   if (typeof cell !== 'string') {
     return null;
@@ -79,10 +65,6 @@ export function parseImportNumber(cell: string | null | undefined): number | nul
   return Number.isFinite(value) ? value : null;
 }
 
-/**
- * A time cell in seconds: `HH:MM:SS`, `MM:SS`, `1h 5m`, `52m`, `45s`, or bare
- * seconds. Returns the raw value; the caller applies the sanity limits.
- */
 export function parseImportSeconds(cell: string | null | undefined): number | null {
   if (typeof cell !== 'string') {
     return null;
@@ -118,7 +100,6 @@ export function parseImportSeconds(cell: string | null | undefined): number | nu
 const CLOCK_TIME = /^(\d{1,4}):(\d{1,2})(?::(\d{1,2}))?$/;
 const COMPOUND_TIME = /^(?:(\d{1,6})\s*h)?\s*(?:(\d{1,6})\s*m)?\s*(?:(\d{1,6})\s*s)?$/i;
 
-/** Lowercase words with every non-alphanumeric run as one space. */
 export function foldUnitText(text: string): string {
   return text
     .toLowerCase()
@@ -139,7 +120,6 @@ const WEIGHT_UNITS = new Map<string, 'kg' | 'lbs'>([
   ['pounds', 'lbs'],
 ]);
 
-/** The unit a weight cell names (kg or lbs), or null when it names neither. */
 export function weightUnitFromText(text: string): 'kg' | 'lbs' | null {
   return WEIGHT_UNITS.get(foldUnitText(text)) ?? null;
 }
@@ -167,12 +147,10 @@ const DISTANCE_FACTORS = new Map<string, number>([
   ['yards', 0.9144],
 ]);
 
-/** Metres per unit, or null when the text names no distance unit. */
 export function distanceUnitFactor(text: string): number | null {
   return DISTANCE_FACTORS.get(foldUnitText(text)) ?? null;
 }
 
-/** RPE: blank, zero or junk is not rated; above 10 is capped to 10. */
 export function parseRpe(cell: string | null | undefined): number | null {
   const value = parseImportNumber(cell);
   if (value === null || value < 1) {

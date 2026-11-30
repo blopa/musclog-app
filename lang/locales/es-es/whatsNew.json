@@ -11,6 +11,7 @@
     "back": "Atrás",
     "done": "Listo",
     "skip": "Omitir por ahora",
+    "notNow": "Ahora no",
     "pageOf": "Página {{current}} de {{total}}",
     "saveFailed": "No se pudo guardar la opción. Inténtalo de nuevo.",
     "loadFailed": "No se pudo cargar esta opción.",
@@ -477,6 +478,21 @@
               "label": "Botón central",
               "description": "Puedes cambiarlo después en Apariencia e inicio."
             }
+          }
+        }
+      },
+      "v2_19_0": {
+        "supporter": {
+          "title": "¿Me echas una mano?",
+          "description": "Una sola persona hace Musclog: yo. Si se ha ganado un hueco en tu móvil, puedes ayudar a financiarlo.",
+          "items": {
+            "once": "Un pequeño pago único, sin suscripción",
+            "badge": "Una insignia en tu perfil y en el icono",
+            "free": "Todas las funciones siguen siendo gratis"
+          },
+          "action": {
+            "label": "Apoyar a Musclog",
+            "description": "Más adelante lo encontrarás en Ajustes, en Ayuda y comentarios."
           }
         }
       }

@@ -1,6 +1,3 @@
-/**
- * Shared health permission descriptors (Android record types + iOS mapping uses same labels).
- */
 export type HealthPermissionDescriptor = {
   accessType: 'read' | 'write';
   recordType: string;

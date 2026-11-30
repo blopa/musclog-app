@@ -6,8 +6,6 @@ import {
   RETRY_CONFIG,
 } from '@/services/healthConnectErrors';
 
-// Echo the key back so assertions describe *which* message a code maps to without
-// depending on the wording in `lang/locales`.
 jest.mock('@/lang/lang', () => ({
   __esModule: true,
   default: { t: (key: string) => key },
@@ -57,7 +55,6 @@ describe('HealthConnectError', () => {
     });
 
     it('backs off exponentially from 1s', () => {
-      // random() === 0.5 makes the ±25% jitter term exactly zero.
       jest.spyOn(Math, 'random').mockReturnValue(0.5);
       const error = HealthConnectErrorFactory.readFailed('Weight');
 
@@ -79,10 +76,10 @@ describe('HealthConnectError', () => {
       const error = HealthConnectErrorFactory.readFailed('Weight');
 
       jest.spyOn(Math, 'random').mockReturnValue(0);
-      expect(error.getRetryDelay(3)).toBe(3000); // 4000 - 25%
+      expect(error.getRetryDelay(3)).toBe(3000);
 
       jest.spyOn(Math, 'random').mockReturnValue(1);
-      expect(error.getRetryDelay(3)).toBe(5000); // 4000 + 25%
+      expect(error.getRetryDelay(3)).toBe(5000);
     });
 
     it('keeps the jittered delay positive for every attempt and every random draw', () => {
@@ -116,7 +113,6 @@ describe('HealthConnectError', () => {
     });
 
     it('falls back to the generic message for codes without a dedicated string', () => {
-      // The raw `message` is developer-facing; users must never see it verbatim.
       const error = new HealthConnectError(
         HealthConnectErrorCode.READ_FAILED,
         'Failed to read Weight from Health Connect'
@@ -176,6 +172,34 @@ describe('HealthConnectErrorFactory', () => {
     expect(error.context).toEqual({ recordType: 'BodyFat' });
   });
 
+  describe('readFailed with a native rejection', () => {
+    const nativeRejection = (code: unknown) =>
+      Object.assign(new Error('Caller 4c1f has no access to the record'), { code });
+
+    it('names the native error code, so a failed read says why instead of only what', () => {
+      const error = HealthConnectErrorFactory.readFailed(
+        'Steps',
+        nativeRejection('SERVICE_UNAVAILABLE')
+      );
+
+      expect(error.message).toBe('Failed to read Steps from Health Connect (SERVICE_UNAVAILABLE)');
+      expect(error.context).toEqual({ recordType: 'Steps', nativeCode: 'SERVICE_UNAVAILABLE' });
+    });
+
+    it.each([
+      ['a code that is not an identifier', 'Caller 4c1f has no access'],
+      ['a numeric code', 500],
+      ['a lowercase code', 'service_unavailable'],
+      ['an empty code', ''],
+      ['no code', undefined],
+    ])('leaves the message alone for %s, so no free text reaches Sentry', (_label, code) => {
+      const error = HealthConnectErrorFactory.readFailed('Steps', nativeRejection(code));
+
+      expect(error.message).toBe('Failed to read Steps from Health Connect');
+      expect(error.context).toEqual({ recordType: 'Steps' });
+    });
+  });
+
   it('captures both sides of a sync conflict so the resolver can compare them', () => {
     const error = HealthConnectErrorFactory.syncConflict('weight', 80, 81.5);
 
@@ -206,8 +230,6 @@ describe('HealthConnectErrorFactory', () => {
 
 describe('RETRY_CONFIG', () => {
   it('only lists codes that are actually produced as retryable', () => {
-    // A code listed here but constructed with `retryable: false` would be retried by the
-    // config yet report `isRetryable() === false` — the two must not disagree.
     const producedRetryable = [
       HealthConnectErrorFactory.readFailed('Weight'),
       HealthConnectErrorFactory.writeFailed('Weight'),

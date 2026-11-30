@@ -67,13 +67,7 @@ export default function ProgressScreen() {
   const [showMenu, setShowMenu] = useState(false);
   const [isAdvancedSettingsVisible, setAdvancedSettingsVisible] = useState(false);
 
-  // Fix #5: Render charts progressively so the screen becomes interactive fast.
-  // Phase 0 → nothing (reset when isLoading changes)
-  // Phase 1 → primary above-fold charts (BodyMetrics) rendered immediately on load
-  // Phase 2 → secondary charts after all pending interactions complete
-  // Phase 3 → remaining charts 400ms later
   const [chartPhase, setChartPhase] = useState(0);
-  // When loading, treat phase as 0 regardless of stored value so no effect reset is needed
   const effectiveChartPhase = isLoading ? 0 : chartPhase;
   const phaseTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
@@ -116,21 +110,6 @@ export default function ProgressScreen() {
   };
 
   const menuItems: BottomPopUpMenuItem[] = [
-    // ...(aiEnabled
-    //   ? [
-    //       {
-    //         title: t('progress.getAiInsights'),
-    //         description: t('progress.getAiInsightsDescription'),
-    //         icon: Sparkles,
-    //         onPress: () => {
-    //           // TODO: call a function that will add a message to the chat, and then
-    //           // open the CoachModal
-    //         },
-    //         iconColor: theme.colors.accent.primary,
-    //         iconBgColor: theme.colors.background.tint,
-    //       },
-    //     ]
-    //   : []),
     {
       title: t('progress.manageMetrics'),
       description: t('progress.manageMetricsDescription'),
@@ -278,7 +257,6 @@ function ProgressScreenContent({
             <View className="px-4">
               {data?.insights ? <ProgressInsightsSection insights={data.insights} /> : null}
 
-              {/* Phase 1: primary chart — renders immediately on load */}
               {chartPhase >= 1 ? (
                 <>
                   <View style={{ marginBottom: 16 }}>
@@ -294,7 +272,6 @@ function ProgressScreenContent({
                 </>
               ) : null}
 
-              {/* Phase 2: secondary charts — rendered after interactions complete */}
               {chartPhase >= 2 ? (
                 <>
                   <NutritionCharts
@@ -324,7 +301,6 @@ function ProgressScreenContent({
                 </>
               ) : null}
 
-              {/* Phase 3: remaining charts — rendered 400ms after interactions */}
               {chartPhase >= 3 && data ? (
                 <>
                   {hasAnyAggregationData((d: any) => d.correlationHistory) ? (

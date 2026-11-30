@@ -186,7 +186,6 @@ export function EditFitnessGoalsBody({ initialData, onFormChange }: EditFitnessG
   return (
     <>
       <View className="gap-8 px-4 pb-6 pt-2">
-        {/* Goals & Strategy */}
         <View className="gap-4">
           <Text className="ml-1 text-xl font-bold text-text-primary">
             {t('editFitnessDetails.goalsStrategy')}
@@ -222,7 +221,6 @@ export function EditFitnessGoalsBody({ initialData, onFormChange }: EditFitnessG
           </View>
         </View>
 
-        {/* Lifestyle Context */}
         <View className="gap-6">
           <Text className="ml-1 text-xl font-bold text-text-primary">
             {t('editFitnessDetails.lifestyleContext')}

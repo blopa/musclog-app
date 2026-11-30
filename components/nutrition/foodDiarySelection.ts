@@ -8,14 +8,6 @@ import {
   sumNutrients,
 } from './foodTypes';
 
-/**
- * The food diary's bulk-selection model. Pure, so the rules that decide what a selection
- * contains run in the Jest `node` project.
- *
- * A selectable unit is one CARD: a loose log, or a whole grouped meal. A group is keyed by
- * its meal type as well as its id because the diary renders the same `group_id` in two
- * meal types as two cards (`mealGroupsByType`), and selecting one must not select the other.
- */
 export type DiarySelectionKey = string;
 
 export function diaryLogKey(logId: string): DiarySelectionKey {
@@ -26,11 +18,6 @@ export function diaryGroupKey(mealType: MealType, groupId: string): DiarySelecti
   return `group:${mealType}:${groupId}`;
 }
 
-/**
- * Every card the diary draws under one meal type — its grouped meals and its loose logs —
- * as selection keys. "Act on the whole breakfast" is then an ordinary selection, resolved by
- * `resolveDiarySelection` like a long-press one.
- */
 export function cardKeysOfMeal(
   mealType: MealType,
   ungroupedByType: Record<MealType, ResolvedLogEntry[]>,
@@ -42,7 +29,6 @@ export function cardKeysOfMeal(
   ]);
 }
 
-/** A new set with `key` added if it was missing, or removed if it was there. */
 export function toggleSelectionKey(
   keys: ReadonlySet<DiarySelectionKey>,
   key: DiarySelectionKey
@@ -58,26 +44,15 @@ export function toggleSelectionKey(
 }
 
 export type DiarySelection = {
-  /** Every selected log, groups expanded, in diary order. */
   entries: ResolvedLogEntry[];
-  /** The selected grouped meals. */
   groups: MealGroup[];
-  /** Selected cards — a grouped meal counts once, however many logs it holds. */
   itemCount: number;
-  /** Distinct meal types of the selected cards, in diary order. */
   mealTypes: MealType[];
-  /** The one meal type every selected card shares, or null for a mixed selection. */
   commonMealType: MealType | null;
-  /** Combined gram weight. Per-serving logs have none, so they add nothing. */
   totalGrams: number;
   totalNutrients: NutrientTotals;
 };
 
-/**
- * Resolve selection keys against what the diary currently shows. A key whose card is gone
- * (deleted, moved to another day, unpacked) simply does not resolve, so a selection prunes
- * itself by derivation rather than by an effect that edits the stored keys.
- */
 export function resolveDiarySelection(
   keys: ReadonlySet<DiarySelectionKey>,
   ungroupedByType: Record<MealType, ResolvedLogEntry[]>,

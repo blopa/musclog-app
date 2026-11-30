@@ -32,7 +32,6 @@ export default function WorkoutLogTemplateToolPage() {
   const [check, setCheck] = useState<CheckState>(null);
   const sections = t('sections', { returnObjects: true }) as ToolSection[];
 
-  // The file is read in the browser and never sent anywhere.
   const readFile = async (file: File | undefined) => {
     if (!file) {
       setCheck(null);

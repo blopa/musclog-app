@@ -9,21 +9,16 @@ describe('utils/snackbarService', () => {
   let originalConsoleWarn: typeof console.warn;
 
   beforeEach(() => {
-    // Reset the service state before each test
     unregisterSnackbarService();
 
-    // Create a fresh mock function for each test
     mockSnackbarFunction = jest.fn();
 
-    // Mock console.warn to verify fallback behavior
     originalConsoleWarn = console.warn;
     console.warn = jest.fn();
   });
 
   afterEach(() => {
-    // Restore console.warn
     console.warn = originalConsoleWarn;
-    // Clean up
     unregisterSnackbarService();
   });
 
@@ -196,21 +191,18 @@ describe('utils/snackbarService', () => {
 
     describe('registration lifecycle', () => {
       it('should work after registering and unregistering', () => {
-        // Initially not registered
         showSnackbar('success', 'Message 1');
         expect(console.warn).toHaveBeenCalledTimes(1);
 
-        // Register
         registerSnackbarService(mockSnackbarFunction);
         showSnackbar('success', 'Message 2');
         expect(mockSnackbarFunction).toHaveBeenCalledTimes(1);
-        expect(console.warn).toHaveBeenCalledTimes(1); // Still 1, not incremented
+        expect(console.warn).toHaveBeenCalledTimes(1);
 
-        // Unregister
         unregisterSnackbarService();
         showSnackbar('success', 'Message 3');
-        expect(mockSnackbarFunction).toHaveBeenCalledTimes(1); // Still 1
-        expect(console.warn).toHaveBeenCalledTimes(2); // Now 2
+        expect(mockSnackbarFunction).toHaveBeenCalledTimes(1);
+        expect(console.warn).toHaveBeenCalledTimes(2);
       });
 
       it('should handle multiple register/unregister cycles', () => {
@@ -228,7 +220,7 @@ describe('utils/snackbarService', () => {
         registerSnackbarService(fn2);
         showSnackbar('success', 'Msg 3');
         expect(fn2).toHaveBeenCalledTimes(1);
-        expect(fn1).toHaveBeenCalledTimes(1); // Still 1
+        expect(fn1).toHaveBeenCalledTimes(1);
       });
     });
   });

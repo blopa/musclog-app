@@ -13,7 +13,6 @@ const CELLS_PER_ROW = 7;
 const CELL_GAP = 2;
 const MONTH_GAP = 12;
 const MONTH_ROWS = 4;
-/** A month needs up to six week rows, plus its name above them. */
 const WEEK_ROWS = 6;
 const MONTH_LABEL_HEIGHT = 24;
 
@@ -21,13 +20,10 @@ type CalendarProps = {
   months: YearCalendarMonth[];
   monthLabels: readonly string[];
   width: number;
-  /** The grid must fit this too: on a short phone height runs out before width does. */
   maxHeight: number;
-  /** The colour of each kind of marked day. An untouched day is the ground's track. */
   markColors: Record<Exclude<YearCalendarDay, 'none'>, string>;
 };
 
-/** The whole year on one poster: twelve month grids, three to a row, no scrolling. */
 export function YearCalendar({ months, monthLabels, width, maxHeight, markColors }: CalendarProps) {
   const { ground } = usePoster();
   const monthWidth = (width - MONTH_GAP * (MONTHS_PER_ROW - 1)) / MONTHS_PER_ROW;
@@ -41,7 +37,6 @@ export function YearCalendar({ months, monthLabels, width, maxHeight, markColors
   const gridWidth = cell * CELLS_PER_ROW + CELL_GAP * (CELLS_PER_ROW - 1);
 
   const renderMonth = ({ month, leadingBlanks, days }: YearCalendarMonth) => (
-    // The column's width, not the grid's: a short screen shrinks the grid but not the month's name.
     <View key={month} style={{ width: monthWidth }}>
       <Text
         className="mb-1 text-sm font-semibold"
@@ -70,7 +65,6 @@ export function YearCalendar({ months, monthLabels, width, maxHeight, markColors
     </View>
   );
 
-  // Explicit rows: a wrapping row would fit more months across once a short screen shrinks them.
   return (
     <View style={{ gap: MONTH_GAP, width }}>
       {Array.from({ length: MONTH_ROWS }, (_, row) => (
@@ -86,7 +80,6 @@ type CalendarLegendProps = {
   entries: { label: string; color: string }[];
 };
 
-/** Swatches for the calendar's colours, in the poster's own type. */
 export function CalendarLegend({ entries }: CalendarLegendProps) {
   const { ground, scale } = usePoster();
 
@@ -116,7 +109,6 @@ type WeekStripProps = {
   height: number;
 };
 
-/** Every week of the year as a bar, with the longest run standing out. */
 export function YearWeekStrip({ cells, height }: WeekStripProps) {
   const { ground } = usePoster();
   const colorOf: Record<YearWeekCell, string> = {
@@ -140,13 +132,11 @@ export function YearWeekStrip({ cells, height }: WeekStripProps) {
 
 type MonthBarsProps = {
   counts: number[];
-  /** Narrow month names, January first. */
   labels: readonly string[];
   highlight: number;
   height: number;
 };
 
-/** Sessions per month, the busiest one solid. */
 export function YearMonthBars({ counts, labels, highlight, height }: MonthBarsProps) {
   const { ground } = usePoster();
   const max = Math.max(...counts, 1);
@@ -160,7 +150,6 @@ export function YearMonthBars({ counts, labels, highlight, height }: MonthBarsPr
               className="w-full rounded-tag"
               style={{
                 backgroundColor: month === highlight ? ground.highlight : ground.mark,
-                // An empty month keeps a sliver, so the row still reads as twelve months.
                 height: count > 0 ? Math.max(6, (count / max) * height) : 3,
                 opacity: count > 0 ? 1 : 0.4,
               }}
@@ -182,14 +171,11 @@ export function YearMonthBars({ counts, labels, highlight, height }: MonthBarsPr
 type ShareBarProps = {
   label: string;
   value: string;
-  /** 0-1, the bar's share of its track. */
   share: number;
   highlighted: boolean;
-  /** A shorter row, for a list of four. */
   compact?: boolean;
 };
 
-/** A labelled horizontal bar: a time of day, a most-trained exercise. */
 export function YearShareBar({ label, value, share, highlighted, compact = false }: ShareBarProps) {
   const { ground } = usePoster();
   const textSize = compact ? 'text-base' : 'text-lg';

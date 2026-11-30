@@ -14,7 +14,7 @@ export default class Meal extends Model {
   @field('is_ai_generated') declare isAiGenerated: boolean;
   @field('name') declare name: string;
   @field('description') description?: string;
-  @field('image_url') imageUrl?: string; // URL to meal image
+  @field('image_url') imageUrl?: string;
   @field('is_favorite') declare isFavorite: boolean;
   @field('prepared_weight_grams') preparedWeightGrams?: number;
   @field('nutrition_basis') nutritionBasis?: 'per_recipe' | 'per_serving' | 'per_gram';
@@ -72,7 +72,6 @@ export default class Meal extends Model {
     });
   }
 
-  // Calculate total macros for the meal
   async getTotalNutrients(): Promise<{
     calories: number;
     protein: number;
@@ -108,7 +107,6 @@ export default class Meal extends Model {
     };
   }
 
-  // Get nutrients per serving (assuming meal is divided into servings)
   async getNutrientsPerServings(servings: number = 1): Promise<{
     calories: number;
     protein: number;

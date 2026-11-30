@@ -3,7 +3,6 @@ import { join } from 'node:path';
 
 const root = join(__dirname, '../..');
 const read = (file: string) => readFileSync(join(root, file), 'utf8');
-/** Source without comments, so a comment explaining a rule is not mistaken for breaking it. */
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\/|(^|[^:])\/\/.*$/gm, '$1');
 const listTs = (dir: string) =>
   readdirSync(join(root, dir))
@@ -31,7 +30,6 @@ describe('AI onboarding is isolated from the coach', () => {
     const source = code(file);
 
     expect(source).not.toMatch(/useChatMessages|ChatService|chat_messages|CoachContext|useCoach/);
-    // The coach's prompts append the person's custom prompts and memories; the setup prompt must not.
     expect(source).not.toMatch(/AiCustomPromptService|from '@\/utils\/prompts'/);
   });
 
@@ -70,7 +68,6 @@ describe('credentials stay out of everything the AI setup shares', () => {
   it('opens external chats with the instructions only, never user data', () => {
     const external = read('app/app/onboarding/ai-external.tsx');
 
-    // The screen builds only the instructions; the shared hook is what opens the chat with them.
     expect(external).toContain('buildExternalInstructions');
     expect(external).toContain('useExternalAssistantImport');
     expect(read('hooks/useExternalAssistantImport.ts')).toContain('buildExternalChatUrl');
@@ -98,7 +95,6 @@ describe('screens', () => {
 
     expect(review).toContain('applyOnboardingAnswers');
     expect(review).toContain('applyProfileUpdate');
-    // Only the review applies; the other screens just collect.
     for (const file of AI_SCREENS.filter((f) => !f.endsWith('ai-review.tsx'))) {
       expect(read(file)).not.toMatch(/applyOnboardingAnswers|applyProfileUpdate/);
     }

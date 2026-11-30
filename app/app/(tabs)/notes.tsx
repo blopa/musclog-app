@@ -71,7 +71,6 @@ export default function NotesScreen() {
   const [editingNote, setEditingNote] = useState<Note | null>(null);
   const [isCreateVisible, setIsCreateVisible] = useState(false);
   const [noteToDelete, setNoteToDelete] = useState<Note | null>(null);
-  // The body a voice command filled the new note with.
   const [voiceDraft, setVoiceDraft] = useState('');
   const isEditorOpen = isCreateVisible || editingNote != null;
   const voiceTask = useVoiceTask(isEditorOpen);
@@ -117,7 +116,6 @@ export default function NotesScreen() {
     [t]
   );
 
-  // ConfirmationModal closes itself once this resolves — do not clear noteToDelete here.
   const handleConfirmDelete = useCallback(async () => {
     if (!noteToDelete) {
       return;
@@ -165,8 +163,6 @@ export default function NotesScreen() {
     setVoiceDraft('');
   }, []);
 
-  // Memoized: GenericEditModal resets its form from initialValues in a [visible, initialValues]
-  // effect, so an inline literal would wipe the form on every parent render.
   const editInitialValues = useMemo<EditFormValues>(
     () => ({ title: editingNote?.title ?? '', body: editingNote?.body ?? voiceDraft }),
     [editingNote, voiceDraft]
@@ -194,9 +190,6 @@ export default function NotesScreen() {
         description: t('notes.noteMenu.duplicateDescription'),
         onPress: () => void handleDuplicateNote(note),
       },
-      // Hidden entirely when no AI provider is set up — "Track this" only leads to the coach's
-      // meal-tracking flow, so offering it would dead-end. Same gating as the AI meal actions in
-      // app/app/nutrition/food.tsx.
       ...(isAiConfigured
         ? [
             {

@@ -292,7 +292,6 @@ describe('streaming coach replies', () => {
       expect(mockCreate).toHaveBeenCalledTimes(2);
       expect(mockCreate.mock.calls[0][0]).not.toHaveProperty('stream');
       expect(mockCreate.mock.calls[1][0]).toMatchObject({ stream: true });
-      // The draft is the model's own previous reply, not text quoted in the instruction.
       const reviewMessages = mockCreate.mock.calls[1][0].messages as {
         role: string;
         content: string;
@@ -310,7 +309,6 @@ describe('streaming coach replies', () => {
       }
 
       expect(result.msg4User).toBe('You ate 120 g of protein today.');
-      // The review wrote no memory, so the draft's is kept.
       expect(result.rememberMe).toBe('tracks protein');
     });
 
@@ -331,7 +329,6 @@ describe('streaming coach replies', () => {
 
     it('does not review a draft that failed', async () => {
       mockSettingsGet.mockResolvedValue('tokenmaxxing');
-      // A 400 is not retried (a 500 now is, by withLlmRetry), so the draft fails for good.
       mockCreate.mockRejectedValueOnce(Object.assign(new Error('boom'), { status: 400 }));
 
       await sendCoachMessage(openai, [], 'hello', 'general', { onText: () => {} });

@@ -31,7 +31,6 @@ jest.mock('expo-router', () => ({
   }),
 }));
 
-// Keep t stable like the real hook: a new function on every render retriggers template loading.
 const mockTranslate = (key: string, defaultValue?: string) => defaultValue || key;
 jest.mock('react-i18next', () => ({
   // `lang/lang.ts` loads for real further down the graph and calls
@@ -45,7 +44,7 @@ jest.mock('react-i18next', () => ({
 jest.mock('../../database', () => ({
   database: {
     get: jest.fn(() => ({
-      find: jest.fn().mockResolvedValue(null), // Default immediate resolution
+      find: jest.fn().mockResolvedValue(null),
       query: jest.fn(() => ({
         fetch: jest.fn().mockResolvedValue([]),
       })),
@@ -54,7 +53,6 @@ jest.mock('../../database', () => ({
       fetch: jest.fn().mockResolvedValue([]),
     })),
     write: jest.fn((callback) => {
-      // Execute callback immediately and return resolved promise
       const result = callback();
       return Promise.resolve(result);
     }),
@@ -78,13 +76,11 @@ jest.mock('../../database/repositories/WorkoutPlanRepository', () => ({
   },
 }));
 
-// The hook reads three contexts. Stub them so it can be rendered without a provider tree.
 const mockShowSnackbar = jest.fn();
 jest.mock('../../context/SnackbarContext', () => ({
   useSnackbar: () => ({ showSnackbar: mockShowSnackbar }),
 }));
 
-// Errors are reported through `handleError` (Sentry + snackbar) rather than `Alert.alert`.
 jest.mock('../../utils/handleError', () => ({
   handleError: jest.fn().mockResolvedValue(undefined),
 }));
@@ -122,7 +118,6 @@ const mockWorkoutUtils = workoutUtils as jest.Mocked<typeof workoutUtils>;
 const mockAlert = Alert as jest.Mocked<typeof Alert>;
 const mockHandleError = handleError as jest.MockedFunction<typeof handleError>;
 
-/** The hook reports a successful save through this callback, not through the router. */
 const mockOnSaveSuccess = jest.fn();
 
 describe('hooks/useWorkoutForm', () => {
@@ -151,9 +146,7 @@ describe('hooks/useWorkoutForm', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockRouterBack.mockClear();
-    // All mocks return immediately for optimal performance
     mockWorkoutUtils.validateWorkoutTitle.mockReturnValue({ valid: true });
-    // transformScheduleDays will be mocked per test
     mockWorkoutUtils.transformExercisesToOptions.mockReturnValue([mockExerciseOption]);
     mockWorkoutUtils.createExerciseOption.mockReturnValue(mockExerciseOption);
     mockWorkoutUtils.extractExerciseMetadata.mockReturnValue({
@@ -165,7 +158,6 @@ describe('hooks/useWorkoutForm', () => {
     });
     mockWorkoutUtils.updateMetadataWithGroupIds.mockImplementation((prev, reordered) => prev);
     mockWorkoutUtils.exercisesToWorkoutFormat.mockReturnValue([]);
-    // Ensure service mocks resolve immediately
     mockWorkoutTemplateService.getTemplateWithDetails.mockResolvedValue({
       template: {} as any,
       templateExercises: [],
@@ -236,7 +228,6 @@ describe('hooks/useWorkoutForm', () => {
       mockWorkoutTemplateService.convertTemplateExercisesToUI.mockResolvedValue(
         mockExercisesInWorkout as any
       );
-      // Mock transformScheduleDays to return the correct indices for Monday (0) and Wednesday (2)
       mockWorkoutUtils.transformScheduleDays.mockReturnValue([0, 2]);
 
       const { result } = renderHook(() => useWorkoutForm({ templateId: 'template-1' }));
@@ -308,8 +299,6 @@ describe('hooks/useWorkoutForm', () => {
     });
 
     it('should not load when templateId is null', () => {
-      // TypeScript allows undefined but not null, so we need to cast
-      // This tests the runtime behavior when templateId is falsy
       renderHook(() => useWorkoutForm({ templateId: null as unknown as string | undefined }));
 
       expect(mockWorkoutTemplateService.getTemplateWithDetails).not.toHaveBeenCalled();
@@ -387,7 +376,7 @@ describe('hooks/useWorkoutForm', () => {
       act(() => {
         result.current.toggleDay(0);
         result.current.toggleDay(1);
-        result.current.toggleDay(0); // Remove day 0
+        result.current.toggleDay(0);
       });
 
       expect(result.current.selectedDays).toEqual([1]);
@@ -429,8 +418,6 @@ describe('hooks/useWorkoutForm', () => {
 
       expect(mockDatabase.get).toHaveBeenCalledWith('exercises');
       expect(mockFind).toHaveBeenCalledWith('ex-1');
-      // `createExerciseOption(theme, params)` — the palette is passed separately, and the
-      // params now carry the unit system so the option's description can be localised.
       expect(mockWorkoutUtils.createExerciseOption).toHaveBeenCalledWith(expect.any(Object), {
         exercise: mockExercise,
         sets: 3,
@@ -449,7 +436,6 @@ describe('hooks/useWorkoutForm', () => {
         weight: 60,
         isBodyweight: false,
         groupId: undefined,
-        // Defaulted when the caller does not supply them.
         restTimeAfter: 60,
         setType: 'normal',
         notes: undefined,
@@ -630,7 +616,7 @@ describe('hooks/useWorkoutForm', () => {
 
       act(() => {
         result.current.setWorkoutTitle('Test Workout');
-        result.current.setDescription('   '); // Whitespace only
+        result.current.setDescription('   ');
       });
 
       await act(async () => {
@@ -640,7 +626,7 @@ describe('hooks/useWorkoutForm', () => {
       expect(mockWorkoutTemplateService.saveTemplate).toHaveBeenCalledWith({
         templateId: undefined,
         name: 'Test Workout',
-        description: undefined, // Empty trimmed description becomes undefined
+        description: undefined,
         workoutInsightsType: 'none',
         type: 'strength',
         icon: undefined,
@@ -704,7 +690,6 @@ describe('hooks/useWorkoutForm', () => {
     it('should update exercises and metadata when order changes', () => {
       const { result } = renderHook(() => useWorkoutForm());
 
-      // Add initial exercises
       act(() => {
         result.current.setExercises([mockExerciseOption]);
       });

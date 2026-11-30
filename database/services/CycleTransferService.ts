@@ -47,7 +47,6 @@ async function existingData(cycle: MenstrualCycle | null) {
       value: (await m.getDecrypted()).value,
     }))
   );
-  // Keep the newest mood per day, consistent with the home screen.
   const moods = [...new Map([...points].reverse().map((p) => [p.date, p])).values()];
   const [periods, dayLogs, contexts] = await Promise.all([
     readPeriods(periodRows),
@@ -74,7 +73,6 @@ export class CycleTransferService {
     return planCycleMerge(parseCycleTransfer(text), data, choice, restorePreferences).counts;
   }
 
-  /** A cycle-only merge: no reset, no writes to workout/nutrition/profile tables, one commit. */
   static async import(
     cycle: MenstrualCycle | null,
     text: string,
@@ -97,7 +95,6 @@ export class CycleTransferService {
       cycleConfigSchema.parse(plan.config);
       const now = Date.now();
       const timezone = getCurrentTimezone();
-      // Finish all encryption before any prepare operation mutates a model.
       const encryptGroup = async <T extends object>(group: {
         add: T[];
         update: { id: string; value: T }[];

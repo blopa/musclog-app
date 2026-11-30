@@ -7,13 +7,35 @@
       "slideUpToLock": "Przesuń w górę, aby zablokować",
       "slideDownToCancel": "Przesuń w dół, aby anulować",
       "lockedHint": "Gdy skończysz, naciśnij wyślij",
-      "send": "Wyślij to, co powiedziano"
+      "lockedHintAutoSend": "Przestań mówić lub naciśnij wyślij, gdy skończysz",
+      "send": "Wyślij to, co powiedziano",
+      "swipeSideToCamera": "Przesuń w bok, aby przełączyć na aparat"
+    },
+    "autoSend": {
+      "title": "Wysyłanie po pauzie",
+      "hint": "Zablokowane nagranie wysyła się samo, gdy przestaniesz mówić na tak długo. Gdy przytrzymujesz przycisk, jego puszczenie wysyła nagranie.",
+      "off": "Wyłączone",
+      "seconds": "{{seconds}} s"
+    },
+    "holdMenu": {
+      "releaseForCamera": "Puść, aby otworzyć aparat",
+      "swipeUpToSpeak": "Przesuń w górę, aby mówić",
+      "swipeSideToVoice": "Przesuń w bok, aby przełączyć na mikrofon",
+      "actionRecord": "Nagraj to, co mówisz",
+      "actionSwitchToVoice": "Przełącz przycisk na mikrofon",
+      "actionSwitchToCamera": "Przełącz przycisk na aparat"
+    },
+    "switched": {
+      "camera": "Środkowy przycisk to teraz aparat.",
+      "voice": "Środkowy przycisk to teraz mikrofon."
     },
     "holdHint": "Przytrzymaj przycisk mikrofonu, gdy mówisz, a potem go puść.",
+    "holdHintCamera": "Przytrzymaj przycisk aparatu, przesuń w górę i mów.",
     "resultTitle": "Co powiedziałeś",
     "openSettings": "Otwórz ustawienia",
     "downloadLanguage": "Pobierz język",
     "downloadDone": "Pobrano. Przytrzymaj przycisk mikrofonu, aby mówić.",
+    "downloadDoneCamera": "Pobrano. Przytrzymaj przycisk aparatu i przesuń w górę, aby mówić.",
     "downloadScheduled": "Pobieranie jest w kolejce i zakończy się później, na przykład przy Wi-Fi.",
     "downloadFailed": "Nie udało się pobrać języka. Spróbuj ponownie później.",
     "failure": {
@@ -37,7 +59,8 @@
       },
       "nothingHeard": {
         "title": "Nie usłyszano słów",
-        "message": "Musclog niczego nie wychwycił. Przytrzymaj przycisk, mów i puść."
+        "message": "Musclog niczego nie wychwycił. Przytrzymaj przycisk, mów i puść.",
+        "messageCamera": "Musclog niczego nie usłyszał. Przytrzymaj przycisk aparatu, przesuń w górę, mów, a potem naciśnij wyślij."
       },
       "failed": {
         "title": "Słuchanie zatrzymane",

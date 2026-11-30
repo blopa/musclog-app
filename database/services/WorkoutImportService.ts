@@ -57,7 +57,6 @@ export interface ImportCommitInput {
   source: WorkoutImportSource;
   sessions: readonly ImportedSession[];
   resolutions: ReadonlyMap<string, ExerciseResolution>;
-  /** Translated, for a session the file gives no name. */
   fallbackWorkoutName: string;
   onProgress?: (done: number, total: number) => void;
 }
@@ -71,13 +70,11 @@ export interface ImportBatch {
   importedAt: number;
 }
 
-/** What a row needs from an exercise to compute volume and energy. */
 type ExerciseInfo = Pick<
   Exercise,
   'id' | 'mechanicType' | 'muscleGroup' | 'equipmentType' | 'loadMultiplier'
 >;
 
-/** What the writers share. Built once per import, so no session rebuilds a lookup. */
 interface CommitContext {
   source: WorkoutImportSource;
   batchId: string;
@@ -90,7 +87,6 @@ interface CommitContext {
   exercises: ExerciseInfo[];
 }
 
-/** The base key of a stored log: a cardio row's key is the session key plus its suffix. */
 function sessionKeyOf(storedKey: string): string {
   const at = storedKey.indexOf(CARDIO_KEY_INFIX);
   return at === -1 ? storedKey : storedKey.slice(0, at);
@@ -108,7 +104,6 @@ interface ImportedLogFields {
   cardio?: { activity: CardioActivity; distanceM: number };
 }
 
-/** The `workout_logs` row of an imported session, strength or cardio. */
 function prepareImportedLog(ctx: CommitContext, fields: ImportedLogFields): WorkoutLog {
   return database.get<WorkoutLog>('workout_logs').prepareCreate((record) => {
     record.workoutName = fields.workoutName;
@@ -163,7 +158,6 @@ function strengthTotals(
     }))
   );
 
-  // A timed set has no reps to lift, and the 1RM formula would give a bodyweight plank real volume.
   const totalVolume = calculateSessionVolumeFromSets(
     performed.filter((set) => set.reps > 0),
     ctx.volumeByExercise,
@@ -288,7 +282,6 @@ interface SessionWrites {
   timedSets: number;
 }
 
-/** Prepares everything one session writes. Empty `ops` means the session wrote nothing. */
 function prepareSession(session: ImportedSession, ctx: CommitContext): SessionWrites {
   const planned = plannedBlocks(session, ctx.exerciseIdByName);
   const startedAt = sessionStartedAt(session.day, session.startMinutes);
@@ -315,10 +308,6 @@ async function loadExerciseInfos(ids: readonly string[]): Promise<Map<string, Ex
   return new Map(rows.map((row) => [row.id, row]));
 }
 
-/**
- * Prepares the custom exercises a file needs, one row per distinct name. Returns the id to use for
- * each file name and the row facts the volume and energy maths need.
- */
 function prepareCustomExercises(specs: readonly [fileName: string, spec: CustomExerciseSpec][]): {
   ops: Model[];
   idByName: Map<string, string>;
@@ -359,11 +348,6 @@ function prepareCustomExercises(specs: readonly [fileName: string, spec: CustomE
 
 type ImportTotals = Omit<ImportSummary, 'batchId' | 'exercisesCreated' | 'exercisesSkipped'>;
 
-/**
- * Writes the import's sessions. Sessions are packed into `database.batch` calls at session
- * boundaries, so a crash leaves whole sessions behind and importing the same file again fills in
- * the rest.
- */
 async function writeSessions(
   sessions: readonly ImportedSession[],
   ctx: CommitContext,
@@ -377,7 +361,6 @@ async function writeSessions(
     cardioImported: 0,
     timedSets: 0,
   };
-  // A key repeated inside the file counts as already here once its first session is queued.
   const seenKeys = new Set(liveKeys);
   let pending: Model[] = [];
   let pendingSessions = 0;
@@ -426,7 +409,6 @@ async function writeSessions(
 }
 
 export class WorkoutImportService {
-  /** Keys already present on a live log. Soft-deleted logs are ignored so an undo can be re-imported. */
   static async existingKeys(keys: readonly string[]): Promise<Set<string>> {
     const rows = await fetchByIds<WorkoutLog>(
       'workout_logs',
@@ -437,7 +419,6 @@ export class WorkoutImportService {
     return new Set(rows.map((row) => row.importKey).filter((key): key is string => Boolean(key)));
   }
 
-  /** The candidates and saved aliases `proposeExerciseMatches` needs. */
   static async loadMatchInputs(): Promise<{
     candidates: ExerciseMatchCandidate[];
     aliases: SavedExerciseAlias[];
@@ -465,7 +446,6 @@ export class WorkoutImportService {
 
   static async commit(input: ImportCommitInput): Promise<ImportSummary> {
     const batchId = randomUUID();
-    // Best effort: a failed safety copy must never block the import itself.
     try {
       await createPreRestoreBackup();
     } catch (error) {
@@ -488,7 +468,6 @@ export class WorkoutImportService {
         input.sessions.flatMap(sessionImportKeys)
       );
 
-      // A session already here writes nothing, so it must not leave a new exercise behind either.
       const namesToWrite = new Set(
         distinctBlockNames(input.sessions.filter((session) => !isSessionPresent(session, liveKeys)))
       );
@@ -530,7 +509,6 @@ export class WorkoutImportService {
       };
     });
 
-    // Remembering aliases happens after the import, and a failure here does not undo it.
     for (const [name, { exerciseId, rememberAlias }] of resolved.existing) {
       if (!rememberAlias || name.trim().length > MAX_EXERCISE_ALIAS_LENGTH) {
         continue;
@@ -588,11 +566,6 @@ export class WorkoutImportService {
       .sort((a, b) => b.importedAt - a.importedAt);
   }
 
-  /**
-   * Soft-deletes everything one import wrote: its logs, their exercises and their sets. Custom
-   * exercises and saved aliases are deliberately kept, since the user may still use them, and a
-   * re-import reuses them.
-   */
   static async undoBatch(batchId: string): Promise<number> {
     return await database.write(async () => {
       const logs = await database

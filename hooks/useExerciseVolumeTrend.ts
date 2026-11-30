@@ -4,14 +4,6 @@ import { useEffect, useState } from 'react';
 import type { VolumeTrend } from '@/utils/volumeTrend';
 import { calculateExerciseVolumeTrend } from '@/utils/workoutDetail';
 
-/**
- * Volume trend of one exercise across the sessions of the same workout, or null while it loads
- * (or when there is nothing to show yet).
- *
- * The result is keyed by what it was computed for, so a slow response for an exercise the user has
- * since closed can never surface under another one: it is dropped on arrival, and a stored result
- * for a different selection reads as null.
- */
 export function useExerciseVolumeTrend(
   workoutLogId: string | undefined,
   exerciseId: string | null,

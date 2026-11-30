@@ -15,7 +15,6 @@ import {
   sanitizeLocalizedSignedDecimalInput,
 } from '@/utils/localizedDecimalInput';
 
-/** Room the slot keeps free of text: the unit's margins and a little air. */
 const STEPPER_SLOT_INSET = 12;
 
 interface StepperInputProps {
@@ -28,7 +27,6 @@ interface StepperInputProps {
   unit?: string;
   step?: number;
   variant?: 'default' | 'portion';
-  /** 0 = integer only (sets, reps); 1+ = locale decimal separator (e.g. weight). Default 1. */
   maxFractionDigits?: number;
 }
 
@@ -64,15 +62,11 @@ export const StepperInput: FC<StepperInputProps> = ({
 
   const isPortion = variant === 'portion';
 
-  /** The width of the slot between the two buttons, once it has been laid out. */
   const { width: slotWidth, fontScale, onLayout: onSlotLayout } = useMeasuredWidth();
   const [editing, setEditing] = useState(false);
   const [inputValue, setInputValue] = useState(() => formatValue(value));
   const inputRef = useRef<TextInputInstance>(null);
 
-  // The number and its unit share one line. At large text the nominal size (36pt for a portion)
-  // no longer fits between the buttons, so it is worked out from the measured slot, with a
-  // floor, instead of cutting the unit off ("35.3 o").
   const nominalValueSize = isPortion
     ? theme.typography.fontSize['4xl']
     : theme.typography.fontSize['2xl'];
@@ -83,7 +77,6 @@ export const StepperInput: FC<StepperInputProps> = ({
   );
   const unitFontSize = Math.min(theme.typography.fontSize['2xl'], valueFontSize);
 
-  // Sync inputValue with value prop when not editing
   useEffect(() => {
     if (!editing) {
       const sync = () => {
@@ -110,7 +103,6 @@ export const StepperInput: FC<StepperInputProps> = ({
   const handleValuePress = () => {
     setEditing(true);
     onFocus?.();
-    // Small delay to ensure state update before focusing
     setTimeout(() => {
       inputRef.current?.focus();
     }, 100);
@@ -292,8 +284,6 @@ export const StepperInput: FC<StepperInputProps> = ({
         >
           <Plus
             size={theme.iconSize.lg}
-            // The portion variant fills this button with the accent, so its glyph is the theme's
-            // ink-on-accent (near-black on Scope's lime), not white, which washes out on a light accent.
             color={isPortion ? theme.colors.text.onAccent : theme.colors.accent.primary}
           />
         </Pressable>

@@ -1,60 +1,3 @@
-/**
- * Feature extraction for the ML rep-counting model (utils/repCountingModel/).
- *
- * NOTE: currently unreferenced — the live Segment-and-Score path builds its own
- * 42-feature vector in `segmentAndScorePipeline.ts` (`extractFeatures`) against
- * train.py's `extract_segment_features`. This module mirrors the older
- * whole-recording `extract_features()` and its 45-feature order, and is kept
- * only as reference for that earlier approach.
- *
- * Input order (45 features):
- *   0  duration_ms
- *   1  sample_rate_hz
- *   2  dominant_range_deg
- *   3  nondominant_range_deg
- *   4  drift_ratio
- *   5  peak_count
- *   6  valley_count
- *   7  median_half_amp_deg
- *   8  std_half_amp_deg
- *   9  dominant_freq_hz
- *  10  freq_est_reps
- *  11  zero_crossing_count
- *  12  accel_z_range
- *  13  accel_z_peak_count
- *  14  is_angle_flat
- *  15  muscle_abdomen
- *  16  muscle_arms
- *  17  muscle_back
- *  18  muscle_chest
- *  19  muscle_core
- *  20  muscle_full_body
- *  21  muscle_glutes
- *  22  muscle_legs
- *  23  muscle_shoulders
- *  24  muscle_unknown
- *  25  equip_barbell
- *  26  equip_bodyweight
- *  27  equip_cable
- *  28  equip_cardio
- *  29  equip_dumbbell
- *  30  equip_kettlebell
- *  31  equip_other
- *  32  equip_plate_machine
- *  33  equip_pneumatic_machine
- *  34  equip_resistance_band
- *  35  equip_smith_machine
- *  36  equip_unknown
- *  37  mechanic_cardio
- *  38  mechanic_compound
- *  39  mechanic_isolation
- *  40  mechanic_mobility
- *  41  mechanic_other
- *  42  mechanic_plyometric
- *  43  mechanic_stretching
- *  44  mechanic_unknown
- */
-
 import mlMax from 'ml-array-max';
 import mlMin from 'ml-array-min';
 import { FFT } from 'ml-fft';
@@ -131,11 +74,6 @@ function smoothEma(values: number[], alpha: number): number[] {
   return out;
 }
 
-/**
- * Local-maxima peak finder: returns indices of peaks above minHeight that
- * are at least minDistance samples apart (keeps the taller one when two peaks
- * are too close). Mirrors scipy.signal.find_peaks for our use case.
- */
 function findPeaks(signal: number[], minHeight: number, minDistance: number): number[] {
   const peaks: number[] = [];
   for (let i = 1; i < signal.length - 1; i++) {
@@ -209,14 +147,12 @@ export function extractRepCountingFeatures(
   const durationS = durationMs / 1000;
   const sampleRate = durationS > 0 ? n / durationS : 0;
 
-  // Dominant angle axis (whichever has the larger range)
   const rx = mlMax(angX) - mlMin(angX);
   const ry = mlMax(angY) - mlMin(angY);
   const dominantRaw = rx >= ry ? angX : angY;
   const dominantRange = Math.max(rx, ry);
   const nondominantRange = Math.min(rx, ry);
 
-  // EMA smooth → subtract median of first 20 samples as baseline
   const smoothed = smoothEma(dominantRaw, SMOOTH_ALPHA);
   const baseline = median(smoothed.slice(0, Math.min(20, n)));
   const centered = smoothed.map((v) => v - baseline);
@@ -224,13 +160,11 @@ export function extractRepCountingFeatures(
   const centeredMax = mlMax(centered);
   const signalRange = centeredMax - centeredMin;
 
-  // Gyro drift: compare start vs end window means
   const win = Math.max(1, Math.min(20, Math.floor(n * 0.05)));
   const startMean = centered.slice(0, win).reduce((s, v) => s + v, 0) / win;
   const endMean = centered.slice(-win).reduce((s, v) => s + v, 0) / win;
   const driftRatio = signalRange > 0 ? Math.abs(endMean - startMean) / signalRange : 0;
 
-  // Peak / valley detection
   let peakCount = 0;
   let valleyCount = 0;
   let medianHalfAmp = 0;
@@ -261,14 +195,12 @@ export function extractRepCountingFeatures(
     }
   }
 
-  // FFT dominant frequency (0.2–3 Hz human movement range)
   const dominantFreqHz =
     n > 10 && sampleRate > 0
       ? dominantFrequencyHz(centered, sampleRate, FFT_MIN_HZ, FFT_MAX_HZ)
       : 0;
   const freqEstReps = dominantFreqHz * durationS;
 
-  // Zero crossings
   let zeroCrossingCount = 0;
   for (let i = 1; i < centered.length; i++) {
     if (Math.sign(centered[i]) !== Math.sign(centered[i - 1]) && centered[i - 1] !== 0) {
@@ -276,7 +208,6 @@ export function extractRepCountingFeatures(
     }
   }
 
-  // Accel Z (vertical axis — key for cable/stack machines)
   const azSmoothed = smoothEma(az, SMOOTH_ALPHA);
   const azBaseline = median(azSmoothed.slice(0, Math.min(20, n)));
   const azCentered = azSmoothed.map((v) => v - azBaseline);
@@ -290,7 +221,6 @@ export function extractRepCountingFeatures(
     azPeakCount = findPeaks(azCentered, azPkMin, azGap).length;
   }
 
-  // Categorical one-hot encoding
   const mg = (MUSCLE_GROUPS as readonly string[]).includes(metadata.muscleGroup ?? '')
     ? metadata.muscleGroup!
     : 'unknown';

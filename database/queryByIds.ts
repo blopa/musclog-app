@@ -14,7 +14,6 @@ import { database } from '@/database/database-instance';
  */
 export const MAX_QUERY_IDS = 300;
 
-/** Maximum number of prepared records to hand to a single `database.batch(...)` call. */
 export const MAX_BATCH_OPERATIONS = 500;
 
 export function chunked<T>(items: readonly T[], size: number): T[][] {
@@ -26,13 +25,6 @@ export function chunked<T>(items: readonly T[], size: number): T[][] {
   return chunks;
 }
 
-/**
- * Fetch every row of `table` whose `column` is one of `ids`, in as few queries as the
- * bound-parameter limit allows. Duplicate ids are collapsed before querying.
- *
- * `extraClauses` are applied to each chunk, so `Q.where('deleted_at', Q.eq(null))` and
- * friends belong here rather than in a post-fetch filter.
- */
 export async function fetchByIds<T extends Model>(
   table: string,
   column: string,
@@ -57,10 +49,6 @@ export async function fetchByIds<T extends Model>(
   return rows;
 }
 
-/**
- * {@link fetchByIds} keyed by record id — the shape callers almost always want when they
- * are replacing a `find()` inside a loop.
- */
 export async function fetchMapByIds<T extends Model>(
   table: string,
   column: string,

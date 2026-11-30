@@ -52,9 +52,6 @@ describe('app AsyncStorage reset', () => {
       staleKey: 'stale',
     });
 
-    // `onboardingCompleted` and `seeding_complete` must already hold their restored values
-    // by the time anything is deleted: a window where they are absent makes the next boot
-    // reseed the database and send the user back to onboarding.
     const multiSetSpy = jest.spyOn(AsyncStorage, 'multiSet');
     const multiRemoveSpy = jest.spyOn(AsyncStorage, 'multiRemove');
 

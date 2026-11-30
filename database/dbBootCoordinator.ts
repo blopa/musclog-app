@@ -81,7 +81,6 @@ async function getRunOnceMigrationCutoff(tag: string): Promise<number> {
 const BOOT_MIGRATIONS: BootMigration[] = [
   {
     tag: 'fixNegativeFiber',
-    // Both are `fiber < 0` filters on plaintext columns, so they cost nothing once clean.
     run: () =>
       Promise.all([
         NutritionGoalService.fixNegativeFiber().catch((err) =>
@@ -94,10 +93,6 @@ const BOOT_MIGRATIONS: BootMigration[] = [
   },
   {
     tag: 'NutritionService.fixNegativeFiber',
-    // Logged fiber is encrypted, so finding negatives means loading and decrypting every log the
-    // user has — seconds on a multi-year diary, on every boot. Every writer now clamps fiber and
-    // getNutrients() clamps on read, so only rows from before that fix can be negative. A restore
-    // of a backup without the done-flag runs it again.
     runOnce: true,
     run: () => NutritionService.fixNegativeFiber(),
   },
@@ -115,24 +110,14 @@ const BOOT_MIGRATIONS: BootMigration[] = [
   },
   {
     tag: 'AppExerciseCatalogueService.sync',
-    // The exact reconciler owns both catalogue rows and their complete muscle-link sets.
-    // It is resumable at every bounded batch boundary and runs before legacy retirement.
     run: () => AppExerciseCatalogueService.sync(),
   },
   {
     tag: 'LegacyExerciseCatalogueMigration.run',
-    // Retires the pre-free-exercise-db catalogue, cloning anything the user's workouts,
-    // logs or goals still point at. Idempotent by data — deliberately not `runOnce`,
-    // because restoring a backup rewrites AsyncStorage and could suppress the flag on a
-    // database that still needs the work. Not `webOnly`: web carries retired rows too.
     run: () => LegacyExerciseCatalogueMigration.run(),
   },
   {
     tag: 'ExerciseService.backfillSearchText',
-    // `exercises.search_text` is derived in JS (it needs the same normalization the queries use,
-    // and LokiJS cannot run SQL), so the v27 migration adds the column empty. Catalogue rows are
-    // filled by the sync above; this fills user exercises and the clones the legacy migration
-    // just made. Idempotent by data: it only selects rows still missing the column.
     run: () => ExerciseService.backfillSearchText(),
   },
   {
@@ -145,27 +130,18 @@ const BOOT_MIGRATIONS: BootMigration[] = [
   },
   {
     tag: 'CycleDataEncryptionMigration.run',
-    // Converts the plaintext pre-v36 cycle data into encrypted records. Idempotent by data (a
-    // cycle without `config`, a leftover flow/symptom metric) rather than `runOnce`, so a restored
-    // backup that still carries old rows is converted on the next boot as well.
     run: () => CycleDataEncryptionMigration.run(),
   },
   {
     tag: 'NutritionHealthOwnershipMigration.run',
-    // Converts the legacy takeover JSON setting into ownership rows. Idempotent by data (a
-    // converted setting reads `{}`), so a restored backup that still carries it is converted too.
     run: () => NutritionHealthOwnershipMigration.run(),
   },
   {
     tag: 'CycleRecordPurge.purgeDeleted',
-    // Removed cycle records are destroyed once their in-session undo window is over.
     run: () => CycleRecordPurge.purgeDeleted(),
   },
   {
     tag: 'LegacyWorkoutTemplateIdRepair.run',
-    // Logs converted from Musclog 1.x before the id mapping was fixed hold the old numeric workout
-    // id as `template_id`. Run once: the converter now writes the right id, and a restore that
-    // brings old rows back also restores the AsyncStorage flag from before this ran.
     runOnce: true,
     run: () => LegacyWorkoutTemplateIdRepair.run(),
   },
@@ -187,15 +163,11 @@ const BOOT_MIGRATIONS: BootMigration[] = [
   },
   {
     tag: 'TimezoneMigrationService.backfillConsumedTimeFromCreatedAt',
-    // Use the first-run cutoff so future edits are never re-derived from created_at.
     runOnce: true,
     run: (cutoffMs) => TimezoneMigrationService.backfillConsumedTimeFromCreatedAt(cutoffMs),
   },
   {
     tag: 'SettingsService.migrateApiKeysToEncrypted',
-    // Plaintext API keys only ever exist pre-encryption; new keys are always written encrypted,
-    // so there is nothing to re-migrate after the first successful run. Gating it avoids a
-    // redundant SecureStore decrypt on every boot (see the SecureStore queue note in AGENTS.md).
     runOnce: true,
     run: () => SettingsService.migrateApiKeysToEncrypted(),
   },
@@ -257,8 +229,6 @@ async function waitForExistingDbReady(cancelled: Cancelled): Promise<void> {
           );
         }
 
-        // A non reset-race error won't clear by waiting, so stop probing and let
-        // boot proceed to markDbReady rather than blocking the app indefinitely.
         captureBootException(err, 'AppBoot.dbReadyProbe', {
           attempt,
           elapsedMs: elapsed(),
@@ -361,11 +331,6 @@ export async function runDatabaseBootSequence(cancelled: Cancelled): Promise<voi
     const onboardingDone = await isOnboardingCompleted();
 
     if (onboardingDone) {
-      // The DB-ready step hides the pre-migration backup and the WatermelonDB
-      // schema migration, which on an upgrade can take far longer than every
-      // quick data-repair migration combined. Weight it to ~half the bar so the
-      // trickle has room to move while it runs, instead of the bar snapping from
-      // 0% straight to one step's worth once it finally lands.
       const dbReadyStepWeight = Math.max(1, migrations.length);
       startBootProgress([dbReadyStepWeight, ...migrations.map(() => 1)]);
       await waitForExistingDbReady(cancelled);
@@ -384,17 +349,6 @@ export async function runDatabaseBootSequence(cancelled: Cancelled): Promise<voi
       startBootProgress(migrations.map(() => 1));
     }
 
-    // Run boot migrations sequentially in declared order. Several repairs touch
-    // overlapping tables/rows (e.g. fixNegativeFiber vs the timezone repairs on
-    // nutrition_logs/nutrition_goals, and the exercise backfills on the exercises
-    // table), and `backfillConsumedTimeFromCreatedAt` reads the timezone that
-    // `repairNullTimezoneNutritionLogs` writes. Running them concurrently let
-    // separately-loaded model instances clobber each other's column updates
-    // (last-write-wins on stale reads). The array order already encodes these
-    // dependencies, so sequencing is sufficient. `runBootMigration` swallows its
-    // own errors, so one failure does not stop the rest of the chain.
-    // Tracked so a restore or clear-data reset waits for the chain instead of
-    // resetting the database under a migration that is still querying it.
     await trackBootMigrations(runBootMigrations(migrations, cancelled));
 
     if (!cancelled()) {

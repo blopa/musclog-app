@@ -34,7 +34,6 @@ function renderPose(props: Parameters<typeof LoggyPose>[0]) {
   return renderHook(() => LoggyPose(props)).result.current;
 }
 
-/** The first thing the empty state draws above its title: Loggy or its icon. */
 function emptyStateArt() {
   const { result } = renderHook(() =>
     EmptyStateCard({

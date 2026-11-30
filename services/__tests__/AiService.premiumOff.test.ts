@@ -2,8 +2,6 @@ import { SETTINGS } from '@/constants/settingDefinitions';
 
 import AiService from '../AiService';
 
-// With Premium off (flag off, or the setting off) the resolution of every existing provider is the
-// one it was before hosted AI existed.
 const store: Record<string, unknown> = {};
 const named: Record<string, unknown> = {};
 
@@ -66,7 +64,6 @@ jest.mock('@/services/premium/premiumService', () => ({
 
 type Case = { name: string; settings: Record<string, unknown>; expected: string };
 
-// Each case turns one provider on; every other provider is off, so the expectation is unambiguous.
 const cases: Case[] = [
   { name: 'gateway', settings: { getUseMusclogFreeTier: true }, expected: 'gateway' },
   { name: 'on-device', settings: { getUseOnDeviceAi: true }, expected: 'on-device' },

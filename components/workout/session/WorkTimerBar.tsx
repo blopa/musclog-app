@@ -7,12 +7,6 @@ import { useTheme } from '@/hooks/useTheme';
 
 import { useClockFormat } from './RestTimerBar';
 
-/**
- * The work timer, pinned above the rest timer: it counts a timed set (a plank, a hold, an
- * interval) down, where the rest timer counts the recovery after it. Ready, it sets the length;
- * running, it shows the countdown and one way to stop. It does not log the set — the lifter still
- * records what they did — and when it runs out it hands over to the rest timer.
- */
 export function WorkTimerBar({
   mode,
   seconds,
@@ -23,9 +17,7 @@ export function WorkTimerBar({
   onClose,
 }: {
   mode: 'ready' | 'running';
-  /** The configured length. */
   seconds: number;
-  /** What is left while running; equals `seconds` while ready. */
   remaining: number;
   onAdjust: (direction: 1 | -1) => void;
   onStart: () => void;

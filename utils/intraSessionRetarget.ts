@@ -18,23 +18,11 @@ export type RetargetableSet = WorkoutSetCompletionState &
   };
 
 export type RetargetPlan<S extends RetargetableSet> = {
-  /** The performed working set the targets are re-derived from. */
   previous: S;
   previousIsTopSet: boolean;
   targets: S[];
 };
 
-/**
- * Which unfinished sets of one exercise block are re-targeted after `set` was resolved, and from
- * which set. This is the ONLY place that decides it: the session service persists the result, and
- * the screens read the persisted values rather than recomputing them.
- *
- * - `manual` autonomy means the app changes no number on its own, so nothing is re-targeted — unless
- *   the exercise carries an explicit progression rule (top-set/back-off), which the user chose.
- * - A set the user typed over (`override`) is never re-targeted.
- * - A skipped set re-targets the next planned set from the last performed working set before it.
- * - `siblings` are the block's live, non-warm-up sets in `set_order`, `set` included.
- */
 export function selectRetargets<S extends RetargetableSet>({
   set,
   status,
@@ -52,7 +40,6 @@ export function selectRetargets<S extends RetargetableSet>({
     return null;
   }
 
-  // `set` may already carry its new status or not yet; the explicit `status` is authoritative.
   const resolvedAs = (row: S) => (row.id === set.id ? status : row.completionStatus);
   const performedBefore = siblings.filter(
     (row) => row.setOrder < set.setOrder && isPerformedWorkoutSet(row)
@@ -68,7 +55,6 @@ export function selectRetargets<S extends RetargetableSet>({
   const unfinished = siblings.filter(
     (row) => row.id !== set.id && row.setOrder > set.setOrder && isPlannedWorkoutSet(row)
   );
-  // Only the next set follows a straight block; a set the user typed over is left exactly as typed.
   const targets = (previousIsTopSet ? unfinished : unfinished.slice(0, 1)).filter(
     (row) => !parseSetPrescription(row.prescriptionJson)?.override
   );

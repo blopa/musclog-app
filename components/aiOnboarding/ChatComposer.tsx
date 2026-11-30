@@ -11,18 +11,12 @@ type ChatComposerProps = {
   value: string;
   onChangeText: (text: string) => void;
   onSend: () => void;
-  /** Stops the turn in flight and puts its text back in the box. */
   onCancel: () => void;
   sending: boolean;
 };
 
-/** Longest message the composer accepts; the same cap the request applies. */
 const MAX_MESSAGE_CHARS = 2000;
 
-/**
- * The message box, stuck above the keyboard. It sits outside the transcript's scroll view, so the
- * keyboard-controller sticky view (not React Native's KeyboardAvoidingView) keeps it visible.
- */
 export function ChatComposer({
   value,
   onChangeText,

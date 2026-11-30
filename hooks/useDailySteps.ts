@@ -24,8 +24,6 @@ export function useDailySteps(date: Date): null | number {
 
   useEffect(() => {
     let active = true;
-    // Guards against out-of-order decryption: `getDecrypted` is async, so a slow
-    // earlier emission could otherwise resolve after a newer one and win.
     let latestEmission = 0;
 
     const { start, nextStart } = localDayHalfOpenRange(date);
@@ -53,8 +51,6 @@ export function useDailySteps(date: Date): null | number {
           return;
         }
 
-        // The sync keeps a single row per day; if an older duplicate survives, the
-        // most recently written one is the current total.
         const newest = records.reduce((a, b) => (b.updatedAt > a.updatedAt ? b : a));
 
         newest

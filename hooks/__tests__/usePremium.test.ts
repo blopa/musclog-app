@@ -29,8 +29,6 @@ const mockActions = {
   resetPremiumOnThisDevice: jest.fn(async () => undefined),
   disableHostedIfRemoved: jest.fn(async () => false),
 };
-// The real subscribe/restore/record actions run (they turn hosted AI on after consent); only the
-// overview loader, the reset and the Worker calls underneath them are replaced.
 jest.mock('@/services/premium/premiumActions', () => ({
   ...jest.requireActual('@/services/premium/premiumActions'),
   loadPremiumOverview: (...args: unknown[]) => mockActions.loadPremiumOverview(...args),
@@ -289,14 +287,12 @@ describe('usePremium busy tracking and closing mid-action', () => {
     act(() => {
       pending = first.result.current.subscribe();
     });
-    first.unmount(); // the modal is closed while the purchase is in flight
+    first.unmount();
 
-    // Reopened: the same action is still shown as running.
     const second = renderHook(() => usePremium());
     expect(second.result.current.busy).toBe(true);
     expect(getPremiumActivity()?.kind).toBe('subscribe');
 
-    // A second tap cannot start a second purchase.
     let again = true;
     await act(async () => {
       again = await second.result.current.subscribe();
@@ -323,7 +319,6 @@ describe('usePremium busy tracking and closing mid-action', () => {
     });
     expect(result.current.view.notice).toBe('purchase_cancelled');
 
-    // Rendering again does not consume it: it stays until the screen dismisses it.
     const { result: again } = renderHook(() => usePremium());
     expect(again.current.view.notice).toBe('purchase_cancelled');
     expect(getPremiumActionFailure()).toBe('purchase_cancelled');
@@ -405,6 +400,6 @@ describe('usePremium busy tracking and closing mid-action', () => {
       await result.current.setUseHostedAi(true);
     });
     expect(result.current.busy).toBe(false);
-    expect(mockActions.loadPremiumOverview).toHaveBeenCalledTimes(2); // mount + reset, not the switch
+    expect(mockActions.loadPremiumOverview).toHaveBeenCalledTimes(2);
   });
 });

@@ -31,12 +31,6 @@ import { wrapUserContent } from './promptSanitizer';
 
 const OPERATION = 'estimateNutritionFromPhoto';
 
-/**
- * Reads a meal photo with the downloaded on-device model: it names what it sees and guesses grams
- * (grammar-constrained, never asked for calories), the names are matched to foods this phone has,
- * and anything unmatched is estimated by name through the same follow-up the cloud path uses.
- * Returns null when nothing recognisable is in the photo; the review screen takes it from there.
- */
 export async function estimateMealFromPhotoOnDevice(
   config: CoachAIConfig,
   rawImages: readonly MealImage[],
@@ -59,9 +53,6 @@ export async function estimateMealFromPhotoOnDevice(
     ? `What foods are in this photo?\nMeal notes: ${details}`
     : 'What foods are in this photo?';
 
-  // One reading of one photo, through the same funnel every structured request uses (debug dump,
-  // retry and timeout, parsing) and then held to the schema. A warmer `temperature` lets a retry
-  // differ from the first reading.
   const readPhoto = async (
     image: MealImage,
     temperature?: number
@@ -90,14 +81,9 @@ export async function estimateMealFromPhotoOnDevice(
   ): Promise<IdentifiedFood[]> => {
     let parsed = await readPhoto(image, firstTemperature);
     if (parsed.kind !== 'ok') {
-      // Syntax is the grammar's job and the schema check is ours; a reply that fails both gets one
-      // warmer second try (temperature 0 would repeat itself) before the person is told it failed.
       const first = parsed;
       parsed = await readPhoto(image, LOCAL_PHOTO_RETRY_TEMPERATURE);
 
-      // Last resort before giving up: one text-only call that is asked to correct the broken reply
-      // (no photo, so the projector stays unloaded), read by the same parser and schema check. It
-      // only ever runs after both photo attempts failed, so a good run never pays for it.
       const broken = [parsed, first]
         .map((attempt) => (attempt.kind === 'malformed' ? attempt.raw : ''))
         .find((text) => text.trim() !== '');
@@ -115,7 +101,6 @@ export async function estimateMealFromPhotoOnDevice(
     }
 
     if (parsed.kind !== 'ok') {
-      // A reply no attempt could read is not the same as a photo with no food in it.
       reportAiEvent('ai-structured-reply-unusable', {
         provider: 'on-device',
         operation: OPERATION,
@@ -128,8 +113,6 @@ export async function estimateMealFromPhotoOnDevice(
     return parseIdentifiedFoods(parsed.value);
   };
 
-  // From High up the photo is read more than once, one reading after another (the phone has one
-  // engine), and a food stays only when at least half the readings name it.
   const readings = extractionSamples(await thinkingLevelFor(config));
   const identifyPhoto = async (image: MealImage): Promise<IdentifiedFood[]> =>
     voteIdentifiedFoods(
@@ -148,9 +131,6 @@ export async function estimateMealFromPhotoOnDevice(
       )
     );
 
-  // Each photo is read on its own, one after another (the phone has one engine), and the lists are
-  // merged in code: a food in several photos is one food, at its largest estimated portion. A photo
-  // that fails is left out; only when none was readable does the estimate fail (a cancel stops all).
   const perPhoto: IdentifiedFood[][] = [];
   const failures: unknown[] = [];
   for (const [index, image] of images.entries()) {
@@ -173,8 +153,6 @@ export async function estimateMealFromPhotoOnDevice(
     }
   }
 
-  // Failures that were swallowed are reported here; when every photo failed the first one is
-  // rethrown and the caller reports it, so none is reported twice.
   if (perPhoto.length === 0 && failures.length > 0) {
     throw failures[0];
   }
@@ -188,8 +166,6 @@ export async function estimateMealFromPhotoOnDevice(
     return null;
   }
 
-  // The same steps every meal estimate takes: foods the phone has are matched by name (the person's
-  // own wording is kept), the rest is estimated by name, then the numbers are checked.
   const mealName = photoMealName(foods.map((food) => food.name)) ?? '';
   const checked = await completeAndCheckMealIngredients(
     config,

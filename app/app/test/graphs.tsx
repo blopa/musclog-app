@@ -35,7 +35,6 @@ import { getXAxisLabels } from '@/utils/chartUtils';
 
 const HEATMAP_WEEK_OPTIONS = [12, 26, 53];
 
-// Sample data for ActivityHeatmap: a year of workouts, busier on weekdays, with the odd rest week.
 function generateHeatmapDays(): ActivityHeatmapDay[] {
   const today = new Date();
   const result: ActivityHeatmapDay[] = [];
@@ -62,7 +61,6 @@ function generateHeatmapDays(): ActivityHeatmapDay[] {
 export default function GraphsTestScreen() {
   const theme = useTheme();
   const { formatRoundedDecimal } = useFormatAppNumber();
-  // Sample data for LineChart
   const [lineChartData, setLineChartData] = useState<LineChartDataPoint[]>([
     { x: 0, y: 20 },
     { x: 50, y: 35 },
@@ -75,7 +73,6 @@ export default function GraphsTestScreen() {
     { x: 400, y: 58 },
   ]);
 
-  // Sample data for BarChart
   const [barChartData, setBarChartData] = useState<BarChartDataPoint[]>([
     { x: 1, y: 45 },
     { x: 2, y: 62 },
@@ -85,7 +82,6 @@ export default function GraphsTestScreen() {
     { x: 6, y: 83 },
   ]);
 
-  // Sample data for StackedBarChart (e.g. spending by category per day)
   const [stackedBarData, setStackedBarData] = useState<StackedBarChartDatum[]>([
     { x: 0, segments: [6, 4, 3, 6] },
     { x: 1, segments: [5, 5, 2, 7] },
@@ -96,7 +92,6 @@ export default function GraphsTestScreen() {
     { x: 6, segments: [7, 5, 4, 6] },
   ]);
 
-  // Sample data for AreaChart (Metabolic Flow: fat, carb & protein burn over time)
   const areaChartSeries: AreaChartSeriesConfig[] = [
     { key: 'protein', label: 'Protein', color: theme.colors.status.purple, value: '23%' },
     { key: 'fats', label: 'Fats', color: theme.colors.status.brandPale, value: '35%' },
@@ -110,7 +105,6 @@ export default function GraphsTestScreen() {
     { x: 4, protein: 22, fats: 55, carbs: 75 },
   ]);
 
-  // Sample data for MultipleLinesChart (Activity Comparison: Active vs Resting Energy)
   const multipleLinesSeries: MultipleLinesChartSeriesConfig[] = [
     {
       key: 'active',
@@ -136,7 +130,6 @@ export default function GraphsTestScreen() {
     { x: 6, active: 40, resting: 48 },
   ]);
 
-  // Sample data for BarLineChart (steps + heart rate)
   const [barLineChartData, setBarLineChartData] = useState<BarLineChartDatum[]>([
     { x: 0, steps: 6000, heartRate: 75 },
     { x: 1, steps: 8000, heartRate: 80 },
@@ -147,7 +140,6 @@ export default function GraphsTestScreen() {
     { x: 6, steps: 6500, heartRate: 70 },
   ]);
 
-  // Sample data for StackedBarLineChart (stacked bars + line, e.g. spending by category + heart rate)
   const [stackedBarLineChartData, setStackedBarLineChartData] = useState<
     StackedBarLineChartDatum[]
   >([
@@ -160,20 +152,16 @@ export default function GraphsTestScreen() {
     { x: 6, segments: [4, 4, 4, 5], lineValue: 70 },
   ]);
 
-  // Sample data for SpiderChart (Performance Profile values)
   const [spiderChartValues, setSpiderChartValues] = useState<number[]>([85, 72, 90, 45, 78]);
 
-  // Sample data for TrainingConsistencyChart (12 weeks × 7 days, values 0–5)
-  const [consistencyData, setConsistencyData] = useState<number[]>(
-    () => Array.from({ length: 12 * 7 }, () => Math.floor(Math.random() * 6)) // 0–5
+  const [consistencyData, setConsistencyData] = useState<number[]>(() =>
+    Array.from({ length: 12 * 7 }, () => Math.floor(Math.random() * 6))
   );
 
-  // Sample data for ActivityHeatmap
   const [heatmapDays, setHeatmapDays] = useState<ActivityHeatmapDay[]>(generateHeatmapDays);
   const [heatmapWeeks, setHeatmapWeeks] = useState(26);
   const [heatmapMondayFirst, setHeatmapMondayFirst] = useState(false);
 
-  // Sample data for MacrosPizzaChart
   const [macrosData, setMacrosData] = useState({
     protein: 120,
     carbs: 180,
@@ -181,12 +169,10 @@ export default function GraphsTestScreen() {
     fiber: 25,
   });
 
-  // State for different chart configurations
   const [showGridLines, setShowGridLines] = useState(true);
   const [interactive, setInteractive] = useState(true);
   const [showLastPoint, setShowLastPoint] = useState(true);
 
-  // Generate random data for line chart
   const generateRandomLineData = () => {
     const newData: LineChartDataPoint[] = [];
     for (let i = 0; i <= 8; i++) {
@@ -199,7 +185,6 @@ export default function GraphsTestScreen() {
     setLineChartData(newData);
   };
 
-  // Generate random bar chart data
   const generateRandomBarData = () => {
     const newData: BarChartDataPoint[] = [];
     for (let i = 1; i <= 6; i++) {
@@ -212,7 +197,6 @@ export default function GraphsTestScreen() {
     setBarChartData(newData);
   };
 
-  // Generate random StackedBarChart data
   const generateRandomStackedBarData = () => {
     setStackedBarData(
       Array.from({ length: 7 }, (_, i) => ({
@@ -227,7 +211,6 @@ export default function GraphsTestScreen() {
     );
   };
 
-  // Generate random BarLineChart data
   const generateRandomBarLineData = () => {
     setBarLineChartData(
       Array.from({ length: 7 }, (_, i) => ({
@@ -238,7 +221,6 @@ export default function GraphsTestScreen() {
     );
   };
 
-  // Generate random StackedBarLineChart data
   const generateRandomStackedBarLineData = () => {
     setStackedBarLineChartData(
       Array.from({ length: 7 }, (_, i) => ({
@@ -254,7 +236,6 @@ export default function GraphsTestScreen() {
     );
   };
 
-  // Generate random macros data
   const generateRandomMacros = () => {
     setMacrosData({
       protein: Math.floor(Math.random() * 150) + 50,
@@ -275,7 +256,6 @@ export default function GraphsTestScreen() {
     );
   };
 
-  // Generate random MultipleLinesChart data
   const generateRandomMultipleLinesData = () => {
     setMultipleLinesData(
       Array.from({ length: 7 }, (_, i) => ({
@@ -286,17 +266,14 @@ export default function GraphsTestScreen() {
     );
   };
 
-  // Generate random SpiderChart values
   const generateRandomSpiderData = () => {
     setSpiderChartValues(Array.from({ length: 5 }, () => Math.floor(Math.random() * 50) + 40));
   };
 
-  // Generate random TrainingConsistencyChart data
   const generateRandomConsistencyData = () => {
     setConsistencyData(Array.from({ length: 12 * 7 }, () => Math.floor(Math.random() * 6)));
   };
 
-  // Randomize all charts
   const randomizeAllCharts = () => {
     generateRandomLineData();
     generateRandomBarData();
@@ -314,7 +291,6 @@ export default function GraphsTestScreen() {
     <SafeAreaView className="flex-1 bg-bg-primary" edges={['top']}>
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
         <View className="px-6 py-6">
-          {/* Header */}
           <View className="mb-8">
             <Text className="mb-2 text-3xl font-bold text-text-primary">Graphs Test</Text>
             <Text className="mb-4 text-base text-text-secondary">
@@ -328,7 +304,6 @@ export default function GraphsTestScreen() {
             />
           </View>
 
-          {/* Bar + Line Chart Section */}
           <View className="mb-8">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Bar + Line Chart</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -368,7 +343,6 @@ export default function GraphsTestScreen() {
             </View>
           </View>
 
-          {/* Stacked Bar + Line Chart Section */}
           <View className="mb-8">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Stacked Bar + Line Chart
@@ -414,7 +388,6 @@ export default function GraphsTestScreen() {
             </View>
           </View>
 
-          {/* Health Overview - Dashboard charts */}
           <View className="mb-10">
             <Text className="mb-2 text-3xl font-bold text-text-primary">Health Overview</Text>
             <Text className="mb-6 text-base text-text-secondary">
@@ -492,14 +465,12 @@ export default function GraphsTestScreen() {
             </View>
           </View>
 
-          {/* Line Chart Section */}
           <View className="mb-8">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Line Chart</Text>
             <Text className="mb-4 text-sm text-text-secondary">
               Interactive line chart with touch support and tooltips.
             </Text>
 
-            {/* Line Chart Controls */}
             <View className="mb-4 flex-row gap-2">
               <Button
                 label="Random Data"
@@ -534,7 +505,6 @@ export default function GraphsTestScreen() {
               />
             </View>
 
-            {/* Line Chart */}
             <View className="mb-4 rounded-control border border-border-default bg-bg-card p-4">
               <LineChart
                 data={lineChartData}
@@ -558,7 +528,6 @@ export default function GraphsTestScreen() {
             </View>
           </View>
 
-          {/* Bar Chart Section */}
           <View className="mb-8">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Bar Chart</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -597,7 +566,6 @@ export default function GraphsTestScreen() {
             </View>
           </View>
 
-          {/* Stacked Bar Chart Section */}
           <View className="mb-8">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Stacked Bar Chart</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -639,7 +607,6 @@ export default function GraphsTestScreen() {
             </View>
           </View>
 
-          {/* Area Chart Section (Metabolic Flow style) */}
           <View className="mb-8">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Area Chart</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -679,7 +646,6 @@ export default function GraphsTestScreen() {
             </View>
           </View>
 
-          {/* Multiple Lines Chart Section (Activity Comparison) */}
           <View className="mb-8">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Multiple Lines Chart
@@ -715,7 +681,6 @@ export default function GraphsTestScreen() {
             </View>
           </View>
 
-          {/* Training Consistency Chart Section */}
           <View className="mb-8">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Training Consistency Chart
@@ -755,7 +720,6 @@ export default function GraphsTestScreen() {
             </View>
           </View>
 
-          {/* Activity Heatmap Section */}
           <View className="mb-8">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Activity Heatmap</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -835,7 +799,6 @@ export default function GraphsTestScreen() {
             </View>
           </View>
 
-          {/* Spider Chart Section (Performance Profile) */}
           <View className="mb-8">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Spider Chart</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -857,14 +820,12 @@ export default function GraphsTestScreen() {
             </View>
           </View>
 
-          {/* Macros Pizza Chart Section */}
           <View className="mb-8">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Macros Pizza Chart</Text>
             <Text className="mb-4 text-sm text-text-secondary">
               Pie chart showing macronutrient distribution.
             </Text>
 
-            {/* Pizza Chart Controls */}
             <View className="mb-4 flex-row gap-2">
               <Button
                 label="Random Macros"
@@ -875,7 +836,6 @@ export default function GraphsTestScreen() {
               />
             </View>
 
-            {/* Pizza Chart */}
             <View className="mb-4 items-center rounded-control border border-border-default bg-bg-card p-4">
               <MacrosPizzaChart
                 protein={macrosData.protein}
@@ -887,7 +847,6 @@ export default function GraphsTestScreen() {
               />
             </View>
 
-            {/* Macros Values Display */}
             <View className="rounded-control border border-border-default bg-bg-card p-4">
               <Text className="mb-2 text-sm font-semibold text-text-primary">Current Values:</Text>
               <View className="space-y-1">
@@ -899,7 +858,6 @@ export default function GraphsTestScreen() {
             </View>
           </View>
 
-          {/* Multiple Charts Section */}
           <View className="mb-8">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Multiple Charts</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -907,7 +865,6 @@ export default function GraphsTestScreen() {
             </Text>
 
             <View className="space-y-4">
-              {/* Small Line Chart */}
               <View className="rounded-control border border-border-default bg-bg-card p-4">
                 <Text className="mb-2 text-sm font-semibold text-text-primary">
                   Weight Progress
@@ -930,7 +887,6 @@ export default function GraphsTestScreen() {
                 />
               </View>
 
-              {/* Small Pizza Chart */}
               <View className="rounded-control border border-border-default bg-bg-card p-4">
                 <Text className="mb-2 text-sm font-semibold text-text-primary">Todays Macros</Text>
                 <View className="items-center">
@@ -946,7 +902,6 @@ export default function GraphsTestScreen() {
             </View>
           </View>
 
-          {/* Chart Variants Section */}
           <View className="mb-8">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Chart Variants</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -954,7 +909,6 @@ export default function GraphsTestScreen() {
             </Text>
 
             <View className="space-y-4">
-              {/* Line Chart with different interpolation */}
               <View className="rounded-control border border-border-default bg-bg-card p-4">
                 <Text className="mb-2 text-sm font-semibold text-text-primary">Step Chart</Text>
                 <LineChart
@@ -972,7 +926,6 @@ export default function GraphsTestScreen() {
                 />
               </View>
 
-              {/* Pizza Chart without fiber */}
               <View className="rounded-control border border-border-default bg-bg-card p-4">
                 <Text className="mb-2 text-sm font-semibold text-text-primary">
                   Basic Macros (No Fiber)

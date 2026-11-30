@@ -21,16 +21,10 @@ export const DEFAULT_CYCLE_CONFIG: CycleConfig = {
   fallbackPeriodDuration: 5,
 };
 
-/** What each encrypted `payload` column holds. The services write exactly these shapes. */
 export type PeriodPayload = Omit<CyclePeriodDto, 'id' | 'cycleId'>;
 export type DayLogPayload = Omit<CycleDayLogDto, 'id'>;
 export type ContextPayload = Omit<CycleContextDto, 'id' | 'cycleId'>;
 
-/**
- * Decrypted JSON is checked before it becomes a DTO: a damaged or hand-edited row is skipped like
- * an undecryptable one instead of reaching the model with `NaN` dates. Unknown keys are ignored,
- * but vocabulary must be supported before a DTO reaches consumers with exhaustive lookup tables.
- */
 const periodPayloadSchema = z.object({
   startDate: z.number().finite(),
   endDate: z.number().finite().nullable().optional(),
@@ -72,9 +66,6 @@ const contextPayloadSchema = z.object({
   note: z.string().optional(),
 });
 
-// Decrypting a year of daily logs on every database emission would dominate the screen, and a
-// cache also compares the ciphertext: two edits can share a millisecond timestamp. Each id
-// keeps only its latest decrypted version.
 const dtoCache = new Map<string, { payload: string; updatedAt: number; dto: Promise<unknown> }>();
 
 function decryptCached<S extends z.ZodTypeAny, D>(
@@ -88,8 +79,6 @@ function decryptCached<S extends z.ZodTypeAny, D>(
     return cached.dto as Promise<D | null>;
   }
 
-  // Register the in-flight read before awaiting. Older decryptions can then finish without
-  // overwriting a newer version or repopulating a cache cleared during deletion.
   const dto = decryptCyclePayload<object>(payload).then((decrypted) => {
     const parsed = schema.safeParse(decrypted);
     return parsed.success ? build(parsed.data) : null;
@@ -181,7 +170,6 @@ export async function readCycleConfig(cycle: MenstrualCycle | null): Promise<Cyc
 const live = Q.where('deleted_at', Q.eq(null));
 
 export class CycleRepository {
-  /** Every cycle row, newest first. The active one is the one with `is_active`. */
   static cycles(): Query<MenstrualCycle> {
     return database
       .get<MenstrualCycle>('menstrual_cycles')

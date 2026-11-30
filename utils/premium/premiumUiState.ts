@@ -1,5 +1,3 @@
-// Pure view model for the Premium screens (plan 11 item 7). Relative imports only, no React Native:
-// the screens render exactly what this returns, and the tests pin every branch.
 import type { HostedSignal } from './hostedSignal';
 import type {
   HostedConfig,
@@ -8,7 +6,6 @@ import type {
   UsageSnapshot,
 } from './premiumState';
 
-/** The "close to the limit" note starts here (percent of this period's allowance used). */
 export const PREMIUM_WARNING_PCT = 80;
 
 export type PremiumNotice =
@@ -42,7 +39,6 @@ export type PremiumViewModel = {
 };
 
 export type PremiumViewInput = {
-  /** null = the status has not been read yet. */
   status: PremiumStatus | null;
   config: HostedConfig | null;
   configFailure: PremiumActionFailure | null;
@@ -82,7 +78,6 @@ function phaseOf(status: PremiumStatus | null): PremiumPhase {
   }
 }
 
-/** The Worker's signal can move a known phase: a removed device, or a period that ran out. */
 function applySignal(phase: PremiumPhase, signal: HostedSignal | null): PremiumPhase {
   if (phase === 'loading') {
     return phase;
@@ -99,7 +94,6 @@ function applySignal(phase: PremiumPhase, signal: HostedSignal | null): PremiumP
   return phase;
 }
 
-/** The first notice that applies, in the order the screens show them. */
 function noticeOf(input: PremiumViewInput, phase: PremiumPhase): PremiumNotice | null {
   const { lastActionFailure: failure, config, configFailure, signal, usage } = input;
 
@@ -169,14 +163,11 @@ export function buildPremiumViewModel(input: PremiumViewInput): PremiumViewModel
   return {
     phase,
     notice: phase === 'loading' ? null : noticeOf(input, phase),
-    // A revoked subscription (refund, chargeback) is over: the person can subscribe again.
     canSubscribe:
       (phase === 'not_subscribed' || phase === 'revoked') &&
       config !== null &&
       config.enabled !== false &&
       config.acceptingNew === true,
-    // Busy no longer hides these: the buttons stay on screen (disabled, with a spinner and the
-    // stage line) so a purchase in progress is never a blank footer.
     canRestore: phase === 'not_subscribed' || phase === 'removed' || phase === 'revoked',
     showUsage: usage !== null && usable,
     usedPct: usage !== null && usable ? usage.usedPct : null,

@@ -1,10 +1,11 @@
 ---
 name: fix-sentry-issue
 description: >-
-  Pick ONE Sentry issue from sentry-issues/*/*.json, work out whether it is a real bug, already
-  fixed, or a false positive, deal with it, then delete that JSON file. Covers the app (Sentry
-  project "workout") and the Premium Worker ("musclog-premium-worker"). Use when asked to "fix a
-  sentry issue", "work through the sentry issues", or "triage sentry-issues".
+  Pick ONE Sentry issue from sentry-issues/*/*.json, delete that JSON file as soon as it has been
+  read (whatever the outcome), then work out whether it is a real bug, already fixed, or a false
+  positive and deal with it. Covers the app (Sentry project "workout") and the Premium Worker
+  ("musclog-premium-worker"). Use when asked to "fix a sentry issue", "work through the sentry
+  issues", or "triage sentry-issues".
 ---
 
 # Fix one Sentry issue
@@ -35,6 +36,14 @@ Layout: `sentry-issues/<project>/<SHORT-ID>.json`, each file `{"issue": ..., "la
      no request. What identifies an event is the exception type, the stack and the tags `route`,
      `status`, `code`, `severity`, `upstream`. For a signal from `src/logReport.ts` the exception
      type is the log event's `code`.
+
+   **Delete the JSON file as soon as you have read it**, before going further:
+   `rm sentry-issues/<project>/<SHORT-ID>.json`, only that one file. This is unconditional: it
+   happens whatever the verdict turns out to be (a fix, already fixed, a false positive, needs the
+   user, or no verdict at all), so it can never be skipped by a later step or left behind by a run
+   that stops early. The file is only a local copy: the issue stays open on sentry.io and re-running
+   the fetch script brings it back, so nothing is lost. If you need more of its content later, you
+   have it from this read; print it before deleting if the first read left something out.
 3. **Locate the code** that produced the event. Grep for the `context` or `code` tag first, then the
    message text (without the variable parts and the scrub placeholders) and the function names. The
    `workout` project is the app and website (repo root); `musclog-premium-worker` is
@@ -78,14 +87,15 @@ Layout: `sentry-issues/<project>/<SHORT-ID>.json`, each file `{"issue": ..., "la
      `git add .`). Say what you ran and what you could not run (a device, iOS).
    - Do not deploy the Worker, release or publish anything. Do not commit unless the user asks.
      Offer a commit message at the end.
-6. **Delete the JSON file** (`rm sentry-issues/<project>/<SHORT-ID>.json`) once the verdict is
-   reached and, for a fix, the change is made. Delete only that one file. If you could not reach a
-   verdict (cannot locate the code, need data you lack), keep the file and say why.
-7. **Report** in a few lines: issue ID and title, verdict with the evidence (file:line or commit),
+6. **Report** in a few lines: issue ID and title, verdict with the evidence (file:line or commit),
    what changed (if anything), what was verified and what was not, and that the file was deleted.
+   If you could not reach a verdict (cannot locate the code, need data you lack), say so and why;
+   the file is deleted anyway, and the next fetch brings it back.
 
 ## Notes
 
+- The JSON is always deleted right after it is read (step 2), even when nothing is changed. Never
+  keep it "for later" and never delete any other file in `sentry-issues/`.
 - The Sentry issue itself stays unresolved on sentry.io; the fetch script never deletes local files,
   and re-running it will bring back the JSON if the issue is still open there. Mention the verdict so
   the user can resolve it in Sentry.

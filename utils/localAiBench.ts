@@ -1,15 +1,8 @@
-/**
- * The pure half of the on-device AI bench (`app/app/test/local-ai-bench.tsx`): what a scenario
- * file may hold and how a reply is scored against it. No engine, no React Native, so a Jest test
- * checks the scoring offline with a fake reply.
- */
 import { validateAgainstSchema } from '@/utils/aiSchemaValidate';
 
 export type BenchExpect = {
   mealType?: string;
-  /** Lowercase fragments each of which must appear in some returned food name. */
   foodNamesInclude?: string[];
-  /** Relative tolerance on `grams` against `gramsExpected`. */
   gramsWithin?: number;
   gramsExpected?: number;
   nonEmpty?: boolean;
@@ -33,14 +26,11 @@ export type BenchScenarioFile = {
 };
 
 export type BenchScore = {
-  /** The reply is valid JSON that matches the scenario's schema (structured only). */
   schemaValid: boolean | null;
-  /** Every field rule the scenario names holds. */
   fieldsCorrect: boolean | null;
   problems: string[];
 };
 
-/** Problems with a scenario file itself, so a typo never reads as a model failure. */
 export function scenarioFileProblems(file: BenchScenarioFile): string[] {
   const problems: string[] = [];
   const seen = new Set<string>();
@@ -64,7 +54,6 @@ export function scenarioFileProblems(file: BenchScenarioFile): string[] {
 
 type Food = { name?: unknown; grams?: unknown };
 
-/** Scores one reply. `reply` is the parsed JSON (structured) or the text (text, photo). */
 export function scoreScenario(scenario: BenchScenario, reply: unknown): BenchScore {
   const problems: string[] = [];
   const { expect } = scenario;

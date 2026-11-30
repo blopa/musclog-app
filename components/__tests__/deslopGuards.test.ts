@@ -1,12 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'fs';
 import { join, relative } from 'path';
 
-/**
- * Ratchets for the de-slop plan (`doc/redesign/DESLOP_PLAN.md`). Like `themeControls.test.ts`
- * these read source, because the rules are about what the components declare. A ceiling can only
- * go DOWN: lower it in the same change that removes the last offender, never raise it to make a
- * regression pass.
- */
 const root = join(__dirname, '..', '..');
 
 function sourceFiles(dir: string, out: string[] = []): string[] {
@@ -39,7 +33,6 @@ function stripComments(source: string): string {
   return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
 }
 
-/** Every file in the app and components whose code matches `pattern`, with the match count. */
 function occurrences(pattern: RegExp): { file: string; count: number }[] {
   const hits: { file: string; count: number }[] = [];
   for (const file of appFiles) {
@@ -52,7 +45,6 @@ function occurrences(pattern: RegExp): { file: string; count: number }[] {
   return hits;
 }
 
-/** Measured when Phase 1 shipped (was 79 before three Home prompts and one empty state were demoted). */
 const GRADIENT_CTA_CEILING = 73;
 
 const total = (hits: { count: number }[]) => hits.reduce((sum, hit) => sum + hit.count, 0);
@@ -63,10 +55,6 @@ describe('Phase 1: buttons and shape', () => {
   });
 
   it('casts no colored shadow, whichever way it is spelled', () => {
-    // A halo is a shadow tinted with a brand, status or variable color. The token-name check above
-    // missed `shadow-accent-primary/50`, `shadowColor: theme.colors.accent.primary` and
-    // `shadowColor: statusColor`, so this one reads the value: only the neutral shadow tokens used
-    // by chart tooltips and floating buttons may set `shadowColor`.
     expect(
       occurrences(
         /\bshadowColor\s*:[ \t]*(?![ \t]|theme\.colors\.(shadow|text\.onAccent)\b)[^,\n]+/g
@@ -116,11 +104,6 @@ describe('Phase 1: buttons and shape', () => {
   });
 });
 
-/**
- * Phase 2: gradients only where they carry meaning. A file may draw a `LinearGradient` when it is a
- * photo or camera scrim, a fade to the surface behind it, the `hero` card, a slider track, or the
- * one `gradientCta` button. Adding a file here needs a reason.
- */
 const LINEAR_GRADIENT_ALLOWLIST = [
   'components/BottomButtonWrapper.tsx',
   'components/ExerciseTransitionScreen.tsx',
@@ -155,11 +138,8 @@ describe('Phase 2: gradients and the indigo leak', () => {
   });
 });
 
-/** A fixed 40-48px square or circle with a fill: the tinted icon chip. */
 const ICON_CHIP = /\bh-1[0-2] w-1[0-2]\b[^"'`\n]*\brounded-[\w/]+[^"'`\n]*\bbg-/g;
-/** Measured when Phase 3 shipped (was 43 by this pattern); what is left are close buttons, thumbnails and one-off badges. */
 const ICON_CHIP_CEILING = 19;
-/** What is left are `OptionsSelector`, `ToggleInput` and summary-stat chips, outside Phase 3's scope. */
 const ICON_BG_COLOR_CEILING = 87;
 
 describe('Phase 3: rows, menus and settings', () => {
@@ -170,14 +150,12 @@ describe('Phase 3: rows, menus and settings', () => {
   });
 
   it('keeps tinted icon backgrounds from spreading', () => {
-    // Some theme colors are typed `any`, which `never` accepts, so the type alone is not enough.
     expect(total(occurrences(/\biconBgColor\b/g))).toBeLessThanOrEqual(ICON_BG_COLOR_CEILING);
   });
 
   it('does not wrap the menu list in a second padding (BottomPopUp already pads its content)', () => {
     const menu = stripComments(readFileSync(join(root, 'components/BottomPopUpMenu.tsx'), 'utf8'));
     expect(menu).not.toMatch(/className="p-6"/);
-    // A menu list is the sheet: flush, full-bleed rows, never a rounded group inset in the sheet.
     expect(menu).toMatch(/<ListGroup flush>/);
   });
 
@@ -198,13 +176,8 @@ describe('Phase 3: rows, menus and settings', () => {
   });
 });
 
-/**
- * Phase 4: tracked all-caps is reserved for unit and weekday abbreviations. A section label is
- * `SectionLabel` (sentence case, no tracking); a new `uppercase` or wide tracking class fails here.
- */
 const UPPERCASE_CEILING = 0;
 const WIDE_TRACKING_CEILING = 0;
-/** All-caps en-us strings of four letters or more that are not acronyms (TDEE, USDA, ...). */
 const ALL_CAPS_COPY_CEILING = 0;
 const ACRONYMS = new Set([
   'FFMI',
@@ -268,7 +241,6 @@ describe('Phase 4: labels and microtext', () => {
 
 const localeDir = (locale: string) => join(root, 'lang/locales', locale);
 
-/** Every string in a locale (website copy excluded), keyed `file:dotted.path`. */
 function localeStrings(locale: string): [string, string][] {
   const out: [string, string][] = [];
   const walk = (node: unknown, key: string) => {
@@ -321,10 +293,6 @@ describe('Phase 5: Home and the hero surfaces', () => {
     expect(home).toMatch(/cardShowsEaten=\{homeSummaryCard !== 'weekly_streak'\}/);
   });
 
-  // Deliberate exception to the "one accent signal" rule: the waiting Weekly Review is the app's
-  // once-a-week call to action, so it keeps its accent border, tinted fill, solid icon chip and
-  // solid badge. A deslop pass removed them and the owner asked for them back; this stops it
-  // happening again.
   it('keeps the waiting Weekly Review loud: accent border, tinted fill, icon chip and badge', () => {
     const card = stripComments(readFileSync(join(root, 'components/WeeklyReviewCard.tsx'), 'utf8'));
     expect(card).toMatch(/border-accent-primary bg-accent-primary\/10/);
@@ -338,12 +306,6 @@ describe('Phase 5: Home and the hero surfaces', () => {
   });
 });
 
-/**
- * Phase 6: motion and decoration have to carry information. The loops left are progress spinners
- * (rotation, on the native driver) and the animated Loggy's clock (`LoggyPose`, following the
- * `animated_loggy` setting and drawn as the still under reduced motion); TextInput's border colour cannot use the
- * native driver, which is why it is the one JS-driven animation.
- */
 const ANIMATED_LOOP_ALLOWLIST = [
   'app/app/workout/rest-timer.tsx',
   'components/CameraProcessingIndicator.tsx',
@@ -358,7 +320,6 @@ describe('Phase 6: empty states, illustrations and decorative motion', () => {
         (file) =>
           !ANIMATED_LOOP_ALLOWLIST.includes(file) &&
           file !== 'components/theme/SkeletonLoader.tsx' &&
-          // The viewfinder's scan line is the camera's own feedback, out of the plan's scope.
           file !== 'components/SmartCameraFrame.tsx'
       );
     expect(offenders).toEqual([]);
@@ -391,19 +352,13 @@ describe('Phase 6: empty states, illustrations and decorative motion', () => {
   });
 });
 
-/** Placeholders that ARE a dash: an empty pace and the "not logged" mark in the cycle legends. */
 const EM_DASH_ALLOWLIST = [
   'cardio.json:cardio.noPace',
   'cycle.json:cycle.comparison.flowLegend',
   'cycle.json:cycle.comparison.symptomLegend',
   'cycle.json:cycle.comparison.numberLegend',
 ];
-/**
- * The two goal-achieved celebrations and the "Voice commands are here!" headline the owner asked
- * for; everything else reads flat.
- */
 const EXCLAMATION_CEILING = 3;
-/** Sparkles means AI. Every file here draws it on an AI affordance only. */
 const SPARKLES_ALLOWLIST = [
   'app/app/(tabs)/nutrition/food.tsx',
   'app/app/onboarding/musclog-api.tsx',
@@ -419,7 +374,6 @@ const SPARKLES_ALLOWLIST = [
   'components/modals/SmartCameraShell.tsx',
   'components/nutrition/FoodQuickActions.tsx',
 ];
-/** Proper nouns that keep their capitals inside a sentence-case label. */
 const PROPER_NOUNS =
   /\b(Health Connect|Apple( Health| Intelligence)?|Open Food Facts|Foundation Foods|Weekly Review|Musclog Iron|Tokenmaxxing|English|Kinetic \w+|Game Boy|Gemini|Google( AI Studio)?|Claude|Comeback|OpenAI|HealthKit|Musclog|Loggy|Sherlock Holmes|Monday|Smith|Discord|GitHub|NHS|Keiser|Tonal|Strong|Hevy|FitNotes)\b/g;
 const SMALL_WORDS = new Set([
@@ -452,9 +406,6 @@ describe('Phase 7: copy', () => {
   });
 
   it('writes no marketing filler in en-us copy, the website included', () => {
-    // The phrases that read as generated: journeys, crushing workouts, "powerful" engines, "train
-    // smarter". Say what the feature does instead. "Unlock" stays where it is the literal action
-    // (the app lock and the transfer passphrase).
     const filler =
       /\b(journey|crush(?:ing|es|ed)?|powerful|smarter|effortless(?:ly)?|supercharge[sd]?|seamless(?:ly)?|elevate[sd]?|game[- ]chang\w*|revolutioni[sz]\w*|lock in|unleash\w*|digital sovereignty)\b/i;
     const unlockAllowed = new Set(['cycle.json', 'opticalTransfer.json']);
@@ -519,14 +470,8 @@ describe('Phase 7: copy', () => {
   });
 });
 
-/**
- * Phase 8: one header component. Every screen says what it is and, when it was reached from
- * somewhere, how to get back, in the same place and style. A screen that shows the bottom bar
- * names its `destination`, so the header knows when the bar already answers "where am I".
- */
 describe('Phase 8: screen headers and wayfinding', () => {
   const SCREENS: [string, string | null, string | null][] = [
-    // [route file, destination it names (null: hides the bar), lockArea it passes (null: ungated)]
     ['app/app/(tabs)/settings.tsx', null, null],
     ['app/app/(tabs)/progress.tsx', null, '"progress"'],
     ['app/app/(tabs)/profile.tsx', 'profile', null],
@@ -537,12 +482,10 @@ describe('Phase 8: screen headers and wayfinding', () => {
     ['app/app/year-in-review.tsx', null, '{YEAR_IN_REVIEW_LOCK_AREAS}'],
     ['app/app/(tabs)/workout/workouts.tsx', 'workouts', '"workout"'],
     ['app/app/(tabs)/nutrition/food.tsx', 'food', '"nutrition"'],
-    // The AI setup screens hide the bar and gate nothing: they hold no records, only answers.
     ['app/app/onboarding/ai-setup.tsx', null, null],
     ['app/app/onboarding/ai-provider.tsx', null, null],
     ['app/app/onboarding/ai-chat.tsx', null, null],
     ['app/app/onboarding/ai-external.tsx', null, null],
-    // The review's two modes share one shell, which is where the header is.
     ['components/aiOnboarding/ReviewScaffold.tsx', null, null],
   ];
 
@@ -556,7 +499,6 @@ describe('Phase 8: screen headers and wayfinding', () => {
     }
 
     if (lockArea) {
-      // Outside the gate, so the way back works behind the lock, and told which area it holds.
       expect(source).toContain(`lockArea=${lockArea}`);
       expect(source.indexOf('<ScreenHeader')).toBeLessThan(source.indexOf('<AreaLockGate'));
     }
@@ -572,10 +514,6 @@ describe('Phase 8: screen headers and wayfinding', () => {
   });
 });
 
-/**
- * Phase 9: lists whose length is not bounded are virtualized and page on scroll. These screens
- * once rendered `ScrollView` + `.map()` with a "Load more" button.
- */
 describe('virtualized paginated lists', () => {
   const VIRTUALIZED: [string, string][] = [
     ['components/modals/PastWorkoutsHistoryModal.tsx', 'SectionList'],
@@ -588,7 +526,6 @@ describe('virtualized paginated lists', () => {
     const source = readFileSync(join(root, file), 'utf8');
     expect(source).toContain(`<${list}`);
     expect(source).toContain('onEndReached=');
-    // A horizontal ScrollView (a tab bar) holds a handful of items; a vertical one is the list.
     expect(source.match(/<ScrollView\b(?![^>]*\bhorizontal\b)/g)).toBeNull();
     expect(source).not.toMatch(/Button[^>]*onPress=\{loadMore\w*\}/);
   });
@@ -600,13 +537,8 @@ describe('virtualized paginated lists', () => {
   });
 });
 
-/**
- * Phase 10: geometry and type. Radii are named by role (`theme.shape.js`), the weight ladder stops
- * at bold, and no app text is squeezed with negative tracking. Each rule is held at zero.
- */
 describe('Phase 10: geometry and type', () => {
   it('rounds only by role: tag, inner, control, card, sheet or full', () => {
-    // Size-named radii are rem-based, so they rendered at one size on native and another on web.
     expect(
       occurrences(
         /(?<=["'`\s])-?rounded(?:-(?:t|b|l|r|tl|tr|bl|br))?(?:-(?:sm|md|lg|xl|2xl|3xl))?(?=["'`\s])/g
@@ -658,12 +590,6 @@ describe('Phase 10: geometry and type', () => {
   });
 });
 
-/**
- * The public website is outside the app-wide ratchets above (it is plain HTML, not React Native),
- * so it carries its own: the decorative layers the homepage audit removed must not come back.
- * Every count here is zero. Backgrounds, glows and frosted panels are not allowed to return
- * without an entry in the audit notes in `AGENTS.md`.
- */
 describe('Website: no decorative layers', () => {
   function websiteFiles(dir: string, out: string[] = []): string[] {
     for (const name of readdirSync(dir)) {
@@ -711,11 +637,6 @@ describe('Website: no decorative layers', () => {
   });
 
   it('keeps the homepage to sections that each carry their own content', () => {
-    // Three title-plus-description columns in a row (principles, then steps) read as a template,
-    // and the "How it works" steps restated the hero. The capability list is the one `#features`
-    // target the header links to, and the privacy claim is made once, in the hero. The one other
-    // section is the short mascot introduction (`MeetLoggy`): a paragraph beside his picture, not a
-    // row of matching columns, and the only place the homepage draws him.
     const home = stripComments(
       readFileSync(join(root, 'app/(website)/[locale]/index.web.tsx'), 'utf8')
     );

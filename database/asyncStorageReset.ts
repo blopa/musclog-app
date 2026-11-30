@@ -20,21 +20,10 @@ async function removeStaleKeys(keptKeys: Set<string>): Promise<void> {
   }
 }
 
-/** Remove every app key except `preservedKeys` (and the web recovery points). */
 export async function clearAppAsyncStorage(preservedKeys: Iterable<string> = []): Promise<void> {
   await removeStaleKeys(new Set(preservedKeys));
 }
 
-/**
- * Swap AsyncStorage over to a restored snapshot.
- *
- * The pairs are written *before* the stale keys are removed, so a key the snapshot also
- * carries — `onboardingCompleted`, `seeding_complete`, `currentUserSyncId` — is overwritten
- * in place and never momentarily absent. Clearing first left a window in which the app
- * looked un-onboarded and un-seeded, and a failure inside that window made the next boot's
- * `seedProductionData()` wipe the freshly restored database and send the user back to
- * onboarding.
- */
 export async function replaceAppAsyncStorage(
   pairs: [string, string][],
   preservedKeys: Iterable<string> = []

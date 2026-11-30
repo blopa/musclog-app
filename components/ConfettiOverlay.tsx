@@ -6,13 +6,7 @@ import { LoggyCameo } from '@/components/LoggyCameo';
 import type { LoggyPoseName } from '@/components/LoggyPose';
 
 type Props = {
-  /**
-   * Loggy pops in with the confetti, the default because confetti is only for once-ever firsts.
-   * A screen that already stands him up (the workout summary) passes `false`, so one screen shows
-   * him once.
-   */
   withLoggy?: boolean;
-  /** The cameo's pose: the screen that fired the confetti knows what was just done. */
   pose?: LoggyPoseName;
 };
 

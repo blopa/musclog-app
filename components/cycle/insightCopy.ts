@@ -3,7 +3,6 @@ import type { TFunction } from 'i18next';
 import type { Insight } from '@/utils/cycle/cycleInsights';
 import { cycleSymptomLabel } from '@/utils/cycle/preferences';
 
-/** Whole translation keys per insight, never assembled at the call site. */
 export function insightSentenceKey(insight: Insight): string {
   switch (insight.kind) {
     case 'recurring_preperiod_symptom':
@@ -31,10 +30,6 @@ export function insightSentenceKey(insight: Insight): string {
   }
 }
 
-/**
- * The observation as a sentence in the person's language: numbers formatted for their locale and
- * a symptom key turned into its label.
- */
 export function insightSentence(
   t: TFunction,
   insight: Insight,

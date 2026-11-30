@@ -14,24 +14,18 @@ import { IngredientListModal, MealIngredient } from './IngredientListModal';
 export type { MealIngredient };
 
 export type MealNutritionHighlightCardProps = {
-  /** Optional block above the nutrition grid (e.g. meal title + image in LogMealModal). */
   header?: ReactNode;
-  /** Optional muted label above the stat columns. */
   caption?: string;
   calories: number;
   protein: number;
   carbs: number;
   fat: number;
-  /** When greater than zero, shown as a line below the macro grid. */
   fiber?: number;
   intuitiveMode?: boolean;
   showIngredientsInfo?: boolean;
   ingredients?: MealIngredient[];
 };
 
-/**
- * Gradient "meal details" card with the same layout as LogMealModal — calories + P/C/F columns.
- */
 export function MealNutritionHighlightCard({
   header,
   caption,

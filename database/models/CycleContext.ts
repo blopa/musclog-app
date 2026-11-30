@@ -1,10 +1,6 @@
 import { Model } from '@nozbe/watermelondb';
 import { field, writer } from '@nozbe/watermelondb/decorators';
 
-/**
- * Everything personal is in `payload` (encrypted JSON). Read it only through
- * `database/repositories/CycleRepository.ts`, which decrypts it into a typed DTO.
- */
 export default class CycleContext extends Model {
   static table = 'cycle_contexts';
 

@@ -1,12 +1,20 @@
 import type { PurchasesOfferings, PurchasesPackage } from 'react-native-purchases';
 
+import type { SupporterProductId } from '@/constants/supporter';
+
 const UNAVAILABLE = 'RevenueCat is not available on web';
 
 export const STORE_CANCELLED = '1';
+export const STORE_NOT_ALLOWED = '3';
 export const STORE_NETWORK_ERROR = '10';
 export const STORE_ALREADY_PURCHASED = '6';
+export const STORE_PAYMENT_PENDING = '20';
+export const STORE_OFFLINE_ERROR = '35';
 
-/** Web has no store to wait for; the constant exists so the web twin exports everything the native module does. */
+export function isStoreNetworkError(code: string | undefined): boolean {
+  return code === STORE_NETWORK_ERROR || code === STORE_OFFLINE_ERROR;
+}
+
 export const PRICE_LOOKUP_TIMEOUT_MS = 15_000;
 
 export function revenueCatApiKey(): string | null {
@@ -59,4 +67,21 @@ export async function logInTo(_appUserId: string): Promise<never> {
 
 export async function getMonthlyPriceString(_rcId: string): Promise<string | null> {
   return null;
+}
+
+export type SupporterOffer = { productId: SupporterProductId; priceString: string };
+
+export async function getSupporterOffers(): Promise<SupporterOffer[]> {
+  throw new Error(UNAVAILABLE);
+}
+
+export async function buySupporterProduct(
+  _productId: SupporterProductId,
+  _beforeSheet: () => Promise<unknown>
+): Promise<never> {
+  throw new Error(UNAVAILABLE);
+}
+
+export async function getFreshCustomerInfo(): Promise<never> {
+  throw new Error(UNAVAILABLE);
 }

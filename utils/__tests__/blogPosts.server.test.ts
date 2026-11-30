@@ -35,9 +35,6 @@ describe('blogPosts.server', () => {
     );
   });
 
-  // These two run against the posts actually shipped in `app/(website)/posts`. They assert
-  // structure, never prose: pinning a sentence would turn every edit to a published post into a
-  // failing build, which is what the previous "Lorem ipsum" assertions did.
   it('loads every shipped post with valid frontmatter, newest first', async () => {
     const posts = await loadBlogPostSummaries();
 
@@ -57,7 +54,6 @@ describe('blogPosts.server', () => {
   });
 
   it('renders every shipped post body to HTML without exposing Markdown to the client', async () => {
-    // Every post, not the newest one: whichever post is newest may be a guide with no code in it.
     const summaries = await loadBlogPostSummaries();
     const posts = await Promise.all(summaries.map((summary) => loadBlogPost(summary.slug)));
 
@@ -65,13 +61,11 @@ describe('blogPosts.server', () => {
       expect(post.html).toContain('<p>');
       expect(post.html).toContain('<h2>');
       expect(post.html).not.toContain('```');
-      // Fenced code arrives highlighted (or as a diagram), never as a bare <pre>.
       for (const [openTag] of post.html.matchAll(/<pre\b[^>]*>/g)) {
         expect(openTag).toMatch(/class="(hljs|mermaid)"/);
       }
     }
 
-    // At least one shipped post has code, so the highlighter is exercised on real content too.
     const highlighted = posts.filter((post) =>
       /<pre class="hljs"><code class="language-[a-z]+">/.test(post.html)
     );
@@ -327,7 +321,6 @@ const answer: number = 42;
 
       expect(summaries).toEqual([
         { label: 'Expo', postCount: 2, tag: 'expo' },
-        // The first spelling met, newest post first.
         { label: 'open source', postCount: 2, tag: 'open-source' },
         { label: 'Privacy', postCount: 1, tag: 'privacy' },
       ]);

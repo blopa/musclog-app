@@ -14,9 +14,7 @@ import { getWeightUnitI18nKey } from '@/utils/units';
 type PlateCalculatorSheetProps = {
   visible: boolean;
   onClose: () => void;
-  /** The weight to load, in kg like every stored weight. */
   targetKg: number;
-  /** The gym being trained in. Without one, the standard plates for the user's unit system apply. */
   gym: GymSnapshot | null;
   units: Units;
 };
@@ -24,14 +22,8 @@ type PlateCalculatorSheetProps = {
 const MIN_PLATE_HEIGHT = 36;
 const PLATE_HEIGHT_RANGE = 60;
 const PLATE_WIDTH = 14;
-// Below this a "remainder" is rounding noise from storing 45 lb as 20.4117 kg, not a real shortfall.
 const REMAINDER_NOISE_KG = 0.05;
 
-/**
- * Shows what to put on each side of the bar for a target weight. The bar and plates come from the
- * active gym; a user who never set one up gets the standard set, so the calculator works out of the
- * box and says it is using defaults.
- */
 export function PlateCalculatorSheet({
   visible,
   onClose,
@@ -54,7 +46,6 @@ export function PlateCalculatorSheet({
   const load = useMemo(() => platesPerSide(targetKg, loading), [targetKg, loading]);
 
   const unit = t(getWeightUnitI18nKey(units));
-  // Plate maths deals in quarter steps; a 1.25 kg plate must not read as 1.3.
   const show = (kg: number) => formatDisplayPlateWeightKg(locale, units, kg);
   const heaviestPlateKg = Math.max(...loading.plates.map((plate) => plate.weightKg), 1);
   const shortByKg = load.remainderKg;

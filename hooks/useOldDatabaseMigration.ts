@@ -17,13 +17,11 @@ export interface MigrationSummary {
 }
 
 export interface UseOldDatabaseMigrationReturn {
-  // State
   migrationSummary: MigrationSummary | null;
   migrationResult: MigrationResult | null;
   migrating: boolean;
   checkingOldDatabase: boolean;
 
-  // Actions
   checkMigrationData: () => Promise<void>;
   executeMigration: () => Promise<void>;
   resetMigration: () => void;
@@ -98,13 +96,11 @@ export const useOldDatabaseMigration = (): UseOldDatabaseMigrationReturn => {
   }, []);
 
   return {
-    // State
     migrationSummary,
     migrationResult,
     migrating,
     checkingOldDatabase,
 
-    // Actions
     checkMigrationData,
     executeMigration,
     resetMigration,

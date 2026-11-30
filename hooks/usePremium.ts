@@ -1,7 +1,3 @@
-// The one hook the Premium screens use (plan 11 item 7). It only reads: the overview, the activity
-// and the last failure live in module-level stores (`services/premium/premiumStore.ts`,
-// `utils/premium/premiumActivity.ts`) that outlive every screen. When Premium is switched off in this
-// build it does nothing: no service call, no subscription, and the view stays "loading".
 import { createContext, useContext, useEffect, useMemo, useSyncExternalStore } from 'react';
 
 import { useSettings } from '@/hooks/useSettings';
@@ -31,7 +27,6 @@ export type UsePremium = {
   view: PremiumViewModel;
   priceString: string | null;
   busy: boolean;
-  /** What is running (and its stage), from a store that outlives the screen; null when idle. */
   activity: PremiumActivity | null;
   useHostedAi: boolean;
   subscribe(): Promise<boolean>;
@@ -59,7 +54,6 @@ const LIVE_ACTIONS: PremiumActions = {
   recordConsent: recordPremiumConsent,
 };
 
-// Handed out while Premium is switched off: every action is a no-op, so no callback checks the flag.
 const INERT_ACTIONS: PremiumActions = {
   subscribe: async () => false,
   restore: async () => false,
@@ -69,17 +63,8 @@ const INERT_ACTIONS: PremiumActions = {
   recordConsent: async () => undefined,
 };
 
-/**
- * Test-fixture seam only: `/app/test/modals` wraps `PremiumModal` in a provider so every Premium
- * state can be rendered with no service, no flag and no network. The default is null, so nothing
- * in the app ever sets it and `usePremium` behaves as before.
- */
 export const PremiumFixtureContext = createContext<UsePremium | null>(null);
 
-/**
- * `load` asks for the overview (one shared request, read again each time it turns on): only a screen
- * that shows it passes it, so a component that merely checks `enabled` costs no request.
- */
 export function usePremium({ load = false }: { load?: boolean } = {}): UsePremium {
   const fixture = useContext(PremiumFixtureContext);
   const enabled = isPremiumUiEnabled();
@@ -125,8 +110,6 @@ export function usePremium({ load = false }: { load?: boolean } = {}): UsePremiu
   const actions = enabled ? LIVE_ACTIONS : INERT_ACTIONS;
   const priceString = enabled ? (overview?.priceString ?? null) : null;
 
-  // One stable object per change: a consumer that lists the hook's result in an effect's
-  // dependencies must not re-run it on every render.
   const live = useMemo<UsePremium>(
     () => ({
       enabled,

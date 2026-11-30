@@ -23,31 +23,13 @@ import {
 } from './diaryActions';
 
 type DiaryActionPanelsProps = {
-  /** What to act on and with which sheet; null mounts nothing. */
   request: DiaryActionRequest | null;
-  /** The diary day the logs are on, which the move/copy sheet starts from. */
   selectedDate: Date;
-  /** The sheet was dismissed without changing anything. */
   onClose: () => void;
-  /** A write went through: end whatever picked the logs (a selection) and close the sheet. */
   onDone: () => void;
-  /** Reloads the diary after a write. */
   refresh: () => Promise<unknown>;
 };
 
-/**
- * The one place the food diary writes to logs a user picked, whichever surface picked them:
- * a food's menu, a meal section's menu, a grouped meal's menu or a long-press selection.
- * The surfaces only build a `DiaryActionRequest`; this owns the sheet, the write, the
- * snackbars and the failure behaviour, so the four of them cannot drift apart again.
- *
- * Failure rules, shared by every panel: the error is reported once here. A sheet that holds
- * the user's input (day and meal, grams, a meal name) stays open and keeps it, because it
- * rethrows to the sheet; a confirmation has nothing to keep and closes. A write that went
- * through is never reported as failed because the reload after it did not.
- *
- * Mounted only while a request exists, so every opening starts from the sheet's defaults.
- */
 export function DiaryActionPanels({
   request,
   selectedDate,
@@ -100,7 +82,6 @@ export function DiaryActionPanels({
           return NutritionService.transferNutritionLogs(logs, mode, targetDate, target);
         }
 
-        // The sheet offers "keep" only outside a split and always sends a percentage for one.
         if (target === KEEP_MEAL_TYPES || splitPercentage === undefined) {
           throw new Error('A split needs one concrete meal and a percentage');
         }
@@ -116,7 +97,6 @@ export function DiaryActionPanels({
       return;
     }
 
-    // Per-serving foods have no gram weight, so a set of only those has nothing to scale from.
     if (totalGrams <= 0) {
       showSnackbar('error', t('food.actions.scaleMealPortionError'));
       onClose();
@@ -151,7 +131,6 @@ export function DiaryActionPanels({
       try {
         await NutritionService.deleteNutritionLogsBatch(logs);
       } catch (error) {
-        // A confirmation holds no input, so it closes after reporting rather than rethrowing.
         await handleError(error, 'food.diary.delete', { snackbarMessage: t(errorKey) });
         return;
       }

@@ -263,7 +263,6 @@ export function AddFoodItemToMealModal({
   const [showScannedFoodDetails, setShowScannedFoodDetails] = useState(false);
   const [scannedBarcode, setScannedBarcode] = useState<string | null>(null);
 
-  // The scanner closes itself after a successful scan (see useBarcodeCameraModal).
   const { openScanner, scanner } = useBarcodeCameraModal(visible, (data) => {
     setScannedBarcode(data);
     setShowScannedFoodDetails(true);
@@ -284,7 +283,7 @@ export function AddFoodItemToMealModal({
     mode: searchQuery.trim() ? 'search' : 'list',
     searchTerm: searchQuery.trim(),
     initialLimit: 10,
-    visible, // avoid loading while modal is hidden
+    visible,
   });
 
   const selectedCount = Object.values(selectedItems).filter((i) => i.selected).length;
@@ -443,7 +442,6 @@ export function AddFoodItemToMealModal({
       }
     >
       <View className="flex-1 px-4 py-2">
-        {/* Search Bar */}
         <View className="mb-6">
           <TextInput
             label={t('food.addFoodItemToMeal.searchFood')}
@@ -464,7 +462,6 @@ export function AddFoodItemToMealModal({
           />
         </View>
 
-        {/* Search Results Header */}
         <View className="mb-4 flex-row items-end justify-between px-1">
           <Text
             style={{
@@ -482,7 +479,6 @@ export function AddFoodItemToMealModal({
           </Text>
         </View>
 
-        {/* Results List */}
         {resultsContent}
       </View>
       {scanner}

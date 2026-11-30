@@ -6,11 +6,6 @@ import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 const root = join(__dirname, '..', '..');
 const source = (...segments: string[]) => readFileSync(join(root, ...segments), 'utf8');
 
-/**
- * Fixed-height chrome must cap OS font scaling, or at 2.0x its labels overflow the tab bar, the
- * button and the stat strip. There is no render harness, so this reads the source. Body copy in
- * scrollable content is deliberately left unbounded.
- */
 describe('chrome font scale cap', () => {
   it('is a modest multiplier above 1 (accessibility still scales up)', () => {
     expect(MAX_CHROME_FONT_SCALE).toBeGreaterThan(1);

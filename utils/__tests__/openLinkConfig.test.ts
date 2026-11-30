@@ -9,10 +9,6 @@ const root = path.resolve(__dirname, '../..');
 const read = (file: string) => fs.readFileSync(path.join(root, file), 'utf8');
 const expo = appJson.expo as any;
 
-/**
- * Only `https://musclog.app/open` may open the app. The native manifest and entitlements are
- * generated from `app.json` by prebuild, so this is where the rule is pinned.
- */
 describe('open link configuration', () => {
   it('uses the scheme the widgets already use', () => {
     expect(OPEN_LINK_SCHEME).toBe(expo.scheme);
@@ -24,7 +20,6 @@ describe('open link configuration', () => {
     expect(filters).toHaveLength(1);
     expect(filters[0]).toMatchObject({ action: 'VIEW', autoVerify: true });
     expect(filters[0].category).toEqual(expect.arrayContaining(['BROWSABLE', 'DEFAULT']));
-    // An exact `path`: `pathPrefix` would also claim /openfoo and /open/anything.
     expect(filters[0].data).toEqual([
       { scheme: 'https', host: 'musclog.app', path: OPEN_LINK_PATH },
     ]);
@@ -81,7 +76,6 @@ describe('the /open page', () => {
     expect(websiteRoutes.open).toEqual({
       path: OPEN_LINK_PATH,
       robots: expect.stringContaining('noindex'),
-      // The one page that never takes a language prefix: the app's link claim names its exact path.
       locales: 'none',
     });
     expect(read('public/robots.txt')).toContain(`Disallow: ${OPEN_LINK_PATH}\n`);

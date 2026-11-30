@@ -47,7 +47,6 @@ describe('blogRoutes', () => {
     expect(blogTagSlug('Open Source')).toBe(blogTagSlug('open  source'));
     expect(blogTagSlug('Café: Reps!')).toBe('cafe-reps');
     expect(blogTagSlug('Warm-up sets')).toBe('warm-up-sets');
-    // Nothing URL-safe to build a slug from.
     expect(blogTagSlug('日本')).toBe('');
     expect(blogTagSlug('!!!')).toBe('');
   });
@@ -81,12 +80,6 @@ describe('blogRoutes', () => {
   });
 });
 
-/**
- * The sitemap generator and the Expo Router loaders derive blog pages independently — one from
- * CommonJS at build time, one from the route tree. They agree only because both go through
- * `blogRoutes.js`; before that they each had their own copy of the arithmetic, so the sitemap could
- * advertise a page the router never built (or miss one it did).
- */
 describe('sitemap and router agree on which blog pages exist', () => {
   let directory: string;
 
@@ -114,7 +107,6 @@ describe('sitemap and router agree on which blog pages exist', () => {
 
     expect(sitemapPaths).toHaveLength(totalPages - 1);
 
-    // Every advertised page resolves, and the page after the last one does not exist.
     for (const [index] of sitemapPaths.entries()) {
       const page = await loadBlogPostPageForRoute(String(index + 2), directory);
       expect(page.currentPage).toBe(index + 2);

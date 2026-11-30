@@ -71,7 +71,6 @@ describe('planCycleReminders: opt-in reminders, pause and pill', () => {
       preferences: prefs({ due: true, late: true }),
     });
     expect(kinds(all)).toEqual(['period-start', 'period-due', 'period-late']);
-    // Due on the most likely day, "late" the day after the latest plausible start.
     expect(all[1].date.getTime()).toBe(new Date(2024, 5, 20, 9).getTime());
     expect(all[2].date.getTime()).toBe(new Date(2024, 5, 22, 9).getTime());
     expect(all[0].range).toEqual({ from: day(19), to: day(21) });
@@ -107,8 +106,6 @@ describe('planCycleReminders: opt-in reminders, pause and pill', () => {
     expect(kinds(paused)).toEqual(['pill']);
     expect(isPaused(prefs({ pause: { until: null } }), NOW)).toBe(true);
 
-    // A pause until the 18th keeps the reminder for the 19th-21st window (it fires on the 17th
-    // otherwise, so it is dropped) — and drops a repeating check-in until the next reschedule.
     const until18 = planCycleReminders(timeline(), NOW, {
       preferences: prefs({ due: true, daily: true, pause: { until: day(18) } }),
     });
@@ -137,7 +134,6 @@ describe('planCycleReminders: opt-in reminders, pause and pill', () => {
     expect(pillDays).not.toContain(22);
     expect(pillDays).toContain(21);
     expect(pills.every((r) => r.date.getHours() === 21 && !r.repeatsDaily)).toBe(true);
-    // Only the last one planned says the app must be opened for more.
     expect(pills.filter((r) => r.renewalDue)).toEqual([pills[pills.length - 1]]);
   });
 

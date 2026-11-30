@@ -22,7 +22,6 @@ const ITEM_HEIGHT = 52;
 const VISIBLE_ITEMS = 5;
 const PICKER_VIEW_HEIGHT = VISIBLE_ITEMS * ITEM_HEIGHT;
 const PADDING_TOP = Math.floor((VISIBLE_ITEMS - 1) / 2) * ITEM_HEIGHT;
-/** The page's own side padding, and the room the AM/PM label beside the clock takes at most. */
 const CLOCK_SIDE_PADDING = 20;
 const CLOCK_PERIOD_LABEL_ROOM = 56;
 
@@ -179,7 +178,6 @@ export function TimePickerModal({
   const displayHour = h12.toString().padStart(2, '0');
   const displayMinute = selectedMinuteIndex.toString().padStart(2, '0');
   const amPmLabel = isPm ? 'PM' : 'AM';
-  // 96pt "03:17" is wider than a phone at large text, so it takes the largest size that fits.
   const clockFontSize = fitFontSize(
     `${displayHour}:${displayMinute}`,
     windowWidth - CLOCK_SIDE_PADDING * 2 - CLOCK_PERIOD_LABEL_ROOM,
@@ -220,7 +218,6 @@ export function TimePickerModal({
       }
     >
       <View className="flex-col items-center justify-start gap-8 bg-bg-primary px-5 pb-8 pt-4">
-        {/* Time display */}
         <View className="items-center gap-2">
           <View className="flex-row items-end">
             <Text
@@ -257,12 +254,10 @@ export function TimePickerModal({
           </Text>
         </View>
 
-        {/* Picker card */}
         <View
           className="w-full max-w-sm rounded-card px-5 py-5"
           style={{ backgroundColor: theme.colors.background.ink5 }}
         >
-          {/* Column labels */}
           <View className="mb-3 flex-row justify-around">
             <Text
               className="font-semibold"
@@ -286,9 +281,7 @@ export function TimePickerModal({
             </Text>
           </View>
 
-          {/* Scroll pickers */}
           <View className="relative" style={{ height: PICKER_VIEW_HEIGHT }}>
-            {/* Selection highlight */}
             <View
               className="absolute left-0 right-0 rounded-control"
               style={{
@@ -299,9 +292,7 @@ export function TimePickerModal({
               pointerEvents="none"
             />
 
-            {/* Scroll columns */}
             <View className="z-10 h-full w-full flex-row items-center justify-around">
-              {/* Hours */}
               <ScrollView
                 ref={hoursScrollRef}
                 style={{ height: PICKER_VIEW_HEIGHT, width: 80 }}
@@ -341,7 +332,6 @@ export function TimePickerModal({
                 })}
               </ScrollView>
 
-              {/* Colon separator — vertically centered at selected row */}
               <View
                 className="items-center justify-center"
                 style={{ height: ITEM_HEIGHT, width: 20 }}
@@ -357,7 +347,6 @@ export function TimePickerModal({
                 </Text>
               </View>
 
-              {/* Minutes */}
               <ScrollView
                 ref={minutesScrollRef}
                 style={{ height: PICKER_VIEW_HEIGHT, width: 80 }}
@@ -399,7 +388,6 @@ export function TimePickerModal({
             </View>
           </View>
 
-          {/* AM / PM toggle */}
           <View
             className="mt-5 flex-row overflow-hidden rounded-full p-1"
             style={{ backgroundColor: theme.colors.background.ink10 }}

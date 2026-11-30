@@ -5,14 +5,6 @@ interface PromptExercise {
   name?: string | null;
 }
 
-/**
- * The exercise-related lines of the workout-plan system prompt.
- *
- * `exercises` must already be filtered down to what may be suggested (see
- * `ExerciseSuggestionService`): the model is told to use ONLY this list, so an exercise left off it
- * — because it hurts, or the gym has no machine for it — is one it can never put in the plan. The
- * plan is still checked after the fact, because a model can ignore a list.
- */
 export function buildWorkoutPlanExerciseSection({
   exercises,
   dislikedNames = [],

@@ -1,10 +1,5 @@
 import type { AiSetupMode } from '@/utils/onboardingRoutes';
 
-/**
- * The wording that differs between setting up the app for the first time and updating a saved
- * profile. Whole translation keys in a table rather than an `isProfile ? a : b` at each use, so
- * `check-translations` can see them and a screen never decides the mode's copy for itself.
- */
 export const AI_SETUP_COPY = {
   onboarding: {
     hubTitleKey: 'aiOnboarding.hub.title',

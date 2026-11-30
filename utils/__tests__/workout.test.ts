@@ -23,7 +23,6 @@ import {
   validateWorkoutTitle,
 } from '@/utils/workout';
 
-// Mock Exercise model
 const createMockExercise = (overrides: Partial<Exercise> = {}): Partial<Exercise> => ({
   id: 'ex-1',
   name: 'Push Up',
@@ -31,12 +30,10 @@ const createMockExercise = (overrides: Partial<Exercise> = {}): Partial<Exercise
   ...overrides,
 });
 
-// Mock Schedule model
 const createMockSchedule = (dayOfWeek: string): Partial<Schedule> => ({
   dayOfWeek: dayOfWeek as DayOfWeek,
 });
 
-// Mock ExerciseInWorkout
 const createMockExerciseInWorkout = (
   overrides: Partial<ExerciseInWorkout> = {}
 ): ExerciseInWorkout => ({
@@ -54,7 +51,6 @@ const createMockExerciseInWorkout = (
   ...overrides,
 });
 
-// Mock SelectorOption
 const createMockSelectorOption = (
   overrides: Partial<SelectorOption<string>> = {}
 ): SelectorOption<string> => ({
@@ -84,8 +80,6 @@ describe('utils/workout', () => {
         expect(getWeekdayLabels()).toEqual(['M', 'T', 'W', 'T', 'F', 'S', 'S']);
       });
     });
-
-    // The index ↔ day-name table itself is covered by `utils/__tests__/weekdays.test.ts`.
   });
 
   describe('Exercise UI Helpers', () => {
@@ -438,7 +432,7 @@ describe('utils/workout', () => {
         const result = updateMetadataWithGroupIds(currentMetadata, reorderedExercises);
         expect(result.get('ex-1')?.groupId).toBe('group-2');
         expect(result.get('ex-2')?.groupId).toBe('group-2');
-        expect(result.get('ex-2')?.sets).toBe(3); // Default values
+        expect(result.get('ex-2')?.sets).toBe(3);
       });
 
       it('should handle empty map', () => {
@@ -472,7 +466,7 @@ describe('utils/workout', () => {
 
         const result = updateMetadataWithGroupIds(currentMetadata, reorderedExercises);
         expect(result.get('ex-1')?.groupId).toBeUndefined();
-        expect(result.get('ex-1')?.sets).toBe(3); // Other fields preserved
+        expect(result.get('ex-1')?.sets).toBe(3);
       });
 
       it('should preserve non-groupId fields when updating', () => {
@@ -624,7 +618,7 @@ describe('utils/workout', () => {
         expect(result).toHaveLength(3);
         expect(result[0].sets).toBe(3);
         expect(result[1].sets).toBe(5);
-        expect(result[2].sets).toBe(3); // Default
+        expect(result[2].sets).toBe(3);
       });
 
       it('should include all ExerciseInWorkout fields', () => {
@@ -864,7 +858,6 @@ describe('utils/workout', () => {
 
 describe('splitDurationLabel', () => {
   it('splits a duration into its number and unit in any language', () => {
-    // The old English-only pattern turned "0 min" into "0in" + "m".
     expect(splitDurationLabel('0 min')).toEqual({ value: '0', suffix: 'min' });
     expect(splitDurationLabel('45 мин')).toEqual({ value: '45', suffix: 'мин' });
   });

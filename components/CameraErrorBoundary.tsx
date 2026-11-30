@@ -5,13 +5,12 @@ import { Text, View } from 'react-native';
 
 import { Button } from '@/components/theme/Button';
 import { useTheme } from '@/hooks/useTheme';
+import { isCameraRefusedByDevice } from '@/utils/cameraAvailability';
 import { handleError } from '@/utils/handleError';
 
 type CameraErrorBoundaryProps = {
   children: ReactNode;
-  /** Receives the error once; must not throw (any throw is swallowed). */
   onError: (error: unknown) => void;
-  /** What fills the camera area instead; `retry` remounts the camera. */
   fallback: (retry: () => void) => ReactNode;
 };
 
@@ -38,9 +37,7 @@ export class CameraErrorBoundary extends Component<
   componentDidCatch(error: unknown): void {
     try {
       this.props.onError(error);
-    } catch {
-      // Reporting must never turn a contained camera failure into an app crash.
-    }
+    } catch {}
   }
 
   private retry = (): void => {
@@ -56,11 +53,11 @@ export class CameraErrorBoundary extends Component<
   }
 }
 
-/** Sends a camera failure to Sentry without a snackbar: the camera area already says it. */
 export function reportCameraError(error: unknown, context: string): void {
-  handleError(error, context, { showSnackbar: false }).catch(() => {
-    // Nothing more to do: reporting is best effort.
-  });
+  handleError(error, context, {
+    showSnackbar: false,
+    sendToSentry: !isCameraRefusedByDevice(error),
+  }).catch(() => {});
 }
 
 const BODY_KEYS = {
@@ -69,13 +66,10 @@ const BODY_KEYS = {
 } as const;
 
 type CameraUnavailableProps = {
-  /** `withGallery` when the screen also offers picking a photo from the gallery. */
   body: keyof typeof BODY_KEYS;
-  /** Shown as Try again; leave out when trying again cannot help (no camera at all). */
   onRetry?: () => void;
 };
 
-/** What the camera area shows when the camera cannot run. */
 export function CameraUnavailable({ body, onRetry }: CameraUnavailableProps) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -92,7 +86,6 @@ export function CameraUnavailable({ body, onRetry }: CameraUnavailableProps) {
           label={t('camera.unavailable.retry')}
           onPress={onRetry}
           variant="outline"
-          // Button defaults to alignSelf: 'flex-start', which beats the parent's items-center.
           style={{ alignSelf: 'center' }}
         />
       ) : null}

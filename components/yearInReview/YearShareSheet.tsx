@@ -17,21 +17,15 @@ type Props = {
   onClose: () => void;
   review: YearInReview;
   units: Units;
-  /** Weight can be shared only when the screen was allowed to read it. */
   weightAvailable: boolean;
 };
 
-/**
- * The share step. Both extras are OFF on every open and are not saved: a user who wants them asks
- * for them each time. The card is captured from the same view the user sees.
- */
 export function YearShareSheet({ visible, onClose, review, units, weightAvailable }: Props) {
   const { t } = useTranslation();
   const { captureRef, isCapturing, captureAndShare } = useChartCapture();
   const [includeWeight, setIncludeWeight] = useState(false);
   const [includeNutrition, setIncludeNutrition] = useState(false);
 
-  // The sheet stays mounted between opens, so the extras are switched off here, not by unmounting.
   const handleClose = () => {
     setIncludeWeight(false);
     setIncludeNutrition(false);
@@ -71,7 +65,6 @@ export function YearShareSheet({ visible, onClose, review, units, weightAvailabl
       visible={visible}
       onClose={handleClose}
       title={t('yearInReview.shareSheetTitle')}
-      // Pinned: the poster fills the sheet, and sharing is the reason it is open.
       footer={
         <Button
           label={t('yearInReview.shareAction')}

@@ -3,10 +3,6 @@ import { View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
 
-/**
- * The checkbox a list card shows in place of its menu button while a selection is running.
- * Same box as the copy-day picker's rows, so "selected" looks the same everywhere in the diary.
- */
 export function CardSelectionCheck({ selected }: { selected: boolean }) {
   const theme = useTheme();
 

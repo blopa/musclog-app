@@ -1,7 +1,6 @@
 import { storedMealCarbs } from '@/utils/carbsConvention';
 import type { TrackMealIngredient } from '@/utils/coachAI';
 
-/** Totals of an estimate as the diary will store them, carbs with fiber included. */
 export function trackedMealTotals(ingredients: readonly TrackMealIngredient[]): {
   calories: number;
   protein: number;

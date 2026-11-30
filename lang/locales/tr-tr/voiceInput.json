@@ -7,13 +7,35 @@
       "slideUpToLock": "Kilitlemek için yukarı kaydır",
       "slideDownToCancel": "İptal etmek için aşağı kaydır",
       "lockedHint": "Bitirince gönder düğmesine dokun",
-      "send": "Söylediklerini gönder"
+      "lockedHintAutoSend": "Konuşmayı bırak ya da bitirince gönder düğmesine dokun",
+      "send": "Söylediklerini gönder",
+      "swipeSideToCamera": "Kameraya geçmek için yana kaydır"
+    },
+    "autoSend": {
+      "title": "Duraklamadan sonra gönder",
+      "hint": "Kilitli kayıt, bu süre konuşmayı bıraktığında kendiliğinden gönderilir. Düğmeyi basılı tutarken parmağını çekmek kaydı gönderir.",
+      "off": "Kapalı",
+      "seconds": "{{seconds}} sn"
+    },
+    "holdMenu": {
+      "releaseForCamera": "Kamerayı açmak için bırak",
+      "swipeUpToSpeak": "Konuşmak için yukarı kaydır",
+      "swipeSideToVoice": "Mikrofona geçmek için yana kaydır",
+      "actionRecord": "Söylediklerini kaydet",
+      "actionSwitchToVoice": "Düğmeyi mikrofona çevir",
+      "actionSwitchToCamera": "Düğmeyi kameraya çevir"
+    },
+    "switched": {
+      "camera": "Orta düğme artık kamera.",
+      "voice": "Orta düğme artık mikrofon."
     },
     "holdHint": "Konuşurken mikrofon düğmesini basılı tut, sonra bırak.",
+    "holdHintCamera": "Kamera düğmesini basılı tut, yukarı kaydır ve konuş.",
     "resultTitle": "Söylediklerin",
     "openSettings": "Ayarları aç",
     "downloadLanguage": "Dili indir",
     "downloadDone": "İndirildi. Konuşmak için mikrofon düğmesini basılı tut.",
+    "downloadDoneCamera": "İndirildi. Konuşmak için kamera düğmesini basılı tut ve yukarı kaydır.",
     "downloadScheduled": "İndirme sıraya alındı ve daha sonra, örneğin Wi-Fi'de tamamlanacak.",
     "downloadFailed": "Dil indirilemedi. Daha sonra tekrar dene.",
     "failure": {
@@ -37,7 +59,8 @@
       },
       "nothingHeard": {
         "title": "Hiç kelime duyulmadı",
-        "message": "Musclog bir şey yakalayamadı. Düğmeyi basılı tut, konuş ve bırak."
+        "message": "Musclog bir şey yakalayamadı. Düğmeyi basılı tut, konuş ve bırak.",
+        "messageCamera": "Musclog bir şey duymadı. Kamera düğmesini basılı tut, yukarı kaydır, konuş, sonra gönder düğmesine dokun."
       },
       "failed": {
         "title": "Dinleme durdu",

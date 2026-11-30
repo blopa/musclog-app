@@ -1,6 +1,4 @@
 /* eslint-disable simple-import-sort/imports -- Install the shared database mocks before importing services. */
-// The real translation over an in-memory database: which built-in rows change, what their
-// `updatedAt` says about whether the person touched them, and that search still finds them.
 import '@/database/services/__tests__/cycleTestSetup';
 
 import { database } from '@/database/database-instance';
@@ -17,14 +15,12 @@ import foundationFoodsPtBr from '@/data/foundationFoodsPtBr.json';
 
 import { CatalogueTranslationService } from '../CatalogueTranslationService';
 
-// Corn: a seeded foundation food whose English and pt-BR copies are read from the data files.
 const CORN_EXTERNAL_ID = '2122593';
 const englishCorn = [...usdaFoundationFoods, ...commonFoundationFoods].find(
   (row) => row.external_id === CORN_EXTERNAL_ID
 )!;
 const ptCorn = foundationFoodsPtBr.find((row) => row.externalId === CORN_EXTERNAL_ID)!;
 
-// 3/4 Sit-Up: a catalogue exercise, English and pt-BR copies from the locale files.
 const SIT_UP_SLUG = '3_4_Sit-Up';
 const englishSitUp = exercisesEnUs.find((row) => row.exerciseSlug === SIT_UP_SLUG)!;
 const ptSitUp = exercisesPtBr.find((row) => row.exerciseSlug === SIT_UP_SLUG)!;

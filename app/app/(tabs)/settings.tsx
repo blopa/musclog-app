@@ -36,7 +36,6 @@ export default function SettingsScreen() {
   const router = useRouter();
   const theme = useTheme();
   const { t } = useTranslation();
-  // `openAi` (see `aiSettingsHref`) opens the AI providers sheet, on a fresh or a mounted tab.
   const { openAi } = useLocalSearchParams<{ openAi?: string }>();
   const [isAISettingsVisible, setAISettingsVisible] = useState(() => Boolean(openAi));
   useOnChange(openAi, (_previous, next) => {
@@ -62,7 +61,6 @@ export default function SettingsScreen() {
   const [isAppLockVisible, setAppLockVisible] = useState(false);
   const [isWorkoutSettingsVisible, setWorkoutSettingsVisible] = useState(false);
 
-  /** One settings row: a neutral icon, the section's title and subtitle, a chevron. */
   const row = (icon: MaterialIconName, title: string, subtitle: string, onPress: () => void) => (
     <SettingsCard
       key={title}

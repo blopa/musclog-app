@@ -31,7 +31,6 @@ describe('WorkoutAnalytics', () => {
   describe('calculate1RM (Epley)', () => {
     it('should calculate correctly using Epley formula', () => {
       const result = calculate1RM(100, 10, 'Epley', 0);
-      // Epley: weight × (1 + reps/30) = 100 × (1 + 10/30) = 100 × 1.333 = 133.33
       expect(result).toBeCloseTo(133.33, 2);
     });
 
@@ -51,10 +50,6 @@ describe('WorkoutAnalytics', () => {
     const benchPress = createMockExercise({ id: 'ex-1', name: 'Bench Press' });
 
     it('should detect volume PR when current > historical best', async () => {
-      // Volume is an average-1RM estimate, so the numbers are chosen against that scale:
-      // current 120x8 (146.92) beats the best historical set 125x5 (142.53), while the
-      // history still holds the heaviest single set (125 > 120) and the most reps
-      // (9 > 8) — so a volume PR is the only one that should fire.
       const fixture = buildFixture({
         exercises: [benchPress],
         sets: [
@@ -98,7 +93,6 @@ describe('WorkoutAnalytics', () => {
       const weightPR = records.find((r) => r.type === 'weight');
       expect(weightPR).toBeDefined();
       expect(weightPR?.newRecord.weight).toBe(120);
-      // bestHistoricalWeight should be max(100, 110) = 110
       expect(weightPR?.previousBest.weight).toBe(110);
     });
 
@@ -164,8 +158,6 @@ describe('WorkoutAnalytics', () => {
     });
 
     it('should skip deleted sets and incomplete workouts', async () => {
-      // workout-2's set is soft-deleted and workout-3 was never completed, so there is no
-      // valid history and the current set should register as a first-time PR.
       const fixture = buildFixture({
         exercises: [benchPress],
         sets: [
@@ -190,7 +182,6 @@ describe('WorkoutAnalytics', () => {
 
     it('should handle exercise not found gracefully', async () => {
       const fixture = buildFixture({
-        // No `exercises` row, so `database.get('exercises').find()` rejects.
         sets: [{ exerciseId: 'ex-1', workoutLogId: 'workout-1', weight: 100, reps: 10 }],
         workouts: [{ id: 'workout-1', startedAt: Date.now() }],
       });
@@ -215,7 +206,6 @@ describe('WorkoutAnalytics', () => {
     });
 
     it('should handle reduce comparison when currentVolume <= bestVolume', async () => {
-      // First set has the higher volume, so the reduce must keep it.
       const fixture = buildFixture({
         exercises: [benchPress],
         sets: [
@@ -233,7 +223,6 @@ describe('WorkoutAnalytics', () => {
     });
 
     it('should handle reduce comparison when currentVolume <= bestVolume (reverse order)', async () => {
-      // Lower, then higher, then lower again — exercises both reduce branches.
       const fixture = buildFixture({
         exercises: [benchPress],
         sets: [
@@ -274,13 +263,11 @@ describe('WorkoutAnalytics', () => {
       expect(records.length).toBeGreaterThan(0);
       const volumePR = records.find((r) => r.type === 'volume');
       expect(volumePR).toBeDefined();
-      // Best historical set is 100x9.
       expect(volumePR?.previousBest.volume).toBe(vol(100, 9));
     });
 
     it('should skip exercises when workout or exercise not found', async () => {
       const fixture = buildFixture({
-        // Again no `exercises` row: the exercise lookup rejects and the exercise is skipped.
         sets: [
           { exerciseId: 'ex-1', workoutLogId: 'workout-1', weight: 100, reps: 10 },
           { exerciseId: 'ex-1', workoutLogId: 'workout-2', weight: 90, reps: 10 },
@@ -302,8 +289,6 @@ describe('WorkoutAnalytics', () => {
     const benchPress = createMockExercise({ id: 'ex-1', name: 'Bench Press' });
 
     it('does not let a heavy-looking warm-up produce a personal record', async () => {
-      // A warm-up single at a weight above anything the user has ever worked with would, if
-      // counted, be flagged as a weight PR. It is not a working set, so it must be invisible.
       const fixture = buildFixture({
         exercises: [benchPress],
         sets: [
@@ -401,7 +386,6 @@ describe('WorkoutAnalytics', () => {
         sets: [
           { exerciseId: 'ex-1', workoutLogId: 'workout-1', weight: 100, reps: 10 },
           { exerciseId: 'ex-1', workoutLogId: 'workout-2', weight: 105, reps: 10 },
-          // workout-3 was never completed, so its set must not produce a data point.
           { exerciseId: 'ex-1', workoutLogId: 'workout-3', weight: 200, reps: 10 },
         ],
         workouts: [
@@ -424,7 +408,6 @@ describe('WorkoutAnalytics', () => {
         exercises: [benchPress],
         sets: [
           { exerciseId: 'ex-1', workoutLogId: 'workout-1', weight: 100, reps: 10 },
-          // Outside the timeframe below.
           { exerciseId: 'ex-1', workoutLogId: 'workout-0', weight: 80, reps: 10 },
         ],
         workouts: [
@@ -459,7 +442,7 @@ describe('WorkoutAnalytics', () => {
       const result = await WorkoutAnalytics.getProgressiveOverloadData('ex-1');
 
       expect(result).toHaveLength(1);
-      expect(result[0].reps).toBe(10); // Best set (higher volume)
+      expect(result[0].reps).toBe(10);
     });
 
     it('should calculate volume and estimated1RM for each point', async () => {
@@ -511,7 +494,6 @@ describe('WorkoutAnalytics', () => {
       const fixture = buildFixture({
         exercises: [benchPress],
         sets: [
-          // Declared newest-first so the sort has something to do.
           { exerciseId: 'ex-1', workoutLogId: 'workout-2', weight: 105, reps: 10 },
           { exerciseId: 'ex-1', workoutLogId: 'workout-1', weight: 100, reps: 10 },
         ],
@@ -535,8 +517,6 @@ describe('WorkoutAnalytics', () => {
           { id: 'workout-1', startedAt: Date.now() - 1000, completedAt: Date.now() - 500 },
         ],
       });
-      // Drop the workout row after the completed-workout filter has been satisfied by
-      // making `find` reject for it.
       installFixture(fixture);
       const baseGet = mockDatabase.get.getMockImplementation()!;
       mockDatabase.get.mockImplementation((table: string) => {
@@ -595,7 +575,6 @@ describe('WorkoutAnalytics', () => {
 
       const result = await WorkoutAnalytics.getProgressiveOverloadData('ex-1');
 
-      // Only the workout that could be resolved yields a data point.
       expect(result).toHaveLength(1);
       expect(result[0].weight).toBe(100);
     });
@@ -606,7 +585,6 @@ describe('WorkoutAnalytics', () => {
         sets: [
           { exerciseId: 'ex-1', workoutLogId: 'workout-1', weight: 100, reps: 10 },
           { exerciseId: 'ex-1', workoutLogId: 'workout-1', weight: 90, reps: 9 },
-          // Equal volume to the first set — must not replace it.
           { exerciseId: 'ex-1', workoutLogId: 'workout-1', weight: 100, reps: 10 },
         ],
         workouts: [

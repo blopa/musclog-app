@@ -5,13 +5,6 @@ import type { SelectorOption } from '@/components/OptionsSelector';
 import type { MealType } from '@/database/models';
 import type { Theme } from '@/theme';
 
-/**
- * The meal-type choices offered by every screen that asks "which meal is this?".
- *
- * Single definition on purpose: this list previously existed twice (`CreateMealModal` and
- * `MealEstimationScreen`) and the copies had already drifted on icons, palette tokens and
- * even the snack translation key.
- */
 export const getMealTypeOptions = (theme: Theme, t: TFunction): SelectorOption<MealType>[] => [
   {
     id: 'breakfast',

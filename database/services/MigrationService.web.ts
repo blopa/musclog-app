@@ -11,20 +11,12 @@ export class MigrationService {
     return MigrationService.instance;
   }
 
-  /**
-   * Mock implementation for web - always returns true to simulate database exists
-   */
   async checkOldDatabaseExists(): Promise<boolean> {
-    // Simulate async operation
     await new Promise((resolve) => setTimeout(resolve, 100));
     return true;
   }
 
-  /**
-   * Mock implementation for web - returns sample table names
-   */
   async getOldDatabaseTables(): Promise<string[]> {
-    // Simulate async operation
     await new Promise((resolve) => setTimeout(resolve, 100));
     return [
       'FitnessGoals',
@@ -38,9 +30,6 @@ export class MigrationService {
     ];
   }
 
-  /**
-   * Mock implementation for web - returns sample migration summary
-   */
   async getMigrationSummary(): Promise<{
     fitnessGoalsCount: number;
     userMetricsCount: number;
@@ -54,7 +43,6 @@ export class MigrationService {
     logSetsCount: number;
     tables: string[];
   }> {
-    // Simulate async operation
     await new Promise((resolve) => setTimeout(resolve, 100));
 
     return {
@@ -82,14 +70,9 @@ export class MigrationService {
     };
   }
 
-  /**
-   * Mock implementation for web - simulates successful migration
-   */
   async migrateAll(): Promise<MigrationResult> {
-    // Simulate migration process with delay
-    await new Promise((resolve) => setTimeout(resolve, 2000)); // 2 second delay to show loading
+    await new Promise((resolve) => setTimeout(resolve, 2000));
 
-    // Simulate random success/failure for testing (90% success rate)
     const success = Math.random() > 0.1;
 
     if (success) {
@@ -151,5 +134,4 @@ export class MigrationService {
   }
 }
 
-// Export singleton instance
 export const migrationService = MigrationService.getInstance();

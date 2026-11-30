@@ -33,11 +33,8 @@ function average(values: number[]): number {
 export interface HistoricalNutritionParams {
   historicalTotalCalories: number;
   historicalTotalDays: number;
-  /** Calendar days elapsed between the weight anchors, independent of food-log coverage. */
   historicalWeightChangeDays: number;
-  /** Trend weight at the beginning of the empirical window. */
   historicalInitialWeightKg: number;
-  /** Trend weight at the end of the empirical window. */
   historicalFinalWeightKg: number;
   historicalInitialFatPercent?: number;
   historicalFinalFatPercent?: number;
@@ -45,28 +42,12 @@ export interface HistoricalNutritionParams {
 
 type HistoricalNutritionOptions = {
   asOfDate?: Date;
-  /**
-   * Average the body-fat anchors over the first and last week of the window instead of taking the
-   * single earliest and latest readings. Body fat only: weight anchors always come from the trend
-   * series, which is already smoothed, so there is nothing left for a weekly average to do.
-   */
   useWeeklyFatAverages?: boolean;
-  /** Days to look back. Defaults to {@link HISTORICAL_NUTRITION_LOOKBACK_DAYS}. */
   lookbackDays?: number;
-  /** Minimum distinct days with nutrition logs required. Defaults to 7. */
   minNutritionDays?: number;
   excludeUnloggedDays?: boolean;
 };
 
-/**
- * Fetches historical nutrition and body metrics for the lookback window and returns
- * params suitable for calculateNutritionPlan (empirical TDEE). Returns null when
- * there is insufficient data (fewer than 2 weight entries, or fewer than
- * `minNutritionDays` days with nutrition logs, or zero total calories).
- *
- * Data is read from the local DB only (user_metrics + nutrition_logs); may have
- * been synced from Health Connect or entered manually.
- */
 export async function getHistoricalNutritionParams(
   options: HistoricalNutritionOptions
 ): Promise<HistoricalNutritionParams | null> {
@@ -75,35 +56,13 @@ export async function getHistoricalNutritionParams(
 
 export interface HistoricalNutritionWindow {
   params: HistoricalNutritionParams;
-  /** Local midnight of the first and last weight anchors the window measured between. */
   startMs: number;
   endMs: number;
-  /**
-   * The recent lookback had too little data, so the latest earlier stretch of tracking stood in.
-   * That TDEE describes the person as they were then, and callers must say so.
-   */
   fromPastWindow: boolean;
 }
 
-/**
- * The empirical-TDEE window the app actually uses: the lookback ending at `asOfDate` when it has
- * enough data, otherwise the same-length lookback ending at the last day that was tracked — so
- * someone returning after months away gets the TDEE their own tracking measured rather than a
- * population formula. Days without a food log are always left out of the intake average (a
- * forgotten day reads as an average one, not a day of eating nothing); flagged fasting days stay
- * in as 0 kcal, through `getRangeNutrients`' day coverage.
- */
 const inFlightWindows = new Map<string, Promise<HistoricalNutritionWindow | null>>();
 
-/**
- * The home screen asks for this window twice at once — `useEmpiricalTDEE` for the TDEE figure and
- * `resolveDailyMacros` for a dynamic goal (plus `WidgetSync`) — and each read decrypts every log in
- * the lookback. Concurrent requests for the same window share one read. Only in-flight requests
- * are shared, never a settled result, so a later call always sees data written since.
- *
- * The key holds the calendar day rather than the instant: the window reads only the day of
- * `asOfDate` (its start, its closed end and its UTC day key), never the time of day.
- */
 export function getLatestHistoricalNutritionWindow(
   options: Omit<HistoricalNutritionOptions, 'excludeUnloggedDays'>
 ): Promise<HistoricalNutritionWindow | null> {
@@ -157,12 +116,6 @@ async function readLatestHistoricalNutritionWindow(
   return null;
 }
 
-/**
- * Where an earlier window may end, best first. The day after the last food log comes first: a
- * weigh-in that morning still bounds the intake before it. The last weigh-in is tried only when it
- * came before the last food log (weighing stopped first); a later one would stretch the window
- * over weeks with no food at all. Anchors at or after `asOfDate` would repeat the recent window.
- */
 async function pastWindowAnchors(asOfDate: Date): Promise<number[]> {
   const asOfDayMs = localDayStartMs(asOfDate);
   const maxMs = localDayClosedRangeMaxMs(asOfDate);
@@ -202,7 +155,6 @@ async function readHistoricalWindow(
     minNutritionDays = MIN_DAYS_WITH_NUTRITION,
   } = options;
 
-  /** Inclusive calendar-day end for the lookback window (local midnight of `asOfDate`). */
   const endDayStartTs = localDayStartMs(asOfDate);
   const endMetricTs = localDayClosedRangeMaxMs(asOfDate);
   const startTs = localDayKeyPlusCalendarDays(endDayStartTs, -lookbackDays);
@@ -231,8 +183,6 @@ async function readHistoricalWindow(
     })
   );
 
-  // Normalize by the calendar day each record was experienced in (its own timezone), not by raw
-  // stored instant. The trend utility handles sorting and same-day averaging.
   if (weightWithDecrypted.length < MIN_WEIGHT_ENTRIES) {
     return null;
   }
@@ -248,8 +198,6 @@ async function readHistoricalWindow(
   const finalWeight = finalTrend.value;
 
   const historicalWeightChangeDays = (finalTrend.date - firstTrendInWindow.date) / MS_PER_SOLAR_DAY;
-  // Intake belongs to the same half-open calendar interval as the weight change. A sparse weight
-  // history must not combine a short trend with food from the entire lookback window.
   const firstDay = calendarDateFromRecordDay(firstTrendInWindow.date, '+00:00');
   const lastDay = calendarDateFromRecordDay(finalTrend.date, '+00:00');
   const lastIntakeDay = new Date(localDayKeyPlusCalendarDays(lastDay.getTime(), -1));
@@ -266,8 +214,6 @@ async function readHistoricalWindow(
     return null;
   }
 
-  // Coverage controls average intake. Tissue energy always uses elapsed anchor days, including
-  // days without food logs; intentional fasting contributes a zero to the intake average only.
   const historicalTotalDays =
     rangeNutrients.effectiveDayCount ??
     (options.excludeUnloggedDays ? loggedDayKeys.size : historicalWeightChangeDays);

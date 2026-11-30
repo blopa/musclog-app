@@ -11,12 +11,6 @@ import { Text, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
 
-/**
- * What Premium gives, in the order the paywall lists it. Every line must stay true of the Worker as
- * configured: ZDR-only routing (`assertPremiumPrivacy`), an allowance per subscription shared by its
- * devices, no account, and meal photos (hosted vision is on, `vision_enabled` in the Worker's
- * `AI_CONFIG_JSON`), so a line may mention them.
- */
 export const PREMIUM_BENEFITS: readonly {
   id: string;
   icon: LucideIcon;
@@ -55,7 +49,6 @@ export const PREMIUM_BENEFITS: readonly {
   },
 ];
 
-/** The free tier against Premium, one row per question a buyer asks. Whole keys, for the check. */
 export const PREMIUM_COMPARISON_ROWS: readonly {
   id: string;
   labelKey: string;
@@ -76,7 +69,6 @@ export const PREMIUM_COMPARISON_ROWS: readonly {
   },
 ];
 
-/** The paywall's opening: what the person gets, said once and large, before any price. */
 export function PremiumPaywallHero() {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -107,7 +99,6 @@ export function PremiumPaywallHero() {
   );
 }
 
-/** Each benefit as an icon, a short title and one supporting line. */
 export function PremiumBenefitList() {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -145,14 +136,9 @@ export function PremiumBenefitList() {
   );
 }
 
-/**
- * Free tier and Premium side by side. Each row is a label over two cells that wrap onto their own
- * lines when a translation is too long to share the width (`basis` plus `grow`, never `flex-1`).
- */
 export function PremiumComparison({ priceString }: { priceString: string | null }) {
   const theme = useTheme();
   const { t } = useTranslation();
-  // The price row reads the store's own string, never a number written into the copy.
   const rows = [
     ...PREMIUM_COMPARISON_ROWS.map(({ id, labelKey, freeKey, premiumKey }) => ({
       id,
@@ -170,8 +156,6 @@ export function PremiumComparison({ priceString }: { priceString: string | null 
     },
   ];
 
-  // The tier's name sits inside its own cell, so a row that wraps onto two lines never leaves a
-  // value under the wrong heading.
   const cell = (tier: string, text: string, highlighted: boolean) => (
     <View
       className="grow basis-[130px] gap-1 rounded-control p-3"

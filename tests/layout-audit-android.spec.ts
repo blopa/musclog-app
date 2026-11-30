@@ -20,18 +20,6 @@ import { loadAuditProfiles } from './layoutAudit/devices';
 import { SHARD_DIR, type ShardEntry } from './layoutAudit/report';
 import { MAIN_ROUTES, MODAL_AUDIT_BUTTONS } from './layoutAudit/routes';
 
-/**
- * Runs the layout audit on a connected Android device or emulator. EXPERIMENTAL: written against
- * the adb and uiautomator documentation, not yet exercised on hardware. Needs:
- *  - `adb` on the PATH and one device (set ANDROID_SERIAL when several are attached)
- *  - the app installed and past onboarding, with data worth looking at
- *  - for the modal sweep (`MUSCLOG_LAYOUT_ANDROID_MODALS=1`), a development build, since the
- *    `/app/test/modals` fixture is guarded in production builds
- *
- * The device's display size, density and font scale are changed for each profile and restored
- * afterwards, even when the run fails.
- */
-
 const profiles = loadAuditProfiles();
 const MODALS = process.env.MUSCLOG_LAYOUT_ANDROID_MODALS === '1';
 const MAX_SWIPES = 30;

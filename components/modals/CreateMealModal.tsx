@@ -47,21 +47,14 @@ import { FullScreenModal } from './FullScreenModal';
 type CreateMealModalProps = {
   visible: boolean;
   onClose: () => void;
-  onSave?: () => void; // Callback to refresh meals list
-  meal?: Meal; // When provided, the modal operates in edit mode
-  /** When 'quickTrack', show date/meal type/track flow and optional save to My Meals. */
+  onSave?: () => void;
+  meal?: Meal;
   mode?: 'create' | 'quickTrack';
-  /** For quickTrack mode: default date to log to. */
   logDate?: Date;
-  /** For quickTrack mode: called after ingredients are logged (and optionally meal saved). */
   onTracked?: () => void;
-  /** Optional initial foods to prefill the modal (create mode). */
   initialFoods?: { food: Food; amount: number }[];
-  /** For quickTrack mode: pre-selected meal type instead of defaulting to 'lunch'. */
   initialMealType?: MealType;
-  /** Called before closing when a nutrition log is tracked for the first time. */
   onFirstNutritionLog?: () => void;
-  /** Called before closing when a meal is created for the first time. */
   onFirstMealCreated?: () => void;
 };
 
@@ -222,7 +215,6 @@ export function CreateMealModal({
   }, [visible]);
 
   useEffect(() => {
-    // When opening the modal in create mode with initialFoods, prefill ingredients.
     if (visible && !meal) {
       if (!initialFoods || initialFoods.length === 0) {
         setIngredients([]);
@@ -263,7 +255,6 @@ export function CreateMealModal({
     }
   }, [visible, isQuickTrack, logDate]);
 
-  // Calculate total macros from ingredients
   const totalMacros = useMemo(() => {
     return ingredients.reduce(
       (acc, ingredient) => ({
@@ -301,13 +292,11 @@ export function CreateMealModal({
     );
   }, [ingredients]);
 
-  // Total meal weight in grams (sum of raw ingredients)
   const totalMealGrams = useMemo(
     () => ingredients.reduce((sum, ing) => sum + ing.referenceGrams, 0),
     [ingredients]
   );
 
-  // Reference grams for scaling: prepared weight if set, otherwise raw ingredient sum
   const referenceMealGrams = preparedWeightGrams ?? totalMealGrams;
 
   useEffect(() => {
@@ -476,8 +465,6 @@ export function CreateMealModal({
         await syncMealPortion(savedMeal);
       }
 
-      // Non-interactive quick-track: stamp the chosen day with the current time
-      // (shared across ingredients so they group at the same instant).
       const loggedDateTime = withCurrentTimeOnDay(selectedDate);
       for (const ing of ingredients) {
         await NutritionService.logFood(
@@ -513,7 +500,6 @@ export function CreateMealModal({
         return;
       }
 
-      // Save to permanent storage immediately
       const permanentUri = await saveMealImage(croppedPath, imageUrl);
       setImageUrl(permanentUri);
     } catch (error) {
@@ -532,13 +518,11 @@ export function CreateMealModal({
   };
 
   const handleSave = async () => {
-    // Validate meal name
     if (!mealName.trim()) {
       showSnackbar('error', t('food.createMeal.mealNameRequired'));
       return;
     }
 
-    // Validate ingredients
     if (ingredients.length === 0) {
       showSnackbar('error', t('food.createMeal.ingredientsRequired'));
       return;
@@ -547,7 +531,6 @@ export function CreateMealModal({
     setIsSaving(true);
     try {
       if (meal) {
-        // Edit mode: update name, remove deleted foods, add new foods
         await MealService.updateMeal(meal.id, {
           name: mealName.trim(),
           description: mealDescription.trim(),
@@ -573,7 +556,6 @@ export function CreateMealModal({
 
         await syncMealPortion(meal);
       } else {
-        // Create mode
         const savedMeal = await MealService.createMealFromFoods(
           mealName.trim(),
           ingredients.map((ing) => ({
@@ -598,10 +580,8 @@ export function CreateMealModal({
 
       onFirstMealCreated?.();
 
-      // Callback to refresh meals list
       onSave?.();
 
-      // Close modal
       onClose();
     } catch (error) {
       handleError(error, 'CreateMealModal.handleSave', {
@@ -720,7 +700,6 @@ export function CreateMealModal({
       }
     >
       <View className="flex-1 px-4 py-6">
-        {/* Meal Name Input Section (create/edit only) */}
         {!isQuickTrack ? (
           <View className="mb-6">
             <TextInput
@@ -730,7 +709,6 @@ export function CreateMealModal({
               placeholder={t('food.createMeal.mealNamePlaceholder')}
             />
 
-            {/* Meal Image Picker Section */}
             <View style={{ marginTop: theme.spacing.margin.lg }}>
               <Text className="mb-2 ml-1 text-sm font-medium text-text-secondary">
                 {t('common.photo')}
@@ -877,7 +855,6 @@ export function CreateMealModal({
           ) : null}
         </View>
 
-        {/* Ingredients Section */}
         <View className="mb-6 mt-6">
           <View className="mb-3 flex-row items-end justify-between px-1">
             <Text
@@ -1019,7 +996,6 @@ export function CreateMealModal({
           </View>
         </View>
 
-        {/* Prepared weight input (create/edit mode only) */}
         {!isQuickTrack ? (
           <View className="mb-6">
             <StepperInput
@@ -1055,7 +1031,6 @@ export function CreateMealModal({
           </View>
         ) : null}
 
-        {/* Quick Track: Serving size (grams), date, meal type, save toggle, optional meal name */}
         {isQuickTrack ? (
           <>
             <View style={{ marginBottom: theme.spacing.margin.xl }}>

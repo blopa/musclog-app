@@ -1,9 +1,3 @@
-/**
- * Web counterpart of `llamaRuntime.ts`. llama.rn is native, so on web this only works under the
- * development server, where it forwards to a desktop `llama-server` (see `devWebBridge.ts`).
- * Anywhere else it reports the model as unavailable. Same exports as the native file
- * (`platformModuleParity`).
- */
 import { DEFAULT_LOCAL_MODEL } from '@/constants/localModels';
 import { AiCancelledError, OnDeviceUnavailableError } from '@/utils/aiErrors';
 import { stripTemplateTokens } from '@/utils/localReplyShape';
@@ -43,7 +37,6 @@ export function isLocalModelLoaded(): boolean {
   return loaded;
 }
 
-/** The voice router does not run in a browser (the dev bridge serves the language model only). */
 export async function embedWithVoiceRouter(_texts: readonly string[]): Promise<number[][] | null> {
   return null;
 }
@@ -61,7 +54,6 @@ async function run(params: LocalGenerateParams): Promise<LocalGenerateResult> {
     throw new AiCancelledError();
   }
 
-  // The same plain-text rule as the native runtime: a schema or a photo keeps the defaults.
   const plainSampling =
     !params.schema && !params.image && !params.tools
       ? (DEFAULT_LOCAL_MODEL.textSampling ?? null)

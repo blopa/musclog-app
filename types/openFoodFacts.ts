@@ -1,4 +1,3 @@
-// Import types from Open Food Facts library
 import type {
   Product as ProductV2,
   Product as ProductV3,
@@ -6,10 +5,8 @@ import type {
   SearchResult as V2SearchResult,
 } from '@openfoodfacts/openfoodfacts-nodejs';
 
-// Re-export the main types we need from the library
 export type { ProductStateV3 as ProductState, ProductV2, ProductV3, V2SearchResult };
 
-// Type for search results (using V2 types from the library)
 export type SearchResultProduct = ProductV2;
 
 /**
@@ -25,12 +22,10 @@ export interface ProductNameFields {
   brands?: string;
   categories?: string;
   lang?: string;
-  /** Matches product_name_XX and generic_name_XX where XX is a language code. */
   [key: `product_name_${string}`]: string | undefined;
   [key: `generic_name_${string}`]: string | undefined;
 }
 
-// Structured nutriments shape built by mapOpenFoodFactsProduct (not the raw API shape)
 export interface MappedNutriments {
   macronutrients?: {
     protein?: number;
@@ -74,11 +69,9 @@ export interface MappedNutriments {
     caffeine?: number;
     salt?: number;
   };
-  // Allow flat nutriment keys from NUTRIMENT_PROPERTIES and any additional nutriments
   [key: string]: unknown;
 }
 
-// Type for v3 nutrition data structure
 export interface V3Nutrient {
   value?: number;
   value_per_100g?: number;
@@ -99,7 +92,6 @@ export interface V3Nutrition {
   data_per_serving?: V3NutritionSet;
 }
 
-// Type guard for successful food product state with nutrition data (V3 API)
 export interface SuccessFoodProductState {
   status: 'success';
   product: ProductV3 & {

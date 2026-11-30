@@ -4,7 +4,6 @@ import { join } from 'path';
 const root = join(__dirname, '..', '..');
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
 
-// Jest has no screen-rendering harness here, so these follow the other source checks.
 describe('the "more below" scroll cue', () => {
   it('fades into the surface it sits on, never a fixed dark scrim', () => {
     const hook = read('hooks/useScrollFade.tsx');
@@ -27,24 +26,18 @@ describe('the "more below" scroll cue', () => {
   it('is on by default in every FullScreenModal that owns its scroller, above the footer', () => {
     const modal = read('components/modals/FullScreenModal.tsx').replace(/\s+/g, ' ');
 
-    // Subtle unless a modal asks for the full cue or none.
     expect(modal).toContain("scrollCue?: ScrollCueVariant | 'none'");
     expect(modal).toContain("scrollCue = 'subtle'");
     expect(modal).toContain("scrollCue === 'full' ? 'full' : 'subtle'");
-    // A body that scrolls itself (`scrollable={false}`) draws its own cue, never a second one.
     expect(modal).toContain("const showsScrollCue = scrollable && scrollCue !== 'none'");
     expect(modal).toContain('{...(showsScrollCue ? scrollHandlers : {})}');
     expect(modal).toMatch(
       /\{showsScrollCue \? \( <View pointerEvents="box-none"[^>]*bottom: scrollCueBottom\(footerHeight\)/
     );
-    // The chevron scrolls the body's own ref, the caller's when it passed one.
     expect(modal).toContain('const bodyRef = scrollViewRef ?? ownScrollRef');
-    // The paywall's point is below the fold, so it keeps the full cue.
     expect(read('components/modals/PremiumModal.tsx')).toContain(
       "scrollCue={isPaywall ? 'full' : 'subtle'}"
     );
-    // Drawn after the footer: the chevron reaches into the footer's see-through top padding, which
-    // took its taps while the footer was drawn on top.
     expect(modal.indexOf('<BottomButtonWrapper')).toBeLessThan(
       modal.indexOf('bottom: scrollCueBottom(footerHeight)')
     );
@@ -55,7 +48,6 @@ describe('the "more below" scroll cue', () => {
 
     expect(hook).toContain("export type ScrollCueVariant = 'full' | 'subtle'");
     expect(hook).toContain("variant: ScrollCueVariant = 'full'");
-    // The full cue keeps its look; the subtle one is smaller on every measure.
     expect(hook).toContain('full: { fade: 80, disc: 44, icon: 22, bottom: 12, opacity: 0.6 }');
     const subtle = hook.match(
       /subtle: \{ fade: (\d+), disc: (\d+), icon: (\d+), bottom: (\d+), opacity: ([\d.]+) \}/
@@ -67,7 +59,6 @@ describe('the "more below" scroll cue', () => {
     expect(icon).toBeLessThan(22);
     expect(bottom).toBeLessThan(12);
     expect(opacity).toBeLessThanOrEqual(0.6);
-    // A small disc still keeps a 44pt touch target, and says what it does.
     expect(hook).toContain('const slop = (44 - look.disc) / 2');
     expect(hook).toContain('bottom: Math.min(slop, look.bottom)');
     expect(hook).toContain("accessibilityLabel={t('common.a11y.scrollDown')}");
@@ -83,7 +74,6 @@ describe('the "more below" scroll cue', () => {
     expect(scrollCueBottom(Number.NaN)).toBe(0);
     expect(scrollCueBottom(150)).toBe(150 - BOTTOM_BUTTON_TOP_FADE);
     expect(scrollCueBottom(10)).toBe(0);
-    // The constant is the wrapper's own top padding (pt-6 = 24px).
     expect(BOTTOM_BUTTON_TOP_FADE).toBe(24);
     expect(read('components/BottomButtonWrapper.tsx')).toContain('className="px-6 pb-6 pt-6"');
     expect(read('components/modals/FullScreenModal.tsx')).toContain(

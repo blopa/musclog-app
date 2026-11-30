@@ -1,9 +1,3 @@
-/**
- * Rule table for the Premium view model (plan 11 item 7). Each row is one branch:
- * status null -> loading; not_enrolled -> not_subscribed; active/exhausted/revoked/removed;
- * a config that is disabled or not accepting; a failed config read; the action failures; the
- * Worker's signal; the 80% warning.
- */
 import type { HostedConfig, PremiumStatus, UsageSnapshot } from '../premiumState';
 import {
   buildPremiumViewModel,
@@ -112,7 +106,6 @@ describe('usage and hosted switch', () => {
 });
 
 describe('notice', () => {
-  // Each row: the inputs, and the notice the screen must show.
   const table: [string, Partial<PremiumViewInput>, string | null][] = [
     ['loading has no notice', { status: null }, null],
     ['a clean subscribable state has none', {}, null],

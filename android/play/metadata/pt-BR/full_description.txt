@@ -3,7 +3,7 @@ O Musclog é um registro de treino e contador de calorias gratuito e de código 
 
 <b>Nada bloqueado</b>
 • Rotinas e fichas de treino ilimitadas, e todo o seu histórico.
-• Todos os gráficos, exportações e backups estão incluídos e são gratuitos.
+• Gráficos, exportações e backups são todos gratuitos.
 
 <b>Registro de treino e diário de academia</b>
 • Registre séries, repetições e carga em segundos, com descanso, aquecimento, super-séries e anotações por exercício.
@@ -37,13 +37,15 @@ O Musclog é um registro de treino e contador de calorias gratuito e de código 
 • Escolha como o treinador fala com você. Nada no Musclog exige IA.
 
 <b>Musclog Iron (opcional)</b>
-O Musclog Iron é uma assinatura mensal que atende pedidos de IA sem a sua própria chave. O pagamento é cobrado na sua conta da loja e renova automaticamente todo mês, a menos que você cancele nas configurações da sua conta da loja pelo menos 24 horas antes da renovação. O restante do Musclog continua gratuito. Termos: https://musclog.app/en/terms
+O Musclog Iron é uma assinatura mensal que atende pedidos de IA sem a sua própria chave. O pagamento é cobrado na sua conta da loja e renova automaticamente todo mês, a menos que você cancele nas configurações da sua conta da loja pelo menos 24 horas antes da renovação. As outras funções continuam gratuitas. Termos: https://musclog.app/en/terms
+
+Compras únicas opcionais adicionam só um selo de apoiador.
 
 <b>Privacidade por padrão</b>
 • Peso, gordura corporal e registros de alimentos são criptografados no seu dispositivo.
-• Bloqueie o app inteiro ou só ciclo, treino, alimentação ou progresso, com biometria ou senha do celular.
+• Bloqueie o app inteiro ou só ciclo, treino, alimentação ou progresso, com biometria ou senha.
 • Exporte ou faça backup dos seus dados, ou leve-os a outro celular com QR codes, sem nuvem.
-• Relatórios de falhas anônimos ajudam a corrigir bugs e podem ser desativados.
-• Widgets, temas de cor e idiomas: English, Español, Nederlands, Português (Brasil), Русский, Deutsch, Français, Italiano, Polski e Türkçe.
+• Relatórios anônimos de falhas ajudam a corrigir bugs; são opcionais.
+• Widgets, temas e idiomas: English, Español, Nederlands, Português (Brasil), Русский, Deutsch, Français, Italiano, Polski e Türkçe.
 
 O Musclog não é um dispositivo médico e não diagnostica, trata, cura nem previne nenhuma condição médica. Consulte um profissional de saúde para orientação, diagnóstico ou tratamento médico.

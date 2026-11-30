@@ -14,16 +14,11 @@ import { STRENGTH_LEVELS } from '@/utils/strengthLevel';
 
 const GRADED_IDS = [...STRENGTH_GRADED_EXERCISE_IDS];
 
-/** Strongest level first; within a level, the higher relative strength first. */
 function strongestFirst(a: ExerciseStrengthGrade, b: ExerciseStrengthGrade): number {
   const byLevel = STRENGTH_LEVELS.indexOf(b.grade.level) - STRENGTH_LEVELS.indexOf(a.grade.level);
   return byLevel !== 0 ? byLevel : b.grade.normalizedStrength - a.grade.normalizedStrength;
 }
 
-/**
- * Strength levels for the graded lifts the user has trained. Renders nothing when there is no
- * grade and nothing trained, and reads nothing while the workout area is locked.
- */
 export function StrengthLevelsCard() {
   const { t } = useTranslation();
   const { isLocked } = useAppLock();
@@ -42,8 +37,6 @@ export function StrengthLevelsCard() {
   return (
     <GenericCard variant="flat">
       <View className="gap-4 p-4">
-        {/* No mascot here: this card is a permanent part of Progress, and a flexing Loggy beside a
-            Novice grade reads as a taunt. He belongs to moments, not to a list. */}
         <Text className="text-lg font-semibold text-text-primary">{t('strengthLevels.title')}</Text>
         {rows.length === 0 ? (
           <Text className="text-base text-text-secondary">{t('strengthLevels.addWeighIn')}</Text>

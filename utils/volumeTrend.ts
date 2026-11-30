@@ -3,7 +3,6 @@ import { format } from 'date-fns';
 
 import { getXAxisLabels, type XAxisLabel } from './chartUtils';
 
-/** One chart point: `x` is the session's index, `y` its volume scaled to the chart height. */
 export type VolumeTrendPoint = { x: number; y: number };
 
 export type VolumeTrend = {
@@ -14,7 +13,6 @@ export type VolumeTrend = {
 
 export type VolumeTrendEntry = {
   id: string;
-  /** Epoch ms the session started (falls back to completion time). */
   date: number;
   volume: number;
 };
@@ -23,11 +21,6 @@ export const EMPTY_VOLUME_TREND: VolumeTrend = { percentage: 0, data: [], labels
 
 const CHART_HEIGHT = 100;
 
-/**
- * Turns per-session volumes into the chart series shared by the workout and the per-exercise
- * trend. The change is measured against the session before `currentId`; fewer than two
- * sessions is no trend at all.
- */
 export function buildVolumeTrend(
   entries: VolumeTrendEntry[],
   currentId: string,
@@ -50,10 +43,8 @@ export function buildVolumeTrend(
   const minVolume = Math.min(...volumes);
   const range = Math.max(...volumes) - minVolume || 1;
 
-  // The x value is the index so `getXAxisLabels` and the chart domain line up.
   const data: VolumeTrendPoint[] = sorted.map((entry, index) => ({
     x: index,
-    // The chart's y axis points up, so the highest volume gets the largest y.
     y: ((entry.volume - minVolume) / range) * CHART_HEIGHT,
   }));
 

@@ -40,7 +40,6 @@ const mockGetActiveGoals = ExerciseGoalService.getActiveGoals as jest.Mock;
 const mockGetGoalHistory = ExerciseGoalService.getGoalHistory as jest.Mock;
 const mockHandleError = handleError as jest.Mock;
 
-/** Drives the sentinel observer the hook subscribes to. */
 function mockGoalsTable() {
   const subject = new Subject<unknown[]>();
   const unsubscribe = jest.fn();
@@ -91,7 +90,6 @@ describe('useExerciseGoals', () => {
     expect(mockGetGoalHistory).not.toHaveBeenCalled();
   });
 
-  // The "is there another page?" answer comes from a 1-row probe query rather than a count.
   it('probes for a further page when the first history page comes back full', async () => {
     mockGoalsTable();
     mockGetGoalHistory
@@ -128,8 +126,6 @@ describe('useExerciseGoals', () => {
       useExerciseGoals({ batchSize: 2, initialLimit: 2, mode: 'history' })
     );
 
-    // Gate on `isLoading`, not on `hasMore`: `loadInitial` optimistically sets `hasMore` true
-    // before it has fetched anything, so `offset` is still 0 at that point.
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.hasMore).toBe(true);
 
@@ -140,9 +136,6 @@ describe('useExerciseGoals', () => {
     expect(result.current.hasMore).toBe(false);
   });
 
-  // Deliberate contrast with `useNotes`, which grows a single observed window: here the sentinel
-  // observer re-runs `loadInitial()`, so any edit to the table throws away the pages the user
-  // pulled in with "Load more" and resets the list to the first page.
   it('resets pagination back to the first page when the goals table changes', async () => {
     const { subject } = mockGoalsTable();
     mockGetGoalHistory

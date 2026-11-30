@@ -19,13 +19,10 @@ import { calculateAverage1RM } from '@/utils/workoutCalculator';
 import { MAX_REPS_IN_RESERVE } from './oneRepMaxModel';
 import { isInRange, isWholeInRange, parseToolNumber } from './toolNumbers';
 
-/** Body weight the page accepts, in kilograms. */
 export const MIN_BODY_WEIGHT_KG = 20;
 export const MAX_BODY_WEIGHT_KG = 400;
-/** Lifted weight the page accepts, in kilograms (the one-rep-max tool's bound). */
 export const MAX_LIFTED_WEIGHT_KG = 2500;
 
-/** The levels a boundary table lists, lowest first (beginner has no boundary of its own). */
 const TABLE_BOUNDARIES: readonly { level: StrengthLevel; boundary: number }[] = [
   { level: 'novice', boundary: RS_NOVICE },
   { level: 'intermediate', boundary: RS_INTERMEDIATE },
@@ -41,20 +38,14 @@ interface CatalogueRow {
 }
 
 export interface StrengthLift {
-  /** Catalogue id, `fx-<slug>`. */
   id: string;
   slug: string;
   name: string;
   muscleGroup: MuscleGroup;
   loadMultiplier: number;
-  /** Dumbbell lifts are graded per hand: both the benchmark and the logged weight are per hand. */
   perHand: boolean;
 }
 
-/**
- * The lifts that get a level, from the same list the app grades. `nameFor` supplies the name in
- * the visitor's language (the page passes the localized catalogue copy).
- */
 export function strengthLifts(nameFor: (slug: string) => string): StrengthLift[] {
   const rows = exercisesData as CatalogueRow[];
 
@@ -88,7 +79,6 @@ export type StrengthCheckValidation =
 export interface StrengthCheckFields {
   units: Units;
   gender: StrengthGender;
-  /** The lift the visitor picked; null when nothing valid is selected. */
   lift: StrengthLift | null;
   bodyWeightText: string;
   weightText: string;
@@ -96,12 +86,6 @@ export interface StrengthCheckFields {
   reserveText: string;
 }
 
-/**
- * Reads the fields. Body weight, weight and reps are required: while any is empty the page shows
- * nothing (`problem: null`). The weight fields are typed in the visitor's units and converted to
- * kilograms here, once. Reps above `MAX_E1RM_REPS` are refused for the same reason the
- * one-rep-max tool refuses them: a long set measures endurance, not strength.
- */
 export function validateStrengthCheck({
   units,
   gender,
@@ -156,16 +140,10 @@ export function validateStrengthCheck({
 
 export interface StrengthTableRow {
   level: StrengthLevel;
-  /** Estimated one-rep max a man of this body weight needs for the level. */
   maleKg: number;
-  /** Same for the women's scale, which the app uses for a female lifter on this body region. */
   femaleKg: number;
 }
 
-/**
- * The estimated 1RM each level needs at a body weight, on both scales, for this lift. The same
- * arithmetic `gradeStrength` inverts, so a table row and a grade cannot disagree.
- */
 export function strengthTable(bodyWeightKg: number, lift: StrengthLift): StrengthTableRow[] {
   const benchmark = bodyWeightKg * loadBenchmarkFor(lift.loadMultiplier);
 
@@ -176,7 +154,6 @@ export function strengthTable(bodyWeightKg: number, lift: StrengthLift): Strengt
   }));
 }
 
-/** The grade for an estimated 1RM, from the app's own `gradeStrength`. Null when ungradable. */
 export function gradeEstimate({
   estimated1RmKg,
   bodyWeightKg,
@@ -200,10 +177,6 @@ export interface StrengthCheckResult {
   table: StrengthTableRow[];
 }
 
-/**
- * The estimate (the app's averaged formula for a logged set, with reps in reserve), its grade and
- * the table. Null when the lift cannot be graded.
- */
 export function checkStrength(input: StrengthCheckInput): StrengthCheckResult | null {
   const estimated1RmKg = calculateAverage1RM(input.weightKg, input.reps, input.repsInReserve);
   const grade = gradeEstimate({

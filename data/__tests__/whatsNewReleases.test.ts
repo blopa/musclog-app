@@ -125,7 +125,6 @@ describe('the pages of 2.16.0', () => {
       expect(blocks.map((block) => block.type)).toEqual(['info', 'action', 'featureList']);
       expect(blocks[0]).toMatchObject({ type: 'info', pose });
       expect(blocks[1]).toMatchObject({ type: 'action', action, primary: true });
-      // Nothing in the list is tappable: it describes the feature, the button opens it.
       const list = blocks[2] as Extract<(typeof blocks)[number], { type: 'featureList' }>;
       expect(list.items).toHaveLength(3);
       expect(list.items.every((item) => item.action === undefined)).toBe(true);

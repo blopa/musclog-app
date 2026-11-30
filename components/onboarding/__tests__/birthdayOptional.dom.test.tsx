@@ -5,9 +5,6 @@ import QuickBodyStatsScreen from '@/app/app/onboarding/quick-body-stats';
 import { ReviewFieldEditor } from '@/components/aiOnboarding/ReviewFieldEditor';
 import { localDayStartMs } from '@/utils/calendarDate';
 
-// The birthday is the person's own answer and it is optional. A calendar confirmed untouched
-// answers nothing, and a birthday under 16 is told about but never blocks Continue.
-
 const mockInitializeUser = jest.fn(async (_data: { dateOfBirth: number | null }) => undefined);
 const mockCommitProfile = jest.fn(async (_answers: Record<string, unknown>) => undefined);
 const mockReadBodyStatsDraft = jest.fn(async (): Promise<{ birthDate?: string }> => ({}));
@@ -54,7 +51,6 @@ jest.mock('@/components/theme/Button', () => ({
     </button>
   ),
 }));
-// Rendered as a button so the Clear action of BirthdayNotes can be pressed.
 jest.mock('@/components/theme/TextButton', () => ({
   TextButton: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button onClick={onPress}>{label}</button>
@@ -65,8 +61,6 @@ jest.mock('@/components/theme/TextInput', () => ({ TextInput: () => null }));
 jest.mock('@/components/theme/StepperInlineInput', () => ({ StepperInlineInput: () => null }));
 jest.mock('@/components/modals/HeightPickerInput', () => ({ HeightPickerInput: () => null }));
 jest.mock('@/components/modals/HeightPickerModal', () => ({ HeightPickerModal: () => null }));
-// The calendar is covered elsewhere. "confirm untouched" is a person pressing Confirm without
-// choosing a day, so it hands back whatever the calendar opened on.
 jest.mock('@/components/modals/DatePickerModal', () => ({
   DatePickerModal: ({
     visible,
@@ -117,7 +111,6 @@ const CONTINUE = 'onboarding.quickBodyStats.continue';
 
 const continueButton = () => screen.getByText(CONTINUE) as HTMLButtonElement;
 
-/** Renders and lets the screen's load effect (saved answers, Health prefill) finish. */
 async function renderLoaded(element: React.ReactElement) {
   await act(async () => {
     render(element);

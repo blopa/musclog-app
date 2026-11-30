@@ -99,21 +99,11 @@ export function hasDraftInput(draft: MealPhotoDraft): boolean {
 }
 
 export type MealCameraControls = {
-  /**
-   * The camera is open only to add to a draft started in the details sheet: the mode picker is
-   * hidden (another mode would orphan the draft) and close/back returns to the sheet.
-   */
   addingToDraft: boolean;
-  /** How many images one gallery pick may return: the photo slots left in the draft, at least 1. */
   gallerySelectionLimit: number;
-  /**
-   * Whether the draft has a free photo slot. When false the shutter and gallery must not take a
-   * photo (the reducer would drop it silently); the person goes back to the details sheet instead.
-   */
   canAddPhoto: boolean;
 };
 
-/** What the smart camera offers while the detailed meal-photo flow is (or isn't) running. */
 export function mealCameraControls({
   detailedFlow,
   isMealPhotoMode,
@@ -123,7 +113,6 @@ export function mealCameraControls({
   detailedFlow: boolean;
   isMealPhotoMode: boolean;
   draft: MealPhotoDraft;
-  /** Already `photoLimit(...)`. */
   limit: number;
 }): MealCameraControls {
   if (!detailedFlow || !isMealPhotoMode) {

@@ -37,13 +37,15 @@ Musclog is een gratis, open source fitnesslogboek en calorieënteller. De app st
 • Kies hoe de coach tegen je praat. Niets in Musclog vereist AI.
 
 <b>Musclog Iron (optioneel)</b>
-Musclog Iron is een maandelijks abonnement dat AI-verzoeken beantwoordt zonder je eigen sleutel. De betaling wordt van je store-account afgeschreven en het abonnement wordt elke maand automatisch verlengd, tenzij je het uiterlijk 24 uur vóór de verlenging opzegt in de instellingen van je store-account. Al het andere in Musclog blijft gratis. Voorwaarden: https://musclog.app/en/terms
+Musclog Iron is een maandelijks abonnement dat AI-verzoeken beantwoordt zonder je eigen sleutel. De betaling wordt van je store-account afgeschreven en het abonnement wordt elke maand automatisch verlengd, tenzij je het uiterlijk 24 uur vóór de verlenging opzegt in de instellingen van je store-account. Alle andere functies blijven gratis. Voorwaarden: https://musclog.app/en/terms
+
+Optionele eenmalige aankopen geven alleen een supporterbadge.
 
 <b>Privé door ontwerp</b>
 • Gewicht, vetpercentage en voedingslogs worden op je toestel versleuteld.
 • Vergrendel de hele app of alleen cyclus-, training-, voedings- of voortgangsgegevens, met biometrie of toegangscode.
 • Exporteer of maak een back-up van je gegevens, of verplaats ze met QR-codes naar een andere telefoon, zonder cloud.
-• Anonieme crashrapporten helpen fouten op te lossen en kun je in de instellingen uitzetten.
-• Widgets, kleurthema's en talen: English, Español, Nederlands, Português (Brasil), Русский, Deutsch, Français, Italiano, Polski en Türkçe.
+• Anonieme crashrapporten helpen fouten oplossen; uit te zetten.
+• Widgets, thema's en talen: English, Español, Nederlands, Português (Brasil), Русский, Deutsch, Français, Italiano, Polski en Türkçe.
 
 Musclog is geen medisch hulpmiddel: het stelt geen diagnoses en behandelt, geneest of voorkomt geen medische aandoeningen. Raadpleeg een zorgverlener voor medisch advies, diagnose of behandeling.

@@ -30,7 +30,6 @@ import { isMusclogGatewayAvailable } from '@/utils/musclogGatewayAvailability';
 
 type KeyProvider = 'gemini' | 'openai' | 'claude';
 
-/** Where a person gets a key, kept to the one page per provider rather than a tutorial. */
 const KEY_PAGES: Record<KeyProvider, string> = {
   gemini: 'https://aistudio.google.com/apikey',
   openai: 'https://platform.openai.com/api-keys',
@@ -64,12 +63,6 @@ const KEY_PAGE_LABEL_KEYS: Record<KeyProvider, string> = {
   claude: 'aiOnboarding.provider.openClaude',
 };
 
-/**
- * Picks the AI that runs the setup chat: free Musclog AI, the person's own Gemini, OpenAI or Claude key,
- * or a provider already set up. A key is saved (through the app's normal encrypted settings) only
- * after the provider accepts it, and stays saved if they leave: it belongs to the app, not to this
- * flow, and Settings → AI removes it.
- */
 export default function AiProviderScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -86,10 +79,7 @@ export default function AiProviderScreen() {
   const [checking, setChecking] = useState(false);
   const [failure, setFailure] = useState<Exclude<AiKeyTestResult, 'ok'> | null>(null);
   const [problem, setProblem] = useState(false);
-  // Choosing any provider but the phone's own sends the setup chat to it, so it is confirmed first.
   const consent = useAiConsentGate();
-  // Premium is an option only in builds where it is switched on. Choosing it opens the Premium
-  // screen; it never selects a provider by itself (no skipMusclogApi, no draft change).
   const premium = usePremium();
   const [premiumVisible, setPremiumVisible] = useState(false);
 
@@ -111,8 +101,6 @@ export default function AiProviderScreen() {
 
   const choose = useCallback(
     async (provider: CoachAIProvider) => {
-      // A provider chosen here keeps working afterwards: the later "Musclog AI" step is skipped so
-      // the free tier (which outranks a key) cannot quietly replace it.
       await draftApi.update({ provider, skipMusclogApi: true, path: 'chat' });
       go('chat');
     },
@@ -340,7 +328,6 @@ export default function AiProviderScreen() {
         </View>
       </KeyboardAwareScrollView>
 
-      {/* Opened only from the list above, never while the consent modal is open. */}
       <PremiumModal visible={premiumVisible} onClose={() => setPremiumVisible(false)} />
       {/* eslint-disable-next-line local/no-sibling-modals */}
       <AiProviderConsentModal

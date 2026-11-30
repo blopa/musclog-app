@@ -52,8 +52,6 @@ describe('runCameraWarmUp', () => {
     expect(mockFileDelete).not.toHaveBeenCalled();
   });
 
-  // The shutter path (takeSnapshot) never awaits this promise; a rejection here would only
-  // produce a pointless unhandled-rejection warning.
   it('resolves instead of rejecting when the capture fails', async () => {
     const takePhoto = jest.fn().mockRejectedValue(new Error('camera not ready'));
 

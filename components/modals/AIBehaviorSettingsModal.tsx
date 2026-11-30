@@ -10,6 +10,7 @@ import {
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { ThinkingLevelPicker } from '@/components/ai/ThinkingLevelPicker';
 import { CoachPersonaPicker } from '@/components/coach/CoachPersonaPicker';
+import { VoiceAutoSendPicker } from '@/components/settings/VoiceAutoSendPicker';
 import { VoiceToolsSheet } from '@/components/settings/VoiceToolsSheet';
 import NewNumericalInput from '@/components/theme/NewNumericalInput';
 import { SectionLabel } from '@/components/theme/SectionLabel';
@@ -26,7 +27,6 @@ import { canOfferVoiceInput } from '@/utils/voiceInput';
 import { AiCustomPromptsModal } from './AiCustomPromptsModal';
 import { FullScreenModal } from './FullScreenModal';
 
-/** One whole key per meal camera flow (label and what it does), so the translation check sees each. */
 export const AI_MEAL_CAMERA_FLOW_KEYS: Record<AiMealCameraFlow, { label: string; hint: string }> = {
   detailed: {
     label: 'settings.aiSettings.mealCameraFlow.detailed',
@@ -38,7 +38,6 @@ export const AI_MEAL_CAMERA_FLOW_KEYS: Record<AiMealCameraFlow, { label: string;
   },
 };
 
-/** One whole key per photo quality tier (label and what it means), so the translation check sees each. */
 export const AI_IMAGE_TIER_KEYS: Record<AiImageTier, { label: string; hint: string }> = {
   low: {
     label: 'settings.aiSettings.photoQuality.tier.low.label',
@@ -63,18 +62,13 @@ type AIBehaviorSettingsModalProps = {
   onClose: () => void;
 };
 
-/**
- * How the AI behaves once a provider is chosen: daily insights, how hard it thinks, what it
- * remembers, how photos are prepared, the coach's personality and custom prompts. Which provider
- * answers (keys, models, Musclog Iron, on-device) is `AISettingsModal`.
- */
 export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettingsModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const [isCustomPromptsVisible, setIsCustomPromptsVisible] = useSubModalVisibility(visible);
   const [isVoiceToolsVisible, setIsVoiceToolsVisible] = useSubModalVisibility(visible);
   const { aiProvider, isAiConfigured } = useSettings();
-  const showVoiceTools = isAiConfigured && canOfferVoiceInput(Platform);
+  const showVoiceSection = canOfferVoiceInput(Platform);
   const isOnDeviceActive = aiProvider === 'on-device';
 
   const {
@@ -101,7 +95,6 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
     flushAllPendingChanges,
   } = useDebouncedSettings(500);
 
-  // Flush pending settings changes when the modal closes.
   useEffect(() => {
     if (!visible) {
       flushAllPendingChanges();
@@ -156,7 +149,6 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
   return (
     <FullScreenModal visible={visible} onClose={onClose} title={t('settings.aiBehavior.title')}>
       <View className="gap-6 px-4 py-6" style={{ minHeight: '100%' }}>
-        {/* How hard it thinks comes first: it decides how many requests every other feature makes. */}
         <ThinkingLevelPicker
           value={debouncedThinkingLevel}
           onChange={handleThinkingLevelChange}
@@ -164,7 +156,6 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
           parentVisible={visible}
         />
 
-        {/* Insights & Alerts Section */}
         <View>
           <SectionLabel className="mb-2 px-1">
             {t('settings.aiSettings.insightsAlerts')}
@@ -175,7 +166,6 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
           </View>
         </View>
 
-        {/* Memory Settings Section */}
         <View>
           <SectionLabel className="mb-2 px-1">
             {t('settings.aiSettings.memorySettings')}
@@ -207,7 +197,6 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
           </View>
         </View>
 
-        {/* Image Processing Section */}
         <View>
           <SectionLabel className="mb-2 px-1">
             {t('settings.aiSettings.imageProcessing')}
@@ -219,7 +208,6 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
             sendFoundationFoodsToLlm={debouncedSendFoundationFoodsToLlm}
             onSendFoundationFoodsToLlmChange={handleSendFoundationFoodsToLlmChange}
           />
-          {/* Photos shrink before they leave the device on native; web sends them as they are. */}
           {Platform.OS !== 'web' ? (
             <View
               className="mt-4 gap-2 px-1"
@@ -270,7 +258,6 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
           </View>
         </View>
 
-        {/* Coach personality */}
         <View>
           <SectionLabel className="mb-1 px-1">{t('coach.personaPicker.title')}</SectionLabel>
           <Text className="mb-2 px-1 text-xs text-text-secondary">
@@ -279,51 +266,55 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
           <CoachPersonaPicker />
         </View>
 
-        {showVoiceTools ? (
+        {showVoiceSection ? (
           <View>
             <SectionLabel className="mb-2 px-1">{t('voiceInput.tools.sectionTitle')}</SectionLabel>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setIsVoiceToolsVisible(true)}
-              className="overflow-hidden rounded-control border bg-bg-card active:bg-bg-tint"
-              style={{
-                borderColor: theme.colors.border.light,
-                borderWidth: theme.borderWidth.thin,
-              }}
-            >
-              <View className="flex-row items-center justify-between p-4">
-                <View className="min-w-0 flex-1 flex-row items-center gap-3">
-                  <View
-                    style={{
-                      width: theme.size['8'],
-                      height: theme.size['8'],
-                      borderRadius: theme.borderRadius.full / 2,
-                      backgroundColor: theme.colors.accent.primary20,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0,
-                    }}
-                  >
-                    <Mic size={theme.iconSize.md} color={theme.colors.accent.primary} />
+            <View className="gap-4">
+              {isAiConfigured ? (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setIsVoiceToolsVisible(true)}
+                  className="overflow-hidden rounded-control border bg-bg-card active:bg-bg-tint"
+                  style={{
+                    borderColor: theme.colors.border.light,
+                    borderWidth: theme.borderWidth.thin,
+                  }}
+                >
+                  <View className="flex-row items-center justify-between p-4">
+                    <View className="min-w-0 flex-1 flex-row items-center gap-3">
+                      <View
+                        style={{
+                          width: theme.size['8'],
+                          height: theme.size['8'],
+                          borderRadius: theme.borderRadius.full / 2,
+                          backgroundColor: theme.colors.accent.primary20,
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <Mic size={theme.iconSize.md} color={theme.colors.accent.primary} />
+                      </View>
+                      <View className="min-w-0 flex-1">
+                        <Text className="text-sm font-medium text-text-primary">
+                          {t('voiceInput.tools.rowTitle')}
+                        </Text>
+                        <Text className="text-xs text-text-secondary" style={{ marginTop: 2 }}>
+                          {t('voiceInput.tools.rowDescription')}
+                        </Text>
+                      </View>
+                    </View>
+                    <View className="shrink-0 justify-center pl-2">
+                      <ChevronRight size={theme.iconSize.md} color={theme.colors.text.tertiary} />
+                    </View>
                   </View>
-                  <View className="min-w-0 flex-1">
-                    <Text className="text-sm font-medium text-text-primary">
-                      {t('voiceInput.tools.rowTitle')}
-                    </Text>
-                    <Text className="text-xs text-text-secondary" style={{ marginTop: 2 }}>
-                      {t('voiceInput.tools.rowDescription')}
-                    </Text>
-                  </View>
-                </View>
-                <View className="shrink-0 justify-center pl-2">
-                  <ChevronRight size={theme.iconSize.md} color={theme.colors.text.tertiary} />
-                </View>
-              </View>
-            </Pressable>
+                </Pressable>
+              ) : null}
+              <VoiceAutoSendPicker parentVisible={visible} />
+            </View>
           </View>
         ) : null}
 
-        {/* Custom Prompts Section */}
         <View>
           <SectionLabel className="mb-2 px-1">
             {t('settings.aiSettings.customPrompts')}

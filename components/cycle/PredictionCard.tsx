@@ -33,11 +33,6 @@ const SUPPRESSED_KEYS = {
   menopause: 'cycle.complete.stageMenopauseHint',
 } as const;
 
-/**
- * The next-period estimate as a range with its confidence, never a lone date. Each state says what
- * the app knows and why: not enough data, hidden by choice, not meaningful for the person's
- * situation, or simply later than their usual range (stated plainly, without alarm).
- */
 export function PredictionCard({ onOpenDetails }: PredictionCardProps) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();

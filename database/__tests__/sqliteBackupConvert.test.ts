@@ -76,7 +76,7 @@ describe('convertSqliteBackupToJson', () => {
     getAllSync.mockReturnValue([]);
     await expect(convertSqliteBackupToJson(snapshotRef())).rejects.toThrow(/no tables/i);
     expect(dumpDatabaseWithQueryRunner).not.toHaveBeenCalled();
-    expect(closeSync).toHaveBeenCalledTimes(1); // opened, so it must be closed
+    expect(closeSync).toHaveBeenCalledTimes(1);
   });
 
   it('converts a valid snapshot, stamping its own schema version, and closes the db', async () => {

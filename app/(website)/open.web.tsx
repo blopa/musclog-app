@@ -33,8 +33,6 @@ export default function Open() {
 
   useEffect(() => {
     const parsed = parseOpenFragment(window.location.hash);
-    // Only a link with a payload replaces the state: React's dev double effect would otherwise
-    // wipe it with the (by then removed) empty fragment.
     if (!parsed) {
       return;
     }

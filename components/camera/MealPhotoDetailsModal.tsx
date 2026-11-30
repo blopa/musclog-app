@@ -25,7 +25,6 @@ import {
 
 const TILE_SIZE = 112;
 
-// Whole-key tables: `check-translations` cannot see template-built keys.
 const ORIGIN_KEYS: Record<MealOrigin, string> = {
   home: 'food.mealPhotos.origin.home',
   restaurant: 'food.mealPhotos.origin.restaurant',
@@ -43,12 +42,9 @@ type MealPhotoDetailsModalProps = {
   visible: boolean;
   draft: MealPhotoDraft;
   dispatch: (action: MealPhotoDraftAction) => void;
-  /** Already `min(5, provider limit)`. */
   photoLimit: number;
-  /** The parent closes the sheet and returns to the viewfinder. */
   onAddPhoto: () => void;
   onEstimate: () => void;
-  /** The parent resets the draft and closes everything. */
   onDiscard: () => void;
   errorMessage?: string | null;
 };
@@ -57,12 +53,6 @@ function FieldLabel({ children }: { children: string }) {
   return <Text className="text-sm font-semibold text-text-secondary">{children}</Text>;
 }
 
-/**
- * The step after cropping: the photos taken so far (sideways, with a + tile for more) and a few
- * optional questions about the meal. Everything but the photos is optional, and Estimate works
- * with nothing filled in. Rendered by `SmartCameraModal` as its child, so the discard
- * confirmation lives inside it too.
- */
 export function MealPhotoDetailsModal({
   visible,
   draft,

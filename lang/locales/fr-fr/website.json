@@ -605,7 +605,7 @@
     "privacy": {
       "titleStart": "Politique de",
       "titleHighlight": "confidentialité",
-      "lastUpdated": "Dernière mise à jour : 27 novembre 2026",
+      "lastUpdated": "Dernière mise à jour : 29 novembre 2026",
       "highlights": {
         "dataProtection": {
           "title": "Protection des données",
@@ -680,7 +680,8 @@
               "Les données que tu exportes, sauvegardes, partages ou transfères toi-même vers un autre appareil.",
               "Les données d'utilisation issues des visites du site web (voir « Statistiques du site » ci-dessous).",
               "Requêtes pour les images d'exercices, que l'application charge depuis musclog.app lorsqu'elle les affiche. Comme toute requête web, elles révèlent Ton adresse IP au serveur web.",
-              "Un rapport que Tu choisis d'envoyer à propos d'une réponse de l'IA (voir « Rapports de plantage anonymes » ci-dessous)."
+              "Un rapport que Tu choisis d'envoyer à propos d'une réponse de l'IA (voir « Rapports de plantage anonymes » ci-dessous).",
+              "Ouvrir l'écran « Soutenir Musclog », ou acheter ou restaurer un achat de soutien, ce qui contacte RevenueCat et ton store d'applications (voir « Achats de soutien » ci-dessous)."
             ]
           },
           "usageData": {
@@ -731,6 +732,10 @@
           "foodData": {
             "title": "Bases d'aliments",
             "content": "Quand Tu recherches un aliment ou scannes un code-barres, le texte de recherche ou le code-barres est envoyé à la base d'aliments choisie dans les paramètres de l'application : Open Food Facts, la base USDA FoodData Central ou la base alimentaire propre à Musclog, qui contient les informations produits des supermarchés aux Pays-Bas. Aucun compte, nom ni autre information personnelle n'est joint à ces requêtes, même si, comme toute requête Internet, elles révèlent Ton adresse IP au service qui les reçoit. Tu peux aussi choisir de ne rechercher que les aliments enregistrés sur Ton Appareil."
+          },
+          "supporter": {
+            "title": "Achats de soutien",
+            "content": "Si tu ouvres l'écran « Soutenir Musclog » dans l'application, ou si tu achètes ou restaures un achat de soutien, l'application crée un identifiant à partir d'une clé qui reste sur ton appareil (la même que celle qu'utilise Musclog Iron) et contacte RevenueCat, afin que les prix du store puissent être affichés et ton achat confirmé. RevenueCat traite cet identifiant, le statut de ton achat dans le store et les données techniques qu'un service d'achat d'application traite, comme ton adresse IP. Tant qu'un achat attend un résultat, l'application le vérifie de nouveau au lancement ou lorsque tu reviens dans l'application. Musclog ne reçoit ni nom, ni adresse e-mail, ni données de paiement : le paiement est géré par Apple ou Google. Le badge de soutien est stocké sur ton appareil et ne fait pas partie des sauvegardes. Supprimer toutes les données de l'application le conserve, car il enregistre un achat ; désinstaller l'application le retire de l'appareil."
           }
         },
         "trainingData": {
@@ -755,7 +760,7 @@
           "items": [
             "Avec les fournisseurs que tu choisis : les recherches d'aliments vont à la base d'aliments que tu sélectionnes, et les requêtes d'IA vont au fournisseur d'IA que tu configures.",
             "Avec Hugging Face, si tu choisis de télécharger le modèle d'IA sur l'appareil : comme tout téléchargement de fichier, la requête communique à Hugging Face l'adresse IP de ton appareil. Le modèle fonctionne ensuite sur ton appareil, et ce que tu lui demandes reste sur ton appareil.",
-            "Avec des prestataires de services qui exécutent une partie du Service pour Nous : Sentry (rapports de plantage, rapports que Tu envoies sur une réponse de l'IA, et rapports d'erreurs du service de Musclog Iron ne contenant aucun contenu de message ni identifiant), OpenRouter et Google (l'option gratuite Musclog AI), Cloudflare, OpenRouter ou Otari, et RevenueCat (Musclog Iron), GitHub et Cloudflare (hébergement du site web), et Google Analytics (le site web, uniquement après que Tu as accepté les analyses).",
+            "Avec des prestataires de services qui exécutent une partie du Service pour Nous : Sentry (rapports de plantage, rapports que Tu envoies sur une réponse de l'IA, et rapports d'erreurs du service de Musclog Iron ne contenant aucun contenu de message ni identifiant), OpenRouter et Google (l'option gratuite Musclog AI), Cloudflare, OpenRouter ou Otari, et RevenueCat (Musclog Iron), RevenueCat (achats de soutien), GitHub et Cloudflare (hébergement du site web), et Google Analytics (le site web, uniquement après que Tu as accepté les analyses).",
             "Lorsque la loi l'exige, comme décrit dans « Divulgation de tes données personnelles ».",
             "Avec ton consentement, par exemple lorsque tu exportes ou partages toi-même des données.",
             "Nous ne vendons pas tes données et ne les partageons pas avec des annonceurs ni des courtiers en données."
@@ -763,15 +768,15 @@
         },
         "retention": {
           "title": "Conservation de tes données personnelles",
-          "content": "Les données de l'application restent sur ton appareil jusqu'à ce que tu les supprimes ou que tu désinstalles l'application. Les rapports de plantage anonymes sont conservés par Sentry pendant une durée limitée, puis supprimés. OpenRouter ne conserve pas le contenu des requêtes envoyées via l'option gratuite Musclog AI ; Google peut les conserver comme décrit dans « Fonctions d'IA facultatives ». Pour Musclog Iron, ni OpenRouter ni Otari ne conservent le contenu des requêtes, hormis le contrôle d'OpenRouter décrit dans « Fonctions d'IA facultatives ». Le service de Musclog Iron conserve l'empreinte de chaque requête pendant 7 jours après sa réponse, les compteurs d'utilisation pendant 60 jours après la fin de la période de facturation à laquelle ils se rapportent, et l'identifiant de l'appareil jusqu'à ce que tu nous demandes de le supprimer (voir « Supprimer tes données personnelles » ci-dessous : contacte-nous par e-mail). Il ne conserve aucun contenu de messages ni de photos. Les données de statistiques du site sont conservées comme décrit dans « Statistiques du site »."
+          "content": "Les données de l'application restent sur ton appareil jusqu'à ce que tu les supprimes ou que tu désinstalles l'application. Les rapports de plantage anonymes sont conservés par Sentry pendant une durée limitée, puis supprimés. OpenRouter ne conserve pas le contenu des requêtes envoyées via l'option gratuite Musclog AI ; Google peut les conserver comme décrit dans « Fonctions d'IA facultatives ». Pour Musclog Iron, ni OpenRouter ni Otari ne conservent le contenu des requêtes, hormis le contrôle d'OpenRouter décrit dans « Fonctions d'IA facultatives ». Le service de Musclog Iron conserve l'empreinte de chaque requête pendant 7 jours après sa réponse, les compteurs d'utilisation pendant 60 jours après la fin de la période de facturation à laquelle ils se rapportent, et l'identifiant de l'appareil jusqu'à ce que tu nous demandes de le supprimer (voir « Supprimer tes données personnelles » ci-dessous : contacte-nous par e-mail). Il ne conserve aucun contenu de messages ni de photos. Les enregistrements des achats de soutien sont conservés par RevenueCat et ton store d'applications selon leurs propres politiques. Les données de statistiques du site sont conservées comme décrit dans « Statistiques du site »."
         },
         "transfer": {
           "title": "Transfert de tes données personnelles",
-          "content": "Les rapports de plantage, les recherches d'aliments, les requêtes d'IA, les vérifications d'abonnement et les statistiques du site sont traités par les services nommés dans cette politique de confidentialité, qui peuvent se trouver en dehors de ton pays et de l'Espace économique européen (par exemple Cloudflare, OpenRouter, Otari, RevenueCat et Sentry), où les lois sur la protection des données peuvent différer de celles de ta juridiction. Dans ce cas, Nous nous appuyons sur les garanties offertes par chaque prestataire, comme le Cadre de protection des données UE-États-Unis ou les clauses contractuelles types de la Commission européenne. Musclog prend des mesures raisonnables pour que ces données soient traitées de manière sécurisée et conformément à cette politique de confidentialité."
+          "content": "Les rapports de plantage, les recherches d'aliments, les requêtes d'IA, les vérifications d'abonnement et d'achat et les statistiques du site sont traités par les services nommés dans cette politique de confidentialité, qui peuvent se trouver en dehors de ton pays et de l'Espace économique européen (par exemple Cloudflare, OpenRouter, Otari, RevenueCat et Sentry), où les lois sur la protection des données peuvent différer de celles de ta juridiction. Dans ce cas, Nous nous appuyons sur les garanties offertes par chaque prestataire, comme le Cadre de protection des données UE-États-Unis ou les clauses contractuelles types de la Commission européenne. Musclog prend des mesures raisonnables pour que ces données soient traitées de manière sécurisée et conformément à cette politique de confidentialité."
         },
         "deletion": {
           "title": "Supprimer tes données personnelles",
-          "content": "Comme tes données sont stockées sur ton appareil, tu peux les supprimer à tout moment : supprimer des entrées une à une, effacer toutes les données depuis les réglages de données de l'application, ou désinstaller l'application. Musclog n'a pas de compte à supprimer, et Musclog Iron n'en a pas besoin : « Réinitialiser Musclog Iron » dans l'application oublie l'inscription de cet appareil à Musclog Iron et sa clé d'appareil, sans résilier ton abonnement, que tu gères dans ton compte du store. Si tu souhaites que Nous t'aidions à supprimer un rapport de plantage ou d'autres données ayant quitté ton appareil, y compris l'identifiant d'appareil de Musclog Iron, contacte-Nous par e-mail ; Nous traitons ces demandes dans un délai d'un mois."
+          "content": "Comme tes données sont stockées sur ton appareil, tu peux les supprimer à tout moment : supprimer des entrées une à une, effacer toutes les données depuis les réglages de données de l'application, ou désinstaller l'application. Musclog n'a pas de compte à supprimer, et Musclog Iron n'en a pas besoin : « Réinitialiser Musclog Iron » dans l'application oublie l'inscription de cet appareil à Musclog Iron et sa clé d'appareil, sans résilier ton abonnement, que tu gères dans ton compte du store. Si tu souhaites que Nous t'aidions à supprimer un rapport de plantage ou d'autres données ayant quitté ton appareil, y compris l'identifiant d'appareil utilisé par Musclog Iron et les achats de soutien, contacte-Nous par e-mail ; Nous traitons ces demandes dans un délai d'un mois."
         },
         "disclosure": {
           "title": "Divulgation de tes données personnelles",
@@ -836,6 +841,7 @@
           "content": "Lorsque le RGPD s'applique, Nous traitons les données personnelles sur les bases légales suivantes :",
           "items": [
             "Pour vérifier ton abonnement Musclog Iron et conserver son identifiant d'appareil et ses compteurs d'utilisation : exécution de Notre contrat avec toi (art. 6, § 1, point b)) et Notre intérêt légitime à prévenir les abus et les coûts incontrôlés (art. 6, § 1, point f)).",
+            "Pour afficher le prix d'un achat de soutien, le confirmer et le restaurer : exécution du contrat que tu demandes (Art. 6(1)(b)).",
             "Pour envoyer tes demandes à l'option gratuite Musclog AI, à Musclog Iron ou à un fournisseur que tu configures : ton consentement (art. 6, § 1, point a)), donné dans l'application avant tout envoi. Si ces requêtes contiennent des données de santé, comme des mesures corporelles, la nutrition ou les entraînements, c'est ton consentement explicite (art. 9, § 2, point a)). Tu peux le retirer en désactivant la fonction.",
             "Rapports de plantage anonymes : Notre intérêt légitime à trouver et corriger les bogues (art. 6, § 1, point f)). Tu peux t'y opposer en les désactivant.",
             "Statistiques du site web : ton consentement (art. 6, § 1, point a)), comme décrit dans « Statistiques du site »."
@@ -886,7 +892,7 @@
     "terms": {
       "titleStart": "Conditions",
       "conditions": "générales d'utilisation",
-      "lastUpdated": "Dernière mise à jour : 27 novembre 2026",
+      "lastUpdated": "Dernière mise à jour : 29 novembre 2026",
       "highlights": {
         "agreement": {
           "title": "Accord d'utilisation",
@@ -942,7 +948,7 @@
         },
         "subscription": {
           "title": "Abonnement Musclog Iron",
-          "content1": "Musclog Iron est un abonnement mensuel facultatif qui traite les requêtes d'IA via le service hébergé de Musclog, tu n'as donc pas besoin de ta propre clé. Le reste de Musclog est gratuit, et l'option gratuite Musclog AI ainsi que tes propres clés continuent de fonctionner sans lui. Le service hébergé de Musclog transmet tes requêtes via une passerelle d'IA, OpenRouter ou Otari (de Mozilla.ai), à des fournisseurs de modèles d'IA. La façon dont ils traitent tes requêtes est décrite dans Notre politique de confidentialité ainsi que dans leurs propres politiques de confidentialité et conditions, accessibles ci-dessous.",
+          "content1": "Musclog Iron est un abonnement mensuel facultatif qui traite les requêtes d'IA via le service hébergé de Musclog, tu n'as donc pas besoin de ta propre clé. Toutes les autres fonctionnalités de Musclog sont gratuites, et l'option gratuite Musclog AI ainsi que tes propres clés continuent de fonctionner sans lui. Le service hébergé de Musclog transmet tes requêtes via une passerelle d'IA, OpenRouter ou Otari (de Mozilla.ai), à des fournisseurs de modèles d'IA. La façon dont ils traitent tes requêtes est décrite dans Notre politique de confidentialité ainsi que dans leurs propres politiques de confidentialité et conditions, accessibles ci-dessous.",
           "content2": "L'abonnement est vendu et facturé par Apple ou Google, et non par Nous. Le prix est affiché dans l'application, dans ta devise, avant ton achat. Le paiement est débité de ton compte store à la confirmation, et l'abonnement se renouvelle automatiquement chaque mois, sauf si tu l'annules au moins 24 heures avant la fin de la période en cours. Tu peux le gérer ou l'annuler dans les réglages de ton compte store, et les remboursements sont traités par le store selon sa propre politique.",
           "content3": "Musclog Iron comprend un quota limité de requêtes d'IA, et l'application indique ce qu'il reste. Quand il est épuisé, l'IA hébergée est suspendue jusqu'à son renouvellement, et tes propres clés ainsi que l'option gratuite continuent de fonctionner. Restaurer les achats dans l'application réactive Musclog Iron pour un appareil connecté au compte store qui a effectué l'achat.",
           "content4": "Nous pouvons modifier Musclog Iron pour un motif valable, comme un changement de la loi ou des fournisseurs sur lesquels il repose. Si un changement le rend nettement moins bon pour Toi, Nous Te le dirons à l'avance et Tu pourras résilier sans frais avant qu'il prenne effet. Si Nous y mettons fin, Nous l'annoncerons dans l'application et sur ce site web, et Nous cesserons d'abord les nouveaux abonnements. Pour toute période que Tu as payée et que Tu ne peux pas utiliser, Tu peux demander un remboursement au store et Nous soutiendrons cette demande.",
@@ -993,6 +999,13 @@
         "eligibility": {
           "title": "Âge",
           "content": "Tu dois avoir au moins 16 ans pour utiliser Musclog. Musclog Iron et l'option gratuite Musclog AI sont réservés aux personnes âgées de 18 ans et plus. Les fournisseurs des options d'IA que Tu connectes avec Ta propre clé ont leurs propres règles d'âge."
+        },
+        "supporter": {
+          "title": "Achats de soutien",
+          "content1": "Musclog propose des achats de soutien facultatifs, à usage unique, en trois montants, pour contribuer au financement du développement. Chacun donne droit au même remerciement : un badge de soutien sur ton profil et sur l'icône de l'application. Ils ne débloquent aucune fonctionnalité, ne sont pas un abonnement Musclog Iron et n'incluent aucune IA hébergée. Chaque fonctionnalité de Musclog fonctionne de la même façon sans achat.",
+          "content2": "Un achat de soutien est vendu et facturé par Apple ou Google, et non par Nous. Le prix est affiché dans l'application, dans ta devise, avant l'achat. Tu paies une seule fois et l'achat ne se renouvelle pas. Les remboursements sont gérés par le store selon sa propre politique.",
+          "content3": "L'achat appartient au compte du store qui l'a effectué. « Restaurer l'achat » dans l'application rétablit le badge sur un appareil connecté à ce compte. Il ne se transfère pas d'un store d'applications à un autre.",
+          "content4": "Si tu vis dans l'Union européenne ou dans l'Espace économique européen, tu disposes de 14 jours à compter du jour de l'achat pour te rétracter sans motif. Pour te rétracter, informe-Nous clairement à support@musclog.app ou à l'adresse postale ci-dessous, ou demande un remboursement auprès du store où tu as acheté. Rien dans cette section ne limite un droit que tu tiens du droit de la consommation."
         }
       },
       "contact": {
@@ -1168,7 +1181,7 @@
             },
             {
               "question": "Musclog a-t-il un abonnement ?",
-              "answer": "Musclog est gratuit. La saisie, les programmes, l'historique, les graphiques, l'import, l'export et les options d'IA gratuites ne coûtent rien. Musclog Iron est un abonnement mensuel facultatif qui ajoute un quota d'IA hébergée, pour que tu n'aies pas besoin de ta propre clé. Tu n'en as jamais besoin pour le reste de l'application."
+              "answer": "Musclog est gratuit. La saisie, les programmes, l'historique, les graphiques, l'import, l'export et les options d'IA gratuites ne coûtent rien. Musclog Iron est un abonnement mensuel facultatif qui ajoute un quota d'IA hébergée, pour que tu n'aies pas besoin de ta propre clé. Il existe aussi des achats de soutien facultatifs, à usage unique, qui contribuent au financement du développement et ajoutent un badge, rien d'autre. Tu n'as jamais besoin de l'un ni de l'autre pour utiliser l'application."
             },
             {
               "question": "Puis-je faire confiance à ce que l'IA me dit ?",

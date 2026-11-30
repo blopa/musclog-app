@@ -205,8 +205,6 @@ export function MobileMenu() {
       }
     };
 
-    // The trigger is `lg:hidden`, so a viewport that grows past the desktop
-    // breakpoint would otherwise leave the panel open with the scroll locked.
     const desktopQuery = window.matchMedia('(min-width: 1024px)');
     const handleBreakpointChange = (event: MediaQueryListEvent) => {
       if (event.matches) {
@@ -228,8 +226,6 @@ export function MobileMenu() {
   }, [isOpen]);
 
   useEffect(() => {
-    // The panel is portalled to the end of `<body>`, so move focus into it on
-    // open and hand it back to the trigger on close to keep tabbing coherent.
     if (isOpen) {
       panelRef.current?.focus();
     } else {

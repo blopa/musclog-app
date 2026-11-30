@@ -130,15 +130,8 @@ class WitMotionClient implements WitMotionActionApi {
     this.emit();
   }
 
-  /** `undefined` until a screen first needs the sensor; `null` where there is no native module. */
   private native: WitMotionBleModule | null | undefined = undefined;
 
-  /**
-   * Fetches the native module and starts listening to it, the first time a screen needs the
-   * sensor (a subscription or an action). Importing this file touches nothing native: the
-   * sensors are a rarely used feature, and the client used to wake the module at import, from
-   * screens that were only mounted (Settings, every workout session). See AGENTS.md.
-   */
   private wake(): WitMotionBleModule | null {
     if (this.native !== undefined) {
       return this.native;
@@ -161,7 +154,6 @@ class WitMotionClient implements WitMotionActionApi {
       });
 
       nativeModule.addListener('onDataBatch', (batch: WitMotionDataBatch) => {
-        // Notify per-packet subscribers before merging so they see every sample.
         for (const cb of this.batchCallbacks) {
           cb(batch);
         }
@@ -193,7 +185,6 @@ class WitMotionClient implements WitMotionActionApi {
     return nativeModule;
   }
 
-  /** Whether a screen has already woken the native module in this run of the app. */
   isAwake = (): boolean => this.native !== undefined;
 
   private emit() {
@@ -285,7 +276,6 @@ class WitMotionClient implements WitMotionActionApi {
     return false;
   };
 
-  // Stopping or disconnecting never wakes the module: if no screen woke it, nothing is running.
   stopScan = () => {
     this.native?.stopScan();
   };

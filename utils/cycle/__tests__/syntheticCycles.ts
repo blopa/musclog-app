@@ -2,16 +2,8 @@ import { MS_PER_SOLAR_DAY } from '@/utils/calendarDate';
 
 import type { CycleConfig, CyclePeriodDto } from '../types';
 
-/**
- * Seeded synthetic cycle histories for the prediction benchmark. These are modelling
- * assumptions, not real data: each profile isolates one behaviour the predictor has to cope
- * with (steady cycles, ordinary variation, drift, a step change, rare outliers), so a change to
- * the model shows up as a measurable difference on the profile it affects.
- */
-
 const BASE = Date.UTC(2023, 0, 1);
 
-/** mulberry32: small, fast and deterministic, so the benchmark gives the same numbers every run. */
 export function seededRandom(seed: number): () => number {
   let state = seed >>> 0;
 
@@ -34,7 +26,6 @@ function normal(random: () => number, mean: number, sd: number): number {
 
 export interface SyntheticProfile {
   id: string;
-  /** Cycle lengths (days) for one synthetic person, oldest first. */
   lengths: (random: () => number, cycles: number) => number[];
 }
 
@@ -53,7 +44,6 @@ export const SYNTHETIC_PROFILES: SyntheticProfile[] = [
   { id: 'typical', lengths: steady(3) },
   { id: 'variable', lengths: steady(5) },
   {
-    // Cycles shortening by about 5 days over two years, as they can in the late reproductive years.
     id: 'drifting',
     lengths: (random, cycles) => {
       const start = normal(random, 32, 1.5);
@@ -64,7 +54,6 @@ export const SYNTHETIC_PROFILES: SyntheticProfile[] = [
     },
   },
   {
-    // A lasting change part-way through, e.g. settling after stopping a hormonal method.
     id: 'step_change',
     lengths: (random, cycles) => {
       const before = normal(random, 35, 1.5);
@@ -76,7 +65,6 @@ export const SYNTHETIC_PROFILES: SyntheticProfile[] = [
     },
   },
   {
-    // Steady cycles with a rare long one (illness, travel, stress) that is not a missed period.
     id: 'rare_outlier',
     lengths: (random, cycles) => {
       const mean = normal(random, 28, 1.5);

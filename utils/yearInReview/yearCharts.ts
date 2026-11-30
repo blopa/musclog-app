@@ -1,11 +1,5 @@
 import type { YearInReview } from '@/utils/yearInReview/types';
 
-/**
- * What the story's charts draw, read from the review's `workoutDays` so a chart can never disagree
- * with the figure beside it. Days are `yyyy-MM-dd` strings and all arithmetic is on UTC day numbers,
- * so no DST change can move a square.
- */
-
 type WorkoutDays = YearInReview['workoutDays'];
 type NutritionDays = YearInReview['nutritionDays'];
 
@@ -13,7 +7,6 @@ const DAY_MS = 86_400_000;
 const DAYS_PER_WEEK = 7;
 const MONTHS_PER_YEAR = 12;
 
-/** 0 = Monday ... 6 = Sunday. */
 function mondayFirstWeekday(dayNumber: number): number {
   return (new Date(dayNumber * DAY_MS).getUTCDay() + 6) % DAYS_PER_WEEK;
 }
@@ -27,7 +20,6 @@ function dayNumberOfKey(key: string): number {
   return dayNumberOf(year, month - 1, day);
 }
 
-/** Sessions in each month, January first. */
 export function monthlySessions(workoutDays: WorkoutDays): number[] {
   const counts = new Array<number>(MONTHS_PER_YEAR).fill(0);
   for (const { day, value } of workoutDays) {
@@ -37,7 +29,6 @@ export function monthlySessions(workoutDays: WorkoutDays): number[] {
   return counts;
 }
 
-/** Days with food logged in each month, January first. One per day however many meals it held. */
 export function monthlyLoggedDays(nutritionDays: YearInReview['nutritionDays']): number[] {
   const counts = new Array<number>(MONTHS_PER_YEAR).fill(0);
   for (const { day } of nutritionDays) {
@@ -49,11 +40,6 @@ export function monthlyLoggedDays(nutritionDays: YearInReview['nutritionDays']):
 
 export type YearWeekCell = 'empty' | 'trained' | 'longestRun';
 
-/**
- * One cell per Monday-first week touching the year, January first, marking the weeks with a workout
- * and the longest unbroken run of them. Of two equally long runs the earlier is marked, and a week
- * straddling New Year counts only the sessions of this year, as the streak figure does.
- */
 export function yearWeekStrip(year: number, workoutDays: WorkoutDays): YearWeekCell[] {
   const firstDay = dayNumberOf(year, 0, 1);
   const lastDay = dayNumberOf(year, 11, 31);
@@ -91,7 +77,6 @@ export function yearWeekStrip(year: number, workoutDays: WorkoutDays): YearWeekC
   return cells;
 }
 
-/** What a calendar day holds: nothing, food only, a workout only, or both. */
 export type YearCalendarDay = 'none' | 'food' | 'workout' | 'both';
 
 export function calendarDayKind(trained: boolean, fed: boolean): YearCalendarDay {
@@ -107,19 +92,11 @@ export function calendarDayKind(trained: boolean, fed: boolean): YearCalendarDay
 }
 
 export type YearCalendarMonth = {
-  /** 0-11. */
   month: number;
-  /** Empty cells before the 1st in a Monday-first row. */
   leadingBlanks: number;
-  /** One kind per day of the month. */
   days: YearCalendarDay[];
 };
 
-/**
- * Twelve small month grids, so a whole year fits one screen without scrolling. A day counts as
- * trained when it has a completed session and as fed when it has any logged food, whatever the
- * amount of either.
- */
 export function yearCalendarMonths(
   year: number,
   workoutDays: WorkoutDays,

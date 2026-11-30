@@ -39,10 +39,6 @@ export interface NewCycleInput {
 }
 
 export class CycleTrackingService {
-  /**
-   * Starts tracking from scratch: deactivates any active cycle (kept, not deleted) and creates
-   * the new cycle with its periods and context in ONE batch, so a failure leaves nothing half-made.
-   */
   static async create(input: NewCycleInput): Promise<string> {
     cycleConfigSchema.parse(input.config);
     await primeCycleEncryption();
@@ -100,7 +96,6 @@ export class CycleTrackingService {
           );
 
         cycle = database.get<MenstrualCycle>('menstrual_cycles').prepareCreate((c) => {
-          // The legacy plaintext columns stay at their defaults; nothing reads them any more.
           c.avgCycleLength = 28;
           c.avgPeriodDuration = 5;
           c.useHormonalBirthControl = false;
@@ -171,7 +166,6 @@ export class CycleTrackingService {
     });
   }
 
-  /** Pausing keeps every record; the cycle simply stops appearing and reminding. */
   static async setActive(cycle: MenstrualCycle, isActive: boolean): Promise<void> {
     await database.write(() =>
       commitPrepared(database, [cycle], () => [
@@ -183,7 +177,6 @@ export class CycleTrackingService {
     );
   }
 
-  /** Change the tracking choice without replacing the cycle or any of its logs. */
   static async setTrackingMode(cycle: MenstrualCycle, mode: CycleTrackingMode): Promise<void> {
     if (mode === 'skip') {
       await this.setActive(cycle, false);
@@ -244,11 +237,6 @@ export class CycleTrackingService {
     });
   }
 
-  /**
-   * Permanently destroys every cycle record, including the retired plaintext tables and metrics.
-   * A soft delete would leave decryptable ciphertext on the device, which is the opposite of
-   * what the person asked for.
-   */
   static async deleteAll(): Promise<void> {
     await database.write(async () => {
       const tables = [

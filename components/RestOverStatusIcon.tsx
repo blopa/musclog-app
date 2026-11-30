@@ -21,7 +21,6 @@ export function RestOverStatusIcon() {
           strokeWidth={theme.strokeWidth.medium}
         />
       </View>
-      {/* Red Alert Badge */}
       <View
         className="absolute -right-1 -top-1 z-20 h-8 w-8 items-center justify-center rounded-full border-4"
         style={{

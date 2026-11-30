@@ -38,8 +38,6 @@ const OptionItem = memo(
     const theme = useTheme();
     const cramped = useIsCramped();
     const Icon = option.icon as any;
-    // The icon tile is decoration: on a cramped layout it gives way so the description keeps the
-    // row and a long word ("progressievoorstellen") is not broken. A photo is content and stays.
     const showTile = !cramped || Boolean(option.imageUrl?.trim());
     const handlePress = useCallback(() => {
       onSelect(option.id);
@@ -166,7 +164,6 @@ export function OptionsSelector<T extends string | number>({
   disabled,
 }: OptionsSelectorProps<T>) {
   const theme = useTheme();
-  // Memoize the onSelect callback to prevent OptionItem re-renders
   const stableOnSelect = useCallback(
     (id: T) => {
       onSelect(id);
@@ -174,7 +171,6 @@ export function OptionsSelector<T extends string | number>({
     [onSelect]
   );
 
-  // Memoize the options list with selection state
   const optionItems = useMemo(
     () =>
       options.map((option) => (

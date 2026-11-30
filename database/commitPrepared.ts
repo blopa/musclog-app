@@ -4,7 +4,6 @@ export type CommitFailure = { message: string; at: number; recordCount: number }
 
 let lastCommitFailure: CommitFailure | null = null;
 
-/** The most recent failed `commitPrepared` of this session, for diagnostics only. */
 export function getLastCommitFailure(): CommitFailure | null {
   return lastCommitFailure;
 }

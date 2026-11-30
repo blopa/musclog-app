@@ -9,7 +9,6 @@ export async function generateStaticParams(): Promise<{ page: string }[]> {
   const { loadBlogPostPage } = await import('@/utils/blogPosts.server');
   const { totalPages } = await loadBlogPostPage(1);
 
-  // Page 1 is `/blog`, which is its own route — see `blogRoutes.js`.
   return Array.from({ length: Math.max(0, totalPages - 1) }, (_, index) => ({
     page: String(index + 2),
   }));

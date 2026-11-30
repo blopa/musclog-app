@@ -10,9 +10,7 @@ type MealSectionsListProps = DiaryCardsProps & {
   byMealType?: Partial<Record<MealType, Partial<MacroTotals>>>;
   ungroupedByType: Record<MealType, ResolvedLogEntry[]>;
   mealGroupsByType: Record<MealType, MealGroup[]>;
-  /** `categories` = one section per meal type; `time` = hourly sections. */
   grouping: FoodDiaryGrouping;
-  /** BCP-47 tag used to format hours and times. */
   localeTag: string;
 };
 

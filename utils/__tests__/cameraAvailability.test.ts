@@ -1,4 +1,5 @@
 import {
+  isCameraRefusedByDevice,
   isUsableCameraDevice,
   MIN_PHOTO_PIXEL_SHARE,
   readHasCamera,
@@ -13,11 +14,6 @@ type Device = {
 
 const format = (photoWidth: number, photoHeight: number) => ({ photoWidth, photoHeight });
 
-/**
- * The camera list of the phone this was found on (Poco X3 NFC, LineageOS, Android 15), in the
- * order CameraX reports it. 22 (2 MP macro) has no formats and crashed the camera; 25 is the 2 MP
- * depth sensor with the same specs, given a format here to prove the auxiliary rule drops it too.
- */
 const POCO_X3: Device[] = [
   { id: '0', position: 'back', formats: [format(4624, 3472), format(9248, 6944)] },
   { id: '1', position: 'front', formats: [format(5184, 3880)] },
@@ -37,7 +33,6 @@ describe('usableCameraDevices', () => {
 
     expect(back).not.toContain('22');
     expect(back).not.toContain('25');
-    // 13 MP is under a quarter of 64 MP: the ultra-wide is an auxiliary camera here too.
     expect(back).not.toContain('21');
   });
 
@@ -107,5 +102,56 @@ describe('readHasCamera', () => {
       })
     ).toBe(true);
     expect(readHasCamera(() => undefined)).toBe(true);
+  });
+});
+
+class VisionCameraError extends Error {
+  constructor(
+    readonly code: string,
+    message: string
+  ) {
+    super(`[${code}]: ${message}`);
+    this.name = code;
+  }
+}
+
+describe('isCameraRefusedByDevice', () => {
+  it('is true when another app holds the camera or a device policy turned it off', () => {
+    expect(
+      isCameraRefusedByDevice(
+        new VisionCameraError(
+          'device/camera-already-in-use',
+          'The given Camera Device is already in use!'
+        )
+      )
+    ).toBe(true);
+    expect(
+      isCameraRefusedByDevice(
+        new VisionCameraError('system/camera-is-restricted', 'restricted by the operating system')
+      )
+    ).toBe(true);
+  });
+
+  it('reads the error name when there is no code', () => {
+    const error = new Error('in use');
+    error.name = 'device/camera-already-in-use';
+
+    expect(isCameraRefusedByDevice(error)).toBe(true);
+  });
+
+  it('is false for a failure the app may have caused', () => {
+    expect(
+      isCameraRefusedByDevice(new VisionCameraError('device/invalid-device', 'no formats'))
+    ).toBe(false);
+    expect(
+      isCameraRefusedByDevice(new VisionCameraError('system/max-cameras-in-use', 'too many'))
+    ).toBe(false);
+    expect(isCameraRefusedByDevice(new Error('boom'))).toBe(false);
+  });
+
+  it('is false for anything that is not an error object', () => {
+    expect(isCameraRefusedByDevice(null)).toBe(false);
+    expect(isCameraRefusedByDevice(undefined)).toBe(false);
+    expect(isCameraRefusedByDevice('device/camera-already-in-use')).toBe(false);
   });
 });

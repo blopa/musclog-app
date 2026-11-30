@@ -3,6 +3,7 @@ import { AppState, type NativeEventSubscription, Platform } from 'react-native';
 import type { ThemeOption } from '@/constants/settings';
 import { appIconNameForPreference } from '@/constants/themeAppIcons';
 import { themeAppIconModule } from '@/modules/theme-app-icon';
+import { shouldBadgeAppIcon } from '@/services/supporter/supporterStore';
 import { handleError } from '@/utils/handleError';
 
 /**
@@ -49,25 +50,24 @@ function ensureBackgroundSubscription(): void {
   });
 }
 
-/**
- * Switch the launcher icon to match a theme the user just picked. Call it only from
- * a manual theme change: the icon cannot follow anything that happens while the app
- * is not running, and iOS alerts on every switch. The `system` preference keeps the
- * default icon. Never throws — a failed switch leaves the old icon and is reported.
- *
- * Resolves `true` when the switch was deferred until the app is next backgrounded (Android), so the
- * caller can say so instead of leaving the person wondering whether the pick worked.
- */
+async function isShownIcon(name: string | null): Promise<boolean> {
+  try {
+    return (await themeAppIconModule?.getAppIcon()) === name;
+  } catch {
+    return false;
+  }
+}
+
 export async function syncAppIconWithTheme(preference: ThemeOption): Promise<boolean> {
   if (!themeAppIconModule) {
     return false;
   }
 
-  const name = appIconNameForPreference(preference);
+  const name = appIconNameForPreference(preference, { badged: await shouldBadgeAppIcon() });
   if (Platform.OS === 'android') {
     pendingAndroidIcon = name;
     ensureBackgroundSubscription();
-    return true;
+    return !(await isShownIcon(name));
   }
 
   await applyAppIcon(name).catch(reportFailure);

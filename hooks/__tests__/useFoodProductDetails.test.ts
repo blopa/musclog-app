@@ -15,7 +15,6 @@ jest.mock('@/hooks/useSettings', () => ({
 }));
 
 type Provider = 'openfood' | 'usda' | 'musclog';
-/** What a provider does: has the product, lacks it, answers with a failing status, or is unreachable. */
 type Behavior = 'found' | 'missing' | 'offline' | 'hang' | number;
 
 let behaviors: Record<Provider, Behavior>;
@@ -68,7 +67,6 @@ function installFetch() {
 }
 
 function createWrapper() {
-  // The app's defaults, with instant retries.
   const client = new QueryClient({ defaultOptions: { queries: { retry: 2, retryDelay: 0 } } });
   return ({ children }: { children: ReactNode }) =>
     createElement(QueryClientProvider, { client }, children);
@@ -100,7 +98,6 @@ describe('useFoodProductDetails', () => {
       behaviors = { openfood: 'found', usda: 'found', musclog: 'found' };
       const second = renderHook(() => useFoodProductDetails('123'), { wrapper });
 
-      // The old error must not be on screen while the new lookup runs.
       expect(second.result.current.isLoadingError).toBe(false);
       expect(second.result.current.isLoading).toBe(true);
       await waitFor(() => expect(second.result.current.data?.status).toBe('success'));

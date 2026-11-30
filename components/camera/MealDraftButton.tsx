@@ -4,18 +4,12 @@ import { SmartCameraRoundButton } from '@/components/SmartCameraActions';
 import { useTheme } from '@/hooks/useTheme';
 
 type MealDraftButtonProps = {
-  /** The first photo of the meal being collected. */
   uri: string;
   count: number;
   accessibilityLabel: string;
   onPress: () => void;
 };
 
-/**
- * Sits beside the shutter while a meal has photos: the first photo with the count, a tap reopens
- * the details sheet. A thumbnail rather than an icon, so it reads as "your photos" and not as one
- * more camera control.
- */
 export function MealDraftButton({ uri, count, accessibilityLabel, onPress }: MealDraftButtonProps) {
   const theme = useTheme();
 

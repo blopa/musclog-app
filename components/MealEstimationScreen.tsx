@@ -27,8 +27,6 @@ export type IdentifiedItem = {
 type MealEstimationScreenProps = {
   mealImage: string;
   totalCalories: number;
-  /** Macro amounts are grams — numbers, never pre-formatted strings, so that the display
-   *  locale can never be parsed back out of them. */
   protein: MacroEstimate;
   carbs: MacroEstimate;
   fat: MacroEstimate;
@@ -81,13 +79,11 @@ export function MealEstimationScreen({
   return (
     <View className="flex-1" style={{ backgroundColor: theme.colors.background.primary }}>
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-        {/* Meal Image */}
         <View className="relative">
           <Image source={{ uri: mealImage }} className="h-64 w-full" resizeMode="cover" />
         </View>
 
         <View className="p-4">
-          {/* Estimated Nutrition Section */}
           <View className="mb-6">
             <Text
               className="mb-4 text-lg font-semibold"
@@ -96,14 +92,12 @@ export function MealEstimationScreen({
               {t('nutrition.createMeal.estimated')} {t('nutrition.createMeal.totalNutrition')}
             </Text>
 
-            {/* Total Calories */}
             <View className="mb-4">
               <Text className="text-4xl font-bold" style={{ color: theme.colors.text.primary }}>
                 {formatEnergy(totalCalories)} {unitLabel}
               </Text>
             </View>
 
-            {/* Macro Cards */}
             <View className="flex-row gap-3">
               <MacroCard
                 name={t('nutrition.macros.protein')}
@@ -132,7 +126,6 @@ export function MealEstimationScreen({
             </View>
           </View>
 
-          {/* Identified Items Section */}
           <View className="mb-6">
             <Text className="mb-4 text-xl font-bold" style={{ color: theme.colors.text.primary }}>
               {t('nutrition.mealEstimation.identifiedItems')}
@@ -141,7 +134,6 @@ export function MealEstimationScreen({
             {identifiedItems.map((item) => (
               <GenericCard key={item.id} variant="flat" containerStyle={{ marginBottom: 12 }}>
                 <View className="flex-row items-center p-3">
-                  {/* Item Image */}
                   <View
                     className="mr-3 h-12 w-12 rounded-control"
                     style={{ backgroundColor: theme.colors.background.primary }}
@@ -164,7 +156,6 @@ export function MealEstimationScreen({
                     )}
                   </View>
 
-                  {/* Item Details */}
                   <View className="flex-1">
                     <Text
                       className="text-base font-semibold"
@@ -177,7 +168,6 @@ export function MealEstimationScreen({
                     </Text>
                   </View>
 
-                  {/* Action Buttons */}
                   <View className="flex-row gap-2">
                     <TouchableOpacity
                       accessibilityRole="button"
@@ -202,7 +192,6 @@ export function MealEstimationScreen({
               </GenericCard>
             ))}
 
-            {/* Add Item Button */}
             <TouchableOpacity
               onPress={onAddItem}
               className="mt-3 flex-row items-center justify-center rounded-control border p-4"
@@ -218,8 +207,6 @@ export function MealEstimationScreen({
             </TouchableOpacity>
           </View>
         </View>
-        {/* Meal Context Selectors. They scroll with the estimate: pinned under it, on a short screen
-            they took the whole height and left no way to reach the items or the Confirm button. */}
         <View className="px-4 pb-2">
           <View className="mb-4">
             <DatePickerInput
@@ -241,7 +228,6 @@ export function MealEstimationScreen({
         </View>
       </ScrollView>
 
-      {/* Bottom Action Button */}
       <View
         className="w-full px-4 pb-6 pt-4"
         style={{

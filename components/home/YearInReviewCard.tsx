@@ -16,17 +16,11 @@ import { yearReviewSeason } from '@/utils/yearInReview/season';
 
 const POSE_HEIGHT = 88;
 
-/**
- * Home's offer of the year-end review. It shows only in the season, only when the year has a
- * completed session, and only until the user dismisses it for that year. Tapping opens the
- * review; the close control hides this year's card for good.
- */
 export function YearInReviewCard() {
   const { t } = useTranslation();
   const showLoggy = useLoggyVisible();
   const router = useRouter();
   const season = useMemo(() => yearReviewSeason(new Date()), []);
-  // The year the card is about, once it has decided to show it.
   const [offerYear, setOfferYear] = useState<number | null>(null);
 
   useEffect(() => {
@@ -70,8 +64,6 @@ export function YearInReviewCard() {
       className="gap-3 rounded-card border border-border-light bg-bg-card p-4"
       testID="year-in-review-card"
     >
-      {/* The offer is an ordinary Home card in the user's theme; only the story it opens is
-          drawn in Loggy's colors. */}
       <View className="flex-row items-center gap-3">
         <View className="min-w-0 flex-1 gap-1 pr-6">
           <Text className="text-base font-semibold text-text-primary">

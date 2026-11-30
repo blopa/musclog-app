@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 
 import { APP_LOCK_SCOPES_SETTING_TYPE, UNITS_SETTING_TYPE } from '@/constants/settings';
@@ -57,7 +57,6 @@ jest.mock('../../utils/settingsMirror', () => ({
   recordSettingsMirror: (next: unknown) => mockRecordSettingsMirror(next),
 }));
 
-// Subscribes and never emits: the provider stays in its loading state.
 const neverEmits = () => ({
   subscribe: () => {
     unsubscribeFn = jest.fn();
@@ -65,13 +64,10 @@ const neverEmits = () => ({
   },
 });
 
-// jsdom trips the static-export guard (`Platform.OS === 'web'` + a jsdom user agent),
-// which would make the provider skip the subscription entirely.
 jest.mock('../../constants/platform', () => ({
   isStaticExport: false,
 }));
 
-// The provider decrypts the AI keys once settings load; not what these tests are about.
 jest.mock('../../database/services/SettingsService', () => ({
   SettingsService: {
     getGoogleGeminiApiKey: jest.fn().mockResolvedValue(''),
@@ -92,8 +88,6 @@ describe('useSettings', () => {
     mockQuery.observeWithColumns.mockReturnValue(createMockObservable([]));
   });
 
-  // With no stored units setting the provider falls back to `getDefaultUnits()`, which is
-  // locale-derived — and the shared `expo-localization` mock reports a US locale.
   it('falls back to the locale default and isLoading false after first emit when no settings', async () => {
     const { result } = renderHook(() => useSettings(), { wrapper });
 
@@ -110,11 +104,8 @@ describe('useSettings', () => {
 
     const { result } = renderHook(() => useSettings(), { wrapper });
 
-    // Gate on `isLoading` rather than on `units`: the pre-emit default is imperial too,
-    // so waiting on `units` alone would pass before the setting had been read at all.
-    await waitFor(() => {
-      expect(result.current.isLoading).toBe(false);
-    });
+    await act(async () => {});
+    expect(result.current.isLoading).toBe(false);
     expect(result.current.units).toBe('imperial');
     expect(result.current.weightUnit).toBe('lbs');
     expect(result.current.heightUnit).toBe('in');
@@ -174,7 +165,6 @@ describe('useSettings', () => {
       expect(result.current.isLoading).toBe(true);
       expect(result.current.theme).toBe('kinetic-volt');
       expect(result.current.language).toBe('pt-BR');
-      // The locale default here is imperial, so metric can only have come from the mirror.
       expect(result.current.units).toBe('metric');
     });
 
@@ -241,8 +231,6 @@ describe('useSettings', () => {
       expect(result.current.appLockScopes).toEqual(['app']);
     });
 
-    // AppDbReadyGate mounts the providers before the database is ready only for an install that
-    // has not finished onboarding, which cannot have a lock yet.
     it('is false for an install whose database was not ready at mount', () => {
       mockIsDbReady.mockReturnValue(false);
       mockQuery.observeWithColumns.mockReturnValue(neverEmits());

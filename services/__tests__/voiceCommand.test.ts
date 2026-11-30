@@ -53,9 +53,7 @@ jest.mock('@/utils/coachAI', () => {
 const mockGetAiConfig = AiService.getAiConfig as jest.Mock;
 const mockGetSetting = SettingsService.get as jest.Mock;
 
-/** The downloaded model without the 1.2B text model: three tools, in native order. */
 const GGUF_OFFERED: VoiceActionTool[] = ['search_food', 'copy_meal', 'log_weight'];
-/** Every action tool in native order: what a cloud provider is offered by default. */
 const ALL_OFFERED: VoiceActionTool[] = [
   'search_food',
   'copy_meal',

@@ -21,7 +21,6 @@ const BADGE_CLASSES: Record<GuidanceState, { surface: string; text: string }> = 
   attention: { surface: 'bg-status-warning/10', text: 'text-status-warning' },
 };
 
-/** "Your rule · Double progression · 8–12" — the source of the targets, as one line. */
 export function GuidanceBadgeLine({
   state,
   rule,
@@ -51,10 +50,6 @@ export function GuidanceBadgeLine({
   );
 }
 
-/**
- * The method behind an exercise's targets and the one sentence explaining them, with "Why?" and
- * "Use the plan's" beside the numbers they talk about. The whole header opens the explanation.
- */
 export function GuidanceSummary({
   state,
   rule,
@@ -71,17 +66,12 @@ export function GuidanceSummary({
   units: Units;
   onWhy: () => void;
   onRevert?: () => void;
-  /** Whether there is a start adjustment to undo; see `canRevertStartAdjustment`. */
   canRevert?: boolean;
-  /** Inside an exercise card already: no second box, so the card does not nest a card. */
   flat?: boolean;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const message = useAdjustmentMessage(adjustment, units);
-  // Without an adjustment to explain, say only what is true of the state: "log a workout to build
-  // history" on an exercise that has history (a Suggested one whose set was just performed, which
-  // clears its adjustment) contradicted the "Last time" printed right beside it.
   let hint = message;
   if (!hint && rule) {
     hint = t('progression.followRule');

@@ -25,11 +25,8 @@ type OptionsMultiSelectorProps<T extends string | number> = {
   hasGroups?: boolean;
   onOrderChange?: (reorderedOptions: SelectorOption<T>[]) => void;
   onDelete?: (ids: T[]) => void;
-  /** When true, checkboxes are hidden even when not in edit mode. Useful for pure reordering use cases. */
   hideCheckboxes?: boolean;
-  /** When true, disables the press animation on items. */
   disablePressAnimation?: boolean;
-  /** Tapping a row outside selection mode — e.g. to open that row's own settings. */
   onOptionPress?: (id: T) => void;
 };
 
@@ -51,7 +48,6 @@ export function OptionsMultiSelector<T extends string | number>({
   const [selectionEnabled, setSelectionEnabled] = useState(false);
   const [orderedOptions, setOrderedOptions] = useState<SelectorOption<T>[]>(options);
 
-  // Update orderedOptions when options prop changes, ensuring groups are contiguous
   useEffect(() => {
     const sync = () => {
       setOrderedOptions(normalizeGroups(options));
@@ -73,12 +69,10 @@ export function OptionsMultiSelector<T extends string | number>({
   const showCheckboxes = !hideCheckboxes && (!isEditable || selectionEnabled);
   const showArrows = isEditable && selectionEnabled;
 
-  // Check if we can group/ungroup selected items
   const selectedCount = selectedIds.length;
   const canGroup = selectedCount >= 2 && isEditable && selectionEnabled;
   const canDelete = selectedCount >= 1 && isEditable && selectionEnabled && !!onDelete;
 
-  // Check if all selected items are already in the same group
   const selectedItems = useMemo(() => {
     return orderedOptions.filter((o) => selectedIds.includes(o.id));
   }, [orderedOptions, selectedIds]);
@@ -96,27 +90,22 @@ export function OptionsMultiSelector<T extends string | number>({
     return selectedItems.every((item) => item.groupId === firstGroupId);
   }, [selectedItems]);
 
-  // Generate a unique groupId
   const generateGroupId = () => {
     return `group-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
   };
 
-  // Handle grouping/ungrouping
   const handleGroupAction = () => {
     if (!canGroup) {
       return;
     }
 
-    // Generate groupId ONCE before mapping (not inside the map)
     const newGroupId = allSelectedInSameGroup ? undefined : generateGroupId();
 
     const updatedOptions = orderedOptions.map((option) => {
       if (selectedIds.includes(option.id)) {
         if (allSelectedInSameGroup) {
-          // Ungroup: set groupId to undefined
           return { ...option, groupId: undefined };
         } else {
-          // Group: assign the SAME groupId to all selected items
           return { ...option, groupId: newGroupId };
         }
       }
@@ -124,27 +113,21 @@ export function OptionsMultiSelector<T extends string | number>({
       return option;
     });
 
-    // Normalize groups to ensure they're contiguous
     const normalized = normalizeGroups(updatedOptions);
     setOrderedOptions(normalized);
     onOrderChange?.(normalized);
 
-    // Clear selection after grouping
     onChange([]);
   };
 
-  // Handle delete
   const handleDelete = () => {
     if (!canDelete || !onDelete) {
       return;
     }
 
     onDelete(selectedIds);
-    // Selection is cleared by the onDelete handler
   };
 
-  // Returns the contiguous indices of the group the item at `index` belongs to,
-  // or just [index] if the item has no group.
   const getGroupIndices = (index: number): number[] => {
     const groupId = orderedOptions[index]?.groupId;
     if (!groupId) {
@@ -154,7 +137,6 @@ export function OptionsMultiSelector<T extends string | number>({
     return orderedOptions.map((o, i) => (o.groupId === groupId ? i : -1)).filter((i) => i !== -1);
   };
 
-  // Move item (and its whole group) up by one position
   const handleMoveUp = (index: number) => {
     const groupIndices = getGroupIndices(index);
     const firstIndex = groupIndices[0];
@@ -163,7 +145,6 @@ export function OptionsMultiSelector<T extends string | number>({
     }
 
     const newOptions = [...orderedOptions];
-    // Take the item sitting just above the group and insert it after the group
     const itemAbove = newOptions[firstIndex - 1];
     newOptions.splice(firstIndex - 1, 1);
     newOptions.splice(firstIndex + groupIndices.length - 1, 0, itemAbove);
@@ -171,7 +152,6 @@ export function OptionsMultiSelector<T extends string | number>({
     onOrderChange?.(newOptions);
   };
 
-  // Move item (and its whole group) down by one position
   const handleMoveDown = (index: number) => {
     const groupIndices = getGroupIndices(index);
     const lastIndex = groupIndices[groupIndices.length - 1];
@@ -180,7 +160,6 @@ export function OptionsMultiSelector<T extends string | number>({
     }
 
     const newOptions = [...orderedOptions];
-    // Take the item sitting just below the group and insert it before the group
     const itemBelow = newOptions[lastIndex + 1];
     newOptions.splice(lastIndex + 1, 1);
     newOptions.splice(groupIndices[0], 0, itemBelow);
@@ -194,7 +173,6 @@ export function OptionsMultiSelector<T extends string | number>({
     groupId?: string,
     isFirstInGroup: boolean = false
   ) => {
-    // Don't show group indicators if hasGroups is false
     if (!hasGroups || groupPosition === 'none') {
       return null;
     }
@@ -212,7 +190,6 @@ export function OptionsMultiSelector<T extends string | number>({
           position: 'relative',
         }}
       >
-        {/* Main vertical line */}
         <View
           style={{
             width: lineWidth,
@@ -228,7 +205,6 @@ export function OptionsMultiSelector<T extends string | number>({
               groupPosition === 'last' || groupPosition === 'only' ? lineWidth : 0,
           }}
         />
-        {/* Small circle indicator at the top of each group */}
         {isFirstInGroup ? (
           <View
             style={{
@@ -479,12 +455,9 @@ export function OptionsMultiSelector<T extends string | number>({
           selectionEnabled ? (
             <Pressable
               onPress={() => {
-                // clear selections and exit edit mode
                 try {
                   onChange([] as any);
-                } catch (e) {
-                  // ignore
-                }
+                } catch (e) {}
 
                 setSelectionEnabled(false);
               }}
@@ -519,7 +492,6 @@ export function OptionsMultiSelector<T extends string | number>({
         ) : null}
       </View>
 
-      {/* Fixed Action Buttons Area */}
       {selectionEnabled && (canGroup || canDelete) ? (
         <ActionButtonsArea
           canGroup={canGroup}

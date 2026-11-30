@@ -3,7 +3,6 @@ import { findPersonalRecords } from '@/utils/yearInReview/personalRecords';
 
 const plankId = 'fx-Plank';
 
-/** Imported timed sets (reps 0) must not be read as records by any of the rules that rank sets. */
 describe('a zero-rep set in record and strength rules', () => {
   it('gives strength levels and year-review records nothing', () => {
     expect(

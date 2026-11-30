@@ -3,14 +3,6 @@ import { View } from 'react-native';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { useTheme } from '@/hooks/useTheme';
 
-/**
- * The workout library's loading placeholder: one featured card plus three standard ones, matching
- * the shapes `WorkoutCard` renders.
- *
- * Its own file because it is ~60 lines of pure layout with no logic, and inline it was the largest
- * single block in `WorkoutLibraryContent` — burying that component's actual job, which is choosing
- * between the grouped and flat layouts.
- */
 export function WorkoutLibrarySkeleton() {
   const theme = useTheme();
 

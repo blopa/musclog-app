@@ -6,7 +6,6 @@ import type { CycleConfig, CycleObservations } from './types';
 
 export type ObservationDraft = Record<string, string | boolean>;
 
-/** `temperatureC` is stored in °C and drafted in the person's own unit. */
 export function observationDraft(
   observations: CycleObservations = {},
   units: Units = 'metric'
@@ -33,7 +32,6 @@ export function observationDraft(
   );
 }
 
-/** Empty means unrecorded; false and zero are real observations. Hidden historical values survive. */
 export function resolveObservationDraft(
   draft: ObservationDraft,
   config: CycleConfig,

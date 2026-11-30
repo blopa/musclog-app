@@ -13,16 +13,8 @@ import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnit } from '@/utils/units';
 import { isWorkingSet } from '@/utils/workoutSetCompletion';
 
-/**
- * Hard cap on how many nutrition log entries are sent to the LLM, regardless of
- * the configured day range. Keeps the prompt bounded for heavy loggers.
- */
 const NUTRITION_LOG_HISTORY_MAX_ENTRIES = 250;
 
-/**
- * Hard cap on how many workouts are sent to the LLM, regardless of the
- * configured day range.
- */
 const WORKOUT_HISTORY_MAX_WORKOUTS = 60;
 
 type NutritionLogHistoryItem = {
@@ -67,13 +59,8 @@ type WorkoutHistoryEntry = {
   item: WorkoutHistoryItem;
 };
 
-/** English weekday names, fixed so the prompt never depends on the device locale. */
 const WEEKDAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
 
-/**
- * Nutrition day keys are UTC-normalized (`utcNormalizedDayKey`), so the calendar
- * day is read from the UTC parts. Output: `YYYY-MM-DD Ddd`.
- */
 function formatNutritionLogDayKey(dayKeyMs: number): string {
   const d = new Date(dayKeyMs);
   const yyyy = String(d.getUTCFullYear()).padStart(4, '0');
@@ -89,7 +76,6 @@ function formatNutritionLogTime(ms: number, timezone?: string): string {
   ).padStart(2, '0')}`;
 }
 
-/** Local-calendar `YYYY-MM-DD Ddd` for the day an instant `ms` falls on (device timezone). */
 function formatLocalDayLabel(ms: number): string {
   const d = new Date(ms);
   const yyyy = String(d.getFullYear()).padStart(4, '0');
@@ -98,14 +84,12 @@ function formatLocalDayLabel(ms: number): string {
   return `${yyyy}-${mm}-${dd} ${WEEKDAY_NAMES[d.getDay()]}`;
 }
 
-/** Compact weight label in the user's unit, e.g. "200kg" / "82.5kg" / "441lbs". */
 function formatWorkoutWeight(kg: number, units: Units): string {
   const display = kgToDisplay(kg, units);
   const rounded = Math.round(display * 10) / 10;
   return `${rounded}${getWeightUnit(units)}`;
 }
 
-/** Compact workout text: a day heading per day, then one `- ` line per workout and an indented line per exercise. */
 function renderWorkoutDayLines(entries: WorkoutHistoryEntry[]): string[] {
   const byDay = new Map<string, WorkoutHistoryItem[]>();
   for (const { dayKey, item } of entries) {
@@ -241,13 +225,6 @@ async function buildWorkoutHistoryEntry(
   }
 }
 
-/**
- * Compact nutrition log history for the AI coach, gated by
- * `SettingsService.getNutritionLogHistoryDays()` ('none' disables this entirely).
- * Entries sharing a `group_id` (a saved/AI-generated meal) are merged into one
- * item with summed macros, matching how the diary groups them for the user.
- * Returns '' when the setting is 'none' or there is no nutrition history to send.
- */
 export const getNutritionLogHistoryPrompt = async (): Promise<string> => {
   try {
     const daysSetting = await SettingsService.getNutritionLogHistoryDays();
@@ -292,15 +269,6 @@ export const getNutritionLogHistoryPrompt = async (): Promise<string> => {
   }
 };
 
-/**
- * Compact workout history for the AI coach, gated by
- * `SettingsService.getWorkoutHistoryDays()` ('none' disables this entirely).
- * Each workout lists its name, duration, total volume, and exercises with their
- * sets, grouped by local calendar day (`YYYY-MM-DD Ddd`, oldest first) as compact text:
- * a day heading, then `- name, duration, volume` per workout and `  Exercise: weight xreps, …`
- * lines. Weights are formatted in the user's unit. Returns '' when the setting is 'none'
- * or there is no workout history to send.
- */
 export const getWorkoutLogHistoryPrompt = async (): Promise<string> => {
   try {
     const daysSetting = await SettingsService.getWorkoutHistoryDays();
@@ -346,19 +314,12 @@ export const getWorkoutLogHistoryPrompt = async (): Promise<string> => {
   }
 };
 
-/**
- * The user's most recent workouts (no day range), oldest first, rendered with the
- * same compact text as the history block. Returns '' when there are no usable
- * workouts or on error.
- */
 export const getRecentWorkoutsPrompt = async (
   count: number,
   excludeWorkoutLogIds: readonly string[] = []
 ): Promise<string> => {
   try {
     const units = await SettingsService.getUnits();
-    // Sessions the conversation already carries in full (the one just finished) are left out, or
-    // the model reads the same session twice and counts it as two.
     const excluded = new Set(excludeWorkoutLogIds);
     const fetched = await WorkoutService.getWorkoutHistory(undefined, count + excluded.size);
     const logs = fetched.filter((log) => !excluded.has(log.id)).slice(0, count);

@@ -83,11 +83,6 @@ const AUTONOMY_OPTIONS: CardOption<WorkoutAutonomy>[] = [
 
 const EXPERIENCE_VALUES: LiftingExperience[] = ['beginner', 'intermediate', 'advanced'];
 
-/**
- * The one training screen shared by the quick and the personalized setup. It only collects: the
- * gym profile and the load-suggestion setting are written when the nutrition plan is accepted
- * (`applyTrainingSetup`), so stepping back and forth here never creates duplicates.
- */
 export default function TrainingSetupScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -115,7 +110,6 @@ export default function TrainingSetupScreen() {
   const [breakLength, setBreakLength] = useState<BreakLength>('1to3m');
   const [isSaving, setIsSaving] = useState(false);
 
-  // Come back to what was answered before (here earlier, or in the AI setup) rather than defaults.
   useEffect(() => {
     let cancelled = false;
     AsyncStorage.getItem(TRAINING_SETUP_DATA).then((raw) => {

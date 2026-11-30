@@ -12,10 +12,6 @@ type LockScreenProps = {
   description: string;
 };
 
-/**
- * Asks the device to authenticate as soon as it appears (a lock that waits for a tap is one more
- * tap every time), and keeps a button for when the prompt was dismissed.
- */
 export function LockScreen({ title, description }: LockScreenProps) {
   const { t } = useTranslation();
   const theme = useTheme();

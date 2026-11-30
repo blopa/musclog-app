@@ -15,12 +15,6 @@ import { dlog, frameIndices, frameSeed, solitonCdf } from '@/utils/optical/fount
 import { HEADER_LEN, MAGIC0, MAGIC1, splitmix32 } from '@/utils/optical/frameProtocol';
 import { alphanumericCapacity } from '@/utils/optical/qrEncode';
 
-/**
- * Reads a numeric `#define` out of a C header so the assertions below can compare the
- * cartridge's constants against the app's own, rather than against a literal typed twice.
- * A test that only checks the C file still says "92" cannot notice the day container.ts
- * stops saying 92 — which is the exact incompatibility it exists to catch.
- */
 function cMacroValue(source: string, name: string): number {
   const match = source.match(new RegExp(String.raw`#define ${name} (\d+)u`));
   if (!match) {
@@ -219,7 +213,6 @@ describe('Game Boy optical wire port', () => {
       `#define OPTICAL_SHARE_EXPORT_VERSION 0x${OPTICAL_EXPORT_VERSION_SHARE.toString(16).toUpperCase()}u`
     );
     expect(exportSource).toContain('if (offset == 54u)');
-    // The compact schema the app expands in utils/optical/gameBoyDayShare.ts.
     expect(exportSource).toContain('json_text(sink, "{\\"_gameBoyShare\\":");');
     expect(exportSource).toContain('json_text(sink, ",\\"kind\\":\\"day\\",\\"day\\":");');
     expect(exportSource).toContain('json_text(sink, ",\\"logs\\":[");');

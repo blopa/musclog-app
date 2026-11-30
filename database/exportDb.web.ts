@@ -39,12 +39,6 @@ function getRawRowsFromLoki(tableName: string): Record<string, unknown>[] | null
   return collection.data.map((row: Record<string, unknown>) => stripLokiMetadata(row));
 }
 
-/**
- * Dump the entire database to a JSON-serializable object.
- * Encrypted fields in user_metrics, nutrition_logs, saved_for_later_groups and
- * saved_for_later_items are exported decrypted so the backup is device-independent.
- * API key settings are excluded.
- */
 export async function dumpDatabase(
   encryptionPhrase?: string,
   options: Omit<DumpDatabaseOptions, 'asyncStorageData'> = {}
@@ -64,7 +58,6 @@ export async function dumpDatabase(
     capturedRows[tableName] = rows;
   }
 
-  // Live exports always embed the current AsyncStorage state (see exportDb.ts).
   return dumpRowsToJson(capturedRows, encryptionPhrase, {
     ...options,
     asyncStorageData: await captureAsyncStorageDump(),

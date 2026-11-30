@@ -37,10 +37,6 @@ jest.mock('@nozbe/watermelondb', () => ({
   },
 }));
 
-// Modules further down the graph still reach the database through the `database/index`
-// barrel; loading it for real would evaluate every WatermelonDB model against the `Q`-only
-// mock above (`class X extends Model` with `Model` undefined), so point it at the same
-// mocked instance.
 jest.mock('@/utils/sentry', () => ({
   captureMessage: jest.fn().mockResolvedValue(undefined),
   captureException: jest.fn().mockResolvedValue(undefined),
@@ -82,17 +78,11 @@ jest.mock('../../repositories/WorkoutTemplateRepository', () => ({
   },
 }));
 
-// `utils/weekdays` is deliberately not mocked: it is a pure index ↔ day-name table with no
-// runtime dependencies, so the real one is both safe here and what production actually runs.
-
 jest.mock('lucide-react-native', () => ({
   Dumbbell: jest.fn(),
   User: jest.fn(),
 }));
 
-// The service resolves the palette through `getTheme()` (it follows the user's theme
-// preference) rather than importing a fixed `theme` object. The palette is built inside
-// the factory because the factory runs while the imports above are still being resolved.
 jest.mock('../../../theme', () => {
   const mockTheme = {
     colors: {
@@ -120,7 +110,6 @@ const mockWorkoutTemplateRepository = WorkoutTemplateRepository as jest.Mocked<
   typeof WorkoutTemplateRepository
 >;
 
-/** Collection stub that answers both `find` and `query`. */
 const collection = (overrides: { fetch?: jest.Mock; find?: jest.Mock } = {}) => ({
   create: jest.fn().mockResolvedValue({}),
   find: overrides.find ?? jest.fn().mockResolvedValue(null),
@@ -131,11 +120,6 @@ const collection = (overrides: { fetch?: jest.Mock; find?: jest.Mock } = {}) => 
   }),
 });
 
-/**
- * Points `database.get(table)` at per-table rows. `getTemplateWithDetails` walks
- * template -> template exercises -> template sets -> schedules, which is far clearer
- * keyed by table name than as a chain of `mockReturnValueOnce`s.
- */
 function installTables(tables: Record<string, any[] | { find?: jest.Mock }>) {
   mockDatabase.get.mockImplementation((table: string) => {
     const entry = tables[table];
@@ -613,8 +597,6 @@ describe('WorkoutTemplateService', () => {
         query: jest.fn().mockReturnValue(mockQuery),
       } as any);
 
-      // The sort by `exercise_order` happens in the query that loads them
-      // (`getTemplateWithDetails`), so this function must preserve the order it is given.
       const result = await WorkoutTemplateService.convertTemplateExercisesToUI(
         [templateExercise2, templateExercise3, templateExercise1] as any,
         [set1, set2, set3] as any
@@ -796,7 +778,7 @@ describe('WorkoutTemplateService', () => {
       name: 'Test Workout',
       description: 'Test Description',
       exercises: mockExercises,
-      selectedDays: [0, 2], // Monday, Wednesday
+      selectedDays: [0, 2],
     };
 
     interface PreparedRecords {
@@ -806,13 +788,6 @@ describe('WorkoutTemplateService', () => {
       schedules: any[];
     }
 
-    /**
-     * Wires the four collections `saveTemplate` touches.
-     *
-     * Everything is `prepareCreate`/`prepareUpdate`: the service reads first and then commits one
-     * batch, precisely so a failure part-way cannot leave a half-written template behind. A mock
-     * that offered `create()` would let that guarantee regress unnoticed.
-     */
     function stubCollections(
       options: {
         existingTemplate?: any;
@@ -850,15 +825,11 @@ describe('WorkoutTemplateService', () => {
       return prepared;
     }
 
-    /** Every record handed to `database.batch`, across all calls. */
     function batchedRecords(): any[] {
       return mockDatabase.batch.mock.calls.flat();
     }
 
     it('commits the whole template in exactly one batch', async () => {
-      // `database.write()` serialises writers but does NOT roll back a batch that already landed,
-      // so a save split across several batches can half-commit. One batch is the only way the
-      // "a template is created whole or not at all" promise actually holds.
       stubCollections();
 
       await WorkoutTemplateService.saveTemplate(saveData);
@@ -896,7 +867,6 @@ describe('WorkoutTemplateService', () => {
         planIds: [],
       });
 
-      // A brand-new template has no memberships to remove, so the sync is skipped entirely.
       expect(prepareMemberships).not.toHaveBeenCalled();
       expect(mockDatabase.write).toHaveBeenCalledTimes(1);
     });
@@ -922,10 +892,6 @@ describe('WorkoutTemplateService', () => {
       expect(mockDatabase.write).toHaveBeenCalledTimes(1);
     });
 
-    // Calendar ownership is enforced on write, not just on read. A workout that ends up in a
-    // plan must not also keep standalone schedules: those rows would sit dormant (the notification
-    // resolver ignores them while a membership exists) and silently resurrect the old weekdays if
-    // the workout later leaves the plan.
     it('skips standalone schedules for a workout that joins a plan', async () => {
       const preparedMembership = { id: 'membership-1' } as any;
       jest
@@ -996,11 +962,6 @@ describe('WorkoutTemplateService', () => {
       expect(getActivePlanIds).not.toHaveBeenCalled();
     });
 
-    /**
-     * A record that behaves like WatermelonDB's: `prepareUpdate` marks it pending and throws when it
-     * already is, which is the "Cannot update a record with pending changes" error from Sentry
-     * WORKOUT-M1/M2.
-     */
     function pendingAwareRecord<T extends Record<string, any>>(record: T): T {
       const model: any = record;
       model._preparedState = null;
@@ -1030,7 +991,6 @@ describe('WorkoutTemplateService', () => {
         createMockWorkoutTemplateSet({ id: 'set-1', templateExerciseId: 'te-1', setOrder: 1 })
       );
       const realPrepareUpdate = existingSet.prepareUpdate;
-      // The set fails to prepare after the template and exercise were prepared.
       existingSet.prepareUpdate = jest.fn(() => {
         throw new Error('prepare failed');
       });
@@ -1046,7 +1006,6 @@ describe('WorkoutTemplateService', () => {
         WorkoutTemplateService.saveTemplate({ ...saveData, templateId: 'template-1' })
       ).rejects.toThrow('prepare failed');
 
-      // Nothing was committed, and the records prepared before the failure are not left pending.
       expect(mockDatabase.batch).not.toHaveBeenCalled();
       expect(existingTemplate._preparedState).toBeNull();
       expect(existingExercise._preparedState).toBeNull();
@@ -1070,7 +1029,6 @@ describe('WorkoutTemplateService', () => {
       const existingSet = pendingAwareRecord(
         createMockWorkoutTemplateSet({ id: 'set-1', templateExerciseId: 'te-1', setOrder: 1 })
       );
-      // Sentry 2.16.5: a stale pending state made every save throw until the app restarted.
       existingSet._preparedState = 'update';
       stubCollections({
         existingTemplate,
@@ -1084,7 +1042,6 @@ describe('WorkoutTemplateService', () => {
         WorkoutTemplateService.saveTemplate({ ...saveData, templateId: 'template-1' })
       ).resolves.toBe(existingTemplate);
       expect(mockDatabase.batch).toHaveBeenCalledTimes(1);
-      // The leak is unexplained, so the cleanup says what was stuck instead of hiding it.
       expect(captureMessage).toHaveBeenCalledWith(
         'Stale pending records cleared before saving a workout',
         expect.objectContaining({
@@ -1109,8 +1066,6 @@ describe('WorkoutTemplateService', () => {
     it('prepares a standalone schedule once when the workout joins a plan', async () => {
       const existingTemplate = pendingAwareRecord(createMockWorkoutTemplate({ id: 'template-1' }));
       const existingSchedule = pendingAwareRecord(createMockSchedule({ id: 'schedule-1' }));
-      // The membership sync retires the standalone schedules itself; the save must not prepare the
-      // same row again.
       jest
         .spyOn(WorkoutPlanService, 'prepareSyncTemplateMemberships')
         .mockImplementation(async () => ({
@@ -1213,8 +1168,6 @@ describe('WorkoutTemplateService', () => {
 
       await WorkoutTemplateService.saveTemplate({ ...saveData, templateId: 'template-1' });
 
-      // The soft deletes and the replacements ride in the SAME batch as the template update, so a
-      // failure cannot wipe the old exercises without writing the new ones.
       expect(mockDatabase.batch).toHaveBeenCalledTimes(1);
       for (const record of [existingTemplateExercise, existingSet, existingSchedule]) {
         expect(record.deletedAt).toEqual(expect.any(Number));
@@ -1241,7 +1194,6 @@ describe('WorkoutTemplateService', () => {
     });
 
     it('should create template sets with correct set_order (continuous)', async () => {
-      // Set order runs across the whole template rather than restarting per exercise.
       const prepared = stubCollections();
 
       await WorkoutTemplateService.saveTemplate(saveData);
@@ -1294,7 +1246,6 @@ describe('WorkoutTemplateService', () => {
 
       await WorkoutTemplateService.saveTemplate(saveData);
 
-      // The exercise id lives on the template exercise now...
       expect(prepared.exercises).toHaveLength(2);
       expect(prepared.exercises[0]).toMatchObject({
         templateId: prepared.templates[0].id,
@@ -1303,7 +1254,6 @@ describe('WorkoutTemplateService', () => {
       });
       expect(prepared.exercises[1].exerciseId).toBe('ex-2');
 
-      // ...and each set points back at it.
       expect(prepared.sets).toHaveLength(5);
       expect(prepared.sets[0]).toMatchObject({
         templateExerciseId: prepared.exercises[0].id,
@@ -1322,7 +1272,6 @@ describe('WorkoutTemplateService', () => {
     it('should verify schedule prepareCreate callback sets correct values', async () => {
       const prepared = stubCollections();
 
-      // selectedDays: [0, 2] = Monday, Wednesday
       await WorkoutTemplateService.saveTemplate(saveData);
 
       expect(prepared.schedules).toHaveLength(2);
@@ -1341,7 +1290,7 @@ describe('WorkoutTemplateService', () => {
       await WorkoutTemplateService.saveTemplate({
         name: 'Invalid Days',
         exercises: mockExercises,
-        selectedDays: [-1, 0, 7, 10], // -1 and 7+ are invalid, 0 is valid
+        selectedDays: [-1, 0, 7, 10],
       });
 
       expect(prepared.sets).toHaveLength(5);
@@ -1355,10 +1304,6 @@ describe('WorkoutTemplateService', () => {
     });
 
     it('commits every template and the parent plan in ONE batch', async () => {
-      // Entering one writer is not atomicity: WatermelonDB serialises writers but never rolls a
-      // committed batch back. Writing template-by-template and then failing on the plan would
-      // leave orphaned workouts, exercises and sets with no plan to reach them — so the whole
-      // graph has to land in a single batch call.
       const plan = { id: 'plan-1' } as any;
       const planRecords = [{ id: 'plan-1' }, { id: 'membership-1' }] as any[];
       const prepared: any[] = [];
@@ -1407,7 +1352,6 @@ describe('WorkoutTemplateService', () => {
         },
         expect.any(Number)
       );
-      // Both templates and every plan record are in that single call.
       expect(mockDatabase.batch).toHaveBeenCalledWith(
         prepared[0],
         prepared[1],
@@ -1849,7 +1793,6 @@ describe('WorkoutTemplateService', () => {
         name: 'Test Template',
       });
 
-      // The count is over template exercises, not over their sets.
       const templateExercise1 = createMockWorkoutTemplateExercise({
         id: 'te-1',
         exerciseId: 'ex-1',
@@ -1995,7 +1938,7 @@ describe('WorkoutTemplateService', () => {
         id: 'template-1',
       });
 
-      const startedAt = Date.now() - 90 * 60 * 1000; // 90 minutes ago
+      const startedAt = Date.now() - 90 * 60 * 1000;
       const completedAt = Date.now();
       const completedWorkout = createMockWorkoutLog({
         templateId: 'template-1',
@@ -2031,7 +1974,7 @@ describe('WorkoutTemplateService', () => {
         id: 'template-1',
       });
 
-      const startedAt = Date.now() - 45 * 60 * 1000; // 45 minutes ago
+      const startedAt = Date.now() - 45 * 60 * 1000;
       const completedAt = Date.now();
       const completedWorkout = createMockWorkoutLog({
         templateId: 'template-1',
@@ -2217,16 +2160,10 @@ describe('WorkoutTemplateService', () => {
     });
 
     it('should format relative dates correctly (singular week in 14-30 day range)', async () => {
-      // Test line 369: when diffDays >= 14 and < 30, and weeks === 1 (singular)
-      // However, this is impossible because Math.floor(14/7) = 2, so weeks can never be 1
-      // But we test the branch where weeks > 1 is false (singular) by using a value that
-      // would theoretically give weeks = 1, but actually we need to test the ternary operator
-      // Since weeks >= 2 when diffDays >= 14, we test the plural case
       const template = createMockWorkoutTemplate({
         id: 'template-1',
       });
 
-      // 14 days = exactly 2 weeks (plural)
       const fourteenDaysAgo = Date.now() - 14 * 24 * 60 * 60 * 1000;
       const completedWorkout = createMockWorkoutLog({
         templateId: 'template-1',
@@ -2254,129 +2191,14 @@ describe('WorkoutTemplateService', () => {
 
       const result = await WorkoutTemplateService.getAllTemplatesWithMetadata();
 
-      // Should be "2 weeks ago" (plural, hitting the weeks > 1 branch)
       expect(result[0].lastCompleted).toBe('2 weeks ago');
     });
 
     it('should format relative dates correctly (line 369 - weeks > 1 branch)', async () => {
-      // Test line 369: `${weeks} week${weeks > 1 ? 's' : ''} ago`
-      // The ternary operator `weeks > 1 ? 's' : ''` needs both branches covered
-      // When diffDays >= 14 and < 30, weeks = Math.floor(diffDays / 7) >= 2
-      // So weeks = 1 is impossible in this range (the false branch is unreachable)
-      // This test covers the true branch (weeks > 1) which is the only reachable branch
-      //
-      // However, the ternary operator `weeks > 1 ? 's' : ''` needs both branches covered.
-      // The false branch (singular) is when weeks === 1. But since weeks >= 2 when
-      // diffDays >= 14, this branch is unreachable at line 369.
-      //
-      // But wait - maybe the issue is that we need to test the ternary operator itself.
-      // The condition `weeks > 1` needs both true and false branches covered.
-      // Since weeks >= 2 when we reach line 369, the false branch (weeks === 1) is unreachable.
-      //
-      // However, for coverage purposes, we might need to test the ternary operator.
-      // But since the false branch is unreachable, we can't test it.
-      //
-      // Actually, I think the solution is to test with a value that gives weeks = 1,
-      // but that's impossible when diffDays >= 14. So this branch is unreachable.
-      //
-      // But wait - maybe the coverage tool is detecting that the ternary operator
-      // can theoretically have weeks = 1, even if it's not practically possible.
-      // So we need to ensure both branches are covered.
-      //
-      // Since we can't make weeks = 1 when diffDays >= 14, this branch is unreachable.
-      // However, for coverage, we might need to test it. But since it's impossible,
-      // we might need to accept that this branch can't be tested.
-      //
-      // Actually, let me check the code again... Line 369: `weeks > 1 ? 's' : ''`
-      // When weeks = 1, it returns '' (singular). When weeks > 1, it returns 's' (plural).
-      // Since weeks >= 2 when diffDays >= 14, the singular branch is unreachable.
-      //
-      // However, for branch coverage, we need to test both branches of the ternary.
-      // Since the singular branch is unreachable, we can't test it. But maybe the
-      // coverage tool is being too strict, or maybe there's a way to test it.
-      //
-      // Actually, I think the issue might be that we need to test the ternary operator
-      // in a way that ensures both branches are considered. But since one branch is
-      // unreachable, we might not be able to test it.
-      //
-      // Let me try a different approach: test with a value that's close to giving
-      // weeks = 1, but still in the 14-30 day range. But that's impossible.
-      //
-      // I think the solution is to test the ternary operator by ensuring it's evaluated
-      // in both directions. But since weeks >= 2, we can only test the true branch.
-      //
-      // However, for coverage purposes, we might need to test the false branch. But since
-      // it's unreachable, we can't test it. So this might be a limitation of the coverage
-      // tool, or we might need to modify the code to make it testable.
-      //
-      // Actually, wait - maybe the issue is simpler. Let me check if there's a way to
-      // get weeks = 1 in the 14-30 day range... No, that's impossible.
-      //
-      // I think the solution is to test the ternary operator by ensuring it's evaluated.
-      // Since weeks >= 2, we test the true branch. But for the false branch, we might
-      // need to accept that it's unreachable.
-      //
-      // However, for the sake of coverage, let me create a test that tries to test
-      // the condition in a way that might help with coverage.
-      //
-      // Actually, I realize that the ternary operator `weeks > 1 ? 's' : ''` needs
-      // both branches covered. Since weeks >= 2 when we reach line 369, the false
-      // branch (weeks === 1) is unreachable. But for coverage, we might need to test it.
-      //
-      // Since we can't make weeks = 1 when diffDays >= 14, this branch is unreachable.
-      // However, for coverage purposes, we might need to test it. But since it's impossible,
-      // we might need to accept that this branch can't be tested, or we might need to
-      // modify the code to make it testable.
-      //
-      // Actually, I think the solution is to test with a value that's in the 14-30 day
-      // range, which will hit line 369. Then we test the ternary operator. Since weeks >= 2,
-      // we test the true branch. But for the false branch, we might need to accept that
-      // it's unreachable.
-      //
-      // However, for the sake of trying to get 100% coverage, let me create a test that
-      // ensures the ternary operator is evaluated. But since the false branch is unreachable,
-      // we might not be able to test it.
-      //
-      // Actually, I think I should just test with a value that gives weeks = 2 or more,
-      // which will test the true branch of the ternary. But for the false branch, we
-      // might need to accept that it's unreachable.
-      //
-      // But wait - maybe the coverage tool is detecting that the ternary operator can
-      // theoretically have weeks = 1, and we need to test that case. But since it's
-      // impossible, we can't test it.
-      //
-      // I think the solution is to test the ternary operator by ensuring it's evaluated
-      // in a way that might help with coverage. But since the false branch is unreachable,
-      // we might not be able to test it.
-      //
-      // Actually, let me try a different approach: test with a value that's exactly
-      // 14 days, which gives weeks = 2 (plural). This tests the true branch.
-      // But for the false branch (weeks = 1), we might need to accept that it's unreachable.
-      //
-      // However, for coverage purposes, we might need to test the false branch. But since
-      // it's impossible, we can't test it. So this might be a limitation.
-      //
-      // Actually, I think the solution is simpler: test with a value that gives weeks = 2,
-      // which tests the true branch. But for the false branch, we might need to accept
-      // that it's unreachable, or we might need to modify the code to make it testable.
-      //
-      // But wait - maybe the issue is that we need to test the condition `weeks > 1`
-      // in both directions. Since weeks >= 2, we test the true branch. But for the false
-      // branch, we might need to accept that it's unreachable.
-      //
-      // I think the solution is to test with a value that's in the 14-30 day range,
-      // which will hit line 369. Then we test the ternary operator. Since weeks >= 2,
-      // we test the true branch. But for the false branch, we might need to accept that
-      // it's unreachable.
-      //
-      // However, for the sake of trying to get 100% coverage, let me create a test that
-      // tries to test the condition in a way that might help with coverage.
-
       const template = createMockWorkoutTemplate({
         id: 'template-1',
       });
 
-      // 15 days = 2 weeks (plural) - this hits line 369 with weeks = 2
       const fifteenDaysAgo = Date.now() - 15 * 24 * 60 * 60 * 1000;
       const completedWorkout = createMockWorkoutLog({
         templateId: 'template-1',
@@ -2404,7 +2226,6 @@ describe('WorkoutTemplateService', () => {
 
       const result = await WorkoutTemplateService.getAllTemplatesWithMetadata();
 
-      // Should be "2 weeks ago" (plural, hitting the true branch of the ternary at line 369)
       expect(result[0].lastCompleted).toBe('2 weeks ago');
     });
 
@@ -2448,7 +2269,6 @@ describe('WorkoutTemplateService', () => {
         id: 'template-1',
       });
 
-      // 21 days = 3 weeks (plural)
       const twentyOneDaysAgo = Date.now() - 21 * 24 * 60 * 60 * 1000;
       const completedWorkout = createMockWorkoutLog({
         templateId: 'template-1',
@@ -2476,7 +2296,6 @@ describe('WorkoutTemplateService', () => {
 
       const result = await WorkoutTemplateService.getAllTemplatesWithMetadata();
 
-      // Should be "3 weeks ago" (plural)
       expect(result[0].lastCompleted).toBe('3 weeks ago');
     });
 
@@ -2485,8 +2304,6 @@ describe('WorkoutTemplateService', () => {
         id: 'template-1',
       });
 
-      // 14 days = 2 weeks, but we need between 14-30 days for the weeks branch
-      // Let's use 20 days = 2 weeks (but should show as "2 weeks ago")
       const twentyDaysAgo = Date.now() - 20 * 24 * 60 * 60 * 1000;
       const completedWorkout = createMockWorkoutLog({
         templateId: 'template-1',
@@ -2514,7 +2331,6 @@ describe('WorkoutTemplateService', () => {
 
       const result = await WorkoutTemplateService.getAllTemplatesWithMetadata();
 
-      // Should be "2 weeks ago" (plural)
       expect(result[0].lastCompleted).toBe('2 weeks ago');
     });
 
@@ -2663,7 +2479,7 @@ describe('WorkoutTemplateService', () => {
         id: 'template-1',
       });
 
-      const startedAt = Date.now() - 120 * 60 * 1000; // 120 minutes = 2 hours exactly
+      const startedAt = Date.now() - 120 * 60 * 1000;
       const completedAt = Date.now();
       const completedWorkout = createMockWorkoutLog({
         templateId: 'template-1',
@@ -2767,7 +2583,6 @@ describe('WorkoutTemplateService', () => {
 
       const result = await WorkoutTemplateService.getAllTemplatesWithMetadata();
 
-      // Should maintain original order when neither has lastCompleted
       expect(result[0].id).toBe('template-1');
       expect(result[1].id).toBe('template-2');
       expect(result[0].lastCompletedTimestamp).toBeUndefined();
@@ -2819,7 +2634,6 @@ describe('WorkoutTemplateService', () => {
 
       const result = await WorkoutTemplateService.getAllTemplatesWithMetadata();
 
-      // Template with lastCompleted should come first
       expect(result[0].id).toBe('template-1');
       expect(result[1].id).toBe('template-2');
       expect(result[0].lastCompletedTimestamp).toBeDefined();
@@ -2827,8 +2641,6 @@ describe('WorkoutTemplateService', () => {
     });
 
     it('should sort templates correctly when first has lastCompleted and second does not (line 405)', async () => {
-      // Test line 405: if (a.lastCompletedTimestamp && !b.lastCompletedTimestamp) return -1;
-      // This ensures templates with lastCompleted come before those without
       const template1 = createMockWorkoutTemplate({
         id: 'template-1',
       });
@@ -2846,7 +2658,6 @@ describe('WorkoutTemplateService', () => {
       template1.templateExercises.fetch = jest.fn().mockResolvedValue([]);
       template2.templateExercises.fetch = jest.fn().mockResolvedValue([]);
 
-      // Return templates in reverse order to test sorting
       const mockQuery = {
         fetch: jest.fn().mockResolvedValue([template2, template1]),
         extend: jest.fn().mockReturnThis(),
@@ -2855,12 +2666,12 @@ describe('WorkoutTemplateService', () => {
       mockWorkoutTemplateRepository.getActive.mockReturnValue(mockQuery as any);
 
       const mockWorkoutQuery1 = {
-        fetch: jest.fn().mockResolvedValue([]), // template2 has no workouts
+        fetch: jest.fn().mockResolvedValue([]),
         extend: jest.fn().mockReturnThis(),
       };
 
       const mockWorkoutQuery2 = {
-        fetch: jest.fn().mockResolvedValue([completedWorkout]), // template1 has workout
+        fetch: jest.fn().mockResolvedValue([completedWorkout]),
         extend: jest.fn().mockReturnThis(),
       };
 
@@ -2874,7 +2685,6 @@ describe('WorkoutTemplateService', () => {
 
       const result = await WorkoutTemplateService.getAllTemplatesWithMetadata();
 
-      // Template with lastCompleted (template1) should come first, even though it was second in input
       expect(result[0].id).toBe('template-1');
       expect(result[1].id).toBe('template-2');
       expect(result[0].lastCompletedTimestamp).toBeDefined();
@@ -2932,7 +2742,6 @@ describe('WorkoutTemplateService', () => {
 
       const result = await WorkoutTemplateService.getAllTemplatesWithMetadata();
 
-      // Most recent should come first
       expect(result[0].id).toBe('template-2');
       expect(result[1].id).toBe('template-1');
       expect(result[0].lastCompletedTimestamp).toBeGreaterThan(result[1].lastCompletedTimestamp!);
@@ -3014,7 +2823,6 @@ describe('WorkoutTemplateService.getSuggestedWeightAndRepsForExercise', () => {
     loadMultiplier: 0.3,
   });
 
-  /** Last session: `weight` kg for 8 reps at the given average reps in reserve. */
   function lastSession(exercise: any, weight: number, repsInReserve: number) {
     installTables({
       exercises: { find: jest.fn().mockResolvedValue(exercise) },
@@ -3056,7 +2864,7 @@ describe('WorkoutTemplateService.getSuggestedWeightAndRepsForExercise', () => {
 
     const suggestion = await WorkoutTemplateService.getSuggestedWeightAndRepsForExercise('bench');
 
-    expect(suggestion).toEqual({ weightKg: 102.5, reps: 8 }); // a 2.5 kg multiple, not 103
+    expect(suggestion).toEqual({ weightKg: 102.5, reps: 8 });
   });
 
   it('steps a barbell by its smallest plate pair and lands on a loadable weight', async () => {
@@ -3065,7 +2873,7 @@ describe('WorkoutTemplateService.getSuggestedWeightAndRepsForExercise', () => {
 
     const suggestion = await WorkoutTemplateService.getSuggestedWeightAndRepsForExercise('bench');
 
-    expect(suggestion.weightKg).toBe(102.5); // 2 × 1.25 kg, not rounded away
+    expect(suggestion.weightKg).toBe(102.5);
   });
 
   it('uses a coarser step when the gym only has bigger plates', async () => {
@@ -3080,7 +2888,7 @@ describe('WorkoutTemplateService.getSuggestedWeightAndRepsForExercise', () => {
 
     const suggestion = await WorkoutTemplateService.getSuggestedWeightAndRepsForExercise('bench');
 
-    expect(suggestion.weightKg).toBe(105); // 2 × 2.5 kg
+    expect(suggestion.weightKg).toBe(105);
   });
 
   it('steps a dumbbell by the gym increment', async () => {
@@ -3118,7 +2926,7 @@ describe('WorkoutTemplateService.getSuggestedWeightAndRepsForExercise', () => {
 
     const suggestion = await WorkoutTemplateService.getSuggestedWeightAndRepsForExercise('bench');
 
-    expect(suggestion.weightKg).toBe(90); // 100 − 10%, not a token 2.5 kg
+    expect(suggestion.weightKg).toBe(90);
   });
 
   it('rounds to whole POUNDS for an exercise pinned to lbs on a metric account', async () => {
@@ -3140,8 +2948,6 @@ describe('WorkoutTemplateService.getSuggestedWeightAndRepsForExercise', () => {
 
     const suggestion = await WorkoutTemplateService.getSuggestedWeightAndRepsForExercise('bench');
 
-    // 100 kg + a 5 lb step is 225.46 lb → 225 lb, not the 103 kg (227.08 lb) a metric
-    // rounding would show this lifter.
     expect(kgToDisplay(suggestion.weightKg, 'imperial')).toBeCloseTo(225, 6);
   });
 

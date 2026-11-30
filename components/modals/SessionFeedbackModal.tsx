@@ -19,7 +19,6 @@ type SessionFeedbackModalProps = {
     difficulty: number;
     exhaustion: number;
     enjoyment: number;
-    /** How the session went, in the user's words. Absent when left blank. */
     notes?: string;
   }) => void | Promise<void>;
 };
@@ -55,7 +54,6 @@ function RatingSlider({ label, value, onChange, leftLabel, rightLabel }: RatingS
         </View>
       </View>
 
-      {/* Slider */}
       <View className="mb-2" style={webSliderContainerStyle}>
         <Slider
           value={value}
@@ -67,7 +65,6 @@ function RatingSlider({ label, value, onChange, leftLabel, rightLabel }: RatingS
         />
       </View>
 
-      {/* Labels */}
       <View className="flex-row justify-between">
         <Text
           className="font-medium text-text-secondary"
@@ -107,12 +104,10 @@ export function SessionFeedbackModal({
     }
 
     setIsSubmitting(true);
-    // Small delay to allow React to render the loading state before closing
     await new Promise<void>((resolve) => setTimeout(resolve, 1));
     try {
       await (onSubmit?.({ difficulty, exhaustion, enjoyment, notes: notes.trim() || undefined }) ??
         Promise.resolve());
-      // The owner closes on success and keeps the form open with its error on failure.
     } finally {
       setIsSubmitting(false);
     }
@@ -174,7 +169,6 @@ export function SessionFeedbackModal({
               {error}
             </Text>
           ) : null}
-          {/* Rating Sliders */}
           <RatingSlider
             label={t('sessionFeedback.difficulty')}
             value={difficulty}

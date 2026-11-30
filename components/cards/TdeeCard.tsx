@@ -21,7 +21,6 @@ export function TdeeCard({ tdeeValue = 2000, subtitle, tagText }: TdeeCardProps)
   return (
     <GenericCard variant="flat">
       <View className="flex flex-col gap-1 p-6">
-        {/* Header with icon and title */}
         <View className="flex-row items-center gap-2">
           <MaterialIcons
             name="bolt"
@@ -33,7 +32,6 @@ export function TdeeCard({ tdeeValue = 2000, subtitle, tagText }: TdeeCardProps)
           </Text>
         </View>
 
-        {/* Main TDEE value */}
         <Text className="text-3xl font-bold tabular-nums text-text-primary">
           {formatEnergy(tdeeValue)}{' '}
           <Text className="text-lg font-normal text-text-secondary">
@@ -41,7 +39,6 @@ export function TdeeCard({ tdeeValue = 2000, subtitle, tagText }: TdeeCardProps)
           </Text>
         </Text>
 
-        {/* Subtitle */}
         <Text className="mt-1 text-sm text-text-secondary">
           {subtitle || t('progress.currentTdee')}
         </Text>

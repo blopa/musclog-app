@@ -121,6 +121,7 @@ import deDeSnackbar from './locales/de-de/snackbar.json';
 import deDeSpiderChart from './locales/de-de/spiderChart.json';
 import deDeStartWorkout from './locales/de-de/startWorkout.json';
 import deDeStrengthLevels from './locales/de-de/strengthLevels.json';
+import deDeSupporter from './locales/de-de/supporter.json';
 import deDeTimePicker from './locales/de-de/timePicker.json';
 import deDeTokenType from './locales/de-de/token_type.json';
 import deDeUserMenu from './locales/de-de/userMenu.json';
@@ -231,6 +232,7 @@ import enUsSnackbar from './locales/en-us/snackbar.json';
 import enUsSpiderChart from './locales/en-us/spiderChart.json';
 import enUsStartWorkout from './locales/en-us/startWorkout.json';
 import enUsStrengthLevels from './locales/en-us/strengthLevels.json';
+import enUsSupporter from './locales/en-us/supporter.json';
 import enUsTimePicker from './locales/en-us/timePicker.json';
 import enUsTokenType from './locales/en-us/token_type.json';
 import enUsUserMenu from './locales/en-us/userMenu.json';
@@ -341,6 +343,7 @@ import esEsSnackbar from './locales/es-es/snackbar.json';
 import esEsSpiderChart from './locales/es-es/spiderChart.json';
 import esEsStartWorkout from './locales/es-es/startWorkout.json';
 import esEsStrengthLevels from './locales/es-es/strengthLevels.json';
+import esEsSupporter from './locales/es-es/supporter.json';
 import esEsTimePicker from './locales/es-es/timePicker.json';
 import esEsTokenType from './locales/es-es/token_type.json';
 import esEsUserMenu from './locales/es-es/userMenu.json';
@@ -451,6 +454,7 @@ import frFrSnackbar from './locales/fr-fr/snackbar.json';
 import frFrSpiderChart from './locales/fr-fr/spiderChart.json';
 import frFrStartWorkout from './locales/fr-fr/startWorkout.json';
 import frFrStrengthLevels from './locales/fr-fr/strengthLevels.json';
+import frFrSupporter from './locales/fr-fr/supporter.json';
 import frFrTimePicker from './locales/fr-fr/timePicker.json';
 import frFrTokenType from './locales/fr-fr/token_type.json';
 import frFrUserMenu from './locales/fr-fr/userMenu.json';
@@ -561,6 +565,7 @@ import itItSnackbar from './locales/it-it/snackbar.json';
 import itItSpiderChart from './locales/it-it/spiderChart.json';
 import itItStartWorkout from './locales/it-it/startWorkout.json';
 import itItStrengthLevels from './locales/it-it/strengthLevels.json';
+import itItSupporter from './locales/it-it/supporter.json';
 import itItTimePicker from './locales/it-it/timePicker.json';
 import itItTokenType from './locales/it-it/token_type.json';
 import itItUserMenu from './locales/it-it/userMenu.json';
@@ -671,6 +676,7 @@ import nlNlSnackbar from './locales/nl-nl/snackbar.json';
 import nlNlSpiderChart from './locales/nl-nl/spiderChart.json';
 import nlNlStartWorkout from './locales/nl-nl/startWorkout.json';
 import nlNlStrengthLevels from './locales/nl-nl/strengthLevels.json';
+import nlNlSupporter from './locales/nl-nl/supporter.json';
 import nlNlTimePicker from './locales/nl-nl/timePicker.json';
 import nlNlTokenType from './locales/nl-nl/token_type.json';
 import nlNlUserMenu from './locales/nl-nl/userMenu.json';
@@ -781,6 +787,7 @@ import plPlSnackbar from './locales/pl-pl/snackbar.json';
 import plPlSpiderChart from './locales/pl-pl/spiderChart.json';
 import plPlStartWorkout from './locales/pl-pl/startWorkout.json';
 import plPlStrengthLevels from './locales/pl-pl/strengthLevels.json';
+import plPlSupporter from './locales/pl-pl/supporter.json';
 import plPlTimePicker from './locales/pl-pl/timePicker.json';
 import plPlTokenType from './locales/pl-pl/token_type.json';
 import plPlUserMenu from './locales/pl-pl/userMenu.json';
@@ -891,6 +898,7 @@ import ptBrSnackbar from './locales/pt-br/snackbar.json';
 import ptBrSpiderChart from './locales/pt-br/spiderChart.json';
 import ptBrStartWorkout from './locales/pt-br/startWorkout.json';
 import ptBrStrengthLevels from './locales/pt-br/strengthLevels.json';
+import ptBrSupporter from './locales/pt-br/supporter.json';
 import ptBrTimePicker from './locales/pt-br/timePicker.json';
 import ptBrTokenType from './locales/pt-br/token_type.json';
 import ptBrUserMenu from './locales/pt-br/userMenu.json';
@@ -1001,6 +1009,7 @@ import ruRuSnackbar from './locales/ru-ru/snackbar.json';
 import ruRuSpiderChart from './locales/ru-ru/spiderChart.json';
 import ruRuStartWorkout from './locales/ru-ru/startWorkout.json';
 import ruRuStrengthLevels from './locales/ru-ru/strengthLevels.json';
+import ruRuSupporter from './locales/ru-ru/supporter.json';
 import ruRuTimePicker from './locales/ru-ru/timePicker.json';
 import ruRuTokenType from './locales/ru-ru/token_type.json';
 import ruRuUserMenu from './locales/ru-ru/userMenu.json';
@@ -1111,6 +1120,7 @@ import trTrSnackbar from './locales/tr-tr/snackbar.json';
 import trTrSpiderChart from './locales/tr-tr/spiderChart.json';
 import trTrStartWorkout from './locales/tr-tr/startWorkout.json';
 import trTrStrengthLevels from './locales/tr-tr/strengthLevels.json';
+import trTrSupporter from './locales/tr-tr/supporter.json';
 import trTrTimePicker from './locales/tr-tr/timePicker.json';
 import trTrTokenType from './locales/tr-tr/token_type.json';
 import trTrUserMenu from './locales/tr-tr/userMenu.json';
@@ -1280,6 +1290,7 @@ const resources = {
       ...deDeSpiderChart,
       ...deDeStartWorkout,
       ...deDeStrengthLevels,
+      ...deDeSupporter,
       ...deDeTimePicker,
       ...deDeTokenType,
       ...deDeUserMenu,
@@ -1394,6 +1405,7 @@ const resources = {
       ...enUsSpiderChart,
       ...enUsStartWorkout,
       ...enUsStrengthLevels,
+      ...enUsSupporter,
       ...enUsTimePicker,
       ...enUsTokenType,
       ...enUsUserMenu,
@@ -1508,6 +1520,7 @@ const resources = {
       ...esEsSpiderChart,
       ...esEsStartWorkout,
       ...esEsStrengthLevels,
+      ...esEsSupporter,
       ...esEsTimePicker,
       ...esEsTokenType,
       ...esEsUserMenu,
@@ -1622,6 +1635,7 @@ const resources = {
       ...frFrSpiderChart,
       ...frFrStartWorkout,
       ...frFrStrengthLevels,
+      ...frFrSupporter,
       ...frFrTimePicker,
       ...frFrTokenType,
       ...frFrUserMenu,
@@ -1736,6 +1750,7 @@ const resources = {
       ...itItSpiderChart,
       ...itItStartWorkout,
       ...itItStrengthLevels,
+      ...itItSupporter,
       ...itItTimePicker,
       ...itItTokenType,
       ...itItUserMenu,
@@ -1850,6 +1865,7 @@ const resources = {
       ...nlNlSpiderChart,
       ...nlNlStartWorkout,
       ...nlNlStrengthLevels,
+      ...nlNlSupporter,
       ...nlNlTimePicker,
       ...nlNlTokenType,
       ...nlNlUserMenu,
@@ -1964,6 +1980,7 @@ const resources = {
       ...plPlSpiderChart,
       ...plPlStartWorkout,
       ...plPlStrengthLevels,
+      ...plPlSupporter,
       ...plPlTimePicker,
       ...plPlTokenType,
       ...plPlUserMenu,
@@ -2078,6 +2095,7 @@ const resources = {
       ...ptBrSpiderChart,
       ...ptBrStartWorkout,
       ...ptBrStrengthLevels,
+      ...ptBrSupporter,
       ...ptBrTimePicker,
       ...ptBrTokenType,
       ...ptBrUserMenu,
@@ -2192,6 +2210,7 @@ const resources = {
       ...ruRuSpiderChart,
       ...ruRuStartWorkout,
       ...ruRuStrengthLevels,
+      ...ruRuSupporter,
       ...ruRuTimePicker,
       ...ruRuTokenType,
       ...ruRuUserMenu,
@@ -2306,6 +2325,7 @@ const resources = {
       ...trTrSpiderChart,
       ...trTrStartWorkout,
       ...trTrStrengthLevels,
+      ...trTrSupporter,
       ...trTrTimePicker,
       ...trTrTokenType,
       ...trTrUserMenu,

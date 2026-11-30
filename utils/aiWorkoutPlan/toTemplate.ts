@@ -5,14 +5,6 @@ import type { ResolvedWorkout } from './resolveExercises';
 
 export type PlanCreateOptions = { cycleType?: 'weekly'; weekDays?: number[] };
 
-/**
- * Turns a reviewed plan into the shape `WorkoutTemplateService.createWorkoutsFromJsonTemplate`
- * already builds bundled programs from, so a plan from outside the app takes exactly the same road
- * into the database (slug lookup, suggested starting loads, supersets, plan membership).
- *
- * Weekdays make a weekly plan pinned to those days; without them the workouts rotate. Days are
- * numbered from the workouts that survived matching, so a dropped one leaves no gap in "Day N".
- */
 export function planToRawTemplate(
   plan: WorkoutPlanDraft,
   workouts: readonly ResolvedWorkout[]

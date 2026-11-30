@@ -47,7 +47,6 @@ const schemaNameOf = (call: number): string =>
   mockCreate.mock.calls[call][0].response_format.json_schema.name;
 const callsFor = (name: string): number[] =>
   mockCreate.mock.calls.flatMap((_, index) => (schemaNameOf(index) === name ? [index] : []));
-// The user turn is a string for a typed meal and a list of parts (text, image) for a photo.
 const userTextOf = (call: number): string => {
   const content = mockCreate.mock.calls[call][0].messages.at(-1).content;
 
@@ -83,12 +82,6 @@ const macros = {
   ],
 };
 
-/**
- * Answers each request by what it is: the schema name tells a look, a recipe, macros or a review.
- * `kcalPerEstimate` gives the energy of the n-th macro estimate (default: always the same, so the
- * samples agree), `uncertain` is what each look lists as uncertain, `implausible` makes the first
- * macro estimate fail the plausibility check (10 kcal for 150 g of rice with 42 g of carbs).
- */
 function answerByKind(
   options: {
     failLooks?: number;
@@ -175,7 +168,6 @@ describe('meal estimate first looks', () => {
     expect(recipes.every((call) => /Rice look 1/.test(userTextOf(call)))).toBe(true);
     expect(userTextOf(recipes[0])).toContain('--- FIRST LOOK ---');
     expect(result?.meals[0].ingredients.map((ingredient) => ingredient.name)).toEqual(['Rice']);
-    // The line stays true: one look, then the two samples compared.
     const steps = progress.map(({ step }) => step);
     expect(steps.slice(0, 2)).toEqual(['reading', 'observing']);
     expect(steps.filter((step) => step === 'observing')).toHaveLength(1);
@@ -184,7 +176,6 @@ describe('meal estimate first looks', () => {
 
   it('takes the second look and two more samples when the first samples disagree', async () => {
     mockThinking.level = 'tokenmaxxing';
-    // 195 kcal against 400 kcal in the first stage: more than 15% apart.
     answerByKind({ kcalPerEstimate: (n) => (n === 1 ? 400 : 195) });
     const progress: { step: string; count?: number }[] = [];
 

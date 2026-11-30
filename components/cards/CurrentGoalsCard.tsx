@@ -118,7 +118,6 @@ export function CurrentGoalsCard({
   return (
     <GenericCard variant="flat">
       <View className="relative p-5">
-        {/* Daily Target */}
         <View className="mb-6">
           <Text
             className="mb-1 font-medium text-text-secondary"
@@ -145,7 +144,6 @@ export function CurrentGoalsCard({
           ) : null}
         </View>
 
-        {/* Macros Grid */}
         <View className="border-border flex-row gap-4 border-t pt-4">
           <View className="flex-1">
             <Text
@@ -202,7 +200,6 @@ export function CurrentGoalsCard({
           </View>
         </View>
 
-        {/* Goal Date */}
         {goal.goalDate ? (
           <View className="mt-4">
             <View className="flex-row items-center gap-2">
@@ -212,7 +209,6 @@ export function CurrentGoalsCard({
           </View>
         ) : null}
 
-        {/* Target Metrics */}
         {goal.targetWeight != null ||
         goal.bodyFat != null ||
         goal.ffmi != null ||
@@ -300,7 +296,6 @@ export function CurrentGoalsCard({
           </View>
         ) : null}
 
-        {/* Top-right: Eating Phase Badge + Menu Button — rendered last to win touch priority */}
         <View className="absolute right-0 top-0 flex-row items-center gap-1 p-3">
           <EatingPhaseBadge phase={goal.phase} variant="default" showBorder={false} />
           {hasMenu ? <MenuButton size="sm" onPress={() => setMenuVisible(true)} /> : null}

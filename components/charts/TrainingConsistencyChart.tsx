@@ -9,38 +9,18 @@ import {
   TRAINING_CONSISTENCY_TOOLTIP_WIDTH as TOOLTIP_WIDTH,
 } from './chartConstants';
 
-/**
- * Cell intensity: 0 = empty (border color), 1–5 = neon at 20%, 40%, 60%, 80%, 100%.
- * Value 5 can optionally show a glow (high PR).
- */
 export type TrainingConsistencyChartProps = {
-  /** Chart title */
   title?: string;
-  /** Subtitle (e.g. "Last 12 Weeks") */
   subtitle?: string;
-  /** Percentage shown top-right (e.g. 84) */
   percentage?: number;
-  /** Label below percentage (e.g. "GOAL REACHED") */
   percentageLabel?: string;
-  /**
-   * Flat array of cell intensities, 0–5.
-   * Grid is filled column-by-column with rowsPerColumn rows per column.
-   * Length should be columns * rowsPerColumn (e.g. 12 * 7 = 84).
-   */
   data: number[];
-  /** Number of rows per column (e.g. 7 for days per week) (default: 7) */
   rowsPerColumn?: number;
-  /** Number of columns (e.g. 12 for 12 weeks) (default: 12) */
   columns?: number;
-  /** Accent color for filled cells (default: mint green) */
   accentColor?: string;
-  /** Color for empty/low cells (default: theme border) */
   emptyColor?: string;
-  /** Height of the grid area in pixels (default: 128) */
   gridHeight?: number;
-  /** Gap between cells (default: 6) */
   gap?: number;
-  /** Custom className */
   className?: string;
 };
 
@@ -126,7 +106,6 @@ export function TrainingConsistencyChart({
           </Text>
         </View>
       ) : null}
-      {/* Header */}
       <View className="mb-6 flex-row items-center justify-between" style={{ marginBottom: 24 }}>
         <View>
           {title != null ? (
@@ -174,7 +153,6 @@ export function TrainingConsistencyChart({
         ) : null}
       </View>
 
-      {/* Grid: flow by column, rowsPerColumn rows */}
       <View
         style={{
           height: gridHeight,
@@ -224,7 +202,6 @@ export function TrainingConsistencyChart({
         ))}
       </View>
 
-      {/* Legend */}
       <View
         className="mt-4 flex-row items-center justify-between"
         style={{

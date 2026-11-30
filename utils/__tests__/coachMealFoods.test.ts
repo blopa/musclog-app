@@ -60,8 +60,6 @@ describe('coachMealFoods batched lookup', () => {
     ]);
 
     expect(mockSearchFoodsByTerms).toHaveBeenCalledTimes(1);
-    // One word per ingredient, the longest (every match carries it), deduplicated, and no limit:
-    // a cut in name order could hide the right food or one of two tied foods.
     expect(mockSearchFoodsByTerms).toHaveBeenCalledWith(['chicken', 'olive'], {
       includeDescription: true,
     });

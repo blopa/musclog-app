@@ -22,20 +22,12 @@ import {
 } from '@/utils/localModels/install';
 import { hasLocalAiOption } from '@/utils/onDeviceStatus';
 
-/** The optional models are a single file: there is no photo part to choose. */
 const OPTIONAL_MODEL_SELECTION: LocalModelSelection = { withProjector: false };
 
 type OnDeviceAiSectionProps = {
-  /** Musclog Iron or the free tier is on: they outrank AI on the phone. */
   hostedProviderActive: boolean;
 };
 
-/**
- * AI on this phone, in AI settings: the switch, which engine answers (Apple Intelligence or the
- * downloaded model), the download cards (the model, then the optional voice router and chat model)
- * and the notes that go with them. Shown only where
- * this phone has at least one way to run AI locally.
- */
 export function OnDeviceAiSection({ hostedProviderActive }: OnDeviceAiSectionProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -67,7 +59,6 @@ export function OnDeviceAiSection({ hostedProviderActive }: OnDeviceAiSectionPro
         cpuArchitectures: Device.supportedCpuArchitectures,
         minRamBytes: LOCAL_TEXT_MODEL.minRamBytes,
       }).ok);
-  // The same phones as the main model, so once that one is installed there is nothing to check.
   const showRouterModel = !usesApple && mainModel.state.kind === 'ready' && routerModel.supported;
   const note = { color: theme.colors.text.tertiary, fontSize: theme.typography.fontSize.xs };
 
@@ -75,7 +66,6 @@ export function OnDeviceAiSection({ hostedProviderActive }: OnDeviceAiSectionPro
     const next = { base: useOnDeviceAi, value };
     setOptimistic(next);
     const update = value ? enableOnDeviceAi(usesApple ? 'apple' : 'gguf') : disableOnDeviceAi();
-    // A failed save is reported by the setup service; the switch goes back to the stored value.
     void update.then((ok) => {
       if (!ok) {
         setOptimistic((prev) => (prev === next ? null : prev));

@@ -50,7 +50,6 @@ jest.mock('@/utils/aiImage', () => ({
 }));
 jest.mock('@/database/services/NutritionService', () => ({
   NutritionService: {
-    // A known foodId gets its own numbers (130 kcal per 100 g) scaled to the grams.
     normalizeAiMealIngredients: jest.fn(async (ingredients: { foodId?: string; grams: number }[]) =>
       ingredients.map((ingredient) => {
         if (ingredient.foodId !== 'food-rice') {

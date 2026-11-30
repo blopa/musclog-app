@@ -157,18 +157,6 @@ function cartridgeDayParts(day: number): [year: number, month: number, date: num
   return [utcDate.getUTCFullYear(), utcDate.getUTCMonth(), utcDate.getUTCDate()];
 }
 
-/**
- * A cartridge day number as instants this app can store.
- *
- * The cartridge records calendar days and no times at all, so every event it sends is anchored to
- * device-local NOON: far enough from both midnights that no timezone the receiver might be in can
- * drag the entry onto the day before or after. Metrics use the day's local midnight instead,
- * because `user_metrics.date` is a day key rather than a datetime.
- *
- * Shared with `utils/optical/gameBoyDayShare.ts` — a day share and a whole-database import must
- * place a cartridge day at exactly the same instant, or the same data would land on two different
- * days depending on which way it arrived.
- */
 export function cartridgeDay(day: number): CartridgeDay {
   const [year, month, date] = cartridgeDayParts(day);
   const dayStartMs = localDayStartMs(new Date(year, month, date, 12));
@@ -206,20 +194,10 @@ function assertUniqueIndexes(
   }
 }
 
-/** Does this payload claim to be the cartridge schema named by `marker`? */
 export function hasCartridgeMarker(value: unknown, marker: string): boolean {
   return typeof value === 'object' && value !== null && Object.hasOwn(value, marker);
 }
 
-/**
- * The shared front half of every cartridge payload parse: the version check, then the schema.
- *
- * The version is read BEFORE validating, and separately, so a cartridge newer than this build is
- * reported as "update this phone" rather than as a hundred schema errors — the receive screen says
- * a different sentence for each (`components/modals/opticalReceiveScreen.ts`). Both cartridge
- * schemas need exactly this, which is why it is not written twice; `label` only names the payload
- * in the error text.
- */
 export function parseCartridgePayload<TSchema extends z.ZodType>(
   value: unknown,
   options: { label: string; marker: string; schema: TSchema; version: number }
@@ -272,7 +250,6 @@ export function parseGameBoyExport(value: unknown): CompactGameBoyExport {
   return compact;
 }
 
-/** Expand the compact cartridge schema into the regular portable database dump schema. */
 export function gameBoyExportToDatabaseDump(
   compact: CompactGameBoyExport
 ): Record<string, unknown> {
@@ -326,13 +303,6 @@ export function gameBoyExportToDatabaseDump(
     };
   });
 
-  // A cartridge exercise is an index into the frozen Game Boy table, so it resolves to the
-  // bundled catalogue row the app already owns — keeping the user's localized name, photos
-  // and target muscles instead of a stub rebuilt from the cartridge's 64-char uppercase
-  // label. `AppExerciseCatalogueService.sync` reconciles those rows right after the restore
-  // populates the database, so the dump carries only the identity, never the content.
-  // Anything the frozen list does not cover comes from a newer cartridge and is imported as
-  // a plain user exercise from the tuple it sent.
   const exerciseIdByIndex = new Map<number, string>();
   const exercises: Record<string, unknown>[] = [];
   for (const [index, name, muscle, equipment, mechanic, multiplierCenti] of compact.exercises) {
@@ -390,7 +360,6 @@ export function gameBoyExportToDatabaseDump(
         workoutLogExercises.push({
           id: `gb-x-${workoutIndex}-${group}`,
           workout_log_id: workoutId,
-          // parseGameBoyExport already rejected a workout referencing an absent tuple.
           exercise_id: exerciseIdByIndex.get(exerciseIndex),
           exercise_order: group,
           created_at: timestamp,
@@ -514,14 +483,12 @@ export function gameBoyExportToDatabaseDump(
   };
 }
 
-/** Leave regular exports untouched; reject marked-but-unknown cartridge exports before a wipe. */
 function expandGameBoyExportIfNeeded(value: unknown): unknown {
   return hasCartridgeMarker(value, '_gameBoyExport')
     ? gameBoyExportToDatabaseDump(parseGameBoyExport(value))
     : value;
 }
 
-/** Parse received database JSON and expand the cartridge tuple schema before normal validation. */
 export function parseDatabaseExportJson(value: string): unknown {
   return expandGameBoyExportIfNeeded(JSON.parse(value));
 }

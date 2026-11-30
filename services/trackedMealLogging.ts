@@ -5,20 +5,13 @@ import { NutritionService } from '@/database/services/NutritionService';
 import type { TrackMealIngredient } from '@/utils/coachAI';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 
-/**
- * The one logger for an AI-estimated meal, used by the coach chat and the camera. A plate is logged
- * food by food, not as one food made of its totals, so each food keeps its matched id, its fiber
- * and the carbs convention the diary stores (see `storedMealCarbs`).
- */
 export async function logTrackedMeal(params: {
   ingredients: readonly TrackMealIngredient[];
   date: Date;
   mealType: MealType;
-  /** The grams the person actually ate; the estimate is scaled to it. */
   portionGrams: number;
   mealName?: string;
   imageUrl?: string;
-  /** Time of day on `date`; omit for "that day, right now". */
   consumedTime?: Date;
 }): Promise<void> {
   const { ingredients, date, mealType, portionGrams, mealName, imageUrl, consumedTime } = params;
@@ -54,7 +47,6 @@ export async function logTrackedMeal(params: {
         fat: food.fat,
         fiber: food.fiber,
         foodId: food.foodId,
-        // A matched food keeps its own picture, not the photo of the plate.
         imageUrl: food.foodId ? undefined : imageUrl,
       },
       date,

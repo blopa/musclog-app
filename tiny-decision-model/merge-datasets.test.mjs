@@ -22,8 +22,9 @@ function fixture(t) {
     'ask_coach/en': { 'a.jsonl': '{"text":"Help"}\n' },
   })) {
     fs.mkdirSync(path.join(root, dir), { recursive: true });
-    for (const [name, contents] of Object.entries(files))
-      {fs.writeFileSync(path.join(root, dir, name), contents);}
+    for (const [name, contents] of Object.entries(files)) {
+      fs.writeFileSync(path.join(root, dir, name), contents);
+    }
   }
 
   fs.mkdirSync(path.join(root, 'empty'));

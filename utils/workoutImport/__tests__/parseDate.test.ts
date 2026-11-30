@@ -1,6 +1,5 @@
 import { parseDateText, parseImportDate } from '../parseDate';
 
-// Fixed reference: 5 November 2026, midday, local time.
 const NOW = new Date(2026, 10, 5, 12, 0);
 
 function ok(cell: string) {
@@ -36,7 +35,6 @@ describe('parseImportDate wall-clock forms', () => {
   it('reads numeric day-first dates and settles ambiguity day-first', () => {
     expect(ok('07/03/2024')).toEqual({ day: '2024-03-07', startMinutes: null });
     expect(ok('03/07/2024')).toEqual({ day: '2024-07-03', startMinutes: null });
-    // A part above 12 settles the order.
     expect(ok('25/03/2024')).toEqual({ day: '2024-03-25', startMinutes: null });
     expect(ok('03/25/2024')).toEqual({ day: '2024-03-25', startMinutes: null });
   });

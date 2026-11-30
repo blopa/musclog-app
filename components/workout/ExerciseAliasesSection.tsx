@@ -28,13 +28,6 @@ const ADD_ERROR_KEYS = {
   notFound: 'exercises.viewExercise.aliasFailed',
 } as const satisfies Record<Extract<AddAliasResult, { ok: false }>['reason'], string>;
 
-/**
- * Lists and edits the user's own names for an exercise ("BP" for bench press).
- *
- * Every change goes through `ExerciseAliasService`, which rewrites the exercise's search text in
- * the same write — this component never touches the database itself, so what it lists is exactly
- * what the search can find.
- */
 export function ExerciseAliasesSection({ exerciseId }: ExerciseAliasesSectionProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -52,9 +45,7 @@ export function ExerciseAliasesSection({ exerciseId }: ExerciseAliasesSectionPro
           setAliases(rows.map(({ id, alias }) => ({ id, alias })));
         }
       })
-      .catch(() => {
-        // The section is optional chrome: an unreadable list just renders empty.
-      });
+      .catch(() => {});
 
     return () => {
       cancelled = true;

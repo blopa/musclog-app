@@ -16,7 +16,7 @@ export type AppleAvailability =
 /**
  * The small native helper behind on-device AI (`ios/OnDeviceAiModule.swift`,
  * `android/…/OnDeviceAiModule.kt`):
- * - `appleAvailability` / `appleSupportsLocale`: the reasons `@react-native-ai/apple` 0.12 hides
+ * - `appleAvailability` / `appleSupportsLocale`: the reasons `@react-native-ai/apple` hides
  *   behind one boolean.
  * - `storageDirectory`: where downloaded models live. On Android that is `filesDir/local-ai`
  *   (expo-file-system cannot write under `noBackupFilesDir`), which the app's include-only backup
@@ -38,8 +38,6 @@ export type OnDeviceAiNativeModule = {
   setExcludedFromBackup(path: string): Promise<boolean>;
 };
 
-// A runtime without the native-module loader (a unit test, an old Expo) reads as "no module", the
-// same as a build that does not contain it; every caller already copes with `null`.
 export const onDeviceAiModule: OnDeviceAiNativeModule | null =
   typeof requireOptionalNativeModule === 'function'
     ? requireOptionalNativeModule<OnDeviceAiNativeModule>('OnDeviceAi')

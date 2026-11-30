@@ -11,7 +11,6 @@ export default function TestRoutesLayout() {
     process.env.EXPO_PUBLIC_SCREENSHOT_MODE === '1' &&
     segments.at(-1) === 'modals';
 
-  // The onboarding AI-choice fixture, for the app-store captures only (same two conditions).
   const isAiChoiceFixture =
     Platform.OS === 'web' &&
     process.env.EXPO_PUBLIC_SCREENSHOT_MODE === '1' &&

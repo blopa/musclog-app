@@ -1,4 +1,3 @@
-/** Legacy setting format, read only for lossless migration into nutrition_health_ownership. */
 export type HealthTakeovers = {
   ignoredRecordIds: string[];
   ownedLogIds: string[];
@@ -10,7 +9,6 @@ function readIds(value: unknown): string[] {
     : [];
 }
 
-/** Older backups may contain arbitrary JSON; every valid fact survives, without a size cap. */
 export function parseHealthTakeovers(raw: string): HealthTakeovers {
   try {
     const parsed: unknown = JSON.parse(raw);
@@ -21,9 +19,7 @@ export function parseHealthTakeovers(raw: string): HealthTakeovers {
         ownedLogIds: readIds(record.ownedLogIds),
       };
     }
-  } catch {
-    // Invalid old settings carry no ownership facts.
-  }
+  } catch {}
 
   return { ignoredRecordIds: [], ownedLogIds: [] };
 }

@@ -9,11 +9,6 @@ import {
 
 import type { LoggyClock } from '@/components/loggy/LoggyLayer';
 
-/**
- * The clock an animated pose runs on: milliseconds into its loop, counting up forever. Layers take
- * the remainder against their own duration (`sampleLoggyLayer`), so one linear clock drives layers
- * with different periods. It starts at 0, the still's own frame.
- */
 export function useLoggyClock(loopMs: number): LoggyClock {
   const clock = useSharedValue(0);
 

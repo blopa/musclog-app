@@ -12,8 +12,6 @@ import { createWidget } from 'expo-widgets';
 
 import { type CycleWidgetSnapshot, INITIAL_CYCLE_SNAPSHOT } from './cycleWidgetSnapshot';
 
-// Outside the `day` state the widget is only a quiet brand shortcut, so the layout never hints at
-// what the app tracks.
 function CycleWidget(props: CycleWidgetSnapshot) {
   'widget';
   const { palette } = props;

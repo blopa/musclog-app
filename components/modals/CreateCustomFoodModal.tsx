@@ -73,9 +73,7 @@ type NewCustomFoodModalProps = {
   onClose: () => void;
   onSave?: (data: any) => void;
   trackFoodAfterSave?: boolean;
-  /** When false, the "Try AI Camera" option in FoodNotFoundModal is hidden. Defaults to true. */
   isAiEnabled?: boolean;
-  /** Pre-selected meal type to use when tracking the newly created food. */
   initialMealType?: MealType;
 };
 
@@ -175,11 +173,9 @@ export default function CreateCustomFoodModal({
   } = useFoodPortions({
     mode: 'all',
     visible: visible,
-    // Must match PortionSizesPickerModal so selected user/custom portions resolve for chips
     includeAllPortionSources: true,
   });
   const { formatInteger } = useFormatAppNumber();
-  // Calories are typed in the person's energy unit and saved in kilocalories.
   const { energyUnit, unitLabel, fromDisplay } = useEnergyUnit();
 
   const selectedPortionsOrdered = useMemo(() => {
@@ -201,7 +197,6 @@ export default function CreateCustomFoodModal({
       barcode,
       imageUrl,
       isFavorite,
-      // Handed on in kilocalories, the unit everything downstream expects.
       calories:
         energyUnit === 'kcal'
           ? calories
@@ -215,11 +210,9 @@ export default function CreateCustomFoodModal({
       micronutrients,
     };
 
-    // If caller wants to track food after save, create the Food in DB here
     if (trackFoodAfterSave) {
       setIsSaving(true);
       try {
-        // Parse numeric values
         const parsedFiber = Math.max(0, parseLocalizedDecimalString(fiber, decimalSeparator));
         const nutrition = {
           calories: Math.max(
@@ -227,8 +220,6 @@ export default function CreateCustomFoodModal({
             fromDisplay(parseLocalizedDecimalString(calories, decimalSeparator))
           ),
           protein: Math.max(0, parseLocalizedDecimalString(protein, decimalSeparator)),
-          // The DB always stores total carbs. The entered value is total or net depending on the
-          // user's "include fiber in carbs" setting; normalize to total before saving.
           carbs: totalCarbsFromSource(manualEntryCarbsConvention(includeFiberInCarbs), {
             carbs: Math.max(0, parseLocalizedDecimalString(carbs, decimalSeparator)),
             fiber: parsedFiber,
@@ -237,16 +228,12 @@ export default function CreateCustomFoodModal({
           fiber: parsedFiber,
         };
 
-        // Determine serving amount/unit based on selected portion
         let servingAmount = 100;
         let servingUnit = 'g';
 
         if (nutritionBasis === 'per_100g' && selectedPortionIds.length > 0) {
-          // Use the first selected portion as the default serving size
           const selectedPortion = portions.find((p) => selectedPortionIds.includes(p.id));
           if (selectedPortion?.gramWeight != null) {
-            // gramWeight is already metric; the portion's name ("oz", "cup") is a label, not a
-            // unit, and passing it on makes createCustomFood convert grams as if they were ounces.
             servingAmount = selectedPortion.gramWeight;
           }
         }
@@ -269,12 +256,10 @@ export default function CreateCustomFoodModal({
 
         setCreatedFood(newFood);
 
-        // Call onSave with created food object for parent if provided
         if (onSave) {
           onSave({ ...foodData, createdFood: newFood });
         }
 
-        // Open FoodDetailsModal to allow tracking/editing the newly created food
         setIsFoodDetailsVisible(true);
       } catch (err) {
         handleError(err, 'CreateCustomFoodModal.handleSave', {
@@ -284,11 +269,9 @@ export default function CreateCustomFoodModal({
         setIsSaving(false);
       }
 
-      // Keep the modal open while the details modal is shown; parent closes after details modal if needed
       return;
     }
 
-    // Default behavior: call onSave and close
     if (onSave) {
       onSave({ ...foodData, nutritionBasis, servingName, selectedPortionIds });
     }
@@ -664,7 +647,6 @@ export default function CreateCustomFoodModal({
           bottomOffset={16}
         >
           <View className="gap-6 px-4 pb-40 pt-6">
-            {/* Food Name */}
             <TextInput
               label={t('food.newCustomFood.foodName')}
               value={foodName}
@@ -682,7 +664,6 @@ export default function CreateCustomFoodModal({
               onScanPress={openScanner}
             />
 
-            {/* Brand */}
             <TextInput
               label={t('food.newCustomFood.brand')}
               value={brand}
@@ -691,7 +672,6 @@ export default function CreateCustomFoodModal({
               icon={<Cookie size={theme.iconSize.md} color={theme.colors.text.tertiary} />}
             />
 
-            {/* Description */}
             <TextInput
               label={t('food.newCustomFood.description')}
               value={description}
@@ -701,7 +681,6 @@ export default function CreateCustomFoodModal({
               multiline
             />
 
-            {/* Food Photo */}
             <View>
               <Text className="mb-2 ml-1 text-sm font-medium text-text-secondary">
                 {t('common.photo')}
@@ -761,7 +740,6 @@ export default function CreateCustomFoodModal({
               )}
             </View>
 
-            {/* Favorite Toggle */}
             <ToggleInput
               items={[
                 {
@@ -782,7 +760,6 @@ export default function CreateCustomFoodModal({
               ]}
             />
 
-            {/* Portion Sizes */}
             <View>
               <Text className="mb-2 ml-1 text-sm font-medium text-text-secondary">
                 {t('food.foodDetails.serving')}
@@ -921,7 +898,6 @@ export default function CreateCustomFoodModal({
               )}
             </View>
 
-            {/* Macronutrients Header */}
             <View className="flex-row items-center gap-2">
               <BarChart size={theme.iconSize.lg} color={theme.colors.accent.primary} />
               <Text className="text-xl font-bold text-text-primary">
@@ -935,7 +911,6 @@ export default function CreateCustomFoodModal({
                 : t('food.newCustomFood.carbsHintNet')}
             </Text>
 
-            {/* Calories */}
             <MacroInput
               label={t('food.newCustomFood.calories')}
               value={calories}
@@ -956,7 +931,6 @@ export default function CreateCustomFoodModal({
               size="full"
             />
 
-            {/* Macro Grid */}
             <View className="flex-row flex-wrap gap-4">
               <MacroInput
                 label={t('food.newCustomFood.protein')}
@@ -1008,7 +982,6 @@ export default function CreateCustomFoodModal({
               />
             </View>
 
-            {/* Micronutrients Accordion */}
             <View>
               <Pressable
                 className="flex-row items-center justify-between py-4"
@@ -1056,7 +1029,6 @@ export default function CreateCustomFoodModal({
             onClose={() => {
               setIsFoodDetailsVisible(false);
               setCreatedFood(null);
-              // After closing the details modal, close the create modal as well
               onClose();
             }}
             food={createdFood}

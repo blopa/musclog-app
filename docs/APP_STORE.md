@@ -300,6 +300,22 @@ OpenRouter to Google Gemini on free quota (Google may use it to improve its prod
 4. To see it: sign in with a sandbox Apple Account on the review device and subscribe in the Premium screen. The nine other languages follow the system language.
 5. Family Sharing is off; there are no offers or free trials.
 
+## Supporter purchases (non-consumables, created 2026-11-30)
+
+| Product id                 | App Store Connect id | Price (base territory Netherlands) |
+| -------------------------- | -------------------- | ---------------------------------- |
+| `musclog_supporter_small`  | 6840899753           | €1.00                              |
+| `musclog_supporter_medium` | 6840900071           | €3.00                              |
+| `musclog_supporter_large`  | 6840899917           | €5.00                              |
+
+All three are `READY_TO_SUBMIT`: ten localizations, every territory, Family Sharing off, and a review screenshot rendered from the web fixture "Open Supporter Modal (Ready)". Apple reviews the first non-consumable only together with an app version, and the app **does not sell them in an iOS release build** yet. Before submitting the first public version:
+
+1. Set `SUPPORTER_IOS_SELLING_IN_RELEASE` to `true` (`utils/supporter/supporterAvailability.ts`) in the build that is submitted. The description already mentions the purchases (2.3.2), so never submit that text with selling off.
+2. Attach the three purchases to the version.
+3. Add to the App Review notes: "Settings, Help & feedback, Support Musclog: three optional one-time purchases that each give the same supporter badge on the profile and the app icon. They unlock no features and are separate from the Musclog Iron subscription. Restore purchase is on the same screen."
+
+App Privacy labels: unchanged (Purchase History, User ID and Device ID are already listed for RevenueCat). App Store Server Notifications must point at RevenueCat (set for Production and Sandbox, Version 2, as of 2026-11-30).
+
 ## The Premium identity harness build
 
 `eas build --profile premium-harness` (extends `production`, sets `EXPO_PUBLIC_PREMIUM_HARNESS=1`) makes the build that runs the RevenueCat sandbox matrix (`docs/PREMIUM_WORKER.md` → Running G2 and G9). It goes to TestFlight only, never to App Review or a release. The app links `react-native-purchases` (it adds its own privacy manifest), so the App Privacy labels must disclose the RevenueCat SDK before a release that contains it; re-run the compliance guard then.

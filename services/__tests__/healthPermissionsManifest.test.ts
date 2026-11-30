@@ -5,8 +5,6 @@ import { REQUIRED_HEALTH_PERMISSIONS } from '@/services/healthPermissionsShared'
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
-// Record types the cycle tracking sync requests at runtime (`TYPES` in services/cycleHealth.ts,
-// not exported), for both read and write.
 const CYCLE_RECORD_TYPES = ['MenstruationFlow', 'BasalBodyTemperature', 'IntermenstrualBleeding'];
 
 // Health Connect names a few permissions differently from their record type.

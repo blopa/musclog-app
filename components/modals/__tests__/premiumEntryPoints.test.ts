@@ -1,6 +1,3 @@
-// Source-level guards for the Premium entry points. The node Jest project does not render .tsx
-// components, so these read the files and pin the gating the brief requires: nothing Premium shows
-// unless usePremium().enabled, and the recovery actions open the Premium modal.
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
@@ -24,7 +21,6 @@ describe('AINotConfiguredModal Premium row', () => {
 
   it('places the Premium button above the open-settings action and opens PremiumModal as a child', () => {
     const premiumIndex = NOT_CONFIGURED.indexOf('{premiumButton}\n      {settingsFooter}');
-    // The rendered footer stacks the Premium button above the settings footer it wraps.
     expect(premiumIndex).toBeGreaterThan(-1);
     expect(NOT_CONFIGURED).toContain("'ai.notConfiguredModal.openSettings'");
     expect(NOT_CONFIGURED).toContain('<PremiumModal visible={premiumVisible}');
@@ -39,13 +35,12 @@ describe('AINotConfiguredModal Premium row', () => {
 describe('AISettingsModal Premium entry', () => {
   it('puts PremiumCard above the free tier section', () => {
     const card = SETTINGS.indexOf('<PremiumCard onPress={() => setPremiumVisible(true)} />');
-    const freeTier = SETTINGS.indexOf('Musclog Free Tier Section');
+    const freeTier = SETTINGS.indexOf("t('settings.aiSettings.musclogFreeTier.sectionTitle')");
     expect(card).toBeGreaterThan(-1);
     expect(card).toBeLessThan(freeTier);
   });
 
   it('shows the active note only when Premium is on, active and the hosted switch is on', () => {
-    // One definition, used by the active note and by the thinking-mode allowance note.
     expect(SETTINGS).toMatch(
       /const isMusclogIronActive =\s*premium\.enabled &&\s*premium\.view\.phase === 'active' &&\s*premium\.useHostedAi;/
     );
@@ -102,12 +97,10 @@ describe('onboarding AI choice screen', () => {
     const notice = MUSCLOG_API.indexOf("t('onboarding.musclogApi.dataSharingBody')");
     expect(start).toBeGreaterThan(-1);
     expect(notice).toBeGreaterThan(start);
-    // Nothing else renders the notice.
     expect(MUSCLOG_API.split('onboarding.musclogApi.dataSharingBody')).toHaveLength(2);
   });
 
   it('turns the free tier on only from the free choice', () => {
-    // The only write goes through finish(enableFreeTier) and the only finish(true) is the free case.
     expect(MUSCLOG_API.match(/setUseMusclogFreeTier\(/g)).toHaveLength(1);
     expect(MUSCLOG_API).toContain('setUseMusclogFreeTier(enableFreeTier)');
     expect(MUSCLOG_API.match(/finish\(true\)/g)).toHaveLength(1);

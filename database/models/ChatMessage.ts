@@ -7,52 +7,39 @@ export type ChatSender = 'user' | 'coach';
 export type ChatMessageType = 'text';
 export type ChatMessageContext = 'nutrition' | 'exercise' | 'general';
 
-/**
- * TypeScript schema for payload_json field in chat_messages table
- *
- * This field stores structured JSON data for different message types.
- * All payloads must have a 'type' field to discriminate between variants.
- */
-
-// Image payload - when user sends an image message
 export type ImagePayload = {
   type: 'image';
-  image: string; // Base64 encoded image string (may or may not include data: prefix)
+  image: string;
 };
 
-// Workout completed payload - when a workout is finished
 export type WorkoutCompletedPayload = {
   type: 'workoutCompleted';
   workoutLogId: string;
   workoutName: string;
-  volume: string; // Formatted volume string (e.g., "500 kg")
-  duration: string; // Formatted duration string (e.g., "45m" or "1h 30m")
-  personalRecords: number; // Count of personal records achieved
-  weightUnit: string; // Weight unit used (e.g., "kg" or "lbs")
+  volume: string;
+  duration: string;
+  personalRecords: number;
+  weightUnit: string;
 };
 
-// Workout plan payload - when AI generates a workout plan
 export type WorkoutPlanPayload = {
   type: 'workoutPlan';
-  templateIds: string[]; // Array of workout template IDs created
-  count: number; // Number of workout templates generated
+  templateIds: string[];
+  count: number;
   planId?: string;
   planName?: string;
 };
 
-// Track meal payload - when AI analyzes and tracks a meal
 export type TrackMealPayload = {
   type: 'trackMeal';
-  meals: (TrackedMeal & { was_tracked?: boolean })[]; // Array of meals analyzed (can be multiple meals from one message)
-  /** Local file URI of the photo used for AI analysis. Set as imageUrl on the created Food (1 ingredient) or Meal (multiple ingredients). */
+  meals: (TrackedMeal & { was_tracked?: boolean })[];
   mealImageUri?: string;
 };
 
-// Meal plan payload - when AI generates a meal plan
 export type MealPlanPayload = {
   type: 'mealPlan';
-  mealIds: string[]; // Array of meal IDs created
-  count: number; // Number of meals generated
+  mealIds: string[];
+  count: number;
   meals?: {
     id: string;
     name: string;
@@ -63,7 +50,6 @@ export type MealPlanPayload = {
   }[];
 };
 
-// Legacy track meal payload - flat shape written before multi-meal support was added
 export type LegacyTrackMealPayload = {
   type: 'trackMeal';
   mealType?: TrackedMeal['mealType'];
@@ -71,13 +57,10 @@ export type LegacyTrackMealPayload = {
   was_tracked?: boolean;
 };
 
-// Marks a message as the seeded welcome from the coach, so a persona change can rewrite it while
-// the conversation is still untouched. It renders as an ordinary text message.
 export type WelcomePayload = {
   type: 'welcome';
 };
 
-// Union type representing all possible payload_json values
 export type ChatMessagePayload =
   | ImagePayload
   | WorkoutCompletedPayload
@@ -87,7 +70,6 @@ export type ChatMessagePayload =
   | LegacyTrackMealPayload
   | WelcomePayload;
 
-// Helper type guard functions for type narrowing
 export function isImagePayload(payload: ChatMessagePayload): payload is ImagePayload {
   return payload.type === 'image';
 }
@@ -119,9 +101,7 @@ export function isLegacyTrackMealPayload(
 export default class ChatMessage extends Model {
   static table = 'chat_messages';
 
-  static associations = {
-    // No relationships defined for chat messages currently
-  };
+  static associations = {};
 
   @field('sender') declare sender: ChatSender;
   @field('message') declare message: string;

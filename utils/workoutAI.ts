@@ -24,16 +24,11 @@ import { roundToDecimalPlaces } from './roundDecimal';
 import { kgToDisplay } from './unitConversion';
 import { isWorkingSet } from './workoutSetCompletion';
 
-/**
- * Process workout volume calculation response from AI
- * Updates workout sets based on AI recommendations and saves feedback to chat
- */
 export async function processCalculateVolumeResponse(
   response: CalculateVolumeResponse,
   workoutLogId: string
 ): Promise<void> {
   try {
-    // Prepare set updates from AI response
     const setUpdates = response.workoutVolume.flatMap((exercise) =>
       exercise.sets.map((set) => ({
         setId: set.setId.toString(),
@@ -42,12 +37,10 @@ export async function processCalculateVolumeResponse(
       }))
     );
 
-    // Update workout sets if there are recommendations
     if (setUpdates.length > 0) {
       await WorkoutService.updateWorkoutSets(workoutLogId, setUpdates);
     }
 
-    // Save AI feedback message to chat
     await ChatService.saveMessage({
       sender: 'coach',
       message: response.messageToUser,
@@ -61,36 +54,25 @@ export async function processCalculateVolumeResponse(
   }
 }
 
-/** A generated plan as it would be saved: what a review screen shows and what saving writes. */
 export type PreparedWorkoutPlan = {
   planName: string;
   description: string;
   templates: PlanTemplateInput[];
 };
 
-/**
- * Turns the model's reply into the workouts that would be created, writing nothing. Restricted
- * exercises are already swapped or dropped here, so a preview shows what the person will get.
- */
 export async function prepareWorkoutPlan(
   response: GenerateWorkoutPlanResponse
 ): Promise<PreparedWorkoutPlan> {
   try {
     const planTemplates: PlanTemplateInput[] = [];
 
-    // Get all exercises to look up by id (AI returns exerciseId)
     const allExercises = await ExerciseService.getAllExercises();
     const exercisesById = new Map(allExercises.map((ex) => [ex.id, ex]));
-    // The prompt only offered suggestible exercises, but a model can ignore its list.
     const { exercises: suggestible, context: suggestionContext } =
       await ExerciseSuggestionService.getSuggestibleExercises(allExercises);
 
-    // Create a template for each workout plan
     for (const plan of response.workoutPlan) {
-      // Map AI exercises to ExerciseInWorkout format
       const exercises: ExerciseInWorkout[] = [];
-      // A substitute must not collide with anything else this workout asks for, or the same
-      // exercise would appear twice.
       const requestedInWorkout = new Set(
         plan.exercises.map((aiExercise) => String(aiExercise.exerciseId))
       );
@@ -107,8 +89,6 @@ export async function prepareWorkoutPlan(
           continue;
         }
 
-        // Something the user is avoiding, or the gym cannot supply, never reaches a plan: it is
-        // swapped for the closest allowed exercise in the same region, or dropped.
         const matchedExercise = isExerciseSuggestible(requestedExercise, suggestionContext)
           ? requestedExercise
           : rankSubstitutes(requestedExercise, suggestible, suggestionContext).find(
@@ -143,7 +123,7 @@ export async function prepareWorkoutPlan(
           reps: aiExercise.reps,
           weight,
           isBodyweight: matchedExercise.equipmentType === 'bodyweight',
-          restTimeAfter: 60, // Default rest time
+          restTimeAfter: 60,
           setType: 'normal',
         });
       }
@@ -153,7 +133,6 @@ export async function prepareWorkoutPlan(
         continue;
       }
 
-      // Parse recurring day (e.g., "Monday" -> 0)
       const dayMap: Record<string, number> = {
         monday: 0,
         tuesday: 1,
@@ -186,7 +165,6 @@ export async function prepareWorkoutPlan(
   }
 }
 
-/** Creates the workouts and their plan. */
 export async function saveWorkoutPlan(prepared: PreparedWorkoutPlan): Promise<{
   templateIds: string[];
   description: string;
@@ -210,18 +188,12 @@ export async function saveWorkoutPlan(prepared: PreparedWorkoutPlan): Promise<{
   };
 }
 
-/** Prepares and saves in one step, for the coach chat, whose reply reports what was created. */
 export async function processWorkoutPlanResponse(response: GenerateWorkoutPlanResponse) {
   return saveWorkoutPlan(await prepareWorkoutPlan(response));
 }
 
 export type WorkoutCompletedSummaryFormat = 'linguistic' | 'json';
 
-/**
- * Build a summary of a completed workout for the LLM, as if the user said it.
- * - linguistic: natural language (e.g. "I have just completed the My Workout workout. It took me 10 minutes...")
- * - json: same intro then a minimal JSON dump for the LLM to parse
- */
 export async function buildWorkoutCompletedSummaryForLLM(
   workoutLogId: string,
   options: {
@@ -233,7 +205,6 @@ export async function buildWorkoutCompletedSummaryForLLM(
   }
 ): Promise<string> {
   const unit = options.weightUnit ?? 'kg';
-  // Set weights are stored in kg; the LLM is told they are in the user's unit, so convert them.
   const units = await SettingsService.getUnits();
   const toDisplay = (kg: number) => roundToDecimalPlaces(kgToDisplay(kg, units), 1);
   const format = options.format ?? 'json';
@@ -295,19 +266,13 @@ export async function buildWorkoutCompletedSummaryForLLM(
   }
 }
 
-/**
- * Prepare completed workout data for AI analysis
- * Formats workout details in a structure suitable for AI prompts
- */
 export async function prepareWorkoutDataForAI(workoutLogId: string): Promise<string> {
   try {
     const { workoutLog, sets, exercises } =
       await WorkoutService.getWorkoutWithDetails(workoutLogId);
 
-    // Create exercise lookup map
     const exerciseMap = new Map(exercises.map((ex) => [ex.id, ex]));
 
-    // Build a formatted workout summary for AI, grouped by exercise
     const exercisesByName = new Map<
       string,
       { sets: typeof sets; exercise: (typeof exercises)[0] }
@@ -327,7 +292,6 @@ export async function prepareWorkoutDataForAI(workoutLogId: string): Promise<str
       exercisesByName.get(exerciseName)!.sets.push(set);
     }
 
-    // Format as readable workout log
     const workoutData = {
       title: workoutLog.workoutName,
       date: new Date(workoutLog.startedAt).toISOString(),
@@ -353,10 +317,6 @@ export async function prepareWorkoutDataForAI(workoutLogId: string): Promise<str
   }
 }
 
-/**
- * Process parsed workouts from AI and save to database
- * Creates workout logs from the parsed data
- */
 export async function processParsedWorkouts(
   workouts: ParsedWorkout[]
 ): Promise<{ workoutLogIds: string[]; count: number }> {
@@ -364,22 +324,17 @@ export async function processParsedWorkouts(
     const createdWorkoutIds: string[] = [];
 
     for (const parsedWorkout of workouts) {
-      // Parse the date from the parsed workout
       const workoutDate = new Date(parsedWorkout.date);
 
-      // Create a free-form workout log for each parsed workout
       const workoutLog = await WorkoutService.startFreeWorkout(
         parsedWorkout.title || 'Imported Workout',
         `imported_${Date.now()}`
       );
 
-      // Add exercises and sets to the workout
       const setUpdates = [];
       let setCount = 0;
 
       for (const exercise of parsedWorkout.exercises) {
-        // Find exercise by name — tolerant of case, accents, plurals, abbreviations and aliases,
-        // but it never guesses between several equally plausible exercises.
         const allExercises = await ExerciseService.getAllExercises();
         const matchedExercise = findExerciseByName(allExercises, exercise.name);
 
@@ -388,7 +343,6 @@ export async function processParsedWorkouts(
           continue;
         }
 
-        // Create sets for this exercise
         for (const set of exercise.sets) {
           setCount++;
           setUpdates.push({
@@ -403,12 +357,10 @@ export async function processParsedWorkouts(
         }
       }
 
-      // Add all sets to the workout
       if (setUpdates.length > 0) {
         await WorkoutService.updateWorkoutSets(workoutLog.id, setUpdates);
       }
 
-      // Complete the workout with the parsed date
       const result = await WorkoutService.completeWorkout(workoutLog.id);
       if (result.workoutLog) {
         createdWorkoutIds.push(result.workoutLog.id);

@@ -92,7 +92,6 @@ function metricToDisplayItem(
   const icon = ICON_BY_TYPE[metric.type as UserMetricType] ?? 'monitor-weight';
   const colors = iconColors[icon] ?? iconColors['monitor-weight'];
 
-  // Normalize legacy stored units then convert to the user's display system
   const type = metric.type;
   let valueInMetric = decrypted.value;
   if (type === 'weight') {
@@ -196,15 +195,6 @@ export interface UseUserMetricDataLogsParams {
   visible?: boolean;
   batchSize?: number;
   searchQuery?: string;
-  /**
-   * Restrict the list to one metric type.
-   *
-   * Structural, not textual: this is pushed into the WatermelonDB query, where
-   * `getMetricsHistory` already supports it. The steps stat previously "filtered" by
-   * seeding `searchQuery` with the raw type name `daily_steps`, which was matched against
-   * the *translated* label — so it matched nothing in every locale and the modal opened
-   * empty. `searchQuery` stays what the user types.
-   */
   metricType?: UserMetricType;
 }
 

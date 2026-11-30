@@ -1,17 +1,3 @@
-/**
- * The QR layer: presets, and the pinned-version/pinned-mask encoder.
- *
- * Two things are actually being defended here.
- *
- * 1. The preset table is DERIVED, not typed. Every row is recomputed from zxing's own version
- *    tables, so a wrong frameBytes cannot sit in the table looking plausible — it would
- *    overflow the symbol at runtime, on a user's phone, mid-transfer.
- * 2. Our reimplementation of `Encoder.encode` is faithful. It is checked two ways: against
- *    zxing's own encoder (same input + same mask must give a bit-identical matrix) and by
- *    round-tripping through a real QR DECODER. The second is the one that matters — it proves
- *    we emit valid, readable symbols rather than merely self-consistent ones.
- */
-
 import BitArray from '@zxing/library/cjs/core/common/BitArray';
 import QrDecoder from '@zxing/library/cjs/core/qrcode/decoder/Decoder';
 import ErrorCorrectionLevel from '@zxing/library/cjs/core/qrcode/decoder/ErrorCorrectionLevel';
@@ -39,7 +25,6 @@ import {
 } from '@/utils/optical/qrEncode';
 import { rasterizeQr } from '@/utils/optical/qrRaster';
 
-/** Deterministic base44-alphabet filler of an exact character length. */
 function fillerText(chars: number): string {
   let out = '';
   for (let i = 0; i < chars; i++) {
@@ -48,7 +33,6 @@ function fillerText(chars: number): string {
   return out;
 }
 
-/** Decode one of our matrices with zxing's real QR decoder. */
 function decodeMatrix(matrix: QrMatrix): string {
   const image: boolean[][] = [];
   for (let y = 0; y < matrix.moduleCount; y++) {
@@ -66,15 +50,12 @@ describe('preset table', () => {
     for (const preset of OPTICAL_PRESETS) {
       expect(preset.moduleCount).toBe(17 + 4 * preset.qrVersion);
       expect(preset.blockLen).toBe(preset.frameBytes - HEADER_LEN);
-      // Even, so base44 emits only full 3-char triples and never a 2-char tail.
       expect(preset.frameBytes % 2).toBe(0);
       expect(preset.blockLen).toBeGreaterThan(0);
     }
   });
 
   it('sizes every frame to its version’s real alphanumeric capacity', () => {
-    // The check that makes the table trustworthy: frameBytes must be the LARGEST even byte count
-    // that still fits. Too big overflows the symbol; too small silently wastes goodput.
     for (const preset of OPTICAL_PRESETS) {
       const capacity = alphanumericCapacity(preset.qrVersion, 'L');
       const used = base44CharsForBytes(preset.frameBytes);
@@ -104,7 +85,6 @@ describe('preset table', () => {
       (p) => p.qrVersion > (ceiling as OpticalPreset).qrVersion
     );
     expect(denser.length).toBeGreaterThan(0);
-    // The default the app ships with must itself be within the cap.
     const shipped = OPTICAL_PRESETS.find((p) => p.id === DEFAULT_OPTICAL_PRESET_ID);
     expect((shipped as OpticalPreset).qrVersion).toBeLessThanOrEqual(
       (ceiling as OpticalPreset).qrVersion
@@ -112,11 +92,8 @@ describe('preset table', () => {
   });
 
   it('offers a preset sparse enough for a struggling camera', () => {
-    // ~5.6 px/module at a 480 px short edge — the fallback when even `tiny` will not hold.
     const sparsest = OPTICAL_PRESETS[0];
     expect(sparsest.qrVersion).toBeLessThanOrEqual(13);
-    // Roughly half the payload of the old `standard` default, which is what the density
-    // complaint asked for.
     expect(sparsest.blockLen).toBeLessThan(1116 / 2);
   });
 
@@ -129,7 +106,6 @@ describe('preset table', () => {
   });
 
   it('computes alphanumeric segment bits per the spec', () => {
-    // Pairs pack into 11 bits, a lone trailing character into 6.
     expect(alphanumericBits(0)).toBe(0);
     expect(alphanumericBits(1)).toBe(6);
     expect(alphanumericBits(2)).toBe(11);
@@ -140,7 +116,6 @@ describe('preset table', () => {
 
 describe('encodeQrAlphanumericFixed', () => {
   it('produces symbols a real QR decoder reads back exactly', () => {
-    // The end-to-end proof that pinning the mask and version yields valid, readable symbols.
     for (const preset of OPTICAL_PRESETS) {
       const content = fillerText(base44CharsForBytes(preset.frameBytes));
       const matrix = encodeQrAlphanumericFixed(content, preset.qrVersion, 'L');
@@ -161,7 +136,6 @@ describe('encodeQrAlphanumericFixed', () => {
   });
 
   it('is bit-identical to zxing’s own encoder given the same version and mask', () => {
-    // Proves the reimplementation skipped only the mask SEARCH, not any step that shapes output.
     const content = fillerText(400);
     const hints = new Map<EncodeHintType, unknown>([[EncodeHintType.QR_VERSION, 20]]);
     const reference = ZxingEncoder.encode(content, ErrorCorrectionLevel.L, hints as never);
@@ -214,15 +188,12 @@ describe('encodeQrAlphanumericFixed', () => {
   });
 
   it('throws on characters outside the alphanumeric set', () => {
-    // base44 makes this unreachable in production; the guard is what keeps that true.
     expect(() => encodeQrAlphanumericFixed('lowercase', 10, 'L')).toThrow();
   });
 });
 
 describe('full sender→receiver frame pipeline', () => {
   it('round-trips a packed frame through QR for every preset', () => {
-    // packFrame → base44 → QR → decode → base44Decode → parseFrame. Everything except the
-    // camera and the physical channel.
     for (const preset of OPTICAL_PRESETS) {
       const block = new Uint8Array(preset.blockLen);
       for (let i = 0; i < block.length; i++) {
@@ -263,10 +234,10 @@ describe('rasterizeQr', () => {
     // Every border ring pixel must be white, or the decoder loses the finder patterns.
     for (let i = 0; i < raster.size; i++) {
       for (const index of [
-        i, // top row
-        (raster.size - 1) * raster.size + i, // bottom row
-        i * raster.size, // left column
-        i * raster.size + raster.size - 1, // right column
+        i,
+        (raster.size - 1) * raster.size + i,
+        i * raster.size,
+        i * raster.size + raster.size - 1,
       ]) {
         expect(raster.pixels[index]).toBe(0xffffffff);
       }
@@ -274,7 +245,6 @@ describe('rasterizeQr', () => {
   });
 
   it('maps dark modules to opaque black, offset by the margin', () => {
-    // 1 module = 1 pixel; the canvas scales up by an integer factor.
     const modules = Uint8Array.from([1, 0, 0, 1]);
     const raster = rasterizeQr(2, modules, 1);
 
@@ -294,8 +264,6 @@ describe('rasterizeQr', () => {
 
 describe('BitArray import', () => {
   it('resolves the deep CJS path the encoder depends on', () => {
-    // If a @zxing/library upgrade moves these files, this fails here rather than at runtime on a
-    // user's phone.
     expect(typeof new BitArray().getSize()).toBe('number');
   });
 });

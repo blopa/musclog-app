@@ -16,17 +16,6 @@ import { NutritionService } from '@/database/services/NutritionService';
 import { WorkoutPlanService } from '@/database/services/WorkoutPlanService';
 import { combineLocalDateAndTime, localDayStartMs, MS_PER_SOLAR_DAY } from '@/utils/calendarDate';
 
-/**
- * Extra records for the layout audit, on top of the demo data (`seedDevData`). The demo data was
- * made for the store screenshots, which never open the screens below, so they were audited empty:
- * notes, the cycle screen without a single day log, a food diary with no snack, no "other" meal and
- * no grouped meal, a Weekly Review without goals and a workout library without a plan.
- *
- * Only `?demoModeEnabled=true&layoutAuditData=true` in a screenshots build runs it
- * (`shouldSeedLayoutAuditData`), so the store and website captures keep the demo data they expect.
- * Everything goes through the services the app itself writes with, so encrypted records (cycle,
- * nutrition) are encrypted the normal way.
- */
 export async function seedLayoutAuditData(now: Date = new Date()): Promise<LayoutAuditSeedSummary> {
   const today = localDayStartMs(now);
   const summary: LayoutAuditSeedSummary = {
@@ -70,7 +59,6 @@ export interface LayoutAuditSeedSummary {
   plan: boolean;
 }
 
-/** A short note, a long one with a title and one without, so the list shows each shape. */
 export const LAYOUT_AUDIT_NOTES: { title?: string; body: string }[] = [
   { body: 'Ate a granola bar at the gym, log it later.' },
   {
@@ -96,10 +84,6 @@ async function activeCycle(): Promise<MenstrualCycle | null> {
   return cycles[0] ?? null;
 }
 
-/**
- * Day logs around the latest seeded period (the demo starts it two weeks ago) and the last few
- * days, with bleeding, rated symptoms, pain, energy, a note and a mood: everything a day can carry.
- */
 async function seedCycleDays(today: number): Promise<number> {
   const day = (daysAgo: number) => today - daysAgo * MS_PER_SOLAR_DAY;
   const entries = [
@@ -160,11 +144,6 @@ async function seedCycleDays(today: number): Promise<number> {
   return entries.length;
 }
 
-/**
- * Today's diary gets the two meal types the demo leaves empty (snack and other) and a saved meal
- * logged as one group, written the way logging a saved meal writes it (one log per ingredient,
- * sharing the meal's id as `group_id` and its name as `logged_meal_name`).
- */
 async function seedDiary(
   today: number,
   now: Date
@@ -174,7 +153,6 @@ async function seedDiary(
     .query(Q.where('deleted_at', Q.eq(null)), Q.sortBy('created_at', Q.asc), Q.take(3))
     .fetch();
   let logs = 0;
-  // A meal is never logged in the future: on an early run every time collapses to "now".
   const at = (hours: number, minutes = 0) => {
     const time = combineLocalDateAndTime(new Date(today), new Date(2000, 0, 1, hours, minutes));
     return time.getTime() > now.getTime() ? now : time;
@@ -217,10 +195,6 @@ async function seedDiary(
   return { logs, groupedMeal: false };
 }
 
-/**
- * A 1RM goal on the most recent workout's first lift and a consistency goal, so the Weekly Review's
- * goal verdicts and the goals sheet have something to measure.
- */
 async function seedGoals(): Promise<number> {
   const latest = await database
     .get<WorkoutLog>('workout_logs')
@@ -257,7 +231,6 @@ async function seedGoals(): Promise<number> {
   return created + 1;
 }
 
-/** Every live template in one rotating plan, so the library shows a plan section. */
 async function seedPlan(): Promise<boolean> {
   const templates = await database
     .get<WorkoutTemplate>('workout_templates')

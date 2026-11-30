@@ -8,9 +8,6 @@ type GoalOptionItemProps = {
   title: string;
   description: string;
   onPress: () => void;
-  /** Applies the same accent-tinted border/background/icon-well treatment as isSelected —
-   *  that tint is the option's whole "this one is preferred" signal; it does not also render
-   *  a "Recommended" badge, which would just repeat what the tint already says. */
   isRecommended?: boolean;
   isSelected?: boolean;
   disabled?: boolean;

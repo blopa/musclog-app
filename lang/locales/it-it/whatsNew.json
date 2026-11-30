@@ -11,6 +11,7 @@
     "back": "Indietro",
     "done": "Fatto",
     "skip": "Salta per ora",
+    "notNow": "Non ora",
     "pageOf": "Pagina {{current}} di {{total}}",
     "saveFailed": "Impossibile salvare questa scelta. Riprova.",
     "loadFailed": "Impossibile caricare questa scelta.",
@@ -477,6 +478,21 @@
               "label": "Pulsante centrale",
               "description": "Puoi cambiarlo in seguito in Aspetto e home."
             }
+          }
+        }
+      },
+      "v2_19_0": {
+        "supporter": {
+          "title": "Mi dai una mano?",
+          "description": "Una sola persona fa Musclog: io. Se si è guadagnato un posto sul tuo telefono, puoi contribuire a finanziarlo.",
+          "items": {
+            "once": "Un piccolo pagamento, niente abbonamento",
+            "badge": "Un badge sul profilo e sull'icona",
+            "free": "Tutte le funzioni restano gratuite"
+          },
+          "action": {
+            "label": "Sostieni Musclog",
+            "description": "In seguito lo trovi in Impostazioni, sotto Aiuto e feedback."
           }
         }
       }

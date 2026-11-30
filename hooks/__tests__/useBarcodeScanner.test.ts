@@ -2,15 +2,6 @@
  * @jest-environment jsdom
  */
 
-/**
- * The barcode scanner's optical-stream escape hatch.
- *
- * These scanners list `qr` among their code types, so a phone streaming an optical transfer feeds
- * real fountain frames straight into `handleLiveBarcodeScanned`. Frames are built with the shipping
- * encoder here — nothing about the detection path is stubbed — because the whole point is that a
- * frame must never reach the food lookup.
- */
-
 import { act, renderHook } from '@testing-library/react';
 
 import { useBarcodeScanner } from '@/hooks/useBarcodeScanner';
@@ -56,9 +47,6 @@ describe('useBarcodeScanner optical stream detection', () => {
     const { hook, onBarcodeScanned, onClose } = setup();
 
     act(() => hook.result.current.handleLiveBarcodeScanned(frame({ seq: 1 })));
-    // Suppressed from the very first frame. Letting it through would fire the product lookup and
-    // tear the camera down for a "food not found" sheet, so the second frame — the one that
-    // confirms the stream — would never arrive.
     expect(onBarcodeScanned).not.toHaveBeenCalled();
     expect(hook.result.current.isOpticalStreamDetected).toBe(false);
 
@@ -66,8 +54,6 @@ describe('useBarcodeScanner optical stream detection', () => {
     expect(hook.result.current.isOpticalStreamDetected).toBe(true);
     expect(onBarcodeScanned).not.toHaveBeenCalled();
     expect(onClose).not.toHaveBeenCalled();
-    // The search latch must stay open: a swallowed frame is not an in-flight lookup, and leaving
-    // it set would freeze the camera behind a spinner that nothing ever clears.
     expect(hook.result.current.isSearchingBarcodeRef.current).toBe(false);
   });
 
@@ -109,7 +95,6 @@ describe('useBarcodeScanner optical stream detection', () => {
     hook.rerender({ visible: false });
     expect(hook.result.current.isOpticalStreamDetected).toBe(false);
 
-    // A fresh open re-offers: the probe's dismissal memory must not survive the camera.
     hook.rerender({ visible: true });
     act(() => hook.result.current.handleLiveBarcodeScanned(frame({ seq: 3 })));
     act(() => hook.result.current.handleLiveBarcodeScanned(frame({ seq: 4 })));

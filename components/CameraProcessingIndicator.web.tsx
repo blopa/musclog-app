@@ -5,11 +5,6 @@ import { Path, Svg } from 'react-native-svg';
 
 import { useTheme } from '@/hooks/useTheme';
 
-/**
- * Web version: same API and logic as default CameraProcessingIndicator.
- * Uses CSS animations (animate-spin-slow, animate-pulse) because
- * React Native's Animated API does not run properly on web.
- */
 export const CameraProcessingIndicator = ({
   cameraMode = null,
 }: {
@@ -38,15 +33,12 @@ export const CameraProcessingIndicator = ({
 
   return (
     <View className="flex-1 items-center justify-center">
-      {/* Animated Ring */}
       <View className="relative h-24 w-24">
-        {/* Static faint ring */}
         <View
           className="absolute inset-0 rounded-full border-4"
           style={{ borderColor: theme.colors.overlay.alwaysWhite90 }}
         />
 
-        {/* Gradient spinning ring - CSS animation on web */}
         <View
           className="absolute inset-0 animate-spin-slow rounded-full border-4 border-transparent"
           style={{
@@ -57,7 +49,6 @@ export const CameraProcessingIndicator = ({
           }}
         />
 
-        {/* Center Icon - pulse via CSS */}
         <View className="absolute inset-0 items-center justify-center">
           <View className="h-8 w-8 animate-pulse items-center justify-center">
             <Svg
@@ -78,7 +69,6 @@ export const CameraProcessingIndicator = ({
         </View>
       </View>
 
-      {/* Text */}
       <View className="mt-6">
         <Text
           className="text-center text-xl font-semibold"

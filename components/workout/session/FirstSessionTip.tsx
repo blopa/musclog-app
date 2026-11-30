@@ -9,11 +9,6 @@ import { WORKOUT_FIRST_TIP_SEEN } from '@/constants/misc';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { useTheme } from '@/hooks/useTheme';
 
-/**
- * Teaches the three conventions people trip over in their first session (what the check means,
- * what the rest timer does, what warm-ups count for) once, in context, instead of in a tour.
- * Shown only to someone who has never finished a workout and never dismissed it.
- */
 export function FirstSessionTip({ view }: { view: 'inline' | 'guided' }) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -28,7 +23,6 @@ export function FirstSessionTip({ view }: { view: 'inline' | 'guided' }) {
         }
 
         if ((await WorkoutService.getCompletedWorkoutCount()) > 0) {
-          // An existing lifter never needs it; remember that so the count is not re-read.
           await AsyncStorage.setItem(WORKOUT_FIRST_TIP_SEEN, 'true');
           return;
         }
@@ -36,9 +30,7 @@ export function FirstSessionTip({ view }: { view: 'inline' | 'guided' }) {
         if (!cancelled) {
           setVisible(true);
         }
-      } catch {
-        // A tip is never worth an error.
-      }
+      } catch {}
     };
 
     void load();

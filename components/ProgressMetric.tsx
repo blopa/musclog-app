@@ -6,7 +6,7 @@ import { useTheme } from '@/hooks/useTheme';
 type ProgressMetricProps = {
   value: number;
   unit: string;
-  progress: number; // Percentage (0-100)
+  progress: number;
   bottomText: string;
   formatValue?: (value: number) => string;
 };

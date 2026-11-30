@@ -1,13 +1,3 @@
-/*
- * Demo fixture data and data builders for buildGameBoyDemoCartridgeRam.
- * Separated from decodeGameBoySave.ts to keep the encoder/decoder module
- * under 1 000 lines while giving the demo a clear home of its own.
- *
- * At runtime this module has no dependencies on decodeGameBoySave.ts — the
- * `import type` statements below are erased by TypeScript, so there is no
- * circular module cycle.
- */
-
 import type { GameBoyCalDate } from './decodeGameBoySave';
 import { CUSTOM_FOOD_BASE } from './decodeGameBoySave.layout';
 

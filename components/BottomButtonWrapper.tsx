@@ -9,7 +9,6 @@ import { addOpacityToHex } from '@/theme';
 type BottomButtonWrapperProps = {
   children: ReactNode;
   effect?: 'gradient' | 'blur';
-  /** Reports the bar's height, so a body that scrolls beneath it can pad by exactly that much. */
   onHeightChange?: (height: number) => void;
 };
 
@@ -22,13 +21,8 @@ export function BottomButtonWrapper({
 
   const renderContent = () => (
     <View
-      // `pt-6` is BOTTOM_BUTTON_TOP_FADE (components/modals/footerClearance.ts): a "more below"
-      // cue above this bar ends there.
       className="px-6 pb-6 pt-6"
       style={{
-        // On web the outer FullScreenModal container already applies paddingBottom: insets.bottom
-        // (via viewport-fit=cover + useSafeAreaInsets), so only add extra visual breathing room here.
-        // On native the outer container also applies insets.bottom, so no extra padding needed.
         paddingBottom: Platform.OS === 'web' ? theme.spacing.padding.lg : 0,
       }}
     >

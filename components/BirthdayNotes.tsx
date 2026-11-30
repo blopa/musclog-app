@@ -9,10 +9,6 @@ type BirthdayNotesProps = {
   onClear: () => void;
 };
 
-/**
- * What goes under a birthday field once it is filled in: the app's age when the person is younger
- * (they are told, nothing is blocked) and the way to remove an answer that is optional.
- */
 export function BirthdayNotes({ birthday, onClear }: BirthdayNotesProps) {
   const { t } = useTranslation();
 

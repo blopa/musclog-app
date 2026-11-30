@@ -3,8 +3,6 @@ import type { ChannelKey, ChartData, RepMarker } from '@/utils/repMarkerData';
 
 import { ACCENT_YELLOW, CHART_COLORS } from './chartChannels';
 
-// ── Canvas chart drawing ─────────────────────────────────────────────────────
-
 export const PADDING = { bottom: 32, left: 12, right: 12, top: 8 };
 
 export function drawChart(
@@ -39,7 +37,6 @@ export function drawChart(
     return;
   }
 
-  // Y range from visible channels only (shared axis, like the Python chart).
   let yMin = Infinity;
   let yMax = -Infinity;
   for (const key of channelKeys) {
@@ -77,7 +74,6 @@ export function drawChart(
 
   const yForVal = (v: number) => pT + chartH - ((v - yMin) / yRange) * chartH;
 
-  // Grid lines
   ctx.strokeStyle = ink(0.05);
   ctx.lineWidth = 1;
   for (let i = 0; i <= 5; i++) {
@@ -88,7 +84,6 @@ export function drawChart(
     ctx.stroke();
   }
 
-  // Time axis labels (relative seconds)
   ctx.fillStyle = MUTED;
   ctx.font = '10px system-ui, sans-serif';
   ctx.textAlign = 'center';
@@ -97,7 +92,6 @@ export function drawChart(
     ctx.fillText(`${(ms / 1000).toFixed(1)}s`, xForMs(ms), height - 4);
   }
 
-  // Committed marker regions (absolute ms → relative for drawing)
   for (const m of markers) {
     const x1 = xForMs(m.startMs - startedAtMs);
     const x2 = xForMs(m.endMs - startedAtMs);
@@ -113,7 +107,6 @@ export function drawChart(
     ctx.stroke();
   }
 
-  // Channel traces
   for (const key of channelKeys) {
     const arr = series[key];
     if (!visibleChannels[key] || !arr.length) {
@@ -136,7 +129,6 @@ export function drawChart(
     ctx.stroke();
   }
 
-  // Pending start line (dashed yellow) — relative ms
   if (pendingStartMs !== null) {
     const x = xForMs(pendingStartMs);
     ctx.strokeStyle = ACCENT_YELLOW;
@@ -149,7 +141,6 @@ export function drawChart(
     ctx.setLineDash([]);
   }
 
-  // Cursor line (current video time, relative ms)
   const x = xForMs(cursorMs);
   ctx.strokeStyle = ink(0.85);
   ctx.lineWidth = 1.5;

@@ -45,16 +45,12 @@ export function useSessionTotalTime({
         );
       };
 
-      // Update immediately
       updateTime();
 
-      // Then update every second
       const interval = setInterval(updateTime, 1000);
       return () => clearInterval(interval);
     }
 
-    // Increment-based fallback timer — tick is a local function so the rule
-    // does not flag the immediate call as "setState directly in effect body"
     let elapsed = 0;
     const tick = () => {
       const total = ih * 3600 + im * 60 + is + elapsed;
@@ -66,7 +62,7 @@ export function useSessionTotalTime({
       elapsed += 1;
     };
 
-    tick(); // set initial time immediately
+    tick();
 
     const interval = setInterval(tick, 1000);
 

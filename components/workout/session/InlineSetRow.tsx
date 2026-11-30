@@ -76,17 +76,14 @@ export function InlineSetRow({
 }: {
   row: SessionSetRowModel;
   draft?: Partial<SessionDraft>;
-  /** What the inputs show: the draft, else the set's own numbers. */
   values: SessionDraft;
   units: Units;
   isCurrent: boolean;
   busy: boolean;
-  /** The field that stopped the last attempt to complete this set, until the user edits it. */
   invalidField?: SetDraftField | null;
   onEdit: (patch: Partial<SessionDraft>) => void;
   onComplete: () => void;
   onSkip: () => void;
-  /** Opens the set's details (effort, partials, skip): one sheet, owned by the session view. */
   onDetails: () => void;
 }) {
   const { t } = useTranslation();
@@ -96,8 +93,6 @@ export function InlineSetRow({
   const { set, workingNumber, prescription } = row;
   const done = isPerformedWorkoutSet(set);
   const skipped = set.completionStatus === 'skipped';
-  // A number the app calculated is marked — underlined as well as tinted, so it reads without
-  // colour — until the user types over it, at which point it is theirs.
   const appAdjusted = adjustedFields(set.adjustment);
   const editable = !done && !skipped;
   const marked = (field: 'weight' | 'reps') =>
@@ -139,7 +134,6 @@ export function InlineSetRow({
 
   const previousCell =
     previous && editable ? (
-      // Like Hevy's PREVIOUS column: one tap repeats last time's numbers for this set.
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${setName}, ${t('trainingFlow.usePrevious')}`}
@@ -160,8 +154,6 @@ export function InlineSetRow({
       </Text>
     );
 
-  // The complete button always sits at the end of the entry line. Only last time's numbers move
-  // to the line under the fields on a narrow layout. The row never grows past its surface.
   const checkButton = (
     <Pressable
       accessibilityRole="button"
@@ -185,8 +177,6 @@ export function InlineSetRow({
     </Pressable>
   );
 
-  // The same column list the header renders from, so the two can't disagree about what the
-  // entry line holds. The set cell leads; the rest follow in the list's order.
   const entryCells: Record<Exclude<SetTableColumn, 'set'>, ReactNode> = {
     previous: previousCell,
     spacer: <View className="flex-1" />,
@@ -204,7 +194,6 @@ export function InlineSetRow({
           onPress={onDetails}
           className="items-center justify-center rounded-control"
           style={{ width: SET_TABLE_COLUMNS.set, height: 44 }}
-          // The column is 32pt so the row fits a 390pt phone; the touch target still reaches 44.
           hitSlop={{ left: 6, right: 6 }}
         >
           <Text
@@ -232,7 +221,6 @@ export function InlineSetRow({
             onChange={(rir) => onEdit({ rir })}
             testID={`set-${set.id}-rir-quick`}
           />
-          {/* Skipping is a decision the lifter makes in the middle of a set, not a detail. */}
           <TextButton
             label={t('trainingFlow.skipSet')}
             tone="muted"

@@ -19,37 +19,21 @@ const LABEL_ICON_WIDTH = 16;
 
 export type ActivityStripRow = {
   key: string;
-  /** Names the row for screen readers; the row itself shows only `icon`. */
   label: string;
   icon: LucideIcon;
   days: ActivityHeatmapDay[];
-  /** The day value that earns the darkest step. Defaults to the busiest day shown. */
   maxValue?: number;
-  /** Says what a day's number counts ("3 workouts"). */
   describeValue: (value: number) => string;
 };
 
 export type ActivityHeatmapStripProps = {
   rows: ActivityStripRow[];
-  /** Last day shown. Defaults to today. */
   endDate?: Date;
-  /** Days drawn per row, ending on `endDate`. */
   dayCount: number;
-  /** The header while no day is selected, e.g. "Last 30 days". */
   title: string;
   className?: string;
 };
 
-/**
- * The heatmap squeezed to a few rows: one run of cells per source, the last `dayCount` days, oldest
- * to newest, each cell sharing the width equally. A 7-row calendar needs most of a screen to show
- * ~4 months; this shows a month in a row per source, and drops the legend, the month and weekday
- * labels and the scrolling, none of which a single short run needs.
- *
- * Tapping a cell (hovering, on web) reads out that day in the header, where the title was, so the
- * card never changes height. Shares `buildActivityStrip`'s levels with the grid, so a day is the
- * same shade in both forms. All strings arrive translated; the date comes from `Intl`.
- */
 export function ActivityHeatmapStrip({
   rows,
   endDate,
@@ -88,8 +72,6 @@ export function ActivityHeatmapStrip({
   const select = useCallback(
     (rowKey: string, iso: string) => {
       notifyChartActive(chartId);
-      // On touch a second tap on the same cell clears it; on web it is the hover that selects, and
-      // the click that follows must not undo that.
       setSelected((current) =>
         current?.rowKey === rowKey && current.iso === iso && Platform.OS !== 'web'
           ? null
@@ -112,7 +94,6 @@ export function ActivityHeatmapStrip({
 
   return (
     <View className={className}>
-      {/* A fixed-height header: the title gives way to the readout, so selecting never shifts the rows. */}
       <View className="mb-2 min-h-[16px] justify-center">
         <Text
           accessibilityRole="header"

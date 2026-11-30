@@ -49,8 +49,6 @@ describe('useDeferredContent', () => {
       pendingCallbacks.clear();
     });
 
-  // The screen must be able to render its cheap skeleton first so mounting the heavy tree
-  // doesn't block the navigation animation.
   it('is not ready on the first render', () => {
     const { result } = renderHook(() => useDeferredContent());
 

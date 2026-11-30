@@ -4,14 +4,8 @@ import { Pressable, Text, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
 
-/** `pinned` is the exercise-wide note; `session` is the note on this session's block. */
 export type SessionNote = { kind: 'pinned' | 'session'; text: string };
 
-/**
- * The notes under an exercise header, shared by Guided and Inline so they cannot drift. Each line
- * carries a Lucide icon like the rest of the app instead of an emoji, which renders differently on
- * every platform and cannot follow the theme.
- */
 export function ExerciseNotes({ notes, onPress }: { notes: SessionNote[]; onPress: () => void }) {
   const { t } = useTranslation();
   const theme = useTheme();

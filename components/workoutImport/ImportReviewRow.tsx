@@ -12,7 +12,6 @@ import type { ExerciseChoice } from '@/utils/workoutImport/importFlow';
 type ImportReviewRowProps = {
   match: ExerciseMatch;
   choice: ExerciseChoice | undefined;
-  /** A settled row shows its actions only while open. An unsettled row always shows them. */
   expanded: boolean;
   onToggle: () => void;
   onChoose: () => void;
@@ -22,7 +21,6 @@ type ImportReviewRowProps = {
   onRememberChange: (value: boolean) => void;
 };
 
-/** One exercise name from the file: what it is called there, and what it becomes. */
 export function ImportReviewRow({
   match,
   choice,

@@ -5,16 +5,11 @@ import { useSettings } from '@/hooks/useSettings';
 import type { GymSnapshot } from '@/utils/gym';
 
 export interface UseActiveGymResult {
-  /** The gym being trained in, or null when none is selected (or the selected one is gone). */
   gym: GymSnapshot | null;
   gyms: GymSnapshot[];
   isLoading: boolean;
 }
 
-/**
- * The selected gym profile. The choice lives in settings (`activeGymId`, a primitive) and the
- * profile in the `gyms` table; this joins them, so a deleted gym simply reads as "none".
- */
 export function useActiveGym(): UseActiveGymResult {
   const { activeGymId } = useSettings();
   const { gyms, isLoading } = useGyms();

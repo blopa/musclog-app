@@ -1,18 +1,5 @@
 'use strict';
 
-/**
- * The single answer to "which launcher icon belongs to which theme?"
- *
- * Plain CommonJS for the same reason as `theme.registry.js`: the config plugin
- * (`plugins/withThemeAppIcons.js`) runs in Node during prebuild and must derive
- * the native icon set from exactly the rules the app uses at runtime.
- *
- * The default icon is the one `app.json` configures, and it belongs to the
- * default dark theme. Every other theme ships as an alternate icon, named by
- * the PascalCase form of its theme id (`kinetic-light` -> `KineticLight`).
- * The `system` preference deliberately keeps the default icon: the OS can flip
- * light/dark while the app is not running, so the icon could never follow it.
- */
 const { DEFAULT_THEME_BY_MODE, THEME_DEFINITIONS, THEME_IDS } = require('../theme.registry');
 
 const DEFAULT_APP_ICON_THEME = DEFAULT_THEME_BY_MODE.dark;
@@ -21,48 +8,58 @@ const ALTERNATE_APP_ICON_THEME_IDS = Object.freeze(
   THEME_IDS.filter((themeId) => themeId !== DEFAULT_APP_ICON_THEME)
 );
 
-/** `kinetic-light` -> `KineticLight`; the name both native platforms key the icon by. */
-function appIconName(themeId) {
-  return themeId
+const SUPPORTER_ICON_SUFFIX = 'Supporter';
+
+const APP_ICON_VARIANTS = Object.freeze(
+  [
+    ...ALTERNATE_APP_ICON_THEME_IDS.map((themeId) => ({ themeId, badged: false })),
+    ...THEME_IDS.map((themeId) => ({ themeId, badged: true })),
+  ].map((variant) => Object.freeze(variant))
+);
+
+function appIconName(themeId, { badged = false } = {}) {
+  const name = themeId
     .split('-')
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join('');
+
+  return badged ? `${name}${SUPPORTER_ICON_SUFFIX}` : name;
 }
 
-/** Transparent artwork: the Android adaptive-icon foreground. */
-function themeIconSourcePath(themeId) {
-  return `./assets/theme-icons/icon-bg-${themeId}.png`;
+function themeIconFileName(themeId, { badged = false } = {}) {
+  return `icon-bg-${themeId}${badged ? '-supporter' : ''}.png`;
 }
 
-/** The same artwork flattened onto the theme's surface: iOS icons may not be transparent. */
-function themeIconOpaqueSourcePath(themeId) {
-  return `./assets/theme-icons/opaque/icon-bg-${themeId}.png`;
+function themeIconSourcePath(themeId, options) {
+  return `./assets/theme-icons/${themeIconFileName(themeId, options)}`;
 }
 
-/** The fill behind the artwork, on both the opaque iOS icon and the Android adaptive icon. */
+function themeIconOpaqueSourcePath(themeId, options) {
+  return `./assets/theme-icons/opaque/${themeIconFileName(themeId, options)}`;
+}
+
 function themeIconBackgroundColor(themeId) {
   return THEME_DEFINITIONS[themeId].palette.surfaceBase;
 }
 
-/**
- * The alternate icon a theme preference should show, or `null` for the default
- * icon. Unknown values fall back to the default rather than throwing, because
- * the preference is read from storage written by other app versions.
- */
-function appIconNameForPreference(preference) {
-  if (!ALTERNATE_APP_ICON_THEME_IDS.includes(preference)) {
+function appIconNameForPreference(preference, { badged = false } = {}) {
+  const themeId = THEME_IDS.includes(preference) ? preference : DEFAULT_APP_ICON_THEME;
+
+  if (!badged && themeId === DEFAULT_APP_ICON_THEME) {
     return null;
   }
 
-  return appIconName(preference);
+  return appIconName(themeId, { badged });
 }
 
 module.exports = {
   ALTERNATE_APP_ICON_THEME_IDS,
+  APP_ICON_VARIANTS,
   DEFAULT_APP_ICON_THEME,
   appIconName,
   appIconNameForPreference,
   themeIconBackgroundColor,
+  themeIconFileName,
   themeIconOpaqueSourcePath,
   themeIconSourcePath,
 };

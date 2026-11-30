@@ -26,8 +26,6 @@ type ContextFieldsProps = {
   onContraceptionChange: (value: ContraceptionMethod) => void;
 };
 
-// One translation-key pair per value, as whole keys (a `t(`...${x}`)` here is invisible to
-// `npm run check-translations`).
 const CONTRACEPTION: Record<
   ContraceptionMethod,
   { title: string; description: string; icon: LucideIcon }
@@ -176,12 +174,6 @@ const CONTRACEPTION_ORDER: ContraceptionMethod[] = [
   'other',
 ];
 
-/**
- * Life stage and contraception. These decide which predictions exist (see `contextGuidance`),
- * not just which warning is shown. A value saved before the app could tell them apart (an
- * unspecified pill or IUD) stays selectable while it is the current one, so it never disappears
- * from the picker.
- */
 export function ContextFields({
   lifeStage,
   contraception,
@@ -190,7 +182,6 @@ export function ContextFields({
 }: ContextFieldsProps) {
   const { t } = useTranslation();
   const theme = useTheme();
-  // One menu, two lists: never two sibling sheets (see `local/no-sibling-modals`).
   const [menu, setMenu] = useState<'stage' | 'method' | null>(null);
 
   const methods: ContraceptionMethod[] = CONTRACEPTION_ORDER.includes(contraception)

@@ -95,13 +95,11 @@ export type DataLogModalTranslations = {
   deleteTitle: string;
   deleteDesc: string;
   formatCaloriesMacros: (params: {
-    /** Already composed with the energy unit, e.g. "2,092 kJ". */
     calories: string;
     protein: number;
     carbs: number;
     fat: number;
   }) => string;
-  /** When set (e.g. for exercise variant), used for the row subtitle instead of formatCaloriesMacros */
   formatItemSubtitle?: (item: DataLogDisplayItem) => string;
 };
 
@@ -110,9 +108,7 @@ export function getDataLogModalTranslations(
   t: TFunction,
   options: {
     units: Units;
-    /** Kilocalories in, the person's energy unit with its label out. */
     formatEnergyWithUnit: (kcal: number) => string;
-    /** Grams in, the person's food mass unit with its label out. */
     formatMass: (grams: number) => string;
   }
 ): DataLogModalTranslations {
@@ -166,13 +162,11 @@ export function getDataLogModalTranslations(
       duplicateDesc: t('exercises.manageExerciseData.duplicateExerciseDesc'),
       deleteTitle: t('exercises.manageExerciseData.deleteExercise'),
       deleteDesc: t('exercises.manageExerciseData.deleteExerciseDesc'),
-      formatCaloriesMacros: () => '', // Not used when formatItemSubtitle is set
+      formatCaloriesMacros: () => '',
       formatItemSubtitle: (item) => {
-        // Normalize muscle group: ensure lowercase for translation keys
         const muscleGroupRaw = (item.muscleGroup ?? 'other').toLowerCase();
         const muscleGroup = t(`exercises.muscleGroups.${muscleGroupRaw}`);
 
-        // Normalize equipment type: ensure lowercase for translation keys
         const equipmentTypeRaw = (item.equipmentType ?? 'other').toLowerCase();
         const equipmentType = t(`exercises.equipmentTypes.${equipmentTypeRaw}`);
 
@@ -437,7 +431,6 @@ export function getDataLogModalTranslations(
     };
   }
 
-  // Exhaustive: should not reach (all variants handled above)
   return {
     title: '',
     searchPlaceholder: '',
@@ -459,11 +452,9 @@ export function getDataLogModalTranslations(
   };
 }
 
-// Helper: determine the empty-state icon name for a given DataLogModal variant
 export function getEmptyStateIconName(
   variant: DataLogModalVariant
 ): ComponentProps<typeof MaterialIcons>['name'] {
-  // Map variants to MaterialIcons names used for the empty-state illustration
   switch (variant) {
     case 'exercise':
     case 'workoutLog':
@@ -479,13 +470,11 @@ export function getEmptyStateIconName(
       return 'event-note';
     case 'chatMessage':
       return 'chat';
-    // meal, nutrition_log, food and any other fallback
     default:
       return 'restaurant-menu';
   }
 }
 
-// Helper: format workout volume with unit conversion
 function formatWorkoutVolume(
   totalVolume: number | undefined,
   units: Units | undefined,
@@ -505,7 +494,6 @@ function formatWorkoutVolume(
   });
 }
 
-// Helper: get the create modal title for a given variant
 function getCreateModalTitle(variant: DataLogModalVariant, t: TFunction): string {
   switch (variant) {
     case 'chatMessage':
@@ -521,7 +509,6 @@ function getCreateModalTitle(variant: DataLogModalVariant, t: TFunction): string
   }
 }
 
-// Base type that MealDataDisplayItem, FoodDataDisplayItem, ExerciseDataDisplayItem, and WorkoutLogDataDisplayItem satisfy
 export type DataLogDisplayItem = {
   id: string;
   name: string;
@@ -532,24 +519,24 @@ export type DataLogDisplayItem = {
   icon: string;
   iconColor: string;
   iconBgColor: string;
-  isFavorite?: boolean; // Optional - only meals have this
-  muscleGroup?: string; // Optional - only exercises have this
-  equipmentType?: string; // Optional - only exercises have this
-  source?: string; // Optional - only exercises have this ('app' | 'user')
-  isCompleted?: boolean; // Optional - only workout logs have this
-  totalVolume?: number; // Optional - only workout logs have this
-  description?: string; // Optional - only workout templates have this
-  metricValue?: number; // Optional - only user metrics have this
-  metricUnit?: string; // Optional - only user metrics have this
-  portionGramWeight?: number; // Optional - only food portions have this
-  goalCalories?: number; // Optional - only nutrition goals have this
-  goalEatingPhase?: string; // Optional - only nutrition goals have this
-  goalTargetWeight?: number; // Optional - only nutrition goals have this
-  isDynamic?: boolean; // Optional - only dynamic nutrition goals have this
-  checkinTargetWeight?: number; // Optional - only nutrition check-ins have this
-  checkinTargetBodyFat?: number; // Optional - only nutrition check-ins have this
-  status?: string; // Optional - only nutrition check-ins have this
-  chatMessageText?: string; // Optional - only chat messages have this
+  isFavorite?: boolean;
+  muscleGroup?: string;
+  equipmentType?: string;
+  source?: string;
+  isCompleted?: boolean;
+  totalVolume?: number;
+  description?: string;
+  metricValue?: number;
+  metricUnit?: string;
+  portionGramWeight?: number;
+  goalCalories?: number;
+  goalEatingPhase?: string;
+  goalTargetWeight?: number;
+  isDynamic?: boolean;
+  checkinTargetWeight?: number;
+  checkinTargetBodyFat?: number;
+  status?: string;
+  chatMessageText?: string;
 };
 
 export type DataLogModalData = {
@@ -583,7 +570,6 @@ export function DataLogModal({
   refresh,
 }: DataLogModalProps) {
   const theme = useTheme();
-  // The leading icon tile gives its room to the name and subtitle, which break words without it.
   const cramped = useIsCramped();
   const { t } = useTranslation();
   const { isAiConfigured, units } = useSettings();
@@ -603,7 +589,6 @@ export function DataLogModal({
   const [dependencyWarning, setDependencyWarning] = useState<string | null>(null);
   const [isRegenerating, setIsRegenerating] = useState(false);
 
-  // Create modal states
   const [createMealModalVisible, setCreateMealModalVisible] = useState(false);
   const [createFoodModalVisible, setCreateFoodModalVisible] = useState(false);
   const [createExerciseModalVisible, setCreateExerciseModalVisible] = useState(false);
@@ -637,7 +622,6 @@ export function DataLogModal({
     formatMass,
   });
 
-  // Edit modal integration
   const {
     initialValues: editInitialValues,
     isLoading: isLoadingEdit,
@@ -657,7 +641,6 @@ export function DataLogModal({
     await refresh();
   };
 
-  // Helper methods to check dependencies
   const checkMealDependencies = async (mealId: string): Promise<string | null> => {
     try {
       const mealFoods = await database
@@ -680,13 +663,11 @@ export function DataLogModal({
 
   const checkFoodDependencies = async (foodId: string): Promise<string | null> => {
     try {
-      // Check if food is used in any meals
       const mealFoods = await database
         .get('meal_foods')
         .query(Q.where('food_id', foodId), Q.where('deleted_at', Q.eq(null)))
         .fetch();
 
-      // Check if food is used in any nutrition logs
       const nutritionLogs = await database
         .get('nutrition_logs')
         .query(Q.where('food_id', foodId), Q.where('deleted_at', Q.eq(null)))
@@ -724,13 +705,11 @@ export function DataLogModal({
 
   const checkFoodPortionDependencies = async (portionId: string): Promise<string | null> => {
     try {
-      // Check if portion is used in any foods
       const foodFoodPortions = await database
         .get('food_food_portions')
         .query(Q.where('food_portion_id', portionId), Q.where('deleted_at', Q.eq(null)))
         .fetch();
 
-      // Check if portion is used in any meals
       const mealFoods = await database
         .get('meal_foods')
         .query(Q.where('portion_id', portionId), Q.where('deleted_at', Q.eq(null)))
@@ -741,7 +720,6 @@ export function DataLogModal({
         .query(Q.where('food_portion_id', portionId), Q.where('deleted_at', Q.eq(null)))
         .fetch();
 
-      // Check if portion is used in any nutrition logs
       const nutritionLogs = await database
         .get('nutrition_logs')
         .query(Q.where('portion_id', portionId), Q.where('deleted_at', Q.eq(null)))
@@ -792,7 +770,6 @@ export function DataLogModal({
 
   const checkExerciseDependencies = async (exerciseId: string): Promise<string | null> => {
     try {
-      // Templates: sets link via workout_template_exercises (template_exercise_id), not exercise_id
       const templateExercises = await database
         .get('workout_template_exercises')
         .query(Q.where('exercise_id', exerciseId), Q.where('deleted_at', Q.eq(null)))
@@ -810,7 +787,6 @@ export function DataLogModal({
               .fetch()
           : [];
 
-      // Logs: sets link via workout_log_exercises (log_exercise_id), not exercise_id
       const logExercises = await database
         .get('workout_log_exercises')
         .query(Q.where('exercise_id', exerciseId), Q.where('deleted_at', Q.eq(null)))
@@ -860,7 +836,6 @@ export function DataLogModal({
 
   const checkWorkoutTemplateDependencies = async (templateId: string): Promise<string | null> => {
     try {
-      // Check if template has active schedules
       const schedules = await database
         .get('schedules')
         .query(Q.where('template_id', templateId), Q.where('deleted_at', Q.eq(null)))
@@ -881,8 +856,6 @@ export function DataLogModal({
 
   const checkWorkoutLogDependencies = async (logId: string): Promise<string | null> => {
     try {
-      // For simplicity, we'll just warn that this might be the active workout
-      // TODO: In a real implementation, check against the current active workout state
       return t('workoutLog.manageWorkoutLogData.deleteLogWarning');
     } catch (error) {
       console.error('Error checking workout log dependencies:', error);
@@ -892,8 +865,6 @@ export function DataLogModal({
 
   const checkNutritionGoalDependencies = async (goalId: string): Promise<string | null> => {
     try {
-      // For simplicity, we'll just warn that this might be the active goal
-      // TODO: In a real implementation, check against the current active goal state
       return t('goalsManagement.manageGoalData.deleteGoalWarning');
     } catch (error) {
       console.error('Error checking nutrition goal dependencies:', error);
@@ -956,8 +927,6 @@ export function DataLogModal({
 
     setIsRegenerating(true);
 
-    // Use setTimeout to ensure the UI has time to update the loading state
-    // and show the loading indicator before starting heavy DB operations
     setTimeout(async () => {
       try {
         await NutritionGoalService.regenerateCheckins(selectedItem.id);
@@ -1006,7 +975,6 @@ export function DataLogModal({
         case 'userMetric':
         case 'nutritionGoal':
         case 'chatMessage':
-          // These variants don't support duplicate
           break;
       }
 
@@ -1027,7 +995,6 @@ export function DataLogModal({
 
     setShowMenu(false);
 
-    // Check dependencies based on variant
     let warning: string | null = null;
     switch (variant) {
       case 'meal':
@@ -1135,7 +1102,6 @@ export function DataLogModal({
 
     const menuItems: BottomPopUpMenuItem[] = [];
 
-    // Add Favorite toggle for meals and food library
     if (variant === 'meal' || variant === 'food') {
       menuItems.push({
         icon: FavoriteIcon,
@@ -1150,7 +1116,6 @@ export function DataLogModal({
       });
     }
 
-    // Supported edit variants
     const editSupportedVariants: DataLogModalVariant[] = [
       'meal',
       'exercise',
@@ -1165,7 +1130,6 @@ export function DataLogModal({
       'workoutLog',
     ];
 
-    // Add Edit menu item only if supported
     if (editSupportedVariants.includes(variant)) {
       menuItems.push({
         icon: EditIcon,
@@ -1176,7 +1140,6 @@ export function DataLogModal({
       });
     }
 
-    // Add regenerate check-ins only for nutrition goals
     if (variant === 'nutritionGoal') {
       menuItems.push({
         icon: RegenerateIcon,
@@ -1188,7 +1151,6 @@ export function DataLogModal({
       });
     }
 
-    // Add duplicate only for variants that support it
     const duplicateSupportedVariants: DataLogModalVariant[] = [
       'meal',
       'food',
@@ -1362,7 +1324,6 @@ export function DataLogModal({
         });
         break;
       case 'nutrition_log':
-        // Nutrition logs are created from the food logging flow
         break;
       case 'nutritionGoal':
         menuItems.push({
@@ -1389,7 +1350,6 @@ export function DataLogModal({
         });
         break;
       case 'workoutLog':
-        // Workout logs are created from active workout sessions
         break;
       case 'chatMessage':
         menuItems.push({
@@ -1408,7 +1368,6 @@ export function DataLogModal({
     return menuItems;
   };
 
-  // Unify load more button to size="md" and consistent labels
   const loadingLabel = isLoadingMore ? t('common.loading') : t('bodyMetrics.history.loadMore');
 
   return (
@@ -1421,7 +1380,6 @@ export function DataLogModal({
     >
       <KeyboardAwareScrollView className="flex-1" bottomOffset={16}>
         <View className="mt-6 flex flex-col gap-3 px-4">
-          {/* Search Bar */}
           <View className="relative">
             <TextInput
               label=""
@@ -1432,7 +1390,6 @@ export function DataLogModal({
             />
           </View>
 
-          {/* Item List */}
           <View className="mt-6 flex flex-col gap-3">
             {isLoading ? (
               <View className="flex flex-col gap-4">
@@ -1510,7 +1467,6 @@ export function DataLogModal({
             ) : null}
           </View>
 
-          {/* End of history indicator */}
           {!isLoading && typedDayGroups.length > 0 && !hasMore ? (
             <View className="mt-12 flex flex-col items-center justify-center opacity-40">
               <MaterialIcons name="history" size={48} color={theme.colors.text.tertiary} />
@@ -1635,7 +1591,6 @@ export function DataLogModal({
   );
 }
 
-// Wrapper: owns search state and calls only useMealDataLogs
 type MealDataModalProps = {
   visible: boolean;
   onClose: () => void;
@@ -1666,7 +1621,6 @@ export function MealDataModal({ visible, onClose }: MealDataModalProps) {
   );
 }
 
-// Wrapper: owns search state and calls only useFoodDataLogs
 type NutritionLogModalProps = {
   visible: boolean;
   onClose: () => void;
@@ -1697,7 +1651,6 @@ export function NutritionLogModal({ visible, onClose }: NutritionLogModalProps) 
   );
 }
 
-// Wrapper: owns search state and calls only useFoodsDataLogs (Food model / food library)
 type FoodDataModalProps = {
   visible: boolean;
   onClose: () => void;
@@ -1728,7 +1681,6 @@ export function FoodDataModal({ visible, onClose }: FoodDataModalProps) {
   );
 }
 
-// Wrapper: owns search state and calls only useFoodPortionDataLogs
 type FoodPortionDataModalProps = {
   visible: boolean;
   onClose: () => void;
@@ -1760,7 +1712,6 @@ export function FoodPortionDataModal({ visible, onClose }: FoodPortionDataModalP
   );
 }
 
-// Wrapper: owns search state and calls only useExerciseDataLogs
 type ExerciseDataModalProps = {
   visible: boolean;
   onClose: () => void;
@@ -1791,7 +1742,6 @@ export function ExerciseDataModal({ visible, onClose }: ExerciseDataModalProps) 
   );
 }
 
-// Wrapper: owns search state and calls only useWorkoutLogDataLogs
 type WorkoutLogDataModalProps = {
   visible: boolean;
   onClose: () => void;
@@ -1824,7 +1774,6 @@ export function WorkoutLogDataModal({ visible, onClose }: WorkoutLogDataModalPro
   );
 }
 
-// Wrapper: owns search state and calls only useWorkoutTemplateDataLogs
 type WorkoutTemplateDataModalProps = {
   visible: boolean;
   onClose: () => void;
@@ -1856,15 +1805,9 @@ export function WorkoutTemplateDataModal({ visible, onClose }: WorkoutTemplateDa
   );
 }
 
-// Wrapper: owns search state and calls only useUserMetricDataLogs
 type UserMetricDataModalProps = {
   visible: boolean;
   onClose: () => void;
-  /**
-   * Restrict the list to one metric type — a structural filter on the query, not a seed
-   * for the search box. `searchQuery` stays what the user types, so there is no state to
-   * push in from the caller and no seed-on-open effect to write.
-   */
   metricType?: UserMetricType;
 };
 
@@ -1897,7 +1840,6 @@ export function UserMetricDataModal({ visible, onClose, metricType }: UserMetric
   );
 }
 
-// Wrapper: owns search state and calls only useChatMessageDataLogs
 type ChatMessageDataModalProps = {
   visible: boolean;
   onClose: () => void;
@@ -1929,7 +1871,6 @@ export function ChatMessageDataModal({ visible, onClose }: ChatMessageDataModalP
   );
 }
 
-// Wrapper: owns search state and calls only useNutritionGoalDataLogs
 type NutritionGoalDataModalProps = {
   visible: boolean;
   onClose: () => void;
@@ -1961,7 +1902,6 @@ export function NutritionGoalDataModal({ visible, onClose }: NutritionGoalDataMo
   );
 }
 
-// Wrapper: owns search state and calls only useNutritionCheckinDataLogs
 type NutritionCheckinDataModalProps = {
   visible: boolean;
   onClose: () => void;

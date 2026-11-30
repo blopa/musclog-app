@@ -66,7 +66,6 @@ describe('limitsForTier', () => {
 
     expect(limitsForTier('max', strict)).toEqual({ maxPx: 640, maxBytes: 100_000, quality: 0.6 });
     expect(limitsForTier('high', strict).maxPx).toBe(640);
-    // A tier below the ceiling keeps its own, smaller size.
     expect(limitsForTier('low', strict).maxPx).toBe(512);
   });
 

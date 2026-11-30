@@ -29,8 +29,6 @@ export async function dumpDatabase(
   options: Omit<DumpDatabaseOptions, 'asyncStorageData'> = {}
 ): Promise<string> {
   try {
-    // Live exports always embed the current AsyncStorage state. Snapshot
-    // conversions pass their captured sidecar instead (sqliteBackupConvert.ts).
     return await dumpDatabaseWithQueryRunner(rawQueryViaWatermelon, encryptionPhrase, {
       ...options,
       asyncStorageData: await captureAsyncStorageDump(),

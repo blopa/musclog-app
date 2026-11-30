@@ -11,6 +11,7 @@
     "back": "Wstecz",
     "done": "Gotowe",
     "skip": "Pomiń na razie",
+    "notNow": "Nie teraz",
     "pageOf": "Strona {{current}} z {{total}}",
     "saveFailed": "Nie udało się zapisać tego wyboru. Spróbuj ponownie.",
     "loadFailed": "Nie udało się wczytać tego wyboru.",
@@ -477,6 +478,21 @@
               "label": "Środkowy przycisk",
               "description": "Możesz to później zmienić w sekcji „Wygląd i ekran główny”."
             }
+          }
+        }
+      },
+      "v2_19_0": {
+        "supporter": {
+          "title": "Zaasekurujesz mnie?",
+          "description": "Musclog tworzy jedna osoba: ja. Jeśli zasłużył na miejsce w twoim telefonie, możesz pomóc go finansować.",
+          "items": {
+            "once": "Jedna mała płatność, bez subskrypcji",
+            "badge": "Odznaka na profilu i ikonie aplikacji",
+            "free": "Wszystkie funkcje zostają darmowe"
+          },
+          "action": {
+            "label": "Wesprzyj Musclog",
+            "description": "Później znajdziesz to w: Ustawienia, w sekcji Pomoc i opinie."
           }
         }
       }

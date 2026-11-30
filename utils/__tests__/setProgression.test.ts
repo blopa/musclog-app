@@ -46,7 +46,6 @@ describe('computeStartTarget', () => {
     });
 
     it('progresses a lifter who trained exactly at the target effort', () => {
-      // Two reps in reserve IS the prescription; waiting for three told them to repeat forever.
       expect(target({ last: last(100, 8, 2) })).toEqual({
         weightKg: 103,
         reps: 8,
@@ -79,7 +78,6 @@ describe('computeStartTarget', () => {
     });
 
     it('deloads when most sets hit failure even though the average is above zero', () => {
-      // Sets at 2, 0, 0 in reserve average 0.67, but two of three were ground to failure.
       expect(
         target({ last: { ...last(100, 8, 0.67), failed: true }, failedBefore: true })
       ).toMatchObject({ weightKg: 90, kind: 'deload' });
@@ -111,7 +109,6 @@ describe('computeStartTarget', () => {
     });
 
     it('adds the increment and resets to the bottom of the range at the top of it', () => {
-      // A compound lift works in 8–12: at 12 reps the load goes up and the reps start over at 8.
       expect(target({ progressionMode: 'reps_first', last: last(100, 12, 4) })).toEqual({
         weightKg: 103,
         reps: 8,
@@ -120,15 +117,12 @@ describe('computeStartTarget', () => {
     });
 
     it('works upward from the planned reps instead of drifting into a generic range', () => {
-      // A 5-rep strength block climbs to 7 reps, then adds load and returns to 5 — it never
-      // becomes the 8–12 hypertrophy range the generic default would walk it into.
       expect(target({ progressionMode: 'reps_first', planReps: 5, last: last(100, 5, 4) })).toEqual(
         { weightKg: 100, reps: 6, kind: 'progression' }
       );
       expect(target({ progressionMode: 'reps_first', planReps: 5, last: last(100, 7, 4) })).toEqual(
         { weightKg: 103, reps: 5, kind: 'progression' }
       );
-      // A high-rep plan is not cut down to the default range's ceiling either.
       expect(
         target({
           progressionMode: 'reps_first',
@@ -142,7 +136,6 @@ describe('computeStartTarget', () => {
     it('uses a higher range for isolation work', () => {
       expect(defaultRepsFor(true)).toBe(10);
       expect(defaultRepsFor(false)).toBe(14);
-      // Isolation works in 12–16, so 12 reps is still inside it.
       expect(
         target({ progressionMode: 'reps_first', isCompound: false, last: last(20, 12, 4) })
       ).toMatchObject({ weightKg: 20, reps: 13 });
@@ -254,7 +247,6 @@ describe('planStartChanges', () => {
       last(80, 5, 4)
     );
 
-    // Only the sets that match the first one are the "straight" block.
     expect(changes.map((c) => c.setId)).toEqual(['top']);
   });
 
@@ -364,7 +356,6 @@ describe('session completeness and the weakest set', () => {
   });
 
   it('judges an unrated session by its weakest set, not the first', () => {
-    // Sets of 10 / 6 / 5 against a plan of 10: the first set alone said "go up".
     expect(
       computeStartTarget({
         ...base,
@@ -390,8 +381,6 @@ describe('session completeness and the weakest set', () => {
   });
 
   it('climbs a rated session from its weakest set too, not the first', () => {
-    // 12 / 11 / 10 against a 10–12 range: only the first set reached the top, so the load stays and
-    // the next target is one rep above the weakest set — the same rule the unrated path follows.
     const rated = computeStartTarget({
       ...base,
       planReps: 10,
@@ -469,7 +458,6 @@ describe('deload after repeated misses at moderate effort', () => {
   });
 
   it('deloads when the session before also missed the planned reps at this load', () => {
-    // At 1 rep in reserve the average never reaches 0, so effort alone would repeat forever.
     expect(target({ planReps: 8, last: last(100, 6, 1), missedPlanBefore: true })).toMatchObject({
       weightKg: 90,
       kind: 'deload',
@@ -492,7 +480,6 @@ describe('loadBelow', () => {
   });
 
   it('always lands strictly below the current load when one exists', () => {
-    // 10% off 10 kg is 9 kg, which rounds back to 10 kg.
     expect(loadBelow(10, 9, plates)).toBe(7.5);
     expect(deloadedLoad(10, plates)).toBe(7.5);
   });

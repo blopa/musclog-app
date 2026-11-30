@@ -101,7 +101,6 @@ type Part = { type: string; text?: string; image_url?: { url: string } };
 const lastContent = (call: number): Part[] => {
   const content = mockCreate.mock.calls[call][0].messages.at(-1).content;
 
-  // A text-only request (a follow-up estimate) carries a plain string.
   return Array.isArray(content) ? (content as Part[]) : [{ type: 'text', text: String(content) }];
 };
 const imageParts = (call: number) => lastContent(call).filter((part) => part.type === 'image_url');

@@ -34,19 +34,16 @@ function valueOrDash(value: number | null | undefined, digits = 2) {
 
 const CHART_MAX_POINTS = 180;
 const GRAVITY_MS2 = 9.81;
-const SENSOR_DT_S = 0.01; // fixed 10 ms per sample — never derived from wall-clock timestamps
+const SENSOR_DT_S = 0.01;
 const RECONNECT_GAP_S = 2.0;
 
-// High-pass filter coefficients — alpha = tau / (tau + dt)
-const HPF_ALPHA_ACCEL = 1.0 / (1.0 + SENSOR_DT_S); // tau=1s, cutoff≈0.16Hz
-const HPF_ALPHA_VEL = 0.5 / (0.5 + SENSOR_DT_S); // tau=0.5s, cutoff≈0.32Hz
+const HPF_ALPHA_ACCEL = 1.0 / (1.0 + SENSOR_DT_S);
+const HPF_ALPHA_VEL = 0.5 / (0.5 + SENSOR_DT_S);
 
-// Zero Velocity Update — forces velocity to 0 when device is truly stationary
 const ZVU_ACCEL_THRESH_G = 0.05;
 const ZVU_GYRO_THRESH_DPS = 5.0;
 const ZVU_WINDOW = 20;
 
-// Display threshold for the live accel envelope shown in the "Rep signal" card.
 const REP_PEAK_THRESHOLD_G = 0.42;
 
 const DEBUG_DATA_DIRECTORY_NAME = 'witmotion-debug';
@@ -141,11 +138,6 @@ function resetRecordingState(
   };
 }
 
-/**
- * Projects body-frame accel onto world-frame vertical using ZYX Euler angles
- * from the sensor's AHRS output. Yaw cancels for the vertical axis.
- * Returns signed vertical acceleration in g units; 0 = no vertical movement.
- */
 function verticalAccelWorld(accel: WitMotionVector3, angle: WitMotionVector3): number {
   const roll = (angle.x * Math.PI) / 180;
   const pitch = (angle.y * Math.PI) / 180;
@@ -607,7 +599,6 @@ export default function WitMotionTestScreen() {
     initialized: false,
   });
 
-  // HPF integration state
   const integRef = useRef({
     prevAVert: 0,
     hpfAccel: 0,
@@ -617,17 +608,14 @@ export default function WitMotionTestScreen() {
     position: 0,
     lastTs: null as number | null,
     chartTick: 0,
-    stillCount: 0, // consecutive samples below ZVU thresholds
+    stillCount: 0,
   });
 
-  // Buffer for the smoothed vertical accel chart
   const smoothBufRef = useRef<number[]>([]);
   const [smoothData, setSmoothData] = useState<number[]>([]);
 
-  // React state for display (updated at 20 Hz via the interval timer)
   const [positionCm, setPositionCm] = useState(0);
   const [velocityMs, setVelocityMs] = useState(0);
-  // fastEMA − slowEMA: live motion envelope used by the rep detector
   const [liveFeature, setLiveFeature] = useState(0);
 
   useEffect(() => {
@@ -687,13 +675,11 @@ export default function WitMotionTestScreen() {
           integ.prevRawVel = 0;
           integ.hpfVel = 0;
           integ.stillCount = 0;
-          // Re-seed filters from current packet after a gap
           continue;
         }
 
         const aVert = verticalAccelWorld(accel, angle);
 
-        // HPF on acceleration → integrate → HPF on velocity → integrate position
         integ.hpfAccel = HPF_ALPHA_ACCEL * (integ.hpfAccel + aVert - integ.prevAVert);
         integ.prevAVert = aVert;
         integ.rawVel += integ.hpfAccel * GRAVITY_MS2 * SENSOR_DT_S;
@@ -717,7 +703,6 @@ export default function WitMotionTestScreen() {
         integ.prevRawVel = integ.rawVel;
         integ.position += integ.hpfVel * SENSOR_DT_S;
 
-        // Push to chart buffer every 5 packets (100 Hz → 20 Hz chart data → ~9 s visible)
         integ.chartTick = (integ.chartTick + 1) % 5;
         if (integ.chartTick === 0) {
           const raw = rawAccelBufRef.current;
@@ -726,17 +711,16 @@ export default function WitMotionTestScreen() {
           pushCapped(raw.z, accel.z, CHART_MAX_POINTS);
 
           const vel2 = velBufRef.current;
-          pushCapped(vel2, integ.hpfVel * 100, CHART_MAX_POINTS); // m/s → cm/s
+          pushCapped(vel2, integ.hpfVel * 100, CHART_MAX_POINTS);
 
           const pos = posBufRef.current;
-          pushCapped(pos, integ.position * 100, CHART_MAX_POINTS); // m → cm
+          pushCapped(pos, integ.position * 100, CHART_MAX_POINTS);
 
           const anchor = anchorAngleRef.current;
           const aDelta = anchor !== null ? angle.y - anchor.y : 0;
           const ang = angleBufRef.current;
           pushCapped(ang, aDelta, CHART_MAX_POINTS);
 
-          // fastEMA − slowEMA — the feature the rep counter actually reads
           const sm = smoothBufRef.current;
           pushCapped(sm, adaptiveFeature, CHART_MAX_POINTS);
         }
@@ -768,7 +752,6 @@ export default function WitMotionTestScreen() {
     run();
   }, [refreshStoredDebugFiles]);
 
-  // Throttle React state updates to 20 fps
   useEffect(() => {
     const interval = setInterval(() => {
       setVelData([...velBufRef.current]);
@@ -969,7 +952,6 @@ export default function WitMotionTestScreen() {
             <Text className="text-text-secondary">Expo hook demo for WT sensors</Text>
           </View>
 
-          {/* Rep Counter — primary card */}
           <View className="rounded-control border-2 border-border-accent bg-bg-tint p-5">
             <View className="mb-3 flex-row items-center justify-between">
               <View>
@@ -981,7 +963,6 @@ export default function WitMotionTestScreen() {
               <Button label="Clear" onPress={handleResetReps} size="sm" variant="secondary" />
             </View>
 
-            {/* Recording controls + live signal readout */}
             <View className="mb-3 flex-row items-center gap-3">
               <View
                 className="rounded-tag px-3 py-1"
@@ -1024,7 +1005,6 @@ export default function WitMotionTestScreen() {
               <Text className="font-bold text-text-primary">{storedDebugFiles.length}</Text>
             </Text>
 
-            {/* Rep count */}
             <View className="items-center">
               <Text
                 className="font-bold text-text-primary"
@@ -1045,14 +1025,12 @@ export default function WitMotionTestScreen() {
               {recordingFooterText}
             </Text>
 
-            {/* Per-rep breakdown table */}
             {pipelineResult && pipelineResult.reps.length > 0 ? (
               <View className="mt-4">
                 <Text className="mb-2 text-xs font-semibold uppercase tracking-wider text-text-tertiary">
                   Per-rep breakdown
                 </Text>
 
-                {/* Header row */}
                 <View className="mb-1 flex-row gap-1">
                   {['#', 'Total', 'Ph A', 'Ph B', 'Spd A', 'Spd B', 'Conf'].map((h) => (
                     <Text
@@ -1097,7 +1075,6 @@ export default function WitMotionTestScreen() {
                   </View>
                 ))}
 
-                {/* Averages row */}
                 <PipelineAveragesRow reps={pipelineResult.reps} />
 
                 <Text className="mt-2 text-xs text-text-tertiary">
@@ -1206,7 +1183,6 @@ export default function WitMotionTestScreen() {
             <Text className="text-xs text-text-tertiary">Packets received: {wit.packetCount}</Text>
           </View>
 
-          {/* Pitch angle from anchor */}
           <View className="rounded-control border border-border-accent bg-bg-tint p-4">
             <View className="mb-2 flex-row items-start justify-between">
               <View className="flex-1 pr-2">
@@ -1238,7 +1214,6 @@ export default function WitMotionTestScreen() {
             )}
           </View>
 
-          {/* Raw acceleration chart, close to the official app's display */}
           <View className="rounded-control border border-border-accent bg-bg-tint p-4">
             <Text className="mb-1 font-bold text-text-primary">Raw acceleration</Text>
             <Text className="mb-3 text-xs text-text-tertiary">
@@ -1302,7 +1277,6 @@ export default function WitMotionTestScreen() {
             )}
           </View>
 
-          {/* Vertical velocity */}
           <View className="rounded-control border border-border-accent bg-bg-tint p-4">
             <Text className="mb-1 font-bold text-text-primary">Vertical velocity</Text>
             <Text className="mb-3 text-xs text-text-tertiary">
@@ -1318,7 +1292,6 @@ export default function WitMotionTestScreen() {
             )}
           </View>
 
-          {/* Vertical position */}
           <View className="rounded-control border border-border-accent bg-bg-tint p-4">
             <View className="mb-3 flex-row items-center justify-between">
               <View>

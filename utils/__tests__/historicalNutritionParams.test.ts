@@ -10,8 +10,6 @@ const mockGetNutritionLogsForDateRange = jest.fn();
 const mockGetLatestMetricOnOrBefore = jest.fn();
 const mockGetLatestLogOnOrBefore = jest.fn();
 
-// Mocked per module: reaching the real ones pulls in the adapter and, through it,
-// @sentry/react-native.
 jest.mock('@/database/services/UserMetricService', () => ({
   UserMetricService: {
     getMetricsHistory: (...args: unknown[]) => mockGetMetricsHistory(...args),
@@ -233,10 +231,8 @@ describe('getHistoricalNutritionParams', () => {
   it('uses canonical trend endpoints regardless of the legacy weekly-averages option', async () => {
     const msPerDay = 24 * 60 * 60 * 1000;
     const msPerWeek = 7 * msPerDay;
-    // Week 0 (days 0-6): weights 72, 73 → avg 72.5
     const w0a = makeWeightMetric(startTs + 1 * msPerDay, 72);
     const w0b = makeWeightMetric(startTs + 3 * msPerDay, 73);
-    // Week 3 (days 21-27): weights 69, 70 → avg 69.5
     const w3a = makeWeightMetric(startTs + 22 * msPerDay, 69);
     const w3b = makeWeightMetric(startTs + 25 * msPerDay, 70);
     mockGetMetricsHistory.mockImplementation(async (type: string) => {
@@ -316,7 +312,6 @@ describe('getHistoricalNutritionParams', () => {
         effectiveDayCount: undefined,
         dailyAverages: { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 },
       });
-      // 10 distinct logged days (enough to pass the ≥7 gate).
       mockGetNutritionLogsForDateRange.mockResolvedValue(
         Array.from({ length: 10 }, (_, i) => makeNutritionLog(startTs + i * msPerDay))
       );
@@ -331,7 +326,6 @@ describe('getHistoricalNutritionParams', () => {
 
     it('divides by logged days ∪ fasted days when the feature is on', async () => {
       setupTenLoggedDays();
-      // 3 fasted days, none overlapping the 10 logged days → 13 effective days.
       mockGetRangeNutrients.mockResolvedValue({
         calories: 20000,
         protein: 0,
@@ -358,7 +352,6 @@ describe('getHistoricalNutritionParams', () => {
         dailyAverages: { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 },
       });
 
-      // 10 logged days, 0 fasted → divide by 10 (the other 20 empty days are skipped).
       const result = await getHistoricalNutritionParams({ asOfDate: fixedEndDate });
       expect(result!.historicalTotalDays).toBe(10);
     });
@@ -381,7 +374,6 @@ it('separates seven food-logging days from a thirty-day trend interval', async (
 });
 
 describe('getLatestHistoricalNutritionWindow', () => {
-  /** Noon on a local calendar day, so no timezone moves it to a neighbouring day. */
   const day = (y: number, m: number, d: number) => new Date(y, m - 1, d, 12).getTime();
   const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -390,7 +382,6 @@ describe('getLatestHistoricalNutritionWindow', () => {
   let logs: Log[];
   let fastedDaysInRange: (start: number, end: number) => number | undefined;
 
-  /** Each daily range call covers [start's midnight, end's midnight + 1 day). */
   const inRange = (date: number, start: Date, end: Date) =>
     date >= new Date(start).setHours(0, 0, 0, 0) &&
     date < new Date(end).setHours(0, 0, 0, 0) + DAY_MS;
@@ -418,7 +409,6 @@ describe('getLatestHistoricalNutritionWindow', () => {
       const fasted = fastedDaysInRange(start.getTime(), end.getTime());
       return {
         calories: inside.reduce((sum, log) => sum + log.calories, 0),
-        // Mirrors getNutritionDayCoverage: only set while fasting days are enabled.
         effectiveDayCount: fasted === undefined ? undefined : loggedDays + fasted,
       };
     });
@@ -432,7 +422,6 @@ describe('getLatestHistoricalNutritionWindow', () => {
     });
   });
 
-  /** `count` consecutive days of 2500 kcal from `first`, weighing in every 3rd day. */
   function trackDays(first: number, count: number, { skip = [] as number[] } = {}) {
     for (let i = 0; i < count; i++) {
       const date = first + i * DAY_MS;
@@ -457,7 +446,6 @@ describe('getLatestHistoricalNutritionWindow', () => {
   });
 
   it('after months away, measures the 30 days that end at the last tracked day', async () => {
-    // Tracked every day through May 31, then nothing until late October.
     trackDays(day(2025, 6, 1), 365);
     const lastTracked = day(2026, 5, 31);
     logs = logs.filter((log) => log.date <= lastTracked);
@@ -467,10 +455,8 @@ describe('getLatestHistoricalNutritionWindow', () => {
 
     expect(result).not.toBeNull();
     expect(result!.fromPastWindow).toBe(true);
-    // The window closes at the last weigh-in on or before June 1, which is in late May…
     expect(result!.endMs).toBeLessThanOrEqual(new Date(2026, 5, 1).getTime());
     expect(result!.endMs).toBeGreaterThan(new Date(2026, 4, 25).getTime());
-    // …and the average intake is the 2500 kcal those days actually logged.
     expect(result!.params.historicalTotalCalories / result!.params.historicalTotalDays).toBe(2500);
   });
 
@@ -481,7 +467,6 @@ describe('getLatestHistoricalNutritionWindow', () => {
     const result = await getLatestHistoricalNutritionWindow({ asOfDate: today });
 
     expect(result!.params.historicalTotalCalories / result!.params.historicalTotalDays).toBe(2500);
-    // Tissue change still spans every elapsed day.
     expect(result!.params.historicalWeightChangeDays).toBeGreaterThan(
       result!.params.historicalTotalDays
     );
@@ -495,14 +480,12 @@ describe('getLatestHistoricalNutritionWindow', () => {
     const result = await getLatestHistoricalNutritionWindow({ asOfDate: today });
     const { historicalTotalCalories, historicalTotalDays } = result!.params;
 
-    // Two fasts among the logged days pull the average under 2500.
     expect(historicalTotalCalories / historicalTotalDays).toBeLessThan(2500);
     expect(historicalTotalCalories / (historicalTotalDays - 2)).toBe(2500);
   });
 
   it('falls back to the last weigh-in when weighing stopped before food logging did', async () => {
     trackDays(day(2026, 3, 1), 60);
-    // Food carried on for three more weeks with no weigh-ins at all.
     for (let i = 60; i < 81; i++) {
       logs.push({ date: day(2026, 3, 1) + i * DAY_MS, calories: 2500 });
     }
@@ -520,11 +503,6 @@ describe('getLatestHistoricalNutritionWindow', () => {
     ).toBeNull();
   });
 
-  /**
-   * At launch the home screen asks for this window from `useEmpiricalTDEE` and, for a dynamic goal,
-   * from `resolveDailyMacros` at the same moment. Each read decrypts every log in the lookback, so
-   * two reads doubled the most expensive part of a cold start.
-   */
   describe('sharing concurrent reads', () => {
     const today = new Date(2026, 9, 27, 12);
     const weightReads = () =>
@@ -536,7 +514,6 @@ describe('getLatestHistoricalNutritionWindow', () => {
       const morning = new Date(2026, 9, 27, 7);
       const [first, second] = await Promise.all([
         getLatestHistoricalNutritionWindow({ asOfDate: today }),
-        // The options useEmpiricalTDEE passes explicitly are the defaults readHistory relies on.
         getLatestHistoricalNutritionWindow({
           asOfDate: morning,
           lookbackDays: 30,

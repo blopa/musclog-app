@@ -30,18 +30,15 @@ export const PagerView = forwardRef<PagerViewRef, PagerViewProps>(
     const childrenArray = Array.isArray(children) ? children : [children];
     const totalPages = childrenArray.length;
 
-    // Calculate the percentage to translate based on page index and total pages
     const getTranslateX = useCallback(
       (pageIndex: number) => -(pageIndex * (100 / totalPages)),
       [totalPages]
     );
 
-    // Animate the translateX transform based on current page
     const [springProps, api] = useSpring(() => ({
       x: getTranslateX(initialPage),
       config: config.gentle,
       onRest: () => {
-        // Call onPageSelected after animation completes
         if (onPageSelected && currentPage !== previousPageRef.current) {
           onPageSelected({ nativeEvent: { position: currentPage } });
         }
@@ -50,7 +47,6 @@ export const PagerView = forwardRef<PagerViewRef, PagerViewProps>(
       },
     }));
 
-    // Update animation when currentPage changes
     useEffect(() => {
       const translateX = getTranslateX(currentPage);
       api.start({
@@ -68,7 +64,6 @@ export const PagerView = forwardRef<PagerViewRef, PagerViewProps>(
       },
     }));
 
-    // Call onPageSelected when currentPage changes (for initial page)
     useEffect(() => {
       if (
         onPageSelected &&
@@ -79,7 +74,6 @@ export const PagerView = forwardRef<PagerViewRef, PagerViewProps>(
       }
     }, [currentPage, initialPage, onPageSelected]);
 
-    // Use animated.div for web compatibility with react-spring
     const AnimatedDiv = animated.div;
 
     return (

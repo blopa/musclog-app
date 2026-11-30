@@ -89,11 +89,8 @@ export function ScannedFoodDetailsModal({
 
   const { data: productData, isLoading } = useFoodProductDetails(barcode);
 
-  // Once every other provider has been exhausted, fall back to manual editing.
   const enableEditing = useCallback(() => setLocalCanEdit(true), []);
 
-  // "Try another source" cross-provider lookup + its state cluster (refetched details, in-flight,
-  // exhausted-all-sources).
   const {
     refetchedProductDetails,
     isRefetchingSource,
@@ -165,7 +162,6 @@ export function ScannedFoodDetailsModal({
     ]
   );
 
-  // Edit-pop-up state + shared edit handlers (overrides feed the derived nutrition below).
   const {
     editedOverrides,
     editForm,
@@ -439,7 +435,6 @@ export function ScannedFoodDetailsModal({
     ]
   );
 
-  // Gathers the modal-specific initial values, then hands off to the shared edit-pop-up state.
   const handleOpenEditPopUp = useCallback(() => {
     const productCode = getProductBarcodeFromSearchProduct(
       (effectiveProductDetails as any)?.product
@@ -509,8 +504,6 @@ export function ScannedFoodDetailsModal({
         return;
       }
 
-      // New food: route through the canonical creator so the per-source override application,
-      // nutrition payload, and FoodService.createFrom* dispatch stay shared with the track-meal flow.
       const newFood = await FoodMealTrackingActionService.createFoodFromExternalProduct({
         productDetails: productData,
         refetchedProductDetails,

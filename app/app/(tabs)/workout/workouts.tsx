@@ -15,6 +15,7 @@ import { View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
+import { intentionNeedsCloudAi } from '@/components/coach/coachIntentions';
 import ConfettiOverlay from '@/components/ConfettiOverlay';
 import { FilterTabs } from '@/components/FilterTabs';
 import { AreaLockGate } from '@/components/lock/AreaLockGate';
@@ -39,6 +40,7 @@ import { WorkoutLibraryContent } from '@/components/workout/WorkoutLibraryConten
 import { WorkoutReminderExplainerSheet } from '@/components/workout/WorkoutReminderExplainerSheet';
 import { WorkoutTodayCard } from '@/components/workout/WorkoutTodayCard';
 import { WorkoutDetailsMenu } from '@/components/WorkoutDetailsMenu';
+import { GENERATE_MY_WORKOUTS } from '@/constants/chat';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { database, WorkoutLog, WorkoutTemplate } from '@/database';
@@ -59,14 +61,6 @@ import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 import { handleError } from '@/utils/handleError';
 import { parseWorkoutReminderParams } from '@/utils/workoutReminderExplainer';
 
-/**
- * The workout a preview is showing, and the plan it was opened from.
- *
- * The plan travels WITH the template id rather than being read back off a separate state slot:
- * starting a workout stamps `workout_logs.plan_id`, and a workout that belongs to several plans
- * cannot have that inferred after the fact. Previewing used to drop it, so every session started
- * from a preview was recorded as unaffiliated.
- */
 interface PreviewTarget {
   templateId: string;
   planId?: string;
@@ -85,11 +79,12 @@ export default function WorkoutsScreen() {
     reminderLead?: string;
     reminderPlan?: string;
   }>();
-  const { isAiConfigured } = useSettings();
+  const { aiProvider, isAiConfigured } = useSettings();
+  const canGenerateWithAi =
+    isAiConfigured && !intentionNeedsCloudAi(GENERATE_MY_WORKOUTS, aiProvider ?? '');
   const [previewTarget, setPreviewTarget] = useState<PreviewTarget | null>(null);
   const previewTemplateId = previewTarget?.templateId ?? null;
 
-  // Open template preview when navigating from ViewExerciseModal (e.g. "Workouts using this")
   useEffect(() => {
     const id = params.previewTemplateId?.trim();
     if (id) {
@@ -101,9 +96,6 @@ export default function WorkoutsScreen() {
     }
   }, [params.previewTemplateId]);
 
-  // A tapped workout reminder lands here with its context in the route: explain it once, then drop
-  // the params so coming back to the screen does not reopen the sheet. Adjusting state during
-  // render, as the cycle screen does, so the sheet is part of the first frame.
   const reminderContext = parseWorkoutReminderParams(params);
   const [handledReminder, setHandledReminder] = useState<string | undefined>(undefined);
   const [explainedReminder, setExplainedReminder] =
@@ -149,7 +141,6 @@ export default function WorkoutsScreen() {
   const [isBrowseTemplatesVisible, setIsBrowseTemplatesVisible] = useState(false);
   const [isGenerateWithAiModalVisible, setIsGenerateWithAiModalVisible] = useState(false);
   const [isExternalPlanVisible, setIsExternalPlanVisible] = useState(false);
-  // A tapped open link (`/open#workout=…`) goes straight to the plan review in the same modal.
   const showExternalPlan = useCallback(() => setIsExternalPlanVisible(true), []);
   const { incoming: incomingPlan, clearIncoming: clearIncomingPlan } = useIncomingOpenLink(
     'workout',
@@ -188,8 +179,6 @@ export default function WorkoutsScreen() {
   const { showSnackbar } = useSnackbar();
   const { shareText } = useNativeShareText();
 
-  // Starting while a session is still open is refused by the service. That is the user's state,
-  // not a failure: explain it and surface the resume banner instead of reporting it to Sentry.
   const handleActiveWorkoutExists = useCallback(() => {
     showSnackbar('error', t('workouts.interruptedSession.alreadyActive'));
     WorkoutService.getActiveWorkout().then(setInterruptedWorkoutLog);
@@ -216,7 +205,6 @@ export default function WorkoutsScreen() {
     }
   }, [selectedWorkoutId, showSnackbar, t]);
 
-  // Reactively fetch template details when previewTemplateId is set
   const {
     template: previewTemplate,
     templateSets: previewTemplateSets,
@@ -225,22 +213,17 @@ export default function WorkoutsScreen() {
     isLoading: isLoadingPreview,
   } = useWorkoutTemplateDetails(previewTemplateId);
 
-  // A voice command that named a workout opens its preview, behind the area lock if one is set.
   useWorkoutsVoiceActions({
     openPreview: (templateId, planId) => setPreviewTarget({ planId, templateId }),
     isPreviewOpen: isPreviewModalVisible,
   });
 
-  // Use reactive hook for workout templates with scope based on active filter
   const { templates, isLoading, error } = useWorkoutTemplates({
     scope: activeFilter === 'archived' ? 'archived' : 'active',
   });
   const { plans, memberships, isLoading: isLoadingPlans } = useWorkoutPlans();
   const isLoadingScreen = isLoading || isLoadingPlans;
 
-  // "Start Workout" means start: the session opens straight away, as in Hevy or Strong. It used
-  // to create the session and then show an overview with a second "Start Workout" button — two
-  // taps, and an "In progress" sheet that looked like a preview. Previewing is the card's own job.
   const handleStartWorkout = useCallback(
     async (templateId: string, planId?: string) => {
       try {
@@ -261,8 +244,6 @@ export default function WorkoutsScreen() {
     [handleActiveWorkoutExists, router, t, triggerConfetti]
   );
 
-  // `planId` is the section the workout was tapped in. It is carried on `menuPlanId` rather than
-  // written to `selectedPlanId`, which belongs to the plan menu and its delete confirmation.
   const [menuPlanId, setMenuPlanId] = useState<string | undefined>();
   const openWorkoutMenu = useCallback(
     (templateId: string, workoutName: string, planId?: string) => {
@@ -278,9 +259,7 @@ export default function WorkoutsScreen() {
     setOpenAccordions((current) => ({ ...current, [id]: !(current[id] ?? true) }));
   }, []);
 
-  // Helper function to open preview modal (now synchronous!)
   const handlePreviewWorkout = (templateId: string, planId?: string) => {
-    // Verify template exists in already loaded templates
     const templateMetadata = templates.find((t) => t.id === templateId);
     if (!templateMetadata) {
       showSnackbar('error', t('common.error'));
@@ -291,7 +270,6 @@ export default function WorkoutsScreen() {
     setPreviewTarget({ planId, templateId });
   };
 
-  // Helper function to start workout from preview
   const handleStartWorkoutFromPreview = async () => {
     if (!previewTarget) {
       return;
@@ -307,8 +285,6 @@ export default function WorkoutsScreen() {
     }
   };
 
-  // No `selectedPlanIds`/`onChange`: this screen persists the membership on confirm and reads the
-  // result back off the `memberships` subscription, so there is nothing for the hook to hand back.
   const planAssignment = usePlanAssignment({
     onConfirm: async (planIds) => {
       if (!selectedWorkoutId) {
@@ -322,7 +298,6 @@ export default function WorkoutsScreen() {
         await handleError(error, 'workouts.setTemplatePlans', {
           snackbarMessage: t('workouts.plans.saveError'),
         });
-        // Reported as a refusal so the picker stays open with the user's selection intact to retry.
         return false;
       }
     },
@@ -359,7 +334,6 @@ export default function WorkoutsScreen() {
                 />
                 <WeeklyReviewCard compact />
               </View>
-              {/* Filter Tabs */}
               <FilterTabs
                 tabs={FILTER_TABS}
                 activeTab={activeFilter}
@@ -367,7 +341,6 @@ export default function WorkoutsScreen() {
                 showContainer={false}
                 scrollViewContentContainerStyle={{ paddingHorizontal: 0 }}
               />
-              {/* Search Input */}
               <View className="mt-3">
                 <TextInput
                   label=""
@@ -379,7 +352,6 @@ export default function WorkoutsScreen() {
               </View>
             </View>
 
-            {/* Workouts List */}
             <View className="mx-4 mb-8 gap-4">
               <WorkoutLibraryContent
                 activeFilter={activeFilter}
@@ -415,7 +387,6 @@ export default function WorkoutsScreen() {
           </KeyboardAwareScrollView>
         </View>
 
-        {/* Workout Details Menu */}
         <WorkoutDetailsMenu
           visible={isMenuVisible}
           onClose={() => setIsMenuVisible(false)}
@@ -446,7 +417,6 @@ export default function WorkoutsScreen() {
             } catch (err) {
               console.error('Error duplicating workout:', err);
               showSnackbar('error', t('workouts.duplicateError'));
-              // Keep menu open on error so user can try again
             }
           }}
           onShare={async () => {
@@ -484,7 +454,7 @@ export default function WorkoutsScreen() {
         <CreateWorkoutOptionsModal
           visible={isCreateOptionsVisible}
           onClose={() => setIsCreateOptionsVisible(false)}
-          isAiEnabled={isAiConfigured}
+          isAiEnabled={canGenerateWithAi}
           onStartFreeTraining={async () => {
             try {
               const workoutLog = await WorkoutService.startFreeWorkout(
@@ -518,7 +488,6 @@ export default function WorkoutsScreen() {
           }}
           onBrowseTemplates={() => {
             setIsCreateOptionsVisible(false);
-            // Open the Browse Templates modal
             setIsBrowseTemplatesVisible(true);
           }}
         />
@@ -622,7 +591,6 @@ export default function WorkoutsScreen() {
           variant="destructive"
           isLoading={isDeletingWorkoutTemplate}
         />
-        {/* Discard Interrupted Session Confirmation */}
         <ConfirmationModal
           visible={isDiscardInterruptedConfirmVisible}
           onClose={() => setIsDiscardInterruptedConfirmVisible(false)}
@@ -749,7 +717,6 @@ export default function WorkoutsScreen() {
         visible at a time, so no dismissed modal is left holding the iOS presenter.
       */}
         {planAssignment.modals}
-        {/* Editing an existing plan, which the assignment flow (create-only) does not cover. */}
         {isPlanEditorVisible ? (
           <CreateEditPlanModal
             visible={true}
@@ -790,7 +757,6 @@ export default function WorkoutsScreen() {
           isLoading={isDeletingPlan}
         />
 
-        {/* Mounted only while open so each open starts from the defaults */}
         {isLogCardioVisible ? (
           <LogCardioModal
             visible={isLogCardioVisible}
@@ -798,7 +764,6 @@ export default function WorkoutsScreen() {
           />
         ) : null}
 
-        {/* Mounted only while open so each open starts from the default filters */}
         {isWorkoutHistoryVisible ? (
           <PastWorkoutsHistoryModal
             visible={true}
@@ -812,7 +777,6 @@ export default function WorkoutsScreen() {
           tab="fitness"
         />
 
-        {/* Workout Preview Modal */}
         <WorkoutSessionHistoryModal
           visible={isPreviewModalVisible && !!previewTemplate ? !isLoadingPreview : false}
           onClose={() => {

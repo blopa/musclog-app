@@ -34,7 +34,6 @@ export type SessionSetValues = {
   manual?: boolean;
 };
 
-/** Both workout views commit through this writer; UI components never calculate progression. */
 export class WorkoutSessionService {
   static async saveSet(
     logId: string,
@@ -132,8 +131,6 @@ export class WorkoutSessionService {
             record.updatedAt = Date.now();
           }),
         ];
-        // The same eligibility as the session start: stretching, mobility and cardio are done as
-        // prescribed, so a performed set never moves the next one.
         const retarget = progressesLoad(exercise.mechanicType)
           ? selectRetargets({ set, status, siblings, rule, autonomy })
           : null;

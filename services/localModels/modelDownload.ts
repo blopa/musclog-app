@@ -1,8 +1,3 @@
-/**
- * Fetching a model's files into `.partial/`: the download loop and its stop requests, the record a
- * paused download resumes from, and the room a download still needs. It publishes nothing: the
- * store (`modelStore.ts`) owns the state and hears about progress through callbacks.
- */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as FileSystem from 'expo-file-system/legacy';
 
@@ -30,11 +25,8 @@ type StopRequest = 'pause' | 'cancel';
 
 export type DownloadTask = {
   resumable: FileSystem.DownloadResumable | null;
-  /** What was asked of the running download; a cancel overrides a pause. */
   stop: StopRequest | null;
-  /** The download loop has reached a stop point and returned. */
   reachedStop: boolean;
-  /** The task ended on a pause or cancel, so the requester (not the task) finishes up and releases it. */
   handoff: boolean;
   completedPaths: Set<string>;
   completedBytes: number;
@@ -53,7 +45,6 @@ export function createDownloadTask(): DownloadTask {
   };
 }
 
-/** A function, so TypeScript does not narrow `stop` across the awaits that change it. */
 export function stopOf(task: DownloadTask): StopRequest | null {
   return task.stop;
 }
@@ -70,11 +61,6 @@ export class DownloadHttpError extends Error {
   }
 }
 
-/**
- * The one stop check of the download loop: throws once a pause or cancel was requested (and records
- * that the loop has stopped), so `downloadFiles` catches it once instead of at every await.
- * `cancelledOnly` ignores a pause.
- */
 function checkpoint(task: DownloadTask, cancelledOnly = false): void {
   const requested = cancelledOnly ? isCancelled(task) : stopOf(task) !== null;
   if (requested) {
@@ -91,12 +77,10 @@ export type SavedDownload = {
 };
 
 export type SavedDownloadRecord = {
-  /** The paused download of the current revision, or null. */
   read(): Promise<SavedDownload | null>;
   write(value: SavedDownload | null): Promise<void>;
 };
 
-/** The AsyncStorage record one store keeps its paused download in. */
 export function savedDownloadRecord(
   storageKey: string,
   manifest: LocalModelManifest
@@ -130,25 +114,21 @@ export function savedDownloadRecord(
           await AsyncStorage.removeItem(storageKey);
         }
       } catch (error) {
-        // Losing resume data only costs a restart of the file, but it should not go unnoticed.
         reportModelFailure(error, 'savedDownload');
       }
     },
   };
 }
 
-/** The size of a regular file, or null when it is missing, a directory or unreadable. */
 async function fileSizeOf(uri: string): Promise<number | null> {
   try {
     const info = await FileSystem.getInfoAsync(uri);
     return info.exists && !info.isDirectory && typeof info.size === 'number' ? info.size : null;
   } catch {
-    // Unreadable counts as nothing.
     return null;
   }
 }
 
-/** Bytes already on disk for a selection in `.partial/`. */
 export async function partialBytes(
   root: string,
   manifest: LocalModelManifest,
@@ -165,10 +145,8 @@ export async function partialBytes(
   return sum;
 }
 
-/** The room a download still needs, after what a retry can reuse or discard is accounted for. */
 export async function checkDownloadSpace(options: {
   freeBytes: number | null;
-  /** Null where no model can be installed. */
   root: string | null;
   manifest: LocalModelManifest;
   selection: LocalModelSelection;
@@ -186,7 +164,6 @@ export async function checkDownloadSpace(options: {
   let reusable = 0;
   let reclaimable = 0;
 
-  // An unreadable file (fileSizeOf null) cannot be counted as reusable or reclaimable.
   for (const file of wanted) {
     const size = await fileSizeOf(`${partialDir}/${file.path}`);
     if (size === null) {
@@ -227,12 +204,10 @@ type DownloadFilesOptions = {
   selection: LocalModelSelection;
   task: DownloadTask;
   saved: SavedDownloadRecord;
-  /** Whether `task` is still the download in flight; progress of a replaced one is dropped. */
   isCurrent: () => boolean;
   onProgress: (receivedBytes: number, totalBytes: number) => void;
 };
 
-/** Runs the download; a pause or cancel resolves 'stopped' instead of throwing. */
 export async function downloadFiles(options: DownloadFilesOptions): Promise<'done' | 'stopped'> {
   try {
     await downloadUntilStopped(options);
@@ -304,7 +279,6 @@ async function downloadUntilStopped({
         ? saved.resumeData
         : undefined;
     if (!resumeData && existing.exists) {
-      // A partial file nothing can resume: fetch it again from the start.
       await removeQuietly(destination);
     }
 

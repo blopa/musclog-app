@@ -11,8 +11,6 @@ describe('restoreReloadTarget', () => {
   });
 
   it('reloads every other surface in place', () => {
-    // The website progress page imports a dump only to draw its own charts; navigating a
-    // visitor to /app would take them out of the website.
     expect(restoreReloadTarget('/progress')).toBeNull();
     expect(restoreReloadTarget('/app')).toBeNull();
     expect(restoreReloadTarget('/app/settings')).toBeNull();

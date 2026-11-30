@@ -16,7 +16,6 @@ import {
 import { type ComebackState, tracksNutrition } from '@/utils/comeback/comebackState';
 import { handleError } from '@/utils/handleError';
 
-/** Whether the week-2 offer of a small deficit is due: asked for, reached, and not answered yet. */
 export function isDeficitOfferDue(state: ComebackState, week: number | null): boolean {
   return (
     state.status === 'active' &&
@@ -28,11 +27,6 @@ export function isDeficitOfferDue(state: ComebackState, week: number | null): bo
   );
 }
 
-/**
- * Weeks 1 and 2 eat at maintenance; from week 2 a small deficit is OFFERED, with the numbers it
- * would mean, and never applied without a tap. Shared by the comeback screen and the Weekly Review's
- * nutrition section, so the offer reads the same wherever it is met.
- */
 export function ComebackDeficitOffer({ state }: { state: ComebackState }) {
   const { t } = useTranslation();
   const { showSnackbar } = useSnackbar();

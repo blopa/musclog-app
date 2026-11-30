@@ -17,7 +17,6 @@ import { type MealEstimateProgressLine } from '@/utils/mealEstimateProgress';
 
 import { FullScreenModal } from './FullScreenModal';
 
-/** Heading above the frame plus the hint below it, one entry per capture mode. */
 const CAMERA_MODE_COPY: Record<
   CameraMode,
   { titleKey: string; subtitleKey: string; hintKey: string }
@@ -45,34 +44,17 @@ type SmartCameraShellProps = {
   permissionGranted: boolean | null;
   onRequestPermission: () => void;
   children?: ReactNode;
-  /** The live camera view (or dark placeholder) rendered in the background. */
   cameraSlot: ReactNode;
-  /** Shows the processing overlay when true. */
   isLoading: boolean;
-  /** When given, the processing overlay offers a Cancel button that calls it. */
   onCancelLoading?: () => void;
-  /** The current step of an AI meal estimate, shown under the spinner while processing. */
   processingStatus?: MealEstimateProgressLine | null;
   cameraMode: CameraMode;
   flashEnabled: boolean;
   onFlashToggle: () => void;
-  /** Awaited by the shell, which locks every control except close while either runs. */
   onGalleryPress: () => void | Promise<void>;
-  /**
-   * Awaited by the shell, which locks every control except close while either runs. Omit to hide
-   * the shutter button entirely — barcode scanning reads the live preview, so it has nothing to
-   * capture manually and leaves the slot empty.
-   */
   onShutterPress?: () => void | Promise<void>;
-  /** Slot for the bottom-right control button (text search, AI context, or empty). */
   bottomRightControl?: ReactNode;
-  /**
-   * A card shown above the bottom controls — currently the "that is an optical transfer, not a
-   * barcode" offer. In flow rather than absolutely positioned on purpose: floated over the feed it
-   * would land on the shutter, and this is a slot for things the user is meant to act on.
-   */
   noticeSlot?: ReactNode;
-  /** When true, renders the three-tab mode picker. */
   showModePicker?: boolean;
   isAiEnabled?: boolean;
   isAIVisionEnabled?: boolean;
@@ -105,10 +87,6 @@ function SmartCameraShellBody({
   const isSmallScreen = screenHeight < SMALL_SCREEN_HEIGHT;
   const modeCopy = CAMERA_MODE_COPY[cameraMode];
 
-  // One owner-provided async action (shutter capture or gallery pick) runs at a time: without
-  // this latch, taps landing while the (slow) native capture is still in flight each fire a
-  // full capture+crop flow, so the crop tool ends up presented N times in a row. The ref
-  // catches taps that land before the disabling re-render commits.
   const [isActionRunning, setIsActionRunning] = useState(false);
   const actionRunningRef = useRef(false);
 
@@ -164,17 +142,13 @@ function SmartCameraShellBody({
     <View className="flex-1" style={{ backgroundColor: theme.colors.background.scrim90 }}>
       <SystemBars style="light" />
       <SafeAreaView className="flex-1" edges={['top']}>
-        {/* Camera Background */}
         <View className="absolute inset-0">
           {cameraSlot}
-          {/* Gradient Overlay */}
           <LinearGradient
             colors={theme.colors.gradients.cameraOverlay}
             locations={[0, 0.5, 1]}
             style={StyleSheet.absoluteFill}
           />
-          {/* Opaque capture state. The spinner is rendered in the camera frame below so it
-                stays centered in the capture area on every screen size. */}
           {isActionRunning ? (
             <View
               pointerEvents="none"
@@ -193,7 +167,6 @@ function SmartCameraShellBody({
           controlsLocked={controlsLocked}
         />
 
-        {/* Loading Overlay */}
         {isLoading ? (
           <View
             className="absolute inset-0 z-30"
@@ -213,9 +186,7 @@ function SmartCameraShellBody({
           </View>
         ) : null}
 
-        {/* Main Content - Camera Frame */}
         <View className="relative z-10 flex-1 items-center justify-center px-6">
-          {/* Heading. zIndex lifts it over the frame's scrim, which spills across the screen. */}
           <View
             className="items-center"
             style={{ marginBottom: isSmallScreen ? 16 : 24, zIndex: 1 }}
@@ -239,12 +210,10 @@ function SmartCameraShellBody({
             isCapturing={isActionRunning}
           />
 
-          {/* Hint. Same zIndex reason as the heading above. */}
           <View
             className="flex-row items-center justify-center gap-2"
             style={{ marginTop: isSmallScreen ? 12 : 20, zIndex: 1 }}
           >
-            {/* Sparkles marks the AI modes only; a barcode is read on the device. */}
             {cameraMode === 'barcode-scan' ? (
               <ScanLine size={theme.iconSize.md} color={theme.colors.overlay.alwaysWhite70} />
             ) : (
@@ -259,18 +228,12 @@ function SmartCameraShellBody({
           </View>
         </View>
 
-        {/* Bottom Controls */}
         <View
           className="relative z-20 px-4 pt-4"
           style={{ paddingBottom: isSmallScreen ? 16 : 40 }}
         >
           {noticeSlot ? <View className="mb-4">{noticeSlot}</View> : null}
 
-          {/*
-              Mode Selector. `onModeChange` is part of the condition, not defaulted to a no-op:
-              a picker whose tabs do nothing is worse than no picker, and requiring the handler
-              here is what lets `SmartCameraModePicker` take a non-optional one.
-            */}
           {showModePicker && isAiEnabled && onModeChange ? (
             <SmartCameraModePicker
               cameraMode={cameraMode}
@@ -304,12 +267,6 @@ export function SmartCameraShell(props: SmartCameraShellProps) {
       scrollable={false}
       showHeader={false}
     >
-      {/*
-        The viewfinder follows the user's theme like any other screen. Its text and icons
-        use the `alwaysWhite` tokens, which stay legible over the preview in every palette.
-        Nested detail modals mount only once the camera itself is, which is what the
-        permission check preserves.
-      */}
       <SmartCameraShellBody {...props} />
       {props.permissionGranted ? props.children : null}
     </FullScreenModal>

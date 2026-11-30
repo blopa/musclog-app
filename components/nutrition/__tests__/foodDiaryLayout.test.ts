@@ -54,7 +54,6 @@ describe('usableTimeOfDayMs', () => {
   });
 
   it('reads midnight in the recorded timezone, not the UTC one', () => {
-    // 22:00Z is exactly midnight at +02:00.
     expect(
       usableTimeOfDayMs({ date: Date.parse('2026-03-01T22:00:00Z'), timezone: '+02:00' })
     ).toBeNull();
@@ -171,7 +170,6 @@ describe('buildTimeSections', () => {
 
   it("buckets by each entry's recorded timezone, so travel does not move a meal", () => {
     const ungrouped = emptyByType<ResolvedLogEntry>();
-    // 23:30 at -05:00 is 04:30Z next day, still hour 23 on the wall clock it was eaten at.
     ungrouped.dinner.push(entry('tz', '2026-03-02T04:30:00Z', 600, '-05:00'));
     expect(buildTimeSections(ungrouped, emptyByType())[0].key).toBe('hour-23');
   });

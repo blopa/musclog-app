@@ -18,8 +18,6 @@ import { handleError } from '@/utils/handleError';
 
 import { FullScreenModal } from './FullScreenModal';
 
-// Muscle groups will be translated using useTranslation hook
-// Using string arrays for translation keys, but values should match MuscleGroup where possible
 const PRIMARY_MUSCLES_KEYS: (MuscleGroup | 'legs' | 'arms' | 'core')[] = [
   'chest',
   'shoulders',
@@ -66,7 +64,6 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
     label: t(`exercises.createExercise.muscleGroups.secondary.${value}`),
   }));
 
-  // Reset form when modal closes
   useEffect(() => {
     if (!visible) {
       const reset = () => {
@@ -125,7 +122,6 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
         return;
       }
 
-      // Copy the image from the crop tool's temporary cache to permanent storage
       const permanentUri = await saveExerciseImage(croppedPath, imageUri);
       setImageUri(permanentUri);
     } catch (err) {
@@ -187,11 +183,8 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
       >
         <View
           className="px-4 pt-2"
-          // The pinned Create button sits over the bottom of this scroller, so the last field
-          // needs the clearance FullScreenModal gives its own scrolling body.
           style={{ gap: theme.spacing.gap.xl, paddingBottom: theme.spacing.padding['4xl'] }}
         >
-          {/* Exercise Name */}
           <View>
             <TextInput
               label={t('exercises.createExercise.exerciseName')}
@@ -201,13 +194,11 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
             />
           </View>
 
-          {/* Muscle Target Section */}
           <View style={{ gap: theme.spacing.gap.base }}>
             <Text className="text-lg font-semibold text-text-primary">
               {t('exercises.createExercise.muscleTarget')}
             </Text>
 
-            {/* Primary Muscle Group */}
             <View>
               <Pressable onPress={() => setIsPickerVisible(true)}>
                 <View className="flex-col gap-2">
@@ -234,7 +225,6 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
               </Pressable>
             </View>
 
-            {/* Secondary Muscles */}
             <View style={{ gap: theme.spacing.gap.sm }}>
               <Text className="ml-1 text-sm font-medium text-text-secondary">
                 {t('exercises.createExercise.secondaryMuscles')}
@@ -274,7 +264,6 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
             </View>
           </View>
 
-          {/* Settings Section */}
           <ToggleInput
             items={[
               {
@@ -287,7 +276,6 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
             ]}
           />
 
-          {/* Add Visuals Section */}
           <View style={{ gap: theme.spacing.gap.md }}>
             <Text className="text-lg font-semibold text-text-primary">
               {t('exercises.createExercise.addVisuals')}
@@ -367,7 +355,6 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
         </View>
       </KeyboardAwareScrollView>
 
-      {/* Primary Muscle Picker */}
       <BottomPopUpMenu
         visible={isPickerVisible}
         onClose={() => setIsPickerVisible(false)}

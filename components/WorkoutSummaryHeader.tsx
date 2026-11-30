@@ -20,7 +20,6 @@ export function WorkoutSummaryHeader() {
         {t('workoutSummary.youCrushedIt')}
       </Text>
 
-      {/* Subtitle */}
       <Text className="mb-10 text-center text-sm font-medium text-text-secondary">
         {t('workoutSummary.workoutSaved')}
       </Text>

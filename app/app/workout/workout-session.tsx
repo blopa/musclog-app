@@ -115,7 +115,6 @@ export default function WorkoutSessionScreen() {
     defaultRest: defaultRestSeconds,
     refresh,
   });
-  // A failed save is reported where the user is looking, whichever view or panel is up.
   const saveError = controller.error;
   useEffect(() => {
     if (saveError != null) {
@@ -125,7 +124,6 @@ export default function WorkoutSessionScreen() {
   const time = useSessionTotalTime({ startTime: workoutLog?.startedAt });
   const duration = formatDuration(time.hours, time.minutes, time.seconds);
 
-  // The exercise an action (notes, swap, why, plates) is about: the one whose button was tapped.
   const actionSet =
     sets.find(
       (set) => set.logExerciseId === actionLogExerciseId && set.completionStatus === 'planned'
@@ -159,7 +157,6 @@ export default function WorkoutSessionScreen() {
     bleGenerateChartPayload,
   });
 
-  // The clock is re-posted only every N seconds (a setting), since each re-post is a native call.
   const [updateSeconds, setUpdateSeconds] = useState<ActiveWorkoutUpdateSeconds>(
     DEFAULT_NOTIFICATION_PREFERENCES.activeWorkoutUpdateSeconds
   );
@@ -185,9 +182,6 @@ export default function WorkoutSessionScreen() {
     }
   }, [workoutLog, notificationDuration, session.currentSetData?.exercise.name, t]);
 
-  // "Forgot to finish?" nudge: re-armed after every saved set. Deliberately NOT cancelled when this
-  // screen unmounts — leaving the screen while the workout is open is exactly the case it is for;
-  // finishing or discarding clears it (clearActiveWorkoutLogId).
   const resolvedSetCount = sets.filter(isResolvedWorkoutSet).length;
   const unfinishedName = workoutLog?.workoutName || t('freeTraining.title');
   const unfinishedLogId = workoutLog?.id;
@@ -209,7 +203,6 @@ export default function WorkoutSessionScreen() {
   }, [workoutLog?.id, workoutLog?.completedAt, workoutLog?.startedAt]);
   useEffect(() => {
     if (workoutLog?.completedAt) {
-      // Today's reminder for this workout is moot now, and the weekly-goal nudge may be too.
       void NotificationService.cancelUnfinishedWorkoutReminder();
       void refreshAllNotifications().catch(() => undefined);
       router.replace(
@@ -219,18 +212,13 @@ export default function WorkoutSessionScreen() {
   }, [workoutLog?.completedAt, workoutLog?.id, params.showFeedback, router]);
 
   const close = () => setPanel(null);
-  // Navigation to the summary is the `completedAt` effect's job alone: it fires when the refreshed
-  // log comes back completed. Replacing here as well navigated twice, once without the feedback flag.
   const finish = async () => {
-    // Sensor trouble must not keep the workout from ending: the recording is best effort.
     try {
       await ble.finishSetRecording();
     } catch (error) {
       void handleError(error, 'workout-session.finishSensor', { showSnackbar: false });
     }
 
-    // A failure leaves the session open for a retry and surfaces through `controller.error`. The
-    // end-of-workout modal would hide that snackbar, so it closes either way.
     await controller.finish();
     setPanel(null);
   };
@@ -278,8 +266,6 @@ export default function WorkoutSessionScreen() {
     }
   };
 
-  // The training view's controller: the session's own, with the sensor recording and the
-  // selection reset around each set. Reopening a performed set is not a new recording.
   const viewController = {
     ...controller,
     busy: controller.busy || actionSaving,
@@ -337,13 +323,10 @@ export default function WorkoutSessionScreen() {
           currentExerciseId={target?.exercise.id}
           onReplace={async (exercise, outcome) => {
             const swappedLogExerciseId = target?.set.logExerciseId;
-            // A failed swap keeps everything: the sheet stays open and the typed numbers still
-            // belong to the exercise that is still there. The error was already shown.
             if (!(await actions.replaceExercise(exercise, outcome))) {
               return;
             }
 
-            // Typed numbers belong to the old movement; the replacement has its own suggestion.
             if (swappedLogExerciseId) {
               controller.clearValueDrafts(swappedLogExerciseId);
             }

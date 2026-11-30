@@ -10,17 +10,10 @@ import { displayToCm, displayToKg } from '@/utils/unitConversion';
 
 import { isInRange, isWholeInRange, parseToolNumber } from './toolNumbers';
 
-/** The five activity levels the app's TDEE uses (ACTIVITY_MULTIPLIERS). */
 export const CALORIE_ACTIVITY_LEVELS = [1, 2, 3, 4, 5] as const;
 
-/**
- * Musclog product choice, not a measured error: the TDEE estimate is shown as a range of this share
- * either side of the target, because population estimates are uncertain.
- */
 export const TDEE_RANGE_SHARE = 0.1;
-/** Musclog product guideline: a pace above this share of body weight per week is flagged. */
 export const PACE_WARNING_SHARE_PER_WEEK = 0.01;
-/** Musclog product guideline: a deficit above this share of TDEE is flagged. */
 export const DEFICIT_WARNING_SHARE_OF_TDEE = 0.25;
 
 const MIN_AGE = 15;
@@ -39,9 +32,7 @@ export interface CalorieDeficitInput {
   weightText: string;
   activityLevel: number;
   goalWeightText: string;
-  /** ISO calendar date `YYYY-MM-DD`, or empty when not chosen yet. */
   goalDate: string;
-  /** ISO calendar date `YYYY-MM-DD` for today, passed in so the model is testable. */
   today: string;
 }
 
@@ -55,29 +46,19 @@ export interface CalorieDeficitPlan {
   direction: 'loss' | 'gain' | 'none';
   currentWeightKg: number;
   goalWeightKg: number;
-  /** Goal minus current, in kg. Negative for a loss. */
   weightChangeKg: number;
   days: number;
   bmr: number;
   tdee: number;
-  /** The app's minimum calorie floor for this sex and BMR. */
   minCalories: number;
-  /** Energy per kg of weight change, from the app's own goal-change rule. */
   kcalPerKg: number;
-  /** The daily deficit (loss) or surplus (gain) the goal date asks for, as a positive number. */
   requiredDailyChange: number;
-  /** The daily calorie target after the floor is applied. */
   target: number;
-  /** True when the floor moved the target up. */
   clamped: boolean;
-  /** Days from today to the earliest date the floor allows, when clamped. */
   laterDays: number | null;
   laterDate: string | null;
-  /** Weekly change for the goal date, in kg, signed like the weight change. */
   weeklyChangeKg: number;
-  /** The required deficit as a share of TDEE. Zero when not a loss. */
   deficitShareOfTdee: number;
-  /** The target with TDEE 10% lower and 10% higher, the honest range of the estimate. */
   rangeLow: number;
   rangeHigh: number;
   warnings: CalorieDeficitWarning[];
@@ -88,7 +69,6 @@ export type CalorieDeficitValidation =
 
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-/** Parses `YYYY-MM-DD` into a UTC midnight timestamp, or null for anything that is not a real day. */
 export function parseIsoDay(value: string): number | null {
   const match = ISO_DAY.exec(value.trim());
   if (!match) {
@@ -119,7 +99,6 @@ function directionOf(weightChangeKg: number): CalorieDeficitPlan['direction'] {
   return weightChangeKg < 0 ? 'loss' : 'gain';
 }
 
-/** Adds whole calendar days to an ISO day. Calendar arithmetic, so no DST drift. */
 export function addIsoDays(isoDay: string, days: number): string {
   const ms = parseIsoDay(isoDay);
   if (ms === null) {
@@ -129,10 +108,6 @@ export function addIsoDays(isoDay: string, days: number): string {
   return new Date(ms + days * MS_PER_DAY).toISOString().slice(0, 10);
 }
 
-/**
- * The calorie target for a goal weight and date, from the app's own TDEE, floor and kcal-per-kg
- * functions. `problem: null` means a field is still empty.
- */
 export function calorieDeficitPlan(input: CalorieDeficitInput): CalorieDeficitValidation {
   if (
     input.ageText.trim() === '' ||

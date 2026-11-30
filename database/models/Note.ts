@@ -12,8 +12,6 @@ export default class Note extends Model {
 
   @writer
   async updateNote(data: { title?: null | string; body?: string }): Promise<void> {
-    // The deleted check lives inside the writer so it shares the write transaction with the
-    // update it guards — reading it outside would leave a TOCTOU window (see AGENTS.md).
     if (this.deletedAt != null) {
       throw new Error('Cannot update a deleted note');
     }

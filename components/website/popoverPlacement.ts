@@ -7,12 +7,6 @@ interface PopoverTopOptions {
   viewportHeight: number;
 }
 
-/**
- * Vertical placement for a popover anchored under a trigger, flipped above it
- * when the space below cannot hold it. Height is measured after the first
- * render, so `popoverHeight` is 0 on that pass and the popover simply opens
- * downward until the measurement lands.
- */
 export function computePopoverTop({
   triggerRect,
   popoverHeight,

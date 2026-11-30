@@ -7,7 +7,6 @@ import { act, renderHook } from '@testing-library/react';
 import { parseMicronutrientFormStringsToPartial } from '@/components/MicronutrientsExpandableSection';
 import { type EditFormState, useFoodEditForm } from '@/hooks/useFoodEditForm';
 
-// The real parser lives in a `.tsx` component module; only its call contract matters here.
 jest.mock('@/components/MicronutrientsExpandableSection', () => ({
   parseMicronutrientFormStringsToPartial: jest.fn(() => ({ sodium: 120 })),
 }));
@@ -81,7 +80,6 @@ describe('useFoodEditForm', () => {
     act(() => result.current.saveEditPopUp());
 
     expect(result.current.editedOverrides?.calories).toBeCloseTo(250, 6);
-    // The other macros are never converted.
     expect(result.current.editedOverrides?.protein).toBe(12);
   });
 
@@ -96,8 +94,6 @@ describe('useFoodEditForm', () => {
     expect(result.current.editedOverrides?.name).toBe('Greek yogurt');
   });
 
-  // Blank numerics are *not* symmetric with blank text: the localized parser yields 0 (a finite
-  // number), so an emptied macro field saves as an explicit zero rather than "leave as-is".
   it('saves an emptied numeric field as an explicit zero', () => {
     const { result } = render();
 

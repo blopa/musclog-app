@@ -1,7 +1,3 @@
-/**
- * Entry point: turns an export's text into sessions. Never throws; any
- * unexpected failure is reported as an unknown format.
- */
 import { parseCsvTable } from './csv';
 import { buildImportKey } from './importKey';
 import { parseImportDate } from './parseDate';
@@ -21,9 +17,7 @@ import type {
 } from './types';
 
 export interface WorkoutImportOptions {
-  /** The unit for a bare `Weight` column that carries no unit information. */
   assumedWeightUnit: ImportWeightUnit;
-  /** Reference time for the future-date check. */
   now: Date;
 }
 
@@ -323,7 +317,6 @@ function toImportedSession(
   };
 }
 
-/** Distinct, non-empty notes joined with line breaks, or null. */
 function joinNotes(notes: Iterable<string | null>): string | null {
   const distinct = new Set<string>();
   for (const note of notes) {

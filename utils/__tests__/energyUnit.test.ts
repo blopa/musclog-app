@@ -30,7 +30,6 @@ describe('energy unit', () => {
   });
 
   it('does not drift a stored value that was only displayed and saved again', () => {
-    // 1913 kcal shows as 8,004 kJ; typing nothing must keep 1913, not 8004 / 4.184 = 1913.0 ± 1.
     for (let kcal = 800; kcal <= 6000; kcal += 1) {
       const shown = Math.round(energyToDisplay(kcal, 'kj'));
       expect(energyKcalAfterEdit(kcal, shown, 'kj')).toBe(kcal);

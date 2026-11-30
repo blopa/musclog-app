@@ -29,11 +29,6 @@ type ExerciseRestrictionSectionProps = {
 type Choice = RestrictionKind | 'allow';
 const CHOICES: readonly Choice[] = ['allow', 'dislike', 'injury', 'never'];
 
-/**
- * Whether the app may suggest this exercise: normally, reluctantly (dislike), not for now (injury,
- * which can heal) or never. Every choice is applied the moment it is tapped — there is no Save,
- * so what the control shows is always what the swap list and the AI plan will do.
- */
 export function ExerciseRestrictionSection({ exerciseId }: ExerciseRestrictionSectionProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -44,7 +39,6 @@ export function ExerciseRestrictionSection({ exerciseId }: ExerciseRestrictionSe
   const row = rows.find((candidate) => candidate.exerciseId === exerciseId);
   const choice: Choice = row?.kind ?? 'allow';
   const explainKey = RESTRICTION_CHOICE_KEYS[choice].explain;
-  // An existing injury shows the option closest to its stored end date.
   const expiry: InjuryExpiryOption =
     row?.kind === 'injury' ? injuryExpiryOptionFor(row.expiresAt) : pendingExpiry;
 

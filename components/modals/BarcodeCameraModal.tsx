@@ -41,7 +41,6 @@ export function BarcodeCameraModal({
   permissionGranted,
   onRequestPermission,
 }: BarcodeCameraModalProps) {
-  // Camera chrome is a fixed dark surface, independent of the app preference.
   const cameraRef = useRef<CameraViewRef>(null);
   const [flashEnabled, setFlashEnabled] = useState(false);
   const [isBarcodeTextSearchModalVisible, setIsBarcodeTextSearchModalVisible] = useState(false);
@@ -76,8 +75,6 @@ export function BarcodeCameraModal({
     onFinished: handleClose,
   });
 
-  // Every conditionally-rendered child modal in the JSX below MUST have its visibility
-  // flag listed here — the camera is active only while none of them covers it.
   const isAnyChildModalVisible = [
     isBarcodeTextSearchModalVisible,
     barcode.isFoodNotFoundModalVisible,
@@ -93,8 +90,6 @@ export function BarcodeCameraModal({
     setFlashEnabled((prev) => !prev);
   }, []);
 
-  // Gallery picks only: this modal scans the live preview, so the shell renders no shutter (it
-  // gets no `onShutterPress`) and `takePicture` would have nothing to fire it.
   const { pickFromGallery } = useCameraCaptureFlow({
     cameraRef,
     quality: BARCODE_PHOTO_QUALITY,
@@ -161,10 +156,8 @@ export function BarcodeCameraModal({
         noticeSlot={opticalOffer.notice}
         showModePicker={false}
       >
-        {/* Optical transfer offer — the receive screen must live inside this modal's tree. */}
         {opticalOffer.receiver}
 
-        {/* Barcode Text Search Sheet */}
         {isBarcodeTextSearchModalVisible ? (
           <BarcodeTextSearchSheet
             visible={isBarcodeTextSearchModalVisible}
@@ -175,7 +168,6 @@ export function BarcodeCameraModal({
           />
         ) : null}
 
-        {/* Food Details Modal */}
         {isFoodDetailsModalVisible ? (
           <FoodMealTrackingDetailsModal
             visible={isFoodDetailsModalVisible}
@@ -190,7 +182,6 @@ export function BarcodeCameraModal({
           />
         ) : null}
 
-        {/* Food Not Found Modal */}
         {barcode.isFoodNotFoundModalVisible ? (
           <FoodNotFoundModal
             visible={barcode.isFoodNotFoundModalVisible}

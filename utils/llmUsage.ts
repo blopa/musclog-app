@@ -1,11 +1,3 @@
-/**
- * Token usage read from the three providers' responses.
- *
- * Pure: no React Native or Expo imports. `inputTokens` is the TOTAL prompt
- * tokens (cache hits included); `cachedInputTokens` is the part served from
- * the provider's cache.
- */
-
 export type LlmUsage = {
   inputTokens: number;
   cachedInputTokens: number;
@@ -120,7 +112,6 @@ export function mergeLlmUsage(a: LlmUsage | null, b: LlmUsage | null): LlmUsage 
   return b ?? a;
 }
 
-/** Records one call's usage in the bounded in-memory log (last 50 kept). */
 export function recordLlmUsage(entry: {
   operation: string;
   provider: string;
@@ -145,7 +136,6 @@ export function recordLlmUsage(entry: {
   }
 }
 
-/** Copy of the recorded entries, oldest first. */
 export function getRecentLlmUsage(): readonly LlmUsageEntry[] {
   return entries.map((entry) => ({ ...entry, usage: { ...entry.usage } }));
 }
@@ -177,14 +167,8 @@ export function summarizeLlmUsage(list: readonly LlmUsageEntry[]): LlmUsageSumma
   };
 }
 
-/** Rough characters per token for mixed English text; only for a human-readable size estimate. */
 const CHARS_PER_TOKEN_ESTIMATE = 4;
 
-/**
- * One line saying how big each block of a prompt is, biggest first, with a rough token estimate
- * (characters / 4: other languages cost more). Used by the dev log so the heaviest block of the
- * coach's system prompt is visible instead of guessed.
- */
 export function describePromptBlocks(blocks: readonly { name: string; text: string }[]): string {
   const sized = blocks
     .filter((block) => block.text.length > 0)

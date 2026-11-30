@@ -7,9 +7,6 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { useMacroStreak } from '@/hooks/useMacroStreak';
 import { getMacroStreak } from '@/utils/macroStreak';
 
-// The once-per-local-day recompute and the never-shrinking best streak live in
-// `utils/macroStreak` (covered by `utils/__tests__/macroStreak.test.ts`). These tests pin the
-// hook layer: when it reads, when it re-reads, and what it reports while a read is in flight.
 jest.mock('@/utils/macroStreak', () => ({
   getMacroStreak: jest.fn(),
 }));
@@ -44,8 +41,6 @@ describe('useMacroStreak', () => {
     expect((mockGetMacroStreak.mock.calls[0][0] as Date).getTime()).toBe(DAY_1.getTime());
   });
 
-  // The effect keys off the timestamp, not the Date identity, so the diary re-rendering with a
-  // fresh `new Date(sameDay)` must not fire another read.
   it('does not re-read when re-rendered with an equal but distinct Date', async () => {
     const { rerender, result } = renderHook(
       ({ date }: { date: Date }) => useMacroStreak({ date }),
@@ -99,7 +94,6 @@ describe('useMacroStreak', () => {
     );
 
     expect(mockGetMacroStreak).not.toHaveBeenCalled();
-    // Nothing is pending, so the card must not render a spinner forever.
     expect(result.current.isLoading).toBe(false);
 
     await act(async () => {

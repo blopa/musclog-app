@@ -159,9 +159,6 @@ function fixture() {
     id: 'meal-1',
     imageUrl: 'file:///meal.jpg',
     name: 'Rice bowl',
-    // `null`, not `undefined`: that is what WatermelonDB hands back for an unset optional column,
-    // whatever the model's `?: number` typing says. A fixture using `undefined` here is what let
-    // v2.11.0 ship a summary full of explicit nulls that the receiver's validator rejected.
     preparedWeightGrams: null,
     recipeServingsCount: 2,
     resolvedNutritionBasis: 'per_recipe' as const,
@@ -249,9 +246,6 @@ describe('buildMealShareEnvelope', () => {
     expect(createThumbnail).toHaveBeenCalledWith('file:///meal.jpg', 400);
   });
 
-  // Only the meal's OWN photo can be embedded or go missing. An ingredient's photo is never
-  // carried as an asset, so it must not colour what the send screen tells the user about the
-  // transfer it is about to make.
   it('reports no photo when only an ingredient has one', async () => {
     const { meal, mealFoods } = fixture();
     const withPhoto = food(
@@ -275,10 +269,6 @@ describe('buildMealShareEnvelope', () => {
     expect(createThumbnail).not.toHaveBeenCalled();
   });
 
-  // The contract that was missing: every previous test read the builder's output directly, so
-  // nothing checked that a receiver could actually parse it. v2.11.0 shipped a builder whose
-  // output `parseShareEnvelope` rejected outright, and the receive screen reported that as "sent
-  // by a newer version of Musclog" on two phones running the identical build.
   it.each([
     ['a fully populated meal', {}],
     [
@@ -298,17 +288,12 @@ describe('buildMealShareEnvelope', () => {
 
     const payload = await buildMealSharePayload(meal.id, { includeImage: true });
 
-    // Through JSON, exactly as the optical container carries it — an `undefined` disappears on the
-    // way but an explicit `null` does not, which is the whole distinction being pinned here.
     expect(payload.json).not.toContain('null');
     const parsed = parseShareEnvelope(payload.json);
     expect(parsed.summary.name).toBe('Rice bowl');
     expect(parsed.rootId).toBe('meal-1');
   });
 
-  // An ingredient's photo is never embedded — twenty ingredients would blow the asset budget on
-  // pictures nobody asked for. A remote URL is free and works on the other phone; a sender-local
-  // path names a file that does not exist there, so carrying it would only produce a broken image.
   it.each([
     ['a sender-local path', 'file:///ingredient.jpg', false, false],
     ['a remote URL, photos off', 'https://images.example.org/rice.jpg', false, false],

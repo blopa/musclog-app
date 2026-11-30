@@ -89,7 +89,6 @@ export function RetrospectiveNutritionModal({
         bottomOffset={16}
       >
         <View className="flex-1 px-4 py-6">
-          {/* Date Display */}
           <View
             className="mb-6 rounded-card p-4"
             style={{ backgroundColor: theme.colors.background.card }}
@@ -100,12 +99,10 @@ export function RetrospectiveNutritionModal({
             <Text className="mt-1 text-lg font-semibold text-text-primary">{dateString}</Text>
           </View>
 
-          {/* Instructions */}
           <Text className="mb-4 text-sm text-text-secondary">
             {t('nutrition.retrospectiveInstructions')}
           </Text>
 
-          {/* Description Input */}
           <TextInput
             value={description}
             onChangeText={setDescription}
@@ -123,7 +120,6 @@ export function RetrospectiveNutritionModal({
             editable={!isProcessing}
           />
 
-          {/* Example */}
           <View className="mb-6 rounded-card bg-status-info/10 p-4">
             <Text className="mb-2 text-xs font-semibold text-status-info">
               {t('nutrition.example')}
@@ -135,7 +131,6 @@ export function RetrospectiveNutritionModal({
         </View>
       </KeyboardAwareScrollView>
 
-      {/* Action Buttons */}
       <View className="border-t px-4 py-4" style={{ borderColor: theme.colors.border.light }}>
         <Pressable
           onPress={handleProcessDescription}

@@ -7,7 +7,6 @@ import type { ActivityHeatmapDay } from '@/utils/activityHeatmap';
 
 import { ACTIVITY_WIDGET_DAYS } from './activityWidgetSnapshot';
 
-/** The days the widget draws for every source, ending on `today`. Plaintext columns only: nothing is decrypted. */
 export async function loadActivityWidgetDays(
   today: Date
 ): Promise<Record<ActivityHeatmapSource, ActivityHeatmapDay[]>> {
@@ -23,7 +22,6 @@ export async function loadActivityWidgetDays(
   ) as Record<ActivityHeatmapSource, ActivityHeatmapDay[]>;
 }
 
-/** Calls `listener` after any write to the tables the widget is derived from (imports included). */
 export function subscribeToActivityChanges(listener: () => void): () => void {
   const subscription = database
     .withChangesForTables(['workout_logs', 'nutrition_logs'])

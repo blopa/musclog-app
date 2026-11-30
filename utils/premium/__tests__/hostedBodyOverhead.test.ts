@@ -59,7 +59,6 @@ const hosted: CoachAIConfig = {
   language: 'en-US',
 };
 
-// A long first look: the most items the parser keeps, each at its length caps.
 const text = (n: number) => 'x'.repeat(n);
 const LONG_OBSERVATION: MealObservation = {
   mealCount: 3,
@@ -82,7 +81,6 @@ const LONG_OBSERVATION: MealObservation = {
 describe('hosted request body overhead', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    // The same foods the seeder stores, as the prompt builder reads them (id + name).
     const rows = [...(usdaFoods as any[]), ...(commonFoods as any[])];
     (FoodService.getFoundationFoodsSorted as jest.Mock).mockResolvedValue(
       rows.map((row) => ({ id: String(row.external_id), name: row.name }))

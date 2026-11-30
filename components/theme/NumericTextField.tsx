@@ -4,37 +4,19 @@ import { Platform, Text, TextInput, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
 
-/**
- * - `hero`: the Guided view's big number, on its card with no surface of its own.
- * - `field`: a standalone value in a form or sheet (effort, partial reps).
- * - `cell`: one cell of a table row, `width` wide (the Inline set table).
- */
 export type NumericTextFieldSize = 'hero' | 'field' | 'cell';
 
 type NumericTextFieldProps = {
-  /** The text as typed, in the user's locale. Empty means "no value", not zero. */
   value: string;
   onChangeText: (text: string) => void;
   accessibilityLabel: string;
   accessibilityHint?: string;
   size?: NumericTextFieldSize;
-  /** Required for `cell`; the others fill their container. */
   width?: number;
-  /** Whole numbers only: a number pad without a decimal key. */
   integer?: boolean;
-  /** Shown while the field is empty and not being edited. */
   placeholder?: string;
-  /**
-   * The app calculated this value and the user has not typed over it: accent ink and an
-   * underline, so it reads without color too.
-   */
   marked?: boolean;
-  /**
-   * The value cannot be saved as typed (an emptied weight, zero reps): an error-coloured outline,
-   * so the field to fix is visible next to the message that names it.
-   */
   invalid?: boolean;
-  /** Draw the field's own surface. Defaults to on for `field` and `cell`, off for `hero`. */
   surface?: boolean;
   editable?: boolean;
   testID?: string;
@@ -74,16 +56,10 @@ export function NumericTextField({
     field: { fontSize: theme.typography.fontSize.xl, minHeight: 48 },
     cell: { fontSize: theme.typography.fontSize.lg, minHeight: 44 },
   }[size];
-  // The hero number is the screen's figure; a field or table cell is one value among several.
   const weight =
     size === 'hero' ? theme.typography.fontWeight.bold : theme.typography.fontWeight.semibold;
   const showPlaceholder = placeholder != null && value === '' && !focused;
 
-  // A field with a surface is outlined like every other input (`TextInput`, `PickerButton`): a
-  // fill alone vanished wherever it matched what was behind it. A `field` sat on a sheet painted in
-  // `cardElevated` — its own fill — so the set-details effort fields read as loose labels. It
-  // takes `TextInput`'s `card` fill instead; a `cell` keeps `cardElevated`, the contrasting fill on
-  // the `card` the set table lives on.
   let borderColor = surface ? theme.colors.background.ink10 : 'transparent';
   if (invalid) {
     borderColor = theme.colors.status.error;
@@ -104,12 +80,9 @@ export function NumericTextField({
         justifyContent: 'center',
         borderRadius: theme.borderRadius.control,
         backgroundColor: fill,
-        // Constant widths, so focusing or marking a field never shifts its neighbours. The bottom
-        // edge is the heavier one because it carries the "adjusted" underline.
         borderWidth: theme.borderWidth.thin,
         borderBottomWidth: theme.borderWidth.medium,
         borderColor,
-        // Marked reads by the underline as well as the accent ink, so it survives without color.
         borderBottomColor: marked && !invalid ? theme.colors.accent.primary : borderColor,
       }}
     >

@@ -6,13 +6,6 @@ export type ShareImageResult = 'shared' | 'unavailable' | 'failed';
 
 const isRemote = (uri: string) => /^https?:\/\//i.test(uri);
 
-/**
- * Hands a photo to the system share sheet, from which the user can pick "Save image" / "Save to
- * Photos". It deliberately goes through the share sheet rather than writing to the media library:
- * saving that way needs `expo-media-library` and a permission the app does not otherwise hold, and
- * the app's rule is that picking photos needs none (see `utils/galleryImagePicker.ts`). On web it
- * downloads the file instead. Never throws — a sharing failure must not break the screen it is on.
- */
 export async function shareImage(uri: string): Promise<ShareImageResult> {
   try {
     if (Platform.OS === 'web') {
@@ -36,7 +29,6 @@ export async function shareImage(uri: string): Promise<ShareImageResult> {
         return 'failed';
       }
 
-      // The share sheet needs a file on this device, so a remote photo is fetched first.
       const downloaded = await downloadAsync(
         uri,
         `${cacheDirectory}musclog-photo-${Date.now()}.jpg`

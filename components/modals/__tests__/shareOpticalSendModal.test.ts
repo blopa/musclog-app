@@ -2,16 +2,6 @@
  * @jest-environment jsdom
  */
 
-/**
- * One send screen for every shareable record.
- *
- * This replaced three wrapper components (`FoodOpticalSendModal`, `MealOpticalSendModal`,
- * `LoggedMealOpticalSendModal`) that differed only in which builder they called and which three
- * translation keys they picked — and two of them picked the SAME three keys. What these tests pin
- * is the part that used to live in three places: dispatching to the right builder, offering the
- * photo toggle only where there is a photo, and translating the builder's typed "nothing to send".
- */
-
 import { act, render } from '@testing-library/react';
 import { createElement } from 'react';
 
@@ -56,7 +46,6 @@ function renderSender(target: any) {
   return latestProps();
 }
 
-/** The props of the most recent render — a build publishes its outcome by re-rendering. */
 function latestProps() {
   return sendProps[sendProps.length - 1];
 }
@@ -95,9 +84,7 @@ describe('ShareOpticalSendModal', () => {
     const logs = [{ id: 'log-1' }];
     const props = renderSender({ kind: 'loggedMeal', logs, name: 'Lunch, 2 Aug' });
 
-    // A logged meal has no photo of its own, and its ingredients' photos are not what was asked for.
     expect(props.hasPhoto).toBe(false);
-    // It is presented as a meal because a meal is what the receiver ends up saving.
     expect(props.copy.title).toBe('opticalTransfer.share.sendMealTitle');
 
     await props.buildPayload({ includeImage: true });
@@ -108,7 +95,6 @@ describe('ShareOpticalSendModal', () => {
     const logs = [{ id: 'log-1' }];
     const props = renderSender({ dayKey: '2026-08-14', kind: 'nutritionDay', logs });
 
-    // A day is diary entries, not a recipe, so it gets its own copy — and carries no photo.
     expect(props.hasPhoto).toBe(false);
     expect(props.copy.title).toBe('opticalTransfer.share.sendDayTitle');
 
@@ -120,8 +106,6 @@ describe('ShareOpticalSendModal', () => {
     mockLoggedMeal.mockRejectedValue(new MusclogShareError('no-ingredients', 'raw english'));
     const props = renderSender({ kind: 'loggedMeal', logs: [], name: 'Lunch' });
 
-    // Matched on the CODE, never the message text: the send screen renders whatever is thrown, and
-    // a reworded English string used to drop the user into a generic failure.
     await expect(props.buildPayload({ includeImage: false })).rejects.toThrow(
       'opticalTransfer.share.noIngredients'
     );
@@ -135,8 +119,6 @@ describe('ShareOpticalSendModal', () => {
     await expect(props.buildPayload({ includeImage: true })).rejects.toBe(failure);
   });
 
-  // Each outcome is invisible in the size card for its own reason, so each gets a sentence. `none`
-  // is the exception: no photo, or the user turned it off, and both are already on screen.
   it.each([
     ['embedded', 'opticalTransfer.share.photoEmbedded'],
     ['linked', 'opticalTransfer.share.photoLinked'],
@@ -146,7 +128,6 @@ describe('ShareOpticalSendModal', () => {
     mockFood.mockResolvedValue({ json: '{}', photo });
     const props = renderSender({ foodId: 'food-1', hasImage: true, kind: 'food' });
 
-    // Nothing is claimed before a build has actually run.
     expect(props.photoNotice).toBeUndefined();
 
     await act(async () => {
@@ -156,9 +137,6 @@ describe('ShareOpticalSendModal', () => {
     expect(latestProps().photoNotice).toBe(expected);
   });
 
-  // Toggling twice quickly leaves two builds in flight. `useOpticalSender` drops the stale one's
-  // size, so publishing the stale one's outcome here would caption a payload that is not being
-  // sent.
   it('ignores the outcome of a build that a newer one superseded', async () => {
     let finishStale: (payload: unknown) => void = () => {};
     mockFood.mockReturnValueOnce(

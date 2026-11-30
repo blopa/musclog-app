@@ -26,12 +26,9 @@ export async function downloadFile(uri: string, fileName?: string): Promise<void
       throw new Error(`[WebBackup] Backup not found: ${hash}`);
     }
 
-    // Recovery points keep cycle records encrypted with this browser's key; the download is
-    // decrypted so it restores anywhere.
     const { decryptCyclePayloadsInDump } = await import('@/database/exportDbCore');
     const content = await decryptCyclePayloadsInDump(stored);
 
-    // Build a descriptive filename from the metadata index.
     const backups = await getStoredBackups();
     const meta = backups.find((b) => b.uri === uri);
     const ts = meta ? timestampSlug(new Date(meta.createdAt)) : hash;
@@ -71,7 +68,6 @@ export async function downloadFile(uri: string, fileName?: string): Promise<void
   a.click();
 }
 
-/** Downloads a small text file through the browser. */
 export async function shareTextFile(
   fileName: string,
   content: string,
@@ -95,7 +91,6 @@ export async function exportDatabase(
   URL.revokeObjectURL(url);
 }
 
-/** Resolves `false` when the picker was dismissed without a file (see the native variant). */
 export async function importDatabase(decryptionPhrase?: string): Promise<boolean> {
   return new Promise((resolve, reject) => {
     const input = document.createElement('input');
@@ -163,10 +158,6 @@ export async function resizeImage(photoUri: string, width: number = 256): Promis
   }
 }
 
-/**
- * Creates a small thumbnail of an image, optionally returning base64.
- * Used for chat previews.
- */
 export async function createThumbnail(
   uri: string,
   width: number = 300
@@ -221,36 +212,23 @@ export async function detectBarcodes(imageUri: string) {
 }
 
 export async function saveExerciseImage(tempUri: string, existingUri?: string): Promise<string> {
-  // Not really necessary to be implemented for web
   return tempUri;
 }
 
-export async function deleteExerciseImage(imageUri: string): Promise<void> {
-  // Not really necessary to be implemented for web
-}
+export async function deleteExerciseImage(imageUri: string): Promise<void> {}
 
 export async function saveMealImage(tempUri: string, existingUri?: string): Promise<string> {
-  // Not really necessary to be implemented for web
   return tempUri;
 }
 
-export async function deleteMealImage(imageUri: string): Promise<void> {
-  // Not really necessary to be implemented for web
-}
+export async function deleteMealImage(imageUri: string): Promise<void> {}
 
 export async function saveFoodImage(tempUri: string, existingUri?: string): Promise<string> {
-  // Not really necessary to be implemented for web
   return tempUri;
 }
 
-export async function deleteFoodImage(imageUri: string): Promise<void> {
-  // Not really necessary to be implemented for web
-}
+export async function deleteFoodImage(imageUri: string): Promise<void> {}
 
-/**
- * Web has no crop UI: returns the image unchanged. Matches the native contract, where
- * `null` means the user cancelled the crop.
- */
 export async function openCropperAsync(options: OpenCropperOptions): Promise<{
   path: string;
 } | null> {
@@ -265,8 +243,6 @@ export async function readFileAsStringAsync(fileUri: string, options: { encoding
       throw new Error(`[WebBackup] Backup not found: ${hash}`);
     }
 
-    // Recovery points keep cycle records encrypted with this browser's key; the download is
-    // decrypted so it restores anywhere.
     const { decryptCyclePayloadsInDump } = await import('@/database/exportDbCore');
     const content = await decryptCyclePayloadsInDump(stored);
 
@@ -274,7 +250,6 @@ export async function readFileAsStringAsync(fileUri: string, options: { encoding
   }
 
   try {
-    // Fetch the file from the URI
     const response = await fetch(fileUri);
     if (!response.ok) {
       throw new Error(`Failed to fetch file: ${response.statusText}`);
@@ -282,13 +257,11 @@ export async function readFileAsStringAsync(fileUri: string, options: { encoding
 
     const blob = await response.blob();
 
-    // If encoding is 'base64', convert to base64
     if (options.encoding === 'base64') {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => {
           const result = reader.result as string;
-          // Remove data URL prefix (e.g., "data:image/jpeg;base64,")
           const base64Data = result.split(',')[1];
           resolve(base64Data);
         };
@@ -298,7 +271,6 @@ export async function readFileAsStringAsync(fileUri: string, options: { encoding
       });
     }
 
-    // Default: return as text
     return await blob.text();
   } catch (error) {
     console.error('[file.web.ts] Error reading file:', error);
@@ -307,7 +279,6 @@ export async function readFileAsStringAsync(fileUri: string, options: { encoding
 }
 
 export function shouldSeedDevData() {
-  // Check if the page has a query param demoModeEnabled=true
   if (typeof window !== 'undefined') {
     const urlParams = new URLSearchParams(window.location.search);
     return urlParams.get('demoModeEnabled') === 'true';
@@ -316,11 +287,6 @@ export function shouldSeedDevData() {
   return false;
 }
 
-/**
- * The layout audit's extra records (`seedLayoutAuditData`) on top of the demo data. Only a
- * screenshots build honours `layoutAuditData=true`, so a production page can never be made to seed
- * them, and the store captures (which do not pass it) keep the demo data they expect.
- */
 export function shouldSeedLayoutAuditData() {
   if (process.env.EXPO_PUBLIC_SCREENSHOT_MODE !== '1' || typeof window === 'undefined') {
     return false;
@@ -329,12 +295,9 @@ export function shouldSeedLayoutAuditData() {
   return new URLSearchParams(window.location.search).get('layoutAuditData') === 'true';
 }
 
-async function ensureFoodImagesDir(): Promise<void> {
-  // TODO
-}
+async function ensureFoodImagesDir(): Promise<void> {}
 
 export async function saveBase64ImageToFile(base64: string): Promise<string> {
-  // TODO
   return Promise.resolve('');
 }
 
@@ -343,6 +306,5 @@ export async function saveBase64MealImage(_base64: string): Promise<string> {
 }
 
 export async function copyImageToDocumentDirectory(sourceUri: string): Promise<string> {
-  // TODO
   return Promise.resolve('');
 }

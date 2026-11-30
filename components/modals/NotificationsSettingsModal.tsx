@@ -90,7 +90,6 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
     }
   }, [visible, refreshDelivery]);
 
-  // Helper function to ensure permissions are granted before enabling a notification setting
   const ensurePermissionsAndEnable = async (value: boolean, handler: (value: boolean) => void) => {
     handler(value);
     if (value) {
@@ -101,7 +100,6 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
   useEffect(() => {
     if (!visible) {
       flushAllPendingChanges();
-      // Reschedule notifications when settings might have changed
       void refreshAllNotifications().catch(() => undefined);
     }
   }, [visible, flushAllPendingChanges]);

@@ -1,5 +1,5 @@
 <b>Erfasse Training und Essen in einer App: ohne Konto und ohne Werbung.</b>
-Musclog ist ein kostenloses Open-Source-Trainingstagebuch mit Kalorienzähler. Es schlägt Gewicht und Wiederholungen fürs nächste Training vor, scannt Barcodes und funktioniert offline. Deine Protokolle werden auf dem Handy gespeichert.
+Musclog ist ein kostenloses Open-Source-Trainingstagebuch mit Kalorienzähler. Es schlägt Gewicht und Wiederholungen fürs nächste Training vor, scannt Barcodes und läuft offline. Deine Protokolle bleiben auf dem Handy.
 
 Die App ist auf Englisch, Spanisch, Niederländisch, Portugiesisch (Brasilien), Russisch, Deutsch, Französisch, Italienisch, Polnisch und Türkisch.
 
@@ -39,13 +39,15 @@ Die App ist auf Englisch, Spanisch, Niederländisch, Portugiesisch (Brasilien), 
 • Bestimme den Stil des Coachs. Nichts in Musclog setzt KI voraus.
 
 <b>Musclog Iron (optional)</b>
-Musclog Iron ist ein monatliches Abo, das KI-Anfragen ohne eigenen Schlüssel beantwortet. Die Zahlung wird über dein Store-Konto abgebucht, und sie verlängert sich jeden Monat automatisch, außer du kündigst mindestens 24 Stunden vor der Verlängerung in den Kontoeinstellungen deines Stores. Alles andere in Musclog bleibt kostenlos. Nutzungsbedingungen: https://musclog.app/en/terms
+Musclog Iron ist ein monatliches Abo, das KI-Anfragen ohne eigenen Schlüssel beantwortet. Die Zahlung wird über dein Store-Konto abgebucht, und sie verlängert sich jeden Monat automatisch, außer du kündigst mindestens 24 Stunden vor der Verlängerung in den Kontoeinstellungen deines Stores. Alle anderen Funktionen sind kostenlos. Nutzungsbedingungen: https://musclog.app/en/terms
+
+Optionale Einmalkäufe bringen nur ein Unterstützer-Abzeichen.
 
 <b>Privatsphäre von Grund auf</b>
 • Gewicht, Körperfett und Ernährungsprotokolle sind auf dem Gerät verschlüsselt.
-• Sperre die ganze App oder nur Zyklus-, Trainings-, Ernährungs- oder Fortschrittsdaten, per Biometrie oder Handycode.
-• Daten exportieren, sichern oder per QR-Code auf ein anderes Handy übertragen, ohne Cloud.
+• Sperre die App oder nur Zyklus-, Trainings-, Ernährungs- oder Fortschrittsdaten, per Biometrie oder Code.
+• Daten exportieren, sichern, per QR-Code aufs andere Handy übertragen, ohne Cloud.
 • Anonyme Absturzberichte helfen bei Fehlern; abschaltbar.
-• Widgets für den Startbildschirm und mehrere Farbthemen.
+• Widgets für den Startbildschirm und Farbthemen.
 
 Musclog ist kein Medizinprodukt und diagnostiziert, behandelt, heilt oder verhindert keine Erkrankungen. Für medizinischen Rat, Diagnose oder Behandlung wende dich an Fachpersonal.

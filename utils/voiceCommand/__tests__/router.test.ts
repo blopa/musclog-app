@@ -7,7 +7,6 @@ import {
   voiceRouterInput,
 } from '@/utils/voiceCommand/router';
 
-/** A three-dimensional head: small enough to check every number by hand. */
 function syntheticHead(overrides: Partial<VoiceRouterHead> = {}): VoiceRouterHead {
   return {
     encoder: { prefix: 'query: ', gguf: 'encoder.gguf', ggufBytes: 0, ggufSha256: '' },
@@ -64,7 +63,6 @@ describe('matchesVoiceRouterReference', () => {
 describe('routeFromEmbedding', () => {
   it('picks the class with the highest weights dot input plus bias, with its softmax share', () => {
     const head = syntheticHead({ bias: [0, 0.5, 0] });
-    // x = [1, 0, 0] -> scores [1, 0.5, 0]: copy_meal wins.
     const route = routeFromEmbedding([1, 0, 0], head);
     const expected = Math.exp(1) / (Math.exp(1) + Math.exp(0.5) + Math.exp(0));
 

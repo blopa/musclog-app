@@ -50,10 +50,8 @@ import { PastWorkoutBottomMenu } from './PastWorkoutBottomMenu';
 import { type ExerciseSetRef, WorkoutMusclesModal } from './WorkoutMusclesModal';
 import { WorkoutSessionHistoryModal } from './WorkoutSessionHistoryModal';
 
-// Component: Workout Summary Card
 type WorkoutSummaryCardProps = {
   totalTime: number;
-  /** Total volume stored in kg (DB). */
   volume: number;
   calories: number;
   units: Units;
@@ -86,8 +84,6 @@ function WorkoutSummaryCard({
           borderRadius: theme.borderRadius.xl,
         }}
       >
-        {/* In the flow, not floated over the corner: at large text it sat on top of the Calories
-            figure and hid its label. */}
         {onEdit ? (
           <View className="mb-1 items-end">
             <Pressable
@@ -102,7 +98,6 @@ function WorkoutSummaryCard({
           </View>
         ) : null}
         <View className="flex-row gap-2">
-          {/* Total Time */}
           <Pressable className="flex-1 flex-col" onPress={onEditTime}>
             <Text className="text-xs font-semibold text-text-primary" style={{ opacity: 0.8 }}>
               {t('workoutDetail.totalTime')}
@@ -119,7 +114,6 @@ function WorkoutSummaryCard({
             </View>
           </Pressable>
 
-          {/* Volume */}
           <View
             className="flex-1 flex-col border-l pl-2"
             style={{ borderLeftColor: theme.colors.background.ink2 }}
@@ -137,7 +131,6 @@ function WorkoutSummaryCard({
             </View>
           </View>
 
-          {/* Calories */}
           <View
             className="flex-1 flex-col border-l pl-2"
             style={{ borderLeftColor: theme.colors.background.ink2 }}
@@ -160,15 +153,12 @@ function WorkoutSummaryCard({
   );
 }
 
-/** One column of the sets table: as wide as its header word needs, then an equal share of the rest. */
 function tableColumnStyle(basis: number) {
   return { flexBasis: basis, flexGrow: 1, flexShrink: 1, minWidth: 0 } as const;
 }
 
-// Component: Set Row
 type SetRowProps = {
   set: WorkoutSet;
-  /** The flex bases of the five columns, shared with the table header so they line up. */
   columns: number[];
 };
 
@@ -228,7 +218,6 @@ function SetRow({ set, columns }: SetRowProps) {
   );
 }
 
-// Component: Sets Table
 type SetsTableProps = {
   sets: WorkoutSet[];
 };
@@ -242,12 +231,8 @@ function SetsTable({ sets }: SetsTableProps) {
     t('workoutDetail.weight'),
     t('workoutDetail.reps'),
     t('workoutDetail.partial'),
-    // The spelled-out "reps in reserve" is in the editor; a column header only has room for the
-    // abbreviation (its accessibility label keeps the full wording).
     t('workoutDetail.rirShort'),
   ];
-  // Every header word stays whole: each column is as wide as its own word needs and the rest is
-  // shared, instead of five equal columns that "Частичные" overflowed into "Повторы".
   const { fontSize, bases } = layoutTableColumns(
     headers,
     tableWidth === null ? null : tableWidth - theme.spacing.padding.sm * 2,
@@ -275,7 +260,6 @@ function SetsTable({ sets }: SetsTableProps) {
         paddingBottom: theme.spacing.padding.base,
       }}
     >
-      {/* Table Header */}
       <View
         className="flex-row border-b"
         style={{
@@ -302,7 +286,6 @@ function SetsTable({ sets }: SetsTableProps) {
         </View>
       </View>
 
-      {/* Table Rows */}
       <View>
         {sets.map((set, index) => (
           <SetRow key={index} set={set} columns={bases} />
@@ -312,7 +295,6 @@ function SetsTable({ sets }: SetsTableProps) {
   );
 }
 
-// Component: Exercise Card
 type ExerciseCardProps = {
   exercise: WorkoutExercise;
   onEdit?: (exerciseId?: string) => void;
@@ -326,7 +308,6 @@ function ExerciseCard({ exercise, onEdit, onInfo, onClose }: ExerciseCardProps) 
 
   return (
     <GenericCard variant="flat" containerStyle={{ opacity: exercise.isSkipped ? 0.7 : 1 }}>
-      {/* Exercise Header */}
       <View
         className="mb-0 flex-row items-center justify-between border-b pb-4"
         style={{
@@ -381,13 +362,11 @@ function ExerciseCard({ exercise, onEdit, onInfo, onClose }: ExerciseCardProps) 
         </View>
       </View>
 
-      {/* Sets Table */}
       <SetsTable sets={exercise.sets} />
     </GenericCard>
   );
 }
 
-// Component: Exercises Section
 type ExercisesSectionProps = {
   exercises: WorkoutExercise[];
   onEdit?: (exerciseId?: string) => void;
@@ -414,13 +393,11 @@ function ExercisesSection({ exercises, onEdit, onInfo, onClose }: ExercisesSecti
         />
       ))}
 
-      {/* Bottom spacing */}
       <View className="h-8" />
     </View>
   );
 }
 
-// Main Component
 type PastWorkoutDetailModalProps = {
   visible: boolean;
   onClose: () => void;
@@ -473,7 +450,6 @@ export default function PastWorkoutDetailModal({
   const [isEditModalVisible, setIsEditModalVisible] = useState(false);
   const [isEditMetadataVisible, setIsEditMetadataVisible] = useState(false);
   const [isPreviewModalVisible, setIsPreviewModalVisible] = useState(false);
-  // The exercise whose info sheet is open (null = closed); everything the sheet shows derives from it.
   const [infoExerciseId, setInfoExerciseId] = useSubModalState<string | null>(visible, null);
   const [loadedInfoMuscles, setLoadedInfoMuscles] = useState<{
     exerciseId: string;
@@ -504,7 +480,6 @@ export default function PastWorkoutDetailModal({
       let groups: string[];
       try {
         const muscles = await MuscleService.getMusclesForExercise(exerciseId);
-        // Backfill may not have run yet — fall back to the coarse muscle group.
         groups = muscles.map((m) => m.name);
         if (groups.length === 0 && infoCoarseMuscleGroup) {
           groups = [infoCoarseMuscleGroup];
@@ -876,19 +851,15 @@ export default function PastWorkoutDetailModal({
               return;
             }
 
-            // Determine original setOrder slots for this exercise
             const originalSets = (rawSets || [])
               .filter((rs) => rs.exerciseId === editingExerciseId)
               .sort((a, b) => (a.setOrder ?? 0) - (b.setOrder ?? 0));
 
-            // Track which sets were deleted
             const deletedSetIds = originalSets
               .filter((os) => !updatedSets.some((us) => us.id === os.id))
               .map((os) => os.id);
 
-            // Assign consecutive order numbers (0, 1, 2, 3, ...) to all remaining sets
             const updates = updatedSets.map((s, idx) => {
-              // Check if this is a new set (temporary ID from Date.now())
               const isNew = !rawSets?.some((rs) => rs.id === s.id);
               const fields = {
                 setId: s.id,
@@ -896,9 +867,8 @@ export default function PastWorkoutDetailModal({
                 weight: displayToKg(s.weight, editingUnits),
                 partials: s.partialReps,
                 restTimeAfter: s.rest,
-                // Null clears the rating, so an unrated set stays unrated rather than "0 in reserve".
                 repsInReserve: s.rirRecorded === false ? null : s.repsInReserve,
-                setOrder: idx, // Consecutive order: 0, 1, 2, 3, ...
+                setOrder: idx,
               };
 
               return isNew
@@ -912,7 +882,6 @@ export default function PastWorkoutDetailModal({
             });
             try {
               await saveSets(workoutId, updates, deletedSetIds);
-              // reload handled reactively by subscription, but keep reload for safety
               await reload();
             } catch (err) {
               handleError(err, 'PastWorkoutDetailModal.saveEditedSets', {

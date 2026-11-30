@@ -8,10 +8,6 @@ import { getWeightUnitI18nKey } from '@/utils/units';
 
 import { startAdjustmentMessageKey } from './startAdjustmentMessage';
 
-/**
- * Whole translation keys for a rule's reason, so `scripts/check-translations.js` sees every one of
- * them (a key completed at the call site reads as unused).
- */
 const RULE_REASON_KEYS = {
   range: {
     add_weight: 'progression.reason.range.add_weight',
@@ -45,11 +41,6 @@ function ruleReasonKey(rule: StartRuleDetail): string {
   }
 }
 
-/**
- * The one sentence that explains why a set's numbers are not the plan's — shared by every surface
- * that shows an adjustment (live session, preview, Next time, Weekly Review), so they cannot phrase
- * the same change two ways.
- */
 export function useAdjustmentMessage(adjustment: SetAdjustment | null | undefined, units: Units) {
   const { t } = useTranslation();
   const { locale, formatInteger } = useFormatAppNumber();

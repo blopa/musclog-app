@@ -13,9 +13,9 @@ import { useTheme } from './useTheme';
 
 export type ChatMessageDataDisplayItem = {
   id: string;
-  name: string; // sender label: "You" or the coach's name
-  messageText: string; // truncated message preview
-  icon: string; // MaterialIcons name
+  name: string;
+  messageText: string;
+  icon: string;
   iconColor: string;
   iconBgColor: string;
   isFavorite?: boolean;

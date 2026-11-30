@@ -20,7 +20,6 @@ import { setOnboardingCompleted } from '@/utils/onboardingService';
 import { getCurrentTimezone } from '@/utils/timezone';
 import { weeklyReviewPeriod } from '@/utils/weeklyReviewPeriod';
 
-/** Real database fixtures for the development-only progression interaction screen. */
 export async function seedProgressionFlow(locale = 'en-US', theme: 'light' | 'dark' = 'dark') {
   if (isProduction()) {
     throw new Error('Development fixture');

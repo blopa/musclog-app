@@ -1,7 +1,3 @@
-/**
- * Module mocks shared by every weekly-progression integration suite. Import it FIRST: the
- * mocks must be registered before anything they replace is loaded.
- */
 jest.mock('@/database/adapter', () => {
   const Loki = jest.requireActual('@nozbe/watermelondb/adapters/lokijs').default;
   return {

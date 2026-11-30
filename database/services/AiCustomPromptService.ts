@@ -10,9 +10,6 @@ import { classifyMemory } from '@/utils/coachMemories';
 import SettingsService from './SettingsService';
 
 export class AiCustomPromptService {
-  /**
-   * Get all custom prompts (non-deleted)
-   */
   static async getAllPrompts(): Promise<AiCustomPrompt[]> {
     return await database
       .get<AiCustomPrompt>('ai_custom_prompts')
@@ -20,9 +17,6 @@ export class AiCustomPromptService {
       .fetch();
   }
 
-  /**
-   * Get all active custom prompts (non-deleted)
-   */
   static async getActivePrompts(
     context?: AiCustomPromptContext,
     type?: AiCustomPromptType
@@ -44,9 +38,6 @@ export class AiCustomPromptService {
     return await query.extend(Q.sortBy('created_at', Q.desc)).fetch();
   }
 
-  /**
-   * Get custom prompt by ID
-   */
   static async getPromptById(id: string): Promise<AiCustomPrompt | null> {
     try {
       const prompt = await database.get<AiCustomPrompt>('ai_custom_prompts').find(id);
@@ -56,9 +47,6 @@ export class AiCustomPromptService {
     }
   }
 
-  /**
-   * Get every active memory across all contexts, newest first (for the coach prompt)
-   */
   static async getMemoriesForPrompt(): Promise<AiCustomPrompt[]> {
     return await database
       .get<AiCustomPrompt>('ai_custom_prompts')
@@ -71,13 +59,6 @@ export class AiCustomPromptService {
       .fetch();
   }
 
-  /**
-   * Create a new custom prompt.
-   *
-   * Memories are shared across contexts: a memory that repeats an active one is not
-   * inserted (the existing record is returned), one that replaces an older fact
-   * soft-deletes that fact, and the cap counts memories of every context.
-   */
   static async createPrompt(
     name: string,
     content: string,
@@ -120,7 +101,6 @@ export class AiCustomPromptService {
         }
 
         if (remaining.length >= maxMemories) {
-          // Soft delete the oldest memories
           const toDelete = remaining.slice(maxMemories - 1);
           for (const oldMemory of toDelete) {
             await oldMemory.update((record) => {
@@ -143,9 +123,6 @@ export class AiCustomPromptService {
     });
   }
 
-  /**
-   * Update custom prompt
-   */
   static async updatePrompt(
     id: string,
     updates: {
@@ -191,17 +168,11 @@ export class AiCustomPromptService {
     });
   }
 
-  /**
-   * Delete custom prompt (soft delete)
-   */
   static async deletePrompt(id: string): Promise<void> {
     const prompt = await database.get<AiCustomPrompt>('ai_custom_prompts').find(id);
     await prompt.markAsDeleted();
   }
 
-  /**
-   * Toggle prompt active status
-   */
   static async togglePromptActive(id: string): Promise<AiCustomPrompt> {
     return await database.write(async () => {
       const prompt = await database.get<AiCustomPrompt>('ai_custom_prompts').find(id);

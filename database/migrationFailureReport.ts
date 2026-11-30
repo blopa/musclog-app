@@ -3,8 +3,6 @@ import * as Sentry from '@sentry/react-native';
 import { initializeSentry } from '@/sentry-init';
 import { readRememberedCrashReportConsent } from '@/utils/crashReportConsent';
 
-// Runs before the database exists, so the user's choice comes from the device-local copy
-// (AsyncStorage). Never recorded keeps the default, which is on.
 export async function reportMigrationFailure(
   error: Error,
   fromVersion: number | null,

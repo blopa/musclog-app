@@ -21,15 +21,11 @@ import { getNutritionInsights, getRecentWorkoutsInsights } from './coachAI';
 
 const DAILY_TASKS_TIMESTAMP_KEY = 'daily_tasks_last_run';
 
-/**
- * Check if task should run today
- * Returns true if it's a new day since last run
- */
 async function shouldRunToday(): Promise<boolean> {
   try {
     const lastRunTimestamp = await AsyncStorage.getItem(DAILY_TASKS_TIMESTAMP_KEY);
     if (!lastRunTimestamp) {
-      return true; // First run ever
+      return true;
     }
 
     const lastRunDate = new Date(parseInt(lastRunTimestamp, 10));
@@ -42,9 +38,6 @@ async function shouldRunToday(): Promise<boolean> {
   }
 }
 
-/**
- * Mark today as having run the daily tasks
- */
 async function markTodayAsRun(): Promise<void> {
   try {
     await AsyncStorage.setItem(DAILY_TASKS_TIMESTAMP_KEY, Date.now().toString());
@@ -53,27 +46,15 @@ async function markTodayAsRun(): Promise<void> {
   }
 }
 
-/**
- * Configure and run daily AI insights tasks
- * Called on app startup (native only)
- */
 export async function configureDailyTasks(onInsightsGenerated?: () => void): Promise<void> {
   try {
-    // Only run on native platforms
     if (Platform.OS === 'web') {
       console.log('[configureDailyTasks] Skipping on web platform');
       return;
     }
 
-    // Wait for the DB to be fully ready before any query.
-    // seedProductionData() calls unsafeResetDatabase() on first install, which
-    // temporarily replaces the real adapter with an ErrorAdapter that throws on
-    // any access. This fires at mount alongside the seeding flow, so we must
-    // wait for seedProductionData() to resolve before touching the DB.
-    // See: database/dbReady.ts
     await waitForDbReady();
 
-    // Check if we've already run today
     const runToday = await shouldRunToday();
     if (!runToday) {
       console.log('[configureDailyTasks] Already ran today, skipping');
@@ -82,14 +63,12 @@ export async function configureDailyTasks(onInsightsGenerated?: () => void): Pro
 
     console.log('[configureDailyTasks] Starting daily tasks');
 
-    // Get AI config
     const aiConfig = await AiService.getAiConfig();
     if (!aiConfig) {
       console.log('[configureDailyTasks] AI not configured, skipping insights');
       return;
     }
 
-    // Calculate date range (last 7 calendar days including today)
     const today = new Date();
     const startCal = localCalendarDayDateFromDayKeyMs(localDayKeyPlusCalendarDaysFromNow(-7));
     const startDateStr = formatLocalCalendarDayIso(startCal);
@@ -100,7 +79,6 @@ export async function configureDailyTasks(onInsightsGenerated?: () => void): Pro
       SettingsService.getDailyNutritionInsights(),
     ]);
 
-    // Generate workout insights
     if (!workoutInsightsEnabled) {
       console.log('[configureDailyTasks] Workout insights disabled, skipping');
     } else {
@@ -140,7 +118,6 @@ export async function configureDailyTasks(onInsightsGenerated?: () => void): Pro
       }
     }
 
-    // Generate nutrition insights
     if (!nutritionInsightsEnabled) {
       console.log('[configureDailyTasks] Nutrition insights disabled, skipping');
     } else {
@@ -175,7 +152,6 @@ export async function configureDailyTasks(onInsightsGenerated?: () => void): Pro
       }
     }
 
-    // Mark today as complete and notify if insights were generated
     await markTodayAsRun();
     onInsightsGenerated?.();
 

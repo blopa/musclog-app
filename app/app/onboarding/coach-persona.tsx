@@ -12,10 +12,6 @@ import { Button } from '@/components/theme/Button';
 import { useTheme } from '@/hooks/useTheme';
 import { NUTRITION_RESULTS_ROUTE, PERSONALIZED_SETUP_STEPS } from '@/utils/onboardingRoutes';
 
-/**
- * Personalized setup only: who the AI coach is. Choosing a coach saves immediately (the picker
- * writes on tap), so Continue and "Keep Loggy" both just move on.
- */
 export default function CoachPersonaScreen() {
   const theme = useTheme();
   const { t } = useTranslation();

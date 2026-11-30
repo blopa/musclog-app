@@ -6,37 +6,19 @@ import { useWindowDimensions, View } from 'react-native';
 import { Button } from '@/components/theme/Button';
 import { useTheme } from '@/hooks/useTheme';
 
-/**
- * The least room a quick action gets beside its neighbour: icon, padding and the longest word of
- * its label at the default text size ("Дополнительные" in Russian, "Escanear" in Spanish). Two
- * actions share a row only while both get this much, so on a 344pt phone (312pt of content) the
- * pairs stack rather than breaking a word; on a 360pt phone (328pt) they still pair.
- */
 export const QUICK_ACTION_MIN_WIDTH = 160;
 
-/**
- * The width a quick action asks for. It grows with the OS text scale, so at large text two actions
- * no longer fit side by side on a phone and each takes a row to itself rather than breaking its
- * label mid-word ("Escanea/r") in a half-width tile.
- */
 export function quickActionBasis(fontScale: number): number {
   return Math.round(QUICK_ACTION_MIN_WIDTH * Math.max(1, fontScale));
 }
 
 type FoodQuickActionsProps = {
-  /** The scan button renders only while this is supplied. */
   onScanBarcode?: () => void;
   onSearchFood: () => void;
   onMyMeals: () => void;
   onMoreOptions: () => void;
 };
 
-/**
- * The food diary's four ways to log: barcode, search, a saved meal, everything else. The AI camera
- * is not here: it is one tap away on the bottom bar's camera button. Pairs of
- * buttons that wrap (`flexBasis` + `flexGrow`) instead of a fixed two-column grid, so each pair
- * stays side by side while it has room and stacks into full-width buttons when it does not.
- */
 export function FoodQuickActions({
   onScanBarcode,
   onSearchFood,

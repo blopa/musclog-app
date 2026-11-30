@@ -36,11 +36,6 @@ function subscribe(onChange: () => void): () => void {
 
 const getSnapshot = () => localDayStartMs(new Date());
 
-/**
- * Local midnight ms of today, changing only when the calendar day does. Everything the cycle
- * area derives (day count, phase, predictions, insights) is day-granular, so a per-minute clock
- * re-rendered every consumer and rebuilt the whole model 1,440 times a day for nothing.
- */
 export function useLocalToday(): number {
   return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 }

@@ -10,13 +10,6 @@ import {
   resolveOpenFoodFactsFiberPer100g,
 } from '@/utils/openFoodFactsMapper';
 
-/**
- * Co-macros shared by the carbs-normalisation cases below: protein 5g, fat 3g, fiber 6g.
- * base energy (everything except digestible carbs) = 4*5 + 9*3 + 2*6 = 59 kcal/100g.
- * The two interpretations of `carbohydrates: 30` therefore differ by exactly 4 * fiber = 24 kcal:
- *   - "already total"  -> 59 + 4*(30-6) = 155 kcal
- *   - "net, add fiber" -> 59 + 4*30     = 179 kcal
- */
 const carbsCase = (extra: Record<string, unknown>) => ({
   nutriments: {
     proteins_100g: 5,
@@ -89,7 +82,6 @@ describe('openFoodFactsMapper', () => {
 
   describe('parseOpenFoodFactsNutritionPer100g — off-mixed carbs normalisation', () => {
     it('step 1: prefers the explicit carbohydrates-total nutriment and never adds fiber on top', () => {
-      // A US product where OFF recorded a normalized total. Fiber must not be double-counted.
       const { nutrition } = parseOpenFoodFactsNutritionPer100g(
         carbsCase({ 'carbohydrates-total_100g': 34, 'energy-kcal_100g': 179 }) as any
       );
@@ -111,8 +103,6 @@ describe('openFoodFactsMapper', () => {
     });
 
     it('step 3: falls back to the EU/net default when the stated energy is ambiguous', () => {
-      // 167 sits exactly between the two interpretations (155 / 179), so neither wins by more
-      // than the tolerance -> keep the conservative net default.
       const { nutrition } = parseOpenFoodFactsNutritionPer100g(
         carbsCase({ 'energy-kcal_100g': 167 }) as any
       );
@@ -120,8 +110,6 @@ describe('openFoodFactsMapper', () => {
     });
 
     it('step 3: falls back to net when the product states no energy at all', () => {
-      // The reconciliation must use the STATED label energy only. Inferring an energy from the
-      // very macros under test would be circular, so a missing energy means "no evidence".
       const { nutrition } = parseOpenFoodFactsNutritionPer100g(carbsCase({}) as any);
       expect(nutrition.carbs).toBe(36);
     });
@@ -135,7 +123,6 @@ describe('openFoodFactsMapper', () => {
     });
 
     it('normalises carbs before inferring display calories when energy is missing', () => {
-      // carbs normalise to 36 total; inferred kcal = 4*5 + 4*(36-6) + 9*3 + 2*6 = 179.
       const parsed = parseOpenFoodFactsNutritionPer100g(carbsCase({}) as any);
       expect(parsed.roundedCaloriesForDisplay).toBe(179);
       expect(parsed.nutrition.calories).toBe(0);

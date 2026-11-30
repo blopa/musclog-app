@@ -49,7 +49,6 @@ function MacroRow({
   label: string;
   value: number;
   unit: string;
-  /** `value` is kilocalories; shown in the person's energy unit. */
   energy?: boolean;
 }) {
   const theme = useTheme();
@@ -89,7 +88,6 @@ export function MealGroupDetailsModal({
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ padding: theme.spacing.padding.base, paddingBottom: 40 }}
       >
-        {/* Totals summary card */}
         <GenericCard variant="raised">
           <View className="p-5">
             <Text className="mb-4 text-xs font-medium text-text-secondary">
@@ -125,7 +123,6 @@ export function MealGroupDetailsModal({
           </View>
         </GenericCard>
 
-        {/* Individual food items */}
         <Text className="mb-3 mt-6 text-xs font-medium text-text-secondary">
           {t('food.mealGroup.ingredients')}
         </Text>

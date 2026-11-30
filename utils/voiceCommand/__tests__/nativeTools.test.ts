@@ -11,7 +11,6 @@ import { hasVoiceToolSlots, isVoiceActionTool, VOICE_TOOLS } from '@/utils/voice
 import { activeVoiceTools, DEFAULT_VOICE_TOOL_SELECTION } from '@/utils/voiceCommand/toolSelection';
 import { VOICE_ACTION_TOOLS, type VoiceActionTool } from '@/utils/voiceCommand/types';
 
-/** The two tools the downloaded model's frozen literals were measured with. */
 const TWO: readonly VoiceActionTool[] = ['search_food', 'copy_meal'];
 
 describe('buildNativeVoiceTools', () => {
@@ -38,7 +37,6 @@ describe('buildNativeVoiceTools', () => {
       expect(tool.description).toBe(native.description);
       expect(parameters.type).toBe('object');
       expect(parameters.required).toEqual([]);
-      // The registry's own order, which is the order the model was measured with.
       expect(Object.keys(parameters.properties)).toEqual(Object.keys(native.slots));
 
       for (const [key, property] of Object.entries(parameters.properties)) {
@@ -196,10 +194,6 @@ describe('nativeVoiceReply with a repeated key', () => {
   });
 });
 
-/**
- * Frozen literal output. The downloaded model's tools, order and example turns were measured as a
- * set: a refactor must reproduce these exact values, not the registry it is derived from.
- */
 describe('frozen native voice output', () => {
   const meals = ['breakfast', 'lunch', 'dinner', 'snack', 'other'];
   const sourceDays = [

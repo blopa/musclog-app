@@ -57,18 +57,15 @@ describe('repairing a long local reply', () => {
   beforeEach(() => mockCreate.mockReset());
 
   it('never asks the model to repair a reply it would have to cut short', async () => {
-    // 400 items is well past what a repair request can carry; the last one breaks the schema.
     const items = Array.from({ length: 400 }, () => ({ n: 1 }));
     const original = { items: [...items.slice(0, -1), { n: 'x' }] };
     expect(JSON.stringify(original).length).toBeGreaterThan(3000);
     say(JSON.stringify(original));
-    // What a repair of a cut-off copy would answer: the first part of the list only.
     say(JSON.stringify({ items: items.slice(0, 250) }));
 
     const result = await requestStructured<{ items: unknown[] }>(local, request);
 
     expect(mockCreate).toHaveBeenCalledTimes(1);
-    // A custom server's partial answer is kept as it came, never replaced by a shorter one.
     expect(result.kind).toBe('ok');
     if (result.kind === 'ok') {
       expect(result.value.items).toHaveLength(400);

@@ -33,8 +33,6 @@ export type { BackupFileMeta };
 
 const MAX_BACKUPS = 3;
 
-// ─── Hash ──────────────────────────────────────────────────────────────────
-
 async function computeHash(content: string): Promise<string> {
   const encoder = new TextEncoder();
   const data = encoder.encode(content);
@@ -46,14 +44,9 @@ async function computeHash(content: string): Promise<string> {
     .slice(0, 16);
 }
 
-// ─── Content access ────────────────────────────────────────────────────────
-
-/** Read raw backup JSON by hash (used by file.web.ts). */
 export async function getWebBackupContent(hash: string): Promise<null | string> {
   return readWebBackupPayload(hash);
 }
-
-// ─── Metadata index ────────────────────────────────────────────────────────
 
 export async function getStoredBackups(): Promise<BackupFileMeta[]> {
   try {
@@ -83,8 +76,6 @@ function saveBackupIndex(backups: BackupFileMeta[]): void {
   localStorage.setItem(WEB_BACKUP_INDEX_KEY, JSON.stringify(backups));
 }
 
-// ─── Pruning ───────────────────────────────────────────────────────────────
-
 function backupPayloadKey(uri: string): string {
   return uri.replace('web-backup://', '');
 }
@@ -100,8 +91,6 @@ async function commitBackupIndex(backups: BackupFileMeta[]): Promise<void> {
   const keep = backups.slice(0, MAX_BACKUPS);
   const remove = backups.slice(MAX_BACKUPS);
 
-  // Commit the index first. If that fails, every existing indexed recovery point
-  // still has its content. Removed payloads become harmless orphans, never broken links.
   saveBackupIndex(keep);
   for (const backup of remove) {
     await deleteWebBackupPayload(backupPayloadKey(backup.uri));
@@ -115,8 +104,6 @@ async function storeBackupContentWithRecovery(
 ): Promise<BackupFileMeta[]> {
   let retained = existing.filter((backup) => backup.uri !== uri);
 
-  // The URI is content-addressed. A present matching payload already contains this dump,
-  // so only its metadata needs to be refreshed.
   if (await hasWebBackupPayload(backupPayloadKey(uri))) {
     return retained;
   }
@@ -130,8 +117,6 @@ async function storeBackupContentWithRecovery(
     }
   }
 
-  // Keep the newest existing recovery point until the replacement payload exists.
-  // Evict older entries one at a time so a failed retry never empties the backup set.
   const protectedUri = retained[0]?.uri;
   while (retained.length > 0) {
     let victimIndex = -1;
@@ -164,8 +149,6 @@ async function storeBackupContentWithRecovery(
   throw new Error('Web backup quota exceeded');
 }
 
-// ─── Public API (matches preMigrationBackup.ts) ────────────────────────────
-
 export async function deleteBackup(uri: string): Promise<void> {
   const backups = await getStoredBackups();
   const next = backups.filter((b) => b.uri !== uri);
@@ -180,7 +163,6 @@ function canCreateWebBackup(): boolean {
 }
 
 async function executeLiveBackup(reason: BackupFileMeta['reason']): Promise<string> {
-  // Same-device recovery point: cycle payloads stay encrypted at rest (see keepCycleCiphertext).
   const jsonString = await dumpDatabase(undefined, { keepCycleCiphertext: true });
   const hash = await computeHash(jsonString);
   const uri = `web-backup://${hash}`;
@@ -204,10 +186,6 @@ async function executeLiveBackup(reason: BackupFileMeta['reason']): Promise<stri
   return hash;
 }
 
-/**
- * Create a backup before restoring a database dump on Web. A browser with no storage for one has
- * nothing to keep it in; a backup that could have been made and failed stops the restore.
- */
 export async function createPreRestoreBackup(): Promise<void> {
   if (!canCreateWebBackup()) {
     return;
@@ -223,7 +201,6 @@ export async function createPreRestoreBackup(): Promise<void> {
   }
 }
 
-/** Create a required backup before retiring the legacy exercise catalogue on Web. */
 export async function createPreExerciseCatalogueBackup(): Promise<string> {
   if (!canCreateWebBackup()) {
     throw new Error('Web backup storage is not available');
@@ -240,7 +217,6 @@ export async function createPreExerciseCatalogueBackup(): Promise<string> {
   }
 }
 
-/** Create a required backup before cycle records are converted to their encrypted form on Web. */
 export async function createPreCycleEncryptionBackup(): Promise<string> {
   if (!canCreateWebBackup()) {
     throw new Error('Web backup storage is not available');
@@ -257,16 +233,6 @@ export async function createPreCycleEncryptionBackup(): Promise<string> {
   }
 }
 
-// ─── Web migration check ───────────────────────────────────────────────────
-
-/**
- * Call once at app startup (before <Migrations> renders) to detect a schema
- * version bump and create a localStorage backup when needed.
- *
- * - Fresh install (no stored version): just records current version, no backup.
- * - Already up-to-date: no-op.
- * - Version bump detected: dumps the database, stores content + metadata.
- */
 export async function runWebPreMigrationBackupIfNeeded(): Promise<void> {
   if (isStaticExport || typeof window === 'undefined' || typeof localStorage === 'undefined') {
     return;
@@ -277,17 +243,14 @@ export async function runWebPreMigrationBackupIfNeeded(): Promise<void> {
     const raw = localStorage.getItem(WEB_BACKUP_DB_VERSION_KEY);
     storedVersion = raw !== null ? Number(raw) : null;
   } catch {
-    // localStorage not accessible (e.g. private browsing with strict settings)
     return;
   }
 
-  // Fresh install — no existing data to back up, just record the version.
   if (storedVersion === null) {
     localStorage.setItem(WEB_BACKUP_DB_VERSION_KEY, String(CURRENT_DATABASE_VERSION));
     return;
   }
 
-  // Already at the current version — nothing to do.
   if (storedVersion >= CURRENT_DATABASE_VERSION) {
     return;
   }
@@ -331,21 +294,14 @@ export async function runWebPreMigrationBackupIfNeeded(): Promise<void> {
     console.error('[WebBackup] Failed to create backup:', error);
     handleError(error, 'preMigrationBackup.web');
   } finally {
-    // Always advance the stored version so the backup doesn't run again on
-    // the next launch even if the dump above failed.
     try {
       localStorage.setItem(WEB_BACKUP_DB_VERSION_KEY, String(CURRENT_DATABASE_VERSION));
-    } catch {
-      // best-effort
-    }
+    } catch {}
   }
 }
 
-// ─── AsyncStorage helpers (used by exportDb.web.ts / importDb on web) ─────
-// Re-exported so callers that import from preMigrationBackup get them on web.
 export { AsyncStorage };
 
-/** On web the download step decrypts (see `downloadFile`); the recovery point is used as is. */
 export async function exportPortableRecoveryPoint(uri: string): Promise<string> {
   return uri;
 }

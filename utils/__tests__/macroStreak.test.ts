@@ -62,7 +62,7 @@ describe('utils/macroStreak', () => {
     mockGetStreak.mockResolvedValue(5);
     await getMacroStreak();
 
-    mockGetStreak.mockResolvedValue(999); // would change the result if recomputed
+    mockGetStreak.mockResolvedValue(999);
     const result = await getMacroStreak();
 
     expect(result).toEqual({ currentStreak: 5, bestStreak: 5 });

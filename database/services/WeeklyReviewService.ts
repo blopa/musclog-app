@@ -65,62 +65,24 @@ export type WeeklyNutritionRecommendation = {
   foodDays: number;
   weightDays: number;
   canApply: boolean;
-  /**
-   * The daily expenditure the recommendation was built on, and how far trend weight moved over the
-   * reviewed week (kg). They let the screen say WHY the targets changed instead of a generic line.
-   * Optional because snapshots saved before they existed still have to load.
-   */
   expenditure?: number;
   trendChangeKg?: number;
-  /**
-   * The user's minimum-calorie floor and whether they turned it off in Advanced settings, so the
-   * review can warn when a recommendation goes below it. Optional for older snapshots.
-   */
   minimumCalories?: number;
   minimumCaloriesDisabled?: boolean;
 };
 
-/**
- * Days of the reviewed week that must have logged food (or, with the fasting-day feature on, be
- * flagged as a fast) before its recommendation can be applied. The recommendation itself is built
- * from the 30-day history, so this only asks whether the week is representative: requiring all
- * seven let one forgotten day block the whole week.
- */
 export const MIN_WEEKLY_FOOD_DAYS = 5;
 
-/**
- * Days of the reviewed week with a weigh-in before its recommendation can be applied. The weekly
- * trend moves a target, and two noisy readings (water, sodium, a full gut) can fake a gain or a
- * loss large enough to swing calories — three days give the smoothed trend something to average.
- * Stricter than the 30-day history's own `MIN_WEIGHT_ENTRIES`, which only needs two points to fit.
- */
 export const MIN_WEEKLY_WEIGHT_ENTRIES = 3;
 
-/**
- * The days of a reviewed week the user could still fill in, as local midnights, so the review can
- * open the diary or the weight entry ON one of them. Logging today never counts toward a week that
- * has already closed, which is why "Log food" used to be a dead end.
- */
 export type WeeklyEvidenceGaps = {
-  /** The earliest day with neither food nor a flagged fast, when the week is short of food days. */
   foodDay: number | null;
-  /** The latest day with no weigh-in, when the week is short of weigh-ins. */
   weightDay: number | null;
 };
 
-/**
- * When the training half of a period was acknowledged. Training is acknowledged once per period,
- * while nutrition decisions are recorded per goal — so the stamp is read from whichever of the
- * period's rows carries it, rather than from the row of the goal being looked at.
- */
 const trainingReviewedAtFor = (reviews: readonly WeeklyReview[], periodEnd: number) =>
   reviews.find((row) => row.periodEnd === periodEnd && row.trainingReviewedAt)?.trainingReviewedAt;
 
-/**
- * What the reviewed week holds, counted from the records themselves rather than the account's age
- * (restores and imports rewrite that), plus whether the user has EVER logged a workout or a meal —
- * which is what tells a first week apart from a week off.
- */
 export type WeeklyActivity = {
   workouts: number;
   foodLogs: number;
@@ -129,7 +91,6 @@ export type WeeklyActivity = {
   everFood: boolean;
 };
 
-/** The training half's choice, with the evidence the review showed when it was made. */
 export type TrainingReviewChoice = { decision: TrainingDecision } & Pick<
   TrainingDecisionSnapshot,
   'recommended' | 'reasons' | 'goals'
@@ -137,16 +98,9 @@ export type TrainingReviewChoice = { decision: TrainingDecision } & Pick<
 
 type ReviewDecisionCommon = { period: ReturnType<typeof weeklyReviewPeriod> };
 
-/**
- * One half of a Weekly Review being decided. A union rather than one shape with every field
- * optional: a nutrition decision always names its goal, an applied one always carries the
- * recommendation it applies and the targets accepted, and a training decision always carries its
- * choice — so none of that is re-checked, or asserted with `!`, inside `decide`.
- */
 export type WeeklyReviewDecisionInput =
   | (ReviewDecisionCommon & {
       section: 'training';
-      /** The goal the review was shown for, when there was one; it keys the review row. */
       goalId?: string;
       training: TrainingReviewChoice;
     })
@@ -155,7 +109,6 @@ export type WeeklyReviewDecisionInput =
       goalId: string;
       decision: 'keep';
       recommendation?: WeeklyNutritionRecommendation;
-      /** The targets kept, recorded for the history. */
       accepted?: NutritionTargets;
     })
   | (ReviewDecisionCommon & {
@@ -167,7 +120,6 @@ export type WeeklyReviewDecisionInput =
     });
 
 export class WeeklyReviewService {
-  /** The week's activity, [start, end). One definition shared by the overview and the status badge. */
   static async weekActivity(start: number, end: number): Promise<WeeklyActivity> {
     const [workouts, foodLogs, weighIns, everWorkout, everFood] = await Promise.all([
       database
@@ -270,11 +222,8 @@ export class WeeklyReviewService {
     const records = (
       await Promise.all(workouts.map((workout) => WorkoutAnalytics.detectPersonalRecords(workout)))
     ).flat();
-    // A user who has never finished a workout is not asked a training question.
     const hasTrainedBefore = activity.everWorkout;
     const next = upcoming.find((row) => !row.completedToday);
-    // Training is decided once per period while nutrition is decided per goal, so the decision is
-    // read from whichever of the period's rows carries it (see `trainingReviewedAtFor`).
     const trainingRow = reviews.find((row) => row.periodEnd === period.end && row.trainingDecision);
     const trainingDecision = trainingRow
       ? parseTrainingDecisionSnapshot(trainingRow.trainingJson)
@@ -287,10 +236,6 @@ export class WeeklyReviewService {
       activity,
       reviews,
     });
-    // Once a repeat or lighter week is chosen, the session will not follow the plain progression
-    // these targets project, so showing them would promise numbers the session never uses.
-    // During a comeback ramp the session starts from the eased numbers, so these targets would
-    // promise loads it never uses; the check-in below replaces the three-way decision instead.
     const comebackState = await SettingsService.get(SETTINGS.comebackState);
     const comebackRamp = tracksWorkouts(comebackState.track)
       ? currentWorkoutRamp(comebackState, localDayStartMs(new Date()))
@@ -316,14 +261,11 @@ export class WeeklyReviewService {
         const snapshot = JSON.parse(review.acceptedJson) as NutritionTargets;
         NutritionTargetService.validateTargets(snapshot);
         accepted = snapshot;
-      } catch {
-        // Older invalid snapshots cannot become target values.
-      }
+      } catch {}
     }
 
     return {
       period,
-      /** Past its next-review date: it can still be acknowledged but no longer approved. */
       periodEnded: Date.now() >= period.next,
       weekday,
       review,
@@ -345,11 +287,9 @@ export class WeeklyReviewService {
         targets,
         next,
         decision: trainingDecision,
-        /** The ramp check-in (week 2 or 4) that answers this half during a comeback, or null. */
         comebackCheckin: comebackWeek === 2 || comebackWeek === 4 ? { week: comebackWeek } : null,
         proposal: trainingEvidence.proposal,
         consistencySuggestion: trainingEvidence.suggestion,
-        // Only the latest review can still shape a week, and only until the next review is due.
         canDecide:
           !saved &&
           trainingReviewedAtFor(reviews, period.end) == null &&
@@ -362,11 +302,6 @@ export class WeeklyReviewService {
     };
   }
 
-  /**
-   * What the training half judges the week on, and what it proposes for the next one: each active
-   * fitness goal against the reviewed week, then `recommendTrainingWeek` over the lot. The 1RM
-   * projections leave lighter weeks out — deliberately light training would read as "declining".
-   */
   private static async trainingEvidence(input: {
     period: ReturnType<typeof weeklyReviewPeriod>;
     workouts: WorkoutLog[];
@@ -385,8 +320,6 @@ export class WeeklyReviewService {
       this.weekActivity(localDayKeyPlusCalendarDays(period.start, -7), period.start),
       SettingsService.get(SETTINGS.comebackState),
     ]);
-    // A comeback's eased weeks are a deliberate lighter stretch, so weeks before it never count
-    // towards "you are due for a lighter week".
     const comebackStartedAt = comeback.startedAt;
     const consistencyGoal = goals.find(
       (goal) => goal.goalType === 'consistency' && goal.targetSessionsPerWeek != null
@@ -411,9 +344,6 @@ export class WeeklyReviewService {
         : null,
       oneRm,
     });
-    // Exercises the automatic path deloaded on its own this week. A deload somebody chose — the
-    // review's lighter week, a comeback's eased restart — does not count: it would recommend a
-    // lighter week for having had one.
     const deloaded = new Set<string>();
     for (const detail of details) {
       for (const set of detail.sets) {
@@ -448,11 +378,6 @@ export class WeeklyReviewService {
     };
   }
 
-  /**
-   * The nutrition half of the overview: the week's trend weight, how much of it is logged, which
-   * days are still missing, and the recommendation (a stored snapshot wins once the review is
-   * decided). Needs a goal, so the caller skips it for intuitive eating.
-   */
   private static async nutritionEvidence(
     goal: NutritionGoal,
     period: ReturnType<typeof weeklyReviewPeriod>,
@@ -491,7 +416,6 @@ export class WeeklyReviewService {
         .map((point) => point.date)
     );
     const weightDays = weightDayKeys.size;
-    // A flagged fast is a real 0-kcal day, exactly as every other average treats it.
     const { effectiveDayKeys: foodDayKeys } = await getNutritionDayCoverage(logs, {
       range: dayKeyRange(startKey, utcDayKeyFromLocalDate(lastDay)),
     });
@@ -543,24 +467,17 @@ export class WeeklyReviewService {
         ) {
           nutrition = snapshot;
         }
-      } catch {
-        /* Older invalid snapshots remain visible in history without being applied. */
-      }
+      } catch {}
     }
 
     return { nutrition, trendWeight, gaps };
   }
 
   static async decide(input: WeeklyReviewDecisionInput): Promise<string> {
-    // The union already guarantees a goal for nutrition and a choice for training; this guards the
-    // VALUE, which comes from a stored proposal rather than from the type.
     if (input.section === 'training' && !TRAINING_DECISIONS.includes(input.training.decision)) {
       throw new Error('A training decision is required');
     }
 
-    // A review shapes the days until the next one is due. Once that has passed, training decisions
-    // and approved targets would describe a week that is no longer the one being lived, so both are
-    // refused; acknowledging ("keep") a past nutrition review changes nothing and stays possible.
     const shapesTheWeek = input.section === 'training' || input.decision === 'apply';
     if (shapesTheWeek && Date.now() >= input.period.next) {
       throw new Error('This review has ended; refresh the review');
@@ -599,7 +516,6 @@ export class WeeklyReviewService {
         throw new Error('Goal has changed; refresh the review');
       }
 
-      // The approved targets, when this decision installs any: only an applied nutrition review does.
       const applied =
         input.section === 'nutrition' && input.decision === 'apply' && goal
           ? { goal, targets: input.accepted }
@@ -630,7 +546,6 @@ export class WeeklyReviewService {
           record.trainingDecision = input.training.decision;
           record.trainingJson = serializeTrainingDecisionSnapshot({
             ...input.training,
-            // The decision shapes workouts from now until the next review is due.
             window: { from: now, until: input.period.next },
           });
         } else {

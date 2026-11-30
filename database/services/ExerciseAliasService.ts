@@ -25,13 +25,6 @@ async function fetchLiveAliases(exerciseId: string): Promise<ExerciseAlias[]> {
     .fetch();
 }
 
-/**
- * User-defined alternative names for an exercise.
- *
- * An alias is only searchable through `exercises.search_text`, so every change here rewrites that
- * column in the SAME batch as the alias row — a crash between the two would leave an alias that
- * the UI lists but the search never finds. Read-then-write happens inside one writer.
- */
 export class ExerciseAliasService {
   static async getAliases(exerciseId: string): Promise<ExerciseAlias[]> {
     return await fetchLiveAliases(exerciseId);
@@ -61,7 +54,6 @@ export class ExerciseAliasService {
         return { ok: false, reason: 'limit' };
       }
 
-      // "BP" and "bp" are the same alias, and so are "Push-up" and "push up".
       if (existing.some((row) => normalizeExerciseText(row.alias) === normalized)) {
         return { ok: false, reason: 'duplicate' };
       }
@@ -74,7 +66,6 @@ export class ExerciseAliasService {
         record.updatedAt = now;
         record.deletedAt = undefined;
       });
-      // `updated_at` moves on purpose: list subscriptions use it as their change signal.
       const reindexed = exercise.prepareUpdate((record) => {
         record.searchText = computeExerciseSearchText(record, [
           ...existing.map((row) => row.alias),

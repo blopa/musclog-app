@@ -23,7 +23,6 @@ export type FlowDeps = { baseUrl: string; fetch: FetchLike; sign: Signer };
 export type FlowResult<T> =
   { ok: true; value: T } | { ok: false; failure: PremiumFailureKind; status: number };
 
-/** Waits after an entitlement-lag failure: 2 s, 4 s, 8 s (3 retries, 4 attempts in all). */
 export const ENROLL_RETRY_DELAYS_MS = [2000, 4000, 8000] as const;
 
 function fail(result: HostedResult): { ok: false; failure: PremiumFailureKind; status: number } {
@@ -60,7 +59,6 @@ function grantFrom(result: HostedResult): FlowResult<SessionGrant> {
     : { ok: false, failure: 'invalid_response', status: result.status };
 }
 
-/** One attempt. A new nonce every time: the Worker accepts each nonce once. */
 export async function enrollDevice(deps: FlowDeps): Promise<FlowResult<SessionGrant>> {
   const challenge = await freshNonce(deps);
 
@@ -110,7 +108,6 @@ export async function enrollWithRetry(
   deps: FlowDeps & {
     sleep: (ms: number) => Promise<void>;
     delaysMs?: readonly number[];
-    /** Called before every attempt (the first and each retry), so a screen can say what is happening. */
     onProgress?: (stage: 'confirming') => void;
   }
 ): Promise<FlowResult<SessionGrant>> {

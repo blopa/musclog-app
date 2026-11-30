@@ -1,12 +1,3 @@
-/**
- * Sender pacing and frame-cache sizing.
- *
- * These guard two things that were got wrong on real hardware:
- *   - an fps floor that reported a rate the device could not reach, which combined with a
- *     `setInterval` display loop to back the event loop up permanently;
- *   - a cache too small to loop safely, which would deadlock a receiver at ~98%.
- */
-
 import {
   OPTICAL_FRAME_CACHE_MAX_BYTES,
   OPTICAL_FRAME_CACHE_MULTIPLIER,
@@ -18,7 +9,6 @@ import { expectedFountainOverhead } from '@/utils/optical/progress';
 
 describe('suggestedFpsForFrameCost', () => {
   it('never proposes a rate the device cannot sustain', () => {
-    // The bug this replaces: a floor of 4 meant a 320 ms frame was told to run at 250 ms.
     for (const frameMs of [10, 40, 81, 123, 175, 228, 321, 900, 1000]) {
       const fps = suggestedFpsForFrameCost(frameMs);
       expect(fps).toBeGreaterThanOrEqual(1);
@@ -27,23 +17,19 @@ describe('suggestedFpsForFrameCost', () => {
   });
 
   it('bottoms out at 1 fps, which means "too slow, drop the density"', () => {
-    // Below one frame a second the floor stops being achievable. That is deliberate: the number
-    // is a target for a self-scheduling loop that degrades gracefully, and a preset this slow is
-    // one the caller should be steering away from rather than quoting a rate for.
     expect(suggestedFpsForFrameCost(5000)).toBe(1);
     expect(suggestedFpsForFrameCost(60_000)).toBe(1);
   });
 
   it('matches the rates measured on a 2018 mid-range phone', () => {
     // Moto Z3 Play, Hermes, release build — the numbers the design is calibrated against.
-    expect(suggestedFpsForFrameCost(81)).toBe(10); // tiny / v16
-    expect(suggestedFpsForFrameCost(123)).toBe(7); // compact / v20
-    expect(suggestedFpsForFrameCost(175)).toBe(4); // standard / v24
-    expect(suggestedFpsForFrameCost(321)).toBe(2); // max / v33
+    expect(suggestedFpsForFrameCost(81)).toBe(10);
+    expect(suggestedFpsForFrameCost(123)).toBe(7);
+    expect(suggestedFpsForFrameCost(175)).toBe(4);
+    expect(suggestedFpsForFrameCost(321)).toBe(2);
   });
 
   it('caps at the rate a camera can actually decode', () => {
-    // Running far ahead of the receiver just shows frames nobody reads.
     expect(suggestedFpsForFrameCost(0)).toBe(OPTICAL_MAX_DISPLAY_FPS);
     expect(suggestedFpsForFrameCost(1)).toBe(OPTICAL_MAX_DISPLAY_FPS);
     expect(suggestedFpsForFrameCost(0.01)).toBe(OPTICAL_MAX_DISPLAY_FPS);

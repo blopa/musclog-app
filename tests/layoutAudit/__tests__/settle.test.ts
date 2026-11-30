@@ -1,6 +1,5 @@
 import { maskClocks, STABLE_TEXT_MAX_READS, type TextReader, waitForStableText } from '../settle';
 
-/** A page whose text is the next entry of `texts` on each read (the last one repeats). */
 function pageReading(texts: string[]): TextReader & { reads: () => number } {
   let reads = 0;
   return {
@@ -26,7 +25,6 @@ describe('maskClocks', () => {
 describe('waitForStableText', () => {
   it('settles after two equal reads when the text is already still', async () => {
     const page = pageReading(['Hello']);
-    // The first read differs from the empty start, then one repeat is a stable pair.
     expect(await waitForStableText(page)).toBe(3);
   });
 
@@ -36,7 +34,6 @@ describe('waitForStableText', () => {
       (_, i) => `Total time 00:01:${10 + i} Rest 0:${59 - i}`
     );
     const page = pageReading(ticking);
-    // Raw text would never repeat and run to the cap; masked it settles at once.
     expect(await waitForStableText(page)).toBe(3);
   });
 

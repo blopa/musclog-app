@@ -33,7 +33,6 @@ function secondary(name: string) {
   return { name, role: 'secondary' as const };
 }
 
-/** One working set per session, all performed at `performedAt`. */
 function sessions(
   count: number,
   muscles: MuscleLoadSet['muscles'],
@@ -78,13 +77,10 @@ describe('computeMuscleLoad', () => {
 
     const chest = load.get('chest');
     expect(chest?.weeklySets).toBe(1 * MUSCLE_SESSION_SET_CAP);
-    // Capped total is 10, then halved by one half-life: 5, not 12 * 0.5 = 6.
     expect(chest?.recentLoad).toBeCloseTo(5, 10);
   });
 
   it('applies the session cap per session, not per week', () => {
-    // Two sessions of 12 sets each: each session is capped at 10, so the week
-    // holds 20. A weekly cap would have stopped at 10.
     const load = computeMuscleLoad(
       [
         ...Array.from({ length: 12 }, () =>
@@ -112,7 +108,6 @@ describe('computeMuscleLoad', () => {
   });
 
   it('credits a slug at its primary weight when a primary and secondary muscle both reach it', () => {
-    // serratus_anterior and pectoralis_major both fold into chest.
     const primaryFirst = computeMuscleLoad(
       [
         strengthSet({
@@ -162,7 +157,6 @@ describe('computeMuscleLoad', () => {
   });
 
   it('counts unrated sets the same as any working set', () => {
-    // The set carries no effort rating at all; it still counts as one set.
     const load = computeMuscleLoad([strengthSet({ muscles: [primary('lats')] })], NOW);
 
     expect(load.get('upper-back')?.weeklySets).toBe(1);

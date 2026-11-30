@@ -22,12 +22,9 @@ function animationOf(svg: string) {
 }
 
 describe('generated animated Loggy', () => {
-  // The generated components are committed, so an edit to an SVG's drawing or keyframes that was
-  // not followed by `npm run generate-loggy-animated` would ship the old motion.
   it('is up to date with the SVGs', async () => {
     const generated = await generateAll();
 
-    // One component per SVG, plus the shared path data and the pose table.
     expect(Object.keys(generated)).toHaveLength(svgs.length + 2);
     expect(Object.keys(generated).filter((file) => file.endsWith('Animated.tsx'))).toHaveLength(
       svgs.length

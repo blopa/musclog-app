@@ -24,17 +24,12 @@ import {
   processWorkouts,
 } from '@/utils/workoutHistory';
 
-// The real `Q` builders are pure query descriptions and are never asserted on here, so only
-// the collection they are handed to needs stubbing. (Mocking the whole module would also
-// strip `tableSchema`, which `@/theme` pulls in transitively.)
 jest.mock('@/database', () => ({ database: { get: jest.fn() } }));
 
 jest.mock('@/database/services/WorkoutAnalytics', () => ({
   WorkoutAnalytics: { detectPersonalRecords: jest.fn() },
 }));
 
-// The real module boots i18next and every locale bundle; only the active language and the
-// date-fns locale lookup matter here, and pinning them keeps the formatting assertions stable.
 jest.mock('@/lang/lang', () => {
   const { enUS } = require('date-fns/locale');
   return {
@@ -44,7 +39,6 @@ jest.mock('@/lang/lang', () => {
   };
 });
 
-/** Echoes the key, appending interpolation values so both halves can be asserted. */
 const t: TranslationFunction = (key, options) =>
   options
     ? `${key}(${Object.entries(options)
@@ -64,7 +58,6 @@ type LogOverrides = {
   distanceM?: number | null;
 };
 
-/** Local-time instants keep the `MMM d • hh:mm a` assertions timezone-independent. */
 const STARTED_AT = new Date(2026, 0, 15, 14, 30).getTime();
 
 function workoutLog(overrides: LogOverrides = {}) {
@@ -96,7 +89,6 @@ function historyItem(overrides: Partial<WorkoutHistoryItem> = {}): WorkoutHistor
   };
 }
 
-/** Backs `database.get(table).query(...).fetch()` with fixed rows per table. */
 function stubTables(rows: Record<string, unknown[]>) {
   (database.get as jest.Mock).mockImplementation((table: string) => ({
     query: jest.fn(() => ({ fetch: jest.fn(async () => rows[table] ?? []) })),
@@ -142,12 +134,10 @@ describe('formatVolume', () => {
   });
 
   it('rounds to 1000 just below the abbreviation threshold without abbreviating', () => {
-    // 999.6 rounds to 1000 but stays on the non-abbreviated branch.
     expect(formatVolume(999.6, t, 'metric', 'en-US')).toBe('1000 workoutSession.kg');
   });
 
   it('uses the imperial weight unit key without converting the number', () => {
-    // The value is already display-ready; only the unit label switches.
     expect(formatVolume(1234, t, 'imperial', 'en-US')).toBe('1.2k workoutSession.lb');
   });
 
@@ -183,7 +173,6 @@ describe('getWorkoutIcon', () => {
 
 describe('classifying a log by its stored type', () => {
   it('treats type "cardio" as cardio even when the localized name has no "run" in it', () => {
-    // "Caminhada" (pt-BR for walk) matches nothing in the English keyword list.
     expect(getWorkoutTypeFromName('Caminhada')).toBe('strength');
     expect(getWorkoutTypeFromName('Caminhada', 'cardio')).toBe('cardio');
     expect(getWorkoutIcon(theme, 'Caminhada').icon).toBe(Dumbbell);
@@ -207,8 +196,6 @@ describe('getWorkoutTypeFromName', () => {
   });
 
   it('defaults to strength for unclassified and empty names', () => {
-    // The signature allows null but the implementation never returns it; the filter in
-    // `processWorkouts` compares against this default.
     expect(getWorkoutTypeFromName('Push Day')).toBe('strength');
     expect(getWorkoutTypeFromName('')).toBe('strength');
   });
@@ -229,7 +216,6 @@ describe('normalizeMuscleGroup', () => {
   it('collapses anything containing "full" or "body" into full-body', () => {
     expect(normalizeMuscleGroup('Full Body')).toBe('full-body');
     expect(normalizeMuscleGroup('full_body')).toBe('full-body');
-    // Documents the loose match: "body" alone is enough, so 'bodyweight' collapses too.
     expect(normalizeMuscleGroup('bodyweight')).toBe('full-body');
   });
 });
@@ -496,7 +482,6 @@ describe('processWorkouts', () => {
   });
 
   it('normalizes both sides of the muscle group comparison before matching', async () => {
-    // Stored 'Upper Back' vs filter id 'upper-back' must still match.
     stubTables({
       workout_log_exercises: [{ id: 'le-1', exerciseId: 'ex-1' }],
       workout_log_sets: [
@@ -574,7 +559,6 @@ describe('groupWorkoutsByMonth', () => {
   });
 
   it('exposes a stable monthKey alongside the localized heading', () => {
-    // The key is what merging and React keys rely on; the heading is display-only.
     const [section] = groupWorkoutsByMonth([
       historyItem({ dateTimestamp: new Date(2026, 0, 15).getTime() }),
     ]);
@@ -682,7 +666,6 @@ describe('filterWorkoutsBySearch', () => {
   ];
 
   it('returns the original array untouched for an empty query', () => {
-    // Identity matters: the list re-renders on every keystroke and this is the no-op path.
     expect(filterWorkoutsBySearch(sections, '')).toBe(sections);
   });
 

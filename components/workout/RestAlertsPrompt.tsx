@@ -10,11 +10,6 @@ import { NotificationService } from '@/services/NotificationService';
 
 export const REST_ALERTS_PROMPTED_KEY = 'rest_alerts_prompted';
 
-/**
- * Asks for notification permission at the one moment its value is obvious — right after the first
- * completed set, with a rest timer already counting — instead of in a settings screen nobody opens.
- * Asked at most once; a "not now" is remembered and the settings toggle stays the way back.
- */
 export function RestAlertsPrompt({ hasCompletedSet }: { hasCompletedSet: boolean }) {
   const { t } = useTranslation();
   const { notifications, notificationsRestTimer } = useSettings();
@@ -32,7 +27,6 @@ export function RestAlertsPrompt({ hasCompletedSet }: { hasCompletedSet: boolean
         return;
       }
 
-      // Remembered before it is shown, so killing the app mid-prompt never nags again.
       await AsyncStorage.setItem(REST_ALERTS_PROMPTED_KEY, '1');
       if (!cancelled) {
         setVisible(true);

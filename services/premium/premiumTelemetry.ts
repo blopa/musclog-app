@@ -1,5 +1,3 @@
-// Sends Premium failures to Sentry (consent is checked inside `captureMessage`). Fire and forget:
-// reporting must never change what the person sees or throw into a purchase.
 import {
   premiumFailureReport,
   type PremiumReportDetail,
@@ -25,7 +23,5 @@ export function reportPremiumFailure(
       tags: report.tags,
       fingerprint: report.fingerprint,
     }).catch(() => {});
-  } catch {
-    // Never throws.
-  }
+  } catch {}
 }

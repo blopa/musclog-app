@@ -28,14 +28,14 @@
     {
       "id": "BOTH-SUBSCRIPTION-HARD-CANCEL",
       "file": "components/cameraShutter.ts",
-      "checked": "2026-11-18",
-      "reason": "The text matched is a code comment about a native camera call that 'cannot be cancelled'. The code has no subscription, purchase or membership screen outside the optional Premium feature (hidden behind a build flag until its release; it is cancelled in the store account, which the app links through manageSubscriptionUrl)."
+      "checked": "2026-11-30",
+      "reason": "The text matched is a code comment about a native camera call that 'cannot be cancelled'. The only subscription is Musclog Iron, cancelled in the store account, which the app links through manageSubscriptionUrl; the supporter purchases are one-time, so there is nothing to cancel."
     },
     {
       "id": "BOTH-LOOTBOX-ODDS",
       "file": "data/exerciseCatalogue.ts",
-      "checked": "2026-11-18",
-      "reason": "The pattern 'gacha' matches inside the Portuguese 'agachamento' (squat) and its forms in the exercise catalogue and locale data. There is no loot box, random reward or in-app purchase."
+      "checked": "2026-11-30",
+      "reason": "The pattern 'gacha' matches inside the Portuguese 'agachamento' (squat) and its forms in the exercise catalogue and locale data. There is no loot box or random reward: the in-app purchases are the Musclog Iron subscription and the supporter purchases, which each give the same stated badge."
     },
     {
       "id": "RN-OTA-UNDECLARED",

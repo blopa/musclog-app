@@ -22,7 +22,6 @@ jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
     get: jest.fn().mockResolvedValue('medium'),
     getSendFoundationFoodsToLlm: jest.fn().mockResolvedValue(true),
-    // Index 3 is fiber: hidden, so the on-device estimate makes no fiber request.
     getNutritionDisplay: jest.fn().mockResolvedValue('11101'),
   },
 }));
@@ -31,8 +30,6 @@ const KNOWN_FOOD_ID = 'food-rice';
 
 jest.mock('@/database/services/NutritionService', () => ({
   NutritionService: {
-    // Mirrors the real contract: a foodId the database knows gets real macros, any other
-    // foodId is stripped so the ingredient is treated as unmatched.
     normalizeAiMealIngredients: jest.fn(async (ingredients: { foodId?: string }[]) =>
       ingredients.map((ingredient) => {
         if (!ingredient.foodId) {
@@ -67,7 +64,6 @@ describe('trackMeal (thinking mode: verified path)', () => {
           },
         ],
       })
-      // The on-device estimate asks for a nutrition label per 100 g; 165 kcal at 150 g is 248.
       .mockResolvedValueOnce({
         foods: [{ name: 'Chicken', kcal: 165, protein: 31, carbs: 0, fat: 3.6 }],
       });
@@ -197,7 +193,6 @@ describe('trackMeal (thinking levels above medium)', () => {
       }
 
       if (prompt.includes('Nutrition facts labels')) {
-        // The added food claims 1 kcal with 50 g of fat per 100 g: not plausible.
         return prompt.includes('Mystery')
           ? { foods: [label('Mystery', 1, 0, 0, 50)] }
           : { foods: [label('Chicken', 165, 31, 0, 3.6)] };
@@ -244,7 +239,6 @@ describe('trackMeal (thinking levels above medium)', () => {
 
     expect(calls.recipe).toBe(3);
     expect(progress).toContain('comparing');
-    // The second round finds the same oil already listed and adds nothing, but is still asked.
     expect(calls.review).toBe(2);
   });
 });

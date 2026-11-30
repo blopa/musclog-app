@@ -57,7 +57,6 @@ export function usePastWorkoutDetail({ visible, workoutId }: UsePastWorkoutDetai
     }
 
     const id = workoutId;
-    // Use a local helper so setIsLoading is not directly in the effect body
     const startLoading = () => {
       setIsLoading(true);
     };

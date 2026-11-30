@@ -38,7 +38,6 @@ describe('captureAsyncStorageDump', () => {
     await AsyncStorage.multiSet([
       [ENCRYPTION_KEY, 'secret'],
       [TEMP_NUTRITION_PLAN, '{}'],
-      // Restoring another install's copy could say no lock is on before the table is read.
       [SETTINGS_MIRROR_STORAGE_KEY, '{"appLockScopesRaw":""}'],
       ['onboardingCompleted', 'true'],
     ]);
@@ -56,12 +55,6 @@ describe('captureAsyncStorageDump', () => {
     expect(await captureAsyncStorageDump()).toEqual({ onboardingCompleted: 'true' });
   });
 
-  /**
-   * The payloads were already excluded, but the index that points at them and the schema
-   * version marker were not — so an export embedded a list of backups whose contents were
-   * deliberately left out. Restoring it wrote a phantom index whose entries read back
-   * `null`, plus another install's db-version marker. All three are one predicate now.
-   */
   it('excludes the web recovery-point bookkeeping, not just its payloads', async () => {
     await AsyncStorage.multiSet([
       [`${WEB_BACKUP_DATA_PREFIX}abc`, '{"dump":true}'],

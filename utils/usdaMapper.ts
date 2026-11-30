@@ -70,7 +70,6 @@ export function mapUSDAFoodToUnified(
   const servingSizeUnit = brandedFood.servingSizeUnit || 'g';
   const servingSize = servingSizeValue ? `${servingSizeValue}${servingSizeUnit}` : '100g';
 
-  // When the USDA serving is in grams, convert to oz for imperial users
   let descriptionAmount: number | string;
   let descriptionUnit: string;
   if (servingSizeUnit === 'g') {
@@ -79,7 +78,6 @@ export function mapUSDAFoodToUnified(
       units === 'imperial' ? Math.round(gramsToDisplay(rawGrams, units)) : rawGrams;
     descriptionUnit = i18n.t(getMassUnitI18nKey(units));
   } else {
-    // Non-gram unit (ml, cup, etc.) — keep as-is combined in the amount field
     descriptionAmount = servingSize;
     descriptionUnit = '';
   }

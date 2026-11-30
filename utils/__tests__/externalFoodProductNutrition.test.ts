@@ -19,7 +19,7 @@ describe('externalFoodProduct nutrition parsing', () => {
           { nutrientNumber: '1005', value: 30 },
           { nutrientNumber: '1004', value: 8 },
           { nutrientNumber: '1079', value: 4 },
-          { nutrientNumber: '1093', value: 500 }, // sodium in mg -> 0.5 g
+          { nutrientNumber: '1093', value: 500 },
         ],
       };
 
@@ -39,7 +39,6 @@ describe('externalFoodProduct nutrition parsing', () => {
         foodNutrients: [{ nutrientNumber: '1008', value: 100 }],
       };
 
-      // 100 kcal per 50g serving -> 200 kcal per 100g.
       expect(parseProductNutritionPer100g('usda', product).calories).toBe(200);
     });
 
@@ -66,7 +65,6 @@ describe('externalFoodProduct nutrition parsing', () => {
       expect(result).toMatchObject({
         calories: 180,
         protein: 9,
-        // Musclog = EU net carbs (22) normalized to total = 22 + 3 (fiber) = 25.
         carbs: 25,
         fat: 6,
         fiber: 3,
@@ -213,8 +211,6 @@ describe('externalFoodProduct nutrition parsing', () => {
         },
       };
 
-      // OFF reports net carbs (EU convention) with no `carbohydrates-total`, so carbs are
-      // normalized to canonical total = 18 (net) + 1 (fiber) = 19. See utils/carbsConvention.ts.
       expect(parseCoreMacrosFromAlternateSource(state as any)).toEqual({
         calories: 150,
         protein: 7,

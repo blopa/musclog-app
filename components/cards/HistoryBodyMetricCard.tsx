@@ -19,7 +19,6 @@ type HistoryEntry = {
   opacity?: number;
 };
 
-// History Entry Card Component
 export function HistoryBodyMetricCard({ entry }: { entry: HistoryEntry }) {
   const theme = useTheme();
   const IconComponent = entry.icon;

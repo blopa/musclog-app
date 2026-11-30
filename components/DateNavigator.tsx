@@ -11,9 +11,7 @@ import { type DatePickerDayStatus, DatePickerModal } from './modals/DatePickerMo
 type DateNavigatorProps = {
   selectedDate: Date;
   onDateChange: (date: Date) => void | Promise<void>;
-  /** Drops the outer padding, for the `center` slot of `ScreenHeader`, which pads itself. */
   compact?: boolean;
-  /** Marks days in the picker; see `DatePickerModal`. Keep the reference stable. */
   loadDayStatuses?: (
     gridStart: Date,
     gridEnd: Date

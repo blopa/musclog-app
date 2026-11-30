@@ -42,7 +42,6 @@ import {
 } from '@/utils/premium/premiumLinks';
 import { websitePageUrl } from '@/utils/websiteUrl';
 
-/** One whole key per busy line (stage of a purchase, reset, switch), so the translation check sees each. */
 export const PREMIUM_BUSY_KEYS: Record<PremiumBusyLine, string> = {
   store: 'premium.progress.store',
   confirming: 'premium.progress.confirming',
@@ -51,7 +50,6 @@ export const PREMIUM_BUSY_KEYS: Record<PremiumBusyLine, string> = {
   toggle: 'premium.progress.toggle',
 };
 
-/** The text colour a notice of this tone is drawn in. */
 function toneColor(tone: PremiumNoticeTone | null, theme: Theme): string {
   switch (tone) {
     case 'error':
@@ -75,7 +73,6 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
   const { t, i18n } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
   const premium = usePremium({ load: visible });
-  // Musclog Iron is for adults: someone whose birthday says otherwise gets no way to buy or switch on.
   const underAge = useCloudAiBlockedForAge(visible);
   const { view, busy, activity, consentNeeded } = premium;
   const busyLine = busyLineFor(activity);
@@ -91,8 +88,6 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
   const renewal = formatRenewalDate(view.resetsAt, locale);
   const manageUrl = manageSubscriptionUrl(Platform.OS);
 
-  // A failure belongs to the screen it was shown on: closing it forgets it, so the next open starts
-  // clean (one that landed while closed is shown on the next open).
   useEffect(() => {
     if (!visible) {
       return undefined;
@@ -106,8 +101,6 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
     setDialogOpen(true);
   };
 
-  // A purchase or restore that succeeded still needs the consent before the switch can turn on. The
-  // question is pending in a store, so it is asked even when the modal was closed while it finished.
   useEffect(() => {
     if (!visible || !consentPending || busy) {
       return;
@@ -115,7 +108,6 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
 
     let cancelled = false;
 
-    // Deferred a tick so no state is set synchronously inside the effect.
     Promise.resolve().then(() => {
       if (cancelled || !takePremiumConsentPending()) {
         return;
@@ -179,7 +171,6 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
     );
   };
 
-  /** A polite status line with a spinner; never a countdown or a percentage. */
   const renderBusyLine = () => {
     if (!busyLine) {
       return null;
@@ -203,7 +194,6 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
     );
   };
 
-  /** On the paywall the wait is a centered loader over a dim layer, not a line squeezed above the button. */
   const renderBusyOverlay = () => {
     if (!busyLine) {
       return null;
@@ -264,7 +254,6 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
       return renderUnderAge();
     }
 
-    // Beside Subscribe, Restore is a quiet link; on its own it is the screen's one button.
     let restoreAction: ReactNode = null;
 
     if (view.canRestore && view.canSubscribe) {
@@ -337,7 +326,6 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
             label: t('premium.useForAi'),
             subtitle: t('premium.useForAiHint'),
             value: premium.useHostedAi,
-            // Switching it off stays possible when the period has run out; only switching on needs an active one.
             disabled: !((view.canUseHosted && !underAge) || premium.useHostedAi) || busy,
             onValueChange: (on: boolean) => {
               handleToggle(on);
@@ -393,8 +381,6 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
           <View className="gap-8">
             <PremiumBenefitList />
             <PremiumComparison priceString={premium.priceString} />
-            {/* In the scroll, not the pinned footer: at large text the footer would leave the
-                paywall almost no room. The consent asks for the same acceptance before Iron is on. */}
             <Text
               style={{ color: theme.colors.text.secondary, fontSize: theme.typography.fontSize.sm }}
             >
@@ -522,8 +508,6 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
           confirmLabel={dialogCopy.confirm}
           cancelLabel={dialogCopy.cancel}
           variant={dialogCopy.variant}
-          // The consent text is long and longer still in other languages: on a small screen the body
-          // scrolls and the buttons stay on screen.
           scrollable
         />
       </View>

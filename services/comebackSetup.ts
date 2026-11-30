@@ -22,23 +22,18 @@ import { startedState } from '@/utils/comeback/comebackTransitions';
 import { handleError } from '@/utils/handleError';
 import { shortPlanTemplateIndex } from '@/utils/onboardingTraining';
 
-/** The steps of a setup that can fail on their own without undoing the others. */
 export type ComebackSetupStep =
   'gym' | 'plan' | 'goal' | 'weight' | 'nutrition' | 'tracking' | 'notifications';
 
 export type ComebackSetupInput = {
   track: ComebackTrack;
   answers: ComebackAnswers;
-  /** A weigh-in for today (kg) that becomes day 1; skipped when absent. */
   todayWeightKg?: number | null;
-  /** Make the weekly workout goal the chosen days a week (the person ticked it). */
   setWeeklyGoal?: boolean;
-  /** Switch the food diary to this depth now (the person flipped the toggle); never done silently. */
   applyTrackingDepth?: ComebackTrackingDepth | null;
 };
 
 export type ComebackSetupResult = {
-  /** Always true once the state is written: a failed step never stops the comeback from starting. */
   started: boolean;
   failures: ComebackSetupStep[];
   nutrition: ComebackNutritionResult | null;
@@ -54,22 +49,12 @@ async function attempt<T>(
     return await work();
   } catch (error) {
     failures.push(step);
-    // The caller shows ONE summary of what failed; a snackbar per step would stack up.
     await handleError(error, `comebackSetup.${step}`, { showSnackbar: false });
 
     return null;
   }
 }
 
-/**
- * Starts a comeback: writes the state first (so a later failure cannot leave the person with a
- * half-configured app and no comeback), then does each part best-effort and reports what failed.
- *
- *  - workouts: a gym profile only if there is none; a weekly plan from the short template only if
- *    asked for and not already created; the weekly goal only if the person ticked it.
- *  - food: today's weigh-in as day 1, then MAINTENANCE targets (the deficit is offered later, at
- *    the week-2 check-in); "keep my targets" writes nothing.
- */
 export async function startComeback(input: ComebackSetupInput): Promise<ComebackSetupResult> {
   const failures: ComebackSetupStep[] = [];
   const today = localDayStartMs(new Date());

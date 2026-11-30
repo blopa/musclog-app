@@ -19,13 +19,8 @@ import { FullScreenModal } from './FullScreenModal';
 import { TimePickerInput } from './TimePickerInput';
 import { TimePickerModal } from './TimePickerModal';
 
-/**
- * A date or time card needs about 230px (icon, edit mark and a "November 7, 2026" line). Two of
- * them stop sharing a row below that, so on a phone they stack instead of crushing their text.
- */
 const DATE_TIME_FIELD_CLASS = 'grow basis-[240px]';
 
-// Divider component
 function SectionDivider() {
   return <View className="bg-background-white10 h-px" />;
 }
@@ -62,11 +57,9 @@ export default function EditWorkoutMetadataModal({
   const [completedAt, setCompletedAt] = useState(new Date(initialCompletedAt));
   const [isSaving, setIsSaving] = useState(false);
 
-  // Exercise reordering state
   const hasExercises = workoutLogId && logExercises && logExercises.length > 0 && exercises;
   const [exerciseOptions, setExerciseOptions] = useState<SelectorOption<string>[]>([]);
 
-  // Initialize exercise options when modal opens
   useEffect(() => {
     let isMounted = true;
 
@@ -103,7 +96,6 @@ export default function EditWorkoutMetadataModal({
     };
   }, [visible, logExercises, exercises, theme, hasExercises]);
 
-  // Picker states
   const [pickerConfig, setPickerConfig] = useState<{
     type: 'date' | 'time';
     target: 'started' | 'completed';

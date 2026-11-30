@@ -45,7 +45,6 @@ describe('getMuscleGroupTranslationKey', () => {
     expect(getMuscleGroupTranslationKey('')).toBe('workout.muscleGroups.other');
     expect(getMuscleGroupTranslationKey('neck')).toBe('workout.muscleGroups.other');
     expect(getMuscleGroupTranslationKey('full_body')).toBe('workout.muscleGroups.other');
-    // The optional-chained `muscleGroup?.toLowerCase()` is the only nullish guard in the file.
     expect(getMuscleGroupTranslationKey(undefined)).toBe('workout.muscleGroups.other');
     expect(getMuscleGroupTranslationKey(null)).toBe('workout.muscleGroups.other');
   });
@@ -65,8 +64,6 @@ describe('getExerciseTypeTranslationKey / getMechanicTypeTranslationKey', () => 
   });
 
   it('shares one namespace, so equipment and mechanic values must not collide', () => {
-    // Both helpers write into `workout.exerciseTypes.*`; a mechanic type named like an
-    // equipment type would silently resolve to the same translation entry.
     expect(getExerciseTypeTranslationKey('cable')).toBe(getMechanicTypeTranslationKey('Cable'));
   });
 
@@ -86,7 +83,6 @@ describe('getExerciseTypeTranslationKey / getMechanicTypeTranslationKey', () => 
 });
 
 describe('exercise type labels', () => {
-  // The key is built at runtime, so `npm run check-translations` cannot see a missing label.
   const catalogue = require('@/data/exercisesData.json') as {
     equipmentType?: string | null;
     mechanicType?: string | null;

@@ -8,7 +8,6 @@ export interface ProgressWeightHistory {
   trend: WeightPoint[];
 }
 
-/** Builds visible display data from an expanded, UTC-day-normalized kilogram history. */
 export function prepareProgressWeightHistory(
   expandedObservedKg: WeightPoint[],
   visibleStartDayKey: number,

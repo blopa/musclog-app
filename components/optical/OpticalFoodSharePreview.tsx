@@ -11,7 +11,6 @@ interface OpticalFoodSharePreviewProps {
   summary: FoodShareSummary;
 }
 
-/** What a received food is, before the user decides to keep it. Display only. */
 export function OpticalFoodSharePreview({ summary }: OpticalFoodSharePreviewProps) {
   const { t } = useTranslation();
   const { units } = useSettings();

@@ -10,22 +10,14 @@ import { GenericCard } from './GenericCard';
 
 type MoodSelectorCardProps = {
   disabled?: boolean;
-  value: number; // -1: unrecorded; 0-4: Poor, Low, Okay, Good, Great
+  value: number;
   onChange: (value: number) => void;
-  /** `default` shows icon mood chips only; `enhanced` adds the slider above them. */
   variant?: 'default' | 'enhanced';
-  /** Tighter padding and smaller icons, for the home prompt. */
   compact?: boolean;
 };
 
 const MOOD_ICONS: LucideIcon[] = [Frown, Annoyed, Meh, Smile, Laugh];
 
-/**
- * In a cramped layout (large text, a narrow window) five translated words ("Нормально",
- * "Gemiddeld") no longer fit under their icons. The chosen mood is also named in the tag beside
- * the question, and every icon keeps its accessibility label, so the captions give way rather
- * than being cut off.
- */
 export function showMoodCaptions(windowWidth: number, fontScale: number): boolean {
   return !isCrampedLayout(windowWidth, fontScale);
 }

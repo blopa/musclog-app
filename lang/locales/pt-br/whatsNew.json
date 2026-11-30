@@ -11,6 +11,7 @@
     "back": "Voltar",
     "done": "Concluir",
     "skip": "Pular por enquanto",
+    "notNow": "Agora não",
     "pageOf": "Página {{current}} de {{total}}",
     "saveFailed": "Não foi possível salvar esta escolha. Tente novamente.",
     "loadFailed": "Não foi possível carregar esta escolha.",
@@ -477,6 +478,21 @@
               "label": "Botão central",
               "description": "Você pode mudar isso depois em Aparência e início."
             }
+          }
+        }
+      },
+      "v2_19_0": {
+        "supporter": {
+          "title": "Dá uma força?",
+          "description": "Uma pessoa só faz o Musclog: eu. Se ele ganhou um lugar no seu celular, você pode ajudar a mantê-lo.",
+          "items": {
+            "once": "Um pagamento pequeno, sem assinatura",
+            "badge": "Um selo no seu perfil e no ícone do app",
+            "free": "Todos os recursos continuam gratuitos"
+          },
+          "action": {
+            "label": "Apoiar o Musclog",
+            "description": "Depois, você encontra isso em Configurações, em Ajuda e feedback."
           }
         }
       }

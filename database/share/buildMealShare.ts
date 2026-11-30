@@ -64,9 +64,6 @@ export async function buildMealShareEnvelope(
 
   const { meal } = mealData;
 
-  // Every read below is independent per ingredient, so they run together rather than one
-  // round trip at a time — a 20-ingredient recipe was 60+ serialized queries. Order is preserved
-  // because `Promise.all` resolves positionally, which the envelope's row order depends on.
   const resolvedMealFoods = await Promise.all(
     mealData.foods.map(async (model) => ({
       food: await relatedFood(model),
@@ -105,7 +102,6 @@ export async function buildMealShareEnvelope(
         const portion = await link.foodPortion;
         return isActive(link) && isActive(portion) ? { link, portion } : undefined;
       } catch {
-        // A broken optional portion link does not make the meal itself unshareable.
         return undefined;
       }
     })
@@ -183,7 +179,6 @@ export async function buildMealShareEnvelope(
       rootTable: MEAL_SHARE_SPEC.rootTable,
       summary: {
         description: meal.description || undefined,
-        // The value, not the asset: a remote photo rides along as a URL and embeds nothing.
         hasImage: Boolean(mealImage.value),
         ingredients,
         name: meal.name,
@@ -194,8 +189,6 @@ export async function buildMealShareEnvelope(
         totals: await meal.getTotalNutrients(),
       },
     },
-    // Only the meal's OWN photo counts here: an ingredient's photo is never embedded
-    // (`applyCarriedFoodImage`), so it can neither cost transfer time nor go missing.
     photo: mealImage.outcome,
   };
 }

@@ -7,17 +7,8 @@ export const mockDatabase = database as jest.Mocked<typeof database>;
 
 export const BODY_WEIGHT_KG = 0;
 
-/** Volume as the service computes it: an average-1RM estimate, not weight x reps. */
 export const vol = (weight: number, reps: number, repsInReserve = 0, equipmentType = 'barbell') =>
   calculateSetVolume(weight, reps, repsInReserve, equipmentType, BODY_WEIGHT_KG);
-
-// ---------------------------------------------------------------------------
-// In-memory database fixture
-//
-// Sets no longer carry `exercise_id` / `workout_log_id`: they hang off a
-// `workout_log_exercises` row, and the service reads their values straight out of
-// `_raw`. The fixture builds those three tables from a flat, readable set list.
-// ---------------------------------------------------------------------------
 
 export interface SetSpec {
   exerciseId: string;
@@ -153,7 +144,6 @@ export function matchesClause(raw: Record<string, unknown>, clause: any): boolea
   const actual = raw[clause.field];
   const condition = clause.condition;
 
-  // `Q.where('exercise_id', exerciseId)` passes a bare value rather than a Q operator.
   if (condition === null || typeof condition !== 'object') {
     return actual === condition;
   }
@@ -199,7 +189,6 @@ export function queryFixture(rows: Row[], clauses: any[]): Row[] {
   return result;
 }
 
-/** Points `database.get(table)` at the fixture, dispatching by table name. */
 export function installFixture(tables: Partial<Record<string, Row[]>>) {
   mockDatabase.get.mockImplementation(
     (table: string) =>

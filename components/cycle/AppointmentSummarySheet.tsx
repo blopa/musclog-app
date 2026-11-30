@@ -13,11 +13,6 @@ import { handleError } from '@/utils/handleError';
 
 const RANGES: SummaryRangeMonths[] = [3, 6, 12];
 
-/**
- * The appointment summary on its own: pick a range, create the PDF. Reached from the care card on
- * the cycle screen and from cycle settings — the card used to open the whole settings modal and
- * leave the person to find the summary near the bottom of it.
- */
 export function AppointmentSummarySheet({
   visible,
   onClose,

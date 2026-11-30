@@ -52,7 +52,6 @@ export function SelectModal({
           }}
           onPress={(e) => e.stopPropagation()}
         >
-          {/* Header */}
           <View
             className="border-b border-border-dark px-4 py-5"
             style={{ backgroundColor: theme.colors.background.cardElevated }}
@@ -60,7 +59,6 @@ export function SelectModal({
             <Text className="text-xl font-bold text-text-primary">{title}</Text>
           </View>
 
-          {/* Options */}
           <ScrollView style={{ maxHeight: 320 }}>
             {options.map((option) => {
               const isSelected = option.value === selectedValue;

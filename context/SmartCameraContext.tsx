@@ -46,15 +46,8 @@ export function SmartCameraProvider({ children }: { children: ReactNode }) {
   const onBarcodeScannedRef = useRef<((data: string) => void) | undefined>(undefined);
   const [hasBarcodeCallback, setHasBarcodeCallback] = useState(false);
 
-  // Permission lives here so useCameraPermissions() is mounted for the app's lifetime and
-  // both camera modals share one request flow. On native the underlying check is synchronous,
-  // so `permission` is never null; on web it is null only while a supported browser's
-  // Permissions API query resolves (the shell renders its "requesting permission" state for
-  // that moment — see utils/webCameraPermissions.ts).
   const [permission, requestPermission] = useCameraPermissions();
 
-  // Request permission when the camera opens and we know it isn't granted.
-  // Guard on permission !== null to avoid triggering while the web check is in flight.
   useEffect(() => {
     if (!isVisible) {
       return;
@@ -67,9 +60,6 @@ export function SmartCameraProvider({ children }: { children: ReactNode }) {
 
   const permissionGranted = permission?.granted ?? null;
 
-  // Every entry point hides its own camera button on a device without a camera; this is the
-  // backstop for the ones that cannot (a widget tap, an old shortcut), so none of them opens an
-  // empty viewfinder.
   const openCamera = useCallback(
     (options?: OpenCameraOptions) => {
       if (!hasCamera) {

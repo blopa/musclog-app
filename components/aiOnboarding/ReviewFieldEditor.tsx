@@ -44,7 +44,6 @@ type TextField = (typeof TEXT_FIELDS)[number];
 const isTextField = (field: FieldKey): field is TextField =>
   (TEXT_FIELDS as readonly string[]).includes(field);
 
-/** The unit shown beside a text field, or nothing for a name. */
 function unitLabel(field: TextField, units: Units): string | undefined {
   switch (field) {
     case 'heightCm':
@@ -58,7 +57,6 @@ function unitLabel(field: TextField, units: Units): string | undefined {
   }
 }
 
-/** A measurement as the text field starts out: in the person's unit, one decimal at most. */
 function initialText(field: TextField, draft: OnboardingAnswersDraft, units: Units): string {
   switch (field) {
     case 'fullName':
@@ -76,10 +74,6 @@ function initialText(field: TextField, draft: OnboardingAnswersDraft, units: Uni
   }
 }
 
-/**
- * The control that edits one answer in place. Every edit goes through `editField`, the same
- * validator an import uses, so the screen cannot accept a value the other routes would refuse.
- */
 export function ReviewFieldEditor({
   field,
   draft,

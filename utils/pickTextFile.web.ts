@@ -1,6 +1,5 @@
 import type { PickTextFileResult } from './pickTextFile';
 
-/** Browser variant of {@link pickTextFile}: a hidden file input, with the size checked before reading. */
 export function pickTextFile({ maxBytes }: { maxBytes: number }): Promise<PickTextFileResult> {
   return new Promise((resolve, reject) => {
     const input = document.createElement('input');

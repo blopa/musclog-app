@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -8,9 +8,12 @@ const { THEME_DEFINITIONS, THEME_IDS } = require('../../theme.registry') as {
   THEME_DEFINITIONS: Record<string, { palette: Record<string, string> }>;
   THEME_IDS: string[];
 };
-const { generateThemeIconBackgrounds, recolorPixels } =
+type Placement = { cx: number; cy: number; radius: number; textLift: number };
+const { BADGE_PLACEMENT, generateThemeIconBackgrounds, recolorPixels } =
   require('../generate-theme-icon-backgrounds') as {
+    BADGE_PLACEMENT: { adaptive: Placement; opaque: Placement };
     generateThemeIconBackgrounds: (options: {
+      badgePath?: string;
       glassEffectPath: string;
       logger: { log: (message: string) => void };
       outputDirectory: string;
@@ -187,7 +190,10 @@ describe('generate-theme-icon-backgrounds', () => {
       });
 
       expect(generated.map((file) => path.basename(file))).toEqual(
-        THEME_IDS.map((themeId) => `icon-bg-${themeId}.png`)
+        THEME_IDS.flatMap((themeId) => [
+          `icon-bg-${themeId}.png`,
+          `icon-bg-${themeId}-supporter.png`,
+        ])
       );
 
       const sampleColors: number[][] = [];
@@ -196,6 +202,9 @@ describe('generate-theme-icon-backgrounds', () => {
         expect(info).toMatchObject({ channels: 4, height, width });
         expect(data[3]).toBe(0);
         expect(data[7]).toBe(128);
+        if (file.endsWith('-supporter.png')) {
+          continue;
+        }
         sampleColors.push([...data.subarray((4 * width + 6) * 4, (4 * width + 6) * 4 + 3)]);
 
         const top = [...data.subarray((1 * width + 6) * 4, (1 * width + 6) * 4 + 3)];
@@ -311,5 +320,87 @@ describe('generate-theme-icon-backgrounds', () => {
     } finally {
       await rm(directory, { force: true, recursive: true });
     }
+  });
+
+  it('puts the supporter badge lower right, differently for the adaptive and the iOS art', async () => {
+    const directory = await mkdtemp(path.join(tmpdir(), 'musclog-badged-theme-icons-'));
+    const sourcePath = path.join(directory, 'source.png');
+    const glassEffectPath = path.join(directory, 'glass.png');
+    const textPath = path.join(directory, 'text.png');
+    const badgePath = path.join(directory, 'badge.svg');
+    const outputDirectory = path.join(directory, 'output');
+    const width = 128;
+    const height = 128;
+    const blank = Buffer.alloc(width * height * 4);
+    const solid = Buffer.alloc(width * height * 4, 0);
+    for (let index = 0; index < width * height; index += 1) {
+      solid[index * 4] = 120;
+      solid[index * 4 + 1] = 120;
+      solid[index * 4 + 2] = 120;
+      solid[index * 4 + 3] = 255;
+    }
+    await sharp(solid, { raw: { channels: 4, height, width } })
+      .png()
+      .toFile(sourcePath);
+    await sharp(blank, { raw: { channels: 4, height, width } })
+      .png()
+      .toFile(glassEffectPath);
+    await sharp(blank, { raw: { channels: 4, height, width } })
+      .png()
+      .toFile(textPath);
+    await writeFile(
+      badgePath,
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#ffffff"/></svg>'
+    );
+
+    try {
+      await generateThemeIconBackgrounds({
+        badgePath,
+        glassEffectPath,
+        logger: { log: () => undefined },
+        outputDirectory,
+        sourcePath,
+        textPath,
+      });
+      const pixelAt = async (file: string, position: { cx: number; cy: number }) => {
+        const { data, info } = await sharp(path.join(outputDirectory, file))
+          .raw()
+          .toBuffer({ resolveWithObject: true });
+        const x = Math.round((position.cx * width) / 1024);
+        const y = Math.round((position.cy * height) / 1024);
+        const offset = (width * y + x) * info.channels;
+
+        return [...data.subarray(offset, offset + 3)];
+      };
+      const white = [255, 255, 255];
+      const badged = 'icon-bg-kinetic-depth-supporter.png';
+      const { adaptive, opaque } = BADGE_PLACEMENT;
+
+      expect(await pixelAt(badged, adaptive)).toEqual(white);
+      expect(await pixelAt(`opaque/${badged}`, opaque)).toEqual(white);
+      expect(await pixelAt('icon-bg-kinetic-depth.png', adaptive)).not.toEqual(white);
+      expect(await pixelAt('opaque/icon-bg-kinetic-depth.png', opaque)).not.toEqual(white);
+      // The centre of the artwork stays clear on both.
+      expect(await pixelAt(badged, { cx: 512, cy: 512 })).not.toEqual(white);
+    } finally {
+      await rm(directory, { force: true, recursive: true });
+    }
+  });
+
+  it('keeps the badge clear of the lettering, and inside the safe zone where Android crops', () => {
+    // The lettering of assets/icon-bg-text.png ends here, in the 1024 canvas.
+    const letteringBottom = 660;
+    const { adaptive, opaque } = BADGE_PLACEMENT;
+
+    for (const placement of [adaptive, opaque]) {
+      expect(placement.cy - placement.radius).toBeGreaterThan(letteringBottom - placement.textLift);
+      expect(placement.cx).toBeGreaterThan(512);
+      expect(placement.cy).toBeGreaterThan(512);
+    }
+
+    expect(Math.hypot(adaptive.cx - 512, adaptive.cy - 512) + adaptive.radius).toBeLessThanOrEqual(
+      313
+    );
+    expect(Math.max(opaque.cx, opaque.cy) + opaque.radius).toBeLessThan(879);
   });
 });

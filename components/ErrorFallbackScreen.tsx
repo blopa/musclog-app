@@ -16,7 +16,7 @@ type ErrorFallbackScreenProps = {
 export function ErrorFallbackScreen({ error, resetError, errorInfo }: ErrorFallbackScreenProps) {
   const { t } = useTranslation();
   const router = useRouter();
-  const [showDetails, setShowDetails] = useState(!isProduction()); // Show details by default in development
+  const [showDetails, setShowDetails] = useState(!isProduction());
 
   useEffect(() => {
     NotificationService.dismissActiveWorkoutNotification();

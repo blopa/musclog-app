@@ -20,7 +20,6 @@ import { useEnergyUnit } from './useEnergyUnit';
 import { useFoods } from './useFoods';
 import { useSettings } from './useSettings';
 
-// Unified search result type
 export type UnifiedFoodResult = {
   id: string;
   name: string;
@@ -40,10 +39,9 @@ export type UnifiedFoodResult = {
   ecoscore?: string;
   novaGroup?: number;
   labels?: FoodLabels;
-  _raw?: Food | Record<string, unknown> | SearchResultProduct | USDAFood; // Original data from API or database
+  _raw?: Food | Record<string, unknown> | SearchResultProduct | USDAFood;
 };
 
-// Hook parameters
 export interface UseUnifiedFoodSearchProps {
   searchTerm: string;
   enabled?: boolean;
@@ -75,12 +73,10 @@ export function useUnifiedFoodSearch({
   const prevDebouncedRef = useRef(searchTerm.trim());
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // API pagination states
   const [apiOffset, setApiOffset] = useState(0);
   const [isLoadingMoreAPI, setIsLoadingMoreAPI] = useState(false);
   const [accumulatedApiResults, setAccumulatedApiResults] = useState<SearchResultProduct[]>([]);
 
-  // USDA API states
   const [usdaOffset, setUsdaOffset] = useState(0);
   const [isLoadingMoreUSDA, setIsLoadingMoreUSDA] = useState(false);
   const [accumulatedUsdaResults, setAccumulatedUsdaResults] = useState<USDAFood[]>([]);
@@ -91,7 +87,6 @@ export function useUnifiedFoodSearch({
   const includeUSDA =
     foodSearchSource !== 'none' && (foodSearchSource === 'both' || foodSearchSource === 'usda');
 
-  // Debounce search term
   useEffect(() => {
     if (debounceTimerRef.current) {
       clearTimeout(debounceTimerRef.current);
@@ -163,7 +158,6 @@ export function useUnifiedFoodSearch({
     }
   }, [searchTerm]);
 
-  // Local database search - using built-in pagination from useFoods
   const {
     foods: localFoods,
     isLoading: isLoadingLocal,
@@ -179,7 +173,6 @@ export function useUnifiedFoodSearch({
     batchSize: localLimit,
   });
 
-  // API search using existing hook logic - with pagination
   const {
     data: apiPageResults = [],
     isLoading: isLoadingAPI,
@@ -278,10 +271,9 @@ export function useUnifiedFoodSearch({
       includeAPI &&
       includeOpenFood &&
       Boolean(debouncedSearchTerm && debouncedSearchTerm.length >= 2),
-    staleTime: 1000 * 60 * 5, // 5 minutes
+    staleTime: 1000 * 60 * 5,
   });
 
-  // USDA search
   const {
     data: usdaPageResults = [],
     isLoading: isLoadingUSDA,
@@ -316,23 +308,19 @@ export function useUnifiedFoodSearch({
     staleTime: 1000 * 60 * 5,
   });
 
-  // Accumulate API results when new page is loaded
   useEffect(() => {
     const updateApiResults = () => {
       if (isApiSuccess && apiPageResults.length > 0) {
         if (apiOffset === 0) {
-          // First page - replace accumulated results
           setAccumulatedApiResults(apiPageResults);
           setFirstResolvedApi((prev) => prev ?? 'openfood');
         } else {
-          // Additional pages - append to accumulated results
           setAccumulatedApiResults((prev) => [...prev, ...apiPageResults]);
         }
 
         setIsLoadingMoreAPI(false);
       }
 
-      // Track when API completes (for initial load)
       if ((isApiSuccess || apiError) && !isLoadingAPI) {
         setApiCompleted(true);
       }
@@ -341,7 +329,6 @@ export function useUnifiedFoodSearch({
     updateApiResults();
   }, [isApiSuccess, apiError, apiPageResults, apiOffset, isLoadingAPI]);
 
-  // Accumulate USDA results
   useEffect(() => {
     const updateUsdaResults = () => {
       if (isUsdaSuccess && usdaPageResults.length > 0) {
@@ -363,7 +350,6 @@ export function useUnifiedFoodSearch({
     updateUsdaResults();
   }, [isUsdaSuccess, usdaError, usdaPageResults, usdaOffset, isLoadingUSDA]);
 
-  // Convert local foods to unified format
   const localResults = useMemo(() => {
     if (!includeLocal) {
       return [];
@@ -391,8 +377,8 @@ export function useUnifiedFoodSearch({
           unit: t(getMassUnitI18nKey(units)),
         }),
         brand: food.brand,
-        imageUrl: food.imageUrl, // Include image URL from local database
-        serving_size: `100 ${massUnit}`, // Display standard serving with appropriate unit
+        imageUrl: food.imageUrl,
+        serving_size: `100 ${massUnit}`,
         calories: displayCalories > 0 ? displayCalories : food.calories,
         protein: food.protein,
         carbs: food.carbs,
@@ -404,7 +390,6 @@ export function useUnifiedFoodSearch({
     });
   }, [localFoods, includeLocal, units, t, formatEnergyWithUnit]);
 
-  // Convert API results to unified format
   const apiResultsFormatted = useMemo(() => {
     if (!includeAPI || !includeOpenFood) {
       return [];
@@ -430,7 +415,6 @@ export function useUnifiedFoodSearch({
     return accumulatedUsdaResults.map((food) => mapUSDAFoodToUnified(food, units, energyUnit));
   }, [accumulatedUsdaResults, includeAPI, includeUSDA, units, energyUnit]);
 
-  // Combine and deduplicate results - updates when API completes
   const combinedResults = useMemo(() => {
     if (!debouncedSearchTerm || debouncedSearchTerm.length < 2) {
       return [];
@@ -438,17 +422,13 @@ export function useUnifiedFoodSearch({
 
     const allResults = [...localResults, ...apiResultsFormatted, ...usdaResultsFormatted];
 
-    // Deduplication logic:
-    // 1. If same barcode exists, keep local version (user's data)
-    // 2. If no barcode, deduplicate by name (case-insensitive)
     const seenBarcodes = new Set<string>();
     const seenNames = new Set<string>();
 
     return allResults.filter((result) => {
-      const barcode = result.id; // Both local and API foods use 'id' for barcode
+      const barcode = result.id;
       const normalizedName = (result.name ?? '').toLowerCase().trim();
 
-      // Priority 1: Deduplicate by barcode
       if (barcode) {
         if (seenBarcodes.has(barcode)) {
           return false;
@@ -458,7 +438,6 @@ export function useUnifiedFoodSearch({
         return true;
       }
 
-      // Priority 2: For items without barcode, deduplicate by name
       if (seenNames.has(normalizedName)) {
         return false;
       }
@@ -468,7 +447,6 @@ export function useUnifiedFoodSearch({
     });
   }, [debouncedSearchTerm, localResults, apiResultsFormatted, usdaResultsFormatted]);
 
-  // Separate results by source for filtering
   const resultsBySource = useMemo(
     () => ({
       all: combinedResults,
@@ -479,7 +457,6 @@ export function useUnifiedFoodSearch({
     [combinedResults, localResults, apiResultsFormatted, usdaResultsFormatted]
   );
 
-  // Load more functions
   const loadMoreLocal = useCallback(async () => {
     if (isLoadingMoreFoods) {
       return;
@@ -506,13 +483,11 @@ export function useUnifiedFoodSearch({
     setUsdaOffset((prev) => prev + usdaLimit);
   }, [isLoadingMoreUSDA, usdaLimit]);
 
-  // Check if there might be more results
   const hasMoreLocal = hasMoreFoods;
-  const hasMoreAPI = apiPageResults.length === apiLimit; // If we got a full page, there might be more
+  const hasMoreAPI = apiPageResults.length === apiLimit;
   const hasMoreUSDA = usdaPageResults.length === usdaLimit;
 
-  // Optimized loading states
-  const isLoading = isLoadingLocal; // Only show loading for local search
+  const isLoading = isLoadingLocal;
   const isApiLoading = isLoadingAPI || isLoadingUSDA;
   const hasApiResults = apiResultsFormatted.length > 0 || usdaResultsFormatted.length > 0;
 
@@ -531,18 +506,16 @@ export function useUnifiedFoodSearch({
     usdaCompleted,
     apiError,
     usdaError,
-    error: apiError || usdaError, // Keep for backward compatibility if needed, but discouraged
+    error: apiError || usdaError,
     hasResults: combinedResults.length > 0,
     localCount: localResults.length,
     apiCount: apiResultsFormatted.length + usdaResultsFormatted.length,
     totalCount: combinedResults.length,
-    // Additional states for UI optimization
     hasLocalResults: localResults.length > 0,
     hasApiResults,
     isInitialLoad:
       (isLoadingLocal || (includeOpenFood && !apiCompleted) || (includeUSDA && !usdaCompleted)) &&
       combinedResults.length === 0,
-    // Pagination states
     hasMoreLocal,
     hasMoreAPI,
     hasMoreUSDA,

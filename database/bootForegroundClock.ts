@@ -6,7 +6,6 @@ type Timer = {
   handle?: ReturnType<typeof setTimeout>;
 };
 
-/** A clock and timer queue whose time advances only while the app is active. */
 export class BootForegroundClock {
   private elapsedMs = 0;
   private activeSince: number | null;
@@ -75,7 +74,6 @@ export class BootForegroundClock {
   }
 
   private isActive(state: string | null | undefined): boolean {
-    // Before native AppState initializes, retain the historical foreground behavior.
     return state == null || state === 'active';
   }
 

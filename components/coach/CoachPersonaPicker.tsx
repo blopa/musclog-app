@@ -18,7 +18,6 @@ import { coachAvatarSource } from '@/utils/coachPersonaAvatar';
 
 const AVATAR_PX = 36;
 
-/** A coach's picture as the row's leading element. */
 function Avatar({ source }: { source: ImageSourcePropType }) {
   return (
     <Image
@@ -29,11 +28,6 @@ function Avatar({ source }: { source: ImageSourcePropType }) {
   );
 }
 
-/**
- * Who the coach is: Loggy, a character, or a persona the user wrote. One list for Settings and the
- * onboarding step. It owns its custom-persona editor so the sheet is a child of whatever screen
- * shows the picker, never a sibling modal.
- */
 export function CoachPersonaPicker() {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -43,7 +37,6 @@ export function CoachPersonaPicker() {
   const customComplete = isCustomPersonaComplete(persona.custom);
 
   const handlePress = (id: CoachPersonaId) => {
-    // A custom coach with no name or voice yet cannot be used, so choosing it opens the editor.
     if (id === 'custom' && !customComplete) {
       setIsEditorVisible(true);
       return;

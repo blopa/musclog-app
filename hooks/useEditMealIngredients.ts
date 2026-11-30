@@ -6,13 +6,13 @@ import { MealService } from '@/database/services/MealService';
 import { handleError } from '@/utils/handleError';
 
 export type Ingredient = {
-  localId: string; // stable UI key for editing/removal, even when the same food appears multiple times
-  mealFoodId?: string; // present when loaded from an existing meal (edit mode)
+  localId: string;
+  mealFoodId?: string;
   foodId: string;
   name: string;
-  amount: number; // base amount stored on the meal food row: grams or servings
-  referenceGrams: number; // gram-equivalent used for meal scaling math
-  isPerServing: boolean; // true when amount is a serving count, false when it's grams
+  amount: number;
+  referenceGrams: number;
+  isPerServing: boolean;
   calories: number;
   protein: number;
   carbs: number;

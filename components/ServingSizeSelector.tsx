@@ -58,7 +58,6 @@ export function ServingSizeSelector({
   const { formatDecimal, formatInteger } = useFormatAppNumber();
   const { units } = useSettings();
 
-  // value is always in grams (from parent). Display in g or oz based on units.
   const displayValue = gramsToDisplay(value, units);
   const massUnit = getMassUnitLabel(units);
   const stepAmount = units === 'imperial' ? displayToGrams(STEP_OZ, units) : STEP_GRAMS;
@@ -69,7 +68,6 @@ export function ServingSizeSelector({
     food,
   });
 
-  // Transform database portions to quick sizes format (label in display unit, value stays in grams)
   const databaseQuickSizes = useMemo(() => {
     return portions.filter(hasGramWeight).map((portion) => {
       const display = gramsToDisplay(portion.gramWeight, units);
@@ -161,12 +159,10 @@ export function ServingSizeSelector({
   }, [productMeasures, units, massUnit, t, formatInteger, formatDecimal]);
 
   const effectiveQuickSizes = useMemo(() => {
-    // Explicit quickSizes prop always wins (meal mode, scale mode, etc.)
     if (quickSizes) {
       return quickSizes;
     }
 
-    // Collect API portions (from OFF serving_size and USDA foodMeasures/foodPortions)
     const apiPortions: { label: string; value: number }[] = [];
     if (productServingQuickSize) {
       apiPortions.push(productServingQuickSize);
@@ -178,12 +174,8 @@ export function ServingSizeSelector({
       }
     }
 
-    // Food-specific DB portions (only present when food prop is passed with specific portions)
     const foodDbPortions = databaseQuickSizes;
 
-    // All already-shown items, used for dedup and >=20% proximity check.
-    // Food-specific portions are intentionally first so their labels win over
-    // generic API/default portions with the same gram weight.
     const alreadyShown = [...foodDbPortions, ...apiPortions].filter(
       (p, i, arr) => arr.findIndex((q) => q.value === p.value) === i
     );
@@ -192,12 +184,10 @@ export function ServingSizeSelector({
     let supplement: { label: string; value: number }[] = [];
 
     if (apiCount === 0) {
-      // Rule 1: no API data → show all 4 common fallbacks
       supplement = commonPortionQuickSizes.filter(
         (c) => !alreadyShown.some((s) => s.value === c.value)
       );
     } else if (apiCount <= 2) {
-      // Rule 2: add up to 2 common portions ≥20% different from all already-shown
       const existingGrams = alreadyShown.map((p) => p.value);
       const picked: { label: string; value: number }[] = [];
       while (picked.length < 2) {
@@ -212,7 +202,6 @@ export function ServingSizeSelector({
           break;
         }
 
-        // Prefer the candidate closest to any already-shown gram weight
         candidates.sort((a, b) => {
           const dA = Math.min(...existingGrams.map((g) => Math.abs(a.value - g)));
           const dB = Math.min(...existingGrams.map((g) => Math.abs(b.value - g)));
@@ -223,7 +212,6 @@ export function ServingSizeSelector({
 
       supplement = picked;
     } else if (apiCount === 3) {
-      // Rule 3: add 100g only if no API portion is already 100g
       if (!apiPortions.some((p) => p.value === 100)) {
         const entry = commonPortionQuickSizes.find((p) => p.value === 100);
         if (entry && !alreadyShown.some((s) => s.value === 100)) {
@@ -231,9 +219,7 @@ export function ServingSizeSelector({
         }
       }
     }
-    // Rule 4 (apiCount >= 4): no supplement
 
-    // Build final list: food-specific DB first, then API, then common supplement (deduped)
     const result: { label: string; value: number }[] = foodDbPortions.filter(
       (p, i, arr) => arr.findIndex((q) => q.value === p.value) === i
     );
@@ -263,8 +249,6 @@ export function ServingSizeSelector({
   const handleIncrease = () => onChange(value + stepAmount);
   const handleChangeValue = (displayVal: number) => onChange(displayToGrams(displayVal, units));
 
-  // The reference portion used in "portions" mode: prefer food-specific DB portions,
-  // fall back to the first available quick size.
   const defaultPortionForMode = useMemo(() => {
     const first = portions.find(hasGramWeight);
     if (first) {
@@ -281,7 +265,6 @@ export function ServingSizeSelector({
 
   const canShowPortionMode = showPortionSelector && defaultPortionForMode !== null;
 
-  // Derive serving count from the current gram value so the stepper stays in sync.
   const servingCount = useMemo(() => {
     if (!defaultPortionForMode || defaultPortionForMode.gramWeight <= 0) {
       return 1;

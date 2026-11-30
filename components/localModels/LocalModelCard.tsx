@@ -28,7 +28,6 @@ import {
   totalDownloadBytes,
 } from '@/utils/localModels/install';
 
-/** One whole key per failure, so the translation check sees every sentence. */
 const FAILURE_KEYS: Record<LocalModelFailure, string> = {
   noSpace: 'onDeviceAi.model.failure.noSpace',
   network: 'onDeviceAi.model.failure.network',
@@ -40,11 +39,9 @@ const FAILURE_KEYS: Record<LocalModelFailure, string> = {
 
 type CardVariant = 'main' | 'text' | 'router';
 
-/** Whole keys per variant, so the translation check sees every sentence. */
 const VARIANT_KEYS: Record<
   CardVariant,
   {
-    /** An optional model says what it is for; the main one needs no heading. */
     heading: string | null;
     description: string | null;
     deleteAction: string;
@@ -80,24 +77,14 @@ const VARIANT_KEYS: Record<
 };
 
 type LocalModelCardProps = {
-  /** Which model this card drives; the default is the main on-device model. */
   store?: LocalModelStore;
-  /** `text` (chat) and `router` (voice) are the optional models: own heading, copy and delete. */
   variant?: CardVariant;
   selection: LocalModelSelection;
-  /** When given, the person can leave the photo projector out (onboarding and settings). */
   onSelectionChange?: (selection: LocalModelSelection) => void;
-  /** Settings only: offer deleting an installed model. */
   allowDelete?: boolean;
-  /** Onboarding starts the download from its own button, so the card shows no download button. */
   hideDownloadButton?: boolean;
 };
 
-/**
- * The downloaded on-device model, in every state it can be in: what it is and costs, whether the
- * phone has room, then the download as it runs. Onboarding and Settings share it, so a download
- * started in one is the same one the other shows.
- */
 export function LocalModelCard({
   store = localModelStore,
   variant = 'main',
@@ -114,7 +101,6 @@ export function LocalModelCard({
   const model = useLocalModel(store);
   const textModel = useLocalModel(localTextModelStore);
   const routerModel = useLocalModel(localRouterStore);
-  // Deleting the main model deletes the optional ones too, and the confirmation says so.
   const textModelInstalled = isMain && textModel.state.kind !== 'notInstalled';
   const routerInstalled = isMain && routerModel.state.kind !== 'notInstalled';
   let deleteMessageKey = keys.deleteMessage;

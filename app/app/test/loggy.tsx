@@ -11,13 +11,8 @@ import { THEMES } from '@/theme';
 
 const POSES = Object.keys(LOGGY_POSES) as LoggyPoseName[];
 
-/** The poses shown in every theme: the body, the stripes and props, and food that must stay green. */
 const THEME_POSES: LoggyPoseName[] = ['wave', 'lifting', 'salad'];
 
-/**
- * Every pose, still beside animated, to check the Reanimated layers against the drawn frame, and
- * then a few poses in every theme, to check his greens follow it and the lettuce does not.
- */
 export default function LoggyTestScreen() {
   const theme = useTheme();
 

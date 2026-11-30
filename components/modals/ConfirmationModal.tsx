@@ -23,20 +23,9 @@ type ConfirmationModalProps = {
   maxWidth?: number;
   isLoading?: boolean;
   warning?: string | null;
-  /**
-   * For a message that can outgrow a short window (a long translation, large text, a small phone):
-   * the dialog is bounded to the window and only the message scrolls, so the title and both buttons
-   * stay on screen.
-   */
   scrollable?: boolean;
 };
 
-/**
- * A message that outgrew the dialog: it scrolls between the title and the buttons, with the shared
- * "there is more below" cue (a fade into the dialog's own surface and a chevron that scrolls to the
- * end) so text running under the buttons never looks cut off. Rendered inside the dialog's
- * `SurfaceColorProvider`, so the fade matches its background.
- */
 function ScrollableMessage({ children }: { children: ReactNode }) {
   const theme = useTheme();
   const { scrollProps, FadeIndicator } = useScrollFade();
@@ -77,7 +66,6 @@ export function ConfirmationModal({
   const { height: windowHeight } = useWindowDimensions();
   const { t } = useTranslation();
   const defaultCancelLabel = cancelLabel || t('common.cancel');
-  // Default maxWidth is 30% larger than 320px (416px)
   const modalMaxWidth = maxWidth || theme.size['400'];
 
   const handleConfirm = useCallback(async () => {
@@ -93,14 +81,12 @@ export function ConfirmationModal({
     return variant === 'destructive' ? 'discard' : 'accent';
   };
 
-  // Use backdrop overlay color from theme
   const backdropColor = theme.colors.overlay.backdrop;
 
   const webBackdropStyle = useWebModalLayerStyle({ variant: 'centered' });
 
   const messageBlock = (
     <>
-      {/* Message */}
       <Text
         className="leading-relaxed"
         style={{
@@ -111,7 +97,6 @@ export function ConfirmationModal({
         {message}
       </Text>
 
-      {/* Warning */}
       {warning ? (
         <View
           className="rounded-control border-l-4 p-3"
@@ -134,7 +119,6 @@ export function ConfirmationModal({
     </>
   );
 
-  // Wraps: a long translation of either label stacks the two instead of breaking a word.
   const buttons = (
     <View className="flex-row flex-wrap" style={{ gap: theme.spacing.gap.md }}>
       <Button
@@ -165,19 +149,16 @@ export function ConfirmationModal({
       onRequestClose={isLoading ? () => {} : onClose}
       statusBarTranslucent={Platform.OS !== 'web'}
     >
-      {/* Backdrop */}
       <Pressable
         className="flex-1 items-center justify-center p-4"
         style={[{ backgroundColor: backdropColor }, webBackdropStyle]}
         onPress={isLoading ? undefined : onClose}
       >
-        {/* Modal */}
         <Pressable
           className="w-full overflow-hidden border border-border-dark"
           style={{
             backgroundColor: theme.colors.background.card,
             maxWidth: modalMaxWidth,
-            // The backdrop pads the dialog by 16 on each side (p-4).
             maxHeight: scrollable ? windowHeight - 32 : undefined,
             borderColor: theme.colors.border.accent,
             borderRadius: theme.borderRadius.xl,
@@ -185,7 +166,6 @@ export function ConfirmationModal({
           onPress={(e) => e.stopPropagation()}
         >
           <SurfaceColorProvider color={theme.colors.background.card}>
-            {/* Header */}
             <View
               style={{
                 borderBottomWidth: theme.borderWidth.thin,
@@ -207,7 +187,6 @@ export function ConfirmationModal({
               </View>
             </View>
 
-            {/* Content */}
             {scrollable ? (
               <>
                 <ScrollableMessage>{messageBlock}</ScrollableMessage>

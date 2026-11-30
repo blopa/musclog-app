@@ -9,8 +9,6 @@ import type {
   CyclePeriodDto,
 } from './types';
 
-// Plain shapes of the pre-v36 rows, so the same conversion serves the boot migration (which has
-// WatermelonDB models) and a restored old backup (which has raw JSON).
 export interface LegacyCycle {
   id: string;
   avgCycleLength: number;
@@ -31,9 +29,7 @@ export interface LegacyPeriod {
 export interface LegacyMetric {
   type: 'period_flow' | 'period_symptoms';
   date: number;
-  /** Decrypted value: the flow level 1-5, or the symptom count. */
   value: number;
-  /** Comma-joined symptom keys (symptoms only). */
   note: string | null;
   timezone: string | null;
 }
@@ -56,7 +52,6 @@ const FLOW_TO_BLEEDING: Record<number, BleedingLevel> = {
   5: 'very_heavy',
 };
 
-/** A legacy period still "open" after this long was forgotten, not ongoing. */
 const STALE_OPEN_DAYS = 14;
 
 export function convertLegacyCycleData(input: {
@@ -89,9 +84,6 @@ export function convertLegacyCycleData(input: {
         return { ...base, endDate: null, endKind: stale ? 'unknown' : 'open' };
       }
 
-      // The old "past period" and backfill paths invented an end from the average duration and
-      // stored it as if it were logged. An end that matches that formula exactly is flagged as
-      // estimated so it neither feeds the average period length nor passes as a fact.
       const inferred = p.startDate + (avgDuration - 1) * MS_PER_SOLAR_DAY;
 
       return {
@@ -147,7 +139,6 @@ export function convertLegacyCycleData(input: {
         .filter(Boolean);
       for (const key of keys) {
         if (!log.symptoms.some((s) => s.key === key)) {
-          // The old format recorded that a symptom was present, never how strongly.
           log.symptoms.push({ key, severity: null });
         }
       }

@@ -12,7 +12,6 @@ type FoodNotFoundModalProps = {
   onTryAiScan?: () => void;
   onSearchAgain?: () => void;
   onCreateCustom?: () => void;
-  /** When false, the "Try AI Camera" option is hidden. Defaults to true for backward compatibility. */
   isAiEnabled?: boolean;
 };
 
@@ -27,8 +26,6 @@ export function FoodNotFoundModal({
   const theme = useTheme();
   const { t } = useTranslation();
   const isCramped = useIsCramped();
-  // When the layout is cramped the leading icon tile takes the room the label needs ("Personalizado" broke
-  // mid-word beside it); the label and its description say everything the icon does.
   const showIcons = !isCramped;
 
   return (
@@ -86,7 +83,6 @@ export function FoodNotFoundModal({
           </Pressable>
         ) : null}
 
-        {/* Search Again */}
         <Pressable
           onPress={() => {
             onSearchAgain?.();
@@ -108,7 +104,6 @@ export function FoodNotFoundModal({
           <ChevronRight size={theme.iconSize.md} color={theme.colors.text.secondary} />
         </Pressable>
 
-        {/* Create Custom Food */}
         <Pressable
           onPress={() => {
             onCreateCustom?.();

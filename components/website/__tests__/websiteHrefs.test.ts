@@ -3,12 +3,6 @@ import path from 'path';
 
 import { localeScopeOf } from '../localeRoutes';
 
-/**
- * Every internal link to a website page goes through `useWebsiteHref()`, which puts the language
- * prefix on it. A hand-written `href="/tools"` would land on the old-address forwarding page. This
- * reads the source and fails on a literal website path used as an `href` that is not wrapped.
- */
-
 const ROOT = path.resolve(__dirname, '../../..');
 
 function walk(directory: string, accept: (file: string) => boolean): string[] {
@@ -27,10 +21,6 @@ const files = [
   ...walk(path.join(ROOT, 'app/(website)/[locale]'), (file) => file.endsWith('.web.tsx')),
 ];
 
-/**
- * Logical-path registries converted by `href(...)` where they are rendered. A path here is kept as
- * data, never as a rendered anchor.
- */
 const LOGICAL_PATH_DATA: Record<string, string> = {
   'components/website/WebsiteWrapper.web.tsx':
     'menuLinks and footerLinks hold logical paths; the anchors render them through href(link.href)',

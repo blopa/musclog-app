@@ -9,17 +9,26 @@ type Application = {
   'activity-alias'?: (ManifestNode & { 'intent-filter'?: IntentFilter[] })[];
 };
 
-const { ALTERNATE_APP_ICON_THEME_IDS, appIconName } = require('../../constants/themeAppIcons') as {
-  ALTERNATE_APP_ICON_THEME_IDS: readonly string[];
-  appIconName: (themeId: string) => string;
-};
-const { adaptiveIconXml, androidIconResourceName, applyLauncherAliases, launcherAliasName } =
-  require('../withThemeAppIcons') as {
-    adaptiveIconXml: (themeId: string) => string;
-    androidIconResourceName: (themeId: string) => string;
-    applyLauncherAliases: (application: Application) => Application;
-    launcherAliasName: (iconName: string | null) => string;
+const { ALTERNATE_APP_ICON_THEME_IDS, APP_ICON_VARIANTS, appIconName } =
+  require('../../constants/themeAppIcons') as {
+    ALTERNATE_APP_ICON_THEME_IDS: readonly string[];
+    APP_ICON_VARIANTS: readonly { themeId: string; badged: boolean }[];
+    appIconName: (themeId: string, options?: { badged?: boolean }) => string;
   };
+const { THEME_IDS } = require('../../theme.registry') as { THEME_IDS: string[] };
+const {
+  adaptiveIconXml,
+  androidIconResourceName,
+  applyLauncherAliases,
+  iosIconSetName,
+  launcherAliasName,
+} = require('../withThemeAppIcons') as {
+  adaptiveIconXml: (themeId: string, options?: { badged?: boolean }) => string;
+  androidIconResourceName: (themeId: string, options?: { badged?: boolean }) => string;
+  applyLauncherAliases: (application: Application) => Application;
+  iosIconSetName: (themeId: string, options?: { badged?: boolean }) => string;
+  launcherAliasName: (iconName: string | null) => string;
+};
 
 const node = (name: string): ManifestNode => ({ $: { 'android:name': name } });
 
@@ -80,7 +89,9 @@ describe('withThemeAppIcons', () => {
 
     expect(launchers.map((alias) => alias.$['android:name'])).toEqual([
       launcherAliasName(null),
-      ...ALTERNATE_APP_ICON_THEME_IDS.map((id) => launcherAliasName(appIconName(id))),
+      ...APP_ICON_VARIANTS.map(({ themeId, badged }) =>
+        launcherAliasName(appIconName(themeId, { badged }))
+      ),
     ]);
     expect(launchers.filter((alias) => alias.$['android:enabled'] === 'true')).toEqual([
       expect.objectContaining({
@@ -130,5 +141,44 @@ describe('withThemeAppIcons', () => {
 
   it('throws when MainActivity is missing rather than shipping an app with no launcher', () => {
     expect(() => applyLauncherAliases({ activity: [] })).toThrow('.MainActivity');
+  });
+
+  it('declares one launcher alias per variant: each other theme, then every theme badged', () => {
+    const aliases = applyLauncherAliases(manifestApplication())['activity-alias']!;
+    const names = aliases.map((alias) => alias.$['android:name']);
+
+    expect(names).toContain('.LauncherIconKineticDepthSupporter');
+    expect(names).toContain('.LauncherIconKineticLightSupporter');
+    expect(names).toContain('.LauncherIconKineticLight');
+    expect(names).not.toContain('.LauncherIconKineticDepth');
+    expect(aliases.filter((alias) => alias.$['android:enabled'] === 'true')).toHaveLength(1);
+  });
+
+  it('gives every variant its own icon and alias name, with no two sharing one', () => {
+    const iconNames = APP_ICON_VARIANTS.map(({ themeId, badged }) =>
+      appIconName(themeId, { badged })
+    );
+    const resourceNames = APP_ICON_VARIANTS.map(({ themeId, badged }) =>
+      androidIconResourceName(themeId, { badged })
+    );
+
+    expect(new Set(iconNames).size).toBe(APP_ICON_VARIANTS.length);
+    expect(new Set(resourceNames).size).toBe(APP_ICON_VARIANTS.length);
+  });
+
+  it('names the badged resources with a _supporter suffix and builds the foreground from them', () => {
+    expect(androidIconResourceName('kinetic-depth', { badged: true })).toBe(
+      'ic_launcher_kinetic_depth_supporter'
+    );
+    expect(iosIconSetName('kinetic-depth', { badged: true })).toBe('AppIconKineticDepthSupporter');
+    const xml = adaptiveIconXml('kinetic-depth', { badged: true });
+    expect(xml).toContain('@mipmap/ic_launcher_kinetic_depth_supporter_foreground');
+    expect(xml).toContain('@color/iconBackgroundKineticDepth');
+  });
+
+  it('gives all themes, the default included, a background colour the badged icons can share', () => {
+    for (const themeId of THEME_IDS) {
+      expect(adaptiveIconXml(themeId)).toContain(`@color/iconBackground${appIconName(themeId)}`);
+    }
   });
 });

@@ -19,11 +19,6 @@ import {
   type TrainingSetupData,
 } from '@/utils/onboardingTraining';
 
-/**
- * Pure mappers from the contract's answers to the shapes the rest of the app already persists.
- * Nothing here reads or writes storage, so every path (forms, chat, import) maps identically.
- */
-
 export function toProfileWrite(answers: OnboardingAnswersDraft): FitnessProfileWrite {
   return {
     fullName: answers.fullName,
@@ -42,7 +37,6 @@ export function toProfileWrite(answers: OnboardingAnswersDraft): FitnessProfileW
   };
 }
 
-/** Training answers need a location; without one there is no training setup to apply. */
 export function toTrainingSetup(answers: OnboardingAnswersDraft): TrainingSetupData | null {
   if (!answers.trainingLocation) {
     return null;
@@ -66,7 +60,6 @@ export function toPersonalizedSetup(
   };
 }
 
-/** The input to the nutrition calculator, built exactly as the guided body-stats screen builds it. */
 export function toPlanInput(
   answers: CompleteOnboardingAnswers,
   {
@@ -88,7 +81,6 @@ export function toPlanInput(
   };
 }
 
-/** Rebuilds contract answers from what the guided screens saved, so both paths share one pipeline. */
 export function fromGuidedDrafts(
   personalized: PersonalizedSetupData,
   body: BodyStatsDraft,

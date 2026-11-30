@@ -108,7 +108,6 @@ export function GoalHistoryCard({
 
   return (
     <View className="relative mb-6 flex-row gap-4">
-      {/* Timeline line */}
       {!isLast ? (
         <View
           className="absolute left-[19px] top-10"
@@ -120,7 +119,6 @@ export function GoalHistoryCard({
         />
       ) : null}
 
-      {/* Timeline dot */}
       <View
         className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border bg-bg-card"
         style={{ borderColor: theme.colors.border.brand }}
@@ -128,7 +126,6 @@ export function GoalHistoryCard({
         <History size={theme.iconSize.lg} color={theme.colors.text.secondary} />
       </View>
 
-      {/* Content */}
       <View className="flex-1 pb-2">
         <View className="mb-1 flex-row items-center justify-between">
           <Text className="text-xs font-semibold text-text-secondary">{goal.dateRange}</Text>

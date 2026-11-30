@@ -14,37 +14,15 @@ import { IconButton } from './IconButton';
 import { navigateBack, resolveScreenHeaderForm } from './screenHeaderForm';
 
 type ScreenHeaderProps = {
-  /** What this screen is. Always required: it is the screen-reader heading even when `center` replaces it visually. */
   title: string;
-  /** One line under the title: where in the screen's content you are (a phase, a week). */
   subtitle?: ReactNode;
-  /**
-   * The navigation destination this screen is, for screens that show the bottom bar. While it is
-   * one of the bar's slots the header is `root`; otherwise it is `pushed` and shows a back button.
-   * Omit it on screens that hide the bar: they are always pushed.
-   */
   destination?: NavItemKey;
-  /** Trailing icon actions (`IconButton`, `MenuButton`). */
   actions?: ReactNode;
-  /** Replaces the visible title with a control that already says where you are (Food's day navigator). */
   center?: ReactNode;
-  /**
-   * The area(s) the screen's `AreaLockGate` holds. The header sits outside the gate, so the way
-   * back stays usable behind the lock; while it is locked the header shows only the title and the
-   * back button. `subtitle` describes the gated records (Cycle's phase) and `actions` and `center`
-   * would open sheets the gate does not render.
-   */
   lockArea?: AppLockArea | readonly AppLockArea[];
   testID?: string;
 };
 
-/**
- * The one screen header. Every screen shows what it is, and how to get back when it was reached
- * from somewhere, in the same place and the same style: `root` (a large title, for a screen that is
- * a bottom-bar tab right now) or `pushed` (a back button and a smaller title). It sits above the
- * screen's scroll view, so the way back never scrolls away, and inside `MasterLayout`, which owns
- * the top safe-area inset.
- */
 export function ScreenHeader({
   title,
   subtitle: subtitleProp,
@@ -84,7 +62,6 @@ export function ScreenHeader({
       ) : null}
       {center ? (
         <>
-          {/* The title is still the screen's heading for a screen reader; the control shows it. */}
           <Text accessibilityRole="header" className="absolute h-px w-px opacity-0">
             {title}
           </Text>

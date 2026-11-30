@@ -18,7 +18,6 @@ import { FullScreenModal } from './FullScreenModal';
 type ImportWorkoutsModalProps = {
   visible: boolean;
   onClose: () => void;
-  /** Called with parsed entries and the created workout log IDs (for navigation or refresh). */
   onWorkoutsImported?: (entries: any[], workoutLogIds: string[]) => void;
 };
 
@@ -93,12 +92,10 @@ export function ImportWorkoutsModal({
         bottomOffset={16}
       >
         <View className="flex-1 px-4 py-6">
-          {/* Instructions */}
           <Text className="mb-4 text-sm text-text-secondary">
             {t('workout.import.instructions')}
           </Text>
 
-          {/* Text Input */}
           <TextInput
             value={rawText}
             onChangeText={setRawText}
@@ -116,7 +113,6 @@ export function ImportWorkoutsModal({
             editable={!isProcessing}
           />
 
-          {/* Format Info */}
           <View className="mb-6 rounded-card bg-status-warning/10 p-4">
             <Text className="mb-2 text-xs font-semibold text-status-warning">
               {t('workout.import.supportedFormats')}
@@ -126,7 +122,6 @@ export function ImportWorkoutsModal({
 
           <AiOutputNotice kind="import" />
 
-          {/* Character Count */}
           <Text className="mb-4 text-xs text-text-tertiary">
             {t('common.labelColonValue', {
               label: t('workout.import.characters'),
@@ -136,7 +131,6 @@ export function ImportWorkoutsModal({
         </View>
       </KeyboardAwareScrollView>
 
-      {/* Action Buttons */}
       <View className="border-t px-4 py-4" style={{ borderColor: theme.colors.border.light }}>
         <Pressable
           onPress={handleProcessText}

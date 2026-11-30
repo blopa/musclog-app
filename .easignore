@@ -108,6 +108,17 @@ devenv.local.yaml
 
 # --- Additional EAS Build exclusions ---
 
+# Finished builds that `eas build --local` or a download leaves in the project root (160 MB+
+# each). .gitignore does not help: EAS reads only this file once it exists.
+*.aab
+*.apk
+*.ipa
+
+# Design source and root-level documents or script output the app never reads.
+*.psd
+/musclog-manual.pdf
+/off_comparison.json
+
 # Large assets used only for documentation/marketing or fetched from cloud
 screenshots
 # Local output of `npm run layout:audit` (annotated screenshots and reports)

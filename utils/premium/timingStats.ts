@@ -7,7 +7,6 @@ export type TimingSummary = {
   meanMs: number | null;
 };
 
-/** Timing summary of a sample list; p95 is nearest-rank. Empty input gives nulls, never NaN. */
 export function summarizeTimings(samplesMs: number[]): TimingSummary {
   const sorted = samplesMs.filter((s) => Number.isFinite(s)).sort((a, b) => a - b);
   const n = sorted.length;

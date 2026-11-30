@@ -10,7 +10,6 @@
  * Pure and worklet-safe (no React Native imports), so Jest can hold it to the CSS semantics.
  */
 
-/** The CSS timing keywords the keyframes use, as cubic-bezier control points. */
 export const LOGGY_EASING_CURVES = {
   linear: [0, 0, 1, 1],
   ease: [0.25, 0.1, 0.25, 1],
@@ -21,37 +20,24 @@ export const LOGGY_EASING_CURVES = {
 
 export type LoggyEasing = keyof typeof LOGGY_EASING_CURVES;
 
-/**
- * The CSS transform functions the keyframes use, folded to one name each: `translateY(3px)` is
- * `translate` with `[0, 3]`, `scaleY(.07)` is `scale` with `[1, .07]`. Rotations and skews are
- * degrees.
- */
 export type LoggyTransformFn = 'translate' | 'rotate' | 'scale' | 'skewX';
 
 export type LoggyKeyframe = {
-  /** Position in the loop, 0 to 1 (CSS `0%` to `100%`). */
   at: number;
-  /** One argument list per entry of the layer's `fns`, in the same order. */
   args: number[][];
   opacity?: number;
 };
 
 export type LoggyLayerAnimation = {
-  /** CSS `transform-origin`, in the SVG's own units. */
   origin: [number, number];
-  /** One loop of this layer; the pose's loop is a whole number of these. */
   durationMs: number;
   easing: LoggyEasing;
-  /** The transform functions, applied left to right as in CSS. Every keyframe has all of them. */
   fns: LoggyTransformFn[];
-  /** Sorted by `at`, opening at 0 and closing at 1. */
   frames: LoggyKeyframe[];
-  /** Whether the keyframes move `opacity` as well (then every frame carries it). */
   animatesOpacity: boolean;
 };
 
 export type LoggyAnimation = {
-  /** The longest layer loop. Every layer's duration divides it, so one clock drives them all. */
   loopMs: number;
   layers: Record<string, LoggyLayerAnimation>;
 };
@@ -64,7 +50,6 @@ export type LoggyLayerPose = {
   opacity: number;
 };
 
-/** CSS cubic-bezier easing: the eased progress for `x` along the curve. */
 function cubicBezier(curve: readonly number[], x: number): number {
   'worklet';
   const [x1, y1, x2, y2] = curve;
@@ -77,7 +62,6 @@ function cubicBezier(curve: readonly number[], x: number): number {
     return 1;
   }
 
-  // Solve bezierX(t) = x by bisection, then read bezierY at that t.
   let low = 0;
   let high = 1;
   let t = x;
@@ -136,11 +120,6 @@ function functionMatrix(fn: LoggyTransformFn, args: readonly number[]): LoggyMat
   return [1, 0, Math.tan(radians), 1, 0, 0];
 }
 
-/**
- * Where a layer is at `timeMs` into the loop: the transform list interpolated between the two
- * surrounding keyframes (each interval eased by the layer's timing function, as CSS does), then
- * wrapped in the layer's `transform-origin`.
- */
 export function sampleLoggyLayer(layer: LoggyLayerAnimation, timeMs: number): LoggyLayerPose {
   'worklet';
   const { frames, fns, origin } = layer;

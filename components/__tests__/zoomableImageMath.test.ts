@@ -12,7 +12,7 @@ import {
 } from '../zoomableImageMath';
 
 const viewport = { width: 400, height: 800 };
-const content = { width: 400, height: 300 }; // a landscape photo fitted to the width
+const content = { width: 400, height: 300 };
 
 describe('clampScale', () => {
   it('stays within 1x to 5x and survives garbage', () => {
@@ -26,14 +26,11 @@ describe('clampScale', () => {
 
 describe('maxTranslation', () => {
   it('allows no panning while the image is smaller than the viewport on that axis', () => {
-    // 400x300 at 1x in a 400x800 viewport: nothing to pan either way.
     expect(maxTranslation(1, viewport, content)).toEqual({ x: 0, y: 0 });
-    // 2x: 800 wide in a 400 viewport = 200 of slack each side; 600 tall in 800 = still none.
     expect(maxTranslation(2, viewport, content)).toEqual({ x: 200, y: 0 });
   });
 
   it('lets the scaled edge meet the viewport edge and no further', () => {
-    // 4x: 1600 wide -> 600 each side; 1200 tall in 800 -> 200 each side.
     expect(maxTranslation(4, viewport, content)).toEqual({ x: 600, y: 200 });
   });
 });
@@ -59,7 +56,6 @@ describe('zoomAroundPoint', () => {
     const focal = { x: 100, y: -50 };
     const next = zoomAroundPoint(rest, 3, focal, viewport, { width: 400, height: 800 });
 
-    // Image point under the focal before: (focal - t) / s = focal. After: (focal - t') / s'.
     const imagePointAfter = {
       x: (focal.x - next.translation.x) / next.scale,
       y: (focal.y - next.translation.y) / next.scale,
@@ -75,7 +71,6 @@ describe('zoomAroundPoint', () => {
 
   it('clamps the translation it computes, so a corner tap cannot show empty space', () => {
     const next = zoomAroundPoint(rest, 2, { x: 200, y: 0 }, viewport, content);
-    // Unclamped it would be x = -200; the bound at 2x is 200, so -200 is exactly the edge.
     expect(next.translation.x).toBe(-200);
     const far = zoomAroundPoint(rest, 2, { x: 5000, y: 0 }, viewport, content);
     expect(far.translation.x).toBe(-200);
@@ -106,7 +101,7 @@ describe('zoomAroundPoint', () => {
 describe('doubleTapTargetScale', () => {
   it('zooms in from rest and back out from zoomed', () => {
     expect(doubleTapTargetScale(1)).toBe(DOUBLE_TAP_SCALE);
-    expect(doubleTapTargetScale(1.01)).toBe(DOUBLE_TAP_SCALE); // pinch that ended a hair above 1
+    expect(doubleTapTargetScale(1.01)).toBe(DOUBLE_TAP_SCALE);
     expect(doubleTapTargetScale(2.5)).toBe(1);
     expect(doubleTapTargetScale(5)).toBe(1);
   });
@@ -117,7 +112,6 @@ describe('isAtRest / shouldDismissOnSwipe', () => {
     expect(shouldDismissOnSwipe(200, 1)).toBe(true);
     expect(shouldDismissOnSwipe(50, 1)).toBe(false);
     expect(shouldDismissOnSwipe(-200, 1)).toBe(false);
-    // While zoomed, dragging down is panning, not closing.
     expect(shouldDismissOnSwipe(400, 2)).toBe(false);
     expect(isAtRest(1.019)).toBe(true);
     expect(isAtRest(1.05)).toBe(false);

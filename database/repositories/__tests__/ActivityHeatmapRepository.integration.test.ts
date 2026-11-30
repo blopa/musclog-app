@@ -70,8 +70,8 @@ describe("ActivityHeatmapRepository.observeDays('workouts')", () => {
     await addWorkout(day(10));
     await addWorkout(day(11), { completed: false });
     await addWorkout(day(12), { deleted: true });
-    await addWorkout(day(1)); // before the window
-    await addWorkout(day(25)); // after it
+    await addWorkout(day(1));
+    await addWorkout(day(25));
 
     const days = await firstValueFrom(
       ActivityHeatmapRepository.observeDays('workouts', START, END)
@@ -127,7 +127,6 @@ describe("ActivityHeatmapRepository.observeDays('nutrition')", () => {
   });
 
   it('keeps a log on the calendar day it was recorded in, whatever the device timezone', async () => {
-    // 23:30 on the 8th in UTC-05:00 is already the 9th in UTC.
     await addFood(Date.UTC(2026, 9, 9, 4, 30), 'dinner', { timezone: '-05:00' });
 
     const days = await firstValueFrom(
@@ -179,7 +178,7 @@ describe('ActivityHeatmapRepository.fetchDays', () => {
     await addFood(day(8, 13), 'lunch');
     await addFood(day(8, 14), 'lunch');
     await addFood(day(9, 21), 'snack', { deleted: true });
-    await addFood(day(19, 1), 'breakfast'); // inside the timezone buffer, outside the window
+    await addFood(day(19, 1), 'breakfast');
 
     const fetched = {
       workouts: await ActivityHeatmapRepository.fetchDays('workouts', START, END),

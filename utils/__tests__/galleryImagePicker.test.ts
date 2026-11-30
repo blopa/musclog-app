@@ -20,9 +20,6 @@ describe('pickImageFromGallery', () => {
     mockLaunchImageLibrary.mockReset();
   });
 
-  // Regression guard: every caller re-encodes the result through openCropperAsync, so compressing
-  // here too would stack a second lossy pass (a requested 0.8 landing at ~0.64) and cost the
-  // smart-camera path the label legibility OCR/barcode decoding depends on.
   it('picks uncompressed, leaving the crop step as the only lossy pass', async () => {
     mockLaunchImageLibrary.mockResolvedValue({
       canceled: false,

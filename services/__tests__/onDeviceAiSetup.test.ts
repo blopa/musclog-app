@@ -70,7 +70,6 @@ describe('disableOnDeviceAi and setOnDeviceEngine', () => {
 });
 
 describe('a failed settings write', () => {
-  // Every caller is a tap handler or a `void` call: a rejection would be unhandled and unreported.
   it.each([
     ['enable', () => enableOnDeviceAi('apple'), mockEnable, 'onDeviceAi.enable'],
     ['disable', () => disableOnDeviceAi(), mockSetUse, 'onDeviceAi.disable'],

@@ -10,14 +10,8 @@ import { circadianInstantRate } from '@/utils/circadianBurn';
 
 import { FullScreenModal } from './FullScreenModal';
 
-// Canonical display order for the 6 blocks (no midnight split).
 const BLOCK_ORDER: BlockKey[] = ['earlySlеep', 'nadir', 'morning', 'midday', 'peak', 'evening'];
 
-// ---------------------------------------------------------------------------
-// Sub-components
-// ---------------------------------------------------------------------------
-
-/** Marks the figure as live. It used to pulse; the number ticking up already says so. */
 function LiveDot() {
   const theme = useTheme();
 
@@ -88,11 +82,9 @@ function PhaseCard({
       }}
     >
       <View className="flex-row items-start gap-3 p-4">
-        {/* Color bar */}
         <View style={{ width: 3, alignSelf: 'stretch', borderRadius: 2, backgroundColor: color }} />
 
         <View className="flex-1">
-          {/* Header row */}
           <View className="mb-1 flex-row items-center justify-between">
             <View className="flex-row items-center gap-2">
               {isActive ? <LiveDot /> : null}
@@ -107,12 +99,10 @@ function PhaseCard({
             </View>
           </View>
 
-          {/* Time */}
           <Text className="mb-1.5 text-[11px]" style={{ color: theme.colors.text.secondary }}>
             {t(`progress.circadianModal.phaseTime.${blockKey}`)}
           </Text>
 
-          {/* Description */}
           <Text
             className="text-xs leading-relaxed"
             style={{ color: isActive ? theme.colors.text.primary : theme.colors.text.secondary }}
@@ -124,10 +114,6 @@ function PhaseCard({
     </View>
   );
 }
-
-// ---------------------------------------------------------------------------
-// Modal
-// ---------------------------------------------------------------------------
 
 type Props = {
   visible: boolean;
@@ -141,7 +127,6 @@ export function CircadianScienceModal({ visible, onClose, tdee }: Props) {
   const { formatInteger, formatDecimal } = useFormatAppNumber();
   const { toDisplay, unitLabel } = useEnergyUnit();
 
-  // Per-second, since the hero is a live counter, and only while the modal is up.
   const { blockKey: currentBlockKey, burned } = useCircadianBurn(tdee, {
     enabled: visible,
     tickMs: 1_000,
@@ -161,7 +146,6 @@ export function CircadianScienceModal({ visible, onClose, tdee }: Props) {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 40 }}
       >
-        {/* ── Hero: live counter ─────────────────────────────────── */}
         <View style={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: 20 }}>
           <View className="flex-row items-center gap-2">
             <LiveDot />
@@ -183,7 +167,6 @@ export function CircadianScienceModal({ visible, onClose, tdee }: Props) {
         </View>
 
         <View className="px-5">
-          {/* ── Rate stats row ─────────────────────────────────── */}
           <View className="mb-5 flex-row gap-2">
             <RateStat
               label={t('progress.circadianModal.perHour', { unit: unitLabel })}
@@ -199,7 +182,6 @@ export function CircadianScienceModal({ visible, onClose, tdee }: Props) {
             />
           </View>
 
-          {/* ── Phase breakdown ────────────────────────────────── */}
           <Text
             className="mb-3 text-xs font-semibold"
             style={{ color: theme.colors.text.secondary }}
@@ -211,7 +193,6 @@ export function CircadianScienceModal({ visible, onClose, tdee }: Props) {
             <PhaseCard key={key} blockKey={key} isActive={key === currentBlockKey} tdee={tdee} />
           ))}
 
-          {/* ── Science note ───────────────────────────────────── */}
           <View
             className="mt-2 rounded-card p-4"
             style={{

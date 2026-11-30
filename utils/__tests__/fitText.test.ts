@@ -14,7 +14,6 @@ import {
 
 describe('lineHeightFor', () => {
   it('keeps the line box taller than the glyphs at the size actually drawn', () => {
-    // The "Meet Musclog Iron" title: 40pt over text-4xl's ~35pt line clipped the "g".
     expect(lineHeightFor(40, 1.2)).toBeGreaterThan(40);
     expect(lineHeightFor(30, 1.2)).toBe(36);
   });
@@ -45,7 +44,6 @@ describe('fitLabelFontSize', () => {
   });
 
   it('shrinks a long word to the width it was given', () => {
-    // 9 glyphs at 0.62 of the size: 100px holds 17px of type, not 24.
     expect(fitLabelFontSize('Masculino', 100, options)).toBe(17);
   });
 
@@ -93,8 +91,6 @@ describe('layoutActionLabel', () => {
     const layout = layoutActionLabel('Entrenamiento', 100, options);
 
     expect(layout.showIcon).toBe(false);
-    // The icon's room goes to the label: 100px holds 12px of this word, where beside the icon the
-    // 64px left would have held 7.
     expect(layout.fontSize).toBe(12);
   });
 
@@ -118,7 +114,6 @@ describe('fitLineFontSize', () => {
   });
 
   it('holds the WHOLE line, number and unit, unlike the longest-word fit', () => {
-    // "35.3 oz" is 7 glyphs, so 100px holds 16px of type; its longest word "35.3" would allow 40.
     expect(fitLineFontSize('35.3 oz', 100, { ...options, minSize: 12 })).toBe(23);
     expect(fitLabelFontSize('35.3 oz', 100, { ...options, minSize: 12 })).toBe(36);
   });
@@ -144,7 +139,6 @@ describe('labelsFitEvenly', () => {
   });
 
   it('says yes when each share holds the longest word at the design size', () => {
-    // 3 options in 340px: 110px each, 86px after padding; "Structured" needs about 87px.
     expect(labelsFitEvenly(labels, 360, options)).toBe(true);
     expect(labelsFitEvenly(['Off', 'On'], 200, options)).toBe(true);
   });
@@ -163,7 +157,6 @@ describe('labelsFitEvenly', () => {
   });
 
   it('asks about a grid of two columns whatever the option count', () => {
-    // Five goal cards in two columns: each gets half the grid, not a fifth of it.
     const goals = ['Build muscle', 'Strength', 'Endurance', 'Weight loss', 'General'];
     const grid = { fontSize: 14, chrome: 81, gap: 16, glyphWidthRatio: 0.56 };
     expect(labelsFitEvenly(goals, 342, { ...grid, columns: 2 })).toBe(true);
@@ -173,13 +166,11 @@ describe('labelsFitEvenly', () => {
   it('sends a long compound word or large text to one column', () => {
     const grid = { fontSize: 14, chrome: 81, gap: 16, glyphWidthRatio: 0.56, columns: 2 };
     expect(labelsFitEvenly(['Uithoudingsvermogen', 'Kracht'], 342, grid)).toBe(false);
-    // At 1.3x the phone is 264pt wide, and half of it no longer holds "Strength" beside its icon.
     expect(labelsFitEvenly(['Strength'], 264, { ...grid, fontScale: 1.3 })).toBe(false);
   });
 });
 
 describe('layoutToggleRow', () => {
-  // A 40pt icon tile and its gap, a 52pt switch and its gap, as ToggleInput passes them.
   const options = { fontSize: 14, minSize: 12, iconRoom: 48, switchRoom: 60, dropIcon: false };
   const texts = ['Daily supplement reminder', 'Show a reminder on the home screen'];
 
@@ -197,7 +188,6 @@ describe('layoutToggleRow', () => {
   });
 
   it('keeps the icon and the switch beside the text while the longest word fits', () => {
-    // "supplement" (10 glyphs, about 79px) in 300 - 48 - 60.
     expect(layoutToggleRow(texts, 300, options)).toEqual({
       showIcon: true,
       stackSwitch: false,
@@ -206,8 +196,6 @@ describe('layoutToggleRow', () => {
   });
 
   it('moves the switch under the text before it touches the icon or the type', () => {
-    // "supplementherinneringen" (23 glyphs, about 180px) cannot sit beside a switch in 250px but
-    // fits the 202px left once only the icon is taken off.
     const dutch = ['Dagelijkse Supplementherinnering', 'Toon dagelijkse supplementherinneringen'];
     expect(layoutToggleRow(dutch, 250, options)).toEqual({
       showIcon: true,
@@ -226,7 +214,6 @@ describe('layoutToggleRow', () => {
   });
 
   it('drops the icon from the start when the layout is cramped, and still moves the switch', () => {
-    // Without the icon: 190 - 60 = 130px beside the switch, too little for 180px of word.
     const dutch = ['Dagelijkse Supplementherinnering', 'Toon dagelijkse supplementherinneringen'];
     expect(layoutToggleRow(dutch, 190, { ...options, dropIcon: true })).toEqual({
       showIcon: false,
@@ -241,7 +228,6 @@ describe('layoutToggleRow', () => {
   });
 
   it('shrinks the type a little, never below the minimum, once the whole row cannot hold the word', () => {
-    // 26 glyphs of "Vruchtbaarheidsschattingen" need about 204px at 14; 190px holds 13.
     const long = ['Vruchtbaarheidsschattingen tonen'];
     expect(layoutToggleRow(long, 190, { ...options, dropIcon: true })).toEqual({
       showIcon: false,
@@ -270,7 +256,6 @@ describe('layoutToggleRow', () => {
 });
 
 describe('layoutIconRow', () => {
-  // A 24pt icon and its 12pt gap, a 16pt chevron and its 12pt gap, 16pt type.
   const options = { fontSize: 16, minSize: 14, iconRoom: 36, trailingRoom: 28, dropIcon: false };
 
   it('is the designed row until the width is known', () => {
@@ -282,7 +267,6 @@ describe('layoutIconRow', () => {
   });
 
   it('keeps the icon while the longest word fits beside it', () => {
-    // "Workouts" is 8 glyphs, about 72px, in 230 - 36 - 28.
     expect(layoutIconRow(['Workouts', 'Past sessions'], 230, options)).toEqual({
       showIcon: true,
       fontSize: 16,
@@ -290,7 +274,6 @@ describe('layoutIconRow', () => {
   });
 
   it('gives the icon its room before the type shrinks', () => {
-    // "Trainingsbestanden" (18 glyphs, about 161px) fits 198 - 28 = 170 once the icon is gone.
     expect(layoutIconRow(['BLE Trainingsbestanden'], 198, options)).toEqual({
       showIcon: false,
       fontSize: 16,
@@ -305,12 +288,10 @@ describe('layoutIconRow', () => {
   });
 
   it('draws the type a little smaller, never below the minimum, when the word still does not fit', () => {
-    // 18 glyphs in 150 - 28 = 122px hold 12px of type; the minimum is 14.
     expect(layoutIconRow(['Trainingsbestanden'], 150, options)).toEqual({
       showIcon: false,
       fontSize: 14,
     });
-    // 18 glyphs in 170 - 28 = 142px hold 14px of type, and with a lower minimum it is not clamped.
     expect(layoutIconRow(['Trainingsbestanden'], 170, { ...options, minSize: 10 })).toEqual({
       showIcon: false,
       fontSize: 14,
@@ -330,9 +311,7 @@ describe('layoutTableColumns', () => {
   it('gives each column the width of its own longest word, not the longest of all', () => {
     const { fontSize, bases } = layoutTableColumns(russian, 400, options);
     expect(fontSize).toBe(12);
-    // 9 glyphs of "Частичные" at 12px (0.56 of the size): 61px plus 4px of padding.
     expect(bases[3]).toBe(65);
-    // "ВЕС" is 3 glyphs, so it takes the minimum, not a ninth of the table.
     expect(bases[1]).toBe(28);
     expect(bases[3]).toBeGreaterThan(bases[0]);
   });

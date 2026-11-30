@@ -1,8 +1,3 @@
-/**
- * Header recognition and column lookup. Columns are found by normalised name,
- * never by position, and every lookup goes through a Map so a header such as
- * `__proto__` is just a key.
- */
 import { distanceUnitFactor } from './parseNumber';
 import type { WorkoutImportSource } from './types';
 
@@ -28,7 +23,6 @@ export function buildColumnMap(header: readonly string[]): ColumnMap {
   return map;
 }
 
-/** The cell under a named column, or '' when the row is shorter or the column is absent. */
 export function cellAt(row: readonly string[], map: ColumnMap, key: string): string {
   return cellAtIndex(row, map.get(key) ?? null);
 }
@@ -41,7 +35,6 @@ export function cellAtIndex(row: readonly string[], index: number | null): strin
   return row[index];
 }
 
-/** The first of several accepted column names that the header has. */
 export function colOf(map: ColumnMap, names: readonly string[]): number | null {
   for (const name of names) {
     const index = map.get(name);
@@ -83,13 +76,9 @@ export function detectSource(header: readonly string[]): WorkoutImportSource | n
 }
 
 export interface WeightColumns {
-  /** A column whose header names kilograms. */
   kg: number | null;
-  /** A column whose header names pounds. */
   lbs: number | null;
-  /** A bare `Weight` column; its unit comes from `unit`, or the caller's assumption. */
   bare: number | null;
-  /** A `Weight Unit` column that applies to the bare column. */
   unit: number | null;
 }
 
@@ -104,11 +93,9 @@ export function resolveWeightColumns(map: ColumnMap): WeightColumns {
 
 export interface DistanceColumn {
   index: number;
-  /** Metres per unit taken from the header (`Distance (miles)`), null for bare `Distance`. */
   factor: number | null;
 }
 
-/** `Distance`, `Distance (km)`, `distance_miles` and friends. */
 export function resolveDistanceColumn(map: ColumnMap): DistanceColumn | null {
   const bare = map.get('distance');
   if (bare !== undefined) {

@@ -3,12 +3,6 @@ import { join } from 'path';
 
 const read = (path: string) => readFileSync(join(__dirname, '../..', path), 'utf8');
 
-/**
- * Each of these was a way past the lock. A native Modal is its own window above the root view,
- * so the root overlay alone could not cover a sheet left open when the app locked; the Progress
- * chart drew logged periods with the cycle area locked; and the cycle screen's sheets sat outside
- * its lock gate, so a re-lock left an open day sheet on screen.
- */
 describe('the app lock reaches every surface that shows cycle records', () => {
   it.each(['components/theme/Modal.tsx', 'components/theme/Modal.ios.tsx'])(
     '%s draws the lock overlay inside the modal window',
@@ -38,10 +32,6 @@ describe('the app lock reaches every surface that shows cycle records', () => {
   });
 });
 
-/**
- * An area's lock only holds if every screen that shows its records sits inside the gate; a new
- * screen added without one is readable with the lock on. Each of these was checked by hand once.
- */
 describe('each lockable area gates all of its screens', () => {
   const gated: [string, string][] = [
     ['app/app/(tabs)/cycle.tsx', 'area="cycle"'],
@@ -65,7 +55,6 @@ describe('each lockable area gates all of its screens', () => {
 
   it('gates every screen file in app/app/workout', () => {
     const { readdirSync } = jest.requireActual('fs') as typeof import('fs');
-    // `(tabs)` is a route group (no URL segment), so the workouts screen sits one folder down.
     for (const folder of ['app/app/workout', 'app/app/(tabs)/workout']) {
       const files = readdirSync(join(__dirname, '../..', folder)).filter(
         (name) => name.endsWith('.tsx') && !name.endsWith('.web.tsx')

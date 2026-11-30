@@ -19,14 +19,13 @@ type WorkoutSummaryCelebrationProps = {
   onShareSummary?: () => void;
   onGetFeedback?: () => void;
   isGetFeedbackLoading?: boolean;
-  totalTime?: string; // e.g., "45m"
-  volume?: string; // e.g., "12,450 kg"
-  personalRecords?: number; // e.g., 2
-  caloriesBurned?: number; // e.g., 350
+  totalTime?: string;
+  volume?: string;
+  personalRecords?: number;
+  caloriesBurned?: number;
   goalProgress?: { exerciseName: string; current: number; target: number; unit: string }[];
 };
 
-// TODO: UI issue here
 export function WorkoutSummaryCelebration({
   children,
   onGoHome,
@@ -44,7 +43,6 @@ export function WorkoutSummaryCelebration({
   const showLoggy = useLoggyVisible();
   const insets = useAppSafeAreaInsets();
 
-  // Web-specific styles for proper viewport positioning
   const webModalStyle =
     Platform.OS === 'web'
       ? ({
@@ -76,7 +74,6 @@ export function WorkoutSummaryCelebration({
         ]}
       >
         <View className="flex-1 items-center justify-center px-6 py-8">
-          {/* The finished workout's face. The confetti above it brings no second Loggy. */}
           {showLoggy ? (
             <View className="mb-6">
               <LoggyPose pose={summaryPoseFor(personalRecords)} height={SUMMARY_POSE_HEIGHT} />
@@ -91,7 +88,6 @@ export function WorkoutSummaryCelebration({
             containerStyle={{ marginBottom: theme.spacing.margin['2xl'] }}
           />
 
-          {/* Goal Progress Nudge */}
           {goalProgress.length > 0 ? (
             <View className="mt-6 w-full gap-4">
               {goalProgress.map((item, index) => {
@@ -133,11 +129,9 @@ export function WorkoutSummaryCelebration({
             </View>
           ) : null}
 
-          {/* Spacer */}
           <View className="flex-1" />
 
           {children}
-          {/* Get Feedback Button */}
           {onGetFeedback ? (
             <Button
               label={
@@ -156,7 +150,6 @@ export function WorkoutSummaryCelebration({
             />
           ) : null}
 
-          {/* Go Home Button */}
           <Button
             label={t('workoutSummary.goHome')}
             icon={Home}
@@ -167,7 +160,6 @@ export function WorkoutSummaryCelebration({
             style={{ marginBottom: theme.spacing.padding.base }}
           />
 
-          {/* Share Summary Link */}
           <Pressable onPress={onShareSummary}>
             <Text className="text-center text-xs font-medium text-text-tertiary">
               {t('workoutSummary.shareSummary')}

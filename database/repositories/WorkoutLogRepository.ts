@@ -3,11 +3,6 @@ import { Q, Query } from '@nozbe/watermelondb';
 import { database } from '@/database/database-instance';
 import WorkoutLog from '@/database/models/WorkoutLog';
 
-/**
- * Repository for WorkoutLog queries
- * This file contains static query methods that require the database instance.
- * This pattern avoids circular dependencies between models and the database instance.
- */
 export class WorkoutLogRepository {
   static getActive(): Query<WorkoutLog> {
     return database

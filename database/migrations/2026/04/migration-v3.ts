@@ -14,8 +14,6 @@ const migrationV3 = {
     unsafeExecuteSql(
       "UPDATE food_portions SET source = 'user' WHERE source IS NULL OR source = '';"
     ),
-    // The first 9 portions (oldest by created_at) are always the common app-seeded portions
-    // from createCommonPortions() in prod.ts (10 entries but 50g is deduplicated -> 9 unique rows).
     unsafeExecuteSql(
       "UPDATE food_portions SET source = 'app' WHERE rowid IN (SELECT rowid FROM food_portions ORDER BY created_at ASC LIMIT 9);"
     ),

@@ -13,7 +13,6 @@ import {
 } from '@/utils/voiceCommand/resolve';
 import type { VoiceCommand } from '@/utils/voiceCommand/types';
 
-// Thursday, 26 November 2026, 13:00 local.
 const NOW = new Date(2026, 10, 26, 13, 0);
 const ctx = (now: Date = NOW, transcript = 'x') => ({
   now,
@@ -124,14 +123,12 @@ describe('resolveCopyMeal', () => {
       return action.kind === 'copyMeal' ? action.sourceDay : null;
     };
 
-    // Thursday target: Monday is 3 days back, Thursday is a week back, Wednesday is yesterday.
     expect(sourceFor('monday')).toEqual(localMidnight(2026, 10, 23));
     expect(sourceFor('thursday')).toEqual(localMidnight(2026, 10, 19));
     expect(sourceFor('wednesday')).toEqual(localMidnight(2026, 10, 25));
   });
 
   it('measures weekdays from a yesterday target', () => {
-    // Target is Wednesday 25 November.
     expect(resolveCopyMeal(command({ fromDay: 'wednesday', day: 'yesterday' }), ctx(NOW))).toEqual({
       ok: true,
       action: expect.objectContaining({ sourceDay: localMidnight(2026, 10, 18) }),
@@ -143,7 +140,6 @@ describe('resolveCopyMeal', () => {
   });
 
   it('returns local midnight across a DST change', () => {
-    // Late March and late October transitions fall in common zones; the result must still be midnight.
     const dstNow = new Date(2026, 2, 30, 12, 0);
     const result = resolveCopyMeal(command({ fromDay: 'yesterday' }), ctx(dstNow));
     const action = expectOk(result);
@@ -407,7 +403,6 @@ describe('resolveLogWeight', () => {
   });
 
   it('takes the unit said in the transcript over the account unit', () => {
-    // 181 lb is 82.1 kg; the account is metric and the unit said wins.
     const result = weigh('I weigh 181 pounds', { weight: '181' });
 
     expect(result.ok).toBe(true);
@@ -457,12 +452,10 @@ describe('resolveLogWeight', () => {
   });
 
   it('checks the range in kilograms: 900 lb is over the limit, 880 lb is not', () => {
-    // 900 lb is about 408 kg: over the limit once converted.
     expect(weigh('I weigh 900 pounds', { weight: '900' })).toEqual({
       ok: false,
       reason: 'cantDetermine',
     });
-    // 880 lb is about 399 kg: inside the limit.
     expect(
       (weigh('I weigh 880 pounds', { weight: '880' }) as { action: { weightKg: number } }).action
         .weightKg

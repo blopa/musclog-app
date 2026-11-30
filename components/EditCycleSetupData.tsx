@@ -28,7 +28,6 @@ type EditCycleSetupDataProps = {
   initialData?: Partial<CycleSetupData>;
   onFormChange?: (data: Partial<CycleSetupData>) => void;
   showDatePicker?: boolean;
-  /** Life stage and contraception are changed through the context history, not on this form. */
   showContext?: boolean;
 };
 
@@ -114,7 +113,6 @@ export function EditCycleSetupData({
           </View>
         ) : null}
 
-        {/* Usual lengths are unnecessary for symptom-only setup. */}
         {lifeStage !== 'no_bleeding' || !showContext ? (
           <View>
             <Text className="mb-3 text-base font-semibold text-text-secondary">

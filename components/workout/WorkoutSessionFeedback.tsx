@@ -5,7 +5,6 @@ import { SessionFeedbackModal } from '@/components/modals/SessionFeedbackModal';
 import { Button } from '@/components/theme/Button';
 import { useWorkoutFeedback } from '@/hooks/useWorkoutFeedback';
 
-/** Optional session ratings on the summary; saving never gates finishing a workout. */
 export function WorkoutSessionFeedback({
   logId,
   initiallyOpen = false,
@@ -33,9 +32,7 @@ export function WorkoutSessionFeedback({
             try {
               await feedback.submitFeedback(logId, data);
               setOpen(false);
-            } catch {
-              // The hook exposes the error; preserve the form for retry.
-            }
+            } catch {}
           }}
         />
       ) : null}

@@ -76,7 +76,6 @@ describe('providerPolicyFor', () => {
     expect(local.chatSampling?.frequency_penalty).toBeGreaterThan(0);
     expect(local.chatSampling?.presence_penalty).toBeGreaterThan(0);
     expect(local.maxChatHistoryTurns).toBeGreaterThan(0);
-    // The downloaded model takes its vendor sampling from its manifest, not from penalties.
     expect(gguf.chatSampling).toBeUndefined();
   });
 

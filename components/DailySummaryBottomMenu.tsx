@@ -10,12 +10,7 @@ type DailySummaryBottomMenuProps = {
   onEditCurrentGoalPress?: () => void;
   showEditCurrentGoal?: boolean;
   onCopyDayFromHistoryPress?: () => void;
-  /** Omitted when the day has nothing logged — there would be nothing to send. */
   onSendDayToPhonePress?: () => void;
-  /**
-   * The way into Weekly Review from Food on the days no review card is shown; its supporting line
-   * says where today's targets come from ("Daily automatic targets · since Oct 12").
-   */
   weeklyReview?: { onPress: () => void; targetsSummary: string };
 };
 

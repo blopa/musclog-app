@@ -54,25 +54,22 @@ export function LocalBackupsModal({ visible, onClose }: LocalBackupsModalProps) 
   const fetchBackups = useCallback(async () => {
     setIsLoading(true);
     try {
-      // Always try to get backups first
       const data = await getStoredBackups();
       setBackups(data);
 
-      // Try to get settings separately - if this fails, we still have the backups
       try {
         const requireExportSetting = await SettingsService.getRequireExportEncryption();
         setRequireExportEncryption(requireExportSetting);
         setDatabaseFailedToInitiate(false);
       } catch (settingsError) {
         console.error('Failed to get settings, treating as disabled:', settingsError);
-        // If we can't get settings, assume database failed and treat as if setting was disabled
         setDatabaseFailedToInitiate(true);
-        setRequireExportEncryption(false); // Consider as disabled to allow export
+        setRequireExportEncryption(false);
       }
     } catch (error) {
       handleError(error, 'LocalBackupsModal.fetchBackups');
       setDatabaseFailedToInitiate(true);
-      setRequireExportEncryption(false); // Consider as disabled to allow export
+      setRequireExportEncryption(false);
       setBackups([]);
     } finally {
       setIsLoading(false);
@@ -101,15 +98,10 @@ export function LocalBackupsModal({ visible, onClose }: LocalBackupsModalProps) 
 
     setShowMenu(false);
     try {
-      // Raw `.db` snapshots are converted to portable JSON on download so the
-      // exported file is re-importable on any device (and on web); the internal
-      // SQLite file itself never leaves the app.
       if (selectedBackup.format === 'sqlite') {
         const jsonUri = await exportSqliteBackupAsJsonFile(selectedBackup);
         await downloadFile(jsonUri, jsonUri.split('/').pop());
       } else {
-        // Recovery points keep cycle records encrypted with this device's key; the copy the person
-        // takes away is decrypted so it can be restored on another phone.
         const jsonUri = await exportPortableRecoveryPoint(selectedBackup.uri);
         await downloadFile(jsonUri, selectedBackup.uri.split('/').pop());
       }
@@ -131,10 +123,6 @@ export function LocalBackupsModal({ visible, onClose }: LocalBackupsModalProps) 
 
     setIsProcessing(true);
     try {
-      // A `.db` snapshot is converted to the JSON export format on the fly, then
-      // restored through the same path as every other backup (Zod validation,
-      // re-encryption, cross-version normalisation). This is the rare, deferred
-      // half of the fast-capture design.
       const content =
         selectedBackup.format === 'sqlite'
           ? await convertSqliteBackupToJson(selectedBackup)
@@ -142,7 +130,6 @@ export function LocalBackupsModal({ visible, onClose }: LocalBackupsModalProps) 
       await restoreDatabase(content);
       showSnackbar('success', t('settings.advancedSettings.localBackups.restoreSuccess'));
       setRestoreModalVisible(false);
-      // Wait for snackbar
       setTimeout(async () => {
         await reloadApp();
       }, 1500);

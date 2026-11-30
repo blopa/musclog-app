@@ -1,7 +1,6 @@
 import { Model } from '@nozbe/watermelondb';
 import { field, writer } from '@nozbe/watermelondb/decorators';
 
-/** `iud` is the legacy value that did not say hormonal or copper; new picks use the two below. */
 export type BirthControlType =
   'pill' | 'iud' | 'hormonal_iud' | 'copper_iud' | 'implant' | 'patch' | 'ring' | 'shot' | 'other';
 export type SyncGoal = 'performance' | 'symptoms' | 'energy';
@@ -12,8 +11,6 @@ export interface MenstrualCycleUpdate {
   avgPeriodDuration?: number;
   useHormonalBirthControl?: boolean;
   birthControlType?: BirthControlType | null;
-  // lastPeriodStartDate is maintained exclusively by PeriodLogRepository as a
-  // denormalized cache. Never set it directly through updateCycle().
   syncGoal?: SyncGoal | null;
   lifeStage?: LifeStage | null;
   isActive?: boolean;
@@ -31,7 +28,6 @@ export default class MenstrualCycle extends Model {
   @field('sync_goal') declare syncGoal: SyncGoal | null;
   @field('life_stage') declare lifeStage: LifeStage | null;
   @field('is_active') declare isActive: boolean;
-  /** Encrypted JSON { fallbackCycleLength, fallbackPeriodDuration }; null before the v36 conversion. */
   @field('config') declare config: string | null;
   @field('created_at') declare createdAt: number;
   @field('updated_at') declare updatedAt: number;

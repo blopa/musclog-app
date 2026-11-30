@@ -28,13 +28,6 @@ import { isComebackStalled } from '@/utils/comeback/lapse';
 import { handleError } from '@/utils/handleError';
 import { yearReviewSeason } from '@/utils/yearInReview/season';
 
-/**
- * Home's way into comeback mode. It says nothing at all unless it has something to say:
- *  - after a long break, an OFFER to ease back in (nothing changes until it is accepted);
- *  - during the ramp, the week, the workouts so far and a one-tap "I did my minimum today";
- *  - when a running comeback has gone quiet, a gentle "pick up where you left off".
- * The graduation message lives on the workout summary, so it appears once, where it is earned.
- */
 const OFFER_POSE_HEIGHT = 88;
 
 const OFFER_BODY_KEYS: Record<ComebackTrack, string> = {
@@ -53,9 +46,7 @@ export function ComebackCard() {
   const { lapse, shouldOffer, refresh } = useComebackOffer();
   const { workoutsThisWeek } = useWeeklyWorkoutProgress();
   const [setupOpen, setSetupOpen] = useState(false);
-  // Fixed for the screen's life, like the year card's own read of the date.
   const yearCardSeason = useMemo(() => yearReviewSeason(new Date()).active, []);
-  // True while a tap's write is in flight, so a second tap cannot race it.
   const [pending, setPending] = useState(false);
 
   const showAfterSetup = (result: ComebackSetupResult | null) => {
@@ -101,7 +92,6 @@ export function ComebackCard() {
   );
 
   const renderBody = () => {
-    // 1. A running comeback.
     if (phase === 'ramp' && week !== null) {
       const stalled = lapse !== null && isComebackStalled(state, lapse, today);
       const target = state.answers.daysPerWeek ?? null;
@@ -116,9 +106,6 @@ export function ComebackCard() {
               {t('comeback.card.stalledTitle')}
             </Text>
             <Text className="text-sm text-text-secondary">{t('comeback.card.stalledBody')}</Text>
-            {/* Stacked, not side by side: the two long translations ("Начать неделю 1 заново") do not
-                fit a row beside each other at large text, and a row's flex-1 buttons cannot shrink
-                below their words, so the restart button hung out of the card. */}
             <View className="gap-3">
               <Button
                 label={t('comeback.card.stalledContinue')}
@@ -142,8 +129,6 @@ export function ComebackCard() {
       }
 
       const doneToday = state.minimumDays.includes(minimumDayKey(today));
-      // Offered in week 1 to someone whose food questions are still unanswered (onboarding asks only
-      // about training); once they answer them, or the first week passes, it goes away.
       const canTailor =
         week === 1 &&
         tracksNutrition(state.track) &&
@@ -162,8 +147,6 @@ export function ComebackCard() {
             onPress={() => router.push(COMEBACK_ROUTE)}
             className="flex-row items-center gap-3 active:opacity-80"
           >
-            {/* Decoration gives way on a narrow or large-text screen, so the week line keeps the row
-                and "Возвращение," is not broken across lines. The pressable keeps its label. */}
             {cramped ? null : (
               <View className="h-11 w-11 items-center justify-center rounded-control bg-bg-tint">
                 <HeartHandshake size={theme.iconSize.md} color={theme.colors.accent.primary} />
@@ -218,7 +201,6 @@ export function ComebackCard() {
       );
     }
 
-    // 2. An offer after a long break.
     if (shouldOffer && lapse !== null) {
       const days = Math.max(lapse.workoutGapDays ?? 0, lapse.foodGapDays ?? 0);
       const bodyKey = OFFER_BODY_KEYS[lapse.suggestedTrack ?? 'both'];
@@ -228,10 +210,6 @@ export function ComebackCard() {
           className="gap-3 rounded-card border border-border-light bg-bg-card p-4"
           testID="comeback-card-offer"
         >
-          {/* Loggy only on the offer: a welcome back without a word about the gap. The running
-              ramp and the stalled card stay plain, since a face there would read as watching. In
-              the year-in-review season the year card sits right below with its own Loggy, and one
-              screen shows him once, so the offer is plain then. */}
           <View className="flex-row items-center gap-3">
             <View className="min-w-0 flex-1 gap-1">
               <Text className="text-base font-semibold text-text-primary">

@@ -172,10 +172,6 @@ async function initializeDbDurabilityMonitoring(): Promise<void> {
   }
 }
 
-/**
- * Call once at app boot (native only). Reports any between-session loss, then
- * keeps the count baseline fresh as nutrition logs change.
- */
 export function startDbDurabilityMonitoring(): void {
   if (monitoringStarted || Platform.OS === 'web') {
     return;
@@ -198,8 +194,6 @@ async function reportNutritionLogLossIfAny(): Promise<void> {
     const actual = await countNutritionLogs();
 
     if (baseline && actual < baseline.count) {
-      // captureMessage checks the anonymous-bug-report consent setting before
-      // sending; the DB is ready at this point so the check is reliable.
       await captureMessage('Nutrition logs lost between sessions', {
         level: 'error',
         extra: {

@@ -20,58 +20,30 @@ import type {
   VoiceResolveContext,
 } from '@/utils/voiceCommand/types';
 
-/**
- * The tool registry: the one place a voice tool is described. The prompt is built from `promptLine`
- * and `promptExamples`, the tool picker and the settings from `titleKey` and `labelKey`, and
- * `resolve` turns the model's slots into an action.
- */
-
-/** One example sentence and the call it should produce. */
 export type VoiceExample = { say: string; arguments: string };
 
-/**
- * What running a tool does. None writes anything: `navigate` only opens a screen, `prefill` opens
- * one with fields filled in, and `confirm` opens a sheet whose button saves.
- */
 export type VoiceToolEffect = 'navigate' | 'prefill' | 'confirm';
 
-/** Canonical verb order for the 1.2B text model's one-line instruction. */
 export const VOICE_TEXT_VERBS = ['log', 'copy', 'open', 'write', 'start'] as const;
 export type VoiceTextVerb = (typeof VOICE_TEXT_VERBS)[number];
 
 export type VoiceToolDefinition = {
   effect: VoiceToolEffect;
-  /** For the system prompt: what the tool does and which fields it reads. */
   promptLine: string;
-  /** For the system prompt: sentences and the command each should produce. */
   promptExamples: readonly [said: string, command: string][];
-  /** Whole translation key of the tool's name, where the person picks what they meant. */
   titleKey: string;
-  /** Whole translation key of an example of what to say. */
   labelKey: string;
-  /** Offered only on a device with a camera. */
   needsCamera?: boolean;
-  /**
-   * The model's own tool-call format (the downloaded model). Measured as a set: `order` is the
-   * place the tool is offered in, `examples` the turns it is shown by (`order` among the tools).
-   * Slots are in the order the model is shown them.
-   */
   native: {
     description: string;
     slots: Partial<Record<VoiceSlotKey, string>>;
     order: number;
     examples: { order: number; turns: readonly VoiceExample[] };
-    /** The model writes "other" as filler when no meal was said: it is read as no meal. */
     dropsOtherMeal?: boolean;
-    /** Only about food, so the example turns may say that food is all the model does. */
     logsFood?: boolean;
-    /** Action verb used in the 1.2B text model's one-line instruction when offered. */
     textVerb?: VoiceTextVerb;
-    /** Part of the measured 6-tool set that keeps the exact legacy text-model instruction. */
     legacyTextInstruction?: boolean;
-    /** What the 1.2B text model is shown instead, where its own wording measured better. */
     textModel?: { description: string; slots: Partial<Record<VoiceSlotKey, string>> };
-    /** Never offered to a downloaded model: a measurement found it routes this tool badly. */
     unsupported?: boolean;
   };
   resolve: (command: VoiceCommand, context: VoiceResolveContext) => VoiceResolution;
@@ -107,7 +79,6 @@ export const VOICE_TOOLS: Record<VoiceActionTool, VoiceToolDefinition> = {
       logsFood: true,
       textVerb: 'copy',
       legacyTextInstruction: true,
-      // The 1.2B put the day said into `day` (the target) with the wording above.
       textModel: {
         description:
           'Log the same meal as on an earlier day, such as "same as yesterday" or "repeat Friday\'s lunch". from_day is the day named.',
@@ -331,7 +302,6 @@ export const VOICE_TOOLS: Record<VoiceActionTool, VoiceToolDefinition> = {
 export const VOICE_NON_ACTIONS: Record<
   VoiceNonActionTool,
   {
-    /** For the system prompt, which differs when a question has a tool of its own. */
     promptLine: (offered: readonly VoiceActionTool[]) => string;
     reason: VoiceRejection;
   }
@@ -351,7 +321,6 @@ export const VOICE_NON_ACTIONS: Record<
   },
 };
 
-/** What a parsed command does at `context.now`, given what the person said. */
 export function resolveVoiceCommand(
   command: VoiceCommand,
   context: VoiceResolveContext
@@ -363,12 +332,10 @@ export function resolveVoiceCommand(
   return VOICE_TOOLS[command.tool].resolve(command, context);
 }
 
-/** Whether `name` is one of the registered action tools. */
 export function isVoiceActionTool(name: string): name is VoiceActionTool {
   return Object.prototype.hasOwnProperty.call(VOICE_TOOLS, name);
 }
 
-/** Whether the tool accepts any spoken detail slots beyond the tool pick itself. */
 export function hasVoiceToolSlots(tool: VoiceActionTool): boolean {
   return Object.keys(VOICE_TOOLS[tool].native.slots).length > 0;
 }

@@ -23,7 +23,6 @@ export interface BleWorkoutSample {
 export interface BleWorkoutFile {
   version: 1;
   workoutLogId: string;
-  /** Recording owner; absent from older files. */
   setId?: string;
   exerciseName: string;
   muscleGroup: string;
@@ -205,9 +204,7 @@ export async function cleanupStaleBleWorkoutTrackingFiles(
       } catch {
         try {
           await deleteAsync(sessionDirUri, { idempotent: true });
-        } catch {
-          // Best-effort cleanup only.
-        }
+        } catch {}
       }
     })
   );
@@ -352,9 +349,7 @@ export async function saveBleWorkoutFile(data: BleWorkoutFileInput): Promise<str
     } catch {
       try {
         data.samplesFile.delete();
-      } catch {
-        // Best-effort cleanup only.
-      }
+      } catch {}
     }
 
     return outputFile.uri;
@@ -370,10 +365,6 @@ export const BLE_DATA_POINTS_MIN = 50;
 
 const BLE_COMPRESS_CHUNK_BYTES = 65_536;
 
-/**
- * Reads the `sampleCount` field from the metadata header of a `ble_*.json` file
- * by scanning the first few chunks — no need to load the full file.
- */
 function readSampleCountFromBleFile(file: File): number {
   const handle = file.open(FileMode.ReadOnly);
   const decoder = new TextDecoder();
@@ -400,10 +391,6 @@ function readSampleCountFromBleFile(file: File): number {
   return 0;
 }
 
-/**
- * Streams through a `ble_*.json` file and writes every `step`-th sample line
- * to `outFile` as a JSON array, chunked to avoid loading all samples into RAM.
- */
 async function streamDownsampledSamples(source: File, outFile: File, step: number): Promise<void> {
   const handle = source.open();
   const decoder = new TextDecoder();
@@ -430,7 +417,6 @@ async function streamDownsampledSamples(source: File, outFile: File, step: numbe
     }
 
     if (sampleIndex % step === 0) {
-      // Strip trailing comma that appendNdjsonFileToJsonArray may have added.
       const sampleJson = t.endsWith(',') ? t.slice(0, -1) : t;
       outFile.writeSync(`${wroteAny ? ',' : ''}\n  ${sampleJson}`, { append: true });
       wroteAny = true;
@@ -455,7 +441,6 @@ async function streamDownsampledSamples(source: File, outFile: File, step: numbe
         processLine(line);
       }
 
-      // Yield to the event loop between chunks so we don't block the UI thread.
       await new Promise<void>((r) => setTimeout(r, 0));
     }
 
@@ -470,12 +455,6 @@ async function streamDownsampledSamples(source: File, outFile: File, step: numbe
   outFile.writeSync('\n]', { append: true });
 }
 
-/**
- * Reads an existing `ble_*.json` file, downsamples its samples array to
- * `max(reps * BLE_DATA_POINTS_PER_REP, BLE_DATA_POINTS_MIN)` points using
- * uniform stride, and writes the result to `data_points_<setId>.json`.
- * Runs in chunks to avoid loading the full file into RAM.
- */
 export async function compressRawToDataPoints(
   bleFileUri: string,
   setId: string,

@@ -17,22 +17,11 @@ import {
 import { useTheme } from '@/hooks/useTheme';
 
 type HomeActionsPickerProps = {
-  /** The chosen actions, in the order they appear on the home screen. */
   selected: readonly HomeActionKey[];
-  /** Every action this device can offer — see `useAvailableHomeActions`. */
   available: readonly HomeActionKey[];
   onChange: (next: readonly HomeActionKey[]) => void;
 };
 
-/**
- * Pick the home screen's quick actions: tap to add, tap again to remove, and the order
- * you pick them in is the order they appear.
- *
- * Chosen actions stay pinned to the top of the list in that order, so the list reads as
- * the home row does. A row that a bound refuses is rendered disabled rather than being
- * left tappable with no effect — `toggleHomeAction` owns the bounds, and this only
- * mirrors them.
- */
 export function HomeActionsPicker({ selected, available, onChange }: HomeActionsPickerProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -160,7 +149,6 @@ export function HomeActionsPicker({ selected, available, onChange }: HomeActions
                       </Text>
                     </View>
 
-                    {/* The badge carries the position, because pick order IS home order. */}
                     <View
                       style={{
                         width: theme.size['6'],

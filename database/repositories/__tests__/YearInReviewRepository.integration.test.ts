@@ -24,7 +24,6 @@ jest.mock('@/database/adapter', () => {
   };
 });
 
-// The weight row is stored as the plain number here; the real cipher is not under test.
 jest.mock('@/database/encryptionHelpers', () => ({
   ...jest.requireActual('@/database/encryptionHelpers'),
   decryptNumber: async (raw: string) => Number(raw),
@@ -50,7 +49,6 @@ async function addExercise(id: string, name: string) {
   });
 }
 
-/** One completed session with one exercise; `sets` are [weightKg, reps, setType]. */
 async function addSession(
   id: string,
   startedAt: number,
@@ -112,7 +110,6 @@ async function addSession(
   });
 }
 
-/** One food log; the macros are the per-100g values the snapshot stores, as plain numbers here. */
 async function addFood(
   date: number,
   type: string,
@@ -276,7 +273,6 @@ describe('YearInReviewRepository', () => {
 
     const input = await YearInReviewRepository.load(2026);
 
-    // 200 g at 20/50/10 per 100 g, plus 100 g at 10/5/2.
     expect(input.nutritionTotals).toEqual({ proteinG: 50, carbsG: 105, fatG: 22 });
     expect(buildYearInReview(input).macroGrams).toEqual({ protein: 50, carbs: 105, fat: 22 });
   });

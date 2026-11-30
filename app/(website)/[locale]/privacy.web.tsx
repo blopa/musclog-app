@@ -28,7 +28,6 @@ const DEFINITION_KEYS = [
 
 export default function Privacy() {
   const { t } = useTranslation(undefined, { keyPrefix: 'website.privacy' });
-  // The operator line is shared by the privacy, terms and contact pages, so it lives under contact.
   const { t: tWebsite } = useTranslation(undefined, { keyPrefix: 'website.contact' });
   const { t: tCommon } = useTranslation();
 
@@ -99,7 +98,6 @@ export default function Privacy() {
     <>
       <main className="relative overflow-hidden pb-20 pt-24">
         <div className="container relative z-10 mx-auto max-w-5xl px-4">
-          {/* Title */}
           <div className="mb-10 text-center">
             <h1 className="mb-3 text-4xl font-bold text-text-primary md:text-5xl">
               {t('titleStart')}{' '}
@@ -110,7 +108,6 @@ export default function Privacy() {
             </p>
           </div>
 
-          {/* Highlight cards */}
           <div className="mb-12 grid grid-cols-1 gap-4 sm:grid-cols-3">
             {highlights.map(({ icon: Icon, title, description }) => (
               <div
@@ -140,14 +137,11 @@ export default function Privacy() {
             ))}
           </div>
 
-          {/* Intro */}
           <p className="mb-10 leading-relaxed" style={{ color: BODY_TEXT_SOFT }}>
             {t('intro')}
           </p>
 
-          {/* Sections */}
           <div className="space-y-10">
-            {/* Scope */}
             <section>
               <h2 className="mb-3 text-xl font-semibold" style={{ color: BRAND_GREEN_BRIGHT }}>
                 {t('sections.scope.title')}
@@ -207,7 +201,6 @@ export default function Privacy() {
               </div>
             </section>
 
-            {/* Interpretation and Definitions */}
             <section>
               <h2 className="mb-3 text-xl font-semibold" style={{ color: BRAND_GREEN_BRIGHT }}>
                 {t('sections.interpretation.title')}
@@ -217,7 +210,6 @@ export default function Privacy() {
               </p>
             </section>
 
-            {/* Definitions */}
             <section>
               <h2 className="mb-3 text-xl font-semibold" style={{ color: BRAND_GREEN_BRIGHT }}>
                 {t('sections.definitions.title')}
@@ -237,7 +229,6 @@ export default function Privacy() {
               </ul>
             </section>
 
-            {/* Who is responsible */}
             <section>
               <h2 className="mb-3 text-xl font-semibold" style={{ color: BRAND_GREEN_BRIGHT }}>
                 {t('sections.controller.title')}
@@ -247,7 +238,6 @@ export default function Privacy() {
               </p>
             </section>
 
-            {/* Collecting and Using Your Personal Data */}
             <section>
               <h2 className="mb-3 text-xl font-semibold" style={{ color: BRAND_GREEN_BRIGHT }}>
                 {t('sections.collecting.title')}
@@ -257,7 +247,6 @@ export default function Privacy() {
               </p>
 
               <div className="space-y-6">
-                {/* Types of Data Collected */}
                 <div>
                   <h3 className="mb-2 text-base font-semibold text-text-primary">
                     {t('sections.collecting.typesCollected.title')}
@@ -275,7 +264,6 @@ export default function Privacy() {
                   </ul>
                 </div>
 
-                {/* Health Connect and Apple Health */}
                 <div>
                   <h3 className="mb-2 text-base font-semibold text-text-primary">
                     {t('sections.collecting.healthConnect.title')}
@@ -293,7 +281,6 @@ export default function Privacy() {
                   </ul>
                 </div>
 
-                {/* Usage Data */}
                 <div>
                   <h3 className="mb-2 text-base font-semibold text-text-primary">
                     {t('sections.collecting.usageData.title')}
@@ -303,7 +290,6 @@ export default function Privacy() {
                   </p>
                 </div>
 
-                {/* App Permissions */}
                 <div>
                   <h3 className="mb-2 text-base font-semibold text-text-primary">
                     {t('sections.collecting.appPermissions.title')}
@@ -321,7 +307,15 @@ export default function Privacy() {
                   </ul>
                 </div>
 
-                {/* Food Databases */}
+                <div>
+                  <h3 className="mb-2 text-base font-semibold text-text-primary">
+                    {t('sections.collecting.supporter.title')}
+                  </h3>
+                  <p className="text-sm leading-relaxed" style={{ color: BODY_TEXT_SOFT }}>
+                    {t('sections.collecting.supporter.content')}
+                  </p>
+                </div>
+
                 <div>
                   <h3 className="mb-2 text-base font-semibold text-text-primary">
                     {t('sections.collecting.foodData.title')}
@@ -331,7 +325,6 @@ export default function Privacy() {
                   </p>
                 </div>
 
-                {/* Optional AI Providers */}
                 <div>
                   <h3 className="mb-2 text-base font-semibold text-text-primary">
                     {t('sections.collecting.optionalAi.title')}
@@ -426,7 +419,6 @@ export default function Privacy() {
               </div>
             </section>
 
-            {/* Voluntary Training Data Contribution */}
             <section>
               <h2 className="mb-3 text-xl font-semibold" style={{ color: BRAND_GREEN_BRIGHT }}>
                 {t('sections.trainingData.title')}
@@ -442,7 +434,6 @@ export default function Privacy() {
               </p>
             </section>
 
-            {/* Use of Your Personal Data */}
             <section>
               <h2 className="mb-3 text-xl font-semibold" style={{ color: BRAND_GREEN_BRIGHT }}>
                 {t('sections.useOfData.title')}
@@ -457,7 +448,6 @@ export default function Privacy() {
               </ul>
             </section>
 
-            {/* Legal bases */}
             <section>
               <h2 className="mb-3 text-xl font-semibold" style={{ color: BRAND_GREEN_BRIGHT }}>
                 {t('sections.legalBasis.title')}
@@ -475,7 +465,6 @@ export default function Privacy() {
               </ul>
             </section>
 
-            {/* Sharing Your Personal Data */}
             <section>
               <h2 className="mb-3 text-xl font-semibold" style={{ color: BRAND_GREEN_BRIGHT }}>
                 {t('sections.sharing.title')}
@@ -490,7 +479,6 @@ export default function Privacy() {
               </ul>
             </section>
 
-            {/* Retention */}
             <section>
               <h2 className="mb-3 text-xl font-semibold" style={{ color: BRAND_GREEN_BRIGHT }}>
                 {t('sections.retention.title')}
@@ -500,7 +488,6 @@ export default function Privacy() {
               </p>
             </section>
 
-            {/* Transfer */}
             <section>
               <h2 className="mb-3 text-xl font-semibold" style={{ color: BRAND_GREEN_BRIGHT }}>
                 {t('sections.transfer.title')}
@@ -510,7 +497,6 @@ export default function Privacy() {
               </p>
             </section>
 
-            {/* Delete */}
             <section>
               <h2 className="mb-3 text-xl font-semibold" style={{ color: BRAND_GREEN_BRIGHT }}>
                 {t('sections.deletion.title')}
@@ -520,7 +506,6 @@ export default function Privacy() {
               </p>
             </section>
 
-            {/* Rights */}
             <section>
               <h2 className="mb-3 text-xl font-semibold" style={{ color: BRAND_GREEN_BRIGHT }}>
                 {t('sections.rights.title')}
@@ -541,7 +526,6 @@ export default function Privacy() {
               </p>
             </section>
 
-            {/* Disclosure */}
             <section>
               <h2 className="mb-3 text-xl font-semibold" style={{ color: BRAND_GREEN_BRIGHT }}>
                 {t('sections.disclosure.title')}
@@ -559,7 +543,6 @@ export default function Privacy() {
               </ul>
             </section>
 
-            {/* Security */}
             <section>
               <h2 className="mb-3 text-xl font-semibold" style={{ color: BRAND_GREEN_BRIGHT }}>
                 {t('sections.security.title')}
@@ -569,7 +552,6 @@ export default function Privacy() {
               </p>
             </section>
 
-            {/* Children's Privacy */}
             <section>
               <h2 className="mb-3 text-xl font-semibold" style={{ color: BRAND_GREEN_BRIGHT }}>
                 {t('sections.childrenPrivacy.title')}
@@ -579,7 +561,6 @@ export default function Privacy() {
               </p>
             </section>
 
-            {/* Links to Other Websites */}
             <section>
               <h2 className="mb-3 text-xl font-semibold" style={{ color: BRAND_GREEN_BRIGHT }}>
                 {t('sections.links.title')}
@@ -589,7 +570,6 @@ export default function Privacy() {
               </p>
             </section>
 
-            {/* Changes */}
             <section>
               <h2 className="mb-3 text-xl font-semibold" style={{ color: BRAND_GREEN_BRIGHT }}>
                 {t('sections.changes.title')}
@@ -599,7 +579,6 @@ export default function Privacy() {
               </p>
             </section>
 
-            {/* Google Play */}
             <section>
               <h2 className="mb-3 text-xl font-semibold" style={{ color: BRAND_GREEN_BRIGHT }}>
                 {t('sections.googlePlay.title')}
@@ -609,7 +588,6 @@ export default function Privacy() {
               </p>
             </section>
 
-            {/* Anonymous Crash Reports */}
             <section>
               <h2 className="mb-3 text-xl font-semibold" style={{ color: BRAND_GREEN_BRIGHT }}>
                 {t('sections.crashReports.title')}
@@ -619,7 +597,6 @@ export default function Privacy() {
               </p>
             </section>
 
-            {/* Website Analytics */}
             <section>
               <h2 className="mb-3 text-xl font-semibold" style={{ color: BRAND_GREEN_BRIGHT }}>
                 {t('sections.analytics.title')}
@@ -666,7 +643,6 @@ export default function Privacy() {
             </section>
           </div>
 
-          {/* Contact callout */}
           <div
             className="mt-14 rounded-control border p-6"
             style={{

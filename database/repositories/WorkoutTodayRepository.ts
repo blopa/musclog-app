@@ -14,14 +14,8 @@ export type TodayWorkout = {
   template: WorkoutTemplate;
   planId?: string;
   planName?: string;
-  /** Due today by a weekly schedule; false for the next workout of a rotating plan. */
   scheduled: boolean;
-  /** Already trained today, so the card shows it as done instead of as a to-do. */
   completedToday: boolean;
-  /**
-   * Set when nothing is scheduled and no rotating plan exists: the recently trained workout rested
-   * longest (`pickRotationSuggestion`), with when it was last done as the stated reason.
-   */
   lastCompletedAt?: number;
 };
 
@@ -112,7 +106,6 @@ export class WorkoutTodayRepository {
     return WorkoutTodayRepository.fromHistory(templates, completedToday, date);
   }
 
-  /** No schedule and no rotating plan: what was done today, else the next workout of the user's de-facto split. */
   private static async fromHistory(
     templates: WorkoutTemplate[],
     completedToday: WorkoutLog[],

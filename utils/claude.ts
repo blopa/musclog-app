@@ -3,16 +3,9 @@ import Anthropic from '@anthropic-ai/sdk';
 import type { AiEffort } from './aiEffort';
 import type { ChatHistoryEntry } from './coachAI';
 
-/**
- * Anthropic Claude plumbing: the client, the message shape and the reply text. The request loops
- * (retry, timeout, streaming) stay in `coachAI.ts` beside the other providers, which is why this
- * module only holds what has no dependency on them.
- */
-
 /** Non-streaming ceiling: thinking tokens count against it, and it stays under SDK HTTP timeouts. */
 export const CLAUDE_MAX_TOKENS = 16_000;
 
-/** A streamed reply has no timeout pressure, so the model gets room to think and answer. */
 export const CLAUDE_STREAM_MAX_TOKENS = 64_000;
 
 export type ClaudeEffort = 'low' | 'medium' | 'high' | 'max';
@@ -79,7 +72,6 @@ export function buildClaudeMessages(
     merged.shift();
   }
 
-  // A user turn right before the new one is the same turn as far as Claude is concerned.
   const last = merged[merged.length - 1];
   if (last?.role === 'user' && typeof userContent === 'string') {
     last.content = `${last.content}\n${userContent}`;
@@ -94,19 +86,16 @@ export type ClaudeReplyText = {
   stopReason: Anthropic.Message['stop_reason'];
 };
 
-/** The visible answer: the text blocks joined, never a thinking block. */
 export function extractClaudeText(message: Anthropic.Message): ClaudeReplyText {
   const text = message.content.map((block) => (block.type === 'text' ? block.text : '')).join('');
 
   if (!text.trim() && message.stop_reason) {
-    // An empty answer has several causes; say which, so "analyzing forever" is debuggable.
     console.warn(`[coachAI] Claude returned no answer text (stopReason=${message.stop_reason})`);
   }
 
   return { text, stopReason: message.stop_reason };
 }
 
-/** The `text_delta` of a streamed event, or `null` for every other event. */
 export function claudeStreamDelta(event: Anthropic.MessageStreamEvent): string | null {
   return event.type === 'content_block_delta' && event.delta.type === 'text_delta'
     ? event.delta.text

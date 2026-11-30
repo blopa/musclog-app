@@ -11,27 +11,14 @@ export type TimePickerInputProps = {
   onPress: () => void;
   onClear?: () => void;
   clearLabel?: string;
-  /** When omitted, the label uses `food.foodDetails.time`. Ignored if `hideLabel` is true. */
   label?: string;
   hideLabel?: boolean;
-  /** Override the timezone subtitle (e.g. pass the stored log timezone instead of the device's). */
   timezoneLabel?: string;
-  /**
-   * `default` — full padding and icon sizes (e.g. food log details).
-   * `compact` — tighter row (e.g. nested / secondary fields).
-   * `inlineNav` — single-line value + small clock (e.g. day navigator bar).
-   */
   variant?: 'default' | 'compact' | 'inlineNav';
-  /** When true, show placeholder text instead of a real time (e.g. unset). */
   unset?: boolean;
   unsetPlaceholder?: string;
   disabled?: boolean;
-  /** Tailwind classes on the outer wrapper `View`. */
   className?: string;
-  /**
-   * Use inside another surface: no outer border/background on the tap target
-   * (e.g. nutrition goals row).
-   */
   embedded?: boolean;
   showClearButton?: boolean;
 };

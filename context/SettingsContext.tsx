@@ -105,11 +105,6 @@ import {
 import { normalizeThemeOption } from '@/utils/themeSelection';
 import { getDefaultUnits, getHeightUnit, getWeightUnit } from '@/utils/units';
 
-/**
- * The settings the context holds under their own `SETTINGS` name and value. They are defined once,
- * in `constants/settingDefinitions.ts` (key, default, parsing), so adding a plain setting to the
- * context is one name in this list: the type, the default and the read all follow from it.
- */
 const REGISTERED_SETTINGS = [
   'enableClaude',
   'useHostedAi',
@@ -138,6 +133,7 @@ const REGISTERED_SETTINGS = [
   'showLoggy',
   'foodDiaryGrouping',
   'navCenterAction',
+  'voiceAutoSendSeconds',
   'energyUnit',
 ] as const satisfies readonly SettingName[];
 
@@ -194,51 +190,20 @@ type SettingsState = RegisteredSettings & {
   intuitiveEatingMode: boolean;
   enableFastedDay: boolean;
   cycleQuickLogRaw: string;
-  /**
-   * The raw stored list, NOT the parsed array (same rule as `homeActionsRaw`): a field that is
-   * reallocated per derivation would re-render every `useSettings()` consumer on any write.
-   */
   appLockScopesRaw: string;
   includeFiberInCarbs: boolean;
   progressionMode: ProgressionMode;
-  /** `gyms.id` of the profile being trained in, '' for none. */
   activeGymId: string;
-  /** How much of a started workout's numbers the app decides. */
-  /** Start the rest timer on its own after a set. */
-  /** Haptic countdown on the rest timer. */
-  /** Whether the rest-over notification makes a sound. */
-  /** How firm the haptic countdown is. */
-  /** Seconds before a rest ends that it turns to "get ready" (0 = never). */
-  /** Rest, in seconds, after a set that names none of its own. */
   nutritionDisplay: string;
   advancedDataManagement: boolean;
   bleGenerateChartPayload: boolean;
   nutritionLogHistoryDays: NutritionLogHistoryDays;
   workoutHistoryDays: WorkoutHistoryDays;
   homeSummaryCard: HomeSummaryCard;
-  /**
-   * The raw stored setting, NOT the parsed array.
-   *
-   * Every field of `SettingsState` has to be a primitive: the observer below only commits
-   * a new state object when `prev[k] !== next[k]`, so a field that is freshly allocated on
-   * every derivation makes that check permanently true and re-renders every
-   * `useSettings()` consumer on any settings write. `homeActions` is parsed out of this
-   * once, in a `useMemo` on the context value.
-   */
   homeActionsRaw: string;
   isLoading: boolean;
 };
 
-/**
- * Compile-time guard for the rule above: adding a non-primitive field to `SettingsState`
- * is a build error, not a silent app-wide re-render.
- *
- * `homeActions: HomeActionKey[]` shipped here once. `parseHomeActions` allocates a fresh
- * array per call, so `prev[k] !== next[k]` was permanently true and every settings write
- * anywhere in the app produced a new context value for all ~85 `useSettings()` consumers.
- * Nothing failed; it just re-rendered forever. Derived, non-primitive values belong in a
- * `useMemo` on the context value instead.
- */
 type NonPrimitiveFields<T> = {
   [K in keyof T]-?: T[K] extends boolean | number | string | null ? never : K;
 }[keyof T];
@@ -450,7 +415,6 @@ function deriveStateFromMap(map: Map<string, string>): SettingsState {
     appLockScopesRaw: map.get(SETTINGS.appLockScopes.type) ?? '',
     includeFiberInCarbs: getBoolean(map, INCLUDE_FIBER_IN_CARBS_SETTING_TYPE, true),
     progressionMode,
-    // State fields stay primitive and non-null: no active gym is the empty string here.
     activeGymId: readSetting(map, SETTINGS.activeGymId) ?? '',
     nutritionDisplay: getString(map, NUTRITION_DISPLAY_SETTING_TYPE, '11111'),
     advancedDataManagement: getBoolean(map, ADVANCED_DATA_MANAGEMENT_SETTING_TYPE, false),
@@ -463,40 +427,24 @@ function deriveStateFromMap(map: Map<string, string>): SettingsState {
   };
 }
 
-/**
- * What `useSettings()` returns: the state, with the two stored lists replaced by what they parse to
- * (`homeActions`, `appLockScopes`), the API keys decrypted, and what the provider derives.
- */
 export type SettingsContextType = Omit<SettingsState, 'homeActionsRaw' | 'appLockScopesRaw'> & {
   weightUnit: 'kg' | 'lbs';
   heightUnit: 'cm' | 'in';
   isAiConfigured: boolean;
   isAiMealPhotoEnabled: boolean;
-  /** The provider that would answer an AI request now; null when none is configured. */
   aiProvider: AiProviderKind | null;
   homeActions: readonly HomeActionKey[];
   appLockScopes: readonly AppLockScope[];
-  /**
-   * True while `appLockScopes` is only a default: settings are still loading and
-   * no mirror said what they are. Every area must then count as locked.
-   */
   appLockScopesPending: boolean;
 };
 
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
-  // Starts from the mirror (loaded by `AppDbReadyGate`) so the first frame has the
-  // user's theme, language and units rather than the defaults. See `utils/settingsMirror`.
   const [state, setState] = useState<SettingsState>(() => ({
     ...DEFAULT_STATE,
     ...getSettingsMirror(),
   }));
-  // Lock scopes are unknown until the table is read, unless the mirror supplied
-  // them. A database not ready at mount belongs to an install that has not
-  // finished onboarding, which is the only time `AppDbReadyGate` mounts early,
-  // and no lock can be turned on before onboarding — so that case has nothing to
-  // protect and must not cover the onboarding screens.
   const [lockScopesUnknownAtMount] = useState(() => getSettingsMirror() === null && isDbReady());
   const [canReadSettingsDb, setCanReadSettingsDb] = useState(false);
   const [decryptedApiKeys, setDecryptedApiKeys] = useState({
@@ -559,7 +507,6 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // Decrypt API keys whenever the raw DB value changes (raw may be ciphertext or legacy plaintext).
   useEffect(() => {
     if (state.isLoading || !canReadSettingsDb) {
       return;
@@ -596,12 +543,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     canReadSettingsDb,
   ]);
 
-  // Musclog Iron is first in AiService's priority. The setting is only turned on by the Premium
-  // UI after an enrollment; the probe in AiService is the real authority on whether it answers.
   const hostedOn = isPremiumUiEnabled() && state.useHostedAi;
 
-  // Which providers are usable right now; the winner is the first one in `AI_PROVIDER_KINDS`, the
-  // same order `AiService.getAiConfig()` uses.
   const aiProvider = useMemo<AiProviderKind | null>(() => {
     const usable: Record<AiProviderKind, boolean> = {
       hosted: hostedOn,
@@ -637,16 +580,12 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const isAiMealPhotoEnabled =
     aiProvider !== null && (aiProvider !== 'on-device' || onDeviceStatus.capabilities.vision);
 
-  // The status is read from the system, so it is refreshed once the settings are known and
-  // whenever the person switches on-device AI (or its engine) on or off.
   useEffect(() => {
     if (!state.isLoading && state.useOnDeviceAi) {
       void refreshOnDeviceStatus();
     }
   }, [state.isLoading, state.useOnDeviceAi, state.onDeviceEngine]);
 
-  // Parsed here rather than in `deriveStateFromMap`, so the array is allocated once per
-  // actual change instead of once per settings emission — see `homeActionsRaw`.
   const homeActions = useMemo(() => parseHomeActions(state.homeActionsRaw), [state.homeActionsRaw]);
 
   const appLockScopes = useMemo(

@@ -1,11 +1,5 @@
 import * as Sentry from '@sentry/react-native';
 
-/**
- * Upper bound on how long the shutter waits for the preview to report its first rendered frame
- * before giving up and attempting the snapshot anyway. Comfortably above the ~hundreds-of-ms
- * this normally takes, while still far cheaper than falling through to a full `takePhoto()`
- * capture.
- */
 const PREVIEW_READY_TIMEOUT_MS = 2000;
 
 /**
@@ -17,30 +11,16 @@ const PREVIEW_READY_TIMEOUT_MS = 2000;
  */
 const FALLBACK_PHOTO_TIMEOUT_MS = 10000;
 
-/**
- * A shutter slower than this is a regression worth a Sentry event: the snapshot path is
- * normally near-instant, so anything above this means the preview wait or a fallback ate the
- * budget.
- */
 const SLOW_SHUTTER_THRESHOLD_MS = 3000;
 
 type ShutterOutcome = {
-  /** Which capture path actually produced (or failed to produce) the photo. */
   path: 'snapshot' | 'takePhoto-fallback' | 'fallback-failed';
-  /** How long the shutter waited for the preview's first-frame signal (or its timeout). */
   previewWaitMs: number;
   totalMs: number;
   snapshotError?: string;
   fallbackError?: string;
 };
 
-/**
- * Production-visible shutter telemetry. The console.log line shows up in `adb logcat`
- * (ReactNativeJS) on release builds — essential because the historical shutter slowness only
- * reproduces in release builds. The Sentry call is a real event, not a breadcrumb: this app's
- * Sentry config drops all breadcrumbs (`maxBreadcrumbs: 0` in sentry-init.ts), so a breadcrumb
- * here would never be seen.
- */
 const reportShutterOutcome = (outcome: ShutterOutcome) => {
   console.log(`[CameraView] shutter outcome: ${JSON.stringify(outcome)}`);
   if (outcome.path !== 'snapshot' || outcome.totalMs >= SLOW_SHUTTER_THRESHOLD_MS) {
@@ -51,12 +31,6 @@ const reportShutterOutcome = (outcome: ShutterOutcome) => {
   }
 };
 
-/**
- * Bounds a native camera call that cannot be cancelled. If the timeout wins, the losing
- * promise is kept observed (no unhandled rejection) and its eventual settlement is logged —
- * on a stalled capture pipeline that late settlement time is exactly the diagnostic we need
- * from the field.
- */
 const withTimeout = <T>(promise: Promise<T>, ms: number, label: string): Promise<T> =>
   new Promise<T>((resolve, reject) => {
     const timer = setTimeout(() => {
@@ -85,24 +59,11 @@ const withTimeout = <T>(promise: Promise<T>, ms: number, label: string): Promise
   });
 
 type SnapshotLadderPrimitives = {
-  /**
-   * Resolves once the preview View has painted its first frame. The ladder still bounds this
-   * wait itself, so a preview that never signals can't hang the shutter.
-   */
   previewReady: Promise<void>;
-  /** The fast path: a screenshot of the already-rendered preview (Android) / buffered frame (iOS). */
   takeSnapshot: () => Promise<{ uri: string }>;
-  /** The slow, real capture used only when a snapshot fails; bounded because it can't be cancelled. */
   takePhotoFallback: () => Promise<{ uri: string }>;
 };
 
-/**
- * The shutter capture ladder, extracted from CameraView so its incident-driven control flow can
- * be unit-tested in isolation: wait (bounded) for the preview's first-frame signal, take a
- * snapshot, and only if that fails fall back to a bounded real capture. Every press reports which
- * path it took and its phase timings via `reportShutterOutcome`. See the CameraView docstring for
- * why the shutter is a snapshot rather than a `takePhoto()`.
- */
 export async function captureWithSnapshotLadder({
   previewReady,
   takeSnapshot,
@@ -136,10 +97,6 @@ export async function captureWithSnapshotLadder({
     snapshotError = error instanceof Error ? error.message : String(error);
   }
 
-  // Snapshot needs a live, rendered preview surface; on the rare chance that isn't available even
-  // after waiting for it, fall back to a real (slower) capture instead of failing the shot — but
-  // bounded: an uncancellable capture stalling for tens of seconds is worse than a fast, retryable
-  // error.
   try {
     const photo = await withTimeout(
       takePhotoFallback(),

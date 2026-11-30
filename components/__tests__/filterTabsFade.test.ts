@@ -6,8 +6,6 @@ import { addOpacityToHex } from '@/theme.tokens';
 
 const source = readFileSync(join(__dirname, '..', 'FilterTabs.tsx'), 'utf8');
 
-// Jest has no screen-rendering harness for the scroller (its fade depends on measured layout),
-// so the wiring is checked at source level, like the other scroll-cue tests.
 describe('the quick-pick chip row fade', () => {
   it('fades the surface color from zero alpha, never from `transparent` (transparent black)', () => {
     expect(source).toContain('useSurfaceColor()');
@@ -24,7 +22,6 @@ describe('the quick-pick chip row fade', () => {
     expect(alphas[alphas.length - 1]).toBe(1);
     expect(locations[0]).toBe(0);
     expect(locations[locations.length - 1]).toBe(1);
-    // Strictly rising in both, or the ramp would fold back on itself.
     expect(alphas).toEqual([...alphas].sort((a, b) => a - b));
     expect(locations).toEqual([...locations].sort((a, b) => a - b));
   });

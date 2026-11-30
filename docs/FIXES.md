@@ -3,6 +3,131 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## Recording from the camera button never saw the finger lift (2026-11-30)
+
+**Symptom** (phone): with the center button as the camera, holding it and swiping up started a
+recording that stayed on after the finger left, while the button showed a microphone instead of send.
+The same swipe on the microphone button locked correctly.
+
+**Cause**: the touch landed on the button's icon, and starting the recording replaced the `Camera`
+icon component with `Mic`, removing the view that owned the touch. React Native 0.88 disables the
+event target of an unmounted view and drops events that have none (`dispatchEvent` in the Fabric
+renderer, with `enableNativeEventTargetEventDispatching` on), so no later move or release reached
+the button. The microphone button keeps the same icon until it locks, which is why its swipe worked.
+A finger that landed on the circle around the icon was not affected, and neither was a mouse in the
+browser captures.
+
+**Fix**: the circle in `CenterNavButton` takes the touch (`pointerEvents="box-only"`), so no icon
+can be the target. At the same time the camera's swipe up was changed to lock the recording at once,
+and `cancel()` now leaves a hold that is asking for the microphone permission alone. Not yet
+confirmed on a device.
+
+**Removal condition**: keep it while the button changes what it draws during a touch.
+
+## The camera another app was using was reported as a bug (2026-11-30)
+
+Sentry: `device/camera-already-in-use: The given Camera Device is already in use!`, tag `context:
+CameraView`, build 2.18.17+365, one phone, one event. vision-camera maps CameraX's
+`ERROR_CAMERA_IN_USE` to it, which Android raises when a higher-priority client holds the camera
+(a call, another camera app, another process). Musclog did not cause it and cannot fix it: both
+camera surfaces already unmount their `Camera` while a child modal is open (`isCameraActive` in
+`SmartCameraModal` and `BarcodeCameraModal`), and the person already gets `CameraUnavailable` with
+Try again. The report was only noise. `system/camera-is-restricted` (CameraX `ERROR_CAMERA_DISABLED`,
+a device policy) is the same kind of refusal.
+
+**Fix**: `reportCameraError` (`components/CameraErrorBoundary.tsx`) passes `sendToSentry: false` for
+those two codes (`isCameraRefusedByDevice`, `utils/cameraAvailability.ts`, reading the error's `code`
+or `name`); the fallback screen is unchanged. Every other camera error is still reported, among them
+`device/invalid-device` and `system/max-cameras-in-use`, which can mean a camera of ours is mounted
+twice. A new vision-camera code goes into that set only when the cause is outside the app.
+
+## Health Connect read failures named no cause (2026-11-30)
+
+Sentry: `HealthConnectError: Failed to read Steps from Health Connect` and `… ActiveCaloriesBurned …`
+(`healthConnectFitness.android.syncDailySteps` / `syncLoop`), build 2.18.17+365, one Samsung phone, one
+manual sync: three failed reads of `ActiveCaloriesBurned`, then `Steps`. The event held no stack and
+no cause, so nothing said whether the permission was gone, Health Connect had stopped or its read quota
+was spent. `react-native-health-connect` rejects with a code that tells them apart (`PERMISSION_ERROR`,
+`SERVICE_UNAVAILABLE`, `IO_EXCEPTION`, `UNDERLYING_ERROR`, …), but `HealthConnectErrorFactory.readFailed`
+kept the rejection only in `originalError`, which Sentry never sends.
+
+**Fix**: `readFailed` puts that code in the message (`Failed to read Steps from Health Connect
+(SERVICE_UNAVAILABLE)`) and in `context.nativeCode`, only when it is an upper-case identifier, so the
+native text (which can name a package or a record) never travels. Each cause is now its own Sentry
+issue. The root cause of the 2026-11-30 event is still unknown. When the next one arrives, a
+`PERMISSION_ERROR` means the read should be treated like `isHealthPermissionError` (silent, with the
+"permission revoked" message), and `SERVICE_UNAVAILABLE` or `UNDERLYING_ERROR` on every type means
+Health Connect itself (quota, sync in progress) and a manual sync should not report it.
+
+## Workout generation was offered to AI on the phone (2026-11-29)
+
+Sentry: `Error: Context is full`, `coachAI.generateStructured[generateWorkoutPlan]`, build
+2.18.17+365. The workout plan prompt lists every suggestible exercise (the whole catalogue is about
+73,000 characters, roughly 18,000 tokens) and the downloaded model opens 4,096 tokens. llama.rn
+refuses a longer prompt with that message (we set `ctx_shift: false`), so the request could never
+succeed. Meal and workout plans were already meant to stay with the other providers
+(`ON_DEVICE_INTENTIONS`) and the coach hid those two chips, but Workouts → Create workout still
+offered "Generate with AI" whenever any AI was configured. A plan intention armed under a cloud AI
+also stayed armed after a switch and sent the same doomed request before saying it needs another
+provider (and that message named only Apple Intelligence, on Android too).
+
+**Fix**: the Workouts option and `useChatMessages` both ask `intentionNeedsCloudAi` before anything
+is sent; the message is worded for both on-device engines. A new way to generate a plan must ask the
+same question.
+
+## Unrelated app messages were one Sentry issue (2026-11-29)
+
+One issue titled `captureMessage` held ten different messages (Premium purchase, price, restore,
+enroll, session, usage and config failures, and two on-device AI signals), so resolving it hid them
+all and any one of them reopened it.
+
+`beforeSend` deleted `event.fingerprint`, which threw away the grouping keys the Premium, AI quality
+and truncated-reply reports set. Sentry then grouped by stack trace, and `captureMessage` in
+`utils/sentry.ts` calls the SDK after an `await`, so every message carries the same stack.
+
+**Fix**: `beforeSend` keeps the grouping key (cleaned by `scrubErrorText` like a message) and gives a
+message without one its own text as the key. Thrown errors keep Sentry's default grouping
+(`utils/__tests__/sentryGrouping.test.ts`). Builds released before this still send into the old issue.
+
+In the same events, a dropped connection during a purchase (RevenueCat code `10`) was reported as
+`premium-purchase-purchase_failed` and shown as "The purchase did not go through"; on a restore it
+read as "no subscription found". Codes `10` and `35` are now the `network` failure on both: the screen
+says the phone is offline and nothing is reported (`isStoreNetworkError`).
+
+## iOS builds failed downloading ONNX Runtime (2026-11-29)
+
+`pod install` stopped at `onnxruntime-c` 1.30.0 with curl error 60: `download.onnxruntime.ai`, the
+only source its CocoaPods spec names, served a certificate for `*.azureedge.net` only. Third-party
+reports date it to about 2026-11-21, shortly after reports that `microsoft/onnxruntime` had vanished
+from GitHub; the storage host other projects switched to answered 404. Retrying does not help. The pod
+is needed by `@gutenye/ocr-react-native`, the iOS OCR.
+
+**Fix**: `podspecs/onnxruntime-c.podspec.json` is the published spec with another source, Microsoft's
+own NuGet package `Microsoft.ML.OnnxRuntime` of the same version, which carries the iOS
+`onnxruntime.xcframework`. Its `prepare_command` unzips the framework and copies the headers into the
+layout the original pod had. The package's SHA-512 matched nuget.org's catalogue entry (published
+2026-09-10, before the outage), and the spec pins its SHA-256. `app.json` registers it through
+`expo-build-properties` `ios.extraPods`, mirrored in `ios/Podfile.properties.json`.
+
+Checked on Linux with CocoaPods 1.17.0 (download, checksum, layout, the switch from a trunk lock
+entry) and a `g++` syntax check of the OCR library's `onnx.cpp` against those headers. Compiling and
+running it on iOS can only be checked by a build. Changing the version means changing the URL, the
+checksum and `Podfile.lock` together (`utils/__tests__/iosOnnxRuntimePod.test.ts`). Remove the
+override once CocoaPods publishes a spec that downloads again.
+
+## llama.rn did not compile for iOS on React Native 0.88 (2026-11-29)
+
+`RNLlama.mm`'s `install:` cast `bridge.batchedBridge` to `RCTCxxBridge` to read the JS runtime, and
+React Native 0.88 (Expo SDK 58) ships no `<React/RCTCxxBridge.h>`, so the iOS build stopped there
+(the same missing header WatermelonDB hit). `patches/llama.rn+0.12.9.patch` (iOS file only; Android
+and `cpp/` untouched) makes the module adopt `RCTTurboModuleWithJSIBindings`: the TurboModule
+manager calls `installJSIBindingsWithRuntime:callInvoker:` on the JS thread when JS first requires
+`RNLlama`, which installs the bindings, and `install()` resolves whether that happened. The old
+bridge path stays behind `#if __has_include(<React/RCTCxxBridge.h>)`. Pinned by
+`utils/__tests__/llamaRnIosJsiPatch.test.ts`. Upstream main (0.13.0-rc) only swapped the cast for a
+duck-typed protocol, which compiles but still needs a bridge exposing `runtime`. Remove the patch
+when an upgrade installs the bindings without `RCTCxxBridge`.
+
 ## Food search cancellation and barcode lookup failures (2026-11-29)
 
 Cancelled Open Food Facts searches could be cached as empty results, and barcode provider failures
@@ -1823,11 +1948,11 @@ rejects them, so `npm run bump` and `npm run bump-any` leave them alone, patch u
 Once the work is done, remove the name there and its row here
 (`utils/__tests__/ncuRejectList.test.ts` keeps the two lists and `package.json` in step).
 
-| Package                      | Kept at   | Why the next major does not work here                                                                                                                                                                                                                |
-| ---------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `react-native-vision-camera` | `4.7.3`   | 5.x is a rewrite on a new API: no `useCameraFormat`, `useCodeScanner` or `app.plugin.js` (prebuild fails with a `PluginError`). Migrating means rewriting every camera surface and re-verifying shutter latency and device choice on release builds. |
-| `@react-native-ai/apple`     | `~0.12.0` | 0.13 implements AI SDK 7 (provider spec `v4`) and drops `apple.isAvailable()`; `ai` is on 6. Move both together and test on an iPhone.                                                                                                               |
-| `victory-native`             | `42.0.1`  | 43 imports the renamed `react-native-skia` package, so npm installed a second Skia beside `@shopify/react-native-skia` 2.14.0, the version Expo SDK 58 expects. No type error shows this.                                                            |
-| `convert`                    | `^7.0.2`  | 8 exports no `require` condition, so Jest cannot resolve it.                                                                                                                                                                                         |
-| `pdfkit`                     | `^0.20.2` | 0.21 depends on the ES-module-only `fontkit` 3, which Jest cannot load (on Node 26 either). The generators report this as "pdfkit is not installed".                                                                                                 |
-| `jest-environment-jsdom`     | `^29.7.0` | 30 makes `window` non-configurable and `@react-native/jest-preset` redefines it: `Cannot redefine property: window` in every `@jest-environment jsdom` suite of the `node` project.                                                                  |
+| Package                      | Kept at   | Why the next major does not work here                                                                                                                                                                                                                                                                                                                                        |
+| ---------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `react-native-vision-camera` | `4.7.3`   | 5.x is a rewrite on a new API: no `useCameraFormat`, `useCodeScanner` or `app.plugin.js` (prebuild fails with a `PluginError`). Migrating means rewriting every camera surface and re-verifying shutter latency and device choice on release builds.                                                                                                                         |
+| `victory-native`             | `42.0.1`  | 43 imports the renamed `react-native-skia` package, so npm installed a second Skia beside `@shopify/react-native-skia` 2.14.0, the version Expo SDK 58 expects. No type error shows this.                                                                                                                                                                                    |
+| `convert`                    | `^7.0.2`  | 8 exports no `require` condition, so Jest cannot resolve it.                                                                                                                                                                                                                                                                                                                 |
+| `pdfkit`                     | `^0.20.2` | 0.21 depends on the ES-module-only `fontkit` 3, which Jest cannot load (on Node 26 either). The generators report this as "pdfkit is not installed".                                                                                                                                                                                                                         |
+| `jest-environment-jsdom`     | `^29.7.0` | 30 makes `window` non-configurable and `@react-native/jest-preset` redefines it: `Cannot redefine property: window` in every `@jest-environment jsdom` suite of the `node` project.                                                                                                                                                                                          |
+| `react-native-purchases`     | `~11.1.0` | 12 installs on iOS through Swift Package Manager only. Its pod asks for `PurchasesHybridCommon` 21.0.0, which is not on the CocoaPods CDN, so EAS fails in `pod install` ("required a higher minimum deployment target", a misleading message). Moving needs SPM support in every native dependency. `utils/__tests__/iosPurchasesPod.test.ts` keeps `Podfile.lock` in step. |

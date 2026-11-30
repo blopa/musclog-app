@@ -5,13 +5,11 @@ import { ACTIVITY_SOURCES } from '@/utils/activityHeatmapData';
 
 import { INITIAL_WIDGET_PALETTE, widgetColorWithAlpha, type WidgetPalette } from './widgetSnapshot';
 
-/** `stale` shows only `refreshMessage`: nothing read yet, or the widget was reset. */
 export type ActivityWidgetState = 'ready' | 'stale';
 
 export type ActivityWidgetRow = {
   key: ActivityHeatmapSource;
   label: string;
-  /** One level (0-4, an index into `levelColors`) per day, oldest first, ending today. */
   levels: number[];
 };
 
@@ -26,10 +24,8 @@ export type ActivityWidgetSnapshot = {
   url: string;
 };
 
-/** The days drawn per row: the same last 30 as the compact Home heatmap. */
 export const ACTIVITY_WIDGET_DAYS = 30;
 
-/** Opens Home, where the heatmaps are. */
 export const ACTIVITY_WIDGET_URL = 'com.werules.logger://?action=open-home';
 
 export const INITIAL_ACTIVITY_SNAPSHOT: ActivityWidgetSnapshot = {
@@ -42,10 +38,6 @@ export const INITIAL_ACTIVITY_SNAPSHOT: ActivityWidgetSnapshot = {
   url: ACTIVITY_WIDGET_URL,
 };
 
-/**
- * The five square colors. Level 0 is the palette's track, the others are the accent at the same
- * opacity the Home heatmap gives them over its card, so a day is the same shade in both.
- */
 export function activityLevelColors(palette: WidgetPalette): string[] {
   return ([0, 1, 2, 3, 4] as const).map((level) =>
     level === 0
@@ -85,11 +77,6 @@ export function buildActivityWidgetSnapshot({
   };
 }
 
-/**
- * What the home screen shows after midnight, until the app refreshes it: every row moves one day
- * along and the new day is empty, which is true at 00:00. Unlike the figures of the Nutrition
- * widget, the squares stay correct, so there is no need to fall back to a refresh prompt.
- */
 export function expiredActivityWidgetSnapshot(
   snapshot: ActivityWidgetSnapshot
 ): ActivityWidgetSnapshot {

@@ -2,7 +2,6 @@ import { subWeeks } from 'date-fns';
 
 import { localCalendarDayDate } from '@/utils/calendarDate';
 
-/** Quick-date shortcuts shown in the date picker when logging a past period. */
 export function getPastPeriodQuickDates(
   t: (key: string, opts?: Record<string, unknown>) => string
 ): { label: string; date: Date }[] {

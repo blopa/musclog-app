@@ -1,14 +1,5 @@
-/**
- * Database verification utility
- * Helps catch database initialization issues during development
- */
-
 import { database } from './database-instance';
 
-/**
- * Verify that all required tables exist in the database
- * This is useful in development to catch migration issues
- */
 export async function verifyDatabaseTables(): Promise<{
   success: boolean;
   missingTables: string[];
@@ -51,17 +42,14 @@ export async function verifyDatabaseTables(): Promise<{
   const missingTables: string[] = [];
 
   try {
-    // Try to query each table
     for (const tableName of requiredTables) {
       try {
         const collection = database.get(tableName);
-        // Try to fetch one record to verify table exists
         await collection.query().fetch();
       } catch (error) {
         if (error instanceof Error && error.message.includes('no such table')) {
           missingTables.push(tableName);
         } else {
-          // Some other error - rethrow
           throw error;
         }
       }
@@ -83,9 +71,6 @@ export async function verifyDatabaseTables(): Promise<{
   }
 }
 
-/**
- * Get database diagnostic information
- */
 export async function getDatabaseDiagnostics(): Promise<{
   schemaVersion: number;
   tableCount: number;

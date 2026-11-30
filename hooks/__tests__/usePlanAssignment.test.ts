@@ -2,18 +2,6 @@
  * @jest-environment jsdom
  */
 
-/**
- * Behaviour of the shared "which plans is this workout in?" flow.
- *
- * Lives under `hooks/__tests__` rather than beside the hook because jest.config.js routes tests to
- * the jsdom project by path (`**\/hooks\/**\/*.test.ts`), and this one needs a DOM to render.
- *
- * The picker and the plan editor are replaced with prop recorders, so what is under test is the
- * wiring the workout library and the create-workout form used to own a copy of each: merging a
- * newly created plan into the selection, seeding a new plan with the workout that opened it, and
- * whether confirming closes the picker.
- */
-
 import { render } from '@testing-library/react';
 import { act, createElement, type ReactNode } from 'react';
 
@@ -44,7 +32,6 @@ jest.mock('@/hooks/useWorkoutPlans', () => ({
   }),
 }));
 
-/** Renders the hook and keeps its `modals` mounted, which the prop recorders depend on. */
 function renderFlow(options: Parameters<typeof usePlanAssignment>[0]) {
   const captured: { current: ReturnType<typeof usePlanAssignment> | null } = { current: null };
 
@@ -83,14 +70,11 @@ describe('usePlanAssignment', () => {
     expect(flow.latestPicker().visible).toBe(true);
 
     act(() => flow.latestPicker().onCreatePlan());
-    // Creating a plan replaces the picker rather than stacking on it.
     expect(flow.latestPicker().visible).toBe(false);
     expect(flow.latestEditor().visible).toBe(true);
   });
 
   it('seeds a plan created from the picker with the workout that opened it', () => {
-    // The membership has to be part of `createPlan`, not a follow-up write: a second transaction
-    // can fail on its own and leave an empty plan behind while the editor reports success.
     const flow = renderFlow({
       onChange: jest.fn(),
       onConfirm: jest.fn(),
@@ -105,7 +89,6 @@ describe('usePlanAssignment', () => {
   });
 
   it('seeds nothing when the workout does not exist yet', () => {
-    // The create-workout form has no template id until its own Save runs.
     const flow = renderFlow({
       onChange: jest.fn(),
       onConfirm: jest.fn(),
@@ -132,7 +115,6 @@ describe('usePlanAssignment', () => {
 
     expect(onChange).toHaveBeenCalledWith(['plan-1', 'plan-2']);
 
-    // Saving unmounts the editor: a further render records the picker again but not the editor.
     const editorRenders = editorProps.length;
     const pickerRenders = pickerProps.length;
     act(() => flow.rerender());
@@ -216,9 +198,6 @@ describe('usePlanAssignment', () => {
   });
 
   it('works for a host that tracks no selection of its own', async () => {
-    // The workout library persists on confirm and reads nothing back, so it passes neither
-    // `selectedPlanIds` nor `onChange`. It used to keep a state slot for them that was written
-    // twice and never read.
     const onConfirm = jest.fn().mockResolvedValue(undefined);
     const flow = renderFlow({ onConfirm });
 

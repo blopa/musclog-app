@@ -17,25 +17,22 @@ export type WorkoutTemplateWithMetadata = {
   duration?: string;
 };
 
-// Hook parameters
 export interface UseWorkoutTemplatesParams {
-  mode?: 'all' | 'paginated'; // Default: 'all'
-  initialLimit?: number; // For paginated mode, default: 5 (ignored if getAll is true)
-  batchSize?: number; // For paginated mode, default: 5 (ignored if getAll is true)
-  getAll?: boolean; // For paginated mode: if true, fetch all templates (no pagination)
-  enableReactivity?: boolean; // Default: true
-  visible?: boolean; // For modal visibility control, default: true
-  scope?: 'active' | 'archived'; // Default: 'active'
+  mode?: 'all' | 'paginated';
+  initialLimit?: number;
+  batchSize?: number;
+  getAll?: boolean;
+  enableReactivity?: boolean;
+  visible?: boolean;
+  scope?: 'active' | 'archived';
 }
 
-// Return type for all mode
 export type UseWorkoutTemplatesResultAll = {
   templates: WorkoutTemplateWithMetadata[];
   isLoading: boolean;
   error: string | null;
 };
 
-// Return type for paginated mode
 export type UseWorkoutTemplatesResultPaginated = {
   templates: WorkoutTemplateWithMetadata[];
   isLoading: boolean;
@@ -48,7 +45,6 @@ export type UseWorkoutTemplatesResultPaginated = {
 export type UseWorkoutTemplatesResult =
   UseWorkoutTemplatesResultAll | UseWorkoutTemplatesResultPaginated;
 
-// Function overloads for proper type narrowing
 export function useWorkoutTemplates(
   params?: UseWorkoutTemplatesParams & { mode?: 'all' }
 ): UseWorkoutTemplatesResultAll;
@@ -66,12 +62,10 @@ export function useWorkoutTemplates({
   visible = true,
   scope = 'active',
 }: UseWorkoutTemplatesParams = {}): UseWorkoutTemplatesResult {
-  // State for all mode
   const [allTemplates, setAllTemplates] = useState<WorkoutTemplateWithMetadata[]>([]);
   const [isLoadingAll, setIsLoadingAll] = useState(true);
   const [errorAll, setErrorAll] = useState<string | null>(null);
 
-  // State for paginated mode
   const [templates, setTemplates] = useState<WorkoutTemplateWithMetadata[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
@@ -79,7 +73,6 @@ export function useWorkoutTemplates({
   const [currentOffset, setCurrentOffset] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
-  // Load initial batch of templates (paginated mode)
   const loadInitialTemplates = useCallback(async () => {
     if (!visible) {
       setIsLoading(false);
@@ -94,16 +87,13 @@ export function useWorkoutTemplates({
       let templatesHistory: WorkoutTemplateWithMetadata[];
 
       if (getAll) {
-        // Fetch all templates (no pagination)
         templatesHistory = await WorkoutTemplateService.getTemplatesWithMetadataPaginated(
           undefined,
           undefined,
           scope
         );
-        // No limit or offset - gets all
-        setHasMore(false); // No more to load when getAll is true
+        setHasMore(false);
       } else {
-        // Fetch initial batch with pagination
         setHasMore(true);
         templatesHistory = await WorkoutTemplateService.getTemplatesWithMetadataPaginated(
           initialLimit,
@@ -120,11 +110,9 @@ export function useWorkoutTemplates({
 
         setCurrentOffset(initialLimit);
 
-        // Check if there are more templates
         if (templatesHistory.length < initialLimit) {
           setHasMore(false);
         } else {
-          // Check if there's a next batch
           const nextBatch = await WorkoutTemplateService.getTemplatesWithMetadataPaginated(
             1,
             initialLimit,
@@ -151,21 +139,17 @@ export function useWorkoutTemplates({
     }
   }, [visible, initialLimit, getAll, scope]);
 
-  // Load more templates (pagination)
   const loadMore = useCallback(async () => {
     if (isLoadingMore || !hasMore || !visible || getAll) {
-      // Don't load more if getAll is true (all templates already loaded)
       return;
     }
 
     setIsLoadingMore(true);
     setError(null);
 
-    // Small delay to ensure React processes the state update and shows loading state
     await new Promise<void>((resolve) => setTimeout(resolve, 1));
 
     try {
-      // Fetch next batch
       const templatesHistory = await WorkoutTemplateService.getTemplatesWithMetadataPaginated(
         batchSize,
         currentOffset,
@@ -178,17 +162,14 @@ export function useWorkoutTemplates({
         return;
       }
 
-      // Append to existing templates
       setTemplates((prev) => [...prev, ...templatesHistory]);
 
       const newOffset = currentOffset + templatesHistory.length;
       setCurrentOffset(newOffset);
 
-      // Check if there are more templates
       if (templatesHistory.length < batchSize) {
         setHasMore(false);
       } else {
-        // Check if there's a next batch
         const nextBatch = await WorkoutTemplateService.getTemplatesWithMetadataPaginated(
           1,
           newOffset,
@@ -205,13 +186,11 @@ export function useWorkoutTemplates({
     }
   }, [isLoadingMore, hasMore, visible, currentOffset, batchSize, getAll, scope]);
 
-  // All mode: Observe templates based on scope
   useEffect(() => {
     if (mode !== 'all') {
       return;
     }
 
-    // Use the appropriate repository query based on scope
     const query =
       scope === 'archived'
         ? WorkoutTemplateRepository.getArchived()
@@ -219,12 +198,8 @@ export function useWorkoutTemplates({
 
     const subscription = query.observe().subscribe({
       next: async (_templatesList) => {
-        // Note: We don't use templatesList directly because getAllTemplatesWithMetadata()
-        // performs its own query with additional processing (exercise counts, last completed, etc.)
-        // The observable triggers the update, but we re-fetch to get fully processed data
         try {
           setErrorAll(null);
-          // Process templates with metadata when they change
           const templatesWithMetadata =
             await WorkoutTemplateService.getAllTemplatesWithMetadata(scope);
           setAllTemplates(templatesWithMetadata);
@@ -247,14 +222,12 @@ export function useWorkoutTemplates({
     return () => subscription.unsubscribe();
   }, [mode, scope]);
 
-  // Paginated mode: Observe for new templates to trigger reload (reactivity)
   useEffect(() => {
     if (mode !== 'paginated') {
       return;
     }
 
     if (!enableReactivity || !visible) {
-      // Still load initial data even if reactivity is disabled
       if (visible) {
         const run = () => {
           void loadInitialTemplates();
@@ -266,17 +239,14 @@ export function useWorkoutTemplates({
       return;
     }
 
-    // Observe workout templates to detect when new ones are created/updated
-    // Use the appropriate repository query based on scope
     const query =
       scope === 'archived'
         ? WorkoutTemplateRepository.getArchived()
         : WorkoutTemplateRepository.getActive();
-    const observeQuery = query.extend(Q.take(1)); // Only need to know if there are any changes
+    const observeQuery = query.extend(Q.take(1));
 
     const subscription = observeQuery.observe().subscribe({
       next: () => {
-        // When a new template is created/updated, reload the initial batch
         loadInitialTemplates();
       },
       error: (err) => {
@@ -284,7 +254,6 @@ export function useWorkoutTemplates({
       },
     });
 
-    // Load initial data
     const runInit = () => {
       void loadInitialTemplates();
     };
@@ -294,7 +263,6 @@ export function useWorkoutTemplates({
     return () => subscription.unsubscribe();
   }, [mode, enableReactivity, visible, getAll, scope, loadInitialTemplates]);
 
-  // All mode result
   const allResult = useMemo(
     () => ({
       templates: allTemplates,
@@ -304,7 +272,6 @@ export function useWorkoutTemplates({
     [allTemplates, isLoadingAll, errorAll]
   );
 
-  // Paginated mode result
   const paginatedResult = useMemo(
     () => ({
       templates,
@@ -317,6 +284,5 @@ export function useWorkoutTemplates({
     [templates, isLoading, isLoadingMore, hasMore, loadMore, error]
   );
 
-  // Return appropriate type based on mode
   return (mode === 'paginated' ? paginatedResult : allResult) as UseWorkoutTemplatesResult;
 }

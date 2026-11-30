@@ -15,28 +15,16 @@ import { useSettings } from '@/hooks/useSettings';
 import { coachAvatarSource } from '@/utils/coachPersonaAvatar';
 
 export type CoachPersonaContextType = {
-  /** The persona in effect, after the on-device and unfinished-custom fallbacks. */
   id: CoachPersonaId;
-  /** The name to show: translated for a preset, the user's own for a custom persona. */
   name: string;
   avatarSource: ImageSourcePropType;
-  /** The user's saved pick, which can differ from `id` while a fallback applies. */
   selectedId: CoachPersonaId;
-  /** The saved custom persona, for the editor. */
   custom: CustomCoachPersona;
-  /** False on on-device AI, where Loggy is always used. */
   canChoose: boolean;
 };
 
 const CoachPersonaContext = createContext<CoachPersonaContextType | null>(null);
 
-/**
- * Who the coach is, for everything the user sees: the header, chat avatars, the shared transcript.
- * It is the ONE owner of the custom persona's subscription, because that persona is observed from
- * its own settings row rather than read from `SettingsState` (its avatar makes it too large for
- * that) and every chat bubble and carousel needs it — a hook that subscribed per call site opened
- * one observer for each of them.
- */
 export function CoachPersonaProvider({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const { coachPersona, aiProvider } = useSettings();

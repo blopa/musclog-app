@@ -17,9 +17,6 @@ import { useAiOnboardingChat } from '@/hooks/useAiOnboardingChat';
 import { isDraftLoaded, type LoadedAiDraftApi } from '@/hooks/useAiOnboardingDraft';
 import { type AiSetupSession, useAiSetupSession } from '@/hooks/useAiSetupSession';
 
-/**
- * The setup conversation. It lives in its own saved session and never in the coach's chat history.
- */
 export default function AiChatScreen() {
   const session = useAiSetupSession();
   const { draftApi } = session;
@@ -36,7 +33,6 @@ function ChatBody({ session, draftApi }: { session: AiSetupSession; draftApi: Lo
   const { mode, go, goGuided } = session;
   const { draft } = draftApi;
   const chat = useAiOnboardingChat({ draft, update: draftApi.update });
-  // Both Premium recovery actions open the Premium screen, which has the Restore button too.
   const [premiumVisible, setPremiumVisible] = useState(false);
 
   const sending = chat.status === 'sending';

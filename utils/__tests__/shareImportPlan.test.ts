@@ -131,9 +131,6 @@ describe('planShareImport', () => {
   });
 
   it('strips columns the table does not declare, so a crafted row cannot reach the model', () => {
-    // Everything that survives planning is handed to WatermelonDB's raw-record sanitizer. The
-    // allowlist remains the app-level trust boundary: a remote phone may only control the columns
-    // this share kind deliberately exposes.
     const hostile = records();
     Object.assign(hostile.foods[0], {
       __proto__: { polluted: true },
@@ -154,7 +151,6 @@ describe('planShareImport', () => {
     for (const key of ['_raw', 'collection', 'mark_as_deleted', 'unknown_future_column']) {
       expect(food).not.toHaveProperty(key);
     }
-    // The legitimate columns still come through — this is a filter, not a rejection.
     expect(food).toMatchObject({ calories: 100, name: 'Created food' });
     expect(Object.prototype.hasOwnProperty.call({}, 'polluted')).toBe(false);
   });
@@ -190,8 +186,6 @@ describe('planShareImport', () => {
         nowMs: 1,
       });
 
-      // A day of eating is not a record, so there is nothing to be "about" — and nothing to fail
-      // on either, which is what the rooted kinds do when their root is missing.
       expect(plan.rootId).toBeUndefined();
       expect(plan.creates.filter((item) => item.table === 'nutrition_logs')).toHaveLength(4);
     });
@@ -205,8 +199,6 @@ describe('planShareImport', () => {
         .filter((item) => item.table === 'nutrition_logs')
         .map((item) => item.row.group_id);
 
-      // Entries logged as one meal stay one meal; a different group stays different; and no id the
-      // sender chose survives, since it may name a `meals` row that means something else here.
       expect(groups[0]).toBe(groups[1]);
       expect(groups[2]).not.toBe(groups[0]);
       expect(groups[3]).toBeUndefined();

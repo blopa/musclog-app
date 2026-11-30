@@ -14,14 +14,7 @@ import { FullScreenModal } from './FullScreenModal';
 
 type WorkoutType = 'strength' | 'cardio' | 'flexibility';
 
-// UI-specific muscle group type for filtering (aggregated categories)
-// Combines database MuscleGroup values with UI aggregations ('legs', 'arms', 'core', 'full-body')
-type TargetMuscle =
-  | MuscleGroup
-  | 'full-body' // UI variant of 'full_body'
-  | 'legs' // UI aggregate: quads, hamstrings, glutes, calves
-  | 'arms' // UI aggregate: biceps, triceps, forearms
-  | 'core'; // UI aggregate: abs
+type TargetMuscle = MuscleGroup | 'full-body' | 'legs' | 'arms' | 'core';
 
 type FilterWorkoutsModalProps = {
   visible: boolean;
@@ -119,10 +112,8 @@ export function FilterWorkoutsModal({
   const toggleMuscle = (muscle: TargetMuscle) => {
     setSelectedMuscles((prev) => {
       if (muscle === 'full-body') {
-        // If clicking full-body, toggle it and clear others
         return prev.includes('full-body') ? [] : ['full-body'];
       } else {
-        // If clicking another muscle, remove full-body and toggle the muscle
         const filtered = prev.filter((m) => m !== 'full-body');
         if (filtered.includes(muscle)) {
           return filtered.filter((m) => m !== muscle);
@@ -175,9 +166,6 @@ export function FilterWorkoutsModal({
             borderTopColor: theme.colors.border.light,
           }}
         >
-          {/* Both buttons share the row while their labels fit; otherwise the row wraps and each
-              takes the full width, so a long translation (Russian "Применить фильтры") is never
-              pushed past the screen's edge. Apply keeps twice Clear's share of the row. */}
           <View
             style={{
               flexDirection: 'row',
@@ -239,7 +227,6 @@ export function FilterWorkoutsModal({
           gap: theme.spacing.gap['2xl'],
         }}
       >
-        {/* Workout Type Section */}
         <OptionsSelector
           title={t('workouts.filterWorkouts.workoutType')}
           options={workoutTypeOptions}
@@ -247,7 +234,6 @@ export function FilterWorkoutsModal({
           onSelect={(id) => setSelectedWorkoutType(id)}
         />
 
-        {/* Target Muscles Section */}
         <View>
           <Text
             style={{
@@ -306,7 +292,6 @@ export function FilterWorkoutsModal({
           </View>
         </View>
 
-        {/* Duration Section */}
         <View>
           <View
             style={{

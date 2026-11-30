@@ -31,25 +31,14 @@ export interface MealShareIngredient {
   calories: number;
 }
 
-/** One diary entry in a day share: an ingredient plus which meal it was eaten as. */
 export interface NutritionDayShareEntry extends MealShareIngredient {
   mealType: 'breakfast' | 'dinner' | 'lunch' | 'other' | 'snack';
 }
 
 export interface NutritionDayShareSummary {
-  /**
-   * The calendar day these entries belong to, `YYYY-MM-DD` in the SENDER's timezone. Display only:
-   * the rows carry their own `date` + `timezone`, which is what actually files them, so a receiver
-   * in another timezone still sees them land on this date.
-   */
   dayKey: string;
   totals: ShareNutrients;
   entries: NutritionDayShareEntry[];
-  /**
-   * True when the sender could not record a time of day or a meal type — a Game Boy cartridge
-   * stores only day + food + grams. The preview says so, because everything then arrives at midday
-   * under "Other" and that would otherwise look like the transfer lost something.
-   */
   timesUnknown?: boolean;
 }
 
@@ -75,7 +64,6 @@ export interface FoodShareSummary {
   name: string;
   brand?: string;
   description?: string;
-  /** What the macros below are per: 100 g, or one serving. */
   nutritionBasis: 'per_100g' | 'per_serving';
   nutrients: ShareNutrients;
   hasImage: boolean;
@@ -92,11 +80,6 @@ interface ShareEnvelopeBase {
   assets?: Record<string, ShareAsset>;
 }
 
-/**
- * A share that is ABOUT one row — a food, a meal. `rootId` names it, and the importer reports back
- * which local record it became. Kinds whose spec has `rootTable: null` (a day of eating) omit both
- * fields entirely; the parser enforces each side of that.
- */
 interface RootedShareEnvelope extends ShareEnvelopeBase {
   rootTable: string;
   rootId: string;
@@ -120,13 +103,6 @@ export interface NutritionDayShareEnvelope extends ShareEnvelopeBase {
 export type MusclogShareEnvelope =
   FoodShareEnvelope | MealShareEnvelope | NutritionDayShareEnvelope;
 
-/**
- * Split deliberately into "this build is behind the sender" (`unsupported-envelope`,
- * `unsupported-kind`) and "the payload is broken" (everything else) — see
- * `components/modals/opticalReceiveScreen.ts`. `no-ingredients` is the one build-side code: a meal
- * with nothing in it cannot be shared, and the sender needs to say so in the user's language
- * without the UI matching on an English error message.
- */
 export type MusclogShareErrorCode =
   | 'not-a-share'
   | 'unsupported-envelope'
@@ -189,7 +165,6 @@ function validateNutrients(value: unknown, label: string): void {
   }
 }
 
-/** One `{ name, amount, unit, portionName?, calories }` entry, shared by meals and days. */
 function isValidIngredient(ingredient: unknown): ingredient is MealShareIngredient {
   return (
     isRecord(ingredient) &&
@@ -291,11 +266,6 @@ function validateFoodSummary(value: unknown): asserts value is FoodShareSummary 
   }
 }
 
-/**
- * What each kind requires beyond the shape every envelope shares. Keyed by kind so adding one is a
- * registry entry rather than another `if (spec.kind === …)` in the middle of the parser — and the
- * `Record` typing makes the compiler ask for it.
- */
 const KIND_VALIDATORS: Record<MusclogShareKind, (parsed: Record<string, unknown>) => void> = {
   food: (parsed) => validateFoodSummary(parsed.summary),
   meal: (parsed) => {
@@ -354,15 +324,6 @@ function validateAssets(value: unknown): asserts value is Record<string, ShareAs
   }
 }
 
-/**
- * Validate an already-parsed value as a share envelope.
- *
- * Split out from {@link parseShareEnvelope} for the one caller that does not start from an app-built
- * JSON string: a Musclog GB `SHARE DAY` payload arrives as a compact tuple schema and is expanded
- * into an envelope object first (`utils/share/parseIncomingShare.ts`). Running the expansion through
- * the same validator as any other sender is deliberate — the expander gets no privileges the wire
- * does not have.
- */
 export function validateShareEnvelope(parsed: unknown): MusclogShareEnvelope {
   if (!isRecord(parsed)) {
     throw new MusclogShareError('not-a-share', 'Payload is not a Musclog share envelope');
@@ -405,8 +366,6 @@ export function validateShareEnvelope(parsed: unknown): MusclogShareEnvelope {
     malformed('Share envelope metadata is invalid');
   }
 
-  // Both directions: a rooted kind must name its root row, and a rootless one must not smuggle a
-  // root the importer would never look at.
   if (spec.rootTable === null) {
     if (parsed.rootTable !== undefined || parsed.rootId !== undefined) {
       malformed(`A ${spec.kind} share has no root row`);

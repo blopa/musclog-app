@@ -3,10 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { BODY_TEXT_SOFT, BRAND_GREEN_BRIGHT } from '@/components/website/websiteColors';
 import { AI_GATEWAY_LINKS } from '@/constants/aiGatewayLinks';
 
-/**
- * The two AI gateways Musclog Iron can forward a request through, each with its own privacy
- * policy and terms. Plain anchors, like every website link.
- */
 export function AiGatewayLinks() {
   const { t } = useTranslation();
 

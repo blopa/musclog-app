@@ -33,13 +33,6 @@ export function ProgressIndicator({ message, size = 'large' }: ProgressIndicator
         }}
       >
         <View style={{ alignItems: 'center', justifyContent: 'center' }}>
-          {/*
-            One spinner, nothing behind it. This used to stack three circular elements: a static
-            grey ring, a second "progress arc" ring inset on top/left only — so it sat visibly
-            off-centre inside the first — and the animated indicator scaled up on top of both. The
-            arc never animated and never tracked any progress, so the whole effect read as a
-            broken double spinner rather than as decoration.
-          */}
           <View
             style={{
               alignItems: 'center',
@@ -49,7 +42,6 @@ export function ProgressIndicator({ message, size = 'large' }: ProgressIndicator
             }}
           >
             <ActivityIndicator
-              // ActivityIndicator accepts 'small' | 'large' | number
               color={theme.colors.accent.primary}
               size={size === 'large' ? 'large' : 'small'}
               style={{ transform: [{ scale: size === 'large' ? 1.4 : 1 }] }}

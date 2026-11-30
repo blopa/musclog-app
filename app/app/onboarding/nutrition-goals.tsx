@@ -60,8 +60,6 @@ export default function NutritionGoalsScreen() {
     nutritionGoalsBodyKey = 'stored-plan';
   }
 
-  // Load TEMP_NUTRITION_PLAN on mount so "Adjust Goals Manually" can pre-fill from the plan just viewed.
-  // We prefer this over the DB goal in initialGoals when present.
   useEffect(() => {
     let isMounted = true;
     const doTask = async () => {
@@ -75,9 +73,7 @@ export default function NutritionGoalsScreen() {
         if (isMounted && parsed?.targetCalories != null) {
           setStoredPlanGoals(planToInitialGoals(parsed));
         }
-      } catch {
-        // ignore parse errors
-      }
+      } catch {}
     };
 
     doTask();
@@ -87,8 +83,6 @@ export default function NutritionGoalsScreen() {
     };
   }, []);
 
-  // Map goal data or stored plan to initialGoals format.
-  // Prefer stored plan (e.g. from "Adjust Goals Manually") over DB goal so the user sees the plan they just viewed.
   const initialGoals = useMemo<
     Partial<NutritionGoals> & {
       totalCalories: number;
@@ -155,7 +149,6 @@ export default function NutritionGoalsScreen() {
           targetMode: goals.targetMode,
         });
 
-        // Generate new check-ins for the new goal
         const userMetric = await UserMetricService.getLatest('weight');
         const heightMetric = await UserMetricService.getLatest('height');
         const bodyFatMetric = await UserMetricService.getLatest('body_fat');
@@ -166,11 +159,11 @@ export default function NutritionGoalsScreen() {
           const bodyFatDecrypted = bodyFatMetric ? await bodyFatMetric.getDecrypted() : null;
 
           const plan = calculateNutritionPlan({
-            gender: 'other', // fallback
+            gender: 'other',
             weightKg: userDecrypted.value,
             heightCm: heightDecrypted.value,
-            age: 25, // fallback
-            activityLevel: 2, // fallback
+            age: 25,
+            activityLevel: 2,
             weightGoal: eatingPhaseToWeightGoal(goals.eatingPhase),
             fitnessGoal: 'general',
             liftingExperience: 'intermediate',

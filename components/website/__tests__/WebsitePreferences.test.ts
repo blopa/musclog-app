@@ -169,7 +169,6 @@ describe('website preferences', () => {
       expect(notice()).toBeNull();
       fireEvent.click(screen.getByRole('link', { name: /Español/ }));
       expect(notice()?.textContent).toContain('website.blog.englishOnlyNotice');
-      // The choice is made, so the panel gives way to the notice instead of covering it.
       expect(screen.queryByRole('dialog')).toBeNull();
     });
 

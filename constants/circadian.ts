@@ -9,5 +9,4 @@ export const BLOCK_FRACTIONS = {
 
 export type BlockKey = keyof typeof BLOCK_FRACTIONS;
 
-// Each block is exactly 240 minutes.
 export const BLOCK_DURATION = 240;

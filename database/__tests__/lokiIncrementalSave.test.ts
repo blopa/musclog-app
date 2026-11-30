@@ -13,7 +13,6 @@ const IncrementalIDBAdapter = require('lokijs/src/incremental-indexeddb-adapter.
 
 type Doc = { $loki: number; id: string };
 
-/** The shape the adapter builds after reading a collection's chunks out of IndexedDB. */
 function rawCollection(name: string, docs: Doc[]) {
   const dataChunks: (Doc[] | null)[] = [docs];
   return {
@@ -27,7 +26,6 @@ function rawCollection(name: string, docs: Doc[]) {
     getData() {
       const out: Doc[] = [];
       dataChunks.forEach((chunk, i) => {
-        // Throws if a second reader gets here — the chunks are consumed on first read.
         chunk!.forEach((doc) => out.push(doc));
         dataChunks[i] = null;
       });
@@ -49,8 +47,6 @@ describe('loki incremental IndexedDB saves', () => {
     };
     const adapter = new IncrementalIDBAdapter();
 
-    // Two saves: the first is the one that used to throw, the second is the one that used to
-    // find its chunks already consumed.
     for (let pass = 0; pass < 2; pass += 1) {
       savedKeys.length = 0;
       const lokiCopy = db.copy({ removeNonSerializable: true });

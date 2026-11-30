@@ -1,7 +1,6 @@
 import { THEME_IDS, type ThemeId, type ThemeOption } from '@/constants/settings';
 import { DEFAULT_THEME_BY_MODE, THEME_DEFINITIONS } from '@/theme.registry';
 
-/** Preserve preferences written before themes gained stable, named identities. */
 export function normalizeThemeOption(value: string | null | undefined): ThemeOption {
   if (value === 'dark') {
     return DEFAULT_THEME_BY_MODE.dark;

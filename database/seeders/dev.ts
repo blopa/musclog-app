@@ -38,25 +38,16 @@ import { setOnboardingCompleted } from '@/utils/onboardingService';
 import { getCurrentTimezone } from '@/utils/timezone';
 import { calculateWorkoutVolume } from '@/utils/workoutCalculator';
 
-/** Assumed user body weight (kg) for seeded workout volume (bodyweight exercises). */
 const SEED_USER_BODY_WEIGHT_KG = 70;
 
-/**
- * Seeds the exercises database if it's empty
- * Only runs if there are no exercises in the database
- * Returns true if seeding was performed, false if database already had exercises
- */
 async function seedExercisesIfEmpty(): Promise<boolean> {
   try {
-    // Check if there are any exercises in the database
     const existingExercises = await ExerciseService.getAllExercises();
 
-    // If database already has exercises, skip seeding
     if (existingExercises.length > 0) {
       return false;
     }
 
-    // Database is empty, seed it using the service
     const report = await AppExerciseCatalogueService.sync();
     console.log(`Seeded exercises database: ${report.exercisesCreated} exercises created`);
     return true;
@@ -66,11 +57,6 @@ async function seedExercisesIfEmpty(): Promise<boolean> {
   }
 }
 
-/**
- * Seeds workout templates and workout history data with completed workouts across multiple months
- * Creates workout templates, then workout logs linked to those templates with varying volumes
- * Only runs if workout_templates or workout_logs tables are empty
- */
 async function seedWorkoutTemplatesAndHistory(shouldSeedWorkoutHistory = false): Promise<{
   templatesCreated: number;
   workoutsCreated: number;
@@ -80,7 +66,6 @@ async function seedWorkoutTemplatesAndHistory(shouldSeedWorkoutHistory = false):
   let workoutsCreated = 0;
 
   try {
-    // Check if tables are empty
     const existingTemplates = await database
       .get<WorkoutTemplate>('workout_templates')
       .query()
@@ -90,8 +75,6 @@ async function seedWorkoutTemplatesAndHistory(shouldSeedWorkoutHistory = false):
     const templatesExist = existingTemplates.length > 0;
     const logsExist = existingLogs.length > 0;
 
-    // If templates already exist and either logs already exist or the caller
-    // explicitly disabled seeding workout history, there's nothing to do.
     if (templatesExist && (logsExist || !shouldSeedWorkoutHistory)) {
       console.log(
         `Skipping workout seeding: ${existingTemplates.length} templates and ${existingLogs.length} workout logs already exist or history seeding disabled`
@@ -101,7 +84,6 @@ async function seedWorkoutTemplatesAndHistory(shouldSeedWorkoutHistory = false):
     }
 
     await database.write(async () => {
-      // Get some exercises to use in workouts
       const exercises = await database.get<Exercise>('exercises').query().fetch();
 
       if (exercises.length === 0) {
@@ -109,12 +91,10 @@ async function seedWorkoutTemplatesAndHistory(shouldSeedWorkoutHistory = false):
         return { templatesCreated: 0, workoutsCreated: 0 };
       }
 
-      // Helper to find exercises by name
       const findExercise = (name: string): Exercise | undefined => {
         return exercises.find((ex) => (ex.name ?? '').toLowerCase().includes(name.toLowerCase()));
       };
 
-      // Helper to get or create a default exercise
       const getOrCreateExercise = async (name: string, muscleGroup: string): Promise<Exercise> => {
         let exercise = findExercise(name);
         if (!exercise) {
@@ -125,7 +105,7 @@ async function seedWorkoutTemplatesAndHistory(shouldSeedWorkoutHistory = false):
             ex.equipmentType = 'dumbbell' as EquipmentType;
             ex.mechanicType = 'compound' as MechanicType;
             ex.source = 'app';
-            ex.loadMultiplier = 1.0; // Default load multiplier
+            ex.loadMultiplier = 1.0;
             ex.createdAt = now;
             ex.updatedAt = now;
           });
@@ -134,7 +114,6 @@ async function seedWorkoutTemplatesAndHistory(shouldSeedWorkoutHistory = false):
         return exercise;
       };
 
-      // Get or create exercises for the seed data
       const benchPress = await getOrCreateExercise('Bench Press', 'Chest');
       const squat = await getOrCreateExercise('Squat', 'Legs');
       const deadlift = await getOrCreateExercise('Deadlift', 'Back');
@@ -144,7 +123,6 @@ async function seedWorkoutTemplatesAndHistory(shouldSeedWorkoutHistory = false):
       const latPulldown = await getOrCreateExercise('Lat Pulldown', 'Back');
       const legPress = await getOrCreateExercise('Leg Press', 'Legs');
 
-      // --- Grouped Test Workout (for groupId persistence testing) ---
       let groupedTestTemplate: WorkoutTemplate | undefined = existingTemplates.find(
         (t) => t.name === 'Grouped Test Workout'
       );
@@ -161,10 +139,8 @@ async function seedWorkoutTemplatesAndHistory(shouldSeedWorkoutHistory = false):
           });
         templatesCreated++;
 
-        // Use the same groupId for the first two exercises (superset)
         const groupId = 'seed-group-1';
 
-        // Create template exercises first, then their sets
         const benchExercise = await database
           .get<WorkoutTemplateExercise>('workout_template_exercises')
           .create((te) => {
@@ -207,7 +183,6 @@ async function seedWorkoutTemplatesAndHistory(shouldSeedWorkoutHistory = false):
           ts.updatedAt = now;
         });
 
-        // Add ungrouped exercises
         const bicepExercise = await database
           .get<WorkoutTemplateExercise>('workout_template_exercises')
           .create((te) => {
@@ -249,7 +224,6 @@ async function seedWorkoutTemplatesAndHistory(shouldSeedWorkoutHistory = false):
         });
       }
 
-      // Create or find workout templates
       let upperBodyTemplate: WorkoutTemplate | undefined = existingTemplates.find(
         (t) => t.name === 'Upper Body Power'
       );
@@ -267,7 +241,6 @@ async function seedWorkoutTemplatesAndHistory(shouldSeedWorkoutHistory = false):
         });
         templatesCreated++;
 
-        // Create template exercises and their sets for Upper Body Power
         const ubBenchExercise = await database
           .get<WorkoutTemplateExercise>('workout_template_exercises')
           .create((te) => {
@@ -356,7 +329,6 @@ async function seedWorkoutTemplatesAndHistory(shouldSeedWorkoutHistory = false):
         });
         templatesCreated++;
 
-        // Create template exercises and their sets for Leg Day
         const ldSquatExercise = await database
           .get<WorkoutTemplateExercise>('workout_template_exercises')
           .create((te) => {
@@ -416,7 +388,6 @@ async function seedWorkoutTemplatesAndHistory(shouldSeedWorkoutHistory = false):
       }
 
       if (shouldSeedWorkoutHistory && !logsExist) {
-        // Helper to create a workout log with sets
         const createWorkoutLog = async (
           templateId: string,
           workoutName: string,
@@ -431,13 +402,12 @@ async function seedWorkoutTemplatesAndHistory(shouldSeedWorkoutHistory = false):
         ): Promise<WorkoutLog> => {
           const completedAt = startedAt + durationMinutes * 60000;
 
-          // Create workout log
           const workoutLog = await database.get<WorkoutLog>('workout_logs').create((log) => {
             log.templateId = templateId;
             log.workoutName = workoutName;
             log.startedAt = startedAt;
             log.completedAt = completedAt;
-            log.totalVolume = 0; // Will be calculated
+            log.totalVolume = 0;
             log.caloriesBurned = caloriesBurned;
             log.exhaustionLevel = undefined;
             log.workoutScore = undefined;
@@ -457,7 +427,6 @@ async function seedWorkoutTemplatesAndHistory(shouldSeedWorkoutHistory = false):
           let exerciseOrder = 1;
 
           for (const exerciseData of exerciseSets) {
-            // Create the log exercise block
             const logExercise = await database
               .get<WorkoutLogExercise>('workout_log_exercises')
               .create((le) => {
@@ -474,9 +443,9 @@ async function seedWorkoutTemplatesAndHistory(shouldSeedWorkoutHistory = false):
                 logSet.logExerciseId = logExercise.id;
                 logSet.reps = set.reps;
                 logSet.weight = set.weight;
-                logSet.restTimeAfter = 60; // 60 seconds rest
+                logSet.restTimeAfter = 60;
                 logSet.completionStatus = 'performed';
-                logSet.difficultyLevel = 7; // RPE 7
+                logSet.difficultyLevel = 7;
                 logSet.setType = 'normal';
                 logSet.setOrder = setOrder;
                 logSet.createdAt = now;
@@ -487,7 +456,6 @@ async function seedWorkoutTemplatesAndHistory(shouldSeedWorkoutHistory = false):
             }
           }
 
-          // Update workout log with total volume
           await workoutLog.update((log) => {
             log.totalVolume = totalVolume;
           });
@@ -495,15 +463,13 @@ async function seedWorkoutTemplatesAndHistory(shouldSeedWorkoutHistory = false):
           return workoutLog;
         };
 
-        // Helper to create a date N days ago
         const daysAgo = (days: number): number => {
           const date = new Date();
           date.setDate(date.getDate() - days);
-          date.setHours(18, 30, 0, 0); // 6:30 PM
+          date.setHours(18, 30, 0, 0);
           return date.getTime();
         };
 
-        // Helper to create a date in a specific month
         const dateInMonth = (
           year: number,
           month: number,
@@ -519,10 +485,7 @@ async function seedWorkoutTemplatesAndHistory(shouldSeedWorkoutHistory = false):
         const currentYear = today.getFullYear();
         const currentMonth = today.getMonth();
 
-        // Create workout logs with varying volumes to show progression
-        // Upper Body Power workouts - showing volume progression
         const upperBodyWorkouts = [
-          // Most recent (highest volume)
           {
             startedAt: daysAgo(2),
             durationMinutes: 70,
@@ -564,7 +527,6 @@ async function seedWorkoutTemplatesAndHistory(shouldSeedWorkoutHistory = false):
               },
             ],
           },
-          // Previous month
           {
             startedAt: dateInMonth(currentYear, currentMonth - 1, 24, 18, 30),
             durationMinutes: 70,
@@ -597,7 +559,6 @@ async function seedWorkoutTemplatesAndHistory(shouldSeedWorkoutHistory = false):
               },
             ],
           },
-          // Two months ago
           {
             startedAt: dateInMonth(currentYear, currentMonth - 2, 26, 18, 0),
             durationMinutes: 65,
@@ -628,9 +589,7 @@ async function seedWorkoutTemplatesAndHistory(shouldSeedWorkoutHistory = false):
           },
         ];
 
-        // Leg Day workouts - showing volume progression
         const legDayWorkouts = [
-          // Most recent
           {
             startedAt: daysAgo(4),
             durationMinutes: 55,
@@ -660,7 +619,6 @@ async function seedWorkoutTemplatesAndHistory(shouldSeedWorkoutHistory = false):
               },
             ],
           },
-          // Previous month
           {
             startedAt: dateInMonth(currentYear, currentMonth - 1, 20, 17, 45),
             durationMinutes: 55,
@@ -683,7 +641,6 @@ async function seedWorkoutTemplatesAndHistory(shouldSeedWorkoutHistory = false):
               },
             ],
           },
-          // Two months ago
           {
             startedAt: dateInMonth(currentYear, currentMonth - 2, 15, 10, 0),
             durationMinutes: 50,
@@ -707,7 +664,6 @@ async function seedWorkoutTemplatesAndHistory(shouldSeedWorkoutHistory = false):
           },
         ];
 
-        // Create all Upper Body Power workouts
         for (const workoutData of upperBodyWorkouts) {
           await createWorkoutLog(
             upperBodyTemplate!.id,
@@ -720,7 +676,6 @@ async function seedWorkoutTemplatesAndHistory(shouldSeedWorkoutHistory = false):
           workoutsCreated++;
         }
 
-        // Create all Leg Day workouts
         for (const workoutData of legDayWorkouts) {
           await createWorkoutLog(
             legDayTemplate!.id,
@@ -733,7 +688,6 @@ async function seedWorkoutTemplatesAndHistory(shouldSeedWorkoutHistory = false):
           workoutsCreated++;
         }
 
-        // Create a few more workouts without templates (ad-hoc workouts)
         const pushDayLog = await database.get<WorkoutLog>('workout_logs').create((log) => {
           log.workoutName = 'Push Day';
           log.startedAt = daysAgo(7);
@@ -785,7 +739,6 @@ async function seedWorkoutTemplatesAndHistory(shouldSeedWorkoutHistory = false):
         );
 
         for (const exerciseData of pushDaySets) {
-          // Create log exercise block first
           const logExercise = await database
             .get<WorkoutLogExercise>('workout_log_exercises')
             .create((le) => {
@@ -843,7 +796,6 @@ async function seedWorkoutHistory(): Promise<{ created: number }> {
   try {
     const timezone = getCurrentTimezone();
     await database.write(async () => {
-      // Get some exercises to use in workouts
       const exercises = await database.get<Exercise>('exercises').query().fetch();
 
       if (exercises.length === 0) {
@@ -851,16 +803,13 @@ async function seedWorkoutHistory(): Promise<{ created: number }> {
         return { created: 0 };
       }
 
-      // Helper to find exercises by name
       const findExercise = (name: string): Exercise | undefined => {
         return exercises.find((ex) => (ex.name ?? '').toLowerCase().includes(name.toLowerCase()));
       };
 
-      // Helper to get or create a default exercise
       const getOrCreateExercise = async (name: string, muscleGroup: string): Promise<Exercise> => {
         let exercise = findExercise(name);
         if (!exercise) {
-          // Create a simple exercise if not found
           exercise = await database.get<Exercise>('exercises').create((ex) => {
             ex.name = name;
             ex.description = `Default ${name}`;
@@ -868,7 +817,7 @@ async function seedWorkoutHistory(): Promise<{ created: number }> {
             ex.equipmentType = 'dumbbell' as EquipmentType;
             ex.mechanicType = 'compound' as MechanicType;
             ex.source = 'app';
-            ex.loadMultiplier = 1.0; // Default load multiplier
+            ex.loadMultiplier = 1.0;
             ex.createdAt = now;
             ex.updatedAt = now;
           });
@@ -877,7 +826,6 @@ async function seedWorkoutHistory(): Promise<{ created: number }> {
         return exercise;
       };
 
-      // Helper to create a workout log with sets
       const createWorkoutLog = async (
         workoutName: string,
         startedAt: number,
@@ -891,12 +839,11 @@ async function seedWorkoutHistory(): Promise<{ created: number }> {
       ): Promise<WorkoutLog> => {
         const completedAt = startedAt + durationMinutes * 60000;
 
-        // Create workout log
         const workoutLog = await database.get<WorkoutLog>('workout_logs').create((log) => {
           log.workoutName = workoutName;
           log.startedAt = startedAt;
           log.completedAt = completedAt;
-          log.totalVolume = 0; // Will be calculated
+          log.totalVolume = 0;
           log.caloriesBurned = caloriesBurned;
           log.exhaustionLevel = undefined;
           log.workoutScore = undefined;
@@ -916,7 +863,6 @@ async function seedWorkoutHistory(): Promise<{ created: number }> {
         let exerciseOrder = 1;
 
         for (const exerciseData of exerciseSets) {
-          // Create log exercise block first
           const logExercise = await database
             .get<WorkoutLogExercise>('workout_log_exercises')
             .create((le) => {
@@ -933,9 +879,9 @@ async function seedWorkoutHistory(): Promise<{ created: number }> {
               logSet.logExerciseId = logExercise.id;
               logSet.reps = set.reps;
               logSet.weight = set.weight;
-              logSet.restTimeAfter = 60; // 60 seconds rest
+              logSet.restTimeAfter = 60;
               logSet.completionStatus = 'performed';
-              logSet.difficultyLevel = 7; // RPE 7
+              logSet.difficultyLevel = 7;
               logSet.setType = 'normal';
               logSet.setOrder = setOrder;
               logSet.createdAt = now;
@@ -946,7 +892,6 @@ async function seedWorkoutHistory(): Promise<{ created: number }> {
           }
         }
 
-        // Update workout log with total volume
         await workoutLog.update((log) => {
           log.totalVolume = totalVolume;
         });
@@ -954,7 +899,6 @@ async function seedWorkoutHistory(): Promise<{ created: number }> {
         return workoutLog;
       };
 
-      // Get or create exercises for the seed data
       const benchPress = await getOrCreateExercise('Bench Press', 'Chest');
       const squat = await getOrCreateExercise('Squat', 'Legs');
       const deadlift = await getOrCreateExercise('Deadlift', 'Back');
@@ -964,22 +908,17 @@ async function seedWorkoutHistory(): Promise<{ created: number }> {
       const latPulldown = await getOrCreateExercise('Lat Pulldown', 'Back');
       const legPress = await getOrCreateExercise('Leg Press', 'Legs');
 
-      // Create workouts across different months
-      // Current month - August 2024 (adjust dates as needed)
       const today = new Date();
       const currentYear = today.getFullYear();
       const currentMonth = today.getMonth();
 
-      // Helper to create a date N days ago
       const daysAgo = (days: number): number => {
         const date = new Date();
         date.setDate(date.getDate() - days);
-        // Set time to a specific hour for consistency
-        date.setHours(18, 30, 0, 0); // 6:30 PM
+        date.setHours(18, 30, 0, 0);
         return date.getTime();
       };
 
-      // Helper to create a date in a specific month
       const dateInMonth = (
         year: number,
         month: number,
@@ -998,7 +937,6 @@ async function seedWorkoutHistory(): Promise<{ created: number }> {
         exerciseSets: { exercise: Exercise; sets: { weight: number; reps: number }[] }[];
         caloriesBurned?: number;
       }[] = [
-        // Current month - recent workouts
         {
           name: 'Upper Body Power',
           startedAt: daysAgo(2),
@@ -1097,7 +1035,6 @@ async function seedWorkoutHistory(): Promise<{ created: number }> {
             },
           ],
         },
-        // Previous month
         {
           name: 'Full Body Blast',
           startedAt: dateInMonth(currentYear, currentMonth - 1, 28, 12, 0),
@@ -1187,7 +1124,6 @@ async function seedWorkoutHistory(): Promise<{ created: number }> {
             },
           ],
         },
-        // Two months ago
         {
           name: 'Pull Day',
           startedAt: dateInMonth(currentYear, currentMonth - 2, 30, 10, 0),
@@ -1248,7 +1184,6 @@ async function seedWorkoutHistory(): Promise<{ created: number }> {
         },
       ];
 
-      // Create all workouts
       for (const workoutData of workouts) {
         await createWorkoutLog(
           workoutData.name,
@@ -1277,7 +1212,6 @@ async function seedUserMetrics(): Promise<{ created: number }> {
     await database.write(async () => {
       const timezone = getCurrentTimezone();
 
-      // Local calendar day start (matches app convention / NutritionService queries)
       const daysAgo = (days: number): number => localDayStartMs(subDays(new Date(), days));
 
       const dateInMonth = (year: number, month: number, day: number): number =>
@@ -1287,13 +1221,10 @@ async function seedUserMetrics(): Promise<{ created: number }> {
       const currentYear = today.getFullYear();
       const currentMonth = today.getMonth();
 
-      // Assume user height is 180cm (1.8m) for BMI/FFMI calculations
       const heightM = 1.8;
       const heightM2 = heightM * heightM;
 
-      // Weight progression: Start at 79.5kg, gradual decrease to 78.5kg over 3 months
       const weightData: { date: number; weight: number; bodyFat: number }[] = [
-        // Current month
         { date: daysAgo(0), weight: 78.5, bodyFat: 15.0 },
         { date: daysAgo(3), weight: 78.7, bodyFat: 15.2 },
         { date: daysAgo(7), weight: 78.9, bodyFat: 15.1 },
@@ -1302,7 +1233,6 @@ async function seedUserMetrics(): Promise<{ created: number }> {
         { date: daysAgo(18), weight: 79.2, bodyFat: 15.4 },
         { date: daysAgo(21), weight: 79.3, bodyFat: 15.3 },
 
-        // Previous month
         { date: dateInMonth(currentYear, currentMonth - 1, 28), weight: 79.2, bodyFat: 15.5 },
         { date: dateInMonth(currentYear, currentMonth - 1, 24), weight: 79.4, bodyFat: 15.6 },
         { date: dateInMonth(currentYear, currentMonth - 1, 20), weight: 79.3, bodyFat: 15.5 },
@@ -1311,7 +1241,6 @@ async function seedUserMetrics(): Promise<{ created: number }> {
         { date: dateInMonth(currentYear, currentMonth - 1, 5), weight: 79.6, bodyFat: 15.8 },
         { date: dateInMonth(currentYear, currentMonth - 1, 1), weight: 79.5, bodyFat: 15.7 },
 
-        // Two months ago
         { date: dateInMonth(currentYear, currentMonth - 2, 28), weight: 79.6, bodyFat: 15.9 },
         { date: dateInMonth(currentYear, currentMonth - 2, 24), weight: 79.7, bodyFat: 16.0 },
         { date: dateInMonth(currentYear, currentMonth - 2, 20), weight: 79.6, bodyFat: 15.9 },
@@ -1320,12 +1249,9 @@ async function seedUserMetrics(): Promise<{ created: number }> {
         { date: dateInMonth(currentYear, currentMonth - 2, 5), weight: 79.9, bodyFat: 16.2 },
       ];
 
-      // Create metrics for each date
       for (const data of weightData) {
-        // Calculate BMI: BMI = weight (kg) / height (m)^2
         const bmi = data.weight / heightM2;
 
-        // Calculate FFMI: FFMI = (weight * (1 - bodyFat/100)) / height (m)^2
         const fatFreeMass = data.weight * (1 - data.bodyFat / 100);
         const ffmi = fatFreeMass / heightM2;
 
@@ -1393,8 +1319,6 @@ async function seedUserMetrics(): Promise<{ created: number }> {
         });
         created++;
 
-        // Add a mood: the app's 0–4 integer scale (it was a fraction from 1 to 9, which no mood
-        // surface can label and the cycle export rejects).
         const energyValue = Math.round(2 + Math.sin(data.date / (5 * MS_PER_SOLAR_DAY)) * 2);
         const encryptedEnergy = await encryptUserMetricFields({
           value: energyValue,
@@ -1429,7 +1353,6 @@ async function seedMenstrualCycle(): Promise<void> {
       return;
     }
 
-    // Four logged periods, newest started two weeks ago, through the same service the app uses.
     const today = localDayStartMs(new Date());
     await CycleTrackingService.create({
       config: { fallbackCycleLength: 28, fallbackPeriodDuration: 5 },
@@ -1446,20 +1369,13 @@ async function seedMenstrualCycle(): Promise<void> {
   }
 }
 
-/**
- * Seeds the foods database with test data for the unified search functionality
- * Only runs if the foods table is empty
- * Returns true if seeding was performed, false if database already had foods
- */
 async function seedFoods(): Promise<{ created: number }> {
   const now = Date.now();
   let created = 0;
 
   try {
-    // Check if there are any foods in the database
     const existingFoods = await database.get<Food>('foods').query().fetch();
 
-    // If database already has foods, skip seeding
     if (existingFoods.length > 0) {
       console.log(`Skipping food seeding: ${existingFoods.length} foods already exist`);
       return { created: 0 };
@@ -1474,7 +1390,6 @@ async function seedFoods(): Promise<{ created: number }> {
     );
 
     await database.write(async () => {
-      // Simple foods for easy testing
       const simpleFoods = [
         {
           name: 'Banana',
@@ -1558,7 +1473,6 @@ async function seedFoods(): Promise<{ created: number }> {
         },
       ];
 
-      // Complex foods for testing
       const complexFoods = [
         {
           name: 'Chinese Corn Noodles with Chicken Broth',
@@ -1605,14 +1519,13 @@ async function seedFoods(): Promise<{ created: number }> {
           food.carbs = foodData.carbs;
           food.fat = foodData.fat;
           food.fiber = foodData.fiber;
-          food.micros = {}; // Empty micros for now
+          food.micros = {};
           food.isFavorite = foodData.isFavorite;
           food.source = 'user';
           food.createdAt = now;
           food.updatedAt = now;
         });
 
-        // Link food to portion via junction table
         await database.get<FoodFoodPortion>('food_food_portions').create((ffp) => {
           ffp.foodId = food.id;
           ffp.foodPortionId = shared100gPortion.id;
@@ -1633,11 +1546,6 @@ async function seedFoods(): Promise<{ created: number }> {
   }
 }
 
-/**
- * Seeds nutrition logs (last 14 days) and a default nutrition goal.
- * Runs independently of food seeding so it works even when foods were already
- * seeded by the production seeder (USDA foods).
- */
 async function seedNutritionLogsAndGoal(): Promise<{ created: number }> {
   const now = Date.now();
   let created = 0;
@@ -1649,8 +1557,6 @@ async function seedNutritionLogsAndGoal(): Promise<{ created: number }> {
       return { created: 0 };
     }
 
-    // These foods must exist with exact names so logs can reference them.
-    // We create them here if missing — USDA food names differ (e.g. "Bananas, raw").
     const devFoodDefs = [
       { name: 'Banana', calories: 89, protein: 1.1, carbs: 22.8, fat: 0.3, fiber: 2.6 },
       { name: 'Greek Yogurt', calories: 100, protein: 17, carbs: 6, fat: 0.7, fiber: 0 },
@@ -1669,7 +1575,6 @@ async function seedNutritionLogsAndGoal(): Promise<{ created: number }> {
 
     await database.write(async () => {
       for (const def of devFoodDefs) {
-        // Check by exact name (case-insensitive)
         const existing = await database.get<Food>('foods').query(Q.where('name', def.name)).fetch();
 
         let food: Food;
@@ -1720,9 +1625,7 @@ async function seedNutritionLogsAndGoal(): Promise<{ created: number }> {
       return time;
     };
 
-    // Each day rotates through different meal combinations
     const dailyPlans: { name: string; type: string; amount: number }[][] = [
-      // Day 0 — standard day
       [
         { name: 'Banana', type: 'breakfast', amount: 120 },
         { name: 'Greek Yogurt', type: 'breakfast', amount: 150 },
@@ -1731,7 +1634,6 @@ async function seedNutritionLogsAndGoal(): Promise<{ created: number }> {
         { name: 'Salmon', type: 'dinner', amount: 180 },
         { name: 'Sweet Potato', type: 'dinner', amount: 200 },
       ],
-      // Day 1 — lighter lunch, bigger dinner
       [
         { name: 'Greek Yogurt', type: 'breakfast', amount: 200 },
         { name: 'Banana', type: 'snack', amount: 100 },
@@ -1739,7 +1641,6 @@ async function seedNutritionLogsAndGoal(): Promise<{ created: number }> {
         { name: 'Salmon', type: 'dinner', amount: 220 },
         { name: 'Sweet Potato', type: 'dinner', amount: 250 },
       ],
-      // Day 2 — rice-heavy day
       [
         { name: 'Banana', type: 'breakfast', amount: 130 },
         { name: 'Chicken Breast', type: 'lunch', amount: 220 },
@@ -1747,7 +1648,6 @@ async function seedNutritionLogsAndGoal(): Promise<{ created: number }> {
         { name: 'Greek Yogurt', type: 'snack', amount: 150 },
         { name: 'Sweet Potato', type: 'dinner', amount: 180 },
       ],
-      // Day 3 — salmon day, no snack
       [
         { name: 'Greek Yogurt', type: 'breakfast', amount: 180 },
         { name: 'Brown Rice', type: 'lunch', amount: 180 },
@@ -1755,7 +1655,6 @@ async function seedNutritionLogsAndGoal(): Promise<{ created: number }> {
         { name: 'Salmon', type: 'dinner', amount: 200 },
         { name: 'Sweet Potato', type: 'dinner', amount: 220 },
       ],
-      // Day 4 — two snacks, lighter meals
       [
         { name: 'Banana', type: 'breakfast', amount: 110 },
         { name: 'Greek Yogurt', type: 'snack', amount: 120 },
@@ -1764,7 +1663,6 @@ async function seedNutritionLogsAndGoal(): Promise<{ created: number }> {
         { name: 'Banana', type: 'snack', amount: 90 },
         { name: 'Salmon', type: 'dinner', amount: 160 },
       ],
-      // Day 5 — big lunch
       [
         { name: 'Greek Yogurt', type: 'breakfast', amount: 150 },
         { name: 'Chicken Breast', type: 'lunch', amount: 250 },
@@ -1772,7 +1670,6 @@ async function seedNutritionLogsAndGoal(): Promise<{ created: number }> {
         { name: 'Sweet Potato', type: 'lunch', amount: 150 },
         { name: 'Salmon', type: 'dinner', amount: 150 },
       ],
-      // Day 6 — rest day, lower carbs
       [
         { name: 'Greek Yogurt', type: 'breakfast', amount: 200 },
         { name: 'Chicken Breast', type: 'lunch', amount: 200 },
@@ -1824,7 +1721,6 @@ async function seedNutritionLogsAndGoal(): Promise<{ created: number }> {
         }
       }
 
-      // Seed a default nutrition goal if none exist
       const existingGoals = await database.get<any>('nutrition_goals').query().fetch();
       if (existingGoals.length === 0) {
         await database.get<any>('nutrition_goals').create((goal: any) => {
@@ -1855,26 +1751,17 @@ async function seedNutritionLogsAndGoal(): Promise<{ created: number }> {
   }
 }
 
-/**
- * Seeds the meals database with test meal data
- * Creates meals with foods via the meal_foods pivot table
- * Only runs if the meals table is empty
- * Returns number of meals created
- */
 async function seedMeals(): Promise<{ created: number }> {
   let created = 0;
 
   try {
-    // Check if there are any meals in the database
     const existingMeals = await database.get<Meal>('meals').query().fetch();
 
-    // If database already has meals, skip seeding
     if (existingMeals.length > 0) {
       console.log(`Skipping meal seeding: ${existingMeals.length} meals already exist`);
       return { created: 0 };
     }
 
-    // Get all foods from the database to use in meals
     const foods = await database.get<Food>('foods').query().fetch();
 
     if (foods.length === 0) {
@@ -1882,9 +1769,7 @@ async function seedMeals(): Promise<{ created: number }> {
       return { created: 0 };
     }
 
-    // Create a map for easy food lookup by name
     const foodByName = new Map<string, Food>(foods.map((f) => [(f.name ?? '').toLowerCase(), f]));
-    // Foundation foods are stored in the app's language; the lookups below are in English.
     for (const food of foods) {
       const english = getEnglishFoundationFoodText(food).name?.toLowerCase();
       if (english && !foodByName.has(english)) {
@@ -1892,12 +1777,10 @@ async function seedMeals(): Promise<{ created: number }> {
       }
     }
 
-    // Helper to get food by name
     const getFood = (name: string): Food | undefined => {
       return foodByName.get(name.toLowerCase());
     };
 
-    // Meal 1: Chicken & Rice Bowl
     const chickenBreast = getFood('chicken breast');
     const brownRice = getFood('brown rice');
 
@@ -1905,15 +1788,14 @@ async function seedMeals(): Promise<{ created: number }> {
       await MealService.createMealFromFoods(
         'Chicken & Rice Bowl',
         [
-          { foodId: chickenBreast.id, amount: 200 }, // 200g chicken breast
-          { foodId: brownRice.id, amount: 200 }, // 200g brown rice
+          { foodId: chickenBreast.id, amount: 200 },
+          { foodId: brownRice.id, amount: 200 },
         ],
         'High protein meal with lean chicken and brown rice'
       );
       created++;
     }
 
-    // Meal 2: Oatmeal & Berries
     const oatmeal = getFood('oatmeal');
     const banana = getFood('banana');
     const greekYogurt = getFood('greek yogurt');
@@ -1922,16 +1804,15 @@ async function seedMeals(): Promise<{ created: number }> {
       await MealService.createMealFromFoods(
         'Oatmeal & Berries',
         [
-          { foodId: oatmeal.id, amount: 150 }, // 150g oatmeal
-          { foodId: banana.id, amount: 120 }, // 120g banana (as berry substitute)
-          { foodId: greekYogurt.id, amount: 100 }, // 100g greek yogurt
+          { foodId: oatmeal.id, amount: 150 },
+          { foodId: banana.id, amount: 120 },
+          { foodId: greekYogurt.id, amount: 100 },
         ],
         'Healthy breakfast with oats, fruit, and yogurt'
       );
       created++;
     }
 
-    // Meal 3: Salmon Salad
     const salmon = getFood('salmon');
     const sweetPotato = getFood('sweet potato');
 
@@ -1939,23 +1820,22 @@ async function seedMeals(): Promise<{ created: number }> {
       await MealService.createMealFromFoods(
         'Salmon Salad',
         [
-          { foodId: salmon.id, amount: 180 }, // 180g salmon
-          { foodId: sweetPotato.id, amount: 150 }, // 150g sweet potato
+          { foodId: salmon.id, amount: 180 },
+          { foodId: sweetPotato.id, amount: 150 },
         ],
         'Omega-3 rich salmon with roasted sweet potato'
       );
       created++;
     }
 
-    // Meal 4: Avocado Toast & Egg
     const eggs = getFood('eggs');
 
     if (eggs && banana) {
       await MealService.createMealFromFoods(
         'Avocado Toast & Egg',
         [
-          { foodId: eggs.id, amount: 150 }, // 150g eggs (about 2 large eggs)
-          { foodId: banana.id, amount: 100 }, // 100g banana (as toast substitute)
+          { foodId: eggs.id, amount: 150 },
+          { foodId: banana.id, amount: 100 },
         ],
         'Protein-rich breakfast with eggs'
       );
@@ -1979,7 +1859,7 @@ async function seedUser(): Promise<boolean> {
 
     await UserService.initializeUser({
       fullName: 'Alex Johnson',
-      dateOfBirth: localDayStartMs(new Date(1990, 3, 15)), // April 15, 1990 (local calendar day)
+      dateOfBirth: localDayStartMs(new Date(1990, 3, 15)),
       gender: 'male',
       fitnessGoal: 'hypertrophy',
       weightGoal: 'maintain',
@@ -2001,8 +1881,6 @@ async function seedUser(): Promise<boolean> {
 async function seedChatHistory(): Promise<{ created: number }> {
   let created = 0;
   try {
-    // Only skip if dev conversation messages (exercise/nutrition context) already exist.
-    // The prod seeder creates a single 'general' welcome message which should not block seeding.
     const existingDevMessages = await database
       .get<ChatMessage>('chat_messages')
       .query(Q.where('context', Q.notEq('general')))
@@ -2015,7 +1893,6 @@ async function seedChatHistory(): Promise<{ created: number }> {
     }
 
     const now = Date.now();
-    // Space messages a few minutes apart to simulate real conversations
     const msAgo = (minutes: number): number => now - minutes * 60 * 1000;
 
     interface MessageDef {
@@ -2044,7 +1921,6 @@ async function seedChatHistory(): Promise<{ created: number }> {
       });
     };
 
-    // General context conversation (from ~3 days ago)
     const threeDaysMin = 3 * 24 * 60;
     await createConversation('general', [
       {
@@ -2088,7 +1964,6 @@ async function seedChatHistory(): Promise<{ created: number }> {
       },
     ]);
 
-    // Nutrition context conversation (from ~2 days ago)
     const twoDaysMin = 2 * 24 * 60;
     await createConversation('nutrition', [
       {
@@ -2138,7 +2013,6 @@ async function seedChatHistory(): Promise<{ created: number }> {
       },
     ]);
 
-    // Exercise context conversation (from ~1 day ago)
     const oneDayMin = 1 * 24 * 60;
     await createConversation('exercise', [
       {
@@ -2224,9 +2098,7 @@ const clearAsyncStorage = async () => {
 };
 
 type SeedDevDataOptions = {
-  /** Reset the database first (the default). */
   clear?: boolean;
-  /** Add the layout audit's extra records on top of the demo data (`seedLayoutAuditData`). */
   layoutAuditData?: boolean;
 };
 
@@ -2234,18 +2106,12 @@ export async function seedDevData({
   clear = true,
   layoutAuditData = false,
 }: SeedDevDataOptions = {}): Promise<boolean> {
-  // return true;
-
   if (clear) {
     try {
-      // The boot migration chain starts right after markDbReady(); resetting under it throws
-      // "database is being reset" in every migration. Wait for readiness, yield one macrotask so
-      // the chain has registered itself, then drain it (see waitForBootMigrations()).
       await waitForDbReady();
       await new Promise((resolve) => setTimeout(resolve, 0));
       await waitForBootMigrations();
 
-      // Note: unsafeResetDatabase() MUST be called inside a write transaction
       await database.write(async () => {
         await database.unsafeResetDatabase();
       });
@@ -2257,21 +2123,18 @@ export async function seedDevData({
       // the reset privilege completes successfully. This delay minimizes the chance of seeing them.
       await new Promise((resolve) => setTimeout(resolve, 500));
 
-      // Verify database is ready by attempting a simple query
-      // This ensures the reset completed and the database is accessible
       let retries = 0;
       const maxRetries = 3;
       while (retries < maxRetries) {
         try {
           await database.get<Setting>('settings').query().fetchCount();
-          break; // Success, exit retry loop
+          break;
         } catch (verifyError) {
           retries++;
           if (retries >= maxRetries) {
-            throw verifyError; // Re-throw if all retries failed
+            throw verifyError;
           }
 
-          // Wait before retrying
           await new Promise((resolve) => setTimeout(resolve, 200));
         }
       }
@@ -2279,10 +2142,9 @@ export async function seedDevData({
       console.log('Database reset (clean slate for seeding)');
     } catch (error) {
       console.error('Error resetting database:', error);
-      throw error; // Re-throw to prevent continuing with a broken database state
+      throw error;
     }
 
-    // Clear async storage
     await clearAsyncStorage();
   }
 
@@ -2296,7 +2158,6 @@ export async function seedDevData({
   const userMetricsSeeded = await seedUserMetrics();
   await seedMenstrualCycle();
 
-  // Seed nutrition check-ins: past completed ones + upcoming pending ones
   await database.write(async () => {
     const goals = await database.get('nutrition_goals').query().fetch();
     const goal = goals[0];
@@ -2316,12 +2177,10 @@ export async function seedDevData({
     const now = Date.now();
     const week = 7 * MS_PER_SOLAR_DAY;
 
-    // Helper: date offset from today in ms
     const weeksAgo = (n: number) => now - n * week;
     const weeksAhead = (n: number) => now + n * week;
 
     const checkinData: { checkinDate: number; status: string; targetWeight: number }[] = [
-      // Past completed check-ins (history section)
       { checkinDate: weeksAgo(10), status: 'onTrack', targetWeight: 80.5 },
       { checkinDate: weeksAgo(9), status: 'ahead', targetWeight: 80.0 },
       { checkinDate: weeksAgo(8), status: 'onTrack', targetWeight: 79.5 },
@@ -2332,7 +2191,6 @@ export async function seedDevData({
       { checkinDate: weeksAgo(3), status: 'behind', targetWeight: 78.0 },
       { checkinDate: weeksAgo(2), status: 'onTrack', targetWeight: 78.0 },
       { checkinDate: weeksAgo(1), status: 'ahead', targetWeight: 77.5 },
-      // Upcoming pending check-ins (next milestones section — only first shown)
       { checkinDate: weeksAhead(1), status: 'pending', targetWeight: 77.5 },
       { checkinDate: weeksAhead(2), status: 'pending', targetWeight: 77.0 },
       { checkinDate: weeksAhead(3), status: 'pending', targetWeight: 76.5 },
@@ -2359,28 +2217,19 @@ export async function seedDevData({
 
   const chatSeeded = await seedChatHistory();
 
-  // Set default navigation bar slots with Coach as the last item
   await SettingsService.setNavSlot(1, 'workouts');
   await SettingsService.setNavSlot(2, 'food');
   await SettingsService.setNavSlot(3, 'coach');
   console.log('Set default navigation bar slots: workouts, food, coach');
 
-  // The same completion real onboarding writes, which also records the What's new tour as seen: a
-  // freshly seeded demo user has nothing that "changed" and must not be greeted as an upgrader.
   await setOnboardingCompleted();
 
-  // clearAsyncStorage() above dropped the production seeding flag. Without it, the next visit to
-  // the landing screen runs seedProductionData(), which resets the database under the mounted app
-  // (and wipes the demo data), so the demo database counts as seeded too.
   await AsyncStorage.setItem(SEEDING_COMPLETE_KEY, 'true');
 
-  // Store screenshots are built with EXPO_PUBLIC_SCREENSHOT_MODE; the daily water question is a
-  // transient prompt that only adds noise to them. Regular demo mode keeps it.
   if (process.env.EXPO_PUBLIC_SCREENSHOT_MODE === '1') {
     await SettingsService.setShowDailyWaterPrompt(false);
   }
 
-  // Seed Gemini AI settings
   await SettingsService.setEnableGoogleGemini(true);
   await SettingsService.setGoogleGeminiApiKey('dev-gemini-api-key-12345');
   await SettingsService.setDumpLlmRequests(true);

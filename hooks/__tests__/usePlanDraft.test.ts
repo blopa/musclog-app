@@ -2,16 +2,6 @@
  * @jest-environment jsdom
  */
 
-/**
- * The plan editor seeds its form ONCE per plan.
- *
- * It used to seed from the `useWorkoutPlans()` subscription with `memberships` in its effect's
- * dependencies, so every membership write anywhere in the app re-ran it and threw away the user's
- * half-typed name, chosen icon and reordered workouts. `initialTemplateIds` — a fresh array literal
- * from every caller — did the same on each parent render. The symptom had already been patched for
- * the workout picker's page count alone; these tests pin the fix for the whole form.
- */
-
 import { render } from '@testing-library/react';
 import { act, createElement, type ReactNode } from 'react';
 
@@ -24,12 +14,10 @@ jest.mock('@/database/services/WorkoutPlanService', () => ({
 
 const mockGetPlanSnapshot = WorkoutPlanService.getPlanSnapshot as jest.Mock;
 
-/** Renders the hook and keeps the latest draft reachable, re-rendering on demand. */
 function renderDraft(planId?: string, initialTemplateIds?: string[]) {
   const captured: { current: PlanDraft | null } = { current: null };
 
   function Host(): ReactNode {
-    // A fresh array literal each render, exactly as every real caller passes it.
     captured.current = usePlanDraft(
       planId,
       initialTemplateIds ? [...initialTemplateIds] : undefined
@@ -64,7 +52,6 @@ describe('usePlanDraft', () => {
 
     expect(flow.draft().name).toBe('Stored name');
     expect(flow.draft().savedCycleType).toBe('weekly');
-    // Memberships arrive in position order regardless of how the query returned them.
     expect(flow.draft().members).toEqual([
       { templateId: 'w1', weekDays: [1] },
       { templateId: 'w2', weekDays: [3] },
@@ -77,7 +64,6 @@ describe('usePlanDraft', () => {
 
     expect(flow.draft().name).toBe('Half typed');
     expect(flow.draft().members).toEqual([{ templateId: 'w1', weekDays: [1] }]);
-    // One read for the whole edit: a second is a second chance to clobber the form.
     expect(mockGetPlanSnapshot).toHaveBeenCalledTimes(1);
   });
 
@@ -98,7 +84,6 @@ describe('usePlanDraft', () => {
       { templateId: 'w1', weekDays: [] },
       { templateId: 'w2', weekDays: [2] },
     ]);
-    // A new plan has nothing to read.
     expect(mockGetPlanSnapshot).not.toHaveBeenCalled();
   });
 
@@ -141,7 +126,6 @@ describe('usePlanDraft', () => {
   });
 
   it('does not publish a stale read over a newer plan', async () => {
-    // Switching plans mid-read: the first snapshot must not land after the second.
     const resolvers: ((value: unknown) => void)[] = [];
     mockGetPlanSnapshot.mockImplementation(() => new Promise((resolve) => resolvers.push(resolve)));
 

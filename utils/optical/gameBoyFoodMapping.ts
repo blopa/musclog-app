@@ -34,24 +34,10 @@ export const GAME_BOY_CUSTOM_FOOD_BASE = 0x8000;
 
 const FOOD_EXTERNAL_IDS: readonly string[] = gameBoyOpticalProtocol.foodExternalIds;
 
-/**
- * Puts a bundled food's name and description in the receiver's language. Injected by the caller
- * (`localizeFoundationFood`) so this folder stays free of the app's i18n.
- */
 export type LocalizeFoundationFood = (food: FoundationFoodSeed) => FoundationFoodSeed;
 
 let seedsByExternalId: Map<string, FoundationFoodSeed> | undefined;
 
-/**
- * Built on first use rather than at module load: a receiver that never scans a Game Boy share
- * should not pay for parsing 500-odd seed rows, and the two JSON files are only reachable from
- * here.
- *
- * The first row wins for a repeated `external_id`. The USDA set ships a handful of positions that
- * describe one underlying food under two `description`s (e.g. 578455, "Egg, whole, raw, frozen,
- * pasteurized" and "Eggs, Grade A, Large"); their macros are identical, so either row rebuilds the
- * same food.
- */
 function seedIndex(): Map<string, FoundationFoodSeed> {
   if (!seedsByExternalId) {
     seedsByExternalId = new Map();
@@ -69,21 +55,14 @@ function seedIndex(): Map<string, FoundationFoodSeed> {
   return seedsByExternalId;
 }
 
-/** A cartridge food the user created on the Game Boy, which no bundled table can describe. */
 export function isCartridgeCustomFoodIndex(index: number): boolean {
   return index >= GAME_BOY_CUSTOM_FOOD_BASE;
 }
 
-/** The frozen `external_id` at a cartridge index, or `undefined` for a custom or unknown food. */
 export function externalIdForCartridgeFoodIndex(index: number): string | undefined {
   return FOOD_EXTERNAL_IDS[index] || undefined;
 }
 
-/**
- * The full bundled food at a cartridge index — identity AND content, so a receiver that has never
- * seeded this food (the common set is not part of the app's own seeding) still creates it with its
- * real name and micros instead of the cartridge's truncated label.
- */
 export function catalogueFoodForCartridgeIndex(index: number): FoundationFoodSeed | undefined {
   const externalId = externalIdForCartridgeFoodIndex(index);
   return externalId ? seedIndex().get(externalId) : undefined;

@@ -60,10 +60,6 @@ import {
 } from '@/utils/exerciseTranslation';
 import { ALWAYS_AVAILABLE_EQUIPMENT, isEquipmentAvailable } from '@/utils/gym';
 
-/**
- * Exercise data for replacement modal.
- * Uses Pick to extract only needed fields from Exercise model.
- */
 export type ReplaceExerciseData = Pick<
   Exercise,
   'id' | 'name' | 'muscleGroup' | 'mechanicType' | 'equipmentType'
@@ -74,9 +70,7 @@ export type ReplaceExerciseData = Pick<
 type ReplaceExerciseModalProps = {
   visible: boolean;
   onClose: () => void;
-  /** Called with the chosen exercise and what the user decided to remember about the swap. */
   onReplace: (exercise: ReplaceExerciseData, outcome: SubstitutionOutcome) => void | Promise<void>;
-  /** The exercise being replaced: drives the suggestions and the default region tab. */
   currentExerciseId?: string;
 };
 
@@ -132,7 +126,6 @@ export function ReplaceExerciseModal({
   const [injuryExpiry, setInjuryExpiry] = useState<InjuryExpiryOption>('4w');
   const [removeEquipment, setRemoveEquipment] = useState(false);
 
-  // Start every open on the first step. The previous swap's choices are history, not a default.
   useEffect(() => {
     if (!visible) {
       return;
@@ -150,7 +143,6 @@ export function ReplaceExerciseModal({
     reset();
   }, [visible]);
 
-  // The exercise being replaced: its body region is the tab the list opens on.
   useEffect(() => {
     if (!visible || !currentExerciseId) {
       return;
@@ -172,8 +164,6 @@ export function ReplaceExerciseModal({
     };
   }, [visible, currentExerciseId]);
 
-  // What the swap list must leave out: the exercise itself, anything never/injury, and (SQL-side,
-  // so pages stay full) anything the active gym cannot supply.
   const suggestionContext = useMemo(() => ({ restrictions, gym }), [restrictions, gym]);
   const excludeIds = useMemo(
     () => [...(currentExerciseId ? [currentExerciseId] : []), ...excludedExerciseIds(restrictions)],
@@ -206,7 +196,6 @@ export function ReplaceExerciseModal({
     enableReactivity: false,
   });
 
-  // Ranked suggestions: same body region, then mechanic and equipment; never a restricted exercise.
   useEffect(() => {
     if (!visible || !current) {
       return;
@@ -306,8 +295,6 @@ export function ReplaceExerciseModal({
 
   const selectReason = (next: SubstitutionReason) => {
     setReason(next);
-    // Pain and dislike default to remembering, because the whole point of saying why is that the
-    // app stops offering it. It stays a visible, switchable choice — never applied silently.
     setRememberChoice(restrictionKindForReason(next) !== null);
     setRemoveEquipment(false);
   };
@@ -318,7 +305,6 @@ export function ReplaceExerciseModal({
     }
 
     const kind = rememberChoice ? impliedKind : null;
-    // The host closes the sheet once the swap succeeded; a failed swap leaves it open to retry.
     await onReplace(chosen, {
       reason,
       ...(kind
@@ -357,7 +343,6 @@ export function ReplaceExerciseModal({
         onPress={() => setStep('reason')}
         disabled={!chosen}
       />
-      {/* The reason is optional: Replace alone swaps for today, which is the default reason. */}
       <Button
         label={t('replaceExercise.replace')}
         icon={Repeat}
@@ -405,7 +390,6 @@ export function ReplaceExerciseModal({
     >
       {step === 'pick' ? (
         <View style={{ flex: 1 }}>
-          {/* Sticky: Search and Filters */}
           <View className="gap-3" style={{ paddingBottom: theme.spacing.padding.sm }}>
             <TextInput
               label=""
@@ -429,7 +413,6 @@ export function ReplaceExerciseModal({
             />
           </View>
 
-          {/* Scrollable: Exercise list only */}
           <KeyboardAwareScrollView
             style={{ flex: 1 }}
             showsVerticalScrollIndicator={true}

@@ -28,12 +28,15 @@ const voice = voiceCopy.voiceInput;
 const settings = settingsCopy.settings;
 const tour = whatsNewCopy.whatsNew.releases.v2_18_15;
 
-// A made-up key: every request to the provider is answered by `installFakeAi`.
 const FAKE_API_KEY = 'sk-screenshots-not-a-real-key';
-// How far the held finger slides: part of the way to each gesture, and past locking.
 const PARTWAY_UP = 56;
 const PARTWAY_DOWN = 22;
 const PAST_LOCK = 110;
+const PARTWAY_RECORD = 40;
+const PAST_RECORD = 70;
+const PARTWAY_SIDE = 44;
+const PAST_SWITCH = 90;
+const PAST_CANCEL = 50;
 
 const LONG_DICTATION =
   'Note for next week: move leg day to Thursday, add two sets of hamstring curls, keep the ' +
@@ -62,7 +65,6 @@ const MEAL_MACROS = {
   ],
 };
 
-/** One voice command as the model would answer it. */
 const command = (tool: string, slots: Record<string, string> = {}) => ({
   commands: [{ tool, ...slots }],
 });
@@ -75,15 +77,6 @@ test.use({
   },
 });
 
-/**
- * Every screen and state of voice commands: choosing the microphone, each step of a hold, each way
- * a hold can fail, the Voice tools setting, each thing a command can open and the What's new tour.
- * The browser's speech recognition and the AI provider are stand-ins (`helpers/voiceFakes.ts`);
- * everything on screen is the app. The web build has its own wording for the microphone failures,
- * and no "download language" button, so those captures are not what a phone shows. Captures go to
- * `screenshots/app-store/<theme>/<device>/voice/` (`npm run screenshots:voice`). Each test seeds
- * its own context, so one can be run alone with `-g`.
- */
 test.describe('Voice command screenshots', () => {
   test.use({
     reducedMotion: 'reduce',
@@ -97,10 +90,8 @@ test.describe('Voice command screenshots', () => {
     const session = await startSession(page, testInfo);
     const { shot, instantShot, visibleText, tap, openHome, press, startHold } = session;
 
-    // The demo data turns Gemini on. These states are captured with no AI set up.
     await turnOffDemoAi(session);
 
-    // --- Choosing the microphone ---------------------------------------------------------------
     await openCenterButtonSetting(session);
     await shot('01-setting-center-button');
     await tap(settings.visualSettings.centerButton.options.camera.label);
@@ -114,8 +105,9 @@ test.describe('Voice command screenshots', () => {
     // --- A hold --------------------------------------------------------------------------------
     // The first hold in a browser asks before the browser hears anything.
     await press();
-    await visibleText(voice.failure.browserNotice.title);
+    await page.waitForTimeout(400);
     await page.mouse.up();
+    await visibleText(voice.failure.browserNotice.title);
     await shot('04-browser-notice');
     await tap(voice.allow);
     await visibleText(voice.holdHint);
@@ -139,11 +131,10 @@ test.describe('Voice command screenshots', () => {
     await page.mouse.move(origin.x, origin.y + PARTWAY_DOWN, { steps: 8 });
     await instantShot('10-slide-down-to-cancel', 500);
     await page.mouse.move(origin.x, origin.y - PAST_LOCK, { steps: 12 });
-    await visibleText(voice.overlay.lockedHint);
+    await visibleText(voice.overlay.lockedHintAutoSend);
     await page.mouse.up();
     await instantShot('11-locked', 500);
 
-    // A press on a locked hold sends it. The recognizer is kept waiting to show "Finishing".
     await page.evaluate(() => window.__fakeSpeech.holdEnd(true));
     await press();
     await page.mouse.up();
@@ -153,11 +144,9 @@ test.describe('Voice command screenshots', () => {
       window.__fakeSpeech.say('Same breakfast as yesterday', true);
       window.__fakeSpeech.end();
     });
-    // With no AI set up, a transcript is only shown.
     await visibleText(voice.resultTitle);
     await shot('13-transcript-without-ai');
 
-    // --- Why a hold can fail -------------------------------------------------------------------
     await openHome();
     await startHold();
     await page.waitForTimeout(600);
@@ -168,8 +157,9 @@ test.describe('Voice command screenshots', () => {
     await openHome();
     await page.evaluate(() => window.__fakeSpeech.setPermission('denied'));
     await press();
-    await visibleText(voice.failure.permission.title);
+    await page.waitForTimeout(400);
     await page.mouse.up();
+    await visibleText(voice.failure.permission.title);
     await shot('15-failure-microphone-off');
 
     const recognizerFailures = [
@@ -180,13 +170,116 @@ test.describe('Voice command screenshots', () => {
     for (const [name, code, title] of recognizerFailures) {
       await openHome();
       await startHold();
-      // A shorter hold than this reads as a tap and only gets the hint.
       await page.waitForTimeout(600);
       await page.evaluate((error) => window.__fakeSpeech.fail(error), code);
-      await visibleText(title);
+      await page.waitForTimeout(400);
       await page.mouse.up();
+      await visibleText(title);
       await shot(name);
     }
+  });
+
+  test('Capture the swipes that switch the button and hold the camera', async ({
+    page,
+  }, testInfo) => {
+    await installFakeCamera(page);
+    const session = await startSession(page, testInfo);
+    const { shot, instantShot, visibleText, tap, openHome, press, pressCamera, startHold } =
+      session;
+    const slide = (x: number, y: number) => page.mouse.move(x, y, { steps: 8 });
+    const cameraScreen = page
+      .getByText(
+        new RegExp(
+          `^(${foodCopy.food.aiCamera.barcodeTitle}|${foodCopy.food.aiCamera.mealTitle}|${foodCopy.food.aiCamera.labelTitle})$`
+        )
+      )
+      .locator('visible=true');
+    const openCameraHome = async () => {
+      await navigateTo(page, APP_URL);
+      await cameraButton(page).first().waitFor({ timeout: 30000 });
+    };
+    const holdCamera = async () => {
+      const point = await pressCamera();
+      await visibleText(voice.holdMenu.releaseForCamera);
+
+      return point;
+    };
+
+    await turnOffDemoAi(session);
+    await openCameraHome();
+    await holdCamera();
+    await instantShot('43-camera-hold-menu', 600);
+    await page.mouse.up();
+    await cameraScreen.first().waitFor({ timeout: 30000 });
+    await shot('44-camera-opened-after-hold');
+
+    await openCameraHome();
+    await pressCamera();
+    await page.mouse.up();
+    await cameraScreen.first().waitFor({ timeout: 30000 });
+
+    await openCameraHome();
+    let origin = await holdCamera();
+    await slide(origin.x, origin.y - PARTWAY_RECORD);
+    await instantShot('45-camera-swipe-up', 500);
+    await slide(origin.x - PARTWAY_SIDE, origin.y);
+    await instantShot('46-camera-swipe-sideways', 500);
+    await slide(origin.x, origin.y + PAST_CANCEL);
+    await page.mouse.up();
+    await page.waitForTimeout(1000);
+    await expect(page.getByText(voice.holdMenu.releaseForCamera)).toHaveCount(0);
+    await expect(cameraScreen).toHaveCount(0);
+
+    // The first recording in a browser asks first.
+    origin = await holdCamera();
+    await slide(origin.x, origin.y - PAST_RECORD);
+    await page.mouse.up();
+    await visibleText(voice.failure.browserNotice.title);
+    await tap(voice.allow);
+    await visibleText(voice.holdHintCamera);
+
+    await openCameraHome();
+    origin = await holdCamera();
+    await slide(origin.x, origin.y - PAST_RECORD);
+    await visibleText(voice.overlay.lockedHintAutoSend);
+    await instantShot('47-camera-recording-held', 900);
+    await page.evaluate(() => window.__fakeSpeech.say('Same breakfast as yesterday', true));
+    await page.mouse.up();
+    await press();
+    await page.mouse.up();
+    await visibleText(voice.resultTitle);
+
+    await openCameraHome();
+    origin = await holdCamera();
+    await page.mouse.move(origin.x, origin.y - PAST_RECORD);
+    await page.mouse.up();
+    await visibleText(voice.overlay.lockedHintAutoSend);
+    await instantShot('48-camera-recording-after-flick', 600);
+    await page.getByRole('button', { name: commonCopy.common.cancel, exact: true }).last().click();
+    await expect(page.getByText(voice.overlay.lockedHintAutoSend)).toHaveCount(0);
+
+    origin = await holdCamera();
+    await slide(origin.x + PAST_SWITCH, origin.y);
+    await visibleText(voice.switched.voice);
+    await page.mouse.up();
+    await instantShot('49-switched-to-microphone', 400);
+    await expect(cameraScreen).toHaveCount(0);
+
+    await openHome();
+    origin = await startHold();
+    await slide(origin.x - PARTWAY_SIDE, origin.y);
+    await instantShot('50-microphone-swipe-to-camera', 500);
+    await slide(origin.x - PAST_SWITCH, origin.y);
+    await visibleText(voice.switched.camera);
+    await page.mouse.up();
+    await instantShot('51-switched-to-camera', 400);
+    await expect(cameraButton(page).locator('visible=true').last()).toBeVisible();
+    await expect(page.getByText(voice.listening)).toHaveCount(0);
+
+    // The choice is stored, not only drawn.
+    await page.waitForTimeout(2000);
+    await openCameraHome();
+    await expect(microphone(page).locator('visible=true')).toHaveCount(0);
   });
 
   test('Capture the Voice tools and what each command opens', async ({ page }, testInfo) => {
@@ -198,18 +291,16 @@ test.describe('Voice command screenshots', () => {
     await turnOffDemoAi(session);
     await openCenterButtonSetting(session);
     await chooseMicrophone(session);
-    // Accept the browser notice, which the first hold in a browser shows.
     await openHome();
     await press();
-    await visibleText(voice.failure.browserNotice.title);
+    await page.waitForTimeout(400);
     await page.mouse.up();
+    await visibleText(voice.failure.browserNotice.title);
     await tap(voice.allow);
     await visibleText(voice.holdHint);
 
-    // --- Setting up AI and the Voice tools setting ---------------------------------------------
     await navigateTo(page, `${APP_URL}/settings`);
     await tap(settings.aiSettings.title);
-    // Gemini's card is closed (switched off above), so the first key field is OpenAI's.
     const keyField = page.getByPlaceholder(settings.aiSettings.apiKeyPlaceholder).first();
     await keyField.scrollIntoViewIfNeeded();
     await keyField.fill(FAKE_API_KEY);
@@ -222,6 +313,11 @@ test.describe('Voice command screenshots', () => {
     const toolsRow = page.getByText(voice.tools.rowDescription, { exact: true }).last();
     await toolsRow.evaluate((node) => node.scrollIntoView({ block: 'center' }));
     await shot('19-ai-behavior-voice-tools');
+    await tap(voice.autoSend.title);
+    await visibleText(voice.autoSend.hint);
+    await shot('52-send-after-a-pause-menu');
+    await page.keyboard.press('Escape');
+    await expect(page.getByText(voice.autoSend.hint)).toHaveCount(0);
     await toolsRow.click();
     await visibleText(voice.tools.sheetSubtitle);
     await shot('20-voice-tools-sheet');
@@ -231,7 +327,6 @@ test.describe('Voice command screenshots', () => {
       .scrollIntoViewIfNeeded();
     await shot('21-voice-tools-sheet-end');
 
-    // --- A command that is confirmed over the screen it was said on ----------------------------
     await openHome();
     const answerUnclear = ai.hold('voice_command');
     await speak('Do the thing from before');
@@ -248,7 +343,6 @@ test.describe('Voice command screenshots', () => {
     await shot('24-weigh-in');
     await page.keyboard.press('Escape');
     await visibleText(voice.command.wrongTask);
-    // Closing with the keyboard leaves a focus ring on the microphone, once the sheet has gone.
     await page.waitForTimeout(700);
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     await instantShot('25-wrong-task-notice', 100);
@@ -267,11 +361,6 @@ test.describe('Voice command screenshots', () => {
     await page.getByText('Eggs on sourdough').last().waitFor({ timeout: 30000 });
     await shot('28-meal-review', 2000);
 
-    // --- A command that leads somewhere --------------------------------------------------------
-    /**
-     * Says the sentence from Home, waits for what it opens, then captures that. `arrived` waits for
-     * something only that screen shows, so a screen that stays blank fails the run.
-     */
     const runCommand = async (
       name: string,
       sentence: string,
@@ -288,8 +377,6 @@ test.describe('Voice command screenshots', () => {
     };
     const typed = (selector: string, value: string) => () =>
       expect(page.locator(`${selector}:visible`).last()).toHaveValue(value, { timeout: 30000 });
-    // A bug in the web build, not in voice: the first time the food diary is opened after a page
-    // load it stays blank. It is opened once and left, so the command lands on a drawn screen.
     const visitDiaryFirst = async () => {
       await tap(homeCopy.home.navigation.food);
       await page.waitForURL(/\/nutrition\/food/, { timeout: 30000 });
@@ -327,7 +414,6 @@ test.describe('Voice command screenshots', () => {
       command('ask_coach'),
       typed('textarea', 'How much protein do I need?')
     );
-    // No saved workout has exactly these words, so the person picks.
     await runCommand(
       '33-workout-choice',
       'Start my upper body workout',
@@ -387,12 +473,10 @@ test.describe('Voice command screenshots', () => {
 
 type Session = Awaited<ReturnType<typeof startSession>>;
 
-/** A seeded app in the screenshot theme, with the stand-in microphone, and how to drive it. */
 async function startSession(page: Page, testInfo: TestInfo) {
   const screenshotDir = appStoreScreenshotDir(SCREENSHOT_THEME, testInfo.project.name, 'voice');
   const file = (name: string) => path.join(screenshotDir, `${name}.png`);
 
-  // A page that throws can show up as a blank capture; say why, once per message.
   const pageErrors = new Set<string>();
   page.on('pageerror', (error) => {
     if (!pageErrors.has(error.message)) {
@@ -400,8 +484,6 @@ async function startSession(page: Page, testInfo: TestInfo) {
       console.warn(`[page error] ${error.message}`);
     }
   });
-  // The app reports its own failures; the ones staged here must not reach Sentry. The demo data
-  // carries a made-up Gemini key: no other provider may be reached either.
   await page.route(/sentry\.io|generativelanguage\.googleapis\.com|api\.anthropic\.com/, (route) =>
     route.abort()
   );
@@ -416,11 +498,14 @@ async function startSession(page: Page, testInfo: TestInfo) {
       .first()
       .waitFor({ timeout: 30000 });
   };
-  /** Puts the finger down on the microphone and leaves it there. */
-  const press = async () => {
-    const box = await microphone(page).locator('visible=true').last().boundingBox();
+  const pressButton = async (button: ReturnType<typeof microphone>) => {
+    if ((await button.locator('visible=true').count()) === 0) {
+      throw new Error('The center button is not on screen');
+    }
+
+    const box = await button.locator('visible=true').last().boundingBox();
     if (!box) {
-      throw new Error('The microphone button is not on screen');
+      throw new Error('The center button is not on screen');
     }
 
     const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
@@ -429,7 +514,8 @@ async function startSession(page: Page, testInfo: TestInfo) {
 
     return point;
   };
-  /** A hold that has started listening. */
+  const press = () => pressButton(microphone(page));
+  const pressCamera = () => pressButton(cameraButton(page));
   const startHold = async () => {
     const point = await press();
     await visibleText(voice.listening);
@@ -442,9 +528,9 @@ async function startSession(page: Page, testInfo: TestInfo) {
     page,
     visibleText,
     press,
+    pressCamera,
     startHold,
     shot: (name: string, waitTime = 1200) => capture(page, file(name), waitTime),
-    // For states that move or expire (a hold, a snackbar): no waiting for the network.
     instantShot: async (name: string, waitTime = 300) => {
       await page.waitForTimeout(waitTime);
       await page.screenshot({ path: file(name) });
@@ -454,7 +540,6 @@ async function startSession(page: Page, testInfo: TestInfo) {
       await navigateTo(page, APP_URL);
       await microphone(page).first().waitFor({ timeout: 30000 });
     },
-    /** One whole command: hold, say the sentence, let go. */
     speak: async (sentence: string) => {
       await startHold();
       await page.evaluate((text) => window.__fakeSpeech.say(text, true), sentence);
@@ -472,7 +557,6 @@ async function turnOffDemoAi({ page, tap }: Session) {
   await page.waitForTimeout(3000);
 }
 
-/** Settings → Appearance and home, scrolled to the center button. */
 async function openCenterButtonSetting({ page, tap }: Session) {
   await navigateTo(page, `${APP_URL}/settings`);
   await tap(settings.visualSettings.title);
@@ -482,7 +566,6 @@ async function openCenterButtonSetting({ page, tap }: Session) {
     .evaluate((node) => node.scrollIntoView({ block: 'center' }));
 }
 
-/** Picks the microphone, opening the choice first when it is not already open. */
 async function chooseMicrophone({ page, tap }: Session) {
   const voiceOption = page.getByText(settings.visualSettings.centerButton.options.voice.label, {
     exact: true,
@@ -496,7 +579,10 @@ async function chooseMicrophone({ page, tap }: Session) {
   await page.waitForTimeout(2000);
 }
 
-/** The centre button, under either of its names: holding it, or sending a locked recording. */
+function cameraButton(page: Page) {
+  return page.getByRole('button', { name: commonCopy.common.a11y.openCamera, exact: true });
+}
+
 function microphone(page: Page) {
   return page.getByRole('button', {
     name: new RegExp(`^(${commonCopy.common.a11y.holdToSpeak}|${voice.overlay.send})$`),

@@ -17,7 +17,6 @@ function leaves(node: Json, prefix = ''): [string, string][] {
   );
 }
 
-/** The whole key `muscleLoad.<path>` resolved in a locale file, or undefined. */
 function lookup(locale: string, key: string): string | undefined {
   const [, ...path] = key.split('.');
   let node: Json | string = load(locale);

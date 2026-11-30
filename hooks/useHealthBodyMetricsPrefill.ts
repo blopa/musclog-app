@@ -9,13 +9,6 @@ export interface HealthPrefillResult {
   bodyFat: number | null;
 }
 
-/**
- * Fetches the latest body metrics from the local DB (post-sync) or directly
- * from Health Connect / HealthKit, then converts to display units.
- *
- * Call this AFTER resolving the user's unit preference from AsyncStorage so
- * the conversion uses the correct unit system from the start.
- */
 export async function getHealthBodyMetricsPrefill(
   units: 'metric' | 'imperial'
 ): Promise<HealthPrefillResult> {

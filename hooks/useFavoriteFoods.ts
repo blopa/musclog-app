@@ -4,15 +4,13 @@ import Food from '@/database/models/Food';
 import { NutritionService } from '@/database/services/NutritionService';
 import { handleError } from '@/utils/handleError';
 
-// Hook parameters
 export interface UseFavoriteFoodsParams {
-  initialLimit?: number; // Default: 10
-  batchSize?: number; // Default: 10
-  enableReactivity?: boolean; // Default: true
-  visible?: boolean; // For modal visibility control, default: true
+  initialLimit?: number;
+  batchSize?: number;
+  enableReactivity?: boolean;
+  visible?: boolean;
 }
 
-// Return type
 export type UseFavoriteFoodsResult = {
   foods: Food[];
   isLoading: boolean;
@@ -24,16 +22,12 @@ export type UseFavoriteFoodsResult = {
   error: Error | null;
 };
 
-/**
- * Hook for managing favorite foods with pagination and reactive updates
- */
 export function useFavoriteFoods({
   initialLimit = 10,
   batchSize = 10,
   enableReactivity = true,
   visible = true,
 }: UseFavoriteFoodsParams = {}): UseFavoriteFoodsResult {
-  // State
   const [foods, setFoods] = useState<Food[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
@@ -42,7 +36,6 @@ export function useFavoriteFoods({
   const [totalCount, setTotalCount] = useState(0);
   const [error, setError] = useState<Error | null>(null);
 
-  // Always load total count (even when not visible for tab labels)
   useEffect(() => {
     const loadTotalCount = async () => {
       try {
@@ -60,7 +53,6 @@ export function useFavoriteFoods({
     loadTotalCount();
   }, []);
 
-  // Load initial batch of favorite foods
   const loadInitialFoods = useCallback(async () => {
     if (!visible) {
       setIsLoading(false);
@@ -72,11 +64,9 @@ export function useFavoriteFoods({
     setError(null);
 
     try {
-      // Get total count first (in case it wasn't loaded yet)
       const count = await NutritionService.getFavoriteFoodsCount();
       setTotalCount(count);
 
-      // Load initial batch
       const foodsList = await NutritionService.getFavoriteFoods(initialLimit, 0);
       setFoods(foodsList);
       setHasMore(foodsList.length === initialLimit && foodsList.length < count);
@@ -93,7 +83,6 @@ export function useFavoriteFoods({
     }
   }, [visible, initialLimit]);
 
-  // Load more foods (pagination)
   const loadMore = useCallback(async () => {
     if (isLoadingMore || !hasMore || !visible) {
       return;
@@ -111,13 +100,11 @@ export function useFavoriteFoods({
         return;
       }
 
-      // Append to existing foods
       setFoods((prev) => [...prev, ...moreFoods]);
 
       const newOffset = currentOffset + moreFoods.length;
       setCurrentOffset(newOffset);
 
-      // Check if there are more foods
       if (moreFoods.length < batchSize) {
         setHasMore(false);
       } else {
@@ -133,12 +120,10 @@ export function useFavoriteFoods({
     }
   }, [isLoadingMore, hasMore, visible, currentOffset, batchSize, totalCount]);
 
-  // Refresh data
   const refresh = useCallback(async () => {
     await loadInitialFoods();
   }, [loadInitialFoods]);
 
-  // Load initial data when hook mounts or dependencies change
   useEffect(() => {
     const run = () => {
       void loadInitialFoods();
@@ -147,7 +132,6 @@ export function useFavoriteFoods({
     run();
   }, [loadInitialFoods]);
 
-  // Memoized result
   const result = useMemo(
     () => ({
       foods,

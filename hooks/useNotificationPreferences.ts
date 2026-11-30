@@ -21,11 +21,6 @@ function pauseChoiceFor(pausedUntil: number | null): PauseChoice {
   return remaining > 4 * DAY_MS ? '7' : '3';
 }
 
-/**
- * Reads the notification preferences blob and applies edits optimistically. Each edit is merged into
- * the stored value by the service (never a render snapshot), so two quick taps cannot clobber each
- * other. Re-planning the offline schedule is the caller's call (the settings modal does it on close).
- */
 export function useNotificationPreferences(visible: boolean) {
   const [prefs, setPrefs] = useState<NotificationPreferences>(DEFAULT_NOTIFICATION_PREFERENCES);
   const [weeklyReview, setWeeklyReview] = useState(false);
@@ -72,7 +67,6 @@ export function useNotificationPreferences(visible: boolean) {
     await SettingsService.set(SETTINGS.notificationsWeeklyReview, value);
   }, []);
 
-  /** Asks for permission the first time any nudge is switched on, as the other toggles already do. */
   const ensurePermission = useCallback(async () => {
     await NotificationService.requestPermissions();
   }, []);

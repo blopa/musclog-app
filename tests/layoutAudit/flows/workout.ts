@@ -6,19 +6,8 @@ import {
   type FlowRunner,
 } from '@/tests/layoutAudit/flowKit';
 
-/** The demo template whose first two exercises share a superset group (`seedDevData`). */
 export const SUPERSET_TEMPLATE = 'Grouped Test Workout';
 
-/**
- * A live workout, end to end: start the demo's superset template from the library, look at both
- * views, add warm-ups, finish one, skip a set, complete working sets, let the rest timer run down
- * (−15 s until "Get ready", then out), open the session's sheets, finish and look at the summary.
- *
- * The rest timer, rest over and exercise transition SCREENS (`app/app/workout/rest-*.tsx`,
- * `exercise-transition.tsx`) are no longer navigated to by the session, which shows its rest in
- * `RestTimerBar`; they still ship and open from a link. They are measured by URL with the live
- * session's real ids (read from the app's database), which is the only way to reach them.
- */
 export const workoutFlow: FlowRunner = async (ctx) => {
   const { page } = ctx;
   const tf = (key: string) => ctx.copy('workoutSession', ['trainingFlow', key]);
@@ -45,8 +34,6 @@ export const workoutFlow: FlowRunner = async (ctx) => {
   await ctx.settle(800);
   await ctx.screen('workout-session (inline)');
 
-  // Set states: warm-ups added to the first exercise, one done, one skipped, then the superset's
-  // two working sets completed, which starts a working rest.
   await clickTopmost(
     page.getByRole('button', {
       name: ctx.copy('workoutSession', ['trainingFlow', 'actions', 'warmup']),
@@ -66,7 +53,6 @@ export const workoutFlow: FlowRunner = async (ctx) => {
   const skip = page.getByTestId(completeIds[1].replace(/-complete$/, '-skip'));
   await clickTopmost((await skip.count()) > 0 ? skip : page.locator('[data-testid$="-skip"]'));
   await ctx.settle(800);
-  // The first working set comes after the four warm-ups; its superset partner right after it.
   await clickTopmost(page.getByTestId(completeIds[completeIds.length - 4]));
   await page.waitForTimeout(800);
   await clickTopmost(page.getByTestId(completeIds[completeIds.length - 3]));
@@ -77,8 +63,6 @@ export const workoutFlow: FlowRunner = async (ctx) => {
   await sessionSheets(ctx, tf);
 
   if (workoutLogId) {
-    // The rest timer screen resumes the session's stored rest and leaves at once when it has run
-    // out, so a fresh rest is started first: the next exercise's working set.
     await clickTopmost(page.getByTestId(completeIds[completeIds.length - 2]));
     await ctx.settle(800);
     await legacyRestScreens(ctx, workoutLogId);
@@ -107,12 +91,10 @@ export const workoutFlow: FlowRunner = async (ctx) => {
   await ctx.overlay('workout-summary (session feedback)');
 };
 
-/** The rest bar while resting (expanded), in its last seconds, and after it ran out. */
 async function restTimerSteps(ctx: FlowContext, tf: (key: string) => string): Promise<void> {
   const { page } = ctx;
   const bar = page.getByTestId('session-rest-timer');
   const label = async () => (await bar.innerText()).replace(/\s+/g, ' ');
-  // "Skip rest" is offered only while a rest is counting down.
   if (!(await label()).includes(tf('skipRest'))) {
     throw new Error(`no rest was running after the sets were completed (bar: ${await label()})`);
   }
@@ -121,11 +103,7 @@ async function restTimerSteps(ctx: FlowContext, tf: (key: string) => string): Pr
   await page.waitForTimeout(600);
   await ctx.screen('workout-session (rest panel)');
 
-  // The countdown keeps moving, so these two are measured as soon as they show, not after the
-  // usual wait for the text to settle.
   const getReady = tf('getReady');
-  // −15 s at a time until about 20 s are left, then wait: one press too many jumps straight past
-  // the "Get ready" window to the end of the rest.
   const remaining = async () => {
     const match = /(\d+):(\d{2})/.exec(await label());
     return match ? Number(match[1]) * 60 + Number(match[2]) : 0;
@@ -162,7 +140,6 @@ async function restTimerSteps(ctx: FlowContext, tf: (key: string) => string): Pr
   await ctx.screen('workout-session (rest over)');
 }
 
-/** The sheets a set and an exercise open: effort and details, "Why?", notes, workout options. */
 async function sessionSheets(ctx: FlowContext, tf: (key: string) => string): Promise<void> {
   const { page } = ctx;
   const sheets: [step: string, open: () => Promise<void>][] = [
@@ -183,7 +160,6 @@ async function sessionSheets(ctx: FlowContext, tf: (key: string) => string): Pro
     ],
     [
       'workout-session (workout options)',
-      // The top bar's More comes before every exercise card's.
       async () => {
         await page.evaluate(() => window.scrollTo(0, 0));
         await page
@@ -205,11 +181,6 @@ async function sessionSheets(ctx: FlowContext, tf: (key: string) => string): Pro
   }
 }
 
-/**
- * The three legacy screens, opened with the live session's own ids: the latest performed set for
- * the rest timer, the next planned one for rest over, and two exercises outside the superset for
- * the transition.
- */
 async function legacyRestScreens(ctx: FlowContext, workoutLogId: string): Promise<void> {
   const { page } = ctx;
   const exercises = (await ctx.rows('workout_log_exercises'))

@@ -43,7 +43,6 @@ export interface CycleDeliveryStatus {
 export class CycleNotificationService {
   private static cycleReminderQueue: Promise<void> = Promise.resolve();
 
-  /** Serialised: every cycle write and app foreground reschedules, and two passes must not interleave. */
   static scheduleMenstrualCycleNotifications(): Promise<void> {
     const next = CycleNotificationService.cycleReminderQueue
       .catch(() => undefined)
@@ -52,10 +51,6 @@ export class CycleNotificationService {
     return next;
   }
 
-  /**
-   * Everything the cycle reminder settings need to say whether a reminder can actually reach the
-   * person: the OS permission, the app-wide switch and the cycle switch. Read, never requested.
-   */
   static async getCycleDeliveryStatus(): Promise<CycleDeliveryStatus> {
     const [appEnabled, cycleEnabled] = await Promise.all([
       SettingsService.getNotifications(),
@@ -72,10 +67,6 @@ export class CycleNotificationService {
     return { permission: status, appEnabled, cycleEnabled };
   }
 
-  /**
-   * Asked in context: only when the person turns cycle reminders on, after seeing what they will
-   * look like, never at launch. Switches both settings on and reschedules on success.
-   */
   static async enableCycleReminders(): Promise<boolean> {
     if (Platform.OS === 'web') {
       return false;
@@ -93,11 +84,6 @@ export class CycleNotificationService {
     return true;
   }
 
-  /**
-   * The "Later" and "Snooze" buttons: the same notification again after `minutes`. It is a one-shot
-   * of its own type, so the reschedule that replaces ordinary reminders does not erase it — that
-   * pass re-checks it instead (`pruneSnoozedReminders`).
-   */
   static async snooze(content: Notifications.NotificationContent, minutes: number): Promise<void> {
     if (Platform.OS === 'web') {
       return;
@@ -127,12 +113,6 @@ export class CycleNotificationService {
     return CycleNotificationService.snooze(content, PILL_LATER_MINUTES);
   }
 
-  /**
-   * Records the pill reminder's answer on today's diary page, merging into whatever is already
-   * there inside the writer so a note or symptom logged earlier survives. Runs from a notification
-   * button, possibly in a cold-started process, so it waits for the database first. Answering also
-   * retires a pending "Later" copy: it has been answered.
-   */
   static async recordPillAnswer(answer: PillAnswer): Promise<void> {
     await waitForDbReady();
     await CycleDayLogService.patch(localDayStartMs(new Date()), (existing) => ({
@@ -152,7 +132,6 @@ export class CycleNotificationService {
     );
   }
 
-  /** Cancels the snoozed copies the plan would no longer produce (a pause, a context change). */
   private static async pruneSnoozedReminders(
     state: Parameters<typeof isSnoozeStillValid>[1] | null,
     scheduled: Notifications.NotificationRequest[]
@@ -172,7 +151,6 @@ export class CycleNotificationService {
     }, scheduled);
   }
 
-  /** Sends, in a few seconds, exactly what a daily check-in would look like in the chosen style. */
   static async sendCycleTestNotification(style: CycleNotificationStyle): Promise<boolean> {
     if (Platform.OS === 'web') {
       return false;
@@ -210,10 +188,6 @@ export class CycleNotificationService {
       SettingsService.getNotifications(),
     ]);
 
-    // Clear existing: a context change (pregnancy, a loss, a hormonal method) or a pause takes
-    // effect by not planning the incompatible reminders again.
-    // One read of the scheduled list serves both cancellations: the reminders being replaced and
-    // the snoozed copies that must be re-checked rather than replaced.
     const scheduled = (await Notifications.getAllScheduledNotificationsAsync()) ?? [];
     await cancelScheduledByType(CYCLE_NOTIFICATION_TYPE, scheduled);
 

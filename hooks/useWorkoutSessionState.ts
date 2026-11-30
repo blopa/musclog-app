@@ -47,11 +47,6 @@ export type PreviousSetInfo = {
   exerciseId: string;
 };
 
-/**
- * Centralized hook for workout session state: observes log, exercises, sets
- * via a single reactive pipeline, derives enriched sets and current/next/previous
- * in superset-effective order. No refetch, no debounce.
- */
 export function useWorkoutSessionState(workoutLogId: string | undefined) {
   const [workoutLog, setWorkoutLog] = useState<WorkoutLog | null>(null);
   const [logExercises, setLogExercises] = useState<WorkoutLogExercise[]>([]);
@@ -153,8 +148,6 @@ export function useWorkoutSessionState(workoutLogId: string | undefined) {
             progressionJson: le.progressionJson,
           }));
 
-          // Between-sets re-targeting is decided and persisted by `WorkoutSessionService.saveSet`
-          // (see `selectRetargets`); the sets are read exactly as stored, never recomputed here.
           const enrichedSets = WorkoutService.buildEnrichedSetsFromRecords(leMap, rawSets);
           const currentActive = getFirstUnloggedInEffectiveOrder(enrichedSets);
 

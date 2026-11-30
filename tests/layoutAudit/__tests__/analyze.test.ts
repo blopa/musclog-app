@@ -67,7 +67,6 @@ describe('overlap', () => {
     const stacked = analyzeSnapshot(
       snapshot([node({ rects: [box(0, 0, 50, 20)] }), node({ rects: [box(0, 20, 50, 20)] })])
     );
-    // One pixel of overlap is rounding, not a collision.
     const subPixel = analyzeSnapshot(
       snapshot([node({ rects: [box(0, 0, 50, 20)] }), node({ rects: [box(49, 0, 50, 20)] })])
     );
@@ -109,8 +108,6 @@ describe('overlap', () => {
       severity: 'info',
     });
 
-    // A button nearly as big as the field is a second control on top of it, not an adornment, so
-    // it keeps the ordinary reading of two controls on each other (a warning once contained).
     const cover = node({ kind: 'interactive', label: 'Cover', rects: [box(40, 0, 260, 44)] });
     expect(analyzeSnapshot(snapshot([field, cover]))[0]).toMatchObject({ severity: 'warn' });
   });
@@ -120,7 +117,6 @@ describe('overlap', () => {
     const axisLabel = node({ label: '172 lbs', rects: [box(-10, 40, 40, 14)] });
     expect(kinds(analyzeSnapshot(snapshot([layer, axisLabel])))).not.toContain('overlap');
 
-    // A named control, or one that holds content, is still a control that can be collided with.
     const named = node({ kind: 'interactive', label: 'Chart', rects: [box(0, 0, 300, 120)] });
     expect(kinds(analyzeSnapshot(snapshot([named, axisLabel])))).toContain('overlap');
     const holder = node({ kind: 'interactive', label: '', rects: [box(0, 0, 300, 120)] });

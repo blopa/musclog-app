@@ -9,7 +9,6 @@ import {
   type MuscleLoadSet,
 } from '@/utils/muscleLoad';
 
-/** The same role rule `AppExerciseCatalogueService` writes: secondary only when named as secondary. */
 interface CatalogueEntry {
   __freeExerciseDbId: string;
   targetMuscles: string[];
@@ -51,7 +50,6 @@ function setFor(
 const NOW = Date.UTC(2026, 10, 5, 12);
 const DAY = 24 * 60 * 60 * 1000;
 
-/** A push / pull / legs week, each session a few days apart. */
 function pushPullLegsWeek(): MuscleLoadSet[] {
   return [
     setFor('Barbell_Bench_Press_-_Medium_Grip', NOW - 1 * DAY, 'push'),
@@ -114,8 +112,6 @@ describe('muscle load through the real bundled catalogue', () => {
   it('reads a push, pull and legs week into both comparisons', () => {
     const load = computeMuscleLoad(pushPullLegsWeek(), NOW);
 
-    // Push counts chest, triceps and shoulders. The row's secondary shoulder work (0.5 a set)
-    // lands on the push side, because shoulders are a push muscle in the comparison.
     expect(pushPullComparison(load)).toEqual({ first: 5, second: 3 });
     expect(quadHamstringComparison(load)).toEqual({ first: 1, second: 0.5 });
   });

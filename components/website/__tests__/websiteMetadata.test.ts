@@ -113,7 +113,6 @@ describe('SDK 58 website metadata', () => {
     });
     const root = join(__dirname, '../../..');
     for (const route of Object.values(routes)) {
-      // A listing that has child routes is served from its folder's index file.
       const file =
         route.path === '/'
           ? 'index'
@@ -123,8 +122,6 @@ describe('SDK 58 website metadata', () => {
       if (file === 'test') {
         continue;
       }
-      // `/open` is the one page that stays outside the language folder (its exact address is claimed
-      // by the app's link settings).
       const scope = 'locales' in route ? route.locales : 'all';
       const folder = scope === 'none' ? '' : scope === 'en' ? 'en/' : '[locale]/';
       expect(readFileSync(join(root, `app/(website)/${folder}${file}.web.tsx`), 'utf8')).toMatch(

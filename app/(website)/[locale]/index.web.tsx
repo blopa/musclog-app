@@ -30,11 +30,6 @@ const STATIC_IMAGE = (filename: string) => withExpoBaseUrl(`/images/${filename}`
 const PHONE_SCREENSHOT = (filename: string) => STATIC_IMAGE(`phone/${filename}`);
 const THEME_SCREENSHOT = (themeId: ThemeShowcaseId) => STATIC_IMAGE(`themes/${themeId}.webp`);
 
-/**
- * The gallery shows every palette side by side, so, unlike the rest of the page,
- * its accents are read from the registry rather than from the active theme. The
- * labels come from the same `settings.theme.options` strings the in-app picker uses.
- */
 const THEME_SHOWCASE = THEME_IDS.map((id) => ({
   accent: THEME_DEFINITIONS[id].palette.brandPrimary,
   id,
@@ -78,7 +73,6 @@ export function CTA() {
   );
 }
 
-/** Every capability as one scannable list; the section is the container, not each row. */
 export function FeatureGrid() {
   const { t } = useTranslation(undefined, { keyPrefix: 'website.featureGrid' });
 
@@ -120,11 +114,6 @@ export function FeatureGrid() {
   );
 }
 
-/**
- * A short introduction to the mascot, the only place the homepage shows him. His picture sits
- * beside the text and is the section's one illustration; with "Show Loggy" off the text simply
- * stands alone, which is why he is a direct child of the flex row (no wrapper left to hold a gap).
- */
 export function MeetLoggy() {
   const { t } = useTranslation(undefined, { keyPrefix: 'website.loggy' });
 
@@ -549,10 +538,6 @@ export function Themes() {
   );
 }
 
-/**
- * One phone in a bezel. The bezel is the page ground, so the screenshot reads as a device standing
- * on the brand stage rather than a picture pasted onto it.
- */
 function HeroPhone({
   src,
   alt,
@@ -564,7 +549,6 @@ function HeroPhone({
   alt: string;
   className: string;
   eager?: boolean;
-  /** Drawn in greys, for a capture whose palette is not the visitor's. */
   muted?: boolean;
 }) {
   return (
@@ -590,14 +574,6 @@ function HeroPhone({
   );
 }
 
-/**
- * The hero is the claim on the left and the product on the right. The product stands on a flat
- * block of the visitor's own brand colour (no gradient, no pattern): three real screens, the
- * front one in the active theme, cropped by the stage's bottom edge, which sits on the next
- * section's hairline. The two side screens are the carousel's captures, taken in the default
- * dark palette only, so in any other theme they are drawn in greys rather than in a green that
- * contradicts the stage.
- */
 export function Hero() {
   const themeId = useThemeId();
   const { t } = useTranslation(undefined, { keyPrefix: 'website.hero' });

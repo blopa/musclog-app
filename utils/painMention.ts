@@ -1,21 +1,6 @@
-/**
- * Does a chat message mention pain or an injury? The on-device coach's safeguard (`utils/coachAI.ts`)
- * asks this of the person's latest message, in any of the app's ten languages.
- *
- * Pure and deliberately simple: a list of words and short phrases per language, matched on whole
- * words of the lowercased message. It errs on the side of answering "yes" (a false yes only adds a
- * safety line or gives the careful fixed reply), but it does not fold accents: Polish "ból" folded
- * to "bol" is Turkish for "plenty" ("bol protein"), so unaccented spellings people really type are
- * listed on their own instead. Ordinary muscle soreness ("sore", "Muskelkater") is not on the list.
- * No Unicode property escapes (Hermes), so words are split on a fixed set of separators.
- */
-
 type PainTerms = {
-  /** Whole words. */
   words: readonly string[];
-  /** Word beginnings, for languages where the word changes its ending a lot. */
   prefixes?: readonly string[];
-  /** Two or more words in a row, written with single spaces and no punctuation. */
   phrases?: readonly string[];
 };
 
@@ -114,7 +99,6 @@ export const PAIN_TERMS: Readonly<Record<string, PainTerms>> = {
       'zerrung',
       'verstaucht',
       'verstauchung',
-      // "tut weh", also split up: "Mein Knie tut beim Kniebeugen weh".
       'weh',
       'wehtun',
       'wehgetan',
@@ -198,7 +182,6 @@ export const PAIN_TERMS: Readonly<Record<string, PainTerms>> = {
   },
 };
 
-/** Everything that is not part of a word, in the scripts the app's languages use. */
 const SEPARATORS = /[\s.,;:!?¿¡'"’‘“”„«»()[\]{}<>/\\|*_~`+=#@%^&$€£-]+/;
 
 const WORDS = new Set<string>();
@@ -214,7 +197,6 @@ function wordsOf(text: string): string[] {
   return text.toLowerCase().split(SEPARATORS).filter(Boolean);
 }
 
-/** True when the message names pain or an injury in one of the app's languages. */
 export function mentionsPainOrInjury(text: string | null | undefined): boolean {
   if (!text) {
     return false;

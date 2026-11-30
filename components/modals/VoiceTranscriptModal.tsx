@@ -7,12 +7,10 @@ import type { HoldToTranscribeOutcome } from '@/hooks/useHoldToTranscribe';
 import type { VoiceFailure } from '@/utils/voiceInput';
 
 type VoiceTranscriptModalProps = {
-  /** What the last hold produced; the modal is open exactly while this is set. */
   outcome: HoldToTranscribeOutcome | null;
+  viaCamera?: boolean;
   onClose: () => void;
-  /** Android only: asks the system to download the speech model. */
   onDownloadLanguage: () => void;
-  /** Web only: accepts that the browser does the speech recognition. */
   onAllowBrowser: () => void;
 };
 
@@ -21,7 +19,6 @@ const FAILURE_COPY: Record<VoiceFailure, { titleKey: string; messageKey: string 
     titleKey: 'voiceInput.failure.permission.title',
     messageKey: 'voiceInput.failure.permission.message',
   },
-  // The message depends on the platform: see `failureMessageKey`.
   languageMissing: {
     titleKey: 'voiceInput.failure.languageMissing.title',
     messageKey: 'voiceInput.failure.languageMissing.messageIos',
@@ -44,7 +41,6 @@ const FAILURE_COPY: Record<VoiceFailure, { titleKey: string; messageKey: string 
   },
 };
 
-/** The failures whose phone wording (settings, downloads, offline) is wrong in a browser. */
 const WEB_FAILURE_COPY: Partial<Record<VoiceFailure, { titleKey: string; messageKey: string }>> = {
   permission: {
     titleKey: 'voiceInput.failure.permission.title',
@@ -62,7 +58,16 @@ const WEB_FAILURE_COPY: Partial<Record<VoiceFailure, { titleKey: string; message
 
 const LANGUAGE_MISSING_ANDROID_MESSAGE_KEY = 'voiceInput.failure.languageMissing.messageAndroid';
 
-function failureCopy(failure: VoiceFailure): { titleKey: string; messageKey: string } {
+const NOTHING_HEARD_CAMERA_MESSAGE_KEY = 'voiceInput.failure.nothingHeard.messageCamera';
+
+function failureCopy(
+  failure: VoiceFailure,
+  viaCamera: boolean
+): { titleKey: string; messageKey: string } {
+  if (failure === 'nothingHeard' && viaCamera) {
+    return { ...FAILURE_COPY[failure], messageKey: NOTHING_HEARD_CAMERA_MESSAGE_KEY };
+  }
+
   if (Platform.OS === 'web') {
     return WEB_FAILURE_COPY[failure] ?? FAILURE_COPY[failure];
   }
@@ -74,12 +79,9 @@ function failureCopy(failure: VoiceFailure): { titleKey: string; messageKey: str
   return FAILURE_COPY[failure];
 }
 
-/**
- * The result of a voice hold: the transcript with an OK, or why there is none (with the one action
- * that can fix it). Rendered by `VoiceNavButton`, inside its own tree.
- */
 export function VoiceTranscriptModal({
   outcome,
+  viaCamera = false,
   onClose,
   onDownloadLanguage,
   onAllowBrowser,
@@ -91,7 +93,7 @@ export function VoiceTranscriptModal({
   if (outcome?.kind === 'text') {
     title = t('voiceInput.resultTitle');
   } else if (failure) {
-    title = t(failureCopy(failure).titleKey);
+    title = t(failureCopy(failure, viaCamera).titleKey);
   }
 
   const footer = (
@@ -170,7 +172,9 @@ export function VoiceTranscriptModal({
         </Text>
       ) : null}
       {failure ? (
-        <Text className="text-base text-text-primary">{t(failureCopy(failure).messageKey)}</Text>
+        <Text className="text-base text-text-primary">
+          {t(failureCopy(failure, viaCamera).messageKey)}
+        </Text>
       ) : null}
     </CenteredModal>
   );

@@ -1,8 +1,3 @@
-/**
- * Pure mapping between the runtime's tool types and the OpenAI-shaped wire format that llama.cpp
- * (through llama.rn) and a desktop llama-server both speak. Shared by the native and web runtimes.
- * Type-only imports: no react-native, no llama.rn.
- */
 import type { LocalChatMessage, LocalToolCall, LocalToolDefinition } from './llamaRuntime';
 
 /**
@@ -118,7 +113,6 @@ export function readToolCalls(raw: unknown): LocalToolCall[] {
   return calls;
 }
 
-/** Attaches a photo (`file://` path or `data:` URL) to the last user message in engine wire format. */
 export function withPhoto(messages: ReturnType<typeof toEngineMessages>, image: string) {
   const lastUser = [...messages].reverse().findIndex((m) => m.role === 'user');
   const index = lastUser === -1 ? -1 : messages.length - 1 - lastUser;

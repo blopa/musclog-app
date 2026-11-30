@@ -22,11 +22,6 @@ export interface GymInput {
   plates: readonly GymPlate[];
   weightIncrementKg: number;
   equipment: readonly EquipmentType[];
-  /**
-   * A unit the user explicitly pinned for this gym, or `null` to follow the account setting. Never
-   * derive it from the account: a copy of the account's unit made at save time is indistinguishable
-   * from a real choice, and would silently keep the old unit after the account is switched.
-   */
   weightUnit: WeightUnitOverride | null;
 }
 
@@ -36,13 +31,7 @@ function normalizedName(name: string): string {
   return name.trim().slice(0, 60) || DEFAULT_GYM_NAME;
 }
 
-/**
- * Gym profiles. The "which one am I training in" choice is a setting, not a column, so it stays a
- * primitive in `SettingsState`; every method here that changes both writes the gym first and the
- * setting after, never nesting the two write blocks.
- */
 export class GymService {
-  /** The live gyms, oldest first. Observe this with `observeWithColumns` — it is sorted. */
   static gymsQuery(): Query<Gym> {
     return database
       .get<Gym>('gyms')
@@ -62,7 +51,6 @@ export class GymService {
     }
   }
 
-  /** The gym being trained in, or null when none is selected (or the selected one was deleted). */
   static async getActiveGym(): Promise<GymSnapshot | null> {
     const id = await SettingsService.get(SETTINGS.activeGymId);
     return id ? await GymService.getGymById(id) : null;
@@ -102,10 +90,8 @@ export class GymService {
     });
   }
 
-  /** Soft-deletes the gym, and stops using it if it was the active one. */
   static async deleteGym(id: string): Promise<void> {
     const gym = await database.get<Gym>('gyms').find(id);
-    // markAsDeleted is a @writer and opens its own write; it must not be called inside one.
     await gym.markAsDeleted();
 
     if ((await SettingsService.get(SETTINGS.activeGymId)) === id) {
@@ -117,7 +103,6 @@ export class GymService {
     await SettingsService.set(SETTINGS.activeGymId, id);
   }
 
-  /** Remove one equipment type from a gym — the "equipment unavailable" follow-up of a swap. */
   static async removeEquipment(gymId: string, equipment: EquipmentType): Promise<void> {
     await database.write(async () => {
       const gym = await database.get<Gym>('gyms').find(gymId);

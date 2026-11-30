@@ -15,19 +15,18 @@ type MacroInputProps = {
   topRightElement: ReactNode;
   variant?: MacroInputVariant;
   size?: MacroInputSize;
-  /** When true, uses a decimal-friendly keyboard (e.g. custom food macros). */
   allowDecimals?: boolean;
 };
 
 const getVariantsData = (theme: Theme) => {
   const sizeConfig = {
     full: {
-      padding: theme.spacing.padding['5'], // 20px
-      fontSize: theme.typography.fontSize['5xl'], // 48px
+      padding: theme.spacing.padding['5'],
+      fontSize: theme.typography.fontSize['5xl'],
     },
     half: {
-      padding: theme.spacing.padding.base, // 16px
-      fontSize: theme.typography.fontSize['4xl'], // 36px
+      padding: theme.spacing.padding.base,
+      fontSize: theme.typography.fontSize['4xl'],
     },
   };
 

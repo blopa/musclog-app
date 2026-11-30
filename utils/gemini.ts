@@ -50,8 +50,6 @@ const getGenerativeAI = async ({
     return new GoogleGenAI({ apiKey, httpOptions });
   }
 
-  // No key: fail loudly. The old stand-in returned an empty result, which every caller read as
-  // "the model said nothing" and showed as a generic failure instead of "add an API key".
   const fail = async (): Promise<never> => {
     captureMessage('No API key provided for generative AI');
     throw new AiInvalidKeyError('gemini', 'No API key provided for generative AI');
@@ -102,7 +100,6 @@ export const configureBasicGenAI = async (
         config: buildConfig(params.abortSignal),
       });
     },
-    /** Same request as `generateContent`, answered as chunks while the model is still writing. */
     generateContentStream: async (params: { contents: Content[]; abortSignal?: AbortSignal }) => {
       return genAI.models.generateContentStream({
         model: modelName,
@@ -121,15 +118,10 @@ export const createConversationContent = (messages: ChatCompletionMessageParam[]
       role: msg.role === 'assistant' ? 'model' : msg.role,
     }));
 
-// --- Response text ---
-
 export interface GeminiTextResult {
-  /** The answer, with thought summaries left out. Empty when there is none. */
   text: string;
   finishReason?: string;
-  /** Why the prompt was refused, when it was (`promptFeedback.blockReason`). */
   blockReason?: string;
-  /** The model produced only thoughts: an empty answer that is not "the model said nothing". */
   thoughtOnly: boolean;
 }
 
@@ -160,8 +152,6 @@ export function extractGeminiText(response: any): GeminiTextResult {
     thoughtOnly: parts.length > 0 && answerParts.length === 0,
   };
 }
-
-// --- Generation config ---
 
 export type GeminiModelFamily =
   | 'gemini-4'
@@ -237,15 +227,6 @@ export function geminiModelFamily(model: string | undefined): GeminiModelFamily 
   return 'other';
 }
 
-/**
- * The generation config for a JSON call, for the given per-job effort (`utils/aiEffort.ts`).
- * `minimal` asks the model to think as little as its family allows (the family's lowest level or
- * budget, `GEMINI_MODEL_CAPABILITIES.structured`); `low` and `medium` map to the matching
- * `thinkingLevel` on level families; `high` leaves thinking to the model's own default and `max` asks for `thinkingLevel` HIGH explicitly. On budget
- * families (2.5) `minimal` and `low` use the lowest budget and `medium`/`high` leave it to the
- * model. Exactly one of `thinkingLevel` / `thinkingBudget` is ever set, and an unknown model gets
- * neither rather than a field it might reject.
- */
 export function buildGeminiGenerationConfig(
   model: string | undefined,
   options: { responseSchema?: unknown; effort: AiEffort; json?: boolean }
@@ -277,7 +258,6 @@ export function buildGeminiGenerationConfig(
   return config;
 }
 
-/** The thinking level for an effort, or `undefined` to leave the model's own default. */
 function levelForEffort(effort: AiEffort, lowest: ThinkingLevel): ThinkingLevel | undefined {
   switch (effort) {
     case 'minimal':

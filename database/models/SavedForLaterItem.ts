@@ -77,9 +77,7 @@ export default class SavedForLaterItem extends Model {
         if (portion) {
           return this.amount * (portion.gramWeight ?? 0);
         }
-      } catch {
-        // Fallback
-      }
+      } catch {}
     }
 
     return this.amount;

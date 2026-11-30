@@ -6,12 +6,6 @@ import { SHARE_KINDS } from '@/utils/share/shareKinds';
 
 import { shareSavedSentence } from '../shareSavedSentence';
 
-/**
- * The receive screen's success panel and its snackbar both read this. They used to be two
- * hand-maintained tables of the same translation keys, so the property worth pinning is not any
- * one sentence but that EVERY share kind resolves to one — a kind added without a sentence here
- * would otherwise save silently.
- */
 const t = ((key: string, options?: Record<string, unknown>) =>
   options ? `${key}:${JSON.stringify(options)}` : key) as unknown as TFunction;
 
@@ -90,8 +84,6 @@ describe('shareSavedSentence', () => {
       t,
     });
 
-    // A sentence ending "and removed 0 entries" reads like something went wrong, which is why
-    // these are two keys rather than one with an interpolated count.
     expect(added.detail).toContain('opticalTransfer.share.savedDayAdded');
     expect(added.detail).not.toContain('Replaced');
     expect(replaced.detail).toContain('opticalTransfer.share.savedDayReplaced');

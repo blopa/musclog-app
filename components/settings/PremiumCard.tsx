@@ -10,7 +10,6 @@ type PremiumCardProps = {
   onPress: () => void;
 };
 
-/** Plain row text for each phase; the modal carries the detail. */
 function useCardSubtitle(view: PremiumViewModel): string {
   const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
@@ -27,8 +26,6 @@ function useCardSubtitle(view: PremiumViewModel): string {
         });
       }
 
-      // The check finished but the usage could not be read (offline, Worker busy): say it is active,
-      // never "checking", which read as a spinner that never ends.
       return t('premium.card.activeNoUsage');
     case 'exhausted':
       return t('premium.card.exhausted');
@@ -41,7 +38,6 @@ function useCardSubtitle(view: PremiumViewModel): string {
   }
 }
 
-/** The Premium row in Settings. Renders nothing while Premium is switched off in this build. */
 export function PremiumCard({ onPress }: PremiumCardProps) {
   const { t } = useTranslation();
   const { enabled, view } = usePremium();

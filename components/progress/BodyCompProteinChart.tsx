@@ -62,7 +62,6 @@ export function BodyCompProteinChart({ allData, units }: BodyCompProteinChartPro
   const yMin = Math.min(...scatterData.map((d) => d.y));
   const yMax = Math.max(...scatterData.map((d) => d.y));
 
-  // Trend Line calculation (Linear Regression)
   const n = scatterData.length;
   const sumX = scatterData.reduce((acc, d) => acc + d.x, 0);
   const sumY = scatterData.reduce((acc, d) => acc + d.y, 0);
@@ -108,7 +107,7 @@ export function BodyCompProteinChart({ allData, units }: BodyCompProteinChartPro
             style={{
               position: 'absolute',
               left: 6,
-              top: (1 - (label.yDomainValue - (yMin - 0.5)) / (yMax - yMin + 1)) * 250 - 6 + 20, // +20 for header text
+              top: (1 - (label.yDomainValue - (yMin - 0.5)) / (yMax - yMin + 1)) * 250 - 6 + 20,
               fontSize: theme.typography.fontSize.xxs,
               fontWeight: '600',
               color: theme.colors.text.tertiary,

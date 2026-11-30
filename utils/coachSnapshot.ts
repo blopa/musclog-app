@@ -1,18 +1,3 @@
-/**
- * The coach's "state snapshot": a few lines of what is true about the person RIGHT NOW (today's
- * intake against their targets, the weight trend, today's workout, a Weekly Review decision that is
- * still shaping the week). Pure (no React Native, no database): `services/coachSnapshot.ts` reads
- * the data, this decides what the model is told and how.
- *
- * Why it exists: the chat prompt used to carry a one-line profile and a few logs, so the coach could
- * not answer "can I still eat X today?" or "why is my bench stuck?" with anything but generalities.
- * It is deliberately short (a few hundred characters) and is a block of DATA: the model is told the
- * numbers come from the app, never to invent others.
- *
- * Energy stays in kilocalories (stored and prompted value; `docs` energy-unit rule). Carbs are
- * digestible carbs on both sides, like the diary's bar.
- */
-
 export type SnapshotMacros = {
   calories: number;
   protein: number;
@@ -22,17 +7,11 @@ export type SnapshotMacros = {
 };
 
 export type CoachSnapshotInput = {
-  /** Today's targets; null with no goal or in intuitive-eating mode (then no target is stated). */
   targets: SnapshotMacros | null;
-  /** What was eaten today so far (digestible carbs), null when nutrition could not be read. */
   eatenToday: SnapshotMacros | null;
-  /** Whether anything at all was logged today (an empty day reads "nothing logged yet"). */
   loggedFoodToday: boolean;
-  /** Weight change over `days` in the display unit, null with fewer than two weigh-ins. */
   weightChange: { amount: number; unit: string; days: number } | null;
-  /** Today's (or the next rotating) workout, null when none is planned. */
   workout: { name: string; completedToday: boolean; scheduled: boolean } | null;
-  /** A repeat/lighter week chosen in the Weekly Review that is still live, with its end day. */
   trainingWeek: { decision: 'repeat' | 'lighter'; untilDay: string } | null;
 };
 
@@ -111,7 +90,6 @@ function trainingWeekLine(input: CoachSnapshotInput): string | null {
     : `- Training week: they chose to repeat last week's targets in their Weekly Review (until ${week.untilDay}).`;
 }
 
-/** The snapshot block, or '' when there is nothing to say (the prompt then carries no heading). */
 export function formatCoachSnapshot(input: CoachSnapshotInput): string {
   const lines = [
     nutritionLine(input),

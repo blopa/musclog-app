@@ -17,9 +17,6 @@ export type MacroDailyData = {
   fiber: MacroValue;
 };
 
-/**
- * Calculates the goal status based on consumed value and goal
- */
 export function getGoalStatus(consumed: number, goal: number): GoalStatus {
   if (consumed < goal) {
     return 'not-reached';
@@ -32,9 +29,6 @@ export function getGoalStatus(consumed: number, goal: number): GoalStatus {
   return 'exceeded';
 }
 
-/**
- * Calculates the goal status for a macro value
- */
 export function getMacroGoalStatus(value: number | undefined, goal: number): GoalStatus {
   if (value === undefined) {
     return 'not-reached';
@@ -51,9 +45,6 @@ export function getMacroGoalStatus(value: number | undefined, goal: number): Goa
   return 'exceeded';
 }
 
-/**
- * Gets the progress bar color based on goal status
- */
 export function getProgressBarColor(status: GoalStatus, theme: Theme): string {
   switch (status) {
     case 'reached':
@@ -65,9 +56,6 @@ export function getProgressBarColor(status: GoalStatus, theme: Theme): string {
   }
 }
 
-/**
- * Gets the status label based on goal status
- */
 export function getStatusLabel(status: GoalStatus, t: TFunction): string {
   switch (status) {
     case 'reached':
@@ -79,9 +67,6 @@ export function getStatusLabel(status: GoalStatus, t: TFunction): string {
   }
 }
 
-/**
- * Calculates the progress percentage
- */
 export function calculateProgress(consumed: number, goal: number): number {
   if (goal === 0) {
     return consumed <= 0 ? 100 : Number.POSITIVE_INFINITY;
@@ -90,10 +75,6 @@ export function calculateProgress(consumed: number, goal: number): number {
   return (consumed / goal) * 100;
 }
 
-/**
- * Determines if the layout should be narrow for each label type based on language, window width, consume/goal values, and enabled macros count
- * Returns array of booleans for: [protein, carbs, fats, fiber]
- */
 export function isNarrowLayout(
   language: string,
   windowWidth: number,
@@ -101,28 +82,22 @@ export function isNarrowLayout(
   goalValues?: { protein?: number; carbs?: number; fats?: number; fiber?: number },
   enabledMacrosCount?: number
 ): boolean[] {
-  // Base threshold for narrow layout
   const baseThreshold = 450;
 
   const multiplier = LANGUAGE_MULTIPLIERS[language] || 1;
   let adjustedThreshold = baseThreshold * multiplier;
 
-  // Adjust threshold based on number of enabled macros
-  // When fewer macros are shown (2-3), we have more space, so use less narrow layout
   if (enabledMacrosCount !== undefined) {
     if (enabledMacrosCount <= 2) {
-      adjustedThreshold *= 0.6; // 40% less threshold when only 1-2 macros shown
+      adjustedThreshold *= 0.6;
     } else if (enabledMacrosCount === 3) {
-      adjustedThreshold *= 0.65; // 35% less threshold when 3 macros shown
+      adjustedThreshold *= 0.65;
     }
   }
 
-  // Adjust threshold based on consume/goal value lengths
-  // Larger numbers take more space, so we should use narrow layout sooner
-  // But ensure minimum spacing even when values are 0
   if (consumeValues && goalValues) {
     const maxDigitCount = Math.max(
-      1, // Ensure minimum digit count for proper spacing even for '0'
+      1,
       consumeValues.protein ? consumeValues.protein.toString().length : 0,
       goalValues.protein ? goalValues.protein.toString().length : 0,
       consumeValues.carbs ? consumeValues.carbs.toString().length : 0,
@@ -133,38 +108,25 @@ export function isNarrowLayout(
       goalValues.fiber ? goalValues.fiber.toString().length : 0
     );
 
-    // Only reduce threshold for significantly larger numbers (4+ digits)
-    // This ensures adequate spacing for typical values (0-999)
     if (maxDigitCount >= 4) {
-      adjustedThreshold *= 0.9; // Less aggressive reduction
+      adjustedThreshold *= 0.9;
     }
 
     if (maxDigitCount >= 5) {
-      adjustedThreshold *= 0.8; // Only for very large numbers (10000+)
+      adjustedThreshold *= 0.8;
     }
   }
 
-  // Calculate narrow status for each label type
-  // Protein and fats labels are typically shorter, carbs and fiber can be longer
   const isNarrow = windowWidth < adjustedThreshold;
   const isVeryNarrow = windowWidth < adjustedThreshold * 0.8;
 
-  // When all 4 macros are shown each column is ~80px — use short labels for everything
   if (enabledMacrosCount === 4) {
     return [isNarrow, isNarrow, isNarrow, isNarrow];
   }
 
-  return [
-    isNarrow, // protein
-    isNarrow, // carbs
-    isVeryNarrow, // fats
-    isVeryNarrow, // fiber
-  ];
+  return [isNarrow, isNarrow, isVeryNarrow, isVeryNarrow];
 }
 
-/**
- * Calculates all progress values and statuses for daily summary
- */
 export function calculateDailySummaryMetrics(
   calories: {
     consumed: number;

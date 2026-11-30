@@ -10,11 +10,6 @@ export const BASE_URL =
   process.env.MUSCLOG_TEST_BASE_URL ?? `http://localhost:${process.env.MUSCLOG_TEST_PORT ?? 8081}`;
 export const APP_URL = `${BASE_URL}/app`;
 
-/**
- * The palette an app-store capture run uses: `MUSCLOG_SCREENSHOT_THEME`, any ID from
- * `theme.registry.js`, defaulting to the dark default. A function rather than a constant so a
- * spec that never reads it (the website suites) is not tripped by a stray variable.
- */
 export function resolveScreenshotTheme(): string {
   const theme = process.env.MUSCLOG_SCREENSHOT_THEME ?? DEFAULT_THEME_BY_MODE.dark;
   if (!THEME_IDS.includes(theme)) {
@@ -26,7 +21,6 @@ export function resolveScreenshotTheme(): string {
   return theme;
 }
 
-/** `screenshots/app-store/<theme>/<device project>[/<sub>…]`, created when missing. */
 export function appStoreScreenshotDir(
   theme: string,
   projectName: string,
@@ -37,7 +31,6 @@ export function appStoreScreenshotDir(
   return dir;
 }
 
-// The website's Preferences control needs a desktop-width layout to be reachable reliably.
 const DESKTOP_VIEWPORT = { width: 1280, height: 900 };
 
 export async function navigateTo(page: Page, url: string) {
@@ -45,11 +38,6 @@ export async function navigateTo(page: Page, url: string) {
   await page.waitForTimeout(3000);
 }
 
-/**
- * Seeds the demo data. `layoutAuditData` adds the layout audit's extra records on top
- * (`database/seeders/layoutAudit.ts`: notes, cycle day logs, a grouped meal, goals, a plan); the
- * store and website captures leave it off, so they keep the demo data they were framed around.
- */
 export async function seedDemoData(page: Page, { layoutAuditData = false } = {}) {
   const extra = layoutAuditData ? '&layoutAuditData=true' : '';
   await page.goto(`${APP_URL}/onboarding/landing?demoModeEnabled=true${extra}`, {
@@ -60,7 +48,6 @@ export async function seedDemoData(page: Page, { layoutAuditData = false } = {})
   await page.waitForTimeout(2000);
 }
 
-/** Persists a theme through the website picker, then returns to the viewport the caller had. */
 export async function selectTheme(page: Page, themeId: string) {
   const phoneViewport = page.viewportSize();
   await page.setViewportSize(DESKTOP_VIEWPORT);
@@ -101,7 +88,6 @@ export async function capture(page: Page, filePath: string, waitTime = 3000) {
 
 const SETTINGS_MIRROR_KEY = 'musclog_settings_mirror';
 
-/** Switches the seeded (imperial) app to metric through Settings → Profile and units, in English. */
 export async function selectMetricUnits(page: Page) {
   await page.goto(`${APP_URL}/settings`, { timeout: 60000 });
   await page

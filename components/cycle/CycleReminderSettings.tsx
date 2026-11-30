@@ -52,7 +52,6 @@ const STYLE_LABEL_KEYS: Record<CycleNotificationStyle, string> = {
   detailed: 'cycle.reminders.style.detailed',
 };
 
-/** The toggled reminders, in settings order, with their "why / when / how often" contract. */
 const TOGGLES: {
   kind: CycleReminderKind;
   pref: 'period' | 'due' | 'late' | 'fertility' | 'daily' | 'endCheck';
@@ -109,7 +108,6 @@ const BASIS_KEYS = {
   routine: 'cycle.reminders.basis.routine',
 } as const;
 
-/** Pack shapes offered for the pill reminder: active days + pill-free days. */
 const PILL_PATTERNS = [
   { activeDays: 21, breakDays: 7, labelKey: 'cycle.reminders.pill.pattern21' },
   { activeDays: 24, breakDays: 4, labelKey: 'cycle.reminders.pill.pattern24' },
@@ -145,12 +143,6 @@ function Row({ label, detail, children }: { label: string; detail: string; child
   );
 }
 
-/**
- * Cycle reminders as a contract the person can read: for each one, when it fires, how often, and
- * whether its date is an estimate or a time they chose; the exact lock-screen wording in the chosen
- * style; whether a reminder can actually arrive; a pause; and a test. Permission is asked here,
- * when a reminder is turned on, never at launch.
- */
 export function CycleReminderSettings() {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
@@ -164,7 +156,6 @@ export function CycleReminderSettings() {
   const [status, setStatus] = useState<CycleDeliveryStatus | null>(null);
   const [lastBackup, setLastBackup] = useState<number | null>(null);
   const [picker, setPicker] = useSubModalState<Picker>(true, null);
-  // When the settings were opened; the plan below is a preview, not a clock.
   const [now] = useState(() => Date.now());
 
   const refreshStatus = useCallback(() => {
@@ -187,7 +178,6 @@ export function CycleReminderSettings() {
       snackbarMessage: t('errors.somethingWentWrong'),
     });
 
-  /** Turning a reminder on is the moment to ask for permission, not before. */
   const ensureDeliverable = async () => {
     if (delivery === 'web' || delivery === 'ok') {
       return;
@@ -248,7 +238,6 @@ export function CycleReminderSettings() {
     packStart: new Date().setHours(0, 0, 0, 0),
   };
 
-  // The preview shows every reminder that is on; with none on, the period heads-up as an example.
   const fertilityAvailable = cycleShowFertility && guidance.fertilityMeaningful;
   const enabledKinds: CycleReminderKind[] = [
     ...TOGGLES.filter(

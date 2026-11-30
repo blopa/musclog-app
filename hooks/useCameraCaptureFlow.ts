@@ -7,43 +7,20 @@ import { openCropperAsync } from '@/utils/file';
 import { pickImagesFromGallery } from '@/utils/galleryImagePicker';
 import { showSnackbar } from '@/utils/snackbarService';
 
-/** Barcode photos tolerate more compression than AI photos, which need legible label text. */
 export const BARCODE_PHOTO_QUALITY = 0.8;
 export const AI_PHOTO_QUALITY = 0.85;
 
-// Deliberately not __DEV__-gated: the shutter-latency regression this instruments only ever
-// reproduced in release builds, where these lines are readable via `adb logcat` (ReactNativeJS)
-// on a locally installed release APK (`npm run build-android-apk-local`).
 const logPhase = (label: string, startedAt: number) => {
   console.log(`[CameraCaptureFlow] ${label}: ${Date.now() - startedAt}ms`);
 };
 
 type UseCameraCaptureFlowOptions = {
   cameraRef: RefObject<CameraViewRef | null>;
-  /**
-   * JPEG quality for the crop re-encode — the only lossy step on either path
-   * (`pickImageFromGallery` deliberately picks uncompressed, and the shutter photo itself isn't
-   * recompressed before the crop).
-   */
   quality: number;
-  /** Receives the cropped image path. Called once per image, in pick order. */
   process: (fileUri: string) => Promise<void>;
-  /**
-   * How many images one gallery pick may return (default 1). Each picked image goes through the
-   * crop tool in turn; a cancelled crop drops only that image.
-   */
   gallerySelectionLimit?: number;
 };
 
-/**
- * The shared capture pipeline behind the smart-camera modals. Both entry points — a shutter
- * capture and a gallery pick — end in the same crop UI, so the user can trim the shot before it
- * is analysed and `process` only ever sees a cropped image.
- *
- * A cancelled crop ends the flow silently; real failures log and show the camera-error snackbar.
- * Camera-session concerns (the silent warm-up capture, one capture in flight at a time) are owned
- * by the CameraView wrapper itself.
- */
 export function useCameraCaptureFlow({
   cameraRef,
   quality,
@@ -80,16 +57,12 @@ export function useCameraCaptureFlow({
     [crop, process]
   );
 
-  /** Captures a photo and routes it through the same crop UI as a gallery pick. */
   const takePicture = useCallback(async (): Promise<void> => {
     if (!cameraRef.current) {
       return;
     }
 
     try {
-      // No phase log here: CameraView's own reportShutterOutcome already times the shutter and
-      // reports the path + fallback breakdown (to logcat and Sentry), so a second timer here
-      // would just duplicate the weaker half of that signal.
       const photo = await cameraRef.current.takePictureAsync();
       await cropAndProcess(photo.uri);
     } catch (error) {
@@ -117,8 +90,6 @@ export function useCameraCaptureFlow({
         return;
       }
 
-      // Crop every image first, then hand them over: `process` may open a sheet, and the next
-      // crop tool must not be presented over it.
       const cropped: string[] = [];
       let failed = false;
       for (const uri of uris) {

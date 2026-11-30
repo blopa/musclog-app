@@ -1,5 +1,10 @@
 {
   "home": {
+    "updateAvailable": {
+      "message": "Daha yeni bir sürüm mevcut olabilir.",
+      "view": "Sürümü görüntüle",
+      "dismiss": "Güncelleme bildirimini kapat"
+    },
     "accountMenu": "Hesap menüsünü aç",
     "actions": {
       "startWorkout": "Antrenmana\nbaşla",

@@ -41,9 +41,7 @@ export interface BlogCategoryPostPage extends BlogPostPage {
 }
 
 export interface BlogTagPostPage extends BlogPostPage {
-  /** The tag's URL slug, as in `/blog/tag/<slug>`. */
   tag: string;
-  /** How the tag is written on the posts (the first spelling met, newest post first). */
   tagLabel: string;
 }
 
@@ -60,7 +58,6 @@ const MARKDOWN_EXTENSION = /\.md$/i;
 const ISO_CALENDAR_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const ROUTE_PAGE_NUMBER = /^[1-9]\d*$/;
 
-/** Where posts live, unless a test points the loaders somewhere else. */
 const DEFAULT_POSTS_DIRECTORY = path.join(process.cwd(), 'app', '(website)', 'posts');
 
 export { BLOG_POSTS_PER_PAGE };
@@ -80,9 +77,6 @@ const markdownRenderer = new MarkdownIt({
   typographer: true,
   highlight(code, language) {
     const normalizedLanguage = language.trim().toLowerCase();
-    // A ```mermaid fence is a diagram, not code to colour. The source stays escaped text in the
-    // HTML (Markdown has no raw HTML here) and `BlogMermaid` draws it in the browser; without
-    // JavaScript the reader still gets the readable source.
     if (normalizedLanguage === 'mermaid') {
       return `<pre class="mermaid">${escapeHtml(code)}</pre>`;
     }
@@ -135,8 +129,6 @@ function normalizeTags(value: unknown, relativePath: string): string[] {
   }
 
   const tags = value.map((tag) => tag.trim());
-  // A tag becomes a public URL (`/blog/tag/<slug>`), so one with nothing URL-safe in it (all
-  // symbols or non-Latin letters) cannot be linked to. Refuse it here, like a bad category.
   const unlinkable = tags.find((tag) => blogTagSlug(tag) === '');
   if (unlinkable !== undefined) {
     throw frontmatterError(
@@ -280,20 +272,6 @@ async function readBlogPostSummaries(postsDirectory: string): Promise<BlogPostSu
   });
 }
 
-/**
- * One parse of the corpus per directory, for the life of the process.
- *
- * Every route below starts by reading every post: the index, each of N listing pages, each of M
- * category pages, and both `generateStaticParams` passes. Without this, a static export re-walks
- * the directory and re-runs `gray-matter` over every file once per generated page — and
- * `loadBlogCategoryPageForRoute` did it twice for a single page, since resolving the category and
- * paginating it each started from scratch.
- *
- * Safe because these loaders only ever run in a build/test process, where the Markdown cannot
- * change underneath us: the app ships the rendered HTML, not the parser (see the Metro stub rule
- * in `AGENTS.md`). The cache is keyed by directory so a test pointing at a temporary folder never
- * sees another test's posts.
- */
 const summariesByDirectory = new Map<string, Promise<BlogPostSummary[]>>();
 
 export function loadBlogPostSummaries(
@@ -304,8 +282,6 @@ export function loadBlogPostSummaries(
     return cached;
   }
 
-  // Cached as the promise, not the result, so concurrent loaders share one directory walk.
-  // Dropped again on failure, so a transient read error is not remembered forever.
   const pending = readBlogPostSummaries(postsDirectory).catch((error: unknown) => {
     summariesByDirectory.delete(postsDirectory);
     throw error;
@@ -332,7 +308,6 @@ export interface BlogCategorySummary {
   postCount: number;
 }
 
-/** Every category with the number of posts filed under it, in the same order as `getBlogCategories`. */
 export async function loadBlogCategorySummaries(
   postsDirectory = DEFAULT_POSTS_DIRECTORY
 ): Promise<BlogCategorySummary[]> {
@@ -345,22 +320,11 @@ export async function loadBlogCategorySummaries(
 }
 
 export interface BlogTagSummary {
-  /** How many posts carry the tag. */
   postCount: number;
-  /** The tag's URL slug. */
   tag: string;
-  /** The tag as written on the posts. */
   label: string;
 }
 
-/**
- * Every tag with the number of posts carrying it, alphabetical by label.
- *
- * Tags are free text, so they are grouped by `blogTagSlug`: "Open Source" and "open source" are one
- * tag and one page. A post counts once per tag even if it lists two spellings of it. The label is
- * the first spelling met walking the posts newest first, which is deterministic because
- * `loadBlogPostSummaries` sorts them.
- */
 export function getBlogTagSummaries(posts: BlogPostSummary[]): BlogTagSummary[] {
   const byTag = new Map<string, BlogTagSummary>();
 
@@ -399,8 +363,6 @@ export function paginateBlogPosts(
     throw new Error('Blog page must be a positive integer');
   }
 
-  // Page count comes from `blogRoutes.js`, the same arithmetic the sitemap generator uses, so a
-  // page this rejects can never appear in sitemap.xml (or vice versa).
   const totalPages = totalBlogPages(posts.length, postsPerPage);
   if (currentPage > totalPages) {
     throw new Error(`Blog page ${currentPage} does not exist`);
@@ -433,7 +395,6 @@ function resolveRouteParam(
   return joined === template ? templateFallback : joined;
 }
 
-/** A `page` route segment as a 1-based page number, rejecting anything that is not one. */
 function routePageNumber(page: string | string[], invalidMessage: string): number {
   const resolved = resolveRouteParam(page, '[page]', '1');
   if (!ROUTE_PAGE_NUMBER.test(resolved)) {
@@ -504,7 +465,6 @@ export async function loadBlogTagPage(
   };
 }
 
-/** Route parameters straight from Expo; see `loadBlogCategoryPageForRoute`. */
 export async function loadBlogTagPageForRoute(
   tag: string | string[],
   page: string | string[] = '1',
@@ -523,12 +483,6 @@ export async function loadBlogTagPageForRoute(
   );
 }
 
-/**
- * Route parameters straight from Expo, both optional-shaped for the same reason: the category
- * index route has no `page` segment at all, and either segment may arrive as the unresolved
- * template. Deliberately NOT `number | string | string[]` — the one caller that used to pass a
- * literal `1` was the category index, which now just omits the argument.
- */
 export async function loadBlogCategoryPageForRoute(
   category: string | string[],
   page: string | string[] = '1',

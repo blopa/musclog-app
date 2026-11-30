@@ -10,11 +10,6 @@ import {
 } from '@/database/repositories/NutritionHealthRepository';
 import { parseHealthTakeovers } from '@/utils/healthTakeover';
 
-/**
- * Converts the legacy `health_nutrition_takeovers` JSON setting into indexed ownership rows.
- * Idempotent by data (a converted setting reads `{}`), so a restored backup that still carries
- * the setting is converted on the next boot.
- */
 export class NutritionHealthOwnershipMigration {
   static async run(): Promise<void> {
     await database.write(async () => {
@@ -42,8 +37,6 @@ export class NutritionHealthOwnershipMigration {
       const created = await NutritionHealthRepository.prepareMissing(facts);
       const now = Date.now();
 
-      // One adapter transaction holds every fact and the cleared setting: splitting it at
-      // MAX_BATCH_OPERATIONS would let a crash leave a partially migrated set.
       await commitPrepared(database, legacy, () => [
         ...created,
         ...legacy.map((setting) =>

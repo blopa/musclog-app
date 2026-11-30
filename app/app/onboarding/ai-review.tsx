@@ -40,11 +40,6 @@ const NOTE_KEYS: Record<ProfileApplyNote, string> = {
   recalculationSkipped: 'aiOnboarding.review.notes.recalculationSkipped',
 };
 
-/**
- * The review: every answer in one place, editable in place, and nothing saved until the person
- * applies it. First-time setup and a profile update share the shell (`ReviewScaffold`) and differ
- * in what they compare against and what applying does, so each is its own body.
- */
 export default function AiReviewScreen() {
   const session = useAiSetupSession();
   const { draftApi } = session;
@@ -62,7 +57,6 @@ export default function AiReviewScreen() {
 
 type ReviewBodyProps = { session: AiSetupSession; draftApi: LoadedAiDraftApi };
 
-/** Back goes to whichever way the answers were collected: the chat, or the hand-off/import. */
 function useBackToCollecting({ session, draftApi }: ReviewBodyProps) {
   const { go } = session;
   const { path } = draftApi.draft;
@@ -80,7 +74,6 @@ function OnboardingReview({ session, draftApi }: ReviewBodyProps) {
   const goBack = useBackToCollecting({ session, draftApi });
 
   const missing = useMemo(() => missingRequiredFields(answers), [answers]);
-  // Answers an import carried but the validator rejected: outlined like a missing one.
   const rejected = useMemo(
     () =>
       (draft.importNotes?.issues ?? [])

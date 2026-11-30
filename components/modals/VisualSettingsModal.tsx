@@ -98,7 +98,6 @@ const MACRO_ICON: Record<MacroKey, typeof Wheat> = {
   alcohol: Wine,
 };
 
-/** Home summary card options and their icons. */
 const HOME_SUMMARY_CARD_OPTIONS = ['daily_summary', 'weekly_streak'] as const;
 
 const HOME_SUMMARY_CARD_ICON: Record<HomeSummaryCard, typeof LayoutGrid> = {
@@ -106,7 +105,6 @@ const HOME_SUMMARY_CARD_ICON: Record<HomeSummaryCard, typeof LayoutGrid> = {
   weekly_streak: Flame,
 };
 
-/** Home heatmap choices and their icons. Exhaustive by type, so a new choice needs an icon. */
 const HOME_HEATMAPS_ICON: Record<HomeHeatmaps, typeof LayoutGrid> = {
   none: EyeOff,
   workouts: Dumbbell,
@@ -114,7 +112,6 @@ const HOME_HEATMAPS_ICON: Record<HomeHeatmaps, typeof LayoutGrid> = {
   both: LayoutGrid,
 };
 
-/** Centre button choices: icon and whole translation keys. Exhaustive by type. */
 const NAV_CENTER_ACTION_CHOICES: Record<
   NavCenterAction,
   { icon: typeof Camera; labelKey: string; descriptionKey: string }
@@ -134,7 +131,6 @@ const NAV_CENTER_ACTION_CHOICES: Record<
   },
 };
 
-/** Food diary grouping choices: icon and whole translation keys. Exhaustive by type. */
 const FOOD_DIARY_GROUPING_CHOICES: Record<
   FoodDiaryGrouping,
   { icon: typeof Clock; labelKey: string; descriptionKey: string }
@@ -157,11 +153,8 @@ const HOME_HEATMAP_LAYOUT_ICON: Record<HomeHeatmapLayout, typeof LayoutGrid> = {
   compact: Rows3,
 };
 
-/** Appearance options, in the order they are offered. */
 const THEME_OPTIONS = ['system', ...THEME_IDS] as const satisfies readonly ThemeOption[];
 
-// Exhaustive by type: adding a palette to the registry fails the build here until
-// it has an icon, which is the reminder that a theme needs a face in the picker.
 const THEME_ICON: Record<ThemeOption, typeof Monitor> = {
   system: Monitor,
   'kinetic-depth': Moon,
@@ -178,8 +171,6 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
   const { t } = useTranslation();
   const { showSnackbar } = useSnackbar();
   const { rawSlots, isCycleActive, setNavSlot } = useNavigationItems();
-  // The stored preference, not the resolved mode: 'system' has to stay selectable
-  // and visible as itself.
   const {
     theme: themePreference,
     showHomeSteps,
@@ -206,12 +197,7 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
   const [selectedHomeActions, setSelectedHomeActions] = useState<readonly HomeActionKey[]>([]);
 
   const availableHomeActions = useAvailableHomeActions();
-  // Read through a ref so the load effect stays keyed on `visible` alone. This form state
-  // is a snapshot, not a subscription: with `availableHomeActions` in the deps, a settings
-  // change that flipped AI configuration while the sheet was open re-read from disk over
-  // the user's in-progress selection — and re-persisted it. Same rule as `usePlanDraft`.
   const availableHomeActionsRef = useRef(availableHomeActions);
-  // Declared before the load effect, so the ref is current by the time that one runs.
   useEffect(() => {
     availableHomeActionsRef.current = availableHomeActions;
   }, [availableHomeActions]);
@@ -226,9 +212,6 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
     });
     SettingsService.getHomeSummaryCard().then(setHomeSummaryCard);
     SettingsService.getHomeActions().then((raw) => {
-      // Persisted, not just displayed: the home screen reconciles the same way, so leaving
-      // the stored value stale would let the picker and the home row disagree until the
-      // user happened to tap something.
       const stored = parseHomeActions(raw);
       const reconciled = reconcileHomeActions(stored, availableHomeActionsRef.current);
       setSelectedHomeActions(reconciled);
@@ -240,10 +223,7 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
 
   const handleThemeChange = async (option: ThemeOption) => {
     setThemePopupVisible(false);
-    // No local state: SettingsProvider observes the settings table, so writing the
-    // row is what re-themes the app.
     await SettingsService.setTheme(option);
-    // Only a manual pick moves the launcher icon (see services/themeAppIcon.ts).
     if (await syncAppIconWithTheme(option)) {
       showSnackbar('success', t('settings.theme.iconAppliesLater'));
     }
@@ -257,13 +237,10 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
 
   const HomeSummaryCardIcon = HOME_SUMMARY_CARD_ICON[homeSummaryCard];
   const HeatmapsIcon = HOME_HEATMAPS_ICON[homeHeatmaps];
-  // A stored side-by-side choice means nothing for a single heatmap, which is drawn full width.
   const effectiveHeatmapLayout: HomeHeatmapLayout =
     homeHeatmapLayout === 'side_by_side' && homeHeatmaps !== 'both' ? 'full' : homeHeatmapLayout;
   const HeatmapLayoutIcon = HOME_HEATMAP_LAYOUT_ICON[effectiveHeatmapLayout];
 
-  // These two read straight from `useSettings()`, which re-renders on the write, so they keep
-  // no local copy to fall out of step with the stored value.
   const handleHeatmapsChange = async (choice: HomeHeatmaps) => {
     setHeatmapsPopupVisible(false);
     await SettingsService.set(SETTINGS.homeHeatmaps, choice);
@@ -284,7 +261,6 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
     await SettingsService.set(SETTINGS.navCenterAction, choice);
   };
 
-  // A stored 'voice' on a device or browser that cannot offer voice input is not shown or used.
   const canChooseVoice = canOfferVoiceInput(Platform);
   const centerAction = NAV_CENTER_ACTION_CHOICES[navCenterAction];
   const CenterIcon = centerAction.icon;
@@ -304,8 +280,6 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
     return t('settings.nutritionDisplay.selected', { count: selectedMacros.length });
   };
 
-  // `HomeActionsPicker` hands back a value the bounds already accepted, and returns the
-  // same array when they refused, so a rejected tap never reaches the settings row.
   const handleHomeActionsChange = async (keys: readonly HomeActionKey[]) => {
     if (keys === selectedHomeActions) {
       return;
@@ -315,7 +289,6 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
     await SettingsService.setHomeActions(keys);
   };
 
-  /** The settings row names the chosen actions, so the sheet is only needed to change them. */
   const homeActionsSummary = (): string => {
     if (selectedHomeActions.length === 0) {
       return t('settings.homeActions.editActions');
@@ -546,7 +519,6 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
             label={t(`settings.homeHeatmaps.options.${homeHeatmaps}.label`)}
             onPress={() => setHeatmapsPopupVisible(true)}
           />
-          {/* Side by side needs two heatmaps; the compact strip suits one or two. */}
           {homeHeatmaps !== 'none' ? (
             <View className="mt-3">
               <PickerButton
@@ -576,7 +548,6 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
                 value: showLoggy,
                 onValueChange: (v: boolean) => void SettingsService.set(SETTINGS.showLoggy, v),
               },
-              // How he moves only matters while he is shown.
               ...(showLoggy
                 ? [
                     {

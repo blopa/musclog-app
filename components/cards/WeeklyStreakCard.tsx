@@ -15,9 +15,7 @@ type WeeklyStreakCardProps = {
   streakDays: number;
   bestStreakDays: number;
   bestStreakLabel: string;
-  /** Replaces "day streak" beside the big number (a comeback counts active days instead). */
   streakLabel?: string;
-  /** Hides the best-streak line, which means nothing for a count that is not a streak. */
   hideBestStreak?: boolean;
   onCreateWorkoutGoalPress?: () => void;
 };

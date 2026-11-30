@@ -7,27 +7,22 @@ import type Exercise from '@/database/models/Exercise';
 import { ExerciseService } from '@/database/services/ExerciseService';
 import { handleError } from '@/utils/handleError';
 
-// Hook parameters
 export interface UseExercisesParams {
-  mode?: 'list' | 'search' | 'by-muscle' | 'by-equipment' | 'by-mechanic' | 'frequent'; // Default: 'list'
-  searchTerm?: string; // For search mode
-  muscleGroup?: string; // For by-muscle mode
-  /** List mode: any of these `muscle_group` values (a body region spans two vocabularies). */
+  mode?: 'list' | 'search' | 'by-muscle' | 'by-equipment' | 'by-mechanic' | 'frequent';
+  searchTerm?: string;
+  muscleGroup?: string;
   muscleGroups?: readonly string[];
-  /** List mode: only these equipment types. An empty array matches nothing. */
   equipmentTypes?: readonly string[];
-  /** List mode: exercises to leave out, in SQL so pages stay full. */
   excludeIds?: readonly string[];
-  equipmentType?: string; // For by-equipment mode
-  mechanicType?: string; // For by-mechanic mode
-  initialLimit?: number; // Default: 20
-  batchSize?: number; // Default: 20
-  getAll?: boolean; // If true, fetch all exercises (no pagination)
-  enableReactivity?: boolean; // Default: true
-  visible?: boolean; // For modal visibility control, default: true
+  equipmentType?: string;
+  mechanicType?: string;
+  initialLimit?: number;
+  batchSize?: number;
+  getAll?: boolean;
+  enableReactivity?: boolean;
+  visible?: boolean;
 }
 
-// Return type
 export type UseExercisesResult = {
   exercises: Exercise[];
   isLoading: boolean;
@@ -37,12 +32,6 @@ export type UseExercisesResult = {
   refresh: () => Promise<void>;
 };
 
-/**
- * Display order for the modes that fetch without an ORDER BY: bundled exercises first in
- * catalogue order, then the user's own alphabetically. `list` mode does not use this —
- * `getExercisesPaginatedFiltered` already sorts, and re-sorting a single page would only
- * shuffle that page rather than the whole result set.
- */
 function compareForDisplay(a: Exercise, b: Exercise): number {
   const sourceCompare = (a.source ?? 'user').localeCompare(b.source ?? 'user');
   if (sourceCompare !== 0) {
@@ -59,9 +48,6 @@ function compareForDisplay(a: Exercise, b: Exercise): number {
   return a.name.toLowerCase().localeCompare(b.name.toLowerCase());
 }
 
-/**
- * Hook for managing exercises data with reactive updates
- */
 export function useExercises({
   mode = 'list',
   searchTerm,
@@ -77,7 +63,6 @@ export function useExercises({
   enableReactivity = true,
   visible = true,
 }: UseExercisesParams = {}): UseExercisesResult {
-  // Callers build these arrays inline, so key them by value or every render would reload the list.
   const listFilterKey = JSON.stringify([
     muscleGroups ?? null,
     equipmentTypes ?? null,
@@ -92,14 +77,12 @@ export function useExercises({
     };
   }, [listFilterKey]);
 
-  // State
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const [currentOffset, setCurrentOffset] = useState(0);
 
-  // Load initial batch of exercises
   const loadInitialExercises = useCallback(async () => {
     if (!visible) {
       setIsLoading(false);
@@ -118,32 +101,26 @@ export function useExercises({
       let exercisesList: Exercise[];
 
       if (mode === 'search' && searchTerm) {
-        // Search mode
         exercisesList = await ExerciseService.searchExercises(searchTerm);
-        setHasMore(false); // No pagination for search currently
+        setHasMore(false);
         setCurrentOffset(exercisesList.length);
       } else if (mode === 'by-muscle' && muscleGroup) {
-        // By muscle group mode
         exercisesList = await ExerciseService.getExercisesByMuscleGroup(muscleGroup);
-        setHasMore(false); // No pagination for muscle group filter currently
+        setHasMore(false);
         setCurrentOffset(exercisesList.length);
       } else if (mode === 'by-equipment' && equipmentType) {
-        // By equipment type mode
         exercisesList = await ExerciseService.getExercisesByEquipmentType(equipmentType);
-        setHasMore(false); // No pagination for equipment filter currently
+        setHasMore(false);
         setCurrentOffset(exercisesList.length);
       } else if (mode === 'by-mechanic' && mechanicType) {
-        // By mechanic type mode
         exercisesList = await ExerciseService.getExercisesByMechanicType(mechanicType);
-        setHasMore(false); // No pagination for mechanic filter currently
+        setHasMore(false);
         setCurrentOffset(exercisesList.length);
       } else if (mode === 'frequent') {
-        // Frequent exercises mode
         exercisesList = await ExerciseService.getFrequentlyUsedExercises(initialLimit);
-        setHasMore(false); // No pagination for frequent mode currently
+        setHasMore(false);
         setCurrentOffset(exercisesList.length);
       } else {
-        // List mode
         if (getAll) {
           exercisesList = await ExerciseService.getAllExercises();
           setHasMore(false);
@@ -165,7 +142,6 @@ export function useExercises({
         }
       }
 
-      // Paginated list queries already come back in the database's stable catalogue order.
       if (mode !== 'list' || getAll) {
         exercisesList = exercisesList.sort(compareForDisplay);
       }
@@ -191,7 +167,6 @@ export function useExercises({
     getAll,
   ]);
 
-  // Load more exercises (pagination)
   const loadMore = useCallback(async () => {
     if (isLoadingMore || !hasMore || !visible || getAll || mode !== 'list') {
       return;
@@ -199,7 +174,6 @@ export function useExercises({
 
     setIsLoadingMore(true);
 
-    // Small delay to allow React to render the loading state before closing
     await new Promise<void>((resolve) => setTimeout(resolve, 1));
 
     try {
@@ -243,15 +217,12 @@ export function useExercises({
     searchTerm,
   ]);
 
-  // Refresh data
   const refresh = useCallback(async () => {
     await loadInitialExercises();
   }, [loadInitialExercises]);
 
-  // Observe database changes for reactivity
   useEffect(() => {
     if (!enableReactivity || !visible) {
-      // Still load initial data even if reactivity is disabled
       if (visible) {
         const run = () => {
           void loadInitialExercises();
@@ -263,16 +234,10 @@ export function useExercises({
       return;
     }
 
-    // Build query based on mode. This is a change sentinel, not a listing: `updated_at desc`
-    // means any create or edit moves a different row into the single observed slot, which
-    // an alphabetical sort would miss for every exercise except the first.
-    let query = database.get<Exercise>('exercises').query(
-      Q.where('deleted_at', Q.eq(null)),
-      Q.sortBy('updated_at', Q.desc),
-      Q.take(1) // Only need to know if there are any changes
-    );
+    let query = database
+      .get<Exercise>('exercises')
+      .query(Q.where('deleted_at', Q.eq(null)), Q.sortBy('updated_at', Q.desc), Q.take(1));
 
-    // Add mode-specific filters
     if (mode === 'by-muscle' && muscleGroup) {
       query = query.extend(Q.where('muscle_group', muscleGroup));
     } else if (mode === 'by-equipment' && equipmentType) {
@@ -283,7 +248,6 @@ export function useExercises({
 
     const subscription = query.observe().subscribe({
       next: () => {
-        // When an exercise is created/updated, reload the initial batch
         loadInitialExercises();
       },
       error: (err) => {
@@ -291,7 +255,6 @@ export function useExercises({
       },
     });
 
-    // Load initial data
     const runInit = () => {
       void loadInitialExercises();
     };
@@ -309,7 +272,6 @@ export function useExercises({
     loadInitialExercises,
   ]);
 
-  // Memoized result
   const result = useMemo(
     () => ({
       exercises,

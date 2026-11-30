@@ -66,10 +66,15 @@ jest.mock('@/components/modals/LogCardioModal', () => ({
   LogCardioModal: ({ onClose }: any) =>
     require('react').createElement('button', { onClick: onClose }, 'Close cardio'),
 }));
+jest.mock('@/components/modals/SupporterModal', () => ({
+  SupporterModal: ({ onClose }: any) =>
+    require('react').createElement('button', { onClick: onClose }, 'Close supporter'),
+}));
 
 const flow: WhatsNewFlow = {
   releaseVersions: ['2.13.1'],
   truncated: false,
+  intro: null,
   pages: [
     {
       key: 'settings',
@@ -186,7 +191,6 @@ test('the intro offers Skip and Next side by side, and Skip dismisses without pa
   const { onDismiss } = setup();
   expect(screen.getByRole('button', { name: 'whatsNew.next' })).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'whatsNew.back' })).toBeNull();
-  // The header's close button and the footer's Skip both read "skip"; the footer's is the last.
   const skips = screen.getAllByRole('button', { name: 'whatsNew.skip' });
   expect(skips).toHaveLength(2);
   fireEvent.click(skips[skips.length - 1]);
@@ -195,12 +199,10 @@ test('the intro offers Skip and Next side by side, and Skip dismisses without pa
 
 test('Skip becomes Back after the intro, and the intro lists what the tour covers', () => {
   setup();
-  // One numbered line per page that has a heading of its own (an action's label stands in).
   expect(screen.getByText('whatsNew.intro.inside')).toBeTruthy();
   expect(screen.getByText('whatsNew.openSettings')).toBeTruthy();
   expect(screen.getByText('whatsNew.openReview')).toBeTruthy();
   click('whatsNew.next');
-  // Only the header's close button is left: the footer's Skip has become Back.
   expect(screen.getAllByRole('button', { name: 'whatsNew.skip' })).toHaveLength(1);
   click('whatsNew.back');
   expect(screen.getByRole('heading', { name: 'whatsNew.intro.title' })).toBeTruthy();
@@ -236,4 +238,46 @@ test('a release banner with its own promises replaces the list of a single relea
 
   expect(screen.getByText('whatsNew.promise')).toBeTruthy();
   expect(screen.queryByText('whatsNew.intro.inside')).toBeNull();
+});
+
+test('a one-page tour opens on its page, pins the main button and says Done once it was used', async () => {
+  const onDismiss = jest.fn(async () => undefined);
+  const single: WhatsNewFlow = {
+    releaseVersions: ['2.19.0'],
+    truncated: false,
+    intro: null,
+    pages: [
+      {
+        key: 'supporter',
+        version: '2.19.0',
+        blocks: [
+          { id: 'info', type: 'info', titleKey: 'whatsNew.spot' },
+          {
+            id: 'open',
+            type: 'action',
+            action: 'openSupporter',
+            labelKey: 'whatsNew.support',
+            primary: true,
+          },
+        ],
+      },
+    ],
+  };
+  render(
+    createElement(WhatsNewModal, { visible: true, flow: single, onDismiss, onNavigate: jest.fn() })
+  );
+
+  expect(screen.getByRole('heading', { name: 'whatsNew.spot' })).toBeTruthy();
+  expect(screen.queryByRole('heading', { name: 'whatsNew.intro.title' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'whatsNew.next' })).toBeNull();
+  expect(screen.getAllByRole('button', { name: 'whatsNew.support' })).toHaveLength(1);
+  expect(screen.getByRole('button', { name: 'whatsNew.notNow' })).toBeTruthy();
+
+  click('whatsNew.support');
+  click('Close supporter');
+  expect(onDismiss).not.toHaveBeenCalled();
+  expect(screen.queryByRole('button', { name: 'whatsNew.notNow' })).toBeNull();
+
+  click('whatsNew.done');
+  await waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(1));
 });

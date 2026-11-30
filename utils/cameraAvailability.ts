@@ -1,4 +1,3 @@
-/** The parts of a vision-camera `CameraDevice` the rules below read. */
 export type CameraDeviceShape = {
   position: string;
   formats?: readonly { photoWidth: number; photoHeight: number }[];
@@ -14,10 +13,6 @@ export function isUsableCameraDevice(device: { formats?: readonly unknown[] }): 
   return !Array.isArray(device.formats) || device.formats.length > 0;
 }
 
-/**
- * A camera whose largest photo is under this share of the best camera facing the same way is an
- * auxiliary sensor (macro, depth), never the one to open for a photo of food or a label.
- */
 export const MIN_PHOTO_PIXEL_SHARE = 0.25;
 
 function largestPhotoPixels(device: CameraDeviceShape): number {
@@ -51,15 +46,6 @@ export function usableCameraDevices<T extends CameraDeviceShape>(
     .map(({ device }) => device);
 }
 
-/**
- * Whether this device has a camera that can be opened (native). Pure decision over a reader so it
- * can be tested without the native module.
- *
- * Fails OPEN: if the list cannot be read (the native module is missing, a Jest environment without
- * a mock) the camera is assumed to exist. Hiding the scan button on a phone that does have a camera
- * is the worse mistake; a phone without one that still shows the button just lands on the camera
- * screen's "camera unavailable" state.
- */
 export function readHasCamera(
   readDevices: () => readonly { formats?: readonly unknown[] }[] | null | undefined
 ): boolean {
@@ -70,4 +56,21 @@ export function readHasCamera(
   } catch {
     return true;
   }
+}
+
+const CAMERA_REFUSED_BY_DEVICE_CODES: ReadonlySet<string> = new Set([
+  'device/camera-already-in-use',
+  'system/camera-is-restricted',
+]);
+
+export function isCameraRefusedByDevice(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) {
+    return false;
+  }
+
+  const { code, name } = error as { code?: unknown; name?: unknown };
+
+  return [code, name].some(
+    (value) => typeof value === 'string' && CAMERA_REFUSED_BY_DEVICE_CODES.has(value)
+  );
 }

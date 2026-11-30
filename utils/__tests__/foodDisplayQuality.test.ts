@@ -61,7 +61,6 @@ describe('foodDisplayQuality', () => {
     });
 
     it('leaves badges an earlier save recorded untouched when the new source carries fewer', () => {
-      // Documented invariant: re-saving from a source with fewer badges must never wipe data.
       const record: FoodQualityRecord = {
         nutriscore: 'a',
         ecoscore: 'b',

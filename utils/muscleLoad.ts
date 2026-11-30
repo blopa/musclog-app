@@ -1,41 +1,21 @@
 import { MUSCLE_TO_SLUGS, type MuscleSlug } from '@/utils/muscleGroupMapping';
 
-// Recent training load per body-map muscle. This describes how much the user
-// has trained a muscle lately. It is not readiness, fatigue or medical advice.
-
-/** A secondary mover gets half credit for a set; a primary mover gets full credit. */
 export const SECONDARY_SET_WEIGHT = 0.5;
 
-/**
- * Effective sets per slug per session beyond this add nothing. Product choice
- * based on the diminishing returns past roughly 10 hard sets per session
- * (Schoenfeld, Science and Development of Muscle Hypertrophy, 2nd ed.).
- */
 export const MUSCLE_SESSION_SET_CAP = 10;
 
-/**
- * One half-life for every muscle. Product choice: the simplest rule our data
- * supports, since we have no per-muscle recovery evidence to tune against.
- */
 export const MUSCLE_LOAD_HALF_LIFE_HOURS = 48;
 
-/** The window that `weeklySets` and the 7-day comparisons use. */
 export const MUSCLE_LOAD_WINDOW_DAYS = 7;
 
-/** Schoenfeld's 10 to 20 weekly sets per muscle. Shown as context, not a target. */
 export const WEEKLY_SETS_RANGE = { min: 10, max: 20 } as const;
 
-/**
- * Upper edges for levels 1, 2 and 3 on `recentLoad`. Below the first edge is
- * level 0. Product choice for the body map shading.
- */
 export const MUSCLE_LOAD_LEVEL_EDGES = [0.5, 3, 6] as const;
 
 const MS_PER_HOUR = 60 * 60 * 1000;
 const MS_PER_DAY = 24 * MS_PER_HOUR;
 const WINDOW_MS = MUSCLE_LOAD_WINDOW_DAYS * MS_PER_DAY;
 
-/** Cardio and stretching don't load muscles in the way strength sets do. */
 const EXCLUDED_MECHANIC_TYPES: ReadonlySet<string> = new Set(['cardio', 'stretching']);
 
 export interface MuscleLoadSet {
@@ -67,7 +47,6 @@ interface SessionSlugAccumulator {
   latestAt: number;
 }
 
-/** Only own keys count, so names like `__proto__` or `constructor` resolve to nothing. */
 function slugsForMuscleName(name: string): MuscleSlug[] {
   if (!Object.prototype.hasOwnProperty.call(MUSCLE_TO_SLUGS, name)) {
     return [];
@@ -76,10 +55,6 @@ function slugsForMuscleName(name: string): MuscleSlug[] {
   return MUSCLE_TO_SLUGS[name];
 }
 
-/**
- * The strongest role each slug gets from one set. A slug reached by both a
- * primary and a secondary muscle is primary, and each slug is credited once.
- */
 function roleBySlugForSet(set: MuscleLoadSet): Map<MuscleSlug, 'primary' | 'secondary'> {
   const roles = new Map<MuscleSlug, 'primary' | 'secondary'>();
 
@@ -140,14 +115,6 @@ function weeklyStatusFor(weeklySets: number): MuscleLoadEntry['weeklyStatus'] {
   return 'within';
 }
 
-/**
- * Computes recent load per muscle slug.
- *
- * Each set counts once per slug it hits, weighted by role. Sets are unrated or
- * rated alike: effort ratings are too sparse to weight by, and an unrated set
- * is not a zero. Per session and slug, weights are summed and capped, then the
- * capped total decays by that session's latest set age.
- */
 export function computeMuscleLoad(
   sets: readonly MuscleLoadSet[],
   now: number
@@ -215,7 +182,6 @@ function sumWeeklySets(
   return total;
 }
 
-/** The user's own push and pull weekly sets. States volume only, asserts no ideal ratio. */
 export function pushPullComparison(
   load: ReadonlyMap<MuscleSlug, MuscleLoadEntry>
 ): VolumeComparison {
@@ -225,7 +191,6 @@ export function pushPullComparison(
   };
 }
 
-/** The user's own quadriceps and hamstring weekly sets. No ideal ratio is asserted. */
 export function quadHamstringComparison(
   load: ReadonlyMap<MuscleSlug, MuscleLoadEntry>
 ): VolumeComparison {
@@ -235,7 +200,6 @@ export function quadHamstringComparison(
   };
 }
 
-/** Body-map shading: the load level of every muscle that has any recent load. */
 export function muscleLoadSlugIntensity(
   load: ReadonlyMap<MuscleSlug, MuscleLoadEntry>
 ): Map<MuscleSlug, number> {
@@ -250,10 +214,6 @@ export function muscleLoadSlugIntensity(
   return intensity;
 }
 
-/**
- * The sets that `computeMuscleLoad` counts toward one slug at `now`, newest first. The muscle
- * detail list reads this so it can never show a set the body map doesn't count.
- */
 export function countedSetsForSlug<T extends MuscleLoadSet>(
   sets: readonly T[],
   slug: MuscleSlug,

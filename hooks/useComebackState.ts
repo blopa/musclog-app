@@ -17,9 +17,7 @@ import { type ComebackState, parseComebackState } from '@/utils/comeback/comebac
 
 export type UseComebackStateResult = {
   state: ComebackState;
-  /** Derived from the dates, never stored: a restored backup cannot read "week 14 of 4". */
   phase: ComebackPhase;
-  /** 1-based week of the ramp after any held weeks; null before a comeback starts. */
   week: number | null;
   rampWeeks: number;
   ramp: WorkoutRamp | null;
@@ -27,11 +25,6 @@ export type UseComebackStateResult = {
   isLoading: boolean;
 };
 
-/**
- * Comeback mode's state, observed from its single settings row. It is NOT part of `useSettings()`:
- * its lists grow with use ("I did my minimum today"), and a field on `SettingsState` would re-render
- * every settings consumer on each tap.
- */
 export function useComebackState(): UseComebackStateResult {
   const today = useLocalToday();
   const [raw, setRaw] = useState<string | null>(null);

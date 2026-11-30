@@ -12,13 +12,6 @@ import {
 } from './report';
 import { writeHtmlReport } from './reportHtml';
 
-/**
- * Merges the shards every project wrote into `layout-audit-report/report.{md,json}`.
- *
- * - `MUSCLOG_LAYOUT_UPDATE_BASELINE=1` accepts every current error and warning into
- *   `tests/layoutAudit/baseline.json` (commit it, with a reason per entry, to ratchet).
- * - `MUSCLOG_LAYOUT_STRICT=1` fails the run on an error the baseline has not accepted.
- */
 export default async function globalTeardown(): Promise<void> {
   const entries = readShards();
   if (entries.length === 0) {

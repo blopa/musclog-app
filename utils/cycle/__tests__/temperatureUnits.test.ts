@@ -26,7 +26,6 @@ describe('basal temperature in the person’s own unit', () => {
     expect(resolveObservationDraft({ temperatureC: '97,7' }, config, {}, 'imperial')).toEqual({
       temperatureC: 36.5,
     });
-    // Metric stays untouched, so existing payloads round-trip exactly.
     expect(
       resolveObservationDraft(observationDraft({ temperatureC: 36.42 }), config, {}, 'metric')
     ).toEqual({ temperatureC: 36.42 });

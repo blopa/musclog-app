@@ -34,7 +34,7 @@ import {
 import { CUSTOM_FOOD_BASE, MAX_CUSTOM_FOODS } from './decodeGameBoySave.layout';
 import { calculateAverage1RM } from './workoutCalculator';
 
-const BANK_SIZE = 0x2000; // 8 KB per SRAM bank
+const BANK_SIZE = 0x2000;
 const HASH_SEED = 0xa55a;
 
 // Profile header (bank 0, 0x00) — mirrors profile.h / sram.h. Used by both the
@@ -102,7 +102,6 @@ const WEIGHT_GOALS = ['lose', 'maintain', 'gain'] as const;
 
 type Ram = ArrayLike<number>;
 
-// Reads bytes out of one SRAM bank, mirroring sram.h's helpers.
 class BankReader {
   private base: number;
 
@@ -121,7 +120,6 @@ class BankReader {
     return this.u8(off) | (this.u8(off + 1) << 8);
   }
 
-  // Rolling hash over `len` bytes at `off` (sram_hash). Seed new hashes with HASH_SEED.
   hash(seed: number, off: number, len: number): number {
     let sum = seed;
     for (let i = 0; i < len; i++) {
@@ -208,10 +206,6 @@ export type GameBoySave = {
   customFoods: { checksumValid: boolean; count: number; entries: GameBoyCustomFood[] };
 };
 
-// Rolling checksum over the 23-byte profile block with the 2 checksum bytes
-// (0x03, 0x04) zeroed — mirrors db_checksum_bytes. The single source of truth
-// for both validating (decodeProfile) and writing (writeProfileChecksum) it, so
-// the encoder can never drift from the decoder.
 function profileChecksum(ram: Ram): number {
   let sum = HASH_SEED;
   for (let i = 0; i < SRAM_SAVE_SIZE; i++) {
@@ -235,7 +229,6 @@ function hashBytes(ram: Ram, seed: number, off: number, len: number): number {
   return sum;
 }
 
-// ── Profile + RTC base (bank 0, 0x00) — profile.c ──────────────────────────
 function decodeProfile(ram: Ram): GameBoyProfile {
   const r = new BankReader(ram, 0);
   const flags1 = r.u8(0x05);
@@ -266,7 +259,6 @@ function decodeProfile(ram: Ram): GameBoyProfile {
   };
 }
 
-// ── Body-weight log (bank 0, 0x40) — metrics.c ─────────────────────────────
 function decodeWeighIns(ram: Ram): GameBoySave['weighIns'] {
   const r = new BankReader(ram, 0);
   const count = r.u16(METRICS_COUNT);
@@ -289,7 +281,6 @@ function decodeWeighIns(ram: Ram): GameBoySave['weighIns'] {
   };
 }
 
-// ── Food log (bank 1) — foodlog.c ──────────────────────────────────────────
 function decodeFoodLog(ram: Ram): GameBoySave['foodLog'] {
   const r = new BankReader(ram, 1);
   const count = r.u16(FOODLOG_COUNT);
@@ -318,7 +309,6 @@ function decodeFoodLog(ram: Ram): GameBoySave['foodLog'] {
   };
 }
 
-// ── Workout log (bank 2, variable-length records) — workoutlog.c ───────────
 function decodeWorkouts(ram: Ram): GameBoySave['workouts'] {
   const r = new BankReader(ram, 2);
   const count = r.u8(WORKOUT_COUNT);
@@ -360,7 +350,6 @@ function decodeWorkouts(ram: Ram): GameBoySave['workouts'] {
   };
 }
 
-// ── Custom foods (bank 3, 100 fixed 26-byte slots) — custom_foods.c ────────
 function decodeCustomFoods(ram: Ram): GameBoySave['customFoods'] {
   const r = new BankReader(ram, 3);
   const entriesBytes = MAX_CUSTOM_FOODS * CUSTOM_FOOD_ENTRY_SIZE;
@@ -395,7 +384,6 @@ function decodeCustomFoods(ram: Ram): GameBoySave['customFoods'] {
   };
 }
 
-/* Decode a full 32 KB cartridge-SRAM image into its structured save data. */
 export function decodeGameBoySave(ram: Ram): GameBoySave {
   return {
     profile: decodeProfile(ram),
@@ -459,21 +447,13 @@ const WASMBOY_DB_VERSION = 1;
 const WASMBOY_STORE_NAME = 'keyval';
 const CARTRIDGE_HEADER_OFFSET = 0x134;
 const CARTRIDGE_HEADER_LENGTH = 27;
-const SRAM_IMAGE_SIZE = BANK_SIZE * 4; // full 32 KB cartridge RAM
+const SRAM_IMAGE_SIZE = BANK_SIZE * 4;
 
 export type GameBoyCalDate = { year: number; month: number; day: number };
 
-// A calendar date plus an optional time-of-day. The seeder writes the date into
-// the checksummed profile block and the (optional) hour/minute into the seed-hint
-// bytes; both pre-fill the onboarding date/time picker.
 export type GameBoySeedInstant = GameBoyCalDate & { hour?: number; minute?: number };
 
-/* Outcome of a seed attempt, mainly for logging/tests. */
-export type SeedGameBoyDateResult =
-  | 'created' // no save existed; minted a fresh image seeded with the date
-  | 'patched' // save existed but onboarding was incomplete; stamped the date
-  | 'already-onboarded' // save exists and onboarding is done; left untouched
-  | 'unavailable'; // IndexedDB not available (e.g. SSR)
+export type SeedGameBoyDateResult = 'created' | 'patched' | 'already-onboarded' | 'unavailable';
 
 export type SeedGameBoyDemoResult = 'demo-seeded' | 'unavailable';
 
@@ -488,7 +468,6 @@ function writeU16(ram: Uint8Array, off: number, value: number): void {
   ram[off + 1] = (value >> 8) & 0xff;
 }
 
-// Clamp to an integer in [min, max]; non-finite input falls back to min.
 const clampInt = (value: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, Math.trunc(Number.isFinite(value) ? value : min)));
 
@@ -499,16 +478,11 @@ function writeRtcDate(ram: Uint8Array, date: GameBoyCalDate): void {
   ram[SRAM_RTC_DAY] = clampInt(date.day, 1, 31);
 }
 
-// Write today's time-of-day into the seed-hint bytes (outside the checksummed
-// block, so this is independent of writeProfileChecksum). Clamped to valid RTC
-// ranges; defaults to 00:00 when no time is supplied.
 function writeSeedTime(ram: Uint8Array, instant: GameBoySeedInstant): void {
   ram[SRAM_RTC_HOUR] = clampInt(instant.hour ?? 0, 0, 23);
   ram[SRAM_RTC_MINUTE] = clampInt(instant.minute ?? 0, 0, 59);
 }
 
-// Stamp today's date into the RTC base-date fields of an existing (valid v3,
-// not-onboarded) profile block, preserving every other byte, then re-checksum.
 function seedExistingProfileDate(ram: Uint8Array, date: GameBoyCalDate): void {
   writeRtcDate(ram, date);
   writeProfileChecksum(ram);
@@ -572,7 +546,7 @@ function writeFreshProfileBlock(ram: Uint8Array, date: GameBoyCalDate): void {
   ram[0x00] = SAVE_MAGIC & 0xff;
   ram[0x01] = (SAVE_MAGIC >> 8) & 0xff;
   ram[SRAM_VERSION_OFF] = SAVE_VERSION;
-  writeRtcDate(ram, date); // sets FLAGS2 rtc_is_set bit + date bytes
+  writeRtcDate(ram, date);
   writeProfileChecksum(ram);
 }
 
@@ -599,13 +573,6 @@ function isLoadableProfile(profile: GameBoyProfile): boolean {
   return profile.magicValid && profile.version === SAVE_VERSION && profile.checksumValid;
 }
 
-/*
- * Return a 32 KB copy of `existing` (other banks — weigh-ins, food log, workouts,
- * custom foods — preserved) with `date` stamped into the profile's RTC base date.
- * A loadable v3 profile (valid magic + version + checksum) is patched in place;
- * anything else gets a fresh profile block. Pure — exported for the seeder below
- * and for tests.
- */
 export function stampGameBoyTodayDate(
   existing: Ram,
   today: GameBoySeedInstant = localToday()
@@ -820,7 +787,6 @@ function localToday(): GameBoySeedInstant {
   };
 }
 
-// Open DB `wasmboy` v1, creating the `keyval` store if this is the first open.
 function openWasmBoyKeyvalRaw(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(WASMBOY_DB_NAME, WASMBOY_DB_VERSION);

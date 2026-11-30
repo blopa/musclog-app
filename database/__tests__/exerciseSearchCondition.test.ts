@@ -59,7 +59,6 @@ describe('exerciseSearchCondition', () => {
         {
           kind: 'or',
           conditions: [
-            // Wrapped in spaces: the stored text is padded, so this only matches the whole word.
             containsWord(' rdl '),
             { kind: 'and', conditions: [containsWord('romanian'), containsWord('deadlift')] },
           ],
@@ -74,7 +73,6 @@ describe('exerciseSearchCondition', () => {
 
     expect(patterns.length).toBeGreaterThan(0);
     for (const pattern of patterns) {
-      // The only % are the two delimiters; nothing the user typed survives as a wildcard.
       expect(pattern).toMatch(/^%[^%_\\']*%$/);
     }
   });

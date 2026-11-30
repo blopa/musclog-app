@@ -23,15 +23,8 @@ import { NutritionQualityData } from './NutritionQualityData';
 
 export type { MealIngredient };
 
-/** Collapsed-accordion preview height; the fade gradient below spans exactly this band. */
 const ACCORDION_COLLAPSED_HEIGHT = 110;
 
-/**
- * Where the fade reaches each opacity, in dp from the top of the collapsed preview: a few
- * legible dp, then a quick ramp to opaque. Divided by the band height at the use site so the
- * ramp keeps its tuned dp geometry if ACCORDION_COLLAPSED_HEIGHT ever changes, rather than
- * stretching with it.
- */
 const FADE_STOP_DP = { clear: 0, half: 10, most: 30, nearly: 52, opaque: 72 } as const;
 const fadeLocation = (dp: number) => dp / ACCORDION_COLLAPSED_HEIGHT;
 
@@ -56,7 +49,6 @@ type NutritionalData = {
   zinc?: number;
 };
 
-/** How food details were opened: saved food, log, meal, or external catalog (barcode scan / search preload). */
 export type FoodDetailsNutritionSectionMode =
   'meal' | 'foodLog' | 'food' | 'externalProduct' | null;
 
@@ -73,7 +65,6 @@ type FoodNutritionSectionProps = {
   protein?: number;
   onTryAnotherSource?: () => void;
   isRefetchingSource?: boolean;
-  /** After alternate sources were tried with no usable data — show edit-only message, no "try another" link. */
   alternateSourceNotFound?: boolean;
   caloriesTooLowWarning?: {
     inferredCalories: number;
@@ -108,7 +99,6 @@ export function FoodNutritionSectionCard({
   useQualityAccordion = true,
 }: FoodNutritionSectionProps) {
   const theme = useTheme();
-  /** Whatever surface this card sits on — the fade below has to blend into it, not the screen. */
   const surfaceColor = useSurfaceColor();
   const { t } = useTranslation();
   const { formatRoundedDecimal } = useFormatAppNumber();

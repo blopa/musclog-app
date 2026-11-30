@@ -134,7 +134,6 @@ describe('loadCoachSnapshot', () => {
 
     const text = await loadCoachSnapshot(NOW);
 
-    // 150 g logged carbs include 14 g fiber: 136 g digestible.
     expect(text).toContain('carbs 136/200 g');
     expect(text).not.toContain('carbs 150/200 g');
   });
@@ -190,7 +189,6 @@ describe('loadCoachSnapshot', () => {
 
     const text = await loadCoachSnapshot(NOW);
 
-    // 0.8 kg is 1.76 lb, shown to one decimal.
     expect(text).toContain('- Weight: down 1.8 lbs over the last 28 days.');
   });
 

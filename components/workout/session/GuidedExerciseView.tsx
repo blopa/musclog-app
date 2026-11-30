@@ -46,7 +46,6 @@ import { draftFromPrevious, type SetDraftField, stepInput } from './setDraft';
 
 const HERO_HEIGHT = 260;
 
-/** Decimal places a step needs to stay exact: 2.5 → 1, 1.25 → 2, 5 → 0. */
 const stepFractionDigits = (step: number) => {
   for (let digits = 0; digits <= 3; digits++) {
     if (Math.abs(Math.round(step * 10 ** digits) - step * 10 ** digits) < 1e-9) {
@@ -71,9 +70,7 @@ function StepperField({
 }: {
   label: string;
   unit?: string;
-  /** The app calculated this number (see `adjustedFields`); the user has not typed over it. */
   adjusted?: boolean;
-  /** The value stopped the last completion (see `setDraftProblem`). */
   invalid?: boolean;
   value: string;
   step: number;
@@ -126,11 +123,6 @@ function StepperField({
   );
 }
 
-/**
- * The Guided view: one set at a time, large enough to read from the bench, over the exercise's
- * photo. It edits the same drafts and saves through the same controller as Inline, so switching
- * views changes only what is drawn.
- */
 export function GuidedExerciseView({
   block,
   exercise,
@@ -158,7 +150,6 @@ export function GuidedExerciseView({
   block: SessionBlock;
   exercise: Exercise;
   row: SessionSetRowModel;
-  /** The user's typed values, when there are any; `values` falls back to the set's own. */
   draft?: Partial<SessionDraft>;
   values: SessionDraft;
   state: GuidanceState;
@@ -169,9 +160,7 @@ export function GuidedExerciseView({
   notes: SessionNote[];
   warmup: 'add' | 'remove' | null;
   busy: boolean;
-  /** The field that stopped the last attempt to complete this set, until the user edits it. */
   invalidField?: SetDraftField | null;
-  /** "Up next" — the set after this one, already resolved through the superset order. */
   nextLabel?: string;
   onPreviousExercise?: () => void;
   onNextExercise?: () => void;
@@ -267,7 +256,6 @@ export function GuidedExerciseView({
 
         <ExerciseNotes notes={notes} onPress={() => onAction('notes')} />
 
-        {/* Last time sits above the numbers it informs; one tap repeats it. */}
         {previous ? (
           <TextButton
             label={t('trainingFlow.previous', {
@@ -360,11 +348,6 @@ export function GuidedExerciseView({
   );
 }
 
-/**
- * Complete (or reopen) the Guided set. It is pinned above the rest bar by `WorkoutTrainingView`
- * rather than placed at the end of the scroll: under the hero, steppers and guidance it sat below
- * the fold on a 390×844 phone, so the one action taken on every set needed a scroll first.
- */
 export function GuidedCompleteButton({
   setId,
   done,

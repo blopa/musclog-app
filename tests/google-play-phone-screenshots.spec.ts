@@ -17,15 +17,9 @@ import { clickTopmost, localeCopy } from './layoutAudit/flowKit';
 import { selectAppLanguage } from './layoutAudit/language';
 import { bundledLocales } from './layoutAudit/locales';
 
-// Raw phone captures (`<locale>/<name>.png`) for the composer that frames them. The App Store
-// config (`playwright.app-store-phone.config.ts`) runs this same spec at an iPhone's size and
-// names its own folder through the project's `outputRoot` metadata.
 const DEFAULT_OUTPUT_ROOT = path.join('screenshots', 'google-play', 'phone');
-// The workout the demo data holds that reads as a real session (seeded names are not localized).
 const WORKOUT_NAME = 'Leg Day / Squats';
-// The workout view captured: Guided (photo hero and steppers) or Inline (the set list).
 const SESSION_VIEW: 'guided' | 'inline' = 'inline';
-// The first breakfast entry of the seeded diary (seeded names are not localized).
 const DIARY_FOOD_NAME = 'Greek Yogurt';
 const FOOD_DETAILS_SCROLL_PX = 420;
 const DIARY_SCROLL_PX = 430;
@@ -39,9 +33,6 @@ const OFF_PRODUCT_FIXTURE = fs.readFileSync(
 
 for (const locale of bundledLocales()) {
   test.describe(`Google Play phone screenshots (${locale})`, () => {
-    // The browser stays en-US: demo seeding resolves exercises by their English names, and a browser
-    // locale of ru-RU seeds the catalogue in Russian, leaving the demo workouts without sets. The
-    // app switches language through Settings below, as the layout audit does.
     test.use({ reducedMotion: 'reduce', locale: 'en-US', actionTimeout: 15000 });
     test.setTimeout(1800000);
 
@@ -65,7 +56,6 @@ for (const locale of bundledLocales()) {
         await selectAppLanguage(page, locale);
       }
 
-      // Scrolls the page's own scroller (the tallest scrollable element) by `px` CSS pixels.
       const scrollMain = async (px: number) => {
         await page.evaluate((delta) => {
           const scrollers = [...document.querySelectorAll<HTMLElement>('*')].filter(
@@ -76,7 +66,6 @@ for (const locale of bundledLocales()) {
         }, px);
       };
 
-      // Scrolls the scroller under the screen's centre: an open modal's, not the page behind it.
       const scrollTopmost = async (px: number) => {
         await page.evaluate((delta) => {
           let node = document.elementFromPoint(
@@ -94,11 +83,8 @@ for (const locale of bundledLocales()) {
       await navigateTo(page, APP_URL);
       await shot('01-home');
 
-      // Food Details, where a food is logged from (amount, meal, date): the seeded diary's first
-      // food opened the way a person opens it, by tapping it in the diary.
       await navigateTo(page, `${APP_URL}/nutrition/food`);
       await page.getByText(DIARY_FOOD_NAME, { exact: true }).first().waitFor({ timeout: 30000 });
-      // The first diary card is the seeded breakfast's first food.
       await clickTopmost(page.getByTestId('food-item-menu'));
       await clickTopmost(
         page.getByText(copy('food', ['food', 'actions', 'duplicate']), { exact: true })
@@ -111,17 +97,14 @@ for (const locale of bundledLocales()) {
       await scrollTopmost(FOOD_DETAILS_SCROLL_PX);
       await shot('03-food-details', 1500);
 
-      // The diary itself, scrolled past the summary so several meals are in view.
       await navigateTo(page, `${APP_URL}/nutrition/food`);
       await scrollMain(DIARY_SCROLL_PX);
       await shot('04-food', 1500);
 
-      // Progress scrolled down to the charts.
       await navigateTo(page, `${APP_URL}/progress`);
       await scrollMain(PROGRESS_SCROLL_PX);
       await shot('05-progress', 2000);
 
-      // Past workouts: Workouts → menu → Workout history → one session.
       await navigateTo(page, `${APP_URL}/workout/workouts`);
       await clickTopmost(
         page.getByRole('button', { name: copy('workouts', ['workouts', 'title']) })
@@ -139,7 +122,6 @@ for (const locale of bundledLocales()) {
       await scrollMain(PAST_WORKOUT_SCROLL_PX);
       await shot('06-past-workout', 1500);
 
-      // The one-time welcome sheet is closed through its own button.
       await navigateTo(page, `${APP_URL}/weekly-review`);
       const welcome = page.locator('[data-testid="weekly-review-welcome"]');
       if ((await welcome.count()) > 0) {
@@ -155,7 +137,6 @@ for (const locale of bundledLocales()) {
 
       await shot('07-weekly-review', 2000);
 
-      // Goals management opens from the day summary's menu.
       await navigateTo(page, `${APP_URL}/nutrition/food`);
       await clickTopmost(page.getByTestId('daily-summary-menu'));
       await clickTopmost(
@@ -169,7 +150,6 @@ for (const locale of bundledLocales()) {
         .waitFor();
       await shot('08-goals', 2000);
 
-      // A live session, started from the library the way a person starts it.
       await navigateTo(page, `${APP_URL}/workout/workouts`);
       const card = page
         .getByTestId('workout-card-preview')

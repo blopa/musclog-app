@@ -7,22 +7,20 @@ import Food from '@/database/models/Food';
 import { FoodService } from '@/database/services/FoodService';
 import { handleError } from '@/utils/handleError';
 
-// Hook parameters
 export interface UseFoodsParams {
-  mode?: 'list' | 'search' | 'favorites'; // Default: 'list'
-  searchTerm?: string; // For search mode
-  brand?: string; // Filter by brand
-  source?: 'user' | 'usda' | 'ai' | 'openfood' | 'foundation'; // Filter by source
-  initialLimit?: number; // Default: 20
-  batchSize?: number; // Default: 20
-  getAll?: boolean; // If true, fetch all foods (no pagination)
-  enableReactivity?: boolean; // Default: true
-  visible?: boolean; // For modal visibility control, default: true
-  sortBy?: 'name' | 'created_at' | 'updated_at' | 'calories'; // Default: 'name'
-  sortOrder?: 'asc' | 'desc'; // Default: 'asc'
+  mode?: 'list' | 'search' | 'favorites';
+  searchTerm?: string;
+  brand?: string;
+  source?: 'user' | 'usda' | 'ai' | 'openfood' | 'foundation';
+  initialLimit?: number;
+  batchSize?: number;
+  getAll?: boolean;
+  enableReactivity?: boolean;
+  visible?: boolean;
+  sortBy?: 'name' | 'created_at' | 'updated_at' | 'calories';
+  sortOrder?: 'asc' | 'desc';
 }
 
-// Return type for list/search/favorites mode
 export type UseFoodsResult = {
   foods: Food[];
   isLoading: boolean;
@@ -33,9 +31,6 @@ export type UseFoodsResult = {
   totalCount?: number;
 };
 
-/**
- * Hook for managing foods data with reactive updates
- */
 export function useFoods({
   mode = 'list',
   searchTerm,
@@ -49,7 +44,6 @@ export function useFoods({
   sortBy = 'name',
   sortOrder = 'asc',
 }: UseFoodsParams = {}): UseFoodsResult {
-  // State
   const [foods, setFoods] = useState<Food[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
@@ -57,7 +51,6 @@ export function useFoods({
   const [currentOffset, setCurrentOffset] = useState(0);
   const [totalCount, setTotalCount] = useState<number | undefined>();
 
-  // Load initial batch of foods
   const loadInitialFoods = useCallback(async () => {
     if (!visible) {
       setIsLoading(false);
@@ -71,17 +64,14 @@ export function useFoods({
       let foodsList: Food[];
 
       if (mode === 'search' && searchTerm) {
-        // Search mode
         foodsList = await FoodService.searchFoods(searchTerm);
-        setHasMore(false); // No pagination for search currently
+        setHasMore(false);
         setCurrentOffset(foodsList.length);
       } else if (mode === 'favorites') {
-        // Favorites mode
         foodsList = await FoodService.getFavoriteFoods();
-        setHasMore(false); // No pagination for favorites currently
+        setHasMore(false);
         setCurrentOffset(foodsList.length);
       } else {
-        // List mode — fetch once and reuse for both slicing and total count
         if (getAll) {
           foodsList = await FoodService.getAllFoods();
           setHasMore(false);
@@ -106,7 +96,6 @@ export function useFoods({
     }
   }, [visible, mode, searchTerm, initialLimit, getAll]);
 
-  // Load more foods (pagination)
   const loadMore = useCallback(async () => {
     if (
       isLoadingMore ||
@@ -116,17 +105,14 @@ export function useFoods({
       mode === 'search' ||
       mode === 'favorites'
     ) {
-      // Don't load more for search/favorites modes or if getAll is true
       return;
     }
 
     setIsLoadingMore(true);
 
-    // Small delay to ensure React processes the state update and shows loading state
     await new Promise<void>((resolve) => setTimeout(resolve, 1));
 
     try {
-      // Get all foods and slice the next batch
       const allFoods = await FoodService.getAllFoods();
       const moreFoods = allFoods.slice(currentOffset, currentOffset + batchSize);
 
@@ -136,13 +122,11 @@ export function useFoods({
         return;
       }
 
-      // Append to existing foods
       setFoods((prev) => [...prev, ...moreFoods]);
 
       const newOffset = currentOffset + moreFoods.length;
       setCurrentOffset(newOffset);
 
-      // Check if there are more foods
       if (moreFoods.length < batchSize) {
         setHasMore(false);
       } else {
@@ -157,15 +141,12 @@ export function useFoods({
     }
   }, [isLoadingMore, hasMore, visible, currentOffset, batchSize, mode, getAll]);
 
-  // Refresh data
   const refresh = useCallback(async () => {
     await loadInitialFoods();
   }, [loadInitialFoods]);
 
-  // Observe database changes for reactivity
   useEffect(() => {
     if (!enableReactivity || !visible) {
-      // Still load initial data even if reactivity is disabled
       if (visible) {
         const run = () => {
           void loadInitialFoods();
@@ -177,14 +158,14 @@ export function useFoods({
       return;
     }
 
-    // Build query based on mode and filters
-    let query = database.get<Food>('foods').query(
-      Q.where('deleted_at', Q.eq(null)),
-      Q.sortBy(sortBy, sortOrder === 'asc' ? Q.asc : Q.desc),
-      Q.take(1) // Only need to know if there are any changes
-    );
+    let query = database
+      .get<Food>('foods')
+      .query(
+        Q.where('deleted_at', Q.eq(null)),
+        Q.sortBy(sortBy, sortOrder === 'asc' ? Q.asc : Q.desc),
+        Q.take(1)
+      );
 
-    // Add mode-specific filters
     if (mode === 'favorites') {
       query = query.extend(Q.where('is_favorite', true));
     }
@@ -199,7 +180,6 @@ export function useFoods({
 
     const subscription = query.observe().subscribe({
       next: () => {
-        // When a food is created/updated, reload the initial batch
         loadInitialFoods();
       },
       error: (err) => {
@@ -207,7 +187,6 @@ export function useFoods({
       },
     });
 
-    // Load initial data
     const runInit = () => {
       void loadInitialFoods();
     };
@@ -217,7 +196,6 @@ export function useFoods({
     return () => subscription.unsubscribe();
   }, [enableReactivity, visible, mode, brand, source, sortBy, sortOrder, loadInitialFoods]);
 
-  // Memoized result
   const result = useMemo(
     () => ({
       foods,

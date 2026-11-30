@@ -19,69 +19,18 @@ import type { NavCenterAction } from '@/constants/settings';
 /** Android 13 (API 33): the first version with a strictly on-device recognizer. */
 export const MIN_ANDROID_ON_DEVICE_SPEECH_API = 33;
 
-/** A hold shorter than this with nothing heard was a tap: the person is told to hold instead. */
 export const MIN_VOICE_HOLD_MS = 400;
 
-/**
- * After letting go, the recognizer has this long to deliver its last result and end. Past it the
- * hold is closed with what was heard, so a recognizer that never ends cannot leave the button
- * stuck.
- */
 export const VOICE_FINISH_TIMEOUT_MS = 6000;
 
-/** How far up a held finger slides to lock the hold, so it goes on hands-free. */
-export const VOICE_LOCK_DISTANCE = 80;
-
-/**
- * How far down it slides to throw the hold away. Shorter than the lock distance because there is
- * little screen under the bottom bar's button.
- */
-export const VOICE_CANCEL_DISTANCE = 36;
-
-/**
- * A locked hold goes on when the recognizer ends by itself. This many restarts in a row that hear
- * nothing new end it instead, so a forgotten microphone does not stay on.
- */
 export const MAX_LOCKED_SILENT_RESTARTS = 3;
 
-/**
- * A held finger's vertical travel (screen coordinates, negative is up): how far it is towards
- * locking and towards cancelling, each 0..1, and which of the two it has reached.
- */
-export type VoiceDrag = { lock: number; cancel: number; action: 'lock' | 'cancel' | null };
-
-export const NO_VOICE_DRAG: VoiceDrag = { lock: 0, cancel: 0, action: null };
-
-/** Progress moves in tenths, so a moving finger re-renders a few times and not on every event. */
-const dragProgress = (distance: number, full: number) =>
-  Math.floor(Math.min(Math.max(distance / full, 0), 1) * 10) / 10;
-
-export function voiceDrag(dy: number): VoiceDrag {
-  const lock = dragProgress(-dy, VOICE_LOCK_DISTANCE);
-  const cancel = dragProgress(dy, VOICE_CANCEL_DISTANCE);
-  let action: VoiceDrag['action'] = null;
-
-  if (lock === 1) {
-    action = 'lock';
-  } else if (cancel === 1) {
-    action = 'cancel';
-  }
-
-  return { lock, cancel, action };
-}
-
-/** The two fields of React Native's `Platform` this module reads. */
 export type SpeechPlatform = { OS: string; Version: string | number };
 
-/** Whether this browser has the Web Speech API (Chrome, Edge and Safari do; Firefox does not). */
 export function browserHasSpeechRecognition(scope: object = globalThis): boolean {
   return 'SpeechRecognition' in scope || 'webkitSpeechRecognition' in scope;
 }
 
-/**
- * Whether voice input is offered: on a phone that can recognize speech without the audio leaving
- * it, or in a browser that can recognize speech at all.
- */
 export function canOfferVoiceInput(
   { OS, Version }: SpeechPlatform,
   browserScope: object = globalThis
@@ -101,11 +50,6 @@ export function canOfferVoiceInput(
   return false;
 }
 
-/**
- * What the bottom bar's centre button is: the chosen action when this device can do it, otherwise
- * the camera when there is one, otherwise nothing (the bar then has four tabs). A camera choice on
- * a device without a camera stays empty: it is never swapped for the microphone unasked.
- */
 export function resolveNavCenterAction(
   choice: NavCenterAction,
   device: { voiceAvailable: boolean; hasCamera: boolean }
@@ -136,22 +80,15 @@ export function applySpeechResult(
     return { finals: transcript.finals, interim: text };
   }
 
-  // An empty final closes the segment without adding to it; the interim it replaced goes too,
-  // since the recognizer decided it was not speech.
   return { finals: text ? [...transcript.finals, text] : transcript.finals, interim: '' };
 }
 
-/** Closes the segment being spoken, for a recognizer that is started again mid-hold. */
 export function commitInterim(transcript: Transcript): Transcript {
   return transcript.interim
     ? applySpeechResult(transcript, { text: transcript.interim, isFinal: true })
     : transcript;
 }
 
-/**
- * Whether a locked hold starts the recognizer again after it ended by itself: nothing but silence
- * went wrong, and it has not been silent for too many restarts in a row.
- */
 export function shouldResumeLockedHold(session: {
   failure: VoiceFailure | null;
   silentRestarts: number;
@@ -161,7 +98,6 @@ export function shouldResumeLockedHold(session: {
   return onlySilence && session.silentRestarts < MAX_LOCKED_SILENT_RESTARTS;
 }
 
-/** The text heard so far, segments joined by a space. */
 export function transcriptText(transcript: Transcript): string {
   return [...transcript.finals, transcript.interim].filter((part) => part.length > 0).join(' ');
 }
@@ -177,10 +113,6 @@ export const VOICE_FAILURES = [
 ] as const;
 export type VoiceFailure = (typeof VOICE_FAILURES)[number];
 
-/**
- * Failures the person has to act on (allow the microphone, get the language, use another device):
- * they are shown even after a tap, while a tap's incidental error is not.
- */
 const BLOCKING_FAILURES: ReadonlySet<VoiceFailure> = new Set([
   'permission',
   'languageMissing',
@@ -211,17 +143,11 @@ export function voiceFailureForError(code: string): VoiceFailure | null {
   }
 }
 
-/** How a finished hold is shown: its text, why there is none, or a "hold it" hint after a tap. */
 export type VoiceOutcome =
   | { kind: 'text'; text: string }
   | { kind: 'failure'; failure: VoiceFailure }
   | { kind: 'tooShort' };
 
-/**
- * Anything heard wins, even when the session ended in an error (an interruption mid-sentence
- * keeps the words already recognized). With nothing heard, a blocking failure is shown; a tap is
- * a hint; anything else is the failure or "nothing heard".
- */
 export function voiceOutcome(hold: {
   text: string;
   failure: VoiceFailure | null;
@@ -244,14 +170,8 @@ export function voiceOutcome(hold: {
   return { kind: 'failure', failure: hold.failure ?? 'nothingHeard' };
 }
 
-/** The most of a hold's text the listening overlay shows at once. */
 export const VOICE_CAPTION_MAX_CHARS = 220;
 
-/**
- * The overlay's live caption. Long dictation keeps its NEWEST words (what the person is checking
- * as they speak), cut at a word and led by an ellipsis, instead of the opening that a line clamp
- * would keep.
- */
 export function voiceCaption(text: string, maxChars: number = VOICE_CAPTION_MAX_CHARS): string {
   const trimmed = text.trim();
   if (trimmed.length <= maxChars) {
@@ -267,7 +187,6 @@ export function voiceCaption(text: string, maxChars: number = VOICE_CAPTION_MAX_
 
 export type VoiceCaptionSize = 'large' | 'medium' | 'small';
 
-/** A short command reads big; longer dictation steps down so the newest words still fit. */
 export function voiceCaptionSize(caption: string): VoiceCaptionSize {
   if (caption.length <= 60) {
     return 'large';

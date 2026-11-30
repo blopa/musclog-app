@@ -1,14 +1,7 @@
-/**
- * Import date cells. Wall-clock text stays exactly as written (never through
- * UTC). A zoned timestamp is an instant, converted to the device's local day.
- * `now` is injected so the future-date check is deterministic in tests.
- */
-
 const MAX_DATE_CELL_LENGTH = 80;
 const EARLIEST_IMPORT_YEAR = 1900;
 const MS_PER_DAY = 86_400_000;
 const MS_PER_MINUTE = 60_000;
-/** The widest real-world UTC offset. */
 const MAX_ZONE_OFFSET_HOURS = 14;
 
 export type ParsedDateText =
@@ -20,10 +13,6 @@ export type ImportDateResult =
   | { kind: 'badDate' }
   | { kind: 'futureDate' };
 
-/**
- * A time at the end of the cell, after a separator (space, `T` or comma).
- * Groups: hour, minute, second, am/pm, zone. Anchored, with bounded quantifiers.
- */
 const TIME_TAIL =
   /(?:^|[\sT,])(\d{1,2}):(\d{2})(?::(\d{2})(?:[.,]\d{1,9})?)?(?:\s*([ap])\.?\s*m\.?)?(?:\s*(z|utc|[+-]\d{2}:?\d{2}))?$/i;
 const ISO_DATE = /^(\d{4})([-/.])(\d{1,2})\2(\d{1,2})$/;
@@ -43,7 +32,6 @@ interface TimeOfDay {
   zone: string | null;
 }
 
-/** Month names and abbreviations (accents and dots folded away) for the bundled languages. */
 const MONTH_WORDS: readonly (readonly [number, readonly string[]])[] = [
   [
     1,
@@ -113,7 +101,6 @@ const ACCENT_FOLDS: readonly (readonly [RegExp, string])[] = [
   [/ß/g, 'ss'],
 ];
 
-/** Parses a date cell's text without a reference time. Null when it is not a date. */
 export function parseDateText(cell: string): ParsedDateText | null {
   if (typeof cell !== 'string') {
     return null;
@@ -153,12 +140,6 @@ export function parseDateText(cell: string): ParsedDateText | null {
   return { zoned: true, ms: wallMs - offset * MS_PER_MINUTE };
 }
 
-/**
- * The local day and minute of an import cell, or why it was rejected. A
- * wall-clock time keeps its written day and minute; a zoned one is converted
- * to this device's local clock. Anything more than a day in the future is
- * rejected.
- */
 export function parseImportDate(cell: string, now: Date): ImportDateResult {
   const parsed = parseDateText(cell);
   if (!parsed) {
@@ -262,7 +243,6 @@ function parseDatePart(part: string): YearMonthDay | null {
   return parseWordDate(part);
 }
 
-/** Spreadsheet dates are day-first when ambiguous; a part above 12 settles the order. */
 function dayFirstUnlessImpossible(
   first: number,
   second: number,

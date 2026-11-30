@@ -30,7 +30,6 @@ describe('classifyAiOnboardingError for Musclog Iron', () => {
   });
 
   it('checks the hosted budget before the generic credits error', () => {
-    // A HostedBudgetError is an AiCreditsError too; it must not read as the plain credits case.
     expect(classifyAiOnboardingError(new HostedAiError('budget'))).not.toBe('credits');
   });
 });

@@ -637,7 +637,6 @@ describe('unloadLocalModel serialization', () => {
     const result = await outcome;
     expect((result as { error?: unknown }).error).toBeInstanceOf(AiCancelledError);
 
-    // The next request is not poisoned by the earlier stop.
     mockCompletionImpl = async () => ({ text: 'fine' });
     await expect(generateWithLocalModel({ messages })).resolves.toMatchObject({ text: 'fine' });
   });
@@ -794,7 +793,6 @@ describe('embedWithVoiceRouter', () => {
     modelPath: 'file:///x/router.gguf',
     projectorPath: null,
   };
-  // Read at each use: an earlier test resets the module registry, which replaces the mock.
   const initLlama = () => jest.requireMock('llama.rn').initLlama as jest.Mock;
 
   function makeEncoder(embedding: (text: string) => Promise<{ embedding: number[] }>) {
@@ -880,8 +878,6 @@ describe('embedWithVoiceRouter', () => {
     await embedWithVoiceRouter(['hello']);
     await generateWithLocalModel({ messages });
 
-    // One language-model load (the first generate); the embed loaded its own encoder, and the
-    // second generate reused the language model.
     expect(initLlama()).toHaveBeenCalledTimes(2);
     expect(initLlama().mock.calls[0][0]).toMatchObject({ model: '/models/m.gguf' });
     expect(initLlama().mock.calls[1][0]).toMatchObject({ embedding: true });

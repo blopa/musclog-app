@@ -78,9 +78,6 @@ describe('WorkoutPlanRepository', () => {
   });
 
   it('resolves schedules from all three calendar stores in one read', async () => {
-    // The read `NotificationService` and `WorkoutService.getUpcomingScheduledWorkouts` had a copy
-    // of each. Its job is to consult exactly these three tables and hand them to the ownership
-    // rule — a caller that reads only `schedules` silently loses every planned workout.
     const rows: Record<string, unknown[]> = {
       schedules: [
         { templateId: 'planned', dayOfWeek: 'Friday', reminderTime: '17:30' },
@@ -103,7 +100,6 @@ describe('WorkoutPlanRepository', () => {
       'workout_plan_templates',
       'workout_plans',
     ]);
-    // The plan owns `planned`'s calendar, so its standalone Friday row is ignored entirely.
     expect(resolved).toEqual([
       { templateId: 'planned', planId: 'p1', dayIndex: 0, reminderTime: '08:00' },
       { templateId: 'standalone', dayIndex: 1, reminderTime: '09:15' },

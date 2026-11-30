@@ -16,8 +16,6 @@ export function RestTimerControls({ onMinus5s, onSkipRest, onPlus5s }: RestTimer
   const theme = useTheme();
   const { t } = useTranslation();
 
-  // The ±5 s adjusters share one row and Skip takes the full row beneath. Three items side by side
-  // left Skip a sliver of a 264pt screen at large text ("Пропустить отдых" cannot fit there).
   return (
     <View className="w-full max-w-sm gap-3">
       <View className="flex-row items-center gap-3">

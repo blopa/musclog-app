@@ -1,8 +1,6 @@
 import { normalizeMemoryText } from './coachMemories';
 
-/** Length of the word run that is compared. */
 export const COPY_RUN_WORDS = 6;
-/** A reply is a copy when at least this share of its word runs occur in one earlier reply. */
 export const COPY_SHARE_THRESHOLD = 0.5;
 
 export function copyWords(text: string): string[] {

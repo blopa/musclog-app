@@ -42,7 +42,7 @@
       "progressInsightFailed": "Impossible d'analyser la progression. Réessaie plus tard.",
       "nutritionInsightFailed": "Impossible de vérifier la nutrition. Réessaie plus tard.",
       "trackMealFailed": "Je n'ai pas pu estimer les macros de ce repas. Peux-tu le décrire plus en détail ?",
-      "featureRequiresCloudAi": "Cette fonction n'est pas disponible avec Apple Intelligence. Passe à OpenAI ou Gemini dans les réglages.",
+      "featureRequiresCloudAi": "Cette fonction n'est pas disponible avec l'IA sur ton téléphone. Passe à un autre fournisseur d'IA dans les réglages.",
       "filePickFailed": "Échec de la sélection du fichier. Réessaie.",
       "creditsExhausted": "Il semble que tes crédits IA soient épuisés. Vérifie ta clé API ou ta facturation dans les réglages.",
       "rateLimited": "Attends un instant avant d'envoyer un autre message.",

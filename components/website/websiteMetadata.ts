@@ -31,14 +31,9 @@ export function absoluteUrl(path: string): string {
     : `${SITE_ORIGIN}${path.startsWith('/') ? path : `/${path}`}`;
 }
 
-/** The link-preview image's size; `scripts/generate-seo-images.js` draws it at exactly this size. */
 export const SEO_IMAGE_WIDTH = 1200;
 export const SEO_IMAGE_HEIGHT = 630;
 
-/**
- * The link-preview image of a locale (by URL prefix), drawn at build time by
- * `scripts/generate-seo-images.js` into `public/images/seo/` and never committed.
- */
 export function seoImageUrl(prefix: string): string {
   return absoluteUrl(`/images/seo/${prefix}.jpg`);
 }
@@ -64,7 +59,6 @@ export function websiteCopy(language = 'en-us') {
 export type PageSeo = {
   title: string;
   description: string;
-  /** The LOGICAL path (`/tools/protein-calculator`); the language prefix is added per locale. */
   canonicalPath: string;
   robots?: string;
   keywords?: string;
@@ -76,8 +70,6 @@ export type PageSeo = {
 export function metadataForPage(page: PageSeo, language = 'en-us'): Metadata {
   const copy = websiteCopy(language).seo;
   const wanted = localeForLanguage(language);
-  // A page with no copy in the visitor's language (the blog) is published in English only, and so
-  // is its canonical; an unprefixed page (`/open`) keeps its address.
   const available = localePrefixesFor(page.canonicalPath);
   const prefix = available.includes(wanted.prefix)
     ? wanted.prefix
@@ -85,7 +77,6 @@ export function metadataForPage(page: PageSeo, language = 'en-us'): Metadata {
   const locale = localeByPrefix(prefix).ogLocale;
   const canonicalUrl = absoluteUrl(localizedPath(page.canonicalPath, prefix));
   const alternates = hreflangAlternatePaths(page.canonicalPath);
-  // The picture follows the language the page is published in, like its canonical.
   const imageUrl = seoImageUrl(prefix);
   return {
     title: page.title,
@@ -148,15 +139,10 @@ export function fixedPageMetadata(routeKey: WebsiteSeoRouteKey, language = 'en-u
   return metadataForPage(fixedPageSeo(routeKey, language), language);
 }
 
-/** The i18n language of a route's `[locale]` param (`pt-br` -> `pt-BR`); English when absent. */
 export function languageForLocaleParam(param: string | string[] | undefined): string {
   return localeByPrefix(Array.isArray(param) ? param[0] : param).language;
 }
 
-/**
- * The `generateMetadata` export of a page with a fixed route key: the page's own copy for the
- * `[locale]` the route was exported for, with its canonical and `hreflang` alternates.
- */
 export function fixedMetadataFor(routeKey: WebsiteSeoRouteKey): GenerateMetadataFunction {
   return (_request, params) => fixedPageMetadata(routeKey, languageForLocaleParam(params?.locale));
 }
@@ -180,7 +166,6 @@ export function blogListingSeo(page: number, category?: string, language = 'en-u
   };
 }
 
-/** SEO for one page of a tag's listing. `tagLabel` is the tag as written on the posts. */
 export function blogTagSeo(
   page: number,
   tag: string,

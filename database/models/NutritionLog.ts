@@ -13,7 +13,6 @@ import FoodPortion from './FoodPortion';
 
 export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'other';
 
-/** Scale every micro value by `scale`, clamping negatives like getNutrients() does. */
 function scaleMicros(micros: MicrosData, scale: number): MicrosData {
   const scaled: MicrosData = {};
   for (const [key, value] of Object.entries(micros)) {
@@ -39,13 +38,11 @@ export interface DecryptedNutritionLogSnapshot {
   snapshotBasis?: FoodNutritionBasis;
 }
 
-/** The snapshot fields getNutrients() reads: the macros and micros, never the food name. */
 type LoggedNutrientSnapshot = Pick<
   DecryptedNutritionLogSnapshot,
   'loggedCalories' | 'loggedProtein' | 'loggedCarbs' | 'loggedFat' | 'loggedFiber' | 'loggedMicros'
 >;
 
-/** Whether the decrypted macros form a usable snapshot (legacy rows fall back to the food). */
 function isCompleteSnapshot(s: LoggedNutrientSnapshot): boolean {
   return (
     typeof s.loggedCalories === 'number' &&
@@ -67,14 +64,13 @@ export default class NutritionLog extends Model {
 
   @field('food_id') declare foodId: string;
   @field('external_id') externalId?: string;
-  @field('date') declare date: number; // Consumed datetime (day + time-of-day) ms; day-grouping via utcNormalizedDayKey
-  @field('timezone') timezone?: string; // UTC offset captured when logged (e.g. "-05:00")
-  @field('type') declare type: MealType; // 'breakfast', 'lunch', 'dinner', 'snack', 'other'
+  @field('date') declare date: number;
+  @field('timezone') timezone?: string;
+  @field('type') declare type: MealType;
 
-  @field('amount') declare amount: number; // Quantity eaten
-  @field('portion_id') portionId?: string; // Unit used (e.g., linked to food_portions)
+  @field('amount') declare amount: number;
+  @field('portion_id') portionId?: string;
 
-  // Encrypted at rest (ciphertext in DB)
   @field('logged_food_name') loggedFoodNameRaw?: string;
   @field('logged_calories') loggedCaloriesRaw?: string;
   @field('logged_protein') loggedProteinRaw?: string;
@@ -137,7 +133,6 @@ export default class NutritionLog extends Model {
     });
   }
 
-  /** Decrypt snapshot fields (logged_*). Use this for display and calculations. */
   async getDecryptedSnapshot(): Promise<DecryptedNutritionLogSnapshot> {
     const [
       loggedFoodName,
@@ -171,19 +166,10 @@ export default class NutritionLog extends Model {
     };
   }
 
-  /**
-   * Whether this log has snapshot data (new logs always do).
-   * Legacy rows without snapshot fall back to resolving the food.
-   */
   async hasSnapshot(): Promise<boolean> {
     return isCompleteSnapshot(await this.getDecryptedNutrients());
   }
 
-  /**
-   * Decrypts only what nutrient math needs. Every value is a separate AES decrypt with its own
-   * key derivation, and summaries call this for every log in a range, so decrypting the food
-   * name (or the whole snapshot twice) here multiplied startup cost on large diaries.
-   */
   private async getDecryptedNutrients(): Promise<LoggedNutrientSnapshot> {
     const [loggedCalories, loggedProtein, loggedCarbs, loggedFat, loggedFiber, loggedMicros] =
       await Promise.all([
@@ -205,7 +191,6 @@ export default class NutritionLog extends Model {
     };
   }
 
-  // Get the actual gram weight for this nutrition log entry
   async getGramWeight(): Promise<number> {
     if (this.snapshotBasis === 'per_serving') {
       return 0;
@@ -222,7 +207,6 @@ export default class NutritionLog extends Model {
       }
     }
 
-    // If no portion, assume amount is in grams
     return this.amount;
   }
 
@@ -245,12 +229,6 @@ export default class NutritionLog extends Model {
     return { value: await this.getGramWeight(), unit: 'g' };
   }
 
-  /**
-   * Protein, carbs and fat of this entry in grams, from the same snapshot and the same scaling as
-   * `getNutrients()` (they agree: `NutritionLog.test.ts`). It decrypts only those three values:
-   * the year in review adds them up over a whole year of logs, and every decrypt is an AES call
-   * with its own key derivation, so skipping calories, fiber and micros is half the cost.
-   */
   async getMacroGrams(): Promise<{ protein: number; carbs: number; fat: number }> {
     const [protein, carbs, fat] = await Promise.all([
       decryptNumber(this.loggedProteinRaw),
@@ -267,7 +245,6 @@ export default class NutritionLog extends Model {
     };
   }
 
-  // Get nutrients for this specific nutrition log entry (uses snapshot when present)
   async getNutrients(): Promise<{
     calories: number;
     protein: number;
@@ -276,7 +253,6 @@ export default class NutritionLog extends Model {
     fiber: number;
     alcohol: number;
   }> {
-    // Decrypt once: hasSnapshot() + getDecryptedSnapshot() used to decrypt every field twice.
     const s = await this.getDecryptedNutrients();
     if (isCompleteSnapshot(s)) {
       if (this.snapshotBasis === 'per_serving') {
@@ -295,8 +271,6 @@ export default class NutritionLog extends Model {
       const scale = totalGrams / 100;
       const loggedAlcohol = s.loggedMicros?.alcohol ?? 0;
 
-      // If no explicit calories but alcohol is present, derive calories including alcohol.
-      // When loggedCalories > 0, the source (USDA/OFF/user) already included alcohol energy.
       let caloriesPer100g = s.loggedCalories ?? 0;
       if (caloriesPer100g === 0 && loggedAlcohol > 0) {
         caloriesPer100g = inferCaloriesFromMacrosPer100g(
@@ -318,7 +292,6 @@ export default class NutritionLog extends Model {
       };
     }
 
-    // Fallback for legacy rows without snapshot
     try {
       const food = await this.food;
       if (!food) {
@@ -353,7 +326,6 @@ export default class NutritionLog extends Model {
     }
   }
 
-  /** The food's current micros, or {} when the food is missing or deleted. */
   private async currentFoodMicros(): Promise<MicrosData> {
     try {
       const food = await this.food;
@@ -363,13 +335,6 @@ export default class NutritionLog extends Model {
     }
   }
 
-  /**
-   * Micros actually consumed for this entry, scaled with the same rule as getNutrients()
-   * (per_serving → × amount, otherwise × gram weight / 100). Prefers the snapshot micros
-   * captured at log time — so the breakdown matches the snapshot macros even after the
-   * food record is edited — and falls back to the food's current micros for rows whose
-   * snapshot carried none (and for legacy rows without a snapshot).
-   */
   async getConsumedMicros(): Promise<MicrosData> {
     try {
       const hasSnap = await this.hasSnapshot();
@@ -381,7 +346,6 @@ export default class NutritionLog extends Model {
         return scaleMicros(micros, scale);
       }
 
-      // Fallback for legacy rows without snapshot
       const food = await this.food;
       if (!food) {
         return {};
@@ -398,7 +362,6 @@ export default class NutritionLog extends Model {
     }
   }
 
-  /** Display name: snapshot name when food is missing or deleted. */
   async getDisplayName(): Promise<string> {
     const s = await this.getDecryptedSnapshot();
     if (s.loggedFoodName?.trim()) {
@@ -413,12 +376,10 @@ export default class NutritionLog extends Model {
     }
   }
 
-  // Helper method to get formatted date string
   getDateString(): string {
     return formatLocalCalendarDayIso(new Date(localDayStartFromUtcMs(this.date)));
   }
 
-  // Helper method to get readable meal type
   getMealTypeLabel(): string {
     return i18n.t(`meals.tags.${this.type}`);
   }

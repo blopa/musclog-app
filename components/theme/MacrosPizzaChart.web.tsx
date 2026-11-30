@@ -48,7 +48,6 @@ export function MacrosPizzaChart({
       : []),
   ].filter((d) => d.value > 0);
 
-  // If all values are 0, show a placeholder background circle
   if (data.length === 0) {
     data.push({ x: 'empty', value: 1, color: theme.colors.macros.protein.bg as MacroColor });
   }
@@ -67,7 +66,7 @@ export function MacrosPizzaChart({
         y="value"
         x="x"
         innerRadius={sizeFinal * 0.38}
-        labels={() => null} // Disable default labels
+        labels={() => null}
         colorScale={data.map((d) => d.color)}
         style={{
           data: {

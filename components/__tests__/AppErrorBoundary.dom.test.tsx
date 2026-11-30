@@ -52,7 +52,6 @@ describe('AppErrorBoundary', () => {
   beforeEach(() => {
     shouldThrow = true;
     jest.clearAllMocks();
-    // React logs every caught render error; the test asserts on the outcome instead.
     consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined);
   });
 

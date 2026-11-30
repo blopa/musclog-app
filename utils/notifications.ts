@@ -27,9 +27,6 @@ export async function getLastNotificationResponseAsync() {
   return Notifications.getLastNotificationResponseAsync();
 }
 
-/**
- * Handles notification clicks/interactions for the entire app.
- */
 export async function handleNotificationResponse(response: Notifications.NotificationResponse) {
   const data = response.notification.request.content.data;
 
@@ -43,7 +40,6 @@ export async function handleNotificationResponse(response: Notifications.Notific
     return;
   }
 
-  // Buttons under the notification act without opening the app (except "next set", which does).
   if (response.actionIdentifier === NOTIFICATION_ACTIONS.restAddTime) {
     const logId = data['workoutLogId'];
     await NotificationService.extendRestFromNotification(typeof logId === 'string' ? logId : null);
@@ -55,8 +51,6 @@ export async function handleNotificationResponse(response: Notifications.Notific
     return;
   }
 
-  // The cycle buttons record or defer without opening the app. They act on the notification's own
-  // content, so a "Later" copy keeps the wording the person chose.
   const content = response.notification.request.content;
   switch (response.actionIdentifier) {
     case NOTIFICATION_ACTIONS.pillDone:
@@ -75,12 +69,10 @@ export async function handleNotificationResponse(response: Notifications.Notific
 
   switch (type) {
     case 'workout-reminder':
-      // The workouts screen explains the reminder ("Why did I get this?") from the same payload.
       router.navigate(workoutReminderRoute(data));
       break;
 
     case COMEBACK_WELCOME_NOTIFICATION_TYPE:
-      // Home makes the offer itself (ComebackCard), so the nudge only has to land there.
       router.navigate('/app');
       break;
 
@@ -123,7 +115,6 @@ export async function handleNotificationResponse(response: Notifications.Notific
     }
 
     case 'active-workout':
-      // Notification persists while workout is active, tapping it should return to the session
       router.navigate('/app/workout/workout-session');
       break;
 
@@ -138,7 +129,6 @@ export async function handleNotificationResponse(response: Notifications.Notific
 
     case CYCLE_NOTIFICATION_TYPE:
     case CYCLE_SNOOZE_NOTIFICATION_TYPE: {
-      // The cycle screen explains which setting sent this and what it was based on.
       const kind = data['subtype'];
       router.navigate(
         typeof kind === 'string' && isCycleReminderKind(kind)
@@ -153,9 +143,6 @@ export async function handleNotificationResponse(response: Notifications.Notific
   }
 }
 
-/**
- * Configures global notification behavior for the platform.
- */
 export function setupNotificationConfig() {
   if (Platform.OS === 'web') {
     return;
@@ -163,7 +150,6 @@ export function setupNotificationConfig() {
 
   Notifications.setNotificationHandler({
     handleNotification: async (notification) => {
-      // Don't show an alert for persistent active-workout updates, as it would be noisy
       const isWorkoutUpdate = notification.request.identifier === 'active-workout-notification';
       return {
         shouldShowAlert: !isWorkoutUpdate,

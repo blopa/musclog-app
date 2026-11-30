@@ -21,17 +21,11 @@ import { getCurrentTimezone, getTimezoneAt } from '@/utils/timezone';
 
 export type DayLogInput = Omit<CycleDayLogDto, 'id' | 'timezone'>;
 
-/** The one definition of "the same calendar day" for day logs, used by every lookup here. */
 function isSameLocalDay(a: number, b: number): boolean {
   return localDayStartFromUtcMs(a) === localDayStartFromUtcMs(b);
 }
 
 export class CycleDayLogService {
-  /**
-   * Saves one day. An emptied form deletes the day's record (and `noSymptoms` counts as content),
-   * so deselecting everything really clears it. One live record per day is enforced inside the
-   * writer; a stray duplicate is retired in the same batch.
-   */
   static async save(input: DayLogInput, mood?: number | null): Promise<void> {
     if (input.observations) {
       observationsSchema.parse(input.observations);
@@ -49,7 +43,6 @@ export class CycleDayLogService {
     await database.write(() => CycleDayLogService.persist(input, mood, encryptedMood));
   }
 
-  /** Quick actions resolve against the latest committed day inside the writer. */
   static async patch(
     date: number,
     update: (existing: CycleDayLogDto | undefined) => DayLogInput
@@ -109,8 +102,6 @@ export class CycleDayLogService {
     const moods = range.filterRecords(moodRecords);
     const now = Date.now();
     await commitPrepared(database, [...matching, ...moods], () => {
-      // A cleared day is destroyed, not soft-deleted: a tombstone would keep decryptable text the
-      // person just removed (and every export used to carry it).
       const operations: Model[] = duplicates.map((r) => r.prepareDestroyPermanently());
 
       if (encrypted == null) {
@@ -137,8 +128,6 @@ export class CycleDayLogService {
         }
       }
 
-      // Mood and cycle observations commit together. Undefined leaves the shared metric alone;
-      // null clears all mood entries on this day, including duplicates.
       if (mood !== undefined) {
         const [existingMood, ...duplicateMoods] = moods;
         const remove = mood == null ? moods : duplicateMoods;

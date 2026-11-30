@@ -119,9 +119,6 @@ describe('chat request', () => {
   });
 });
 
-// The replay set: real failures from the maintainer's own chats. The request side is checked here;
-// each scenario's `replyRubric` is what to read a live reply against (see docs/RESEARCH.md → Coach
-// conversation quality).
 import scenarios from './fixtures/coachReplay/scenarios.json';
 
 type Scenario = (typeof scenarios)[number];

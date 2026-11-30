@@ -32,28 +32,13 @@ import { readEncryptedJson, writeEncryptedJson } from '@/utils/encryptedJsonStor
 import { isRecord } from '@/utils/isRecord';
 import { createThrottledEmitter } from '@/utils/throttledEmitter';
 
-/**
- * Owns the coach reply that is being written, outside React.
- *
- * `CoachModal` unmounts when it is closed, and a reply must keep arriving (and be saved) when the
- * person closes it; so neither the request nor the saving belongs to `useChatMessages`. The hook
- * only watches: `useCoachReply` for the text so far, `subscribeCoachReplyEvents` for the outcome.
- *
- * What has arrived is also kept in an encrypted journal while the reply is written, so that an
- * app that is closed mid-reply can keep it: `recoverInterruptedCoachReply` runs at the next boot.
- */
-
-/** How often the text reaches the UI. Every token would re-render the chat list per token. */
 const UI_EMIT_INTERVAL_MS = 60;
-/** How often the text reaches the journal (it is also written the moment the app is backgrounded). */
 const JOURNAL_INTERVAL_MS = 1000;
 const SUMMARY_LENGTH = 200;
 
 type JobBase = { aiConfig: CoachAIConfig; context: ConversationContext };
 
-/** The messages that exist only because the person sent text, so a failed reply takes them back. */
 type SentJobBase = JobBase & {
-  /** What the person typed, put back in the composer if the reply fails. */
   text: string;
   userRecord: ChatMessage;
 };
@@ -82,12 +67,6 @@ const CONSUMES_INTENTION: Partial<Record<JobKind, true>> = {
   nutritionCheck: true,
 };
 
-// --- Persistence shared with the non-streamed replies ---
-
-/**
- * Saves a coach reply the way every reply is saved: the summary of the person's message, the
- * memory the model asked to keep, then the reply itself with its own summary.
- */
 export async function persistCoachReply(params: {
   context: ConversationContext;
   reply: CoachResponse;
@@ -117,8 +96,6 @@ export async function persistCoachReply(params: {
     context,
   });
 }
-
-// --- The journal of the reply being written ---
 
 type JournalEntry = {
   jobId: string;
@@ -168,7 +145,6 @@ function parseJournal(value: unknown): JournalEntry | null {
   };
 }
 
-// Writes go through one chain so a slow write can never land after a newer one.
 let journalWrites: Promise<void> = Promise.resolve();
 
 function queueJournal(entry: JournalEntry | null): Promise<void> {
@@ -183,8 +159,6 @@ function queueJournal(entry: JournalEntry | null): Promise<void> {
   return journalWrites;
 }
 
-// --- Text kept for the composer after a failed reply ---
-
 type RestoredComposer = { context: ConversationContext; text: string };
 
 async function storeRestoredComposer(context: ConversationContext, text: string): Promise<void> {
@@ -196,10 +170,6 @@ async function storeRestoredComposer(context: ConversationContext, text: string)
   }
 }
 
-/**
- * Takes the text kept for `context`'s composer (once), or null. Text kept for another
- * conversation stays where it is.
- */
 export async function consumeRestoredComposerText(
   context: ConversationContext
 ): Promise<string | null> {
@@ -220,8 +190,6 @@ export async function consumeRestoredComposerText(
 
   return stored.text;
 }
-
-// --- Running a reply ---
 
 function summaryOf(text: string): string {
   return text.substring(0, SUMMARY_LENGTH);
@@ -299,10 +267,6 @@ async function clearConsumedIntention(kind: JobKind): Promise<boolean> {
   return true;
 }
 
-/**
- * Starts a streamed reply. Returns when it has been saved or has failed; callers that only want it
- * to happen do not need to wait. Only one reply is written at a time: ask `isCoachReplyBusy()`.
- */
 export function startCoachReply(job: CoachReplyJob): Promise<void> {
   if (getActiveCoachReplyId() !== null) {
     throw new Error('A coach reply is already being written');
@@ -337,7 +301,6 @@ async function run(job: CoachReplyJob, jobId: string, startedAt: number): Promis
     (text) => void queueJournal({ ...journalBase, text }),
     JOURNAL_INTERVAL_MS
   );
-  // A backgrounded app may be suspended or killed at any moment: write what there is right now.
   const appStateSubscription = AppState.addEventListener('change', (state: AppStateStatus) => {
     if (state !== 'active') {
       toJournal.flush();
@@ -394,12 +357,6 @@ async function run(job: CoachReplyJob, jobId: string, startedAt: number): Promis
   }
 }
 
-/**
- * The reply did not complete. Seen in the foreground, a half-written reply is taken back like any
- * failed send (nothing of it is saved, the message goes back to the composer). In the background
- * the connection is cut for the same reason it is when the app is killed, so what arrived is kept,
- * exactly as it would be after a kill.
- */
 async function fail(
   job: CoachReplyJob,
   jobId: string,
@@ -449,14 +406,6 @@ async function fail(
   });
 }
 
-// --- Boot recovery ---
-
-/**
- * Finishes what an app that was closed mid-reply left behind. Runs once at boot, when no reply can
- * be live. Text that had arrived is kept as the coach's reply (summary cut from the text itself;
- * the summaries and memory the model writes at the end of its answer never arrived). With nothing
- * received, the message that was sent is taken back and its text kept for the composer.
- */
 export async function recoverInterruptedCoachReply(): Promise<void> {
   if (getActiveCoachReplyId() !== null) {
     return;
@@ -471,7 +420,6 @@ export async function recoverInterruptedCoachReply(): Promise<void> {
 
   try {
     if (entry.text.trim()) {
-      // The app can stop between saving the reply and clearing the journal.
       const latest = await ChatService.getMessagesByContext(entry.context, 3);
       const alreadySaved = latest.some(
         (record) =>

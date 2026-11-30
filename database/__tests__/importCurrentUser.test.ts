@@ -60,7 +60,6 @@ describe('markImportedProfileOnboarded', () => {
     expect(await AsyncStorage.getItem('currentUserSyncId')).toBe('imported-user');
   });
 
-  // Keeping the previous device's user ID would point the app at a row the import wiped.
   it('drops the stale local user when the import has none', async () => {
     await markImportedProfileOnboarded(null);
 

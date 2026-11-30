@@ -8,11 +8,6 @@ import { periodCoversDay } from '@/utils/cycle/periodRules';
 import type { BleedingLevel } from '@/utils/cycle/types';
 import { handleError } from '@/utils/handleError';
 
-/**
- * Bleeding logged on a day no period covers is the commonest way a period start gets missed, so
- * after saving one the person is offered to start a period there. One implementation for the day
- * sheet and the quick-log row.
- */
 export function useStartPeriodPrompt() {
   const { t } = useTranslation();
   const { showSnackbar } = useSnackbar();

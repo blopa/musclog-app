@@ -17,7 +17,6 @@ import {
 
 const LOCALES_DIR = path.join(__dirname, '..', '..', 'lang', 'locales');
 
-/** Resolve an i18n key of the form `<namespace>.<key>` against a shipped locale bundle. */
 function resolveI18nKey(locale: string, key: string): unknown {
   const [namespace] = key.split('.');
   const file = path.join(LOCALES_DIR, locale, `${namespace}.json`);
@@ -92,8 +91,6 @@ describe('units', () => {
     it.each(BOTH_UNITS)(
       'agrees with unitConversion.metricDisplayUnit / getMassUnitLabel in %s',
       (units) => {
-        // AGENTS.md: never hardcode "kg"/"lbs"/"g"/"oz" in the UI. Two helper families
-        // produce these labels — they must not drift apart.
         expect(getWeightUnit(units)).toBe(metricDisplayUnit('weight', units));
         expect(getHeightUnit(units)).toBe(metricDisplayUnit('height', units));
         expect(getMassUnit(units)).toBe(getMassUnitLabel(units));
@@ -110,8 +107,6 @@ describe('units', () => {
     });
 
     it('returns keys that resolve to a non-empty string in every shipped locale', () => {
-      // A renamed/removed translation key would otherwise surface only as a raw key
-      // string in the workout and food UIs.
       const locales = shippedLocales();
       expect(locales.length).toBeGreaterThan(0);
 

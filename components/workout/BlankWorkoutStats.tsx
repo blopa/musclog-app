@@ -12,7 +12,6 @@ import { NotificationService } from '@/services/NotificationService';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import { formatDuration } from '@/utils/workout';
 
-/** Duration, calories and volume of a free session that has no exercise yet. */
 export function BlankWorkoutStats({
   startTime,
   workoutLogId,
@@ -29,7 +28,6 @@ export function BlankWorkoutStats({
   const time = useSessionTotalTime({ startTime });
   const durationStr = formatDuration(time.hours, time.minutes, time.seconds);
 
-  // Update notification with total time
   useEffect(() => {
     NotificationService.updateActiveWorkoutNotification(
       t('freeTraining.blankWorkout'),

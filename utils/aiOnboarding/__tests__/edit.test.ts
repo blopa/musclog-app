@@ -125,7 +125,6 @@ describe('editField', () => {
     expect(editField({ bodyFatPercent: 20 }, { field: 'bodyFatPercent', text: '' }, today)).toEqual(
       { ok: true, draft: {} }
     );
-    // Nothing but control characters is not a name: rejected, not silently dropped.
     expect(editField({}, { field: 'fullName', text: String.fromCharCode(1, 2) }, today)).toEqual({
       ok: false,
       code: 'invalid',

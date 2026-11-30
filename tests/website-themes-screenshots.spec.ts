@@ -11,8 +11,6 @@ import {
   selectTheme,
 } from './helpers/screenshotSession';
 
-// Home screen per theme for the website's theme showcase and the themes blog post.
-// scripts/sync-website-screenshots.js turns these into public/images WebP files.
 const OUTPUT_DIR = path.join('screenshots', 'themes');
 
 test.describe('Website theme screenshots', () => {

@@ -7,13 +7,35 @@
       "slideUpToLock": "Scorri in alto per bloccare",
       "slideDownToCancel": "Scorri in basso per annullare",
       "lockedHint": "Tocca invia quando hai finito",
-      "send": "Invia quello che hai detto"
+      "lockedHintAutoSend": "Smetti di parlare o tocca invia quando hai finito",
+      "send": "Invia quello che hai detto",
+      "swipeSideToCamera": "Scorri di lato per passare alla fotocamera"
+    },
+    "autoSend": {
+      "title": "Invio dopo una pausa",
+      "hint": "Una registrazione bloccata si invia da sola quando smetti di parlare per questo tempo. Mentre tieni premuto il pulsante, rilasciarlo la invia.",
+      "off": "Disattivato",
+      "seconds": "{{seconds}} s"
+    },
+    "holdMenu": {
+      "releaseForCamera": "Rilascia per aprire la fotocamera",
+      "swipeUpToSpeak": "Scorri in alto per parlare",
+      "swipeSideToVoice": "Scorri di lato per passare al microfono",
+      "actionRecord": "Registra quello che dici",
+      "actionSwitchToVoice": "Imposta il pulsante sul microfono",
+      "actionSwitchToCamera": "Imposta il pulsante sulla fotocamera"
+    },
+    "switched": {
+      "camera": "Il pulsante centrale ora è la fotocamera.",
+      "voice": "Il pulsante centrale ora è il microfono."
     },
     "holdHint": "Tieni premuto il pulsante del microfono mentre parli, poi rilascialo.",
+    "holdHintCamera": "Tieni premuto il pulsante della fotocamera, scorri in alto e parla.",
     "resultTitle": "Quello che hai detto",
     "openSettings": "Apri impostazioni",
     "downloadLanguage": "Scarica lingua",
     "downloadDone": "Scaricato. Tieni premuto il pulsante del microfono per parlare.",
+    "downloadDoneCamera": "Scaricato. Tieni premuto il pulsante della fotocamera e scorri in alto per parlare.",
     "downloadScheduled": "Il download è in coda e terminerà più tardi, per esempio con il Wi-Fi.",
     "downloadFailed": "Non è stato possibile scaricare la lingua. Riprova più tardi.",
     "failure": {
@@ -37,7 +59,8 @@
       },
       "nothingHeard": {
         "title": "Nessuna parola sentita",
-        "message": "Musclog non ha captato nulla. Tieni premuto il pulsante, parla e rilascia."
+        "message": "Musclog non ha captato nulla. Tieni premuto il pulsante, parla e rilascia.",
+        "messageCamera": "Musclog non ha sentito nulla. Tieni premuto il pulsante della fotocamera, scorri in alto, parla, poi tocca invia."
       },
       "failed": {
         "title": "Ascolto interrotto",

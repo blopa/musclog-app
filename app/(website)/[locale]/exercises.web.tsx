@@ -108,7 +108,6 @@ function ExerciseCard({
         containIntrinsicSize: '420px 520px',
       }}
     >
-      {/* Image */}
       <div className="relative overflow-hidden bg-bg-card" style={{ aspectRatio: '1/1' }}>
         {!imgError ? (
           <img
@@ -124,7 +123,6 @@ function ExerciseCard({
           </div>
         )}
 
-        {/* Muscle group badge */}
         <div
           className="absolute left-2 top-2 rounded-tag px-2 py-1 text-xs font-semibold"
           style={{
@@ -136,7 +134,6 @@ function ExerciseCard({
           {muscleGroupLabel}
         </div>
 
-        {/* Info button */}
         {description ? (
           <button
             type="button"
@@ -153,7 +150,6 @@ function ExerciseCard({
           </button>
         ) : null}
 
-        {/* Description overlay */}
         {showInfo && description ? (
           <div
             className="absolute inset-0 z-10 flex flex-col p-4"
@@ -179,11 +175,9 @@ function ExerciseCard({
         ) : null}
       </div>
 
-      {/* Content */}
       <div className="flex flex-1 flex-col gap-2 p-4">
         <h3 className="text-sm font-bold leading-snug text-text-primary">{localizedName}</h3>
 
-        {/* Target muscles */}
         <div className="flex flex-wrap gap-1">
           {targetMuscleLabels.slice(0, 3).map((label, i) => (
             <span
@@ -210,7 +204,6 @@ function ExerciseCard({
           ) : null}
         </div>
 
-        {/* Footer: equipment + mechanic */}
         <div className="mt-auto flex items-center justify-between gap-2 pt-2">
           <span
             className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
@@ -243,9 +236,6 @@ export default function ExercisesPage() {
 
   const [search, setSearch] = useState('');
 
-  // `/exercises?q=<name>` opens the library already searching (programs link each exercise this
-  // way). Read after hydration: the static HTML cannot know the query string, so initialising
-  // state from `window.location` would make the first client render differ from the server's.
   useEffect(() => {
     const fromLink = exerciseSearchFromQuery(window.location.search);
 
@@ -260,8 +250,6 @@ export default function ExercisesPage() {
 
   const exercises = useMemo(() => getExerciseCatalogue(locale), [locale]);
 
-  // The same normalization the app uses, so "flys", "DB curl" or an accent-less spelling find
-  // what they find in the app. The index is built once per locale, not per keystroke.
   const searchIndex = useMemo(
     () =>
       new Map(
@@ -320,7 +308,6 @@ export default function ExercisesPage() {
   return (
     <>
       <main>
-        {/* Page header */}
         <section className="relative overflow-hidden pb-12 pt-24 md:pb-16 md:pt-32">
           <div className="container relative z-10 mx-auto px-4 text-center">
             <h1 className="mb-4 text-balance text-4xl font-bold text-text-primary md:text-5xl">
@@ -351,7 +338,6 @@ export default function ExercisesPage() {
           </div>
         </section>
 
-        {/* Sticky filter bar */}
         <section
           className="sticky top-16 z-40 border-b"
           style={{
@@ -360,7 +346,6 @@ export default function ExercisesPage() {
           }}
         >
           <div className="container mx-auto space-y-3 px-4 py-3">
-            {/* Search */}
             <div className="relative w-full md:w-80">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" color={MUTED} />
               <input
@@ -386,9 +371,7 @@ export default function ExercisesPage() {
               ) : null}
             </div>
 
-            {/* Filter chips */}
             <div className="flex flex-wrap items-center gap-1.5">
-              {/* All */}
               <button
                 type="button"
                 onClick={() => setMuscleGroup('')}
@@ -406,7 +389,6 @@ export default function ExercisesPage() {
                 {t('filterAll')}
               </button>
 
-              {/* Muscle group chips */}
               {MUSCLE_GROUPS.map((mg) => {
                 const isActive = muscleGroup === mg;
                 const colors = MUSCLE_GROUP_COLORS[mg];
@@ -440,7 +422,6 @@ export default function ExercisesPage() {
                 aria-hidden="true"
               />
 
-              {/* Mechanic chips */}
               {MECHANIC_TYPES.map((m) => {
                 const isActive = mechanic === m;
                 const colors = MECHANIC_COLORS[m];
@@ -486,10 +467,8 @@ export default function ExercisesPage() {
           </div>
         </section>
 
-        {/* Exercise grid */}
         <section className="relative overflow-hidden py-10">
           <div className="container relative z-10 mx-auto px-4">
-            {/* Result count */}
             <p className="mb-6 text-sm" style={{ color: BODY_TEXT_SOFT }}>
               {t('showing', { count: filtered.length })}
             </p>

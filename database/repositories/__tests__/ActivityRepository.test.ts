@@ -57,7 +57,6 @@ describe('ActivityRepository.lastActivity', () => {
       lastFoodAt: 2_000,
       lastWeighInAt: 3_000,
     });
-    // Every query is a single indexed row, never a scan.
     for (const clauses of Object.values(queries)) {
       expect(clauses).toContainEqual({ kind: 'take', count: 1 });
     }
@@ -76,7 +75,6 @@ describe('ActivityRepository.lastActivity', () => {
 
     const result = await ActivityRepository.lastActivity();
 
-    // The key is a UTC-normalised day; it comes back as that calendar day, local midnight.
     expect(new Date(result.lastFoodAt!).getDate()).toBe(new Date(fastDay).getDate());
     expect(result.lastFoodAt!).toBeGreaterThan(new Date(2026, 8, 5).getTime());
   });

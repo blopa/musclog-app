@@ -71,12 +71,10 @@ type SmartCameraModePickerProps = {
   cameraMode: CameraMode;
   disabled: boolean;
   isSmallScreen: boolean;
-  /** Meal photo is a vision-model capability, so its tab only exists when vision is available. */
   isAIVisionEnabled: boolean;
   onModeChange: (mode: CameraMode) => void;
 };
 
-/** The three-tab capture-mode selector above the shutter row. */
 export function SmartCameraModePicker({
   cameraMode,
   disabled,

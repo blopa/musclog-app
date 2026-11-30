@@ -11,6 +11,7 @@
     "back": "Retour",
     "done": "Terminé",
     "skip": "Passer pour l'instant",
+    "notNow": "Pas maintenant",
     "pageOf": "Page {{current}} sur {{total}}",
     "saveFailed": "Impossible d'enregistrer ce choix. Réessaie.",
     "loadFailed": "Impossible de charger ce choix.",
@@ -477,6 +478,21 @@
               "label": "Bouton central",
               "description": "Vous pourrez le modifier dans Apparence et accueil."
             }
+          }
+        }
+      },
+      "v2_19_0": {
+        "supporter": {
+          "title": "Un coup de main ?",
+          "description": "Une seule personne fait Musclog : moi. S'il a gagné sa place sur votre téléphone, vous pouvez aider à le financer.",
+          "items": {
+            "once": "Un petit paiement, sans abonnement",
+            "badge": "Un badge sur votre profil et sur l'icône",
+            "free": "Toutes les fonctions restent gratuites"
+          },
+          "action": {
+            "label": "Soutenir Musclog",
+            "description": "Vous le retrouverez ensuite dans Réglages, sous Aide et retours."
           }
         }
       }

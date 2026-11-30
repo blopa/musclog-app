@@ -21,16 +21,7 @@ import { THEME_MIRROR_STORAGE_KEY } from '@/utils/themeMirror';
 import { themePrepainter } from '@/utils/themePrepaint';
 import { withExpoBaseUrl } from '@/utils/withExpoBaseUrl';
 
-/**
- * Root HTML runs only in Node (static render). Use `public/` static files
- * (https://docs.expo.dev/router/web/static-rendering/#static-files). Avoid `public/assets/`.
- *
- * `public/images/` is the tracked source of truth, and
- * `scripts/sync-web-images.js` keeps `public/musclog-app/images/` as a
- * symlink mirror so `/musclog-app/images/...` resolves correctly.
- */
 const PHONE_FRAME_SRC = '/images/phone-wrapper.png';
-// Rendered at static-export time, so the code can never drift from the store URL.
 const googlePlayQr = qrCodeSvgData(GOOGLE_PLAY_URL);
 const LANDING_LANGUAGE_STORAGE_KEY = 'musclog_lang';
 
@@ -46,7 +37,6 @@ type LandingCopy = {
   tagline: string;
 };
 
-// this is fine to stay here because it's for the website wrapper
 const LANDING_TRANSLATIONS: Record<string, LandingCopy> = {
   'en-US': enUsWebsite.website.landing,
   'es-ES': esEsWebsite.website.landing,
@@ -60,17 +50,12 @@ const LANDING_TRANSLATIONS: Record<string, LandingCopy> = {
   'tr-TR': trTrWebsite.website.landing,
 };
 
-/**
- * Patches the landing panel text from localStorage before React boots.
- * Serialized via .toString() so the logic lives as real code, not a string.
- */
 function landingI18nPatcher(
   translations: Record<string, LandingCopy>,
   storageKey: string,
   languageByPrefix: Record<string, string>
 ) {
   try {
-    // An address with a language in it (`/es/tools/…`) decides; the stored choice is for the rest.
     let prefix = window.location.pathname.split('/')[1];
     let lang = languageByPrefix[prefix] || localStorage.getItem(storageKey);
     let s = (lang && translations[lang as keyof typeof translations]) || translations['en-US'];
@@ -90,8 +75,6 @@ const LANDING_I18N_SCRIPT = `(${landingI18nPatcher.toString()})(${JSON.stringify
   Object.fromEntries(WEBSITE_LOCALES.map(({ prefix, language }) => [prefix, language]))
 )});`;
 
-// The palette on :root before the body renders; see `utils/themePrepaint`. Only the two mode
-// defaults are inlined — the mirror carries its own map, so the other palettes never travel.
 const THEME_PREPAINT_SCRIPT = `(${themePrepainter.toString()})(${JSON.stringify(
   THEME_MIRROR_STORAGE_KEY
 )}, ${JSON.stringify({
@@ -102,15 +85,8 @@ const THEME_PREPAINT_SCRIPT = `(${themePrepainter.toString()})(${JSON.stringify(
   light: DEFAULT_THEME_BY_MODE.light,
 })});`;
 
-// Rendered in Node at export time, with the same base URL the page's other assets get.
 const LOGGY_CSS = websiteLoggyCss(process.env.EXPO_BASE_URL);
 
-/**
- * Sets --phone-scale on :root so the fixed-size phone frame (920×445px natural)
- * scales to fit the viewport height. The entire frame+app assembly transforms
- * together, keeping the app content at a consistent CSS-pixel resolution regardless
- * of screen size.
- */
 function phoneFrameScaler(naturalH: number) {
   try {
     function update() {
@@ -157,13 +133,9 @@ function landingPanelGate(base: string) {
   } catch (_) {}
 }
 
-// process.env.EXPO_BASE_URL is resolved in Node and passed as an argument so the
-// function body stays free of Node-only globals and .toString() works in the browser.
 const _base = JSON.stringify((process.env.EXPO_BASE_URL ?? '').replace(/\/+$/, ''));
 const LANDING_GATE_SCRIPT = `(${landingPanelGate.toString()})(${_base});`;
 
-// Web-only: configures the root HTML for every web page during static rendering.
-// Only runs in Node.js; has no access to the DOM or browser APIs.
 export default function Root({ children }: PropsWithChildren) {
   const { htmlAttributes, bodyAttributes, headNodes, bodyNodes } = useServerDocumentContext();
   return (
@@ -185,11 +157,8 @@ export default function Root({ children }: PropsWithChildren) {
           content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover"
         />
         <ScrollViewStyleReset />
-        {/* Publishes the stored palette on :root before body renders */}
         <script dangerouslySetInnerHTML={{ __html: THEME_PREPAINT_SCRIPT }} />
-        {/* Scale phone frame to fit viewport before body renders */}
         <script dangerouslySetInnerHTML={{ __html: PHONE_FRAME_SCALER_SCRIPT }} />
-        {/* Gate: hides desktop wrapper on non-/app routes before body renders */}
         <script dangerouslySetInnerHTML={{ __html: LANDING_GATE_SCRIPT }} />
         <style>{`
           .hide-desktop-wrapper .expo-web-landing,
@@ -218,7 +187,6 @@ export default function Root({ children }: PropsWithChildren) {
             min-height: 0 !important;
           }
         `}</style>
-        {/* Which Loggy image each theme gets: chosen in CSS so there is no flash of the wrong one */}
         <style dangerouslySetInnerHTML={{ __html: LOGGY_CSS }} />
         {headNodes}
       </head>
@@ -226,7 +194,6 @@ export default function Root({ children }: PropsWithChildren) {
         {...bodyAttributes}
         className={[bodyAttributes?.className, 'expo-web-body'].filter(Boolean).join(' ')}
       >
-        {/* Desktop-only landing panel — hidden on mobile via CSS */}
         <div className="expo-web-landing">
           <a href={withExpoBaseUrl('/')} className="expo-web-landing-brand">
             <svg
@@ -360,11 +327,9 @@ export default function Root({ children }: PropsWithChildren) {
             </span>
           </div>
         </div>
-        {/* Patches landing panel text from localStorage before React boots */}
         <script dangerouslySetInnerHTML={{ __html: LANDING_I18N_SCRIPT }} />
         <div className="expo-web-root">
           <div className="expo-web-app-shell">{children}</div>
-          {/* Desktop-only bezel overlay; see global.css (min-width: 1024px) */}
           <img
             className="expo-web-phone-frame"
             src={withExpoBaseUrl(PHONE_FRAME_SRC)}

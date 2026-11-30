@@ -2,7 +2,6 @@ import type Food from '@/database/models/Food';
 
 import { getFoodServingDisplay, getSimpleServingDisplay } from '@/utils/foodDisplay';
 
-/** Minimal stand-in for a `Food` record: `getFoodServingDisplay` only calls this one method. */
 function fakeFood(portion: { gramWeight?: number | null; name: string } | null): Food {
   return {
     getDefaultPortionAsync: jest.fn().mockResolvedValue(portion),
@@ -28,7 +27,6 @@ describe('foodDisplay', () => {
     });
 
     it('converts the portion to ounces for imperial users', async () => {
-      // 150 g = 5.2911 oz
       await expect(
         getFoodServingDisplay(fakeFood({ gramWeight: 150, name: 'Cup' }), 'imperial', 'en-US')
       ).resolves.toBe('5.3 oz Cup');

@@ -8,17 +8,9 @@ import {
   type FlowRunner,
 } from '@/tests/layoutAudit/flowKit';
 
-/** Far enough ahead that the latest reviewed week holds no activity at all. */
 const WEEK_OFF_DAYS = 21;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/**
- * The Weekly Review decided the way a person decides it. The seeded week is short of weigh-ins, so
- * the nutrition half opens collecting data; switching to weekly targets offers to log the missing
- * weigh-in on its day, which makes the recommendation ready to edit and apply. Then an earlier
- * stored review, a legacy check-in, and a later week with nothing logged (the clock moved on).
- * The welcome sheet and the untouched screen are the `weekly-review` route's.
- */
 export const weeklyReviewFlow: FlowRunner = async (ctx) => {
   const { page } = ctx;
   const wr = (...keys: string[]) => ctx.copy('workoutSession', ['weeklyReview', ...keys]);
@@ -34,8 +26,6 @@ export const weeklyReviewFlow: FlowRunner = async (ctx) => {
     await ctx.settle(600);
   }
 
-  // The confirm button names the recommended choice, which depends on the week (the seeded goals
-  // can make it a repeat or a lighter week).
   const confirm = page.getByRole('button', {
     name: new RegExp(
       `^(${['progress', 'repeat', 'lighter']
@@ -62,7 +52,6 @@ export const weeklyReviewFlow: FlowRunner = async (ctx) => {
     'weekly-review (log weight)',
     async () => {
       await ctx.overlay('weekly-review (log weight)');
-      // The entry opens on the missing day with a weight filled in; saving it is the weigh-in.
       await clickTopmost(button(ctx.copy('bodyMetrics', ['bodyMetrics', 'addEntry', 'saveEntry'])));
       await ctx.settle(1500);
     }
@@ -83,7 +72,6 @@ export const weeklyReviewFlow: FlowRunner = async (ctx) => {
     await ctx.screen('weekly-review (applied)');
   });
 
-  // History lists stored reviews by their period, then legacy check-ins as "Earlier review · date".
   const legacyPattern = copyPattern(`${wr('legacy')} · {{date}}`);
   const stored = page
     .getByRole('button', { name: copyPattern(wr('period')) })
@@ -105,10 +93,6 @@ export const weeklyReviewFlow: FlowRunner = async (ctx) => {
   await ctx.screen('weekly-review (week off)');
 };
 
-/**
- * Taps the first visible match and runs `then`; when the screen does not offer it (the data did not
- * lead there), records the step as skipped instead of failing everything after it.
- */
 async function tapIfOffered(
   ctx: FlowContext,
   target: ReturnType<FlowContext['page']['getByRole']>,

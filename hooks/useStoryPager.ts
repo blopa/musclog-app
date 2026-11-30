@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
 type StoryPager = {
-  /** The page shown: the position asked for, held inside the pages there are. */
   current: number;
   isFirst: boolean;
   isLast: boolean;
@@ -9,7 +8,6 @@ type StoryPager = {
   next: () => void;
 };
 
-/** The position in a story of `count` pages. A shrinking story never leaves it past the end. */
 export function useStoryPager(count: number): StoryPager {
   const [index, setIndex] = useState(0);
   const last = Math.max(count - 1, 0);

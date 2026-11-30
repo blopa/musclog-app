@@ -141,7 +141,6 @@ it('clears shared mood explicitly along with the cycle observations', async () =
   render(createElement(CycleDaySheet, { visible: true, day, onClose: jest.fn() }));
   await screen.findByText('mood:3');
   fireEvent.click(screen.getByRole('button', { name: 'cycle.personalize.clearDayAndMood' }));
-  // Clearing removes the shared mood too, so it asks first instead of acting on one tap.
   expect(mockSave).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'confirm:cycle.daySheet.clearConfirm' }));
   await waitFor(() => expect(mockSave).toHaveBeenCalledWith(blankDayLog(day), null));

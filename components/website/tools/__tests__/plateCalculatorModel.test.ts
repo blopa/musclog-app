@@ -29,7 +29,6 @@ describe('validatePlateTarget', () => {
 
 describe('solvePlateLoad', () => {
   it('takes 15 + 10 kg a side, not the greedy 20, when plates are limited', () => {
-    // One pair each of 20, 15 and 10 kg: 25 kg a side is 15 + 10. Greedy takes 20 and is stuck 5 short.
     const gym = gymWith([
       { weightKg: 20, count: 2 },
       { weightKg: 15, count: 2 },
@@ -65,7 +64,6 @@ describe('solvePlateLoad', () => {
   });
 
   it('gives the heaviest loadable weight under an unreachable target, and the nearest one', () => {
-    // Only 10 kg plates, one pair: the loads are 20 or 40 kg, nothing between.
     const gym = gymWith([{ weightKg: 10, count: 2 }]);
     const solution = solvePlateLoad(33, 'metric', gym);
 

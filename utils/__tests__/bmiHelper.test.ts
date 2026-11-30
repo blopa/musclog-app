@@ -52,7 +52,6 @@ describe('bmiHelper', () => {
 
   describe('calculateBMIWithStatus', () => {
     it('computes BMI from kg and metres', () => {
-      // 70 / 1.75^2 = 22.857 -> rounded to 1 dp
       expect(calculateBMIWithStatus(70, 1.75, 'kg', 'm')).toEqual({
         bmi: 22.9,
         statusKey: 'profile.bmiStatus.normal',
@@ -64,7 +63,6 @@ describe('bmiHelper', () => {
     });
 
     it('accepts weight in lbs and height in inches', () => {
-      // 154.324 lb / 68.8976 in is the same person as 70 kg / 175 cm.
       expect(calculateBMIWithStatus(154.324, 68.8976, 'lbs', 'in').bmi).toBe(22.9);
     });
 

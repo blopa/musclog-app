@@ -8,29 +8,17 @@ import {
   type WorkoutSetCompletionStatus,
 } from './workoutSetCompletion';
 
-/**
- * Set fields needed for volume calculation (matches WorkoutLogSet subset).
- */
 export type WorkoutSetInput = Pick<WorkoutLogSet, 'weight' | 'reps' | 'repsInReserve'>;
 
-/**
- * Exercise fields needed for volume calculation.
- */
 export type ExerciseVolumeData = {
   equipmentType?: EquipmentType | string;
 };
 
-/**
- * Interface representing an exercise with its sets for volume calculation
- */
 export interface ExerciseWithSets {
   exercise: ExerciseVolumeData;
   sets: WorkoutSetInput[];
 }
 
-/**
- * Single-set volume: average 1RM estimate (same formula stack as full workout volume).
- */
 export function calculateSetVolume(
   weight: number,
   reps: number,
@@ -42,9 +30,6 @@ export function calculateSetVolume(
   return roundToDecimalPlaces(calculateAverage1RM(weight + added, reps, repsInReserve ?? 0));
 }
 
-/**
- * Total volume for one exercise block (all sets).
- */
 export function calculateExerciseVolume(
   sets: WorkoutSetInput[],
   exercise: ExerciseVolumeData,
@@ -60,15 +45,6 @@ export function calculateExerciseVolume(
   return roundToDecimalPlaces(total);
 }
 
-/**
- * Calculates the total workout volume based on exercises and their sets.
- * For bodyweight exercises, adds the user's bodyweight to each set.
- * Volume is calculated using the average 1RM formula across all standard formulas.
- *
- * @param exercises - Array of exercises with their corresponding sets
- * @param bodyWeightKg - User's bodyweight in kg (used for bodyweight exercises)
- * @returns Total workout volume rounded to 2 decimal places
- */
 export function calculateWorkoutVolume(
   exercises: ExerciseWithSets[],
   bodyWeightKg: number = 0
@@ -87,9 +63,6 @@ export function calculateWorkoutVolume(
   return roundToDecimalPlaces(totalVolume);
 }
 
-/**
- * Volume for an in-session or preview UI: groups sets by exerciseId and sums using {@link calculateWorkoutVolume}.
- */
 export function calculateSessionVolumeFromSets(
   sets: {
     exerciseId?: string;
@@ -103,7 +76,6 @@ export function calculateSessionVolumeFromSets(
   bodyWeightKg: number,
   options?: { onlyCompletedSets?: boolean }
 ): number {
-  // A warm-up never counts toward volume — not even in a preview of sets still to be done.
   const working = sets.filter((s) => !isWarmupSet(s));
   const list = options?.onlyCompletedSets ? working.filter(isPerformedWorkoutSet) : working;
   const byExercise = new Map<string, typeof list>();
@@ -132,9 +104,6 @@ export function calculateSessionVolumeFromSets(
   return calculateWorkoutVolume(parts, bodyWeightKg);
 }
 
-/**
- * Planned volume from template target sets (preview mode).
- */
 export function calculatePreviewVolumeFromTemplateSets(
   templateSets: {
     exerciseId?: string;
@@ -170,21 +139,9 @@ export function calculatePreviewVolumeFromTemplateSets(
   return calculateWorkoutVolume(parts, bodyWeightKg);
 }
 
-/**
- * Type representing the supported 1RM calculation formulas
- */
 export type FormulaType =
   'Epley' | 'Brzycki' | 'Lander' | 'Lombardi' | 'Mayhew' | 'OConner' | 'Wathen';
 
-/**
- * Calculates the average one-rep max (1RM) across multiple validated formulas.
- * This provides a more accurate estimate than using a single formula.
- *
- * @param weight - The weight lifted in the set
- * @param reps - Number of repetitions performed
- * @param rir - Reps in Reserve (RIR) - how many more reps could have been done
- * @returns Average 1RM across all valid formulas
- */
 export function calculateAverage1RM(weight: number, reps: number, rir: number = 0): number {
   const formulas: FormulaType[] = [
     'Epley',
@@ -239,37 +196,30 @@ export function calculate1RM(
   try {
     switch (formula) {
       case 'Brzycki': {
-        // Brzycki formula: 1RM = weight / (1.0278 - 0.0278 × reps)
         return weight / (1.0278 - 0.0278 * adjustedReps);
       }
 
       case 'Epley': {
-        // Epley formula: 1RM = weight × (1 + reps/30)
         return weight * (1 + adjustedReps / 30);
       }
 
       case 'Lander': {
-        // Lander formula: 1RM = weight / (1.013 - 0.0267123 × reps)
         return weight / (1.013 - 0.0267123 * adjustedReps);
       }
 
       case 'Lombardi': {
-        // Lombardi formula: 1RM = weight × reps^0.1
         return weight * Math.pow(adjustedReps, 0.1);
       }
 
       case 'Mayhew': {
-        // Mayhew formula: 1RM = weight / (0.522 + 0.419 × e^(-0.055 × reps))
         return weight / (0.522 + 0.419 * Math.exp(-0.055 * adjustedReps));
       }
 
       case 'OConner': {
-        // O'Connor formula: 1RM = weight × (1 + 0.025 × reps)
         return weight * (1 + 0.025 * adjustedReps);
       }
 
       case 'Wathen': {
-        // Wathen formula: 1RM = weight / (0.488 + 0.539 × e^(-0.035 × reps))
         return weight / (0.488 + 0.539 * Math.exp(-0.035 * adjustedReps));
       }
 
@@ -282,9 +232,6 @@ export function calculate1RM(
   }
 }
 
-/**
- * Estimated 1RM for progressive overload / charts (average formula, same load rules as volume).
- */
 export function calculateEstimated1RMForSet(
   weight: number,
   reps: number,
@@ -296,17 +243,11 @@ export function calculateEstimated1RMForSet(
   return calculateAverage1RM(weight + added, reps, repsInReserve ?? 0);
 }
 
-/**
- * Calculates adjusted weight or reps for a target RIR based on 1RM.
- */
 export function calculateWeightForTargetRIR(
   oneRM: number,
   targetReps: number,
   targetRIR: number
 ): number {
-  // All supported 1RM formulas are linear: 1RM = Weight * Multiplier(Reps, RIR)
-  // Therefore: Weight = 1RM / Multiplier(Reps, RIR)
-  // We can get the multiplier by calling calculateAverage1RM with Weight = 1.
   const multiplier = calculateAverage1RM(1, targetReps, targetRIR);
   if (multiplier === 0) {
     return 0;
@@ -315,12 +256,6 @@ export function calculateWeightForTargetRIR(
   return oneRM / multiplier;
 }
 
-/**
- * Given a known 1RM and a target weight, calculates the number of reps that
- * would match the 1RM at the given RIR. Inverse of calculateWeightForTargetRIR.
- * Uses binary search because the averaged 1RM formulas have no closed-form inverse.
- * https://pubmed.ncbi.nlm.nih.gov/26049792/
- */
 export function calculateRepsForTargetRIR(
   oneRM: number,
   targetWeight: number,
@@ -330,8 +265,6 @@ export function calculateRepsForTargetRIR(
     return 1;
   }
 
-  // Find the smallest adjustedReps (= reps + RIR) where the implied 1RM >= oneRM.
-  // calculateAverage1RM is monotonically increasing in adjustedReps.
   let lo = 1;
   let hi = 50;
 
@@ -376,7 +309,6 @@ export function calculateCaloriesBurnedBySteps(
     return 0;
   }
 
-  // 1. Estimate Stride Length and Distance
   let strideFactor = 0.414;
   if (gender === 'male') {
     strideFactor = 0.415;
@@ -387,14 +319,6 @@ export function calculateCaloriesBurnedBySteps(
   const strideLengthMeters = (heightCm * strideFactor) / 100;
   const distanceMeters = steps * strideLengthMeters;
 
-  // 2. Calculate Net Energy Expenditure (NEE)
-  // ACSM Net horizontal walking estimate: VO2 (ml/kg/min) = 0.1 * speed (m/min)
-  // Total VO2 (ml) for the bout = VO2_rate * weight * duration
-  // Since speed (m/min) * duration (min) = distance (m), the time factor cancels out perfectly.
-  // Total Net VO2 (ml) = 0.1 * distanceMeters * weightKg
-
-  // 3. Convert to Kilocalories
-  // 1 Liter of O2 = ~5 kcals. Therefore, divide ml by 1000 and multiply by 5 (which is mathematically equivalent to dividing by 200).
   const netCalories = (0.1 * distanceMeters * weightKg) / 200;
 
   return roundToDecimalPlaces(netCalories);

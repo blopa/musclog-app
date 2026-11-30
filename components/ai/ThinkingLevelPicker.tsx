@@ -14,13 +14,10 @@ import { THINKING_LEVELS, type ThinkingLevel } from '@/utils/aiThinkingLevel';
 type ThinkingLevelPickerProps = {
   value: ThinkingLevel;
   onChange: (level: ThinkingLevel) => void;
-  /** The active provider; the free tier allows no thinking. */
   provider: AiProviderKind | null;
-  /** Host modal visibility; closes the picker sheet and confirmation dialog when the parent closes. */
   parentVisible?: boolean;
 };
 
-// Whole-key tables: check-translations cannot see keys built from a template string.
 const LEVEL_NAME_KEYS: Record<ThinkingLevel, string> = {
   off: 'settings.aiSettings.thinkingLevel.levels.off.name',
   medium: 'settings.aiSettings.thinkingLevel.levels.medium.name',
@@ -51,7 +48,6 @@ const CONFIRM_TOKENMAXXING = {
   confirm: 'settings.aiSettings.thinkingLevel.confirmTokenmaxxing.confirm',
 };
 
-/** The settings row for how hard the AI thinks: four levels, with the notes each provider needs. */
 export function ThinkingLevelPicker({
   value,
   onChange,

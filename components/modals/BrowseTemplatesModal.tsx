@@ -32,12 +32,7 @@ type WorkoutTemplate = {
 
 type MaterialIconName = ComponentProps<typeof MaterialIcons>['name'];
 
-/**
- * Extracts the template index from a normalized template ID
- * ID format: template-${idx}-${title}
- */
 export function getRawTemplateById(templateId: string, locale?: string): RawWorkoutTemplate | null {
-  // Extract index from ID format: template-${idx}-${title}
   const match = templateId.match(/^template-(\d+)-/);
   if (!match) {
     return null;
@@ -54,13 +49,11 @@ export function getRawTemplateById(templateId: string, locale?: string): RawWork
 
 const getNormalizedTemplates = (t: TFunction, locale: string) => {
   const workoutTemplates = getWorkoutTemplates(locale);
-  // Normalize imported JSON format to the UI-friendly WorkoutTemplate shape
   const normalizedTemplates: WorkoutTemplate[] = workoutTemplates.map((item, idx) => {
     const title =
       item.title || t('workouts.browseTemplatesModal.templateName', { number: idx + 1 });
     const difficulty = item.difficulty ?? 'beginner';
 
-    // Duration: number (minutes) -> "NN min", otherwise keep string
     let duration = '';
     if (typeof item.duration === 'number') {
       duration = `${item.duration} ${t('common.min')}`;
@@ -68,16 +61,13 @@ const getNormalizedTemplates = (t: TFunction, locale: string) => {
       duration = item.duration;
     }
 
-    // Exercises: if array -> use translation with count, if number -> use translation with count, otherwise string
     let exercisesText = '';
     let totalSets = 0;
     if (Array.isArray(item.exercises)) {
-      // Use i18next pluralization by passing `count` so translations can handle singular/plural forms.
       const count = item.exercises.length;
       exercisesText = t('workouts.browseTemplatesModal.stats.exercisesQty', { count });
       totalSets = item.exercises.reduce((sum, e) => sum + (e.sets || 0), 0);
     } else if (typeof item.exercises === 'number') {
-      // Use i18next pluralization for numbers too
       exercisesText = t('workouts.browseTemplatesModal.stats.exercisesQty', {
         count: item.exercises,
       });
@@ -85,7 +75,6 @@ const getNormalizedTemplates = (t: TFunction, locale: string) => {
       exercisesText = item.exercises;
     }
 
-    // If JSON provides top-level sets, or we computed totalSets from exercises array, use that
     if (!totalSets && typeof item.sets === 'number') {
       totalSets = item.sets;
     }
@@ -182,7 +171,6 @@ export function BrowseTemplatesModal({
         containerStyle={{ marginBottom: theme.spacing.padding.md }}
       >
         <View className="p-4">
-          {/* Header with icon and difficulty */}
           <View className="mb-4 flex-row items-start justify-between">
             <View
               className="h-12 w-12 items-center justify-center overflow-hidden rounded-full"
@@ -203,11 +191,8 @@ export function BrowseTemplatesModal({
             </View>
           </View>
 
-          {/* Title */}
           <Text className="mb-4 text-lg font-semibold text-text-primary">{template.title}</Text>
 
-          {/* Stats */}
-          {/* Wraps: three labelled figures ("21 упражнение") do not fit one phone-width row. */}
           <View className="flex-row flex-wrap items-center gap-x-6 gap-y-3 border-t border-ink/5 pt-3">
             <View className="flex-col gap-0.5">
               <Text className="text-xs font-semibold text-text-secondary">
@@ -265,7 +250,6 @@ export function BrowseTemplatesModal({
         bottomOffset={16}
       >
         <View className="bg-bg-primary px-4 pb-4 pt-6">
-          {/* Search Bar */}
           <View className="mb-5">
             <TextInput
               label=""
@@ -276,7 +260,6 @@ export function BrowseTemplatesModal({
             />
           </View>
 
-          {/* Category Filter Tabs */}
           <FilterTabs
             tabs={[
               { id: 'all', label: t('workouts.browseTemplatesModal.tabs.all') },
@@ -295,7 +278,6 @@ export function BrowseTemplatesModal({
           />
         </View>
 
-        {/* Template List */}
         <View className="gap-2 px-4 py-4 pb-28">{filteredTemplates.map(renderTemplateCard)}</View>
       </KeyboardAwareScrollView>
 

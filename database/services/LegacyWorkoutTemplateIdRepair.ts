@@ -6,17 +6,6 @@ import type WorkoutLog from '@/database/models/WorkoutLog';
 import type WorkoutTemplate from '@/database/models/WorkoutTemplate';
 import { chunked, MAX_BATCH_OPERATIONS } from '@/database/queryByIds';
 
-/**
- * Logs converted from Musclog 1.x before `MigrationService` mapped workout ids hold the old numeric
- * 1.x workout id ("8") as `template_id`, which no template has, so a workout's own sessions could
- * not be found by id. This points each such log at the template it became, once, so every reader
- * can use a plain `template_id` match instead of each carrying a name-matching workaround.
- *
- * A log is an orphan when its `template_id` names no template at all (a deleted template still
- * exists as a row, so its logs are not orphans). It is repaired only when exactly one live
- * template carries its workout name: with several, there is no telling which the log belonged to,
- * and leaving it alone beats attaching it to the wrong workout.
- */
 export class LegacyWorkoutTemplateIdRepair {
   static async run(): Promise<number> {
     return database.write(async () => {

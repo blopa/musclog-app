@@ -1,15 +1,3 @@
-/**
- * A small, pure JSON Schema checker for the subset our function declarations use: `type` (a name or
- * a list, any letter case, so the Gemini dialect's `OBJECT` works), `nullable`, `properties`,
- * `required`, `enum`, `items`, `minimum`/`maximum` and `minItems`/`maxItems`. Anything it does not
- * know passes, so a schema keyword added later never turns a good answer into a failure.
- *
- * Why it exists: grammar-constrained decoding guarantees the SHAPE of what a small on-device model
- * writes, not that the engine honoured it (a runtime can fall back to free text), and no model
- * output may reach a feature's normalizers unchecked. It is the first of three gates; the feature
- * normalizers check meaning and the review screens leave the last word to the person.
- */
-
 export type SchemaCheck = { ok: true } | { ok: false; path: string; message: string };
 
 type Schema = {
@@ -52,7 +40,6 @@ function matchesType(name: string, value: unknown): boolean {
     case 'null':
       return value === null;
     default:
-      // An unknown type name is not something we can judge.
       return true;
   }
 }

@@ -34,7 +34,6 @@ import {
 } from '@/utils/onDeviceAi';
 import { formatDuration } from '@/utils/workout';
 
-// All app screens for navigation
 const APP_SCREENS = [
   { name: 'Home', route: '/app/', category: 'Main' },
   { name: 'Profile', route: '/app/profile', category: 'Main' },
@@ -131,7 +130,6 @@ export default function DebugTestScreen() {
   const unreadCount = useUnreadChatMessages();
   const { setUnreadCount, clearUnreadCount, unreadCountsByContext } = useUnreadChat();
 
-  // Fetch exercises manually
   const fetchExercises = async () => {
     setLoading(true);
     try {
@@ -145,13 +143,11 @@ export default function DebugTestScreen() {
     }
   };
 
-  // Fetch user data
   const fetchUserData = async () => {
     try {
       const currentUser = await UserService.getCurrentUser();
       setUser(currentUser);
 
-      // Fetch settings
       const allSettings = await database
         .get<Setting>('settings')
         .query(Q.where('deleted_at', Q.eq(null)))
@@ -239,21 +235,18 @@ export default function DebugTestScreen() {
       // the reset completes successfully. This delay minimizes the chance of seeing them.
       await new Promise((resolve) => setTimeout(resolve, 500));
 
-      // Verify database is ready by attempting a simple query
-      // This ensures the reset completed and the database is accessible
       let retries = 0;
       const maxRetries = 3;
       while (retries < maxRetries) {
         try {
           await database.get<Setting>('settings').query().fetchCount();
-          break; // Success, exit retry loop
+          break;
         } catch (verifyError) {
           retries++;
           if (retries >= maxRetries) {
-            throw verifyError; // Re-throw if all retries failed
+            throw verifyError;
           }
 
-          // Wait before retrying
           await new Promise((resolve) => setTimeout(resolve, 200));
         }
       }
@@ -288,7 +281,6 @@ export default function DebugTestScreen() {
         return;
       }
 
-      // Get schema for each table using MigrationService
       const schemas: Record<
         string,
         { name: string; type: string; notnull: boolean; pk: boolean }[]
@@ -296,7 +288,6 @@ export default function DebugTestScreen() {
 
       for (const tableName of migrationSummary.tables) {
         try {
-          // Use MigrationService to get table schema
           const pragmaResult = await migrationService.getTableSchema(tableName);
           schemas[tableName] = pragmaResult.map(
             (row: { name: string; type: string; notnull: boolean; pk: boolean }) => ({
@@ -347,7 +338,6 @@ export default function DebugTestScreen() {
     console.log('Unread count cleared');
   };
 
-  // On-device AI test (iOS / Apple Intelligence only)
   const [onDeviceAiStatus, setOnDeviceAiStatus] = useState<string>('');
 
   const testOnDeviceAi = async () => {
@@ -388,18 +378,13 @@ export default function DebugTestScreen() {
     }
   };
 
-  // Notification Testing Functions
   const [notificationStatus, setNotificationStatus] = useState<string>('');
   const [testWorkoutStartTime, setTestWorkoutStartTime] = useState<number | null>(null);
 
-  // Update notification dynamically when test workout is active. This screen must not hold its own
-  // ticking clock: a re-render every second blocks the main thread for hundreds of milliseconds on
-  // web (this page is huge), which made every modal previewed from here (e.g. What's new) stutter.
   useEffect(() => {
     if (testWorkoutStartTime) {
       const interval = setInterval(async () => {
         try {
-          // Calculate current duration
           const now = Date.now();
           const elapsedMs = now - testWorkoutStartTime;
           const totalSeconds = Math.floor(elapsedMs / 1000);
@@ -416,7 +401,7 @@ export default function DebugTestScreen() {
         } catch (error) {
           console.error('Error updating test workout notification:', error);
         }
-      }, 1000); // Update every second
+      }, 1000);
 
       return () => clearInterval(interval);
     }
@@ -543,7 +528,7 @@ export default function DebugTestScreen() {
   const dismissActiveWorkoutNotification = async () => {
     try {
       setNotificationStatus('Dismissing...');
-      setTestWorkoutStartTime(null); // Stop the timer
+      setTestWorkoutStartTime(null);
       await NotificationService.dismissActiveWorkoutNotification();
       setNotificationStatus('Active workout notification dismissed');
       console.log('Active workout notification dismissed');
@@ -553,7 +538,6 @@ export default function DebugTestScreen() {
     }
   };
 
-  // Group screens by category
   const screensByCategory = APP_SCREENS.reduce(
     (acc, screen) => {
       if (!acc[screen.category]) {
@@ -579,7 +563,6 @@ export default function DebugTestScreen() {
             <Text className="text-text-secondary">Verify WatermelonDB Read/Write</Text>
           </View>
 
-          {/* Notifications Testing */}
           <View className="gap-4 rounded-control border border-border-accent bg-bg-tint p-4">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Notifications Testing
@@ -654,7 +637,6 @@ export default function DebugTestScreen() {
             </View>
           </View>
 
-          {/* Sentry: verify error reporting */}
           <View className="gap-4 rounded-control border border-border-accent bg-bg-tint p-4">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Sentry</Text>
             <Text className="mb-2 text-sm text-text-secondary">
@@ -668,7 +650,6 @@ export default function DebugTestScreen() {
             />
           </View>
 
-          {/* Apple Intelligence Test (iOS only) */}
           {Platform.OS === 'ios' ? (
             <View className="gap-4 rounded-control border border-border-accent bg-bg-tint p-4">
               <Text className="mb-2 text-lg font-semibold text-text-primary">
@@ -691,13 +672,11 @@ export default function DebugTestScreen() {
             </View>
           ) : null}
 
-          {/* Unread Messages Debug */}
           <View className="gap-4 rounded-control border border-border-accent bg-bg-tint p-4">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
               Unread Messages Debug
             </Text>
 
-            {/* Live count */}
             <View className="rounded-control border border-border-light bg-bg-primary p-3">
               <Text className="text-xs font-semibold uppercase text-text-tertiary">
                 Current Count
@@ -737,7 +716,6 @@ export default function DebugTestScreen() {
             </View>
           </View>
 
-          {/* Voice commands without a microphone: the same path a spoken sentence takes. */}
           <View className="gap-3 rounded-control border border-border-accent bg-bg-tint p-4">
             <Text className="text-lg font-semibold text-text-primary">Voice command (typed)</Text>
             <TextInput
@@ -756,7 +734,6 @@ export default function DebugTestScreen() {
             />
           </View>
 
-          {/* Navigation Links Section */}
           <View className="gap-4 rounded-control border border-border-accent bg-bg-tint p-4">
             <Text className="mb-2 text-lg font-semibold text-text-primary">App Navigation</Text>
             <Text className="mb-4 text-sm text-text-secondary">
@@ -789,7 +766,6 @@ export default function DebugTestScreen() {
             ))}
           </View>
 
-          {/* Danger Zone */}
           <View className="gap-4 rounded-control border border-border-accent bg-bg-tint p-4">
             <Text className="mb-2 text-lg font-semibold text-text-primary">Danger Zone</Text>
             <Button onPress={deleteDatabase} label="Delete Database" size="sm" variant="discard" />
@@ -801,7 +777,6 @@ export default function DebugTestScreen() {
             />
           </View>
 
-          {/* Old Database Checker */}
           <View className="gap-4 rounded-control border border-border-accent bg-bg-tint p-4">
             <View className="flex-row items-center gap-2">
               <Database size={theme.iconSize.lg} color={theme.colors.text.primary} />
@@ -893,11 +868,9 @@ export default function DebugTestScreen() {
             ) : null}
           </View>
 
-          {/* Migration Section */}
           <MigrationSection />
           <WhatsNewDebugSection />
 
-          {/* Form */}
           <View className="gap-4 rounded-control border border-border-accent bg-bg-tint p-4">
             <View>
               <Text className="mb-1 text-xs font-semibold uppercase text-text-tertiary">
@@ -932,7 +905,6 @@ export default function DebugTestScreen() {
             </Pressable>
           </View>
 
-          {/* User Data Section */}
           <View className="gap-4 rounded-control border border-border-accent bg-bg-tint p-4">
             <View className="flex-row items-center justify-between">
               <Text className="text-lg font-semibold text-text-primary">User Profile</Text>
@@ -1006,7 +978,6 @@ export default function DebugTestScreen() {
               <Text className="py-4 text-center text-text-tertiary">No user profile found</Text>
             )}
 
-            {/* Settings */}
             <View className="mt-4">
               <Text className="mb-2 text-xs font-semibold uppercase text-text-tertiary">
                 Settings
@@ -1037,7 +1008,6 @@ export default function DebugTestScreen() {
               )}
             </View>
 
-            {/* User Metrics */}
             <View className="mt-4">
               <Text className="mb-2 text-xs font-semibold uppercase text-text-tertiary">
                 Recent Metrics ({userMetrics.length})
@@ -1073,7 +1043,6 @@ export default function DebugTestScreen() {
             </View>
           </View>
 
-          {/* List Header */}
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-2">
               <Text className="text-lg font-semibold text-text-primary">Exercises</Text>
@@ -1094,7 +1063,6 @@ export default function DebugTestScreen() {
             </View>
           </View>
 
-          {/* List */}
           <View className="gap-3">
             {loading ? (
               <Text className="py-8 text-center text-text-tertiary">Loading...</Text>

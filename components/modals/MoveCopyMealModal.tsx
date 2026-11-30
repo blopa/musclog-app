@@ -18,10 +18,6 @@ import { DatePickerModal } from './DatePickerModal';
 type MoveCopyMealModalProps = {
   visible: boolean;
   onClose: () => void;
-  /**
-   * `targetMealType` is {@link KEEP_MEAL_TYPES} only when `allowKeepMealTypes` is set and the
-   * mode is not `split`: a split puts its share into one concrete meal.
-   */
   onConfirm: (
     targetDate: Date,
     targetMealType: MealTypeTarget,
@@ -32,10 +28,6 @@ type MoveCopyMealModalProps = {
   sourceMealType: MealType;
   sourceDate: Date;
   isLoading?: boolean;
-  /**
-   * Offer "Keep their meals" (selected by default) for a set of items that spans several
-   * meals, where one target meal would merge them.
-   */
   allowKeepMealTypes?: boolean;
 };
 
@@ -121,7 +113,6 @@ export function MoveCopyMealModal({
       await onConfirm(targetDate, targetMealType, mode === 'split' ? splitPercentage : undefined);
       onClose();
     } catch {
-      // The caller has reported the failure; stay open so the chosen day and meal are not lost.
     } finally {
       setIsSubmitting(false);
     }
@@ -166,7 +157,6 @@ export function MoveCopyMealModal({
         pointerEvents={isBusy ? 'none' : 'auto'}
         style={{ opacity: isBusy ? 0.65 : 1 }}
       >
-        {/* Target Date */}
         <DatePickerInput
           label={t('food.actions.targetDate')}
           selectedDate={targetDate}
@@ -175,7 +165,6 @@ export function MoveCopyMealModal({
           variant="compact"
         />
 
-        {/* Split Percentage (only for split mode) */}
         {mode === 'split' ? (
           <View className="gap-2">
             <View className="flex-row items-center justify-between">
@@ -195,7 +184,6 @@ export function MoveCopyMealModal({
                 {splitPercentage}%
               </Text>
             </View>
-            {/* Preset buttons */}
             <View className="flex-row gap-2">
               {SPLIT_PRESETS.map((preset) => (
                 <Pressable
@@ -228,7 +216,6 @@ export function MoveCopyMealModal({
                 </Pressable>
               ))}
             </View>
-            {/* Slider */}
             <Slider
               value={splitPercentage}
               min={1}
@@ -239,7 +226,6 @@ export function MoveCopyMealModal({
           </View>
         ) : null}
 
-        {/* Target Meal Type */}
         <View className="gap-2">
           <Text className="text-xs font-semibold" style={{ color: theme.colors.text.secondary }}>
             {t('food.actions.targetMealType')}

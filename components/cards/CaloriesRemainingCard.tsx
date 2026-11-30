@@ -41,7 +41,6 @@ type CaloriesRemainingCardProps = {
 };
 
 const willOverflow = (amount: string, goal: number): boolean => {
-  // +3 for " / g" — if combined chars exceed ~6, the inline layout will overflow
   return amount.length + goal.toString().length + 3 > 6;
 };
 
@@ -89,7 +88,6 @@ export function CaloriesRemainingCard({
           </View>
         </View>
 
-        {/* Progress Bar */}
         <View
           className="mb-6 h-3 overflow-hidden rounded-full"
           style={{ backgroundColor: theme.colors.background.raised50 }}
@@ -104,7 +102,6 @@ export function CaloriesRemainingCard({
           />
         </View>
 
-        {/* Macros */}
         <View className="flex-row gap-3">
           <MacroCard
             name={t('food.macros.protein')}

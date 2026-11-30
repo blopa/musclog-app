@@ -1,9 +1,5 @@
 type DbReadyModule = typeof import('@/database/dbReady');
 
-/**
- * `dbReady` holds one process-wide promise by design — a fresh module registry per test
- * is the only way to observe the pre-resolution state more than once.
- */
 const loadDbReady = (): DbReadyModule => {
   let module!: DbReadyModule;
   jest.isolateModules(() => {
@@ -78,7 +74,6 @@ describe('dbReady gate', () => {
   });
 
   it('ignores a failure reported after the DB already came up', async () => {
-    // A late probe error must not flip a working session into the recovery screen.
     const { getDbReadyError, isDbReady, markDbReady, markDbReadyFailed, waitForDbReady } =
       loadDbReady();
 
@@ -115,8 +110,6 @@ describe('dbReady gate', () => {
   });
 
   it('does not surface an unhandled rejection when nobody is awaiting the gate', async () => {
-    // The module attaches its own catch handler for exactly this reason; without it a
-    // failed boot would crash the JS context before the recovery UI could mount.
     const unhandled = jest.fn();
     process.on('unhandledRejection', unhandled);
 
@@ -138,8 +131,6 @@ describe('boot-migration drain', () => {
   });
 
   it('holds a destructive reset until the running chain settles', async () => {
-    // Regression: a backup imported from the onboarding landing screen reset the DB while
-    // the catalogue sync was still querying it ("...while the database is being reset").
     const { trackBootMigrations, waitForBootMigrations } = loadDbReady();
     let finishChain!: () => void;
     void trackBootMigrations(

@@ -4,10 +4,6 @@ import { formatAppInteger } from '@/utils/formatAppNumber';
 
 import { INITIAL_WIDGET_PALETTE, type WidgetPalette } from './widgetSnapshot';
 
-/**
- * `day` shows the day count; `private` is the quiet brand shortcut a lock leaves; `stale` asks to
- * open the app. Only `day` carries a `value`, and only `day` shows it.
- */
 export type CycleWidgetState = 'day' | 'private' | 'stale';
 
 export type CycleWidgetSnapshot = {
@@ -20,7 +16,6 @@ export type CycleWidgetSnapshot = {
   url: string;
 };
 
-/** What the loader read; `elapsedDay` is null when it was not allowed to, or there is no period. */
 export type CycleWidgetInputs = {
   lockScopes: readonly AppLockScope[];
   elapsedDay: number | null;
@@ -28,7 +23,6 @@ export type CycleWidgetInputs = {
 
 export const CYCLE_WIDGET_URL = 'com.werules.logger://?action=open-cycle';
 
-/** The widget's brand line; it never names what the widget is about. */
 const NEUTRAL_TITLE = 'Musclog';
 
 export const INITIAL_CYCLE_SNAPSHOT: CycleWidgetSnapshot = {
@@ -41,12 +35,6 @@ export const INITIAL_CYCLE_SNAPSHOT: CycleWidgetSnapshot = {
   url: CYCLE_WIDGET_URL,
 };
 
-/**
- * Whether the widget may show the day count. A home screen is readable without unlocking the
- * phone, let alone the app, so a cycle or whole-app lock hides it; the locks on the workout,
- * nutrition and progress areas do not. `scopeRequiresLock` answers "does this SCREEN ask", but a
- * widget is not a screen.
- */
 export function cycleWidgetMayShowDay(lockScopes: readonly AppLockScope[]): boolean {
   return !isCycleLockProtected(lockScopes);
 }
@@ -80,7 +68,6 @@ export function buildCycleWidgetSnapshot({
   };
 }
 
-/** What the home screen keeps after midnight: yesterday's day count is no longer true. */
 export function expiredCycleWidgetSnapshot(snapshot: CycleWidgetSnapshot): CycleWidgetSnapshot {
   if (snapshot.state !== 'day') {
     return snapshot;

@@ -11,15 +11,6 @@ export interface UseDailyNutritionSummaryParams {
   visible?: boolean;
 }
 
-/**
- * Consolidates daily nutrition data fetching and computes calories/macros
- * with consistent Math.round rounding for both home and food screens.
- *
- * This is two live queries (the active goal plus the day's logs, each with its own
- * decryption), so a screen subscribes ONCE and passes `DailyNutritionSummary` down. The
- * home screen briefly called it both at the route level and inside `DailyHomeSummary`,
- * which ran the whole thing twice for one calendar day.
- */
 export type DailyNutritionSummary = ReturnType<typeof useDailyNutritionSummary>;
 
 export function useDailyNutritionSummary({
@@ -65,9 +56,6 @@ export function useDailyNutritionSummary({
         goal: resolvedMacros?.protein ?? nutritionGoal?.protein ?? 0,
       },
       carbs: {
-        // Goal carbs are net/digestible (fiber is a separate, additive macro with its own
-        // bar/goal), but food-log carbs are total carbs *including* fiber. Show digestible carbs
-        // so the bar compares like-for-like and doesn't double-count fiber.
         value: Math.round(digestibleCarbs(dailyNutrients.carbs, dailyNutrients.fiber)),
         goal: resolvedMacros?.carbs ?? nutritionGoal?.carbs ?? 0,
       },

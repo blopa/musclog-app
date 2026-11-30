@@ -19,7 +19,6 @@ import type { FitnessGoal } from '@/database/models';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { kgToDisplay } from '@/utils/unitConversion';
 
-/** Each goal's label key, written out whole so the translation checker can see every one. */
 const GOAL_LABEL_KEYS = {
   hypertrophy: 'goals.hypertrophy',
   strength: 'goals.strength',

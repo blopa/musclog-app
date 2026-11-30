@@ -28,14 +28,8 @@
  * screen shows.
  */
 
-// Statically imported, not `import()`-ed: this module is only ever reached from
-// `OpticalScannerCamera.web.tsx`, so it never enters a native bundle, and a dynamic import here
-// buys a lazy chunk at the cost of not being loadable under Jest's CJS runtime — where the
-// round-trip test below is the main guarantee that the web receiver decodes our own frames. The
-// heavy part is the 1 MB `.wasm`, which is fetched on first decode either way.
 import { prepareZXingModule, readBarcodes } from 'zxing-wasm/reader';
 
-/** The subset of `ImageData` this file needs, so callers can pass one and tests can fake one. */
 export interface RgbaFrame {
   data: Uint8Array | Uint8ClampedArray;
   width: number;
@@ -49,17 +43,10 @@ export interface RgbaFrame {
  */
 export const OPTICAL_WASM_URL = `${(process.env.EXPO_BASE_URL ?? '').replace(/\/+$/, '')}/zxing_reader.wasm`;
 
-/** Overrides handed to the wasm loader. Tests pass a `wasmBinary`; the app passes `locateFile`. */
 export type OpticalWasmOverrides = Record<string, unknown>;
 
 let readerPromise: null | Promise<unknown> = null;
 
-/**
- * Instantiate the wasm reader — once per session, whatever the caller count.
- *
- * The overrides are applied BEFORE the first decode: `prepareZXingModule` is what decides where the
- * binary comes from, and once the module has instantiated, that location is fixed.
- */
 export function loadOpticalWasmReader(
   overrides: OpticalWasmOverrides = { locateFile: () => OPTICAL_WASM_URL }
 ): Promise<unknown> {
@@ -68,17 +55,10 @@ export function loadOpticalWasmReader(
   return readerPromise;
 }
 
-/** Test seam: forget the loaded module so another test can install different overrides. */
 export function resetOpticalWasmReader(): void {
   readerPromise = null;
 }
 
-/**
- * Decode a single QR payload out of an RGBA frame, or `null` when the frame holds none.
- *
- * "No code in this frame" is the common case, not an error: most frames from a hand-held camera
- * pointed at a flickering screen are mid-refresh, blurred, or between codes.
- */
 export async function decodeQrFromRgba(frame: RgbaFrame): Promise<null | string> {
   if (frame.width <= 0 || frame.height <= 0) {
     return null;
@@ -88,8 +68,6 @@ export async function decodeQrFromRgba(frame: RgbaFrame): Promise<null | string>
   const results = await readBarcodes(
     {
       colorSpace: 'srgb',
-      // A view, not a copy — `getImageData` already handed us exactly these bytes. The cast is
-      // only about `ArrayBufferLike` vs `ArrayBuffer`; a camera frame is never a SharedArrayBuffer.
       data: new Uint8ClampedArray(
         frame.data.buffer as ArrayBuffer,
         frame.data.byteOffset,
@@ -100,10 +78,7 @@ export async function decodeQrFromRgba(frame: RgbaFrame): Promise<null | string>
     },
     {
       formats: ['QRCode'],
-      // One code is all a frame ever carries, and searching for more costs a full extra pass.
       maxNumberOfSymbols: 1,
-      // tryHarder re-scans rotated and inverted. The sender is a screen held the right way up, and
-      // at frame rate it is better to fail fast and look at the next frame.
       tryHarder: false,
     }
   );
@@ -132,17 +107,10 @@ export function supportsNativeBarcodeDetector(scope: unknown = globalThis): bool
 }
 
 export interface OpticalWebQrDecoder {
-  /** Which path this decoder took. Surfaced so the scanner can report it in a dev log. */
   kind: 'native' | 'wasm';
-  /**
-   * Decode one frame. `video` goes straight to `BarcodeDetector`; the wasm path needs pixels, so it
-   * asks `readFrame` for them and never calls it otherwise — which is what keeps the native path
-   * free of a full-frame copy per frame.
-   */
   decode: (video: CanvasImageSource, readFrame: () => null | RgbaFrame) => Promise<null | string>;
 }
 
-/** Resolves once, at scanner start-up — never per frame. */
 export async function createOpticalWebQrDecoder(
   scope: unknown = globalThis
 ): Promise<OpticalWebQrDecoder> {

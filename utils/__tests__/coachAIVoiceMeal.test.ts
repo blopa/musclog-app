@@ -23,7 +23,6 @@ jest.mock('@/database/services/DebugDumpService', () => ({
 
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: {
-    // The stored level is Off: a voice meal must still take the verified steps.
     get: jest.fn().mockResolvedValue('off'),
     getSendFoundationFoodsToLlm: jest.fn().mockResolvedValue(true),
     getNutritionDisplay: jest.fn().mockResolvedValue('11101'),

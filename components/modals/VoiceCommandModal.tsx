@@ -16,15 +16,10 @@ import type { VoiceActionTool } from '@/utils/voiceCommand/types';
 import type { WorkoutChoice } from '@/utils/voiceCommand/workoutMatch';
 
 export type VoiceCommandModalState =
-  /** The model is working out what the sentence asks for. */
   | { kind: 'working'; transcript: string }
-  /** No tool could be run from what was said: the person says which one they meant. */
   | { kind: 'pick'; transcript: string; offered: VoiceActionTool[] }
-  /** A weigh-in waits to be confirmed. */
   | { kind: 'weight'; transcript: string; weighIn: VoiceWeighIn }
-  /** The spoken meal is being estimated. */
   | { kind: 'estimating'; transcript: string }
-  /** The estimated meal waits to be reviewed and logged. */
   | {
       kind: 'mealReview';
       transcript: string;
@@ -32,9 +27,7 @@ export type VoiceCommandModalState =
       day: Date;
       mealType: MealType;
     }
-  /** Which workout was meant cannot be told: the person picks one to preview. */
   | { kind: 'workoutChoice'; transcript: string; workouts: WorkoutChoice[] }
-  /** A walk or run waits to be checked and saved. */
   | { kind: 'cardio'; transcript: string; initial: LogCardioInitial };
 
 const TITLE_KEYS: Record<VoiceCommandModalState['kind'], string> = {
@@ -48,23 +41,16 @@ const TITLE_KEYS: Record<VoiceCommandModalState['kind'], string> = {
 };
 
 type VoiceCommandModalProps = {
-  /** The modal is open exactly while this is set. */
   state: VoiceCommandModalState | null;
-  /** The step a meal estimate is on. */
   progress?: MealEstimateProgressLine | null;
-  /** Abandons the request while working, and closes the modal. */
   onCancel: () => void;
   onAskCoach: (transcript: string) => void;
   onPickTool: (transcript: string, tool: VoiceActionTool) => void;
-  /** The weigh-in sheet closed; `saved` says whether the weight was written. */
   onWeighInClose: (saved: boolean) => void;
   onLogMeal: (data: LogMealData) => Promise<void>;
-  /** The meal review closed, after logging or without it. */
   onMealReviewClose: () => void;
   onPickWorkout: (workout: WorkoutChoice) => void;
-  /** The walk or run was saved; the sheet closes right after. */
   onCardioLogged: () => void;
-  /** The walk or run sheet closed, after saving or without it. */
   onCardioClose: () => void;
 };
 
@@ -146,7 +132,6 @@ export function VoiceCommandModal({
           <View className="gap-2">
             <Text className="text-sm text-text-secondary">{t('voiceInput.command.pickHint')}</Text>
             {state.offered
-              // The footer's button asks the coach already.
               .filter((name) => name !== 'ask_coach')
               .map((name) => (
                 <ListRow

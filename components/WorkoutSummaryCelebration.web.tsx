@@ -45,9 +45,6 @@ function StatRow({
   showStarIcon = false,
   starColor,
 }: StatRowProps) {
-  // Theme tokens, not hand-named CSS variables: the app's custom properties are `--c-*` channel
-  // triplets, so an invented name never resolved and every theme drew the fallback written beside
-  // it (white values on a light card). The divider likewise has to be the theme's ink hairline.
   const theme = useTheme();
 
   return (
@@ -55,8 +52,6 @@ function StatRow({
       style={{
         display: 'flex',
         flexDirection: 'row',
-        // The figure and its unit drop under the label, right-aligned, when they cannot sit beside
-        // it, instead of running past the card's clipped edge at large text.
         flexWrap: 'wrap',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -166,14 +161,12 @@ export function WorkoutSummaryCelebration({
         boxSizing: 'border-box',
       }}
     >
-      {/* The finished workout's face, in place of the trophy and its three stars. */}
       {showLoggy ? (
         <div style={{ marginBottom: 24 }}>
           <LoggyPose pose={summaryPoseFor(personalRecords)} height={SUMMARY_POSE_HEIGHT} />
         </div>
       ) : null}
 
-      {/* Title */}
       <span
         style={{
           fontSize: theme.typography.fontSize['4xl'],
@@ -186,7 +179,6 @@ export function WorkoutSummaryCelebration({
         {t('workoutSummary.youCrushedIt')}
       </span>
 
-      {/* Subtitle */}
       <span
         style={{
           textAlign: 'center',
@@ -199,7 +191,6 @@ export function WorkoutSummaryCelebration({
         {t('workoutSummary.workoutSaved')}
       </span>
 
-      {/* Stats card */}
       <div
         style={{
           width: '100%',
@@ -275,7 +266,6 @@ export function WorkoutSummaryCelebration({
 
       <div style={{ flex: 1 }} />
 
-      {/* Get Feedback Button */}
       {children}
       {onGetFeedback ? (
         <button
@@ -310,7 +300,6 @@ export function WorkoutSummaryCelebration({
         </button>
       ) : null}
 
-      {/* Go Home Button */}
       <button
         onClick={onGoHome}
         style={{
@@ -336,7 +325,6 @@ export function WorkoutSummaryCelebration({
         <span>{t('workoutSummary.goHome')}</span>
       </button>
 
-      {/* Share link */}
       {onShareSummary ? (
         <button
           onClick={onShareSummary}

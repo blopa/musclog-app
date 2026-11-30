@@ -19,17 +19,6 @@ export function utf8Encode(text: string): Uint8Array {
   return new TextEncoder().encode(text);
 }
 
-/**
- * Decode UTF-8 bytes into a string.
- *
- * Emits UTF-16 code units in fixed chunks through `String.fromCharCode.apply`, which keeps the
- * argument count well under any engine's stack limit while avoiding both per-character string
- * concatenation and a full intermediate array.
- *
- * Malformed input is not expected — the container verifies SHA-256 over these exact bytes before
- * calling this — but truncated sequences are clamped rather than allowed to read past the end and
- * produce NaN code units.
- */
 export function utf8Decode(bytes: Uint8Array): string {
   const parts: string[] = [];
   const units: number[] = new Array(DECODE_CHUNK);
@@ -60,7 +49,6 @@ export function utf8Decode(bytes: Uint8Array): string {
     }
 
     if (codePoint > 0xffff) {
-      // Astral plane: split into a surrogate pair.
       const offset = codePoint - 0x10000;
       units[unitCount++] = 0xd800 + (offset >> 10);
       if (unitCount === DECODE_CHUNK) {

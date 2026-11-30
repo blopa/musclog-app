@@ -1,7 +1,6 @@
 import { useCallback } from 'react';
 import type { ShareAction, ShareContent, ShareOptions } from 'react-native';
 
-/** Optional `ShareContent` fields besides `message` (e.g. `title`, `url`). */
 export type NativeShareTextContentExtras = Omit<
   Extract<ShareContent, { message: string }>,
   'message'
@@ -46,10 +45,6 @@ function downloadTextFile(body: string, basename: string): void {
   URL.revokeObjectURL(objectUrl);
 }
 
-/**
- * Web implementation: uses the Web Share API when supported, otherwise downloads the text as a `.txt` file.
- * `options` is accepted for API parity with native and is ignored on web.
- */
 export function useNativeShareText() {
   const shareText = useCallback(
     async (

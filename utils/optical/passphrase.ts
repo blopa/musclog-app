@@ -1,19 +1,3 @@
-/**
- * Optical transfer — optional passphrase encryption.
- *
- * WHY NOT `utils/encryption.ts`: that module's `encrypt()` is built for storing short strings in
- * the database. It returns crypto-js's OpenSSL-style **base64 string**, which would inflate the
- * ciphertext by 33% on a channel where every byte costs real seconds, and it derives its key with
- * `EvpKDF` — MD5, one iteration — which is not something to hand a user-chosen passphrase.
- *
- * So this stays binary end to end and uses PBKDF2-HMAC-SHA256 with the iteration count written
- * into the container header, so it can be raised later without breaking old backups.
- *
- * THE THREAT MODEL IS NARROW. A QR stream is readable by any camera pointed at the sending screen
- * for the duration of the transfer. Encryption is what makes a bystander's recording useless; it
- * is not protection against someone who controls either phone.
- */
-
 import 'react-native-get-random-values';
 
 import CryptoJS from 'crypto-js';
@@ -84,13 +68,6 @@ export function encryptOpticalBody(body: Uint8Array, key: WordArray, iv: Uint8Ar
   return bytesFromWordArray(encrypted.ciphertext);
 }
 
-/**
- * Throws on a wrong passphrase — but only *usually*. PKCS#7 unpadding fails for the overwhelming
- * majority of wrong keys, yet roughly 1 in 256 wrong keys happens to leave a byte-sequence that
- * unpads cleanly and yields garbage. The container's SHA-256 over the decrypted plaintext is what
- * actually decides, so callers must treat a successful return here as "probably" and let the hash
- * be the authority.
- */
 export function decryptOpticalBody(body: Uint8Array, key: WordArray, iv: Uint8Array): Uint8Array {
   const decrypted = CryptoJS.AES.decrypt(
     // `create` takes the raw ciphertext; crypto-js otherwise expects its own OpenSSL envelope.

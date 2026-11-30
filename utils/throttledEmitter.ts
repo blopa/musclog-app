@@ -1,9 +1,6 @@
 export type ThrottledEmitter<T> = {
-  /** Emits now when the interval has passed, otherwise keeps the latest value for the trailing emit. */
   push: (value: T) => void;
-  /** Emits the held value immediately, if any. */
   flush: () => void;
-  /** Drops the held value without emitting it. */
   cancel: () => void;
 };
 
@@ -19,10 +16,6 @@ const SYSTEM_CLOCK: Clock = {
   clearTimer: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
 };
 
-/**
- * Rate-limits a stream of values to one emit per `intervalMs`, always ending on the latest value.
- * Used so token-by-token text doesn't re-render a chat list (or hit storage) per token.
- */
 export function createThrottledEmitter<T>(
   emit: (value: T) => void,
   intervalMs: number,

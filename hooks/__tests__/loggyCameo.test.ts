@@ -19,7 +19,6 @@ jest.mock('@/components/LoggyPose', () => ({
   useLoggyVisible: () => mockShowLoggy,
 }));
 
-/** Renders the cameo as a hook so its state can be read back: the tree it currently returns. */
 function renderCameo(props: Parameters<typeof LoggyCameo>[0] = {}) {
   return renderHook(() => LoggyCameo(props));
 }
@@ -90,7 +89,6 @@ describe('LoggyCameo', () => {
     const { unmount } = renderCameo();
     unmount();
 
-    // A state update after unmount would warn and fail the run; the timer must already be gone.
     expect(() => jest.advanceTimersByTime(5000)).not.toThrow();
     expect(jest.getTimerCount()).toBe(0);
   });

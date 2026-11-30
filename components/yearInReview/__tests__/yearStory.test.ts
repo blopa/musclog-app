@@ -11,7 +11,6 @@ function code(...segments: string[]): string {
     .replace(/(^|[^:])\/\/.*$/gm, '$1');
 }
 
-/** The order the story plays in (`buildYearStoryCards`). */
 const STORY_ORDER = [
   'intro',
   'sessions',

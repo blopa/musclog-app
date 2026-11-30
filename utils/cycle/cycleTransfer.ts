@@ -8,7 +8,6 @@ import { cycleConfigSchema, observationsSchema } from './preferences';
 import type { CycleConfig, CycleContextDto, CycleDayLogDto, CyclePeriodDto } from './types';
 import { CONTRACEPTION_METHOD_KEYS, CYCLE_LIFE_STAGES } from './types';
 
-/** Wire dates are local calendar dates, never instants tied to the exporting device's timezone. */
 export function parseCycleDate(value: string): number {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     throw new Error('invalid_cycle_date');
@@ -179,7 +178,6 @@ export function validateCycleTransfer(raw: unknown, now = Date.now()): CycleTran
   return result;
 }
 
-/** RFC 4180 parser: quoted commas, newlines and escaped quotes; fail on malformed input. */
 export function parseCycleCsv(text: string): Record<string, string>[] {
   const rows: string[][] = [];
   let row: string[] = [];

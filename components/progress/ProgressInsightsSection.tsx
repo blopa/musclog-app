@@ -16,9 +16,6 @@ export function ProgressInsightsSection({ insights }: ProgressInsightsSectionPro
   const { formatDecimal } = useFormatAppNumber();
   const { formatEnergy, unitLabel } = useEnergyUnit();
 
-  // The unit is its own text in a centered, wrapping row: in a quarter-width cell at large text
-  // "126.6 g" no longer fits, and as one string it split at the space and left a bare "g" on the
-  // left of the next line. As two items the unit drops under the figure, centered.
   const renderStat = (label: string, value: string, colorClass: string, unit?: string) => (
     <View className="flex-1 items-center justify-center p-2">
       <Text className="text-center text-xs text-text-tertiary">{label}</Text>

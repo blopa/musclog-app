@@ -101,7 +101,6 @@ export function NutritionConfirmationModal({
       closable={!isLoading}
     >
       <ScrollView className="flex-1 px-4 py-4">
-        {/* Summary */}
         <View
           className="mb-6 rounded-card p-4"
           style={{ backgroundColor: theme.colors.background.card }}
@@ -145,7 +144,6 @@ export function NutritionConfirmationModal({
           </View>
         </View>
 
-        {/* Entry Count */}
         <Text className="mb-4 text-xs text-text-secondary">
           {t('common.labelColonValue', {
             label: t('nutrition.entriesCount'),
@@ -153,7 +151,6 @@ export function NutritionConfirmationModal({
           })}
         </Text>
 
-        {/* Entry List */}
         <FlatList
           data={entries}
           renderItem={renderNutritionEntry}
@@ -162,7 +159,6 @@ export function NutritionConfirmationModal({
         />
       </ScrollView>
 
-      {/* Action Buttons */}
       <View
         className="border-t px-4 py-4"
         style={{ borderColor: theme.colors.border.light, paddingBottom: insets.bottom + 16 }}

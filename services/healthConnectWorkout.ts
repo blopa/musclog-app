@@ -1,8 +1,3 @@
-/**
- * Writes completed Musclog workouts to Health Connect as ExerciseSession records.
- * Checks write permission first; skips silently if not granted or on non-Android.
- */
-
 import { Platform } from 'react-native';
 import { ExerciseSegmentType, ExerciseType, RecordingMethod } from 'react-native-health-connect';
 
@@ -30,23 +25,14 @@ export interface CompletedWorkoutPayload {
   startedAt: number;
   completedAt: number;
   totalVolume?: number;
-  /** Calories burned (kcal), e.g. from MWEM calculation */
   caloriesBurned?: number;
-  /** Workout type (strength, cardio, flexibility, calisthenics, other) for Health Connect exerciseType */
   workoutType?: string;
-  /** User's unit preference; if omitted, read from settings */
   units?: Units;
-  /** Per-exercise breakdown for segments and notes */
   segmentItems?: SegmentItem[];
-  /** A quick walk/run log: which activity it was, so it maps to WALKING/RUNNING and not generic cardio. */
   activity?: 'walk' | 'run';
-  /** Distance covered, in metres. Written as its own record where the platform needs one. */
   distanceM?: number;
 }
 
-/**
- * Maps app workout type to Health Connect ExerciseType constant.
- */
 function mapWorkoutTypeToHealthConnect(
   workoutType: string | undefined,
   activity?: 'walk' | 'run'
@@ -69,10 +55,6 @@ function mapWorkoutTypeToHealthConnect(
   }
 }
 
-/**
- * Builds segments for Health Connect from segment items.
- * Approximates start/end times by splitting workout duration evenly across exercises.
- */
 function buildSegments(
   startedAt: number,
   completedAt: number,
@@ -96,10 +78,6 @@ function buildSegments(
   });
 }
 
-/**
- * Builds a human-readable breakdown for notes (e.g. "Squat: 12×10kg, 10×12kg; Bench: 8×60kg").
- * Weights are stored in kg; displayed in user unit (kg or lb).
- */
 function formatSegmentBreakdown(
   segmentItems: SegmentItem[],
   unitLabel: string,
@@ -136,13 +114,6 @@ function formatSegmentBreakdown(
     .join('; ');
 }
 
-/**
- * Writes a completed workout to Health Connect as an ExerciseSessionRecord.
- * - No-ops on non-Android.
- * - If ExerciseSession write permission is not granted, returns without error.
- * - On failure (e.g. HC not available), logs and returns without throwing.
- * @returns The Health Connect record ID assigned to the inserted record, or undefined if not written.
- */
 export async function writeWorkoutToHealthConnect(
   payload: CompletedWorkoutPayload
 ): Promise<string | undefined> {
@@ -156,7 +127,6 @@ export async function writeWorkoutToHealthConnect(
       try {
         await healthConnectService.initializeHealthConnect();
       } catch {
-        // HC not installed or not available - skip silently
         return undefined;
       }
     }

@@ -10,11 +10,8 @@ import { useTheme } from '@/hooks/useTheme';
 import { MAX_NOTE_LENGTH } from '@/utils/noteText';
 
 export type ExerciseNotesSaveData = {
-  /** What to remember about this exercise in this workout. Blank clears it. */
   sessionNote: string;
-  /** What to remember about this exercise always. Blank clears it. */
   exerciseNote: string;
-  /** Copy the workout note onto the template so the next start of it already has it. */
   alsoSaveToTemplate: boolean;
 };
 
@@ -24,17 +21,10 @@ type ExerciseNotesSheetProps = {
   exerciseName: string;
   initialSessionNote: string;
   initialExerciseNote: string;
-  /** False when the block has no template to save to (an exercise added mid-session). */
   canSaveToTemplate: boolean;
   onSave: (data: ExerciseNotesSaveData) => Promise<void>;
 };
 
-/**
- * Both scopes of an exercise's notes in one place. "This workout" belongs to the session (and,
- * if asked, its template); "Always" follows the exercise into every workout. The sheet only
- * collects text — what is written where is decided by the caller, so a failed save can keep the
- * sheet open with the draft intact.
- */
 export function ExerciseNotesSheet({
   visible,
   onClose,

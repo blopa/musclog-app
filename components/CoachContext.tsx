@@ -11,9 +11,7 @@ import { CoachModal } from './modals/CoachModal';
 import MyMealsModal from './modals/MyMealsModal';
 
 export type OpenCoachOptions = {
-  /** Seeds the chat composer without sending (e.g. "Track this" from a note). */
   composerText?: string;
-  /** Armed when the coach opens, exactly as if the user had tapped that quick-action chip. */
   intention?: ChatIntention;
 };
 
@@ -48,8 +46,6 @@ export function CoachProvider({ children }: { children: ReactNode }) {
         onDeviceState: onDeviceStatus.state,
       });
       if (readiness !== 'ready') {
-        // CoachModal never mounts here, so the options would have nothing to apply to — don't
-        // stash them, or they'd outlive the request that carried them.
         setNotConfiguredVariant(readiness);
         setIsNotConfiguredVisible(true);
         return;

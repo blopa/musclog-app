@@ -1,6 +1,5 @@
 import type { ChatHistoryEntry } from '@/utils/coachAI';
 
-/** Most messages kept in a saved conversation; the draft answers carry the state, not the log. */
 export const MAX_STORED_MESSAGES = 80;
 
 export type ChatMessage = {
@@ -8,7 +7,6 @@ export type ChatMessage = {
   role: 'user' | 'assistant';
   text: string;
   at: number;
-  /** A user message the assistant has not answered (offline, killed mid-turn, failed). */
   status?: 'unanswered';
 };
 
@@ -20,15 +18,10 @@ export type AiOnboardingErrorKind =
   | 'timeout'
   | 'cancelled'
   | 'malformed'
-  /** Musclog Iron: the monthly allowance is used up (it renews by itself). */
   | 'hostedBudget'
-  /** Musclog Iron: no active subscription on this device, or the device was removed. */
   | 'hostedSubscription'
-  /** Musclog Iron: at capacity today, or temporarily unreachable. */
   | 'hostedUnavailable'
-  /** Musclog Iron: a request is still in progress or was already answered. */
   | 'hostedBusy'
-  /** The chosen provider is no longer usable (key removed, free tier off, model gone). */
   | 'unavailable'
   | 'unknown';
 
@@ -75,7 +68,6 @@ const markLastUser = (messages: ChatMessage[], status: ChatMessage['status']): C
   });
 };
 
-/** Earlier unanswered messages travel in the history of the next turn, so they stop being flagged. */
 const clearUnanswered = (messages: ChatMessage[]): ChatMessage[] =>
   messages.map(({ status: _status, ...rest }) => rest);
 
@@ -86,7 +78,6 @@ function capMessages(messages: ChatMessage[]): ChatMessage[] {
 export function chatReducer(state: ChatState, action: ChatAction): ChatState {
   switch (action.type) {
     case 'hydrate': {
-      // A saved conversation that ends on the person's own message was cut off mid-turn.
       const messages = markLastUser(capMessages(action.messages), 'unanswered');
       const last = messages[messages.length - 1];
       return {
@@ -121,7 +112,6 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
       return { ...state, status: 'sending', errorKind: null };
 
     case 'cancel': {
-      // A cancelled message leaves the transcript; the hook puts its text back in the composer.
       const last = state.messages[state.messages.length - 1];
       const messages = last?.role === 'user' ? state.messages.slice(0, -1) : state.messages;
       return { messages, status: 'idle', errorKind: null };
@@ -132,7 +122,6 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
   }
 }
 
-/** The conversation as the history the model receives; a trailing unanswered message is the prompt. */
 export function toHistory(messages: ChatMessage[]): ChatHistoryEntry[] {
   return messages.map((message) => ({
     role: message.role === 'user' ? 'user' : 'coach',

@@ -14,16 +14,7 @@ export type NutritionHealthOwnershipState = {
 
 export type OwnershipFact = { kind: NutritionHealthOwnershipKind; recordId: string };
 
-/**
- * Ownership is a permanent fact, independent of the lifetime of a local log. Keeping it in
- * indexed rows allows a pull to read only the IDs in its window without forgetting history.
- * `record_id` is a local log id for `owned_log` and a platform record id for `ignored_record`.
- */
 export class NutritionHealthRepository {
-  /**
-   * Prepares the facts that are not stored yet. Call inside the database writer so concurrent
-   * edits cannot duplicate a fact.
-   */
   static async prepareMissing(facts: readonly OwnershipFact[]): Promise<Model[]> {
     const wanted = new Map(facts.map((fact) => [`${fact.kind}:${fact.recordId}`, fact]));
     const existing = await fetchByIds<NutritionHealthOwnership>(
@@ -70,7 +61,6 @@ export class NutritionHealthRepository {
     logIds: readonly string[],
     externalIds: readonly string[]
   ): Promise<NutritionHealthOwnershipState> {
-    // Facts from the legacy takeover setting are converted by a boot migration.
     await waitForBootMigrations();
     const [owned, ignored] = await Promise.all([
       fetchByIds<NutritionHealthOwnership>(

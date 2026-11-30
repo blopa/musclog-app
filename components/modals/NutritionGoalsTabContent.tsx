@@ -135,7 +135,6 @@ export function NutritionGoalsTabContent({
   return (
     <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
       <View className="flex-1 px-4 pb-32 pt-6">
-        {/* Current Goals Section */}
         {currentGoal ? (
           <View className="mb-8">
             <View className="mb-3">
@@ -157,7 +156,6 @@ export function NutritionGoalsTabContent({
           </View>
         ) : null}
 
-        {/* Goals History Section */}
         {historyWithRaw.length > 0 ? (
           <View className="mb-6">
             <Text
@@ -186,7 +184,6 @@ export function NutritionGoalsTabContent({
           </View>
         ) : null}
 
-        {/* Empty state */}
         {!currentGoal && historyWithRaw.length === 0 ? (
           <View className="flex-1 items-center justify-center py-16">
             <Text className="text-center text-text-secondary">{t('goalsManagement.subtitle')}</Text>

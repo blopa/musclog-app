@@ -23,7 +23,6 @@ import { SettingsService } from '@/database/services/SettingsService';
 import { syncCrashReporting } from '@/utils/crashReporting';
 import { decryptDatabaseValue } from '@/utils/encryption';
 
-// What starting and stopping does is pinned in utils/__tests__/crashReporting.test.ts.
 jest.mock('@/utils/crashReporting', () => ({
   syncCrashReporting: jest.fn(async () => undefined),
 }));
@@ -42,10 +41,6 @@ jest.mock('@/database/database-instance', () => ({
   },
 }));
 
-// Reversible stand-ins for the real AES helpers: `encryptOptionalString` produces a
-// value that only `decryptDatabaseValue` can read back, and decryption of anything
-// that was never encrypted returns '' — exactly the contract the legacy-plaintext
-// fallback and the boot migration branch on.
 jest.mock('@/database/encryptionHelpers', () => ({
   encryptOptionalString: jest.fn(async (value: string | null | undefined) =>
     value && String(value).trim() ? `enc(${String(value).trim()})` : ''
@@ -73,10 +68,6 @@ type SettingRow = {
 
 const mockDatabase = database as jest.Mocked<typeof database>;
 
-/**
- * A minimal in-memory `settings` table so get/set round-trips exercise the real
- * upsert logic rather than a chain of assertion-only mocks.
- */
 function installSettingsTable(seed: Partial<SettingRow>[] = []) {
   const rows: SettingRow[] = [];
   let nextId = 1;
@@ -197,8 +188,6 @@ describe('SettingsService', () => {
   });
 
   describe('typed accessors', () => {
-    // The fasting-day feature is opt-in: every calc site keeps its legacy behaviour
-    // until the user turns it on, so the unset default must be false.
     it('defaults the fasting-day feature to off', async () => {
       installSettingsTable();
 
@@ -303,7 +292,6 @@ describe('SettingsService', () => {
       expect(await SettingsService.getNavSlot(2)).toBe('food');
     });
 
-    // A two-write swap would briefly leave the nav bar showing the same destination twice.
     it('swaps two slots inside a single write block', async () => {
       const rows = installSettingsTable([
         { type: NAV_SLOT_1_SETTING_TYPE, value: 'workouts', updatedAt: 1 },
@@ -318,9 +306,6 @@ describe('SettingsService', () => {
     });
   });
 
-  // The home screen reads these through `useSettings().homeActions`, and the visual
-  // settings picker reads the raw column back through `parseHomeActions`. Both halves
-  // of that round trip shipped missing once, so pin the pair rather than either side.
   describe('home actions', () => {
     it('stores the chosen actions as a JSON array in display order', async () => {
       const rows = installSettingsTable();
@@ -337,8 +322,6 @@ describe('SettingsService', () => {
       ]);
     });
 
-    // The home screen only has room for four, so the clamp belongs on the write path
-    // too — not just in the picker that happens to call it today.
     it('clamps a longer selection to the home screen capacity', async () => {
       installSettingsTable();
 
@@ -355,7 +338,6 @@ describe('SettingsService', () => {
       );
     });
 
-    // An unset row must read back as the shared default, not as an empty action row.
     it('returns a value the parser resolves to the default when unset', async () => {
       installSettingsTable();
 
@@ -439,8 +421,6 @@ describe('SettingsService', () => {
       expect(await SettingsService.getOpenAiApiKey()).toBe('sk-legacy');
     });
 
-    // The migration is registered as a runOnce boot step, but it still has to be
-    // idempotent: a second pass must not double-encrypt an already-migrated key.
     it('leaves an already-encrypted key untouched', async () => {
       const rows = installSettingsTable([
         { type: OPENAI_API_KEY_SETTING_TYPE, value: 'enc(sk-live)', updatedAt: 1 },
@@ -472,7 +452,6 @@ describe('SettingsService', () => {
       expect(valuesFor(rows, REQUIRE_EXPORT_ENCRYPTION_SETTING_TYPE)).toEqual(['true']);
     });
 
-    // Safe to call on every boot: an explicit opt-out must survive the next launch.
     it('does not resurrect the default over an explicit opt-out', async () => {
       const rows = installSettingsTable([
         { type: REQUIRE_EXPORT_ENCRYPTION_SETTING_TYPE, value: 'false', updatedAt: 1 },

@@ -11,10 +11,6 @@ jest.mock('@/utils/calendarDate', () => ({
   }),
 }));
 
-/**
- * The throttle used to be a `let` in `app/app/(tabs)/index.tsx`, where none of this was reachable
- * from a test. Re-importing per case is how each one gets a fresh clock.
- */
 function loadModule(): typeof import('../dailyStepsRefresh') {
   let mod!: typeof import('../dailyStepsRefresh');
   jest.isolateModules(() => {
@@ -59,9 +55,6 @@ describe('refreshDailyStepsIfStale', () => {
     expect(mockSyncDailySteps).toHaveBeenCalledTimes(2);
   });
 
-  // The timestamp is recorded on success only. Stamping before the call meant one
-  // failure — a revoked permission, a health store that was not ready yet — suppressed
-  // every retry for the next quarter of an hour.
   it('retries immediately after a failed sync', async () => {
     const { refreshDailyStepsIfStale } = loadModule();
     mockSyncDailySteps.mockRejectedValueOnce(new Error('permission denied'));
@@ -79,7 +72,6 @@ describe('refreshDailyStepsIfStale', () => {
     await expect(refreshDailyStepsIfStale(1_000)).resolves.toBeUndefined();
   });
 
-  // Two foreground resumes in the same tick must not issue two reads.
   it('shares one in-flight sync between concurrent callers', async () => {
     const { refreshDailyStepsIfStale } = loadModule();
     let release: () => void = () => {};

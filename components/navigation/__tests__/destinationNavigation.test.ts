@@ -1,10 +1,3 @@
-/**
- * Switching between the main destinations must never stack screens. Before the tab navigator,
- * every screen was a sibling in one expo-router `Stack` whose `navigate` pushes unless the target
- * is focused, so fifty rounds of Food → Workouts → Home left 101 live screens and ten-second
- * switches (docs/FIXES.md). These tests drive expo-router's own reducers (the vendored React
- * Navigation 7 routers), so a router upgrade that changes any of this fails here.
- */
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
@@ -16,7 +9,6 @@ import {
 } from '@/components/navigation/singleTabsRouter';
 import { WEEKLY_REVIEW_ROUTE } from '@/constants/weeklyReviewRoute';
 
-// Loaded from expo-router's build so the test exercises the installed routers, not a copy.
 /* eslint-disable @typescript-eslint/no-require-imports */
 const { StackRouter } = require('expo-router/build/react-navigation/routers/StackRouter');
 const { TabRouter } = require('expo-router/build/react-navigation/routers/TabRouter');
@@ -99,7 +91,6 @@ describe('the tab navigator', () => {
       }
     }
 
-    // Same three routes with the same keys: each tab's screen is reused, never rebuilt.
     expect(state.routes).toEqual(initial().routes);
   });
 

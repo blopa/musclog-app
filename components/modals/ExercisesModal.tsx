@@ -16,7 +16,6 @@ import { FALLBACK_EXERCISE_IMAGE } from '@/utils/exerciseImage';
 import { FullScreenModal } from './FullScreenModal';
 import ViewExerciseModal from './ViewExerciseModal';
 
-// Type for exercise data used in the component
 export type ExerciseData = {
   id: string;
   name: string;
@@ -26,7 +25,6 @@ export type ExerciseData = {
   loadMultiplier?: number;
 };
 
-// Map equipment type from database to display type
 const mapEquipmentTypeToType = (equipmentType: string): string => {
   switch (equipmentType) {
     case 'Bodyweight':
@@ -38,7 +36,6 @@ const mapEquipmentTypeToType = (equipmentType: string): string => {
   }
 };
 
-// Exercise list item component
 function ExerciseListItem({
   name,
   type,
@@ -117,10 +114,9 @@ export default function ExercisesModal({
   const [searchQuery, setSearchQuery] = useState('');
   const [viewExerciseId, setViewExerciseId] = useState<string | null>(null);
   const [openAccordions, setOpenAccordions] = useState<Record<string, boolean>>({
-    chest: true, // Chest starts open
+    chest: true,
   });
 
-  // Map muscle groups to display names and icons (using translations)
   const MUSCLE_GROUP_CONFIG: Record<
     string,
     { name: string; icon: ComponentType<{ size: number; color: string }> }
@@ -164,7 +160,6 @@ export default function ExercisesModal({
     [exerciseRecords]
   );
 
-  // Map exercise types to tag display (using translations)
   const getExerciseTypeTag = (type: string) => {
     switch (type) {
       case 'bodyweight':
@@ -177,7 +172,6 @@ export default function ExercisesModal({
     }
   };
 
-  // Group exercises by muscle group
   const exercisesByGroup = useMemo(() => {
     const grouped: Record<string, ExerciseData[]> = {};
     exercises.forEach((exercise) => {
@@ -232,7 +226,6 @@ export default function ExercisesModal({
       >
         <View className="px-4 pb-32">
           <View className="py-3">
-            {/* Search Input (themed) */}
             <View className="py-3">
               <TextInput
                 label=""
@@ -245,7 +238,6 @@ export default function ExercisesModal({
           </View>
 
           {isLoading ? (
-            // Loading skeleton
             <>
               {[1, 2, 3, 4].map((i) => (
                 <View

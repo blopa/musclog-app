@@ -7,11 +7,9 @@ import type { LayoutNode, LayoutSnapshot, Rect } from './types';
  */
 
 export interface CollectOptions {
-  /** Only record elements added since `markBaseline` — i.e. the modal that was just opened. */
   onlyNew: boolean;
 }
 
-/** Stamps every element present now, so a later snapshot can tell a freshly opened layer apart. */
 export function markBaseline(): number {
   const all = document.querySelectorAll('*');
   for (let i = 0; i < all.length; i++) {
@@ -129,7 +127,6 @@ export function collectLayoutSnapshot(options: CollectOptions): LayoutSnapshot {
   const SKIPPED_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'HEAD', 'TEMPLATE', 'LINK', 'META']);
   const MEDIA_TAGS = new Set(['IMG', 'svg', 'SVG', 'CANVAS', 'VIDEO']);
   const nodes: LayoutNode[] = [];
-  /** `elements[i]` is the DOM element behind `nodes[i]`, for the hit test. */
   const elements: Element[] = [];
   let capped = false;
   let nextContextId = 0;
@@ -141,7 +138,6 @@ export function collectLayoutSnapshot(options: CollectOptions): LayoutSnapshot {
     w: round(box.width),
     h: round(box.height),
   });
-  /** The box minus border and padding: where a field's own text can appear. */
   const contentBox = (box: Rect, style: CSSStyleDeclaration): Rect => {
     const left = (parseFloat(style.borderLeftWidth) || 0) + (parseFloat(style.paddingLeft) || 0);
     const right = (parseFloat(style.borderRightWidth) || 0) + (parseFloat(style.paddingRight) || 0);
@@ -242,10 +238,6 @@ export function collectLayoutSnapshot(options: CollectOptions): LayoutSnapshot {
     return rects;
   };
 
-  /**
-   * Words the layout cut across lines although they hold no hyphen or soft hyphen: "Сканиро/вать".
-   * Only multi-line text can hold one, and words under four letters are never reported.
-   */
   const splitWords = (texts: Text[], lineCount: number): string[] => {
     const found: string[] = [];
     if (lineCount < 2) {
@@ -284,7 +276,6 @@ export function collectLayoutSnapshot(options: CollectOptions): LayoutSnapshot {
     return found;
   };
 
-  /** True when the element, or anything it sits in, is fixed or sticky: a bar or a sheet. */
   const inFixedBox = (element: Element): boolean => {
     let current: Element | null = element;
     while (current && current !== document.body) {
@@ -299,7 +290,6 @@ export function collectLayoutSnapshot(options: CollectOptions): LayoutSnapshot {
     return false;
   };
 
-  /** The nearest ancestor that really scrolls vertically (its content is taller than its box). */
   const scrollerOf = (element: Element): Element | null => {
     let current: Element | null = element.parentElement;
     while (current && current !== document.body) {
@@ -322,20 +312,13 @@ export function collectLayoutSnapshot(options: CollectOptions): LayoutSnapshot {
     return (label ? '"' + label + '" ' : '') + pathOf(element);
   };
 
-  /** What an element passes down to what it contains. */
   interface Context {
     parentId: number | null;
-    /** Clips from `overflow: hidden|clip` only: this is content that is really cut off. */
     hard: Rect[];
-    /** Clips from every scroller and hidden box, and the viewport: this is what is on screen. */
     soft: Rect[];
     scrollContext: string;
     scrollsY: boolean;
     scrollsX: boolean;
-    /**
-     * The nearest ancestor that paints a surface (a background or a border) and the box it paints.
-     * Reset by a scroller (scrolled content may run past it) and by a fixed layer (a sheet).
-     */
     surface: { rect: Rect; path: string } | null;
   }
 
@@ -351,7 +334,6 @@ export function collectLayoutSnapshot(options: CollectOptions): LayoutSnapshot {
     surface: null,
   };
 
-  /** Alpha of a computed `rgb()`/`rgba()` colour; `transparent` is 0. */
   const alphaOf = (color: string): number => {
     if (!color || color === 'transparent') {
       return 0;
@@ -366,7 +348,6 @@ export function collectLayoutSnapshot(options: CollectOptions): LayoutSnapshot {
     return parts.length >= 4 ? parseFloat(parts[3]) : 1;
   };
 
-  /** The element draws a visible box: a background, or a border on any side. */
   const paintsSurface = (style: CSSStyleDeclaration): boolean => {
     if (alphaOf(style.backgroundColor) > 0.05) {
       return true;
@@ -387,7 +368,6 @@ export function collectLayoutSnapshot(options: CollectOptions): LayoutSnapshot {
     return false;
   };
 
-  /** How far `rects` reach outside `surface`, in px (0 when they stay inside). */
   const escapeOf = (
     rects: Rect[],
     surface: Context['surface']
@@ -432,14 +412,12 @@ export function collectLayoutSnapshot(options: CollectOptions): LayoutSnapshot {
       spillsY: boolean;
       truncated: boolean;
       brokenWords?: string[];
-      /** The surface the node must stay on (the one around the element, not its own). */
       surface: Context['surface'];
     }
   ): number => {
     const contentRects = clipAll(rects, context.hard);
     const visibleRects = clipAll(contentRects, context.soft);
     const rawArea = totalArea(rects);
-    // Text shortened on purpose is reported as truncated, not as ink lost to a clipping parent.
     const lossRatio = rawArea > 0 && !flags.truncated ? 1 - totalArea(contentRects) / rawArea : 0;
     let reachable = true;
     if (contentRects.length > 0) {
@@ -515,7 +493,6 @@ export function collectLayoutSnapshot(options: CollectOptions): LayoutSnapshot {
       !isMedia &&
       (element.matches(INTERACTIVE_SELECTOR) || isPointerRoot(element, style));
 
-    // A fixed or sticky element is not moved or clipped by the scroller it sits in.
     const fixed = style.position === 'fixed' || style.position === 'sticky';
     const own: Context = fixed
       ? {
@@ -543,8 +520,6 @@ export function collectLayoutSnapshot(options: CollectOptions): LayoutSnapshot {
     if (hasArea && (overflowX !== 'visible' || overflowY !== 'visible')) {
       inner.soft = own.soft.concat([boxRect]);
       if (scrollerX || scrollerY) {
-        // Content inside a scroller can be scrolled into view, so a clip established outside it
-        // (the box the scroller sits in) is the scroll edge, not content that is cut off.
         inner.hard = [];
       }
 
@@ -593,8 +568,6 @@ export function collectLayoutSnapshot(options: CollectOptions): LayoutSnapshot {
         boxKind = 'input';
       }
 
-      // A field's typed text lives in its content box, so the padding it reserves for an icon or a
-      // button laid over its edge counts: that control then sits beside the text, not on it.
       const boxRects = isInput ? [contentBox(boxRect, style)] : [boxRect];
       boxNodeId = record(element, own, own.parentId, boxKind, label, boxRects, {
         spillsX: !isMedia && hidesX && element.scrollWidth > element.clientWidth + 1,
@@ -628,7 +601,6 @@ export function collectLayoutSnapshot(options: CollectOptions): LayoutSnapshot {
           shorten(texts.map((text) => text.textContent ?? '').join(' '), 48),
           rects,
           {
-            // The box node of a control already reports its own spill; plain text reports it here.
             spillsX: standalone && !truncated && hidesX && cutX,
             spillsY: standalone && !truncated && hidesY && cutY,
             truncated,
@@ -650,8 +622,6 @@ export function collectLayoutSnapshot(options: CollectOptions): LayoutSnapshot {
     }
   }
 
-  // Hit-test every control at five points: whatever receives the touch instead of the control is
-  // sitting on top of it.
   const SAMPLE_POINTS: [number, number][] = [
     [0.5, 0.5],
     [0.25, 0.25],
@@ -699,9 +669,6 @@ export function collectLayoutSnapshot(options: CollectOptions): LayoutSnapshot {
 
       covered++;
       coveredBy = coveredBy ?? describeHit(hit);
-      // A fixed or sticky bar, or any layer outside the scroller the control sits in (the app's
-      // pinned bottom bar is `absolute`, not fixed): the content scrolls under it, and only what is
-      // still under it once scrolled to the end is a real occlusion.
       coveredByFixed =
         coveredByFixed ||
         inFixedBox(hit) ||
@@ -721,10 +688,6 @@ export function collectLayoutSnapshot(options: CollectOptions): LayoutSnapshot {
   };
 }
 
-/**
- * Scrolls the largest scroller (inside the freshly opened layer when `onlyNew`) to its end, so a
- * second snapshot shows the last rows against any pinned footer. Returns whether anything moved.
- */
 export function scrollLargestToEnd(onlyNew: boolean): boolean {
   let best: Element | null = null;
   let bestArea = 0;
@@ -759,18 +722,12 @@ export function scrollLargestToEnd(onlyNew: boolean): boolean {
   return best.scrollTop !== before;
 }
 
-/**
- * Pseudo-localization: lengthens every readable string by roughly `factor` by doubling vowels,
- * which keeps word boundaries (so wrapping behaves like a real, longer translation). Numbers and
- * strings under three letters are left alone. Idempotent per text node.
- */
 export function applyPseudoLocale(factor: number): number {
   const seenKey = '__laPseudoSeen';
   const holder = window as unknown as Record<string, WeakMap<Text, string> | undefined>;
   const seen = holder[seenKey] ?? new WeakMap<Text, string>();
   holder[seenKey] = seen;
   const VOWELS = /[aeiouyáàâäãåéèêëíìîïóòôöõúùûüаеёиоуыэюяАЕЁИОУЫЭЮЯ]/;
-  // Any script with letter case; avoids Unicode property escapes so a transpiled copy still runs.
   const isLetter = (char: string): boolean => char.toLowerCase() !== char.toUpperCase();
 
   const expand = (text: string): string => {
@@ -795,7 +752,6 @@ export function applyPseudoLocale(factor: number): number {
       }
     }
 
-    // A vowel-poor string is stretched at its end instead.
     while (extra > 0) {
       result += result.charAt(result.length - 1) || 'x';
       extra--;

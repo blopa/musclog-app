@@ -6,8 +6,6 @@ import type { ChannelKey, ChartData, RepMarker } from '@/utils/repMarkerData';
 import { CHART_COLORS, CHART_LABELS } from './chartChannels';
 import { drawChart, PADDING } from './drawChart';
 
-// ── Chart panel (one canvas; shares video cursor + markers with siblings) ─────
-
 export function ChartPanel({
   title,
   subtitle,
@@ -69,7 +67,6 @@ export function ChartPanel({
     redraw();
   }, [redraw]);
 
-  // rAF loop drives the cursor during playback.
   useEffect(() => {
     const video = videoRef.current;
     if (!video) {
@@ -103,7 +100,6 @@ export function ChartPanel({
     };
   }, [redraw, videoRef]);
 
-  // Keep canvas backing store sized to its CSS box.
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) {
@@ -151,7 +147,6 @@ export function ChartPanel({
           {subtitle}
         </span>
       </div>
-      {/* Channel legend */}
       <div className="mb-2 flex flex-wrap items-center gap-3">
         {channelKeys.map((ch) => (
           <button

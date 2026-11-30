@@ -31,7 +31,6 @@ export default function PersonalizedPreferencesScreen() {
   const [fullName, setFullName] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
-  // Answers given earlier (including through the AI setup) come back prefilled instead of reset.
   useEffect(() => {
     let cancelled = false;
     readPersonalizedSetup().then((saved) => {
@@ -97,7 +96,6 @@ export default function PersonalizedPreferencesScreen() {
           bottomOffset={16}
         >
           <View className="px-6 pt-6">
-            {/* Title */}
             <Text className="mb-1 text-2xl font-bold" style={{ color: theme.colors.text.primary }}>
               {t('onboarding.quickPreferences.title')}
             </Text>
@@ -111,7 +109,6 @@ export default function PersonalizedPreferencesScreen() {
               {t('onboarding.quickPreferences.subtitle')}
             </Text>
 
-            {/* Name */}
             <View className="mb-8 gap-3">
               <Text className="text-xs font-semibold" style={{ color: theme.colors.text.tertiary }}>
                 {t('onboarding.personalizedPreferences.nameLabel')}
@@ -125,7 +122,6 @@ export default function PersonalizedPreferencesScreen() {
               />
             </View>
 
-            {/* Unit System */}
             <View className="mb-8 gap-3">
               <Text className="text-xs font-semibold" style={{ color: theme.colors.text.tertiary }}>
                 {t('onboarding.quickPreferences.unitSystem').toUpperCase()}
@@ -141,7 +137,6 @@ export default function PersonalizedPreferencesScreen() {
               />
             </View>
 
-            {/* Gender */}
             <View className="gap-3">
               <Text className="text-xs font-semibold" style={{ color: theme.colors.text.tertiary }}>
                 {t('onboarding.quickPreferences.gender').toUpperCase()}

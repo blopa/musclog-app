@@ -161,7 +161,6 @@ export function NotificationsModal({ visible, onClose, onClearAll }: Notificatio
             </View>
           </View>
         ))}
-        {/* Bottom spacing for navigation */}
         <View className="h-24" />
       </View>
     </FullScreenModal>

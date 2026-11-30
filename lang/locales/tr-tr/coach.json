@@ -42,7 +42,7 @@
       "progressInsightFailed": "İlerleme analiz edilemedi. Daha sonra tekrar dene.",
       "nutritionInsightFailed": "Beslenme kontrol edilemedi. Daha sonra tekrar dene.",
       "trackMealFailed": "Bu öğünün makrolarını tahmin edemedim. Biraz daha ayrıntılı anlatır mısın?",
-      "featureRequiresCloudAi": "Bu özellik Apple Intelligence ile kullanılamıyor. Lütfen Ayarlar'dan OpenAI ya da Gemini'ye geç.",
+      "featureRequiresCloudAi": "Bu özellik telefonundaki yapay zekâ ile kullanılamıyor. Lütfen Ayarlar'dan başka bir yapay zekâ sağlayıcısına geç.",
       "filePickFailed": "Dosya seçilemedi. Lütfen tekrar dene.",
       "creditsExhausted": "Yapay zeka kredilerin bitmiş görünüyor. Lütfen Ayarlar'dan API anahtarını ya da faturalandırmanı kontrol et.",
       "rateLimited": "Başka bir mesaj göndermeden önce lütfen bir an bekle.",

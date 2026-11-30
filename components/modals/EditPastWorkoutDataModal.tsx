@@ -61,10 +61,8 @@ function SetCard({
     <View className="mb-4">
       <GenericCard variant="flat" containerStyle={accentStyle}>
         <View className="p-4">
-          {/* Header with arrows, title, and remove */}
           <View className="mb-4 flex-row items-center justify-between">
             <View className="flex-row items-center gap-2" style={{ flex: 1 }}>
-              {/* Up/Down arrows */}
               <View
                 style={{
                   marginRight: theme.spacing.gap.sm,
@@ -134,7 +132,6 @@ function SetCard({
             </Pressable>
           </View>
 
-          {/* Inputs */}
           <View className="mb-4 flex-row gap-4">
             <View className="flex-1">
               <NewNumericalInput
@@ -208,7 +205,6 @@ type EditPastWorkoutDataModalProps = {
   workoutId: string;
   exerciseId: string;
   initialSets: SetItem[];
-  /** The unit this exercise's weights are entered in. Defaults to the account's. */
   units?: Units;
 };
 
@@ -291,7 +287,6 @@ export default function EditPastWorkoutDataModal({
   const handleSave = async () => {
     setIsSaving(true);
 
-    // Small delay to allow React to render the loading state before closing
     await new Promise<void>((resolve) => setTimeout(resolve, 1));
     try {
       await onSave(sets);

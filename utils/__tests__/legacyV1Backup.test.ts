@@ -15,8 +15,6 @@ describe('isLegacyV1Dump', () => {
     );
   });
 
-  // Every 2.0 export carries `_exportVersion`; a 2.0 dump must never be routed to the
-  // 1.x conversion, even one that happens to share a key name.
   it('rejects anything with an export version', () => {
     expect(isLegacyV1Dump({ _exportVersion: 26, Exercise: [] })).toBe(false);
     expect(isLegacyV1Dump({ _exportVersion: 26, users: [] })).toBe(false);
@@ -54,8 +52,6 @@ describe('planLegacyV1Tables', () => {
     expect(plans.find((plan) => plan.table === 'User')?.rows).toEqual([]);
   });
 
-  // The migration's WHERE / ORDER BY / JOIN clauses name these; a backup whose rows lack
-  // them must still produce a table the queries can run against.
   it('always declares the columns the migration queries by', () => {
     const set = planLegacyV1Tables({}).find((plan) => plan.table === 'Set');
 

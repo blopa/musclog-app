@@ -24,9 +24,6 @@ export const NO_SIGNAL_FIRST_MS = 8000;
 export const NO_SIGNAL_DISMISSED_MS = 15000;
 
 export class NoSignalHintTimer {
-  // `armed` is a separate flag rather than `armedAt === 0` meaning "not started": zero is a
-  // perfectly legal timestamp, and overloading it makes the timer silently dead for any clock
-  // that happens to start there.
   private armed = false;
   private armedAt = 0;
   private delayMs: number;
@@ -44,7 +41,6 @@ export class NoSignalHintTimer {
     return this.visible;
   }
 
-  /** The camera is live. Starts the first countdown. */
   cameraStarted(now: number): void {
     if (this.sawFrame) {
       return;
@@ -56,11 +52,6 @@ export class NoSignalHintTimer {
     this.visible = false;
   }
 
-  /**
-   * Advance the clock. True exactly once per countdown, at the moment the hint should go on
-   * screen — the caller renders it and is not told again until the user dismisses it and another
-   * delay passes.
-   */
   tick(now: number): boolean {
     if (!this.armed || this.visible || this.sawFrame) {
       return false;
@@ -74,14 +65,12 @@ export class NoSignalHintTimer {
     return true;
   }
 
-  /** The user dismissed it. Off screen, but the countdown restarts — on the longer leash. */
   dismiss(now: number): void {
     this.visible = false;
     this.armedAt = now;
     this.delayMs = this.dismissedDelayMs;
   }
 
-  /** A frame parsed. Returns whether the hint was on screen and needs removing. */
   frameDecoded(): boolean {
     const wasVisible = this.visible;
     this.sawFrame = true;

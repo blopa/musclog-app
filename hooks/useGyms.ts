@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { GymService } from '@/database/services/GymService';
 import { type GymSnapshot, snapshotFromGymRow } from '@/utils/gym';
 
-/** Every column a gym edit can change, so an in-place update re-emits (the query is sorted). */
 const GYM_COLUMNS = [
   'name',
   'bar_weight_kg',

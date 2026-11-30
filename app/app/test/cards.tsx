@@ -61,7 +61,6 @@ export default function CardsTestScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-bg-primary" edges={['top']}>
-      {/* Header */}
       <View className="flex-row items-center justify-between bg-bg-primary/90 px-4 pb-2 pt-4">
         <Text className="flex-1 text-center text-lg font-semibold leading-tight text-text-primary">
           Card Variants
@@ -69,7 +68,6 @@ export default function CardsTestScreen() {
       </View>
 
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-        {/* Title Section */}
         <View className="px-6 pb-2 pt-6">
           <Text
             className="font-bold leading-tight text-text-primary"

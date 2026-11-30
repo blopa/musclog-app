@@ -12,27 +12,18 @@
  * the web's bursts are sparse and a waveform that only moved on events would freeze between them.
  */
 
-/** How often a phone sends a `volumechange` event while a hold listens. */
 export const VOICE_LEVEL_INTERVAL_MS = 60;
 
-/** How often the waveform takes a sample and scrolls by one bar. */
 export const WAVEFORM_TICK_MS = 70;
 
-/** Bars on screen: about 2.2 seconds of history at `WAVEFORM_TICK_MS`. */
 export const WAVEFORM_BAR_COUNT = 32;
 
-/**
- * A recognizer reading at or below this is room noise, not a voice. Product choice from the
- * libraries' documented range, not a measurement: raise it if bars dance in a quiet room.
- */
 const NOISE_FLOOR = 1;
 
 const MAX_VOLUME = 10;
 
-/** What is left of the last level after one tick with no new reading. */
 const SILENT_DECAY = 0.6;
 
-/** Below this a decaying level is flat. */
 const SILENCE = 0.02;
 
 function clampUnit(value: number): number {
@@ -43,10 +34,6 @@ function clampUnit(value: number): number {
   return Math.min(value, 1);
 }
 
-/**
- * A `volumechange` value (-2 to 10) as a bar level from 0 to 1. The square root lifts ordinary
- * speech, which sits in the middle of the range, so a quiet voice still draws visible bars.
- */
 export function normalizeVoiceVolume(value: number): number {
   if (!Number.isFinite(value) || value <= NOISE_FLOOR) {
     return 0;
@@ -56,10 +43,6 @@ export function normalizeVoiceVolume(value: number): number {
   return Math.sqrt(share);
 }
 
-/**
- * The web's stand-in for a level: a recognition result that added text is a burst, louder the more
- * it added. A result that only revised earlier words (same length or shorter) adds nothing.
- */
 export function speechBurstLevel(previous: string, next: string): number {
   const added = next.trim().length - previous.trim().length;
   if (added <= 0) {
@@ -69,11 +52,6 @@ export function speechBurstLevel(previous: string, next: string): number {
   return Math.min(1, 0.45 + added * 0.05);
 }
 
-/**
- * Collects levels between waveform samples. `sample()` returns the loudest level pushed since the
- * last sample, or the last one decayed when nothing arrived, so a burst fades instead of dropping
- * to zero and a phone's steady readings come through as measured.
- */
 export type VoiceLevelMeter = {
   push: (level: number) => void;
   sample: () => number;
@@ -102,12 +80,10 @@ export function createVoiceLevelMeter(): VoiceLevelMeter {
   };
 }
 
-/** A flat waveform: every bar at rest. */
 export function silentWaveform(size: number = WAVEFORM_BAR_COUNT): number[] {
   return Array.from({ length: Math.max(0, size) }, () => 0);
 }
 
-/** The waveform after one tick: the oldest bar leaves on the left, `level` enters on the right. */
 export function appendWaveformSample(
   bars: readonly number[],
   level: number,

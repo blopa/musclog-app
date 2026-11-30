@@ -1,0 +1,45 @@
+{
+  "supporter": {
+    "title": "Support Musclog",
+    "row": {
+      "title": "Support Musclog",
+      "subtitle": "Optional one-time purchase",
+      "restoreSubtitle": "Restore a supporter purchase",
+      "thanksSubtitle": "You're a supporter. Thank you."
+    },
+    "headline": "Musclog is free, and every feature stays free.",
+    "note": "I said everything would be free. This doesn't lock anything, but it is something you can pay for, so here's exactly what it is.",
+    "explanation": "Pick an amount. Each is a one-time purchase with the same thank-you: a supporter badge on your profile and on the app icon. It adds no features.",
+    "notIron": "This is not Musclog Iron and includes no hosted AI.",
+    "storeAccount": "The purchase belongs to your store account. Restore it after reinstalling. It doesn't carry over between app stores.",
+    "noPressure": "No pressure: Musclog works the same without it.",
+    "buy": "Support with {{price}}",
+    "bought": "Bought · {{price}}",
+    "restore": "Restore purchase",
+    "iconToggle": "Show the badge on the app icon",
+    "badge": {
+      "label": "Supporter",
+      "accessibility": "Musclog supporter"
+    },
+    "loading": "Loading prices…",
+    "working": {
+      "purchase": "Waiting for the store…",
+      "restore": "Checking your purchases…"
+    },
+    "notice": {
+      "thank_you": "Thank you. Your badge is ready.",
+      "restored": "Your supporter badge is back.",
+      "nothing_found": "No supporter purchase found on this store account. Check you're signed in with the account you used.",
+      "pending": "Waiting for the payment to be approved. The badge appears when the store confirms it. You don't need to pay again.",
+      "network": "Couldn't reach the store. Check your connection and try again.",
+      "not_allowed": "This device or account can't make purchases.",
+      "not_available": "Supporter purchases aren't available right now.",
+      "device_key": "Musclog couldn't read this device's purchase key, so it can't reach the store. Write to {{email}}.",
+      "failed": "The purchase didn't go through. If you were charged, tap Restore purchase.",
+      "restore_failed": "Couldn't restore the purchase. Try again.",
+      "load_failed": "Couldn't load the prices. Try again."
+    },
+    "terms": "Terms",
+    "privacy": "Privacy policy"
+  }
+}

@@ -9,9 +9,6 @@ import {
   formatAppRoundedDecimal,
 } from '@/utils/formatAppNumber';
 
-/**
- * Stable formatters keyed to i18n locale for user-visible numbers.
- */
 export function useFormatAppNumber() {
   const { i18n } = useTranslation();
   const locale = useMemo(

@@ -9,15 +9,9 @@ import type { WhatsNewBlock } from '@/utils/whatsNew/schema';
 import { whatsNewIcons } from './whatsNewIcons';
 import { WhatsNewText } from './WhatsNewText';
 
-/** The icon column's width, which is also the highlighted circle's size. */
 const TRACK_WIDTH = 56;
 const CIRCLE_SIZE = 40;
 
-/**
- * A gesture drawn the way the screen draws it: a column of circles with the highlighted one large
- * and filled (the button to hold), chevrons pointing away from it (where to slide) and each step's
- * words beside its circle.
- */
 export function WhatsNewSteps({ block }: { block: Extract<WhatsNewBlock, { type: 'steps' }> }) {
   const { t } = useTranslation();
   const theme = useTheme();

@@ -17,12 +17,6 @@ const SUPPORTED_OPENAI_MODELS: ReadonlySet<string> = new Set(
   Object.values(OPENAI_MODELS).map((entry) => entry.value)
 );
 
-/**
- * The Gemini model to call for a stored choice. Only models in `GEMINI_MODELS` are ever used: a
- * stored model that is not listed (shut down, renamed, or dropped from the list on purpose) and
- * an empty one both resolve to the default, so a model the provider has retired can never reach
- * a request. The list is the single place a model is retired.
- */
 export function resolveGeminiModel(stored: string | null | undefined): string {
   const model = stored?.trim();
   return model && SUPPORTED_GEMINI_MODELS.has(model) ? model : DEFAULT_GEMINI_MODEL;

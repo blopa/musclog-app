@@ -10,28 +10,27 @@ import {
   type StrengthSubject,
 } from '@/utils/relativeStrength';
 
-/** The weight assumed for a lifter with no weigh-in, so a projection can still be made. */
 const DEFAULT_BODY_WEIGHT_KG = 80;
 
 export interface ProjectionInputs {
-  dataPoints: ProgressiveOverloadDataPoint[]; // Sorted by date ascending
+  dataPoints: ProgressiveOverloadDataPoint[];
   baseline1rm: number;
   targetWeight: number;
-  bodyWeight?: number; // Optional but highly recommended for realism nudges
-  loadMultiplier?: number; // From Exercise model, ensures i18n independence
+  bodyWeight?: number;
+  loadMultiplier?: number;
   userGender?: 'male' | 'female' | 'other';
-  muscleGroup?: MuscleGroup | null; // Selects the female strength benchmark for the body region
-  hasPerformed1RMDate?: number | null; // Date of first actual 1RM set at/above target logged
-  currentEstimated1RM?: number | null; // Override derived from recent first-set average
+  muscleGroup?: MuscleGroup | null;
+  hasPerformed1RMDate?: number | null;
+  currentEstimated1RM?: number | null;
 }
 
 export interface ProjectionResult {
-  currentEstimated1RM: number; // kg
-  weeklyProgressionRate: number; // kg/week (can be negative)
-  projectedWeeks: number | null; // null if rate <= 0 or insufficient data
+  currentEstimated1RM: number;
+  weeklyProgressionRate: number;
+  projectedWeeks: number | null;
   projectedDate: Date | null;
-  progressPercent: number; // 0–100, clamped, baseline-anchored
-  deltaFromBaseline: number; // kg gained since goal started
+  progressPercent: number;
+  deltaFromBaseline: number;
   status:
     | 'on_track'
     | 'stalling'
@@ -45,10 +44,6 @@ export interface ProjectionResult {
   isRealistic: boolean;
 }
 
-/**
- * Perform weighted linear regression to find the slope (kg/week).
- * Applies an exponential decay factor to prioritize recent data.
- */
 export function weightedLinearRegressionSlope(
   points: { x: number; y: number }[],
   halfLifeWeeks: number = 12
@@ -68,7 +63,6 @@ export function weightedLinearRegressionSlope(
   let sumWXY = 0;
 
   for (const point of points) {
-    // Weight decays as we go further back from the current date (currentX)
     const weight = Math.exp(-lambda * (currentX - point.x));
 
     sumW += weight;
@@ -86,17 +80,11 @@ export function weightedLinearRegressionSlope(
   return (sumW * sumWXY - sumWX * sumWY) / denominator;
 }
 
-/**
- * Calculate weeks between two timestamps
- */
 function weeksBetween(startMs: number, endMs: number): number {
   const msPerWeek = 7 * MS_PER_SOLAR_DAY;
   return (endMs - startMs) / msPerWeek;
 }
 
-/**
- * Project goal completion based on workout history
- */
 export function projectGoal(inputs: ProjectionInputs): ProjectionResult {
   const {
     dataPoints: rawDataPoints,
@@ -109,12 +97,8 @@ export function projectGoal(inputs: ProjectionInputs): ProjectionResult {
     hasPerformed1RMDate = null,
   } = inputs;
 
-  // Scientific Refinement: Filter out high-rep sets (reps > 10) for 1RM prediction.
-  // Standard formulas (Brzycki, Epley) lose significant accuracy beyond 10 reps
-  // as the set becomes a measure of metabolic endurance rather than neurological strength.
   const dataPoints = rawDataPoints.filter((dp) => dp.reps <= MAX_E1RM_REPS);
 
-  // No history at all
   if (dataPoints.length === 0) {
     const effectiveCurrent1RM = inputs.currentEstimated1RM ?? baseline1rm;
     const effectiveDelta = effectiveCurrent1RM - baseline1rm;
@@ -150,12 +134,10 @@ export function projectGoal(inputs: ProjectionInputs): ProjectionResult {
     };
   }
 
-  // Get current estimated 1RM (latest data point or override)
   const currentEstimated1RM =
     inputs.currentEstimated1RM ?? dataPoints[dataPoints.length - 1].estimated1RM;
   const deltaFromBaseline = currentEstimated1RM - baseline1rm;
 
-  // Already achieved or capable?
   if (currentEstimated1RM >= targetWeight) {
     return {
       currentEstimated1RM,
@@ -171,13 +153,11 @@ export function projectGoal(inputs: ProjectionInputs): ProjectionResult {
     };
   }
 
-  // Calculate progress percentage (anchored to baseline, not 0)
   const totalGap = targetWeight - baseline1rm;
   const currentGap = targetWeight - currentEstimated1RM;
   const rawProgressPercent = totalGap > 0 ? ((totalGap - currentGap) / totalGap) * 100 : 0;
   const progressPercent = Math.min(100, Math.max(0, rawProgressPercent));
 
-  // Insufficient data for regression
   if (dataPoints.length < 3) {
     return {
       currentEstimated1RM,
@@ -193,19 +173,14 @@ export function projectGoal(inputs: ProjectionInputs): ProjectionResult {
     };
   }
 
-  // Convert data points to weeks since first point for regression
   const firstDate = dataPoints[0].date;
   const regressionPoints = dataPoints.map((dp) => ({
     x: weeksBetween(firstDate, dp.date),
     y: dp.estimated1RM,
   }));
 
-  // Use weighted regression to favor recent progress
   const weeklyProgressionRate = weightedLinearRegressionSlope(regressionPoints);
 
-  // Determine status based on relative progression thresholds
-  // Advanced lifters progress slower, so the "stalling" threshold should be lower for them.
-  // We use loadMultiplier to normalize relative strength across different exercises.
   const subject: StrengthSubject = {
     bodyWeightKg: bodyWeight && bodyWeight > 0 ? bodyWeight : DEFAULT_BODY_WEIGHT_KG,
     loadMultiplier,
@@ -213,14 +188,8 @@ export function projectGoal(inputs: ProjectionInputs): ProjectionResult {
     muscleGroup,
   };
 
-  // Bodyweight and cardio exercises store a loadMultiplier of 0 — they have no
-  // external load to benchmark against. The `?? 1.0` default above only catches
-  // null/undefined, so a stored 0 reached this divisor and made the ratio Infinity,
-  // tiering every bodyweight goal as advanced.
   const relativeStrength = normalizedRelativeStrength(currentEstimated1RM, subject);
 
-  // Stalling threshold: 0.1 kg/week for novices, 0.05 kg/week for advanced.
-  // Capped at 0.05kg to ensure we don't flag progress smaller than what can be physically loaded (microplates).
   const stallingThreshold = relativeStrength >= RS_ADVANCED ? 0.05 : 0.1;
 
   let status: ProjectionResult['status'];
@@ -232,7 +201,6 @@ export function projectGoal(inputs: ProjectionInputs): ProjectionResult {
     status = 'declining';
   }
 
-  // Can't project if not progressing
   if (weeklyProgressionRate <= 0) {
     return {
       currentEstimated1RM,
@@ -253,37 +221,25 @@ export function projectGoal(inputs: ProjectionInputs): ProjectionResult {
     bodyWeightKg: bodyWeight ?? 0,
   });
 
-  // Calculate non-linear projection using a step-simulation.
-  // This accounts for the Law of Diminishing Returns: as the lifter approaches
-  // their target (and potentially moves into higher training tiers), their
-  // rate of progress naturally decelerates.
   let sim1RM = currentEstimated1RM;
   let simWeeks = 0;
-  const MAX_SIM_WEEKS = 104; // 2 years hard cap
+  const MAX_SIM_WEEKS = 104;
 
-  // Determine user's current "Performance Ratio" vs the theoretical cap for their tier.
   const currentCapPercent = getRealisticWeeklyRateCapPercent(relativeStrength);
   const currentCapKg = (currentCapPercent / 100) * currentEstimated1RM;
 
-  // performanceRatio > 1 means they are currently outperforming standard realistic bounds
-  // performanceRatio < 1 means they are progressing slower than the tier's capacity.
   let performanceRatio = weeklyProgressionRate / Math.max(currentCapKg, 0.01);
 
   while (sim1RM < targetWeight && simWeeks < MAX_SIM_WEEKS) {
     simWeeks += 1;
 
-    // Recalculate cap for the simulated weight level
     const simRS = normalizedRelativeStrength(sim1RM, subject);
     const simCapPercent = getRealisticWeeklyRateCapPercent(simRS);
     const simCapKg = (simCapPercent / 100) * sim1RM;
 
-    // Projected gain for this week maintains the user's performance ratio but
-    // is constrained by the new tier's biological capacity.
     const gain = simCapKg * performanceRatio;
-    sim1RM += Math.max(gain, 0.001); // Ensure simulation moves forward
+    sim1RM += Math.max(gain, 0.001);
 
-    // Slight decay in performance ratio (0.2% per week) to simulate the
-    // cumulative cost of long-term adaptation and diminishing returns.
     performanceRatio *= 0.998;
   }
 
@@ -304,28 +260,18 @@ export function projectGoal(inputs: ProjectionInputs): ProjectionResult {
   };
 }
 
-/**
- * Returns the realistic upper bound for weekly progression (as % of 1RM)
- * based on the lifter's training tier.
- */
 export function getRealisticWeeklyRateCapPercent(normalizedRS: number): number {
   if (normalizedRS < RS_INTERMEDIATE) {
     return 1.5;
-  } // Novice
+  }
 
   if (normalizedRS < RS_ELITE) {
     return 0.5;
-  } // Intermediate
+  }
 
-  return 0.15; // Advanced
+  return 0.15;
 }
 
-/**
- * Estimate a conservative target date when insufficient workout history
- * is available to run a full projection. Uses the same tier-based caps
- * as the main simulator but assumes the user will progress at the
- * realistic upper-bound for their current strength level.
- */
 export function estimateConservativeTargetDate(
   current1RM: number,
   targetWeight: number,
@@ -343,18 +289,12 @@ export function estimateConservativeTargetDate(
   const weeklyGainKg = current1RM * (capPercent / 100);
 
   const gap = targetWeight - current1RM;
-  // If the cap is extremely small, push the date out to the 2-year max.
   const weeks = weeklyGainKg > 0.001 ? Math.ceil(gap / weeklyGainKg) : 104;
   const cappedWeeks = Math.min(Math.max(weeks, 1), 104);
 
   return new Date(Date.now() + cappedWeeks * 7 * MS_PER_SOLAR_DAY);
 }
 
-/**
- * Check if a progression rate is realistic for a given baseline and target weight.
- * Boundary boundary scales inversely with the lifter's relative strength.
- * Uses loadMultiplier for i18n-safe exercise categorization.
- */
 export function isProgressionRateRealistic(
   currentWeight: number,
   requiredRatePerWeek: number,
@@ -366,7 +306,6 @@ export function isProgressionRateRealistic(
 
   const percentPerWeek = (requiredRatePerWeek / currentWeight) * 100;
 
-  // If bodyweight is not provided, fall back to a conservative universal threshold
   if (subject.bodyWeightKg <= 0) {
     return percentPerWeek <= 1.0;
   }

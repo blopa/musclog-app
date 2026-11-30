@@ -8,17 +8,12 @@ export function isProduction() {
 }
 
 export async function reloadApp() {
-  // This branch used to be inverted — it read `if (isProduction())` while its own comment said
-  // "in development mode", so release builds took the DevSettings path, which is a no-op there.
-  // The symptom was silent: every restore (file import, Local Backups, optical transfer) finished
-  // without reloading, leaving the app showing pre-restore data until the user killed it by hand.
   if (!isProduction()) {
     // Under Metro this is the only thing that reliably reloads.
     DevSettings.reload();
     return;
   }
 
-  // Production mode: try multiple reload strategies
   try {
     if (reloadAppAsync) {
       await reloadAppAsync();

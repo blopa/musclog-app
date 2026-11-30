@@ -17,7 +17,6 @@ import { type ScrollCueVariant, useScrollFade } from '@/hooks/useScrollFade';
 import { useTheme } from '@/hooks/useTheme';
 import { useWebModalLayerStyle } from '@/utils/webPhoneFrame';
 
-/** The room a header title asks for beside the back arrow; less than this and an action wraps. */
 const HEADER_TITLE_BASIS = 140;
 
 type FullScreenModalProps = {
@@ -34,20 +33,8 @@ type FullScreenModalProps = {
   closable?: boolean;
   scrollViewRef?: RefObject<KeyboardAwareScrollViewRef | null>;
   showConfetti?: boolean;
-  /**
-   * Whether Loggy pops in with the confetti. `false` on a surface the coach persona owns: someone who
-   * picked Sherlock must not see Loggy appear in their chat.
-   */
   confettiWithLoggy?: boolean;
-  /**
-   * The "more below" cue (a fade into the surface and a chevron that scrolls to the end), shown
-   * only while the body runs past the screen and is not yet scrolled to the end. It sits above the
-   * footer. Every scrolling body gets the `subtle` one (a short fade and a small chevron) unless it
-   * asks for `full` (a screen whose point is below the fold, the Iron paywall) or `none`. A body
-   * with `scrollable={false}` scrolls itself, so it draws its own cue (What's new) or none.
-   */
   scrollCue?: ScrollCueVariant | 'none';
-  /** Drawn over the whole body, footer included (a blocking loader). Taps on it are swallowed. */
   overlay?: ReactNode;
 };
 
@@ -71,7 +58,6 @@ export function FullScreenModal({
 }: FullScreenModalProps) {
   const { t } = useTranslation();
   const theme = useTheme();
-  // The body's ref is the caller's when given; the cue's chevron scrolls the same scroller.
   const ownScrollRef = useRef<KeyboardAwareScrollViewRef>(null);
   const bodyRef = scrollViewRef ?? ownScrollRef;
   const { scrollProps, FadeIndicator } = useScrollFade(
@@ -79,12 +65,8 @@ export function FullScreenModal({
     scrollCue === 'full' ? 'full' : 'subtle'
   );
   const showsScrollCue = scrollable && scrollCue !== 'none';
-  // Everything but the ref, which the body already has.
   const { ref: _cueRef, ...scrollHandlers } = scrollProps;
   const webModalStyle = useWebModalLayerStyle({ variant: 'fullscreen' });
-  // The footer floats over the body, so the body pads by the footer's real height: a footer that
-  // wraps (stacked buttons at large text or in a long translation) is taller than the fixed room
-  // a one-row footer needs, and used to cover the last rows of the content.
   const [footerHeight, setFooterHeight] = useState(0);
 
   // Force remount of Modal when visibility changes to prevent "ghost" native window
@@ -130,14 +112,11 @@ export function FullScreenModal({
           className="flex-1"
           pointerEvents="auto"
         >
-          {/* Header */}
           {showHeader ? (
             <View className="border-b border-border-light bg-bg-primary">
               <View
                 style={{
                   flexDirection: 'row',
-                  // A wide action beside a long title (large text, a translation) drops to its own
-                  // line instead of squeezing the title until it breaks mid-word.
                   flexWrap: 'wrap',
                   alignItems: 'center',
                   gap: theme.spacing.gap.sm,
@@ -174,7 +153,6 @@ export function FullScreenModal({
             </View>
           ) : null}
 
-          {/* Content area */}
           <View className="flex-1" pointerEvents="box-none">
             {scrollable ? (
               <KeyboardAwareScrollView
@@ -202,7 +180,6 @@ export function FullScreenModal({
               </View>
             )}
 
-            {/* optional footer */}
             {footer ? (
               <BottomButtonWrapper onHeightChange={setFooterHeight}>
                 {footer}
@@ -210,9 +187,6 @@ export function FullScreenModal({
               </BottomButtonWrapper>
             ) : null}
 
-            {/* "more below" cue, ending where the footer's button begins. Drawn after the footer so the
-                chevron, which reaches into the footer's see-through top padding, stays tappable;
-                the fade itself ignores touches. */}
             {showsScrollCue ? (
               <View
                 pointerEvents="box-none"

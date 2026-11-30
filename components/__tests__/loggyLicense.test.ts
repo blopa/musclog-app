@@ -27,7 +27,6 @@ describe('Loggy artwork license (CC0)', () => {
     expect(license).toContain('SPDX-License-Identifier: CC0-1.0');
     expect(license).toContain('What this covers');
     expect(license).toContain('What this does not cover');
-    // The scope names the folders it covers, so a renamed or new one has to be added here.
     for (const covered of [
       'assets/avatars/loggy-parts/',
       'assets/avatars/loggy-poses/',
@@ -37,7 +36,6 @@ describe('Loggy artwork license (CC0)', () => {
     ]) {
       expect(license).toContain(covered);
     }
-    // The legal code itself, not a paraphrase of it.
     expect(license).toContain('Creative Commons Legal Code');
     expect(license).toContain('CC0 1.0 Universal');
     expect(license).toContain('No trademark or patent rights held by Affirmer are waived');

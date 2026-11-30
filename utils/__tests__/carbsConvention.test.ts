@@ -13,7 +13,6 @@ describe('carbsConvention', () => {
     });
 
     it("adds fiber for a 'net' source (EU label)", () => {
-      // EU "carbohydrates" excludes fiber -> total = 25 + 5 = 30
       expect(totalCarbsFromSource('net', { carbs: 25, fiber: 5 })).toBe(30);
     });
 
@@ -22,26 +21,21 @@ describe('carbsConvention', () => {
     });
 
     it('off-mixed prefers carbohydrates-total when present and self-consistent', () => {
-      // OFF gave an explicit total (e.g. US product) -> use it, do not add fiber again.
       expect(totalCarbsFromSource('off-mixed', { carbs: 28, fiber: 3, offCarbsTotal: 31 })).toBe(
         31
       );
     });
 
     it('off-mixed ignores an inconsistent carbohydrates-total smaller than carbs', () => {
-      // Bad data: total < net -> fall back to net + fiber.
       expect(totalCarbsFromSource('off-mixed', { carbs: 30, fiber: 4, offCarbsTotal: 10 })).toBe(
         34
       );
     });
 
     describe('off-mixed energy reconciliation', () => {
-      // Co-macros shared by the cases below: protein 3g, fat 2g → base (excl. carbs) without fiber = 30.
       const coMacros = { protein: 3, fat: 2 };
 
       it('keeps carbs as total when the stated energy matches the total interpretation', () => {
-        // US product: carbs (20) already include fiber (5). Energy as total =
-        // 4*(20-5) + 2*5 + 4*3 + 9*2 = 100.
         expect(
           totalCarbsFromSource('off-mixed', {
             carbs: 20,
@@ -52,7 +46,6 @@ describe('carbsConvention', () => {
       });
 
       it('adds fiber when the stated energy matches the net interpretation', () => {
-        // EU product: carbs (15) exclude fiber (5). Energy as net = 4*15 + 2*5 + 4*3 + 9*2 = 100.
         expect(
           totalCarbsFromSource('off-mixed', {
             carbs: 15,
@@ -63,7 +56,6 @@ describe('carbsConvention', () => {
       });
 
       it('falls back to the net default when the energy is inconclusive', () => {
-        // Midpoint energy (90) fits neither interpretation better than the tolerance → default net.
         expect(
           totalCarbsFromSource('off-mixed', {
             carbs: 15,
@@ -84,7 +76,6 @@ describe('carbsConvention', () => {
       });
 
       it('still prefers carbohydrates-total over the energy hint', () => {
-        // Energy says "total" (would return 15), but an explicit carbohydrates-total wins.
         expect(
           totalCarbsFromSource('off-mixed', {
             carbs: 15,
@@ -121,7 +112,6 @@ describe('carbsConvention', () => {
     });
 
     it('adds fiber for Musclog (EU net supermarket scrape)', () => {
-      // Dutch "Koolhydraten" excludes fiber -> total = 25 + 5 = 30
       expect(totalCarbsForFoodSource('musclog', { carbs: 25, fiber: 5 })).toBe(30);
     });
 
@@ -133,7 +123,6 @@ describe('carbsConvention', () => {
     });
 
     it('adds fiber for AI estimates (LLM returns net carbs)', () => {
-      // The LLM prompt's energy note is the net convention -> total = 20 + 4 = 24
       expect(totalCarbsForFoodSource('ai', { carbs: 20, fiber: 4 })).toBe(24);
     });
   });

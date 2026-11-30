@@ -22,17 +22,11 @@ type CustomCoachPersonaModalProps = {
   onClose: () => void;
 };
 
-/**
- * Where the user writes their own coach: a name, how it talks, and an avatar. Render it INSIDE the
- * screen or modal that opens it, never beside another modal (`local/no-sibling-modals`).
- */
 export function CustomCoachPersonaModal({ visible, onClose }: CustomCoachPersonaModalProps) {
   const { t } = useTranslation();
 
   return (
     <BottomPopUp visible={visible} onClose={onClose} title={t('coach.personaPicker.custom.title')}>
-      {/* Mounted only while open, so each opening starts from what is stored and typing never writes
-          until Save — and a change to the stored persona cannot overwrite what is being typed. */}
       {visible ? <CustomCoachPersonaForm onClose={onClose} /> : null}
     </BottomPopUp>
   );
@@ -58,8 +52,6 @@ function CustomCoachPersonaForm({ onClose }: Pick<CustomCoachPersonaModalProps, 
   };
 
   const handleSave = async () => {
-    // The voice and the name both end up in a system prompt, so they get the same injection check
-    // as every other piece of user text sent to a model.
     if (!validateInputSafety(draft.name).isSafe || !validateInputSafety(draft.voice).isSafe) {
       setError(t('coach.personaPicker.custom.errorUnsafe'));
       return;

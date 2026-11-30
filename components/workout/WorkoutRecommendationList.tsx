@@ -11,15 +11,9 @@ import { getWeightUnitI18nKey } from '@/utils/units';
 import { GuidanceBadgeLine } from './session/GuidanceSummary';
 import { useAdjustmentMessage } from './useAdjustmentMessage';
 
-/**
- * An exercise whose targets are simply last time's: nothing to explain on its own card. The list
- * says it once for all of them ({@link WorkoutRecommendationList}) instead of repeating the same
- * sentence under every exercise.
- */
 const holdsLastTime = (row: TemplateRecommendation) =>
   !row.changes.length && !row.rule && row.status !== 'learning';
 
-/** What to say on a card when nothing changed, or null when the list already said it. */
 function fallbackHintKey(row: TemplateRecommendation) {
   if (row.rule) {
     return 'progression.followRule';
@@ -36,8 +30,6 @@ function RecommendationRow({ row }: { row: TemplateRecommendation }) {
   const message = useAdjustmentMessage(row.changes[0]?.adjustment, units);
   const changed = new Set(row.changes.map((change) => change.setId));
   const weightUnit = t(getWeightUnitI18nKey(units));
-  // "160 lb × 10", the order the explanation sentence uses. A single unit after all the chips read
-  // as "160 × 10 lb" — the unit attached to the reps.
   const load = (weightKg: number, reps: number) =>
     `${formatDisplayWeightKg(locale, units, weightKg)} ${weightUnit} × ${formatInteger(reps, { useGrouping: false })}`;
   const previous = row.sets
@@ -80,10 +72,6 @@ function RecommendationRow({ row }: { row: TemplateRecommendation }) {
   );
 }
 
-/**
- * What an exercise's next session will ask for, and why — one read-only projection shared by the
- * workout preview, "Next time" on the summary and the Weekly Review, so all three agree.
- */
 export function WorkoutRecommendationList({
   recommendations,
 }: {

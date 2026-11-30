@@ -13,14 +13,9 @@ export interface CycleSnapshot {
   history: CycleHistoryEntry[];
   stats: PredictionStats;
   timeline: CycleTimeline;
-  /** The period the user said is still going, ignoring one forgotten long ago. */
   activePeriod: CyclePeriodDto | null;
 }
 
-/**
- * Everything the cycle UI, reminders and charts derive from stored records, in one place so no
- * consumer re-assembles it slightly differently.
- */
 export function buildCycleSnapshot(input: {
   periods: CyclePeriodDto[];
   contexts: CycleContextDto[];

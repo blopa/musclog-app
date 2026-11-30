@@ -7,8 +7,6 @@ jest.mock('@/constants/platform', () => ({ isStaticExport: false }));
 jest.mock('@/database/exportDb', () => ({ dumpDatabase: jest.fn(async () => '{"data":true}') }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 
-// Payloads live in IndexedDB (localStorage cannot hold a database dump); the fake store
-// keeps the quota behaviour the recovery loop is written against.
 const mockPayloads = new Map<string, string>();
 let mockFailNewPayloadWhile: () => boolean = () => false;
 

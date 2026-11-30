@@ -42,7 +42,6 @@ describe('sampleLoggyLayer', () => {
   it('applies CSS ease-in-out per keyframe interval', () => {
     const eased = layer({ easing: 'ease-in-out' });
 
-    // Symmetric curve: the midpoint is the midpoint, the quarter point lags behind linear.
     expect(sampleLoggyLayer(eased, 500).matrix[4]).toBeCloseTo(5, 3);
     expect(sampleLoggyLayer(eased, 250).matrix[4]).toBeLessThan(2.5);
     expect(sampleLoggyLayer(eased, 750).matrix[4]).toBeGreaterThan(7.5);
@@ -90,7 +89,6 @@ describe('sampleLoggyLayer', () => {
     expect(apply(matrix, 100, 50)[0]).toBeCloseTo(100, 3);
     expect(apply(matrix, 100, 50)[1]).toBeCloseTo(50, 3);
 
-    // A point 10 to the right of the pivot ends up 10 below it (SVG's y axis points down).
     const [x, y] = apply(matrix, 110, 50);
 
     expect(x).toBeCloseTo(100, 2);
@@ -132,7 +130,6 @@ describe('sampleLoggyLayer', () => {
       1000 - 1e-6
     );
 
-    // `translate(10) rotate(90)` moves the origin to x = 10 first; the reverse swings the shift.
     expect(apply(translateThenRotate.matrix, 0, 0)[0]).toBeCloseTo(10, 2);
     expect(apply(translateThenRotate.matrix, 0, 0)[1]).toBeCloseTo(0, 2);
     expect(apply(rotateThenTranslate.matrix, 0, 0)[0]).toBeCloseTo(0, 2);

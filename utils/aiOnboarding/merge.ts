@@ -5,13 +5,8 @@ import {
   type OnboardingAnswersDraft,
 } from '@/utils/aiOnboarding/contract';
 
-/** Measured values within this much of each other are the same answer (rounding between units). */
 const NUMBER_TOLERANCE = 0.05;
 
-/**
- * Folds new answers into the draft: later answers win, fields the newcomer does not mention are
- * left alone. A real birthday given later clears the "estimated from age" flag.
- */
 export function mergeAnswers(
   base: OnboardingAnswersDraft,
   incoming: OnboardingAnswersDraft
@@ -39,7 +34,6 @@ export function mergeAnswers(
   return { draft, changed };
 }
 
-/** The saved profile in the draft's own shape; absent values stay absent, never defaulted. */
 export type ProfileSnapshot = OnboardingAnswersDraft;
 
 export type DiffRow = {
@@ -47,7 +41,6 @@ export type DiffRow = {
   current: OnboardingAnswersDraft[FieldKey];
   incoming: OnboardingAnswersDraft[FieldKey];
   changed: boolean;
-  /** Changed answers are kept unless the person unticks them; unchanged ones start dropped. */
   keepByDefault: boolean;
 };
 
@@ -63,7 +56,6 @@ const sameValue = (
     return Math.abs(current - incoming) < NUMBER_TOLERANCE;
   }
 
-  // An age-only answer must not overwrite a birthday the person already gave for the same age.
   if (
     field === 'birthDate' &&
     incomingDraft.dobEstimated &&
@@ -79,7 +71,6 @@ const sameValue = (
   return current === incoming;
 };
 
-/** One row per answered field, comparing it with what is saved now. */
 export function buildProfileDiff(
   current: ProfileSnapshot,
   incoming: OnboardingAnswersDraft,
@@ -99,7 +90,6 @@ export function buildProfileDiff(
   return rows;
 }
 
-/** The part of a draft the person chose to keep. */
 export function selectKeptFields(
   draft: OnboardingAnswersDraft,
   kept: ReadonlySet<FieldKey>

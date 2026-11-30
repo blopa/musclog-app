@@ -21,7 +21,6 @@ type DayLogSummaryProps = {
   mood?: number;
 };
 
-/** What was logged on the selected day, in words, with one way in to change it. */
 export function DayLogSummary({ log, onEdit, mood }: DayLogSummaryProps) {
   const { t } = useTranslation();
   const { formatInteger, formatDecimal } = useFormatAppNumber();
@@ -66,7 +65,6 @@ export function DayLogSummary({ log, onEdit, mood }: DayLogSummaryProps) {
   };
 
   for (const [key, value] of Object.entries(log?.observations ?? {})) {
-    // Imported health values are listed in the day sheet with their source, not mixed in here.
     if (key === 'customLabels' || key === 'health') {
       continue;
     }

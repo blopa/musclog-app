@@ -1,4 +1,3 @@
-// Web has no secure key storage: Premium identity is native only.
 import type { SignPurpose } from '@/utils/premium/deviceKeyCrypto';
 
 export const DEVICE_KEY_STORE_OPTIONS = { keychainAccessible: undefined };

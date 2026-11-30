@@ -17,7 +17,6 @@ function toFoodCandidate(food: Food): FoodCandidate | null {
     return null;
   }
 
-  // A foundation food is stored in the first boot's language and compared in English.
   const { name, description } = getEnglishFoundationFoodText(food);
 
   return {
@@ -47,7 +46,6 @@ async function fetchCandidatesForTerms(terms: readonly string[]): Promise<FoodCa
     return [];
   }
 
-  // Without a limit the search returns every match of each term.
   const foods = await FoodService.searchFoodsByTerms(uniqueTerms, { includeDescription: true });
 
   const byId = new Map<string, FoodCandidate>();
@@ -61,16 +59,6 @@ async function fetchCandidatesForTerms(terms: readonly string[]): Promise<FoodCa
   return [...byId.values()];
 }
 
-/**
- * Ingredients with no food id, looked up BY NAME in the foods this phone has (the person's own,
- * saved and foundation foods), whichever provider made the estimate: a model is offered only the
- * foundation foods, so the ids it claims miss almost everything the person actually eats. A match (`pickFoodMatch`: every significant word of the name or description, the
- * fewest extra words, a tie is no match) keeps the model's name and grams and takes that food's own
- * numbers scaled to the grams;
- * everything else is returned unchanged for the estimate request. The model's wording is kept so the
- * person reads their own language. Best effort: a failed lookup leaves every ingredient unmatched,
- * which only costs the estimate it would have saved.
- */
 export async function matchIngredientsToOwnFoods(
   ingredients: readonly { name: string; grams: number; englishName?: string }[]
 ): Promise<{
@@ -82,8 +70,6 @@ export async function matchIngredientsToOwnFoods(
 
   try {
     const entries = ingredients.map((ingredient) => {
-      // Stored foods are named in English, the model's wording is in the person's language: the
-      // English name (when it gave one) is what is compared, the person's wording is what is kept.
       const lookupName = matchNameOf(ingredient);
 
       return { ingredient, lookupName, terms: searchTermsFor(lookupName) };
@@ -108,7 +94,6 @@ export async function matchIngredientsToOwnFoods(
 
     const normalized = await NutritionService.normalizeAiMealIngredients(stubs);
     const matched = normalized.filter((ingredient) => ingredient.foodId);
-    // An id the lookup dropped (the food vanished meanwhile) goes back to the estimate.
     for (const ingredient of normalized.filter((item) => !item.foodId)) {
       unmatched.push({ name: ingredient.name, grams: ingredient.grams });
     }

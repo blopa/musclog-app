@@ -1,6 +1,4 @@
 import { apple } from '@react-native-ai/apple';
-// Keep the AI SDK on v6: this provider still depends on the v3 provider stack,
-// and letting `ai` float to v7 breaks the iOS build.
 import { generateText, jsonSchema, Output, streamText } from 'ai';
 import { Platform } from 'react-native';
 
@@ -13,7 +11,7 @@ export type OnDeviceMessage = { role: 'user' | 'assistant'; content: string };
 /**
  * Why Apple Intelligence can or cannot answer. The native helper reads
  * `SystemLanguageModel.default.availability`; a build without it (or before iOS 26) only has
- * `apple.isAvailable()`, a yes/no that says nothing about why.
+ * `apple.getModelInfo()`, which reports availability from the same native model.
  */
 export async function getAppleAvailability(): Promise<AppleAvailability> {
   if (Platform.OS !== 'ios') {
@@ -31,7 +29,9 @@ export async function getAppleAvailability(): Promise<AppleAvailability> {
   }
 
   try {
-    return apple.isAvailable() ? 'available' : 'unknown';
+    const { availability } = await apple.getModelInfo();
+
+    return availability === 'available' ? 'available' : 'unknown';
   } catch (error) {
     void handleError(error, 'onDeviceAi.appleAvailability', { showSnackbar: false });
 
@@ -39,7 +39,6 @@ export async function getAppleAvailability(): Promise<AppleAvailability> {
   }
 }
 
-/** Does Apple's model support this app language (a BCP 47 tag such as `pt-BR`)? */
 export async function isAppleLocaleSupported(languageTag: string): Promise<boolean> {
   if (Platform.OS !== 'ios' || !onDeviceAiModule) {
     return false;
@@ -53,10 +52,6 @@ export async function isAppleLocaleSupported(languageTag: string): Promise<boole
   }
 }
 
-/**
- * Fast check: this iPhone can use Apple Intelligence (eligible, with it switched off or still
- * downloading counting as capable). Always false on Android/web. Use this for UI visibility.
- */
 export async function isOnDeviceAiCapable(): Promise<boolean> {
   const availability = await getAppleAvailability();
 
@@ -75,7 +70,6 @@ export async function isOnDeviceAiAvailable(): Promise<boolean> {
   return (await getAppleAvailability()) === 'available';
 }
 
-/** Throws the typed "not ready" error instead of letting the native call fail with its own text. */
 async function assertAppleReady(): Promise<void> {
   if (!(await isOnDeviceAiAvailable())) {
     throw new OnDeviceUnavailableError('notReady');

@@ -2,14 +2,6 @@
  * @jest-environment jsdom
  */
 
-/**
- * The receiver hook's published UI state.
- *
- * Drives a real `OpticalStream` carrying a real packed container into the hook's `onCodeScanned`,
- * so nothing about the data path is stubbed — container, fountain, base44 and the frame header are
- * all the shipping code. Only the camera, keep-awake and the database write are mocked.
- */
-
 import { act, renderHook } from '@testing-library/react';
 import { TextEncoder as NodeTextEncoder } from 'node:util';
 
@@ -49,8 +41,6 @@ let container: Uint8Array;
 let shareContainer: Uint8Array;
 
 beforeAll(async () => {
-  // Deliberately high-entropy: a repetitive dump gzips down to a single source block, and a
-  // transfer that completes on frame one cannot exercise a progress bar at all.
   let seed = 0x2f6e2b1;
   const hex = (length: number) => {
     let out = '';
@@ -66,8 +56,6 @@ beforeAll(async () => {
     user_metrics: Array.from({ length: 400 }, (_, index) => ({ id: index, note: hex(64) })),
   });
 
-  // Built with real timers — packing yields through setTimeout to keep the UI alive, which fake
-  // timers would stall.
   ({ container } = await packOpticalContainer(dump));
 
   const share: MealShareEnvelope = {
@@ -96,10 +84,6 @@ beforeAll(async () => {
   }));
 });
 
-/**
- * Feed frames one act() at a time so React commits between iterations — reading `result.current`
- * from inside a single long act() would only ever see the pre-flush value.
- */
 function runTransfer(
   result: { current: ReturnType<typeof useOpticalReceiver> },
   maxFrames = 500,
@@ -134,19 +118,12 @@ describe('useOpticalReceiver progress', () => {
   });
 
   it('reports exactly 100% once the payload is out, not the frame estimate', () => {
-    // The bug this pins: `estimateTransferProgress` asymptotes to 99% and never returns 1,
-    // because mid-flight it cannot know how many more frames a given stream will need. The
-    // peeling cascade then solves every remaining block in one step, so the last tick before
-    // completion published whatever the frame curve had reached — about 95% — and the transfer
-    // jumped from there straight to the verified screen. 100% was never displayed.
     const { result } = renderHook(() => useOpticalReceiver({ active: true }));
     const seen = runTransfer(result);
 
     expect(result.current.fraction).toBe(1);
-    // No stale ETA left sitting next to a finished bar.
     expect(result.current.etaSeconds).toBeUndefined();
 
-    // The bar must never exceed its track, and must have actually moved on the way up.
     expect(seen.every((value) => value >= 0 && value <= 1)).toBe(true);
     expect(seen.filter((value) => value > 0 && value < 1).length).toBeGreaterThan(0);
   });
@@ -155,9 +132,6 @@ describe('useOpticalReceiver progress', () => {
     const { result } = renderHook(() => useOpticalReceiver({ active: true }));
     runTransfer(result);
 
-    // `unpack` is async and yields through setTimeout (so a large payload does not block the UI),
-    // so the phase change lands a few ticks after the bar hits 100% — drive the clock and the
-    // microtask queue together until it settles.
     await act(async () => {
       const settling = () =>
         result.current.phase === 'collecting' || result.current.phase === 'unpacking';
@@ -175,7 +149,6 @@ describe('useOpticalReceiver progress', () => {
     const { result } = renderHook(() => useOpticalReceiver({ active: true }));
     runTransfer(result);
 
-    // Read off the frame header, so it is known long before the transfer finishes.
     expect(result.current.payloadBytes).toBe(container.length);
     expect(result.current.sourceBlocks).toBeGreaterThan(0);
   });
@@ -204,7 +177,6 @@ describe('useOpticalReceiver progress', () => {
   });
 
   it('stays at 0% and out of the way while nothing is being decoded', () => {
-    // The camera hands us every code in view; a cereal box must not move the bar.
     const { result } = renderHook(() => useOpticalReceiver({ active: true }));
 
     act(() => {
@@ -220,14 +192,9 @@ describe('useOpticalReceiver progress', () => {
   });
 
   it('discards an unpack that a reset has already made obsolete', async () => {
-    // The hook stays mounted when the receive modal closes, and unpacking (decompress + verify,
-    // plus decrypt when a passphrase is involved) runs long enough for the user to close or
-    // rescan mid-flight. Without a generation token the stale continuation publishes over the
-    // newer state — a reopened screen would land straight in `verified` on the PREVIOUS payload.
     const { result } = renderHook(() => useOpticalReceiver({ active: true }));
     runTransfer(result, 50, shareContainer);
 
-    // Reset while the unpack kicked off by the completing transfer is still in flight.
     act(() => result.current.reset());
 
     await act(async () => {
@@ -243,8 +210,6 @@ describe('useOpticalReceiver progress', () => {
   });
 
   it('lets a fresh transfer verify normally after a reset mid-unpack', async () => {
-    // The flip side: cancelling the stale run must not wedge `unpackingRef` and lock out the
-    // transfer that replaces it.
     const { result } = renderHook(() => useOpticalReceiver({ active: true }));
     runTransfer(result, 50, shareContainer);
     act(() => result.current.reset());

@@ -13,7 +13,6 @@ import {
 } from '@/utils/localizedDecimalInput';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 
-/** String-backed form state for the edit pop-up (localized decimals, free-form text). */
 export type EditFormState = {
   name: string;
   barcode: string;
@@ -26,24 +25,14 @@ export type EditFormState = {
   micronutrients: MicronutrientFormStrings;
 };
 
-/** Numeric macro fields handled by {@link useFoodEditForm}'s localized-decimal change handler. */
 type NumericField = 'calories' | 'protein' | 'carbs' | 'fat' | 'fiber';
 
 type UseFoodEditFormParams = {
   decimalSeparator: ',' | '.';
-  /** The unit the calorie field is typed in; the overrides it produces are always kilocalories. */
   energyUnit?: EnergyUnit;
   inferredCaloriesPer100g: number;
 };
 
-/**
- * Owns the food edit-pop-up state cluster (`editedOverrides`, `editForm`, visibility,
- * micro-section open) and the logic that is identical across the food-details modals:
- * parsing the form into overrides, accepting inferred calories, and localized numeric input.
- *
- * Each modal gathers its own initial {@link EditFormState} (the source fields differ) and hands
- * it to {@link openEditPopUp}; everything after that is shared here.
- */
 export function useFoodEditForm({
   decimalSeparator,
   energyUnit = 'kcal',
@@ -110,7 +99,6 @@ export function useFoodEditForm({
     [decimalSeparator]
   );
 
-  /** Clears all edit state — call when the host modal closes. */
   const reset = useCallback(() => {
     setEditedOverrides(null);
     setEditForm(null);

@@ -1,9 +1,3 @@
-/**
- * The buttons of the `/app/test/modals` fixture the app-store capture clicks, in capture order
- * (the index becomes the screenshot's number, so append rather than reorder).
- * `tests/layoutAudit/__tests__/routes.test.ts` fails when the fixture grows a button that is in
- * neither this list nor the layout audit's own extras.
- */
 export const MODAL_BUTTON_TEXTS = [
   'Open Select Modal (list rows)',
   'Open Add Exercise Modal',

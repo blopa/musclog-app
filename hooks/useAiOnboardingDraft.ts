@@ -9,7 +9,6 @@ import {
   writeAiDraft,
 } from '@/utils/aiOnboarding/draftStorage';
 
-/** How long typing in the composer waits before it is saved. */
 export const COMPOSER_SAVE_DELAY_MS = 500;
 
 export type DraftPatch = Partial<
@@ -18,29 +17,19 @@ export type DraftPatch = Partial<
 
 export type AiOnboardingDraftApi = {
   loading: boolean;
-  /** Null only while loading. A session that was never saved is a fresh, unsaved record. */
   draft: AiOnboardingDraftRecord | null;
-  /** True when this session was read back from storage, so the hub can offer to resume it. */
   hasSaved: boolean;
   update: (patch: DraftPatch) => Promise<void>;
-  /** Composer text is saved after a short pause rather than on every keystroke. */
   setComposer: (text: string) => void;
   startOver: () => Promise<AiOnboardingDraftRecord>;
-  /** Stops all further writes, once the session has been applied or deliberately dropped. */
   discard: () => void;
 };
 
-/** A draft API whose session has been read, so `draft` is there to use. */
 export type LoadedAiDraftApi = AiOnboardingDraftApi & { draft: AiOnboardingDraftRecord };
 
 export const isDraftLoaded = (api: AiOnboardingDraftApi): api is LoadedAiDraftApi =>
   !api.loading && api.draft !== null;
 
-/**
- * The saved AI-setup session for a mode: transcript, composer text and answers so far. Writes are
- * serialised so a late composer save can never overwrite a newer update, and `discard` ends them
- * for good, so a finished session is not resurrected by a pending write.
- */
 export function useAiOnboardingDraft(mode: AiOnboardingMode): AiOnboardingDraftApi {
   const [state, setState] = useState<{
     loading: boolean;
@@ -81,7 +70,6 @@ export function useAiOnboardingDraft(mode: AiOnboardingMode): AiOnboardingDraftA
 
     return () => {
       cancelled = true;
-      // A pause that was still counting down is saved now rather than lost.
       if (timer.current && draftRef.current) {
         clearTimeout(timer.current);
         timer.current = null;

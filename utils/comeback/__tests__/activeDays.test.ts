@@ -1,6 +1,5 @@
 import { countActiveDays } from '@/utils/comeback/activeDays';
 
-// Monday 12 Oct 2026 to Monday 19 Oct 2026, local.
 const weekStart = new Date(2026, 9, 12).getTime();
 const weekEnd = new Date(2026, 9, 19).getTime();
 const at = (day: number, hour = 12) => new Date(2026, 9, day, hour).getTime();

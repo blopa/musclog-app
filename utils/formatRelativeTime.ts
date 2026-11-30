@@ -10,11 +10,8 @@ const RELATIVE_CUTOFF_DAYS = 7;
 
 type FormatRelativeTimeOptions = {
   t: TFunction;
-  /** `i18n.resolvedLanguage ?? i18n.language` — used for the numeric part. */
   locale: string;
-  /** date-fns locale from `useDateFnsLocale()`, used for the absolute fallback. */
   dateFnsLocale: Locale;
-  /** Injectable for deterministic tests. */
   now?: number;
 };
 
@@ -33,7 +30,6 @@ export function formatRelativeTime(
   timestamp: number,
   { t, locale, dateFnsLocale, now = Date.now() }: FormatRelativeTimeOptions
 ): string {
-  // Clamp future timestamps (clock skew) to "now" rather than rendering a negative age.
   const diff = Math.max(0, now - timestamp);
 
   if (diff < MINUTE_MS) {

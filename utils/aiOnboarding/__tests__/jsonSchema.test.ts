@@ -38,7 +38,6 @@ describe('buildContractJsonSchema', () => {
         'weightGoal',
       ])
     );
-    // The birthday is optional, so neither it nor ageYears is required or forced by anyOf.
     expect(schema.required).not.toContain('birthDate');
     expect(schema.anyOf).toBeUndefined();
   });

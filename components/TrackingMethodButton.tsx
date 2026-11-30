@@ -9,7 +9,6 @@ type TrackingMethodButtonProps = {
   onPress: () => void;
 };
 
-/** One way to log food. A row of a `ListGroup`: same anatomy for every method, AI camera included. */
 export function TrackingMethodButton({
   icon,
   title,

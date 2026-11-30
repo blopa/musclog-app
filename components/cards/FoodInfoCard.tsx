@@ -58,7 +58,6 @@ export function FoodInfoCard({
   const [scrollViewWidth, setScrollViewWidth] = useState(0);
   const scrollViewRef = useRef<ScrollViewInstance>(null);
 
-  // Calculate macro percentages for legend
   const totalMacros = food.protein + food.carbs + food.fat;
   const proteinPercent = totalMacros > 0 ? (food.protein / totalMacros) * 100 : 0;
   const carbsPercent = totalMacros > 0 ? (food.carbs / totalMacros) * 100 : 0;
@@ -67,7 +66,6 @@ export function FoodInfoCard({
   return (
     <GenericCard variant="raised">
       <View className="p-5">
-        {/* Header */}
         <View className="mb-6 flex-row items-start justify-between">
           <View className="flex-1 pr-5">
             {showName ? (
@@ -111,7 +109,6 @@ export function FoodInfoCard({
           </View>
         </View>
 
-        {/* Macro Views - Swipeable */}
         <ScrollView
           ref={scrollViewRef}
           horizontal
@@ -140,7 +137,6 @@ export function FoodInfoCard({
           scrollEventThrottle={16}
           className="mb-4"
         >
-          {/* Grid View — inset lives on page 2 so the chart border is not flush with the page seam (avoids 1px bleed) */}
           <View className="flex-none" style={{ width: scrollViewWidth || '100%' }}>
             <View className="mb-2 flex-row gap-3">
               <View className="flex-1 overflow-hidden rounded-control border border-ink/5 bg-ink/5 p-3">
@@ -188,7 +184,6 @@ export function FoodInfoCard({
             </View>
           </View>
 
-          {/* Circular Chart View — margin insets the bordered card from the page seam (avoid padding on the page width, which can break paging) */}
           <View className="flex-none" style={{ width: scrollViewWidth || '100%' }}>
             <View
               className="flex-row items-center gap-4 rounded-control border border-ink/5 bg-ink/5 p-3"
@@ -269,7 +264,6 @@ export function FoodInfoCard({
           </View>
         </ScrollView>
 
-        {/* Pagination Dots */}
         <View className="flex-row justify-center gap-1.5">
           <View
             className="h-1.5 rounded-full"

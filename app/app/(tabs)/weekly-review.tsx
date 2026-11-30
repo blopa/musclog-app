@@ -49,17 +49,10 @@ import { nutritionGoalsToInput, nutritionGoalToInitialValues } from '@/utils/nut
 import type { TrainingDecision } from '@/utils/trainingWeekDecision';
 import { hasWeeklyActivity, shouldShowWeeklyReviewWelcome } from '@/utils/weeklyReviewEmptyState';
 
-/** Old check-ins shown before "Show all": the history should not bury everything above it. */
 const LEGACY_HISTORY_PREVIEW = 4;
 
-/** The review is training AND nutrition, so either area's lock holds the whole screen. */
 const WEEKLY_REVIEW_LOCK_AREAS = ['workout', 'nutrition'] as const;
 
-/**
- * The one sheet or modal open over the review. One value instead of a flag per sheet: two of them
- * could never be up at once anyway (sibling modals break presentation on iOS, see docs/FIXES.md), and a
- * union makes "which one is open" a single question with a single answer.
- */
 type ReviewPanel =
   | { kind: 'editTargets' }
   | { kind: 'editGoal' }
@@ -68,7 +61,6 @@ type ReviewPanel =
   | { kind: 'logWeight'; day: number }
   | { kind: 'legacyCheckin'; id: string };
 
-/** The panel a link opens the screen on: an old check-in link opens that check-in. */
 function linkedPanel(checkinId: string | undefined): ReviewPanel | null {
   return checkinId ? { kind: 'legacyCheckin', id: checkinId } : null;
 }
@@ -92,9 +84,6 @@ export default function WeeklyReviewScreen() {
   const comeback = useComebackState();
   const [panel, setPanel] = useState(() => linkedPanel(params.checkinId));
   const closePanel = () => setPanel(null);
-  // This screen is a tab kept mounted while hidden, so a later link (a notification naming a
-  // review or a day) arrives as new params without a remount: follow it once, like a fresh open.
-  // The same three values seed the state above; a link without a check-in keeps an open panel.
   const paramsKey = `${params.reviewId ?? ''}|${params.reviewDay ?? ''}|${params.checkinId ?? ''}`;
   useOnChange(paramsKey, () => {
     setSelectedReview(params.reviewId);
@@ -106,7 +95,6 @@ export default function WeeklyReviewScreen() {
   });
   const [reminder, setReminder] = useState(false);
   const [showAllHistory, setShowAllHistory] = useState(false);
-  /** `null` until read, so the welcome cannot flash for someone who already dismissed it. */
   const [welcomeSeen, setWelcomeSeen] = useState<boolean | null>(null);
   useEffect(() => {
     SettingsService.get(SETTINGS.notificationsWeeklyReview)
@@ -119,7 +107,6 @@ export default function WeeklyReviewScreen() {
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const formatDate = (value: number) =>
     new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' }).format(value);
-  /** A decision that went through is a good moment to ask for a rating, once per visit. */
   const decide = async (input: Parameters<typeof WeeklyReviewService.decide>[0]) => {
     const result = await WeeklyReviewService.decide(input);
     if (!reviewMomentCountedRef.current) {
@@ -130,10 +117,6 @@ export default function WeeklyReviewScreen() {
     return result;
   };
 
-  /**
-   * Every decision on this screen is one write followed by a reload, behind the same busy flag and
-   * the same error banner. `afterSuccess` runs only once the write went through.
-   */
   const run = async (work: () => Promise<unknown>, afterSuccess?: () => void) => {
     if (busy) {
       return;
@@ -152,7 +135,6 @@ export default function WeeklyReviewScreen() {
     }
   };
 
-  /** Applies the recommendation (or the user's edit of it); only possible when there is one. */
   const apply = (edited?: NutritionTargets) => {
     const goal = data?.goal;
     const recommendation = data?.nutrition;
@@ -174,7 +156,6 @@ export default function WeeklyReviewScreen() {
     );
   };
 
-  /** Keeps the current targets: the review is closed and nothing changes. */
   const keep = () => {
     const goal = data?.goal;
     if (!data || !goal) {
@@ -206,7 +187,6 @@ export default function WeeklyReviewScreen() {
       })
     );
 
-  /** Decision first (it clears the review badge), then the feel that shapes the ramp. */
   const answerComebackCheckin = (week: 2 | 4, feel: ComebackFeel) =>
     data &&
     run(async () => {
@@ -265,7 +245,6 @@ export default function WeeklyReviewScreen() {
     }
   };
 
-  /** Where each half of the review stands; a status line, not a control. */
   const progress = [
     {
       key: 'training',
@@ -286,7 +265,6 @@ export default function WeeklyReviewScreen() {
     SettingsService.set(SETTINGS.weeklyReviewWelcomeSeen, true).catch(() => {});
   };
 
-  /** The sheet or modal for the open panel; `null` when its data has gone away underneath it. */
   const renderPanel = (open: ReviewPanel): ReactNode => {
     switch (open.kind) {
       case 'editGoal':
@@ -423,8 +401,6 @@ export default function WeeklyReviewScreen() {
             {data ? (
               <>
                 {reviewable ? (
-                  // Plain status, deliberately not pill-shaped: filled pills read as tabs, and these
-                  // cannot be tapped.
                   <View
                     className="flex-row flex-wrap items-center gap-x-4 gap-y-1"
                     accessibilityRole="summary"
@@ -454,7 +430,6 @@ export default function WeeklyReviewScreen() {
                   </View>
                 ) : null}
                 {!reviewable && viewingLatest && !data.reviews.length ? (
-                  // Nothing logged in the reviewed week and no review yet: say when there will be.
                   <Text className="text-sm text-text-secondary" testID="review-first-date">
                     {t('weeklyReview.empty.firstReviewOn', {
                       date: new Intl.DateTimeFormat(locale, {

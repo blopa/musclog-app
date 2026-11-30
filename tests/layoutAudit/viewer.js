@@ -38,7 +38,6 @@
     );
   }
 
-  /** Entries that pass every filter, each with the findings the current filters leave visible. */
   function filterEntries(data, state) {
     const query = state.query.trim().toLowerCase();
     const result = [];
@@ -66,7 +65,6 @@
     return result;
   }
 
-  /** Distinct defects, not occurrences: one finding seen on 15 pages counts once. */
   function countDistinct(items, severity) {
     const seen = new Set();
     items.forEach((item) => {
@@ -188,7 +186,6 @@
     return Math.round((value / total) * 10000) / 100 + '%';
   }
 
-  /** Outline boxes over a screenshot, positioned in percent so they follow any image size. */
   function outlineBoxes(entry, findings, state) {
     if (!state.outlines) {
       return [];

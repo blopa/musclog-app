@@ -41,23 +41,15 @@ import {
   RMR_LEAN_KCAL_PER_KG,
 } from '@/utils/nutritionCalculator';
 
-// ---------------------------------------------------------------------------
-// BMR (Mifflin-St Jeor)
-// ---------------------------------------------------------------------------
-
 describe('calculateBMR', () => {
-  // Reference: 30-year-old, 80kg, 180cm male
-  // 10*80 + 6.25*180 - 5*30 + 5 = 800 + 1125 - 150 + 5 = 1780
   it('calculates BMR for a male correctly', () => {
     expect(calculateBMR('male', 80, 180, 30)).toBe(1780);
   });
 
-  // Same person, female: 800 + 1125 - 150 - 161 = 1614
   it('calculates BMR for a female correctly', () => {
     expect(calculateBMR('female', 80, 180, 30)).toBe(1614);
   });
 
-  // 'other' = average: base - 78 = 800 + 1125 - 150 - 78 = 1697
   it('calculates BMR for gender=other as average of male/female', () => {
     expect(calculateBMR('other', 80, 180, 30)).toBe(1697);
   });
@@ -80,10 +72,6 @@ describe('calculateBMR', () => {
     expect(taller).toBeGreaterThan(shorter);
   });
 });
-
-// ---------------------------------------------------------------------------
-// TDEE
-// ---------------------------------------------------------------------------
 
 describe('calculateTDEE', () => {
   const bmr = 1780;
@@ -123,14 +111,6 @@ describe('calculateTDEE', () => {
   });
 
   it('calculates empirical TDEE with drift correction correctly (weight loss)', () => {
-    // Scenario: User loses 4kg in 30 days, eating 2000 kcal/day.
-    // Average weight: (84 + 80) / 2 = 82kg.
-    // ΔWeight = -4kg.
-    // Assuming 25% fat (default if not provided), getWeightChangeComposition handles the split.
-    // For -4kg weight loss, it might be e.g. -3kg fat, -1kg lean.
-    // TDEE_avg = (TotalCalories - (ΔFat * 7730 + ΔLean * 1250)) / 30
-    // TDEE_final = TDEE_avg + (ΔLean/2 * 27) + (ΔFat/2 * 9)
-
     const params = {
       totalCalories: 2000 * 30,
       totalDays: 30,
@@ -139,30 +119,13 @@ describe('calculateTDEE', () => {
       liftingExperience: 'intermediate' as const,
     };
 
-    // No gender provided → forbesC = average(10.4, 13.8) = 12.1.
-    // No heightCm/age → tissue coefficients unscaled.
-    // Fat/lean split changes vs old FORBES_C=10.4 calculation; adaptive penalty now 20 kcal/kg/day.
     const tdee = calculateTDEE(params);
 
-    expect(tdee).toBeGreaterThan(2000); // Deficit should result in TDEE > intake
+    expect(tdee).toBeGreaterThan(2000);
     expect(tdee).toBe(2638);
   });
 
   it('calculates empirical TDEE with drift correction correctly (weight gain)', () => {
-    // Scenario: User gains 2kg in 30 days, eating 3000 kcal/day.
-    // ΔWeight = +2kg.
-    // For +2kg weight gain, intermediate (50/50 split) -> +1kg fat, +1kg lean.
-    // fatCalories = 1 * 8840 = 8840
-    // leanCalories = 1 * 3900 = 3900
-    // totalStored = 12740
-    // averageTdee = (90000 - 12740) / 30 = 77260 / 30 = 2575.33
-    // Refined Drift Model (default PAL = 1.55):
-    // restingDrop = (1/2 * 13) + (1/2 * 4.5) = 6.5 + 2.25 = 8.75
-    // activityScaledDrop = 8.75 * 1.55 = 13.5625
-    // adaptivePenalty = (2/2 * 20) = 20  [ADAPTIVE_THERMOGENESIS_KCAL_PER_KG updated to 20.0]
-    // totalDriftAdjustment = 33.5625
-    // expectedTdee = 2575.33 + 33.56 = 2608.89 -> 2609
-
     const params = {
       totalCalories: 3000 * 30,
       totalDays: 30,
@@ -184,7 +147,6 @@ describe('calculateTDEE', () => {
       liftingExperience: 'intermediate' as const,
     };
     const withoutHeight = calculateTDEE(shared);
-    // BMI = 100 / (1.65^2) ≈ 36.7 > 30 → tissue coefficients scaled down 2%
     const withObeseHeight = calculateTDEE({ ...shared, heightCm: 165 });
     expect(withoutHeight).toBeGreaterThan(0);
     expect(withObeseHeight).toBeGreaterThan(0);
@@ -238,10 +200,6 @@ describe('calculateTDEE', () => {
     expect(withExactBF).toBeGreaterThan(0);
   });
 });
-
-// ---------------------------------------------------------------------------
-// High-volume scenario matrix: metric + imperial converted, empirical + non-empirical
-// ---------------------------------------------------------------------------
 
 describe('BMR/TDEE high-volume scenarios (metric vs imperial-converted)', () => {
   type BmrExpectedScenario = {
@@ -1507,10 +1465,6 @@ describe('BMR/TDEE high-volume scenarios (metric vs imperial-converted)', () => 
   );
 });
 
-// ---------------------------------------------------------------------------
-// Target Calories
-// ---------------------------------------------------------------------------
-
 describe('calculateTargetCalories', () => {
   it('applies -500 deficit for lose', () => {
     expect(calculateTargetCalories(2500, 'lose')).toBe(2000);
@@ -1539,35 +1493,28 @@ describe('calculateTargetCalories', () => {
   });
 
   it('uses exact formula when targetWeightKg and daysToGoal are supplied', () => {
-    // weeklyLoss = (80-74)/84*7 = 0.5 kg/week; deficit = 0.5*7700/7 = 550
     expect(
       calculateTargetCalories(2500, 'lose', { weightKg: 80, targetWeightKg: 74, daysToGoal: 84 })
     ).toBe(1950);
   });
 
   it('exact path: gain uses experience-weighted synthesis cost', () => {
-    // weeklyGain = (76-70)/84*7 = 0.5 kg/week; kcalPerKg = 6370 (intermediate default)
-    // surplus = 0.5*6370/7 = 455; result = 2500+455 = 2955
     expect(
       calculateTargetCalories(2500, 'gain', { weightKg: 70, targetWeightKg: 76, daysToGoal: 84 })
     ).toBe(2955);
   });
 
   it('exact path: no minimum-calorie floor is applied', () => {
-    // weeklyLoss = (50-40)/100*7 = 0.7; deficit = 0.7*7700/7 = 770; result = 1500-770 = 730
-    // 730 < MIN_CALORIES_FEMALE (1200) — floor must NOT kick in on the exact path
     expect(
       calculateTargetCalories(1500, 'lose', { weightKg: 50, targetWeightKg: 40, daysToGoal: 100 })
     ).toBe(730);
   });
 
   it('coached path still enforces the floor when no target is provided', () => {
-    // Verifies the non-exact branch is unchanged
     expect(calculateTargetCalories(1500, 'lose')).toBe(MIN_CALORIES_FEMALE);
   });
 
   it('exact path: maintain ignores targetWeightKg and returns TDEE', () => {
-    // maintain branch bypasses getExactCalorieAdjustment entirely → adjustment = 0
     expect(
       calculateTargetCalories(2500, 'maintain', {
         weightKg: 80,
@@ -1578,21 +1525,14 @@ describe('calculateTargetCalories', () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// Macros
-// ---------------------------------------------------------------------------
-
 describe('calculateMacros', () => {
   it('calculates weight_loss macros (40/30/30)', () => {
     const result = calculateMacros(2000, 'weight_loss');
     expect(result.proteinPct).toBe(30);
     expect(result.carbsPct).toBe(40);
     expect(result.fatsPct).toBe(30);
-    // 2000 * 0.30 / 4 = 150g protein
     expect(result.protein).toBe(150);
-    // 2000 * 0.40 / 4 = 200g carbs
     expect(result.carbs).toBe(200);
-    // 2000 * 0.30 / 9 ≈ 67g fats
     expect(result.fats).toBe(67);
   });
 
@@ -1601,11 +1541,8 @@ describe('calculateMacros', () => {
     expect(result.proteinPct).toBe(30);
     expect(result.carbsPct).toBe(45);
     expect(result.fatsPct).toBe(25);
-    // 2750 * 0.30 / 4 = 206.25 → 206
     expect(result.protein).toBe(206);
-    // 2750 * 0.45 / 4 = 309.375 → 309
     expect(result.carbs).toBe(309);
-    // 2750 * 0.25 / 9 ≈ 76.4 → 76
     expect(result.fats).toBe(76);
   });
 
@@ -1644,16 +1581,13 @@ describe('calculateMacros', () => {
   });
 
   it('uses FFM-based protein for weight_loss when body fat is valid', () => {
-    // 80kg at 20% BF → FFM = 64kg; weight_loss target: 2.7 g/kg FFM = 172.8 → 173g
     const result = calculateMacros(2000, 'weight_loss', { weightKg: 80, bodyFatPercent: 20 });
     expect(result.protein).toBe(Math.round(64 * 2.7));
-    // Protein pct should be recalculated from actual grams
     expect(result.proteinPct).toBeGreaterThan(0);
     expect(result.carbsPct + result.fatsPct + result.proteinPct).toBe(100);
   });
 
   it('uses FFM-based protein for hypertrophy when body fat is valid', () => {
-    // 80kg at 20% BF → FFM = 64kg; hypertrophy target: 2.0 g/kg FFM = 128g
     const result = calculateMacros(2500, 'hypertrophy', { weightKg: 80, bodyFatPercent: 20 });
     expect(result.protein).toBe(Math.round(64 * 2.0));
   });
@@ -1664,10 +1598,6 @@ describe('calculateMacros', () => {
     expect(withInvalidBF.protein).toBe(withoutBF.protein);
   });
 });
-
-// ---------------------------------------------------------------------------
-// Weight Projection
-// ---------------------------------------------------------------------------
 
 describe('calculateWeightProjection', () => {
   it('projects weight loss for calorie deficit', () => {
@@ -1690,24 +1620,14 @@ describe('calculateWeightProjection', () => {
   });
 
   it('calculates correct weight change for -500 kcal/day deficit', () => {
-    // Steady-state rate: -500 * 7 / 7700 ≈ -0.45 kg/week
     const result = calculateWeightProjection(80, 2000, 2500);
     expect(result.weeklyWeightChangeKg).toBeCloseTo(-0.45, 1);
-    // Glycogen-pool projection over 90 days (80 kg person):
-    //   glycogenDryKg  = 80 * 0.015 = 1.2 kg
-    //   glycogenWetKg  = 1.2 * 4   = 4.8 kg
-    //   glycogenEnergy = 1.2 * 4206 = 5047 kcal
-    //   totalDeficit   = 500 * 90  = 45 000 kcal
-    //   earlyPhase     = min(45000, 5047) = 5047 kcal → loses 4.8 kg (glycogen+water)
-    //   steadyPhase    = (45000 - 5047) / 7700 ≈ 5.19 kg
-    //   projected      = 80 - 4.8 - 5.19 = 70.0 kg
     expect(result.projectedWeightKg).toBeCloseTo(70.0, 0);
   });
 
   it('uses Forbes model for deficit projection when body fat is valid', () => {
     const withBF = calculateWeightProjection(80, 2000, 2500, { bodyFatPercent: 20 });
     const withoutBF = calculateWeightProjection(80, 2000, 2500);
-    // Forbes gives a composition-aware kcal/kg, so projections differ
     expect(withBF.projectedWeightKg).not.toBe(withoutBF.projectedWeightKg);
     expect(withBF.weeklyWeightChangeKg).not.toBe(withoutBF.weeklyWeightChangeKg);
   });
@@ -1715,7 +1635,6 @@ describe('calculateWeightProjection', () => {
   it('uses experience-dependent build cost for surplus', () => {
     const beginner = calculateWeightProjection(80, 3000, 2500, { liftingExperience: 'beginner' });
     const advanced = calculateWeightProjection(80, 3000, 2500, { liftingExperience: 'advanced' });
-    // Beginner has lower effective build cost → more weight gained
     expect(beginner.projectedWeightKg).toBeGreaterThan(advanced.projectedWeightKg);
   });
 });
@@ -1734,10 +1653,6 @@ describe('getProposedDailyWaterIntake', () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// Unit Conversion
-// ---------------------------------------------------------------------------
-
 describe('unit conversion helpers', () => {
   it('converts lbs to kg correctly', () => {
     expect(lbsToKg(176)).toBeCloseTo(79.83, 1);
@@ -1751,10 +1666,6 @@ describe('unit conversion helpers', () => {
     expect(inchesToCm(1)).toBeCloseTo(2.54, 2);
   });
 });
-
-// ---------------------------------------------------------------------------
-// Legacy Fitness Goal Normalizer
-// ---------------------------------------------------------------------------
 
 describe('normalizeFitnessGoal', () => {
   it('maps translated labels to stable keys', () => {
@@ -1784,10 +1695,6 @@ describe('normalizeFitnessGoal', () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// normalizeWeightGoal
-// ---------------------------------------------------------------------------
-
 describe('normalizeWeightGoal', () => {
   it('returns maintain for undefined or empty', () => {
     expect(normalizeWeightGoal(undefined)).toBe('maintain');
@@ -1810,10 +1717,6 @@ describe('normalizeWeightGoal', () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// Full calculateNutritionPlan integration
-// ---------------------------------------------------------------------------
-
 describe('calculateNutritionPlan', () => {
   const baseInput: NutritionCalculatorInput = {
     gender: 'male',
@@ -1832,7 +1735,7 @@ describe('calculateNutritionPlan', () => {
     expect(plan.bmr).toBeGreaterThan(0);
     expect(plan.tdee).toBeGreaterThan(plan.bmr);
     expect(plan.targetCalories).toBeGreaterThan(0);
-    expect(plan.targetCalories).toBeLessThan(plan.tdee); // weightGoal: lose
+    expect(plan.targetCalories).toBeLessThan(plan.tdee);
     expect(plan.protein).toBeGreaterThan(0);
     expect(plan.carbs).toBeGreaterThan(0);
     expect(plan.fats).toBeGreaterThan(0);
@@ -1844,8 +1747,6 @@ describe('calculateNutritionPlan', () => {
   });
 
   it('reproduces the reference example from design (≈2150 kcal for 83kg male)', () => {
-    // 10*83 + 6.25*180 - 5*30 + 5 = 1810 BMR; TDEE = 1810 * 1.55 ≈ 2806
-    // Target = TDEE + personalized adjustment (lose, 83kg): ~0.5% BW/week → -456 kcal
     const plan = calculateNutritionPlan(baseInput);
     expect(plan.bmr).toBe(1810);
     expect(plan.tdee).toBe(Math.round(1810 * 1.55));
@@ -1880,7 +1781,6 @@ describe('calculateNutritionPlan', () => {
   it('allows nutrition plans below the default floor when the safeguard is disabled', () => {
     const plan = calculateNutritionPlan({
       ...baseInput,
-      // BMI 18.7: just above underweight, where no deficit is planned at all.
       weightKg: 42,
       heightCm: 150,
       age: 60,
@@ -1894,7 +1794,6 @@ describe('calculateNutritionPlan', () => {
   it('handles female gender correctly', () => {
     const malePlan = calculateNutritionPlan(baseInput);
     const femalePlan = calculateNutritionPlan({ ...baseInput, gender: 'female' });
-    // Female BMR is lower → everything downstream should be lower or equal
     expect(femalePlan.bmr).toBeLessThan(malePlan.bmr);
     expect(femalePlan.tdee).toBeLessThan(malePlan.tdee);
   });
@@ -1903,7 +1802,6 @@ describe('calculateNutritionPlan', () => {
     const malePlan = calculateNutritionPlan(baseInput);
     const femalePlan = calculateNutritionPlan({ ...baseInput, gender: 'female' });
     const otherPlan = calculateNutritionPlan({ ...baseInput, gender: 'other' });
-    // 'other' BMR should be between male and female
     expect(otherPlan.bmr).toBeGreaterThan(femalePlan.bmr);
     expect(otherPlan.bmr).toBeLessThan(malePlan.bmr);
   });
@@ -1949,8 +1847,8 @@ describe('calculateNutritionPlan', () => {
     const plan = calculateNutritionPlan({ ...baseInput, weightGoal: 'lose' });
     expect(plan.estimatedFatChangeKg).toBeDefined();
     expect(plan.estimatedLeanChangeKg).toBeDefined();
-    expect(plan.estimatedFatChangeKg).toBeLessThan(0); // cutting
-    expect(plan.estimatedLeanChangeKg).toBeLessThan(0); // cutting
+    expect(plan.estimatedFatChangeKg).toBeLessThan(0);
+    expect(plan.estimatedLeanChangeKg).toBeLessThan(0);
   });
 
   it('estimatedFatChangeKg and estimatedLeanChangeKg sum to total weight change', () => {
@@ -1960,19 +1858,11 @@ describe('calculateNutritionPlan', () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// Katch-McArdle BMR
-// ---------------------------------------------------------------------------
-
 describe('calculateBMRKatchMcArdle', () => {
-  // Reference: 80kg at 15% body fat → LBM = 80 * 0.85 = 68 kg
-  // BMR = 370 + 21.6 * 68 = 370 + 1468.8 = 1838.8 → 1839
   it('calculates BMR correctly for 80kg at 15% body fat', () => {
     expect(calculateBMRKatchMcArdle(80, 15)).toBe(1839);
   });
 
-  // 90kg at 25% body fat → LBM = 90 * 0.75 = 67.5 kg
-  // BMR = 370 + 21.6 * 67.5 = 370 + 1458 = 1828
   it('calculates BMR correctly for 90kg at 25% body fat', () => {
     expect(calculateBMRKatchMcArdle(90, 25)).toBe(1828);
   });
@@ -1989,10 +1879,6 @@ describe('calculateBMRKatchMcArdle', () => {
     expect(heavier).toBeGreaterThan(lighter);
   });
 });
-
-// ---------------------------------------------------------------------------
-// isValidBodyFat
-// ---------------------------------------------------------------------------
 
 describe('isValidBodyFat', () => {
   it('returns true for values in valid range (5-60)', () => {
@@ -2014,10 +1900,6 @@ describe('isValidBodyFat', () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// calculateNutritionPlan with body fat (Katch-McArdle + range)
-// ---------------------------------------------------------------------------
-
 describe('calculateNutritionPlan with bodyFatPercent', () => {
   const baseInput: NutritionCalculatorInput = {
     gender: 'male',
@@ -2034,17 +1916,14 @@ describe('calculateNutritionPlan with bodyFatPercent', () => {
     const withBF = calculateNutritionPlan({ ...baseInput, bodyFatPercent: 20 });
     const withoutBF = calculateNutritionPlan(baseInput);
 
-    // Should use different BMR formula → different BMR value
     expect(withBF.bmr).not.toBe(withoutBF.bmr);
 
-    // Katch-McArdle: LBM = 83 * 0.80 = 66.4; BMR = 370 + 21.6 * 66.4 = 1804.24 → 1804
     expect(withBF.bmr).toBe(Math.round(370 + 21.6 * (83 * 0.8)));
   });
 
   it('falls back to Mifflin-St Jeor when body fat is not provided', () => {
     const plan = calculateNutritionPlan(baseInput);
 
-    // Mifflin-St Jeor for male: 10*83 + 6.25*180 - 5*30 + 5 = 1810
     expect(plan.bmr).toBe(1810);
     expect(plan.minTargetCalories).toBeUndefined();
     expect(plan.maxTargetCalories).toBeUndefined();
@@ -2052,13 +1931,13 @@ describe('calculateNutritionPlan with bodyFatPercent', () => {
 
   it('falls back to Mifflin-St Jeor for invalid body fat (too low)', () => {
     const plan = calculateNutritionPlan({ ...baseInput, bodyFatPercent: 3 });
-    expect(plan.bmr).toBe(1810); // Mifflin-St Jeor
+    expect(plan.bmr).toBe(1810);
     expect(plan.minTargetCalories).toBeUndefined();
   });
 
   it('falls back to Mifflin-St Jeor for invalid body fat (too high)', () => {
     const plan = calculateNutritionPlan({ ...baseInput, bodyFatPercent: 65 });
-    expect(plan.bmr).toBe(1810); // Mifflin-St Jeor
+    expect(plan.bmr).toBe(1810);
     expect(plan.minTargetCalories).toBeUndefined();
   });
 
@@ -2076,7 +1955,6 @@ describe('calculateNutritionPlan with bodyFatPercent', () => {
 
     expect(plan.minTargetCalories!).toBeLessThanOrEqual(plan.targetCalories);
     expect(plan.maxTargetCalories!).toBeGreaterThanOrEqual(plan.targetCalories);
-    // Range should reflect ±${BODY_FAT_UNCERTAINTY}% body fat
     expect(plan.maxTargetCalories! - plan.minTargetCalories!).toBeGreaterThan(0);
   });
 
@@ -2085,7 +1963,6 @@ describe('calculateNutritionPlan with bodyFatPercent', () => {
 
     expect(plan.minTargetCalories).toBeDefined();
     expect(plan.maxTargetCalories).toBeDefined();
-    // Low BF clamped: max(5 - 4, 1) = 1% → still valid
     expect(plan.maxTargetCalories!).toBeGreaterThan(plan.minTargetCalories!);
   });
 
@@ -2094,7 +1971,6 @@ describe('calculateNutritionPlan with bodyFatPercent', () => {
 
     expect(plan.minTargetCalories).toBeDefined();
     expect(plan.maxTargetCalories).toBeDefined();
-    // High BF clamped: min(60 + 4, 99) = 64% → still valid. Allow >= when both hit floor (1500).
     expect(plan.maxTargetCalories!).toBeGreaterThanOrEqual(plan.minTargetCalories!);
   });
 
@@ -2122,7 +1998,6 @@ describe('calculateNutritionPlan with bodyFatPercent', () => {
       plan.projectedWeightKg,
       20
     );
-    // The Forbes model gives a different lean/fat split than a fixed 70% fat assumption
     expect(plan.targetBodyFat).not.toBe(oldEstimate);
   });
 
@@ -2130,7 +2005,6 @@ describe('calculateNutritionPlan with bodyFatPercent', () => {
     const plan = calculateNutritionPlan({ ...baseInput, weightGoal: 'gain', bodyFatPercent: 20 });
     expect(plan.targetBodyFat).toBeDefined();
     expect(plan.targetBodyFat).toBeGreaterThan(0);
-    // For a bulk, body fat % should be slightly higher than current
     expect(plan.targetBodyFat).toBeGreaterThan(20);
   });
 
@@ -2167,10 +2041,6 @@ describe('calculateNutritionPlan with bodyFatPercent', () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// fiberFromCalories
-// ---------------------------------------------------------------------------
-
 describe('fiberFromCalories', () => {
   it('calculates 14g per 1000 kcal correctly', () => {
     expect(fiberFromCalories(1000)).toBe(25);
@@ -2179,55 +2049,45 @@ describe('fiberFromCalories', () => {
   });
 
   it('clamps to minimum of 25g', () => {
-    expect(fiberFromCalories(1000)).toBe(25); // 14g calculated, clamped to 25g
-    expect(fiberFromCalories(1500)).toBe(25); // 21g calculated, clamped to 25g
-    expect(fiberFromCalories(1790)).toBe(25); // 25.06g calculated, clamped to 25g
+    expect(fiberFromCalories(1000)).toBe(25);
+    expect(fiberFromCalories(1500)).toBe(25);
+    expect(fiberFromCalories(1790)).toBe(25);
   });
 
   it('clamps to maximum of 40g', () => {
-    expect(fiberFromCalories(3000)).toBe(40); // 42g calculated, clamped to 40g
-    expect(fiberFromCalories(3500)).toBe(40); // 49g calculated, clamped to 40g
-    expect(fiberFromCalories(4000)).toBe(40); // 56g calculated, clamped to 40g
+    expect(fiberFromCalories(3000)).toBe(40);
+    expect(fiberFromCalories(3500)).toBe(40);
+    expect(fiberFromCalories(4000)).toBe(40);
   });
 
   it('returns exact values within range', () => {
-    expect(fiberFromCalories(2000)).toBe(28); // 28g within 25-40 range
-    expect(fiberFromCalories(2143)).toBe(30); // 30g within 25-40 range
-    expect(fiberFromCalories(2857)).toBe(40); // 40g at upper bound
+    expect(fiberFromCalories(2000)).toBe(28);
+    expect(fiberFromCalories(2143)).toBe(30);
+    expect(fiberFromCalories(2857)).toBe(40);
   });
 
   it('handles edge cases', () => {
-    expect(fiberFromCalories(0)).toBe(25); // Minimum clamp
-    expect(fiberFromCalories(-100)).toBe(25); // Negative input, minimum clamp
+    expect(fiberFromCalories(0)).toBe(25);
+    expect(fiberFromCalories(-100)).toBe(25);
   });
 });
 
-// ---------------------------------------------------------------------------
-// bmiFromWeightAndHeightM
-// ---------------------------------------------------------------------------
-
 describe('bmiFromWeightAndHeightM', () => {
   it('calculates BMI correctly for normal values', () => {
-    // 70kg at 1.75m: 70 / (1.75 * 1.75) = 22.86
     expect(bmiFromWeightAndHeightM(70, 1.75)).toBe(22.9);
-    // 80kg at 1.80m: 80 / (1.80 * 1.80) = 24.69
     expect(bmiFromWeightAndHeightM(80, 1.8)).toBe(24.7);
-    // 60kg at 1.65m: 60 / (1.65 * 1.65) = 22.04
     expect(bmiFromWeightAndHeightM(60, 1.65)).toBe(22.0);
   });
 
   it('handles underweight BMI', () => {
-    // 50kg at 1.75m: 50 / (1.75 * 1.75) = 16.33
     expect(bmiFromWeightAndHeightM(50, 1.75)).toBe(16.3);
   });
 
   it('handles overweight BMI', () => {
-    // 90kg at 1.75m: 90 / (1.75 * 1.75) = 29.39
     expect(bmiFromWeightAndHeightM(90, 1.75)).toBe(29.4);
   });
 
   it('handles obese BMI', () => {
-    // 100kg at 1.70m: 100 / (1.70 * 1.70) = 34.60
     expect(bmiFromWeightAndHeightM(100, 1.7)).toBe(34.6);
   });
 
@@ -2237,36 +2097,21 @@ describe('bmiFromWeightAndHeightM', () => {
   });
 
   it('returns rounded to one decimal place', () => {
-    // 75kg at 1.73m: 75 / (1.73 * 1.73) = 25.06
     expect(bmiFromWeightAndHeightM(75, 1.73)).toBe(25.1);
-    // 68kg at 1.72m: 68 / (1.72 * 1.72) = 22.98
     expect(bmiFromWeightAndHeightM(68, 1.72)).toBe(23.0);
   });
 });
 
-// ---------------------------------------------------------------------------
-// ffmiFromWeightHeightAndBodyFat
-// ---------------------------------------------------------------------------
-
 describe('ffmiFromWeightHeightAndBodyFat', () => {
   it('calculates FFMI correctly for normal values', () => {
-    // 80kg at 1.80m with 15% body fat:
-    // FFM = 80 * (1 - 0.15) = 68kg
-    // FFMI = 68 / (1.80 * 1.80) = 20.99
     expect(ffmiFromWeightHeightAndBodyFat(80, 1.8, 15)).toBe(21.0);
   });
 
   it('calculates FFMI for lean individual', () => {
-    // 75kg at 1.75m with 10% body fat:
-    // FFM = 75 * (1 - 0.10) = 67.5kg
-    // FFMI = 67.5 / (1.75 * 1.75) = 22.04
     expect(ffmiFromWeightHeightAndBodyFat(75, 1.75, 10)).toBe(22.0);
   });
 
   it('calculates FFMI for higher body fat', () => {
-    // 85kg at 1.80m with 25% body fat:
-    // FFM = 85 * (1 - 0.25) = 63.75kg
-    // FFMI = 63.75 / (1.80 * 1.80) = 19.68
     expect(ffmiFromWeightHeightAndBodyFat(85, 1.8, 25)).toBe(19.7);
   });
 
@@ -2276,8 +2121,6 @@ describe('ffmiFromWeightHeightAndBodyFat', () => {
   });
 
   it('returns 0 for 0% body fat (theoretically impossible but handled)', () => {
-    // 80kg at 1.80m with 0% body fat: FFM = 80kg
-    // FFMI = 80 / (1.80 * 1.80) = 24.69
     expect(ffmiFromWeightHeightAndBodyFat(80, 1.8, 0)).toBe(24.7);
   });
 
@@ -2294,76 +2137,40 @@ describe('ffmiFromWeightHeightAndBodyFat', () => {
   });
 
   it('returns rounded to one decimal place', () => {
-    // 77kg at 1.78m with 12% body fat:
-    // FFM = 77 * (1 - 0.12) = 67.76kg
-    // FFMI = 67.76 / (1.78 * 1.78) = 21.39
     expect(ffmiFromWeightHeightAndBodyFat(77, 1.78, 12)).toBe(21.4);
   });
 });
 
-// ---------------------------------------------------------------------------
-// estimateTargetBodyFatWhenCutting
-// ---------------------------------------------------------------------------
-
 describe('estimateTargetBodyFatWhenCutting', () => {
   it('estimates target body fat for weight loss', () => {
-    // 80kg at 20% body fat, target 75kg:
-    // Weight lost = 5kg, fat lost = 0.7 * 5 = 3.5kg
-    // Current fat = 80 * 0.20 = 16kg, target fat = 16 - 3.5 = 12.5kg
-    // Target body fat % = 12.5 / 75 * 100 = 16.67%
     expect(estimateTargetBodyFatWhenCutting(80, 75, 20)).toBe(16.7);
   });
 
   it('returns 0 when no weight loss (maintenance)', () => {
     expect(estimateTargetBodyFatWhenCutting(80, 80, 20)).toBe(0);
-    expect(estimateTargetBodyFatWhenCutting(80, 85, 20)).toBe(0); // Weight gain
+    expect(estimateTargetBodyFatWhenCutting(80, 85, 20)).toBe(0);
   });
 
   it('handles significant weight loss', () => {
-    // 100kg at 30% body fat, target 80kg:
-    // Weight lost = 20kg, fat lost = 0.7 * 20 = 14kg
-    // Current fat = 100 * 0.30 = 30kg, target fat = 30 - 14 = 16kg
-    // Target body fat % = 16 / 80 * 100 = 20%
     expect(estimateTargetBodyFatWhenCutting(100, 80, 30)).toBe(20.0);
   });
 
   it('handles lean individual cutting', () => {
-    // 70kg at 12% body fat, target 65kg:
-    // Weight lost = 5kg, fat lost = 0.7 * 5 = 3.5kg
-    // Current fat = 70 * 0.12 = 8.4kg, target fat = 8.4 - 3.5 = 4.9kg
-    // Target body fat % = 4.9 / 65 * 100 = 7.54%
     expect(estimateTargetBodyFatWhenCutting(70, 65, 12)).toBe(7.5);
   });
 
   it('prevents negative target body fat', () => {
-    // Very lean individual losing lots of weight
-    // 60kg at 5% body fat, target 50kg:
-    // Weight lost = 10kg, fat lost = 0.7 * 10 = 7kg
-    // Current fat = 60 * 0.05 = 3kg, target fat = max(0, 3 - 7) = 0kg
-    // Target body fat % = 0 / 50 * 100 = 0%
     expect(estimateTargetBodyFatWhenCutting(60, 50, 5)).toBe(0);
   });
 
   it('returns rounded to one decimal place', () => {
-    // 85kg at 18% body fat, target 82kg:
-    // Weight lost = 3kg, fat lost = 0.7 * 3 = 2.1kg
-    // Current fat = 85 * 0.18 = 15.3kg, target fat = 15.3 - 2.1 = 13.2kg
-    // Target body fat % = 13.2 / 82 * 100 = 16.10%
     expect(estimateTargetBodyFatWhenCutting(85, 82, 18)).toBe(16.1);
   });
 
   it('handles edge case with minimal weight loss', () => {
-    // 80kg at 20% body fat, target 79.5kg:
-    // Weight lost = 0.5kg, fat lost = 0.7 * 0.5 = 0.35kg
-    // Current fat = 80 * 0.20 = 16kg, target fat = 16 - 0.35 = 15.65kg
-    // Target body fat % = 15.65 / 79.5 * 100 = 19.69%
     expect(estimateTargetBodyFatWhenCutting(80, 79.5, 20)).toBe(19.7);
   });
 });
-
-// ---------------------------------------------------------------------------
-// calculateNutritionPlan – diverse scenarios (height, body comp, gender, age, goal, experience)
-// ---------------------------------------------------------------------------
 
 const BASE_SCENARIO_INPUT: NutritionCalculatorInput = {
   gender: 'male',
@@ -2384,7 +2191,6 @@ function scenario(
 }
 
 const DIVERSE_SCENARIOS: [string, NutritionCalculatorInput][] = [
-  // --- Height: short, average, tall ---
   scenario('short female 160cm lose', {
     gender: 'female',
     heightCm: 160,
@@ -2416,7 +2222,6 @@ const DIVERSE_SCENARIOS: [string, NutritionCalculatorInput][] = [
     weightKg: 65,
     weightGoal: 'gain',
   }),
-  // --- Body composition: lean/fit vs heavy/higher fat ---
   scenario('lean male 12% body fat lose', { weightKg: 72, bodyFatPercent: 12, weightGoal: 'lose' }),
   scenario('lean female 15% body fat maintain', {
     gender: 'female',
@@ -2453,14 +2258,12 @@ const DIVERSE_SCENARIOS: [string, NutritionCalculatorInput][] = [
     heightCm: 168,
     weightGoal: 'lose',
   }),
-  // --- Gender: male, female, other ---
   scenario('male 30y lose', { gender: 'male', age: 30, weightGoal: 'lose' }),
   scenario('female 30y lose', { gender: 'female', age: 30, weightGoal: 'lose' }),
   scenario('other 30y lose', { gender: 'other', age: 30, weightGoal: 'lose' }),
   scenario('male 30y gain', { gender: 'male', age: 30, weightGoal: 'gain' }),
   scenario('female 30y gain', { gender: 'female', age: 30, weightGoal: 'gain' }),
   scenario('other 30y maintain', { gender: 'other', age: 30, weightGoal: 'maintain' }),
-  // --- Age: young, middle, older ---
   scenario('young male 20y lose', { age: 20, weightGoal: 'lose' }),
   scenario('young female 22y gain', { gender: 'female', age: 22, weightGoal: 'gain' }),
   scenario('middle male 45y lose', { age: 45, weightGoal: 'lose' }),
@@ -2474,13 +2277,11 @@ const DIVERSE_SCENARIOS: [string, NutritionCalculatorInput][] = [
   }),
   scenario('older male 65y maintain', { age: 65, weightKg: 78, weightGoal: 'maintain' }),
   scenario('young male 25y gain', { age: 25, weightGoal: 'gain', liftingExperience: 'beginner' }),
-  // --- Weight goal ---
   scenario('male lose goal', { weightGoal: 'lose' }),
   scenario('male maintain goal', { weightGoal: 'maintain' }),
   scenario('male gain goal', { weightGoal: 'gain' }),
   scenario('female lose goal', { gender: 'female', weightGoal: 'lose' }),
   scenario('female gain goal', { gender: 'female', weightGoal: 'gain' }),
-  // --- Activity level ---
   scenario('sedentary male lose', { activityLevel: 1, weightGoal: 'lose' }),
   scenario('light activity female gain', {
     gender: 'female',
@@ -2490,7 +2291,6 @@ const DIVERSE_SCENARIOS: [string, NutritionCalculatorInput][] = [
   scenario('moderate activity male maintain', { activityLevel: 3, weightGoal: 'maintain' }),
   scenario('active male lose', { activityLevel: 4, weightGoal: 'lose' }),
   scenario('super active female gain', { gender: 'female', activityLevel: 5, weightGoal: 'gain' }),
-  // --- Lifting experience ---
   scenario('beginner male gain', { weightGoal: 'gain', liftingExperience: 'beginner' }),
   scenario('intermediate male lose', { weightGoal: 'lose', liftingExperience: 'intermediate' }),
   scenario('advanced male gain', { weightGoal: 'gain', liftingExperience: 'advanced' }),
@@ -2504,7 +2304,6 @@ const DIVERSE_SCENARIOS: [string, NutritionCalculatorInput][] = [
     weightGoal: 'lose',
     liftingExperience: 'advanced',
   }),
-  // --- Combined: tall + fat + lose, short + lean + gain, etc. ---
   scenario('tall heavy male 100kg 30% BF lose', {
     heightCm: 190,
     weightKg: 100,
@@ -2652,14 +2451,9 @@ describe('calculateNutritionPlan – diverse scenarios', () => {
     };
     const beginner = calculateNutritionPlan({ ...base, liftingExperience: 'beginner' });
     const advanced = calculateNutritionPlan({ ...base, liftingExperience: 'advanced' });
-    // Same TDEE/target → same surplus; beginner has lower effective kcal/kg gain → more kg gained
     expect(beginner.projectedWeightKg).toBeGreaterThan(advanced.projectedWeightKg);
   });
 });
-
-// ---------------------------------------------------------------------------
-// getMinCalories
-// ---------------------------------------------------------------------------
 
 describe('getMinCalories', () => {
   it('returns 1200 for female with no BMR', () => {
@@ -2675,28 +2469,19 @@ describe('getMinCalories', () => {
   });
 
   it('applies 80% BMR floor when it exceeds gender floor', () => {
-    // female, BMR=2000 → 80% = 1600 > 1200 → floor = 1600
     expect(getMinCalories('female', 2000)).toBe(1600);
-    // male, BMR=2000 → 80% = 1600 > 1500 → floor = 1600
     expect(getMinCalories('male', 2000)).toBe(1600);
   });
 
   it('uses gender floor when 80% BMR is below it', () => {
-    // female, BMR=1000 → 80% = 800 < 1200 → floor = 1200
     expect(getMinCalories('female', 1000)).toBe(1200);
-    // male, BMR=1500 → 80% = 1200 < 1500 → floor = 1500
     expect(getMinCalories('male', 1500)).toBe(1500);
   });
 
   it('returns rounded result', () => {
-    // male, BMR=1876 → 80% = 1500.8 → rounded 1501 vs floor 1500 → 1501
     expect(getMinCalories('male', 1876)).toBe(Math.round(1876 * 0.8));
   });
 });
-
-// ---------------------------------------------------------------------------
-// eatingPhaseToWeightGoal
-// ---------------------------------------------------------------------------
 
 describe('eatingPhaseToWeightGoal', () => {
   it('maps cut to lose', () => {
@@ -2711,10 +2496,6 @@ describe('eatingPhaseToWeightGoal', () => {
     expect(eatingPhaseToWeightGoal('maintain')).toBe('maintain');
   });
 });
-
-// ---------------------------------------------------------------------------
-// getGainFatFraction
-// ---------------------------------------------------------------------------
 
 describe('getGainFatFraction', () => {
   it('returns 0.4 for beginner (60% lean gain)', () => {
@@ -2734,25 +2515,16 @@ describe('getGainFatFraction', () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// getEffectiveKcalPerKgGain
-// ---------------------------------------------------------------------------
-
 describe('getEffectiveKcalPerKgGain', () => {
-  // CALORIES_BUILD_KG_FAT = 8840, CALORIES_BUILD_KG_MUSCLE = 3900
-
   it('calculates correctly for intermediate (50/50 split)', () => {
-    // 0.5 * 8840 + 0.5 * 3900 = 4420 + 1950 = 6370
     expect(getEffectiveKcalPerKgGain('intermediate')).toBe(6370);
   });
 
   it('calculates correctly for beginner (40% fat / 60% lean)', () => {
-    // 0.4 * 8840 + 0.6 * 3900 = 3536 + 2340 = 5876
     expect(getEffectiveKcalPerKgGain('beginner')).toBe(5876);
   });
 
   it('calculates correctly for advanced (60% fat / 40% lean)', () => {
-    // 0.6 * 8840 + 0.4 * 3900 = 5304 + 1560 = 6864
     expect(getEffectiveKcalPerKgGain('advanced')).toBe(6864);
   });
 
@@ -2770,13 +2542,7 @@ describe('getEffectiveKcalPerKgGain', () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// getEffectiveKcalPerKgWeightLoss
-// ---------------------------------------------------------------------------
-
 describe('getEffectiveKcalPerKgWeightLoss', () => {
-  // RHO_FAT_KCAL_PER_KG = 39.5 * 239 = 9440.5
-
   it('returns RHO_FAT when deltaWeightKg is zero (no change)', () => {
     expect(getEffectiveKcalPerKgWeightLoss(20, 0)).toBe(39.5 * 239);
   });
@@ -2796,15 +2562,13 @@ describe('getEffectiveKcalPerKgWeightLoss', () => {
   });
 
   it('is lower than pure fat loss density when body composition is mixed', () => {
-    // Mixed fat+lean loss is cheaper per kg than pure fat loss
     const result = getEffectiveKcalPerKgWeightLoss(16, -5);
     expect(result).toBeLessThan(39.5 * 239);
   });
 
   it('approaches pure fat density when initial fat mass is very large', () => {
-    // Very obese person: mostly fat lost → approaches RHO_FAT
     const result = getEffectiveKcalPerKgWeightLoss(100, -5);
-    expect(result).toBeGreaterThan(8000); // close to 9440.5
+    expect(result).toBeGreaterThan(8000);
   });
 
   it('male and female give different results (different Forbes C)', () => {
@@ -2814,10 +2578,6 @@ describe('getEffectiveKcalPerKgWeightLoss', () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// getWeightChangeComposition
-// ---------------------------------------------------------------------------
-
 describe('getWeightChangeComposition', () => {
   it('returns zeros for zero weight change', () => {
     const result = getWeightChangeComposition(16, 0);
@@ -2826,21 +2586,18 @@ describe('getWeightChangeComposition', () => {
   });
 
   it('splits gain by fat fraction for intermediate (50/50)', () => {
-    // 2kg gain, intermediate: 1kg fat, 1kg lean
     const result = getWeightChangeComposition(16, 2, 'intermediate');
     expect(result.fatChangeKg).toBe(1.0);
     expect(result.leanChangeKg).toBe(1.0);
   });
 
   it('splits gain by fat fraction for beginner (40% fat)', () => {
-    // 2kg gain, beginner: 0.8kg fat, 1.2kg lean
     const result = getWeightChangeComposition(16, 2, 'beginner');
     expect(result.fatChangeKg).toBe(0.8);
     expect(result.leanChangeKg).toBe(1.2);
   });
 
   it('splits gain by fat fraction for advanced (60% fat)', () => {
-    // 2kg gain, advanced: 1.2kg fat, 0.8kg lean
     const result = getWeightChangeComposition(16, 2, 'advanced');
     expect(result.fatChangeKg).toBe(1.2);
     expect(result.leanChangeKg).toBe(0.8);
@@ -2880,10 +2637,6 @@ describe('getWeightChangeComposition', () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// getCalorieAdjustment
-// ---------------------------------------------------------------------------
-
 describe('getCalorieAdjustment', () => {
   it('returns 0 for maintain', () => {
     expect(getCalorieAdjustment('maintain', 80)).toBe(0);
@@ -2900,17 +2653,14 @@ describe('getCalorieAdjustment', () => {
   });
 
   it('deficit is clamped to minimum -250 for very light person', () => {
-    // 5.5 * 40 = 220 < 250 → clamped to -250
     expect(getCalorieAdjustment('lose', 40)).toBe(-250);
   });
 
   it('deficit is clamped to maximum -750 for very heavy person', () => {
-    // 5.5 * 140 = 770 > 750 → clamped to -750
     expect(getCalorieAdjustment('lose', 140)).toBe(-750);
   });
 
   it('calculates unclamped deficit for typical weight (80kg)', () => {
-    // 5.5 * 80 = 440, within [250, 750]
     expect(getCalorieAdjustment('lose', 80)).toBe(-440);
   });
 
@@ -2933,28 +2683,19 @@ describe('getCalorieAdjustment', () => {
   });
 
   it('surplus is clamped to minimum 150 for very light person', () => {
-    // 2.75 * 40 = 110 < 150 → clamped to 150
     expect(getCalorieAdjustment('gain', 40)).toBe(150);
   });
 
   it('surplus is clamped to maximum 400 for very heavy person', () => {
-    // 2.75 * 160 = 440 > 400 → clamped to 400
     expect(getCalorieAdjustment('gain', 160)).toBe(400);
   });
 
   it('calculates unclamped surplus for typical weight (80kg)', () => {
-    // 2.75 * 80 = 220, within [150, 400]
     expect(getCalorieAdjustment('gain', 80)).toBe(220);
   });
 });
 
-// ---------------------------------------------------------------------------
-// getExactCalorieAdjustment
-// ---------------------------------------------------------------------------
-
 describe('getExactCalorieAdjustment', () => {
-  // --- Guard cases ---
-
   it('returns 0 when daysToGoal is 0', () => {
     expect(getExactCalorieAdjustment('lose', 80, 74, 0)).toBe(0);
   });
@@ -2973,25 +2714,21 @@ describe('getExactCalorieAdjustment', () => {
     expect(getExactCalorieAdjustment('gain', 80, 78, 84)).toBe(0);
   });
 
-  // --- Loss: direction and formula ---
-
   it('returns a negative value for lose', () => {
     expect(getExactCalorieAdjustment('lose', 80, 74, 84)).toBeLessThan(0);
   });
 
   it('loss without body fat uses 7700 kcal/kg rule', () => {
-    // weeklyLoss = (80-74)/84*7 = 0.5 kg/week; deficit = 0.5*7700/7 = 550
     expect(getExactCalorieAdjustment('lose', 80, 74, 84)).toBe(-550);
   });
 
   it('loss is NOT clamped — can exceed the old 750 kcal ceiling', () => {
-    // weeklyLoss = (80-73)/70*7 = 0.7; deficit = 0.7*7700/7 = 770 > 750
     expect(getExactCalorieAdjustment('lose', 80, 73, 70)).toBe(-770);
   });
 
   it('larger weekly loss target produces a larger deficit', () => {
-    const moderate = getExactCalorieAdjustment('lose', 80, 74, 84); // 0.5 kg/week
-    const aggressive = getExactCalorieAdjustment('lose', 80, 73, 70); // 0.7 kg/week
+    const moderate = getExactCalorieAdjustment('lose', 80, 74, 84);
+    const aggressive = getExactCalorieAdjustment('lose', 80, 73, 70);
     expect(Math.abs(aggressive)).toBeGreaterThan(Math.abs(moderate));
   });
 
@@ -3002,7 +2739,6 @@ describe('getExactCalorieAdjustment', () => {
   });
 
   it('leaner users produce a smaller deficit via Forbes Curve (higher lean-mass fraction)', () => {
-    // Lean individuals lose proportionally more muscle, so effective kcal/kg is lower
     const lean = getExactCalorieAdjustment('lose', 80, 74, 84, 10, 'male');
     const higherFat = getExactCalorieAdjustment('lose', 80, 74, 84, 30, 'male');
     expect(Math.abs(lean)).toBeLessThan(Math.abs(higherFat));
@@ -3014,28 +2750,23 @@ describe('getExactCalorieAdjustment', () => {
     expect(male).not.toBe(female);
   });
 
-  // --- Gain: direction and formula ---
-
   it('returns a positive value for gain', () => {
     expect(getExactCalorieAdjustment('gain', 70, 76, 84)).toBeGreaterThan(0);
   });
 
   it('gain (intermediate) uses 6370 kcal/kg synthesis cost', () => {
-    // weeklyGain = (76-70)/84*7 = 0.5; surplus = 0.5*6370/7 = 455
     expect(
       getExactCalorieAdjustment('gain', 70, 76, 84, undefined, undefined, 'intermediate')
     ).toBe(455);
   });
 
   it('gain (beginner) uses 5876 kcal/kg (more lean gain → cheaper)', () => {
-    // surplus = 0.5*5876/7 ≈ 420
     expect(getExactCalorieAdjustment('gain', 70, 76, 84, undefined, undefined, 'beginner')).toBe(
       420
     );
   });
 
   it('gain (advanced) uses 6864 kcal/kg (more fat gain → more expensive)', () => {
-    // surplus = 0.5*6864/7 ≈ 490
     expect(getExactCalorieAdjustment('gain', 70, 76, 84, undefined, undefined, 'advanced')).toBe(
       490
     );
@@ -3050,7 +2781,6 @@ describe('getExactCalorieAdjustment', () => {
   });
 
   it('gain is NOT clamped — can exceed the old 400 kcal ceiling', () => {
-    // All experience levels at 0.5 kg/week produce > 400 kcal surplus
     expect(
       getExactCalorieAdjustment('gain', 70, 76, 84, undefined, undefined, 'intermediate')
     ).toBeGreaterThan(400);
@@ -3071,10 +2801,6 @@ describe('getExactCalorieAdjustment', () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// computeWeightChangeFromCalorieDelta
-// ---------------------------------------------------------------------------
-
 describe('computeWeightChangeFromCalorieDelta', () => {
   it('returns 0 for zero delta', () => {
     expect(computeWeightChangeFromCalorieDelta(0, 80)).toBe(0);
@@ -3084,12 +2810,10 @@ describe('computeWeightChangeFromCalorieDelta', () => {
     const change = computeWeightChangeFromCalorieDelta(6370, 80, {
       liftingExperience: 'intermediate',
     });
-    // 6370 / 6370 = 1.0 kg
     expect(change).toBeCloseTo(1.0, 5);
   });
 
   it('returns negative kg for a calorie deficit (no body fat)', () => {
-    // -7700 / 7700 = -1.0 kg
     const change = computeWeightChangeFromCalorieDelta(-7700, 80);
     expect(change).toBeCloseTo(-1.0, 5);
   });
@@ -3100,7 +2824,6 @@ describe('computeWeightChangeFromCalorieDelta', () => {
       gender: 'male',
     });
     const withoutBF = computeWeightChangeFromCalorieDelta(-7700, 80);
-    // Forbes gives a different kcal/kg than the default 7700
     expect(withBF).not.toBe(withoutBF);
   });
 
@@ -3111,14 +2834,9 @@ describe('computeWeightChangeFromCalorieDelta', () => {
     const advanced = computeWeightChangeFromCalorieDelta(5876, 80, {
       liftingExperience: 'advanced',
     });
-    // 5876/5876=1 for beginner, 5876/6864<1 for advanced
     expect(beginner).toBeGreaterThan(advanced);
   });
 });
-
-// ---------------------------------------------------------------------------
-// Exported constants
-// ---------------------------------------------------------------------------
 
 describe('exported constants', () => {
   it('ACTIVITY_MULTIPLIERS has entries for levels 1–5', () => {
@@ -3149,10 +2867,6 @@ describe('exported constants', () => {
     expect(BODY_FAT_UNCERTAINTY).toBe(4);
   });
 });
-
-// ---------------------------------------------------------------------------
-// planToInitialGoals
-// ---------------------------------------------------------------------------
 
 describe('planToInitialGoals', () => {
   const loseInput: NutritionCalculatorInput = {
@@ -3222,10 +2936,6 @@ describe('planToInitialGoals', () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// generateWeeklyCheckins
-// ---------------------------------------------------------------------------
-
 describe('generateWeeklyCheckins', () => {
   const baseInput: NutritionCalculatorInput = {
     gender: 'male',
@@ -3238,7 +2948,6 @@ describe('generateWeeklyCheckins', () => {
     liftingExperience: 'intermediate',
   };
 
-  // Use noon UTC timestamps to avoid timezone boundary issues
   const START_MS = new Date('2026-01-15T12:00:00.000Z').getTime();
   const DAY_MS = 86_400_000;
 
@@ -3254,14 +2963,12 @@ describe('generateWeeklyCheckins', () => {
 
   it('returns one checkin for a 14-day period', () => {
     const plan = calculateNutritionPlan(baseInput);
-    // totalCalendarDays=14, totalIntervals=2, loop interval 1 only → 1 checkin
     const checkins = generateWeeklyCheckins(plan, START_MS, START_MS + 14 * DAY_MS, 1.75, null);
     expect(checkins).toHaveLength(1);
   });
 
   it('returns three checkins for a 28-day period (weekly frequency)', () => {
     const plan = calculateNutritionPlan(baseInput);
-    // totalCalendarDays=28, totalIntervals=4, loop interval 1..3 → 3 checkins
     const checkins = generateWeeklyCheckins(plan, START_MS, START_MS + 28 * DAY_MS, 1.75, null);
     expect(checkins).toHaveLength(3);
   });
@@ -3278,11 +2985,9 @@ describe('generateWeeklyCheckins', () => {
   it('target weights move toward projected weight (losing)', () => {
     const plan = calculateNutritionPlan(baseInput);
     const checkins = generateWeeklyCheckins(plan, START_MS, START_MS + 28 * DAY_MS, 1.75, null);
-    // Each checkin should have a lower target weight than the current
     for (const checkin of checkins) {
       expect(checkin.targetWeight).toBeLessThanOrEqual(baseInput.weightKg);
     }
-    // And weights decrease monotonically
     for (let i = 1; i < checkins.length; i++) {
       expect(checkins[i].targetWeight).toBeLessThanOrEqual(checkins[i - 1].targetWeight);
     }
@@ -3331,10 +3036,6 @@ describe('generateWeeklyCheckins', () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// Additional test cases for specific scenario: male, 180cm, 85kg, 39yo
-// ---------------------------------------------------------------------------
-
 describe('calculateTDEE for male 180cm 85kg 39yo', () => {
   const baseParams = {
     gender: 'male' as const,
@@ -3350,10 +3051,8 @@ describe('calculateTDEE for male 180cm 85kg 39yo', () => {
       baseParams.heightCm,
       baseParams.age
     );
-    const tdee = calculateTDEE({ bmr, activityLevel: 2 }); // moderate activity
+    const tdee = calculateTDEE({ bmr, activityLevel: 2 });
 
-    // Expected BMR: 10*85 + 6.25*180 - 5*39 + 5 = 850 + 1125 - 195 + 5 = 1785
-    // Expected TDEE (moderate): 1785 * 1.55 = 2767 (rounded)
     expect(bmr).toBe(1785);
     expect(tdee).toBe(2454);
   });
@@ -3361,13 +3060,9 @@ describe('calculateTDEE for male 180cm 85kg 39yo', () => {
   it('calculates TDEE with Katch-McArdle formula when body fat is provided', () => {
     const bmrKatchMcArdle = calculateBMRKatchMcArdle(baseParams.weightKg, 22);
 
-    // Katch-McArdle: 370 + 21.6 * LBM
-    // LBM = 85 * (1 - 0.22) = 85 * 0.78 = 66.3
-    // BMR = 370 + 21.6 * 66.3 = 370 + 1432.08 = 1802.08 -> 1802
     expect(bmrKatchMcArdle).toBe(1802);
 
     const tdeeKatchMcArdle = calculateTDEE({ bmr: bmrKatchMcArdle, activityLevel: 2 });
-    // Expected TDEE (moderate): 1802 * 1.55 = 2793.1 -> 2793
     expect(tdeeKatchMcArdle).toBe(2478);
   });
 });
@@ -3387,7 +3082,6 @@ describe('protein without body fat is anchored on bodyweight, not on calories', 
     const maintenance = calculateMacros(2500, 'general', { weightKg: 79, heightCm: 180 });
     const cut = calculateMacros(1500, 'general', { weightKg: 79, heightCm: 180 });
     expect(cut.protein).toBe(maintenance.protein);
-    // 1.6 g/kg × 79 kg. The old percentage split gave 25% of 1500 kcal = 94 g.
     expect(cut.protein).toBe(126);
   });
 
@@ -3407,24 +3101,19 @@ describe('protein without body fat is anchored on bodyweight, not on calories', 
   });
 
   it('caps a heavy user at a BMI-30 reference weight for their height', () => {
-    // 30 × 1.80² = 97.2 kg, so 140 kg asks for 194 g rather than 280 g.
     expect(proteinReferenceWeightKg(140, { heightCm: 180 })).toBeCloseTo(97.2, 5);
     expect(calculateMacros(2600, 'weight_loss', { weightKg: 140, heightCm: 180 }).protein).toBe(
       194
     );
-    // A user below the reference keeps their own weight.
     expect(proteinReferenceWeightKg(60, { heightCm: 180 })).toBe(60);
   });
 
   it('does not cut a muscular lifter down to a BMI-25 weight', () => {
-    // 100 kg at 180 cm is BMI 30.9 but not overweight in any useful sense; capping at BMI 25 (81 kg)
-    // would have asked for 146 g instead of the 1.8 g/kg × 97 kg = 175 g the guidance implies.
     expect(proteinReferenceWeightKg(95, { heightCm: 180 })).toBe(95);
     expect(calculateMacros(3000, 'hypertrophy', { weightKg: 95, heightCm: 180 }).protein).toBe(171);
   });
 
   it('never returns macros that add up to more than the calorie target', () => {
-    // 200 kg × 2.0 g/kg = 400 g = 1600 kcal against a 1500 kcal target.
     const split = calculateMacros(1500, 'weight_loss', { weightKg: 200, goalWeightKg: 200 });
 
     expect(split.proteinLimited).toBe(true);
@@ -3435,8 +3124,6 @@ describe('protein without body fat is anchored on bodyweight, not on calories', 
   });
 
   it('reserves a fat floor when protein takes most of a small budget', () => {
-    // 140 kg aiming for 135 kg at 1500 kcal: protein alone is ~72% of calories, which used to
-    // leave 20 g of fat (12%).
     const split = calculateMacros(1500, 'weight_loss', {
       weightKg: 140,
       goalWeightKg: 135,
@@ -3448,7 +3135,6 @@ describe('protein without body fat is anchored on bodyweight, not on calories', 
   });
 
   it('leaves an ordinary target untouched and unflagged', () => {
-    // 53% of calories as protein is high but feasible, and is exactly what a small deficit needs.
     const split = calculateMacros(1200, 'weight_loss', { weightKg: 80, weightGoal: 'lose' });
 
     expect(split.protein).toBe(160);

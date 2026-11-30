@@ -15,37 +15,11 @@ import { buildDailyStatCells, type StatTone } from './dailyHomeStats';
 
 type DailyHomeFooterProps = {
   date: Date;
-  /** The user's whole-day expenditure. Split across the day here — see `useCircadianBurn`. */
   tdee: number;
-  /**
-   * Energy eaten today, or `null` when the user tracks no calorie goal (intuitive-eating
-   * mode, or no goal set), in which case the energy half of the strip is not shown.
-   *
-   * Passed in rather than read here: the home screen already subscribes to today's
-   * nutrition for the summary card, and a second `useDailyNutritionSummary` would run the
-   * day's log query and its per-log decryption twice for one integer.
-   */
   consumedKcal: null | number;
-  /**
-   * True when the summary card above already prints today's calories, so the strip does not
-   * repeat them as an "Eaten" cell.
-   */
   cardShowsEaten: boolean;
 };
 
-/**
- * The compact stat strip under the daily summary card: today's step count and, when the
- * user tracks calories, how the day's energy is balancing out.
- *
- * It renders as discrete labelled cells rather than a sentence ("Burned 2781 · Eaten 0
- * · 2781 kcal under") so the numbers line up in a scannable row and the day's verdict
- * can carry its meaning in color. `buildDailyStatCells` owns which cells appear and
- * which one is tinted; `StatStrip` draws them.
- *
- * Everything the strip shows is derived here rather than on the home screen, including
- * the metric history the step count opens — the screen supplies only the two facts it
- * already holds (the day and the user's TDEE) plus the calories it already subscribes to.
- */
 export function DailyHomeFooter({
   cardShowsEaten,
   consumedKcal,
@@ -60,8 +34,6 @@ export function DailyHomeFooter({
   const [isMetricHistoryVisible, setIsMetricHistoryVisible] = useState(false);
 
   const steps = useDailySteps(date);
-  // Burned so far today, not the whole day's TDEE: under a "Burned" label the full-day
-  // figure reads as energy already spent, which at 8am it is not.
   const { burned: burnedSoFar } = useCircadianBurn(tdee);
 
   const energyBalance =
@@ -82,13 +54,8 @@ export function DailyHomeFooter({
 
   const items: StatStripItem[] = cells.map((cell) => {
     const label = t(cell.labelKey);
-    // Energy cells are kilocalories in the data; only the step count is a plain integer.
     const value = cell.showsUnit ? formatEnergy(cell.value) : formatInteger(cell.value);
 
-    // Steps is the one cell that goes anywhere, and this component already knows that —
-    // it draws the walking icon on the same line. A generic `interactive` flag on the
-    // cell said "some cell might be tappable" while the handler here was still hardcoded
-    // to steps, so it carried none of the information it looked like it carried.
     const isSteps = cell.key === 'steps';
 
     return {
@@ -123,7 +90,6 @@ export function DailyHomeFooter({
         }}
       />
 
-      {/* Metric history, opened from the steps stat. */}
       <UserMetricDataModal
         visible={isMetricHistoryVisible}
         onClose={() => setIsMetricHistoryVisible(false)}

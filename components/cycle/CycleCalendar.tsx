@@ -19,7 +19,6 @@ type CycleCalendarProps = {
   periods: CyclePeriodInput[];
   dayLogs: CycleDayLogDto[];
   timeline: CycleTimeline | null;
-  /** Local midnight ms of today. */
   today: number;
   selectedDay: number;
   onSelectDay: (day: number) => void;
@@ -29,11 +28,6 @@ type CycleCalendarProps = {
 const CELL = 36;
 const MAX_MONTHS_AHEAD = 3;
 
-/**
- * Month calendar of what was LOGGED (filled and outlined marks) and what is ESTIMATED (dashed
- * outline, underline bar). Every mark has a different shape and a word in the legend, and every
- * day has a spoken description, so nothing depends on telling pink from green.
- */
 export function CycleCalendar({
   periods,
   dayLogs,

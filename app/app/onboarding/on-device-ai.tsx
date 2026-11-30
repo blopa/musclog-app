@@ -16,11 +16,6 @@ import { hasLocalAiOption } from '@/utils/onDeviceStatus';
 
 type Answer = 'yes' | 'no';
 
-/**
- * The first AI question: should the coach run on this phone? Asked only when this phone can run
- * AI locally (Apple Intelligence, or enough room for the downloadable model); otherwise it hands
- * straight on to the Musclog AI step.
- */
 export default function OnDeviceAiScreen() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -41,12 +36,10 @@ export default function OnDeviceAiScreen() {
   const quickTotalNum = params.quickTotal ?? 6;
   const hasOption = hasLocalAiOption(status);
 
-  // Nothing local to offer on this phone: skip the question once the probe finishes.
   useEffect(() => {
     if (status.initialized && !hasOption) {
       router.replace(aiStepRoute(MUSCLOG_API_ROUTE, params) as never);
     }
-    // `params` is rebuilt every render from the same route params.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status.initialized, hasOption, router, nextRoute, quickStep, quickTotal]);
 

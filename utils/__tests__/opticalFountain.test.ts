@@ -29,7 +29,6 @@ import { fnv1a, splitmix32 } from '@/utils/optical/frameProtocol';
 
 const hex32 = (n: number) => `0x${n.toString(16).padStart(8, '0')}`;
 
-/** Deterministic filler — the stream fingerprints below are recorded against exactly this. */
 function testPayload(byteLength: number): Uint8Array {
   const payload = new Uint8Array(byteLength);
   for (let i = 0; i < byteLength; i++) {
@@ -58,10 +57,6 @@ describe('dlog', () => {
   });
 
   it('is bit-exact across every input the degree distribution can reach', () => {
-    // The eleven spot values above are readable but sparse: shortening dlog's series from 21
-    // terms to 19 changes only 0.2% of its outputs, which a handful of samples will miss.
-    // solitonCdf() only ever calls dlog(k/DELTA) and dlog(R/DELTA), so sweep both domains
-    // exhaustively — k is a u16 on the wire, and R stays under a few dozen.
     const values = new Float64Array(65535 + 64 * 4096);
     let n = 0;
     for (let k = 1; k <= 65535; k++) {
@@ -103,9 +98,7 @@ describe('soliton degree distribution', () => {
     for (const k of [1, 2, 17, 179, 716, 22000]) {
       const cdf = solitonCdf(k);
       expect(cdf.length).toBe(k);
-      // Must terminate at exactly 1, or inverse-CDF sampling can fall off the end.
       expect(cdf[k - 1]).toBe(1);
-      // Degree 1 must carry non-zero mass or the peeling cascade never starts.
       expect(cdf[0]).toBeGreaterThan(0);
 
       let monotonic = true;
@@ -149,8 +142,6 @@ describe('soliton degree distribution', () => {
 
 describe('frameIndices', () => {
   it('matches its recorded subsets', () => {
-    // Pins frameSeed + splitmix32 + the inverse-CDF binary search + BOTH index-selection
-    // branches (the Set loop for small degrees, partial Fisher–Yates for d > k >> 3).
     const golden: Record<number, number[][]> = {
       1: [[0], [0], [0], [0], [0]],
       2: [[1], [1], [1], [0], [1]],
@@ -203,14 +194,11 @@ describe('frameIndices', () => {
   });
 
   it('picks a different subset for the same seq on a different session', () => {
-    // frameSeed() mixes both, so restarting the sender genuinely reshuffles the stream rather
-    // than replaying the previous session's frames.
     const cdf = solitonCdf(179);
     expect(frameIndices(179, cdf, 1, 0)).not.toEqual(frameIndices(179, cdf, 2, 0));
   });
 
   it('derives frameSeed from its recorded values', () => {
-    // Exported so it can be pinned directly rather than only through frameIndices().
     const golden: Record<string, number> = {
       '0:0': frameSeed(0, 0),
       '4242:0': frameSeed(4242, 0),
@@ -224,8 +212,6 @@ describe('frameIndices', () => {
 
 describe('encoder stream', () => {
   it('is byte-identical to its recorded fingerprint', () => {
-    // The end-to-end pin: covers dlog, solitonCdf, frameSeed, splitmix32, frameIndices, the
-    // block padding and the XOR order in one hash.
     const golden = [
       'k=1 fnv=0xf6a115c5',
       'k=23 fnv=0x2aafe48d',
@@ -252,8 +238,6 @@ describe('encoder stream', () => {
   });
 
   it('emits exactly blockLen bytes for every frame', () => {
-    // The sender pins the QR version off the first frame, so a short tail frame would silently
-    // produce an undecodable code for the rest of the transfer.
     const blockLen = 1445;
     const encoder = new LTEncoder(testPayload(blockLen * 5 + 1), blockLen, 3);
     expect(encoder.k).toBe(6);
@@ -267,7 +251,6 @@ describe('encoder stream', () => {
 });
 
 describe('round trip', () => {
-  /** Feed frames until the decoder completes, dropping `dropRate` of them. */
   function roundTrip(byteLength: number, blockLen: number, sessionId: number, dropRate = 0) {
     const payload = testPayload(byteLength);
     const encoder = new LTEncoder(payload, blockLen, sessionId);
@@ -305,8 +288,6 @@ describe('round trip', () => {
   it('treats 30% frame loss as a time cost, never a correctness one', () => {
     const { recovered, overhead } = roundTrip(512 * 1024, 2933, 23, 0.3);
     expect(recovered).toEqual(testPayload(512 * 1024));
-    // The receiver only ever sees distinct frames, so loss must not inflate the count it needs —
-    // it only slows their arrival.
     expect(overhead).toBeLessThan(1.6);
   });
 
@@ -316,7 +297,6 @@ describe('round trip', () => {
     const payload = testPayload(byteLength);
     const encoder = new LTEncoder(payload, blockLen, 77);
 
-    // Collect a comfortably sufficient batch, then feed it back shuffled.
     const captured: [number, Uint8Array][] = [];
     for (let seq = 0; seq < Math.ceil(encoder.k * 2.5); seq++) {
       captured.push([seq, encoder.encode(seq)]);
@@ -351,7 +331,7 @@ describe('round trip', () => {
     while (!decoder.isComplete) {
       const block = encoder.encode(seq);
       decoder.addFrame(seq, block);
-      decoder.addFrame(seq, block); // the camera re-reads the same on-screen frame
+      decoder.addFrame(seq, block);
       seq++;
     }
 

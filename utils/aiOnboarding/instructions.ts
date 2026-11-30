@@ -12,7 +12,6 @@ import {
 import { buildContractJsonSchema } from '@/utils/aiOnboarding/jsonSchema';
 import { TRAINING_DAYS_OPTIONS } from '@/utils/onboardingTraining';
 
-/** Bump when the wording of the rules changes in a way an assistant could behave differently on. */
 export const INSTRUCTIONS_REVISION = 1;
 
 /**
@@ -39,11 +38,6 @@ export function buildExternalChatUrl(
     : { url: base, prefilled: false };
 }
 
-/**
- * The instructions an external assistant follows to interview the person and write their setup
- * file. They contain the rules and the schema only: never a key, never anything already stored
- * in the app. Treated as best effort, because the assistant on the other side may lack tools.
- */
 export function buildExternalInstructions({ language }: { language: string }): string {
   const schema = JSON.stringify(buildContractJsonSchema());
 

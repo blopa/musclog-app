@@ -84,7 +84,6 @@ describe('detectLapse', () => {
   });
 
   it('counts calendar days, not 24-hour blocks, across a clock change', () => {
-    // 2026-10-25 is the end of daylight saving time in much of Europe; the answer must stay whole days.
     const lapse = detectLapse(
       input({
         now: new Date(2026, 10, 8, 0, 30).getTime(),

@@ -1,31 +1,9 @@
 import { schema } from '@/database/schema';
 import { SHARE_KINDS } from '@/utils/share/shareKinds';
 
-/**
- * `ShareKindSpec.columns` is the allowlist that keeps an untrusted, camera-delivered row from
- * assigning arbitrary properties onto a WatermelonDB model. Written out by hand in the spec so it
- * is readable next to the rest of the share contract — and pinned here so it cannot drift from the
- * schema in either direction:
- *
- *  - a column listed in the spec but absent from the table would let a payload through that the
- *    model has no setter for;
- *  - a column added to the table but not to the spec is silently unshareable, which shows up as a
- *    field that quietly resets on the receiving phone.
- *
- * `deleted_at` is excluded deliberately: an imported row is always live, and `planShareImport`
- * drops rows that carry it. `id` is handled separately — the plan remaps it.
- */
 const NEVER_SHARED = new Set(['deleted_at']);
 
-/**
- * Columns a kind deliberately refuses to carry, and why. Listed here rather than simply left out of
- * the spec so the omission is a decision on the record: the parity check above is what makes a
- * NEW schema column fail the build until someone chooses, and an unexplained gap would quietly
- * turn that guarantee off for the whole table.
- */
 const DELIBERATELY_UNSHARED: Record<string, Record<string, string[]>> = {
-  // `external_id` is the Health Connect / integration sync key. Importing another device's would
-  // make this phone's next sync mistake a received log for a record it had already synced.
   nutritionDay: { nutrition_logs: ['external_id'] },
 };
 

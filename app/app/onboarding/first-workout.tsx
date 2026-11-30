@@ -56,18 +56,12 @@ const FIRST_WORKOUT_POSE_HEIGHT = 104;
 const isExperience = (value: unknown): value is LiftingExperience =>
   value === 'beginner' || value === 'intermediate' || value === 'advanced';
 
-/**
- * Where onboarding ends for anyone who answered the training questions: a concrete first workout
- * rather than an empty Home. The long catalogue plans are gym-only, so home/minimal trainers are
- * offered the short full-body plan for their equipment instead of a plan they could not do.
- */
 export default function FirstWorkoutScreen() {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
   const router = useRouter();
   const { mode } = useLocalSearchParams<{ mode?: string }>();
-  // The last step of the quick (7) or personalized (11) setup; absent when opened directly.
   const totalSteps =
     mode === 'personalized' ? PERSONALIZED_SETUP_STEPS : mode === 'quick' ? 7 : null;
 
@@ -130,7 +124,6 @@ export default function FirstWorkoutScreen() {
       return null;
     }
 
-    // Someone coming back starts on the short plan for their equipment, gym included.
     const index = setup.comingBack
       ? shortPlanTemplateIndex(setup.location)
       : pickStarterTemplateIndex(setup.location, experience, setup.daysPerWeek);
@@ -153,7 +146,6 @@ export default function FirstWorkoutScreen() {
     };
   }, [template]);
 
-  // The prompt for health data waits for this moment: a finished first workout gives it a reason.
   const finish = async (destination: string, afterFirstWorkout: boolean) => {
     try {
       await AsyncStorage.removeItem(TRAINING_SETUP_DATA);
@@ -175,8 +167,6 @@ export default function FirstWorkoutScreen() {
     setIsBusy(true);
     try {
       await WorkoutTemplateService.createWorkoutsFromJsonTemplate(template);
-      // The Workouts screen's Today card offers the plan's first workout with one "Start" tap, so
-      // the new plan leads somewhere instead of leaving the person on Home to look for it.
       await finish('/app/workout/workouts', true);
     } catch (error) {
       handleError(error, 'firstWorkout.addPlan', {
@@ -235,7 +225,6 @@ export default function FirstWorkoutScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View className="px-6 pt-10">
-            {/* The last step of setup: Loggy is ready to train, so the title does not stand alone. */}
             <View className="mb-8 flex-row items-center gap-3">
               <View className="min-w-0 flex-1">
                 <Text

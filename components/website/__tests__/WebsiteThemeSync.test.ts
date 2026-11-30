@@ -28,7 +28,6 @@ describe('WebsiteThemeSync', () => {
   });
 
   it('writes the website choice back when the readable row still holds an older theme', () => {
-    // The picker's own write was lost: the page was left before the database opened.
     mockUseSettings.mockReturnValue({ isLoading: false, theme: 'kinetic-blush' });
 
     render(createElement(WebsiteThemeSync));

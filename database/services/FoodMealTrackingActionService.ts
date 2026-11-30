@@ -31,7 +31,6 @@ export type FoodMealTrackingNutritionData = {
   sodium: number;
 };
 
-/** External-catalog product context, shared by the `externalProduct` target and the public creator. */
 type ExternalProductContext = {
   productDetails: ProductDetailsQueryData | null | undefined;
   refetchedProductDetails: ProductDetailsQueryData | null;
@@ -40,11 +39,6 @@ type ExternalProductContext = {
   matchedPortion: FoodPortion | null;
 };
 
-/**
- * Tagged union of the four ways the food-details modal can resolve an "add" action. The caller
- * (which already knows the mode) builds exactly one variant, so dispatch in {@link
- * FoodMealTrackingActionService.trackFoodOrMeal} is total instead of probing a bag of optionals.
- */
 export type FoodMealTrackingActionTarget =
   | { kind: 'meal'; meal: Meal }
   | { kind: 'foodLog'; foodLog: NutritionLog }
@@ -81,7 +75,6 @@ export type FoodMealTrackingActionInput = {
   nutrition: FoodMealTrackingActionNutrition;
 };
 
-/** Input for {@link FoodMealTrackingActionService.createFoodFromExternalProduct}. */
 export type CreateFoodFromExternalProductInput = ExternalProductContext & {
   nutrition: FoodMealTrackingActionNutrition;
   isFavorite: boolean;
@@ -106,9 +99,6 @@ type FoodUpdatePatch = Partial<
   >
 >;
 
-// External catalog products are heterogeneous across providers (OFF / USDA / musclog) and flow
-// through to FoodService's loosely-typed create methods, so the product itself stays `any`. The
-// shapes below name only the fields this service reads or rewrites, so those assumptions stay visible.
 type ExternalProductForSave = {
   source: ExternalFoodProductSource;
   product: any;
@@ -142,7 +132,6 @@ type USDANutrient = {
   amount?: unknown;
 };
 
-/** Direct (non-micros) food fields a user edit can override on an existing record. */
 const DIRECT_FOOD_OVERRIDE_KEYS = [
   'name',
   'barcode',
@@ -154,7 +143,6 @@ const DIRECT_FOOD_OVERRIDE_KEYS = [
   'fiber',
 ] as const satisfies readonly (keyof EditedFoodOverrides)[];
 
-/** Copies the listed keys whose values are non-null/undefined into a new object. */
 function pickDefined<T extends object, K extends keyof T>(
   source: T,
   keys: readonly K[]
@@ -170,15 +158,6 @@ function pickDefined<T extends object, K extends keyof T>(
 }
 
 export class FoodMealTrackingActionService {
-  /**
-   * Single entry point for "add food / log meal" from the food-details modal. The returned
-   * `kind` drives the host callbacks:
-   * - `mealLogged` / `foodLogged` are treated as first-time logs (the caller fires
-   *   `onNutritionLogTracked`, e.g. for the confetti). **Every** external-source creation
-   *   (OFF / USDA / musclog) and existing-food log returns `foodLogged` — this is intentional and
-   *   uniform; earlier per-source branches fired the callback inconsistently.
-   * - `foodLogUpdated` (editing an existing log) is not a first-time log and skips that callback.
-   */
   static async trackFoodOrMeal({
     target,
     selection,
@@ -322,16 +301,6 @@ export class FoodMealTrackingActionService {
     return patch;
   }
 
-  /**
-   * Canonical "create a `Food` from an external catalog product" path. Used both by the
-   * `externalProduct` track action and directly by the barcode-scanner modal, so the per-source
-   * override application, nutrition payload, and `FoodService.createFrom*` dispatch live in exactly
-   * one place. Does **not** log — the caller decides whether to log the created food.
-   *
-   * Behavior note: the saved product follows the **refetched** source when "try another source" has
-   * run (`refetchedProductDetails ?? productDetails`), so a product refetched from a different
-   * provider is persisted under that provider rather than the original (zero-macro) shell.
-   */
   static async createFoodFromExternalProduct(
     input: CreateFoodFromExternalProductInput
   ): Promise<Food> {
@@ -416,9 +385,6 @@ export class FoodMealTrackingActionService {
     return null;
   }
 
-  // Applies the user's name/barcode/description edits onto the raw external product before saving.
-  // All three sources are handled uniformly here, including musclog — earlier code skipped musclog
-  // edits, so editing a musclog product's name/description now persists (intentional).
   private static applyEditedOverridesToExternalProduct(
     source: ExternalFoodProductSource,
     product: any,
@@ -508,11 +474,6 @@ export class FoodMealTrackingActionService {
     return typeof value === 'string' && value ? value.toLowerCase() : undefined;
   }
 
-  /**
-   * Logs the food and floors the action to ~100ms. The delay keeps the modal's loading state from
-   * flashing on a fast write, and gives WatermelonDB's log observers a tick to propagate the new
-   * entry before the host modal closes and the parent screen re-queries.
-   */
   private static async logFoodAndSettle(
     foodId: string,
     selection: FoodMealTrackingActionSelection,

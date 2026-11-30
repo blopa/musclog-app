@@ -13,7 +13,6 @@ type SchemaColumn = { name: string; type: string; isOptional?: boolean };
 const columnsOf = (tableName: string): SchemaColumn[] =>
   (watermelonSchema.tables[tableName]?.columnArray ?? []) as SchemaColumn[];
 
-/** A row carrying a valid value for every required column, so a test can vary one field. */
 const makeRow = (tableName: string, overrides: Record<string, unknown> = {}) => {
   const row: Record<string, unknown> = { id: `${tableName}-row` };
 
@@ -28,7 +27,6 @@ const makeRow = (tableName: string, overrides: Record<string, unknown> = {}) => 
   return { ...row, ...overrides };
 };
 
-/** First required boolean column in the schema — used to pin the SQLite 0/1 coercion. */
 const requiredBooleanColumn = Object.keys(watermelonSchema.tables)
   .flatMap((tableName) =>
     columnsOf(tableName)
@@ -39,8 +37,6 @@ const requiredBooleanColumn = Object.keys(watermelonSchema.tables)
 
 describe('generateExportValidationSchema', () => {
   it('derives a table entry for every table in the WatermelonDB schema', () => {
-    // The whole point of generating this is that adding a table to `schema.ts` cannot
-    // leave the export validator behind.
     const shape = generateExportValidationSchema().shape;
 
     for (const tableName of Object.keys(watermelonSchema.tables)) {
@@ -127,8 +123,6 @@ describe('validateExportDump — rows', () => {
   });
 
   it('passes unknown columns through instead of dropping them', () => {
-    // `.passthrough()` matters: a dump written by a newer app version must not silently
-    // lose columns this build has not heard of.
     const result = validateExportDump({
       ...minimalDump(),
       notes: [makeRow('notes', { a_future_column: 'keep me' })],
@@ -189,8 +183,6 @@ describe('validateExportDump — SQLite booleans', () => {
 });
 
 describe('validateExportDump — encrypted numeric columns', () => {
-  // These are stored encrypted (as strings) but may be exported as raw numbers,
-  // so both shapes have to validate or a legitimate backup fails to import.
   it.each([
     ['user_metrics', 'value'],
     ['nutrition_logs', 'logged_calories'],

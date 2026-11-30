@@ -5,16 +5,11 @@ import { useTheme } from '@/hooks/useTheme';
 
 type SectionLabelProps = {
   children: string;
-  /** `accent` is for the one live-state label on a screen ("Workout in progress", "Today"). */
   tone?: 'default' | 'accent';
   icon?: LucideIcon;
   className?: string;
 };
 
-/**
- * The one small label above a group of content. Sentence case, no letter-spacing: tracked
- * all-caps is reserved for unit and weekday abbreviations (see docs/DESIGN.md, Typography).
- */
 export function SectionLabel({
   children,
   tone = 'default',

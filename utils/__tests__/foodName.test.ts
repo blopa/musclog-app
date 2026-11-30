@@ -21,7 +21,6 @@ describe('alignEstimates', () => {
   });
 
   it('never gives one estimate to two targets (the late, misspelled one pairs with what is left)', () => {
-    // "A" has no estimate under its own name; "B" has. Positional pairing must not hand B's to A.
     const answers = alignEstimates(
       [{ name: 'A' }, { name: 'B' }],
       [est('B', 2), est('A prime', 1)]

@@ -13,14 +13,12 @@ import type { ImportWeightUnit } from '@/utils/workoutImport/types';
 type ImportUnitStepProps = {
   unit: ImportWeightUnit;
   onUnitChange: (unit: ImportWeightUnit) => void;
-  /** The first weighted set, in kg as it would be stored under the chosen unit. */
   firstSet: FirstWeightedSet | null;
   units: Units;
 };
 
 const POSE_HEIGHT = 168;
 
-/** One question, answered against a real number from the file so a wrong unit looks wrong. */
 export function ImportUnitStep({ unit, onUnitChange, firstSet, units }: ImportUnitStepProps) {
   const { t } = useTranslation();
   const { formatDecimal, formatInteger } = useFormatAppNumber();

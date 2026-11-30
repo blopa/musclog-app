@@ -225,8 +225,6 @@ describe('sendStructuredChatTurn: errors', () => {
     ).APIConnectionError('offline');
     mockCreate.mockRejectedValue(dropped);
 
-    // A dropped connection is retried by withLlmRetry (the SDK's own retries are off) before it is
-    // let through, so the backoff runs on fake time.
     jest.useFakeTimers();
     try {
       const settled = sendStructuredChatTurn(openai, request()).catch((e) => e);

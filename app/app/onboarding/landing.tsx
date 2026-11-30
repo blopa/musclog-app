@@ -42,28 +42,19 @@ import { aiSetupRoute } from '@/utils/onboardingRoutes';
 import { setOnboardingCompleted } from '@/utils/onboardingService';
 import { websitePageUrl } from '@/utils/websiteUrl';
 
-/** The most Loggy takes, on a tall phone. */
 const LANDING_POSE_MAX_HEIGHT = 152;
-/** Below this he reads as a smudge, so a short phone gets no Loggy rather than a tiny one. */
 const LANDING_POSE_MIN_HEIGHT = 88;
-/**
- * What the rest of the screen needs at default text size: the three setup buttons and their notes,
- * the title block and its padding. The hero is a flex child with no scroll, so a pose taller than what is left pushes
- * the description under the buttons (it did on a 640pt phone, with the old 96pt logo too).
- */
 const LANDING_RESERVED_HEIGHT = 640;
 
 type SetupOptionProps = {
   label: string;
   labelAccessory?: string;
-  /** The line under the button that says what the setup is. */
   note: string;
   icon: LucideIcon;
   variant: 'gradientCta' | 'outline';
   onPress: () => void;
 };
 
-/** One way to start: the button, and under it one line saying what it is. */
 function SetupOption({ label, labelAccessory, note, icon, variant, onPress }: SetupOptionProps) {
   const theme = useTheme();
 
@@ -95,7 +86,6 @@ export default function LandingScreen() {
   const { formatInteger } = useFormatAppNumber();
   const router = useRouter();
   const { height: windowHeight, fontScale } = useWindowDimensions();
-  // The text and buttons grow with the OS text scale, so the room they take does too.
   const poseHeight = Math.min(
     LANDING_POSE_MAX_HEIGHT,
     windowHeight - LANDING_RESERVED_HEIGHT * Math.max(1, fontScale)
@@ -120,7 +110,6 @@ export default function LandingScreen() {
   const [initProgressCurrent, setInitProgressCurrent] = useState<number | null>(null);
   const [initProgressTotal, setInitProgressTotal] = useState<number | null>(null);
 
-  // Import functionality state
   const [importModalVisible, setImportModalVisible] = useState(false);
   const [opticalImportVisible, setOpticalImportVisible] = useState(false);
   const hasCamera = useHasCamera();
@@ -150,7 +139,6 @@ export default function LandingScreen() {
           },
         });
 
-        // access via http://localhost:8081/onboarding/landing?demoModeEnabled=true
         if (shouldSeedDevData()) {
           await seedDevData({ layoutAuditData: shouldSeedLayoutAuditData() });
 
@@ -166,9 +154,6 @@ export default function LandingScreen() {
     };
 
     initializeApp();
-    // Run exactly once on mount. Seeding writes the device language, which flips i18n.language
-    // and changes the identity of `t`; including `t` (or other unstable values) here would
-    // restart seeding mid-flight and reset the database concurrently. See seedProductionData().
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -177,7 +162,6 @@ export default function LandingScreen() {
     try {
       const imported = await importDatabase(decryptionPhrase || undefined);
       if (!imported) {
-        // The picker was dismissed: stay on the landing screen with the confirmation modal open.
         return;
       }
 
@@ -196,7 +180,6 @@ export default function LandingScreen() {
 
   return (
     <MasterLayout showNavigationMenu={false}>
-      {/* A flat surface: the landing used to float an indigo and a green blob behind the content. */}
       <View
         style={{
           position: 'absolute',
@@ -208,18 +191,13 @@ export default function LandingScreen() {
         }}
       />
 
-      {/* Main Content */}
       <SafeAreaView className="flex-1" edges={['top', 'bottom']}>
-        {/* Scrolls, so that at large text or on a short phone the hero and the buttons stack
-            instead of drawing over each other. */}
         <ScrollView
           className="flex-1"
           contentContainerStyle={{ flexGrow: 1 }}
           showsVerticalScrollIndicator={false}
         >
           <View className="w-full max-w-md grow justify-between self-center px-6">
-            {/* Import actions, top right. In the scrolling content rather than laid over it, so
-                they never sit on top of the title once the page is scrolled. */}
             <View
               className="flex-row items-center justify-end gap-2"
               style={{ height: theme.size['12'] }}
@@ -256,17 +234,12 @@ export default function LandingScreen() {
               ) : null}
             </View>
 
-            {/* Hero Section */}
             <View className="grow items-center justify-center gap-8 py-6">
-              {/* The splash screen already showed the app's mark; this is where Loggy shows up, in
-                his default pose (pencil and clipboard: he is here to keep your log). */}
               {poseHeight >= LANDING_POSE_MIN_HEIGHT ? (
                 <LoggyPose pose="default" height={poseHeight} />
               ) : null}
 
-              {/* Typography Section */}
               <View className="mt-4 items-center gap-2">
-                {/* App Name */}
                 <Text
                   className="font-bold leading-none"
                   style={{
@@ -278,7 +251,6 @@ export default function LandingScreen() {
                   {t('onboarding.landing.appName')}
                 </Text>
 
-                {/* Tagline */}
                 <Text
                   className="font-bold"
                   style={{
@@ -289,7 +261,6 @@ export default function LandingScreen() {
                   {t('onboarding.landing.tagline')}
                 </Text>
 
-                {/* Description */}
                 <Text
                   className="mt-2 text-center"
                   style={{
@@ -302,7 +273,6 @@ export default function LandingScreen() {
                   {t('onboarding.landing.description')}
                 </Text>
 
-                {/* Privacy note */}
                 <View className="mt-3 flex-row items-center gap-2">
                   <Lock size={14} color={theme.colors.text.secondary} />
                   <Text
@@ -317,7 +287,6 @@ export default function LandingScreen() {
               </View>
             </View>
 
-            {/* Loading state or button block */}
             <View className="gap-3 pb-8 pt-4">
               {isInitializing ? (
                 <View className="items-center gap-4">
@@ -365,8 +334,6 @@ export default function LandingScreen() {
                 </View>
               ) : (
                 <>
-                  {/* Personalized Setup — the gradientCta variant already reads as the
-                    recommended choice against Quick Setup's outline button below. */}
                   <SetupOption
                     label={t('onboarding.landing.personalizedSetup')}
                     labelAccessory={t('onboarding.landing.personalizedSetupSteps')}
@@ -383,8 +350,6 @@ export default function LandingScreen() {
                     variant="outline"
                     onPress={() => router.navigate('/app/onboarding/quick-preferences')}
                   />
-                  {/* Set up with AI — shown whether or not an AI is configured: the ChatGPT/Claude
-                    hand-off and the file import need none, and the screen offers free AI. */}
                   <SetupOption
                     label={t('onboarding.landing.aiSetup')}
                     note={t('onboarding.landing.aiSetupSubtitle')}
@@ -393,7 +358,6 @@ export default function LandingScreen() {
                     onPress={() => router.navigate(aiSetupRoute('setup', 'onboarding') as never)}
                   />
 
-                  {/* Terms / Footer Text */}
                   <View className="mt-2">
                     <Text
                       className="text-center"
@@ -452,7 +416,6 @@ export default function LandingScreen() {
         </ScrollView>
       </SafeAreaView>
 
-      {/* Import confirmation modal */}
       <CenteredModal
         visible={importModalVisible}
         onClose={() => {
@@ -505,8 +468,6 @@ export default function LandingScreen() {
         </View>
       </CenteredModal>
 
-      {/* Both imports are independent screen actions and can never be visible together. Nesting
-          this under the file-import modal would unmount it when that modal is closed. */}
       {/* eslint-disable-next-line local/no-sibling-modals */}
       <OpticalReceiveModal
         accept="database"

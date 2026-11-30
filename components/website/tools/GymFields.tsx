@@ -7,10 +7,6 @@ import { PLATE_DENOMINATIONS, plateKey } from './gymForm';
 import { NumberField, ToolNotice } from './ToolFields';
 import type { useToolGym } from './useToolState';
 
-/**
- * The shared "your gym" form: the bar and how many pairs of each plate the gym has. Collapsed by
- * default (a standard gym is what most visitors have) and remembered in this browser.
- */
 export function GymFields({
   units,
   gymState,

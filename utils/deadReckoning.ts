@@ -27,33 +27,23 @@
 
 import AHRS from 'ahrs';
 
-const G_MS2 = 9.80665; // m/s² per 1 g
+const G_MS2 = 9.80665;
 const DEG2RAD = Math.PI / 180;
-const MADGWICK_GAIN = 0.033; // ahrs.filters.Madgwick IMU default
+const MADGWICK_GAIN = 0.033;
 
 export interface DeadReckoningSample {
   timestamp: number;
   accel: { x: number; y: number; z: number };
   gyro: { x: number; y: number; z: number };
-  /**
-   * Device-fused Euler orientation (degrees), as emitted by the WT901. Ignored by
-   * the dead-reckoning math here, but carried through so callers can chart it: it
-   * is drift-corrected on-device and shows reps far more clearly than the
-   * doubly-integrated position for rotational movements.
-   */
   angle?: { x: number; y: number; z: number };
 }
 
 export interface DeadReckoningResult {
-  /** Sorted sample timestamps (ms). */
   timestampsMs: number[];
-  /** World-frame position per axis (metres), aligned with `timestampsMs`. */
   px: number[];
   py: number[];
   pz: number[];
-  /** Raw accelerometer magnitude (g) — drift-free reference channel. */
   accelMagG: number[];
-  /** Per-sample zero-velocity (stationary) flag. */
   stationary: boolean[];
   srHz: number;
 }
@@ -65,7 +55,6 @@ interface ZuptOptions {
   minStationarySamples?: number;
 }
 
-/** Active rotation of vector `v` by quaternion `q` — matches scipy `Rotation.apply`. */
 function rotateByQuat(
   vx: number,
   vy: number,
@@ -73,7 +62,6 @@ function rotateByQuat(
   q: { w: number; x: number; y: number; z: number }
 ): [number, number, number] {
   const { w, x, y, z } = q;
-  // v' = v + 2w(u×v) + 2(u×(u×v)), with u = (x, y, z)
   const cx = y * vz - z * vy;
   const cy = z * vx - x * vz;
   const cz = x * vy - y * vx;
@@ -83,7 +71,6 @@ function rotateByQuat(
   return [vx + 2 * (w * cx + ccx), vy + 2 * (w * cy + ccy), vz + 2 * (w * cz + ccz)];
 }
 
-/** Centred moving average, odd window, edge mode "nearest" — matches scipy uniform_filter1d. */
 function uniformFilter1d(arr: number[], win: number): number[] {
   const n = arr.length;
   const half = (win - 1) >> 1;
@@ -107,7 +94,6 @@ function uniformFilter1d(arr: number[], win: number): number[] {
   return out;
 }
 
-/** Inclusive [start, end] index pairs for every run of `true` at least `minLen` long. */
 function runsOfTrue(mask: boolean[], minLen: number): [number, number][] {
   const segments: [number, number][] = [];
   let i = 0;
@@ -131,7 +117,6 @@ function runsOfTrue(mask: boolean[], minLen: number): [number, number][] {
   return segments;
 }
 
-/** Linear interpolation matching numpy.interp (clamps to endpoints; `xp` ascending). */
 function interp(xq: number[], xp: number[], fp: number[]): number[] {
   const out = new Array<number>(xq.length);
   const last = xp.length - 1;
@@ -165,7 +150,6 @@ function interp(xq: number[], xp: number[], fp: number[]): number[] {
   return out;
 }
 
-/** Cumulative trapezoidal integral with leading 0 — matches scipy cumulative_trapezoid(initial=0). */
 function cumtrapz(y: number[], t: number[]): number[] {
   const out = new Array<number>(y.length);
   out[0] = 0;
@@ -178,10 +162,6 @@ function cumtrapz(y: number[], t: number[]): number[] {
   return out;
 }
 
-/**
- * Run the dead-reckoning pipeline on raw IMU samples. Samples are sorted by
- * timestamp internally (BLE batches can arrive slightly out of order).
- */
 export function computePosition(
   rawSamples: DeadReckoningSample[],
   options: ZuptOptions = {}
@@ -227,7 +207,6 @@ export function computePosition(
   };
   ahrs.init(samples[0].accel.x, samples[0].accel.y, samples[0].accel.z, 1, 0, 0);
 
-  // ── 2./3./4. accumulate world-frame linear accel (g) and ZUPT signals ──
   const linGx = new Array<number>(n);
   const linGy = new Array<number>(n);
   const linGz = new Array<number>(n);
@@ -239,7 +218,6 @@ export function computePosition(
     ahrs.update(gyro.x * DEG2RAD, gyro.y * DEG2RAD, gyro.z * DEG2RAD, accel.x, accel.y, accel.z);
     const q = ahrs.getQuaternion();
     const [wx, wy, wz] = rotateByQuat(accel.x, accel.y, accel.z, q);
-    // Subtract nominal gravity; any residual is the bias step 4 will absorb.
     linGx[i] = wx;
     linGy[i] = wy;
     linGz[i] = wz - 1.0;
@@ -247,8 +225,7 @@ export function computePosition(
     gyroMagDps[i] = Math.hypot(gyro.x, gyro.y, gyro.z);
   }
 
-  // ── 3. ZUPT detection: rolling |accel| std + rolling |gyro| mean ──
-  const win = Math.max(5, Math.round(zuptWindowS * srHz) | 1); // force odd
+  const win = Math.max(5, Math.round(zuptWindowS * srHz) | 1);
   const accelMean = uniformFilter1d(accelMagG, win);
   const accelMeanSq = uniformFilter1d(
     accelMagG.map((v) => v * v),
@@ -263,7 +240,6 @@ export function computePosition(
 
   const statSegments = runsOfTrue(stationary, minStationarySamples);
 
-  // ── 4. Bias = mean(linear accel) inside each rest, np.interp between anchors ──
   const linG = [linGx, linGy, linGz];
   const bias: number[][] = [];
   if (statSegments.length > 0) {
@@ -292,7 +268,6 @@ export function computePosition(
     }
   }
 
-  // ── 5. Velocity = ∫ (linear accel − bias) dt + ZUPT ──
   const position: number[][] = [];
   for (let axis = 0; axis < 3; axis++) {
     const linMs2 = linG[axis].map((v, i) => (v - bias[axis][i]) * G_MS2);
@@ -303,8 +278,6 @@ export function computePosition(
       }
     }
 
-    // Linear-ramp residual correction across each motion segment (kept for
-    // fidelity with the Python reference; velocity[b] is already zeroed there).
     for (let k = 0; k < statSegments.length - 1; k++) {
       const a = statSegments[k][1];
       const b = statSegments[k + 1][0];
@@ -317,7 +290,6 @@ export function computePosition(
       }
     }
 
-    // ── 6. Position = ∫ velocity dt ──
     position.push(cumtrapz(velocity, tSec));
   }
 

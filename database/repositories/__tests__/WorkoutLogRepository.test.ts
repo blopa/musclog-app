@@ -29,7 +29,6 @@ const notEq = (value: unknown) => ({ op: 'notEq', value });
 const where = (field: string, comparison: unknown) => ({ clause: 'where', field, comparison });
 const sortBy = (field: string, direction: string) => ({ clause: 'sortBy', field, direction });
 
-/** Collection stub whose `.query()` returns a base query that `.extend()`s into a distinct object. */
 function stubWorkoutLogsCollection() {
   const extendedQuery = { tag: 'extended', fetch: jest.fn() };
   const baseQuery = { tag: 'base', extend: jest.fn(() => extendedQuery), fetch: jest.fn() };
@@ -58,8 +57,6 @@ describe('WorkoutLogRepository', () => {
       expect(result).toBe(baseQuery);
     });
 
-    // An active log is defined by a null completed_at; a soft-deleted in-progress log
-    // must never resurface as "the workout you're currently doing".
     it('excludes soft-deleted logs even though they are still in progress', () => {
       const { query } = stubWorkoutLogsCollection();
 
@@ -104,8 +101,6 @@ describe('WorkoutLogRepository', () => {
       );
     });
 
-    // `Query.extend()` returns a NEW query rather than mutating in place — dropping the
-    // returned value would silently hand back every completed log, ignoring the timeframe.
     it('returns the extended query, not the unbounded base query', () => {
       const { baseQuery, extendedQuery } = stubWorkoutLogsCollection();
 
@@ -115,8 +110,6 @@ describe('WorkoutLogRepository', () => {
       expect(result).not.toBe(baseQuery);
     });
 
-    // The completed/deleted/sort clauses must survive the extend, otherwise a timeframed
-    // history read would start including in-progress or deleted workouts.
     it('keeps the base clauses when extending with a timeframe', () => {
       const { query } = stubWorkoutLogsCollection();
 

@@ -85,8 +85,6 @@ describe('useCountdown', () => {
     expect(onElapsed).toHaveBeenCalledTimes(1);
   });
 
-  // A page in an in-app browser can be paused in the background. The count follows the clock, so
-  // when the timers wake up late the visitor is forwarded at once, not 5 ticks later.
   it('follows the wall clock when its timers were held back', () => {
     const onElapsed = jest.fn();
     const { result } = renderHook(() => useCountdown(5, true, onElapsed));

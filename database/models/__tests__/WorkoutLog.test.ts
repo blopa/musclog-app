@@ -31,12 +31,6 @@ function updatable<T extends Record<string, unknown>>(fields: T): T & { prepareU
   return record;
 }
 
-/**
- * `WorkoutLog` shipped without this override in 2.10.5, so `markAsDeleted` fell through to
- * WatermelonDB's base implementation — a Sync tombstone that is not a `@writer`, which made
- * `WorkoutService.deleteWorkoutLog`'s `callWriter` throw on every delete. The repo-wide
- * contract is pinned in `markAsDeleted.test.ts`; this pins what the override actually writes.
- */
 describe('WorkoutLog.markAsDeleted', () => {
   afterEach(() => jest.restoreAllMocks());
 
@@ -54,8 +48,6 @@ describe('WorkoutLog.markAsDeleted', () => {
 
     expect(log.deletedAt).toBe(456);
     expect(log.updatedAt).toBe(456);
-    // Exercises and sets are soft-deleted by `WorkoutService.deleteWorkoutLog`, which also
-    // cleans up the BLE data-point files — doing it here too would double up.
     expect(log.logExercises.fetch).not.toHaveBeenCalled();
   });
 });
@@ -156,7 +148,6 @@ describe('WorkoutLog completion', () => {
         completedAt: null,
         collections: { get: jest.fn().mockReturnValue({ find: jest.fn().mockResolvedValue(set) }) },
       });
-      // `updateSet` also stamps the workout log itself.
       log.update = jest.fn(async (updater: (draft: any) => void) => updater(log));
       return log;
     };

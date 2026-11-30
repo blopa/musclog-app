@@ -56,7 +56,6 @@ import { FullScreenModal } from './FullScreenModal';
 import { TimePickerInput } from './TimePickerInput';
 import { TimePickerModal } from './TimePickerModal';
 
-/** What the person is told for each way an imported file can be unusable. */
 const IMPORT_ERROR_KEYS: Record<FoodLogParseError, string> = {
   empty: EMPTY_IMPORT_ERROR_KEY,
   tooLarge: 'food.externalLog.errors.tooLarge',
@@ -87,23 +86,12 @@ const HANDOFF_COPY: ExternalHandoffCopy = {
 type ExternalFoodLogModalProps = {
   visible: boolean;
   onClose: () => void;
-  /** The day the food is logged on until the person picks another (the diary's selected day). */
   logDate: Date;
-  /**
-   * The meal pre-selected when the assistant does not say which one it was, e.g. the diary section
-   * Add food was opened from. Left out, the meal follows the time of day.
-   */
   initialMealType?: MealType;
-  /** Called once the food is logged, so the screen behind can refresh. */
   onLogged?: () => void;
-  /**
-   * The text of a tapped open link (`/open#food=…`). Read once per `key`: success opens the review
-   * directly (on `logDate`, the diary's selected day), failure explains why on the first step.
-   */
   incoming?: IncomingOpenLink | null;
 };
 
-/** What the person is reviewing: the foods that can be logged and how they will be logged. */
 type Review = {
   ingredients: FoodLogIngredient[];
   skippedFoods: number;
@@ -114,10 +102,6 @@ type Review = {
   mealType: MealType;
 };
 
-/**
- * The title over the totals: the meal's name when the foods are grouped under one, the food's own
- * name when there is just one, and otherwise a label for the lot.
- */
 function summaryNameFor(
   ingredients: readonly FoodLogIngredient[],
   groupedMealName: string,
@@ -131,13 +115,6 @@ function summaryNameFor(
   return ingredients.length === 1 ? ingredients[0].name : fallback;
 }
 
-/**
- * Tracks food with ChatGPT or Claude outside the app: the instructions (rules, schema and, when
- * the person allows it, the foundation foods Musclog can match) are copied, the assistant works
- * out what was eaten and writes a JSON file, and the file comes back here by import or paste.
- * Nothing is saved until the person has reviewed what was understood and chosen the day, time and
- * meal, and several foods can be logged as separate entries or as one meal.
- */
 export function ExternalFoodLogModal({
   visible,
   onClose,
@@ -155,14 +132,11 @@ export function ExternalFoodLogModal({
   const { formatEnergyWithUnit } = useEnergyUnit();
   const locale = i18n.resolvedLanguage ?? i18n.language;
 
-  // These reset on their own when the parent closes, so no stale review or open picker survives
-  // behind a closed modal.
   const [review, setReview] = useSubModalState<Review | null>(visible, null);
   const [showDatePicker, setShowDatePicker] = useSubModalVisibility(visible);
   const [showTimePicker, setShowTimePicker] = useSubModalVisibility(visible);
   const [isLogging, setIsLogging] = useState(false);
 
-  /** Reads imported text; on success the review opens. Returns the problem to show, if any. */
   const accept = async (text: string): Promise<string | null> => {
     try {
       const result = await readExternalFoodLog(text);
@@ -170,7 +144,6 @@ export function ExternalFoodLogModal({
         return t(IMPORT_ERROR_KEYS[result.error]);
       }
 
-      // Read once, here: render must stay pure and "now" is the usual time for a meal.
       const now = new Date();
       setReview({
         ingredients: result.ingredients,
@@ -189,8 +162,6 @@ export function ExternalFoodLogModal({
   };
 
   const handoff = useExternalAssistantImport({
-    // The prompt can carry the foundation foods list, so a prefilled link is often too long; the
-    // clipboard copy is what always works.
     buildInstructions: () => loadFoodLogInstructions(locale),
     maxBytes: MAX_FOOD_LOG_BYTES,
     accept,
@@ -214,7 +185,6 @@ export function ExternalFoodLogModal({
     }
 
     const ingredients = review.ingredients.filter((_, position) => position !== index);
-    // Removing the last food leaves nothing to log, so the person is back at the import step.
     setReview(ingredients.length === 0 ? null : { ...review, ingredients });
   };
 

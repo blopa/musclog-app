@@ -225,7 +225,6 @@ export function TimePickerModal({
       visible={visible}
     >
       <View className="flex-1 items-center bg-bg-primary px-5 pt-8">
-        {/* Time display */}
         <View className="mb-8 items-center">
           <View className="flex-row items-end">
             <Text
@@ -264,12 +263,10 @@ export function TimePickerModal({
           </Text>
         </View>
 
-        {/* Picker card */}
         <View
           className="w-full"
           style={{ backgroundColor: cardBg, borderRadius: 24, overflow: 'hidden' }}
         >
-          {/* Column labels */}
           <View className="flex-row px-6 pb-1 pt-5">
             <Text
               className="flex-1 text-center"
@@ -294,7 +291,6 @@ export function TimePickerModal({
             </Text>
           </View>
 
-          {/* Scroll pickers + colon */}
           <View className="flex-row items-center px-4 pb-2">
             <ScrollPicker
               key={`hours-${pickerKey}`}
@@ -327,7 +323,6 @@ export function TimePickerModal({
             />
           </View>
 
-          {/* AM / PM toggle */}
           <View
             className="mx-4 mb-5 flex-row overflow-hidden"
             style={{ backgroundColor: toggleBg, borderRadius: 9999 }}

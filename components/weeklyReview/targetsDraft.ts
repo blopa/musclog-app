@@ -8,20 +8,11 @@ export const TARGET_FIELDS = ['totalCalories', 'protein', 'carbs', 'fats', 'fibe
 export type TargetField = (typeof TARGET_FIELDS)[number];
 export type TargetsDraft = Record<TargetField, string>;
 
-/**
- * How far the calorie target may sit from what the macros add up to before the editor says so.
- * The app's own recommendations do not add up exactly — fiber is set on top of a split that already
- * spends the calories — so a tight bound would flag every untouched recommendation.
- */
 export const MACRO_CALORIE_MISMATCH_SHARE = 0.05;
 
 const formatField = (value: number, locale: string) =>
   new Intl.NumberFormat(locale, { useGrouping: false, maximumFractionDigits: 1 }).format(value);
 
-/**
- * The editor's text fields for a set of targets, in the locale's own notation. The calorie field
- * is shown in `energyUnit` (whole numbers); the targets themselves stay in kilocalories.
- */
 export function targetsDraftFrom(
   targets: NutritionTargets,
   locale: string,
@@ -38,25 +29,16 @@ export function targetsDraftFrom(
 }
 
 export type TargetsDraftReading = {
-  /** The targets to save, or `null` while any field is invalid. */
   targets: NutritionTargets | null;
-  /** Fields that cannot be saved as typed: not a number, or a calorie target of zero. */
   invalid: TargetField[];
-  /** What the macros add up to (goal convention), when all four read. */
   macroCalories: number | null;
-  /** The calorie target and the macros describe noticeably different days. */
   mismatch: boolean;
 };
 
-/**
- * Reads the editor's draft. Strict on purpose: the lenient decimal parser turns an emptied field
- * into 0 and "2.300" into 2,3 for a comma locale, and these numbers become the user's targets.
- */
 export function readTargetsDraft(
   draft: TargetsDraft,
   locale: string,
   energyUnit: EnergyUnit = 'kcal',
-  /** The calorie target the draft started from, in kilocalories: an untouched field keeps it exactly. */
   initialCalories?: number
 ): TargetsDraftReading {
   const separator = getDecimalSeparator(locale);
@@ -64,7 +46,6 @@ export function readTargetsDraft(
     TARGET_FIELDS.map((field) => [field, parseStrictLocalizedNumber(draft[field], separator)])
   ) as Record<TargetField, number | null>;
   if (energyUnit !== 'kcal' && values.totalCalories != null && values.totalCalories > 0) {
-    // The field is typed in kJ; everything below (and the saved targets) is kilocalories.
     values.totalCalories =
       initialCalories != null
         ? energyKcalAfterEdit(initialCalories, values.totalCalories, energyUnit)

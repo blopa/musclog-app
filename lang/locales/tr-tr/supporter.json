@@ -1,0 +1,45 @@
+{
+  "supporter": {
+    "title": "Musclog'u destekleyin",
+    "row": {
+      "title": "Musclog'u destekleyin",
+      "subtitle": "İsteğe bağlı tek seferlik satın alma",
+      "restoreSubtitle": "Bir destek satın almasını geri yükleyin",
+      "thanksSubtitle": "Bir destekçisiniz. Teşekkürler."
+    },
+    "headline": "Musclog ücretsizdir ve her özellik ücretsiz kalır.",
+    "note": "Her şeyin ücretsiz olacağını söylemiştim. Bu hiçbir şeyi kilitlemiyor, ama karşılığında ödeme yapılabilen bir şey, bu yüzden tam olarak ne olduğunu açıklıyorum.",
+    "explanation": "Bir tutar seçin. Her biri aynı teşekkürle tek seferlik bir satın almadır: profilinizde ve uygulama simgesinde bir destekçi rozeti. Hiçbir özelliğin kilidini açmaz.",
+    "notIron": "Bu Musclog Iron değildir ve barındırılan yapay zekâ içermez.",
+    "storeAccount": "Satın alma mağaza hesabınıza aittir. Yeniden yükledikten sonra geri yükleyin. Uygulama mağazaları arasında taşınmaz.",
+    "noPressure": "Baskı yok: Musclog onsuz da aynı şekilde çalışır.",
+    "buy": "{{price}} ile destekle",
+    "bought": "Satın alındı · {{price}}",
+    "restore": "Satın almayı geri yükle",
+    "iconToggle": "Rozeti uygulama simgesinde göster",
+    "badge": {
+      "label": "Destekçi",
+      "accessibility": "Musclog destekçisi"
+    },
+    "loading": "Fiyatlar yükleniyor…",
+    "working": {
+      "purchase": "Mağaza bekleniyor…",
+      "restore": "Satın almalarınız kontrol ediliyor…"
+    },
+    "notice": {
+      "thank_you": "Teşekkürler. Rozetiniz hazır.",
+      "restored": "Destekçi rozetiniz geri geldi.",
+      "nothing_found": "Bu mağaza hesabında destek satın alması bulunamadı. Kullandığınız hesapla oturum açtığınızı kontrol edin.",
+      "pending": "Ödemenin onaylanması bekleniyor. Rozet, mağaza onayladığında görünür. Yeniden ödeme yapmanız gerekmez.",
+      "network": "Mağazaya ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.",
+      "not_allowed": "Bu cihaz veya hesap satın alma yapamaz.",
+      "not_available": "Destek satın almaları şu anda kullanılamıyor.",
+      "device_key": "Musclog, bu cihazın satın alma anahtarını okuyamadı, bu yüzden mağazaya ulaşamıyor. {{email}} adresine yazın.",
+      "failed": "Satın alma tamamlanamadı. Ücret alındıysa Satın almayı geri yükle'ye dokunun.",
+      "restore_failed": "Satın alma geri yüklenemedi. Yeniden deneyin.",
+      "load_failed": "Fiyatlar yüklenemedi. Yeniden deneyin."
+    },
+    "terms": "Koşullar",
+    "privacy": "Gizlilik politikası"
+  }
+}

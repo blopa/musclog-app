@@ -26,14 +26,8 @@ import {
 import { syncFitnessMetrics } from './healthConnectFitness';
 import { syncNutritionFromHealthConnect } from './healthConnectNutrition';
 
-/**
- * Setting types for Health Connect sync tracking
- */
 export const HC_LAST_SYNC_TYPE = 'health_connect_last_sync';
 
-/**
- * Sync status enum
- */
 export enum SyncStatus {
   IDLE = 'IDLE',
   SYNCING = 'SYNCING',
@@ -41,9 +35,6 @@ export enum SyncStatus {
   ERROR = 'ERROR',
 }
 
-/**
- * Sync result interface
- */
 export interface SyncResult {
   status: SyncStatus;
   recordsRead: number;
@@ -55,19 +46,15 @@ export interface SyncResult {
   duration: number;
 }
 
-/**
- * Sync configuration
- */
 export type SyncTrigger = 'background' | 'manual';
 
 export interface SyncConfig {
-  lookbackDays?: number; // How many days to look back (default: 30)
-  retryAttempts?: number; // Max retry attempts (default: 3)
-  skipValidation?: boolean; // Skip validation (default: false)
-  trigger?: SyncTrigger; // Background syncs are silent; manual syncs report unexpected failures
+  lookbackDays?: number;
+  retryAttempts?: number;
+  skipValidation?: boolean;
+  trigger?: SyncTrigger;
 }
 
-/** Upsert a boolean setting (stored as 'true'/'false') by type key. */
 async function upsertBooleanSetting(type: string, value: boolean): Promise<void> {
   const now = Date.now();
   const existing = await database
@@ -92,16 +79,10 @@ async function upsertBooleanSetting(type: string, value: boolean): Promise<void>
   });
 }
 
-/**
- * Health Data Sync Service
- */
 class HealthDataSyncService {
   private syncInProgress = false;
   private lastSyncTime: number = 0;
 
-  /**
-   * Check if Health Connect sync is enabled (master toggle = connect_health_data).
-   */
   async isSyncEnabled(options: { reportErrors?: boolean } = {}): Promise<boolean> {
     const { reportErrors = true } = options;
     try {
@@ -120,25 +101,15 @@ class HealthDataSyncService {
     }
   }
 
-  /**
-   * Enable Health Connect sync (sets connect_health_data + read_health_data).
-   * Called from the onboarding flow after the user grants permissions.
-   */
   async enableSync(): Promise<void> {
     await upsertBooleanSetting(CONNECT_HEALTH_DATA_SETTING_TYPE, true);
     await upsertBooleanSetting(READ_HEALTH_DATA_SETTING_TYPE, true);
   }
 
-  /**
-   * Disable Health Connect sync (sets connect_health_data = false).
-   */
   async disableSync(): Promise<void> {
     await upsertBooleanSetting(CONNECT_HEALTH_DATA_SETTING_TYPE, false);
   }
 
-  /**
-   * Get last sync timestamp
-   */
   async getLastSyncTime(): Promise<number> {
     try {
       const settings = await database
@@ -158,9 +129,6 @@ class HealthDataSyncService {
     }
   }
 
-  /**
-   * Update last sync timestamp
-   */
   private async updateLastSyncTime(timestamp: number): Promise<void> {
     const existingSettings = await database
       .get<Setting>('settings')
@@ -184,16 +152,10 @@ class HealthDataSyncService {
     });
   }
 
-  /**
-   * Check if sync is currently in progress
-   */
   isSyncInProgress(): boolean {
     return this.syncInProgress;
   }
 
-  /**
-   * Full sync from the platform health store (Health Connect on Android, HealthKit on iOS).
-   */
   async syncFromHealthPlatform(config: SyncConfig = {}): Promise<SyncResult> {
     const {
       lookbackDays = 30,
@@ -214,8 +176,6 @@ class HealthDataSyncService {
       duration: 0,
     };
 
-    // A concurrent background attempt is expected and must remain silent. A manual
-    // attempt returns the same structured error so the button flow can show feedback.
     if (this.syncInProgress) {
       result.status = SyncStatus.ERROR;
       result.errors.push(HealthConnectErrorFactory.syncInProgress());
@@ -227,14 +187,12 @@ class HealthDataSyncService {
     this.syncInProgress = true;
 
     try {
-      // Check if sync is enabled
       const syncEnabled = await this.isSyncEnabled({ reportErrors: trigger === 'manual' });
       if (!syncEnabled) {
         result.status = SyncStatus.SUCCESS;
         return result;
       }
 
-      // Check if at least one permission is granted (no longer requiring all)
       const hasAnyPermission = await healthConnectService.hasAnyPermission();
       if (!hasAnyPermission) {
         result.status = SyncStatus.ERROR;
@@ -249,7 +207,6 @@ class HealthDataSyncService {
         return result;
       }
 
-      // Calculate time range aligned to local calendar day boundaries (DST-safe)
       const now = new Date();
       const startCal = localCalendarDayDateFromDayKeyMs(
         localDayKeyPlusCalendarDaysFromNow(-lookbackDays)
@@ -259,7 +216,6 @@ class HealthDataSyncService {
         endTime: localDayClosedRangeMaxMs(now),
       };
 
-      // Sync fitness metrics (Height, Weight, BodyFat, etc.)
       try {
         const fitnessResult = await syncFitnessMetrics(timeRange, {
           retryAttempts,
@@ -282,7 +238,6 @@ class HealthDataSyncService {
         }
       }
 
-      // Sync nutrition logs (Nutrition records from Health Connect)
       try {
         const nutritionResult = await syncNutritionFromHealthConnect(timeRange, {
           retryAttempts,
@@ -304,7 +259,6 @@ class HealthDataSyncService {
         }
       }
 
-      // Update last sync time
       await this.updateLastSyncTime(Date.now());
 
       result.status = result.errors.length === 0 ? SyncStatus.SUCCESS : SyncStatus.ERROR;
@@ -330,11 +284,9 @@ class HealthDataSyncService {
     return result;
   }
 
-  /** @alias syncFromHealthPlatform — retained for existing call sites */
   syncFromHealthConnect(config: SyncConfig = {}): Promise<SyncResult> {
     return this.syncFromHealthPlatform(config);
   }
 }
 
-// Export singleton instance
 export const healthDataSyncService = new HealthDataSyncService();

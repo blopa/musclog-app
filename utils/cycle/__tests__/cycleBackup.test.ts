@@ -11,7 +11,6 @@ const plain = JSON.stringify({
   contexts: [],
   moods: [],
 });
-// Exercise the actual AES/HMAC/PBKDF2 primitives with a cheap work factor in the test process.
 const actualPbkdf2 = CryptoJS.PBKDF2;
 const derive = jest
   .spyOn(CryptoJS, 'PBKDF2')

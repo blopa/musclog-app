@@ -1,9 +1,3 @@
-/**
- * The platform-neutral half of writing a workout to a health store. Health Connect and HealthKit
- * each have their own activity enum, so each platform file maps `resolveHealthActivity`'s result to
- * its own constants — but WHICH activity a workout is has one definition, here, and is testable
- * without either native module.
- */
 export type HealthActivity =
   'walking' | 'running' | 'strength' | 'cardio' | 'flexibility' | 'calisthenics' | 'other';
 
@@ -35,7 +29,6 @@ export function resolveHealthActivity(
   }
 }
 
-/** Energy and distance for a health-store workout, leaving out whichever the session lacks. */
 export function workoutTotals(payload: {
   caloriesBurned?: number | null;
   distanceM?: number | null;

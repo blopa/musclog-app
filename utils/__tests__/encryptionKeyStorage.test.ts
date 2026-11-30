@@ -7,8 +7,6 @@ import {
   storeEncryptionKey,
 } from '@/utils/encryptionKeyStorage';
 
-// The manual mock in `__mocks__/expo-secure-store.js` is backed by a real in-memory Map,
-// so these are genuine round-trips rather than call-argument assertions.
 const secureStore = (SecureStore as unknown as { __store: Map<string, string> }).__store;
 
 const KEY = 'musclog-encryption-key';
@@ -29,7 +27,6 @@ describe('encryptionKeyStorage', () => {
 
   it('returns null when nothing has ever been stored (fresh install)', async () => {
     await expect(getStoredEncryptionKey(KEY)).resolves.toBeNull();
-    // No legacy value either, so nothing must be written back.
     expect(SecureStore.setItemAsync).not.toHaveBeenCalled();
   });
 
@@ -40,9 +37,6 @@ describe('encryptionKeyStorage', () => {
     await expect(getStoredEncryptionKey(KEY)).resolves.toBeNull();
   });
 
-  // Keys written before the SecureStore migration live in AsyncStorage. Migrating on read
-  // (rather than waiting for the Migrations.tsx effect) is what prevents getEncryptionKey()
-  // from generating a *second* key and rendering already-encrypted data undecryptable.
   it('migrates a legacy AsyncStorage key into SecureStore on first read', async () => {
     await AsyncStorage.setItem(KEY, 'legacy-key');
 
@@ -63,8 +57,6 @@ describe('encryptionKeyStorage', () => {
     expect(SecureStore.setItemAsync).not.toHaveBeenCalled();
   });
 
-  // SecureStore always wins: if both stores somehow hold a value, migrating the legacy one
-  // over the top would swap the active key and orphan every encrypted record.
   it('prefers the SecureStore value and never overwrites it from the legacy store', async () => {
     await storeEncryptionKey(KEY, 'secure-key');
     await AsyncStorage.setItem(KEY, 'legacy-key');
@@ -90,8 +82,6 @@ describe('encryptionKeyStorage', () => {
     await expect(getStoredEncryptionKey('key-b')).resolves.toBe('value-b');
   });
 
-  // getEncryptionKey() (utils/encryption.ts) relies on the rejection to bail out rather than
-  // silently generating a fresh key over the top of an existing, temporarily unreadable one.
   it('propagates a SecureStore read failure instead of falling through to the legacy store', async () => {
     (SecureStore.getItemAsync as jest.Mock).mockRejectedValueOnce(
       new Error('Keystore unavailable')

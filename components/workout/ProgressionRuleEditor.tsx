@@ -54,20 +54,17 @@ const FIELD_LABEL_KEYS = {
   string
 >;
 
-/** A method chosen afresh starts new carried state, never inheriting another method's streak. */
 const freshRule = (type: ProgressionRuleType): ProgressionRule => ({
   ...defaultProgressionRule(type),
   resetAt: Date.now(),
 });
 
-/** Clearing the training max makes the next session estimate it again from scratch. */
 const resetTrainingMax = (rule: PercentageRule): ProgressionRule => ({
   ...rule,
   resetAt: Date.now(),
   trainingMaxKg: undefined,
 });
 
-/** "Double progression · 8–12" — how a workout row names its exercise's rule. */
 export function progressionRuleSummary(
   t: TFunction,
   rule: ProgressionRule | null | undefined,
@@ -85,10 +82,6 @@ export function progressionRuleSummary(
   return method;
 }
 
-/**
- * The method cards and, under the chosen one, its settings. Each method says in a sentence what it
- * does, because "Linear" and "Double progression" mean nothing to someone who has not run them.
- */
 export function ProgressionRuleFields({
   value,
   onChange,
@@ -98,7 +91,6 @@ export function ProgressionRuleFields({
   value?: ProgressionRule | null;
   onChange: (rule: ProgressionRule | null) => void;
   units?: Units;
-  /** The exercise's planned load, used to suggest a starting training max. */
   plannedWeightKg?: number;
 }) {
   const { t } = useTranslation();
@@ -234,7 +226,6 @@ export function ProgressionRuleFields({
   );
 }
 
-/** A tappable "Progression · Double progression · 8–12" row that opens the rule sheet. */
 export function ProgressionRuleRow({
   value,
   onPress,
@@ -255,7 +246,6 @@ export function ProgressionRuleRow({
   );
 }
 
-/** The rule sheet: choose a method for one exercise of a workout and tune it. */
 export function ProgressionRuleSheet({
   exerciseName,
   value,

@@ -68,7 +68,6 @@ describe('themePrepainter', () => {
   });
 
   it('follows the OS scheme for a system preference, not the palette recorded under it', () => {
-    // Recorded while the phone was dark; it has since switched to light.
     storeMirror({
       preference: 'system',
       themeId: DEFAULT_THEME_BY_MODE.dark,
@@ -83,7 +82,6 @@ describe('themePrepainter', () => {
   });
 
   it('falls back to the OS scheme while a picked theme has no recorded palette yet', () => {
-    // The website picker writes the preference first; the provider fills the palette in after.
     storeMirror({ preference: 'kinetic-blush' });
 
     prepaint();

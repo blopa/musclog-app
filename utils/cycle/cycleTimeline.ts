@@ -6,16 +6,10 @@ import { addCalendarDays } from './dates';
 import { isOngoingPeriod } from './periodRules';
 import type { CyclePeriodInput } from './types';
 
-/**
- * `between` is the whole non-bleeding part of the cycle. It is what the wheel shows unless the
- * person opted into the fertility estimate: follicular / ovulatory / luteal are all placed by
- * guessing ovulation as cycle length minus 14 days, so showing them IS a fertility estimate.
- */
 export type CyclePhase = 'menstrual' | 'between' | 'follicular' | 'ovulatory' | 'luteal';
 
 export interface PhaseSegment {
   key: CyclePhase;
-  /** Zero-based day offset from the period start where the segment begins. */
   startDay: number;
   length: number;
 }
@@ -24,7 +18,6 @@ export type PredictionState =
   'hidden' | 'insufficient' | 'upcoming' | 'window' | 'late' | 'suppressed';
 
 export interface CycleTimeline {
-  /** Days since the actual last period start, 1-based. It never wraps. */
   elapsedDay: number | null;
   prediction: {
     state: PredictionState;
@@ -33,7 +26,6 @@ export interface CycleTimeline {
     latest: number | null;
     daysLate: number;
   };
-  /** Null whenever the layout would be a guess: late, hidden, suppressed or no data. */
   segments: PhaseSegment[] | null;
   currentPhase: CyclePhase | null;
   fertileEstimate: { start: number; end: number } | null;
@@ -41,25 +33,14 @@ export interface CycleTimeline {
 }
 
 export interface TimelineOptions {
-  /** Local midnight ms of today. */
   today: number;
   showPredictions?: boolean;
-  /**
-   * Whether the user opted in AND the context makes an ovulation estimate meaningful. Off, the
-   * layout has no ovulation-derived phases at all, not merely no fertile window.
-   */
   showFertility?: boolean;
-  /** Set by the context (hormonal method, postpartum, no bleeding): no prediction is shown. */
   suppressed?: boolean;
 }
 
 const dayDiff = (from: number, to: number) => Math.round((to - from) / MS_PER_SOLAR_DAY);
 
-/**
- * Starts and ends are stored as local-midnight instants, but one logged in another timezone
- * can fall hours after today's local midnight and would read as "in the future". Anchoring to
- * the local calendar day makes every comparison day-for-day.
- */
 const anchorDays = (periods: CyclePeriodInput[]): CyclePeriodInput[] =>
   periods.map((p) => ({
     ...p,
@@ -67,11 +48,6 @@ const anchorDays = (periods: CyclePeriodInput[]): CyclePeriodInput[] =>
     endDate: p.endDate != null ? localDayStartFromUtcMs(p.endDate) : null,
   }));
 
-/**
- * The one phase layout. The wheel, the cycle screen, reminders and charts all read it, so
- * they cannot disagree about where ovulation falls. Without `estimateOvulation` the cycle is
- * split only into what was logged (bleeding) and the rest.
- */
 export function buildPhaseSegments(
   cycleLength: number,
   periodDuration: number,
@@ -147,7 +123,6 @@ export function computeCycleTimeline(
 
   const offset = dayDiff(latest.startDate, today);
   const mostLikely = addCalendarDays(latest.startDate, cycleLength);
-  // The window's width is decided once, in `computePredictionStats`. It is not a probability interval.
   const earliest = addCalendarDays(
     latest.startDate,
     Math.max(15, cycleLength + stats.window.earlyDays)
@@ -174,9 +149,6 @@ export function computeCycleTimeline(
       ? buildPhaseSegments(cycleLength, stats.avgPeriodDuration, showFertility)
       : null;
 
-  // The logged bleeding is a fact; the rest of the layout is only an estimate. An open period is
-  // decided by the same predicate as the snapshot's `activePeriod`, so the banner ("period, day
-  // 7") and the phase can never disagree.
   let inPeriod: boolean;
   if (isOngoingPeriod(latest, today)) {
     inPeriod = true;

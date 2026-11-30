@@ -75,7 +75,6 @@ export function MenstrualPerformanceChart({ allData }: MenstrualPerformanceChart
     { key: 'weight', label: t('progress.weight'), color: theme.colors.macros.protein.bg },
   ];
 
-  // The bands are logged periods: behind the cycle lock like every other cycle surface.
   if (isLocked('cycle')) {
     return null;
   }
