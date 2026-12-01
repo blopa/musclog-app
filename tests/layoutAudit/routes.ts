@@ -301,6 +301,10 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/cycle/CycleDaySheet.tsx': { flow: 'cycle (day log)' },
   'components/cycle/PredictionDetailsSheet.tsx': { flow: 'cycle (prediction details)' },
   'components/cycle/ReminderExplainerSheet.tsx': { flow: 'cycle (reminder explainer)' },
+  'components/localModels/ImportModelSheet.tsx': {
+    unaudited:
+      'not scripted yet: Settings → AI providers → on-device AI → a model card → import from files (native only: the web store refuses imports)',
+  },
   'components/modals/AINotConfiguredModal.tsx': { fixture: 'Open AI Not Configured Modal' },
   'components/modals/PremiumModal.tsx': { fixture: 'Open Premium Modal (Loading)' },
   'components/modals/SupporterModal.tsx': { fixture: 'Open Supporter Modal (Loading)' },
