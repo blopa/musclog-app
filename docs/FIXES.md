@@ -3,6 +3,25 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## Model downloads crashed on iOS 27 in expo-file-system (2026-12-01)
+
+**Symptom** (Sentry WORKOUT-N2, iPhone on iOS 27.0.1, build 366, fatal `EXC_BREAKPOINT`): the app
+died when a model download started, in `dispatch_assert_queue_fail` under
+`ExpoAppDelegateSubscriberRepository.getSubscriberOfType`, called from
+`FileSystemLegacyModule.backgroundSession`.
+
+**Cause**: `ExpoAppDelegateSubscriberRepository` is `@MainActor`, but the legacy module's lazy
+`backgroundSession` getter calls it on the module queue (`downloadResumableStartAsync`, and every
+`downloadAsync`/`uploadAsync` left on the default background session). iOS 27's runtime checks
+that isolation and traps; earlier iOS versions did not. The module's own `OnCreate` already hops to
+the main actor for the same lookup, the getter was missed.
+
+**Fix**: `patches/expo-file-system+58.0.15.patch` registers the session on the main queue
+(`DispatchQueue.main.sync` + `MainActor.assumeIsolated`). Pinned by
+`utils/__tests__/expoFileSystemPatch.test.ts`. It needs a new iOS build to take effect. Remove the
+patch (and its test) once an `expo-file-system` release does the lookup on the main actor itself;
+check on every Expo upgrade.
+
 ## Recording from the camera button never saw the finger lift (2026-11-30)
 
 **Symptom** (phone): with the center button as the camera, holding it and swiping up started a
