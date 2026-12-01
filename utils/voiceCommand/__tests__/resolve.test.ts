@@ -1,11 +1,9 @@
-import { resolveVoiceCommand } from '@/utils/voiceCommand/tools';
+import { resolveVoiceCommand, VOICE_TOOLS } from '@/utils/voiceCommand/tools';
 import {
   resolveAddNote,
   resolveCopyMeal,
   resolveGoTo,
   resolveLogMeal,
-  resolveLogMeasurement,
-  resolveLogWeight,
   resolveLogCardio,
   resolveOpenCamera,
   resolveStartWorkout,
@@ -209,6 +207,35 @@ describe('resolveSearchFood', () => {
 });
 
 describe('resolveVoiceCommand', () => {
+  const PAST_ONLY_TOOLS = ['log_weight', 'log_body_fat', 'log_measurement', 'log_cardio'] as const;
+
+  it('marks exactly the tools that record something that already happened', () => {
+    expect(
+      (Object.keys(VOICE_TOOLS) as (keyof typeof VOICE_TOOLS)[]).filter(
+        (tool) => VOICE_TOOLS[tool].pastOnly
+      )
+    ).toEqual(expect.arrayContaining([...PAST_ONLY_TOOLS]));
+    expect(Object.values(VOICE_TOOLS).filter((definition) => definition.pastOnly)).toHaveLength(
+      PAST_ONLY_TOOLS.length
+    );
+  });
+
+  it.each(PAST_ONLY_TOOLS)('refuses tomorrow for %s unless the tool was picked', (tool) => {
+    const said = command({ tool, day: 'tomorrow', bodyPart: 'waist', weight: '82' });
+    const context = ctx(
+      NOW,
+      'my body fat is 18 percent, my waist is 84 cm, I weigh 82, I ran 5 km'
+    );
+
+    expect(resolveVoiceCommand(said, context)).toEqual({ ok: false, reason: 'cantDetermine' });
+
+    const chosen = resolveVoiceCommand(said, { ...context, chosen: true });
+
+    expect(chosen.ok && 'day' in chosen.action && chosen.action.day).toEqual(
+      localMidnight(2026, 10, 26)
+    );
+  });
+
   it('answers none with noAction', () => {
     expect(resolveVoiceCommand(command({ tool: 'none' }), ctx(NOW))).toEqual({
       ok: false,
@@ -345,13 +372,13 @@ describe('a meal name in the food slot', () => {
   });
 });
 
-describe('resolveLogWeight', () => {
+describe('log_weight', () => {
   const weigh = (
     transcript: string,
     overrides: Partial<VoiceCommand> = {},
     extra: Partial<{ weightUnit: 'kg' | 'lb'; chosen: boolean }> = {}
   ) =>
-    resolveLogWeight(command({ tool: 'log_weight', ...overrides }), {
+    resolveVoiceCommand(command({ tool: 'log_weight', ...overrides }), {
       now: NOW,
       transcript,
       weightUnit: 'kg',
@@ -383,8 +410,15 @@ describe('resolveLogWeight', () => {
     });
   });
 
-  it('rejects a spelled-out weight the transcript cannot be read for', () => {
+  it('reads a spelled-out decimal weight from the transcript', () => {
     expect(weigh('I weigh eighty two point four', { weight: '82.4' })).toEqual({
+      ok: true,
+      action: expect.objectContaining({ kind: 'logWeight', weightKg: 82.4 }),
+    });
+  });
+
+  it('rejects a model value that disagrees with a spelled-out weight', () => {
+    expect(weigh('I weigh eighty two point four', { weight: '80' })).toEqual({
       ok: false,
       reason: 'cantDetermine',
     });
@@ -586,13 +620,13 @@ describe('resolveGoTo', () => {
   });
 });
 
-describe('resolveLogMeasurement', () => {
+describe('log_measurement', () => {
   const measure = (
     transcript: string,
     overrides: Partial<VoiceCommand> = {},
     extra: Partial<{ chosen: boolean; units: 'metric' | 'imperial' }> = {}
   ) =>
-    resolveLogMeasurement(command({ tool: 'log_measurement', ...overrides }), {
+    resolveVoiceCommand(command({ tool: 'log_measurement', ...overrides }), {
       now: NOW,
       transcript,
       weightUnit: 'kg',

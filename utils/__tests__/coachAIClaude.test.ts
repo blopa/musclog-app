@@ -1,10 +1,6 @@
 import { AiInvalidKeyError } from '../aiErrors';
-import {
-  type CoachAIConfig,
-  getNutritionInsights,
-  requestStructured,
-  sendCoachMessage,
-} from '../coachAI';
+import { type CoachAIConfig, requestStructured, sendCoachMessage } from '../coachAI';
+import { getNutritionInsights } from '../coachFeatures';
 
 const mockCreate = jest.fn();
 const mockStream = jest.fn();

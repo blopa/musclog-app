@@ -22,12 +22,14 @@ import {
   type CoachAIConfig,
   type CoachResponse,
   type CoachStream,
+  sendCoachMessage,
+} from '@/utils/coachAI';
+import {
   getMealCritique,
   getNutritionInsights,
   getRecentWorkoutInsights,
   getRecentWorkoutsInsights,
-  sendCoachMessage,
-} from '@/utils/coachAI';
+} from '@/utils/coachFeatures';
 import { readEncryptedJson, writeEncryptedJson } from '@/utils/encryptedJsonStorage';
 import { isRecord } from '@/utils/isRecord';
 import { createThrottledEmitter } from '@/utils/throttledEmitter';

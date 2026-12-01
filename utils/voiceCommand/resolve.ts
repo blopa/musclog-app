@@ -148,16 +148,14 @@ export function resolveLogWeight(
       weightKg !== null &&
       named !== null &&
       Math.abs(named.value - spoken.value) < 0.01;
-    if (!agrees || command.day === 'tomorrow' || !mentionsBodyWeight(transcript)) {
+    if (!agrees || !mentionsBodyWeight(transcript)) {
       return { ok: false, reason: 'cantDetermine' };
     }
   }
 
-  const day = command.day === 'tomorrow' ? null : command.day;
-
   return {
     ok: true,
-    action: { kind: 'logWeight', day: relativeDay(day, now), weightKg },
+    action: { kind: 'logWeight', day: relativeDay(command.day, now), weightKg },
   };
 }
 
@@ -166,15 +164,13 @@ export function resolveLogBodyFat(
   { now, transcript, chosen }: VoiceResolveContext
 ): VoiceResolution {
   const percentage = readSpokenBodyFat(transcript);
-  if (!chosen && (percentage === null || command.day === 'tomorrow')) {
+  if (!chosen && percentage === null) {
     return { ok: false, reason: 'cantDetermine' };
   }
 
-  const day = command.day === 'tomorrow' ? null : command.day;
-
   return {
     ok: true,
-    action: { kind: 'logBodyFat', day: relativeDay(day, now), percentage },
+    action: { kind: 'logBodyFat', day: relativeDay(command.day, now), percentage },
   };
 }
 
@@ -186,16 +182,14 @@ export function resolveLogMeasurement(
   if (!chosen) {
     const namesItsPart =
       command.bodyPart === null || entries.some((entry) => entry.type === command.bodyPart);
-    if (entries.length === 0 || !namesItsPart || command.day === 'tomorrow') {
+    if (entries.length === 0 || !namesItsPart) {
       return { ok: false, reason: 'cantDetermine' };
     }
   }
 
-  const day = command.day === 'tomorrow' ? null : command.day;
-
   return {
     ok: true,
-    action: { kind: 'logMeasurement', day: relativeDay(day, now), entries },
+    action: { kind: 'logMeasurement', day: relativeDay(command.day, now), entries },
   };
 }
 
@@ -259,17 +253,15 @@ export function resolveLogCardio(
   { now, transcript, units, chosen }: VoiceResolveContext
 ): VoiceResolution {
   const { distanceM, durationS, measured } = readSpokenCardio(transcript, units);
-  if (!chosen && (!measured || command.day === 'tomorrow')) {
+  if (!chosen && !measured) {
     return { ok: false, reason: 'cantDetermine' };
   }
-
-  const day = command.day === 'tomorrow' ? null : command.day;
 
   return {
     ok: true,
     action: {
       kind: 'logCardio',
-      day: relativeDay(day, now),
+      day: relativeDay(command.day, now),
       activity: command.activity ?? readSpokenActivity(transcript) ?? 'run',
       distanceM,
       durationS,

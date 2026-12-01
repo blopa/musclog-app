@@ -3,19 +3,13 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { BottomPopUp } from '@/components/BottomPopUp';
-import { VoiceDayField } from '@/components/modals/VoiceDayField';
-import { Button } from '@/components/theme/Button';
+import { VoiceConfirmSheet, type VoiceMetricWhen } from '@/components/modals/VoiceConfirmSheet';
 import { Chip } from '@/components/theme/Chip';
 import { IconButton } from '@/components/theme/IconButton';
 import { NumericTextField } from '@/components/theme/NumericTextField';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { useSettings } from '@/hooks/useSettings';
-import { localDayStartMs } from '@/utils/calendarDate';
-import { handleError } from '@/utils/handleError';
 import { getDecimalSeparator, parseStrictLocalizedNumber } from '@/utils/localizedDecimalInput';
-import { showSnackbar } from '@/utils/snackbarService';
-import { getCurrentTimezone } from '@/utils/timezone';
 import { cmToDisplay, displayToCm } from '@/utils/unitConversion';
 import { getHeightUnit } from '@/utils/units';
 import {
@@ -64,8 +58,6 @@ export function VoiceMeasurementSheet({ measurement, onClose }: VoiceMeasurement
       return { type, draft, readDraft: draft, readCm: cm };
     })
   );
-  const [day, setDay] = useState(measurement.day);
-  const [isSaving, setIsSaving] = useState(false);
 
   const parsed = rows.map((row) => parseStrictLocalizedNumber(row.draft, separator));
   const isValid = rows.length > 0 && parsed.every((value) => value !== null && value > 0);
@@ -81,112 +73,86 @@ export function VoiceMeasurementSheet({ measurement, onClose }: VoiceMeasurement
   const add = (type: VoiceMeasurementPart) =>
     setRows((current) => [...current, { type, draft: '', readDraft: '', readCm: null }]);
 
-  const save = async () => {
-    if (!isValid) {
-      return;
-    }
-
-    setIsSaving(true);
-    const date = localDayStartMs(day);
-    const timezone = getCurrentTimezone();
-    try {
-      const metrics = rows.map((row, index) => ({
-        type: row.type,
-        value:
-          row.readCm !== null && row.draft === row.readDraft
-            ? row.readCm
-            : displayToCm(parsed[index] ?? 0, units),
-        unit: 'cm',
-        date,
-        timezone,
-      }));
-      await UserMetricService.createMetrics(metrics);
-
-      showSnackbar('success', t('voiceInput.command.measurement.saved', { count: metrics.length }));
-      onClose(true);
-    } catch (error) {
-      await handleError(error, 'VoiceMeasurementSheet.save', {
-        snackbarMessage: t('voiceInput.command.measurement.saveError'),
-      });
-      setIsSaving(false);
-    }
-  };
+  const write = isValid
+    ? (when: VoiceMetricWhen) =>
+        UserMetricService.createMetrics(
+          rows.map((row, index) => ({
+            type: row.type,
+            value:
+              row.readCm !== null && row.draft === row.readDraft
+                ? row.readCm
+                : displayToCm(parsed[index] ?? 0, units),
+            unit: 'cm',
+            ...when,
+          }))
+        )
+    : null;
 
   return (
-    <BottomPopUp
-      visible
-      onClose={() => onClose(false)}
-      title={t('voiceInput.command.measurement.title')}
-      footer={
-        <Button
-          label={t('common.save')}
-          variant="accent"
-          size="md"
-          width="full"
-          disabled={!isValid || isSaving}
-          loading={isSaving}
-          onPress={() => void save()}
-        />
-      }
+    <VoiceConfirmSheet
+      kind="logMeasurement"
+      day={measurement.day}
+      write={write}
+      savedMessage={t('voiceInput.command.measurement.saved', { count: rows.length })}
+      saveErrorMessage={t('voiceInput.command.measurement.saveError')}
+      errorContext="VoiceMeasurementSheet.save"
+      onClose={onClose}
     >
-      <View className="gap-4">
-        <Text className="text-sm text-text-secondary">
-          {t(
-            rows.length === 0
-              ? 'voiceInput.command.measurement.empty'
-              : 'voiceInput.command.measurement.hint'
-          )}
-        </Text>
-        {rows.map((row, index) => {
-          const label = t(PART_LABEL_KEYS[row.type]);
+      <Text className="text-sm text-text-secondary">
+        {t(
+          rows.length === 0
+            ? 'voiceInput.command.measurement.empty'
+            : 'voiceInput.command.measurement.hint'
+        )}
+      </Text>
+      {rows.map((row, index) => {
+        const label = t(PART_LABEL_KEYS[row.type]);
 
-          return (
-            <View key={row.type} className="flex-row flex-wrap items-center gap-3">
-              <Text className="shrink-0 basis-[96px] text-base font-semibold text-text-primary">
-                {label}
-              </Text>
-              <View className="min-w-[96px] flex-1">
-                <NumericTextField
-                  value={row.draft}
-                  onChangeText={(draft) => edit(row.type, draft)}
-                  accessibilityLabel={label}
-                  placeholder={label}
-                  invalid={row.draft === '' ? false : parsed[index] === null}
-                  surface
-                />
-              </View>
-              <Text className="shrink-0 text-base font-semibold text-text-secondary">
-                {unitLabel}
-              </Text>
-              <IconButton
-                icon={X}
-                size="sm"
-                variant="ghost"
-                accessibilityLabel={t('voiceInput.command.measurement.remove', { part: label })}
-                onPress={() => remove(row.type)}
+        return (
+          <View key={row.type} className="flex-row flex-wrap items-center gap-3">
+            <Text className="shrink-0 basis-[96px] text-base font-semibold text-text-primary">
+              {label}
+            </Text>
+            <View className="min-w-[96px] flex-1">
+              <NumericTextField
+                value={row.draft}
+                onChangeText={(draft) => edit(row.type, draft)}
+                accessibilityLabel={label}
+                placeholder={label}
+                invalid={row.draft === '' ? false : parsed[index] === null}
+                surface
               />
             </View>
-          );
-        })}
-        {missing.length > 0 ? (
-          <View className="gap-2">
-            <Text className="text-sm text-text-secondary">
-              {t('voiceInput.command.measurement.add')}
+            <Text className="shrink-0 text-base font-semibold text-text-secondary">
+              {unitLabel}
             </Text>
-            <View className="flex-row flex-wrap gap-2">
-              {missing.map((part) => (
-                <Chip
-                  key={part}
-                  label={t(PART_LABEL_KEYS[part])}
-                  role="button"
-                  onPress={() => add(part)}
-                />
-              ))}
-            </View>
+            <IconButton
+              icon={X}
+              size="sm"
+              variant="ghost"
+              accessibilityLabel={t('voiceInput.command.measurement.remove', { part: label })}
+              onPress={() => remove(row.type)}
+            />
           </View>
-        ) : null}
-        <VoiceDayField day={day} onChange={setDay} />
-      </View>
-    </BottomPopUp>
+        );
+      })}
+      {missing.length > 0 ? (
+        <View className="gap-2">
+          <Text className="text-sm text-text-secondary">
+            {t('voiceInput.command.measurement.add')}
+          </Text>
+          <View className="flex-row flex-wrap gap-2">
+            {missing.map((part) => (
+              <Chip
+                key={part}
+                label={t(PART_LABEL_KEYS[part])}
+                role="button"
+                onPress={() => add(part)}
+              />
+            ))}
+          </View>
+        </View>
+      ) : null}
+    </VoiceConfirmSheet>
   );
 }

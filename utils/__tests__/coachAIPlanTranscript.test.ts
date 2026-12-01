@@ -1,6 +1,7 @@
 import i18n from '@/lang/lang';
 
-import { type CoachAIConfig, generateMealPlan, generateWorkoutPlan } from '../coachAI';
+import { type CoachAIConfig } from '../coachAI';
+import { generateMealPlan, generateWorkoutPlan } from '../coachFeatures';
 
 const mockCreate = jest.fn();
 

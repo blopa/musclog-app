@@ -17,7 +17,7 @@ import {
   localDayKeyPlusCalendarDaysFromNow,
   localDayStartMs,
 } from './calendarDate';
-import { getNutritionInsights, getRecentWorkoutsInsights } from './coachAI';
+import { getNutritionInsights, getRecentWorkoutsInsights } from './coachFeatures';
 
 const DAILY_TASKS_TIMESTAMP_KEY = 'daily_tasks_last_run';
 

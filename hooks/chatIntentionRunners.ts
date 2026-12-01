@@ -7,13 +7,8 @@ import type {
 } from '@/database/models/ChatMessage';
 import { NutritionService } from '@/database/services/NutritionService';
 import { resolveMealPlanMacroTargets } from '@/services/mealPlanTargets';
-import {
-  type ChatHistoryEntry,
-  type CoachAIConfig,
-  type CoachResponse,
-  generateMealPlan,
-  generateWorkoutPlan,
-} from '@/utils/coachAI';
+import { type ChatHistoryEntry, type CoachAIConfig, type CoachResponse } from '@/utils/coachAI';
+import { generateMealPlan, generateWorkoutPlan } from '@/utils/coachFeatures';
 import { trackMeal } from '@/utils/coachMealEstimate';
 import { saveBase64ImageToFile } from '@/utils/file';
 import { handleError } from '@/utils/handleError';

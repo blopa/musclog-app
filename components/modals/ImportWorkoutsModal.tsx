@@ -8,7 +8,7 @@ import { ExerciseService } from '@/database/services/ExerciseService';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useTheme } from '@/hooks/useTheme';
 import AiService from '@/services/AiService';
-import { parsePastWorkouts } from '@/utils/coachAI';
+import { parsePastWorkouts } from '@/utils/coachFeatures';
 import { handleError } from '@/utils/handleError';
 import { showSnackbar } from '@/utils/snackbarService';
 import { processParsedWorkouts } from '@/utils/workoutAI';

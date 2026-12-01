@@ -87,6 +87,12 @@ describe('readSpokenMeasurements', () => {
     expect(readSpokenMeasurements(sentence)).toEqual([{ type, value, unit }]);
   });
 
+  it('reads a spoken decimal', () => {
+    expect(readSpokenMeasurements('waist eighty four point five centimeters')).toEqual([
+      { type: 'waist', value: 84.5, unit: 'cm' },
+    ]);
+  });
+
   it('reads a decimal comma and a decimal point', () => {
     expect(readSpokenMeasurements('waist 84,5 cm')).toEqual([
       { type: 'waist', value: 84.5, unit: 'cm' },

@@ -1,6 +1,7 @@
 import { SettingsService } from '@/database/services/SettingsService';
 
-import { type CoachAIConfig, generateMealPlan } from '../coachAI';
+import { type CoachAIConfig } from '../coachAI';
+import { generateMealPlan } from '../coachFeatures';
 import { trackMeal } from '../coachMealEstimate';
 
 const mockCreate = jest.fn();

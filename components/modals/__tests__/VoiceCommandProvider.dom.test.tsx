@@ -83,31 +83,24 @@ jest.mock('@/components/modals/VoiceCommandModal', () => ({
     state,
     onCancel,
     onPickTool,
-    onWeighInClose,
-    onMeasurementClose,
-    onBodyFatClose,
     onLogMeal,
-    onMealReviewClose,
     onPickWorkout,
-    onCardioLogged,
-    onCardioClose,
+    onSaved,
+    onFlowClose,
   }: {
     state: {
       kind: string;
       transcript: string;
       workouts?: { templateId: string; name: string; planId?: string }[];
       initial?: unknown;
+      action?: { kind: string };
     } | null;
     onCancel: () => void;
     onPickTool: (transcript: string, tool: string) => void;
-    onWeighInClose: (saved: boolean) => void;
-    onMeasurementClose: (saved: boolean) => void;
-    onBodyFatClose: (saved: boolean) => void;
     onLogMeal: (data: unknown) => Promise<void>;
-    onMealReviewClose: () => void;
     onPickWorkout: (workout: { templateId: string; name: string; planId?: string }) => void;
-    onCardioLogged: () => void;
-    onCardioClose: () => void;
+    onSaved: () => void;
+    onFlowClose: () => void;
   }) => (
     <div>
       <span data-testid="modal-state">{state?.kind ?? 'closed'}</span>
@@ -122,21 +115,26 @@ jest.mock('@/components/modals/VoiceCommandModal', () => ({
       {state?.kind === 'cardio' ? (
         <>
           <span data-testid="cardio-initial">{JSON.stringify(state.initial)}</span>
-          <button onClick={onCardioLogged}>cardio-logged</button>
-          <button onClick={onCardioClose}>cardio-close</button>
+          <button onClick={onSaved}>cardio-logged</button>
+          <button onClick={onFlowClose}>cardio-close</button>
         </>
       ) : null}
       {state?.kind === 'pick' ? (
         <button onClick={() => onPickTool(state.transcript, 'copy_meal')}>modal-pick</button>
       ) : null}
-      {state?.kind === 'measurement' ? (
-        <button onClick={() => onMeasurementClose(true)}>modal-measurement-saved</button>
-      ) : null}
-      {state?.kind === 'bodyFat' ? (
-        <button onClick={() => onBodyFatClose(true)}>modal-body-fat-saved</button>
-      ) : null}
-      {state?.kind === 'weight' ? (
-        <button onClick={() => onWeighInClose(true)}>modal-weigh-saved</button>
+      {state?.kind === 'confirm' ? (
+        <>
+          <span data-testid="modal-action">{state.action?.kind}</span>
+          <button
+            onClick={() => {
+              onSaved();
+              onFlowClose();
+            }}
+          >
+            modal-confirm-saved
+          </button>
+          <button onClick={onFlowClose}>modal-confirm-dismissed</button>
+        </>
       ) : null}
       {state?.kind === 'mealReview' ? (
         <>
@@ -153,7 +151,7 @@ jest.mock('@/components/modals/VoiceCommandModal', () => ({
           >
             modal-log-meal
           </button>
-          <button onClick={onMealReviewClose}>modal-meal-close</button>
+          <button onClick={onFlowClose}>modal-meal-close</button>
         </>
       ) : null}
     </div>
@@ -515,7 +513,8 @@ describe('VoiceCommandProvider', () => {
 
     fireEvent.click(screen.getByText('submit'));
 
-    await waitFor(() => expect(screen.getByTestId('modal-state').textContent).toBe('weight'));
+    await waitFor(() => expect(screen.getByTestId('modal-state').textContent).toBe('confirm'));
+    expect(screen.getByTestId('modal-action').textContent).toBe('logWeight');
     expect(mockNavigate).not.toHaveBeenCalled();
     expect(mockLogTrackedMeal).not.toHaveBeenCalled();
   });
@@ -528,8 +527,9 @@ describe('VoiceCommandProvider', () => {
     });
     renderProvider();
     fireEvent.click(screen.getByText('submit'));
-    await waitFor(() => expect(screen.getByTestId('modal-state').textContent).toBe('bodyFat'));
-    fireEvent.click(screen.getByText('modal-body-fat-saved'));
+    await waitFor(() => expect(screen.getByTestId('modal-state').textContent).toBe('confirm'));
+    expect(screen.getByTestId('modal-action').textContent).toBe('logBodyFat');
+    fireEvent.click(screen.getByText('modal-confirm-saved'));
     expect(screen.getByTestId('modal-state').textContent).toBe('closed');
   });
 
@@ -543,11 +543,12 @@ describe('VoiceCommandProvider', () => {
 
     fireEvent.click(screen.getByText('submit'));
 
-    await waitFor(() => expect(screen.getByTestId('modal-state').textContent).toBe('measurement'));
+    await waitFor(() => expect(screen.getByTestId('modal-state').textContent).toBe('confirm'));
+    expect(screen.getByTestId('modal-action').textContent).toBe('logMeasurement');
     expect(mockNavigate).not.toHaveBeenCalled();
     expect(mockLogTrackedMeal).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByText('modal-measurement-saved'));
+    fireEvent.click(screen.getByText('modal-confirm-saved'));
 
     expect(screen.getByTestId('modal-state').textContent).toBe('closed');
     expect(mockShowSnackbar).not.toHaveBeenCalled();
@@ -675,12 +676,55 @@ describe('VoiceCommandProvider', () => {
     });
     renderProvider();
     fireEvent.click(screen.getByText('submit'));
-    await waitFor(() => expect(screen.getByTestId('modal-state').textContent).toBe('weight'));
+    await waitFor(() => expect(screen.getByTestId('modal-state').textContent).toBe('confirm'));
 
-    fireEvent.click(screen.getByText('modal-weigh-saved'));
+    fireEvent.click(screen.getByText('modal-confirm-saved'));
 
     expect(screen.getByTestId('modal-state').textContent).toBe('closed');
     expect(mockShowSnackbar).not.toHaveBeenCalled();
+  });
+
+  it('shows the wrong-task notice when a confirmation sheet is dismissed', async () => {
+    mockInterpret.mockResolvedValue({
+      kind: 'action',
+      offered: ['log_weight'],
+      action: { kind: 'logWeight', day: DAY, weightKg: 80 },
+    });
+    renderProvider();
+    fireEvent.click(screen.getByText('submit'));
+    await waitFor(() => expect(screen.getByTestId('modal-state').textContent).toBe('confirm'));
+
+    fireEvent.click(screen.getByText('modal-confirm-dismissed'));
+
+    expect(screen.getByTestId('modal-state').textContent).toBe('closed');
+    expect(mockShowSnackbar).toHaveBeenCalledWith(
+      'success',
+      'voiceInput.command.wrongTask',
+      expect.anything()
+    );
+  });
+
+  it('forgets that an earlier command was saved when the next one is dismissed', async () => {
+    mockInterpret.mockResolvedValue({
+      kind: 'action',
+      offered: ['log_weight'],
+      action: { kind: 'logWeight', day: DAY, weightKg: 80 },
+    });
+    renderProvider();
+    fireEvent.click(screen.getByText('submit'));
+    await waitFor(() => expect(screen.getByTestId('modal-state').textContent).toBe('confirm'));
+    fireEvent.click(screen.getByText('modal-confirm-saved'));
+    expect(mockShowSnackbar).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText('submit'));
+    await waitFor(() => expect(screen.getByTestId('modal-state').textContent).toBe('confirm'));
+    fireEvent.click(screen.getByText('modal-confirm-dismissed'));
+
+    expect(mockShowSnackbar).toHaveBeenCalledWith(
+      'success',
+      'voiceInput.command.wrongTask',
+      expect.anything()
+    );
   });
 
   it.each(['noAction', 'cantDetermine', 'missingFood', 'sourceNotEarlier', 'unreadable'])(

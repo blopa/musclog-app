@@ -1,4 +1,5 @@
-import { type CoachAIConfig, generateWorkoutPlan, getNutritionInsights } from '../coachAI';
+import { type CoachAIConfig } from '../coachAI';
+import { generateWorkoutPlan, getNutritionInsights } from '../coachFeatures';
 
 const mockCreate = jest.fn();
 const mockThinking: { level: 'off' | 'medium' | 'high' | 'tokenmaxxing' } = { level: 'off' };

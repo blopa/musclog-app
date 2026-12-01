@@ -1,7 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 
-import { type CoachAIConfig, getNutritionInsights } from '../coachAI';
+import { type CoachAIConfig } from '../coachAI';
+import { getNutritionInsights } from '../coachFeatures';
 import { buildClaudeClient } from '../claude';
 
 /**

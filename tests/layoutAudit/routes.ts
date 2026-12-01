@@ -518,6 +518,13 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/modals/VoiceCommandModal.tsx': {
     unaudited: 'not scripted yet: Debug → Voice command (typed), which needs a configured AI',
   },
+  'components/modals/VoiceConfirmSheet.tsx': {
+    unaudited:
+      'not scripted yet: the shell of every voice confirmation, which needs a configured AI',
+  },
+  'components/modals/VoiceNumberSheet.tsx': {
+    unaudited: 'not scripted yet: a voice weigh-in or body fat entry, which needs a configured AI',
+  },
   'components/modals/VoiceWeightSheet.tsx': {
     unaudited: 'not scripted yet: a voice weigh-in, which needs a configured AI',
   },

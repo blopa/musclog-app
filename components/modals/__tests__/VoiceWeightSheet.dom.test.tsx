@@ -198,4 +198,14 @@ describe('VoiceWeightSheet', () => {
     await waitFor(() => expect(onClose).toHaveBeenCalledWith(true));
     expect(mockCreateMetric.mock.calls[0][0].date).toBe(new Date(2026, 10, 20).getTime());
   });
+
+  it('writes once when Save is pressed twice before the write finishes', () => {
+    mockCreateMetric.mockReturnValue(new Promise(() => {}));
+    renderSheet();
+
+    fireEvent.click(screen.getByText('common.save'));
+    fireEvent.click(screen.getByText('common.save'));
+
+    expect(mockCreateMetric).toHaveBeenCalledTimes(1);
+  });
 });

@@ -82,8 +82,7 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
     state?.kind === 'working' || state?.kind === 'estimating'
   );
 
-  const mealSavedRef = useRef(false);
-  const cardioSavedRef = useRef(false);
+  const savedRef = useRef(false);
   const { abandon, capture, start } = useVoiceRequest(ai.abandon);
 
   const close = useCallback(() => {
@@ -183,7 +182,6 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
         transcript: action.description,
         onEstimate: (review) => {
           if (isCurrent()) {
-            mealSavedRef.current = false;
             setState({
               kind: 'mealReview',
               transcript,
@@ -237,15 +235,9 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
 
           return;
         case 'logBodyFat':
-          setState({ kind: 'bodyFat', transcript, bodyFat: action });
-
-          return;
         case 'logWeight':
-          setState({ kind: 'weight', transcript, weighIn: action });
-
-          return;
         case 'logMeasurement':
-          setState({ kind: 'measurement', transcript, measurement: action });
+          setState({ kind: 'confirm', transcript, action });
 
           return;
         case 'logMeal':
@@ -274,7 +266,6 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
 
           return;
         case 'logCardio':
-          cardioSavedRef.current = false;
           setState({
             kind: 'cardio',
             transcript,
@@ -306,6 +297,7 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
   const submit = useCallback(
     (transcript: string, tool?: VoiceActionTool) => {
       const { signal, isCurrent } = start();
+      savedRef.current = false;
       setPendingVoiceAction(null);
       setState({ kind: 'working', transcript });
 
@@ -364,15 +356,17 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
     [close, openCoach]
   );
 
-  const closeSavedSheet = useCallback(
-    (saved: boolean) => {
-      close();
-      if (!saved) {
-        showWrongTaskNotice();
-      }
-    },
-    [close, showWrongTaskNotice]
-  );
+  const markSaved = useCallback(() => {
+    savedRef.current = true;
+  }, []);
+
+  const closeFlow = useCallback(() => {
+    const saved = savedRef.current;
+    close();
+    if (!saved) {
+      showWrongTaskNotice();
+    }
+  }, [close, showWrongTaskNotice]);
 
   const logMeal = useCallback(
     async ({ date, time, mealType, portionGrams, ingredients }: LogMealData) => {
@@ -388,7 +382,7 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
         mealName: state.review.meal.name,
         consumedTime: time,
       });
-      mealSavedRef.current = true;
+      savedRef.current = true;
       showSnackbar(
         'success',
         singleFoodOf(ingredients)
@@ -403,30 +397,12 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
     [router, showSnackbar, state, t]
   );
 
-  const closeMealReview = useCallback(() => {
-    close();
-    if (!mealSavedRef.current) {
-      showWrongTaskNotice();
-    }
-  }, [close, showWrongTaskNotice]);
-
   const cancel = useCallback(() => {
     close();
     if (state?.kind === 'workoutChoice') {
       showWrongTaskNotice();
     }
   }, [close, showWrongTaskNotice, state?.kind]);
-
-  const cardioLogged = useCallback(() => {
-    cardioSavedRef.current = true;
-  }, []);
-
-  const closeCardio = useCallback(() => {
-    close();
-    if (!cardioSavedRef.current) {
-      showWrongTaskNotice();
-    }
-  }, [close, showWrongTaskNotice]);
 
   const value = useMemo(() => ({ ready, submit }), [ready, submit]);
 
@@ -439,14 +415,10 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
         onCancel={cancel}
         onAskCoach={askCoach}
         onPickTool={submit}
-        onWeighInClose={closeSavedSheet}
-        onBodyFatClose={closeSavedSheet}
-        onMeasurementClose={closeSavedSheet}
         onLogMeal={logMeal}
-        onMealReviewClose={closeMealReview}
         onPickWorkout={openWorkoutPreview}
-        onCardioLogged={cardioLogged}
-        onCardioClose={closeCardio}
+        onSaved={markSaved}
+        onFlowClose={closeFlow}
       />
     </VoiceCommandContext.Provider>
   );

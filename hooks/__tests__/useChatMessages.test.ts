@@ -82,11 +82,13 @@ jest.mock('@/utils/coachAI', () => {
   return {
     AiCreditsError,
     isAiCreditsError: (error: unknown) => error instanceof AiCreditsError,
-    generateMealPlan: jest.fn(),
-    generateWorkoutPlan: jest.fn(),
     reportAiError: jest.fn(),
   };
 });
+jest.mock('@/utils/coachFeatures', () => ({
+  generateMealPlan: jest.fn(),
+  generateWorkoutPlan: jest.fn(),
+}));
 jest.mock('@/utils/coachMealEstimate', () => ({ trackMeal: jest.fn() }));
 jest.mock('@/utils/file', () => ({
   saveBase64ImageToFile: jest.fn().mockResolvedValue('meal.jpg'),
@@ -438,7 +440,7 @@ describe('useChatMessages with the reply service', () => {
     it.each(['GENERATE_MY_WORKOUTS', 'GENERATE_MEAL_PLAN'])(
       'never asks AI on the phone for an armed %s',
       async (intention) => {
-        const { generateMealPlan, generateWorkoutPlan } = jest.requireMock('@/utils/coachAI');
+        const { generateMealPlan, generateWorkoutPlan } = jest.requireMock('@/utils/coachFeatures');
         mockGetAiConfig.mockResolvedValue({
           provider: 'on-device',
           engine: 'gguf',

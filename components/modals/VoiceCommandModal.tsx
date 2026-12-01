@@ -5,27 +5,23 @@ import type { MealEstimateReview } from '@/components/camera/mealEstimateReview'
 import { CenteredModal } from '@/components/modals/CenteredModal';
 import { type LogCardioInitial, LogCardioModal } from '@/components/modals/LogCardioModal';
 import { type LogMealData, LogMealModal } from '@/components/modals/LogMealModal';
-import { type VoiceBodyFat, VoiceBodyFatSheet } from '@/components/modals/VoiceBodyFatSheet';
-import {
-  type VoiceMeasurement,
-  VoiceMeasurementSheet,
-} from '@/components/modals/VoiceMeasurementSheet';
-import { type VoiceWeighIn, VoiceWeightSheet } from '@/components/modals/VoiceWeightSheet';
+import { VoiceBodyFatSheet } from '@/components/modals/VoiceBodyFatSheet';
+import { CONFIRM_TITLE_KEYS } from '@/components/modals/voiceConfirmTitles';
+import { VoiceMeasurementSheet } from '@/components/modals/VoiceMeasurementSheet';
+import { VoiceWeightSheet } from '@/components/modals/VoiceWeightSheet';
 import { Button } from '@/components/theme/Button';
 import { ListRow } from '@/components/theme/ListRow';
 import type { MealType } from '@/database/models/NutritionLog';
 import { useTheme } from '@/hooks/useTheme';
 import type { MealEstimateProgressLine } from '@/utils/mealEstimateProgress';
 import { VOICE_TOOLS } from '@/utils/voiceCommand/tools';
-import type { VoiceActionTool } from '@/utils/voiceCommand/types';
+import type { VoiceActionTool, VoiceConfirmAction } from '@/utils/voiceCommand/types';
 import type { WorkoutChoice } from '@/utils/voiceCommand/workoutMatch';
 
 export type VoiceCommandModalState =
   | { kind: 'working'; transcript: string }
   | { kind: 'pick'; transcript: string; offered: VoiceActionTool[] }
-  | { kind: 'bodyFat'; transcript: string; bodyFat: VoiceBodyFat }
-  | { kind: 'weight'; transcript: string; weighIn: VoiceWeighIn }
-  | { kind: 'measurement'; transcript: string; measurement: VoiceMeasurement }
+  | { kind: 'confirm'; transcript: string; action: VoiceConfirmAction }
   | { kind: 'estimating'; transcript: string }
   | {
       kind: 'mealReview';
@@ -37,17 +33,39 @@ export type VoiceCommandModalState =
   | { kind: 'workoutChoice'; transcript: string; workouts: WorkoutChoice[] }
   | { kind: 'cardio'; transcript: string; initial: LogCardioInitial };
 
-const TITLE_KEYS: Record<VoiceCommandModalState['kind'], string> = {
+const TITLE_KEYS: Record<Exclude<VoiceCommandModalState['kind'], 'confirm'>, string> = {
   working: 'voiceInput.command.workingTitle',
   pick: 'voiceInput.command.pickTitle',
-  bodyFat: 'voiceInput.command.bodyFat.title',
-  weight: 'voiceInput.command.weight.title',
-  measurement: 'voiceInput.command.measurement.title',
   estimating: 'voiceInput.command.mealTitle',
   mealReview: 'voiceInput.command.mealTitle',
   workoutChoice: 'voiceInput.command.workoutTitle',
   cardio: 'cardio.title',
 };
+
+function titleKeyOf(state: VoiceCommandModalState | null): string {
+  if (state === null) {
+    return TITLE_KEYS.working;
+  }
+
+  return state.kind === 'confirm' ? CONFIRM_TITLE_KEYS[state.action.kind] : TITLE_KEYS[state.kind];
+}
+
+function ConfirmSheet({
+  action,
+  onClose,
+}: {
+  action: VoiceConfirmAction;
+  onClose: (saved: boolean) => void;
+}) {
+  switch (action.kind) {
+    case 'logWeight':
+      return <VoiceWeightSheet weighIn={action} onClose={onClose} />;
+    case 'logBodyFat':
+      return <VoiceBodyFatSheet bodyFat={action} onClose={onClose} />;
+    case 'logMeasurement':
+      return <VoiceMeasurementSheet measurement={action} onClose={onClose} />;
+  }
+}
 
 type VoiceCommandModalProps = {
   state: VoiceCommandModalState | null;
@@ -55,37 +73,23 @@ type VoiceCommandModalProps = {
   onCancel: () => void;
   onAskCoach: (transcript: string) => void;
   onPickTool: (transcript: string, tool: VoiceActionTool) => void;
-  onWeighInClose: (saved: boolean) => void;
-  onBodyFatClose: (saved: boolean) => void;
-  onMeasurementClose: (saved: boolean) => void;
   onLogMeal: (data: LogMealData) => Promise<void>;
-  onMealReviewClose: () => void;
   onPickWorkout: (workout: WorkoutChoice) => void;
-  onCardioLogged: () => void;
-  onCardioClose: () => void;
+  onSaved: () => void;
+  onFlowClose: () => void;
 };
 
-/**
- * Every stage of a voice command that needs the person's attention, in one modal: waiting for the
- * answer (cancellable), picking the tool they meant when no command could be run or the workout they
- * meant when several could be, and the sheets a command opens here (the weigh-in, the measurements, the meal review
- * and the walk or run). Those are its children, never siblings: iOS drops a second modal presented
- * beside the first.
- */
+// The sheets are children, never siblings: iOS drops a second modal presented beside the first.
 export function VoiceCommandModal({
   state,
   progress,
   onCancel,
   onAskCoach,
   onPickTool,
-  onWeighInClose,
-  onBodyFatClose,
-  onMeasurementClose,
   onLogMeal,
-  onMealReviewClose,
   onPickWorkout,
-  onCardioLogged,
-  onCardioClose,
+  onSaved,
+  onFlowClose,
 }: VoiceCommandModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -122,7 +126,7 @@ export function VoiceCommandModal({
     <CenteredModal
       visible={state !== null}
       onClose={onCancel}
-      title={t(TITLE_KEYS[state?.kind ?? 'working'])}
+      title={t(titleKeyOf(state))}
       footer={footer}
       scrollable
     >
@@ -171,19 +175,22 @@ export function VoiceCommandModal({
           </View>
         ) : null}
       </View>
-      {state?.kind === 'bodyFat' ? (
-        <VoiceBodyFatSheet bodyFat={state.bodyFat} onClose={onBodyFatClose} />
-      ) : null}
-      {state?.kind === 'weight' ? (
-        <VoiceWeightSheet weighIn={state.weighIn} onClose={onWeighInClose} />
-      ) : null}
-      {state?.kind === 'measurement' ? (
-        <VoiceMeasurementSheet measurement={state.measurement} onClose={onMeasurementClose} />
+      {state?.kind === 'confirm' ? (
+        <ConfirmSheet
+          action={state.action}
+          onClose={(saved) => {
+            if (saved) {
+              onSaved();
+            }
+
+            onFlowClose();
+          }}
+        />
       ) : null}
       {state?.kind === 'mealReview' ? (
         <LogMealModal
           visible
-          onClose={onMealReviewClose}
+          onClose={onFlowClose}
           meal={state.review.meal}
           ingredients={state.review.ingredients}
           initialDate={state.day}
@@ -192,12 +199,7 @@ export function VoiceCommandModal({
         />
       ) : null}
       {state?.kind === 'cardio' ? (
-        <LogCardioModal
-          visible
-          initial={state.initial}
-          onLogged={onCardioLogged}
-          onClose={onCardioClose}
-        />
+        <LogCardioModal visible initial={state.initial} onLogged={onSaved} onClose={onFlowClose} />
       ) : null}
     </CenteredModal>
   );

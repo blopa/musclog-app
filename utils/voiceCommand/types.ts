@@ -149,6 +149,11 @@ export type VoiceAction =
 
 export type VoiceActionKind = VoiceAction['kind'];
 
+export type VoiceConfirmAction = Extract<
+  VoiceAction,
+  { kind: 'logWeight' | 'logBodyFat' | 'logMeasurement' }
+>;
+
 export type VoiceRejection =
   'noAction' | 'cantDetermine' | 'missingFood' | 'sourceNotEarlier' | 'unreadable';
 

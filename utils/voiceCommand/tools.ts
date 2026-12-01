@@ -33,6 +33,7 @@ export type VoiceToolDefinition = {
   titleKey: string;
   labelKey: string;
   needsCamera?: boolean;
+  pastOnly?: true;
   native: {
     description: string;
     slots: Partial<Record<VoiceSlotKey, string>>;
@@ -111,6 +112,7 @@ export const VOICE_TOOLS: Record<VoiceActionTool, VoiceToolDefinition> = {
   },
   log_weight: {
     effect: 'confirm',
+    pastOnly: true,
     promptLine: 'log_weight: record the body weight said. weight = the number, day.',
     promptExamples: [['I weigh 82.4 kilos', '{"tool":"log_weight","weight":"82.4"}']],
     titleKey: 'voiceInput.command.tool.logWeight',
@@ -208,6 +210,7 @@ export const VOICE_TOOLS: Record<VoiceActionTool, VoiceToolDefinition> = {
   },
   log_cardio: {
     effect: 'confirm',
+    pastOnly: true,
     promptLine:
       'log_cardio: a walk or run already done, with distance or time. activity, day. No other sport.',
     promptExamples: [['I ran 5 km in 30 minutes', '{"tool":"log_cardio","activity":"run"}']],
@@ -237,6 +240,7 @@ export const VOICE_TOOLS: Record<VoiceActionTool, VoiceToolDefinition> = {
   },
   log_body_fat: {
     effect: 'confirm',
+    pastOnly: true,
     promptLine: 'log_body_fat: record a measured body fat percentage. day.',
     promptExamples: [['My body fat is 21.5 percent', '{"tool":"log_body_fat"}']],
     titleKey: 'voiceInput.command.tool.logBodyFat',
@@ -252,6 +256,7 @@ export const VOICE_TOOLS: Record<VoiceActionTool, VoiceToolDefinition> = {
   },
   log_measurement: {
     effect: 'confirm',
+    pastOnly: true,
     promptLine:
       'log_measurement: a body size (waist, chest, hips, arms, thighs, calves, neck, shoulders). body_part, day.',
     promptExamples: [['My waist is 84 cm', '{"tool":"log_measurement","body_part":"waist"}']],
@@ -300,7 +305,14 @@ export function resolveVoiceCommand(
     return { ok: false, reason: VOICE_NON_ACTIONS[command.tool].reason };
   }
 
-  return VOICE_TOOLS[command.tool].resolve(command, context);
+  const tool = VOICE_TOOLS[command.tool];
+  if (tool.pastOnly && command.day === 'tomorrow') {
+    return context.chosen
+      ? tool.resolve({ ...command, day: null }, context)
+      : { ok: false, reason: 'cantDetermine' };
+  }
+
+  return tool.resolve(command, context);
 }
 
 export function isVoiceActionTool(name: string): name is VoiceActionTool {

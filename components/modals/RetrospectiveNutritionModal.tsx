@@ -7,7 +7,7 @@ import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useTheme } from '@/hooks/useTheme';
 import AiService from '@/services/AiService';
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
-import { parseRetrospectiveNutrition } from '@/utils/coachAI';
+import { parseRetrospectiveNutrition } from '@/utils/coachFeatures';
 import { handleError } from '@/utils/handleError';
 import { showSnackbar } from '@/utils/snackbarService';
 

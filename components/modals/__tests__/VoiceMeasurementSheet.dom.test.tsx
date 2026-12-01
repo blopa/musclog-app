@@ -252,6 +252,16 @@ describe('VoiceMeasurementSheet', () => {
     expect(showSnackbar).toHaveBeenCalledWith('success', 'voiceInput.command.measurement.saved:2');
   });
 
+  it('writes once when Save is pressed twice before the write finishes', () => {
+    mockCreateMetrics.mockReturnValue(new Promise(() => {}));
+    renderSheet(measurement([{ type: 'waist', cm: 84 }]));
+
+    fireEvent.click(screen.getByText('common.save'));
+    fireEvent.click(screen.getByText('common.save'));
+
+    expect(mockCreateMetrics).toHaveBeenCalledTimes(1);
+  });
+
   it('closes unsaved when dismissed', () => {
     const { onClose } = renderSheet(measurement([{ type: 'waist', cm: 84 }]));
 

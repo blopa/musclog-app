@@ -27,11 +27,8 @@ import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useTheme } from '@/hooks/useTheme';
 import { recognizeText as ocrRecognizeText } from '@/services/OcrService';
-import {
-  extractMacrosFromLabelPhoto,
-  extractMacrosFromLabelText,
-  type MacroEstimate,
-} from '@/utils/coachAI';
+import { type MacroEstimate } from '@/utils/coachAI';
+import { extractMacrosFromLabelPhoto, extractMacrosFromLabelText } from '@/utils/coachFeatures';
 import { readFileAsStringAsync } from '@/utils/file';
 import { handleError } from '@/utils/handleError';
 import { showSnackbar } from '@/utils/snackbarService';

@@ -1,9 +1,5 @@
-import {
-  type CoachAIConfig,
-  generateWorkoutPlan,
-  getNutritionInsights,
-  parsePastNutrition,
-} from '../coachAI';
+import { type CoachAIConfig } from '../coachAI';
+import { generateWorkoutPlan, getNutritionInsights, parsePastNutrition } from '../coachFeatures';
 import { extractRecipe } from '../coachMealSteps';
 
 const mockCreate = jest.fn();

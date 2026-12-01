@@ -1,9 +1,5 @@
-import {
-  type CoachAIConfig,
-  getNutritionInsights,
-  requestStructured,
-  sendCoachMessage,
-} from '../coachAI';
+import { type CoachAIConfig, requestStructured, sendCoachMessage } from '../coachAI';
+import { getNutritionInsights } from '../coachFeatures';
 import { clearLlmUsage, getRecentLlmUsage } from '../llmUsage';
 
 const mockOpenAiCreate = jest.fn();

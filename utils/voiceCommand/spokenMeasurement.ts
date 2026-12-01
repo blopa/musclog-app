@@ -3,10 +3,9 @@ import { displayToCm } from '@/utils/unitConversion';
 import { PART_WORDS } from '@/utils/voiceCommand/spokenMeasurementWords';
 import {
   foldSpoken,
-  halfLengthAt,
   isConnector,
-  readSpelledNumber,
-  type SpokenToken,
+  readFigure,
+  type SpokenLexeme,
   spokenWords,
   tokenizeSpoken,
   unitTable,
@@ -53,7 +52,7 @@ const IN_WORD = 'in';
 
 const MAX_WORDS_BETWEEN = 4;
 
-type Token = SpokenToken & { kind: 'number' | 'word' | 'quote' };
+type Token = SpokenLexeme & { kind: 'digits' | 'word' | 'quote' };
 
 function partOf(word: string): VoiceMeasurementPart | null {
   const exact = PART_EXACT.get(word);
@@ -74,17 +73,10 @@ function unitOfWord(word: string): SpokenLengthUnit | null {
 }
 
 function tokenize(transcript: string): Token[] {
-  return tokenizeSpoken(transcript).flatMap<Token>((token) => {
-    if (token.kind === 'digits') {
-      return [{ ...token, kind: 'number' as const }];
-    }
-
-    if (token.kind === 'word' || token.kind === 'quote') {
-      return [{ ...token, kind: token.kind }];
-    }
-
-    return [];
-  });
+  return tokenizeSpoken(transcript).filter(
+    (token): token is Token =>
+      token.kind === 'digits' || token.kind === 'word' || token.kind === 'quote'
+  );
 }
 
 type Element =
@@ -121,24 +113,12 @@ function elementsOf(tokens: Token[]): Element[] {
   let index = 0;
   while (index < tokens.length) {
     const token = tokens[index];
-    let read: { value: number; length: number } | null = null;
-    if (token.kind === 'number' && token.value !== null) {
-      read = { value: token.value, length: 1 };
-    } else if (token.kind === 'word') {
-      read = readSpelledNumber(tokens, index);
-    }
-
+    const read = readFigure(tokens, index);
     const part = token.kind === 'word' ? partOf(token.word) : null;
     if (read && !part) {
-      const halfLength = halfLengthAt(tokens, index + read.length);
-      const end = index + read.length + halfLength;
+      const end = index + read.length;
       const unit = unitAfter(tokens, end);
-      elements.push({
-        kind: 'number',
-        at: index,
-        value: read.value + (halfLength > 0 ? 0.5 : 0),
-        unit: unit?.unit ?? null,
-      });
+      elements.push({ kind: 'number', at: index, value: read.value, unit: unit?.unit ?? null });
       index = end + (unit?.length ?? 0);
       continue;
     }

@@ -81,6 +81,10 @@ export const HALF_WORDS = spokenWords(
 
 export const CONNECTOR_WORDS = spokenWords('and und en y e et i и с ve plus');
 
+export const DECIMAL_WORDS = spokenWords(
+  'point dot comma virgula coma virgule komma przecinek virgola virgul запятая точка'
+);
+
 export const TURKISH_ONES = spokenWords('bir iki üç dört beş altı yedi sekiz dokuz');
 
 export const HUNDRED_WORDS = spokenWords(
@@ -97,7 +101,7 @@ export type SpokenLexeme = SpokenToken & {
 };
 
 export function tokenizeSpoken(transcript: string): SpokenLexeme[] {
-  const text = normalizeSpoken(transcript).replace(/\b([ap])\.\s?m\b\.?/g, '$1m');
+  const text = normalizeSpoken(transcript);
   const pattern = /(\d{1,3}(?::\d{2}){1,2})|(\d+(?:[.,]\d+)?)|([a-zß-ɏЀ-ӿ]+)|([/%])|(["″”“]|'')/g;
   return [...text.matchAll(pattern)].map((match) => {
     const [raw, clock, digits, word, symbol] = match;
@@ -129,7 +133,10 @@ export function unitTable<T>(entries: [T, readonly string[]][]): (word: string) 
 export type SpokenRead = { value: number; length: number };
 
 export function normalizeSpoken(text: string): string {
-  return toAsciiDigits(text).normalize('NFC').toLowerCase();
+  return toAsciiDigits(text)
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/\b([ap])\.\s?m\b\.?/g, '$1m');
 }
 
 export function isNumberWord(
@@ -227,4 +234,60 @@ export function halfLengthAt(tokens: SpokenToken[], index: number): number {
   }
 
   return isHalf(tokens[cursor]) ? cursor + 1 - index : 0;
+}
+
+function readWholeFigure(tokens: SpokenLexeme[], index: number): SpokenRead | null {
+  const token = tokens[index];
+  if (token?.kind === 'digits') {
+    return token.value === null ? null : { value: token.value, length: 1 };
+  }
+
+  return token?.kind === 'word' ? readSpelledNumber(tokens, index) : null;
+}
+
+function readDecimalDigits(
+  tokens: SpokenLexeme[],
+  start: number
+): { text: string; length: number } {
+  let text = '';
+  let length = 0;
+  for (const token of tokens.slice(start)) {
+    if (token.kind === 'digits' && /^\d+$/.test(token.raw)) {
+      text += token.raw;
+    } else if (isNumberWord(token) && Number.isInteger(token.value) && token.value < 10) {
+      text += String(token.value);
+    } else {
+      break;
+    }
+
+    length += 1;
+  }
+
+  return { text, length };
+}
+
+export function readFigure(tokens: SpokenLexeme[], index: number): SpokenRead | null {
+  const whole = readWholeFigure(tokens, index);
+  if (!whole) {
+    return null;
+  }
+
+  const next = index + whole.length;
+  const half = halfLengthAt(tokens, next);
+  if (half > 0) {
+    return { value: whole.value + 0.5, length: whole.length + half };
+  }
+
+  if (!Number.isInteger(whole.value) || !DECIMAL_WORDS.has(tokens[next]?.word ?? '')) {
+    return whole;
+  }
+
+  const decimals = readDecimalDigits(tokens, next + 1);
+
+  return decimals.text === ''
+    ? whole
+    : {
+        value: Number(`${whole.value}.${decimals.text}`),
+        length: whole.length + 1 + decimals.length,
+      };
 }
