@@ -1988,3 +1988,17 @@ shows no price when the lookup returns null.
 
 `getMonthlyPriceString` (`services/premium/revenueCat.ts`) files code 16 under `network`, which
 `premiumFailureReport` never sends. Other store codes in the price stage are still reported.
+
+## Supporter offer lookup reported Google Play's own problems (2026-12-01)
+
+### Symptom
+
+Sentry `supporter-offer-failed` with `store_error_code` 2 (`STORE_PROBLEM_ERROR`) from an Android emulator on
+release 2.19.3: the store could not answer the product lookup. A Play Store that is missing, outdated or
+signed out is not something Musclog can fix, and the sheet already says it could not reach the store.
+
+### Fix
+
+`failureOf` (`services/supporter/supporterService.ts`) files store codes 2 and 16 (RevenueCat's own backend)
+under `network`, which `supporterFailureReport` never sends, at every supporter stage. Other store codes are
+still reported. The Premium price lookup still reports code 2 (`premiumFailureReport` has no rule for it).

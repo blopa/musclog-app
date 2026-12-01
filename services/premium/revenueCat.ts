@@ -17,6 +17,7 @@ export const STORE_ALREADY_PURCHASED = '6';
 export const STORE_PAYMENT_PENDING = '20';
 export const STORE_OFFLINE_ERROR = '35';
 export const STORE_BACKEND_ERROR = '16';
+export const STORE_PROBLEM_ERROR = '2';
 
 /** The store's two ways of saying the connection failed: nothing Musclog or the person did wrong. */
 export function isStoreNetworkError(code: string | undefined): boolean {
