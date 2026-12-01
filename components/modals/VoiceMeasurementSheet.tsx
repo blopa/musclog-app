@@ -4,14 +4,14 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
+import { DatePickerInput } from '@/components/modals/DatePickerInput';
+import { DatePickerModal } from '@/components/modals/DatePickerModal';
 import { Button } from '@/components/theme/Button';
 import { Chip } from '@/components/theme/Chip';
 import { IconButton } from '@/components/theme/IconButton';
 import { NumericTextField } from '@/components/theme/NumericTextField';
-import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { useSettings } from '@/hooks/useSettings';
-import { useVoiceDayChoice } from '@/hooks/useVoiceDayChoice';
 import { localDayStartMs } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
 import { getDecimalSeparator, parseStrictLocalizedNumber } from '@/utils/localizedDecimalInput';
@@ -65,7 +65,8 @@ export function VoiceMeasurementSheet({ measurement, onClose }: VoiceMeasurement
       return { type, draft, readDraft: draft, readCm: cm };
     })
   );
-  const { days, dayTime, setDayTime, dayLabel } = useVoiceDayChoice(measurement.day);
+  const [day, setDay] = useState(measurement.day);
+  const [isPickingDay, setIsPickingDay] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
   const parsed = rows.map((row) => parseStrictLocalizedNumber(row.draft, separator));
@@ -88,7 +89,7 @@ export function VoiceMeasurementSheet({ measurement, onClose }: VoiceMeasurement
     }
 
     setIsSaving(true);
-    const date = localDayStartMs(new Date(dayTime));
+    const date = localDayStartMs(day);
     const timezone = getCurrentTimezone();
     try {
       const metrics = rows.map((row, index) => ({
@@ -186,14 +187,22 @@ export function VoiceMeasurementSheet({ measurement, onClose }: VoiceMeasurement
             </View>
           </View>
         ) : null}
-        <SegmentedControl
-          variant="pill"
-          fullWidth
-          options={days.map((day) => ({ value: String(day.getTime()), label: dayLabel(day) }))}
-          value={String(dayTime)}
-          onValueChange={(next) => setDayTime(Number(next))}
+        <DatePickerInput
+          selectedDate={day}
+          onPress={() => setIsPickingDay(true)}
+          variant="default"
         />
       </View>
+      <DatePickerModal
+        visible={isPickingDay}
+        onClose={() => setIsPickingDay(false)}
+        selectedDate={day}
+        maxDate={new Date()}
+        onDateSelect={(date) => {
+          setDay(date);
+          setIsPickingDay(false);
+        }}
+      />
     </BottomPopUp>
   );
 }

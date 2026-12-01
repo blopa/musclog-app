@@ -3,12 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
+import { DatePickerInput } from '@/components/modals/DatePickerInput';
+import { DatePickerModal } from '@/components/modals/DatePickerModal';
 import { Button } from '@/components/theme/Button';
 import { NumericTextField } from '@/components/theme/NumericTextField';
-import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { useSettings } from '@/hooks/useSettings';
-import { useVoiceDayChoice } from '@/hooks/useVoiceDayChoice';
 import { localDayStartMs } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
 import { getDecimalSeparator, parseStrictLocalizedNumber } from '@/utils/localizedDecimalInput';
@@ -37,7 +37,8 @@ export function VoiceWeightSheet({ weighIn, onClose }: VoiceWeightSheetProps) {
           kgToDisplay(weighIn.weightKg, units)
         )
   );
-  const { days, dayTime, setDayTime, dayLabel } = useVoiceDayChoice(weighIn.day);
+  const [day, setDay] = useState(weighIn.day);
+  const [isPickingDay, setIsPickingDay] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const value = parseStrictLocalizedNumber(draft, separator);
   const isValid = value !== null && value > 0;
@@ -54,7 +55,7 @@ export function VoiceWeightSheet({ weighIn, onClose }: VoiceWeightSheetProps) {
         type: 'weight',
         value: displayToKg(value, units),
         unit: 'kg',
-        date: localDayStartMs(new Date(dayTime)),
+        date: localDayStartMs(day),
         timezone: getCurrentTimezone(),
       });
       showSnackbar('success', t('voiceInput.command.weight.saved'));
@@ -101,14 +102,22 @@ export function VoiceWeightSheet({ weighIn, onClose }: VoiceWeightSheetProps) {
             {t(getWeightUnitI18nKey(units))}
           </Text>
         </View>
-        <SegmentedControl
-          variant="pill"
-          fullWidth
-          options={days.map((day) => ({ value: String(day.getTime()), label: dayLabel(day) }))}
-          value={String(dayTime)}
-          onValueChange={(next) => setDayTime(Number(next))}
+        <DatePickerInput
+          selectedDate={day}
+          onPress={() => setIsPickingDay(true)}
+          variant="default"
         />
       </View>
+      <DatePickerModal
+        visible={isPickingDay}
+        onClose={() => setIsPickingDay(false)}
+        selectedDate={day}
+        maxDate={new Date()}
+        onDateSelect={(date) => {
+          setDay(date);
+          setIsPickingDay(false);
+        }}
+      />
     </BottomPopUp>
   );
 }
