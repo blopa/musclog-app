@@ -80,6 +80,7 @@
         "searchFood": "Wyszukaj produkt",
         "logWeight": "Zapisz moją wagę",
         "logMeasurement": "Zapisz pomiar ciała",
+        "logBodyFat": "Zapisz mój poziom tkanki tłuszczowej",
         "logMeal": "Zapisz posiłek",
         "addNote": "Zrób notatkę",
         "goTo": "Otwórz ekran",
@@ -102,6 +103,11 @@
         "saved": "Waga zapisana",
         "saveError": "Nie udało się zapisać wagi"
       },
+      "bodyFat": {
+        "title": "Zapisz swój poziom tkanki tłuszczowej",
+        "saved": "Poziom tkanki tłuszczowej zapisany",
+        "saveError": "Nie udało się zapisać poziomu tkanki tłuszczowej"
+      },
       "measurement": {
         "title": "Zapisz swoje pomiary",
         "hint": "Sprawdź liczby przed zapisaniem.",
@@ -119,6 +125,7 @@
         "searchFood": "„Wyszukaj płatki owsiane na obiad”",
         "logWeight": "„Ważę 82,4”",
         "logMeasurement": "„Talia ma 84 centymetry”",
+        "logBodyFat": "„Mój poziom tkanki tłuszczowej wynosi 18 procent”",
         "logMeal": "„Zjadłem dwa jajka i tost”",
         "addNote": "„Notatka: kup więcej płatków owsianych”",
         "goTo": "„Pokaż mój przegląd tygodnia”",

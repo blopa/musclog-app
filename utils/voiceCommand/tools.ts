@@ -3,6 +3,7 @@ import {
   resolveAskCoach,
   resolveCopyMeal,
   resolveGoTo,
+  resolveLogBodyFat,
   resolveLogCardio,
   resolveLogMeal,
   resolveLogMeasurement,
@@ -233,6 +234,21 @@ export const VOICE_TOOLS: Record<VoiceActionTool, VoiceToolDefinition> = {
       examples: [{ say: 'Scan this barcode', arguments: '{"camera_mode":"barcode"}' }],
     },
     resolve: resolveOpenCamera,
+  },
+  log_body_fat: {
+    effect: 'confirm',
+    promptLine: 'log_body_fat: record a measured body fat percentage. day.',
+    promptExamples: [['My body fat is 21.5 percent', '{"tool":"log_body_fat"}']],
+    titleKey: 'voiceInput.command.tool.logBodyFat',
+    labelKey: 'voiceInput.command.capability.logBodyFat',
+    native: {
+      description: 'Record a body fat percentage the person measured and says.',
+      slots: { day: 'The day of the measurement.' },
+      examples: [
+        { say: 'My body fat was 21.5 percent yesterday', arguments: '{"day":"yesterday"}' },
+      ],
+    },
+    resolve: resolveLogBodyFat,
   },
   log_measurement: {
     effect: 'confirm',

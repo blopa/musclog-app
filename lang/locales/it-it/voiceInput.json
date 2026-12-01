@@ -80,6 +80,7 @@
         "searchFood": "Cerca un alimento",
         "logWeight": "Registra il mio peso",
         "logMeasurement": "Registra una misura corporea",
+        "logBodyFat": "Registra la mia percentuale di grasso corporeo",
         "logMeal": "Registra un pasto",
         "addNote": "Prendi una nota",
         "goTo": "Apri una schermata",
@@ -102,6 +103,11 @@
         "saved": "Peso salvato",
         "saveError": "Impossibile salvare il tuo peso"
       },
+      "bodyFat": {
+        "title": "Registra la tua percentuale di grasso corporeo",
+        "saved": "Percentuale di grasso corporeo salvata",
+        "saveError": "Impossibile salvare la tua percentuale di grasso corporeo"
+      },
       "measurement": {
         "title": "Registra le tue misure",
         "hint": "Controlla i numeri prima di salvare.",
@@ -119,6 +125,7 @@
         "searchFood": "“Cerca fiocchi d’avena per il pranzo”",
         "logWeight": "“Peso 82,4”",
         "logMeasurement": "“La mia vita è 84 centimetri”",
+        "logBodyFat": "“La mia percentuale di grasso corporeo è del 18 per cento”",
         "logMeal": "“Ho mangiato due uova e pane tostato”",
         "addNote": "“Nota: comprare altra avena”",
         "goTo": "“Mostrami la mia revisione settimanale”",

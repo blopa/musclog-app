@@ -85,6 +85,7 @@ jest.mock('@/components/modals/VoiceCommandModal', () => ({
     onPickTool,
     onWeighInClose,
     onMeasurementClose,
+    onBodyFatClose,
     onLogMeal,
     onMealReviewClose,
     onPickWorkout,
@@ -101,6 +102,7 @@ jest.mock('@/components/modals/VoiceCommandModal', () => ({
     onPickTool: (transcript: string, tool: string) => void;
     onWeighInClose: (saved: boolean) => void;
     onMeasurementClose: (saved: boolean) => void;
+    onBodyFatClose: (saved: boolean) => void;
     onLogMeal: (data: unknown) => Promise<void>;
     onMealReviewClose: () => void;
     onPickWorkout: (workout: { templateId: string; name: string; planId?: string }) => void;
@@ -129,6 +131,9 @@ jest.mock('@/components/modals/VoiceCommandModal', () => ({
       ) : null}
       {state?.kind === 'measurement' ? (
         <button onClick={() => onMeasurementClose(true)}>modal-measurement-saved</button>
+      ) : null}
+      {state?.kind === 'bodyFat' ? (
+        <button onClick={() => onBodyFatClose(true)}>modal-body-fat-saved</button>
       ) : null}
       {state?.kind === 'weight' ? (
         <button onClick={() => onWeighInClose(true)}>modal-weigh-saved</button>
@@ -513,6 +518,19 @@ describe('VoiceCommandProvider', () => {
     await waitFor(() => expect(screen.getByTestId('modal-state').textContent).toBe('weight'));
     expect(mockNavigate).not.toHaveBeenCalled();
     expect(mockLogTrackedMeal).not.toHaveBeenCalled();
+  });
+
+  it('opens the body-fat confirmation for a logBodyFat action', async () => {
+    mockInterpret.mockResolvedValue({
+      kind: 'action',
+      offered: ['log_body_fat'],
+      action: { kind: 'logBodyFat', day: DAY, percentage: 18 },
+    });
+    renderProvider();
+    fireEvent.click(screen.getByText('submit'));
+    await waitFor(() => expect(screen.getByTestId('modal-state').textContent).toBe('bodyFat'));
+    fireEvent.click(screen.getByText('modal-body-fat-saved'));
+    expect(screen.getByTestId('modal-state').textContent).toBe('closed');
   });
 
   it('shows the measurement state for a logMeasurement action and writes nothing itself', async () => {

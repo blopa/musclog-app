@@ -15,6 +15,7 @@ export const VOICE_ACTION_TOOLS = [
   'log_cardio',
   'open_camera',
   'log_measurement',
+  'log_body_fat',
 ] as const;
 export type VoiceActionTool = (typeof VOICE_ACTION_TOOLS)[number];
 
@@ -130,6 +131,7 @@ export type VoiceAction =
       mealType: MealType;
       description: string;
     }
+  | { kind: 'logBodyFat'; day: Date; percentage: number | null }
   | { kind: 'logMeasurement'; day: Date; entries: VoiceMeasurementEntry[] }
   | { kind: 'addNote'; body: string }
   | { kind: 'goTo'; screen: VoiceScreen }

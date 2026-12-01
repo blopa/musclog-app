@@ -80,6 +80,7 @@
         "searchFood": "Buscar un alimento",
         "logWeight": "Registrar mi peso",
         "logMeasurement": "Registrar una medida corporal",
+        "logBodyFat": "Registrar mi grasa corporal",
         "logMeal": "Registrar una comida",
         "addNote": "Tomar una nota",
         "goTo": "Abrir una pantalla",
@@ -102,6 +103,11 @@
         "saved": "Peso guardado",
         "saveError": "No se pudo guardar tu peso"
       },
+      "bodyFat": {
+        "title": "Registra tu grasa corporal",
+        "saved": "Grasa corporal guardada",
+        "saveError": "No se pudo guardar tu grasa corporal"
+      },
       "measurement": {
         "title": "Registra tus medidas",
         "hint": "Revisa los números antes de guardar.",
@@ -119,6 +125,7 @@
         "searchFood": "“Busca avena para el almuerzo”",
         "logWeight": "“Peso 82,4”",
         "logMeasurement": "“Mi cintura mide 84 centímetros”",
+        "logBodyFat": "“Mi grasa corporal es del 18 por ciento”",
         "logMeal": "“Comí dos huevos y tostadas”",
         "addNote": "“Nota: comprar más avena”",
         "goTo": "“Muéstrame mi revisión semanal”",

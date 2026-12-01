@@ -55,6 +55,11 @@ jest.mock('@/components/theme/Button', () => ({
     <button onClick={onPress}>{label}</button>
   ),
 }));
+jest.mock('@/components/modals/VoiceBodyFatSheet', () => ({
+  VoiceBodyFatSheet: ({ onClose }: { onClose: (saved: boolean) => void }) => (
+    <button onClick={() => onClose(true)}>body-fat-saved</button>
+  ),
+}));
 jest.mock('@/components/modals/VoiceWeightSheet', () => ({
   VoiceWeightSheet: ({ onClose }: { onClose: (saved: boolean) => void }) => (
     <div>
@@ -136,6 +141,7 @@ function renderModal(
     onPickTool: jest.fn(),
     onWeighInClose: jest.fn(),
     onMeasurementClose: jest.fn(),
+    onBodyFatClose: jest.fn(),
     onLogMeal: jest.fn(async () => {}),
     onMealReviewClose: jest.fn(),
     onPickWorkout: jest.fn(),
@@ -162,6 +168,7 @@ describe('VoiceCommandModal', () => {
         onPickTool={jest.fn()}
         onWeighInClose={jest.fn()}
         onMeasurementClose={jest.fn()}
+        onBodyFatClose={jest.fn()}
         onLogMeal={jest.fn()}
         onMealReviewClose={jest.fn()}
         onPickWorkout={jest.fn()}
@@ -278,6 +285,16 @@ describe('VoiceCommandModal', () => {
 
     fireEvent.click(screen.getByText('weight-dismissed'));
     expect(onWeighInClose).toHaveBeenLastCalledWith(false);
+  });
+
+  it('mounts the body-fat sheet and reports a save', () => {
+    const { onBodyFatClose } = renderModal({
+      kind: 'bodyFat',
+      transcript: TRANSCRIPT,
+      bodyFat: { kind: 'logBodyFat', day: new Date(2026, 10, 26), percentage: 18 },
+    });
+    fireEvent.click(screen.getByText('body-fat-saved'));
+    expect(onBodyFatClose).toHaveBeenCalledWith(true);
   });
 
   it('mounts the measurement sheet and reports whether it saved', () => {

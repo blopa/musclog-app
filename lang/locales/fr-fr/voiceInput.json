@@ -80,6 +80,7 @@
         "searchFood": "Rechercher un aliment",
         "logWeight": "Noter mon poids",
         "logMeasurement": "Noter une mesure corporelle",
+        "logBodyFat": "Noter mon taux de masse grasse",
         "logMeal": "Noter un repas",
         "addNote": "Prendre une note",
         "goTo": "Ouvrir un écran",
@@ -102,6 +103,11 @@
         "saved": "Poids enregistré",
         "saveError": "Ton poids n’a pas pu être enregistré"
       },
+      "bodyFat": {
+        "title": "Noter ton taux de masse grasse",
+        "saved": "Taux de masse grasse enregistré",
+        "saveError": "Ton taux de masse grasse n’a pas pu être enregistré"
+      },
       "measurement": {
         "title": "Noter tes mensurations",
         "hint": "Vérifie les chiffres avant d’enregistrer.",
@@ -119,6 +125,7 @@
         "searchFood": "« Cherche de l’avoine pour le déjeuner »",
         "logWeight": "« Je pèse 82,4 »",
         "logMeasurement": "« Ma taille fait 84 centimètres »",
+        "logBodyFat": "« Mon taux de masse grasse est de 18 pour cent »",
         "logMeal": "« J’ai mangé deux œufs et des tartines »",
         "addNote": "« Note : acheter plus d’avoine »",
         "goTo": "« Montre-moi mon bilan hebdomadaire »",
