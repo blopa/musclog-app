@@ -20,7 +20,8 @@
         "paused": "In pausa: {{received}} di {{total}}",
         "downloading": "Download in corso: {{received}} di {{total}}",
         "verifying": "Verifica del download…",
-        "installing": "Completamento dell’installazione…"
+        "installing": "Completamento dell’installazione…",
+        "importing": "Copia dei file"
       },
       "failure": {
         "noSpace": "Il telefono ha esaurito lo spazio. Libera un po’ di spazio e riprova.",
@@ -44,6 +45,26 @@
         "message": "L’IA sul dispositivo smetterà di funzionare finché non scaricherai di nuovo il modello. I tuoi dati non cambiano.",
         "messageWithTextModel": "L’IA sul dispositivo smetterà di funzionare finché non scaricherai di nuovo il modello. Anche il modello per la chat opzionale viene eliminato. I tuoi dati non cambiano.",
         "messageWithAddOns": "L’IA sul dispositivo smetterà di funzionare finché non scaricherai di nuovo il modello. Anche i download facoltativi vengono eliminati. I tuoi dati non cambiano."
+      },
+      "import": {
+        "button": "Importa da file",
+        "title": "Importa i file del modello",
+        "body": "Hai già il file del modello? Scaricalo da Hugging Face su questo o un altro dispositivo, poi selezionalo qui. Musclog non scarica nulla.",
+        "filesLabel": "File da selezionare",
+        "sizeLine": "{{name}} ({{size}})",
+        "optionalFile": "Facoltativo: serve per leggere le foto",
+        "getFiles": "Apri la pagina di download",
+        "pick": "Scegli i file",
+        "errors": {
+          "noModelFile": "Manca il file principale del modello. Scegli il file indicato sopra.",
+          "unknownFile": "Uno di questi file non fa parte di questo modello. Scegli solo i file indicati sopra.",
+          "duplicate": "Lo stesso file è stato scelto due volte. Scegli ogni file una sola volta.",
+          "busy": "Un altro download o importazione è in corso. Riprova quando finisce.",
+          "noSpace": "Spazio libero insufficiente per importare questi file.",
+          "checksum": "Questi file non sono la versione esatta che serve a Musclog, quindi non sono stati installati. Scaricali di nuovo dalla pagina sopra.",
+          "storage": "I file non sono stati copiati. Controlla lo spazio libero e riprova.",
+          "unsupported": "L’importazione non è disponibile su questo dispositivo."
+        }
       }
     },
     "routerModel": {

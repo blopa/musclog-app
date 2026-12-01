@@ -20,7 +20,8 @@
         "paused": "Pausiert: {{received}} von {{total}}",
         "downloading": "Wird heruntergeladen: {{received}} von {{total}}",
         "verifying": "Download wird geprüft…",
-        "installing": "Installation wird abgeschlossen…"
+        "installing": "Installation wird abgeschlossen…",
+        "importing": "Dateien werden kopiert"
       },
       "failure": {
         "noSpace": "Auf dem Gerät ist der Speicher voll. Gib etwas Platz frei und versuche es erneut.",
@@ -44,6 +45,26 @@
         "message": "KI auf diesem Gerät funktioniert erst wieder, wenn du das Modell erneut herunterlädst. Deine Daten bleiben unverändert.",
         "messageWithTextModel": "KI auf diesem Gerät funktioniert erst wieder, wenn du das Modell erneut herunterlädst. Das optionale Chatmodell wird ebenfalls gelöscht. Deine Daten bleiben unverändert.",
         "messageWithAddOns": "KI auf diesem Gerät funktioniert erst wieder, wenn du das Modell erneut herunterlädst. Die optionalen Downloads werden ebenfalls gelöscht. Deine Daten bleiben unverändert."
+      },
+      "import": {
+        "button": "Aus Dateien importieren",
+        "title": "Modelldateien importieren",
+        "body": "Die Modelldatei hast du schon? Lade sie auf diesem oder einem anderen Gerät von Hugging Face herunter und wähle sie hier aus. Musclog lädt nichts herunter.",
+        "filesLabel": "Dateien zum Auswählen",
+        "sizeLine": "{{name}} ({{size}})",
+        "optionalFile": "Optional: nötig, um Fotos auszuwerten",
+        "getFiles": "Zur Download-Seite öffnen",
+        "pick": "Dateien auswählen",
+        "errors": {
+          "noModelFile": "Die Hauptmodelldatei fehlt. Wähle die oben aufgelistete Datei aus.",
+          "unknownFile": "Eine dieser Dateien gehört nicht zu diesem Modell. Wähle nur die oben aufgelisteten Dateien aus.",
+          "duplicate": "Dieselbe Datei wurde zweimal ausgewählt. Wähle jede Datei nur einmal aus.",
+          "busy": "Ein anderer Download oder Import läuft. Versuche es erneut, wenn er fertig ist.",
+          "noSpace": "Nicht genug freier Speicher, um diese Dateien zu importieren.",
+          "checksum": "Diese Dateien sind nicht die genaue Version, die Musclog braucht, daher wurden sie nicht installiert. Lade sie über die Seite oben erneut herunter.",
+          "storage": "Die Dateien konnten nicht kopiert werden. Prüfe deinen freien Speicher und versuche es erneut.",
+          "unsupported": "Importieren ist auf diesem Gerät nicht verfügbar."
+        }
       }
     },
     "routerModel": {

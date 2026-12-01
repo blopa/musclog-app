@@ -8,6 +8,7 @@ export type LocalModelInstallState =
   | { kind: 'notInstalled' }
   | { kind: 'downloading'; receivedBytes: number; totalBytes: number }
   | { kind: 'paused'; receivedBytes: number; totalBytes: number }
+  | { kind: 'importing'; copiedBytes: number; totalBytes: number }
   | { kind: 'verifying' }
   | { kind: 'installing' }
   | { kind: 'ready'; revision: string; withProjector: boolean }
@@ -35,6 +36,12 @@ export function totalDownloadBytes(
 
 export function isPublishedModel(manifest: Pick<LocalModelManifest, 'repo' | 'revision'>): boolean {
   return manifest.repo.includes('/') && /^[0-9a-f]{40}$/.test(manifest.revision);
+}
+
+export function modelRevisionPageUrl(
+  manifest: Pick<LocalModelManifest, 'repo' | 'revision'>
+): string {
+  return `https://huggingface.co/${manifest.repo}/tree/${manifest.revision}`;
 }
 
 export function modelFileUrl(manifest: LocalModelManifest, file: LocalModelFile): string {

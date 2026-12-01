@@ -71,6 +71,15 @@ jest.mock('@/components/modals/ConfirmationModal', () => ({
       </div>
     ) : null,
 }));
+jest.mock('@/components/localModels/ImportModelSheet', () => ({
+  ImportModelSheet: ({ visible, onClose }: { visible: boolean; onClose: () => void }) =>
+    visible ? (
+      <div>
+        <span>import-sheet</span>
+        <button onClick={onClose}>close-sheet</button>
+      </div>
+    ) : null,
+}));
 jest.mock('@/components/theme/ToggleInput', () => ({ ToggleInput: () => null }));
 jest.mock('@/components/theme/TextButton', () => ({
   TextButton: ({ label, onPress }: { label: string; onPress: () => void }) => (
@@ -264,5 +273,52 @@ describe('LocalModelCard', () => {
     render(<LocalModelCard selection={selection} allowDelete />);
     fireEvent.click(screen.getByText('onDeviceAi.model.actions.delete'));
     expect(screen.getByText('onDeviceAi.model.delete.message')).toBeTruthy();
+  });
+
+  describe('import from files', () => {
+    it('offers the import only while idle and when the device supports it', () => {
+      mockModel = { state: { kind: 'notInstalled' }, supported: false, updateAvailable: false };
+      const { rerender } = render(<LocalModelCard selection={selection} />);
+      expect(screen.queryByText('onDeviceAi.model.import.button')).toBeNull();
+
+      mockModel = { state: { kind: 'notInstalled' }, supported: true, updateAvailable: false };
+      rerender(<LocalModelCard selection={selection} />);
+      expect(screen.getByText('onDeviceAi.model.import.button')).toBeTruthy();
+
+      mockModel = {
+        state: { kind: 'failed', reason: 'network' },
+        supported: true,
+        updateAvailable: false,
+      };
+      rerender(<LocalModelCard selection={selection} />);
+      expect(screen.getByText('onDeviceAi.model.import.button')).toBeTruthy();
+
+      mockModel = { state: { kind: 'ready' }, supported: true, updateAvailable: false };
+      rerender(<LocalModelCard selection={selection} />);
+      expect(screen.queryByText('onDeviceAi.model.import.button')).toBeNull();
+    });
+
+    it('opens the import sheet from the card', () => {
+      mockModel = { state: { kind: 'notInstalled' }, supported: true, updateAvailable: false };
+      render(<LocalModelCard selection={selection} />);
+      expect(screen.queryByText('import-sheet')).toBeNull();
+      fireEvent.click(screen.getByText('onDeviceAi.model.import.button'));
+      expect(screen.getByText('import-sheet')).toBeTruthy();
+    });
+
+    it('shows importing progress with no pause or cancel', () => {
+      mockModel = {
+        state: { kind: 'importing', copiedBytes: 30, totalBytes: 100 },
+        supported: true,
+        projectorInstalled: false,
+        updateAvailable: false,
+      };
+      render(<LocalModelCard selection={selection} />);
+      expect(screen.getByRole('progressbar')).toBeTruthy();
+      expect(screen.getByText('onDeviceAi.model.state.importing')).toBeTruthy();
+      expect(screen.queryByText('onDeviceAi.model.actions.pause')).toBeNull();
+      expect(screen.queryByText('onDeviceAi.model.actions.cancel')).toBeNull();
+      expect(screen.queryByText('onDeviceAi.model.import.button')).toBeNull();
+    });
   });
 });

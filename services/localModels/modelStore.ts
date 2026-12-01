@@ -25,9 +25,12 @@ import {
   stopOf,
 } from '@/services/localModels/modelDownload';
 import {
+  ensureDirectory,
+  importUri,
   type InstalledLocalModel,
   modelPathsFromRecord,
   modelsUri,
+  partialUri,
   removeQuietly,
   reportModelFailure,
   rootUri,
@@ -36,6 +39,11 @@ import {
 import { ChecksumError, verifyAndInstall } from '@/services/localModels/modelInstall';
 import { reportAiEvent } from '@/utils/aiTelemetry';
 import { createListeners } from '@/utils/createListeners';
+import {
+  type ImportMatchFailure,
+  matchPickedFiles,
+  type PickedModelFile,
+} from '@/utils/localModels/importMatch';
 import {
   checkSpace,
   classifyDownloadFailure,
@@ -99,7 +107,13 @@ export type LocalModelStore = {
   resume(): Promise<void>;
   cancel(): Promise<void>;
   remove(): Promise<void>;
+  importFiles(picked: readonly PickedModelFile[]): Promise<ImportResult>;
 };
+
+export type ImportFailure =
+  ImportMatchFailure | 'busy' | 'unsupported' | 'noSpace' | 'checksum' | 'storage';
+
+export type ImportResult = { ok: true } | { ok: false; reason: ImportFailure };
 
 type LocalModelStoreInternals = LocalModelStore & {
   removeAfter(beforeFiles: () => Promise<void>): Promise<void>;
@@ -287,8 +301,16 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
           root,
           manifest,
           selection,
-          task,
-          saved,
+          sourceDir: partialUri(root, manifest),
+          isCancelled: () => isCancelled(task),
+          discardSource: async () => {
+            await removeQuietly(`${root}/.partial`);
+            await saved.write(null);
+          },
+          onInstalled: async () => {
+            await removeQuietly(`${root}/.partial`);
+            await saved.write(null);
+          },
           unload: unloadRuntimeQuietly,
           onPhase: (kind) => publish({ state: { kind } }),
         });
@@ -401,6 +423,94 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
     }
   }
 
+  function importFiles(picked: readonly PickedModelFile[]): Promise<ImportResult> {
+    return enqueue(() => runImport(picked));
+  }
+
+  async function runImport(picked: readonly PickedModelFile[]): Promise<ImportResult> {
+    if (running) {
+      return { ok: false, reason: 'busy' };
+    }
+
+    let root: string | null;
+    try {
+      root = baseUri();
+    } catch (error) {
+      reportModelFailure(error, 'import');
+      return { ok: false, reason: 'storage' };
+    }
+
+    if (!root || !onDeviceAiModule || !published) {
+      return { ok: false, reason: 'unsupported' };
+    }
+
+    const match = matchPickedFiles(manifest, picked);
+    if (!match.ok) {
+      return { ok: false, reason: match.reason };
+    }
+
+    const { selection, matched } = match;
+    if (
+      matched.some(
+        ({ picked: file, file: expected }) => file.size > 0 && file.size !== expected.bytes
+      )
+    ) {
+      return { ok: false, reason: 'checksum' };
+    }
+
+    const space = await getSpaceCheck(selection);
+    if (!space.enough) {
+      return { ok: false, reason: 'noSpace' };
+    }
+
+    const sourceDir = importUri(root, manifest);
+    const totalBytes = matched.reduce((sum, { file }) => sum + file.bytes, 0);
+    publish({ selection, state: { kind: 'importing', copiedBytes: 0, totalBytes } });
+    try {
+      await removeQuietly(`${root}/.import`);
+      await ensureDirectory(sourceDir);
+      let copiedBytes = 0;
+      for (const { picked: source, file } of matched) {
+        await FileSystem.copyAsync({ from: source.uri, to: `${sourceDir}/${file.path}` });
+        copiedBytes += file.bytes;
+        publish({ state: { kind: 'importing', copiedBytes, totalBytes } });
+      }
+
+      const discard = () => removeQuietly(`${root}/.import`);
+      await verifyAndInstall({
+        root,
+        manifest,
+        selection,
+        sourceDir,
+        isCancelled: () => false,
+        discardSource: discard,
+        onInstalled: discard,
+        unload: unloadRuntimeQuietly,
+        onPhase: (kind) => publish({ state: { kind } }),
+      });
+      await scanDisk();
+
+      return { ok: true };
+    } catch (error) {
+      await removeQuietly(`${root}/.import`);
+      if (error instanceof ChecksumError) {
+        fail('checksum');
+        reportAiEvent('local-model-checksum-mismatch', {
+          model: manifest.id,
+          revision: manifest.revision,
+          file: error.path,
+        });
+
+        return { ok: false, reason: 'checksum' };
+      }
+
+      fail('storage');
+      reportModelFailure(error, 'import');
+
+      return { ok: false, reason: 'storage' };
+    }
+  }
+
   async function resume(): Promise<void> {
     await start(snapshot.selection);
   }
@@ -413,6 +523,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
     }
 
     await removeQuietly(`${root}/.partial`);
+    await removeQuietly(`${root}/.import`);
     await saved.write(null);
   }
 
@@ -479,6 +590,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
         await beforeFiles();
         await removeQuietly(modelsUri(root));
         await removeQuietly(`${root}/.partial`);
+        await removeQuietly(`${root}/.import`);
         await saved.write(null);
         publish({ state: NOT_INSTALLED, updateAvailable: false, projectorInstalled: false });
       } catch (error) {
@@ -503,6 +615,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
     resume,
     cancel,
     remove: () => removeAfter(unloadRuntimeQuietly),
+    importFiles,
     removeAfter,
     resetForTests() {
       running = null;

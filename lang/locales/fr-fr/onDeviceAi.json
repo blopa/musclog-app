@@ -20,7 +20,8 @@
         "paused": "En pause : {{received}} sur {{total}}",
         "downloading": "Téléchargement : {{received}} sur {{total}}",
         "verifying": "Vérification du téléchargement…",
-        "installing": "Finalisation de l’installation…"
+        "installing": "Finalisation de l’installation…",
+        "importing": "Copie des fichiers"
       },
       "failure": {
         "noSpace": "Le téléphone n’a plus d’espace. Libère de la place et réessaie.",
@@ -44,6 +45,26 @@
         "message": "L’IA sur l’appareil cessera de fonctionner jusqu’à ce que tu télécharges à nouveau le modèle. Tes données ne sont pas touchées.",
         "messageWithTextModel": "L’IA sur l’appareil cessera de fonctionner jusqu’à ce que tu télécharges à nouveau le modèle. Le modèle de chat facultatif est supprimé aussi. Tes données ne sont pas touchées.",
         "messageWithAddOns": "L’IA sur l’appareil cessera de fonctionner jusqu’à ce que tu télécharges à nouveau le modèle. Les téléchargements facultatifs sont supprimés aussi. Tes données ne sont pas touchées."
+      },
+      "import": {
+        "button": "Importer depuis des fichiers",
+        "title": "Importer les fichiers du modèle",
+        "body": "Vous avez déjà le fichier du modèle ? Téléchargez-le depuis Hugging Face sur cet appareil ou un autre, puis choisissez-le ici. Musclog ne télécharge rien.",
+        "filesLabel": "Fichiers à choisir",
+        "sizeLine": "{{name}} ({{size}})",
+        "optionalFile": "Facultatif : nécessaire pour lire les photos",
+        "getFiles": "Ouvrir la page de téléchargement",
+        "pick": "Choisir les fichiers",
+        "errors": {
+          "noModelFile": "Le fichier principal du modèle manque. Choisissez le fichier indiqué ci-dessus.",
+          "unknownFile": "L’un de ces fichiers ne fait pas partie de ce modèle. Ne choisissez que les fichiers indiqués ci-dessus.",
+          "duplicate": "Le même fichier a été choisi deux fois. Choisissez chaque fichier une seule fois.",
+          "busy": "Un autre téléchargement ou import est en cours. Réessayez à la fin.",
+          "noSpace": "Pas assez d’espace libre pour importer ces fichiers.",
+          "checksum": "Ces fichiers ne sont pas la version exacte dont Musclog a besoin, ils n’ont donc pas été installés. Téléchargez-les à nouveau depuis la page ci-dessus.",
+          "storage": "Les fichiers n’ont pas pu être copiés. Vérifiez votre espace libre et réessayez.",
+          "unsupported": "L’import n’est pas disponible sur cet appareil."
+        }
       }
     },
     "routerModel": {

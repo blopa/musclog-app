@@ -75,6 +75,7 @@ function modelState(model: OnDeviceModelReading, deviceOk: boolean): OnDeviceSta
       return 'ready';
     case 'downloading':
     case 'paused':
+    case 'importing':
     case 'verifying':
     case 'installing':
       return 'downloading';
@@ -88,6 +89,10 @@ function modelState(model: OnDeviceModelReading, deviceOk: boolean): OnDeviceSta
 function modelProgress(state: LocalModelInstallState): number | null {
   if (state.kind === 'downloading' || state.kind === 'paused') {
     return downloadFraction(state.receivedBytes, state.totalBytes);
+  }
+
+  if (state.kind === 'importing') {
+    return downloadFraction(state.copiedBytes, state.totalBytes);
   }
 
   return state.kind === 'verifying' || state.kind === 'installing' ? 1 : null;

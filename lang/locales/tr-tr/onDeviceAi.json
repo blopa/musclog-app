@@ -20,7 +20,8 @@
         "paused": "Duraklatıldı: {{received}} / {{total}}",
         "downloading": "İndiriliyor: {{received}} / {{total}}",
         "verifying": "İndirme kontrol ediliyor…",
-        "installing": "Kurulum tamamlanıyor…"
+        "installing": "Kurulum tamamlanıyor…",
+        "importing": "Dosyalar kopyalanıyor"
       },
       "failure": {
         "noSpace": "Telefonda yer kalmadı. Biraz yer açıp tekrar deneyin.",
@@ -44,6 +45,26 @@
         "message": "Modeli yeniden indirene kadar cihaz üzerindeki yapay zekâ çalışmaz. Verileriniz etkilenmez.",
         "messageWithTextModel": "Modeli yeniden indirene kadar cihaz üzerindeki yapay zekâ çalışmaz. İsteğe bağlı sohbet modeli de silinir. Verileriniz etkilenmez.",
         "messageWithAddOns": "Modeli yeniden indirene kadar cihaz üzerindeki yapay zekâ çalışmaz. İsteğe bağlı indirmeler de silinir. Verileriniz etkilenmez."
+      },
+      "import": {
+        "button": "Dosyalardan içe aktar",
+        "title": "Model dosyalarını içe aktar",
+        "body": "Model dosyasına zaten sahip misiniz? Bu veya başka bir cihazda Hugging Face'ten indirip burada seçin. Musclog hiçbir şey indirmez.",
+        "filesLabel": "Seçilecek dosyalar",
+        "sizeLine": "{{name}} ({{size}})",
+        "optionalFile": "İsteğe bağlı: fotoğrafları okumak için gerekli",
+        "getFiles": "İndirme sayfasını aç",
+        "pick": "Dosyaları seç",
+        "errors": {
+          "noModelFile": "Ana model dosyası eksik. Yukarıda listelenen dosyayı seçin.",
+          "unknownFile": "Bu dosyalardan biri bu modele ait değil. Yalnızca yukarıda listelenen dosyaları seçin.",
+          "duplicate": "Aynı dosya iki kez seçildi. Her dosyayı bir kez seçin.",
+          "busy": "Başka bir indirme veya içe aktarma sürüyor. Bittiğinde tekrar deneyin.",
+          "noSpace": "Bu dosyaları içe aktarmak için yeterli boş alan yok.",
+          "checksum": "Bu dosyalar Musclog'un ihtiyaç duyduğu tam sürüm değil, bu yüzden kurulmadı. Yukarıdaki sayfadan yeniden indirin.",
+          "storage": "Dosyalar kopyalanamadı. Boş alanınızı kontrol edip tekrar deneyin.",
+          "unsupported": "İçe aktarma bu cihazda kullanılamıyor."
+        }
       }
     },
     "routerModel": {

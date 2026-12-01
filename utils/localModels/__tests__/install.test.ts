@@ -11,6 +11,7 @@ import {
   isCurrentInstall,
   isUpdateAvailable,
   modelFileUrl,
+  modelRevisionPageUrl,
   modelSupportsLanguage,
   parseInstalledRecord,
   requiredFreeBytes,
@@ -20,6 +21,14 @@ import {
 
 const WITH = { withProjector: true };
 const WITHOUT = { withProjector: false };
+
+describe('revision page', () => {
+  it('links the Hugging Face tree of the pinned revision', () => {
+    expect(modelRevisionPageUrl(LFM_VL_450M)).toBe(
+      `https://huggingface.co/LiquidAI/LFM2.5-VL-450M-GGUF/tree/${LFM_VL_450M.revision}`
+    );
+  });
+});
 
 describe('selection and sizes', () => {
   it('leaves the projector out when photos are not wanted', () => {

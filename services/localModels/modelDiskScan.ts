@@ -37,6 +37,8 @@ export async function inspectDisk(options: {
     await removeQuietly(`${modelsDir}/${name}`);
   }
 
+  await removeQuietly(`${root}/.import`);
+
   const partialRoot = `${root}/.partial`;
   const currentFolderName = installFolderName(manifest);
   for (const name of await listFolders(partialRoot)) {

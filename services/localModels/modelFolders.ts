@@ -31,6 +31,10 @@ export function partialUri(root: string, manifest: LocalModelManifest) {
   return `${root}/.partial/${installFolderName(manifest)}`;
 }
 
+export function importUri(root: string, manifest: LocalModelManifest) {
+  return `${root}/.import/${installFolderName(manifest)}`;
+}
+
 export function reportModelFailure(error: unknown, operation: string) {
   void handleError(error, `localModels.${operation}`, { showSnackbar: false });
 }
