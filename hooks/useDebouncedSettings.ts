@@ -1,65 +1,63 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-import { SETTINGS } from '@/constants/settingDefinitions';
+import { type SettingDefinition, SETTINGS } from '@/constants/settingDefinitions';
 import type { SettingsContextType } from '@/context/SettingsContext';
 import { SettingsService } from '@/database/services/SettingsService';
 
 import { useSettings } from './useSettings';
 
 type SettingValue = string | boolean | number;
-type PendingSave = { value: SettingValue; save: (value: SettingValue) => Promise<void> };
+type PendingSave = { save: () => Promise<void> };
 
 const DEBOUNCED_SETTINGS = {
-  connectHealthData: SettingsService.setConnectHealthData,
-  readHealthData: SettingsService.setReadHealthData,
-  writeHealthData: SettingsService.setWriteHealthData,
+  connectHealthData: SETTINGS.connectHealthData,
+  readHealthData: SETTINGS.readHealthData,
+  writeHealthData: SETTINGS.writeHealthData,
   anonymousBugReport: SettingsService.setAnonymousBugReport,
   enableGoogleGemini: SettingsService.setEnableGoogleGemini,
   enableOpenAi: SettingsService.setEnableOpenAi,
-  enableClaude: (value: boolean) => SettingsService.set(SETTINGS.enableClaude, value),
+  enableClaude: SETTINGS.enableClaude,
   enableLocalLlm: SettingsService.setEnableLocalLlm,
   dailyNutritionInsights: SettingsService.setDailyNutritionInsights,
   workoutInsights: SettingsService.setWorkoutInsights,
   notifications: SettingsService.setNotifications,
-  notificationsWorkoutReminders: SettingsService.setNotificationsWorkoutReminders,
-  notificationsActiveWorkout: SettingsService.setNotificationsActiveWorkout,
-  notificationsNutritionOverview: SettingsService.setNotificationsNutritionOverview,
-  notificationsMenstrualCycle: SettingsService.setNotificationsMenstrualCycle,
-  notificationsRestTimer: SettingsService.setNotificationsRestTimer,
-  notificationsWorkoutDuration: SettingsService.setNotificationsWorkoutDuration,
-  useOcrBeforeAi: SettingsService.setUseOcrBeforeAi,
-  useMusclogFreeTier: SettingsService.setUseMusclogFreeTier,
-  sendFoundationFoodsToLlm: SettingsService.setSendFoundationFoodsToLlm,
-  thinkingLevel: (level: SettingsContextType['thinkingLevel']) =>
-    SettingsService.set(SETTINGS.thinkingLevel, level),
+  notificationsWorkoutReminders: SETTINGS.notificationsWorkoutReminders,
+  notificationsActiveWorkout: SETTINGS.notificationsActiveWorkout,
+  notificationsNutritionOverview: SETTINGS.notificationsNutritionOverview,
+  notificationsMenstrualCycle: SETTINGS.notificationsMenstrualCycle,
+  notificationsRestTimer: SETTINGS.notificationsRestTimer,
+  notificationsWorkoutDuration: SETTINGS.notificationsWorkoutDuration,
+  useOcrBeforeAi: SETTINGS.useOcrBeforeAi,
+  useMusclogFreeTier: SETTINGS.useMusclogFreeTier,
+  sendFoundationFoodsToLlm: SETTINGS.sendFoundationFoodsToLlm,
+  thinkingLevel: SETTINGS.thinkingLevel,
   units: SettingsService.setUnits,
   foodSearchSource: SettingsService.setFoodSearchSource,
   conversationContext: SettingsService.setCoachConversationContext,
   chartTooltipPosition: SettingsService.setChartTooltipPosition,
   language: SettingsService.setLanguage,
   maxAiMemories: SettingsService.setMaxAiMemories,
-  showDailyMoodPrompt: SettingsService.setShowDailyMoodPrompt,
-  showDailyWaterPrompt: SettingsService.setShowDailyWaterPrompt,
-  showDailySupplementPrompt: SettingsService.setShowDailySupplementPrompt,
-  alwaysAllowFoodEditing: SettingsService.setAlwaysAllowFoodEditing,
-  showWeightPrediction: SettingsService.setShowWeightPrediction,
-  requireExportEncryption: SettingsService.setRequireExportEncryption,
-  disableMinimumCalories: SettingsService.setDisableMinimumCalories,
-  useBfForCalculations: SettingsService.setUseBfForCalculations,
-  intuitiveEatingMode: SettingsService.setIntuitiveEatingMode,
-  enableFastedDay: SettingsService.setEnableFastedDay,
-  includeFiberInCarbs: SettingsService.setIncludeFiberInCarbs,
+  showDailyMoodPrompt: SETTINGS.showDailyMoodPrompt,
+  showDailyWaterPrompt: SETTINGS.showDailyWaterPrompt,
+  showDailySupplementPrompt: SETTINGS.showDailySupplementPrompt,
+  alwaysAllowFoodEditing: SETTINGS.alwaysAllowFoodEditing,
+  showWeightPrediction: SETTINGS.showWeightPrediction,
+  requireExportEncryption: SETTINGS.requireExportEncryption,
+  disableMinimumCalories: SETTINGS.disableMinimumCalories,
+  useBfForCalculations: SETTINGS.useBfForCalculations,
+  intuitiveEatingMode: SETTINGS.intuitiveEatingMode,
+  enableFastedDay: SETTINGS.enableFastedDay,
+  includeFiberInCarbs: SETTINGS.includeFiberInCarbs,
   progressionMode: SettingsService.setProgressionMode,
-  advancedDataManagement: SettingsService.setAdvancedDataManagement,
-  bleGenerateChartPayload: SettingsService.setBleGenerateChartPayload,
+  advancedDataManagement: SETTINGS.advancedDataManagement,
+  bleGenerateChartPayload: SETTINGS.bleGenerateChartPayload,
   nutritionLogHistoryDays: SettingsService.setNutritionLogHistoryDays,
   workoutHistoryDays: SettingsService.setWorkoutHistoryDays,
-  aiImageQuality: (tier: SettingsContextType['aiImageQuality']) =>
-    SettingsService.set(SETTINGS.aiImageQuality, tier),
-  aiMealCameraFlow: (flow: SettingsContextType['aiMealCameraFlow']) =>
-    SettingsService.set(SETTINGS.aiMealCameraFlow, flow),
+  aiImageQuality: SETTINGS.aiImageQuality,
+  aiMealCameraFlow: SETTINGS.aiMealCameraFlow,
 } satisfies {
-  [K in keyof SettingsContextType]?: (value: SettingsContextType[K]) => Promise<void>;
+  [K in keyof SettingsContextType]?:
+    SettingDefinition<SettingsContextType[K]> | ((value: SettingsContextType[K]) => Promise<void>);
 };
 
 const createStore = () => ({
@@ -70,11 +68,12 @@ const createStore = () => ({
 
 type DebouncedKey = keyof typeof DEBOUNCED_SETTINGS;
 
-export const DEBOUNCED_SETTING_KEYS = Object.keys(DEBOUNCED_SETTINGS) as DebouncedKey[];
+const typedSettings: {
+  [K in DebouncedKey]:
+    SettingDefinition<SettingsContextType[K]> | ((value: SettingsContextType[K]) => Promise<void>);
+} = DEBOUNCED_SETTINGS;
 
-type Handlers = {
-  [K in DebouncedKey as `handle${Capitalize<K>}Change`]: (value: SettingsContextType[K]) => void;
-};
+export const DEBOUNCED_SETTING_KEYS = Object.keys(DEBOUNCED_SETTINGS) as DebouncedKey[];
 
 type OptimisticValues = { [K in DebouncedKey]: SettingsContextType[K] };
 
@@ -131,57 +130,44 @@ export function useDebouncedSettings(debounceMs = 200) {
     syncFromDb();
   }, [actualSettings, store]);
 
-  const handlers = useMemo(() => {
-    const createSettingHandler =
-      (settingKey: string, saveFunction: (value: never) => Promise<void>) =>
-      (newValue: SettingValue) => {
-        setLocalSettings((prev) => ({ ...prev, [settingKey]: newValue }));
-
-        store.pendingKeys.add(settingKey);
-        setHasPendingChanges(true);
-        const save = saveFunction as (value: SettingValue) => Promise<void>;
-        store.pendingValues.set(settingKey, { value: newValue, save });
-
-        clearTimeout(store.timeouts.get(settingKey));
-
-        store.timeouts.set(
-          settingKey,
-          setTimeout(() => {
-            store.timeouts.delete(settingKey);
-            store.pendingValues.delete(settingKey);
-
-            save(newValue)
-              .catch((error) => {
-                console.error(`[useDebouncedSettings] Error saving ${settingKey}:`, error);
-              })
-              .finally(() => {
-                store.pendingKeys.delete(settingKey);
-                setHasPendingChanges(store.pendingKeys.size > 0);
-              });
-          }, debounceMs)
-        );
-      };
-
-    const built: Record<string, (value: SettingValue) => void> = {};
-    for (const key of DEBOUNCED_SETTING_KEYS) {
-      built[`handle${key.charAt(0).toUpperCase()}${key.slice(1)}Change`] = createSettingHandler(
-        key,
-        DEBOUNCED_SETTINGS[key]
+  const handleChange = useCallback(
+    <K extends DebouncedKey>(settingKey: K, newValue: SettingsContextType[K]) => {
+      setLocalSettings((prev) => ({ ...prev, [settingKey]: newValue }));
+      store.pendingKeys.add(settingKey);
+      setHasPendingChanges(true);
+      const setting = typedSettings[settingKey];
+      const save = () =>
+        typeof setting === 'function' ? setting(newValue) : SettingsService.set(setting, newValue);
+      store.pendingValues.set(settingKey, { save });
+      clearTimeout(store.timeouts.get(settingKey));
+      store.timeouts.set(
+        settingKey,
+        setTimeout(() => {
+          store.timeouts.delete(settingKey);
+          store.pendingValues.delete(settingKey);
+          save()
+            .catch((error) => {
+              console.error(`[useDebouncedSettings] Error saving ${settingKey}:`, error);
+            })
+            .finally(() => {
+              store.pendingKeys.delete(settingKey);
+              setHasPendingChanges(store.pendingKeys.size > 0);
+            });
+        }, debounceMs)
       );
-    }
-
-    return built as unknown as Handlers;
-  }, [debounceMs, store]);
+    },
+    [debounceMs, store]
+  );
 
   const flushAllPendingChanges = useCallback(async () => {
     const entries = [...store.pendingValues.entries()];
-    for (const [settingKey, { value, save }] of entries) {
+    for (const [settingKey, { save }] of entries) {
       clearTimeout(store.timeouts.get(settingKey));
       store.timeouts.delete(settingKey);
       store.pendingValues.delete(settingKey);
 
       try {
-        await save(value);
+        await save();
       } catch (error) {
         console.error(`[useDebouncedSettings] Error flushing ${settingKey}:`, error);
       } finally {
@@ -211,7 +197,7 @@ export function useDebouncedSettings(debounceMs = 200) {
     actualReadHealthData: actualSettings.readHealthData,
     actualWriteHealthData: actualSettings.writeHealthData,
 
-    ...handlers,
+    handleChange,
 
     flushAllPendingChanges,
     cleanup,

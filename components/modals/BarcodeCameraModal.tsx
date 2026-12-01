@@ -84,7 +84,12 @@ export function BarcodeCameraModal({
 
   const isCameraActive = visible && !barcode.isSearchingBarcode && !isAnyChildModalVisible;
 
-  useKeepScreenAwake('barcode-camera-processing', visible && barcode.isSearchingBarcode);
+  const isScanningForBarcode = isCameraActive && permissionGranted === true;
+
+  useKeepScreenAwake(
+    'barcode-camera',
+    visible && (barcode.isSearchingBarcode || isScanningForBarcode)
+  );
 
   const handleFlashToggle = useCallback(() => {
     setFlashEnabled((prev) => !prev);

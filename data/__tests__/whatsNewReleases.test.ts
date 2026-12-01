@@ -3,12 +3,14 @@ import { join } from 'node:path';
 
 import { WHATS_NEW_MAX_PAGES } from '@/constants/whatsNew';
 import { VOICE_TOOLS } from '@/utils/voiceCommand/tools';
-import { VOICE_ACTION_TOOLS } from '@/utils/voiceCommand/types';
+import { VOICE_ACTION_TOOLS, type VoiceActionTool } from '@/utils/voiceCommand/types';
 import { WHATS_NEW_ACTION_CATALOG } from '@/utils/whatsNew/catalog';
 import { parseWhatsNewRelease } from '@/utils/whatsNew/schema';
 import { compareVersions } from '@/utils/whatsNew/version';
 
 import { WHATS_NEW_RELEASE_FILES, whatsNewReleases } from '../whatsNew/releases';
+
+const ADDED_AFTER_2_18_15: readonly VoiceActionTool[] = ['log_measurement'];
 
 const root = join(__dirname, '../..');
 test('registers every release file exactly once with valid content', () => {
@@ -235,7 +237,9 @@ describe('the voice tour of 2.18.15', () => {
   it('has one sentence to try for every voice tool, each saying what the tool says it does', () => {
     const phrases = blocks.find((block) => block.type === 'phrases');
     const ids = phrases?.type === 'phrases' ? phrases.items.map((item) => item.id) : [];
-    const tools = VOICE_ACTION_TOOLS.map((tool) => VOICE_TOOLS[tool].labelKey.split('.').pop());
+    const tools = VOICE_ACTION_TOOLS.filter((tool) => !ADDED_AFTER_2_18_15.includes(tool)).map(
+      (tool) => VOICE_TOOLS[tool].labelKey.split('.').pop()
+    );
 
     expect([...ids].sort()).toEqual([...tools].sort());
   });

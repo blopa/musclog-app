@@ -56,6 +56,7 @@ function emptyCommand(tool: VoiceToolName): VoiceCommand {
     screen: null,
     cameraMode: null,
     activity: null,
+    bodyPart: null,
   };
 }
 

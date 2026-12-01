@@ -84,6 +84,7 @@ jest.mock('@/components/modals/VoiceCommandModal', () => ({
     onCancel,
     onPickTool,
     onWeighInClose,
+    onMeasurementClose,
     onLogMeal,
     onMealReviewClose,
     onPickWorkout,
@@ -99,6 +100,7 @@ jest.mock('@/components/modals/VoiceCommandModal', () => ({
     onCancel: () => void;
     onPickTool: (transcript: string, tool: string) => void;
     onWeighInClose: (saved: boolean) => void;
+    onMeasurementClose: (saved: boolean) => void;
     onLogMeal: (data: unknown) => Promise<void>;
     onMealReviewClose: () => void;
     onPickWorkout: (workout: { templateId: string; name: string; planId?: string }) => void;
@@ -125,6 +127,9 @@ jest.mock('@/components/modals/VoiceCommandModal', () => ({
       {state?.kind === 'pick' ? (
         <button onClick={() => onPickTool(state.transcript, 'copy_meal')}>modal-pick</button>
       ) : null}
+      {state?.kind === 'measurement' ? (
+        <button onClick={() => onMeasurementClose(true)}>modal-measurement-saved</button>
+      ) : null}
       {state?.kind === 'weight' ? (
         <button onClick={() => onWeighInClose(true)}>modal-weigh-saved</button>
       ) : null}
@@ -137,6 +142,7 @@ jest.mock('@/components/modals/VoiceCommandModal', () => ({
                 time: null,
                 mealType: 'lunch',
                 portionGrams: 150,
+                ingredients: [{ name: 'oats', grams: 120 }],
               })
             }
           >
@@ -509,6 +515,26 @@ describe('VoiceCommandProvider', () => {
     expect(mockLogTrackedMeal).not.toHaveBeenCalled();
   });
 
+  it('shows the measurement state for a logMeasurement action and writes nothing itself', async () => {
+    mockInterpret.mockResolvedValue({
+      kind: 'action',
+      offered: ['log_measurement'],
+      action: { kind: 'logMeasurement', day: DAY, entries: [{ type: 'waist', cm: 84 }] },
+    });
+    renderProvider();
+
+    fireEvent.click(screen.getByText('submit'));
+
+    await waitFor(() => expect(screen.getByTestId('modal-state').textContent).toBe('measurement'));
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(mockLogTrackedMeal).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText('modal-measurement-saved'));
+
+    expect(screen.getByTestId('modal-state').textContent).toBe('closed');
+    expect(mockShowSnackbar).not.toHaveBeenCalled();
+  });
+
   it('starts the meal estimate for logMeal and then shows the review', async () => {
     mockInterpret.mockResolvedValue({
       kind: 'action',
@@ -588,7 +614,7 @@ describe('VoiceCommandProvider', () => {
     expect(mockLogTrackedMeal).toHaveBeenCalledTimes(1);
     expect(mockLogTrackedMeal).toHaveBeenCalledWith(
       expect.objectContaining({
-        ingredients: REVIEW.ingredients,
+        ingredients: [{ name: 'oats', grams: 120 }],
         mealType: 'lunch',
         portionGrams: 150,
         mealName: 'Oats',
@@ -742,6 +768,41 @@ describe('VoiceCommandProvider', () => {
 
     expect(mockNavigate).not.toHaveBeenCalled();
     expect(mockShowSnackbar).not.toHaveBeenCalled();
+    expect(takePendingVoiceAction(['searchFood'])).toBeNull();
+  });
+
+  it('aborts an older request and ignores its late reply when a new one starts', async () => {
+    let resolveFirst: (value: unknown) => void = () => {};
+    mockInterpret
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveFirst = resolve;
+          })
+      )
+      .mockResolvedValueOnce({
+        kind: 'action',
+        offered: ['ask_coach'],
+        action: { kind: 'askCoach', text: 'New request' },
+      });
+    renderProvider();
+
+    fireEvent.click(screen.getByText('submit'));
+    const firstSignal: AbortSignal = mockInterpret.mock.calls[0][1].signal;
+    fireEvent.click(screen.getByText('submit'));
+    expect(firstSignal.aborted).toBe(true);
+    await waitFor(() =>
+      expect(mockOpenCoach).toHaveBeenCalledWith({ composerText: 'New request' })
+    );
+
+    await act(async () =>
+      resolveFirst({
+        kind: 'action',
+        offered: ['search_food'],
+        action: { kind: 'searchFood', day: DAY, mealType: 'lunch', query: 'egg' },
+      })
+    );
+    expect(mockNavigate).not.toHaveBeenCalled();
     expect(takePendingVoiceAction(['searchFood'])).toBeNull();
   });
 });

@@ -766,6 +766,22 @@
       "discardMessage": "Zdjęcia i notatki zostaną utracone.",
       "discard": "Odrzuć",
       "keepEditing": "Edytuj dalej"
+    },
+    "estimateReview": {
+      "logFood": "Zapisz produkt",
+      "fromDatabase": "Z Twojej bazy produktów",
+      "newFood": "Nowy produkt",
+      "logged": "Produkt zapisany",
+      "yourFood": "Twój produkt",
+      "savedEstimate": "Zapisany szacunek",
+      "estimate": "Szacunek",
+      "change": "Zmień",
+      "changeSingle": "Zmień produkt",
+      "changeFood": "Zmień: {{name}}",
+      "chooseFood": "Wybierz produkt",
+      "perServing": "Ten produkt jest liczony na porcje i nie można go podać wagowo. Wybierz inny.",
+      "noNutrition": "Ten produkt nie ma wartości odżywczych. Wybierz inny.",
+      "replaceFailed": "Nie udało się użyć tego produktu. Spróbuj ponownie."
     }
   }
 }

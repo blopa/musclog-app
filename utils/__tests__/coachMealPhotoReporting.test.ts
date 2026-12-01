@@ -35,6 +35,9 @@ jest.mock('@/database/services/SettingsService', () => ({
     getNutritionDisplay: jest.fn().mockResolvedValue('11101'),
   },
 }));
+jest.mock('@/database/services/FoodAliasService', () => ({
+  FoodAliasService: { findFoodIds: jest.fn(async () => new Map()) },
+}));
 jest.mock('@/database/services/FoodService', () => ({
   FoodService: {
     searchFoods: (...args: unknown[]) => mockSearchFoods(...args),

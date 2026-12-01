@@ -23,7 +23,6 @@ import {
   useExternalAssistantImport,
 } from '@/hooks/useExternalAssistantImport';
 import { useFoodMass } from '@/hooks/useFoodMass';
-import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import type { IncomingOpenLink } from '@/hooks/useOpenLinkHandler';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
@@ -49,6 +48,7 @@ import { blurFilter } from '@/utils/blurFilter';
 import { localCalendarDayDate } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
 import { mealTypeForHour } from '@/utils/mealTypeForHour';
+import { singleFoodOf } from '@/utils/trackedMealTotals';
 
 import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
@@ -112,7 +112,7 @@ function summaryNameFor(
     return mealName;
   }
 
-  return ingredients.length === 1 ? ingredients[0].name : fallback;
+  return singleFoodOf(ingredients)?.name ?? fallback;
 }
 
 export function ExternalFoodLogModal({
@@ -126,7 +126,6 @@ export function ExternalFoodLogModal({
   const theme = useTheme();
   const { t, i18n } = useTranslation();
   const { showSnackbar } = useSnackbar();
-  const { formatRoundedDecimal } = useFormatAppNumber();
   const { intuitiveEatingMode } = useSettings();
   const { formatMass } = useFoodMass();
   const { formatEnergyWithUnit } = useEnergyUnit();

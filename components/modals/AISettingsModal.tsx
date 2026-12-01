@@ -388,35 +388,23 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
     enableLocalLlm: debouncedEnableLocalLlm,
     useMusclogFreeTier: debouncedUseMusclogFreeTier,
     thinkingLevel: debouncedThinkingLevel,
-    handleEnableGoogleGeminiChange,
-    handleEnableOpenAiChange,
-    handleEnableClaudeChange,
-    handleEnableLocalLlmChange,
-    handleUseMusclogFreeTierChange,
-    handleThinkingLevelChange,
     flushAllPendingChanges,
+    handleChange,
   } = useDebouncedSettings(500);
   const { showSnackbar } = useSnackbar();
 
   const handleEnableLocalLlmWithThinking = useCallback(
     (enabled: boolean) => {
-      handleEnableLocalLlmChange(enabled);
+      handleChange('enableLocalLlm', enabled);
 
       if (enabled && !debouncedEnableLocalLlm && debouncedThinkingLevel === 'off') {
-        handleThinkingLevelChange('medium');
+        handleChange('thinkingLevel', 'medium');
         showSnackbar('success', t('settings.aiSettings.localLlmThinkingEnabled'), {
           duration: 5000,
         });
       }
     },
-    [
-      debouncedEnableLocalLlm,
-      debouncedThinkingLevel,
-      handleEnableLocalLlmChange,
-      handleThinkingLevelChange,
-      showSnackbar,
-      t,
-    ]
+    [debouncedEnableLocalLlm, debouncedThinkingLevel, handleChange, showSnackbar, t]
   );
   const musclogGatewayAvailable = isMusclogGatewayAvailable();
   const useMusclogGateway = effectiveUseMusclogGateway(debouncedUseMusclogFreeTier);
@@ -500,9 +488,9 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
     claude: debouncedEnableClaude,
   };
   const ownKeyEnableHandlers: Record<OwnKeyProvider, (enabled: boolean) => void> = {
-    gemini: handleEnableGoogleGeminiChange,
-    openai: handleEnableOpenAiChange,
-    claude: handleEnableClaudeChange,
+    gemini: handleChange.bind(null, 'enableGoogleGemini'),
+    openai: handleChange.bind(null, 'enableOpenAi'),
+    claude: handleChange.bind(null, 'enableClaude'),
   };
 
   const ownKeyToggleItem = (provider: OwnKeyProvider) => {
@@ -627,9 +615,9 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
                   value: debouncedUseMusclogFreeTier,
                   onValueChange: (value: boolean) => {
                     if (needsFreeTierConsent(debouncedUseMusclogFreeTier, value)) {
-                      consent.request('gateway', () => handleUseMusclogFreeTierChange(true));
+                      consent.request('gateway', () => handleChange('useMusclogFreeTier', true));
                     } else {
-                      handleUseMusclogFreeTierChange(value);
+                      handleChange('useMusclogFreeTier', value);
                     }
                   },
                 },

@@ -77,13 +77,8 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
     writeHealthData: debouncedWriteHealthData,
     foodSearchSource,
     language,
-    handleUnitsChange,
-    handleConnectHealthDataChange,
-    handleReadHealthDataChange,
-    handleWriteHealthDataChange,
-    handleFoodSearchSourceChange,
-    handleLanguageChange,
     flushAllPendingChanges,
+    handleChange,
   } = useDebouncedSettings(500);
 
   const { energyUnit } = useSettings();
@@ -114,7 +109,7 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
             iconColor: theme.colors.accent.primary,
             title: t('settings.basicSettings.foodSearchBoth'),
             description: t('settings.basicSettings.foodSearchBothDescription'),
-            onPress: () => handleFoodSearchSourceChange('both'),
+            onPress: () => handleChange('foodSearchSource', 'both'),
           },
         ]
       : []),
@@ -123,7 +118,7 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
       iconColor: theme.colors.status.info,
       title: t('settings.basicSettings.foodSearchOpenFoodFacts'),
       description: t('settings.basicSettings.foodSearchOpenFoodFactsDescription'),
-      onPress: () => handleFoodSearchSourceChange('openfood'),
+      onPress: () => handleChange('foodSearchSource', 'openfood'),
     },
     ...(hasUsdaApiKey
       ? [
@@ -132,7 +127,7 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
             iconColor: theme.colors.status.success,
             title: t('settings.basicSettings.foodSearchUSDA'),
             description: t('settings.basicSettings.foodSearchUSDADescription'),
-            onPress: () => handleFoodSearchSourceChange('usda'),
+            onPress: () => handleChange('foodSearchSource', 'usda'),
           },
         ]
       : []),
@@ -141,14 +136,14 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
       iconColor: theme.colors.accent.primary,
       title: t('settings.basicSettings.foodSearchMusclog'),
       description: t('settings.basicSettings.foodSearchMusclogDescription'),
-      onPress: () => handleFoodSearchSourceChange('musclog'),
+      onPress: () => handleChange('foodSearchSource', 'musclog'),
     },
     {
       icon: Scale,
       iconColor: theme.colors.text.secondary,
       title: t('settings.basicSettings.foodSearchNone'),
       description: t('settings.basicSettings.foodSearchNoneDescription'),
-      onPress: () => handleFoodSearchSourceChange('none'),
+      onPress: () => handleChange('foodSearchSource', 'none'),
     },
   ];
 
@@ -174,7 +169,7 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
     title: languageLabels[lang] ?? lang,
     description: lang,
     onPress: () => {
-      handleLanguageChange(lang);
+      handleChange('language', lang);
       i18n.changeLanguage(lang);
     },
   }));
@@ -232,7 +227,7 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
       key: 'connect',
       label: t('settings.basicSettings.connectHealthData'),
       value: debouncedConnectHealthData,
-      onValueChange: handleConnectHealthDataChange,
+      onValueChange: handleChange.bind(null, 'connectHealthData'),
     },
     ...(debouncedConnectHealthData
       ? [
@@ -240,13 +235,13 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
             key: 'read',
             label: t('settings.basicSettings.readHealthData'),
             value: debouncedReadHealthData,
-            onValueChange: handleReadHealthDataChange,
+            onValueChange: handleChange.bind(null, 'readHealthData'),
           },
           {
             key: 'write',
             label: t('settings.basicSettings.writeHealthData'),
             value: debouncedWriteHealthData,
-            onValueChange: handleWriteHealthDataChange,
+            onValueChange: handleChange.bind(null, 'writeHealthData'),
           },
         ]
       : []),
@@ -267,7 +262,7 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
             <SegmentedControl
               options={unitsOptions}
               value={units || 'metric'}
-              onValueChange={(val) => handleUnitsChange(val as 'metric' | 'imperial')}
+              onValueChange={(val) => handleChange('units', val as 'metric' | 'imperial')}
             />
           </View>
         </View>

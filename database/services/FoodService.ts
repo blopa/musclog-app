@@ -4,10 +4,11 @@ import convert from 'convert';
 import { findFoundationFoodExternalIds } from '@/data/foundationFoodCatalogue';
 import { database } from '@/database/database-instance';
 import Food, { type FoodLabels, type MicrosData } from '@/database/models/Food';
+import FoodAlias from '@/database/models/FoodAlias';
 import FoodFoodPortion from '@/database/models/FoodFoodPortion';
 import FoodPortion from '@/database/models/FoodPortion';
 import MealFood from '@/database/models/MealFood';
-import { fetchByIds } from '@/database/queryByIds';
+import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
 import { ProductV3 } from '@/types/openFoodFacts';
 import { getMusclogQualityScores, type MusclogProduct } from '@/utils/musclogProduct';
 import { getProductName } from '@/utils/openFoodFactsMapper';
@@ -588,6 +589,10 @@ export class FoodService {
     }
   }
 
+  static getLiveFoodsByIds(foodIds: readonly string[]): Promise<Map<string, Food>> {
+    return fetchMapByIds<Food>('foods', 'id', foodIds, Q.where('deleted_at', Q.eq(null)));
+  }
+
   static async getFoodById(id: string): Promise<Food | null> {
     try {
       const food = await database.get<Food>('foods').find(id);
@@ -696,6 +701,14 @@ export class FoodService {
         .fetch();
       for (const ffp of foodFoodPortions) {
         await writer.callWriter(() => ffp.markAsDeleted());
+      }
+
+      const aliases = await database
+        .get<FoodAlias>('food_aliases')
+        .query(Q.where('food_id', id), Q.where('deleted_at', Q.eq(null)))
+        .fetch();
+      for (const alias of aliases) {
+        await writer.callWriter(() => alias.markAsDeleted());
       }
     });
   }

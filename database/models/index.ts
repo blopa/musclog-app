@@ -18,6 +18,7 @@ export { default as ExerciseUserSettings } from './ExerciseUserSettings';
 export { default as FastedDay } from './FastedDay';
 export type { FoodNutritionBasis, MicrosData } from './Food';
 export { default as Food } from './Food';
+export { default as FoodAlias } from './FoodAlias';
 export { default as FoodFoodPortion } from './FoodFoodPortion';
 export { default as FoodPortion } from './FoodPortion';
 export { default as Gym } from './Gym';

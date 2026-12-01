@@ -91,6 +91,7 @@ export const RESTORE_ORDER: string[] = [
   'exercise_restrictions',
   'exercise_user_settings',
 
+  'food_aliases',
   'food_food_portions',
   'meal_food_portions',
   'meal_foods',

@@ -1,40 +1,42 @@
-import { Droplet, EggFried, Flame, type LucideIcon, Wheat, Zap } from 'lucide-react-native';
+import {
+  Droplet,
+  EggFried,
+  Flame,
+  type LucideIcon,
+  Pencil,
+  Scale,
+  Wheat,
+  Zap,
+} from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
-import Food from '@/database/models/Food';
-import NutritionLog from '@/database/models/NutritionLog';
+import { type ResolvedLogEntry, sumNutrients } from '@/components/nutrition/foodTypes';
+import { Button } from '@/components/theme/Button';
+import { useSnackbar } from '@/context/SnackbarContext';
+import { scaleMealNutritionLogsToTotalGrams } from '@/database/services/NutritionService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useIsCramped } from '@/hooks/useIsCramped';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import i18n from '@/lang/lang';
 import { formatDisplayGrams } from '@/utils/formatDisplayWeight';
+import { handleError } from '@/utils/handleError';
 import { getMassUnitLabel } from '@/utils/unitConversion';
 
+import { FoodMealTrackingDetailsModal } from './FoodMealTrackingDetailsModal';
 import { FullScreenModal } from './FullScreenModal';
-
-type GroupEntry = {
-  log: NutritionLog;
-  food: Food | null;
-  nutrients: {
-    calories: number;
-    protein: number;
-    carbs: number;
-    fat: number;
-    fiber: number;
-    alcohol: number;
-  };
-  gramWeight: number;
-  displayName: string;
-};
+import { ScaleMealPortionModal } from './ScaleMealPortionModal';
 
 type MealGroupDetailsModalProps = {
   visible: boolean;
   onClose: () => void;
+  onSaved: () => void;
   mealName: string;
-  entries: GroupEntry[];
+  entries: ResolvedLogEntry[];
   totalNutrients: { calories: number; protein: number; carbs: number; fat: number };
 };
 
@@ -69,25 +71,64 @@ function MacroRow({
 export function MealGroupDetailsModal({
   visible,
   onClose,
+  onSaved,
   mealName,
   entries,
   totalNutrients,
 }: MealGroupDetailsModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const { units, intuitiveEatingMode } = useSettings();
+  const { units, intuitiveEatingMode, isAiConfigured } = useSettings();
+  const { showSnackbar } = useSnackbar();
+  const isCramped = useIsCramped();
+  const [editingEntry, setEditingEntry] = useSubModalState<ResolvedLogEntry | null>(visible, null);
+  const [isScaling, setIsScaling] = useSubModalVisibility(visible);
   const { formatRoundedDecimal } = useFormatAppNumber();
   const { formatEnergy, unitLabel } = useEnergyUnit();
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const massUnit = getMassUnitLabel(units);
+  const totalGrams = entries.reduce((sum, entry) => sum + entry.gramWeight, 0);
+
+  const handleSaved = () => {
+    onSaved();
+    onClose();
+  };
+
+  const handleScale = async (newTotalGrams: number) => {
+    try {
+      await scaleMealNutritionLogsToTotalGrams(entries, newTotalGrams);
+    } catch (error) {
+      await handleError(error, 'MealGroupDetailsModal.scale', {
+        snackbarMessage: t('food.actions.scaleMealPortionError'),
+      });
+      return;
+    }
+
+    showSnackbar('success', t('food.actions.scaleMealPortionSuccess'));
+    handleSaved();
+  };
 
   return (
-    <FullScreenModal visible={visible} onClose={onClose} title={mealName} scrollable={false}>
-      <ScrollView
-        className="flex-1"
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ padding: theme.spacing.padding.base, paddingBottom: 40 }}
-      >
+    <FullScreenModal
+      visible={visible}
+      onClose={onClose}
+      title={mealName}
+      footer={
+        totalGrams > 0 ? (
+          <View className="pb-6">
+            <Button
+              label={t('food.actions.scaleMealPortion')}
+              icon={Scale}
+              variant="accent"
+              size="sm"
+              width="full"
+              onPress={() => setIsScaling(true)}
+            />
+          </View>
+        ) : undefined
+      }
+    >
+      <View style={{ padding: theme.spacing.padding.base }}>
         <GenericCard variant="raised">
           <View className="p-5">
             <Text className="mb-4 text-xs font-medium text-text-secondary">
@@ -132,14 +173,21 @@ export function MealGroupDetailsModal({
             const formattedGrams = formatDisplayGrams(locale, units, entry.gramWeight);
 
             return (
-              <GenericCard key={entry.log.id} variant="flat">
+              <GenericCard
+                key={entry.log.id}
+                variant="flat"
+                isPressable
+                onPress={() => setEditingEntry(entry)}
+              >
                 <View className="flex-row items-center gap-3 p-4">
-                  <View
-                    className="h-9 w-9 items-center justify-center rounded-control"
-                    style={{ backgroundColor: theme.colors.accent.primary10 }}
-                  >
-                    <EggFried size={18} color={theme.colors.accent.primary} />
-                  </View>
+                  {isCramped ? null : (
+                    <View
+                      className="h-9 w-9 items-center justify-center rounded-control"
+                      style={{ backgroundColor: theme.colors.accent.primary10 }}
+                    >
+                      <EggFried size={18} color={theme.colors.accent.primary} />
+                    </View>
+                  )}
 
                   <View className="min-w-0 flex-1">
                     <Text className="text-sm font-semibold text-text-primary" numberOfLines={1}>
@@ -161,12 +209,35 @@ export function MealGroupDetailsModal({
                         : `${formatRoundedDecimal(entry.nutrients.protein, 1)}g ${t('food.macros.proteinShort')}`}
                     </Text>
                   </View>
+
+                  <Pencil size={theme.iconSize.sm} color={theme.colors.text.secondary} />
                 </View>
               </GenericCard>
             );
           })}
         </View>
-      </ScrollView>
+      </View>
+
+      {isScaling ? (
+        <ScaleMealPortionModal
+          visible
+          onClose={() => setIsScaling(false)}
+          onConfirm={handleScale}
+          initialTotalGrams={totalGrams}
+          mealNutrients={sumNutrients(entries)}
+        />
+      ) : null}
+
+      {editingEntry ? (
+        <FoodMealTrackingDetailsModal
+          visible
+          food={editingEntry.food}
+          foodLog={editingEntry.log}
+          onClose={() => setEditingEntry(null)}
+          onFoodTracked={handleSaved}
+          isAiEnabled={isAiConfigured}
+        />
+      ) : null}
     </FullScreenModal>
   );
 }

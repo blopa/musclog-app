@@ -5,15 +5,17 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, View } from 'react-native';
+import { Platform, View, type ViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Snackbar, type SnackbarType } from '@/components/Snackbar';
-import { Modal } from '@/components/theme/Modal';
+import { type SnackbarLayer, SnackbarLayerContext } from '@/context/snackbarLayer';
 import { useTheme } from '@/hooks/useTheme';
+import { createOutsideTouchDismissal, topSnackbarHost } from '@/utils/snackbarLayer';
 import {
   registerSnackbarService,
   type SnackbarOptions,
@@ -28,11 +30,26 @@ type SnackbarContextType = {
 
 const SnackbarContext = createContext<SnackbarContextType | undefined>(undefined);
 
+function withoutSnackbars(previous: SnackbarType[]): SnackbarType[] {
+  return previous.length > 0 ? [] : previous;
+}
+
 export function SnackbarProvider({ children }: { children: ReactNode }) {
   const [snackbars, setSnackbars] = useState<SnackbarType[]>([]);
+  const [hostIds, setHostIds] = useState<number[]>([]);
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const theme = useTheme();
+  const webDockRef = useRef<ViewInstance>(null);
+  const hasSnackbars = snackbars.length > 0;
+
+  const [outsideTouch] = useState(() =>
+    createOutsideTouchDismissal({ dismissAll: () => setSnackbars(withoutSnackbars) })
+  );
+
+  useEffect(() => {
+    outsideTouch.setShowing(hasSnackbars);
+  }, [outsideTouch, hasSnackbars]);
 
   const showSnackbar = useCallback(
     (type: 'success' | 'error', message: string, options?: SnackbarOptions) => {
@@ -66,6 +83,11 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
     setSnackbars((prev) => prev.filter((s) => s.id !== id));
   }, []);
 
+  const registerHost = useCallback((id: number) => {
+    setHostIds((prev) => [...prev, id]);
+    return () => setHostIds((prev) => prev.filter((hostId) => hostId !== id));
+  }, []);
+
   useEffect(() => {
     registerSnackbarService(showSnackbar);
     return () => {
@@ -73,55 +95,65 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
     };
   }, [showSnackbar]);
 
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !hasSnackbars) {
+      return;
+    }
+
+    const onPointerDown = (event: PointerEvent) => {
+      const dock = webDockRef.current as unknown as HTMLElement | null;
+      if (dock && event.target instanceof Node && dock.contains(event.target)) {
+        return;
+      }
+
+      setSnackbars(withoutSnackbars);
+    };
+
+    document.addEventListener('pointerdown', onPointerDown, true);
+    return () => document.removeEventListener('pointerdown', onPointerDown, true);
+  }, [hasSnackbars]);
+
   const paddingBottom = Math.max(insets.bottom, theme.spacing.padding.base);
   const webBottomDockStyle = useWebBottomDockLayerStyle();
 
-  // On native, z-index is useless against React Native's Modal (which creates its own
-  // native window layer). The only reliable fix is to render snackbars inside their own
-  // transparent Modal so they always sit above every other modal on both iOS and Android.
-  const snackbarList = snackbars.map((snackbar) => (
-    <Snackbar key={snackbar.id} snackbar={snackbar} onDismiss={dismissSnackbar} />
-  ));
-
   const value = useMemo(() => ({ showSnackbar, dismissSnackbar }), [showSnackbar, dismissSnackbar]);
+
+  const layer = useMemo<SnackbarLayer>(
+    () => ({
+      snackbars,
+      dismissSnackbar,
+      topHostId: topSnackbarHost(hostIds),
+      registerHost,
+      onSnackbarTouchStart: outsideTouch.onSnackbarTouchStart,
+    }),
+    [snackbars, dismissSnackbar, hostIds, registerHost, outsideTouch]
+  );
 
   return (
     <SnackbarContext.Provider value={value}>
-      {children}
-
-      {Platform.OS === 'web' ? (
-        <View
-          style={[
-            webBottomDockStyle,
-            {
-              paddingBottom,
-            },
-          ]}
-        >
-          {snackbarList}
-        </View>
-      ) : (
-        /* Native: Render snackbars inside their own transparent Modal so they always sit
-         * above every other modal on both iOS and Android (z-index is useless against RN's
-         * Modal which creates its own native window layer).
-         */
-        <Modal visible={snackbars.length > 0} transparent animationType="none" statusBarTranslucent>
-          <View style={{ flex: 1, pointerEvents: 'box-none' }}>
+      <SnackbarLayerContext.Provider value={layer}>
+        {Platform.OS === 'web' ? (
+          <>
+            {children}
             <View
-              style={{
-                position: 'absolute',
-                bottom: 0,
-                left: 0,
-                right: 0,
-                paddingBottom,
-                pointerEvents: 'box-none',
-              }}
+              ref={webDockRef}
+              style={[webBottomDockStyle, { paddingBottom, pointerEvents: 'box-none' }]}
             >
-              {snackbarList}
+              {snackbars.map((snackbar) => (
+                <Snackbar key={snackbar.id} snackbar={snackbar} onDismiss={dismissSnackbar} />
+              ))}
             </View>
+          </>
+        ) : (
+          <View
+            collapsable={false}
+            style={{ flex: 1 }}
+            onStartShouldSetResponderCapture={outsideTouch.onAppTouchStart}
+          >
+            {children}
           </View>
-        </Modal>
-      )}
+        )}
+      </SnackbarLayerContext.Provider>
     </SnackbarContext.Provider>
   );
 }

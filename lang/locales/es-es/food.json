@@ -766,6 +766,22 @@
       "photoCount_many": "{{count}} de {{max}} fotos",
       "reviewPhotos_few": "Revisar {{count}} fotos",
       "reviewPhotos_many": "Revisar {{count}} fotos"
+    },
+    "estimateReview": {
+      "logFood": "Registrar alimento",
+      "fromDatabase": "De tu base de datos de alimentos",
+      "newFood": "Alimento nuevo",
+      "logged": "Alimento registrado",
+      "yourFood": "Tu alimento",
+      "savedEstimate": "Estimación guardada",
+      "estimate": "Estimación",
+      "change": "Cambiar",
+      "changeSingle": "Cambiar alimento",
+      "changeFood": "Cambiar {{name}}",
+      "chooseFood": "Elige un alimento",
+      "perServing": "Ese alimento se cuenta por ración y no admite una cantidad por peso. Elige otro.",
+      "noNutrition": "Ese alimento no tiene valores nutricionales. Elige otro.",
+      "replaceFailed": "No se pudo usar ese alimento. Inténtalo de nuevo."
     }
   }
 }

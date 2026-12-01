@@ -1,19 +1,3 @@
-/**
- * Hold-to-talk voice input, the part with no React Native in it: which devices may offer it,
- * what the bottom bar's centre button shows, how a hold's speech results add up to one text, and
- * what the person is told when a hold ends. `hooks/useHoldToTranscribe.ts` wires it to
- * `expo-speech-recognition`.
- *
- * On a phone speech is only ever recognized ON the device. Android's on-device recognizer
- * (`SpeechRecognizer.createOnDeviceSpeechRecognizer`) exists from Android 13; below it the library
- * can only ask the default recognizer to *prefer* offline, so the audio could leave the phone. On
- * iOS the patched module (`patches/expo-speech-recognition+*.patch`) refuses a language without an
- * on-device model instead of falling back to Apple's servers.
- *
- * On the web the browser does the recognizing and may send the audio to its maker's servers (Chrome
- * does), so it is offered where the browser has the Web Speech API, behind a one-time notice the
- * person accepts (`utils/browserVoice.ts`).
- */
 import type { NavCenterAction } from '@/constants/settings';
 
 /** Android 13 (API 33): the first version with a strictly on-device recognizer. */
@@ -61,11 +45,7 @@ export function resolveNavCenterAction(
   return device.hasCamera ? 'camera' : null;
 }
 
-/**
- * What one hold has heard. In continuous recognition every final result is a new segment, and an
- * interim result is the segment still being spoken (`expo-speech-recognition`'s README, "Continuous
- * recognition"), so finals accumulate and the interim replaces itself.
- */
+/** expo-speech-recognition emits final segments and replaces the current interim segment. */
 export type Transcript = { readonly finals: readonly string[]; readonly interim: string };
 
 export const EMPTY_TRANSCRIPT: Transcript = { finals: [], interim: '' };
@@ -119,11 +99,6 @@ const BLOCKING_FAILURES: ReadonlySet<VoiceFailure> = new Set([
   'unavailable',
 ]);
 
-/**
- * What an `error` event's code means to the person. `aborted` is our own cancel (the button went
- * away mid-hold) and means nothing. `network` means the recognizer wanted the internet, which
- * on-device recognition must not and a browser could not reach, so it reads as unavailable.
- */
 export function voiceFailureForError(code: string): VoiceFailure | null {
   switch (code) {
     case 'aborted':

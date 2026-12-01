@@ -5,6 +5,10 @@ import type { MealEstimateReview } from '@/components/camera/mealEstimateReview'
 import { CenteredModal } from '@/components/modals/CenteredModal';
 import { type LogCardioInitial, LogCardioModal } from '@/components/modals/LogCardioModal';
 import { type LogMealData, LogMealModal } from '@/components/modals/LogMealModal';
+import {
+  type VoiceMeasurement,
+  VoiceMeasurementSheet,
+} from '@/components/modals/VoiceMeasurementSheet';
 import { type VoiceWeighIn, VoiceWeightSheet } from '@/components/modals/VoiceWeightSheet';
 import { Button } from '@/components/theme/Button';
 import { ListRow } from '@/components/theme/ListRow';
@@ -19,6 +23,7 @@ export type VoiceCommandModalState =
   | { kind: 'working'; transcript: string }
   | { kind: 'pick'; transcript: string; offered: VoiceActionTool[] }
   | { kind: 'weight'; transcript: string; weighIn: VoiceWeighIn }
+  | { kind: 'measurement'; transcript: string; measurement: VoiceMeasurement }
   | { kind: 'estimating'; transcript: string }
   | {
       kind: 'mealReview';
@@ -34,6 +39,7 @@ const TITLE_KEYS: Record<VoiceCommandModalState['kind'], string> = {
   working: 'voiceInput.command.workingTitle',
   pick: 'voiceInput.command.pickTitle',
   weight: 'voiceInput.command.weight.title',
+  measurement: 'voiceInput.command.measurement.title',
   estimating: 'voiceInput.command.mealTitle',
   mealReview: 'voiceInput.command.mealTitle',
   workoutChoice: 'voiceInput.command.workoutTitle',
@@ -47,6 +53,7 @@ type VoiceCommandModalProps = {
   onAskCoach: (transcript: string) => void;
   onPickTool: (transcript: string, tool: VoiceActionTool) => void;
   onWeighInClose: (saved: boolean) => void;
+  onMeasurementClose: (saved: boolean) => void;
   onLogMeal: (data: LogMealData) => Promise<void>;
   onMealReviewClose: () => void;
   onPickWorkout: (workout: WorkoutChoice) => void;
@@ -57,7 +64,7 @@ type VoiceCommandModalProps = {
 /**
  * Every stage of a voice command that needs the person's attention, in one modal: waiting for the
  * answer (cancellable), picking the tool they meant when no command could be run or the workout they
- * meant when several could be, and the sheets a command opens here (the weigh-in, the meal review
+ * meant when several could be, and the sheets a command opens here (the weigh-in, the measurements, the meal review
  * and the walk or run). Those are its children, never siblings: iOS drops a second modal presented
  * beside the first.
  */
@@ -68,6 +75,7 @@ export function VoiceCommandModal({
   onAskCoach,
   onPickTool,
   onWeighInClose,
+  onMeasurementClose,
   onLogMeal,
   onMealReviewClose,
   onPickWorkout,
@@ -160,6 +168,9 @@ export function VoiceCommandModal({
       </View>
       {state?.kind === 'weight' ? (
         <VoiceWeightSheet weighIn={state.weighIn} onClose={onWeighInClose} />
+      ) : null}
+      {state?.kind === 'measurement' ? (
+        <VoiceMeasurementSheet measurement={state.measurement} onClose={onMeasurementClose} />
       ) : null}
       {state?.kind === 'mealReview' ? (
         <LogMealModal

@@ -841,7 +841,7 @@ only, against the saved replies of the payloads the app ships, with the same too
 | 83, 3 tools         | 78 (4)                       | LFM2.5-VL-450M 63 (16)             |
 | 160, 5 tools        | 154 (6)                      | LFM2.5-1.2B 124 (21)               |
 
-- **All ten tools:** 232 of 249 right; non-English 96 of 101 from English-only training.
+- **All eleven tools:** 244 of 259 right; non-English 98 of 101 from English-only training (2026-12-01, after `log_measurement` was added: 8 English requests, 2 near-miss non-requests and 45 other-language sentences were written for it as test data, 5 of 5 right in every language; its training sentences came from ChatGPT, Gemini and Claude Haiku, its test sentences from Claude Sonnet, and the held-out confusion that matters is a spoken progress report such as "my hips went from 99 to 96" read as no action, 53 of its held-out sentences). The earlier ten-tool figure was 232 of 249 and 96 of 101.
 - **Held out:** trained without each tool's last batch, it got 83% of those 4,268 sentences. The largest
   confusion is the data's own: single foods "a bowl of ..." filed under `search_food` against `log_meal`.
 - **What it misses:** acting on statements ("I already logged a 5 km run"), non-English "open/start" read

@@ -16,6 +16,7 @@ import ExerciseRestriction from './models/ExerciseRestriction';
 import ExerciseUserSettings from './models/ExerciseUserSettings';
 import FastedDay from './models/FastedDay';
 import Food from './models/Food';
+import FoodAlias from './models/FoodAlias';
 import FoodFoodPortion from './models/FoodFoodPortion';
 import FoodPortion from './models/FoodPortion';
 import Gym from './models/Gym';
@@ -87,6 +88,7 @@ export const database = new Database({
     WeeklyReview,
     NutritionCheckin,
     Food,
+    FoodAlias,
     FoodPortion,
     FoodFoodPortion,
     Meal,

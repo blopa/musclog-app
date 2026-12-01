@@ -79,6 +79,7 @@
         "copyMeal": "Copiar una comida o un día",
         "searchFood": "Buscar un alimento",
         "logWeight": "Registrar mi peso",
+        "logMeasurement": "Registrar una medida corporal",
         "logMeal": "Registrar una comida",
         "addNote": "Tomar una nota",
         "goTo": "Abrir una pantalla",
@@ -101,10 +102,23 @@
         "saved": "Peso guardado",
         "saveError": "No se pudo guardar tu peso"
       },
+      "measurement": {
+        "title": "Registra tus medidas",
+        "hint": "Revisa los números antes de guardar.",
+        "empty": "No se leyó ninguna medida en lo que dijiste. Añade una abajo.",
+        "add": "Añadir una medida",
+        "remove": "Quitar {{part}}",
+        "saved_one": "Medida guardada",
+        "saved_few": "{{count}} medidas guardadas",
+        "saved_many": "{{count}} medidas guardadas",
+        "saved_other": "{{count}} medidas guardadas",
+        "saveError": "No se pudieron guardar tus medidas"
+      },
       "capability": {
         "copyMeal": "“He tomado el mismo desayuno que ayer”",
         "searchFood": "“Busca avena para el almuerzo”",
         "logWeight": "“Peso 82,4”",
+        "logMeasurement": "“Mi cintura mide 84 centímetros”",
         "logMeal": "“Comí dos huevos y tostadas”",
         "addNote": "“Nota: comprar más avena”",
         "goTo": "“Muéstrame mi revisión semanal”",

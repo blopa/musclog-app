@@ -1,6 +1,7 @@
 import {
   buildNativeVoiceTools,
   NATIVE_VOICE_TOOL_ORDER,
+  NATIVE_VOICE_PROFILES,
   nativeVoiceExamples,
   nativeVoiceMessages,
   nativeVoiceReply,
@@ -92,6 +93,7 @@ describe('nativeVoiceExamples', () => {
           screen: null,
           cameraMode: null,
           activity: null,
+          bodyPart: null,
         },
       ],
       [
@@ -107,6 +109,7 @@ describe('nativeVoiceExamples', () => {
           screen: null,
           cameraMode: null,
           activity: null,
+          bodyPart: null,
         },
       ],
       [
@@ -122,6 +125,7 @@ describe('nativeVoiceExamples', () => {
           screen: null,
           cameraMode: null,
           activity: null,
+          bodyPart: null,
         },
       ],
     ]);
@@ -384,6 +388,7 @@ describe('frozen native voice output', () => {
       'start_workout',
       'log_cardio',
       'open_camera',
+      'log_measurement',
     ]);
   });
 });
@@ -438,11 +443,10 @@ describe("the downloaded models' default set", () => {
 
 describe('native placement guarantees', () => {
   it('places every action tool once in the offer order and once in the example order', () => {
-    const offered = VOICE_ACTION_TOOLS.map((name) => VOICE_TOOLS[name].native.order).sort();
-    const shown = VOICE_ACTION_TOOLS.map((name) => VOICE_TOOLS[name].native.examples.order).sort();
-
-    expect(offered).toEqual(VOICE_ACTION_TOOLS.map((_, index) => index));
-    expect(shown).toEqual(VOICE_ACTION_TOOLS.map((_, index) => index));
+    for (const profile of Object.values(NATIVE_VOICE_PROFILES)) {
+      expect([...profile.order].sort()).toEqual([...VOICE_ACTION_TOOLS].sort());
+      expect([...profile.exampleOrder].sort()).toEqual([...VOICE_ACTION_TOOLS].sort());
+    }
   });
 
   it('offers no non-action tool: none and cant_determine_tool answer in plain text by design', () => {

@@ -35,6 +35,7 @@ import {
 import { readFileAsStringAsync } from '@/utils/file';
 import { handleError } from '@/utils/handleError';
 import { showSnackbar } from '@/utils/snackbarService';
+import { singleFoodOf } from '@/utils/trackedMealTotals';
 
 import { AddFoodModal } from './AddFoodModal';
 import { AINutritionTrackingContextModal } from './AINutritionTrackingContextModal';
@@ -310,9 +311,11 @@ export default function SmartCameraModal({
     }
   }, [visible, isSearchingBarcodeRef]);
 
+  const isScanningForBarcode = isBarcodeScanning && isCameraActive && permissionGranted === true;
+
   useKeepScreenAwake(
-    'smart-camera-processing',
-    visible && (ai.processing || barcode.isSearchingBarcode)
+    'smart-camera',
+    visible && (ai.processing || barcode.isSearchingBarcode || isScanningForBarcode)
   );
 
   const { takePhoto, clearError, note } = meal;
@@ -486,7 +489,12 @@ export default function SmartCameraModal({
   const handleLogMeal = async (data: LogMealData) => {
     try {
       await meal.logReview(data);
-      showSnackbar('success', t('food.aiCamera.mealLoggedSuccess'));
+      showSnackbar(
+        'success',
+        singleFoodOf(data.ingredients)
+          ? t('food.estimateReview.logged')
+          : t('food.aiCamera.mealLoggedSuccess')
+      );
       triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG);
       onClose();
     } catch (error) {

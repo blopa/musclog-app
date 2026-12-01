@@ -130,6 +130,32 @@ describe('FoodService', () => {
     mockPortions.getPortionById.mockResolvedValue(null as any);
   });
 
+  describe('getLiveFoodsByIds', () => {
+    it('reads all the ids in one live query and keys the foods by id', async () => {
+      const rows = [{ id: 'food-1' }, { id: 'food-2' }];
+      const collection = makeCollection('food', { rows });
+      mockDatabase.get.mockReturnValue(collection as any);
+
+      const byId = await FoodService.getLiveFoodsByIds(['food-1', 'food-2', 'food-1']);
+
+      expect(collection.query).toHaveBeenCalledTimes(1);
+      expect(collection.queryClauses[0]).toEqual([
+        { field: 'id', condition: { kind: 'oneOf', values: ['food-1', 'food-2'] } },
+        { field: 'deleted_at', condition: IS_NULL },
+      ]);
+      expect([...byId.keys()]).toEqual(['food-1', 'food-2']);
+      expect(byId.get('food-2')).toBe(rows[1]);
+    });
+
+    it('returns an empty map without querying when no ids are given', async () => {
+      const collection = makeCollection('food');
+      mockDatabase.get.mockReturnValue(collection as any);
+
+      await expect(FoodService.getLiveFoodsByIds([])).resolves.toEqual(new Map());
+      expect(collection.query).not.toHaveBeenCalled();
+    });
+  });
+
   describe('createCustomFood — per_100g portion resolution', () => {
     it('creates a shared 100g mass portion and links it as the default', async () => {
       const map = wire();
@@ -663,14 +689,16 @@ describe('FoodService', () => {
   });
 
   describe('deleteFood', () => {
-    it('cascades to meal_foods and portion links through callWriter in one transaction', async () => {
+    it('cascades to meal_foods, portion links and remembered picks through callWriter in one transaction', async () => {
       const food = stubFood();
       const mealFoods = [stubFood({ id: 'mf-1' }), stubFood({ id: 'mf-2' })];
       const links = [stubFood({ id: 'ffp-1' })];
+      const aliases = [stubFood({ id: 'fa-1' }), stubFood({ id: 'fa-2' })];
       const map = wire({
         foods: { find: food },
         meal_foods: { rows: mealFoods },
         food_food_portions: { rows: links },
+        food_aliases: { rows: aliases },
       });
 
       const callWriter = jest.fn(async (fn: () => unknown) => fn());
@@ -681,11 +709,16 @@ describe('FoodService', () => {
       await FoodService.deleteFood('food-1');
 
       expect(mockDatabase.write).toHaveBeenCalledTimes(1);
-      expect(callWriter).toHaveBeenCalledTimes(4);
+      expect(callWriter).toHaveBeenCalledTimes(6);
       expect(food.markAsDeleted).toHaveBeenCalledTimes(1);
       expect(mealFoods.every((mf) => mf.markAsDeleted.mock.calls.length === 1)).toBe(true);
       expect(links[0].markAsDeleted).toHaveBeenCalledTimes(1);
+      expect(aliases.every((alias) => alias.markAsDeleted.mock.calls.length === 1)).toBe(true);
       expect(map.meal_foods.queryClauses[0]).toEqual([
+        { field: 'food_id', condition: 'food-1' },
+        { field: 'deleted_at', condition: IS_NULL },
+      ]);
+      expect(map.food_aliases.queryClauses[0]).toEqual([
         { field: 'food_id', condition: 'food-1' },
         { field: 'deleted_at', condition: IS_NULL },
       ]);

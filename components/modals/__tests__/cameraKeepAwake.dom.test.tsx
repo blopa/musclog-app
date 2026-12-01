@@ -1,0 +1,124 @@
+import { render } from '@testing-library/react';
+
+import { BarcodeCameraModal } from '@/components/modals/BarcodeCameraModal';
+import SmartCameraModal from '@/components/modals/SmartCameraModal';
+import type { CameraMode } from '@/constants/camera';
+
+function mockNull() {
+  return null;
+}
+
+const mockKeepAwake = jest.fn();
+let mockBarcode: { detectedBarcode: string | null; isSearchingBarcode: boolean };
+let mockIsProcessing = false;
+
+jest.mock('@/hooks/useKeepScreenAwake', () => ({
+  useKeepScreenAwake: (_tag: string, enabled: boolean) => mockKeepAwake(enabled),
+}));
+jest.mock('@/hooks/useBarcodeScanner', () => ({
+  useBarcodeScanner: () => ({ ...mockBarcode, isSearchingBarcodeRef: { current: false } }),
+}));
+jest.mock('@/components/camera/useMealCameraSession', () => ({
+  useMealCameraSession: () => ({
+    ai: { processing: mockIsProcessing },
+    controls: {},
+    draft: { photos: [] },
+    review: null,
+  }),
+}));
+jest.mock('react-i18next', () => {
+  const value = { t: (key: string) => key, i18n: { language: 'en-US' } };
+  return { useTranslation: () => value };
+});
+jest.mock('@/hooks/useCameraCaptureFlow', () => ({
+  useCameraCaptureFlow: () => ({}),
+}));
+jest.mock('@/hooks/useConfettiTrigger', () => ({ useConfettiTrigger: () => ({}) }));
+jest.mock('@/hooks/useEnergyUnit', () => ({ useEnergyUnit: () => ({}) }));
+jest.mock('@/hooks/useTheme', () => ({ useTheme: () => ({}) }));
+jest.mock('@/components/modals/useOpticalStreamOffer', () => ({
+  useOpticalStreamOffer: () => ({ isReceiveVisible: false }),
+}));
+jest.mock('@/components/camera/MealDraftButton', () => ({ MealDraftButton: mockNull }));
+jest.mock('@/components/camera/MealPhotoDetailsModal', () => ({
+  MealPhotoDetailsModal: mockNull,
+}));
+jest.mock('@/components/CameraView', () => ({ CameraView: mockNull }));
+jest.mock('@/components/ConfettiOverlay', () => ({ __esModule: true, default: mockNull }));
+jest.mock('@/components/SmartCameraActions', () => ({}));
+jest.mock('@/context/ConfettiInteractionsContext', () => ({ ConfettiActivity: {} }));
+jest.mock('@/services/OcrService', () => ({}));
+jest.mock('@/utils/coachAI', () => ({}));
+jest.mock('@/utils/file', () => ({}));
+jest.mock('@/utils/handleError', () => ({}));
+jest.mock('@/utils/snackbarService', () => ({}));
+jest.mock('@/components/modals/AddFoodModal', () => ({ AddFoodModal: mockNull }));
+jest.mock('@/components/modals/AINutritionTrackingContextModal', () => ({
+  AINutritionTrackingContextModal: mockNull,
+}));
+jest.mock('@/components/modals/BarcodeTextSearchSheet', () => ({
+  BarcodeTextSearchSheet: mockNull,
+}));
+jest.mock('@/components/modals/CreateCustomFoodModal', () => ({
+  __esModule: true,
+  default: mockNull,
+}));
+jest.mock('@/components/modals/FoodMealTrackingDetailsModal', () => ({
+  FoodMealTrackingDetailsModal: mockNull,
+}));
+jest.mock('@/components/modals/FoodNotFoundModal', () => ({ FoodNotFoundModal: mockNull }));
+jest.mock('@/components/modals/FoodSearchModal', () => ({ FoodSearchModal: mockNull }));
+jest.mock('@/components/modals/LogMealModal', () => ({ LogMealModal: mockNull }));
+jest.mock('@/components/modals/SmartCameraShell', () => ({ SmartCameraShell: mockNull }));
+
+const shared = { visible: true, onClose: jest.fn(), onRequestPermission: jest.fn() };
+
+const smartCameraStaysAwake = (mode: CameraMode, permissionGranted: boolean | null = true) => {
+  render(<SmartCameraModal {...shared} mode={mode} permissionGranted={permissionGranted} />);
+
+  return mockKeepAwake.mock.lastCall?.[0];
+};
+
+const formScannerStaysAwake = (permissionGranted: boolean | null = true) => {
+  render(<BarcodeCameraModal {...shared} permissionGranted={permissionGranted} />);
+
+  return mockKeepAwake.mock.lastCall?.[0];
+};
+
+describe('camera keep-awake', () => {
+  beforeEach(() => {
+    mockKeepAwake.mockClear();
+    mockBarcode = { detectedBarcode: null, isSearchingBarcode: false };
+    mockIsProcessing = false;
+  });
+
+  it('keeps the screen on while either barcode scanner is live', () => {
+    expect(smartCameraStaysAwake('barcode-scan')).toBe(true);
+    expect(formScannerStaysAwake()).toBe(true);
+  });
+
+  it.each<CameraMode>(['ai-meal-photo', 'ai-label-scan'])(
+    'leaves the screen timeout alone while %s waits for a photo',
+    (mode) => {
+      expect(smartCameraStaysAwake(mode)).toBe(false);
+    }
+  );
+
+  it('keeps the screen on while a photo is being analysed', () => {
+    mockIsProcessing = true;
+
+    expect(smartCameraStaysAwake('ai-meal-photo')).toBe(true);
+  });
+
+  it.each([false, null])('does not keep the screen on with permission %s', (permission) => {
+    expect(smartCameraStaysAwake('barcode-scan', permission)).toBe(false);
+    expect(formScannerStaysAwake(permission)).toBe(false);
+  });
+
+  it('lets the screen sleep once a scanned product is open', () => {
+    mockBarcode.detectedBarcode = '3017620425035';
+
+    expect(smartCameraStaysAwake('barcode-scan')).toBe(false);
+    expect(formScannerStaysAwake()).toBe(false);
+  });
+});

@@ -1,11 +1,7 @@
-/**
- * How the numbers of a spoken sentence are read, in every bundled language: other scripts' digits,
- * and the small number words a recognizer may write instead of digits. Pure; no Unicode property
- * escapes (Hermes), so accents are folded through NFD and the combining-mark range. Every word table
- * is folded the same way as the sentence, so it is written the way it is spelled.
- */
+// Hermes does not support Unicode property escapes.
 
 import { foldSpoken, spokenWords } from '@/utils/textTokens';
+import { parseImportNumber, parseImportSeconds } from '@/utils/workoutImport/parseNumber';
 
 export { foldSpoken, spokenWords };
 
@@ -84,3 +80,151 @@ export const HALF_WORDS = spokenWords(
 );
 
 export const CONNECTOR_WORDS = spokenWords('and und en y e et i и с ve plus');
+
+export const TURKISH_ONES = spokenWords('bir iki üç dört beş altı yedi sekiz dokuz');
+
+export const HUNDRED_WORDS = spokenWords(
+  'hundred hundert honderd cien ciento cem cento cent sto сто yüz'
+);
+
+export type SpokenToken = { kind: string; word: string; value: number | null };
+
+export type SpokenLexeme = SpokenToken & {
+  raw: string;
+  start: number;
+  end: number;
+  kind: 'digits' | 'clock' | 'word' | 'symbol' | 'quote';
+};
+
+export function tokenizeSpoken(transcript: string): SpokenLexeme[] {
+  const text = normalizeSpoken(transcript).replace(/\b([ap])\.\s?m\b\.?/g, '$1m');
+  const pattern = /(\d{1,3}(?::\d{2}){1,2})|(\d+(?:[.,]\d+)?)|([a-zß-ɏЀ-ӿ]+)|([/%])|(["″”“]|'')/g;
+  return [...text.matchAll(pattern)].map((match) => {
+    const [raw, clock, digits, word, symbol] = match;
+    const folded = foldSpoken(raw);
+    let kind: SpokenLexeme['kind'] = 'quote';
+    let value: number | null = null;
+    if (clock) {
+      kind = 'clock';
+      value = parseImportSeconds(raw);
+    } else if (digits) {
+      kind = 'digits';
+      value = parseImportNumber(raw);
+    } else if (word) {
+      kind = 'word';
+      value = numberWordValue(folded);
+    } else if (symbol) {
+      kind = 'symbol';
+    }
+
+    return { raw, word: folded, start: match.index, end: match.index + raw.length, kind, value };
+  });
+}
+
+export function unitTable<T>(entries: [T, readonly string[]][]): (word: string) => T | null {
+  return (word) =>
+    entries.find(([, prefixes]) => prefixes.some((prefix) => word.startsWith(prefix)))?.[0] ?? null;
+}
+
+export type SpokenRead = { value: number; length: number };
+
+export function normalizeSpoken(text: string): string {
+  return toAsciiDigits(text).normalize('NFC').toLowerCase();
+}
+
+export function isNumberWord(
+  token: SpokenToken | undefined
+): token is SpokenToken & { value: number } {
+  return token?.kind === 'word' && token.value !== null;
+}
+
+export function isConnector(token: SpokenToken | undefined): boolean {
+  return token !== undefined && CONNECTOR_WORDS.has(token.word);
+}
+
+export function isArticle(token: SpokenToken | undefined): boolean {
+  return token !== undefined && ARTICLE_WORDS.has(token.word);
+}
+
+export function isHalf(token: SpokenToken | undefined): boolean {
+  return token !== undefined && HALF_WORDS.has(token.word);
+}
+
+export function readTensAndOnes(tokens: SpokenToken[], index: number): SpokenRead | null {
+  const tens = tokens[index];
+  if (!isNumberWord(tens) || tens.value < 10 || tens.value % 10 !== 0) {
+    return null;
+  }
+
+  const joined = isConnector(tokens[index + 1]);
+  const at = index + (joined ? 2 : 1);
+  const ones = tokens[at];
+  const article = joined && isArticle(ones) && !isHalf(tokens[at + 1]);
+  let value = article ? 1 : null;
+  if (!article && isNumberWord(ones) && ones.value < 10 && Number.isInteger(ones.value)) {
+    value = ones.value;
+  }
+
+  if (value === null || (tens.word === 'on' && !TURKISH_ONES.has(ones.word))) {
+    return null;
+  }
+
+  return { value: tens.value + value, length: at - index + 1 };
+}
+
+function readUnderHundred(tokens: SpokenToken[], index: number): SpokenRead | null {
+  const joined = readTensAndOnes(tokens, index);
+  if (joined) {
+    return joined;
+  }
+
+  const token = tokens[index];
+  const isLone =
+    isNumberWord(token) &&
+    (token.word !== 'on' ||
+      (tokens[index + 1] !== undefined && TURKISH_ONES.has(tokens[index + 1].word)));
+
+  return isLone && isNumberWord(token) ? { value: token.value, length: 1 } : null;
+}
+
+function readHundredsRest(
+  tokens: SpokenToken[],
+  at: number,
+  base: number,
+  length: number
+): SpokenRead {
+  const joined = isConnector(tokens[at]) ? 1 : 0;
+  const rest = readUnderHundred(tokens, at + joined);
+  if (rest && rest.value < 100) {
+    return { value: base + rest.value, length: length + joined + rest.length };
+  }
+
+  return { value: base, length };
+}
+
+export function readSpelledNumber(tokens: SpokenToken[], index: number): SpokenRead | null {
+  const lead = isArticle(tokens[index]) ? index + 1 : index;
+  const multiplier = tokens[lead];
+  if (isNumberWord(multiplier) && HUNDRED_WORDS.has(tokens[lead + 1]?.word ?? '')) {
+    return readHundredsRest(tokens, lead + 2, multiplier.value * 100, lead + 2 - index);
+  }
+
+  if (multiplier && HUNDRED_WORDS.has(multiplier.word)) {
+    return readHundredsRest(tokens, lead + 1, 100, lead + 1 - index);
+  }
+
+  return readUnderHundred(tokens, index);
+}
+
+export function halfLengthAt(tokens: SpokenToken[], index: number): number {
+  let cursor = index;
+  if (isConnector(tokens[cursor])) {
+    cursor += 1;
+  }
+
+  if (isArticle(tokens[cursor])) {
+    cursor += 1;
+  }
+
+  return isHalf(tokens[cursor]) ? cursor + 1 - index : 0;
+}

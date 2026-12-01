@@ -31,11 +31,15 @@ const review = {
   ingredients: [{ name: 'Rice', kcal: 100, protein: 1, carbs: 2, fat: 3, grams: 50 }],
   photoUri: 'file:///tmp/crop.jpg',
 };
+const loggedIngredients = [
+  { name: 'Rice (edited)', kcal: 90, protein: 1, carbs: 2, fat: 3, grams: 40 },
+];
 const when = {
   date: new Date(2026, 0, 1),
   time: new Date(2026, 0, 1, 12),
   mealType: 'lunch' as const,
   portionGrams: 50,
+  ingredients: loggedIngredients,
 };
 
 const render = () =>
@@ -109,7 +113,7 @@ describe('logging the review', () => {
 
     expect(logTrackedMeal).toHaveBeenCalledWith(
       expect.objectContaining({
-        ingredients: review.ingredients,
+        ingredients: loggedIngredients,
         mealName: 'Plate',
         imageUrl: 'file:///documents/food.jpg',
       })

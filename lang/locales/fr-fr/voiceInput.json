@@ -79,6 +79,7 @@
         "copyMeal": "Copier un repas ou une journée",
         "searchFood": "Rechercher un aliment",
         "logWeight": "Noter mon poids",
+        "logMeasurement": "Noter une mesure corporelle",
         "logMeal": "Noter un repas",
         "addNote": "Prendre une note",
         "goTo": "Ouvrir un écran",
@@ -101,10 +102,23 @@
         "saved": "Poids enregistré",
         "saveError": "Ton poids n’a pas pu être enregistré"
       },
+      "measurement": {
+        "title": "Noter tes mensurations",
+        "hint": "Vérifie les chiffres avant d’enregistrer.",
+        "empty": "Aucune mesure n’a été reconnue dans ce que tu as dit. Ajoutes-en une ci-dessous.",
+        "add": "Ajouter une mesure",
+        "remove": "Supprimer {{part}}",
+        "saved_one": "Mesure enregistrée",
+        "saved_few": "{{count}} mesures enregistrées",
+        "saved_many": "{{count}} mesures enregistrées",
+        "saved_other": "{{count}} mesures enregistrées",
+        "saveError": "Tes mensurations n’ont pas pu être enregistrées"
+      },
       "capability": {
         "copyMeal": "« J’ai pris le même petit-déjeuner qu’hier »",
         "searchFood": "« Cherche de l’avoine pour le déjeuner »",
         "logWeight": "« Je pèse 82,4 »",
+        "logMeasurement": "« Ma taille fait 84 centimètres »",
         "logMeal": "« J’ai mangé deux œufs et des tartines »",
         "addNote": "« Note : acheter plus d’avoine »",
         "goTo": "« Montre-moi mon bilan hebdomadaire »",

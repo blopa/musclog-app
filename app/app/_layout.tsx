@@ -23,6 +23,7 @@ import { LanguageInitializer } from '@/components/LanguageInitializer';
 import { AppLockOverlay } from '@/components/lock/AppLockOverlay';
 import { MenstrualCycleProvider } from '@/components/MenstrualCycleContext';
 import { singleTabsRouter } from '@/components/navigation/singleTabsRouter';
+import { SnackbarHost } from '@/components/SnackbarHost';
 import { isStaticExport } from '@/constants/platform';
 import { AppLockProvider } from '@/context/AppLockContext';
 import { CoachPersonaProvider } from '@/context/CoachPersonaContext';
@@ -113,6 +114,7 @@ function AppContent() {
           animationDuration: 200,
         }}
       />
+      <SnackbarHost />
       <AppLockOverlay />
     </>
   );

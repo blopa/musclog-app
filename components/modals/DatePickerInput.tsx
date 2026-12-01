@@ -1,8 +1,9 @@
 import { format, isSameDay, isToday, isYesterday } from 'date-fns';
-import { Calendar, Edit, SquarePen } from 'lucide-react-native';
+import { Calendar, Edit } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
+import { PickerFieldSurface } from '@/components/modals/PickerFieldSurface';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -73,20 +74,6 @@ export function DatePickerInput({
   const showUnsetPlaceholder = Boolean(unset && unsetPlaceholder);
   const showClearCta = Boolean(showClearButton && !unset && onClear);
   const alignDateEnd = alignDateContentEnd || showClearCta;
-  const pressableSurfaceClasses = embedded
-    ? 'rounded-control bg-transparent'
-    : `rounded-control border border-ink/10 bg-bg-card`;
-
-  const rowClasses = embedded
-    ? 'min-w-0 w-full flex-row items-center overflow-hidden p-0'
-    : `w-full flex-row items-center ${isCompact ? 'p-3' : 'p-4'}`;
-
-  const TrailingIcon = (
-    <Edit
-      size={isCompact ? theme.iconSize.xs : theme.iconSize.sm}
-      color={theme.colors.text.secondary}
-    />
-  );
 
   return (
     <View className={`min-w-0 ${className ?? ''}`}>
@@ -95,95 +82,75 @@ export function DatePickerInput({
           {label ?? t('food.foodDetails.date')}
         </Text>
       ) : null}
-      <View
-        className={
-          embedded
-            ? `${pressableSurfaceClasses} min-w-0 flex-row items-center overflow-hidden`
-            : `${pressableSurfaceClasses} flex-row items-center`
+      <PickerFieldSurface
+        onPress={onPress}
+        disabled={disabled}
+        embedded={embedded}
+        isCompact={isCompact}
+        clear={
+          showClearButton && !unset && onClear
+            ? {
+                label: clearLabel ?? t('datePicker.clearDate'),
+                accessibilityLabel: t('datePicker.clearDate'),
+                onPress: onClear,
+              }
+            : undefined
         }
       >
-        <View className={rowClasses}>
-          <Pressable
-            accessibilityRole="button"
-            className="min-w-0 flex-1"
-            onPress={onPress}
-            disabled={disabled}
-          >
+        <View
+          className={`min-w-0 flex-1 flex-row items-center ${isCompact ? 'gap-2' : 'gap-3'} ${
+            alignDateEnd ? 'pr-3' : ''
+          }`}
+        >
+          {showLeadingIcon ? (
             <View
-              className={`min-w-0 flex-row items-center ${isCompact ? 'gap-2' : 'gap-3'} ${
-                alignDateEnd ? 'pr-3' : ''
-              }`}
+              className={`flex-shrink-0 items-center justify-center rounded-full ${isCompact ? 'h-8 w-8' : 'h-10 w-10'}`}
+              style={{
+                backgroundColor: theme.colors.status.indigo20,
+              }}
             >
-              {showLeadingIcon ? (
-                <View
-                  className={`flex-shrink-0 items-center justify-center rounded-full ${isCompact ? 'h-8 w-8' : 'h-10 w-10'}`}
-                  style={{
-                    backgroundColor: theme.colors.status.indigo20,
-                  }}
-                >
-                  <Calendar
-                    size={isCompact ? theme.iconSize.sm : theme.iconSize.md}
-                    color={theme.colors.accent.primary}
-                  />
-                </View>
-              ) : null}
-              <View className={`min-w-0 flex-1 ${alignDateEnd ? 'items-end' : ''}`}>
-                {showUnsetPlaceholder ? (
-                  <Text
-                    className={`font-medium text-text-tertiary ${alignDateEnd ? 'text-right' : ''}`}
-                    numberOfLines={singleLine ? 1 : undefined}
-                    ellipsizeMode="tail"
-                  >
-                    {unsetPlaceholder}
-                  </Text>
-                ) : singleLine ? (
-                  <Text
-                    className={`font-semibold text-text-primary ${alignDateEnd ? 'text-right' : ''}`}
-                    numberOfLines={1}
-                    ellipsizeMode="tail"
-                  >
-                    {isSameDay(selectedDate, new Date())
-                      ? t('food.foodDetails.today')
-                      : format(selectedDate, 'MMM d, yyyy', { locale: dateFnsLocale })}
-                  </Text>
-                ) : (
-                  <>
-                    <Text
-                      className={`font-medium text-text-primary ${alignDateEnd ? 'text-right' : ''}`}
-                    >
-                      {isSameDay(selectedDate, new Date())
-                        ? t('food.foodDetails.today')
-                        : format(selectedDate, 'EEEE', { locale: dateFnsLocale })}
-                    </Text>
-                    <Text
-                      className={`text-xs text-text-secondary ${alignDateEnd ? 'text-right' : ''}`}
-                    >
-                      {format(selectedDate, 'MMMM d, yyyy', { locale: dateFnsLocale })}
-                    </Text>
-                  </>
-                )}
-              </View>
+              <Calendar
+                size={isCompact ? theme.iconSize.sm : theme.iconSize.md}
+                color={theme.colors.accent.primary}
+              />
             </View>
-          </Pressable>
-          {showClearCta ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('datePicker.clearDate')}
-              className="ml-auto shrink-0 flex-row items-center gap-1 pl-2"
-              onPress={onClear}
-              disabled={disabled}
-              hitSlop={8}
-            >
-              <SquarePen size={theme.iconSize.xs} color={theme.colors.accent.primary} />
-              <Text className="text-sm font-medium text-accent-primary">
-                {clearLabel ?? t('datePicker.clearDate')}
-              </Text>
-            </Pressable>
-          ) : TrailingIcon ? (
-            <View className="shrink-0 justify-center pl-2">{TrailingIcon}</View>
           ) : null}
+          <View className={`min-w-0 flex-1 ${alignDateEnd ? 'items-end' : ''}`}>
+            {showUnsetPlaceholder ? (
+              <Text
+                className={`font-medium text-text-tertiary ${alignDateEnd ? 'text-right' : ''}`}
+                numberOfLines={singleLine ? 1 : undefined}
+                ellipsizeMode="tail"
+              >
+                {unsetPlaceholder}
+              </Text>
+            ) : singleLine ? (
+              <Text
+                className={`font-semibold text-text-primary ${alignDateEnd ? 'text-right' : ''}`}
+                numberOfLines={1}
+                ellipsizeMode="tail"
+              >
+                {isSameDay(selectedDate, new Date())
+                  ? t('food.foodDetails.today')
+                  : format(selectedDate, 'MMM d, yyyy', { locale: dateFnsLocale })}
+              </Text>
+            ) : (
+              <>
+                <Text
+                  className={`font-medium text-text-primary ${alignDateEnd ? 'text-right' : ''}`}
+                >
+                  {isSameDay(selectedDate, new Date())
+                    ? t('food.foodDetails.today')
+                    : format(selectedDate, 'EEEE', { locale: dateFnsLocale })}
+                </Text>
+                <Text className={`text-xs text-text-secondary ${alignDateEnd ? 'text-right' : ''}`}>
+                  {format(selectedDate, 'MMMM d, yyyy', { locale: dateFnsLocale })}
+                </Text>
+              </>
+            )}
+          </View>
         </View>
-      </View>
+      </PickerFieldSurface>
     </View>
   );
 }

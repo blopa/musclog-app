@@ -180,6 +180,20 @@ export function FullScreenModal({
               </View>
             )}
 
+            {showsScrollCue && FadeIndicator && footer ? (
+              <View
+                pointerEvents="none"
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  height: scrollCueBottom(footerHeight),
+                  backgroundColor: theme.colors.background.primary,
+                }}
+              />
+            ) : null}
+
             {footer ? (
               <BottomButtonWrapper onHeightChange={setFooterHeight}>
                 {footer}

@@ -270,18 +270,17 @@ const renderBubble = (
 ) => {
   const { currentMessage, user } = props;
   const isUser = user && currentMessage?.user._id === user._id;
-  const styles = getStyles(theme);
 
   if (isUser) {
     return (
       <Pressable
-        style={styles.userBubbleContainer}
+        className="ml-auto mr-0 max-w-[85%] items-end"
         onLongPress={() => currentMessage && onLongPress?.(currentMessage)}
         delayLongPress={350}
       >
         {!!currentMessage?.image ? <MessageImage props={props} theme={theme} /> : null}
         {!!currentMessage?.text ? (
-          <View style={[styles.userBubble, { backgroundColor: theme.colors.accent.primary }]}>
+          <View className="rounded-card rounded-br-tag bg-accent-primary px-[16px] py-[12px]">
             {renderMessageText(props, theme)}
           </View>
         ) : null}
@@ -299,7 +298,7 @@ const renderBubble = (
   } else {
     return (
       <Pressable
-        style={styles.aiBubbleContainer}
+        className="ml-0 mr-auto max-w-full items-start"
         onLongPress={() => currentMessage && onLongPress?.(currentMessage)}
         delayLongPress={350}
       >
@@ -308,7 +307,9 @@ const renderBubble = (
         </Text>
         {!!currentMessage?.image ? <MessageImage props={props} theme={theme} /> : null}
         {!!currentMessage?.text && !currentMessage?.workoutCompleted ? (
-          <View style={styles.aiBubbleContent}>{renderMessageText(props, theme)}</View>
+          <View className="max-w-[85%] rounded-card rounded-bl-tag bg-bg-cardElevated px-[16px] py-[12px]">
+            {renderMessageText(props, theme)}
+          </View>
         ) : null}
         {currentMessage?.showSettingsButton && onGoToSettings ? (
           <Pressable
@@ -345,8 +346,6 @@ const renderBubble = (
 };
 
 const renderAvatar = (props: any, theme: Theme, avatarSource: ImageSourcePropType) => {
-  const styles = getStyles(theme);
-
   if (props.currentMessage?.user._id === 1) {
     return null;
   }
@@ -360,7 +359,7 @@ const renderAvatar = (props: any, theme: Theme, avatarSource: ImageSourcePropTyp
   }
 
   return (
-    <View style={[styles.avatar, { overflow: 'hidden' }]}>
+    <View className="mb-[4px] mr-[8px] h-[32px] w-[32px] overflow-hidden rounded-full">
       <Image
         source={avatarSource}
         style={{ width: theme.size['8'], height: theme.size['8'] }}
@@ -403,12 +402,11 @@ const renderSend = (
   hasAttachedImage: boolean,
   isSending: boolean
 ) => {
-  const styles = getStyles(theme);
   const effectiveText = (composerSeedText ?? props.text ?? '').trim();
   const isDisabled = (!effectiveText && !hasAttachedImage) || isSending;
 
   return (
-    <View style={styles.sendContainer}>
+    <View className="ml-[8px] items-center justify-center self-end">
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={i18n.t('common.a11y.send')}
@@ -483,7 +481,7 @@ function SeededComposer({
   };
 
   return (
-    <View style={styles.composerWrapper}>
+    <View className="flex-1 flex-row items-center rounded-card border border-border-light bg-bg-card pl-[4px]">
       {isImageAttachmentEnabled ? (
         <Pressable
           accessibilityRole="button"
@@ -640,7 +638,7 @@ export function CoachModal({
   const insets = useAppSafeAreaInsets();
   const router = useRouter();
 
-  const { conversationContext, handleConversationContextChange } = useDebouncedSettings();
+  const { conversationContext, handleChange } = useDebouncedSettings();
   const {
     messages,
     pendingCoachMessage,
@@ -1499,7 +1497,7 @@ export function CoachModal({
             value={conversationContext}
             onValueChange={(value) => {
               if (!photoSendInProgress) {
-                handleConversationContextChange(value as ConversationContext);
+                handleChange('conversationContext', value as ConversationContext);
               }
             }}
             variant="elevated"
@@ -1675,11 +1673,11 @@ export function CoachModal({
           meal={mealForLogMealModal}
           ingredients={selectedMealForTracking.ingredients}
           initialMealType={selectedMealForTracking.mealTypeIdentifier}
-          onLogMeal={async ({ date, time, mealType: logMealType, portionGrams }) => {
+          onLogMeal={async ({ date, time, mealType: logMealType, portionGrams, ingredients }) => {
             await markMealAsTracked(
               selectedMealForTracking.messageId,
               selectedMealForTracking.mealIndex,
-              selectedMealForTracking.ingredients,
+              ingredients,
               date,
               logMealType,
               portionGrams,
@@ -1695,57 +1693,9 @@ export function CoachModal({
   );
 }
 
+// react-native-gifted-chat takes style objects for these, not className.
 const getStyles = (theme: Theme) =>
   StyleSheet.create({
-    userBubbleContainer: {
-      maxWidth: '85%',
-      marginRight: theme.spacing.margin.zero,
-      marginLeft: 'auto',
-      alignItems: 'flex-end',
-    },
-    userBubble: {
-      paddingHorizontal: theme.spacing.padding.base,
-      paddingVertical: theme.spacing.padding.md,
-      borderRadius: theme.borderRadius.xl,
-      borderBottomRightRadius: theme.spacing.padding.xs,
-    },
-    aiBubbleContainer: {
-      maxWidth: '100%',
-      marginLeft: theme.spacing.margin.zero,
-      marginRight: 'auto',
-      alignItems: 'flex-start',
-    },
-    aiBubbleContent: {
-      backgroundColor: theme.colors.background.cardElevated,
-      paddingHorizontal: theme.spacing.padding.base,
-      paddingVertical: theme.spacing.padding.md,
-      borderRadius: theme.borderRadius.xl,
-      borderBottomLeftRadius: theme.spacing.padding.xs,
-      maxWidth: '85%',
-    },
-    avatar: {
-      width: theme.size['8'],
-      height: theme.size['8'],
-      borderRadius: theme.borderRadius.full / 2,
-      marginRight: theme.spacing.padding.sm,
-      marginBottom: theme.spacing.padding.xs,
-    },
-    sendContainer: {
-      justifyContent: 'center',
-      alignItems: 'center',
-      alignSelf: 'flex-end',
-      marginLeft: theme.spacing.padding.sm,
-    },
-    composerWrapper: {
-      flex: 1,
-      flexDirection: 'row',
-      alignItems: 'center',
-      borderRadius: theme.borderRadius.xl,
-      borderWidth: theme.borderWidth.thin,
-      borderColor: theme.colors.border.light,
-      backgroundColor: theme.colors.background.card,
-      paddingLeft: theme.spacing.padding.xs,
-    },
     composerTextInput: {
       fontSize: theme.typography.fontSize.base,
       color: theme.colors.text.primary,

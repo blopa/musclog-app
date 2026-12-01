@@ -79,6 +79,7 @@
         "copyMeal": "Copy a meal or a day",
         "searchFood": "Search for a food",
         "logWeight": "Log my weight",
+        "logMeasurement": "Log a body measurement",
         "logMeal": "Log a meal",
         "addNote": "Take a note",
         "goTo": "Open a screen",
@@ -101,10 +102,23 @@
         "saved": "Weight saved",
         "saveError": "Could not save your weight"
       },
+      "measurement": {
+        "title": "Log your measurements",
+        "hint": "Check the numbers before you save.",
+        "empty": "No measurement was read from what you said. Add one below.",
+        "add": "Add a measurement",
+        "remove": "Remove {{part}}",
+        "saved_one": "Measurement saved",
+        "saved_few": "{{count}} measurements saved",
+        "saved_many": "{{count}} measurements saved",
+        "saved_other": "{{count}} measurements saved",
+        "saveError": "Could not save your measurements"
+      },
       "capability": {
         "copyMeal": "\"I had the same breakfast as yesterday\"",
         "searchFood": "\"Search for oats for lunch\"",
         "logWeight": "\"I weigh 82.4\"",
+        "logMeasurement": "\"My waist is 84 centimeters\"",
         "logMeal": "\"I had two eggs and toast\"",
         "addNote": "\"Note: buy more oats\"",
         "goTo": "\"Show my weekly review\"",

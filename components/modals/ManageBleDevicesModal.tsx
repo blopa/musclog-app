@@ -29,7 +29,7 @@ export function ManageBleDevicesModal({ visible, onClose }: ManageBleDevicesModa
   const router = useRouter();
   const theme = useTheme();
   const wit = useWitMotion({ enabled: visible });
-  const { bleGenerateChartPayload, handleBleGenerateChartPayloadChange, flushAllPendingChanges } =
+  const { bleGenerateChartPayload, flushAllPendingChanges, handleChange } =
     useDebouncedSettings(500);
 
   const [savedDevices, setSavedDevices] = useState<BleDevice[]>([]);
@@ -324,7 +324,7 @@ export function ManageBleDevicesModal({ visible, onClose }: ManageBleDevicesModa
                 label: t('settings.bleDevices.generateChartPayload'),
                 subtitle: t('settings.bleDevices.generateChartPayloadSubtitle'),
                 value: bleGenerateChartPayload,
-                onValueChange: handleBleGenerateChartPayloadChange,
+                onValueChange: handleChange.bind(null, 'bleGenerateChartPayload'),
               },
             ]}
           />

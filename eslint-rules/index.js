@@ -6,6 +6,7 @@ const noThemeImport = require('./no-theme-import');
 const requireSubModalCleanup = require('./require-sub-modal-cleanup');
 const noSiblingModals = require('./no-sibling-modals');
 const noKeyboardAwareContentContainerClass = require('./no-keyboard-aware-content-container-class');
+const noLongBlockComment = require('./no-long-block-comment');
 const { createHash } = require('node:crypto');
 const { readdirSync, readFileSync } = require('node:fs');
 const path = require('node:path');
@@ -29,5 +30,6 @@ module.exports = {
     'require-sub-modal-cleanup': requireSubModalCleanup,
     'no-sibling-modals': noSiblingModals,
     'no-keyboard-aware-content-container-class': noKeyboardAwareContentContainerClass,
+    'no-long-block-comment': noLongBlockComment,
   },
 };

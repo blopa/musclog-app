@@ -5,44 +5,131 @@ import type {
 } from '@/services/localModels/llamaRuntime';
 import { isRecord } from '@/utils/isRecord';
 import { slotChoices, SLOTS, type VoiceSlotKey } from '@/utils/voiceCommand/schema';
-import {
-  isVoiceActionTool,
-  VOICE_TEXT_VERBS,
-  VOICE_TOOLS,
-  type VoiceExample,
-} from '@/utils/voiceCommand/tools';
+import { isVoiceActionTool, VOICE_TOOLS, type VoiceExample } from '@/utils/voiceCommand/tools';
 import {
   type NativeVoiceModel,
   VOICE_ACTION_TOOLS,
   type VoiceActionTool,
 } from '@/utils/voiceCommand/types';
 
-export const NATIVE_VOICE_TOOL_ORDER: readonly VoiceActionTool[] = [...VOICE_ACTION_TOOLS].sort(
-  (a, b) => VOICE_TOOLS[a].native.order - VOICE_TOOLS[b].native.order
-);
+const TEXT_VERBS = ['log', 'copy', 'open', 'write', 'start'] as const;
+type TextVerb = (typeof TEXT_VERBS)[number];
+
+type NativeVoiceProfile = {
+  order: readonly VoiceActionTool[];
+  exampleOrder: readonly VoiceActionTool[];
+  excluded: readonly VoiceActionTool[];
+  textVerbs: Partial<Record<VoiceActionTool, TextVerb>>;
+  legacyTools: readonly VoiceActionTool[];
+  legacyInstruction?: string;
+  wording: Partial<
+    Record<VoiceActionTool, { description: string; slots: Partial<Record<VoiceSlotKey, string>> }>
+  >;
+};
+
+const TOOL_ORDER: readonly VoiceActionTool[] = [
+  'search_food',
+  'copy_meal',
+  'log_weight',
+  'log_meal',
+  'add_note',
+  'go_to',
+  'ask_coach',
+  'start_workout',
+  'log_cardio',
+  'open_camera',
+  'log_measurement',
+];
+const EXAMPLE_ORDER: readonly VoiceActionTool[] = [
+  'log_weight',
+  'copy_meal',
+  'search_food',
+  'log_meal',
+  'add_note',
+  'go_to',
+  'ask_coach',
+  'start_workout',
+  'log_cardio',
+  'open_camera',
+  'log_measurement',
+];
+
+export const NATIVE_VOICE_PROFILES: Record<NativeVoiceModel, NativeVoiceProfile> = {
+  main: {
+    order: TOOL_ORDER,
+    exampleOrder: EXAMPLE_ORDER,
+    excluded: [],
+    wording: {},
+    textVerbs: {},
+    legacyTools: [],
+  },
+  text: {
+    order: TOOL_ORDER,
+    exampleOrder: EXAMPLE_ORDER,
+    excluded: [],
+    textVerbs: {
+      copy_meal: 'copy',
+      search_food: 'open',
+      log_weight: 'log',
+      log_meal: 'log',
+      add_note: 'write',
+      go_to: 'open',
+      start_workout: 'start',
+      log_cardio: 'log',
+      open_camera: 'open',
+      log_measurement: 'log',
+    },
+    legacyTools: [
+      'copy_meal',
+      'search_food',
+      'log_weight',
+      'log_meal',
+      'add_note',
+      'go_to',
+      'log_measurement',
+    ],
+    legacyInstruction:
+      'Call a tool only when the sentence asks the app to log, copy, open or write something. ' +
+      'Otherwise reply "Okay." and call no tool. A greeting, thanks or a question is not a request.',
+    wording: {
+      copy_meal: {
+        description:
+          'Log the same meal as on an earlier day, such as "same as yesterday" or "repeat Friday\'s lunch". from_day is the day named.',
+        slots: {
+          meal: 'The meal.',
+          from_day: 'The day named, such as yesterday or monday.',
+          from_meal: 'Only for "as": the meal eaten before.',
+          day: 'Only for tomorrow.',
+        },
+      },
+    },
+  },
+};
+
+export const NATIVE_VOICE_TOOL_ORDER = NATIVE_VOICE_PROFILES.main.order;
 
 export function buildNativeVoiceTools(
   offered: readonly VoiceActionTool[] = VOICE_ACTION_TOOLS,
   chosen?: VoiceActionTool,
   model: NativeVoiceModel = 'main'
 ): LocalToolDefinition[] {
-  return NATIVE_VOICE_TOOL_ORDER.filter((name) =>
-    chosen ? name === chosen : offered.includes(name)
-  ).map((name) => {
-    const { native } = VOICE_TOOLS[name];
-    const { description, slots } = (model === 'text' && native.textModel) || native;
-    const properties: Record<string, object> = {};
-    for (const [key, slotDescription] of Object.entries(slots) as [VoiceSlotKey, string][]) {
-      const choices = slotChoices(key);
-      properties[key] = {
-        type: 'string',
-        ...(choices ? { enum: [...choices] } : {}),
-        description: slotDescription,
-      };
-    }
+  return NATIVE_VOICE_PROFILES[model].order
+    .filter((name) => (chosen ? name === chosen : offered.includes(name)))
+    .map((name) => {
+      const { native } = VOICE_TOOLS[name];
+      const { description, slots } = NATIVE_VOICE_PROFILES[model].wording[name] ?? native;
+      const properties: Record<string, object> = {};
+      for (const [key, slotDescription] of Object.entries(slots) as [VoiceSlotKey, string][]) {
+        const choices = slotChoices(key);
+        properties[key] = {
+          type: 'string',
+          ...(choices ? { enum: [...choices] } : {}),
+          description: slotDescription,
+        };
+      }
 
-    return { name, description, parameters: { type: 'object', properties, required: [] } };
-  });
+      return { name, description, parameters: { type: 'object', properties, required: [] } };
+    });
 }
 
 function refusal(offered: readonly VoiceActionTool[]): string {
@@ -84,25 +171,22 @@ export function nativeVoiceExamples(
 ): LocalChatMessage[] {
   return [
     ...examplePreamble(offered),
-    ...VOICE_ACTION_TOOLS.filter((name) => offered.includes(name))
-      .sort((a, b) => VOICE_TOOLS[a].native.examples.order - VOICE_TOOLS[b].native.examples.order)
-      .flatMap((name) => VOICE_TOOLS[name].native.examples.turns.map((turn) => ({ name, turn })))
+    ...NATIVE_VOICE_PROFILES.main.exampleOrder
+      .filter((name) => offered.includes(name))
+      .flatMap((name) => VOICE_TOOLS[name].native.examples.map((turn) => ({ name, turn })))
       .flatMap(({ name, turn }, index) => exampleTurns(name, turn, `call_${index + 1}`)),
   ];
 }
 
-const TEXT_MODEL_INSTRUCTION =
-  'Call a tool only when the sentence asks the app to log, copy, open or write something. ' +
-  'Otherwise reply "Okay." and call no tool. A greeting, thanks or a question is not a request.';
-
 function textInstruction(offered: readonly VoiceActionTool[]): string {
   const coach = offered.includes('ask_coach');
-  if (offered.every((tool) => VOICE_TOOLS[tool].native.legacyTextInstruction)) {
-    return TEXT_MODEL_INSTRUCTION;
+  const profile = NATIVE_VOICE_PROFILES.text;
+  if (profile.legacyInstruction && offered.every((tool) => profile.legacyTools.includes(tool))) {
+    return profile.legacyInstruction;
   }
 
-  const offeredVerbs = new Set(offered.map((tool) => VOICE_TOOLS[tool].native.textVerb));
-  const verbs = VOICE_TEXT_VERBS.filter((verb) => offeredVerbs.has(verb));
+  const offeredVerbs = new Set(offered.map((tool) => profile.textVerbs[tool]));
+  const verbs = TEXT_VERBS.filter((verb) => offeredVerbs.has(verb));
   const last = verbs.pop();
   const actions = verbs.length ? `${verbs.join(', ')} or ${last}` : last;
   const requests = [

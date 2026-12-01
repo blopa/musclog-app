@@ -64,6 +64,15 @@ jest.mock('@/components/modals/VoiceWeightSheet', () => ({
     </div>
   ),
 }));
+jest.mock('@/components/modals/VoiceMeasurementSheet', () => ({
+  VoiceMeasurementSheet: ({ onClose }: { onClose: (saved: boolean) => void }) => (
+    <div>
+      <span>measurement-sheet</span>
+      <button onClick={() => onClose(true)}>measurement-saved</button>
+      <button onClick={() => onClose(false)}>measurement-dismissed</button>
+    </div>
+  ),
+}));
 jest.mock('@/components/modals/LogCardioModal', () => ({
   LogCardioModal: ({
     initial,
@@ -126,6 +135,7 @@ function renderModal(
     onAskCoach: jest.fn(),
     onPickTool: jest.fn(),
     onWeighInClose: jest.fn(),
+    onMeasurementClose: jest.fn(),
     onLogMeal: jest.fn(async () => {}),
     onMealReviewClose: jest.fn(),
     onPickWorkout: jest.fn(),
@@ -151,6 +161,7 @@ describe('VoiceCommandModal', () => {
         onAskCoach={jest.fn()}
         onPickTool={jest.fn()}
         onWeighInClose={jest.fn()}
+        onMeasurementClose={jest.fn()}
         onLogMeal={jest.fn()}
         onMealReviewClose={jest.fn()}
         onPickWorkout={jest.fn()}
@@ -267,6 +278,27 @@ describe('VoiceCommandModal', () => {
 
     fireEvent.click(screen.getByText('weight-dismissed'));
     expect(onWeighInClose).toHaveBeenLastCalledWith(false);
+  });
+
+  it('mounts the measurement sheet and reports whether it saved', () => {
+    const { onMeasurementClose } = renderModal({
+      kind: 'measurement',
+      transcript: TRANSCRIPT,
+      measurement: {
+        kind: 'logMeasurement',
+        day: new Date(2026, 10, 26),
+        entries: [{ type: 'waist', cm: 84 }],
+      },
+    });
+
+    expect(screen.getByText('measurement-sheet')).toBeTruthy();
+    expect(screen.getByText('voiceInput.command.measurement.title')).toBeTruthy();
+
+    fireEvent.click(screen.getByText('measurement-saved'));
+    expect(onMeasurementClose).toHaveBeenLastCalledWith(true);
+
+    fireEvent.click(screen.getByText('measurement-dismissed'));
+    expect(onMeasurementClose).toHaveBeenLastCalledWith(false);
   });
 
   it('mounts the meal review and passes logging and closing through', () => {

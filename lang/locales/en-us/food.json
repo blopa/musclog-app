@@ -766,6 +766,22 @@
       "photoCount_many": "{{count}} of {{max}} photos",
       "reviewPhotos_few": "Review {{count}} photos",
       "reviewPhotos_many": "Review {{count}} photos"
+    },
+    "estimateReview": {
+      "logFood": "Log food",
+      "fromDatabase": "From your food database",
+      "newFood": "New food",
+      "logged": "Food logged",
+      "yourFood": "Your food",
+      "savedEstimate": "Saved estimate",
+      "estimate": "Estimate",
+      "change": "Change",
+      "changeSingle": "Change food",
+      "changeFood": "Change {{name}}",
+      "chooseFood": "Choose a food",
+      "perServing": "That food is counted per serving, so it can't take an amount by weight. Pick another.",
+      "noNutrition": "That food has no nutrition values. Pick another.",
+      "replaceFailed": "Couldn't use that food. Try again."
     }
   }
 }

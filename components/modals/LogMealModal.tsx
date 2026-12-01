@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react-native';
+import { Check, Repeat } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -8,27 +8,25 @@ import { FoodNutritionSectionCard } from '@/components/cards/FoodNutritionSectio
 import { FilterTabs } from '@/components/FilterTabs';
 import { ServingSizeSelector } from '@/components/ServingSizeSelector';
 import { Button } from '@/components/theme/Button';
+import { TextButton } from '@/components/theme/TextButton';
+import { useMealReviewFoods } from '@/hooks/useMealReviewFoods';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { localCalendarDayDate } from '@/utils/calendarDate';
+import { storedMealCarbs } from '@/utils/carbsConvention';
+import type { TrackMealIngredient } from '@/utils/coachAI';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
+import { singleFoodOf, trackedMealTotals } from '@/utils/trackedMealTotals';
 
 import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
+import { FoodSearchModal } from './FoodSearchModal';
 import { FullScreenModal } from './FullScreenModal';
+import { MealReviewFoodList, type MealReviewFoodSource } from './MealReviewFoodList';
 import { TimePickerInput } from './TimePickerInput';
 import { TimePickerModal } from './TimePickerModal';
 
 type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'other';
-
-type Ingredient = {
-  name: string;
-  kcal: number;
-  protein: number;
-  carbs: number;
-  fat: number;
-  grams: number;
-};
 
 type LogMealModalProps = {
   visible: boolean;
@@ -43,7 +41,7 @@ type LogMealModalProps = {
     fat: number;
     grams?: number;
   };
-  ingredients?: Ingredient[];
+  ingredients?: TrackMealIngredient[];
   initialMealType?: MealType;
   initialDate?: Date;
   onLogMeal: (data: LogMealData) => void | Promise<void>;
@@ -54,7 +52,14 @@ export type LogMealData = {
   time: Date;
   mealType: MealType;
   portionGrams: number;
+  ingredients: TrackMealIngredient[];
 };
+
+const SINGLE_FOOD_SOURCES = {
+  yours: { labelKey: 'food.estimateReview.fromDatabase' },
+  savedEstimate: { labelKey: 'food.estimateReview.savedEstimate' },
+  estimate: { labelKey: 'food.estimateReview.newFood' },
+} as const satisfies Record<MealReviewFoodSource, { labelKey: string }>;
 
 const MIN_PORTION_G = 1;
 const MAX_PORTION_G = 9999;
@@ -79,6 +84,16 @@ export function LogMealModal({
   const { t } = useTranslation();
   const theme = useTheme();
   const { intuitiveEatingMode } = useSettings();
+  const {
+    foods,
+    items,
+    changingFood,
+    isReplacing,
+    startChange,
+    cancelChange,
+    replace,
+    rememberChanged,
+  } = useMealReviewFoods(ingredients);
   const [selectedDate, setSelectedDate] = useState(() =>
     localCalendarDayDate(initialDate ?? new Date())
   );
@@ -119,36 +134,40 @@ export function LogMealModal({
       const reset = () => {
         setShowDatePicker(false);
         setShowTimePicker(false);
+        cancelChange();
       };
 
       reset();
     }
-  }, [visible]);
+  }, [visible, cancelChange]);
 
   const portionScale = portionGrams / referenceGrams;
 
-  const scaledMeal = useMemo(
-    () => ({
-      calories: meal.calories * portionScale,
-      protein: meal.protein * portionScale,
-      carbs: meal.carbs * portionScale,
-      fat: meal.fat * portionScale,
-    }),
-    [meal.calories, meal.carbs, meal.fat, meal.protein, portionScale]
-  );
+  const totals = useMemo(() => (foods.length > 0 ? trackedMealTotals(foods) : meal), [foods, meal]);
 
-  const scaledIngredients = useMemo(
-    () =>
-      ingredients?.map((ing) => ({
-        name: ing.name,
-        kcal: ing.kcal * portionScale,
-        protein: ing.protein * portionScale,
-        carbs: ing.carbs * portionScale,
-        fat: ing.fat * portionScale,
-        grams: ing.grams * portionScale,
-      })),
-    [ingredients, portionScale]
-  );
+  const scaledMeal = {
+    calories: totals.calories * portionScale,
+    protein: totals.protein * portionScale,
+    carbs: totals.carbs * portionScale,
+    fat: totals.fat * portionScale,
+  };
+
+  const reviewFoods = items.map(({ food, name, source }) => ({
+    name,
+    kcal: food.kcal * portionScale,
+    protein: food.protein * portionScale,
+    carbs: storedMealCarbs(food) * portionScale,
+    fat: food.fat * portionScale,
+    grams: food.grams * portionScale,
+    source,
+  }));
+
+  const singleFood = singleFoodOf(reviewFoods);
+  const heading = singleFood ? t('food.estimateReview.logFood') : t('meals.logMeal');
+  let cardCategory = meal.type;
+  if (singleFood) {
+    cardCategory = singleFood.source ? t(SINGLE_FOOD_SOURCES[singleFood.source].labelKey) : '';
+  }
 
   const handlePortionGramsChange = useCallback((g: number) => {
     setPortionGrams(clampPortionGrams(g));
@@ -164,25 +183,36 @@ export function LogMealModal({
         time: selectedTime,
         mealType: selectedMealType,
         portionGrams: clampPortionGrams(portionGrams),
+        ingredients: foods,
       });
+      await rememberChanged();
       onClose();
     } catch (error) {
       console.error('[LogMealModal] logging failed:', error);
     } finally {
       setIsLogging(false);
     }
-  }, [onClose, onLogMeal, portionGrams, selectedDate, selectedMealType, selectedTime]);
+  }, [
+    foods,
+    onClose,
+    onLogMeal,
+    portionGrams,
+    rememberChanged,
+    selectedDate,
+    selectedMealType,
+    selectedTime,
+  ]);
 
   const footer = (
     <Button
-      label={t('meals.logMeal')}
+      label={heading}
       variant="gradientCta"
       size="md"
       width="full"
       icon={Check}
       onPress={handleLogMeal}
-      loading={isLogging}
-      disabled={isLogging}
+      loading={isLogging || isReplacing}
+      disabled={isLogging || isReplacing}
     />
   );
 
@@ -190,7 +220,7 @@ export function LogMealModal({
     <FullScreenModal
       visible={visible}
       onClose={onClose}
-      title={t('meals.logMeal')}
+      title={heading}
       footer={footer}
       scrollable
       closable={!isLogging}
@@ -198,8 +228,8 @@ export function LogMealModal({
       <View className="mb-6 mt-6 gap-6 px-4">
         <FoodNutritionSectionCard
           food={{
-            name: meal.name,
-            category: meal.type,
+            name: singleFood ? singleFood.name : meal.name,
+            category: cardCategory,
             calories: scaledMeal.calories,
             protein: scaledMeal.protein,
             carbs: scaledMeal.carbs,
@@ -212,10 +242,29 @@ export function LogMealModal({
           servingBasis="per_serving"
           isLoadingDetails={false}
           intuitiveMode={intuitiveEatingMode}
-          ingredients={scaledIngredients}
+          ingredients={singleFood ? undefined : reviewFoods}
         />
 
         <AiOutputNotice kind="estimate" />
+
+        {singleFood ? (
+          <TextButton
+            label={t('food.estimateReview.changeSingle')}
+            align="center"
+            icon={Repeat}
+            disabled={isLogging || isReplacing}
+            onPress={() => startChange(0)}
+          />
+        ) : null}
+
+        {reviewFoods.length > 1 ? (
+          <MealReviewFoodList
+            foods={reviewFoods}
+            intuitiveMode={intuitiveEatingMode}
+            disabled={isLogging || isReplacing}
+            onChange={startChange}
+          />
+        ) : null}
 
         <ServingSizeSelector value={portionGrams} onChange={handlePortionGramsChange} />
 
@@ -271,6 +320,15 @@ export function LogMealModal({
         title={t('timePicker.selectTime')}
         onTimeSelect={setSelectedTime}
       />
+      {changingFood ? (
+        <FoodSearchModal
+          visible
+          onClose={cancelChange}
+          initialQuery={changingFood.name}
+          mealType={selectedMealType}
+          onFoodPicked={(picked) => void replace(picked)}
+        />
+      ) : null}
     </FullScreenModal>
   );
 }

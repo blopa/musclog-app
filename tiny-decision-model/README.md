@@ -3,7 +3,7 @@
 When someone speaks a command in [Musclog](https://github.com/blopa/musclog-app), this picks what they
 asked for: log a meal, search a food, start a workout, open the camera, ask the coach, or nothing at all.
 
-It is not a language model. It is **one linear layer** (11 classes × 384 numbers) over the embeddings of
+It is not a language model. It is **one linear layer** (12 classes × 384 numbers) over the embeddings of
 [`multilingual-e5-small`](https://huggingface.co/intfloat/multilingual-e5-small), run on the phone by
 llama.cpp through llama.rn. A language model is only asked afterwards, for the details of the chosen action.
 
@@ -17,7 +17,7 @@ Musclog ships, offered the same tools on the same sentences:
 | 83, 3 tools         | 78 (4)                       | LFM2.5-VL-450M: 63 (16)              |
 | 160, 5 tools        | 154 (6)                      | LFM2.5-1.2B: 124 (21)                |
 
-With all ten tools it gets 232 of 249, and 96 of the 101 non-English ones although it was trained on
+With all eleven tools it gets 244 of 259, and 98 of the 101 non-English ones although it was trained on
 English only. The [full report](training/results/REPORT.md) lists every mistake and where the training
 data confuses it. These are the numbers of the shipped, [trimmed encoder](#the-trimmed-encoder);
 the [benchmark](training/results/BENCHMARK.md) compares it with the full one.

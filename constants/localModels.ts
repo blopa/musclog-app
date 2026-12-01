@@ -1,28 +1,3 @@
-/**
- * The downloadable on-device models: pure data, read by the download services, the device gate and
- * the screens that show their size and license. Nothing here talks to the network.
- *
- * Two write text. `DEFAULT_LOCAL_MODEL` (LFM2.5-VL 450M) is the one on-device AI needs: it reads
- * photos and answers everything else. `LOCAL_TEXT_MODEL` (LFM2.5 1.2B) is an optional second
- * download, offered only in AI settings: once it is installed, every request WITHOUT a photo goes to
- * it and photos stay on the 450M (`services/localModels/llamaRuntime.ts` decides, per request).
- *
- * A third, `VOICE_ROUTER_MODEL`, writes nothing: it is a sentence encoder that turns a spoken command
- * into numbers, which a linear layer shipped with the app (`data/voiceRouterHead.json`) reads to
- * pick the voice tool. Musclog trains that layer (`tiny-decision-model/`) and publishes the encoder
- * file; `data/voiceRouterModel.json` says where, and until it names a revision the app offers no
- * download.
- *
- * The files are fetched from a PINNED Hugging Face revision (a commit, never `main`) and checked
- * against the SHA-256 below before a model is ever opened, so an upstream change or a corrupt
- * download fails closed. `bytes` and `sha256` are the LFS size and object id the Hugging Face API
- * gives for that revision; `utils/localModels/__tests__/manifest.test.ts` pins the shape.
- *
- * The text models are by Liquid AI under the LFM Open License v1.0: free for commercial use below
- * US$10M annual revenue, notices travel with any redistribution (docs/ON_DEVICE_AI_PLAN.md §10).
- * Musclog does not redistribute them; the phone downloads them from Hugging Face. The router's
- * encoder is intfloat's multilingual-e5-small under the MIT license, converted to GGUF.
- */
 import voiceRouterFile from '@/data/voiceRouterModel.json';
 
 export type LocalModelFileRole = 'model' | 'projector';

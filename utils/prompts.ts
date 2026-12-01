@@ -1263,7 +1263,19 @@ export const getMissingIngredientsMacrosPrompt = (
     '',
     'The following ingredients are already accounted for (macros per the stated grams):',
     '```json',
-    JSON.stringify(knownIngredients, null, 2),
+    JSON.stringify(
+      knownIngredients.map(({ name, grams, kcal, protein, carbs, fat, fiber }) => ({
+        name,
+        grams,
+        kcal,
+        protein,
+        carbs,
+        fat,
+        fiber,
+      })),
+      null,
+      2
+    ),
     '```',
     '',
     'Estimate macronutrients ONLY for these new ingredients (their gram weights are fixed):',

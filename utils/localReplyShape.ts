@@ -2,16 +2,11 @@ import { jsonrepair } from 'jsonrepair';
 
 import { validateAgainstSchema } from './aiSchemaValidate';
 
-/**
- * Chat-template control tokens (`<|im_start|>`, `<|im_end|>`, …) that the downloaded model can leak
- * into its reply, and the role word that follows a start token. The Pixel 10 Pro's first real
- * photo replies were `<|im_start|>assistant { "items": [...] }`: valid JSON behind a template header.
- */
 const TEMPLATE_HEADER =
   /<\|(?:im_start|start_header_id|start_of_turn)\|>\s*(?:(?:assistant|model)\b)?/gi;
 const TEMPLATE_TOKEN = /<\|[A-Za-z0-9_]+\|>/g;
 
-// Gemma's turn header has no `|`, and a few other templates use plain `<s>` or `[INST]` markers.
+// Gemma's chat template uses different header and turn marker tokens.
 const BARE_TEMPLATE_HEADER = /<start_of_turn>\s*(?:(?:assistant|model)\b)?/gi;
 const BARE_TEMPLATE_MARKERS = [
   '<end_of_turn>',
@@ -28,15 +23,10 @@ const BARE_TEMPLATE_MARKER = new RegExp(
   'gi'
 );
 
-/**
- * Tags a reasoning model wraps its thinking in. The thinking is never an answer, and it may hold
- * braces that would be mistaken for the JSON. One entry per tag name: add a new one here.
- */
 const REASONING_TAGS = ['think', 'thinking', 'reasoning'];
 const REASONING_NAMES = REASONING_TAGS.join('|');
 const REASONING_BLOCK = new RegExp(`<(${REASONING_NAMES})>[\\s\\S]*?</\\1>`, 'gi');
-// Templates such as Qwen3 and DeepSeek-R1 put the opening tag in the prompt, so the reply starts
-// inside the block: everything up to the first closing tag is reasoning.
+// Qwen3 and DeepSeek-R1 may start the reply inside a reasoning block opened by the prompt.
 const REASONING_CLOSE_ONLY = new RegExp(`^[\\s\\S]*?</(?:${REASONING_NAMES})>`, 'i');
 const REASONING_OPEN = new RegExp(`<(?:${REASONING_NAMES})>`, 'i');
 
@@ -115,13 +105,6 @@ export function jsonSpan(text: string): string | null {
   return end > start ? text.slice(start, end + 1) : null;
 }
 
-/**
- * Parses almost-JSON with `jsonrepair` (trailing commas, single quotes, unquoted keys, a reply cut
- * off by the token limit) and returns the value, or `undefined` when nothing usable can be made of
- * the text. `jsonrepair` rejects prose around the JSON, so it is given the balanced span first and
- * the text from the first bracket second (a truncated reply has no closing bracket to end a span).
- * The caller still checks the value against its schema.
- */
 export function repairReplyJson(text: string): unknown {
   const start = text.search(/[{[]/);
   if (start === -1) {

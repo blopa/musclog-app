@@ -13,7 +13,8 @@ import Food from '@/database/models/Food';
 import { KEEP_MEAL_TYPES, type MealTypeTarget } from '@/database/models/mealTypeTarget';
 import NutritionLog, { MealType } from '@/database/models/NutritionLog';
 import { getNutritionDayCoverage, loggedOrFastedDayKeys } from '@/database/nutritionDayCoverage';
-import { fetchMapByIds } from '@/database/queryByIds';
+import { fetchByIds } from '@/database/queryByIds';
+import { FoodService } from '@/database/services/FoodService';
 import { MealService } from '@/database/services/MealService';
 import i18n from '@/lang/lang';
 import {
@@ -37,10 +38,6 @@ import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { widgetEvents } from '@/utils/widgetEvents';
 
 import { DatabaseRepairService, retryAfterRepair } from './DatabaseRepairService';
-
-function fetchLiveFoodsByIds(foodIds: readonly string[]): Promise<Map<string, Food>> {
-  return fetchMapByIds<Food>('foods', 'id', foodIds, Q.where('deleted_at', Q.eq(null)));
-}
 
 function triggerWidgetUpdate(): void {
   widgetEvents.emitNutritionWidgetUpdate();
@@ -905,7 +902,7 @@ export class NutritionService {
 
     const foodIds = [...mostRecentLogByFoodId.keys()].slice(0, limit);
 
-    const foodMap = await fetchLiveFoodsByIds(foodIds);
+    const foodMap = await FoodService.getLiveFoodsByIds(foodIds);
 
     const settled = await Promise.all(
       foodIds.map(async (foodId) => {
@@ -1029,7 +1026,7 @@ export class NutritionService {
       .sort((a, b) => b[1] - a[1])
       .slice(0, limit);
 
-    const foodsMap = await fetchLiveFoodsByIds(sortedFoods.map(([foodId]) => foodId));
+    const foodsMap = await FoodService.getLiveFoodsByIds(sortedFoods.map(([foodId]) => foodId));
 
     const results: { food: Food; count: number }[] = [];
     for (const [foodId, count] of sortedFoods) {
@@ -1062,7 +1059,7 @@ export class NutritionService {
       .sort((a, b) => b[1] - a[1])
       .slice(0, limit);
 
-    const foodsMap = await fetchLiveFoodsByIds(sortedFoods.map(([foodId]) => foodId));
+    const foodsMap = await FoodService.getLiveFoodsByIds(sortedFoods.map(([foodId]) => foodId));
 
     const results: { food: Food; count: number }[] = [];
     for (const [foodId, count] of sortedFoods) {
@@ -1263,6 +1260,21 @@ export class NutritionService {
     return log;
   }
 
+  static async getMostRecentlyLoggedFoodId(
+    foodIds: readonly string[]
+  ): Promise<string | undefined> {
+    const logs = await fetchByIds<NutritionLog>(
+      'nutrition_logs',
+      'food_id',
+      foodIds,
+      Q.where('deleted_at', Q.eq(null)),
+      Q.sortBy('date', Q.desc),
+      Q.take(1)
+    );
+
+    return [...logs].sort((a, b) => b.date - a.date)[0]?.foodId;
+  }
+
   static async normalizeAiMealIngredients<
     T extends {
       kcal: number;
@@ -1274,7 +1286,7 @@ export class NutritionService {
       foodId?: string;
     },
   >(ingredients: T[]): Promise<T[]> {
-    const foodMap = await fetchLiveFoodsByIds(
+    const foodMap = await FoodService.getLiveFoodsByIds(
       ingredients.map((ingredient) => ingredient.foodId).filter((id): id is string => Boolean(id))
     );
 
@@ -1328,7 +1340,7 @@ export class NutritionService {
     const logs = await database.write(async () => {
       const createdLogs: NutritionLog[] = [];
 
-      const foodsMap = await fetchLiveFoodsByIds(
+      const foodsMap = await FoodService.getLiveFoodsByIds(
         ingredients.map((ingredient) => ingredient.foodId).filter((id): id is string => Boolean(id))
       );
 

@@ -2,20 +2,16 @@ import type { Units } from '@/constants/settings';
 import type { CardioActivity } from '@/utils/cardioEnergy';
 import { displayDistanceToMeters } from '@/utils/unitConversion';
 import {
-  ARTICLE_WORDS,
-  CONNECTOR_WORDS,
-  foldSpoken,
-  HALF_WORDS,
-  numberWordValue,
+  isArticle,
+  isConnector,
+  isHalf,
+  isNumberWord,
+  readTensAndOnes,
+  type SpokenLexeme,
   spokenWords,
-  toAsciiDigits,
+  tokenizeSpoken,
 } from '@/utils/voiceCommand/spokenNumbers';
-import {
-  MAX_IMPORT_DISTANCE_M,
-  MAX_IMPORT_SET_SECONDS,
-  parseImportNumber,
-  parseImportSeconds,
-} from '@/utils/workoutImport/parseNumber';
+import { MAX_IMPORT_DISTANCE_M, MAX_IMPORT_SET_SECONDS } from '@/utils/workoutImport/parseNumber';
 
 export type SpokenCardio = {
   distanceM: number | null;
@@ -23,14 +19,7 @@ export type SpokenCardio = {
   measured: boolean;
 };
 
-type Token = {
-  raw: string;
-  word: string;
-  start: number;
-  end: number;
-  kind: 'digits' | 'clock' | 'word' | 'symbol';
-  value: number | null;
-};
+type Token = SpokenLexeme;
 
 type Dimension = 'distance' | 'duration';
 
@@ -77,8 +66,6 @@ const WHOLE_WORDS = new Map<string, Unit & { amount: number }>([
   ['halfuur', { dimension: 'duration', factor: 3600, amount: 0.5 }],
 ]);
 
-const TURKISH_ONES = spokenWords('bir iki üç dört beş altı yedi sekiz dokuz');
-
 const SPEED_WORDS = spokenWords('kmh kph kmph mph');
 
 const PER_WORDS = new Set(['/', 'per', 'pro', 'por', 'par', 'na', 'в', 'al', 'all', 'à', 'ogni']);
@@ -104,78 +91,13 @@ const RUN_PREFIXES = [
 ];
 
 function tokenize(transcript: string): Token[] {
-  const text = toAsciiDigits(transcript)
-    .normalize('NFC')
-    .toLowerCase()
-    .replace(/\b([ap])\.\s?m\b\.?/g, '$1m');
-  const pattern = /(\d{1,3}(?::\d{2}){1,2})|(\d+(?:[.,]\d+)?)|([a-zß-ɏЀ-ӿ]+)|([/%])/g;
-  const tokens: Token[] = [];
-  let match = pattern.exec(text);
-  while (match) {
-    const [raw, clock, digits, word] = match;
-    const folded = foldSpoken(raw);
-    let kind: Token['kind'] = 'symbol';
-    let value: number | null = null;
-    if (clock) {
-      kind = 'clock';
-      value = parseImportSeconds(raw);
-    } else if (digits) {
-      kind = 'digits';
-      value = parseImportNumber(raw);
-    } else if (word) {
-      kind = 'word';
-      value = numberWordValue(folded);
-    }
-
-    tokens.push({ raw, word: folded, start: match.index, end: pattern.lastIndex, kind, value });
-    match = pattern.exec(text);
-  }
-
-  return joinNumberWords(tokens);
-}
-
-function isNumberWord(token: Token | undefined): token is Token & { value: number } {
-  return token?.kind === 'word' && token.value !== null;
-}
-
-function isConnector(token: Token | undefined): boolean {
-  return token !== undefined && CONNECTOR_WORDS.has(token.word);
-}
-
-function isArticle(token: Token | undefined): boolean {
-  return token !== undefined && ARTICLE_WORDS.has(token.word);
-}
-
-function isHalf(token: Token | undefined): boolean {
-  return token !== undefined && HALF_WORDS.has(token.word);
-}
-
-function tensAndOnes(tokens: Token[], index: number): { value: number; length: number } | null {
-  const tens = tokens[index];
-  if (!isNumberWord(tens) || tens.value < 10 || tens.value % 10 !== 0) {
-    return null;
-  }
-
-  const joined = isConnector(tokens[index + 1]);
-  const at = index + (joined ? 2 : 1);
-  const ones = tokens[at];
-  const article = joined && isArticle(ones) && !isHalf(tokens[at + 1]);
-  let value = article ? 1 : null;
-  if (!article && isNumberWord(ones) && ones.value < 10 && Number.isInteger(ones.value)) {
-    value = ones.value;
-  }
-
-  if (value === null || (tens.word === 'on' && !TURKISH_ONES.has(ones.word))) {
-    return null;
-  }
-
-  return { value: tens.value + value, length: at - index + 1 };
+  return joinNumberWords(tokenizeSpoken(transcript).filter((token) => token.kind !== 'quote'));
 }
 
 function joinNumberWords(tokens: Token[]): Token[] {
   const joined: Token[] = [];
   for (let index = 0; index < tokens.length; index += 1) {
-    const number = tensAndOnes(tokens, index);
+    const number = readTensAndOnes(tokens, index);
     if (!number) {
       joined.push(tokens[index]);
       continue;

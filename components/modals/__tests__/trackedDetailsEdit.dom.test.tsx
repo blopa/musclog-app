@@ -1,0 +1,340 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+
+import { MealGroupDetailsModal } from '@/components/modals/MealGroupDetailsModal';
+import { FoodMealDetailsModal } from '@/components/modals/FoodMealDetailsModal';
+import { scaleMealNutritionLogsToTotalGrams } from '@/database/services/NutritionService';
+import { handleError } from '@/utils/handleError';
+
+jest.mock('@/lang/lang', () => ({
+  __esModule: true,
+  default: { t: (key: string) => key, language: 'en-US', resolvedLanguage: 'en-US' },
+}));
+jest.mock('react-i18next', () => {
+  const value = { t: (key: string) => key, i18n: { language: 'en-US' } };
+  return { useTranslation: () => value };
+});
+jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
+jest.mock('@/hooks/useSettings', () => ({
+  useSettings: () => ({ units: 'metric', intuitiveEatingMode: false, isAiConfigured: true }),
+}));
+jest.mock('@/hooks/useEnergyUnit', () => {
+  const value = { formatEnergy: (v: number) => String(v), unitLabel: 'kcal' };
+  return { useEnergyUnit: () => value };
+});
+jest.mock('@/hooks/useFormatAppNumber', () => {
+  const value = { formatRoundedDecimal: (v: number) => String(v) };
+  return { useFormatAppNumber: () => value };
+});
+jest.mock('@/hooks/useIsCramped', () => ({ useIsCramped: () => false }));
+jest.mock('@/context/SnackbarContext', () => {
+  const value = { showSnackbar: jest.fn() };
+  return { useSnackbar: () => value };
+});
+jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
+jest.mock('@/database/services/NutritionService', () => ({
+  scaleMealNutritionLogsToTotalGrams: jest.fn(),
+}));
+jest.mock('@/components/nutrition/foodTypes', () => ({
+  sumNutrients: () => ({ calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, alcohol: 0 }),
+}));
+jest.mock('@/database/database-instance', () => ({ database: {} }));
+jest.mock('@/database/models/Food', () => ({ __esModule: true, default: class {} }));
+
+function mockNull() {
+  return null;
+}
+
+function mockFullScreenModal({
+  children,
+  footer,
+  title,
+}: {
+  children?: React.ReactNode;
+  footer?: React.ReactNode;
+  title?: string;
+}) {
+  return (
+    <div>
+      <span>{title}</span>
+      {children}
+      {footer}
+    </div>
+  );
+}
+
+function mockGenericCard({
+  children,
+  isPressable,
+  onPress,
+}: {
+  children?: React.ReactNode;
+  isPressable?: boolean;
+  onPress?: () => void;
+}) {
+  return isPressable ? <button onClick={onPress}>{children}</button> : <div>{children}</div>;
+}
+
+function mockButton({ label, onPress }: { label: string; onPress: () => void }) {
+  return <button onClick={onPress}>{label}</button>;
+}
+
+function mockTrackingStub({
+  foodLog,
+  onClose,
+  onFoodTracked,
+}: {
+  foodLog: { id: string };
+  onClose: () => void;
+  onFoodTracked: () => void;
+}) {
+  return (
+    <div>
+      <span>{`log:${foodLog.id}`}</span>
+      <button onClick={onClose}>close-edit</button>
+      <button
+        onClick={() => {
+          onClose();
+          onFoodTracked();
+        }}
+      >
+        save-edit
+      </button>
+    </div>
+  );
+}
+
+function mockScaleStub({
+  initialTotalGrams,
+  onClose,
+  onConfirm,
+}: {
+  initialTotalGrams: number;
+  onClose: () => void;
+  onConfirm: (grams: number) => void;
+}) {
+  return (
+    <div>
+      <span>{`initial:${initialTotalGrams}`}</span>
+      <button onClick={onClose}>close-scale</button>
+      <button onClick={() => onConfirm(300)}>confirm-scale</button>
+    </div>
+  );
+}
+
+jest.mock('@/components/modals/FullScreenModal', () => ({ FullScreenModal: mockFullScreenModal }));
+jest.mock('@/components/modals/FoodMealTrackingDetailsModal', () => ({
+  FoodMealTrackingDetailsModal: mockTrackingStub,
+}));
+jest.mock('@/components/modals/ScaleMealPortionModal', () => ({
+  ScaleMealPortionModal: mockScaleStub,
+}));
+jest.mock('@/components/theme/Button', () => ({ Button: mockButton }));
+jest.mock('@/components/cards/FoodNutritionSectionCard', () => ({
+  FoodNutritionSectionCard: mockNull,
+}));
+jest.mock('@/components/cards/GenericCard', () => ({ GenericCard: mockGenericCard }));
+
+const nutrients = { calories: 200, protein: 10, carbs: 20, fat: 5, fiber: 2, alcohol: 0 };
+
+function makeLog(id: string) {
+  return {
+    id,
+    date: Date.UTC(2026, 10, 30, 12),
+    timezone: null,
+    getConsumedMicros: jest.fn(async () => ({})),
+  };
+}
+
+function makeFoodEntry() {
+  return {
+    log: makeLog('log-food'),
+    food: null,
+    nutrients,
+    gramWeight: 100,
+    displayName: 'Oats',
+    mealType: 'lunch',
+  } as unknown as React.ComponentProps<typeof FoodMealDetailsModal>['entry'];
+}
+
+function makeGroupEntries(zeroWeight = false) {
+  return [
+    {
+      log: makeLog('log-rice'),
+      food: null,
+      nutrients,
+      gramWeight: zeroWeight ? 0 : 100,
+      displayName: 'Rice',
+    },
+    {
+      log: makeLog('log-beans'),
+      food: null,
+      nutrients,
+      gramWeight: zeroWeight ? 0 : 50,
+      displayName: 'Beans',
+    },
+  ];
+}
+
+const totalNutrients = { calories: 400, protein: 20, carbs: 40, fat: 10 };
+
+describe('FoodMealDetailsModal edit', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('opens the edit sheet for the entry log only after the edit button is pressed', () => {
+    render(
+      <FoodMealDetailsModal
+        visible
+        onClose={jest.fn()}
+        onSaved={jest.fn()}
+        entry={makeFoodEntry()}
+      />
+    );
+
+    expect(screen.queryByText('log:log-food')).toBeNull();
+    fireEvent.click(screen.getByText('food.actions.edit'));
+    expect(screen.getByText('log:log-food')).toBeTruthy();
+  });
+
+  it('closes the edit sheet without saving or closing the modal', () => {
+    const onClose = jest.fn();
+    const onSaved = jest.fn();
+    render(
+      <FoodMealDetailsModal visible onClose={onClose} onSaved={onSaved} entry={makeFoodEntry()} />
+    );
+
+    fireEvent.click(screen.getByText('food.actions.edit'));
+    fireEvent.click(screen.getByText('close-edit'));
+
+    expect(screen.queryByText('log:log-food')).toBeNull();
+    expect(onSaved).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('calls onSaved and onClose once after a save', () => {
+    const onClose = jest.fn();
+    const onSaved = jest.fn();
+    render(
+      <FoodMealDetailsModal visible onClose={onClose} onSaved={onSaved} entry={makeFoodEntry()} />
+    );
+
+    fireEvent.click(screen.getByText('food.actions.edit'));
+    fireEvent.click(screen.getByText('save-edit'));
+
+    expect(onSaved).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('MealGroupDetailsModal edit and scale', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('opens the edit sheet for the tapped ingredient', () => {
+    render(
+      <MealGroupDetailsModal
+        visible
+        onClose={jest.fn()}
+        onSaved={jest.fn()}
+        mealName="Bowl"
+        entries={makeGroupEntries() as never}
+        totalNutrients={totalNutrients}
+      />
+    );
+
+    expect(screen.queryByText('log:log-beans')).toBeNull();
+    fireEvent.click(screen.getByText('Beans'));
+    expect(screen.getByText('log:log-beans')).toBeTruthy();
+  });
+
+  it('calls onSaved and onClose once after saving an ingredient', () => {
+    const onClose = jest.fn();
+    const onSaved = jest.fn();
+    render(
+      <MealGroupDetailsModal
+        visible
+        onClose={onClose}
+        onSaved={onSaved}
+        mealName="Bowl"
+        entries={makeGroupEntries() as never}
+        totalNutrients={totalNutrients}
+      />
+    );
+
+    fireEvent.click(screen.getByText('Rice'));
+    fireEvent.click(screen.getByText('save-edit'));
+
+    expect(onSaved).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('scales the whole meal and reports success', async () => {
+    const entries = makeGroupEntries();
+    const onClose = jest.fn();
+    const onSaved = jest.fn();
+    (scaleMealNutritionLogsToTotalGrams as jest.Mock).mockResolvedValue(undefined);
+    render(
+      <MealGroupDetailsModal
+        visible
+        onClose={onClose}
+        onSaved={onSaved}
+        mealName="Bowl"
+        entries={entries as never}
+        totalNutrients={totalNutrients}
+      />
+    );
+
+    fireEvent.click(screen.getByText('food.actions.scaleMealPortion'));
+    expect(screen.getByText('initial:150')).toBeTruthy();
+    fireEvent.click(screen.getByText('confirm-scale'));
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+    expect(scaleMealNutritionLogsToTotalGrams).toHaveBeenCalledWith(entries, 300);
+    const { useSnackbar } = jest.requireMock('@/context/SnackbarContext');
+    expect(useSnackbar().showSnackbar).toHaveBeenCalledWith(
+      'success',
+      'food.actions.scaleMealPortionSuccess'
+    );
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports a failed scale without saving or closing', async () => {
+    const onClose = jest.fn();
+    const onSaved = jest.fn();
+    (scaleMealNutritionLogsToTotalGrams as jest.Mock).mockRejectedValue(new Error('db'));
+    render(
+      <MealGroupDetailsModal
+        visible
+        onClose={onClose}
+        onSaved={onSaved}
+        mealName="Bowl"
+        entries={makeGroupEntries() as never}
+        totalNutrients={totalNutrients}
+      />
+    );
+
+    fireEvent.click(screen.getByText('food.actions.scaleMealPortion'));
+    fireEvent.click(screen.getByText('confirm-scale'));
+
+    await waitFor(() => expect(handleError).toHaveBeenCalled());
+    expect(onSaved).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('hides the scale button when every ingredient has no weight', () => {
+    render(
+      <MealGroupDetailsModal
+        visible
+        onClose={jest.fn()}
+        onSaved={jest.fn()}
+        mealName="Bowl"
+        entries={makeGroupEntries(true) as never}
+        totalNutrients={totalNutrients}
+      />
+    );
+
+    expect(screen.queryByText('food.actions.scaleMealPortion')).toBeNull();
+  });
+});

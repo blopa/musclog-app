@@ -8,7 +8,7 @@ import {
   mergeFoodsAcrossPhotos,
   parseIdentifiedFoods,
   photoMealName,
-  pickFoodMatch,
+  decideFoodMatch,
   voteIdentifiedFoods,
   searchSpellingsFor,
   searchTermsFor,
@@ -109,9 +109,12 @@ describe('tokenize and searchTermsFor', () => {
   });
 });
 
-describe('pickFoodMatch', () => {
+const matchOf = (name: string, candidates: Parameters<typeof decideFoodMatch>[1]) =>
+  decideFoodMatch(name, candidates).match;
+
+describe('decideFoodMatch', () => {
   it('takes the candidate with the fewest extra words that covers the name', () => {
-    const pick = pickFoodMatch('chicken breast', [
+    const pick = matchOf('chicken breast', [
       food('a', 'Chicken breast'),
       food('b', 'Chicken breast, skinless, boneless'),
       food('c', 'Chicken thigh'),
@@ -120,14 +123,26 @@ describe('pickFoodMatch', () => {
   });
 
   it('returns null when two candidates are equally close', () => {
-    expect(pickFoodMatch('rice', [food('a', 'Rice white'), food('b', 'Rice brown')])).toBeNull();
+    expect(matchOf('rice', [food('a', 'Rice white'), food('b', 'Rice brown')])).toBeNull();
+  });
+
+  it('reports equally close foods that share one name as tied', () => {
+    const decision = decideFoodMatch('rice', [
+      { ...food('a', 'Rice white') },
+      { ...food('b', 'Rice white') },
+    ]);
+    expect(decision.match).toBeNull();
+    expect(decision.tied.map((candidate) => candidate.id)).toEqual(['a', 'b']);
+  });
+
+  it('reports no tie when the equally close foods have different names', () => {
+    const decision = decideFoodMatch('rice', [food('a', 'Rice white'), food('b', 'Rice brown')]);
+    expect(decision).toEqual({ match: null, tied: [] });
   });
 
   it('returns null when no candidate carries every word', () => {
-    expect(
-      pickFoodMatch('salmon steak', [food('a', 'Salmon'), food('b', 'Beef steak')])
-    ).toBeNull();
-    expect(pickFoodMatch('', [food('a', 'Rice')])).toBeNull();
+    expect(matchOf('salmon steak', [food('a', 'Salmon'), food('b', 'Beef steak')])).toBeNull();
+    expect(matchOf('', [food('a', 'Rice')])).toBeNull();
   });
 });
 
@@ -268,17 +283,17 @@ describe('matchNameOf', () => {
   });
 });
 
-describe('pickFoodMatch with descriptions', () => {
+describe('decideFoodMatch with descriptions', () => {
   it('cannot match a name written in a non-Latin script by its own words', () => {
-    expect(pickFoodMatch('брокколи', [food('b1', 'Broccoli, raw')])).toBeNull();
-    expect(pickFoodMatch('broccoli', [food('b1', 'Broccoli, raw')])?.id).toBe('b1');
+    expect(matchOf('брокколи', [food('b1', 'Broccoli, raw')])).toBeNull();
+    expect(matchOf('broccoli', [food('b1', 'Broccoli, raw')])?.id).toBe('b1');
   });
 
   it('matches a candidate on its description when the name does not carry the word', () => {
     const described = food('d1', 'Spring Mix Salad', 'Lettuce, leaf, green, raw');
 
-    expect(pickFoodMatch('lettuce', [described])?.id).toBe('d1');
-    expect(pickFoodMatch('lettuce', [food('d1', 'Spring Mix Salad')])).toBeNull();
+    expect(matchOf('lettuce', [described])?.id).toBe('d1');
+    expect(matchOf('lettuce', [food('d1', 'Spring Mix Salad')])).toBeNull();
   });
 
   it('prefers the description with fewer extra words over a longer name', () => {
@@ -287,23 +302,23 @@ describe('pickFoodMatch with descriptions', () => {
       food('b', 'Mixed Salad Bowl With Lettuce Tomato And Cucumber'),
     ];
 
-    expect(pickFoodMatch('lettuce', candidates)?.id).toBe('a');
+    expect(matchOf('lettuce', candidates)?.id).toBe('a');
   });
 
   it('stays unmatched when a name and a description tie on extra words', () => {
     const candidates = [food('a', 'Lettuce Salad'), food('b', 'Plain Greens', 'Lettuce Leaf')];
 
-    expect(pickFoodMatch('lettuce', candidates)).toBeNull();
+    expect(matchOf('lettuce', candidates)).toBeNull();
   });
 
   it('never pools words across the name and the description', () => {
     const candidate = food('c', 'Broccoli', 'Florets, frozen');
 
-    expect(pickFoodMatch('broccoli florets', [candidate])).toBeNull();
+    expect(matchOf('broccoli florets', [candidate])).toBeNull();
   });
 
   it('scores a candidate without a description exactly as before', () => {
-    expect(pickFoodMatch('rice', [food('a', 'Rice white')])?.id).toBe('a');
+    expect(matchOf('rice', [food('a', 'Rice white')])?.id).toBe('a');
   });
 });
 

@@ -1,5 +1,5 @@
 import type { TrackMealIngredient, TrackMealResponse } from '@/utils/coachAI';
-import { trackedMealTotals } from '@/utils/trackedMealTotals';
+import { singleFoodOf, trackedMealTotals } from '@/utils/trackedMealTotals';
 
 export type MealEstimateReview = {
   meal: ReturnType<typeof trackedMealTotals> & { name: string; type: string };
@@ -20,12 +20,18 @@ export function mealEstimateReview(
     return null;
   }
 
+  const typed = name?.trim();
+  const single = singleFoodOf(ingredients);
+  const foods = single && typed && !single.foodId ? [{ ...single, name: typed }] : ingredients;
+
   return {
     meal: {
-      ...trackedMealTotals(ingredients),
-      name: name?.trim() || result.meals[0]?.mealName || result.meals[0]?.mealType || fallback,
+      ...trackedMealTotals(foods),
+      name: single
+        ? foods[0].name
+        : typed || result.meals[0]?.mealName || result.meals[0]?.mealType || fallback,
       type: fallback,
     },
-    ingredients,
+    ingredients: foods,
   };
 }

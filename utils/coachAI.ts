@@ -16,7 +16,6 @@ import { type HostedErrorKind, hostedErrorKindOf } from '@/utils/hostedAiError';
 import type { PremiumActionFailure } from '@/utils/premium/premiumState';
 
 import { type AiEffort, type AiTask, effortFor, type ReasoningEffortValue } from './aiEffort';
-import { notifyUserFacingAiError } from './aiErrorNotice';
 import {
   AiCancelledError,
   AiInvalidKeyError,
@@ -25,21 +24,10 @@ import {
   OnDeviceUnavailableError,
   rethrowUserFacingAiError,
 } from './aiErrors';
-import { reviewAndRevise, runSamples, sameValue } from './aiPasses';
-import {
-  getChatReviewInstruction,
-  getExtractionArbiterMessage,
-  getInsightFactCheckInstruction,
-  getPlanReviewInstruction,
-} from './aiReviewPrompts';
+import { reviewAndRevise, sameValue } from './aiPasses';
+import { getChatReviewInstruction, getInsightFactCheckInstruction } from './aiReviewPrompts';
 import { reportAiEvent } from './aiTelemetry';
-import {
-  effectiveThinkingLevel,
-  EXTRACTION_FIRST_READINGS,
-  extractionSamples,
-  THINKING_PIPELINE,
-  type ThinkingLevel,
-} from './aiThinkingLevel';
+import { effectiveThinkingLevel, THINKING_PIPELINE, type ThinkingLevel } from './aiThinkingLevel';
 import {
   buildClaudeClient,
   buildClaudeMessages,
@@ -49,10 +37,9 @@ import {
   claudeStreamDelta,
   extractClaudeText,
 } from './claude';
+import { createCoachFeatures } from './coachFeatures';
 import { type HistoryTurn, tagTurnsWithTime } from './coachHistory';
 import { createCopyGate, isCopiedReply } from './copiedReply';
-import { combineExtractions } from './extractionConsensus';
-import { resolveFoundationRefsInMeals } from './foundationFoodList';
 import { withGatewayProviderPin } from './gatewayRouting';
 import { buildGeminiGenerationConfig, configureBasicGenAI, extractGeminiText } from './gemini';
 import { handleError } from './handleError';
@@ -71,7 +58,6 @@ import {
   type StructuredResult,
 } from './localReplyShape';
 import type { MealImage } from './mealImages';
-import { formatMealPhotoContext, type MealPhotoContext } from './mealPhotoContext';
 import { ungroundedFigures } from './numberGrounding';
 import { sendOnDeviceMessage, sendOnDeviceStructured, streamOnDeviceMessage } from './onDeviceAi';
 import type { OnDeviceEngine } from './onDeviceEngine';
@@ -82,33 +68,10 @@ import {
   streamLocalMessage,
 } from './onDeviceLocal';
 import { mentionsPainOrInjury } from './painMention';
-import { mealPlanFindings, workoutPlanFindings, workoutVolumeFindings } from './planFindings';
 import {
-  createWorkoutPlanPrompt,
   type FoundationFoodsPrompt,
-  getCalculateNextWorkoutVolumeFunctions,
-  getCalculateNextWorkoutVolumePrompt,
   getChatMessagePromptContent,
-  getEstimateMacrosFunctions,
-  getExtractMacrosFromLabelPrompt,
-  getExtractMacrosFromLabelTextPrompt,
   getFoundationFoodsPrompt,
-  getGenerateMealPlanFunctions,
-  getGenerateMealPlanPrompt,
-  getGenerateWorkoutPlanFunctions,
-  getMealCritiquePrompt,
-  getNutritionInsightsPrompt,
-  getParsePastNutritionFunctions,
-  getParsePastNutritionPrompt,
-  getParsePastWorkoutsFunctions,
-  getParsePastWorkoutsPrompt,
-  getParseRetrospectiveNutritionFunctions,
-  getRecentWorkoutInsightsPromptByLogId,
-  getRecentWorkoutsInsightsPrompt,
-  getRetrospectiveNutritionPrompt,
-  getWorkoutInsightsPrompt,
-  getWorkoutVolumeInsightsPrompt,
-  withCustomPrompts,
 } from './prompts';
 import { prepareChatText, wrapUserContent } from './promptSanitizer';
 import { contextCharsFor, providerPolicyFor } from './providerPolicy';
@@ -258,8 +221,7 @@ async function openAiReasoning(
 }
 
 function buildOpenAIClient(config: CoachAIConfig): OpenAI {
-  // Free-tier requests are pinned to one OpenRouter provider with no fallbacks (see
-  // `withGatewayProviderPin`); OpenRouter answers browser CORS preflights, so no proxy is needed.
+  // OpenRouter answers browser CORS preflights, so no proxy is needed.
   const pinFetch: typeof fetch | undefined =
     config.provider === 'gateway' && MUSCLOG_GATEWAY_PROVIDER
       ? (url, init) =>
@@ -282,10 +244,7 @@ function buildOpenAIClient(config: CoachAIConfig): OpenAI {
     apiKey: config.apiKey ?? 'unused',
     baseURL: config.baseUrl,
     dangerouslyAllowBrowser: true,
-    // `withLlmRetry` is the only retry loop: the SDK's own (two retries by default) would repeat a
-    // failure inside every one of its attempts. Per-request headers (the hosted idempotency key) are
-    // passed per call through the `options` that `withLlmRetry` hands the request, never as client
-    // defaults.
+    // Disable the SDK's own retries so withLlmRetry controls attempts.
     maxRetries: 0,
     fetch: pinFetch,
   });
@@ -341,8 +300,6 @@ function createStreamSink(stream: CoachStream, mode: 'plain' | 'coachJson'): Str
   return {
     onDelta: (delta) => {
       raw += delta;
-      // Leaked template tokens are held back in both modes; in JSON mode first, or a reply behind
-      // a `<|im_start|>assistant` header reads as non-JSON and streams as raw text.
       const cleaned = stripStreamingTemplateTokens(raw);
       const visible = mode === 'plain' ? cleaned : readJsonStringField(cleaned, 'msg4User');
       if (!visible || visible === shown) {
@@ -364,11 +321,6 @@ function createStreamSink(stream: CoachStream, mode: 'plain' | 'coachJson'): Str
 
 type ClaudeParams = Anthropic.MessageCreateParamsNonStreaming;
 
-/**
- * One Claude request. Structured output goes through `output_config.format` rather than a forced
- * tool call, which the newest models reject; the schema is made strict because Claude requires
- * `additionalProperties: false` on every object.
- */
 async function buildClaudeParams(
   config: CoachAIConfig,
   system: string,
@@ -377,9 +329,6 @@ async function buildClaudeParams(
 ): Promise<ClaudeParams> {
   return {
     model: config.model,
-    // Automatic prompt caching: the rules, persona, profile and data are the same from one message
-    // to the next, so only the newest turn is paid for in full. Chat only: a one-off request
-    // would pay the cache write for nothing.
     ...(options.cache ? { cache_control: { type: 'ephemeral' as const } } : {}),
     max_tokens: CLAUDE_MAX_TOKENS,
     system,
@@ -624,8 +573,6 @@ function prepareOnDeviceCall(config: OnDeviceConfig, request: CompletionRequest)
           usage = next;
         };
 
-        // Grammar-constrained by the engine, then parsed and checked by the caller: the engine is
-        // not trusted to have honoured the schema.
         const text = schema
           ? await sendLocalStructuredRaw(messages, system, schema.body, {
               signal,
@@ -653,8 +600,6 @@ function prepareOnDeviceCall(config: OnDeviceConfig, request: CompletionRequest)
           }
         );
 
-        // The runtime's text is llama.cpp's parsed message, already cleaned; the raw stream is the
-        // fallback when it parsed to nothing.
         return { text: streamed || sink.raw(), usage };
       },
     };
@@ -896,11 +841,6 @@ function buildResponseSchema() {
   };
 }
 
-/**
- * Normalizes a history array so that no two consecutive entries share the same role.
- * Consecutive same-role messages are merged (content joined with newline).
- * This is required by Gemini (strict alternation) and produces cleaner context for OpenAI too.
- */
 export function normalizeHistory(history: readonly ChatHistoryEntry[]): ChatHistoryEntry[] {
   const result: ChatHistoryEntry[] = [];
   for (const entry of history) {
@@ -995,10 +935,6 @@ function buildGeminiContents(
   ];
 }
 
-/**
- * Recursively adds additionalProperties: false to all objects in a JSON schema.
- * Required for OpenAI's 'strict: true' mode.
- */
 function makeSchemaStrict(schema: any): any {
   if (typeof schema !== 'object' || schema === null) {
     return schema;
@@ -1055,15 +991,6 @@ function noteUsage(config: CoachAIConfig, operation: string, usage: LlmUsage | n
   }
 }
 
-/**
- * The senders are transport only: the system prompt and the trimmed turns arrive ready, and any
- * failure is thrown. `sendCoachMessage` turns a failure into the apology once.
- *
- * A Gemini, Claude or OpenAI-compatible chat reply is one request for the coach's JSON object, of
- * which only `msg4User` is shown while it is written. Gemini does not promise the schema's property
- * order, and the reply is shown from the first property while the rest is still being written, so it
- * is told the order.
- */
 async function sendViaCloud(
   config: CoachAIConfig,
   systemPrompt: string,
@@ -1092,17 +1019,6 @@ async function sendViaCloud(
 
 const COPY_GATE_WORDS = 12;
 
-/**
- * One chat reply from the downloaded model that is not a copy of one of its own earlier replies
- * (`ProviderPolicy.regeneratesCopiedChatReply`). A 450M model answers "That's all you can say?" with
- * an answer pasted from five messages earlier, and no sampling setting prevents it: llama.rn does not
- * feed the prompt into the repetition penalties. So the reply is read as it is written. Its first
- * `COPY_GATE_WORDS` words are held back; when they repeat a coach turn that was sent, the generation
- * is stopped before anything was shown and the reply is written again from the person's own
- * messages alone, where there is no coach turn to copy. Without a stream the whole reply is checked
- * instead. A cancel by the person is never turned into a second attempt, and a reply that was not
- * a copy is returned as it came.
- */
 async function runOnDeviceChatReply(
   config: OnDeviceConfig,
   systemPrompt: string,
@@ -1222,19 +1138,11 @@ async function sendViaOnDevice(
   return { msg4User: raw, sumMsg: raw.slice(0, 120) };
 }
 
-const INSIGHTS_USER_MESSAGE = 'Based on the data above, provide your analysis and insights.';
-
 export type FollowUp = {
   answer?: string;
   instruction: string;
 };
 
-/**
- * The original request again, plus a follow-up: the same system prompt, history, photos and
- * (already sanitized) user message. With an answer the turns alternate (original message, the
- * answer, the instruction), which Gemini requires; without one the instruction joins the same user
- * turn, since two user turns in a row would break that alternation.
- */
 export function followUpOf<R extends { history: ChatHistoryEntry[]; userMessage: string }>(
   request: R,
   followUp: FollowUp
@@ -1313,11 +1221,7 @@ export type StructuredRequest = {
   systemPrompt: string;
   history: ChatHistoryEntry[];
   userMessage: string;
-  /**
-   * Photos that go with the user message, already prepared (`prepareMealImages`). Apple's on-device
-   * engine takes none. The downloaded model reads ONE photo per request (the first), so a meal of
-   * several photos is read one request at a time (`estimateMealFromPhotoOnDevice`).
-   */
+
   images?: readonly MealImage[];
   buildSchema: (dialect: StructuredDialect) => object;
   task?: AiTask;
@@ -1443,15 +1347,6 @@ function reportTruncatedReply(
   } catch {}
 }
 
-/**
- * Reads the text of a structured reply. A provider that enforces the schema
- * (`structuredReplies: 'enforced'`) and stopped at its token limit gave a half answer: it is a
- * failure (`malformed`, reason `truncated`), reported once and never sent through the repair ladder,
- * which would close its braces and return a half-empty object as if it were complete. It is not
- * retried: the same limit would cut it again. Every other reply, a complete one with fences or
- * surrounding text included, and every reply of a provider whose schema cannot be trusted (the free
- * tier, a local server, the on-device model), goes through `parseStructuredJson` as before.
- */
 function readStructuredReply<T>(
   config: CoachAIConfig,
   operation: string,
@@ -1463,7 +1358,6 @@ function readStructuredReply<T>(
 
   if (stop && isTruncatedStop(stop) && providerPolicyFor(config).structuredReplies === 'enforced') {
     reportTruncatedReply(config, operation, stop);
-    console.warn(`[coachAI] ${operation}: ${config.provider} cut the reply off (${stop.reason})`);
 
     return {
       kind: 'malformed',
@@ -1494,8 +1388,6 @@ export async function requestStructuredOnce<T = unknown>(
     redactDump: request.redactDump,
   });
 
-  // Apple's guided generation is enforced by the OS; the downloaded model's answer is checked and
-  // repaired by `reviveLocalStructured`, the one place that does it.
   return readStructuredReply<T>(config, operation, reply);
 }
 
@@ -1508,12 +1400,6 @@ export type NativeToolCallRequest = {
 
 export type NativeToolCallReply = { text: string; toolCalls: LocalToolCall[] };
 
-/**
- * One request in the model's own tool-call format, for a provider whose policy sets
- * `nativeToolCalls` (the downloaded model): the engine renders the tools through the chat template
- * and parses the calls, and a reply with no call is plain text. Logged and retried like every other
- * request; the caller reads the reply.
- */
 export async function requestNativeToolCall(
   config: CoachAIConfig,
   request: NativeToolCallRequest
@@ -1609,7 +1495,6 @@ const CLAUDE_IMAGE_TYPES: readonly ClaudeImageType[] = [
   'image/webp',
 ];
 
-/** Claude takes four image types; anything else is sent as the JPEG the camera pipeline produces. */
 function claudeImageType(mimeType: string): ClaudeImageType {
   return CLAUDE_IMAGE_TYPES.find((type) => type === mimeType) ?? 'image/jpeg';
 }
@@ -1976,492 +1861,28 @@ async function generateInsight(
   return final;
 }
 
-async function generatePlan<T>(
-  config: CoachAIConfig,
-  request: (followUp?: FollowUp) => Promise<T | null | undefined>,
-  findingsOf: (answer: T) => string[]
-): Promise<T | null> {
-  const draft = await request();
-  if (draft == null) {
-    return null;
-  }
-
-  const pipeline = THINKING_PIPELINE[await thinkingLevelFor(config)];
-  const rounds = pipeline.reviewRounds;
-  if (rounds === 0) {
-    return draft;
-  }
-
-  return reviewAndRevise<T>({
-    draft,
-    rounds,
-    critique: (current) =>
-      request({
-        answer: JSON.stringify(current),
-        instruction: getPlanReviewInstruction(findingsOf(current)),
-      }),
-    accept: (current, revised) => findingsOf(revised).length <= findingsOf(current).length,
-    onError: (error) => reportAiError(error, 'coachAI.reviewPlan'),
-    isUnchanged: pipeline.earlyExit ? sameValue : undefined,
-  });
-}
-
-async function userFacing<T>(name: string, run: () => Promise<T | null>): Promise<T | null> {
-  try {
-    return await run();
-  } catch (error) {
-    notifyUserFacingAiError(error);
-    reportAiError(error, `coachAI.${name}`);
-
-    return null;
-  }
-}
-
-function remarksMessage(userRemarks?: string): string {
-  return userRemarks?.trim()
-    ? `User's remarks before analysis: ${userRemarks.trim()}\n\nProvide your analysis.`
-    : INSIGHTS_USER_MESSAGE;
-}
-
-function conversationTranscript(history: readonly ChatHistoryEntry[]): string {
-  return history
-    .map((entry) =>
-      entry.role === 'user' ? `User: ${prepareChatText(entry.content)}` : `Coach: ${entry.content}`
-    )
-    .join('\n\n');
-}
-
-export async function getNutritionInsights(
-  config: CoachAIConfig,
-  startDate: string,
-  endDate: string,
-  userRemarks?: string,
-  recentConversation?: ChatHistoryEntry[],
-  context: 'nutrition' | 'exercise' | 'general' = 'nutrition',
-  stream?: CoachStream
-): Promise<string | null> {
-  return userFacing('getNutritionInsights', async () => {
-    const systemPrompt = await getNutritionInsightsPrompt(
-      startDate,
-      endDate,
-      config.language ?? DEFAULT_LANG,
-      { context, provider: config.provider }
-    );
-
-    return (
-      (await generateInsight(
-        config,
-        systemPrompt,
-        remarksMessage(userRemarks),
-        recentConversation,
-        stream
-      )) || null
-    );
-  });
-}
-
-export async function generateMealPlan(
-  config: CoachAIConfig,
-  history: ChatHistoryEntry[],
-  macroTargets?: { calories: number; protein: number; carbs: number; fat: number; fiber: number },
-  context: 'nutrition' | 'exercise' | 'general' = 'nutrition'
-): Promise<GenerateMealPlanResponse | null> {
-  return userFacing('generateMealPlan', async () => {
-    const lang = config.language ?? DEFAULT_LANG;
-    const foundation = await foundationFoodsFor(config, 'estimate');
-    const systemPrompt = await getGenerateMealPlanPrompt(
-      lang,
-      macroTargets,
-      undefined,
-      context,
-      foundation
-    );
-    const userMessage = `${conversationTranscript(history)}\n\nGenerate the meal plan.`;
-    const schema = schemaOfFunction(
-      getGenerateMealPlanFunctions(foundation !== null, mealSchemaDialect(config))
-    );
-    const plan = await generatePlan<GenerateMealPlanResponse>(
-      config,
-      (followUp) =>
-        generateStructured<GenerateMealPlanResponse>(config, {
-          systemPrompt,
-          userMessage,
-          schema,
-          schemaName: 'generateMealPlan',
-          task: 'planning',
-          followUp,
-        }),
-      (plan) => mealPlanFindings(plan, macroTargets)
-    );
-
-    return plan ? resolveFoundationRefsInMeals(plan, foundation) : null;
-  });
-}
-
-export async function generateWorkoutPlan(
-  config: CoachAIConfig,
-  history: ChatHistoryEntry[],
-  context: 'nutrition' | 'exercise' | 'general' = 'exercise'
-): Promise<GenerateWorkoutPlanResponse | null> {
-  return userFacing('generateWorkoutPlan', async () => {
-    const lang = config.language ?? DEFAULT_LANG;
-    const systemPrompt = await createWorkoutPlanPrompt(lang, undefined, context);
-    const userMessage =
-      history.length > 0
-        ? `${conversationTranscript(history)}\n\n${i18n.t(
-            'coach.aiInstructions.generateWorkoutPlanWithHistory',
-            { lng: lang }
-          )}`
-        : i18n.t('coach.aiInstructions.generateWorkoutPlanDefault', { lng: lang });
-    const schema = schemaOfFunction(getGenerateWorkoutPlanFunctions());
-
-    return generatePlan<GenerateWorkoutPlanResponse>(
-      config,
-      (followUp) =>
-        generateStructured<GenerateWorkoutPlanResponse>(config, {
-          systemPrompt,
-          userMessage,
-          schema,
-          schemaName: 'generateWorkoutPlan',
-          task: 'planning',
-          followUp,
-        }),
-      workoutPlanFindings
-    );
-  });
-}
-
-export async function calculateNextWorkoutVolume(
-  config: CoachAIConfig,
-  workoutTitle: string,
-  completedWorkoutData: any
-): Promise<CalculateVolumeResponse | null> {
-  return userFacing('calculateNextWorkoutVolume', async () => {
-    const systemPrompt = await getCalculateNextWorkoutVolumePrompt(
-      workoutTitle,
-      config.language ?? DEFAULT_LANG
-    );
-    const userMessage =
-      typeof completedWorkoutData === 'string'
-        ? completedWorkoutData
-        : JSON.stringify(completedWorkoutData ?? {}, null, 2);
-    const schema = schemaOfFunction(getCalculateNextWorkoutVolumeFunctions());
-
-    return generatePlan<CalculateVolumeResponse>(
-      config,
-      (followUp) =>
-        generateStructured<CalculateVolumeResponse>(config, {
-          systemPrompt,
-          userMessage,
-          schema,
-          schemaName: 'calculateNextWorkoutVolume',
-          task: 'planning',
-          followUp,
-        }),
-      workoutVolumeFindings
-    );
-  });
-}
-
-export async function getWorkoutInsights(
-  config: CoachAIConfig,
-  workoutTitle: string
-): Promise<string | null> {
-  return userFacing('getWorkoutInsights', async () => {
-    const systemPrompt = await getWorkoutInsightsPrompt(
-      workoutTitle,
-      config.language ?? DEFAULT_LANG,
-      { provider: config.provider }
-    );
-
-    return (await generateInsight(config, systemPrompt, INSIGHTS_USER_MESSAGE)) || null;
-  });
-}
-
-export async function getRecentWorkoutInsights(
-  config: CoachAIConfig,
-  workoutLogId: string,
-  stream?: CoachStream
-): Promise<string | null> {
-  return userFacing('getRecentWorkoutInsights', async () => {
-    const systemPrompt = await getRecentWorkoutInsightsPromptByLogId(
-      workoutLogId,
-      config.language ?? DEFAULT_LANG,
-      { provider: config.provider }
-    );
-
-    return (
-      (await generateInsight(config, systemPrompt, INSIGHTS_USER_MESSAGE, undefined, stream)) ||
-      null
-    );
-  });
-}
-
-export async function getRecentWorkoutsInsights(
-  config: CoachAIConfig,
-  startDate: string,
-  endDate: string,
-  userRemarks?: string,
-  recentConversation?: ChatHistoryEntry[],
-  context: 'nutrition' | 'exercise' | 'general' = 'exercise',
-  stream?: CoachStream
-): Promise<string | null> {
-  return userFacing('getRecentWorkoutsInsights', async () => {
-    const systemPrompt = await getRecentWorkoutsInsightsPrompt(
-      startDate,
-      endDate,
-      config.language ?? DEFAULT_LANG,
-      { context, provider: config.provider }
-    );
-
-    return (
-      (await generateInsight(
-        config,
-        systemPrompt,
-        remarksMessage(userRemarks),
-        recentConversation,
-        stream
-      )) || null
-    );
-  });
-}
-
-export async function getWorkoutVolumeInsights(
-  config: CoachAIConfig,
-  workoutTitle: string
-): Promise<string | null> {
-  return userFacing('getWorkoutVolumeInsights', async () => {
-    const systemPrompt = await getWorkoutVolumeInsightsPrompt(
-      workoutTitle,
-      config.language ?? DEFAULT_LANG,
-      { provider: config.provider }
-    );
-
-    return (await generateInsight(config, systemPrompt, INSIGHTS_USER_MESSAGE)) || null;
-  });
-}
-
-async function extractWithConsensus<T>(
-  config: CoachAIConfig,
-  request: (followUp?: FollowUp) => Promise<T | null | undefined>
-): Promise<T | null> {
-  const level = await thinkingLevelFor(config);
-  const samples = extractionSamples(level);
-  const firstReadings = THINKING_PIPELINE[level].earlyExit
-    ? Math.min(EXTRACTION_FIRST_READINGS, samples)
-    : samples;
-  let requested = firstReadings;
-  let readings = await runSamples(config, firstReadings, () => request(), {
-    onDroppedFailure: (error) => reportAiError(error, 'coachAI.extractionReading'),
-  });
-
-  const takeMoreReadings = async (): Promise<void> => {
-    const count = samples - requested;
-    requested = samples;
-    try {
-      readings = [
-        ...readings,
-        ...(await runSamples(config, count, () => request(), {
-          onDroppedFailure: (error) => reportAiError(error, 'coachAI.extractionReading'),
-        })),
-      ];
-    } catch (error) {
-      if (error instanceof AiCancelledError) {
-        throw error;
-      }
-
-      reportAiError(error, 'coachAI.extractionExtraReading');
-    }
-  };
-
-  if (readings.length < 2 && requested < samples) {
-    await takeMoreReadings();
-  }
-
-  if (readings.length <= 1) {
-    return readings[0] ?? null;
-  }
-
-  let { value, disputed } = combineExtractions(readings);
-  if (disputed.length === 0) {
-    return value as T;
-  }
-
-  if (requested < samples) {
-    await takeMoreReadings();
-    ({ value, disputed } = combineExtractions(readings));
-    if (disputed.length === 0) {
-      return value as T;
-    }
-  }
-
-  try {
-    const arbiter = await request({
-      instruction: getExtractionArbiterMessage(readings, disputed),
-    });
-
-    return arbiter == null ? (value as T) : (combineExtractions(readings, { arbiter }).value as T);
-  } catch (error) {
-    if (error instanceof AiCancelledError) {
-      throw error;
-    }
-
-    reportAiError(error, 'coachAI.arbitrateExtraction');
-    return value as T;
-  }
-}
-
-export async function extractMacrosFromLabelPhoto(
-  config: CoachAIConfig,
-  base64Image: string,
-  context?: MealPhotoContext | null
-): Promise<MacroEstimate | null> {
-  return userFacing('extractMacrosFromLabelPhoto', async () => {
-    const systemPrompt = await withCustomPrompts(getExtractMacrosFromLabelPrompt());
-    const base64 = base64Image.replace(/^data:image\/\w+;base64,/, '');
-    const mimeType = base64Image.startsWith('data:image/png') ? 'image/png' : 'image/jpeg';
-    const schema = schemaOfFunction(getEstimateMacrosFunctions(true));
-    const userMessageSuffix = formatMealPhotoContext(context);
-
-    return extractWithConsensus<MacroEstimate>(config, (followUp) =>
-      generateWithImagesStructured<MacroEstimate>(config, {
-        systemPrompt,
-        images: [{ base64, mimeType }],
-        schema,
-        schemaName: 'estimateMacros',
-        userMessageSuffix,
-        followUp,
-      })
-    );
-  });
-}
-
-export async function extractMacrosFromLabelText(
-  config: CoachAIConfig,
-  ocrText: string,
-  context?: MealPhotoContext | null
-): Promise<MacroEstimate | null> {
-  return userFacing('extractMacrosFromLabelText', async () => {
-    const contextText = formatMealPhotoContext(context);
-    if (!ocrText.trim() && !contextText) {
-      return null;
-    }
-
-    const systemPrompt = await withCustomPrompts(getExtractMacrosFromLabelTextPrompt());
-    const schema = schemaOfFunction(getEstimateMacrosFunctions(true));
-    const userMessage = wrapUserContent(
-      (ocrText.trim() || 'No text extracted from the label.') +
-        (contextText ? `\n\n${contextText}` : '')
-    );
-
-    return extractWithConsensus<MacroEstimate>(config, (followUp) =>
-      generateStructured<MacroEstimate>(config, {
-        systemPrompt,
-        userMessage,
-        schema,
-        schemaName: 'estimateMacros',
-        followUp,
-      })
-    );
-  });
-}
-
-export async function parsePastWorkouts(
-  config: CoachAIConfig,
-  userMessage: string,
-  exerciseNames: string[]
-): Promise<ParsedWorkout[] | null> {
-  return userFacing('parsePastWorkouts', async () => {
-    const lang = config.language ?? DEFAULT_LANG;
-    const systemPrompt = await getParsePastWorkoutsPrompt(userMessage, exerciseNames, lang);
-    const schema = schemaOfFunction(getParsePastWorkoutsFunctions());
-    const parsed = await extractWithConsensus<{ pastWorkouts: ParsedWorkout[] }>(
-      config,
-      (followUp) =>
-        generateStructured<{ pastWorkouts: ParsedWorkout[] }>(config, {
-          systemPrompt,
-          userMessage: i18n.t('coach.aiInstructions.parseWorkouts', { lng: lang }),
-          schema,
-          schemaName: 'parsePastWorkouts',
-          followUp,
-        })
-    );
-
-    return parsed?.pastWorkouts ?? null;
-  });
-}
-
-export async function parsePastNutrition(
-  config: CoachAIConfig,
-  userMessage: string
-): Promise<ParsedNutrition[] | null> {
-  return userFacing('parsePastNutrition', async () => {
-    const lang = config.language ?? DEFAULT_LANG;
-    const systemPrompt = await getParsePastNutritionPrompt(userMessage, lang);
-    const schema = schemaOfFunction(getParsePastNutritionFunctions());
-    const parsed = await extractWithConsensus<{ pastNutrition: ParsedNutrition[] }>(
-      config,
-      (followUp) =>
-        generateStructured<{ pastNutrition: ParsedNutrition[] }>(config, {
-          systemPrompt,
-          userMessage: i18n.t('coach.aiInstructions.parseNutrition', { lng: lang }),
-          schema,
-          schemaName: 'parsePastNutrition',
-          followUp,
-        })
-    );
-
-    return parsed?.pastNutrition ?? null;
-  });
-}
-
-export async function parseRetrospectiveNutrition(
-  config: CoachAIConfig,
-  userMessage: string,
-  targetDate: string
-): Promise<NutritionEntry[] | null> {
-  return userFacing('parseRetrospectiveNutrition', async () => {
-    const lang = config.language ?? DEFAULT_LANG;
-    const systemPrompt = await getRetrospectiveNutritionPrompt(targetDate, userMessage, lang);
-    const schema = schemaOfFunction(getParseRetrospectiveNutritionFunctions());
-    const parsed = await extractWithConsensus<{ nutritionEntries: NutritionEntry[] }>(
-      config,
-      (followUp) =>
-        generateStructured<{ nutritionEntries: NutritionEntry[] }>(config, {
-          systemPrompt,
-          userMessage: i18n.t('coach.aiInstructions.parseRetrospectiveNutrition', { lng: lang }),
-          schema,
-          schemaName: 'parseRetrospectiveNutrition',
-          followUp,
-        })
-    );
-
-    return parsed?.nutritionEntries ?? null;
-  });
-}
-
-export async function getMealCritique(
-  config: CoachAIConfig,
-  mealType: string,
-  foods: { name: string; gramWeight: number }[],
-  totals: { calories: number; protein: number; carbs: number; fat: number },
-  userRemarks?: string,
-  stream?: CoachStream
-): Promise<string | null> {
-  return userFacing('getMealCritique', async () => {
-    const systemPrompt = await getMealCritiquePrompt(
-      mealType,
-      foods,
-      totals,
-      config.language ?? DEFAULT_LANG,
-      { context: 'nutrition', provider: config.provider }
-    );
-    const finalUserMessage = userRemarks?.trim()
-      ? userRemarks.trim()
-      : 'Please critique this meal.';
-
-    return (
-      (await generateInsight(config, systemPrompt, finalUserMessage, undefined, stream)) || null
-    );
-  });
-}
+export const {
+  getNutritionInsights,
+  generateMealPlan,
+  generateWorkoutPlan,
+  calculateNextWorkoutVolume,
+  getWorkoutInsights,
+  getRecentWorkoutInsights,
+  getRecentWorkoutsInsights,
+  getWorkoutVolumeInsights,
+  extractMacrosFromLabelPhoto,
+  extractMacrosFromLabelText,
+  parsePastWorkouts,
+  parsePastNutrition,
+  parseRetrospectiveNutrition,
+  getMealCritique,
+} = createCoachFeatures({
+  foundationFoodsFor,
+  generateInsight,
+  generateStructured,
+  generateWithImagesStructured,
+  mealSchemaDialect,
+  reportAiError,
+  schemaOfFunction,
+  thinkingLevelFor,
+});

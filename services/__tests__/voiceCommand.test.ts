@@ -65,6 +65,7 @@ const ALL_OFFERED: VoiceActionTool[] = [
   'start_workout',
   'log_cardio',
   'open_camera',
+  'log_measurement',
 ];
 const mockRequest = requestStructured as jest.Mock;
 const mockNativeRequest = requestNativeToolCall as jest.Mock;
@@ -439,7 +440,7 @@ describe('interpretVoiceCommand: how many tools a request offers', () => {
     return outcome.kind === 'rejected' || outcome.kind === 'action' ? outcome.offered : [];
   }
 
-  it('offers all ten tools to a cloud provider by default', async () => {
+  it('offers all eleven tools to a cloud provider by default', async () => {
     expect(await offeredFor({ provider: 'gemini', apiKey: 'key' })).toEqual(ALL_OFFERED);
   });
 

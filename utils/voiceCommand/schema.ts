@@ -10,6 +10,7 @@ import {
   VOICE_CAMERA_MODES,
   VOICE_DAYS,
   VOICE_MEALS,
+  VOICE_MEASUREMENT_PARTS,
   VOICE_NON_ACTION_TOOLS,
   VOICE_SCREENS,
   VOICE_SOURCE_DAYS,
@@ -74,6 +75,12 @@ export const SLOTS = {
     kind: 'choice',
     choices: VOICE_ACTIVITIES,
     description: 'log_cardio: walk or run.',
+  },
+  body_part: {
+    field: 'bodyPart',
+    kind: 'choice',
+    choices: VOICE_MEASUREMENT_PARTS,
+    description: 'log_measurement: the body part measured.',
   },
   camera_mode: {
     field: 'cameraMode',

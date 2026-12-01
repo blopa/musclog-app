@@ -11,6 +11,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { SnackbarHost } from '@/components/SnackbarHost';
 import { IconButton } from '@/components/theme/IconButton';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
@@ -226,11 +227,13 @@ export function ZoomableImageModal({ visible, onClose, uri }: ZoomableImageModal
             testID="image-viewer-save"
           />
         </View>
+        <SnackbarHost />
       </GestureHandlerRootView>
     </Modal>
   );
 }
 
+// NativeWind doesn't reach GestureHandlerRootView or Reanimated's Animated.View.
 const styles = StyleSheet.create({
   root: { flex: 1 },
   backdrop: { backgroundColor: '#000' },

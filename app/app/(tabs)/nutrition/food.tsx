@@ -1745,6 +1745,7 @@ export default function FoodScreen() {
         <FoodMealDetailsModal
           visible={selectedFoodLogDetails !== null}
           onClose={closeFoodLogDetails}
+          onSaved={refresh}
           entry={selectedFoodLogDetails}
         />
 
@@ -1767,6 +1768,7 @@ export default function FoodScreen() {
         <MealGroupDetailsModal
           visible={isMealGroupDetailsVisible}
           onClose={closeMealGroupDetails}
+          onSaved={refresh}
           mealName={selectedMealGroupForDetails?.mealName ?? ''}
           entries={selectedMealGroupForDetails?.entries ?? []}
           totalNutrients={

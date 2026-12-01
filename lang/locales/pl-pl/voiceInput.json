@@ -79,6 +79,7 @@
         "copyMeal": "Skopiuj posiłek lub dzień",
         "searchFood": "Wyszukaj produkt",
         "logWeight": "Zapisz moją wagę",
+        "logMeasurement": "Zapisz pomiar ciała",
         "logMeal": "Zapisz posiłek",
         "addNote": "Zrób notatkę",
         "goTo": "Otwórz ekran",
@@ -101,10 +102,23 @@
         "saved": "Waga zapisana",
         "saveError": "Nie udało się zapisać wagi"
       },
+      "measurement": {
+        "title": "Zapisz swoje pomiary",
+        "hint": "Sprawdź liczby przed zapisaniem.",
+        "empty": "Z tego, co powiedziano, nie odczytano pomiaru. Dodaj go poniżej.",
+        "add": "Dodaj pomiar",
+        "remove": "Usuń: {{part}}",
+        "saved_one": "Pomiar zapisany",
+        "saved_few": "{{count}} pomiary zapisane",
+        "saved_many": "{{count}} pomiarów zapisanych",
+        "saved_other": "{{count}} pomiarów zapisanych",
+        "saveError": "Nie udało się zapisać pomiarów"
+      },
       "capability": {
         "copyMeal": "„Zjadłem to samo śniadanie co wczoraj”",
         "searchFood": "„Wyszukaj płatki owsiane na obiad”",
         "logWeight": "„Ważę 82,4”",
+        "logMeasurement": "„Talia ma 84 centymetry”",
         "logMeal": "„Zjadłem dwa jajka i tost”",
         "addNote": "„Notatka: kup więcej płatków owsianych”",
         "goTo": "„Pokaż mój przegląd tygodnia”",

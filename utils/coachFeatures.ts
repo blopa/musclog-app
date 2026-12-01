@@ -1,0 +1,584 @@
+import i18n, { DEFAULT_LANG } from '@/lang/lang';
+
+import { notifyUserFacingAiError } from './aiErrorNotice';
+import { AiCancelledError } from './aiErrors';
+import { reviewAndRevise, runSamples, sameValue } from './aiPasses';
+import { getExtractionArbiterMessage, getPlanReviewInstruction } from './aiReviewPrompts';
+import { EXTRACTION_FIRST_READINGS, extractionSamples, THINKING_PIPELINE } from './aiThinkingLevel';
+import type {
+  CalculateVolumeResponse,
+  ChatHistoryEntry,
+  CoachAIConfig,
+  CoachStream,
+  FollowUp,
+  GenerateMealPlanResponse,
+  GenerateWorkoutPlanResponse,
+  MacroEstimate,
+  NutritionEntry,
+  ParsedNutrition,
+  ParsedWorkout,
+} from './coachAI';
+import { combineExtractions } from './extractionConsensus';
+import { resolveFoundationRefsInMeals } from './foundationFoodList';
+import { formatMealPhotoContext, type MealPhotoContext } from './mealPhotoContext';
+import { mealPlanFindings, workoutPlanFindings, workoutVolumeFindings } from './planFindings';
+import {
+  createWorkoutPlanPrompt,
+  getCalculateNextWorkoutVolumeFunctions,
+  getCalculateNextWorkoutVolumePrompt,
+  getEstimateMacrosFunctions,
+  getExtractMacrosFromLabelPrompt,
+  getExtractMacrosFromLabelTextPrompt,
+  getGenerateMealPlanFunctions,
+  getGenerateMealPlanPrompt,
+  getGenerateWorkoutPlanFunctions,
+  getMealCritiquePrompt,
+  getNutritionInsightsPrompt,
+  getParsePastNutritionFunctions,
+  getParsePastNutritionPrompt,
+  getParsePastWorkoutsFunctions,
+  getParsePastWorkoutsPrompt,
+  getParseRetrospectiveNutritionFunctions,
+  getRecentWorkoutInsightsPromptByLogId,
+  getRecentWorkoutsInsightsPrompt,
+  getRetrospectiveNutritionPrompt,
+  getWorkoutInsightsPrompt,
+  getWorkoutVolumeInsightsPrompt,
+  withCustomPrompts,
+} from './prompts';
+import { prepareChatText, wrapUserContent } from './promptSanitizer';
+
+const INSIGHTS_USER_MESSAGE = 'Based on the data above, provide your analysis and insights.';
+
+type FeatureDependencies = Pick<
+  typeof import('./coachAI'),
+  | 'foundationFoodsFor'
+  | 'generateStructured'
+  | 'generateWithImagesStructured'
+  | 'mealSchemaDialect'
+  | 'reportAiError'
+  | 'schemaOfFunction'
+  | 'thinkingLevelFor'
+> & {
+  generateInsight: (
+    config: CoachAIConfig,
+    prompt: string,
+    message: string,
+    recent?: ChatHistoryEntry[],
+    stream?: CoachStream
+  ) => Promise<string>;
+};
+
+export function createCoachFeatures({
+  foundationFoodsFor,
+  generateInsight,
+  generateStructured,
+  generateWithImagesStructured,
+  mealSchemaDialect,
+  reportAiError,
+  schemaOfFunction,
+  thinkingLevelFor,
+}: FeatureDependencies) {
+  async function generatePlan<T>(
+    config: CoachAIConfig,
+    request: (followUp?: FollowUp) => Promise<T | null | undefined>,
+    findingsOf: (answer: T) => string[]
+  ): Promise<T | null> {
+    const draft = await request();
+    if (draft == null) {
+      return null;
+    }
+
+    const pipeline = THINKING_PIPELINE[await thinkingLevelFor(config)];
+    const rounds = pipeline.reviewRounds;
+    if (rounds === 0) {
+      return draft;
+    }
+
+    return reviewAndRevise<T>({
+      draft,
+      rounds,
+      critique: (current) =>
+        request({
+          answer: JSON.stringify(current),
+          instruction: getPlanReviewInstruction(findingsOf(current)),
+        }),
+      accept: (current, revised) => findingsOf(revised).length <= findingsOf(current).length,
+      onError: (error) => reportAiError(error, 'coachAI.reviewPlan'),
+      isUnchanged: pipeline.earlyExit ? sameValue : undefined,
+    });
+  }
+
+  async function userFacing<T>(name: string, run: () => Promise<T | null>): Promise<T | null> {
+    try {
+      return await run();
+    } catch (error) {
+      notifyUserFacingAiError(error);
+      reportAiError(error, `coachAI.${name}`);
+
+      return null;
+    }
+  }
+
+  function remarksMessage(userRemarks?: string): string {
+    return userRemarks?.trim()
+      ? `User's remarks before analysis: ${userRemarks.trim()}\n\nProvide your analysis.`
+      : INSIGHTS_USER_MESSAGE;
+  }
+
+  function conversationTranscript(history: readonly ChatHistoryEntry[]): string {
+    return history
+      .map((entry) =>
+        entry.role === 'user'
+          ? `User: ${prepareChatText(entry.content)}`
+          : `Coach: ${entry.content}`
+      )
+      .join('\n\n');
+  }
+
+  async function runInsight(
+    name: string,
+    config: CoachAIConfig,
+    buildSystemPrompt: () => Promise<string>,
+    options: { userMessage?: string; recent?: ChatHistoryEntry[]; stream?: CoachStream } = {}
+  ): Promise<string | null> {
+    return userFacing(
+      name,
+      async () =>
+        (await generateInsight(
+          config,
+          await buildSystemPrompt(),
+          options.userMessage ?? INSIGHTS_USER_MESSAGE,
+          options.recent,
+          options.stream
+        )) || null
+    );
+  }
+
+  async function getNutritionInsights(
+    config: CoachAIConfig,
+    startDate: string,
+    endDate: string,
+    userRemarks?: string,
+    recentConversation?: ChatHistoryEntry[],
+    context: 'nutrition' | 'exercise' | 'general' = 'nutrition',
+    stream?: CoachStream
+  ): Promise<string | null> {
+    return runInsight(
+      'getNutritionInsights',
+      config,
+      () =>
+        getNutritionInsightsPrompt(startDate, endDate, config.language ?? DEFAULT_LANG, {
+          context,
+          provider: config.provider,
+        }),
+      { userMessage: remarksMessage(userRemarks), recent: recentConversation, stream }
+    );
+  }
+
+  async function generateMealPlan(
+    config: CoachAIConfig,
+    history: ChatHistoryEntry[],
+    macroTargets?: { calories: number; protein: number; carbs: number; fat: number; fiber: number },
+    context: 'nutrition' | 'exercise' | 'general' = 'nutrition'
+  ): Promise<GenerateMealPlanResponse | null> {
+    return userFacing('generateMealPlan', async () => {
+      const lang = config.language ?? DEFAULT_LANG;
+      const foundation = await foundationFoodsFor(config, 'estimate');
+      const systemPrompt = await getGenerateMealPlanPrompt(
+        lang,
+        macroTargets,
+        undefined,
+        context,
+        foundation
+      );
+      const userMessage = `${conversationTranscript(history)}\n\nGenerate the meal plan.`;
+      const schema = schemaOfFunction(
+        getGenerateMealPlanFunctions(foundation !== null, mealSchemaDialect(config))
+      );
+      const plan = await generatePlan<GenerateMealPlanResponse>(
+        config,
+        (followUp) =>
+          generateStructured<GenerateMealPlanResponse>(config, {
+            systemPrompt,
+            userMessage,
+            schema,
+            schemaName: 'generateMealPlan',
+            task: 'planning',
+            followUp,
+          }),
+        (plan) => mealPlanFindings(plan, macroTargets)
+      );
+
+      return plan ? resolveFoundationRefsInMeals(plan, foundation) : null;
+    });
+  }
+
+  async function generateWorkoutPlan(
+    config: CoachAIConfig,
+    history: ChatHistoryEntry[],
+    context: 'nutrition' | 'exercise' | 'general' = 'exercise'
+  ): Promise<GenerateWorkoutPlanResponse | null> {
+    return userFacing('generateWorkoutPlan', async () => {
+      const lang = config.language ?? DEFAULT_LANG;
+      const systemPrompt = await createWorkoutPlanPrompt(lang, undefined, context);
+      const userMessage =
+        history.length > 0
+          ? `${conversationTranscript(history)}\n\n${i18n.t(
+              'coach.aiInstructions.generateWorkoutPlanWithHistory',
+              { lng: lang }
+            )}`
+          : i18n.t('coach.aiInstructions.generateWorkoutPlanDefault', { lng: lang });
+      const schema = schemaOfFunction(getGenerateWorkoutPlanFunctions());
+
+      return generatePlan<GenerateWorkoutPlanResponse>(
+        config,
+        (followUp) =>
+          generateStructured<GenerateWorkoutPlanResponse>(config, {
+            systemPrompt,
+            userMessage,
+            schema,
+            schemaName: 'generateWorkoutPlan',
+            task: 'planning',
+            followUp,
+          }),
+        workoutPlanFindings
+      );
+    });
+  }
+
+  async function calculateNextWorkoutVolume(
+    config: CoachAIConfig,
+    workoutTitle: string,
+    completedWorkoutData: any
+  ): Promise<CalculateVolumeResponse | null> {
+    return userFacing('calculateNextWorkoutVolume', async () => {
+      const systemPrompt = await getCalculateNextWorkoutVolumePrompt(
+        workoutTitle,
+        config.language ?? DEFAULT_LANG
+      );
+      const userMessage =
+        typeof completedWorkoutData === 'string'
+          ? completedWorkoutData
+          : JSON.stringify(completedWorkoutData ?? {}, null, 2);
+      const schema = schemaOfFunction(getCalculateNextWorkoutVolumeFunctions());
+
+      return generatePlan<CalculateVolumeResponse>(
+        config,
+        (followUp) =>
+          generateStructured<CalculateVolumeResponse>(config, {
+            systemPrompt,
+            userMessage,
+            schema,
+            schemaName: 'calculateNextWorkoutVolume',
+            task: 'planning',
+            followUp,
+          }),
+        workoutVolumeFindings
+      );
+    });
+  }
+
+  async function getWorkoutInsights(
+    config: CoachAIConfig,
+    workoutTitle: string
+  ): Promise<string | null> {
+    return runInsight('getWorkoutInsights', config, () =>
+      getWorkoutInsightsPrompt(workoutTitle, config.language ?? DEFAULT_LANG, {
+        provider: config.provider,
+      })
+    );
+  }
+
+  async function getRecentWorkoutInsights(
+    config: CoachAIConfig,
+    workoutLogId: string,
+    stream?: CoachStream
+  ): Promise<string | null> {
+    return runInsight(
+      'getRecentWorkoutInsights',
+      config,
+      () =>
+        getRecentWorkoutInsightsPromptByLogId(workoutLogId, config.language ?? DEFAULT_LANG, {
+          provider: config.provider,
+        }),
+      { stream }
+    );
+  }
+
+  async function getRecentWorkoutsInsights(
+    config: CoachAIConfig,
+    startDate: string,
+    endDate: string,
+    userRemarks?: string,
+    recentConversation?: ChatHistoryEntry[],
+    context: 'nutrition' | 'exercise' | 'general' = 'exercise',
+    stream?: CoachStream
+  ): Promise<string | null> {
+    return runInsight(
+      'getRecentWorkoutsInsights',
+      config,
+      () =>
+        getRecentWorkoutsInsightsPrompt(startDate, endDate, config.language ?? DEFAULT_LANG, {
+          context,
+          provider: config.provider,
+        }),
+      { userMessage: remarksMessage(userRemarks), recent: recentConversation, stream }
+    );
+  }
+
+  async function getWorkoutVolumeInsights(
+    config: CoachAIConfig,
+    workoutTitle: string
+  ): Promise<string | null> {
+    return runInsight('getWorkoutVolumeInsights', config, () =>
+      getWorkoutVolumeInsightsPrompt(workoutTitle, config.language ?? DEFAULT_LANG, {
+        provider: config.provider,
+      })
+    );
+  }
+
+  async function extractWithConsensus<T>(
+    config: CoachAIConfig,
+    request: (followUp?: FollowUp) => Promise<T | null | undefined>
+  ): Promise<T | null> {
+    const level = await thinkingLevelFor(config);
+    const samples = extractionSamples(level);
+    const firstReadings = THINKING_PIPELINE[level].earlyExit
+      ? Math.min(EXTRACTION_FIRST_READINGS, samples)
+      : samples;
+    let requested = firstReadings;
+    let readings = await runSamples(config, firstReadings, () => request(), {
+      onDroppedFailure: (error) => reportAiError(error, 'coachAI.extractionReading'),
+    });
+
+    const takeMoreReadings = async (): Promise<void> => {
+      const count = samples - requested;
+      requested = samples;
+      try {
+        readings = [
+          ...readings,
+          ...(await runSamples(config, count, () => request(), {
+            onDroppedFailure: (error) => reportAiError(error, 'coachAI.extractionReading'),
+          })),
+        ];
+      } catch (error) {
+        if (error instanceof AiCancelledError) {
+          throw error;
+        }
+
+        reportAiError(error, 'coachAI.extractionExtraReading');
+      }
+    };
+
+    if (readings.length < 2 && requested < samples) {
+      await takeMoreReadings();
+    }
+
+    if (readings.length <= 1) {
+      return readings[0] ?? null;
+    }
+
+    let { value, disputed } = combineExtractions(readings);
+    if (disputed.length === 0) {
+      return value as T;
+    }
+
+    if (requested < samples) {
+      await takeMoreReadings();
+      ({ value, disputed } = combineExtractions(readings));
+      if (disputed.length === 0) {
+        return value as T;
+      }
+    }
+
+    try {
+      const arbiter = await request({
+        instruction: getExtractionArbiterMessage(readings, disputed),
+      });
+
+      return arbiter == null
+        ? (value as T)
+        : (combineExtractions(readings, { arbiter }).value as T);
+    } catch (error) {
+      if (error instanceof AiCancelledError) {
+        throw error;
+      }
+
+      reportAiError(error, 'coachAI.arbitrateExtraction');
+      return value as T;
+    }
+  }
+
+  async function extractMacrosFromLabelPhoto(
+    config: CoachAIConfig,
+    base64Image: string,
+    context?: MealPhotoContext | null
+  ): Promise<MacroEstimate | null> {
+    return userFacing('extractMacrosFromLabelPhoto', async () => {
+      const systemPrompt = await withCustomPrompts(getExtractMacrosFromLabelPrompt());
+      const base64 = base64Image.replace(/^data:image\/\w+;base64,/, '');
+      const mimeType = base64Image.startsWith('data:image/png') ? 'image/png' : 'image/jpeg';
+      const schema = schemaOfFunction(getEstimateMacrosFunctions(true));
+      const userMessageSuffix = formatMealPhotoContext(context);
+
+      return extractWithConsensus<MacroEstimate>(config, (followUp) =>
+        generateWithImagesStructured<MacroEstimate>(config, {
+          systemPrompt,
+          images: [{ base64, mimeType }],
+          schema,
+          schemaName: 'estimateMacros',
+          userMessageSuffix,
+          followUp,
+        })
+      );
+    });
+  }
+
+  async function extractMacrosFromLabelText(
+    config: CoachAIConfig,
+    ocrText: string,
+    context?: MealPhotoContext | null
+  ): Promise<MacroEstimate | null> {
+    return userFacing('extractMacrosFromLabelText', async () => {
+      const contextText = formatMealPhotoContext(context);
+      if (!ocrText.trim() && !contextText) {
+        return null;
+      }
+
+      const systemPrompt = await withCustomPrompts(getExtractMacrosFromLabelTextPrompt());
+      const schema = schemaOfFunction(getEstimateMacrosFunctions(true));
+      const userMessage = wrapUserContent(
+        (ocrText.trim() || 'No text extracted from the label.') +
+          (contextText ? `\n\n${contextText}` : '')
+      );
+
+      return extractWithConsensus<MacroEstimate>(config, (followUp) =>
+        generateStructured<MacroEstimate>(config, {
+          systemPrompt,
+          userMessage,
+          schema,
+          schemaName: 'estimateMacros',
+          followUp,
+        })
+      );
+    });
+  }
+
+  async function parsePastWorkouts(
+    config: CoachAIConfig,
+    userMessage: string,
+    exerciseNames: string[]
+  ): Promise<ParsedWorkout[] | null> {
+    return userFacing('parsePastWorkouts', async () => {
+      const lang = config.language ?? DEFAULT_LANG;
+      const systemPrompt = await getParsePastWorkoutsPrompt(userMessage, exerciseNames, lang);
+      const schema = schemaOfFunction(getParsePastWorkoutsFunctions());
+      const parsed = await extractWithConsensus<{ pastWorkouts: ParsedWorkout[] }>(
+        config,
+        (followUp) =>
+          generateStructured<{ pastWorkouts: ParsedWorkout[] }>(config, {
+            systemPrompt,
+            userMessage: i18n.t('coach.aiInstructions.parseWorkouts', { lng: lang }),
+            schema,
+            schemaName: 'parsePastWorkouts',
+            followUp,
+          })
+      );
+
+      return parsed?.pastWorkouts ?? null;
+    });
+  }
+
+  async function parsePastNutrition(
+    config: CoachAIConfig,
+    userMessage: string
+  ): Promise<ParsedNutrition[] | null> {
+    return userFacing('parsePastNutrition', async () => {
+      const lang = config.language ?? DEFAULT_LANG;
+      const systemPrompt = await getParsePastNutritionPrompt(userMessage, lang);
+      const schema = schemaOfFunction(getParsePastNutritionFunctions());
+      const parsed = await extractWithConsensus<{ pastNutrition: ParsedNutrition[] }>(
+        config,
+        (followUp) =>
+          generateStructured<{ pastNutrition: ParsedNutrition[] }>(config, {
+            systemPrompt,
+            userMessage: i18n.t('coach.aiInstructions.parseNutrition', { lng: lang }),
+            schema,
+            schemaName: 'parsePastNutrition',
+            followUp,
+          })
+      );
+
+      return parsed?.pastNutrition ?? null;
+    });
+  }
+
+  async function parseRetrospectiveNutrition(
+    config: CoachAIConfig,
+    userMessage: string,
+    targetDate: string
+  ): Promise<NutritionEntry[] | null> {
+    return userFacing('parseRetrospectiveNutrition', async () => {
+      const lang = config.language ?? DEFAULT_LANG;
+      const systemPrompt = await getRetrospectiveNutritionPrompt(targetDate, userMessage, lang);
+      const schema = schemaOfFunction(getParseRetrospectiveNutritionFunctions());
+      const parsed = await extractWithConsensus<{ nutritionEntries: NutritionEntry[] }>(
+        config,
+        (followUp) =>
+          generateStructured<{ nutritionEntries: NutritionEntry[] }>(config, {
+            systemPrompt,
+            userMessage: i18n.t('coach.aiInstructions.parseRetrospectiveNutrition', { lng: lang }),
+            schema,
+            schemaName: 'parseRetrospectiveNutrition',
+            followUp,
+          })
+      );
+
+      return parsed?.nutritionEntries ?? null;
+    });
+  }
+
+  async function getMealCritique(
+    config: CoachAIConfig,
+    mealType: string,
+    foods: { name: string; gramWeight: number }[],
+    totals: { calories: number; protein: number; carbs: number; fat: number },
+    userRemarks?: string,
+    stream?: CoachStream
+  ): Promise<string | null> {
+    return userFacing('getMealCritique', async () => {
+      const systemPrompt = await getMealCritiquePrompt(
+        mealType,
+        foods,
+        totals,
+        config.language ?? DEFAULT_LANG,
+        { context: 'nutrition', provider: config.provider }
+      );
+      const finalUserMessage = userRemarks?.trim()
+        ? userRemarks.trim()
+        : 'Please critique this meal.';
+
+      return (
+        (await generateInsight(config, systemPrompt, finalUserMessage, undefined, stream)) || null
+      );
+    });
+  }
+
+  return {
+    getNutritionInsights,
+    generateMealPlan,
+    generateWorkoutPlan,
+    calculateNextWorkoutVolume,
+    getWorkoutInsights,
+    getRecentWorkoutInsights,
+    getRecentWorkoutsInsights,
+    getWorkoutVolumeInsights,
+    extractMacrosFromLabelPhoto,
+    extractMacrosFromLabelText,
+    parsePastWorkouts,
+    parsePastNutrition,
+    parseRetrospectiveNutrition,
+    getMealCritique,
+  };
+}

@@ -79,6 +79,7 @@
         "copyMeal": "Öğün veya gün kopyala",
         "searchFood": "Yiyecek ara",
         "logWeight": "Kilomu kaydet",
+        "logMeasurement": "Vücut ölçüsü kaydet",
         "logMeal": "Öğün kaydet",
         "addNote": "Not al",
         "goTo": "Bir ekran aç",
@@ -101,10 +102,23 @@
         "saved": "Kilo kaydedildi",
         "saveError": "Kilon kaydedilemedi"
       },
+      "measurement": {
+        "title": "Ölçülerini kaydet",
+        "hint": "Kaydetmeden önce sayıları kontrol et.",
+        "empty": "Söylediklerinden bir ölçü okunamadı. Aşağıya bir ölçü ekle.",
+        "add": "Ölçü ekle",
+        "remove": "{{part}} ölçüsünü kaldır",
+        "saved_one": "Ölçü kaydedildi",
+        "saved_few": "{{count}} ölçü kaydedildi",
+        "saved_many": "{{count}} ölçü kaydedildi",
+        "saved_other": "{{count}} ölçü kaydedildi",
+        "saveError": "Ölçülerin kaydedilemedi"
+      },
       "capability": {
         "copyMeal": "“Dünkü kahvaltının aynısını yaptım”",
         "searchFood": "“Öğle yemeği için yulaf ara”",
         "logWeight": "“Kilom 82,4”",
+        "logMeasurement": "“Belim 84 santimetre”",
         "logMeal": "“İki yumurta ve tost yedim”",
         "addNote": "“Not: daha fazla yulaf al”",
         "goTo": "“Haftalık özetimi göster”",

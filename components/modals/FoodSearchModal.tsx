@@ -337,6 +337,8 @@ export function FoodSearchModal({
   const [searchQuery, setSearchQuery] = useState('');
   const [searchSessionIcon, setSearchSessionIcon] = useState<LucideIcon>(pickRandomFoodIcon);
   const [activeFilter, setActiveFilter] = useState('all');
+  const searchMode = { isPick: !!onFoodPicked, showMealsTab: !onFoodPicked };
+  const activeTab = !searchMode.showMealsTab && activeFilter === 'meals' ? 'all' : activeFilter;
   const [selectedFood, setSelectedFood] = useState<FoodItem | null>(null);
   const [selectedMeal, setSelectedMeal] = useState<Meal | null>(null);
   const [isFoodDetailsVisible, setIsFoodDetailsVisible] = useState(false);
@@ -784,7 +786,7 @@ export function FoodSearchModal({
   }, []);
 
   const filteredResults = useMemo(() => {
-    switch (activeFilter) {
+    switch (activeTab) {
       case 'myFoods':
         return resultsBySource.local;
       case 'openfood':
@@ -795,7 +797,7 @@ export function FoodSearchModal({
       default:
         return resultsBySource.all;
     }
-  }, [activeFilter, resultsBySource]);
+  }, [activeTab, resultsBySource]);
 
   const FILTER_TABS = useMemo(() => {
     return [
@@ -820,18 +822,23 @@ export function FoodSearchModal({
             },
           ]
         : []),
-      {
-        id: 'meals',
-        label: getMealsTabLabel({
-          searchQuery,
-          filteredCount: filteredMealCardsData.length,
-          totalCount: mealsTotalCount,
-          t,
-        }),
-      },
+      ...(!searchMode.showMealsTab
+        ? []
+        : [
+            {
+              id: 'meals',
+              label: getMealsTabLabel({
+                searchQuery,
+                filteredCount: filteredMealCardsData.length,
+                totalCount: mealsTotalCount,
+                t,
+              }),
+            },
+          ]),
     ];
   }, [
     t,
+    searchMode.showMealsTab,
     resultsBySource.all.length,
     resultsBySource.api.length,
     resultsBySource.usda.length,
@@ -856,7 +863,7 @@ export function FoodSearchModal({
     };
 
     update();
-  }, [initialTab, initialQuery, visible]);
+  }, [initialTab, initialQuery, visible, searchMode.isPick]);
 
   useEffect(() => {
     const syncFilter = () => {
@@ -943,7 +950,7 @@ export function FoodSearchModal({
   const { rows, endReached } = buildFoodSearchRows<FoodItem, MealCardData>({
     t,
     searchQuery,
-    activeFilter: activeFilter as FoodSearchFilter,
+    activeFilter: activeTab as FoodSearchFilter,
     search: {
       isInitialLoad,
       isLoadingLocal,
@@ -982,6 +989,7 @@ export function FoodSearchModal({
     },
     recent: recentFoods,
     showYesterday:
+      !searchMode.isPick &&
       !isLoadingYesterday &&
       !hasItemsTrackedForSelectedDate &&
       !!yesterdayMealData &&
@@ -1176,24 +1184,29 @@ export function FoodSearchModal({
     }
   };
 
-  const headerRight = (
-    <Pressable onPress={onCreatePress}>
-      <Text className="text-sm font-semibold text-accent-primary">
-        {t('foodSearch.createFood')}
-      </Text>
-    </Pressable>
-  );
+  const headerRight =
+    searchMode.isPick && !onCreatePress ? undefined : (
+      <Pressable onPress={onCreatePress}>
+        <Text className="text-sm font-semibold text-accent-primary">
+          {t('foodSearch.createFood')}
+        </Text>
+      </Pressable>
+    );
 
   return (
     <>
       <FullScreenModal
         visible={visible}
         onClose={onClose}
-        title={t('food.meals.addFoodTo', {
-          meal: mealType
-            ? t(`food.meals.${mealType === 'snack' ? 'snacks' : mealType}`)
-            : t('food.meals.other'),
-        })}
+        title={
+          searchMode.isPick
+            ? t('food.estimateReview.chooseFood')
+            : t('food.meals.addFoodTo', {
+                meal: mealType
+                  ? t(`food.meals.${mealType === 'snack' ? 'snacks' : mealType}`)
+                  : t('food.meals.other'),
+              })
+        }
         headerRight={headerRight}
         scrollable={false}
       >
@@ -1243,11 +1256,7 @@ export function FoodSearchModal({
           </View>
 
           <View className="border-b border-border-light bg-bg-primary">
-            <UnderlineTabs
-              tabs={FILTER_TABS}
-              activeTab={activeFilter}
-              onTabChange={setActiveFilter}
-            />
+            <UnderlineTabs tabs={FILTER_TABS} activeTab={activeTab} onTabChange={setActiveFilter} />
           </View>
 
           <FlatList
