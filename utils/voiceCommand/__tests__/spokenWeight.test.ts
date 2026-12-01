@@ -57,8 +57,10 @@ describe('readSpokenWeight', () => {
     expect(readSpokenWeight('82 kilos, that is 82')).toEqual({ value: 82, unit: 'kg' });
   });
 
-  it('returns null when there is no number', () => {
-    expect(readSpokenWeight('eighty two kilos')).toBeNull();
+  it('reads spelled-out numbers and rejects conflicting values', () => {
+    expect(readSpokenWeight('eighty two kilos')).toEqual({ value: 82, unit: 'kg' });
+    expect(readSpokenWeight('eighty two kilos, then 83')).toBeNull();
+    expect(readSpokenWeight('I weigh a lot')).toBeNull();
   });
 
   it('ignores a clock time', () => {

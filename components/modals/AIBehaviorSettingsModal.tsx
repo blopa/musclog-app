@@ -79,20 +79,11 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
     thinkingLevel: debouncedThinkingLevel,
     aiImageQuality: debouncedAiImageQuality,
     aiMealCameraFlow: debouncedAiMealCameraFlow,
-    handleDailyNutritionInsightsChange,
-    handleWorkoutInsightsChange,
-    handleUseOcrBeforeAiChange,
-    handleSendFoundationFoodsToLlmChange,
-    handleThinkingLevelChange,
-    handleAiImageQualityChange,
-    handleAiMealCameraFlowChange,
     maxAiMemories: debouncedMaxAiMemories,
-    handleMaxAiMemoriesChange,
     nutritionLogHistoryDays: debouncedNutritionLogHistoryDays,
-    handleNutritionLogHistoryDaysChange,
     workoutHistoryDays: debouncedWorkoutHistoryDays,
-    handleWorkoutHistoryDaysChange,
     flushAllPendingChanges,
+    handleChange,
   } = useDebouncedSettings(500);
 
   useEffect(() => {
@@ -107,7 +98,7 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
       label: t('settings.aiSettings.dailyNutritionInsights'),
       subtitle: t('settings.aiSettings.dailyNutritionInsightsSubtitle'),
       value: debouncedDailyNutritionInsights,
-      onValueChange: handleDailyNutritionInsightsChange,
+      onValueChange: handleChange.bind(null, 'dailyNutritionInsights'),
       icon: (
         <View
           style={{
@@ -128,7 +119,7 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
       label: t('settings.aiSettings.workoutInsights'),
       subtitle: t('settings.aiSettings.workoutInsightsSubtitle'),
       value: debouncedWorkoutInsights,
-      onValueChange: handleWorkoutInsightsChange,
+      onValueChange: handleChange.bind(null, 'workoutInsights'),
       icon: (
         <View
           style={{
@@ -151,7 +142,7 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
       <View className="gap-6 px-4 py-6" style={{ minHeight: '100%' }}>
         <ThinkingLevelPicker
           value={debouncedThinkingLevel}
-          onChange={handleThinkingLevelChange}
+          onChange={handleChange.bind(null, 'thinkingLevel')}
           provider={aiProvider}
           parentVisible={visible}
         />
@@ -181,7 +172,7 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
               <NewNumericalInput
                 label={t('settings.aiSettings.maxAiMemories')}
                 value={debouncedMaxAiMemories || 50}
-                onChange={handleMaxAiMemoriesChange}
+                onChange={handleChange.bind(null, 'maxAiMemories')}
                 min={1}
               />
               <Text className="mt-3 text-xs text-text-secondary">
@@ -190,9 +181,9 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
             </View>
             <AiHistoryPickers
               nutritionLogHistoryDays={debouncedNutritionLogHistoryDays ?? 'none'}
-              onNutritionLogHistoryDaysChange={handleNutritionLogHistoryDaysChange}
+              onNutritionLogHistoryDaysChange={handleChange.bind(null, 'nutritionLogHistoryDays')}
               workoutHistoryDays={debouncedWorkoutHistoryDays ?? 'none'}
-              onWorkoutHistoryDaysChange={handleWorkoutHistoryDaysChange}
+              onWorkoutHistoryDaysChange={handleChange.bind(null, 'workoutHistoryDays')}
             />
           </View>
         </View>
@@ -204,9 +195,9 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
           <AiOcrAndFoundationToggles
             isOnDevice={isOnDeviceActive}
             useOcrBeforeAi={debouncedUseOcrBeforeAi}
-            onUseOcrBeforeAiChange={handleUseOcrBeforeAiChange}
+            onUseOcrBeforeAiChange={handleChange.bind(null, 'useOcrBeforeAi')}
             sendFoundationFoodsToLlm={debouncedSendFoundationFoodsToLlm}
-            onSendFoundationFoodsToLlmChange={handleSendFoundationFoodsToLlmChange}
+            onSendFoundationFoodsToLlmChange={handleChange.bind(null, 'sendFoundationFoodsToLlm')}
           />
           {Platform.OS !== 'web' ? (
             <View
@@ -224,7 +215,7 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
                 variant="pill"
                 fullWidth
                 value={debouncedAiImageQuality}
-                onValueChange={(value) => handleAiImageQualityChange(value as AiImageTier)}
+                onValueChange={(value) => handleChange('aiImageQuality', value as AiImageTier)}
                 options={AI_IMAGE_TIER_ORDER.map((tier) => ({
                   value: tier,
                   label: t(AI_IMAGE_TIER_KEYS[tier].label),
@@ -246,7 +237,7 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
               variant="pill"
               fullWidth
               value={debouncedAiMealCameraFlow}
-              onValueChange={(value) => handleAiMealCameraFlowChange(value as AiMealCameraFlow)}
+              onValueChange={(value) => handleChange('aiMealCameraFlow', value as AiMealCameraFlow)}
               options={AI_MEAL_CAMERA_FLOWS.map((flow) => ({
                 value: flow,
                 label: t(AI_MEAL_CAMERA_FLOW_KEYS[flow].label),

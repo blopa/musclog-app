@@ -1,11 +1,7 @@
-/**
- * How the numbers of a spoken sentence are read, in every bundled language: other scripts' digits,
- * and the small number words a recognizer may write instead of digits. Pure; no Unicode property
- * escapes (Hermes), so accents are folded through NFD and the combining-mark range. Every word table
- * is folded the same way as the sentence, so it is written the way it is spelled.
- */
+// Hermes does not support Unicode property escapes.
 
 import { foldSpoken, spokenWords } from '@/utils/textTokens';
+import { parseImportNumber, parseImportSeconds } from '@/utils/workoutImport/parseNumber';
 
 export { foldSpoken, spokenWords };
 
@@ -92,6 +88,43 @@ export const HUNDRED_WORDS = spokenWords(
 );
 
 export type SpokenToken = { kind: string; word: string; value: number | null };
+
+export type SpokenLexeme = SpokenToken & {
+  raw: string;
+  start: number;
+  end: number;
+  kind: 'digits' | 'clock' | 'word' | 'symbol' | 'quote';
+};
+
+export function tokenizeSpoken(transcript: string): SpokenLexeme[] {
+  const text = normalizeSpoken(transcript).replace(/\b([ap])\.\s?m\b\.?/g, '$1m');
+  const pattern = /(\d{1,3}(?::\d{2}){1,2})|(\d+(?:[.,]\d+)?)|([a-zß-ɏЀ-ӿ]+)|([/%])|(["″”“]|'')/g;
+  return [...text.matchAll(pattern)].map((match) => {
+    const [raw, clock, digits, word, symbol] = match;
+    const folded = foldSpoken(raw);
+    let kind: SpokenLexeme['kind'] = 'quote';
+    let value: number | null = null;
+    if (clock) {
+      kind = 'clock';
+      value = parseImportSeconds(raw);
+    } else if (digits) {
+      kind = 'digits';
+      value = parseImportNumber(raw);
+    } else if (word) {
+      kind = 'word';
+      value = numberWordValue(folded);
+    } else if (symbol) {
+      kind = 'symbol';
+    }
+
+    return { raw, word: folded, start: match.index, end: match.index + raw.length, kind, value };
+  });
+}
+
+export function unitTable<T>(entries: [T, readonly string[]][]): (word: string) => T | null {
+  return (word) =>
+    entries.find(([, prefixes]) => prefixes.some((prefix) => word.startsWith(prefix)))?.[0] ?? null;
+}
 
 export type SpokenRead = { value: number; length: number };
 

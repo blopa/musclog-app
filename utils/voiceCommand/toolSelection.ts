@@ -1,3 +1,4 @@
+import { NATIVE_VOICE_PROFILES, NATIVE_VOICE_TOOL_ORDER } from '@/utils/voiceCommand/nativeTools';
 import { VOICE_TOOLS } from '@/utils/voiceCommand/tools';
 import { VOICE_ACTION_TOOLS, type VoiceActionTool } from '@/utils/voiceCommand/types';
 
@@ -25,7 +26,7 @@ export function isVoiceToolOnDevice(tool: VoiceActionTool, hasCamera: boolean): 
 }
 
 export function isVoiceToolSupported(tool: VoiceActionTool, nativeModel: boolean): boolean {
-  return !(nativeModel && VOICE_TOOLS[tool].native.unsupported);
+  return !(nativeModel && NATIVE_VOICE_PROFILES.main.excluded.includes(tool));
 }
 
 export function canOfferVoiceTool(
@@ -75,5 +76,5 @@ export function activeVoiceTools(
 
   return usable
     .slice(0, max ?? usable.length)
-    .sort((a, b) => VOICE_TOOLS[a].native.order - VOICE_TOOLS[b].native.order);
+    .sort((a, b) => NATIVE_VOICE_TOOL_ORDER.indexOf(a) - NATIVE_VOICE_TOOL_ORDER.indexOf(b));
 }

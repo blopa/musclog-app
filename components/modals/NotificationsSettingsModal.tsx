@@ -65,14 +65,8 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
     notificationsMenstrualCycle,
     notificationsRestTimer,
     notificationsWorkoutDuration,
-    handleNotificationsChange,
-    handleNotificationsWorkoutRemindersChange,
-    handleNotificationsActiveWorkoutChange,
-    handleNotificationsNutritionOverviewChange,
-    handleNotificationsMenstrualCycleChange,
-    handleNotificationsRestTimerChange,
-    handleNotificationsWorkoutDurationChange,
     flushAllPendingChanges,
+    handleChange,
   } = useDebouncedSettings(500);
 
   const { prefs, update, pauseChoice, setPause, weeklyReview, updateWeeklyReview } =
@@ -131,7 +125,7 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
       icon: icon(Timer, ...warn),
       value: notificationsRestTimer,
       onValueChange: (value: boolean) =>
-        ensurePermissionsAndEnable(value, handleNotificationsRestTimerChange),
+        ensurePermissionsAndEnable(value, handleChange.bind(null, 'notificationsRestTimer')),
     },
     {
       key: 'restTimerRepeat',
@@ -148,7 +142,7 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
       icon: icon(Activity, ...warn),
       value: notificationsActiveWorkout,
       onValueChange: (value: boolean) =>
-        ensurePermissionsAndEnable(value, handleNotificationsActiveWorkoutChange),
+        ensurePermissionsAndEnable(value, handleChange.bind(null, 'notificationsActiveWorkout')),
     },
     {
       key: 'unfinishedWorkout',
@@ -165,7 +159,7 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
       icon: icon(Clock, ...info),
       value: notificationsWorkoutDuration,
       onValueChange: (value: boolean) =>
-        ensurePermissionsAndEnable(value, handleNotificationsWorkoutDurationChange),
+        ensurePermissionsAndEnable(value, handleChange.bind(null, 'notificationsWorkoutDuration')),
     },
   ];
 
@@ -177,7 +171,7 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
       icon: icon(Dumbbell, ...info),
       value: notificationsWorkoutReminders,
       onValueChange: (value: boolean) =>
-        ensurePermissionsAndEnable(value, handleNotificationsWorkoutRemindersChange),
+        ensurePermissionsAndEnable(value, handleChange.bind(null, 'notificationsWorkoutReminders')),
     },
     {
       key: 'goalAtRisk',
@@ -205,7 +199,10 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
       icon: icon(Apple, ...good),
       value: notificationsNutritionOverview,
       onValueChange: (value: boolean) =>
-        ensurePermissionsAndEnable(value, handleNotificationsNutritionOverviewChange),
+        ensurePermissionsAndEnable(
+          value,
+          handleChange.bind(null, 'notificationsNutritionOverview')
+        ),
     },
     {
       key: 'menstrualCycle',
@@ -214,7 +211,7 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
       icon: icon(Calendar, theme.colors.status.purple, theme.colors.status.purple20),
       value: notificationsMenstrualCycle,
       onValueChange: (value: boolean) =>
-        ensurePermissionsAndEnable(value, handleNotificationsMenstrualCycleChange),
+        ensurePermissionsAndEnable(value, handleChange.bind(null, 'notificationsMenstrualCycle')),
     },
   ];
 
@@ -257,7 +254,7 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
       ),
       value: notifications,
       onValueChange: async (value: boolean) => {
-        handleNotificationsChange(value);
+        handleChange('notifications', value);
         if (value) {
           await NotificationService.requestPermissions();
         }

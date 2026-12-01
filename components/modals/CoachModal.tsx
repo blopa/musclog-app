@@ -638,7 +638,7 @@ export function CoachModal({
   const insets = useAppSafeAreaInsets();
   const router = useRouter();
 
-  const { conversationContext, handleConversationContextChange } = useDebouncedSettings();
+  const { conversationContext, handleChange } = useDebouncedSettings();
   const {
     messages,
     pendingCoachMessage,
@@ -1497,7 +1497,7 @@ export function CoachModal({
             value={conversationContext}
             onValueChange={(value) => {
               if (!photoSendInProgress) {
-                handleConversationContextChange(value as ConversationContext);
+                handleChange('conversationContext', value as ConversationContext);
               }
             }}
             variant="elevated"

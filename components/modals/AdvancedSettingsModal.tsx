@@ -37,32 +37,20 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
 
   const {
     anonymousBugReport: debouncedAnonymousBugReport,
-    handleAnonymousBugReportChange,
     chartTooltipPosition: debouncedChartTooltipPosition,
-    handleChartTooltipPositionChange,
     showDailyMoodPrompt: debouncedShowDailyMoodPrompt,
-    handleShowDailyMoodPromptChange,
     showDailyWaterPrompt: debouncedShowDailyWaterPrompt,
-    handleShowDailyWaterPromptChange,
     showDailySupplementPrompt: debouncedShowDailySupplementPrompt,
-    handleShowDailySupplementPromptChange,
     alwaysAllowFoodEditing: debouncedAlwaysAllowFoodEditing,
-    handleAlwaysAllowFoodEditingChange,
     showWeightPrediction: debouncedShowWeightPrediction,
-    handleShowWeightPredictionChange,
     disableMinimumCalories: debouncedDisableMinimumCalories,
-    handleDisableMinimumCaloriesChange,
     useBfForCalculations: debouncedUseBfForCalculations,
-    handleUseBfForCalculationsChange,
     includeFiberInCarbs: debouncedIncludeFiberInCarbs,
-    handleIncludeFiberInCarbsChange,
     intuitiveEatingMode: debouncedIntuitiveEatingMode,
-    handleIntuitiveEatingModeChange,
     enableFastedDay: debouncedEnableFastedDay,
-    handleEnableFastedDayChange,
     progressionMode: debouncedProgressionMode,
-    handleProgressionModeChange,
     flushAllPendingChanges,
+    handleChange,
   } = useDebouncedSettings(500);
 
   useEffect(() => {
@@ -91,7 +79,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
         </View>
       ),
       value: debouncedAnonymousBugReport,
-      onValueChange: handleAnonymousBugReportChange,
+      onValueChange: handleChange.bind(null, 'anonymousBugReport'),
     },
   ];
 
@@ -115,7 +103,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
         </View>
       ),
       value: debouncedShowDailyMoodPrompt,
-      onValueChange: handleShowDailyMoodPromptChange,
+      onValueChange: handleChange.bind(null, 'showDailyMoodPrompt'),
     },
     {
       key: 'daily-water-prompt',
@@ -136,7 +124,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
         </View>
       ),
       value: debouncedShowDailyWaterPrompt,
-      onValueChange: handleShowDailyWaterPromptChange,
+      onValueChange: handleChange.bind(null, 'showDailyWaterPrompt'),
     },
     {
       key: 'daily-supplement-prompt',
@@ -157,7 +145,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
         </View>
       ),
       value: debouncedShowDailySupplementPrompt,
-      onValueChange: handleShowDailySupplementPromptChange,
+      onValueChange: handleChange.bind(null, 'showDailySupplementPrompt'),
     },
   ];
 
@@ -181,7 +169,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
         </View>
       ),
       value: debouncedAlwaysAllowFoodEditing,
-      onValueChange: handleAlwaysAllowFoodEditingChange,
+      onValueChange: handleChange.bind(null, 'alwaysAllowFoodEditing'),
     },
     {
       key: 'show-weight-prediction',
@@ -202,7 +190,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
         </View>
       ),
       value: debouncedShowWeightPrediction,
-      onValueChange: handleShowWeightPredictionChange,
+      onValueChange: handleChange.bind(null, 'showWeightPrediction'),
     },
     {
       key: 'intuitive-eating-mode',
@@ -223,7 +211,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
         </View>
       ),
       value: debouncedIntuitiveEatingMode,
-      onValueChange: handleIntuitiveEatingModeChange,
+      onValueChange: handleChange.bind(null, 'intuitiveEatingMode'),
     },
   ];
 
@@ -250,7 +238,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
         </View>
       ),
       value: debouncedChartTooltipPosition === 'left',
-      onValueChange: (v: boolean) => handleChartTooltipPositionChange(v ? 'left' : 'right'),
+      onValueChange: (v: boolean) => handleChange('chartTooltipPosition', v ? 'left' : 'right'),
     },
   ];
 
@@ -264,7 +252,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
       return;
     }
 
-    handleDisableMinimumCaloriesChange(value);
+    handleChange('disableMinimumCalories', value);
   };
 
   const nutritionItems = [
@@ -308,7 +296,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
         </View>
       ),
       value: debouncedUseBfForCalculations,
-      onValueChange: handleUseBfForCalculationsChange,
+      onValueChange: handleChange.bind(null, 'useBfForCalculations'),
     },
     {
       key: 'include-fiber-in-carbs',
@@ -329,7 +317,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
         </View>
       ),
       value: debouncedIncludeFiberInCarbs,
-      onValueChange: handleIncludeFiberInCarbsChange,
+      onValueChange: handleChange.bind(null, 'includeFiberInCarbs'),
     },
     {
       key: 'enable-fasted-day',
@@ -350,7 +338,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
         </View>
       ),
       value: debouncedEnableFastedDay,
-      onValueChange: handleEnableFastedDayChange,
+      onValueChange: handleChange.bind(null, 'enableFastedDay'),
     },
   ];
 
@@ -411,7 +399,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
                 ),
                 value: debouncedProgressionMode === 'weight_first',
                 onValueChange: (v: boolean) =>
-                  handleProgressionModeChange(v ? 'weight_first' : 'reps_first'),
+                  handleChange('progressionMode', v ? 'weight_first' : 'reps_first'),
               },
             ]}
           />
@@ -436,7 +424,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
         <ConfirmationModal
           visible={disableMinimumCaloriesConfirmVisible}
           onClose={() => setDisableMinimumCaloriesConfirmVisible(false)}
-          onConfirm={() => handleDisableMinimumCaloriesChange(true)}
+          onConfirm={() => handleChange('disableMinimumCalories', true)}
           title={t('settings.advancedSettings.disableMinimumCaloriesConfirmTitle')}
           message={t('settings.advancedSettings.disableMinimumCaloriesConfirmMessage')}
           warning={t('settings.advancedSettings.disableMinimumCaloriesWarning')}

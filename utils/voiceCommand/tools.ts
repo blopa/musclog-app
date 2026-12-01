@@ -25,9 +25,6 @@ export type VoiceExample = { say: string; arguments: string };
 
 export type VoiceToolEffect = 'navigate' | 'prefill' | 'confirm';
 
-export const VOICE_TEXT_VERBS = ['log', 'copy', 'open', 'write', 'start'] as const;
-export type VoiceTextVerb = (typeof VOICE_TEXT_VERBS)[number];
-
 export type VoiceToolDefinition = {
   effect: VoiceToolEffect;
   promptLine: string;
@@ -38,14 +35,9 @@ export type VoiceToolDefinition = {
   native: {
     description: string;
     slots: Partial<Record<VoiceSlotKey, string>>;
-    order: number;
-    examples: { order: number; turns: readonly VoiceExample[] };
+    examples: readonly VoiceExample[];
     dropsOtherMeal?: boolean;
     logsFood?: boolean;
-    textVerb?: VoiceTextVerb;
-    legacyTextInstruction?: boolean;
-    textModel?: { description: string; slots: Partial<Record<VoiceSlotKey, string>> };
-    unsupported?: boolean;
   };
   resolve: (command: VoiceCommand, context: VoiceResolveContext) => VoiceResolution;
 };
@@ -76,33 +68,17 @@ export const VOICE_TOOLS: Record<VoiceActionTool, VoiceToolDefinition> = {
         from_meal: 'The meal copied, only if different from meal.',
         from_day: 'The day copied from.',
       },
-      order: 1,
       logsFood: true,
-      textVerb: 'copy',
-      legacyTextInstruction: true,
-      textModel: {
-        description:
-          'Log the same meal as on an earlier day, such as "same as yesterday" or "repeat Friday\'s lunch". from_day is the day named.',
-        slots: {
-          meal: 'The meal.',
-          from_day: 'The day named, such as yesterday or monday.',
-          from_meal: 'Only for "as": the meal eaten before.',
-          day: 'Only for tomorrow.',
+      examples: [
+        {
+          say: 'Same breakfast as yesterday',
+          arguments: '{"meal":"breakfast","from_day":"yesterday"}',
         },
-      },
-      examples: {
-        order: 1,
-        turns: [
-          {
-            say: 'Same breakfast as yesterday',
-            arguments: '{"meal":"breakfast","from_day":"yesterday"}',
-          },
-          {
-            say: 'Today I had the same lunch as yesterday',
-            arguments: '{"meal":"lunch","day":"today","from_day":"yesterday"}',
-          },
-        ],
-      },
+        {
+          say: 'Today I had the same lunch as yesterday',
+          arguments: '{"meal":"lunch","day":"today","from_day":"yesterday"}',
+        },
+      ],
     },
     resolve: resolveCopyMeal,
   },
@@ -126,12 +102,9 @@ export const VOICE_TOOLS: Record<VoiceActionTool, VoiceToolDefinition> = {
         meal: 'The meal it is eaten in.',
         day: 'The day it is eaten.',
       },
-      order: 0,
       logsFood: true,
       dropsOtherMeal: true,
-      textVerb: 'open',
-      legacyTextInstruction: true,
-      examples: { order: 2, turns: [{ say: 'I had a banana', arguments: '{"food":"banana"}' }] },
+      examples: [{ say: 'I had a banana', arguments: '{"food":"banana"}' }],
     },
     resolve: resolveSearchFood,
   },
@@ -147,13 +120,7 @@ export const VOICE_TOOLS: Record<VoiceActionTool, VoiceToolDefinition> = {
         weight: 'The number said, digits only.',
         day: 'The day of the weigh-in.',
       },
-      order: 2,
-      textVerb: 'log',
-      legacyTextInstruction: true,
-      examples: {
-        order: 0,
-        turns: [{ say: 'My weight is 81.5', arguments: '{"weight":"81.5"}' }],
-      },
+      examples: [{ say: 'My weight is 81.5', arguments: '{"weight":"81.5"}' }],
     },
     resolve: resolveLogWeight,
   },
@@ -173,17 +140,11 @@ export const VOICE_TOOLS: Record<VoiceActionTool, VoiceToolDefinition> = {
         meal: 'The meal it is eaten in.',
         day: 'The day it is eaten.',
       },
-      order: 3,
       logsFood: true,
       dropsOtherMeal: true,
-      textVerb: 'log',
-      legacyTextInstruction: true,
-      examples: {
-        order: 3,
-        turns: [
-          { say: 'For lunch I ate rice, chicken and a salad', arguments: '{"meal":"lunch"}' },
-        ],
-      },
+      examples: [
+        { say: 'For lunch I ate rice, chicken and a salad', arguments: '{"meal":"lunch"}' },
+      ],
     },
     resolve: resolveLogMeal,
   },
@@ -198,13 +159,7 @@ export const VOICE_TOOLS: Record<VoiceActionTool, VoiceToolDefinition> = {
     native: {
       description: 'Write down a note, when the person says note, remember or write down.',
       slots: { text: 'The words of the note.' },
-      order: 4,
-      textVerb: 'write',
-      legacyTextInstruction: true,
-      examples: {
-        order: 4,
-        turns: [{ say: 'Take a note: buy more oats', arguments: '{"text":"buy more oats"}' }],
-      },
+      examples: [{ say: 'Take a note: buy more oats', arguments: '{"text":"buy more oats"}' }],
     },
     resolve: resolveAddNote,
   },
@@ -218,13 +173,7 @@ export const VOICE_TOOLS: Record<VoiceActionTool, VoiceToolDefinition> = {
     native: {
       description: 'Open a screen of the app, when the person asks to see, show or open it.',
       slots: { screen: 'The screen to open. checkin is the weekly review.' },
-      order: 5,
-      textVerb: 'open',
-      legacyTextInstruction: true,
-      examples: {
-        order: 5,
-        turns: [{ say: 'Show me my progress', arguments: '{"screen":"progress"}' }],
-      },
+      examples: [{ say: 'Show me my progress', arguments: '{"screen":"progress"}' }],
     },
     resolve: resolveGoTo,
   },
@@ -239,8 +188,7 @@ export const VOICE_TOOLS: Record<VoiceActionTool, VoiceToolDefinition> = {
       description:
         'Ask the coach, when the person asks a question or wants advice or an explanation.',
       slots: {},
-      order: 6,
-      examples: { order: 6, turns: [{ say: 'How much protein do I need?', arguments: '{}' }] },
+      examples: [{ say: 'How much protein do I need?', arguments: '{}' }],
     },
     resolve: resolveAskCoach,
   },
@@ -253,9 +201,7 @@ export const VOICE_TOOLS: Record<VoiceActionTool, VoiceToolDefinition> = {
     native: {
       description: 'Start a workout, when the person asks to start or begin training.',
       slots: {},
-      order: 7,
-      textVerb: 'start',
-      examples: { order: 7, turns: [{ say: 'Start my leg day', arguments: '{}' }] },
+      examples: [{ say: 'Start my leg day', arguments: '{}' }],
     },
     resolve: resolveStartWorkout,
   },
@@ -270,12 +216,7 @@ export const VOICE_TOOLS: Record<VoiceActionTool, VoiceToolDefinition> = {
       description:
         'Record a walk or run the person did, with its distance or time. No other sport.',
       slots: { activity: 'Walk or run.', day: 'The day it happened.' },
-      order: 8,
-      textVerb: 'log',
-      examples: {
-        order: 8,
-        turns: [{ say: 'I ran 5 km in 30 minutes', arguments: '{"activity":"run"}' }],
-      },
+      examples: [{ say: 'I ran 5 km in 30 minutes', arguments: '{"activity":"run"}' }],
     },
     resolve: resolveLogCardio,
   },
@@ -289,12 +230,7 @@ export const VOICE_TOOLS: Record<VoiceActionTool, VoiceToolDefinition> = {
     native: {
       description: 'Open the camera, to scan a barcode, photograph food or read a nutrition label.',
       slots: { camera_mode: 'Only if said: what the camera is for.' },
-      order: 9,
-      textVerb: 'open',
-      examples: {
-        order: 9,
-        turns: [{ say: 'Scan this barcode', arguments: '{"camera_mode":"barcode"}' }],
-      },
+      examples: [{ say: 'Scan this barcode', arguments: '{"camera_mode":"barcode"}' }],
     },
     resolve: resolveOpenCamera,
   },
@@ -312,13 +248,7 @@ export const VOICE_TOOLS: Record<VoiceActionTool, VoiceToolDefinition> = {
         body_part: 'The body part measured.',
         day: 'The day of the measurement.',
       },
-      order: 10,
-      textVerb: 'log',
-      legacyTextInstruction: true,
-      examples: {
-        order: 10,
-        turns: [{ say: 'My waist is 84 centimeters', arguments: '{"body_part":"waist"}' }],
-      },
+      examples: [{ say: 'My waist is 84 centimeters', arguments: '{"body_part":"waist"}' }],
     },
     resolve: resolveLogMeasurement,
   },

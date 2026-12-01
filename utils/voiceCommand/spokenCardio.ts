@@ -2,22 +2,16 @@ import type { Units } from '@/constants/settings';
 import type { CardioActivity } from '@/utils/cardioEnergy';
 import { displayDistanceToMeters } from '@/utils/unitConversion';
 import {
-  foldSpoken,
   isArticle,
   isConnector,
   isHalf,
   isNumberWord,
-  normalizeSpoken,
-  numberWordValue,
   readTensAndOnes,
+  type SpokenLexeme,
   spokenWords,
+  tokenizeSpoken,
 } from '@/utils/voiceCommand/spokenNumbers';
-import {
-  MAX_IMPORT_DISTANCE_M,
-  MAX_IMPORT_SET_SECONDS,
-  parseImportNumber,
-  parseImportSeconds,
-} from '@/utils/workoutImport/parseNumber';
+import { MAX_IMPORT_DISTANCE_M, MAX_IMPORT_SET_SECONDS } from '@/utils/workoutImport/parseNumber';
 
 export type SpokenCardio = {
   distanceM: number | null;
@@ -25,14 +19,7 @@ export type SpokenCardio = {
   measured: boolean;
 };
 
-type Token = {
-  raw: string;
-  word: string;
-  start: number;
-  end: number;
-  kind: 'digits' | 'clock' | 'word' | 'symbol';
-  value: number | null;
-};
+type Token = SpokenLexeme;
 
 type Dimension = 'distance' | 'duration';
 
@@ -104,31 +91,7 @@ const RUN_PREFIXES = [
 ];
 
 function tokenize(transcript: string): Token[] {
-  const text = normalizeSpoken(transcript).replace(/\b([ap])\.\s?m\b\.?/g, '$1m');
-  const pattern = /(\d{1,3}(?::\d{2}){1,2})|(\d+(?:[.,]\d+)?)|([a-zß-ɏЀ-ӿ]+)|([/%])/g;
-  const tokens: Token[] = [];
-  let match = pattern.exec(text);
-  while (match) {
-    const [raw, clock, digits, word] = match;
-    const folded = foldSpoken(raw);
-    let kind: Token['kind'] = 'symbol';
-    let value: number | null = null;
-    if (clock) {
-      kind = 'clock';
-      value = parseImportSeconds(raw);
-    } else if (digits) {
-      kind = 'digits';
-      value = parseImportNumber(raw);
-    } else if (word) {
-      kind = 'word';
-      value = numberWordValue(folded);
-    }
-
-    tokens.push({ raw, word: folded, start: match.index, end: pattern.lastIndex, kind, value });
-    match = pattern.exec(text);
-  }
-
-  return joinNumberWords(tokens);
+  return joinNumberWords(tokenizeSpoken(transcript).filter((token) => token.kind !== 'quote'));
 }
 
 function joinNumberWords(tokens: Token[]): Token[] {

@@ -78,10 +78,9 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
 
   const {
     requireExportEncryption: debouncedRequireExportEncryption,
-    handleRequireExportEncryptionChange,
     advancedDataManagement: debouncedAdvancedDataManagement,
-    handleAdvancedDataManagementChange,
     flushAllPendingChanges,
+    handleChange,
   } = useDebouncedSettings(500);
 
   useEffect(() => {
@@ -179,7 +178,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
             });
 
             if (result.success) {
-              handleRequireExportEncryptionChange(false);
+              handleChange('requireExportEncryption', false);
               return;
             } else if (
               result.error === 'user_cancel' ||
@@ -195,10 +194,10 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
 
         setDisableEncryptionModalVisible(true);
       } else {
-        handleRequireExportEncryptionChange(value);
+        handleChange('requireExportEncryption', value);
       }
     },
-    [debouncedRequireExportEncryption, t, handleRequireExportEncryptionChange]
+    [debouncedRequireExportEncryption, t, handleChange]
   );
 
   const onAdvancedDataManagementToggle = useCallback(
@@ -206,10 +205,10 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
       if (value && !debouncedAdvancedDataManagement) {
         setAdvancedDataConfirmModalVisible(true);
       } else {
-        handleAdvancedDataManagementChange(value);
+        handleChange('advancedDataManagement', value);
       }
     },
-    [debouncedAdvancedDataManagement, handleAdvancedDataManagementChange]
+    [debouncedAdvancedDataManagement, handleChange]
   );
 
   const onAdvancedDataManagementConfirmed = useCallback(async () => {
@@ -224,7 +223,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
         });
 
         if (result.success) {
-          handleAdvancedDataManagementChange(true);
+          handleChange('advancedDataManagement', true);
         }
 
         return;
@@ -233,8 +232,8 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
       handleError(error, 'DataSettingsModal.onAdvancedDataManagementConfirmed.biometrics');
     }
 
-    handleAdvancedDataManagementChange(true);
-  }, [t, handleAdvancedDataManagementChange]);
+    handleChange('advancedDataManagement', true);
+  }, [t, handleChange]);
 
   const [showFoodDataModal, setShowFoodDataModal] = useState(false);
   const [showNutritionLogsModal, setShowNutritionLogsModal] = useState(false);
@@ -644,7 +643,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
               size="sm"
               width="flex-1"
               onPress={() => {
-                handleRequireExportEncryptionChange(false);
+                handleChange('requireExportEncryption', false);
                 setDisableEncryptionModalVisible(false);
                 setDisableEncryptionConfirmText('');
               }}

@@ -770,4 +770,39 @@ describe('VoiceCommandProvider', () => {
     expect(mockShowSnackbar).not.toHaveBeenCalled();
     expect(takePendingVoiceAction(['searchFood'])).toBeNull();
   });
+
+  it('aborts an older request and ignores its late reply when a new one starts', async () => {
+    let resolveFirst: (value: unknown) => void = () => {};
+    mockInterpret
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveFirst = resolve;
+          })
+      )
+      .mockResolvedValueOnce({
+        kind: 'action',
+        offered: ['ask_coach'],
+        action: { kind: 'askCoach', text: 'New request' },
+      });
+    renderProvider();
+
+    fireEvent.click(screen.getByText('submit'));
+    const firstSignal: AbortSignal = mockInterpret.mock.calls[0][1].signal;
+    fireEvent.click(screen.getByText('submit'));
+    expect(firstSignal.aborted).toBe(true);
+    await waitFor(() =>
+      expect(mockOpenCoach).toHaveBeenCalledWith({ composerText: 'New request' })
+    );
+
+    await act(async () =>
+      resolveFirst({
+        kind: 'action',
+        offered: ['search_food'],
+        action: { kind: 'searchFood', day: DAY, mealType: 'lunch', query: 'egg' },
+      })
+    );
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(takePendingVoiceAction(['searchFood'])).toBeNull();
+  });
 });

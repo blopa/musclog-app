@@ -5,14 +5,13 @@ import {
   foldSpoken,
   halfLengthAt,
   isConnector,
-  normalizeSpoken,
-  numberWordValue,
   readSpelledNumber,
   type SpokenToken,
   spokenWords,
+  tokenizeSpoken,
+  unitTable,
 } from '@/utils/voiceCommand/spokenNumbers';
 import type { VoiceMeasurementEntry, VoiceMeasurementPart } from '@/utils/voiceCommand/types';
-import { parseImportNumber } from '@/utils/workoutImport/parseNumber';
 
 type SpokenLengthUnit = 'cm' | 'in';
 
@@ -52,9 +51,6 @@ const INCH_PREFIXES = [...spokenWords('inch pulgad polegad zoll pouce pollic dui
 const INCH_WORDS = spokenWords('in inc inc cal cala cale cali calu calach calami');
 const IN_WORD = 'in';
 
-const CLOCK_TIME_PATTERN = /\d{1,2}:\d{2}/g;
-const TOKEN_PATTERN = /(\d+(?:[.,]\d+)?)|([a-zß-ɏЀ-ӿ]+)|(["″”“]|'')/g;
-
 const MAX_WORDS_BETWEEN = 4;
 
 type Token = SpokenToken & { kind: 'number' | 'word' | 'quote' };
@@ -68,35 +64,27 @@ function partOf(word: string): VoiceMeasurementPart | null {
   return PART_PREFIXES.find(([prefix]) => word.startsWith(prefix))?.[1] ?? null;
 }
 
+const unitOfPrefix = unitTable<SpokenLengthUnit>([
+  ['cm', CM_PREFIXES],
+  ['in', INCH_PREFIXES],
+]);
+
 function unitOfWord(word: string): SpokenLengthUnit | null {
-  if (CM_PREFIXES.some((prefix) => word.startsWith(prefix))) {
-    return 'cm';
-  }
-
-  if (INCH_WORDS.has(word) || INCH_PREFIXES.some((prefix) => word.startsWith(prefix))) {
-    return 'in';
-  }
-
-  return null;
+  return INCH_WORDS.has(word) ? 'in' : unitOfPrefix(word);
 }
 
 function tokenize(transcript: string): Token[] {
-  const text = normalizeSpoken(transcript);
-  const tokens: Token[] = [];
-  for (const [raw, digits, word, quote] of text
-    .replace(CLOCK_TIME_PATTERN, ' ')
-    .matchAll(TOKEN_PATTERN)) {
-    if (digits) {
-      tokens.push({ kind: 'number', word: raw, value: parseImportNumber(raw) });
-    } else if (word) {
-      const folded = foldSpoken(raw);
-      tokens.push({ kind: 'word', word: folded, value: numberWordValue(folded) });
-    } else if (quote) {
-      tokens.push({ kind: 'quote', word: raw, value: null });
+  return tokenizeSpoken(transcript).flatMap<Token>((token) => {
+    if (token.kind === 'digits') {
+      return [{ ...token, kind: 'number' as const }];
     }
-  }
 
-  return tokens;
+    if (token.kind === 'word' || token.kind === 'quote') {
+      return [{ ...token, kind: token.kind }];
+    }
+
+    return [];
+  });
 }
 
 type Element =

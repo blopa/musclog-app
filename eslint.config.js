@@ -94,6 +94,16 @@ module.exports = defineConfig([
     },
   },
   {
+    files: [
+      'utils/voiceInput.ts',
+      'utils/voiceCommand/spokenNumbers.ts',
+      'utils/voiceCommand/spokenWeight.ts',
+      'utils/voiceCommand/spokenMeasurement.ts',
+      'utils/voiceCommand/spokenCardio.ts',
+    ],
+    rules: { 'local/no-long-block-comment': 'error' },
+  },
+  {
     // TypeScript already reports a missing member of a namespace import, and this rule is one of
     // the slowest. It stays on for the files `npm run typecheck` does not read.
     files: ['**/*.{ts,tsx,mts,cts}'],

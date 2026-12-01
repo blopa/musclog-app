@@ -5,6 +5,7 @@ import { VoiceToolsSheet } from '@/components/settings/VoiceToolsSheet';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useVoiceToolLimit } from '@/hooks/useVoiceToolLimit';
+import { NATIVE_VOICE_PROFILES } from '@/utils/voiceCommand/nativeTools';
 import { VOICE_TOOLS } from '@/utils/voiceCommand/tools';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
@@ -128,8 +129,8 @@ describe('VoiceToolsSheet', () => {
   });
 
   it('marks a tool the downloaded model is not offered', async () => {
-    const original = VOICE_TOOLS.ask_coach.native.unsupported;
-    VOICE_TOOLS.ask_coach.native.unsupported = true;
+    const original = NATIVE_VOICE_PROFILES.main.excluded;
+    NATIVE_VOICE_PROFILES.main.excluded = [...original, 'ask_coach'];
 
     try {
       limit.mockReturnValue({ max: undefined, nativeModel: true });
@@ -140,7 +141,7 @@ describe('VoiceToolsSheet', () => {
 
       expect(askCoach?.textContent).toContain(NOT_USED);
     } finally {
-      VOICE_TOOLS.ask_coach.native.unsupported = original;
+      NATIVE_VOICE_PROFILES.main.excluded = original;
     }
   });
 

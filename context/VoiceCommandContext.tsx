@@ -30,6 +30,7 @@ import { isNavItemAvailable } from '@/hooks/useNavigationItems';
 import { useOnDeviceStatus } from '@/hooks/useOnDeviceStatus';
 import { useSettings } from '@/hooks/useSettings';
 import { useWrongTaskNotice } from '@/hooks/useVoiceActions';
+import { useVoiceRequest } from '@/hooks/useVoiceRequest';
 import { logTrackedMeal } from '@/services/trackedMealLogging';
 import { interpretVoiceCommand } from '@/services/voiceCommand';
 import { findSpokenWorkout } from '@/services/voiceWorkout';
@@ -81,22 +82,9 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
     state?.kind === 'working' || state?.kind === 'estimating'
   );
 
-  // Only the newest request may act. Apple's on-device engine cannot be aborted, so a cancelled
-  // request can still answer later.
-  const generationRef = useRef(0);
-  const abortRef = useRef<AbortController | null>(null);
   const mealSavedRef = useRef(false);
   const cardioSavedRef = useRef(false);
-  const { abandon: abandonEstimate } = ai;
-
-  const abandon = useCallback(() => {
-    generationRef.current += 1;
-    abortRef.current?.abort();
-    abortRef.current = null;
-    abandonEstimate();
-  }, [abandonEstimate]);
-
-  useEffect(() => abandon, [abandon]);
+  const { abandon, capture, start } = useVoiceRequest(ai.abandon);
 
   const close = useCallback(() => {
     abandon();
@@ -145,11 +133,11 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
 
   const startWorkout = useCallback(
     async (transcript: string, said: string) => {
-      const generation = generationRef.current;
+      const isCurrent = capture();
       setState({ kind: 'working', transcript });
       try {
         const lookup = await findSpokenWorkout(said);
-        if (generation !== generationRef.current) {
+        if (!isCurrent()) {
           return;
         }
 
@@ -175,7 +163,7 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
 
         router.navigate(NAV_DESTINATIONS.workouts.route);
       } catch (error) {
-        if (generation !== generationRef.current) {
+        if (!isCurrent()) {
           return;
         }
 
@@ -184,13 +172,12 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
         showError(t(FAILED_MESSAGE.messageKey));
       }
     },
-    [openWorkoutPreview, router, showError, showSnackbar, t]
+    [capture, openWorkoutPreview, router, showError, showSnackbar, t]
   );
 
   const startMealEstimate = useCallback(
     (transcript: string, action: Extract<VoiceAction, { kind: 'logMeal' }>) => {
-      const generation = generationRef.current;
-      const isCurrent = () => generation === generationRef.current;
+      const isCurrent = capture();
       setState({ kind: 'estimating', transcript });
       void estimateMeal({
         transcript: action.description,
@@ -218,7 +205,7 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
         },
       });
     },
-    [estimateMeal, showError]
+    [capture, estimateMeal, showError]
   );
 
   const perform = useCallback(
@@ -314,21 +301,18 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
 
   const submit = useCallback(
     (transcript: string, tool?: VoiceActionTool) => {
-      abandon();
+      const { signal, isCurrent } = start();
       setPendingVoiceAction(null);
-      const generation = generationRef.current;
-      const controller = new AbortController();
-      abortRef.current = controller;
       setState({ kind: 'working', transcript });
 
       const run = async () => {
         try {
           const outcome = await interpretVoiceCommand(transcript, {
-            signal: controller.signal,
+            signal,
             tool,
             hasCamera,
           });
-          if (generation !== generationRef.current) {
+          if (!isCurrent()) {
             return;
           }
 
@@ -347,7 +331,7 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
           setState(null);
           showError(t(FAILED_MESSAGE.messageKey));
         } catch (error) {
-          if (generation !== generationRef.current) {
+          if (!isCurrent()) {
             return;
           }
 
@@ -365,7 +349,7 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
 
       void run();
     },
-    [abandon, hasCamera, locale, perform, showError, t]
+    [hasCamera, locale, perform, showError, start, t]
   );
 
   const askCoach = useCallback(
