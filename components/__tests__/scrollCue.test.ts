@@ -83,4 +83,15 @@ describe('the "more below" scroll cue', () => {
       'bottom: scrollCueBottom(footerHeight)'
     );
   });
+
+  it('fills the footer behind its see-through top while the cue shows, so the fades meet without a seam', () => {
+    const modal = read('components/modals/FullScreenModal.tsx').replace(/\s+/g, ' ');
+    const fill = modal.indexOf('{showsScrollCue && FadeIndicator && footer ? (');
+
+    expect(fill).toBeGreaterThan(-1);
+    expect(fill).toBeLessThan(modal.indexOf('<BottomButtonWrapper'));
+    expect(modal).toMatch(
+      /FadeIndicator && footer \? \([^<]*<View pointerEvents="none"[^>]*bottom: 0, height: scrollCueBottom\(footerHeight\), backgroundColor: theme\.colors\.background\.primary/
+    );
+  });
 });
