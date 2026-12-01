@@ -38,4 +38,9 @@ describe('supporterFailureReport', () => {
     expect(report?.tags).toEqual({ supporter_stage: 'check', supporter_failure: 'device_key' });
     expect(report?.tags).not.toHaveProperty('store_error_code');
   });
+
+  it.each(['2', '16'])('does not report a store problem or backend error (%s)', (code) => {
+    expect(supporterFailureReport('offer', 'failed', code)).toBeNull();
+    expect(supporterFailureReport('purchase', 'failed', code)).toBeNull();
+  });
 });

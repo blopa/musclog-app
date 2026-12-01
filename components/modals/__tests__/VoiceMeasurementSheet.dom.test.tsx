@@ -92,26 +92,10 @@ jest.mock('@/components/theme/IconButton', () => ({
     onPress: () => void;
   }) => <button aria-label={accessibilityLabel} onClick={onPress} />,
 }));
-jest.mock('@/components/modals/DatePickerInput', () => ({
-  DatePickerInput: ({ selectedDate, onPress }: { selectedDate: Date; onPress: () => void }) => (
-    <button onClick={onPress}>{`day:${selectedDate.getTime()}`}</button>
+jest.mock('@/components/modals/VoiceDayField', () => ({
+  VoiceDayField: ({ onChange }: { onChange: (day: Date) => void }) => (
+    <button onClick={() => onChange(new Date(2026, 10, 20))}>pick-other-day</button>
   ),
-}));
-jest.mock('@/components/modals/DatePickerModal', () => ({
-  DatePickerModal: ({
-    visible,
-    maxDate,
-    onDateSelect,
-  }: {
-    visible: boolean;
-    maxDate?: Date;
-    onDateSelect: (date: Date) => void;
-  }) =>
-    visible ? (
-      <div data-testid="date-picker" data-max={maxDate?.getTime()}>
-        <button onClick={() => onDateSelect(new Date(2026, 10, 20))}>pick-other-day</button>
-      </div>
-    ) : null,
 }));
 
 const DAY = new Date(2026, 10, 26);
@@ -277,23 +261,13 @@ describe('VoiceMeasurementSheet', () => {
     expect(mockCreateMetrics).not.toHaveBeenCalled();
   });
 
-  it('starts on the day said and saves on a day picked in the calendar instead', async () => {
+  it('saves the day picked in the calendar instead of the day said', async () => {
     const { onClose } = renderSheet(measurement([{ type: 'waist', cm: 84 }]));
-    expect(screen.getByText(`day:${DAY.getTime()}`)).toBeTruthy();
-    expect(screen.queryByTestId('date-picker')).toBeNull();
 
-    fireEvent.click(screen.getByText(`day:${DAY.getTime()}`));
-    const picker = screen.getByTestId('date-picker');
-    expect(Number(picker.getAttribute('data-max'))).toBeLessThanOrEqual(Date.now());
-    expect(Number(picker.getAttribute('data-max'))).toBeGreaterThan(Date.now() - 60_000);
     fireEvent.click(screen.getByText('pick-other-day'));
-
-    const picked = new Date(2026, 10, 20).getTime();
-    expect(screen.getByText(`day:${picked}`)).toBeTruthy();
-    expect(screen.queryByTestId('date-picker')).toBeNull();
-
     fireEvent.click(screen.getByText('common.save'));
+
     await waitFor(() => expect(onClose).toHaveBeenCalledWith(true));
-    expect(mockCreateMetrics.mock.calls[0][0][0].date).toBe(picked);
+    expect(mockCreateMetrics.mock.calls[0][0][0].date).toBe(new Date(2026, 10, 20).getTime());
   });
 });

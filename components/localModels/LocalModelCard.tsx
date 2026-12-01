@@ -23,9 +23,10 @@ import {
 } from '@/services/localModels/modelStore';
 import {
   downloadFraction,
+  isTransferState,
   type LocalModelFailure,
-  type LocalModelInstallState,
   type LocalModelSelection,
+  type LocalModelTransferState,
   modelSupportsLanguage,
   totalDownloadBytes,
 } from '@/utils/localModels/install';
@@ -39,31 +40,11 @@ const FAILURE_KEYS: Record<LocalModelFailure, string> = {
   storage: 'onDeviceAi.model.failure.storage',
 };
 
-type ProgressKind = 'downloading' | 'paused' | 'importing';
-
-const PROGRESS_TEXT_KEYS: Record<ProgressKind, string> = {
+const PROGRESS_TEXT_KEYS: Record<LocalModelTransferState['kind'], string> = {
   downloading: 'onDeviceAi.model.state.downloading',
   paused: 'onDeviceAi.model.state.paused',
   importing: 'onDeviceAi.model.state.importing',
 };
-
-function progressKind(kind: string): ProgressKind {
-  return kind === 'importing' || kind === 'paused' ? kind : 'downloading';
-}
-
-function transferProgress(
-  state: LocalModelInstallState
-): { received: number; total: number } | null {
-  if (state.kind === 'downloading' || state.kind === 'paused') {
-    return { received: state.receivedBytes, total: state.totalBytes };
-  }
-
-  if (state.kind === 'importing') {
-    return { received: state.copiedBytes, total: state.totalBytes };
-  }
-
-  return null;
-}
 
 type CardVariant = 'main' | 'text' | 'router';
 
@@ -159,15 +140,14 @@ export function LocalModelCard({
   }, []);
 
   const state = model.state;
-  const transfer = transferProgress(state);
-  const progressFraction = transfer ? downloadFraction(transfer.received, transfer.total) : 0;
-  const progressText = t(PROGRESS_TEXT_KEYS[progressKind(state.kind)], {
-    received: formatSize(transfer?.received ?? 0),
-    total: formatSize(transfer?.total ?? 0),
-  });
+  const transfer = isTransferState(state) ? state : null;
+  const transferPercent = transfer
+    ? downloadFraction(transfer.receivedBytes, transfer.totalBytes) * 100
+    : 0;
   const total = totalDownloadBytes(manifest, selection);
   const { freeBytes, space } = useLocalModelSpace(store, selection, state.kind);
   const idle = state.kind === 'notInstalled' || state.kind === 'failed';
+  const canImport = !hideDownloadButton && model.supported;
   const showToggle = Boolean(onSelectionChange) && idle && isMain;
   const textSecondary = {
     color: theme.colors.text.secondary,
@@ -272,14 +252,14 @@ export function LocalModelCard({
           <Text style={textSecondary}>{t('onDeviceAi.model.languageNote')}</Text>
         ) : null}
 
-        {state.kind === 'downloading' || state.kind === 'paused' || state.kind === 'importing' ? (
+        {transfer ? (
           <View className="gap-2">
             <View
               accessibilityRole="progressbar"
               accessibilityValue={{
                 min: 0,
                 max: 100,
-                now: Math.round(progressFraction * 100),
+                now: Math.round(transferPercent),
               }}
               style={{
                 height: theme.size['2'],
@@ -291,13 +271,16 @@ export function LocalModelCard({
               <View
                 style={{
                   height: theme.size['2'],
-                  width: `${progressFraction * 100}%`,
+                  width: `${transferPercent}%`,
                   backgroundColor: theme.colors.accent.primary,
                 }}
               />
             </View>
             <Text className="tabular-nums" style={textSecondary}>
-              {progressText}
+              {t(PROGRESS_TEXT_KEYS[transfer.kind], {
+                received: formatSize(transfer.receivedBytes),
+                total: formatSize(transfer.totalBytes),
+              })}
             </Text>
           </View>
         ) : null}
@@ -343,6 +326,15 @@ export function LocalModelCard({
           </View>
         ) : null}
 
+        {state.kind === 'importing' ? (
+          <Button
+            label={t('onDeviceAi.model.actions.cancel')}
+            variant="outline"
+            width="full"
+            onPress={() => void store.cancel()}
+          />
+        ) : null}
+
         {state.kind === 'paused' ? (
           <View className="flex-row flex-wrap gap-2">
             <View className="grow basis-[140px]">
@@ -364,10 +356,11 @@ export function LocalModelCard({
           </View>
         ) : null}
 
-        {idle && !hideDownloadButton && model.supported ? (
+        {idle && !hideDownloadButton ? (
           <View className="flex-row flex-wrap gap-2">
             <View className="grow basis-[140px]">
               <Button
+                testID="local-model-download"
                 label={t(
                   state.kind === 'failed'
                     ? 'onDeviceAi.model.actions.retry'
@@ -380,29 +373,15 @@ export function LocalModelCard({
                 onPress={() => void store.start(selection)}
               />
             </View>
-            <View className="grow basis-[140px]">
-              <TextButton
-                label={t('onDeviceAi.model.import.button')}
-                onPress={() => setImportOpen(true)}
-              />
-            </View>
+            {canImport ? (
+              <View className="grow basis-[140px]">
+                <TextButton
+                  label={t('onDeviceAi.model.import.button')}
+                  onPress={() => setImportOpen(true)}
+                />
+              </View>
+            ) : null}
           </View>
-        ) : null}
-
-        {idle && !hideDownloadButton && !model.supported ? (
-          <Button
-            testID="local-model-download"
-            label={t(
-              state.kind === 'failed'
-                ? 'onDeviceAi.model.actions.retry'
-                : 'onDeviceAi.model.actions.download',
-              { size: formatSize(total) }
-            )}
-            variant="accent"
-            width="full"
-            disabled={!space.enough}
-            onPress={() => void store.start(selection)}
-          />
         ) : null}
 
         {state.kind === 'ready' && model.updateAvailable ? (
@@ -434,7 +413,7 @@ export function LocalModelCard({
           />
         </View>
 
-        {idle && !hideDownloadButton && model.supported ? (
+        {canImport ? (
           <ImportModelSheet
             visible={importOpen}
             onClose={() => setImportOpen(false)}

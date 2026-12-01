@@ -236,7 +236,7 @@ describe('revenueCat', () => {
     await expect(h.getMonthlyPriceString(RC_ID)).resolves.toBeNull();
   });
 
-  it("getMonthlyPriceString does not report RevenueCat's own backend failing (code 16)", async () => {
+  it('getMonthlyPriceString hands the store code to the report, which decides what is not reported', async () => {
     let report!: jest.Mock;
     let h!: Harness;
 
@@ -246,7 +246,7 @@ describe('revenueCat', () => {
     });
     purchases.getOfferings.mockRejectedValue(Object.assign(new Error('backend'), { code: 16 }));
     await expect(h.getMonthlyPriceString(RC_ID)).resolves.toBeNull();
-    expect(report).not.toHaveBeenCalledWith('price', 'unknown', expect.anything());
+    expect(report).toHaveBeenCalledWith('price', 'unknown', { storeErrorCode: '16' });
 
     purchases.getOfferings.mockRejectedValue(Object.assign(new Error('store'), { code: 2 }));
     await expect(h.getMonthlyPriceString(RC_ID)).resolves.toBeNull();

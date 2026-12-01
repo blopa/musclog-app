@@ -10,8 +10,6 @@ export const STORE_NETWORK_ERROR = '10';
 export const STORE_ALREADY_PURCHASED = '6';
 export const STORE_PAYMENT_PENDING = '20';
 export const STORE_OFFLINE_ERROR = '35';
-export const STORE_BACKEND_ERROR = '16';
-export const STORE_PROBLEM_ERROR = '2';
 
 export function isStoreNetworkError(code: string | undefined): boolean {
   return code === STORE_NETWORK_ERROR || code === STORE_OFFLINE_ERROR;

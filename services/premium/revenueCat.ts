@@ -16,8 +16,6 @@ export const STORE_NETWORK_ERROR = '10';
 export const STORE_ALREADY_PURCHASED = '6';
 export const STORE_PAYMENT_PENDING = '20';
 export const STORE_OFFLINE_ERROR = '35';
-export const STORE_BACKEND_ERROR = '16';
-export const STORE_PROBLEM_ERROR = '2';
 
 /** The store's two ways of saying the connection failed: nothing Musclog or the person did wrong. */
 export function isStoreNetworkError(code: string | undefined): boolean {
@@ -228,9 +226,7 @@ export async function getMonthlyPriceString(rcId: string): Promise<string | null
   } catch (e) {
     const code = storeErrorCodeOf(e);
 
-    const unreachable = isStoreNetworkError(code) || code === STORE_BACKEND_ERROR;
-
-    reportPremiumFailure('price', unreachable ? 'network' : 'unknown', {
+    reportPremiumFailure('price', isStoreNetworkError(code) ? 'network' : 'unknown', {
       storeErrorCode: code ?? 'none',
     });
 

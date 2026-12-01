@@ -26,7 +26,7 @@
       "failure": {
         "noSpace": "Telefonda yer kalmadı. Biraz yer açıp tekrar deneyin.",
         "network": "Bağlantı koptu. Çevrimiçi olduğunuzda tekrar deneyin.",
-        "checksum": "İndirilen dosya kontrolden geçemedi ve silindi. Tekrar deneyin.",
+        "checksum": "Model dosyaları kontrolden geçemedi ve silindi. Tekrar deneyin.",
         "interrupted": "İndirme kesildi. Tekrar deneyin.",
         "http": "İndirme sunucusu beklenen şekilde yanıt vermedi. Daha sonra tekrar deneyin.",
         "storage": "Model bu telefona kaydedilemedi."
@@ -59,9 +59,9 @@
           "noModelFile": "Ana model dosyası eksik. Yukarıda listelenen dosyayı seçin.",
           "unknownFile": "Bu dosyalardan biri bu modele ait değil. Yalnızca yukarıda listelenen dosyaları seçin.",
           "duplicate": "Aynı dosya iki kez seçildi. Her dosyayı bir kez seçin.",
+          "wrongSize": "Bu dosyalardan birinin boyutu Musclog'un beklediği boyutta değil, bu yüzden doğru sürüm değil. Yukarıdaki sayfadan yeniden indirin.",
           "busy": "Başka bir indirme veya içe aktarma sürüyor. Bittiğinde tekrar deneyin.",
           "noSpace": "Bu dosyaları içe aktarmak için yeterli boş alan yok.",
-          "checksum": "Bu dosyalar Musclog'un ihtiyaç duyduğu tam sürüm değil, bu yüzden kurulmadı. Yukarıdaki sayfadan yeniden indirin.",
           "storage": "Dosyalar kopyalanamadı. Boş alanınızı kontrol edip tekrar deneyin.",
           "unsupported": "İçe aktarma bu cihazda kullanılamıyor."
         }

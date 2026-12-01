@@ -9,11 +9,9 @@ import {
   restorePurchases,
   revenueCatApiKey,
   STORE_ALREADY_PURCHASED,
-  STORE_BACKEND_ERROR,
   STORE_CANCELLED,
   STORE_NOT_ALLOWED,
   STORE_PAYMENT_PENDING,
-  STORE_PROBLEM_ERROR,
   storeErrorCodeOf,
   type SupporterOffer,
 } from '@/services/premium/revenueCat';
@@ -70,10 +68,7 @@ function failureOf(e: unknown, code: string | undefined): SupporterFailure {
     return 'pending';
   }
 
-  const storeUnreachable =
-    isStoreNetworkError(code) || code === STORE_BACKEND_ERROR || code === STORE_PROBLEM_ERROR;
-
-  return storeUnreachable ? 'network' : 'failed';
+  return isStoreNetworkError(code) ? 'network' : 'failed';
 }
 
 function storeFailure(stage: SupporterStage, e: unknown) {

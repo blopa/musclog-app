@@ -9,6 +9,7 @@ import {
   installFolderName,
   installHasProjector,
   isCurrentInstall,
+  isTransferState,
   isUpdateAvailable,
   modelFileUrl,
   modelRevisionPageUrl,
@@ -76,6 +77,16 @@ describe('downloadFraction', () => {
     expect(downloadFraction(500, 100)).toBe(1);
     expect(downloadFraction(10, 0)).toBe(0);
     expect(downloadFraction(-1, 100)).toBe(0);
+  });
+});
+
+describe('isTransferState', () => {
+  it('is true only for the states that move bytes', () => {
+    expect(isTransferState({ kind: 'downloading', receivedBytes: 1, totalBytes: 2 })).toBe(true);
+    expect(isTransferState({ kind: 'paused', receivedBytes: 1, totalBytes: 2 })).toBe(true);
+    expect(isTransferState({ kind: 'importing', receivedBytes: 1, totalBytes: 2 })).toBe(true);
+    expect(isTransferState({ kind: 'verifying' })).toBe(false);
+    expect(isTransferState({ kind: 'notInstalled' })).toBe(false);
   });
 });
 

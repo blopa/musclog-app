@@ -26,7 +26,7 @@
       "failure": {
         "noSpace": "De telefoon heeft geen ruimte meer. Maak wat vrij en probeer het opnieuw.",
         "network": "De verbinding is weggevallen. Probeer het opnieuw als je online bent.",
-        "checksum": "Het gedownloade bestand is niet goedgekeurd en is verwijderd. Probeer het opnieuw.",
+        "checksum": "De modelbestanden zijn niet goedgekeurd en zijn verwijderd. Probeer het opnieuw.",
         "interrupted": "De download is onderbroken. Probeer het opnieuw.",
         "http": "De downloadserver reageerde niet zoals verwacht. Probeer het later opnieuw.",
         "storage": "Het model kon niet op deze telefoon worden opgeslagen."
@@ -59,9 +59,9 @@
           "noModelFile": "Het hoofdbestand van het model ontbreekt. Kies het bestand dat hierboven staat.",
           "unknownFile": "Een van deze bestanden hoort niet bij dit model. Kies alleen de bestanden die hierboven staan.",
           "duplicate": "Hetzelfde bestand is twee keer gekozen. Kies elk bestand één keer.",
+          "wrongSize": "Een van deze bestanden heeft niet de grootte die Musclog verwacht, dus het is niet de juiste versie. Download het opnieuw via de pagina hierboven.",
           "busy": "Er loopt al een download of import. Probeer het opnieuw als die klaar is.",
           "noSpace": "Er is niet genoeg vrije ruimte om deze bestanden te importeren.",
-          "checksum": "Deze bestanden zijn niet de exacte versie die Musclog nodig heeft, daarom zijn ze niet geïnstalleerd. Download ze opnieuw via de pagina hierboven.",
           "storage": "De bestanden konden niet worden gekopieerd. Controleer je vrije ruimte en probeer het opnieuw.",
           "unsupported": "Importeren is niet beschikbaar op dit apparaat."
         }

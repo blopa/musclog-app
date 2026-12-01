@@ -3,8 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
-import { DatePickerInput } from '@/components/modals/DatePickerInput';
-import { DatePickerModal } from '@/components/modals/DatePickerModal';
+import { VoiceDayField } from '@/components/modals/VoiceDayField';
 import { Button } from '@/components/theme/Button';
 import { NumericTextField } from '@/components/theme/NumericTextField';
 import { UserMetricService } from '@/database/services/UserMetricService';
@@ -38,7 +37,6 @@ export function VoiceWeightSheet({ weighIn, onClose }: VoiceWeightSheetProps) {
         )
   );
   const [day, setDay] = useState(weighIn.day);
-  const [isPickingDay, setIsPickingDay] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const value = parseStrictLocalizedNumber(draft, separator);
   const isValid = value !== null && value > 0;
@@ -102,22 +100,8 @@ export function VoiceWeightSheet({ weighIn, onClose }: VoiceWeightSheetProps) {
             {t(getWeightUnitI18nKey(units))}
           </Text>
         </View>
-        <DatePickerInput
-          selectedDate={day}
-          onPress={() => setIsPickingDay(true)}
-          variant="default"
-        />
+        <VoiceDayField day={day} onChange={setDay} />
       </View>
-      <DatePickerModal
-        visible={isPickingDay}
-        onClose={() => setIsPickingDay(false)}
-        selectedDate={day}
-        maxDate={new Date()}
-        onDateSelect={(date) => {
-          setDay(date);
-          setIsPickingDay(false);
-        }}
-      />
     </BottomPopUp>
   );
 }

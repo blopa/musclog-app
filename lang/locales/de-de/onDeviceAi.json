@@ -26,7 +26,7 @@
       "failure": {
         "noSpace": "Auf dem Gerät ist der Speicher voll. Gib etwas Platz frei und versuche es erneut.",
         "network": "Die Verbindung ist abgebrochen. Versuche es erneut, wenn du online bist.",
-        "checksum": "Die heruntergeladene Datei hat die Prüfung nicht bestanden und wurde entfernt. Versuche es erneut.",
+        "checksum": "Die Modelldateien haben die Prüfung nicht bestanden und wurden entfernt. Versuche es erneut.",
         "interrupted": "Der Download wurde unterbrochen. Versuche es erneut.",
         "http": "Der Download-Server hat nicht wie erwartet geantwortet. Versuche es später erneut.",
         "storage": "Das Modell konnte auf diesem Gerät nicht gespeichert werden."
@@ -59,9 +59,9 @@
           "noModelFile": "Die Hauptmodelldatei fehlt. Wähle die oben aufgelistete Datei aus.",
           "unknownFile": "Eine dieser Dateien gehört nicht zu diesem Modell. Wähle nur die oben aufgelisteten Dateien aus.",
           "duplicate": "Dieselbe Datei wurde zweimal ausgewählt. Wähle jede Datei nur einmal aus.",
+          "wrongSize": "Eine dieser Dateien hat nicht die Größe, die Musclog erwartet, also ist sie nicht die richtige Version. Lade sie über die Seite oben erneut herunter.",
           "busy": "Ein anderer Download oder Import läuft. Versuche es erneut, wenn er fertig ist.",
           "noSpace": "Nicht genug freier Speicher, um diese Dateien zu importieren.",
-          "checksum": "Diese Dateien sind nicht die genaue Version, die Musclog braucht, daher wurden sie nicht installiert. Lade sie über die Seite oben erneut herunter.",
           "storage": "Die Dateien konnten nicht kopiert werden. Prüfe deinen freien Speicher und versuche es erneut.",
           "unsupported": "Importieren ist auf diesem Gerät nicht verfügbar."
         }

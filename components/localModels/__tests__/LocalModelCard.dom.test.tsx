@@ -6,6 +6,7 @@ import { localRouterStore, localTextModelStore } from '@/services/localModels/mo
 let mockModel: Record<string, unknown> = {};
 const mockStart = jest.fn();
 const mockPause = jest.fn();
+const mockCancel = jest.fn();
 const mockFreeBytes = jest.fn();
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
@@ -39,7 +40,7 @@ jest.mock('@/services/localModels/modelStore', () => {
     start: (selection: unknown) => mockStart(selection),
     pause: () => mockPause(),
     resume: jest.fn(),
-    cancel: jest.fn(),
+    cancel: () => mockCancel(),
     remove: () => mockRemove(),
   });
 
@@ -91,12 +92,14 @@ jest.mock('@/components/theme/Button', () => ({
     label,
     onPress,
     disabled,
+    testID,
   }: {
     label: string;
     onPress: () => void;
     disabled?: boolean;
+    testID?: string;
   }) => (
-    <button disabled={disabled} onClick={onPress}>
+    <button data-testid={testID} disabled={disabled} onClick={onPress}>
       {label}
     </button>
   ),
@@ -280,6 +283,7 @@ describe('LocalModelCard', () => {
       mockModel = { state: { kind: 'notInstalled' }, supported: false, updateAvailable: false };
       const { rerender } = render(<LocalModelCard selection={selection} />);
       expect(screen.queryByText('onDeviceAi.model.import.button')).toBeNull();
+      expect(screen.getByTestId('local-model-download')).toBeTruthy();
 
       mockModel = { state: { kind: 'notInstalled' }, supported: true, updateAvailable: false };
       rerender(<LocalModelCard selection={selection} />);
@@ -298,6 +302,13 @@ describe('LocalModelCard', () => {
       expect(screen.queryByText('onDeviceAi.model.import.button')).toBeNull();
     });
 
+    it('puts the download test id on the button on a supported device', async () => {
+      mockModel = { state: { kind: 'notInstalled' }, supported: true, updateAvailable: false };
+      render(<LocalModelCard selection={selection} />);
+      const button = await screen.findByTestId('local-model-download');
+      expect(button.textContent).toBe('onDeviceAi.model.actions.download');
+    });
+
     it('opens the import sheet from the card', () => {
       mockModel = { state: { kind: 'notInstalled' }, supported: true, updateAvailable: false };
       render(<LocalModelCard selection={selection} />);
@@ -306,19 +317,31 @@ describe('LocalModelCard', () => {
       expect(screen.getByText('import-sheet')).toBeTruthy();
     });
 
-    it('shows importing progress with no pause or cancel', () => {
+    it('shows importing progress with cancel but no pause, and keeps the sheet mounted', () => {
       mockModel = {
-        state: { kind: 'importing', copiedBytes: 30, totalBytes: 100 },
+        state: { kind: 'notInstalled' },
         supported: true,
         projectorInstalled: false,
         updateAvailable: false,
       };
-      render(<LocalModelCard selection={selection} />);
+      const { rerender } = render(<LocalModelCard selection={selection} />);
+      fireEvent.click(screen.getByText('onDeviceAi.model.import.button'));
+      expect(screen.getByText('import-sheet')).toBeTruthy();
+
+      mockModel = {
+        state: { kind: 'importing', receivedBytes: 30, totalBytes: 100 },
+        supported: true,
+        projectorInstalled: false,
+        updateAvailable: false,
+      };
+      rerender(<LocalModelCard selection={selection} />);
       expect(screen.getByRole('progressbar')).toBeTruthy();
       expect(screen.getByText('onDeviceAi.model.state.importing')).toBeTruthy();
       expect(screen.queryByText('onDeviceAi.model.actions.pause')).toBeNull();
-      expect(screen.queryByText('onDeviceAi.model.actions.cancel')).toBeNull();
       expect(screen.queryByText('onDeviceAi.model.import.button')).toBeNull();
+      expect(screen.getByText('import-sheet')).toBeTruthy();
+      fireEvent.click(screen.getByText('onDeviceAi.model.actions.cancel'));
+      expect(mockCancel).toHaveBeenCalled();
     });
   });
 });

@@ -161,6 +161,48 @@ const projectorFile = () => ({
   size: PROJECTOR.bytes,
 });
 
+function settled(): Promise<void> {
+  return new Promise((resolve) => {
+    const unsubscribe = localModelStore.subscribe(check);
+    function check() {
+      if (['ready', 'failed', 'notInstalled'].includes(localModelStore.getSnapshot().state.kind)) {
+        unsubscribe();
+        resolve();
+      }
+    }
+
+    check();
+  });
+}
+
+async function importAndSettle(picked: Parameters<typeof localModelStore.importFiles>[0]) {
+  const result = await localModelStore.importFiles(picked);
+  await settled();
+
+  return result;
+}
+
+function holdFirstCopy() {
+  const fs = jest.requireMock('expo-file-system/legacy');
+  let release!: () => void;
+  let markStarted!: () => void;
+  const started = new Promise<void>((resolve) => {
+    markStarted = resolve;
+  });
+  fs.copyAsync.mockImplementationOnce(({ to }: { to: string }) => {
+    markStarted();
+
+    return new Promise<void>((resolve) => {
+      release = () => {
+        mockFs.set(to, { dir: false, size: MODEL.bytes });
+        resolve();
+      };
+    });
+  });
+
+  return { started, release: () => release() };
+}
+
 function seedPicked(...files: { uri: string; size: number }[]) {
   for (const file of files) {
     mockFs.set(file.uri, { dir: false, size: file.size });
@@ -196,7 +238,7 @@ describe('importing model files from storage', () => {
       }
     });
 
-    const result = await localModelStore.importFiles([modelFile(), projectorFile()]);
+    const result = await importAndSettle([modelFile(), projectorFile()]);
     unsubscribe();
 
     expect(result).toEqual({ ok: true });
@@ -215,7 +257,7 @@ describe('importing model files from storage', () => {
   it('installs a model file alone without a projector', async () => {
     seedPicked({ uri: `content://picker/${MODEL.path}`, size: MODEL.bytes });
 
-    expect(await localModelStore.importFiles([modelFile()])).toEqual({ ok: true });
+    expect(await importAndSettle([modelFile()])).toEqual({ ok: true });
     expect(localModelStore.getSnapshot().state).toEqual({
       kind: 'ready',
       revision: DEFAULT_LOCAL_MODEL.revision,
@@ -227,9 +269,9 @@ describe('importing model files from storage', () => {
   it('matches a renamed file by its exact size', async () => {
     seedPicked({ uri: 'content://picker/download (2).bin', size: MODEL.bytes });
 
-    expect(await localModelStore.importFiles([modelFile('download (2).bin', MODEL.bytes)])).toEqual(
-      { ok: true }
-    );
+    expect(await importAndSettle([modelFile('download (2).bin', MODEL.bytes)])).toEqual({
+      ok: true,
+    });
     expect(localModelStore.getSnapshot().state.kind).toBe('ready');
     expect(mockFs.has(`${FOLDER}/${MODEL.path}`)).toBe(true);
   });
@@ -238,10 +280,7 @@ describe('importing model files from storage', () => {
     mockBadHash = MODEL.path;
     seedPicked({ uri: `content://picker/${MODEL.path}`, size: MODEL.bytes });
 
-    expect(await localModelStore.importFiles([modelFile()])).toEqual({
-      ok: false,
-      reason: 'checksum',
-    });
+    expect(await importAndSettle([modelFile()])).toEqual({ ok: true });
     expect(localModelStore.getSnapshot().state).toEqual({ kind: 'failed', reason: 'checksum' });
     expect(mockFs.has(IMPORT_DIR)).toBe(false);
     expect(await localModelStore.getInstalled()).toBeNull();
@@ -257,7 +296,7 @@ describe('importing model files from storage', () => {
 
     expect(await localModelStore.importFiles([modelFile(MODEL.path, MODEL.bytes + 1)])).toEqual({
       ok: false,
-      reason: 'checksum',
+      reason: 'wrongSize',
     });
     expect(copyAsync).not.toHaveBeenCalled();
     expect(localModelStore.getSnapshot().state).toEqual(before);
@@ -297,10 +336,7 @@ describe('importing model files from storage', () => {
     mockCopyFails = true;
     seedPicked({ uri: `content://picker/${MODEL.path}`, size: MODEL.bytes });
 
-    expect(await localModelStore.importFiles([modelFile()])).toEqual({
-      ok: false,
-      reason: 'storage',
-    });
+    expect(await importAndSettle([modelFile()])).toEqual({ ok: true });
     expect(localModelStore.getSnapshot().state).toEqual({ kind: 'failed', reason: 'storage' });
     expect(mockFs.has(IMPORT_DIR)).toBe(false);
     expect(handleError).toHaveBeenCalledTimes(1);
@@ -332,6 +368,47 @@ describe('importing model files from storage', () => {
 
     finish({ status: 500, uri: '' });
     await download;
+  });
+
+  it('runs outside the queue: refresh and a second import do not wait for the copy', async () => {
+    seedPicked({ uri: `content://picker/${MODEL.path}`, size: MODEL.bytes });
+    const fs = jest.requireMock('expo-file-system/legacy');
+    const copy = holdFirstCopy();
+
+    expect(await localModelStore.importFiles([modelFile()])).toEqual({ ok: true });
+    await copy.started;
+    await localModelStore.refresh();
+    expect(localModelStore.getSnapshot().state.kind).toBe('importing');
+    expect(await localModelStore.importFiles([modelFile()])).toEqual({
+      ok: false,
+      reason: 'busy',
+    });
+
+    copy.release();
+    await settled();
+    expect(localModelStore.getSnapshot().state.kind).toBe('ready');
+  });
+
+  it('cancel stops an import after the current file and removes the copies', async () => {
+    seedPicked(
+      { uri: `content://picker/${MODEL.path}`, size: MODEL.bytes },
+      { uri: `content://picker/${PROJECTOR.path}`, size: PROJECTOR.bytes }
+    );
+    const fs = jest.requireMock('expo-file-system/legacy');
+    const copy = holdFirstCopy();
+
+    expect(await localModelStore.importFiles([modelFile(), projectorFile()])).toEqual({ ok: true });
+    await copy.started;
+    const cancelled = localModelStore.cancel();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    copy.release();
+    await cancelled;
+
+    expect(fs.copyAsync).toHaveBeenCalledTimes(1);
+    expect(localModelStore.getSnapshot().state).toEqual({ kind: 'notInstalled' });
+    expect(mockFs.has(IMPORT_DIR)).toBe(false);
+    expect(await localModelStore.getInstalled()).toBeNull();
+    expect(handleError).not.toHaveBeenCalled();
   });
 
   it('refresh removes a leftover import folder', async () => {

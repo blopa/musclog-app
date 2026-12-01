@@ -50,22 +50,12 @@ export async function verifyAndInstall(options: {
   selection: LocalModelSelection;
   sourceDir: string;
   isCancelled: () => boolean;
-  discardSource: () => Promise<void>;
-  onInstalled: () => Promise<void>;
+  releaseSource: () => Promise<void>;
   unload: UnloadRuntime;
   onPhase: (phase: 'verifying' | 'installing') => void;
 }): Promise<void> {
-  const {
-    root,
-    manifest,
-    selection,
-    sourceDir: dir,
-    isCancelled,
-    discardSource,
-    onInstalled,
-    unload,
-    onPhase,
-  } = options;
+  const { root, manifest, selection, sourceDir, isCancelled, releaseSource, unload, onPhase } =
+    options;
   const checkCancelled = () => {
     if (isCancelled()) {
       throw new Error('Download stopped');
@@ -79,10 +69,10 @@ export async function verifyAndInstall(options: {
 
   onPhase('verifying');
   for (const file of filesFor(manifest, selection)) {
-    const digest = await native.sha256File(`${dir}/${file.path}`);
+    const digest = await native.sha256File(`${sourceDir}/${file.path}`);
     checkCancelled();
     if (digest.toLowerCase() !== file.sha256) {
-      await discardSource();
+      await releaseSource();
       throw new ChecksumError(file.path);
     }
   }
@@ -101,7 +91,10 @@ export async function verifyAndInstall(options: {
   try {
     checkCancelled();
     for (const file of filesFor(manifest, selection)) {
-      await FileSystem.moveAsync({ from: `${dir}/${file.path}`, to: `${staging}/${file.path}` });
+      await FileSystem.moveAsync({
+        from: `${sourceDir}/${file.path}`,
+        to: `${staging}/${file.path}`,
+      });
       checkCancelled();
     }
 
@@ -127,6 +120,6 @@ export async function verifyAndInstall(options: {
   }
 
   await excludeFromBackup(root);
-  await onInstalled();
+  await releaseSource();
   await pruneStaleInstalls(modelsDir, await listFolders(modelsDir), manifest, unload);
 }

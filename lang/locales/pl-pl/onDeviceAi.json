@@ -26,7 +26,7 @@
       "failure": {
         "noSpace": "W telefonie zabrakło miejsca. Zwolnij je i spróbuj ponownie.",
         "network": "Połączenie zostało przerwane. Spróbuj ponownie, gdy będziesz online.",
-        "checksum": "Pobrany plik nie przeszedł sprawdzenia i został usunięty. Spróbuj ponownie.",
+        "checksum": "Pliki modelu nie przeszły sprawdzenia i zostały usunięte. Spróbuj ponownie.",
         "interrupted": "Pobieranie zostało przerwane. Spróbuj ponownie.",
         "http": "Serwer pobierania nie odpowiedział tak, jak oczekiwano. Spróbuj ponownie później.",
         "storage": "Nie udało się zapisać modelu na tym telefonie."
@@ -59,9 +59,9 @@
           "noModelFile": "Brakuje głównego pliku modelu. Wybierz plik wymieniony powyżej.",
           "unknownFile": "Jeden z tych plików nie należy do tego modelu. Wybierz tylko pliki wymienione powyżej.",
           "duplicate": "Ten sam plik wybrano dwa razy. Wybierz każdy plik tylko raz.",
+          "wrongSize": "Jeden z tych plików ma inny rozmiar, niż oczekuje Musclog, więc nie jest właściwą wersją. Pobierz go ponownie ze strony powyżej.",
           "busy": "Trwa inne pobieranie lub import. Spróbuj, gdy się zakończy.",
           "noSpace": "Za mało wolnego miejsca, żeby zaimportować te pliki.",
-          "checksum": "Te pliki nie są dokładnie tą wersją, której potrzebuje Musclog, więc nie zostały zainstalowane. Pobierz je ponownie ze strony powyżej.",
           "storage": "Nie udało się skopiować plików. Sprawdź wolne miejsce i spróbuj ponownie.",
           "unsupported": "Importowanie nie jest dostępne na tym urządzeniu."
         }

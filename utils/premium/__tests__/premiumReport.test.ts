@@ -67,6 +67,17 @@ describe('a device that cannot buy', () => {
     expect(premiumFailureReport(stage, failure, { storeErrorCode: '3' })).toBeNull();
   });
 
+  it.each([
+    ['restore', 'restore_failed'],
+    ['purchase', 'purchase_failed'],
+    ['price', 'unknown'],
+  ] as const)(
+    "does not report a %s that RevenueCat's own backend failed (16)",
+    (stage, failure) => {
+      expect(premiumFailureReport(stage, failure, { storeErrorCode: '16' })).toBeNull();
+    }
+  );
+
   it('still reports the other store errors of a restore', () => {
     expect(
       premiumFailureReport('restore', 'restore_failed', { storeErrorCode: '2' })

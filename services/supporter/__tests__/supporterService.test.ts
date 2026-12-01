@@ -40,11 +40,9 @@ jest.mock('@/services/premium/revenueCat', () => ({
   restorePurchases: jest.fn(),
   revenueCatApiKey: jest.fn(),
   STORE_ALREADY_PURCHASED: '6',
-  STORE_BACKEND_ERROR: '16',
   STORE_CANCELLED: '1',
   STORE_NOT_ALLOWED: '3',
   STORE_PAYMENT_PENDING: '20',
-  STORE_PROBLEM_ERROR: '2',
   storeErrorCodeOf: jest.fn(),
 }));
 
@@ -291,14 +289,14 @@ describe('loadSupporterOffers', () => {
   });
 
   it.each(['2', '16'])(
-    'files store problem or backend error %s under network and does not report it',
+    'keeps store problem or backend error %s a plain failure, not offline, and does not report it',
     async (code) => {
       rc.getFreshCustomerInfo.mockResolvedValueOnce(emptyInfo as never);
       rc.getSupporterOffers.mockRejectedValueOnce(storeError(code));
 
       await expect(loadSupporterOffers({ selling: true })).resolves.toEqual({
         ok: false,
-        failure: 'network',
+        failure: 'failed',
       });
 
       expect(sentry).not.toHaveBeenCalled();

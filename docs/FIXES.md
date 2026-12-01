@@ -1986,8 +1986,9 @@ shows no price when the lookup returns null.
 
 ### Fix
 
-`getMonthlyPriceString` (`services/premium/revenueCat.ts`) files code 16 under `network`, which
-`premiumFailureReport` never sends. Other store codes in the price stage are still reported.
+`premiumFailureReport` (`utils/premium/premiumReport.ts`) does not send a report whose store code is 16, at any
+stage. The failure kind stays `unknown`; only the report decision reads the code. Other store codes in the price
+stage are still reported.
 
 ## Supporter offer lookup reported Google Play's own problems (2026-12-01)
 
@@ -1999,9 +2000,10 @@ signed out is not something Musclog can fix, and the sheet already says it could
 
 ### Fix
 
-`failureOf` (`services/supporter/supporterService.ts`) files store codes 2 and 16 (RevenueCat's own backend)
-under `network`, which `supporterFailureReport` never sends, at every supporter stage. Other store codes are
-still reported. The Premium price lookup still reports code 2 (`premiumFailureReport` has no rule for it).
+`supporterFailureReport` (`utils/supporter/supporterReport.ts`) does not send a report whose store code is 2 or
+16 (RevenueCat's own backend), at every supporter stage. The failure stays `failed`, so the screen says the prices
+did not load or the purchase did not go through, never that the person is offline. Other store codes are still
+reported. The Premium price lookup still reports code 2 (`premiumFailureReport` has no rule for it).
 
 ## Premium purchase and restore reported RevenueCat's own outage (2026-12-01)
 
@@ -2013,5 +2015,6 @@ treated that code as the store being unreachable; the purchase and restore steps
 
 ### Fix
 
-`purchaseStep` and `restoreStep` (`services/premium/premiumService.ts`) file code 16 under `network`, like codes 10
-and 35, so the screen says the connection failed and nothing reaches Sentry. Other store codes are still reported.
+`premiumFailureReport` leaves out code 16 at every stage. The first fix filed code 16 under `network`, like codes
+10 and 35, which also made the paywall say "You're offline" during a RevenueCat outage; the failure now stays
+`purchase_failed` or `restore_failed` and only the report reads the code. Other store codes are still reported.

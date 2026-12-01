@@ -27,6 +27,14 @@ const NOT_REPORTED: ReadonlySet<PremiumActionFailure> = new Set([
  */
 const STORE_PURCHASE_NOT_ALLOWED = '3';
 
+/** RevenueCat's UNKNOWN_BACKEND_ERROR: RevenueCat's own servers failed, not Musclog. */
+const STORE_BACKEND_ERROR = '16';
+
+const STORE_CODES_NOT_REPORTED: ReadonlySet<string> = new Set([
+  STORE_PURCHASE_NOT_ALLOWED,
+  STORE_BACKEND_ERROR,
+]);
+
 const WARNING_FAILURES: ReadonlySet<PremiumActionFailure> = new Set([
   'stale_nonce',
   'unknown_device',
@@ -39,7 +47,10 @@ export function premiumFailureReport(
   failure: PremiumActionFailure,
   detail: PremiumReportDetail = {}
 ): PremiumFailureReport | null {
-  if (NOT_REPORTED.has(failure) || detail.storeErrorCode === STORE_PURCHASE_NOT_ALLOWED) {
+  if (
+    NOT_REPORTED.has(failure) ||
+    (detail.storeErrorCode !== undefined && STORE_CODES_NOT_REPORTED.has(detail.storeErrorCode))
+  ) {
     return null;
   }
 

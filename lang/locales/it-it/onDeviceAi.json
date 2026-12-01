@@ -26,7 +26,7 @@
       "failure": {
         "noSpace": "Il telefono ha esaurito lo spazio. Libera un po’ di spazio e riprova.",
         "network": "La connessione è caduta. Riprova quando sei online.",
-        "checksum": "Il file scaricato non ha superato la verifica ed è stato rimosso. Riprova.",
+        "checksum": "I file del modello non hanno superato la verifica e sono stati rimossi. Riprova.",
         "interrupted": "Il download è stato interrotto. Riprova.",
         "http": "Il server di download non ha risposto come previsto. Riprova più tardi.",
         "storage": "Il modello non è stato salvato su questo telefono."
@@ -59,9 +59,9 @@
           "noModelFile": "Manca il file principale del modello. Scegli il file indicato sopra.",
           "unknownFile": "Uno di questi file non fa parte di questo modello. Scegli solo i file indicati sopra.",
           "duplicate": "Lo stesso file è stato scelto due volte. Scegli ogni file una sola volta.",
+          "wrongSize": "Uno di questi file non ha la dimensione prevista da Musclog, quindi non è la versione giusta. Scaricalo di nuovo dalla pagina sopra.",
           "busy": "Un altro download o importazione è in corso. Riprova quando finisce.",
           "noSpace": "Spazio libero insufficiente per importare questi file.",
-          "checksum": "Questi file non sono la versione esatta che serve a Musclog, quindi non sono stati installati. Scaricali di nuovo dalla pagina sopra.",
           "storage": "I file non sono stati copiati. Controlla lo spazio libero e riprova.",
           "unsupported": "L’importazione non è disponibile su questo dispositivo."
         }

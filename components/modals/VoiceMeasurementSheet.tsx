@@ -4,8 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
-import { DatePickerInput } from '@/components/modals/DatePickerInput';
-import { DatePickerModal } from '@/components/modals/DatePickerModal';
+import { VoiceDayField } from '@/components/modals/VoiceDayField';
 import { Button } from '@/components/theme/Button';
 import { Chip } from '@/components/theme/Chip';
 import { IconButton } from '@/components/theme/IconButton';
@@ -66,7 +65,6 @@ export function VoiceMeasurementSheet({ measurement, onClose }: VoiceMeasurement
     })
   );
   const [day, setDay] = useState(measurement.day);
-  const [isPickingDay, setIsPickingDay] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
   const parsed = rows.map((row) => parseStrictLocalizedNumber(row.draft, separator));
@@ -187,22 +185,8 @@ export function VoiceMeasurementSheet({ measurement, onClose }: VoiceMeasurement
             </View>
           </View>
         ) : null}
-        <DatePickerInput
-          selectedDate={day}
-          onPress={() => setIsPickingDay(true)}
-          variant="default"
-        />
+        <VoiceDayField day={day} onChange={setDay} />
       </View>
-      <DatePickerModal
-        visible={isPickingDay}
-        onClose={() => setIsPickingDay(false)}
-        selectedDate={day}
-        maxDate={new Date()}
-        onDateSelect={(date) => {
-          setDay(date);
-          setIsPickingDay(false);
-        }}
-      />
     </BottomPopUp>
   );
 }

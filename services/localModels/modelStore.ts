@@ -41,6 +41,7 @@ import { reportAiEvent } from '@/utils/aiTelemetry';
 import { createListeners } from '@/utils/createListeners';
 import {
   type ImportMatchFailure,
+  type MatchedModelFile,
   matchPickedFiles,
   type PickedModelFile,
 } from '@/utils/localModels/importMatch';
@@ -110,10 +111,11 @@ export type LocalModelStore = {
   importFiles(picked: readonly PickedModelFile[]): Promise<ImportResult>;
 };
 
-export type ImportFailure =
-  ImportMatchFailure | 'busy' | 'unsupported' | 'noSpace' | 'checksum' | 'storage';
+type JobRefusal = 'busy' | 'unsupported' | 'storage';
 
-export type ImportResult = { ok: true } | { ok: false; reason: ImportFailure };
+export type ImportRefusal = ImportMatchFailure | JobRefusal | 'noSpace';
+
+export type ImportResult = { ok: true } | { ok: false; reason: ImportRefusal };
 
 type LocalModelStoreInternals = LocalModelStore & {
   removeAfter(beforeFiles: () => Promise<void>): Promise<void>;
@@ -225,25 +227,44 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
     publish({ state: { kind: 'failed', reason } });
   }
 
-  async function admitDownload(selection: LocalModelSelection): Promise<DownloadTask | null> {
+  function failChecksum(error: ChecksumError) {
+    fail('checksum');
+    reportAiEvent('local-model-checksum-mismatch', {
+      model: manifest.id,
+      revision: manifest.revision,
+      file: error.path,
+    });
+  }
+
+  function admissionRoot(operation: string): { root: string } | { refused: JobRefusal } {
     if (running) {
-      return null;
+      return { refused: 'busy' };
     }
 
     let root: string | null;
     try {
       root = baseUri();
     } catch (error) {
-      fail('storage');
-      reportModelFailure(error, 'download');
+      reportModelFailure(error, operation);
+      return { refused: 'storage' };
+    }
+
+    return root && onDeviceAiModule && published ? { root } : { refused: 'unsupported' };
+  }
+
+  async function admitDownload(selection: LocalModelSelection): Promise<DownloadTask | null> {
+    const admission = admissionRoot('download');
+    if ('refused' in admission) {
+      if (admission.refused === 'storage') {
+        fail('storage');
+      } else if (admission.refused === 'unsupported') {
+        publish({ supported: false });
+      }
+
       return null;
     }
 
-    if (!root || !onDeviceAiModule || !published) {
-      publish({ supported: false });
-      return null;
-    }
-
+    const { root } = admission;
     const task = createDownloadTask();
     running = task;
     task.done = runLocalModelDownload(root, selection, task);
@@ -303,11 +324,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
           selection,
           sourceDir: partialUri(root, manifest),
           isCancelled: () => isCancelled(task),
-          discardSource: async () => {
-            await removeQuietly(`${root}/.partial`);
-            await saved.write(null);
-          },
-          onInstalled: async () => {
+          releaseSource: async () => {
             await removeQuietly(`${root}/.partial`);
             await saved.write(null);
           },
@@ -327,12 +344,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
     } catch (error) {
       if (stopOf(task) === null) {
         if (error instanceof ChecksumError) {
-          fail('checksum');
-          reportAiEvent('local-model-checksum-mismatch', {
-            model: manifest.id,
-            revision: manifest.revision,
-            file: error.path,
-          });
+          failChecksum(error);
         } else {
           const status = error instanceof DownloadHttpError ? error.status : null;
           const message = error instanceof Error ? error.message : String(error);
@@ -424,24 +436,13 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
   }
 
   function importFiles(picked: readonly PickedModelFile[]): Promise<ImportResult> {
-    return enqueue(() => runImport(picked));
+    return enqueue(() => admitImport(picked));
   }
 
-  async function runImport(picked: readonly PickedModelFile[]): Promise<ImportResult> {
-    if (running) {
-      return { ok: false, reason: 'busy' };
-    }
-
-    let root: string | null;
-    try {
-      root = baseUri();
-    } catch (error) {
-      reportModelFailure(error, 'import');
-      return { ok: false, reason: 'storage' };
-    }
-
-    if (!root || !onDeviceAiModule || !published) {
-      return { ok: false, reason: 'unsupported' };
+  async function admitImport(picked: readonly PickedModelFile[]): Promise<ImportResult> {
+    const admission = admissionRoot('import');
+    if ('refused' in admission) {
+      return { ok: false, reason: admission.refused };
     }
 
     const match = matchPickedFiles(manifest, picked);
@@ -449,65 +450,69 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
       return { ok: false, reason: match.reason };
     }
 
-    const { selection, matched } = match;
-    if (
-      matched.some(
-        ({ picked: file, file: expected }) => file.size > 0 && file.size !== expected.bytes
-      )
-    ) {
-      return { ok: false, reason: 'checksum' };
-    }
-
-    const space = await getSpaceCheck(selection);
+    const space = await getSpaceCheck(match.selection);
     if (!space.enough) {
       return { ok: false, reason: 'noSpace' };
     }
 
+    const task = createDownloadTask();
+    running = task;
+    task.done = runImport(admission.root, match.selection, match.matched, task);
+
+    return { ok: true };
+  }
+
+  async function runImport(
+    root: string,
+    selection: LocalModelSelection,
+    matched: readonly MatchedModelFile[],
+    task: DownloadTask
+  ): Promise<void> {
     const sourceDir = importUri(root, manifest);
+    const releaseSource = () => removeQuietly(`${root}/.import`);
     const totalBytes = matched.reduce((sum, { file }) => sum + file.bytes, 0);
-    publish({ selection, state: { kind: 'importing', copiedBytes: 0, totalBytes } });
+    publish({ selection, state: { kind: 'importing', receivedBytes: 0, totalBytes } });
     try {
-      await removeQuietly(`${root}/.import`);
+      await releaseSource();
       await ensureDirectory(sourceDir);
-      let copiedBytes = 0;
-      for (const { picked: source, file } of matched) {
-        await FileSystem.copyAsync({ from: source.uri, to: `${sourceDir}/${file.path}` });
-        copiedBytes += file.bytes;
-        publish({ state: { kind: 'importing', copiedBytes, totalBytes } });
+      let receivedBytes = 0;
+      for (const { picked, file } of matched) {
+        if (isCancelled(task)) {
+          return;
+        }
+
+        await FileSystem.copyAsync({ from: picked.uri, to: `${sourceDir}/${file.path}` });
+        receivedBytes += file.bytes;
+        publish({ state: { kind: 'importing', receivedBytes, totalBytes } });
       }
 
-      const discard = () => removeQuietly(`${root}/.import`);
       await verifyAndInstall({
         root,
         manifest,
         selection,
         sourceDir,
-        isCancelled: () => false,
-        discardSource: discard,
-        onInstalled: discard,
+        isCancelled: () => isCancelled(task),
+        releaseSource,
         unload: unloadRuntimeQuietly,
         onPhase: (kind) => publish({ state: { kind } }),
       });
       await scanDisk();
-
-      return { ok: true };
     } catch (error) {
-      await removeQuietly(`${root}/.import`);
-      if (error instanceof ChecksumError) {
-        fail('checksum');
-        reportAiEvent('local-model-checksum-mismatch', {
-          model: manifest.id,
-          revision: manifest.revision,
-          file: error.path,
-        });
-
-        return { ok: false, reason: 'checksum' };
+      await releaseSource();
+      if (isCancelled(task)) {
+        return;
       }
 
-      fail('storage');
-      reportModelFailure(error, 'import');
-
-      return { ok: false, reason: 'storage' };
+      if (error instanceof ChecksumError) {
+        failChecksum(error);
+      } else {
+        fail('storage');
+        reportModelFailure(error, 'import');
+      }
+    } finally {
+      if (running === task) {
+        running = null;
+      }
     }
   }
 

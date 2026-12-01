@@ -1,16 +1,23 @@
 import { LFM_12B, LFM_VL_450M, VOICE_ROUTER_MODEL } from '@/constants/localModels';
 import type { LocalModelManifest } from '@/constants/localModels';
-import { matchPickedFiles, type PickedModelFile } from '../importMatch';
+import { fileBasename, matchPickedFiles, type PickedModelFile } from '../importMatch';
 
 const modelFile = LFM_VL_450M.files[0];
 const projectorFile = LFM_VL_450M.files[1];
-const modelName = modelFile.path.split('/').pop() as string;
-const projectorName = projectorFile.path.split('/').pop() as string;
+const modelName = fileBasename(modelFile.path);
+const projectorName = fileBasename(projectorFile.path);
 
 const pick = (name: string, size: number, uri = `file:///downloads/${name}`): PickedModelFile => ({
   uri,
   name,
   size,
+});
+
+describe('fileBasename', () => {
+  it('keeps the part after the last slash', () => {
+    expect(fileBasename('a/b/model.gguf')).toBe('model.gguf');
+    expect(fileBasename('model.gguf')).toBe('model.gguf');
+  });
 });
 
 describe('matchPickedFiles', () => {
@@ -36,12 +43,16 @@ describe('matchPickedFiles', () => {
     expect(result.matched[0].file).toBe(modelFile);
   });
 
-  it('prefers a name match over a size match', () => {
-    const result = matchPickedFiles(LFM_VL_450M, [pick(modelName, projectorFile.bytes)]);
-    expect(result.ok).toBe(true);
-    if (!result.ok) return;
-    expect(result.matched[0].file).toBe(modelFile);
-    expect(result.selection.withProjector).toBe(false);
+  it('prefers a name match over a size match, then refuses the wrong size', () => {
+    expect(matchPickedFiles(LFM_VL_450M, [pick(modelName, projectorFile.bytes)])).toEqual({
+      ok: false,
+      reason: 'wrongSize',
+    });
+  });
+
+  it('accepts a file whose size the picker did not report', () => {
+    const result = matchPickedFiles(LFM_VL_450M, [pick(modelName, 0)]);
+    expect(result.ok && result.matched[0].file).toBe(modelFile);
   });
 
   it('rejects a file that matches nothing by name or size', () => {
@@ -92,7 +103,7 @@ describe('matchPickedFiles', () => {
 
   it('accepts a manifest with no projector and reports withProjector false', () => {
     const result = matchPickedFiles(LFM_12B, [
-      pick(LFM_12B.files[0].path.split('/').pop() as string, LFM_12B.files[0].bytes),
+      pick(fileBasename(LFM_12B.files[0].path), LFM_12B.files[0].bytes),
     ]);
     expect(result.ok && result.selection).toEqual({ withProjector: false });
   });

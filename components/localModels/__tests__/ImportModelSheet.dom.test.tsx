@@ -11,6 +11,7 @@ jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTh
 jest.mock('@/hooks/useStorageSizeFormatter', () => ({
   useStorageSizeFormatter: () => (bytes: number) => `${bytes}B`,
 }));
+jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/utils/pickModelFiles', () => ({ pickModelFiles: jest.fn() }));
 jest.mock('@/components/modals/CenteredModal', () => ({
   CenteredModal: ({
@@ -124,6 +125,62 @@ describe('ImportModelSheet', () => {
     fireEvent.click(screen.getByText('onDeviceAi.model.import.pick'));
     expect(await screen.findByText('onDeviceAi.model.import.errors.duplicate')).toBeTruthy();
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('names the wrong size', async () => {
+    mockPick.mockResolvedValue(picked);
+    const onImport = jest.fn().mockResolvedValue({ ok: false, reason: 'wrongSize' });
+    render(
+      <ImportModelSheet visible onClose={jest.fn()} manifest={manifest} onImport={onImport} />
+    );
+    fireEvent.click(screen.getByText('onDeviceAi.model.import.pick'));
+    expect(await screen.findByText('onDeviceAi.model.import.errors.wrongSize')).toBeTruthy();
+  });
+
+  it('resets and shows the storage message when the import rejects', async () => {
+    mockPick.mockResolvedValue(picked);
+    const onImport = jest.fn().mockRejectedValue(new Error('boom'));
+    render(
+      <ImportModelSheet visible onClose={jest.fn()} manifest={manifest} onImport={onImport} />
+    );
+    fireEvent.click(screen.getByText('onDeviceAi.model.import.pick'));
+    expect(await screen.findByText('onDeviceAi.model.import.errors.storage')).toBeTruthy();
+    expect((screen.getByText('onDeviceAi.model.import.pick') as HTMLButtonElement).disabled).toBe(
+      false
+    );
+  });
+
+  it('resets and shows the storage message when the picker throws', async () => {
+    mockPick.mockRejectedValue(new Error('picker'));
+    const onImport = jest.fn();
+    render(
+      <ImportModelSheet visible onClose={jest.fn()} manifest={manifest} onImport={onImport} />
+    );
+    fireEvent.click(screen.getByText('onDeviceAi.model.import.pick'));
+    expect(await screen.findByText('onDeviceAi.model.import.errors.storage')).toBeTruthy();
+    expect(onImport).not.toHaveBeenCalled();
+    expect((screen.getByText('onDeviceAi.model.import.pick') as HTMLButtonElement).disabled).toBe(
+      false
+    );
+  });
+
+  it('clears the error when the sheet closes', async () => {
+    mockPick.mockResolvedValue(picked);
+    const onImport = jest.fn().mockResolvedValue({ ok: false, reason: 'duplicate' });
+    const onClose = jest.fn();
+    const { rerender } = render(
+      <ImportModelSheet visible onClose={onClose} manifest={manifest} onImport={onImport} />
+    );
+    fireEvent.click(screen.getByText('onDeviceAi.model.import.pick'));
+    await screen.findByText('onDeviceAi.model.import.errors.duplicate');
+    mockPick.mockResolvedValue(picked);
+    onImport.mockResolvedValue({ ok: true });
+    fireEvent.click(screen.getByText('onDeviceAi.model.import.pick'));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    rerender(
+      <ImportModelSheet visible onClose={onClose} manifest={manifest} onImport={onImport} />
+    );
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('does nothing when the picker is cancelled', async () => {

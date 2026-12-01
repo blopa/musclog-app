@@ -4,17 +4,25 @@ import { LOCAL_MODEL_FREE_SPACE_MARGIN_BYTES } from '@/constants/localModels';
 export type LocalModelFailure =
   'noSpace' | 'network' | 'checksum' | 'interrupted' | 'http' | 'storage';
 
+export type LocalModelTransferState = {
+  kind: 'downloading' | 'paused' | 'importing';
+  receivedBytes: number;
+  totalBytes: number;
+};
+
 export type LocalModelInstallState =
   | { kind: 'notInstalled' }
-  | { kind: 'downloading'; receivedBytes: number; totalBytes: number }
-  | { kind: 'paused'; receivedBytes: number; totalBytes: number }
-  | { kind: 'importing'; copiedBytes: number; totalBytes: number }
+  | LocalModelTransferState
   | { kind: 'verifying' }
   | { kind: 'installing' }
   | { kind: 'ready'; revision: string; withProjector: boolean }
   | { kind: 'failed'; reason: LocalModelFailure };
 
 export const NOT_INSTALLED: LocalModelInstallState = { kind: 'notInstalled' };
+
+export function isTransferState(state: LocalModelInstallState): state is LocalModelTransferState {
+  return state.kind === 'downloading' || state.kind === 'paused' || state.kind === 'importing';
+}
 
 export type LocalModelSelection = { withProjector: boolean };
 
