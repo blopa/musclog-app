@@ -73,7 +73,7 @@ export function VoiceBodyFatSheet({ bodyFat, onClose }: VoiceBodyFatSheetProps) 
       footer={
         <Button
           label={t('common.save')}
-          variant="gradientCta"
+          variant="accent"
           size="md"
           width="full"
           disabled={!isValid || isSaving}

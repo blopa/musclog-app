@@ -10,7 +10,7 @@ import { compareVersions } from '@/utils/whatsNew/version';
 
 import { WHATS_NEW_RELEASE_FILES, whatsNewReleases } from '../whatsNew/releases';
 
-const ADDED_AFTER_2_18_15: readonly VoiceActionTool[] = ['log_measurement'];
+const ADDED_AFTER_2_18_15: readonly VoiceActionTool[] = ['log_measurement', 'log_body_fat'];
 
 const root = join(__dirname, '../..');
 test('registers every release file exactly once with valid content', () => {
