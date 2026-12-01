@@ -2002,3 +2002,16 @@ signed out is not something Musclog can fix, and the sheet already says it could
 `failureOf` (`services/supporter/supporterService.ts`) files store codes 2 and 16 (RevenueCat's own backend)
 under `network`, which `supporterFailureReport` never sends, at every supporter stage. Other store codes are
 still reported. The Premium price lookup still reports code 2 (`premiumFailureReport` has no rule for it).
+
+## Premium purchase and restore reported RevenueCat's own outage (2026-12-01)
+
+### Symptom
+
+Sentry `premium-purchase-purchase_failed` with `store_error_code` 16 (`UNKNOWN_BACKEND_ERROR`) on release
+2.19.2: RevenueCat's servers answered the purchase with an error. The price lookup and the supporter offer already
+treated that code as the store being unreachable; the purchase and restore steps still reported it.
+
+### Fix
+
+`purchaseStep` and `restoreStep` (`services/premium/premiumService.ts`) file code 16 under `network`, like codes 10
+and 35, so the screen says the connection failed and nothing reaches Sentry. Other store codes are still reported.

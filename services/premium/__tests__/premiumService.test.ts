@@ -65,6 +65,7 @@ jest.mock('@/services/premium/revenueCat', () => ({
   getConfiguredAppUserId: jest.fn(),
   STORE_ALREADY_PURCHASED: '6',
   STORE_CANCELLED: '1',
+  STORE_BACKEND_ERROR: '16',
   isStoreNetworkError: (code: string | undefined) => code === '10' || code === '35',
   storeErrorCodeOf: (e: { code?: unknown } | null) =>
     e?.code === undefined || e?.code === null ? undefined : String(e.code),
@@ -371,6 +372,19 @@ describe('purchaseAndEnroll', () => {
       expect(fetchMock).not.toHaveBeenCalled();
     }
   );
+
+  it("reads RevenueCat's own backend failing (code 16) as network and does not report it", async () => {
+    rc.buyMonthly.mockRejectedValueOnce(Object.assign(new Error('backend'), { code: 16 }));
+
+    expect(await purchaseAndEnroll()).toEqual({ ok: false, failure: 'network' });
+    expect(report).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    rc.restorePurchases.mockRejectedValueOnce(Object.assign(new Error('backend'), { code: 16 }));
+
+    expect(await restoreAndEnroll()).toEqual({ ok: false, failure: 'network' });
+    expect(report).not.toHaveBeenCalled();
+  });
 
   it('reads a dropped connection during the already-owned restore as network', async () => {
     rc.buyMonthly.mockRejectedValueOnce(Object.assign(new Error('owned'), { code: 6 }));

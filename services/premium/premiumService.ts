@@ -18,6 +18,7 @@ import {
   logInTo,
   restorePurchases,
   STORE_ALREADY_PURCHASED,
+  STORE_BACKEND_ERROR,
   STORE_CANCELLED,
   storeErrorCodeOf,
 } from '@/services/premium/revenueCat';
@@ -241,6 +242,10 @@ export function enrollThisDevice(): Promise<PremiumResult<SessionGrant>> {
   });
 }
 
+function storeUnreachable(code: string | undefined): boolean {
+  return isStoreNetworkError(code) || code === STORE_BACKEND_ERROR;
+}
+
 type PurchaseStepResult =
   | { rcId: string }
   | { failure: 'network' | 'purchase_cancelled' | 'purchase_failed' | 'restore_failed' };
@@ -254,7 +259,7 @@ async function restoreStep(rcId: string): Promise<PurchaseStepResult> {
   } catch (e) {
     const code = storeErrorCodeOf(e);
 
-    if (isStoreNetworkError(code)) {
+    if (storeUnreachable(code)) {
       return { failure: 'network' };
     }
 
@@ -284,7 +289,7 @@ async function purchaseStep(rcId: string): Promise<PurchaseStepResult> {
       return { failure: 'purchase_cancelled' };
     }
 
-    if (isStoreNetworkError(code)) {
+    if (storeUnreachable(code)) {
       return { failure: 'network' };
     }
 
