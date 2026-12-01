@@ -5,6 +5,7 @@ import type { MealEstimateReview } from '@/components/camera/mealEstimateReview'
 import { CenteredModal } from '@/components/modals/CenteredModal';
 import { type LogCardioInitial, LogCardioModal } from '@/components/modals/LogCardioModal';
 import { type LogMealData, LogMealModal } from '@/components/modals/LogMealModal';
+import { type VoiceBodyFat, VoiceBodyFatSheet } from '@/components/modals/VoiceBodyFatSheet';
 import {
   type VoiceMeasurement,
   VoiceMeasurementSheet,
@@ -22,6 +23,7 @@ import type { WorkoutChoice } from '@/utils/voiceCommand/workoutMatch';
 export type VoiceCommandModalState =
   | { kind: 'working'; transcript: string }
   | { kind: 'pick'; transcript: string; offered: VoiceActionTool[] }
+  | { kind: 'bodyFat'; transcript: string; bodyFat: VoiceBodyFat }
   | { kind: 'weight'; transcript: string; weighIn: VoiceWeighIn }
   | { kind: 'measurement'; transcript: string; measurement: VoiceMeasurement }
   | { kind: 'estimating'; transcript: string }
@@ -38,6 +40,7 @@ export type VoiceCommandModalState =
 const TITLE_KEYS: Record<VoiceCommandModalState['kind'], string> = {
   working: 'voiceInput.command.workingTitle',
   pick: 'voiceInput.command.pickTitle',
+  bodyFat: 'voiceInput.command.bodyFat.title',
   weight: 'voiceInput.command.weight.title',
   measurement: 'voiceInput.command.measurement.title',
   estimating: 'voiceInput.command.mealTitle',
@@ -53,6 +56,7 @@ type VoiceCommandModalProps = {
   onAskCoach: (transcript: string) => void;
   onPickTool: (transcript: string, tool: VoiceActionTool) => void;
   onWeighInClose: (saved: boolean) => void;
+  onBodyFatClose: (saved: boolean) => void;
   onMeasurementClose: (saved: boolean) => void;
   onLogMeal: (data: LogMealData) => Promise<void>;
   onMealReviewClose: () => void;
@@ -75,6 +79,7 @@ export function VoiceCommandModal({
   onAskCoach,
   onPickTool,
   onWeighInClose,
+  onBodyFatClose,
   onMeasurementClose,
   onLogMeal,
   onMealReviewClose,
@@ -166,6 +171,9 @@ export function VoiceCommandModal({
           </View>
         ) : null}
       </View>
+      {state?.kind === 'bodyFat' ? (
+        <VoiceBodyFatSheet bodyFat={state.bodyFat} onClose={onBodyFatClose} />
+      ) : null}
       {state?.kind === 'weight' ? (
         <VoiceWeightSheet weighIn={state.weighIn} onClose={onWeighInClose} />
       ) : null}

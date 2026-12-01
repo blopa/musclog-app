@@ -679,3 +679,33 @@ describe('resolveLogMeasurement', () => {
     ).toBeCloseTo(81.28, 2);
   });
 });
+
+describe('body fat voice routing', () => {
+  const bodyFat = (transcript: string, day: VoiceCommand['day'] = null, chosen = false) =>
+    resolveVoiceCommand(command({ tool: 'log_body_fat', day }), {
+      ...ctx(NOW, transcript),
+      chosen,
+    });
+
+  it('uses the transcript value and the requested past day', () => {
+    expect(bodyFat('my body fat was 18.5 percent yesterday', 'yesterday')).toEqual({
+      ok: true,
+      action: { kind: 'logBodyFat', day: localMidnight(2026, 10, 25), percentage: 18.5 },
+    });
+  });
+
+  it('rejects unreadable values and future entries when automatically routed', () => {
+    expect(bodyFat('my body fat is 18 kg')).toEqual({ ok: false, reason: 'cantDetermine' });
+    expect(bodyFat('my body fat is 18 percent tomorrow', 'tomorrow')).toEqual({
+      ok: false,
+      reason: 'cantDetermine',
+    });
+  });
+
+  it('opens an empty entry for a chosen tool and defaults tomorrow to today', () => {
+    expect(bodyFat('hello', 'tomorrow', true)).toEqual({
+      ok: true,
+      action: { kind: 'logBodyFat', day: localMidnight(2026, 10, 26), percentage: null },
+    });
+  });
+});

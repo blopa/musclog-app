@@ -3,6 +3,7 @@ import { localCalendarDayDate, localCalendarDayPlusDays } from '@/utils/calendar
 import { mealTypeForHour } from '@/utils/mealTypeForHour';
 import { isFoodSaid, isMostlySaid } from '@/utils/voiceCommand/grounding';
 import { mealOfWord } from '@/utils/voiceCommand/mealWords';
+import { readSpokenBodyFat } from '@/utils/voiceCommand/spokenBodyFat';
 import { readSpokenActivity, readSpokenCardio } from '@/utils/voiceCommand/spokenCardio';
 import { readSpokenMeasurementEntries } from '@/utils/voiceCommand/spokenMeasurement';
 import { mentionsBodyWeight, readSpokenWeight } from '@/utils/voiceCommand/spokenWeight';
@@ -157,6 +158,23 @@ export function resolveLogWeight(
   return {
     ok: true,
     action: { kind: 'logWeight', day: relativeDay(day, now), weightKg },
+  };
+}
+
+export function resolveLogBodyFat(
+  command: VoiceCommand,
+  { now, transcript, chosen }: VoiceResolveContext
+): VoiceResolution {
+  const percentage = readSpokenBodyFat(transcript);
+  if (!chosen && (percentage === null || command.day === 'tomorrow')) {
+    return { ok: false, reason: 'cantDetermine' };
+  }
+
+  const day = command.day === 'tomorrow' ? null : command.day;
+
+  return {
+    ok: true,
+    action: { kind: 'logBodyFat', day: relativeDay(day, now), percentage },
   };
 }
 

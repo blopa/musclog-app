@@ -236,6 +236,10 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
           showWrongTaskNotice();
 
           return;
+        case 'logBodyFat':
+          setState({ kind: 'bodyFat', transcript, bodyFat: action });
+
+          return;
         case 'logWeight':
           setState({ kind: 'weight', transcript, weighIn: action });
 
@@ -436,6 +440,7 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
         onAskCoach={askCoach}
         onPickTool={submit}
         onWeighInClose={closeSavedSheet}
+        onBodyFatClose={closeSavedSheet}
         onMeasurementClose={closeSavedSheet}
         onLogMeal={logMeal}
         onMealReviewClose={closeMealReview}

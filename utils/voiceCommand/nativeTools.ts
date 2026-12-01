@@ -39,6 +39,7 @@ const TOOL_ORDER: readonly VoiceActionTool[] = [
   'log_cardio',
   'open_camera',
   'log_measurement',
+  'log_body_fat',
 ];
 const EXAMPLE_ORDER: readonly VoiceActionTool[] = [
   'log_weight',
@@ -52,6 +53,7 @@ const EXAMPLE_ORDER: readonly VoiceActionTool[] = [
   'log_cardio',
   'open_camera',
   'log_measurement',
+  'log_body_fat',
 ];
 
 export const NATIVE_VOICE_PROFILES: Record<NativeVoiceModel, NativeVoiceProfile> = {
@@ -78,6 +80,7 @@ export const NATIVE_VOICE_PROFILES: Record<NativeVoiceModel, NativeVoiceProfile>
       log_cardio: 'log',
       open_camera: 'open',
       log_measurement: 'log',
+      log_body_fat: 'log',
     },
     legacyTools: [
       'copy_meal',
