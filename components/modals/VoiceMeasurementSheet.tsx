@@ -121,7 +121,7 @@ export function VoiceMeasurementSheet({ measurement, onClose }: VoiceMeasurement
       footer={
         <Button
           label={t('common.save')}
-          variant="gradientCta"
+          variant="accent"
           size="md"
           width="full"
           disabled={!isValid || isSaving}
