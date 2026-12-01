@@ -1975,3 +1975,16 @@ Once the work is done, remove the name there and its row here
 | `pdfkit`                     | `^0.20.2` | 0.21 depends on the ES-module-only `fontkit` 3, which Jest cannot load (on Node 26 either). The generators report this as "pdfkit is not installed".                                                                                                                                                                                                                         |
 | `jest-environment-jsdom`     | `^29.7.0` | 30 makes `window` non-configurable and `@react-native/jest-preset` redefines it: `Cannot redefine property: window` in every `@jest-environment jsdom` suite of the `node` project.                                                                                                                                                                                          |
 | `react-native-purchases`     | `~11.1.0` | 12 installs on iOS through Swift Package Manager only. Its pod asks for `PurchasesHybridCommon` 21.0.0, which is not on the CocoaPods CDN, so EAS fails in `pod install` ("required a higher minimum deployment target", a misleading message). Moving needs SPM support in every native dependency. `utils/__tests__/iosPurchasesPod.test.ts` keeps `Podfile.lock` in step. |
+
+## Premium price lookup reported RevenueCat's own outage (2026-12-01)
+
+### Symptom
+
+Sentry `premium-price-unknown` with `store_error_code` 16 (`UNKNOWN_BACKEND_ERROR`): `getOfferings` failed
+because RevenueCat's servers answered with an error. Nothing in Musclog caused it and the paywall already
+shows no price when the lookup returns null.
+
+### Fix
+
+`getMonthlyPriceString` (`services/premium/revenueCat.ts`) files code 16 under `network`, which
+`premiumFailureReport` never sends. Other store codes in the price stage are still reported.
