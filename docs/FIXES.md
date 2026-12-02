@@ -1462,15 +1462,22 @@ controller hierarchy. `modules/modal-orphan` (iOS only, Swift, does nothing unti
 - The safety rests on one invariant: a React Native modal presented while JS counts none is an
   orphan, because the app presents them only through `Modal.ios.tsx` and `ZoomableImageModal`
   (`utils/__tests__/modalOrphan.test.ts` fails when any other file imports `Modal` from
-  `react-native`, and when an upgrade renames the controller class). System sheets, the image picker,
+  `react-native`, and when an upgrade renames the controller class; `utils/__tests__/modalOrphanDependencies.test.ts`
+  fails when a production dependency other than the two known unused ones, `react-native-gifted-chat`'s
+  reaction picker and `@sentry/react-native`'s feedback form, presents its own React Native `Modal`,
+  or when the app switches either on). System sheets, the image picker,
   the cropper and alerts are other classes and are never touched.
 - A build made before the module existed (an OTA update on an older binary), Android and web read the
   module as `null` and skip all of it.
 
-NOT VERIFIED ON A DEVICE. Written on Linux; the Swift has never been compiled, and the iOS project
-needs `npm run prebuild:ios` (or `pod install`) on a Mac to link the new pod and update
-`ios/Podfile.lock`. Whether the stuck controller keeps its recycled content views (`contentViews` in
-the event) is unknown; the check does not depend on it.
+NOT VERIFIED ON A DEVICE. The Swift compiles (2026-12-02: `xcodebuild -workspace ios/MusclogLiftLogRepeat.xcworkspace -scheme ModalOrphan -sdk iphonesimulator`
+against the real ExpoModulesCore after `pod install`, which also put `ModalOrphan` into
+`ios/Podfile.lock`), but `findOrphan` and `dismissOrphan` have never run. After a `pod install` on a
+Mac, check `ios/Podfile.lock`: the `onnxruntime-c` checksum must stay the SHA-1 of
+`podspecs/onnxruntime-c.podspec.json` (`utils/__tests__/iosOnnxRuntimePod.test.ts` fails when it does
+not), and Xcode's own signing settings (`DevelopmentTeam`, `CODE_SIGN_IDENTITY`) must not be committed
+in `project.pbxproj`. Whether the stuck controller keeps its recycled content views (`contentViews`
+in the event) is unknown; the check does not depend on it.
 
 ## iOS header and tap-target consistency
 
