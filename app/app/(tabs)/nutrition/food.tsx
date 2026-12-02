@@ -13,7 +13,7 @@ import {
   Ungroup,
   UtensilsCrossed,
 } from 'lucide-react-native';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 
@@ -227,7 +227,24 @@ export default function FoodScreen() {
     'food',
     screenModals.externalFoodLog.open
   );
-  const { date: dateParam } = useLocalSearchParams<{ date?: string }>();
+  const {
+    date: dateParam,
+    open: openParam,
+    openKey,
+  } = useLocalSearchParams<{ date?: string; open?: string; openKey?: string }>();
+  const handledOpenKeyRef = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!openParam || handledOpenKeyRef.current === openKey) {
+      return;
+    }
+
+    handledOpenKeyRef.current = openKey;
+    if (openParam === 'myMeals') {
+      screenModals.myMeals.open();
+    } else if (openParam === 'copyDay') {
+      screenModals.copyDay.open();
+    }
+  }, [openParam, openKey, screenModals.myMeals.open, screenModals.copyDay.open]);
   const [selectedDate, setSelectedDate] = useState(() => localCalendarDayFromParam(dateParam));
   useOnChange(dateParam, (_previous, next) => {
     if (next) {

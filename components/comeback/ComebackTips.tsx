@@ -1,3 +1,4 @@
+import { randomUUID } from 'expo-crypto';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -44,7 +45,10 @@ export function ComebackTips({ answers }: { answers: ComebackAnswers }) {
         break;
       case 'myMeals':
       case 'copyDay':
-        router.push(FOOD_ROUTE);
+        router.navigate({
+          pathname: FOOD_ROUTE,
+          params: { open: action, openKey: randomUUID() },
+        });
         break;
       case 'aiSettings':
         router.navigate('/app/settings');
