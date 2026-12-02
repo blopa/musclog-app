@@ -3,7 +3,7 @@ import { AppState, Platform } from 'react-native';
 import { loadSpeechModule } from '@/services/speech/speechModule';
 import { createListeners } from '@/utils/createListeners';
 import { handleError } from '@/utils/handleError';
-import { systemLocaleInstalled,type SystemSpeechProbe } from '@/utils/speechAvailability';
+import { systemLocaleInstalled, type SystemSpeechProbe } from '@/utils/speechAvailability';
 
 const REFRESH_MIN_INTERVAL_MS = 2000;
 
@@ -12,6 +12,7 @@ let hasRead = false;
 let lastRefreshAt = 0;
 let inFlight: Promise<void> | null = null;
 let appStateSubscription: { remove: () => void } | null = null;
+let currentLocale: () => string = () => '';
 
 const { subscribe: subscribeListeners, notify } = createListeners();
 
@@ -49,10 +50,12 @@ function publish(next: SystemSpeechProbe | null): void {
     snapshot?.onDevice === next?.onDevice &&
     snapshot?.languageInstalled === next?.languageInstalled &&
     (snapshot === null) === (next === null);
-  snapshot = next;
-  if (!unchanged) {
-    notify();
+  if (unchanged) {
+    return;
   }
+
+  snapshot = next;
+  notify();
 }
 
 export function getSystemSpeechProbe(): SystemSpeechProbe | null {
@@ -78,9 +81,10 @@ export function refreshSystemSpeechProbe(locale: string, force = false): Promise
     try {
       hasRead = true;
       const base = readSynchronously();
-      publish(base);
-      if (base && base.serviceAvailable && base.onDevice) {
+      if (base?.serviceAvailable && base.onDevice) {
         publish({ ...base, languageInstalled: await readLanguage(locale) });
+      } else {
+        publish(base);
       }
     } catch (error) {
       void handleError(error, 'speech.systemProbe', { showSnackbar: false });
@@ -94,10 +98,11 @@ export function refreshSystemSpeechProbe(locale: string, force = false): Promise
 
 export function subscribeSystemSpeechProbe(listener: () => void, locale: () => string): () => void {
   const unsubscribe = subscribeListeners(listener);
+  currentLocale = locale;
   if (!appStateSubscription) {
     appStateSubscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
-        void refreshSystemSpeechProbe(locale(), true);
+        void refreshSystemSpeechProbe(currentLocale(), true);
       }
     });
   }
@@ -114,4 +119,5 @@ export function resetSystemSpeechProbeForTests(): void {
   inFlight = null;
   appStateSubscription?.remove();
   appStateSubscription = null;
+  currentLocale = () => '';
 }

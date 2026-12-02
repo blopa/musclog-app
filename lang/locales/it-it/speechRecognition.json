@@ -1,0 +1,85 @@
+{
+  "speechRecognition": {
+    "mic": {
+      "label": "Il riconoscimento vocale non è configurato",
+      "hint": "Tocca due volte per configurare l’input vocale"
+    },
+    "row": {
+      "setupTitle": "Configura il riconoscimento vocale",
+      "setupDescription": "Scarica un modello offline o scegli come Musclog trasforma il parlato in testo."
+    },
+    "settings": {
+      "title": "Riconoscimento vocale",
+      "subtitle": "Input vocale e modelli offline"
+    },
+    "setup": {
+      "title": "Configura il riconoscimento vocale",
+      "downloadMessage": "L’input vocale richiede un riconoscitore vocale, e questo telefono non ne ha uno utilizzabile da Musclog. Puoi scaricare un piccolo modello offline ({{name}}, {{size}}). È facoltativo, funziona senza internet e il tuo audio non lascia mai il telefono.",
+      "languageMessage": "La lingua impostata in Musclog non è ancora nel riconoscitore vocale di questo telefono. Scaricala una volta: da allora funzionerà offline.",
+      "notNow": "Non ora",
+      "settings": "Impostazioni vocali",
+      "ready": "Il riconoscimento vocale è pronto. Tieni premuto il pulsante del microfono per parlare."
+    },
+    "unavailable": {
+      "platform": "L’input vocale non è disponibile qui.",
+      "systemNoService": "Questo telefono non ha un servizio di riconoscimento vocale utilizzabile da Musclog.",
+      "systemNotOnDevice": "Il riconoscimento vocale di questo telefono richiede internet, mentre Musclog usa solo il riconoscimento che funziona sul telefono.",
+      "localUnsupported": "Questo telefono non ha abbastanza memoria per eseguire un modello vocale offline.",
+      "localNotInstalled": "Non è ancora installato nessun modello vocale offline."
+    },
+    "status": {
+      "heading": "Stato",
+      "ready": {
+        "system": "Usa il riconoscimento vocale del tuo telefono. Funziona sul telefono.",
+        "browser": "Usa il riconoscimento vocale del tuo browser.",
+        "local": "Usa il modello {{name}} su questo telefono. Funziona offline."
+      },
+      "needsDownload": "Su questo telefono non c’è un riconoscitore vocale pronto. Scarica un modello offline per usare l’input vocale.",
+      "needsSystemLanguage": "Il riconoscitore vocale del tuo telefono non ha ancora la lingua impostata in Musclog.",
+      "unavailable": "L’input vocale non è disponibile su questo telefono."
+    },
+    "engine": {
+      "heading": "Riconoscitore",
+      "auto": "Automatico",
+      "system": "Telefono",
+      "local": "Offline",
+      "autoHint": "Usa il riconoscitore del telefono quando funziona e un modello offline quando non funziona.",
+      "systemHint": "Usa solo il riconoscitore del telefono. Smette di funzionare se il telefono non ne ha uno.",
+      "localHint": "Usa sempre un modello offline scaricato, anche se il telefono ha un proprio riconoscitore."
+    },
+    "systemLanguage": {
+      "heading": "Lingua del telefono",
+      "description": "Installa nel riconoscitore vocale del telefono la lingua impostata in Musclog."
+    },
+    "models": {
+      "heading": "Modelli offline",
+      "description": "Un solo download e l’input vocale funziona senza internet e senza servizi Google. Il tuo audio non lascia mai il telefono e il modello arriva da Hugging Face.",
+      "noneFit": "Questo telefono non ha abbastanza memoria per un modello vocale offline.",
+      "preferred": "Modello preferito",
+      "option": {
+        "auto": "Automatico",
+        "tiny": "Tiny",
+        "base": "Base",
+        "small": "Small"
+      },
+      "note": {
+        "tiny": "Il più veloce e leggero, ma il meno preciso.",
+        "base": "Consigliato. Un buon equilibrio tra velocità e precisione.",
+        "small": "Il più preciso, ma più lento, e richiede un telefono con molta memoria."
+      }
+    },
+    "model": {
+      "description": "Trasforma in testo quello che dici su questo telefono, in tutte le lingue di Musclog.",
+      "actions": {
+        "delete": "Elimina il modello"
+      },
+      "delete": {
+        "title": "Eliminare questo modello vocale?",
+        "message": "L’input vocale smette di funzionare senza internet finché non scarichi di nuovo un modello vocale."
+      },
+      "state": {
+        "ready": "Pronto. Funziona offline."
+      }
+    }
+  }
+}

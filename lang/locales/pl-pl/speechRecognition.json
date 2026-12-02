@@ -1,0 +1,85 @@
+{
+  "speechRecognition": {
+    "mic": {
+      "label": "Rozpoznawanie mowy nie jest skonfigurowane",
+      "hint": "Dwukrotnie stuknij, aby skonfigurować wprowadzanie głosowe"
+    },
+    "row": {
+      "setupTitle": "Skonfiguruj rozpoznawanie mowy",
+      "setupDescription": "Pobierz model offline albo wybierz, jak Musclog zamienia mowę na tekst."
+    },
+    "settings": {
+      "title": "Rozpoznawanie mowy",
+      "subtitle": "Wprowadzanie głosowe i modele offline"
+    },
+    "setup": {
+      "title": "Skonfiguruj rozpoznawanie mowy",
+      "downloadMessage": "Wprowadzanie głosowe potrzebuje rozpoznawania mowy, a ten telefon nie ma takiego, z którego Musclog może korzystać. Możesz pobrać mały model offline ({{name}}, {{size}}). To opcja, działa bez internetu, a Twoje nagrania nigdy nie opuszczają telefonu.",
+      "languageMessage": "Język ustawiony w Musclog nie jest jeszcze w rozpoznawaniu mowy tego telefonu. Pobierz go raz, a potem będzie działać bez internetu.",
+      "notNow": "Nie teraz",
+      "settings": "Ustawienia mowy",
+      "ready": "Rozpoznawanie mowy jest gotowe. Przytrzymaj przycisk mikrofonu, aby mówić."
+    },
+    "unavailable": {
+      "platform": "Wprowadzanie głosowe nie jest tutaj dostępne.",
+      "systemNoService": "Ten telefon nie ma usługi rozpoznawania mowy, z której Musclog może korzystać.",
+      "systemNotOnDevice": "Rozpoznawanie mowy w tym telefonie wymaga internetu, a Musclog używa tylko rozpoznawania działającego na telefonie.",
+      "localUnsupported": "Ten telefon nie ma wystarczająco dużo pamięci, aby uruchomić model mowy offline.",
+      "localNotInstalled": "Model mowy offline nie jest jeszcze zainstalowany."
+    },
+    "status": {
+      "heading": "Stan",
+      "ready": {
+        "system": "Korzysta z rozpoznawania mowy Twojego telefonu. Działa na telefonie.",
+        "browser": "Korzysta z rozpoznawania mowy Twojej przeglądarki.",
+        "local": "Korzysta z modelu {{name}} na tym telefonie. Działa offline."
+      },
+      "needsDownload": "Na tym telefonie nie ma gotowego rozpoznawania mowy. Pobierz model offline, aby korzystać z wprowadzania głosowego.",
+      "needsSystemLanguage": "Rozpoznawanie mowy w Twoim telefonie nie ma jeszcze języka ustawionego w Musclog.",
+      "unavailable": "Wprowadzanie głosowe nie jest dostępne na tym telefonie."
+    },
+    "engine": {
+      "heading": "Silnik",
+      "auto": "Automatycznie",
+      "system": "Telefon",
+      "local": "Offline",
+      "autoHint": "Używa rozpoznawania telefonu, gdy działa, a modelu offline, gdy nie działa.",
+      "systemHint": "Używa tylko rozpoznawania własnego telefonu. Przestaje działać, gdy telefon go nie ma.",
+      "localHint": "Zawsze używa pobranego modelu offline, nawet jeśli telefon ma własne rozpoznawanie."
+    },
+    "systemLanguage": {
+      "heading": "Język telefonu",
+      "description": "Zainstaluj język ustawiony w Musclog w rozpoznawaniu mowy swojego telefonu."
+    },
+    "models": {
+      "heading": "Modele offline",
+      "description": "Jedno pobranie i wprowadzanie głosowe działa bez internetu i bez usług Google. Twoje nagrania nigdy nie opuszczają telefonu, a model pochodzi z Hugging Face.",
+      "noneFit": "Ten telefon nie ma wystarczająco dużo pamięci na model mowy offline.",
+      "preferred": "Preferowany model",
+      "option": {
+        "auto": "Automatycznie",
+        "tiny": "Tiny",
+        "base": "Base",
+        "small": "Small"
+      },
+      "note": {
+        "tiny": "Najszybszy i najmniejszy, ale najmniej dokładny.",
+        "base": "Zalecany. Dobry balans szybkości i dokładności.",
+        "small": "Najdokładniejszy, ale wolniejszy i wymaga telefonu z dużą ilością pamięci."
+      }
+    },
+    "model": {
+      "description": "Zamienia to, co mówisz, na tekst na tym telefonie, we wszystkich językach Musclog.",
+      "actions": {
+        "delete": "Usuń model"
+      },
+      "delete": {
+        "title": "Usunąć ten model mowy?",
+        "message": "Wprowadzanie głosowe przestanie działać bez internetu, dopóki ponownie nie pobierzesz modelu mowy."
+      },
+      "state": {
+        "ready": "Gotowe. Działa offline."
+      }
+    }
+  }
+}

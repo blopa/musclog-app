@@ -1,0 +1,85 @@
+{
+  "speechRecognition": {
+    "mic": {
+      "label": "Spracherkennung ist nicht eingerichtet",
+      "hint": "Doppeltippen, um die Spracheingabe einzurichten"
+    },
+    "row": {
+      "setupTitle": "Spracherkennung einrichten",
+      "setupDescription": "Lade ein Offline-Modell herunter oder wähle, wie Musclog Sprache in Text umwandelt."
+    },
+    "settings": {
+      "title": "Spracherkennung",
+      "subtitle": "Spracheingabe und Offline-Modelle"
+    },
+    "setup": {
+      "title": "Spracherkennung einrichten",
+      "downloadMessage": "Spracheingabe braucht einen Spracherkenner, und dieses Telefon hat keinen, den Musclog nutzen kann. Du kannst ein kleines Offline-Modell herunterladen ({{name}}, {{size}}). Das ist optional, funktioniert ohne Internet, und dein Audio verlässt das Telefon nie.",
+      "languageMessage": "Die Sprache, auf die Musclog eingestellt ist, ist noch nicht im Spracherkenner dieses Telefons. Lade sie einmal herunter, dann funktioniert sie danach offline.",
+      "notNow": "Nicht jetzt",
+      "settings": "Spracheinstellungen",
+      "ready": "Spracherkennung ist bereit. Halte die Mikrofon-Taste gedrückt, um zu sprechen."
+    },
+    "unavailable": {
+      "platform": "Spracheingabe ist hier nicht verfügbar.",
+      "systemNoService": "Dieses Telefon hat keinen Spracherkennungsdienst, den Musclog nutzen kann.",
+      "systemNotOnDevice": "Die Spracherkennung dieses Telefons braucht das Internet, Musclog nutzt aber nur Erkennung, die auf dem Telefon läuft.",
+      "localUnsupported": "Dieses Telefon hat nicht genug Speicher, um ein Offline-Spracherkennungsmodell auszuführen.",
+      "localNotInstalled": "Es ist noch kein Offline-Spracherkennungsmodell installiert."
+    },
+    "status": {
+      "heading": "Status",
+      "ready": {
+        "system": "Nutzt die Spracherkennung deines Telefons. Sie läuft auf dem Telefon.",
+        "browser": "Nutzt die Spracherkennung deines Browsers.",
+        "local": "Nutzt das Modell {{name}} auf diesem Telefon. Es funktioniert offline."
+      },
+      "needsDownload": "Auf diesem Telefon ist kein Spracherkenner bereit. Lade ein Offline-Modell herunter, um Spracheingabe zu nutzen.",
+      "needsSystemLanguage": "Der Spracherkenner deines Telefons hat die Sprache, auf die Musclog eingestellt ist, noch nicht.",
+      "unavailable": "Spracheingabe ist auf diesem Telefon nicht verfügbar."
+    },
+    "engine": {
+      "heading": "Erkenner",
+      "auto": "Automatisch",
+      "system": "Telefon",
+      "local": "Offline-Modell",
+      "autoHint": "Nutzt den Erkenner deines Telefons, wenn er funktioniert, und ein Offline-Modell, wenn nicht.",
+      "systemHint": "Nutzt nur den eigenen Erkenner deines Telefons. Er funktioniert nicht, wenn das Telefon keinen hat.",
+      "localHint": "Nutzt immer ein heruntergeladenes Offline-Modell, auch wenn dein Telefon einen eigenen Erkenner hat."
+    },
+    "systemLanguage": {
+      "heading": "Sprache des Telefons",
+      "description": "Installiere die Sprache, auf die Musclog eingestellt ist, im Spracherkenner deines Telefons."
+    },
+    "models": {
+      "heading": "Offline-Modelle",
+      "description": "Ein Download, und Spracheingabe funktioniert ohne Internet und ohne Google-Dienste. Dein Audio verlässt das Telefon nie, und das Modell kommt von Hugging Face.",
+      "noneFit": "Dieses Telefon hat nicht genug Speicher für ein Offline-Spracherkennungsmodell.",
+      "preferred": "Bevorzugtes Modell",
+      "option": {
+        "auto": "Automatisch",
+        "tiny": "Tiny",
+        "base": "Base",
+        "small": "Small"
+      },
+      "note": {
+        "tiny": "Am schnellsten und kleinsten, aber am wenigsten genau.",
+        "base": "Empfohlen. Eine gute Balance aus Tempo und Genauigkeit.",
+        "small": "Am genauesten, aber langsamer, und es braucht ein Telefon mit viel Speicher."
+      }
+    },
+    "model": {
+      "description": "Wandelt auf diesem Telefon, was du sagst, in Text um, in allen Sprachen von Musclog.",
+      "actions": {
+        "delete": "Modell löschen"
+      },
+      "delete": {
+        "title": "Dieses Spracherkennungsmodell löschen?",
+        "message": "Spracheingabe funktioniert ohne Internet nicht mehr, bis du wieder ein Spracherkennungsmodell herunterlädst."
+      },
+      "state": {
+        "ready": "Bereit. Funktioniert offline."
+      }
+    }
+  }
+}

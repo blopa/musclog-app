@@ -68,6 +68,7 @@ import SettingsService from '@/database/services/SettingsService';
 import { useAvailableHomeActions } from '@/hooks/useAvailableHomeActions';
 import { isNavItemAvailable, useNavigationItems } from '@/hooks/useNavigationItems';
 import { useSettings } from '@/hooks/useSettings';
+import { useSpeechAvailability } from '@/hooks/useSpeechAvailability';
 import { useTheme } from '@/hooks/useTheme';
 import { syncAppIconWithTheme } from '@/services/themeAppIcon';
 import {
@@ -76,7 +77,7 @@ import {
   type NutritionDisplayMacro,
   selectedMacrosToBinary,
 } from '@/utils/nutritionDisplay';
-import { canOfferVoiceInput } from '@/utils/voiceInput';
+import { speechCanBeSetUp } from '@/utils/speechAvailability';
 
 import { FullScreenModal } from './FullScreenModal';
 
@@ -182,6 +183,7 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
     animatedLoggy,
     showLoggy,
   } = useSettings();
+  const speechAvailability = useSpeechAvailability();
 
   const [centerActionPopupVisible, setCenterActionPopupVisible] = useState(false);
   const [themePopupVisible, setThemePopupVisible] = useState(false);
@@ -261,7 +263,7 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
     await SettingsService.set(SETTINGS.navCenterAction, choice);
   };
 
-  const canChooseVoice = canOfferVoiceInput(Platform);
+  const canChooseVoice = speechCanBeSetUp(speechAvailability) || navCenterAction === 'voice';
   const centerAction = NAV_CENTER_ACTION_CHOICES[navCenterAction];
   const CenterIcon = centerAction.icon;
   const foodGrouping = FOOD_DIARY_GROUPING_CHOICES[foodDiaryGrouping];

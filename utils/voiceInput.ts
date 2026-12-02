@@ -15,34 +15,24 @@ export function browserHasSpeechRecognition(scope: object = globalThis): boolean
   return 'SpeechRecognition' in scope || 'webkitSpeechRecognition' in scope;
 }
 
-export function canOfferVoiceInput(
-  { OS, Version }: SpeechPlatform,
-  browserScope: object = globalThis
-): boolean {
-  if (OS === 'web') {
-    return browserHasSpeechRecognition(browserScope);
-  }
-
-  if (OS === 'ios') {
-    return true;
-  }
-
-  if (OS === 'android') {
-    return Number(Version) >= MIN_ANDROID_ON_DEVICE_SPEECH_API;
-  }
-
-  return false;
-}
-
+/** The choice is the person's: whether the microphone can record right now is a separate matter. */
 export function resolveNavCenterAction(
   choice: NavCenterAction,
-  device: { voiceAvailable: boolean; hasCamera: boolean }
+  device: { hasCamera: boolean }
 ): NavCenterAction | null {
-  if (choice === 'voice' && device.voiceAvailable) {
+  if (choice === 'voice') {
     return 'voice';
   }
 
   return device.hasCamera ? 'camera' : null;
+}
+
+/** Leaving a microphone that cannot record is always allowed; entering one needs it ready. */
+export function canSwitchCenterAction(
+  centerAction: NavCenterAction,
+  device: { hasCamera: boolean; voiceReady: boolean }
+): boolean {
+  return device.hasCamera && (centerAction === 'voice' || device.voiceReady);
 }
 
 /** expo-speech-recognition emits final segments and replaces the current interim segment. */

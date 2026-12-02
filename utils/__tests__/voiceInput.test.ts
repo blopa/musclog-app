@@ -1,7 +1,7 @@
 import {
   applySpeechResult,
   browserHasSpeechRecognition,
-  canOfferVoiceInput,
+  canSwitchCenterAction,
   commitInterim,
   EMPTY_TRANSCRIPT,
   MAX_LOCKED_SILENT_RESTARTS,
@@ -18,36 +18,6 @@ import {
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { parseNavCenterAction } from '@/constants/settings';
 
-describe('canOfferVoiceInput', () => {
-  it('allows iOS for any version', () => {
-    expect(canOfferVoiceInput({ OS: 'ios', Version: '17.0' })).toBe(true);
-    expect(canOfferVoiceInput({ OS: 'ios', Version: 9 })).toBe(true);
-  });
-
-  it.each([33, 34, '33'])('allows Android %p (13+)', (Version) => {
-    expect(canOfferVoiceInput({ OS: 'android', Version })).toBe(true);
-  });
-
-  it.each([32, 26, '32'])('refuses Android %p (below 13)', (Version) => {
-    expect(canOfferVoiceInput({ OS: 'android', Version })).toBe(false);
-  });
-
-  it.each(['windows', 'macos'])('refuses %s', (OS) => {
-    expect(canOfferVoiceInput({ OS, Version: '1' }, { SpeechRecognition: {} })).toBe(false);
-  });
-
-  it.each(['SpeechRecognition', 'webkitSpeechRecognition'])(
-    'offers web when the browser scope has %s',
-    (name) => {
-      expect(canOfferVoiceInput({ OS: 'web', Version: '1' }, { [name]: {} })).toBe(true);
-    }
-  );
-
-  it('refuses web when the browser scope has no speech recognition', () => {
-    expect(canOfferVoiceInput({ OS: 'web', Version: '1' }, {})).toBe(false);
-  });
-});
-
 describe('browserHasSpeechRecognition', () => {
   it.each(['SpeechRecognition', 'webkitSpeechRecognition'])('is true with %s', (name) => {
     expect(browserHasSpeechRecognition({ [name]: {} })).toBe(true);
@@ -59,33 +29,32 @@ describe('browserHasSpeechRecognition', () => {
 });
 
 describe('resolveNavCenterAction', () => {
-  it('shows voice when chosen and available, with or without a camera', () => {
-    expect(resolveNavCenterAction('voice', { voiceAvailable: true, hasCamera: true })).toBe(
-      'voice'
-    );
-    expect(resolveNavCenterAction('voice', { voiceAvailable: true, hasCamera: false })).toBe(
-      'voice'
-    );
-  });
-
-  it('falls back to the camera when voice is unavailable and a camera exists', () => {
-    expect(resolveNavCenterAction('voice', { voiceAvailable: false, hasCamera: true })).toBe(
-      'camera'
-    );
-  });
-
-  it('shows nothing when voice is unavailable and there is no camera', () => {
-    expect(resolveNavCenterAction('voice', { voiceAvailable: false, hasCamera: false })).toBeNull();
+  it.each([true, false])('keeps a voice choice as voice (camera present: %s)', (hasCamera) => {
+    expect(resolveNavCenterAction('voice', { hasCamera })).toBe('voice');
   });
 
   it('shows the camera when chosen and a camera exists', () => {
-    expect(resolveNavCenterAction('camera', { voiceAvailable: true, hasCamera: true })).toBe(
-      'camera'
-    );
+    expect(resolveNavCenterAction('camera', { hasCamera: true })).toBe('camera');
   });
 
-  it('never swaps a camera choice for the microphone when there is no camera', () => {
-    expect(resolveNavCenterAction('camera', { voiceAvailable: true, hasCamera: false })).toBeNull();
+  it('shows nothing for a camera choice on a device without a camera', () => {
+    expect(resolveNavCenterAction('camera', { hasCamera: false })).toBeNull();
+  });
+});
+
+describe('canSwitchCenterAction', () => {
+  it('needs a camera to switch at all', () => {
+    expect(canSwitchCenterAction('voice', { hasCamera: false, voiceReady: true })).toBe(false);
+    expect(canSwitchCenterAction('camera', { hasCamera: false, voiceReady: true })).toBe(false);
+  });
+
+  it('lets a microphone that cannot record switch to the camera', () => {
+    expect(canSwitchCenterAction('voice', { hasCamera: true, voiceReady: false })).toBe(true);
+  });
+
+  it('keeps the camera from switching to a microphone that cannot record yet', () => {
+    expect(canSwitchCenterAction('camera', { hasCamera: true, voiceReady: false })).toBe(false);
+    expect(canSwitchCenterAction('camera', { hasCamera: true, voiceReady: true })).toBe(true);
   });
 });
 

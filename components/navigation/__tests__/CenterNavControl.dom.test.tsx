@@ -122,6 +122,7 @@ const renderControl = (overrides: Partial<Parameters<typeof CenterNavControl>[0]
       mode="camera"
       canRecord
       canSwitch
+      onSetupVoice={jest.fn()}
       cameraActive={false}
       onCameraPress={jest.fn()}
       frameHeight={800}
@@ -299,5 +300,112 @@ describe('CenterNavControl', () => {
     });
 
     expect(onCameraPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows an unavailable microphone with its label and hint, and no gestures', () => {
+    renderControl({ mode: 'voice', canRecord: false, canSwitch: false });
+
+    expect(buttonProps().unavailable).toBe(true);
+    expect(buttonProps().accessibilityLabel).toBe('speechRecognition.mic.label');
+    expect(buttonProps().accessibilityHint).toBe('speechRecognition.mic.hint');
+    expect(buttonProps().onPressIn).toBeUndefined();
+    expect(buttonProps().onPressOut).toBeUndefined();
+    expect(buttonProps().onPressMove).toBeUndefined();
+    expect(buttonProps().onLongPress).toBeUndefined();
+  });
+
+  it('opens speech set-up, and never records, when an unavailable microphone is tapped', () => {
+    const onSetupVoice = jest.fn();
+    renderControl({ mode: 'voice', canRecord: false, canSwitch: false, onSetupVoice });
+
+    act(() => {
+      buttonProps().onPress();
+    });
+
+    expect(onSetupVoice).toHaveBeenCalledTimes(1);
+    expect(mockHold.onPressIn).not.toHaveBeenCalled();
+    expect(mockHold.lock).not.toHaveBeenCalled();
+    expect(mockHold.cancel).not.toHaveBeenCalled();
+  });
+
+  it('keeps the microphone available and its gestures when speech recognition is ready', () => {
+    renderControl({ mode: 'voice', canRecord: true });
+
+    expect(buttonProps().unavailable).toBe(false);
+    expect(buttonProps().accessibilityHint).toBeUndefined();
+    expect(buttonProps().onPressIn).toBeDefined();
+    expect(buttonProps().onPressOut).toBeDefined();
+    expect(buttonProps().onPressMove).toBeDefined();
+
+    act(() => {
+      buttonProps().onPressIn?.(point(100, 300));
+    });
+
+    expect(mockHold.onPressIn).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps a plain camera button when speech recognition is not ready', () => {
+    const onCameraPress = jest.fn();
+    const onSetupVoice = jest.fn();
+    renderControl({
+      mode: 'camera',
+      canRecord: false,
+      canSwitch: false,
+      onCameraPress,
+      onSetupVoice,
+    });
+
+    expect(buttonProps().unavailable).toBe(false);
+    expect(buttonProps().onPressIn).toBeUndefined();
+    expect(buttonProps().onPressMove).toBeUndefined();
+    expect(buttonProps().onPressOut).toBeUndefined();
+    expect(buttonProps().accessibilityActions?.map((action) => action.name)).not.toContain(
+      'record'
+    );
+
+    act(() => {
+      buttonProps().onPress();
+    });
+
+    expect(onCameraPress).toHaveBeenCalledTimes(1);
+    expect(onSetupVoice).not.toHaveBeenCalled();
+  });
+
+  it('offers switching from an unavailable microphone and performs it', () => {
+    renderControl({ mode: 'voice', canRecord: false, canSwitch: true });
+
+    expect(buttonProps().accessibilityActions?.map((action) => action.name)).toContain('switch');
+
+    act(() => {
+      buttonProps().onAccessibilityAction?.({ nativeEvent: { actionName: 'switch' } });
+    });
+
+    expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.navCenterAction, 'camera');
+  });
+
+  it('keeps the gestures of a hold already under way on an unavailable microphone', () => {
+    mockHold.phase = 'listening';
+    renderControl({ mode: 'voice', canRecord: false, canSwitch: false });
+
+    expect(buttonProps().unavailable).toBe(false);
+    expect(buttonProps().accessibilityHint).toBeUndefined();
+    expect(buttonProps().onPressIn).toBeDefined();
+    expect(buttonProps().onPressOut).toBeDefined();
+    expect(buttonProps().onPressMove).toBeDefined();
+  });
+
+  it('never starts the recorder from a long hold and upward move on a camera with no speech', () => {
+    renderControl({ mode: 'camera', canRecord: false, canSwitch: false });
+
+    holdAt(100, 300);
+    act(() => {
+      buttonProps().onPressMove?.(point(100, 230));
+    });
+    act(() => {
+      buttonProps().onPressOut?.(point(100, 230));
+    });
+
+    expect(mockHold.onPressIn).not.toHaveBeenCalled();
+    expect(mockHold.lock).not.toHaveBeenCalled();
   });
 });

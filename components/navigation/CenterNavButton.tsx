@@ -27,6 +27,9 @@ export const centerButtonDiameter = (screenWidth: number) =>
 type CenterNavButtonProps = {
   icon: LucideIcon;
   accessibilityLabel: string;
+  accessibilityHint?: string;
+  /** Looks and reads as disabled, yet still takes a tap: it opens what is needed to enable it. */
+  unavailable?: boolean;
   active: boolean;
   onPress?: () => void;
   onPressIn?: (event: GestureResponderEvent) => void;
@@ -49,6 +52,8 @@ type CenterNavButtonProps = {
 export function CenterNavButton({
   icon: Icon,
   accessibilityLabel,
+  accessibilityHint,
+  unavailable = false,
   active,
   onPress,
   onPressIn,
@@ -71,6 +76,8 @@ export function CenterNavButton({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      accessibilityHint={accessibilityHint}
+      accessibilityState={unavailable ? { disabled: true } : undefined}
       accessibilityActions={accessibilityActions}
       onAccessibilityAction={onAccessibilityAction}
       // `select-none`: a held button must not select text on the web.
@@ -102,7 +109,7 @@ export function CenterNavButton({
             transform: [{ translateX: offsetX }, { translateY: offsetY }],
             backgroundColor: active
               ? theme.colors.accent.primary
-              : addOpacityToHex(theme.colors.accent.primary, 0.8),
+              : addOpacityToHex(theme.colors.accent.primary, unavailable ? 0.35 : 0.8),
           },
         ]}
       >

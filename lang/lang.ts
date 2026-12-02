@@ -118,6 +118,7 @@ import deDeRestTimer from './locales/de-de/restTimer.json';
 import deDeSessionFeedback from './locales/de-de/sessionFeedback.json';
 import deDeSettings from './locales/de-de/settings.json';
 import deDeSnackbar from './locales/de-de/snackbar.json';
+import deDeSpeechRecognition from './locales/de-de/speechRecognition.json';
 import deDeSpiderChart from './locales/de-de/spiderChart.json';
 import deDeStartWorkout from './locales/de-de/startWorkout.json';
 import deDeStrengthLevels from './locales/de-de/strengthLevels.json';
@@ -229,6 +230,7 @@ import enUsRestTimer from './locales/en-us/restTimer.json';
 import enUsSessionFeedback from './locales/en-us/sessionFeedback.json';
 import enUsSettings from './locales/en-us/settings.json';
 import enUsSnackbar from './locales/en-us/snackbar.json';
+import enUsSpeechRecognition from './locales/en-us/speechRecognition.json';
 import enUsSpiderChart from './locales/en-us/spiderChart.json';
 import enUsStartWorkout from './locales/en-us/startWorkout.json';
 import enUsStrengthLevels from './locales/en-us/strengthLevels.json';
@@ -340,6 +342,7 @@ import esEsRestTimer from './locales/es-es/restTimer.json';
 import esEsSessionFeedback from './locales/es-es/sessionFeedback.json';
 import esEsSettings from './locales/es-es/settings.json';
 import esEsSnackbar from './locales/es-es/snackbar.json';
+import esEsSpeechRecognition from './locales/es-es/speechRecognition.json';
 import esEsSpiderChart from './locales/es-es/spiderChart.json';
 import esEsStartWorkout from './locales/es-es/startWorkout.json';
 import esEsStrengthLevels from './locales/es-es/strengthLevels.json';
@@ -451,6 +454,7 @@ import frFrRestTimer from './locales/fr-fr/restTimer.json';
 import frFrSessionFeedback from './locales/fr-fr/sessionFeedback.json';
 import frFrSettings from './locales/fr-fr/settings.json';
 import frFrSnackbar from './locales/fr-fr/snackbar.json';
+import frFrSpeechRecognition from './locales/fr-fr/speechRecognition.json';
 import frFrSpiderChart from './locales/fr-fr/spiderChart.json';
 import frFrStartWorkout from './locales/fr-fr/startWorkout.json';
 import frFrStrengthLevels from './locales/fr-fr/strengthLevels.json';
@@ -562,6 +566,7 @@ import itItRestTimer from './locales/it-it/restTimer.json';
 import itItSessionFeedback from './locales/it-it/sessionFeedback.json';
 import itItSettings from './locales/it-it/settings.json';
 import itItSnackbar from './locales/it-it/snackbar.json';
+import itItSpeechRecognition from './locales/it-it/speechRecognition.json';
 import itItSpiderChart from './locales/it-it/spiderChart.json';
 import itItStartWorkout from './locales/it-it/startWorkout.json';
 import itItStrengthLevels from './locales/it-it/strengthLevels.json';
@@ -673,6 +678,7 @@ import nlNlRestTimer from './locales/nl-nl/restTimer.json';
 import nlNlSessionFeedback from './locales/nl-nl/sessionFeedback.json';
 import nlNlSettings from './locales/nl-nl/settings.json';
 import nlNlSnackbar from './locales/nl-nl/snackbar.json';
+import nlNlSpeechRecognition from './locales/nl-nl/speechRecognition.json';
 import nlNlSpiderChart from './locales/nl-nl/spiderChart.json';
 import nlNlStartWorkout from './locales/nl-nl/startWorkout.json';
 import nlNlStrengthLevels from './locales/nl-nl/strengthLevels.json';
@@ -784,6 +790,7 @@ import plPlRestTimer from './locales/pl-pl/restTimer.json';
 import plPlSessionFeedback from './locales/pl-pl/sessionFeedback.json';
 import plPlSettings from './locales/pl-pl/settings.json';
 import plPlSnackbar from './locales/pl-pl/snackbar.json';
+import plPlSpeechRecognition from './locales/pl-pl/speechRecognition.json';
 import plPlSpiderChart from './locales/pl-pl/spiderChart.json';
 import plPlStartWorkout from './locales/pl-pl/startWorkout.json';
 import plPlStrengthLevels from './locales/pl-pl/strengthLevels.json';
@@ -895,6 +902,7 @@ import ptBrRestTimer from './locales/pt-br/restTimer.json';
 import ptBrSessionFeedback from './locales/pt-br/sessionFeedback.json';
 import ptBrSettings from './locales/pt-br/settings.json';
 import ptBrSnackbar from './locales/pt-br/snackbar.json';
+import ptBrSpeechRecognition from './locales/pt-br/speechRecognition.json';
 import ptBrSpiderChart from './locales/pt-br/spiderChart.json';
 import ptBrStartWorkout from './locales/pt-br/startWorkout.json';
 import ptBrStrengthLevels from './locales/pt-br/strengthLevels.json';
@@ -1006,6 +1014,7 @@ import ruRuRestTimer from './locales/ru-ru/restTimer.json';
 import ruRuSessionFeedback from './locales/ru-ru/sessionFeedback.json';
 import ruRuSettings from './locales/ru-ru/settings.json';
 import ruRuSnackbar from './locales/ru-ru/snackbar.json';
+import ruRuSpeechRecognition from './locales/ru-ru/speechRecognition.json';
 import ruRuSpiderChart from './locales/ru-ru/spiderChart.json';
 import ruRuStartWorkout from './locales/ru-ru/startWorkout.json';
 import ruRuStrengthLevels from './locales/ru-ru/strengthLevels.json';
@@ -1117,6 +1126,7 @@ import trTrRestTimer from './locales/tr-tr/restTimer.json';
 import trTrSessionFeedback from './locales/tr-tr/sessionFeedback.json';
 import trTrSettings from './locales/tr-tr/settings.json';
 import trTrSnackbar from './locales/tr-tr/snackbar.json';
+import trTrSpeechRecognition from './locales/tr-tr/speechRecognition.json';
 import trTrSpiderChart from './locales/tr-tr/spiderChart.json';
 import trTrStartWorkout from './locales/tr-tr/startWorkout.json';
 import trTrStrengthLevels from './locales/tr-tr/strengthLevels.json';
@@ -1287,6 +1297,7 @@ const resources = {
       ...deDeSessionFeedback,
       ...deDeSettings,
       ...deDeSnackbar,
+      ...deDeSpeechRecognition,
       ...deDeSpiderChart,
       ...deDeStartWorkout,
       ...deDeStrengthLevels,
@@ -1402,6 +1413,7 @@ const resources = {
       ...enUsSessionFeedback,
       ...enUsSettings,
       ...enUsSnackbar,
+      ...enUsSpeechRecognition,
       ...enUsSpiderChart,
       ...enUsStartWorkout,
       ...enUsStrengthLevels,
@@ -1517,6 +1529,7 @@ const resources = {
       ...esEsSessionFeedback,
       ...esEsSettings,
       ...esEsSnackbar,
+      ...esEsSpeechRecognition,
       ...esEsSpiderChart,
       ...esEsStartWorkout,
       ...esEsStrengthLevels,
@@ -1632,6 +1645,7 @@ const resources = {
       ...frFrSessionFeedback,
       ...frFrSettings,
       ...frFrSnackbar,
+      ...frFrSpeechRecognition,
       ...frFrSpiderChart,
       ...frFrStartWorkout,
       ...frFrStrengthLevels,
@@ -1747,6 +1761,7 @@ const resources = {
       ...itItSessionFeedback,
       ...itItSettings,
       ...itItSnackbar,
+      ...itItSpeechRecognition,
       ...itItSpiderChart,
       ...itItStartWorkout,
       ...itItStrengthLevels,
@@ -1862,6 +1877,7 @@ const resources = {
       ...nlNlSessionFeedback,
       ...nlNlSettings,
       ...nlNlSnackbar,
+      ...nlNlSpeechRecognition,
       ...nlNlSpiderChart,
       ...nlNlStartWorkout,
       ...nlNlStrengthLevels,
@@ -1977,6 +1993,7 @@ const resources = {
       ...plPlSessionFeedback,
       ...plPlSettings,
       ...plPlSnackbar,
+      ...plPlSpeechRecognition,
       ...plPlSpiderChart,
       ...plPlStartWorkout,
       ...plPlStrengthLevels,
@@ -2092,6 +2109,7 @@ const resources = {
       ...ptBrSessionFeedback,
       ...ptBrSettings,
       ...ptBrSnackbar,
+      ...ptBrSpeechRecognition,
       ...ptBrSpiderChart,
       ...ptBrStartWorkout,
       ...ptBrStrengthLevels,
@@ -2207,6 +2225,7 @@ const resources = {
       ...ruRuSessionFeedback,
       ...ruRuSettings,
       ...ruRuSnackbar,
+      ...ruRuSpeechRecognition,
       ...ruRuSpiderChart,
       ...ruRuStartWorkout,
       ...ruRuStrengthLevels,
@@ -2322,6 +2341,7 @@ const resources = {
       ...trTrSessionFeedback,
       ...trTrSettings,
       ...trTrSnackbar,
+      ...trTrSpeechRecognition,
       ...trTrSpiderChart,
       ...trTrStartWorkout,
       ...trTrStrengthLevels,

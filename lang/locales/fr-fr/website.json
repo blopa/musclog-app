@@ -605,7 +605,7 @@
     "privacy": {
       "titleStart": "Politique de",
       "titleHighlight": "confidentialité",
-      "lastUpdated": "Dernière mise à jour : 29 novembre 2026",
+      "lastUpdated": "Dernière mise à jour : 2 décembre 2026",
       "highlights": {
         "dataProtection": {
           "title": "Protection des données",
@@ -693,7 +693,7 @@
             "content": "Pour proposer ses fonctionnalités, l'application peut demander les autorisations suivantes. Les données obtenues grâce à elles restent sur ton appareil, sauf indication contraire dans cette politique :",
             "items": [
               "Caméra : pour scanner les codes-barres et les étiquettes nutritionnelles, prendre des photos de repas et recevoir des données d'un autre appareil via des QR codes.",
-              "Microphone : uniquement pendant que tu maintiens le bouton micro, pour transformer ta voix en texte. Musclog demande à la reconnaissance vocale de ton appareil de fonctionner hors connexion, et ne stocke ni n'envoie l'audio. Si les fonctions d’IA sont configurées, le texte obtenu (jamais l’audio) est envoyé à l’IA que tu as choisie, comme un message écrit, pour déterminer quoi faire. Avec l’IA sur l’appareil, il reste sur ton appareil. Dans la version web, c’est ton navigateur qui reconnaît la parole et il peut envoyer l’audio aux serveurs de son éditeur (par exemple Google pour Chrome). Musclog te le signale avant la première utilisation et ne reçoit ni ne conserve jamais l’audio.",
+              "Microphone : uniquement pendant que tu maintiens le bouton micro, pour transformer ta voix en texte. Musclog demande à la reconnaissance vocale de ton appareil de fonctionner hors connexion. Si ton appareil n'en a aucune que Musclog peut utiliser, tu peux choisir de télécharger un modèle de reconnaissance vocale hors connexion, qui transforme ensuite la parole en texte sur ton appareil. Musclog ne stocke ni n'envoie jamais l'audio, et n'utilise jamais un service de reconnaissance vocale en ligne sur un téléphone. Si les fonctions d’IA sont configurées, le texte obtenu (jamais l’audio) est envoyé à l’IA que tu as choisie, comme un message écrit, pour déterminer quoi faire. Avec l’IA sur l’appareil, il reste sur ton appareil. Dans la version web, c’est ton navigateur qui reconnaît la parole et il peut envoyer l’audio aux serveurs de son éditeur (par exemple Google pour Chrome). Musclog te le signale avant la première utilisation et ne reçoit ni ne conserve jamais l’audio.",
               "Health Connect ou Apple Santé : voir « Health Connect et Apple Santé » ci-dessus.",
               "Notifications, alarmes exactes et démarrage de l'appareil : pour afficher à l'heure les rappels de séance, de minuteur de repos, de nutrition et de cycle, y compris après un redémarrage de ton appareil.",
               "Biométrie (empreinte ou visage) : pour verrouiller l'application ou certaines de ses parties, si tu l'actives.",
@@ -759,7 +759,7 @@
           "title": "Partage de tes données personnelles",
           "items": [
             "Avec les fournisseurs que tu choisis : les recherches d'aliments vont à la base d'aliments que tu sélectionnes, et les requêtes d'IA vont au fournisseur d'IA que tu configures.",
-            "Avec Hugging Face, si tu choisis de télécharger le modèle d'IA sur l'appareil : comme tout téléchargement de fichier, la requête communique à Hugging Face l'adresse IP de ton appareil. Le modèle fonctionne ensuite sur ton appareil, et ce que tu lui demandes reste sur ton appareil.",
+            "Avec Hugging Face, si tu choisis de télécharger le modèle d'IA sur l'appareil ou un modèle de reconnaissance vocale hors connexion : comme tout téléchargement de fichier, la requête communique à Hugging Face l'adresse IP de ton appareil. Le modèle fonctionne ensuite sur ton appareil, et ce que tu lui demandes ou lui dis reste sur ton appareil.",
             "Avec des prestataires de services qui exécutent une partie du Service pour Nous : Sentry (rapports de plantage, rapports que Tu envoies sur une réponse de l'IA, et rapports d'erreurs du service de Musclog Iron ne contenant aucun contenu de message ni identifiant), OpenRouter et Google (l'option gratuite Musclog AI), Cloudflare, OpenRouter ou Otari, et RevenueCat (Musclog Iron), RevenueCat (achats de soutien), GitHub et Cloudflare (hébergement du site web), et Google Analytics (le site web, uniquement après que Tu as accepté les analyses).",
             "Lorsque la loi l'exige, comme décrit dans « Divulgation de tes données personnelles ».",
             "Avec ton consentement, par exemple lorsque tu exportes ou partages toi-même des données.",

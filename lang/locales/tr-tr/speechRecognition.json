@@ -1,0 +1,85 @@
+{
+  "speechRecognition": {
+    "mic": {
+      "label": "Konuşma tanıma ayarlanmadı",
+      "hint": "Sesli girişi ayarlamak için iki kez dokun"
+    },
+    "row": {
+      "setupTitle": "Konuşma tanımayı ayarla",
+      "setupDescription": "Çevrimdışı bir model indir ya da Musclog'un konuşmayı metne nasıl çevireceğini seç."
+    },
+    "settings": {
+      "title": "Konuşma tanıma",
+      "subtitle": "Çevrimdışı sesli giriş ve modeller"
+    },
+    "setup": {
+      "title": "Konuşma tanımayı ayarla",
+      "downloadMessage": "Sesli giriş bir konuşma tanıyıcısı gerektirir, bu telefonda Musclog'un kullanabileceği bir tanıyıcı yok. Küçük bir çevrimdışı model indirebilirsin ({{name}}, {{size}}). İsteğe bağlıdır, internet olmadan çalışır ve sesin telefondan asla çıkmaz.",
+      "languageMessage": "Musclog'un ayarlı olduğu dil bu telefonun konuşma tanıyıcısında henüz yok. Bir kez indir, o zamandan beri çevrimdışı çalışır.",
+      "notNow": "Şimdi değil",
+      "settings": "Ses ayarları",
+      "ready": "Konuşma tanıma hazır. Konuşmak için mikrofon düğmesini basılı tut."
+    },
+    "unavailable": {
+      "platform": "Sesli giriş burada kullanılamıyor.",
+      "systemNoService": "Bu telefonda Musclog'un kullanabileceği bir konuşma tanıma hizmeti yok.",
+      "systemNotOnDevice": "Bu telefonun konuşma tanıması internet gerektiriyor, Musclog ise yalnızca telefonda çalışan tanımayı kullanır.",
+      "localUnsupported": "Bu telefonun çevrimdışı konuşma modelini çalıştıracak kadar belleği yok.",
+      "localNotInstalled": "Henüz yüklü çevrimdışı konuşma modeli yok."
+    },
+    "status": {
+      "heading": "Durum",
+      "ready": {
+        "system": "Telefonunun konuşma tanıması kullanılıyor. Telefonda çalışır.",
+        "browser": "Tarayıcının konuşma tanıması kullanılıyor.",
+        "local": "Bu telefondaki {{name}} modeli kullanılıyor. Çevrimdışı çalışır."
+      },
+      "needsDownload": "Bu telefonda hazır bir konuşma tanıyıcı yok. Sesli girişi kullanmak için çevrimdışı bir model indir.",
+      "needsSystemLanguage": "Telefonunun konuşma tanıyıcısında Musclog'un ayarlı olduğu dil henüz yok.",
+      "unavailable": "Sesli giriş bu telefonda kullanılamıyor."
+    },
+    "engine": {
+      "heading": "Tanıyıcı",
+      "auto": "Otomatik",
+      "system": "Telefon",
+      "local": "Çevrimdışı",
+      "autoHint": "Telefonunun tanıyıcısı çalıştığında onu, çalışmadığında çevrimdışı bir modeli kullanır.",
+      "systemHint": "Yalnızca telefonun kendi tanıyıcısını kullanır. Telefonda yoksa çalışmaz.",
+      "localHint": "Telefonunda kendi tanıyıcısı olsa bile her zaman indirilmiş çevrimdışı modeli kullanır."
+    },
+    "systemLanguage": {
+      "heading": "Telefon dili",
+      "description": "Musclog'un ayarlı olduğu konuşma dilini telefonunun tanıyıcısına yükle."
+    },
+    "models": {
+      "heading": "Çevrimdışı modeller",
+      "description": "Tek bir indirme ile sesli giriş internet ve Google hizmetleri olmadan çalışır. Sesin telefondan asla çıkmaz ve model Hugging Face'ten gelir.",
+      "noneFit": "Bu telefonda çevrimdışı bir konuşma modeli için yeterli bellek yok.",
+      "preferred": "Tercih edilen model",
+      "option": {
+        "auto": "Otomatik",
+        "tiny": "Tiny",
+        "base": "Base",
+        "small": "Small"
+      },
+      "note": {
+        "tiny": "En hızlı ve en küçük, ama en az doğru olan.",
+        "base": "Önerilir. Hız ve doğruluk arasında iyi bir denge.",
+        "small": "En doğru olan, ama daha yavaş ve bol bellekli bir telefon gerektirir."
+      }
+    },
+    "model": {
+      "description": "Söylediklerini bu telefonda metne çevirir, Musclog'un tüm dillerinde.",
+      "actions": {
+        "delete": "Modeli sil"
+      },
+      "delete": {
+        "title": "Bu konuşma modeli silinsin mi?",
+        "message": "Model yeniden indirilene kadar sesli giriş internet olmadan çalışmaz."
+      },
+      "state": {
+        "ready": "Hazır. Çevrimdışı çalışır."
+      }
+    }
+  }
+}

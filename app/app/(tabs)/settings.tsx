@@ -18,6 +18,7 @@ import { CycleSettingsModal } from '@/components/modals/CycleSettingsModal';
 import { DataSettingsModal } from '@/components/modals/DataSettingsModal';
 import { ManageBleDevicesModal } from '@/components/modals/ManageBleDevicesModal';
 import { NotificationsSettingsModal } from '@/components/modals/NotificationsSettingsModal';
+import { SpeechRecognitionSettingsModal } from '@/components/modals/SpeechRecognitionSettingsModal';
 import { VisualSettingsModal } from '@/components/modals/VisualSettingsModal';
 import { WorkoutSettingsModal } from '@/components/modals/WorkoutSettingsModal';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
@@ -60,6 +61,7 @@ export default function SettingsScreen() {
   const [isBleDevicesVisible, setBleDevicesVisible] = useState(false);
   const [isAppLockVisible, setAppLockVisible] = useState(false);
   const [isWorkoutSettingsVisible, setWorkoutSettingsVisible] = useState(false);
+  const [isSpeechSettingsVisible, setSpeechSettingsVisible] = useState(false);
 
   const row = (icon: MaterialIconName, title: string, subtitle: string, onPress: () => void) => (
     <SettingsCard
@@ -169,6 +171,12 @@ export default function SettingsScreen() {
                 t('settings.aiBehavior.subtitle'),
                 () => setAIBehaviorVisible(true)
               )}
+              {row(
+                'mic',
+                t('speechRecognition.settings.title'),
+                t('speechRecognition.settings.subtitle'),
+                () => setSpeechSettingsVisible(true)
+              )}
             </ListGroup>
 
             <ListGroup title={t('settings.groups.data')}>
@@ -195,6 +203,10 @@ export default function SettingsScreen() {
       <AIBehaviorSettingsModal
         visible={isAIBehaviorVisible}
         onClose={() => setAIBehaviorVisible(false)}
+      />
+      <SpeechRecognitionSettingsModal
+        visible={isSpeechSettingsVisible}
+        onClose={() => setSpeechSettingsVisible(false)}
       />
       <BasicSettingsModal
         visible={isBasicSettingsVisible}

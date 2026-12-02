@@ -127,7 +127,7 @@ type LocalModelStoreInternals = LocalModelStore & {
   resetForTests(): void;
 };
 
-export function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreInternals {
+function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreInternals {
   const { manifest } = config;
   const published = isPublishedModel(manifest);
 

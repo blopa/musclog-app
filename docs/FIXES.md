@@ -2168,3 +2168,11 @@ the retired gateway.
 
 **Guard:** `constants/gateway.ts` ignores a base-URL or model override left over from the retired gateway;
 delete those EAS variables too.
+
+## whisper.rn 0.7.4 has no root export, and `audioCtx` is missing from its types (2026-12-02)
+
+**Symptom:** `import 'whisper.rn'` fails to resolve in Metro, and a type import from the package makes TypeScript load its broken `src` and fail the whole typecheck.
+
+**Root cause:** the package ships no `"."` export (only subpaths), and its published types omit the `audioCtx` transcribe option, which works natively.
+
+**Guard:** `services/speech/localSpeechRuntime.ts` loads it with `require('whisper.rn/index')` and a LOCAL type for the small surface used; never add a type import or an ambient `.d.ts` for it. The runtime is lazy, so a build without the native module only fails when a person starts local recognition. Not verified on a device: the Android build compiles whisper.cpp from source (NDK and CMake needed), iOS needs `pod install` (`@fugood/react-native-audio-pcm-stream` too), and 0.7.4's changelog mentions React Native 0.87, not 0.88.1.

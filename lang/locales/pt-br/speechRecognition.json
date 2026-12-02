@@ -1,0 +1,85 @@
+{
+  "speechRecognition": {
+    "mic": {
+      "label": "O reconhecimento de voz não está configurado",
+      "hint": "Toque duas vezes para configurar a entrada de voz"
+    },
+    "row": {
+      "setupTitle": "Configurar o reconhecimento de voz",
+      "setupDescription": "Baixe um modelo offline ou escolha como o Musclog transforma fala em texto."
+    },
+    "settings": {
+      "title": "Reconhecimento de voz",
+      "subtitle": "Entrada de voz e modelos offline"
+    },
+    "setup": {
+      "title": "Configurar o reconhecimento de voz",
+      "downloadMessage": "A entrada de voz precisa de um reconhecedor de voz, e este celular não tem nenhum que o Musclog possa usar. Você pode baixar um modelo offline pequeno ({{name}}, {{size}}). É opcional, funciona sem internet e seu áudio nunca sai do celular.",
+      "languageMessage": "O idioma configurado no Musclog ainda não está no reconhecedor de voz deste celular. Baixe-o uma vez e ele funcionará offline a partir daí.",
+      "notNow": "Agora não",
+      "settings": "Ajustes de voz",
+      "ready": "O reconhecimento de voz está pronto. Segure o botão do microfone para falar."
+    },
+    "unavailable": {
+      "platform": "A entrada de voz não está disponível aqui.",
+      "systemNoService": "Este celular não tem um serviço de reconhecimento de voz que o Musclog possa usar.",
+      "systemNotOnDevice": "O reconhecimento de voz deste celular precisa de internet, e o Musclog só usa reconhecimento que roda no celular.",
+      "localUnsupported": "Este celular não tem memória suficiente para rodar um modelo de voz offline.",
+      "localNotInstalled": "Nenhum modelo de voz offline está instalado ainda."
+    },
+    "status": {
+      "heading": "Status",
+      "ready": {
+        "system": "Usando o reconhecimento de voz do seu celular. Ele roda no celular.",
+        "browser": "Usando o reconhecimento de voz do seu navegador.",
+        "local": "Usando o modelo {{name}} neste celular. Funciona offline."
+      },
+      "needsDownload": "Nenhum reconhecedor de voz está pronto neste celular. Baixe um modelo offline para usar a entrada de voz.",
+      "needsSystemLanguage": "O reconhecedor de voz do seu celular ainda não tem o idioma configurado no Musclog.",
+      "unavailable": "A entrada de voz não está disponível neste celular."
+    },
+    "engine": {
+      "heading": "Reconhecedor",
+      "auto": "Automático",
+      "system": "Celular",
+      "local": "Offline",
+      "autoHint": "Usa o reconhecedor do celular quando ele funciona e um modelo offline quando não funciona.",
+      "systemHint": "Usa apenas o reconhecedor próprio do celular. Para de funcionar se o celular não tiver um.",
+      "localHint": "Sempre usa um modelo offline baixado, mesmo que o celular tenha um reconhecedor próprio."
+    },
+    "systemLanguage": {
+      "heading": "Idioma do celular",
+      "description": "Instale no reconhecedor do celular o idioma de voz configurado no Musclog."
+    },
+    "models": {
+      "heading": "Modelos offline",
+      "description": "Um único download e a entrada de voz funciona sem internet e sem serviços do Google. Seu áudio nunca sai do celular, e o modelo vem do Hugging Face.",
+      "noneFit": "Este celular não tem memória suficiente para um modelo de voz offline.",
+      "preferred": "Modelo preferido",
+      "option": {
+        "auto": "Automático",
+        "tiny": "Tiny",
+        "base": "Base",
+        "small": "Small"
+      },
+      "note": {
+        "tiny": "O mais rápido e o menor, mas o menos preciso.",
+        "base": "Recomendado. Bom equilíbrio entre velocidade e precisão.",
+        "small": "O mais preciso, mas mais lento e precisa de um celular com bastante memória."
+      }
+    },
+    "model": {
+      "description": "Transforma o que você fala em texto neste celular, em todos os idiomas do Musclog.",
+      "actions": {
+        "delete": "Excluir o modelo"
+      },
+      "delete": {
+        "title": "Excluir este modelo de voz?",
+        "message": "A entrada de voz para de funcionar sem internet até você baixar um modelo de voz de novo."
+      },
+      "state": {
+        "ready": "Pronto. Funciona offline."
+      }
+    }
+  }
+}
