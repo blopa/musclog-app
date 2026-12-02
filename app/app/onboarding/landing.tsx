@@ -34,6 +34,7 @@ import { seedProductionData } from '@/database/seeders/prod';
 import { verifyDatabaseTables } from '@/database/verify';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
+import { useScrollFade } from '@/hooks/useScrollFade';
 import { useTheme } from '@/hooks/useTheme';
 import { isProduction } from '@/utils/app';
 import { importDatabase, shouldSeedDevData, shouldSeedLayoutAuditData } from '@/utils/file';
@@ -117,6 +118,7 @@ export default function LandingScreen() {
   const [loading, setLoading] = useState(false);
   useKeepScreenAwake('onboarding-import', loading);
   const { showSnackbar } = useSnackbar();
+  const { scrollProps, FadeIndicator } = useScrollFade();
 
   useEffect(() => {
     const initializeApp = async () => {
@@ -192,30 +194,18 @@ export default function LandingScreen() {
       />
 
       <SafeAreaView className="flex-1" edges={['top', 'bottom']}>
-        <ScrollView
-          className="flex-1"
-          contentContainerStyle={{ flexGrow: 1 }}
-          showsVerticalScrollIndicator={false}
-        >
-          <View className="w-full max-w-md grow justify-between self-center px-6">
-            <View
-              className="flex-row items-center justify-end gap-2"
-              style={{ height: theme.size['12'] }}
-            >
-              <TouchableOpacity
-                className="rounded-control p-2"
-                style={{
-                  backgroundColor: theme.colors.background.scrim30,
-                  opacity: isInitializing ? theme.colors.opacity.medium : theme.colors.opacity.full,
-                }}
-                onPress={() => setImportModalVisible(true)}
-                disabled={isInitializing}
-                accessibilityLabel={t('onboarding.landing.importData')}
-                accessibilityRole="button"
+        <View className="flex-1">
+          <ScrollView
+            {...scrollProps}
+            className="flex-1"
+            contentContainerStyle={{ flexGrow: 1 }}
+            showsVerticalScrollIndicator={false}
+          >
+            <View className="w-full max-w-md grow justify-between self-center px-6">
+              <View
+                className="flex-row items-center justify-end gap-2"
+                style={{ height: theme.size['12'] }}
               >
-                <Download size={20} color={theme.colors.text.primary} />
-              </TouchableOpacity>
-              {hasCamera ? (
                 <TouchableOpacity
                   className="rounded-control p-2"
                   style={{
@@ -224,196 +214,214 @@ export default function LandingScreen() {
                       ? theme.colors.opacity.medium
                       : theme.colors.opacity.full,
                   }}
-                  onPress={() => setOpticalImportVisible(true)}
+                  onPress={() => setImportModalVisible(true)}
                   disabled={isInitializing}
-                  accessibilityLabel={t('onboarding.landing.importOptically')}
+                  accessibilityLabel={t('onboarding.landing.importData')}
                   accessibilityRole="button"
                 >
-                  <ScanLine size={20} color={theme.colors.text.primary} />
+                  <Download size={20} color={theme.colors.text.primary} />
                 </TouchableOpacity>
-              ) : null}
-            </View>
-
-            <View className="grow items-center justify-center gap-8 py-6">
-              {poseHeight >= LANDING_POSE_MIN_HEIGHT ? (
-                <LoggyPose pose="default" height={poseHeight} />
-              ) : null}
-
-              <View className="mt-4 items-center gap-2">
-                <Text
-                  className="font-bold leading-none"
-                  style={{
-                    color: theme.colors.text.primary,
-                    fontSize: theme.typography.fontSize['4xl'],
-                    lineHeight: theme.typography.fontSize['4xl'] * 1.1,
-                  }}
-                >
-                  {t('onboarding.landing.appName')}
-                </Text>
-
-                <Text
-                  className="font-bold"
-                  style={{
-                    color: theme.colors.accent.primary,
-                    fontSize: theme.typography.fontSize.lg,
-                  }}
-                >
-                  {t('onboarding.landing.tagline')}
-                </Text>
-
-                <Text
-                  className="mt-2 text-center"
-                  style={{
-                    color: theme.colors.text.tertiary,
-                    fontSize: theme.typography.fontSize.sm,
-                    maxWidth: theme.maxWidth.md,
-                    lineHeight: theme.typography.fontSize.sm * 1.5,
-                  }}
-                >
-                  {t('onboarding.landing.description')}
-                </Text>
-
-                <View className="mt-3 flex-row items-center gap-2">
-                  <Lock size={14} color={theme.colors.text.secondary} />
-                  <Text
+                {hasCamera ? (
+                  <TouchableOpacity
+                    className="rounded-control p-2"
                     style={{
-                      color: theme.colors.text.secondary,
-                      fontSize: theme.typography.fontSize.xs,
+                      backgroundColor: theme.colors.background.scrim30,
+                      opacity: isInitializing
+                        ? theme.colors.opacity.medium
+                        : theme.colors.opacity.full,
+                    }}
+                    onPress={() => setOpticalImportVisible(true)}
+                    disabled={isInitializing}
+                    accessibilityLabel={t('onboarding.landing.importOptically')}
+                    accessibilityRole="button"
+                  >
+                    <ScanLine size={20} color={theme.colors.text.primary} />
+                  </TouchableOpacity>
+                ) : null}
+              </View>
+
+              <View className="grow items-center justify-center gap-8 py-6">
+                {poseHeight >= LANDING_POSE_MIN_HEIGHT ? (
+                  <LoggyPose pose="default" height={poseHeight} />
+                ) : null}
+
+                <View className="mt-4 items-center gap-2">
+                  <Text
+                    className="font-bold leading-none"
+                    style={{
+                      color: theme.colors.text.primary,
+                      fontSize: theme.typography.fontSize['4xl'],
+                      lineHeight: theme.typography.fontSize['4xl'] * 1.1,
                     }}
                   >
-                    {t('onboarding.landing.storedLocally')}
+                    {t('onboarding.landing.appName')}
                   </Text>
-                </View>
-              </View>
-            </View>
 
-            <View className="gap-3 pb-8 pt-4">
-              {isInitializing ? (
-                <View className="items-center gap-4">
-                  {initPhase === 'migrating' ? (
+                  <Text
+                    className="font-bold"
+                    style={{
+                      color: theme.colors.accent.primary,
+                      fontSize: theme.typography.fontSize.lg,
+                    }}
+                  >
+                    {t('onboarding.landing.tagline')}
+                  </Text>
+
+                  <Text
+                    className="mt-2 text-center"
+                    style={{
+                      color: theme.colors.text.tertiary,
+                      fontSize: theme.typography.fontSize.sm,
+                      maxWidth: theme.maxWidth.md,
+                      lineHeight: theme.typography.fontSize.sm * 1.5,
+                    }}
+                  >
+                    {t('onboarding.landing.description')}
+                  </Text>
+
+                  <View className="mt-3 flex-row items-center gap-2">
+                    <Lock size={14} color={theme.colors.text.secondary} />
                     <Text
-                      className="text-center"
                       style={{
                         color: theme.colors.text.secondary,
-                        fontSize: theme.typography.fontSize.sm,
-                        lineHeight: theme.typography.fontSize.sm * 1.4,
-                        paddingHorizontal: theme.size[4],
+                        fontSize: theme.typography.fontSize.xs,
                       }}
                     >
-                      {t('onboarding.landing.migratingPreamble')}
-                    </Text>
-                  ) : null}
-                  <ActivityIndicator size="large" color={theme.colors.text.primary} />
-                  <View className="items-center gap-1">
-                    {initPhase === 'migrating' &&
-                    initStep &&
-                    initProgressTotal != null &&
-                    initProgressTotal > 0 &&
-                    initProgressCurrent != null ? (
-                      <Text
-                        className="text-center font-medium tabular-nums"
-                        style={{
-                          color: theme.colors.text.primary,
-                          fontSize: theme.typography.fontSize.xl,
-                        }}
-                      >
-                        {formatInteger(initProgressCurrent)} / {formatInteger(initProgressTotal)}
-                      </Text>
-                    ) : null}
-                    <View style={{ height: theme.size.xs }} />
-                    <Text
-                      className="text-center"
-                      style={{
-                        color: theme.colors.text.primary,
-                        fontSize: theme.typography.fontSize.lg,
-                      }}
-                    >
-                      {getInitStatusText()}
+                      {t('onboarding.landing.storedLocally')}
                     </Text>
                   </View>
                 </View>
-              ) : (
-                <>
-                  <SetupOption
-                    label={t('onboarding.landing.personalizedSetup')}
-                    labelAccessory={t('onboarding.landing.personalizedSetupSteps')}
-                    note={t('onboarding.landing.personalizedSetupSubtitle')}
-                    icon={Settings2}
-                    variant="gradientCta"
-                    onPress={() => router.navigate('/app/onboarding/personalized-preferences')}
-                  />
-                  <SetupOption
-                    label={t('onboarding.landing.quickSetup')}
-                    labelAccessory={t('onboarding.landing.quickSetupSteps')}
-                    note={t('onboarding.landing.quickSetupSubtitle')}
-                    icon={Zap}
-                    variant="outline"
-                    onPress={() => router.navigate('/app/onboarding/quick-preferences')}
-                  />
-                  <SetupOption
-                    label={t('onboarding.landing.aiSetup')}
-                    note={t('onboarding.landing.aiSetupSubtitle')}
-                    icon={Bot}
-                    variant="outline"
-                    onPress={() => router.navigate(aiSetupRoute('setup', 'onboarding') as never)}
-                  />
+              </View>
 
-                  <View className="mt-2">
-                    <Text
-                      className="text-center"
-                      style={{
-                        color: theme.colors.text.tertiary,
-                        fontSize: theme.typography.fontSize.xs,
-                      }}
-                    >
-                      {t('onboarding.landing.termsAndPrivacy')}
-                    </Text>
-
-                    <Text
-                      accessibilityRole="link"
-                      onPress={async () => {
-                        const url = websitePageUrl('/terms', i18n.language);
-                        try {
-                          await Linking.openURL(url);
-                        } catch (e) {
-                          console.error('Failed to open privacy link', e);
-                        }
-                      }}
-                      className="mt-1 text-center"
-                      style={{
-                        color: theme.colors.accent.primary,
-                        fontSize: theme.typography.fontSize.xs,
-                        textDecorationLine: 'underline',
-                      }}
-                    >
-                      {t('onboarding.landing.viewTerms')}
-                    </Text>
-
-                    <Text
-                      accessibilityRole="link"
-                      onPress={async () => {
-                        const url = websitePageUrl('/privacy', i18n.language);
-                        try {
-                          await Linking.openURL(url);
-                        } catch (e) {
-                          console.error('Failed to open privacy link', e);
-                        }
-                      }}
-                      className="mt-2 text-center"
-                      style={{
-                        color: theme.colors.accent.primary,
-                        fontSize: theme.typography.fontSize.xs,
-                        textDecorationLine: 'underline',
-                      }}
-                    >
-                      {t('onboarding.landing.viewPrivacy')}
-                    </Text>
+              <View className="gap-3 pb-8 pt-4">
+                {isInitializing ? (
+                  <View className="items-center gap-4">
+                    {initPhase === 'migrating' ? (
+                      <Text
+                        className="text-center"
+                        style={{
+                          color: theme.colors.text.secondary,
+                          fontSize: theme.typography.fontSize.sm,
+                          lineHeight: theme.typography.fontSize.sm * 1.4,
+                          paddingHorizontal: theme.size[4],
+                        }}
+                      >
+                        {t('onboarding.landing.migratingPreamble')}
+                      </Text>
+                    ) : null}
+                    <ActivityIndicator size="large" color={theme.colors.text.primary} />
+                    <View className="items-center gap-1">
+                      {initPhase === 'migrating' &&
+                      initStep &&
+                      initProgressTotal != null &&
+                      initProgressTotal > 0 &&
+                      initProgressCurrent != null ? (
+                        <Text
+                          className="text-center font-medium tabular-nums"
+                          style={{
+                            color: theme.colors.text.primary,
+                            fontSize: theme.typography.fontSize.xl,
+                          }}
+                        >
+                          {formatInteger(initProgressCurrent)} / {formatInteger(initProgressTotal)}
+                        </Text>
+                      ) : null}
+                      <View style={{ height: theme.size.xs }} />
+                      <Text
+                        className="text-center"
+                        style={{
+                          color: theme.colors.text.primary,
+                          fontSize: theme.typography.fontSize.lg,
+                        }}
+                      >
+                        {getInitStatusText()}
+                      </Text>
+                    </View>
                   </View>
-                </>
-              )}
+                ) : (
+                  <>
+                    <SetupOption
+                      label={t('onboarding.landing.personalizedSetup')}
+                      labelAccessory={t('onboarding.landing.personalizedSetupSteps')}
+                      note={t('onboarding.landing.personalizedSetupSubtitle')}
+                      icon={Settings2}
+                      variant="gradientCta"
+                      onPress={() => router.navigate('/app/onboarding/personalized-preferences')}
+                    />
+                    <SetupOption
+                      label={t('onboarding.landing.quickSetup')}
+                      labelAccessory={t('onboarding.landing.quickSetupSteps')}
+                      note={t('onboarding.landing.quickSetupSubtitle')}
+                      icon={Zap}
+                      variant="outline"
+                      onPress={() => router.navigate('/app/onboarding/quick-preferences')}
+                    />
+                    <SetupOption
+                      label={t('onboarding.landing.aiSetup')}
+                      note={t('onboarding.landing.aiSetupSubtitle')}
+                      icon={Bot}
+                      variant="outline"
+                      onPress={() => router.navigate(aiSetupRoute('setup', 'onboarding') as never)}
+                    />
+
+                    <View className="mt-2">
+                      <Text
+                        className="text-center"
+                        style={{
+                          color: theme.colors.text.tertiary,
+                          fontSize: theme.typography.fontSize.xs,
+                        }}
+                      >
+                        {t('onboarding.landing.termsAndPrivacy')}
+                      </Text>
+
+                      <Text
+                        accessibilityRole="link"
+                        onPress={async () => {
+                          const url = websitePageUrl('/terms', i18n.language);
+                          try {
+                            await Linking.openURL(url);
+                          } catch (e) {
+                            console.error('Failed to open privacy link', e);
+                          }
+                        }}
+                        className="mt-1 text-center"
+                        style={{
+                          color: theme.colors.accent.primary,
+                          fontSize: theme.typography.fontSize.xs,
+                          textDecorationLine: 'underline',
+                        }}
+                      >
+                        {t('onboarding.landing.viewTerms')}
+                      </Text>
+
+                      <Text
+                        accessibilityRole="link"
+                        onPress={async () => {
+                          const url = websitePageUrl('/privacy', i18n.language);
+                          try {
+                            await Linking.openURL(url);
+                          } catch (e) {
+                            console.error('Failed to open privacy link', e);
+                          }
+                        }}
+                        className="mt-2 text-center"
+                        style={{
+                          color: theme.colors.accent.primary,
+                          fontSize: theme.typography.fontSize.xs,
+                          textDecorationLine: 'underline',
+                        }}
+                      >
+                        {t('onboarding.landing.viewPrivacy')}
+                      </Text>
+                    </View>
+                  </>
+                )}
+              </View>
             </View>
-          </View>
-        </ScrollView>
+          </ScrollView>
+          {FadeIndicator}
+        </View>
       </SafeAreaView>
 
       <CenteredModal

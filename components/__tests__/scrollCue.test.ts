@@ -23,6 +23,14 @@ describe('the "more below" scroll cue', () => {
     expect(modal).toMatch(/\{FadeIndicator\}/);
   });
 
+  it('shows on the onboarding landing, whose last setup button falls below a short screen', () => {
+    const landing = read('app/app/onboarding/landing.tsx');
+
+    expect(landing).toMatch(/useScrollFade\(\)/);
+    expect(landing).toMatch(/<ScrollView\s+\{\.\.\.scrollProps\}/);
+    expect(landing).toMatch(/<\/ScrollView>\s+\{FadeIndicator\}/);
+  });
+
   it('is on by default in every FullScreenModal that owns its scroller, above the footer', () => {
     const modal = read('components/modals/FullScreenModal.tsx').replace(/\s+/g, ' ');
 

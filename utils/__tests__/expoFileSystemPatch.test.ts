@@ -23,4 +23,13 @@ describe('expo-file-system background session patch', () => {
     expect(fs.existsSync(path.join(root, patchFile))).toBe(true);
     expect(read(patchFile)).toContain('MainActor.assumeIsolated');
   });
+
+  it('builds expo-file-system from source on iOS so the patch is compiled', () => {
+    const autolinking = JSON.parse(read('package.json')).expo.autolinking;
+
+    expect(autolinking.ios.buildFromSource).toContain('expo-file-system');
+    expect(read('ios/Podfile.lock')).toContain(
+      'ExpoFileSystem:\n    :path: "../node_modules/expo-file-system/ios"'
+    );
+  });
 });

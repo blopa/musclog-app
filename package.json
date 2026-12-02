@@ -348,6 +348,11 @@
         "buildFromSource": [
           "expo-secure-store"
         ]
+      },
+      "ios": {
+        "buildFromSource": [
+          "expo-file-system"
+        ]
       }
     },
     "doctor": {

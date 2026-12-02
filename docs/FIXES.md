@@ -18,9 +18,16 @@ the main actor for the same lookup, the getter was missed.
 
 **Fix**: `patches/expo-file-system+58.0.15.patch` registers the session on the main queue
 (`DispatchQueue.main.sync` + `MainActor.assumeIsolated`). Pinned by
-`utils/__tests__/expoFileSystemPatch.test.ts`. It needs a new iOS build to take effect. Remove the
-patch (and its test) once an `expo-file-system` release does the lookup on the main actor itself;
-check on every Expo upgrade.
+`utils/__tests__/expoFileSystemPatch.test.ts`. Remove the patch (and its test) once an
+`expo-file-system` release does the lookup on the main actor itself; check on every Expo upgrade.
+
+**The patch alone did nothing (build 372 crashed the same way, 2026-12-02).** `ios/Podfile` turns on
+`EXPO_USE_PRECOMPILED_MODULES`, so CocoaPods linked Expo's prebuilt `ExpoFileSystem.xcframework`
+and never compiled the patched Swift (the crash frames point at
+`/expo-src/.../.expo-prebuild/generated/...`, Expo's build machine). `package.json` now sets
+`expo.autolinking.ios.buildFromSource: ["expo-file-system"]`, and `Podfile.lock` lists
+`ExpoFileSystem` by `:path` instead of `:podspec`. **Any patch to an Expo module's iOS code needs
+its package in that list**, the same as `expo-secure-store` on Android.
 
 ## Recording from the camera button never saw the finger lift (2026-11-30)
 
