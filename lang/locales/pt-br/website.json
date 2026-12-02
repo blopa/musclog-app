@@ -2,7 +2,7 @@
   "website": {
     "seo": {
       "siteName": "Musclog",
-      "imageAlt": "Previa do app Musclog mostrando acompanhamento privado de fitness, nutricao e progresso.",
+      "imageAlt": "Prévia do app Musclog mostrando acompanhamento privado de fitness, nutrição e progresso.",
       "image": {
         "headline": "Treine melhor e coma melhor",
         "subline": "Registro de treinos e nutrição em um app privado e de código aberto.",
@@ -29,31 +29,31 @@
       "routes": {
         "home": {
           "title": "Musclog - Lift, Log, Repeat",
-          "description": "Um rastreador de fitness e nutricao gratis, open source e local-first, com treinos, refeicoes por IA, analises de progresso e dados privados no dispositivo."
+          "description": "Um rastreador de fitness e nutrição grátis, open source e local-first, com treinos, refeições por IA, análises de progresso e dados privados no dispositivo."
         },
         "download": {
           "title": "Baixar Musclog",
-          "description": "Baixe o Musclog para Android ou entre no TestFlight do iOS e comece a acompanhar treinos, nutricao e progresso com seus dados privados no dispositivo."
+          "description": "Baixe o Musclog para Android ou entre no TestFlight do iOS e comece a acompanhar treinos, nutrição e progresso com seus dados privados no dispositivo."
         },
         "open": {
           "title": "Abrir no Musclog",
           "description": "Abra no app Musclog um plano de treino ou registro de alimentação criado pelo seu assistente de IA."
         },
         "exercises": {
-          "title": "Biblioteca de exercicios do Musclog",
-          "description": "Explore a biblioteca de exercicios do Musclog com grupos musculares, equipamentos, mecanica, instrucoes e visuais para montar treinos melhores."
+          "title": "Biblioteca de exercícios do Musclog",
+          "description": "Explore a biblioteca de exercícios do Musclog com grupos musculares, equipamentos, mecânica, instruções e visuais para montar treinos melhores."
         },
         "gameboy": {
           "title": "Jogue Musclog no Game Boy",
-          "description": "Jogue no navegador a pequena versao de Musclog para Game Boy Color e baixe a ROM para uma homenagem fitness de bolso."
+          "description": "Jogue no navegador a pequena versão de Musclog para Game Boy Color e baixe a ROM para uma homenagem fitness de bolso."
         },
         "progress": {
-          "title": "Importacao de progresso do Musclog",
-          "description": "Importe localmente um JSON exportado do Musclog no navegador para explorar peso, nutricao, treinos, humor e medidas em um dashboard desktop."
+          "title": "Importação de progresso do Musclog",
+          "description": "Importe localmente um JSON exportado do Musclog no navegador para explorar peso, nutrição, treinos, humor e medidas em um dashboard desktop."
         },
         "repMarker": {
           "title": "Ferramenta Rep Marker | Musclog",
-          "description": "Envie gravacoes de repeticoes, marque intervalos, visualize graficos de movimento e exporte dados rotulados para as ferramentas de contagem de reps do Musclog."
+          "description": "Envie gravações de repetições, marque intervalos, visualize gráficos de movimento e exporte dados rotulados para as ferramentas de contagem de reps do Musclog."
         },
         "calculator": {
           "title": "Calculadora fitness e de macros | Musclog",
@@ -61,23 +61,23 @@
         },
         "faq": {
           "title": "FAQ do Musclog",
-          "description": "Encontre respostas sobre privacidade, calculos nutricionais, acompanhamento de treinos, recursos de IA e metodologia fitness open source do Musclog."
+          "description": "Encontre respostas sobre privacidade, cálculos nutricionais, acompanhamento de treinos, recursos de IA e metodologia fitness open source do Musclog."
         },
         "contact": {
           "title": "Contato Musclog",
-          "description": "Fale com o Musclog para suporte, perguntas, relatos de bugs ou colaboracao open source em fitness e nutricao privados."
+          "description": "Fale com o Musclog para suporte, perguntas, relatos de bugs ou colaboração open source em fitness e nutrição privados."
         },
         "privacy": {
-          "title": "Politica de privacidade do Musclog",
-          "description": "Leia como o Musclog lida com dados do app, analytics do site, provedores opcionais de IA, armazenamento local-first, criptografia, permissoes e escolhas de privacidade."
+          "title": "Política de privacidade do Musclog",
+          "description": "Leia como o Musclog lida com dados do app, analytics do site, provedores opcionais de IA, armazenamento local-first, criptografia, permissões e escolhas de privacidade."
         },
         "terms": {
-          "title": "Termos e condicoes do Musclog",
-          "description": "Revise os termos e condicoes de uso do Musclog, incluindo escopo do servico, responsabilidade, garantias, lei aplicavel e contato."
+          "title": "Termos e condições do Musclog",
+          "description": "Revise os termos e condições de uso do Musclog, incluindo escopo do serviço, responsabilidade, garantias, lei aplicável e contato."
         },
         "test": {
-          "title": "Uploader de graficos debug | Musclog",
-          "description": "Uma rota de desenvolvimento noindex para enviar e previsualizar dados de graficos de repeticoes ao criar as ferramentas de gravacao do Musclog."
+          "title": "Uploader de gráficos debug | Musclog",
+          "description": "Uma rota de desenvolvimento noindex para enviar e previsualizar dados de gráficos de repetições ao criar as ferramentas de gravação do Musclog."
         },
         "alternatives": {
           "title": "Musclog vs. alternativas — Comparação honesta de apps",
@@ -100,40 +100,40 @@
           "description": "Explore todas as tags usadas no blog do Musclog. Quanto maior a tag, mais artigos a usam."
         },
         "tools": {
-          "title": "Ferramentas e calculadoras gratis para quem treina | Musclog",
-          "description": "Calculadoras gratis para quem treina com pesos: 1RM, anilhas, aquecimento, RPE, proteina, deficit calorico e carboidratos liquidos. Com as mesmas contas do app Musclog."
+          "title": "Ferramentas e calculadoras grátis para quem treina | Musclog",
+          "description": "Calculadoras grátis para quem treina com pesos: 1RM, anilhas, aquecimento, RPE, proteína, déficit calórico e carboidratos líquidos. Com as mesmas contas do app Musclog."
         },
         "toolOneRepMax": {
-          "title": "Calculadora de 1RM (repeticao maxima) | Musclog",
-          "description": "Estime sua repeticao maxima a partir de uma serie de 1 a 10 repeticoes, com repeticoes em reserva e uma tabela de percentuais do 1RM."
+          "title": "Calculadora de 1RM (repetição máxima) | Musclog",
+          "description": "Estime sua repetição máxima a partir de uma série de 1 a 10 repetições, com repetições em reserva e uma tabela de percentuais do 1RM."
         },
         "toolPlateCalculator": {
           "title": "Calculadora de anilhas: o que colocar na barra | Musclog",
-          "description": "Informe a carga desejada e as anilhas da sua academia. Voce recebe as anilhas de cada lado da barra, em kg ou lb, com o peso de barra que quiser."
+          "description": "Informe a carga desejada e as anilhas da sua academia. Você recebe as anilhas de cada lado da barra, em kg ou lb, com o peso de barra que quiser."
         },
         "toolStrengthLevel": {
-          "title": "Nivel de forca pelo seu peso corporal | Musclog",
-          "description": "Veja em que nivel de forca esta seu agachamento, supino, levantamento terra ou outro exercicio para o seu peso e sexo. Uma faixa, nunca um percentil."
+          "title": "Nível de força pelo seu peso corporal | Musclog",
+          "description": "Veja em que nível de força está seu agachamento, supino, levantamento terra ou outro exercício para o seu peso e sexo. Uma faixa, nunca um percentil."
         },
         "toolWarmUpCalculator": {
-          "title": "Calculadora de series de aquecimento | Musclog",
-          "description": "Series de aquecimento para sua carga de trabalho, comecando pela barra vazia e com anilhas que voce realmente consegue montar."
+          "title": "Calculadora de séries de aquecimento | Musclog",
+          "description": "Séries de aquecimento para sua carga de trabalho, começando pela barra vazia e com anilhas que você realmente consegue montar."
         },
         "toolRpeChart": {
           "title": "Tabela de RPE e RIR com calculadora de carga | Musclog",
-          "description": "Tabela de RPE e repeticoes em reserva, com uma calculadora: a partir de uma serie feita, qual carga corresponde a outra meta de repeticoes e RPE."
+          "description": "Tabela de RPE e repetições em reserva, com uma calculadora: a partir de uma série feita, qual carga corresponde a outra meta de repetições e RPE."
         },
         "toolProteinCalculator": {
-          "title": "Calculadora de proteina: quanta proteina por dia | Musclog",
-          "description": "Proteina diaria em gramas por quilo de peso para o seu objetivo, limitada por um peso de referencia para que um peso alto nao a infle."
+          "title": "Calculadora de proteína: quanta proteína por dia | Musclog",
+          "description": "Proteína diária em gramas por quilo de peso para o seu objetivo, limitada por um peso de referência para que um peso alto não a infle."
         },
         "toolCalorieDeficit": {
-          "title": "Calculadora de deficit calorico e data da meta | Musclog",
-          "description": "Calcule as calorias diarias para chegar a um peso-alvo em uma data, com uma faixa honesta e um aviso quando o ritmo e rapido demais."
+          "title": "Calculadora de déficit calórico e data da meta | Musclog",
+          "description": "Calcule as calorias diárias para chegar a um peso-alvo em uma data, com uma faixa honesta e um aviso quando o ritmo é rápido demais."
         },
         "toolNetCarbs": {
           "title": "Carboidratos liquidos e totais: conversor | Musclog",
-          "description": "Rotulos dos EUA contam a fibra dentro dos carboidratos e os da UE nao. Converta entre carboidratos liquidos e totais."
+          "description": "Rótulos dos EUA contam a fibra dentro dos carboidratos e os da UE não. Converta entre carboidratos líquidos e totais."
         },
         "toolProgressiveOverload": {
           "title": "Calculadora de sobrecarga progressiva | Musclog",
@@ -152,8 +152,8 @@
           "description": "Baixe um diário alimentar grátis para imprimir em A4 ou US Letter: macros já calculados, ou por 100 g para você fazer as contas. Além de uma planilha que faz as contas para você."
         },
         "programs": {
-          "title": "Programas de treino gratis | Musclog",
-          "description": "Programas gratis: push pull legs, upper lower, full body e mais. Cada dia, exercicio, serie e repeticao esta listado e voce abre no Musclog."
+          "title": "Programas de treino grátis | Musclog",
+          "description": "Programas grátis: push pull legs, upper lower, full body e mais. Cada dia, exercício, série e repetição está listado e você abre no Musclog."
         },
         "alternativesStrong": {
           "title": "Musclog vs Strong | Musclog",

@@ -226,6 +226,36 @@ describe('presence analysis', () => {
       expect(result[0].impressions).toBe(100);
       expect(result[0].pages.map((p) => p.page)).toEqual(['/blog/a', '/blog/b']);
     });
+
+    it('treats translations and the unprefixed English copy of one page as one page', () => {
+      const rows = [
+        row('push pull legs', `${SITE}/programs/push-pull-legs`, 0, 22, 21),
+        row('push pull legs', `${SITE}/en/programs/push-pull-legs`, 0, 10, 15),
+        row('push pull legs', `${SITE}/fr/programs/push-pull-legs`, 0, 26, 18),
+        row('push pull legs', `${SITE}/de/programs/push-pull-legs`, 0, 15, 42),
+      ];
+
+      expect(analysis.findCannibalization(rows)).toEqual([]);
+    });
+
+    it('still reports two different routes, with each route summed across its translations', () => {
+      const rows = [
+        row('deload', `${SITE}/en/blog/deload`, 0, 30, 6),
+        row('deload', `${SITE}/blog/deload`, 0, 10, 8),
+        row('deload', `${SITE}/es/blog/deload`, 0, 20, 12),
+        row('deload', `${SITE}/tools/deload-calculator`, 0, 40, 9),
+      ];
+
+      const [finding] = analysis.findCannibalization(rows);
+
+      expect(finding.impressions).toBe(100);
+      expect(finding.pages.map((p) => p.page)).toEqual([
+        '/blog/deload',
+        '/tools/deload-calculator',
+      ]);
+      expect(finding.pages[0].impressions).toBe(60);
+      expect(finding.pages[0].position).toBeCloseTo((30 * 6 + 10 * 8 + 20 * 12) / 60);
+    });
   });
 
   describe('findQuestionQueries', () => {
