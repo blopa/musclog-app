@@ -1,5 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 
+import { getCurrentRoute } from '@/utils/currentRoute';
+import { reportModalEvent } from '@/utils/modalTelemetry';
 import {
   createNestedModalTracker,
   NESTED_MODAL_MAX_HOLD_MS,
@@ -35,7 +37,20 @@ export function useNestedModalGuard(visible: boolean) {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const check = () => {
       const wait = tracker.msUntilIdle();
-      if (wait <= 0 || Date.now() - startedAt >= NESTED_MODAL_MAX_HOLD_MS) {
+      if (wait <= 0) {
+        setHeld(false);
+        return;
+      }
+
+      if (Date.now() - startedAt >= NESTED_MODAL_MAX_HOLD_MS) {
+        const stillPresented = tracker.presentedCount();
+        if (stillPresented > 0) {
+          reportModalEvent('ios-modal-hold-expired', 'nested-still-presented', {
+            stillPresented: String(stillPresented),
+            route: getCurrentRoute(),
+          });
+        }
+
         setHeld(false);
         return;
       }

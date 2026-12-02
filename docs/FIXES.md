@@ -1399,6 +1399,31 @@ Not covered: a modal that is presented over another modal it is not rendered ins
 see above), and `ZoomableImageModal`, which uses the native `Modal` directly. If the empty screen
 still happens on a device after this, the next suspect is a dismissal that outlasts the settle time.
 
+### Seeing these modal faults in production (Sentry)
+
+Two events, both reported only when something went wrong (a hold alone is the normal way a nested
+close ends, so it is never reported), tags only, once per session per shape
+(`utils/modalTelemetry.ts`, through `captureMessage`, so the "Anonymous bug report" setting rules):
+
+- `ios-modal-not-presented` (`hooks/useModalPresentationWatchdog.ts`, used by `Modal.ios.tsx` and
+  `ZoomableImageModal`): React Native fires `onShow` from the completion block of
+  `presentViewController`, which UIKit never runs for a request it drops, so a modal that is
+  presented but gives no `onShow` within `MODAL_PRESENTATION_TIMEOUT_MS` (3 s, restarted while the
+  app is not active) is a dropped presentation. The `shape` tag says what JS knew: `beside-another`
+  (a sibling modal was up: the old sibling-modals bug), `inside-another` (rendered inside a modal
+  that was up) or `alone` (JS knew of no other modal: a native controller JS cannot see is
+  presenting, which is how the empty screen above would show up on the next app-started modal).
+  Known false positive: a modal made visible inside a screen that is not in the window (a kept-alive
+  hidden tab) is not presented until that screen returns, and reads as `alone`.
+- `ios-modal-hold-expired` (`useNestedModalGuard`): the guard reached `NESTED_MODAL_MAX_HOLD_MS`
+  with a nested modal still presented, so it gave up and the parent was dismissed with a child
+  still up (the shape that caused the empty screen). It is the precondition, not the symptom.
+
+Events carry `route` (`utils/currentRoute.ts`, the router segments `AppBoot` keeps up to date: file
+names, never values) because Sentry breadcrumbs are off. The empty screen itself cannot be seen from
+JS: `onDismiss` fires from UIKit's completion block even when only the child was dismissed, and
+React Native exposes no view of the native controller hierarchy.
+
 ## iOS header and tap-target consistency
 
 - A component placed in React Navigation's `headerRight`/`headerLeft` is wrapped in an iOS native

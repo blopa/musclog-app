@@ -2,11 +2,15 @@ import { act, render, screen } from '@testing-library/react';
 import { createElement } from 'react';
 
 import { NestedModalContext, useNestedModalGuard } from '@/hooks/useNestedModalGuard';
+import { setCurrentRoute } from '@/utils/currentRoute';
+import { reportModalEvent } from '@/utils/modalTelemetry';
 import {
   NESTED_MODAL_MAX_HOLD_MS,
   NESTED_MODAL_POLL_MS,
   NESTED_MODAL_SETTLE_MS,
 } from '@/utils/nestedModals';
+
+jest.mock('@/utils/modalTelemetry', () => ({ reportModalEvent: jest.fn() }));
 
 type TreeProps = {
   parentVisible: boolean;
@@ -57,6 +61,7 @@ describe('useNestedModalGuard', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     jest.setSystemTime(new Date(2026, 11, 2, 12, 0, 0, 0));
+    jest.mocked(reportModalEvent).mockClear();
   });
 
   afterEach(() => {
@@ -117,6 +122,46 @@ describe('useNestedModalGuard', () => {
 
     advance(NESTED_MODAL_POLL_MS * 2);
     expect(parentPresented()).toBe('false');
+  });
+
+  it('reports the guard giving up while a nested modal is still presented', () => {
+    setCurrentRoute(['app', '(tabs)', 'nutrition', 'food']);
+    const { rerender } = render(createElement(Tree, { parentVisible: true, child: 'visible' }));
+
+    rerender(createElement(Tree, { parentVisible: false, child: 'visible' }));
+    advance(NESTED_MODAL_MAX_HOLD_MS * 3);
+
+    expect(reportModalEvent).toHaveBeenCalledTimes(1);
+    expect(reportModalEvent).toHaveBeenCalledWith(
+      'ios-modal-hold-expired',
+      'nested-still-presented',
+      {
+        stillPresented: '1',
+        route: 'app/(tabs)/nutrition/food',
+      }
+    );
+  });
+
+  it('reports nothing when the hold ends because the nested modal left', () => {
+    const { rerender } = render(createElement(Tree, { parentVisible: true, child: 'visible' }));
+
+    rerender(createElement(Tree, { parentVisible: false, child: 'absent' }));
+    advance(NESTED_MODAL_MAX_HOLD_MS * 3);
+
+    expect(parentPresented()).toBe('false');
+    expect(reportModalEvent).not.toHaveBeenCalled();
+  });
+
+  it('reports nothing when the nested modal left but the settle time was cut short', () => {
+    const { rerender } = render(createElement(Tree, { parentVisible: true, child: 'visible' }));
+
+    rerender(createElement(Tree, { parentVisible: false, child: 'visible' }));
+    advance(NESTED_MODAL_MAX_HOLD_MS - NESTED_MODAL_POLL_MS * 2);
+    rerender(createElement(Tree, { parentVisible: false, child: 'absent' }));
+    advance(NESTED_MODAL_MAX_HOLD_MS);
+
+    expect(parentPresented()).toBe('false');
+    expect(reportModalEvent).not.toHaveBeenCalled();
   });
 
   it('cancels the hold when the parent is shown again', () => {

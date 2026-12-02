@@ -15,6 +15,7 @@ import { SnackbarHost } from '@/components/SnackbarHost';
 import { IconButton } from '@/components/theme/IconButton';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
+import { useModalPresentationWatchdog } from '@/hooks/useModalPresentationWatchdog';
 import { shareImage } from '@/utils/shareImage';
 
 import {
@@ -38,6 +39,7 @@ const SPRING = { damping: 20, stiffness: 220 } as const;
 export function ZoomableImageModal({ visible, onClose, uri }: ZoomableImageModalProps) {
   const { t } = useTranslation();
   const { showSnackbar } = useSnackbar();
+  const handleShow = useModalPresentationWatchdog(visible);
   const insets = useAppSafeAreaInsets();
   const [isSharing, setIsSharing] = useState(false);
 
@@ -191,6 +193,7 @@ export function ZoomableImageModal({ visible, onClose, uri }: ZoomableImageModal
       animationType="fade"
       onRequestClose={handleClose}
       onDismiss={reset}
+      onShow={handleShow}
       statusBarTranslucent
     >
       <GestureHandlerRootView style={styles.root}>

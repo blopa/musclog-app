@@ -21,6 +21,19 @@ describe('createNestedModalTracker', () => {
     expect(setup().tracker.msUntilIdle()).toBe(0);
   });
 
+  it('counts the nested modals that are presented right now', () => {
+    const { tracker } = setup();
+    const leaveFirst = tracker.enter();
+    tracker.enter();
+
+    expect(tracker.presentedCount()).toBe(2);
+
+    leaveFirst();
+    leaveFirst();
+
+    expect(tracker.presentedCount()).toBe(1);
+  });
+
   it('asks to poll while a nested modal is presented', () => {
     const { tracker } = setup();
     tracker.enter();

@@ -5,6 +5,7 @@ export const NESTED_MODAL_MAX_HOLD_MS = 1500;
 export type NestedModalTracker = {
   enter: () => () => void;
   msUntilIdle: () => number;
+  presentedCount: () => number;
 };
 
 export function createNestedModalTracker(now: () => number = Date.now): NestedModalTracker {
@@ -26,6 +27,7 @@ export function createNestedModalTracker(now: () => number = Date.now): NestedMo
         lastLeftAt = now();
       };
     },
+    presentedCount: () => presented,
     msUntilIdle: () => {
       if (presented > 0) {
         return NESTED_MODAL_POLL_MS;
