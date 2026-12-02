@@ -17,9 +17,9 @@ describe('iOS themed modal nesting guard', () => {
     expect(IOS_MODAL).not.toContain('onShow={onShow}');
   });
 
-  it('watches the zoomable image modal, which uses the native modal directly', () => {
-    expect(ZOOMABLE_MODAL).toContain('useModalPresentationWatchdog(visible)');
-    expect(ZOOMABLE_MODAL).toContain('onShow={handleShow}');
+  it('guards the zoomable image modal by building it on the themed modal', () => {
+    expect(ZOOMABLE_MODAL).toContain("from '@/components/theme/Modal'");
+    expect(ZOOMABLE_MODAL).not.toMatch(/import\s*\{[^}]*\bModal\b[^}]*\}\s*from\s*'react-native'/);
   });
 
   it('lets nested modals find their parent through the context', () => {

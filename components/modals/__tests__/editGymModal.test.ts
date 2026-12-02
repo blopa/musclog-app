@@ -13,6 +13,7 @@ let mockPicker: any = null;
 const mockButtons = new Map<string, any>();
 let mockAccountUnits: 'metric' | 'imperial' = 'metric';
 
+jest.mock('@/utils/sentry', () => ({ reportMessage: jest.fn() }));
 jest.mock('lucide-react-native', () => ({ Minus: () => null, Plus: () => null, X: () => null }));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({

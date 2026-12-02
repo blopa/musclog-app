@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useRef } from 'react';
-import { AppState, Platform } from 'react-native';
+import { AppState } from 'react-native';
 
 import { NestedModalContext } from '@/hooks/useNestedModalGuard';
 import { cancelOrphanCheck, scheduleOrphanCheck } from '@/services/modalOrphanGuard';
@@ -16,7 +16,7 @@ export function useModalPresentationWatchdog(presented: boolean, onShow?: () => 
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
-    if (!presented || Platform.OS !== 'ios') {
+    if (!presented) {
       return undefined;
     }
 

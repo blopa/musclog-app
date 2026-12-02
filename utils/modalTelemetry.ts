@@ -1,9 +1,14 @@
-import { captureMessage } from './sentry';
-
-export type ModalTelemetryEvent =
-  'ios-modal-not-presented' | 'ios-modal-hold-expired' | 'ios-modal-orphaned';
+import { reportMessage } from './sentry';
 
 export type ModalDropShape = 'beside-another' | 'inside-another' | 'alone';
+
+type ModalEventShapes = {
+  'ios-modal-not-presented': ModalDropShape;
+  'ios-modal-hold-expired': 'nested-still-presented';
+  'ios-modal-orphaned': 'healed' | 'healed-stacked' | 'not-healed';
+};
+
+export type ModalTelemetryEvent = keyof ModalEventShapes;
 
 const LEVELS: Record<ModalTelemetryEvent, 'warning' | 'error'> = {
   'ios-modal-not-presented': 'warning',
@@ -21,9 +26,9 @@ export function dropShape(nested: boolean, others: number): ModalDropShape {
   return nested ? 'inside-another' : 'beside-another';
 }
 
-export function reportModalEvent(
-  event: ModalTelemetryEvent,
-  shape: string,
+export function reportModalEvent<Event extends ModalTelemetryEvent>(
+  event: Event,
+  shape: ModalEventShapes[Event],
   tags: Record<string, string> = {}
 ): void {
   const key = `${event}:${shape}`;
@@ -33,11 +38,9 @@ export function reportModalEvent(
 
   reported.add(key);
 
-  try {
-    void captureMessage(event, {
-      level: LEVELS[event],
-      tags: { ...tags, shape },
-      fingerprint: [event, shape],
-    }).catch(() => {});
-  } catch {}
+  reportMessage(event, {
+    level: LEVELS[event],
+    tags: { ...tags, shape },
+    fingerprint: [event, shape],
+  });
 }

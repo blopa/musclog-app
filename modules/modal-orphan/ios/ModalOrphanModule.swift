@@ -7,12 +7,8 @@ private let reactModalControllerClass = "RCTFabricModalHostViewController"
 
 private enum ModalOrphan {
   static func find() -> UIViewController? {
-    guard UIApplication.shared.applicationState == .active, let root = rootViewController() else {
-      return nil
-    }
-
-    guard let top = topPresented(from: root),
-      top !== root,
+    guard let root = rootViewController(),
+      let top = topPresented(from: root),
       isSettled(top),
       NSStringFromClass(type(of: top)) == reactModalControllerClass
     else {
@@ -20,22 +16,6 @@ private enum ModalOrphan {
     }
 
     return top
-  }
-
-  static func identity(of controller: UIViewController) -> String {
-    String(UInt(bitPattern: ObjectIdentifier(controller)))
-  }
-
-  static func depth(of controller: UIViewController) -> Int {
-    var depth = 0
-    var current: UIViewController? = controller
-
-    while let presenting = current?.presentingViewController {
-      depth += 1
-      current = presenting
-    }
-
-    return depth
   }
 
   private static func rootViewController() -> UIViewController? {
@@ -76,6 +56,24 @@ private enum ModalOrphan {
   }
 }
 
+private extension UIViewController {
+  var orphanId: String {
+    String(UInt(bitPattern: ObjectIdentifier(self)))
+  }
+
+  var presentationDepth: Int {
+    var depth = 0
+    var current = presentingViewController
+
+    while let presenter = current {
+      depth += 1
+      current = presenter.presentingViewController
+    }
+
+    return depth
+  }
+}
+
 public class ModalOrphanModule: Module {
   public func definition() -> ModuleDefinition {
     Name("ModalOrphan")
@@ -86,23 +84,25 @@ public class ModalOrphanModule: Module {
       }
 
       return [
-        "id": ModalOrphan.identity(of: orphan),
+        "id": orphan.orphanId,
         "contentViews": orphan.view.subviews.count,
-        "depth": ModalOrphan.depth(of: orphan),
+        "depth": orphan.presentationDepth,
       ]
     }.runOnQueue(.main)
 
     AsyncFunction("dismissOrphan") { (id: String, promise: Promise) in
-      guard let orphan = ModalOrphan.find(),
-        ModalOrphan.identity(of: orphan) == id,
-        let presenter = orphan.presentingViewController
-      else {
-        promise.resolve(false)
+      guard let orphan = ModalOrphan.find(), orphan.orphanId == id else {
+        promise.resolve("gone")
+        return
+      }
+
+      guard let presenter = orphan.presentingViewController else {
+        promise.resolve("blocked")
         return
       }
 
       presenter.dismiss(animated: false) {
-        promise.resolve(true)
+        promise.resolve(orphan.presentingViewController == nil ? "dismissed" : "blocked")
       }
     }.runOnQueue(.main)
   }

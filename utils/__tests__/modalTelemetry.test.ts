@@ -1,7 +1,7 @@
 import { dropShape, reportModalEvent } from '../modalTelemetry';
-import { captureMessage } from '../sentry';
+import { reportMessage } from '../sentry';
 
-jest.mock('../sentry', () => ({ captureMessage: jest.fn().mockResolvedValue(undefined) }));
+jest.mock('../sentry', () => ({ reportMessage: jest.fn() }));
 
 describe('dropShape', () => {
   it('says alone when no other modal is presented', () => {
@@ -17,44 +17,38 @@ describe('dropShape', () => {
 
 describe('reportModalEvent', () => {
   beforeEach(() => {
-    jest.mocked(captureMessage).mockClear();
+    jest.mocked(reportMessage).mockClear();
   });
 
   it('sends one grouped message per event and shape, with tags only', () => {
-    reportModalEvent('ios-modal-not-presented', 'shape-a', { route: 'app/food', others: '1' });
+    reportModalEvent('ios-modal-not-presented', 'alone', { route: 'app/food', others: '1' });
 
-    expect(captureMessage).toHaveBeenCalledWith('ios-modal-not-presented', {
+    expect(reportMessage).toHaveBeenCalledWith('ios-modal-not-presented', {
       level: 'warning',
-      tags: { route: 'app/food', others: '1', shape: 'shape-a' },
-      fingerprint: ['ios-modal-not-presented', 'shape-a'],
+      tags: { route: 'app/food', others: '1', shape: 'alone' },
+      fingerprint: ['ios-modal-not-presented', 'alone'],
     });
   });
 
   it('reports an orphaned modal controller as an error', () => {
-    reportModalEvent('ios-modal-orphaned', 'shape-e', { route: 'app/food' });
+    reportModalEvent('ios-modal-orphaned', 'not-healed', { route: 'app/food' });
 
-    expect(captureMessage).toHaveBeenCalledWith('ios-modal-orphaned', {
+    expect(reportMessage).toHaveBeenCalledWith('ios-modal-orphaned', {
       level: 'error',
-      tags: { route: 'app/food', shape: 'shape-e' },
-      fingerprint: ['ios-modal-orphaned', 'shape-e'],
+      tags: { route: 'app/food', shape: 'not-healed' },
+      fingerprint: ['ios-modal-orphaned', 'not-healed'],
     });
   });
 
   it('reports each event and shape once per session', () => {
-    reportModalEvent('ios-modal-hold-expired', 'shape-b');
-    reportModalEvent('ios-modal-hold-expired', 'shape-b');
+    reportModalEvent('ios-modal-hold-expired', 'nested-still-presented');
+    reportModalEvent('ios-modal-hold-expired', 'nested-still-presented');
 
-    expect(captureMessage).toHaveBeenCalledTimes(1);
+    expect(reportMessage).toHaveBeenCalledTimes(1);
 
-    reportModalEvent('ios-modal-hold-expired', 'shape-c');
-    reportModalEvent('ios-modal-not-presented', 'shape-b');
+    reportModalEvent('ios-modal-orphaned', 'healed');
+    reportModalEvent('ios-modal-orphaned', 'healed-stacked');
 
-    expect(captureMessage).toHaveBeenCalledTimes(3);
-  });
-
-  it('never throws when sending fails', () => {
-    jest.mocked(captureMessage).mockRejectedValueOnce(new Error('offline'));
-
-    expect(() => reportModalEvent('ios-modal-not-presented', 'shape-d')).not.toThrow();
+    expect(reportMessage).toHaveBeenCalledTimes(3);
   });
 });

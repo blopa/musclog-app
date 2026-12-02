@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
-import { AppState, Platform } from 'react-native';
+import { AppState } from 'react-native';
 
 import {
   MODAL_PRESENTATION_TIMEOUT_MS,
@@ -16,17 +16,13 @@ jest.mock('@/services/modalOrphanGuard', () => ({
   cancelOrphanCheck: jest.fn(),
   scheduleOrphanCheck: jest.fn(),
 }));
-jest.mock('@/utils/sentry', () => ({ captureMessage: jest.fn() }));
+jest.mock('@/utils/sentry', () => ({ reportMessage: jest.fn() }));
 jest.mock('@/utils/modalTelemetry', () => ({
   ...jest.requireActual('@/utils/modalTelemetry'),
   reportModalEvent: jest.fn(),
 }));
 
 let appState = 'active';
-
-const setPlatform = (os: string) => {
-  (Platform as { OS: string }).OS = os;
-};
 
 function advance(ms: number) {
   act(() => {
@@ -56,14 +52,12 @@ describe('useModalPresentationWatchdog', () => {
     jest.mocked(scheduleOrphanCheck).mockClear();
     jest.spyOn(AppState, 'currentState', 'get').mockImplementation(() => appState as never);
     appState = 'active';
-    setPlatform('ios');
     setCurrentRoute(['app', '(tabs)', 'nutrition', 'food']);
   });
 
   afterEach(() => {
     jest.useRealTimers();
     jest.restoreAllMocks();
-    setPlatform('web');
   });
 
   it('reports nothing when the modal reports it was shown in time', () => {
@@ -176,14 +170,6 @@ describe('useModalPresentationWatchdog', () => {
     expect(reportModalEvent).toHaveBeenCalledTimes(1);
   });
 
-  it('does nothing outside iOS', () => {
-    setPlatform('android');
-    renderModal(true);
-
-    advance(MODAL_PRESENTATION_TIMEOUT_MS * 2);
-
-    expect(reportModalEvent).not.toHaveBeenCalled();
-  });
   it('asks for an orphan check once the last presented modal is gone', () => {
     const modal = renderModal(true);
     expect(scheduleOrphanCheck).not.toHaveBeenCalled();
@@ -210,13 +196,5 @@ describe('useModalPresentationWatchdog', () => {
 
     renderModal(true);
     expect(cancelOrphanCheck).toHaveBeenCalledTimes(1);
-  });
-
-  it('never asks for an orphan check outside iOS', () => {
-    setPlatform('android');
-    renderModal(true).unmount();
-
-    expect(scheduleOrphanCheck).not.toHaveBeenCalled();
-    expect(cancelOrphanCheck).not.toHaveBeenCalled();
   });
 });

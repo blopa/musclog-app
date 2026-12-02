@@ -1404,8 +1404,9 @@ wraps its nested modals in `<NestedModalScope closer={nested}>` and closes throu
 `nested.closeAfterNested()`, which closes at once when nothing nested is presented and otherwise
 takes the nested modals down first and calls `onClose` once they have left (same settle time and
 cap). The scope forwards each nested modal to the host modal's own guard too. On Android and web
-nothing registers, so it always closes at once. `ZoomableImageModal` (React Native's `Modal`)
-registers with its host through `useRegisterNestedModal`. The ESLint rule
+nothing registers, so it always closes at once. `ZoomableImageModal` is built on the themed `Modal`
+(it used React Native's `Modal` directly until 2026-12-02, which needed its own registration and
+had no app-lock cover), so it registers with its host like any other modal. The ESLint rule
 `local/close-host-after-nested-modals` (error) reports a modal rendered inside another modal (or a
 `*Shell`) whose callback calls the component's `onClose`, or a local function that does. Verified on
 the iOS simulator for the food diary search flows; the camera flows could not be run there (no
@@ -1425,7 +1426,7 @@ close ends, so it is never reported), tags only, once per session per shape
 (`utils/modalTelemetry.ts`, through `captureMessage`, so the "Anonymous bug report" setting rules):
 
 - `ios-modal-not-presented` (`hooks/useModalPresentationWatchdog.ts`, used by `Modal.ios.tsx` and
-  `ZoomableImageModal`): React Native fires `onShow` from the completion block of
+  `ZoomableImageModal` through it): React Native fires `onShow` from the completion block of
   `presentViewController`, which UIKit never runs for a request it drops, so a modal that is
   presented but gives no `onShow` within `MODAL_PRESENTATION_TIMEOUT_MS` (3 s, restarted while the
   app is not active) is a dropped presentation. The `shape` tag says what JS knew: `beside-another`
@@ -1451,16 +1452,19 @@ controller hierarchy. `modules/modal-orphan` (iOS only, Swift, does nothing unti
   `RCTFabricModalHostViewController` (what React Native 0.88 presents every `Modal` with), has
   settled (not being presented, dismissed or moved, no transition coordinator) and the app is
   active; `dismissOrphan(id)` dismisses it without animation, only when it is still the same
-  controller.
+  controller, and answers `dismissed`, `gone` (it was no longer the same controller, nothing to heal)
+  or `blocked` (still presented after the dismissal).
 - `services/modalOrphanGuard.ts` decides when to ask. `useModalPresentationWatchdog` counts every
   presented React Native modal (`utils/presentedModals.ts`); when the count reaches 0 it schedules a
   check `ORPHAN_SETTLE_MS` (2 s) later, and any modal presented meanwhile cancels it. The orphan must
   be seen twice, `ORPHAN_CONFIRM_MS` (1 s) apart, with the same identity, and the count must still be
   0 each time, before it is dismissed. Up to `ORPHAN_MAX_ROUNDS` (3) stacked orphans are cleared in
-  one check. It reports `ios-modal-orphaned` (error; `shape` `healed` or `not-healed`, plus
+  one check. It reports `ios-modal-orphaned` (error; `shape` `healed`, `healed-stacked` for a second
+  or third orphan in one check, or `not-healed` for `blocked`; a `gone` answer reports nothing; plus
   `contentViews`, the controller's direct subview count, `depth` and `round`) after dismissing.
+  The shape carries the round because `reportModalEvent` sends each event and shape once a session.
 - The safety rests on one invariant: a React Native modal presented while JS counts none is an
-  orphan, because the app presents them only through `Modal.ios.tsx` and `ZoomableImageModal`
+  orphan, because the app presents them only through `Modal.ios.tsx`
   (`utils/__tests__/modalOrphan.test.ts` fails when any other file imports `Modal` from
   `react-native`, and when an upgrade renames the controller class; `utils/__tests__/modalOrphanDependencies.test.ts`
   fails when a production dependency other than the two known unused ones, `react-native-gifted-chat`'s

@@ -15,38 +15,54 @@ const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 
 const isCurrent = (mine: number) => mine === generation && presentedModals.presentedCount() === 0;
 
-async function inspect(mine: number, round: number): Promise<void> {
+async function healOrphan(mine: number, round: number): Promise<boolean> {
   const native = modalOrphanModule;
   if (!native || !isCurrent(mine)) {
-    return;
+    return false;
   }
 
   const first = await native.findOrphan();
   if (!first) {
-    return;
+    return false;
   }
 
   await sleep(ORPHAN_CONFIRM_MS);
   if (!isCurrent(mine)) {
-    return;
+    return false;
   }
 
   const second = await native.findOrphan();
   if (!second || second.id !== first.id || !isCurrent(mine)) {
-    return;
+    return false;
   }
 
-  const healed = await native.dismissOrphan(second.id);
-  reportModalEvent('ios-modal-orphaned', healed ? 'healed' : 'not-healed', {
-    route: getCurrentRoute(),
-    contentViews: String(second.contentViews),
-    depth: String(second.depth),
-    round: String(round),
-  });
+  const dismissal = await native.dismissOrphan(second.id);
+  if (dismissal === 'gone') {
+    return false;
+  }
 
-  if (healed && round + 1 < ORPHAN_MAX_ROUNDS) {
+  const healed = dismissal === 'dismissed';
+  reportModalEvent(
+    'ios-modal-orphaned',
+    healed ? (round === 0 ? 'healed' : 'healed-stacked') : 'not-healed',
+    {
+      route: getCurrentRoute(),
+      contentViews: String(second.contentViews),
+      depth: String(second.depth),
+      round: String(round),
+    }
+  );
+
+  return healed;
+}
+
+async function inspect(mine: number): Promise<void> {
+  for (let round = 0; round < ORPHAN_MAX_ROUNDS; round += 1) {
+    if (!(await healOrphan(mine, round))) {
+      return;
+    }
+
     await sleep(ORPHAN_CONFIRM_MS);
-    await inspect(mine, round + 1);
   }
 }
 
@@ -66,7 +82,7 @@ export function scheduleOrphanCheck(): void {
   const mine = generation;
   timer = setTimeout(() => {
     timer = undefined;
-    inspect(mine, 0).catch((error) => {
+    inspect(mine).catch((error) => {
       void handleError(error, 'modalOrphanGuard.inspect', { showSnackbar: false });
     });
   }, ORPHAN_SETTLE_MS);

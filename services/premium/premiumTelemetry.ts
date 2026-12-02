@@ -4,24 +4,22 @@ import {
   type PremiumStage,
 } from '@/utils/premium/premiumReport';
 import type { PremiumActionFailure } from '@/utils/premium/premiumState';
-import { captureMessage } from '@/utils/sentry';
+import { reportMessage } from '@/utils/sentry';
 
 export function reportPremiumFailure(
   stage: PremiumStage,
   failure: PremiumActionFailure,
   detail?: PremiumReportDetail
 ): void {
-  try {
-    const report = premiumFailureReport(stage, failure, detail);
+  const report = premiumFailureReport(stage, failure, detail);
 
-    if (!report) {
-      return;
-    }
+  if (!report) {
+    return;
+  }
 
-    void captureMessage(report.message, {
-      level: report.level,
-      tags: report.tags,
-      fingerprint: report.fingerprint,
-    }).catch(() => {});
-  } catch {}
+  reportMessage(report.message, {
+    level: report.level,
+    tags: report.tags,
+    fingerprint: report.fingerprint,
+  });
 }

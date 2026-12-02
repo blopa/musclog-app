@@ -13,7 +13,6 @@ const MODAL_CONTROLLER_HEADER =
   'node_modules/react-native/React/Fabric/Mounting/ComponentViews/Modal/RCTFabricModalHostViewController.h';
 
 const RN_MODAL_IMPORTERS = [
-  'components/ZoomableImageModal.tsx',
   'components/theme/Modal.ios.tsx',
   'components/theme/Modal.tsx',
   'components/theme/Modal.web.tsx',
@@ -65,12 +64,20 @@ describe('the modal orphan module', () => {
 
     expect(functions.sort()).toEqual(['dismissOrphan', 'findOrphan']);
     expect(MODULE_INDEX).toContain('findOrphan(): Promise<OrphanedModal | null>');
-    expect(MODULE_INDEX).toContain('dismissOrphan(id: string): Promise<boolean>');
+    expect(MODULE_INDEX).toContain('dismissOrphan(id: string): Promise<OrphanDismissal>');
+  });
+
+  it('answers a dismissal with exactly the three outcomes the JS type names', () => {
+    const answers = [...SWIFT.matchAll(/promise\.resolve\("(\w+)"\)/g)].map((match) => match[1]);
+    const ternary = SWIFT.match(/\? "(\w+)" : "(\w+)"/)!.slice(1);
+
+    expect([...new Set([...answers, ...ternary])].sort()).toEqual(['blocked', 'dismissed', 'gone']);
+    expect(MODULE_INDEX).toContain("'dismissed' | 'gone' | 'blocked'");
   });
 
   it('only dismisses what it found itself, once it has settled', () => {
-    expect(SWIFT).toContain('ModalOrphan.identity(of: orphan) == id');
-    expect(SWIFT).toContain('applicationState == .active');
+    expect(SWIFT).toContain('orphan.orphanId == id');
+    expect(SWIFT).toContain('.foregroundActive');
     expect(SWIFT).toContain('controller.transitionCoordinator == nil');
   });
 });
@@ -84,8 +91,7 @@ describe('what the self-heal relies on', () => {
     expect(importers.sort()).toEqual([...RN_MODAL_IMPORTERS].sort());
   });
 
-  it('counts both iOS paths that present a React Native modal', () => {
+  it('counts the one iOS path that presents a React Native modal', () => {
     expect(read('components/theme/Modal.ios.tsx')).toContain('useModalPresentationWatchdog(');
-    expect(read('components/ZoomableImageModal.tsx')).toContain('useModalPresentationWatchdog(');
   });
 });

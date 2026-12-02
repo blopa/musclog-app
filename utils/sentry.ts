@@ -7,7 +7,7 @@ import { initializeSentry } from '@/sentry-init';
 import { readRememberedCrashReportConsent } from '@/utils/crashReportConsent';
 import { showSnackbar } from '@/utils/snackbarService';
 
-async function checkConsentAndInitialize(): Promise<boolean> {
+async function checkConsentAndInitialize(notifyOnFailure = true): Promise<boolean> {
   try {
     const settings = await SettingsService.getAnonymousBugReport();
 
@@ -21,9 +21,11 @@ async function checkConsentAndInitialize(): Promise<boolean> {
   } catch (_) {
     const remembered = await readRememberedCrashReportConsent();
 
-    showSnackbar('error', i18n.t('errors.databaseError.title'), {
-      subtitle: i18n.t('errors.databaseError.description'),
-    });
+    if (notifyOnFailure) {
+      showSnackbar('error', i18n.t('errors.databaseError.title'), {
+        subtitle: i18n.t('errors.databaseError.description'),
+      });
+    }
 
     if (remembered === false) {
       return false;
@@ -44,13 +46,21 @@ export const captureException = async (exception: unknown, hint?: EventHint) => 
 
 export const captureMessage = async (
   message: string,
-  captureContext?: CaptureContext | SeverityLevel
+  captureContext?: CaptureContext | SeverityLevel,
+  { notifyOnFailure = true }: { notifyOnFailure?: boolean } = {}
 ) => {
-  const hasConsent = await checkConsentAndInitialize();
+  const hasConsent = await checkConsentAndInitialize(notifyOnFailure);
   if (hasConsent) {
     Sentry.captureMessage(message, captureContext);
   }
 };
+
+export function reportMessage(
+  message: string,
+  captureContext?: CaptureContext | SeverityLevel
+): void {
+  captureMessage(message, captureContext, { notifyOnFailure: false }).catch(() => {});
+}
 
 export async function setSentryUser(user: { id: string; email?: string } | null) {
   const hasConsent = await checkConsentAndInitialize();

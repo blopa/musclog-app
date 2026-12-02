@@ -3,7 +3,7 @@ type Orphan = { id: string; contentViews: number; depth: number };
 const mockNative: {
   current: {
     findOrphan: jest.Mock<Promise<Orphan | null>, []>;
-    dismissOrphan: jest.Mock<Promise<boolean>, [string]>;
+    dismissOrphan: jest.Mock<Promise<'dismissed' | 'gone' | 'blocked'>, [string]>;
   } | null;
 } = { current: null };
 const mockReport = jest.fn();
@@ -35,11 +35,14 @@ function load() {
   return { ...guard!, presentedModals: presented! };
 }
 
-function installNative(find: Array<Orphan | null>, dismissed = true) {
+function installNative(
+  find: Array<Orphan | null>,
+  dismissal: 'dismissed' | 'gone' | 'blocked' = 'dismissed'
+) {
   const queue = [...find];
   const native = {
     findOrphan: jest.fn(async () => (queue.length > 0 ? queue.shift()! : null)),
-    dismissOrphan: jest.fn(async () => dismissed),
+    dismissOrphan: jest.fn(async () => dismissal),
   };
   mockNative.current = native;
 
@@ -185,8 +188,8 @@ describe('modalOrphanGuard', () => {
     expect(native.dismissOrphan).not.toHaveBeenCalled();
   });
 
-  it('reports a controller that changed before it could be dismissed, and stops', async () => {
-    const native = installNative([orphan('a'), orphan('a'), orphan('a')], false);
+  it('reports a controller that stayed on screen after the dismissal, and stops', async () => {
+    const native = installNative([orphan('a'), orphan('a'), orphan('a')], 'blocked');
     const { scheduleOrphanCheck, ORPHAN_SETTLE_MS, ORPHAN_CONFIRM_MS } = load();
 
     scheduleOrphanCheck();
@@ -199,6 +202,18 @@ describe('modalOrphanGuard', () => {
       'not-healed',
       expect.objectContaining({ round: '0' })
     );
+  });
+
+  it('reports nothing when the controller left by itself before it could be dismissed', async () => {
+    const native = installNative([orphan('a'), orphan('a'), orphan('a')], 'gone');
+    const { scheduleOrphanCheck, ORPHAN_SETTLE_MS, ORPHAN_CONFIRM_MS } = load();
+
+    scheduleOrphanCheck();
+    await run(ORPHAN_SETTLE_MS + ORPHAN_CONFIRM_MS * 5);
+
+    expect(native.dismissOrphan).toHaveBeenCalledTimes(1);
+    expect(native.findOrphan).toHaveBeenCalledTimes(2);
+    expect(mockReport).not.toHaveBeenCalled();
   });
 
   it('clears stacked orphans one by one, up to the round limit', async () => {
@@ -214,9 +229,14 @@ describe('modalOrphanGuard', () => {
     expect(native.dismissOrphan.mock.calls.map(([id]) => id)).toEqual(
       ids.slice(0, ORPHAN_MAX_ROUNDS)
     );
+    expect(mockReport.mock.calls.map(([, shape]) => shape)).toEqual([
+      'healed',
+      'healed-stacked',
+      'healed-stacked',
+    ]);
     expect(mockReport).toHaveBeenLastCalledWith(
       'ios-modal-orphaned',
-      'healed',
+      'healed-stacked',
       expect.objectContaining({ round: String(ORPHAN_MAX_ROUNDS - 1) })
     );
   });
