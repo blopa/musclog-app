@@ -153,7 +153,11 @@ module.exports = {
      */
     function checkNode(node) {
       // Children inside a modal container are safe — skip.
-      if (node.type === 'JSXElement' && isModalLike(node.openingElement.name)) {
+      if (
+        node.type === 'JSXElement' &&
+        (isModalLike(node.openingElement.name) ||
+          getJSXName(node.openingElement.name) === 'NestedModalScope')
+      ) {
         return;
       }
 

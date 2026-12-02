@@ -20,6 +20,7 @@ import { useDefaultNutritionGoals } from '@/hooks/useDefaultNutritionGoals';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useIsCramped } from '@/hooks/useIsCramped';
+import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
@@ -42,6 +43,7 @@ type CheckinModalProps = {
 };
 
 export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModalProps) {
+  const nested = useCloseAfterNestedModals(onClose);
   const theme = useTheme();
   const { t } = useTranslation();
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
@@ -170,7 +172,7 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
       }
 
       triggerConfetti(ConfettiActivity.FIRST_MANUAL_NUTRITION_GOAL);
-      onClose();
+      nested.closeAfterNested();
     } catch (e) {
       handleError(e, 'CheckinDetailsModal.handleSave', {
         snackbarMessage: t('nutritionGoals.errorSaving'),
@@ -191,12 +193,14 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
         <View className="items-center justify-center" style={{ paddingVertical: 80 }}>
           <ActivityIndicator color={theme.colors.accent.primary} />
         </View>
-        <NutritionGoalsModal
-          visible={isNutritionGoalsModalVisible}
-          onClose={() => setIsNutritionGoalsModalVisible(false)}
-          onSave={handleGoalsSave}
-          initialGoals={initialGoals}
-        />
+        <NestedModalScope closer={nested}>
+          <NutritionGoalsModal
+            visible={isNutritionGoalsModalVisible}
+            onClose={() => setIsNutritionGoalsModalVisible(false)}
+            onSave={handleGoalsSave}
+            initialGoals={initialGoals}
+          />
+        </NestedModalScope>
       </FullScreenModal>
     );
   }
@@ -534,12 +538,14 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
         </GenericCard>
         <View pointerEvents="none" style={{ height: theme.spacing.margin['3xl'] }} />
       </View>
-      <NutritionGoalsModal
-        visible={isNutritionGoalsModalVisible}
-        onClose={() => setIsNutritionGoalsModalVisible(false)}
-        onSave={handleGoalsSave}
-        initialGoals={initialGoals}
-      />
+      <NestedModalScope closer={nested}>
+        <NutritionGoalsModal
+          visible={isNutritionGoalsModalVisible}
+          onClose={() => setIsNutritionGoalsModalVisible(false)}
+          onSave={handleGoalsSave}
+          initialGoals={initialGoals}
+        />
+      </NestedModalScope>
     </FullScreenModal>
   );
 }

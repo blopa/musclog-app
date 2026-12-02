@@ -10,6 +10,7 @@ import { Button } from '@/components/theme/Button';
 import type { MealType } from '@/database/models';
 import Food, { type MicrosData } from '@/database/models/Food';
 import NutritionLog from '@/database/models/NutritionLog';
+import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
@@ -95,6 +96,7 @@ export function FoodMealDetailsModal({
   onSaved,
   entry,
 }: FoodMealDetailsModalProps) {
+  const nested = useCloseAfterNestedModals(onClose);
   const theme = useTheme();
   const { t } = useTranslation();
   const { units, intuitiveEatingMode, isAiConfigured } = useSettings();
@@ -164,7 +166,7 @@ export function FoodMealDetailsModal({
 
   const handleSaved = () => {
     onSaved();
-    onClose();
+    nested.closeAfterNested();
   };
 
   return (
@@ -252,16 +254,18 @@ export function FoodMealDetailsModal({
         />
       </View>
 
-      {isEditing ? (
-        <FoodMealTrackingDetailsModal
-          visible
-          food={food}
-          foodLog={log}
-          onClose={() => setIsEditing(false)}
-          onFoodTracked={handleSaved}
-          isAiEnabled={isAiConfigured}
-        />
-      ) : null}
+      <NestedModalScope closer={nested}>
+        {isEditing ? (
+          <FoodMealTrackingDetailsModal
+            visible
+            food={food}
+            foodLog={log}
+            onClose={() => setIsEditing(false)}
+            onFoodTracked={handleSaved}
+            isAiEnabled={isAiConfigured}
+          />
+        ) : null}
+      </NestedModalScope>
     </FullScreenModal>
   );
 }

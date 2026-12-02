@@ -67,6 +67,7 @@ module.exports = defineConfig([
       'local/require-sub-modal-cleanup': 'warn',
       // Prevent modal components from being rendered as siblings (iOS UIViewController bug)
       'local/no-sibling-modals': 'warn',
+      'local/close-host-after-nested-modals': 'error',
       // NativeWind drops contentContainerClassName on KeyboardAwareScrollView (silent layout bug)
       'local/no-keyboard-aware-content-container-class': 'error',
       // Sort and group imports
