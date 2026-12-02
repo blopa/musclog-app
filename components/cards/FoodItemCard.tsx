@@ -1,15 +1,24 @@
 import type { LucideIcon } from 'lucide-react-native';
-import { Droplet, Flame, LucideScale, Wheat, Zap } from 'lucide-react-native';
-import { memo } from 'react';
+import {
+  Apple,
+  Coffee,
+  Droplet,
+  EggFried,
+  Flame,
+  LucideScale,
+  Soup,
+  UtensilsCrossed,
+  Wheat,
+  Zap,
+} from 'lucide-react-native';
+import { memo, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, ImageSourcePropType, Text, useWindowDimensions, View } from 'react-native';
 
-import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { ZoomableThumbnail } from '@/components/ZoomableThumbnail';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { useImageFailed } from '@/hooks/useImageFailed';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
@@ -32,6 +41,7 @@ type FoodItemCardProps = {
   carbs?: number;
   fat?: number;
   portion?: number;
+  mealType?: 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'other';
   variant?: 'default' | 'compact';
   intuitiveMode?: boolean;
   timeLabel?: string;
@@ -83,6 +93,14 @@ const MacroItem = ({
   );
 };
 
+const MEAL_ICON_MAP = {
+  breakfast: EggFried,
+  lunch: Soup,
+  dinner: UtensilsCrossed,
+  snack: Apple,
+  other: Coffee,
+} as const;
+
 export const FoodItemCard = memo(function FoodItemCard({
   name,
   description,
@@ -96,6 +114,7 @@ export const FoodItemCard = memo(function FoodItemCard({
   protein,
   carbs,
   fat,
+  mealType,
   portion,
   variant = 'default',
   intuitiveMode = false,
@@ -105,12 +124,12 @@ export const FoodItemCard = memo(function FoodItemCard({
   const { t } = useTranslation();
   const { units } = useSettings();
   const { toDisplay, unitLabel } = useEnergyUnit();
+  const [imageError, setImageError] = useState(false);
   const imageUri =
     image && typeof image === 'object' && !Array.isArray(image) && 'uri' in image
       ? image.uri
       : undefined;
-  const { failed: imageFailed, onError: handleImageError } = useImageFailed(imageUri);
-  const tileSize = variant === 'compact' ? theme.size[10] : theme.size[12];
+  const MealIcon = mealType ? (MEAL_ICON_MAP[mealType] ?? UtensilsCrossed) : UtensilsCrossed;
 
   const p = protein ?? 0;
   const c = carbs ?? 0;
@@ -118,6 +137,20 @@ export const FoodItemCard = memo(function FoodItemCard({
   const g = gramsToDisplay(portion ?? 0, units);
   const massUnit = getMassUnitLabel(units);
   const macroUnit = t('common.units.g');
+
+  const handleImageError = () => {
+    setImageError(true);
+  };
+
+  useEffect(() => {
+    if (image) {
+      const reset = () => {
+        setImageError(false);
+      };
+
+      reset();
+    }
+  }, [image]);
 
   let trailingControl = null;
   if (selectionMode) {
@@ -151,8 +184,10 @@ export const FoodItemCard = memo(function FoodItemCard({
           }`}
           style={{ backgroundColor: theme.colors.background.hairline }}
         >
-          {!image || imageFailed ? (
-            <MealMacroIcon macros={{ protein: p, carbs: c, fat: f }} size={tileSize} />
+          {!image || imageError ? (
+            <View className="flex-1 items-center justify-center">
+              <MealIcon size={theme.iconSize.lg} color={theme.colors.text.secondary} />
+            </View>
           ) : (
             <ZoomableThumbnail uri={imageUri} style={{ width: '100%', height: '100%' }}>
               <Image

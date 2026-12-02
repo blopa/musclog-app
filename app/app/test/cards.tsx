@@ -350,7 +350,7 @@ export default function CardsTestScreen() {
           />
         </TestSection>
 
-        <TestSection title="Food Item" subtitle="Food list item with macro-based fallback icons">
+        <TestSection title="Food Item" subtitle="Food list item with meal-specific icons">
           <FoodItemCard
             name="Pancakes with Syrup"
             description="Fluffy pancakes with maple syrup"
@@ -358,6 +358,7 @@ export default function CardsTestScreen() {
             protein={8}
             carbs={45}
             fat={12}
+            mealType="breakfast"
             onMorePress={() => console.log('More options')}
           />
           <FoodItemCard
@@ -367,6 +368,7 @@ export default function CardsTestScreen() {
             protein={15}
             carbs={12}
             fat={18}
+            mealType="lunch"
             onMorePress={() => console.log('More options')}
           />
           <FoodItemCard
@@ -376,6 +378,7 @@ export default function CardsTestScreen() {
             protein={35}
             carbs={0}
             fat={18}
+            mealType="dinner"
             onMorePress={() => console.log('More options')}
           />
           <FoodItemCard
@@ -385,6 +388,7 @@ export default function CardsTestScreen() {
             protein={4}
             carbs={20}
             fat={8}
+            mealType="snack"
             onMorePress={() => console.log('More options')}
           />
           <FoodItemCard
@@ -394,6 +398,7 @@ export default function CardsTestScreen() {
             protein={25}
             carbs={15}
             fat={3}
+            mealType="other"
             onMorePress={() => console.log('More options')}
           />
           <FoodItemCard
