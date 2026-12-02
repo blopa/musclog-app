@@ -144,3 +144,6 @@ public/images/seo/
 
 # Merged decision model datasets (generated from language JSONL files)
 tiny-decision-model/*/*.json
+
+# Harness-owned skill files written into the working tree (not project instructions)
+skills/system/

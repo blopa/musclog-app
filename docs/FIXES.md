@@ -2136,3 +2136,35 @@ treated that code as the store being unreachable; the purchase and restore steps
 `premiumFailureReport` leaves out code 16 at every stage. The first fix filed code 16 under `network`, like codes
 10 and 35, which also made the paywall say "You're offline" during a RevenueCat outage; the failure now stays
 `purchase_failed` or `restore_failed` and only the report reads the code. Other store codes are still reported.
+
+## WorkoutLog shipped without a `markAsDeleted` writer (2.10.5)
+
+**Symptom:** every workout delete threw after the row was tombstoned, which orphaned its exercises and
+sets.
+
+**Root cause:** the app soft-deletes by stamping `deleted_at`, but WatermelonDB's inherited
+`Model.markAsDeleted` tombstones for Sync and is not a `@writer`. Through `callWriter` it threw, and
+outside a write block it hid the row from WatermelonDB queries while raw SQL and exports still saw it.
+
+**Guard:** every soft-deletable model overrides `markAsDeleted` with `@writer`;
+`database/models/__tests__/markAsDeleted.test.ts` pins every table with a `deleted_at` column.
+
+## The exercise seeder failed with UNIQUE constraint errors (builds 270 and 272)
+
+**Symptom:** `UNIQUE constraint failed: exercises.id` during seeding.
+
+**Root cause:** the seeder read the existing rows outside `database.write()` and inserted only the
+missing ones inside it, so two runs could pass the same check and both insert.
+
+**Guard:** a read that a write depends on happens inside the same `database.write()`; an outside read is
+only an early-out. `AppExerciseCatalogueService.sync` reconciles rows and links in one writer.
+
+## Free-tier requests got 401 after the Cloudflare AI Gateway was retired (2.17.2)
+
+**Symptom:** every free-tier request failed with `401 [{"code":2009,"message":"Unauthorized"}]`.
+
+**Root cause:** 2.17.2 shipped with the old EAS base-URL and model variables still set, so the app called
+the retired gateway.
+
+**Guard:** `constants/gateway.ts` ignores a base-URL or model override left over from the retired gateway;
+delete those EAS variables too.
