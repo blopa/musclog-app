@@ -48,6 +48,10 @@ import {
   INTUITIVE_EATING_MODE_SETTING_TYPE,
   NAV_CENTER_ACTION_SETTING_TYPE,
   type NavCenterAction,
+  SPEECH_ENGINE_SETTING_TYPE,
+  SPEECH_LOCAL_MODEL_SETTING_TYPE,
+  type SpeechEngineChoice,
+  type SpeechLocalModelChoice,
   NOTIFICATIONS_ACTIVE_WORKOUT_SETTING_TYPE,
   NOTIFICATIONS_MENSTRUAL_CYCLE_SETTING_TYPE,
   NOTIFICATIONS_NUTRITION_OVERVIEW_SETTING_TYPE,
@@ -64,6 +68,8 @@ import {
   parseHomeHeatmapLayout,
   parseHomeHeatmaps,
   parseNavCenterAction,
+  parseSpeechEngineChoice,
+  parseSpeechLocalModelChoice,
   parseRestAlertSound,
   parseRestHapticStrength,
   parseRestHeadsUpSeconds,
@@ -281,6 +287,14 @@ export const SETTINGS = {
   navCenterAction: choiceSetting<NavCenterAction>(
     NAV_CENTER_ACTION_SETTING_TYPE,
     parseNavCenterAction
+  ),
+  speechEngine: choiceSetting<SpeechEngineChoice>(
+    SPEECH_ENGINE_SETTING_TYPE,
+    parseSpeechEngineChoice
+  ),
+  speechLocalModel: choiceSetting<SpeechLocalModelChoice>(
+    SPEECH_LOCAL_MODEL_SETTING_TYPE,
+    parseSpeechLocalModelChoice
   ),
   workoutView: choiceSetting<WorkoutView>(WORKOUT_VIEW_SETTING_TYPE, (raw) =>
     raw === 'inline' ? 'inline' : 'guided'

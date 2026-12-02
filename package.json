@@ -181,6 +181,7 @@
     "@bsky.app/expo-image-crop-tool": "^0.5.1",
     "@ericblade/quagga2": "^1.14.0",
     "@expo/ui": "~58.0.30",
+    "@fugood/react-native-audio-pcm-stream": "1.1.4",
     "@google/genai": "3.6.1",
     "@gutenye/ocr-react-native": "^1.4.9",
     "@kingstinct/react-native-healthkit": "^16.2.0",
@@ -308,6 +309,7 @@
     "victory": "38.1.1",
     "victory-native": "42.0.1",
     "wasmboy": "^0.7.1",
+    "whisper.rn": "0.7.4",
     "xlsx": "0.18.5",
     "zod": "^4.6.7",
     "zxing-wasm": "3.1.8"

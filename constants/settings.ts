@@ -307,6 +307,24 @@ export function parseNavCenterAction(raw: string | null | undefined): NavCenterA
   return NAV_CENTER_ACTIONS.find((option) => option === raw) ?? 'camera';
 }
 
+export const SPEECH_ENGINE_SETTING_TYPE = 'speech_engine';
+export const SPEECH_ENGINE_CHOICES = ['auto', 'system', 'local'] as const;
+export type SpeechEngineChoice = (typeof SPEECH_ENGINE_CHOICES)[number];
+
+export function parseSpeechEngineChoice(raw: string | null | undefined): SpeechEngineChoice {
+  return SPEECH_ENGINE_CHOICES.find((option) => option === raw) ?? 'auto';
+}
+
+export const SPEECH_LOCAL_MODEL_SETTING_TYPE = 'speech_local_model';
+export const SPEECH_LOCAL_MODEL_CHOICES = ['auto', 'tiny', 'base', 'small'] as const;
+export type SpeechLocalModelChoice = (typeof SPEECH_LOCAL_MODEL_CHOICES)[number];
+
+export function parseSpeechLocalModelChoice(
+  raw: string | null | undefined
+): SpeechLocalModelChoice {
+  return SPEECH_LOCAL_MODEL_CHOICES.find((option) => option === raw) ?? 'auto';
+}
+
 export const AI_MEAL_CAMERA_FLOWS = ['detailed', 'quick'] as const;
 export type AiMealCameraFlow = (typeof AI_MEAL_CAMERA_FLOWS)[number];
 

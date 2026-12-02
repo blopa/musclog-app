@@ -28,6 +28,12 @@ jest.mock('@/context/SnackbarContext', () => ({
   useSnackbar: () => ({ showSnackbar: mockShowSnackbar }),
 }));
 
+jest.mock('@/services/speech/speechAvailabilityService', () => ({
+  readSpeechAvailability: jest
+    .fn()
+    .mockResolvedValue({ readiness: 'ready', provider: 'system', model: null, reason: null }),
+}));
+
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 
 jest.mock('@/utils/browserVoice', () => ({
@@ -90,9 +96,9 @@ const handleErrorMock = handleError as jest.Mock;
 
 const flush = async () => {
   await act(async () => {
-    await Promise.resolve();
-    await Promise.resolve();
-    await Promise.resolve();
+    for (let tick = 0; tick < 8; tick += 1) {
+      await Promise.resolve();
+    }
   });
 };
 
@@ -684,6 +690,7 @@ describe('useHoldToTranscribe', () => {
       );
       const { result } = renderHook(() => useHoldToTranscribe());
       act(() => result.current.onPressIn());
+      await flush();
       act(() => result.current.cancel());
       act(() => result.current.onPressIn());
       await flush();

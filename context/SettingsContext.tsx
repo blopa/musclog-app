@@ -134,6 +134,8 @@ const REGISTERED_SETTINGS = [
   'foodDiaryGrouping',
   'navCenterAction',
   'voiceAutoSendSeconds',
+  'speechEngine',
+  'speechLocalModel',
   'energyUnit',
 ] as const satisfies readonly SettingName[];
 
