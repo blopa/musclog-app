@@ -4,9 +4,14 @@
  * feedback loop: `presence report` lists every entry whose review date has passed, with the page's
  * current numbers beside it.
  *
- * Columns: Date | Change | Target | Evidence | Review on. `Target` is a site path (`/tools/one-rep-max`)
- * or a query in backticks; `Date` and `Review on` are ISO days. Rows that do not start with an ISO date
- * (the header, the separator, the "none yet" placeholder) are ignored.
+ * Columns: Date | Change | Target | Evidence | Review on [| Status]. `Target` is a site path
+ * (`/tools/one-rep-max`) or a query in backticks; `Date` and `Review on` are ISO days. The optional
+ * `Status` is one of LEDGER_STATUSES (a row without one reads as `prepared` when its change starts with
+ * "Prepared", else `published`). Rows that do not start with an ISO date (the header, the separator, the
+ * "none yet" placeholder) are ignored.
+ *
+ * App store (ASO) rows use these targets: `play:<locale>:<field>`, `appstore:<locale>:<field>`,
+ * `kw:<store>:<country>-<language>:<keyword>` and the older `play-listing` (docs/ONLINE_PRESENCE.md).
  */
 const fs = require('node:fs');
 const path = require('node:path');
@@ -16,6 +21,15 @@ const { REPO_ROOT } = require('./config');
 const LEDGER_FILE = path.join(REPO_ROOT, 'docs', 'ONLINE_PRESENCE.md');
 const LEDGER_HEADING = /^##\s+Change ledger\s*$/im;
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+const LEDGER_STATUSES = [
+  'proposed',
+  'prepared',
+  'published',
+  'running',
+  'completed',
+  'inconclusive',
+];
+const ASO_TARGET = /^(play|appstore|kw):|^play-listing$/;
 
 function parseLedger(markdown) {
   const heading = markdown.match(LEDGER_HEADING);
@@ -44,12 +58,15 @@ function parseLedger(markdown) {
       continue;
     }
 
+    const status = (cells[5] ?? '').toLowerCase();
+
     entries.push({
       date: cells[0],
       change: cells[1],
       target: cells[2].replace(/^`|`$/g, ''),
       evidence: cells[3],
       reviewOn: ISO_DAY.test(cells[4]) ? cells[4] : null,
+      ...(LEDGER_STATUSES.includes(status) ? { status } : {}),
     });
   }
 
@@ -65,4 +82,23 @@ function dueEntries(entries, today) {
   return entries.filter((entry) => entry.reviewOn && entry.reviewOn <= today);
 }
 
-module.exports = { LEDGER_FILE, dueEntries, parseLedger, readLedger };
+/** The lifecycle status of an entry: its Status cell, else inferred from the wording of the change. */
+function ledgerStatus(entry) {
+  return entry.status ?? (/^prepared/i.test(entry.change) ? 'prepared' : 'published');
+}
+
+/** The entries about the app stores (listing text, keywords), as opposed to the website. */
+function asoEntries(entries) {
+  return entries.filter((entry) => ASO_TARGET.test(entry.target));
+}
+
+module.exports = {
+  ASO_TARGET,
+  LEDGER_FILE,
+  LEDGER_STATUSES,
+  asoEntries,
+  dueEntries,
+  ledgerStatus,
+  parseLedger,
+  readLedger,
+};

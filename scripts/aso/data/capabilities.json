@@ -1,0 +1,69 @@
+{
+  "_comment": "What Musclog really does, from docs/CURRENT_FEATURES.md. `weight` is how central the capability is to the listing (1 core, 0.5 peripheral). `platforms` and `tier` keep keyword research from advertising something a platform or plan does not have.",
+  "capabilities": [
+    {
+      "id": "workout",
+      "label": "Workout and gym logging",
+      "weight": 1,
+      "platforms": ["android", "ios", "web"],
+      "tier": "free",
+      "note": "Sets, reps, weight, RPE, rest timer, warm-ups, supersets, plans, progressive overload suggestions, 873 exercises."
+    },
+    {
+      "id": "nutrition",
+      "label": "Calorie and macro tracking",
+      "weight": 1,
+      "platforms": ["android", "ios", "web"],
+      "tier": "free",
+      "note": "Food diary, macros, barcode scanner, saved meals, nutrition goals, fasting days (opt-in)."
+    },
+    {
+      "id": "privacy",
+      "label": "Offline, no account, open source",
+      "weight": 0.9,
+      "platforms": ["android", "ios", "web"],
+      "tier": "free",
+      "note": "Logs stay on the phone. Optional features (AI, food search) are the only network use."
+    },
+    {
+      "id": "body",
+      "label": "Body measurements and weight",
+      "weight": 0.8,
+      "platforms": ["android", "ios", "web"],
+      "tier": "free",
+      "note": "Weight, body fat, circumference measurements, progress charts."
+    },
+    {
+      "id": "ai",
+      "label": "AI coach and AI food logging",
+      "weight": 0.8,
+      "platforms": ["android", "ios"],
+      "tier": "free-with-optional-iron",
+      "note": "Own key, free tier, optional Musclog Iron subscription, or an on-device model that needs a download. Voice commands need Android 13+ or iOS."
+    },
+    {
+      "id": "import",
+      "label": "Import and export",
+      "weight": 0.5,
+      "platforms": ["android", "ios", "web"],
+      "tier": "free",
+      "note": "Import workout history from Strong, Hevy and FitNotes CSVs; export and backup."
+    },
+    {
+      "id": "health-sync",
+      "label": "Health Connect and Apple Health",
+      "weight": 0.5,
+      "platforms": ["android", "ios"],
+      "tier": "free",
+      "note": "Android uses Health Connect, iOS uses HealthKit; steps and workouts."
+    },
+    {
+      "id": "cycle",
+      "label": "Cycle tracking",
+      "weight": 0.5,
+      "platforms": ["android", "ios", "web"],
+      "tier": "free",
+      "note": "Opt-in, encrypted. Never promises phase-based training advice; keep it out of keyword stuffing."
+    }
+  ]
+}
