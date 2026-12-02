@@ -553,7 +553,6 @@ export default function HomeScreen() {
                     fat={entry.nutrients.fat}
                     portion={entry.gramWeight}
                     image={entry.food?.imageUrl ? { uri: entry.food.imageUrl } : undefined}
-                    mealType={entry.log.type}
                     intuitiveMode={intuitiveEatingMode}
                     onPress={() =>
                       setSelectedLogEntry({

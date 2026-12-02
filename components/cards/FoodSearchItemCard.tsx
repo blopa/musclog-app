@@ -2,7 +2,9 @@ import { type LucideIcon, Plus, UtensilsCrossed } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Image, ImageSourcePropType, Pressable, Text, View } from 'react-native';
 
+import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useImageFailed } from '@/hooks/useImageFailed';
 import { useTheme } from '@/hooks/useTheme';
 import { type UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
 import { addOpacityToHex } from '@/theme';
@@ -32,6 +34,7 @@ export function FoodSearchItemCard({
   const theme = useTheme();
   const { t } = useTranslation();
   const { formatRoundedDecimal } = useFormatAppNumber();
+  const { failed: imageFailed, onError: handleImageError } = useImageFailed(food.imageUrl);
   const renderFoodVisual = () => {
     if (food.image) {
       return (
@@ -44,13 +47,14 @@ export function FoodSearchItemCard({
       );
     }
 
-    if (food.imageUrl) {
+    if (food.imageUrl && !imageFailed) {
       return (
         <Image
           source={{ uri: food.imageUrl }}
           className="h-full w-full"
           resizeMode="cover"
           style={{ borderRadius: theme.borderRadius.xl }}
+          onError={handleImageError}
         />
       );
     }
@@ -71,7 +75,12 @@ export function FoodSearchItemCard({
       );
     }
 
-    return <View className="h-full w-full opacity-80" />;
+    return (
+      <MealMacroIcon
+        macros={{ protein: food.protein, carbs: food.carbs, fat: food.fat, fiber: food.fiber }}
+        size={theme.size[12]}
+      />
+    );
   };
 
   const macroLine = t('food.manageFoodLibrary.macrosFormat', {

@@ -30,6 +30,7 @@ import { describeAiError } from '@/utils/aiErrors';
 import { aiIngredientMacrosPer100g } from '@/utils/carbsConvention';
 import { reportAiError } from '@/utils/coachAI';
 import { trackMeal } from '@/utils/coachMealEstimate';
+import type { MacroGrams } from '@/utils/dominantMacro';
 import { handleError } from '@/utils/handleError';
 import {
   type MealEstimateProgressLine,
@@ -57,7 +58,8 @@ type MealCardData = {
     carbs: string;
     fat: string;
   };
-  image: any;
+  imageUrl?: string;
+  macroGrams: MacroGrams;
 };
 
 type MealTag = { id: MealTagId; label: string };
@@ -231,9 +233,8 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
                   value: formatRoundedDecimal(nutrients.fat, 2),
                 }),
               },
-              image: meal.imageUrl
-                ? { uri: meal.imageUrl }
-                : require('../../assets/musclog-icon-fallback.png'),
+              imageUrl: meal.imageUrl ?? undefined,
+              macroGrams: nutrients,
             };
           })
         );
@@ -508,7 +509,8 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
         tags={meal.tags.map((tag) => tag.label)}
         calories={meal.calories}
         macros={meal.macros}
-        image={meal.image}
+        imageUrl={meal.imageUrl}
+        macroGrams={meal.macroGrams}
         onMenuPress={() => handleOpenMenu(meal.id)}
       />
     ),

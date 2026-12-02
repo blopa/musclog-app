@@ -48,7 +48,6 @@ export function DiaryGroupCard({
       protein={group.totalNutrients.protein}
       carbs={group.totalNutrients.carbs}
       fat={group.totalNutrients.fat}
-      mealType={mealType}
       imageUrl={
         mealGroupImageUrls[group.groupId] ??
         group.entries.find((entry) => entry?.food?.imageUrl)?.food?.imageUrl ??
@@ -70,7 +69,6 @@ export function DiaryGroupCard({
 
 export function DiaryFoodCard({
   entry,
-  mealType,
   timeLabel,
   intuitiveMode,
   callbacks,
@@ -78,7 +76,6 @@ export function DiaryFoodCard({
   compact,
 }: Omit<DiaryCardsProps, 'mealGroupImageUrls'> & {
   entry: ResolvedLogEntry;
-  mealType: MealType;
   timeLabel?: string;
 }) {
   const key = diaryLogKey(entry.log.id);
@@ -92,7 +89,6 @@ export function DiaryFoodCard({
       carbs={entry.nutrients.carbs}
       fat={entry.nutrients.fat}
       image={entry.food?.imageUrl ? { uri: entry.food.imageUrl } : undefined}
-      mealType={mealType}
       onPress={() =>
         selection.isSelecting ? selection.onToggle(key) : callbacks.onFoodCardPress(entry)
       }

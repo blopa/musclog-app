@@ -1,7 +1,6 @@
-import { Platform } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
-import type { SvgProps } from 'react-native-svg';
 
+import { DECORATIVE_SVG_PROPS } from '@/components/decorativeSvgProps';
 import { LOGGY_POSES } from '@/components/loggy/animated/loggyPoses';
 import { useLoggyClock } from '@/components/loggy/useLoggyClock';
 import {
@@ -23,20 +22,6 @@ type LoggyPoseProps = {
   height: number;
 };
 
-/**
- * On web react-native-svg forwards unknown props straight to the DOM `<svg>`, so the native
- * accessibility props trigger React's "non-boolean attribute" and "does not recognize the prop"
- * warnings there; `aria-hidden` is the web equivalent.
- */
-const HIDDEN_FROM_ASSISTIVE_TECH: SvgProps =
-  Platform.OS === 'web'
-    ? { 'aria-hidden': true }
-    : {
-        accessible: false,
-        accessibilityElementsHidden: true,
-        importantForAccessibility: 'no-hide-descendants',
-      };
-
 function AnimatedLoggy({
   colors,
   pose,
@@ -52,13 +37,7 @@ function AnimatedLoggy({
   const clock = useLoggyClock(animation.loopMs);
 
   return (
-    <Art
-      {...HIDDEN_FROM_ASSISTIVE_TECH}
-      clock={clock}
-      colors={colors}
-      height={height}
-      width={width}
-    />
+    <Art {...DECORATIVE_SVG_PROPS} clock={clock} colors={colors} height={height} width={width} />
   );
 }
 
@@ -82,5 +61,5 @@ export function LoggyPose({ pose, height, animated, visible, appearance }: Loggy
     return <AnimatedLoggy colors={colors} pose={pose} height={height} width={width} />;
   }
 
-  return <Art {...HIDDEN_FROM_ASSISTIVE_TECH} colors={colors} height={height} width={width} />;
+  return <Art {...DECORATIVE_SVG_PROPS} colors={colors} height={height} width={width} />;
 }

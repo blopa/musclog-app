@@ -35,6 +35,7 @@ import { HistoryBodyMetricCard } from '@/components/cards/HistoryBodyMetricCard'
 import { InfoCard } from '@/components/cards/InfoCard';
 import { LegalLinksCard } from '@/components/cards/LegalLinksCard';
 import { MacroCard } from '@/components/cards/MacroCard';
+import { MealGroupCard } from '@/components/cards/MealGroupCard';
 import { MealItemCard } from '@/components/cards/MealItemCard';
 import { MoodSelectorCard } from '@/components/cards/MoodSelectorCard';
 import { NewWorkoutCard } from '@/components/cards/NewWorkoutCard';
@@ -349,7 +350,7 @@ export default function CardsTestScreen() {
           />
         </TestSection>
 
-        <TestSection title="Food Item" subtitle="Food list item with meal-specific icons">
+        <TestSection title="Food Item" subtitle="Food list item with macro-based fallback icons">
           <FoodItemCard
             name="Pancakes with Syrup"
             description="Fluffy pancakes with maple syrup"
@@ -357,7 +358,6 @@ export default function CardsTestScreen() {
             protein={8}
             carbs={45}
             fat={12}
-            mealType="breakfast"
             onMorePress={() => console.log('More options')}
           />
           <FoodItemCard
@@ -367,7 +367,6 @@ export default function CardsTestScreen() {
             protein={15}
             carbs={12}
             fat={18}
-            mealType="lunch"
             onMorePress={() => console.log('More options')}
           />
           <FoodItemCard
@@ -377,7 +376,6 @@ export default function CardsTestScreen() {
             protein={35}
             carbs={0}
             fat={18}
-            mealType="dinner"
             onMorePress={() => console.log('More options')}
           />
           <FoodItemCard
@@ -387,7 +385,6 @@ export default function CardsTestScreen() {
             protein={4}
             carbs={20}
             fat={8}
-            mealType="snack"
             onMorePress={() => console.log('More options')}
           />
           <FoodItemCard
@@ -397,7 +394,33 @@ export default function CardsTestScreen() {
             protein={25}
             carbs={15}
             fat={3}
-            mealType="other"
+            onMorePress={() => console.log('More options')}
+          />
+          <FoodItemCard
+            name="Greek Yogurt Bowl"
+            description="Image that fails to load"
+            calories={180}
+            protein={20}
+            carbs={14}
+            fat={4}
+            image={{ uri: 'https://musclog.invalid/missing-meal.jpg' }}
+            onMorePress={() => console.log('More options')}
+          />
+          <MealGroupCard
+            name="Chicken Burrito Bowl"
+            calories={640}
+            protein={52}
+            carbs={48}
+            fat={22}
+            onMorePress={() => console.log('More options')}
+          />
+          <MealGroupCard
+            name="Pasta Night"
+            calories={720}
+            protein={24}
+            carbs={110}
+            fat={18}
+            variant="compact"
             onMorePress={() => console.log('More options')}
           />
         </TestSection>
@@ -511,7 +534,7 @@ export default function CardsTestScreen() {
             tags={['Healthy', 'Quick']}
             calories={350}
             macros={{ protein: '25g', carbs: '30g', fat: '10g' }}
-            image={{ uri: 'https://via.placeholder.com/150' }}
+            macroGrams={{ protein: 25, carbs: 30, fat: 10 }}
             onMenuPress={() => console.log('Menu pressed')}
           />
         </TestSection>

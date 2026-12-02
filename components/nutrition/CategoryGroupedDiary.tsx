@@ -69,7 +69,7 @@ export function CategoryGroupedDiary({
               />
             ))}
             {foods.map((entry) => (
-              <DiaryFoodCard key={entry.log.id} {...cards} entry={entry} mealType={type} />
+              <DiaryFoodCard key={entry.log.id} {...cards} entry={entry} />
             ))}
           </MealSection>
         );
