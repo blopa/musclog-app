@@ -145,7 +145,8 @@ export function reportAiError(error: unknown, context: string): void {
       !(
         error instanceof AiInvalidKeyError ||
         error instanceof AiTimeoutError ||
-        error instanceof AiCancelledError
+        error instanceof AiCancelledError ||
+        error instanceof OnDeviceUnavailableError
       ),
   });
 }
