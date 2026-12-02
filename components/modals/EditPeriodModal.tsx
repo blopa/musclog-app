@@ -7,6 +7,7 @@ import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
+import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { getLocalCalendarYear, localCalendarDayDate, localDayStartMs } from '@/utils/calendarDate';
 import { type EndChoice, endChoiceOf, resolveEnd } from '@/utils/cycle/periodEnd';
@@ -27,6 +28,7 @@ type EditPeriodModalProps = {
 };
 
 export function EditPeriodModal({ visible, onClose, period, isLatest }: EditPeriodModalProps) {
+  const nested = useCloseAfterNestedModals(onClose);
   const { t } = useTranslation();
   const { showSnackbar } = useSnackbar();
   const { updatePeriod, removePeriod, restorePeriod, config } = useMenstrualCycle();
@@ -73,7 +75,7 @@ export function EditPeriodModal({ visible, onClose, period, isLatest }: EditPeri
     try {
       await removePeriod(period.id);
       setConfirmDelete(false);
-      onClose();
+      nested.closeAfterNested();
       showSnackbar('success', t('cycle.edit.deleted'), {
         action: t('cycle.edit.undo'),
         duration: 8000,
@@ -156,15 +158,17 @@ export function EditPeriodModal({ visible, onClose, period, isLatest }: EditPeri
         maxYear={getLocalCalendarYear(new Date())}
       />
 
-      <ConfirmationModal
-        visible={confirmDelete}
-        onClose={() => setConfirmDelete(false)}
-        onConfirm={handleDelete}
-        title={t('cycle.edit.deleteTitle')}
-        message={t('cycle.edit.deleteMessage')}
-        confirmLabel={t('cycle.edit.delete')}
-        variant="destructive"
-      />
+      <NestedModalScope closer={nested}>
+        <ConfirmationModal
+          visible={confirmDelete}
+          onClose={() => setConfirmDelete(false)}
+          onConfirm={handleDelete}
+          title={t('cycle.edit.deleteTitle')}
+          message={t('cycle.edit.deleteMessage')}
+          confirmLabel={t('cycle.edit.delete')}
+          variant="destructive"
+        />
+      </NestedModalScope>
     </CenteredModal>
   );
 }

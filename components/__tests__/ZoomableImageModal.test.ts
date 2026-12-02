@@ -54,6 +54,10 @@ jest.mock('@/context/SnackbarContext', () => ({
 jest.mock('@/utils/shareImage', () => ({ shareImage: jest.fn() }));
 jest.mock('@/components/theme/IconButton', () => ({ IconButton: 'IconButton' }));
 jest.mock('@/components/SnackbarHost', () => ({ SnackbarHost: 'SnackbarHost' }));
+jest.mock('@/hooks/useNestedModalGuard', () => ({ useRegisterNestedModal: jest.fn() }));
+jest.mock('@/hooks/useModalPresentationWatchdog', () => ({
+  useModalPresentationWatchdog: () => jest.fn(),
+}));
 function stage(node: any): any {
   if (!node) return null;
   if (node.props?.onLayout) return node;

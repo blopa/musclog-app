@@ -25,6 +25,7 @@ import {
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
+import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useTheme } from '@/hooks/useTheme';
 import { recognizeText as ocrRecognizeText } from '@/services/OcrService';
 import { type MacroEstimate } from '@/utils/coachAI';
@@ -231,15 +232,17 @@ export default function SmartCameraModal({
   const shouldShowBarcodeTextSearch = showBarcodeTextSearch && cameraMode === 'barcode-scan';
 
   const barcode = useBarcodeScanner({ visible, onBarcodeScanned, onClose });
+  const nested = useCloseAfterNestedModals(onClose);
   const { isSearchingBarcodeRef } = barcode;
 
   const aiLabelProduct = activeOverlay?.kind === 'aiLabelDetails' ? activeOverlay.product : null;
   const isFoodDetailsModalVisible = barcode.detectedBarcode !== null || aiLabelProduct !== null;
 
+  const { closeAfterNested } = nested;
   const handleClose = useCallback(() => {
     isSearchingBarcodeRef.current = false;
-    onClose();
-  }, [isSearchingBarcodeRef, onClose]);
+    closeAfterNested();
+  }, [isSearchingBarcodeRef, closeAfterNested]);
 
   const handleShellClose = () => {
     if (meal.controls.addingToDraft && !ai.processing) {
@@ -268,7 +271,11 @@ export default function SmartCameraModal({
   ].some(Boolean);
 
   const isCameraActive =
-    visible && !barcode.isSearchingBarcode && !ai.processing && !isAnyChildModalVisible;
+    visible &&
+    !nested.closing &&
+    !barcode.isSearchingBarcode &&
+    !ai.processing &&
+    !isAnyChildModalVisible;
 
   const macroEstimateToAiLabelProduct = useCallback((result: MacroEstimate): AiLabelProduct => {
     const grams = result.grams ?? 100;
@@ -493,7 +500,7 @@ export default function SmartCameraModal({
           : t('food.aiCamera.mealLoggedSuccess')
       );
       triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG);
-      onClose();
+      closeAfterNested();
     } catch (error) {
       console.error('Error logging meal:', error);
       handleError(error, 'SmartCameraModal.handleLogMeal');
@@ -614,113 +621,115 @@ export default function SmartCameraModal({
         isAIVisionEnabled={isAIVisionEnabled}
         onModeChange={handleModeChange}
       >
-        {opticalOffer.receiver}
+        <NestedModalScope closer={nested}>
+          {opticalOffer.receiver}
 
-        {meal.isSheetVisible ? (
-          <MealPhotoDetailsModal
-            visible={meal.isSheetVisible}
-            draft={meal.draft}
-            dispatch={meal.dispatch}
-            photoLimit={meal.photoLimit}
-            onAddPhoto={meal.hideSheet}
-            onEstimate={meal.estimateDraft}
-            onDiscard={meal.discardDraft}
-            errorMessage={meal.error}
-          />
-        ) : null}
+          {meal.isSheetVisible ? (
+            <MealPhotoDetailsModal
+              visible={meal.isSheetVisible}
+              draft={meal.draft}
+              dispatch={meal.dispatch}
+              photoLimit={meal.photoLimit}
+              onAddPhoto={meal.hideSheet}
+              onEstimate={meal.estimateDraft}
+              onDiscard={meal.discardDraft}
+              errorMessage={meal.error}
+            />
+          ) : null}
 
-        {activeOverlay?.kind === 'context' ? (
-          <AINutritionTrackingContextModal
-            visible={true}
-            onClose={() => setActiveOverlay(null)}
-            onApply={meal.applyNote}
-            initialDescription={meal.typedNote.description}
-            initialTags={meal.typedNote.tags}
-            onDraftChange={meal.setTypedNote}
-          />
-        ) : null}
+          {activeOverlay?.kind === 'context' ? (
+            <AINutritionTrackingContextModal
+              visible={true}
+              onClose={() => setActiveOverlay(null)}
+              onApply={meal.applyNote}
+              initialDescription={meal.typedNote.description}
+              initialTags={meal.typedNote.tags}
+              onDraftChange={meal.setTypedNote}
+            />
+          ) : null}
 
-        {activeOverlay?.kind === 'barcodeTextSearch' ? (
-          <BarcodeTextSearchSheet
-            visible={true}
-            value={barcodeTextSearchValue}
-            onChangeText={setBarcodeTextSearchValue}
-            onClose={() => setActiveOverlay(null)}
-            onSubmit={handleBarcodeTextSearchSubmit}
-          />
-        ) : null}
+          {activeOverlay?.kind === 'barcodeTextSearch' ? (
+            <BarcodeTextSearchSheet
+              visible={true}
+              value={barcodeTextSearchValue}
+              onChangeText={setBarcodeTextSearchValue}
+              onClose={() => setActiveOverlay(null)}
+              onSubmit={handleBarcodeTextSearchSubmit}
+            />
+          ) : null}
 
-        {isFoodDetailsModalVisible ? (
-          <FoodMealTrackingDetailsModal
-            visible={isFoodDetailsModalVisible}
-            onClose={handleFoodDetailsClose}
-            barcode={aiLabelProduct ? null : barcode.detectedBarcode}
-            productFromSearch={aiLabelProduct ?? undefined}
-            onBarcodeLookupComplete={barcode.handleBarcodeLookupComplete}
-            onFoodTracked={handleClose}
-            isAiEnabled={isAiEnabled}
-            canEdit={!!aiLabelProduct}
-            aiOutputKind={aiLabelProduct ? 'import' : undefined}
-            initialDate={logDate}
-            initialMealType={mealTypeForLog}
-          />
-        ) : null}
+          {isFoodDetailsModalVisible ? (
+            <FoodMealTrackingDetailsModal
+              visible={isFoodDetailsModalVisible}
+              onClose={handleFoodDetailsClose}
+              barcode={aiLabelProduct ? null : barcode.detectedBarcode}
+              productFromSearch={aiLabelProduct ?? undefined}
+              onBarcodeLookupComplete={barcode.handleBarcodeLookupComplete}
+              onFoodTracked={handleClose}
+              isAiEnabled={isAiEnabled}
+              canEdit={!!aiLabelProduct}
+              aiOutputKind={aiLabelProduct ? 'import' : undefined}
+              initialDate={logDate}
+              initialMealType={mealTypeForLog}
+            />
+          ) : null}
 
-        {barcode.isFoodNotFoundModalVisible ? (
-          <FoodNotFoundModal
-            visible={barcode.isFoodNotFoundModalVisible}
-            onClose={barcode.handleFoodNotFoundClose}
-            onTryAiScan={handleAiCameraPress}
-            onSearchAgain={handleScanBarcodePress}
-            onCreateCustom={handleCreateCustomFood}
-            isAiEnabled={isAIVisionEnabled}
-          />
-        ) : null}
+          {barcode.isFoodNotFoundModalVisible ? (
+            <FoodNotFoundModal
+              visible={barcode.isFoodNotFoundModalVisible}
+              onClose={barcode.handleFoodNotFoundClose}
+              onTryAiScan={handleAiCameraPress}
+              onSearchAgain={handleScanBarcodePress}
+              onCreateCustom={handleCreateCustomFood}
+              isAiEnabled={isAIVisionEnabled}
+            />
+          ) : null}
 
-        {activeOverlay?.kind === 'addFood' ? (
-          <AddFoodModal
-            visible={true}
-            onClose={handleAddFoodClose}
-            onMealTypeSelect={handleMealTypeSelect}
-            onAiCameraPress={isAIVisionEnabled ? handleAiCameraPress : undefined}
-            onScanBarcodePress={handleScanBarcodePress}
-            onSearchFoodPress={handleSearchFoodPress}
-            onCreateCustomFoodPress={handleCreateCustomFood}
-            onTrackCustomMealPress={handleTrackCustomMeal}
-          />
-        ) : null}
+          {activeOverlay?.kind === 'addFood' ? (
+            <AddFoodModal
+              visible={true}
+              onClose={handleAddFoodClose}
+              onMealTypeSelect={handleMealTypeSelect}
+              onAiCameraPress={isAIVisionEnabled ? handleAiCameraPress : undefined}
+              onScanBarcodePress={handleScanBarcodePress}
+              onSearchFoodPress={handleSearchFoodPress}
+              onCreateCustomFoodPress={handleCreateCustomFood}
+              onTrackCustomMealPress={handleTrackCustomMeal}
+            />
+          ) : null}
 
-        {activeOverlay?.kind === 'newCustomFood' ? (
-          <CreateCustomFoodModal
-            visible={true}
-            trackFoodAfterSave={true}
-            onClose={handleNewCustomFoodClose}
-            isAiEnabled={isAiEnabled}
-          />
-        ) : null}
+          {activeOverlay?.kind === 'newCustomFood' ? (
+            <CreateCustomFoodModal
+              visible={true}
+              trackFoodAfterSave={true}
+              onClose={handleNewCustomFoodClose}
+              isAiEnabled={isAiEnabled}
+            />
+          ) : null}
 
-        {activeOverlay?.kind === 'foodSearch' ? (
-          <FoodSearchModal
-            visible={true}
-            onClose={() => setActiveOverlay(null)}
-            mealType={selectedMealType}
-            initialTab={activeOverlay.initialTab}
-            onBarcodeScanPress={handleScanBarcodePress}
-            onCreatePress={handleCreateCustomFood}
-            isAiEnabled={isAiEnabled}
-          />
-        ) : null}
+          {activeOverlay?.kind === 'foodSearch' ? (
+            <FoodSearchModal
+              visible={true}
+              onClose={() => setActiveOverlay(null)}
+              mealType={selectedMealType}
+              initialTab={activeOverlay.initialTab}
+              onBarcodeScanPress={handleScanBarcodePress}
+              onCreatePress={handleCreateCustomFood}
+              isAiEnabled={isAiEnabled}
+            />
+          ) : null}
 
-        {meal.review ? (
-          <LogMealModal
-            visible={true}
-            onClose={meal.dismissReview}
-            meal={meal.review.meal}
-            ingredients={meal.review.ingredients}
-            onLogMeal={handleLogMeal}
-            initialDate={logDate}
-          />
-        ) : null}
+          {meal.review ? (
+            <LogMealModal
+              visible={true}
+              onClose={meal.dismissReview}
+              meal={meal.review.meal}
+              ingredients={meal.review.ingredients}
+              onLogMeal={handleLogMeal}
+              initialDate={logDate}
+            />
+          ) : null}
+        </NestedModalScope>
       </SmartCameraShell>
       {showConfetti ? <ConfettiOverlay pose="eating" /> : null}
     </>

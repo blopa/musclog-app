@@ -20,6 +20,7 @@ import {
 } from '@/constants/cycle';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
+import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
 import { useStartPeriodPrompt } from '@/hooks/useStartPeriodPrompt';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
@@ -60,6 +61,7 @@ type Draft = Omit<CycleDayLogDto, 'id' | 'timezone' | 'observations'> & {
 };
 
 export function CycleDaySheet({ visible, onClose, day }: CycleDaySheetProps) {
+  const nested = useCloseAfterNestedModals(onClose);
   const { t, i18n } = useTranslation();
   const { formatDecimal } = useFormatAppNumber();
   const { cycleQuickLogRaw, units } = useSettings();
@@ -161,7 +163,7 @@ export function CycleDaySheet({ visible, onClose, day }: CycleDaySheetProps) {
     setIsSaving(true);
     try {
       await saveDayLog({ ...blankDayLog(day) }, null);
-      onClose();
+      nested.closeAfterNested();
     } catch (error) {
       handleError(error, 'CycleDaySheet.clear', {
         snackbarMessage: t('errors.somethingWentWrong'),
@@ -374,15 +376,17 @@ export function CycleDaySheet({ visible, onClose, day }: CycleDaySheetProps) {
         ) : null}
       </View>
 
-      <ConfirmationModal
-        visible={confirmClear}
-        onClose={() => setConfirmClear(false)}
-        onConfirm={() => void handleClear()}
-        title={t('cycle.daySheet.clearTitle')}
-        message={t('cycle.daySheet.clearMessage')}
-        confirmLabel={t('cycle.daySheet.clearConfirm')}
-        variant="destructive"
-      />
+      <NestedModalScope closer={nested}>
+        <ConfirmationModal
+          visible={confirmClear}
+          onClose={() => setConfirmClear(false)}
+          onConfirm={() => void handleClear()}
+          title={t('cycle.daySheet.clearTitle')}
+          message={t('cycle.daySheet.clearMessage')}
+          confirmLabel={t('cycle.daySheet.clearConfirm')}
+          variant="destructive"
+        />
+      </NestedModalScope>
     </BottomPopUp>
   );
 }

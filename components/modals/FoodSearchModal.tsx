@@ -64,6 +64,7 @@ import { useImageFailed } from '@/hooks/useImageFailed';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useMeals, type UseMealsResultBasic } from '@/hooks/useMeals';
 import useNutritionLogs from '@/hooks/useNutritionLogs';
+import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { type UnifiedFoodResult, useUnifiedFoodSearch } from '@/hooks/useUnifiedFoodSearch';
@@ -336,6 +337,8 @@ export function FoodSearchModal({
   onFirstNutritionLog,
   isAiEnabled = true,
 }: FoodSearchModalProps) {
+  const nested = useCloseAfterNestedModals(onClose);
+  const { closeAfterNested } = nested;
   const theme = useTheme();
   const { t } = useTranslation();
   const { formatEnergyWithUnit } = useEnergyUnit();
@@ -933,7 +936,7 @@ export function FoodSearchModal({
       onFoodSelect?.({} as FoodItem);
       onFirstNutritionLog?.();
       onFoodTracked?.();
-      onClose();
+      closeAfterNested();
       showSnackbar('success', t('foodSearch.sameAsYesterdaySuccess'));
     } catch (err) {
       handleError(err, 'FoodSearchModal.handleSameAsYesterday', {
@@ -949,7 +952,7 @@ export function FoodSearchModal({
     onFoodSelect,
     onFirstNutritionLog,
     onFoodTracked,
-    onClose,
+    closeAfterNested,
     showSnackbar,
     t,
   ]);
@@ -1283,99 +1286,100 @@ export function FoodSearchModal({
           />
         </View>
 
-        {selectedFood ? (
-          <FoodMealTrackingDetailsModal
-            visible={isFoodDetailsVisible}
-            onClose={() => {
-              setIsFoodDetailsVisible(false);
-              setSelectedFood(null);
-            }}
-            barcode={
-              selectedFood.source === 'local' || selectedFood.source === 'usda'
-                ? undefined
-                : selectedFood.id
-            }
-            source={selectedFood.source}
-            productFromSearch={
-              selectedFood.source === 'openfood' || selectedFood.source === 'usda'
-                ? { ...selectedFood._raw, source: selectedFood.source }
-                : undefined
-            }
-            food={selectedFood.source === 'local' ? (selectedFood._raw as any) : undefined}
-            initialMealType={mealType}
-            initialDate={logDate}
-            initialServingSize={selectedFood.lastGramWeight}
-            onAddFood={(data) => {
-              onFoodSelect?.({
-                ...selectedFood,
-                servingSize: data.servingSize,
-                meal: data.meal,
-                date: data.date,
-              } as any);
+        <NestedModalScope closer={nested}>
+          {selectedFood ? (
+            <FoodMealTrackingDetailsModal
+              visible={isFoodDetailsVisible}
+              onClose={() => {
+                setIsFoodDetailsVisible(false);
+                setSelectedFood(null);
+              }}
+              barcode={
+                selectedFood.source === 'local' || selectedFood.source === 'usda'
+                  ? undefined
+                  : selectedFood.id
+              }
+              source={selectedFood.source}
+              productFromSearch={
+                selectedFood.source === 'openfood' || selectedFood.source === 'usda'
+                  ? { ...selectedFood._raw, source: selectedFood.source }
+                  : undefined
+              }
+              food={selectedFood.source === 'local' ? (selectedFood._raw as any) : undefined}
+              initialMealType={mealType}
+              initialDate={logDate}
+              initialServingSize={selectedFood.lastGramWeight}
+              onAddFood={(data) => {
+                onFoodSelect?.({
+                  ...selectedFood,
+                  servingSize: data.servingSize,
+                  meal: data.meal,
+                  date: data.date,
+                } as any);
 
-              setIsFoodDetailsVisible(false);
-              setSelectedFood(null);
-            }}
-            onNutritionLogTracked={onFirstNutritionLog}
-            onFoodTracked={() => {
-              setSearchQuery('');
-              onFoodTracked?.();
-              onClose();
-            }}
-            isAiEnabled={isAiEnabled}
+                setIsFoodDetailsVisible(false);
+                setSelectedFood(null);
+              }}
+              onNutritionLogTracked={onFirstNutritionLog}
+              onFoodTracked={() => {
+                setSearchQuery('');
+                onFoodTracked?.();
+                closeAfterNested();
+              }}
+              isAiEnabled={isAiEnabled}
+            />
+          ) : null}
+
+          {selectedMeal ? (
+            <FoodMealTrackingDetailsModal
+              visible={isMealDetailsVisible}
+              onClose={() => {
+                setIsMealDetailsVisible(false);
+                setSelectedMeal(null);
+              }}
+              meal={selectedMeal}
+              initialMealType={mealType}
+              initialDate={logDate}
+              onLogMeal={(data) => {
+                onFoodSelect?.({
+                  id: selectedMeal.id,
+                  name: selectedMeal.name || '',
+                  meal: data.meal,
+                  date: data.date,
+                } as any);
+
+                setIsMealDetailsVisible(false);
+                setSelectedMeal(null);
+              }}
+              onNutritionLogTracked={onFirstNutritionLog}
+              onFoodTracked={() => {
+                setSearchQuery('');
+                onFoodTracked?.();
+                closeAfterNested();
+              }}
+              isAiEnabled={isAiEnabled}
+            />
+          ) : null}
+          <RecentNutritionHistoryModal
+            visible={isRecentNutritionHistoryModalVisible}
+            onClose={() => setIsRecentNutritionHistoryModalVisible(false)}
+            onFoodClick={handleFoodClick}
+            portion100gName={portion100gName}
+            mealType={mealType}
+            intuitiveMode={intuitiveEatingMode}
           />
-        ) : null}
 
-        {selectedMeal ? (
-          <FoodMealTrackingDetailsModal
-            visible={isMealDetailsVisible}
-            onClose={() => {
-              setIsMealDetailsVisible(false);
-              setSelectedMeal(null);
-            }}
-            meal={selectedMeal}
-            initialMealType={mealType}
-            initialDate={logDate}
-            onLogMeal={(data) => {
-              onFoodSelect?.({
-                id: selectedMeal.id,
-                name: selectedMeal.name || '',
-                meal: data.meal,
-                date: data.date,
-              } as any);
-
-              setIsMealDetailsVisible(false);
-              setSelectedMeal(null);
-            }}
-            onNutritionLogTracked={onFirstNutritionLog}
-            onFoodTracked={() => {
-              setSearchQuery('');
-              onFoodTracked?.();
-              onClose();
-            }}
-            isAiEnabled={isAiEnabled}
+          <ConfirmationModal
+            visible={confirmSameAsYesterdayVisible}
+            onClose={() => setConfirmSameAsYesterdayVisible(false)}
+            onConfirm={handleConfirmSameAsYesterday}
+            title={t('foodSearch.confirmTrackSameAsYesterdayTitle')}
+            message={t('foodSearch.confirmTrackSameAsYesterdayMessage', { meal: mealLabel })}
+            confirmLabel={t('common.confirm')}
+            variant="primary"
+            isLoading={isAddingSameAsYesterday}
           />
-        ) : null}
-
-        <RecentNutritionHistoryModal
-          visible={isRecentNutritionHistoryModalVisible}
-          onClose={() => setIsRecentNutritionHistoryModalVisible(false)}
-          onFoodClick={handleFoodClick}
-          portion100gName={portion100gName}
-          mealType={mealType}
-          intuitiveMode={intuitiveEatingMode}
-        />
-
-        <ConfirmationModal
-          visible={confirmSameAsYesterdayVisible}
-          onClose={() => setConfirmSameAsYesterdayVisible(false)}
-          onConfirm={handleConfirmSameAsYesterday}
-          title={t('foodSearch.confirmTrackSameAsYesterdayTitle')}
-          message={t('foodSearch.confirmTrackSameAsYesterdayMessage', { meal: mealLabel })}
-          confirmLabel={t('common.confirm')}
-          variant="primary"
-          isLoading={isAddingSameAsYesterday}
-        />
+        </NestedModalScope>
 
         {children}
       </FullScreenModal>

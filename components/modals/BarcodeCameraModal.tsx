@@ -11,6 +11,7 @@ import type { MealType } from '@/database/models';
 import { useBarcodeScanner } from '@/hooks/useBarcodeScanner';
 import { BARCODE_PHOTO_QUALITY, useCameraCaptureFlow } from '@/hooks/useCameraCaptureFlow';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
+import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 
 import { BarcodeTextSearchSheet } from './BarcodeTextSearchSheet';
 import { FoodMealTrackingDetailsModal } from './FoodMealTrackingDetailsModal';
@@ -47,6 +48,8 @@ export function BarcodeCameraModal({
   const [barcodeTextSearchValue, setBarcodeTextSearchValue] = useState('');
 
   const barcode = useBarcodeScanner({ visible, onBarcodeScanned, onClose });
+  const nested = useCloseAfterNestedModals(onClose);
+  const { closeAfterNested } = nested;
   const { isSearchingBarcodeRef } = barcode;
 
   useEffect(() => {
@@ -65,8 +68,8 @@ export function BarcodeCameraModal({
 
   const handleClose = useCallback(() => {
     isSearchingBarcodeRef.current = false;
-    onClose();
-  }, [isSearchingBarcodeRef, onClose]);
+    closeAfterNested();
+  }, [isSearchingBarcodeRef, closeAfterNested]);
 
   const opticalOffer = useOpticalStreamOffer({
     detected: barcode.isOpticalStreamDetected,
@@ -82,7 +85,8 @@ export function BarcodeCameraModal({
     opticalOffer.isReceiveVisible,
   ].some(Boolean);
 
-  const isCameraActive = visible && !barcode.isSearchingBarcode && !isAnyChildModalVisible;
+  const isCameraActive =
+    visible && !nested.closing && !barcode.isSearchingBarcode && !isAnyChildModalVisible;
 
   const isScanningForBarcode = isCameraActive && permissionGranted === true;
 
@@ -161,40 +165,42 @@ export function BarcodeCameraModal({
         noticeSlot={opticalOffer.notice}
         showModePicker={false}
       >
-        {opticalOffer.receiver}
+        <NestedModalScope closer={nested}>
+          {opticalOffer.receiver}
 
-        {isBarcodeTextSearchModalVisible ? (
-          <BarcodeTextSearchSheet
-            visible={isBarcodeTextSearchModalVisible}
-            value={barcodeTextSearchValue}
-            onChangeText={setBarcodeTextSearchValue}
-            onClose={() => setIsBarcodeTextSearchModalVisible(false)}
-            onSubmit={handleBarcodeTextSearchSubmit}
-          />
-        ) : null}
+          {isBarcodeTextSearchModalVisible ? (
+            <BarcodeTextSearchSheet
+              visible={isBarcodeTextSearchModalVisible}
+              value={barcodeTextSearchValue}
+              onChangeText={setBarcodeTextSearchValue}
+              onClose={() => setIsBarcodeTextSearchModalVisible(false)}
+              onSubmit={handleBarcodeTextSearchSubmit}
+            />
+          ) : null}
 
-        {isFoodDetailsModalVisible ? (
-          <FoodMealTrackingDetailsModal
-            visible={isFoodDetailsModalVisible}
-            onClose={barcode.handleFoodDetailsClose}
-            barcode={barcode.detectedBarcode}
-            onBarcodeLookupComplete={barcode.handleBarcodeLookupComplete}
-            onFoodTracked={handleClose}
-            isAiEnabled={false}
-            canEdit={false}
-            initialDate={logDate}
-            initialMealType={mealTypeForLog}
-          />
-        ) : null}
+          {isFoodDetailsModalVisible ? (
+            <FoodMealTrackingDetailsModal
+              visible={isFoodDetailsModalVisible}
+              onClose={barcode.handleFoodDetailsClose}
+              barcode={barcode.detectedBarcode}
+              onBarcodeLookupComplete={barcode.handleBarcodeLookupComplete}
+              onFoodTracked={handleClose}
+              isAiEnabled={false}
+              canEdit={false}
+              initialDate={logDate}
+              initialMealType={mealTypeForLog}
+            />
+          ) : null}
 
-        {barcode.isFoodNotFoundModalVisible ? (
-          <FoodNotFoundModal
-            visible={barcode.isFoodNotFoundModalVisible}
-            onClose={barcode.handleFoodNotFoundClose}
-            onSearchAgain={barcode.handleFoodNotFoundClose}
-            isAiEnabled={false}
-          />
-        ) : null}
+          {barcode.isFoodNotFoundModalVisible ? (
+            <FoodNotFoundModal
+              visible={barcode.isFoodNotFoundModalVisible}
+              onClose={barcode.handleFoodNotFoundClose}
+              onSearchAgain={barcode.handleFoodNotFoundClose}
+              isAiEnabled={false}
+            />
+          ) : null}
+        </NestedModalScope>
       </SmartCameraShell>
     </>
   );

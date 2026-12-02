@@ -1395,9 +1395,28 @@ timer because a nested modal that React unmounts sends no `onDismiss`. Android a
 this (`Modal.tsx`, `Modal.web.tsx`). Pinned by `utils/__tests__/nestedModals.test.ts`,
 `hooks/__tests__/useNestedModalGuard.test.ts` and `components/__tests__/modalNestingGuard.test.ts`.
 
+That hold only works for a host that stays mounted. A host its owner unmounts when it closes
+(the camera, `{open ? <XModal visible={true} /> : null}`) is gone before it can wait, and it was
+still closed together with the details or meal review modal on top of it (camera: barcode, details,
+"Track"; AI meal, review, "Log"; and the camera's own food search and create-food flows). So a
+nested modal never closes its host directly: the host takes `useCloseAfterNestedModals(onClose)`,
+wraps its nested modals in `<NestedModalScope closer={nested}>` and closes through
+`nested.closeAfterNested()`, which closes at once when nothing nested is presented and otherwise
+takes the nested modals down first and calls `onClose` once they have left (same settle time and
+cap). The scope forwards each nested modal to the host modal's own guard too. On Android and web
+nothing registers, so it always closes at once. `ZoomableImageModal` (React Native's `Modal`)
+registers with its host through `useRegisterNestedModal`. The ESLint rule
+`local/close-host-after-nested-modals` (error) reports a modal rendered inside another modal (or a
+`*Shell`) whose callback calls the component's `onClose`, or a local function that does. Verified on
+the iOS simulator for the food diary search flows; the camera flows could not be run there (no
+camera). Pinned by `hooks/__tests__/useCloseAfterNestedModals.test.ts` and
+`eslint-rules/__tests__/closeHostAfterNestedModals.test.ts`.
+
 Not covered: a modal that is presented over another modal it is not rendered inside (siblings,
-see above), and `ZoomableImageModal`, which uses the native `Modal` directly. If the empty screen
-still happens on a device after this, the next suspect is a dismissal that outlasts the settle time.
+see above), a host closed from a hook rather than a JSX callback (the rule only reads JSX
+attributes), and a chain of four or more modals closing at once (the 1.5 s cap). If the empty
+screen still happens on a device after this, the next suspect is a dismissal that outlasts the
+settle time.
 
 ### Seeing these modal faults in production (Sentry)
 
@@ -1415,9 +1434,11 @@ close ends, so it is never reported), tags only, once per session per shape
   presenting, which is how the empty screen above would show up on the next app-started modal).
   Known false positive: a modal made visible inside a screen that is not in the window (a kept-alive
   hidden tab) is not presented until that screen returns, and reads as `alone`.
-- `ios-modal-hold-expired` (`useNestedModalGuard`): the guard reached `NESTED_MODAL_MAX_HOLD_MS`
-  with a nested modal still presented, so it gave up and the parent was dismissed with a child
-  still up (the shape that caused the empty screen). It is the precondition, not the symptom.
+- `ios-modal-hold-expired` (`useWhenIdle` in `hooks/useNestedModalGuard.ts`, the one wait behind
+  both `useNestedModalGuard` and `useCloseAfterNestedModals`): the wait reached
+  `NESTED_MODAL_MAX_HOLD_MS` with a nested modal still presented, so it gave up and the parent was
+  dismissed (or the host closed) with a child still up (the shape that caused the empty screen). It
+  is the precondition, not the symptom.
 
 Events carry `route` (`utils/currentRoute.ts`, the router segments `AppBoot` keeps up to date: file
 names, never values) because Sentry breadcrumbs are off.

@@ -1,7 +1,7 @@
 import { Share2, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, Modal, StyleSheet, View } from 'react-native';
+import { Image, Modal, Platform, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, {
   runOnJS,
@@ -16,6 +16,7 @@ import { IconButton } from '@/components/theme/IconButton';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
 import { useModalPresentationWatchdog } from '@/hooks/useModalPresentationWatchdog';
+import { useRegisterNestedModal } from '@/hooks/useNestedModalGuard';
 import { shareImage } from '@/utils/shareImage';
 
 import {
@@ -42,6 +43,8 @@ export function ZoomableImageModal({ visible, onClose, uri }: ZoomableImageModal
   const handleShow = useModalPresentationWatchdog(visible);
   const insets = useAppSafeAreaInsets();
   const [isSharing, setIsSharing] = useState(false);
+
+  useRegisterNestedModal(Platform.OS === 'ios' && visible);
 
   const viewportW = useSharedValue(1);
   const viewportH = useSharedValue(1);

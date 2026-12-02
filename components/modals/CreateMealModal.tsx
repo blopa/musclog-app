@@ -29,6 +29,7 @@ import {
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
@@ -124,6 +125,7 @@ export function CreateMealModal({
   onFirstNutritionLog,
   onFirstMealCreated,
 }: CreateMealModalProps) {
+  const nested = useCloseAfterNestedModals(onClose);
   const theme = useTheme();
   const { t } = useTranslation();
   const { formatInteger, formatRoundedDecimal } = useFormatAppNumber();
@@ -414,7 +416,7 @@ export function CreateMealModal({
 
       await MealService.deleteMeal(meal.id);
       onSave?.();
-      onClose();
+      nested.closeAfterNested();
     } catch (error) {
       handleError(error, 'CreateMealModal.handleDeleteMeal', {
         snackbarMessage: t('common.deleteFailed'),
@@ -1151,66 +1153,68 @@ export function CreateMealModal({
         ) : null}
       </View>
 
-      {isAddFoodVisible ? (
-        <AddFoodItemToMealModal
-          visible={isAddFoodVisible}
-          onClose={() => setIsAddFoodVisible(false)}
-          onAddFoods={handleAddFoods}
-        />
-      ) : null}
+      <NestedModalScope closer={nested}>
+        {isAddFoodVisible ? (
+          <AddFoodItemToMealModal
+            visible={isAddFoodVisible}
+            onClose={() => setIsAddFoodVisible(false)}
+            onAddFoods={handleAddFoods}
+          />
+        ) : null}
 
-      {!isQuickTrack && meal ? (
-        <BottomPopUpMenu
-          visible={mealOptionsMenuVisible}
-          onClose={() => setMealOptionsMenuVisible(false)}
-          title={t('food.meals.manageMealData.mealOptions')}
-          items={[
-            {
-              icon: Trash2,
-              iconColor: theme.colors.status.error,
-              title: t('food.meals.manageMealData.deleteMeal'),
-              description: t('food.meals.manageMealData.deleteMealDesc'),
-              titleColor: theme.colors.status.error,
-              onPress: () => {
-                setMealOptionsMenuVisible(false);
-                setDeleteMealConfirmVisible(true);
+        {!isQuickTrack && meal ? (
+          <BottomPopUpMenu
+            visible={mealOptionsMenuVisible}
+            onClose={() => setMealOptionsMenuVisible(false)}
+            title={t('food.meals.manageMealData.mealOptions')}
+            items={[
+              {
+                icon: Trash2,
+                iconColor: theme.colors.status.error,
+                title: t('food.meals.manageMealData.deleteMeal'),
+                description: t('food.meals.manageMealData.deleteMealDesc'),
+                titleColor: theme.colors.status.error,
+                onPress: () => {
+                  setMealOptionsMenuVisible(false);
+                  setDeleteMealConfirmVisible(true);
+                },
               },
-            },
-          ]}
-        />
-      ) : null}
+            ]}
+          />
+        ) : null}
 
-      {isQuickTrack ? (
-        <DatePickerModal
-          visible={showDatePicker}
-          onClose={() => setShowDatePicker(false)}
-          selectedDate={selectedDate}
-          onDateSelect={(date) => {
-            setSelectedDate(localCalendarDayDate(date));
-            setShowDatePicker(false);
-          }}
+        {isQuickTrack ? (
+          <DatePickerModal
+            visible={showDatePicker}
+            onClose={() => setShowDatePicker(false)}
+            selectedDate={selectedDate}
+            onDateSelect={(date) => {
+              setSelectedDate(localCalendarDayDate(date));
+              setShowDatePicker(false);
+            }}
+          />
+        ) : null}
+        <ConfirmationModal
+          visible={isConfirmationModalVisible}
+          onClose={cancelRemoveIngredient}
+          onConfirm={confirmRemoveIngredient}
+          title={t('food.createMeal.deleteIngredient')}
+          message={t('food.createMeal.deleteIngredientWarning')}
+          confirmLabel={t('common.delete')}
+          cancelLabel={t('common.cancel')}
         />
-      ) : null}
-      <ConfirmationModal
-        visible={isConfirmationModalVisible}
-        onClose={cancelRemoveIngredient}
-        onConfirm={confirmRemoveIngredient}
-        title={t('food.createMeal.deleteIngredient')}
-        message={t('food.createMeal.deleteIngredientWarning')}
-        confirmLabel={t('common.delete')}
-        cancelLabel={t('common.cancel')}
-      />
-      <ConfirmationModal
-        visible={deleteMealConfirmVisible}
-        onClose={() => setDeleteMealConfirmVisible(false)}
-        onConfirm={handleConfirmDeleteMeal}
-        title={t('food.meals.manageMealData.deleteMeal')}
-        message={t('food.meals.manageMealData.deleteMealWarning')}
-        confirmLabel={t('common.delete')}
-        cancelLabel={t('common.cancel')}
-        variant="destructive"
-        isLoading={isDeletingMeal}
-      />
+        <ConfirmationModal
+          visible={deleteMealConfirmVisible}
+          onClose={() => setDeleteMealConfirmVisible(false)}
+          onConfirm={handleConfirmDeleteMeal}
+          title={t('food.meals.manageMealData.deleteMeal')}
+          message={t('food.meals.manageMealData.deleteMealWarning')}
+          confirmLabel={t('common.delete')}
+          cancelLabel={t('common.cancel')}
+          variant="destructive"
+          isLoading={isDeletingMeal}
+        />
+      </NestedModalScope>
     </FullScreenModal>
   );
 }

@@ -6,6 +6,7 @@ import { ContextFields } from '@/components/cycle/ContextFields';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
+import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { getLocalCalendarYear, localCalendarDayDate, localDayStartMs } from '@/utils/calendarDate';
 import { addCalendarDays } from '@/utils/cycle/dates';
@@ -26,6 +27,7 @@ type CycleContextModalProps = {
 };
 
 export function CycleContextModal({ visible, onClose, context }: CycleContextModalProps) {
+  const nested = useCloseAfterNestedModals(onClose);
   const { t } = useTranslation();
   const { activeContext, setContext, removeContext, updateConfig } = useMenstrualCycle();
   const [lifeStage, setLifeStage] = useState<CycleLifeStage>('regular');
@@ -130,32 +132,34 @@ export function CycleContextModal({ visible, onClose, context }: CycleContextMod
       </View>
 
       {sub === 'lossQuiet' ? (
-        <ConfirmationModal
-          visible
-          onClose={() => {
-            setSub(null);
-            onClose();
-          }}
-          onConfirm={async () => {
-            try {
-              await updateConfig({
-                reminders: { pause: { until: addCalendarDays(Date.now(), LOSS_QUIET_DAYS) } },
-              });
-            } catch (error) {
-              handleError(error, 'CycleContextModal.lossQuiet', {
-                snackbarMessage: t('errors.somethingWentWrong'),
-              });
-            }
+        <NestedModalScope closer={nested}>
+          <ConfirmationModal
+            visible
+            onClose={() => {
+              setSub(null);
+              nested.closeAfterNested();
+            }}
+            onConfirm={async () => {
+              try {
+                await updateConfig({
+                  reminders: { pause: { until: addCalendarDays(Date.now(), LOSS_QUIET_DAYS) } },
+                });
+              } catch (error) {
+                handleError(error, 'CycleContextModal.lossQuiet', {
+                  snackbarMessage: t('errors.somethingWentWrong'),
+                });
+              }
 
-            setSub(null);
-            onClose();
-          }}
-          title={t('cycle.context.lossQuietTitle')}
-          message={t('cycle.context.lossQuietMessage')}
-          confirmLabel={t('cycle.context.lossQuietConfirm')}
-          cancelLabel={t('cycle.context.lossQuietKeep')}
-          variant="primary"
-        />
+              setSub(null);
+              nested.closeAfterNested();
+            }}
+            title={t('cycle.context.lossQuietTitle')}
+            message={t('cycle.context.lossQuietMessage')}
+            confirmLabel={t('cycle.context.lossQuietConfirm')}
+            cancelLabel={t('cycle.context.lossQuietKeep')}
+            variant="primary"
+          />
+        </NestedModalScope>
       ) : (
         <DatePickerModal
           visible={sub === 'date'}

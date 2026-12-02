@@ -14,6 +14,7 @@ import { useSnackbar } from '@/context/SnackbarContext';
 import type { EquipmentType } from '@/database/models/Exercise';
 import { GymService } from '@/database/services/GymService';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
@@ -53,6 +54,7 @@ const INCREMENT_NUDGE = 0.5;
 const PLATE_NUDGE = 0.25;
 
 export function EditGymModal({ visible, onClose, gym, isFirstGym = false }: EditGymModalProps) {
+  const nested = useCloseAfterNestedModals(onClose);
   const theme = useTheme();
   const { t } = useTranslation();
   const { units: accountUnits } = useSettings();
@@ -165,7 +167,7 @@ export function EditGymModal({ visible, onClose, gym, isFirstGym = false }: Edit
     setIsDeleteConfirmVisible(false);
     try {
       await GymService.deleteGym(gym.id);
-      onClose();
+      nested.closeAfterNested();
     } catch {
       showSnackbar('error', t('workoutSettings.editGym.saveFailed'));
     }
@@ -364,17 +366,19 @@ export function EditGymModal({ visible, onClose, gym, isFirstGym = false }: Edit
         </View>
       </View>
 
-      {isDeleteConfirmVisible ? (
-        <ConfirmationModal
-          visible={isDeleteConfirmVisible}
-          onClose={() => setIsDeleteConfirmVisible(false)}
-          onConfirm={handleDelete}
-          title={t('workoutSettings.editGym.deleteTitle')}
-          message={t('workoutSettings.editGym.deleteMessage')}
-          confirmLabel={t('workoutSettings.editGym.delete')}
-          variant="destructive"
-        />
-      ) : null}
+      <NestedModalScope closer={nested}>
+        {isDeleteConfirmVisible ? (
+          <ConfirmationModal
+            visible={isDeleteConfirmVisible}
+            onClose={() => setIsDeleteConfirmVisible(false)}
+            onConfirm={handleDelete}
+            title={t('workoutSettings.editGym.deleteTitle')}
+            message={t('workoutSettings.editGym.deleteMessage')}
+            confirmLabel={t('workoutSettings.editGym.delete')}
+            variant="destructive"
+          />
+        ) : null}
+      </NestedModalScope>
     </FullScreenModal>
   );
 }

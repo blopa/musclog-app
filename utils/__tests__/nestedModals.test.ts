@@ -1,5 +1,6 @@
 import {
   createNestedModalTracker,
+  forwardingTracker,
   NESTED_MODAL_POLL_MS,
   NESTED_MODAL_SETTLE_MS,
 } from '../nestedModals';
@@ -86,5 +87,45 @@ describe('createNestedModalTracker', () => {
 
     expect(tracker.msUntilIdle()).toBeGreaterThan(0);
     expect(tracker.msUntilIdle()).toBeLessThanOrEqual(NESTED_MODAL_SETTLE_MS);
+  });
+});
+
+describe('forwardingTracker', () => {
+  it('is the own tracker when there is no parent', () => {
+    const own = createNestedModalTracker();
+
+    expect(forwardingTracker(own, null)).toBe(own);
+  });
+
+  it('registers a nested modal with both trackers and answers for its own', () => {
+    let time = 10_000;
+    const own = createNestedModalTracker(() => time);
+    const parent = createNestedModalTracker(() => time);
+    const tracker = forwardingTracker(own, parent);
+
+    const leave = tracker.enter();
+    expect(own.msUntilIdle()).toBe(NESTED_MODAL_POLL_MS);
+    expect(parent.msUntilIdle()).toBe(NESTED_MODAL_POLL_MS);
+    expect(tracker.msUntilIdle()).toBe(NESTED_MODAL_POLL_MS);
+
+    leave();
+    time += NESTED_MODAL_SETTLE_MS;
+    expect(own.msUntilIdle()).toBe(0);
+    expect(parent.msUntilIdle()).toBe(0);
+  });
+
+  it('counts the modals presented in its own tracker, not the parent', () => {
+    const own = createNestedModalTracker();
+    const parent = createNestedModalTracker();
+    parent.enter();
+    const tracker = forwardingTracker(own, parent);
+
+    const leave = tracker.enter();
+    expect(tracker.presentedCount()).toBe(1);
+    expect(parent.presentedCount()).toBe(2);
+
+    leave();
+    expect(tracker.presentedCount()).toBe(0);
+    expect(parent.presentedCount()).toBe(1);
   });
 });

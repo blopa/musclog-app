@@ -49,6 +49,7 @@ import { FoodService } from '@/database/services/FoodService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodPortions } from '@/hooks/useFoodPortions';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { manualEntryCarbsConvention, totalCarbsFromSource } from '@/utils/carbsConvention';
@@ -85,6 +86,7 @@ export default function CreateCustomFoodModal({
   isAiEnabled = true,
   initialMealType,
 }: NewCustomFoodModalProps) {
+  const nested = useCloseAfterNestedModals(onClose);
   const theme = useTheme();
   const { units, includeFiberInCarbs } = useSettings();
   const [isSaving, setIsSaving] = useState(false);
@@ -1023,19 +1025,21 @@ export default function CreateCustomFoodModal({
             </View>
           </View>
         </KeyboardAwareScrollView>
-        {isFoodDetailsVisible && createdFood ? (
-          <FoodMealTrackingDetailsModal
-            visible={isFoodDetailsVisible}
-            onClose={() => {
-              setIsFoodDetailsVisible(false);
-              setCreatedFood(null);
-              onClose();
-            }}
-            food={createdFood}
-            isAiEnabled={isAiEnabled}
-            initialMealType={initialMealType}
-          />
-        ) : null}
+        <NestedModalScope closer={nested}>
+          {isFoodDetailsVisible && createdFood ? (
+            <FoodMealTrackingDetailsModal
+              visible={isFoodDetailsVisible}
+              onClose={() => {
+                setIsFoodDetailsVisible(false);
+                setCreatedFood(null);
+                nested.closeAfterNested();
+              }}
+              food={createdFood}
+              isAiEnabled={isAiEnabled}
+              initialMealType={initialMealType}
+            />
+          ) : null}
+        </NestedModalScope>
         <PortionSizesPickerModal
           visible={showPortionPicker}
           onClose={() => setShowPortionPicker(false)}

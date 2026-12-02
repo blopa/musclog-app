@@ -37,3 +37,26 @@ export function createNestedModalTracker(now: () => number = Date.now): NestedMo
     },
   };
 }
+
+export function forwardingTracker(
+  own: NestedModalTracker,
+  parent: NestedModalTracker | null
+): NestedModalTracker {
+  if (!parent) {
+    return own;
+  }
+
+  return {
+    enter: () => {
+      const leaveOwn = own.enter();
+      const leaveParent = parent.enter();
+
+      return () => {
+        leaveOwn();
+        leaveParent();
+      };
+    },
+    presentedCount: own.presentedCount,
+    msUntilIdle: own.msUntilIdle,
+  };
+}

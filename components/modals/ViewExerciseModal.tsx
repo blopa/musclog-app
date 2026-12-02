@@ -32,6 +32,7 @@ import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
 import { useExerciseImageSource } from '@/hooks/useExerciseImageSource';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
+import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
 import { useStrengthLevels } from '@/hooks/useStrengthLevels';
 import { useTheme } from '@/hooks/useTheme';
@@ -78,6 +79,7 @@ export default function ViewExerciseModal({
   onExerciseUpdated,
   onExerciseDuplicated,
 }: ViewExerciseModalProps) {
+  const nested = useCloseAfterNestedModals(onClose);
   const theme = useTheme();
   const { t } = useTranslation();
   const { units } = useSettings();
@@ -378,7 +380,7 @@ export default function ViewExerciseModal({
     try {
       await ExerciseService.deleteExercise(exercise.id);
       setDeleteConfirmVisible(false);
-      onClose();
+      nested.closeAfterNested();
       onExerciseDeleted?.();
       showSnackbar('success', t('common.deleteSuccess'));
     } catch (err) {
@@ -752,34 +754,40 @@ export default function ViewExerciseModal({
         </KeyboardAwareScrollView>
       )}
 
-      <BottomPopUpMenu
-        visible={isMenuVisible}
-        onClose={() => setIsMenuVisible(false)}
-        title={displayName}
-        subtitle={t('exercises.viewExercise.exerciseOptions')}
-        items={menuItems}
-      />
-      <ConfirmationModal
-        visible={deleteConfirmVisible}
-        onClose={() => setDeleteConfirmVisible(false)}
-        onConfirm={handleConfirmDelete}
-        title={t('exercises.viewExercise.delete')}
-        message={t('exercises.manageExerciseData.deleteExerciseWarning')}
-        confirmLabel={t('common.delete')}
-        variant="destructive"
-        isLoading={isDeleting}
-        warning={dependencyWarning}
-      />
-      <GenericEditModal
-        visible={editModalVisible}
-        onClose={handleCloseEditModal}
-        title={t('exercises.viewExercise.editExercise')}
-        fields={editFields}
-        initialValues={editInitialValues}
-        onSave={handleSaveEdit}
-        isLoading={isLoadingEdit}
-        loadError={editError ?? undefined}
-      />
+      <NestedModalScope closer={nested}>
+        <BottomPopUpMenu
+          visible={isMenuVisible}
+          onClose={() => setIsMenuVisible(false)}
+          title={displayName}
+          subtitle={t('exercises.viewExercise.exerciseOptions')}
+          items={menuItems}
+        />
+      </NestedModalScope>
+      <NestedModalScope closer={nested}>
+        <ConfirmationModal
+          visible={deleteConfirmVisible}
+          onClose={() => setDeleteConfirmVisible(false)}
+          onConfirm={handleConfirmDelete}
+          title={t('exercises.viewExercise.delete')}
+          message={t('exercises.manageExerciseData.deleteExerciseWarning')}
+          confirmLabel={t('common.delete')}
+          variant="destructive"
+          isLoading={isDeleting}
+          warning={dependencyWarning}
+        />
+      </NestedModalScope>
+      <NestedModalScope closer={nested}>
+        <GenericEditModal
+          visible={editModalVisible}
+          onClose={handleCloseEditModal}
+          title={t('exercises.viewExercise.editExercise')}
+          fields={editFields}
+          initialValues={editInitialValues}
+          onSave={handleSaveEdit}
+          isLoading={isLoadingEdit}
+          loadError={editError ?? undefined}
+        />
+      </NestedModalScope>
     </FullScreenModal>
   );
 }
