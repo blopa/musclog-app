@@ -109,6 +109,8 @@ export default function WorkoutSessionScreen() {
     setCurrentLogExercise(id ?? null);
   }, [sets, params.exerciseId, params.logExerciseId, setCurrentLogExercise]);
   const [panel, setPanel] = useState<SessionPanel>(null);
+  const [finishing, setFinishing] = useState(false);
+  const finishingRef = useRef(false);
   const [actionSaving, setActionSaving] = useState(false);
   const controller = useWorkoutSessionController(workoutLog?.id, sets, {
     autoRest: autoStartRestTimer,
@@ -213,14 +215,30 @@ export default function WorkoutSessionScreen() {
 
   const close = () => setPanel(null);
   const finish = async () => {
-    try {
-      await ble.finishSetRecording();
-    } catch (error) {
-      void handleError(error, 'workout-session.finishSensor', { showSnackbar: false });
+    if (finishingRef.current) {
+      return;
     }
 
-    await controller.finish();
-    setPanel(null);
+    finishingRef.current = true;
+    setFinishing(true);
+    try {
+      try {
+        await ble.finishSetRecording();
+      } catch (error) {
+        void handleError(error, 'workout-session.finishSensor', { showSnackbar: false });
+      }
+
+      if (!(await controller.finish())) {
+        finishingRef.current = false;
+        setFinishing(false);
+      }
+
+      setPanel(null);
+    } catch (error) {
+      finishingRef.current = false;
+      setFinishing(false);
+      throw error;
+    }
   };
 
   const selectExercise = (id: string | undefined) => {
@@ -268,7 +286,7 @@ export default function WorkoutSessionScreen() {
 
   const viewController = {
     ...controller,
-    busy: controller.busy || actionSaving,
+    busy: controller.busy || actionSaving || finishing,
     skip: async (id: string) => {
       const skipped = await controller.skip(id);
       if (skipped) {
