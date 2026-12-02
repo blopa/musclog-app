@@ -1,0 +1,77 @@
+import {
+  createNestedModalTracker,
+  NESTED_MODAL_POLL_MS,
+  NESTED_MODAL_SETTLE_MS,
+} from '../nestedModals';
+
+describe('createNestedModalTracker', () => {
+  function setup() {
+    let time = 10_000;
+    const tracker = createNestedModalTracker(() => time);
+
+    return {
+      tracker,
+      advance: (ms: number) => {
+        time += ms;
+      },
+    };
+  }
+
+  it('is idle before any nested modal was presented', () => {
+    expect(setup().tracker.msUntilIdle()).toBe(0);
+  });
+
+  it('asks to poll while a nested modal is presented', () => {
+    const { tracker } = setup();
+    tracker.enter();
+
+    expect(tracker.msUntilIdle()).toBe(NESTED_MODAL_POLL_MS);
+  });
+
+  it('keeps waiting for the dismissal animation after the last nested modal left', () => {
+    const { tracker, advance } = setup();
+    const leave = tracker.enter();
+    advance(2_000);
+    leave();
+
+    expect(tracker.msUntilIdle()).toBe(NESTED_MODAL_SETTLE_MS);
+
+    advance(NESTED_MODAL_SETTLE_MS - 1);
+    expect(tracker.msUntilIdle()).toBe(1);
+
+    advance(1);
+    expect(tracker.msUntilIdle()).toBe(0);
+  });
+
+  it('waits for every nested modal, not just the first one to leave', () => {
+    const { tracker, advance } = setup();
+    const leaveFirst = tracker.enter();
+    const leaveSecond = tracker.enter();
+    leaveFirst();
+    advance(NESTED_MODAL_SETTLE_MS * 2);
+
+    expect(tracker.msUntilIdle()).toBe(NESTED_MODAL_POLL_MS);
+
+    leaveSecond();
+    expect(tracker.msUntilIdle()).toBe(NESTED_MODAL_SETTLE_MS);
+  });
+
+  it('ignores a second leave of the same nested modal', () => {
+    const { tracker, advance } = setup();
+    const leave = tracker.enter();
+    tracker.enter();
+    leave();
+    advance(NESTED_MODAL_SETTLE_MS);
+    leave();
+
+    expect(tracker.msUntilIdle()).toBe(NESTED_MODAL_POLL_MS);
+  });
+
+  it('reads the real clock by default', () => {
+    const tracker = createNestedModalTracker();
+    tracker.enter()();
+
+    expect(tracker.msUntilIdle()).toBeGreaterThan(0);
+    expect(tracker.msUntilIdle()).toBeLessThanOrEqual(NESTED_MODAL_SETTLE_MS);
+  });
+});

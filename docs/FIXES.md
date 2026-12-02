@@ -1372,6 +1372,33 @@ The rule is based on whether the opener remains visible:
 `eslint-rules/no-sibling-modals.js` and `npm run report-modal-issue` catch the common unsafe shape.
 Accepted false positives must explain that the host closes first.
 
+### Closing a modal together with the modal nested in it (2.19.x, iOS)
+
+Tracking a food from `FoodSearchModal` (search, pick, details, "Track") closes the details modal and
+the search modal in the same commit. Reported on TestFlight as "the item is logged, but I end up on
+an empty screen until I restart the app": the screen is the app background colour, with no content
+and no response to touches.
+
+Cause, read from React Native 0.88's `RCTModalHostViewComponentView.mm` (not reproduced on a
+device): the native host dismisses with `[modalViewController dismissViewControllerAnimated:]`, and
+UIKit applies that to the controller's _own presented controller_ when it has one. The details
+modal is presented from the search modal, so the search modal's dismissal only dismisses its child
+and leaves the search controller on screen. React Native still fires `onDismiss` for it, `Modal`
+sets `isRendered` to false and unmounts its content, and an empty full-screen controller remains.
+
+`components/theme/Modal.ios.tsx` therefore keeps the native modal presented until the modals nested
+in it have finished leaving (`hooks/useNestedModalGuard.ts`, pure bookkeeping in
+`utils/nestedModals.ts`): a nested modal registers while it is presented, and a modal asked to hide
+waits `NESTED_MODAL_SETTLE_MS` after the last one left, for at most `NESTED_MODAL_MAX_HOLD_MS`. A
+modal with nothing nested, or whose nested modals closed long ago, hides at once. The wait is a
+timer because a nested modal that React unmounts sends no `onDismiss`. Android and web need none of
+this (`Modal.tsx`, `Modal.web.tsx`). Pinned by `utils/__tests__/nestedModals.test.ts`,
+`hooks/__tests__/useNestedModalGuard.test.ts` and `components/__tests__/modalNestingGuard.test.ts`.
+
+Not covered: a modal that is presented over another modal it is not rendered inside (siblings,
+see above), and `ZoomableImageModal`, which uses the native `Modal` directly. If the empty screen
+still happens on a device after this, the next suspect is a dismissal that outlasts the settle time.
+
 ## iOS header and tap-target consistency
 
 - A component placed in React Navigation's `headerRight`/`headerLeft` is wrapped in an iOS native
