@@ -424,6 +424,8 @@ PODS:
     - GTMSessionFetcher/Core (< 4.0, >= 3.3.2)
     - MLImage (= 1.0.0-beta7)
     - MLKitCommon (~> 13.0)
+  - ModalOrphan (0.1.0):
+    - ExpoModulesCore
   - MultiplatformBleAdapter (0.2.0)
   - nanopb (3.30910.0):
     - nanopb/decode (= 3.30910.0)
@@ -3018,6 +3020,7 @@ DEPENDENCIES:
   - "GutenOCR (from `../node_modules/@gutenye/ocr-react-native`)"
   - hermes-engine (from `../node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec`)
   - llama-rn (from `../node_modules/llama.rn`)
+  - ModalOrphan (from `../modules/modal-orphan/ios`)
   - NitroModules (from `../node_modules/react-native-nitro-modules`)
   - OnDeviceAi (from `../modules/on-device-ai/ios`)
   - onnxruntime-c (from `../podspecs/onnxruntime-c.podspec.json`)
@@ -3283,6 +3286,8 @@ EXTERNAL SOURCES:
     :tag: hermes-v260318099.0.5
   llama-rn:
     :path: "../node_modules/llama.rn"
+  ModalOrphan:
+    :path: "../modules/modal-orphan/ios"
   NitroModules:
     :path: "../node_modules/react-native-nitro-modules"
   OnDeviceAi:
@@ -3581,11 +3586,12 @@ SPEC CHECKSUMS:
   MLKitBarcodeScanning: 72c6437f13a900833b400136be53a8a5d86f42fa
   MLKitCommon: 26b779f072a182c1603d4c88a101c350cac837b1
   MLKitVision: fa8dea9012ac59497c79ddbe9ebf32051047ac4c
+  ModalOrphan: 8eb14acc47c2f85bb6809001dc199ee42363f890
   MultiplatformBleAdapter: b1fddd0d499b96b607e00f0faa8e60648343dc1d
   nanopb: fad817b59e0457d11a5dfbde799381cd727c1275
   NitroModules: f1a11047ebbb0202a7d0033d6e99ad0527d34b00
   OnDeviceAi: 45d7a1ebc1a5654c65ae6cd82161fbf09f549130
-  onnxruntime-c: 39e21a9d6710eb09849547db2e37f3db68a06c82
+  onnxruntime-c: 4c37eda32e79cec38e0845aff55caa07258d2972
   OpenCV: 681e0451c1e54c5930a8922277f817ed5d5ab459
   PromisesObjC: 752c3227f599e3467650e47ea36f433eeb10c273
   PurchasesHybridCommon: bf709f728705c2bfa3c41300b3c9db816379aed6
