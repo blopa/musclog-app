@@ -297,7 +297,6 @@ async function resolveRecognitionProvider(locale: string): Promise<RecognitionPr
 }
 
 function createLocalRecognizer(): SpeechRecognizer {
-   
   return (
     require('@/services/speech/localSpeechEngine') as typeof import('@/services/speech/localSpeechEngine')
   ).createLocalSpeechRecognizer();
