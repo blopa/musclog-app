@@ -2,13 +2,12 @@ import { useCallback, useContext, useEffect, useRef } from 'react';
 import { AppState, Platform } from 'react-native';
 
 import { NestedModalContext } from '@/hooks/useNestedModalGuard';
+import { cancelOrphanCheck, scheduleOrphanCheck } from '@/services/modalOrphanGuard';
 import { getCurrentRoute } from '@/utils/currentRoute';
 import { dropShape, reportModalEvent } from '@/utils/modalTelemetry';
-import { createNestedModalTracker } from '@/utils/nestedModals';
+import { presentedModals } from '@/utils/presentedModals';
 
 export const MODAL_PRESENTATION_TIMEOUT_MS = 3000;
-
-const presentedModals = createNestedModalTracker();
 
 // React Native fires onShow from the completion block of presentViewController: when UIKit drops
 // the request (the controller it was asked to present from is already presenting), it never runs.
@@ -21,6 +20,7 @@ export function useModalPresentationWatchdog(presented: boolean, onShow?: () => 
       return undefined;
     }
 
+    cancelOrphanCheck();
     const leave = presentedModals.enter();
 
     const arm = () => {
@@ -44,6 +44,10 @@ export function useModalPresentationWatchdog(presented: boolean, onShow?: () => 
     return () => {
       clearTimeout(timer.current);
       leave();
+
+      if (presentedModals.presentedCount() === 0) {
+        scheduleOrphanCheck();
+      }
     };
   }, [presented, nested]);
 

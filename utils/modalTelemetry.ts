@@ -1,12 +1,14 @@
 import { captureMessage } from './sentry';
 
-export type ModalTelemetryEvent = 'ios-modal-not-presented' | 'ios-modal-hold-expired';
+export type ModalTelemetryEvent =
+  'ios-modal-not-presented' | 'ios-modal-hold-expired' | 'ios-modal-orphaned';
 
 export type ModalDropShape = 'beside-another' | 'inside-another' | 'alone';
 
-const LEVELS: Record<ModalTelemetryEvent, 'warning'> = {
+const LEVELS: Record<ModalTelemetryEvent, 'warning' | 'error'> = {
   'ios-modal-not-presented': 'warning',
   'ios-modal-hold-expired': 'warning',
+  'ios-modal-orphaned': 'error',
 };
 
 const reported = new Set<string>();

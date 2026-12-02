@@ -1420,9 +1420,36 @@ close ends, so it is never reported), tags only, once per session per shape
   still up (the shape that caused the empty screen). It is the precondition, not the symptom.
 
 Events carry `route` (`utils/currentRoute.ts`, the router segments `AppBoot` keeps up to date: file
-names, never values) because Sentry breadcrumbs are off. The empty screen itself cannot be seen from
-JS: `onDismiss` fires from UIKit's completion block even when only the child was dismissed, and
-React Native exposes no view of the native controller hierarchy.
+names, never values) because Sentry breadcrumbs are off.
+
+The empty screen itself cannot be seen from React Native's JS: `onDismiss` fires from UIKit's
+completion block even when only the child was dismissed, and no JS API exposes the native
+controller hierarchy. `modules/modal-orphan` (iOS only, Swift, does nothing until asked) reads it:
+
+- `findOrphan()` returns the topmost presented controller of the key window only when it is a
+  `RCTFabricModalHostViewController` (what React Native 0.88 presents every `Modal` with), has
+  settled (not being presented, dismissed or moved, no transition coordinator) and the app is
+  active; `dismissOrphan(id)` dismisses it without animation, only when it is still the same
+  controller.
+- `services/modalOrphanGuard.ts` decides when to ask. `useModalPresentationWatchdog` counts every
+  presented React Native modal (`utils/presentedModals.ts`); when the count reaches 0 it schedules a
+  check `ORPHAN_SETTLE_MS` (2 s) later, and any modal presented meanwhile cancels it. The orphan must
+  be seen twice, `ORPHAN_CONFIRM_MS` (1 s) apart, with the same identity, and the count must still be
+  0 each time, before it is dismissed. Up to `ORPHAN_MAX_ROUNDS` (3) stacked orphans are cleared in
+  one check. It reports `ios-modal-orphaned` (error; `shape` `healed` or `not-healed`, plus
+  `contentViews`, the controller's direct subview count, `depth` and `round`) after dismissing.
+- The safety rests on one invariant: a React Native modal presented while JS counts none is an
+  orphan, because the app presents them only through `Modal.ios.tsx` and `ZoomableImageModal`
+  (`utils/__tests__/modalOrphan.test.ts` fails when any other file imports `Modal` from
+  `react-native`, and when an upgrade renames the controller class). System sheets, the image picker,
+  the cropper and alerts are other classes and are never touched.
+- A build made before the module existed (an OTA update on an older binary), Android and web read the
+  module as `null` and skip all of it.
+
+NOT VERIFIED ON A DEVICE. Written on Linux; the Swift has never been compiled, and the iOS project
+needs `npm run prebuild:ios` (or `pod install`) on a Mac to link the new pod and update
+`ios/Podfile.lock`. Whether the stuck controller keeps its recycled content views (`contentViews` in
+the event) is unknown; the check does not depend on it.
 
 ## iOS header and tap-target consistency
 

@@ -30,6 +30,16 @@ describe('reportModalEvent', () => {
     });
   });
 
+  it('reports an orphaned modal controller as an error', () => {
+    reportModalEvent('ios-modal-orphaned', 'shape-e', { route: 'app/food' });
+
+    expect(captureMessage).toHaveBeenCalledWith('ios-modal-orphaned', {
+      level: 'error',
+      tags: { route: 'app/food', shape: 'shape-e' },
+      fingerprint: ['ios-modal-orphaned', 'shape-e'],
+    });
+  });
+
   it('reports each event and shape once per session', () => {
     reportModalEvent('ios-modal-hold-expired', 'shape-b');
     reportModalEvent('ios-modal-hold-expired', 'shape-b');

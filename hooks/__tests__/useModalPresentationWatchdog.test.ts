@@ -7,10 +7,15 @@ import {
   useModalPresentationWatchdog,
 } from '@/hooks/useModalPresentationWatchdog';
 import { NestedModalContext } from '@/hooks/useNestedModalGuard';
+import { cancelOrphanCheck, scheduleOrphanCheck } from '@/services/modalOrphanGuard';
 import { setCurrentRoute } from '@/utils/currentRoute';
 import { reportModalEvent } from '@/utils/modalTelemetry';
 import { createNestedModalTracker } from '@/utils/nestedModals';
 
+jest.mock('@/services/modalOrphanGuard', () => ({
+  cancelOrphanCheck: jest.fn(),
+  scheduleOrphanCheck: jest.fn(),
+}));
 jest.mock('@/utils/sentry', () => ({ captureMessage: jest.fn() }));
 jest.mock('@/utils/modalTelemetry', () => ({
   ...jest.requireActual('@/utils/modalTelemetry'),
@@ -47,6 +52,8 @@ describe('useModalPresentationWatchdog', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     jest.mocked(reportModalEvent).mockClear();
+    jest.mocked(cancelOrphanCheck).mockClear();
+    jest.mocked(scheduleOrphanCheck).mockClear();
     jest.spyOn(AppState, 'currentState', 'get').mockImplementation(() => appState as never);
     appState = 'active';
     setPlatform('ios');
@@ -176,5 +183,40 @@ describe('useModalPresentationWatchdog', () => {
     advance(MODAL_PRESENTATION_TIMEOUT_MS * 2);
 
     expect(reportModalEvent).not.toHaveBeenCalled();
+  });
+  it('asks for an orphan check once the last presented modal is gone', () => {
+    const modal = renderModal(true);
+    expect(scheduleOrphanCheck).not.toHaveBeenCalled();
+
+    modal.rerender({ presented: false });
+
+    expect(scheduleOrphanCheck).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits for the other presented modals before asking', () => {
+    const first = renderModal(true);
+    const second = renderModal(true);
+
+    first.unmount();
+    expect(scheduleOrphanCheck).not.toHaveBeenCalled();
+
+    second.unmount();
+    expect(scheduleOrphanCheck).toHaveBeenCalledTimes(1);
+  });
+
+  it('cancels a waiting orphan check when a modal is presented', () => {
+    renderModal(false);
+    expect(cancelOrphanCheck).not.toHaveBeenCalled();
+
+    renderModal(true);
+    expect(cancelOrphanCheck).toHaveBeenCalledTimes(1);
+  });
+
+  it('never asks for an orphan check outside iOS', () => {
+    setPlatform('android');
+    renderModal(true).unmount();
+
+    expect(scheduleOrphanCheck).not.toHaveBeenCalled();
+    expect(cancelOrphanCheck).not.toHaveBeenCalled();
   });
 });
