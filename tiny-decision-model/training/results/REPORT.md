@@ -1,13 +1,13 @@
 # Voice command router
 
-2026-12-01 00:33. Encoder `multilingual-e5-small-q8_0-trimmed.gguf` (53 MB) on llama.cpp (version: 10256 (6c8dcaa7a)), desktop CPU, no phone.
+2026-12-01 16:10. Encoder `multilingual-e5-small-q8_0-trimmed.gguf` (53 MB) on llama.cpp (version: 10256 (6c8dcaa7a)), desktop CPU, no phone.
 
-- Training sentences: 64597 (de 1808, en 48411, es 1800, fr 1811, nl 1801, pl 1806, pt 1795, ru 1806, tr 3559).
-- Repeated rows: 902.
+- Training sentences: 70254 (de 1958, en 52868, es 1950, fr 1961, nl 1951, pl 1956, pt 1945, ru 1956, tr 3709).
+- Repeated rows: 903.
 - Rows left out because they are test sentences: 43.
 - Sentences filed under two tools, left out: 1: 'i drank a cup of kefir' (log_meal, search_food).
 - Vocabulary trimmed to the app's languages: 67342 word pieces kept (`vocabulary.tsv`).
-- Check: 4690 of 4759 sentences tokenize exactly as the original model; 69 use a word piece the trimmed vocabulary dropped, such as ['Notiz: Rückruf vom Versicherungsmenschen abwarten', 'Sind Eiweißshakes nach dem Sport wirklich nötig', 'Ändere mein Passwort für den Google-Account', 'Could a personal memorandum be saved regarding the changes to the class schedule?', 'Biltong is normally my snack at work.'].
+- Check: 4712 of 4773 sentences tokenize exactly as the original model; 61 use a word piece the trimmed vocabulary dropped, such as ['Notiz: Rückruf vom Versicherungsmenschen abwarten', 'Sind Eiweißshakes nach dem Sport wirklich nötig', 'Ändere mein Passwort für den Google-Account', 'Note that my motivation was totally tanked this afternoon.', 'explian the difrence betwen why islate and why concntrate'].
 - Check: cosine to the original model's embeddings: mean 0.9999, lowest 0.9998.
 
 ## Against the app's current models
@@ -50,14 +50,14 @@ A command whose best score is under the threshold does nothing.
 
 | Threshold | Sentences | Right | Wrong action | Missed |
 |--:|---|---|--:|--:|
-| 0.0 | all | 244 of 259 (94%) | 14 | 1 |
-| 0.0 | English | 146 of 158 (92%) | 12 | 0 |
+| 0.0 | all | 257 of 273 (94%) | 15 | 1 |
+| 0.0 | English | 159 of 172 (92%) | 13 | 0 |
 | 0.0 | other languages | 98 of 101 (97%) | 2 | 1 |
-| 0.5 | all | 241 of 259 (93%) | 14 | 4 |
-| 0.5 | English | 144 of 158 (91%) | 12 | 2 |
-| 0.5 | other languages | 97 of 101 (96%) | 2 | 2 |
-| 0.8 | all | 230 of 259 (89%) | 5 | 24 |
-| 0.8 | English | 144 of 158 (91%) | 5 | 9 |
+| 0.5 | all | 254 of 273 (93%) | 15 | 4 |
+| 0.5 | English | 156 of 172 (91%) | 13 | 3 |
+| 0.5 | other languages | 98 of 101 (97%) | 2 | 1 |
+| 0.8 | all | 241 of 273 (88%) | 6 | 26 |
+| 0.8 | English | 155 of 172 (90%) | 6 | 11 |
 | 0.8 | other languages | 86 of 101 (85%) | 0 | 15 |
 
 Mistakes at threshold 0:
@@ -79,6 +79,7 @@ Mistakes at threshold 0:
 | log_cardio | none | I already logged a 5 km run. |
 | open_camera | none | Can I use the camera to scan food? |
 | add_note | ask_coach | Did I write a note yesterday? |
+| log_body_fat | ask_coach | What does body fat percentage mean? |
 
 ## By language
 
@@ -86,23 +87,23 @@ Mistakes at threshold 0:
 
 | Language | Right | Wrong action | Missed |
 |---|---|--:|--:|
-| en | 146 of 158 (92%) | 12 | 0 |
+| en | 159 of 172 (92%) | 13 | 0 |
 | es | 66 of 72 (92%) | 6 | 0 |
 | pt | 65 of 72 (90%) | 7 | 0 |
 | nl | 62 of 72 (86%) | 7 | 3 |
 | ru | 65 of 72 (90%) | 7 | 0 |
 | de | 69 of 72 (96%) | 3 | 0 |
-| fr | 67 of 72 (93%) | 3 | 2 |
+| fr | 66 of 72 (92%) | 3 | 3 |
 | it | 70 of 72 (97%) | 2 | 0 |
 | pl | 65 of 72 (90%) | 5 | 2 |
-| tr | 63 of 72 (88%) | 5 | 4 |
-| all but en | 592 of 648 (91%) | 45 | 11 |
+| tr | 64 of 72 (89%) | 7 | 1 |
+| all but en | 592 of 648 (91%) | 47 | 9 |
 
 Right, by the wanted tool:
 
 | Wanted | es | pt | nl | ru | de | fr | it | pl | tr |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| add_note | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 2/5 |
+| add_note | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 3/5 |
 | ask_coach | 6/8 | 6/8 | 7/8 | 7/8 | 7/8 | 7/8 | 8/8 | 5/8 | 8/8 |
 | copy_meal | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 |
 | go_to | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 5/6 |
@@ -110,9 +111,9 @@ Right, by the wanted tool:
 | log_meal | 6/6 | 4/6 | 4/6 | 5/6 | 6/6 | 6/6 | 6/6 | 6/6 | 4/6 |
 | log_measurement | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 |
 | log_weight | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 4/5 |
-| none | 6/10 | 7/10 | 5/10 | 7/10 | 8/10 | 8/10 | 9/10 | 6/10 | 10/10 |
+| none | 6/10 | 7/10 | 5/10 | 7/10 | 8/10 | 8/10 | 9/10 | 6/10 | 9/10 |
 | open_camera | 5/5 | 5/5 | 5/5 | 4/5 | 5/5 | 4/5 | 5/5 | 5/5 | 5/5 |
-| search_food | 6/6 | 6/6 | 5/6 | 5/6 | 6/6 | 6/6 | 6/6 | 6/6 | 4/6 |
+| search_food | 6/6 | 6/6 | 5/6 | 5/6 | 6/6 | 5/6 | 6/6 | 6/6 | 5/6 |
 | start_workout | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 |
 
 Mistakes:
@@ -129,7 +130,7 @@ Mistakes:
 | pt | search_food | log_meal | comi cuscuz com ovo no café da manhã |
 | pt | log_weight | ask_coach | quantas calorias ainda posso comer hoje |
 | pt | search_food | ask_coach | me indica um lanche rico em proteína |
-| pt | go_to | none | Oi, tudo bem? |
+| pt | ask_coach | none | Oi, tudo bem? |
 | pt | copy_meal | none | não repete o jantar de ontem |
 | pt | log_cardio | none | joguei futebol por uma hora |
 | nl | none | search_food | ik heb net een peer gegeten |
@@ -152,6 +153,7 @@ Mistakes:
 | de | log_weight | ask_coach | wie viele Kalorien habe ich heute noch übrig |
 | de | copy_meal | none | wiederhole das Abendessen von gestern nicht |
 | de | search_food | none | ich liebe Schokolade |
+| fr | none | search_food | je veux ajouter une barre protéinée en collation |
 | fr | none | ask_coach | pourquoi je ne perds pas de poids |
 | fr | none | log_cardio | j'ai marché une heure au parc |
 | fr | ask_coach | open_camera | lis le tableau nutritionnel |
@@ -166,29 +168,28 @@ Mistakes:
 | pl | copy_meal | none | nie powtarzaj wczorajszej kolacji |
 | pl | log_cardio | none | pływałem godzinę |
 | pl | search_food | none | mam straszne zakwasy |
-| tr | none | search_food | akşam için lahmacun ekler misin |
 | tr | go_to | search_food | menemen aratır mısın |
 | tr | search_food | log_meal | sofrada karnıyarık, cacık ve bir parça börek vardı, akşam yemeği olarak gir |
 | tr | search_food | log_meal | yatmadan önce bir avuç badem, bir kase lor ve biraz bal |
 | tr | log_measurement | log_weight | vücut ağırlığım altmış dokuz virgül iki |
-| tr | none | add_note | aklında bulunsun, sol bileğim biraz hassas |
-| tr | none | add_note | bir not oluştur, kreatin bitti |
+| tr | search_food | add_note | bir not oluştur, kreatin bitti |
 | tr | none | add_note | kenara yaz, antrenmandan sonra başım döndü |
 | tr | open_camera | go_to | kilo grafiğime bakayım |
+| tr | ask_coach | none | akşamları genelde hafif atıştırırım |
 
 ## Unseen batch
 
-Trained without the last batch of each tool, then tested on those 10073 sentences: **88.1%** right (de 93.2%, en 83.9%, es 91.1%, fr 92.2%, nl 91.7%, pl 93.3%, pt 86.7%, ru 92.9%, tr 92.6%).
+Trained without the last batch of each tool, then tested on those 10613 sentences: **88.9%** right (de 93.4%, en 85.6%, es 91.2%, fr 92.7%, nl 92.0%, pl 93.8%, pt 86.5%, ru 93.0%, tr 92.4%).
 
 | Wanted | Said | Count | Examples |
 |---|---|--:|---|
-| search_food | log_meal | 216 | Can you log a bowl of mac and cheese for lunch? / Could you add a cup of chicken and dumplings to dinner? / Log a peanut butter and jelly sandwich |
-| log_measurement | none | 53 | Die Wampe ist echt schon kleiner geworden, jetzt bei 86,5. / Seit Anfang des Monats ist die Hüfte von 99 auf 96 Zentimeter runtergegangen, das freut mich echt. / Meine Schultern liegen jetzt bei 121 Zentimetern, in den letzten zwei Monaten hat sich da kaum was getan. |
-| ask_coach | add_note | 50 | Was empfiehlst du für einen Anfänger mit Rückenproblemen / Warum ist mein Kniegelenk beim Treppensteigen laut / What notes did I write about my shoulder last month? |
-| none | add_note | 42 | Notier das bloß nicht, das will ich vergessen / Danke, ich will die Notizen heute nicht offen haben / Ich frag mich, ob Hunde Kreatin bekommen dürfen |
-| ask_coach | go_to | 41 | What does the progress screen show me? / Which screen shows my weekly review summary? / Where do I find my period tracking calendar? |
+| search_food | log_meal | 218 | Can you log a bowl of mac and cheese for lunch? / Could you add a cup of chicken and dumplings to dinner? / Log a peanut butter and jelly sandwich |
+| log_measurement | none | 56 | Die Wampe ist echt schon kleiner geworden, jetzt bei 86,5. / Die Wadln sind heute bei 38 Zentimetern, hab ich eben nachgemessen. / Seit Anfang des Monats ist die Hüfte von 99 auf 96 Zentimeter runtergegangen, das freut mich echt. |
+| ask_coach | add_note | 51 | Was empfiehlst du für einen Anfänger mit Rückenproblemen / Warum ist mein Kniegelenk beim Treppensteigen laut / Brauche ich Pausentage, wenn ich jeden Tag ein bisschen trainiere |
+| none | add_note | 43 | Buch mir einen Termin beim Physio / Notier das bloß nicht, das will ich vergessen / Danke, ich will die Notizen heute nicht offen haben |
+| ask_coach | go_to | 39 | What does the progress screen show me? / Which screen shows my weekly review summary? / Where do I find my period tracking calendar? |
 | add_note | ask_coach | 36 | Notiere mir, wie viel Tee ich mir für morgen zurechtlegen soll / Halt fest, ich will nächsten Monat zehn Kilo Trainingsgewicht mehr schaffen / Make a note asking how much protein I need on rest days. |
-| add_note | none | 34 | Schreib auf, meine Frau hat Ostern vorgeschlagen / Merke, der Trainer will die Pläne bis Sonntag / Write this in my diary: I enjoyed eating pizza without worrying about calories. |
 | add_note | log_weight | 34 | Write down that I weighed 82.4 kilos this morning. / Keep a memo that I weighed 181 pounds today. / Add a note mentioning I weighed 165 lbs before breakfast. |
-| log_measurement | log_weight | 32 | Gestern Abend war der Bauch noch bei 86,5, heute Morgen bei 85, das läuft. / Anoche la barriga marcaba 86,5 y esta mañana 85, va mejorando. / Muslo hoy 58,5, por favor guárdalo. |
-| add_note | log_cardio | 30 | Remember to note that I ran 5 km in 30 minutes. / Remember to note that I ran 10 km in fifty minutes. / Jot down that I weighed 75 kg after a long run. |
+| add_note | none | 33 | Schreib auf, meine Frau hat Ostern vorgeschlagen / Write this in my diary: I enjoyed eating pizza without worrying about calories. / Make an entry about the discomfort I experienced while doing overhead presses. |
+| add_note | log_cardio | 31 | Remember to note that I ran 5 km in 30 minutes. / Remember to note that I ran 10 km in fifty minutes. / Jot down that I weighed 75 kg after a long run. |
+| log_measurement | log_weight | 31 | Anoche la barriga marcaba 86,5 y esta mañana 85, va mejorando. / Muslo hoy 58,5, por favor guárdalo. / Hier soir le bide était à 86,5, ce matin à 85, ça avance. |

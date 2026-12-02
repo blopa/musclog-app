@@ -408,6 +408,7 @@ Each phase gets the orchestration split from AGENTS.md. Judgment work (runtime l
 | P6    | On-device food photos                             | done in code (not measured)                                     |
 | P7    | Benchmark + thresholds                            | bench route written, runs need phones                           |
 | P8    | Release docs, privacy policy, store check         | docs and privacy policy done; store listings wait for a release |
+| extra | Import model files from local storage             | done in code                                                    |
 
 **P0 Spike (go/no-go)**
 

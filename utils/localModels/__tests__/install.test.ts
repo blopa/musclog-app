@@ -9,8 +9,10 @@ import {
   installFolderName,
   installHasProjector,
   isCurrentInstall,
+  isTransferState,
   isUpdateAvailable,
   modelFileUrl,
+  modelRevisionPageUrl,
   modelSupportsLanguage,
   parseInstalledRecord,
   requiredFreeBytes,
@@ -20,6 +22,14 @@ import {
 
 const WITH = { withProjector: true };
 const WITHOUT = { withProjector: false };
+
+describe('revision page', () => {
+  it('links the Hugging Face tree of the pinned revision', () => {
+    expect(modelRevisionPageUrl(LFM_VL_450M)).toBe(
+      `https://huggingface.co/LiquidAI/LFM2.5-VL-450M-GGUF/tree/${LFM_VL_450M.revision}`
+    );
+  });
+});
 
 describe('selection and sizes', () => {
   it('leaves the projector out when photos are not wanted', () => {
@@ -67,6 +77,16 @@ describe('downloadFraction', () => {
     expect(downloadFraction(500, 100)).toBe(1);
     expect(downloadFraction(10, 0)).toBe(0);
     expect(downloadFraction(-1, 100)).toBe(0);
+  });
+});
+
+describe('isTransferState', () => {
+  it('is true only for the states that move bytes', () => {
+    expect(isTransferState({ kind: 'downloading', receivedBytes: 1, totalBytes: 2 })).toBe(true);
+    expect(isTransferState({ kind: 'paused', receivedBytes: 1, totalBytes: 2 })).toBe(true);
+    expect(isTransferState({ kind: 'importing', receivedBytes: 1, totalBytes: 2 })).toBe(true);
+    expect(isTransferState({ kind: 'verifying' })).toBe(false);
+    expect(isTransferState({ kind: 'notInstalled' })).toBe(false);
   });
 });
 

@@ -288,6 +288,21 @@ describe('loadSupporterOffers', () => {
     await expect(loadSupporterOffers({ selling: true })).resolves.toEqual({ ok: true, offers });
   });
 
+  it.each(['2', '16'])(
+    'keeps store problem or backend error %s a plain failure, not offline, and does not report it',
+    async (code) => {
+      rc.getFreshCustomerInfo.mockResolvedValueOnce(emptyInfo as never);
+      rc.getSupporterOffers.mockRejectedValueOnce(storeError(code));
+
+      await expect(loadSupporterOffers({ selling: true })).resolves.toEqual({
+        ok: false,
+        failure: 'failed',
+      });
+
+      expect(sentry).not.toHaveBeenCalled();
+    }
+  );
+
   it('reports not available when the store sells nothing', async () => {
     rc.getFreshCustomerInfo.mockResolvedValueOnce(emptyInfo as never);
     rc.getSupporterOffers.mockResolvedValueOnce([]);

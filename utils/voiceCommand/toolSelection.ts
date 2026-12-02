@@ -14,6 +14,7 @@ export const DEFAULT_VOICE_TOOL_SELECTION: readonly VoiceActionTool[] = [
   'log_cardio',
   'open_camera',
   'log_measurement',
+  'log_body_fat',
 ];
 
 export type VoiceToolContext = {

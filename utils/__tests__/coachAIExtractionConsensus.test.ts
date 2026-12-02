@@ -1,5 +1,6 @@
 import { AiCancelledError } from '../aiErrors';
-import { type CoachAIConfig, extractMacrosFromLabelText, parsePastWorkouts } from '../coachAI';
+import { type CoachAIConfig } from '../coachAI';
+import { extractMacrosFromLabelText, parsePastWorkouts } from '../coachFeatures';
 
 const mockCreate = jest.fn();
 const mockThinking: { level: 'off' | 'medium' | 'high' | 'tokenmaxxing' } = { level: 'off' };

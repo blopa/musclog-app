@@ -68,6 +68,26 @@ describe('readSpokenWeight', () => {
   });
 });
 
+describe('readSpokenWeight with spoken decimals', () => {
+  it('reads a spelled decimal', () => {
+    expect(readSpokenWeight('I weigh eighty two point four kilos')).toEqual({
+      value: 82.4,
+      unit: 'kg',
+    });
+  });
+
+  it('reads a decimal point said between digits', () => {
+    expect(readSpokenWeight('I weigh 82 point 4 kilos')).toEqual({ value: 82.4, unit: 'kg' });
+  });
+
+  it('reads half a kilo', () => {
+    expect(readSpokenWeight('I weigh eighty two and a half kilos')).toEqual({
+      value: 82.5,
+      unit: 'kg',
+    });
+  });
+});
+
 describe('mentionsBodyWeight', () => {
   it.each([
     'I weigh 82.4',

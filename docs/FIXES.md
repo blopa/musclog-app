@@ -3,6 +3,25 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## Model downloads crashed on iOS 27 in expo-file-system (2026-12-01)
+
+**Symptom** (Sentry WORKOUT-N2, iPhone on iOS 27.0.1, build 366, fatal `EXC_BREAKPOINT`): the app
+died when a model download started, in `dispatch_assert_queue_fail` under
+`ExpoAppDelegateSubscriberRepository.getSubscriberOfType`, called from
+`FileSystemLegacyModule.backgroundSession`.
+
+**Cause**: `ExpoAppDelegateSubscriberRepository` is `@MainActor`, but the legacy module's lazy
+`backgroundSession` getter calls it on the module queue (`downloadResumableStartAsync`, and every
+`downloadAsync`/`uploadAsync` left on the default background session). iOS 27's runtime checks
+that isolation and traps; earlier iOS versions did not. The module's own `OnCreate` already hops to
+the main actor for the same lookup, the getter was missed.
+
+**Fix**: `patches/expo-file-system+58.0.15.patch` registers the session on the main queue
+(`DispatchQueue.main.sync` + `MainActor.assumeIsolated`). Pinned by
+`utils/__tests__/expoFileSystemPatch.test.ts`. It needs a new iOS build to take effect. Remove the
+patch (and its test) once an `expo-file-system` release does the lookup on the main actor itself;
+check on every Expo upgrade.
+
 ## Recording from the camera button never saw the finger lift (2026-11-30)
 
 **Symptom** (phone): with the center button as the camera, holding it and swiping up started a
@@ -1956,3 +1975,46 @@ Once the work is done, remove the name there and its row here
 | `pdfkit`                     | `^0.20.2` | 0.21 depends on the ES-module-only `fontkit` 3, which Jest cannot load (on Node 26 either). The generators report this as "pdfkit is not installed".                                                                                                                                                                                                                         |
 | `jest-environment-jsdom`     | `^29.7.0` | 30 makes `window` non-configurable and `@react-native/jest-preset` redefines it: `Cannot redefine property: window` in every `@jest-environment jsdom` suite of the `node` project.                                                                                                                                                                                          |
 | `react-native-purchases`     | `~11.1.0` | 12 installs on iOS through Swift Package Manager only. Its pod asks for `PurchasesHybridCommon` 21.0.0, which is not on the CocoaPods CDN, so EAS fails in `pod install` ("required a higher minimum deployment target", a misleading message). Moving needs SPM support in every native dependency. `utils/__tests__/iosPurchasesPod.test.ts` keeps `Podfile.lock` in step. |
+
+## Premium price lookup reported RevenueCat's own outage (2026-12-01)
+
+### Symptom
+
+Sentry `premium-price-unknown` with `store_error_code` 16 (`UNKNOWN_BACKEND_ERROR`): `getOfferings` failed
+because RevenueCat's servers answered with an error. Nothing in Musclog caused it and the paywall already
+shows no price when the lookup returns null.
+
+### Fix
+
+`premiumFailureReport` (`utils/premium/premiumReport.ts`) does not send a report whose store code is 16, at any
+stage. The failure kind stays `unknown`; only the report decision reads the code. Other store codes in the price
+stage are still reported.
+
+## Supporter offer lookup reported Google Play's own problems (2026-12-01)
+
+### Symptom
+
+Sentry `supporter-offer-failed` with `store_error_code` 2 (`STORE_PROBLEM_ERROR`) from an Android emulator on
+release 2.19.3: the store could not answer the product lookup. A Play Store that is missing, outdated or
+signed out is not something Musclog can fix, and the sheet already says it could not reach the store.
+
+### Fix
+
+`supporterFailureReport` (`utils/supporter/supporterReport.ts`) does not send a report whose store code is 2 or
+16 (RevenueCat's own backend), at every supporter stage. The failure stays `failed`, so the screen says the prices
+did not load or the purchase did not go through, never that the person is offline. Other store codes are still
+reported. The Premium price lookup still reports code 2 (`premiumFailureReport` has no rule for it).
+
+## Premium purchase and restore reported RevenueCat's own outage (2026-12-01)
+
+### Symptom
+
+Sentry `premium-purchase-purchase_failed` with `store_error_code` 16 (`UNKNOWN_BACKEND_ERROR`) on release
+2.19.2: RevenueCat's servers answered the purchase with an error. The price lookup and the supporter offer already
+treated that code as the store being unreachable; the purchase and restore steps still reported it.
+
+### Fix
+
+`premiumFailureReport` leaves out code 16 at every stage. The first fix filed code 16 under `network`, like codes
+10 and 35, which also made the paywall say "You're offline" during a RevenueCat outage; the failure now stays
+`purchase_failed` or `restore_failed` and only the report reads the code. Other store codes are still reported.

@@ -24,6 +24,7 @@ jest.mock('react-native', () => {
 
   return Object.assign({}, rn, { Platform: { ...rn.Platform, OS: 'android' } });
 });
+jest.mock('@/components/localModels/ImportModelSheet', () => ({ ImportModelSheet: () => null }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({ useOnDeviceAi: true }) }));
 jest.mock('@/hooks/useOnDeviceStatus', () => ({ useOnDeviceStatus: () => mockStatus }));

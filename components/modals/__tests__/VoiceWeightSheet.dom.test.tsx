@@ -70,21 +70,9 @@ jest.mock('@/components/theme/NumericTextField', () => ({
     />
   ),
 }));
-jest.mock('@/components/theme/SegmentedControl', () => ({
-  SegmentedControl: ({
-    options,
-    onValueChange,
-  }: {
-    options: { value: string; label: string }[];
-    onValueChange: (value: string) => void;
-  }) => (
-    <div>
-      {options.map((option) => (
-        <button key={option.value} onClick={() => onValueChange(option.value)}>
-          {option.label}
-        </button>
-      ))}
-    </div>
+jest.mock('@/components/modals/VoiceDayField', () => ({
+  VoiceDayField: ({ onChange }: { onChange: (day: Date) => void }) => (
+    <button onClick={() => onChange(new Date(2026, 10, 20))}>pick-other-day</button>
   ),
 }));
 
@@ -199,5 +187,25 @@ describe('VoiceWeightSheet', () => {
 
     expect(onClose).toHaveBeenCalledWith(false);
     expect(mockCreateMetric).not.toHaveBeenCalled();
+  });
+
+  it('saves the day picked in the calendar instead of the day said', async () => {
+    const { onClose } = renderSheet();
+
+    fireEvent.click(screen.getByText('pick-other-day'));
+    fireEvent.click(screen.getByText('common.save'));
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledWith(true));
+    expect(mockCreateMetric.mock.calls[0][0].date).toBe(new Date(2026, 10, 20).getTime());
+  });
+
+  it('writes once when Save is pressed twice before the write finishes', () => {
+    mockCreateMetric.mockReturnValue(new Promise(() => {}));
+    renderSheet();
+
+    fireEvent.click(screen.getByText('common.save'));
+    fireEvent.click(screen.getByText('common.save'));
+
+    expect(mockCreateMetric).toHaveBeenCalledTimes(1);
   });
 });

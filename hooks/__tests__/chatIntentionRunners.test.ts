@@ -8,7 +8,7 @@ import {
 } from '@/hooks/chatIntentionRunners';
 import { resolveMealPlanMacroTargets } from '@/services/mealPlanTargets';
 import type { CoachAIConfig, ChatHistoryEntry } from '@/utils/coachAI';
-import { generateMealPlan, generateWorkoutPlan } from '@/utils/coachAI';
+import { generateMealPlan, generateWorkoutPlan } from '@/utils/coachFeatures';
 import { trackMeal } from '@/utils/coachMealEstimate';
 import { saveBase64ImageToFile } from '@/utils/file';
 import { handleError } from '@/utils/handleError';
@@ -19,7 +19,7 @@ import {
 import { processMealPlanResponse } from '@/utils/nutritionAI';
 import { processWorkoutPlanResponse } from '@/utils/workoutAI';
 
-jest.mock('@/utils/coachAI', () => ({
+jest.mock('@/utils/coachFeatures', () => ({
   generateMealPlan: jest.fn(),
   generateWorkoutPlan: jest.fn(),
 }));

@@ -48,6 +48,8 @@ jest.mock('expo-crypto', () => ({ randomUUID: jest.fn(() => `job-${(uuidCounter 
 jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) => key } }));
 jest.mock('@/utils/coachAI', () => ({
   sendCoachMessage: (...args: unknown[]) => mockSendCoachMessage(...args),
+}));
+jest.mock('@/utils/coachFeatures', () => ({
   getNutritionInsights: (...args: unknown[]) => mockGetNutritionInsights(...args),
   getRecentWorkoutsInsights: (...args: unknown[]) => mockGetRecentWorkoutsInsights(...args),
   getMealCritique: (...args: unknown[]) => mockGetMealCritique(...args),

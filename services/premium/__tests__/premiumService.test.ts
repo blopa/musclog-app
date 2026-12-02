@@ -372,6 +372,19 @@ describe('purchaseAndEnroll', () => {
     }
   );
 
+  it("does not call RevenueCat's own backend failing (code 16) offline, and hands its code to the report", async () => {
+    rc.buyMonthly.mockRejectedValueOnce(Object.assign(new Error('backend'), { code: 16 }));
+
+    expect(await purchaseAndEnroll()).toEqual({ ok: false, failure: 'purchase_failed' });
+    expect(report).toHaveBeenCalledWith('purchase', 'purchase_failed', { storeErrorCode: '16' });
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    rc.restorePurchases.mockRejectedValueOnce(Object.assign(new Error('backend'), { code: 16 }));
+
+    expect(await restoreAndEnroll()).toEqual({ ok: false, failure: 'restore_failed' });
+    expect(report).toHaveBeenCalledWith('restore', 'restore_failed', { storeErrorCode: '16' });
+  });
+
   it('reads a dropped connection during the already-owned restore as network', async () => {
     rc.buyMonthly.mockRejectedValueOnce(Object.assign(new Error('owned'), { code: 6 }));
     rc.restorePurchases.mockRejectedValueOnce(Object.assign(new Error('offline'), { code: 10 }));

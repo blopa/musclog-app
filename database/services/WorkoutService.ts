@@ -467,6 +467,12 @@ export class WorkoutService {
     return await this.completeWorkoutInternal(workoutLogId);
   }
 
+  static async isWorkoutCompleted(workoutLogId: string): Promise<boolean> {
+    const workoutLog = await database.get<WorkoutLog>('workout_logs').find(workoutLogId);
+
+    return Boolean(workoutLog.completedAt);
+  }
+
   private static async completeWorkoutInternal(
     workoutLogId: string,
     repairAttempted = false

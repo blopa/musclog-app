@@ -80,6 +80,7 @@
         "searchFood": "Search for a food",
         "logWeight": "Log my weight",
         "logMeasurement": "Log a body measurement",
+        "logBodyFat": "Log my body fat",
         "logMeal": "Log a meal",
         "addNote": "Take a note",
         "goTo": "Open a screen",
@@ -102,6 +103,11 @@
         "saved": "Weight saved",
         "saveError": "Could not save your weight"
       },
+      "bodyFat": {
+        "title": "Log your body fat",
+        "saved": "Body fat saved",
+        "saveError": "Could not save your body fat"
+      },
       "measurement": {
         "title": "Log your measurements",
         "hint": "Check the numbers before you save.",
@@ -119,6 +125,7 @@
         "searchFood": "\"Search for oats for lunch\"",
         "logWeight": "\"I weigh 82.4\"",
         "logMeasurement": "\"My waist is 84 centimeters\"",
+        "logBodyFat": "\"My body fat is 18 percent\"",
         "logMeal": "\"I had two eggs and toast\"",
         "addNote": "\"Note: buy more oats\"",
         "goTo": "\"Show my weekly review\"",

@@ -1,11 +1,7 @@
 import OpenAI from 'openai';
 
-import {
-  type CoachAIConfig,
-  getMealCritique,
-  getNutritionInsights,
-  sendCoachMessage,
-} from '../coachAI';
+import { type CoachAIConfig, sendCoachMessage } from '../coachAI';
+import { getMealCritique, getNutritionInsights } from '../coachFeatures';
 import { AiCancelledError } from '../aiErrors';
 import { configureBasicGenAI } from '../gemini';
 

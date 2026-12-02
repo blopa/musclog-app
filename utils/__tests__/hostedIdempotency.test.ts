@@ -1,7 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 
-import { type CoachAIConfig, getNutritionInsights, sendCoachMessage } from '../coachAI';
+import { type CoachAIConfig, sendCoachMessage } from '../coachAI';
+import { getNutritionInsights } from '../coachFeatures';
 import { estimateNutritionFromPhoto } from '../coachMealEstimate';
 import { withLlmRetry } from '../llmRetry';
 

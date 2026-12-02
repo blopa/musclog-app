@@ -66,6 +66,7 @@ const ALL_OFFERED: VoiceActionTool[] = [
   'log_cardio',
   'open_camera',
   'log_measurement',
+  'log_body_fat',
 ];
 const mockRequest = requestStructured as jest.Mock;
 const mockNativeRequest = requestNativeToolCall as jest.Mock;
@@ -440,7 +441,7 @@ describe('interpretVoiceCommand: how many tools a request offers', () => {
     return outcome.kind === 'rejected' || outcome.kind === 'action' ? outcome.offered : [];
   }
 
-  it('offers all eleven tools to a cloud provider by default', async () => {
+  it('offers all twelve tools to a cloud provider by default', async () => {
     expect(await offeredFor({ provider: 'gemini', apiKey: 'key' })).toEqual(ALL_OFFERED);
   });
 
@@ -549,6 +550,22 @@ describe('interpretVoiceCommand with the voice router', () => {
     const [, options] = mockNativeRequest.mock.calls[0];
     expect(options.tools.map((tool: { name: string }) => tool.name)).toEqual(['search_food']);
     expect(mockRequest).not.toHaveBeenCalled();
+  });
+
+  it('reads routed body fat from the transcript and asks the model only for the day', async () => {
+    const sentence = 'Yesterday my body fat was 21.5 percent';
+    mockRoute.mockResolvedValue({ label: 'log_body_fat', probability: 0.9 });
+    mockNativeRequest.mockResolvedValue({
+      text: '',
+      toolCalls: [{ name: 'log_body_fat', arguments: '{"day":"yesterday"}' }],
+    });
+
+    await expect(interpretVoiceCommand(sentence, { now: NOW })).resolves.toMatchObject({
+      kind: 'action',
+      action: { kind: 'logBodyFat', percentage: 21.5, day: new Date(2026, 10, 25) },
+    });
+    const [, options] = mockNativeRequest.mock.calls[0];
+    expect(options.tools.map((tool: { name: string }) => tool.name)).toEqual(['log_body_fat']);
   });
 
   it('rejects as missingFood when the routed search_food answer has no tool call', async () => {

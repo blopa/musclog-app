@@ -1,10 +1,6 @@
 import { AiCancelledError, OnDeviceUnavailableError } from '../aiErrors';
-import {
-  type CoachAIConfig,
-  getNutritionInsights,
-  requestStructured,
-  sendCoachMessage,
-} from '../coachAI';
+import { type CoachAIConfig, requestStructured, sendCoachMessage } from '../coachAI';
+import { getNutritionInsights } from '../coachFeatures';
 import { estimateNutritionFromPhoto, trackMeal } from '../coachMealEstimate';
 
 const mockSendLocalMessage = jest.fn();

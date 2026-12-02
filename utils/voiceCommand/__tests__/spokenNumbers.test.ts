@@ -3,7 +3,10 @@ import {
   CONNECTOR_WORDS,
   foldSpoken,
   HALF_WORDS,
+  normalizeSpoken,
   numberWordValue,
+  readFigure,
+  tokenizeSpoken,
   toAsciiDigits,
 } from '@/utils/voiceCommand/spokenNumbers';
 
@@ -89,5 +92,42 @@ describe('word tables', () => {
     for (const word of ['and', 'und', 'en', 'y', 'e', 'et', 'i', 'и', 've']) {
       expect(CONNECTOR_WORDS.has(foldSpoken(word))).toBe(true);
     }
+  });
+});
+
+describe('normalizeSpoken', () => {
+  it('writes a.m. and p.m. the way the tokenizer reads them', () => {
+    expect(normalizeSpoken('At 8 A.M. and 9 p. m.')).toBe('at 8 am and 9 pm');
+  });
+});
+
+describe('readFigure', () => {
+  const figure = (sentence: string, index = 0) => readFigure(tokenizeSpoken(sentence), index);
+
+  it.each([
+    ['82', { value: 82, length: 1 }],
+    ['82,4', { value: 82.4, length: 1 }],
+    ['eighty two', { value: 82, length: 2 }],
+    ['eighty two and a half', { value: 82.5, length: 5 }],
+    ['82 and a half', { value: 82.5, length: 4 }],
+    ['eighty two point four', { value: 82.4, length: 4 }],
+    ['82 point 4 5', { value: 82.45, length: 4 }],
+    ['21 virgule 5', { value: 21.5, length: 3 }],
+  ])('reads %s', (sentence, expected) => {
+    expect(figure(sentence)).toEqual(expected);
+  });
+
+  it('leaves a decimal word that has no digits after it unread', () => {
+    expect(figure('21 point')).toEqual({ value: 21, length: 1 });
+    expect(figure('21 point of')).toEqual({ value: 21, length: 1 });
+  });
+
+  it('leaves a decimal after a figure that already has a decimal', () => {
+    expect(figure('21.5 point 5')).toEqual({ value: 21.5, length: 1 });
+  });
+
+  it('is null where there is no figure', () => {
+    expect(figure('weight')).toBeNull();
+    expect(figure('weight', 5)).toBeNull();
   });
 });

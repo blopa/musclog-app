@@ -4,16 +4,25 @@ import { LOCAL_MODEL_FREE_SPACE_MARGIN_BYTES } from '@/constants/localModels';
 export type LocalModelFailure =
   'noSpace' | 'network' | 'checksum' | 'interrupted' | 'http' | 'storage';
 
+export type LocalModelTransferState = {
+  kind: 'downloading' | 'paused' | 'importing';
+  receivedBytes: number;
+  totalBytes: number;
+};
+
 export type LocalModelInstallState =
   | { kind: 'notInstalled' }
-  | { kind: 'downloading'; receivedBytes: number; totalBytes: number }
-  | { kind: 'paused'; receivedBytes: number; totalBytes: number }
+  | LocalModelTransferState
   | { kind: 'verifying' }
   | { kind: 'installing' }
   | { kind: 'ready'; revision: string; withProjector: boolean }
   | { kind: 'failed'; reason: LocalModelFailure };
 
 export const NOT_INSTALLED: LocalModelInstallState = { kind: 'notInstalled' };
+
+export function isTransferState(state: LocalModelInstallState): state is LocalModelTransferState {
+  return state.kind === 'downloading' || state.kind === 'paused' || state.kind === 'importing';
+}
 
 export type LocalModelSelection = { withProjector: boolean };
 
@@ -35,6 +44,12 @@ export function totalDownloadBytes(
 
 export function isPublishedModel(manifest: Pick<LocalModelManifest, 'repo' | 'revision'>): boolean {
   return manifest.repo.includes('/') && /^[0-9a-f]{40}$/.test(manifest.revision);
+}
+
+export function modelRevisionPageUrl(
+  manifest: Pick<LocalModelManifest, 'repo' | 'revision'>
+): string {
+  return `https://huggingface.co/${manifest.repo}/tree/${manifest.revision}`;
 }
 
 export function modelFileUrl(manifest: LocalModelManifest, file: LocalModelFile): string {

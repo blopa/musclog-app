@@ -1,0 +1,26 @@
+diff --git a/node_modules/expo-file-system/ios/Legacy/FileSystemLegacyModule.swift b/node_modules/expo-file-system/ios/Legacy/FileSystemLegacyModule.swift
+index 0c24907..1b31cd3 100644
+--- a/node_modules/expo-file-system/ios/Legacy/FileSystemLegacyModule.swift
++++ b/node_modules/expo-file-system/ios/Legacy/FileSystemLegacyModule.swift
+@@ -13,9 +13,19 @@ public final class FileSystemLegacyModule: Module {
+ 
+   private lazy var backgroundSession: URLSession = {
+     let session = createUrlSession(type: .background, delegate: sessionTaskDispatcher)
++    // Musclog patch: this getter runs on the module queue, but the repository is main-actor isolated and iOS 27 traps otherwise.
+     if let identifier = session.configuration.identifier {
+-      ExpoAppDelegateSubscriberRepository.getSubscriberOfType(FileSystemBackgroundSessionHandler.self)?
+-        .registerSession(identifier)
++      let register = {
++        MainActor.assumeIsolated {
++          ExpoAppDelegateSubscriberRepository.getSubscriberOfType(FileSystemBackgroundSessionHandler.self)?
++            .registerSession(identifier)
++        }
++      }
++      if Thread.isMainThread {
++        register()
++      } else {
++        DispatchQueue.main.sync(execute: register)
++      }
+     }
+     return session
+   }()

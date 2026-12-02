@@ -333,7 +333,10 @@ export function useWorkoutSessionController(
 
   const finish = () =>
     run(async () => {
-      await WorkoutService.completeWorkout(logId!);
+      if (!(await WorkoutService.isWorkoutCompleted(logId!))) {
+        await WorkoutService.completeWorkout(logId!);
+      }
+
       await stopRest();
       await clearPersistedDrafts();
     });

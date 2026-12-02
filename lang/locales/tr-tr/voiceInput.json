@@ -80,6 +80,7 @@
         "searchFood": "Yiyecek ara",
         "logWeight": "Kilomu kaydet",
         "logMeasurement": "Vücut ölçüsü kaydet",
+        "logBodyFat": "Vücut yağ oranımı kaydet",
         "logMeal": "Öğün kaydet",
         "addNote": "Not al",
         "goTo": "Bir ekran aç",
@@ -102,6 +103,11 @@
         "saved": "Kilo kaydedildi",
         "saveError": "Kilon kaydedilemedi"
       },
+      "bodyFat": {
+        "title": "Vücut yağ oranını kaydet",
+        "saved": "Vücut yağ oranı kaydedildi",
+        "saveError": "Vücut yağ oranın kaydedilemedi"
+      },
       "measurement": {
         "title": "Ölçülerini kaydet",
         "hint": "Kaydetmeden önce sayıları kontrol et.",
@@ -119,6 +125,7 @@
         "searchFood": "“Öğle yemeği için yulaf ara”",
         "logWeight": "“Kilom 82,4”",
         "logMeasurement": "“Belim 84 santimetre”",
+        "logBodyFat": "“Vücut yağ oranım yüzde 18”",
         "logMeal": "“İki yumurta ve tost yedim”",
         "addNote": "“Not: daha fazla yulaf al”",
         "goTo": "“Haftalık özetimi göster”",

@@ -1,6 +1,10 @@
 import type { AppleAvailability } from '@/modules/on-device-ai';
 
-import { downloadFraction, type LocalModelInstallState } from './localModels/install';
+import {
+  downloadFraction,
+  isTransferState,
+  type LocalModelInstallState,
+} from './localModels/install';
 import {
   type OnDeviceCapabilities,
   onDeviceCapabilities,
@@ -75,6 +79,7 @@ function modelState(model: OnDeviceModelReading, deviceOk: boolean): OnDeviceSta
       return 'ready';
     case 'downloading':
     case 'paused':
+    case 'importing':
     case 'verifying':
     case 'installing':
       return 'downloading';
@@ -86,7 +91,7 @@ function modelState(model: OnDeviceModelReading, deviceOk: boolean): OnDeviceSta
 }
 
 function modelProgress(state: LocalModelInstallState): number | null {
-  if (state.kind === 'downloading' || state.kind === 'paused') {
+  if (isTransferState(state)) {
     return downloadFraction(state.receivedBytes, state.totalBytes);
   }
 

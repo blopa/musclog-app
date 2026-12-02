@@ -1,5 +1,5 @@
 import { foldSpoken } from '@/utils/textTokens';
-import { readSpelledNumber, tokenizeSpoken, unitTable } from '@/utils/voiceCommand/spokenNumbers';
+import { readFigure, tokenizeSpoken, unitTable } from '@/utils/voiceCommand/spokenNumbers';
 import type { VoiceWeightUnit } from '@/utils/voiceCommand/types';
 
 export type SpokenWeight = { value: number; unit: VoiceWeightUnit | null };
@@ -41,12 +41,7 @@ export function readSpokenWeight(transcript: string): SpokenWeight | null {
   const tokens = tokenizeSpoken(transcript).filter((token) => token.kind !== 'clock');
   const figures: { value: number; start: number; end: number }[] = [];
   for (let index = 0; index < tokens.length; index += 1) {
-    const token = tokens[index];
-    let read = token.kind === 'word' ? readSpelledNumber(tokens, index) : null;
-    if (token.kind === 'digits' && token.value !== null) {
-      read = { value: token.value, length: 1 };
-    }
-
+    const read = readFigure(tokens, index);
     if (read) {
       figures.push({ value: read.value, start: index, end: index + read.length });
       index += read.length - 1;

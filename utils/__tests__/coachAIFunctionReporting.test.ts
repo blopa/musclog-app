@@ -1,5 +1,6 @@
 import { notifyUserFacingAiError } from '../aiErrorNotice';
 import * as coachAI from '../coachAI';
+import * as coachFeatures from '../coachFeatures';
 import { handleError } from '../handleError';
 
 const mockCreate = jest.fn();
@@ -57,26 +58,35 @@ const config: coachAI.CoachAIConfig = {
 const totals = { calories: 500, protein: 30, carbs: 50, fat: 15 };
 
 const FUNCTIONS: [string, () => Promise<unknown>][] = [
-  ['getNutritionInsights', () => coachAI.getNutritionInsights(config, '2026-11-01', '2026-11-07')],
-  ['getWorkoutInsights', () => coachAI.getWorkoutInsights(config, 'Legs')],
-  ['getRecentWorkoutInsights', () => coachAI.getRecentWorkoutInsights(config, 'log-1')],
+  [
+    'getNutritionInsights',
+    () => coachFeatures.getNutritionInsights(config, '2026-11-01', '2026-11-07'),
+  ],
+  ['getWorkoutInsights', () => coachFeatures.getWorkoutInsights(config, 'Legs')],
+  ['getRecentWorkoutInsights', () => coachFeatures.getRecentWorkoutInsights(config, 'log-1')],
   [
     'getRecentWorkoutsInsights',
-    () => coachAI.getRecentWorkoutsInsights(config, '2026-11-01', '2026-11-07'),
+    () => coachFeatures.getRecentWorkoutsInsights(config, '2026-11-01', '2026-11-07'),
   ],
-  ['getWorkoutVolumeInsights', () => coachAI.getWorkoutVolumeInsights(config, 'Legs')],
-  ['getMealCritique', () => coachAI.getMealCritique(config, 'lunch', [], totals)],
-  ['calculateNextWorkoutVolume', () => coachAI.calculateNextWorkoutVolume(config, 'Legs', {})],
-  ['extractMacrosFromLabelPhoto', () => coachAI.extractMacrosFromLabelPhoto(config, 'AAAA')],
-  ['extractMacrosFromLabelText', () => coachAI.extractMacrosFromLabelText(config, 'Protein 10 g')],
-  ['parsePastWorkouts', () => coachAI.parsePastWorkouts(config, 'bench 5x5', [])],
-  ['parsePastNutrition', () => coachAI.parsePastNutrition(config, 'two eggs')],
+  ['getWorkoutVolumeInsights', () => coachFeatures.getWorkoutVolumeInsights(config, 'Legs')],
+  ['getMealCritique', () => coachFeatures.getMealCritique(config, 'lunch', [], totals)],
+  [
+    'calculateNextWorkoutVolume',
+    () => coachFeatures.calculateNextWorkoutVolume(config, 'Legs', {}),
+  ],
+  ['extractMacrosFromLabelPhoto', () => coachFeatures.extractMacrosFromLabelPhoto(config, 'AAAA')],
+  [
+    'extractMacrosFromLabelText',
+    () => coachFeatures.extractMacrosFromLabelText(config, 'Protein 10 g'),
+  ],
+  ['parsePastWorkouts', () => coachFeatures.parsePastWorkouts(config, 'bench 5x5', [])],
+  ['parsePastNutrition', () => coachFeatures.parsePastNutrition(config, 'two eggs')],
   [
     'parseRetrospectiveNutrition',
-    () => coachAI.parseRetrospectiveNutrition(config, 'two eggs', '2026-11-01'),
+    () => coachFeatures.parseRetrospectiveNutrition(config, 'two eggs', '2026-11-01'),
   ],
-  ['generateMealPlan', () => coachAI.generateMealPlan(config, [])],
-  ['generateWorkoutPlan', () => coachAI.generateWorkoutPlan(config, [])],
+  ['generateMealPlan', () => coachFeatures.generateMealPlan(config, [])],
+  ['generateWorkoutPlan', () => coachFeatures.generateWorkoutPlan(config, [])],
 ];
 
 describe('a failing user-facing AI function', () => {

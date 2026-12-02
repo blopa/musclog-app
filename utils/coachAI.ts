@@ -37,7 +37,6 @@ import {
   claudeStreamDelta,
   extractClaudeText,
 } from './claude';
-import { createCoachFeatures } from './coachFeatures';
 import { type HistoryTurn, tagTurnsWithTime } from './coachHistory';
 import { createCopyGate, isCopiedReply } from './copiedReply';
 import { withGatewayProviderPin } from './gatewayRouting';
@@ -146,7 +145,8 @@ export function reportAiError(error: unknown, context: string): void {
       !(
         error instanceof AiInvalidKeyError ||
         error instanceof AiTimeoutError ||
-        error instanceof AiCancelledError
+        error instanceof AiCancelledError ||
+        error instanceof OnDeviceUnavailableError
       ),
   });
 }
@@ -1792,7 +1792,7 @@ async function draftAndReviewCoachReply(
   }
 }
 
-async function generateInsight(
+export async function generateInsight(
   config: CoachAIConfig,
   systemPrompt: string,
   userMessage: string,
@@ -1860,29 +1860,3 @@ async function generateInsight(
 
   return final;
 }
-
-export const {
-  getNutritionInsights,
-  generateMealPlan,
-  generateWorkoutPlan,
-  calculateNextWorkoutVolume,
-  getWorkoutInsights,
-  getRecentWorkoutInsights,
-  getRecentWorkoutsInsights,
-  getWorkoutVolumeInsights,
-  extractMacrosFromLabelPhoto,
-  extractMacrosFromLabelText,
-  parsePastWorkouts,
-  parsePastNutrition,
-  parseRetrospectiveNutrition,
-  getMealCritique,
-} = createCoachFeatures({
-  foundationFoodsFor,
-  generateInsight,
-  generateStructured,
-  generateWithImagesStructured,
-  mealSchemaDialect,
-  reportAiError,
-  schemaOfFunction,
-  thinkingLevelFor,
-});

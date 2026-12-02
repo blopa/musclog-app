@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Linking, Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
+import { ImportModelSheet } from '@/components/localModels/ImportModelSheet';
 import { useLocalModelSpace } from '@/components/localModels/useLocalModelSpace';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import { Button } from '@/components/theme/Button';
@@ -22,8 +23,10 @@ import {
 } from '@/services/localModels/modelStore';
 import {
   downloadFraction,
+  isTransferState,
   type LocalModelFailure,
   type LocalModelSelection,
+  type LocalModelTransferState,
   modelSupportsLanguage,
   totalDownloadBytes,
 } from '@/utils/localModels/install';
@@ -35,6 +38,12 @@ const FAILURE_KEYS: Record<LocalModelFailure, string> = {
   interrupted: 'onDeviceAi.model.failure.interrupted',
   http: 'onDeviceAi.model.failure.http',
   storage: 'onDeviceAi.model.failure.storage',
+};
+
+const PROGRESS_TEXT_KEYS: Record<LocalModelTransferState['kind'], string> = {
+  downloading: 'onDeviceAi.model.state.downloading',
+  paused: 'onDeviceAi.model.state.paused',
+  importing: 'onDeviceAi.model.state.importing',
 };
 
 type CardVariant = 'main' | 'text' | 'router';
@@ -113,6 +122,7 @@ export function LocalModelCard({
   const formatSize = useStorageSizeFormatter();
   const [onCellular, setOnCellular] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -130,9 +140,14 @@ export function LocalModelCard({
   }, []);
 
   const state = model.state;
+  const transfer = isTransferState(state) ? state : null;
+  const transferPercent = transfer
+    ? downloadFraction(transfer.receivedBytes, transfer.totalBytes) * 100
+    : 0;
   const total = totalDownloadBytes(manifest, selection);
   const { freeBytes, space } = useLocalModelSpace(store, selection, state.kind);
   const idle = state.kind === 'notInstalled' || state.kind === 'failed';
+  const canImport = !hideDownloadButton && model.supported;
   const showToggle = Boolean(onSelectionChange) && idle && isMain;
   const textSecondary = {
     color: theme.colors.text.secondary,
@@ -237,14 +252,14 @@ export function LocalModelCard({
           <Text style={textSecondary}>{t('onDeviceAi.model.languageNote')}</Text>
         ) : null}
 
-        {state.kind === 'downloading' || state.kind === 'paused' ? (
+        {transfer ? (
           <View className="gap-2">
             <View
               accessibilityRole="progressbar"
               accessibilityValue={{
                 min: 0,
                 max: 100,
-                now: Math.round(downloadFraction(state.receivedBytes, state.totalBytes) * 100),
+                now: Math.round(transferPercent),
               }}
               style={{
                 height: theme.size['2'],
@@ -256,18 +271,16 @@ export function LocalModelCard({
               <View
                 style={{
                   height: theme.size['2'],
-                  width: `${downloadFraction(state.receivedBytes, state.totalBytes) * 100}%`,
+                  width: `${transferPercent}%`,
                   backgroundColor: theme.colors.accent.primary,
                 }}
               />
             </View>
             <Text className="tabular-nums" style={textSecondary}>
-              {t(
-                state.kind === 'paused'
-                  ? 'onDeviceAi.model.state.paused'
-                  : 'onDeviceAi.model.state.downloading',
-                { received: formatSize(state.receivedBytes), total: formatSize(state.totalBytes) }
-              )}
+              {t(PROGRESS_TEXT_KEYS[transfer.kind], {
+                received: formatSize(transfer.receivedBytes),
+                total: formatSize(transfer.totalBytes),
+              })}
             </Text>
           </View>
         ) : null}
@@ -313,6 +326,15 @@ export function LocalModelCard({
           </View>
         ) : null}
 
+        {state.kind === 'importing' ? (
+          <Button
+            label={t('onDeviceAi.model.actions.cancel')}
+            variant="outline"
+            width="full"
+            onPress={() => void store.cancel()}
+          />
+        ) : null}
+
         {state.kind === 'paused' ? (
           <View className="flex-row flex-wrap gap-2">
             <View className="grow basis-[140px]">
@@ -335,19 +357,31 @@ export function LocalModelCard({
         ) : null}
 
         {idle && !hideDownloadButton ? (
-          <Button
-            testID="local-model-download"
-            label={t(
-              state.kind === 'failed'
-                ? 'onDeviceAi.model.actions.retry'
-                : 'onDeviceAi.model.actions.download',
-              { size: formatSize(total) }
-            )}
-            variant="accent"
-            width="full"
-            disabled={!space.enough}
-            onPress={() => void store.start(selection)}
-          />
+          <View className="flex-row flex-wrap gap-2">
+            <View className="grow basis-[140px]">
+              <Button
+                testID="local-model-download"
+                label={t(
+                  state.kind === 'failed'
+                    ? 'onDeviceAi.model.actions.retry'
+                    : 'onDeviceAi.model.actions.download',
+                  { size: formatSize(total) }
+                )}
+                variant="accent"
+                width="full"
+                disabled={!space.enough}
+                onPress={() => void store.start(selection)}
+              />
+            </View>
+            {canImport ? (
+              <View className="grow basis-[140px]">
+                <TextButton
+                  label={t('onDeviceAi.model.import.button')}
+                  onPress={() => setImportOpen(true)}
+                />
+              </View>
+            ) : null}
+          </View>
         ) : null}
 
         {state.kind === 'ready' && model.updateAvailable ? (
@@ -378,6 +412,15 @@ export function LocalModelCard({
             onPress={() => void Linking.openURL(manifest.licenseUrl)}
           />
         </View>
+
+        {canImport ? (
+          <ImportModelSheet
+            visible={importOpen}
+            onClose={() => setImportOpen(false)}
+            manifest={manifest}
+            onImport={store.importFiles}
+          />
+        ) : null}
 
         <ConfirmationModal
           visible={confirmDelete}

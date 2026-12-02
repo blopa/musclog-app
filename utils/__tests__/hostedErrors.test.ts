@@ -1,6 +1,10 @@
 import OpenAI from 'openai';
 
-import { describeAiError, rethrowUserFacingAiError } from '@/utils/aiErrors';
+import {
+  describeAiError,
+  OnDeviceUnavailableError,
+  rethrowUserFacingAiError,
+} from '@/utils/aiErrors';
 import {
   HostedAiError,
   hostedErrorKindOf,
@@ -396,6 +400,17 @@ describe('hosted errors', () => {
       expect(handle.mock.calls[0][2]).toEqual({ sendToSentry: true });
       expect(handle.mock.calls[1][2]).toEqual({ sendToSentry: true });
       expect(handle.mock.calls[2][2]).toEqual({ sendToSentry: true });
+    });
+
+    it('keeps a missing on-device model out of Sentry', () => {
+      const handle = handleError as jest.Mock;
+      handle.mockClear();
+
+      reportAiError(new OnDeviceUnavailableError('notReady'), 'coachAI.test');
+      reportAiError(new OnDeviceUnavailableError('photosNotInstalled'), 'coachAI.test');
+
+      expect(handle.mock.calls[0][2]).toEqual({ sendToSentry: false });
+      expect(handle.mock.calls[1][2]).toEqual({ sendToSentry: false });
     });
 
     it('still reports an ordinary bug', () => {

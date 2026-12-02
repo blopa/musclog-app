@@ -389,6 +389,7 @@ describe('frozen native voice output', () => {
       'log_cardio',
       'open_camera',
       'log_measurement',
+      'log_body_fat',
     ]);
   });
 });

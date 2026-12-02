@@ -20,12 +20,13 @@
         "paused": "Pausado: {{received}} de {{total}}",
         "downloading": "Baixando: {{received}} de {{total}}",
         "verifying": "Verificando o download…",
-        "installing": "Finalizando a instalação…"
+        "installing": "Finalizando a instalação…",
+        "importing": "Copiando arquivos"
       },
       "failure": {
         "noSpace": "O celular ficou sem espaço. Libere um pouco e tente de novo.",
         "network": "A conexão caiu. Tente de novo quando estiver online.",
-        "checksum": "O arquivo baixado não passou na verificação e foi removido. Tente de novo.",
+        "checksum": "Os arquivos do modelo não passaram na verificação e foram removidos. Tente de novo.",
         "interrupted": "O download foi interrompido. Tente de novo.",
         "http": "O servidor de download não respondeu como esperado. Tente mais tarde.",
         "storage": "Não foi possível salvar o modelo neste celular."
@@ -44,6 +45,26 @@
         "message": "A IA no dispositivo deixa de funcionar até você baixar o modelo novamente. Seus dados não são afetados.",
         "messageWithTextModel": "A IA no dispositivo deixa de funcionar até você baixar o modelo novamente. O modelo de chat opcional também é excluído. Seus dados não são afetados.",
         "messageWithAddOns": "A IA no dispositivo deixa de funcionar até você baixar o modelo novamente. Os downloads opcionais também são excluídos. Seus dados não são afetados."
+      },
+      "import": {
+        "button": "Importar de arquivos",
+        "title": "Importar arquivos do modelo",
+        "body": "Já tem o arquivo do modelo? Baixe do Hugging Face neste ou em outro aparelho e escolha aqui. O Musclog não baixa nada.",
+        "filesLabel": "Arquivos para escolher",
+        "sizeLine": "{{name}} ({{size}})",
+        "optionalFile": "Opcional: necessário para entender fotos",
+        "getFiles": "Abrir a página de download",
+        "pick": "Escolher arquivos",
+        "errors": {
+          "noModelFile": "O arquivo principal do modelo está faltando. Escolha o arquivo listado acima.",
+          "unknownFile": "Um destes arquivos não faz parte deste modelo. Escolha apenas os arquivos listados acima.",
+          "duplicate": "O mesmo arquivo foi escolhido duas vezes. Escolha cada arquivo uma vez.",
+          "wrongSize": "Um destes arquivos não tem o tamanho que o Musclog espera, então não é a versão certa. Baixe-o de novo pela página acima.",
+          "busy": "Outro download ou importação está em andamento. Tente de novo quando terminar.",
+          "noSpace": "Não há espaço livre suficiente para importar estes arquivos.",
+          "storage": "Não foi possível copiar os arquivos. Verifique o espaço livre e tente de novo.",
+          "unsupported": "A importação não está disponível neste aparelho."
+        }
       }
     },
     "routerModel": {

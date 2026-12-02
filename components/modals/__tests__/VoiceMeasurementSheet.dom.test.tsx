@@ -92,21 +92,9 @@ jest.mock('@/components/theme/IconButton', () => ({
     onPress: () => void;
   }) => <button aria-label={accessibilityLabel} onClick={onPress} />,
 }));
-jest.mock('@/components/theme/SegmentedControl', () => ({
-  SegmentedControl: ({
-    options,
-    onValueChange,
-  }: {
-    options: { value: string; label: string }[];
-    onValueChange: (value: string) => void;
-  }) => (
-    <div>
-      {options.map((option) => (
-        <button key={option.value} onClick={() => onValueChange(option.value)}>
-          {option.label}
-        </button>
-      ))}
-    </div>
+jest.mock('@/components/modals/VoiceDayField', () => ({
+  VoiceDayField: ({ onChange }: { onChange: (day: Date) => void }) => (
+    <button onClick={() => onChange(new Date(2026, 10, 20))}>pick-other-day</button>
   ),
 }));
 
@@ -264,6 +252,16 @@ describe('VoiceMeasurementSheet', () => {
     expect(showSnackbar).toHaveBeenCalledWith('success', 'voiceInput.command.measurement.saved:2');
   });
 
+  it('writes once when Save is pressed twice before the write finishes', () => {
+    mockCreateMetrics.mockReturnValue(new Promise(() => {}));
+    renderSheet(measurement([{ type: 'waist', cm: 84 }]));
+
+    fireEvent.click(screen.getByText('common.save'));
+    fireEvent.click(screen.getByText('common.save'));
+
+    expect(mockCreateMetrics).toHaveBeenCalledTimes(1);
+  });
+
   it('closes unsaved when dismissed', () => {
     const { onClose } = renderSheet(measurement([{ type: 'waist', cm: 84 }]));
 
@@ -271,5 +269,15 @@ describe('VoiceMeasurementSheet', () => {
 
     expect(onClose).toHaveBeenCalledWith(false);
     expect(mockCreateMetrics).not.toHaveBeenCalled();
+  });
+
+  it('saves the day picked in the calendar instead of the day said', async () => {
+    const { onClose } = renderSheet(measurement([{ type: 'waist', cm: 84 }]));
+
+    fireEvent.click(screen.getByText('pick-other-day'));
+    fireEvent.click(screen.getByText('common.save'));
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledWith(true));
+    expect(mockCreateMetrics.mock.calls[0][0][0].date).toBe(new Date(2026, 10, 20).getTime());
   });
 });

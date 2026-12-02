@@ -1500,5 +1500,117 @@
     "text": "These pants are tight around my waist now",
     "accept": [],
     "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "My body fat came out to 22.4% on the scanner",
+    "accept": [
+      "log_body_fat"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "Please enter a body fat percentage of 31.7",
+    "accept": [
+      "log_body_fat"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "Body fat reading was 13.8 percent yesterday",
+    "accept": [
+      "log_body_fat"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "Save the 24.6% body fat from my scale",
+    "accept": [
+      "log_body_fat"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "Measured body fat at 19.3 percent this morning",
+    "accept": [
+      "log_body_fat"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "Record my latest body fat result: 28.9%",
+    "accept": [
+      "log_body_fat"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "My body fat check says 16.4 percent",
+    "accept": [
+      "log_body_fat"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "Add 33.2% for my body fat",
+    "accept": [
+      "log_body_fat"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "How can I lower my body fat percentage?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "Is 20 percent body fat healthy for me?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "What does body fat percentage mean?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "How often should I measure my body fat?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "Can you explain why my body fat reading changes?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
+  },
+  {
+    "set": "new-heldout",
+    "text": "What body fat percentage should I aim for?",
+    "accept": [
+      "ask_coach"
+    ],
+    "args": {}
   }
 ]

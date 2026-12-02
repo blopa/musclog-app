@@ -301,6 +301,10 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/cycle/CycleDaySheet.tsx': { flow: 'cycle (day log)' },
   'components/cycle/PredictionDetailsSheet.tsx': { flow: 'cycle (prediction details)' },
   'components/cycle/ReminderExplainerSheet.tsx': { flow: 'cycle (reminder explainer)' },
+  'components/localModels/ImportModelSheet.tsx': {
+    unaudited:
+      'not scripted yet: Settings → AI providers → on-device AI → a model card → import from files (native only: the web store refuses imports)',
+  },
   'components/modals/AINotConfiguredModal.tsx': { fixture: 'Open AI Not Configured Modal' },
   'components/modals/PremiumModal.tsx': { fixture: 'Open Premium Modal (Loading)' },
   'components/modals/SupporterModal.tsx': { fixture: 'Open Supporter Modal (Loading)' },
@@ -514,8 +518,18 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/modals/VoiceCommandModal.tsx': {
     unaudited: 'not scripted yet: Debug → Voice command (typed), which needs a configured AI',
   },
+  'components/modals/VoiceConfirmSheet.tsx': {
+    unaudited:
+      'not scripted yet: the shell of every voice confirmation, which needs a configured AI',
+  },
+  'components/modals/VoiceNumberSheet.tsx': {
+    unaudited: 'not scripted yet: a voice weigh-in or body fat entry, which needs a configured AI',
+  },
   'components/modals/VoiceWeightSheet.tsx': {
     unaudited: 'not scripted yet: a voice weigh-in, which needs a configured AI',
+  },
+  'components/modals/VoiceBodyFatSheet.tsx': {
+    unaudited: 'not scripted yet: a voice body fat entry, which needs a configured AI',
   },
   'components/modals/VoiceMeasurementSheet.tsx': {
     unaudited: 'not scripted yet: a voice measurement, which needs a configured AI',

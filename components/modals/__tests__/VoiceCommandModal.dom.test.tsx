@@ -55,6 +55,11 @@ jest.mock('@/components/theme/Button', () => ({
     <button onClick={onPress}>{label}</button>
   ),
 }));
+jest.mock('@/components/modals/VoiceBodyFatSheet', () => ({
+  VoiceBodyFatSheet: ({ onClose }: { onClose: (saved: boolean) => void }) => (
+    <button onClick={() => onClose(true)}>body-fat-saved</button>
+  ),
+}));
 jest.mock('@/components/modals/VoiceWeightSheet', () => ({
   VoiceWeightSheet: ({ onClose }: { onClose: (saved: boolean) => void }) => (
     <div>
@@ -134,13 +139,10 @@ function renderModal(
     onCancel: jest.fn(),
     onAskCoach: jest.fn(),
     onPickTool: jest.fn(),
-    onWeighInClose: jest.fn(),
-    onMeasurementClose: jest.fn(),
     onLogMeal: jest.fn(async () => {}),
-    onMealReviewClose: jest.fn(),
     onPickWorkout: jest.fn(),
-    onCardioLogged: jest.fn(),
-    onCardioClose: jest.fn(),
+    onSaved: jest.fn(),
+    onFlowClose: jest.fn(),
     ...extra,
   };
   render(<VoiceCommandModal {...props} />);
@@ -160,13 +162,10 @@ describe('VoiceCommandModal', () => {
         onCancel={jest.fn()}
         onAskCoach={jest.fn()}
         onPickTool={jest.fn()}
-        onWeighInClose={jest.fn()}
-        onMeasurementClose={jest.fn()}
         onLogMeal={jest.fn()}
-        onMealReviewClose={jest.fn()}
         onPickWorkout={jest.fn()}
-        onCardioLogged={jest.fn()}
-        onCardioClose={jest.fn()}
+        onSaved={jest.fn()}
+        onFlowClose={jest.fn()}
       />
     );
 
@@ -241,7 +240,7 @@ describe('VoiceCommandModal', () => {
       durationS: null,
       endedAt: new Date(2026, 10, 26),
     };
-    const { onCardioLogged, onCardioClose } = renderModal({
+    const { onSaved, onFlowClose } = renderModal({
       kind: 'cardio',
       transcript: TRANSCRIPT,
       initial,
@@ -249,8 +248,8 @@ describe('VoiceCommandModal', () => {
     expect(screen.getByText(JSON.stringify(initial))).toBeTruthy();
     fireEvent.click(screen.getByText('cardio-logged'));
     fireEvent.click(screen.getByText('cardio-close'));
-    expect(onCardioLogged).toHaveBeenCalledTimes(1);
-    expect(onCardioClose).toHaveBeenCalledTimes(1);
+    expect(onSaved).toHaveBeenCalledTimes(1);
+    expect(onFlowClose).toHaveBeenCalledTimes(1);
   });
 
   it('shows the step of a meal estimate from its progress line', () => {
@@ -263,28 +262,44 @@ describe('VoiceCommandModal', () => {
     expect(screen.getByText('voiceInput.command.mealTitle')).toBeTruthy();
   });
 
-  it('mounts the weigh-in sheet and reports whether it saved', () => {
-    const { onWeighInClose } = renderModal({
-      kind: 'weight',
+  it('mounts the weigh-in sheet, marks a save and closes the flow either way', () => {
+    const { onSaved, onFlowClose } = renderModal({
+      kind: 'confirm',
       transcript: TRANSCRIPT,
-      weighIn: { kind: 'logWeight', day: new Date(2026, 10, 26), weightKg: 80 },
+      action: { kind: 'logWeight', day: new Date(2026, 10, 26), weightKg: 80 },
     });
 
     expect(screen.getByText('weight-sheet')).toBeTruthy();
     expect(screen.getByText('voiceInput.command.weight.title')).toBeTruthy();
 
     fireEvent.click(screen.getByText('weight-saved'));
-    expect(onWeighInClose).toHaveBeenLastCalledWith(true);
+    expect(onSaved).toHaveBeenCalledTimes(1);
+    expect(onFlowClose).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByText('weight-dismissed'));
-    expect(onWeighInClose).toHaveBeenLastCalledWith(false);
+    expect(onSaved).toHaveBeenCalledTimes(1);
+    expect(onFlowClose).toHaveBeenCalledTimes(2);
   });
 
-  it('mounts the measurement sheet and reports whether it saved', () => {
-    const { onMeasurementClose } = renderModal({
-      kind: 'measurement',
+  it('mounts the body-fat sheet and reports a save', () => {
+    const { onSaved, onFlowClose } = renderModal({
+      kind: 'confirm',
       transcript: TRANSCRIPT,
-      measurement: {
+      action: { kind: 'logBodyFat', day: new Date(2026, 10, 26), percentage: 18 },
+    });
+
+    expect(screen.getByText('voiceInput.command.bodyFat.title')).toBeTruthy();
+
+    fireEvent.click(screen.getByText('body-fat-saved'));
+    expect(onSaved).toHaveBeenCalledTimes(1);
+    expect(onFlowClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('mounts the measurement sheet, marks a save and closes the flow either way', () => {
+    const { onSaved, onFlowClose } = renderModal({
+      kind: 'confirm',
+      transcript: TRANSCRIPT,
+      action: {
         kind: 'logMeasurement',
         day: new Date(2026, 10, 26),
         entries: [{ type: 'waist', cm: 84 }],
@@ -295,14 +310,16 @@ describe('VoiceCommandModal', () => {
     expect(screen.getByText('voiceInput.command.measurement.title')).toBeTruthy();
 
     fireEvent.click(screen.getByText('measurement-saved'));
-    expect(onMeasurementClose).toHaveBeenLastCalledWith(true);
+    expect(onSaved).toHaveBeenCalledTimes(1);
+    expect(onFlowClose).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByText('measurement-dismissed'));
-    expect(onMeasurementClose).toHaveBeenLastCalledWith(false);
+    expect(onSaved).toHaveBeenCalledTimes(1);
+    expect(onFlowClose).toHaveBeenCalledTimes(2);
   });
 
   it('mounts the meal review and passes logging and closing through', () => {
-    const { onLogMeal, onMealReviewClose } = renderModal({
+    const { onLogMeal, onFlowClose } = renderModal({
       kind: 'mealReview',
       transcript: TRANSCRIPT,
       review: REVIEW,
@@ -316,6 +333,6 @@ describe('VoiceCommandModal', () => {
     expect(onLogMeal).toHaveBeenCalledWith(expect.objectContaining({ mealType: 'lunch' }));
 
     fireEvent.click(screen.getByText('meal-close'));
-    expect(mockLogMealOnClose).toHaveBeenCalledWith(onMealReviewClose);
+    expect(mockLogMealOnClose).toHaveBeenCalledWith(onFlowClose);
   });
 });

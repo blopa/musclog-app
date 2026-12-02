@@ -49,6 +49,7 @@ function inertStore(
     resume: async () => {},
     cancel: async () => {},
     remove: async () => {},
+    importFiles: async () => ({ ok: false, reason: 'unsupported' }),
   };
 }
 

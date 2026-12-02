@@ -20,12 +20,13 @@
         "paused": "Paused: {{received}} of {{total}}",
         "downloading": "Downloading: {{received}} of {{total}}",
         "verifying": "Checking the download…",
-        "installing": "Finishing the install…"
+        "installing": "Finishing the install…",
+        "importing": "Copying files"
       },
       "failure": {
         "noSpace": "The phone ran out of space. Free some up and try again.",
         "network": "The connection dropped. Try again when you are online.",
-        "checksum": "The downloaded file did not pass the check and was removed. Try again.",
+        "checksum": "The model files did not pass the check and were removed. Try again.",
         "interrupted": "The download was interrupted. Try again.",
         "http": "The download server did not answer as expected. Try again later.",
         "storage": "The model could not be saved on this phone."
@@ -44,6 +45,26 @@
         "message": "On-device AI stops working until you download the model again. Your data is not affected.",
         "messageWithTextModel": "On-device AI stops working until you download the model again. The optional chat model is deleted too. Your data is not affected.",
         "messageWithAddOns": "On-device AI stops working until you download the model again. The optional downloads are deleted too. Your data is not affected."
+      },
+      "import": {
+        "button": "Import from files",
+        "title": "Import model files",
+        "body": "Already have the model file? Download it from Hugging Face on this or another device, then pick it here. No download happens in Musclog.",
+        "filesLabel": "Files to pick",
+        "sizeLine": "{{name}} ({{size}})",
+        "optionalFile": "Optional: needed to read photos",
+        "getFiles": "Open the download page",
+        "pick": "Choose files",
+        "errors": {
+          "noModelFile": "The main model file is missing. Pick the file listed above.",
+          "unknownFile": "One of these files is not part of this model. Pick only the files listed above.",
+          "duplicate": "The same file was picked twice. Pick each file once.",
+          "wrongSize": "One of these files is not the size Musclog expects, so it is not the right version. Download it again from the page above.",
+          "busy": "Another download or import is running. Try again when it finishes.",
+          "noSpace": "Not enough free space to import these files.",
+          "storage": "The files could not be copied. Check your free space and try again.",
+          "unsupported": "Importing is not available on this device."
+        }
       }
     },
     "routerModel": {

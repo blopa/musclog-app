@@ -80,6 +80,7 @@
         "searchFood": "Lebensmittel suchen",
         "logWeight": "Mein Gewicht eintragen",
         "logMeasurement": "Körpermaß eintragen",
+        "logBodyFat": "Meinen Körperfettanteil eintragen",
         "logMeal": "Eine Mahlzeit eintragen",
         "addNote": "Eine Notiz schreiben",
         "goTo": "Einen Bildschirm öffnen",
@@ -102,6 +103,11 @@
         "saved": "Gewicht gespeichert",
         "saveError": "Dein Gewicht konnte nicht gespeichert werden"
       },
+      "bodyFat": {
+        "title": "Deinen Körperfettanteil eintragen",
+        "saved": "Körperfettanteil gespeichert",
+        "saveError": "Dein Körperfettanteil konnte nicht gespeichert werden"
+      },
       "measurement": {
         "title": "Deine Maße eintragen",
         "hint": "Prüfe die Zahlen, bevor du speicherst.",
@@ -119,6 +125,7 @@
         "searchFood": "„Suche Haferflocken fürs Mittagessen“",
         "logWeight": "„Ich wiege 82,4“",
         "logMeasurement": "„Meine Taille ist 84 Zentimeter“",
+        "logBodyFat": "„Mein Körperfettanteil beträgt 18 Prozent“",
         "logMeal": "„Ich hatte zwei Eier und Toast“",
         "addNote": "„Notiz: Haferflocken kaufen“",
         "goTo": "„Zeig mir meinen Wochenrückblick“",

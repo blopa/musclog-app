@@ -106,7 +106,7 @@ describe('deriveOnDeviceStatus: downloaded model', () => {
     );
   });
 
-  it('reports progress while downloading, paused, verifying or installing', () => {
+  it('reports progress while downloading, paused, importing, verifying or installing', () => {
     const downloading = deriveOnDeviceStatus({
       ...base,
       model: model({ kind: 'downloading', receivedBytes: 50, totalBytes: 100 }),
@@ -119,6 +119,12 @@ describe('deriveOnDeviceStatus: downloaded model', () => {
         model: model({ kind: 'paused', receivedBytes: 25, totalBytes: 100 }),
       }).progress
     ).toBe(0.25);
+    const importing = deriveOnDeviceStatus({
+      ...base,
+      model: model({ kind: 'importing', receivedBytes: 75, totalBytes: 100 }),
+    });
+    expect(importing.state).toBe('downloading');
+    expect(importing.progress).toBe(0.75);
     expect(deriveOnDeviceStatus({ ...base, model: model({ kind: 'verifying' }) }).progress).toBe(1);
   });
 

@@ -49,6 +49,7 @@ jest.mock('@/components/SmartCameraActions', () => ({}));
 jest.mock('@/context/ConfettiInteractionsContext', () => ({ ConfettiActivity: {} }));
 jest.mock('@/services/OcrService', () => ({}));
 jest.mock('@/utils/coachAI', () => ({}));
+jest.mock('@/utils/coachFeatures', () => ({}));
 jest.mock('@/utils/file', () => ({}));
 jest.mock('@/utils/handleError', () => ({}));
 jest.mock('@/utils/snackbarService', () => ({}));

@@ -236,6 +236,23 @@ describe('revenueCat', () => {
     await expect(h.getMonthlyPriceString(RC_ID)).resolves.toBeNull();
   });
 
+  it('getMonthlyPriceString hands the store code to the report, which decides what is not reported', async () => {
+    let report!: jest.Mock;
+    let h!: Harness;
+
+    jest.isolateModules(() => {
+      h = require('../revenueCat');
+      report = require('@/services/premium/premiumTelemetry').reportPremiumFailure;
+    });
+    purchases.getOfferings.mockRejectedValue(Object.assign(new Error('backend'), { code: 16 }));
+    await expect(h.getMonthlyPriceString(RC_ID)).resolves.toBeNull();
+    expect(report).toHaveBeenCalledWith('price', 'unknown', { storeErrorCode: '16' });
+
+    purchases.getOfferings.mockRejectedValue(Object.assign(new Error('store'), { code: 2 }));
+    await expect(h.getMonthlyPriceString(RC_ID)).resolves.toBeNull();
+    expect(report).toHaveBeenCalledWith('price', 'unknown', { storeErrorCode: '2' });
+  });
+
   it('getMonthlyPriceString is null after PRICE_LOOKUP_TIMEOUT_MS when the store never answers', async () => {
     jest.useFakeTimers();
 

@@ -80,6 +80,7 @@
         "searchFood": "Een voedingsmiddel zoeken",
         "logWeight": "Mijn gewicht noteren",
         "logMeasurement": "Een lichaamsmaat noteren",
+        "logBodyFat": "Mijn vetpercentage noteren",
         "logMeal": "Een maaltijd noteren",
         "addNote": "Een notitie maken",
         "goTo": "Een scherm openen",
@@ -102,6 +103,11 @@
         "saved": "Gewicht opgeslagen",
         "saveError": "Je gewicht kon niet worden opgeslagen"
       },
+      "bodyFat": {
+        "title": "Je vetpercentage noteren",
+        "saved": "Vetpercentage opgeslagen",
+        "saveError": "Je vetpercentage kon niet worden opgeslagen"
+      },
       "measurement": {
         "title": "Je metingen noteren",
         "hint": "Controleer de getallen voordat je opslaat.",
@@ -119,6 +125,7 @@
         "searchFood": "„Zoek havermout voor de lunch“",
         "logWeight": "„Ik weeg 82,4“",
         "logMeasurement": "„Mijn taille is 84 centimeter“",
+        "logBodyFat": "„Mijn vetpercentage is 18 procent“",
         "logMeal": "„Ik had twee eieren en toast“",
         "addNote": "„Notitie: havermout kopen“",
         "goTo": "„Toon mijn weekoverzicht“",

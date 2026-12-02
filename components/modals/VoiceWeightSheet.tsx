@@ -1,19 +1,8 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
 
-import { BottomPopUp } from '@/components/BottomPopUp';
-import { Button } from '@/components/theme/Button';
-import { NumericTextField } from '@/components/theme/NumericTextField';
-import { SegmentedControl } from '@/components/theme/SegmentedControl';
+import { VoiceNumberSheet } from '@/components/modals/VoiceNumberSheet';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { useSettings } from '@/hooks/useSettings';
-import { useVoiceDayChoice } from '@/hooks/useVoiceDayChoice';
-import { localDayStartMs } from '@/utils/calendarDate';
-import { handleError } from '@/utils/handleError';
-import { getDecimalSeparator, parseStrictLocalizedNumber } from '@/utils/localizedDecimalInput';
-import { showSnackbar } from '@/utils/snackbarService';
-import { getCurrentTimezone } from '@/utils/timezone';
 import { displayToKg, kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import type { VoiceAction } from '@/utils/voiceCommand/types';
@@ -26,89 +15,29 @@ type VoiceWeightSheetProps = {
 };
 
 export function VoiceWeightSheet({ weighIn, onClose }: VoiceWeightSheetProps) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
   const { units } = useSettings();
-  const separator = getDecimalSeparator(locale);
-  const [draft, setDraft] = useState(() =>
-    weighIn.weightKg === null
-      ? ''
-      : new Intl.NumberFormat(locale, { useGrouping: false, maximumFractionDigits: 2 }).format(
-          kgToDisplay(weighIn.weightKg, units)
-        )
-  );
-  const { days, dayTime, setDayTime, dayLabel } = useVoiceDayChoice(weighIn.day);
-  const [isSaving, setIsSaving] = useState(false);
-  const value = parseStrictLocalizedNumber(draft, separator);
-  const isValid = value !== null && value > 0;
-  const isInvalid = draft !== '' && !isValid;
-
-  const save = async () => {
-    if (!isValid) {
-      return;
-    }
-
-    setIsSaving(true);
-    try {
-      await UserMetricService.createMetric({
-        type: 'weight',
-        value: displayToKg(value, units),
-        unit: 'kg',
-        date: localDayStartMs(new Date(dayTime)),
-        timezone: getCurrentTimezone(),
-      });
-      showSnackbar('success', t('voiceInput.command.weight.saved'));
-      onClose(true);
-    } catch (error) {
-      await handleError(error, 'VoiceWeightSheet.save', {
-        snackbarMessage: t('voiceInput.command.weight.saveError'),
-      });
-      setIsSaving(false);
-    }
-  };
 
   return (
-    <BottomPopUp
-      visible
-      onClose={() => onClose(false)}
-      title={t('voiceInput.command.weight.title')}
-      footer={
-        <Button
-          label={t('common.save')}
-          variant="gradientCta"
-          size="md"
-          width="full"
-          disabled={!isValid || isSaving}
-          loading={isSaving}
-          onPress={() => void save()}
-        />
+    <VoiceNumberSheet
+      kind="logWeight"
+      day={weighIn.day}
+      initial={weighIn.weightKg === null ? null : kgToDisplay(weighIn.weightKg, units)}
+      fractionDigits={2}
+      fieldLabel={t('voiceInput.command.weight.field')}
+      unitLabel={t(getWeightUnitI18nKey(units))}
+      savedMessage={t('voiceInput.command.weight.saved')}
+      saveErrorMessage={t('voiceInput.command.weight.saveError')}
+      errorContext="VoiceWeightSheet.save"
+      save={(value, when) =>
+        UserMetricService.createMetric({
+          type: 'weight',
+          value: displayToKg(value, units),
+          unit: 'kg',
+          ...when,
+        })
       }
-    >
-      <View className="gap-4">
-        <View className="flex-row items-center gap-3">
-          <View className="min-w-0 flex-1">
-            <NumericTextField
-              size="hero"
-              value={draft}
-              onChangeText={setDraft}
-              accessibilityLabel={t('voiceInput.command.weight.field')}
-              placeholder={t('voiceInput.command.weight.field')}
-              invalid={isInvalid}
-              surface
-            />
-          </View>
-          <Text className="shrink-0 text-xl font-semibold text-text-secondary">
-            {t(getWeightUnitI18nKey(units))}
-          </Text>
-        </View>
-        <SegmentedControl
-          variant="pill"
-          fullWidth
-          options={days.map((day) => ({ value: String(day.getTime()), label: dayLabel(day) }))}
-          value={String(dayTime)}
-          onValueChange={(next) => setDayTime(Number(next))}
-        />
-      </View>
-    </BottomPopUp>
+      onClose={onClose}
+    />
   );
 }

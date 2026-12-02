@@ -10,14 +10,12 @@ import {
   staleInstallFolders,
 } from '@/utils/localModels/install';
 
-import { type DownloadTask, isCancelled, type SavedDownloadRecord } from './modelDownload';
 import {
   ensureDirectory,
   excludeFromBackup,
   INSTALLED_FILE,
   listFolders,
   modelsUri,
-  partialUri,
   removeQuietly,
 } from './modelFolders';
 
@@ -50,14 +48,16 @@ export async function verifyAndInstall(options: {
   root: string;
   manifest: LocalModelManifest;
   selection: LocalModelSelection;
-  task: DownloadTask;
-  saved: SavedDownloadRecord;
+  sourceDir: string;
+  isCancelled: () => boolean;
+  releaseSource: () => Promise<void>;
   unload: UnloadRuntime;
   onPhase: (phase: 'verifying' | 'installing') => void;
 }): Promise<void> {
-  const { root, manifest, selection, task, saved, unload, onPhase } = options;
+  const { root, manifest, selection, sourceDir, isCancelled, releaseSource, unload, onPhase } =
+    options;
   const checkCancelled = () => {
-    if (isCancelled(task)) {
+    if (isCancelled()) {
       throw new Error('Download stopped');
     }
   };
@@ -68,13 +68,11 @@ export async function verifyAndInstall(options: {
   }
 
   onPhase('verifying');
-  const dir = partialUri(root, manifest);
   for (const file of filesFor(manifest, selection)) {
-    const digest = await native.sha256File(`${dir}/${file.path}`);
+    const digest = await native.sha256File(`${sourceDir}/${file.path}`);
     checkCancelled();
     if (digest.toLowerCase() !== file.sha256) {
-      await removeQuietly(`${root}/.partial`);
-      await saved.write(null);
+      await releaseSource();
       throw new ChecksumError(file.path);
     }
   }
@@ -93,7 +91,10 @@ export async function verifyAndInstall(options: {
   try {
     checkCancelled();
     for (const file of filesFor(manifest, selection)) {
-      await FileSystem.moveAsync({ from: `${dir}/${file.path}`, to: `${staging}/${file.path}` });
+      await FileSystem.moveAsync({
+        from: `${sourceDir}/${file.path}`,
+        to: `${staging}/${file.path}`,
+      });
       checkCancelled();
     }
 
@@ -105,7 +106,7 @@ export async function verifyAndInstall(options: {
       `${target}/${INSTALLED_FILE}`,
       JSON.stringify(buildInstalledRecord(manifest, selection, Date.now()))
     );
-    if (isCancelled(task)) {
+    if (isCancelled()) {
       await removeQuietly(target);
       checkCancelled();
     }
@@ -119,7 +120,6 @@ export async function verifyAndInstall(options: {
   }
 
   await excludeFromBackup(root);
-  await removeQuietly(`${root}/.partial`);
-  await saved.write(null);
+  await releaseSource();
   await pruneStaleInstalls(modelsDir, await listFolders(modelsDir), manifest, unload);
 }
