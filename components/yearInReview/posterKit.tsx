@@ -11,7 +11,7 @@ import type { Units } from '@/constants/settings';
 import { fitFontSize } from '@/utils/fitText';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import type { YearStoryCard } from '@/utils/yearInReview/storyCards';
-import { storyScale } from '@/utils/yearInReview/storyLayout';
+import { POSTER_FIGURE_GLYPH_RATIO, storyScale } from '@/utils/yearInReview/storyLayout';
 import type { YearInReview } from '@/utils/yearInReview/types';
 
 export const POSTER_PADDING = 24;
@@ -128,7 +128,7 @@ type HeroProps = {
 
 export function Hero({ value, caption, maxSize = HERO_SIZE }: HeroProps) {
   const { ground, scale, innerWidth } = usePoster();
-  const fontSize = fitFontSize(value, innerWidth, maxSize * scale);
+  const fontSize = fitFontSize(value, innerWidth, maxSize * scale, POSTER_FIGURE_GLYPH_RATIO);
 
   return (
     <View className="mt-2">
@@ -155,7 +155,12 @@ export function Hero({ value, caption, maxSize = HERO_SIZE }: HeroProps) {
 
 export function SideStat({ value, label }: { value: string; label: string }) {
   const { ground, scale, size } = usePoster();
-  const fontSize = fitFontSize(value, size.width * BESIDE_LOGGY_SHARE, 56 * scale);
+  const fontSize = fitFontSize(
+    value,
+    size.width * BESIDE_LOGGY_SHARE,
+    56 * scale,
+    POSTER_FIGURE_GLYPH_RATIO
+  );
 
   return (
     <View>

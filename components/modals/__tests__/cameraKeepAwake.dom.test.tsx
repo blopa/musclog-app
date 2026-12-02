@@ -12,6 +12,7 @@ const mockKeepAwake = jest.fn();
 let mockBarcode: { detectedBarcode: string | null; isSearchingBarcode: boolean };
 let mockIsProcessing = false;
 
+jest.mock('@/utils/sentry', () => ({ reportMessage: jest.fn() }));
 jest.mock('@/hooks/useKeepScreenAwake', () => ({
   useKeepScreenAwake: (_tag: string, enabled: boolean) => mockKeepAwake(enabled),
 }));

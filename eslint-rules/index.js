@@ -5,6 +5,7 @@ const noReactLazy = require('./no-react-lazy');
 const noThemeImport = require('./no-theme-import');
 const requireSubModalCleanup = require('./require-sub-modal-cleanup');
 const noSiblingModals = require('./no-sibling-modals');
+const closeHostAfterNestedModals = require('./close-host-after-nested-modals');
 const noKeyboardAwareContentContainerClass = require('./no-keyboard-aware-content-container-class');
 const noLongBlockComment = require('./no-long-block-comment');
 const { createHash } = require('node:crypto');
@@ -28,6 +29,7 @@ module.exports = {
     'no-react-lazy': noReactLazy,
     'no-theme-import': noThemeImport,
     'require-sub-modal-cleanup': requireSubModalCleanup,
+    'close-host-after-nested-modals': closeHostAfterNestedModals,
     'no-sibling-modals': noSiblingModals,
     'no-keyboard-aware-content-container-class': noKeyboardAwareContentContainerClass,
     'no-long-block-comment': noLongBlockComment,

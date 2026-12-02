@@ -7,6 +7,8 @@
  * what is worth LOOKING at, never what to change. The skill reads the page before it proposes an edit.
  */
 
+const { parsePublicPath } = require('../../components/website/localeRoutes');
+
 // Typical organic CTR by average position 1..10 (rounded from public industry studies). Beyond 10
 // the page is on page two or lower and the curve is flat and small.
 const CTR_BY_POSITION = [0.28, 0.15, 0.1, 0.07, 0.05, 0.04, 0.03, 0.025, 0.02, 0.018];
@@ -95,40 +97,64 @@ function findStrikingDistance(
     .sort((a, b) => b.impressions - a.impressions);
 }
 
+/** Route of a page without its language prefix: `/fr/programs/x`, `/en/programs/x` and `/programs/x` are one. */
+function logicalPath(url) {
+  try {
+    const { pathname, search } = new URL(url);
+
+    return `${parsePublicPath(pathname).path}${search}`;
+  } catch {
+    return pagePath(url);
+  }
+}
+
 /**
- * Queries answered by several of our own pages, none clearly ahead. Takes query×page rows. Only
- * queries where the second page holds at least `minSecondShare` of the impressions are reported.
+ * Queries answered by several of our own pages, none clearly ahead. Takes query×page rows. The
+ * translations of one page (and its unprefixed English copy) are one page here: they are hreflang
+ * siblings, not rivals, so only different routes can compete. Only queries where the second route
+ * holds at least `minSecondShare` of the impressions are reported.
  */
 function findCannibalization(queryPageRows, { minImpressions = 40, minSecondShare = 0.2 } = {}) {
   const byQuery = new Map();
 
   for (const row of queryPageRows) {
-    const list = byQuery.get(row.query) ?? [];
+    const routes = byQuery.get(row.query) ?? new Map();
+    const route = logicalPath(row.page);
+    const entry = routes.get(route) ?? {
+      page: route,
+      clicks: 0,
+      impressions: 0,
+      positionWeight: 0,
+    };
 
-    list.push(row);
-    byQuery.set(row.query, list);
+    entry.clicks += row.clicks;
+    entry.impressions += row.impressions;
+    entry.positionWeight += row.position * row.impressions;
+    routes.set(route, entry);
+    byQuery.set(row.query, routes);
   }
 
   const findings = [];
 
-  for (const [query, list] of byQuery) {
-    const impressions = list.reduce((sum, row) => sum + row.impressions, 0);
+  for (const [query, routes] of byQuery) {
+    const list = [...routes.values()];
+    const impressions = list.reduce((sum, entry) => sum + entry.impressions, 0);
 
     if (list.length < 2 || impressions < minImpressions) {
       continue;
     }
 
-    const pages = [...list].sort((a, b) => b.impressions - a.impressions);
+    const pages = list.sort((a, b) => b.impressions - a.impressions);
 
     if (pages[1].impressions / impressions >= minSecondShare) {
       findings.push({
         query,
         impressions,
-        pages: pages.map((row) => ({
-          page: pagePath(row.page),
-          clicks: row.clicks,
-          impressions: row.impressions,
-          position: row.position,
+        pages: pages.map((entry) => ({
+          page: entry.page,
+          clicks: entry.clicks,
+          impressions: entry.impressions,
+          position: entry.impressions > 0 ? entry.positionWeight / entry.impressions : 0,
         })),
       });
     }

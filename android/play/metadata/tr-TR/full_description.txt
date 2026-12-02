@@ -19,9 +19,7 @@ Uygulama şu dillerde sunulmaktadır: İngilizce, İspanyolca, Felemenkçe, Port
 
 <b>Gücünün arttığını gör</b>
 • Kişisel rekorlar, tahmini 1RM ve ana hareketler için güç seviyeleri.
-• Vücut haritasında kas başına son antrenman yükü ve antrenmanlarının takvim ısı haritası.
 • Antrenman ve beslenmeni değerlendiren Haftalık Gözden Geçirme: ilerlemeyi, haftayı tekrarlamayı veya daha hafif geçmeyi sen seçersin.
-• Geri dönüş modu: ara sonrası daha kolay bir yeniden başlangıç.
 
 <b>Kalori sayacı ve makro takibi</b>
 • Barkod tarayıcı ve besin etiketi taramalı yemek günlüğü.
@@ -36,6 +34,7 @@ Uygulama şu dillerde sunulmaktadır: İngilizce, İspanyolca, Felemenkçe, Port
 
 <b>Yapay zekâ, yalnızca istersen</b>
 • Gemini, OpenAI veya Claude anahtarınla, yerel bir modelle ya da uygulamadaki ücretsiz seçenekle (18+) koçla sohbet et, fotoğraftan öğün tahmin et ve antrenman programı oluştur.
+• Desteklenen telefonlarda sesli komutlar: Orta düğmeyi basılı tut, yukarı kaydır ve konuş. Bir yapay zekâ seçeneği gerekir; ses telefonundan asla çıkmaz.
 • Koçun seninle nasıl konuşacağını seç. Musclog'da hiçbir şey yapay zekâ gerektirmez.
 
 <b>Musclog Iron (isteğe bağlı)</b>

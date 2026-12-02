@@ -17,9 +17,7 @@ Musclog is een gratis, open source fitnesslogboek en calorieënteller. De app st
 
 <b>Zie je kracht groeien</b>
 • Persoonlijke records, geschatte 1RM en krachtniveaus voor de belangrijkste oefeningen.
-• Recente trainingsbelasting per spier op een lichaamskaart en een kalenderheatmap.
 • Een Wekelijkse review van training en voeding: doorgroeien, de week herhalen of rustiger aan doen.
-• Comebackmodus: een rustigere herstart na een pauze.
 
 <b>Calorieënteller en macrotracker</b>
 • Voedingsdagboek met barcode- en etiketscanner.
@@ -34,6 +32,7 @@ Musclog is een gratis, open source fitnesslogboek en calorieënteller. De app st
 
 <b>AI, alleen als je wilt</b>
 • Chat met een coach, schat een maaltijd op basis van een foto in en laat schema's maken met je eigen Gemini-, OpenAI- of Claude-sleutel, een lokaal model of de gratis optie in de app (18+).
+• Spraakopdrachten: houd de middelste knop vast, veeg omhoog en spreek. Vereist een AI-optie; audio verlaat je telefoon nooit.
 • Kies hoe de coach tegen je praat. Niets in Musclog vereist AI.
 
 <b>Musclog Iron (optioneel)</b>

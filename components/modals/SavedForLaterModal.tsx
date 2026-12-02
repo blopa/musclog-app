@@ -14,6 +14,7 @@ import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { MealType, SavedForLaterGroup, SavedForLaterItem } from '@/database/models';
 import { SavedForLaterService } from '@/database/services/SavedForLaterService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
+import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useTheme } from '@/hooks/useTheme';
 import { formatLocalCalendarDayIso, localCalendarDayDateFromDayKeyMs } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
@@ -46,6 +47,7 @@ export function SavedForLaterModal({
   initialMealType,
   initialDate,
 }: SavedForLaterModalProps) {
+  const nested = useCloseAfterNestedModals(onClose);
   const theme = useTheme();
   const { t } = useTranslation();
   const { formatEnergyWithUnit } = useEnergyUnit();
@@ -137,7 +139,7 @@ export function SavedForLaterModal({
     try {
       await SavedForLaterService.trackGroup(selectedGroup.group.id, targetDate, targetMealType);
       onTracked?.();
-      onClose();
+      nested.closeAfterNested();
     } catch (error) {
       handleError(error, 'SavedForLaterModal.handleConfirmTrack');
     } finally {
@@ -240,60 +242,62 @@ export function SavedForLaterModal({
         )}
       </View>
 
-      <BottomPopUpMenu
-        visible={isMenuVisible}
-        onClose={() => setIsMenuVisible(false)}
-        title={selectedGroup?.group.name || ''}
-        items={[
-          {
-            icon: Utensils,
-            iconColor: theme.colors.accent.primary,
-            title: t('food.mealGroup.savedForLaterModal.trackThisMeal'),
-            description: t('food.mealGroup.savedForLaterModal.trackThisMealDesc'),
-            onPress: handleTrackPress,
-          },
-          {
-            icon: Trash2,
-            iconColor: theme.colors.status.error,
-            title: t('food.mealGroup.savedForLaterModal.deleteMeal'),
-            description: t('food.mealGroup.savedForLaterModal.deleteMealDesc'),
-            onPress: handleDeletePress,
-            titleColor: theme.colors.status.error,
-          },
-        ]}
-      />
-
-      <ConfirmationModal
-        visible={isDeleteConfirmationVisible}
-        onClose={() => setIsDeleteConfirmationVisible(false)}
-        onConfirm={handleConfirmDelete}
-        title={t('food.mealGroup.savedForLaterModal.deleteMeal')}
-        message={t('food.mealGroup.deleteGroupWarning')}
-        confirmLabel={t('common.delete')}
-        variant="destructive"
-        isLoading={isActionLoading}
-      />
-
-      {isTrackModalVisible && selectedGroup ? (
-        <TrackSavedForLaterFoodMealModal
-          visible={isTrackModalVisible}
-          onClose={() => setIsTrackModalVisible(false)}
-          onConfirm={handleConfirmTrack}
-          mode="copy"
-          title={t('food.mealGroup.savedForLaterModal.trackThisMeal')}
-          note={selectedGroup.note}
-          sourceMealType={
-            (initialMealType as MealType) ?? (selectedGroup.group.originalMealType as MealType)
-          }
-          sourceDate={initialDate || new Date()}
-          isLoading={isActionLoading}
-          mealName={selectedGroup.group.name}
-          calories={selectedGroup.nutrients.calories}
-          protein={selectedGroup.nutrients.protein}
-          carbs={selectedGroup.nutrients.carbs}
-          fat={selectedGroup.nutrients.fat}
+      <NestedModalScope closer={nested}>
+        <BottomPopUpMenu
+          visible={isMenuVisible}
+          onClose={() => setIsMenuVisible(false)}
+          title={selectedGroup?.group.name || ''}
+          items={[
+            {
+              icon: Utensils,
+              iconColor: theme.colors.accent.primary,
+              title: t('food.mealGroup.savedForLaterModal.trackThisMeal'),
+              description: t('food.mealGroup.savedForLaterModal.trackThisMealDesc'),
+              onPress: handleTrackPress,
+            },
+            {
+              icon: Trash2,
+              iconColor: theme.colors.status.error,
+              title: t('food.mealGroup.savedForLaterModal.deleteMeal'),
+              description: t('food.mealGroup.savedForLaterModal.deleteMealDesc'),
+              onPress: handleDeletePress,
+              titleColor: theme.colors.status.error,
+            },
+          ]}
         />
-      ) : null}
+
+        <ConfirmationModal
+          visible={isDeleteConfirmationVisible}
+          onClose={() => setIsDeleteConfirmationVisible(false)}
+          onConfirm={handleConfirmDelete}
+          title={t('food.mealGroup.savedForLaterModal.deleteMeal')}
+          message={t('food.mealGroup.deleteGroupWarning')}
+          confirmLabel={t('common.delete')}
+          variant="destructive"
+          isLoading={isActionLoading}
+        />
+
+        {isTrackModalVisible && selectedGroup ? (
+          <TrackSavedForLaterFoodMealModal
+            visible={isTrackModalVisible}
+            onClose={() => setIsTrackModalVisible(false)}
+            onConfirm={handleConfirmTrack}
+            mode="copy"
+            title={t('food.mealGroup.savedForLaterModal.trackThisMeal')}
+            note={selectedGroup.note}
+            sourceMealType={
+              (initialMealType as MealType) ?? (selectedGroup.group.originalMealType as MealType)
+            }
+            sourceDate={initialDate || new Date()}
+            isLoading={isActionLoading}
+            mealName={selectedGroup.group.name}
+            calories={selectedGroup.nutrients.calories}
+            protein={selectedGroup.nutrients.protein}
+            carbs={selectedGroup.nutrients.carbs}
+            fat={selectedGroup.nutrients.fat}
+          />
+        ) : null}
+      </NestedModalScope>
     </FullScreenModal>
   );
 }

@@ -75,7 +75,6 @@ import {
 import { prepareChatText, wrapUserContent } from './promptSanitizer';
 import { contextCharsFor, providerPolicyFor } from './providerPolicy';
 import { isTruncatedStop, type StopSignal } from './replyTruncation';
-import { captureMessage } from './sentry';
 import type { MealSchemaDialect, StructuredDialect } from './structuredDialect';
 
 export class AiCreditsError extends Error {
@@ -1334,17 +1333,11 @@ function reportTruncatedReply(
   operation: string,
   stop: StopSignal
 ): void {
-  try {
-    void captureMessage('ai-structured-reply-truncated', {
-      level: 'warning',
-      tags: {
-        provider: config.provider,
-        operation,
-        finishReason: stop.reason ?? 'unknown',
-      },
-      fingerprint: ['ai-structured-reply-truncated', config.provider, operation],
-    }).catch(() => {});
-  } catch {}
+  reportAiEvent('ai-structured-reply-truncated', {
+    provider: config.provider,
+    operation,
+    finishReason: stop.reason ?? 'unknown',
+  });
 }
 
 function readStructuredReply<T>(

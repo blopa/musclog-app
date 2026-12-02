@@ -34,7 +34,7 @@ Likely locations:
 | Concern | Inspect first |
 | --- | --- |
 | Product app routes | `app/app/` |
-| Marketing website | `app/(website)/home.web.tsx`, `app/(website)/_layout.web.tsx` |
+| Marketing website | `app/(website)/[locale]/index.web.tsx`, `app/(website)/_layout.web.tsx` |
 | Website components | `components/website/` |
 | Shared controls and surfaces | `components/theme/`, `components/home/`, `components/` |
 | Theme source of truth | `theme.registry.js`, `theme.ts`, `theme.tokens.js`, `context/ThemeContext.tsx` |
@@ -44,7 +44,7 @@ Likely locations:
 
 The project supports multiple user-selectable themes (including Kinetic Depth, Light, Shock, and Volt). **Do not flatten all themes into a single palette, invent a global palette, change the user's saved theme, or add a new theme by default.** Work primarily on structure, density, layout, typography, borders, motion, and semantics. Honor existing theme tokens rather than scattering hard-coded colors. If a component needs new tokens, implement them in the established theme system and verify their behavior across themes.
 
-The public website has historically used dot patterns, broad blurred glows, gradients, decorative eyebrow labels, pill chips, and rounded cards. Treat these as **audit candidates**, not automatic violations. Inspect actual code and renderings before changing anything.
+The public website carries no decorative layers: `components/__tests__/deslopGuards.test.ts` holds dot and grid backgrounds, glows, blur, gradient surfaces, uppercase eyebrows and size-named radii at zero there, so any reappearance is a regression. In the app, treat the same patterns as **audit candidates**, not automatic violations, and inspect actual code and renderings before changing anything.
 
 ## A. Audit the seven horsemen (plus their cousins)
 
@@ -127,7 +127,7 @@ Pick a **small coherent batch**, normally a shared primitive plus 1–3 high-imp
 Run the checks appropriate to touched files, using actual scripts found in `package.json` / `AGENTS.md`. Typical options in this repository:
 
 - `npm run typecheck`
-- `npm run lint:eslint` (or `npm run lint:all` for a broader sweep)
+- `npm run lint:eslint` and `npx prettier --check` on the touched files (never `npm run lint:all`: it runs `git add .`)
 - `npm run check-translations` and `npm run check-locale-consistency` if copy/locales changed
 - relevant Jest tests and `npm run screenshots` if the screenshot suite is configured and runnable
 

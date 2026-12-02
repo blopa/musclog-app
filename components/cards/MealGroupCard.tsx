@@ -1,24 +1,15 @@
 import type { LucideIcon } from 'lucide-react-native';
-import {
-  Apple,
-  Coffee,
-  Droplet,
-  EggFried,
-  Flame,
-  Soup,
-  UtensilsCrossed,
-  Wheat,
-  Zap,
-} from 'lucide-react-native';
+import { Droplet, Flame, Wheat, Zap } from 'lucide-react-native';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, Text, View } from 'react-native';
 
+import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { ZoomableThumbnail } from '@/components/ZoomableThumbnail';
-import { type MealType } from '@/database/models';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useImageFailed } from '@/hooks/useImageFailed';
 import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
 
@@ -31,7 +22,6 @@ type MealGroupCardProps = {
   protein: number;
   carbs: number;
   fat: number;
-  mealType: MealType;
   imageUrl?: string;
   onPress?: () => void;
   onMorePress?: () => void;
@@ -86,57 +76,12 @@ const MacroItem = ({
   );
 };
 
-const getMealIconAndColor = (
-  mealType: MealType,
-  theme: ReturnType<typeof useTheme>
-): { Icon: typeof UtensilsCrossed; bgColor: string; iconColor: string } => {
-  switch (mealType) {
-    case 'breakfast':
-      return {
-        Icon: EggFried,
-        bgColor: theme.colors.status.warning10,
-        iconColor: theme.colors.status.warning,
-      };
-    case 'lunch':
-      return {
-        Icon: Soup,
-        bgColor: theme.colors.accent.primary10,
-        iconColor: theme.colors.accent.primary,
-      };
-    case 'dinner':
-      return {
-        Icon: UtensilsCrossed,
-        bgColor: theme.colors.status.indigo10,
-        iconColor: theme.colors.status.indigo,
-      };
-    case 'snack':
-      return {
-        Icon: Apple,
-        bgColor: theme.colors.status.amber10,
-        iconColor: theme.colors.status.amber,
-      };
-    case 'other':
-      return {
-        Icon: Coffee,
-        bgColor: theme.colors.status.neutralWash,
-        iconColor: theme.colors.text.secondary,
-      };
-    default:
-      return {
-        Icon: UtensilsCrossed,
-        bgColor: theme.colors.status.indigo10,
-        iconColor: theme.colors.status.indigo,
-      };
-  }
-};
-
 export const MealGroupCard = memo(function MealGroupCard({
   name,
   calories,
   protein,
   carbs,
   fat,
-  mealType,
   imageUrl,
   onPress,
   onMorePress,
@@ -152,7 +97,8 @@ export const MealGroupCard = memo(function MealGroupCard({
   const { toDisplay, unitLabel } = useEnergyUnit();
   const isCompact = variant === 'compact';
 
-  const { Icon, bgColor, iconColor } = getMealIconAndColor(mealType, theme);
+  const { failed: imageFailed, onError: handleImageError } = useImageFailed(imageUrl);
+  const tileSize = isCompact ? theme.size[10] : theme.size[16];
 
   let trailingControl = null;
   if (selectionMode) {
@@ -174,18 +120,18 @@ export const MealGroupCard = memo(function MealGroupCard({
           className={`flex-shrink-0 items-center justify-center overflow-hidden rounded-control ${
             isCompact ? 'h-10 w-10' : 'h-16 w-16'
           }`}
-          style={{ backgroundColor: imageUrl ? undefined : bgColor }}
         >
-          {imageUrl ? (
+          {imageUrl && !imageFailed ? (
             <ZoomableThumbnail uri={imageUrl}>
               <Image
                 source={{ uri: imageUrl }}
                 className={isCompact ? 'h-10 w-10' : 'h-16 w-16'}
                 resizeMode="cover"
+                onError={handleImageError}
               />
             </ZoomableThumbnail>
           ) : (
-            <Icon size={theme.iconSize.lg} color={iconColor} />
+            <MealMacroIcon macros={{ protein, carbs, fat }} size={tileSize} />
           )}
         </View>
 

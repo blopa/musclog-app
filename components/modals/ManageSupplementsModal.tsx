@@ -12,6 +12,7 @@ import { TextInput } from '@/components/theme/TextInput';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { Supplement } from '@/database';
 import { SupplementService } from '@/database/services/SupplementService';
+import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { showSnackbar } from '@/utils/snackbarService';
 
@@ -33,7 +34,10 @@ export function ManageSupplementsModal({ visible, onClose }: ManageSupplementsMo
   const [activeMenuSupplement, setActiveMenuSupplement] = useState<Supplement | null>(null);
   const [isEditorVisible, setIsEditorVisible] = useState(false);
   const [editingSupplement, setEditingSupplement] = useState<Supplement | null>(null);
-  const [supplementToDelete, setSupplementToDelete] = useState<Supplement | null>(null);
+  const [supplementToDelete, setSupplementToDelete] = useSubModalState<Supplement | null>(
+    visible,
+    null
+  );
   const [name, setName] = useState('');
   const [hasReminder, setHasReminder] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -234,124 +238,127 @@ export function ManageSupplementsModal({ visible, onClose }: ManageSupplementsMo
             </View>
           )}
         </View>
-      </FullScreenModal>
 
-      <BottomPopUp
-        visible={isEditorVisible}
-        onClose={isSaving ? undefined : () => setIsEditorVisible(false)}
-        title={
-          editingSupplement
-            ? t('settings.advancedSettings.editSupplement')
-            : t('settings.advancedSettings.addSupplement')
-        }
-        footer={
-          <View className="flex-row" style={{ gap: theme.spacing.gap.md }}>
-            <Button
-              label={t('common.cancel')}
-              onPress={() => setIsEditorVisible(false)}
-              variant="outline"
-              size="sm"
-              width="flex-1"
-              disabled={isSaving}
+        <BottomPopUp
+          visible={isEditorVisible}
+          onClose={isSaving ? undefined : () => setIsEditorVisible(false)}
+          title={
+            editingSupplement
+              ? t('settings.advancedSettings.editSupplement')
+              : t('settings.advancedSettings.addSupplement')
+          }
+          footer={
+            <View className="flex-row" style={{ gap: theme.spacing.gap.md }}>
+              <Button
+                label={t('common.cancel')}
+                onPress={() => setIsEditorVisible(false)}
+                variant="outline"
+                size="sm"
+                width="flex-1"
+                disabled={isSaving}
+              />
+              <Button
+                label={t('common.save')}
+                onPress={() => void handleSave()}
+                icon={Check}
+                variant="gradientCta"
+                size="sm"
+                width="flex-1"
+                loading={isSaving}
+                disabled={isSaving || !name.trim()}
+              />
+            </View>
+          }
+        >
+          <View className="gap-4" pointerEvents={isSaving ? 'none' : 'auto'}>
+            <TextInput
+              label={t('settings.advancedSettings.supplementNameLabel')}
+              value={name}
+              onChangeText={setName}
+              placeholder={t('settings.advancedSettings.supplementNamePlaceholder')}
             />
-            <Button
-              label={t('common.save')}
-              onPress={() => void handleSave()}
-              icon={Check}
-              variant="gradientCta"
-              size="sm"
-              width="flex-1"
-              loading={isSaving}
-              disabled={isSaving || !name.trim()}
+            <ToggleInput
+              items={[
+                {
+                  key: 'supplement-reminder-editor',
+                  label: t('settings.advancedSettings.dailySupplementPrompt'),
+                  subtitle: t('settings.advancedSettings.dailySupplementPromptSubtitle'),
+                  value: hasReminder,
+                  onValueChange: setHasReminder,
+                },
+              ]}
             />
+            {editingSupplement ? (
+              <Button
+                label={t('common.delete')}
+                onPress={() => {
+                  setIsEditorVisible(false);
+                  setSupplementToDelete(editingSupplement);
+                }}
+                icon={Trash2}
+                variant="discard"
+                width="full"
+                disabled={isSaving}
+              />
+            ) : null}
           </View>
-        }
-      >
-        <View className="gap-4" pointerEvents={isSaving ? 'none' : 'auto'}>
-          <TextInput
-            label={t('settings.advancedSettings.supplementNameLabel')}
-            value={name}
-            onChangeText={setName}
-            placeholder={t('settings.advancedSettings.supplementNamePlaceholder')}
-          />
-          <ToggleInput
-            items={[
-              {
-                key: 'supplement-reminder-editor',
-                label: t('settings.advancedSettings.dailySupplementPrompt'),
-                subtitle: t('settings.advancedSettings.dailySupplementPromptSubtitle'),
-                value: hasReminder,
-                onValueChange: setHasReminder,
+        </BottomPopUp>
+
+        <ConfirmationModal
+          visible={supplementToDelete != null}
+          onClose={() => setSupplementToDelete(null)}
+          onConfirm={() => void handleDelete()}
+          title={t('common.delete')}
+          message={t('common.deleteConfirmMessage', { name: supplementToDelete?.name ?? '' })}
+          confirmLabel={t('common.delete')}
+          variant="destructive"
+        />
+
+        <BottomPopUpMenu
+          visible={isMenuVisible}
+          onClose={() => setIsMenuVisible(false)}
+          title={t('settings.advancedSettings.manageSupplements')}
+          items={[
+            {
+              icon: Plus,
+              iconColor: theme.colors.text.onAccent,
+              title: t('settings.advancedSettings.addSupplement'),
+              description: t('settings.advancedSettings.addSupplementDescription'),
+              onPress: openCreateModal,
+            },
+          ]}
+        />
+
+        <BottomPopUpMenu
+          visible={activeMenuSupplement != null}
+          onClose={() => setActiveMenuSupplement(null)}
+          title={activeMenuSupplement?.name ?? ''}
+          items={[
+            {
+              icon: Pencil,
+              iconColor: theme.colors.text.primary,
+              title: t('settings.advancedSettings.editSupplement'),
+              description: t('settings.advancedSettings.editSupplementDescription'),
+              onPress: () => {
+                setEditingSupplement(activeMenuSupplement);
+                setActiveMenuSupplement(null);
+                setIsEditorVisible(true);
               },
-            ]}
-          />
-          {editingSupplement ? (
-            <Button
-              label={t('common.delete')}
-              onPress={() => setSupplementToDelete(editingSupplement)}
-              icon={Trash2}
-              variant="discard"
-              width="full"
-              disabled={isSaving}
-            />
-          ) : null}
-        </View>
-      </BottomPopUp>
-
-      <ConfirmationModal
-        visible={supplementToDelete != null}
-        onClose={() => setSupplementToDelete(null)}
-        onConfirm={() => void handleDelete()}
-        title={t('common.delete')}
-        message={t('common.deleteConfirmMessage', { name: supplementToDelete?.name ?? '' })}
-        confirmLabel={t('common.delete')}
-        variant="destructive"
-      />
-
-      <BottomPopUpMenu
-        visible={isMenuVisible}
-        onClose={() => setIsMenuVisible(false)}
-        title={t('settings.advancedSettings.manageSupplements')}
-        items={[
-          {
-            icon: Plus,
-            iconColor: theme.colors.text.onAccent,
-            title: t('settings.advancedSettings.addSupplement'),
-            description: t('settings.advancedSettings.addSupplementDescription'),
-            onPress: openCreateModal,
-          },
-        ]}
-      />
-
-      <BottomPopUpMenu
-        visible={activeMenuSupplement != null}
-        onClose={() => setActiveMenuSupplement(null)}
-        title={activeMenuSupplement?.name ?? ''}
-        items={[
-          {
-            icon: Pencil,
-            iconColor: theme.colors.text.primary,
-            title: t('settings.advancedSettings.editSupplement'),
-            description: t('settings.advancedSettings.editSupplementDescription'),
-            onPress: () => {
-              setEditingSupplement(activeMenuSupplement);
-              setActiveMenuSupplement(null);
-              setIsEditorVisible(true);
             },
-          },
-          {
-            icon: Trash2,
-            iconColor: theme.colors.status.error,
-            title: t('common.delete'),
-            description: t('settings.advancedSettings.deleteSupplementDescription'),
-            titleColor: theme.colors.status.error,
-            onPress: () => {
-              setSupplementToDelete(activeMenuSupplement);
-              setActiveMenuSupplement(null);
+            {
+              icon: Trash2,
+              iconColor: theme.colors.status.error,
+              title: t('common.delete'),
+              description: t('settings.advancedSettings.deleteSupplementDescription'),
+              titleColor: theme.colors.status.error,
+              onPress: () => {
+                setSupplementToDelete(activeMenuSupplement);
+                setActiveMenuSupplement(null);
+              },
             },
-          },
-        ]}
-      />
+          ]}
+        />
+      </FullScreenModal>
     </>
   );
 }

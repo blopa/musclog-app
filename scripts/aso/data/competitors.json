@@ -1,0 +1,151 @@
+{
+  "_comment": "Competitors to watch, by category. `appId` is filled only after `aso competitors resolve` verified it against the store's own search (name and developer match); an empty id is looked up at run time and reported as unverified. Store facts about a competitor are what its public listing advertises, never verified features.",
+  "competitors": [
+    {
+      "id": "hevy",
+      "name": "Hevy",
+      "group": "workout-tracking",
+      "query": "Hevy workout tracker gym log",
+      "developer": "Hevy",
+      "appStoreId": "1458862350",
+      "playId": "com.hevy"
+    },
+    {
+      "id": "strong",
+      "name": "Strong",
+      "group": "workout-tracking",
+      "query": "Strong workout tracker gym log",
+      "developer": "Strong",
+      "appStoreId": "464254577",
+      "playId": "io.strongapp.strong"
+    },
+    {
+      "id": "fitnotes",
+      "name": "FitNotes",
+      "group": "workout-tracking",
+      "query": "FitNotes gym workout log",
+      "developer": "James Gay",
+      "appStoreId": null,
+      "playId": "com.github.jamesgay.fitnotes",
+      "platforms": ["google-play"]
+    },
+    {
+      "id": "jefit",
+      "name": "JEFIT",
+      "group": "workout-tracking",
+      "query": "JEFIT workout planner gym log",
+      "developer": "Jefit",
+      "appStoreId": "449810000",
+      "playId": "je.fit"
+    },
+    {
+      "id": "liftin",
+      "name": "Liftin'",
+      "group": "workout-tracking",
+      "query": "Liftin workout tracker",
+      "developer": "Liftin",
+      "appStoreId": null,
+      "playId": "com.liftin.liftin"
+    },
+    {
+      "id": "alpha-progression",
+      "name": "Alpha Progression",
+      "group": "workout-tracking",
+      "query": "Alpha Progression workout tracker",
+      "developer": "Alpha Progression",
+      "appStoreId": "1462277793",
+      "playId": "com.alphaprogression.alphaprogression"
+    },
+    {
+      "id": "boostcamp",
+      "name": "Boostcamp",
+      "group": "workout-tracking",
+      "query": "Boostcamp workout tracker",
+      "developer": "Boostcamp",
+      "appStoreId": null,
+      "playId": null
+    },
+    {
+      "id": "gymrun",
+      "name": "GymRun",
+      "group": "workout-tracking",
+      "query": "GymRun workout tracker",
+      "developer": "GymRun",
+      "appStoreId": null,
+      "playId": "com.fitnesshibrido.expo",
+      "platforms": ["google-play"]
+    },
+    {
+      "id": "myfitnesspal",
+      "name": "MyFitnessPal",
+      "group": "nutrition-tracking",
+      "query": "MyFitnessPal calorie counter",
+      "developer": "MyFitnessPal",
+      "appStoreId": "341232718",
+      "playId": "com.myfitnesspal.android"
+    },
+    {
+      "id": "macrofactor",
+      "name": "MacroFactor",
+      "group": "nutrition-tracking",
+      "query": "MacroFactor macro tracker",
+      "developer": "Stronger By Science",
+      "appStoreId": "1553503471",
+      "playId": "com.sbs.diet"
+    },
+    {
+      "id": "cronometer",
+      "name": "Cronometer",
+      "group": "nutrition-tracking",
+      "query": "Cronometer nutrition tracker",
+      "developer": "Cronometer",
+      "appStoreId": "1145935738",
+      "playId": "com.cronometer.android.gold"
+    },
+    {
+      "id": "yazio",
+      "name": "YAZIO",
+      "group": "nutrition-tracking",
+      "query": "YAZIO calorie counter",
+      "developer": "YAZIO",
+      "appStoreId": "946099227",
+      "playId": "com.yazio.android"
+    },
+    {
+      "id": "fatsecret",
+      "name": "FatSecret",
+      "group": "nutrition-tracking",
+      "query": "FatSecret calorie counter",
+      "developer": "FatSecret",
+      "appStoreId": null,
+      "playId": "com.fatsecret.android"
+    },
+    {
+      "id": "lose-it",
+      "name": "Lose It!",
+      "group": "nutrition-tracking",
+      "query": "Lose It calorie counter",
+      "developer": "FitNow",
+      "appStoreId": "297368629",
+      "playId": "com.fitnow.loseit"
+    },
+    {
+      "id": "mynetdiary",
+      "name": "MyNetDiary",
+      "group": "nutrition-tracking",
+      "query": "MyNetDiary calorie counter",
+      "developer": "MyNetDiary",
+      "appStoreId": "287529757",
+      "playId": "com.fourtechnologies.mynetdiary.ad"
+    },
+    {
+      "id": "cal-ai",
+      "name": "Cal AI",
+      "group": "ai-fitness",
+      "query": "Cal AI calorie tracker",
+      "developer": "Cal AI",
+      "appStoreId": null,
+      "playId": "com.viraldevelopment.calai"
+    }
+  ]
+}

@@ -7,7 +7,7 @@ Musclog is a free, open source workout tracker and calorie counter. It suggests 
 
 <b>Workout log and gym tracker</b>
 • Log sets, reps and weight in seconds, with a rest timer, warm-up sets, supersets and notes for every exercise.
-• Progressive overload made simple: Musclog suggests your next weight and reps and explains every number it changes. Pick double progression, linear or percentage-based rules, or keep full control.
+• Progressive overload tracker made simple: Musclog suggests your next weight and reps and explains every number it changes. Pick double progression, linear or percentage-based rules, or keep full control.
 • Track effort with RPE or reps in reserve (RIR).
 • 870+ exercises with photos and target muscles, searchable in your language, or add your own.
 • Ready-made workout plans: Push Pull Legs, Upper/Lower, Full Body, PHUL, 5-day splits and short home or no-equipment routines. Or build your own weekly or rotating program.
@@ -22,18 +22,19 @@ Musclog is a free, open source workout tracker and calorie counter. It suggests 
 • Comeback mode: an easier restart after a break.
 
 <b>Calorie counter and macro tracker</b>
-• Food diary with a barcode scanner and nutrition label scanning.
+• Food diary app with a barcode food scanner and nutrition label scanning.
 • Search Open Food Facts (ODbL) and the USDA food database, or create your own foods and meals.
 • Calorie, protein, carb, fat and fiber targets for fat loss, maintenance or muscle gain.
 • Targets that adapt to your real weight trend, in kcal or kJ, metric or imperial.
 
 <b>Body tracking</b>
-• Weight, body fat, body measurements and mood, with charts.
+• Weight, body fat and body measurements tracker, plus mood, with charts.
 • Optional menstrual cycle tracking: log periods and symptoms and see your own patterns. Predictions are estimates, and there is no phase-based training advice.
 • Health Connect sync for weight, nutrition, workouts and body metrics.
 
 <b>AI, only if you want it</b>
 • Chat with a fitness coach, estimate a meal from a photo and generate workout plans using your own Gemini, OpenAI or Claude key, a local model, or the free option built into the app (18+).
+• Voice commands on supported phones: hold the center button, swipe up and say "two eggs for breakfast". Needs an AI option; audio never leaves your phone.
 • Choose how the coach talks to you. Nothing in Musclog requires AI.
 
 <b>Musclog Iron (optional)</b>

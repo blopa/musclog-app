@@ -23,7 +23,7 @@ import {
 } from '@/services/supporter/supporterService';
 import * as web from '@/services/supporter/supporterService.web';
 import { resetSupporterStore } from '@/services/supporter/supporterStore';
-import { captureMessage } from '@/utils/sentry';
+import { reportMessage } from '@/utils/sentry';
 
 jest.mock('@/services/premium/deviceKeyStore', () => ({
   getOrCreateDeviceKey: jest.fn(),
@@ -46,7 +46,7 @@ jest.mock('@/services/premium/revenueCat', () => ({
   storeErrorCodeOf: jest.fn(),
 }));
 
-jest.mock('@/utils/sentry', () => ({ captureMessage: jest.fn(async () => undefined) }));
+jest.mock('@/utils/sentry', () => ({ reportMessage: jest.fn() }));
 
 const rc = jest.mocked({
   buySupporterProduct,
@@ -58,7 +58,7 @@ const rc = jest.mocked({
   storeErrorCodeOf,
 });
 const keys = jest.mocked({ getOrCreateDeviceKey, loadDeviceKeyInfo, resetDeviceKey });
-const sentry = jest.mocked(captureMessage);
+const sentry = jest.mocked(reportMessage);
 
 const RC_ID = `mlg1_${'c'.repeat(64)}`;
 const SMALL = 'musclog_supporter_small';

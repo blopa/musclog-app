@@ -5,6 +5,8 @@ import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-c
 
 import { AppLockOverlay } from '@/components/lock/AppLockOverlay';
 import { SnackbarHost } from '@/components/SnackbarHost';
+import { useModalPresentationWatchdog } from '@/hooks/useModalPresentationWatchdog';
+import { NestedModalContext, useNestedModalGuard } from '@/hooks/useNestedModalGuard';
 
 export type ShellAwareModalProps = {
   visible: boolean;
@@ -25,13 +27,16 @@ export function Modal({
   onShow,
   statusBarTranslucent,
 }: ShellAwareModalProps) {
+  const { tracker, presented } = useNestedModalGuard(visible);
+  const handleShow = useModalPresentationWatchdog(presented, onShow);
+
   return (
     <RNModal
-      visible={visible}
+      visible={presented}
       transparent={transparent}
       animationType={animationType}
       onRequestClose={onRequestClose}
-      onShow={onShow}
+      onShow={handleShow}
       statusBarTranslucent={statusBarTranslucent}
     >
       {/* Both are required inside RNModal on iOS — the modal is a separate native
@@ -42,9 +47,11 @@ export function Modal({
             real insets instead of zero, preventing content behind the status bar. */}
       <GestureHandlerRootView style={{ flex: 1 }}>
         <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-          {children}
-          <SnackbarHost />
-          <AppLockOverlay />
+          <NestedModalContext.Provider value={tracker}>
+            {children}
+            <SnackbarHost />
+            <AppLockOverlay />
+          </NestedModalContext.Provider>
         </SafeAreaProvider>
       </GestureHandlerRootView>
     </RNModal>

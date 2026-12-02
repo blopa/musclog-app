@@ -56,8 +56,7 @@ import { getWeightUnit } from './units';
 import { buildWorkoutPlanExerciseSection } from './workoutPlanPrompt';
 import { isWorkingSet, type WorkoutSetCompletionStatus } from './workoutSetCompletion';
 
-export const WORDS_SOFT_LIMIT = 100;
-export const BE_CONCISE_PROMPT = `Be concise and limit your message to ${WORDS_SOFT_LIMIT} words.`;
+export const BE_CONCISE_PROMPT = 'Keep it brief and specific to what the data shows.';
 
 export type NutritionHistoryEntry = {
   log: {
@@ -197,48 +196,6 @@ export const isGeminiProvider = (provider?: string): boolean => {
   }
 
   return provider.toLowerCase().includes('gemini');
-};
-
-export const convertWorkoutToMarkdownKV = (workoutData: any): string => {
-  if (!workoutData) {
-    return '';
-  }
-
-  let markdown = '## Recent Workout Data\n\n';
-
-  if (workoutData.summary) {
-    markdown += `Workout Summary: ${workoutData.summary}\n`;
-  }
-
-  if (workoutData.date) {
-    markdown += `Date: ${workoutData.date}\n`;
-  }
-
-  if (workoutData.exercises && Array.isArray(workoutData.exercises)) {
-    markdown += '\n### Exercises\n\n';
-    workoutData.exercises.forEach((exercise: any, index: number) => {
-      markdown += `${index + 1}. Exercise: ${exercise.name || 'Unknown'}\n`;
-      if (exercise.sets) {
-        markdown += `   Sets: ${exercise.sets}\n`;
-      }
-
-      if (exercise.reps) {
-        markdown += `   Reps: ${exercise.reps}\n`;
-      }
-
-      if (exercise.weight) {
-        markdown += `   Weight: ${exercise.weight}\n`;
-      }
-
-      if (exercise.notes) {
-        markdown += `   Notes: ${exercise.notes}\n`;
-      }
-
-      markdown += '\n';
-    });
-  }
-
-  return markdown;
 };
 
 export const getAppleIntelligenceContext = async (
@@ -1192,13 +1149,13 @@ export const getFoundationFoodsPrompt = async (
     const lines =
       style === 'estimate'
         ? [
-            'You MUST prioritize matching ingredients to the "foundation foods" in the list below. Each line is "reference|name".',
+            'Match each ingredient to a foundation food from the list below whenever one fits. Each line is "reference|name".',
             'If an ingredient matches a foundation food, return that line\'s reference number (digits only, for example "12") as "foodId", together with your own "name" and the estimated "grams". When "foodId" is provided you can omit or provide 0 for kcal, protein, carbs, fat and fiber: they are fetched from the database using the "foodId".',
             'If no foundation food is a good match, return the ingredient with its full macronutrients (kcal, protein, carbs, fat, fiber, grams) and omit "foodId" (or send null). Never invent a reference number.',
             'Foundation Foods List (reference|name):',
           ]
         : [
-            'You MUST prioritize matching ingredients to the "foundation foods" list below. Each line is "reference|name".',
+            'Match each ingredient to a foundation food from the list below whenever one fits. Each line is "reference|name".',
             'If an ingredient matches a foundation food, return that line\'s reference number (digits only, for example "12") as "foodId". Do NOT invent reference numbers.',
             'If no match exists, omit "foodId" (or send null).',
             'Foundation Foods (for matching only, no macros needed), reference|name:',
@@ -1329,9 +1286,9 @@ export const getMealAnalysisPrompt = async (
     'You are an expert nutritionist with extensive knowledge of food composition and recipe breakdown.',
     "Analyze ALL meals and snacks mentioned in the user's message or photo.",
     'Group ingredients by meal type (breakfast, lunch, dinner, snack). If the user only describes one meal, return a single-item meals array.',
-    'You MUST break down dishes into their individual ingredients (e.g., instead of "Pizza", return "Pizza Dough", "Tomato Sauce", "Mozzarella Cheese", etc.).',
+    'Break dishes down into their individual ingredients (e.g., instead of "Pizza", return "Pizza Dough", "Tomato Sauce", "Mozzarella Cheese", etc.).',
     'For each ingredient, estimate the macronutrients (calories, protein, carbs, fat, fiber) based on a reasonable portion size for that specific meal.',
-    'Be as accurate as possible. If a photo is provided, use it to judge portions.',
+    'If a photo is provided, use it to judge portions.',
   ];
 
   if (foundationPrompt) {
@@ -1371,41 +1328,6 @@ export const getExtractMacrosFromLabelTextPrompt = (): string => {
     'Return the extracted nutritional data in the same structured format as for label images (name, kcal, carbs, fat, protein, grams; optional barcode).',
     'Use the product name or a short description as "name" if present in the text.',
   ].join('\n');
-};
-
-export const getSendChatMessageFunctions = ():
-  FunctionDeclaration[] | OpenAI.Chat.ChatCompletionCreateParams.Function[] => {
-  const BE_CONCISE_PROMPT_LOCAL = `Be concise and limit your message to ${WORDS_SOFT_LIMIT} words.`;
-  return [
-    {
-      name: 'generateMessage',
-      description: "A response to a user's message with optional user summary.",
-      parameters: {
-        type: 'object',
-        properties: {
-          msg4User: {
-            type: 'string',
-            description: `A message to be displayed to the user. ${BE_CONCISE_PROMPT_LOCAL}`,
-          },
-          sumMsg: {
-            type: 'string',
-            description:
-              'A shortened version of msg4User trimmed to 1-2 sentences. Keep the same first-person voice and key points — write it as you would say it, not as a description of what you said.',
-          },
-          sumUserMsg: {
-            type: 'string',
-            description:
-              "A shortened version of the user's message trimmed to 1 sentence. Keep their voice and key intent — write it as they would say it, not as a description of what they said.",
-          },
-          remember_me: {
-            type: 'string',
-            description: 'A short sentence with something important to remember about the user.',
-          },
-        },
-        required: ['msg4User', 'sumMsg', 'sumUserMsg'],
-      },
-    },
-  ];
 };
 
 export const getGenerateWorkoutPlanFunctions = ():

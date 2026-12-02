@@ -17,6 +17,7 @@ import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { handleError } from '@/utils/handleError';
 import { displayToGrams, getMassUnitLabel, gramsToDisplay } from '@/utils/unitConversion';
@@ -112,7 +113,7 @@ export default function DynamicMealCreatorModal({
 
   const [step, setStep] = useState<'builder' | 'save'>('builder');
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
-  const [addFoodModalVisible, setAddFoodModalVisible] = useState(false);
+  const [addFoodModalVisible, setAddFoodModalVisible] = useSubModalVisibility(visible);
 
   const [mealName, setMealName] = useState('');
   const [mealDescription, setMealDescription] = useState('');
@@ -510,18 +511,18 @@ export default function DynamicMealCreatorModal({
             <View style={{ height: theme.size['20'] }} />
           </KeyboardAwareScrollView>
         )}
-      </FullScreenModal>
 
-      {addFoodModalVisible ? (
-        <AddFoodItemToMealModal
-          visible={addFoodModalVisible}
-          onClose={() => setAddFoodModalVisible(false)}
-          onAddFoods={(foods) => {
-            handleAddFoods(foods);
-            setAddFoodModalVisible(false);
-          }}
-        />
-      ) : null}
+        {addFoodModalVisible ? (
+          <AddFoodItemToMealModal
+            visible={addFoodModalVisible}
+            onClose={() => setAddFoodModalVisible(false)}
+            onAddFoods={(foods) => {
+              handleAddFoods(foods);
+              setAddFoodModalVisible(false);
+            }}
+          />
+        ) : null}
+      </FullScreenModal>
     </>
   );
 }

@@ -740,7 +740,7 @@ traces to bodybuilding, and "I'll log it later", the usual way diary tracking la
 
 The policy is the "Orchestration" section at the top of `AGENTS.md`; the tool files only pin models
 and limits. It must stay first: Codex reads `AGENTS.md` up to `project_doc_max_bytes` (32 KiB by
-default) and Antigravity truncates a rule file at 24,000 bytes, while this file is about 268 KB, so a
+default) and Antigravity truncates a rule file at 24,000 bytes, while this file is about 400 KB, so a
 section added at the end is invisible to both (measured with `codex debug prompt-input`: the block
 Codex receives is 32,829 characters). The same cap hides the rest of the project rules from Codex.
 Raising it for this repo is one line in `.codex/config.toml` (`project_doc_max_bytes = 400000`, honoured

@@ -35,6 +35,7 @@ import { HistoryBodyMetricCard } from '@/components/cards/HistoryBodyMetricCard'
 import { InfoCard } from '@/components/cards/InfoCard';
 import { LegalLinksCard } from '@/components/cards/LegalLinksCard';
 import { MacroCard } from '@/components/cards/MacroCard';
+import { MealGroupCard } from '@/components/cards/MealGroupCard';
 import { MealItemCard } from '@/components/cards/MealItemCard';
 import { MoodSelectorCard } from '@/components/cards/MoodSelectorCard';
 import { NewWorkoutCard } from '@/components/cards/NewWorkoutCard';
@@ -400,6 +401,33 @@ export default function CardsTestScreen() {
             mealType="other"
             onMorePress={() => console.log('More options')}
           />
+          <FoodItemCard
+            name="Greek Yogurt Bowl"
+            description="Image that fails to load"
+            calories={180}
+            protein={20}
+            carbs={14}
+            fat={4}
+            image={{ uri: 'https://musclog.invalid/missing-meal.jpg' }}
+            onMorePress={() => console.log('More options')}
+          />
+          <MealGroupCard
+            name="Chicken Burrito Bowl"
+            calories={640}
+            protein={52}
+            carbs={48}
+            fat={22}
+            onMorePress={() => console.log('More options')}
+          />
+          <MealGroupCard
+            name="Pasta Night"
+            calories={720}
+            protein={24}
+            carbs={110}
+            fat={18}
+            variant="compact"
+            onMorePress={() => console.log('More options')}
+          />
         </TestSection>
 
         <TestSection title="Workout Summary Stats" subtitle="Post-workout statistics">
@@ -511,7 +539,7 @@ export default function CardsTestScreen() {
             tags={['Healthy', 'Quick']}
             calories={350}
             macros={{ protein: '25g', carbs: '30g', fat: '10g' }}
-            image={{ uri: 'https://via.placeholder.com/150' }}
+            macroGrams={{ protein: 25, carbs: 30, fat: 10 }}
             onMenuPress={() => console.log('Menu pressed')}
           />
         </TestSection>

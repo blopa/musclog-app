@@ -48,7 +48,6 @@ export function DiaryGroupCard({
       protein={group.totalNutrients.protein}
       carbs={group.totalNutrients.carbs}
       fat={group.totalNutrients.fat}
-      mealType={mealType}
       imageUrl={
         mealGroupImageUrls[group.groupId] ??
         group.entries.find((entry) => entry?.food?.imageUrl)?.food?.imageUrl ??

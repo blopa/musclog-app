@@ -22,7 +22,7 @@ import {
   noteCustomerInfo,
   startPendingPurchase,
 } from '@/services/supporter/supporterStore';
-import { captureMessage } from '@/utils/sentry';
+import { reportMessage } from '@/utils/sentry';
 import {
   type SupporterFailure,
   supporterFailureReport,
@@ -40,17 +40,15 @@ function failed(
   failure: SupporterFailure,
   storeErrorCode?: string
 ): { ok: false; failure: SupporterFailure } {
-  try {
-    const report = supporterFailureReport(stage, failure, storeErrorCode);
+  const report = supporterFailureReport(stage, failure, storeErrorCode);
 
-    if (report) {
-      void captureMessage(report.message, {
-        level: report.level,
-        tags: report.tags,
-        fingerprint: report.fingerprint,
-      }).catch(() => {});
-    }
-  } catch {}
+  if (report) {
+    reportMessage(report.message, {
+      level: report.level,
+      tags: report.tags,
+      fingerprint: report.fingerprint,
+    });
+  }
 
   return { ok: false, failure };
 }

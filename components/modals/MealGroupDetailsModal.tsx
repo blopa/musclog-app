@@ -19,6 +19,7 @@ import { scaleMealNutritionLogsToTotalGrams } from '@/database/services/Nutritio
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useIsCramped } from '@/hooks/useIsCramped';
+import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
@@ -76,6 +77,7 @@ export function MealGroupDetailsModal({
   entries,
   totalNutrients,
 }: MealGroupDetailsModalProps) {
+  const nested = useCloseAfterNestedModals(onClose);
   const theme = useTheme();
   const { t } = useTranslation();
   const { units, intuitiveEatingMode, isAiConfigured } = useSettings();
@@ -91,7 +93,7 @@ export function MealGroupDetailsModal({
 
   const handleSaved = () => {
     onSaved();
-    onClose();
+    nested.closeAfterNested();
   };
 
   const handleScale = async (newTotalGrams: number) => {
@@ -218,26 +220,28 @@ export function MealGroupDetailsModal({
         </View>
       </View>
 
-      {isScaling ? (
-        <ScaleMealPortionModal
-          visible
-          onClose={() => setIsScaling(false)}
-          onConfirm={handleScale}
-          initialTotalGrams={totalGrams}
-          mealNutrients={sumNutrients(entries)}
-        />
-      ) : null}
+      <NestedModalScope closer={nested}>
+        {isScaling ? (
+          <ScaleMealPortionModal
+            visible
+            onClose={() => setIsScaling(false)}
+            onConfirm={handleScale}
+            initialTotalGrams={totalGrams}
+            mealNutrients={sumNutrients(entries)}
+          />
+        ) : null}
 
-      {editingEntry ? (
-        <FoodMealTrackingDetailsModal
-          visible
-          food={editingEntry.food}
-          foodLog={editingEntry.log}
-          onClose={() => setEditingEntry(null)}
-          onFoodTracked={handleSaved}
-          isAiEnabled={isAiConfigured}
-        />
-      ) : null}
+        {editingEntry ? (
+          <FoodMealTrackingDetailsModal
+            visible
+            food={editingEntry.food}
+            foodLog={editingEntry.log}
+            onClose={() => setEditingEntry(null)}
+            onFoodTracked={handleSaved}
+            isAiEnabled={isAiConfigured}
+          />
+        ) : null}
+      </NestedModalScope>
     </FullScreenModal>
   );
 }

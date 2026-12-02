@@ -22,6 +22,7 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useMeals, type UseMealsResultBasic } from '@/hooks/useMeals';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
+import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import i18n from '@/lang/lang';
@@ -30,6 +31,7 @@ import { describeAiError } from '@/utils/aiErrors';
 import { aiIngredientMacrosPer100g } from '@/utils/carbsConvention';
 import { reportAiError } from '@/utils/coachAI';
 import { trackMeal } from '@/utils/coachMealEstimate';
+import type { MacroGrams } from '@/utils/dominantMacro';
 import { handleError } from '@/utils/handleError';
 import {
   type MealEstimateProgressLine,
@@ -57,7 +59,8 @@ type MealCardData = {
     carbs: string;
     fat: string;
   };
-  image: any;
+  imageUrl?: string;
+  macroGrams: MacroGrams;
 };
 
 type MealTag = { id: MealTagId; label: string };
@@ -125,6 +128,8 @@ function MealSeparator() {
 }
 
 export default function MyMealsModal({ visible, onClose, initialMealType }: MyMealsModalProps) {
+  const nested = useCloseAfterNestedModals(onClose);
+  const { closeAfterNested } = nested;
   const { t } = useTranslation();
   const { showSnackbar } = useSnackbar();
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
@@ -231,9 +236,8 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
                   value: formatRoundedDecimal(nutrients.fat, 2),
                 }),
               },
-              image: meal.imageUrl
-                ? { uri: meal.imageUrl }
-                : require('../../assets/musclog-icon-fallback.png'),
+              imageUrl: meal.imageUrl ?? undefined,
+              macroGrams: nutrients,
             };
           })
         );
@@ -473,9 +477,9 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
       await refresh();
       setLogMealModalVisible(false);
       setSelectedMealForLogging(null);
-      onClose();
+      closeAfterNested();
     },
-    [onClose, refresh]
+    [closeAfterNested, refresh]
   );
 
   const showLoading = isLoading || isTransforming || isGeneratingMealAI;
@@ -508,7 +512,8 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
         tags={meal.tags.map((tag) => tag.label)}
         calories={meal.calories}
         macros={meal.macros}
-        image={meal.image}
+        imageUrl={meal.imageUrl}
+        macroGrams={meal.macroGrams}
         onMenuPress={() => handleOpenMenu(meal.id)}
       />
     ),
@@ -617,142 +622,144 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
           }
         />
 
-        {addMealModalVisible ? (
-          <AddMealModal
-            visible={addMealModalVisible}
-            onClose={() => setAddMealModalVisible(false)}
-            onCreateMeal={handleCreateMeal}
-            onDynamicMealCreator={handleDynamicMealCreator}
-            onGenerateMealAI={handleGenerateMealAI}
-            onImportFromPhone={hasCamera ? handleImportFromPhone : undefined}
-            isAiEnabled={isAiConfigured}
-          />
-        ) : null}
-        {generateMealContextVisible ? (
-          <AINutritionTrackingContextModal
-            visible={generateMealContextVisible}
-            onClose={() => setGenerateMealContextVisible(false)}
-            onApply={handleGenerateMealAIWithContext}
-            title={t('meals.generateAI.title')}
-            describeLabel={t('meals.generateAI.describeLabel')}
-            placeholder={t('meals.generateAI.placeholder')}
-            applyLabel={t('meals.generateAI.applyLabel')}
-          />
-        ) : null}
-        {dynamicMealCreatorVisible ? (
-          <DynamicMealCreatorModal
-            visible={dynamicMealCreatorVisible}
-            onClose={() => setDynamicMealCreatorVisible(false)}
-            onFirstMealCreated={() => triggerConfetti(ConfettiActivity.FIRST_MEAL_CREATED)}
-            onSaved={() => {
-              refresh();
-              setDynamicMealCreatorVisible(false);
-            }}
-          />
-        ) : null}
-        {createMealModalVisible || !!editMealId ? (
-          <CreateMealModal
-            visible={createMealModalVisible || !!editMealId}
-            meal={editMealId ? mealsMap.get(editMealId) : undefined}
-            onClose={() => {
-              setCreateMealModalVisible(false);
-              setEditMealId(null);
-            }}
-            onSave={() => {
-              refresh();
-            }}
-          />
-        ) : null}
-        {menuMealId ? (
-          <BottomPopUpMenu
-            visible={!!menuMealId}
-            onClose={() => setMenuMealId(null)}
-            title={t('food.meals.manageMealData.mealOptions')}
-            items={[
-              {
-                icon: Utensils,
-                iconColor: theme.colors.text.onAccent,
-                title: t('food.actions.track'),
-                description: t('meals.logMeal'),
-                onPress: () => handleTrackMeal(menuMealId),
-              },
-              {
-                icon: Pencil,
-                iconColor: theme.colors.text.primary,
-                title: t('food.meals.manageMealData.editMeal'),
-                description: t('food.meals.manageMealData.editMealDesc'),
-                onPress: () => handleEditMeal(menuMealId),
-              },
-              {
-                icon: Share2,
-                iconColor: theme.colors.text.primary,
-                title: t('food.meals.manageMealData.shareMealAsRecipe'),
-                description: t('food.meals.manageMealData.shareMealAsRecipeDesc'),
-                onPress: () => {
-                  void handleShareMealAsRecipe(menuMealId);
+        <NestedModalScope closer={nested}>
+          {addMealModalVisible ? (
+            <AddMealModal
+              visible={addMealModalVisible}
+              onClose={() => setAddMealModalVisible(false)}
+              onCreateMeal={handleCreateMeal}
+              onDynamicMealCreator={handleDynamicMealCreator}
+              onGenerateMealAI={handleGenerateMealAI}
+              onImportFromPhone={hasCamera ? handleImportFromPhone : undefined}
+              isAiEnabled={isAiConfigured}
+            />
+          ) : null}
+          {generateMealContextVisible ? (
+            <AINutritionTrackingContextModal
+              visible={generateMealContextVisible}
+              onClose={() => setGenerateMealContextVisible(false)}
+              onApply={handleGenerateMealAIWithContext}
+              title={t('meals.generateAI.title')}
+              describeLabel={t('meals.generateAI.describeLabel')}
+              placeholder={t('meals.generateAI.placeholder')}
+              applyLabel={t('meals.generateAI.applyLabel')}
+            />
+          ) : null}
+          {dynamicMealCreatorVisible ? (
+            <DynamicMealCreatorModal
+              visible={dynamicMealCreatorVisible}
+              onClose={() => setDynamicMealCreatorVisible(false)}
+              onFirstMealCreated={() => triggerConfetti(ConfettiActivity.FIRST_MEAL_CREATED)}
+              onSaved={() => {
+                refresh();
+                setDynamicMealCreatorVisible(false);
+              }}
+            />
+          ) : null}
+          {createMealModalVisible || !!editMealId ? (
+            <CreateMealModal
+              visible={createMealModalVisible || !!editMealId}
+              meal={editMealId ? mealsMap.get(editMealId) : undefined}
+              onClose={() => {
+                setCreateMealModalVisible(false);
+                setEditMealId(null);
+              }}
+              onSave={() => {
+                refresh();
+              }}
+            />
+          ) : null}
+          {menuMealId ? (
+            <BottomPopUpMenu
+              visible={!!menuMealId}
+              onClose={() => setMenuMealId(null)}
+              title={t('food.meals.manageMealData.mealOptions')}
+              items={[
+                {
+                  icon: Utensils,
+                  iconColor: theme.colors.text.onAccent,
+                  title: t('food.actions.track'),
+                  description: t('meals.logMeal'),
+                  onPress: () => handleTrackMeal(menuMealId),
                 },
-              },
-              {
-                icon: QrCode,
-                iconColor: theme.colors.accent.primary,
-                title: t('food.meals.manageMealData.sendToPhone'),
-                description: t('food.meals.manageMealData.sendToPhoneDesc'),
-                onPress: () => handleSendMealToPhone(menuMealId),
-              },
-              {
-                icon: Trash2,
-                iconColor: theme.colors.status.error,
-                title: t('food.meals.manageMealData.deleteMeal'),
-                description: t('food.meals.manageMealData.deleteMealDesc'),
-                titleColor: theme.colors.status.error,
-                onPress: () => handleDeleteMeal(menuMealId),
-              },
-            ]}
+                {
+                  icon: Pencil,
+                  iconColor: theme.colors.text.primary,
+                  title: t('food.meals.manageMealData.editMeal'),
+                  description: t('food.meals.manageMealData.editMealDesc'),
+                  onPress: () => handleEditMeal(menuMealId),
+                },
+                {
+                  icon: Share2,
+                  iconColor: theme.colors.text.primary,
+                  title: t('food.meals.manageMealData.shareMealAsRecipe'),
+                  description: t('food.meals.manageMealData.shareMealAsRecipeDesc'),
+                  onPress: () => {
+                    void handleShareMealAsRecipe(menuMealId);
+                  },
+                },
+                {
+                  icon: QrCode,
+                  iconColor: theme.colors.accent.primary,
+                  title: t('food.meals.manageMealData.sendToPhone'),
+                  description: t('food.meals.manageMealData.sendToPhoneDesc'),
+                  onPress: () => handleSendMealToPhone(menuMealId),
+                },
+                {
+                  icon: Trash2,
+                  iconColor: theme.colors.status.error,
+                  title: t('food.meals.manageMealData.deleteMeal'),
+                  description: t('food.meals.manageMealData.deleteMealDesc'),
+                  titleColor: theme.colors.status.error,
+                  onPress: () => handleDeleteMeal(menuMealId),
+                },
+              ]}
+            />
+          ) : null}
+          {sendMealId ? (
+            <ShareOpticalSendModal
+              onClose={() => setSendMealId(null)}
+              target={{
+                hasImage: Boolean(mealsMap.get(sendMealId)?.imageUrl),
+                kind: 'meal',
+                mealId: sendMealId,
+              }}
+              visible={true}
+            />
+          ) : null}
+          {importVisible ? (
+            <OpticalReceiveModal
+              accept="share"
+              onClose={() => setImportVisible(false)}
+              onShareImported={() => void refresh()}
+              visible={importVisible}
+            />
+          ) : null}
+          {logMealModalVisible && selectedMealForLogging ? (
+            <FoodMealTrackingDetailsModal
+              visible={logMealModalVisible}
+              meal={selectedMealForLogging}
+              onClose={() => {
+                setLogMealModalVisible(false);
+                setSelectedMealForLogging(null);
+              }}
+              onLogMeal={handleLogMeal}
+              onNutritionLogTracked={() => triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG)}
+              isAiEnabled={isAiConfigured}
+              initialMealType={initialMealType}
+            />
+          ) : null}
+          <ConfirmationModal
+            visible={!!deleteMealId}
+            onClose={() => setDeleteMealId(null)}
+            onConfirm={handleConfirmDelete}
+            title={t('food.meals.manageMealData.deleteMeal')}
+            message={t('food.meals.manageMealData.deleteMealWarning')}
+            confirmLabel={t('common.delete')}
+            variant="destructive"
+            isLoading={isDeleting}
           />
-        ) : null}
-        {sendMealId ? (
-          <ShareOpticalSendModal
-            onClose={() => setSendMealId(null)}
-            target={{
-              hasImage: Boolean(mealsMap.get(sendMealId)?.imageUrl),
-              kind: 'meal',
-              mealId: sendMealId,
-            }}
-            visible={true}
-          />
-        ) : null}
-        {importVisible ? (
-          <OpticalReceiveModal
-            accept="share"
-            onClose={() => setImportVisible(false)}
-            onShareImported={() => void refresh()}
-            visible={importVisible}
-          />
-        ) : null}
-        {logMealModalVisible && selectedMealForLogging ? (
-          <FoodMealTrackingDetailsModal
-            visible={logMealModalVisible}
-            meal={selectedMealForLogging}
-            onClose={() => {
-              setLogMealModalVisible(false);
-              setSelectedMealForLogging(null);
-            }}
-            onLogMeal={handleLogMeal}
-            onNutritionLogTracked={() => triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG)}
-            isAiEnabled={isAiConfigured}
-            initialMealType={initialMealType}
-          />
-        ) : null}
-        <ConfirmationModal
-          visible={!!deleteMealId}
-          onClose={() => setDeleteMealId(null)}
-          onConfirm={handleConfirmDelete}
-          title={t('food.meals.manageMealData.deleteMeal')}
-          message={t('food.meals.manageMealData.deleteMealWarning')}
-          confirmLabel={t('common.delete')}
-          variant="destructive"
-          isLoading={isDeleting}
-        />
+        </NestedModalScope>
       </View>
     </FullScreenModal>
   );

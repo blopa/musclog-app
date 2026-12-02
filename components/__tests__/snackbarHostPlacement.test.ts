@@ -36,14 +36,12 @@ function importsNativeModal(text: string): boolean {
 }
 
 describe('snackbar host placement', () => {
-  it.each([
-    'components/theme/Modal.tsx',
-    'components/theme/Modal.ios.tsx',
-    'components/ZoomableImageModal.tsx',
-    'app/app/_layout.tsx',
-  ])('%s mounts the snackbar host', (file) => {
-    expect(read(file)).toContain(HOST);
-  });
+  it.each(['components/theme/Modal.tsx', 'components/theme/Modal.ios.tsx', 'app/app/_layout.tsx'])(
+    '%s mounts the snackbar host',
+    (file) => {
+      expect(read(file)).toContain(HOST);
+    }
+  );
 
   it.each(['components/theme/Modal.tsx', 'components/theme/Modal.ios.tsx'])(
     '%s draws the host after children and before the app lock overlay',

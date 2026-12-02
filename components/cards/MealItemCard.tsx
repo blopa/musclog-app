@@ -1,12 +1,15 @@
 import { useTranslation } from 'react-i18next';
-import { Image, ImageSourcePropType, Text, View } from 'react-native';
+import { Image, Text, View } from 'react-native';
 
+import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useImageFailed } from '@/hooks/useImageFailed';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
+import type { MacroGrams } from '@/utils/dominantMacro';
 
 import { GenericCard } from './GenericCard';
 
@@ -52,7 +55,8 @@ type MealItemCardProps = {
     carbs: string;
     fat: string;
   };
-  image?: ImageSourcePropType;
+  imageUrl?: string;
+  macroGrams: MacroGrams;
   onMenuPress: () => void;
 };
 
@@ -61,7 +65,8 @@ export function MealItemCard({
   tags,
   calories,
   macros,
-  image,
+  imageUrl,
+  macroGrams,
   onMenuPress,
 }: MealItemCardProps) {
   const theme = useTheme();
@@ -69,6 +74,8 @@ export function MealItemCard({
   const { formatRoundedDecimal } = useFormatAppNumber();
   const { intuitiveEatingMode } = useSettings();
   const { toDisplay, unitLabel } = useEnergyUnit();
+  const { failed: imageFailed, onError: handleImageError } = useImageFailed(imageUrl);
+
   return (
     <GenericCard variant="flat">
       <View className="flex-row gap-x-4 p-4">
@@ -81,7 +88,16 @@ export function MealItemCard({
               width: theme.size[24],
             }}
           >
-            <Image source={image} className="h-full w-full" />
+            {imageUrl && !imageFailed ? (
+              <Image
+                source={{ uri: imageUrl }}
+                className="h-full w-full"
+                resizeMode="cover"
+                onError={handleImageError}
+              />
+            ) : (
+              <MealMacroIcon macros={macroGrams} size={theme.size[24]} />
+            )}
           </View>
           <View
             className="absolute rounded-tag px-2 py-1"

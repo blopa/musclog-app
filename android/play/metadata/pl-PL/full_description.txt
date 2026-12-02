@@ -19,9 +19,7 @@ Aplikacja jest dostępna po angielsku, hiszpańsku, niderlandzku, portugalsku (B
 
 <b>Zobacz, jak rośnie Twoja siła</b>
 • Rekordy osobiste, szacowane 1RM i poziomy siły dla głównych bojów.
-• Ostatnie obciążenie każdej partii mięśni na mapie ciała i kalendarz treningów.
 • Przegląd tygodnia z treningiem i odżywianiem, w którym sam wybierasz: progresja, powtórzenie tygodnia lub lżejszy tydzień.
-• Tryb powrotu: łagodniejszy start po przerwie.
 
 <b>Licznik kalorii i makroskładników</b>
 • Dziennik żywieniowy ze skanerem kodów kreskowych i skanowaniem etykiet.
@@ -36,6 +34,7 @@ Aplikacja jest dostępna po angielsku, hiszpańsku, niderlandzku, portugalsku (B
 
 <b>AI, tylko jeśli chcesz</b>
 • Czatuj z trenerem fitness, szacuj posiłki ze zdjęcia i generuj plany z własnym kluczem Gemini, OpenAI lub Claude, lokalnym modelem albo darmową opcją w aplikacji (18+).
+• Komendy głosowe: przytrzymaj środkowy przycisk, przesuń w górę i mów. Wymaga opcji AI; dźwięk nigdy nie opuszcza telefonu.
 • Wybierz, jak trener ma się do Ciebie zwracać. Nic w Musclog nie wymaga AI.
 
 <b>Musclog Iron (opcjonalnie)</b>

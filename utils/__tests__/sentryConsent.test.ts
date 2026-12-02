@@ -3,7 +3,7 @@ import * as Sentry from '@sentry/react-native';
 import { SettingsService } from '@/database/services/SettingsService';
 import { initializeSentry } from '@/sentry-init';
 import { readRememberedCrashReportConsent } from '@/utils/crashReportConsent';
-import { captureException, captureMessage } from '@/utils/sentry';
+import { captureException, captureMessage, reportMessage } from '@/utils/sentry';
 import { showSnackbar } from '@/utils/snackbarService';
 
 jest.mock('@sentry/react-native', () => ({
@@ -71,4 +71,36 @@ describe('sentry consent', () => {
       expect(showSnackbar).toHaveBeenCalled();
     }
   );
+
+  describe('reportMessage', () => {
+    it('sends once consent is on', async () => {
+      getSetting.mockResolvedValue(true);
+
+      reportMessage('event', { level: 'warning' });
+      await new Promise((resolve) => setImmediate(resolve));
+
+      expect(Sentry.captureMessage).toHaveBeenCalledWith('event', { level: 'warning' });
+    });
+
+    it('never tells the person about a database failure and never rejects', async () => {
+      getSetting.mockRejectedValue(new Error('db'));
+      remembered.mockResolvedValue(true);
+
+      expect(() => reportMessage('event')).not.toThrow();
+      await new Promise((resolve) => setImmediate(resolve));
+
+      expect(showSnackbar).not.toHaveBeenCalled();
+      expect(Sentry.captureMessage).toHaveBeenCalled();
+    });
+
+    it('swallows a failure to send', async () => {
+      getSetting.mockResolvedValue(true);
+      jest.mocked(Sentry.captureMessage).mockImplementationOnce(() => {
+        throw new Error('boom');
+      });
+
+      expect(() => reportMessage('event')).not.toThrow();
+      await new Promise((resolve) => setImmediate(resolve));
+    });
+  });
 });

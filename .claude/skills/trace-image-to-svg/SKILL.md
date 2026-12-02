@@ -1,6 +1,6 @@
 ---
 name: trace-image-to-svg
-description: Redraw all or part of a raster image (AI concept art, a sketch, a screenshot, a mascot) as clean, layered, hand-authored SVG paths, checked against the original with overlay proofs and written in the structured format of assets/avatars/loggy.svg (named groups, style classes, hidden variants). Use this whenever the user attaches a picture and asks to make an SVG look like it, recreate or fix a drawn part (hands, faces, icons, logos, characters), add a new Loggy face or pose, vectorise concept art, or match an illustration's style, even if they never say "trace". Also use it when a drawn SVG shape looks wrong and a reference exists. Not for photos, charts, or UI built from code.
+description: Redraw all or part of a raster image (AI concept art, a sketch, a screenshot, a mascot) as clean, layered, hand-authored SVG paths, checked against the original with overlay proofs and written in the structured format of assets/avatars/loggy-parts/ (named groups, style classes, hidden variants). Use this whenever the user attaches a picture and asks to make an SVG look like it, recreate or fix a drawn part (hands, faces, icons, logos, characters), add a new Loggy face or pose, vectorise concept art, or match an illustration's style, even if they never say "trace". Also use it when a drawn SVG shape looks wrong and a reference exists. Not for photos, charts, or UI built from code.
 ---
 
 # Trace an Image to SVG
@@ -120,7 +120,7 @@ Most of the remaining flaws are here, where the reference can't help. The first 
 - a group carries only `id`, plus `display="none"` when hidden
 - nothing but `g`, `path` and comments: no `title`, `desc`, `transform` or `data-*`
 
-Passing the real `loggy.svg` through `house_style` returns it byte for byte, and existing paths are left alone, so editing it gives a small diff.
+Passing an existing part file through `house_style` returns it byte for byte, and existing paths are left alone, so editing it gives a small diff.
 
 The structure is your call, and these are the rules to follow:
 

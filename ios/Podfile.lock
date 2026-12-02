@@ -424,6 +424,8 @@ PODS:
     - GTMSessionFetcher/Core (< 4.0, >= 3.3.2)
     - MLImage (= 1.0.0-beta7)
     - MLKitCommon (~> 13.0)
+  - ModalOrphan (0.1.0):
+    - ExpoModulesCore
   - MultiplatformBleAdapter (0.2.0)
   - nanopb (3.30910.0):
     - nanopb/decode (= 3.30910.0)
@@ -2973,7 +2975,7 @@ DEPENDENCIES:
   - ExpoDevice (from `../node_modules/expo-device/ios`)
   - ExpoDocumentPicker (from `../node_modules/expo-document-picker/ios`)
   - "ExpoDomWebView (from `../node_modules/@expo/dom-webview/ios`)"
-  - ExpoFileSystem (from `../node_modules/expo-file-system/ios/ExpoFileSystem.podspec`)
+  - ExpoFileSystem (from `../node_modules/expo-file-system/ios`)
   - ExpoFont (from `../node_modules/expo-font/ios/ExpoFont.podspec`)
   - ExpoGlassEffect (from `../node_modules/expo-glass-effect/ios`)
   - ExpoHaptics (from `../node_modules/expo-haptics/ios`)
@@ -3018,6 +3020,7 @@ DEPENDENCIES:
   - "GutenOCR (from `../node_modules/@gutenye/ocr-react-native`)"
   - hermes-engine (from `../node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec`)
   - llama-rn (from `../node_modules/llama.rn`)
+  - ModalOrphan (from `../modules/modal-orphan/ios`)
   - NitroModules (from `../node_modules/react-native-nitro-modules`)
   - OnDeviceAi (from `../modules/on-device-ai/ios`)
   - onnxruntime-c (from `../podspecs/onnxruntime-c.podspec.json`)
@@ -3197,7 +3200,7 @@ EXTERNAL SOURCES:
   ExpoDomWebView:
     :path: "../node_modules/@expo/dom-webview/ios"
   ExpoFileSystem:
-    :podspec: "../node_modules/expo-file-system/ios/ExpoFileSystem.podspec"
+    :path: "../node_modules/expo-file-system/ios"
   ExpoFont:
     :podspec: "../node_modules/expo-font/ios/ExpoFont.podspec"
   ExpoGlassEffect:
@@ -3283,6 +3286,8 @@ EXTERNAL SOURCES:
     :tag: hermes-v260318099.0.5
   llama-rn:
     :path: "../node_modules/llama.rn"
+  ModalOrphan:
+    :path: "../modules/modal-orphan/ios"
   NitroModules:
     :path: "../node_modules/react-native-nitro-modules"
   OnDeviceAi:
@@ -3581,6 +3586,7 @@ SPEC CHECKSUMS:
   MLKitBarcodeScanning: 72c6437f13a900833b400136be53a8a5d86f42fa
   MLKitCommon: 26b779f072a182c1603d4c88a101c350cac837b1
   MLKitVision: fa8dea9012ac59497c79ddbe9ebf32051047ac4c
+  ModalOrphan: 8eb14acc47c2f85bb6809001dc199ee42363f890
   MultiplatformBleAdapter: b1fddd0d499b96b607e00f0faa8e60648343dc1d
   nanopb: fad817b59e0457d11a5dfbde799381cd727c1275
   NitroModules: f1a11047ebbb0202a7d0033d6e99ad0527d34b00

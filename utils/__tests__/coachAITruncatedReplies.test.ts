@@ -33,7 +33,7 @@ jest.mock('../gemini', () => {
   };
 });
 jest.mock('../sentry', () => ({
-  captureMessage: (...args: unknown[]) => mockCaptureMessage(...args),
+  reportMessage: (...args: unknown[]) => mockCaptureMessage(...args),
 }));
 jest.mock('../onDeviceAi', () => ({
   sendOnDeviceMessage: jest.fn(),

@@ -1,6 +1,6 @@
 # Sharing plan: workouts and meals as links and images
 
-Status: not started (written 2026-11-14). An active plan like `NEW_LEARNINGS_PLAN.md`: update the status
+Status: not started (written 2026-11-14). An active plan (see "Keep documentation in sync" in `AGENTS.md`): update the status
 table as phases ship, fold lasting rules into `AGENTS.md` (open links, optical transfer) and
 `docs/CURRENT_FEATURES.md`, and delete this file when it is done.
 

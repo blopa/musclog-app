@@ -12,6 +12,7 @@ import { WeekdayPicker } from '@/components/theme/WeekdayPicker';
 import type { WorkoutPlanCycleType } from '@/constants/workoutPlans';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { WorkoutPlanService } from '@/database/services/WorkoutPlanService';
+import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { usePlanDraft } from '@/hooks/usePlanDraft';
 import { useTheme } from '@/hooks/useTheme';
 import { useWorkoutTemplates } from '@/hooks/useWorkoutTemplates';
@@ -39,6 +40,8 @@ export function CreateEditPlanModal({
   onClose,
   onSaved,
 }: CreateEditPlanModalProps) {
+  const nested = useCloseAfterNestedModals(onClose);
+  const { closeAfterNested } = nested;
   const { t } = useTranslation();
   const theme = useTheme();
   const { showSnackbar } = useSnackbar();
@@ -204,7 +207,7 @@ export function CreateEditPlanModal({
       }
 
       showSnackbar('success', t('workouts.plans.saveSuccess'));
-      onClose();
+      closeAfterNested();
     } catch (error) {
       await handleError(error, 'CreateEditPlanModal.save', {
         snackbarMessage: t('workouts.plans.saveError'),
@@ -213,7 +216,18 @@ export function CreateEditPlanModal({
       setIsSaving(false);
       setIsCycleConfirmationVisible(false);
     }
-  }, [name, showSnackbar, t, members, cycleType, planId, description, icon, onSaved, onClose]);
+  }, [
+    name,
+    showSnackbar,
+    t,
+    members,
+    cycleType,
+    planId,
+    description,
+    icon,
+    onSaved,
+    closeAfterNested,
+  ]);
 
   const handleSave = useCallback(() => {
     const hasAssignedDays = members.some((member) => member.weekDays.length > 0);
@@ -398,15 +412,17 @@ export function CreateEditPlanModal({
           </View>
         </KeyboardAwareScrollView>
       )}
-      <ConfirmationModal
-        visible={isCycleConfirmationVisible}
-        onClose={() => setIsCycleConfirmationVisible(false)}
-        onConfirm={performSave}
-        title={t('workouts.plans.schedule.clearTitle')}
-        message={t('workouts.plans.schedule.clearMessage')}
-        confirmLabel={t('workouts.plans.schedule.clearConfirm')}
-        isLoading={isSaving}
-      />
+      <NestedModalScope closer={nested}>
+        <ConfirmationModal
+          visible={isCycleConfirmationVisible}
+          onClose={() => setIsCycleConfirmationVisible(false)}
+          onConfirm={performSave}
+          title={t('workouts.plans.schedule.clearTitle')}
+          message={t('workouts.plans.schedule.clearMessage')}
+          confirmLabel={t('workouts.plans.schedule.clearConfirm')}
+          isLoading={isSaving}
+        />
+      </NestedModalScope>
     </FullScreenModal>
   );
 }

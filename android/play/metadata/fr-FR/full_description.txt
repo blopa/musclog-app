@@ -19,9 +19,7 @@ L'application est disponible en anglais, espagnol, néerlandais, portugais (Bré
 
 <b>Vois ta force progresser</b>
 • Records personnels, 1RM estimé et niveaux de force des mouvements clés.
-• Charge récente par muscle sur une carte du corps, et heatmap de tes séances.
 • Bilan hebdomadaire entraînement et alimentation : tu choisis de progresser, répéter ou alléger.
-• Mode reprise : redémarrage en douceur après une pause.
 
 <b>Compteur de calories et suivi des macros</b>
 • Journal alimentaire avec scanner de codes-barres et lecture des étiquettes.
@@ -36,6 +34,7 @@ L'application est disponible en anglais, espagnol, néerlandais, portugais (Bré
 
 <b>De l'IA, seulement si tu le veux</b>
 • Discute avec un coach, estime un repas sur photo et génère des programmes avec ta clé Gemini, OpenAI ou Claude, un modèle local ou l'option gratuite (18+).
+• Commandes vocales : maintiens le bouton central, glisse vers le haut et parle. Nécessite une option d'IA ; l'audio ne quitte jamais ton téléphone.
 • Choisis le ton du coach. Rien dans Musclog n'exige l'IA.
 
 <b>Musclog Iron (facultatif)</b>

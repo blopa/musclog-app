@@ -24,6 +24,7 @@ const {
   isoDay,
   loadConfig,
 } = require('./presence/config');
+const { asoSectionForPresence } = require('./presence/asoSection');
 const { dueEntries, readLedger } = require('./presence/ledger');
 const { checkUrls, summarizeLiveCheck } = require('./presence/liveCheck');
 const play = require('./presence/play');
@@ -241,7 +242,7 @@ function writeSnapshot(snapshot) {
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'snapshot.json'), JSON.stringify(snapshot));
   fs.writeFileSync(path.join(dir, 'digest.json'), JSON.stringify(digest, null, 2));
-  fs.writeFileSync(path.join(dir, 'report.md'), renderMarkdown(digest));
+  fs.writeFileSync(path.join(dir, 'report.md'), renderMarkdown(digest) + asoSectionForPresence());
 
   return dir;
 }
@@ -283,7 +284,9 @@ function commandReport({ flags }) {
   const snapshot = JSON.parse(fs.readFileSync(file, 'utf8'));
   const digest = buildDigest(snapshot, { ledgerDue: dueEntries(readLedger(), isoDay(new Date())) });
 
-  console.log(flags.json ? JSON.stringify(digest, null, 2) : renderMarkdown(digest));
+  console.log(
+    flags.json ? JSON.stringify(digest, null, 2) : renderMarkdown(digest) + asoSectionForPresence()
+  );
 }
 
 async function commandInspect({ positional }) {

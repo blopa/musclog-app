@@ -18,9 +18,16 @@ the main actor for the same lookup, the getter was missed.
 
 **Fix**: `patches/expo-file-system+58.0.15.patch` registers the session on the main queue
 (`DispatchQueue.main.sync` + `MainActor.assumeIsolated`). Pinned by
-`utils/__tests__/expoFileSystemPatch.test.ts`. It needs a new iOS build to take effect. Remove the
-patch (and its test) once an `expo-file-system` release does the lookup on the main actor itself;
-check on every Expo upgrade.
+`utils/__tests__/expoFileSystemPatch.test.ts`. Remove the patch (and its test) once an
+`expo-file-system` release does the lookup on the main actor itself; check on every Expo upgrade.
+
+**The patch alone did nothing (build 372 crashed the same way, 2026-12-02).** `ios/Podfile` turns on
+`EXPO_USE_PRECOMPILED_MODULES`, so CocoaPods linked Expo's prebuilt `ExpoFileSystem.xcframework`
+and never compiled the patched Swift (the crash frames point at
+`/expo-src/.../.expo-prebuild/generated/...`, Expo's build machine). `package.json` now sets
+`expo.autolinking.ios.buildFromSource: ["expo-file-system"]`, and `Podfile.lock` lists
+`ExpoFileSystem` by `:path` instead of `:podspec`. **Any patch to an Expo module's iOS code needs
+its package in that list**, the same as `expo-secure-store` on Android.
 
 ## Recording from the camera button never saw the finger lift (2026-11-30)
 
@@ -1365,6 +1372,117 @@ The rule is based on whether the opener remains visible:
 `eslint-rules/no-sibling-modals.js` and `npm run report-modal-issue` catch the common unsafe shape.
 Accepted false positives must explain that the host closes first.
 
+### Closing a modal together with the modal nested in it (2.19.x, iOS)
+
+Tracking a food from `FoodSearchModal` (search, pick, details, "Track") closes the details modal and
+the search modal in the same commit. Reported on TestFlight as "the item is logged, but I end up on
+an empty screen until I restart the app": the screen is the app background colour, with no content
+and no response to touches.
+
+Cause, read from React Native 0.88's `RCTModalHostViewComponentView.mm` (not reproduced on a
+device): the native host dismisses with `[modalViewController dismissViewControllerAnimated:]`, and
+UIKit applies that to the controller's _own presented controller_ when it has one. The details
+modal is presented from the search modal, so the search modal's dismissal only dismisses its child
+and leaves the search controller on screen. React Native still fires `onDismiss` for it, `Modal`
+sets `isRendered` to false and unmounts its content, and an empty full-screen controller remains.
+
+`components/theme/Modal.ios.tsx` therefore keeps the native modal presented until the modals nested
+in it have finished leaving (`hooks/useNestedModalGuard.ts`, pure bookkeeping in
+`utils/nestedModals.ts`): a nested modal registers while it is presented, and a modal asked to hide
+waits `NESTED_MODAL_SETTLE_MS` after the last one left, for at most `NESTED_MODAL_MAX_HOLD_MS`. A
+modal with nothing nested, or whose nested modals closed long ago, hides at once. The wait is a
+timer because a nested modal that React unmounts sends no `onDismiss`. Android and web need none of
+this (`Modal.tsx`, `Modal.web.tsx`). Pinned by `utils/__tests__/nestedModals.test.ts`,
+`hooks/__tests__/useNestedModalGuard.test.ts` and `components/__tests__/modalNestingGuard.test.ts`.
+
+That hold only works for a host that stays mounted. A host its owner unmounts when it closes
+(the camera, `{open ? <XModal visible={true} /> : null}`) is gone before it can wait, and it was
+still closed together with the details or meal review modal on top of it (camera: barcode, details,
+"Track"; AI meal, review, "Log"; and the camera's own food search and create-food flows). So a
+nested modal never closes its host directly: the host takes `useCloseAfterNestedModals(onClose)`,
+wraps its nested modals in `<NestedModalScope closer={nested}>` and closes through
+`nested.closeAfterNested()`, which closes at once when nothing nested is presented and otherwise
+takes the nested modals down first and calls `onClose` once they have left (same settle time and
+cap). The scope forwards each nested modal to the host modal's own guard too. On Android and web
+nothing registers, so it always closes at once. `ZoomableImageModal` is built on the themed `Modal`
+(it used React Native's `Modal` directly until 2026-12-02, which needed its own registration and
+had no app-lock cover), so it registers with its host like any other modal. The ESLint rule
+`local/close-host-after-nested-modals` (error) reports a modal rendered inside another modal (or a
+`*Shell`) whose callback calls the component's `onClose`, or a local function that does. Verified on
+the iOS simulator for the food diary search flows; the camera flows could not be run there (no
+camera). Pinned by `hooks/__tests__/useCloseAfterNestedModals.test.ts` and
+`eslint-rules/__tests__/closeHostAfterNestedModals.test.ts`.
+
+Not covered: a modal that is presented over another modal it is not rendered inside (siblings,
+see above), a host closed from a hook rather than a JSX callback (the rule only reads JSX
+attributes), and a chain of four or more modals closing at once (the 1.5 s cap). If the empty
+screen still happens on a device after this, the next suspect is a dismissal that outlasts the
+settle time.
+
+### Seeing these modal faults in production (Sentry)
+
+Two events, both reported only when something went wrong (a hold alone is the normal way a nested
+close ends, so it is never reported), tags only, once per session per shape
+(`utils/modalTelemetry.ts`, through `captureMessage`, so the "Anonymous bug report" setting rules):
+
+- `ios-modal-not-presented` (`hooks/useModalPresentationWatchdog.ts`, used by `Modal.ios.tsx` and
+  `ZoomableImageModal` through it): React Native fires `onShow` from the completion block of
+  `presentViewController`, which UIKit never runs for a request it drops, so a modal that is
+  presented but gives no `onShow` within `MODAL_PRESENTATION_TIMEOUT_MS` (3 s, restarted while the
+  app is not active) is a dropped presentation. The `shape` tag says what JS knew: `beside-another`
+  (a sibling modal was up: the old sibling-modals bug), `inside-another` (rendered inside a modal
+  that was up) or `alone` (JS knew of no other modal: a native controller JS cannot see is
+  presenting, which is how the empty screen above would show up on the next app-started modal).
+  Known false positive: a modal made visible inside a screen that is not in the window (a kept-alive
+  hidden tab) is not presented until that screen returns, and reads as `alone`.
+- `ios-modal-hold-expired` (`useWhenIdle` in `hooks/useNestedModalGuard.ts`, the one wait behind
+  both `useNestedModalGuard` and `useCloseAfterNestedModals`): the wait reached
+  `NESTED_MODAL_MAX_HOLD_MS` with a nested modal still presented, so it gave up and the parent was
+  dismissed (or the host closed) with a child still up (the shape that caused the empty screen). It
+  is the precondition, not the symptom.
+
+Events carry `route` (`utils/currentRoute.ts`, the router segments `AppBoot` keeps up to date: file
+names, never values) because Sentry breadcrumbs are off.
+
+The empty screen itself cannot be seen from React Native's JS: `onDismiss` fires from UIKit's
+completion block even when only the child was dismissed, and no JS API exposes the native
+controller hierarchy. `modules/modal-orphan` (iOS only, Swift, does nothing until asked) reads it:
+
+- `findOrphan()` returns the topmost presented controller of the key window only when it is a
+  `RCTFabricModalHostViewController` (what React Native 0.88 presents every `Modal` with), has
+  settled (not being presented, dismissed or moved, no transition coordinator) and the app is
+  active; `dismissOrphan(id)` dismisses it without animation, only when it is still the same
+  controller, and answers `dismissed`, `gone` (it was no longer the same controller, nothing to heal)
+  or `blocked` (still presented after the dismissal).
+- `services/modalOrphanGuard.ts` decides when to ask. `useModalPresentationWatchdog` counts every
+  presented React Native modal (`utils/presentedModals.ts`); when the count reaches 0 it schedules a
+  check `ORPHAN_SETTLE_MS` (2 s) later, and any modal presented meanwhile cancels it. The orphan must
+  be seen twice, `ORPHAN_CONFIRM_MS` (1 s) apart, with the same identity, and the count must still be
+  0 each time, before it is dismissed. Up to `ORPHAN_MAX_ROUNDS` (3) stacked orphans are cleared in
+  one check. It reports `ios-modal-orphaned` (error; `shape` `healed`, `healed-stacked` for a second
+  or third orphan in one check, or `not-healed` for `blocked`; a `gone` answer reports nothing; plus
+  `contentViews`, the controller's direct subview count, `depth` and `round`) after dismissing.
+  The shape carries the round because `reportModalEvent` sends each event and shape once a session.
+- The safety rests on one invariant: a React Native modal presented while JS counts none is an
+  orphan, because the app presents them only through `Modal.ios.tsx`
+  (`utils/__tests__/modalOrphan.test.ts` fails when any other file imports `Modal` from
+  `react-native`, and when an upgrade renames the controller class; `utils/__tests__/modalOrphanDependencies.test.ts`
+  fails when a production dependency other than the two known unused ones, `react-native-gifted-chat`'s
+  reaction picker and `@sentry/react-native`'s feedback form, presents its own React Native `Modal`,
+  or when the app switches either on). System sheets, the image picker,
+  the cropper and alerts are other classes and are never touched.
+- A build made before the module existed (an OTA update on an older binary), Android and web read the
+  module as `null` and skip all of it.
+
+NOT VERIFIED ON A DEVICE. The Swift compiles (2026-12-02: `xcodebuild -workspace ios/MusclogLiftLogRepeat.xcworkspace -scheme ModalOrphan -sdk iphonesimulator`
+against the real ExpoModulesCore after `pod install`, which also put `ModalOrphan` into
+`ios/Podfile.lock`), but `findOrphan` and `dismissOrphan` have never run. After a `pod install` on a
+Mac, check `ios/Podfile.lock`: the `onnxruntime-c` checksum must stay the SHA-1 of
+`podspecs/onnxruntime-c.podspec.json` (`utils/__tests__/iosOnnxRuntimePod.test.ts` fails when it does
+not), and Xcode's own signing settings (`DevelopmentTeam`, `CODE_SIGN_IDENTITY`) must not be committed
+in `project.pbxproj`. Whether the stuck controller keeps its recycled content views (`contentViews`
+in the event) is unknown; the check does not depend on it.
+
 ## iOS header and tap-target consistency
 
 - A component placed in React Navigation's `headerRight`/`headerLeft` is wrapped in an iOS native
@@ -2018,3 +2136,35 @@ treated that code as the store being unreachable; the purchase and restore steps
 `premiumFailureReport` leaves out code 16 at every stage. The first fix filed code 16 under `network`, like codes
 10 and 35, which also made the paywall say "You're offline" during a RevenueCat outage; the failure now stays
 `purchase_failed` or `restore_failed` and only the report reads the code. Other store codes are still reported.
+
+## WorkoutLog shipped without a `markAsDeleted` writer (2.10.5)
+
+**Symptom:** every workout delete threw after the row was tombstoned, which orphaned its exercises and
+sets.
+
+**Root cause:** the app soft-deletes by stamping `deleted_at`, but WatermelonDB's inherited
+`Model.markAsDeleted` tombstones for Sync and is not a `@writer`. Through `callWriter` it threw, and
+outside a write block it hid the row from WatermelonDB queries while raw SQL and exports still saw it.
+
+**Guard:** every soft-deletable model overrides `markAsDeleted` with `@writer`;
+`database/models/__tests__/markAsDeleted.test.ts` pins every table with a `deleted_at` column.
+
+## The exercise seeder failed with UNIQUE constraint errors (builds 270 and 272)
+
+**Symptom:** `UNIQUE constraint failed: exercises.id` during seeding.
+
+**Root cause:** the seeder read the existing rows outside `database.write()` and inserted only the
+missing ones inside it, so two runs could pass the same check and both insert.
+
+**Guard:** a read that a write depends on happens inside the same `database.write()`; an outside read is
+only an early-out. `AppExerciseCatalogueService.sync` reconciles rows and links in one writer.
+
+## Free-tier requests got 401 after the Cloudflare AI Gateway was retired (2.17.2)
+
+**Symptom:** every free-tier request failed with `401 [{"code":2009,"message":"Unauthorized"}]`.
+
+**Root cause:** 2.17.2 shipped with the old EAS base-URL and model variables still set, so the app called
+the retired gateway.
+
+**Guard:** `constants/gateway.ts` ignores a base-URL or model override left over from the retired gateway;
+delete those EAS variables too.

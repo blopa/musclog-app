@@ -30,6 +30,7 @@ import { checkPendingSupporter } from '@/services/supporter/supporterService';
 import { getActiveWorkoutLogId, pruneWorkoutInsights } from '@/utils/activeWorkoutStorage';
 import { captureBootException } from '@/utils/bootErrorReporting';
 import { configureDailyTasks } from '@/utils/configureDailyTasks';
+import { setCurrentRoute } from '@/utils/currentRoute';
 import {
   addNotificationResponseReceivedListener,
   getLastNotificationResponseAsync,
@@ -50,6 +51,10 @@ export function AppBoot() {
       stopDatabaseBootProgress();
     };
   }, []);
+
+  useEffect(() => {
+    setCurrentRoute(segments);
+  }, [segments]);
 
   useEffect(() => {
     if (isStaticExport) {
