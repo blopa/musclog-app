@@ -8,7 +8,7 @@ const ROOT = path.resolve(__dirname, '../..');
 
 // Strictest known limit of the tools that read AGENTS.md: Antigravity truncates a rule file
 // at 24,000 bytes, Codex stops at `project_doc_max_bytes` (32 KiB by default). This repo's
-// AGENTS.md is ~268 KB, so a policy placed later in the file is invisible to both.
+// AGENTS.md is far larger, so a policy placed later in the file is invisible to both.
 const VISIBLE_BYTES = 24_000;
 
 const read = (file: string): string => fs.readFileSync(path.join(ROOT, file), 'utf8');

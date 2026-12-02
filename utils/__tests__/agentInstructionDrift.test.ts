@@ -56,6 +56,12 @@ const PRESSURE_ALLOWED: readonly { file: string; text: string; reason: string }[
       'an assistant that writes a slug outside the list produces a plan the import cannot read',
   },
   {
+    file: 'utils/prompts.ts',
+    text: 'Do NOT invent reference numbers',
+    reason:
+      'models invent foundation-food references that name nothing; mealSchemas.test.ts pins the wording',
+  },
+  {
     file: 'utils/mealPassPrompts.ts',
     text: 'Do NOT return calories, macros or the weight in grams',
     reason:
@@ -160,11 +166,24 @@ function resolves(token: string): boolean {
   return EXTENSIONS.some((extension) => exists(token + extension));
 }
 
+function isBuildOutput(candidate: string): boolean {
+  try {
+    execFileSync('git', ['check-ignore', '--quiet', candidate], { cwd: ROOT, stdio: 'ignore' });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function brokenPaths(file: string, roots: string[]): string[] {
   const broken: string[] = [];
   for (const { token, line } of pathTokens(read(file), roots)) {
     for (const candidate of expandBraces(token)) {
-      if (!resolves(candidate) && !resolves(`${path.posix.dirname(file)}/${candidate}`)) {
+      if (
+        !resolves(candidate) &&
+        !resolves(`${path.posix.dirname(file)}/${candidate}`) &&
+        !isBuildOutput(candidate)
+      ) {
         broken.push(`${file}:${line} ${candidate}`);
       }
     }

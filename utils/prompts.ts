@@ -1156,7 +1156,7 @@ export const getFoundationFoodsPrompt = async (
           ]
         : [
             'Match each ingredient to a foundation food from the list below whenever one fits. Each line is "reference|name".',
-            'If an ingredient matches a foundation food, return that line\'s reference number (digits only, for example "12") as "foodId". Never invent reference numbers.',
+            'If an ingredient matches a foundation food, return that line\'s reference number (digits only, for example "12") as "foodId". Do NOT invent reference numbers.',
             'If no match exists, omit "foodId" (or send null).',
             'Foundation Foods (for matching only, no macros needed), reference|name:',
           ];
