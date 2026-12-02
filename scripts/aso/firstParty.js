@@ -120,7 +120,11 @@ function sumWindow(days, from, to) {
 function conversionAround(days, date, { windowDays = 28, today } = {}) {
   const before = sumWindow(days, addDays(date, -windowDays), addDays(date, -1));
   const after = sumWindow(days, date, addDays(date, windowDays - 1));
-  const enough = before.observed >= windowDays * 0.7 && after.observed >= windowDays * 0.7;
+  const enough =
+    before.observed >= windowDays * 0.7 &&
+    after.observed >= windowDays * 0.7 &&
+    before.visitors > 0 &&
+    after.visitors > 0;
   const reasons = [];
 
   if (before.observed < windowDays * 0.7) {
@@ -131,6 +135,14 @@ function conversionAround(days, date, { windowDays = 28, today } = {}) {
     reasons.push(
       `only ${after.observed} of ${windowDays} days after the change${today && addDays(date, windowDays) > today ? ' (the window is not over yet)' : ''}`
     );
+  }
+
+  if (before.observed >= windowDays * 0.7 && before.visitors === 0) {
+    reasons.push('no listing visitors in the window before the change');
+  }
+
+  if (after.observed >= windowDays * 0.7 && after.visitors === 0) {
+    reasons.push('no listing visitors in the window after the change');
   }
 
   return {
@@ -173,7 +185,20 @@ function parseSearchTermsCsv(buffer, kind) {
   const visitors = findColumn(columns, spec.visitors);
   const acquisitions = findColumn(columns, spec.acquisitions);
   const country = findColumn(columns, spec.country);
-  const number = (value) => Number(String(value ?? '').replace(/[^\d.-]/g, '')) || 0;
+  const number = (value) => {
+    const text = String(value ?? '').trim();
+
+    if (text === '') {
+      return null;
+    }
+
+    const normalized = /^-?\d+,\d{1,2}$/.test(text)
+      ? text.replace(',', '.')
+      : text.replace(/[^\d.-]/g, '');
+    const parsed = Number(normalized);
+
+    return normalized !== '' && Number.isFinite(parsed) ? parsed : null;
+  };
 
   return rows
     .filter((row) => row[term])

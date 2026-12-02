@@ -636,6 +636,8 @@ function buildAsoDigest({ state, config, audit = [], status = {}, now = new Date
         (row) => row.popularity.kind
       ),
       offTopic: keywordRows.filter((row) => row.opportunity?.reason === 'off-topic').length,
+      noMarketSignal: keywordRows.filter((row) => row.opportunity?.reason === 'no-market-signal')
+        .length,
     },
     competitors,
     reviews: reviewSection,
@@ -896,7 +898,7 @@ function renderAsoMarkdown(digest) {
 
   lines.push('## Keyword opportunities', '');
   lines.push(
-    `${keywords.total} keywords evaluated; popularity sources: ${JSON.stringify(keywords.popularitySources)}; ${keywords.offTopic} off-topic terms skipped. Popularity is a relative signal, never a search volume.`,
+    `${keywords.total} keywords evaluated; popularity sources: ${JSON.stringify(keywords.popularitySources)}; ${keywords.offTopic} off-topic terms skipped; ${keywords.noMarketSignal} on-topic terms have no popularity, difficulty or rank yet and get no opportunity score. Popularity is a relative signal, never a search volume.`,
     ''
   );
   lines.push(

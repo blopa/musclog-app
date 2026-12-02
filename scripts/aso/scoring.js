@@ -235,7 +235,9 @@ function headroomFor(ranking) {
 
 /**
  * Opportunity, 0 to 100: relevance, popularity, ease (1 − difficulty), headroom and intent, combined by the
- * configured weights over whichever of them are known. Off-topic terms (relevance under the floor) get none.
+ * configured weights over whichever of them are known. Off-topic terms (relevance under the floor) get none,
+ * and neither does a term with no market signal at all (popularity, ease and headroom all unknown): relevance
+ * and intent alone say what the app does, not whether a keyword is worth targeting.
  */
 function scoreOpportunity({ classification, popularity, difficulty, ranking, config = DEFAULTS }) {
   if (classification.relevance < config.minRelevance) {
@@ -250,6 +252,24 @@ function scoreOpportunity({ classification, popularity, difficulty, ranking, con
     intent: INTENT_FACTOR[classification.intent] ?? 0.8,
   };
   const mix = weighted(components, config.weights.opportunity);
+
+  if (
+    [components.popularity, components.ease, components.headroom].every((value) => value === null)
+  ) {
+    return {
+      value: null,
+      confidence: null,
+      reason: 'no-market-signal',
+      missing: mix.missing,
+      components: Object.fromEntries(
+        Object.entries(components).map(([name, value]) => [
+          name,
+          value === null ? null : round(value, 2),
+        ])
+      ),
+    };
+  }
+
   const parts = [popularity?.confidence, difficulty?.confidence].filter(Boolean);
   const evidence =
     parts.length === 0

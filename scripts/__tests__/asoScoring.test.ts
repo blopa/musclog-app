@@ -198,6 +198,28 @@ describe('scoreOpportunity', () => {
     ).toEqual({ value: null, confidence: null, reason: 'off-topic', missing: [], components: {} });
   });
 
+  it('gives no opportunity to an on-topic keyword with no market signal', () => {
+    const result = scoring.scoreOpportunity({
+      classification: { relevance: 1, intent: 'app-seeking' },
+    });
+
+    expect(result.value).toBeNull();
+    expect(result.confidence).toBeNull();
+    expect(result.reason).toBe('no-market-signal');
+    expect(result.missing).toEqual(['popularity', 'ease', 'headroom']);
+  });
+
+  it('scores a keyword once any one market signal is known', () => {
+    const result = scoring.scoreOpportunity({
+      classification: { relevance: 1, intent: 'app-seeking' },
+      popularity: { value: 60, kind: 'heuristic-autocomplete', confidence: 'low' },
+    });
+
+    expect(result.reason).toBeNull();
+    expect(result.value).not.toBeNull();
+    expect(result.missing).toEqual(['ease', 'headroom']);
+  });
+
   it('combines the known components, using headroom from the ranking', () => {
     const result = scoring.scoreOpportunity({
       classification: { relevance: 1, intent: 'app-seeking' },

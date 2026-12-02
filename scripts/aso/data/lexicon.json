@@ -497,7 +497,10 @@
       "be",
       "all",
       "no",
-      "not"
+      "not",
+      "app",
+      "apps",
+      "application"
     ],
     "es": [
       "el",
@@ -520,7 +523,11 @@
       "por",
       "al",
       "se",
-      "todo"
+      "todo",
+      "app",
+      "apps",
+      "aplicacion",
+      "aplicación"
     ],
     "nl": [
       "de",
@@ -541,7 +548,9 @@
       "te",
       "bij",
       "aan",
-      "alle"
+      "alle",
+      "app",
+      "apps"
     ],
     "pt": [
       "o",
@@ -564,7 +573,10 @@
       "que",
       "por",
       "ao",
-      "todo"
+      "todo",
+      "app",
+      "apps",
+      "aplicativo"
     ],
     "ru": [
       "и",
@@ -584,7 +596,10 @@
       "это",
       "как",
       "ваш",
-      "все"
+      "все",
+      "app",
+      "apps",
+      "приложение"
     ],
     "de": [
       "der",
@@ -605,7 +620,9 @@
       "dass",
       "zu",
       "bei",
-      "alle"
+      "alle",
+      "app",
+      "apps"
     ],
     "fr": [
       "le",
@@ -628,7 +645,10 @@
       "que",
       "par",
       "au",
-      "tout"
+      "tout",
+      "app",
+      "apps",
+      "application"
     ],
     "it": [
       "il",
@@ -651,7 +671,9 @@
       "e",
       "che",
       "da",
-      "tutto"
+      "tutto",
+      "app",
+      "apps"
     ],
     "pl": [
       "i",
@@ -670,7 +692,10 @@
       "przez",
       "po",
       "od",
-      "wszystko"
+      "wszystko",
+      "app",
+      "apps",
+      "aplikacja"
     ],
     "tr": [
       "ve",
@@ -686,7 +711,11 @@
       "her",
       "tum",
       "veya",
-      "senin"
+      "senin",
+      "app",
+      "apps",
+      "uygulama",
+      "uygulaması"
     ]
   }
 }

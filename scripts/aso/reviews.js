@@ -116,7 +116,10 @@ function analyzeReviews(
 
       for (const name of competitorNames) {
         if (
-          new RegExp(`\\b${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(sentence)
+          new RegExp(
+            `(?<![\\p{L}\\p{N}_])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}_])`,
+            'iu'
+          ).test(sentence)
         ) {
           switching[name] = (switching[name] ?? 0) + 1;
         }

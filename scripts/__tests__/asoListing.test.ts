@@ -365,6 +365,22 @@ describe('aso listing audit', () => {
       expect(proposal?.limit).toBe(100);
     });
 
+    it('never spends keyword-field bytes on the generic word "app"', () => {
+      const proposal = listing.proposeAppleKeywords({
+        listing: { name: 'Musclog', subtitle: 'Gym log', keywords: '' },
+        language: 'en',
+        candidates: [
+          { keyword: 'food diary app', relevance: 1, opportunity: 9 },
+          { keyword: 'calorie counter apps', relevance: 1, opportunity: 8 },
+        ],
+        competitors: [],
+      });
+
+      expect(proposal?.proposed.split(',')).not.toContain('app');
+      expect(proposal?.proposed.split(',')).not.toContain('apps');
+      expect(proposal?.proposed).toContain('diary');
+    });
+
     it('omits words the name and subtitle already index, competitors and duplicates', () => {
       const proposal = listing.proposeAppleKeywords({
         listing: { name: 'Musclog', subtitle: 'Workout tracker', keywords: 'gym,strong,fitness' },

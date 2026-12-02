@@ -7,10 +7,15 @@ description: >-
   evidence-backed suggestions: titles and descriptions to rewrite, blog posts and tools to write, internal
   links, pages to merge, languages to cover, Play listing copy. Use when the user asks about traffic, SEO,
   Search Console, analytics, the website's or the Play listing's performance, "what should we write or
-  change to grow", or on the periodic presence review. Also reviews the effect of earlier changes.
+  change to grow", or on the periodic presence review. Also reviews the effect of earlier changes. For app
+  store keywords, rankings, competitors or listing optimization use musclog-aso-research.
 ---
 
 # Musclog online presence research
+
+For app store keyword, ranking, competitor or listing (Play and App Store) work, use `musclog-aso-research`
+instead; this skill covers the website, Search Console, GA4 and the Play listing's own statistics. When both
+apply, read the presence report first: its "App store discoverability" section summarises the latest ASO run.
 
 The tool and its setup are documented in `docs/ONLINE_PRESENCE.md`; read its "What the digest flags" and
 "The loop" sections once per session. Everything the tool does is read-only.

@@ -5,8 +5,9 @@ the Play listing, find what is worth changing, change it, and look again later t
 The loop is a command-line tool (`scripts/presence.js`) plus the `musclog-online-presence-research` skill
 (`.claude/skills/musclog-online-presence-research/`) that reads its output and proposes changes.
 
-Everything here is **read-only**: it never changes Search Console, Analytics or Play. App Store is out of
-scope for now.
+Everything here is **read-only**: it never changes Search Console, Analytics or Play. Keyword research,
+rank tracking, competitor tracking and the listing audit for Google Play and the App Store are their own
+part of the tool: see "App store optimization (ASO)" below.
 
 ## Sources
 
@@ -90,6 +91,188 @@ seasonality. The skill treats the digest as leads and reads the page before prop
 Play listing changes follow `docs/GOOGLE_PLAY.md` (all ten locales, no competitor names, no "free" in the
 title or short description) and are published only when the owner asks.
 
+## App store optimization (ASO)
+
+The same loop, for the two stores: what people type into Play and the App Store, where Musclog and its
+competitors show up, what the listing says, and whether a past listing change helped. Commercial suites
+(App Radar, AppTweak) sell keyword volumes, rank trackers and competitor timelines; this part rebuilds what
+public pages, official APIs and deterministic scripts can honestly support, and says so where they cannot.
+It is `scripts/aso.js` (modules in `scripts/aso/`) plus the `musclog-aso-research` skill
+(`.claude/skills/musclog-aso-research/`), which turns the digest into evidence-backed proposals.
+
+It is **read-only towards the stores**: it searches and reads public storefronts, reads the listing files in
+the repo (`android/play/metadata/`, `ios/appstore/`) and reads first-party data through the same `gplay` and
+`asc` profiles the publishing scripts use. It never publishes, uploads, submits, promotes, replies to a
+review, creates an `asc analytics request`, edits a listing or bypasses a bot challenge; `asc` is behind a
+hard allowlist (`ASC_ALLOWED_COMMANDS` in `scripts/aso/sources/asc.js`, pinned by a test). Data lives in
+`.presence/aso/` (git-ignored: it holds review text and real search terms).
+
+### What each number is
+
+Every metric in the digest carries one of these kinds, and a missing value is shown as unavailable, never as
+zero.
+
+- **Official**: measured by the store for Musclog (Play store performance, Search terms export, App Store
+  Connect, Apple Ads popularity).
+- **Publicly observed**: read from a public storefront page or search endpoint (ranks, competitor listings,
+  reviews, autocomplete).
+- **Derived**: computed here from observed data (visibility index, difficulty, opportunity).
+- **Heuristic**: an estimate with stated assumptions (popularity from autocomplete).
+- **AI-authored**: prose the skill writes (titles, subtitles, descriptions); it is linted by
+  `node scripts/aso.js lint` and never counted as evidence.
+- **Unavailable**: no source we can use. Keyword search volume, competitors' downloads and revenue, Apple's
+  popularity without Apple Ads and a Play experiment-results API do not exist in public data.
+
+| Source                                               | Gives                                                                                                | Kind                                                 |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| iTunes Search and Lookup API                         | result order per storefront (rank proxy), competitor rating, rating count, version, price, genres    | public, documented (about 20 calls a minute)         |
+| iTunes customer-reviews RSS                          | the latest public reviews (reviewer names are dropped)                                               | public                                               |
+| App Store product page                               | the subtitle the API does not carry                                                                  | public, best effort (Apple changes the markup)       |
+| App Store search hints                               | autocomplete suggestions: keyword discovery and the popularity heuristic                             | public but undocumented; optional, cached, throttled |
+| Google Play pages through `google-play-scraper`      | search order (rank proxy), suggestions, app details with install range, ratings, short text, reviews | public, scraped (dev dependency only); can break     |
+| `asc` (profile `musclog`)                            | own reviews, the analytics-request list, keyword scores from Apple Ads                               | official                                             |
+| Apple Ads Platform API, search-term popularity       | relative popularity per keyword and storefront                                                       | official, needs an Apple Ads account                 |
+| Play statistics bucket (`gplay reports stats`)       | store-listing visitors and installs by country and traffic source                                    | official, needs `playStatsBucket`                    |
+| Play Console "Search terms" export, imported by hand | what people searched before they found the listing                                                   | official, only when the Console offers it            |
+| Search Console queries (the presence snapshot)       | seeds for the keyword research                                                                       | official                                             |
+| `android/play/metadata`, `ios/appstore`              | what the listings say now (the audit and the keyword-field proposal read it)                         | local                                                |
+
+What was exercised against live services when this was built (2026-12-02): iTunes search, lookup, reviews
+RSS, product-page subtitle and hints; Play search, suggestions, app details and reviews; `asc auth status`,
+`asc reviews` (empty, the iOS app is TestFlight only) and `asc analytics requests`; the 15 competitor ids
+pinned in `scripts/aso/data/competitors.json`. **Parsed from documented shapes but not yet seen with real
+data**: Apple Ads popularity (`asc optimize keywords score`), App Store analytics, `asc product-pages`, the
+Play Search terms import and Play store performance. They report "unavailable" until configured.
+
+### Setup
+
+Public sources need nothing. `npm run aso:check` lists what is configured and the fix for what is not.
+
+- **App Store Connect** (optional): `scripts/setup-asc.sh` and the `musclog` profile of `docs/APP_STORE.md`.
+  The app id comes from `eas.json` (`ascAppId`) unless `MUSCLOG_ASO_APP_STORE_ID` is set.
+- **Apple popularity** (optional): an Apple Ads account and API user. Set `MUSCLOG_ASO_ADS_PROFILE`,
+  `MUSCLOG_ASO_AD_ACCOUNT` and `MUSCLOG_ASO_GENRE`, or `aso.asc` in `.presence/config.json`. Without them
+  the digest says popularity is unavailable and uses the autocomplete heuristic, labelled as one.
+- **Play statistics** (optional): the same `playStatsBucket` as the presence tooling (step 4 of its setup).
+  Play Console → Download reports → Statistics shows the bucket id.
+- **Play search terms** (optional): when Play Console offers a Search terms report for the app, export it
+  and run `node scripts/aso.js import --kind play-search-terms --file path.csv`.
+
+Configuration precedence is environment, then the `aso` block of `.presence/config.json`, then the defaults
+in `scripts/aso/config.js` (markets, rank depth, request budget, host intervals, stale-after days, score
+weights). Markets are the ten listing locales for both stores plus `gb`, `ca`, `au` and `mx`.
+
+### Commands
+
+```
+npm run aso:check            # what works, and the exact fix for what does not
+npm run aso:snapshot         # collect everything (--only competitors,keywords,rankings,reviews,first-party, --resume)
+npm run aso:report           # print the latest digest (--json, --snapshot DIR)
+npm run aso:keywords         # keyword discovery (--store, --country, --language, --seed, --depth, --probe)
+npm run aso:rankings         # rank observations (--keyword, --depth, --force)
+npm run aso:competitors      # resolve | snapshot | changes
+npm run aso:audit            # the repo's listing files against the research (--locale, --json)
+npm run aso -- lint --store google-play --locale en-US --field title --text "..."
+npm run aso -- import --kind play-search-terms --file search-terms.csv
+npm run aso -- experiments   # what is worth testing, per store
+npm run aso -- ledger        # ASO ledger rows whose review date has passed, with the rank movement since
+```
+
+Common flags: `--store`, `--country`, `--language`, `--days`, `--json`, `--offline`, `--dry-run`, `--force`,
+`--concurrency`, `--budget`. One market in both stores (`--country us --language en`) takes about ten
+minutes, because the iTunes Search host is held to one request every 3.1 seconds; all 28 market and store
+pairs take roughly two hours, so narrow a run with `--country`, `--language` and `--store` or schedule one
+market per run (the request budget, 1,500 by default, stops a run that grows too large, and `--resume`
+continues it); the scheduler (`scripts/aso/scheduler.js`) also keeps a request budget,
+per-host concurrency, retries with jittered backoff, `Retry-After`, a circuit breaker per host and a file
+cache, and a run that stops can be resumed.
+
+### Storage
+
+```
+.presence/aso/
+  snapshots/<date>/{digest.json,report.md,review-excerpts.json}
+  keywords/<store>/<country>-<language>.json   per-market keyword records (signals, scores)
+  rankings/<store>/<market>/<yyyy-mm>.jsonl    append-only observations, one line each
+  competitors/<store>/<app>.jsonl              a record per collection; text only when it changed
+  reviews/<store>/<app>.json                   archive, merged on every run
+  first-party/                                 Play overview history, Apple popularity
+  imports/                                     CSVs given to `aso import`
+  cache/{http,runs}/                           HTTP cache and run journals
+  status.json                                  last run per source
+```
+
+Writes are atomic (temp file, then rename) and old rows are pruned by the retention settings in the config.
+
+### Scores
+
+All three are 0 to 100, computed over the components that are known (weights renormalise; the missing ones
+are listed on the row and lower its confidence).
+
+- **Popularity** (heuristic): best position in the store's own autocomplete (0.4), shortest typed prefix
+  that suggests the term (0.4), persistence across observations (0.2). With Apple Ads configured the official
+  relative value replaces it. It is a rough ordering, not a volume.
+- **Difficulty**: title match among the top results (0.25), their authority from rating counts or installs
+  (0.3), incumbency of apps above 100,000 ratings or 1,000,000 installs (0.2), install tier (0.1), number of
+  direct competitors (0.15), result stability (0.1).
+- **Opportunity**: relevance to what the app does (0.3, from `scripts/aso/data/lexicon.json` against
+  `capabilities.json`), popularity (0.25), ease = 100 minus difficulty (0.2), headroom from Musclog's own
+  rank (0.15), intent (0.1). Terms below the relevance floor (0.2) get none: an off-topic term is never an
+  opportunity however popular it is. A term with no popularity, no difficulty and no rank at all also gets
+  none (`no-market-signal`): relevance and intent say what the app does, not whether the keyword is worth
+  targeting.
+- **Visibility index** (per store): the share of tracked keywords' attention Musclog keeps, from an
+  illustrative position weight (rank 1 is 1, 2 is 0.7, 3 is 0.5, 4 to 5 is 0.3, 6 to 10 is 0.15, 11 to 20 is
+  0.05, 21 to 50 is 0.01). The weights are not measured click-through.
+
+### Ranks are proxies
+
+A rank here is the order of a public search endpoint, not the position a person sees: the stores personalise,
+vary by device and region and mix in ads. Treat it as a trend line of the same measurement over time. A
+keyword is `ranked` (found within the searched depth), `not_in_depth` (searched, not found; depth is 100 on
+the App Store and 30 on Play), `not_listed` (the app is not in that store, as on iOS until the public
+release) or `failed` (the request failed: never counted as "not found"). Rank movement needs two
+observations on different days.
+
+### Scheduling (examples only; nothing is installed)
+
+Nothing runs on a timer by default. If it should, these are the intervals the data supports: rankings daily,
+competitors daily while watching a launch window and weekly otherwise, keywords weekly, reviews weekly,
+first-party data whenever the store publishes it (Play statistics monthly files and App Store analytics
+lag by days). Not enabled; a copy for the owner to decide on:
+
+```
+# crontab -e
+15 6 * * *   cd /path/to/musclog-app && node scripts/aso.js snapshot --only rankings
+45 6 * * 1   cd /path/to/musclog-app && node scripts/aso.js snapshot --only competitors,keywords,reviews
+30 7 3 * *   cd /path/to/musclog-app && node scripts/aso.js snapshot --only first-party
+```
+
+```
+# ~/.config/systemd/user/musclog-aso-rankings.timer  (with a service running the same command)
+[Timer]
+OnCalendar=*-*-* 06:15
+Persistent=true
+```
+
+### Reading it
+
+`musclog-aso-research` runs `aso:check`, `aso:snapshot` (or reuses a recent one), reads
+`.presence/aso/snapshots/<date>/report.md` and `digest.json`, cross-references the presence report and
+proposes ranked changes with evidence, source, timestamp, confidence, expected benefit, effort and how to
+measure. It writes listing prose only as proposals, checks each with `aso lint`, and edits a listing file
+only after the owner says yes. Every change that ships gets a row in the ledger below.
+
+The presence snapshot's report ends with a short "App store discoverability" section when an ASO digest
+exists; without one the presence commands behave exactly as before.
+
+### References
+
+- Apple, App Store Connect Help, [Platform version information](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information): the Keywords field takes "up to 100 bytes of content" (bytes, not characters; read 2026-12-02 from a summarised fetch). App Store Connect stays the final validator of every limit.
+- Apple Ads Platform API, search-term popularity: `POST v1/insights/apps/search-term-popularity/query` ([Apple Ads documentation](https://developer.apple.com/documentation/apple_ads)). The documentation is script-rendered and could not be read when this was written, so the path, request body and account requirements are **not verified**; the code reads the answer tolerantly and reports "unavailable" instead of guessing.
+- Apple, App Store Connect Help, [Product page optimization](https://developer.apple.com/help/app-store-connect/create-product-page-optimization-tests/overview-of-product-page-optimization): tests of "up to three different app icons, screenshots, and previews". Custom product pages: "up to 70" per app ([configure multiple product page versions](https://developer.apple.com/help/app-store-connect/create-custom-product-pages/configure-multiple-product-page-versions); both read from summaries: confirm in App Store Connect).
+- Google Play Console Help, [Run A/B tests on your store listing](https://support.google.com/googleplay/android-developer/answer/6227309): icon, feature graphic, screenshots and descriptions can be tested; one default graphics experiment or up to five localized ones at a time; up to two variants; tests stop automatically after six months; test one asset at a time. There is no experiment API: experiments are created and read in Play Console (`gplay experiments support` says the same).
+
 ## Change ledger
 
 Rows marked prepared are pending deployment; their dates and review dates are provisional until they ship.
@@ -98,20 +281,29 @@ Date = when it shipped. Target = a site path (`/tools/one-rep-max`) or a query i
 numbers that justified it (window and values), so the review compares like with like. Review on = an ISO
 day; `presence:report` lists the row from then on, with the target's current numbers beside it.
 
-| Date       | Change                                                                                                                                                                                                                | Target                                                                             | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Review on  |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| 2026-11-23 | Prepared, not deployed: highlight the existing gym-progress and workout-import guides through post frontmatter on the workout-history archive; reuse their titles and descriptions and keep archive metadata and URL. | `/en/blog/tag/workout-history`                                                     | Page totals: 69 impressions, 0 clicks, average position 13.2; 2026-10-26 to 2026-11-21. Review first clicks and movement toward the top ten.                                                                                                                                                                                                                                                                                                                                                | 2026-12-28 |
-| 2026-11-23 | Prepared, not deployed: title-only test: RPE and RIR Explained: Meaning, Scale and Chart.                                                                                                                             | `/en/blog/2026/11/rpe-and-rir-explained`                                           | Page totals on the legacy URL: 59 impressions, 0 clicks, average position 9.8; 2026-10-26 to 2026-11-21. Compare old and new URLs together during migration; assess CTR at similar positions, with an initial 1% target after 200 impressions.                                                                                                                                                                                                                                              | 2026-12-28 |
-| 2026-11-20 | New post: Body recomposition: how to eat, lift and track it                                                                                                                                                           | `/blog/2026/01/body-recomposition-eat-at-maintenance-lift-and-track-the-trend`     | autocomplete: "body recomposition calculator"                                                                                                                                                                                                                                                                                                                                                                                                                                               | 2026-12-25 |
-| 2026-11-20 | New post: How much rest between sets? Muscle, strength, endurance                                                                                                                                                     | `/blog/2026/03/how-much-rest-between-sets-muscle-strength-endurance`               | autocomplete: "how much rest between sets for hypertrophy"                                                                                                                                                                                                                                                                                                                                                                                                                                  | 2026-12-25 |
-| 2026-11-20 | Every public page moved under a language prefix (`/en/…`, `/es/…`, `/nl/…`, `/pt-br/…`, `/ru/…`) with canonicals, `hreflang` + `x-default` and sitemap alternates; old addresses forward to `/en/…` in the browser    | `/en`                                                                              | Translations shared the English URL and had no `hreflang`, so only English was indexed; Search Console showed impressions from Brazil, India and Nigeria. Compare impressions by country and `/es`, `/pt-br`, `/nl`, `/ru` pages after the sitemap is resubmitted (old URLs consolidate onto `/en/…` over weeks)                                                                                                                                                                            | 2026-12-25 |
-| 2026-11-19 | Every directory route also ships as a flat `X.html`, so blog, category, tag, tools and programs URLs answer 200 instead of a 301 to `http://…/X/`                                                                     | `/blog`                                                                            | Live check: 123 of 211 sitemap URLs 301 to plain http; inspection: `/blog` "Page with redirect", `/tools/one-rep-max` "Discovered, currently not indexed"; site 166 impressions, 8 clicks (28 days to 11-16)                                                                                                                                                                                                                                                                                | 2026-12-24 |
-| 2026-11-19 | gtag stub pushes `arguments` (GA4 had received no hit since the stream was created in March)                                                                                                                          | `/`                                                                                | GA4 Data API: 0 sessions, 0 events from 2026-08-01 to 11-18                                                                                                                                                                                                                                                                                                                                                                                                                                 | 2026-12-03 |
-| 2026-11-19 | Play listing text rewrite (10 locales)                                                                                                                                                                                | `play-listing`                                                                     | No Play store-listing stats yet (no `playStatsBucket`, 0 reviews on record), so no baseline: set the bucket before the review date. Search Console: 166 impressions, 7 with a query. Web research: people compare apps on "no subscription / no account / offline", a paywalled barcode scanner, progressive overload and open source. Title "Gym & Calorie Tracker" (was "Workout & Calorie Log"), short = offline + next-weight suggestion + no account or paywall, benefit-first opening | 2026-12-24 |
-| 2026-11-19 | New tool: progressive overload calculator (reuses `computeStartTarget`, `loadStepFor`)                                                                                                                                | `/tools/progressive-overload-calculator`                                           | Google autocomplete (US English, no volumes): "progressive overload calculator", "progressive overload app free", "how much should you progressive overload". Site 166 impressions, 8 clicks (28 days to 11-16)                                                                                                                                                                                                                                                                             | 2026-12-24 |
-| 2026-11-19 | New tool: deload calculator (reuses `deloadedLoad`, `loadBelow`, `lighterSetCount`)                                                                                                                                   | `/tools/deload-calculator`                                                         | Autocomplete: "deload how much weight", "deload calculator", "deload for how long". The existing deload post is the link target. Same site baseline                                                                                                                                                                                                                                                                                                                                         | 2026-12-24 |
-| 2026-11-19 | New page: free printable workout log (PDF A4 and Letter, XLSX and CSV in Strong's column layout, `npm run generate-workout-log`)                                                                                      | `/tools/workout-log-template`                                                      | Autocomplete: "workout log book pdf free download", "workout log template", "workout log book excel". The PDF is the linkable asset. Same site baseline                                                                                                                                                                                                                                                                                                                                     | 2026-12-24 |
-| 2026-11-19 | New page: free printable food diary (PDF A4 and Letter in two versions, XLSX, `npm run generate-nutrition-log`)                                                                                                       | `/tools/nutrition-log-template`                                                    | Same intent as the workout log page (printable tracking sheet); no keyword data gathered yet, so no baseline beyond the site's.                                                                                                                                                                                                                                                                                                                                                             | 2026-12-24 |
-| 2026-11-19 | New post: a paper workout log and a food diary for when the phone stays home (links both printable tools)                                                                                                             | `/blog/2026/11/a-paper-workout-log-and-a-food-diary-for-when-the-phone-stays-home` | Supports the two printable tool pages with a post they can be linked from; no keyword data gathered for it. Same site baseline                                                                                                                                                                                                                                                                                                                                                              | 2026-12-24 |
-| 2026-11-19 | New post: How many sets per muscle per week? A table by goal                                                                                                                                                          | `/blog/2026/02/how-many-sets-per-muscle-per-week`                                  | Autocomplete: "how many sets a week for muscle growth", "how many sets chest per week", "how many sets biceps per week". Same site baseline                                                                                                                                                                                                                                                                                                                                                 | 2026-12-24 |
-| 2026-11-19 | New post: How many reps before adding weight? Three simple rules                                                                                                                                                      | `/blog/2026/01/how-many-reps-before-adding-weight`                                 | Autocomplete: "how many reps before adding weight", "how many reps before you increase weight", "how many sets before increasing weight". Overlaps the double-progression post: watch the cannibalisation list. Same site baseline                                                                                                                                                                                                                                                          | 2026-12-24 |
+Status = `proposed`, `prepared`, `published`, `running`, `completed` or `inconclusive` (the last column; a
+row without one reads as `prepared` when its change starts with "Prepared", otherwise `published`).
+
+App store rows use these targets, so `aso ledger` can put the rank movement of the keyword beside them:
+`play:<locale>:<field>` (for example `play:de-DE:short`), `appstore:<locale>:<field>`,
+`kw:<store>:<country>-<language>:<keyword>` (for example `kw:google-play:us-en:gym log`) and the older
+`play-listing` for the whole Play listing. A store listing change takes effect after the store reviews it, so
+the review date is counted from the day it is live, not the day it was edited.
+
+| Date       | Change                                                                                                                                                                                                                | Target                                                                             | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Review on  | Status    |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | --------- |
+| 2026-11-23 | Prepared, not deployed: highlight the existing gym-progress and workout-import guides through post frontmatter on the workout-history archive; reuse their titles and descriptions and keep archive metadata and URL. | `/en/blog/tag/workout-history`                                                     | Page totals: 69 impressions, 0 clicks, average position 13.2; 2026-10-26 to 2026-11-21. Review first clicks and movement toward the top ten.                                                                                                                                                                                                                                                                                                                                                | 2026-12-28 | prepared  |
+| 2026-11-23 | Prepared, not deployed: title-only test: RPE and RIR Explained: Meaning, Scale and Chart.                                                                                                                             | `/en/blog/2026/11/rpe-and-rir-explained`                                           | Page totals on the legacy URL: 59 impressions, 0 clicks, average position 9.8; 2026-10-26 to 2026-11-21. Compare old and new URLs together during migration; assess CTR at similar positions, with an initial 1% target after 200 impressions.                                                                                                                                                                                                                                              | 2026-12-28 | prepared  |
+| 2026-11-20 | New post: Body recomposition: how to eat, lift and track it                                                                                                                                                           | `/blog/2026/01/body-recomposition-eat-at-maintenance-lift-and-track-the-trend`     | autocomplete: "body recomposition calculator"                                                                                                                                                                                                                                                                                                                                                                                                                                               | 2026-12-25 | published |
+| 2026-11-20 | New post: How much rest between sets? Muscle, strength, endurance                                                                                                                                                     | `/blog/2026/03/how-much-rest-between-sets-muscle-strength-endurance`               | autocomplete: "how much rest between sets for hypertrophy"                                                                                                                                                                                                                                                                                                                                                                                                                                  | 2026-12-25 | published |
+| 2026-11-20 | Every public page moved under a language prefix (`/en/…`, `/es/…`, `/nl/…`, `/pt-br/…`, `/ru/…`) with canonicals, `hreflang` + `x-default` and sitemap alternates; old addresses forward to `/en/…` in the browser    | `/en`                                                                              | Translations shared the English URL and had no `hreflang`, so only English was indexed; Search Console showed impressions from Brazil, India and Nigeria. Compare impressions by country and `/es`, `/pt-br`, `/nl`, `/ru` pages after the sitemap is resubmitted (old URLs consolidate onto `/en/…` over weeks)                                                                                                                                                                            | 2026-12-25 | published |
+| 2026-11-19 | Every directory route also ships as a flat `X.html`, so blog, category, tag, tools and programs URLs answer 200 instead of a 301 to `http://…/X/`                                                                     | `/blog`                                                                            | Live check: 123 of 211 sitemap URLs 301 to plain http; inspection: `/blog` "Page with redirect", `/tools/one-rep-max` "Discovered, currently not indexed"; site 166 impressions, 8 clicks (28 days to 11-16)                                                                                                                                                                                                                                                                                | 2026-12-24 | published |
+| 2026-11-19 | gtag stub pushes `arguments` (GA4 had received no hit since the stream was created in March)                                                                                                                          | `/`                                                                                | GA4 Data API: 0 sessions, 0 events from 2026-08-01 to 11-18                                                                                                                                                                                                                                                                                                                                                                                                                                 | 2026-12-03 | published |
+| 2026-11-19 | Play listing text rewrite (10 locales)                                                                                                                                                                                | `play-listing`                                                                     | No Play store-listing stats yet (no `playStatsBucket`, 0 reviews on record), so no baseline: set the bucket before the review date. Search Console: 166 impressions, 7 with a query. Web research: people compare apps on "no subscription / no account / offline", a paywalled barcode scanner, progressive overload and open source. Title "Gym & Calorie Tracker" (was "Workout & Calorie Log"), short = offline + next-weight suggestion + no account or paywall, benefit-first opening | 2026-12-24 | published |
+| 2026-11-19 | New tool: progressive overload calculator (reuses `computeStartTarget`, `loadStepFor`)                                                                                                                                | `/tools/progressive-overload-calculator`                                           | Google autocomplete (US English, no volumes): "progressive overload calculator", "progressive overload app free", "how much should you progressive overload". Site 166 impressions, 8 clicks (28 days to 11-16)                                                                                                                                                                                                                                                                             | 2026-12-24 | published |
+| 2026-11-19 | New tool: deload calculator (reuses `deloadedLoad`, `loadBelow`, `lighterSetCount`)                                                                                                                                   | `/tools/deload-calculator`                                                         | Autocomplete: "deload how much weight", "deload calculator", "deload for how long". The existing deload post is the link target. Same site baseline                                                                                                                                                                                                                                                                                                                                         | 2026-12-24 | published |
+| 2026-11-19 | New page: free printable workout log (PDF A4 and Letter, XLSX and CSV in Strong's column layout, `npm run generate-workout-log`)                                                                                      | `/tools/workout-log-template`                                                      | Autocomplete: "workout log book pdf free download", "workout log template", "workout log book excel". The PDF is the linkable asset. Same site baseline                                                                                                                                                                                                                                                                                                                                     | 2026-12-24 | published |
+| 2026-11-19 | New page: free printable food diary (PDF A4 and Letter in two versions, XLSX, `npm run generate-nutrition-log`)                                                                                                       | `/tools/nutrition-log-template`                                                    | Same intent as the workout log page (printable tracking sheet); no keyword data gathered yet, so no baseline beyond the site's.                                                                                                                                                                                                                                                                                                                                                             | 2026-12-24 | published |
+| 2026-11-19 | New post: a paper workout log and a food diary for when the phone stays home (links both printable tools)                                                                                                             | `/blog/2026/11/a-paper-workout-log-and-a-food-diary-for-when-the-phone-stays-home` | Supports the two printable tool pages with a post they can be linked from; no keyword data gathered for it. Same site baseline                                                                                                                                                                                                                                                                                                                                                              | 2026-12-24 | published |
+| 2026-11-19 | New post: How many sets per muscle per week? A table by goal                                                                                                                                                          | `/blog/2026/02/how-many-sets-per-muscle-per-week`                                  | Autocomplete: "how many sets a week for muscle growth", "how many sets chest per week", "how many sets biceps per week". Same site baseline                                                                                                                                                                                                                                                                                                                                                 | 2026-12-24 | published |
+| 2026-11-19 | New post: How many reps before adding weight? Three simple rules                                                                                                                                                      | `/blog/2026/01/how-many-reps-before-adding-weight`                                 | Autocomplete: "how many reps before adding weight", "how many reps before you increase weight", "how many sets before increasing weight". Overlaps the double-progression post: watch the cannibalisation list. Same site baseline                                                                                                                                                                                                                                                          | 2026-12-24 | published |

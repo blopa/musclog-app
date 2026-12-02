@@ -703,13 +703,15 @@ const COMMANDS = {
 
 async function main() {
   const parsed = parseArgs(process.argv.slice(2));
-  const command = COMMANDS[parsed.positional[0]];
+  const asked = parsed.positional[0];
+  const wantsHelp = Boolean(parsed.flags.help) || asked === 'help';
+  const command = wantsHelp ? undefined : COMMANDS[asked];
 
   if (!command) {
     console.log(
       `Usage: node scripts/aso.js <${Object.keys(COMMANDS).join('|')}> [options]\nSee the header of scripts/aso.js and docs/ONLINE_PRESENCE.md → App store optimization.`
     );
-    process.exitCode = parsed.positional[0] ? 1 : 0;
+    process.exitCode = asked && !wantsHelp ? 1 : 0;
 
     return;
   }
