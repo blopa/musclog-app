@@ -19,9 +19,7 @@ Die App ist auf Englisch, Spanisch, Niederländisch, Portugiesisch (Brasilien), 
 
 <b>Sieh deine Kraft wachsen</b>
 • Persönliche Rekorde, geschätztes 1RM und Kraftlevel für die Grundübungen.
-• Trainingsbelastung pro Muskel auf einer Körperkarte und Kalender-Heatmap deiner Workouts.
 • Wochenrückblick zu Training und Ernährung: Du entscheidest, ob du steigerst, wiederholst oder leichter trainierst.
-• Comeback-Modus: leichterer Wiedereinstieg nach einer Pause.
 
 <b>Kalorienzähler und Makro-Tracker</b>
 • Ernährungstagebuch mit Barcode- und Nährwerttabellen-Scan.
@@ -36,6 +34,7 @@ Die App ist auf Englisch, Spanisch, Niederländisch, Portugiesisch (Brasilien), 
 
 <b>KI, nur wenn du willst</b>
 • Chatte mit einem Fitness-Coach, schätze Mahlzeiten per Foto und erstelle Pläne mit deinem Gemini-, OpenAI- oder Claude-Schlüssel, einem lokalen Modell oder der kostenlosen Option (18+).
+• Sprachbefehle: halte die Mittlere Taste gedrückt, wische nach oben und sprich. Braucht eine KI-Option; Aufnahmen verlassen nie das Handy.
 • Bestimme den Stil des Coachs. Nichts in Musclog setzt KI voraus.
 
 <b>Musclog Iron (optional)</b>

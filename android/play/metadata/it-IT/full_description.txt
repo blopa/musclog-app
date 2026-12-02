@@ -19,9 +19,7 @@ L'app è disponibile in inglese, spagnolo, olandese, portoghese (Brasile), russo
 
 <b>Guarda crescere la tua forza</b>
 • Record personali, 1RM stimato e livelli di forza per i principali sollevamenti.
-• Carico recente per muscolo su una mappa del corpo e una heatmap dei tuoi allenamenti.
 • Revisione settimanale di allenamento e alimentazione: scegli se progredire, ripetere la settimana o alleggerire.
-• Modalità ripartenza: un rientro più leggero dopo una pausa.
 
 <b>Contacalorie e tracker dei macronutrienti</b>
 • Diario alimentare con scanner di codici a barre e scansione delle etichette.
@@ -36,6 +34,7 @@ L'app è disponibile in inglese, spagnolo, olandese, portoghese (Brasile), russo
 
 <b>IA, solo se vuoi</b>
 • Chatta con un coach di fitness, stima un pasto da foto e genera schede con la tua chiave Gemini, OpenAI o Claude, un modello locale o l'opzione gratuita nell'app (18+).
+• Comandi vocali sui telefoni compatibili: tieni premuto il Pulsante centrale, scorri verso l'alto e parla. Serve IA; l'audio non lascia mai il telefono.
 • Scegli come ti parla il coach. Niente in Musclog richiede l'IA.
 
 <b>Musclog Iron (facoltativo)</b>

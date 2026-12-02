@@ -17,9 +17,7 @@ Musclog es un registro de entrenamiento y contador de calorías gratuito y de c�
 
 <b>Mira cómo crece tu fuerza</b>
 • Récords personales, 1RM estimado y niveles de fuerza en los levantamientos principales.
-• Carga reciente por músculo en un mapa corporal y un mapa de calor de tus entrenamientos.
 • Una Revisión semanal de tu entrenamiento y nutrición: progresar, repetir la semana o bajar la carga.
-• Modo de regreso: un reinicio más suave tras una pausa.
 
 <b>Contador de calorías y macros</b>
 • Diario de comidas con escáner de códigos de barras y de etiquetas.
@@ -34,6 +32,7 @@ Musclog es un registro de entrenamiento y contador de calorías gratuito y de c�
 
 <b>IA, solo si quieres</b>
 • Chatea con un entrenador, estima una comida por foto y genera planes con tu propia clave de Gemini, OpenAI o Claude, un modelo local o la opción gratuita incluida en la app (18+).
+• Comandos de voz en teléfonos compatibles: mantén pulsado el Botón central, desliza arriba y habla. Necesita IA; el audio nunca sale del teléfono.
 • Elige cómo te habla el coach. Nada requiere IA.
 
 <b>Musclog Iron (opcional)</b>
