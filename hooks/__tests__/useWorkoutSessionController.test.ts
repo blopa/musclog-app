@@ -21,6 +21,7 @@ jest.mock('@/database/services/SettingsService', () => ({
 jest.mock('@/database/services/WorkoutService', () => ({
   WorkoutService: {
     completeWorkout: jest.fn(async () => {}),
+    isWorkoutCompleted: jest.fn(async () => false),
     deleteWorkoutLog: jest.fn(async () => {}),
   },
 }));
@@ -120,6 +121,20 @@ it('keeps inputs after a failed set save and clears them only after explicit fin
   await act(() => hook.result.current.finish());
   expect(WorkoutService.completeWorkout).toHaveBeenCalledWith('log');
   expect(await AsyncStorage.getItem('workout_drafts_log')).toBeNull();
+  hook.unmount();
+});
+
+it('finishing an already completed workout succeeds without completing it again', async () => {
+  jest.mocked(WorkoutService.completeWorkout).mockClear();
+  jest.mocked(WorkoutService.isWorkoutCompleted).mockResolvedValueOnce(true);
+  const hook = renderHook(() => useWorkoutSessionController('log', [set], options));
+  await waitFor(() => expect(hook.result.current.busy).toBe(false));
+  let ok: boolean | undefined;
+  await act(async () => {
+    ok = await hook.result.current.finish();
+  });
+  expect(ok).toBe(true);
+  expect(WorkoutService.completeWorkout).not.toHaveBeenCalled();
   hook.unmount();
 });
 
