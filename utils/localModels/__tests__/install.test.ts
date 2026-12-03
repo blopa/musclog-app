@@ -2,6 +2,7 @@ import { LFM_VL_450M, LOCAL_MODEL_FREE_SPACE_MARGIN_BYTES } from '@/constants/lo
 
 import {
   buildInstalledRecord,
+  canTryNextSource,
   checkSpace,
   classifyDownloadFailure,
   downloadFraction,
@@ -11,7 +12,10 @@ import {
   isCurrentInstall,
   isTransferState,
   isUpdateAvailable,
+  modelFileSources,
   modelFileUrl,
+  modelMirrorKey,
+  modelMirrorUrl,
   modelRevisionPageUrl,
   modelSupportsLanguage,
   parseInstalledRecord,
@@ -48,6 +52,41 @@ describe('selection and sizes', () => {
       `https://huggingface.co/LiquidAI/LFM2.5-VL-450M-GGUF/resolve/${LFM_VL_450M.revision}/LFM2.5-VL-450M-Q4_0.gguf`
     );
     expect(url).not.toContain('/main/');
+  });
+});
+
+describe('mirror', () => {
+  const file = LFM_VL_450M.files[0];
+  const hf = modelFileUrl(LFM_VL_450M, file);
+  const mirror = modelMirrorUrl(LFM_VL_450M, file);
+
+  it('keys a file by repository, pinned revision and path, like Hugging Face', () => {
+    expect(modelMirrorKey(LFM_VL_450M, file)).toBe(
+      `LiquidAI/LFM2.5-VL-450M-GGUF/${LFM_VL_450M.revision}/LFM2.5-VL-450M-Q4_0.gguf`
+    );
+    expect(mirror).toBe(`https://models.musclog.app/${modelMirrorKey(LFM_VL_450M, file)}`);
+  });
+
+  it('tries Hugging Face first and the mirror second', () => {
+    expect(modelFileSources(LFM_VL_450M, file)).toEqual([hf, mirror]);
+  });
+
+  it('starts with the source a saved resume belongs to', () => {
+    expect(modelFileSources(LFM_VL_450M, file, mirror)).toEqual([mirror, hf]);
+    expect(modelFileSources(LFM_VL_450M, file, hf)).toEqual([hf, mirror]);
+  });
+
+  it('ignores a saved resume URL that is neither source', () => {
+    expect(modelFileSources(LFM_VL_450M, file, 'https://example.com/x.gguf')).toEqual([hf, mirror]);
+  });
+
+  it('moves to the next source on network and HTTP failures, never on local ones', () => {
+    expect(canTryNextSource(503, null)).toBe(true);
+    expect(canTryNextSource(404, null)).toBe(true);
+    expect(canTryNextSource(null, 'Unable to resolve host "huggingface.co"')).toBe(true);
+    expect(canTryNextSource(null, 'Software caused connection abort')).toBe(true);
+    expect(canTryNextSource(null, 'ENOSPC: no space left on device')).toBe(false);
+    expect(canTryNextSource(null, 'EACCES: permission denied')).toBe(false);
   });
 });
 

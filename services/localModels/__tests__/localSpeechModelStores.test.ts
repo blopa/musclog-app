@@ -16,7 +16,7 @@ let mockBadHash: string | null = null;
 let mockNativeModule: unknown = null;
 let mockHoldNext = false;
 let mockHoldResolve: ((value: null) => void) | null = null;
-let mockFailNextNetwork = false;
+let mockNetworkFailures = 0;
 
 const ROOT = 'file:///no-backup/local-ai';
 const TINY_FILE = SPEECH_MODELS.tiny.files[0].path;
@@ -93,8 +93,8 @@ jest.mock('expo-file-system/legacy', () => ({
   createDownloadResumable: jest.fn((url: string, dest: string) => ({
     downloadAsync: () => {
       mockUrls.push(url);
-      if (mockFailNextNetwork) {
-        mockFailNextNetwork = false;
+      if (mockNetworkFailures > 0) {
+        mockNetworkFailures -= 1;
 
         return Promise.reject(new Error('Network request failed'));
       }
@@ -181,7 +181,7 @@ beforeEach(() => {
   mockBadHash = null;
   mockHoldNext = false;
   mockHoldResolve = null;
-  mockFailNextNetwork = false;
+  mockNetworkFailures = 0;
   mockNativeModule = nativeModule();
   mockRelease.mockClear();
   jest.clearAllMocks();
@@ -236,12 +236,24 @@ describe('localSpeechModelStores', () => {
     );
   });
 
-  it('ends failed with reason network when the transfer cannot connect', async () => {
-    mockFailNextNetwork = true;
+  it('ends failed with reason network when neither source can connect', async () => {
+    mockNetworkFailures = 2;
     await tiny.start();
 
     expect(tiny.getSnapshot().state).toEqual({ kind: 'failed', reason: 'network' });
     expect(await tiny.getInstalled()).toBeNull();
+    expect(mockUrls).toHaveLength(2);
+  });
+
+  it('installs from the mirror when Hugging Face cannot be reached', async () => {
+    mockNetworkFailures = 1;
+    await tiny.start();
+
+    expect(tiny.getSnapshot().state.kind).toBe('ready');
+    expect(mockUrls[0]).toContain('https://huggingface.co/ggerganov/whisper.cpp/resolve/');
+    expect(mockUrls[1]).toBe(
+      `https://models.musclog.app/ggerganov/whisper.cpp/${SPEECH_MODELS.tiny.revision}/ggml-tiny-q5_1.bin`
+    );
   });
 
   it('cancel returns to notInstalled and deletes partial data', async () => {

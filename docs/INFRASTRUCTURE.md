@@ -1,4 +1,4 @@
-# Infrastructure runbook: RevenueCat, OpenRouter and Otari
+# Infrastructure runbook: RevenueCat, OpenRouter, Otari and the model mirror
 
 What is managed as code, how to change it, and what still lives only in a dashboard. Cloudflare (D1, domain, crons, the Worker) is separate: `docs/PREMIUM_WORKER.md`.
 
@@ -12,6 +12,8 @@ What is managed as code, how to change it, and what still lives only in a dashbo
 | Key **values**, Worker secrets                                      | `wrangler secret put`, dashboards                                           | Never from here                              |
 | Cloudflare                                                          | `infra/premium`                                                             | `scripts/premium-deploy.sh`                  |
 | Otari workspace, keys, budgets, providers                           | The otari.ai dashboard (hosted Otari has no admin API for tenants)          | By hand; `scripts/infra.sh report` observes  |
+| R2 bucket and `models.musclog.app` for on-device models             | `infra/models` (OpenTofu, Cloudflare provider)                              | `tofu plan` / `tofu apply`, by hand          |
+| Objects in that bucket                                              | `constants/localModels.ts`, `constants/speechModels.ts`                     | `scripts/mirror-models-r2.sh`                |
 
 Still dashboard-only (no API or provider support found): RevenueCat paywalls, store credentials, restore behaviour (must stay "Transfer to new App User ID", see `docs/PREMIUM_WORKER.md`), webhooks if ever needed; OpenRouter account-level settings (ZDR, "allow free endpoints that train on request data", auto top-up). The workspace default guardrail is not managed (it is unconfigured; the free tier has its own guardrail instead).
 
@@ -59,6 +61,16 @@ OTARI_EXPECTED_PROVIDERS=deepinfra,mistral   # optional: report warns on any oth
 - `scripts/infra.sh plan` reports drift: RevenueCat exits through a JSON `drift` field, OpenTofu through its plan. Decide each time whether the file or the dashboard is right; an export never overwrites the desired files.
 - A failed `apply` is safe to run again (create and update are keyed by `lookup_key`).
 - Snapshots (`infra/snapshots/`) are records, not desired state. Review the diff of a fresh `export` before committing it.
+
+## Model mirror
+
+The app downloads its on-device models (the LFM2.5 models, the voice router encoder, the Whisper models) from Hugging Face at a pinned revision. When Hugging Face cannot serve a file (no connection to it, or any HTTP error), the app fetches that file from `https://models.musclog.app` instead (`modelFileSources`, `utils/localModels/install.ts`, used by the download loop in `services/localModels/modelDownload.ts`). A storage or no-space failure does not switch sources. A paused download keeps the URL it was on with its resume data and resumes from that source. The mirror is not trusted: every file still has to match the manifest's SHA-256 before it installs.
+
+- **Layout**: an object's key is the Hugging Face path, `<repo>/<revision>/<file>` (`modelMirrorKey`), so a key never changes content and a new revision is a new key. `LOCAL_MODEL_MIRROR_ORIGIN` (`constants/localModels.ts`) is the app's base URL; the bucket is `musclog-models`.
+- **Infrastructure**: `infra/models/` (OpenTofu, the same Cloudflare provider pin and encrypted local state as `infra/premium`) owns the R2 bucket and its custom domain. Copy `terraform.tfvars.example` to `terraform.tfvars` (the same account and zone ids as `infra/premium`), then `tofu init`, `tofu plan` and `tofu apply` with `CLOUDFLARE_API_TOKEN` and `TF_ENCRYPTION` (from `~/keys/musclog-infra.env`) set. The token needs only Account › Workers R2 Storage: Edit: R2 creates the custom domain's DNS record itself. The Musclog Iron token in `~/keys/premium.env` has no R2 permission; the account's R2 token is the Pixel Rewind deploy token in `~/.config/pixelrewind-deploy/env` (Cloudflare Pages: Edit and Workers R2 Storage: Edit on the same account), which is what created the bucket on 2026-12-03 and fills it. Load it after the infra keys so its `CLOUDFLARE_API_TOKEN` wins. The bucket has `prevent_destroy`.
+- **Filling it**: `scripts/mirror-models-r2.sh` reads every manifest through `scripts/model-mirror/list.mjs`, which imports the app's own manifests and `modelMirrorKey` (Node 24 strips the types; a hook resolves `@/`). For each file it skips what the bucket already holds at the right size (`--force` uploads again), downloads from Hugging Face into `~/.cache/musclog-model-mirror` (resumable), checks the SHA-256, uploads it with a signed S3 `PUT` whose `x-amz-content-sha256` is that hash (R2 refuses bytes that do not match) and `Cache-Control: immutable`, then checks the size. `--dry-run` needs no credentials. Credentials: `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`, or a `CLOUDFLARE_API_TOKEN` with R2 write permission, from which the script derives them (access key = the token's id, secret = the SHA-256 of the token). The account id comes from `R2_ACCOUNT_ID`, `CLOUDFLARE_ACCOUNT_ID` or `infra/models/terraform.tfvars`. `HF_TOKEN` is optional. Nothing secret is printed or put on a command line.
+- **When to run it**: after any change to a model manifest (new revision, new model, new Whisper size) and before the release that ships it, or a phone that cannot reach Hugging Face has no fallback for the new file. A manifest that is not published yet (`isPublishedModel`) is skipped. Agents run it only with `--dry-run` unless the person asks in that conversation, like any other change to a live account.
+- **Not covered**: the import sheet still links the Hugging Face revision page; a file the bucket does not hold fails exactly as before (`http`). Pinned by `utils/localModels/__tests__/install.test.ts`, `services/localModels/__tests__/{modelStore,localSpeechModelStores}.test.ts` and `scripts/__tests__/modelMirror.test.ts` (the listing covers every manifest file, and the script, the Terraform defaults and the app agree on bucket and hostname).
 
 ## Monitoring
 

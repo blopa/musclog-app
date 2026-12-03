@@ -413,6 +413,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
           path: filePath,
           selection: snapshot.selection,
           resumeData: state.resumeData,
+          url: state.url,
         });
       }
 

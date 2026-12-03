@@ -10,6 +10,7 @@ let mockFree = 10e9;
 let mockStatus = 200;
 let mockBadHash: string | null = null;
 const mockUrls: string[] = [];
+const mockFailedUrls: string[] = [];
 const mockExcluded: string[] = [];
 
 const ROOT = 'file:///no-backup/local-ai';
@@ -149,6 +150,7 @@ beforeEach(() => {
   mockStatus = 200;
   mockBadHash = null;
   mockUrls.length = 0;
+  mockFailedUrls.length = 0;
   mockExcluded.length = 0;
   resetLocalModelStoreForTests();
 });
@@ -412,6 +414,70 @@ describe('starting a download', () => {
   });
 });
 
+describe('the model mirror', () => {
+  const model = DEFAULT_LOCAL_MODEL.files.find((item) => item.role === 'model')!;
+  const HF_URL = `https://huggingface.co/${DEFAULT_LOCAL_MODEL.repo}/resolve/${DEFAULT_LOCAL_MODEL.revision}/${model.path}`;
+  const MIRROR_URL = `https://models.musclog.app/${DEFAULT_LOCAL_MODEL.repo}/${DEFAULT_LOCAL_MODEL.revision}/${model.path}`;
+
+  it('installs from the mirror when Hugging Face cannot be reached', async () => {
+    failNextDownload(() => {
+      throw new Error('Unable to resolve host "huggingface.co"');
+    });
+    await localModelStore.start({ withProjector: false });
+
+    expect(mockFailedUrls).toEqual([HF_URL]);
+    expect(mockUrls).toEqual([MIRROR_URL]);
+    expect(localModelStore.getSnapshot().state.kind).toBe('ready');
+  });
+
+  it('installs from the mirror when Hugging Face answers with an error', async () => {
+    failNextDownload(() => ({ status: 503, uri: '' }));
+    await localModelStore.start({ withProjector: false });
+
+    expect(mockUrls).toEqual([MIRROR_URL]);
+    expect(localModelStore.getSnapshot().state.kind).toBe('ready');
+  });
+
+  it('does not try the mirror after a storage failure', async () => {
+    failNextDownload(() => {
+      throw new Error('EACCES: permission denied');
+    });
+    await localModelStore.start({ withProjector: false });
+
+    expect(mockUrls).toEqual([]);
+    expect(localModelStore.getSnapshot().state).toEqual({ kind: 'failed', reason: 'storage' });
+  });
+
+  it('a download paused on the mirror resumes from the mirror', async () => {
+    const fs = jest.requireMock('expo-file-system/legacy');
+    const { dest } = modelDestination();
+    failNextDownload(() => {
+      throw new Error('Network request failed');
+    });
+    const held = holdNextDownload(async () => ({
+      url: MIRROR_URL,
+      fileUri: dest,
+      options: {},
+      resumeData: 'mirror-resume',
+    }));
+    const download = localModelStore.start({ withProjector: false });
+    await held.ready;
+    const pause = localModelStore.pause();
+    held.finish(undefined as never);
+    await Promise.all([pause, download]);
+
+    expect(localModelStore.getSnapshot().state.kind).toBe('paused');
+    expect(JSON.parse(mockStorage.get(LOCAL_MODEL_DOWNLOAD_STATE)!).url).toBe(MIRROR_URL);
+
+    fs.createDownloadResumable.mockClear();
+    await localModelStore.resume();
+
+    expect(fs.createDownloadResumable.mock.calls[0][0]).toBe(MIRROR_URL);
+    expect(fs.createDownloadResumable.mock.calls[0][4]).toBe('mirror-resume');
+    expect(localModelStore.getSnapshot().state.kind).toBe('ready');
+  });
+});
+
 describe('refresh', () => {
   it('finds a complete install on disk', async () => {
     await localModelStore.start({ withProjector: true });
@@ -593,6 +659,18 @@ describe('deleteLocalModel and cancel', () => {
 });
 
 const flush = () => new Promise<void>((resolve) => setImmediate(resolve));
+
+function failNextDownload(outcome: () => { status: number; uri: string }) {
+  const fs = jest.requireMock('expo-file-system/legacy');
+  fs.createDownloadResumable.mockImplementationOnce((url: string) => ({
+    downloadAsync: async () => {
+      mockFailedUrls.push(url);
+
+      return outcome();
+    },
+    pauseAsync: async () => ({}),
+  }));
+}
 
 function modelDestination() {
   const file = DEFAULT_LOCAL_MODEL.files.find((item) => item.role === 'model')!;
@@ -776,13 +854,12 @@ describe('lifecycle operations run one at a time', () => {
   });
 
   it('does not report a network failure', async () => {
-    const fs = jest.requireMock('expo-file-system/legacy');
-    fs.createDownloadResumable.mockImplementationOnce(() => ({
-      downloadAsync: async () => {
-        throw new Error('Network request failed');
-      },
-      pauseAsync: async () => ({}),
-    }));
+    failNextDownload(() => {
+      throw new Error('Network request failed');
+    });
+    failNextDownload(() => {
+      throw new Error('Network request failed');
+    });
     await localModelStore.start({ withProjector: false });
 
     expect(localModelStore.getSnapshot().state.kind).toBe('failed');

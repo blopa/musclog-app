@@ -35,6 +35,8 @@ export const LOCAL_TEXT_MODEL_MIN_RAM_BYTES = 7.0e9;
 
 export const LOCAL_MODEL_FREE_SPACE_MARGIN_BYTES = 300 * 1024 * 1024;
 
+export const LOCAL_MODEL_MIRROR_ORIGIN = 'https://models.musclog.app';
+
 export const LFM_VL_450M: LocalModelManifest = {
   id: 'lfm2.5-vl-450m',
   displayName: 'LFM2.5-VL 450M',
