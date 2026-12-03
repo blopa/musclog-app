@@ -27,11 +27,18 @@ const NOT_REPORTED: ReadonlySet<PremiumActionFailure> = new Set([
  */
 const STORE_PURCHASE_NOT_ALLOWED = '3';
 
+/**
+ * RevenueCat's PRODUCT_NOT_AVAILABLE_FOR_PURCHASE_ERROR (Google Billing ITEM_UNAVAILABLE): the
+ * store will not sell to this account, as for Play's pre-launch report robots.
+ */
+const STORE_PRODUCT_NOT_AVAILABLE = '5';
+
 /** RevenueCat's UNKNOWN_BACKEND_ERROR: RevenueCat's own servers failed, not Musclog. */
 const STORE_BACKEND_ERROR = '16';
 
 const STORE_CODES_NOT_REPORTED: ReadonlySet<string> = new Set([
   STORE_PURCHASE_NOT_ALLOWED,
+  STORE_PRODUCT_NOT_AVAILABLE,
   STORE_BACKEND_ERROR,
 ]);
 
