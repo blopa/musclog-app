@@ -84,7 +84,9 @@ export function NutritionGoalsModal({
   };
 
   const handleFloatingSave = async () => {
-    if (currentGoals) {await handleSave(currentGoals);}
+    if (currentGoals) {
+      await handleSave(currentGoals);
+    }
   };
 
   return (

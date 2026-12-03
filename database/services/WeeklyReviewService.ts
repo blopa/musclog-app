@@ -20,6 +20,7 @@ import {
 import { checkpointsDue, currentWorkoutRamp } from '@/utils/comeback/comebackProgram';
 import { tracksWorkouts } from '@/utils/comeback/comebackState';
 import { resolveWeeklyRecommendation } from '@/utils/dynamicNutritionTarget';
+import { progressionRules } from '@/utils/rules/progression';
 import { parseSetPrescription } from '@/utils/setPrescription';
 import {
   parseTrainingDecisionSnapshot,
@@ -71,9 +72,9 @@ export type WeeklyNutritionRecommendation = {
   minimumCaloriesDisabled?: boolean;
 };
 
-export const MIN_WEEKLY_FOOD_DAYS = 5;
+export const MIN_WEEKLY_FOOD_DAYS = progressionRules.weeklyReview.minFoodDays;
 
-export const MIN_WEEKLY_WEIGHT_ENTRIES = 3;
+export const MIN_WEEKLY_WEIGHT_ENTRIES = progressionRules.weeklyReview.minWeightEntries;
 
 export type WeeklyEvidenceGaps = {
   foodDay: number | null;

@@ -1,5 +1,6 @@
 import { NutritionService } from '@/database/services/NutritionService';
 import { UserMetricService } from '@/database/services/UserMetricService';
+import { nutritionRules } from '@/utils/rules/nutrition';
 
 import {
   bucketPointsByUtcWeek,
@@ -18,9 +19,9 @@ import {
 } from './trendWeight';
 import { storedWeightToKg } from './unitConversion';
 
-export const HISTORICAL_NUTRITION_LOOKBACK_DAYS = 30;
-export const MIN_DAYS_WITH_NUTRITION = 7;
-export const MIN_WEIGHT_ENTRIES = 2;
+export const HISTORICAL_NUTRITION_LOOKBACK_DAYS = nutritionRules.historicalNutrition.lookbackDays;
+export const MIN_DAYS_WITH_NUTRITION = nutritionRules.historicalNutrition.minDaysWithNutrition;
+export const MIN_WEIGHT_ENTRIES = nutritionRules.historicalNutrition.minWeightEntries;
 
 function average(values: number[]): number {
   if (values.length === 0) {

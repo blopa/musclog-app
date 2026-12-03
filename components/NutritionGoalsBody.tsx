@@ -728,7 +728,9 @@ export function NutritionGoalsBody({
   ]);
 
   const handleSave = useCallback(() => {
-    if (previewUnavailable) {return;}
+    if (previewUnavailable) {
+      return;
+    }
 
     onSave?.({
       totalCalories: effectiveCalories,

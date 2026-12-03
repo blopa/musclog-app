@@ -1,4 +1,5 @@
 import type { ProgressionMode } from '@/constants/settings';
+import { progressionRules } from '@/utils/rules/progression';
 
 import type { ProgressionRule } from './progressionRuleSchema';
 import { sameLoad, WEIGHT_EPSILON } from './sameLoad';
@@ -8,7 +9,7 @@ import {
   calculateWeightForTargetRIR,
 } from './workoutCalculator';
 
-export const DEFAULT_TARGET_REPS_IN_RESERVE = 2;
+export const DEFAULT_TARGET_REPS_IN_RESERVE = progressionRules.setAdjustment.targetRepsInReserve;
 
 const WEIGHT_CARRY_OVER_EPSILON = 0.1;
 

@@ -1,4 +1,5 @@
 import type { ProgressionMode } from '@/constants/settings';
+import { progressionRules } from '@/utils/rules/progression';
 
 import { sameLoad, WEIGHT_EPSILON } from './sameLoad';
 import {
@@ -37,17 +38,17 @@ export interface StartTarget {
   rule?: StartRuleDetail;
 }
 
-const COMPOUND_BASE_REPS = 10;
-const ISOLATION_BASE_REPS = 14;
-const REP_RANGE_HALF_WIDTH = 2;
-const STRENGTH_PLAN_REPS = 6;
+const COMPOUND_BASE_REPS = progressionRules.setProgression.compoundBaseReps;
+const ISOLATION_BASE_REPS = progressionRules.setProgression.isolationBaseReps;
+const REP_RANGE_HALF_WIDTH = progressionRules.setProgression.repRangeHalfWidth;
+const STRENGTH_PLAN_REPS = progressionRules.setProgression.strengthPlanReps;
 const planRepHeadroom = (planReps: number) => (planReps <= STRENGTH_PLAN_REPS ? 1 : 2);
-const MAX_LOAD_STEP_SHARE = 0.25;
+const MAX_LOAD_STEP_SHARE = progressionRules.setProgression.maxLoadStepShare;
 
 export const loadStepIsUsable = (loadKg: number, incrementKg: number): boolean =>
   loadKg <= 0 || incrementKg <= loadKg * MAX_LOAD_STEP_SHARE;
 
-const DELOAD_SHARE = 0.1;
+const DELOAD_SHARE = progressionRules.setProgression.deloadShare;
 
 const MAX_LOAD_STEPS_DOWN = 64;
 

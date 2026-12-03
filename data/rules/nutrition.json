@@ -1,0 +1,39 @@
+{
+  "minCalories": { "female": 1200, "male": 1500, "bmrShare": 0.8 },
+  "underweightBmi": 18.5,
+  "macroSplits": {
+    "weight_loss": { "carbsPct": 40, "proteinPct": 30, "fatsPct": 30 },
+    "endurance": { "carbsPct": 55, "proteinPct": 20, "fatsPct": 25 },
+    "hypertrophy": { "carbsPct": 45, "proteinPct": 30, "fatsPct": 25 },
+    "strength": { "carbsPct": 50, "proteinPct": 30, "fatsPct": 20 },
+    "general": { "carbsPct": 45, "proteinPct": 25, "fatsPct": 30 }
+  },
+  "protein": {
+    "gramsPerKgFatFreeMass": { "weight_loss": 2.7, "hypertrophy": 2.0 },
+    "gramsPerKgBodyweight": {
+      "weight_loss": 2.0,
+      "hypertrophy": 1.8,
+      "strength": 1.8,
+      "general": 1.6,
+      "endurance": 1.4
+    },
+    "gramsPerKgBodyweightInDeficit": 2.0,
+    "referenceBmi": 30,
+    "maxCalorieShare": 0.75,
+    "minFatCalorieShare": 0.15
+  },
+  "mealPlausibility": {
+    "negligibleKcal": 20,
+    "energyToleranceShare": 0.25,
+    "energySlackKcal": 30,
+    "massToleranceShare": 0.05,
+    "massSlackG": 1,
+    "maxKcalPerGram": 9.5,
+    "densitySlackKcal": 5
+  },
+  "historicalNutrition": {
+    "lookbackDays": 30,
+    "minDaysWithNutrition": 7,
+    "minWeightEntries": 2
+  }
+}

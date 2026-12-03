@@ -1,18 +1,19 @@
 import type { MuscleGroup } from '@/database/models/Exercise';
 import { muscleGroupFamily } from '@/database/models/muscleGroupFamily';
+import { trainingRules } from '@/utils/rules/training';
 
-export const RS_NOVICE = 0.6;
-export const RS_INTERMEDIATE = 1.0;
-export const RS_ADVANCED = 1.5;
-export const RS_ELITE = 1.8;
+export const RS_NOVICE = trainingRules.strength.tiers.novice;
+export const RS_INTERMEDIATE = trainingRules.strength.tiers.intermediate;
+export const RS_ADVANCED = trainingRules.strength.tiers.advanced;
+export const RS_ELITE = trainingRules.strength.tiers.elite;
 
-export const MAX_E1RM_REPS = 10;
+export const MAX_E1RM_REPS = trainingRules.strength.maxE1rmReps;
 
 export type StrengthGender = 'male' | 'female' | 'other';
 
-export const FEMALE_STRENGTH_FACTOR_LEGS = 0.75;
-export const FEMALE_STRENGTH_FACTOR_UPPER = 0.6;
-export const FEMALE_STRENGTH_FACTOR_DEFAULT = 0.7;
+export const FEMALE_STRENGTH_FACTOR_LEGS = trainingRules.strength.femaleFactors.legs;
+export const FEMALE_STRENGTH_FACTOR_UPPER = trainingRules.strength.femaleFactors.upper;
+export const FEMALE_STRENGTH_FACTOR_DEFAULT = trainingRules.strength.femaleFactors.default;
 
 export function strengthGenderFactor(
   gender: StrengthGender,

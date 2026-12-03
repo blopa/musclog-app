@@ -1,5 +1,6 @@
 import type { EquipmentType, MechanicType, MuscleGroup } from '@/database/models/Exercise';
 import { muscleGroupFamily } from '@/database/models/muscleGroupFamily';
+import { trainingRules } from '@/utils/rules/training';
 
 import { type GymSnapshot, isEquipmentAvailable } from './gym';
 
@@ -35,12 +36,12 @@ export interface RankedSubstitute<T extends SubstitutionExercise> {
 
 export type ExclusionReason = 'equipment' | 'injury' | 'never';
 
-const SAME_FAMILY = 100;
-const SAME_MUSCLE_GROUP = 20;
-const SAME_MECHANIC = 15;
-const SAME_EQUIPMENT = 10;
-const RECENTLY_USED = 5;
-const DISLIKED = -60;
+const SAME_FAMILY = trainingRules.substitution.sameFamily;
+const SAME_MUSCLE_GROUP = trainingRules.substitution.sameMuscleGroup;
+const SAME_MECHANIC = trainingRules.substitution.sameMechanic;
+const SAME_EQUIPMENT = trainingRules.substitution.sameEquipment;
+const RECENTLY_USED = trainingRules.substitution.recentlyUsed;
+const DISLIKED = trainingRules.substitution.disliked;
 
 export const isRestrictionActive = (restriction: ActiveRestriction, now: number): boolean =>
   restriction.expiresAt == null || restriction.expiresAt > now;
