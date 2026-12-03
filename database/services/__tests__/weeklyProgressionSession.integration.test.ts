@@ -36,7 +36,6 @@ import { Q } from '@nozbe/watermelondb';
 import Schedule from '@/database/models/Schedule';
 import { indexToDayName, jsDayToWeekdayIndex } from '@/utils/weekdays';
 import {
-  targets,
   accepted,
   recommendation,
   today,

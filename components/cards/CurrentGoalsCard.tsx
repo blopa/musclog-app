@@ -144,7 +144,7 @@ export function CurrentGoalsCard({
           ) : null}
         </View>
 
-        <View className="border-border flex-row gap-4 border-t pt-4">
+        <View className="flex-row gap-4 border-t border-border-default pt-4">
           <View className="flex-1">
             <Text
               className="font-bold text-text-secondary"

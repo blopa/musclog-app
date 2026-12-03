@@ -1,5 +1,3 @@
-import { Q } from '@nozbe/watermelondb';
-
 import { database } from '@/database/database-instance';
 import { WorkoutLogExerciseService } from '@/database/services/WorkoutLogExerciseService';
 

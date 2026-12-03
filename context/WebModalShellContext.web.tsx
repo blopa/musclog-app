@@ -6,7 +6,7 @@ import {
   useLayoutEffect,
   useState,
 } from 'react';
-import { View } from 'react-native';
+import { View, type ViewInstance } from 'react-native';
 
 type WebModalShellContextValue = {
   hostElement: HTMLElement | null;
@@ -17,7 +17,7 @@ const WebModalShellContext = createContext<WebModalShellContextValue | null>(nul
 export function WebModalShellProvider({ children }: { children: ReactNode }) {
   const [hostElement, setHostElement] = useState<HTMLElement | null>(null);
 
-  const setHostRef = useCallback((node: View | null) => {
+  const setHostRef = useCallback((node: ViewInstance | null) => {
     if (node == null) {
       setHostElement(null);
       return;

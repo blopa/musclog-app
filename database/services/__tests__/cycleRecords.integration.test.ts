@@ -4,10 +4,7 @@ import { SETTINGS } from '@/constants/settingDefinitions';
 import { cycleTestDay as day } from '@/database/services/__tests__/cycleTestSetup';
 import { livePeriods, newCycle } from '@/database/services/__tests__/cycleRecordHelpers';
 
-import { CycleHealthImportService } from '@/database/services/CycleHealthImportService';
-import { CycleTransferService } from '@/database/services/CycleTransferService';
-import { serializeCycleTransfer } from '@/utils/cycle/cycleTransfer';
-import { blankDayLog, patchDayLog, toggleSymptom } from '@/utils/cycle/dayLog';
+import { blankDayLog } from '@/utils/cycle/dayLog';
 import { Q } from '@nozbe/watermelondb';
 
 import { encryptNumber } from '@/database/encryptionHelpers';

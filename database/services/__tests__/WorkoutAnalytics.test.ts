@@ -1,24 +1,13 @@
 import './workoutAnalyticsMocks';
 
-import { database } from '@/database/database-instance';
 import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
-import {
-  calculate1RM,
-  calculateEstimated1RMForSet,
-  calculateSetVolume,
-} from '@/utils/workoutCalculator';
+import { calculate1RM, calculateEstimated1RMForSet } from '@/utils/workoutCalculator';
 import { createMockExercise } from './helpers';
 import {
   mockDatabase,
   BODY_WEIGHT_KG,
   vol,
-  SetSpec,
-  WorkoutSpec,
-  Row,
-  row,
   buildFixture,
-  matchesClause,
-  queryFixture,
   installFixture,
 } from './workoutAnalyticsFixture';
 

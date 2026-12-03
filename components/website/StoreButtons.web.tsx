@@ -263,7 +263,7 @@ export function StoreButtons() {
                 ref={qrPopoverRef}
                 role="dialog"
                 aria-labelledby="store-qr-popover-title"
-                className="border-ink/12 fixed z-[170] max-h-[calc(100vh-2rem)] w-[min(calc(100vw-2rem),30rem)] overflow-y-auto rounded-sheet border bg-bg-primary p-5"
+                className="fixed z-[170] max-h-[calc(100vh-2rem)] w-[min(calc(100vw-2rem),30rem)] overflow-y-auto rounded-sheet border border-ink/10 bg-bg-primary p-5"
                 style={{
                   top: qrPopoverTop,
                   left: qrPopoverLeft,

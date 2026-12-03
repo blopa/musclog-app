@@ -10,13 +10,7 @@ import { weeklyReviewPeriod } from '@/utils/weeklyReviewPeriod';
 import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';
 import { TrainingWeekRepository } from '@/database/repositories/TrainingWeekRepository';
 import { settingsGetMock } from './settingsGetMock';
-import {
-  targets,
-  goal,
-  trainingChoice,
-  workout,
-  useWeeklyProgressionDatabase,
-} from './weeklyProgressionHarness';
+import { trainingChoice, workout, useWeeklyProgressionDatabase } from './weeklyProgressionHarness';
 
 useWeeklyProgressionDatabase();
 

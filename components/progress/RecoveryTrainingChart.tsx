@@ -30,7 +30,7 @@ export function RecoveryTrainingChart({ allData }: RecoveryTrainingChartProps) {
               key={agg}
               onPress={() => setAggregation(agg)}
               className={`rounded-control px-3 py-1.5 ${
-                aggregation === agg ? 'bg-accent-primary' : 'bg-background-tertiary'
+                aggregation === agg ? 'bg-accent-primary' : 'bg-bg-tint'
               }`}
             >
               <Text
@@ -69,7 +69,7 @@ export function RecoveryTrainingChart({ allData }: RecoveryTrainingChartProps) {
             key={agg}
             onPress={() => setAggregation(agg)}
             className={`rounded-control px-3 py-1.5 ${
-              aggregation === agg ? 'bg-accent-primary' : 'bg-background-tertiary'
+              aggregation === agg ? 'bg-accent-primary' : 'bg-bg-tint'
             }`}
           >
             <Text

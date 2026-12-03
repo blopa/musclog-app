@@ -1,7 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 import { VoiceWeightSheet, type VoiceWeighIn } from '@/components/modals/VoiceWeightSheet';
-import { UserMetricService } from '@/database/services/UserMetricService';
 
 const mockCreateMetric = jest.fn();
 jest.mock('@/database/services/UserMetricService', () => ({

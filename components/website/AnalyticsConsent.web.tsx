@@ -116,7 +116,7 @@ export function AnalyticsConsent() {
           <button
             type="button"
             onClick={reject}
-            className="hover:bg-ink/8 flex-1 rounded-control border px-4 py-2 text-sm font-semibold text-text-primary transition-colors sm:flex-none"
+            className="flex-1 rounded-control border px-4 py-2 text-sm font-semibold text-text-primary transition-colors hover:bg-ink/10 sm:flex-none"
             style={{ borderColor: ink(0.16) }}
           >
             {t('reject')}

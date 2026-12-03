@@ -257,7 +257,7 @@ export default function Contact() {
                     <a
                       href="#"
                       aria-label="YouTube"
-                      className="hover:border-primary/40 flex h-9 w-9 items-center justify-center rounded-control border transition-colors hover:text-text-primary"
+                      className="flex h-9 w-9 items-center justify-center rounded-control border transition-colors hover:border-accent-primary/40 hover:text-text-primary"
                       style={{
                         backgroundColor: ink(0.04),
                         borderColor: ink(0.1),
@@ -271,7 +271,7 @@ export default function Contact() {
                     <a
                       href="#"
                       aria-label="X (Twitter)"
-                      className="hover:border-primary/40 flex h-9 w-9 items-center justify-center rounded-control border transition-colors hover:text-text-primary"
+                      className="flex h-9 w-9 items-center justify-center rounded-control border transition-colors hover:border-accent-primary/40 hover:text-text-primary"
                       style={{
                         backgroundColor: ink(0.04),
                         borderColor: ink(0.1),

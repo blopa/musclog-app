@@ -124,7 +124,7 @@ export function EndWorkoutModal({
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={t('common.close')}
-                    className="active:bg-bg-card-elevated h-10 w-10 shrink-0 items-center justify-center rounded-full bg-bg-tint"
+                    className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-bg-tint active:bg-bg-cardElevated"
                     onPress={isBusy ? undefined : onClose}
                     disabled={isBusy}
                   >

@@ -241,7 +241,7 @@ export function ExerciseGoalDetailModal({
                 {projection ? `${formatRoundedDecimal(projection.progressPercent, 2)}%` : '—'}
               </Text>
             </View>
-            <View className="bg-surface-variant h-2.5 w-full overflow-hidden rounded-full">
+            <View className="h-2.5 w-full overflow-hidden rounded-full bg-bg-tint">
               <View
                 className="h-full bg-accent-primary"
                 style={{

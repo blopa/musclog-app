@@ -22,7 +22,7 @@ import { TimePickerModal } from './TimePickerModal';
 const DATE_TIME_FIELD_CLASS = 'grow basis-[240px]';
 
 function SectionDivider() {
-  return <View className="bg-background-white10 h-px" />;
+  return <View className="h-px bg-border-default" />;
 }
 
 type EditWorkoutMetadataModalProps = {

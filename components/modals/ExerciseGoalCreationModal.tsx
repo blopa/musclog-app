@@ -487,7 +487,7 @@ export default function ExerciseGoalCreationModal({
             <ActivityIndicator size="small" color={theme.colors.accent.primary} />
           ) : null}
           {!isLoadingHistory ? (
-            <View className="bg-surface-variant rounded-card p-4">
+            <View className="rounded-card bg-bg-tint p-4">
               {current1RM !== null ? (
                 <Text className="text-sm text-text-primary">
                   {t('exerciseGoals.creation.currentEstimated1RM', {
@@ -609,7 +609,7 @@ export default function ExerciseGoalCreationModal({
             </View>
           ) : null}
 
-          <View className="bg-surface-variant mt-4 flex-row items-start gap-3 rounded-card p-4">
+          <View className="mt-4 flex-row items-start gap-3 rounded-card bg-bg-tint p-4">
             <Lightbulb size={20} color={theme.colors.accent.primary} />
             <Text className="flex-1 text-sm text-text-secondary">
               {isRealistic

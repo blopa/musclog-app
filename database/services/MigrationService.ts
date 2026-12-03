@@ -1356,13 +1356,13 @@ export class MigrationService {
             await database.write(async () => {
               await database.get<WorkoutTemplateSet>('workout_template_sets').create((ts) => {
                 ts.templateExerciseId = templateExercise.id;
-                ts.targetReps = Number(oldSet.reps) ?? 0;
-                ts.targetWeight = Number(oldSet.weight) ?? 0;
+                ts.targetReps = Number(oldSet.reps) || 0;
+                ts.targetWeight = Number(oldSet.weight) || 0;
                 ts.restTimeAfter =
                   oldSet.restTime != null && oldSet.restTime !== ''
                     ? Number(oldSet.restTime)
                     : undefined;
-                ts.setOrder = Number(oldSet.setOrder) ?? 0;
+                ts.setOrder = Number(oldSet.setOrder) || 0;
                 ts.setType = oldSet.isDropSet ? 'drop_set' : 'normal';
                 const createdAt = this.convertTimestamp(oldSet.createdAt);
                 ts.createdAt = createdAt;
@@ -1488,10 +1488,10 @@ export class MigrationService {
             await database.write(async () => {
               await database.get<WorkoutLogSet>('workout_log_sets').create((ls) => {
                 ls.logExerciseId = logExercise.id;
-                ls.reps = Number(oldSet.reps) ?? 0;
+                ls.reps = Number(oldSet.reps) || 0;
                 ls.weight = this.setWeightKg(oldSet);
                 ls.partials = undefined;
-                ls.restTimeAfter = Number(oldSet.restTime) ?? 0;
+                ls.restTimeAfter = Number(oldSet.restTime) || 0;
                 ls.repsInReserve = 0;
                 ls.rirRecorded = false;
                 ls.difficultyLevel = difficultyLevel;

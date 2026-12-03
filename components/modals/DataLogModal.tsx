@@ -1,7 +1,7 @@
 import { Q } from '@nozbe/watermelondb';
 import MaterialIcons from '@react-native-vector-icons/material-icons/static';
 import type { TFunction } from 'i18next';
-import { type ComponentProps, useEffect, useState } from 'react';
+import { type ComponentProps, type ComponentType, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -548,6 +548,26 @@ export type DataLogModalData = {
   refresh: () => Promise<void>;
 };
 
+type ItemIconProps = { size: number; color: string };
+
+const EditIcon: ComponentType<ItemIconProps> = (props) => <MaterialIcons name="edit" {...props} />;
+const DuplicateIcon: ComponentType<ItemIconProps> = (props) => (
+  <MaterialIcons name="content-copy" {...props} />
+);
+const RegenerateIcon: ComponentType<ItemIconProps> = (props) => (
+  <MaterialIcons name="refresh" {...props} />
+);
+const DeleteIcon: ComponentType<ItemIconProps> = (props) => (
+  <MaterialIcons name="delete" {...props} />
+);
+const FavoriteStarIcon: ComponentType<ItemIconProps> = (props) => (
+  <MaterialIcons name="star" {...props} />
+);
+const FavoriteStarBorderIcon: ComponentType<ItemIconProps> = (props) => (
+  <MaterialIcons name="star-border" {...props} />
+);
+const CreateIcon: ComponentType<ItemIconProps> = (props) => <MaterialIcons name="add" {...props} />;
+
 type DataLogModalProps = {
   visible: boolean;
   onClose: () => void;
@@ -1084,27 +1104,11 @@ export function DataLogModal({
       return [];
     }
 
-    const EditIcon = (props: { size: number; color: string }) => (
-      <MaterialIcons name="edit" {...props} />
-    );
-    const DuplicateIcon = (props: { size: number; color: string }) => (
-      <MaterialIcons name="content-copy" {...props} />
-    );
-    const RegenerateIcon = (props: { size: number; color: string }) => (
-      <MaterialIcons name="refresh" {...props} />
-    );
-    const DeleteIcon = (props: { size: number; color: string }) => (
-      <MaterialIcons name="delete" {...props} />
-    );
-    const FavoriteIcon = (props: { size: number; color: string }) => (
-      <MaterialIcons name={selectedItem.isFavorite ? 'star' : 'star-border'} {...props} />
-    );
-
     const menuItems: BottomPopUpMenuItem[] = [];
 
     if (variant === 'meal' || variant === 'food') {
       menuItems.push({
-        icon: FavoriteIcon,
+        icon: selectedItem.isFavorite ? FavoriteStarIcon : FavoriteStarBorderIcon,
         iconColor: theme.colors.text.primary,
         title: selectedItem.isFavorite
           ? translations.favoriteRemoveTitle
@@ -1244,10 +1248,6 @@ export function DataLogModal({
   };
 
   const getCreateMenuItems = (): BottomPopUpMenuItem[] => {
-    const CreateIcon = (props: { size: number; color: string }) => (
-      <MaterialIcons name="add" {...props} />
-    );
-
     const menuItems: BottomPopUpMenuItem[] = [];
 
     switch (variant) {
