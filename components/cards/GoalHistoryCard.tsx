@@ -1,5 +1,4 @@
 import { History, Pencil, RefreshCw, Trash2 } from 'lucide-react-native';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -8,7 +7,7 @@ import { EatingPhaseBadge } from '@/components/EatingPhaseBadge';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { type EatingPhaseUI } from '@/types/EatingPhaseUI';
@@ -55,13 +54,20 @@ export function GoalHistoryCard({
   const weightUnitKey = getWeightUnitI18nKey(units);
   const weightDisplay =
     goal.weight != null ? formatDisplayWeightKg(locale, units, goal.weight) : null;
-  const [menuVisible, setMenuVisible] = useState(false);
+  const [menuVisible, setMenuVisible] = useKeyedState<boolean>(
+    (previous) => {
+      if (previous === undefined) {
+        return false;
+      }
 
-  useOnChange(isRegenerating, (previous, next) => {
-    if (previous && !next) {
-      setMenuVisible(false);
-    }
-  });
+      if (previous.deps[0] && !isRegenerating) {
+        return false;
+      }
+
+      return previous.value;
+    },
+    [isRegenerating]
+  );
 
   const hasMenu = onEdit != null || onDelete != null;
 

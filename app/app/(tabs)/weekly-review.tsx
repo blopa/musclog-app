@@ -37,7 +37,7 @@ import { SettingsService } from '@/database/services/SettingsService';
 import { WeeklyReviewService } from '@/database/services/WeeklyReviewService';
 import { useComebackState } from '@/hooks/useComebackState';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 import { useWeeklyReviewOverview } from '@/hooks/useWeeklyReviewOverview';
 import { NutritionNotificationService } from '@/services/NutritionNotificationService';
@@ -74,24 +74,22 @@ export default function WeeklyReviewScreen() {
     checkinId?: string;
     reviewDay?: string;
   }>();
-  const [selectedReview, setSelectedReview] = useState<string | undefined>(params.reviewId);
-  const [requestedDay, setRequestedDay] = useState(params.reviewDay);
+  const paramsDeps = [params.reviewId, params.reviewDay, params.checkinId];
+  const [selectedReview, setSelectedReview] = useKeyedState<string | undefined>(
+    () => params.reviewId,
+    paramsDeps
+  );
+  const [requestedDay, setRequestedDay] = useKeyedState(() => params.reviewDay, paramsDeps);
   const { data, legacy, loadError, reload } = useWeeklyReviewOverview(selectedReview, requestedDay);
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
   const reviewMomentCountedRef = useRef(false);
   const comeback = useComebackState();
-  const [panel, setPanel] = useState(() => linkedPanel(params.checkinId));
+  const [panel, setPanel] = useKeyedState<ReviewPanel | null>(
+    (previous) => linkedPanel(params.checkinId) ?? previous?.value ?? null,
+    paramsDeps
+  );
   const closePanel = () => setPanel(null);
-  const paramsKey = `${params.reviewId ?? ''}|${params.reviewDay ?? ''}|${params.checkinId ?? ''}`;
-  useOnChange(paramsKey, () => {
-    setSelectedReview(params.reviewId);
-    setRequestedDay(params.reviewDay);
-    const linked = linkedPanel(params.checkinId);
-    if (linked) {
-      setPanel(linked);
-    }
-  });
   const [reminder, setReminder] = useState(false);
   const [showAllHistory, setShowAllHistory] = useState(false);
   const [welcomeSeen, setWelcomeSeen] = useState<boolean | null>(null);

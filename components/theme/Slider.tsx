@@ -34,21 +34,15 @@ export function Slider({
 }: SliderProps) {
   const theme = useTheme();
   const [containerWidth, setContainerWidth] = useState(0);
-  const [displayValue, setDisplayValue] = useState(value);
-
-  if (!Object.is(value, displayValue)) {
-    setDisplayValue(value);
-  }
 
   const handleValueChange = (val: number) => {
-    setDisplayValue(val);
     if (val !== value) {
       onChange(val);
     }
   };
 
   const thumbRadius = theme.spacing.padding.md;
-  const progress = (displayValue - min) / (max - min);
+  const progress = (value - min) / (max - min);
   const effectiveTrackWidth = Math.max(0, containerWidth - thumbRadius * 2);
   const fillWidth = thumbRadius + effectiveTrackWidth * progress;
 

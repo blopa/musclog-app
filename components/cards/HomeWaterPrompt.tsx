@@ -1,7 +1,7 @@
 import { CheckCircle2, CircleOff, Droplets } from 'lucide-react-native';
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppState, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -13,6 +13,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { Button } from '@/components/theme/Button';
 import { SettingsService } from '@/database/services/SettingsService';
 import { UserMetricService } from '@/database/services/UserMetricService';
+import { useClock } from '@/hooks/useClock';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -24,22 +25,6 @@ import { getCurrentTimezone } from '@/utils/timezone';
 import { GenericCard } from './GenericCard';
 
 const CLOCK_TICK_MS = 60_000;
-
-function subscribeToClock(onChange: () => void): () => void {
-  const intervalId = setInterval(onChange, CLOCK_TICK_MS);
-  const appStateSubscription = AppState.addEventListener('change', (nextState) => {
-    if (nextState === 'active') {
-      onChange();
-    }
-  });
-
-  return () => {
-    clearInterval(intervalId);
-    appStateSubscription.remove();
-  };
-}
-
-const getClockSnapshot = () => Math.floor(Date.now() / CLOCK_TICK_MS) * CLOCK_TICK_MS;
 
 type HomeWaterPromptProps = {
   tdee: number;
@@ -88,7 +73,7 @@ export function HomeWaterPrompt({
     };
   }, []);
 
-  const nowMs = useSyncExternalStore(subscribeToClock, getClockSnapshot, getClockSnapshot);
+  const nowMs = useClock(CLOCK_TICK_MS);
   const now = useMemo(() => new Date(nowMs), [nowMs]);
 
   const todayDayStartMs = useMemo(() => localDayStartMs(now), [now]);
@@ -146,7 +131,6 @@ export function HomeWaterPrompt({
   }));
 
   useEffect(() => {
-    // eslint-disable-next-line react-you-might-not-need-an-effect/no-pass-live-state-to-parent -- visibility is driven by the exit animation's completion callback, so the parent can only be told from an effect
     onVisibilityChange?.(isActuallyVisible);
   }, [isActuallyVisible, onVisibilityChange]);
 

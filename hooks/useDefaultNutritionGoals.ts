@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { NutritionGoals } from '@/components/NutritionGoalsBody';
 import { EatingPhase, FitnessGoal, Gender, LiftingExperience } from '@/database/models';
 import { UserMetricService } from '@/database/services/UserMetricService';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import {
   calculateNutritionPlan,
@@ -60,16 +60,10 @@ export function useDefaultNutritionGoals(eatingPhase: EatingPhase = 'maintain') 
     getFallbackDefaults(eatingPhase)
   );
   const [planData, setPlanData] = useState<PlanData | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  const startLoading = () => {
-    setIsLoading(true);
-  };
-
-  useOnChange(user, startLoading);
-  useOnChange(eatingPhase, startLoading);
-  useOnChange(disableMinimumCalories, startLoading);
-  useOnChange(useBfForCalculations, startLoading);
+  const [isLoading, setIsLoading] = useKeyedState(
+    () => true,
+    [user, eatingPhase, disableMinimumCalories, useBfForCalculations]
+  );
 
   useEffect(() => {
     let isMounted = true;
@@ -170,7 +164,7 @@ export function useDefaultNutritionGoals(eatingPhase: EatingPhase = 'maintain') 
     return () => {
       isMounted = false;
     };
-  }, [user, eatingPhase, disableMinimumCalories, useBfForCalculations]);
+  }, [user, eatingPhase, disableMinimumCalories, useBfForCalculations, setIsLoading]);
 
   return { defaults, isLoading, planData };
 }

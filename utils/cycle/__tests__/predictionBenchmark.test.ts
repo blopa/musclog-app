@@ -48,7 +48,7 @@ const results = SYNTHETIC_PROFILES.map((_, index) => runProfile(index));
 const byProfile = (id: string) => results.find((r) => r.profile === id)!;
 
 if (process.env.CYCLE_BENCHMARK_REPORT) {
-  // eslint-disable-next-line no-console
+   
   console.table(
     results.map((r) => ({
       ...r,

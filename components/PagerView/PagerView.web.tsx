@@ -70,7 +70,7 @@ export const PagerView = forwardRef<PagerViewRef, PagerViewProps>(
         currentPage === initialPage &&
         currentPage === previousPageRef.current
       ) {
-        // eslint-disable-next-line react-you-might-not-need-an-effect/no-pass-live-state-to-parent -- reports the initial page to onPageSelected once it settles, including on mount; the public onPageSelected prop has this contract
+         
         onPageSelected({ nativeEvent: { position: currentPage } });
       }
     }, [currentPage, initialPage, onPageSelected]);

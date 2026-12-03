@@ -8,7 +8,7 @@ import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';
 import type { ProgressiveOverloadDataPoint } from '@/database/services/WorkoutAnalytics';
 import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
 import { WorkoutService } from '@/database/services/WorkoutService';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import type { ProjectionResult } from '@/utils/exerciseGoalProjection';
 
 interface UseExerciseGoalProgressResult {
@@ -31,14 +31,11 @@ export function useExerciseGoalProgress(goal: ExerciseGoal): UseExerciseGoalProg
   const [muscleGroup, setMuscleGroup] = useState<MuscleGroup | null>(null);
   const [hasPerformed1RMDate, setHasPerformed1RMDate] = useState<number | null>(null);
   const [recentAverage1RM, setRecentAverage1RM] = useState<number | null>(null);
-  const [currentBaseline1rm, setCurrentBaseline1rm] = useState<number | null>(
-    () => goal.baseline1rm ?? null
+  const [currentBaseline1rm, setCurrentBaseline1rm] = useKeyedState<number | null>(
+    () => goal.baseline1rm ?? null,
+    [goal.id, goal.baseline1rm]
   );
   const [isLoading, setIsLoading] = useState(true);
-
-  useOnChange(`${goal.id}|${goal.baseline1rm}`, () => {
-    setCurrentBaseline1rm(goal.baseline1rm ?? null);
-  });
 
   const loadData = useCallback(async () => {
     setIsLoading(true);
@@ -170,7 +167,7 @@ export function useExerciseGoalProgress(goal: ExerciseGoal): UseExerciseGoalProg
     } finally {
       setIsLoading(false);
     }
-  }, [goal.id, goal.exerciseId, goal.goalType, loadData]);
+  }, [goal.id, goal.exerciseId, goal.goalType, loadData, setCurrentBaseline1rm]);
 
   return {
     projection,

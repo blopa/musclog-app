@@ -1,6 +1,7 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 
 import { findAlternateBarcodeSource } from '@/hooks/useFoodProductDetails';
+import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import {
   type BarcodeSearchProduct,
   inferBarcodeNutritionSource,
@@ -9,6 +10,7 @@ import {
 import { handleError } from '@/utils/handleError';
 
 type UseAlternateBarcodeSourceParams = {
+  visible: boolean;
   barcode: string | null | undefined;
   productDetails: ProductDetailsQueryData | null | undefined;
   productFromSearch?: BarcodeSearchProduct | null;
@@ -17,6 +19,7 @@ type UseAlternateBarcodeSourceParams = {
 };
 
 export function useAlternateBarcodeSource({
+  visible,
   barcode,
   productDetails,
   productFromSearch = null,
@@ -24,9 +27,10 @@ export function useAlternateBarcodeSource({
   onExhausted,
 }: UseAlternateBarcodeSourceParams) {
   const [refetchedProductDetails, setRefetchedProductDetails] =
-    useState<ProductDetailsQueryData | null>(null);
-  const [isRefetchingSource, setIsRefetchingSource] = useState(false);
-  const [alternateSourceLookupFailed, setAlternateSourceLookupFailed] = useState(false);
+    useSubModalState<ProductDetailsQueryData | null>(visible, null);
+  const [isRefetchingSource, setIsRefetchingSource] = useSubModalVisibility(visible);
+  const [alternateSourceLookupFailed, setAlternateSourceLookupFailed] =
+    useSubModalVisibility(visible);
 
   const tryAnotherSource = useCallback(async () => {
     if (!barcode) {
@@ -60,19 +64,15 @@ export function useAlternateBarcodeSource({
     refetchedProductDetails,
     errorContext,
     onExhausted,
+    setAlternateSourceLookupFailed,
+    setIsRefetchingSource,
+    setRefetchedProductDetails,
   ]);
-
-  const reset = useCallback(() => {
-    setRefetchedProductDetails(null);
-    setIsRefetchingSource(false);
-    setAlternateSourceLookupFailed(false);
-  }, []);
 
   return {
     refetchedProductDetails,
     isRefetchingSource,
     alternateSourceLookupFailed,
     tryAnotherSource,
-    reset,
   };
 }

@@ -29,8 +29,8 @@ import {
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
-import { useOnChange } from '@/hooks/useOnChange';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
@@ -138,9 +138,17 @@ export function CreateMealModal({
   const stepDisplay = units === 'imperial' ? 0.5 : 10;
   const stepAmount = units === 'imperial' ? displayToGrams(0.5, units) : 10;
   const { showSnackbar } = useSnackbar();
-  const [mealName, setMealName] = useState(meal?.name ?? '');
-  const [mealDescription, setMealDescription] = useState(meal?.description ?? '');
-  const [imageUrl, setImageUrl] = useState<string | undefined>(meal?.imageUrl ?? undefined);
+  const [mealName, setMealName] = useKeyedState<string>(() => meal?.name ?? '', [meal]);
+  const [mealDescription, setMealDescription] = useKeyedState<string>(
+    () => meal?.description ?? '',
+    [meal]
+  );
+  const [imageUrl, setImageUrl] = useKeyedState<string | undefined>(
+    () => meal?.imageUrl ?? undefined,
+    [meal]
+  );
+  const isQuickTrack = mode === 'quickTrack';
+  const quickLogDate = visible && isQuickTrack && logDate ? logDate : undefined;
   const [isAddFoodVisible, setIsAddFoodVisible] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isConfirmationModalVisible, setIsConfirmationModalVisible] = useState(false);
@@ -148,32 +156,42 @@ export function CreateMealModal({
   const [deleteMealConfirmVisible, setDeleteMealConfirmVisible] = useSubModalVisibility(visible);
   const [isDeletingMeal, setIsDeletingMeal] = useState(false);
   const [ingredientToRemoveId, setIngredientToRemoveId] = useState<string | null>(null);
-  const [selectedDate, setSelectedDate] = useState(() =>
-    localCalendarDayDate(logDate ?? new Date())
+  const [selectedDate, setSelectedDate] = useKeyedState<Date>(
+    (previous) => {
+      if (previous === undefined) {
+        return localCalendarDayDate(logDate ?? new Date());
+      }
+
+      if (quickLogDate) {
+        return localCalendarDayDate(quickLogDate);
+      }
+
+      return previous.value;
+    },
+    [quickLogDate]
   );
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [selectedMealType, setSelectedMealType] = useState<MealType>(initialMealType);
   const [saveToMyMeals, setSaveToMyMeals] = useState(false);
-  const [mealAmountGrams, setMealAmountGrams] = useState(() => {
-    if (mode !== 'quickTrack') {
-      return 0;
-    }
-
-    return (meal?.nutritionBasis ?? 'per_recipe') === 'per_recipe'
-      ? (meal?.preparedWeightGrams ?? 0)
-      : 1;
-  });
-  const [preparedWeightGrams, setPreparedWeightGrams] = useState<number | undefined>(
-    meal?.preparedWeightGrams ?? undefined
+  const [preparedWeightGrams, setPreparedWeightGrams] = useKeyedState<number | undefined>(
+    () => meal?.preparedWeightGrams ?? undefined,
+    [meal]
   );
-  const [nutritionBasis, setNutritionBasis] = useState<'per_recipe' | 'per_serving' | 'per_gram'>(
-    meal?.nutritionBasis ?? 'per_recipe'
+  const [nutritionBasis, setNutritionBasis] = useKeyedState<
+    'per_recipe' | 'per_serving' | 'per_gram'
+  >(() => meal?.nutritionBasis ?? 'per_recipe', [meal]);
+  const [recipeServingsCount, setRecipeServingsCount] = useKeyedState<number>(
+    () => meal?.recipeServingsCount ?? 1,
+    [meal]
   );
-  const [recipeServingsCount, setRecipeServingsCount] = useState(meal?.recipeServingsCount ?? 1);
-  const [defaultPortionName, setDefaultPortionName] = useState(meal?.defaultPortionName ?? '');
-  const [servingGrams, setServingGrams] = useState(meal?.servingGrams ?? 100);
-
-  const isQuickTrack = mode === 'quickTrack';
+  const [defaultPortionName, setDefaultPortionName] = useKeyedState<string>(
+    () => meal?.defaultPortionName ?? '',
+    [meal]
+  );
+  const [servingGrams, setServingGrams] = useKeyedState<number>(
+    () => meal?.servingGrams ?? 100,
+    [meal]
+  );
 
   const { ingredients, setIngredients, removedMealFoodIdsRef } = useEditMealIngredients(
     isQuickTrack ? undefined : meal
@@ -202,17 +220,6 @@ export function CreateMealModal({
     }
   };
 
-  useOnChange(meal, (_previous, next) => {
-    setMealName(next?.name ?? '');
-    setMealDescription(next?.description ?? '');
-    setImageUrl(next?.imageUrl ?? undefined);
-    setPreparedWeightGrams(next?.preparedWeightGrams ?? undefined);
-    setNutritionBasis(next?.nutritionBasis ?? 'per_recipe');
-    setRecipeServingsCount(next?.recipeServingsCount ?? 1);
-    setDefaultPortionName(next?.defaultPortionName ?? '');
-    setServingGrams(next?.servingGrams ?? 100);
-  });
-
   useEffect(() => {
     if (visible && !meal) {
       if (!initialFoods || initialFoods.length === 0) {
@@ -223,7 +230,6 @@ export function CreateMealModal({
       let cancelled = false;
 
       Promise.all(
-        // eslint-disable-next-line react-you-might-not-need-an-effect/no-pass-data-to-parent -- async prefill of ingredients from initialFoods needs a cancellable promise; it cannot be computed during render
         initialFoods.map((item: { food: Food; amount: number }) =>
           buildIngredientFromFood(item.food, item.amount, t)
         )
@@ -244,12 +250,6 @@ export function CreateMealModal({
       };
     }
   }, [visible, initialFoods, meal, setIngredients, t]);
-
-  useOnChange(visible && isQuickTrack && logDate ? logDate : undefined, (_previous, next) => {
-    if (next) {
-      setSelectedDate(localCalendarDayDate(next));
-    }
-  });
 
   const totalMacros = useMemo(() => {
     return ingredients.reduce(
@@ -295,15 +295,26 @@ export function CreateMealModal({
 
   const referenceMealGrams = preparedWeightGrams ?? totalMealGrams;
 
-  useOnChange(
-    isQuickTrack ? `${nutritionBasis}:${referenceMealGrams}` : undefined,
-    (_previous, next) => {
-      if (next === undefined) {
-        return;
+  const quickTrackMealKey = isQuickTrack ? `${nutritionBasis}:${referenceMealGrams}` : undefined;
+  const [mealAmountGrams, setMealAmountGrams] = useKeyedState<number>(
+    (previous) => {
+      if (previous === undefined) {
+        if (mode !== 'quickTrack') {
+          return 0;
+        }
+
+        return (meal?.nutritionBasis ?? 'per_recipe') === 'per_recipe'
+          ? (meal?.preparedWeightGrams ?? 0)
+          : 1;
       }
 
-      setMealAmountGrams(nutritionBasis === 'per_recipe' ? referenceMealGrams : 1);
-    }
+      if (quickTrackMealKey === undefined) {
+        return previous.value;
+      }
+
+      return nutritionBasis === 'per_recipe' ? referenceMealGrams : 1;
+    },
+    [quickTrackMealKey]
   );
 
   const quickTrackScale = useMemo(() => {

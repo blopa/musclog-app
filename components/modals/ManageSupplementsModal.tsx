@@ -12,7 +12,7 @@ import { TextInput } from '@/components/theme/TextInput';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { Supplement } from '@/database';
 import { SupplementService } from '@/database/services/SupplementService';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { showSnackbar } from '@/utils/snackbarService';
@@ -34,14 +34,38 @@ export function ManageSupplementsModal({ visible, onClose }: ManageSupplementsMo
   const [isMenuVisible, setIsMenuVisible] = useState(false);
   const [activeMenuSupplement, setActiveMenuSupplement] = useState<Supplement | null>(null);
   const [isEditorVisible, setIsEditorVisible] = useState(false);
-  const [editingSupplement, setEditingSupplement] = useState<Supplement | null>(null);
+  const [editingSupplement, setEditingSupplement] = useSubModalState<Supplement | null>(
+    isEditorVisible,
+    null
+  );
   const [supplementToDelete, setSupplementToDelete] = useSubModalState<Supplement | null>(
     visible,
     null
   );
-  const [name, setName] = useState('');
-  const [hasReminder, setHasReminder] = useState(true);
-  const [isSaving, setIsSaving] = useState(false);
+  const editorKeyDeps = [isEditorVisible, isEditorVisible ? editingSupplement : undefined];
+  const [name, setName] = useKeyedState<string>((previous) => {
+    if (previous === undefined || !isEditorVisible) {
+      return '';
+    }
+
+    if (editingSupplement !== undefined) {
+      return editingSupplement?.name ?? '';
+    }
+
+    return previous.value;
+  }, editorKeyDeps);
+  const [hasReminder, setHasReminder] = useKeyedState<boolean>((previous) => {
+    if (previous === undefined || !isEditorVisible) {
+      return true;
+    }
+
+    if (editingSupplement !== undefined) {
+      return editingSupplement?.hasReminder ?? true;
+    }
+
+    return previous.value;
+  }, editorKeyDeps);
+  const [isSaving, setIsSaving] = useSubModalState(isEditorVisible, false);
 
   const loadSupplements = useCallback(async () => {
     setIsLoading(true);
@@ -61,22 +85,6 @@ export function ManageSupplementsModal({ visible, onClose }: ManageSupplementsMo
       void loadSupplements();
     }
   }, [visible, loadSupplements]);
-
-  useOnChange(isEditorVisible, (_previous, next) => {
-    if (!next) {
-      setName('');
-      setHasReminder(true);
-      setEditingSupplement(null);
-      setIsSaving(false);
-    }
-  });
-
-  useOnChange(isEditorVisible ? editingSupplement : undefined, (_previous, next) => {
-    if (next !== undefined) {
-      setName(next?.name ?? '');
-      setHasReminder(next?.hasReminder ?? true);
-    }
-  });
 
   const openCreateModal = () => {
     setIsMenuVisible(false);

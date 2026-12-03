@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
@@ -8,7 +7,7 @@ import { Button } from '@/components/theme/Button';
 import { Slider } from '@/components/theme/Slider';
 import type { MealType } from '@/database/models';
 import { KEEP_MEAL_TYPES, type MealTypeTarget } from '@/database/models/mealTypeTarget';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { localCalendarDayDate } from '@/utils/calendarDate';
@@ -48,39 +47,26 @@ export function MoveCopyMealModal({
 }: MoveCopyMealModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const [targetDate, setTargetDate] = useState(() => localCalendarDayDate(sourceDate));
   const offersKeep = allowKeepMealTypes && mode !== 'split';
   const initialMealType: MealTypeTarget = offersKeep ? KEEP_MEAL_TYPES : sourceMealType;
-  const [targetMealType, setTargetMealType] = useState<MealTypeTarget>(initialMealType);
+  const draftKeyDeps = [visible ? sourceDate : null, visible ? initialMealType : null];
+  const [targetDate, setTargetDate] = useKeyedState<Date>(
+    (previous) =>
+      previous === undefined || visible ? localCalendarDayDate(sourceDate) : previous.value,
+    draftKeyDeps
+  );
+  const [targetMealType, setTargetMealType] = useKeyedState<MealTypeTarget>(
+    (previous) => (previous === undefined || visible ? initialMealType : previous.value),
+    draftKeyDeps
+  );
   const [isDatePickerVisible, setIsDatePickerVisible] = useSubModalVisibility(visible);
-  const [splitPercentage, setSplitPercentage] = useState(50);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [splitPercentage, setSplitPercentage] = useKeyedState<number>(
+    (previous) => (previous === undefined || visible ? 50 : previous.value),
+    draftKeyDeps
+  );
+  const [isSubmitting, setIsSubmitting] = useSubModalVisibility(visible);
 
   const isBusy = isLoading || isSubmitting;
-
-  const resetDraft = () => {
-    setTargetDate(localCalendarDayDate(sourceDate));
-    setTargetMealType(initialMealType);
-    setSplitPercentage(50);
-  };
-
-  useOnChange(visible ? sourceDate : null, (_previous, next) => {
-    if (next) {
-      resetDraft();
-    }
-  });
-
-  useOnChange(visible ? initialMealType : null, (_previous, next) => {
-    if (next) {
-      resetDraft();
-    }
-  });
-
-  useOnChange(visible, (_previous, next) => {
-    if (!next) {
-      setIsSubmitting(false);
-    }
-  });
 
   let title = customTitle;
   if (!title) {

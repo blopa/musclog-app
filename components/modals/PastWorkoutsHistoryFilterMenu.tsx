@@ -1,5 +1,5 @@
 import { Calendar } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 
@@ -9,7 +9,7 @@ import { Button } from '@/components/theme/Button';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { Slider } from '@/components/theme/Slider';
 import { type MuscleGroup } from '@/database/models';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 
 type WorkoutType = 'all' | 'strength' | 'cardio' | 'hiit' | 'yoga';
@@ -44,25 +44,35 @@ export function PastWorkoutsHistoryFilterMenu({
   const theme = useTheme();
   const { t } = useTranslation();
 
-  const [selectedWorkoutType, setSelectedWorkoutType] = useState<WorkoutType>(
-    initialFilters?.workoutType || 'all'
+  const filtersKey = [visible ? (initialFilters ?? null) : null];
+  const [selectedWorkoutType, setSelectedWorkoutType] = useKeyedState<WorkoutType>(
+    (previous) =>
+      previous === undefined || (visible && initialFilters)
+        ? initialFilters?.workoutType || 'all'
+        : previous.value,
+    filtersKey
   );
-  const [selectedDateRange, setSelectedDateRange] = useState<DateRange>(
-    initialFilters?.dateRange || '30'
+  const [selectedDateRange, setSelectedDateRange] = useKeyedState<DateRange>(
+    (previous) =>
+      previous === undefined || (visible && initialFilters)
+        ? initialFilters?.dateRange || '30'
+        : previous.value,
+    filtersKey
   );
-  const [selectedMuscleGroups, setSelectedMuscleGroups] = useState<FilterMuscleGroup[]>(
-    initialFilters?.muscleGroups || []
+  const [selectedMuscleGroups, setSelectedMuscleGroups] = useKeyedState<FilterMuscleGroup[]>(
+    (previous) =>
+      previous === undefined || (visible && initialFilters)
+        ? initialFilters?.muscleGroups || []
+        : previous.value,
+    filtersKey
   );
-  const [minDuration, setMinDuration] = useState(initialFilters?.minDuration || 0);
-
-  useOnChange(visible ? (initialFilters ?? null) : null, (_previous, next) => {
-    if (next) {
-      setSelectedWorkoutType(next.workoutType || 'all');
-      setSelectedDateRange(next.dateRange || '30');
-      setSelectedMuscleGroups(next.muscleGroups || []);
-      setMinDuration(next.minDuration || 0);
-    }
-  });
+  const [minDuration, setMinDuration] = useKeyedState<number>(
+    (previous) =>
+      previous === undefined || (visible && initialFilters)
+        ? initialFilters?.minDuration || 0
+        : previous.value,
+    filtersKey
+  );
 
   const workoutTypes = useMemo(
     () => [

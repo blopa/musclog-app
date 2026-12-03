@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { LinearTransition } from 'react-native-reanimated';
 
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 import { Theme } from '@/theme';
 
@@ -47,13 +47,10 @@ export function OptionsMultiSelector<T extends string | number>({
   const theme = useTheme();
   const { t } = useTranslation();
   const [selectionEnabled, setSelectionEnabled] = useState(false);
-  const [orderedOptions, setOrderedOptions] = useState<SelectorOption<T>[]>(() =>
-    normalizeGroups(options)
+  const [orderedOptions, setOrderedOptions] = useKeyedState<SelectorOption<T>[]>(
+    () => normalizeGroups(options),
+    [options]
   );
-
-  useOnChange(options, (_previous, next) => {
-    setOrderedOptions(normalizeGroups(next));
-  });
 
   const isSelected = (id: T) => selectedIds.includes(id);
 

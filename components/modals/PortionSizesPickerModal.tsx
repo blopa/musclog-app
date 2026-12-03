@@ -11,7 +11,7 @@ import FoodPortion from '@/database/models/FoodPortion';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFoodPortions } from '@/hooks/useFoodPortions';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { getFoodPortionIconComponent } from '@/utils/foodPortionIcons';
@@ -80,18 +80,23 @@ function UnderlineTabs({ tabs, activeTab, onTabChange }: UnderlineTabsProps) {
   );
 }
 
+const NO_SELECTED_IDS: string[] = [];
+
 export function PortionSizesPickerModal({
   visible,
   onClose,
   onConfirm,
-  selectedIds = [],
+  selectedIds = NO_SELECTED_IDS,
   ownerType = 'food',
 }: PortionSizesPickerModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const { formatMass } = useFoodMass();
   const [searchQuery, setSearchQuery] = useState('');
-  const [localSelectedIds, setLocalSelectedIds] = useState<string[]>(selectedIds);
+  const [localSelectedIds, setLocalSelectedIds] = useKeyedState<string[]>(
+    () => selectedIds,
+    [selectedIds]
+  );
   const [isCreateModalVisible, setCreateModalVisible] = useSubModalVisibility(visible);
   const [activeTab, setActiveTab] = useState<PortionTabId>('basic');
   const [usageSummaries, setUsageSummaries] = useState<Record<string, string>>({});
@@ -109,10 +114,6 @@ export function PortionSizesPickerModal({
     batchSize: 20,
     includeAllPortionSources: true,
     visible,
-  });
-
-  useOnChange(selectedIds, (_previous, next) => {
-    setLocalSelectedIds(next);
   });
 
   const selectorOptions = useMemo((): SelectorOption<string>[] => {

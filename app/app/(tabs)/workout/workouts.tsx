@@ -48,8 +48,8 @@ import { WorkoutPlanService } from '@/database/services/WorkoutPlanService';
 import { ActiveWorkoutExistsError, WorkoutService } from '@/database/services/WorkoutService';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
-import { useOnChange } from '@/hooks/useOnChange';
 import { useIncomingOpenLink } from '@/hooks/useOpenLinkHandler';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -83,29 +83,19 @@ export default function WorkoutsScreen() {
   const { aiProvider, isAiConfigured } = useSettings();
   const canGenerateWithAi =
     isAiConfigured && !intentionNeedsCloudAi(GENERATE_MY_WORKOUTS, aiProvider ?? '');
-  const initialPreviewTemplateId = params.previewTemplateId?.trim();
-  const [previewTarget, setPreviewTarget] = useState<PreviewTarget | null>(() =>
-    initialPreviewTemplateId ? { templateId: initialPreviewTemplateId } : null
+  const [previewTarget, setPreviewTarget] = useKeyedState<PreviewTarget | null>(
+    (previous) => {
+      const id = params.previewTemplateId?.trim();
+      return id ? { templateId: id } : (previous?.value ?? null);
+    },
+    [params.previewTemplateId]
   );
   const previewTemplateId = previewTarget?.templateId ?? null;
 
-  useOnChange(params.previewTemplateId, (_previous, next) => {
-    const id = next?.trim();
-    if (id) {
-      setPreviewTarget({ templateId: id });
-    }
-  });
-
   const reminderContext = parseWorkoutReminderParams(params);
-  const [handledReminder, setHandledReminder] = useState<string | undefined>(undefined);
-  const [explainedReminder, setExplainedReminder] =
-    useState<ReturnType<typeof parseWorkoutReminderParams>>(null);
-  if (params.reminderTemplateId !== handledReminder) {
-    setHandledReminder(params.reminderTemplateId);
-    if (reminderContext) {
-      setExplainedReminder(reminderContext);
-    }
-  }
+  const [explainedReminder, setExplainedReminder] = useKeyedState<
+    ReturnType<typeof parseWorkoutReminderParams>
+  >((previous) => reminderContext ?? previous?.value ?? null, [params.reminderTemplateId]);
 
   const closeReminderExplainer = () => {
     setExplainedReminder(null);

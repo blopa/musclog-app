@@ -26,7 +26,7 @@ import { useSnackbar } from '@/context/SnackbarContext';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useAiConsentGate } from '@/hooks/useAiConsentGate';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { usePremium } from '@/hooks/usePremium';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
@@ -420,10 +420,43 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
     }
   }, [visible, flushAllPendingChanges]);
 
-  const [localKeys, setLocalKeys] = useState<Record<OwnKeyProvider, string>>(savedKeys);
-  const [localStateLlmApiKey, setLocalStateLlmApiKey] = useState(resolvedLocalLlmApiKey);
-  const [localStateLlmModel, setLocalStateLlmModel] = useState(resolvedLocalLlmModel);
-  const [localStateLlmBaseUrl, setLocalStateLlmBaseUrl] = useState(resolvedLocalLlmBaseUrl);
+  const savedDraft = useMemo(
+    () => ({
+      keys: {
+        gemini: savedKeys.gemini,
+        openai: savedKeys.openai,
+        claude: savedKeys.claude,
+      },
+      llmApiKey: resolvedLocalLlmApiKey,
+      llmModel: resolvedLocalLlmModel,
+      llmBaseUrl: resolvedLocalLlmBaseUrl,
+    }),
+    [
+      savedKeys.gemini,
+      savedKeys.openai,
+      savedKeys.claude,
+      resolvedLocalLlmApiKey,
+      resolvedLocalLlmModel,
+      resolvedLocalLlmBaseUrl,
+    ]
+  );
+
+  const [localKeys, setLocalKeys] = useKeyedState<Record<OwnKeyProvider, string>>(
+    (previous) => (previous === undefined ? savedKeys : savedDraft.keys),
+    [savedDraft]
+  );
+  const [localStateLlmApiKey, setLocalStateLlmApiKey] = useKeyedState<string>(
+    (previous) => (previous === undefined ? resolvedLocalLlmApiKey : savedDraft.llmApiKey),
+    [savedDraft]
+  );
+  const [localStateLlmModel, setLocalStateLlmModel] = useKeyedState<string>(
+    (previous) => (previous === undefined ? resolvedLocalLlmModel : savedDraft.llmModel),
+    [savedDraft]
+  );
+  const [localStateLlmBaseUrl, setLocalStateLlmBaseUrl] = useKeyedState<string>(
+    (previous) => (previous === undefined ? resolvedLocalLlmBaseUrl : savedDraft.llmBaseUrl),
+    [savedDraft]
+  );
 
   const setLocalKey = (provider: OwnKeyProvider, value: string) => {
     setLocalKeys((previous) => ({ ...previous, [provider]: value }));
@@ -460,34 +493,6 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
       saveLocalLlmConfig();
     }
   };
-
-  const savedDraft = useMemo(
-    () => ({
-      keys: {
-        gemini: savedKeys.gemini,
-        openai: savedKeys.openai,
-        claude: savedKeys.claude,
-      },
-      llmApiKey: resolvedLocalLlmApiKey,
-      llmModel: resolvedLocalLlmModel,
-      llmBaseUrl: resolvedLocalLlmBaseUrl,
-    }),
-    [
-      savedKeys.gemini,
-      savedKeys.openai,
-      savedKeys.claude,
-      resolvedLocalLlmApiKey,
-      resolvedLocalLlmModel,
-      resolvedLocalLlmBaseUrl,
-    ]
-  );
-
-  useOnChange(savedDraft, (_previous, next) => {
-    setLocalKeys(next.keys);
-    setLocalStateLlmApiKey(next.llmApiKey);
-    setLocalStateLlmModel(next.llmModel);
-    setLocalStateLlmBaseUrl(next.llmBaseUrl);
-  });
 
   const ownKeyEnabled: Record<OwnKeyProvider, boolean> = {
     gemini: debouncedEnableGoogleGemini,

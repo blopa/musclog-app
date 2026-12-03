@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-require-imports */
 const { Linter } = require('eslint');
 const rule = require('../../eslint-rules/require-sub-modal-cleanup');
 
@@ -29,9 +28,13 @@ test.each([
   'useSubModalVisibility(visible)',
   'useSubModalState(visible, null)',
   'hooks.useSubModalState(visible, null)',
+  'useKeyedState(() => null, [visible])',
 ])('accepts automatic cleanup through %s', (hook) => {
   expect(lint(hook)).toEqual([]);
 });
-test('still rejects plain state that can leave a child modal behind', () => {
-  expect(lint('useState(null)')).toEqual([expect.objectContaining({ ruleId: 'local/cleanup' })]);
-});
+test.each(['useState(null)', 'useKeyedState(() => null, [day])'])(
+  'rejects %s, which can leave a child modal behind',
+  (hook) => {
+    expect(lint(hook)).toEqual([expect.objectContaining({ ruleId: 'local/cleanup' })]);
+  }
+);

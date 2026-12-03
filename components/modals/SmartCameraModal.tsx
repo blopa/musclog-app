@@ -25,8 +25,9 @@ import {
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { recognizeText as ocrRecognizeText } from '@/services/OcrService';
 import { type MacroEstimate } from '@/utils/coachAI';
@@ -219,12 +220,16 @@ export default function SmartCameraModal({
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
   const { formatEnergyWithUnit } = useEnergyUnit();
   const [flashEnabled, setFlashEnabled] = useState(false);
-  const [cameraMode, setCameraMode] = useState<CameraMode>(
-    getSafeCameraMode(mode, isAiEnabled, isAIVisionEnabled)
+  const [cameraMode, setCameraMode] = useKeyedState<CameraMode>(
+    (previous) =>
+      previous === undefined || mode
+        ? getSafeCameraMode(mode, isAiEnabled, isAIVisionEnabled)
+        : previous.value,
+    [mode, isAiEnabled, isAIVisionEnabled]
   );
   const meal = useMealCameraSession({ visible, cameraMode });
   const { ai } = meal;
-  const [activeOverlay, setActiveOverlay] = useState<CameraOverlay | null>(null);
+  const [activeOverlay, setActiveOverlay] = useSubModalState<CameraOverlay | null>(visible, null);
   const [barcodeTextSearchValue, setBarcodeTextSearchValue] = useState('');
   const [selectedMealType, setSelectedMealType] = useState<MealType>('lunch');
 
@@ -293,18 +298,6 @@ export default function SmartCameraModal({
       serving_size: grams,
     };
   }, []);
-
-  useOnChange(mode ? [mode, isAiEnabled, isAIVisionEnabled].join('|') : null, () => {
-    if (mode) {
-      setCameraMode(getSafeCameraMode(mode, isAiEnabled, isAIVisionEnabled));
-    }
-  });
-
-  useOnChange(visible, (_previous, next) => {
-    if (!next) {
-      setActiveOverlay(null);
-    }
-  });
 
   useEffect(() => {
     if (!visible) {
@@ -397,6 +390,7 @@ export default function SmartCameraModal({
       cameraMode,
       takePhoto,
       clearError,
+      setActiveOverlay,
       note,
       formatEnergyWithUnit,
       isAIVisionEnabled,
@@ -450,17 +444,17 @@ export default function SmartCameraModal({
       clearError();
       setCameraMode(newMode);
     },
-    [clearError]
+    [clearError, setCameraMode]
   );
 
   const handleFoodDetailsClose = useCallback(() => {
     barcode.handleFoodDetailsClose();
     setActiveOverlay((prev) => (prev?.kind === 'aiLabelDetails' ? null : prev));
-  }, [barcode]);
+  }, [barcode, setActiveOverlay]);
 
   const handleAddFoodClose = useCallback(() => {
     setActiveOverlay(null);
-  }, []);
+  }, [setActiveOverlay]);
 
   const handleCreateCustomFood = useCallback(() => {
     // Close any sibling sub-modal before presenting the new one.
@@ -468,24 +462,27 @@ export default function SmartCameraModal({
     // new presentation to be silently dropped (UIViewController hierarchy bug).
     barcode.handleFoodNotFoundClose();
     setActiveOverlay({ kind: 'newCustomFood' });
-  }, [barcode]);
+  }, [barcode, setActiveOverlay]);
 
   const handleNewCustomFoodClose = useCallback(() => {
     setActiveOverlay(null);
-  }, []);
+  }, [setActiveOverlay]);
 
   const handleTrackCustomMeal = useCallback(() => {
     setActiveOverlay({ kind: 'foodSearch', initialTab: 'meals' });
-  }, []);
+  }, [setActiveOverlay]);
 
-  const handleMealTypeSelect = useCallback((mealType: MealType) => {
-    setSelectedMealType(mealType);
-    setActiveOverlay(null);
-  }, []);
+  const handleMealTypeSelect = useCallback(
+    (mealType: MealType) => {
+      setSelectedMealType(mealType);
+      setActiveOverlay(null);
+    },
+    [setActiveOverlay]
+  );
 
   const handleAiCameraPress = useCallback(() => {
     setCameraMode('ai-meal-photo');
-  }, []);
+  }, [setCameraMode]);
 
   const handleLogMeal = async (data: LogMealData) => {
     try {
@@ -508,7 +505,7 @@ export default function SmartCameraModal({
 
   const handleScanBarcodePress = useCallback(() => {
     setCameraMode('barcode-scan');
-  }, []);
+  }, [setCameraMode]);
 
   const handleSearchFoodPress = useCallback(() => {
     if (onOpenFoodSearch) {
@@ -516,14 +513,14 @@ export default function SmartCameraModal({
     } else {
       setActiveOverlay({ kind: 'foodSearch', initialTab: 'all' });
     }
-  }, [onOpenFoodSearch, selectedMealType]);
+  }, [onOpenFoodSearch, selectedMealType, setActiveOverlay]);
 
   const handleBarcodeTextSearchSubmit = useCallback(() => {
     const value = barcodeTextSearchValue.trim();
     setActiveOverlay(null);
     setBarcodeTextSearchValue('');
     barcode.handleBarcodeTextSearchSubmit(value);
-  }, [barcode, barcodeTextSearchValue]);
+  }, [barcode, barcodeTextSearchValue, setActiveOverlay]);
 
   const bottomRightControl = (
     <BottomRightControl

@@ -1,10 +1,10 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { type SettingDefinition, SETTINGS } from '@/constants/settingDefinitions';
 import type { SettingsContextType } from '@/context/SettingsContext';
 import { SettingsService } from '@/database/services/SettingsService';
 
-import { useOnChange } from './useOnChange';
+import { useKeyedState } from './useKeyedState';
 import { useSettings } from './useSettings';
 
 type SettingValue = string | boolean | number;
@@ -81,51 +81,36 @@ type OptimisticValues = { [K in DebouncedKey]: SettingsContextType[K] };
 export function useDebouncedSettings(debounceMs = 200) {
   const actualSettings = useSettings();
 
-  const [localSettings, setLocalSettings] = useState<Record<string, SettingValue>>({});
-
   const [store] = useState(createStore);
   const [hasPendingChanges, setHasPendingChanges] = useState(false);
 
-  const initialized = useRef(false);
-  useLayoutEffect(() => {
-    if (!initialized.current && !actualSettings.isLoading) {
-      initialized.current = true;
-      const keys = DEBOUNCED_SETTING_KEYS;
-
-      const initial: Record<string, SettingValue> = {};
-      for (const k of keys) {
-        if (actualSettings[k] !== undefined) {
-          initial[k] = actualSettings[k] as SettingValue;
-        }
+  const [localSettings, setLocalSettings] = useKeyedState<Record<string, SettingValue>>(
+    (previous) => {
+      const current = previous?.value ?? {};
+      if (actualSettings.isLoading) {
+        return current;
       }
 
-      setLocalSettings(initial);
-    }
-  }, [actualSettings]);
-
-  useOnChange(actualSettings, (_previous, settings) => {
-    if (settings.isLoading) {
-      return;
-    }
-
-    setLocalSettings((prev) => {
-      const next = { ...prev };
+      const keys: string[] =
+        Object.keys(current).length === 0 ? DEBOUNCED_SETTING_KEYS : Object.keys(current);
+      const next = { ...current };
       let changed = false;
-      for (const key of Object.keys(prev)) {
+      for (const key of keys) {
         if (store.pendingKeys.has(key)) {
           continue;
         }
 
-        const dbVal = settings[key as keyof typeof settings] as SettingValue;
-        if (dbVal !== undefined && prev[key] !== dbVal) {
+        const dbVal = actualSettings[key as keyof typeof actualSettings] as SettingValue;
+        if (dbVal !== undefined && current[key] !== dbVal) {
           next[key] = dbVal;
           changed = true;
         }
       }
 
-      return changed ? next : prev;
-    });
-  });
+      return changed ? next : current;
+    },
+    [actualSettings]
+  );
 
   const handleChange = useCallback(
     <K extends DebouncedKey>(settingKey: K, newValue: SettingsContextType[K]) => {
@@ -153,7 +138,7 @@ export function useDebouncedSettings(debounceMs = 200) {
         }, debounceMs)
       );
     },
-    [debounceMs, store]
+    [debounceMs, setLocalSettings, store.pendingKeys, store.pendingValues, store.timeouts]
   );
 
   const flushAllPendingChanges = useCallback(async () => {

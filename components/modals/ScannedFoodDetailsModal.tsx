@@ -9,7 +9,7 @@ import {
   PlusCircle,
   ScanLine,
 } from 'lucide-react-native';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 
@@ -35,8 +35,9 @@ import { useAlternateBarcodeSource } from '@/hooks/useAlternateBarcodeSource';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodEditForm } from '@/hooks/useFoodEditForm';
 import { useFoodProductDetails } from '@/hooks/useFoodProductDetails';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { isSuccessFoodDetailProductState } from '@/types/guards/openFoodFacts';
 import {
@@ -85,20 +86,23 @@ export function ScannedFoodDetailsModal({
   const decimalSeparator = useMemo(() => getDecimalSeparator(locale), [locale]);
   const { energyUnit, unitLabel, toDisplay } = useEnergyUnit();
   const { intuitiveEatingMode, alwaysAllowFoodEditing } = useSettings();
-  const [amount, setAmount] = useState(100);
-  const [localCanEdit, setLocalCanEdit] = useState(alwaysAllowFoodEditing);
+  const [amount, setAmount] = useSubModalState(visible, 100);
+  const [localCanEdit, setLocalCanEdit] = useKeyedState(
+    () => alwaysAllowFoodEditing,
+    [alwaysAllowFoodEditing, visible]
+  );
 
   const { data: productData, isLoading } = useFoodProductDetails(barcode);
 
-  const enableEditing = useCallback(() => setLocalCanEdit(true), []);
+  const enableEditing = useCallback(() => setLocalCanEdit(true), [setLocalCanEdit]);
 
   const {
     refetchedProductDetails,
     isRefetchingSource,
     alternateSourceLookupFailed,
     tryAnotherSource: handleTryAnotherSource,
-    reset: resetAlternateSource,
   } = useAlternateBarcodeSource({
+    visible,
     barcode,
     productDetails: productData,
     errorContext: 'ScannedFoodDetailsModal.handleTryAnotherSource',
@@ -116,10 +120,6 @@ export function ScannedFoodDetailsModal({
       (effectiveProductDetails as any)?.source === 'usda' ||
       (effectiveProductDetails as any)?.source === 'musclog')
   );
-
-  useOnChange(alwaysAllowFoodEditing, (_previous, next) => {
-    setLocalCanEdit(next);
-  });
 
   const rawNutritionalData = useMemo(() => {
     if (isSuccessFoodDetailProductState(effectiveProductDetails)) {
@@ -171,21 +171,11 @@ export function ScannedFoodDetailsModal({
     saveEditPopUp: handleSaveEditPopUp,
     acceptInferredCalories: handleAcceptInferredCalories,
     handleEditFormNumericChange,
-    reset: resetEditForm,
-  } = useFoodEditForm({ decimalSeparator, energyUnit, inferredCaloriesPer100g });
+  } = useFoodEditForm({ visible, decimalSeparator, energyUnit, inferredCaloriesPer100g });
 
   const { openScanner, scanner } = useBarcodeCameraModal(visible, (data) =>
     setEditForm((prev) => (prev ? { ...prev, barcode: data } : null))
   );
-
-  useOnChange(visible, (_previous, next) => {
-    if (!next) {
-      setAmount(100);
-      resetEditForm();
-      resetAlternateSource();
-      setLocalCanEdit(alwaysAllowFoodEditing);
-    }
-  });
 
   const effectiveMicrosPer100g = useMemo(
     () => ({

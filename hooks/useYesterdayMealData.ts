@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { type MealType } from '@/database/models';
 import NutritionLog from '@/database/models/NutritionLog';
 import { NutritionService } from '@/database/services/NutritionService';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import {
   localCalendarDayDate,
   localCalendarDayDateFromDayKeyMs,
@@ -33,14 +33,17 @@ export function useYesterdayMealData({ visible, mealType, logDate }: UseYesterda
 } {
   const [yesterdayMealData, setYesterdayMealData] = useState<YesterdayMealData | null>(null);
   const loadKey = visible && mealType ? `${mealType}|${logDate?.getTime() ?? ''}` : null;
-  const [isLoadingYesterday, setIsLoadingYesterday] = useState(loadKey !== null);
-  const [hasItemsTrackedForSelectedDate, setHasItemsTrackedForSelectedDate] = useState(false);
+  const [isLoadingYesterday, setIsLoadingYesterday] = useKeyedState<boolean>(
+    (previous) => {
+      if (previous === undefined) {
+        return loadKey !== null;
+      }
 
-  useOnChange(loadKey, (_previous, next) => {
-    if (next !== null) {
-      setIsLoadingYesterday(true);
-    }
-  });
+      return loadKey === null ? previous.value : true;
+    },
+    [loadKey]
+  );
+  const [hasItemsTrackedForSelectedDate, setHasItemsTrackedForSelectedDate] = useState(false);
 
   useEffect(() => {
     if (!visible || !mealType) {
@@ -114,7 +117,7 @@ export function useYesterdayMealData({ visible, mealType, logDate }: UseYesterda
     return () => {
       mounted = false;
     };
-  }, [visible, mealType, logDate]);
+  }, [visible, mealType, logDate, setIsLoadingYesterday]);
 
   const active = visible && !!mealType;
   return {

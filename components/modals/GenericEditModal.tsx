@@ -11,7 +11,7 @@ import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { StepperInput } from '@/components/theme/StepperInput';
 import { TextInput } from '@/components/theme/TextInput';
 import { ToggleInput } from '@/components/theme/ToggleInput';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { localDayStartMs } from '@/utils/calendarDate';
@@ -47,18 +47,15 @@ export function GenericEditModal({
 }: GenericEditModalProps) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
-  const [formValues, setFormValues] = useState<EditFormValues>(initialValues);
+  const [formValues, setFormValues] = useKeyedState<EditFormValues>(
+    (previous) => (previous === undefined || visible ? initialValues : previous.value),
+    [visible ? initialValues : null]
+  );
   const [isSaving, setIsSaving] = useState(false);
   const [datePickerVisible, setDatePickerVisible] = useSubModalVisibility(visible);
   const [currentDateFieldKey, setCurrentDateFieldKey] = useState<string | null>(null);
   const [selectMenuVisible, setSelectMenuVisible] = useSubModalVisibility(visible);
   const [currentSelectFieldKey, setCurrentSelectFieldKey] = useState<string | null>(null);
-
-  useOnChange(visible ? initialValues : null, (_previous, next) => {
-    if (next) {
-      setFormValues(next);
-    }
-  });
 
   const handleFieldChange = (key: string, value: any) => {
     setFormValues((prev) => ({

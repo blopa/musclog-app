@@ -19,6 +19,7 @@ import {
   SEVERITY_LABEL_KEYS,
 } from '@/constants/cycle';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
@@ -82,19 +83,13 @@ export function CycleDaySheet({ visible, onClose, day }: CycleDaySheetProps) {
     };
   };
 
-  const [session, setSession] = useState<{ day: number; open: boolean }>({ day, open: false });
-  const [draft, setDraft] = useState<Draft>(draftFor);
-  if (visible && (!session.open || session.day !== day)) {
-    setSession({ day, open: true });
-    setDraft(draftFor());
-  } else if (!visible && session.open) {
-    setSession({ day, open: false });
-  }
+  const [draft, setDraft] = useKeyedState<Draft>(
+    (previous) => (visible || previous === undefined ? draftFor() : previous.value),
+    [visible, day]
+  );
 
   const loadedMood = moods.find((m) => m.date === day)?.value ?? null;
-  if (!draft.moodTouched && !moodsLoading && draft.mood !== loadedMood) {
-    setDraft({ ...draft, mood: loadedMood });
-  }
+  const mood = draft.moodTouched || moodsLoading ? draft.mood : loadedMood;
 
   const [isSaving, setIsSaving] = useState(false);
   const [confirmClear, setConfirmClear] = useSubModalVisibility(visible);
@@ -326,10 +321,10 @@ export function CycleDaySheet({ visible, onClose, day }: CycleDaySheetProps) {
           <Text className="text-xs text-text-secondary">{moodHint}</Text>
           <MoodSelectorCard
             disabled={moodsLoading || moodsError || isSaving}
-            value={draft.mood ?? -1}
+            value={mood ?? -1}
             onChange={(value) => update({ mood: value, moodTouched: true })}
           />
-          {draft.mood != null && !moodsError ? (
+          {mood != null && !moodsError ? (
             <TextButton
               label={t('cycle.personalize.clearMood')}
               onPress={() => update({ mood: null, moodTouched: true })}

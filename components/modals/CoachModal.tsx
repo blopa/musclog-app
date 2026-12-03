@@ -70,6 +70,7 @@ import { type ExtendedIMessage, useChatMessages } from '@/hooks/useChatMessages'
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
 import { useHostedWaitCue } from '@/hooks/useHostedWaitCue';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
@@ -93,6 +94,13 @@ import { FullScreenModal } from './FullScreenModal';
 import { LogMealModal } from './LogMealModal';
 import PastWorkoutDetailModal from './PastWorkoutDetailModal';
 import { WorkoutMusclesModal } from './WorkoutMusclesModal';
+
+function attachmentFromBase64(base64: string): { uri: string; base64: string } {
+  return {
+    uri: base64.startsWith('data:') ? base64 : `data:image/jpeg;base64,${base64}`,
+    base64,
+  };
+}
 
 const getPendingIntentionDisplayText = (pendingIntention: ChatIntention, t: TFunction): string =>
   t(COACH_INTENTIONS[pendingIntention].bannerLabelKey);
@@ -657,8 +665,6 @@ export function CoachModal({
     addPendingCoachMessage,
     clearPendingCoachMessage,
     failedMessageText,
-    failedMessageImage,
-    clearFailedMessageImage,
     clearFailedMessageText,
     ephemeralErrorAsMessage,
     isCreditsError,
@@ -688,7 +694,11 @@ export function CoachModal({
     fats: number;
     ingredients: TrackMealIngredient[];
   } | null>(null);
-  const [attachedImage, setAttachedImage] = useState<{ uri: string; base64: string } | null>(null);
+  const [storedImage, setAttachedImage] = useKeyedState<{ uri: string; base64: string } | null>(
+    () => null,
+    [pendingIntention]
+  );
+  const attachedImage = pendingIntention === TRACK_MEAL ? storedImage : null;
   const [photoSent, setPhotoSent] = useState(false);
   const photoSendInProgress = isSending && (attachedImage !== null || photoSent);
   const [isMenuVisible, setIsMenuVisible] = useSubModalVisibility(visible);
@@ -730,26 +740,6 @@ export function CoachModal({
     }
   }, [visible, conversationContext, clearUnreadCount]);
 
-  useEffect(() => {
-    if (pendingIntention !== TRACK_MEAL && attachedImage) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect, react-you-might-not-need-an-effect/no-chain-state-updates -- an image attached while another intention is armed (or restored later) is dropped on the next pass; deriving it would keep the stale image for a later meal intention
-      setAttachedImage(null);
-    }
-  }, [pendingIntention, attachedImage]);
-
-  useEffect(() => {
-    if (failedMessageImage) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect, react-you-might-not-need-an-effect/no-derived-state -- restores a failed send's image and clears the hook's value, a side effect on another owner that cannot run during render
-      setAttachedImage({
-        uri: failedMessageImage.startsWith('data:')
-          ? failedMessageImage
-          : `data:image/jpeg;base64,${failedMessageImage}`,
-        base64: failedMessageImage,
-      });
-      clearFailedMessageImage();
-    }
-  }, [failedMessageImage, clearFailedMessageImage]);
-
   useKeepScreenAwake('coach-chat-sending', visible && isSending);
 
   // KeyboardAvoidingView doesn't work reliably inside a Modal on either platform.
@@ -789,13 +779,17 @@ export function CoachModal({
       const image = attachedImage?.base64;
       if (!isSending && (text || image)) {
         setPrefillText(null);
-        sendMessage(text ?? '', image);
+        void sendMessage(text ?? '', image).then((returnedImage) => {
+          if (returnedImage) {
+            setAttachedImage(attachmentFromBase64(returnedImage));
+          }
+        });
         setPhotoSent(!!image);
         setAttachedImage(null);
         setComposerResetKey((k) => k + 1);
       }
     },
-    [sendMessage, attachedImage, isSending]
+    [sendMessage, attachedImage, isSending, setAttachedImage]
   );
 
   const parkIntentionPrompt = useCallback(
@@ -846,7 +840,7 @@ export function CoachModal({
   const handleClearIntention = useCallback(async () => {
     await disarmIntention();
     setAttachedImage(null);
-  }, [disarmIntention]);
+  }, [disarmIntention, setAttachedImage]);
 
   const handleAttachFile = useCallback(async () => {
     try {
@@ -865,7 +859,7 @@ export function CoachModal({
       console.error('Error picking image:', error);
       showSnackbar('error', t('coach.errors.filePickFailed'));
     }
-  }, [showSnackbar, t]);
+  }, [setAttachedImage, showSnackbar, t]);
 
   const handleViewWorkoutDetails = useCallback(
     (workoutLogId: string) => {
@@ -1320,7 +1314,15 @@ export function CoachModal({
         photoSendInProgress,
         t
       ),
-    [theme, pendingIntention, handleClearIntention, attachedImage, photoSendInProgress, t]
+    [
+      theme,
+      pendingIntention,
+      handleClearIntention,
+      attachedImage,
+      photoSendInProgress,
+      t,
+      setAttachedImage,
+    ]
   );
 
   const gcRenderComposer = useCallback(

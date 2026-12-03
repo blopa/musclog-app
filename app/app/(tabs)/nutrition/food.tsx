@@ -98,10 +98,10 @@ import { useFoodDiarySelection } from '@/hooks/useFoodDiarySelection';
 import { useFoodItemUi } from '@/hooks/useFoodItemUi';
 import { useFoodScreenModals } from '@/hooks/useFoodScreenModals';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import { useMealGroupUi } from '@/hooks/useMealGroupUi';
 import { useMealUi } from '@/hooks/useMealUi';
-import { useOnChange } from '@/hooks/useOnChange';
 import { useIncomingOpenLink } from '@/hooks/useOpenLinkHandler';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -251,20 +251,21 @@ export default function FoodScreen() {
     }
   }, [openParam, openKey, openMyMealsModal, openCopyDayModal]);
 
-  const [selectedDate, setSelectedDate] = useState(() => localCalendarDayFromParam(dateParam));
-  useOnChange(dateParam, (_previous, next) => {
-    if (next) {
-      setSelectedDate(localCalendarDayFromParam(next));
-    }
-  });
-
   const today = useLocalToday();
-  useOnChange(today, (previousToday, nextToday) => {
-    const next = followTodayAfterRollover(localDayStartMs(selectedDate), previousToday, nextToday);
-    if (next) {
-      setSelectedDate(next);
-    }
-  });
+  const [selectedDate, setSelectedDate] = useKeyedState<Date>(
+    (previous) => {
+      if (previous === undefined || (dateParam && dateParam !== previous.deps[0])) {
+        return localCalendarDayFromParam(dateParam);
+      }
+
+      const previousToday = previous.deps[1] as number;
+      return (
+        followTodayAfterRollover(localDayStartMs(previous.value), previousToday, today) ??
+        previous.value
+      );
+    },
+    [dateParam, today]
+  );
 
   const { copyScope, openWholeCopyDay } = useDiaryVoiceActions({
     setSelectedDate,

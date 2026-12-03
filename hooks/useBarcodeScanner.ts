@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useOnChange } from '@/hooks/useOnChange';
+import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { detectBarcodes } from '@/utils/file';
 import { OpticalFrameProbe } from '@/utils/optical/frameProbe';
 import { showSnackbar } from '@/utils/snackbarService';
@@ -15,25 +15,17 @@ type UseBarcodeScanner = {
 
 export function useBarcodeScanner({ visible, onBarcodeScanned, onClose }: UseBarcodeScanner) {
   const { t } = useTranslation();
-  const [isSearchingBarcode, setIsSearchingBarcode] = useState(false);
+  const [isSearchingBarcode, setIsSearchingBarcode] = useSubModalVisibility(visible);
   const isSearchingBarcodeRef = useRef(false);
-  const [detectedBarcode, setDetectedBarcode] = useState<string | null>(null);
-  const [isFoodNotFoundModalVisible, setIsFoodNotFoundModalVisible] = useState(false);
+  const [detectedBarcode, setDetectedBarcode] = useSubModalState<string | null>(visible, null);
+  const [isFoodNotFoundModalVisible, setIsFoodNotFoundModalVisible] =
+    useSubModalVisibility(visible);
   const [cameraResumeKey, setCameraResumeKey] = useState(0);
   // These scanners list `qr` among their code types, so a phone streaming an optical transfer
   // reads as a barcode here. See `utils/optical/frameProbe.ts` for why that must be caught before
   // the lookup rather than after it.
   const opticalProbeRef = useRef(new OpticalFrameProbe());
-  const [isOpticalStreamDetected, setIsOpticalStreamDetected] = useState(false);
-
-  useOnChange(visible, (_previous, next) => {
-    if (!next) {
-      setIsSearchingBarcode(false);
-      setDetectedBarcode(null);
-      setIsFoodNotFoundModalVisible(false);
-      setIsOpticalStreamDetected(false);
-    }
-  });
+  const [isOpticalStreamDetected, setIsOpticalStreamDetected] = useSubModalVisibility(visible);
 
   useEffect(() => {
     if (!visible) {
@@ -45,7 +37,7 @@ export function useBarcodeScanner({ visible, onBarcodeScanned, onClose }: UseBar
   const dismissOpticalStreamHint = useCallback(() => {
     opticalProbeRef.current.dismiss();
     setIsOpticalStreamDetected(false);
-  }, []);
+  }, [setIsOpticalStreamDetected]);
 
   const handleLiveBarcodeScanned = useCallback(
     ({ data }: { data: string }) => {
@@ -73,7 +65,13 @@ export function useBarcodeScanner({ visible, onBarcodeScanned, onClose }: UseBar
       setIsSearchingBarcode(true);
       setDetectedBarcode(data);
     },
-    [onBarcodeScanned, onClose]
+    [
+      onBarcodeScanned,
+      onClose,
+      setDetectedBarcode,
+      setIsOpticalStreamDetected,
+      setIsSearchingBarcode,
+    ]
   );
 
   const handleBarcodeTextSearchSubmit = useCallback(
@@ -94,7 +92,7 @@ export function useBarcodeScanner({ visible, onBarcodeScanned, onClose }: UseBar
       setIsSearchingBarcode(true);
       setDetectedBarcode(barcode);
     },
-    [onBarcodeScanned, onClose, t]
+    [onBarcodeScanned, onClose, t, setDetectedBarcode, setIsSearchingBarcode]
   );
 
   const processBarcodeImage = useCallback(
@@ -125,19 +123,26 @@ export function useBarcodeScanner({ visible, onBarcodeScanned, onClose }: UseBar
         setIsSearchingBarcode(false);
       }
     },
-    [t, onBarcodeScanned, onClose]
+    [
+      t,
+      onBarcodeScanned,
+      onClose,
+      setDetectedBarcode,
+      setIsFoodNotFoundModalVisible,
+      setIsSearchingBarcode,
+    ]
   );
 
   const handleBarcodeLookupComplete = useCallback(() => {
     setIsSearchingBarcode(false);
-  }, []);
+  }, [setIsSearchingBarcode]);
 
   const handleFoodDetailsClose = useCallback(() => {
     setDetectedBarcode(null);
     isSearchingBarcodeRef.current = false;
     setIsSearchingBarcode(false);
     setCameraResumeKey((k) => k + 1);
-  }, []);
+  }, [setDetectedBarcode, setIsSearchingBarcode]);
 
   const handleFoodNotFoundClose = useCallback(() => {
     setIsFoodNotFoundModalVisible(false);
@@ -145,7 +150,7 @@ export function useBarcodeScanner({ visible, onBarcodeScanned, onClose }: UseBar
     isSearchingBarcodeRef.current = false;
     setIsSearchingBarcode(false);
     setCameraResumeKey((k) => k + 1);
-  }, []);
+  }, [setDetectedBarcode, setIsFoodNotFoundModalVisible, setIsSearchingBarcode]);
 
   return {
     isSearchingBarcode,

@@ -13,6 +13,20 @@ const ERROR = { messageId: 'wrapper' };
 
 tester.run('no-set-state-in-effect-wrapper', rule, {
   valid: [
+    `function Screen({ setOuter }) {
+      useEffect(() => {
+        const sync = () => setOuter(1);
+        sync();
+      }, []);
+    }`,
+    `function Screen() {
+      const [value, setValue] = useState(0);
+      useEffect(() => {
+        const setValue = (next) => track(next);
+        const sync = () => setValue(1);
+        sync();
+      }, []);
+    }`,
     `function Screen({ id }) {
       useEffect(() => {
         let cancelled = false;
@@ -79,6 +93,7 @@ tester.run('no-set-state-in-effect-wrapper', rule, {
   invalid: [
     {
       code: `function Modal({ visible, initialValues }) {
+        const [formValues, setFormValues] = useState(initialValues);
         useEffect(() => {
           if (visible) {
             const syncValues = () => { setFormValues(initialValues); };
@@ -90,6 +105,7 @@ tester.run('no-set-state-in-effect-wrapper', rule, {
     },
     {
       code: `function Screen() {
+        const [count, setCount] = useState(0);
         useEffect(() => {
           function reset() { setCount(0); }
           reset();
@@ -99,6 +115,7 @@ tester.run('no-set-state-in-effect-wrapper', rule, {
     },
     {
       code: `function Screen() {
+        const [width, setWidth] = React.useState(0);
         React.useLayoutEffect(() => {
           const sync = () => setWidth(measure());
           sync();
@@ -108,8 +125,20 @@ tester.run('no-set-state-in-effect-wrapper', rule, {
     },
     {
       code: `function Screen() {
+        const [ready, setReady] = useState(false);
         useEffect(() => {
           (() => { setReady(true); })();
+        }, []);
+      }`,
+      errors: [ERROR],
+    },
+    {
+      code: `function Screen() {
+        const [value, setValue] = useState(0);
+        useEffect(() => {
+          const apply = () => { setValue(1); };
+          const sync = () => { apply(); };
+          sync();
         }, []);
       }`,
       errors: [ERROR],

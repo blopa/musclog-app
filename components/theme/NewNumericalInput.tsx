@@ -1,10 +1,10 @@
 import { Minus, Plus } from 'lucide-react-native';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TextInputInstance } from 'react-native';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 
 interface NewNumericalInputProps {
@@ -26,13 +26,9 @@ export default function NewNumericalInput({
 }: NewNumericalInputProps) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const [inputValue, setInputValue] = useState(value.toString());
+  const [inputValue, setInputValue] = useKeyedState(() => value.toString(), [value]);
   const inputRef = useRef<TextInputInstance | null>(null);
   const isCompact = variant === 'compact';
-
-  useOnChange(value, (_previous, next) => {
-    setInputValue(next.toString());
-  });
 
   const handleInputChange = (val: string) => {
     if (val === '' || /^\d+$/.test(val)) {

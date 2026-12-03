@@ -1,3 +1,4 @@
+import type { Relation } from '@nozbe/watermelondb';
 import { Model } from '@nozbe/watermelondb';
 import { field, relation, writer } from '@nozbe/watermelondb/decorators';
 
@@ -20,7 +21,7 @@ export default class Schedule extends Model {
   @field('updated_at') declare updatedAt: number;
   @field('deleted_at') deletedAt?: number;
 
-  @relation('workout_templates', 'template_id') declare template: WorkoutTemplate;
+  @relation('workout_templates', 'template_id') declare template: Relation<WorkoutTemplate>;
 
   @writer
   async markAsDeleted(): Promise<void> {

@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 
 import { Button } from '@/components/theme/Button';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 
 import { FullScreenModal } from './FullScreenModal';
@@ -151,19 +151,23 @@ export function TimePickerModal({
   const theme = useTheme();
   const { t } = useTranslation();
 
-  const [hourIndex, setHourIndex] = useState(() => toHour12(selectedTime) - 1);
-  const [minuteIndex, setMinuteIndex] = useState(() => selectedTime.getMinutes());
-  const [amPm, setAmPm] = useState<'AM' | 'PM'>(() => toPeriod(selectedTime));
-  const [pickerKey, setPickerKey] = useState(0);
-
-  useOnChange(visible ? selectedTime : null, (_previous, next) => {
-    if (next) {
-      setHourIndex(toHour12(next) - 1);
-      setMinuteIndex(next.getMinutes());
-      setAmPm(toPeriod(next));
-      setPickerKey((k) => k + 1);
-    }
-  });
+  const timeKey = [visible ? selectedTime : null];
+  const [hourIndex, setHourIndex] = useKeyedState<number>(
+    (previous) => (previous === undefined || visible ? toHour12(selectedTime) - 1 : previous.value),
+    timeKey
+  );
+  const [minuteIndex, setMinuteIndex] = useKeyedState<number>(
+    (previous) => (previous === undefined || visible ? selectedTime.getMinutes() : previous.value),
+    timeKey
+  );
+  const [amPm, setAmPm] = useKeyedState<'AM' | 'PM'>(
+    (previous) => (previous === undefined || visible ? toPeriod(selectedTime) : previous.value),
+    timeKey
+  );
+  const [pickerKey] = useKeyedState<number>(
+    (previous) => (previous === undefined ? 0 : previous.value + (visible ? 1 : 0)),
+    timeKey
+  );
 
   const displayHour = String(hourIndex + 1).padStart(2, '0');
   const displayMinute = String(minuteIndex).padStart(2, '0');

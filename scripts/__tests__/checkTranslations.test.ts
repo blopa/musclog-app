@@ -3,7 +3,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 // The scanner is CommonJS because npm invokes it directly under Node.
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const TranslationScanner = require('../check-translations');
 
 let fixtureDir: string;

@@ -8,7 +8,7 @@ import Exercise from '@/database/models/Exercise';
 import WorkoutTemplate from '@/database/models/WorkoutTemplate';
 import WorkoutTemplateExercise from '@/database/models/WorkoutTemplateExercise';
 import WorkoutTemplateSet from '@/database/models/WorkoutTemplateSet';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 
 const WORKOUT_TEMPLATE_SET_COLUMNS = [
   'target_reps',
@@ -56,15 +56,14 @@ export function useWorkoutTemplateDetails(templateId: string | null) {
   const [templateExercises, setTemplateExercises] = useState<WorkoutTemplateExercise[]>([]);
   const [templateSets, setTemplateSets] = useState<EnrichedWorkoutTemplateSet[]>([]);
   const [exercises, setExercises] = useState<Exercise[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useOnChange(templateId, (_previous, next) => {
-    if (next) {
-      setError(null);
-      setIsLoading(true);
-    }
-  });
+  const [isLoading, setIsLoading] = useKeyedState<boolean>(
+    (previous) => (previous === undefined || templateId ? true : previous.value),
+    [templateId]
+  );
+  const [error, setError] = useKeyedState<string | null>(
+    (previous) => (previous === undefined || templateId ? null : previous.value),
+    [templateId]
+  );
 
   useEffect(() => {
     if (!templateId) {
@@ -164,7 +163,7 @@ export function useWorkoutTemplateDetails(templateId: string | null) {
       });
 
     return () => subscription.unsubscribe();
-  }, [templateId]);
+  }, [templateId, setError, setIsLoading]);
 
   const active = !!templateId;
   return {

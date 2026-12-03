@@ -1,25 +1,21 @@
-import { useState } from 'react';
+import { type Dispatch, type SetStateAction, useState } from 'react';
+
+import { useKeyedState } from '@/hooks/useKeyedState';
 
 export function useSubModalVisibility(
   parentVisible: boolean
-): [boolean, React.Dispatch<React.SetStateAction<boolean>>] {
+): [boolean, Dispatch<SetStateAction<boolean>>] {
   return useSubModalState(parentVisible, false);
 }
 
 export function useSubModalState<T>(
   parentVisible: boolean,
   initial: T
-): [T, React.Dispatch<React.SetStateAction<T>>] {
-  const [closedState] = useState(initial);
-  const [state, setState] = useState<T>(closedState);
+): [T, Dispatch<SetStateAction<T>>] {
+  const [closedValue] = useState(initial);
 
-  const [wasVisible, setWasVisible] = useState(parentVisible);
-  if (wasVisible !== parentVisible) {
-    setWasVisible(parentVisible);
-    if (!parentVisible) {
-      setState(closedState);
-    }
-  }
-
-  return [state, setState];
+  return useKeyedState<T>(
+    (previous) => (previous && parentVisible ? previous.value : closedValue),
+    [parentVisible]
+  );
 }

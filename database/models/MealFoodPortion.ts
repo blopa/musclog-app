@@ -1,3 +1,4 @@
+import type { Relation } from '@nozbe/watermelondb';
 import { Model } from '@nozbe/watermelondb';
 import { field, relation, writer } from '@nozbe/watermelondb/decorators';
 
@@ -20,8 +21,8 @@ export default class MealFoodPortion extends Model {
   @field('updated_at') declare updatedAt: number;
   @field('deleted_at') deletedAt?: number;
 
-  @relation('meals', 'meal_id') declare meal: Meal;
-  @relation('food_portions', 'food_portion_id') declare foodPortion: FoodPortion;
+  @relation('meals', 'meal_id') declare meal: Relation<Meal>;
+  @relation('food_portions', 'food_portion_id') declare foodPortion: Relation<FoodPortion>;
 
   @writer
   async markAsDeleted(): Promise<void> {

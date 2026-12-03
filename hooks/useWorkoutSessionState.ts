@@ -10,7 +10,7 @@ import WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
 import WorkoutLogSet from '@/database/models/WorkoutLogSet';
 import type { EnrichedWorkoutLogSet } from '@/database/services/WorkoutService';
 import { WorkoutService } from '@/database/services/WorkoutService';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { isPerformedWorkoutSet, isResolvedWorkoutSet } from '@/utils/workoutSetCompletion';
 import {
   getEffectiveOrder,
@@ -62,15 +62,14 @@ export function useWorkoutSessionState(workoutLogId: string | undefined) {
     currentSetOrder: null,
     isComplete: false,
   });
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useOnChange(workoutLogId, (_previous, next) => {
-    if (next) {
-      setError(null);
-      setIsLoading(true);
-    }
-  });
+  const [isLoading, setIsLoading] = useKeyedState<boolean>(
+    (previous) => (previous === undefined || workoutLogId ? true : previous.value),
+    [workoutLogId]
+  );
+  const [error, setError] = useKeyedState<string | null>(
+    (previous) => (previous === undefined || workoutLogId ? null : previous.value),
+    [workoutLogId]
+  );
 
   useEffect(() => {
     if (!workoutLogId) {
@@ -242,7 +241,7 @@ export function useWorkoutSessionState(workoutLogId: string | undefined) {
       });
 
     return () => subscription.unsubscribe();
-  }, [workoutLogId]);
+  }, [workoutLogId, setError, setIsLoading]);
 
   const refresh = useCallback(async () => {
     if (!workoutLogId) {

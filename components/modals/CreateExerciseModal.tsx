@@ -1,5 +1,4 @@
 import { Camera, Check, ChevronDown, Dumbbell, Link } from 'lucide-react-native';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -11,7 +10,7 @@ import { ToggleInput } from '@/components/theme/ToggleInput';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { type MuscleGroup } from '@/database/models';
 import { ExerciseService } from '@/database/services/ExerciseService';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { saveExerciseImage } from '@/utils/file';
 import { pickAndCropImageFromGallery } from '@/utils/galleryImagePicker';
@@ -45,15 +44,15 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
   const theme = useTheme();
   const { t } = useTranslation();
   const { showSnackbar } = useSnackbar();
-  const [exerciseName, setExerciseName] = useState('');
-  const [primaryMuscle, setPrimaryMuscle] = useState<string | null>(null);
-  const [secondaryMuscles, setSecondaryMuscles] = useState<string[]>([]);
-  const [isBodyweightOnly, setIsBodyweightOnly] = useState(false);
-  const [isPickerVisible, setIsPickerVisible] = useState(false);
-  const [isCreating, setIsCreating] = useState(false);
-  const [imageUri, setImageUri] = useState<string | undefined>(undefined);
-  const [videoUrl, setVideoUrl] = useState('');
-  const [showVideoInput, setShowVideoInput] = useState(false);
+  const [exerciseName, setExerciseName] = useSubModalState(visible, '');
+  const [primaryMuscle, setPrimaryMuscle] = useSubModalState<string | null>(visible, null);
+  const [secondaryMuscles, setSecondaryMuscles] = useSubModalState<string[]>(visible, []);
+  const [isBodyweightOnly, setIsBodyweightOnly] = useSubModalVisibility(visible);
+  const [isPickerVisible, setIsPickerVisible] = useSubModalVisibility(visible);
+  const [isCreating, setIsCreating] = useSubModalVisibility(visible);
+  const [imageUri, setImageUri] = useSubModalState<string | undefined>(visible, undefined);
+  const [videoUrl, setVideoUrl] = useSubModalState(visible, '');
+  const [showVideoInput, setShowVideoInput] = useSubModalVisibility(visible);
 
   const PRIMARY_MUSCLES = PRIMARY_MUSCLES_KEYS.map((value) => ({
     value,
@@ -64,19 +63,6 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
     value,
     label: t(`exercises.createExercise.muscleGroups.secondary.${value}`),
   }));
-
-  useOnChange(visible, (_previous, next) => {
-    if (!next) {
-      setExerciseName('');
-      setPrimaryMuscle(null);
-      setSecondaryMuscles([]);
-      setIsBodyweightOnly(false);
-      setImageUri(undefined);
-      setVideoUrl('');
-      setShowVideoInput(false);
-      setIsCreating(false);
-    }
-  });
 
   const handleCreateExercise = async () => {
     if (!exerciseName.trim()) {

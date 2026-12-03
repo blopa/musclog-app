@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-require-imports */
 let mockFiles = ['2.13.0.json'];
 let mockVersion = '2.12.5';
 let mockWidgetVersion: string | undefined;

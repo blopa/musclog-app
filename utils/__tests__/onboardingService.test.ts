@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-require-imports */
 import { WHATS_NEW_SEEN_THROUGH_KEY } from '@/constants/whatsNew';
 import { getAppVersion } from '@/utils/appVersion';
 import {

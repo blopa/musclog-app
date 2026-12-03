@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import Meal from '@/database/models/Meal';
 import { MealService } from '@/database/services/MealService';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { handleError } from '@/utils/handleError';
 
 export type Ingredient = {
@@ -37,14 +37,11 @@ export function createIngredientLocalId(prefix: string): string {
 
 export function useEditMealIngredients(meal: Meal | undefined) {
   const { t } = useTranslation();
-  const [ingredients, setIngredients] = useState<Ingredient[]>([]);
+  const [ingredients, setIngredients] = useKeyedState<Ingredient[]>(
+    (previous) => (previous === undefined || !meal ? [] : previous.value),
+    [meal]
+  );
   const removedMealFoodIdsRef = useRef<string[]>([]);
-
-  useOnChange(meal, (_previous, next) => {
-    if (!next) {
-      setIngredients([]);
-    }
-  });
 
   useEffect(() => {
     let cancelled = false;
@@ -114,7 +111,7 @@ export function useEditMealIngredients(meal: Meal | undefined) {
     return () => {
       cancelled = true;
     };
-  }, [meal, t]);
+  }, [meal, t, setIngredients]);
 
   return { ingredients, setIngredients, removedMealFoodIdsRef };
 }

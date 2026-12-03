@@ -1,10 +1,11 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 
 import {
   type MicronutrientFormStrings,
   parseMicronutrientFormStringsToPartial,
 } from '@/components/MicronutrientsExpandableSection';
 import type { EnergyUnit } from '@/constants/settings';
+import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import type { EditedFoodOverrides } from '@/types/foodEditing';
 import { displayToEnergyKcal } from '@/utils/energyUnit';
 import {
@@ -28,32 +29,40 @@ export type EditFormState = {
 type NumericField = 'calories' | 'protein' | 'carbs' | 'fat' | 'fiber';
 
 type UseFoodEditFormParams = {
+  visible: boolean;
   decimalSeparator: ',' | '.';
   energyUnit?: EnergyUnit;
   inferredCaloriesPer100g: number;
 };
 
 export function useFoodEditForm({
+  visible,
   decimalSeparator,
   energyUnit = 'kcal',
   inferredCaloriesPer100g,
 }: UseFoodEditFormParams) {
-  const [editedOverrides, setEditedOverrides] = useState<EditedFoodOverrides | null>(null);
-  const [editForm, setEditForm] = useState<EditFormState | null>(null);
-  const [isEditPopUpVisible, setIsEditPopUpVisible] = useState(false);
-  const [editMicroOpen, setEditMicroOpen] = useState(false);
+  const [editedOverrides, setEditedOverrides] = useSubModalState<EditedFoodOverrides | null>(
+    visible,
+    null
+  );
+  const [editForm, setEditForm] = useSubModalState<EditFormState | null>(visible, null);
+  const [isEditPopUpVisible, setIsEditPopUpVisible] = useSubModalVisibility(visible);
+  const [editMicroOpen, setEditMicroOpen] = useSubModalVisibility(visible);
 
-  const openEditPopUp = useCallback((initialForm: EditFormState) => {
-    setEditForm(initialForm);
-    setEditMicroOpen(false);
-    setIsEditPopUpVisible(true);
-  }, []);
+  const openEditPopUp = useCallback(
+    (initialForm: EditFormState) => {
+      setEditForm(initialForm);
+      setEditMicroOpen(false);
+      setIsEditPopUpVisible(true);
+    },
+    [setEditForm, setEditMicroOpen, setIsEditPopUpVisible]
+  );
 
   const closeEditPopUp = useCallback(() => {
     setEditForm(null);
     setIsEditPopUpVisible(false);
     setEditMicroOpen(false);
-  }, []);
+  }, [setEditForm, setEditMicroOpen, setIsEditPopUpVisible]);
 
   const saveEditPopUp = useCallback(() => {
     if (!editForm) {
@@ -82,29 +91,29 @@ export function useFoodEditForm({
     });
     setEditForm(null);
     setIsEditPopUpVisible(false);
-  }, [editForm, decimalSeparator, energyUnit]);
+  }, [
+    editForm,
+    decimalSeparator,
+    energyUnit,
+    setEditForm,
+    setEditedOverrides,
+    setIsEditPopUpVisible,
+  ]);
 
   const acceptInferredCalories = useCallback(() => {
     setEditedOverrides((prev) => ({
       ...prev,
       calories: roundToDecimalPlaces(inferredCaloriesPer100g, 2),
     }));
-  }, [inferredCaloriesPer100g]);
+  }, [inferredCaloriesPer100g, setEditedOverrides]);
 
   const handleEditFormNumericChange = useCallback(
     (field: NumericField) => (value: string) => {
       const numericValue = sanitizeLocalizedDecimalInput(value, decimalSeparator, 2);
       setEditForm((prev) => (prev ? { ...prev, [field]: numericValue } : null));
     },
-    [decimalSeparator]
+    [decimalSeparator, setEditForm]
   );
-
-  const reset = useCallback(() => {
-    setEditedOverrides(null);
-    setEditForm(null);
-    setIsEditPopUpVisible(false);
-    setEditMicroOpen(false);
-  }, []);
 
   return {
     editedOverrides,
@@ -118,6 +127,5 @@ export function useFoodEditForm({
     saveEditPopUp,
     acceptInferredCalories,
     handleEditFormNumericChange,
-    reset,
   };
 }

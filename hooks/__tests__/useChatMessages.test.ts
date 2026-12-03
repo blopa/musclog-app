@@ -470,8 +470,9 @@ describe('useChatMessages with the reply service', () => {
       trackMeal.mockResolvedValue(null);
       const { result } = await loaded('nutrition');
 
+      let returnedImage: string | null = null;
       await act(async () => {
-        await result.current.sendMessage('Lunch', 'base64-photo');
+        returnedImage = await result.current.sendMessage('Lunch', 'base64-photo');
       });
 
       expect(trackMeal).toHaveBeenCalledWith(
@@ -483,7 +484,7 @@ describe('useChatMessages with the reply service', () => {
       expect(mockSaveMessage).not.toHaveBeenCalled();
       expect(result.current.messages).toHaveLength(0);
       expect(result.current.failedMessageText).toBe('Lunch');
-      expect(result.current.failedMessageImage).toBe('base64-photo');
+      expect(returnedImage).toBe('base64-photo');
       expect(result.current.ephemeralErrorAsMessage?.text).toBe('coach.errors.trackMealFailed');
       expect(result.current.isSending).toBe(false);
     });
@@ -547,14 +548,15 @@ describe('useChatMessages with the reply service', () => {
       trackMeal.mockRejectedValue(new Error('analysis failed'));
       const { result } = await loaded('nutrition');
 
+      let returnedImage: string | null = null;
       await act(async () => {
-        await result.current.sendMessage('Dinner', 'base64-photo');
+        returnedImage = await result.current.sendMessage('Dinner', 'base64-photo');
       });
 
       expect(mockSaveMessage).not.toHaveBeenCalled();
       expect(result.current.messages).toHaveLength(0);
       expect(result.current.failedMessageText).toBe('Dinner');
-      expect(result.current.failedMessageImage).toBe('base64-photo');
+      expect(returnedImage).toBe('base64-photo');
       expect(result.current.ephemeralErrorAsMessage?.text).toBe('coach.errors.generalError');
       const { reportAiError } = jest.requireMock('@/utils/coachAI');
       expect(reportAiError).toHaveBeenCalledWith(expect.any(Error), 'useChatMessages.sendMessage');

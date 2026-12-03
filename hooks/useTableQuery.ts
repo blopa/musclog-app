@@ -26,7 +26,23 @@ export function useTableQuery<T>({
   const [isLoading, setIsLoading] = useState(true);
   const requestRef = useRef(0);
   const tablesKey = tables.join('|');
-  const latest = useEffectEvent(() => ({ load, empty, scope }));
+  const read = useEffectEvent(async (isNewest: () => boolean) => {
+    try {
+      const next = await load();
+      if (isNewest()) {
+        setData(next);
+      }
+    } catch (error) {
+      void handleError(error, scope, { showSnackbar: false });
+      if (isNewest()) {
+        setData(empty);
+      }
+    } finally {
+      if (isNewest()) {
+        setIsLoading(false);
+      }
+    }
+  });
 
   useEffect(() => {
     if (!enabled) {
@@ -36,27 +52,6 @@ export function useTableQuery<T>({
     let timer: ReturnType<typeof setTimeout> | undefined;
     let cancelled = false;
 
-    const read = async () => {
-      const request = ++requestRef.current;
-      const isNewest = () => !cancelled && request === requestRef.current;
-
-      try {
-        const next = await latest().load();
-        if (isNewest()) {
-          setData(next);
-        }
-      } catch (error) {
-        void handleError(error, latest().scope, { showSnackbar: false });
-        if (isNewest()) {
-          setData(latest().empty);
-        }
-      } finally {
-        if (isNewest()) {
-          setIsLoading(false);
-        }
-      }
-    };
-
     const schedule = (delayMs: number) => {
       if (timer) {
         clearTimeout(timer);
@@ -64,7 +59,8 @@ export function useTableQuery<T>({
 
       timer = setTimeout(() => {
         timer = undefined;
-        void read();
+        const request = ++requestRef.current;
+        void read(() => !cancelled && request === requestRef.current);
       }, delayMs);
     };
 

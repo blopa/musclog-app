@@ -1,21 +1,12 @@
-const EFFECT_HOOKS = new Set(['useEffect', 'useLayoutEffect']);
-const SETTER = /^set[A-Z0-9]/;
-const TIMERS = new Set(['setTimeout', 'setInterval', 'setImmediate']);
+const {
+  EFFECT_HOOKS,
+  functionDefinition,
+  hookName,
+  isFunction,
+  isStateSetter,
+} = require('./reactAst');
 
-const isFunction = (node) =>
-  node.type === 'ArrowFunctionExpression' ||
-  node.type === 'FunctionExpression' ||
-  node.type === 'FunctionDeclaration';
-
-const hookName = (callee) => {
-  if (callee.type === 'Identifier') {
-    return callee.name;
-  }
-
-  return callee.type === 'MemberExpression' && callee.property.type === 'Identifier'
-    ? callee.property.name
-    : null;
-};
+const contains = (outer, inner) => inner.range[0] >= outer.range[0] && inner.range[1] <= outer.range[1];
 
 module.exports = {
   meta: {
@@ -27,19 +18,23 @@ module.exports = {
     schema: [],
     messages: {
       wrapper:
-        '`{{name}}()` sets state synchronously inside this effect, which react-hooks/set-state-in-effect cannot see through a local function. Derive the value during render, set it in the event handler that causes it, or use useOnChange; a justified one-off takes an eslint-disable naming the reason.',
+        '`{{name}}()` sets state synchronously inside this effect, which react-hooks/set-state-in-effect cannot see through a local function. Derive the value during render, set it in the event handler that causes it, or keep it in useKeyedState; a justified one-off takes an eslint-disable naming the reason.',
     },
   },
   create(context) {
-    const { visitorKeys } = context.sourceCode;
+    const { sourceCode } = context;
+    const { visitorKeys } = sourceCode;
 
-    const walkOwnCode = (root, visit) => {
+    const ownCalls = (root) => {
+      const calls = [];
       const step = (node) => {
         if (!node || typeof node.type !== 'string') {
           return;
         }
 
-        visit(node);
+        if (node.type === 'CallExpression') {
+          calls.push(node);
+        }
 
         if (node !== root && isFunction(node)) {
           return;
@@ -57,27 +52,34 @@ module.exports = {
       };
 
       step(root);
+      return calls;
     };
 
-    const setsStateSynchronously = (helper) => {
-      if (helper.async) {
+    const helperInside = (identifier, effect) => {
+      const helper = functionDefinition(sourceCode, identifier);
+
+      return helper && contains(effect, helper) ? helper : null;
+    };
+
+    const setsStateSynchronously = (fn, effect, seen) => {
+      if (fn.async || seen.has(fn)) {
         return false;
       }
 
-      let found = false;
+      seen.add(fn);
 
-      walkOwnCode(helper.body, (node) => {
-        if (
-          node.type === 'CallExpression' &&
-          node.callee.type === 'Identifier' &&
-          SETTER.test(node.callee.name) &&
-          !TIMERS.has(node.callee.name)
-        ) {
-          found = true;
+      return ownCalls(fn.body).some((call) => {
+        if (call.callee.type !== 'Identifier') {
+          return false;
         }
-      });
 
-      return found;
+        if (isStateSetter(sourceCode, call.callee)) {
+          return true;
+        }
+
+        const helper = helperInside(call.callee, effect);
+        return helper !== null && setsStateSynchronously(helper, effect, seen);
+      });
     };
 
     return {
@@ -88,48 +90,28 @@ module.exports = {
 
         const effect = node.arguments[0];
 
-        if (!effect || !isFunction(effect)) {
+        if (!isFunction(effect)) {
           return;
         }
 
-        const helpers = new Map();
+        for (const call of ownCalls(effect.body)) {
+          if (call.callee.type === 'Identifier') {
+            const helper = helperInside(call.callee, effect);
 
-        walkOwnCode(effect.body, (inner) => {
-          if (
-            inner.type === 'VariableDeclarator' &&
-            inner.id.type === 'Identifier' &&
-            inner.init &&
-            isFunction(inner.init)
-          ) {
-            helpers.set(inner.id.name, inner.init);
-          }
-
-          if (inner.type === 'FunctionDeclaration' && inner.id) {
-            helpers.set(inner.id.name, inner);
-          }
-        });
-
-        walkOwnCode(effect.body, (inner) => {
-          if (inner.type !== 'CallExpression') {
-            return;
-          }
-
-          if (inner.callee.type === 'Identifier' && helpers.has(inner.callee.name)) {
-            if (setsStateSynchronously(helpers.get(inner.callee.name))) {
+            if (helper && setsStateSynchronously(helper, effect, new Set())) {
               context.report({
-                node: inner,
+                node: call,
                 messageId: 'wrapper',
-                data: { name: inner.callee.name },
+                data: { name: call.callee.name },
               });
             }
-
-            return;
+          } else if (
+            isFunction(call.callee) &&
+            setsStateSynchronously(call.callee, effect, new Set())
+          ) {
+            context.report({ node: call, messageId: 'wrapper', data: { name: 'this function' } });
           }
-
-          if (isFunction(inner.callee) && setsStateSynchronously(inner.callee)) {
-            context.report({ node: inner, messageId: 'wrapper', data: { name: 'this function' } });
-          }
-        });
+        }
       },
     };
   },

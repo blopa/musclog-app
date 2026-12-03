@@ -1,5 +1,4 @@
 import { CalendarDays, Check } from 'lucide-react-native';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
@@ -10,7 +9,7 @@ import type { MealType } from '@/database/models/NutritionLog';
 import { type RecentLoggedDay, useCopyDaySource } from '@/hooks/useCopyDaySource';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import {
@@ -67,12 +66,16 @@ export function CopyDayFromHistoryModal({
   const { locale } = useFormatAppNumber();
   const { formatEnergyWithUnit } = useEnergyUnit();
 
-  const [sourceDate, setSourceDate] = useState<Date | null>(() =>
-    visible && initialSourceDate ? localCalendarDayDate(initialSourceDate) : null
+  const [sourceDate, setSourceDate] = useKeyedState<Date | null>(
+    () => (visible && initialSourceDate ? localCalendarDayDate(initialSourceDate) : null),
+    [visible]
   );
-  const [deselectedItemIds, setDeselectedItemIds] = useState<ReadonlySet<string>>(new Set());
+  const [deselectedItemIds, setDeselectedItemIds] = useKeyedState<ReadonlySet<string>>(
+    (previous) => (previous === undefined || !visible ? new Set() : previous.value),
+    [visible]
+  );
   const [isDatePickerVisible, setIsDatePickerVisible] = useSubModalVisibility(visible);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useSubModalVisibility(visible);
 
   const isBusy = isLoading || isSubmitting;
 
@@ -83,14 +86,6 @@ export function CopyDayFromHistoryModal({
       sourceDate,
       mealType: sourceMealType,
     });
-
-  useOnChange(visible, (_previous, next) => {
-    setSourceDate(next && initialSourceDate ? localCalendarDayDate(initialSourceDate) : null);
-    if (!next) {
-      setDeselectedItemIds(new Set());
-      setIsSubmitting(false);
-    }
-  });
 
   const chooseSourceDate = (date: Date) => {
     setSourceDate(localCalendarDayDate(date));

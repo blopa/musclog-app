@@ -1,5 +1,4 @@
 import { Minus, Plus, X } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -14,8 +13,10 @@ import { useSnackbar } from '@/context/SnackbarContext';
 import type { EquipmentType } from '@/database/models/Exercise';
 import { GymService } from '@/database/services/GymService';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { type KeyedStatePrevious, useKeyedState } from '@/hooks/useKeyedState';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import {
@@ -53,6 +54,11 @@ const roundDisplay = (value: number) =>
 const INCREMENT_NUDGE = 0.5;
 const PLATE_NUDGE = 0.25;
 
+function whileOpen<T>(visible: boolean, seed: () => T) {
+  return (previous: KeyedStatePrevious<T> | undefined) =>
+    visible || previous === undefined ? seed() : previous.value;
+}
+
 export function EditGymModal({ visible, onClose, gym, isFirstGym = false }: EditGymModalProps) {
   const nested = useCloseAfterNestedModals(onClose);
   const theme = useTheme();
@@ -61,15 +67,45 @@ export function EditGymModal({ visible, onClose, gym, isFirstGym = false }: Edit
   const { locale } = useFormatAppNumber();
   const { showSnackbar } = useSnackbar();
 
-  const [name, setName] = useState('');
-  const [barKg, setBarKg] = useState(0);
-  const [incrementKg, setIncrementKg] = useState(0);
-  const [plates, setPlates] = useState<PlateRow[]>([]);
-  const [newPlateKg, setNewPlateKg] = useState(0);
-  const [equipment, setEquipment] = useState<EquipmentType[]>([]);
-  const [unitChoice, setUnitChoice] = useState<WeightUnitOverride | null>(null);
-  const [isSaving, setIsSaving] = useState(false);
-  const [isDeleteConfirmVisible, setIsDeleteConfirmVisible] = useState(false);
+  const gymId = gym?.id ?? null;
+  const seedDeps = [visible, gymId, accountUnits];
+  const pinnedUnit = gym?.weightUnit ?? null;
+  const seedUnits = resolveWeightUnits({ account: accountUnits, gym: pinnedUnit });
+  const [name, setName] = useKeyedState(
+    whileOpen(visible, () => gym?.name ?? ''),
+    seedDeps
+  );
+  const [barKg, setBarKg] = useKeyedState(
+    whileOpen(visible, () => gym?.barWeightKg ?? defaultBarWeightKg(seedUnits)),
+    seedDeps
+  );
+  const [incrementKg, setIncrementKg] = useKeyedState(
+    whileOpen(visible, () => gym?.weightIncrementKg ?? defaultWeightIncrementKg(seedUnits)),
+    seedDeps
+  );
+  const [plates, setPlates] = useKeyedState<PlateRow[]>(
+    whileOpen(visible, () =>
+      (gym?.plates ?? defaultPlates(seedUnits)).map(({ weightKg, count }) => ({
+        weightKg,
+        count,
+      }))
+    ),
+    seedDeps
+  );
+  const [newPlateKg, setNewPlateKg] = useKeyedState(
+    whileOpen(visible, () => 2 * defaultWeightIncrementKg(seedUnits)),
+    seedDeps
+  );
+  const [equipment, setEquipment] = useKeyedState<EquipmentType[]>(
+    whileOpen(visible, () => gym?.equipment ?? [...EQUIPMENT_TYPES]),
+    seedDeps
+  );
+  const [unitChoice, setUnitChoice] = useKeyedState<WeightUnitOverride | null>(
+    whileOpen(visible, () => pinnedUnit),
+    seedDeps
+  );
+  const [isSaving, setIsSaving] = useSubModalVisibility(visible);
+  const [isDeleteConfirmVisible, setIsDeleteConfirmVisible] = useSubModalVisibility(visible);
 
   const units = resolveWeightUnits({ account: accountUnits, gym: unitChoice });
   const unit = t(getWeightUnitI18nKey(units));
@@ -77,34 +113,6 @@ export function EditGymModal({ visible, onClose, gym, isFirstGym = false }: Edit
   const nudged = (kg: number, delta: number, min: number) =>
     displayToKg(Math.max(min, roundDisplay(shown(kg) + delta)), units);
   const barStep = shown(defaultWeightIncrementKg(units));
-
-  const gymId = gym?.id ?? null;
-  useEffect(() => {
-    if (!visible) {
-      return;
-    }
-
-    const seed = () => {
-      const pinned = gym?.weightUnit ?? null;
-      const seedUnits = resolveWeightUnits({ account: accountUnits, gym: pinned });
-      setUnitChoice(pinned);
-      setName(gym?.name ?? '');
-      setBarKg(gym?.barWeightKg ?? defaultBarWeightKg(seedUnits));
-      setIncrementKg(gym?.weightIncrementKg ?? defaultWeightIncrementKg(seedUnits));
-      setPlates(
-        (gym?.plates ?? defaultPlates(seedUnits)).map(({ weightKg, count }) => ({
-          weightKg,
-          count,
-        }))
-      );
-      setEquipment(gym?.equipment ?? [...EQUIPMENT_TYPES]);
-      setNewPlateKg(2 * defaultWeightIncrementKg(seedUnits));
-    };
-
-    // eslint-disable-next-line local/no-set-state-in-effect-wrapper, react-you-might-not-need-an-effect/no-derived-state -- seeds the form on mount (callers mount the modal already visible) and on each change; useOnChange only runs on change, and a lazy initializer per field would repeat this seed nine times
-    seed();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible, gymId, accountUnits]);
 
   const showKg = (kg: number) => formatDisplayWeightKg(locale, units, kg);
 

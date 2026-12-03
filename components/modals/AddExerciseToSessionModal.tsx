@@ -16,7 +16,7 @@ import WorkoutLog from '@/database/models/WorkoutLog';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
 import { useExerciseRestrictions } from '@/hooks/useExerciseRestrictions';
 import { useExercises } from '@/hooks/useExercises';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 import {
   getExerciseTypeTranslationKey,
@@ -80,9 +80,18 @@ export function AddExerciseToSessionModal({
   const { t } = useTranslation();
   const { showSnackbar } = useSnackbar();
   const [activeMuscle, setActiveMuscle] = useState<MuscleGroupFilter>('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedExerciseId, setSelectedExerciseId] = useState<string | null>(null);
-  const [numberOfSets, setNumberOfSets] = useState(3);
+  const [searchQuery, setSearchQuery] = useKeyedState<string>(
+    (previous) => (previous === undefined || visible ? '' : previous.value),
+    [visible]
+  );
+  const [selectedExerciseId, setSelectedExerciseId] = useKeyedState<string | null>(
+    (previous) => (previous === undefined || visible ? null : previous.value),
+    [visible]
+  );
+  const [numberOfSets, setNumberOfSets] = useKeyedState<number>(
+    (previous) => (previous === undefined || visible ? 3 : previous.value),
+    [visible]
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const {
@@ -167,14 +176,6 @@ export function AddExerciseToSessionModal({
     () => allExercises.find((ex) => ex.id === selectedExerciseId) ?? null,
     [allExercises, selectedExerciseId]
   );
-
-  useOnChange(visible, (_previous, next) => {
-    if (next) {
-      setSelectedExerciseId(null);
-      setNumberOfSets(3);
-      setSearchQuery('');
-    }
-  });
 
   const handleAddToWorkout = useCallback(async () => {
     if (!selectedExerciseId || !workoutLogId) {

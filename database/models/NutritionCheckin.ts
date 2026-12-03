@@ -1,3 +1,4 @@
+import type { Relation } from '@nozbe/watermelondb';
 import { Model } from '@nozbe/watermelondb';
 import { field, relation, writer } from '@nozbe/watermelondb/decorators';
 
@@ -24,7 +25,7 @@ export default class NutritionCheckin extends Model {
   @field('updated_at') declare updatedAt: number;
   @field('deleted_at') deletedAt?: number;
 
-  @relation('nutrition_goals', 'nutrition_goal_id') declare nutritionGoal: NutritionGoal;
+  @relation('nutrition_goals', 'nutrition_goal_id') declare nutritionGoal: Relation<NutritionGoal>;
 
   @writer
   async markAsDeleted(): Promise<void> {

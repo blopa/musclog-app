@@ -10,7 +10,7 @@ import { ThinkingLevelPicker } from '@/components/ai/ThinkingLevelPicker';
 import { Button } from '@/components/theme/Button';
 import { type NutritionLogHistoryDays, type WorkoutHistoryDays } from '@/constants/settings';
 import { SettingsService } from '@/database/services/SettingsService';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import type { ThinkingLevel } from '@/utils/aiThinkingLevel';
 import { handleError } from '@/utils/handleError';
@@ -26,31 +26,34 @@ export function CoachQuickSettingsModal({ visible, onClose }: CoachQuickSettings
   const { t } = useTranslation();
   const settings = useSettings();
 
-  const [thinkingLevel, setThinkingLevel] = useState<ThinkingLevel>(settings.thinkingLevel);
-  const [useOcrBeforeAi, setUseOcrBeforeAi] = useState(settings.useOcrBeforeAi);
-  const [sendFoundationFoodsToLlm, setSendFoundationFoodsToLlm] = useState(
-    settings.sendFoundationFoodsToLlm
+  const [thinkingLevel, setThinkingLevel] = useKeyedState<ThinkingLevel>(
+    (previous) => (previous === undefined || visible ? settings.thinkingLevel : previous.value),
+    [visible]
   );
-  const [nutritionLogHistoryDays, setNutritionLogHistoryDays] = useState<NutritionLogHistoryDays>(
-    settings.nutritionLogHistoryDays
+  const [useOcrBeforeAi, setUseOcrBeforeAi] = useKeyedState<boolean>(
+    (previous) => (previous === undefined || visible ? settings.useOcrBeforeAi : previous.value),
+    [visible]
   );
-  const [workoutHistoryDays, setWorkoutHistoryDays] = useState<WorkoutHistoryDays>(
-    settings.workoutHistoryDays
+  const [sendFoundationFoodsToLlm, setSendFoundationFoodsToLlm] = useKeyedState<boolean>(
+    (previous) =>
+      previous === undefined || visible ? settings.sendFoundationFoodsToLlm : previous.value,
+    [visible]
+  );
+  const [nutritionLogHistoryDays, setNutritionLogHistoryDays] =
+    useKeyedState<NutritionLogHistoryDays>(
+      (previous) =>
+        previous === undefined || visible ? settings.nutritionLogHistoryDays : previous.value,
+      [visible]
+    );
+  const [workoutHistoryDays, setWorkoutHistoryDays] = useKeyedState<WorkoutHistoryDays>(
+    (previous) =>
+      previous === undefined || visible ? settings.workoutHistoryDays : previous.value,
+    [visible]
   );
 
   const [isSaving, setIsSaving] = useState(false);
 
   const isOnDeviceActive = settings.aiProvider === 'on-device';
-
-  useOnChange(visible, (_previous, next) => {
-    if (next) {
-      setThinkingLevel(settings.thinkingLevel);
-      setUseOcrBeforeAi(settings.useOcrBeforeAi);
-      setSendFoundationFoodsToLlm(settings.sendFoundationFoodsToLlm);
-      setNutritionLogHistoryDays(settings.nutritionLogHistoryDays);
-      setWorkoutHistoryDays(settings.workoutHistoryDays);
-    }
-  });
 
   const handleSave = async () => {
     setIsSaving(true);

@@ -12,7 +12,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { Button } from '@/components/theme/Button';
 import { UserMetricService } from '@/database/services/UserMetricService';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { useTodayMood } from '@/hooks/useTodayMood';
 import { localDayStartMs } from '@/utils/calendarDate';
@@ -40,13 +40,20 @@ export function HomeMoodPrompt({ onVisibilityChange }: HomeMoodPromptProps) {
   const MAX_HEIGHT = 450;
 
   const shouldBeVisible = !isLoading && showDailyMoodPrompt && !hasMoodToday && !isDismissed;
-  const [isActuallyVisible, setIsActuallyVisible] = useState(shouldBeVisible);
+  const [isActuallyVisible, setIsActuallyVisible] = useKeyedState<boolean>(
+    (previous) => {
+      if (previous === undefined) {
+        return shouldBeVisible;
+      }
 
-  useOnChange(shouldBeVisible, (_previous, next) => {
-    if (next) {
-      setIsActuallyVisible(true);
-    }
-  });
+      if (shouldBeVisible) {
+        return true;
+      }
+
+      return previous.value;
+    },
+    [shouldBeVisible]
+  );
 
   useEffect(() => {
     if (shouldBeVisible) {
@@ -62,7 +69,7 @@ export function HomeMoodPrompt({ onVisibilityChange }: HomeMoodPromptProps) {
       });
       marginBottom.value = withTiming(0, { duration: 500 });
     }
-  }, [shouldBeVisible, opacity, height, marginBottom]);
+  }, [shouldBeVisible, opacity, height, marginBottom, setIsActuallyVisible]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: opacity.value,
@@ -72,7 +79,6 @@ export function HomeMoodPrompt({ onVisibilityChange }: HomeMoodPromptProps) {
   }));
 
   useEffect(() => {
-    // eslint-disable-next-line react-you-might-not-need-an-effect/no-pass-live-state-to-parent -- the parent (app/app/(tabs)/index.tsx) owns the visibility state and only the prompt knows when its animation has finished; lifting it changes the public props API
     onVisibilityChange?.(isActuallyVisible);
   }, [isActuallyVisible, onVisibilityChange]);
 

@@ -11,7 +11,6 @@ type ClassifySegment = (input: number[], mechanicType?: string) => [number, numb
 
 function loadDispatcher(): ClassifySegment {
   jest.resetModules();
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
   return require('../repCountingModel').classifySegment as ClassifySegment;
 }
 

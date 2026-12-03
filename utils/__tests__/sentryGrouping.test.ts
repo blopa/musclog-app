@@ -10,10 +10,8 @@ type BeforeSend = (event: ErrorEvent) => ErrorEvent;
 function loadBeforeSend(): BeforeSend {
   let beforeSend: BeforeSend | undefined;
   jest.isolateModules(() => {
-    /* eslint-disable @typescript-eslint/no-require-imports */
     require('@/sentry-init').initializeSentry();
     beforeSend = require('@sentry/react-native').init.mock.calls[0][0].beforeSend;
-    /* eslint-enable @typescript-eslint/no-require-imports */
   });
 
   return beforeSend!;

@@ -210,14 +210,12 @@ export type UseChatMessagesResult = {
   trackMealProgress: MealEstimateProgressLine | null;
   hasMore: boolean;
   loadMore: () => Promise<void>;
-  sendMessage: (text: string, base64Image?: string) => Promise<void>;
+  sendMessage: (text: string, base64Image?: string) => Promise<string | null>;
   clearHistory: (conversationContext?: 'general' | 'exercise' | 'nutrition') => Promise<void>;
   addPendingCoachMessage: (msg: ExtendedIMessage) => void;
   clearPendingCoachMessage: () => void;
   failedMessageText: string | null;
   clearFailedMessageText: () => void;
-  failedMessageImage: string | null;
-  clearFailedMessageImage: () => void;
   ephemeralErrorAsMessage: ExtendedIMessage | null;
   isCreditsError: boolean;
   deleteMessage: (messageId: string | number) => Promise<void>;
@@ -252,7 +250,6 @@ export function useChatMessages(
   const [hasMore, setHasMore] = useState(false);
   const [currentOffset, setCurrentOffset] = useState(0);
   const [failedMessageText, setFailedMessageText] = useState<string | null>(null);
-  const [failedMessageImage, setFailedMessageImage] = useState<string | null>(null);
   const [ephemeralErrorMessage, setEphemeralErrorMessage] = useState<string | null>(null);
   const [ephemeralCreditsError, setEphemeralCreditsError] = useState(false);
   const [pendingIntention, setPendingIntention] = useState<ChatIntention | null>(null);
@@ -432,10 +429,6 @@ export function useChatMessages(
     setFailedMessageText(null);
   }, []);
 
-  const clearFailedMessageImage = useCallback(() => {
-    setFailedMessageImage(null);
-  }, []);
-
   const deleteMessage = useCallback(
     async (messageId: string | number) => {
       const id = String(messageId);
@@ -522,14 +515,14 @@ export function useChatMessages(
   );
 
   const sendMessage = useCallback(
-    async (text: string, base64Image?: string) => {
+    async (text: string, base64Image?: string): Promise<string | null> => {
       if ((!text.trim() && !base64Image) || isSending) {
-        return;
+        return null;
       }
 
       if (isCoachReplyBusy()) {
         setEphemeralErrorMessage(t('coach.errors.replyInProgress'));
-        return;
+        return null;
       }
 
       const now = Date.now();
@@ -539,7 +532,7 @@ export function useChatMessages(
           `[useChatMessages] Rate limit: ${MIN_SEND_INTERVAL_MS - timeSinceLastSend}ms remaining`
         );
         setEphemeralErrorMessage(t('coach.errors.rateLimited'));
-        return;
+        return null;
       }
 
       lastSendTimeRef.current = now;
@@ -551,246 +544,260 @@ export function useChatMessages(
       let userRecord: ChatMessage | null = null;
       let draftId: string | null = null;
       let completed = false;
-      try {
-        const pendingIntention = await AsyncStorage.getItem(CHAT_INTENTION_KEY);
+      let returnedImage: string | null = null;
+      const attempt = async () => {
+        try {
+          const pendingIntention = await AsyncStorage.getItem(CHAT_INTENTION_KEY);
 
-        if (pendingCoachMessageRef.current) {
-          pendingCoachMessageRef.current = null;
-          setPendingCoachMessage(null);
-        }
-
-        const deferredTrackMealMessage = pendingIntention === TRACK_MEAL && !!base64Image;
-
-        draftId = deferredTrackMealMessage ? `draft-${randomUUID()}` : null;
-        const shownDraftId = draftId;
-        if (shownDraftId && base64Image) {
-          setMessages((prev) => [
-            {
-              _id: shownDraftId,
-              text: text.trim() || t('coach.imageSent'),
-              createdAt: new Date(),
-              user: { _id: 1 },
-              image: base64Image.startsWith('data:')
-                ? base64Image
-                : `data:image/jpeg;base64,${base64Image}`,
-            },
-            ...prev,
-          ]);
-        }
-
-        const imagePayload: ImagePayload | undefined = base64Image
-          ? { type: 'image', image: base64Image }
-          : undefined;
-        const saveUserMessage = async () => {
-          const savedRecord = await ChatService.saveMessage({
-            sender: 'user',
-            message: text.trim() || (base64Image ? t('coach.imageSent') : ''),
-            context: conversationContext,
-            payloadJson: imagePayload ? JSON.stringify(imagePayload) : undefined,
-          });
-          rawMessagesRef.current = [...rawMessagesRef.current, savedRecord];
-          setMessages((prev) => [
-            toGiftedMessage(savedRecord),
-            ...prev.filter((m) => m._id !== shownDraftId),
-          ]);
-          setCurrentOffset((prev) => prev + 1);
-
-          return savedRecord;
-        };
-
-        if (!deferredTrackMealMessage) {
-          userRecord = await saveUserMessage();
-        }
-
-        const aiConfig = await AiService.getAiConfig();
-
-        if (!aiConfig) {
-          console.warn('[useChatMessages] No AI provider configured');
-          await abandonSend(userRecord, text, t('coach.errors.aiNotConfigured'));
-          return;
-        }
-
-        const armed = parseChatIntention(pendingIntention);
-        if (armed && intentionNeedsCloudAi(armed, aiConfig.provider)) {
-          await abandonSend(userRecord, text, t('coach.errors.featureRequiresCloudAi'));
-          return;
-        }
-
-        const contextFilteredHistory = rawMessagesRef.current.filter(
-          (record) => record.context === conversationContext
-        );
-
-        const slicedHistory = contextFilteredHistory.slice(-HISTORY_WINDOW_TURNS);
-        const historyWithoutCurrentMessage = slicedHistory.slice(0, -1);
-
-        const parsePayload = (record: ChatMessage): ChatMessagePayload | null => {
-          if (!record.payloadJson) {
-            return null;
+          if (pendingCoachMessageRef.current) {
+            pendingCoachMessageRef.current = null;
+            setPendingCoachMessage(null);
           }
 
-          try {
-            return JSON.parse(record.payloadJson) as ChatMessagePayload;
-          } catch {
-            return null;
+          const deferredTrackMealMessage = pendingIntention === TRACK_MEAL && !!base64Image;
+
+          draftId = deferredTrackMealMessage ? `draft-${randomUUID()}` : null;
+          const shownDraftId = draftId;
+          if (shownDraftId && base64Image) {
+            setMessages((prev) => [
+              {
+                _id: shownDraftId,
+                text: text.trim() || t('coach.imageSent'),
+                createdAt: new Date(),
+                user: { _id: 1 },
+                image: base64Image.startsWith('data:')
+                  ? base64Image
+                  : `data:image/jpeg;base64,${base64Image}`,
+              },
+              ...prev,
+            ]);
           }
-        };
 
-        const newestWorkoutCardIndex = providerPolicyFor(aiConfig).compactWorkoutCards
-          ? -1
-          : historyWithoutCurrentMessage.reduce((found, record, index) => {
-              const payload = parsePayload(record);
-              return payload && isWorkoutCompletedPayload(payload) && payload.workoutLogId
-                ? index
-                : found;
-            }, -1);
+          const imagePayload: ImagePayload | undefined = base64Image
+            ? { type: 'image', image: base64Image }
+            : undefined;
+          const saveUserMessage = async () => {
+            const savedRecord = await ChatService.saveMessage({
+              sender: 'user',
+              message: text.trim() || (base64Image ? t('coach.imageSent') : ''),
+              context: conversationContext,
+              payloadJson: imagePayload ? JSON.stringify(imagePayload) : undefined,
+            });
+            rawMessagesRef.current = [...rawMessagesRef.current, savedRecord];
+            setMessages((prev) => [
+              toGiftedMessage(savedRecord),
+              ...prev.filter((m) => m._id !== shownDraftId),
+            ]);
+            setCurrentOffset((prev) => prev + 1);
 
-        const buildHistoryEntry = async (
-          record: ChatMessage,
-          index: number
-        ): Promise<ChatHistoryEntry> => {
-          const at = record.createdAt;
-          const payload = parsePayload(record);
-          if (payload && isWorkoutCompletedPayload(payload) && payload.workoutLogId) {
-            if (index === newestWorkoutCardIndex) {
+            return savedRecord;
+          };
+
+          if (!deferredTrackMealMessage) {
+            userRecord = await saveUserMessage();
+          }
+
+          const aiConfig = await AiService.getAiConfig();
+
+          if (!aiConfig) {
+            console.warn('[useChatMessages] No AI provider configured');
+            await abandonSend(userRecord, text, t('coach.errors.aiNotConfigured'));
+            return;
+          }
+
+          const armed = parseChatIntention(pendingIntention);
+          if (armed && intentionNeedsCloudAi(armed, aiConfig.provider)) {
+            await abandonSend(userRecord, text, t('coach.errors.featureRequiresCloudAi'));
+            return;
+          }
+
+          const contextFilteredHistory = rawMessagesRef.current.filter(
+            (record) => record.context === conversationContext
+          );
+
+          const slicedHistory = contextFilteredHistory.slice(-HISTORY_WINDOW_TURNS);
+          const historyWithoutCurrentMessage = slicedHistory.slice(0, -1);
+
+          const parsePayload = (record: ChatMessage): ChatMessagePayload | null => {
+            if (!record.payloadJson) {
+              return null;
+            }
+
+            try {
+              return JSON.parse(record.payloadJson) as ChatMessagePayload;
+            } catch {
+              return null;
+            }
+          };
+
+          const newestWorkoutCardIndex = providerPolicyFor(aiConfig).compactWorkoutCards
+            ? -1
+            : historyWithoutCurrentMessage.reduce((found, record, index) => {
+                const payload = parsePayload(record);
+                return payload && isWorkoutCompletedPayload(payload) && payload.workoutLogId
+                  ? index
+                  : found;
+              }, -1);
+
+          const buildHistoryEntry = async (
+            record: ChatMessage,
+            index: number
+          ): Promise<ChatHistoryEntry> => {
+            const at = record.createdAt;
+            const payload = parsePayload(record);
+            if (payload && isWorkoutCompletedPayload(payload) && payload.workoutLogId) {
+              if (index === newestWorkoutCardIndex) {
+                return {
+                  role: 'user',
+                  at,
+                  workoutLogId: payload.workoutLogId,
+                  content: await buildWorkoutCompletedSummaryForLLM(payload.workoutLogId, {
+                    volumeStr: payload.volume ?? '0',
+                    durationStr: payload.duration ?? '0m',
+                    personalRecords: payload.personalRecords ?? 0,
+                    weightUnit: payload.weightUnit ?? 'kg',
+                    format: 'json',
+                  }),
+                };
+              }
+
               return {
                 role: 'user',
                 at,
-                workoutLogId: payload.workoutLogId,
-                content: await buildWorkoutCompletedSummaryForLLM(payload.workoutLogId, {
-                  volumeStr: payload.volume ?? '0',
-                  durationStr: payload.duration ?? '0m',
-                  personalRecords: payload.personalRecords ?? 0,
-                  weightUnit: payload.weightUnit ?? 'kg',
-                  format: 'json',
-                }),
+                content: `I completed the workout "${payload.workoutName}" (${payload.duration ?? '0m'}, ${payload.volume ?? '0'}, ${payload.personalRecords ?? 0} personal records).`,
               };
             }
 
             return {
-              role: 'user',
+              role: record.sender as 'user' | 'coach',
               at,
-              content: `I completed the workout "${payload.workoutName}" (${payload.duration ?? '0m'}, ${payload.volume ?? '0'}, ${payload.personalRecords ?? 0} personal records).`,
+              content: historyText(
+                record.message,
+                record.summarizedMessage,
+                historyWithoutCurrentMessage.length - 1 - index
+              ),
             };
-          }
-
-          return {
-            role: record.sender as 'user' | 'coach',
-            at,
-            content: historyText(
-              record.message,
-              record.summarizedMessage,
-              historyWithoutCurrentMessage.length - 1 - index
-            ),
           };
-        };
 
-        const historyEntries = await Promise.all(
-          historyWithoutCurrentMessage.map(buildHistoryEntry)
-        );
-
-        const recentConversation = [
-          ...historyEntries.slice(-6),
-          { role: 'user' as const, content: text.trim() },
-        ];
-        let run: IntentionRun;
-
-        if (pendingIntention === GENERATE_MEAL_PLAN) {
-          run = await runMealPlanIntention(aiConfig, recentConversation, conversationContext, t);
-        } else if (pendingIntention === GENERATE_MY_WORKOUTS) {
-          run = await runWorkoutPlanIntention(aiConfig, recentConversation, conversationContext, t);
-        } else if (pendingIntention === TRACK_MEAL) {
-          run = await runTrackMealIntention(
-            aiConfig,
-            text.trim(),
-            base64Image,
-            setTrackMealProgress,
-            formatEnergyWithUnit,
-            t
+          const historyEntries = await Promise.all(
+            historyWithoutCurrentMessage.map(buildHistoryEntry)
           );
-        } else if (pendingIntention === ANALYZE_PROGRESS || pendingIntention === NUTRITION_CHECK) {
-          if (!userRecord) {
-            throw new Error('The message was not saved');
+
+          const recentConversation = [
+            ...historyEntries.slice(-6),
+            { role: 'user' as const, content: text.trim() },
+          ];
+          let run: IntentionRun;
+
+          if (pendingIntention === GENERATE_MEAL_PLAN) {
+            run = await runMealPlanIntention(aiConfig, recentConversation, conversationContext, t);
+          } else if (pendingIntention === GENERATE_MY_WORKOUTS) {
+            run = await runWorkoutPlanIntention(
+              aiConfig,
+              recentConversation,
+              conversationContext,
+              t
+            );
+          } else if (pendingIntention === TRACK_MEAL) {
+            run = await runTrackMealIntention(
+              aiConfig,
+              text.trim(),
+              base64Image,
+              setTrackMealProgress,
+              formatEnergyWithUnit,
+              t
+            );
+          } else if (
+            pendingIntention === ANALYZE_PROGRESS ||
+            pendingIntention === NUTRITION_CHECK
+          ) {
+            if (!userRecord) {
+              throw new Error('The message was not saved');
+            }
+
+            const end = localCalendarDayDate(new Date());
+            const start = localCalendarDayPlusDays(end, -7);
+
+            void startCoachReply({
+              kind: pendingIntention === ANALYZE_PROGRESS ? 'analyzeProgress' : 'nutritionCheck',
+              aiConfig,
+              context: conversationContext,
+              text: text.trim(),
+              userRecord,
+              startDate: formatLocalCalendarDayIso(start),
+              endDate: formatLocalCalendarDayIso(end),
+              recentConversation: historyEntries.slice(-3),
+            });
+            return;
+          } else {
+            if (!userRecord) {
+              throw new Error('The message was not saved');
+            }
+
+            void startCoachReply({
+              kind: 'chat',
+              aiConfig,
+              context: conversationContext,
+              text: text.trim(),
+              userRecord,
+              history: historyEntries,
+            });
+            return;
           }
 
-          const end = localCalendarDayDate(new Date());
-          const start = localCalendarDayPlusDays(end, -7);
-
-          void startCoachReply({
-            kind: pendingIntention === ANALYZE_PROGRESS ? 'analyzeProgress' : 'nutritionCheck',
-            aiConfig,
-            context: conversationContext,
-            text: text.trim(),
-            userRecord,
-            startDate: formatLocalCalendarDayIso(start),
-            endDate: formatLocalCalendarDayIso(end),
-            recentConversation: historyEntries.slice(-3),
-          });
-          return;
-        } else {
-          if (!userRecord) {
-            throw new Error('The message was not saved');
+          if (!run.ok) {
+            await abandonSend(userRecord, text, failureMessage(run.failure));
+            return;
           }
 
-          void startCoachReply({
-            kind: 'chat',
-            aiConfig,
+          userRecord ??= await saveUserMessage();
+
+          const coachRecord = await persistCoachReply({
             context: conversationContext,
-            text: text.trim(),
+            reply: run.reply,
             userRecord,
-            history: historyEntries,
+            payloadJson: run.payloadJson,
           });
-          return;
+          rawMessagesRef.current = [...rawMessagesRef.current, coachRecord];
+          setMessages((prev) => [toGiftedMessage(coachRecord), ...prev]);
+          setCurrentOffset((prev) => prev + 1);
+
+          await AsyncStorage.removeItem(CHAT_INTENTION_KEY).catch((error) => {
+            handleError(error, 'useChatMessages.clearIntention');
+          });
+          setPendingIntention(null);
+
+          completed = true;
+        } catch (error) {
+          console.error('[useChatMessages] sendMessage error:', error);
+          reportAiError(error, 'useChatMessages.sendMessage');
+          const actionable = describeAiError(error, t);
+          const creditsExhausted = error instanceof AiCreditsError || isAiCreditsError(error);
+          if (creditsExhausted) {
+            setEphemeralCreditsError(true);
+          }
+
+          await abandonSend(
+            userRecord,
+            text,
+            creditsExhausted
+              ? t('coach.errors.creditsExhausted')
+              : (actionable ?? t('coach.errors.generalError'))
+          );
+        } finally {
+          if (draftId && !completed) {
+            const failedDraftId = draftId;
+            setMessages((prev) => prev.filter((m) => m._id !== failedDraftId));
+            returnedImage = base64Image ?? null;
+          }
+
+          setIsSending(false);
+          setTrackMealProgress(null);
         }
+      };
 
-        if (!run.ok) {
-          await abandonSend(userRecord, text, failureMessage(run.failure));
-          return;
-        }
-
-        userRecord ??= await saveUserMessage();
-
-        const coachRecord = await persistCoachReply({
-          context: conversationContext,
-          reply: run.reply,
-          userRecord,
-          payloadJson: run.payloadJson,
-        });
-        rawMessagesRef.current = [...rawMessagesRef.current, coachRecord];
-        setMessages((prev) => [toGiftedMessage(coachRecord), ...prev]);
-        setCurrentOffset((prev) => prev + 1);
-
-        await AsyncStorage.removeItem(CHAT_INTENTION_KEY).catch((error) => {
-          handleError(error, 'useChatMessages.clearIntention');
-        });
-        setPendingIntention(null);
-
-        completed = true;
-      } catch (error) {
-        console.error('[useChatMessages] sendMessage error:', error);
-        reportAiError(error, 'useChatMessages.sendMessage');
-        const actionable = describeAiError(error, t);
-        const creditsExhausted = error instanceof AiCreditsError || isAiCreditsError(error);
-        if (creditsExhausted) {
-          setEphemeralCreditsError(true);
-        }
-
-        await abandonSend(
-          userRecord,
-          text,
-          creditsExhausted
-            ? t('coach.errors.creditsExhausted')
-            : (actionable ?? t('coach.errors.generalError'))
-        );
-      } finally {
-        if (draftId && !completed) {
-          const failedDraftId = draftId;
-          setMessages((prev) => prev.filter((m) => m._id !== failedDraftId));
-          setFailedMessageImage(base64Image ?? null);
-        }
-
-        setIsSending(false);
-        setTrackMealProgress(null);
-      }
+      await attempt();
+      return returnedImage;
     },
     [
       isSending,
@@ -910,8 +917,6 @@ export function useChatMessages(
     addPendingCoachMessage,
     clearPendingCoachMessage,
     failedMessageText,
-    failedMessageImage,
-    clearFailedMessageImage,
     clearFailedMessageText,
     ephemeralErrorAsMessage,
     isCreditsError: ephemeralCreditsError,

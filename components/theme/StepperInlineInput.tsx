@@ -65,10 +65,6 @@ export function StepperInlineInput({
   const [inputValue, setInputValue] = useState(() => formatValue(value));
   const inputRef = useRef<TextInputInstance>(null);
 
-  if (!editing && inputValue !== formatValue(value)) {
-    setInputValue(formatValue(value));
-  }
-
   useEffect(() => {
     const subscription = Keyboard.addListener(
       Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
@@ -83,6 +79,7 @@ export function StepperInlineInput({
   }, [editing]);
 
   const handleValuePress = () => {
+    setInputValue(formatValue(value));
     setEditing(true);
     onFocus?.();
     setTimeout(() => {

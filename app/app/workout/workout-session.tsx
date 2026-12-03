@@ -105,7 +105,7 @@ export default function WorkoutSessionScreen() {
     const id =
       params.logExerciseId ??
       sets.find((set) => set.exerciseId === params.exerciseId)?.logExerciseId;
-    // eslint-disable-next-line react-you-might-not-need-an-effect/no-derived-state -- the first selection is applied once when the sets load, together with setCurrentLogExercise, so the effect is a one-shot side effect (guarded by initialSelectionApplied), not derived state
+    // eslint-disable-next-line react-you-might-not-need-an-effect/no-derived-state -- applies the first selection once when the sets load; guarded by initialSelectionApplied
     setSelectedLogExerciseId(id);
     setCurrentLogExercise(id ?? null);
   }, [sets, params.exerciseId, params.logExerciseId, setCurrentLogExercise]);

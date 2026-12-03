@@ -1,3 +1,4 @@
+import type { Relation } from '@nozbe/watermelondb';
 import { Model } from '@nozbe/watermelondb';
 import { field, json, relation, writer } from '@nozbe/watermelondb/decorators';
 
@@ -46,7 +47,8 @@ export default class WorkoutLogSet extends Model {
   @field('updated_at') declare updatedAt: number;
   @field('deleted_at') deletedAt?: number;
 
-  @relation('workout_log_exercises', 'log_exercise_id') declare logExercise: WorkoutLogExercise;
+  @relation('workout_log_exercises', 'log_exercise_id')
+  declare logExercise: Relation<WorkoutLogExercise>;
 
   get isValidDifficultyLevel(): boolean {
     return isValidWorkoutSetDifficultyLevel(this.difficultyLevel);

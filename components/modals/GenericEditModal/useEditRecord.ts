@@ -3,8 +3,8 @@ import { useCallback, useEffect, useState } from 'react';
 import type { DataLogModalVariant } from '@/components/modals/DataLogModal';
 import { database } from '@/database';
 import UserMetric from '@/database/models/UserMetric';
-import { useOnChange } from '@/hooks/useOnChange';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import {
   gramsToDisplay,
   isLengthMetricType,
@@ -45,18 +45,10 @@ export function useEditRecord(
   visible: boolean
 ): UseEditRecordResult {
   const { units } = useSettings();
-  const [initialValues, setInitialValues] = useState<EditFormValues>({});
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
   const isActive = Boolean(visible && entityType && recordId);
-
-  useOnChange(isActive, (_previous, next) => {
-    if (!next) {
-      setInitialValues({});
-      setError(null);
-    }
-  });
+  const [initialValues, setInitialValues] = useSubModalState<EditFormValues>(isActive, {});
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useSubModalState<string | null>(isActive, null);
 
   useEffect(() => {
     if (!visible || !entityType || !recordId) {
@@ -125,7 +117,7 @@ export function useEditRecord(
     };
 
     fetchRecord();
-  }, [entityType, recordId, visible, units]);
+  }, [entityType, recordId, visible, units, setError, setInitialValues]);
 
   const save = useCallback(
     async (values: EditFormValues) => {

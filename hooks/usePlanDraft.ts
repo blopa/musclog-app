@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import type { WorkoutPlanCycleType } from '@/constants/workoutPlans';
 import { WorkoutPlanService } from '@/database/services/WorkoutPlanService';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 
 export interface PlanMemberDraft {
   templateId: string;
@@ -27,33 +27,40 @@ export interface PlanDraft {
 
 export function usePlanDraft(planId?: string, initialTemplateIds?: string[]): PlanDraft {
   const [seedTemplateIds] = useState(initialTemplateIds);
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
-  const [cycleType, setCycleType] = useState<WorkoutPlanCycleType>('weekly');
-  const [icon, setIcon] = useState<string | undefined>();
-  const [members, setMembers] = useState<PlanMemberDraft[]>(() =>
-    planId ? [] : (seedTemplateIds ?? []).map((templateId) => ({ templateId, weekDays: [] }))
+  const seededMembers = () =>
+    (seedTemplateIds ?? []).map((templateId) => ({ templateId, weekDays: [] }));
+  const [name, setName] = useKeyedState<string>(
+    (previous) => (previous === undefined || !planId ? '' : previous.value),
+    [planId]
   );
-  const [savedCycleType, setSavedCycleType] = useState<undefined | WorkoutPlanCycleType>();
-  const [isLoading, setIsLoading] = useState(Boolean(planId));
-  const [loadError, setLoadError] = useState<unknown>();
+  const [description, setDescription] = useKeyedState<string>(
+    (previous) => (previous === undefined || !planId ? '' : previous.value),
+    [planId]
+  );
+  const [cycleType, setCycleType] = useKeyedState<WorkoutPlanCycleType>(
+    (previous) => (previous === undefined || !planId ? 'weekly' : previous.value),
+    [planId]
+  );
+  const [icon, setIcon] = useKeyedState<string | undefined>(
+    (previous) => (previous === undefined || !planId ? undefined : previous.value),
+    [planId]
+  );
+  const [members, setMembers] = useKeyedState<PlanMemberDraft[]>(
+    (previous) => {
+      if (previous === undefined) {
+        return planId ? [] : seededMembers();
+      }
 
-  useOnChange(planId, (_previous, nextPlanId) => {
-    if (!nextPlanId) {
-      setName('');
-      setDescription('');
-      setCycleType('weekly');
-      setIcon(undefined);
-      setSavedCycleType(undefined);
-      setLoadError(undefined);
-      setMembers((seedTemplateIds ?? []).map((templateId) => ({ templateId, weekDays: [] })));
-      setIsLoading(false);
-      return;
-    }
-
-    setLoadError(undefined);
-    setIsLoading(true);
-  });
+      return planId ? previous.value : seededMembers();
+    },
+    [planId]
+  );
+  const [savedCycleType, setSavedCycleType] = useKeyedState<undefined | WorkoutPlanCycleType>(
+    (previous) => (previous === undefined || !planId ? undefined : previous.value),
+    [planId]
+  );
+  const [isLoading, setIsLoading] = useKeyedState(() => Boolean(planId), [planId]);
+  const [loadError, setLoadError] = useKeyedState<unknown>(() => undefined, [planId]);
 
   useEffect(() => {
     if (!planId) {
@@ -94,7 +101,17 @@ export function usePlanDraft(planId?: string, initialTemplateIds?: string[]): Pl
     return () => {
       cancelled = true;
     };
-  }, [planId]);
+  }, [
+    planId,
+    setCycleType,
+    setDescription,
+    setIcon,
+    setIsLoading,
+    setLoadError,
+    setMembers,
+    setName,
+    setSavedCycleType,
+  ]);
 
   return {
     cycleType,

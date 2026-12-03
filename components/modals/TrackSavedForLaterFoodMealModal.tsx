@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
@@ -8,7 +7,7 @@ import { Button } from '@/components/theme/Button';
 import { QuoteCallout } from '@/components/theme/QuoteCallout';
 import { Slider } from '@/components/theme/Slider';
 import type { MealType } from '@/database/models';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { localCalendarDayDate } from '@/utils/calendarDate';
@@ -59,31 +58,24 @@ export function TrackSavedForLaterFoodMealModal({
 }: TrackSavedForLaterFoodMealModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const [targetDate, setTargetDate] = useState(() => localCalendarDayDate(sourceDate));
-  const [targetMealType, setTargetMealType] = useState<MealType>(sourceMealType);
+  const resetKey = [visible ? sourceDate : null, visible ? sourceMealType : null];
+  const [targetDate, setTargetDate] = useKeyedState<Date>(
+    (previous) =>
+      previous === undefined || visible ? localCalendarDayDate(sourceDate) : previous.value,
+    resetKey
+  );
+  const [targetMealType, setTargetMealType] = useKeyedState<MealType>(
+    (previous) => (previous === undefined || visible ? sourceMealType : previous.value),
+    resetKey
+  );
   const [isDatePickerVisible, setIsDatePickerVisible] = useSubModalVisibility(visible);
-  const [splitPercentage, setSplitPercentage] = useState(50);
+  const [splitPercentage, setSplitPercentage] = useKeyedState<number>(
+    (previous) => (previous === undefined || visible ? 50 : previous.value),
+    resetKey
+  );
   const [isSubmitting, setIsSubmitting] = useSubModalState(visible, false);
 
   const isBusy = isLoading || isSubmitting;
-
-  const resetToSource = () => {
-    setTargetDate(localCalendarDayDate(sourceDate));
-    setTargetMealType(sourceMealType);
-    setSplitPercentage(50);
-  };
-
-  useOnChange(visible ? sourceDate : null, (_previous, next) => {
-    if (next) {
-      resetToSource();
-    }
-  });
-
-  useOnChange(visible ? sourceMealType : null, (_previous, next) => {
-    if (next) {
-      resetToSource();
-    }
-  });
 
   let title = customTitle;
   if (!title) {

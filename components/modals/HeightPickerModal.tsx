@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 
 import { Button } from '@/components/theme/Button';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 
 import { FullScreenModal } from './FullScreenModal';
@@ -161,20 +161,26 @@ export function HeightPickerModal({
   const { t } = useTranslation();
 
   const initial = totalInchesToPickerIndices(totalInches || 67);
-  const [feetIndex, setFeetIndex] = useState(initial.feetIndex);
-  const [inchesIndex, setInchesIndex] = useState(initial.inchesIndex);
-  const [pickerKey, setPickerKey] = useState(0);
-
-  useOnChange(visible ? totalInches : null, (_previous, next) => {
-    if (next === null) {
-      return;
+  const pickerKeyDeps = [visible ? totalInches : null];
+  const [feetIndex, setFeetIndex] = useKeyedState<number>(
+    (previous) => (previous === undefined || visible ? initial.feetIndex : previous.value),
+    pickerKeyDeps
+  );
+  const [inchesIndex, setInchesIndex] = useKeyedState<number>(
+    (previous) => (previous === undefined || visible ? initial.inchesIndex : previous.value),
+    pickerKeyDeps
+  );
+  const [pickerKey] = useKeyedState<number>((previous) => {
+    if (previous === undefined) {
+      return 0;
     }
 
-    const idx = totalInchesToPickerIndices(next || 67);
-    setFeetIndex(idx.feetIndex);
-    setInchesIndex(idx.inchesIndex);
-    setPickerKey((k) => k + 1);
-  });
+    if (visible) {
+      return previous.value + 1;
+    }
+
+    return previous.value;
+  }, pickerKeyDeps);
 
   const displayFeet = feetIndex + 1;
   const displayInches = inchesIndex;

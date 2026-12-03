@@ -1,24 +1,4 @@
-const EFFECT_HOOKS = new Set(['useEffect', 'useLayoutEffect']);
-
-const isFunction = (node) =>
-  node.type === 'ArrowFunctionExpression' ||
-  node.type === 'FunctionExpression' ||
-  node.type === 'FunctionDeclaration';
-
-const hookName = (callee) => {
-  if (callee.type === 'Identifier') {
-    return callee.name;
-  }
-
-  return callee.type === 'MemberExpression' && callee.property.type === 'Identifier'
-    ? callee.property.name
-    : null;
-};
-
-const isEffectCallback = (fn) =>
-  fn.parent?.type === 'CallExpression' &&
-  fn.parent.arguments[0] === fn &&
-  EFFECT_HOOKS.has(hookName(fn.parent.callee));
+const { hookName, isEffectCallback, isFunction } = require('./reactAst');
 
 const isCurrentOf = (identifier) =>
   identifier.parent.type === 'MemberExpression' &&

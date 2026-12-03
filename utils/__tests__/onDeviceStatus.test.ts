@@ -208,7 +208,6 @@ describe('options', () => {
 
 describe('the text model capability', () => {
   it('is true only for the downloaded model with its text model installed', () => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { onDeviceCapabilities } = require('../onDeviceEngine');
 
     expect(onDeviceCapabilities('gguf', false, true).textModel).toBe(true);

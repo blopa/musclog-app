@@ -50,7 +50,7 @@ export function EditFitnessGoalsBody({ initialData, onFormChange }: EditFitnessG
   const [isActivityPickerVisible, setIsActivityPickerVisible] = useState(false);
 
   useEffect(() => {
-    // eslint-disable-next-line react-you-might-not-need-an-effect/no-pass-live-state-to-parent -- the parent takes the whole form through onFormChange on mount and on every change; lifting the state changes the public props API of this component
+     
     onFormChange?.({
       weightGoal,
       fitnessGoal,

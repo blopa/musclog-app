@@ -37,6 +37,7 @@ import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { TextButton } from '@/components/theme/TextButton';
 import { CYCLE_PHASE_LABEL_KEYS, type PeriodLogMode } from '@/constants/cycle';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -82,20 +83,20 @@ export default function CycleScreen() {
 
   const [tab, setTab] = useState<HistoryTab>('calendar');
   const [selectedDate, setSelectedDate] = useState(() => localCalendarDayDate(new Date()));
-  const [panel, setPanelState] = useState<Panel | null>(null);
-  const [panelOpen, setPanelOpen] = useState(false);
+  const reminderPanel: Panel | null =
+    reminder && isCycleReminderKind(reminder) ? { kind: 'why', reminder } : null;
+  const [panel, setPanelState] = useKeyedState<Panel | null>(
+    (previous) => reminderPanel ?? previous?.value ?? null,
+    [reminder]
+  );
+  const [panelOpen, setPanelOpen] = useKeyedState<boolean>(
+    (previous) => reminderPanel !== null || (previous?.value ?? false),
+    [reminder]
+  );
   const setPanel = (next: Panel) => {
     setPanelState(next);
     setPanelOpen(true);
   };
-
-  const [handledReminder, setHandledReminder] = useState<string | undefined>(undefined);
-  if (reminder !== handledReminder) {
-    setHandledReminder(reminder);
-    if (reminder && isCycleReminderKind(reminder)) {
-      setPanel({ kind: 'why', reminder });
-    }
-  }
 
   const close = () => {
     setPanelOpen(false);

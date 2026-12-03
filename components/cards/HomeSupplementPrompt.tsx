@@ -1,5 +1,5 @@
 import { CheckCircle2, CircleOff, Pill } from 'lucide-react-native';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import Animated, {
@@ -12,7 +12,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { Button } from '@/components/theme/Button';
 import { UserMetricService } from '@/database/services/UserMetricService';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { usePendingSupplements } from '@/hooks/usePendingSupplements';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -36,9 +36,15 @@ export function HomeSupplementPrompt({
   const { hasMoodToday, isLoading: isMoodLoading } = useTodayMood();
   const { pendingSupplements, isLoading: isSupplementsLoading } = usePendingSupplements();
 
-  const [isActuallyVisible, setIsActuallyVisible] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [resolvingSupplementId, setResolvingSupplementId] = useState<string | null>(null);
+  const [resolvingSupplementId, setResolvingSupplementId] = useKeyedState<string | null>(
+    (previous) =>
+      previous?.value != null &&
+      pendingSupplements.some((supplement) => supplement.id === previous.value)
+        ? previous.value
+        : null,
+    [pendingSupplements]
+  );
+  const isSaving = resolvingSupplementId !== null;
 
   const opacity = useSharedValue(0);
   const height = useSharedValue(0);
@@ -46,32 +52,23 @@ export function HomeSupplementPrompt({
 
   const currentSupplement = useMemo(() => pendingSupplements[0] ?? null, [pendingSupplements]);
 
-  const isResolvingSupplementGone =
-    resolvingSupplementId != null &&
-    !pendingSupplements.some((supplement) => supplement.id === resolvingSupplementId);
-
-  useOnChange(isResolvingSupplementGone, (_previous, next) => {
-    if (next) {
-      setResolvingSupplementId(null);
-      setIsSaving(false);
-    }
-  });
-
   const moodPromptStillHasPriority = showDailyMoodPrompt && (isMoodLoading || !hasMoodToday);
   const isLoading = isMoodLoading || isSupplementsLoading;
 
-  useEffect(() => {
-    const shouldBeVisible =
-      !isLoading &&
-      showDailySupplementPrompt &&
-      !moodPromptStillHasPriority &&
-      !blockedByHigherPriorityPrompt &&
-      currentSupplement != null &&
-      resolvingSupplementId == null;
+  const shouldBeVisible =
+    !isLoading &&
+    showDailySupplementPrompt &&
+    !moodPromptStillHasPriority &&
+    !blockedByHigherPriorityPrompt &&
+    currentSupplement != null &&
+    resolvingSupplementId == null;
+  const [isActuallyVisible, setIsActuallyVisible] = useKeyedState<boolean>(
+    (previous) => shouldBeVisible || (previous?.value ?? false),
+    [shouldBeVisible]
+  );
 
+  useEffect(() => {
     if (shouldBeVisible) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect, react-you-might-not-need-an-effect/no-chain-state-updates -- the exit animation's completion callback hides the card, so visibility must stay state that the animation effect drives
-      setIsActuallyVisible(true);
       opacity.value = withTiming(1, { duration: 400 });
       height.value = withSpring(220, { damping: 20, stiffness: 90 });
       marginBottom.value = withTiming(24, { duration: 400 });
@@ -84,17 +81,7 @@ export function HomeSupplementPrompt({
       });
       marginBottom.value = withTiming(0, { duration: 400 });
     }
-  }, [
-    blockedByHigherPriorityPrompt,
-    currentSupplement,
-    height,
-    isLoading,
-    marginBottom,
-    moodPromptStillHasPriority,
-    opacity,
-    resolvingSupplementId,
-    showDailySupplementPrompt,
-  ]);
+  }, [height, marginBottom, opacity, setIsActuallyVisible, shouldBeVisible]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: opacity.value,
@@ -130,7 +117,6 @@ export function HomeSupplementPrompt({
       console.error('Error saving supplement from home screen:', error);
       showSnackbar('error', t('bodyMetrics.addEntry.errorSaving'));
       setResolvingSupplementId(null);
-      setIsSaving(false);
     }
   };
 
@@ -139,7 +125,6 @@ export function HomeSupplementPrompt({
       return;
     }
 
-    setIsSaving(true);
     setResolvingSupplementId(currentSupplement.id);
     setTimeout(() => {
       void saveResponse(value);

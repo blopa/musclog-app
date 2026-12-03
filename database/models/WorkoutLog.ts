@@ -1,3 +1,4 @@
+import type { Relation } from '@nozbe/watermelondb';
 import { Model, Q, Query } from '@nozbe/watermelondb';
 import { children, field, relation, writer } from '@nozbe/watermelondb/decorators';
 
@@ -50,8 +51,8 @@ export default class WorkoutLog extends Model {
   @field('deleted_at') deletedAt?: number;
 
   @children('workout_log_exercises') declare logExercises: Query<WorkoutLogExercise>;
-  @relation('workout_templates', 'template_id') template?: WorkoutTemplate;
-  @relation('workout_plans', 'plan_id') plan?: WorkoutPlan;
+  @relation('workout_templates', 'template_id') template?: Relation<WorkoutTemplate>;
+  @relation('workout_plans', 'plan_id') plan?: Relation<WorkoutPlan>;
 
   @writer
   async markAsDeleted(): Promise<void> {

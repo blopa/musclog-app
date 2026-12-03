@@ -19,8 +19,9 @@ import { StepperInlineInput } from '@/components/theme/StepperInlineInput';
 import { type EatingPhase } from '@/database/models';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { displayToKg, kgToDisplay } from '@/utils/unitConversion';
 
@@ -153,32 +154,22 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
 
   const defaultWeightDisplay = units === 'imperial' ? 154 : 70;
 
-  const [isLoadingWeight, setIsLoadingWeight] = useState(true);
+  const [isLoadingWeight, setIsLoadingWeight] = useKeyedState<boolean>(
+    (previous) => (previous === undefined || (visible && units !== null) ? true : previous.value),
+    [visible ? units : null]
+  );
   const [currentWeightKg, setCurrentWeightKg] = useState<number | null>(null);
   const [hasBodyFatData, setHasBodyFatData] = useState(false);
 
-  const [currentStepIndex, setCurrentStepIndex] = useState(0);
-  const [goalType, setGoalType] = useState<GoalType | null>(null);
-  const [goalWeightDisplay, setGoalWeightDisplay] = useState(defaultWeightDisplay);
-  const [targetDate, setTargetDate] = useState<Date | null>(null);
-  const [hasManuallySetTargetDate, setHasManuallySetTargetDate] = useState(false);
+  const [currentStepIndex, setCurrentStepIndex] = useSubModalState(visible, 0);
+  const [goalType, setGoalType] = useSubModalState<GoalType | null>(visible, null);
+  const [goalWeightDisplay, setGoalWeightDisplay] = useKeyedState<number>(
+    (previous) => (previous === undefined || !visible ? defaultWeightDisplay : previous.value),
+    [visible]
+  );
+  const [targetDate, setTargetDate] = useSubModalState<Date | null>(visible, null);
+  const [hasManuallySetTargetDate, setHasManuallySetTargetDate] = useSubModalState(visible, false);
   const [datePickerVisible, setDatePickerVisible] = useState(false);
-
-  useOnChange(visible ? units : null, (_previous, next) => {
-    if (next !== null) {
-      setIsLoadingWeight(true);
-    }
-  });
-
-  useOnChange(visible, (_previous, next) => {
-    if (!next) {
-      setCurrentStepIndex(0);
-      setGoalType(null);
-      setGoalWeightDisplay(defaultWeightDisplay);
-      setTargetDate(null);
-      setHasManuallySetTargetDate(false);
-    }
-  });
 
   useEffect(() => {
     if (!visible) {
@@ -206,7 +197,7 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
         setGoalWeightDisplay(defaultWeightDisplay);
       })
       .finally(() => setIsLoadingWeight(false));
-  }, [visible, units, defaultWeightDisplay]);
+  }, [visible, units, defaultWeightDisplay, setGoalWeightDisplay, setIsLoadingWeight]);
 
   const steps = useMemo<WizardStepKey[]>(() => {
     const s: WizardStepKey[] = ['goal_type'];

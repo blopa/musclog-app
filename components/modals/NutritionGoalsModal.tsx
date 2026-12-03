@@ -1,5 +1,4 @@
 import { ChevronRight } from 'lucide-react-native';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -8,7 +7,8 @@ import {
   type NutritionGoalsInitialValues,
 } from '@/components/NutritionGoalsBody';
 import { Button } from '@/components/theme/Button';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { isDynamicNutritionGoalValid } from '@/utils/nutritionGoalHelpers';
 import { showSnackbar } from '@/utils/snackbarService';
 
@@ -55,23 +55,13 @@ export function NutritionGoalsModal({
   hideEatingPhase = false,
 }: NutritionGoalsModalProps) {
   const { t } = useTranslation();
-  const [currentGoals, setCurrentGoals] = useState<NutritionGoals>(() =>
-    buildNutritionGoalsFromInitialValues(initialGoals)
+  const initialGoalsKey = JSON.stringify(buildNutritionGoalsFromInitialValues(initialGoals));
+  const [currentGoals, setCurrentGoals] = useKeyedState<NutritionGoals>(
+    () => buildNutritionGoalsFromInitialValues(initialGoals),
+    [visible, initialGoalsKey]
   );
-  const [isSaving, setIsSaving] = useState(false);
+  const [isSaving, setIsSaving] = useSubModalVisibility(visible);
   const isCurrentGoalsValid = isDynamicNutritionGoalValid(currentGoals);
-
-  useOnChange(visible, (_previous, next) => {
-    if (!next) {
-      setIsSaving(false);
-    }
-  });
-
-  useOnChange(visible ? initialGoals : null, (_previous, next) => {
-    if (next) {
-      setCurrentGoals(buildNutritionGoalsFromInitialValues(next));
-    }
-  });
 
   const handleSave = async (goals: NutritionGoals) => {
     if (isSaving) {
@@ -119,6 +109,7 @@ export function NutritionGoalsModal({
       }
     >
       <NutritionGoalsBody
+        key={initialGoalsKey}
         onSave={handleSave}
         onFormChange={setCurrentGoals}
         initialGoals={initialGoals}

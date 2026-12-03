@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 import { CartesianChart, Line } from 'victory-native';
 
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { useWitMotion } from '@/modules/witmotion-ble';
 
@@ -32,15 +32,9 @@ export function BleDevicePreviewModal({ visible, onClose }: BleDevicePreviewModa
   const { liveData, isConnected } = wit;
 
   const [mode, setMode] = useState<DataMode>('angle');
-  const [buffer, setBuffer] = useState<DataPoint[]>([]);
+  const [buffer, setBuffer] = useSubModalState<DataPoint[]>(visible, []);
   const counterRef = useRef(0);
   const lastRenderRef = useRef(0);
-
-  useOnChange(visible, (_previous, next) => {
-    if (!next) {
-      setBuffer([]);
-    }
-  });
 
   useEffect(() => {
     if (visible) {
@@ -78,12 +72,12 @@ export function BleDevicePreviewModal({ visible, onClose }: BleDevicePreviewModa
 
     counterRef.current += 1;
     const x = counterRef.current;
-    // eslint-disable-next-line react-you-might-not-need-an-effect/no-derived-state -- accumulates a rolling history of live samples; not derivable from the current value
+
     setBuffer((prev) => {
       const next = [...prev, { x, a: vec.x, b: vec.y, c: vec.z }];
       return next.length > MAX_POINTS ? next.slice(next.length - MAX_POINTS) : next;
     });
-  }, [visible, liveData, mode]);
+  }, [visible, liveData, mode, setBuffer]);
 
   const xDomain = useMemo<[number, number]>(() => {
     if (buffer.length < 2) {

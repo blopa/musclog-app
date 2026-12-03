@@ -1,11 +1,10 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { Button } from '@/components/theme/Button';
 import NewNumericalInput from '@/components/theme/NewNumericalInput';
 import type { Units } from '@/constants/settings';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
@@ -42,22 +41,31 @@ export function EditSetDetailsModal({
   const { units: accountUnits } = useSettings();
   const units = unitsOverride ?? accountUnits;
   const weightUnitKey = getWeightUnitI18nKey(units);
-  const [weight, setWeight] = useState(initialWeight);
-  const [reps, setReps] = useState(initialReps);
-  const [partials, setPartials] = useState(initialPartials);
-  const [repsInReserve, setRepsInReserve] = useState(initialRepsInReserve);
-
   const syncKey = visible
     ? [initialWeight, initialReps, initialPartials, initialRepsInReserve, showRir].join('|')
     : null;
-  useOnChange(syncKey, (_previous, next) => {
-    if (next !== null) {
-      setWeight(initialWeight);
-      setReps(initialReps);
-      setPartials(initialPartials);
-      setRepsInReserve(showRir ? initialRepsInReserve : 0);
-    }
-  });
+  const [weight, setWeight] = useKeyedState<number>(
+    (previous) => (previous === undefined || visible ? initialWeight : previous.value),
+    [syncKey]
+  );
+  const [reps, setReps] = useKeyedState<number>(
+    (previous) => (previous === undefined || visible ? initialReps : previous.value),
+    [syncKey]
+  );
+  const [partials, setPartials] = useKeyedState<number>(
+    (previous) => (previous === undefined || visible ? initialPartials : previous.value),
+    [syncKey]
+  );
+  const [repsInReserve, setRepsInReserve] = useKeyedState<number>(
+    (previous) => {
+      if (previous === undefined || visible) {
+        return showRir ? initialRepsInReserve : 0;
+      }
+
+      return previous.value;
+    },
+    [syncKey]
+  );
 
   const handleSave = () => {
     onSave({ weight, reps, partials, repsInReserve: showRir ? repsInReserve : 0 });

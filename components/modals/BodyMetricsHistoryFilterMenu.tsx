@@ -1,11 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { Button } from '@/components/theme/Button';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 
 export type SortOrder = 'newestFirst' | 'oldestFirst';
@@ -39,17 +39,34 @@ export function BodyMetricsHistoryFilterMenu({
   const theme = useTheme();
   const { t } = useTranslation();
 
-  const [sortOrder, setSortOrder] = useState<SortOrder>(
-    initialFilters?.sortOrder ?? DEFAULT_FILTERS.sortOrder
-  );
-  const [trend, setTrend] = useState<TrendFilter>(initialFilters?.trend ?? DEFAULT_FILTERS.trend);
+  const [sortOrder, setSortOrder] = useKeyedState<SortOrder>(
+    (previous) => {
+      if (previous === undefined) {
+        return initialFilters?.sortOrder ?? DEFAULT_FILTERS.sortOrder;
+      }
 
-  useOnChange(visible ? initialFilters : undefined, (_previous, next) => {
-    if (next) {
-      setSortOrder(next.sortOrder);
-      setTrend(next.trend);
-    }
-  });
+      if (visible && initialFilters) {
+        return initialFilters.sortOrder;
+      }
+
+      return previous.value;
+    },
+    [visible ? initialFilters : undefined]
+  );
+  const [trend, setTrend] = useKeyedState<TrendFilter>(
+    (previous) => {
+      if (previous === undefined) {
+        return initialFilters?.trend ?? DEFAULT_FILTERS.trend;
+      }
+
+      if (visible && initialFilters) {
+        return initialFilters.trend;
+      }
+
+      return previous.value;
+    },
+    [visible ? initialFilters : undefined]
+  );
 
   const sortOptions = useMemo(
     () => [

@@ -9,7 +9,7 @@ import { OptionsMultiSelector } from '@/components/theme/OptionsMultiSelector/Op
 import type { SelectorOption } from '@/components/theme/OptionsMultiSelector/utils';
 import Exercise from '@/database/models/Exercise';
 import WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 import { formatWorkoutDuration } from '@/utils/workout';
 import { getWorkoutIcon } from '@/utils/workoutHistory';
@@ -83,22 +83,24 @@ export default function EditWorkoutMetadataModal({
     });
   }, [visible, logExercises, exercises, theme, hasExercises]);
 
-  const [exerciseOptions, setExerciseOptions] = useState(loggedExerciseOptions);
-  useOnChange(loggedExerciseOptions, (_previous, next) => {
-    setExerciseOptions(next);
-  });
+  const [exerciseOptions, setExerciseOptions] = useKeyedState<SelectorOption<string>[]>(
+    () => loggedExerciseOptions,
+    [loggedExerciseOptions]
+  );
 
-  const [pickerConfig, setPickerConfig] = useState<{
+  const [pickerConfig, setPickerConfig] = useKeyedState<{
     type: 'date' | 'time';
     target: 'started' | 'completed';
     visible: boolean;
-  }>({ type: 'date', target: 'started', visible: false });
-
-  useOnChange(visible, (_previous, next) => {
-    if (!next) {
-      setPickerConfig((prev) => ({ ...prev, visible: false }));
-    }
-  });
+  }>(
+    (previous) =>
+      previous === undefined
+        ? { type: 'date', target: 'started', visible: false }
+        : visible
+          ? previous.value
+          : { ...previous.value, visible: false },
+    [visible]
+  );
 
   const totalMinutes = Math.max(0, differenceInMinutes(completedAt, startedAt));
   const durationDisplay = formatWorkoutDuration(totalMinutes);

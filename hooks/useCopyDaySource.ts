@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
 import type Food from '@/database/models/Food';
 import type { MealType } from '@/database/models/NutritionLog';
 import { NutritionService } from '@/database/services/NutritionService';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { utcDayKeyFromLocalDate } from '@/utils/calendarDate';
 import { buildCopyDaySections, type CopyDaySection } from '@/utils/copyDaySelection';
 import { handleError } from '@/utils/handleError';
@@ -38,23 +38,24 @@ export function useCopyDaySource({
   sourceDate,
   mealType,
 }: UseCopyDaySourceParams): UseCopyDaySourceResult {
-  const [recentDays, setRecentDays] = useState<RecentLoggedDay[]>([]);
-  const [isLoadingRecentDays, setIsLoadingRecentDays] = useState(enabled);
-  const [sections, setSections] = useState<CopyDaySection[]>([]);
-  const [isLoadingPreview, setIsLoadingPreview] = useState(Boolean(enabled && sourceDate));
-  const [hasLoadedPreview, setHasLoadedPreview] = useState(false);
-
   const targetDayKey = utcDayKeyFromLocalDate(targetDate);
 
   const recentKey = enabled ? `${targetDayKey}|${mealType ?? ''}` : null;
 
-  useOnChange(recentKey, (_previous, next) => {
-    if (next === null) {
-      setRecentDays([]);
-    } else {
-      setIsLoadingRecentDays(true);
-    }
-  });
+  const [recentDays, setRecentDays] = useKeyedState<RecentLoggedDay[]>(
+    (previous) => (previous === undefined || recentKey === null ? [] : previous.value),
+    [recentKey]
+  );
+  const [isLoadingRecentDays, setIsLoadingRecentDays] = useKeyedState<boolean>(
+    (previous) => {
+      if (previous === undefined) {
+        return enabled;
+      }
+
+      return recentKey === null ? previous.value : true;
+    },
+    [recentKey]
+  );
 
   useEffect(() => {
     if (!enabled) {
@@ -88,21 +89,27 @@ export function useCopyDaySource({
     return () => {
       cancelled = true;
     };
-  }, [enabled, targetDayKey, mealType]);
+  }, [enabled, targetDayKey, mealType, setIsLoadingRecentDays, setRecentDays]);
 
   const sourceDayKey = sourceDate ? utcDayKeyFromLocalDate(sourceDate) : null;
 
   const previewKey = enabled && sourceDate ? `${sourceDayKey}|${mealType ?? ''}` : null;
 
-  useOnChange(previewKey, (_previous, next) => {
-    if (next === null) {
-      setSections([]);
-      setHasLoadedPreview(false);
-    } else {
-      setIsLoadingPreview(true);
-      setHasLoadedPreview(false);
-    }
-  });
+  const [sections, setSections] = useKeyedState<CopyDaySection[]>(
+    (previous) => (previous === undefined || previewKey === null ? [] : previous.value),
+    [previewKey]
+  );
+  const [isLoadingPreview, setIsLoadingPreview] = useKeyedState<boolean>(
+    (previous) => {
+      if (previous === undefined) {
+        return Boolean(enabled && sourceDate);
+      }
+
+      return previewKey === null ? previous.value : true;
+    },
+    [previewKey]
+  );
+  const [hasLoadedPreview, setHasLoadedPreview] = useKeyedState<boolean>(() => false, [previewKey]);
 
   useEffect(() => {
     const dayToLoad = enabled ? sourceDate : null;

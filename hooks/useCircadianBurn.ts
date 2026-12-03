@@ -1,6 +1,5 @@
-import { useCallback, useSyncExternalStore } from 'react';
-
 import type { BlockKey } from '@/constants/circadian';
+import { useClock } from '@/hooks/useClock';
 import {
   circadianBurnedKcal,
   currentCircadianBlockKey,
@@ -24,22 +23,7 @@ export function useCircadianBurn(
   tdee: number,
   { enabled = true, tickMs = 60_000 }: UseCircadianBurnOptions = {}
 ): UseCircadianBurnResult {
-  const subscribe = useCallback(
-    (onTick: () => void) => {
-      if (!enabled) {
-        return () => {};
-      }
-
-      const id = setInterval(onTick, tickMs);
-
-      return () => clearInterval(id);
-    },
-    [enabled, tickMs]
-  );
-
-  const getSnapshot = useCallback(() => Math.floor(Date.now() / tickMs) * tickMs, [tickMs]);
-
-  const tickAtMs = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  const tickAtMs = useClock(tickMs, enabled);
   const minutesSinceMidnight = minutesSinceLocalMidnight(new Date(tickAtMs));
 
   return {

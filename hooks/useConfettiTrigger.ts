@@ -10,7 +10,7 @@ export function useConfettiTrigger() {
   const [showConfetti, setShowConfetti] = useState(false);
   const hideTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const triggerTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // eslint-disable-next-line no-restricted-syntax -- completeActivity resolves after an unmount and returns no cancellable handle, so this ref stops it scheduling timers on an unmounted component
+  // eslint-disable-next-line no-restricted-syntax -- completeActivity resolves after unmount with no cancel handle, so this ref stops late timers
   const isMountedRef = useRef(true);
 
   const clearTimeouts = useCallback(() => {

@@ -16,8 +16,8 @@ import { database } from '@/database';
 import { encryptUserMetricFields } from '@/database/encryptionHelpers';
 import UserMetric, { UserMetricType } from '@/database/models/UserMetric';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
-import { useOnChange } from '@/hooks/useOnChange';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
@@ -72,19 +72,44 @@ export default function AddUserMetricEntryModal({
   const { formatDecimal, formatInteger } = useFormatAppNumber();
   const pagerRef = useRef<PagerViewRef>(null);
   const [selectedMetric, setSelectedMetric] = useState<MetricType>('weight');
-  const [weight, setWeight] = useState(() =>
-    units === 'imperial' ? kgToDisplay(DEFAULT_WEIGHT_KG, units) : DEFAULT_WEIGHT_KG
+  const [weight, setWeight] = useKeyedState<number>(
+    (previous) => {
+      if (previous === undefined || visible) {
+        if (units === 'imperial') {
+          return kgToDisplay(DEFAULT_WEIGHT_KG, units);
+        }
+
+        return DEFAULT_WEIGHT_KG;
+      }
+
+      return previous.value;
+    },
+    [visible ? units : null]
   );
   const [bodyFat, setBodyFat] = useState(15.0);
-  const [height, setHeight] = useState(() =>
-    units === 'imperial' ? cmToDisplay(DEFAULT_HEIGHT_CM, units) : DEFAULT_HEIGHT_CM
+  const [height, setHeight] = useKeyedState<number>(
+    (previous) => {
+      if (previous === undefined || visible) {
+        if (units === 'imperial') {
+          return cmToDisplay(DEFAULT_HEIGHT_CM, units);
+        }
+
+        return DEFAULT_HEIGHT_CM;
+      }
+
+      return previous.value;
+    },
+    [visible ? units : null]
   );
   const [mood, setMood] = useState(3);
   const [selectedDate, setSelectedDate] = useState(() =>
     localCalendarDayDate(initialDate ?? new Date())
   );
   const [selectedTime, setSelectedTime] = useState(new Date());
-  const [note, setNote] = useState('');
+  const [note, setNote] = useKeyedState<string>(
+    (previous) => (previous === undefined || visible ? '' : previous.value),
+    [visible ? units : null]
+  );
   const [isDatePickerVisible, setIsDatePickerVisible] = useSubModalVisibility(visible);
   const [isTimePickerVisible, setIsTimePickerVisible] = useSubModalVisibility(visible);
   const [pagerHeight, setPagerHeight] = useState<number | null>(null);
@@ -129,14 +154,6 @@ export default function AddUserMetricEntryModal({
       },
     };
   }, [units, t]);
-
-  useOnChange(visible ? units : null, (_previous, next) => {
-    if (next) {
-      setWeight(units === 'imperial' ? kgToDisplay(DEFAULT_WEIGHT_KG, units) : DEFAULT_WEIGHT_KG);
-      setHeight(units === 'imperial' ? cmToDisplay(DEFAULT_HEIGHT_CM, units) : DEFAULT_HEIGHT_CM);
-      setNote('');
-    }
-  });
 
   useEffect(() => {
     const pageIndex = metricToPageIndex[selectedMetric];

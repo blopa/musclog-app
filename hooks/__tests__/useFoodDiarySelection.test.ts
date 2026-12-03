@@ -13,7 +13,6 @@ import { useFoodDiarySelection } from '@/hooks/useFoodDiarySelection';
 
 jest.mock('expo-router', () => ({
   useFocusEffect: (effect: () => void | (() => void)) => {
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- a stand-in for a focus effect
     require('react').useEffect(effect, [effect]);
   },
 }));

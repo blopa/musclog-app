@@ -1,6 +1,6 @@
 import { Link } from 'expo-router';
 import { ArrowRight, Code2, Download, X } from 'lucide-react-native';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -21,19 +21,11 @@ import { SoftwareApplicationJsonLd } from '@/components/website/WebsiteStructure
 import { DownloadModal } from '@/components/website/WebsiteWrapper';
 import { GITHUB_REPO_URL } from '@/constants/misc';
 import { THEME_IDS, type ThemeId } from '@/constants/settings';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useThemeId } from '@/hooks/useTheme';
 import { DEFAULT_THEME_BY_MODE, THEME_DEFINITIONS } from '@/theme.registry';
 import { trackDemoStart } from '@/utils/websiteAnalytics';
 import { withExpoBaseUrl } from '@/utils/withExpoBaseUrl';
-
-function subscribeToViewportResize(onChange: () => void): () => void {
-  window.addEventListener('resize', onChange);
-  return () => window.removeEventListener('resize', onChange);
-}
-
-function isNarrowViewport(): boolean {
-  return window.innerWidth < 768;
-}
 
 const STATIC_IMAGE = (filename: string) => withExpoBaseUrl(`/images/${filename}`);
 const PHONE_SCREENSHOT = (filename: string) => STATIC_IMAGE(`phone/${filename}`);
@@ -152,11 +144,7 @@ export function MeetLoggy() {
 export function ScreenshotShowcase() {
   const { t } = useTranslation(undefined, { keyPrefix: 'website.screenshots' });
   const [activeModalIndex, setActiveModalIndex] = useState<number | null>(null);
-  const isMobileModal = useSyncExternalStore(
-    subscribeToViewportResize,
-    isNarrowViewport,
-    () => false
-  );
+  const isMobileModal = useMediaQuery('(max-width: 767px)');
 
   const slides = [
     {

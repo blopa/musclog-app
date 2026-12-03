@@ -83,7 +83,6 @@ jest.mock('expo-speech-recognition', () => {
   };
 });
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const speechMock = require('expo-speech-recognition') as {
   ExpoSpeechRecognitionModule: Record<string, jest.Mock>;
   __emit: (name: string, payload?: unknown) => void;

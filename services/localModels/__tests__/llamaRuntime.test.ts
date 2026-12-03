@@ -698,7 +698,6 @@ describe('llamaRuntime.web', () => {
         isDevWebLocalModel: () => true,
         devLocalModelBaseUrl: () => 'http://localhost:8080',
       }));
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
       webModule = require('../llamaRuntime.web');
     });
 
@@ -759,7 +758,6 @@ describe('llamaRuntime.web', () => {
         isDevWebLocalModel: () => true,
         devLocalModelBaseUrl: () => 'http://localhost:8080',
       }));
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
       webModule = require('../llamaRuntime.web');
     });
 

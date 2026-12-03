@@ -6,7 +6,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { type Gender } from '@/database/models';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 import { asBirthday } from '@/utils/ageGate';
 import {
@@ -54,25 +54,38 @@ export function EditPhysicalStatsBody({
   const { formatDecimal } = useFormatAppNumber();
   const [dob, setDob] = useState(initialData?.dob ?? '');
   const [gender, setGender] = useState<Gender>(initialData?.gender ?? 'other');
-  const [weight, setWeight] = useState(() =>
-    formatDecimal(parseFloat(initialData?.weight || '0'), 2)
+  const [weight, setWeight] = useKeyedState<string>(
+    (previous) =>
+      previous === undefined
+        ? formatDecimal(parseFloat(initialData?.weight || '0'), 2)
+        : formatDecimal(
+            kgToDisplay(
+              displayToKg(parseFloat(previous.value) || 0, previous.deps[0] as typeof units),
+              units
+            ),
+            2
+          ),
+    [units]
   );
-  const [height, setHeight] = useState(initialData?.height ?? '0');
+  const [height, setHeight] = useKeyedState<string>(
+    (previous) =>
+      previous === undefined
+        ? (initialData?.height ?? '0')
+        : String(
+            Math.round(
+              cmToDisplay(
+                displayToCm(parseFloat(previous.value) || 0, previous.deps[0] as typeof units),
+                units
+              ) * 100
+            ) / 100
+          ),
+    [units]
+  );
   const [fatPercentage, setFatPercentage] = useState<number | null>(
     initialData?.fatPercentage ?? null
   );
   const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
   const [isHeightPickerVisible, setIsHeightPickerVisible] = useState(false);
-
-  useOnChange(units, (prevUnits, nextUnits) => {
-    const weightNum = parseFloat(weight) || 0;
-    const newWeight = kgToDisplay(displayToKg(weightNum, prevUnits), nextUnits);
-    setWeight(formatDecimal(newWeight, 2));
-
-    const heightNum = parseFloat(height) || 0;
-    const newHeight = cmToDisplay(displayToCm(heightNum, prevUnits), nextUnits);
-    setHeight(String(Math.round(newHeight * 100) / 100));
-  });
 
   const handleDateSelect = useCallback((date: Date) => {
     const answer = asBirthday(localCalendarDayDate(date));
@@ -82,7 +95,6 @@ export function EditPhysicalStatsBody({
   }, []);
 
   useEffect(() => {
-    // eslint-disable-next-line react-you-might-not-need-an-effect/no-pass-live-state-to-parent -- the parent takes the whole form through onFormChange on mount and on every change; lifting the state changes the public props API of this component
     onFormChange?.({
       dob,
       gender,

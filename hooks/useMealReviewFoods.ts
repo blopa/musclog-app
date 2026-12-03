@@ -4,8 +4,9 @@ import { useTranslation } from 'react-i18next';
 import type { MealReviewFoodSource } from '@/components/modals/MealReviewFoodList';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { FoodAliasService } from '@/database/services/FoodAliasService';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { type StoredFoodSummary, useStoredFoods } from '@/hooks/useStoredFoods';
+import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
 import { ingredientFromPickedFood } from '@/services/pickedFoodIngredient';
 import type { TrackMealIngredient } from '@/utils/coachAI';
@@ -37,17 +38,19 @@ function sourceOf(
   return stored.isAiGenerated ? 'savedEstimate' : 'yours';
 }
 
-export function useMealReviewFoods(ingredients: TrackMealIngredient[] | undefined) {
+export function useMealReviewFoods(
+  ingredients: TrackMealIngredient[] | undefined,
+  visible: boolean
+) {
   const { t } = useTranslation();
   const { showSnackbar } = useSnackbar();
-  const [foods, setFoods] = useState(() => ingredients ?? []);
-  const [changedRows, setChangedRows] = useState<ReadonlySet<number>>(() => new Set());
-  const [changingIndex, setChangingIndex] = useState<number | null>(null);
+  const [foods, setFoods] = useKeyedState(() => ingredients ?? [], [ingredients]);
+  const [changedRows, setChangedRows] = useKeyedState<ReadonlySet<number>>(
+    () => new Set(),
+    [ingredients]
+  );
+  const [changingIndex, setChangingIndex] = useSubModalState<number | null>(visible, null);
   const [isReplacing, setIsReplacing] = useState(false);
-  useOnChange(ingredients, () => {
-    setFoods(ingredients ?? []);
-    setChangedRows(new Set());
-  });
   const storedFoods = useStoredFoods(foods);
 
   const items = useMemo<MealReviewItem[]>(
@@ -60,8 +63,8 @@ export function useMealReviewFoods(ingredients: TrackMealIngredient[] | undefine
     [foods, storedFoods]
   );
 
-  const startChange = useCallback((index: number) => setChangingIndex(index), []);
-  const cancelChange = useCallback(() => setChangingIndex(null), []);
+  const startChange = useCallback((index: number) => setChangingIndex(index), [setChangingIndex]);
+  const cancelChange = useCallback(() => setChangingIndex(null), [setChangingIndex]);
 
   const replace = useCallback(
     async (picked: UnifiedFoodResult) => {
@@ -89,7 +92,7 @@ export function useMealReviewFoods(ingredients: TrackMealIngredient[] | undefine
         setIsReplacing(false);
       }
     },
-    [changingIndex, foods, showSnackbar, t]
+    [changingIndex, setChangingIndex, foods, setFoods, setChangedRows, showSnackbar, t]
   );
 
   const rememberChanged = useCallback(async () => {

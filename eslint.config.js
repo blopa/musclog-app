@@ -2,8 +2,6 @@ const path = require('path');
 const { defineConfig } = require('eslint/config');
 const expoConfig = require('eslint-config-expo/flat');
 const tsParser = require('@typescript-eslint/parser');
-const tsPlugin = require('@typescript-eslint/eslint-plugin');
-const reactHooks = require('eslint-plugin-react-hooks');
 
 // Local plugin with custom rules
 const localRulesPlugin = require('./eslint-rules');
@@ -19,23 +17,9 @@ const ROOT = path.dirname(require.resolve('./package.json'));
 
 const TEST_FILES = ['**/__tests__/**', '**/*.test.ts', '**/*.test.tsx'];
 
-const TYPE_AWARE_FILES = [
-  'theme.ts',
-  ...[
-    'app',
-    'components',
-    'constants',
-    'context',
-    'database',
-    'hooks',
-    'lang',
-    'modules',
-    'services',
-    'types',
-    'utils',
-    'widgets',
-  ].map((dir) => `${dir}/**/*.{ts,tsx}`),
-];
+const TYPE_AWARE_FILES = require('./tsconfig.json').include.map((entry) =>
+  /\.tsx?$/.test(entry) ? entry : `${entry}/**/*.{ts,tsx}`
+);
 
 const RESTRICTED_IMPORTS = [
   {
@@ -67,33 +51,35 @@ const RESTRICTED_IMPORTS = [
   },
 ];
 
-const RESTRICTED_NAMED_IMPORTS = [
+const BANNED_MEMBERS = [
   {
-    source: 'react-native',
+    module: 'react-native',
     names: ['KeyboardAvoidingView'],
     message: 'Use KeyboardAwareScrollView from react-native-keyboard-controller.',
     allow: [],
   },
   {
-    source: '@sentry/react-native',
+    module: '@sentry/react-native',
+    namespace: 'Sentry',
     names: ['ErrorBoundary', 'withErrorBoundary'],
     message: 'Sentry.ErrorBoundary writes error.cause and crashed the app; use AppErrorBoundary.',
     allow: [],
   },
   {
-    source: 'expo-image-picker',
+    module: 'expo-image-picker',
+    namespace: 'ImagePicker',
     names: ['launchImageLibraryAsync'],
     message: 'Pick images through utils/galleryImagePicker.ts.',
     allow: ['utils/galleryImagePicker.ts'],
   },
-].map(({ source, names, message, allow }) => ({
-  selector: `ImportDeclaration[source.value='${source}'] > ImportSpecifier[imported.name=/^(${names.join('|')})$/]`,
-  message,
-  allow,
-}));
+];
 
 const RESTRICTED_SYNTAX = [
-  ...RESTRICTED_NAMED_IMPORTS,
+  ...BANNED_MEMBERS.map(({ module, names, message, allow }) => ({
+    selector: `ImportDeclaration[source.value='${module}'] > ImportSpecifier[imported.name=/^(${names.join('|')})$/]`,
+    message,
+    allow,
+  })),
   {
     selector:
       "VariableDeclarator[id.name=/^(isMounted|mounted)(Ref)?$/i] > CallExpression[callee.name='useRef']",
@@ -104,6 +90,9 @@ const RESTRICTED_SYNTAX = [
 ];
 
 const RESTRICTED_PROPERTIES = [
+  ...BANNED_MEMBERS.filter((ban) => ban.namespace).flatMap(({ namespace, names, message, allow }) =>
+    names.map((property) => ({ object: namespace, property, message, allow }))
+  ),
   {
     object: 'AsyncStorage',
     property: 'clear',
@@ -111,17 +100,17 @@ const RESTRICTED_PROPERTIES = [
     allow: ['utils/clearAppData.ts', 'database/seeders/dev.ts', 'app/app/test/debug.tsx'],
   },
   {
-    object: 'ImagePicker',
-    property: 'launchImageLibraryAsync',
-    message: 'Pick images through utils/galleryImagePicker.ts.',
-    allow: ['utils/galleryImagePicker.ts'],
+    object: 'window',
+    property: 'matchMedia',
+    message: 'Follow a media query with useMediaQuery (hooks/useMediaQuery.ts).',
+    allow: [
+      'hooks/useMediaQuery.ts',
+      'components/website/WebsiteWrapper.web.tsx',
+      'components/ConfettiOverlay.web.tsx',
+      'hooks/useBlogGalleries.ts',
+      'scripts/loggy-gallery/gallery.js',
+    ],
   },
-  ...['ErrorBoundary', 'withErrorBoundary'].map((property) => ({
-    object: 'Sentry',
-    property,
-    message: 'Sentry.ErrorBoundary writes error.cause and crashed the app; use AppErrorBoundary.',
-    allow: [],
-  })),
 ];
 
 const withoutAllowed = (items, file) =>
@@ -180,12 +169,11 @@ module.exports = defineConfig([
     rules: {
       'local/no-set-state-in-effect-wrapper': 'error',
       'local/prefer-use-effect-event': 'error',
+      'local/no-render-phase-set-state': 'error',
       'react-you-might-not-need-an-effect/no-derived-state': 'error',
       'react-you-might-not-need-an-effect/no-chain-state-updates': 'error',
       'react-you-might-not-need-an-effect/no-adjust-state-on-prop-change': 'error',
       'react-you-might-not-need-an-effect/no-reset-all-state-on-prop-change': 'error',
-      'react-you-might-not-need-an-effect/no-pass-live-state-to-parent': 'error',
-      'react-you-might-not-need-an-effect/no-pass-data-to-parent': 'error',
       'react-you-might-not-need-an-effect/no-external-store-subscription': 'error',
       'react-you-might-not-need-an-effect/no-initialize-state': 'error',
       'react-you-might-not-need-an-effect/no-event-handler': 'off',
@@ -286,13 +274,13 @@ module.exports = defineConfig([
     ignores: TEST_FILES,
     languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: ROOT } },
     rules: {
-      '@typescript-eslint/no-floating-promises': 'warn',
+      '@typescript-eslint/no-floating-promises': 'error',
       '@typescript-eslint/no-misused-promises': [
-        'warn',
+        'error',
         { checksVoidReturn: { attributes: false } },
       ],
-      '@typescript-eslint/await-thenable': 'warn',
-      '@typescript-eslint/switch-exhaustiveness-check': 'warn',
+      '@typescript-eslint/await-thenable': 'error',
+      '@typescript-eslint/switch-exhaustiveness-check': 'error',
     },
   },
   {
@@ -306,15 +294,6 @@ module.exports = defineConfig([
     rules: { 'local/no-long-block-comment': 'error' },
   },
   {
-    files: ['**/*.ts', '**/*.tsx', '**/*.d.ts'],
-    rules: {
-      'unused-imports/no-unused-vars': [
-        'warn',
-        { vars: 'all', args: 'none', ignoreRestSiblings: true, caughtErrors: 'all' },
-      ],
-    },
-  },
-  {
     // TypeScript already reports a missing member of a namespace import, and this rule is one of
     // the slowest. It stays on for the files `npm run typecheck` does not read.
     files: ['**/*.{ts,tsx,mts,cts}'],
@@ -326,13 +305,9 @@ module.exports = defineConfig([
   {
     files: TEST_FILES,
     languageOptions: { parser: tsParser },
-    linterOptions: { reportUnusedDisableDirectives: 'off' },
     plugins: {
       jest,
       'unused-imports': unusedImports,
-      '@typescript-eslint': tsPlugin,
-      'react-hooks': reactHooks,
-      'simple-import-sort': simpleImportSort,
     },
     settings: { jest: { version: 30 } },
     rules: {

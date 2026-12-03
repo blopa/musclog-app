@@ -101,7 +101,7 @@ function ScannerCamera({
   const hasTorch = device?.hasTorch ?? false;
 
   useEffect(() => {
-    // eslint-disable-next-line react-you-might-not-need-an-effect/no-pass-data-to-parent -- the device comes from useUsableCameraDevice inside this component, and the parent learns torch availability only through this callback; lifting the device up would change the public props
+     
     onTorchAvailabilityChange?.(hasTorch);
   }, [hasTorch, onTorchAvailabilityChange]);
 

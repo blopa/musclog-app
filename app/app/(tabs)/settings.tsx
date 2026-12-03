@@ -26,7 +26,7 @@ import { ListGroup } from '@/components/theme/ListGroup';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { COMEBACK_ROUTE } from '@/constants/comebackRoute';
 import { YEAR_IN_REVIEW_ROUTE } from '@/constants/yearInReviewRoute';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 import { isAppLockSupported } from '@/utils/appLock';
 import { yearReviewSeason } from '@/utils/yearInReview/season';
@@ -38,12 +38,10 @@ export default function SettingsScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
   const { openAi } = useLocalSearchParams<{ openAi?: string }>();
-  const [isAISettingsVisible, setAISettingsVisible] = useState(() => Boolean(openAi));
-  useOnChange(openAi, (_previous, next) => {
-    if (next) {
-      setAISettingsVisible(true);
-    }
-  });
+  const [isAISettingsVisible, setAISettingsVisible] = useKeyedState<boolean>(
+    (previous) => Boolean(openAi) || (previous?.value ?? false),
+    [openAi]
+  );
   const closeAISettings = () => {
     setAISettingsVisible(false);
     if (openAi) {

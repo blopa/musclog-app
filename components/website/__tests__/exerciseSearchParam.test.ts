@@ -42,9 +42,7 @@ describe('exerciseSearchFromQuery', () => {
 
 describe('program exercise links find their exercise', () => {
   it('every bundled English exercise name, searched through its own link, matches itself', () => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { getExerciseCatalogue } = require('@/data/exerciseCatalogue');
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const search = require('@/utils/exerciseSearch');
     const entries = getExerciseCatalogue('en-us') as { name: string }[];
 

@@ -2,9 +2,16 @@
  * @jest-environment jsdom
  */
 
-import { act, renderHook } from '@testing-library/react';
+import { act, fireEvent, render as renderTree, renderHook, screen } from '@testing-library/react';
+import { createElement, startTransition, useState } from 'react';
 
-import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
+import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
+
+async function settle() {
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+}
 
 const render = (parentVisible = true) =>
   renderHook(({ visible }: { visible: boolean }) => useSubModalVisibility(visible), {
@@ -57,5 +64,38 @@ describe('useSubModalVisibility', () => {
 
     act(() => result.current[1]((prev) => !prev));
     expect(result.current[0]).toBe(true);
+  });
+
+  it('still closes when the parent closes while a lower-priority update is pending', async () => {
+    function Probe() {
+      const [parentVisible, setParentVisible] = useState(true);
+      const [open, setOpen] = useSubModalState(parentVisible, false);
+
+      return createElement(
+        'div',
+        null,
+        createElement('button', { onClick: () => setOpen(true) }, 'open'),
+        createElement(
+          'button',
+          {
+            onClick: () => {
+              startTransition(() => setOpen((current) => current));
+              setParentVisible(false);
+            },
+          },
+          'close parent'
+        ),
+        createElement('span', null, open ? 'sub-modal open' : 'sub-modal closed')
+      );
+    }
+
+    renderTree(createElement(Probe));
+    fireEvent.click(screen.getByText('open'));
+    await settle();
+    expect(screen.getByText('sub-modal open')).toBeTruthy();
+
+    fireEvent.click(screen.getByText('close parent'));
+    await settle();
+    expect(screen.getByText('sub-modal closed')).toBeTruthy();
   });
 });

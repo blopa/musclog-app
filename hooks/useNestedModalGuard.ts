@@ -11,6 +11,7 @@ import {
   useState,
 } from 'react';
 
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { getCurrentRoute } from '@/utils/currentRoute';
 import { reportModalEvent } from '@/utils/modalTelemetry';
 import {
@@ -72,13 +73,7 @@ function useWhenIdle(active: boolean, tracker: NestedModalTracker, onIdleProp: (
 // reports the parent as dismissed and unmounts its content: an empty full-screen modal remains.
 export function useNestedModalGuard(visible: boolean) {
   const [tracker] = useState(() => createNestedModalTracker());
-  const [held, setHeld] = useState(false);
-  const [wasVisible, setWasVisible] = useState(visible);
-
-  if (wasVisible !== visible) {
-    setWasVisible(visible);
-    setHeld(!visible && tracker.msUntilIdle() > 0);
-  }
+  const [held, setHeld] = useKeyedState(() => !visible && tracker.msUntilIdle() > 0, [visible]);
 
   const presented = visible || held;
 

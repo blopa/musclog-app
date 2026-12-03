@@ -9,8 +9,8 @@ import { FilterTabs } from '@/components/FilterTabs';
 import { ServingSizeSelector } from '@/components/ServingSizeSelector';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useMealReviewFoods } from '@/hooks/useMealReviewFoods';
-import { useOnChange } from '@/hooks/useOnChange';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
@@ -95,55 +95,34 @@ export function LogMealModal({
     cancelChange,
     replace,
     rememberChanged,
-  } = useMealReviewFoods(ingredients);
-  const [selectedDate, setSelectedDate] = useState(() =>
-    localCalendarDayDate(initialDate ?? new Date())
+  } = useMealReviewFoods(ingredients, visible);
+  const syncKeyDeps = [visible, initialDate, initialMealType];
+  const [selectedDate, setSelectedDate] = useKeyedState<Date>(
+    (previous) =>
+      previous === undefined || visible
+        ? localCalendarDayDate(initialDate ?? new Date())
+        : previous.value,
+    syncKeyDeps
   );
   const [showDatePicker, setShowDatePicker] = useSubModalVisibility(visible);
-  const [selectedTime, setSelectedTime] = useState(() => new Date());
+  const [selectedTime, setSelectedTime] = useKeyedState<Date>(
+    (previous) => (previous === undefined || visible ? new Date() : previous.value),
+    syncKeyDeps
+  );
   const [showTimePicker, setShowTimePicker] = useSubModalVisibility(visible);
-  const [selectedMealType, setSelectedMealType] = useState<MealType>(initialMealType ?? 'lunch');
+  const [selectedMealType, setSelectedMealType] = useKeyedState<MealType>(
+    (previous) =>
+      previous === undefined || visible ? (initialMealType ?? 'lunch') : previous.value,
+    syncKeyDeps
+  );
   const [isLogging, setIsLogging] = useState(false);
 
   const referenceGrams = useMemo(() => Math.max(meal.grams ?? 100, 1), [meal.grams]);
 
-  const [portionGrams, setPortionGrams] = useState(referenceGrams);
-
-  useOnChange(visible ? referenceGrams : undefined, (_previous, next) => {
-    if (next !== undefined) {
-      setPortionGrams(next);
-    }
-  });
-
-  const syncDateTime = () => {
-    setSelectedDate(localCalendarDayDate(initialDate ?? new Date()));
-    setSelectedTime(new Date());
-    setSelectedMealType(initialMealType ?? 'lunch');
-  };
-
-  useOnChange(visible, (_previous, next) => {
-    if (next) {
-      syncDateTime();
-    }
-  });
-
-  useOnChange(initialDate, () => {
-    if (visible) {
-      syncDateTime();
-    }
-  });
-
-  useOnChange(initialMealType, () => {
-    if (visible) {
-      syncDateTime();
-    }
-  });
-
-  useOnChange(visible, (_previous, next) => {
-    if (!next) {
-      cancelChange();
-    }
-  });
+  const [portionGrams, setPortionGrams] = useKeyedState<number>(
+    (previous) => (previous === undefined || visible ? referenceGrams : previous.value),
+    [visible ? referenceGrams : undefined]
+  );
 
   const portionScale = portionGrams / referenceGrams;
 
@@ -173,9 +152,12 @@ export function LogMealModal({
     cardCategory = singleFood.source ? t(SINGLE_FOOD_SOURCES[singleFood.source].labelKey) : '';
   }
 
-  const handlePortionGramsChange = useCallback((g: number) => {
-    setPortionGrams(clampPortionGrams(g));
-  }, []);
+  const handlePortionGramsChange = useCallback(
+    (g: number) => {
+      setPortionGrams(clampPortionGrams(g));
+    },
+    [setPortionGrams]
+  );
 
   const handleLogMeal = useCallback(async () => {
     setIsLogging(true);

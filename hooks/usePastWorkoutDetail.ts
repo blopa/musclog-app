@@ -10,6 +10,7 @@ import WorkoutLog from '@/database/models/WorkoutLog';
 import WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
 import WorkoutLogSet from '@/database/models/WorkoutLogSet';
 import { type EnrichedWorkoutLogSet, WorkoutService } from '@/database/services/WorkoutService';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { transformWorkoutToDetailData, type WorkoutDetailData } from '@/utils/workoutDetail';
 
 import { useDateFnsLocale } from './useDateFnsLocale';
@@ -43,7 +44,7 @@ export function usePastWorkoutDetail({ visible, workoutId }: UsePastWorkoutDetai
   const { unitsFor } = useExerciseUserSettings();
   const theme = useTheme();
   const dateFnsLocale = useDateFnsLocale();
-  const [isMenuVisible, setIsMenuVisible] = useState(false);
+  const [isMenuVisible, setIsMenuVisible] = useSubModalVisibility(visible);
   const [workout, setWorkout] = useState<WorkoutDetailData | null>(null);
   const [rawSets, setRawSets] = useState<EnrichedWorkoutLogSet[] | null>(null);
   const [logExercises, setLogExercises] = useState<WorkoutLogExercise[]>([]);
@@ -57,7 +58,7 @@ export function usePastWorkoutDetail({ visible, workoutId }: UsePastWorkoutDetai
     }
 
     const id = workoutId;
-    // eslint-disable-next-line react-hooks/set-state-in-effect, react-you-might-not-need-an-effect/no-adjust-state-on-prop-change, react-you-might-not-need-an-effect/no-external-store-subscription -- the effect owns a live WatermelonDB/RxJS pipeline; the loading flag must restart whenever its inputs change, and the pipeline's own emissions clear it
+    // eslint-disable-next-line react-hooks/set-state-in-effect, react-you-might-not-need-an-effect/no-adjust-state-on-prop-change, react-you-might-not-need-an-effect/no-external-store-subscription -- the loading flag must restart when its inputs change; the live WatermelonDB pipeline clears it
     setIsLoading(true);
 
     const logQuery = database
