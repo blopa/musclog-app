@@ -41,6 +41,7 @@ function useSetRepCharts(sets: ExerciseSetRef[]): Map<string, LineChartDataPoint
     }
 
     let cancelled = false;
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     Promise.all(
       sets.map(async (set) => {
         const samples = await readBleDataPointsFile(set.id);

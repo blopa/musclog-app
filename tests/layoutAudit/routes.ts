@@ -547,6 +547,10 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/modals/WorkoutPlanPickerModal.tsx': {
     unaudited: 'not scripted yet: Workouts → a workout’s menu → add to plan',
   },
+  'components/modals/SpeechRecognitionSettingsModal.tsx': {
+    unaudited:
+      'not scripted yet: Settings → Speech recognition (the web build shows only the status line)',
+  },
   'components/modals/WorkoutSessionHistoryModal.tsx': { fixture: 'Open Workout History Modal' },
   'components/modals/WorkoutSessionOverviewModal.tsx': { fixture: 'Open Session Overview' },
   'components/modals/WorkoutSettingsModal.tsx': { flow: 'whats-new (workout settings)' },

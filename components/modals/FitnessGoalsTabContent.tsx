@@ -69,7 +69,7 @@ export function FitnessGoalsTabContent({ visible, onNewGoal }: FitnessGoalsTabCo
         </View>
 
         {activeGoals.length === 0 && !isLoadingActive ? (
-          <View className="bg-surface-variant mb-8 items-center rounded-card p-8">
+          <View className="mb-8 items-center rounded-card bg-bg-tint p-8">
             <Text className="text-center text-sm text-text-secondary">
               {t('exerciseGoals.emptyState')}
             </Text>

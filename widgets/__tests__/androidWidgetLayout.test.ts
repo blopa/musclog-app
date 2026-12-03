@@ -20,8 +20,8 @@ const mockSupportedViews = [
 const SUPPORTED_VIEWS = new Set(mockSupportedViews);
 // Glance containers hold at most this many children.
 const MAX_CHILDREN = 10;
-const ACTIVITY_MIN_WIDTH_DP = 110;
-const ACTIVITY_MIN_HEIGHT_DP = 80;
+const ACTIVITY_MIN_WIDTH_DP = 156;
+const ACTIVITY_MIN_HEIGHT_DP = 100;
 const NUTRITION_MIN_WIDTH_DP = 250;
 const MIN_MACRO_COLUMN_DP = 110;
 const SUPPORTED_MODIFIERS = new Set([
@@ -184,7 +184,7 @@ describe('Android widget layouts', () => {
 
     expect(squares).toHaveLength(2 * 30);
     const colors = new Set(activity.levelColors);
-    const SQUARE = { width: 4, height: 7 };
+    const SQUARE = { width: 8, height: 9 };
     for (const square of squares) {
       const size = modifiersOf(square).find((modifier) => modifier.$type === 'size');
       const fill = modifiersOf(square).find((modifier) => modifier.$type === 'background');

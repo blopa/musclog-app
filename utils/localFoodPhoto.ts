@@ -336,7 +336,7 @@ export function photoMealName(names: readonly string[]): string | undefined {
   const name =
     joined.length <= MAX_IDENTIFIED_NAME_CHARS
       ? joined
-      : `${joined.slice(0, MAX_IDENTIFIED_NAME_CHARS).replace(/[,\s]+\S*$/, '')}…`;
+      : `${joined.slice(0, MAX_IDENTIFIED_NAME_CHARS).replace(/[,\s]+(?:[^\s,]\S*)?$/, '')}…`;
 
   return name.charAt(0).toUpperCase() + name.slice(1);
 }

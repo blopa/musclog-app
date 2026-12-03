@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-require-imports */
 const { Linter } = require('eslint');
 const rule = require('../../eslint-rules/no-long-block-comment');
 

@@ -168,7 +168,7 @@ export function BlogPostListing({
 
         {posts.length === 0 ? (
           <p
-            className="border-ink/12 rounded-sheet border border-dashed px-6 py-16 text-center"
+            className="rounded-sheet border border-dashed border-ink/10 px-6 py-16 text-center"
             style={{ color: BODY_TEXT_SOFT }}
           >
             {copy.empty}

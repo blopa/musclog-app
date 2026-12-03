@@ -457,6 +457,27 @@
         "body": "Cuando usas una función de IA, lo que necesita se envía a {{provider}} con tu propia clave de API: tus mensajes y fotos de comidas, y datos como tu edad, sexo, peso, grasa corporal, entrenamientos y comidas, incluidos los importados de Health Connect o Apple Health. {{provider}} lo gestiona según sus propias condiciones y su política de privacidad, y se aplican sus propias normas de edad.",
         "localBody": "Cuando usas una función de IA, lo que necesita se envía a la dirección del servidor que configuraste: tus mensajes y fotos de comidas, y datos como tu edad, sexo, peso, grasa corporal, entrenamientos y comidas, incluidos los importados de Health Connect o Apple Health. Quien administre ese servidor puede verlo. Una dirección que empieza por http:// lo envía sin cifrar.",
         "confirm": "Aceptar y usar"
+      },
+      "order": {
+        "title": "Quién responde primero",
+        "description": "El primer proveedor que hayas activado responde a tus peticiones de IA. Sube o baja proveedores para cambiar el orden.",
+        "moveUp": "Subir {{provider}}",
+        "moveDown": "Bajar {{provider}}",
+        "reset": "Volver al orden predeterminado",
+        "providers": {
+          "hosted": "Musclog Iron",
+          "gateway": "Nivel gratuito de Musclog",
+          "on-device": "IA en el dispositivo",
+          "local": "Servidor local",
+          "gemini": "Google Gemini",
+          "openai": "OpenAI",
+          "claude": "Claude"
+        }
+      },
+      "fallback": {
+        "toggle": "Probar el siguiente si falla",
+        "toggleSubtitle": "Si el primer proveedor no puede responder (sin conexión, tiempo agotado, cuota agotada), la misma petición se envía al siguiente de la lista. Tu texto y las fotos, si las hay, irán entonces a ese proveedor. Solo se usan los proveedores que hayas activado, y los planes nunca se envían a la IA en el dispositivo.",
+        "used": "{{from}} no respondió, así que respondió {{to}}."
       }
     },
     "aiBehavior": {

@@ -9,10 +9,8 @@ import {
 } from '@/components/navigation/singleTabsRouter';
 import { WEEKLY_REVIEW_ROUTE } from '@/constants/weeklyReviewRoute';
 
-/* eslint-disable @typescript-eslint/no-require-imports */
 const { StackRouter } = require('expo-router/build/react-navigation/routers/StackRouter');
 const { TabRouter } = require('expo-router/build/react-navigation/routers/TabRouter');
-/* eslint-enable @typescript-eslint/no-require-imports */
 
 type Route = { key: string; name: string; state?: unknown };
 type State = {

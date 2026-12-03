@@ -1,5 +1,5 @@
 import { Search, SlidersHorizontal, Trophy } from 'lucide-react-native';
-import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, SectionList, Text, View } from 'react-native';
 
@@ -7,6 +7,7 @@ import { GenericCard } from '@/components/cards/GenericCard';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { TextInput } from '@/components/theme/TextInput';
 import { type MuscleGroup } from '@/database/models';
+import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { useWorkoutHistory } from '@/hooks/useWorkoutHistory';
 import { type WorkoutHistoryItem } from '@/utils/workoutHistory';
@@ -327,19 +328,8 @@ function PastWorkoutsHistoryModal({
   title,
 }: WorkoutHistoryModalProps) {
   const { t } = useTranslation();
-  const [isFilterMenuVisible, setIsFilterMenuVisible] = useState(false);
-  const [selectedWorkoutId, setSelectedWorkoutId] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setIsFilterMenuVisible(false);
-        setSelectedWorkoutId(null);
-      };
-
-      reset();
-    }
-  }, [visible]);
+  const [isFilterMenuVisible, setIsFilterMenuVisible] = useSubModalVisibility(visible);
+  const [selectedWorkoutId, setSelectedWorkoutId] = useSubModalState<string | null>(visible, null);
 
   const {
     sections: workoutHistoryData,
@@ -384,7 +374,7 @@ function PastWorkoutsHistoryModal({
         />
       </View>
     ),
-    []
+    [setSelectedWorkoutId]
   );
 
   const renderSectionHeader = useCallback(
@@ -396,6 +386,7 @@ function PastWorkoutsHistoryModal({
 
   const handleEndReached = useCallback(() => {
     if (hasMore && !searchQuery && !isLoadingMore) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       loadMoreWorkouts();
     }
   }, [hasMore, searchQuery, isLoadingMore, loadMoreWorkouts]);

@@ -41,6 +41,7 @@ import { ExerciseSuggestionService } from '@/database/services/ExerciseSuggestio
 import { useActiveGym } from '@/hooks/useActiveGym';
 import { useExerciseRestrictions } from '@/hooks/useExerciseRestrictions';
 import { useExercises } from '@/hooks/useExercises';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 import {
   excludedExerciseIds,
@@ -115,33 +116,34 @@ export function ReplaceExerciseModal({
   const { gym } = useActiveGym();
   const { active: restrictions } = useExerciseRestrictions();
 
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useKeyedState<string>(
+    (previous) => (previous === undefined || visible ? '' : previous.value),
+    [visible]
+  );
   const [family, setFamily] = useState<FamilyTab>('all');
   const [current, setCurrent] = useState<Exercise | null>(null);
   const [suggested, setSuggested] = useState<ReplaceExerciseData[]>([]);
-  const [selectedExercise, setSelectedExercise] = useState<string>('');
-  const [step, setStep] = useState<'pick' | 'reason'>('pick');
-  const [reason, setReason] = useState<SubstitutionReason>('just_today');
-  const [rememberChoice, setRememberChoice] = useState(false);
-  const [injuryExpiry, setInjuryExpiry] = useState<InjuryExpiryOption>('4w');
-  const [removeEquipment, setRemoveEquipment] = useState(false);
-
-  useEffect(() => {
-    if (!visible) {
-      return;
-    }
-
-    const reset = () => {
-      setStep('pick');
-      setSearchQuery('');
-      setReason('just_today');
-      setRememberChoice(false);
-      setRemoveEquipment(false);
-      setInjuryExpiry('4w');
-    };
-
-    reset();
-  }, [visible]);
+  const [pickedExercise, setPickedExercise] = useState<string>('');
+  const [step, setStep] = useKeyedState<'pick' | 'reason'>(
+    (previous) => (previous === undefined || visible ? 'pick' : previous.value),
+    [visible]
+  );
+  const [reason, setReason] = useKeyedState<SubstitutionReason>(
+    (previous) => (previous === undefined || visible ? 'just_today' : previous.value),
+    [visible]
+  );
+  const [rememberChoice, setRememberChoice] = useKeyedState<boolean>(
+    (previous) => (previous === undefined || visible ? false : previous.value),
+    [visible]
+  );
+  const [injuryExpiry, setInjuryExpiry] = useKeyedState<InjuryExpiryOption>(
+    (previous) => (previous === undefined || visible ? '4w' : previous.value),
+    [visible]
+  );
+  const [removeEquipment, setRemoveEquipment] = useKeyedState<boolean>(
+    (previous) => (previous === undefined || visible ? false : previous.value),
+    [visible]
+  );
 
   useEffect(() => {
     if (!visible || !currentExerciseId) {
@@ -243,20 +245,9 @@ export function ReplaceExerciseModal({
     [showSuggestions, suggested, displayList]
   );
 
-  useEffect(() => {
-    const syncSelection = () => {
-      if (everythingShown.length === 0) {
-        setSelectedExercise('');
-        return;
-      }
-
-      if (!everythingShown.some((exercise) => exercise.id === selectedExercise)) {
-        setSelectedExercise(everythingShown[0].id);
-      }
-    };
-
-    syncSelection();
-  }, [everythingShown, selectedExercise]);
+  const selectedExercise = everythingShown.some((exercise) => exercise.id === pickedExercise)
+    ? pickedExercise
+    : (everythingShown[0]?.id ?? '');
 
   const dislikedIds = useMemo(
     () =>
@@ -446,7 +437,7 @@ export function ReplaceExerciseModal({
                     title={t('replaceExercise.suggested')}
                     options={suggested.map(toOption)}
                     selectedId={selectedExercise}
-                    onSelect={(id) => setSelectedExercise(id)}
+                    onSelect={(id) => setPickedExercise(id)}
                   />
                 ) : null}
                 {displayList.length > 0 ? (
@@ -454,7 +445,7 @@ export function ReplaceExerciseModal({
                     title={t('replaceExercise.selectExercise')}
                     options={displayList.map(toOption)}
                     selectedId={selectedExercise}
-                    onSelect={(id) => setSelectedExercise(id)}
+                    onSelect={(id) => setPickedExercise(id)}
                   />
                 ) : null}
                 {hasMore ? (

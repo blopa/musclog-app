@@ -3,7 +3,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 // The release script is CommonJS because it runs directly under Node in CI.
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const {
   assertReleaseVersionsMatch,
   bumpProjectVersions,

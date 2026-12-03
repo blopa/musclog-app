@@ -107,6 +107,7 @@ export class CardioLogService {
       }
     } catch (err) {
       console.warn('Health Connect cardio write failed:', err);
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'CardioLogService.logCardioSession.healthWrite');
     }
 

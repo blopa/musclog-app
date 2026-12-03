@@ -1,4 +1,5 @@
 import { TRAINING_LOCATIONS, type TrainingLocation } from '@/utils/onboardingTraining';
+import { progressionRules } from '@/utils/rules/progression';
 
 export const COMEBACK_STATUSES = ['none', 'active', 'ended'] as const;
 export type ComebackStatus = (typeof COMEBACK_STATUSES)[number];
@@ -35,7 +36,7 @@ export type ComebackFeel = (typeof COMEBACK_FEELS)[number];
 
 export const MIN_COMEBACK_DAYS_PER_WEEK = 1;
 export const MAX_COMEBACK_DAYS_PER_WEEK = 4;
-export const MAX_WEEK_SHIFT = 8;
+export const MAX_WEEK_SHIFT = progressionRules.comeback.maxWeekShift;
 const MAX_MINIMUM_DAYS = 120;
 
 export type ComebackAnswers = {

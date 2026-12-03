@@ -164,6 +164,7 @@ const NativeCameraView = forwardRef<CameraViewRef, CameraViewProps>(
       }
 
       hasWarmedUpRef.current = true;
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       runCameraWarmUp(takePhoto, () => cameraRef.current !== null);
     }, [takePhoto]);
 

@@ -1,0 +1,51 @@
+{
+  "load": {
+    "barWeight": { "metric": 20, "imperial": 45 },
+    "weightIncrement": { "metric": 2.5, "imperial": 5 },
+    "plates": {
+      "metric": [25, 20, 15, 10, 5, 2.5, 1.25],
+      "imperial": [45, 35, 25, 10, 5, 2.5]
+    },
+    "commercialPlateCount": 20,
+    "noGymBarStep": { "metric": 2.5, "imperial": 5 },
+    "noGymFineStep": { "metric": 0.5, "imperial": 1 },
+    "legacyInputStep": 0.5
+  },
+  "bodyweight": {
+    "defaultRepCeiling": 25,
+    "wholeBodyRepCeiling": 15,
+    "wholeBodyLoadMultiplier": 0.85
+  },
+  "warmup": {
+    "ramp": [
+      { "fraction": 0.4, "reps": 5 },
+      { "fraction": 0.6, "reps": 3 },
+      { "fraction": 0.8, "reps": 2 }
+    ],
+    "emptyBarReps": 10,
+    "emptyBarMinRampRatio": 1.5,
+    "skipBelowBarRatio": 1.15,
+    "maxFractionOfWorking": 0.9,
+    "restSeconds": 45
+  },
+  "rest": {
+    "defaultSeconds": 90,
+    "minSeconds": 15,
+    "maxSeconds": 600,
+    "stepSeconds": 15,
+    "getReadySeconds": 10
+  },
+  "strength": {
+    "tiers": { "novice": 0.6, "intermediate": 1.0, "advanced": 1.5, "elite": 1.8 },
+    "maxE1rmReps": 10,
+    "femaleFactors": { "legs": 0.75, "upper": 0.6, "default": 0.7 }
+  },
+  "substitution": {
+    "sameFamily": 100,
+    "sameMuscleGroup": 20,
+    "sameMechanic": 15,
+    "sameEquipment": 10,
+    "recentlyUsed": 5,
+    "disliked": -60
+  }
+}

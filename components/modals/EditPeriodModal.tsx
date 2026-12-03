@@ -65,6 +65,7 @@ export function EditPeriodModal({ visible, onClose, period, isLatest }: EditPeri
       });
       onClose();
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'EditPeriodModal.save', { snackbarMessage: t(periodErrorKey(error)) });
     } finally {
       setIsSaving(false);
@@ -88,6 +89,7 @@ export function EditPeriodModal({ visible, onClose, period, isLatest }: EditPeri
         },
       });
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'EditPeriodModal.delete', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });

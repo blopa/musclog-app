@@ -4,7 +4,6 @@ import { join } from 'path';
 
 import { NUTRITION_LOG_DOWNLOADS } from '@/components/website/tools/nutritionLogTemplateModel';
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const log = require('../generate-nutrition-log.js');
 
 const PUBLISHED = join(__dirname, '..', '..', 'public', 'downloads');
@@ -42,7 +41,6 @@ describe('generate-nutrition-log', () => {
   });
 
   it('writes a spreadsheet with the Day, Per 100 g and Read me tabs', () => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const XLSX = require('xlsx');
     const book = XLSX.read(readFileSync(join(dir, log.FILES.xlsx)), { sheetStubs: true });
     expect(book.SheetNames).toEqual(['Day', 'Per 100 g', 'Read me']);

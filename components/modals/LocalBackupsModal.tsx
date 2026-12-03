@@ -1,6 +1,6 @@
 import MaterialIcons from '@react-native-vector-icons/material-icons/static';
 import { format } from 'date-fns';
-import { useCallback, useEffect, useState } from 'react';
+import { type ComponentType, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
 
@@ -29,6 +29,16 @@ import { handleError } from '@/utils/handleError';
 
 import { ConfirmationModal } from './ConfirmationModal';
 import { FullScreenModal } from './FullScreenModal';
+
+const ShareIcon: ComponentType<{ size: number; color: string }> = (props) => (
+  <MaterialIcons name="share" {...props} />
+);
+const RestoreIcon: ComponentType<{ size: number; color: string }> = (props) => (
+  <MaterialIcons name="restore" {...props} />
+);
+const DeleteIcon: ComponentType<{ size: number; color: string }> = (props) => (
+  <MaterialIcons name="delete" {...props} />
+);
 
 type LocalBackupsModalProps = {
   visible: boolean;
@@ -67,6 +77,7 @@ export function LocalBackupsModal({ visible, onClose }: LocalBackupsModalProps) 
         setRequireExportEncryption(false);
       }
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'LocalBackupsModal.fetchBackups');
       setDatabaseFailedToInitiate(true);
       setRequireExportEncryption(false);
@@ -130,10 +141,12 @@ export function LocalBackupsModal({ visible, onClose }: LocalBackupsModalProps) 
       await restoreDatabase(content);
       showSnackbar('success', t('settings.advancedSettings.localBackups.restoreSuccess'));
       setRestoreModalVisible(false);
+      // eslint-disable-next-line @typescript-eslint/no-misused-promises
       setTimeout(async () => {
         await reloadApp();
       }, 1500);
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'LocalBackupsModal.handleConfirmRestore', {
         snackbarMessage: t('settings.advancedSettings.importFailedMessage'),
       });
@@ -193,21 +206,21 @@ export function LocalBackupsModal({ visible, onClose }: LocalBackupsModalProps) 
 
   const menuItems: BottomPopUpMenuItem[] = [
     {
-      icon: (props) => <MaterialIcons name="share" {...props} />,
+      icon: ShareIcon,
       iconColor: canExport ? theme.colors.text.primary : theme.colors.text.tertiary,
       title: t('settings.advancedSettings.localBackups.export'),
       description: canExport ? '' : t('settings.advancedSettings.localBackups.exportDisabled'),
       onPress: canExport ? handleExport : () => {},
     },
     {
-      icon: (props) => <MaterialIcons name="restore" {...props} />,
+      icon: RestoreIcon,
       iconColor: theme.colors.text.primary,
       title: t('settings.advancedSettings.localBackups.restore'),
       description: '',
       onPress: handleRestore,
     },
     {
-      icon: (props) => <MaterialIcons name="delete" {...props} />,
+      icon: DeleteIcon,
       iconColor: theme.colors.status.error50,
       title: t('settings.advancedSettings.localBackups.delete'),
       description: '',

@@ -240,7 +240,7 @@ export default function ExercisesPage() {
     const fromLink = exerciseSearchFromQuery(window.location.search);
 
     if (fromLink) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-off read of the URL after hydration
+      // eslint-disable-next-line react-hooks/set-state-in-effect, react-you-might-not-need-an-effect/no-initialize-state -- one-off read of the URL after hydration; the static HTML cannot know the query
       setSearch(fromLink);
     }
   }, []);

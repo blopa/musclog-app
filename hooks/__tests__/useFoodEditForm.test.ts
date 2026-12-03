@@ -32,7 +32,11 @@ const render = ({
   inferredCaloriesPer100g = 0,
   energyUnit = 'kcal' as 'kcal' | 'kj',
 } = {}) =>
-  renderHook(() => useFoodEditForm({ decimalSeparator, energyUnit, inferredCaloriesPer100g }));
+  renderHook(
+    ({ visible }: { visible: boolean }) =>
+      useFoodEditForm({ visible, decimalSeparator, energyUnit, inferredCaloriesPer100g }),
+    { initialProps: { visible: true } }
+  );
 
 describe('useFoodEditForm', () => {
   beforeEach(() => {
@@ -140,8 +144,8 @@ describe('useFoodEditForm', () => {
     expect(result.current.editedOverrides?.protein).toBe(12);
   });
 
-  it('keeps saved overrides when only the pop-up is closed, and drops them on reset', () => {
-    const { result } = render();
+  it('keeps saved overrides when only the pop-up is closed, and drops them when the modal closes', () => {
+    const { result, rerender } = render();
 
     act(() => result.current.openEditPopUp(makeForm()));
     act(() => result.current.saveEditPopUp());
@@ -152,7 +156,8 @@ describe('useFoodEditForm', () => {
     expect(result.current.isEditPopUpVisible).toBe(false);
     expect(result.current.editedOverrides?.name).toBe('Greek yogurt');
 
-    act(() => result.current.reset());
+    act(() => result.current.setEditMicroOpen(true));
+    rerender({ visible: false });
 
     expect(result.current.editedOverrides).toBeNull();
     expect(result.current.editMicroOpen).toBe(false);

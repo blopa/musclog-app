@@ -9,6 +9,7 @@ import {
   NutritionTargetService,
   type ResolvedNutritionTargets,
 } from '@/database/services/NutritionTargetService';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import {
   localCalendarDayDate,
   localDayClosedRangeMaxMs,
@@ -63,17 +64,27 @@ export function useCurrentNutritionGoal({
   visible = true,
 }: UseCurrentNutritionGoalParams = {}): UseCurrentNutritionGoalResult {
   const [goal, setGoal] = useState<NutritionGoal | null>(null);
-  const [resolvedMacros, setResolvedNutritionTargets] = useState<ResolvedNutritionTargets | null>(
-    null
+  const [resolvedMacros, setResolvedNutritionTargets] =
+    useKeyedState<ResolvedNutritionTargets | null>(
+      (previous) =>
+        previous === undefined || (mode === 'current' && !goal) ? null : previous.value,
+      [goal, mode]
+    );
+  const [isLoadingCurrent, setIsLoadingCurrent] = useKeyedState<boolean>(
+    (previous) => previous === undefined || mode === 'current' || previous.value,
+    [date, mode, enableReactivity]
   );
-  const [isLoadingCurrent, setIsLoadingCurrent] = useState(true);
   const [currentResolutionVersion, setCurrentResolutionVersion] = useState(0);
   const displayDateRef = useRef<Date>(localCalendarDayDate(date ?? new Date()));
 
   const [goals, setGoals] = useState<NutritionGoal[]>([]);
   const [currentGoal, setCurrentGoal] = useState<NutritionGoal | null>(null);
   const [currentGoalResolvedNutritionTargets, setCurrentGoalResolvedNutritionTargets] =
-    useState<ResolvedNutritionTargets | null>(null);
+    useKeyedState<ResolvedNutritionTargets | null>(
+      (previous) =>
+        previous === undefined || (mode === 'history' && !currentGoal) ? null : previous.value,
+      [currentGoal, mode]
+    );
   const [historyResolutionVersion, setHistoryResolutionVersion] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
@@ -163,27 +174,30 @@ export function useCurrentNutritionGoal({
 
     displayDateRef.current = localCalendarDayDate(date ?? new Date());
 
+    let cancelled = false;
     const fetchGoalForDate = () => {
       NutritionGoalService.getGoalForDate(displayDateRef.current)
         .then((g) => {
-          setGoal(g);
-          setIsLoadingCurrent(false);
+          if (!cancelled) {
+            setGoal(g);
+            setIsLoadingCurrent(false);
+          }
         })
         .catch(() => {
-          setGoal(null);
-          setIsLoadingCurrent(false);
+          if (!cancelled) {
+            setGoal(null);
+            setIsLoadingCurrent(false);
+          }
         });
     };
 
-    const startLoading = () => {
-      setIsLoadingCurrent(true);
-    };
-
-    startLoading();
+    // eslint-disable-next-line react-you-might-not-need-an-effect/no-adjust-state-on-prop-change, react-you-might-not-need-an-effect/no-external-store-subscription -- the effect fetches the goal and subscribes to the nutrition_goals observable; that is async I/O, not a value derivable in render
     fetchGoalForDate();
 
     if (!enableReactivity) {
-      return;
+      return () => {
+        cancelled = true;
+      };
     }
 
     const goalQuery = database
@@ -203,8 +217,11 @@ export function useCurrentNutritionGoal({
         },
       });
 
-    return () => subscription.unsubscribe();
-  }, [date, mode, enableReactivity]);
+    return () => {
+      cancelled = true;
+      subscription.unsubscribe();
+    };
+  }, [date, mode, enableReactivity, setIsLoadingCurrent]);
 
   useEffect(() => {
     if (mode !== 'current' || !enableReactivity || !goal?.isDynamic) {
@@ -286,16 +303,7 @@ export function useCurrentNutritionGoal({
   }, [date, mode, enableReactivity, goal]);
 
   useEffect(() => {
-    if (mode !== 'current') {
-      return;
-    }
-
-    if (!goal) {
-      const clearMacros = () => {
-        setResolvedNutritionTargets(null);
-      };
-
-      clearMacros();
+    if (mode !== 'current' || !goal) {
       return;
     }
 
@@ -315,7 +323,7 @@ export function useCurrentNutritionGoal({
     return () => {
       cancelled = true;
     };
-  }, [goal, date, mode, currentResolutionVersion]);
+  }, [goal, date, mode, currentResolutionVersion, setResolvedNutritionTargets]);
 
   useEffect(() => {
     if (!enableReactivity || !visible) {
@@ -366,6 +374,7 @@ export function useCurrentNutritionGoal({
 
     const subscription = query.observe().subscribe({
       next: () => {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         loadInitialGoals();
       },
       error: (err) => {
@@ -461,16 +470,7 @@ export function useCurrentNutritionGoal({
   }, [mode, visible, enableReactivity, currentGoal]);
 
   useEffect(() => {
-    if (mode !== 'history') {
-      return;
-    }
-
-    if (!currentGoal) {
-      const clearMacros = () => {
-        setCurrentGoalResolvedNutritionTargets(null);
-      };
-
-      clearMacros();
+    if (mode !== 'history' || !currentGoal) {
       return;
     }
 
@@ -490,7 +490,7 @@ export function useCurrentNutritionGoal({
     return () => {
       cancelled = true;
     };
-  }, [currentGoal, mode, historyResolutionVersion]);
+  }, [currentGoal, mode, historyResolutionVersion, setCurrentGoalResolvedNutritionTargets]);
 
   const currentResult = useMemo(
     () => ({

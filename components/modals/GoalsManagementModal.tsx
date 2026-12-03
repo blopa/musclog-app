@@ -1,6 +1,6 @@
 import { differenceInCalendarDays } from 'date-fns';
 import { Plus } from 'lucide-react-native';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
@@ -12,7 +12,9 @@ import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useCurrentNutritionGoal } from '@/hooks/useCurrentNutritionGoal';
 import { useDefaultNutritionGoals } from '@/hooks/useDefaultNutritionGoals';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { localDayStartMs } from '@/utils/calendarDate';
 import {
   resolveDynamicGoalPreview,
@@ -51,14 +53,30 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
   const { t } = useTranslation();
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
   const { disableMinimumCalories, useBfForCalculations } = useSettings();
-  const [activeTab, setActiveTab] = useState<'nutrition' | 'fitness'>('nutrition');
-  const [creationMethodModalVisible, setCreationMethodModalVisible] = useState(false);
-  const [wizardModalVisible, setWizardModalVisible] = useState(false);
-  const [nutritionGoalsModalVisible, setNutritionGoalsModalVisible] = useState(false);
-  const [exerciseGoalCreationModalVisible, setExerciseGoalCreationModalVisible] = useState(false);
+  const [activeTab, setActiveTab] = useKeyedState<'nutrition' | 'fitness'>(
+    (previous) => {
+      if (previous === undefined) {
+        return 'nutrition';
+      }
+
+      if (visible && tab) {
+        return tab;
+      }
+
+      return previous.value;
+    },
+    [visible ? tab : null]
+  );
+  const [creationMethodModalVisible, setCreationMethodModalVisible] =
+    useSubModalVisibility(visible);
+  const [wizardModalVisible, setWizardModalVisible] = useSubModalVisibility(visible);
+  const [nutritionGoalsModalVisible, setNutritionGoalsModalVisible] =
+    useSubModalVisibility(visible);
+  const [exerciseGoalCreationModalVisible, setExerciseGoalCreationModalVisible] =
+    useSubModalVisibility(visible);
   const [isEditing, setIsEditing] = useState(false);
-  const [selectedGoal, setSelectedGoal] = useState<NutritionGoal | null>(null);
-  const [confirmDeleteVisible, setConfirmDeleteVisible] = useState(false);
+  const [selectedGoal, setSelectedGoal] = useSubModalState<NutritionGoal | null>(visible, null);
+  const [confirmDeleteVisible, setConfirmDeleteVisible] = useSubModalVisibility(visible);
   const [goalToDelete, setGoalToDelete] = useState<NutritionGoal | null>(null);
   const [isDeletingGoal, setIsDeletingGoal] = useState(false);
   const [isRegenerating, setIsRegenerating] = useState(false);
@@ -67,23 +85,6 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
   );
 
   const refreshNutritionRef = useRef<(() => Promise<void>) | undefined>(undefined);
-
-  useEffect(() => {
-    const syncTabOrReset = () => {
-      if (visible) {
-        setActiveTab(tab);
-      } else {
-        setCreationMethodModalVisible(false);
-        setWizardModalVisible(false);
-        setNutritionGoalsModalVisible(false);
-        setExerciseGoalCreationModalVisible(false);
-        setConfirmDeleteVisible(false);
-        setSelectedGoal(null);
-      }
-    };
-
-    syncTabOrReset();
-  }, [visible, tab]);
 
   const nutritionGoalResult = useCurrentNutritionGoal({
     mode: 'history',
@@ -154,10 +155,12 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
 
   const handleRegenerateCheckins = async (goal: NutritionGoal) => {
     setIsRegenerating(true);
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
     setTimeout(async () => {
       try {
         await NutritionGoalService.regenerateCheckins(goal.id);
       } catch (error) {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(error, 'GoalsManagementModal.handleRegenerateCheckins', {
           snackbarMessage: t('errors.somethingWentWrong'),
         });
@@ -180,6 +183,7 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
         await refreshNutritionRef.current();
       }
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'GoalsManagementModal.handleConfirmDelete', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
@@ -244,6 +248,7 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
       setPendingWizardPrefill(null);
       triggerConfetti(ConfettiActivity.FIRST_MANUAL_NUTRITION_GOAL, 350);
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'GoalsManagementModal.handleSaveNutritionGoals', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });

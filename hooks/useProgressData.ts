@@ -45,6 +45,7 @@ export function useProgressData({ initialPreset = '30d' }: UseProgressDataParams
         const today = new Date();
         end = localDayClosedRangeMaxMs(today);
 
+        // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
         switch (preset) {
           case '7d':
             start = localDayKeyPlusCalendarDaysFromNow(-7);
@@ -79,6 +80,7 @@ export function useProgressData({ initialPreset = '30d' }: UseProgressDataParams
       setAllAggregationData(fetched);
       setData(dailyData);
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'useProgressData.fetchProgressData');
       console.error('Error fetching progress data:', err);
       setError(err instanceof Error ? err : new Error('Unknown error'));

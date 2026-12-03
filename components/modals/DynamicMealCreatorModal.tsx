@@ -239,6 +239,7 @@ export default function DynamicMealCreatorModal({
       onFirstMealCreated?.();
       onSaved();
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'DynamicMealCreatorModal.handleFinishAndSave', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });

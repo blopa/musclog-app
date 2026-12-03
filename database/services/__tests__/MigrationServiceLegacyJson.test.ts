@@ -362,6 +362,37 @@ describe('MigrationService 1.x workout history', () => {
     expect(created.every(({ record }) => record.rirRecorded === false)).toBe(true);
   });
 
+  it('stores 0 reps and 0 rest for a legacy set that has neither', async () => {
+    const dump: LegacyV1Dump = {
+      ...SESSIONS_DUMP,
+      WorkoutEvent: [
+        {
+          date: '2024-07-27T19:00:00.000Z',
+          deletedAt: '',
+          duration: 60,
+          exerciseData: session([{ setOrder: 1, unitSystem: 'metric', weight: 100 }]),
+          id: 1,
+          status: 'completed',
+          title: 'Chest Day',
+          workoutId: 1,
+        },
+      ],
+    };
+    const service = new MigrationService({
+      database: loadLegacyDump(dump),
+      valuesEncrypted: false,
+    });
+    const steps = service as unknown as SessionSteps;
+    steps.exerciseIdMap.set(4, 'ex-4');
+    await steps.migrateWorkoutLogs();
+    await steps.migrateWorkoutLogSets(0);
+
+    const created = mockCreated.filter(({ table }) => table === 'workout_log_sets');
+    expect(created).toHaveLength(1);
+    expect(created[0].record.reps).toBe(0);
+    expect(created[0].record.restTimeAfter).toBe(0);
+  });
+
   it('derives completion time and volume from the session', async () => {
     await run();
 

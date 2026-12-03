@@ -605,7 +605,7 @@
     "privacy": {
       "titleStart": "Privacybeleid",
       "titleHighlight": "",
-      "lastUpdated": "Laatst bijgewerkt: 29 november 2026",
+      "lastUpdated": "Laatst bijgewerkt: 2 december 2026",
       "highlights": {
         "dataProtection": {
           "title": "Gegevensbescherming",
@@ -693,7 +693,7 @@
             "content": "Om haar functies te bieden kan de applicatie om de volgende toestemmingen vragen. Gegevens die via deze toestemmingen worden verkregen, blijven op Uw Apparaat, tenzij dit Privacybeleid anders vermeldt:",
             "items": [
               "Camera: om voedingsbarcodes en voedingslabels te scannen, maaltijdfoto's te maken en gegevens van een ander apparaat te ontvangen via QR-codes.",
-              "Microfoon: alleen terwijl je de microfoonknop ingedrukt houdt, om wat je zegt in tekst om te zetten. Musclog vraagt de spraakherkenning van je apparaat om offline te werken en slaat het geluid niet op en stuurt het niet. Als AI-functies zijn ingesteld, gaat de tekst die daaruit komt (nooit het geluid) naar de AI die je hebt gekozen, zoals een getypt bericht, om uit te zoeken wat er moet gebeuren. Met AI op het apparaat blijft hij op je apparaat. In de webversie herkent in plaats daarvan je browser de spraak en kan hij het geluid daarvoor naar de servers van de maker sturen (bij Chrome bijvoorbeeld naar Google). Musclog meldt je dit vóór het eerste gebruik en ontvangt en bewaart het geluid nooit.",
+              "Microfoon: alleen terwijl je de microfoonknop ingedrukt houdt, om wat je zegt in tekst om te zetten. Musclog vraagt de spraakherkenning van je apparaat om offline te werken. Heeft je apparaat er geen die Musclog kan gebruiken, dan kun je een offline spraakherkenningsmodel downloaden, dat spraak op je apparaat omzet in tekst. Musclog slaat het geluid nooit op en stuurt het nooit, en gebruikt op een telefoon nooit een online spraakherkenningsdienst. Als AI-functies zijn ingesteld, gaat de tekst die daaruit komt (nooit het geluid) naar de AI die je hebt gekozen, zoals een getypt bericht, om uit te zoeken wat er moet gebeuren. Met AI op het apparaat blijft hij op je apparaat. In de webversie herkent in plaats daarvan je browser de spraak en kan hij het geluid daarvoor naar de servers van de maker sturen (bij Chrome bijvoorbeeld naar Google). Musclog meldt je dit vóór het eerste gebruik en ontvangt en bewaart het geluid nooit.",
               "Health Connect of Apple Health: zie \"Health Connect en Apple Health\" hierboven.",
               "Meldingen, exacte alarmen en opstarten voltooid: om trainings-, rusttimer-, voedings- en cyclusherinneringen op tijd te tonen, ook nadat Uw Apparaat opnieuw is opgestart.",
               "Biometrie (vingerafdruk of gezicht): om de applicatie of onderdelen daarvan te vergrendelen, als u dit inschakelt.",
@@ -759,7 +759,7 @@
           "title": "Delen van uw Persoonsgegevens",
           "items": [
             "Met de providers die u kiest: zoekopdrachten naar voeding gaan naar de voedingsdatabase die u selecteert en AI-verzoeken gaan naar de AI-provider die u configureert.",
-            "Met Hugging Face, als u het AI-model op het apparaat wilt downloaden: net als bij elk bestandsdownload vertelt het verzoek Hugging Face het IP-adres van uw apparaat. Het model draait daarna op uw apparaat, en wat u het vraagt blijft op uw apparaat.",
+            "Met Hugging Face, als u het AI-model op het apparaat of een offline spraakherkenningsmodel wilt downloaden: net als bij elk bestandsdownload vertelt het verzoek Hugging Face het IP-adres van uw apparaat. Het model draait daarna op uw apparaat, en wat u het vraagt of zegt blijft op uw apparaat.",
             "Met Dienstverleners die delen van de Dienst voor Ons uitvoeren: Sentry (crashrapporten, rapporten die U over AI-antwoorden verstuurt, en foutrapporten van de dienst van Musclog Iron die geen berichtinhoud of identificaties bevatten), OpenRouter en Google (de gratis Musclog AI-optie), Cloudflare, OpenRouter of Otari, en RevenueCat (Musclog Iron), RevenueCat (steunaankopen), GitHub en Cloudflare (hosting van de website) en Google Analytics (de website, alleen nadat U analyse heeft geaccepteerd).",
             "Wanneer de wet dit vereist, zoals beschreven onder \"Openbaarmaking van uw Persoonsgegevens\".",
             "Met uw toestemming, bijvoorbeeld wanneer u zelf gegevens exporteert of deelt.",

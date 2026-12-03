@@ -33,6 +33,7 @@ export default function PersonalizedPreferencesScreen() {
 
   useEffect(() => {
     let cancelled = false;
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     readPersonalizedSetup().then((saved) => {
       if (cancelled) {
         return;

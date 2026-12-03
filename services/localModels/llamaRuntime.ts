@@ -1,3 +1,4 @@
+import * as Device from 'expo-device';
 import { AppState, Platform } from 'react-native';
 
 import type { LocalTextSampling } from '@/constants/localModels';
@@ -238,7 +239,7 @@ async function attachProjector(ctx: LlamaContext, path: string, imageMaxTokens: 
   try {
     ok = await ctx.initMultimodal({
       path: plainPath(path),
-      use_gpu: Platform.OS === 'ios',
+      use_gpu: Platform.OS === 'ios' && Device.isDevice,
       image_max_tokens: imageMaxTokens,
     });
   } catch (error) {

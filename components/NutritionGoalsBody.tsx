@@ -14,11 +14,10 @@ import {
   TrendingUp,
   Wheat,
 } from 'lucide-react-native';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TextInputInstance } from 'react-native';
 import {
-  ActivityIndicator,
   Platform,
   Pressable,
   ScrollView,
@@ -38,6 +37,7 @@ import { type EatingPhase } from '@/database/models';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { useUser } from '@/hooks/useUser';
@@ -71,12 +71,20 @@ import { DatePickerInput } from './modals/DatePickerInput';
 import { DatePickerModal } from './modals/DatePickerModal';
 import { PastTdeeWindowNote } from './nutrition/PastTdeeWindowNote';
 import { TargetFieldHeader } from './nutrition/TargetFieldHeader';
+import {
+  createMacroDraft,
+  macroDraftReducer,
+  type MacroKey,
+  macroLimitsFor,
+  type MacroPlan,
+} from './nutritionGoalsMacroDraft';
 import { Button } from './theme/Button';
 import { MacrosPizzaChart } from './theme/MacrosPizzaChart';
 import { SegmentedControl } from './theme/SegmentedControl';
 import { StepperInlineInput } from './theme/StepperInlineInput';
 
 const CALORIES_STEP = 12;
+const DEFAULT_TARGET_WEIGHT_KG = 75;
 
 const GOAL_SAFETY_WARNING_KEYS: Record<GoalSafetyWarning, string> = {
   belowMinimum: 'nutritionGoals.safety.belowMinimum',
@@ -113,7 +121,7 @@ export type NutritionGoalsInitialValues = Partial<NutritionGoals> & {
 
 type NutritionGoalsModalBodyProps = {
   onSave?: (goals: NutritionGoals) => void;
-  onFormChange?: (goals: NutritionGoals) => void;
+  onFormChange?: (goals: NutritionGoals | null) => void;
   initialGoals: NutritionGoalsInitialValues;
   showSaveButton?: boolean;
   showSubtitle?: boolean;
@@ -302,22 +310,21 @@ export function NutritionGoalsBody({
     [toDisplay]
   );
   const showIcons = screenWidth >= 415;
-  const defaultTargetWeightKg = 75;
   const defaultGoalStartDate = showGoalStartDate ? localDayStartMs(new Date()) : null;
-  const [totalCalories, setTotalCalories] = useState(initialGoals.totalCalories);
-  const [protein, setProtein] = useState(initialGoals.protein);
-  const [carbs, setCarbs] = useState(initialGoals.carbs);
-  const [fats, setFats] = useState(initialGoals.fats);
-  const [fiber, setFiber] = useState(initialGoals.fiber);
-  const [eatingPhase, setEatingPhase] = useState<EatingPhase>(initialGoals.eatingPhase);
-  const [targetWeight, setTargetWeight] = useState<number | null>(
+  const [macroDraft, dispatchMacros] = useReducer(
+    macroDraftReducer,
+    initialGoals,
+    createMacroDraft
+  );
+  const { phase: eatingPhase, totalCalories, macros } = macroDraft;
+  const { protein, carbs, fats, fiber } = macros;
+  const macroMax = macroLimitsFor(eatingPhase);
+  const [chosenTargetWeight, setTargetWeight] = useState<number | null>(
     initialGoals.targetWeight != null ? kgToDisplay(initialGoals.targetWeight, units) : null
   );
   const [targetBodyFat, setTargetBodyFat] = useState<number | null>(
     initialGoals.targetBodyFat || null
   );
-  const [targetBMI, setTargetBMI] = useState<number | null>(initialGoals.targetBMI || null);
-  const [targetFFMI, setTargetFFMI] = useState<number | null>(initialGoals.targetFFMI || null);
   const [targetDate, setTargetDate] = useState<number | null>(initialGoals.targetDate ?? null);
   const [goalStartDate, setGoalStartDate] = useState<number | null>(
     initialGoals.goalStartDate ?? defaultGoalStartDate
@@ -328,161 +335,66 @@ export function NutritionGoalsBody({
     initialGoals.targetMode ?? (initialGoals.isDynamic ? 'daily' : 'manual')
   );
   const isDynamic = targetMode === 'daily';
-  const [dynamicPreview, setDynamicPreview] = useState<ResolvedMacros | null>(null);
-  const [isResolvingDynamicPreview, setIsResolvingDynamicPreview] = useState(false);
   const [userHeightM, setUserHeightM] = useState<number | null>(null);
   const [latestWeightKg, setLatestWeightKg] = useState<number | null>(null);
   const [latestBodyFatPercent, setLatestBodyFatPercent] = useState<number | null>(null);
-  const didAutofillDynamicTargetWeight = useRef(false);
-  const isInitialMount = useRef(true);
-  const isManualCalorieUpdate = useRef(false);
-  const macrosArePristine = useRef(true);
-  const previousEatingPhase = useRef(initialGoals.eatingPhase);
   const [isCalorieEditing, setIsCalorieEditing] = useState(false);
-  const [calorieInputValue, setCalorieInputValue] = useState(() =>
-    String(Math.round(toDisplay(initialGoals.totalCalories)))
-  );
+  const [calorieInputValue, setCalorieInputValue] = useState('');
   const calorieInputRef = useRef<TextInputInstance>(null);
 
-  const preciseMacros = useRef({
-    protein: initialGoals.protein,
-    carbs: initialGoals.carbs,
-    fats: initialGoals.fats,
-    fiber: initialGoals.fiber,
-  });
+  const targetWeight =
+    isDynamic && chosenTargetWeight === null
+      ? kgToDisplay(latestWeightKg ?? DEFAULT_TARGET_WEIGHT_KG, units)
+      : chosenTargetWeight;
+  const targetWeightKg = targetWeight != null ? displayToKg(targetWeight, units) : null;
 
-  const macroCalorieRatios = useRef({
-    protein: 0,
-    carbs: 0,
-    fats: 0,
-    fiber: 0,
-  });
-
-  const syncMacroRatios = useCallback(() => {
-    const totalCals =
-      preciseMacros.current.protein * CALORIES_FOR_PROTEIN +
-      preciseMacros.current.carbs * CALORIES_FOR_CARBS +
-      preciseMacros.current.fats * CALORIES_FOR_FAT +
-      preciseMacros.current.fiber * CALORIES_FOR_FIBER;
-    if (totalCals > 0) {
-      macroCalorieRatios.current = {
-        protein: (preciseMacros.current.protein * CALORIES_FOR_PROTEIN) / totalCals,
-        carbs: (preciseMacros.current.carbs * CALORIES_FOR_CARBS) / totalCals,
-        fats: (preciseMacros.current.fats * CALORIES_FOR_FAT) / totalCals,
-        fiber: (preciseMacros.current.fiber * CALORIES_FOR_FIBER) / totalCals,
-      };
-    }
-  }, []);
-
-  useEffect(() => {
-    syncMacroRatios();
-  }, [syncMacroRatios]);
-
-  const macroMax = useMemo(() => {
-    switch (eatingPhase) {
-      case 'cut':
-        return {
-          protein: 400,
-          carbs: 350,
-          fats: 150,
-          fiber: 80,
-        };
-      case 'bulk':
-        return {
-          protein: 800,
-          carbs: 1000,
-          fats: 600,
-          fiber: 200,
-        };
-      case 'maintain':
-      default:
-        return {
-          protein: 600,
-          carbs: 800,
-          fats: 600,
-          fiber: 200,
-        };
-    }
-  }, [eatingPhase]);
-
-  useEffect(() => {
-    const syncInitialGoals = () => {
-      setTotalCalories(initialGoals.totalCalories);
-      setProtein(initialGoals.protein);
-      setCarbs(initialGoals.carbs);
-      setFats(initialGoals.fats);
-      setFiber(initialGoals.fiber);
-      setEatingPhase(initialGoals.eatingPhase);
-      setTargetWeight(
-        initialGoals.targetWeight != null ? kgToDisplay(initialGoals.targetWeight, units) : null
-      );
-      setTargetBodyFat(initialGoals.targetBodyFat ?? null);
-      setTargetBMI(initialGoals.targetBMI ?? null);
-      setTargetFFMI(initialGoals.targetFFMI ?? null);
-      setTargetDate(initialGoals.targetDate ?? null);
-      setGoalStartDate(initialGoals.goalStartDate ?? defaultGoalStartDate);
-      setTargetMode(initialGoals.targetMode ?? (initialGoals.isDynamic ? 'daily' : 'manual'));
-      setDynamicPreview(null);
-      setIsResolvingDynamicPreview(false);
-      didAutofillDynamicTargetWeight.current = false;
-      setCalorieInputValue(calorieFieldText(initialGoals.totalCalories));
-      preciseMacros.current = {
-        protein: initialGoals.protein,
-        carbs: initialGoals.carbs,
-        fats: initialGoals.fats,
-        fiber: initialGoals.fiber,
-      };
-      macrosArePristine.current = true;
-      previousEatingPhase.current = initialGoals.eatingPhase;
-      isManualCalorieUpdate.current = false;
-      syncMacroRatios();
-    };
-
-    syncInitialGoals();
-  }, [
-    defaultGoalStartDate,
-    initialGoals.carbs,
-    initialGoals.eatingPhase,
-    initialGoals.fats,
-    initialGoals.fiber,
-    initialGoals.goalStartDate,
-    initialGoals.isDynamic,
-    initialGoals.targetMode,
-    initialGoals.protein,
-    initialGoals.targetBMI,
-    initialGoals.targetBodyFat,
-    initialGoals.targetDate,
-    initialGoals.targetFFMI,
-    initialGoals.targetWeight,
-    initialGoals.totalCalories,
-    syncMacroRatios,
-    units,
-  ]);
-
-  useEffect(() => {
-    const syncWeight = () => {
-      if (isDynamic && targetWeight === null) {
-        const fallbackKg = latestWeightKg ?? defaultTargetWeightKg;
-        didAutofillDynamicTargetWeight.current = true;
-        setTargetWeight(kgToDisplay(fallbackKg, units));
-        return;
+  const [targetBMI, setTargetBMI] = useKeyedState<number | null>(
+    (previous) => {
+      if (previous === undefined) {
+        return initialGoals.targetBMI || null;
       }
 
-      if (isDynamic && latestWeightKg != null && didAutofillDynamicTargetWeight.current) {
-        setTargetWeight(kgToDisplay(latestWeightKg, units));
-        didAutofillDynamicTargetWeight.current = false;
+      if (previous.value === null || userHeightM === null || targetWeightKg === null) {
+        return previous.value;
       }
-    };
 
-    syncWeight();
-  }, [isDynamic, targetWeight, latestWeightKg, units]);
+      return bmiFromWeightAndHeightM(targetWeightKg, userHeightM);
+    },
+    [targetWeightKg, userHeightM]
+  );
+
+  const [targetFFMI, setTargetFFMI] = useKeyedState<number | null>(
+    (previous) => {
+      if (previous === undefined) {
+        return initialGoals.targetFFMI || null;
+      }
+
+      if (
+        previous.value === null ||
+        userHeightM === null ||
+        targetWeightKg === null ||
+        !targetBodyFat
+      ) {
+        return previous.value;
+      }
+
+      return ffmiFromWeightHeightAndBodyFat(targetWeightKg, userHeightM, targetBodyFat);
+    },
+    [targetWeightKg, targetBodyFat, userHeightM]
+  );
+
+  const setMacro = (key: MacroKey, value: number) => {
+    dispatchMacros({ type: 'setMacro', key, value });
+  };
 
   useEffect(() => {
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     UserMetricService.getLatest('height').then((metric) => {
       if (!metric) {
         return;
       }
 
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       metric.getDecrypted().then((dec) => {
         if (dec == null) {
           return;
@@ -495,22 +407,27 @@ export function NutritionGoalsBody({
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     UserMetricService.getLatest('weight').then((metric) => {
       if (!metric) {
         return;
       }
 
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       metric.getDecrypted().then((dec) => {
         if (dec != null) {
           setLatestWeightKg(storedWeightToKg(dec.value, dec.unit));
         }
       });
     });
+
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     UserMetricService.getLatest('body_fat').then((metric) => {
       if (!metric) {
         return;
       }
 
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       metric.getDecrypted().then((dec) => {
         if (dec != null) {
           setLatestBodyFatPercent(dec.value);
@@ -522,19 +439,9 @@ export function NutritionGoalsBody({
   const { user } = useUser();
   const { disableMinimumCalories, useBfForCalculations } = useSettings();
 
-  useEffect(() => {
-    if (eatingPhase === previousEatingPhase.current) {
-      return;
-    }
-
-    previousEatingPhase.current = eatingPhase;
-
-    if (!macrosArePristine.current) {
-      return;
-    }
-
+  const planForPhase = (nextPhase: EatingPhase): MacroPlan | null => {
     if (!user || latestWeightKg == null || userHeightM == null) {
-      return;
+      return null;
     }
 
     const heightCm = userHeightM * 100;
@@ -551,7 +458,7 @@ export function NutritionGoalsBody({
         heightCm,
         age,
         activityLevel,
-        weightGoal: eatingPhaseToWeightGoal(eatingPhase),
+        weightGoal: eatingPhaseToWeightGoal(nextPhase),
         fitnessGoal,
         liftingExperience,
         bodyFatPercent: useBfForCalculations ? (latestBodyFatPercent ?? undefined) : undefined,
@@ -559,19 +466,19 @@ export function NutritionGoalsBody({
       });
 
       let finalCalories = plan.targetCalories;
-      if (eatingPhase !== 'maintain' && targetDate != null && targetWeight != null) {
+      if (nextPhase !== 'maintain' && targetDate != null && targetWeight != null) {
         const targetWeightKg = displayToKg(targetWeight, units);
         const daysToGoal = differenceInCalendarDays(new Date(targetDate), new Date());
         const weightDeltaKg = targetWeightKg - latestWeightKg;
         const directionMatches =
-          (eatingPhase === 'cut' && weightDeltaKg < -0.1) ||
-          (eatingPhase === 'bulk' && weightDeltaKg > 0.1);
+          (nextPhase === 'cut' && weightDeltaKg < -0.1) ||
+          (nextPhase === 'bulk' && weightDeltaKg > 0.1);
 
         if (daysToGoal > 0 && directionMatches) {
           finalCalories = resolveGoalTrajectoryCalories({
             tdee: plan.tdee,
             bmr: plan.bmr,
-            eatingPhase,
+            eatingPhase: nextPhase,
             currentWeightKg: latestWeightKg,
             targetWeightKg,
             remainingDays: daysToGoal,
@@ -588,44 +495,30 @@ export function NutritionGoalsBody({
         bodyFatPercent: useBfForCalculations ? (latestBodyFatPercent ?? undefined) : undefined,
         heightCm,
         goalWeightKg: targetWeight != null ? displayToKg(targetWeight, units) : undefined,
-        weightGoal: eatingPhaseToWeightGoal(eatingPhase),
+        weightGoal: eatingPhaseToWeightGoal(nextPhase),
       });
 
-      const fiberValue = fiberFromCalories(finalCalories);
-
-      preciseMacros.current = {
-        protein: macros.protein,
-        carbs: macros.carbs,
-        fats: macros.fats,
-        fiber: fiberValue,
+      return {
+        totalCalories: finalCalories,
+        macros: {
+          protein: macros.protein,
+          carbs: macros.carbs,
+          fats: macros.fats,
+          fiber: fiberFromCalories(finalCalories),
+        },
       };
+    } catch {
+      return null;
+    }
+  };
 
-      isManualCalorieUpdate.current = true;
-      const applyMacros = () => {
-        setTotalCalories(finalCalories);
-        setProtein(macros.protein);
-        setCarbs(macros.carbs);
-        setFats(macros.fats);
-        setFiber(fiberValue);
-        setCalorieInputValue(calorieFieldText(finalCalories));
-        syncMacroRatios();
-      };
-
-      applyMacros();
-    } catch {}
-  }, [
-    disableMinimumCalories,
-    eatingPhase,
-    user,
-    latestWeightKg,
-    userHeightM,
-    latestBodyFatPercent,
-    syncMacroRatios,
-    targetDate,
-    targetWeight,
-    units,
-    useBfForCalculations,
-  ]);
+  const handleEatingPhaseChange = (nextPhase: EatingPhase) => {
+    dispatchMacros({
+      type: 'setPhase',
+      phase: nextPhase,
+      plan: macroDraft.pristine ? planForPhase(nextPhase) : null,
+    });
+  };
 
   const tdeeEstimate = useMemo<number | null>(() => {
     if (!user || latestWeightKg == null || userHeightM == null) {
@@ -697,48 +590,12 @@ export function NutritionGoalsBody({
     user?.liftingExperience,
   ]);
 
-  const handleCaloriesChange = useCallback(
-    (newCalories: number) => {
-      const sanitized = Math.max(0, newCalories);
-      if (sanitized === totalCalories) {
-        return;
-      }
-
-      isManualCalorieUpdate.current = true;
-      macrosArePristine.current = false;
-
-      const newProtein = (sanitized * macroCalorieRatios.current.protein) / CALORIES_FOR_PROTEIN;
-      const newCarbs = (sanitized * macroCalorieRatios.current.carbs) / CALORIES_FOR_CARBS;
-      const newFiber = (sanitized * macroCalorieRatios.current.fiber) / CALORIES_FOR_FIBER;
-      const newFats = (sanitized * macroCalorieRatios.current.fats) / CALORIES_FOR_FAT;
-
-      preciseMacros.current = {
-        protein: newProtein,
-        carbs: newCarbs,
-        fats: newFats,
-        fiber: newFiber,
-      };
-
-      setProtein(Math.round(newProtein));
-      setCarbs(Math.round(newCarbs));
-      setFats(Math.round(newFats));
-      setFiber(Math.round(newFiber));
-      setTotalCalories(Math.round(sanitized));
-    },
-    [totalCalories]
-  );
-
-  useEffect(() => {
-    if (!isCalorieEditing) {
-      const sync = () => {
-        setCalorieInputValue(calorieFieldText(totalCalories));
-      };
-
-      sync();
-    }
-  }, [totalCalories, isCalorieEditing, calorieFieldText]);
+  const handleCaloriesChange = (kcal: number) => {
+    dispatchMacros({ type: 'setCalories', kcal });
+  };
 
   const handleCaloriePress = () => {
+    setCalorieInputValue(calorieFieldText(totalCalories));
     setIsCalorieEditing(true);
     setTimeout(() => {
       calorieInputRef.current?.focus();
@@ -759,96 +616,32 @@ export function NutritionGoalsBody({
     }
   };
 
-  useEffect(() => {
-    if (userHeightM === null || targetWeight === null) {
-      return;
-    }
-
-    const recalcBmi = () => {
-      setTargetBMI((prev) => {
-        if (prev === null) {
-          return prev;
-        }
-
-        const weightKg = displayToKg(targetWeight, units);
-        return bmiFromWeightAndHeightM(weightKg, userHeightM);
-      });
-    };
-
-    recalcBmi();
-  }, [targetWeight, userHeightM, units]);
-
-  useEffect(() => {
-    if (userHeightM === null || targetWeight === null || !targetBodyFat) {
-      return;
-    }
-
-    const recalcFfmi = () => {
-      setTargetFFMI((prev) => {
-        if (prev === null) {
-          return prev;
-        }
-
-        const weightKg = displayToKg(targetWeight, units);
-        return ffmiFromWeightHeightAndBodyFat(weightKg, userHeightM, targetBodyFat);
-      });
-    };
-
-    recalcFfmi();
-  }, [targetWeight, targetBodyFat, userHeightM, units]);
-
-  useEffect(() => {
-    const clampMacros = () => {
-      setProtein((curr) => {
-        const next = Math.min(curr, macroMax.protein);
-        preciseMacros.current.protein = next;
-        return next;
-      });
-      setCarbs((curr) => {
-        const next = Math.min(curr, macroMax.carbs);
-        preciseMacros.current.carbs = next;
-        return next;
-      });
-      setFats((curr) => {
-        const next = Math.min(curr, macroMax.fats);
-        preciseMacros.current.fats = next;
-        return next;
-      });
-      setFiber((curr) => {
-        const next = Math.min(curr, macroMax.fiber);
-        preciseMacros.current.fiber = next;
-        return next;
-      });
-      syncMacroRatios();
-    };
-
-    clampMacros();
-  }, [macroMax.protein, macroMax.carbs, macroMax.fats, macroMax.fiber, syncMacroRatios]);
-
   const isDynamicValid = isDynamicNutritionGoalValid({
     isDynamic,
     targetWeight: targetWeight != null ? displayToKg(targetWeight, units) : null,
     targetDate,
   });
 
+  const canPreviewDynamicGoal =
+    isDynamic && isDynamicValid && targetWeight != null && targetDate != null;
+
+  const [previewAttempt, retryPreview] = useReducer((attempt: number) => attempt + 1, 0);
+  const [previewState, setPreviewState] = useKeyedState<
+    { status: 'pending' } | { status: 'error' } | { status: 'ready'; preview: ResolvedMacros }
+  >(
+    () => ({ status: 'pending' }),
+    [canPreviewDynamicGoal, eatingPhase, targetWeight, targetDate, units, previewAttempt]
+  );
+
+  const dynamicPreview = previewState.status === 'ready' ? previewState.preview : null;
+  const previewUnavailable = canPreviewDynamicGoal && previewState.status !== 'ready';
+
   useEffect(() => {
     if (!isDynamic || !isDynamicValid || targetWeight == null || targetDate == null) {
-      const clear = () => {
-        setDynamicPreview(null);
-        setIsResolvingDynamicPreview(false);
-      };
-
-      clear();
       return;
     }
 
     let cancelled = false;
-    const startResolving = () => {
-      setIsResolvingDynamicPreview(true);
-    };
-
-    startResolving();
-
     resolveDynamicGoalPreview(
       {
         eatingPhase,
@@ -859,21 +652,28 @@ export function NutritionGoalsBody({
     )
       .then((preview) => {
         if (!cancelled) {
-          setDynamicPreview(preview);
-          setIsResolvingDynamicPreview(false);
+          setPreviewState(preview ? { status: 'ready', preview } : { status: 'error' });
         }
       })
       .catch(() => {
         if (!cancelled) {
-          setDynamicPreview(null);
-          setIsResolvingDynamicPreview(false);
+          setPreviewState({ status: 'error' });
         }
       });
 
     return () => {
       cancelled = true;
     };
-  }, [eatingPhase, isDynamic, isDynamicValid, targetDate, targetWeight, units]);
+  }, [
+    eatingPhase,
+    isDynamic,
+    isDynamicValid,
+    setPreviewState,
+    targetDate,
+    targetWeight,
+    units,
+    previewAttempt,
+  ]);
 
   const effectiveCalories = isDynamic
     ? (dynamicPreview?.totalCalories ?? totalCalories)
@@ -886,24 +686,29 @@ export function NutritionGoalsBody({
 
   useEffect(() => {
     if (onFormChange) {
-      onFormChange({
-        totalCalories: effectiveCalories,
-        protein: effectiveProtein,
-        carbs: effectiveCarbs,
-        fats: effectiveFats,
-        fiber: effectiveFiber,
-        eatingPhase,
-        targetWeight: targetWeight != null ? displayToKg(targetWeight, units) : null,
-        targetBodyFat,
-        targetBMI,
-        targetFFMI,
-        targetDate,
-        goalStartDate,
-        isDynamic,
-        targetMode,
-      });
+      onFormChange(
+        previewUnavailable
+          ? null
+          : {
+              totalCalories: effectiveCalories,
+              protein: effectiveProtein,
+              carbs: effectiveCarbs,
+              fats: effectiveFats,
+              fiber: effectiveFiber,
+              eatingPhase,
+              targetWeight: targetWeight != null ? displayToKg(targetWeight, units) : null,
+              targetBodyFat,
+              targetBMI,
+              targetFFMI,
+              targetDate,
+              goalStartDate,
+              isDynamic,
+              targetMode,
+            }
+      );
     }
   }, [
+    previewUnavailable,
     effectiveCalories,
     effectiveProtein,
     effectiveCarbs,
@@ -923,6 +728,10 @@ export function NutritionGoalsBody({
   ]);
 
   const handleSave = useCallback(() => {
+    if (previewUnavailable) {
+      return;
+    }
+
     onSave?.({
       totalCalories: effectiveCalories,
       protein: effectiveProtein,
@@ -940,6 +749,7 @@ export function NutritionGoalsBody({
       targetMode,
     } as NutritionGoals);
   }, [
+    previewUnavailable,
     effectiveCalories,
     effectiveCarbs,
     effectiveFats,
@@ -958,27 +768,6 @@ export function NutritionGoalsBody({
     units,
   ]);
 
-  useEffect(() => {
-    if (isInitialMount.current && initialGoals?.totalCalories != null) {
-      isInitialMount.current = false;
-      return;
-    }
-
-    isInitialMount.current = false;
-
-    if (isManualCalorieUpdate.current) {
-      isManualCalorieUpdate.current = false;
-      return;
-    }
-
-    const calculatedCalories =
-      preciseMacros.current.protein * CALORIES_FOR_PROTEIN +
-      preciseMacros.current.carbs * CALORIES_FOR_CARBS +
-      preciseMacros.current.fats * CALORIES_FOR_FAT +
-      preciseMacros.current.fiber * CALORIES_FOR_FIBER;
-    setTotalCalories(Math.round(calculatedCalories));
-  }, [protein, carbs, fats, fiber, initialGoals?.totalCalories]);
-
   const webScrollViewStyle =
     Platform.OS === 'web'
       ? ({
@@ -989,8 +778,7 @@ export function NutritionGoalsBody({
   const setTargetWeightAction = {
     label: t('editFitnessDetails.fatPercentageNotSet'),
     onPress: () => {
-      didAutofillDynamicTargetWeight.current = false;
-      setTargetWeight(kgToDisplay(defaultTargetWeightKg, units));
+      setTargetWeight(kgToDisplay(DEFAULT_TARGET_WEIGHT_KG, units));
     },
   };
   const clearTargetWeightAction = isDynamic
@@ -998,7 +786,6 @@ export function NutritionGoalsBody({
     : {
         label: t('common.clear'),
         onPress: () => {
-          didAutofillDynamicTargetWeight.current = false;
           setTargetWeight(null);
         },
       };
@@ -1038,11 +825,24 @@ export function NutritionGoalsBody({
               backgroundColor: theme.colors.accent.primary10,
             }}
           >
-            <Text className="text-sm text-text-secondary">
-              {t('nutritionGoals.dynamicInfo', {
-                kcal: formatEnergyWithUnit(effectiveCalories),
-              })}
-            </Text>
+            {previewUnavailable ? (
+              previewState.status === 'error' ? (
+                <View>
+                  <Text accessibilityRole="alert" className="text-sm text-text-secondary">
+                    {t('common.error')}
+                  </Text>
+                  <Button label={t('snackbar.retry')} onPress={retryPreview} />
+                </View>
+              ) : (
+                <Text className="text-sm text-text-secondary">{t('common.loading')}</Text>
+              )
+            ) : (
+              <Text className="text-sm text-text-secondary">
+                {t('nutritionGoals.dynamicInfo', {
+                  kcal: formatEnergyWithUnit(effectiveCalories),
+                })}
+              </Text>
+            )}
           </View>
         ) : null}
 
@@ -1062,29 +862,16 @@ export function NutritionGoalsBody({
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={t('common.a11y.decrease')}
-                  onPress={() => {
-                    if (!isDynamic) {
-                      handleCaloriesChange(totalCalories - CALORIES_STEP);
-                    }
-                  }}
+                  onPress={() => handleCaloriesChange(totalCalories - CALORIES_STEP)}
                   className="h-10 w-10 items-center justify-center rounded-full active:opacity-70"
                   style={{ backgroundColor: theme.colors.background.ink10 }}
                   hitSlop={12}
-                  disabled={isDynamic}
                 >
                   <Minus size={theme.iconSize.lg} color={theme.colors.text.primary} />
                 </Pressable>
 
                 <View className="min-w-0 shrink flex-row flex-wrap items-baseline justify-center gap-x-2">
-                  {isDynamic ? (
-                    isResolvingDynamicPreview ? (
-                      <ActivityIndicator size="small" color={theme.colors.text.primary} />
-                    ) : (
-                      <Text className="text-4xl font-bold tabular-nums text-text-primary">
-                        {formatEnergy(effectiveCalories)}
-                      </Text>
-                    )
-                  ) : isCalorieEditing ? (
+                  {isCalorieEditing ? (
                     <TextInput
                       ref={calorieInputRef}
                       value={calorieInputValue}
@@ -1113,15 +900,10 @@ export function NutritionGoalsBody({
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={t('common.a11y.increase')}
-                  onPress={() => {
-                    if (!isDynamic) {
-                      handleCaloriesChange(totalCalories + CALORIES_STEP);
-                    }
-                  }}
+                  onPress={() => handleCaloriesChange(totalCalories + CALORIES_STEP)}
                   className="h-10 w-10 items-center justify-center rounded-full active:opacity-70"
                   style={{ backgroundColor: theme.colors.background.ink10 }}
                   hitSlop={12}
-                  disabled={isDynamic}
                 >
                   <Plus size={theme.iconSize.lg} color={theme.colors.text.primary} />
                 </Pressable>
@@ -1192,7 +974,7 @@ export function NutritionGoalsBody({
                 { label: t('editFitnessDetails.bulk'), value: 'bulk' },
               ]}
               value={eatingPhase}
-              onValueChange={(val) => setEatingPhase(val as EatingPhase)}
+              onValueChange={(val) => handleEatingPhaseChange(val as EatingPhase)}
             />
           </View>
         ) : null}
@@ -1269,26 +1051,9 @@ export function NutritionGoalsBody({
                 maxFractionDigits={0}
                 icon={showIcons ? Beef : undefined}
                 iconSize="sm"
-                onIncrement={() => {
-                  const next = Math.min(macroMax.protein, protein + 1);
-                  preciseMacros.current.protein = next;
-                  macrosArePristine.current = false;
-                  setProtein(next);
-                  syncMacroRatios();
-                }}
-                onDecrement={() => {
-                  const next = Math.max(0, protein - 1);
-                  preciseMacros.current.protein = next;
-                  macrosArePristine.current = false;
-                  setProtein(next);
-                  syncMacroRatios();
-                }}
-                onChangeValue={(val) => {
-                  preciseMacros.current.protein = val;
-                  macrosArePristine.current = false;
-                  setProtein(val);
-                  syncMacroRatios();
-                }}
+                onIncrement={() => setMacro('protein', Math.min(macroMax.protein, protein + 1))}
+                onDecrement={() => setMacro('protein', Math.max(0, protein - 1))}
+                onChangeValue={(val) => setMacro('protein', val)}
               />
               <StepperInlineInput
                 label={t('nutritionGoals.carbohydrates')}
@@ -1298,26 +1063,9 @@ export function NutritionGoalsBody({
                 maxFractionDigits={0}
                 icon={showIcons ? Wheat : undefined}
                 iconSize="sm"
-                onIncrement={() => {
-                  const next = Math.min(macroMax.carbs, carbs + 1);
-                  preciseMacros.current.carbs = next;
-                  macrosArePristine.current = false;
-                  setCarbs(next);
-                  syncMacroRatios();
-                }}
-                onDecrement={() => {
-                  const next = Math.max(0, carbs - 1);
-                  preciseMacros.current.carbs = next;
-                  macrosArePristine.current = false;
-                  setCarbs(next);
-                  syncMacroRatios();
-                }}
-                onChangeValue={(val) => {
-                  preciseMacros.current.carbs = val;
-                  macrosArePristine.current = false;
-                  setCarbs(val);
-                  syncMacroRatios();
-                }}
+                onIncrement={() => setMacro('carbs', Math.min(macroMax.carbs, carbs + 1))}
+                onDecrement={() => setMacro('carbs', Math.max(0, carbs - 1))}
+                onChangeValue={(val) => setMacro('carbs', val)}
               />
               <StepperInlineInput
                 label={t('nutritionGoals.fats')}
@@ -1327,26 +1075,9 @@ export function NutritionGoalsBody({
                 maxFractionDigits={0}
                 icon={showIcons ? Droplet : undefined}
                 iconSize="sm"
-                onIncrement={() => {
-                  const next = Math.min(macroMax.fats, fats + 1);
-                  preciseMacros.current.fats = next;
-                  macrosArePristine.current = false;
-                  setFats(next);
-                  syncMacroRatios();
-                }}
-                onDecrement={() => {
-                  const next = Math.max(0, fats - 1);
-                  preciseMacros.current.fats = next;
-                  macrosArePristine.current = false;
-                  setFats(next);
-                  syncMacroRatios();
-                }}
-                onChangeValue={(val) => {
-                  preciseMacros.current.fats = val;
-                  macrosArePristine.current = false;
-                  setFats(val);
-                  syncMacroRatios();
-                }}
+                onIncrement={() => setMacro('fats', Math.min(macroMax.fats, fats + 1))}
+                onDecrement={() => setMacro('fats', Math.max(0, fats - 1))}
+                onChangeValue={(val) => setMacro('fats', val)}
               />
               <StepperInlineInput
                 label={t('food.macros.fiber')}
@@ -1356,26 +1087,9 @@ export function NutritionGoalsBody({
                 maxFractionDigits={0}
                 icon={showIcons ? Leaf : undefined}
                 iconSize="sm"
-                onIncrement={() => {
-                  const next = Math.min(macroMax.fiber, fiber + 1);
-                  preciseMacros.current.fiber = next;
-                  macrosArePristine.current = false;
-                  setFiber(next);
-                  syncMacroRatios();
-                }}
-                onDecrement={() => {
-                  const next = Math.max(0, fiber - 1);
-                  preciseMacros.current.fiber = next;
-                  macrosArePristine.current = false;
-                  setFiber(next);
-                  syncMacroRatios();
-                }}
-                onChangeValue={(val) => {
-                  preciseMacros.current.fiber = val;
-                  macrosArePristine.current = false;
-                  setFiber(val);
-                  syncMacroRatios();
-                }}
+                onIncrement={() => setMacro('fiber', Math.min(macroMax.fiber, fiber + 1))}
+                onDecrement={() => setMacro('fiber', Math.max(0, fiber - 1))}
+                onChangeValue={(val) => setMacro('fiber', val)}
               />
             </View>
 
@@ -1408,19 +1122,16 @@ export function NutritionGoalsBody({
                 icon={showIcons ? Scale : undefined}
                 iconSize="sm"
                 onIncrement={() => {
-                  didAutofillDynamicTargetWeight.current = false;
                   setTargetWeight(
                     Math.min(kgToDisplay(200, units), Math.round((targetWeight + 1) * 10) / 10)
                   );
                 }}
                 onDecrement={() => {
-                  didAutofillDynamicTargetWeight.current = false;
                   setTargetWeight(
                     Math.max(kgToDisplay(30, units), Math.round((targetWeight - 1) * 10) / 10)
                   );
                 }}
                 onChangeValue={(value) => {
-                  didAutofillDynamicTargetWeight.current = false;
                   setTargetWeight(value);
                 }}
               />
@@ -1591,22 +1302,27 @@ export function NutritionGoalsBody({
         ) : null}
 
         <View className="mt-6 gap-2">
-          {goalSafetyWarnings({
-            calories: effectiveCalories,
-            gender: user?.gender ?? 'other',
-            isCut: eatingPhase === 'cut',
-            weightKg: latestWeightKg,
-            heightM: userHeightM,
-            targetWeightKg: targetWeight != null ? displayToKg(targetWeight, units) : null,
-          }).map((warning) => (
-            <Text
-              key={warning}
-              accessibilityRole="alert"
-              style={{ color: theme.colors.status.error, fontSize: theme.typography.fontSize.sm }}
-            >
-              {t(GOAL_SAFETY_WARNING_KEYS[warning])}
-            </Text>
-          ))}
+          {!previewUnavailable
+            ? goalSafetyWarnings({
+                calories: effectiveCalories,
+                gender: user?.gender ?? 'other',
+                isCut: eatingPhase === 'cut',
+                weightKg: latestWeightKg,
+                heightM: userHeightM,
+                targetWeightKg: targetWeight != null ? displayToKg(targetWeight, units) : null,
+              }).map((warning) => (
+                <Text
+                  key={warning}
+                  accessibilityRole="alert"
+                  style={{
+                    color: theme.colors.status.error,
+                    fontSize: theme.typography.fontSize.sm,
+                  }}
+                >
+                  {t(GOAL_SAFETY_WARNING_KEYS[warning])}
+                </Text>
+              ))
+            : null}
           <HealthDisclaimer />
         </View>
 
@@ -1631,7 +1347,7 @@ export function NutritionGoalsBody({
               size="md"
               width="full"
               onPress={handleSave}
-              disabled={!isDynamicValid}
+              disabled={!isDynamicValid || previewUnavailable}
             />
             <Text
               className="mt-4 text-center text-text-secondary"

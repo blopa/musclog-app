@@ -21,13 +21,19 @@ describe('llama.rn iOS JSI patch', () => {
   });
 
   it('installs the bindings from the TurboModule hook and reports it from install()', () => {
-    expect(mm).toContain('@interface RNLlama () <RCTTurboModuleWithJSIBindings>');
+    expect(mm).toContain('@interface RNLlama () <RCTTurboModule, RCTTurboModuleWithJSIBindings>');
 
     const hook = mm.slice(mm.indexOf('- (void)installJSIBindingsWithRuntime:'));
 
     expect(hook).toContain('rnllama_jsi::installJSIBindings(runtime, callInvoker);');
     expect(hook).toContain('_jsiInstalledByTurboModule = true;');
     expect(mm).toContain('resolve(_jsiInstalledByTurboModule ? @true : @false);');
+  });
+
+  it('is a TurboModule, or React Native serves it through legacy interop and never calls the hook', () => {
+    expect(mm).toMatch(/@interface RNLlama \(\) <RCTTurboModule,/);
+    expect(mm).toContain('#ifndef RCT_NEW_ARCH_ENABLED\n#error');
+    expect(mm).toContain('- (std::shared_ptr<facebook::react::TurboModule>)getTurboModule:');
   });
 
   it('ships the patch for the pinned version and changes iOS only', () => {

@@ -1,3 +1,5 @@
+import { nutritionRules } from '@/utils/rules/nutrition';
+
 import { roundToDecimalPlaces } from './roundDecimal';
 
 export type MacroProblem =
@@ -17,13 +19,13 @@ export type CheckableIngredient = {
   grams: number;
 };
 
-const NEGLIGIBLE_KCAL = 20;
-const ENERGY_TOLERANCE_SHARE = 0.25;
-const ENERGY_SLACK_KCAL = 30;
-const MASS_TOLERANCE_SHARE = 0.05;
-const MASS_SLACK_G = 1;
-const MAX_KCAL_PER_GRAM = 9.5;
-const DENSITY_SLACK_KCAL = 5;
+const NEGLIGIBLE_KCAL = nutritionRules.mealPlausibility.negligibleKcal;
+const ENERGY_TOLERANCE_SHARE = nutritionRules.mealPlausibility.energyToleranceShare;
+const ENERGY_SLACK_KCAL = nutritionRules.mealPlausibility.energySlackKcal;
+const MASS_TOLERANCE_SHARE = nutritionRules.mealPlausibility.massToleranceShare;
+const MASS_SLACK_G = nutritionRules.mealPlausibility.massSlackG;
+const MAX_KCAL_PER_GRAM = nutritionRules.mealPlausibility.maxKcalPerGram;
+const DENSITY_SLACK_KCAL = nutritionRules.mealPlausibility.densitySlackKcal;
 
 export function macroEnergyKcal(ingredient: CheckableIngredient): number {
   return (

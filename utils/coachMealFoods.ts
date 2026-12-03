@@ -138,6 +138,7 @@ export async function matchIngredientsToOwnFoods(
     );
 
     const foodIds = await Promise.all(
+      // eslint-disable-next-line @typescript-eslint/await-thenable
       entries.map(
         ({ lookupName, rememberedId }) => rememberedId ?? resolveFoodId(lookupName, candidates)
       )

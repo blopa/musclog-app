@@ -1,5 +1,4 @@
 import { LOCAL_MODEL_DOWNLOAD_STATE, LOCAL_TEXT_MODEL_DOWNLOAD_STATE } from '@/constants/misc';
-import { reportAiEvent } from '@/utils/aiTelemetry';
 import { DEFAULT_LOCAL_MODEL, LOCAL_TEXT_MODEL } from '@/constants/localModels';
 
 type Entry = { dir: boolean; size: number; text?: string };

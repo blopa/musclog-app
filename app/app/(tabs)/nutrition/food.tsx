@@ -98,10 +98,10 @@ import { useFoodDiarySelection } from '@/hooks/useFoodDiarySelection';
 import { useFoodItemUi } from '@/hooks/useFoodItemUi';
 import { useFoodScreenModals } from '@/hooks/useFoodScreenModals';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import { useMealGroupUi } from '@/hooks/useMealGroupUi';
 import { useMealUi } from '@/hooks/useMealUi';
-import { useOnChange } from '@/hooks/useOnChange';
 import { useIncomingOpenLink } from '@/hooks/useOpenLinkHandler';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -227,12 +227,17 @@ export default function FoodScreen() {
     'food',
     screenModals.externalFoodLog.open
   );
+
   const {
     date: dateParam,
     open: openParam,
     openKey,
   } = useLocalSearchParams<{ date?: string; open?: string; openKey?: string }>();
+
   const handledOpenKeyRef = useRef<string | undefined>(undefined);
+  const openMyMealsModal = screenModals.myMeals.open;
+  const openCopyDayModal = screenModals.copyDay.open;
+
   useEffect(() => {
     if (!openParam || handledOpenKeyRef.current === openKey) {
       return;
@@ -240,24 +245,28 @@ export default function FoodScreen() {
 
     handledOpenKeyRef.current = openKey;
     if (openParam === 'myMeals') {
-      screenModals.myMeals.open();
+      openMyMealsModal();
     } else if (openParam === 'copyDay') {
-      screenModals.copyDay.open();
+      openCopyDayModal();
     }
-  }, [openParam, openKey, screenModals.myMeals.open, screenModals.copyDay.open]);
-  const [selectedDate, setSelectedDate] = useState(() => localCalendarDayFromParam(dateParam));
-  useOnChange(dateParam, (_previous, next) => {
-    if (next) {
-      setSelectedDate(localCalendarDayFromParam(next));
-    }
-  });
+  }, [openParam, openKey, openMyMealsModal, openCopyDayModal]);
+
   const today = useLocalToday();
-  useOnChange(today, (previousToday, nextToday) => {
-    const next = followTodayAfterRollover(localDayStartMs(selectedDate), previousToday, nextToday);
-    if (next) {
-      setSelectedDate(next);
-    }
-  });
+  const [selectedDate, setSelectedDate] = useKeyedState<Date>(
+    (previous) => {
+      if (previous === undefined || (dateParam && dateParam !== previous.deps[0])) {
+        return localCalendarDayFromParam(dateParam);
+      }
+
+      const previousToday = previous.deps[1] as number;
+      return (
+        followTodayAfterRollover(localDayStartMs(previous.value), previousToday, today) ??
+        previous.value
+      );
+    },
+    [dateParam, today]
+  );
+
   const { copyScope, openWholeCopyDay } = useDiaryVoiceActions({
     setSelectedDate,
     selectMealType,
@@ -275,6 +284,7 @@ export default function FoodScreen() {
     setCurrentDate(selectedDate);
     return () => setCurrentDate(undefined);
   }, [selectedDate, setCurrentDate]);
+
   const {
     logs,
     dailyNutrients,
@@ -371,6 +381,7 @@ export default function FoodScreen() {
       }
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     resolve();
     return () => {
       cancelled = true;
@@ -647,6 +658,7 @@ export default function FoodScreen() {
       await refresh();
       await checkSavedMeals();
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'food.handleSaveMealForLater', {
         snackbarMessage: t('food.mealGroup.saveForLaterError'),
       });
@@ -695,6 +707,7 @@ export default function FoodScreen() {
       closeGroupInsights();
       openCoach();
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'food.getMealGroupInsights', {
         snackbarMessage: t('food.actions.getMealInsightsError'),
       });
@@ -1495,6 +1508,7 @@ export default function FoodScreen() {
           logDate={selectedDate}
           initialMealType={addFoodModalPreselectedMealType ?? undefined}
           onLogged={() => {
+            // eslint-disable-next-line @typescript-eslint/no-floating-promises
             refresh();
             triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG);
           }}
@@ -1507,6 +1521,7 @@ export default function FoodScreen() {
           logDate={selectedDate}
           initialMealType={selectedMealType}
           onTracked={() => {
+            // eslint-disable-next-line @typescript-eslint/no-floating-promises
             refresh();
             screenModals.quickTrackMeal.close();
           }}
@@ -1521,6 +1536,7 @@ export default function FoodScreen() {
             closeFoodMenu(true);
           }}
           onSave={() => {
+            // eslint-disable-next-line @typescript-eslint/no-floating-promises
             refresh();
             closeCreateMeal();
             clearMealSelection();

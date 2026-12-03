@@ -6,6 +6,8 @@ import type {
 } from 'expo-speech-recognition';
 import { Platform } from 'react-native';
 
+import type { SpeechRecognizer } from '@/services/speech/localRecognizer';
+import { loadSpeechModule } from '@/services/speech/speechModule';
 import { acceptBrowserVoice, browserVoiceBlocker } from '@/utils/browserVoice';
 import { handleError } from '@/utils/handleError';
 import {
@@ -28,17 +30,8 @@ import {
   type VoiceLevelMeter,
 } from '@/utils/voiceLevel';
 
-export type SpeechModule =
-  (typeof import('expo-speech-recognition'))['ExpoSpeechRecognitionModule'];
-
 export type OfflineModelDownloadStatus =
   'download_success' | 'opened_dialog' | 'download_scheduled';
-
-export function loadSpeechModule(): SpeechModule {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const mod: typeof import('expo-speech-recognition') = require('expo-speech-recognition');
-  return mod.ExpoSpeechRecognitionModule;
-}
 
 type Hold = {
   pressedAt: number;
@@ -49,7 +42,7 @@ type Hold = {
 };
 
 type Session = {
-  speech: SpeechModule;
+  speech: SpeechRecognizer;
   transcript: Transcript;
   failure: VoiceFailure | null;
   errorCode: string | null;
@@ -152,7 +145,7 @@ function restartSilenceTimer(hold: Hold, host: RecognitionSessionHost): void {
 
 function startRecognitionSession(
   hold: Hold,
-  speech: SpeechModule,
+  speech: SpeechRecognizer,
   host: RecognitionSessionHost
 ): void {
   const session: Session = {
@@ -283,11 +276,48 @@ function startRecognitionSession(
   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
 }
 
+type RecognitionProvider = 'system' | 'local' | 'unavailable';
+
+async function resolveRecognitionProvider(locale: string): Promise<RecognitionProvider> {
+  try {
+    const { readSpeechAvailability } =
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      require('@/services/speech/speechAvailabilityService') as typeof import('@/services/speech/speechAvailabilityService');
+    const availability = await readSpeechAvailability(locale);
+    if (availability.readiness !== 'ready') {
+      return 'unavailable';
+    }
+
+    return availability.provider === 'local' ? 'local' : 'system';
+  } catch (error) {
+    void handleError(error, 'voiceInput.provider', { showSnackbar: false });
+
+    return 'system';
+  }
+}
+
+function createLocalRecognizer(): SpeechRecognizer {
+  return (
+    require('@/services/speech/localSpeechEngine') as typeof import('@/services/speech/localSpeechEngine')
+  ).createLocalSpeechRecognizer();
+}
+
 async function prepareRecognition(hold: Hold, host: RecognitionSessionHost): Promise<void> {
   const isStale = () => host.getCurrentHold() !== hold;
 
   try {
     const speech = loadSpeechModule();
+    const provider = await resolveRecognitionProvider(host.locale);
+    if (isStale()) {
+      return;
+    }
+
+    if (provider === 'unavailable') {
+      host.onEnd({ kind: 'failure', failure: 'unavailable' });
+      return;
+    }
+
+    const useLocal = provider === 'local';
     if (Platform.OS === 'web') {
       const blocker = await browserVoiceBlocker();
       if (isStale()) {
@@ -299,7 +329,9 @@ async function prepareRecognition(hold: Hold, host: RecognitionSessionHost): Pro
         return;
       }
     } else {
-      let permission = await speech.getPermissionsAsync();
+      let permission = await (useLocal
+        ? speech.getMicrophonePermissionsAsync()
+        : speech.getPermissionsAsync());
       if (isStale()) {
         return;
       }
@@ -311,7 +343,9 @@ async function prepareRecognition(hold: Hold, host: RecognitionSessionHost): Pro
         }
 
         hold.askingPermission = true;
-        permission = await speech.requestPermissionsAsync();
+        permission = await (useLocal
+          ? speech.requestMicrophonePermissionsAsync()
+          : speech.requestPermissionsAsync());
         if (isStale()) {
           return;
         }
@@ -324,11 +358,12 @@ async function prepareRecognition(hold: Hold, host: RecognitionSessionHost): Pro
     }
 
     if (
-      !speech.isRecognitionAvailable() ||
-      // Android's on-device recognizer can be missing (no speech services installed).
-      // iOS answers per language when recognition starts (the patched module refuses a
-      // language without an on-device model), so it is not asked here.
-      (Platform.OS === 'android' && !speech.supportsOnDeviceRecognition())
+      !useLocal &&
+      (!speech.isRecognitionAvailable() ||
+        // Android's on-device recognizer can be missing (no speech services installed).
+        // iOS answers per language when recognition starts (the patched module refuses a
+        // language without an on-device model), so it is not asked here.
+        (Platform.OS === 'android' && !speech.supportsOnDeviceRecognition()))
     ) {
       host.onEnd({ kind: 'failure', failure: 'unavailable' });
       return;
@@ -343,7 +378,7 @@ async function prepareRecognition(hold: Hold, host: RecognitionSessionHost): Pro
       return;
     }
 
-    startRecognitionSession(hold, speech, host);
+    startRecognitionSession(hold, useLocal ? createLocalRecognizer() : speech, host);
   } catch (error) {
     closeRecognitionSession(hold);
 
@@ -371,7 +406,7 @@ function releaseRecognitionHold(hold: Hold, host: RecognitionSessionHost): void 
     if (host.getCurrentHold()?.session === session) {
       abandonRecognitionSession(session, host);
     }
-  }, VOICE_FINISH_TIMEOUT_MS);
+  }, session.speech.finishTimeoutMs ?? VOICE_FINISH_TIMEOUT_MS);
 }
 
 function lockRecognitionHold(hold: Hold): boolean {

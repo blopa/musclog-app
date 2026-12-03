@@ -605,7 +605,7 @@
     "privacy": {
       "titleStart": "Privacy",
       "titleHighlight": "Policy",
-      "lastUpdated": "Last updated: November 29, 2026",
+      "lastUpdated": "Last updated: December 2, 2026",
       "highlights": {
         "dataProtection": {
           "title": "Data Protection",
@@ -693,7 +693,7 @@
             "content": "To provide its features, the application may ask for the following permissions. Data obtained through them stays on Your Device unless this Privacy Policy says otherwise:",
             "items": [
               "Camera: to scan food barcodes and nutrition labels, take meal photos and receive data from another device through QR codes.",
-              "Microphone: only while You hold the microphone button, to turn what You say into text. Musclog asks Your Device's own speech recognition to work offline, and does not store or send the audio. If AI features are set up, the resulting text (never the audio) goes to the AI You chose, like a typed message, to work out what to do. With on-device AI it stays on Your Device. In the web version, Your browser recognizes the speech instead and may send the audio to its maker's servers (for example Google, for Chrome) to do so. Musclog tells You this before the first use and never receives or stores the audio.",
+              "Microphone: only while You hold the microphone button, to turn what You say into text. Musclog asks Your Device's own speech recognition to work offline. If Your Device has none Musclog can use, You can choose to download an offline speech recognition model, which then turns speech into text on Your Device. Musclog never stores or sends the audio, and never uses an online speech recognition service on a phone. If AI features are set up, the resulting text (never the audio) goes to the AI You chose, like a typed message, to work out what to do. With on-device AI it stays on Your Device. In the web version, Your browser recognizes the speech instead and may send the audio to its maker's servers (for example Google, for Chrome) to do so. Musclog tells You this before the first use and never receives or stores the audio.",
               "Health Connect or Apple Health: see \"Health Connect and Apple Health\" above.",
               "Notifications, exact alarms and boot completed: to show workout, rest timer, nutrition and cycle reminders on time, including after Your device restarts.",
               "Biometrics (fingerprint or face): to lock the application or parts of it, if You turn this on.",
@@ -759,7 +759,7 @@
           "title": "Sharing Your Personal Data",
           "items": [
             "With the providers You choose: food searches go to the food database You select, and AI requests go to the AI provider You configure.",
-            "With Hugging Face, if You choose to download the on-device AI model: like any file download, the request tells Hugging Face Your device's IP address. The model then runs on Your device, and what You ask it stays on Your device.",
+            "With Hugging Face, if You choose to download the on-device AI model or an offline speech recognition model: like any file download, the request tells Hugging Face Your device's IP address. The model then runs on Your device, and what You ask it, or say to it, stays on Your device.",
             "With Service Providers that run parts of the Service for Us: Sentry (crash reports, reports You send about AI replies, and error reports from Musclog Iron's service that contain no message content or identifiers), OpenRouter and Google (the free Musclog AI option), Cloudflare, OpenRouter or Otari, and RevenueCat (Musclog Iron), RevenueCat (supporter purchases), GitHub and Cloudflare (hosting the website), and Google Analytics (the website, only after You accept analytics).",
             "When required by law, as described in \"Disclosure of Your Personal Data\".",
             "With Your consent, for example when You export or share data yourself.",

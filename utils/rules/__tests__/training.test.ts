@@ -1,0 +1,172 @@
+import rawJson from '@/data/rules/training.json';
+import {
+  DEFAULT_BAR_WEIGHT_KG,
+  DEFAULT_WEIGHT_INCREMENT_KG,
+  defaultBarWeightKg,
+  defaultWeightIncrementKg,
+} from '@/utils/gym';
+import {
+  defaultRepCeilingFor,
+  DEFAULT_BODYWEIGHT_REP_CEILING,
+  WHOLE_BODY_REP_CEILING,
+} from '@/utils/bodyweightRepCeiling';
+import { EMPTY_BAR_REPS, WARMUP_RAMP, WARMUP_REST_SECONDS } from '@/utils/warmupSets';
+import {
+  DEFAULT_REST_SECONDS,
+  GET_READY_SECONDS,
+  MAX_REST_SECONDS,
+  MIN_REST_SECONDS,
+  REST_SECONDS_STEP,
+} from '@/constants/restTimer';
+import {
+  MAX_E1RM_REPS,
+  RS_ADVANCED,
+  RS_ELITE,
+  RS_INTERMEDIATE,
+  RS_NOVICE,
+  FEMALE_STRENGTH_FACTOR_DEFAULT,
+  FEMALE_STRENGTH_FACTOR_LEGS,
+  FEMALE_STRENGTH_FACTOR_UPPER,
+} from '@/utils/relativeStrength';
+import { parseTrainingRules, trainingRules } from '@/utils/rules/training';
+
+const clone = () => structuredClone(rawJson) as typeof rawJson;
+
+describe('training rules shipped values', () => {
+  it('pins the load values', () => {
+    expect(trainingRules.load.barWeight).toEqual({ metric: 20, imperial: 45 });
+    expect(trainingRules.load.weightIncrement).toEqual({ metric: 2.5, imperial: 5 });
+    expect(trainingRules.load.plates.metric).toEqual([25, 20, 15, 10, 5, 2.5, 1.25]);
+    expect(trainingRules.load.plates.imperial).toEqual([45, 35, 25, 10, 5, 2.5]);
+    expect(trainingRules.load.commercialPlateCount).toBe(20);
+    expect(trainingRules.load.noGymBarStep).toEqual({ metric: 2.5, imperial: 5 });
+    expect(trainingRules.load.noGymFineStep).toEqual({ metric: 0.5, imperial: 1 });
+    expect(trainingRules.load.legacyInputStep).toBe(0.5);
+  });
+
+  it('pins bodyweight, warm-up, rest and strength values', () => {
+    expect(trainingRules.bodyweight).toEqual({
+      defaultRepCeiling: 25,
+      wholeBodyRepCeiling: 15,
+      wholeBodyLoadMultiplier: 0.85,
+    });
+    expect(trainingRules.warmup.ramp).toEqual([
+      { fraction: 0.4, reps: 5 },
+      { fraction: 0.6, reps: 3 },
+      { fraction: 0.8, reps: 2 },
+    ]);
+    expect(trainingRules.warmup.emptyBarReps).toBe(10);
+    expect(trainingRules.warmup.emptyBarMinRampRatio).toBe(1.5);
+    expect(trainingRules.warmup.skipBelowBarRatio).toBe(1.15);
+    expect(trainingRules.warmup.maxFractionOfWorking).toBe(0.9);
+    expect(trainingRules.warmup.restSeconds).toBe(45);
+    expect(trainingRules.rest).toEqual({
+      defaultSeconds: 90,
+      minSeconds: 15,
+      maxSeconds: 600,
+      stepSeconds: 15,
+      getReadySeconds: 10,
+    });
+    expect(trainingRules.strength.tiers).toEqual({
+      novice: 0.6,
+      intermediate: 1.0,
+      advanced: 1.5,
+      elite: 1.8,
+    });
+    expect(trainingRules.strength.maxE1rmReps).toBe(10);
+    expect(trainingRules.strength.femaleFactors).toEqual({ legs: 0.75, upper: 0.6, default: 0.7 });
+    expect(trainingRules.substitution).toEqual({
+      sameFamily: 100,
+      sameMuscleGroup: 20,
+      sameMechanic: 15,
+      sameEquipment: 10,
+      recentlyUsed: 5,
+      disliked: -60,
+    });
+  });
+
+  it('exports equal the rules values', () => {
+    expect(DEFAULT_BAR_WEIGHT_KG).toBe(20);
+    expect(DEFAULT_WEIGHT_INCREMENT_KG).toBe(2.5);
+    expect(defaultBarWeightKg('imperial')).toBeCloseTo(20.41, 1);
+    expect(defaultWeightIncrementKg('imperial')).toBeCloseTo(2.27, 1);
+    expect(DEFAULT_BODYWEIGHT_REP_CEILING).toBe(25);
+    expect(WHOLE_BODY_REP_CEILING).toBe(15);
+    expect(WARMUP_RAMP).toEqual(trainingRules.warmup.ramp);
+    expect(EMPTY_BAR_REPS).toBe(10);
+    expect(WARMUP_REST_SECONDS).toBe(45);
+    expect(DEFAULT_REST_SECONDS).toBe(90);
+    expect(MIN_REST_SECONDS).toBe(15);
+    expect(MAX_REST_SECONDS).toBe(600);
+    expect(REST_SECONDS_STEP).toBe(15);
+    expect(GET_READY_SECONDS).toBe(10);
+    expect(RS_NOVICE).toBe(0.6);
+    expect(RS_INTERMEDIATE).toBe(1.0);
+    expect(RS_ADVANCED).toBe(1.5);
+    expect(RS_ELITE).toBe(1.8);
+    expect(MAX_E1RM_REPS).toBe(10);
+    expect(FEMALE_STRENGTH_FACTOR_LEGS).toBe(0.75);
+    expect(FEMALE_STRENGTH_FACTOR_UPPER).toBe(0.6);
+    expect(FEMALE_STRENGTH_FACTOR_DEFAULT).toBe(0.7);
+  });
+
+  it('defaultRepCeilingFor picks the whole-body or default ceiling', () => {
+    expect(defaultRepCeilingFor(0.9)).toBe(15);
+    expect(defaultRepCeilingFor(0.3)).toBe(25);
+  });
+});
+
+describe('parseTrainingRules', () => {
+  it('accepts the unmodified JSON', () => {
+    expect(() => parseTrainingRules(clone())).not.toThrow();
+  });
+
+  it.each<[string, (raw: ReturnType<typeof clone>) => void]>([
+    [
+      'rest.minSeconds above defaultSeconds',
+      (raw) => {
+        raw.rest.minSeconds = 100;
+      },
+    ],
+    [
+      'strength tiers not ascending',
+      (raw) => {
+        raw.strength.tiers.intermediate = 2;
+      },
+    ],
+    [
+      'warm-up fractions not ascending',
+      (raw) => {
+        raw.warmup.ramp[1].fraction = 0.3;
+      },
+    ],
+    [
+      'barWeight missing imperial',
+      (raw) => {
+        delete (raw.load.barWeight as Partial<typeof raw.load.barWeight>).imperial;
+      },
+    ],
+    [
+      'barWeight.metric 101',
+      (raw) => {
+        raw.load.barWeight.metric = 101;
+      },
+    ],
+    [
+      'substitution.disliked 5',
+      (raw) => {
+        raw.substitution.disliked = 5;
+      },
+    ],
+    [
+      'unknown extra key',
+      (raw) => {
+        (raw as Record<string, unknown>).extra = 1;
+      },
+    ],
+  ])('rejects %s', (_name, mutate) => {
+    const raw = clone();
+    mutate(raw);
+    expect(() => parseTrainingRules(raw)).toThrow();
+  });
+});

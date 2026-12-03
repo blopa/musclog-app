@@ -18,6 +18,7 @@ export const CameraProcessingIndicator = ({
   const [spinAnim] = useState(() => new Animated.Value(0));
 
   const getProcessingText = useCallback(() => {
+    // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
     switch (cameraMode) {
       case 'ai-label-scan':
         return t('camera.processing.aiAnalyzingFood');

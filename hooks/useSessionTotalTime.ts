@@ -45,6 +45,7 @@ export function useSessionTotalTime({
         );
       };
 
+      // eslint-disable-next-line local/no-set-state-in-effect-wrapper, react-you-might-not-need-an-effect/no-external-store-subscription -- a live clock: the interval re-derives elapsed time from Date.now() every second, a store snapshot would not be cached, so the effect stays
       updateTime();
 
       const interval = setInterval(updateTime, 1000);
@@ -62,6 +63,7 @@ export function useSessionTotalTime({
       elapsed += 1;
     };
 
+    // eslint-disable-next-line local/no-set-state-in-effect-wrapper, react-you-might-not-need-an-effect/no-external-store-subscription -- a live clock: the interval re-derives elapsed time from Date.now() every second, a store snapshot would not be cached, so the effect stays
     tick();
 
     const interval = setInterval(tick, 1000);

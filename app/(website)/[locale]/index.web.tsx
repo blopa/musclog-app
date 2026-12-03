@@ -21,6 +21,7 @@ import { SoftwareApplicationJsonLd } from '@/components/website/WebsiteStructure
 import { DownloadModal } from '@/components/website/WebsiteWrapper';
 import { GITHUB_REPO_URL } from '@/constants/misc';
 import { THEME_IDS, type ThemeId } from '@/constants/settings';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useThemeId } from '@/hooks/useTheme';
 import { DEFAULT_THEME_BY_MODE, THEME_DEFINITIONS } from '@/theme.registry';
 import { trackDemoStart } from '@/utils/websiteAnalytics';
@@ -143,7 +144,7 @@ export function MeetLoggy() {
 export function ScreenshotShowcase() {
   const { t } = useTranslation(undefined, { keyPrefix: 'website.screenshots' });
   const [activeModalIndex, setActiveModalIndex] = useState<number | null>(null);
-  const [isMobileModal, setIsMobileModal] = useState(false);
+  const isMobileModal = useMediaQuery('(max-width: 767px)');
 
   const slides = [
     {
@@ -238,17 +239,6 @@ export function ScreenshotShowcase() {
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [activeModalIndex, slides.length]);
-
-  useEffect(() => {
-    const updateIsMobileModal = () => {
-      setIsMobileModal(window.innerWidth < 768);
-    };
-
-    updateIsMobileModal();
-    window.addEventListener('resize', updateIsMobileModal);
-
-    return () => window.removeEventListener('resize', updateIsMobileModal);
-  }, []);
 
   return (
     <section className="overflow-hidden border-t py-16 md:py-20" style={{ borderColor: ink(0.08) }}>

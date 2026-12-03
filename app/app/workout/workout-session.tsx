@@ -105,6 +105,7 @@ export default function WorkoutSessionScreen() {
     const id =
       params.logExerciseId ??
       sets.find((set) => set.exerciseId === params.exerciseId)?.logExerciseId;
+    // eslint-disable-next-line react-you-might-not-need-an-effect/no-derived-state -- applies the first selection once when the sets load; guarded by initialSelectionApplied
     setSelectedLogExerciseId(id);
     setCurrentLogExercise(id ?? null);
   }, [sets, params.exerciseId, params.logExerciseId, setCurrentLogExercise]);
@@ -175,6 +176,7 @@ export default function WorkoutSessionScreen() {
   );
   useEffect(() => {
     if (workoutLog && !workoutLog.completedAt) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       NotificationService.updateActiveWorkoutNotification(
         workoutLog.workoutName || t('freeTraining.title'),
         notificationDuration,
@@ -195,11 +197,14 @@ export default function WorkoutSessionScreen() {
   }, [unfinishedLogId, unfinishedDone, resolvedSetCount, unfinishedName]);
   useEffect(() => {
     if (workoutLog?.id && !workoutLog.completedAt) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       NotificationService.scheduleWorkoutDurationWarning(workoutLog.startedAt);
     }
 
     return () => {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       NotificationService.dismissActiveWorkoutNotification();
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       NotificationService.cancelWorkoutDurationWarning();
     };
   }, [workoutLog?.id, workoutLog?.completedAt, workoutLog?.startedAt]);
@@ -276,6 +281,7 @@ export default function WorkoutSessionScreen() {
 
       await refresh();
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'workout-session.warmups', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
@@ -328,6 +334,7 @@ export default function WorkoutSessionScreen() {
           onClose={close}
           workoutLogId={workoutLog.id}
           onAdded={() => {
+            // eslint-disable-next-line @typescript-eslint/no-floating-promises
             refresh();
             close();
           }}

@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Play, WifiOff } from 'lucide-react-native';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
 
@@ -120,6 +120,7 @@ export default function RestOverScreen() {
       }
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     loadData();
   }, [workoutLogId, nextSetOrder, t]);
 
@@ -251,6 +252,7 @@ export default function RestOverScreen() {
                     `/app/workout/workout-summary?workoutLogId=${workoutLogId}&showSessionFeedback=1`
                   );
                 } catch (err) {
+                  // eslint-disable-next-line @typescript-eslint/no-floating-promises
                   handleError(err, 'rest-over.onFinishAndSave');
                   console.error('Error completing workout:', err);
                 }
@@ -298,6 +300,7 @@ export default function RestOverScreen() {
                     `/app/workout/workout-summary?workoutLogId=${workoutLogId}&showSessionFeedback=1`
                   );
                 } catch (err) {
+                  // eslint-disable-next-line @typescript-eslint/no-floating-promises
                   handleError(err, 'rest-over.onFinishWorkout');
                   console.error('Error completing workout:', err);
                 }

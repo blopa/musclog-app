@@ -11,7 +11,8 @@ import FoodPortion from '@/database/models/FoodPortion';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFoodPortions } from '@/hooks/useFoodPortions';
-import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useKeyedState } from '@/hooks/useKeyedState';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { getFoodPortionIconComponent } from '@/utils/foodPortionIcons';
 import { handleError } from '@/utils/handleError';
@@ -79,32 +80,26 @@ function UnderlineTabs({ tabs, activeTab, onTabChange }: UnderlineTabsProps) {
   );
 }
 
+const NO_SELECTED_IDS: string[] = [];
+
 export function PortionSizesPickerModal({
   visible,
   onClose,
   onConfirm,
-  selectedIds = [],
+  selectedIds = NO_SELECTED_IDS,
   ownerType = 'food',
 }: PortionSizesPickerModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const { formatInteger } = useFormatAppNumber();
   const { formatMass } = useFoodMass();
   const [searchQuery, setSearchQuery] = useState('');
-  const [localSelectedIds, setLocalSelectedIds] = useState<string[]>(selectedIds);
-  const [isCreateModalVisible, setCreateModalVisible] = useState(false);
+  const [localSelectedIds, setLocalSelectedIds] = useKeyedState<string[]>(
+    () => selectedIds,
+    [selectedIds]
+  );
+  const [isCreateModalVisible, setCreateModalVisible] = useSubModalVisibility(visible);
   const [activeTab, setActiveTab] = useState<PortionTabId>('basic');
   const [usageSummaries, setUsageSummaries] = useState<Record<string, string>>({});
-
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setCreateModalVisible(false);
-      };
-
-      reset();
-    }
-  }, [visible]);
 
   const {
     portions: loadedPortions,
@@ -120,14 +115,6 @@ export function PortionSizesPickerModal({
     includeAllPortionSources: true,
     visible,
   });
-
-  useEffect(() => {
-    const sync = () => {
-      setLocalSelectedIds(selectedIds);
-    };
-
-    sync();
-  }, [selectedIds]);
 
   const selectorOptions = useMemo((): SelectorOption<string>[] => {
     return (loadedPortions as FoodPortion[]).map((portion: FoodPortion) => {
@@ -149,7 +136,6 @@ export function PortionSizesPickerModal({
     loadedPortions,
     usageSummaries,
     t,
-    formatInteger,
     formatMass,
     theme.colors.accent.primary,
     theme.colors.text.onAccent,
@@ -184,6 +170,7 @@ export function PortionSizesPickerModal({
       setUsageSummaries(result);
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     loadUsage();
     return () => {
       cancelled = true;
@@ -261,6 +248,7 @@ export function PortionSizesPickerModal({
         setLocalSelectedIds((prev) => Array.from(new Set([...prev, created.id])));
       }
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'PortionSizesPickerModal.handleCreatePortion', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });

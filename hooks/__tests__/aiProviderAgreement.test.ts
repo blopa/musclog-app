@@ -225,4 +225,65 @@ describe('AiService priority and SettingsContext agree', () => {
     await flush();
     expect(result.current.aiProvider).toBe('gateway');
   });
+
+  describe('with a custom order and fallback', () => {
+    const everything: Combo = {
+      flag: true,
+      hosted: true,
+      gateway: true,
+      onDevice: true,
+      local: true,
+      gemini: true,
+      openai: true,
+      claude: true,
+    };
+
+    function setSettings(pairs: Array<[string, string]>) {
+      for (const [type, value] of pairs) {
+        mockStore[type] = value === 'true' ? true : value === 'false' ? false : value;
+        mockRows.current = [
+          ...mockRows.current,
+          { id: `extra-${type}`, type, updatedAt: 1, value },
+        ];
+      }
+    }
+
+    it('the context and AiService both follow the stored order', async () => {
+      apply(everything);
+      setSettings([[SETTINGS.aiProviderOrder.type, 'claude,on-device,hosted']]);
+      const { result } = renderHook(() => useSettings(), { wrapper });
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+      await flush();
+
+      const config = await AiService.getAiConfig();
+
+      expect(result.current.aiProvider).toBe('claude');
+      expect(config?.provider).toBe('claude');
+      expect(result.current.aiUsableProviders.slice(0, 3)).toEqual([
+        'claude',
+        'on-device',
+        'hosted',
+      ]);
+    });
+
+    it('attaches the remaining providers, in order, only when fallback is on', async () => {
+      apply(everything);
+      setSettings([[SETTINGS.aiProviderOrder.type, 'on-device,hosted']]);
+
+      expect((await AiService.getAiConfig())?.failover).toBeUndefined();
+
+      setSettings([[SETTINGS.aiFallback.type, 'true']]);
+      const config = await AiService.getAiConfig();
+
+      expect(config?.provider).toBe('on-device');
+      expect(config?.failover?.candidates.map((candidate) => candidate.provider)).toEqual([
+        'hosted',
+        'gateway',
+        'local',
+        'gemini',
+        'openai',
+        'claude',
+      ]);
+    });
+  });
 });

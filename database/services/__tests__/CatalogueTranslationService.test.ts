@@ -1,4 +1,3 @@
-/* eslint-disable simple-import-sort/imports -- Install the shared database mocks before importing services. */
 import '@/database/services/__tests__/cycleTestSetup';
 
 import { database } from '@/database/database-instance';

@@ -65,6 +65,7 @@ function recommendationsFor(
   answers: ComebackAnswers,
   ctx: ComebackRecommendationContext
 ): ComebackTip[] {
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (answers.eating) {
     case 'out':
       return [...aiTips(ctx), tip('proteinFirstDish')];

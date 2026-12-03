@@ -112,6 +112,7 @@ export default function TrainingSetupScreen() {
 
   useEffect(() => {
     let cancelled = false;
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     AsyncStorage.getItem(TRAINING_SETUP_DATA).then((raw) => {
       const saved = parseTrainingSetup(raw);
       if (cancelled || !saved) {

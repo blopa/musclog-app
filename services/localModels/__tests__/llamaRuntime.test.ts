@@ -67,6 +67,12 @@ jest.mock('../modelStore', () => ({
   registerLocalModelUnloader: jest.fn(),
 }));
 
+let mockIsDevice = true;
+jest.mock('expo-device', () => ({
+  get isDevice() {
+    return mockIsDevice;
+  },
+}));
 jest.mock('@/utils/sentry', () => ({ captureException: jest.fn() }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 
@@ -115,6 +121,31 @@ beforeEach(async () => {
 
 afterEach(() => {
   jest.useRealTimers();
+});
+
+describe('projector placement', () => {
+  const photo = { messages, image: 'file:///photo.jpg' };
+  afterEach(() => {
+    mockIsDevice = true;
+  });
+
+  it('runs the projector on the GPU on iOS hardware', async () => {
+    await generateWithLocalModel(photo);
+
+    expect(mockContext.initMultimodal).toHaveBeenCalledWith(
+      expect.objectContaining({ use_gpu: true })
+    );
+  });
+
+  it('keeps the projector off the simulator GPU, whose Metal driver aborts loading it', async () => {
+    mockIsDevice = false;
+
+    await generateWithLocalModel(photo);
+
+    expect(mockContext.initMultimodal).toHaveBeenCalledWith(
+      expect.objectContaining({ use_gpu: false })
+    );
+  });
 });
 
 describe('two models', () => {
@@ -698,7 +729,6 @@ describe('llamaRuntime.web', () => {
         isDevWebLocalModel: () => true,
         devLocalModelBaseUrl: () => 'http://localhost:8080',
       }));
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
       webModule = require('../llamaRuntime.web');
     });
 
@@ -759,7 +789,6 @@ describe('llamaRuntime.web', () => {
         isDevWebLocalModel: () => true,
         devLocalModelBaseUrl: () => 'http://localhost:8080',
       }));
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
       webModule = require('../llamaRuntime.web');
     });
 

@@ -78,16 +78,6 @@ export const StepperInput: FC<StepperInputProps> = ({
   const unitFontSize = Math.min(theme.typography.fontSize['2xl'], valueFontSize);
 
   useEffect(() => {
-    if (!editing) {
-      const sync = () => {
-        setInputValue(formatValue(value));
-      };
-
-      sync();
-    }
-  }, [value, editing, formatValue]);
-
-  useEffect(() => {
     const subscription = Keyboard.addListener(
       Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
       () => {
@@ -101,6 +91,7 @@ export const StepperInput: FC<StepperInputProps> = ({
   }, [editing]);
 
   const handleValuePress = () => {
+    setInputValue(formatValue(value));
     setEditing(true);
     onFocus?.();
     setTimeout(() => {

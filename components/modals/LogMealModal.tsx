@@ -1,5 +1,5 @@
 import { Check, Repeat } from 'lucide-react-native';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -9,8 +9,10 @@ import { FilterTabs } from '@/components/FilterTabs';
 import { ServingSizeSelector } from '@/components/ServingSizeSelector';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useMealReviewFoods } from '@/hooks/useMealReviewFoods';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { localCalendarDayDate } from '@/utils/calendarDate';
 import { storedMealCarbs } from '@/utils/carbsConvention';
@@ -93,53 +95,34 @@ export function LogMealModal({
     cancelChange,
     replace,
     rememberChanged,
-  } = useMealReviewFoods(ingredients);
-  const [selectedDate, setSelectedDate] = useState(() =>
-    localCalendarDayDate(initialDate ?? new Date())
+  } = useMealReviewFoods(ingredients, visible);
+  const syncKeyDeps = [visible, initialDate, initialMealType];
+  const [selectedDate, setSelectedDate] = useKeyedState<Date>(
+    (previous) =>
+      previous === undefined || visible
+        ? localCalendarDayDate(initialDate ?? new Date())
+        : previous.value,
+    syncKeyDeps
   );
-  const [showDatePicker, setShowDatePicker] = useState(false);
-  const [selectedTime, setSelectedTime] = useState(() => new Date());
-  const [showTimePicker, setShowTimePicker] = useState(false);
-  const [selectedMealType, setSelectedMealType] = useState<MealType>(initialMealType ?? 'lunch');
+  const [showDatePicker, setShowDatePicker] = useSubModalVisibility(visible);
+  const [selectedTime, setSelectedTime] = useKeyedState<Date>(
+    (previous) => (previous === undefined || visible ? new Date() : previous.value),
+    syncKeyDeps
+  );
+  const [showTimePicker, setShowTimePicker] = useSubModalVisibility(visible);
+  const [selectedMealType, setSelectedMealType] = useKeyedState<MealType>(
+    (previous) =>
+      previous === undefined || visible ? (initialMealType ?? 'lunch') : previous.value,
+    syncKeyDeps
+  );
   const [isLogging, setIsLogging] = useState(false);
 
   const referenceGrams = useMemo(() => Math.max(meal.grams ?? 100, 1), [meal.grams]);
 
-  const [portionGrams, setPortionGrams] = useState(referenceGrams);
-
-  useEffect(() => {
-    if (visible) {
-      const syncGrams = () => {
-        setPortionGrams(referenceGrams);
-      };
-
-      syncGrams();
-    }
-  }, [visible, referenceGrams]);
-
-  useEffect(() => {
-    if (visible) {
-      const syncDateTime = () => {
-        setSelectedDate(localCalendarDayDate(initialDate ?? new Date()));
-        setSelectedTime(new Date());
-        setSelectedMealType(initialMealType ?? 'lunch');
-      };
-
-      syncDateTime();
-    }
-  }, [visible, initialDate, initialMealType]);
-
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setShowDatePicker(false);
-        setShowTimePicker(false);
-        cancelChange();
-      };
-
-      reset();
-    }
-  }, [visible, cancelChange]);
+  const [portionGrams, setPortionGrams] = useKeyedState<number>(
+    (previous) => (previous === undefined || visible ? referenceGrams : previous.value),
+    [visible ? referenceGrams : undefined]
+  );
 
   const portionScale = portionGrams / referenceGrams;
 
@@ -169,9 +152,12 @@ export function LogMealModal({
     cardCategory = singleFood.source ? t(SINGLE_FOOD_SOURCES[singleFood.source].labelKey) : '';
   }
 
-  const handlePortionGramsChange = useCallback((g: number) => {
-    setPortionGrams(clampPortionGrams(g));
-  }, []);
+  const handlePortionGramsChange = useCallback(
+    (g: number) => {
+      setPortionGrams(clampPortionGrams(g));
+    },
+    [setPortionGrams]
+  );
 
   const handleLogMeal = useCallback(async () => {
     setIsLogging(true);

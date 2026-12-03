@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 import { CartesianChart, Line } from 'victory-native';
 
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
+import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { useWitMotion } from '@/modules/witmotion-ble';
 
@@ -31,7 +32,7 @@ export function BleDevicePreviewModal({ visible, onClose }: BleDevicePreviewModa
   const { liveData, isConnected } = wit;
 
   const [mode, setMode] = useState<DataMode>('angle');
-  const [buffer, setBuffer] = useState<DataPoint[]>([]);
+  const [buffer, setBuffer] = useSubModalState<DataPoint[]>(visible, []);
   const counterRef = useRef(0);
   const lastRenderRef = useRef(0);
 
@@ -40,24 +41,16 @@ export function BleDevicePreviewModal({ visible, onClose }: BleDevicePreviewModa
       return;
     }
 
-    const reset = () => {
-      setBuffer([]);
-    };
-
-    reset();
     counterRef.current = 0;
     lastRenderRef.current = 0;
   }, [visible]);
 
-  useEffect(() => {
-    const reset = () => {
-      setBuffer([]);
-    };
-
-    reset();
+  const handleModeChange = (next: DataMode) => {
+    setMode(next);
+    setBuffer([]);
     counterRef.current = 0;
     lastRenderRef.current = 0;
-  }, [mode]);
+  };
 
   useEffect(() => {
     if (!visible || !liveData.updatedAt) {
@@ -79,11 +72,12 @@ export function BleDevicePreviewModal({ visible, onClose }: BleDevicePreviewModa
 
     counterRef.current += 1;
     const x = counterRef.current;
+
     setBuffer((prev) => {
       const next = [...prev, { x, a: vec.x, b: vec.y, c: vec.z }];
       return next.length > MAX_POINTS ? next.slice(next.length - MAX_POINTS) : next;
     });
-  }, [visible, liveData, mode]);
+  }, [visible, liveData, mode, setBuffer]);
 
   const xDomain = useMemo<[number, number]>(() => {
     if (buffer.length < 2) {
@@ -125,7 +119,7 @@ export function BleDevicePreviewModal({ visible, onClose }: BleDevicePreviewModa
         <SegmentedControl
           options={segmentOptions}
           value={mode}
-          onValueChange={(v) => setMode(v as DataMode)}
+          onValueChange={(v) => handleModeChange(v as DataMode)}
         />
 
         <View style={{ height: 240 }}>

@@ -23,6 +23,7 @@ export default function Index() {
       return;
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     runEntryOnboardingRedirect(router, 'index.web', pathname);
   }, [navigationState?.key, pathname, router]);
 

@@ -31,6 +31,7 @@ import { ExerciseService } from '@/database/services/ExerciseService';
 import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
 import { useExerciseImageSource } from '@/hooks/useExerciseImageSource';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
@@ -88,7 +89,7 @@ export default function ViewExerciseModal({
   const { showSnackbar } = useSnackbar();
   const { shareText } = useNativeShareText();
   const [isMenuVisible, setIsMenuVisible] = useState(false);
-  const [exercise, setExercise] = useState<ExerciseModel | null>(null);
+  const [fetchedExercise, setExercise] = useState<ExerciseModel | null>(null);
   const [personalBest, setPersonalBest] = useState<{ value: number; unit: string } | null>(null);
   const [avgFrequency, setAvgFrequency] = useState<{ value: number; unit: string }>({
     value: 0,
@@ -98,7 +99,6 @@ export default function ViewExerciseModal({
     { id: string; name: string; subtitle: string; icon: typeof Zap }[]
   >([]);
   const [oneRepMaxTrend, setOneRepMaxTrend] = useState<LineChartDataPoint[]>([]);
-  const [isLoadingData, setIsLoadingData] = useState(true);
   const [deleteConfirmVisible, setDeleteConfirmVisible] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [dependencyWarning, setDependencyWarning] = useState<string | null>(null);
@@ -106,6 +106,12 @@ export default function ViewExerciseModal({
   const [editRecordId, setEditRecordId] = useState<string | null>(null);
 
   const resolvedId = exerciseId ?? exerciseProp?.id ?? null;
+  const [isFetchingExercise, setIsLoadingData] = useKeyedState<boolean>(
+    (previous) => (previous === undefined || visible ? true : previous.value),
+    [visible, resolvedId, exerciseProp]
+  );
+  const exercise = resolvedId ? fetchedExercise : (exerciseProp ?? null);
+  const isLoadingData = resolvedId ? isFetchingExercise : false;
   const { isLocked } = useAppLock();
   const workoutLocked = isLocked('workout');
   const strengthIds = resolvedId && isStrengthGraded(resolvedId) ? [resolvedId] : [];
@@ -121,23 +127,6 @@ export default function ViewExerciseModal({
     save: saveEdit,
   } = useEditRecord('exercise' as DataLogModalVariant, editRecordId, editModalVisible);
   const editFields = getEditFields('exercise');
-
-  const loadExercise = useCallback(async () => {
-    if (!resolvedId) {
-      setExercise(exerciseProp ?? null);
-      setIsLoadingData(false);
-      return;
-    }
-
-    try {
-      const fetched = await ExerciseService.getExerciseById(resolvedId);
-      setExercise(fetched ?? exerciseProp ?? null);
-    } catch {
-      setExercise(exerciseProp ?? null);
-    } finally {
-      setIsLoadingData(false);
-    }
-  }, [resolvedId, exerciseProp]);
 
   const loadStatsAndWorkouts = useCallback(
     async (ex: ExerciseModel | null) => {
@@ -196,17 +185,32 @@ export default function ViewExerciseModal({
   );
 
   useEffect(() => {
-    if (!visible) {
+    if (!visible || !resolvedId) {
       return;
     }
 
-    const startLoad = () => {
-      setIsLoadingData(true);
-      loadExercise();
-    };
+    let cancelled = false;
+    ExerciseService.getExerciseById(resolvedId)
+      .then((fetched) => {
+        if (!cancelled) {
+          setExercise(fetched ?? exerciseProp ?? null);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setExercise(exerciseProp ?? null);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setIsLoadingData(false);
+        }
+      });
 
-    startLoad();
-  }, [visible, resolvedId, loadExercise]);
+    return () => {
+      cancelled = true;
+    };
+  }, [visible, resolvedId, exerciseProp, setIsLoadingData]);
 
   useEffect(() => {
     if (!exercise) {
@@ -214,6 +218,7 @@ export default function ViewExerciseModal({
     }
 
     const runLoad = () => {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       loadStatsAndWorkouts(exercise);
     };
 
@@ -365,6 +370,7 @@ export default function ViewExerciseModal({
       return;
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     checkExerciseDependencies(exercise.id).then((warning) => {
       setDependencyWarning(warning);
       setDeleteConfirmVisible(true);
@@ -413,6 +419,7 @@ export default function ViewExerciseModal({
       iconColor: theme.colors.accent.primary,
       title: t('exercises.viewExercise.duplicate'),
       description: t('exercises.viewExercise.duplicateDescription'),
+      // eslint-disable-next-line @typescript-eslint/no-misused-promises
       onPress: handleDuplicate,
     },
     ...(!isAppExercise

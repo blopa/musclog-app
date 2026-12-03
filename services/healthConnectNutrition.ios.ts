@@ -63,6 +63,7 @@ async function isWriteSyncEnabled(): Promise<boolean> {
 }
 
 function mealTypeToHc(mealType: MealType): number {
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (mealType) {
     case 'breakfast':
       return 1;
@@ -177,6 +178,7 @@ export async function writeNutritionLogToHealthConnect(
     );
     return correlation?.uuid ? { status: 'written', externalId: correlation.uuid } : NOT_WRITTEN;
   } catch (err) {
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     handleError(err, 'healthConnectNutrition.ios.writeNutritionLogToHealthConnect');
     console.warn('[healthConnectNutrition.iOS] writeNutritionLogToHealthConnect failed:', err);
     return NOT_WRITTEN;
@@ -235,6 +237,7 @@ export async function deleteNutritionLogsFromHealthConnect(externalIds: string[]
   try {
     await deleteNutritionRecords(externalIds);
   } catch (err) {
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     handleError(err, 'healthConnectNutrition.ios.deleteNutritionLogsFromHealthConnect');
   }
 }
@@ -248,6 +251,7 @@ export interface NutritionSyncCounts {
 }
 
 function mapMealType(hcMealType: number | undefined): MealType {
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (hcMealType) {
     case 1:
       return 'breakfast';

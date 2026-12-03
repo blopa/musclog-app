@@ -65,6 +65,7 @@ export function useEmpiricalTDEE(config: UseEmpiricalTDEEConfig = {}): UseEmpiri
       }
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     fetchHistoricalData();
   }, [lookbackDays, minNutritionDays, useWeeklyFatAverages]);
 

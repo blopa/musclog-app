@@ -34,6 +34,7 @@ export function useAiConsentGate() {
           return;
         }
       } catch (error) {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(error, 'useAiConsentGate.request', { showSnackbar: false });
       }
 

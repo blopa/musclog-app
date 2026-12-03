@@ -88,8 +88,11 @@ export function ChartPanel({
     };
 
     video.addEventListener('play', startLoop);
+
     video.addEventListener('pause', stopLoop);
+
     video.addEventListener('ended', stopLoop);
+
     video.addEventListener('seeked', redraw);
     return () => {
       video.removeEventListener('play', startLoop);

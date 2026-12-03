@@ -10,7 +10,11 @@ import {
   LOCAL_MODEL_DOWNLOAD_STATE,
   LOCAL_ROUTER_MODEL_DOWNLOAD_STATE,
   LOCAL_TEXT_MODEL_DOWNLOAD_STATE,
+  SPEECH_BASE_MODEL_DOWNLOAD_STATE,
+  SPEECH_SMALL_MODEL_DOWNLOAD_STATE,
+  SPEECH_TINY_MODEL_DOWNLOAD_STATE,
 } from '@/constants/misc';
+import { SPEECH_MODELS, type SpeechModelId } from '@/constants/speechModels';
 import { onDeviceAiModule } from '@/modules/on-device-ai';
 import { inspectDisk } from '@/services/localModels/modelDiskScan';
 import {
@@ -94,6 +98,7 @@ type LocalModelStoreConfig = {
   downloadStateKey: string;
   defaultSelection: LocalModelSelection;
   currentRevisionOnly?: boolean;
+  unload?: () => Promise<void>;
 };
 
 export type LocalModelStore = {
@@ -125,6 +130,19 @@ type LocalModelStoreInternals = LocalModelStore & {
 function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreInternals {
   const { manifest } = config;
   const published = isPublishedModel(manifest);
+
+  async function unloadQuietly(): Promise<void> {
+    if (!config.unload) {
+      await unloadRuntimeQuietly();
+      return;
+    }
+
+    try {
+      await config.unload();
+    } catch (error) {
+      reportModelFailure(error, 'unload');
+    }
+  }
 
   let snapshot: LocalModelSnapshot = {
     supported: onDeviceAiModule !== null && published,
@@ -171,7 +189,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
       manifest,
       selection: snapshot.selection,
       saved,
-      unload: unloadRuntimeQuietly,
+      unload: unloadQuietly,
     });
     publish({ supported: true, ...found });
   }
@@ -328,7 +346,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
             await removeQuietly(`${root}/.partial`);
             await saved.write(null);
           },
-          unload: unloadRuntimeQuietly,
+          unload: unloadQuietly,
           onPhase: (kind) => publish({ state: { kind } }),
         });
         if (isCancelled(task)) {
@@ -493,7 +511,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
         sourceDir,
         isCancelled: () => isCancelled(task),
         releaseSource,
-        unload: unloadRuntimeQuietly,
+        unload: unloadQuietly,
         onPhase: (kind) => publish({ state: { kind } }),
       });
       await scanDisk();
@@ -619,7 +637,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
     pause,
     resume,
     cancel,
-    remove: () => removeAfter(unloadRuntimeQuietly),
+    remove: () => removeAfter(unloadQuietly),
     importFiles,
     removeAfter,
     resetForTests() {
@@ -659,13 +677,35 @@ const routerStore = createLocalModelStore({
   currentRevisionOnly: true,
 });
 
-const stores = [mainStore, textStore, routerStore];
+function createSpeechStore(id: SpeechModelId, downloadStateKey: string): LocalModelStoreInternals {
+  return createLocalModelStore({
+    manifest: SPEECH_MODELS[id],
+    subfolder: `speech-${id}`,
+    downloadStateKey,
+    defaultSelection: { withProjector: false },
+    currentRevisionOnly: true,
+    unload: () =>
+      (
+        require('@/services/speech/localSpeechRuntime') as typeof import('@/services/speech/localSpeechRuntime')
+      ).localSpeechRuntime.release(),
+  });
+}
+
+const speechStores: Record<SpeechModelId, LocalModelStoreInternals> = {
+  tiny: createSpeechStore('tiny', SPEECH_TINY_MODEL_DOWNLOAD_STATE),
+  base: createSpeechStore('base', SPEECH_BASE_MODEL_DOWNLOAD_STATE),
+  small: createSpeechStore('small', SPEECH_SMALL_MODEL_DOWNLOAD_STATE),
+};
+
+const stores = [mainStore, textStore, routerStore, ...Object.values(speechStores)];
 
 export const localModelStore: LocalModelStore = mainStore;
 
 export const localTextModelStore: LocalModelStore = textStore;
 
 export const localRouterStore: LocalModelStore = routerStore;
+
+export const localSpeechModelStores: Record<SpeechModelId, LocalModelStore> = speechStores;
 
 export function registerLocalModelUnloader(fn: () => Promise<void>) {
   unloadRuntime = fn;

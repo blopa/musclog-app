@@ -105,6 +105,7 @@ export function useUnifiedFoodSearch({
         setAccumulatedUsdaResults([]);
       };
 
+      // eslint-disable-next-line local/no-set-state-in-effect-wrapper, react-you-might-not-need-an-effect/no-adjust-state-on-prop-change -- the empty-term reset must happen synchronously with the timer clearing above; the same state is also written from the debounce timer
       resetSearch();
       return;
     }
@@ -326,6 +327,7 @@ export function useUnifiedFoodSearch({
       }
     };
 
+    // eslint-disable-next-line local/no-set-state-in-effect-wrapper, react-you-might-not-need-an-effect/no-derived-state -- pages accumulate across fetches (append, not derivable from the current query result) and the effect also runs on offset changes
     updateApiResults();
   }, [isApiSuccess, apiError, apiPageResults, apiOffset, isLoadingAPI]);
 
@@ -347,6 +349,7 @@ export function useUnifiedFoodSearch({
       }
     };
 
+    // eslint-disable-next-line local/no-set-state-in-effect-wrapper, react-you-might-not-need-an-effect/no-derived-state -- pages accumulate across fetches (append, not derivable from the current query result) and the effect also runs on offset changes
     updateUsdaResults();
   }, [isUsdaSuccess, usdaError, usdaPageResults, usdaOffset, isLoadingUSDA]);
 

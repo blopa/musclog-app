@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -10,6 +10,7 @@ import { ThinkingLevelPicker } from '@/components/ai/ThinkingLevelPicker';
 import { Button } from '@/components/theme/Button';
 import { type NutritionLogHistoryDays, type WorkoutHistoryDays } from '@/constants/settings';
 import { SettingsService } from '@/database/services/SettingsService';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import type { ThinkingLevel } from '@/utils/aiThinkingLevel';
 import { handleError } from '@/utils/handleError';
@@ -25,31 +26,34 @@ export function CoachQuickSettingsModal({ visible, onClose }: CoachQuickSettings
   const { t } = useTranslation();
   const settings = useSettings();
 
-  const [thinkingLevel, setThinkingLevel] = useState<ThinkingLevel>('off');
-  const [useOcrBeforeAi, setUseOcrBeforeAi] = useState(false);
-  const [sendFoundationFoodsToLlm, setSendFoundationFoodsToLlm] = useState(true);
+  const [thinkingLevel, setThinkingLevel] = useKeyedState<ThinkingLevel>(
+    (previous) => (previous === undefined || visible ? settings.thinkingLevel : previous.value),
+    [visible]
+  );
+  const [useOcrBeforeAi, setUseOcrBeforeAi] = useKeyedState<boolean>(
+    (previous) => (previous === undefined || visible ? settings.useOcrBeforeAi : previous.value),
+    [visible]
+  );
+  const [sendFoundationFoodsToLlm, setSendFoundationFoodsToLlm] = useKeyedState<boolean>(
+    (previous) =>
+      previous === undefined || visible ? settings.sendFoundationFoodsToLlm : previous.value,
+    [visible]
+  );
   const [nutritionLogHistoryDays, setNutritionLogHistoryDays] =
-    useState<NutritionLogHistoryDays>('none');
-  const [workoutHistoryDays, setWorkoutHistoryDays] = useState<WorkoutHistoryDays>('none');
+    useKeyedState<NutritionLogHistoryDays>(
+      (previous) =>
+        previous === undefined || visible ? settings.nutritionLogHistoryDays : previous.value,
+      [visible]
+    );
+  const [workoutHistoryDays, setWorkoutHistoryDays] = useKeyedState<WorkoutHistoryDays>(
+    (previous) =>
+      previous === undefined || visible ? settings.workoutHistoryDays : previous.value,
+    [visible]
+  );
 
   const [isSaving, setIsSaving] = useState(false);
 
   const isOnDeviceActive = settings.aiProvider === 'on-device';
-
-  useEffect(() => {
-    if (visible) {
-      const snapshot = () => {
-        setThinkingLevel(settings.thinkingLevel);
-        setUseOcrBeforeAi(settings.useOcrBeforeAi);
-        setSendFoundationFoodsToLlm(settings.sendFoundationFoodsToLlm);
-        setNutritionLogHistoryDays(settings.nutritionLogHistoryDays);
-        setWorkoutHistoryDays(settings.workoutHistoryDays);
-      };
-
-      snapshot();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible]);
 
   const handleSave = async () => {
     setIsSaving(true);
@@ -63,6 +67,7 @@ export function CoachQuickSettingsModal({ visible, onClose }: CoachQuickSettings
       });
       onClose();
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'CoachQuickSettingsModal.handleSave', {
         snackbarMessage: t('coach.errors.generalError'),
       });

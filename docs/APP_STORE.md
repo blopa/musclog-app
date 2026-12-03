@@ -109,7 +109,7 @@ build-ios` does): that script is stale, strips the `ExpoWidgetsTarget` dependenc
 
 ## On-device AI and the listing (2026-11-23)
 
-Same rule as Android: the on-device AI collects nothing, and the model download only exposes the IP address to Hugging Face (no App Privacy label change). The app now links `llama.rn`, which adds the `kernel.extended-virtual-addressing` and `kernel.increased-memory-limit` entitlements on production builds through its config plugin; run `npm run prebuild:ios` (keep only the entitlements and project changes a real native change needs, then `git ls-files -d android ios | xargs git checkout --`), re-run `scripts/appstore-guard.sh` and check the privacy manifest test. Listing text describes only what the iOS build does: Apple Intelligence on iOS 26 or the downloaded model, never Android or Google Play.
+Same rule as Android: the on-device AI collects nothing, and the model download only exposes the IP address to Hugging Face (no App Privacy label change). The app links `llama.rn`, whose config plugin adds the `kernel.extended-virtual-addressing` and `kernel.increased-memory-limit` entitlements only when a prebuild runs with `EAS_BUILD_PROFILE=production` or `NODE_ENV=production`. **The committed `ios/MusclogLiftLogRepeat/*.entitlements` does not have them** (checked 2026-12-03), and a build uses that committed file. They are also not capabilities of the App ID (`asc bundle-ids capabilities list`: `IN_APP_PURCHASE`, `PUSH_NOTIFICATIONS`, `USERNOTIFICATIONS_TIMESENSITIVE`, `APP_GROUPS`, `ASSOCIATED_DOMAINS`, `HEALTHKIT`), so adding the entitlements without first enabling Increased Memory Limit and Extended Virtual Addressing on the App ID makes the provisioning profile disagree with the app and fails the build. Today's builds run the downloaded model without them; decide on a device with the 1.2B model whether iOS needs them, then enable both capabilities, run `npm run prebuild:ios` with `NODE_ENV=production`, keep only the entitlements change (`git ls-files -d android ios | xargs git checkout --` for the rest), re-run `scripts/appstore-guard.sh` and check the privacy manifest test. Listing text describes only what the iOS build does: Apple Intelligence on iOS 26 or the downloaded model, never Android or Google Play.
 
 ## The compliance gate
 
@@ -184,6 +184,8 @@ it is **gitignored** (a public repo); a demo account password is never written, 
 (Musclog needs no demo account). `categories.json` sets only `primaryCategory` (`HEALTH_AND_FITNESS`); pick a secondary one deliberately in App Store Connect rather than from a guess. Set the age rating from the app's real behaviour (the compliance skill's
 "2026 age rating questions"); `asc age-rating edit --app 6761317034 --all-none` is the starting point, then
 override what applies (AI chat, health topics, user-generated content: none).
+
+**Age rating, live against the repo (read 2026-12-03 with `asc age-rating view`).** `age-rating.json` says what Musclog is: `ageAssurance` false (the birthday is optional and nothing is gated on it), `parentalControls` false, `ageRatingOverrideV2` `SIXTEEN_PLUS` (the stated minimum age, `MINIMUM_APP_AGE`). App Store Connect still held `ageAssurance` true, `parentalControls` true and `ageRatingOverrideV2` `NONE`, so `plan --with-settings` shows those three differences until `up --with-settings` pushes the file. `datingAndRelationships` and `sharedLocation` (the 2026 questions; `asc validate` reports them as `age_rating.missing_field`) are empty there and **asc 6.3.0 cannot set them** (not a flag, not in the `age-rating.json` scope, not in the API schema it ships): answer both in the App Store Connect web page, "None" for dating and relationships and "No" for shared location, the app having neither.
 
 **`new-version`** runs `asc versions create --if-exists skip` for `expo.version`: the listing and screenshots
 attach to an App Store version, and uploading a binary does not create one.
@@ -278,6 +280,23 @@ OpenRouter to Google Gemini on free quota (Google may use it to improve its prod
 
 **Premium (decided 2026-11-20, nothing shipped yet):** `expo.ios.privacyManifests` now also declares Purchase History and Device ID (`rc_id`), both not linked, no tracking, App Functionality (pinned by `iosPrivacyConfig.test.ts`); answer the App Store Connect labels the same way, and RevenueCat's SDK manifest must be seen merged after `npm run prebuild:ios` on a Mac. The review note says: no account can be created in the app (a device-derived id, no email or name), so 5.1.1(v) does not apply, "Reset Premium" forgets the device key and enrollment, and the subscription is managed in the App Store; a Restore purchases button is in the Premium screen; the free tier and own-key AI need no purchase. The description carries the 3.1.2(c) text (monthly, auto-renewal, cancel at least 24 hours before renewal, Terms link) with no price: the price shown is the store's own string.
 
+### App Privacy labels, the whole list (from the manifest, 2026-12-03)
+
+`expo.ios.privacyManifests` (and the committed `PrivacyInfo.xcprivacy`) declares eight collected types, all **not linked to identity and not used for tracking**; App Store Connect's answers must be these. The Premium section below explains the last three. The App Store Connect side cannot be read with `asc`, so compare it by eye in App Privacy.
+
+| Label                             | Purposes                     | Why it is declared                                                                                                                                      |
+| --------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Health & Fitness → Health         | App Functionality            | Synced Apple Health entries (weight, body fat, height, energy, steps) can be part of an AI request to the provider the person chose or to Musclog Iron. |
+| Health & Fitness → Fitness        | App Functionality            | Workouts and exercise history in the same AI requests (coach, plan and meal features).                                                                  |
+| User Content → Photos or Videos   | App Functionality            | Meal and label photos sent for an AI estimate.                                                                                                          |
+| User Content → Other User Content | App Functionality            | Chat text, workout, nutrition and body details in AI requests.                                                                                          |
+| Diagnostics → Crash Data          | App Functionality            | Sentry, can be turned off in Settings.                                                                                                                  |
+| Purchases → Purchase History      | Analytics, App Functionality | RevenueCat.                                                                                                                                             |
+| Identifiers → User ID             | Analytics, App Functionality | RevenueCat's custom app user id (`rc_id`).                                                                                                              |
+| Identifiers → Device ID           | App Functionality            | The same per-install `rc_id`, also sent to the Premium Worker. Not the advertising id.                                                                  |
+
+Not declared: food lookups (a typed search or a barcode sent to Open Food Facts or the USDA), answered in real time with nothing about the person kept by Musclog; Apple counts data as collected only when it is kept beyond the request, so confirm that reading when entering the labels. The committed `PrivacyInfo.xcprivacy` also lists UserDefaults reason `C56D.1`, which `app.json` does not; it is harmless (a reason that is declared but unused is not rejected) and `npm run prebuild:ios` on a Mac shows whether the Expo template adds it.
+
 ### Premium: App Privacy labels and App Review notes (drafted 2026-11-21; nothing entered in App Store Connect)
 
 **App Privacy labels** (maintainer enters them; they must match `expo.ios.privacyManifests`, which `iosPrivacyConfig.test.ts` partly pins). Everything below: not used for tracking, not linked to the person's identity (there is no account); the purposes are in each row.
@@ -299,6 +318,10 @@ OpenRouter to Google Gemini on free quota (Google may use it to improve its prod
 3. **Restore Purchases** is the "Restore purchases" button in the Premium screen (the Premium card in AI settings). It is also how a second device is added. Manage or cancel: the "Manage subscription" button opens the App Store's subscriptions page.
 4. To see it: sign in with a sandbox Apple Account on the review device and subscribe in the Premium screen. The nine other languages follow the system language.
 5. Family Sharing is off; there are no offers or free trials.
+6. Permissions, each optional and asked in context: camera (barcode and label scanning, AI meal photos, optical transfer), microphone and speech recognition (hold-to-talk on the centre button, recognised on the phone), Face ID (the app lock), Bluetooth (a motion sensor the person pairs in Settings; the `bluetooth-central` background mode keeps a recording going while the screen is off), local network (an AI server the person runs themselves, off unless set up), Apple Health (sync of weight, nutrition, workouts and body metrics; cycle data is written only when the person exports it), notifications (every one is scheduled on the phone; there is no remote push).
+7. The location usage string exists only because a bundled library contains location code; Musclog never requests location.
+8. AI is optional and never needed to use the app. Each option (own key, local server, on-device, the free option for 18+, Musclog Iron) asks first, naming where the data goes, and every AI answer is labelled as possibly wrong.
+9. While supporter purchases are not sold on iOS (`SUPPORTER_IOS_SELLING_IN_RELEASE` is `false`) the notes say nothing about them; see "Supporter purchases".
 
 ## Supporter purchases (non-consumables, created 2026-11-30)
 
@@ -310,7 +333,7 @@ OpenRouter to Google Gemini on free quota (Google may use it to improve its prod
 
 All three are `READY_TO_SUBMIT`: ten localizations, every territory, Family Sharing off, and a review screenshot rendered from the web fixture "Open Supporter Modal (Ready)". Apple reviews the first non-consumable only together with an app version, and the app **does not sell them in an iOS release build** yet. Before submitting the first public version:
 
-1. Set `SUPPORTER_IOS_SELLING_IN_RELEASE` to `true` (`utils/supporter/supporterAvailability.ts`) in the build that is submitted. The description already mentions the purchases (2.3.2), so never submit that text with selling off.
+1. Set `SUPPORTER_IOS_SELLING_IN_RELEASE` to `true` (`utils/supporter/supporterAvailability.ts`) in the build that is submitted, then run `scripts/appstore.sh from-listing`. The converter leaves the Play text's one-line supporter paragraph (the one after the Musclog Iron section) out of the iOS description while the constant is `false` and puts it back when it is `true` (2.3.1: the text describes only what the build sells), and `scripts/__tests__/appstorePublishing.test.ts` fails when the committed iOS descriptions and the constant disagree. The three purchases are `READY_TO_SUBMIT` in App Store Connect and stay unattached while selling is off.
 2. Attach the three purchases to the version.
 3. Add to the App Review notes: "Settings, Help & feedback, Support Musclog: three optional one-time purchases that each give the same supporter badge on the profile and the app icon. They unlock no features and are separate from the Musclog Iron subscription. Restore purchase is on the same screen."
 

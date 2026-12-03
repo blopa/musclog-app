@@ -1,31 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Platform } from 'react-native';
+
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 
 export const WEB_DESKTOP_PHONE_FRAME_MIN_WIDTH = 1024;
 
-function getDesktopFrameMql(): MediaQueryList | null {
-  if (Platform.OS !== 'web' || typeof window === 'undefined') {
-    return null;
-  }
-
-  return window.matchMedia(`(min-width: ${WEB_DESKTOP_PHONE_FRAME_MIN_WIDTH}px)`);
-}
-
 export function useWebDesktopPhoneFrame(): boolean {
-  const [matches, setMatches] = useState(() => getDesktopFrameMql()?.matches ?? false);
-
-  useEffect(() => {
-    const mql = getDesktopFrameMql();
-    if (!mql) {
-      return;
-    }
-
-    const apply = () => setMatches(mql.matches);
-    apply();
-
-    mql.addEventListener('change', apply);
-    return () => mql.removeEventListener('change', apply);
-  }, []);
+  const matches = useMediaQuery(`(min-width: ${WEB_DESKTOP_PHONE_FRAME_MIN_WIDTH}px)`);
 
   return Platform.OS === 'web' && matches;
 }

@@ -182,6 +182,10 @@ export const AI_IMAGE_QUALITY_SETTING_TYPE = 'ai_image_quality';
 
 export const AI_CONSENT_RECORDS_SETTING_TYPE = 'ai_consent_records';
 
+export const AI_PROVIDER_ORDER_SETTING_TYPE = 'ai_provider_order';
+
+export const AI_FALLBACK_SETTING_TYPE = 'ai_fallback';
+
 export const PREMIUM_CONSENT_VERSION_SETTING_TYPE = 'premium_consent_version';
 
 export const NUTRITION_LOG_HISTORY_DAYS_SETTING_TYPE = 'nutrition_log_history_days';
@@ -305,6 +309,24 @@ export type NavCenterAction = (typeof NAV_CENTER_ACTIONS)[number];
 
 export function parseNavCenterAction(raw: string | null | undefined): NavCenterAction {
   return NAV_CENTER_ACTIONS.find((option) => option === raw) ?? 'camera';
+}
+
+export const SPEECH_ENGINE_SETTING_TYPE = 'speech_engine';
+export const SPEECH_ENGINE_CHOICES = ['auto', 'system', 'local'] as const;
+export type SpeechEngineChoice = (typeof SPEECH_ENGINE_CHOICES)[number];
+
+export function parseSpeechEngineChoice(raw: string | null | undefined): SpeechEngineChoice {
+  return SPEECH_ENGINE_CHOICES.find((option) => option === raw) ?? 'auto';
+}
+
+export const SPEECH_LOCAL_MODEL_SETTING_TYPE = 'speech_local_model';
+export const SPEECH_LOCAL_MODEL_CHOICES = ['auto', 'tiny', 'base', 'small'] as const;
+export type SpeechLocalModelChoice = (typeof SPEECH_LOCAL_MODEL_CHOICES)[number];
+
+export function parseSpeechLocalModelChoice(
+  raw: string | null | undefined
+): SpeechLocalModelChoice {
+  return SPEECH_LOCAL_MODEL_CHOICES.find((option) => option === raw) ?? 'auto';
 }
 
 export const AI_MEAL_CAMERA_FLOWS = ['detailed', 'quick'] as const;

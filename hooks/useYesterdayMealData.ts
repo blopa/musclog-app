@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { type MealType } from '@/database/models';
 import NutritionLog from '@/database/models/NutritionLog';
 import { NutritionService } from '@/database/services/NutritionService';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import {
   localCalendarDayDate,
   localCalendarDayDateFromDayKeyMs,
@@ -31,7 +32,17 @@ export function useYesterdayMealData({ visible, mealType, logDate }: UseYesterda
   hasItemsTrackedForSelectedDate: boolean;
 } {
   const [yesterdayMealData, setYesterdayMealData] = useState<YesterdayMealData | null>(null);
-  const [isLoadingYesterday, setIsLoadingYesterday] = useState(false);
+  const loadKey = visible && mealType ? `${mealType}|${logDate?.getTime() ?? ''}` : null;
+  const [isLoadingYesterday, setIsLoadingYesterday] = useKeyedState<boolean>(
+    (previous) => {
+      if (previous === undefined) {
+        return loadKey !== null;
+      }
+
+      return loadKey === null ? previous.value : true;
+    },
+    [loadKey]
+  );
   const [hasItemsTrackedForSelectedDate, setHasItemsTrackedForSelectedDate] = useState(false);
 
   useEffect(() => {
@@ -40,11 +51,6 @@ export function useYesterdayMealData({ visible, mealType, logDate }: UseYesterda
     }
 
     let mounted = true;
-    const startLoading = () => {
-      setIsLoadingYesterday(true);
-    };
-
-    startLoading();
     const baseDay = localCalendarDayDate(logDate ?? new Date());
     const yesterdayDay = localCalendarDayDateFromDayKeyMs(
       localDayKeyPlusCalendarDays(localDayStartMs(baseDay), -1)
@@ -106,12 +112,13 @@ export function useYesterdayMealData({ visible, mealType, logDate }: UseYesterda
       }
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     doTask();
 
     return () => {
       mounted = false;
     };
-  }, [visible, mealType, logDate]);
+  }, [visible, mealType, logDate, setIsLoadingYesterday]);
 
   const active = visible && !!mealType;
   return {

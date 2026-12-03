@@ -7,10 +7,8 @@ jest.mock('@/constants/platform', () => ({ isStaticExport: false }));
 function initOptions(): { enabled?: boolean } {
   let options: { enabled?: boolean } = {};
   jest.isolateModules(() => {
-    /* eslint-disable @typescript-eslint/no-require-imports */
     require('@/sentry-init').initializeSentry();
     options = require('@sentry/react-native').init.mock.calls[0][0];
-    /* eslint-enable @typescript-eslint/no-require-imports */
   });
 
   return options;

@@ -1,11 +1,12 @@
 import { subYears } from 'date-fns';
 import { Ruler, Scale } from 'lucide-react-native';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { type Gender } from '@/database/models';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 import { asBirthday } from '@/utils/ageGate';
 import {
@@ -53,33 +54,38 @@ export function EditPhysicalStatsBody({
   const { formatDecimal } = useFormatAppNumber();
   const [dob, setDob] = useState(initialData?.dob ?? '');
   const [gender, setGender] = useState<Gender>(initialData?.gender ?? 'other');
-  const [weight, setWeight] = useState(() =>
-    formatDecimal(parseFloat(initialData?.weight || '0'), 2)
+  const [weight, setWeight] = useKeyedState<string>(
+    (previous) =>
+      previous === undefined
+        ? formatDecimal(parseFloat(initialData?.weight || '0'), 2)
+        : formatDecimal(
+            kgToDisplay(
+              displayToKg(parseFloat(previous.value) || 0, previous.deps[0] as typeof units),
+              units
+            ),
+            2
+          ),
+    [units]
   );
-  const [height, setHeight] = useState(initialData?.height ?? '0');
+  const [height, setHeight] = useKeyedState<string>(
+    (previous) =>
+      previous === undefined
+        ? (initialData?.height ?? '0')
+        : String(
+            Math.round(
+              cmToDisplay(
+                displayToCm(parseFloat(previous.value) || 0, previous.deps[0] as typeof units),
+                units
+              ) * 100
+            ) / 100
+          ),
+    [units]
+  );
   const [fatPercentage, setFatPercentage] = useState<number | null>(
     initialData?.fatPercentage ?? null
   );
   const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
   const [isHeightPickerVisible, setIsHeightPickerVisible] = useState(false);
-  const prevUnitsRef = useRef<'imperial' | 'metric'>(units);
-
-  useEffect(() => {
-    const prevUnits = prevUnitsRef.current;
-    if (prevUnits === units) {
-      return;
-    }
-
-    prevUnitsRef.current = units;
-
-    const weightNum = parseFloat(weight) || 0;
-    const newWeight = kgToDisplay(displayToKg(weightNum, prevUnits), units);
-    setWeight(formatDecimal(newWeight, 2));
-
-    const heightNum = parseFloat(height) || 0;
-    const newHeight = cmToDisplay(displayToCm(heightNum, prevUnits), units);
-    setHeight(String(Math.round(newHeight * 100) / 100));
-  }, [units]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleDateSelect = useCallback((date: Date) => {
     const answer = asBirthday(localCalendarDayDate(date));

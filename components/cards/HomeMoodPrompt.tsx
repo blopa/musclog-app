@@ -12,6 +12,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { Button } from '@/components/theme/Button';
 import { UserMetricService } from '@/database/services/UserMetricService';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { useTodayMood } from '@/hooks/useTodayMood';
 import { localDayStartMs } from '@/utils/calendarDate';
@@ -30,7 +31,6 @@ export function HomeMoodPrompt({ onVisibilityChange }: HomeMoodPromptProps) {
   const { hasMoodToday, isLoading } = useTodayMood();
   const [mood, setMood] = useState<number | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const [isActuallyVisible, setIsActuallyVisible] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
 
   const opacity = useSharedValue(0);
@@ -39,15 +39,24 @@ export function HomeMoodPrompt({ onVisibilityChange }: HomeMoodPromptProps) {
 
   const MAX_HEIGHT = 450;
 
+  const shouldBeVisible = !isLoading && showDailyMoodPrompt && !hasMoodToday && !isDismissed;
+  const [isActuallyVisible, setIsActuallyVisible] = useKeyedState<boolean>(
+    (previous) => {
+      if (previous === undefined) {
+        return shouldBeVisible;
+      }
+
+      if (shouldBeVisible) {
+        return true;
+      }
+
+      return previous.value;
+    },
+    [shouldBeVisible]
+  );
+
   useEffect(() => {
-    const shouldBeVisible = !isLoading && showDailyMoodPrompt && !hasMoodToday && !isDismissed;
-
     if (shouldBeVisible) {
-      const show = () => {
-        setIsActuallyVisible(true);
-      };
-
-      show();
       opacity.value = withTiming(1, { duration: 400 });
       height.value = withSpring(MAX_HEIGHT, { damping: 20, stiffness: 90 });
       marginBottom.value = withTiming(24, { duration: 400 });
@@ -60,7 +69,7 @@ export function HomeMoodPrompt({ onVisibilityChange }: HomeMoodPromptProps) {
       });
       marginBottom.value = withTiming(0, { duration: 500 });
     }
-  }, [isLoading, showDailyMoodPrompt, hasMoodToday, isDismissed, opacity, height, marginBottom]);
+  }, [shouldBeVisible, opacity, height, marginBottom, setIsActuallyVisible]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: opacity.value,
@@ -109,6 +118,7 @@ export function HomeMoodPrompt({ onVisibilityChange }: HomeMoodPromptProps) {
 
     setIsSaving(true);
     setIsDismissed(true);
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
     setTimeout(performSave, 50);
   };
 

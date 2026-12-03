@@ -1,5 +1,5 @@
 import { ChevronDown, ChevronUp, Plus as PlusIcon, Trash2 } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -10,6 +10,7 @@ import DashedButton from '@/components/theme/DashedButton';
 import NewNumericalInput from '@/components/theme/NewNumericalInput';
 import type { Units } from '@/constants/settings';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 import { handleError } from '@/utils/handleError';
 
@@ -219,17 +220,9 @@ export default function EditPastWorkoutDataModal({
   const theme = useTheme();
   const { unitsFor } = useExerciseUserSettings();
   const units = unitsOverride ?? unitsFor(exerciseId);
-  const [sets, setSets] = useState<SetItem[]>(initialSets ?? []);
+  const [sets, setSets] = useKeyedState<SetItem[]>(() => initialSets ?? [], [visible, initialSets]);
   const [isSaving, setIsSaving] = useState(false);
   const { t } = useTranslation();
-
-  useEffect(() => {
-    const syncSets = () => {
-      setSets(initialSets ?? []);
-    };
-
-    syncSets();
-  }, [initialSets, visible]);
 
   const handleChange = (id: string, patch: Partial<SetItem>) => {
     setSets((s) => s.map((it) => (it.id === id ? { ...it, ...patch } : it)));
@@ -294,6 +287,7 @@ export default function EditPastWorkoutDataModal({
       setIsSaving(false);
     } catch (err) {
       setIsSaving(false);
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'EditPastWorkoutDataModal.handleSave', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });

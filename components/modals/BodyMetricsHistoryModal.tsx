@@ -16,6 +16,7 @@ import { UserMetricService } from '@/database/services/UserMetricService';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import type { UserMetricWithDecrypted } from '@/hooks/useUserMetrics';
 import { useUserMetrics } from '@/hooks/useUserMetrics';
@@ -88,21 +89,10 @@ export default function BodyMetricsHistoryModal({
   const { formatDecimal, formatInteger } = useFormatAppNumber();
   const [selectedMetric, setSelectedMetric] = useState<UiMetricType>('weight');
   const [selectedPeriod, setSelectedPeriod] = useState<TimePeriod>('30D');
-  const [isAddMetricVisible, setIsAddMetricVisible] = useState(false);
-  const [isFilterMenuVisible, setIsFilterMenuVisible] = useState(false);
+  const [isAddMetricVisible, setIsAddMetricVisible] = useSubModalVisibility(visible);
+  const [isFilterMenuVisible, setIsFilterMenuVisible] = useSubModalVisibility(visible);
   const [activeFilters, setActiveFilters] = useState<BodyMetricsHistoryFilters>(DEFAULT_FILTERS);
   const [isScrollEnabled, setIsScrollEnabled] = useState(true);
-
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setIsAddMetricVisible(false);
-        setIsFilterMenuVisible(false);
-      };
-
-      reset();
-    }
-  }, [visible]);
 
   const isFilterActive =
     activeFilters.sortOrder !== DEFAULT_FILTERS.sortOrder ||
@@ -123,6 +113,7 @@ export default function BodyMetricsHistoryModal({
       return;
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     UserMetricService.getLatest('height').then(async (m) => {
       if (!m) {
         setLatestHeightCm(null);
@@ -134,6 +125,7 @@ export default function BodyMetricsHistoryModal({
     });
 
     if (selectedMetric === 'ffmi') {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       UserMetricService.getLatest('body_fat').then(async (m) => {
         if (!m) {
           setLatestBodyFatPct(null);
@@ -487,6 +479,7 @@ export default function BodyMetricsHistoryModal({
 
   const handleEndReached = useCallback(() => {
     if (hasMore && !isLoadingMore && !isLoading) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       loadMore();
     }
   }, [hasMore, isLoadingMore, isLoading, loadMore]);

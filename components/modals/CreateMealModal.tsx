@@ -29,8 +29,10 @@ import {
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
 import { localCalendarDayDate, withCurrentTimeOnDay } from '@/utils/calendarDate';
@@ -136,32 +138,60 @@ export function CreateMealModal({
   const stepDisplay = units === 'imperial' ? 0.5 : 10;
   const stepAmount = units === 'imperial' ? displayToGrams(0.5, units) : 10;
   const { showSnackbar } = useSnackbar();
-  const [mealName, setMealName] = useState('');
-  const [mealDescription, setMealDescription] = useState('');
-  const [imageUrl, setImageUrl] = useState<string | undefined>(undefined);
+  const [mealName, setMealName] = useKeyedState<string>(() => meal?.name ?? '', [meal]);
+  const [mealDescription, setMealDescription] = useKeyedState<string>(
+    () => meal?.description ?? '',
+    [meal]
+  );
+  const [imageUrl, setImageUrl] = useKeyedState<string | undefined>(
+    () => meal?.imageUrl ?? undefined,
+    [meal]
+  );
+  const isQuickTrack = mode === 'quickTrack';
+  const quickLogDate = visible && isQuickTrack && logDate ? logDate : undefined;
   const [isAddFoodVisible, setIsAddFoodVisible] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isConfirmationModalVisible, setIsConfirmationModalVisible] = useState(false);
-  const [mealOptionsMenuVisible, setMealOptionsMenuVisible] = useState(false);
-  const [deleteMealConfirmVisible, setDeleteMealConfirmVisible] = useState(false);
+  const [mealOptionsMenuVisible, setMealOptionsMenuVisible] = useSubModalVisibility(visible);
+  const [deleteMealConfirmVisible, setDeleteMealConfirmVisible] = useSubModalVisibility(visible);
   const [isDeletingMeal, setIsDeletingMeal] = useState(false);
   const [ingredientToRemoveId, setIngredientToRemoveId] = useState<string | null>(null);
-  const [selectedDate, setSelectedDate] = useState(() =>
-    localCalendarDayDate(logDate ?? new Date())
+  const [selectedDate, setSelectedDate] = useKeyedState<Date>(
+    (previous) => {
+      if (previous === undefined) {
+        return localCalendarDayDate(logDate ?? new Date());
+      }
+
+      if (quickLogDate) {
+        return localCalendarDayDate(quickLogDate);
+      }
+
+      return previous.value;
+    },
+    [quickLogDate]
   );
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [selectedMealType, setSelectedMealType] = useState<MealType>(initialMealType);
   const [saveToMyMeals, setSaveToMyMeals] = useState(false);
-  const [mealAmountGrams, setMealAmountGrams] = useState(0);
-  const [preparedWeightGrams, setPreparedWeightGrams] = useState<number | undefined>(undefined);
-  const [nutritionBasis, setNutritionBasis] = useState<'per_recipe' | 'per_serving' | 'per_gram'>(
-    'per_recipe'
+  const [preparedWeightGrams, setPreparedWeightGrams] = useKeyedState<number | undefined>(
+    () => meal?.preparedWeightGrams ?? undefined,
+    [meal]
   );
-  const [recipeServingsCount, setRecipeServingsCount] = useState(1);
-  const [defaultPortionName, setDefaultPortionName] = useState('');
-  const [servingGrams, setServingGrams] = useState(100);
-
-  const isQuickTrack = mode === 'quickTrack';
+  const [nutritionBasis, setNutritionBasis] = useKeyedState<
+    'per_recipe' | 'per_serving' | 'per_gram'
+  >(() => meal?.nutritionBasis ?? 'per_recipe', [meal]);
+  const [recipeServingsCount, setRecipeServingsCount] = useKeyedState<number>(
+    () => meal?.recipeServingsCount ?? 1,
+    [meal]
+  );
+  const [defaultPortionName, setDefaultPortionName] = useKeyedState<string>(
+    () => meal?.defaultPortionName ?? '',
+    [meal]
+  );
+  const [servingGrams, setServingGrams] = useKeyedState<number>(
+    () => meal?.servingGrams ?? 100,
+    [meal]
+  );
 
   const { ingredients, setIngredients, removedMealFoodIdsRef } = useEditMealIngredients(
     isQuickTrack ? undefined : meal
@@ -191,32 +221,6 @@ export function CreateMealModal({
   };
 
   useEffect(() => {
-    const syncFromMeal = () => {
-      setMealName(meal?.name ?? '');
-      setMealDescription(meal?.description ?? '');
-      setImageUrl(meal?.imageUrl ?? undefined);
-      setPreparedWeightGrams(meal?.preparedWeightGrams ?? undefined);
-      setNutritionBasis(meal?.nutritionBasis ?? 'per_recipe');
-      setRecipeServingsCount(meal?.recipeServingsCount ?? 1);
-      setDefaultPortionName(meal?.defaultPortionName ?? '');
-      setServingGrams(meal?.servingGrams ?? 100);
-    };
-
-    syncFromMeal();
-  }, [meal]);
-
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setMealOptionsMenuVisible(false);
-        setDeleteMealConfirmVisible(false);
-      };
-
-      reset();
-    }
-  }, [visible]);
-
-  useEffect(() => {
     if (visible && !meal) {
       if (!initialFoods || initialFoods.length === 0) {
         setIngredients([]);
@@ -236,6 +240,7 @@ export function CreateMealModal({
           }
         })
         .catch((error) => {
+          // eslint-disable-next-line @typescript-eslint/no-floating-promises
           handleError(error, 'CreateMealModal.prefillIngredients', {
             showSnackbar: false,
           });
@@ -246,16 +251,6 @@ export function CreateMealModal({
       };
     }
   }, [visible, initialFoods, meal, setIngredients, t]);
-
-  useEffect(() => {
-    if (visible && isQuickTrack && logDate) {
-      const syncDate = () => {
-        setSelectedDate(localCalendarDayDate(logDate));
-      };
-
-      syncDate();
-    }
-  }, [visible, isQuickTrack, logDate]);
 
   const totalMacros = useMemo(() => {
     return ingredients.reduce(
@@ -301,21 +296,27 @@ export function CreateMealModal({
 
   const referenceMealGrams = preparedWeightGrams ?? totalMealGrams;
 
-  useEffect(() => {
-    if (!isQuickTrack) {
-      return;
-    }
+  const quickTrackMealKey = isQuickTrack ? `${nutritionBasis}:${referenceMealGrams}` : undefined;
+  const [mealAmountGrams, setMealAmountGrams] = useKeyedState<number>(
+    (previous) => {
+      if (previous === undefined) {
+        if (mode !== 'quickTrack') {
+          return 0;
+        }
 
-    const syncAmount = () => {
-      if (nutritionBasis === 'per_recipe') {
-        setMealAmountGrams(referenceMealGrams);
-      } else {
-        setMealAmountGrams(1);
+        return (meal?.nutritionBasis ?? 'per_recipe') === 'per_recipe'
+          ? (meal?.preparedWeightGrams ?? 0)
+          : 1;
       }
-    };
 
-    syncAmount();
-  }, [isQuickTrack, nutritionBasis, referenceMealGrams]);
+      if (quickTrackMealKey === undefined) {
+        return previous.value;
+      }
+
+      return nutritionBasis === 'per_recipe' ? referenceMealGrams : 1;
+    },
+    [quickTrackMealKey]
+  );
 
   const quickTrackScale = useMemo(() => {
     if (!isQuickTrack) {
@@ -418,6 +419,7 @@ export function CreateMealModal({
       onSave?.();
       nested.closeAfterNested();
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'CreateMealModal.handleDeleteMeal', {
         snackbarMessage: t('common.deleteFailed'),
       });
@@ -487,6 +489,7 @@ export function CreateMealModal({
       onClose();
       showSnackbar('success', t('food.quickTrackMeal.successMessage'));
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'CreateMealModal.handleTrack', {
         snackbarMessage: t('food.quickTrackMeal.errorMessage'),
       });
@@ -505,6 +508,7 @@ export function CreateMealModal({
       const permanentUri = await saveMealImage(croppedPath, imageUrl);
       setImageUrl(permanentUri);
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'CreateMealModal.handlePickImage', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
@@ -586,6 +590,7 @@ export function CreateMealModal({
 
       onClose();
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'CreateMealModal.handleSave', {
         snackbarMessage: t('food.createMeal.saveFailed'),
       });
@@ -655,6 +660,7 @@ export function CreateMealModal({
       setIngredients((prev) => [...prev, ...newIngredients]);
       setIsAddFoodVisible(false);
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'CreateMealModal.handleAddFoods', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });

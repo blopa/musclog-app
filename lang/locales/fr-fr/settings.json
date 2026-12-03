@@ -457,6 +457,27 @@
         "body": "Quand tu utilises une fonction d'IA, ce dont elle a besoin est envoyé à {{provider}} avec ta propre clé API : tes messages et tes photos de repas, ainsi que des informations comme ton âge, ton sexe, ton poids, ta masse grasse, tes séances et tes repas, y compris ceux importés depuis Health Connect ou Apple Health. {{provider}} les traite selon ses propres conditions et sa politique de confidentialité, et ses propres règles d'âge s'appliquent.",
         "localBody": "Quand tu utilises une fonction d'IA, ce dont elle a besoin est envoyé à l'adresse du serveur que tu as configurée : tes messages et tes photos de repas, ainsi que des informations comme ton âge, ton sexe, ton poids, ta masse grasse, tes séances et tes repas, y compris ceux importés depuis Health Connect ou Apple Health. La personne qui gère ce serveur peut les voir. Une adresse qui commence par http:// les envoie sans chiffrement.",
         "confirm": "Accepter et utiliser"
+      },
+      "order": {
+        "title": "Qui répond en premier",
+        "description": "Le premier fournisseur que vous avez activé répond à vos demandes d'IA. Déplacez les fournisseurs vers le haut ou le bas pour changer l'ordre.",
+        "moveUp": "Monter {{provider}}",
+        "moveDown": "Descendre {{provider}}",
+        "reset": "Revenir à l'ordre par défaut",
+        "providers": {
+          "hosted": "Musclog Iron",
+          "gateway": "Offre gratuite Musclog",
+          "on-device": "IA sur l'appareil",
+          "local": "Serveur local",
+          "gemini": "Google Gemini",
+          "openai": "OpenAI",
+          "claude": "Claude"
+        }
+      },
+      "fallback": {
+        "toggle": "Essayer le suivant en cas d'échec",
+        "toggleSubtitle": "Si le premier fournisseur ne peut pas répondre (pas de connexion, délai dépassé, quota épuisé), la même demande est envoyée au suivant de la liste. Votre texte et vos photos éventuelles sont alors envoyés à ce fournisseur. Seuls les fournisseurs activés sont utilisés, et les plans ne sont jamais confiés à l'IA sur l'appareil.",
+        "used": "{{from}} n'a pas répondu, c'est {{to}} qui a répondu."
       }
     },
     "aiBehavior": {

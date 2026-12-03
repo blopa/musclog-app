@@ -290,6 +290,7 @@ export class UserMetricService {
             value: plain.value,
             date: plain.date,
           }).catch((err) => {
+            // eslint-disable-next-line @typescript-eslint/no-floating-promises
             handleError(err, 'UserMetricService.createMetrics.healthConnect');
           });
 
@@ -357,6 +358,7 @@ export class UserMetricService {
           value: plain.value,
           date: plain.date,
         }).catch((err) => {
+          // eslint-disable-next-line @typescript-eslint/no-floating-promises
           handleError(err, 'UserMetricService.saveUserMetric.healthConnect');
         });
 

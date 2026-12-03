@@ -10,6 +10,7 @@ import type {
   LiftingExperience,
   WeightGoal,
 } from '@/database/models';
+import { nutritionRules } from '@/utils/rules/nutrition';
 
 import { localDayKeyPlusCalendarDays, localDayStartFromUtcMs } from './calendarDate';
 
@@ -67,10 +68,11 @@ export const RMR_FAT_KCAL_PER_KG = 4.5;
 
 export const ADAPTIVE_THERMOGENESIS_KCAL_PER_KG = 20.0;
 
-export const MIN_CALORIES_FEMALE = 1200;
-export const MIN_CALORIES_MALE = 1500;
+export const MIN_CALORIES_FEMALE = nutritionRules.minCalories.female;
+export const MIN_CALORIES_MALE = nutritionRules.minCalories.male;
 
 function getGenderMinCalories(gender: Gender): number {
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (gender) {
     case 'female':
       return MIN_CALORIES_FEMALE;
@@ -83,7 +85,7 @@ function getGenderMinCalories(gender: Gender): number {
 
 export function getMinCalories(gender: Gender, bmr?: number): number {
   const genderFloor = getGenderMinCalories(gender);
-  const bmrFloor = bmr !== undefined ? bmr * 0.8 : 0;
+  const bmrFloor = bmr !== undefined ? bmr * nutritionRules.minCalories.bmrShare : 0;
   return Math.round(Math.max(genderFloor, bmrFloor));
 }
 
@@ -136,6 +138,7 @@ function getForbesC(gender?: Gender): number {
 }
 
 export function getGainFatFraction(liftingExperience?: LiftingExperience): number {
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (liftingExperience) {
     case 'beginner':
       return 0.4;
@@ -503,13 +506,7 @@ const WEIGHT_GOAL_LABELS: Record<WeightGoal, string> = {
  * outlier body weights may need gram-based adjustments (see ISSN position stand).
  */
 const MACRO_SPLITS: Record<FitnessGoal, { carbsPct: number; proteinPct: number; fatsPct: number }> =
-  {
-    weight_loss: { carbsPct: 40, proteinPct: 30, fatsPct: 30 },
-    endurance: { carbsPct: 55, proteinPct: 20, fatsPct: 25 },
-    hypertrophy: { carbsPct: 45, proteinPct: 30, fatsPct: 25 },
-    strength: { carbsPct: 50, proteinPct: 30, fatsPct: 20 },
-    general: { carbsPct: 45, proteinPct: 25, fatsPct: 30 },
-  };
+  nutritionRules.macroSplits;
 
 export const BODY_FAT_UNCERTAINTY = 4;
 
@@ -797,27 +794,21 @@ export interface MacroOptions {
   weightGoal?: WeightGoal;
 }
 
-const PROTEIN_G_PER_KG_FFM: Partial<Record<FitnessGoal, number>> = {
-  weight_loss: 2.7,
-  hypertrophy: 2.0,
-};
+const PROTEIN_G_PER_KG_FFM: Partial<Record<FitnessGoal, number>> =
+  nutritionRules.protein.gramsPerKgFatFreeMass;
 
-export const PROTEIN_G_PER_KG_BODYWEIGHT: Record<FitnessGoal, number> = {
-  weight_loss: 2.0,
-  hypertrophy: 1.8,
-  strength: 1.8,
-  general: 1.6,
-  endurance: 1.4,
-};
-export const PROTEIN_G_PER_KG_BODYWEIGHT_IN_DEFICIT = 2.0;
-const PROTEIN_REFERENCE_BMI = 30;
-export const MAX_PROTEIN_CALORIE_SHARE = 0.75;
+export const PROTEIN_G_PER_KG_BODYWEIGHT: Record<FitnessGoal, number> =
+  nutritionRules.protein.gramsPerKgBodyweight;
+export const PROTEIN_G_PER_KG_BODYWEIGHT_IN_DEFICIT =
+  nutritionRules.protein.gramsPerKgBodyweightInDeficit;
+const PROTEIN_REFERENCE_BMI = nutritionRules.protein.referenceBmi;
+export const MAX_PROTEIN_CALORIE_SHARE = nutritionRules.protein.maxCalorieShare;
 /**
  * Fat is reserved before the rest is shared out, so a protein-heavy budget cannot squeeze it to a
  * sliver. Contest-preparation guidance puts fat at 15–30% of calories for lean, hard-training
  * populations (Helms et al., 2014, https://pubmed.ncbi.nlm.nih.gov/24864135/); the low end is the floor.
  */
-export const MIN_FAT_CALORIE_SHARE = 0.15;
+export const MIN_FAT_CALORIE_SHARE = nutritionRules.protein.minFatCalorieShare;
 
 export function proteinReferenceWeightKg(
   weightKg: number,
@@ -1275,7 +1266,7 @@ export function calculateNutritionPlan(input: NutritionCalculatorInput): Nutriti
   const weightGoal =
     requestedWeightGoal === 'lose' &&
     heightCm > 0 &&
-    bmiFromWeightAndHeightM(weightKg, heightCm / 100) < 18.5
+    bmiFromWeightAndHeightM(weightKg, heightCm / 100) < nutritionRules.underweightBmi
       ? 'maintain'
       : requestedWeightGoal;
 

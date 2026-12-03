@@ -286,6 +286,7 @@ export function useUserMetrics({
       .query(Q.where('deleted_at', Q.eq(null)), Q.sortBy('created_at', Q.desc), Q.take(1));
 
     const refreshLatest = () => {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       Promise.all([
         UserMetricService.getLatest('weight'),
         UserMetricService.getLatest('height'),
@@ -307,6 +308,7 @@ export function useUserMetrics({
       },
     });
 
+    // eslint-disable-next-line react-you-might-not-need-an-effect/no-external-store-subscription -- subscribes to a WatermelonDB observable and decrypts values asynchronously, which useSyncExternalStore cannot take
     refreshLatest();
 
     return () => subscription.unsubscribe();
@@ -346,6 +348,7 @@ export function useUserMetrics({
 
     const subscription = query.observe().subscribe({
       next: () => {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         loadInitialMetrics();
       },
       error: (err) => {

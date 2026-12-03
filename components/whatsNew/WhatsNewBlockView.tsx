@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Platform, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 
 import { OptionsSelector } from '@/components/OptionsSelector';
 import { Button } from '@/components/theme/Button';
@@ -9,9 +9,10 @@ import { TextButton } from '@/components/theme/TextButton';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { WeekdayChoiceChips } from '@/components/WeekdayChoiceChips';
 import { useIsCramped } from '@/hooks/useIsCramped';
+import { useSpeechAvailability } from '@/hooks/useSpeechAvailability';
 import { useTheme } from '@/hooks/useTheme';
 import type { useWhatsNewChoiceValues } from '@/hooks/useWhatsNewChoiceValues';
-import { canOfferVoiceInput } from '@/utils/voiceInput';
+import { speechCanBeSetUp } from '@/utils/speechAvailability';
 import type { WhatsNewAction } from '@/utils/whatsNew/catalog';
 import type { WhatsNewBlock } from '@/utils/whatsNew/schema';
 
@@ -33,6 +34,7 @@ export function WhatsNewBlockView({ block, choices, onAction, disabled }: Props)
   const { t } = useTranslation();
   const theme = useTheme();
   const cramped = useIsCramped();
+  const speechAvailability = useSpeechAvailability();
   const description =
     'descriptionKey' in block && block.descriptionKey ? t(block.descriptionKey) : undefined;
   switch (block.type) {
@@ -61,7 +63,7 @@ export function WhatsNewBlockView({ block, choices, onAction, disabled }: Props)
     case 'hero':
       return <WhatsNewHero copy={block} />;
     case 'choice':
-      if (block.setting === 'navCenterAction' && !canOfferVoiceInput(Platform)) {
+      if (block.setting === 'navCenterAction' && !speechCanBeSetUp(speechAvailability)) {
         return null;
       }
 

@@ -22,6 +22,7 @@ const readAgainIfSeenBefore = async (storageKey: string): Promise<null | string>
   if (!again) {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { captureMessage } = require('./sentry') as typeof import('./sentry');
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     captureMessage('encryption-key-missing');
   }
 

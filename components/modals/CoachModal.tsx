@@ -70,8 +70,10 @@ import { type ExtendedIMessage, useChatMessages } from '@/hooks/useChatMessages'
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
 import { useHostedWaitCue } from '@/hooks/useHostedWaitCue';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { sendAiReplyReport } from '@/services/aiReplyReport';
 import type { Theme } from '@/theme';
@@ -92,6 +94,13 @@ import { FullScreenModal } from './FullScreenModal';
 import { LogMealModal } from './LogMealModal';
 import PastWorkoutDetailModal from './PastWorkoutDetailModal';
 import { WorkoutMusclesModal } from './WorkoutMusclesModal';
+
+function attachmentFromBase64(base64: string): { uri: string; base64: string } {
+  return {
+    uri: base64.startsWith('data:') ? base64 : `data:image/jpeg;base64,${base64}`,
+    base64,
+  };
+}
 
 const getPendingIntentionDisplayText = (pendingIntention: ChatIntention, t: TFunction): string =>
   t(COACH_INTENTIONS[pendingIntention].bannerLabelKey);
@@ -656,8 +665,6 @@ export function CoachModal({
     addPendingCoachMessage,
     clearPendingCoachMessage,
     failedMessageText,
-    failedMessageImage,
-    clearFailedMessageImage,
     clearFailedMessageText,
     ephemeralErrorAsMessage,
     isCreditsError,
@@ -672,9 +679,9 @@ export function CoachModal({
   const { shareText } = useNativeShareText();
   const [isOnline, setIsOnline] = useState(false);
   const [prefillText, setPrefillText] = useState<null | string>(initialComposerText ?? null);
-  const [selectedWorkoutId, setSelectedWorkoutId] = useState<string | null>(null);
-  const [isMusclesModalVisible, setIsMusclesModalVisible] = useState(false);
-  const [musclesModalGroups, setMusclesModalGroups] = useState<string[]>([]);
+  const [selectedWorkoutId, setSelectedWorkoutId] = useSubModalState<string | null>(visible, null);
+  const [isMusclesModalVisible, setIsMusclesModalVisible] = useSubModalVisibility(visible);
+  const [musclesModalGroups, setMusclesModalGroups] = useSubModalState<string[]>(visible, []);
   const [musclesWorkoutName, setMusclesWorkoutName] = useState('');
   const [selectedMealForTracking, setSelectedMealForTracking] = useState<{
     messageId: string;
@@ -687,16 +694,28 @@ export function CoachModal({
     fats: number;
     ingredients: TrackMealIngredient[];
   } | null>(null);
-  const [attachedImage, setAttachedImage] = useState<{ uri: string; base64: string } | null>(null);
+  const [storedImage, setAttachedImage] = useKeyedState<{ uri: string; base64: string } | null>(
+    () => null,
+    [pendingIntention]
+  );
+  const attachedImage = pendingIntention === TRACK_MEAL ? storedImage : null;
   const [photoSent, setPhotoSent] = useState(false);
   const photoSendInProgress = isSending && (attachedImage !== null || photoSent);
-  const [isMenuVisible, setIsMenuVisible] = useState(false);
-  const [isQuickSettingsVisible, setIsQuickSettingsVisible] = useState(false);
-  const [isClearHistoryModalVisible, setIsClearHistoryModalVisible] = useState(false);
+  const [isMenuVisible, setIsMenuVisible] = useSubModalVisibility(visible);
+  const [isQuickSettingsVisible, setIsQuickSettingsVisible] = useSubModalVisibility(visible);
+  const [isClearHistoryModalVisible, setIsClearHistoryModalVisible] =
+    useSubModalVisibility(visible);
   const [isClearingHistory, setIsClearingHistory] = useState(false);
-  const [selectedMessage, setSelectedMessage] = useState<ExtendedIMessage | null>(null);
-  const [isDeleteMessageModalVisible, setIsDeleteMessageModalVisible] = useState(false);
-  const [messageToDelete, setMessageToDelete] = useState<ExtendedIMessage | null>(null);
+  const [selectedMessage, setSelectedMessage] = useSubModalState<ExtendedIMessage | null>(
+    visible,
+    null
+  );
+  const [isDeleteMessageModalVisible, setIsDeleteMessageModalVisible] =
+    useSubModalVisibility(visible);
+  const [messageToDelete, setMessageToDelete] = useSubModalState<ExtendedIMessage | null>(
+    visible,
+    null
+  );
   const [messageToReport, setMessageToReport] = useState<ExtendedIMessage | null>(null);
   const [isSendingReport, setIsSendingReport] = useState(false);
   const [isDeletingMessage, setIsDeletingMessage] = useState(false);
@@ -717,68 +736,26 @@ export function CoachModal({
 
   useEffect(() => {
     if (visible) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       clearUnreadCount(conversationContext);
     }
   }, [visible, conversationContext, clearUnreadCount]);
 
-  useEffect(() => {
-    if (pendingIntention !== TRACK_MEAL && attachedImage) {
-      const clearImage = () => {
-        setAttachedImage(null);
-      };
-
-      clearImage();
-    }
-  }, [pendingIntention, attachedImage]);
-
-  useEffect(() => {
-    if (failedMessageImage) {
-      const restoreImage = () => {
-        setAttachedImage({
-          uri: failedMessageImage.startsWith('data:')
-            ? failedMessageImage
-            : `data:image/jpeg;base64,${failedMessageImage}`,
-          base64: failedMessageImage,
-        });
-        clearFailedMessageImage();
-      };
-
-      restoreImage();
-    }
-  }, [failedMessageImage, clearFailedMessageImage]);
-
   useKeepScreenAwake('coach-chat-sending', visible && isSending);
 
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setSelectedWorkoutId(null);
-        setIsMusclesModalVisible(false);
-        setMusclesModalGroups([]);
-        setIsMenuVisible(false);
-        setIsQuickSettingsVisible(false);
-        setSelectedMessage(null);
-        setIsClearHistoryModalVisible(false);
-        setIsDeleteMessageModalVisible(false);
-        setMessageToDelete(null);
-      };
-
-      reset();
-    }
-  }, [visible]);
-
-  // KeyboardAvoidingView doesn't work reliably inside a Modal on either platform.
-  // We manually track the keyboard height and apply it as padding instead.
+  // On iOS GiftedChat's own keyboard-controller KeyboardAvoidingView already lifts the input,
+  // so adding the keyboard height here too leaves a gap above the keyboard.
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   useEffect(() => {
-    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
-    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    if (Platform.OS === 'ios') {
+      return undefined;
+    }
 
-    const show = Keyboard.addListener(showEvent, (e) => {
+    const show = Keyboard.addListener('keyboardDidShow', (e) => {
       setKeyboardHeight(e.endCoordinates.height);
     });
 
-    const hide = Keyboard.addListener(hideEvent, () => {
+    const hide = Keyboard.addListener('keyboardDidHide', () => {
       setKeyboardHeight(0);
     });
 
@@ -804,13 +781,17 @@ export function CoachModal({
       const image = attachedImage?.base64;
       if (!isSending && (text || image)) {
         setPrefillText(null);
-        sendMessage(text ?? '', image);
+        void sendMessage(text ?? '', image).then((returnedImage) => {
+          if (returnedImage) {
+            setAttachedImage(attachmentFromBase64(returnedImage));
+          }
+        });
         setPhotoSent(!!image);
         setAttachedImage(null);
         setComposerResetKey((k) => k + 1);
       }
     },
-    [sendMessage, attachedImage, isSending]
+    [sendMessage, attachedImage, isSending, setAttachedImage]
   );
 
   const parkIntentionPrompt = useCallback(
@@ -861,7 +842,7 @@ export function CoachModal({
   const handleClearIntention = useCallback(async () => {
     await disarmIntention();
     setAttachedImage(null);
-  }, [disarmIntention]);
+  }, [disarmIntention, setAttachedImage]);
 
   const handleAttachFile = useCallback(async () => {
     try {
@@ -880,48 +861,54 @@ export function CoachModal({
       console.error('Error picking image:', error);
       showSnackbar('error', t('coach.errors.filePickFailed'));
     }
-  }, [showSnackbar, t]);
+  }, [setAttachedImage, showSnackbar, t]);
 
-  const handleViewWorkoutDetails = useCallback((workoutLogId: string) => {
-    setSelectedWorkoutId(workoutLogId);
-  }, []);
+  const handleViewWorkoutDetails = useCallback(
+    (workoutLogId: string) => {
+      setSelectedWorkoutId(workoutLogId);
+    },
+    [setSelectedWorkoutId]
+  );
 
-  const handleViewMuscles = useCallback(async (workoutLogId: string, workoutName: string) => {
-    try {
-      const { exercises, sets } = await WorkoutService.getWorkoutWithDetails(workoutLogId);
-      const performedExerciseIds = new Set(
-        sets.filter(isPerformedWorkoutSet).map((set) => set.exerciseId)
-      );
+  const handleViewMuscles = useCallback(
+    async (workoutLogId: string, workoutName: string) => {
+      try {
+        const { exercises, sets } = await WorkoutService.getWorkoutWithDetails(workoutLogId);
+        const performedExerciseIds = new Set(
+          sets.filter(isPerformedWorkoutSet).map((set) => set.exerciseId)
+        );
 
-      const performedExercises = exercises.filter((exercise) =>
-        performedExerciseIds.has(exercise.id)
-      );
+        const performedExercises = exercises.filter((exercise) =>
+          performedExerciseIds.has(exercise.id)
+        );
 
-      const exerciseIds = performedExercises.map((exercise) => exercise.id);
-      const musclesByExercise = await MuscleService.getMusclesForExercises(exerciseIds);
+        const exerciseIds = performedExercises.map((exercise) => exercise.id);
+        const musclesByExercise = await MuscleService.getMusclesForExercises(exerciseIds);
 
-      let muscleNames: string[];
-      if (musclesByExercise.size > 0) {
-        muscleNames = [
-          ...new Set(
-            Array.from(musclesByExercise.values())
-              .flat()
-              .map((m) => m.name)
-          ),
-        ];
-      } else {
-        muscleNames = [
-          ...new Set(performedExercises.map((e) => e.muscleGroup).filter(Boolean) as string[]),
-        ];
+        let muscleNames: string[];
+        if (musclesByExercise.size > 0) {
+          muscleNames = [
+            ...new Set(
+              Array.from(musclesByExercise.values())
+                .flat()
+                .map((m) => m.name)
+            ),
+          ];
+        } else {
+          muscleNames = [
+            ...new Set(performedExercises.map((e) => e.muscleGroup).filter(Boolean) as string[]),
+          ];
+        }
+
+        setMusclesWorkoutName(workoutName);
+        setMusclesModalGroups(muscleNames);
+        setIsMusclesModalVisible(true);
+      } catch (err) {
+        console.error('Failed to load workout muscles:', err);
       }
-
-      setMusclesWorkoutName(workoutName);
-      setMusclesModalGroups(muscleNames);
-      setIsMusclesModalVisible(true);
-    } catch (err) {
-      console.error('Failed to load workout muscles:', err);
-    }
-  }, []);
+    },
+    [setIsMusclesModalVisible, setMusclesModalGroups]
+  );
 
   const handleViewMealDetails = useCallback((meal: ExtendedIMessage['meal'], mealIndex: number) => {
     if (!meal) {
@@ -956,10 +943,13 @@ export function CoachModal({
     onOpenMyMeals();
   }, [onClose, onOpenMyMeals]);
 
-  const handleMessageLongPress = useCallback((message: ExtendedIMessage) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
-    setSelectedMessage(message);
-  }, []);
+  const handleMessageLongPress = useCallback(
+    (message: ExtendedIMessage) => {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+      setSelectedMessage(message);
+    },
+    [setSelectedMessage]
+  );
 
   const messageMenuItems = useMemo(
     () =>
@@ -970,6 +960,7 @@ export function CoachModal({
               iconColor: theme.colors.text.primary,
               title: t('coach.message.copy'),
               description: t('coach.message.copyDesc'),
+              // eslint-disable-next-line @typescript-eslint/no-misused-promises
               onPress: async () => {
                 setSelectedMessage(null);
                 await Clipboard.setStringAsync(selectedMessage.text ?? '');
@@ -1016,11 +1007,12 @@ export function CoachModal({
         : [],
     [
       selectedMessage,
+      setIsDeleteMessageModalVisible,
+      setMessageToDelete,
+      setSelectedMessage,
       shareText,
       showSnackbar,
       t,
-      theme.colors.background.tint,
-      theme.colors.status.error10,
       theme.colors.status.error50,
       theme.colors.text.primary,
     ]
@@ -1087,6 +1079,7 @@ export function CoachModal({
 
       await shareText(lines.join('\n'));
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'CoachModal.handleShareHistory', {
         snackbarMessage: t('coach.share.failed'),
       });
@@ -1104,12 +1097,12 @@ export function CoachModal({
   const handleClearHistoryPress = useCallback(() => {
     setIsMenuVisible(false);
     setIsClearHistoryModalVisible(true);
-  }, []);
+  }, [setIsClearHistoryModalVisible, setIsMenuVisible]);
 
   const handleQuickSettingsPress = useCallback(() => {
     setIsMenuVisible(false);
     setIsQuickSettingsVisible(true);
-  }, []);
+  }, [setIsMenuVisible, setIsQuickSettingsVisible]);
 
   const handleConfirmClearHistory = useCallback(async () => {
     setIsClearingHistory(true);
@@ -1118,6 +1111,7 @@ export function CoachModal({
       await clearHistory(conversationContext);
       showSnackbar('success', t('coach.success.historyCleared'));
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'CoachModal.handleConfirmClearHistory', {
         snackbarMessage: t('coach.errors.generalError'),
       });
@@ -1138,6 +1132,7 @@ export function CoachModal({
       await deleteMessage(id);
       showSnackbar('success', t('coach.message.deleted'));
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'CoachModal.handleConfirmDeleteMessage', {
         snackbarMessage: t('coach.errors.generalError'),
       });
@@ -1168,6 +1163,7 @@ export function CoachModal({
         })
       );
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'CoachModal.handleConfirmReport', {
         snackbarMessage: t('coach.errors.generalError'),
       });
@@ -1190,6 +1186,7 @@ export function CoachModal({
         iconColor: theme.colors.text.primary,
         title: t('coach.menu.shareHistory'),
         description: t('coach.menu.shareHistoryDesc'),
+        // eslint-disable-next-line @typescript-eslint/no-misused-promises
         onPress: handleShareHistory,
       },
       {
@@ -1207,9 +1204,6 @@ export function CoachModal({
       handleShareHistory,
       t,
       theme.colors.accent.primary,
-      theme.colors.accent.primary10,
-      theme.colors.background.tint,
-      theme.colors.status.error10,
       theme.colors.status.error50,
       theme.colors.text.primary,
     ]
@@ -1265,7 +1259,7 @@ export function CoachModal({
         className="h-10 w-10 active:bg-ink/5"
       />
     ),
-    []
+    [setIsMenuVisible]
   );
 
   const gcRenderBubble = useCallback(
@@ -1282,6 +1276,7 @@ export function CoachModal({
         isCreditsError ? handleGoToSettings : undefined,
         isCreditsError ? t('coach.goToSettings') : undefined,
         handleSeeAllMeals,
+        // eslint-disable-next-line @typescript-eslint/no-misused-promises
         handleViewMuscles
       ),
     [
@@ -1311,6 +1306,7 @@ export function CoachModal({
         handleViewWorkoutDetails,
         handleViewMealDetails,
         handleSeeAllMeals,
+        // eslint-disable-next-line @typescript-eslint/no-misused-promises
         handleViewMuscles
       ),
     [handleViewWorkoutDetails, handleViewMealDetails, handleSeeAllMeals, handleViewMuscles]
@@ -1322,13 +1318,22 @@ export function CoachModal({
         props,
         theme,
         pendingIntention,
+        // eslint-disable-next-line @typescript-eslint/no-misused-promises
         handleClearIntention,
         attachedImage,
         () => setAttachedImage(null),
         photoSendInProgress,
         t
       ),
-    [theme, pendingIntention, handleClearIntention, attachedImage, photoSendInProgress, t]
+    [
+      theme,
+      pendingIntention,
+      handleClearIntention,
+      attachedImage,
+      photoSendInProgress,
+      t,
+      setAttachedImage,
+    ]
   );
 
   const gcRenderComposer = useCallback(
@@ -1339,6 +1344,7 @@ export function CoachModal({
         theme,
         composerSeedText,
         clearComposerSeed,
+        // eslint-disable-next-line @typescript-eslint/no-misused-promises
         handleAttachFile,
         pendingIntention === TRACK_MEAL && isAiMealPhotoEnabled && !photoSendInProgress,
         composerResetKey

@@ -5,11 +5,13 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useEffectEvent,
   useMemo,
   useRef,
   useState,
 } from 'react';
 
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { getCurrentRoute } from '@/utils/currentRoute';
 import { reportModalEvent } from '@/utils/modalTelemetry';
 import {
@@ -27,12 +29,8 @@ export function useRegisterNestedModal(presented: boolean) {
   useEffect(() => (presented && parent ? parent.enter() : undefined), [presented, parent]);
 }
 
-function useWhenIdle(active: boolean, tracker: NestedModalTracker, onIdle: () => void) {
-  const onIdleRef = useRef(onIdle);
-
-  useEffect(() => {
-    onIdleRef.current = onIdle;
-  });
+function useWhenIdle(active: boolean, tracker: NestedModalTracker, onIdleProp: () => void) {
+  const onIdle = useEffectEvent(onIdleProp);
 
   useEffect(() => {
     if (!active) {
@@ -44,7 +42,7 @@ function useWhenIdle(active: boolean, tracker: NestedModalTracker, onIdle: () =>
     const check = () => {
       const wait = tracker.msUntilIdle();
       if (wait <= 0) {
-        onIdleRef.current();
+        onIdle();
         return;
       }
 
@@ -57,7 +55,7 @@ function useWhenIdle(active: boolean, tracker: NestedModalTracker, onIdle: () =>
           });
         }
 
-        onIdleRef.current();
+        onIdle();
         return;
       }
 
@@ -75,13 +73,7 @@ function useWhenIdle(active: boolean, tracker: NestedModalTracker, onIdle: () =>
 // reports the parent as dismissed and unmounts its content: an empty full-screen modal remains.
 export function useNestedModalGuard(visible: boolean) {
   const [tracker] = useState(() => createNestedModalTracker());
-  const [held, setHeld] = useState(false);
-  const [wasVisible, setWasVisible] = useState(visible);
-
-  if (wasVisible !== visible) {
-    setWasVisible(visible);
-    setHeld(!visible && tracker.msUntilIdle() > 0);
-  }
+  const [held, setHeld] = useKeyedState(() => !visible && tracker.msUntilIdle() > 0, [visible]);
 
   const presented = visible || held;
 

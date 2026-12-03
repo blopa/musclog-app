@@ -1,0 +1,85 @@
+{
+  "speechRecognition": {
+    "mic": {
+      "label": "El reconocimiento de voz no está configurado",
+      "hint": "Toca dos veces para configurar la entrada de voz"
+    },
+    "row": {
+      "setupTitle": "Configurar el reconocimiento de voz",
+      "setupDescription": "Descarga un modelo sin conexión o elige cómo Musclog convierte la voz en texto."
+    },
+    "settings": {
+      "title": "Reconocimiento de voz",
+      "subtitle": "Entrada de voz y modelos sin conexión"
+    },
+    "setup": {
+      "title": "Configurar el reconocimiento de voz",
+      "downloadMessage": "La entrada de voz necesita un reconocedor de voz, y este teléfono no tiene ninguno que Musclog pueda usar. Puedes descargar un modelo pequeño sin conexión ({{name}}, {{size}}). Es opcional, funciona sin internet y tu audio nunca sale del teléfono.",
+      "languageMessage": "El idioma de Musclog todavía no está en el reconocedor de voz de este teléfono. Descárgalo una vez y funcionará sin conexión a partir de entonces.",
+      "notNow": "Ahora no",
+      "settings": "Ajustes de voz",
+      "ready": "El reconocimiento de voz está listo. Mantén pulsado el botón del micrófono para hablar."
+    },
+    "unavailable": {
+      "platform": "La entrada de voz no está disponible aquí.",
+      "systemNoService": "Este teléfono no tiene un servicio de reconocimiento de voz que Musclog pueda usar.",
+      "systemNotOnDevice": "El reconocimiento de voz de este teléfono necesita internet, y Musclog solo usa reconocimiento que funciona en el teléfono.",
+      "localUnsupported": "Este teléfono no tiene suficiente memoria para ejecutar un modelo de voz sin conexión.",
+      "localNotInstalled": "Todavía no hay ningún modelo de voz sin conexión instalado."
+    },
+    "status": {
+      "heading": "Estado",
+      "ready": {
+        "system": "Usando el reconocimiento de voz de tu teléfono. Funciona en el teléfono.",
+        "browser": "Usando el reconocimiento de voz de tu navegador.",
+        "local": "Usando el modelo {{name}} de este teléfono. Funciona sin conexión."
+      },
+      "needsDownload": "No hay ningún reconocedor de voz listo en este teléfono. Descarga un modelo sin conexión para usar la entrada de voz.",
+      "needsSystemLanguage": "El reconocedor de voz de tu teléfono todavía no tiene el idioma de Musclog.",
+      "unavailable": "La entrada de voz no está disponible en este teléfono."
+    },
+    "engine": {
+      "heading": "Reconocedor",
+      "auto": "Automático",
+      "system": "Teléfono",
+      "local": "Sin conexión",
+      "autoHint": "Usa el reconocedor de tu teléfono cuando funciona y un modelo sin conexión cuando no.",
+      "systemHint": "Usa solo el reconocedor propio de tu teléfono. Deja de funcionar si el teléfono no tiene ninguno.",
+      "localHint": "Usa siempre un modelo sin conexión descargado, incluso si tu teléfono tiene su propio reconocedor."
+    },
+    "systemLanguage": {
+      "heading": "Idioma del teléfono",
+      "description": "Instala en el reconocedor de tu teléfono el idioma de voz que tiene configurado Musclog."
+    },
+    "models": {
+      "heading": "Modelos sin conexión",
+      "description": "Con una sola descarga, la entrada de voz funciona sin internet y sin servicios de Google. Tu audio nunca sale del teléfono, y el modelo viene de Hugging Face.",
+      "noneFit": "Este teléfono no tiene suficiente memoria para un modelo de voz sin conexión.",
+      "preferred": "Modelo preferido",
+      "option": {
+        "auto": "Automático",
+        "tiny": "Tiny",
+        "base": "Base",
+        "small": "Small"
+      },
+      "note": {
+        "tiny": "El más rápido y el más pequeño, pero el menos preciso.",
+        "base": "Recomendado. Buen equilibrio entre velocidad y precisión.",
+        "small": "El más preciso, pero más lento y necesita un teléfono con bastante memoria."
+      }
+    },
+    "model": {
+      "description": "Convierte lo que dices en texto en este teléfono, en todos los idiomas de Musclog.",
+      "actions": {
+        "delete": "Eliminar el modelo"
+      },
+      "delete": {
+        "title": "¿Eliminar este modelo de voz?",
+        "message": "La entrada de voz dejará de funcionar sin internet hasta que vuelvas a descargar un modelo de voz."
+      },
+      "state": {
+        "ready": "Listo. Funciona sin conexión."
+      }
+    }
+  }
+}

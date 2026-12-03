@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import Meal from '@/database/models/Meal';
 import { MealService } from '@/database/services/MealService';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { handleError } from '@/utils/handleError';
 
 export type Ingredient = {
@@ -36,7 +37,10 @@ export function createIngredientLocalId(prefix: string): string {
 
 export function useEditMealIngredients(meal: Meal | undefined) {
   const { t } = useTranslation();
-  const [ingredients, setIngredients] = useState<Ingredient[]>([]);
+  const [ingredients, setIngredients] = useKeyedState<Ingredient[]>(
+    (previous) => (previous === undefined || !meal ? [] : previous.value),
+    [meal]
+  );
   const removedMealFoodIdsRef = useRef<string[]>([]);
 
   useEffect(() => {
@@ -45,11 +49,6 @@ export function useEditMealIngredients(meal: Meal | undefined) {
     removedMealFoodIdsRef.current = [];
 
     if (!meal) {
-      const clearIngredients = () => {
-        setIngredients([]);
-      };
-
-      clearIngredients();
       return;
     }
 
@@ -103,6 +102,7 @@ export function useEditMealIngredients(meal: Meal | undefined) {
       })
       .catch((error) => {
         if (!cancelled) {
+          // eslint-disable-next-line @typescript-eslint/no-floating-promises
           handleError(error, 'useEditMealIngredients.loadMeal', {
             showSnackbar: false,
           });
@@ -112,7 +112,7 @@ export function useEditMealIngredients(meal: Meal | undefined) {
     return () => {
       cancelled = true;
     };
-  }, [meal, t]);
+  }, [meal, t, setIngredients]);
 
   return { ingredients, setIngredients, removedMealFoodIdsRef };
 }

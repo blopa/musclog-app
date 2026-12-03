@@ -41,7 +41,6 @@ jest.mock('@/database/services/DatabaseRepairService', () => ({
   retryAfterRepair: jest.fn().mockResolvedValue(undefined),
 }));
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const { retryAfterRepair } = require('@/database/services/DatabaseRepairService');
 
 const mockDatabase = database as jest.Mocked<typeof database>;

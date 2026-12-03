@@ -4,6 +4,7 @@ import type { DataLogModalVariant } from '@/components/modals/DataLogModal';
 import { database } from '@/database';
 import UserMetric from '@/database/models/UserMetric';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import {
   gramsToDisplay,
   isLengthMetricType,
@@ -44,18 +45,13 @@ export function useEditRecord(
   visible: boolean
 ): UseEditRecordResult {
   const { units } = useSettings();
-  const [initialValues, setInitialValues] = useState<EditFormValues>({});
+  const isActive = Boolean(visible && entityType && recordId);
+  const [initialValues, setInitialValues] = useSubModalState<EditFormValues>(isActive, {});
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useSubModalState<string | null>(isActive, null);
 
   useEffect(() => {
     if (!visible || !entityType || !recordId) {
-      const reset = () => {
-        setInitialValues({});
-        setError(null);
-      };
-
-      reset();
       return;
     }
 
@@ -120,8 +116,9 @@ export function useEditRecord(
       }
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     fetchRecord();
-  }, [entityType, recordId, visible, units]);
+  }, [entityType, recordId, visible, units, setError, setInitialValues]);
 
   const save = useCallback(
     async (values: EditFormValues) => {

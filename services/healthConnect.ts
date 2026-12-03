@@ -407,6 +407,7 @@ class HealthConnectService {
   async openSettings(): Promise<void> {
     try {
       await this.ensureInitialized();
+      // eslint-disable-next-line @typescript-eslint/await-thenable
       await openHealthConnectSettings();
     } catch (error) {
       console.error('Error opening Health Connect settings:', error);
@@ -417,6 +418,7 @@ class HealthConnectService {
   async openDataManagement(): Promise<void> {
     try {
       await this.ensureInitialized();
+      // eslint-disable-next-line @typescript-eslint/await-thenable
       await openHealthConnectDataManagement();
     } catch (error) {
       console.error('Error opening Health Connect data management:', error);

@@ -100,6 +100,7 @@ export function StorageUsageModal({ visible, onClose }: StorageUsageModalProps) 
       .catch((error) => {
         if (!cancelled) {
           setFailed(true);
+          // eslint-disable-next-line @typescript-eslint/no-floating-promises
           handleError(error, 'StorageUsageModal.measure', { showSnackbar: false });
         }
       })
@@ -128,6 +129,7 @@ export function StorageUsageModal({ visible, onClose }: StorageUsageModalProps) 
           : t('settings.advancedSettings.storage.nothingToClear')
       );
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'StorageUsageModal.handleClear', {
         snackbarMessage: t('settings.advancedSettings.storage.clearFailed'),
       });

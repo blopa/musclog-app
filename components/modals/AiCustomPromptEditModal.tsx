@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -10,6 +9,7 @@ import { ToggleInput } from '@/components/theme/ToggleInput';
 import { AiCustomPrompt } from '@/database/models';
 import { type AiCustomPromptContext } from '@/database/models/AiCustomPrompt';
 import { useAiCustomPrompts } from '@/hooks/useAiCustomPrompts';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 
 type AiCustomPromptEditModalProps = {
@@ -27,28 +27,13 @@ export function AiCustomPromptEditModal({
   const { t } = useTranslation();
   const { createPrompt, updatePrompt } = useAiCustomPrompts();
 
-  const [name, setName] = useState('');
-  const [content, setContent] = useState('');
-  const [context, setContext] = useState<AiCustomPromptContext>('general');
-  const [isActive, setIsActive] = useState(true);
-
-  useEffect(() => {
-    const syncFromPrompt = () => {
-      if (prompt) {
-        setName(prompt.name);
-        setContent(prompt.content);
-        setContext(prompt.context ?? 'general');
-        setIsActive(prompt.isActive);
-      } else {
-        setName('');
-        setContent('');
-        setContext('general');
-        setIsActive(true);
-      }
-    };
-
-    syncFromPrompt();
-  }, [prompt, visible]);
+  const [name, setName] = useKeyedState(() => prompt?.name ?? '', [prompt, visible]);
+  const [content, setContent] = useKeyedState(() => prompt?.content ?? '', [prompt, visible]);
+  const [context, setContext] = useKeyedState<AiCustomPromptContext>(
+    () => prompt?.context ?? 'general',
+    [prompt, visible]
+  );
+  const [isActive, setIsActive] = useKeyedState(() => prompt?.isActive ?? true, [prompt, visible]);
 
   const handleSave = async () => {
     if (prompt) {

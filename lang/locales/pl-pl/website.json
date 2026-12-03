@@ -605,7 +605,7 @@
     "privacy": {
       "titleStart": "Polityka",
       "titleHighlight": "prywatności",
-      "lastUpdated": "Ostatnia aktualizacja: 29 listopada 2026",
+      "lastUpdated": "Ostatnia aktualizacja: 2 grudnia 2026",
       "highlights": {
         "dataProtection": {
           "title": "Ochrona danych",
@@ -693,7 +693,7 @@
             "content": "Aby zapewnić swoje funkcje, aplikacja może prosić o następujące uprawnienia. Dane uzyskane dzięki nim pozostają na Twoim urządzeniu, chyba że niniejsza Polityka prywatności stanowi inaczej:",
             "items": [
               "Aparat: do skanowania kodów kreskowych i etykiet żywieniowych, robienia zdjęć posiłków oraz odbierania danych z innego urządzenia przez kody QR.",
-              "Mikrofon: tylko wtedy, gdy przytrzymujesz przycisk mikrofonu, aby zamienić mowę na tekst. Musclog prosi rozpoznawanie mowy w urządzeniu o działanie offline i nie zapisuje ani nie wysyła nagrania. Jeśli funkcje AI są skonfigurowane, powstały tekst (nigdy nagranie) trafia do wybranej przez Ciebie AI, tak jak wiadomość wpisana ręcznie, aby ustalić, co zrobić. Przy AI na urządzeniu zostaje on na Twoim urządzeniu. W wersji internetowej mowę rozpoznaje Twoja przeglądarka, która może w tym celu wysyłać nagranie na serwery swojego producenta (na przykład Google w przypadku Chrome). Musclog informuje Cię o tym przed pierwszym użyciem i nigdy nie otrzymuje ani nie przechowuje nagrania.",
+              "Mikrofon: tylko wtedy, gdy przytrzymujesz przycisk mikrofonu, aby zamienić mowę na tekst. Musclog prosi rozpoznawanie mowy w Twoim urządzeniu o działanie offline. Jeśli Twoje urządzenie nie ma rozpoznawania mowy, z którego Musclog może korzystać, możesz pobrać model rozpoznawania mowy offline, który zamienia mowę na tekst bezpośrednio na urządzeniu. Musclog nigdy nie zapisuje ani nie wysyła nagrania i nigdy nie używa na telefonie internetowej usługi rozpoznawania mowy. Jeśli funkcje AI są skonfigurowane, powstały tekst (nigdy nagranie) trafia do wybranej przez Ciebie AI, tak jak wiadomość wpisana ręcznie, aby ustalić, co zrobić. Przy AI na urządzeniu zostaje on na Twoim urządzeniu. W wersji internetowej mowę rozpoznaje Twoja przeglądarka, która może w tym celu wysyłać nagranie na serwery swojego producenta (na przykład Google w przypadku Chrome). Musclog informuje Cię o tym przed pierwszym użyciem i nigdy nie otrzymuje ani nie przechowuje nagrania.",
               "Health Connect lub Apple Health: zob. „Health Connect i Apple Health” powyżej.",
               "Powiadomienia, dokładne alarmy i uruchomienie po starcie: aby wyświetlać przypomnienia o treningach, timerze odpoczynku, odżywianiu i cyklu na czas, także po ponownym uruchomieniu urządzenia.",
               "Dane biometryczne (odcisk palca lub twarz): aby zablokować aplikację lub jej części, jeśli to włączysz.",
@@ -759,7 +759,7 @@
           "title": "Udostępnianie Twoich danych osobowych",
           "items": [
             "Wybranym przez Ciebie dostawcom: wyszukiwania produktów trafiają do wybranej bazy produktów, a zapytania AI do skonfigurowanego dostawcy AI.",
-            "Z Hugging Face, jeśli zdecydujesz się pobrać model AI na urządzenie: jak każde pobieranie pliku, żądanie przekazuje Hugging Face adres IP Twojego urządzenia. Model działa następnie na Twoim urządzeniu, a to, o co go pytasz, pozostaje na Twoim urządzeniu.",
+            "Z Hugging Face, jeśli zdecydujesz się pobrać model AI na urządzenie lub model rozpoznawania mowy offline: jak każde pobieranie pliku, żądanie przekazuje Hugging Face adres IP Twojego urządzenia. Model działa następnie na Twoim urządzeniu, a to, o co go pytasz lub co mu mówisz, pozostaje na Twoim urządzeniu.",
             "Dostawcom usług, którzy wykonują dla Nas część Usługi: Sentry (raporty o awariach, zgłoszenia odpowiedzi AI, które wysyłasz, oraz raporty o błędach z usługi Musclog Iron, które nie zawierają treści wiadomości ani identyfikatorów), OpenRouter i Google (darmowa opcja Musclog AI), Cloudflare, OpenRouter lub Otari oraz RevenueCat (Musclog Iron), RevenueCat (zakupy wspierające), GitHub i Cloudflare (hosting strony internetowej) oraz Google Analytics (strona internetowa, wyłącznie po zaakceptowaniu analityki przez Ciebie).",
             "Gdy wymaga tego prawo, jak opisano w „Ujawnianie Twoich danych osobowych”.",
             "Za Twoją zgodą, na przykład gdy sam eksportujesz lub udostępniasz dane.",

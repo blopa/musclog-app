@@ -9,7 +9,6 @@ jest.mock('react-native', () => ({
 
 // Exercise WatermelonDB's actual dispatcher, including the fallback selected when the legacy
 // initializeJSI method is absent on RN 0.88. The native installer is verified by the iOS build.
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const {
   getDispatcherType,
 } = require('@nozbe/watermelondb/adapters/sqlite/makeDispatcher/index.native');

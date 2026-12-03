@@ -7,7 +7,7 @@ import {
   Search,
   User,
 } from 'lucide-react-native';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, Switch, Text, View } from 'react-native';
 
@@ -27,6 +27,7 @@ import { type EquipmentType, type MechanicType, type MuscleGroup } from '@/datab
 import { useExerciseRestrictions } from '@/hooks/useExerciseRestrictions';
 import { useExercises } from '@/hooks/useExercises';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { type AddExerciseData } from '@/hooks/useWorkoutForm';
@@ -139,17 +140,27 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
   const weightUnitKey = getWeightUnitI18nKey(units);
   const [activeMuscle, setActiveMuscle] = useState<MuscleGroupFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedExerciseId, setSelectedExerciseId] = useState<ExerciseId | null>(null);
-  const selectedExerciseIdRef = useRef<ExerciseId | null>(null);
   const [isBodyweight, setIsBodyweight] = useState(false);
   const [sets, setSets] = useState('3');
   const [reps, setReps] = useState('10');
   const [weight, setWeight] = useState('60');
   const [restTime, setRestTime] = useState('60');
-  const [setType, setSetType] = useState<SetType>('normal');
-  const [isSetTypePickerVisible, setIsSetTypePickerVisible] = useState(false);
-  const [notes, setNotes] = useState('');
-  const [progression, setProgression] = useState<ProgressionRule | null>(null);
+  const [setType, setSetType] = useKeyedState<SetType>(
+    (previous) => (previous === undefined || visible ? 'normal' : previous.value),
+    [visible]
+  );
+  const [isSetTypePickerVisible, setIsSetTypePickerVisible] = useKeyedState<boolean>(
+    (previous) => (previous === undefined || visible ? false : previous.value),
+    [visible]
+  );
+  const [notes, setNotes] = useKeyedState<string>(
+    (previous) => (previous === undefined || visible ? '' : previous.value),
+    [visible]
+  );
+  const [progression, setProgression] = useKeyedState<ProgressionRule | null>(
+    (previous) => (previous === undefined || visible ? null : previous.value),
+    [visible]
+  );
   const [isRuleSheetVisible, setIsRuleSheetVisible] = useState(false);
 
   const {
@@ -242,37 +253,30 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
     [t]
   );
 
-  useEffect(() => {
-    if (visible) {
-      const reset = () => {
-        setSelectedExerciseId(null);
-        setSetType('normal');
-        setIsSetTypePickerVisible(false);
-        setNotes('');
-        setProgression(null);
-      };
-
-      reset();
-      selectedExerciseIdRef.current = null;
-    }
-  }, [visible]);
-
-  useEffect(() => {
-    const currentGroupExercises = exercises[activeMuscle];
-    const clearSelection = () => {
-      setSelectedExerciseId(null);
-    };
-
-    if (currentGroupExercises.length > 0 && selectedExerciseId) {
-      const exerciseExists = currentGroupExercises.some((ex) => ex.id === selectedExerciseId);
-      if (!exerciseExists) {
-        clearSelection();
+  const [selectedExerciseId, setSelectedExerciseId] = useKeyedState<ExerciseId | null>(
+    (previous) => {
+      if (previous === undefined) {
+        return null;
       }
-    } else if (currentGroupExercises.length === 0) {
-      clearSelection();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeMuscle, exercises]);
+
+      if (visible && !previous.deps[0]) {
+        return null;
+      }
+
+      const currentGroupExercises = exercises[activeMuscle];
+      const current = previous.value;
+      if (currentGroupExercises.length > 0 && current) {
+        return currentGroupExercises.some((ex) => ex.id === current) ? current : null;
+      }
+
+      if (currentGroupExercises.length === 0) {
+        return null;
+      }
+
+      return current;
+    },
+    [visible, activeMuscle, exercises]
+  );
 
   const filteredExercises = useMemo(() => exercises[activeMuscle], [exercises, activeMuscle]);
 
@@ -296,17 +300,16 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
     [searchQuery, activeMuscle, muscleTabs, t]
   );
 
-  useEffect(() => {
-    selectedExerciseIdRef.current = selectedExerciseId;
-  }, [selectedExerciseId]);
-
-  const handleSelectExercise = useCallback((id: ExerciseId) => {
-    setSelectedExerciseId(id);
-  }, []);
+  const handleSelectExercise = useCallback(
+    (id: ExerciseId) => {
+      setSelectedExerciseId(id);
+    },
+    [setSelectedExerciseId]
+  );
 
   const handleChangeExercise = useCallback(() => {
     setSelectedExerciseId(null);
-  }, []);
+  }, [setSelectedExerciseId]);
 
   const selectedExercise = useMemo(() => {
     if (!selectedExerciseId) {
@@ -383,6 +386,7 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
   const setTypeOptions = useMemo(
     () =>
       SET_TYPE_VALUES.map((value) => {
+        // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
         switch (value) {
           case 'warmup':
             return {
@@ -444,7 +448,7 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
         title: option.label,
         onPress: () => setSetType(option.value),
       })),
-    [setTypeOptions]
+    [setSetType, setTypeOptions]
   );
 
   const selectedSetTypeLabel =

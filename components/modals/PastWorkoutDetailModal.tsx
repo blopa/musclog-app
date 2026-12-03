@@ -28,7 +28,7 @@ import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
 import { usePastWorkoutDetail } from '@/hooks/usePastWorkoutDetail';
 import { useSettings } from '@/hooks/useSettings';
-import { useSubModalState } from '@/hooks/useSubModalVisibility';
+import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { healthConnectService } from '@/services/healthConnect';
 import { writeWorkoutToHealthConnect } from '@/services/healthConnectWorkout';
@@ -445,11 +445,11 @@ export default function PastWorkoutDetailModal({
   } = useChartCapture();
   const [isSavingToHC, setIsSavingToHC] = useState(false);
 
-  const [editingExerciseId, setEditingExerciseId] = useState<string | null>(null);
+  const [editingExerciseId, setEditingExerciseId] = useSubModalState<string | null>(visible, null);
   const editingUnits = unitsFor(editingExerciseId ?? undefined);
-  const [isEditModalVisible, setIsEditModalVisible] = useState(false);
-  const [isEditMetadataVisible, setIsEditMetadataVisible] = useState(false);
-  const [isPreviewModalVisible, setIsPreviewModalVisible] = useState(false);
+  const [isEditModalVisible, setIsEditModalVisible] = useSubModalVisibility(visible);
+  const [isEditMetadataVisible, setIsEditMetadataVisible] = useSubModalVisibility(visible);
+  const [isPreviewModalVisible, setIsPreviewModalVisible] = useSubModalVisibility(visible);
   const [infoExerciseId, setInfoExerciseId] = useSubModalState<string | null>(visible, null);
   const [loadedInfoMuscles, setLoadedInfoMuscles] = useState<{
     exerciseId: string;
@@ -494,6 +494,7 @@ export default function PastWorkoutDetailModal({
       }
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     loadInfoMuscles(infoExerciseId);
 
     return () => {
@@ -526,6 +527,7 @@ export default function PastWorkoutDetailModal({
       setAllWorkoutMuscles([...new Set(collected)]);
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     loadAllMuscles();
   }, [workout]);
   const [previewWorkoutData, setPreviewWorkoutData] = useState<{
@@ -534,20 +536,6 @@ export default function PastWorkoutDetailModal({
     exercises: Exercise[];
     logExercises: { exerciseId: string }[];
   } | null>(null);
-
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setIsEditModalVisible(false);
-        setIsEditMetadataVisible(false);
-        setIsPreviewModalVisible(false);
-        setEditingExerciseId(null);
-        setIsMenuVisible(false);
-      };
-
-      reset();
-    }
-  }, [visible, setIsMenuVisible]);
 
   const handleShare = async () => {
     if (!workout) {
@@ -639,6 +627,7 @@ export default function PastWorkoutDetailModal({
         });
       }
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'PastWorkoutDetailModal.handleSaveToHealthConnect', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
@@ -829,7 +818,7 @@ export default function PastWorkoutDetailModal({
                 await WorkoutService.reorderWorkoutLogExercises(workoutId, data.reorderedExercises);
               }
 
-              await reload();
+              reload();
             } catch (err) {
               console.error('Failed to save workout metadata:', err);
               showSnackbar('error', t('errors.somethingWentWrong'));
@@ -882,8 +871,9 @@ export default function PastWorkoutDetailModal({
             });
             try {
               await saveSets(workoutId, updates, deletedSetIds);
-              await reload();
+              reload();
             } catch (err) {
+              // eslint-disable-next-line @typescript-eslint/no-floating-promises
               handleError(err, 'PastWorkoutDetailModal.saveEditedSets', {
                 snackbarMessage: t('errors.somethingWentWrong'),
               });

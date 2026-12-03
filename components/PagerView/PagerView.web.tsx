@@ -49,6 +49,7 @@ export const PagerView = forwardRef<PagerViewRef, PagerViewProps>(
 
     useEffect(() => {
       const translateX = getTranslateX(currentPage);
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       api.start({
         x: translateX,
         config: config.gentle,

@@ -18,6 +18,7 @@ import { CycleSettingsModal } from '@/components/modals/CycleSettingsModal';
 import { DataSettingsModal } from '@/components/modals/DataSettingsModal';
 import { ManageBleDevicesModal } from '@/components/modals/ManageBleDevicesModal';
 import { NotificationsSettingsModal } from '@/components/modals/NotificationsSettingsModal';
+import { SpeechRecognitionSettingsModal } from '@/components/modals/SpeechRecognitionSettingsModal';
 import { VisualSettingsModal } from '@/components/modals/VisualSettingsModal';
 import { WorkoutSettingsModal } from '@/components/modals/WorkoutSettingsModal';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
@@ -25,7 +26,7 @@ import { ListGroup } from '@/components/theme/ListGroup';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { COMEBACK_ROUTE } from '@/constants/comebackRoute';
 import { YEAR_IN_REVIEW_ROUTE } from '@/constants/yearInReviewRoute';
-import { useOnChange } from '@/hooks/useOnChange';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 import { isAppLockSupported } from '@/utils/appLock';
 import { yearReviewSeason } from '@/utils/yearInReview/season';
@@ -37,12 +38,10 @@ export default function SettingsScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
   const { openAi } = useLocalSearchParams<{ openAi?: string }>();
-  const [isAISettingsVisible, setAISettingsVisible] = useState(() => Boolean(openAi));
-  useOnChange(openAi, (_previous, next) => {
-    if (next) {
-      setAISettingsVisible(true);
-    }
-  });
+  const [isAISettingsVisible, setAISettingsVisible] = useKeyedState<boolean>(
+    (previous) => Boolean(openAi) || (previous?.value ?? false),
+    [openAi]
+  );
   const closeAISettings = () => {
     setAISettingsVisible(false);
     if (openAi) {
@@ -60,6 +59,7 @@ export default function SettingsScreen() {
   const [isBleDevicesVisible, setBleDevicesVisible] = useState(false);
   const [isAppLockVisible, setAppLockVisible] = useState(false);
   const [isWorkoutSettingsVisible, setWorkoutSettingsVisible] = useState(false);
+  const [isSpeechSettingsVisible, setSpeechSettingsVisible] = useState(false);
 
   const row = (icon: MaterialIconName, title: string, subtitle: string, onPress: () => void) => (
     <SettingsCard
@@ -169,6 +169,12 @@ export default function SettingsScreen() {
                 t('settings.aiBehavior.subtitle'),
                 () => setAIBehaviorVisible(true)
               )}
+              {row(
+                'mic',
+                t('speechRecognition.settings.title'),
+                t('speechRecognition.settings.subtitle'),
+                () => setSpeechSettingsVisible(true)
+              )}
             </ListGroup>
 
             <ListGroup title={t('settings.groups.data')}>
@@ -195,6 +201,10 @@ export default function SettingsScreen() {
       <AIBehaviorSettingsModal
         visible={isAIBehaviorVisible}
         onClose={() => setAIBehaviorVisible(false)}
+      />
+      <SpeechRecognitionSettingsModal
+        visible={isSpeechSettingsVisible}
+        onClose={() => setSpeechSettingsVisible(false)}
       />
       <BasicSettingsModal
         visible={isBasicSettingsVisible}

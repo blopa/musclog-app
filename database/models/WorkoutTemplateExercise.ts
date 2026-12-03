@@ -1,3 +1,4 @@
+import type { Relation } from '@nozbe/watermelondb';
 import { Model, Query } from '@nozbe/watermelondb';
 import { children, field, relation, writer } from '@nozbe/watermelondb/decorators';
 
@@ -24,8 +25,8 @@ export default class WorkoutTemplateExercise extends Model {
   @field('updated_at') declare updatedAt: number;
   @field('deleted_at') deletedAt?: number;
 
-  @relation('workout_templates', 'template_id') declare template: WorkoutTemplate;
-  @relation('exercises', 'exercise_id') declare exercise: Exercise;
+  @relation('workout_templates', 'template_id') declare template: Relation<WorkoutTemplate>;
+  @relation('exercises', 'exercise_id') declare exercise: Relation<Exercise>;
   @children('workout_template_sets') declare sets: Query<WorkoutTemplateSet>;
 
   @writer

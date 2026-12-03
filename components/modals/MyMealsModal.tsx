@@ -24,6 +24,7 @@ import { useMeals, type UseMealsResultBasic } from '@/hooks/useMeals';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import i18n from '@/lang/lang';
 import AiService from '@/services/AiService';
@@ -147,41 +148,25 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
     { id: 'breakfast', label: t('meals.filters.breakfast') },
     { id: 'lunch', label: t('meals.filters.lunch') },
   ] satisfies { id: 'all' | MealTagId; label: string }[];
-  const [addMealModalVisible, setAddMealModalVisible] = useState(false);
-  const [createMealModalVisible, setCreateMealModalVisible] = useState(false);
-  const [dynamicMealCreatorVisible, setDynamicMealCreatorVisible] = useState(false);
-  const [logMealModalVisible, setLogMealModalVisible] = useState(false);
-  const [selectedMealForLogging, setSelectedMealForLogging] = useState<Meal | null>(null);
-  const [menuMealId, setMenuMealId] = useState<string | null>(null);
-  const [editMealId, setEditMealId] = useState<string | null>(null);
-  const [deleteMealId, setDeleteMealId] = useState<string | null>(null);
+  const [addMealModalVisible, setAddMealModalVisible] = useSubModalVisibility(visible);
+  const [createMealModalVisible, setCreateMealModalVisible] = useSubModalVisibility(visible);
+  const [dynamicMealCreatorVisible, setDynamicMealCreatorVisible] = useSubModalVisibility(visible);
+  const [logMealModalVisible, setLogMealModalVisible] = useSubModalVisibility(visible);
+  const [selectedMealForLogging, setSelectedMealForLogging] = useSubModalState<Meal | null>(
+    visible,
+    null
+  );
+  const [menuMealId, setMenuMealId] = useSubModalState<string | null>(visible, null);
+  const [editMealId, setEditMealId] = useSubModalState<string | null>(visible, null);
+  const [deleteMealId, setDeleteMealId] = useSubModalState<string | null>(visible, null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isGeneratingMealAI, setIsGeneratingMealAI] = useState(false);
   const [mealProgress, setMealProgress] = useState<MealEstimateProgressLine | null>(null);
-  const [generateMealContextVisible, setGenerateMealContextVisible] = useState(false);
-  const [sendMealId, setSendMealId] = useState<string | null>(null);
-  const [importVisible, setImportVisible] = useState(false);
+  const [generateMealContextVisible, setGenerateMealContextVisible] =
+    useSubModalVisibility(visible);
+  const [sendMealId, setSendMealId] = useSubModalState<string | null>(visible, null);
+  const [importVisible, setImportVisible] = useSubModalVisibility(visible);
   const hasCamera = useHasCamera();
-
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setAddMealModalVisible(false);
-        setCreateMealModalVisible(false);
-        setDynamicMealCreatorVisible(false);
-        setLogMealModalVisible(false);
-        setSelectedMealForLogging(null);
-        setMenuMealId(null);
-        setEditMealId(null);
-        setDeleteMealId(null);
-        setGenerateMealContextVisible(false);
-        setSendMealId(null);
-        setImportVisible(false);
-      };
-
-      reset();
-    }
-  }, [visible]);
 
   useKeepScreenAwake('my-meals-ai-generation', visible && isGeneratingMealAI);
 
@@ -243,6 +228,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
         );
         setMealCardsData(transformedMeals);
       } catch (error) {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(error, 'MyMealsModal.transformMeals', {
           showSnackbar: false,
         });
@@ -251,6 +237,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
       }
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     transformMeals();
   }, [meals, t, formatRoundedDecimal]);
 
@@ -296,7 +283,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
 
     setAddMealModalVisible(false);
     setTimeout(() => setGenerateMealContextVisible(true), 300);
-  }, [isGeneratingMealAI]);
+  }, [isGeneratingMealAI, setAddMealModalVisible, setGenerateMealContextVisible]);
 
   const handleGenerateMealAIWithContext = useCallback(
     async (context: { description: string; tags: string[] }) => {
@@ -373,9 +360,12 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
     setSearchQuery(query);
   };
 
-  const handleOpenMenu = useCallback((mealId: string) => {
-    setMenuMealId(mealId);
-  }, []);
+  const handleOpenMenu = useCallback(
+    (mealId: string) => {
+      setMenuMealId(mealId);
+    },
+    [setMenuMealId]
+  );
 
   const handleTrackMeal = (mealId: string) => {
     const meal = mealsMap.get(mealId);
@@ -445,12 +435,13 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
 
         await shareText(message, { title: meal.name ?? undefined });
       } catch (error) {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(error, 'MyMealsModal.handleShareMealAsRecipe', {
           snackbarMessage: t('errors.somethingWentWrong'),
         });
       }
     },
-    [formatRoundedDecimal, shareText, showSnackbar, t]
+    [formatMass, shareText, showSnackbar, t, setMenuMealId]
   );
 
   const handleConfirmDelete = async () => {
@@ -463,6 +454,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
       await MealService.deleteMeal(deleteMealId);
       await refresh();
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'MyMealsModal.handleConfirmDelete', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
@@ -479,7 +471,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
       setSelectedMealForLogging(null);
       closeAfterNested();
     },
-    [closeAfterNested, refresh]
+    [closeAfterNested, refresh, setLogMealModalVisible, setSelectedMealForLogging]
   );
 
   const showLoading = isLoading || isTransforming || isGeneratingMealAI;
@@ -522,6 +514,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
 
   const handleEndReached = useCallback(() => {
     if (hasMore && !isLoadingMore && !isLoading) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       loadMore();
     }
   }, [hasMore, isLoadingMore, isLoading, loadMore]);
@@ -651,6 +644,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
               onClose={() => setDynamicMealCreatorVisible(false)}
               onFirstMealCreated={() => triggerConfetti(ConfettiActivity.FIRST_MEAL_CREATED)}
               onSaved={() => {
+                // eslint-disable-next-line @typescript-eslint/no-floating-promises
                 refresh();
                 setDynamicMealCreatorVisible(false);
               }}
@@ -665,6 +659,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
                 setEditMealId(null);
               }}
               onSave={() => {
+                // eslint-disable-next-line @typescript-eslint/no-floating-promises
                 refresh();
               }}
             />

@@ -1,0 +1,36 @@
+{
+  "setProgression": {
+    "compoundBaseReps": 10,
+    "isolationBaseReps": 14,
+    "repRangeHalfWidth": 2,
+    "strengthPlanReps": 6,
+    "maxLoadStepShare": 0.25,
+    "deloadShare": 0.1
+  },
+  "setAdjustment": { "targetRepsInReserve": 2 },
+  "weeklyTraining": {
+    "minRatedSets": 6,
+    "grindingAverageRir": 0.5,
+    "minDeloadedExercises": 2,
+    "lighterWeekInterval": 6,
+    "lighterWeekTargetRir": 4,
+    "disruptedShare": 0.5
+  },
+  "weeklyReview": {
+    "minFoodDays": 5,
+    "minWeightEntries": 3,
+    "largeChangeShare": 0.15
+  },
+  "comeback": {
+    "rampWeeks": 4,
+    "maxLoadFactor": 0.95,
+    "baseLoadFactor": { "under1m": 0.9, "1to3m": 0.8, "3to6m": 0.7, "over6m": 0.6 },
+    "defaultBreakLength": "1to3m",
+    "rampTargetRir": [4, 3, 3, 2],
+    "rampLoadStep": [0, 0.1, 0.2, 0.3],
+    "maxWorkingSetsByWeek": [2, 2, 3, null],
+    "lowEnergyWeek1MaxWorkingSets": 1,
+    "maxWeekShift": 8,
+    "offerMinGapDays": 14
+  }
+}

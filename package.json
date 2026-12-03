@@ -1,6 +1,6 @@
 {
   "name": "musclog",
-  "version": "2.19.7",
+  "version": "2.19.10",
   "engines": {
     "node": "26.x"
   },
@@ -69,7 +69,9 @@
     "typecheck": "tsc --noEmit --skipLibCheck",
     "lint:eslint": "eslint . --cache --cache-strategy content --cache-location node_modules/.cache/musclog/eslint",
     "lint:eslint-errors": "eslint . --quiet --cache --cache-strategy content --cache-location node_modules/.cache/musclog/eslint-errors",
+    "lint:eslint-errors:no-cache": "eslint . --quiet",
     "lint:eslint-fix": "eslint . --fix --cache --cache-strategy content --cache-location node_modules/.cache/musclog/eslint",
+    "lint:eslint-fix:no-cache": "eslint . --fix",
     "lint:all": "git add . && npm run lint:eslint-fix && npm run format && npm run prebuild:cross-platform && npm run typecheck",
     "lint:some": "git add . && npm run lint:eslint-fix && npm run format && npm run typecheck",
     "prebuild:cross-platform": "npm run prebuild",
@@ -181,6 +183,7 @@
     "@bsky.app/expo-image-crop-tool": "^0.5.1",
     "@ericblade/quagga2": "^1.14.0",
     "@expo/ui": "~58.0.30",
+    "@fugood/react-native-audio-pcm-stream": "1.1.4",
     "@google/genai": "3.6.1",
     "@gutenye/ocr-react-native": "^1.4.9",
     "@kingstinct/react-native-healthkit": "^16.2.0",
@@ -308,6 +311,7 @@
     "victory": "38.1.1",
     "victory-native": "42.0.1",
     "wasmboy": "^0.7.1",
+    "whisper.rn": "0.7.4",
     "xlsx": "0.18.5",
     "zod": "^4.6.7",
     "zxing-wasm": "3.1.8"
@@ -335,8 +339,13 @@
     "eslint": "9.39.5",
     "eslint-config-expo": "~58.0.4",
     "eslint-config-prettier": "10.1.9",
+    "eslint-plugin-jest": "29.17.2",
     "eslint-plugin-no-relative-import-paths": "^1.7.3",
+    "eslint-plugin-react-you-might-not-need-an-effect": "1.3.3",
+    "eslint-plugin-regexp": "3.3.3",
     "eslint-plugin-simple-import-sort": "^14.0.0",
+    "eslint-plugin-tailwindcss": "3.18.3",
+    "eslint-plugin-unused-imports": "4.4.1",
     "google-play-scraper": "10.1.4",
     "jest": "~30.5.2",
     "jest-environment-jsdom": "^29.7.0",

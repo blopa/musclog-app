@@ -25,7 +25,7 @@ import {
   Wine,
   Zap,
 } from 'lucide-react-native';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Text, View } from 'react-native';
 
@@ -68,6 +68,7 @@ import SettingsService from '@/database/services/SettingsService';
 import { useAvailableHomeActions } from '@/hooks/useAvailableHomeActions';
 import { isNavItemAvailable, useNavigationItems } from '@/hooks/useNavigationItems';
 import { useSettings } from '@/hooks/useSettings';
+import { useSpeechAvailability } from '@/hooks/useSpeechAvailability';
 import { useTheme } from '@/hooks/useTheme';
 import { syncAppIconWithTheme } from '@/services/themeAppIcon';
 import {
@@ -76,7 +77,7 @@ import {
   type NutritionDisplayMacro,
   selectedMacrosToBinary,
 } from '@/utils/nutritionDisplay';
-import { canOfferVoiceInput } from '@/utils/voiceInput';
+import { speechCanBeSetUp } from '@/utils/speechAvailability';
 
 import { FullScreenModal } from './FullScreenModal';
 
@@ -182,6 +183,7 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
     animatedLoggy,
     showLoggy,
   } = useSettings();
+  const speechAvailability = useSpeechAvailability();
 
   const [centerActionPopupVisible, setCenterActionPopupVisible] = useState(false);
   const [themePopupVisible, setThemePopupVisible] = useState(false);
@@ -197,23 +199,24 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
   const [selectedHomeActions, setSelectedHomeActions] = useState<readonly HomeActionKey[]>([]);
 
   const availableHomeActions = useAvailableHomeActions();
-  const availableHomeActionsRef = useRef(availableHomeActions);
-  useEffect(() => {
-    availableHomeActionsRef.current = availableHomeActions;
-  }, [availableHomeActions]);
+  const currentAvailableHomeActions = useEffectEvent(() => availableHomeActions);
 
   useEffect(() => {
     if (!visible) {
       return;
     }
 
+    const available = currentAvailableHomeActions();
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     SettingsService.getNutritionDisplay().then((binary) => {
       setSelectedMacros(binaryToSelectedMacros(binary));
     });
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     SettingsService.getHomeSummaryCard().then(setHomeSummaryCard);
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     SettingsService.getHomeActions().then((raw) => {
       const stored = parseHomeActions(raw);
-      const reconciled = reconcileHomeActions(stored, availableHomeActionsRef.current);
+      const reconciled = reconcileHomeActions(stored, available);
       setSelectedHomeActions(reconciled);
       if (reconciled !== stored) {
         void SettingsService.setHomeActions(reconciled);
@@ -261,7 +264,7 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
     await SettingsService.set(SETTINGS.navCenterAction, choice);
   };
 
-  const canChooseVoice = canOfferVoiceInput(Platform);
+  const canChooseVoice = speechCanBeSetUp(speechAvailability) || navCenterAction === 'voice';
   const centerAction = NAV_CENTER_ACTION_CHOICES[navCenterAction];
   const CenterIcon = centerAction.icon;
   const foodGrouping = FOOD_DIARY_GROUPING_CHOICES[foodDiaryGrouping];
@@ -328,6 +331,7 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
           title: getItemLabel(item),
           description: getItemDescription(item),
           onPress: () => {
+            // eslint-disable-next-line @typescript-eslint/no-floating-promises
             setNavSlot(activeSlot, item);
           },
         }))

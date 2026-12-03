@@ -10,6 +10,7 @@ export async function canEnableAppLock(): Promise<boolean> {
 
     return level !== LocalAuthentication.SecurityLevel.NONE;
   } catch (error) {
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     handleError(error, 'appLock.canEnable');
 
     return false;
@@ -25,6 +26,7 @@ export async function authenticateToUnlock(promptMessage: string): Promise<boole
 
     return result.success;
   } catch (error) {
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     handleError(error, 'appLock.authenticate');
 
     return false;

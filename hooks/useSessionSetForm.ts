@@ -1,45 +1,80 @@
-import { useEffect, useRef, useState } from 'react';
-
 import type { Units } from '@/constants/settings';
 import type { CurrentSetData } from '@/hooks/useActiveWorkout';
+import { type KeyedStatePrevious, useKeyedState } from '@/hooks/useKeyedState';
 import { displayToKg, kgToDisplay } from '@/utils/unitConversion';
 
 const storedSetKey = ({ set }: CurrentSetData) =>
   `${set.id}|${set.weight}|${set.reps}|${set.partials}|${set.repsInReserve}`;
 
+type SetSync =
+  | { kind: 'clear' }
+  | { kind: 'convert'; fromUnits: Units }
+  | { kind: 'load'; set: CurrentSetData['set'] };
+
+function setSync(
+  previousDeps: readonly unknown[] | undefined,
+  data: CurrentSetData | null,
+  units: Units
+): SetSync {
+  if (!data) {
+    return { kind: 'clear' };
+  }
+
+  const before = previousDeps?.[0] as CurrentSetData | null | undefined;
+  const fromUnits = previousDeps?.[1] as Units | undefined;
+
+  return before && fromUnits && fromUnits !== units && storedSetKey(before) === storedSetKey(data)
+    ? { kind: 'convert', fromUnits }
+    : { kind: 'load', set: data.set };
+}
+
 export function useSessionSetForm(currentSetData: CurrentSetData | null, units: Units) {
-  const [weight, setWeight] = useState(0);
-  const [reps, setReps] = useState(0);
-  const [partials, setPartials] = useState(0);
-  const [repsInReserve, setRepsInReserve] = useState(0);
-  const [isStatsDataLoaded, setIsStatsDataLoaded] = useState(false);
-  const syncedRef = useRef<{ key: string; units: Units } | null>(null);
+  const deps = [currentSetData, units];
+  const syncFor = (previous: KeyedStatePrevious<unknown> | undefined) =>
+    setSync(previous?.deps, currentSetData, units);
+  const fromSet = <T>(
+    previous: KeyedStatePrevious<T> | undefined,
+    pick: (set: CurrentSetData['set']) => T,
+    empty: T
+  ): T => {
+    const sync = syncFor(previous);
+    return sync.kind === 'load' ? pick(sync.set) : (previous?.value ?? empty);
+  };
 
-  useEffect(() => {
-    const synced = syncedRef.current;
-    const key = currentSetData ? storedSetKey(currentSetData) : null;
-    syncedRef.current = key === null ? null : { key, units };
+  const [weight, setWeight] = useKeyedState<number>((previous) => {
+    const sync = syncFor(previous);
 
-    const syncFormInputs = () => {
-      if (!currentSetData) {
-        setIsStatsDataLoaded(false);
-        return;
-      }
+    if (sync.kind === 'load') {
+      return kgToDisplay(sync.set.weight ?? 0, units);
+    }
 
-      if (synced && synced.key === key && synced.units !== units) {
-        setWeight((shown) => kgToDisplay(displayToKg(shown, synced.units), units));
-        return;
-      }
+    if (sync.kind === 'convert' && previous) {
+      return kgToDisplay(displayToKg(previous.value, sync.fromUnits), units);
+    }
 
-      setWeight(kgToDisplay(currentSetData.set.weight ?? 0, units));
-      setReps(currentSetData.set.reps ?? 0);
-      setPartials(currentSetData.set.partials || 0);
-      setRepsInReserve(currentSetData.set.repsInReserve ?? 0);
-      setIsStatsDataLoaded(true);
-    };
+    return previous?.value ?? 0;
+  }, deps);
+  const [reps, setReps] = useKeyedState<number>(
+    (previous) => fromSet(previous, (set) => set.reps ?? 0, 0),
+    deps
+  );
+  const [partials, setPartials] = useKeyedState<number>(
+    (previous) => fromSet(previous, (set) => set.partials || 0, 0),
+    deps
+  );
+  const [repsInReserve, setRepsInReserve] = useKeyedState<number>(
+    (previous) => fromSet(previous, (set) => set.repsInReserve ?? 0, 0),
+    deps
+  );
+  const [isStatsDataLoaded] = useKeyedState<boolean>((previous) => {
+    const sync = syncFor(previous);
 
-    syncFormInputs();
-  }, [currentSetData, units]);
+    if (sync.kind === 'convert') {
+      return previous?.value ?? false;
+    }
+
+    return sync.kind === 'load';
+  }, deps);
 
   return {
     weight,

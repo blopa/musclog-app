@@ -85,6 +85,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
 
   useEffect(() => {
     if (!visible) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       flushAllPendingChanges();
     }
   }, [visible, flushAllPendingChanges]);
@@ -120,6 +121,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
       setEncryptionPhrase('');
       setIncludeDeletedRecords(true);
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'AdvancedSettingsModal.handleExportConfirm', {
         snackbarMessage: t('settings.advancedSettings.exportFailedMessage'),
       });
@@ -135,6 +137,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
       setImportModalVisible(false);
       setDecryptionPhrase('');
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'AdvancedSettingsModal.handleImportConfirm', {
         snackbarMessage: t('settings.advancedSettings.importFailedMessage'),
       });
@@ -157,6 +160,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
     try {
       await clearAllAppData();
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'DataSettingsModal.handleClearAppDataConfirm', {
         snackbarMessage: t('settings.advancedSettings.clearAppDataFailedMessage'),
       });
@@ -189,6 +193,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
             }
           }
         } catch (error) {
+          // eslint-disable-next-line @typescript-eslint/no-floating-promises
           handleError(error, 'AdvancedSettingsModal.onValueChange.biometrics');
         }
 
@@ -229,6 +234,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
         return;
       }
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'DataSettingsModal.onAdvancedDataManagementConfirmed.biometrics');
     }
 
@@ -327,6 +333,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
                   </View>
                 ),
                 value: debouncedRequireExportEncryption,
+                // eslint-disable-next-line @typescript-eslint/no-misused-promises
                 onValueChange: onRequireExportEncryptionToggle,
               },
             ]}
@@ -367,6 +374,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
                   </View>
                 ),
                 value: debouncedAdvancedDataManagement,
+                // eslint-disable-next-line @typescript-eslint/no-misused-promises
                 onValueChange: onAdvancedDataManagementToggle,
               },
             ]}

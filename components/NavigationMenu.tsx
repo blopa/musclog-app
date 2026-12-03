@@ -3,7 +3,7 @@ import { usePathname, useRouter } from 'expo-router';
 import { Home } from 'lucide-react-native';
 import { memo, type ReactNode, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { useHasCamera } from '@/components/CameraView';
 import { CoachUnreadBadgeIcon } from '@/components/CoachUnreadBadgeIcon';
@@ -14,9 +14,12 @@ import type { NavItemKey } from '@/constants/settings';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
 import { isNavItemAvailable, useNavigationItems } from '@/hooks/useNavigationItems';
 import { useSettings } from '@/hooks/useSettings';
+import { useSpeechAvailability } from '@/hooks/useSpeechAvailability';
 import { useTheme } from '@/hooks/useTheme';
 import { useWeeklyReviewStatus } from '@/hooks/useWeeklyReviewStatus';
-import { canOfferVoiceInput, resolveNavCenterAction } from '@/utils/voiceInput';
+import { openSpeechSetup } from '@/services/speech/speechSetupPrompt';
+import { isSpeechReady } from '@/utils/speechAvailability';
+import { canSwitchCenterAction, resolveNavCenterAction } from '@/utils/voiceInput';
 
 type NavigationMenuProps = {
   onCoachPress: () => void;
@@ -105,10 +108,12 @@ export const NavigationMenu = memo(function NavigationMenu({
   const { 1: navSlot1, 2: navSlot2, 3: navSlot3 } = rawSlots;
   const hasCamera = useHasCamera();
   const { navCenterAction, voiceAutoSendSeconds } = useSettings();
-  const voiceAvailable = canOfferVoiceInput(Platform);
-  const centerAction = resolveNavCenterAction(navCenterAction, { voiceAvailable, hasCamera });
-  const canSwitchCenterAction = voiceAvailable && hasCamera;
+  const voiceReady = isSpeechReady(useSpeechAvailability());
+  const centerAction = resolveNavCenterAction(navCenterAction, { hasCamera });
+  const canSwitchCenter =
+    centerAction !== null && canSwitchCenterAction(centerAction, { hasCamera, voiceReady });
   const insets = useAppSafeAreaInsets();
+  const openSetupFromMicrophone = useCallback(() => openSpeechSetup('microphone'), []);
 
   const isPathActive = useCallback(
     (path: string) => {
@@ -221,8 +226,9 @@ export const NavigationMenu = memo(function NavigationMenu({
         {centerAction ? (
           <CenterNavControl
             mode={centerAction}
-            canRecord={voiceAvailable}
-            canSwitch={canSwitchCenterAction}
+            canRecord={voiceReady}
+            canSwitch={canSwitchCenter}
+            onSetupVoice={openSetupFromMicrophone}
             autoSendSeconds={voiceAutoSendSeconds}
             cameraActive={cameraFabActive}
             onCameraPress={onCameraPress}

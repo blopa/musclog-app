@@ -91,6 +91,7 @@ export function getButtonFill(
       : theme.colors.background.ink10;
   }
 
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (variant) {
     case 'discard':
     case 'rose':
@@ -112,6 +113,7 @@ export function getButtonInk(theme: Theme, variant: ButtonVariant, isDisabled: b
     return theme.colors.text.primary30;
   }
 
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (variant) {
     case 'outline':
     case 'dashed':
@@ -145,6 +147,7 @@ export function getButtonBorder(
   theme: Theme,
   variant: ButtonVariant
 ): { borderWidth: number; borderStyle: 'solid' | 'dashed'; borderColor: string } {
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (variant) {
     case 'outline':
       return {

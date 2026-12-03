@@ -13,6 +13,7 @@ export function WorkoutSessionInsights({ logId, startedAt }: { logId: string; st
   const [dismissed, setDismissed] = useState(false);
   useEffect(() => {
     let live = true;
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     getDismissedInsights(logId).then((value) => {
       if (live) {
         setDismissed(!!value.fueling);

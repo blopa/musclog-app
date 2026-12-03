@@ -60,7 +60,7 @@ export function ExerciseGoalHistoryCard({ goal, isLast = false }: ExerciseGoalHi
       <View className="flex-1 pb-2">
         <View className="mb-1 flex-row items-center justify-between">
           <Text className="text-xs font-semibold text-text-secondary">{dateRange}</Text>
-          <View className="bg-surface-variant rounded-tag px-2 py-0.5">
+          <View className="rounded-tag bg-bg-tint px-2 py-0.5">
             <Text className="text-xs font-semibold text-text-secondary">
               {t(`exerciseGoals.goalTypes.${goal.goalType}`)}
             </Text>

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Exercise from '@/database/models/Exercise';
 import type { EnrichedWorkoutLogSet } from '@/database/services/WorkoutService';
 import { WorkoutService } from '@/database/services/WorkoutService';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { handleError } from '@/utils/handleError';
 import { isPlannedWorkoutSet } from '@/utils/workoutSetCompletion';
 import {
@@ -39,9 +40,16 @@ export type WorkoutProgress = {
 };
 
 export function useActiveWorkout(workoutLogId?: string) {
-  const [resolvedLogId, setResolvedLogId] = useState<string | null | undefined>(undefined);
+  const [resolvedLogId, setResolvedLogId] = useKeyedState<string | null | undefined>(
+    (previous) =>
+      previous === undefined ? workoutLogId || undefined : workoutLogId || previous.value,
+    [workoutLogId]
+  );
   const [targetLogExerciseId, setTargetLogExerciseId] = useState<string | null>(null);
-  const [noActiveError, setNoActiveError] = useState<string | null>(null);
+  const [noActiveError, setNoActiveError] = useKeyedState<string | null>(
+    () => null,
+    [workoutLogId]
+  );
 
   const effectiveLogId = workoutLogId ?? resolvedLogId ?? undefined;
   const sessionState = useWorkoutSessionState(effectiveLogId);
@@ -59,31 +67,25 @@ export function useActiveWorkout(workoutLogId?: string) {
   } = sessionState;
 
   useEffect(() => {
-    const doResolve = () => {
-      if (workoutLogId) {
-        setResolvedLogId(workoutLogId);
-        setNoActiveError(null);
-        return;
-      }
+    if (workoutLogId) {
+      return;
+    }
 
-      setNoActiveError(null);
-      WorkoutService.getActiveWorkout()
-        .then((active) => {
-          setResolvedLogId(active?.id ?? null);
-          if (!active) {
-            setNoActiveError('No active workout found');
-          }
-        })
-        .catch((err) => {
-          console.error('Error getting active workout:', err);
-          handleError(err, 'useActiveWorkout.getActiveWorkout');
-          setResolvedLogId(null);
-          setNoActiveError(err instanceof Error ? err.message : 'Failed to get active workout');
-        });
-    };
-
-    doResolve();
-  }, [workoutLogId]);
+    WorkoutService.getActiveWorkout()
+      .then((active) => {
+        setResolvedLogId(active?.id ?? null);
+        if (!active) {
+          setNoActiveError('No active workout found');
+        }
+      })
+      .catch((err) => {
+        console.error('Error getting active workout:', err);
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
+        handleError(err, 'useActiveWorkout.getActiveWorkout');
+        setResolvedLogId(null);
+        setNoActiveError(err instanceof Error ? err.message : 'Failed to get active workout');
+      });
+  }, [setNoActiveError, setResolvedLogId, workoutLogId]);
 
   const isLoading =
     workoutLogId !== undefined || resolvedLogId !== undefined ? sessionLoading : true;

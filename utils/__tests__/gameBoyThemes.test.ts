@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const { DEFAULT_THEME_BY_MODE, THEME_IDS } = require('../../theme.registry');
 
 const repositoryRoot = join(__dirname, '..', '..');

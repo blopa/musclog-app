@@ -103,6 +103,7 @@ const APP_SCREENS = [
   { name: 'Test: Nutrition Debug', route: '/app/test/nutrition-debug', category: 'Test' },
   { name: 'Test: Optical Transfer', route: '/app/test/optical-bench', category: 'Test' },
   { name: 'Test: On-device AI', route: '/app/test/local-ai-bench', category: 'Test' },
+  { name: 'Test: Speech to text', route: '/app/test/stt-bench', category: 'Test' },
 ];
 
 export default function DebugTestScreen() {
@@ -172,6 +173,7 @@ export default function DebugTestScreen() {
       await checkMigrationData();
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     fetchData();
   }, [checkMigrationData]);
 
@@ -215,6 +217,7 @@ export default function DebugTestScreen() {
           await exercise.destroyPermanently();
         }
       });
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       fetchExercises();
     } catch (error) {
       console.error('Error clearing exercises:', error);
@@ -383,6 +386,7 @@ export default function DebugTestScreen() {
 
   useEffect(() => {
     if (testWorkoutStartTime) {
+      // eslint-disable-next-line @typescript-eslint/no-misused-promises
       const interval = setInterval(async () => {
         try {
           const now = Date.now();

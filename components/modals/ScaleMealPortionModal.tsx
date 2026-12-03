@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -6,7 +6,9 @@ import { BottomPopUp } from '@/components/BottomPopUp';
 import { MealNutritionHighlightCard } from '@/components/cards/MealNutritionHighlightCard';
 import { ServingSizeSelector } from '@/components/ServingSizeSelector';
 import { Button } from '@/components/theme/Button';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 
@@ -38,8 +40,11 @@ export function ScaleMealPortionModal({
   const theme = useTheme();
   const { t } = useTranslation();
   const { intuitiveEatingMode } = useSettings();
-  const [targetGrams, setTargetGrams] = useState(initialTotalGrams);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [targetGrams, setTargetGrams] = useKeyedState<number>(
+    (previous) => (previous === undefined || visible ? initialTotalGrams : previous.value),
+    [visible ? initialTotalGrams : null]
+  );
+  const [isSubmitting, setIsSubmitting] = useSubModalVisibility(visible);
 
   const isBusy = isLoading || isSubmitting;
 
@@ -57,18 +62,6 @@ export function ScaleMealPortionModal({
       fiber: mealNutrients.fiber * ratio,
     };
   }, [initialTotalGrams, targetGrams, mealNutrients]);
-
-  useEffect(() => {
-    const syncOrReset = () => {
-      if (visible) {
-        setTargetGrams(initialTotalGrams);
-      } else {
-        setIsSubmitting(false);
-      }
-    };
-
-    syncOrReset();
-  }, [visible, initialTotalGrams]);
 
   const handleConfirm = async () => {
     if (isBusy || targetGrams < 1) {

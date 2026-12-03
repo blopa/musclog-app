@@ -142,6 +142,7 @@ export function WebsitePreferences() {
       }
     };
 
+    // eslint-disable-next-line local/no-set-state-in-effect-wrapper, react-you-might-not-need-an-effect/no-external-store-subscription -- places the panel from DOM measurements after it renders and on window resize; a store would not measure the DOM
     placePanel();
     panelRef.current
       ?.querySelector<HTMLButtonElement>('[role="tab"][aria-selected="true"]')

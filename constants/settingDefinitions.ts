@@ -1,3 +1,4 @@
+import { AI_PROVIDER_KINDS } from '@/constants/ai';
 import {
   type CoachPersonaId,
   type CustomCoachPersona,
@@ -10,8 +11,10 @@ import {
   ACTIVE_GYM_ID_SETTING_TYPE,
   ADVANCED_DATA_MANAGEMENT_SETTING_TYPE,
   AI_CONSENT_RECORDS_SETTING_TYPE,
+  AI_FALLBACK_SETTING_TYPE,
   AI_IMAGE_QUALITY_SETTING_TYPE,
   AI_MEAL_CAMERA_FLOW_SETTING_TYPE,
+  AI_PROVIDER_ORDER_SETTING_TYPE,
   type AiMealCameraFlow,
   ALWAYS_ALLOW_FOOD_EDITING_SETTING_TYPE,
   ANIMATED_LOGGY_SETTING_TYPE,
@@ -67,6 +70,8 @@ import {
   parseRestAlertSound,
   parseRestHapticStrength,
   parseRestHeadsUpSeconds,
+  parseSpeechEngineChoice,
+  parseSpeechLocalModelChoice,
   parseVoiceAutoSendSeconds,
   parseWorkoutAutonomy,
   PREMIUM_CONSENT_VERSION_SETTING_TYPE,
@@ -88,6 +93,10 @@ import {
   SHOW_HOME_STEPS_SETTING_TYPE,
   SHOW_LOGGY_SETTING_TYPE,
   SHOW_WEIGHT_PREDICTION_SETTING_TYPE,
+  SPEECH_ENGINE_SETTING_TYPE,
+  SPEECH_LOCAL_MODEL_SETTING_TYPE,
+  type SpeechEngineChoice,
+  type SpeechLocalModelChoice,
   USE_BF_FOR_CALCULATIONS_SETTING_TYPE,
   USE_HOSTED_AI_SETTING_TYPE,
   USE_MUSCLOG_FREE_TIER_SETTING_TYPE,
@@ -105,6 +114,7 @@ import {
 } from '@/constants/settings';
 import { type AiConsentRecords, parseAiConsentRecords } from '@/utils/aiConsent';
 import { type AiImageTier, parseAiImageTier } from '@/utils/aiImagePlan';
+import { parseAiProviderOrder, serializeAiProviderOrder } from '@/utils/aiProviderOrder';
 import { parseThinkingLevel, type ThinkingLevel } from '@/utils/aiThinkingLevel';
 import {
   type ComebackState,
@@ -180,6 +190,13 @@ export const SETTINGS = {
   claudeModel: textSetting(CLAUDE_MODEL_SETTING_TYPE),
   enableClaude: booleanSetting(ENABLE_CLAUDE_SETTING_TYPE, true),
   useHostedAi: booleanSetting(USE_HOSTED_AI_SETTING_TYPE, false),
+  aiProviderOrder: {
+    type: AI_PROVIDER_ORDER_SETTING_TYPE,
+    defaultValue: serializeAiProviderOrder(AI_PROVIDER_KINDS),
+    parse: (raw) => serializeAiProviderOrder(parseAiProviderOrder(raw)),
+    serialize: (value) => serializeAiProviderOrder(parseAiProviderOrder(value)),
+  } satisfies SettingDefinition<string>,
+  aiFallback: booleanSetting(AI_FALLBACK_SETTING_TYPE, false),
   thinkingLevel: choiceSetting<ThinkingLevel>(USE_THINKING_MODE_SETTING_TYPE, parseThinkingLevel),
   aiImageQuality: choiceSetting<AiImageTier>(AI_IMAGE_QUALITY_SETTING_TYPE, parseAiImageTier),
   onDeviceEngine: choiceSetting<OnDeviceEngineChoice>(
@@ -281,6 +298,14 @@ export const SETTINGS = {
   navCenterAction: choiceSetting<NavCenterAction>(
     NAV_CENTER_ACTION_SETTING_TYPE,
     parseNavCenterAction
+  ),
+  speechEngine: choiceSetting<SpeechEngineChoice>(
+    SPEECH_ENGINE_SETTING_TYPE,
+    parseSpeechEngineChoice
+  ),
+  speechLocalModel: choiceSetting<SpeechLocalModelChoice>(
+    SPEECH_LOCAL_MODEL_SETTING_TYPE,
+    parseSpeechLocalModelChoice
   ),
   workoutView: choiceSetting<WorkoutView>(WORKOUT_VIEW_SETTING_TYPE, (raw) =>
     raw === 'inline' ? 'inline' : 'guided'

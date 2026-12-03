@@ -457,6 +457,27 @@
         "body": "Wanneer je een AI-functie gebruikt, wordt wat die nodig heeft naar {{provider}} gestuurd onder je eigen API-sleutel: je berichten en maaltijdfoto's, en gegevens zoals je leeftijd, geslacht, gewicht, lichaamsvet, workouts en maaltijden, ook die die zijn geïmporteerd uit Health Connect of Apple Health. {{provider}} verwerkt ze volgens de eigen voorwaarden en het eigen privacybeleid, en de eigen leeftijdsregels gelden.",
         "localBody": "Wanneer je een AI-functie gebruikt, wordt wat die nodig heeft naar het serveradres dat je hebt ingesteld gestuurd: je berichten en maaltijdfoto's, en gegevens zoals je leeftijd, geslacht, gewicht, lichaamsvet, workouts en maaltijden, ook die die zijn geïmporteerd uit Health Connect of Apple Health. Wie die server beheert, kan het zien. Een adres dat begint met http:// stuurt het zonder versleuteling.",
         "confirm": "Akkoord en gebruiken"
+      },
+      "order": {
+        "title": "Wie antwoordt eerst",
+        "description": "De eerste aanbieder die je hebt ingeschakeld beantwoordt je AI-verzoeken. Verplaats aanbieders omhoog of omlaag om de volgorde te wijzigen.",
+        "moveUp": "{{provider}} omhoog verplaatsen",
+        "moveDown": "{{provider}} omlaag verplaatsen",
+        "reset": "Terug naar de standaardvolgorde",
+        "providers": {
+          "hosted": "Musclog Iron",
+          "gateway": "Musclog gratis versie",
+          "on-device": "On-device AI",
+          "local": "Lokale server",
+          "gemini": "Google Gemini",
+          "openai": "OpenAI",
+          "claude": "Claude"
+        }
+      },
+      "fallback": {
+        "toggle": "Probeer de volgende als het mislukt",
+        "toggleSubtitle": "Als de eerste aanbieder niet kan antwoorden (geen verbinding, time-out, opgebruikt tegoed), wordt hetzelfde verzoek naar de volgende aanbieder in de lijst gestuurd. Je tekst en eventuele foto's gaan dan naar die aanbieder. Alleen ingeschakelde aanbieders worden gebruikt, en plannen worden nooit aan on-device AI gegeven.",
+        "used": "{{from}} heeft niet geantwoord, dus {{to}} heeft geantwoord."
       }
     },
     "aiBehavior": {

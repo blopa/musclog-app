@@ -1,5 +1,5 @@
 import { Dumbbell, PlusCircle, Search, User } from 'lucide-react-native';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, View } from 'react-native';
 
@@ -16,6 +16,7 @@ import WorkoutLog from '@/database/models/WorkoutLog';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
 import { useExerciseRestrictions } from '@/hooks/useExerciseRestrictions';
 import { useExercises } from '@/hooks/useExercises';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 import {
   getExerciseTypeTranslationKey,
@@ -79,9 +80,18 @@ export function AddExerciseToSessionModal({
   const { t } = useTranslation();
   const { showSnackbar } = useSnackbar();
   const [activeMuscle, setActiveMuscle] = useState<MuscleGroupFilter>('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedExerciseId, setSelectedExerciseId] = useState<string | null>(null);
-  const [numberOfSets, setNumberOfSets] = useState(3);
+  const [searchQuery, setSearchQuery] = useKeyedState<string>(
+    (previous) => (previous === undefined || visible ? '' : previous.value),
+    [visible]
+  );
+  const [selectedExerciseId, setSelectedExerciseId] = useKeyedState<string | null>(
+    (previous) => (previous === undefined || visible ? null : previous.value),
+    [visible]
+  );
+  const [numberOfSets, setNumberOfSets] = useKeyedState<number>(
+    (previous) => (previous === undefined || visible ? 3 : previous.value),
+    [visible]
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const {
@@ -167,18 +177,6 @@ export function AddExerciseToSessionModal({
     [allExercises, selectedExerciseId]
   );
 
-  useEffect(() => {
-    if (visible) {
-      const reset = () => {
-        setSelectedExerciseId(null);
-        setNumberOfSets(3);
-        setSearchQuery('');
-      };
-
-      reset();
-    }
-  }, [visible]);
-
   const handleAddToWorkout = useCallback(async () => {
     if (!selectedExerciseId || !workoutLogId) {
       return;
@@ -205,6 +203,7 @@ export function AddExerciseToSessionModal({
       onAdded?.();
       onClose();
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'AddExerciseToSessionModal.handleSubmit', {
         snackbarMessage: err instanceof Error ? err.message : t('common.error'),
       });

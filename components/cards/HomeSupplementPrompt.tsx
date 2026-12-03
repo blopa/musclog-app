@@ -1,5 +1,5 @@
 import { CheckCircle2, CircleOff, Pill } from 'lucide-react-native';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import Animated, {
@@ -12,6 +12,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { Button } from '@/components/theme/Button';
 import { UserMetricService } from '@/database/services/UserMetricService';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { usePendingSupplements } from '@/hooks/usePendingSupplements';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -35,9 +36,15 @@ export function HomeSupplementPrompt({
   const { hasMoodToday, isLoading: isMoodLoading } = useTodayMood();
   const { pendingSupplements, isLoading: isSupplementsLoading } = usePendingSupplements();
 
-  const [isActuallyVisible, setIsActuallyVisible] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [resolvingSupplementId, setResolvingSupplementId] = useState<string | null>(null);
+  const [resolvingSupplementId, setResolvingSupplementId] = useKeyedState<string | null>(
+    (previous) =>
+      previous?.value != null &&
+      pendingSupplements.some((supplement) => supplement.id === previous.value)
+        ? previous.value
+        : null,
+    [pendingSupplements]
+  );
+  const isSaving = resolvingSupplementId !== null;
 
   const opacity = useSharedValue(0);
   const height = useSharedValue(0);
@@ -45,38 +52,23 @@ export function HomeSupplementPrompt({
 
   const currentSupplement = useMemo(() => pendingSupplements[0] ?? null, [pendingSupplements]);
 
-  useEffect(() => {
-    if (
-      resolvingSupplementId &&
-      !pendingSupplements.some((supplement) => supplement.id === resolvingSupplementId)
-    ) {
-      const reset = () => {
-        setResolvingSupplementId(null);
-        setIsSaving(false);
-      };
-
-      reset();
-    }
-  }, [pendingSupplements, resolvingSupplementId]);
-
   const moodPromptStillHasPriority = showDailyMoodPrompt && (isMoodLoading || !hasMoodToday);
   const isLoading = isMoodLoading || isSupplementsLoading;
 
+  const shouldBeVisible =
+    !isLoading &&
+    showDailySupplementPrompt &&
+    !moodPromptStillHasPriority &&
+    !blockedByHigherPriorityPrompt &&
+    currentSupplement != null &&
+    resolvingSupplementId == null;
+  const [isActuallyVisible, setIsActuallyVisible] = useKeyedState<boolean>(
+    (previous) => shouldBeVisible || (previous?.value ?? false),
+    [shouldBeVisible]
+  );
+
   useEffect(() => {
-    const shouldBeVisible =
-      !isLoading &&
-      showDailySupplementPrompt &&
-      !moodPromptStillHasPriority &&
-      !blockedByHigherPriorityPrompt &&
-      currentSupplement != null &&
-      resolvingSupplementId == null;
-
     if (shouldBeVisible) {
-      const show = () => {
-        setIsActuallyVisible(true);
-      };
-
-      show();
       opacity.value = withTiming(1, { duration: 400 });
       height.value = withSpring(220, { damping: 20, stiffness: 90 });
       marginBottom.value = withTiming(24, { duration: 400 });
@@ -89,17 +81,7 @@ export function HomeSupplementPrompt({
       });
       marginBottom.value = withTiming(0, { duration: 400 });
     }
-  }, [
-    blockedByHigherPriorityPrompt,
-    currentSupplement,
-    height,
-    isLoading,
-    marginBottom,
-    moodPromptStillHasPriority,
-    opacity,
-    resolvingSupplementId,
-    showDailySupplementPrompt,
-  ]);
+  }, [height, marginBottom, opacity, setIsActuallyVisible, shouldBeVisible]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: opacity.value,
@@ -135,7 +117,6 @@ export function HomeSupplementPrompt({
       console.error('Error saving supplement from home screen:', error);
       showSnackbar('error', t('bodyMetrics.addEntry.errorSaving'));
       setResolvingSupplementId(null);
-      setIsSaving(false);
     }
   };
 
@@ -144,7 +125,6 @@ export function HomeSupplementPrompt({
       return;
     }
 
-    setIsSaving(true);
     setResolvingSupplementId(currentSupplement.id);
     setTimeout(() => {
       void saveResponse(value);

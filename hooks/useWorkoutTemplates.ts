@@ -197,6 +197,7 @@ export function useWorkoutTemplates({
         : WorkoutTemplateRepository.getActive();
 
     const subscription = query.observe().subscribe({
+      // eslint-disable-next-line @typescript-eslint/no-misused-promises
       next: async (_templatesList) => {
         try {
           setErrorAll(null);
@@ -247,6 +248,7 @@ export function useWorkoutTemplates({
 
     const subscription = observeQuery.observe().subscribe({
       next: () => {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         loadInitialTemplates();
       },
       error: (err) => {

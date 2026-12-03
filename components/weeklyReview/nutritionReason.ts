@@ -1,6 +1,7 @@
 import type { WeeklyNutritionRecommendation } from '@/database/services/WeeklyReviewService';
+import { progressionRules } from '@/utils/rules/progression';
 
-export const LARGE_CHANGE_SHARE = 0.15;
+export const LARGE_CHANGE_SHARE = progressionRules.weeklyReview.largeChangeShare;
 
 export type NutritionReason =
   | { key: 'weeklyReview.collectData' }

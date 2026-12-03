@@ -1,7 +1,5 @@
 import {
   Content,
-  GenerateContentConfig,
-  GenerateContentParameters,
   GoogleGenAI,
   HarmBlockThreshold,
   HarmCategory,
@@ -51,6 +49,7 @@ const getGenerativeAI = async ({
   }
 
   const fail = async (): Promise<never> => {
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     captureMessage('No API key provided for generative AI');
     throw new AiInvalidKeyError('gemini', 'No API key provided for generative AI');
   };

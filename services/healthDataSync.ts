@@ -94,6 +94,7 @@ class HealthDataSyncService {
       return settings.length > 0 && settings[0].value === 'true';
     } catch (error) {
       if (reportErrors) {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(error, 'healthDataSync.isSyncEnabled');
       }
 
@@ -123,6 +124,7 @@ class HealthDataSyncService {
 
       return parseInt(settings[0].value, 10);
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'healthDataSync.getLastSyncTime');
       console.error('Error getting last sync time:', error);
       return 0;

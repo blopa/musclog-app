@@ -29,10 +29,12 @@ export function DateNavigator({
   const theme = useTheme();
 
   const goToPreviousDay = () => {
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     onDateChange(localCalendarDayPlusDays(selectedDate, -1));
   };
 
   const goToNextDay = () => {
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     onDateChange(localCalendarDayPlusDays(selectedDate, 1));
   };
 

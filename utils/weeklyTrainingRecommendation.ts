@@ -1,3 +1,4 @@
+import { progressionRules } from '@/utils/rules/progression';
 import type {
   ConsistencyStatus,
   GoalVerdict,
@@ -6,12 +7,12 @@ import type {
   TrainingReason,
 } from '@/utils/trainingWeekDecision';
 
-export const MIN_RATED_SETS = 6;
-export const GRINDING_AVERAGE_RIR = 0.5;
-export const MIN_DELOADED_EXERCISES = 2;
-export const LIGHTER_WEEK_INTERVAL = 6;
-export const LIGHTER_WEEK_TARGET_RIR = 4;
-const DISRUPTED_SHARE = 0.5;
+export const MIN_RATED_SETS = progressionRules.weeklyTraining.minRatedSets;
+export const GRINDING_AVERAGE_RIR = progressionRules.weeklyTraining.grindingAverageRir;
+export const MIN_DELOADED_EXERCISES = progressionRules.weeklyTraining.minDeloadedExercises;
+export const LIGHTER_WEEK_INTERVAL = progressionRules.weeklyTraining.lighterWeekInterval;
+export const LIGHTER_WEEK_TARGET_RIR = progressionRules.weeklyTraining.lighterWeekTargetRir;
+const DISRUPTED_SHARE = progressionRules.weeklyTraining.disruptedShare;
 
 export const lighterSetCount = (workingSets: number): number =>
   workingSets <= 0 ? 0 : Math.max(1, Math.round((workingSets * 2) / 3));

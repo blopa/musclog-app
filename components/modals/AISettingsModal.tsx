@@ -1,11 +1,12 @@
 import { Bot, ChevronDown, Settings2 } from 'lucide-react-native';
-import { ReactNode, useCallback, useEffect, useState } from 'react';
+import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, Text, View } from 'react-native';
 
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { LegalLinksCard } from '@/components/cards/LegalLinksCard';
+import { AiProviderOrderSection } from '@/components/settings/AiProviderOrderSection';
 import { OnDeviceAiSection } from '@/components/settings/OnDeviceAiSection';
 import { PremiumCard } from '@/components/settings/PremiumCard';
 import { Button } from '@/components/theme/Button';
@@ -26,6 +27,7 @@ import { useSnackbar } from '@/context/SnackbarContext';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useAiConsentGate } from '@/hooks/useAiConsentGate';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { usePremium } from '@/hooks/usePremium';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
@@ -412,6 +414,7 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
   useEffect(() => {
     if (!visible) {
       const flush = () => {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         flushAllPendingChanges();
       };
 
@@ -419,10 +422,43 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
     }
   }, [visible, flushAllPendingChanges]);
 
-  const [localKeys, setLocalKeys] = useState<Record<OwnKeyProvider, string>>(savedKeys);
-  const [localStateLlmApiKey, setLocalStateLlmApiKey] = useState(resolvedLocalLlmApiKey);
-  const [localStateLlmModel, setLocalStateLlmModel] = useState(resolvedLocalLlmModel);
-  const [localStateLlmBaseUrl, setLocalStateLlmBaseUrl] = useState(resolvedLocalLlmBaseUrl);
+  const savedDraft = useMemo(
+    () => ({
+      keys: {
+        gemini: savedKeys.gemini,
+        openai: savedKeys.openai,
+        claude: savedKeys.claude,
+      },
+      llmApiKey: resolvedLocalLlmApiKey,
+      llmModel: resolvedLocalLlmModel,
+      llmBaseUrl: resolvedLocalLlmBaseUrl,
+    }),
+    [
+      savedKeys.gemini,
+      savedKeys.openai,
+      savedKeys.claude,
+      resolvedLocalLlmApiKey,
+      resolvedLocalLlmModel,
+      resolvedLocalLlmBaseUrl,
+    ]
+  );
+
+  const [localKeys, setLocalKeys] = useKeyedState<Record<OwnKeyProvider, string>>(
+    (previous) => (previous === undefined ? savedKeys : savedDraft.keys),
+    [savedDraft]
+  );
+  const [localStateLlmApiKey, setLocalStateLlmApiKey] = useKeyedState<string>(
+    (previous) => (previous === undefined ? resolvedLocalLlmApiKey : savedDraft.llmApiKey),
+    [savedDraft]
+  );
+  const [localStateLlmModel, setLocalStateLlmModel] = useKeyedState<string>(
+    (previous) => (previous === undefined ? resolvedLocalLlmModel : savedDraft.llmModel),
+    [savedDraft]
+  );
+  const [localStateLlmBaseUrl, setLocalStateLlmBaseUrl] = useKeyedState<string>(
+    (previous) => (previous === undefined ? resolvedLocalLlmBaseUrl : savedDraft.llmBaseUrl),
+    [savedDraft]
+  );
 
   const setLocalKey = (provider: OwnKeyProvider, value: string) => {
     setLocalKeys((previous) => ({ ...previous, [provider]: value }));
@@ -440,6 +476,7 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
     };
 
     if (key.trim()) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       consent.request(provider, save);
     } else {
       save();
@@ -454,33 +491,12 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
 
   const handleSaveLocalLlmConfig = () => {
     if (debouncedEnableLocalLlm) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       consent.request('local', saveLocalLlmConfig);
     } else {
       saveLocalLlmConfig();
     }
   };
-
-  useEffect(() => {
-    const sync = () => {
-      setLocalKeys({
-        gemini: savedKeys.gemini,
-        openai: savedKeys.openai,
-        claude: savedKeys.claude,
-      });
-      setLocalStateLlmApiKey(resolvedLocalLlmApiKey);
-      setLocalStateLlmModel(resolvedLocalLlmModel);
-      setLocalStateLlmBaseUrl(resolvedLocalLlmBaseUrl);
-    };
-
-    sync();
-  }, [
-    savedKeys.gemini,
-    savedKeys.openai,
-    savedKeys.claude,
-    resolvedLocalLlmApiKey,
-    resolvedLocalLlmModel,
-    resolvedLocalLlmBaseUrl,
-  ]);
 
   const ownKeyEnabled: Record<OwnKeyProvider, boolean> = {
     gemini: debouncedEnableGoogleGemini,
@@ -506,6 +522,7 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
       value: ownKeyEnabled[provider],
       onValueChange: (value: boolean) => {
         if (value) {
+          // eslint-disable-next-line @typescript-eslint/no-floating-promises
           consent.request(provider, () => ownKeyEnableHandlers[provider](true));
         } else {
           ownKeyEnableHandlers[provider](false);
@@ -529,6 +546,7 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
       value: debouncedEnableLocalLlm,
       onValueChange: (value: boolean) => {
         if (value) {
+          // eslint-disable-next-line @typescript-eslint/no-floating-promises
           consent.request('local', () => handleEnableLocalLlmWithThinking(true));
         } else {
           handleEnableLocalLlmWithThinking(false);
@@ -615,6 +633,7 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
                   value: debouncedUseMusclogFreeTier,
                   onValueChange: (value: boolean) => {
                     if (needsFreeTierConsent(debouncedUseMusclogFreeTier, value)) {
+                      // eslint-disable-next-line @typescript-eslint/no-floating-promises
                       consent.request('gateway', () => handleChange('useMusclogFreeTier', true));
                     } else {
                       handleChange('useMusclogFreeTier', value);
@@ -636,6 +655,8 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
             {t('settings.aiSettings.premium.activeNote')}
           </Text>
         ) : null}
+
+        <AiProviderOrderSection />
 
         <View
           style={{ opacity: useMusclogGateway ? 0.4 : 1 }}

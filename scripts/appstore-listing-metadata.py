@@ -9,7 +9,8 @@ place the store text is written; this only reshapes it into asc's canonical JSON
 
 Field by field:
     name             title.txt                                     (30)
-    description      full_description.txt, Play's <b> tags removed (4000)
+    description      full_description.txt, Play's <b> tags removed (4000); the one-line supporter paragraph that
+                     closes the Musclog Iron section is left out while the iOS build does not sell supporter purchases
     promotionalText  short_description.txt                         (170: Play's 80 always fit)
     subtitle         ios/appstore/listing-extra.json, per Apple locale (30)
     keywords         ios/appstore/listing-extra.json, per Apple locale (100, comma-separated, no spaces)
@@ -41,6 +42,7 @@ DEFAULT_OUT = ROOT / "ios" / "appstore" / "metadata"
 DEFAULT_LISTING = ROOT / "android" / "play" / "metadata"
 DEFAULT_EXTRA = ROOT / "ios" / "appstore" / "listing-extra.json"
 PLAY_APP_JSON = ROOT / "android" / "play" / "app.json"
+SUPPORTER_AVAILABILITY = ROOT / "utils" / "supporter" / "supporterAvailability.ts"
 ROUTES = ROOT / "components" / "website" / "websiteRoutes.json"
 
 # Play's locale -> App Store Connect's. Apple names some languages without a region ("it", "pl", "ru", "tr").
@@ -75,6 +77,26 @@ def plain_description(text: str) -> str:
     """Play's description allows <b>, <i>, <u>, <br>; App Store text is plain."""
     text = re.sub(r"<br\s*/?>", "\n", text, flags=re.I)
     return re.sub(r"</?[a-zA-Z][^>]*>", "", text).strip()
+
+
+def ios_sells_supporter():
+    m = re.search(r"SUPPORTER_IOS_SELLING_IN_RELEASE\s*=\s*(true|false)", read(SUPPORTER_AVAILABILITY))
+    if not m:
+        sys.exit(f"error: cannot read SUPPORTER_IOS_SELLING_IN_RELEASE from {SUPPORTER_AVAILABILITY}")
+    return m.group(1) == "true"
+
+
+def without_supporter_paragraph(text: str) -> str:
+    """Play's text closes the Musclog Iron section with one line about the supporter purchases."""
+    paragraphs = text.split("\n\n")
+    for i, paragraph in enumerate(paragraphs[:-1]):
+        if paragraph.startswith("<b>Musclog Iron"):
+            following = paragraphs[i + 1]
+            if "\n" in following or following.startswith("<b>"):
+                sys.exit("error: the paragraph after the Musclog Iron section is not the one-line supporter note; update without_supporter_paragraph")
+            del paragraphs[i + 1]
+            break
+    return "\n\n".join(paragraphs)
 
 
 def site_urls():
@@ -114,6 +136,7 @@ def version_dir(out_dir: Path, version):
 def build(listing_dir: Path, extra: dict):
     """({apple locale: (app_info, version)}, problems, notes)."""
     support, marketing, privacy = site_urls()
+    sells_supporter = ios_sells_supporter()
     files, problems, notes = {}, [], []
     locales = sorted(p.name for p in listing_dir.iterdir() if p.is_dir())
     if not locales:
@@ -130,7 +153,10 @@ def build(listing_dir: Path, extra: dict):
             if not path.is_file():
                 problems.append(f"{play_loc}: missing {path.name}")
                 continue
-            fields[key] = plain_description(read(path)) if key == "description" else read(path).strip()
+            text = read(path)
+            if key == "description" and not sells_supporter:
+                text = without_supporter_paragraph(text)
+            fields[key] = plain_description(text) if key == "description" else text.strip()
         mine = extra.get(apple) or {}
         for key in ("subtitle", "keywords", "whatsNew"):
             if mine.get(key):

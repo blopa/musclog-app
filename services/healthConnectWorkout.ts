@@ -37,6 +37,7 @@ function mapWorkoutTypeToHealthConnect(
   workoutType: string | undefined,
   activity?: 'walk' | 'run'
 ): number {
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (resolveHealthActivity(workoutType, activity)) {
     case 'walking':
       return ExerciseType.WALKING;
@@ -221,6 +222,7 @@ export async function writeWorkoutToHealthConnect(
 
     return recordIds[0];
   } catch (error) {
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     handleError(error, 'healthConnectWorkout.android.writeWorkoutToHealthConnect');
     console.warn('[healthConnectWorkout] Failed to write workout to Health Connect:', error);
     return undefined;

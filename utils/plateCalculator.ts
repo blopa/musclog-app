@@ -1,5 +1,6 @@
 import type { Units } from '@/constants/settings';
 import type { EquipmentType } from '@/database/models/Exercise';
+import { trainingRules } from '@/utils/rules/training';
 
 import { type GymPlate, type GymSnapshot, isBarLoadedEquipment } from './gym';
 import { displayToKg, kgToDisplay } from './unitConversion';
@@ -148,8 +149,8 @@ export function nearestLoadableKg(targetKg: number, gym: LoadingGym): number {
   return roundKg(gym.barWeightKg + (2 * best) / UNITS_PER_KG);
 }
 
-const NO_GYM_BAR_STEP: Record<Units, number> = { metric: 2.5, imperial: 5 };
-const NO_GYM_FINE_STEP: Record<Units, number> = { metric: 0.5, imperial: 1 };
+const NO_GYM_BAR_STEP: Record<Units, number> = trainingRules.load.noGymBarStep;
+const NO_GYM_FINE_STEP: Record<Units, number> = trainingRules.load.noGymFineStep;
 
 export function roundToLoadable(
   kg: number,

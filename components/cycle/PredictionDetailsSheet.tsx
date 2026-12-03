@@ -35,6 +35,7 @@ export function PredictionDetailsSheet({ visible, onClose }: PredictionDetailsSh
     try {
       await updatePeriod(period.id, { excludedFromStats: !use });
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'PredictionDetailsSheet.toggle', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });

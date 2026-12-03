@@ -140,6 +140,7 @@ export const useHealthConnectPermissions = (): UseHealthConnectResult => {
         const deniedTypes = result.denied.map((p: Permission) => p.recordType).join(', ');
         showSnackbar('error', t('healthConnect.permissionsDenied', { types: deniedTypes }), {
           action: t('healthConnect.openSettings'),
+          // eslint-disable-next-line @typescript-eslint/no-misused-promises
           onAction: () => openSettings(),
           duration: 2000,
         });

@@ -1,3 +1,7 @@
+// Jest cannot require this ESM-only plugin even on Node versions that support
+// require(esm). The padding rule under test does not use the plugin.
+jest.mock('eslint-plugin-regexp', () => ({}));
+
 const { Linter } = require('eslint');
 const eslintConfig = require('../../eslint.config');
 

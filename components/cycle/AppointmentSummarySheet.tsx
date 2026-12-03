@@ -39,6 +39,7 @@ export function AppointmentSummarySheet({
       });
       onClose();
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'AppointmentSummarySheet.create', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });

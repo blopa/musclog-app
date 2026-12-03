@@ -1,4 +1,3 @@
-/* eslint-disable simple-import-sort/imports -- Install the shared database mocks before importing services. */
 jest.mock('@/services/nutritionHealthExport', () => ({
   exportLogsToHealthPlatform: jest.fn(async () => {}),
   removeLogsFromHealthPlatform: jest.fn(async () => {}),

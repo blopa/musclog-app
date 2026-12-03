@@ -111,7 +111,7 @@ export function WorkoutSummaryCelebration({
                           </Text>
                         </View>
                       </View>
-                      <View className="bg-surface-variant h-2 w-full overflow-hidden rounded-full">
+                      <View className="h-2 w-full overflow-hidden rounded-full bg-bg-tint">
                         <View
                           className="h-full bg-accent-primary"
                           style={{ width: `${progress}%` }}

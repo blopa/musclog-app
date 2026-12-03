@@ -1,7 +1,7 @@
 import { CheckCircle, Minus, Plus } from 'lucide-react-native';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { GenericCard } from '@/components/cards/GenericCard';
@@ -16,8 +16,10 @@ import { database } from '@/database';
 import { encryptUserMetricFields } from '@/database/encryptionHelpers';
 import UserMetric, { UserMetricType } from '@/database/models/UserMetric';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { localCalendarDayDate, localDayStartMs } from '@/utils/calendarDate';
 import { fitLineFontSize } from '@/utils/fitText';
@@ -70,17 +72,46 @@ export default function AddUserMetricEntryModal({
   const { formatDecimal, formatInteger } = useFormatAppNumber();
   const pagerRef = useRef<PagerViewRef>(null);
   const [selectedMetric, setSelectedMetric] = useState<MetricType>('weight');
-  const [weight, setWeight] = useState(DEFAULT_WEIGHT_KG);
+  const [weight, setWeight] = useKeyedState<number>(
+    (previous) => {
+      if (previous === undefined || visible) {
+        if (units === 'imperial') {
+          return kgToDisplay(DEFAULT_WEIGHT_KG, units);
+        }
+
+        return DEFAULT_WEIGHT_KG;
+      }
+
+      return previous.value;
+    },
+    [visible ? units : null]
+  );
   const [bodyFat, setBodyFat] = useState(15.0);
-  const [height, setHeight] = useState(DEFAULT_HEIGHT_CM);
+  const [height, setHeight] = useKeyedState<number>(
+    (previous) => {
+      if (previous === undefined || visible) {
+        if (units === 'imperial') {
+          return cmToDisplay(DEFAULT_HEIGHT_CM, units);
+        }
+
+        return DEFAULT_HEIGHT_CM;
+      }
+
+      return previous.value;
+    },
+    [visible ? units : null]
+  );
   const [mood, setMood] = useState(3);
   const [selectedDate, setSelectedDate] = useState(() =>
     localCalendarDayDate(initialDate ?? new Date())
   );
   const [selectedTime, setSelectedTime] = useState(new Date());
-  const [note, setNote] = useState('');
-  const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
-  const [isTimePickerVisible, setIsTimePickerVisible] = useState(false);
+  const [note, setNote] = useKeyedState<string>(
+    (previous) => (previous === undefined || visible ? '' : previous.value),
+    [visible ? units : null]
+  );
+  const [isDatePickerVisible, setIsDatePickerVisible] = useSubModalVisibility(visible);
+  const [isTimePickerVisible, setIsTimePickerVisible] = useSubModalVisibility(visible);
   const [pagerHeight, setPagerHeight] = useState<number | null>(null);
   const { width: valueSlotWidth, fontScale, onLayout: onValueSlotLayout } = useMeasuredWidth();
   const [isSaving, setIsSaving] = useState(false);
@@ -123,29 +154,6 @@ export default function AddUserMetricEntryModal({
       },
     };
   }, [units, t]);
-
-  useEffect(() => {
-    if (visible) {
-      const syncDefaults = () => {
-        setWeight(units === 'imperial' ? kgToDisplay(DEFAULT_WEIGHT_KG, units) : DEFAULT_WEIGHT_KG);
-        setHeight(units === 'imperial' ? cmToDisplay(DEFAULT_HEIGHT_CM, units) : DEFAULT_HEIGHT_CM);
-        setNote('');
-      };
-
-      syncDefaults();
-    }
-  }, [visible, units]);
-
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setIsDatePickerVisible(false);
-        setIsTimePickerVisible(false);
-      };
-
-      reset();
-    }
-  }, [visible]);
 
   useEffect(() => {
     const pageIndex = metricToPageIndex[selectedMetric];
@@ -272,6 +280,7 @@ export default function AddUserMetricEntryModal({
 
       onClose();
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'AddUserMetricEntryModal.handleSave', {
         snackbarMessage: t('bodyMetrics.addEntry.errorSaving'),
       });

@@ -457,6 +457,27 @@
         "body": "When you use an AI feature, what it needs is sent to {{provider}} under your own API key: your messages and meal photos, and details such as your age, sex, weight, body fat, workouts and meals, including ones imported from Health Connect or Apple Health. {{provider}} handles it under its own terms and privacy policy, and its own age rules apply.",
         "localBody": "When you use an AI feature, what it needs is sent to the server address you set: your messages and meal photos, and details such as your age, sex, weight, body fat, workouts and meals, including ones imported from Health Connect or Apple Health. Whoever runs that server can see it. An address that starts with http:// sends it without encryption.",
         "confirm": "Agree and use it"
+      },
+      "order": {
+        "title": "Who answers first",
+        "description": "The first provider you have switched on answers your AI requests. Move providers up or down to change the order.",
+        "moveUp": "Move {{provider}} up",
+        "moveDown": "Move {{provider}} down",
+        "reset": "Back to the default order",
+        "providers": {
+          "hosted": "Musclog Iron",
+          "gateway": "Musclog free tier",
+          "on-device": "AI on this phone",
+          "local": "Local server",
+          "gemini": "Google Gemini",
+          "openai": "OpenAI",
+          "claude": "Claude"
+        }
+      },
+      "fallback": {
+        "toggle": "Try the next one if it fails",
+        "toggleSubtitle": "If the first provider cannot answer (no connection, a timeout, a spent allowance), the same request is sent to the next one on the list. Your text, and any photos, then go to that provider instead. Only providers you have switched on are used, and plans are never handed to AI on this phone.",
+        "used": "{{from}} did not answer, so {{to}} did."
       }
     },
     "visualSettings": {

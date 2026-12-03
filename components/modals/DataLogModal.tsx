@@ -1,7 +1,7 @@
 import { Q } from '@nozbe/watermelondb';
 import MaterialIcons from '@react-native-vector-icons/material-icons/static';
 import type { TFunction } from 'i18next';
-import { type ComponentProps, useEffect, useState } from 'react';
+import { type ComponentProps, type ComponentType, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -39,6 +39,7 @@ import { useMealDataLogs } from '@/hooks/useMealDataLogs';
 import { useNutritionCheckinDataLogs } from '@/hooks/useNutritionCheckinDataLogs';
 import { useNutritionGoalDataLogs } from '@/hooks/useNutritionGoalDataLogs';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { useUserMetricDataLogs } from '@/hooks/useUserMetricDataLogs';
 import { useWorkoutLogDataLogs } from '@/hooks/useWorkoutLogDataLogs';
@@ -455,6 +456,7 @@ export function getDataLogModalTranslations(
 export function getEmptyStateIconName(
   variant: DataLogModalVariant
 ): ComponentProps<typeof MaterialIcons>['name'] {
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (variant) {
     case 'exercise':
     case 'workoutLog':
@@ -495,6 +497,7 @@ function formatWorkoutVolume(
 }
 
 function getCreateModalTitle(variant: DataLogModalVariant, t: TFunction): string {
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (variant) {
     case 'chatMessage':
       return t('coach.chatMessages.createMessage');
@@ -548,6 +551,26 @@ export type DataLogModalData = {
   refresh: () => Promise<void>;
 };
 
+type ItemIconProps = { size: number; color: string };
+
+const EditIcon: ComponentType<ItemIconProps> = (props) => <MaterialIcons name="edit" {...props} />;
+const DuplicateIcon: ComponentType<ItemIconProps> = (props) => (
+  <MaterialIcons name="content-copy" {...props} />
+);
+const RegenerateIcon: ComponentType<ItemIconProps> = (props) => (
+  <MaterialIcons name="refresh" {...props} />
+);
+const DeleteIcon: ComponentType<ItemIconProps> = (props) => (
+  <MaterialIcons name="delete" {...props} />
+);
+const FavoriteStarIcon: ComponentType<ItemIconProps> = (props) => (
+  <MaterialIcons name="star" {...props} />
+);
+const FavoriteStarBorderIcon: ComponentType<ItemIconProps> = (props) => (
+  <MaterialIcons name="star-border" {...props} />
+);
+const CreateIcon: ComponentType<ItemIconProps> = (props) => <MaterialIcons name="add" {...props} />;
+
 type DataLogModalProps = {
   visible: boolean;
   onClose: () => void;
@@ -577,44 +600,26 @@ export function DataLogModal({
   const { formatMass } = useFoodMass();
   const { showSnackbar } = useSnackbar();
   const [selectedItem, setSelectedItem] = useState<DataLogDisplayItem | null>(null);
-  const [showMenu, setShowMenu] = useState(false);
-  const [showCreateMenu, setShowCreateMenu] = useState(false);
-  const [deleteModalVisible, setDeleteModalVisible] = useState(false);
+  const [showMenu, setShowMenu] = useSubModalVisibility(visible);
+  const [showCreateMenu, setShowCreateMenu] = useSubModalVisibility(visible);
+  const [deleteModalVisible, setDeleteModalVisible] = useSubModalVisibility(visible);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isDuplicating, setIsDuplicating] = useState(false);
-  const [editModalVisible, setEditModalVisible] = useState(false);
+  const [editModalVisible, setEditModalVisible] = useSubModalVisibility(visible);
   const [editRecordId, setEditRecordId] = useState<string | null>(null);
-  const [pastWorkoutDetailVisible, setPastWorkoutDetailVisible] = useState(false);
+  const [pastWorkoutDetailVisible, setPastWorkoutDetailVisible] = useSubModalVisibility(visible);
   const [pastWorkoutDetailId, setPastWorkoutDetailId] = useState<string | null>(null);
   const [dependencyWarning, setDependencyWarning] = useState<string | null>(null);
   const [isRegenerating, setIsRegenerating] = useState(false);
 
-  const [createMealModalVisible, setCreateMealModalVisible] = useState(false);
-  const [createFoodModalVisible, setCreateFoodModalVisible] = useState(false);
-  const [createExerciseModalVisible, setCreateExerciseModalVisible] = useState(false);
-  const [createFoodPortionModalVisible, setCreateFoodPortionModalVisible] = useState(false);
-  const [createWorkoutModalVisible, setCreateWorkoutModalVisible] = useState(false);
-  const [createGenericModalVisible, setCreateGenericModalVisible] = useState(false);
-
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setShowMenu(false);
-        setShowCreateMenu(false);
-        setDeleteModalVisible(false);
-        setEditModalVisible(false);
-        setPastWorkoutDetailVisible(false);
-        setCreateMealModalVisible(false);
-        setCreateFoodModalVisible(false);
-        setCreateExerciseModalVisible(false);
-        setCreateFoodPortionModalVisible(false);
-        setCreateWorkoutModalVisible(false);
-        setCreateGenericModalVisible(false);
-      };
-
-      reset();
-    }
-  }, [visible]);
+  const [createMealModalVisible, setCreateMealModalVisible] = useSubModalVisibility(visible);
+  const [createFoodModalVisible, setCreateFoodModalVisible] = useSubModalVisibility(visible);
+  const [createExerciseModalVisible, setCreateExerciseModalVisible] =
+    useSubModalVisibility(visible);
+  const [createFoodPortionModalVisible, setCreateFoodPortionModalVisible] =
+    useSubModalVisibility(visible);
+  const [createWorkoutModalVisible, setCreateWorkoutModalVisible] = useSubModalVisibility(visible);
+  const [createGenericModalVisible, setCreateGenericModalVisible] = useSubModalVisibility(visible);
 
   const translations = getDataLogModalTranslations(variant, t, {
     units,
@@ -897,6 +902,7 @@ export function DataLogModal({
 
       await refresh();
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'DataLogModal.handleToggleFavorite', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
@@ -927,11 +933,13 @@ export function DataLogModal({
 
     setIsRegenerating(true);
 
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
     setTimeout(async () => {
       try {
         await NutritionGoalService.regenerateCheckins(selectedItem.id);
         showSnackbar('success', t('common.success'));
       } catch (error) {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(error, 'DataLogModal.handleRegenerateCheckins', {
           snackbarMessage: t('common.error'),
         });
@@ -950,6 +958,7 @@ export function DataLogModal({
     setIsDuplicating(true);
 
     try {
+      // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
       switch (variant) {
         case 'meal':
           await MealService.duplicateMeal(selectedItem.id);
@@ -980,6 +989,7 @@ export function DataLogModal({
 
       await refresh();
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'DataLogModal.handleDuplicate', {
         snackbarMessage: t('common.duplicateFailed'),
       });
@@ -996,6 +1006,7 @@ export function DataLogModal({
     setShowMenu(false);
 
     let warning: string | null = null;
+    // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
     switch (variant) {
       case 'meal':
         warning = await checkMealDependencies(selectedItem.id);
@@ -1071,6 +1082,7 @@ export function DataLogModal({
       await refresh();
       setDeleteModalVisible(false);
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'DataLogModal.handleDelete', {
         snackbarMessage: t('common.deleteFailed'),
       });
@@ -1084,27 +1096,11 @@ export function DataLogModal({
       return [];
     }
 
-    const EditIcon = (props: { size: number; color: string }) => (
-      <MaterialIcons name="edit" {...props} />
-    );
-    const DuplicateIcon = (props: { size: number; color: string }) => (
-      <MaterialIcons name="content-copy" {...props} />
-    );
-    const RegenerateIcon = (props: { size: number; color: string }) => (
-      <MaterialIcons name="refresh" {...props} />
-    );
-    const DeleteIcon = (props: { size: number; color: string }) => (
-      <MaterialIcons name="delete" {...props} />
-    );
-    const FavoriteIcon = (props: { size: number; color: string }) => (
-      <MaterialIcons name={selectedItem.isFavorite ? 'star' : 'star-border'} {...props} />
-    );
-
     const menuItems: BottomPopUpMenuItem[] = [];
 
     if (variant === 'meal' || variant === 'food') {
       menuItems.push({
-        icon: FavoriteIcon,
+        icon: selectedItem.isFavorite ? FavoriteStarIcon : FavoriteStarBorderIcon,
         iconColor: theme.colors.text.primary,
         title: selectedItem.isFavorite
           ? translations.favoriteRemoveTitle
@@ -1112,6 +1108,7 @@ export function DataLogModal({
         description: selectedItem.isFavorite
           ? translations.favoriteRemoveDesc
           : translations.favoriteAddDesc,
+        // eslint-disable-next-line @typescript-eslint/no-misused-promises
         onPress: handleToggleFavorite,
       });
     }
@@ -1146,6 +1143,7 @@ export function DataLogModal({
         iconColor: theme.colors.text.primary,
         title: t('goalsManagement.manageGoalData.regenerateCheckins'),
         description: t('goalsManagement.manageGoalData.regenerateCheckinsDesc'),
+        // eslint-disable-next-line @typescript-eslint/no-misused-promises
         onPress: handleRegenerateCheckins,
         keepOpenOnPress: true,
       });
@@ -1166,6 +1164,7 @@ export function DataLogModal({
         iconColor: theme.colors.text.primary,
         title: translations.duplicateTitle,
         description: translations.duplicateDesc,
+        // eslint-disable-next-line @typescript-eslint/no-misused-promises
         onPress: handleDuplicate,
       });
     }
@@ -1177,6 +1176,7 @@ export function DataLogModal({
         iconColor: theme.colors.status.error50,
         title: translations.deleteTitle,
         description: translations.deleteDesc,
+        // eslint-disable-next-line @typescript-eslint/no-misused-promises
         onPress: handleDelete,
       });
     }
@@ -1244,10 +1244,6 @@ export function DataLogModal({
   };
 
   const getCreateMenuItems = (): BottomPopUpMenuItem[] => {
-    const CreateIcon = (props: { size: number; color: string }) => (
-      <MaterialIcons name="add" {...props} />
-    );
-
     const menuItems: BottomPopUpMenuItem[] = [];
 
     switch (variant) {
@@ -1517,6 +1513,7 @@ export function DataLogModal({
           onClose={() => {
             setPastWorkoutDetailVisible(false);
             setPastWorkoutDetailId(null);
+            // eslint-disable-next-line @typescript-eslint/no-floating-promises
             refresh();
           }}
           workoutId={pastWorkoutDetailId}
@@ -1535,6 +1532,7 @@ export function DataLogModal({
           visible={createMealModalVisible}
           onClose={() => setCreateMealModalVisible(false)}
           onSave={() => {
+            // eslint-disable-next-line @typescript-eslint/no-floating-promises
             refresh();
             setCreateMealModalVisible(false);
           }}
@@ -1545,6 +1543,7 @@ export function DataLogModal({
           visible={createFoodModalVisible}
           trackFoodAfterSave={true}
           onClose={() => {
+            // eslint-disable-next-line @typescript-eslint/no-floating-promises
             refresh();
             setCreateFoodModalVisible(false);
           }}
@@ -1562,6 +1561,7 @@ export function DataLogModal({
           visible={createFoodPortionModalVisible}
           onClose={() => setCreateFoodPortionModalVisible(false)}
           onCreatePortion={() => {
+            // eslint-disable-next-line @typescript-eslint/no-floating-promises
             refresh();
             setCreateFoodPortionModalVisible(false);
           }}

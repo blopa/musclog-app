@@ -1,5 +1,6 @@
 import type { Units } from '@/constants/settings';
 import type { EquipmentType } from '@/database/models/Exercise';
+import { trainingRules } from '@/utils/rules/training';
 
 import {
   defaultBarWeightKg,
@@ -21,17 +22,15 @@ export interface WarmupSetPrescription {
   reps: number;
 }
 
-export const WARMUP_RAMP: readonly { fraction: number; reps: number }[] = [
-  { fraction: 0.4, reps: 5 },
-  { fraction: 0.6, reps: 3 },
-  { fraction: 0.8, reps: 2 },
-];
+export const WARMUP_RAMP: readonly { fraction: number; reps: number }[] = trainingRules.warmup.ramp;
 
-export const EMPTY_BAR_REPS = 10;
-const EMPTY_BAR_MIN_RAMP_RATIO = 1.5;
+export const EMPTY_BAR_REPS = trainingRules.warmup.emptyBarReps;
+const EMPTY_BAR_MIN_RAMP_RATIO = trainingRules.warmup.emptyBarMinRampRatio;
 
-const MAX_WARMUP_FRACTION_OF_WORKING = 0.9;
-export const WARMUP_REST_SECONDS = 45;
+const MAX_WARMUP_FRACTION_OF_WORKING = trainingRules.warmup.maxFractionOfWorking;
+export const WARMUP_REST_SECONDS = trainingRules.warmup.restSeconds;
+
+const SKIP_BELOW_BAR_RATIO = trainingRules.warmup.skipBelowBarRatio;
 
 interface WarmupOptions {
   gym: GymSnapshot | null;
@@ -52,7 +51,7 @@ export function buildWarmupSets(
   const loadingGym = gym ?? defaultGymSnapshot(units);
   const floorKg = barLoaded ? barKg : loadingGym.weightIncrementKg;
 
-  if (barLoaded && workingKg <= barKg * 1.15) {
+  if (barLoaded && workingKg <= barKg * SKIP_BELOW_BAR_RATIO) {
     return [];
   }
 

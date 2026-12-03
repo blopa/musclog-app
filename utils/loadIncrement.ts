@@ -1,11 +1,12 @@
 import type { Units } from '@/constants/settings';
 import type { EquipmentType } from '@/database/models/Exercise';
+import { trainingRules } from '@/utils/rules/training';
 
 import { defaultWeightIncrementKg, type GymSnapshot, isBarLoadedEquipment } from './gym';
 import { roundToLoadable } from './plateCalculator';
 import { kgToDisplay } from './unitConversion';
 
-const LEGACY_INPUT_STEP = 0.5;
+const LEGACY_INPUT_STEP = trainingRules.load.legacyInputStep;
 
 export function incrementFor(
   equipmentType: EquipmentType | string | undefined,

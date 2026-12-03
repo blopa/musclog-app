@@ -94,6 +94,7 @@ export default function PersonalizedBodyStatsScreen() {
       }
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     load();
   }, []);
 

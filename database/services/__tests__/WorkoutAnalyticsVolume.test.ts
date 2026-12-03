@@ -4,7 +4,7 @@ import { database } from '@/database/database-instance';
 import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
 import { calculateEstimated1RMForSet } from '@/utils/workoutCalculator';
 import { createMockExercise } from './helpers';
-import { BODY_WEIGHT_KG, vol, row, buildFixture, installFixture } from './workoutAnalyticsFixture';
+import { BODY_WEIGHT_KG, vol, buildFixture, installFixture } from './workoutAnalyticsFixture';
 
 describe('WorkoutAnalytics', () => {
   beforeEach(() => {

@@ -66,6 +66,7 @@ export function ImportWorkoutsModal({
         onClose();
       }
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'ImportWorkoutsModal.handleProcess', {
         snackbarMessage: t('workout.import.processingFailed'),
       });

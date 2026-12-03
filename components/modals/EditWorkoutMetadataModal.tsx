@@ -1,6 +1,6 @@
 import { differenceInMinutes } from 'date-fns';
 import { Check } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
 
@@ -9,6 +9,7 @@ import { OptionsMultiSelector } from '@/components/theme/OptionsMultiSelector/Op
 import type { SelectorOption } from '@/components/theme/OptionsMultiSelector/utils';
 import Exercise from '@/database/models/Exercise';
 import WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 import { formatWorkoutDuration } from '@/utils/workout';
 import { getWorkoutIcon } from '@/utils/workoutHistory';
@@ -22,7 +23,7 @@ import { TimePickerModal } from './TimePickerModal';
 const DATE_TIME_FIELD_CLASS = 'grow basis-[240px]';
 
 function SectionDivider() {
-  return <View className="bg-background-white10 h-px" />;
+  return <View className="h-px bg-border-default" />;
 }
 
 type EditWorkoutMetadataModalProps = {
@@ -58,59 +59,48 @@ export default function EditWorkoutMetadataModal({
   const [isSaving, setIsSaving] = useState(false);
 
   const hasExercises = workoutLogId && logExercises && logExercises.length > 0 && exercises;
-  const [exerciseOptions, setExerciseOptions] = useState<SelectorOption<string>[]>([]);
-
-  useEffect(() => {
-    let isMounted = true;
-
-    if (visible && hasExercises) {
-      const exerciseMap = new Map<string, Exercise>();
-      exercises!.forEach((ex) => exerciseMap.set(ex.id, ex));
-
-      const options: SelectorOption<string>[] = logExercises!.map((le) => {
-        const exercise = exerciseMap.get(le.exerciseId);
-        const iconData = getWorkoutIcon(theme, exercise?.name ?? '');
-
-        return {
-          id: le.id,
-          label: exercise?.name ?? '',
-          description: '',
-          icon: iconData.icon,
-          iconColor: iconData.iconBgColor,
-          iconBgColor: iconData.iconBgOpacity,
-          groupId: le.groupId,
-        };
-      });
-
-      if (isMounted) {
-        const setOptions = () => {
-          setExerciseOptions(options);
-        };
-
-        setOptions();
-      }
+  const loggedExerciseOptions = useMemo<SelectorOption<string>[]>(() => {
+    if (!visible || !hasExercises) {
+      return [];
     }
 
-    return () => {
-      isMounted = false;
-    };
+    const exerciseMap = new Map<string, Exercise>();
+    exercises!.forEach((ex) => exerciseMap.set(ex.id, ex));
+
+    return logExercises!.map((le) => {
+      const exercise = exerciseMap.get(le.exerciseId);
+      const iconData = getWorkoutIcon(theme, exercise?.name ?? '');
+
+      return {
+        id: le.id,
+        label: exercise?.name ?? '',
+        description: '',
+        icon: iconData.icon,
+        iconColor: iconData.iconBgColor,
+        iconBgColor: iconData.iconBgOpacity,
+        groupId: le.groupId,
+      };
+    });
   }, [visible, logExercises, exercises, theme, hasExercises]);
 
-  const [pickerConfig, setPickerConfig] = useState<{
+  const [exerciseOptions, setExerciseOptions] = useKeyedState<SelectorOption<string>[]>(
+    () => loggedExerciseOptions,
+    [loggedExerciseOptions]
+  );
+
+  const [pickerConfig, setPickerConfig] = useKeyedState<{
     type: 'date' | 'time';
     target: 'started' | 'completed';
     visible: boolean;
-  }>({ type: 'date', target: 'started', visible: false });
-
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setPickerConfig((prev) => ({ ...prev, visible: false }));
-      };
-
-      reset();
-    }
-  }, [visible]);
+  }>(
+    (previous) =>
+      previous === undefined
+        ? { type: 'date', target: 'started', visible: false }
+        : visible
+          ? previous.value
+          : { ...previous.value, visible: false },
+    [visible]
+  );
 
   const totalMinutes = Math.max(0, differenceInMinutes(completedAt, startedAt));
   const durationDisplay = formatWorkoutDuration(totalMinutes);

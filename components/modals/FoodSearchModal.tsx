@@ -62,10 +62,12 @@ import { useFavoriteFoods } from '@/hooks/useFavoriteFoods';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useImageFailed } from '@/hooks/useImageFailed';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useMeals, type UseMealsResultBasic } from '@/hooks/useMeals';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import useNutritionLogs from '@/hooks/useNutritionLogs';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { type UnifiedFoodResult, useUnifiedFoodSearch } from '@/hooks/useUnifiedFoodSearch';
 import { useYesterdayMealData } from '@/hooks/useYesterdayMealData';
@@ -344,19 +346,32 @@ export function FoodSearchModal({
   const { formatEnergyWithUnit } = useEnergyUnit();
   const { showSnackbar } = useSnackbar();
   const { foodSearchSource, intuitiveEatingMode, units } = useSettings();
-  const [searchQuery, setSearchQuery] = useState('');
-  const [searchSessionIcon, setSearchSessionIcon] = useState<LucideIcon>(pickRandomFoodIcon);
-  const [activeFilter, setActiveFilter] = useState('all');
   const searchMode = { isPick: !!onFoodPicked, showMealsTab: !onFoodPicked };
-  const activeTab = !searchMode.showMealsTab && activeFilter === 'meals' ? 'all' : activeFilter;
-  const [selectedFood, setSelectedFood] = useState<FoodItem | null>(null);
-  const [selectedMeal, setSelectedMeal] = useState<Meal | null>(null);
-  const [isFoodDetailsVisible, setIsFoodDetailsVisible] = useState(false);
-  const [isMealDetailsVisible, setIsMealDetailsVisible] = useState(false);
+  const seedDeps = [visible, initialTab, initialQuery, searchMode.isPick];
+  const [searchQuery, setSearchQuery] = useKeyedState<string>((previous) => {
+    if (visible && initialQuery) {
+      return initialQuery;
+    }
+
+    return previous?.value ?? '';
+  }, seedDeps);
+  const [searchSessionIcon] = useKeyedState<LucideIcon>(
+    (previous) => (previous === undefined || searchQuery ? pickRandomFoodIcon() : previous.value),
+    [searchQuery]
+  );
+  const [activeFilter, setActiveFilter] = useKeyedState<string>(
+    (previous) => (visible ? initialTab : (previous?.value ?? 'all')),
+    seedDeps
+  );
+  const [selectedFood, setSelectedFood] = useSubModalState<FoodItem | null>(visible, null);
+  const [selectedMeal, setSelectedMeal] = useSubModalState<Meal | null>(visible, null);
+  const [isFoodDetailsVisible, setIsFoodDetailsVisible] = useSubModalVisibility(visible);
+  const [isMealDetailsVisible, setIsMealDetailsVisible] = useSubModalVisibility(visible);
   const [portion100gName, setPortion100gName] = useState<string>('100g');
   const [isRecentNutritionHistoryModalVisible, setIsRecentNutritionHistoryModalVisible] =
-    useState(false);
-  const [confirmSameAsYesterdayVisible, setConfirmSameAsYesterdayVisible] = useState(false);
+    useSubModalVisibility(visible);
+  const [confirmSameAsYesterdayVisible, setConfirmSameAsYesterdayVisible] =
+    useSubModalVisibility(visible);
   const [isAddingSameAsYesterday, setIsAddingSameAsYesterday] = useState(false);
 
   const { yesterdayMealData, isLoadingYesterday, hasItemsTrackedForSelectedDate } =
@@ -368,25 +383,11 @@ export function FoodSearchModal({
 
   useEffect(() => {
     if (!visible) {
-      const reset = () => {
-        setIsRecentNutritionHistoryModalVisible(false);
-        setConfirmSameAsYesterdayVisible(false);
-        setIsFoodDetailsVisible(false);
-        setSelectedFood(null);
-        setIsMealDetailsVisible(false);
-        setSelectedMeal(null);
-      };
-
-      reset();
-    }
-  }, [visible]);
-
-  useEffect(() => {
-    if (!visible) {
       return;
     }
 
     let mounted = true;
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     FoodPortionService.get100gPortion().then((portion) => {
       if (mounted) {
         setPortion100gName(portion?.name ?? '100g');
@@ -396,16 +397,6 @@ export function FoodSearchModal({
       mounted = false;
     };
   }, [visible]);
-
-  useEffect(() => {
-    if (searchQuery) {
-      const randomize = () => {
-        setSearchSessionIcon(pickRandomFoodIcon());
-      };
-
-      randomize();
-    }
-  }, [searchQuery]);
 
   const { recentFoods: recentFoodsRaw } = useNutritionLogs({
     mode: 'recent',
@@ -506,30 +497,34 @@ export function FoodSearchModal({
     debounceMs: 600,
   });
 
+  const activeTab =
+    (!searchMode.showMealsTab && activeFilter === 'meals') ||
+    (activeFilter === 'openfood' && resultsBySource.api.length === 0) ||
+    (activeFilter === 'usda' && resultsBySource.usda.length === 0)
+      ? 'all'
+      : activeFilter;
+
   useKeepScreenAwake('food-search-api', visible && isLoadingAPI);
 
-  const [showCancelSearch, setShowCancelSearch] = useState(false);
+  const [showCancelSearch, setShowCancelSearch] = useKeyedState(
+    () => false,
+    [searchQuery, isLoadingAPI, isInitialLoad, hasApiResults]
+  );
 
   useEffect(() => {
-    const reset = () => {
-      setShowCancelSearch(false);
-    };
-
-    reset();
-
     if (!searchQuery.trim() || (!isLoadingAPI && !isInitialLoad) || hasApiResults) {
       return;
     }
 
     const timer = setTimeout(() => setShowCancelSearch(true), 10_000);
     return () => clearTimeout(timer);
-  }, [searchQuery, isLoadingAPI, isInitialLoad, hasApiResults]);
+  }, [searchQuery, isLoadingAPI, isInitialLoad, hasApiResults, setShowCancelSearch]);
 
   const handleCancelSearch = useCallback(() => {
     cancelSearch();
     setSearchQuery('');
     setShowCancelSearch(false);
-  }, [cancelSearch]);
+  }, [cancelSearch, setSearchQuery, setShowCancelSearch]);
 
   const [suggestedFoods, setSuggestedFoods] = useState<FoodItem[] | null>(null);
   const [isLoadingSuggested, setIsLoadingSuggested] = useState(false);
@@ -678,6 +673,7 @@ export function FoodSearchModal({
       }
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     loadSuggestions();
 
     return () => {
@@ -770,6 +766,7 @@ export function FoodSearchModal({
       }
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     transformMeals();
   }, [meals]);
 
@@ -859,36 +856,6 @@ export function FoodSearchModal({
     mealsTotalCount,
   ]);
 
-  useEffect(() => {
-    if (!visible) {
-      return;
-    }
-
-    const update = () => {
-      setActiveFilter(initialTab);
-
-      if (initialQuery) {
-        setSearchQuery(initialQuery);
-      }
-    };
-
-    update();
-  }, [initialTab, initialQuery, visible, searchMode.isPick]);
-
-  useEffect(() => {
-    const syncFilter = () => {
-      if (activeFilter === 'openfood' && resultsBySource.api.length === 0) {
-        setActiveFilter('all');
-      }
-
-      if (activeFilter === 'usda' && resultsBySource.usda.length === 0) {
-        setActiveFilter('all');
-      }
-    };
-
-    syncFilter();
-  }, [activeFilter, resultsBySource.api.length, resultsBySource.usda.length]);
-
   const handleFoodClick = (food: UnifiedFoodResult) => {
     const foodItem: FoodItem = {
       ...food,
@@ -939,6 +906,7 @@ export function FoodSearchModal({
       closeAfterNested();
       showSnackbar('success', t('foodSearch.sameAsYesterdaySuccess'));
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'FoodSearchModal.handleSameAsYesterday', {
         snackbarMessage: t('foodSearch.sameAsYesterdayError'),
       });
@@ -1008,10 +976,15 @@ export function FoodSearchModal({
   });
 
   const pagers: Record<PagedSource, { load: () => void; isLoadingMore: boolean }> = {
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
     local: { load: loadMoreLocal, isLoadingMore: isLoadingMoreLocal },
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
     openfood: { load: loadMoreAPI, isLoadingMore: isLoadingMoreAPI },
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
     usda: { load: loadMoreUSDA, isLoadingMore: isLoadingMoreUSDA },
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
     favorites: { load: loadMoreFavoriteFoods, isLoadingMore: isLoadingMoreFavorites },
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
     meals: { load: loadMoreMeals, isLoadingMore: isLoadingMoreMeals },
   };
 

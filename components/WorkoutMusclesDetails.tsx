@@ -72,7 +72,7 @@ export function WorkoutMusclesDetails({ muscleGroups, captureRef }: WorkoutMuscl
               secondaryLabel={t('workoutDetail.secondaryFocus')}
             />
             <View className="mb-4 items-center">
-              <View className="bg-background-secondary rounded-tag px-4 py-1.5">
+              <View className="rounded-tag bg-bg-tint px-4 py-1.5">
                 <Text className="text-xs font-semibold text-text-secondary">
                   {t('workoutDetail.musclesTargeted', { count: totalMuscles })}
                 </Text>

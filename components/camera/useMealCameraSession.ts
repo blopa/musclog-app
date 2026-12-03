@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useCameraAiProcessing } from '@/components/camera/useCameraAiProcessing';
@@ -7,12 +7,14 @@ import type { LogMealData } from '@/components/modals/LogMealModal';
 import type { CameraMode } from '@/constants/camera';
 import { useMealPhotoLimit } from '@/hooks/useMealPhotoLimit';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { logTrackedMeal } from '@/services/trackedMealLogging';
 import { copyImageToDocumentDirectory, deleteFoodImage } from '@/utils/file';
 import { mealPhotoContextFromDraft } from '@/utils/mealPhotoContext';
 import {
   EMPTY_MEAL_PHOTO_DRAFT,
   mealCameraControls,
+  type MealPhotoDraftAction,
   mealPhotoDraftReducer,
 } from '@/utils/mealPhotoDraft';
 
@@ -36,28 +38,22 @@ export function useMealCameraSession({
   const estimate = useMealPhotoEstimate(ai);
   const photoLimit = useMealPhotoLimit(visible && detailed, aiProvider);
 
-  const [draft, dispatch] = useReducer(mealPhotoDraftReducer, EMPTY_MEAL_PHOTO_DRAFT);
-  const [isSheetVisible, setIsSheetVisible] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [review, setReview] = useState<MealReview | null>(null);
+  const [draft, setDraft] = useSubModalState(visible, EMPTY_MEAL_PHOTO_DRAFT);
+  const dispatch = useCallback(
+    (action: MealPhotoDraftAction) => setDraft((current) => mealPhotoDraftReducer(current, action)),
+    [setDraft]
+  );
+  const [isSheetVisible, setIsSheetVisible] = useSubModalVisibility(visible);
+  const [error, setError] = useSubModalState<string | null>(visible, null);
+  const [review, setReview] = useSubModalState<MealReview | null>(visible, null);
   const [note, setNote] = useState<PhotoNote | null>(null);
   const [typedNote, setTypedNote] = useState<PhotoNote>(EMPTY_NOTE);
 
   const { abandon } = ai;
   useEffect(() => {
-    if (visible) {
-      return;
+    if (!visible) {
+      abandon();
     }
-
-    abandon();
-    const reset = () => {
-      setIsSheetVisible(false);
-      dispatch({ type: 'reset' });
-      setError(null);
-      setReview(null);
-    };
-
-    reset();
   }, [visible, abandon]);
 
   const controls = mealCameraControls({
@@ -67,14 +63,17 @@ export function useMealCameraSession({
     limit: photoLimit,
   });
 
-  const openSheet = useCallback(() => setIsSheetVisible(true), []);
-  const hideSheet = useCallback(() => setIsSheetVisible(false), []);
-  const clearError = useCallback(() => setError(null), []);
+  const openSheet = useCallback(() => setIsSheetVisible(true), [setIsSheetVisible]);
+  const hideSheet = useCallback(() => setIsSheetVisible(false), [setIsSheetVisible]);
+  const clearError = useCallback(() => setError(null), [setError]);
 
-  const showReview = useCallback((next: MealReview) => {
-    setReview(next);
-    dispatch({ type: 'reset' });
-  }, []);
+  const showReview = useCallback(
+    (next: MealReview) => {
+      setReview(next);
+      dispatch({ type: 'reset' });
+    },
+    [dispatch, setReview]
+  );
 
   const takePhoto = useCallback(
     async (uri: string) => {
@@ -93,7 +92,7 @@ export function useMealCameraSession({
         onError: setError,
       });
     },
-    [detailed, photoLimit, note, estimate, showReview]
+    [detailed, photoLimit, note, estimate, showReview, dispatch, setError, setIsSheetVisible]
   );
 
   const estimateDraft = () => {
@@ -124,7 +123,7 @@ export function useMealCameraSession({
     setTypedNote(next);
   }, []);
 
-  const dismissReview = useCallback(() => setReview(null), []);
+  const dismissReview = useCallback(() => setReview(null), [setReview]);
 
   const logReview = useCallback(
     async ({ date, time, mealType, portionGrams, ingredients }: LogMealData) => {
@@ -154,7 +153,7 @@ export function useMealCameraSession({
       setReview(null);
       dispatch({ type: 'reset' });
     },
-    [review, t]
+    [review, t, dispatch, setReview]
   );
 
   return {

@@ -1,7 +1,6 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const g2 = require('../premium-record-g2.js');
 
 const SCRIPT = join(__dirname, '..', 'premium-record-g2.js');

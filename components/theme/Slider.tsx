@@ -1,6 +1,6 @@
 import SliderComponent from '@react-native-community/slider';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
@@ -34,27 +34,15 @@ export function Slider({
 }: SliderProps) {
   const theme = useTheme();
   const [containerWidth, setContainerWidth] = useState(0);
-  const [displayValue, setDisplayValue] = useState(value);
-
-  useEffect(() => {
-    if (value !== displayValue) {
-      const sync = () => {
-        setDisplayValue(value);
-      };
-
-      sync();
-    }
-  }, [displayValue, value]);
 
   const handleValueChange = (val: number) => {
-    setDisplayValue(val);
     if (val !== value) {
       onChange(val);
     }
   };
 
   const thumbRadius = theme.spacing.padding.md;
-  const progress = (displayValue - min) / (max - min);
+  const progress = (value - min) / (max - min);
   const effectiveTrackWidth = Math.max(0, containerWidth - thumbRadius * 2);
   const fillWidth = thumbRadius + effectiveTrackWidth * progress;
 

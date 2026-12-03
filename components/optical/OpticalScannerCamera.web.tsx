@@ -29,7 +29,7 @@
  * `getUserMedia` IS the browser's prompt, so there is nothing to request separately.
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import type { Code, CodeScannerFrame } from 'react-native-vision-camera';
@@ -79,12 +79,8 @@ export function OpticalScannerCamera({
   const frameHandleRef = useRef<null | number>(null);
   const timerRef = useRef<null | ReturnType<typeof setTimeout>>(null);
 
-  const onCodeScannedRef = useRef(onCodeScanned);
-  const onStartedRef = useRef(onStarted);
-  useEffect(() => {
-    onCodeScannedRef.current = onCodeScanned;
-    onStartedRef.current = onStarted;
-  });
+  const emitCodeScanned = useEffectEvent(onCodeScanned);
+  const emitStarted = useEffectEvent(() => onStarted?.());
 
   const [status, setStatus] = useState<ScannerStatus>('idle');
   const [attempt, setAttempt] = useState(0);
@@ -149,11 +145,12 @@ export function OpticalScannerCamera({
       decodingRef.current = true;
       try {
         const value = await decoder.decode(video, readFrame);
-        onCodeScannedRef.current(value ? ([{ value }] as Code[]) : [], {
+        emitCodeScanned(value ? ([{ value }] as Code[]) : [], {
           height: video.videoHeight,
           width: video.videoWidth,
         } as CodeScannerFrame);
       } catch (error) {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(error, 'OpticalScannerCamera.decode');
       } finally {
         decodingRef.current = false;
@@ -192,7 +189,7 @@ export function OpticalScannerCamera({
         }
 
         setStatus('streaming');
-        onStartedRef.current?.();
+        emitStarted();
         scheduleNext();
       } catch (error) {
         if (cancelled) {

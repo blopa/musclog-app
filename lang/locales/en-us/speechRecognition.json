@@ -1,0 +1,85 @@
+{
+  "speechRecognition": {
+    "mic": {
+      "label": "Speech recognition is not set up",
+      "hint": "Double tap to set up voice input"
+    },
+    "row": {
+      "setupTitle": "Set up speech recognition",
+      "setupDescription": "Download an offline model or pick how Musclog turns speech into text."
+    },
+    "settings": {
+      "title": "Speech recognition",
+      "subtitle": "Offline voice input and models"
+    },
+    "setup": {
+      "title": "Set up speech recognition",
+      "downloadMessage": "Voice input needs a speech recognizer, and this phone has none Musclog can use. You can download a small offline model ({{name}}, {{size}}). It is optional, works without internet and your audio never leaves the phone.",
+      "languageMessage": "The language Musclog is set to is not on this phone's speech recognizer yet. Download it once and it works offline from then on.",
+      "notNow": "Not now",
+      "settings": "Speech settings",
+      "ready": "Speech recognition is ready. Hold the microphone button to speak."
+    },
+    "unavailable": {
+      "platform": "Voice input is not available here.",
+      "systemNoService": "This phone has no speech recognition service Musclog can use.",
+      "systemNotOnDevice": "This phone's speech recognition needs the internet, and Musclog only uses recognition that runs on the phone.",
+      "localUnsupported": "This phone does not have enough memory to run an offline speech model.",
+      "localNotInstalled": "No offline speech model is installed yet."
+    },
+    "status": {
+      "heading": "Status",
+      "ready": {
+        "system": "Using your phone's speech recognition. It runs on the phone.",
+        "browser": "Using your browser's speech recognition.",
+        "local": "Using the {{name}} model on this phone. It works offline."
+      },
+      "needsDownload": "No speech recognizer is ready on this phone. Download an offline model to use voice input.",
+      "needsSystemLanguage": "Your phone's speech recognizer does not have the language Musclog is set to yet.",
+      "unavailable": "Voice input is not available on this phone."
+    },
+    "engine": {
+      "heading": "Recognizer",
+      "auto": "Automatic",
+      "system": "Phone",
+      "local": "Offline model",
+      "autoHint": "Uses your phone's recognizer when it works and an offline model when it does not.",
+      "systemHint": "Only uses your phone's own recognizer. It stops working if the phone has none.",
+      "localHint": "Always uses a downloaded offline model, even if your phone has its own recognizer."
+    },
+    "systemLanguage": {
+      "heading": "Phone language",
+      "description": "Install the speech language Musclog is set to on your phone's recognizer."
+    },
+    "models": {
+      "heading": "Offline models",
+      "description": "One download and voice input works with no internet and no Google services. Your audio never leaves the phone, and the model comes from Hugging Face.",
+      "noneFit": "This phone does not have enough memory for an offline speech model.",
+      "preferred": "Preferred model",
+      "option": {
+        "auto": "Auto",
+        "tiny": "Tiny",
+        "base": "Base",
+        "small": "Small"
+      },
+      "note": {
+        "tiny": "Fastest and smallest, but the least accurate.",
+        "base": "Recommended. A good balance of speed and accuracy.",
+        "small": "Most accurate, but slower and it needs a phone with plenty of memory."
+      }
+    },
+    "model": {
+      "description": "Turns what you say into text on this phone, in all of Musclog's languages.",
+      "actions": {
+        "delete": "Delete the model"
+      },
+      "delete": {
+        "title": "Delete this speech model?",
+        "message": "Voice input stops working without internet until you download a speech model again."
+      },
+      "state": {
+        "ready": "Ready. Works offline."
+      }
+    }
+  }
+}

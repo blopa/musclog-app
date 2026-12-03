@@ -115,7 +115,7 @@ describe('random keys', () => {
       const sig = signDeviceMessage(secretKey, 'session', rcId, nonce);
       expect(isLowS(sig)).toBe(true);
       expect(verifyDeviceSignature(publicKey, 'session', rcId, nonce, sig)).toBe(true);
-      // eslint-disable-next-line no-await-in-loop
+
       expect(await webVerify(publicKey, sig, buildSigningString('session', rcId, nonce))).toBe(
         true
       );

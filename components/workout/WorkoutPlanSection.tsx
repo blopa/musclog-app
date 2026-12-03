@@ -1,10 +1,11 @@
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { WorkoutCard } from '@/components/cards/WorkoutCard';
 import { Accordion } from '@/components/theme/Accordion';
 import { MenuButton } from '@/components/theme/MenuButton';
-import { getWeekdayLabels } from '@/utils/workout';
+import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import type { PlanSection } from '@/utils/workoutPlanGrouping';
 
 interface WorkoutPlanSectionProps {
@@ -27,7 +28,14 @@ export function WorkoutPlanSection({
   onWorkoutMenu,
 }: WorkoutPlanSectionProps) {
   const { t } = useTranslation();
-  const weekdayLabels = getWeekdayLabels();
+  const { locale } = useFormatAppNumber();
+  const weekdayNames = useMemo(
+    () =>
+      Array.from({ length: 7 }, (_, index) =>
+        new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(new Date(2024, 0, 1 + index))
+      ),
+    [locale]
+  );
   const maxHeight = Math.max(480, section.workouts.length * 260 + 80);
 
   return (
@@ -59,7 +67,7 @@ export function WorkoutPlanSection({
         {section.workouts.map(({ template, membership }) => {
           const schedule =
             section.plan.cycleType === 'weekly'
-              ? membership.weekDays?.map((day) => weekdayLabels[day]).join(', ')
+              ? membership.weekDays?.map((day) => weekdayNames[day]).join(', ')
               : undefined;
           return (
             <View key={`${section.plan.id}:${template.id}`} className="gap-2">

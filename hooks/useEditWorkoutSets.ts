@@ -19,6 +19,7 @@ export function useEditWorkoutSets() {
       setIsSaving(false);
       return res;
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'useEditWorkoutSets.saveSets');
       const e = err instanceof Error ? err : new Error(String(err));
       setError(e);

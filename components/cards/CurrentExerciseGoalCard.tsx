@@ -56,6 +56,7 @@ export function CurrentExerciseGoalCard({
     if (recentAverage1RM != null) {
       setConfirmRecalculateVisible(true);
     } else {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       recalculateBaseline();
     }
   };
@@ -255,7 +256,7 @@ export function CurrentExerciseGoalCard({
                   {formatRoundedDecimal(projection.progressPercent, 2)}%
                 </Text>
               </View>
-              <View className="bg-surface-variant h-2 w-full overflow-hidden rounded-full">
+              <View className="h-2 w-full overflow-hidden rounded-full bg-bg-tint">
                 <View
                   className="h-full bg-accent-primary"
                   style={{ width: `${projection.progressPercent}%` }}

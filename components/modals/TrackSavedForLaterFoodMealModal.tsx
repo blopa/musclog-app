@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
@@ -8,6 +7,8 @@ import { Button } from '@/components/theme/Button';
 import { QuoteCallout } from '@/components/theme/QuoteCallout';
 import { Slider } from '@/components/theme/Slider';
 import type { MealType } from '@/database/models';
+import { useKeyedState } from '@/hooks/useKeyedState';
+import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { localCalendarDayDate } from '@/utils/calendarDate';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
@@ -57,37 +58,24 @@ export function TrackSavedForLaterFoodMealModal({
 }: TrackSavedForLaterFoodMealModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const [targetDate, setTargetDate] = useState(() => localCalendarDayDate(sourceDate));
-  const [targetMealType, setTargetMealType] = useState<MealType>(sourceMealType);
-  const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
-  const [splitPercentage, setSplitPercentage] = useState(50);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const resetKey = [visible ? sourceDate : null, visible ? sourceMealType : null];
+  const [targetDate, setTargetDate] = useKeyedState<Date>(
+    (previous) =>
+      previous === undefined || visible ? localCalendarDayDate(sourceDate) : previous.value,
+    resetKey
+  );
+  const [targetMealType, setTargetMealType] = useKeyedState<MealType>(
+    (previous) => (previous === undefined || visible ? sourceMealType : previous.value),
+    resetKey
+  );
+  const [isDatePickerVisible, setIsDatePickerVisible] = useSubModalVisibility(visible);
+  const [splitPercentage, setSplitPercentage] = useKeyedState<number>(
+    (previous) => (previous === undefined || visible ? 50 : previous.value),
+    resetKey
+  );
+  const [isSubmitting, setIsSubmitting] = useSubModalState(visible, false);
 
   const isBusy = isLoading || isSubmitting;
-
-  useEffect(() => {
-    const syncOrReset = () => {
-      if (visible) {
-        setTargetDate(localCalendarDayDate(sourceDate));
-        setTargetMealType(sourceMealType);
-        setSplitPercentage(50);
-      } else {
-        setIsSubmitting(false);
-      }
-    };
-
-    syncOrReset();
-  }, [visible, sourceDate, sourceMealType]);
-
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setIsDatePickerVisible(false);
-      };
-
-      reset();
-    }
-  }, [visible]);
 
   let title = customTitle;
   if (!title) {

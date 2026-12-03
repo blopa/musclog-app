@@ -29,6 +29,7 @@ export function BlankWorkoutStats({
   const durationStr = formatDuration(time.hours, time.minutes, time.seconds);
 
   useEffect(() => {
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     NotificationService.updateActiveWorkoutNotification(
       t('freeTraining.blankWorkout'),
       durationStr,

@@ -98,6 +98,7 @@ export function DatePickerModal({
     }
 
     let cancelled = false;
+
     loadDayStatuses(new Date(gridStartMs), new Date(gridEndMs))
       .then((statuses) => {
         if (!cancelled) {
@@ -157,6 +158,7 @@ export function DatePickerModal({
 
   const handleConfirm = () => {
     setIsConfirmLoading(true);
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
     setTimeout(async () => {
       try {
         await onDateSelect(tempSelectedDate);

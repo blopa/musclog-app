@@ -14,6 +14,7 @@ function useCardSubtitle(view: PremiumViewModel): string {
   const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
 
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (view.phase) {
     case 'not_subscribed':
       return t('premium.card.notSubscribed');

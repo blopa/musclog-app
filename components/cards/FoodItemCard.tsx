@@ -11,7 +11,7 @@ import {
   Wheat,
   Zap,
 } from 'lucide-react-native';
-import { memo, useEffect, useState } from 'react';
+import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, ImageSourcePropType, Text, useWindowDimensions, View } from 'react-native';
 
@@ -19,6 +19,7 @@ import { MenuButton } from '@/components/theme/MenuButton';
 import { ZoomableThumbnail } from '@/components/ZoomableThumbnail';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
@@ -124,7 +125,20 @@ export const FoodItemCard = memo(function FoodItemCard({
   const { t } = useTranslation();
   const { units } = useSettings();
   const { toDisplay, unitLabel } = useEnergyUnit();
-  const [imageError, setImageError] = useState(false);
+  const [imageError, setImageError] = useKeyedState<boolean>(
+    (previous) => {
+      if (previous === undefined) {
+        return false;
+      }
+
+      if (image) {
+        return false;
+      }
+
+      return previous.value;
+    },
+    [image]
+  );
   const imageUri =
     image && typeof image === 'object' && !Array.isArray(image) && 'uri' in image
       ? image.uri
@@ -141,16 +155,6 @@ export const FoodItemCard = memo(function FoodItemCard({
   const handleImageError = () => {
     setImageError(true);
   };
-
-  useEffect(() => {
-    if (image) {
-      const reset = () => {
-        setImageError(false);
-      };
-
-      reset();
-    }
-  }, [image]);
 
   let trailingControl = null;
   if (selectionMode) {

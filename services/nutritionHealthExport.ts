@@ -86,6 +86,7 @@ async function exportCurrentLog(log: NutritionLog, label: string): Promise<void>
         try {
           await deleteNutritionLogsFromHealthConnect([result.externalId]);
         } catch (cleanupError) {
+          // eslint-disable-next-line @typescript-eslint/no-floating-promises
           handleError(cleanupError, `${label}.cleanupUntrackedMirror`);
         }
 
@@ -93,6 +94,7 @@ async function exportCurrentLog(log: NutritionLog, label: string): Promise<void>
       }
     }
   } catch (err) {
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     handleError(err, label);
   }
 }
@@ -112,6 +114,7 @@ export async function removeLogsFromHealthPlatform(
     return;
   }
 
+  // eslint-disable-next-line @typescript-eslint/await-thenable
   await Promise.all(logs.map((log) => pendingExports.get(log.id)));
   const externalIds = logs.flatMap((log) => (log.externalId ? [log.externalId] : []));
   if (externalIds.length === 0) {
@@ -121,6 +124,7 @@ export async function removeLogsFromHealthPlatform(
   try {
     await deleteNutritionLogsFromHealthConnect(externalIds);
   } catch (err) {
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     handleError(err, label);
   }
 }

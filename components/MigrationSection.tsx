@@ -50,7 +50,7 @@ export const MigrationSection = () => {
 
         <Pressable
           className={`flex-1 flex-row items-center justify-center gap-2 rounded-control p-3 ${
-            migrating ? 'bg-border-light' : 'bg-success-primary'
+            migrating ? 'bg-border-light' : 'bg-status-success'
           }`}
           onPress={executeMigration}
           disabled={migrating || !migrationSummary}
@@ -150,8 +150,8 @@ export const MigrationSection = () => {
         <View
           className={`rounded-control border p-3 ${
             migrationResult.success
-              ? 'bg-bg-success border-status-success'
-              : 'bg-bg-error border-status-error'
+              ? 'border-status-success bg-status-success/10'
+              : 'border-status-error bg-status-error/10'
           }`}
         >
           <Text

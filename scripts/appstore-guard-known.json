@@ -9,8 +9,8 @@
     },
     {
       "id": "APPLE-5.1.1-NO-ACCOUNT-DELETION",
-      "file": "database/schema.ts",
-      "checked": "2026-11-18",
+      "file": "database/",
+      "checked": "2026-12-03",
       "reason": "Musclog has no account: no sign-up, login, email, name or cloud profile (decision of 2026-11-20: Premium's device-derived rc_id and Worker record are not an account; 'Reset Premium' forgets the device key and enrollment, and the subscription is managed in the store). Onboarding makes a profile on the device (currentUserSyncId is a local UUID). The match is the `external_account_id // OAuth provider ID` column comment and the unused UserService.linkOAuthAccount/unlinkOAuthAccount (called only by their own test). Everything the person entered is deleted in-app from Settings > Backups and data (clear all data). Re-check if a real sign-in is ever added."
     },
     {
@@ -33,15 +33,21 @@
     },
     {
       "id": "BOTH-LOOTBOX-ODDS",
-      "file": "data/exerciseCatalogue.ts",
-      "checked": "2026-11-30",
-      "reason": "The pattern 'gacha' matches inside the Portuguese 'agachamento' (squat) and its forms in the exercise catalogue and locale data. There is no loot box or random reward: the in-app purchases are the Musclog Iron subscription and the supporter purchases, which each give the same stated badge."
+      "file": "data/",
+      "checked": "2026-12-03",
+      "reason": "The pattern 'gacha' matches inside the Portuguese 'agachamento' (squat) and the Spanish 'agachado'/'agachar' in the exercise catalogue and locale data (data/exercises*.json, data/exerciseCatalogue.ts). There is no loot box or random reward: the in-app purchases are the Musclog Iron subscription and the supporter purchases (not sold in the iOS build), which each give the same stated thing."
     },
     {
       "id": "RN-OTA-UNDECLARED",
       "file": "package.json",
-      "checked": "2026-11-18",
-      "reason": "expo-updates is installed (Expo's own modules need it for reloadAsync in utils/app.ts) but disabled: ios/MusclogLiftLogRepeat/Supporting/Expo.plist has EXUpdatesEnabled false, app.json has no `updates` block, and nothing calls checkForUpdateAsync/fetchUpdateAsync. No JS is delivered outside the store build."
+      "checked": "2026-12-03",
+      "reason": "expo-updates is installed (Expo's own modules need it for reloadAsync in utils/app.ts) but disabled: ios/MusclogLiftLogRepeat/Supporting/Expo.plist has EXUpdatesEnabled false, app.json has no `updates` block, and nothing calls checkForUpdateAsync/fetchUpdateAsync. No JS is delivered outside the store build. The guard reports whichever file lists expo-updates first: package.json, or data/openSourceNotices.json (the generated third-party notices), so both have an entry."
+    },
+    {
+      "id": "RN-OTA-UNDECLARED",
+      "file": "data/openSourceNotices.json",
+      "checked": "2026-12-03",
+      "reason": "expo-updates is installed (Expo's own modules need it for reloadAsync in utils/app.ts) but disabled: ios/MusclogLiftLogRepeat/Supporting/Expo.plist has EXUpdatesEnabled false, app.json has no `updates` block, and nothing calls checkForUpdateAsync/fetchUpdateAsync. No JS is delivered outside the store build. The guard reports whichever file lists expo-updates first: package.json, or data/openSourceNotices.json (the generated third-party notices), so both have an entry."
     },
     {
       "id": "BOTH-UNSAFE-DEEPLINK",

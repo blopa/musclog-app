@@ -104,7 +104,9 @@ describe('onboarding AI choice screen', () => {
     expect(MUSCLOG_API.match(/setUseMusclogFreeTier\(/g)).toHaveLength(1);
     expect(MUSCLOG_API).toContain('setUseMusclogFreeTier(enableFreeTier)');
     expect(MUSCLOG_API.match(/finish\(true\)/g)).toHaveLength(1);
-    expect(MUSCLOG_API).toMatch(/case 'free':\s*finish\(true\);/);
+    expect(MUSCLOG_API).toMatch(
+      /case 'free':\s*(\/\/ eslint-disable-next-line [^\n]*\s*)?finish\(true\);/
+    );
   });
 
   it('opens PremiumModal as a child', () => {

@@ -3,9 +3,7 @@ import { join } from 'path';
 
 const root = join(__dirname, '..', '..');
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const { reject } = require('../../.ncurc.js') as { reject: string[] };
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const manifest = require('../../package.json') as Record<string, Record<string, string>>;
 
 const fixes = readFileSync(join(root, 'docs', 'FIXES.md'), 'utf8');

@@ -8,7 +8,6 @@ import {
   LOG_DOWNLOADS,
 } from '@/components/website/tools/workoutLogTemplateModel';
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const log = require('../generate-workout-log.js');
 
 const PUBLISHED = join(__dirname, '..', '..', 'public', 'downloads');
@@ -39,7 +38,6 @@ describe('generate-workout-log', () => {
   });
 
   it('writes a spreadsheet with the Log and Read me sheets and the importer columns', () => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const XLSX = require('xlsx');
     const book = XLSX.read(readFileSync(join(dir, log.FILES.xlsx)));
     expect(book.SheetNames).toEqual(['Log', 'Read me']);

@@ -5,6 +5,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { type EatingPhaseUI } from '@/types/EatingPhaseUI';
 
 function getPhaseColors(phase: EatingPhaseUI, theme: ReturnType<typeof useTheme>) {
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (phase) {
     case 'cutting':
       return {

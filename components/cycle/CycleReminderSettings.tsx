@@ -283,6 +283,7 @@ export function CycleReminderSettings() {
   const blocked = isDeliveryBlocked(delivery);
 
   const renderPicker = () => {
+    // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
     switch (picker) {
       case 'time':
         return (

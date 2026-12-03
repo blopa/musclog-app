@@ -1,7 +1,6 @@
 import { toPng } from 'html-to-image';
 import { useCallback, useRef, useState } from 'react';
 import type { ViewInstance } from 'react-native';
-import { View } from 'react-native';
 
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
 import { showSnackbar } from '@/utils/snackbarService';

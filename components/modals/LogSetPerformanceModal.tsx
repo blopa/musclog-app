@@ -1,5 +1,4 @@
 import { Save } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, ScrollView, Text, View } from 'react-native';
 
@@ -8,6 +7,7 @@ import { Button } from '@/components/theme/Button';
 import NewNumericalInput from '@/components/theme/NewNumericalInput';
 import { Slider } from '@/components/theme/Slider';
 import type { Units } from '@/constants/settings';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { getWeightUnitI18nKey } from '@/utils/units';
@@ -86,27 +86,36 @@ export function LogSetPerformanceModal({
   const { units: accountUnits } = useSettings();
   const units = unitsOverride ?? accountUnits;
   const weightUnitKey = getWeightUnitI18nKey(units);
-  const [rpe, setRpe] = useState(initialRpe);
-  const [weight, setWeight] = useState(initialWeight);
-  const [reps, setReps] = useState(initialReps);
-  const [partials, setPartials] = useState(
-    typeof initialPartials === 'number' ? initialPartials : 0
+  const valuesKey = visible
+    ? JSON.stringify([
+        initialWeight,
+        initialReps,
+        initialPartials,
+        initialRepsInReserve,
+        initialRpe,
+      ])
+    : undefined;
+  const initialPartialsValue = typeof initialPartials === 'number' ? initialPartials : 0;
+  const [rpe, setRpe] = useKeyedState<number>(
+    (previous) => (previous === undefined || visible ? initialRpe : previous.value),
+    [valuesKey]
   );
-  const [repsInReserve, setRepsInReserve] = useState(initialRepsInReserve);
-
-  useEffect(() => {
-    if (visible) {
-      const syncValues = () => {
-        setWeight(initialWeight);
-        setReps(initialReps);
-        setPartials(typeof initialPartials === 'number' ? initialPartials : 0);
-        setRepsInReserve(initialRepsInReserve);
-        setRpe(initialRpe);
-      };
-
-      syncValues();
-    }
-  }, [visible, initialWeight, initialReps, initialPartials, initialRepsInReserve, initialRpe]);
+  const [weight, setWeight] = useKeyedState<number>(
+    (previous) => (previous === undefined || visible ? initialWeight : previous.value),
+    [valuesKey]
+  );
+  const [reps, setReps] = useKeyedState<number>(
+    (previous) => (previous === undefined || visible ? initialReps : previous.value),
+    [valuesKey]
+  );
+  const [partials, setPartials] = useKeyedState<number>(
+    (previous) => (previous === undefined || visible ? initialPartialsValue : previous.value),
+    [valuesKey]
+  );
+  const [repsInReserve, setRepsInReserve] = useKeyedState<number>(
+    (previous) => (previous === undefined || visible ? initialRepsInReserve : previous.value),
+    [valuesKey]
+  );
 
   const handleConfirm = () => {
     onConfirm?.({ rpe, weight, reps, partials, repsInReserve });

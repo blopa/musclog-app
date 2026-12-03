@@ -1,0 +1,85 @@
+{
+  "speechRecognition": {
+    "mic": {
+      "label": "La reconnaissance vocale n’est pas configurée",
+      "hint": "Touche deux fois pour configurer la saisie vocale"
+    },
+    "row": {
+      "setupTitle": "Configurer la reconnaissance vocale",
+      "setupDescription": "Télécharge un modèle hors ligne ou choisis comment Musclog transforme la parole en texte."
+    },
+    "settings": {
+      "title": "Reconnaissance vocale",
+      "subtitle": "Saisie vocale et modèles hors ligne"
+    },
+    "setup": {
+      "title": "Configurer la reconnaissance vocale",
+      "downloadMessage": "La saisie vocale a besoin d’un moteur de reconnaissance vocale, et ce téléphone n’en a aucun que Musclog peut utiliser. Tu peux télécharger un petit modèle hors ligne ({{name}}, {{size}}). C’est facultatif, ça fonctionne sans internet, et ton audio ne quitte jamais le téléphone.",
+      "languageMessage": "La langue de Musclog n’est pas encore dans le moteur de reconnaissance vocale de ce téléphone. Télécharge-la une fois : elle fonctionnera ensuite hors connexion.",
+      "notNow": "Pas maintenant",
+      "settings": "Réglages de la reconnaissance vocale",
+      "ready": "La reconnaissance vocale est prête. Maintiens le bouton micro pour parler."
+    },
+    "unavailable": {
+      "platform": "La saisie vocale n’est pas disponible ici.",
+      "systemNoService": "Ce téléphone n’a aucun service de reconnaissance vocale que Musclog peut utiliser.",
+      "systemNotOnDevice": "La reconnaissance vocale de ce téléphone nécessite internet, or Musclog n’utilise que la reconnaissance qui fonctionne sur le téléphone.",
+      "localUnsupported": "Ce téléphone n’a pas assez de mémoire pour faire tourner un modèle de reconnaissance vocale hors ligne.",
+      "localNotInstalled": "Aucun modèle de reconnaissance vocale hors ligne n’est encore installé."
+    },
+    "status": {
+      "heading": "État",
+      "ready": {
+        "system": "Utilise la reconnaissance vocale de ton téléphone. Elle fonctionne sur le téléphone.",
+        "browser": "Utilise la reconnaissance vocale de ton navigateur.",
+        "local": "Utilise le modèle {{name}} sur ce téléphone. Il fonctionne hors ligne."
+      },
+      "needsDownload": "Aucun moteur de reconnaissance vocale n’est prêt sur ce téléphone. Télécharge un modèle hors ligne pour utiliser la saisie vocale.",
+      "needsSystemLanguage": "Le moteur de reconnaissance vocale de ton téléphone ne propose pas encore la langue de Musclog.",
+      "unavailable": "La saisie vocale n’est pas disponible sur ce téléphone."
+    },
+    "engine": {
+      "heading": "Moteur",
+      "auto": "Auto",
+      "system": "Téléphone",
+      "local": "Hors ligne",
+      "autoHint": "Utilise le moteur de ton téléphone quand il fonctionne, et un modèle hors ligne sinon.",
+      "systemHint": "Utilise uniquement le moteur de reconnaissance de ton téléphone. Il ne fonctionne plus si le téléphone n’en a pas.",
+      "localHint": "Utilise toujours un modèle hors ligne téléchargé, même si ton téléphone a son propre moteur."
+    },
+    "systemLanguage": {
+      "heading": "Langue du téléphone",
+      "description": "Installe la langue de Musclog dans le moteur de reconnaissance vocale de ton téléphone."
+    },
+    "models": {
+      "heading": "Modèles hors ligne",
+      "description": "Un seul téléchargement, et la saisie vocale fonctionne sans internet ni services Google. Ton audio ne quitte jamais le téléphone, et le modèle vient de Hugging Face.",
+      "noneFit": "Ce téléphone n’a pas assez de mémoire pour un modèle de reconnaissance vocale hors ligne.",
+      "preferred": "Modèle préféré",
+      "option": {
+        "auto": "Auto",
+        "tiny": "Tiny",
+        "base": "Base",
+        "small": "Small"
+      },
+      "note": {
+        "tiny": "Le plus rapide et le plus léger, mais le moins précis.",
+        "base": "Recommandé. Un bon équilibre entre vitesse et précision.",
+        "small": "Le plus précis, mais plus lent, et il faut un téléphone avec beaucoup de mémoire."
+      }
+    },
+    "model": {
+      "description": "Transforme ce que tu dis en texte sur ce téléphone, dans toutes les langues de Musclog.",
+      "actions": {
+        "delete": "Supprimer le modèle"
+      },
+      "delete": {
+        "title": "Supprimer ce modèle de reconnaissance vocale ?",
+        "message": "La saisie vocale ne fonctionnera plus sans internet tant que tu n’auras pas téléchargé à nouveau un modèle."
+      },
+      "state": {
+        "ready": "Prêt. Fonctionne hors ligne."
+      }
+    }
+  }
+}

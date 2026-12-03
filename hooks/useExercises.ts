@@ -148,6 +148,7 @@ export function useExercises({
 
       setExercises(exercisesList);
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'useExercises.loadExercises');
       console.error('Error loading exercises:', err);
       setExercises([]);
@@ -198,6 +199,7 @@ export function useExercises({
       setCurrentOffset((prev) => prev + moreExercises.length);
       setHasMore(page.length > batchSize);
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'useExercises.loadMoreExercises');
       console.error('Error loading more exercises:', err);
       setHasMore(false);
@@ -248,6 +250,7 @@ export function useExercises({
 
     const subscription = query.observe().subscribe({
       next: () => {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         loadInitialExercises();
       },
       error: (err) => {

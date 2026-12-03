@@ -5,8 +5,9 @@ import {
   type ComebackState,
   type ComebackTrack,
 } from '@/utils/comeback/comebackState';
+import { progressionRules } from '@/utils/rules/progression';
 
-export const COMEBACK_OFFER_MIN_GAP_DAYS = 14;
+export const COMEBACK_OFFER_MIN_GAP_DAYS = progressionRules.comeback.offerMinGapDays;
 export const COMEBACK_OFFER_REMIND_AFTER_DAYS = 30;
 
 export const COMEBACK_STALL_DAYS = 10;

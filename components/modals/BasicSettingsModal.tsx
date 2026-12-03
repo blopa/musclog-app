@@ -95,6 +95,7 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
 
   useEffect(() => {
     if (!visible) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       flushAllPendingChanges();
     }
   }, [visible, flushAllPendingChanges]);
@@ -170,6 +171,7 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
     description: lang,
     onPress: () => {
       handleChange('language', lang);
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       i18n.changeLanguage(lang);
     },
   }));
@@ -187,6 +189,7 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
       const total = await translate(language ?? EN_US);
       showSnackbar('success', total > 0 ? t(doneKey, { total }) : t(nothingKey));
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, `BasicSettingsModal.translate.${translateKind}`, { showSnackbar: false });
       showSnackbar('error', t(failedKey));
     } finally {

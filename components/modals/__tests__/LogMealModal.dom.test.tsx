@@ -1,7 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 import { LogMealModal } from '@/components/modals/LogMealModal';
-import { FoodService } from '@/database/services/FoodService';
 import { ingredientFromPickedFood } from '@/services/pickedFoodIngredient';
 import { handleError } from '@/utils/handleError';
 

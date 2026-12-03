@@ -1,0 +1,85 @@
+{
+  "speechRecognition": {
+    "mic": {
+      "label": "Spraakherkenning is niet ingesteld",
+      "hint": "Dubbeltik om spraakinvoer in te stellen"
+    },
+    "row": {
+      "setupTitle": "Spraakherkenning instellen",
+      "setupDescription": "Download een offlinemodel of kies hoe Musclog spraak naar tekst omzet."
+    },
+    "settings": {
+      "title": "Spraakherkenning",
+      "subtitle": "Spraakinvoer en offlinemodellen"
+    },
+    "setup": {
+      "title": "Spraakherkenning instellen",
+      "downloadMessage": "Spraakinvoer heeft een spraakherkenner nodig, en deze telefoon heeft er geen die Musclog kan gebruiken. Je kunt een klein offlinemodel downloaden ({{name}}, {{size}}). Het is optioneel, werkt zonder internet en je audio verlaat de telefoon nooit.",
+      "languageMessage": "De taal waarop Musclog staat, zit nog niet in de spraakherkenner van deze telefoon. Download haar één keer; daarna werkt ze offline.",
+      "notNow": "Niet nu",
+      "settings": "Spraakinstellingen",
+      "ready": "Spraakherkenning is klaar. Houd de microfoonknop ingedrukt om te spreken."
+    },
+    "unavailable": {
+      "platform": "Spraakinvoer is hier niet beschikbaar.",
+      "systemNoService": "Deze telefoon heeft geen spraakherkenningsdienst die Musclog kan gebruiken.",
+      "systemNotOnDevice": "De spraakherkenning van deze telefoon heeft internet nodig, maar Musclog gebruikt alleen herkenning die op de telefoon zelf draait.",
+      "localUnsupported": "Deze telefoon heeft niet genoeg geheugen om een offline spraakmodel te draaien.",
+      "localNotInstalled": "Er is nog geen offline spraakmodel geïnstalleerd."
+    },
+    "status": {
+      "heading": "Status",
+      "ready": {
+        "system": "Gebruikt de spraakherkenning van je telefoon. Die draait op de telefoon.",
+        "browser": "Gebruikt de spraakherkenning van je browser.",
+        "local": "Gebruikt het model {{name}} op deze telefoon. Het werkt offline."
+      },
+      "needsDownload": "Er is op deze telefoon geen spraakherkenner klaar. Download een offlinemodel om spraakinvoer te gebruiken.",
+      "needsSystemLanguage": "De spraakherkenner van je telefoon heeft de taal waarop Musclog staat nog niet.",
+      "unavailable": "Spraakinvoer is op deze telefoon niet beschikbaar."
+    },
+    "engine": {
+      "heading": "Herkenner",
+      "auto": "Automatisch",
+      "system": "Telefoon",
+      "local": "Offline",
+      "autoHint": "Gebruikt de herkenner van je telefoon als die werkt, en een offlinemodel als dat niet zo is.",
+      "systemHint": "Gebruikt alleen de eigen herkenner van je telefoon. Die werkt niet als de telefoon er geen heeft.",
+      "localHint": "Gebruikt altijd een gedownload offlinemodel, ook als je telefoon een eigen herkenner heeft."
+    },
+    "systemLanguage": {
+      "heading": "Telefoontaal",
+      "description": "Installeer de taal waarop Musclog staat in de spraakherkenner van je telefoon."
+    },
+    "models": {
+      "heading": "Offlinemodellen",
+      "description": "Eén download, en spraakinvoer werkt zonder internet en zonder Google-diensten. Je audio verlaat de telefoon nooit, en het model komt van Hugging Face.",
+      "noneFit": "Deze telefoon heeft niet genoeg geheugen voor een offline spraakmodel.",
+      "preferred": "Voorkeursmodel",
+      "option": {
+        "auto": "Automatisch",
+        "tiny": "Tiny",
+        "base": "Base",
+        "small": "Small"
+      },
+      "note": {
+        "tiny": "Het snelst en kleinst, maar het minst nauwkeurig.",
+        "base": "Aanbevolen. Een goede balans tussen snelheid en nauwkeurigheid.",
+        "small": "Het nauwkeurigst, maar trager, en het heeft een telefoon met veel geheugen nodig."
+      }
+    },
+    "model": {
+      "description": "Zet op deze telefoon wat je zegt om in tekst, in alle talen van Musclog.",
+      "actions": {
+        "delete": "Het model verwijderen"
+      },
+      "delete": {
+        "title": "Dit spraakmodel verwijderen?",
+        "message": "Spraakinvoer werkt zonder internet niet meer tot je weer een spraakmodel downloadt."
+      },
+      "state": {
+        "ready": "Klaar. Werkt offline."
+      }
+    }
+  }
+}

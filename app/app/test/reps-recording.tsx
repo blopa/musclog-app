@@ -4,15 +4,7 @@ import { copyAsync } from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import { Bluetooth, Camera, Circle, Search, Trash2 } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import {
   Camera as VisionCamera,
   useCameraFormat,

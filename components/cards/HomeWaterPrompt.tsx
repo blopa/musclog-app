@@ -1,7 +1,7 @@
 import { CheckCircle2, CircleOff, Droplets } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppState, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -13,6 +13,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { Button } from '@/components/theme/Button';
 import { SettingsService } from '@/database/services/SettingsService';
 import { UserMetricService } from '@/database/services/UserMetricService';
+import { useClock } from '@/hooks/useClock';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -22,6 +23,8 @@ import { showSnackbar } from '@/utils/snackbarService';
 import { getCurrentTimezone } from '@/utils/timezone';
 
 import { GenericCard } from './GenericCard';
+
+const CLOCK_TICK_MS = 60_000;
 
 type HomeWaterPromptProps = {
   tdee: number;
@@ -39,7 +42,6 @@ export function HomeWaterPrompt({
   const { formatRoundedDecimal } = useFormatAppNumber();
   const { showDailyWaterPrompt } = useSettings();
 
-  const [now, setNow] = useState(() => new Date());
   const [isLoadingAnswerState, setIsLoadingAnswerState] = useState(true);
   const [lastAnsweredDayMs, setLastAnsweredDayMs] = useState<number | null>(null);
   const [isActuallyVisible, setIsActuallyVisible] = useState(false);
@@ -71,22 +73,8 @@ export function HomeWaterPrompt({
     };
   }, []);
 
-  useEffect(() => {
-    const syncNow = () => setNow(new Date());
-
-    syncNow();
-    const intervalId = setInterval(syncNow, 60_000);
-    const appStateSubscription = AppState.addEventListener('change', (nextState) => {
-      if (nextState === 'active') {
-        syncNow();
-      }
-    });
-
-    return () => {
-      clearInterval(intervalId);
-      appStateSubscription.remove();
-    };
-  }, []);
+  const nowMs = useClock(CLOCK_TICK_MS);
+  const now = useMemo(() => new Date(nowMs), [nowMs]);
 
   const todayDayStartMs = useMemo(() => localDayStartMs(now), [now]);
   const isAfterPromptTime = now.getHours() >= 20;
@@ -108,11 +96,8 @@ export function HomeWaterPrompt({
       proposedWaterIntakeLiters > 0;
 
     if (shouldBeVisible) {
-      const show = () => {
-        setIsActuallyVisible(true);
-      };
-
-      show();
+      // eslint-disable-next-line react-hooks/set-state-in-effect, react-you-might-not-need-an-effect/no-chain-state-updates -- the exit animation's completion callback hides the card, so visibility must stay state that the animation effect drives
+      setIsActuallyVisible(true);
       opacity.value = withTiming(1, { duration: 400 });
       height.value = withSpring(220, { damping: 20, stiffness: 90 });
       marginBottom.value = withTiming(24, { duration: 400 });

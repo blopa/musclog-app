@@ -18,6 +18,7 @@ import { ComebackService } from '@/database/services/ComebackService';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { useActiveGym } from '@/hooks/useActiveGym';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { type ComebackSetupResult, startComeback } from '@/services/comebackSetup';
 import {
@@ -676,14 +677,10 @@ function ComebackSetupBody({
 }
 
 export function ComebackSetupModal(props: ComebackSetupModalProps) {
-  const [openings, setOpenings] = useState(0);
-  const [wasVisible, setWasVisible] = useState(props.visible);
-  if (props.visible !== wasVisible) {
-    setWasVisible(props.visible);
-    if (props.visible) {
-      setOpenings((count) => count + 1);
-    }
-  }
+  const [openings] = useKeyedState<number>(
+    (previous) => (previous?.value ?? 0) + (previous && props.visible ? 1 : 0),
+    [props.visible]
+  );
 
   return <ComebackSetupBody key={openings} {...props} />;
 }

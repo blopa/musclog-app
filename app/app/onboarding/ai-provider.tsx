@@ -86,6 +86,7 @@ export default function AiProviderScreen() {
   useEffect(() => {
     let cancelled = false;
     const providers: CoachAIProvider[] = ['gemini', 'openai', 'claude', 'on-device', 'local'];
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     Promise.all(providers.map((provider) => AiService.getAiConfigForProvider(provider))).then(
       (configs) => {
         if (!cancelled) {
@@ -112,6 +113,7 @@ export default function AiProviderScreen() {
     try {
       await work();
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'AiProviderScreen');
       setProblem(true);
     }
@@ -140,6 +142,7 @@ export default function AiProviderScreen() {
 
   const checkKey = () => {
     if (entry) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises, @typescript-eslint/no-misused-promises
       consent.request(entry, testAndUseKey);
     }
   };
@@ -177,6 +180,7 @@ export default function AiProviderScreen() {
                 subtitle={t('aiOnboarding.provider.gatewayHint')}
                 onPress={() =>
                   consent.request('gateway', () => {
+                    // eslint-disable-next-line @typescript-eslint/no-floating-promises
                     attempt(async () => {
                       await enableFreeTier();
                       await choose('gateway');
@@ -227,7 +231,10 @@ export default function AiProviderScreen() {
                 icon={Server}
                 title={t(PROVIDER_NAME_KEYS.local)}
                 subtitle={t('aiOnboarding.provider.simpleHint')}
-                onPress={() => consent.request('local', () => attempt(() => choose('local')))}
+                onPress={() =>
+                  // eslint-disable-next-line @typescript-eslint/no-misused-promises
+                  consent.request('local', () => attempt(() => choose('local')))
+                }
               />
             ) : null}
           </ListGroup>
@@ -246,7 +253,10 @@ export default function AiProviderScreen() {
                   label={t('aiOnboarding.provider.useSaved')}
                   variant="accent"
                   width="full"
-                  onPress={() => consent.request(entry, () => attempt(() => choose(entry)))}
+                  onPress={() =>
+                    // eslint-disable-next-line @typescript-eslint/no-misused-promises
+                    consent.request(entry, () => attempt(() => choose(entry)))
+                  }
                 />
               ) : null}
 

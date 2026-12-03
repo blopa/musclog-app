@@ -44,7 +44,6 @@ export const ConfettiInteractionsProvider: React.FC<{ children: React.ReactNode 
   children,
 }) => {
   const pendingRef = useRef<Set<string> | null>(null);
-  const isMountedRef = useRef(true);
   const [loadStateGate] = useState(() => {
     let resolve!: () => void;
 
@@ -57,8 +56,6 @@ export const ConfettiInteractionsProvider: React.FC<{ children: React.ReactNode 
   });
 
   useEffect(() => {
-    isMountedRef.current = true;
-
     const loadState = async () => {
       try {
         const stored = await AsyncStorage.getItem(CONFETTI_INTERACTIONS_KEY);
@@ -128,10 +125,6 @@ export const ConfettiInteractionsProvider: React.FC<{ children: React.ReactNode 
     };
 
     void loadState();
-
-    return () => {
-      isMountedRef.current = false;
-    };
   }, [loadStateGate]);
 
   const completeActivity = useCallback(

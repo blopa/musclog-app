@@ -1,5 +1,4 @@
 import { ChevronRight } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -8,6 +7,8 @@ import {
   type NutritionGoalsInitialValues,
 } from '@/components/NutritionGoalsBody';
 import { Button } from '@/components/theme/Button';
+import { useKeyedState } from '@/hooks/useKeyedState';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { isDynamicNutritionGoalValid } from '@/utils/nutritionGoalHelpers';
 import { showSnackbar } from '@/utils/snackbarService';
 
@@ -54,33 +55,13 @@ export function NutritionGoalsModal({
   hideEatingPhase = false,
 }: NutritionGoalsModalProps) {
   const { t } = useTranslation();
-  const [currentGoals, setCurrentGoals] = useState<NutritionGoals>(() =>
-    buildNutritionGoalsFromInitialValues(initialGoals)
+  const initialGoalsKey = JSON.stringify(buildNutritionGoalsFromInitialValues(initialGoals));
+  const [currentGoals, setCurrentGoals] = useKeyedState<NutritionGoals | null>(
+    () => null,
+    [visible, initialGoalsKey]
   );
-  const [isSaving, setIsSaving] = useState(false);
+  const [isSaving, setIsSaving] = useSubModalVisibility(visible);
   const isCurrentGoalsValid = isDynamicNutritionGoalValid(currentGoals);
-
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setIsSaving(false);
-      };
-
-      reset();
-    }
-  }, [visible]);
-
-  useEffect(() => {
-    if (!visible) {
-      return;
-    }
-
-    const syncGoals = () => {
-      setCurrentGoals(buildNutritionGoalsFromInitialValues(initialGoals));
-    };
-
-    syncGoals();
-  }, [initialGoals, visible]);
 
   const handleSave = async (goals: NutritionGoals) => {
     if (isSaving) {
@@ -103,7 +84,9 @@ export function NutritionGoalsModal({
   };
 
   const handleFloatingSave = async () => {
-    await handleSave(currentGoals);
+    if (currentGoals) {
+      await handleSave(currentGoals);
+    }
   };
 
   return (
@@ -123,11 +106,12 @@ export function NutritionGoalsModal({
           width="full"
           onPress={handleFloatingSave}
           loading={isSaving}
-          disabled={isSaving || !isCurrentGoalsValid}
+          disabled={isSaving || !currentGoals || !isCurrentGoalsValid}
         />
       }
     >
       <NutritionGoalsBody
+        key={initialGoalsKey}
         onSave={handleSave}
         onFormChange={setCurrentGoals}
         initialGoals={initialGoals}

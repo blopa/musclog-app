@@ -80,8 +80,11 @@ function recordingOf(locked: boolean, idle: boolean): CenterRecording {
 
 type CenterNavControlProps = {
   mode: NavCenterAction;
+  /** Speech recognition is ready: a held microphone records. */
   canRecord: boolean;
   canSwitch: boolean;
+  /** Opens the speech recognition set-up; what a microphone that cannot record does when tapped. */
+  onSetupVoice: () => void;
   cameraActive: boolean;
   onCameraPress: () => void;
   frameHeight: number;
@@ -97,6 +100,7 @@ export function CenterNavControl({
   mode,
   canRecord,
   canSwitch,
+  onSetupVoice,
   cameraActive,
   onCameraPress,
   frameHeight,
@@ -249,9 +253,11 @@ export function CenterNavControl({
     }
   };
 
-  // A camera with nothing to record is a plain button: no sliding finger to follow.
-  const hasGestures = !viaCamera || canRecord;
   const listening = phase !== 'idle';
+  // A microphone that cannot record only opens the set-up. A hold already under way is not cut off.
+  const micUnavailable = !viaCamera && !canRecord && !listening;
+  // A camera with nothing to record is a plain button: no sliding finger to follow.
+  const hasGestures = !micUnavailable && (!viaCamera || canRecord);
   const menuOpen = gesture.stage === 'menu';
   const drag =
     gesture.stage === 'menu' || gesture.stage === 'talking' ? gesture.drag : NO_CENTER_DRAG;
@@ -269,6 +275,10 @@ export function CenterNavControl({
 
   let icon = viaCamera && !listening ? Camera : Mic;
   let label = t(viaCamera && !listening ? 'common.a11y.openCamera' : 'common.a11y.holdToSpeak');
+  if (micUnavailable) {
+    label = t('speechRecognition.mic.label');
+  }
+
   if (locked) {
     icon = SendHorizontal;
     label = t('voiceInput.overlay.send');
@@ -312,10 +322,21 @@ export function CenterNavControl({
       <CenterNavButton
         icon={icon}
         accessibilityLabel={label}
+        accessibilityHint={micUnavailable ? t('speechRecognition.mic.hint') : undefined}
+        unavailable={micUnavailable}
         accessibilityActions={accessibilityActions}
         onAccessibilityAction={onAccessibilityAction}
         active={listening || menuOpen || (viaCamera && cameraActive)}
-        onPress={() => dispatch({ type: 'press' })}
+        onPress={() => {
+          if (micUnavailable) {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+            onSetupVoice();
+
+            return;
+          }
+
+          dispatch({ type: 'press' });
+        }}
         onPressIn={hasGestures ? onButtonPressIn : undefined}
         onPressOut={
           hasGestures

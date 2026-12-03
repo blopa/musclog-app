@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
 import type Food from '@/database/models/Food';
 import type { MealType } from '@/database/models/NutritionLog';
 import { NutritionService } from '@/database/services/NutritionService';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { utcDayKeyFromLocalDate } from '@/utils/calendarDate';
 import { buildCopyDaySections, type CopyDaySection } from '@/utils/copyDaySelection';
 import { handleError } from '@/utils/handleError';
@@ -37,29 +38,31 @@ export function useCopyDaySource({
   sourceDate,
   mealType,
 }: UseCopyDaySourceParams): UseCopyDaySourceResult {
-  const [recentDays, setRecentDays] = useState<RecentLoggedDay[]>([]);
-  const [isLoadingRecentDays, setIsLoadingRecentDays] = useState(false);
-  const [sections, setSections] = useState<CopyDaySection[]>([]);
-  const [isLoadingPreview, setIsLoadingPreview] = useState(false);
-  const [hasLoadedPreview, setHasLoadedPreview] = useState(false);
-
   const targetDayKey = utcDayKeyFromLocalDate(targetDate);
 
+  const recentKey = enabled ? `${targetDayKey}|${mealType ?? ''}` : null;
+
+  const [recentDays, setRecentDays] = useKeyedState<RecentLoggedDay[]>(
+    (previous) => (previous === undefined || recentKey === null ? [] : previous.value),
+    [recentKey]
+  );
+  const [isLoadingRecentDays, setIsLoadingRecentDays] = useKeyedState<boolean>(
+    (previous) => {
+      if (previous === undefined) {
+        return enabled;
+      }
+
+      return recentKey === null ? previous.value : true;
+    },
+    [recentKey]
+  );
+
   useEffect(() => {
-    let cancelled = false;
-
-    // State updates go through named helpers rather than bare setState calls in the effect
-    // body — `react-hooks/set-state-in-effect` is an error here, and this is the wrapper
-    // idiom the codebase already uses (see `useSubModalVisibility`). Don't inline them.
-    const markIdle = () => setRecentDays([]);
-    const markLoading = () => setIsLoadingRecentDays(true);
-
     if (!enabled) {
-      markIdle();
-      return;
+      return undefined;
     }
 
-    markLoading();
+    let cancelled = false;
 
     NutritionService.getRecentLoggedDays(RECENT_DAY_LIMIT, RECENT_DAY_LOOKBACK_DAYS, {
       excludeDayKey: targetDayKey,
@@ -75,6 +78,7 @@ export function useCopyDaySource({
           setRecentDays([]);
         }
 
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(error, 'copyDay.loadRecentDays', { showSnackbar: false });
       })
       .finally(() => {
@@ -86,30 +90,36 @@ export function useCopyDaySource({
     return () => {
       cancelled = true;
     };
-  }, [enabled, targetDayKey, mealType]);
+  }, [enabled, targetDayKey, mealType, setIsLoadingRecentDays, setRecentDays]);
 
   const sourceDayKey = sourceDate ? utcDayKeyFromLocalDate(sourceDate) : null;
 
+  const previewKey = enabled && sourceDate ? `${sourceDayKey}|${mealType ?? ''}` : null;
+
+  const [sections, setSections] = useKeyedState<CopyDaySection[]>(
+    (previous) => (previous === undefined || previewKey === null ? [] : previous.value),
+    [previewKey]
+  );
+  const [isLoadingPreview, setIsLoadingPreview] = useKeyedState<boolean>(
+    (previous) => {
+      if (previous === undefined) {
+        return Boolean(enabled && sourceDate);
+      }
+
+      return previewKey === null ? previous.value : true;
+    },
+    [previewKey]
+  );
+  const [hasLoadedPreview, setHasLoadedPreview] = useKeyedState<boolean>(() => false, [previewKey]);
+
   useEffect(() => {
-    let cancelled = false;
     const dayToLoad = enabled ? sourceDate : null;
 
-    const markIdle = () => {
-      setSections([]);
-      setHasLoadedPreview(false);
-    };
-
-    const markLoading = () => {
-      setIsLoadingPreview(true);
-      setHasLoadedPreview(false);
-    };
-
     if (!dayToLoad) {
-      markIdle();
-      return;
+      return undefined;
     }
 
-    markLoading();
+    let cancelled = false;
 
     const load = async () => {
       try {
@@ -141,6 +151,7 @@ export function useCopyDaySource({
           setSections([]);
         }
 
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(error, 'copyDay.loadSourceDay', { showSnackbar: false });
       } finally {
         if (!cancelled) {
@@ -150,6 +161,7 @@ export function useCopyDaySource({
       }
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     load();
 
     return () => {

@@ -102,6 +102,7 @@ export function contextGuidance(
 }
 
 export function contraceptionFromLegacy(type: string | null | undefined): ContraceptionMethod {
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (type) {
     case 'pill':
       return 'pill_unspecified';
@@ -122,6 +123,7 @@ export function contraceptionFromLegacy(type: string | null | undefined): Contra
 }
 
 export function lifeStageFromLegacy(stage: string | null | undefined): CycleLifeStage {
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (stage) {
     case 'pcos':
     case 'perimenopause':

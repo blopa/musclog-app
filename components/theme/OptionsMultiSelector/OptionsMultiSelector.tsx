@@ -1,9 +1,10 @@
 import { Check, ChevronDown, ChevronUp, StickyNote } from 'lucide-react-native';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { LinearTransition } from 'react-native-reanimated';
 
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 import { Theme } from '@/theme';
 
@@ -46,15 +47,10 @@ export function OptionsMultiSelector<T extends string | number>({
   const theme = useTheme();
   const { t } = useTranslation();
   const [selectionEnabled, setSelectionEnabled] = useState(false);
-  const [orderedOptions, setOrderedOptions] = useState<SelectorOption<T>[]>(options);
-
-  useEffect(() => {
-    const sync = () => {
-      setOrderedOptions(normalizeGroups(options));
-    };
-
-    sync();
-  }, [options]);
+  const [orderedOptions, setOrderedOptions] = useKeyedState<SelectorOption<T>[]>(
+    () => normalizeGroups(options),
+    [options]
+  );
 
   const isSelected = (id: T) => selectedIds.includes(id);
 

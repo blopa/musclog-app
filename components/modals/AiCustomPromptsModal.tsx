@@ -1,5 +1,5 @@
 import { Edit2, Plus, Trash2 } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
@@ -8,6 +8,7 @@ import { Button } from '@/components/theme/Button';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { AiCustomPrompt } from '@/database/models';
 import { useAiCustomPrompts } from '@/hooks/useAiCustomPrompts';
+import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 
@@ -25,22 +26,13 @@ export function AiCustomPromptsModal({ visible, onClose }: AiCustomPromptsModalP
   const { t } = useTranslation();
   const { prompts, deletePrompt, togglePromptActive } = useAiCustomPrompts();
 
-  const [editingPrompt, setEditingPrompt] = useState<AiCustomPrompt | null>(null);
-  const [isAddModalVisible, setIsAddModalVisible] = useState(false);
-  const [promptToDelete, setPromptToDelete] = useState<AiCustomPrompt | null>(null);
+  const [editingPrompt, setEditingPrompt] = useSubModalState<AiCustomPrompt | null>(visible, null);
+  const [isAddModalVisible, setIsAddModalVisible] = useSubModalVisibility(visible);
+  const [promptToDelete, setPromptToDelete] = useSubModalState<AiCustomPrompt | null>(
+    visible,
+    null
+  );
   const [isDeletingPrompt, setIsDeletingPrompt] = useState(false);
-
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setEditingPrompt(null);
-        setIsAddModalVisible(false);
-        setPromptToDelete(null);
-      };
-
-      reset();
-    }
-  }, [visible]);
 
   const handleDelete = async () => {
     if (!promptToDelete) {
@@ -158,6 +150,7 @@ export function AiCustomPromptsModal({ visible, onClose }: AiCustomPromptsModalP
                           key: `toggle-${prompt.id}`,
                           label: t('settings.aiSettings.promptIsActive'),
                           value: prompt.isActive,
+                          // eslint-disable-next-line @typescript-eslint/no-misused-promises
                           onValueChange: () => togglePromptActive(prompt.id),
                         },
                       ]}

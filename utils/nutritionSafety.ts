@@ -1,7 +1,8 @@
 import type { Gender } from '@/database/models/User';
 import { bmiFromWeightAndHeightM, getMinCalories } from '@/utils/nutritionCalculator';
+import { nutritionRules } from '@/utils/rules/nutrition';
 
-export const UNDERWEIGHT_BMI = 18.5;
+export const UNDERWEIGHT_BMI = nutritionRules.underweightBmi;
 
 export type GoalSafetyWarning = 'belowMinimum' | 'underweightCut' | 'goalUnderweight';
 

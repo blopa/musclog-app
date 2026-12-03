@@ -5,7 +5,6 @@
 import { renderHook } from '@testing-library/react';
 
 import { useMealTextEstimate } from '@/components/camera/useMealTextEstimate';
-import { trackMealFromVoice } from '@/utils/coachMealEstimate';
 
 const mockTrackMealFromVoice = jest.fn();
 jest.mock('@/utils/coachMealEstimate', () => ({

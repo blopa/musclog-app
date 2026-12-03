@@ -217,6 +217,7 @@ export function useSessionBleTracking({
 
         showSnackbar('success', t('workoutSession.trackingSaved', { count: sampleCount }));
       } catch (err) {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(err, 'workout-session.stopTrackingAndSave');
       } finally {
         savingRef.current = false;
@@ -281,6 +282,7 @@ export function useSessionBleTracking({
         appendBleWorkoutSamplesToNdjsonFile(tempFile, samples);
       });
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'workout-session.handleStartTracking');
     }
   }, [clearTrackingTempFile, currentSetData, workoutLog, reps, wit.connectedDevice]);
@@ -354,6 +356,7 @@ export function useSessionBleTracking({
       wasConnectedRef.current = false;
 
       if (isTrackingRef.current) {
+        // eslint-disable-next-line react-you-might-not-need-an-effect/no-adjust-state-on-prop-change -- discardTracking unsubscribes the sensor stream and deletes the recording file; a lost connection must stop that external work
         discardTracking();
         showSnackbar('error', t('workoutSession.sensorDisconnectedTracking'), {
           duration: 0,
@@ -367,6 +370,7 @@ export function useSessionBleTracking({
   }, [wit.isConnected, wit.connectedDevice, showSnackbar, t, wit.disconnect, discardTracking, wit]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-you-might-not-need-an-effect/no-adjust-state-on-prop-change -- moving to another set stops the sensor subscription and deletes the half-recorded file, which is external cleanup, not state to adjust
     discardTracking();
   }, [currentSetData?.set.id, discardTracking]);
 

@@ -16,6 +16,14 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({ formatInteger: String }),
 }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+jest.mock('@/hooks/useSpeechAvailability', () => ({
+  useSpeechAvailability: () => ({
+    readiness: 'ready',
+    provider: 'system',
+    model: null,
+    reason: null,
+  }),
+}));
 jest.mock('@/hooks/useWhatsNewChoiceValues', () => ({
   useWhatsNewChoiceValues: () => ({ values: {}, errors: {}, saving: {} }),
 }));

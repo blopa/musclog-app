@@ -46,7 +46,7 @@ const PROGRESS_TEXT_KEYS: Record<LocalModelTransferState['kind'], string> = {
   importing: 'onDeviceAi.model.state.importing',
 };
 
-type CardVariant = 'main' | 'text' | 'router';
+type CardVariant = 'main' | 'text' | 'router' | 'speech';
 
 const VARIANT_KEYS: Record<
   CardVariant,
@@ -75,6 +75,14 @@ const VARIANT_KEYS: Record<
     deleteMessage: 'onDeviceAi.routerModel.delete.message',
     ready: 'onDeviceAi.routerModel.state.ready',
   },
+  speech: {
+    heading: null,
+    description: 'speechRecognition.model.description',
+    deleteAction: 'speechRecognition.model.actions.delete',
+    deleteTitle: 'speechRecognition.model.delete.title',
+    deleteMessage: 'speechRecognition.model.delete.message',
+    ready: 'speechRecognition.model.state.ready',
+  },
   text: {
     heading: 'onDeviceAi.textModel.heading',
     description: 'onDeviceAi.textModel.description',
@@ -92,6 +100,8 @@ type LocalModelCardProps = {
   onSelectionChange?: (selection: LocalModelSelection) => void;
   allowDelete?: boolean;
   hideDownloadButton?: boolean;
+  /** One line about this particular model, shown under its size. */
+  note?: string;
 };
 
 export function LocalModelCard({
@@ -101,6 +111,7 @@ export function LocalModelCard({
   onSelectionChange,
   allowDelete = false,
   hideDownloadButton = false,
+  note,
 }: LocalModelCardProps) {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
@@ -207,6 +218,7 @@ export function LocalModelCard({
               ),
             })}
           </Text>
+          {note ? <Text style={textSecondary}>{note}</Text> : null}
           {keys.description ? (
             <Text style={textSecondary}>
               {t(keys.description, { name: DEFAULT_LOCAL_MODEL.displayName })}

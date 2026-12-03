@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
 import type { AiProviderKind } from '@/constants/ai';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { AiService } from '@/services/AiService';
 import { handleError } from '@/utils/handleError';
 import { MAX_MEAL_PHOTOS, photoLimit } from '@/utils/mealPhotoDraft';
@@ -10,13 +11,7 @@ const fallbackLimitForProvider = (aiProvider?: AiProviderKind | null): number =>
 
 export function useMealPhotoLimit(active: boolean, aiProvider?: AiProviderKind | null): number {
   const fallback = fallbackLimitForProvider(aiProvider);
-  const [limit, setLimit] = useState(fallback);
-  const [trackedProvider, setTrackedProvider] = useState(aiProvider);
-
-  if (trackedProvider !== aiProvider) {
-    setTrackedProvider(aiProvider);
-    setLimit(fallback);
-  }
+  const [limit, setLimit] = useKeyedState<number>(() => fallback, [aiProvider]);
 
   useEffect(() => {
     if (!active) {
@@ -54,7 +49,7 @@ export function useMealPhotoLimit(active: boolean, aiProvider?: AiProviderKind |
     return () => {
       cancelled = true;
     };
-  }, [active, aiProvider]);
+  }, [active, aiProvider, setLimit]);
 
   return limit;
 }

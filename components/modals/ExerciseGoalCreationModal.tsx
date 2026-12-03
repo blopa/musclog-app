@@ -19,7 +19,9 @@ import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
 import { type ProgressiveOverloadDataPoint } from '@/database/services/WorkoutAnalytics';
 import { useExercises } from '@/hooks/useExercises';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import {
   estimateConservativeTargetDate,
@@ -127,20 +129,57 @@ export default function ExerciseGoalCreationModal({
   const { locale, formatRoundedDecimal } = useFormatAppNumber();
   const weightUnitKey = getWeightUnitI18nKey(units);
 
-  const [step, setStep] = useState<CreationStep>('type');
-  const [goalType, setGoalType] = useState<ExerciseGoalType>('1rm');
-  const [selectedExercise, setSelectedExercise] = useState<ExerciseData | null>(null);
-  const [targetWeightDisplay, setTargetWeightDisplay] = useState(
-    units === 'imperial' ? '225' : '100'
-  );
-  const [sessionsPerWeek, setSessionsPerWeek] = useState(3);
-  const [targetDate, setTargetDate] = useState<Date | null>(null);
-  const [hasManuallySetTargetDate, setHasManuallySetTargetDate] = useState(false);
-  const [notes, setNotes] = useState('');
+  const closedUnits = visible ? null : units;
+  const resetOnClosedUnits = closedUnits !== null;
 
-  const [activeMuscle, setActiveMuscle] = useState<MuscleGroupFilter>('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [datePickerVisible, setDatePickerVisible] = useState(false);
+  const [step, setStep] = useKeyedState<CreationStep>(
+    (previous) => (previous === undefined || resetOnClosedUnits ? 'type' : previous.value),
+    [closedUnits]
+  );
+  const [goalType, setGoalType] = useKeyedState<ExerciseGoalType>(
+    (previous) => (previous === undefined || resetOnClosedUnits ? '1rm' : previous.value),
+    [closedUnits]
+  );
+  const [selectedExercise, setSelectedExercise] = useKeyedState<ExerciseData | null>(
+    (previous) => (previous === undefined || resetOnClosedUnits ? null : previous.value),
+    [closedUnits]
+  );
+  const [targetWeightDisplay, setTargetWeightDisplay] = useKeyedState<string>(
+    (previous) => {
+      if (previous === undefined || resetOnClosedUnits) {
+        return units === 'imperial' ? '225' : '100';
+      }
+
+      return previous.value;
+    },
+    [closedUnits]
+  );
+  const [sessionsPerWeek, setSessionsPerWeek] = useKeyedState<number>(
+    (previous) => (previous === undefined || resetOnClosedUnits ? 3 : previous.value),
+    [closedUnits]
+  );
+  const [targetDate, setTargetDate] = useKeyedState<Date | null>(
+    (previous) => (previous === undefined || resetOnClosedUnits ? null : previous.value),
+    [closedUnits]
+  );
+  const [hasManuallySetTargetDate, setHasManuallySetTargetDate] = useKeyedState<boolean>(
+    (previous) => (previous === undefined || resetOnClosedUnits ? false : previous.value),
+    [closedUnits]
+  );
+  const [notes] = useKeyedState<string>(
+    (previous) => (previous === undefined || resetOnClosedUnits ? '' : previous.value),
+    [closedUnits]
+  );
+
+  const [activeMuscle, setActiveMuscle] = useKeyedState<MuscleGroupFilter>(
+    (previous) => (previous === undefined || resetOnClosedUnits ? 'all' : previous.value),
+    [closedUnits]
+  );
+  const [searchQuery, setSearchQuery] = useKeyedState<string>(
+    (previous) => (previous === undefined || resetOnClosedUnits ? '' : previous.value),
+    [closedUnits]
+  );
+  const [datePickerVisible, setDatePickerVisible] = useSubModalVisibility(visible);
 
   const {
     exercises: allExercises,
@@ -157,42 +196,24 @@ export default function ExerciseGoalCreationModal({
   });
 
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
-  const [exerciseDataPoints, setExerciseDataPoints] = useState<ProgressiveOverloadDataPoint[]>([]);
-  const [current1RM, setCurrent1RM] = useState<number | null>(null);
+  const [exerciseDataPoints, setExerciseDataPoints] = useKeyedState<ProgressiveOverloadDataPoint[]>(
+    (previous) => (previous === undefined || resetOnClosedUnits ? [] : previous.value),
+    [closedUnits]
+  );
+  const [current1RM, setCurrent1RM] = useKeyedState<number | null>(
+    (previous) => (previous === undefined || resetOnClosedUnits ? null : previous.value),
+    [closedUnits]
+  );
   const [bodyWeight, setBodyWeight] = useState(0);
   const [userGender, setUserGender] = useState<'male' | 'female' | 'other'>('other');
 
   useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setStep('type');
-        setGoalType('1rm');
-        setSelectedExercise(null);
-        setTargetWeightDisplay(units === 'imperial' ? '225' : '100');
-        setSessionsPerWeek(3);
-        setTargetDate(null);
-        setHasManuallySetTargetDate(false);
-        setNotes('');
-        setExerciseDataPoints([]);
-        setCurrent1RM(null);
-        setActiveMuscle('all');
-        setSearchQuery('');
-      };
-
-      reset();
-      return;
-    }
-  }, [visible, units]);
-
-  useEffect(() => {
     if (selectedExercise && goalType === '1rm') {
-      const initLoading = () => {
-        setIsLoadingHistory(true);
-        setTargetDate(null);
-        setHasManuallySetTargetDate(false);
-      };
-
-      initLoading();
+      // eslint-disable-next-line react-hooks/set-state-in-effect, react-you-might-not-need-an-effect/no-adjust-state-on-prop-change -- the reset must run on each selection, goal type or units change; a single key cannot track them
+      setIsLoadingHistory(true);
+      setTargetDate(null);
+      setHasManuallySetTargetDate(false);
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       Promise.all([
         WorkoutAnalytics.getProgressiveOverloadData(selectedExercise.id),
         WorkoutAnalytics.getRecentFirstSetAverage1RM(selectedExercise.id),
@@ -232,7 +253,16 @@ export default function ExerciseGoalCreationModal({
         })
         .finally(() => setIsLoadingHistory(false));
     }
-  }, [selectedExercise, goalType, units]);
+  }, [
+    selectedExercise,
+    goalType,
+    units,
+    setCurrent1RM,
+    setExerciseDataPoints,
+    setHasManuallySetTargetDate,
+    setTargetDate,
+    setTargetWeightDisplay,
+  ]);
 
   useEffect(() => {
     if (
@@ -259,23 +289,17 @@ export default function ExerciseGoalCreationModal({
       muscleGroup: selectedExercise.muscleGroup || null,
     });
 
-    const setDate = () => {
-      if (proj.projectedDate) {
-        setTargetDate(proj.projectedDate);
-      } else {
-        setTargetDate(
-          estimateConservativeTargetDate(current1RM, targetKg, {
-            bodyWeightKg: bodyWeight,
-            loadMultiplier: selectedExercise.loadMultiplier ?? 1.0,
-            gender: userGender,
-            muscleGroup: selectedExercise.muscleGroup || null,
-          })
-        );
-      }
-    };
-
-    setDate();
+    setTargetDate(
+      proj.projectedDate ??
+        estimateConservativeTargetDate(current1RM, targetKg, {
+          bodyWeightKg: bodyWeight,
+          loadMultiplier: selectedExercise.loadMultiplier ?? 1.0,
+          gender: userGender,
+          muscleGroup: selectedExercise.muscleGroup || null,
+        })
+    );
   }, [
+    setTargetDate,
     targetWeightDisplay,
     selectedExercise,
     goalType,
@@ -357,7 +381,7 @@ export default function ExerciseGoalCreationModal({
 
       setStep('summary');
     }
-  }, [step, targetDate]);
+  }, [step, targetDate, setStep, setTargetDate]);
 
   const handleSelectExercise = useCallback(
     (id: string) => {
@@ -373,7 +397,7 @@ export default function ExerciseGoalCreationModal({
         handleNext();
       }
     },
-    [allExercises, handleNext]
+    [allExercises, handleNext, setSelectedExercise]
   );
 
   const projection = useMemo<ProjectionResult | null>(() => {
@@ -487,7 +511,7 @@ export default function ExerciseGoalCreationModal({
             <ActivityIndicator size="small" color={theme.colors.accent.primary} />
           ) : null}
           {!isLoadingHistory ? (
-            <View className="bg-surface-variant rounded-card p-4">
+            <View className="rounded-card bg-bg-tint p-4">
               {current1RM !== null ? (
                 <Text className="text-sm text-text-primary">
                   {t('exerciseGoals.creation.currentEstimated1RM', {
@@ -609,7 +633,7 @@ export default function ExerciseGoalCreationModal({
             </View>
           ) : null}
 
-          <View className="bg-surface-variant mt-4 flex-row items-start gap-3 rounded-card p-4">
+          <View className="mt-4 flex-row items-start gap-3 rounded-card bg-bg-tint p-4">
             <Lightbulb size={20} color={theme.colors.accent.primary} />
             <Text className="flex-1 text-sm text-text-secondary">
               {isRealistic

@@ -24,6 +24,7 @@ import { AppLockOverlay } from '@/components/lock/AppLockOverlay';
 import { MenstrualCycleProvider } from '@/components/MenstrualCycleContext';
 import { singleTabsRouter } from '@/components/navigation/singleTabsRouter';
 import { SnackbarHost } from '@/components/SnackbarHost';
+import { SpeechSetupHost } from '@/components/speech/SpeechSetupHost';
 import { isStaticExport } from '@/constants/platform';
 import { AppLockProvider } from '@/context/AppLockContext';
 import { CoachPersonaProvider } from '@/context/CoachPersonaContext';
@@ -36,7 +37,6 @@ import { UnreadChatProvider } from '@/context/UnreadChatContext';
 import { VoiceCommandProvider } from '@/context/VoiceCommandContext';
 import { WebModalShellProvider } from '@/context/WebModalShellContext';
 import { runWebPreMigrationBackupIfNeeded } from '@/database/preMigrationBackup';
-import { handleError } from '@/utils/handleError';
 import { WidgetSync } from '@/widgets/WidgetSync';
 
 // Fix NativeWind className support on iOS for these components
@@ -143,6 +143,7 @@ function RootLayout() {
                                     <CoachProvider>
                                       <VoiceCommandProvider>
                                         <AppContent />
+                                        <SpeechSetupHost />
                                       </VoiceCommandProvider>
                                     </CoachProvider>
                                   </CoachPersonaProvider>

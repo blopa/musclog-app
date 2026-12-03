@@ -8,10 +8,11 @@ import {
   type ComebackState,
   MAX_WEEK_SHIFT,
 } from '@/utils/comeback/comebackState';
+import { progressionRules } from '@/utils/rules/progression';
 
-export const COMEBACK_RAMP_WEEKS = 4;
+export const COMEBACK_RAMP_WEEKS = progressionRules.comeback.rampWeeks;
 
-export const COMEBACK_MAX_LOAD_FACTOR = 0.95;
+export const COMEBACK_MAX_LOAD_FACTOR = progressionRules.comeback.maxLoadFactor;
 
 export type ComebackPhase = 'none' | 'ramp' | 'graduated' | 'ended';
 
@@ -22,16 +23,11 @@ export type WorkoutRamp = {
   week: number;
 };
 
-const BASE_LOAD_FACTOR: Record<BreakLength, number> = {
-  under1m: 0.9,
-  '1to3m': 0.8,
-  '3to6m': 0.7,
-  over6m: 0.6,
-};
-const DEFAULT_BREAK_LENGTH: BreakLength = '1to3m';
+const BASE_LOAD_FACTOR: Record<BreakLength, number> = progressionRules.comeback.baseLoadFactor;
+const DEFAULT_BREAK_LENGTH: BreakLength = progressionRules.comeback.defaultBreakLength;
 
-const RAMP_TARGET_RIR = [4, 3, 3, 2] as const;
-const RAMP_LOAD_STEP = [0, 0.1, 0.2, 0.3] as const;
+const RAMP_TARGET_RIR: readonly number[] = progressionRules.comeback.rampTargetRir;
+const RAMP_LOAD_STEP: readonly number[] = progressionRules.comeback.rampLoadStep;
 
 export function calendarComebackWeek(startedAt: number, today: number): number {
   return Math.floor(Math.max(0, differenceInCalendarDays(today, startedAt)) / 7) + 1;
@@ -76,16 +72,10 @@ export function workoutRamp(answers: ComebackAnswers, week: number): WorkoutRamp
   const base = BASE_LOAD_FACTOR[answers.breakLength ?? DEFAULT_BREAK_LENGTH];
   const lowEnergy = answers.energy === 'low';
 
-  let maxWorkingSets: number | null;
-  if (week === 1) {
-    maxWorkingSets = lowEnergy ? 1 : 2;
-  } else if (week === 2) {
-    maxWorkingSets = 2;
-  } else if (week === 3) {
-    maxWorkingSets = 3;
-  } else {
-    maxWorkingSets = null;
-  }
+  const maxWorkingSets =
+    week === 1 && lowEnergy
+      ? progressionRules.comeback.lowEnergyWeek1MaxWorkingSets
+      : (progressionRules.comeback.maxWorkingSetsByWeek[index] ?? null);
 
   return {
     loadFactor: round2(Math.min(COMEBACK_MAX_LOAD_FACTOR, base + RAMP_LOAD_STEP[index])),

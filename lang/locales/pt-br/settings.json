@@ -457,6 +457,27 @@
         "body": "Quando você usa um recurso de IA, o que ele precisa é enviado para {{provider}} com a sua própria chave de API: suas mensagens e fotos de refeições, e detalhes como idade, sexo, peso, gordura corporal, treinos e refeições, incluindo os importados do Health Connect ou do Apple Health. O {{provider}} trata esses dados segundo os próprios termos e política de privacidade, e valem as regras de idade dele.",
         "localBody": "Quando você usa um recurso de IA, o que ele precisa é enviado para o endereço do servidor que você configurou: suas mensagens e fotos de refeições, e detalhes como idade, sexo, peso, gordura corporal, treinos e refeições, incluindo os importados do Health Connect ou do Apple Health. Quem administra esse servidor pode ver esses dados. Um endereço que começa com http:// os envia sem criptografia.",
         "confirm": "Concordo e usar"
+      },
+      "order": {
+        "title": "Quem responde primeiro",
+        "description": "O primeiro provedor que você ativou responde às suas solicitações de IA. Mova os provedores para cima ou para baixo para mudar a ordem.",
+        "moveUp": "Mover {{provider}} para cima",
+        "moveDown": "Mover {{provider}} para baixo",
+        "reset": "Voltar à ordem padrão",
+        "providers": {
+          "hosted": "Musclog Iron",
+          "gateway": "Nível gratuito Musclog",
+          "on-device": "IA no dispositivo",
+          "local": "Servidor local",
+          "gemini": "Google Gemini",
+          "openai": "OpenAI",
+          "claude": "Claude"
+        }
+      },
+      "fallback": {
+        "toggle": "Tentar o próximo se falhar",
+        "toggleSubtitle": "Se o primeiro provedor não conseguir responder (sem conexão, tempo esgotado, cota esgotada), o mesmo pedido é enviado ao próximo da lista. Seu texto e as fotos, se houver, vão então para esse provedor. Só são usados os provedores que você ativou, e os planos nunca são enviados para a IA no dispositivo.",
+        "used": "{{from}} não respondeu, então {{to}} respondeu."
       }
     },
     "aiBehavior": {

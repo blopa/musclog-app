@@ -147,6 +147,7 @@ export function OpticalReceiveModal({
       setRestored(true);
       showSnackbar('success', t('opticalTransfer.receive.restored'));
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'OpticalReceiveModal.handleRestore', {
         snackbarMessage: t('opticalTransfer.receive.restoreFailed'),
       });
@@ -173,6 +174,7 @@ export function OpticalReceiveModal({
         showSnackbar('success', shareSavedSentence({ envelope, formatInteger, result, t }).title);
         onShareImported?.();
       } catch (error) {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(error, 'OpticalReceiveModal.handleSaveShare', {
           snackbarMessage: t('opticalTransfer.share.saveFailed'),
         });
@@ -202,6 +204,7 @@ export function OpticalReceiveModal({
         isLoading: restoring,
         message: t('opticalTransfer.receive.confirmMessage'),
         onClose: () => setConfirmVisible(false),
+        // eslint-disable-next-line @typescript-eslint/no-misused-promises
         onConfirm: handleRestore,
         title: t('opticalTransfer.receive.confirmTitle'),
         warning: t('opticalTransfer.receive.confirmWarning'),

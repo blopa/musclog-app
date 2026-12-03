@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
@@ -7,6 +6,8 @@ import { Button } from '@/components/theme/Button';
 import { Slider } from '@/components/theme/Slider';
 import { TextInput } from '@/components/theme/TextInput';
 import { type MealType } from '@/database/models/NutritionLog';
+import { useKeyedState } from '@/hooks/useKeyedState';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 
@@ -29,24 +30,17 @@ export function SaveForLaterPortionModal({
 }: Props) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const [percentage, setPercentage] = useState(100);
-  const [note, setNote] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [percentage, setPercentage] = useKeyedState<number>(
+    (previous) => (previous === undefined || visible ? 100 : previous.value),
+    [visible]
+  );
+  const [note, setNote] = useKeyedState<string>(
+    (previous) => (previous === undefined || visible ? '' : previous.value),
+    [visible]
+  );
+  const [isSubmitting, setIsSubmitting] = useSubModalVisibility(visible);
 
   const isBusy = isLoading || isSubmitting;
-
-  useEffect(() => {
-    const syncOrReset = () => {
-      if (visible) {
-        setPercentage(100);
-        setNote('');
-      } else {
-        setIsSubmitting(false);
-      }
-    };
-
-    syncOrReset();
-  }, [visible]);
 
   const handleConfirm = async () => {
     if (isBusy) {

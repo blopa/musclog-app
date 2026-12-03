@@ -84,7 +84,7 @@ export function MacrosPizzaChart({
           >
             {insightMessage?.title || t('nutritionGoals.balance')}
           </Text>
-          <Text className="text-md font-bold text-text-primary">
+          <Text className="font-bold text-text-primary">
             {insightMessage?.subtitle || t('nutritionGoals.optimal')}
           </Text>
         </View>

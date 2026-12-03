@@ -605,7 +605,7 @@
     "privacy": {
       "titleStart": "Datenschutz",
       "titleHighlight": "erklärung",
-      "lastUpdated": "Zuletzt aktualisiert: 29. November 2026",
+      "lastUpdated": "Zuletzt aktualisiert: 2. Dezember 2026",
       "highlights": {
         "dataProtection": {
           "title": "Datenschutz",
@@ -693,7 +693,7 @@
             "content": "Um ihre Funktionen bereitzustellen, kann die App die folgenden Berechtigungen anfragen. Daten, die dadurch erlangt werden, bleiben auf deinem Gerät, sofern diese Datenschutzerklärung nichts anderes sagt:",
             "items": [
               "Kamera: um Lebensmittel-Barcodes und Nährwertetiketten zu scannen, Mahlzeitenfotos aufzunehmen und Daten von einem anderen Gerät über QR-Codes zu empfangen.",
-              "Mikrofon: nur solange du die Mikrofon-Taste gedrückt hältst, um deine Sprache in Text umzuwandeln. Musclog bittet die Spracherkennung deines Geräts, offline zu arbeiten, und speichert oder sendet das Audio nicht. Wenn KI-Funktionen eingerichtet sind, geht der erkannte Text (niemals das Audio) wie eine getippte Nachricht an die KI, die du gewählt hast, damit sie herausfindet, was zu tun ist. Mit KI auf dem Gerät bleibt er auf deinem Gerät. In der Webversion erkennt stattdessen dein Browser die Sprache und sendet das Audio dafür möglicherweise an die Server seines Herstellers (bei Chrome zum Beispiel an Google). Musclog weist dich vor der ersten Nutzung darauf hin und empfängt und speichert das Audio nie.",
+              "Mikrofon: nur solange du die Mikrofon-Taste gedrückt hältst, um deine Sprache in Text umzuwandeln. Musclog bittet die Spracherkennung deines Geräts, offline zu arbeiten. Hat dein Gerät keine, die Musclog nutzen kann, kannst du ein Offline-Spracherkennungsmodell herunterladen, das Sprache dann auf deinem Gerät in Text umwandelt. Musclog speichert oder sendet das Audio nie und nutzt auf einem Telefon keinen Online-Spracherkennungsdienst. Wenn KI-Funktionen eingerichtet sind, geht der erkannte Text (niemals das Audio) wie eine getippte Nachricht an die KI, die du gewählt hast, damit sie herausfindet, was zu tun ist. Mit KI auf dem Gerät bleibt er auf deinem Gerät. In der Webversion erkennt stattdessen dein Browser die Sprache und sendet das Audio dafür möglicherweise an die Server seines Herstellers (bei Chrome zum Beispiel an Google). Musclog weist dich vor der ersten Nutzung darauf hin und empfängt und speichert das Audio nie.",
               "Health Connect oder Apple Health: siehe „Health Connect und Apple Health“ oben.",
               "Benachrichtigungen, exakte Alarme und Start nach dem Neustart: um Erinnerungen an Training, Pausentimer, Ernährung und Zyklus pünktlich anzuzeigen, auch nach einem Neustart deines Geräts.",
               "Biometrie (Fingerabdruck oder Gesicht): um die App oder Teile davon zu sperren, falls du das einschaltest.",
@@ -759,7 +759,7 @@
           "title": "Weitergabe deiner personenbezogenen Daten",
           "items": [
             "An die Anbieter, die du wählst: Lebensmittelsuchen gehen an die Lebensmitteldatenbank, die du auswählst, und KI-Anfragen an den KI-Anbieter, den du konfigurierst.",
-            "Mit Hugging Face, wenn du das KI-Modell auf dem Gerät herunterladen möchtest: Wie bei jedem Datei-Download teilt die Anfrage Hugging Face die IP-Adresse deines Geräts mit. Das Modell läuft danach auf deinem Gerät, und was du es fragst, bleibt auf deinem Gerät.",
+            "Mit Hugging Face, wenn du das KI-Modell auf dem Gerät oder ein Offline-Spracherkennungsmodell herunterladen möchtest: Wie bei jedem Datei-Download teilt die Anfrage Hugging Face die IP-Adresse deines Geräts mit. Das Modell läuft danach auf deinem Gerät, und was du es fragst oder ihm sagst, bleibt auf deinem Gerät.",
             "An Dienstleister, die Teile des Dienstes für uns betreiben: Sentry (Absturzberichte, Berichte, die du über KI-Antworten sendest, und Fehlerberichte des Dienstes von Musclog Iron, die keine Nachrichteninhalte oder Kennungen enthalten), OpenRouter und Google (die kostenlose Option Musclog AI), Cloudflare, OpenRouter oder Otari sowie RevenueCat (Musclog Iron), RevenueCat (Unterstützungskäufe), GitHub und Cloudflare (Hosting der Website) und Google Analytics (die Website, nur nachdem du Analysen akzeptiert hast).",
             "Wenn es das Gesetz verlangt, wie unter „Offenlegung deiner personenbezogenen Daten“ beschrieben.",
             "Mit deiner Einwilligung, etwa wenn du Daten selbst exportierst oder teilst.",

@@ -16,8 +16,8 @@ import { type ActivityWidgetSnapshot, INITIAL_ACTIVITY_SNAPSHOT } from './activi
 // A 2×1 widget: a label and two rows of 15 squares per source, nothing else (the squares are the
 // content; a title row would not fit one cell's height). The widget runtime has no weights and no
 // gap arrangement, so a square is a fixed-size Box with a Spacer before every square but the first:
-// 15 squares at 4dp with 2dp gaps are 88dp, which with 10dp of padding a side fits the narrowest
-// 2-cell footprint (110dp). A launcher cell is often wider, so the block is centred rather than
+// 15 squares at 8dp with 2dp gaps are 148dp, which with 4dp of padding a side fits a 2-cell
+// footprint (about 156dp or more on phones). A launcher cell is often wider, so the block is centred rather than
 // left-aligned against an empty right half. Glance containers take at most 10 children, so each
 // row is three groups of five squares, never fifteen loose ones. The root must stay a Button: it
 // is the interaction target the native provider turns into the deep link.
@@ -41,7 +41,7 @@ function ActivityHeatmapWidget(props: ActivityWidgetSnapshot) {
               const square = (
                 <Box
                   key={`${rowKey}-${groupIndex}-${index}`}
-                  modifiers={[size(4, 7), background(props.levelColors[level]), cornerRadius(2)]}
+                  modifiers={[size(8, 9), background(props.levelColors[level]), cornerRadius(2)]}
                 />
               );
               return groupIndex === 0 && index === 0
@@ -88,13 +88,13 @@ function ActivityHeatmapWidget(props: ActivityWidgetSnapshot) {
         <Column
           verticalArrangement="center"
           horizontalAlignment="center"
-          modifiers={[fillMaxSize(), padding(10, 6, 10, 6)]}
+          modifiers={[fillMaxSize(), padding(4, 6, 4, 6)]}
         >
           <Column horizontalAlignment="start">
             {props.rows.map((row, rowIndex) => (
               <Column key={row.key} horizontalAlignment="start">
-                {rowIndex > 0 ? <Spacer modifiers={[height(4)]} /> : null}
-                <Text style={{ fontSize: 10 }} color={palette.secondary} maxLines={1}>
+                {rowIndex > 0 ? <Spacer modifiers={[height(6)]} /> : null}
+                <Text style={{ fontSize: 11 }} color={palette.secondary} maxLines={1}>
                   {row.label}
                 </Text>
                 <Spacer modifiers={[height(2)]} />

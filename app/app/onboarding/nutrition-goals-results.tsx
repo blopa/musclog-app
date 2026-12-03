@@ -119,6 +119,7 @@ export default function NutritionGoalsResults() {
       }
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     loadPlan();
 
     return () => {
@@ -704,7 +705,7 @@ export default function NutritionGoalsResults() {
               }}
             >
               <Text
-                className="text-primary mb-1 text-center text-xs font-semibold"
+                className="mb-1 text-center text-xs font-semibold"
                 style={{
                   color: theme.colors.accent.primary,
                   fontSize: theme.typography.fontSize.xxs,
@@ -1010,7 +1011,7 @@ export default function NutritionGoalsResults() {
                         {formattedWeightChange}
                       </Text>
                       <Text
-                        className="text-primary text-xl font-bold"
+                        className="text-xl font-bold"
                         style={{
                           color: theme.colors.accent.primary,
                           fontSize: theme.typography.fontSize.xl,

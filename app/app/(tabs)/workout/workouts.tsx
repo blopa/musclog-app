@@ -9,7 +9,7 @@ import {
   Target,
   Trash2,
 } from 'lucide-react-native';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -48,6 +48,7 @@ import { WorkoutPlanService } from '@/database/services/WorkoutPlanService';
 import { ActiveWorkoutExistsError, WorkoutService } from '@/database/services/WorkoutService';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
 import { useIncomingOpenLink } from '@/hooks/useOpenLinkHandler';
 import { useSettings } from '@/hooks/useSettings';
@@ -82,30 +83,19 @@ export default function WorkoutsScreen() {
   const { aiProvider, isAiConfigured } = useSettings();
   const canGenerateWithAi =
     isAiConfigured && !intentionNeedsCloudAi(GENERATE_MY_WORKOUTS, aiProvider ?? '');
-  const [previewTarget, setPreviewTarget] = useState<PreviewTarget | null>(null);
+  const [previewTarget, setPreviewTarget] = useKeyedState<PreviewTarget | null>(
+    (previous) => {
+      const id = params.previewTemplateId?.trim();
+      return id ? { templateId: id } : (previous?.value ?? null);
+    },
+    [params.previewTemplateId]
+  );
   const previewTemplateId = previewTarget?.templateId ?? null;
 
-  useEffect(() => {
-    const id = params.previewTemplateId?.trim();
-    if (id) {
-      // Through a named helper rather than a bare setState in the effect body:
-      // `react-hooks/set-state-in-effect` is an error in this repo, and this is the wrapper idiom
-      // it already uses elsewhere (`useCopyDaySource`, `CoachQuickSettingsModal`). Don't inline it.
-      const openPreview = () => setPreviewTarget({ templateId: id });
-      openPreview();
-    }
-  }, [params.previewTemplateId]);
-
   const reminderContext = parseWorkoutReminderParams(params);
-  const [handledReminder, setHandledReminder] = useState<string | undefined>(undefined);
-  const [explainedReminder, setExplainedReminder] =
-    useState<ReturnType<typeof parseWorkoutReminderParams>>(null);
-  if (params.reminderTemplateId !== handledReminder) {
-    setHandledReminder(params.reminderTemplateId);
-    if (reminderContext) {
-      setExplainedReminder(reminderContext);
-    }
-  }
+  const [explainedReminder, setExplainedReminder] = useKeyedState<
+    ReturnType<typeof parseWorkoutReminderParams>
+  >((previous) => reminderContext ?? previous?.value ?? null, [params.reminderTemplateId]);
 
   const closeReminderExplainer = () => {
     setExplainedReminder(null);
@@ -172,6 +162,7 @@ export default function WorkoutsScreen() {
 
   useFocusEffect(
     useCallback(() => {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       WorkoutService.getActiveWorkout().then(setInterruptedWorkoutLog);
     }, [])
   );
@@ -181,6 +172,7 @@ export default function WorkoutsScreen() {
 
   const handleActiveWorkoutExists = useCallback(() => {
     showSnackbar('error', t('workouts.interruptedSession.alreadyActive'));
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     WorkoutService.getActiveWorkout().then(setInterruptedWorkoutLog);
   }, [showSnackbar, t]);
 
@@ -236,6 +228,7 @@ export default function WorkoutsScreen() {
           return;
         }
 
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(err, 'workouts.handleStartWorkout', {
           snackbarMessage: t('errors.somethingWentWrong'),
         });
@@ -607,6 +600,7 @@ export default function WorkoutsScreen() {
               setTodayCardRefreshKey((key) => key + 1);
             } catch (err) {
               console.error('Error discarding interrupted workout:', err);
+              // eslint-disable-next-line @typescript-eslint/no-floating-promises
               handleError(err, 'workouts.discardInterrupted');
               showSnackbar('error', t('errors.somethingWentWrong'));
             } finally {

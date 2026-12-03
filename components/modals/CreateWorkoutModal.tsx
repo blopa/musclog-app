@@ -1,5 +1,5 @@
 import { ChevronRight, Plus, PlusSquare, Sparkles } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -19,6 +19,7 @@ import { WORKOUT_TYPES } from '@/constants/workoutTypes';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { useWorkoutForm } from '@/hooks/useWorkoutForm';
 import { getWeekdayLabels } from '@/utils/workout';
@@ -44,19 +45,9 @@ export default function CreateWorkoutModal({
   const { t } = useTranslation();
   const { isAiConfigured } = useSettings();
 
-  const [addExerciseVisible, setAddExerciseVisible] = useState(false);
+  const [addExerciseVisible, setAddExerciseVisible] = useSubModalVisibility(visible);
   const [ruleExerciseId, setRuleExerciseId] = useState<string | null>(null);
   const { formatInteger } = useFormatAppNumber();
-
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setAddExerciseVisible(false);
-      };
-
-      reset();
-    }
-  }, [visible]);
 
   const {
     workoutTitle,

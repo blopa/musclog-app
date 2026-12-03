@@ -20,7 +20,7 @@ export function RestTimerControls({ onMinus5s, onSkipRest, onPlus5s }: RestTimer
     <View className="w-full max-w-sm gap-3">
       <View className="flex-row items-center gap-3">
         <Pressable
-          className="active:bg-bg-card-elevated h-12 flex-1 items-center justify-center rounded-control border bg-bg-tint/80 active:scale-95"
+          className="h-12 flex-1 items-center justify-center rounded-control border bg-bg-tint/80 active:scale-95 active:bg-bg-cardElevated"
           style={{ borderColor: theme.colors.overlay.ink5 }}
           onPress={onMinus5s}
         >
@@ -28,7 +28,7 @@ export function RestTimerControls({ onMinus5s, onSkipRest, onPlus5s }: RestTimer
         </Pressable>
 
         <Pressable
-          className="active:bg-bg-card-elevated h-12 flex-1 items-center justify-center rounded-control border bg-bg-tint/80 active:scale-95"
+          className="h-12 flex-1 items-center justify-center rounded-control border bg-bg-tint/80 active:scale-95 active:bg-bg-cardElevated"
           style={{ borderColor: theme.colors.overlay.ink5 }}
           onPress={onPlus5s}
         >

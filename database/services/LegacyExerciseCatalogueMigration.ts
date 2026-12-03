@@ -1,4 +1,4 @@
-import { type Model, Q } from '@nozbe/watermelondb';
+import { type Model } from '@nozbe/watermelondb';
 
 import { database } from '@/database/database-instance';
 import Exercise from '@/database/models/Exercise';

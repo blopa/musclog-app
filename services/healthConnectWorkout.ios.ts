@@ -41,6 +41,7 @@ function mapWorkoutTypeToActivity(
   workoutType: string | undefined,
   activity?: 'walk' | 'run'
 ): WorkoutActivityType {
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (resolveHealthActivity(workoutType, activity)) {
     case 'walking':
       return WorkoutActivityType.walking;
@@ -149,6 +150,7 @@ export async function writeWorkoutToHealthConnect(
 
     return workout.uuid;
   } catch (error) {
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     handleError(error, 'healthConnectWorkout.ios.writeWorkoutToHealthConnect');
     console.warn('[healthConnectWorkout.iOS] Failed to write workout:', error);
     return undefined;

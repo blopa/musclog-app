@@ -1,5 +1,6 @@
 import type { Units } from '@/constants/settings';
 import type { EquipmentType } from '@/database/models/Exercise';
+import { trainingRules } from '@/utils/rules/training';
 
 import { displayToKg } from './unitConversion';
 
@@ -50,13 +51,13 @@ export const BAR_LOADED_EQUIPMENT: readonly EquipmentType[] = ['barbell', 'smith
 export const isBarLoadedEquipment = (equipmentType: EquipmentType | string | null | undefined) =>
   !!equipmentType && (BAR_LOADED_EQUIPMENT as readonly string[]).includes(equipmentType);
 
-export const DEFAULT_BAR_WEIGHT_KG = 20;
-export const DEFAULT_WEIGHT_INCREMENT_KG = 2.5;
+export const DEFAULT_BAR_WEIGHT_KG = trainingRules.load.barWeight.metric;
+export const DEFAULT_WEIGHT_INCREMENT_KG = trainingRules.load.weightIncrement.metric;
 
-const COMMERCIAL_PLATE_COUNT = 20;
+const COMMERCIAL_PLATE_COUNT = trainingRules.load.commercialPlateCount;
 
-const METRIC_PLATES_KG = [25, 20, 15, 10, 5, 2.5, 1.25] as const;
-const IMPERIAL_PLATES_LB = [45, 35, 25, 10, 5, 2.5] as const;
+const METRIC_PLATES_KG = trainingRules.load.plates.metric;
+const IMPERIAL_PLATES_LB = trainingRules.load.plates.imperial;
 
 export const GYM_WEIGHT_STORAGE_DECIMALS = 7;
 export const toStoredGymWeightKg = (value: number): number => {
@@ -75,13 +76,13 @@ export function defaultPlates(units: Units): GymPlate[] {
 
 export function defaultBarWeightKg(units: Units): number {
   return units === 'imperial'
-    ? toStoredGymWeightKg(displayToKg(45, 'imperial'))
+    ? toStoredGymWeightKg(displayToKg(trainingRules.load.barWeight.imperial, 'imperial'))
     : DEFAULT_BAR_WEIGHT_KG;
 }
 
 export function defaultWeightIncrementKg(units: Units): number {
   return units === 'imperial'
-    ? toStoredGymWeightKg(displayToKg(5, 'imperial'))
+    ? toStoredGymWeightKg(displayToKg(trainingRules.load.weightIncrement.imperial, 'imperial'))
     : DEFAULT_WEIGHT_INCREMENT_KG;
 }
 

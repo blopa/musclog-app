@@ -149,7 +149,7 @@ export function NutritionCharts({ nutritionHistory, weightHistory, units }: Nutr
           onPress={() => handleViewChange(v)}
           disabled={isTransitioning}
           className={`rounded-tag px-2 py-1 ${
-            view === v ? 'bg-accent-primary' : 'bg-background-tertiary'
+            view === v ? 'bg-accent-primary' : 'bg-bg-tint'
           } ${isTransitioning ? 'opacity-50' : ''}`}
         >
           <Text

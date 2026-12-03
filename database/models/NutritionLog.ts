@@ -1,3 +1,4 @@
+import type { Relation } from '@nozbe/watermelondb';
 import { Model } from '@nozbe/watermelondb';
 import { field, relation, writer } from '@nozbe/watermelondb/decorators';
 
@@ -90,8 +91,8 @@ export default class NutritionLog extends Model {
   @field('updated_at') declare updatedAt: number;
   @field('deleted_at') deletedAt?: number;
 
-  @relation('foods', 'food_id') declare food: Food;
-  @relation('food_portions', 'portion_id') portion?: FoodPortion;
+  @relation('foods', 'food_id') declare food: Relation<Food>;
+  @relation('food_portions', 'portion_id') portion?: Relation<FoodPortion>;
 
   @writer
   async markAsDeleted(): Promise<void> {
@@ -203,6 +204,7 @@ export default class NutritionLog extends Model {
           return this.amount * (portion.gramWeight ?? 0);
         }
       } catch (error) {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(error, 'NutritionLog.getGramWeight');
       }
     }
@@ -357,6 +359,7 @@ export default class NutritionLog extends Model {
           : (await this.getGramWeight()) / 100;
       return scaleMicros(food.micros ?? {}, scale);
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'NutritionLog.getConsumedMicros');
       return {};
     }

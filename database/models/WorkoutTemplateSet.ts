@@ -1,4 +1,4 @@
-import { Model } from '@nozbe/watermelondb';
+import { Model, type Relation } from '@nozbe/watermelondb';
 import { field, relation, writer } from '@nozbe/watermelondb/decorators';
 
 import WorkoutTemplateExercise from './WorkoutTemplateExercise';
@@ -21,7 +21,7 @@ export default class WorkoutTemplateSet extends Model {
   @field('deleted_at') deletedAt?: number;
 
   @relation('workout_template_exercises', 'template_exercise_id')
-  templateExercise!: WorkoutTemplateExercise;
+  templateExercise!: Relation<WorkoutTemplateExercise>;
 
   @writer
   async markAsDeleted(): Promise<void> {

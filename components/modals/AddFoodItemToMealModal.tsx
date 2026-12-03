@@ -1,5 +1,5 @@
 import { Check, PlusCircle, ScanLine } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -13,6 +13,7 @@ import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFoods } from '@/hooks/useFoods';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
 
@@ -260,24 +261,13 @@ export function AddFoodItemToMealModal({
     Record<string, { selected: boolean; amount: number }>
   >({});
 
-  const [showScannedFoodDetails, setShowScannedFoodDetails] = useState(false);
-  const [scannedBarcode, setScannedBarcode] = useState<string | null>(null);
+  const [showScannedFoodDetails, setShowScannedFoodDetails] = useSubModalVisibility(visible);
+  const [scannedBarcode, setScannedBarcode] = useSubModalState<string | null>(visible, null);
 
   const { openScanner, scanner } = useBarcodeCameraModal(visible, (data) => {
     setScannedBarcode(data);
     setShowScannedFoodDetails(true);
   });
-
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setShowScannedFoodDetails(false);
-        setScannedBarcode(null);
-      };
-
-      reset();
-    }
-  }, [visible]);
 
   const { foods, isLoading, isLoadingMore, hasMore, loadMore } = useFoods({
     mode: searchQuery.trim() ? 'search' : 'list',

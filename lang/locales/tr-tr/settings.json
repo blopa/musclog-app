@@ -457,6 +457,27 @@
         "body": "Bir yapay zekâ özelliğini kullandığında, ihtiyaç duyduğu veriler kendi API anahtarın üzerinden {{provider}} hizmetine gönderilir: mesajların ve öğün fotoğrafların ile yaş, cinsiyet, kilo, vücut yağı, antrenmanlar ve öğünler gibi ayrıntılar; Health Connect veya Apple Health'ten içe aktarılanlar dahil. {{provider}}, bunları kendi koşulları ve gizlilik politikası kapsamında işler; kendi yaş kuralları da geçerlidir.",
         "localBody": "Bir yapay zekâ özelliğini kullandığında, ihtiyaç duyduğu veriler senin belirlediğin sunucu adresine gönderilir: mesajların ve öğün fotoğrafların ile yaş, cinsiyet, kilo, vücut yağı, antrenmanlar ve öğünler gibi ayrıntılar; Health Connect veya Apple Health'ten içe aktarılanlar dahil. Bu sunucuyu işleten herkes bunları görebilir. http:// ile başlayan bir adres, verileri şifrelemeden gönderir.",
         "confirm": "Kabul et ve kullan"
+      },
+      "order": {
+        "title": "İlk yanıt verecek olan",
+        "description": "Açtığınız ilk sağlayıcı yapay zekâ isteklerinize yanıt verir. Sırayı değiştirmek için sağlayıcıları yukarı veya aşağı taşıyın.",
+        "moveUp": "{{provider}} sağlayıcısını yukarı taşı",
+        "moveDown": "{{provider}} sağlayıcısını aşağı taşı",
+        "reset": "Varsayılan sıraya dön",
+        "providers": {
+          "hosted": "Musclog Iron",
+          "gateway": "Musclog ücretsiz katmanı",
+          "on-device": "Cihaz üzerindeki yapay zekâ",
+          "local": "Yerel sunucu",
+          "gemini": "Google Gemini",
+          "openai": "OpenAI",
+          "claude": "Claude"
+        }
+      },
+      "fallback": {
+        "toggle": "Başarısız olursa sıradakini dene",
+        "toggleSubtitle": "İlk sağlayıcı yanıt veremezse (bağlantı yok, zaman aşımı, kullanım hakkı bitti), aynı istek listedeki bir sonrakine gönderilir. Metniniz ve varsa fotoğraflarınız o zaman o sağlayıcıya gider. Yalnızca açtığınız sağlayıcılar kullanılır ve planlar hiçbir zaman cihaz üzerindeki yapay zekâya gönderilmez.",
+        "used": "{{from}} yanıt vermedi, bu yüzden {{to}} yanıt verdi."
       }
     },
     "aiBehavior": {

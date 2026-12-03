@@ -1,3 +1,4 @@
+import type { Relation } from '@nozbe/watermelondb';
 import { Model } from '@nozbe/watermelondb';
 import { field, relation, writer } from '@nozbe/watermelondb/decorators';
 
@@ -37,9 +38,9 @@ export default class SavedForLaterItem extends Model {
   @field('updated_at') declare updatedAt: number;
   @field('deleted_at') deletedAt?: number;
 
-  @relation('saved_for_later_groups', 'group_id') declare group: SavedForLaterGroup;
-  @relation('foods', 'food_id') declare food: Food;
-  @relation('food_portions', 'portion_id') portion?: FoodPortion;
+  @relation('saved_for_later_groups', 'group_id') declare group: Relation<SavedForLaterGroup>;
+  @relation('foods', 'food_id') declare food: Relation<Food>;
+  @relation('food_portions', 'portion_id') portion?: Relation<FoodPortion>;
 
   async getDecryptedSnapshot() {
     const [

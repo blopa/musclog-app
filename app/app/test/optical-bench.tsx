@@ -51,7 +51,6 @@ import {
   getOpticalPreset,
   OPTICAL_PRESETS,
   type OpticalPresetId,
-  QR_QUIET_ZONE_MODULES,
 } from '@/utils/optical/presets';
 import { estimateTransferProgress } from '@/utils/optical/progress';
 import { type QrRaster } from '@/utils/optical/qrRaster';
