@@ -1,0 +1,140 @@
+{"text": "powiedz mi, ile kalorii zjadłem dzisiaj", "labels": ["today_food"], "batch": 1}
+{"text": "co już dziś jadłam, bo nie pamiętam", "labels": ["today_food"], "batch": 1}
+{"text": "policz, ile białka mam jeszcze dziś do zrobienia", "labels": ["today_food"], "batch": 1}
+{"text": "zmieszczę jeszcze jakąś przekąskę przed snem", "labels": ["today_food"], "batch": 1}
+{"text": "zjadłem dwa jajka i tost na śniadanie, ile to wyszło", "labels": ["today_food"], "batch": 1}
+{"text": "podpowiedz, ile węglowodanów zostało mi na dzisiaj", "labels": ["today_food"], "batch": 1}
+{"text": "dzisiaj miałem tylko kawę i banana, dużo brakuje?", "labels": ["today_food"], "batch": 1}
+{"text": "podsumuj mi dzisiejsze jedzenie", "labels": ["today_food"], "batch": 1}
+{"text": "sprawdź, ile tłuszczu już dziś zjadłam", "labels": ["today_food"], "batch": 1}
+{"text": "na obiad był kurczak z ryżem, jak to wpływa na dzisiejszy bilans", "labels": ["today_food"], "batch": 1}
+{"text": "powiedz mi, ile kalorii miałem wczoraj", "labels": ["food_history"], "batch": 1}
+{"text": "jak się jadło w zeszłym tygodniu", "labels": ["food_history"], "batch": 1}
+{"text": "w poniedziałek jadłem dużo słodyczy", "labels": ["food_history"], "batch": 1}
+{"text": "trzy dni temu zjadłam chyba za mało kalorii", "labels": ["food_history"], "batch": 1}
+{"text": "jaka była moja średnia kalorii w tym tygodniu", "labels": ["food_history"], "batch": 1}
+{"text": "trafiałem w białko większość dni", "labels": ["food_history"], "batch": 1}
+{"text": "co jadłem we wtorek na kolację", "labels": ["food_history"], "batch": 1}
+{"text": "policz, ile średnio tłuszczu dziennie w zeszłym miesiącu", "labels": ["food_history"], "batch": 1}
+{"text": "w sobotę zjadłem pizzę, ile to kalorii w sumie za ten weekend", "labels": ["food_history"], "batch": 1}
+{"text": "jak wyglądały moje posiłki w zeszły piątek", "labels": ["food_history"], "batch": 1}
+{"text": "jak mi idzie wyciskanie na ławce", "labels": ["lift_history"], "batch": 1}
+{"text": "podpowiedz, ile podniosłem na przysiad ostatnio", "labels": ["lift_history"], "batch": 1}
+{"text": "robię postępy w martwym ciągu", "labels": ["lift_history"], "batch": 1}
+{"text": "co wyciskałem na klatę w zeszłym tygodniu", "labels": ["lift_history"], "batch": 1}
+{"text": "sprawdź, ile ważyły hantle przy uginaniu ostatnio", "labels": ["lift_history"], "batch": 1}
+{"text": "jak się czuję z moim wyciskaniem żołnierskim, poprawia się?", "labels": ["lift_history"], "batch": 1}
+{"text": "ile razy zrobiłem podciąganie ostatnio", "labels": ["lift_history"], "batch": 1}
+{"text": "moje wiosłowanie sztangą jakie ma wyniki", "labels": ["lift_history"], "batch": 1}
+{"text": "ostatni raz na nogach wyciskałem ile", "labels": ["lift_history"], "batch": 1}
+{"text": "ławka stoi w miejscu czy idzie w górę", "labels": ["lift_history"], "batch": 1}
+{"text": "jak mi poszedł ostatni trening", "labels": ["recent_training"], "batch": 1}
+{"text": "ile razy w tym miesiącu byłem na siłowni", "labels": ["recent_training"], "batch": 1}
+{"text": "jaki mam ostatnio objętość treningu", "labels": ["recent_training"], "batch": 1}
+{"text": "co robiłem na ostatnim treningu", "labels": ["recent_training"], "batch": 1}
+{"text": "dobrze trenuję ostatnio, dużo robię?", "labels": ["recent_training"], "batch": 1}
+{"text": "powiedz mi, ile treningów zrobiłem od poniedziałku", "labels": ["recent_training"], "batch": 1}
+{"text": "jak wypadły moje ostatnie sesje", "labels": ["recent_training"], "batch": 1}
+{"text": "wiele tego było w tym tygodniu czy mało", "labels": ["recent_training"], "batch": 1}
+{"text": "podsumuj mi moje ostatnie treningi", "labels": ["recent_training"], "batch": 1}
+{"text": "ile razy w tym tygodniu ćwiczyłem", "labels": ["recent_training"], "batch": 1}
+{"text": "ostatnio ćwiczyłem nogi", "labels": ["muscle_load"], "batch": 1}
+{"text": "zaniedbuję plecy?", "labels": ["muscle_load"], "batch": 1}
+{"text": "policz, ile serii na klatę zrobiłem w tym tygodniu", "labels": ["muscle_load"], "batch": 1}
+{"text": "jest balans między push a pull", "labels": ["muscle_load"], "batch": 1}
+{"text": "które partie mięśniowe mam najbardziej obciążone", "labels": ["muscle_load"], "batch": 1}
+{"text": "trenowałem barki w tym tygodniu?", "labels": ["muscle_load"], "batch": 1}
+{"text": "mam za mało pracy na biceps czy wystarczająco", "labels": ["muscle_load"], "batch": 1}
+{"text": "jak rozłożyłem treningi na mięśnie w ostatnim czasie", "labels": ["muscle_load"], "batch": 1}
+{"text": "dawno nie robiłem brzucha, prawda", "labels": ["muscle_load"], "batch": 1}
+{"text": "ile razy w tym tygodniu obciążyłem dolną część ciała", "labels": ["muscle_load"], "batch": 1}
+{"text": "co mam dzisiaj w planie", "labels": ["plan"], "batch": 1}
+{"text": "jaki trening jutro", "labels": ["plan"], "batch": 1}
+{"text": "co jest w następnym treningu", "labels": ["plan"], "batch": 1}
+{"text": "co mam trenować w środę", "labels": ["plan"], "batch": 1}
+{"text": "podpowiedz, ile ćwiczeń jest w moim dzisiejszym treningu", "labels": ["plan"], "batch": 1}
+{"text": "a co mam zrobić na siłowni w piątek", "labels": ["plan"], "batch": 1}
+{"text": "pokaż mi plan na jutro", "labels": ["plan"], "batch": 1}
+{"text": "jaki jest następny dzień treningowy", "labels": ["plan"], "batch": 1}
+{"text": "co mam zaplanowane na ten tydzień", "labels": ["plan"], "batch": 1}
+{"text": "dziś jest trening z planu czy odpoczynek", "labels": ["plan"], "batch": 1}
+{"text": "sprawdź, ile teraz ważę", "labels": ["body"], "batch": 1}
+{"text": "schudłem od zeszłego miesiąca", "labels": ["body"], "batch": 1}
+{"text": "jak zmieniła się moja talia", "labels": ["body"], "batch": 1}
+{"text": "powiedz mi, ile ważyłem ostatnio rano", "labels": ["body"], "batch": 1}
+{"text": "jaki mam procent tkanki tłuszczowej", "labels": ["body"], "batch": 1}
+{"text": "biceps mi urósł w ostatnich miesiącach", "labels": ["body"], "batch": 1}
+{"text": "waga stoi czy spada", "labels": ["body"], "batch": 1}
+{"text": "jaki był mój najniższy wynik na wadze", "labels": ["body"], "batch": 1}
+{"text": "obwód bioder mam ten sam co miesiąc temu?", "labels": ["body"], "batch": 1}
+{"text": "policz, ile kilo przytyłem przez ostatnie dwa tygodnie", "labels": ["body"], "batch": 1}
+{"text": "jaki mam cel białka na dzień", "labels": ["goals"], "batch": 1}
+{"text": "podpowiedz, ile kalorii mam mieć dziennie według celu", "labels": ["goals"], "batch": 1}
+{"text": "jaka jest moja docelowa waga", "labels": ["goals"], "batch": 1}
+{"text": "przypomnij mi, do czego dążę", "labels": ["goals"], "batch": 1}
+{"text": "sprawdź, ile mam mieć makro na dziś według planu", "labels": ["goals"], "batch": 1}
+{"text": "jaki mam cel na wyciskanie 1RM", "labels": ["goals"], "batch": 1}
+{"text": "ile treningów w tygodniu sobie ustawiłem", "labels": ["goals"], "batch": 1}
+{"text": "jaki jest mój cel tłuszczu", "labels": ["goals"], "batch": 1}
+{"text": "co ustawiłem jako cel na siłownię", "labels": ["goals"], "batch": 1}
+{"text": "ile węglowodanów mam jako limit", "labels": ["goals"], "batch": 1}
+{"text": "mam teraz lżejszy tydzień", "labels": ["review_state"], "batch": 1}
+{"text": "co wybrałem w moim przeglądzie tygodnia", "labels": ["review_state"], "batch": 1}
+{"text": "powtarzam zeszły tydzień czy idę dalej", "labels": ["review_state"], "batch": 1}
+{"text": "w którym tygodniu powrotu jestem", "labels": ["review_state"], "batch": 1}
+{"text": "jest już gotowy przegląd tygodnia", "labels": ["review_state"], "batch": 1}
+{"text": "na czym stanęło z moją decyzją po ostatnim tygodniu", "labels": ["review_state"], "batch": 1}
+{"text": "jaki mam plan powrotu po przerwie", "labels": ["review_state"], "batch": 1}
+{"text": "ile jeszcze tygodni mojego comebacku zostało", "labels": ["review_state"], "batch": 1}
+{"text": "mój przegląd tygodniowy czeka na decyzję", "labels": ["review_state"], "batch": 1}
+{"text": "zdecydowałem zostać przy tym samym obciążeniu w zeszłym tygodniu?", "labels": ["review_state"], "batch": 1}
+{"text": "jak zaimportować treningi ze Stronga", "labels": ["app_help"], "batch": 1}
+{"text": "gdzie zmienić kg na funty", "labels": ["app_help"], "batch": 1}
+{"text": "jak zeskanować kod kreskowy", "labels": ["app_help"], "batch": 1}
+{"text": "jak zrobić kopię zapasową danych", "labels": ["app_help"], "batch": 1}
+{"text": "jak włączyć widżet na ekranie", "labels": ["app_help"], "batch": 1}
+{"text": "co to jest Musclog Iron i czym się różni", "labels": ["app_help"], "batch": 1}
+{"text": "gdzie zmienić język w aplikacji", "labels": ["app_help"], "batch": 1}
+{"text": "jak wyeksportować moje dane do pliku", "labels": ["app_help"], "batch": 1}
+{"text": "jak działa głos w tej apce, bo nie mogę znaleźć przycisku", "labels": ["app_help"], "batch": 1}
+{"text": "dlaczego nie widzę opcji zmiany motywu, gdzie to jest", "labels": ["app_help"], "batch": 1}
+{"text": "dzięki, świetna robota", "labels": ["none"], "batch": 1}
+{"text": "cześć trenerze", "labels": ["none"], "batch": 1}
+{"text": "kreatyna jest bezpieczna", "labels": ["none"], "batch": 1}
+{"text": "ile powtórzeń buduje mięśnie", "labels": ["none"], "batch": 1}
+{"text": "boli mnie kolano po przysiadach, co robić", "labels": ["none"], "batch": 1}
+{"text": "nie mam dziś motywacji do niczego", "labels": ["none"], "batch": 1}
+{"text": "jak długo spać żeby się regenerować", "labels": ["none"], "batch": 1}
+{"text": "można trenować na czczo", "labels": ["none"], "batch": 1}
+{"text": "wieczorem zawsze chcę coś słodkiego, czemu tak", "labels": ["none"], "batch": 1}
+{"text": "czy białko z roślin działa tak samo", "labels": ["none"], "batch": 1}
+{"text": "ile wody pić dziennie na siłowni", "labels": ["none"], "batch": 1}
+{"text": "haha no to mam dzisiaj mocny dzień", "labels": ["none"], "batch": 1}
+{"text": "rozciąganie przed treningiem czy po", "labels": ["none"], "batch": 1}
+{"text": "jak się rozgrzać przed martwym ciągiem", "labels": ["none"], "batch": 1}
+{"text": "trening nóg to najgorsza rzecz na świecie", "labels": ["none"], "batch": 1}
+{"text": "ile białka jadłem wczoraj i jak mi idzie wyciskanie", "labels": ["food_history", "lift_history"], "batch": 1}
+{"text": "co mam dziś w planie i ile kalorii już zjadłem", "labels": ["plan", "today_food"], "batch": 1}
+{"text": "ile ważę i jaki mam cel wagowy", "labels": ["body", "goals"], "batch": 1}
+{"text": "jak poszedł mój ostatni trening i czy trenowałem plecy", "labels": ["recent_training", "muscle_load"], "batch": 1}
+{"text": "ile ważę i czy mój przegląd tygodnia jest gotowy", "labels": ["body", "review_state"], "batch": 1}
+{"text": "czy jadłem wystarczająco białka po wczorajszym treningu nóg", "labels": ["food_history", "recent_training"], "batch": 1}
+{"text": "jaki mam cel białka i ile zjadłem dziś", "labels": ["goals", "today_food"], "batch": 1}
+{"text": "czy przysiad idzie w górę i co mam jutro na siłowni", "labels": ["lift_history", "plan"], "batch": 1}
+{"text": "jak zmieniła się moja waga a jakie mam cele", "labels": ["body", "goals"], "batch": 1}
+{"text": "co ustawiłem jako cel na przysiad i jak mi idzie", "labels": ["goals", "lift_history"], "batch": 1}
+{"text": "ile jadłem w zeszłym tygodniu i jak wyglądały treningi", "labels": ["food_history", "recent_training"], "batch": 1}
+{"text": "czy ćwiczyłem klatę w tym tygodniu i co wyciskałem", "labels": ["muscle_load", "lift_history"], "batch": 1}
+{"text": "czy jestem na lżejszym tygodniu i co mam dziś w planie", "labels": ["review_state", "plan"], "batch": 1}
+{"text": "ile kalorii zostało mi dziś i jaki mam cel", "labels": ["today_food", "goals"], "batch": 1}
+{"text": "jak idzie mój powrót po przerwie i ile ważę", "labels": ["review_state", "body"], "batch": 1}
+{"text": "a wczoraj?", "labels": [], "batch": 1}
+{"text": "a co z białkiem?", "labels": [], "batch": 1}
+{"text": "ok, a przysiad?", "labels": [], "batch": 1}
+{"text": "to ile zostało?", "labels": [], "batch": 1}
+{"text": "a tydzień wcześniej?", "labels": [], "batch": 1}
+{"text": "i jak z talią?", "labels": [], "batch": 1}
+{"text": "a w sobotę?", "labels": [], "batch": 1}
+{"text": "dobra, a jutro?", "labels": [], "batch": 1}
+{"text": "to co z tym pieczywem?", "labels": [], "batch": 1}
+{"text": "a ławka?", "labels": [], "batch": 1}

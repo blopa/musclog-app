@@ -1,0 +1,146 @@
+import { assembleCoachContext, type AssembleInput } from '@/services/coachContext/assemble';
+import { COACH_DATA_LABELS, type CoachDataLabel } from '@/utils/coachContext/labels';
+import type { ContextBlock, Retriever } from '@/utils/coachContext/types';
+
+const NOW = new Date(2026, 11, 3, 10);
+
+const block = (label: CoachDataLabel, long = `${label} long`, short = `${label} short`) =>
+  ({ label, long, short }) satisfies ContextBlock;
+
+function inputWith(
+  overrides: Partial<AssembleInput> & { retrievers?: Partial<Record<CoachDataLabel, Retriever>> }
+): AssembleInput {
+  const retrievers = Object.fromEntries(
+    COACH_DATA_LABELS.map((label) => [label, jest.fn(async () => block(label))])
+  ) as Record<CoachDataLabel, Retriever>;
+
+  return {
+    decision: { kind: 'routed', labels: ['body'] },
+    message: 'how is my bench',
+    language: 'en-US',
+    units: 'metric',
+    budgetChars: 10_000,
+    now: NOW,
+    parseDate: jest.fn(() => null),
+    resolveExercise: jest.fn(async () => null),
+    ...overrides,
+    retrievers: { ...retrievers, ...overrides.retrievers },
+  };
+}
+
+describe('assembleCoachContext', () => {
+  it("falls back to today's context when the router is unsure and runs nothing", async () => {
+    const input = inputWith({ decision: { kind: 'uncertain' } });
+
+    await expect(assembleCoachContext(input)).resolves.toEqual({ kind: 'fallback' });
+    expect(input.retrievers.body).not.toHaveBeenCalled();
+  });
+
+  it('answers none for chit-chat without reading anything', async () => {
+    const input = inputWith({ decision: { kind: 'none' } });
+
+    await expect(assembleCoachContext(input)).resolves.toEqual({ kind: 'none' });
+    expect(input.retrievers.body).not.toHaveBeenCalled();
+  });
+
+  it('runs only the routed retrievers and joins their blocks in priority order', async () => {
+    const input = inputWith({
+      decision: { kind: 'routed', labels: ['body', 'lift_history'] },
+    });
+    const result = await assembleCoachContext(input);
+
+    expect(result).toMatchObject({
+      kind: 'routed',
+      text: 'lift_history long\nbody long',
+      labels: ['body', 'lift_history'],
+      dropped: [],
+    });
+    expect(input.retrievers.today_food).not.toHaveBeenCalled();
+  });
+
+  it('resolves the exercise only for lift_history and the date only for dated labels', async () => {
+    const exercise = { exerciseId: 'fx-bench', name: 'Bench Press', score: 1 };
+    const lift = jest.fn(async () => block('lift_history'));
+    const input = inputWith({
+      decision: { kind: 'routed', labels: ['lift_history'] },
+      resolveExercise: jest.fn(async () => exercise),
+      retrievers: { lift_history: lift },
+    });
+    await assembleCoachContext(input);
+
+    expect(input.resolveExercise).toHaveBeenCalledTimes(1);
+    expect(input.parseDate).not.toHaveBeenCalled();
+    expect(lift).toHaveBeenCalledWith(expect.objectContaining({ exercise, date: null }));
+
+    const dated = inputWith({
+      decision: { kind: 'routed', labels: ['food_history'] },
+      parseDate: jest.fn(() => ({ kind: 'day' as const, day: new Date(2026, 11, 2) })),
+    });
+    await assembleCoachContext(dated);
+
+    expect(dated.resolveExercise).not.toHaveBeenCalled();
+    expect(dated.retrievers.food_history).toHaveBeenCalledWith(
+      expect.objectContaining({ date: { kind: 'day', day: new Date(2026, 11, 2) } })
+    );
+  });
+
+  it('passes the embedding through to the retrievers', async () => {
+    const input = inputWith({
+      decision: { kind: 'routed', labels: ['app_help'] },
+      embedding: [0.1, 0.2],
+    });
+    await assembleCoachContext(input);
+
+    expect(input.retrievers.app_help).toHaveBeenCalledWith(
+      expect.objectContaining({ embedding: [0.1, 0.2] })
+    );
+  });
+
+  it('skips a retriever that returns nothing or throws without losing the others', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const input = inputWith({
+      decision: { kind: 'routed', labels: ['body', 'goals', 'plan'] },
+      retrievers: {
+        body: jest.fn(async () => null),
+        goals: jest.fn(async () => {
+          throw new Error('boom');
+        }),
+      },
+    });
+    const result = await assembleCoachContext(input);
+
+    expect(result).toMatchObject({ kind: 'routed', text: 'plan long', labels: ['plan'] });
+    warn.mockRestore();
+  });
+
+  it('shrinks then drops to fit the budget and reports it', async () => {
+    const input = inputWith({
+      decision: { kind: 'routed', labels: ['lift_history', 'body'] },
+      budgetChars: 10 + 1 + 4,
+      retrievers: {
+        lift_history: jest.fn(async () => block('lift_history', 'L'.repeat(10), 'l'.repeat(5))),
+        body: jest.fn(async () => block('body', 'B'.repeat(20), 'b'.repeat(4))),
+      },
+    });
+    const result = await assembleCoachContext(input);
+
+    expect(result).toMatchObject({
+      text: `${'L'.repeat(10)}\n${'b'.repeat(4)}`,
+      shrunk: ['body'],
+      dropped: [],
+    });
+  });
+
+  it('still answers routed with empty text when every retriever has nothing', async () => {
+    const input = inputWith({
+      decision: { kind: 'routed', labels: ['body'] },
+      retrievers: { body: jest.fn(async () => null) },
+    });
+
+    await expect(assembleCoachContext(input)).resolves.toMatchObject({
+      kind: 'routed',
+      text: '',
+      labels: [],
+    });
+  });
+});

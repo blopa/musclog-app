@@ -7,6 +7,9 @@ It is not a language model. It is **one linear layer** (12 classes × 384 number
 [`multilingual-e5-small`](https://huggingface.co/intfloat/multilingual-e5-small), run on the phone by
 llama.cpp through llama.rn. A language model is only asked afterwards, for the details of the chosen action.
 
+The context router for the coach is a separate folder, [`coach-context-model/`](../coach-context-model/README.md). It
+stays outside this folder on purpose: the trainer here reads every folder of the repository root as a tool.
+
 ## Results
 
 Tool choice only, on desktop llama.cpp b10256, against the saved replies of the on-device language models
@@ -87,6 +90,10 @@ it, so retraining does not give phones a new encoder to download just because a 
 | `ROUTER_TRIM_WORDS`        | `20000` common words per language when choosing (10,000 gives about 50 MB) |
 | `ROUTER_CHOOSE_VOCABULARY` | unset; `1` chooses again and replaces `vocabulary.tsv`                     |
 
+Re-run `train.sh` after changing the sentences or llama.rn's llama.cpp build. After changing the vocabulary or
+that build, run `--benchmark` and record the result in `docs/RESEARCH.md` → Voice router. Never hand-edit
+`data/voiceRouterHead.json` or `data/voiceRouterModel.json`.
+
 ## Compare the two encoders
 
 ```bash
@@ -106,6 +113,8 @@ ROUTER_CHOOSE_VOCABULARY=1 ROUTER_TRIM_WORDS=10000 tiny-decision-model/training/
 ```
 
 ## Add sentences
+
+Real recorded transcripts stay out of the training data, as do the `training/eval/` sentences.
 
 Add lines to `<tool>/<language>/<any name>.jsonl` and train again. A new language only needs a folder. Do
 not copy sentences from `training/eval/` or the report's mistakes, or the scores stop meaning anything

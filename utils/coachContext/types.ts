@@ -1,5 +1,5 @@
-import type { CoachDataLabel } from '@/utils/coachContext/labels';
 import type { Units } from '@/constants/settings';
+import type { CoachDataLabel } from '@/utils/coachContext/labels';
 
 export type ContextBlock = {
   label: CoachDataLabel;

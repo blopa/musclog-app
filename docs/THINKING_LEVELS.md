@@ -502,6 +502,12 @@ Voice commands are the exception: the two models are shown the tools differently
   pay the write for nothing); Gemini and OpenAI cache a matching prefix on their own, which is why
   the stable-prefix order matters. `utils/llmUsage.ts` keeps input, cached and output tokens of the
   last 50 calls; reading usage never fails a reply.
+- **Routed context on the phone (built, not yet used).** The on-device chat still gets the context above. The
+  routed context (`services/coachContext/`, `utils/coachContext/`) is built and tested, but the head is not trained
+  and `getChatMessagePromptContent` does not call it yet (phase 4). When wired, it replaces, for the on-device engines
+  only, the last four workouts, the seven days of food and the snapshot with the blocks the message's labels ask for,
+  fitted to the budget in `data/rules/coach.json`. A low-confidence decision or no installed encoder keeps today's
+  context. See `docs/RESEARCH.md` → Coach context routing.
 
 ### 7. Streaming and surviving a closed app (`services/coachReplyStream.ts`)
 

@@ -3,12 +3,14 @@
     "labelThreshold": 0.5,
     "labelThresholdOverrides": {},
     "maxLabels": 3,
-    "followUpMaxWords": 4
+    "followUpMaxWords": 4,
+    "followUpMode": "carry"
   },
   "budget": {
     "historyShare": 0.3,
     "replyShare": 0.15,
-    "minDataChars": 600
+    "minDataChars": 600,
+    "fixedPromptChars": 2000
   },
   "priority": [
     "lift_history",
@@ -24,6 +26,8 @@
   ],
   "retrieval": {
     "foodHistoryDefaultDays": 7,
+    "dateMaxDaysAgo": 60,
+    "planExercises": 8,
     "foodDayMaxItems": 12,
     "liftSessionsLong": 5,
     "liftSessionsShort": 2,
@@ -36,5 +40,8 @@
     "appHelpMinScore": 0.8,
     "exerciseMinScore": 0.8,
     "exerciseMinMargin": 0.02
+  },
+  "prompt": {
+    "cantSeeRule": true
   }
 }

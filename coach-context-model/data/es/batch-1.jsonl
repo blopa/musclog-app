@@ -1,0 +1,140 @@
+{"text": "cuántas calorías llevo hoy más o menos", "labels": ["today_food"], "batch": 1}
+{"text": "me queda algo de proteína para hoy?", "labels": ["today_food"], "batch": 1}
+{"text": "puedo meterme un snack de 200 kcal o ya me pasé", "labels": ["today_food"], "batch": 1}
+{"text": "hoy solo desayuné un café con leche y una tostada, nada más", "labels": ["today_food"], "batch": 1}
+{"text": "cuánto me falta para llegar a los carbos de hoy", "labels": ["today_food"], "batch": 1}
+{"text": "ya comí el almuerzo, cuánta grasa llevo del día", "labels": ["today_food"], "batch": 1}
+{"text": "hoy solo he desayunado un yogur griego, cómo voy", "labels": ["today_food"], "batch": 1}
+{"text": "tengo margen para una cena de 700 calorías hoy?", "labels": ["today_food"], "batch": 1}
+{"text": "qué he comido hoy hasta ahora", "labels": ["today_food"], "batch": 1}
+{"text": "dime cuántos gramos de proteína llevo en lo que va del día", "labels": ["today_food"], "batch": 1}
+{"text": "ayer comí muy poquito, cuánto fue?", "labels": ["food_history"], "batch": 1}
+{"text": "el lunes pasado qué tal fue mi comida, muchos carbohidratos?", "labels": ["food_history"], "batch": 1}
+{"text": "hace 3 días cuántas calorías metí", "labels": ["food_history"], "batch": 1}
+{"text": "esta semana he llegado a la proteína la mayoría de días?", "labels": ["food_history"], "batch": 1}
+{"text": "la semana pasada comí bien o me descontrolé con el dulce", "labels": ["food_history"], "batch": 1}
+{"text": "el martes cuánta grasa tomé", "labels": ["food_history"], "batch": 1}
+{"text": "de media, cuántas calorías como al día esta semana", "labels": ["food_history"], "batch": 1}
+{"text": "anteayer cené tarde, cómo cuadraba todo", "labels": ["food_history"], "batch": 1}
+{"text": "en lo que va de mes, cuánta proteína de media tengo", "labels": ["food_history"], "batch": 1}
+{"text": "el fin de semana pasado me pasé de comida?", "labels": ["food_history"], "batch": 1}
+{"text": "cómo va mi press banca, sigo subiendo?", "labels": ["lift_history"], "batch": 1}
+{"text": "qué hice de sentadilla la última vez", "labels": ["lift_history"], "batch": 1}
+{"text": "estoy progresando en peso muerto o me estanqué", "labels": ["lift_history"], "batch": 1}
+{"text": "cuánto levanté de press militar en la última sesión", "labels": ["lift_history"], "batch": 1}
+{"text": "mi PR de dominadas cuál es", "labels": ["lift_history"], "batch": 1}
+{"text": "cómo me fue con el remo con barra", "labels": ["lift_history"], "batch": 1}
+{"text": "cómo voy con las curls de bíceps en polea", "labels": ["lift_history"], "batch": 1}
+{"text": "cuántas repeticiones saqué de hip thrust el viernes", "labels": ["lift_history"], "batch": 1}
+{"text": "cómo van mis jalones en polea", "labels": ["lift_history"], "batch": 1}
+{"text": "subí algo de peso en prensa?", "labels": ["lift_history"], "batch": 1}
+{"text": "cómo fue mi último entreno", "labels": ["recent_training"], "batch": 1}
+{"text": "cuántos días he entrenado esta semana", "labels": ["recent_training"], "batch": 1}
+{"text": "he hecho mucho volumen últimamente o poco", "labels": ["recent_training"], "batch": 1}
+{"text": "qué tal lo llevo con el gym este mes", "labels": ["recent_training"], "batch": 1}
+{"text": "cuántas veces fui al gym en las últimas dos semanas", "labels": ["recent_training"], "batch": 1}
+{"text": "el entreno de ayer, me salió bien?", "labels": ["recent_training"], "batch": 1}
+{"text": "cuántas series hice en total la semana pasada", "labels": ["recent_training"], "batch": 1}
+{"text": "cómo ha ido el último mes de entrenos", "labels": ["recent_training"], "batch": 1}
+{"text": "cuántos entrenos llevo desde que empecé el mes", "labels": ["recent_training"], "batch": 1}
+{"text": "resumen de mis últimos entrenos porfa", "labels": ["recent_training"], "batch": 1}
+{"text": "he entrenado piernas esta semana?", "labels": ["muscle_load"], "batch": 1}
+{"text": "estoy descuidando la espalda últimamente?", "labels": ["muscle_load"], "batch": 1}
+{"text": "cuántas series de pecho llevo en la semana", "labels": ["muscle_load"], "batch": 1}
+{"text": "qué músculos he trabajado más últimamente", "labels": ["muscle_load"], "batch": 1}
+{"text": "mis hombros han tenido mucho trabajo?", "labels": ["muscle_load"], "batch": 1}
+{"text": "el equilibrio entre empuje y tirón cómo está", "labels": ["muscle_load"], "batch": 1}
+{"text": "cuántas series de isquios llevo", "labels": ["muscle_load"], "batch": 1}
+{"text": "llevo muchos ejercicios de bíceps y poco de tríceps?", "labels": ["muscle_load"], "batch": 1}
+{"text": "cuánto trabajé abdomen en las últimas dos semanas", "labels": ["muscle_load"], "batch": 1}
+{"text": "qué grupo muscular me falta por entrenar", "labels": ["muscle_load"], "batch": 1}
+{"text": "qué me toca hoy en el gym", "labels": ["plan"], "batch": 1}
+{"text": "qué entreno hago mañana", "labels": ["plan"], "batch": 1}
+{"text": "cuáles son los ejercicios de mi próximo entreno", "labels": ["plan"], "batch": 1}
+{"text": "tengo algo programado para el jueves?", "labels": ["plan"], "batch": 1}
+{"text": "qué rutina me toca el lunes", "labels": ["plan"], "batch": 1}
+{"text": "dime el plan de hoy, series y reps", "labels": ["plan"], "batch": 1}
+{"text": "qué workout tengo después del de hoy", "labels": ["plan"], "batch": 1}
+{"text": "mañana descanso o me toca pierna", "labels": ["plan"], "batch": 1}
+{"text": "qué ejercicios van en el día A", "labels": ["plan"], "batch": 1}
+{"text": "me recuerdas qué toca en la sesión de esta tarde", "labels": ["plan"], "batch": 1}
+{"text": "he bajado de peso desde el mes pasado?", "labels": ["body"], "batch": 1}
+{"text": "cuánto pesaba la última vez que me pesé", "labels": ["body"], "batch": 1}
+{"text": "ha cambiado mi cintura en el último mes", "labels": ["body"], "batch": 1}
+{"text": "mi grasa corporal cómo está", "labels": ["body"], "batch": 1}
+{"text": "cuánto peso hoy de media esta semana", "labels": ["body"], "batch": 1}
+{"text": "se me ha ido el pecho o no? medidas", "labels": ["body"], "batch": 1}
+{"text": "qué tal la tendencia de mi peso", "labels": ["body"], "batch": 1}
+{"text": "me subí dos kilos o es el agua", "labels": ["body"], "batch": 1}
+{"text": "cuánto mido de brazo ahora mismo", "labels": ["body"], "batch": 1}
+{"text": "pesé 78 kg hace poco, cómo voy comparado", "labels": ["body"], "batch": 1}
+{"text": "cuál es mi objetivo de proteína al día", "labels": ["goals"], "batch": 1}
+{"text": "a qué peso quiero llegar", "labels": ["goals"], "batch": 1}
+{"text": "recuérdame mis metas de calorías", "labels": ["goals"], "batch": 1}
+{"text": "qué meta tengo de press de banca", "labels": ["goals"], "batch": 1}
+{"text": "cuántos entrenos a la semana me había propuesto", "labels": ["goals"], "batch": 1}
+{"text": "cuál es mi objetivo de carbos", "labels": ["goals"], "batch": 1}
+{"text": "cuánto quiero levantar en sentadilla, mi meta", "labels": ["goals"], "batch": 1}
+{"text": "qué calorías me marcó la app para ganar músculo", "labels": ["goals"], "batch": 1}
+{"text": "mi objetivo de grasa cuál era", "labels": ["goals"], "batch": 1}
+{"text": "cuánto tengo que pesar para cumplir mi meta", "labels": ["goals"], "batch": 1}
+{"text": "estoy en semana ligera o normal", "labels": ["review_state"], "batch": 1}
+{"text": "qué decidí en mi revisión semanal", "labels": ["review_state"], "batch": 1}
+{"text": "tengo la revisión semanal pendiente?", "labels": ["review_state"], "batch": 1}
+{"text": "en qué semana de mi vuelta voy", "labels": ["review_state"], "batch": 1}
+{"text": "repetí la semana pasada o la bajé de peso", "labels": ["review_state"], "batch": 1}
+{"text": "cómo va mi plan de regreso después de parar", "labels": ["review_state"], "batch": 1}
+{"text": "qué elegí en la revisión, repetir o descargar", "labels": ["review_state"], "batch": 1}
+{"text": "me toca semana de descarga?", "labels": ["review_state"], "batch": 1}
+{"text": "estoy en la semana 2 de la vuelta?", "labels": ["review_state"], "batch": 1}
+{"text": "mi última revisión semanal qué dijo", "labels": ["review_state"], "batch": 1}
+{"text": "cómo importo mis entrenos desde Strong", "labels": ["app_help"], "batch": 1}
+{"text": "dónde cambio los kilos a libras", "labels": ["app_help"], "batch": 1}
+{"text": "cómo escaneo un código de barras", "labels": ["app_help"], "batch": 1}
+{"text": "cómo hago una copia de seguridad de mis datos", "labels": ["app_help"], "batch": 1}
+{"text": "dónde cambio el idioma de la app", "labels": ["app_help"], "batch": 1}
+{"text": "qué es Musclog Iron y qué incluye", "labels": ["app_help"], "batch": 1}
+{"text": "cómo pongo el widget en el móvil", "labels": ["app_help"], "batch": 1}
+{"text": "no encuentro cómo exportar mis datos, dónde está", "labels": ["app_help"], "batch": 1}
+{"text": "cómo cambio el tema oscuro", "labels": ["app_help"], "batch": 1}
+{"text": "la app no me deja usar el micrófono para hablar, qué hago", "labels": ["app_help"], "batch": 1}
+{"text": "hola buenas, qué tal", "labels": ["none"], "batch": 1}
+{"text": "gracias, eres de gran ayuda", "labels": ["none"], "batch": 1}
+{"text": "cuántas repeticiones hacen falta para ganar músculo", "labels": ["none"], "batch": 1}
+{"text": "la creatina es segura?", "labels": ["none"], "batch": 1}
+{"text": "me duele la rodilla al bajar escaleras, qué hago", "labels": ["none"], "batch": 1}
+{"text": "hoy no tengo ganas de nada jaja", "labels": ["none"], "batch": 1}
+{"text": "vale, me voy a dormir", "labels": ["none"], "batch": 1}
+{"text": "es mejor correr o bici para el corazón", "labels": ["none"], "batch": 1}
+{"text": "qué opinas del ayuno intermitente en general", "labels": ["none"], "batch": 1}
+{"text": "vamos que hoy se puede!!", "labels": ["none"], "batch": 1}
+{"text": "tengo el periodo y me siento fatal, hago ejercicio igual?", "labels": ["none"], "batch": 1}
+{"text": "cuánto tiempo de descanso entre series para fuerza", "labels": ["none"], "batch": 1}
+{"text": "el estiramiento antes del entreno sirve de algo", "labels": ["none"], "batch": 1}
+{"text": "buenos días coach", "labels": ["none"], "batch": 1}
+{"text": "jaja me caí del banco ayer, qué vergüenza", "labels": ["none"], "batch": 1}
+{"text": "comí poca proteína ayer y hoy llevo lo mismo, cómo lo ves", "labels": ["food_history", "today_food"], "batch": 1}
+{"text": "después del entreno de pierna de ayer, cómo comí", "labels": ["recent_training", "food_history"], "batch": 1}
+{"text": "qué toca mañana y cómo va mi press de banca", "labels": ["plan", "lift_history"], "batch": 1}
+{"text": "he bajado peso y voy bien con mi meta de calorías", "labels": ["body", "goals"], "batch": 1}
+{"text": "estoy en semana ligera y qué entreno me toca hoy", "labels": ["review_state", "plan"], "batch": 1}
+{"text": "me he saltado espalda esta semana y qué entrené", "labels": ["muscle_load", "recent_training"], "batch": 1}
+{"text": "cuánta proteína llevo hoy y cuál es mi objetivo", "labels": ["today_food", "goals"], "batch": 1}
+{"text": "cómo fue mi sentadilla y cuánto peso tengo", "labels": ["lift_history", "body"], "batch": 1}
+{"text": "llevo entrenando poco? y cómo me ha ido comiendo esta semana", "labels": ["recent_training", "food_history"], "batch": 1}
+{"text": "cómo importo mis entrenos y cuántos llevo", "labels": ["app_help", "recent_training"], "batch": 1}
+{"text": "tengo algo de cena que pueda meter o ya lo cerré, y qué toca mañana", "labels": ["today_food", "plan"], "batch": 1}
+{"text": "mi peso va bien respecto a mi objetivo de grasa", "labels": ["body", "goals"], "batch": 1}
+{"text": "qué decidí en la revisión y cuántas calorías tengo como objetivo", "labels": ["review_state", "goals"], "batch": 1}
+{"text": "he trabajado bíceps y cómo fue mi última sesión de curl", "labels": ["muscle_load", "lift_history"], "batch": 1}
+{"text": "cuánto comí el sábado y qué entrené", "labels": ["food_history", "recent_training"], "batch": 1}
+{"text": "y la semana pasada?", "labels": [], "batch": 1}
+{"text": "y ayer?", "labels": [], "batch": 1}
+{"text": "y el press?", "labels": [], "batch": 1}
+{"text": "ok, y las proteínas?", "labels": [], "batch": 1}
+{"text": "y mañana?", "labels": [], "batch": 1}
+{"text": "pero y con 80 kilos?", "labels": [], "batch": 1}
+{"text": "vale, ¿y el otro?", "labels": [], "batch": 1}
+{"text": "y de piernas qué?", "labels": [], "batch": 1}
+{"text": "entonces cuánto más?", "labels": [], "batch": 1}
+{"text": "y en libras?", "labels": [], "batch": 1}

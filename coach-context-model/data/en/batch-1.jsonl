@@ -1,0 +1,140 @@
+{"text":"quick q: how many calories have i had so far today","labels":["today_food"],"batch":1}
+{"text":"still got room for a snack or am i over","labels":["today_food"],"batch":1}
+{"text":"what's left on my protein today","labels":["today_food"],"batch":1}
+{"text":"ate a big lunch, how much fat have i had today","labels":["today_food"],"batch":1}
+{"text":"ok so far today what have i logged","labels":["today_food"],"batch":1}
+{"text":"can i fit a bowl of cereal in tonight or nah","labels":["today_food"],"batch":1}
+{"text":"ok so how many carbs left for today","labels":["today_food"],"batch":1}
+{"text":"i had two eggs and toast this morning what's my total so far","labels":["today_food"],"batch":1}
+{"text":"remaining calories today be honest","labels":["today_food"],"batch":1}
+{"text":"is today's protein on track yet","labels":["today_food"],"batch":1}
+{"text":"what did i eat yesterday","labels":["food_history"],"batch":1}
+{"text":"honest q, how was my protein last monday","labels":["food_history"],"batch":1}
+{"text":"i think i ate way too much on saturday, how bad was it","labels":["food_history"],"batch":1}
+{"text":"what were my calories 3 days ago","labels":["food_history"],"batch":1}
+{"text":"average calories this week?","labels":["food_history"],"batch":1}
+{"text":"did i hit my protein goal most days last week","labels":["food_history"],"batch":1}
+{"text":"tell me, how many meals did i log on tuesday","labels":["food_history"],"batch":1}
+{"text":"my intake last week compared to the week before","labels":["food_history"],"batch":1}
+{"text":"ngl how much sugar did i eat on the weekend","labels":["food_history"],"batch":1}
+{"text":"was i under on calories on friday","labels":["food_history"],"batch":1}
+{"text":"btw how is my bench going lately","labels":["lift_history"],"batch":1}
+{"text":"what did i squat last time","labels":["lift_history"],"batch":1}
+{"text":"am i getting stronger on deadlifts","labels":["lift_history"],"batch":1}
+{"text":"what was my best set of ohp","labels":["lift_history"],"batch":1}
+{"text":"also how much did i row last session","labels":["lift_history"],"batch":1}
+{"text":"my pull ups are stuck, what have i been doing on them","labels":["lift_history"],"batch":1}
+{"text":"what's my bench pr","labels":["lift_history"],"batch":1}
+{"text":"did my squat go up since last month","labels":["lift_history"],"batch":1}
+{"text":"one thing, how heavy were my hip thrusts on the last session","labels":["lift_history"],"batch":1}
+{"text":"the leg press numbers, am i progressing","labels":["lift_history"],"batch":1}
+{"text":"quick q: how was my last workout","labels":["recent_training"],"batch":1}
+{"text":"did i train enough this week","labels":["recent_training"],"batch":1}
+{"text":"ok so how many sessions have i done this month","labels":["recent_training"],"batch":1}
+{"text":"what did i do at the gym lately","labels":["recent_training"],"batch":1}
+{"text":"honest q, how much volume did i do last week","labels":["recent_training"],"batch":1}
+{"text":"been training 4 days a week, is that going well","labels":["recent_training"],"batch":1}
+{"text":"tell me, how did yesterdays session feel on paper","labels":["recent_training"],"batch":1}
+{"text":"my last 3 workouts, were they any good","labels":["recent_training"],"batch":1}
+{"text":"ngl how often have i actually been going to the gym since january","labels":["recent_training"],"batch":1}
+{"text":"am i slacking on training this month","labels":["recent_training"],"batch":1}
+{"text":"have i hit legs this week","labels":["muscle_load"],"batch":1}
+{"text":"am i neglecting my back","labels":["muscle_load"],"batch":1}
+{"text":"btw how many sets for chest lately","labels":["muscle_load"],"batch":1}
+{"text":"which muscles did i train last week","labels":["muscle_load"],"batch":1}
+{"text":"is my training balanced between push and pull","labels":["muscle_load"],"batch":1}
+{"text":"shoulders getting hammered or what","labels":["muscle_load"],"batch":1}
+{"text":"also how many arm sets have i done recently","labels":["muscle_load"],"batch":1}
+{"text":"did i do any core work this week","labels":["muscle_load"],"batch":1}
+{"text":"is my upper back getting enough work","labels":["muscle_load"],"batch":1}
+{"text":"which body parts have i missed the last couple weeks","labels":["muscle_load"],"batch":1}
+{"text":"what's on today","labels":["plan"],"batch":1}
+{"text":"what do i train tomorrow","labels":["plan"],"batch":1}
+{"text":"whats in my next workout","labels":["plan"],"batch":1}
+{"text":"what exercises are in push day","labels":["plan"],"batch":1}
+{"text":"is leg day today or the day after","labels":["plan"],"batch":1}
+{"text":"what's the plan for thursday","labels":["plan"],"batch":1}
+{"text":"one thing, how many exercises in tomorrows session","labels":["plan"],"batch":1}
+{"text":"what workout am i doing next","labels":["plan"],"batch":1}
+{"text":"what am i meant to do at the gym today","labels":["plan"],"batch":1}
+{"text":"remind me what's scheduled for saturday","labels":["plan"],"batch":1}
+{"text":"have i lost weight this month","labels":["body"],"batch":1}
+{"text":"what did i weigh last time","labels":["body"],"batch":1}
+{"text":"has my waist changed since i started","labels":["body"],"batch":1}
+{"text":"what's my weight trend looking like","labels":["body"],"batch":1}
+{"text":"quick q: how much have i gained since march","labels":["body"],"batch":1}
+{"text":"body fat went up or down?","labels":["body"],"batch":1}
+{"text":"my chest measurement, did it go up","labels":["body"],"batch":1}
+{"text":"what's my weight this week vs last","labels":["body"],"batch":1}
+{"text":"i stepped on the scale and its up 2kg, is that real?","labels":["body"],"batch":1}
+{"text":"ok so how are my hips doing measurement wise","labels":["body"],"batch":1}
+{"text":"what is my protein target","labels":["goals"],"batch":1}
+{"text":"what's my goal weight again","labels":["goals"],"batch":1}
+{"text":"remind me what i'm aiming for","labels":["goals"],"batch":1}
+{"text":"honest q, how many calories am i supposed to eat","labels":["goals"],"batch":1}
+{"text":"what's my 1rm goal for squat","labels":["goals"],"batch":1}
+{"text":"tell me, how many workouts a week was my goal","labels":["goals"],"batch":1}
+{"text":"what are my macros set to","labels":["goals"],"batch":1}
+{"text":"what's my target for carbs","labels":["goals"],"batch":1}
+{"text":"what did i set as my bench goal","labels":["goals"],"batch":1}
+{"text":"what's my fitness goal this year","labels":["goals"],"batch":1}
+{"text":"am i on a lighter week","labels":["review_state"],"batch":1}
+{"text":"what did i decide in my weekly review","labels":["review_state"],"batch":1}
+{"text":"is my weekly review waiting for me","labels":["review_state"],"batch":1}
+{"text":"should i repeat last week or not, what did i pick","labels":["review_state"],"batch":1}
+{"text":"what week of my comeback am i in","labels":["review_state"],"batch":1}
+{"text":"am i still in the comeback plan","labels":["review_state"],"batch":1}
+{"text":"did i choose the lighter week last time","labels":["review_state"],"batch":1}
+{"text":"weekly review is due right?","labels":["review_state"],"batch":1}
+{"text":"what did i decide for training last review","labels":["review_state"],"batch":1}
+{"text":"ngl how far into my break recovery am i","labels":["review_state"],"batch":1}
+{"text":"btw how do i import from strong","labels":["app_help"],"batch":1}
+{"text":"where do i change kg to lb","labels":["app_help"],"batch":1}
+{"text":"also how do i scan a barcode","labels":["app_help"],"batch":1}
+{"text":"one thing, how do i back up my data","labels":["app_help"],"batch":1}
+{"text":"where's the setting for dark mode","labels":["app_help"],"batch":1}
+{"text":"quick q: how do i turn on the voice button","labels":["app_help"],"batch":1}
+{"text":"ok so how do i export my workouts to a spreadsheet","labels":["app_help"],"batch":1}
+{"text":"what is musclog iron and what does it cost","labels":["app_help"],"batch":1}
+{"text":"honest q, how do i add a widget to my home screen","labels":["app_help"],"batch":1}
+{"text":"the scanner won't pick up my barcode, what do i do","labels":["app_help"],"batch":1}
+{"text":"thanks coach, that helped","labels":["none"],"batch":1}
+{"text":"hey how's it going","labels":["none"],"batch":1}
+{"text":"tell me, how many reps do i need to build muscle","labels":["none"],"batch":1}
+{"text":"is creatine safe to take","labels":["none"],"batch":1}
+{"text":"i'm so tired today, can't be bothered","labels":["none"],"batch":1}
+{"text":"my knee hurts when i squat, what should i do","labels":["none"],"batch":1}
+{"text":"motivate me, i keep skipping","labels":["none"],"batch":1}
+{"text":"ngl how much protein per kg is good in general","labels":["none"],"batch":1}
+{"text":"do i need to stretch before lifting","labels":["none"],"batch":1}
+{"text":"lol that was a terrible joke","labels":["none"],"batch":1}
+{"text":"i'm cutting next month, any general tips","labels":["none"],"batch":1}
+{"text":"is cardio bad for gaining muscle","labels":["none"],"batch":1}
+{"text":"my period is late again, is that normal","labels":["none"],"batch":1}
+{"text":"what's a good warm up for shoulders in general","labels":["none"],"batch":1}
+{"text":"good morning, ready to crush it","labels":["none"],"batch":1}
+{"text":"did i eat enough protein after yesterday's leg workout","labels":["food_history","recent_training"],"batch":1}
+{"text":"what's my plan tomorrow and how is my bench going","labels":["plan","lift_history"],"batch":1}
+{"text":"am i on track with my weight goal","labels":["body","goals"],"batch":1}
+{"text":"have i been training legs and how much did i eat yesterday","labels":["muscle_load","food_history"],"batch":1}
+{"text":"btw how much did i eat today and is my squat going up","labels":["today_food","lift_history"],"batch":1}
+{"text":"what's the plan for today and what's my calorie target","labels":["plan","goals"],"batch":1}
+{"text":"did my weight go down since i started my lighter week","labels":["body","review_state"],"batch":1}
+{"text":"is my back getting enough work and what's on for tomorrow","labels":["muscle_load","plan"],"batch":1}
+{"text":"also how many calories did i eat on sunday and what was my last workout","labels":["food_history","recent_training"],"batch":1}
+{"text":"is my waist down and what's my goal","labels":["body","goals"],"batch":1}
+{"text":"lighter week or not, and what did my deadlift look like","labels":["review_state","lift_history"],"batch":1}
+{"text":"one thing, how far through my comeback am i and what's my protein goal","labels":["review_state","goals"],"batch":1}
+{"text":"can i still have a snack today and what's my target","labels":["today_food","goals"],"batch":1}
+{"text":"did i eat enough carbs on the days i trained last week","labels":["food_history","recent_training"],"batch":1}
+{"text":"import my strong history and tell me my bench pr","labels":["app_help","lift_history"],"batch":1}
+{"text":"and last week?","labels":[],"batch":1}
+{"text":"what about yesterday","labels":[],"batch":1}
+{"text":"and the squat?","labels":[],"batch":1}
+{"text":"ok and protein?","labels":[],"batch":1}
+{"text":"what about the others","labels":[],"batch":1}
+{"text":"and tomorrow","labels":[],"batch":1}
+{"text":"same for bench","labels":[],"batch":1}
+{"text":"quick q: how about thursday","labels":[],"batch":1}
+{"text":"and in lb?","labels":[],"batch":1}
+{"text":"what about my waist","labels":[],"batch":1}

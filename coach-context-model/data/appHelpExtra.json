@@ -1,0 +1,478 @@
+[
+  {
+    "id": "import-csv-strong-hevy-fitnotes",
+    "text": "To bring your training history from Strong, Hevy or FitNotes, export its workouts as a CSV file and choose Import workouts in Musclog. The file is read on your device."
+  },
+  {
+    "id": "import-kg-or-lb",
+    "text": "If a workout import file does not say whether its weights are in kg or lb, Musclog asks you before it reads them."
+  },
+  {
+    "id": "import-review-before-save",
+    "text": "The import review lists the new sessions and the exercise names it could not match. Nothing is saved until you confirm the import."
+  },
+  {
+    "id": "import-match-choice",
+    "text": "An exercise name that matches nothing can be matched to a Musclog exercise, created as a custom exercise, or skipped. Import stays disabled until every such name has a choice."
+  },
+  {
+    "id": "import-remember-name",
+    "text": "Remember this name keeps the exercise you chose for the same name in future imports."
+  },
+  {
+    "id": "import-same-file-twice",
+    "text": "Importing the same file twice adds nothing, because sessions already in your history are skipped."
+  },
+  {
+    "id": "import-skipped-rows",
+    "text": "Rows that cannot be read, such as a date in the future or a row with no sets or distance, are counted as skipped and listed with their reasons."
+  },
+  {
+    "id": "import-timed-sets",
+    "text": "Timed sets from an import are kept with their time in the exercise note."
+  },
+  {
+    "id": "import-undo",
+    "text": "Undo import removes the sessions that an import added. Custom exercises you created during the import stay in your library."
+  },
+  {
+    "id": "backup-export",
+    "text": "Export a backup from Settings under Backups and data. You can add a phrase to encrypt the file; without one the export is not encrypted."
+  },
+  {
+    "id": "backup-restore",
+    "text": "To restore a backup, choose Import fitness data under Backups and data and pick the file. Enter the same phrase if the backup was encrypted."
+  },
+  {
+    "id": "backup-local-safety-copies",
+    "text": "Manage local backups under Backups and data lists the automatic safety backups Musclog makes before database changes, and you can restore one from there."
+  },
+  {
+    "id": "backup-only-on-device",
+    "text": "Your data exists only on this device. If you uninstall Musclog or lose the phone without a backup, the data is gone."
+  },
+  {
+    "id": "export-json-or-excel",
+    "text": "You can export your data as JSON or as an Excel file at any time."
+  },
+  {
+    "id": "clear-all-data",
+    "text": "The clear app data option erases everything stored in Musclog on this device. It cannot be undone unless you already made an external backup."
+  },
+  {
+    "id": "coach-export-chat",
+    "text": "A coach conversation can be exported as plain text from the coach's menu."
+  },
+  {
+    "id": "coach-clear-chat",
+    "text": "Clearing a coach conversation permanently deletes its messages in that context, and this cannot be undone."
+  },
+  {
+    "id": "units-kg-lb",
+    "text": "Choose kilograms or pounds under Profile and units. Musclog stores metric values and shows every weight, height and measurement in your chosen unit."
+  },
+  {
+    "id": "language-setting",
+    "text": "Choose your language under Profile and units. Musclog is available in ten languages."
+  },
+  {
+    "id": "theme-setting",
+    "text": "Choose a theme under Appearance and home. System follows the light or dark setting of your device."
+  },
+  {
+    "id": "app-icon-follows-theme",
+    "text": "On Android and iOS the app icon can change to match the theme you pick. The new icon appears when you leave the app."
+  },
+  {
+    "id": "center-button-camera-or-voice",
+    "text": "The big center button of the bottom bar opens the camera or starts voice input. Choose which one under Appearance and home."
+  },
+  {
+    "id": "bottom-bar-slots",
+    "text": "Under Appearance and home you choose the two shortcuts beside the center button. Home and the center button always stay in place."
+  },
+  {
+    "id": "guided-or-inline-view",
+    "text": "The workout screen has a Guided view that shows one set at a time and an Inline view that lists all your sets together. You can change it in visual settings."
+  },
+  {
+    "id": "intuitive-tracking-mode",
+    "text": "Intuitive tracking mode is in the advanced settings. It hides the tracked amounts in the daily summary card and shows two question marks instead of exact values."
+  },
+  {
+    "id": "home-heatmaps-setting",
+    "text": "Under Appearance and home you can show a calendar of recent activity on Home: none, your workout days, your meal days, or both."
+  },
+  {
+    "id": "home-heatmaps-layouts",
+    "text": "The Home heatmaps can be shown one above the other, side by side, or as a compact card with the last 30 days in one thin row each."
+  },
+  {
+    "id": "barcode-scan",
+    "text": "Scan a product barcode with the camera to log it from Open Food Facts. Nutri-Score and NOVA are shown where the product has them."
+  },
+  {
+    "id": "barcode-type-number",
+    "text": "If a barcode cannot be read, type the barcode number in the barcode field instead."
+  },
+  {
+    "id": "ai-meal-photo-review",
+    "text": "The AI meal camera estimates a meal from a photo. Each food and gram amount opens in a review you can edit before it goes into your diary."
+  },
+  {
+    "id": "ai-meal-photo-several",
+    "text": "The AI meal camera can take up to five photos of the same meal. Only the first photo is saved with the logged meal."
+  },
+  {
+    "id": "ai-meal-photo-details",
+    "text": "Before the estimate you can add a name, a note such as ate half with no dressing, and whether the meal was home cooked or from a restaurant."
+  },
+  {
+    "id": "ai-meal-camera-flow-setting",
+    "text": "In AI behavior, the meal camera setting decides whether you review photos and details before the estimate (Detailed) or get an estimate right after the photo (Quick)."
+  },
+  {
+    "id": "ai-estimate-can-be-wrong",
+    "text": "AI estimates of meals, plans and suggestions can be wrong. Check them before you log, follow or share them."
+  },
+  {
+    "id": "import-nutrition-paste",
+    "text": "Import nutrition lets you paste a meal log from a note or another app, and AI parses it into entries for you to check."
+  },
+  {
+    "id": "copy-day-from-history",
+    "text": "Copy a day from history repeats everything you logged on an earlier day."
+  },
+  {
+    "id": "merge-duplicate-entries",
+    "text": "Combine duplicates merges several entries of the same food in one meal into a single entry with the total amount."
+  },
+  {
+    "id": "combine-selected-into-meal",
+    "text": "Long-press entries in the food diary to select them, then choose Combine into meal to show them as one named meal."
+  },
+  {
+    "id": "unpack-meal",
+    "text": "Unpack meal shows the foods of a meal as separate items again. It is offered for a meal with two or more foods."
+  },
+  {
+    "id": "my-meals-import-from-phone",
+    "text": "In My Meals, tap plus and choose Import from another phone to receive a meal that someone sends with optical transfer."
+  },
+  {
+    "id": "fasting-days",
+    "text": "When fasting days are switched on in the advanced settings, you can mark a day with no logged food as a fasting day. It then counts as a real zero-calorie day in your averages and streaks."
+  },
+  {
+    "id": "track-food-with-chatgpt-or-claude",
+    "text": "Track with ChatGPT or Claude copies instructions for an assistant. You paste them into the chat, then bring the answer back by tapping its link, pasting its text or importing its file."
+  },
+  {
+    "id": "external-food-review-first",
+    "text": "Nothing from ChatGPT or Claude is saved until you review the foods and amounts in Musclog and confirm them."
+  },
+  {
+    "id": "build-workout-with-chatgpt-or-claude",
+    "text": "Create workout has Build with ChatGPT or Claude. It turns a plan the assistant writes into a workout you can review before anything is saved."
+  },
+  {
+    "id": "shared-workout-link",
+    "text": "Sharing a saved workout can produce a link that opens the workout in Musclog ready to review. Nothing is saved until you confirm it."
+  },
+  {
+    "id": "musclog-open-link",
+    "text": "Tapping a Musclog link that carries a workout or a food log opens it in the app, ready for you to review."
+  },
+  {
+    "id": "plans-weekly-or-rotating",
+    "text": "A workout plan is either weekly, with each workout on the weekdays you choose, or rotating, which goes through its workouts in order without fixed days."
+  },
+  {
+    "id": "organize-plans",
+    "text": "Organize your workouts into weekly or rotating plans from the workouts screen."
+  },
+  {
+    "id": "rest-timer-autostart",
+    "text": "The rest timer starts after each completed set. Turn off Start automatically in workout settings to start rests yourself with the Start rest button."
+  },
+  {
+    "id": "rest-timer-haptics",
+    "text": "The haptic countdown ticks during the last three seconds of a rest and buzzes when it ends. Stronger haptics adds heavier taps and a double buzz."
+  },
+  {
+    "id": "rest-timer-heads-up",
+    "text": "A heads-up before the rest ends turns the timer to a get-ready state and buzzes once, a set number of seconds early."
+  },
+  {
+    "id": "rest-timer-default",
+    "text": "Sets that do not name their own rest use the default rest time from workout settings."
+  },
+  {
+    "id": "rest-alert-repeat",
+    "text": "Repeat rest alert reminds you once more, a minute later, if you have not started the next set."
+  },
+  {
+    "id": "warmup-sets",
+    "text": "Add warm-up sets during a workout. Warm-ups are kept apart from your working sets."
+  },
+  {
+    "id": "swap-exercise-this-session",
+    "text": "Swap an exercise during a workout to change it for that session only. The original plan stays the same."
+  },
+  {
+    "id": "swap-remember-injury",
+    "text": "When you swap an exercise you can remember the reason. An exercise marked as an injury stays out of swaps and generated workouts until it heals."
+  },
+  {
+    "id": "exercise-restrictions",
+    "text": "Each exercise can be marked never, injury or dislike. This controls whether it is suggested in swaps and generated workouts. A dislike only ranks it last."
+  },
+  {
+    "id": "exercise-note-above-sets",
+    "text": "An exercise note can be shown above its sets for this session only, or always for that exercise."
+  },
+  {
+    "id": "create-custom-exercise",
+    "text": "Create your own exercise when a movement is missing from the library."
+  },
+  {
+    "id": "exercise-library-size",
+    "text": "The exercise library has more than 800 exercises, each with its target muscles. You can search it by name."
+  },
+  {
+    "id": "cardio-logging",
+    "text": "A walk or a run can be logged as cardio with its distance and time. A cardio entry has no sets."
+  },
+  {
+    "id": "sync-workout-to-health",
+    "text": "A finished workout can be synced to Health Connect from its details screen."
+  },
+  {
+    "id": "targets-from-history",
+    "text": "Suggested starting targets are based on your history. Musclog marks the numbers it changed, and you can edit any of them."
+  },
+  {
+    "id": "gym-bar-and-plates",
+    "text": "Add your gym's bar and plate weights so that suggested loads are loads you can actually put on the bar."
+  },
+  {
+    "id": "progression-suggestions-setting",
+    "text": "Workout settings has How your history shapes the next workout. Suggest uses progression suggestions when you start a workout; Manual starts with the targets saved in the workout."
+  },
+  {
+    "id": "weekly-review-what-it-is",
+    "text": "Weekly Review brings your food, weight and training for the last week together and suggests changes. You accept or skip each suggestion."
+  },
+  {
+    "id": "weekly-review-home-card",
+    "text": "The Weekly Review card appears on Home while a review is due."
+  },
+  {
+    "id": "weekly-review-reminder-day",
+    "text": "Pick the weekday for your Weekly Review reminder. Your existing reminder preferences stay in place."
+  },
+  {
+    "id": "weekly-review-repeat-week",
+    "text": "Repeat last session for next week starts each exercise with the weight and reps you did last time."
+  },
+  {
+    "id": "weekly-review-lighter-week",
+    "text": "A lighter week uses about 10 percent lighter loads and about a third fewer sets, so you can recover."
+  },
+  {
+    "id": "weekly-review-edit-recommendation",
+    "text": "Edit recommendation lets you change the calorie and macro targets that Weekly Review suggests before you apply them."
+  },
+  {
+    "id": "weekly-review-needs-data",
+    "text": "Weekly Review needs food logged on enough days of the week and enough weigh-ins before it can suggest and apply nutrition changes."
+  },
+  {
+    "id": "comeback-what-it-is",
+    "text": "Comeback mode is an optional, gentle restart after a break. Loads and sets start lighter and build back over several weeks."
+  },
+  {
+    "id": "comeback-setup-questions",
+    "text": "To start a comeback plan, Musclog asks how long the break lasted, how many days a week you can train and where you will train."
+  },
+  {
+    "id": "comeback-start-options",
+    "text": "A comeback can ease your own workouts, use a short full-body plan, or leave the choice for later."
+  },
+  {
+    "id": "comeback-home-card",
+    "text": "While a comeback runs, Home shows a card with the week you are in, for example week 2 of 4."
+  },
+  {
+    "id": "comeback-nutrition-start",
+    "text": "When you come back after a break, your first nutrition plan starts at maintenance calories."
+  },
+  {
+    "id": "comeback-finish-or-end",
+    "text": "You can finish or end a comeback at any time. Your history stays, and your workouts return to normal progression."
+  },
+  {
+    "id": "ai-settings-location",
+    "text": "AI providers and keys are under Settings, in AI. AI behavior options, such as the thinking level and custom prompts, are under Settings, in AI behavior."
+  },
+  {
+    "id": "ai-providers-choice",
+    "text": "The AI can run on Musclog Iron, on the free Musclog AI, on your own Gemini, OpenAI or Claude key, on a local model, or on the AI on your phone."
+  },
+  {
+    "id": "own-api-key",
+    "text": "To use your own Gemini, OpenAI or Claude key, paste it in AI settings. The key is stored encrypted on this device."
+  },
+  {
+    "id": "free-musclog-ai-consent",
+    "text": "The free Musclog AI is for adults. Turning it on asks for your consent first, and the messages you send are answered by a Google model."
+  },
+  {
+    "id": "musclog-iron",
+    "text": "Musclog Iron is an optional paid plan that includes hosted AI, so you do not need your own key. Musclog works the same without it."
+  },
+  {
+    "id": "ai-consent-before-sending",
+    "text": "Each AI option that sends your data off the phone asks for your agreement first."
+  },
+  {
+    "id": "on-device-ai",
+    "text": "On-device AI runs the coach on your phone, using Apple Intelligence or a small model you download once. Messages and photos are not sent to a server."
+  },
+  {
+    "id": "on-device-model-import",
+    "text": "Instead of downloading the on-device model again, you can import model files you already have."
+  },
+  {
+    "id": "on-device-model-limits",
+    "text": "The on-device model is small. It can misname foods, misjudge portions and give weaker answers in some languages."
+  },
+  {
+    "id": "thinking-level-setting",
+    "text": "The thinking level in AI behavior sets how much the AI checks its own answer: Off, Medium, High or Tokenmaxxing. Higher levels make more requests."
+  },
+  {
+    "id": "coach-personality-setting",
+    "text": "The coach personality in AI behavior can be Loggy, Count Dracula, Cthulhu, Sherlock Holmes, or your own coach with a name, a voice and a picture."
+  },
+  {
+    "id": "custom-prompts",
+    "text": "Custom prompts in AI behavior add your own instructions to the AI's replies."
+  },
+  {
+    "id": "coach-track-meal",
+    "text": "In the coach chat, Track meal records an estimated meal. You check it in a review before it is logged."
+  },
+  {
+    "id": "coach-workout-plan",
+    "text": "Ask the coach to generate a workout plan based on your conversation. Check the exercises and loads before you train."
+  },
+  {
+    "id": "voice-hold-to-speak",
+    "text": "Hold the center button, speak, and let go to send. Lock the recording to keep talking hands-free, then tap send when you are done."
+  },
+  {
+    "id": "voice-cancel-hold",
+    "text": "If you cancel a voice hold, nothing happens with what you said."
+  },
+  {
+    "id": "voice-offline-speech",
+    "text": "On supported phones, speech becomes text on the device. On the web, your browser may send the audio to its speech provider."
+  },
+  {
+    "id": "voice-without-ai",
+    "text": "Without AI set up, voice input still shows what you said, but nothing is carried out."
+  },
+  {
+    "id": "voice-tools-setting",
+    "text": "Voice tools in AI behavior choose which voice commands the AI may pick from."
+  },
+  {
+    "id": "voice-log-meal",
+    "text": "With AI set up, saying what you ate makes Musclog estimate it and open the meal for you to check before it is saved."
+  },
+  {
+    "id": "voice-log-weight",
+    "text": "Saying your weight opens the weigh-in for you to confirm, in your own unit."
+  },
+  {
+    "id": "voice-start-workout",
+    "text": "Saying that you want to train picks up a workout in progress, or opens your saved workout so you can start it."
+  },
+  {
+    "id": "voice-search-food",
+    "text": "Saying a food opens the food search with your words already filled in."
+  },
+  {
+    "id": "voice-copy-meal",
+    "text": "Saying that you had the same meal as yesterday opens the copy with that day already chosen, ready to confirm."
+  },
+  {
+    "id": "voice-ask-coach",
+    "text": "Saying a question can open the coach with your question ready to send."
+  },
+  {
+    "id": "widgets-platforms",
+    "text": "Musclog has home screen widgets on iOS and Android, including nutrition progress and the smart camera."
+  },
+  {
+    "id": "widgets-readd-android",
+    "text": "On Android, if you had old Musclog widgets, remove them and add them again from the widget picker."
+  },
+  {
+    "id": "widget-open-to-refresh",
+    "text": "When a widget's numbers are out of date it asks you to open Musclog to refresh them."
+  },
+  {
+    "id": "optical-transfer-what",
+    "text": "Optical transfer moves data between two phones with the camera and the screen, without a network connection. One phone shows a code and the other reads it."
+  },
+  {
+    "id": "optical-transfer-receive",
+    "text": "To receive data by optical transfer, open Settings, then Optical Transfer, then Receive, and point the camera at the other phone's screen."
+  },
+  {
+    "id": "optical-transfer-full-backup-warning",
+    "text": "Receiving a full backup replaces the data on this phone. A copy of your current data is saved to Local Backups first."
+  },
+  {
+    "id": "health-connect-sync",
+    "text": "On Android, Progress can sync with Google Health Connect to import data from other health apps."
+  },
+  {
+    "id": "apple-health-sync",
+    "text": "On iPhone, Progress can sync with Apple Health to import data from it."
+  },
+  {
+    "id": "app-lock-setting",
+    "text": "In Settings, under App lock, you can protect your workouts, nutrition, progress or the whole app with your device credential."
+  },
+  {
+    "id": "app-lock-needs-device-credential",
+    "text": "App lock needs a device passcode, fingerprint or face unlock to be set up."
+  },
+  {
+    "id": "supporter-purchase",
+    "text": "Under Settings, Help and feedback, there is an optional one-time supporter purchase. It adds a badge and changes nothing else; every feature stays free."
+  },
+  {
+    "id": "year-in-musclog",
+    "text": "Year in Musclog appears each December with a look back at your sessions, records and days trained."
+  },
+  {
+    "id": "strength-levels",
+    "text": "Strength levels compare your main lifts with your body weight and show the next level. They need a weigh-in to appear."
+  },
+  {
+    "id": "training-load-body-map",
+    "text": "The body map on Progress shows the muscles you worked in the last seven days, darker for more work."
+  },
+  {
+    "id": "offline-use",
+    "text": "Logging workouts, tracking meals, viewing progress and using the calculator all work offline. An internet connection is needed for food search, exercise pictures, AI features and Health Connect or Apple Health sync."
+  },
+  {
+    "id": "no-app-subscription",
+    "text": "Musclog is free to use. Only Musclog Iron, the optional paid plan, has a subscription."
+  }
+]
