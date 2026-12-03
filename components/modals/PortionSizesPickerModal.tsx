@@ -11,7 +11,6 @@ import FoodPortion from '@/database/models/FoodPortion';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFoodPortions } from '@/hooks/useFoodPortions';
-import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { getFoodPortionIconComponent } from '@/utils/foodPortionIcons';
 import { handleError } from '@/utils/handleError';
@@ -88,7 +87,6 @@ export function PortionSizesPickerModal({
 }: PortionSizesPickerModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const { formatInteger } = useFormatAppNumber();
   const { formatMass } = useFoodMass();
   const [searchQuery, setSearchQuery] = useState('');
   const [localSelectedIds, setLocalSelectedIds] = useState<string[]>(selectedIds);
@@ -149,7 +147,6 @@ export function PortionSizesPickerModal({
     loadedPortions,
     usageSummaries,
     t,
-    formatInteger,
     formatMass,
     theme.colors.accent.primary,
     theme.colors.text.onAccent,

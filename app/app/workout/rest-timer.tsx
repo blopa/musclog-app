@@ -215,7 +215,7 @@ export default function RestTimerScreen() {
     return () => {
       NotificationService.cancelRestTimerNotification();
     };
-  }, [isLoading, completedSet, initialRestTime]);
+  }, [isLoading, completedSet, initialRestTime, workoutLogId]);
 
   useEffect(() => {
     if (isStaticExport || isLoading || !isTimerReady) {

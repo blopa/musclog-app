@@ -1019,8 +1019,6 @@ export function CoachModal({
       shareText,
       showSnackbar,
       t,
-      theme.colors.background.tint,
-      theme.colors.status.error10,
       theme.colors.status.error50,
       theme.colors.text.primary,
     ]
@@ -1207,9 +1205,6 @@ export function CoachModal({
       handleShareHistory,
       t,
       theme.colors.accent.primary,
-      theme.colors.accent.primary10,
-      theme.colors.background.tint,
-      theme.colors.status.error10,
       theme.colors.status.error50,
       theme.colors.text.primary,
     ]

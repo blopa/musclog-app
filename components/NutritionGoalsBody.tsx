@@ -457,6 +457,7 @@ export function NutritionGoalsBody({
     initialGoals.totalCalories,
     syncMacroRatios,
     units,
+    calorieFieldText,
   ]);
 
   useEffect(() => {
@@ -625,6 +626,7 @@ export function NutritionGoalsBody({
     targetWeight,
     units,
     useBfForCalculations,
+    calorieFieldText,
   ]);
 
   const tdeeEstimate = useMemo<number | null>(() => {

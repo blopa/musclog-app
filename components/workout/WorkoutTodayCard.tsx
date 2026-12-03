@@ -42,6 +42,7 @@ export function WorkoutTodayCard({
   const [active, setActive] = useState<ActiveSession | null>(null);
   const [upcoming, setUpcoming] = useState<TodayWorkout[]>([]);
   const [automatic, setAutomatic] = useState(false);
+
   useFocusEffect(
     useCallback(() => {
       let live = true;
@@ -77,8 +78,10 @@ export function WorkoutTodayCard({
       return () => {
         live = false;
       };
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- refreshKey is a deliberate re-load trigger the callback does not read
     }, [activeOnly, refreshKey])
   );
+
   if (activeOnly && !active) {
     return null;
   }
@@ -90,6 +93,7 @@ export function WorkoutTodayCard({
           pathname: '/app/workout/workouts',
           params: { previewTemplateId: row.template.id },
         });
+
   const resume = () =>
     active && router.push(`/app/workout/workout-session?workoutLogId=${active.log.id}`);
 
@@ -179,6 +183,7 @@ export function WorkoutTodayCard({
 
   const [primary, ...others] = upcoming.filter((row) => !row.completedToday);
   const finished = upcoming.filter((row) => row.completedToday);
+
   return (
     <View
       className="gap-3 rounded-card border border-border-light bg-bg-card p-4"

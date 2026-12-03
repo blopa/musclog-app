@@ -201,7 +201,19 @@ export default function QuickBodyStatsScreen() {
     } finally {
       setIsSaving(false);
     }
-  }, [weight, height, units, bodyFat, birthday, setupData, router, useBfForCalculations]);
+  }, [
+    weight,
+    height,
+    units,
+    bodyFat,
+    birthday,
+    setupData.gender,
+    setupData.fitnessGoal,
+    setupData.weightGoal,
+    liftingExperience,
+    useBfForCalculations,
+    router,
+  ]);
 
   const isValid = parseFloat(weight) > 0 && parseFloat(height) > 0;
 

@@ -227,12 +227,17 @@ export default function FoodScreen() {
     'food',
     screenModals.externalFoodLog.open
   );
+
   const {
     date: dateParam,
     open: openParam,
     openKey,
   } = useLocalSearchParams<{ date?: string; open?: string; openKey?: string }>();
+
   const handledOpenKeyRef = useRef<string | undefined>(undefined);
+  const openMyMealsModal = screenModals.myMeals.open;
+  const openCopyDayModal = screenModals.copyDay.open;
+
   useEffect(() => {
     if (!openParam || handledOpenKeyRef.current === openKey) {
       return;
@@ -240,17 +245,19 @@ export default function FoodScreen() {
 
     handledOpenKeyRef.current = openKey;
     if (openParam === 'myMeals') {
-      screenModals.myMeals.open();
+      openMyMealsModal();
     } else if (openParam === 'copyDay') {
-      screenModals.copyDay.open();
+      openCopyDayModal();
     }
-  }, [openParam, openKey, screenModals.myMeals.open, screenModals.copyDay.open]);
+  }, [openParam, openKey, openMyMealsModal, openCopyDayModal]);
+
   const [selectedDate, setSelectedDate] = useState(() => localCalendarDayFromParam(dateParam));
   useOnChange(dateParam, (_previous, next) => {
     if (next) {
       setSelectedDate(localCalendarDayFromParam(next));
     }
   });
+
   const today = useLocalToday();
   useOnChange(today, (previousToday, nextToday) => {
     const next = followTodayAfterRollover(localDayStartMs(selectedDate), previousToday, nextToday);
@@ -258,6 +265,7 @@ export default function FoodScreen() {
       setSelectedDate(next);
     }
   });
+
   const { copyScope, openWholeCopyDay } = useDiaryVoiceActions({
     setSelectedDate,
     selectMealType,
@@ -275,6 +283,7 @@ export default function FoodScreen() {
     setCurrentDate(selectedDate);
     return () => setCurrentDate(undefined);
   }, [selectedDate, setCurrentDate]);
+
   const {
     logs,
     dailyNutrients,

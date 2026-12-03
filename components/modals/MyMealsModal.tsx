@@ -450,7 +450,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
         });
       }
     },
-    [formatRoundedDecimal, shareText, showSnackbar, t]
+    [formatMass, shareText, showSnackbar, t]
   );
 
   const handleConfirmDelete = async () => {

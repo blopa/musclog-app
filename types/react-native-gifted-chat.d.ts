@@ -3,12 +3,7 @@
 // This stub overrides the types to avoid those errors.
 
 import * as React from 'react';
-import {
-  ColorSchemeName,
-  TextInputProps,
-  TextStyle,
-  ViewStyle,
-} from 'react-native';
+import { ColorSchemeName, TextInputProps, TextStyle, ViewStyle } from 'react-native';
 
 export interface User {
   _id: string | number;
