@@ -149,8 +149,46 @@ TurboModule spec (`NativeOcr.ts`) declares only `ocr`, while the JS calls `creat
 exposed `ocr` alone. `patches/@gutenye+ocr-react-native+1.4.9.patch` (iOS files added to the Android
 one) drops the `getTurboModule:` override and the spec protocol, so the module is a plain bridge
 module that React Native's legacy module interop serves with every `RCT_EXPORT_METHOD`. Pinned by
-`utils/__tests__/ocrRnIosInteropPatch.test.ts`; only a device build proves it. The same device's
-"JSI bindings not installed" from llama.rn (`localModels.load`) is a separate, still open problem.
+`utils/__tests__/ocrRnIosInteropPatch.test.ts`. Run on a simulator on 2026-12-03: `Ocr.create({})`
+resolves and `detect` reads a rendered label. That run also hit a real out-of-bounds read: the CTC
+decode in `cpp/recognition_process.cpp` took `&predict_batch[(n + 1) * width]` as the row end, which on
+the last row is `vector::operator[]` at `size()`. A release build does not check it, but a Debug build
+(hardened libc++) aborted on every `detect`, so the patch builds the row bounds with `data()` instead.
+The same device's "JSI bindings not installed" from llama.rn is the next entry.
+
+## llama.rn: "JSI bindings not installed" on iOS, on-device AI never started (2026-12-03)
+
+### Symptom
+
+Build 374 (2.19.7) on an iPhone 14: enabling on-device AI or talking to the coach showed "On-device AI
+couldn't start, usually because the phone is low on memory", and closing other apps changed nothing.
+Sentry: `Error: JSI bindings not installed`, context `localModels.load`, model `lfm2.5-vl-450m`,
+thrown by `installJsi` in `llama.rn/src/index.ts` when `RNLlama.install()` resolves false and
+`global.llamaInitContext` is not a function. `ensureContext` turns every load failure into the
+memory message, so the cause was hidden.
+
+### Root cause
+
+The `RCTTurboModuleWithJSIBindings` patch above compiled but never ran. `RCTTurboModuleManager`
+decides what is a TurboModule with `[cls conformsToProtocol:@protocol(RCTTurboModule)]`, and
+`RNLlama.h` declares only `<RCTBridgeModule>`, so React Native served `RNLlama` through
+`provideLegacyModule:`, which calls neither `getTurboModule:` nor `installJSIBindingsWithRuntime:`.
+Measured on a simulator with `NSLog` in the module: `install:` ran with the flag still false and
+neither method had been reached. The other suspects were cleared first: the simulator's `RNLlama.o`
+contains both methods, the pod target has `-DRCT_NEW_ARCH_ENABLED=1` and the precompiled React headers
+have no `RCTCxxBridge.h`.
+
+### Fix
+
+The class extension in `patches/llama.rn+0.12.9.patch` now adopts `RCTTurboModule` as well, and the
+file stops compiling (`#error`) when `RCT_NEW_ARCH_ENABLED` is missing without `RCTCxxBridge`. After
+it, `global.llamaInitContext` is a function as soon as `llama.rn` is imported and `installJsi()`
+resolves. Pinned by `utils/__tests__/llamaRnIosJsiPatch.test.ts`. Not checked: a model load and a
+prompt (no model on the machine), Metal and a real device.
+
+A `node_modules` installed before a patch changed can be half patched (the OCR patch's Gradle hunk
+was applied, its iOS hunks were not, and patch-package then refuses the package): delete
+`node_modules/@gutenye` or reinstall.
 
 ## llama.rn did not compile for iOS on React Native 0.88 (2026-11-29)
 

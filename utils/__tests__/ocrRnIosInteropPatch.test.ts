@@ -23,12 +23,22 @@ describe('@gutenye/ocr-react-native iOS interop patch', () => {
     expect(mm).toMatch(/RCT_EXPORT_METHOD\(detect/);
   });
 
+  it('builds the CTC row bounds without indexing one past the end', () => {
+    const cpp = read('node_modules/@gutenye/ocr-react-native/cpp/recognition_process.cpp');
+
+    expect(cpp).toContain('predict_batch.data() + n * predict_shape[2]');
+    expect(cpp).not.toContain('&predict_batch[(n + 1)');
+  });
+
   it('ships the patch for the pinned version', () => {
     const installed = JSON.parse(
       read('node_modules/@gutenye/ocr-react-native/package.json')
     ).version;
 
     expect(installed).toBe('1.4.9');
-    expect(read(`patches/@gutenye+ocr-react-native+${installed}.patch`)).toContain('ios/RNOcr.mm');
+    const patch = read(`patches/@gutenye+ocr-react-native+${installed}.patch`);
+
+    expect(patch).toContain('ios/RNOcr.mm');
+    expect(patch).toContain('cpp/recognition_process.cpp');
   });
 });

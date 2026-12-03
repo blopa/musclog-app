@@ -1,5 +1,5 @@
 diff --git a/node_modules/llama.rn/ios/RNLlama.mm b/node_modules/llama.rn/ios/RNLlama.mm
-index 6039042..1158ea1 100644
+index 6039042..2f7b10a 100644
 --- a/node_modules/llama.rn/ios/RNLlama.mm
 +++ b/node_modules/llama.rn/ios/RNLlama.mm
 @@ -18,6 +18,18 @@
@@ -21,12 +21,17 @@ index 6039042..1158ea1 100644
  namespace rnllama_jsi {
  std::string resolveIosModelPath(const std::string& path, bool isAsset) {
      if (!isAsset) {
-@@ -73,10 +85,28 @@ MetalAvailability getMetalAvailability(bool skipGpuDevices) {
+@@ -73,10 +85,33 @@ MetalAvailability getMetalAvailability(bool skipGpuDevices) {
  }
  } // namespace rnllama_jsi
  
 +#if !RNLLAMA_HAS_CXX_BRIDGE
-+@interface RNLlama () <RCTTurboModuleWithJSIBindings>
++#ifndef RCT_NEW_ARCH_ENABLED
++#error "llama.rn needs the new architecture without RCTCxxBridge: the JSI bindings are installed by the TurboModule manager"
++#endif
++// RCTTurboModuleManager serves a class that does not conform to RCTTurboModule through legacy interop, which
++// never calls getTurboModule: or installJSIBindingsWithRuntime:. RNLlama.h declares only RCTBridgeModule.
++@interface RNLlama () <RCTTurboModule, RCTTurboModuleWithJSIBindings>
 +@end
 +#endif
 +
@@ -50,7 +55,7 @@ index 6039042..1158ea1 100644
  RCT_EXPORT_MODULE()
  
  - (RCTBridge *)bridge {
-@@ -90,6 +120,7 @@ - (void)setBridge:(RCTBridge *)bridge {
+@@ -90,6 +125,7 @@ - (void)setBridge:(RCTBridge *)bridge {
  RCT_EXPORT_METHOD(install:(RCTPromiseResolveBlock)resolve
                   withRejecter:(RCTPromiseRejectBlock)reject)
  {
@@ -58,7 +63,7 @@ index 6039042..1158ea1 100644
      RCTBridge *bridge = self.bridge ?: [RCTBridge currentBridge];
      if (!bridge) {
          resolve(@false);
-@@ -118,6 +149,9 @@ - (void)setBridge:(RCTBridge *)bridge {
+@@ -118,6 +154,9 @@ - (void)setBridge:(RCTBridge *)bridge {
      }
  
      resolve(@true);

@@ -12,6 +12,24 @@ index bb5c41d..8c67286 100644
  }
  
  plugins {
+diff --git a/node_modules/@gutenye/ocr-react-native/cpp/recognition_process.cpp b/node_modules/@gutenye/ocr-react-native/cpp/recognition_process.cpp
+index 13e70ad..2a0acd1 100644
+--- a/node_modules/@gutenye/ocr-react-native/cpp/recognition_process.cpp
++++ b/node_modules/@gutenye/ocr-react-native/cpp/recognition_process.cpp
+@@ -89,9 +89,10 @@ TextLine RecognitionPredictor::postprocess(ModelOutput &model_output, const Fram
+   float max_value = 0.0f;
+ 
+   for (int n = 0; n < predict_shape[1]; n++) {
+-    argmax_idx = int(argmax(&predict_batch[n * predict_shape[2]], &predict_batch[(n + 1) * predict_shape[2]]));
+-    max_value =
+-        float(*std::max_element(&predict_batch[n * predict_shape[2]], &predict_batch[(n + 1) * predict_shape[2]]));
++    const float *row_begin = predict_batch.data() + n * predict_shape[2];
++    const float *row_end = row_begin + predict_shape[2];
++    argmax_idx = int(argmax(row_begin, row_end));
++    max_value = float(*std::max_element(row_begin, row_end));
+     if (argmax_idx > 0 && (!(n > 0 && argmax_idx == last_index))) {
+       score += max_value;
+       count += 1;
 diff --git a/node_modules/@gutenye/ocr-react-native/ios/RNOcr.h b/node_modules/@gutenye/ocr-react-native/ios/RNOcr.h
 index 14117a1..d84070e 100644
 --- a/node_modules/@gutenye/ocr-react-native/ios/RNOcr.h
@@ -36,7 +54,7 @@ diff --git a/node_modules/@gutenye/ocr-react-native/ios/RNOcr.mm b/node_modules/
 index c967ee9..81b2fd2 100644
 --- a/node_modules/@gutenye/ocr-react-native/ios/RNOcr.mm
 +++ b/node_modules/@gutenye/ocr-react-native/ios/RNOcr.mm
-@@ -45,12 +45,4 @@ RCT_EXPORT_METHOD(detect
+@@ -45,12 +45,4 @@ @implementation RNOcr
    }
  }
  
