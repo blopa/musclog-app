@@ -21,7 +21,7 @@ import { createWidget } from 'expo-widgets';
 
 import { INITIAL_NUTRITION_SNAPSHOT, type NutritionWidgetSnapshot } from './widgetSnapshot';
 
-// The Android counterpart of the iOS medium layout: the date over a calorie ring, then a labelled
+// A 4×1 widget, the Android counterpart of the iOS medium layout: the date over a calorie ring, then a labelled
 // bar per macro. The widget runtime has no weights, so the ring column has a fixed width and the
 // macro column, as the Row's last child, fills what is left (MATCH_PARENT in a LinearLayout). A
 // label and its value share a Box: the value sits in a full-width, end-aligned Row stacked over
@@ -32,7 +32,7 @@ import { INITIAL_NUTRITION_SNAPSHOT, type NutritionWidgetSnapshot } from './widg
 function NutritionWidget(props: NutritionWidgetSnapshot) {
   'widget';
   const { palette } = props;
-  const ringSize = 80;
+  const ringSize = 64;
 
   return (
     <Button
@@ -57,7 +57,7 @@ function NutritionWidget(props: NutritionWidgetSnapshot) {
         <Row
           verticalAlignment="center"
           horizontalArrangement="start"
-          modifiers={[fillMaxSize(), paddingAll(14)]}
+          modifiers={[fillMaxSize(), paddingAll(10)]}
         >
           <Column
             verticalArrangement="center"
@@ -67,7 +67,7 @@ function NutritionWidget(props: NutritionWidgetSnapshot) {
             <Text style={{ fontSize: 12, fontWeight: 'bold' }} color={palette.secondary}>
               {props.dateLabel}
             </Text>
-            <Spacer modifiers={[height(6)]} />
+            <Spacer modifiers={[height(2)]} />
             <Box contentAlignment="center" modifiers={[size(ringSize, ringSize)]}>
               <CircularProgressIndicator
                 progress={props.calorieProgress}
@@ -77,7 +77,7 @@ function NutritionWidget(props: NutritionWidgetSnapshot) {
               />
               <Column verticalArrangement="center" horizontalAlignment="center">
                 <Text
-                  style={{ fontSize: 20, fontWeight: 'bold', textAlign: 'center' }}
+                  style={{ fontSize: 18, fontWeight: 'bold', textAlign: 'center' }}
                   color={palette.text}
                   maxLines={1}
                 >
@@ -93,7 +93,7 @@ function NutritionWidget(props: NutritionWidgetSnapshot) {
               </Column>
             </Box>
           </Column>
-          <Spacer modifiers={[width(18)]} />
+          <Spacer modifiers={[width(16)]} />
           <Column
             verticalArrangement="center"
             horizontalAlignment="start"
@@ -101,7 +101,7 @@ function NutritionWidget(props: NutritionWidgetSnapshot) {
           >
             {props.macros.map((macro, index) => (
               <Column key={macro.label} modifiers={[fillMaxWidth()]}>
-                {index > 0 ? <Spacer modifiers={[height(8)]} /> : null}
+                {index > 0 ? <Spacer modifiers={[height(3)]} /> : null}
                 <Box contentAlignment="centerStart" modifiers={[fillMaxWidth()]}>
                   <Text style={{ fontSize: 12 }} color={palette.secondary} maxLines={1}>
                     {macro.label}
@@ -112,12 +112,12 @@ function NutritionWidget(props: NutritionWidgetSnapshot) {
                     </Text>
                   </Row>
                 </Box>
-                <Spacer modifiers={[height(4)]} />
+                <Spacer modifiers={[height(2)]} />
                 <LinearProgressIndicator
                   progress={macro.progress}
                   color={macro.color}
                   trackColor={palette.track}
-                  modifiers={[fillMaxWidth(), height(5)]}
+                  modifiers={[fillMaxWidth(), height(4)]}
                 />
               </Column>
             ))}

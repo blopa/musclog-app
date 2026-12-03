@@ -122,9 +122,9 @@
               },
               "android": {
                 "minWidth": 250,
-                "minHeight": 110,
+                "minHeight": 40,
                 "targetCellWidth": 4,
-                "targetCellHeight": 2,
+                "targetCellHeight": 1,
                 "resizeMode": "none",
                 "initialLayout": "widgets/NutritionWidget.android.tsx"
               }

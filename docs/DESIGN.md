@@ -765,7 +765,7 @@ Weekly Review leads with the week and a Training / Nutrition progress pair, then
 
 Nutrition Progress shows the data date, consumed/target calories, and protein, digestible-carbohydrate,
 and fat progress. Bars are bounded to 0–100%; missing goals never appear as fabricated zero targets.
-Android Nutrition is 4×2 (the iOS medium footprint) and the camera 1×1. iOS supports small/medium nutrition
+Android Nutrition is 4×1 (the iOS medium footprint, drawn compactly so a single launcher row has no spare padding) and the camera 1×1. iOS supports small/medium nutrition
 and a small camera widget. Colors and translated copy are supplied from the app’s selected palette
 and language, respecting iOS tinting. Empty/initial widgets invite opening Musclog; cached values
 retain their date, and the iOS midnight timeline replaces expired values with a refresh prompt.

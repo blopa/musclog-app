@@ -19,12 +19,12 @@ function SmartCameraWidget(props: CameraWidgetSnapshot) {
         {props.imageUri ? (
           <Box
             contentAlignment="center"
-            modifiers={[size(54, 54), cornerRadius(16), background('#FFFFFF')]}
+            modifiers={[size(64, 64), cornerRadius(18), background('#FFFFFF')]}
           >
             <Image
               source={{ uri: props.imageUri }}
               contentDescription={props.label}
-              modifiers={[size(44, 44)]}
+              modifiers={[size(54, 54)]}
             />
           </Box>
         ) : (
