@@ -311,6 +311,74 @@ describe('appstore-listing-metadata.py', () => {
     expect(r.out).toContain('xx-XX');
   });
 
+  describe('the supporter paragraph', () => {
+    const sellsSupporter = /SUPPORTER_IOS_SELLING_IN_RELEASE\s*=\s*true/.test(
+      fs.readFileSync(path.join(ROOT, 'utils/supporter/supporterAvailability.ts'), 'utf8')
+    );
+    const appVersion = JSON.parse(fs.readFileSync(path.join(ROOT, 'app.json'), 'utf8')).expo
+      .version;
+    const note = 'Optional one-time supporter purchases add a badge and nothing else.';
+    const withIron = {
+      ...good,
+      'full_description.txt': `<b>Musclog Iron (optional)</b>\nMusclog Iron is a monthly subscription.\n\n${note}\n\n<b>Private</b>\n\nEncrypted.`,
+    };
+
+    it('is left out of the iOS text only while the iOS build does not sell supporter purchases', () => {
+      const l = listing({ 'en-US': withIron });
+      const r = convert(l);
+
+      expect(r.code).toBe(0);
+      const en = JSON.parse(fs.readFileSync(path.join(l.out, 'version/9.9.9/en-US.json'), 'utf8'));
+      expect(en.description.includes(note)).toBe(sellsSupporter);
+      expect(en.description).toContain('Musclog Iron is a monthly subscription.');
+      expect(en.description).toContain('Encrypted.');
+    });
+
+    it('stops when the paragraph after the Musclog Iron section is not that one line', () => {
+      const l = listing({
+        'en-US': {
+          ...good,
+          'full_description.txt':
+            '<b>Musclog Iron (optional)</b>\nIron.\n\n<b>Private</b>\nEncrypted.',
+        },
+      });
+      const r = convert(l);
+
+      if (sellsSupporter) {
+        expect(r.code).toBe(0);
+      } else {
+        expect(r.code).not.toBe(0);
+        expect(r.out).toContain('one-line supporter note');
+      }
+    });
+
+    it('is in none of the committed iOS descriptions, which follow the committed Play text', () => {
+      const play = path.join(ROOT, 'android/play/metadata');
+      const committed = path.join(ROOT, 'ios/appstore/metadata/version', appVersion);
+      const appleLocale: Record<string, string> = {
+        'ru-RU': 'ru',
+        'it-IT': 'it',
+        'pl-PL': 'pl',
+        'tr-TR': 'tr',
+      };
+
+      for (const locale of fs.readdirSync(play)) {
+        const paragraphs = fs
+          .readFileSync(path.join(play, locale, 'full_description.txt'), 'utf8')
+          .split('\n\n');
+        const iron = paragraphs.findIndex((p) => p.startsWith('<b>Musclog Iron'));
+        const supporter = paragraphs[iron + 1];
+        const ios = JSON.parse(
+          fs.readFileSync(path.join(committed, `${appleLocale[locale] ?? locale}.json`), 'utf8')
+        ).description as string;
+
+        expect(iron).toBeGreaterThanOrEqual(0);
+        expect(supporter).not.toContain('\n');
+        expect(ios.includes(supporter)).toBe(sellsSupporter);
+      }
+    });
+  });
+
   it('keeps fields it does not manage when it rewrites a file', () => {
     const l = listing({ 'en-US': good });
     fs.mkdirSync(path.join(l.out, 'version/9.9.9'), { recursive: true });
