@@ -76,4 +76,6 @@ export async function getFreeDiskBytes(): Promise<number | null> {
 
 export async function deleteLocalModel(): Promise<void> {}
 
+export async function deleteAllLocalAiModels(): Promise<void> {}
+
 export function resetLocalModelStoreForTests() {}

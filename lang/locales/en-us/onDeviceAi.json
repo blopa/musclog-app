@@ -43,8 +43,7 @@
       "delete": {
         "title": "Delete the model?",
         "message": "On-device AI stops working until you download the model again. Your data is not affected.",
-        "messageWithTextModel": "On-device AI stops working until you download the model again. The optional chat model is deleted too. Your data is not affected.",
-        "messageWithAddOns": "On-device AI stops working until you download the model again. The optional downloads are deleted too. Your data is not affected."
+        "messageWithTextModel": "On-device AI stops working until you download the model again. The optional chat model is deleted too. Your data is not affected."
       },
       "import": {
         "button": "Import from files",
@@ -68,16 +67,16 @@
       }
     },
     "routerModel": {
-      "heading": "Optional: better voice commands",
-      "description": "A small model that works out which action you asked for, more reliably. The other model still reads the details, such as the meal or the food.",
+      "heading": "Recommended: Smart routing",
+      "description": "A small model that reads what you ask and works out what you mean, on your phone. It picks the action for your voice commands more reliably, and it works with whichever AI you use, including Musclog Iron and Apple Intelligence. The AI still reads the details, such as the meal or the food.",
       "state": {
-        "ready": "Ready. It picks the action for your voice commands."
+        "ready": "Ready. Smart routing picks the action for your voice commands."
       },
       "actions": {
-        "delete": "Delete the voice model"
+        "delete": "Delete Smart routing"
       },
       "delete": {
-        "title": "Delete the voice model?",
+        "title": "Delete Smart routing?",
         "message": "Voice commands work as they did before. Your data is not affected."
       }
     },

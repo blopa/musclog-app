@@ -18,7 +18,7 @@ import { getWeightUnit } from '@/utils/units';
 const WEIGHT_TREND_DAYS = 28;
 const WEIGHT_TREND_MIN_DAYS = 7;
 
-async function attempt<T>(label: string, read: () => Promise<T>, fallback: T): Promise<T> {
+export async function attempt<T>(label: string, read: () => Promise<T>, fallback: T): Promise<T> {
   try {
     return await read();
   } catch (error) {
@@ -27,7 +27,7 @@ async function attempt<T>(label: string, read: () => Promise<T>, fallback: T): P
   }
 }
 
-async function readNutrition(
+export async function readNutrition(
   now: Date
 ): Promise<Pick<CoachSnapshotInput, 'targets' | 'eatenToday' | 'loggedFoodToday'>> {
   if (await SettingsService.getIntuitiveEatingMode()) {
@@ -64,7 +64,7 @@ async function readNutrition(
   };
 }
 
-async function readWeightChange(now: Date): Promise<CoachSnapshotInput['weightChange']> {
+export async function readWeightChange(now: Date): Promise<CoachSnapshotInput['weightChange']> {
   const latest = await UserMetricService.getLatest('weight');
   if (!latest) {
     return null;
@@ -98,7 +98,7 @@ async function readWeightChange(now: Date): Promise<CoachSnapshotInput['weightCh
   };
 }
 
-async function readWorkout(now: Date): Promise<CoachSnapshotInput['workout']> {
+export async function readWorkout(now: Date): Promise<CoachSnapshotInput['workout']> {
   const upcoming = await WorkoutTodayRepository.upcoming(now);
   const planned = upcoming.filter((item) => item.lastCompletedAt == null);
   const pick = planned.find((item) => !item.completedToday) ?? planned[0];
@@ -112,7 +112,7 @@ async function readWorkout(now: Date): Promise<CoachSnapshotInput['workout']> {
     : null;
 }
 
-async function readTrainingWeek(now: Date): Promise<CoachSnapshotInput['trainingWeek']> {
+export async function readTrainingWeek(now: Date): Promise<CoachSnapshotInput['trainingWeek']> {
   const week = await TrainingWeekRepository.activeTrainingWeek(now.getTime());
 
   return week

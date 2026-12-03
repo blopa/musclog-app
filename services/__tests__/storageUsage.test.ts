@@ -29,10 +29,10 @@ jest.mock('expo-file-system/legacy', () => ({
     mockDeleted.push(uri);
   }),
 }));
-const mockDeleteLocalModel = jest.fn(async () => undefined);
+const mockDeleteAllLocalAiModels = jest.fn(async () => undefined);
 jest.mock('@/services/localModels/modelStore', () => ({
   getLocalModelRoot: () => 'file:///data/files/local-ai',
-  deleteLocalModel: () => mockDeleteLocalModel(),
+  deleteAllLocalAiModels: () => mockDeleteAllLocalAiModels(),
 }));
 jest.mock('@/database/preMigrationBackup', () => ({
   getStoredBackups: jest.fn(async () => mockBackups),
@@ -101,7 +101,7 @@ describe('clearStorageCategory', () => {
 
   it('deletes the downloaded model through its store, so a loaded model is unloaded first', async () => {
     await expect(clearStorageCategory('localAiModels')).resolves.toBe(7000);
-    expect(mockDeleteLocalModel).toHaveBeenCalledTimes(1);
+    expect(mockDeleteAllLocalAiModels).toHaveBeenCalledTimes(1);
     expect(mockDeleted).toEqual([]);
   });
 

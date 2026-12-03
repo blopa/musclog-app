@@ -9,6 +9,7 @@ import { LegalLinksCard } from '@/components/cards/LegalLinksCard';
 import { AiProviderOrderSection } from '@/components/settings/AiProviderOrderSection';
 import { OnDeviceAiSection } from '@/components/settings/OnDeviceAiSection';
 import { PremiumCard } from '@/components/settings/PremiumCard';
+import { SmartRoutingSection } from '@/components/settings/SmartRoutingSection';
 import { Button } from '@/components/theme/Button';
 import { ListRow } from '@/components/theme/ListRow';
 import { SecretInput } from '@/components/theme/SecretInput';
@@ -657,6 +658,8 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
         ) : null}
 
         <AiProviderOrderSection />
+
+        <SmartRoutingSection />
 
         <View
           style={{ opacity: useMusclogGateway ? 0.4 : 1 }}

@@ -31,6 +31,8 @@ export type LocalModelManifest = {
 
 export const LOCAL_MODEL_MIN_RAM_BYTES = 5.0e9;
 
+export const VOICE_ROUTER_MIN_RAM_BYTES = 3.0e9;
+
 export const LOCAL_TEXT_MODEL_MIN_RAM_BYTES = 7.0e9;
 
 export const LOCAL_MODEL_FREE_SPACE_MARGIN_BYTES = 300 * 1024 * 1024;
@@ -103,7 +105,7 @@ export const VOICE_ROUTER_MODEL: LocalModelManifest = {
   licenseName: 'MIT License',
   licenseUrl: 'https://huggingface.co/intfloat/multilingual-e5-small',
   modelCardUrl: 'https://huggingface.co/intfloat/multilingual-e5-small',
-  minRamBytes: LOCAL_MODEL_MIN_RAM_BYTES,
+  minRamBytes: VOICE_ROUTER_MIN_RAM_BYTES,
   contextTokens: 512,
   imageMaxTokens: 0,
   languages: ['en', 'es', 'fr', 'de', 'it', 'nl', 'pl', 'pt', 'ru', 'tr'],

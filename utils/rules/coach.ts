@@ -1,0 +1,77 @@
+import { z } from 'zod';
+
+import rawCoachRules from '@/data/rules/coach.json';
+
+const COACH_RULE_LABELS = [
+  'today_food',
+  'food_history',
+  'lift_history',
+  'recent_training',
+  'muscle_load',
+  'plan',
+  'body',
+  'goals',
+  'review_state',
+  'app_help',
+] as const;
+
+const share = z.number().gt(0).lt(1);
+const count = z.number().int().min(1).max(50);
+const score = z.number().min(0).max(1);
+const label = z.enum(COACH_RULE_LABELS);
+
+const coachRulesSchema = z
+  .strictObject({
+    routing: z.strictObject({
+      labelThreshold: score,
+      labelThresholdOverrides: z.partialRecord(z.enum([...COACH_RULE_LABELS, 'none']), score),
+      maxLabels: z.number().int().min(1).max(COACH_RULE_LABELS.length),
+      followUpMaxWords: z.number().int().min(0).max(20),
+    }),
+    budget: z.strictObject({
+      historyShare: share,
+      replyShare: share,
+      minDataChars: z.number().int().min(0).max(4000),
+    }),
+    priority: z.array(label),
+    retrieval: z.strictObject({
+      foodHistoryDefaultDays: z.number().int().min(1).max(31),
+      foodDayMaxItems: count,
+      liftSessionsLong: count,
+      liftSessionsShort: count,
+      recentTrainingLong: count,
+      recentTrainingShort: count,
+      muscleLoadTopLong: count,
+      muscleLoadTopShort: count,
+      appHelpTopKLong: count,
+      appHelpTopKShort: count,
+      appHelpMinScore: score,
+      exerciseMinScore: score,
+      exerciseMinMargin: score,
+    }),
+  })
+  .refine(
+    (rules) =>
+      new Set(rules.priority).size === COACH_RULE_LABELS.length &&
+      COACH_RULE_LABELS.every((name) => rules.priority.includes(name)),
+    { message: 'priority must list every data label exactly once' }
+  )
+  .refine((rules) => rules.budget.historyShare + rules.budget.replyShare < 0.9, {
+    message: 'history and reply shares must leave room for data',
+  })
+  .refine(
+    (rules) =>
+      rules.retrieval.liftSessionsShort <= rules.retrieval.liftSessionsLong &&
+      rules.retrieval.recentTrainingShort <= rules.retrieval.recentTrainingLong &&
+      rules.retrieval.muscleLoadTopShort <= rules.retrieval.muscleLoadTopLong &&
+      rules.retrieval.appHelpTopKShort <= rules.retrieval.appHelpTopKLong,
+    { message: 'a short form cannot hold more than its long form' }
+  );
+
+export type CoachRules = z.infer<typeof coachRulesSchema>;
+
+export function parseCoachRules(input: unknown): CoachRules {
+  return coachRulesSchema.parse(input);
+}
+
+export const coachRules = parseCoachRules(rawCoachRules);

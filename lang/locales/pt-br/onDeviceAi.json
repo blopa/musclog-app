@@ -43,8 +43,7 @@
       "delete": {
         "title": "Excluir o modelo?",
         "message": "A IA no dispositivo deixa de funcionar até você baixar o modelo novamente. Seus dados não são afetados.",
-        "messageWithTextModel": "A IA no dispositivo deixa de funcionar até você baixar o modelo novamente. O modelo de chat opcional também é excluído. Seus dados não são afetados.",
-        "messageWithAddOns": "A IA no dispositivo deixa de funcionar até você baixar o modelo novamente. Os downloads opcionais também são excluídos. Seus dados não são afetados."
+        "messageWithTextModel": "A IA no dispositivo deixa de funcionar até você baixar o modelo novamente. O modelo de chat opcional também é excluído. Seus dados não são afetados."
       },
       "import": {
         "button": "Importar de arquivos",
@@ -68,16 +67,16 @@
       }
     },
     "routerModel": {
-      "heading": "Opcional: comandos de voz mais precisos",
-      "description": "Um modelo pequeno que identifica com mais precisão a ação que você pediu. O outro modelo continua lendo os detalhes, como a refeição ou o alimento.",
+      "heading": "Recomendado: roteamento inteligente",
+      "description": "Um modelo pequeno que lê o que você pede e entende o que você quer dizer, no seu celular. Ele escolhe a ação dos seus comandos de voz com mais precisão e funciona com a IA que você usa, inclusive o Musclog Iron e a Apple Intelligence. A IA continua lendo os detalhes, como a refeição ou o alimento.",
       "state": {
-        "ready": "Pronto. Ele escolhe a ação dos seus comandos de voz."
+        "ready": "Pronto. O roteamento inteligente escolhe a ação dos seus comandos de voz."
       },
       "actions": {
-        "delete": "Excluir o modelo de voz"
+        "delete": "Excluir o roteamento inteligente"
       },
       "delete": {
-        "title": "Excluir o modelo de voz?",
+        "title": "Excluir o roteamento inteligente?",
         "message": "Os comandos de voz funcionam como antes. Seus dados não são afetados."
       }
     },

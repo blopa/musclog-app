@@ -6,6 +6,8 @@ line in `AGENTS.md`.
 
 **Status, 2026-11-23.** Implemented in code (sessions 1 and 2, see the status table and "Implementation status"); not yet run on any device.
 
+**Smart routing (later change).** The voice router encoder (`VOICE_ROUTER_MODEL`, 53 MB) is no longer part of the on-device model card. It is a standalone, optional, recommended download offered under AI providers (`SmartRoutingSection`) to every provider, native only and on arm64 with at least 3 GB RAM, never fetched without a tap. `deleteLocalModel` leaves it and `deleteAllLocalAiModels` removes it. Open question, needs a device: `embedWithVoiceRouter` opens its own embedding context and should work with Apple Intelligence and no installed language model, but this has not been run on an iPhone. Voice routing still applies only to the downloaded model.
+
 **2026-11-27.** After the model-tier benchmark (`musclog-benchmarks/2026-11-27-model-tiers/`): no tiers. The 450M stays the one model onboarding offers; LFM2.5 1.2B is an optional text model in AI settings (`LOCAL_TEXT_MODEL`, its own store `localTextModelStore` under `<root>/text`, chosen per request by `llamaRuntime.ts`: a photo to the 450M, everything else to the 1.2B when installed). A pain or injury message gets a fixed reply on the 450M and a safety line on the 1.2B and Apple (`ProviderPolicy.answersPainWithFixedReply`, `utils/painMention.ts`). Neither has run on a phone.
 The model sizes, speeds and benchmarks below are vendor figures from model cards and docs read on
 that date, not measurements of ours; P0 and P7 replace them with measurements.

@@ -22,7 +22,7 @@ function whole(value: number): number {
   return Math.round(value);
 }
 
-function nutritionLine(input: CoachSnapshotInput): string | null {
+export function nutritionLine(input: CoachSnapshotInput): string | null {
   const { targets, eatenToday, loggedFoodToday } = input;
   if (!eatenToday) {
     return null;
@@ -50,7 +50,7 @@ function nutritionLine(input: CoachSnapshotInput): string | null {
   ].join(', ')}.`;
 }
 
-function weightLine(input: CoachSnapshotInput): string | null {
+export function weightLine(input: CoachSnapshotInput): string | null {
   const change = input.weightChange;
   if (!change) {
     return null;
@@ -64,7 +64,7 @@ function weightLine(input: CoachSnapshotInput): string | null {
   return `- Weight: ${change.amount < 0 ? 'down' : 'up'} ${rounded} ${change.unit} over the last ${change.days} days.`;
 }
 
-function workoutLine(input: CoachSnapshotInput): string | null {
+export function workoutLine(input: CoachSnapshotInput): string | null {
   const workout = input.workout;
   if (!workout) {
     return null;
@@ -79,7 +79,7 @@ function workoutLine(input: CoachSnapshotInput): string | null {
     : `- Next workout in their plan: "${workout.name}".`;
 }
 
-function trainingWeekLine(input: CoachSnapshotInput): string | null {
+export function trainingWeekLine(input: CoachSnapshotInput): string | null {
   const week = input.trainingWeek;
   if (!week) {
     return null;
