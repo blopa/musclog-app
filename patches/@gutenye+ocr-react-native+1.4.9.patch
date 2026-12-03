@@ -1,5 +1,5 @@
 diff --git a/node_modules/@gutenye/ocr-react-native/android/build.gradle b/node_modules/@gutenye/ocr-react-native/android/build.gradle
-index 269a424..47a2157 100644
+index bb5c41d..8c67286 100644
 --- a/node_modules/@gutenye/ocr-react-native/android/build.gradle
 +++ b/node_modules/@gutenye/ocr-react-native/android/build.gradle
 @@ -21,7 +21,8 @@ def resolveBuildType() {
@@ -12,3 +12,40 @@ index 269a424..47a2157 100644
  }
  
  plugins {
+diff --git a/node_modules/@gutenye/ocr-react-native/ios/RNOcr.h b/node_modules/@gutenye/ocr-react-native/ios/RNOcr.h
+index 14117a1..d84070e 100644
+--- a/node_modules/@gutenye/ocr-react-native/ios/RNOcr.h
++++ b/node_modules/@gutenye/ocr-react-native/ios/RNOcr.h
+@@ -8,14 +8,8 @@
+ #import "ConvertNS.h"
+ #import "ConvertStd.h"
+ 
+-#ifdef RCT_NEW_ARCH_ENABLED
+-#import "RNOcrSpec.h"
+-
+-@interface RNOcr : NSObject <NativeOcrSpec>
+-#else
+ #import <React/RCTBridgeModule.h>
+ 
+ @interface RNOcr : NSObject <RCTBridgeModule>
+-#endif
+ 
+ @end
+\ No newline at end of file
+diff --git a/node_modules/@gutenye/ocr-react-native/ios/RNOcr.mm b/node_modules/@gutenye/ocr-react-native/ios/RNOcr.mm
+index c967ee9..81b2fd2 100644
+--- a/node_modules/@gutenye/ocr-react-native/ios/RNOcr.mm
++++ b/node_modules/@gutenye/ocr-react-native/ios/RNOcr.mm
+@@ -45,12 +45,4 @@ RCT_EXPORT_METHOD(detect
+   }
+ }
+ 
+-// Don't compile this code when we build for the old architecture.
+-#ifdef RCT_NEW_ARCH_ENABLED
+-- (std::shared_ptr<facebook::react::TurboModule>)getTurboModule:
+-    (const facebook::react::ObjCTurboModule::InitParams &)params {
+-  return std::make_shared<facebook::react::NativeOcrSpecJSI>(params);
+-}
+-#endif
+-
+ @end

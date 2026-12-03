@@ -141,6 +141,17 @@ running it on iOS can only be checked by a build. Changing the version means cha
 checksum and `Podfile.lock` together (`utils/__tests__/iosOnnxRuntimePod.test.ts`). Remove the
 override once CocoaPods publishes a spec that downloads again.
 
+## iOS OCR threw "undefined is not a function" (2026-12-03)
+
+Build 374 on an iPhone 14: `OcrService.ios.initializeOcr` failed in `Ocr.create`. The library's
+TurboModule spec (`NativeOcr.ts`) declares only `ocr`, while the JS calls `create` and `detect`, and
+`RNOcr.mm` handed React Native a `getTurboModule:` built from that spec, so the new architecture
+exposed `ocr` alone. `patches/@gutenye+ocr-react-native+1.4.9.patch` (iOS files added to the Android
+one) drops the `getTurboModule:` override and the spec protocol, so the module is a plain bridge
+module that React Native's legacy module interop serves with every `RCT_EXPORT_METHOD`. Pinned by
+`utils/__tests__/ocrRnIosInteropPatch.test.ts`; only a device build proves it. The same device's
+"JSI bindings not installed" from llama.rn (`localModels.load`) is a separate, still open problem.
+
 ## llama.rn did not compile for iOS on React Native 0.88 (2026-11-29)
 
 `RNLlama.mm`'s `install:` cast `bridge.batchedBridge` to `RCTCxxBridge` to read the JS runtime, and
