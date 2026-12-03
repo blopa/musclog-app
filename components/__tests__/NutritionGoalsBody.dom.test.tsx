@@ -66,8 +66,18 @@ jest.mock('@/components/modals/DatePickerInput', () => ({ DatePickerInput: () =>
 jest.mock('@/components/HealthDisclaimer', () => ({ HealthDisclaimer: () => null }));
 jest.mock('@/components/nutrition/PastTdeeWindowNote', () => ({ PastTdeeWindowNote: () => null }));
 jest.mock('@/components/theme/Button', () => ({
-  Button: ({ label, onPress }: { label: string; onPress: () => void }) => (
-    <button onClick={onPress}>{label}</button>
+  Button: ({
+    label,
+    onPress,
+    disabled,
+  }: {
+    label: string;
+    onPress: () => void;
+    disabled?: boolean;
+  }) => (
+    <button onClick={onPress} disabled={disabled}>
+      {label}
+    </button>
   ),
 }));
 jest.mock('@/components/theme/SegmentedControl', () => ({
@@ -332,5 +342,81 @@ describe('NutritionGoalsBody', () => {
     fireEvent.click(screen.getByText('nutritionGoals.modeOptions.manual'));
     await waitFor(() => expect(lastGoals(onFormChange).totalCalories).toBe(2500));
     expect(lastGoals(onFormChange).targetMode).toBe('manual');
+  });
+  it('withholds the previous daily preview while recalculating after an input change', async () => {
+    mockMetrics({ weightKg: 80 });
+    const firstPreview = {
+      totalCalories: 1900,
+      protein: 140,
+      carbs: 200,
+      fats: 60,
+      fiber: 25,
+      tdee: 2300,
+    };
+    let resolveNext!: (value: typeof firstPreview) => void;
+    mockResolveDynamicGoalPreview.mockResolvedValueOnce(firstPreview).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveNext = resolve;
+        })
+    );
+    const onFormChange = jest.fn();
+    render(
+      <NutritionGoalsBody
+        initialGoals={{
+          ...baseGoals,
+          targetMode: 'daily',
+          isDynamic: true,
+          targetWeight: 70,
+          targetDate: Date.now() + 60 * 86400000,
+        }}
+        onFormChange={onFormChange}
+        showSaveButton={false}
+      />
+    );
+    await waitFor(() => expect(lastGoals(onFormChange)?.totalCalories).toBe(1900));
+    fireEvent.click(screen.getByText('editFitnessDetails.cut'));
+    await waitFor(() => expect(onFormChange).toHaveBeenLastCalledWith(null));
+    await act(async () => resolveNext({ ...firstPreview, totalCalories: 1700 }));
+    await waitFor(() => expect(lastGoals(onFormChange)?.totalCalories).toBe(1700));
+  });
+  it('lets the user retry a failed daily preview before saving', async () => {
+    mockResolveDynamicGoalPreview
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce({
+        totalCalories: 1900,
+        protein: 140,
+        carbs: 200,
+        fats: 60,
+        fiber: 25,
+        tdee: 2300,
+      });
+    const onSave = jest.fn();
+    render(
+      <NutritionGoalsBody
+        initialGoals={{
+          ...baseGoals,
+          targetMode: 'daily',
+          isDynamic: true,
+          targetWeight: 70,
+          targetDate: Date.now() + 60 * 86400000,
+        }}
+        onSave={onSave}
+      />
+    );
+    await screen.findByText('common.error');
+    expect(
+      (screen.getByRole('button', { name: 'nutritionGoals.saveGoals' }) as HTMLButtonElement)
+        .disabled
+    ).toBe(true);
+    fireEvent.click(screen.getByText('snackbar.retry'));
+    await waitFor(() =>
+      expect(
+        (screen.getByRole('button', { name: 'nutritionGoals.saveGoals' }) as HTMLButtonElement)
+          .disabled
+      ).toBe(false)
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'nutritionGoals.saveGoals' }));
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ totalCalories: 1900 }));
   });
 });

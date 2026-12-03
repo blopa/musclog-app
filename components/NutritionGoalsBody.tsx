@@ -121,7 +121,7 @@ export type NutritionGoalsInitialValues = Partial<NutritionGoals> & {
 
 type NutritionGoalsModalBodyProps = {
   onSave?: (goals: NutritionGoals) => void;
-  onFormChange?: (goals: NutritionGoals) => void;
+  onFormChange?: (goals: NutritionGoals | null) => void;
   initialGoals: NutritionGoalsInitialValues;
   showSaveButton?: boolean;
   showSubtitle?: boolean;
@@ -416,6 +416,7 @@ export function NutritionGoalsBody({
         }
       });
     });
+
     UserMetricService.getLatest('body_fat').then((metric) => {
       if (!metric) {
         return;
@@ -618,10 +619,16 @@ export function NutritionGoalsBody({
   const canPreviewDynamicGoal =
     isDynamic && isDynamicValid && targetWeight != null && targetDate != null;
 
-  const [dynamicPreview, setDynamicPreview] = useKeyedState<ResolvedMacros | null>(
-    () => null,
-    [canPreviewDynamicGoal]
+  const [previewAttempt, retryPreview] = useReducer((attempt: number) => attempt + 1, 0);
+  const [previewState, setPreviewState] = useKeyedState<
+    { status: 'pending' } | { status: 'error' } | { status: 'ready'; preview: ResolvedMacros }
+  >(
+    () => ({ status: 'pending' }),
+    [canPreviewDynamicGoal, eatingPhase, targetWeight, targetDate, units, previewAttempt]
   );
+
+  const dynamicPreview = previewState.status === 'ready' ? previewState.preview : null;
+  const previewUnavailable = canPreviewDynamicGoal && previewState.status !== 'ready';
 
   useEffect(() => {
     if (!isDynamic || !isDynamicValid || targetWeight == null || targetDate == null) {
@@ -639,19 +646,28 @@ export function NutritionGoalsBody({
     )
       .then((preview) => {
         if (!cancelled) {
-          setDynamicPreview(preview);
+          setPreviewState(preview ? { status: 'ready', preview } : { status: 'error' });
         }
       })
       .catch(() => {
         if (!cancelled) {
-          setDynamicPreview(null);
+          setPreviewState({ status: 'error' });
         }
       });
 
     return () => {
       cancelled = true;
     };
-  }, [eatingPhase, isDynamic, isDynamicValid, setDynamicPreview, targetDate, targetWeight, units]);
+  }, [
+    eatingPhase,
+    isDynamic,
+    isDynamicValid,
+    setPreviewState,
+    targetDate,
+    targetWeight,
+    units,
+    previewAttempt,
+  ]);
 
   const effectiveCalories = isDynamic
     ? (dynamicPreview?.totalCalories ?? totalCalories)
@@ -664,24 +680,29 @@ export function NutritionGoalsBody({
 
   useEffect(() => {
     if (onFormChange) {
-      onFormChange({
-        totalCalories: effectiveCalories,
-        protein: effectiveProtein,
-        carbs: effectiveCarbs,
-        fats: effectiveFats,
-        fiber: effectiveFiber,
-        eatingPhase,
-        targetWeight: targetWeight != null ? displayToKg(targetWeight, units) : null,
-        targetBodyFat,
-        targetBMI,
-        targetFFMI,
-        targetDate,
-        goalStartDate,
-        isDynamic,
-        targetMode,
-      });
+      onFormChange(
+        previewUnavailable
+          ? null
+          : {
+              totalCalories: effectiveCalories,
+              protein: effectiveProtein,
+              carbs: effectiveCarbs,
+              fats: effectiveFats,
+              fiber: effectiveFiber,
+              eatingPhase,
+              targetWeight: targetWeight != null ? displayToKg(targetWeight, units) : null,
+              targetBodyFat,
+              targetBMI,
+              targetFFMI,
+              targetDate,
+              goalStartDate,
+              isDynamic,
+              targetMode,
+            }
+      );
     }
   }, [
+    previewUnavailable,
     effectiveCalories,
     effectiveProtein,
     effectiveCarbs,
@@ -701,6 +722,7 @@ export function NutritionGoalsBody({
   ]);
 
   const handleSave = useCallback(() => {
+    if (previewUnavailable) return;
     onSave?.({
       totalCalories: effectiveCalories,
       protein: effectiveProtein,
@@ -718,6 +740,7 @@ export function NutritionGoalsBody({
       targetMode,
     } as NutritionGoals);
   }, [
+    previewUnavailable,
     effectiveCalories,
     effectiveCarbs,
     effectiveFats,
@@ -793,11 +816,24 @@ export function NutritionGoalsBody({
               backgroundColor: theme.colors.accent.primary10,
             }}
           >
-            <Text className="text-sm text-text-secondary">
-              {t('nutritionGoals.dynamicInfo', {
-                kcal: formatEnergyWithUnit(effectiveCalories),
-              })}
-            </Text>
+            {previewUnavailable ? (
+              previewState.status === 'error' ? (
+                <View>
+                  <Text accessibilityRole="alert" className="text-sm text-text-secondary">
+                    {t('common.error')}
+                  </Text>
+                  <Button label={t('snackbar.retry')} onPress={retryPreview} />
+                </View>
+              ) : (
+                <Text className="text-sm text-text-secondary">{t('common.loading')}</Text>
+              )
+            ) : (
+              <Text className="text-sm text-text-secondary">
+                {t('nutritionGoals.dynamicInfo', {
+                  kcal: formatEnergyWithUnit(effectiveCalories),
+                })}
+              </Text>
+            )}
           </View>
         ) : null}
 
@@ -1257,22 +1293,27 @@ export function NutritionGoalsBody({
         ) : null}
 
         <View className="mt-6 gap-2">
-          {goalSafetyWarnings({
-            calories: effectiveCalories,
-            gender: user?.gender ?? 'other',
-            isCut: eatingPhase === 'cut',
-            weightKg: latestWeightKg,
-            heightM: userHeightM,
-            targetWeightKg: targetWeight != null ? displayToKg(targetWeight, units) : null,
-          }).map((warning) => (
-            <Text
-              key={warning}
-              accessibilityRole="alert"
-              style={{ color: theme.colors.status.error, fontSize: theme.typography.fontSize.sm }}
-            >
-              {t(GOAL_SAFETY_WARNING_KEYS[warning])}
-            </Text>
-          ))}
+          {!previewUnavailable
+            ? goalSafetyWarnings({
+                calories: effectiveCalories,
+                gender: user?.gender ?? 'other',
+                isCut: eatingPhase === 'cut',
+                weightKg: latestWeightKg,
+                heightM: userHeightM,
+                targetWeightKg: targetWeight != null ? displayToKg(targetWeight, units) : null,
+              }).map((warning) => (
+                <Text
+                  key={warning}
+                  accessibilityRole="alert"
+                  style={{
+                    color: theme.colors.status.error,
+                    fontSize: theme.typography.fontSize.sm,
+                  }}
+                >
+                  {t(GOAL_SAFETY_WARNING_KEYS[warning])}
+                </Text>
+              ))
+            : null}
           <HealthDisclaimer />
         </View>
 
@@ -1297,7 +1338,7 @@ export function NutritionGoalsBody({
               size="md"
               width="full"
               onPress={handleSave}
-              disabled={!isDynamicValid}
+              disabled={!isDynamicValid || previewUnavailable}
             />
             <Text
               className="mt-4 text-center text-text-secondary"

@@ -56,8 +56,8 @@ export function NutritionGoalsModal({
 }: NutritionGoalsModalProps) {
   const { t } = useTranslation();
   const initialGoalsKey = JSON.stringify(buildNutritionGoalsFromInitialValues(initialGoals));
-  const [currentGoals, setCurrentGoals] = useKeyedState<NutritionGoals>(
-    () => buildNutritionGoalsFromInitialValues(initialGoals),
+  const [currentGoals, setCurrentGoals] = useKeyedState<NutritionGoals | null>(
+    () => null,
     [visible, initialGoalsKey]
   );
   const [isSaving, setIsSaving] = useSubModalVisibility(visible);
@@ -84,7 +84,7 @@ export function NutritionGoalsModal({
   };
 
   const handleFloatingSave = async () => {
-    await handleSave(currentGoals);
+    if (currentGoals) await handleSave(currentGoals);
   };
 
   return (
@@ -104,7 +104,7 @@ export function NutritionGoalsModal({
           width="full"
           onPress={handleFloatingSave}
           loading={isSaving}
-          disabled={isSaving || !isCurrentGoalsValid}
+          disabled={isSaving || !currentGoals || !isCurrentGoalsValid}
         />
       }
     >

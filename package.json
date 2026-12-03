@@ -69,6 +69,7 @@
     "typecheck": "tsc --noEmit --skipLibCheck",
     "lint:eslint": "eslint . --cache --cache-strategy content --cache-location node_modules/.cache/musclog/eslint",
     "lint:eslint-errors": "eslint . --quiet --cache --cache-strategy content --cache-location node_modules/.cache/musclog/eslint-errors",
+    "lint:eslint-errors:no-cache": "eslint . --quiet",
     "lint:eslint-fix": "eslint . --fix --cache --cache-strategy content --cache-location node_modules/.cache/musclog/eslint",
     "lint:eslint-fix:no-cache": "eslint . --fix",
     "lint:all": "git add . && npm run lint:eslint-fix && npm run format && npm run prebuild:cross-platform && npm run typecheck",
