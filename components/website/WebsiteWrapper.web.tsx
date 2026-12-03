@@ -83,9 +83,11 @@ export function DownloadModal({
       return;
     }
 
+    // eslint-disable-next-line react-you-might-not-need-an-effect/no-chain-state-updates -- measures the DOM after the popover commits; a render-time read would see no popover yet
     setTriggerRect(triggerRef.current?.getBoundingClientRect() ?? null);
 
     if (popoverContentRef.current) {
+      // eslint-disable-next-line react-you-might-not-need-an-effect/no-chain-state-updates -- measures the DOM after the popover commits; a render-time read would see no popover yet
       setPopoverHeight(popoverContentRef.current.getBoundingClientRect().height);
     }
   }, [isOpen]);

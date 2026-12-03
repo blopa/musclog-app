@@ -23,6 +23,7 @@ import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useMeals, type UseMealsResultBasic } from '@/hooks/useMeals';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import i18n from '@/lang/lang';
@@ -163,25 +164,21 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
   const [importVisible, setImportVisible] = useState(false);
   const hasCamera = useHasCamera();
 
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setAddMealModalVisible(false);
-        setCreateMealModalVisible(false);
-        setDynamicMealCreatorVisible(false);
-        setLogMealModalVisible(false);
-        setSelectedMealForLogging(null);
-        setMenuMealId(null);
-        setEditMealId(null);
-        setDeleteMealId(null);
-        setGenerateMealContextVisible(false);
-        setSendMealId(null);
-        setImportVisible(false);
-      };
-
-      reset();
+  useOnChange(visible, (_previous, next) => {
+    if (!next) {
+      setAddMealModalVisible(false);
+      setCreateMealModalVisible(false);
+      setDynamicMealCreatorVisible(false);
+      setLogMealModalVisible(false);
+      setSelectedMealForLogging(null);
+      setMenuMealId(null);
+      setEditMealId(null);
+      setDeleteMealId(null);
+      setGenerateMealContextVisible(false);
+      setSendMealId(null);
+      setImportVisible(false);
     }
-  }, [visible]);
+  });
 
   useKeepScreenAwake('my-meals-ai-generation', visible && isGeneratingMealAI);
 

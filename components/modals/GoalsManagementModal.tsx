@@ -1,6 +1,6 @@
 import { differenceInCalendarDays } from 'date-fns';
 import { Plus } from 'lucide-react-native';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
@@ -12,6 +12,7 @@ import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useCurrentNutritionGoal } from '@/hooks/useCurrentNutritionGoal';
 import { useDefaultNutritionGoals } from '@/hooks/useDefaultNutritionGoals';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useSettings } from '@/hooks/useSettings';
 import { localDayStartMs } from '@/utils/calendarDate';
 import {
@@ -68,22 +69,22 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
 
   const refreshNutritionRef = useRef<(() => Promise<void>) | undefined>(undefined);
 
-  useEffect(() => {
-    const syncTabOrReset = () => {
-      if (visible) {
-        setActiveTab(tab);
-      } else {
-        setCreationMethodModalVisible(false);
-        setWizardModalVisible(false);
-        setNutritionGoalsModalVisible(false);
-        setExerciseGoalCreationModalVisible(false);
-        setConfirmDeleteVisible(false);
-        setSelectedGoal(null);
-      }
-    };
+  useOnChange(visible ? tab : null, (_previous, next) => {
+    if (next) {
+      setActiveTab(next);
+    }
+  });
 
-    syncTabOrReset();
-  }, [visible, tab]);
+  useOnChange(visible, (_previous, next) => {
+    if (!next) {
+      setCreationMethodModalVisible(false);
+      setWizardModalVisible(false);
+      setNutritionGoalsModalVisible(false);
+      setExerciseGoalCreationModalVisible(false);
+      setConfirmDeleteVisible(false);
+      setSelectedGoal(null);
+    }
+  });
 
   const nutritionGoalResult = useCurrentNutritionGoal({
     mode: 'history',

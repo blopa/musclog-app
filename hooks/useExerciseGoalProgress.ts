@@ -8,6 +8,7 @@ import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';
 import type { ProgressiveOverloadDataPoint } from '@/database/services/WorkoutAnalytics';
 import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
 import { WorkoutService } from '@/database/services/WorkoutService';
+import { useOnChange } from '@/hooks/useOnChange';
 import type { ProjectionResult } from '@/utils/exerciseGoalProjection';
 
 interface UseExerciseGoalProgressResult {
@@ -31,17 +32,13 @@ export function useExerciseGoalProgress(goal: ExerciseGoal): UseExerciseGoalProg
   const [hasPerformed1RMDate, setHasPerformed1RMDate] = useState<number | null>(null);
   const [recentAverage1RM, setRecentAverage1RM] = useState<number | null>(null);
   const [currentBaseline1rm, setCurrentBaseline1rm] = useState<number | null>(
-    () => goal.baseline1rm
+    () => goal.baseline1rm ?? null
   );
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    const syncBaseline = () => {
-      setCurrentBaseline1rm(goal.baseline1rm ?? null);
-    };
-
-    syncBaseline();
-  }, [goal.id, goal.baseline1rm]);
+  useOnChange(`${goal.id}|${goal.baseline1rm}`, () => {
+    setCurrentBaseline1rm(goal.baseline1rm ?? null);
+  });
 
   const loadData = useCallback(async () => {
     setIsLoading(true);

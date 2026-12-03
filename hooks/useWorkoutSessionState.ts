@@ -10,6 +10,7 @@ import WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
 import WorkoutLogSet from '@/database/models/WorkoutLogSet';
 import type { EnrichedWorkoutLogSet } from '@/database/services/WorkoutService';
 import { WorkoutService } from '@/database/services/WorkoutService';
+import { useOnChange } from '@/hooks/useOnChange';
 import { isPerformedWorkoutSet, isResolvedWorkoutSet } from '@/utils/workoutSetCompletion';
 import {
   getEffectiveOrder,
@@ -64,18 +65,19 @@ export function useWorkoutSessionState(workoutLogId: string | undefined) {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  useOnChange(workoutLogId, (_previous, next) => {
+    if (next) {
+      setError(null);
+      setIsLoading(true);
+    }
+  });
+
   useEffect(() => {
     if (!workoutLogId) {
       return;
     }
 
     const logId = workoutLogId;
-    const initState = () => {
-      setError(null);
-      setIsLoading(true);
-    };
-
-    initState();
 
     const logQuery = database
       .get<WorkoutLog>('workout_logs')

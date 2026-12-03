@@ -32,11 +32,6 @@ export function AnalyticsConsent() {
 
   useEffect(() => {
     if (consent !== null) {
-      const hide = () => {
-        setVisible(false);
-      };
-
-      hide();
       return;
     }
 
@@ -77,7 +72,7 @@ export function AnalyticsConsent() {
     setConsent('rejected');
   };
 
-  if (!visible) {
+  if (!visible || consent !== null) {
     return null;
   }
 

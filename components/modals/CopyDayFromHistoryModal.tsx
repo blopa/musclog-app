@@ -1,5 +1,5 @@
 import { CalendarDays, Check } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
@@ -10,6 +10,7 @@ import type { MealType } from '@/database/models/NutritionLog';
 import { type RecentLoggedDay, useCopyDaySource } from '@/hooks/useCopyDaySource';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import {
@@ -66,7 +67,9 @@ export function CopyDayFromHistoryModal({
   const { locale } = useFormatAppNumber();
   const { formatEnergyWithUnit } = useEnergyUnit();
 
-  const [sourceDate, setSourceDate] = useState<Date | null>(null);
+  const [sourceDate, setSourceDate] = useState<Date | null>(() =>
+    visible && initialSourceDate ? localCalendarDayDate(initialSourceDate) : null
+  );
   const [deselectedItemIds, setDeselectedItemIds] = useState<ReadonlySet<string>>(new Set());
   const [isDatePickerVisible, setIsDatePickerVisible] = useSubModalVisibility(visible);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -81,25 +84,13 @@ export function CopyDayFromHistoryModal({
       mealType: sourceMealType,
     });
 
-  useEffect(() => {
-    const reset = () => {
-      if (!visible) {
-        setSourceDate(null);
-        setDeselectedItemIds(new Set());
-        setIsSubmitting(false);
-      }
-    };
-
-    const preselect = () => {
-      setSourceDate(initialSourceDate ? localCalendarDayDate(initialSourceDate) : null);
-    };
-
-    reset();
-    if (visible) {
-      preselect();
+  useOnChange(visible, (_previous, next) => {
+    setSourceDate(next && initialSourceDate ? localCalendarDayDate(initialSourceDate) : null);
+    if (!next) {
+      setDeselectedItemIds(new Set());
+      setIsSubmitting(false);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible]);
+  });
 
   const chooseSourceDate = (date: Date) => {
     setSourceDate(localCalendarDayDate(date));

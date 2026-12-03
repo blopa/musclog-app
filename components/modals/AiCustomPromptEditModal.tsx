@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -10,6 +10,7 @@ import { ToggleInput } from '@/components/theme/ToggleInput';
 import { AiCustomPrompt } from '@/database/models';
 import { type AiCustomPromptContext } from '@/database/models/AiCustomPrompt';
 import { useAiCustomPrompts } from '@/hooks/useAiCustomPrompts';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useTheme } from '@/hooks/useTheme';
 
 type AiCustomPromptEditModalProps = {
@@ -27,28 +28,20 @@ export function AiCustomPromptEditModal({
   const { t } = useTranslation();
   const { createPrompt, updatePrompt } = useAiCustomPrompts();
 
-  const [name, setName] = useState('');
-  const [content, setContent] = useState('');
-  const [context, setContext] = useState<AiCustomPromptContext>('general');
-  const [isActive, setIsActive] = useState(true);
+  const [name, setName] = useState(prompt?.name ?? '');
+  const [content, setContent] = useState(prompt?.content ?? '');
+  const [context, setContext] = useState<AiCustomPromptContext>(prompt?.context ?? 'general');
+  const [isActive, setIsActive] = useState(prompt ? prompt.isActive : true);
 
-  useEffect(() => {
-    const syncFromPrompt = () => {
-      if (prompt) {
-        setName(prompt.name);
-        setContent(prompt.content);
-        setContext(prompt.context ?? 'general');
-        setIsActive(prompt.isActive);
-      } else {
-        setName('');
-        setContent('');
-        setContext('general');
-        setIsActive(true);
-      }
-    };
+  const syncFromPrompt = (source: AiCustomPrompt | undefined) => {
+    setName(source?.name ?? '');
+    setContent(source?.content ?? '');
+    setContext(source?.context ?? 'general');
+    setIsActive(source ? source.isActive : true);
+  };
 
-    syncFromPrompt();
-  }, [prompt, visible]);
+  useOnChange(prompt, (_previous, next) => syncFromPrompt(next));
+  useOnChange(visible, () => syncFromPrompt(prompt));
 
   const handleSave = async () => {
     if (prompt) {

@@ -7,7 +7,7 @@ import {
   Play,
   XCircle,
 } from 'lucide-react-native';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, ScrollView, Text, View } from 'react-native';
 
@@ -19,6 +19,7 @@ import { isWorkoutType } from '@/constants/workoutTypes';
 import WorkoutLog from '@/database/models/WorkoutLog';
 import type { EnrichedWorkoutLogSet } from '@/database/services/WorkoutService';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import {
   isPerformedWorkoutSet,
@@ -301,17 +302,7 @@ export default function WorkoutSessionOverviewModal({
 }: WorkoutSessionOverviewModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const [isMenuVisible, setIsMenuVisible] = useState(false);
-
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setIsMenuVisible(false);
-      };
-
-      reset();
-    }
-  }, [visible]);
+  const [isMenuVisible, setIsMenuVisible] = useSubModalVisibility(visible);
 
   const {
     workoutLog,

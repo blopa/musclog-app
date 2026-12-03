@@ -22,6 +22,7 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
 import { localCalendarDayPlusDays, localDayStartMs } from '@/utils/calendarDate';
@@ -55,17 +56,8 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
   const [checkin, setCheckin] = useState<NutritionCheckin | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [metrics, setMetrics] = useState<CheckinMetrics | null>(null);
-  const [isNutritionGoalsModalVisible, setIsNutritionGoalsModalVisible] = useState(false);
-
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setIsNutritionGoalsModalVisible(false);
-      };
-
-      reset();
-    }
-  }, [visible]);
+  const [isNutritionGoalsModalVisible, setIsNutritionGoalsModalVisible] =
+    useSubModalVisibility(visible);
 
   const { defaults: computedDefaults } = useDefaultNutritionGoals(
     (currentGoal?.eatingPhase as EatingPhase) ?? 'maintain'

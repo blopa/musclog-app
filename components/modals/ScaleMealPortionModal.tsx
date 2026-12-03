@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -6,6 +6,7 @@ import { BottomPopUp } from '@/components/BottomPopUp';
 import { MealNutritionHighlightCard } from '@/components/cards/MealNutritionHighlightCard';
 import { ServingSizeSelector } from '@/components/ServingSizeSelector';
 import { Button } from '@/components/theme/Button';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
@@ -58,17 +59,17 @@ export function ScaleMealPortionModal({
     };
   }, [initialTotalGrams, targetGrams, mealNutrients]);
 
-  useEffect(() => {
-    const syncOrReset = () => {
-      if (visible) {
-        setTargetGrams(initialTotalGrams);
-      } else {
-        setIsSubmitting(false);
-      }
-    };
+  useOnChange(visible, (_previous, next) => {
+    if (!next) {
+      setIsSubmitting(false);
+    }
+  });
 
-    syncOrReset();
-  }, [visible, initialTotalGrams]);
+  useOnChange(visible ? initialTotalGrams : null, (_previous, next) => {
+    if (next !== null) {
+      setTargetGrams(next);
+    }
+  });
 
   const handleConfirm = async () => {
     if (isBusy || targetGrams < 1) {

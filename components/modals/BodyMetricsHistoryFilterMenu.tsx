@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
 import { Button } from '@/components/theme/Button';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useTheme } from '@/hooks/useTheme';
 
 export type SortOrder = 'newestFirst' | 'oldestFirst';
@@ -43,16 +44,12 @@ export function BodyMetricsHistoryFilterMenu({
   );
   const [trend, setTrend] = useState<TrendFilter>(initialFilters?.trend ?? DEFAULT_FILTERS.trend);
 
-  useEffect(() => {
-    if (visible && initialFilters) {
-      const syncFilters = () => {
-        setSortOrder(initialFilters.sortOrder);
-        setTrend(initialFilters.trend);
-      };
-
-      syncFilters();
+  useOnChange(visible ? initialFilters : undefined, (_previous, next) => {
+    if (next) {
+      setSortOrder(next.sortOrder);
+      setTrend(next.trend);
     }
-  }, [visible, initialFilters]);
+  });
 
   const sortOptions = useMemo(
     () => [

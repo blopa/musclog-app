@@ -26,6 +26,7 @@ import { useExerciseVolumeTrend } from '@/hooks/useExerciseVolumeTrend';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
+import { useOnChange } from '@/hooks/useOnChange';
 import { usePastWorkoutDetail } from '@/hooks/usePastWorkoutDetail';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
@@ -535,19 +536,15 @@ export default function PastWorkoutDetailModal({
     logExercises: { exerciseId: string }[];
   } | null>(null);
 
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setIsEditModalVisible(false);
-        setIsEditMetadataVisible(false);
-        setIsPreviewModalVisible(false);
-        setEditingExerciseId(null);
-        setIsMenuVisible(false);
-      };
-
-      reset();
+  useOnChange(visible, (_previous, next) => {
+    if (!next) {
+      setIsEditModalVisible(false);
+      setIsEditMetadataVisible(false);
+      setIsPreviewModalVisible(false);
+      setEditingExerciseId(null);
+      setIsMenuVisible(false);
     }
-  }, [visible, setIsMenuVisible]);
+  });
 
   const handleShare = async () => {
     if (!workout) {

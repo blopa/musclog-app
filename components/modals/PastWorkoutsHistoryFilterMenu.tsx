@@ -1,5 +1,5 @@
 import { Calendar } from 'lucide-react-native';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 
@@ -9,6 +9,7 @@ import { Button } from '@/components/theme/Button';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { Slider } from '@/components/theme/Slider';
 import { type MuscleGroup } from '@/database/models';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useTheme } from '@/hooks/useTheme';
 
 type WorkoutType = 'all' | 'strength' | 'cardio' | 'hiit' | 'yoga';
@@ -54,18 +55,14 @@ export function PastWorkoutsHistoryFilterMenu({
   );
   const [minDuration, setMinDuration] = useState(initialFilters?.minDuration || 0);
 
-  useEffect(() => {
-    if (visible && initialFilters) {
-      const syncFilters = () => {
-        setSelectedWorkoutType(initialFilters.workoutType || 'all');
-        setSelectedDateRange(initialFilters.dateRange || '30');
-        setSelectedMuscleGroups(initialFilters.muscleGroups || []);
-        setMinDuration(initialFilters.minDuration || 0);
-      };
-
-      syncFilters();
+  useOnChange(visible ? (initialFilters ?? null) : null, (_previous, next) => {
+    if (next) {
+      setSelectedWorkoutType(next.workoutType || 'all');
+      setSelectedDateRange(next.dateRange || '30');
+      setSelectedMuscleGroups(next.muscleGroups || []);
+      setMinDuration(next.minDuration || 0);
     }
-  }, [visible, initialFilters]);
+  });
 
   const workoutTypes = useMemo(
     () => [

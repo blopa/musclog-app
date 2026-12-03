@@ -458,11 +458,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (isStaticExport) {
-      const markLoaded = () => {
-        setState((prev) => ({ ...prev, isLoading: false }));
-      };
-
-      markLoaded();
+      // eslint-disable-next-line react-hooks/set-state-in-effect, react-you-might-not-need-an-effect/no-initialize-state -- the exported HTML must render the same loading state as the browser's first render, so the static export leaves loading only after mount
+      setState((prev) => ({ ...prev, isLoading: false }));
       return;
     }
 

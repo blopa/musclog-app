@@ -2,6 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useOnChange } from '@/hooks/useOnChange';
 import { detectBarcodes } from '@/utils/file';
 import { OpticalFrameProbe } from '@/utils/optical/frameProbe';
 import { showSnackbar } from '@/utils/snackbarService';
@@ -25,16 +26,17 @@ export function useBarcodeScanner({ visible, onBarcodeScanned, onClose }: UseBar
   const opticalProbeRef = useRef(new OpticalFrameProbe());
   const [isOpticalStreamDetected, setIsOpticalStreamDetected] = useState(false);
 
+  useOnChange(visible, (_previous, next) => {
+    if (!next) {
+      setIsSearchingBarcode(false);
+      setDetectedBarcode(null);
+      setIsFoodNotFoundModalVisible(false);
+      setIsOpticalStreamDetected(false);
+    }
+  });
+
   useEffect(() => {
     if (!visible) {
-      const reset = () => {
-        setIsSearchingBarcode(false);
-        setDetectedBarcode(null);
-        setIsFoodNotFoundModalVisible(false);
-        setIsOpticalStreamDetected(false);
-      };
-
-      reset();
       isSearchingBarcodeRef.current = false;
       opticalProbeRef.current.reset();
     }

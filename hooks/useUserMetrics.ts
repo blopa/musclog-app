@@ -307,6 +307,7 @@ export function useUserMetrics({
       },
     });
 
+    // eslint-disable-next-line react-you-might-not-need-an-effect/no-external-store-subscription -- subscribes to a WatermelonDB observable and decrypts values asynchronously, which useSyncExternalStore cannot take
     refreshLatest();
 
     return () => subscription.unsubscribe();

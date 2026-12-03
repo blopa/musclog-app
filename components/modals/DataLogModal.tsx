@@ -1,7 +1,7 @@
 import { Q } from '@nozbe/watermelondb';
 import MaterialIcons from '@react-native-vector-icons/material-icons/static';
 import type { TFunction } from 'i18next';
-import { type ComponentProps, type ComponentType, useEffect, useState } from 'react';
+import { type ComponentProps, type ComponentType, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -39,6 +39,7 @@ import { useMealDataLogs } from '@/hooks/useMealDataLogs';
 import { useNutritionCheckinDataLogs } from '@/hooks/useNutritionCheckinDataLogs';
 import { useNutritionGoalDataLogs } from '@/hooks/useNutritionGoalDataLogs';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { useUserMetricDataLogs } from '@/hooks/useUserMetricDataLogs';
 import { useWorkoutLogDataLogs } from '@/hooks/useWorkoutLogDataLogs';
@@ -597,44 +598,26 @@ export function DataLogModal({
   const { formatMass } = useFoodMass();
   const { showSnackbar } = useSnackbar();
   const [selectedItem, setSelectedItem] = useState<DataLogDisplayItem | null>(null);
-  const [showMenu, setShowMenu] = useState(false);
-  const [showCreateMenu, setShowCreateMenu] = useState(false);
-  const [deleteModalVisible, setDeleteModalVisible] = useState(false);
+  const [showMenu, setShowMenu] = useSubModalVisibility(visible);
+  const [showCreateMenu, setShowCreateMenu] = useSubModalVisibility(visible);
+  const [deleteModalVisible, setDeleteModalVisible] = useSubModalVisibility(visible);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isDuplicating, setIsDuplicating] = useState(false);
-  const [editModalVisible, setEditModalVisible] = useState(false);
+  const [editModalVisible, setEditModalVisible] = useSubModalVisibility(visible);
   const [editRecordId, setEditRecordId] = useState<string | null>(null);
-  const [pastWorkoutDetailVisible, setPastWorkoutDetailVisible] = useState(false);
+  const [pastWorkoutDetailVisible, setPastWorkoutDetailVisible] = useSubModalVisibility(visible);
   const [pastWorkoutDetailId, setPastWorkoutDetailId] = useState<string | null>(null);
   const [dependencyWarning, setDependencyWarning] = useState<string | null>(null);
   const [isRegenerating, setIsRegenerating] = useState(false);
 
-  const [createMealModalVisible, setCreateMealModalVisible] = useState(false);
-  const [createFoodModalVisible, setCreateFoodModalVisible] = useState(false);
-  const [createExerciseModalVisible, setCreateExerciseModalVisible] = useState(false);
-  const [createFoodPortionModalVisible, setCreateFoodPortionModalVisible] = useState(false);
-  const [createWorkoutModalVisible, setCreateWorkoutModalVisible] = useState(false);
-  const [createGenericModalVisible, setCreateGenericModalVisible] = useState(false);
-
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setShowMenu(false);
-        setShowCreateMenu(false);
-        setDeleteModalVisible(false);
-        setEditModalVisible(false);
-        setPastWorkoutDetailVisible(false);
-        setCreateMealModalVisible(false);
-        setCreateFoodModalVisible(false);
-        setCreateExerciseModalVisible(false);
-        setCreateFoodPortionModalVisible(false);
-        setCreateWorkoutModalVisible(false);
-        setCreateGenericModalVisible(false);
-      };
-
-      reset();
-    }
-  }, [visible]);
+  const [createMealModalVisible, setCreateMealModalVisible] = useSubModalVisibility(visible);
+  const [createFoodModalVisible, setCreateFoodModalVisible] = useSubModalVisibility(visible);
+  const [createExerciseModalVisible, setCreateExerciseModalVisible] =
+    useSubModalVisibility(visible);
+  const [createFoodPortionModalVisible, setCreateFoodPortionModalVisible] =
+    useSubModalVisibility(visible);
+  const [createWorkoutModalVisible, setCreateWorkoutModalVisible] = useSubModalVisibility(visible);
+  const [createGenericModalVisible, setCreateGenericModalVisible] = useSubModalVisibility(visible);
 
   const translations = getDataLogModalTranslations(variant, t, {
     units,

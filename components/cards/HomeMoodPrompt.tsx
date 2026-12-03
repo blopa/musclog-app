@@ -12,6 +12,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { Button } from '@/components/theme/Button';
 import { UserMetricService } from '@/database/services/UserMetricService';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useSettings } from '@/hooks/useSettings';
 import { useTodayMood } from '@/hooks/useTodayMood';
 import { localDayStartMs } from '@/utils/calendarDate';
@@ -30,7 +31,6 @@ export function HomeMoodPrompt({ onVisibilityChange }: HomeMoodPromptProps) {
   const { hasMoodToday, isLoading } = useTodayMood();
   const [mood, setMood] = useState<number | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const [isActuallyVisible, setIsActuallyVisible] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
 
   const opacity = useSharedValue(0);
@@ -39,15 +39,17 @@ export function HomeMoodPrompt({ onVisibilityChange }: HomeMoodPromptProps) {
 
   const MAX_HEIGHT = 450;
 
+  const shouldBeVisible = !isLoading && showDailyMoodPrompt && !hasMoodToday && !isDismissed;
+  const [isActuallyVisible, setIsActuallyVisible] = useState(shouldBeVisible);
+
+  useOnChange(shouldBeVisible, (_previous, next) => {
+    if (next) {
+      setIsActuallyVisible(true);
+    }
+  });
+
   useEffect(() => {
-    const shouldBeVisible = !isLoading && showDailyMoodPrompt && !hasMoodToday && !isDismissed;
-
     if (shouldBeVisible) {
-      const show = () => {
-        setIsActuallyVisible(true);
-      };
-
-      show();
       opacity.value = withTiming(1, { duration: 400 });
       height.value = withSpring(MAX_HEIGHT, { damping: 20, stiffness: 90 });
       marginBottom.value = withTiming(24, { duration: 400 });
@@ -60,7 +62,7 @@ export function HomeMoodPrompt({ onVisibilityChange }: HomeMoodPromptProps) {
       });
       marginBottom.value = withTiming(0, { duration: 500 });
     }
-  }, [isLoading, showDailyMoodPrompt, hasMoodToday, isDismissed, opacity, height, marginBottom]);
+  }, [shouldBeVisible, opacity, height, marginBottom]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: opacity.value,
@@ -70,6 +72,7 @@ export function HomeMoodPrompt({ onVisibilityChange }: HomeMoodPromptProps) {
   }));
 
   useEffect(() => {
+    // eslint-disable-next-line react-you-might-not-need-an-effect/no-pass-live-state-to-parent -- the parent (app/app/(tabs)/index.tsx) owns the visibility state and only the prompt knows when its animation has finished; lifting it changes the public props API
     onVisibilityChange?.(isActuallyVisible);
   }, [isActuallyVisible, onVisibilityChange]);
 

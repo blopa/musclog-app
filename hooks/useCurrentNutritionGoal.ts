@@ -9,6 +9,7 @@ import {
   NutritionTargetService,
   type ResolvedNutritionTargets,
 } from '@/database/services/NutritionTargetService';
+import { useOnChange } from '@/hooks/useOnChange';
 import {
   localCalendarDayDate,
   localDayClosedRangeMaxMs,
@@ -156,6 +157,16 @@ export function useCurrentNutritionGoal({
     }
   }, [isLoadingMore, hasMore, visible, currentOffset, batchSize]);
 
+  const startLoadingCurrent = () => {
+    if (mode === 'current') {
+      setIsLoadingCurrent(true);
+    }
+  };
+
+  useOnChange(date, startLoadingCurrent);
+  useOnChange(mode, startLoadingCurrent);
+  useOnChange(enableReactivity, startLoadingCurrent);
+
   useEffect(() => {
     if (mode !== 'current') {
       return;
@@ -175,11 +186,7 @@ export function useCurrentNutritionGoal({
         });
     };
 
-    const startLoading = () => {
-      setIsLoadingCurrent(true);
-    };
-
-    startLoading();
+    // eslint-disable-next-line react-you-might-not-need-an-effect/no-adjust-state-on-prop-change, react-you-might-not-need-an-effect/no-external-store-subscription -- the effect fetches the goal and subscribes to the nutrition_goals observable; that is async I/O, not a value derivable in render
     fetchGoalForDate();
 
     if (!enableReactivity) {
@@ -285,17 +292,12 @@ export function useCurrentNutritionGoal({
     return () => subscriptions.forEach((subscription) => subscription.unsubscribe());
   }, [date, mode, enableReactivity, goal]);
 
+  if (mode === 'current' && !goal && resolvedMacros !== null) {
+    setResolvedNutritionTargets(null);
+  }
+
   useEffect(() => {
-    if (mode !== 'current') {
-      return;
-    }
-
-    if (!goal) {
-      const clearMacros = () => {
-        setResolvedNutritionTargets(null);
-      };
-
-      clearMacros();
+    if (mode !== 'current' || !goal) {
       return;
     }
 
@@ -460,17 +462,12 @@ export function useCurrentNutritionGoal({
     return () => subscriptions.forEach((subscription) => subscription.unsubscribe());
   }, [mode, visible, enableReactivity, currentGoal]);
 
+  if (mode === 'history' && !currentGoal && currentGoalResolvedNutritionTargets !== null) {
+    setCurrentGoalResolvedNutritionTargets(null);
+  }
+
   useEffect(() => {
-    if (mode !== 'history') {
-      return;
-    }
-
-    if (!currentGoal) {
-      const clearMacros = () => {
-        setCurrentGoalResolvedNutritionTargets(null);
-      };
-
-      clearMacros();
+    if (mode !== 'history' || !currentGoal) {
       return;
     }
 

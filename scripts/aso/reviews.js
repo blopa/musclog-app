@@ -39,7 +39,7 @@ const LOW_STAR = 2;
 /** Short, redacted text safe to hand to an agent: no emails, links, handles or long numbers. */
 function redact(text) {
   return String(text ?? '')
-    .replace(/\S+@\S+\.\S+/g, '[email]')
+    .replace(/\S[^\s@]*@\S+\.\S+/g, '[email]')
     .replace(/https?:\/\/\S+/gi, '[link]')
     .replace(/@\w+/g, '[handle]')
     .replace(/\d{6,}/g, '[number]')

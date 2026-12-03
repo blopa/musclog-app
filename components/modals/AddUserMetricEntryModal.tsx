@@ -17,7 +17,9 @@ import { encryptUserMetricFields } from '@/database/encryptionHelpers';
 import UserMetric, { UserMetricType } from '@/database/models/UserMetric';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { localCalendarDayDate, localDayStartMs } from '@/utils/calendarDate';
 import { fitLineFontSize } from '@/utils/fitText';
@@ -70,17 +72,21 @@ export default function AddUserMetricEntryModal({
   const { formatDecimal, formatInteger } = useFormatAppNumber();
   const pagerRef = useRef<PagerViewRef>(null);
   const [selectedMetric, setSelectedMetric] = useState<MetricType>('weight');
-  const [weight, setWeight] = useState(DEFAULT_WEIGHT_KG);
+  const [weight, setWeight] = useState(() =>
+    units === 'imperial' ? kgToDisplay(DEFAULT_WEIGHT_KG, units) : DEFAULT_WEIGHT_KG
+  );
   const [bodyFat, setBodyFat] = useState(15.0);
-  const [height, setHeight] = useState(DEFAULT_HEIGHT_CM);
+  const [height, setHeight] = useState(() =>
+    units === 'imperial' ? cmToDisplay(DEFAULT_HEIGHT_CM, units) : DEFAULT_HEIGHT_CM
+  );
   const [mood, setMood] = useState(3);
   const [selectedDate, setSelectedDate] = useState(() =>
     localCalendarDayDate(initialDate ?? new Date())
   );
   const [selectedTime, setSelectedTime] = useState(new Date());
   const [note, setNote] = useState('');
-  const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
-  const [isTimePickerVisible, setIsTimePickerVisible] = useState(false);
+  const [isDatePickerVisible, setIsDatePickerVisible] = useSubModalVisibility(visible);
+  const [isTimePickerVisible, setIsTimePickerVisible] = useSubModalVisibility(visible);
   const [pagerHeight, setPagerHeight] = useState<number | null>(null);
   const { width: valueSlotWidth, fontScale, onLayout: onValueSlotLayout } = useMeasuredWidth();
   const [isSaving, setIsSaving] = useState(false);
@@ -124,28 +130,13 @@ export default function AddUserMetricEntryModal({
     };
   }, [units, t]);
 
-  useEffect(() => {
-    if (visible) {
-      const syncDefaults = () => {
-        setWeight(units === 'imperial' ? kgToDisplay(DEFAULT_WEIGHT_KG, units) : DEFAULT_WEIGHT_KG);
-        setHeight(units === 'imperial' ? cmToDisplay(DEFAULT_HEIGHT_CM, units) : DEFAULT_HEIGHT_CM);
-        setNote('');
-      };
-
-      syncDefaults();
+  useOnChange(visible ? units : null, (_previous, next) => {
+    if (next) {
+      setWeight(units === 'imperial' ? kgToDisplay(DEFAULT_WEIGHT_KG, units) : DEFAULT_WEIGHT_KG);
+      setHeight(units === 'imperial' ? cmToDisplay(DEFAULT_HEIGHT_CM, units) : DEFAULT_HEIGHT_CM);
+      setNote('');
     }
-  }, [visible, units]);
-
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setIsDatePickerVisible(false);
-        setIsTimePickerVisible(false);
-      };
-
-      reset();
-    }
-  }, [visible]);
+  });
 
   useEffect(() => {
     const pageIndex = metricToPageIndex[selectedMetric];

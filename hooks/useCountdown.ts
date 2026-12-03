@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 
 const TICK_MS = 250;
 
@@ -12,11 +12,7 @@ const TICK_MS = 250;
  */
 export function useCountdown(seconds: number, enabled: boolean, onElapsed: () => void): number {
   const [remaining, setRemaining] = useState(seconds);
-  const onElapsedRef = useRef(onElapsed);
-
-  useEffect(() => {
-    onElapsedRef.current = onElapsed;
-  });
+  const onElapsedEvent = useEffectEvent(onElapsed);
 
   useEffect(() => {
     if (!enabled) {
@@ -30,7 +26,7 @@ export function useCountdown(seconds: number, enabled: boolean, onElapsed: () =>
 
       if (left === 0) {
         clearInterval(timer);
-        onElapsedRef.current();
+        onElapsedEvent();
       }
     }, TICK_MS);
 

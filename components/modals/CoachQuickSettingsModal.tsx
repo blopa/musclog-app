@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -10,6 +10,7 @@ import { ThinkingLevelPicker } from '@/components/ai/ThinkingLevelPicker';
 import { Button } from '@/components/theme/Button';
 import { type NutritionLogHistoryDays, type WorkoutHistoryDays } from '@/constants/settings';
 import { SettingsService } from '@/database/services/SettingsService';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useSettings } from '@/hooks/useSettings';
 import type { ThinkingLevel } from '@/utils/aiThinkingLevel';
 import { handleError } from '@/utils/handleError';
@@ -25,31 +26,31 @@ export function CoachQuickSettingsModal({ visible, onClose }: CoachQuickSettings
   const { t } = useTranslation();
   const settings = useSettings();
 
-  const [thinkingLevel, setThinkingLevel] = useState<ThinkingLevel>('off');
-  const [useOcrBeforeAi, setUseOcrBeforeAi] = useState(false);
-  const [sendFoundationFoodsToLlm, setSendFoundationFoodsToLlm] = useState(true);
-  const [nutritionLogHistoryDays, setNutritionLogHistoryDays] =
-    useState<NutritionLogHistoryDays>('none');
-  const [workoutHistoryDays, setWorkoutHistoryDays] = useState<WorkoutHistoryDays>('none');
+  const [thinkingLevel, setThinkingLevel] = useState<ThinkingLevel>(settings.thinkingLevel);
+  const [useOcrBeforeAi, setUseOcrBeforeAi] = useState(settings.useOcrBeforeAi);
+  const [sendFoundationFoodsToLlm, setSendFoundationFoodsToLlm] = useState(
+    settings.sendFoundationFoodsToLlm
+  );
+  const [nutritionLogHistoryDays, setNutritionLogHistoryDays] = useState<NutritionLogHistoryDays>(
+    settings.nutritionLogHistoryDays
+  );
+  const [workoutHistoryDays, setWorkoutHistoryDays] = useState<WorkoutHistoryDays>(
+    settings.workoutHistoryDays
+  );
 
   const [isSaving, setIsSaving] = useState(false);
 
   const isOnDeviceActive = settings.aiProvider === 'on-device';
 
-  useEffect(() => {
-    if (visible) {
-      const snapshot = () => {
-        setThinkingLevel(settings.thinkingLevel);
-        setUseOcrBeforeAi(settings.useOcrBeforeAi);
-        setSendFoundationFoodsToLlm(settings.sendFoundationFoodsToLlm);
-        setNutritionLogHistoryDays(settings.nutritionLogHistoryDays);
-        setWorkoutHistoryDays(settings.workoutHistoryDays);
-      };
-
-      snapshot();
+  useOnChange(visible, (_previous, next) => {
+    if (next) {
+      setThinkingLevel(settings.thinkingLevel);
+      setUseOcrBeforeAi(settings.useOcrBeforeAi);
+      setSendFoundationFoodsToLlm(settings.sendFoundationFoodsToLlm);
+      setNutritionLogHistoryDays(settings.nutritionLogHistoryDays);
+      setWorkoutHistoryDays(settings.workoutHistoryDays);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible]);
+  });
 
   const handleSave = async () => {
     setIsSaving(true);

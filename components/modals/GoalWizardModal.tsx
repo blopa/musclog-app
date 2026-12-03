@@ -19,6 +19,7 @@ import { StepperInlineInput } from '@/components/theme/StepperInlineInput';
 import { type EatingPhase } from '@/database/models';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { displayToKg, kgToDisplay } from '@/utils/unitConversion';
@@ -163,25 +164,27 @@ export function GoalWizardModal({ visible, onClose, onComplete }: GoalWizardModa
   const [hasManuallySetTargetDate, setHasManuallySetTargetDate] = useState(false);
   const [datePickerVisible, setDatePickerVisible] = useState(false);
 
+  useOnChange(visible ? units : null, (_previous, next) => {
+    if (next !== null) {
+      setIsLoadingWeight(true);
+    }
+  });
+
+  useOnChange(visible, (_previous, next) => {
+    if (!next) {
+      setCurrentStepIndex(0);
+      setGoalType(null);
+      setGoalWeightDisplay(defaultWeightDisplay);
+      setTargetDate(null);
+      setHasManuallySetTargetDate(false);
+    }
+  });
+
   useEffect(() => {
     if (!visible) {
-      const reset = () => {
-        setCurrentStepIndex(0);
-        setGoalType(null);
-        setGoalWeightDisplay(defaultWeightDisplay);
-        setTargetDate(null);
-        setHasManuallySetTargetDate(false);
-      };
-
-      reset();
       return;
     }
 
-    const startLoad = () => {
-      setIsLoadingWeight(true);
-    };
-
-    startLoad();
     Promise.all([
       UserMetricService.getUserBodyWeightKgForVolume(),
       UserMetricService.getLatest('body_fat'),

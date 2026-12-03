@@ -6,6 +6,7 @@ import { type MealReview, useMealPhotoEstimate } from '@/components/camera/useMe
 import type { LogMealData } from '@/components/modals/LogMealModal';
 import type { CameraMode } from '@/constants/camera';
 import { useMealPhotoLimit } from '@/hooks/useMealPhotoLimit';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useSettings } from '@/hooks/useSettings';
 import { logTrackedMeal } from '@/services/trackedMealLogging';
 import { copyImageToDocumentDirectory, deleteFoodImage } from '@/utils/file';
@@ -45,20 +46,21 @@ export function useMealCameraSession({
 
   const { abandon } = ai;
   useEffect(() => {
-    if (visible) {
+    if (!visible) {
+      abandon();
+    }
+  }, [visible, abandon]);
+
+  useOnChange(visible, (_previous, next) => {
+    if (next) {
       return;
     }
 
-    abandon();
-    const reset = () => {
-      setIsSheetVisible(false);
-      dispatch({ type: 'reset' });
-      setError(null);
-      setReview(null);
-    };
-
-    reset();
-  }, [visible, abandon]);
+    setIsSheetVisible(false);
+    dispatch({ type: 'reset' });
+    setError(null);
+    setReview(null);
+  });
 
   const controls = mealCameraControls({
     detailedFlow: detailed,

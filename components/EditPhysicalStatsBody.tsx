@@ -1,11 +1,12 @@
 import { subYears } from 'date-fns';
 import { Ruler, Scale } from 'lucide-react-native';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { type Gender } from '@/database/models';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useTheme } from '@/hooks/useTheme';
 import { asBirthday } from '@/utils/ageGate';
 import {
@@ -62,24 +63,16 @@ export function EditPhysicalStatsBody({
   );
   const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
   const [isHeightPickerVisible, setIsHeightPickerVisible] = useState(false);
-  const prevUnitsRef = useRef<'imperial' | 'metric'>(units);
 
-  useEffect(() => {
-    const prevUnits = prevUnitsRef.current;
-    if (prevUnits === units) {
-      return;
-    }
-
-    prevUnitsRef.current = units;
-
+  useOnChange(units, (prevUnits, nextUnits) => {
     const weightNum = parseFloat(weight) || 0;
-    const newWeight = kgToDisplay(displayToKg(weightNum, prevUnits), units);
+    const newWeight = kgToDisplay(displayToKg(weightNum, prevUnits), nextUnits);
     setWeight(formatDecimal(newWeight, 2));
 
     const heightNum = parseFloat(height) || 0;
-    const newHeight = cmToDisplay(displayToCm(heightNum, prevUnits), units);
+    const newHeight = cmToDisplay(displayToCm(heightNum, prevUnits), nextUnits);
     setHeight(String(Math.round(newHeight * 100) / 100));
-  }, [units]); // eslint-disable-line react-hooks/exhaustive-deps
+  });
 
   const handleDateSelect = useCallback((date: Date) => {
     const answer = asBirthday(localCalendarDayDate(date));
@@ -89,6 +82,7 @@ export function EditPhysicalStatsBody({
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-you-might-not-need-an-effect/no-pass-live-state-to-parent -- the parent takes the whole form through onFormChange on mount and on every change; lifting the state changes the public props API of this component
     onFormChange?.({
       dob,
       gender,

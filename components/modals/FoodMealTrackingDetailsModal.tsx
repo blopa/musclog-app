@@ -51,6 +51,7 @@ import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodEditForm } from '@/hooks/useFoodEditForm';
 import { useFoodMealTrackingActions } from '@/hooks/useFoodMealTrackingActions';
 import { useFoodProductDetails } from '@/hooks/useFoodProductDetails';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import {
@@ -132,6 +133,32 @@ function computeMealScaleFactor(
 
 function formatTimezoneLabel(timezone?: string): string | undefined {
   return timezone ? `UTC${timezone}` : undefined;
+}
+
+type TrackedLogTiming = { type?: MealType | null; date: number; timezone?: string | null };
+
+function trackedLogMealType(log: TrackedLogTiming): MealType {
+  try {
+    return log.type || 'other';
+  } catch {
+    return 'lunch';
+  }
+}
+
+function trackedLogDay(log: TrackedLogTiming): Date {
+  try {
+    return calendarDateFromRecordDay(log.date, log.timezone);
+  } catch {
+    return localCalendarDayDate(new Date());
+  }
+}
+
+function trackedLogTime(log: TrackedLogTiming): Date {
+  try {
+    return wallClockDateInTimezone(log.date, log.timezone);
+  } catch {
+    return new Date();
+  }
 }
 
 type FoodDetailsModalProps = {
@@ -219,30 +246,29 @@ export function FoodMealTrackingDetailsModal({
 
   const [totalMealGrams, setTotalMealGrams] = useState(0);
   const [mealAmountGrams, setMealAmountGrams] = useState(0);
-  const [selectedMeal, setSelectedMeal] = useState<MealType>(
-    initialMealType ?? inferMealTypeFromTime()
+  const [selectedMeal, setSelectedMeal] = useState<MealType>(() =>
+    foodLog ? trackedLogMealType(foodLog) : (initialMealType ?? inferMealTypeFromTime())
   );
   const [selectedDate, setSelectedDate] = useState(() =>
-    localCalendarDayDate(initialDate ? new Date(initialDate) : new Date())
+    foodLog
+      ? trackedLogDay(foodLog)
+      : localCalendarDayDate(initialDate ? new Date(initialDate) : new Date())
   );
   const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
-  const [selectedTime, setSelectedTime] = useState(new Date());
+  const [selectedTime, setSelectedTime] = useState(() =>
+    foodLog ? trackedLogTime(foodLog) : new Date()
+  );
   const [isTimePickerVisible, setIsTimePickerVisible] = useState(false);
-  const [isTimePristine, setIsTimePristine] = useState(true);
+  const [isTimePristine, setIsTimePristine] = useState(!foodLog);
   const [isFoodNotFoundModalVisible, setIsFoodNotFoundModalVisible] = useState(false);
   const [isFoodDetailsModalVisible, setIsFoodDetailsModalVisible] = useState(
     () => !!meal || !!food || !!foodLog || !!productFromSearch
   );
 
-  useEffect(() => {
-    if (!isFoodDetailsModalVisible && (!!productFromSearch || !!meal || !!food || !!foodLog)) {
-      const show = () => {
-        setIsFoodDetailsModalVisible(true);
-      };
+  if (!isFoodDetailsModalVisible && (!!productFromSearch || !!meal || !!food || !!foodLog)) {
+    setIsFoodDetailsModalVisible(true);
+  }
 
-      show();
-    }
-  }, [productFromSearch, isFoodDetailsModalVisible, meal, food, foodLog]);
   const [isFavorite, setIsFavorite] = useState(false);
   const [mealNutrients, setMealNutrients] = useState<{
     calories: number;
@@ -261,7 +287,6 @@ export function FoodMealTrackingDetailsModal({
   const [localFood, setLocalFood] = useState<Food | null>(null);
   const [hasCheckedLocalFood, setHasCheckedLocalFood] = useState(false);
   const [matchedPortion, setMatchedPortion] = useState<FoodPortion | null>(null);
-  const [localCanEdit, setLocalCanEdit] = useState(canEdit);
 
   const getMode = (): FoodDetailsNutritionSectionMode => {
     if (meal) {
@@ -291,59 +316,46 @@ export function FoodMealTrackingDetailsModal({
   const resolvedMealServingMode =
     meal?.resolvedNutritionBasis === 'per_serving' || meal?.resolvedNutritionBasis === 'per_gram';
 
-  useEffect(() => {
-    const sync = () => {
-      if (alwaysAllowFoodEditing && mode !== 'meal') {
-        setLocalCanEdit(true);
-      } else {
-        setLocalCanEdit(canEdit);
+  const allowsEditing = alwaysAllowFoodEditing && mode !== 'meal' ? true : canEdit;
+  const [localCanEdit, setLocalCanEdit] = useState(allowsEditing);
+
+  useOnChange(`${canEdit}|${alwaysAllowFoodEditing}|${mode}`, () => {
+    setLocalCanEdit(allowsEditing);
+  });
+
+  useOnChange(visible && initialDate && !foodLog ? initialDate : null, (_previous, next) => {
+    if (next) {
+      setSelectedDate(localCalendarDayDate(new Date(next)));
+    }
+  });
+
+  useOnChange(
+    visible && initialServingSize && !foodLog ? initialServingSize : null,
+    (_previous, next) => {
+      if (next) {
+        setServingSize(next);
       }
-    };
-
-    sync();
-  }, [canEdit, alwaysAllowFoodEditing, mode]);
-
-  useEffect(() => {
-    if (visible && initialDate && !foodLog) {
-      const sync = () => {
-        setSelectedDate(localCalendarDayDate(new Date(initialDate)));
-      };
-
-      sync();
     }
-  }, [visible, initialDate, foodLog]);
+  );
 
-  useEffect(() => {
-    if (visible && initialServingSize && !foodLog) {
-      const sync = () => {
-        setServingSize(initialServingSize);
-      };
-
-      sync();
-    }
-  }, [visible, initialServingSize, foodLog]);
-
-  useEffect(() => {
-    if (!isTimePristine) {
-      return;
-    }
-
-    const syncTime = () => {
+  useOnChange(isTimePristine ? selectedDate : null, (_previous, next) => {
+    if (next) {
       setSelectedTime(new Date());
-    };
+    }
+  });
 
-    syncTime();
-  }, [selectedDate, isTimePristine]);
+  const barcodeLookup = useMemo(
+    () => ({ barcode, food, meal, productFromSearch }),
+    [barcode, food, meal, productFromSearch]
+  );
+
+  useOnChange(barcodeLookup, () => {
+    setHasCheckedLocalFood(false);
+    setLocalFood(null);
+    setMatchedPortion(null);
+  });
 
   useEffect(() => {
-    const resetBarcodeState = () => {
-      setHasCheckedLocalFood(false);
-      setLocalFood(null);
-      setMatchedPortion(null);
-    };
-
-    resetBarcodeState();
-
     const checkLocalFood = async () => {
       if (barcode && !food && !meal && !productFromSearch) {
         try {
@@ -533,6 +545,7 @@ export function FoodMealTrackingDetailsModal({
       }
     };
 
+    // eslint-disable-next-line local/no-set-state-in-effect-wrapper, react-you-might-not-need-an-effect/no-derived-state -- reacts to the barcode lookups (local food, product details) arriving and tells the parent through onBarcodeLookupComplete, which must run after commit
     resolveVisibility();
   }, [
     productDetails,
@@ -546,16 +559,17 @@ export function FoodMealTrackingDetailsModal({
     initialServingSize,
   ]);
 
+  useOnChange(meal, (_previous, next) => {
+    if (!next) {
+      setMealNutrients(null);
+      setMealIngredientLabels([]);
+      setTotalMealGrams(0);
+      setMealAmountGrams(0);
+    }
+  });
+
   useEffect(() => {
     if (!meal) {
-      const reset = () => {
-        setMealNutrients(null);
-        setMealIngredientLabels([]);
-        setTotalMealGrams(0);
-        setMealAmountGrams(0);
-      };
-
-      reset();
       return;
     }
 
@@ -632,56 +646,22 @@ export function FoodMealTrackingDetailsModal({
     loadMealNutrients();
   }, [locale, meal, t, units]);
 
-  useEffect(() => {
-    if (!foodLog) {
-      const clear = () => {
-        setFoodLogDecrypted(null);
-      };
-
-      clear();
+  useOnChange(foodLog, (_previous, next) => {
+    if (!next) {
+      setFoodLogDecrypted(null);
       return;
     }
 
-    const showModal = () => {
-      setIsFoodDetailsModalVisible(true);
-    };
+    setSelectedMeal(trackedLogMealType(next));
+    setSelectedDate(trackedLogDay(next));
+    setSelectedTime(trackedLogTime(next));
+    setIsTimePristine(false);
+  });
 
-    showModal();
-
-    const setMeal = () => {
-      try {
-        setSelectedMeal(foodLog.type || 'other');
-      } catch (e) {
-        setSelectedMeal('lunch');
-      }
-    };
-
-    setMeal();
-
-    const setDate = () => {
-      try {
-        setSelectedDate(calendarDateFromRecordDay(foodLog.date, foodLog.timezone));
-      } catch (e) {
-        setSelectedDate(localCalendarDayDate(new Date()));
-      }
-    };
-
-    setDate();
-
-    const setTime = () => {
-      try {
-        setSelectedTime(wallClockDateInTimezone(foodLog.date, foodLog.timezone));
-      } catch (e) {
-        setSelectedTime(new Date());
-      }
-    };
-
-    setTime();
-    const markTimePristine = () => {
-      setIsTimePristine(false);
-    };
-
-    markTimePristine();
+  useEffect(() => {
+    if (!foodLog) {
+      return;
+    }
 
     let cancelled = false;
     foodLog.getDecryptedSnapshot().then((snap: DecryptedNutritionLogSnapshot) => {
@@ -1559,21 +1539,22 @@ export function FoodMealTrackingDetailsModal({
     onClose();
   }, [onClose]);
 
+  useOnChange(visible ? null : canEdit, (_previous, next) => {
+    if (next !== null) {
+      setMatchedPortion(null);
+      resetEditForm();
+      resetAlternateSource();
+      setLocalCanEdit(next);
+      setSelectedTime(new Date());
+      setIsTimePristine(true);
+    }
+  });
+
   useEffect(() => {
     if (!visible) {
-      const reset = () => {
-        setMatchedPortion(null);
-        resetEditForm();
-        resetAlternateSource();
-        setLocalCanEdit(canEdit);
-        hasInitializedServingSizeRef.current = false;
-        setSelectedTime(new Date());
-        setIsTimePristine(true);
-      };
-
-      reset();
+      hasInitializedServingSizeRef.current = false;
     }
-  }, [visible, canEdit, resetEditForm, resetAlternateSource]);
+  }, [visible]);
 
   if (!visible) {
     return null;

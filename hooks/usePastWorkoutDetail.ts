@@ -57,11 +57,8 @@ export function usePastWorkoutDetail({ visible, workoutId }: UsePastWorkoutDetai
     }
 
     const id = workoutId;
-    const startLoading = () => {
-      setIsLoading(true);
-    };
-
-    startLoading();
+    // eslint-disable-next-line react-hooks/set-state-in-effect, react-you-might-not-need-an-effect/no-adjust-state-on-prop-change, react-you-might-not-need-an-effect/no-external-store-subscription -- the effect owns a live WatermelonDB/RxJS pipeline; the loading flag must restart whenever its inputs change, and the pipeline's own emissions clear it
+    setIsLoading(true);
 
     const logQuery = database
       .get<WorkoutLog>('workout_logs')

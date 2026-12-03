@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import { database } from '@/database/database-instance';
 import { handleError } from '@/utils/handleError';
@@ -24,13 +24,9 @@ export function useTableQuery<T>({
 }: TableQueryOptions<T>): { data: T; isLoading: boolean } {
   const [data, setData] = useState<T>(empty);
   const [isLoading, setIsLoading] = useState(true);
-  const latest = useRef({ load, empty, scope });
   const requestRef = useRef(0);
   const tablesKey = tables.join('|');
-
-  useEffect(() => {
-    latest.current = { load, empty, scope };
-  });
+  const latest = useEffectEvent(() => ({ load, empty, scope }));
 
   useEffect(() => {
     if (!enabled) {
@@ -45,14 +41,14 @@ export function useTableQuery<T>({
       const isNewest = () => !cancelled && request === requestRef.current;
 
       try {
-        const next = await latest.current.load();
+        const next = await latest().load();
         if (isNewest()) {
           setData(next);
         }
       } catch (error) {
-        void handleError(error, latest.current.scope, { showSnackbar: false });
+        void handleError(error, latest().scope, { showSnackbar: false });
         if (isNewest()) {
-          setData(latest.current.empty);
+          setData(latest().empty);
         }
       } finally {
         if (isNewest()) {

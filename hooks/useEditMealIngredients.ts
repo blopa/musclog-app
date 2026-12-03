@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import Meal from '@/database/models/Meal';
 import { MealService } from '@/database/services/MealService';
+import { useOnChange } from '@/hooks/useOnChange';
 import { handleError } from '@/utils/handleError';
 
 export type Ingredient = {
@@ -39,17 +40,18 @@ export function useEditMealIngredients(meal: Meal | undefined) {
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const removedMealFoodIdsRef = useRef<string[]>([]);
 
+  useOnChange(meal, (_previous, next) => {
+    if (!next) {
+      setIngredients([]);
+    }
+  });
+
   useEffect(() => {
     let cancelled = false;
 
     removedMealFoodIdsRef.current = [];
 
     if (!meal) {
-      const clearIngredients = () => {
-        setIngredients([]);
-      };
-
-      clearIngredients();
       return;
     }
 

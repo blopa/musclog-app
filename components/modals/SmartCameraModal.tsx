@@ -26,6 +26,7 @@ import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useTheme } from '@/hooks/useTheme';
 import { recognizeText as ocrRecognizeText } from '@/services/OcrService';
 import { type MacroEstimate } from '@/utils/coachAI';
@@ -293,25 +294,21 @@ export default function SmartCameraModal({
     };
   }, []);
 
-  useEffect(() => {
+  useOnChange(mode ? [mode, isAiEnabled, isAIVisionEnabled].join('|') : null, () => {
     if (mode) {
-      const syncMode = () => {
-        const safeMode = getSafeCameraMode(mode, isAiEnabled, isAIVisionEnabled);
-        setCameraMode(safeMode);
-      };
-
-      syncMode();
+      setCameraMode(getSafeCameraMode(mode, isAiEnabled, isAIVisionEnabled));
     }
-  }, [mode, isAiEnabled, isAIVisionEnabled]);
+  });
+
+  useOnChange(visible, (_previous, next) => {
+    if (!next) {
+      setActiveOverlay(null);
+    }
+  });
 
   useEffect(() => {
     if (!visible) {
-      const reset = () => {
-        setActiveOverlay(null);
-        isSearchingBarcodeRef.current = false;
-      };
-
-      reset();
+      isSearchingBarcodeRef.current = false;
     }
   }, [visible, isSearchingBarcodeRef]);
 

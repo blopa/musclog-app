@@ -1,5 +1,5 @@
 import { Q } from '@nozbe/watermelondb';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 
 import { DEFAULT_BATCH_SIZE } from '@/constants/database';
 import { database } from '@/database';
@@ -464,10 +464,7 @@ export function useNutritionLogs({
     await loadInitialLogs();
   }, [loadInitialLogs, isLoading]);
 
-  const refreshRef = useRef(refresh);
-  useLayoutEffect(() => {
-    refreshRef.current = refresh;
-  });
+  const onRefresh = useEffectEvent(refresh);
 
   const hasLoadedInitial = useRef(false);
 
@@ -516,7 +513,7 @@ export function useNutritionLogs({
     const subscription = query.observe().subscribe({
       next: () => {
         if (hasLoadedInitial.current) {
-          refreshRef.current();
+          onRefresh();
         }
       },
       error: (err) => {

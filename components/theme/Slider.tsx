@@ -1,6 +1,6 @@
 import SliderComponent from '@react-native-community/slider';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
@@ -36,15 +36,9 @@ export function Slider({
   const [containerWidth, setContainerWidth] = useState(0);
   const [displayValue, setDisplayValue] = useState(value);
 
-  useEffect(() => {
-    if (value !== displayValue) {
-      const sync = () => {
-        setDisplayValue(value);
-      };
-
-      sync();
-    }
-  }, [displayValue, value]);
+  if (!Object.is(value, displayValue)) {
+    setDisplayValue(value);
+  }
 
   const handleValueChange = (val: number) => {
     setDisplayValue(val);

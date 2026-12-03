@@ -9,7 +9,7 @@ import {
   PlusCircle,
   ScanLine,
 } from 'lucide-react-native';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 
@@ -35,6 +35,7 @@ import { useAlternateBarcodeSource } from '@/hooks/useAlternateBarcodeSource';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodEditForm } from '@/hooks/useFoodEditForm';
 import { useFoodProductDetails } from '@/hooks/useFoodProductDetails';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { isSuccessFoodDetailProductState } from '@/types/guards/openFoodFacts';
@@ -116,13 +117,9 @@ export function ScannedFoodDetailsModal({
       (effectiveProductDetails as any)?.source === 'musclog')
   );
 
-  useEffect(() => {
-    const syncEdit = () => {
-      setLocalCanEdit(alwaysAllowFoodEditing);
-    };
-
-    syncEdit();
-  }, [alwaysAllowFoodEditing]);
+  useOnChange(alwaysAllowFoodEditing, (_previous, next) => {
+    setLocalCanEdit(next);
+  });
 
   const rawNutritionalData = useMemo(() => {
     if (isSuccessFoodDetailProductState(effectiveProductDetails)) {
@@ -181,18 +178,14 @@ export function ScannedFoodDetailsModal({
     setEditForm((prev) => (prev ? { ...prev, barcode: data } : null))
   );
 
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setAmount(100);
-        resetEditForm();
-        resetAlternateSource();
-        setLocalCanEdit(alwaysAllowFoodEditing);
-      };
-
-      reset();
+  useOnChange(visible, (_previous, next) => {
+    if (!next) {
+      setAmount(100);
+      resetEditForm();
+      resetAlternateSource();
+      setLocalCanEdit(alwaysAllowFoodEditing);
     }
-  }, [visible, alwaysAllowFoodEditing, resetEditForm, resetAlternateSource]);
+  });
 
   const effectiveMicrosPer100g = useMemo(
     () => ({

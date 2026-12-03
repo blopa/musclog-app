@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useEffectEvent,
   useMemo,
   useRef,
   useState,
@@ -27,12 +28,8 @@ export function useRegisterNestedModal(presented: boolean) {
   useEffect(() => (presented && parent ? parent.enter() : undefined), [presented, parent]);
 }
 
-function useWhenIdle(active: boolean, tracker: NestedModalTracker, onIdle: () => void) {
-  const onIdleRef = useRef(onIdle);
-
-  useEffect(() => {
-    onIdleRef.current = onIdle;
-  });
+function useWhenIdle(active: boolean, tracker: NestedModalTracker, onIdleProp: () => void) {
+  const onIdle = useEffectEvent(onIdleProp);
 
   useEffect(() => {
     if (!active) {
@@ -44,7 +41,7 @@ function useWhenIdle(active: boolean, tracker: NestedModalTracker, onIdle: () =>
     const check = () => {
       const wait = tracker.msUntilIdle();
       if (wait <= 0) {
-        onIdleRef.current();
+        onIdle();
         return;
       }
 
@@ -57,7 +54,7 @@ function useWhenIdle(active: boolean, tracker: NestedModalTracker, onIdle: () =>
           });
         }
 
-        onIdleRef.current();
+        onIdle();
         return;
       }
 

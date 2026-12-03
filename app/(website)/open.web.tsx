@@ -37,10 +37,8 @@ export default function Open() {
       return;
     }
 
-    // Through a named helper rather than a bare setState in the effect body:
-    // `react-hooks/set-state-in-effect` is an error in this repo (same idiom as `workouts.tsx`).
-    const showLink = () => setLink(parsed);
-    showLink();
+    // eslint-disable-next-line react-hooks/set-state-in-effect, react-you-might-not-need-an-effect/no-initialize-state -- the fragment exists only in the browser (the static export has none), so it is read after hydration
+    setLink(parsed);
     window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
   }, []);
 

@@ -14,6 +14,7 @@ import { useSnackbar } from '@/context/SnackbarContext';
 import { WorkoutPlanService } from '@/database/services/WorkoutPlanService';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { usePlanDraft } from '@/hooks/usePlanDraft';
+import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { useWorkoutTemplates } from '@/hooks/useWorkoutTemplates';
 import { handleError } from '@/utils/handleError';
@@ -63,7 +64,10 @@ export function CreateEditPlanModal({
   } = usePlanDraft(planId, initialTemplateIds);
   const [isSaving, setIsSaving] = useState(false);
   const [isCycleConfirmationVisible, setIsCycleConfirmationVisible] = useState(false);
-  const [visibleWorkoutCount, setVisibleWorkoutCount] = useState(WORKOUT_PICKER_PAGE_SIZE);
+  const [visibleWorkoutCount, setVisibleWorkoutCount] = useSubModalState(
+    visible,
+    WORKOUT_PICKER_PAGE_SIZE
+  );
 
   useEffect(() => {
     if (loadError) {
@@ -72,16 +76,6 @@ export function CreateEditPlanModal({
       });
     }
   }, [loadError, t]);
-
-  // Closing rewinds the workout picker so a reopen starts at the first page. The setState goes
-  // through a named helper for the `react-hooks/set-state-in-effect` reason documented in
-  // `usePlanDraft`.
-  useEffect(() => {
-    if (!visible) {
-      const rewindPicker = () => setVisibleWorkoutCount(WORKOUT_PICKER_PAGE_SIZE);
-      rewindPicker();
-    }
-  }, [visible]);
 
   const templateOptions = useMemo(
     () =>

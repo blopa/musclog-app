@@ -1,31 +1,33 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 
 export const WEB_DESKTOP_PHONE_FRAME_MIN_WIDTH = 1024;
+
+let desktopFrameMql: MediaQueryList | null | undefined;
 
 function getDesktopFrameMql(): MediaQueryList | null {
   if (Platform.OS !== 'web' || typeof window === 'undefined') {
     return null;
   }
 
-  return window.matchMedia(`(min-width: ${WEB_DESKTOP_PHONE_FRAME_MIN_WIDTH}px)`);
+  desktopFrameMql ??= window.matchMedia(`(min-width: ${WEB_DESKTOP_PHONE_FRAME_MIN_WIDTH}px)`);
+  return desktopFrameMql;
 }
 
+function subscribeToDesktopFrame(onChange: () => void): () => void {
+  const mql = getDesktopFrameMql();
+  if (!mql) {
+    return () => {};
+  }
+
+  mql.addEventListener('change', onChange);
+  return () => mql.removeEventListener('change', onChange);
+}
+
+const isDesktopFrame = () => getDesktopFrameMql()?.matches ?? false;
+
 export function useWebDesktopPhoneFrame(): boolean {
-  const [matches, setMatches] = useState(() => getDesktopFrameMql()?.matches ?? false);
-
-  useEffect(() => {
-    const mql = getDesktopFrameMql();
-    if (!mql) {
-      return;
-    }
-
-    const apply = () => setMatches(mql.matches);
-    apply();
-
-    mql.addEventListener('change', apply);
-    return () => mql.removeEventListener('change', apply);
-  }, []);
+  const matches = useSyncExternalStore(subscribeToDesktopFrame, isDesktopFrame, isDesktopFrame);
 
   return Platform.OS === 'web' && matches;
 }

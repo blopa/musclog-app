@@ -8,7 +8,7 @@ import {
   Scale,
   Trash2,
 } from 'lucide-react-native';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, useWindowDimensions, View } from 'react-native';
 
@@ -17,6 +17,7 @@ import { EatingPhaseBadge } from '@/components/EatingPhaseBadge';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { type EatingPhaseUI } from '@/types/EatingPhaseUI';
@@ -64,16 +65,12 @@ export function CurrentGoalsCard({
   const targetWeightDisplay =
     goal.targetWeight != null ? formatDisplayWeightKg(locale, units, goal.targetWeight) : undefined;
   const [menuVisible, setMenuVisible] = useState(false);
-  const wasRegenerating = useRef(false);
 
-  useEffect(() => {
-    if (isRegenerating) {
-      wasRegenerating.current = true;
-    } else if (wasRegenerating.current) {
-      wasRegenerating.current = false;
+  useOnChange(isRegenerating, (previous, next) => {
+    if (previous && !next) {
       setMenuVisible(false);
     }
-  }, [isRegenerating]);
+  });
 
   const hasMenu = onEdit != null || onDelete != null;
 

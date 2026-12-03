@@ -65,6 +65,7 @@ import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useMeals, type UseMealsResultBasic } from '@/hooks/useMeals';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import useNutritionLogs from '@/hooks/useNutritionLogs';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { type UnifiedFoodResult, useUnifiedFoodSearch } from '@/hooks/useUnifiedFoodSearch';
@@ -344,9 +345,9 @@ export function FoodSearchModal({
   const { formatEnergyWithUnit } = useEnergyUnit();
   const { showSnackbar } = useSnackbar();
   const { foodSearchSource, intuitiveEatingMode, units } = useSettings();
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(visible && initialQuery ? initialQuery : '');
   const [searchSessionIcon, setSearchSessionIcon] = useState<LucideIcon>(pickRandomFoodIcon);
-  const [activeFilter, setActiveFilter] = useState('all');
+  const [activeFilter, setActiveFilter] = useState<string>(visible ? initialTab : 'all');
   const searchMode = { isPick: !!onFoodPicked, showMealsTab: !onFoodPicked };
   const activeTab = !searchMode.showMealsTab && activeFilter === 'meals' ? 'all' : activeFilter;
   const [selectedFood, setSelectedFood] = useState<FoodItem | null>(null);
@@ -366,20 +367,16 @@ export function FoodSearchModal({
       logDate,
     });
 
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setIsRecentNutritionHistoryModalVisible(false);
-        setConfirmSameAsYesterdayVisible(false);
-        setIsFoodDetailsVisible(false);
-        setSelectedFood(null);
-        setIsMealDetailsVisible(false);
-        setSelectedMeal(null);
-      };
-
-      reset();
+  useOnChange(visible, (_previous, next) => {
+    if (!next) {
+      setIsRecentNutritionHistoryModalVisible(false);
+      setConfirmSameAsYesterdayVisible(false);
+      setIsFoodDetailsVisible(false);
+      setSelectedFood(null);
+      setIsMealDetailsVisible(false);
+      setSelectedMeal(null);
     }
-  }, [visible]);
+  });
 
   useEffect(() => {
     if (!visible) {
@@ -397,15 +394,11 @@ export function FoodSearchModal({
     };
   }, [visible]);
 
-  useEffect(() => {
-    if (searchQuery) {
-      const randomize = () => {
-        setSearchSessionIcon(pickRandomFoodIcon());
-      };
-
-      randomize();
+  useOnChange(searchQuery, (_previous, next) => {
+    if (next) {
+      setSearchSessionIcon(pickRandomFoodIcon());
     }
-  }, [searchQuery]);
+  });
 
   const { recentFoods: recentFoodsRaw } = useNutritionLogs({
     mode: 'recent',
@@ -511,11 +504,8 @@ export function FoodSearchModal({
   const [showCancelSearch, setShowCancelSearch] = useState(false);
 
   useEffect(() => {
-    const reset = () => {
-      setShowCancelSearch(false);
-    };
-
-    reset();
+    // eslint-disable-next-line react-hooks/set-state-in-effect, react-you-might-not-need-an-effect/no-external-store-subscription -- hides the cancel button when the search inputs change; the 10 s timer below is a timed side effect, not a mirrored store
+    setShowCancelSearch(false);
 
     if (!searchQuery.trim() || (!isLoadingAPI && !isInitialLoad) || hasApiResults) {
       return;
@@ -859,35 +849,29 @@ export function FoodSearchModal({
     mealsTotalCount,
   ]);
 
-  useEffect(() => {
-    if (!visible) {
+  const seedKey = visible
+    ? `${initialTab}\u0000${initialQuery ?? ''}\u0000${searchMode.isPick}`
+    : null;
+
+  useOnChange(seedKey, (_previous, next) => {
+    if (next === null) {
       return;
     }
 
-    const update = () => {
-      setActiveFilter(initialTab);
+    setActiveFilter(initialTab);
 
-      if (initialQuery) {
-        setSearchQuery(initialQuery);
-      }
-    };
+    if (initialQuery) {
+      setSearchQuery(initialQuery);
+    }
+  });
 
-    update();
-  }, [initialTab, initialQuery, visible, searchMode.isPick]);
+  const hasEmptySourceFilter =
+    (activeFilter === 'openfood' && resultsBySource.api.length === 0) ||
+    (activeFilter === 'usda' && resultsBySource.usda.length === 0);
 
-  useEffect(() => {
-    const syncFilter = () => {
-      if (activeFilter === 'openfood' && resultsBySource.api.length === 0) {
-        setActiveFilter('all');
-      }
-
-      if (activeFilter === 'usda' && resultsBySource.usda.length === 0) {
-        setActiveFilter('all');
-      }
-    };
-
-    syncFilter();
-  }, [activeFilter, resultsBySource.api.length, resultsBySource.usda.length]);
+  if (hasEmptySourceFilter) {
+    setActiveFilter('all');
+  }
 
   const handleFoodClick = (food: UnifiedFoodResult) => {
     const foodItem: FoodItem = {

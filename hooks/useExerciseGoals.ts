@@ -104,11 +104,6 @@ export function useExerciseGoals({
 
   useEffect(() => {
     if (!visible) {
-      const stopLoading = () => {
-        setIsLoading(false);
-      };
-
-      stopLoading();
       return;
     }
 
@@ -133,12 +128,12 @@ export function useExerciseGoals({
   return useMemo(
     () => ({
       goals,
-      isLoading,
+      isLoading: visible && isLoading,
       isLoadingMore,
       hasMore,
       loadMore,
       refresh: loadInitial,
     }),
-    [goals, isLoading, isLoadingMore, hasMore, loadMore, loadInitial]
+    [goals, visible, isLoading, isLoadingMore, hasMore, loadMore, loadInitial]
   );
 }

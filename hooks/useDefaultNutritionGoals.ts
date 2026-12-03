@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { NutritionGoals } from '@/components/NutritionGoalsBody';
 import { EatingPhase, FitnessGoal, Gender, LiftingExperience } from '@/database/models';
 import { UserMetricService } from '@/database/services/UserMetricService';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useSettings } from '@/hooks/useSettings';
 import {
   calculateNutritionPlan,
@@ -61,13 +62,17 @@ export function useDefaultNutritionGoals(eatingPhase: EatingPhase = 'maintain') 
   const [planData, setPlanData] = useState<PlanData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  const startLoading = () => {
+    setIsLoading(true);
+  };
+
+  useOnChange(user, startLoading);
+  useOnChange(eatingPhase, startLoading);
+  useOnChange(disableMinimumCalories, startLoading);
+  useOnChange(useBfForCalculations, startLoading);
+
   useEffect(() => {
     let isMounted = true;
-    const startLoading = () => {
-      setIsLoading(true);
-    };
-
-    startLoading();
 
     const compute = async () => {
       if (!user) {

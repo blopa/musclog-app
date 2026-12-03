@@ -25,7 +25,7 @@ import {
   Wine,
   Zap,
 } from 'lucide-react-native';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Text, View } from 'react-native';
 
@@ -199,23 +199,21 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
   const [selectedHomeActions, setSelectedHomeActions] = useState<readonly HomeActionKey[]>([]);
 
   const availableHomeActions = useAvailableHomeActions();
-  const availableHomeActionsRef = useRef(availableHomeActions);
-  useEffect(() => {
-    availableHomeActionsRef.current = availableHomeActions;
-  }, [availableHomeActions]);
+  const currentAvailableHomeActions = useEffectEvent(() => availableHomeActions);
 
   useEffect(() => {
     if (!visible) {
       return;
     }
 
+    const available = currentAvailableHomeActions();
     SettingsService.getNutritionDisplay().then((binary) => {
       setSelectedMacros(binaryToSelectedMacros(binary));
     });
     SettingsService.getHomeSummaryCard().then(setHomeSummaryCard);
     SettingsService.getHomeActions().then((raw) => {
       const stored = parseHomeActions(raw);
-      const reconciled = reconcileHomeActions(stored, availableHomeActionsRef.current);
+      const reconciled = reconcileHomeActions(stored, available);
       setSelectedHomeActions(reconciled);
       if (reconciled !== stored) {
         void SettingsService.setHomeActions(reconciled);

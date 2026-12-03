@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Exercise from '@/database/models/Exercise';
 import type { EnrichedWorkoutLogSet } from '@/database/services/WorkoutService';
 import { WorkoutService } from '@/database/services/WorkoutService';
+import { useOnChange } from '@/hooks/useOnChange';
 import { handleError } from '@/utils/handleError';
 import { isPlannedWorkoutSet } from '@/utils/workoutSetCompletion';
 import {
@@ -39,7 +40,9 @@ export type WorkoutProgress = {
 };
 
 export function useActiveWorkout(workoutLogId?: string) {
-  const [resolvedLogId, setResolvedLogId] = useState<string | null | undefined>(undefined);
+  const [resolvedLogId, setResolvedLogId] = useState<string | null | undefined>(
+    workoutLogId || undefined
+  );
   const [targetLogExerciseId, setTargetLogExerciseId] = useState<string | null>(null);
   const [noActiveError, setNoActiveError] = useState<string | null>(null);
 
@@ -58,31 +61,31 @@ export function useActiveWorkout(workoutLogId?: string) {
     refresh,
   } = sessionState;
 
+  useOnChange(workoutLogId, (_previous, next) => {
+    setNoActiveError(null);
+    if (next) {
+      setResolvedLogId(next);
+    }
+  });
+
   useEffect(() => {
-    const doResolve = () => {
-      if (workoutLogId) {
-        setResolvedLogId(workoutLogId);
-        setNoActiveError(null);
-        return;
-      }
+    if (workoutLogId) {
+      return;
+    }
 
-      setNoActiveError(null);
-      WorkoutService.getActiveWorkout()
-        .then((active) => {
-          setResolvedLogId(active?.id ?? null);
-          if (!active) {
-            setNoActiveError('No active workout found');
-          }
-        })
-        .catch((err) => {
-          console.error('Error getting active workout:', err);
-          handleError(err, 'useActiveWorkout.getActiveWorkout');
-          setResolvedLogId(null);
-          setNoActiveError(err instanceof Error ? err.message : 'Failed to get active workout');
-        });
-    };
-
-    doResolve();
+    WorkoutService.getActiveWorkout()
+      .then((active) => {
+        setResolvedLogId(active?.id ?? null);
+        if (!active) {
+          setNoActiveError('No active workout found');
+        }
+      })
+      .catch((err) => {
+        console.error('Error getting active workout:', err);
+        handleError(err, 'useActiveWorkout.getActiveWorkout');
+        setResolvedLogId(null);
+        setNoActiveError(err instanceof Error ? err.message : 'Failed to get active workout');
+      });
   }, [workoutLogId]);
 
   const isLoading =

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
@@ -7,6 +7,7 @@ import { Button } from '@/components/theme/Button';
 import { Slider } from '@/components/theme/Slider';
 import { TextInput } from '@/components/theme/TextInput';
 import { type MealType } from '@/database/models/NutritionLog';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useTheme } from '@/hooks/useTheme';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 
@@ -35,18 +36,14 @@ export function SaveForLaterPortionModal({
 
   const isBusy = isLoading || isSubmitting;
 
-  useEffect(() => {
-    const syncOrReset = () => {
-      if (visible) {
-        setPercentage(100);
-        setNote('');
-      } else {
-        setIsSubmitting(false);
-      }
-    };
-
-    syncOrReset();
-  }, [visible]);
+  useOnChange(visible, (_previous, next) => {
+    if (next) {
+      setPercentage(100);
+      setNote('');
+    } else {
+      setIsSubmitting(false);
+    }
+  });
 
   const handleConfirm = async () => {
     if (isBusy) {

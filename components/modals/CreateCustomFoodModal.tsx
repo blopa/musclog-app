@@ -30,7 +30,7 @@ import {
   X,
   Zap,
 } from 'lucide-react-native';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -51,6 +51,7 @@ import { useFoodPortions } from '@/hooks/useFoodPortions';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { manualEntryCarbsConvention, totalCarbsFromSource } from '@/utils/carbsConvention';
 import { deleteFoodImage, saveFoodImage } from '@/utils/file';
@@ -91,7 +92,7 @@ export default function CreateCustomFoodModal({
   const { units, includeFiberInCarbs } = useSettings();
   const [isSaving, setIsSaving] = useState(false);
   const [createdFood, setCreatedFood] = useState<Food | null>(null);
-  const [isFoodDetailsVisible, setIsFoodDetailsVisible] = useState(false);
+  const [isFoodDetailsVisible, setIsFoodDetailsVisible] = useSubModalVisibility(visible);
   const [foodName, setFoodName] = useState('');
   const [brand, setBrand] = useState('');
   const [description, setDescription] = useState('');
@@ -144,23 +145,12 @@ export default function CreateCustomFoodModal({
     potassium: '',
   });
   const [microOpen, setMicroOpen] = useState(false);
-  const [showPortionPicker, setShowPortionPicker] = useState(false);
+  const [showPortionPicker, setShowPortionPicker] = useSubModalVisibility(visible);
   const [selectedPortionIds, setSelectedPortionIds] = useState<string[]>([]);
   const [nutritionBasis, setNutritionBasis] = useState<'per_100g' | 'per_serving'>('per_100g');
   const [servingName, setServingName] = useState('');
 
   const { openScanner, scanner } = useBarcodeCameraModal(visible, setBarcode);
-
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setIsFoodDetailsVisible(false);
-        setShowPortionPicker(false);
-      };
-
-      reset();
-    }
-  }, [visible]);
 
   const { t, i18n } = useTranslation();
   const decimalSeparator = useMemo(

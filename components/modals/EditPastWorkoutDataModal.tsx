@@ -1,5 +1,5 @@
 import { ChevronDown, ChevronUp, Plus as PlusIcon, Trash2 } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -10,6 +10,7 @@ import DashedButton from '@/components/theme/DashedButton';
 import NewNumericalInput from '@/components/theme/NewNumericalInput';
 import type { Units } from '@/constants/settings';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useTheme } from '@/hooks/useTheme';
 import { handleError } from '@/utils/handleError';
 
@@ -223,13 +224,12 @@ export default function EditPastWorkoutDataModal({
   const [isSaving, setIsSaving] = useState(false);
   const { t } = useTranslation();
 
-  useEffect(() => {
-    const syncSets = () => {
-      setSets(initialSets ?? []);
-    };
-
-    syncSets();
-  }, [initialSets, visible]);
+  useOnChange(visible, () => {
+    setSets(initialSets ?? []);
+  });
+  useOnChange(initialSets, (_previous, next) => {
+    setSets(next ?? []);
+  });
 
   const handleChange = (id: string, patch: Partial<SetItem>) => {
     setSets((s) => s.map((it) => (it.id === id ? { ...it, ...patch } : it)));

@@ -11,7 +11,7 @@ import {
   Wheat,
   Zap,
 } from 'lucide-react-native';
-import { memo, useEffect, useState } from 'react';
+import { memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, ImageSourcePropType, Text, useWindowDimensions, View } from 'react-native';
 
@@ -19,6 +19,7 @@ import { MenuButton } from '@/components/theme/MenuButton';
 import { ZoomableThumbnail } from '@/components/ZoomableThumbnail';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
@@ -142,15 +143,11 @@ export const FoodItemCard = memo(function FoodItemCard({
     setImageError(true);
   };
 
-  useEffect(() => {
-    if (image) {
-      const reset = () => {
-        setImageError(false);
-      };
-
-      reset();
+  useOnChange(image, (_previous, next) => {
+    if (next) {
+      setImageError(false);
     }
-  }, [image]);
+  });
 
   let trailingControl = null;
   if (selectionMode) {

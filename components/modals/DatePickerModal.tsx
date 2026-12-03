@@ -98,6 +98,7 @@ export function DatePickerModal({
     }
 
     let cancelled = false;
+    // eslint-disable-next-line react-you-might-not-need-an-effect/no-pass-live-state-to-parent -- async day-status fetch keyed on the visible month, cancelled on change; it cannot be computed during render
     loadDayStatuses(new Date(gridStartMs), new Date(gridEndMs))
       .then((statuses) => {
         if (!cancelled) {

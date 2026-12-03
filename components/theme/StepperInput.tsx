@@ -77,15 +77,9 @@ export const StepperInput: FC<StepperInputProps> = ({
   );
   const unitFontSize = Math.min(theme.typography.fontSize['2xl'], valueFontSize);
 
-  useEffect(() => {
-    if (!editing) {
-      const sync = () => {
-        setInputValue(formatValue(value));
-      };
-
-      sync();
-    }
-  }, [value, editing, formatValue]);
+  if (!editing && inputValue !== formatValue(value)) {
+    setInputValue(formatValue(value));
+  }
 
   useEffect(() => {
     const subscription = Keyboard.addListener(

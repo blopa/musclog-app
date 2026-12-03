@@ -15,6 +15,7 @@ import { MealType, SavedForLaterGroup } from '@/database/models';
 import { SavedForLaterService } from '@/database/services/SavedForLaterService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { formatLocalCalendarDayIso, localCalendarDayDateFromDayKeyMs } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
@@ -52,9 +53,10 @@ export function SavedForLaterModal({
   const [groups, setGroups] = useState<GroupWithNutrients[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedGroup, setSelectedGroup] = useState<GroupWithNutrients | null>(null);
-  const [isMenuVisible, setIsMenuVisible] = useState(false);
-  const [isDeleteConfirmationVisible, setIsDeleteConfirmationVisible] = useState(false);
-  const [isTrackModalVisible, setIsTrackModalVisible] = useState(false);
+  const [isMenuVisible, setIsMenuVisible] = useSubModalVisibility(visible);
+  const [isDeleteConfirmationVisible, setIsDeleteConfirmationVisible] =
+    useSubModalVisibility(visible);
+  const [isTrackModalVisible, setIsTrackModalVisible] = useSubModalVisibility(visible);
   const [isActionLoading, setIsActionLoading] = useState(false);
 
   const fetchGroups = async () => {
@@ -87,17 +89,10 @@ export function SavedForLaterModal({
   };
 
   useEffect(() => {
-    const syncOrReset = () => {
-      if (visible) {
-        fetchGroups();
-      } else {
-        setIsMenuVisible(false);
-        setIsDeleteConfirmationVisible(false);
-        setIsTrackModalVisible(false);
-      }
-    };
-
-    syncOrReset();
+    if (visible) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- opening the sheet starts a fetch that sets the loading flag; the rule cannot see through fetchGroups
+      fetchGroups();
+    }
   }, [visible]);
 
   const handleTrackPress = () => {
@@ -198,7 +193,7 @@ export function SavedForLaterModal({
         </View>
       );
     },
-    [formatEnergyWithUnit, t]
+    [formatEnergyWithUnit, t, setIsMenuVisible]
   );
 
   return (

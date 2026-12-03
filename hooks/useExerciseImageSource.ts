@@ -1,43 +1,51 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ImageSourcePropType } from 'react-native';
 
 import { FALLBACK_EXERCISE_IMAGE } from '@/utils/exerciseImage';
 import { getCachedExerciseImageUri } from '@/utils/exerciseImageCache';
 
+interface ResolvedRemoteSource {
+  imageUrl: string;
+  source: ImageSourcePropType;
+}
+
 export function useExerciseImageSource(imageUrl: string | null | undefined): ImageSourcePropType {
-  const [source, setSource] = useState<ImageSourcePropType>(FALLBACK_EXERCISE_IMAGE);
+  const [remote, setRemote] = useState<ResolvedRemoteSource | null>(null);
 
   useEffect(() => {
-    const resolve = (): (() => void) | void => {
-      if (!imageUrl?.trim()) {
-        setSource(FALLBACK_EXERCISE_IMAGE);
+    if (!imageUrl?.trim() || imageUrl.startsWith('file://') || !imageUrl.startsWith('http')) {
+      return;
+    }
+
+    let cancelled = false;
+    getCachedExerciseImageUri(imageUrl).then((cachedUri) => {
+      if (cancelled) {
         return;
       }
 
-      if (imageUrl.startsWith('file://')) {
-        setSource({ uri: imageUrl });
-        return;
-      }
-
-      if (imageUrl.startsWith('http')) {
-        let cancelled = false;
-        getCachedExerciseImageUri(imageUrl).then((cachedUri) => {
-          if (cancelled) {
-            return;
-          }
-
-          setSource(cachedUri ? { uri: cachedUri } : FALLBACK_EXERCISE_IMAGE);
-        });
-        return () => {
-          cancelled = true;
-        };
-      }
-
-      setSource({ uri: imageUrl });
+      setRemote({
+        imageUrl,
+        source: cachedUri ? { uri: cachedUri } : FALLBACK_EXERCISE_IMAGE,
+      });
+    });
+    return () => {
+      cancelled = true;
     };
-
-    return resolve();
   }, [imageUrl]);
 
-  return source;
+  return useMemo<ImageSourcePropType>(() => {
+    if (!imageUrl?.trim()) {
+      return FALLBACK_EXERCISE_IMAGE;
+    }
+
+    if (imageUrl.startsWith('file://')) {
+      return { uri: imageUrl };
+    }
+
+    if (imageUrl.startsWith('http')) {
+      return remote?.imageUrl === imageUrl ? remote.source : FALLBACK_EXERCISE_IMAGE;
+    }
+
+    return { uri: imageUrl };
+  }, [imageUrl, remote]);
 }

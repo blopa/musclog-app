@@ -1,5 +1,5 @@
 import { Bot, ChevronDown, Settings2 } from 'lucide-react-native';
-import { ReactNode, useCallback, useEffect, useState } from 'react';
+import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, Text, View } from 'react-native';
 
@@ -26,6 +26,7 @@ import { useSnackbar } from '@/context/SnackbarContext';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useAiConsentGate } from '@/hooks/useAiConsentGate';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
+import { useOnChange } from '@/hooks/useOnChange';
 import { usePremium } from '@/hooks/usePremium';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
@@ -460,27 +461,33 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
     }
   };
 
-  useEffect(() => {
-    const sync = () => {
-      setLocalKeys({
+  const savedDraft = useMemo(
+    () => ({
+      keys: {
         gemini: savedKeys.gemini,
         openai: savedKeys.openai,
         claude: savedKeys.claude,
-      });
-      setLocalStateLlmApiKey(resolvedLocalLlmApiKey);
-      setLocalStateLlmModel(resolvedLocalLlmModel);
-      setLocalStateLlmBaseUrl(resolvedLocalLlmBaseUrl);
-    };
+      },
+      llmApiKey: resolvedLocalLlmApiKey,
+      llmModel: resolvedLocalLlmModel,
+      llmBaseUrl: resolvedLocalLlmBaseUrl,
+    }),
+    [
+      savedKeys.gemini,
+      savedKeys.openai,
+      savedKeys.claude,
+      resolvedLocalLlmApiKey,
+      resolvedLocalLlmModel,
+      resolvedLocalLlmBaseUrl,
+    ]
+  );
 
-    sync();
-  }, [
-    savedKeys.gemini,
-    savedKeys.openai,
-    savedKeys.claude,
-    resolvedLocalLlmApiKey,
-    resolvedLocalLlmModel,
-    resolvedLocalLlmBaseUrl,
-  ]);
+  useOnChange(savedDraft, (_previous, next) => {
+    setLocalKeys(next.keys);
+    setLocalStateLlmApiKey(next.llmApiKey);
+    setLocalStateLlmModel(next.llmModel);
+    setLocalStateLlmBaseUrl(next.llmBaseUrl);
+  });
 
   const ownKeyEnabled: Record<OwnKeyProvider, boolean> = {
     gemini: debouncedEnableGoogleGemini,

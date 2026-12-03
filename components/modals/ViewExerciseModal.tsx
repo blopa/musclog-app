@@ -33,6 +33,7 @@ import { useExerciseImageSource } from '@/hooks/useExerciseImageSource';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useSettings } from '@/hooks/useSettings';
 import { useStrengthLevels } from '@/hooks/useStrengthLevels';
 import { useTheme } from '@/hooks/useTheme';
@@ -195,17 +196,19 @@ export default function ViewExerciseModal({
     [t]
   );
 
+  useOnChange(visible ? loadExercise : null, (_previous, next) => {
+    if (next) {
+      setIsLoadingData(true);
+    }
+  });
+
   useEffect(() => {
     if (!visible) {
       return;
     }
 
-    const startLoad = () => {
-      setIsLoadingData(true);
-      loadExercise();
-    };
-
-    startLoad();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loadExercise sets state synchronously only when there is no id to fetch; the fetch itself is the external work this effect exists for
+    loadExercise();
   }, [visible, resolvedId, loadExercise]);
 
   useEffect(() => {

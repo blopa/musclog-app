@@ -87,9 +87,13 @@ export function ChartPanel({
       redraw();
     };
 
+    // eslint-disable-next-line react-you-might-not-need-an-effect/no-pass-live-state-to-parent -- subscribes to the DOM video element's events; nothing is passed to a parent
     video.addEventListener('play', startLoop);
+    // eslint-disable-next-line react-you-might-not-need-an-effect/no-pass-live-state-to-parent -- subscribes to the DOM video element's events; nothing is passed to a parent
     video.addEventListener('pause', stopLoop);
+    // eslint-disable-next-line react-you-might-not-need-an-effect/no-pass-live-state-to-parent -- subscribes to the DOM video element's events; nothing is passed to a parent
     video.addEventListener('ended', stopLoop);
+    // eslint-disable-next-line react-you-might-not-need-an-effect/no-pass-live-state-to-parent -- subscribes to the DOM video element's events; nothing is passed to a parent
     video.addEventListener('seeked', redraw);
     return () => {
       video.removeEventListener('play', startLoop);

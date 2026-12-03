@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import type Food from '@/database/models/Food';
 import type { MealType } from '@/database/models/NutritionLog';
 import { NutritionService } from '@/database/services/NutritionService';
+import { useOnChange } from '@/hooks/useOnChange';
 import { utcDayKeyFromLocalDate } from '@/utils/calendarDate';
 import { buildCopyDaySections, type CopyDaySection } from '@/utils/copyDaySelection';
 import { handleError } from '@/utils/handleError';
@@ -38,28 +39,29 @@ export function useCopyDaySource({
   mealType,
 }: UseCopyDaySourceParams): UseCopyDaySourceResult {
   const [recentDays, setRecentDays] = useState<RecentLoggedDay[]>([]);
-  const [isLoadingRecentDays, setIsLoadingRecentDays] = useState(false);
+  const [isLoadingRecentDays, setIsLoadingRecentDays] = useState(enabled);
   const [sections, setSections] = useState<CopyDaySection[]>([]);
-  const [isLoadingPreview, setIsLoadingPreview] = useState(false);
+  const [isLoadingPreview, setIsLoadingPreview] = useState(Boolean(enabled && sourceDate));
   const [hasLoadedPreview, setHasLoadedPreview] = useState(false);
 
   const targetDayKey = utcDayKeyFromLocalDate(targetDate);
 
+  const recentKey = enabled ? `${targetDayKey}|${mealType ?? ''}` : null;
+
+  useOnChange(recentKey, (_previous, next) => {
+    if (next === null) {
+      setRecentDays([]);
+    } else {
+      setIsLoadingRecentDays(true);
+    }
+  });
+
   useEffect(() => {
-    let cancelled = false;
-
-    // State updates go through named helpers rather than bare setState calls in the effect
-    // body — `react-hooks/set-state-in-effect` is an error here, and this is the wrapper
-    // idiom the codebase already uses (see `useSubModalVisibility`). Don't inline them.
-    const markIdle = () => setRecentDays([]);
-    const markLoading = () => setIsLoadingRecentDays(true);
-
     if (!enabled) {
-      markIdle();
-      return;
+      return undefined;
     }
 
-    markLoading();
+    let cancelled = false;
 
     NutritionService.getRecentLoggedDays(RECENT_DAY_LIMIT, RECENT_DAY_LOOKBACK_DAYS, {
       excludeDayKey: targetDayKey,
@@ -90,26 +92,26 @@ export function useCopyDaySource({
 
   const sourceDayKey = sourceDate ? utcDayKeyFromLocalDate(sourceDate) : null;
 
-  useEffect(() => {
-    let cancelled = false;
-    const dayToLoad = enabled ? sourceDate : null;
+  const previewKey = enabled && sourceDate ? `${sourceDayKey}|${mealType ?? ''}` : null;
 
-    const markIdle = () => {
+  useOnChange(previewKey, (_previous, next) => {
+    if (next === null) {
       setSections([]);
       setHasLoadedPreview(false);
-    };
-
-    const markLoading = () => {
+    } else {
       setIsLoadingPreview(true);
       setHasLoadedPreview(false);
-    };
+    }
+  });
+
+  useEffect(() => {
+    const dayToLoad = enabled ? sourceDate : null;
 
     if (!dayToLoad) {
-      markIdle();
-      return;
+      return undefined;
     }
 
-    markLoading();
+    let cancelled = false;
 
     const load = async () => {
       try {

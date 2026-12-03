@@ -12,6 +12,7 @@ import { useBarcodeScanner } from '@/hooks/useBarcodeScanner';
 import { BARCODE_PHOTO_QUALITY, useCameraCaptureFlow } from '@/hooks/useCameraCaptureFlow';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
+import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 
 import { BarcodeTextSearchSheet } from './BarcodeTextSearchSheet';
 import { FoodMealTrackingDetailsModal } from './FoodMealTrackingDetailsModal';
@@ -44,8 +45,9 @@ export function BarcodeCameraModal({
 }: BarcodeCameraModalProps) {
   const cameraRef = useRef<CameraViewRef>(null);
   const [flashEnabled, setFlashEnabled] = useState(false);
-  const [isBarcodeTextSearchModalVisible, setIsBarcodeTextSearchModalVisible] = useState(false);
-  const [barcodeTextSearchValue, setBarcodeTextSearchValue] = useState('');
+  const [isBarcodeTextSearchModalVisible, setIsBarcodeTextSearchModalVisible] =
+    useSubModalVisibility(visible);
+  const [barcodeTextSearchValue, setBarcodeTextSearchValue] = useSubModalState(visible, '');
 
   const barcode = useBarcodeScanner({ visible, onBarcodeScanned, onClose });
   const nested = useCloseAfterNestedModals(onClose);
@@ -54,12 +56,6 @@ export function BarcodeCameraModal({
 
   useEffect(() => {
     if (!visible) {
-      const reset = () => {
-        setIsBarcodeTextSearchModalVisible(false);
-        setBarcodeTextSearchValue('');
-      };
-
-      reset();
       isSearchingBarcodeRef.current = false;
     }
   }, [visible, isSearchingBarcodeRef]);
@@ -110,7 +106,12 @@ export function BarcodeCameraModal({
     setIsBarcodeTextSearchModalVisible(false);
     setBarcodeTextSearchValue('');
     barcode.handleBarcodeTextSearchSubmit(value);
-  }, [barcode, barcodeTextSearchValue]);
+  }, [
+    barcode,
+    barcodeTextSearchValue,
+    setBarcodeTextSearchValue,
+    setIsBarcodeTextSearchModalVisible,
+  ]);
 
   const bottomRightControl = showBarcodeTextSearch ? (
     <SmartCameraTextSearchButton onPress={() => setIsBarcodeTextSearchModalVisible(true)} />

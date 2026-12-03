@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
 import type { RestHapticStrength } from '@/constants/settings';
@@ -29,12 +29,8 @@ export function useWorkTimer({
   const [now, setNow] = useState(() => Date.now());
   const restHandoff = useRef(false);
   const lastRemaining = useRef<number | null>(null);
-  const finishRef = useRef(onFinish);
-  const hapticsRef = useRef({ enabled: hapticsEnabled, strength: hapticStrength });
-  useEffect(() => {
-    finishRef.current = onFinish;
-    hapticsRef.current = { enabled: hapticsEnabled, strength: hapticStrength };
-  });
+  const finish = useEffectEvent(onFinish);
+  const haptics = useEffectEvent(() => ({ enabled: hapticsEnabled, strength: hapticStrength }));
 
   useEffect(() => {
     if (endAt == null) {
@@ -47,8 +43,8 @@ export function useWorkTimer({
       const remaining = workSecondsRemaining(endAt, current);
       const beat = workTimerBeat(lastRemaining.current, remaining);
       lastRemaining.current = remaining;
-      if (beat && hapticsRef.current.enabled) {
-        void playRestBeat(beat, hapticsRef.current.strength);
+      if (beat && haptics().enabled) {
+        void playRestBeat(beat, haptics().strength);
       }
 
       if (remaining <= 0) {
@@ -56,7 +52,7 @@ export function useWorkTimer({
         setEndAt(null);
         setMode('ready');
         void NotificationService.cancelWorkTimerNotification();
-        if (finishRef.current()) {
+        if (finish()) {
           restHandoff.current = true;
         }
       }

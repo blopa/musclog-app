@@ -1,5 +1,5 @@
 import { Check, Repeat } from 'lucide-react-native';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -10,7 +10,9 @@ import { ServingSizeSelector } from '@/components/ServingSizeSelector';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
 import { useMealReviewFoods } from '@/hooks/useMealReviewFoods';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { localCalendarDayDate } from '@/utils/calendarDate';
 import { storedMealCarbs } from '@/utils/carbsConvention';
@@ -97,9 +99,9 @@ export function LogMealModal({
   const [selectedDate, setSelectedDate] = useState(() =>
     localCalendarDayDate(initialDate ?? new Date())
   );
-  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [showDatePicker, setShowDatePicker] = useSubModalVisibility(visible);
   const [selectedTime, setSelectedTime] = useState(() => new Date());
-  const [showTimePicker, setShowTimePicker] = useState(false);
+  const [showTimePicker, setShowTimePicker] = useSubModalVisibility(visible);
   const [selectedMealType, setSelectedMealType] = useState<MealType>(initialMealType ?? 'lunch');
   const [isLogging, setIsLogging] = useState(false);
 
@@ -107,39 +109,41 @@ export function LogMealModal({
 
   const [portionGrams, setPortionGrams] = useState(referenceGrams);
 
-  useEffect(() => {
-    if (visible) {
-      const syncGrams = () => {
-        setPortionGrams(referenceGrams);
-      };
-
-      syncGrams();
+  useOnChange(visible ? referenceGrams : undefined, (_previous, next) => {
+    if (next !== undefined) {
+      setPortionGrams(next);
     }
-  }, [visible, referenceGrams]);
+  });
 
-  useEffect(() => {
-    if (visible) {
-      const syncDateTime = () => {
-        setSelectedDate(localCalendarDayDate(initialDate ?? new Date()));
-        setSelectedTime(new Date());
-        setSelectedMealType(initialMealType ?? 'lunch');
-      };
+  const syncDateTime = () => {
+    setSelectedDate(localCalendarDayDate(initialDate ?? new Date()));
+    setSelectedTime(new Date());
+    setSelectedMealType(initialMealType ?? 'lunch');
+  };
 
+  useOnChange(visible, (_previous, next) => {
+    if (next) {
       syncDateTime();
     }
-  }, [visible, initialDate, initialMealType]);
+  });
 
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setShowDatePicker(false);
-        setShowTimePicker(false);
-        cancelChange();
-      };
-
-      reset();
+  useOnChange(initialDate, () => {
+    if (visible) {
+      syncDateTime();
     }
-  }, [visible, cancelChange]);
+  });
+
+  useOnChange(initialMealType, () => {
+    if (visible) {
+      syncDateTime();
+    }
+  });
+
+  useOnChange(visible, (_previous, next) => {
+    if (!next) {
+      cancelChange();
+    }
+  });
 
   const portionScale = portionGrams / referenceGrams;
 

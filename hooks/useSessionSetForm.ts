@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import type { Units } from '@/constants/settings';
 import type { CurrentSetData } from '@/hooks/useActiveWorkout';
@@ -7,39 +7,36 @@ import { displayToKg, kgToDisplay } from '@/utils/unitConversion';
 const storedSetKey = ({ set }: CurrentSetData) =>
   `${set.id}|${set.weight}|${set.reps}|${set.partials}|${set.repsInReserve}`;
 
+type SyncedSet = { data: CurrentSetData | null; units: Units };
+
 export function useSessionSetForm(currentSetData: CurrentSetData | null, units: Units) {
   const [weight, setWeight] = useState(0);
   const [reps, setReps] = useState(0);
   const [partials, setPartials] = useState(0);
   const [repsInReserve, setRepsInReserve] = useState(0);
   const [isStatsDataLoaded, setIsStatsDataLoaded] = useState(false);
-  const syncedRef = useRef<{ key: string; units: Units } | null>(null);
+  const [synced, setSynced] = useState<SyncedSet | null>(null);
 
-  useEffect(() => {
-    const synced = syncedRef.current;
-    const key = currentSetData ? storedSetKey(currentSetData) : null;
-    syncedRef.current = key === null ? null : { key, units };
+  if (synced === null || synced.data !== currentSetData || synced.units !== units) {
+    const previous = synced?.data ? { key: storedSetKey(synced.data), units: synced.units } : null;
+    setSynced({ data: currentSetData, units });
 
-    const syncFormInputs = () => {
-      if (!currentSetData) {
-        setIsStatsDataLoaded(false);
-        return;
-      }
-
-      if (synced && synced.key === key && synced.units !== units) {
-        setWeight((shown) => kgToDisplay(displayToKg(shown, synced.units), units));
-        return;
-      }
-
+    if (!currentSetData) {
+      setIsStatsDataLoaded(false);
+    } else if (
+      previous &&
+      previous.key === storedSetKey(currentSetData) &&
+      previous.units !== units
+    ) {
+      setWeight((shown) => kgToDisplay(displayToKg(shown, previous.units), units));
+    } else {
       setWeight(kgToDisplay(currentSetData.set.weight ?? 0, units));
       setReps(currentSetData.set.reps ?? 0);
       setPartials(currentSetData.set.partials || 0);
       setRepsInReserve(currentSetData.set.repsInReserve ?? 0);
       setIsStatsDataLoaded(true);
-    };
-
-    syncFormInputs();
-  }, [currentSetData, units]);
+    }
+  }
 
   return {
     weight,

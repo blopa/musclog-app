@@ -15,6 +15,7 @@ export function SnackbarHost() {
   const [id] = useState(() => ++lastHostId);
   const registerHost = layer?.registerHost;
 
+  // eslint-disable-next-line react-you-might-not-need-an-effect/no-pass-live-state-to-parent -- subscribes this host to the layer and returns the unregister cleanup; it is a registration, not state handed up to the parent
   useEffect(() => registerHost?.(id), [registerHost, id]);
 
   if (Platform.OS === 'web' || !layer || layer.topHostId !== id || layer.snackbars.length === 0) {

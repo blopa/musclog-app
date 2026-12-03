@@ -19,7 +19,9 @@ import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
 import { type ProgressiveOverloadDataPoint } from '@/database/services/WorkoutAnalytics';
 import { useExercises } from '@/hooks/useExercises';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import {
   estimateConservativeTargetDate,
@@ -140,7 +142,7 @@ export default function ExerciseGoalCreationModal({
 
   const [activeMuscle, setActiveMuscle] = useState<MuscleGroupFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [datePickerVisible, setDatePickerVisible] = useState(false);
+  const [datePickerVisible, setDatePickerVisible] = useSubModalVisibility(visible);
 
   const {
     exercises: allExercises,
@@ -162,37 +164,31 @@ export default function ExerciseGoalCreationModal({
   const [bodyWeight, setBodyWeight] = useState(0);
   const [userGender, setUserGender] = useState<'male' | 'female' | 'other'>('other');
 
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setStep('type');
-        setGoalType('1rm');
-        setSelectedExercise(null);
-        setTargetWeightDisplay(units === 'imperial' ? '225' : '100');
-        setSessionsPerWeek(3);
-        setTargetDate(null);
-        setHasManuallySetTargetDate(false);
-        setNotes('');
-        setExerciseDataPoints([]);
-        setCurrent1RM(null);
-        setActiveMuscle('all');
-        setSearchQuery('');
-      };
-
-      reset();
-      return;
+  useOnChange(visible ? null : units, (_previous, next) => {
+    if (next !== null) {
+      setStep('type');
+      setGoalType('1rm');
+      setSelectedExercise(null);
+      setTargetWeightDisplay(next === 'imperial' ? '225' : '100');
+      setSessionsPerWeek(3);
+      setTargetDate(null);
+      setHasManuallySetTargetDate(false);
+      setNotes('');
+      setExerciseDataPoints([]);
+      setCurrent1RM(null);
+      setActiveMuscle('all');
+      setSearchQuery('');
     }
-  }, [visible, units]);
+  });
 
   useEffect(() => {
     if (selectedExercise && goalType === '1rm') {
-      const initLoading = () => {
-        setIsLoadingHistory(true);
-        setTargetDate(null);
-        setHasManuallySetTargetDate(false);
-      };
-
-      initLoading();
+      // eslint-disable-next-line react-hooks/set-state-in-effect, react-you-might-not-need-an-effect/no-chain-state-updates -- the reset must run for every change of the selection, goal type or units that starts a fetch, and one useOnChange key cannot follow the selection object identity the effect depends on
+      setIsLoadingHistory(true);
+      // eslint-disable-next-line react-you-might-not-need-an-effect/no-chain-state-updates -- same reset as the line above
+      setTargetDate(null);
+      // eslint-disable-next-line react-you-might-not-need-an-effect/no-chain-state-updates -- same reset as the line above
+      setHasManuallySetTargetDate(false);
       Promise.all([
         WorkoutAnalytics.getProgressiveOverloadData(selectedExercise.id),
         WorkoutAnalytics.getRecentFirstSetAverage1RM(selectedExercise.id),
@@ -259,22 +255,16 @@ export default function ExerciseGoalCreationModal({
       muscleGroup: selectedExercise.muscleGroup || null,
     });
 
-    const setDate = () => {
-      if (proj.projectedDate) {
-        setTargetDate(proj.projectedDate);
-      } else {
-        setTargetDate(
-          estimateConservativeTargetDate(current1RM, targetKg, {
-            bodyWeightKg: bodyWeight,
-            loadMultiplier: selectedExercise.loadMultiplier ?? 1.0,
-            gender: userGender,
-            muscleGroup: selectedExercise.muscleGroup || null,
-          })
-        );
-      }
-    };
-
-    setDate();
+    // eslint-disable-next-line react-you-might-not-need-an-effect/no-derived-state, react-hooks/set-state-in-effect -- the date keeps the last computed value while the target is invalid or unset, which a render-time derivation would change
+    setTargetDate(
+      proj.projectedDate ??
+        estimateConservativeTargetDate(current1RM, targetKg, {
+          bodyWeightKg: bodyWeight,
+          loadMultiplier: selectedExercise.loadMultiplier ?? 1.0,
+          gender: userGender,
+          muscleGroup: selectedExercise.muscleGroup || null,
+        })
+    );
   }, [
     targetWeightDisplay,
     selectedExercise,

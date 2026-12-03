@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
 import { type SettingDefinition, SETTINGS } from '@/constants/settingDefinitions';
 import type { SettingsContextType } from '@/context/SettingsContext';
 import { SettingsService } from '@/database/services/SettingsService';
 
+import { useOnChange } from './useOnChange';
 import { useSettings } from './useSettings';
 
 type SettingValue = string | boolean | number;
@@ -102,33 +103,29 @@ export function useDebouncedSettings(debounceMs = 200) {
     }
   }, [actualSettings]);
 
-  useEffect(() => {
-    if (actualSettings.isLoading) {
+  useOnChange(actualSettings, (_previous, settings) => {
+    if (settings.isLoading) {
       return;
     }
 
-    // Named helper, not a bare setState in the effect body (`react-hooks/set-state-in-effect`).
-    const syncFromDb = () =>
-      setLocalSettings((prev) => {
-        const next = { ...prev };
-        let changed = false;
-        for (const key of Object.keys(prev)) {
-          if (store.pendingKeys.has(key)) {
-            continue;
-          }
-
-          const dbVal = actualSettings[key as keyof typeof actualSettings] as SettingValue;
-          if (dbVal !== undefined && prev[key] !== dbVal) {
-            next[key] = dbVal;
-            changed = true;
-          }
+    setLocalSettings((prev) => {
+      const next = { ...prev };
+      let changed = false;
+      for (const key of Object.keys(prev)) {
+        if (store.pendingKeys.has(key)) {
+          continue;
         }
 
-        return changed ? next : prev;
-      });
+        const dbVal = settings[key as keyof typeof settings] as SettingValue;
+        if (dbVal !== undefined && prev[key] !== dbVal) {
+          next[key] = dbVal;
+          changed = true;
+        }
+      }
 
-    syncFromDb();
-  }, [actualSettings, store]);
+      return changed ? next : prev;
+    });
+  });
 
   const handleChange = useCallback(
     <K extends DebouncedKey>(settingKey: K, newValue: SettingsContextType[K]) => {

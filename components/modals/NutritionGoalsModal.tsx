@@ -1,5 +1,5 @@
 import { ChevronRight } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -8,6 +8,7 @@ import {
   type NutritionGoalsInitialValues,
 } from '@/components/NutritionGoalsBody';
 import { Button } from '@/components/theme/Button';
+import { useOnChange } from '@/hooks/useOnChange';
 import { isDynamicNutritionGoalValid } from '@/utils/nutritionGoalHelpers';
 import { showSnackbar } from '@/utils/snackbarService';
 
@@ -60,27 +61,17 @@ export function NutritionGoalsModal({
   const [isSaving, setIsSaving] = useState(false);
   const isCurrentGoalsValid = isDynamicNutritionGoalValid(currentGoals);
 
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setIsSaving(false);
-      };
-
-      reset();
+  useOnChange(visible, (_previous, next) => {
+    if (!next) {
+      setIsSaving(false);
     }
-  }, [visible]);
+  });
 
-  useEffect(() => {
-    if (!visible) {
-      return;
+  useOnChange(visible ? initialGoals : null, (_previous, next) => {
+    if (next) {
+      setCurrentGoals(buildNutritionGoalsFromInitialValues(next));
     }
-
-    const syncGoals = () => {
-      setCurrentGoals(buildNutritionGoalsFromInitialValues(initialGoals));
-    };
-
-    syncGoals();
-  }, [initialGoals, visible]);
+  });
 
   const handleSave = async (goals: NutritionGoals) => {
     if (isSaving) {

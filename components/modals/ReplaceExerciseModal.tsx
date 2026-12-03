@@ -41,6 +41,7 @@ import { ExerciseSuggestionService } from '@/database/services/ExerciseSuggestio
 import { useActiveGym } from '@/hooks/useActiveGym';
 import { useExerciseRestrictions } from '@/hooks/useExerciseRestrictions';
 import { useExercises } from '@/hooks/useExercises';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useTheme } from '@/hooks/useTheme';
 import {
   excludedExerciseIds,
@@ -119,29 +120,23 @@ export function ReplaceExerciseModal({
   const [family, setFamily] = useState<FamilyTab>('all');
   const [current, setCurrent] = useState<Exercise | null>(null);
   const [suggested, setSuggested] = useState<ReplaceExerciseData[]>([]);
-  const [selectedExercise, setSelectedExercise] = useState<string>('');
+  const [pickedExercise, setPickedExercise] = useState<string>('');
   const [step, setStep] = useState<'pick' | 'reason'>('pick');
   const [reason, setReason] = useState<SubstitutionReason>('just_today');
   const [rememberChoice, setRememberChoice] = useState(false);
   const [injuryExpiry, setInjuryExpiry] = useState<InjuryExpiryOption>('4w');
   const [removeEquipment, setRemoveEquipment] = useState(false);
 
-  useEffect(() => {
-    if (!visible) {
-      return;
-    }
-
-    const reset = () => {
+  useOnChange(visible, (_previous, next) => {
+    if (next) {
       setStep('pick');
       setSearchQuery('');
       setReason('just_today');
       setRememberChoice(false);
       setRemoveEquipment(false);
       setInjuryExpiry('4w');
-    };
-
-    reset();
-  }, [visible]);
+    }
+  });
 
   useEffect(() => {
     if (!visible || !currentExerciseId) {
@@ -243,20 +238,13 @@ export function ReplaceExerciseModal({
     [showSuggestions, suggested, displayList]
   );
 
-  useEffect(() => {
-    const syncSelection = () => {
-      if (everythingShown.length === 0) {
-        setSelectedExercise('');
-        return;
-      }
+  const selectedExercise = everythingShown.some((exercise) => exercise.id === pickedExercise)
+    ? pickedExercise
+    : (everythingShown[0]?.id ?? '');
 
-      if (!everythingShown.some((exercise) => exercise.id === selectedExercise)) {
-        setSelectedExercise(everythingShown[0].id);
-      }
-    };
-
-    syncSelection();
-  }, [everythingShown, selectedExercise]);
+  useOnChange(selectedExercise, (_previous, next) => {
+    setPickedExercise(next);
+  });
 
   const dislikedIds = useMemo(
     () =>
@@ -446,7 +434,7 @@ export function ReplaceExerciseModal({
                     title={t('replaceExercise.suggested')}
                     options={suggested.map(toOption)}
                     selectedId={selectedExercise}
-                    onSelect={(id) => setSelectedExercise(id)}
+                    onSelect={(id) => setPickedExercise(id)}
                   />
                 ) : null}
                 {displayList.length > 0 ? (
@@ -454,7 +442,7 @@ export function ReplaceExerciseModal({
                     title={t('replaceExercise.selectExercise')}
                     options={displayList.map(toOption)}
                     selectedId={selectedExercise}
-                    onSelect={(id) => setSelectedExercise(id)}
+                    onSelect={(id) => setPickedExercise(id)}
                   />
                 ) : null}
                 {hasMore ? (

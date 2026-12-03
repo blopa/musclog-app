@@ -8,6 +8,8 @@ const noSiblingModals = require('./no-sibling-modals');
 const closeHostAfterNestedModals = require('./close-host-after-nested-modals');
 const noKeyboardAwareContentContainerClass = require('./no-keyboard-aware-content-container-class');
 const noLongBlockComment = require('./no-long-block-comment');
+const noSetStateInEffectWrapper = require('./no-set-state-in-effect-wrapper');
+const preferUseEffectEvent = require('./prefer-use-effect-event');
 const { createHash } = require('node:crypto');
 const { readdirSync, readFileSync } = require('node:fs');
 const path = require('node:path');
@@ -33,5 +35,7 @@ module.exports = {
     'no-sibling-modals': noSiblingModals,
     'no-keyboard-aware-content-container-class': noKeyboardAwareContentContainerClass,
     'no-long-block-comment': noLongBlockComment,
+    'no-set-state-in-effect-wrapper': noSetStateInEffectWrapper,
+    'prefer-use-effect-event': preferUseEffectEvent,
   },
 };

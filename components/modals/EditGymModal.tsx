@@ -101,6 +101,7 @@ export function EditGymModal({ visible, onClose, gym, isFirstGym = false }: Edit
       setNewPlateKg(2 * defaultWeightIncrementKg(seedUnits));
     };
 
+    // eslint-disable-next-line local/no-set-state-in-effect-wrapper, react-you-might-not-need-an-effect/no-derived-state -- seeds the form on mount (callers mount the modal already visible) and on each change; useOnChange only runs on change, and a lazy initializer per field would repeat this seed nine times
     seed();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, gymId, accountUnits]);

@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 
 import { Button } from '@/components/theme/Button';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useTheme } from '@/hooks/useTheme';
 
 import { FullScreenModal } from './FullScreenModal';
@@ -164,18 +165,16 @@ export function HeightPickerModal({
   const [inchesIndex, setInchesIndex] = useState(initial.inchesIndex);
   const [pickerKey, setPickerKey] = useState(0);
 
-  useEffect(() => {
-    if (visible) {
-      const syncPicker = () => {
-        const idx = totalInchesToPickerIndices(totalInches || 67);
-        setFeetIndex(idx.feetIndex);
-        setInchesIndex(idx.inchesIndex);
-        setPickerKey((k) => k + 1);
-      };
-
-      syncPicker();
+  useOnChange(visible ? totalInches : null, (_previous, next) => {
+    if (next === null) {
+      return;
     }
-  }, [visible, totalInches]);
+
+    const idx = totalInchesToPickerIndices(next || 67);
+    setFeetIndex(idx.feetIndex);
+    setInchesIndex(idx.inchesIndex);
+    setPickerKey((k) => k + 1);
+  });
 
   const displayFeet = feetIndex + 1;
   const displayInches = inchesIndex;

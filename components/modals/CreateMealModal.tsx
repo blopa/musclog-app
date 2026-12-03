@@ -30,7 +30,9 @@ import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
 import { localCalendarDayDate, withCurrentTimeOnDay } from '@/utils/calendarDate';
@@ -136,14 +138,14 @@ export function CreateMealModal({
   const stepDisplay = units === 'imperial' ? 0.5 : 10;
   const stepAmount = units === 'imperial' ? displayToGrams(0.5, units) : 10;
   const { showSnackbar } = useSnackbar();
-  const [mealName, setMealName] = useState('');
-  const [mealDescription, setMealDescription] = useState('');
-  const [imageUrl, setImageUrl] = useState<string | undefined>(undefined);
+  const [mealName, setMealName] = useState(meal?.name ?? '');
+  const [mealDescription, setMealDescription] = useState(meal?.description ?? '');
+  const [imageUrl, setImageUrl] = useState<string | undefined>(meal?.imageUrl ?? undefined);
   const [isAddFoodVisible, setIsAddFoodVisible] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isConfirmationModalVisible, setIsConfirmationModalVisible] = useState(false);
-  const [mealOptionsMenuVisible, setMealOptionsMenuVisible] = useState(false);
-  const [deleteMealConfirmVisible, setDeleteMealConfirmVisible] = useState(false);
+  const [mealOptionsMenuVisible, setMealOptionsMenuVisible] = useSubModalVisibility(visible);
+  const [deleteMealConfirmVisible, setDeleteMealConfirmVisible] = useSubModalVisibility(visible);
   const [isDeletingMeal, setIsDeletingMeal] = useState(false);
   const [ingredientToRemoveId, setIngredientToRemoveId] = useState<string | null>(null);
   const [selectedDate, setSelectedDate] = useState(() =>
@@ -152,14 +154,24 @@ export function CreateMealModal({
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [selectedMealType, setSelectedMealType] = useState<MealType>(initialMealType);
   const [saveToMyMeals, setSaveToMyMeals] = useState(false);
-  const [mealAmountGrams, setMealAmountGrams] = useState(0);
-  const [preparedWeightGrams, setPreparedWeightGrams] = useState<number | undefined>(undefined);
-  const [nutritionBasis, setNutritionBasis] = useState<'per_recipe' | 'per_serving' | 'per_gram'>(
-    'per_recipe'
+  const [mealAmountGrams, setMealAmountGrams] = useState(() => {
+    if (mode !== 'quickTrack') {
+      return 0;
+    }
+
+    return (meal?.nutritionBasis ?? 'per_recipe') === 'per_recipe'
+      ? (meal?.preparedWeightGrams ?? 0)
+      : 1;
+  });
+  const [preparedWeightGrams, setPreparedWeightGrams] = useState<number | undefined>(
+    meal?.preparedWeightGrams ?? undefined
   );
-  const [recipeServingsCount, setRecipeServingsCount] = useState(1);
-  const [defaultPortionName, setDefaultPortionName] = useState('');
-  const [servingGrams, setServingGrams] = useState(100);
+  const [nutritionBasis, setNutritionBasis] = useState<'per_recipe' | 'per_serving' | 'per_gram'>(
+    meal?.nutritionBasis ?? 'per_recipe'
+  );
+  const [recipeServingsCount, setRecipeServingsCount] = useState(meal?.recipeServingsCount ?? 1);
+  const [defaultPortionName, setDefaultPortionName] = useState(meal?.defaultPortionName ?? '');
+  const [servingGrams, setServingGrams] = useState(meal?.servingGrams ?? 100);
 
   const isQuickTrack = mode === 'quickTrack';
 
@@ -190,31 +202,16 @@ export function CreateMealModal({
     }
   };
 
-  useEffect(() => {
-    const syncFromMeal = () => {
-      setMealName(meal?.name ?? '');
-      setMealDescription(meal?.description ?? '');
-      setImageUrl(meal?.imageUrl ?? undefined);
-      setPreparedWeightGrams(meal?.preparedWeightGrams ?? undefined);
-      setNutritionBasis(meal?.nutritionBasis ?? 'per_recipe');
-      setRecipeServingsCount(meal?.recipeServingsCount ?? 1);
-      setDefaultPortionName(meal?.defaultPortionName ?? '');
-      setServingGrams(meal?.servingGrams ?? 100);
-    };
-
-    syncFromMeal();
-  }, [meal]);
-
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setMealOptionsMenuVisible(false);
-        setDeleteMealConfirmVisible(false);
-      };
-
-      reset();
-    }
-  }, [visible]);
+  useOnChange(meal, (_previous, next) => {
+    setMealName(next?.name ?? '');
+    setMealDescription(next?.description ?? '');
+    setImageUrl(next?.imageUrl ?? undefined);
+    setPreparedWeightGrams(next?.preparedWeightGrams ?? undefined);
+    setNutritionBasis(next?.nutritionBasis ?? 'per_recipe');
+    setRecipeServingsCount(next?.recipeServingsCount ?? 1);
+    setDefaultPortionName(next?.defaultPortionName ?? '');
+    setServingGrams(next?.servingGrams ?? 100);
+  });
 
   useEffect(() => {
     if (visible && !meal) {
@@ -226,6 +223,7 @@ export function CreateMealModal({
       let cancelled = false;
 
       Promise.all(
+        // eslint-disable-next-line react-you-might-not-need-an-effect/no-pass-data-to-parent -- async prefill of ingredients from initialFoods needs a cancellable promise; it cannot be computed during render
         initialFoods.map((item: { food: Food; amount: number }) =>
           buildIngredientFromFood(item.food, item.amount, t)
         )
@@ -247,15 +245,11 @@ export function CreateMealModal({
     }
   }, [visible, initialFoods, meal, setIngredients, t]);
 
-  useEffect(() => {
-    if (visible && isQuickTrack && logDate) {
-      const syncDate = () => {
-        setSelectedDate(localCalendarDayDate(logDate));
-      };
-
-      syncDate();
+  useOnChange(visible && isQuickTrack && logDate ? logDate : undefined, (_previous, next) => {
+    if (next) {
+      setSelectedDate(localCalendarDayDate(next));
     }
-  }, [visible, isQuickTrack, logDate]);
+  });
 
   const totalMacros = useMemo(() => {
     return ingredients.reduce(
@@ -301,21 +295,16 @@ export function CreateMealModal({
 
   const referenceMealGrams = preparedWeightGrams ?? totalMealGrams;
 
-  useEffect(() => {
-    if (!isQuickTrack) {
-      return;
-    }
-
-    const syncAmount = () => {
-      if (nutritionBasis === 'per_recipe') {
-        setMealAmountGrams(referenceMealGrams);
-      } else {
-        setMealAmountGrams(1);
+  useOnChange(
+    isQuickTrack ? `${nutritionBasis}:${referenceMealGrams}` : undefined,
+    (_previous, next) => {
+      if (next === undefined) {
+        return;
       }
-    };
 
-    syncAmount();
-  }, [isQuickTrack, nutritionBasis, referenceMealGrams]);
+      setMealAmountGrams(nutritionBasis === 'per_recipe' ? referenceMealGrams : 1);
+    }
+  );
 
   const quickTrackScale = useMemo(() => {
     if (!isQuickTrack) {

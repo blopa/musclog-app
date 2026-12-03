@@ -13,6 +13,7 @@ const unusedImports = require('eslint-plugin-unused-imports');
 const tailwindcss = require('eslint-plugin-tailwindcss');
 const jest = require('eslint-plugin-jest');
 const regexp = require('eslint-plugin-regexp');
+const reactEffects = require('eslint-plugin-react-you-might-not-need-an-effect');
 
 const ROOT = path.dirname(require.resolve('./package.json'));
 
@@ -91,6 +92,17 @@ const RESTRICTED_NAMED_IMPORTS = [
   allow,
 }));
 
+const RESTRICTED_SYNTAX = [
+  ...RESTRICTED_NAMED_IMPORTS,
+  {
+    selector:
+      "VariableDeclarator[id.name=/^(isMounted|mounted)(Ref)?$/i] > CallExpression[callee.name='useRef']",
+    message:
+      'An isMounted ref guards against work that should have been cancelled. Cancel it in the effect cleanup instead (a cancelled flag, an AbortController or an unsubscribe).',
+    allow: [],
+  },
+];
+
 const RESTRICTED_PROPERTIES = [
   {
     object: 'AsyncStorage',
@@ -160,11 +172,23 @@ module.exports = defineConfig([
       'unused-imports': unusedImports,
       tailwindcss,
       regexp,
+      'react-you-might-not-need-an-effect': reactEffects,
     },
     settings: {
       tailwindcss: { config: path.join(ROOT, 'tailwind.config.js') },
     },
     rules: {
+      'local/no-set-state-in-effect-wrapper': 'error',
+      'local/prefer-use-effect-event': 'error',
+      'react-you-might-not-need-an-effect/no-derived-state': 'error',
+      'react-you-might-not-need-an-effect/no-chain-state-updates': 'error',
+      'react-you-might-not-need-an-effect/no-adjust-state-on-prop-change': 'error',
+      'react-you-might-not-need-an-effect/no-reset-all-state-on-prop-change': 'error',
+      'react-you-might-not-need-an-effect/no-pass-live-state-to-parent': 'error',
+      'react-you-might-not-need-an-effect/no-pass-data-to-parent': 'error',
+      'react-you-might-not-need-an-effect/no-external-store-subscription': 'error',
+      'react-you-might-not-need-an-effect/no-initialize-state': 'error',
+      'react-you-might-not-need-an-effect/no-event-handler': 'off',
       'react/display-name': 'off',
       'react/jsx-closing-bracket-location': ['warn', 'line-aligned'],
       // Enforce curly braces for all control statements (fixable)
@@ -255,7 +279,7 @@ module.exports = defineConfig([
     },
   },
   ...restrictionBlocks(RESTRICTED_IMPORTS, 'no-restricted-imports', (items) => [{ paths: items }]),
-  ...restrictionBlocks(RESTRICTED_NAMED_IMPORTS, 'no-restricted-syntax', (items) => items),
+  ...restrictionBlocks(RESTRICTED_SYNTAX, 'no-restricted-syntax', (items) => items),
   ...restrictionBlocks(RESTRICTED_PROPERTIES, 'no-restricted-properties', (items) => items),
   {
     files: TYPE_AWARE_FILES,

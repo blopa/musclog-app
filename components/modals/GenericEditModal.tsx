@@ -1,5 +1,5 @@
 import { Check, ChevronDown, Circle } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -11,6 +11,8 @@ import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { StepperInput } from '@/components/theme/StepperInput';
 import { TextInput } from '@/components/theme/TextInput';
 import { ToggleInput } from '@/components/theme/ToggleInput';
+import { useOnChange } from '@/hooks/useOnChange';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { localDayStartMs } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
@@ -47,31 +49,16 @@ export function GenericEditModal({
   const theme = useTheme();
   const [formValues, setFormValues] = useState<EditFormValues>(initialValues);
   const [isSaving, setIsSaving] = useState(false);
-  const [datePickerVisible, setDatePickerVisible] = useState(false);
+  const [datePickerVisible, setDatePickerVisible] = useSubModalVisibility(visible);
   const [currentDateFieldKey, setCurrentDateFieldKey] = useState<string | null>(null);
-  const [selectMenuVisible, setSelectMenuVisible] = useState(false);
+  const [selectMenuVisible, setSelectMenuVisible] = useSubModalVisibility(visible);
   const [currentSelectFieldKey, setCurrentSelectFieldKey] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (visible) {
-      const syncValues = () => {
-        setFormValues(initialValues);
-      };
-
-      syncValues();
+  useOnChange(visible ? initialValues : null, (_previous, next) => {
+    if (next) {
+      setFormValues(next);
     }
-  }, [visible, initialValues]);
-
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setDatePickerVisible(false);
-        setSelectMenuVisible(false);
-      };
-
-      reset();
-    }
-  }, [visible]);
+  });
 
   const handleFieldChange = (key: string, value: any) => {
     setFormValues((prev) => ({

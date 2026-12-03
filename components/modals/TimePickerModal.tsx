@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 
 import { Button } from '@/components/theme/Button';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useTheme } from '@/hooks/useTheme';
 
 import { FullScreenModal } from './FullScreenModal';
@@ -155,18 +156,14 @@ export function TimePickerModal({
   const [amPm, setAmPm] = useState<'AM' | 'PM'>(() => toPeriod(selectedTime));
   const [pickerKey, setPickerKey] = useState(0);
 
-  useEffect(() => {
-    if (visible) {
-      const syncTime = () => {
-        setHourIndex(toHour12(selectedTime) - 1);
-        setMinuteIndex(selectedTime.getMinutes());
-        setAmPm(toPeriod(selectedTime));
-        setPickerKey((k) => k + 1);
-      };
-
-      syncTime();
+  useOnChange(visible ? selectedTime : null, (_previous, next) => {
+    if (next) {
+      setHourIndex(toHour12(next) - 1);
+      setMinuteIndex(next.getMinutes());
+      setAmPm(toPeriod(next));
+      setPickerKey((k) => k + 1);
     }
-  }, [visible, selectedTime]);
+  });
 
   const displayHour = String(hourIndex + 1).padStart(2, '0');
   const displayMinute = String(minuteIndex).padStart(2, '0');

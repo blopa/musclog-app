@@ -7,7 +7,7 @@ import {
   Search,
   User,
 } from 'lucide-react-native';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, Switch, Text, View } from 'react-native';
 
@@ -27,6 +27,7 @@ import { type EquipmentType, type MechanicType, type MuscleGroup } from '@/datab
 import { useExerciseRestrictions } from '@/hooks/useExerciseRestrictions';
 import { useExercises } from '@/hooks/useExercises';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { type AddExerciseData } from '@/hooks/useWorkoutForm';
@@ -140,7 +141,6 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
   const [activeMuscle, setActiveMuscle] = useState<MuscleGroupFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedExerciseId, setSelectedExerciseId] = useState<ExerciseId | null>(null);
-  const selectedExerciseIdRef = useRef<ExerciseId | null>(null);
   const [isBodyweight, setIsBodyweight] = useState(false);
   const [sets, setSets] = useState('3');
   const [reps, setReps] = useState('10');
@@ -242,37 +242,31 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
     [t]
   );
 
-  useEffect(() => {
-    if (visible) {
-      const reset = () => {
-        setSelectedExerciseId(null);
-        setSetType('normal');
-        setIsSetTypePickerVisible(false);
-        setNotes('');
-        setProgression(null);
-      };
-
-      reset();
-      selectedExerciseIdRef.current = null;
-    }
-  }, [visible]);
-
-  useEffect(() => {
-    const currentGroupExercises = exercises[activeMuscle];
-    const clearSelection = () => {
+  useOnChange(visible, (_previous, next) => {
+    if (next) {
       setSelectedExerciseId(null);
-    };
+      setSetType('normal');
+      setIsSetTypePickerVisible(false);
+      setNotes('');
+      setProgression(null);
+    }
+  });
+
+  const clearMissingSelection = () => {
+    const currentGroupExercises = exercises[activeMuscle];
 
     if (currentGroupExercises.length > 0 && selectedExerciseId) {
       const exerciseExists = currentGroupExercises.some((ex) => ex.id === selectedExerciseId);
       if (!exerciseExists) {
-        clearSelection();
+        setSelectedExerciseId(null);
       }
     } else if (currentGroupExercises.length === 0) {
-      clearSelection();
+      setSelectedExerciseId(null);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeMuscle, exercises]);
+  };
+
+  useOnChange(activeMuscle, clearMissingSelection);
+  useOnChange(exercises, clearMissingSelection);
 
   const filteredExercises = useMemo(() => exercises[activeMuscle], [exercises, activeMuscle]);
 
@@ -295,10 +289,6 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
           }),
     [searchQuery, activeMuscle, muscleTabs, t]
   );
-
-  useEffect(() => {
-    selectedExerciseIdRef.current = selectedExerciseId;
-  }, [selectedExerciseId]);
 
   const handleSelectExercise = useCallback((id: ExerciseId) => {
     setSelectedExerciseId(id);

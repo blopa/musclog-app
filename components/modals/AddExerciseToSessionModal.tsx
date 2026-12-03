@@ -1,5 +1,5 @@
 import { Dumbbell, PlusCircle, Search, User } from 'lucide-react-native';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, View } from 'react-native';
 
@@ -16,6 +16,7 @@ import WorkoutLog from '@/database/models/WorkoutLog';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
 import { useExerciseRestrictions } from '@/hooks/useExerciseRestrictions';
 import { useExercises } from '@/hooks/useExercises';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useTheme } from '@/hooks/useTheme';
 import {
   getExerciseTypeTranslationKey,
@@ -167,17 +168,13 @@ export function AddExerciseToSessionModal({
     [allExercises, selectedExerciseId]
   );
 
-  useEffect(() => {
-    if (visible) {
-      const reset = () => {
-        setSelectedExerciseId(null);
-        setNumberOfSets(3);
-        setSearchQuery('');
-      };
-
-      reset();
+  useOnChange(visible, (_previous, next) => {
+    if (next) {
+      setSelectedExerciseId(null);
+      setNumberOfSets(3);
+      setSearchQuery('');
     }
-  }, [visible]);
+  });
 
   const handleAddToWorkout = useCallback(async () => {
     if (!selectedExerciseId || !workoutLogId) {

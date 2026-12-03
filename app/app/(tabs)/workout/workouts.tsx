@@ -9,7 +9,7 @@ import {
   Target,
   Trash2,
 } from 'lucide-react-native';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -49,6 +49,7 @@ import { ActiveWorkoutExistsError, WorkoutService } from '@/database/services/Wo
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useIncomingOpenLink } from '@/hooks/useOpenLinkHandler';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -82,19 +83,18 @@ export default function WorkoutsScreen() {
   const { aiProvider, isAiConfigured } = useSettings();
   const canGenerateWithAi =
     isAiConfigured && !intentionNeedsCloudAi(GENERATE_MY_WORKOUTS, aiProvider ?? '');
-  const [previewTarget, setPreviewTarget] = useState<PreviewTarget | null>(null);
+  const initialPreviewTemplateId = params.previewTemplateId?.trim();
+  const [previewTarget, setPreviewTarget] = useState<PreviewTarget | null>(() =>
+    initialPreviewTemplateId ? { templateId: initialPreviewTemplateId } : null
+  );
   const previewTemplateId = previewTarget?.templateId ?? null;
 
-  useEffect(() => {
-    const id = params.previewTemplateId?.trim();
+  useOnChange(params.previewTemplateId, (_previous, next) => {
+    const id = next?.trim();
     if (id) {
-      // Through a named helper rather than a bare setState in the effect body:
-      // `react-hooks/set-state-in-effect` is an error in this repo, and this is the wrapper idiom
-      // it already uses elsewhere (`useCopyDaySource`, `CoachQuickSettingsModal`). Don't inline it.
-      const openPreview = () => setPreviewTarget({ templateId: id });
-      openPreview();
+      setPreviewTarget({ templateId: id });
     }
-  }, [params.previewTemplateId]);
+  });
 
   const reminderContext = parseWorkoutReminderParams(params);
   const [handledReminder, setHandledReminder] = useState<string | undefined>(undefined);

@@ -65,15 +65,9 @@ export function StepperInlineInput({
   const [inputValue, setInputValue] = useState(() => formatValue(value));
   const inputRef = useRef<TextInputInstance>(null);
 
-  useEffect(() => {
-    if (!editing) {
-      const sync = () => {
-        setInputValue(formatValue(value));
-      };
-
-      sync();
-    }
-  }, [value, editing, formatValue]);
+  if (!editing && inputValue !== formatValue(value)) {
+    setInputValue(formatValue(value));
+  }
 
   useEffect(() => {
     const subscription = Keyboard.addListener(

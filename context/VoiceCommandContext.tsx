@@ -92,7 +92,7 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (workoutLocked && state?.kind === 'workoutChoice') {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+      // eslint-disable-next-line react-hooks/set-state-in-effect, react-you-might-not-need-an-effect/no-chain-state-updates -- the navigation is a side effect that cannot run during render, so the reset stays with it
       setState(null);
       router.navigate(NAV_DESTINATIONS.workouts.route);
     }

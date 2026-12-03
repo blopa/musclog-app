@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import type { WorkoutPlanCycleType } from '@/constants/workoutPlans';
 import { WorkoutPlanService } from '@/database/services/WorkoutPlanService';
+import { useOnChange } from '@/hooks/useOnChange';
 
 export interface PlanMemberDraft {
   templateId: string;
@@ -25,43 +26,41 @@ export interface PlanDraft {
 }
 
 export function usePlanDraft(planId?: string, initialTemplateIds?: string[]): PlanDraft {
+  const [seedTemplateIds] = useState(initialTemplateIds);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [cycleType, setCycleType] = useState<WorkoutPlanCycleType>('weekly');
   const [icon, setIcon] = useState<string | undefined>();
-  const [members, setMembers] = useState<PlanMemberDraft[]>([]);
+  const [members, setMembers] = useState<PlanMemberDraft[]>(() =>
+    planId ? [] : (seedTemplateIds ?? []).map((templateId) => ({ templateId, weekDays: [] }))
+  );
   const [savedCycleType, setSavedCycleType] = useState<undefined | WorkoutPlanCycleType>();
   const [isLoading, setIsLoading] = useState(Boolean(planId));
   const [loadError, setLoadError] = useState<unknown>();
 
-  const seedTemplateIdsRef = useRef(initialTemplateIds);
-
-  useEffect(() => {
-    const seedBlankPlan = () => {
+  useOnChange(planId, (_previous, nextPlanId) => {
+    if (!nextPlanId) {
       setName('');
       setDescription('');
       setCycleType('weekly');
       setIcon(undefined);
       setSavedCycleType(undefined);
       setLoadError(undefined);
-      setMembers(
-        (seedTemplateIdsRef.current ?? []).map((templateId) => ({ templateId, weekDays: [] }))
-      );
+      setMembers((seedTemplateIds ?? []).map((templateId) => ({ templateId, weekDays: [] })));
       setIsLoading(false);
-    };
+      return;
+    }
 
-    const markLoading = () => {
-      setLoadError(undefined);
-      setIsLoading(true);
-    };
+    setLoadError(undefined);
+    setIsLoading(true);
+  });
 
+  useEffect(() => {
     if (!planId) {
-      seedBlankPlan();
       return;
     }
 
     let cancelled = false;
-    markLoading();
     WorkoutPlanService.getPlanSnapshot(planId)
       .then((snapshot) => {
         if (cancelled) {

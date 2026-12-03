@@ -12,6 +12,7 @@ import { TextInput } from '@/components/theme/TextInput';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { Supplement } from '@/database';
 import { SupplementService } from '@/database/services/SupplementService';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { showSnackbar } from '@/utils/snackbarService';
@@ -56,39 +57,26 @@ export function ManageSupplementsModal({ visible, onClose }: ManageSupplementsMo
 
   useEffect(() => {
     if (visible) {
-      const run = () => {
-        void loadSupplements();
-      };
-
-      run();
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the supplement list is read from the database when the modal opens; this effect is that sync
+      void loadSupplements();
     }
   }, [visible, loadSupplements]);
 
-  useEffect(() => {
-    if (!isEditorVisible) {
-      const reset = () => {
-        setName('');
-        setHasReminder(true);
-        setEditingSupplement(null);
-        setIsSaving(false);
-      };
-
-      reset();
-      return;
+  useOnChange(isEditorVisible, (_previous, next) => {
+    if (!next) {
+      setName('');
+      setHasReminder(true);
+      setEditingSupplement(null);
+      setIsSaving(false);
     }
+  });
 
-    const syncEditor = () => {
-      if (editingSupplement) {
-        setName(editingSupplement.name);
-        setHasReminder(editingSupplement.hasReminder);
-      } else {
-        setName('');
-        setHasReminder(true);
-      }
-    };
-
-    syncEditor();
-  }, [editingSupplement, isEditorVisible]);
+  useOnChange(isEditorVisible ? editingSupplement : undefined, (_previous, next) => {
+    if (next !== undefined) {
+      setName(next?.name ?? '');
+      setHasReminder(next?.hasReminder ?? true);
+    }
+  });
 
   const openCreateModal = () => {
     setIsMenuVisible(false);

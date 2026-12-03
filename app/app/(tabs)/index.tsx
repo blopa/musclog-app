@@ -55,6 +55,7 @@ import { useDailyNutritionSummary } from '@/hooks/useDailyNutritionSummary';
 import { useDefaultNutritionGoals } from '@/hooks/useDefaultNutritionGoals';
 import { useEmpiricalTDEE } from '@/hooks/useEmpiricalTDEE';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
+import { useLocalToday } from '@/hooks/useLocalToday';
 import { useNutritionLogs } from '@/hooks/useNutritionLogs';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -63,7 +64,7 @@ import { useWorkoutHistory } from '@/hooks/useWorkoutHistory';
 import { refreshDailyStepsIfStale } from '@/services/dailyStepsRefresh';
 import { isProduction } from '@/utils/app';
 import { getAvatarDisplayProps } from '@/utils/avatarUtils';
-import { isSameLocalCalendarDay, localCalendarDayDate } from '@/utils/calendarDate';
+import { localCalendarDayDate } from '@/utils/calendarDate';
 import { runEntryOnboardingRedirect } from '@/utils/entryOnboardingRedirect';
 import { handleError } from '@/utils/handleError';
 import { nutritionGoalsToInput, nutritionGoalToInitialValues } from '@/utils/nutritionGoals';
@@ -122,7 +123,8 @@ export default function HomeScreen() {
 
   const navigationState = useRootNavigationState();
 
-  const [today, setToday] = useState(() => localCalendarDayDate(new Date()));
+  const todayStartMs = useLocalToday();
+  const today = useMemo(() => localCalendarDayDate(new Date(todayStartMs)), [todayStartMs]);
 
   const needsDailyNutrition = homeSummaryCard !== 'weekly_streak' || showHomeSteps;
   const dailySummary = useDailyNutritionSummary({ date: today, visible: needsDailyNutrition });
@@ -133,17 +135,8 @@ export default function HomeScreen() {
       return;
     }
 
-    const syncToday = () => {
-      setToday((prev) => {
-        const now = new Date();
-        return isSameLocalCalendarDay(prev, now) ? prev : localCalendarDayDate(now);
-      });
-    };
-
-    syncToday();
     const appSub = AppState.addEventListener('change', (next) => {
       if (next === 'active') {
-        syncToday();
         void refreshDailyStepsIfStale();
 
         // Drain pending widget action set by redirectSystemPath when Android
@@ -153,11 +146,7 @@ export default function HomeScreen() {
       }
     });
 
-    const intervalId = setInterval(syncToday, 60_000);
-    return () => {
-      appSub.remove();
-      clearInterval(intervalId);
-    };
+    return () => appSub.remove();
   }, [openCamera]);
 
   const {

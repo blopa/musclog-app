@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { DataLogModalVariant } from '@/components/modals/DataLogModal';
 import { database } from '@/database';
 import UserMetric from '@/database/models/UserMetric';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useSettings } from '@/hooks/useSettings';
 import {
   gramsToDisplay,
@@ -48,14 +49,17 @@ export function useEditRecord(
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const isActive = Boolean(visible && entityType && recordId);
+
+  useOnChange(isActive, (_previous, next) => {
+    if (!next) {
+      setInitialValues({});
+      setError(null);
+    }
+  });
+
   useEffect(() => {
     if (!visible || !entityType || !recordId) {
-      const reset = () => {
-        setInitialValues({});
-        setError(null);
-      };
-
-      reset();
       return;
     }
 

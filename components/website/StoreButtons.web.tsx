@@ -169,9 +169,11 @@ export function StoreButtons() {
       return;
     }
 
+    // eslint-disable-next-line react-you-might-not-need-an-effect/no-chain-state-updates -- measures the DOM after the popover commits; a render-time read would see no popover yet
     setQrTriggerRect(qrButtonRef.current?.getBoundingClientRect() ?? null);
 
     if (qrPopoverRef.current) {
+      // eslint-disable-next-line react-you-might-not-need-an-effect/no-chain-state-updates -- measures the DOM after the popover commits; a render-time read would see no popover yet
       setQrPopoverHeight(qrPopoverRef.current.getBoundingClientRect().height);
     }
   }, [isQrOpen]);

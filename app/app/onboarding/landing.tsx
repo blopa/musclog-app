@@ -155,6 +155,7 @@ export default function LandingScreen() {
       }
     };
 
+    // eslint-disable-next-line react-you-might-not-need-an-effect/no-initialize-state -- the phase and step come from seedProductionData progress callbacks while the app starts, so the state is written by an async process, not initialised from a value
     initializeApp();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

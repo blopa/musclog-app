@@ -1,6 +1,6 @@
 import { Link } from 'expo-router';
 import { ArrowRight, Code2, Download, X } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -25,6 +25,15 @@ import { useThemeId } from '@/hooks/useTheme';
 import { DEFAULT_THEME_BY_MODE, THEME_DEFINITIONS } from '@/theme.registry';
 import { trackDemoStart } from '@/utils/websiteAnalytics';
 import { withExpoBaseUrl } from '@/utils/withExpoBaseUrl';
+
+function subscribeToViewportResize(onChange: () => void): () => void {
+  window.addEventListener('resize', onChange);
+  return () => window.removeEventListener('resize', onChange);
+}
+
+function isNarrowViewport(): boolean {
+  return window.innerWidth < 768;
+}
 
 const STATIC_IMAGE = (filename: string) => withExpoBaseUrl(`/images/${filename}`);
 const PHONE_SCREENSHOT = (filename: string) => STATIC_IMAGE(`phone/${filename}`);
@@ -143,7 +152,11 @@ export function MeetLoggy() {
 export function ScreenshotShowcase() {
   const { t } = useTranslation(undefined, { keyPrefix: 'website.screenshots' });
   const [activeModalIndex, setActiveModalIndex] = useState<number | null>(null);
-  const [isMobileModal, setIsMobileModal] = useState(false);
+  const isMobileModal = useSyncExternalStore(
+    subscribeToViewportResize,
+    isNarrowViewport,
+    () => false
+  );
 
   const slides = [
     {
@@ -238,17 +251,6 @@ export function ScreenshotShowcase() {
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [activeModalIndex, slides.length]);
-
-  useEffect(() => {
-    const updateIsMobileModal = () => {
-      setIsMobileModal(window.innerWidth < 768);
-    };
-
-    updateIsMobileModal();
-    window.addEventListener('resize', updateIsMobileModal);
-
-    return () => window.removeEventListener('resize', updateIsMobileModal);
-  }, []);
 
   return (
     <section className="overflow-hidden border-t py-16 md:py-20" style={{ borderColor: ink(0.08) }}>

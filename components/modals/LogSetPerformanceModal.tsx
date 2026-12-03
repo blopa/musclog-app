@@ -1,5 +1,5 @@
 import { Save } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, ScrollView, Text, View } from 'react-native';
 
@@ -8,6 +8,7 @@ import { Button } from '@/components/theme/Button';
 import NewNumericalInput from '@/components/theme/NewNumericalInput';
 import { Slider } from '@/components/theme/Slider';
 import type { Units } from '@/constants/settings';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { getWeightUnitI18nKey } from '@/utils/units';
@@ -94,19 +95,25 @@ export function LogSetPerformanceModal({
   );
   const [repsInReserve, setRepsInReserve] = useState(initialRepsInReserve);
 
-  useEffect(() => {
-    if (visible) {
-      const syncValues = () => {
-        setWeight(initialWeight);
-        setReps(initialReps);
-        setPartials(typeof initialPartials === 'number' ? initialPartials : 0);
-        setRepsInReserve(initialRepsInReserve);
-        setRpe(initialRpe);
-      };
+  const valuesKey = visible
+    ? JSON.stringify([
+        initialWeight,
+        initialReps,
+        initialPartials,
+        initialRepsInReserve,
+        initialRpe,
+      ])
+    : undefined;
 
-      syncValues();
+  useOnChange(valuesKey, () => {
+    if (visible) {
+      setWeight(initialWeight);
+      setReps(initialReps);
+      setPartials(typeof initialPartials === 'number' ? initialPartials : 0);
+      setRepsInReserve(initialRepsInReserve);
+      setRpe(initialRpe);
     }
-  }, [visible, initialWeight, initialReps, initialPartials, initialRepsInReserve, initialRpe]);
+  });
 
   const handleConfirm = () => {
     onConfirm?.({ rpe, weight, reps, partials, repsInReserve });

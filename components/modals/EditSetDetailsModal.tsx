@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { Button } from '@/components/theme/Button';
 import NewNumericalInput from '@/components/theme/NewNumericalInput';
 import type { Units } from '@/constants/settings';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useSettings } from '@/hooks/useSettings';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
@@ -46,18 +47,17 @@ export function EditSetDetailsModal({
   const [partials, setPartials] = useState(initialPartials);
   const [repsInReserve, setRepsInReserve] = useState(initialRepsInReserve);
 
-  useEffect(() => {
-    if (visible) {
-      const syncValues = () => {
-        setWeight(initialWeight);
-        setReps(initialReps);
-        setPartials(initialPartials);
-        setRepsInReserve(showRir ? initialRepsInReserve : 0);
-      };
-
-      syncValues();
+  const syncKey = visible
+    ? [initialWeight, initialReps, initialPartials, initialRepsInReserve, showRir].join('|')
+    : null;
+  useOnChange(syncKey, (_previous, next) => {
+    if (next !== null) {
+      setWeight(initialWeight);
+      setReps(initialReps);
+      setPartials(initialPartials);
+      setRepsInReserve(showRir ? initialRepsInReserve : 0);
     }
-  }, [visible, initialWeight, initialReps, initialPartials, initialRepsInReserve, showRir]);
+  });
 
   const handleSave = () => {
     onSave({ weight, reps, partials, repsInReserve: showRir ? repsInReserve : 0 });

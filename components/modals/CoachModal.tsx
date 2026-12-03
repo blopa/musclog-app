@@ -72,6 +72,7 @@ import { useHostedWaitCue } from '@/hooks/useHostedWaitCue';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { sendAiReplyReport } from '@/services/aiReplyReport';
 import type { Theme } from '@/theme';
@@ -672,9 +673,9 @@ export function CoachModal({
   const { shareText } = useNativeShareText();
   const [isOnline, setIsOnline] = useState(false);
   const [prefillText, setPrefillText] = useState<null | string>(initialComposerText ?? null);
-  const [selectedWorkoutId, setSelectedWorkoutId] = useState<string | null>(null);
-  const [isMusclesModalVisible, setIsMusclesModalVisible] = useState(false);
-  const [musclesModalGroups, setMusclesModalGroups] = useState<string[]>([]);
+  const [selectedWorkoutId, setSelectedWorkoutId] = useSubModalState<string | null>(visible, null);
+  const [isMusclesModalVisible, setIsMusclesModalVisible] = useSubModalVisibility(visible);
+  const [musclesModalGroups, setMusclesModalGroups] = useSubModalState<string[]>(visible, []);
   const [musclesWorkoutName, setMusclesWorkoutName] = useState('');
   const [selectedMealForTracking, setSelectedMealForTracking] = useState<{
     messageId: string;
@@ -690,13 +691,21 @@ export function CoachModal({
   const [attachedImage, setAttachedImage] = useState<{ uri: string; base64: string } | null>(null);
   const [photoSent, setPhotoSent] = useState(false);
   const photoSendInProgress = isSending && (attachedImage !== null || photoSent);
-  const [isMenuVisible, setIsMenuVisible] = useState(false);
-  const [isQuickSettingsVisible, setIsQuickSettingsVisible] = useState(false);
-  const [isClearHistoryModalVisible, setIsClearHistoryModalVisible] = useState(false);
+  const [isMenuVisible, setIsMenuVisible] = useSubModalVisibility(visible);
+  const [isQuickSettingsVisible, setIsQuickSettingsVisible] = useSubModalVisibility(visible);
+  const [isClearHistoryModalVisible, setIsClearHistoryModalVisible] =
+    useSubModalVisibility(visible);
   const [isClearingHistory, setIsClearingHistory] = useState(false);
-  const [selectedMessage, setSelectedMessage] = useState<ExtendedIMessage | null>(null);
-  const [isDeleteMessageModalVisible, setIsDeleteMessageModalVisible] = useState(false);
-  const [messageToDelete, setMessageToDelete] = useState<ExtendedIMessage | null>(null);
+  const [selectedMessage, setSelectedMessage] = useSubModalState<ExtendedIMessage | null>(
+    visible,
+    null
+  );
+  const [isDeleteMessageModalVisible, setIsDeleteMessageModalVisible] =
+    useSubModalVisibility(visible);
+  const [messageToDelete, setMessageToDelete] = useSubModalState<ExtendedIMessage | null>(
+    visible,
+    null
+  );
   const [messageToReport, setMessageToReport] = useState<ExtendedIMessage | null>(null);
   const [isSendingReport, setIsSendingReport] = useState(false);
   const [isDeletingMessage, setIsDeletingMessage] = useState(false);
@@ -723,49 +732,25 @@ export function CoachModal({
 
   useEffect(() => {
     if (pendingIntention !== TRACK_MEAL && attachedImage) {
-      const clearImage = () => {
-        setAttachedImage(null);
-      };
-
-      clearImage();
+      // eslint-disable-next-line react-hooks/set-state-in-effect, react-you-might-not-need-an-effect/no-chain-state-updates -- an image attached while another intention is armed (or restored later) is dropped on the next pass; deriving it would keep the stale image for a later meal intention
+      setAttachedImage(null);
     }
   }, [pendingIntention, attachedImage]);
 
   useEffect(() => {
     if (failedMessageImage) {
-      const restoreImage = () => {
-        setAttachedImage({
-          uri: failedMessageImage.startsWith('data:')
-            ? failedMessageImage
-            : `data:image/jpeg;base64,${failedMessageImage}`,
-          base64: failedMessageImage,
-        });
-        clearFailedMessageImage();
-      };
-
-      restoreImage();
+      // eslint-disable-next-line react-hooks/set-state-in-effect, react-you-might-not-need-an-effect/no-derived-state -- restores a failed send's image and clears the hook's value, a side effect on another owner that cannot run during render
+      setAttachedImage({
+        uri: failedMessageImage.startsWith('data:')
+          ? failedMessageImage
+          : `data:image/jpeg;base64,${failedMessageImage}`,
+        base64: failedMessageImage,
+      });
+      clearFailedMessageImage();
     }
   }, [failedMessageImage, clearFailedMessageImage]);
 
   useKeepScreenAwake('coach-chat-sending', visible && isSending);
-
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setSelectedWorkoutId(null);
-        setIsMusclesModalVisible(false);
-        setMusclesModalGroups([]);
-        setIsMenuVisible(false);
-        setIsQuickSettingsVisible(false);
-        setSelectedMessage(null);
-        setIsClearHistoryModalVisible(false);
-        setIsDeleteMessageModalVisible(false);
-        setMessageToDelete(null);
-      };
-
-      reset();
-    }
-  }, [visible]);
 
   // KeyboardAvoidingView doesn't work reliably inside a Modal on either platform.
   // We manually track the keyboard height and apply it as padding instead.
@@ -882,46 +867,52 @@ export function CoachModal({
     }
   }, [showSnackbar, t]);
 
-  const handleViewWorkoutDetails = useCallback((workoutLogId: string) => {
-    setSelectedWorkoutId(workoutLogId);
-  }, []);
+  const handleViewWorkoutDetails = useCallback(
+    (workoutLogId: string) => {
+      setSelectedWorkoutId(workoutLogId);
+    },
+    [setSelectedWorkoutId]
+  );
 
-  const handleViewMuscles = useCallback(async (workoutLogId: string, workoutName: string) => {
-    try {
-      const { exercises, sets } = await WorkoutService.getWorkoutWithDetails(workoutLogId);
-      const performedExerciseIds = new Set(
-        sets.filter(isPerformedWorkoutSet).map((set) => set.exerciseId)
-      );
+  const handleViewMuscles = useCallback(
+    async (workoutLogId: string, workoutName: string) => {
+      try {
+        const { exercises, sets } = await WorkoutService.getWorkoutWithDetails(workoutLogId);
+        const performedExerciseIds = new Set(
+          sets.filter(isPerformedWorkoutSet).map((set) => set.exerciseId)
+        );
 
-      const performedExercises = exercises.filter((exercise) =>
-        performedExerciseIds.has(exercise.id)
-      );
+        const performedExercises = exercises.filter((exercise) =>
+          performedExerciseIds.has(exercise.id)
+        );
 
-      const exerciseIds = performedExercises.map((exercise) => exercise.id);
-      const musclesByExercise = await MuscleService.getMusclesForExercises(exerciseIds);
+        const exerciseIds = performedExercises.map((exercise) => exercise.id);
+        const musclesByExercise = await MuscleService.getMusclesForExercises(exerciseIds);
 
-      let muscleNames: string[];
-      if (musclesByExercise.size > 0) {
-        muscleNames = [
-          ...new Set(
-            Array.from(musclesByExercise.values())
-              .flat()
-              .map((m) => m.name)
-          ),
-        ];
-      } else {
-        muscleNames = [
-          ...new Set(performedExercises.map((e) => e.muscleGroup).filter(Boolean) as string[]),
-        ];
+        let muscleNames: string[];
+        if (musclesByExercise.size > 0) {
+          muscleNames = [
+            ...new Set(
+              Array.from(musclesByExercise.values())
+                .flat()
+                .map((m) => m.name)
+            ),
+          ];
+        } else {
+          muscleNames = [
+            ...new Set(performedExercises.map((e) => e.muscleGroup).filter(Boolean) as string[]),
+          ];
+        }
+
+        setMusclesWorkoutName(workoutName);
+        setMusclesModalGroups(muscleNames);
+        setIsMusclesModalVisible(true);
+      } catch (err) {
+        console.error('Failed to load workout muscles:', err);
       }
-
-      setMusclesWorkoutName(workoutName);
-      setMusclesModalGroups(muscleNames);
-      setIsMusclesModalVisible(true);
-    } catch (err) {
-      console.error('Failed to load workout muscles:', err);
-    }
-  }, []);
+    },
+    [setIsMusclesModalVisible, setMusclesModalGroups]
+  );
 
   const handleViewMealDetails = useCallback((meal: ExtendedIMessage['meal'], mealIndex: number) => {
     if (!meal) {
@@ -956,10 +947,13 @@ export function CoachModal({
     onOpenMyMeals();
   }, [onClose, onOpenMyMeals]);
 
-  const handleMessageLongPress = useCallback((message: ExtendedIMessage) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
-    setSelectedMessage(message);
-  }, []);
+  const handleMessageLongPress = useCallback(
+    (message: ExtendedIMessage) => {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+      setSelectedMessage(message);
+    },
+    [setSelectedMessage]
+  );
 
   const messageMenuItems = useMemo(
     () =>
@@ -1016,6 +1010,9 @@ export function CoachModal({
         : [],
     [
       selectedMessage,
+      setIsDeleteMessageModalVisible,
+      setMessageToDelete,
+      setSelectedMessage,
       shareText,
       showSnackbar,
       t,
@@ -1102,12 +1099,12 @@ export function CoachModal({
   const handleClearHistoryPress = useCallback(() => {
     setIsMenuVisible(false);
     setIsClearHistoryModalVisible(true);
-  }, []);
+  }, [setIsClearHistoryModalVisible, setIsMenuVisible]);
 
   const handleQuickSettingsPress = useCallback(() => {
     setIsMenuVisible(false);
     setIsQuickSettingsVisible(true);
-  }, []);
+  }, [setIsMenuVisible, setIsQuickSettingsVisible]);
 
   const handleConfirmClearHistory = useCallback(async () => {
     setIsClearingHistory(true);
@@ -1260,7 +1257,7 @@ export function CoachModal({
         className="h-10 w-10 active:bg-ink/5"
       />
     ),
-    []
+    [setIsMenuVisible]
   );
 
   const gcRenderBubble = useCallback(

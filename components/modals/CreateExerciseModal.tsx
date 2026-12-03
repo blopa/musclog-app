@@ -1,5 +1,5 @@
 import { Camera, Check, ChevronDown, Dumbbell, Link } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -11,6 +11,7 @@ import { ToggleInput } from '@/components/theme/ToggleInput';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { type MuscleGroup } from '@/database/models';
 import { ExerciseService } from '@/database/services/ExerciseService';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useTheme } from '@/hooks/useTheme';
 import { saveExerciseImage } from '@/utils/file';
 import { pickAndCropImageFromGallery } from '@/utils/galleryImagePicker';
@@ -64,22 +65,18 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
     label: t(`exercises.createExercise.muscleGroups.secondary.${value}`),
   }));
 
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setExerciseName('');
-        setPrimaryMuscle(null);
-        setSecondaryMuscles([]);
-        setIsBodyweightOnly(false);
-        setImageUri(undefined);
-        setVideoUrl('');
-        setShowVideoInput(false);
-        setIsCreating(false);
-      };
-
-      reset();
+  useOnChange(visible, (_previous, next) => {
+    if (!next) {
+      setExerciseName('');
+      setPrimaryMuscle(null);
+      setSecondaryMuscles([]);
+      setIsBodyweightOnly(false);
+      setImageUri(undefined);
+      setVideoUrl('');
+      setShowVideoInput(false);
+      setIsCreating(false);
     }
-  }, [visible]);
+  });
 
   const handleCreateExercise = async () => {
     if (!exerciseName.trim()) {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
@@ -8,6 +8,8 @@ import { Button } from '@/components/theme/Button';
 import { QuoteCallout } from '@/components/theme/QuoteCallout';
 import { Slider } from '@/components/theme/Slider';
 import type { MealType } from '@/database/models';
+import { useOnChange } from '@/hooks/useOnChange';
+import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { localCalendarDayDate } from '@/utils/calendarDate';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
@@ -59,35 +61,29 @@ export function TrackSavedForLaterFoodMealModal({
   const { t } = useTranslation();
   const [targetDate, setTargetDate] = useState(() => localCalendarDayDate(sourceDate));
   const [targetMealType, setTargetMealType] = useState<MealType>(sourceMealType);
-  const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
+  const [isDatePickerVisible, setIsDatePickerVisible] = useSubModalVisibility(visible);
   const [splitPercentage, setSplitPercentage] = useState(50);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useSubModalState(visible, false);
 
   const isBusy = isLoading || isSubmitting;
 
-  useEffect(() => {
-    const syncOrReset = () => {
-      if (visible) {
-        setTargetDate(localCalendarDayDate(sourceDate));
-        setTargetMealType(sourceMealType);
-        setSplitPercentage(50);
-      } else {
-        setIsSubmitting(false);
-      }
-    };
+  const resetToSource = () => {
+    setTargetDate(localCalendarDayDate(sourceDate));
+    setTargetMealType(sourceMealType);
+    setSplitPercentage(50);
+  };
 
-    syncOrReset();
-  }, [visible, sourceDate, sourceMealType]);
-
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setIsDatePickerVisible(false);
-      };
-
-      reset();
+  useOnChange(visible ? sourceDate : null, (_previous, next) => {
+    if (next) {
+      resetToSource();
     }
-  }, [visible]);
+  });
+
+  useOnChange(visible ? sourceMealType : null, (_previous, next) => {
+    if (next) {
+      resetToSource();
+    }
+  });
 
   let title = customTitle;
   if (!title) {

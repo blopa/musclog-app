@@ -98,7 +98,7 @@ export function parseImportSeconds(cell: string | null | undefined): number | nu
 }
 
 const CLOCK_TIME = /^(\d{1,4}):(\d{1,2})(?::(\d{1,2}))?$/;
-const COMPOUND_TIME = /^(?:(\d{1,6})\s*h)?\s*(?:(\d{1,6})\s*m)?\s*(?:(\d{1,6})\s*s)?$/i;
+const COMPOUND_TIME = /^(?:(\d{1,6})\s*h)?\s*(?:(?:(\d{1,6})\s*m)\s*)?(?:(\d{1,6})\s*s)?$/i;
 
 export function foldUnitText(text: string): string {
   return text

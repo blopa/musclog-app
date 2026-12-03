@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
 import { SETTINGS } from '@/constants/settingDefinitions';
@@ -140,19 +140,16 @@ export function useWorkoutSessionController(
     }
   };
 
-  const flushRef = useRef(flushPersist);
-  useEffect(() => {
-    flushRef.current = flushPersist;
-  });
+  const flush = useEffectEvent(flushPersist);
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
       if (state !== 'active') {
-        flushRef.current();
+        flush();
       }
     });
     return () => {
       subscription.remove();
-      flushRef.current();
+      flush();
     };
   }, []);
   const commitDrafts = (next: Record<string, Partial<SessionDraft>>) => {

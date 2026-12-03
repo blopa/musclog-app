@@ -8,6 +8,7 @@ import Exercise from '@/database/models/Exercise';
 import WorkoutTemplate from '@/database/models/WorkoutTemplate';
 import WorkoutTemplateExercise from '@/database/models/WorkoutTemplateExercise';
 import WorkoutTemplateSet from '@/database/models/WorkoutTemplateSet';
+import { useOnChange } from '@/hooks/useOnChange';
 
 const WORKOUT_TEMPLATE_SET_COLUMNS = [
   'target_reps',
@@ -58,17 +59,17 @@ export function useWorkoutTemplateDetails(templateId: string | null) {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  useOnChange(templateId, (_previous, next) => {
+    if (next) {
+      setError(null);
+      setIsLoading(true);
+    }
+  });
+
   useEffect(() => {
     if (!templateId) {
       return;
     }
-
-    const initState = () => {
-      setError(null);
-      setIsLoading(true);
-    };
-
-    initState();
 
     const templateQuery = database
       .get<WorkoutTemplate>('workout_templates')

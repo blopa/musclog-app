@@ -12,6 +12,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { Button } from '@/components/theme/Button';
 import { UserMetricService } from '@/database/services/UserMetricService';
+import { useOnChange } from '@/hooks/useOnChange';
 import { usePendingSupplements } from '@/hooks/usePendingSupplements';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -45,19 +46,16 @@ export function HomeSupplementPrompt({
 
   const currentSupplement = useMemo(() => pendingSupplements[0] ?? null, [pendingSupplements]);
 
-  useEffect(() => {
-    if (
-      resolvingSupplementId &&
-      !pendingSupplements.some((supplement) => supplement.id === resolvingSupplementId)
-    ) {
-      const reset = () => {
-        setResolvingSupplementId(null);
-        setIsSaving(false);
-      };
+  const isResolvingSupplementGone =
+    resolvingSupplementId != null &&
+    !pendingSupplements.some((supplement) => supplement.id === resolvingSupplementId);
 
-      reset();
+  useOnChange(isResolvingSupplementGone, (_previous, next) => {
+    if (next) {
+      setResolvingSupplementId(null);
+      setIsSaving(false);
     }
-  }, [pendingSupplements, resolvingSupplementId]);
+  });
 
   const moodPromptStillHasPriority = showDailyMoodPrompt && (isMoodLoading || !hasMoodToday);
   const isLoading = isMoodLoading || isSupplementsLoading;
@@ -72,11 +70,8 @@ export function HomeSupplementPrompt({
       resolvingSupplementId == null;
 
     if (shouldBeVisible) {
-      const show = () => {
-        setIsActuallyVisible(true);
-      };
-
-      show();
+      // eslint-disable-next-line react-hooks/set-state-in-effect, react-you-might-not-need-an-effect/no-chain-state-updates -- the exit animation's completion callback hides the card, so visibility must stay state that the animation effect drives
+      setIsActuallyVisible(true);
       opacity.value = withTiming(1, { duration: 400 });
       height.value = withSpring(220, { damping: 20, stiffness: 90 });
       marginBottom.value = withTiming(24, { duration: 400 });

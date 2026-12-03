@@ -11,6 +11,8 @@ import FoodPortion from '@/database/models/FoodPortion';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFoodPortions } from '@/hooks/useFoodPortions';
+import { useOnChange } from '@/hooks/useOnChange';
+import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { getFoodPortionIconComponent } from '@/utils/foodPortionIcons';
 import { handleError } from '@/utils/handleError';
@@ -90,19 +92,9 @@ export function PortionSizesPickerModal({
   const { formatMass } = useFoodMass();
   const [searchQuery, setSearchQuery] = useState('');
   const [localSelectedIds, setLocalSelectedIds] = useState<string[]>(selectedIds);
-  const [isCreateModalVisible, setCreateModalVisible] = useState(false);
+  const [isCreateModalVisible, setCreateModalVisible] = useSubModalVisibility(visible);
   const [activeTab, setActiveTab] = useState<PortionTabId>('basic');
   const [usageSummaries, setUsageSummaries] = useState<Record<string, string>>({});
-
-  useEffect(() => {
-    if (!visible) {
-      const reset = () => {
-        setCreateModalVisible(false);
-      };
-
-      reset();
-    }
-  }, [visible]);
 
   const {
     portions: loadedPortions,
@@ -119,13 +111,9 @@ export function PortionSizesPickerModal({
     visible,
   });
 
-  useEffect(() => {
-    const sync = () => {
-      setLocalSelectedIds(selectedIds);
-    };
-
-    sync();
-  }, [selectedIds]);
+  useOnChange(selectedIds, (_previous, next) => {
+    setLocalSelectedIds(next);
+  });
 
   const selectorOptions = useMemo((): SelectorOption<string>[] => {
     return (loadedPortions as FoodPortion[]).map((portion: FoodPortion) => {
