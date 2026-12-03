@@ -743,18 +743,19 @@ export function CoachModal({
 
   useKeepScreenAwake('coach-chat-sending', visible && isSending);
 
-  // KeyboardAvoidingView doesn't work reliably inside a Modal on either platform.
-  // We manually track the keyboard height and apply it as padding instead.
+  // On iOS GiftedChat's own keyboard-controller KeyboardAvoidingView already lifts the input,
+  // so adding the keyboard height here too leaves a gap above the keyboard.
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   useEffect(() => {
-    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
-    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    if (Platform.OS === 'ios') {
+      return undefined;
+    }
 
-    const show = Keyboard.addListener(showEvent, (e) => {
+    const show = Keyboard.addListener('keyboardDidShow', (e) => {
       setKeyboardHeight(e.endCoordinates.height);
     });
 
-    const hide = Keyboard.addListener(hideEvent, () => {
+    const hide = Keyboard.addListener('keyboardDidHide', () => {
       setKeyboardHeight(0);
     });
 
