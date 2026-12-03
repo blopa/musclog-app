@@ -2,7 +2,6 @@ import { Q } from '@nozbe/watermelondb';
 import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 
 import {
-  AI_PROVIDER_KINDS,
   type AiProviderKind,
   DEFAULT_CLAUDE_MODEL,
   DEFAULT_GEMINI_MODEL,
@@ -95,6 +94,7 @@ import { useOnDeviceStatus } from '@/hooks/useOnDeviceStatus';
 import { DEFAULT_LANG } from '@/lang/lang';
 import { refreshOnDeviceStatus } from '@/services/localModels/onDeviceStatusStore';
 import { resolveClaudeModel, resolveGeminiModel, resolveOpenAiModel } from '@/utils/aiModels';
+import { parseAiProviderOrder, usableProvidersInOrder } from '@/utils/aiProviderOrder';
 import { effectiveUseMusclogGateway } from '@/utils/musclogGatewayAvailability';
 import { isPremiumUiEnabled } from '@/utils/premium/premiumUiFlag';
 import {
@@ -108,6 +108,8 @@ import { getDefaultUnits, getHeightUnit, getWeightUnit } from '@/utils/units';
 const REGISTERED_SETTINGS = [
   'enableClaude',
   'useHostedAi',
+  'aiProviderOrder',
+  'aiFallback',
   'aiImageQuality',
   'aiMealCameraFlow',
   'onDeviceEngine',
@@ -435,6 +437,8 @@ export type SettingsContextType = Omit<SettingsState, 'homeActionsRaw' | 'appLoc
   isAiConfigured: boolean;
   isAiMealPhotoEnabled: boolean;
   aiProvider: AiProviderKind | null;
+  aiProviderPriority: readonly AiProviderKind[];
+  aiUsableProviders: readonly AiProviderKind[];
   homeActions: readonly HomeActionKey[];
   appLockScopes: readonly AppLockScope[];
   appLockScopesPending: boolean;
@@ -544,7 +548,12 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   const hostedOn = isPremiumUiEnabled() && state.useHostedAi;
 
-  const aiProvider = useMemo<AiProviderKind | null>(() => {
+  const aiProviderPriority = useMemo(
+    () => parseAiProviderOrder(state.aiProviderOrder),
+    [state.aiProviderOrder]
+  );
+
+  const aiUsableProviders = useMemo<readonly AiProviderKind[]>(() => {
     const usable: Record<AiProviderKind, boolean> = {
       hosted: hostedOn,
       gateway: effectiveUseMusclogGateway(state.useMusclogFreeTier),
@@ -555,8 +564,9 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       claude: state.enableClaude && decryptedApiKeys.claudeApiKey.trim() !== '',
     };
 
-    return AI_PROVIDER_KINDS.find((kind) => usable[kind]) ?? null;
+    return usableProvidersInOrder(aiProviderPriority, usable);
   }, [
+    aiProviderPriority,
     hostedOn,
     state.useMusclogFreeTier,
     state.useOnDeviceAi,
@@ -570,6 +580,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     decryptedApiKeys.claudeApiKey,
   ]);
 
+  const aiProvider = aiUsableProviders[0] ?? null;
   const isAiConfigured = aiProvider !== null;
 
   // Apple's system model takes no images, so photo features are off when it would answer. The
@@ -610,6 +621,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       homeActions,
       appLockScopes,
       appLockScopesPending,
+      aiProviderPriority,
+      aiUsableProviders,
       isAiConfigured,
       isAiMealPhotoEnabled,
       aiProvider,
@@ -622,6 +635,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     homeActions,
     appLockScopes,
     appLockScopesPending,
+    aiProviderPriority,
+    aiUsableProviders,
     isAiConfigured,
     isAiMealPhotoEnabled,
     aiProvider,

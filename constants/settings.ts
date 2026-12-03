@@ -182,6 +182,10 @@ export const AI_IMAGE_QUALITY_SETTING_TYPE = 'ai_image_quality';
 
 export const AI_CONSENT_RECORDS_SETTING_TYPE = 'ai_consent_records';
 
+export const AI_PROVIDER_ORDER_SETTING_TYPE = 'ai_provider_order';
+
+export const AI_FALLBACK_SETTING_TYPE = 'ai_fallback';
+
 export const PREMIUM_CONSENT_VERSION_SETTING_TYPE = 'premium_consent_version';
 
 export const NUTRITION_LOG_HISTORY_DAYS_SETTING_TYPE = 'nutrition_log_history_days';

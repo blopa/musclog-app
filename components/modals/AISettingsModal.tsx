@@ -6,6 +6,7 @@ import { Linking, Pressable, Text, View } from 'react-native';
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
 import { LegalLinksCard } from '@/components/cards/LegalLinksCard';
+import { AiProviderOrderSection } from '@/components/settings/AiProviderOrderSection';
 import { OnDeviceAiSection } from '@/components/settings/OnDeviceAiSection';
 import { PremiumCard } from '@/components/settings/PremiumCard';
 import { Button } from '@/components/theme/Button';
@@ -654,6 +655,8 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
             {t('settings.aiSettings.premium.activeNote')}
           </Text>
         ) : null}
+
+        <AiProviderOrderSection />
 
         <View
           style={{ opacity: useMusclogGateway ? 0.4 : 1 }}

@@ -457,6 +457,27 @@
         "body": "Gdy korzystasz z funkcji AI, to, czego ona potrzebuje, jest wysyłane do {{provider}} w ramach Twojego własnego klucza API: Twoje wiadomości i zdjęcia posiłków oraz szczegóły, takie jak wiek, płeć, waga, tkanka tłuszczowa, treningi i posiłki, w tym te zaimportowane z Health Connect lub Apple Health. {{provider}} przetwarza je zgodnie z własnymi warunkami i polityką prywatności, a obowiązują też jego własne zasady dotyczące wieku.",
         "localBody": "Gdy korzystasz z funkcji AI, to, czego ona potrzebuje, jest wysyłane na adres serwera, który ustawiłeś/ustawiłaś: Twoje wiadomości i zdjęcia posiłków oraz szczegóły, takie jak wiek, płeć, waga, tkanka tłuszczowa, treningi i posiłki, w tym te zaimportowane z Health Connect lub Apple Health. Ktokolwiek prowadzi ten serwer, może je zobaczyć. Adres zaczynający się od http:// wysyła je bez szyfrowania.",
         "confirm": "Zgadzam się i użyj"
+      },
+      "order": {
+        "title": "Kto odpowiada pierwszy",
+        "description": "Pierwszy dostawca, którego włączyłeś, odpowiada na Twoje zapytania AI. Przesuwaj dostawców w górę lub w dół, aby zmienić kolejność.",
+        "moveUp": "Przesuń {{provider}} w górę",
+        "moveDown": "Przesuń {{provider}} w dół",
+        "reset": "Wróć do domyślnej kolejności",
+        "providers": {
+          "hosted": "Musclog Iron",
+          "gateway": "Bezpłatny poziom Musclog",
+          "on-device": "AI na urządzeniu",
+          "local": "Lokalny serwer",
+          "gemini": "Google Gemini",
+          "openai": "OpenAI",
+          "claude": "Claude"
+        }
+      },
+      "fallback": {
+        "toggle": "Spróbuj następnego, gdy się nie uda",
+        "toggleSubtitle": "Jeśli pierwszy dostawca nie może odpowiedzieć (brak połączenia, przekroczony czas, wyczerpany limit), to samo zapytanie zostaje wysłane do następnego na liście. Twój tekst i ewentualne zdjęcia trafiają wtedy do tego dostawcy. Używani są tylko włączeni dostawcy, a plany nigdy nie trafiają do AI na urządzeniu.",
+        "used": "{{from}} nie odpowiedział, więc odpowiedział {{to}}."
       }
     },
     "aiBehavior": {

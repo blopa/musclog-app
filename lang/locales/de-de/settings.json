@@ -457,6 +457,27 @@
         "body": "Wenn du eine KI-Funktion nutzt, wird das, was sie braucht, an {{provider}} unter deinem eigenen API-Schlüssel gesendet: deine Nachrichten und Mahlzeitenfotos sowie Angaben wie dein Alter, dein Geschlecht, Gewicht, Körperfett, deine Trainings und Mahlzeiten, auch solche, die aus Health Connect oder Apple Health importiert wurden. {{provider}} verarbeitet sie nach den eigenen Bedingungen und der eigenen Datenschutzerklärung, und dessen eigene Altersregeln gelten.",
         "localBody": "Wenn du eine KI-Funktion nutzt, wird das, was sie braucht, an die Serveradresse gesendet, die du eingestellt hast: deine Nachrichten und Mahlzeitenfotos sowie Angaben wie dein Alter, dein Geschlecht, Gewicht, Körperfett, deine Trainings und Mahlzeiten, auch solche, die aus Health Connect oder Apple Health importiert wurden. Wer diesen Server betreibt, kann das sehen. Eine Adresse, die mit http:// beginnt, sendet es unverschlüsselt.",
         "confirm": "Zustimmen und verwenden"
+      },
+      "order": {
+        "title": "Wer antwortet zuerst",
+        "description": "Der erste Anbieter, den du eingeschaltet hast, beantwortet deine KI-Anfragen. Verschiebe Anbieter nach oben oder unten, um die Reihenfolge zu ändern.",
+        "moveUp": "{{provider}} nach oben verschieben",
+        "moveDown": "{{provider}} nach unten verschieben",
+        "reset": "Zur Standardreihenfolge zurück",
+        "providers": {
+          "hosted": "Musclog Iron",
+          "gateway": "Musclog Gratis-Stufe",
+          "on-device": "KI auf dem Gerät",
+          "local": "Lokaler Server",
+          "gemini": "Google Gemini",
+          "openai": "OpenAI",
+          "claude": "Claude"
+        }
+      },
+      "fallback": {
+        "toggle": "Bei einem Fehler den nächsten versuchen",
+        "toggleSubtitle": "Wenn der erste Anbieter nicht antworten kann (keine Verbindung, Zeitüberschreitung, aufgebrauchtes Kontingent), wird dieselbe Anfrage an den nächsten Anbieter der Liste geschickt. Dein Text und eventuelle Fotos gehen dann an diesen Anbieter. Es werden nur eingeschaltete Anbieter genutzt, und Pläne gehen nie an die KI auf dem Gerät.",
+        "used": "{{from}} hat nicht geantwortet, daher hat {{to}} geantwortet."
       }
     },
     "aiBehavior": {

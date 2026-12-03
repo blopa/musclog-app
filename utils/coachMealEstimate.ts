@@ -1,6 +1,7 @@
 import { DEFAULT_LANG } from '@/lang/lang';
 
 import { OnDeviceUnavailableError, rethrowUserFacingAiError } from './aiErrors';
+import { withFailover } from './aiFailover';
 import { reportAiEvent } from './aiTelemetry';
 import { THINKING_PIPELINE, type ThinkingLevel, thinkingLevelRank } from './aiThinkingLevel';
 import {
@@ -100,14 +101,14 @@ async function estimateInOneRequest(
   return parsed ? await refineTrackedMeals(config, parsed, onProgress, foundation) : null;
 }
 
-export async function trackMeal(
+async function trackMealJob(
   config: CoachAIConfig,
   userMessage: string,
   base64Image?: string,
   onProgress?: MealEstimateProgressListener
 ): Promise<TrackMealResponse | null> {
   if (config.provider === 'on-device' && base64Image) {
-    return estimateNutritionFromPhoto(
+    return estimateNutritionFromPhotoJob(
       config,
       base64Image,
       { description: userMessage, tags: [] },
@@ -122,7 +123,9 @@ export async function trackMeal(
   );
 }
 
-export async function trackMealFromVoice(
+export const trackMeal = withFailover(trackMealJob);
+
+async function trackMealFromVoiceJob(
   config: CoachAIConfig,
   transcript: string,
   onProgress?: MealEstimateProgressListener
@@ -130,7 +133,9 @@ export async function trackMealFromVoice(
   return estimateMeal(config, { text: transcript, photos: [], minLevel: 'medium' }, onProgress);
 }
 
-export async function estimateNutritionFromPhoto(
+export const trackMealFromVoice = withFailover(trackMealFromVoiceJob);
+
+async function estimateNutritionFromPhotoJob(
   config: CoachAIConfig,
   photos: string | readonly string[],
   context?: MealPhotoContext | null,
@@ -164,3 +169,7 @@ export async function estimateNutritionFromPhoto(
     onProgress
   );
 }
+
+export const estimateNutritionFromPhoto = withFailover(estimateNutritionFromPhotoJob, {
+  vision: true,
+});

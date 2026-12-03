@@ -7,7 +7,9 @@ import {
   refreshOnDeviceStatus,
 } from '@/services/localModels/onDeviceStatusStore';
 import { getSessionGrant, hostedAiBaseUrl } from '@/services/premium/premiumService';
+import { ensureFailoverNotice } from '@/utils/aiFailoverNotice';
 import { resolveClaudeModel, resolveGeminiModel, resolveOpenAiModel } from '@/utils/aiModels';
+import { parseAiProviderOrder } from '@/utils/aiProviderOrder';
 import type { CoachAIConfig, CoachAIProvider } from '@/utils/coachAI';
 import { handleError } from '@/utils/handleError';
 import { effectiveUseMusclogGateway } from '@/utils/musclogGatewayAvailability';
@@ -190,13 +192,32 @@ const PROVIDER_PROBES: Record<CoachAIProvider, () => Promise<ProviderBuilder | n
 export class AiService {
   static async getAiConfig(): Promise<CoachAIConfig | null> {
     try {
-      const [builders, language] = await Promise.all([
+      const [probed, order, fallbackEnabled, language] = await Promise.all([
         Promise.all(AI_PROVIDER_KINDS.map((provider) => PROVIDER_PROBES[provider]())),
+        SettingsService.get(SETTINGS.aiProviderOrder),
+        SettingsService.get(SETTINGS.aiFallback),
         SettingsService.getLanguage(),
       ]);
-      const build = builders.find((candidate) => candidate !== null);
+      const builders = new Map(AI_PROVIDER_KINDS.map((kind, index) => [kind, probed[index]]));
+      const usable = parseAiProviderOrder(order).flatMap((provider) => {
+        const build = builders.get(provider);
 
-      return build ? await build(language) : null;
+        return build ? [{ provider, build: () => build(language) }] : [];
+      });
+      const [primary, ...fallbacks] = usable;
+      if (!primary) {
+        return null;
+      }
+
+      const config = await primary.build();
+
+      if (!fallbackEnabled || fallbacks.length === 0) {
+        return config;
+      }
+
+      ensureFailoverNotice();
+
+      return { ...config, failover: { candidates: fallbacks } };
     } catch (error) {
       // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'AiService.getAiConfig');

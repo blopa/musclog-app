@@ -2,6 +2,7 @@ import i18n, { DEFAULT_LANG } from '@/lang/lang';
 
 import { notifyUserFacingAiError } from './aiErrorNotice';
 import { AiCancelledError } from './aiErrors';
+import { withFailover } from './aiFailover';
 import { reviewAndRevise, runSamples, sameValue } from './aiPasses';
 import { getExtractionArbiterMessage, getPlanReviewInstruction } from './aiReviewPrompts';
 import { EXTRACTION_FIRST_READINGS, extractionSamples, THINKING_PIPELINE } from './aiThinkingLevel';
@@ -132,7 +133,7 @@ async function runInsight(
   );
 }
 
-export async function getNutritionInsights(
+async function getNutritionInsightsJob(
   config: CoachAIConfig,
   startDate: string,
   endDate: string,
@@ -153,7 +154,9 @@ export async function getNutritionInsights(
   );
 }
 
-export async function generateMealPlan(
+export const getNutritionInsights = withFailover(getNutritionInsightsJob);
+
+async function generateMealPlanJob(
   config: CoachAIConfig,
   history: ChatHistoryEntry[],
   macroTargets?: { calories: number; protein: number; carbs: number; fat: number; fiber: number },
@@ -191,7 +194,9 @@ export async function generateMealPlan(
   });
 }
 
-export async function generateWorkoutPlan(
+export const generateMealPlan = withFailover(generateMealPlanJob, { cloud: true });
+
+async function generateWorkoutPlanJob(
   config: CoachAIConfig,
   history: ChatHistoryEntry[],
   context: 'nutrition' | 'exercise' | 'general' = 'exercise'
@@ -224,7 +229,9 @@ export async function generateWorkoutPlan(
   });
 }
 
-export async function calculateNextWorkoutVolume(
+export const generateWorkoutPlan = withFailover(generateWorkoutPlanJob, { cloud: true });
+
+async function calculateNextWorkoutVolumeJob(
   config: CoachAIConfig,
   workoutTitle: string,
   completedWorkoutData: any
@@ -256,7 +263,11 @@ export async function calculateNextWorkoutVolume(
   });
 }
 
-export async function getWorkoutInsights(
+export const calculateNextWorkoutVolume = withFailover(calculateNextWorkoutVolumeJob, {
+  cloud: true,
+});
+
+async function getWorkoutInsightsJob(
   config: CoachAIConfig,
   workoutTitle: string
 ): Promise<string | null> {
@@ -267,7 +278,9 @@ export async function getWorkoutInsights(
   );
 }
 
-export async function getRecentWorkoutInsights(
+export const getWorkoutInsights = withFailover(getWorkoutInsightsJob);
+
+async function getRecentWorkoutInsightsJob(
   config: CoachAIConfig,
   workoutLogId: string,
   stream?: CoachStream
@@ -283,7 +296,9 @@ export async function getRecentWorkoutInsights(
   );
 }
 
-export async function getRecentWorkoutsInsights(
+export const getRecentWorkoutInsights = withFailover(getRecentWorkoutInsightsJob);
+
+async function getRecentWorkoutsInsightsJob(
   config: CoachAIConfig,
   startDate: string,
   endDate: string,
@@ -304,7 +319,9 @@ export async function getRecentWorkoutsInsights(
   );
 }
 
-export async function getWorkoutVolumeInsights(
+export const getRecentWorkoutsInsights = withFailover(getRecentWorkoutsInsightsJob);
+
+async function getWorkoutVolumeInsightsJob(
   config: CoachAIConfig,
   workoutTitle: string
 ): Promise<string | null> {
@@ -314,6 +331,8 @@ export async function getWorkoutVolumeInsights(
     })
   );
 }
+
+export const getWorkoutVolumeInsights = withFailover(getWorkoutVolumeInsightsJob);
 
 async function extractWithConsensus<T>(
   config: CoachAIConfig,
@@ -385,7 +404,7 @@ async function extractWithConsensus<T>(
   }
 }
 
-export async function extractMacrosFromLabelPhoto(
+async function extractMacrosFromLabelPhotoJob(
   config: CoachAIConfig,
   base64Image: string,
   context?: MealPhotoContext | null
@@ -410,7 +429,11 @@ export async function extractMacrosFromLabelPhoto(
   });
 }
 
-export async function extractMacrosFromLabelText(
+export const extractMacrosFromLabelPhoto = withFailover(extractMacrosFromLabelPhotoJob, {
+  vision: true,
+});
+
+async function extractMacrosFromLabelTextJob(
   config: CoachAIConfig,
   ocrText: string,
   context?: MealPhotoContext | null
@@ -440,7 +463,9 @@ export async function extractMacrosFromLabelText(
   });
 }
 
-export async function parsePastWorkouts(
+export const extractMacrosFromLabelText = withFailover(extractMacrosFromLabelTextJob);
+
+async function parsePastWorkoutsJob(
   config: CoachAIConfig,
   userMessage: string,
   exerciseNames: string[]
@@ -465,7 +490,9 @@ export async function parsePastWorkouts(
   });
 }
 
-export async function parsePastNutrition(
+export const parsePastWorkouts = withFailover(parsePastWorkoutsJob);
+
+async function parsePastNutritionJob(
   config: CoachAIConfig,
   userMessage: string
 ): Promise<ParsedNutrition[] | null> {
@@ -489,7 +516,9 @@ export async function parsePastNutrition(
   });
 }
 
-export async function parseRetrospectiveNutrition(
+export const parsePastNutrition = withFailover(parsePastNutritionJob);
+
+async function parseRetrospectiveNutritionJob(
   config: CoachAIConfig,
   userMessage: string,
   targetDate: string
@@ -514,7 +543,9 @@ export async function parseRetrospectiveNutrition(
   });
 }
 
-export async function getMealCritique(
+export const parseRetrospectiveNutrition = withFailover(parseRetrospectiveNutritionJob);
+
+async function getMealCritiqueJob(
   config: CoachAIConfig,
   mealType: string,
   foods: { name: string; gramWeight: number }[],
@@ -539,3 +570,5 @@ export async function getMealCritique(
     );
   });
 }
+
+export const getMealCritique = withFailover(getMealCritiqueJob);

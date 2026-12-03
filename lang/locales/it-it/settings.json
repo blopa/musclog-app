@@ -457,6 +457,27 @@
         "body": "Quando usi una funzione AI, ciò di cui ha bisogno viene inviato a {{provider}} con la tua chiave API: i tuoi messaggi e le foto dei pasti, oltre a dettagli come età, sesso, peso, massa grassa, allenamenti e pasti, inclusi quelli importati da Health Connect o Apple Health. {{provider}} lo tratta secondo i propri termini e la propria informativa sulla privacy, e si applicano le sue regole sull'età.",
         "localBody": "Quando usi una funzione AI, ciò di cui ha bisogno viene inviato all'indirizzo del server che hai impostato: i tuoi messaggi e le foto dei pasti, oltre a dettagli come età, sesso, peso, massa grassa, allenamenti e pasti, inclusi quelli importati da Health Connect o Apple Health. Chi gestisce quel server può vederli. Un indirizzo che inizia con http:// li invia senza crittografia.",
         "confirm": "Accetta e usa"
+      },
+      "order": {
+        "title": "Chi risponde per primo",
+        "description": "Il primo fornitore che hai attivato risponde alle tue richieste AI. Sposta i fornitori su o giù per cambiare l'ordine.",
+        "moveUp": "Sposta {{provider}} su",
+        "moveDown": "Sposta {{provider}} giù",
+        "reset": "Torna all'ordine predefinito",
+        "providers": {
+          "hosted": "Musclog Iron",
+          "gateway": "Piano gratuito Musclog",
+          "on-device": "AI sul dispositivo",
+          "local": "Server locale",
+          "gemini": "Google Gemini",
+          "openai": "OpenAI",
+          "claude": "Claude"
+        }
+      },
+      "fallback": {
+        "toggle": "Prova il successivo se fallisce",
+        "toggleSubtitle": "Se il primo fornitore non riesce a rispondere (nessuna connessione, timeout, crediti esauriti), la stessa richiesta viene inviata al successivo della lista. Il tuo testo e le eventuali foto vanno quindi a quel fornitore. Vengono usati solo i fornitori che hai attivato, e i piani non vengono mai passati all'AI sul dispositivo.",
+        "used": "{{from}} non ha risposto, quindi ha risposto {{to}}."
       }
     },
     "aiBehavior": {

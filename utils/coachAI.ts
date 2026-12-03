@@ -24,6 +24,7 @@ import {
   OnDeviceUnavailableError,
   rethrowUserFacingAiError,
 } from './aiErrors';
+import { type FailoverPlan, recordProviderFailure, withFailover } from './aiFailover';
 import { reviewAndRevise, sameValue } from './aiPasses';
 import { getChatReviewInstruction, getInsightFactCheckInstruction } from './aiReviewPrompts';
 import { reportAiEvent } from './aiTelemetry';
@@ -165,6 +166,7 @@ type CoachAIConfigFields = {
   background?: boolean;
   hostedConsentVersion?: number;
   redactDump?: boolean;
+  failover?: FailoverPlan;
 };
 
 type OnDeviceFields = {
@@ -278,6 +280,7 @@ export type CoachResponse = {
   sumMsg?: string;
   sumUserMsg?: string;
   rememberMe?: string;
+  providerFailed?: true;
 };
 
 export type CoachStream = {
@@ -651,14 +654,22 @@ async function runPrepared<C extends Completion>(
       }
     : call.once;
   const signal = config.signal ?? new AbortController().signal;
-  const { usage, ...completion } = call.unmanaged
-    ? await attempt(signal, () => {}, { signal })
-    : await withLlmRetry(
-        operation,
-        config,
-        attempt,
-        sink ? { hasStreamed: sink.hasEmitted } : undefined
-      );
+  let sent: Sent<C>;
+  try {
+    sent = call.unmanaged
+      ? await attempt(signal, () => {}, { signal })
+      : await withLlmRetry(
+          operation,
+          config,
+          attempt,
+          sink ? { hasStreamed: sink.hasEmitted } : undefined
+        );
+  } catch (error) {
+    recordProviderFailure(config, error, sink?.hasEmitted() ?? false);
+    throw error;
+  }
+
+  const { usage, ...completion } = sent;
 
   noteUsage(config, operation, usage);
   await dump('response', completion);
@@ -1634,7 +1645,7 @@ function cloudChatTransport(
   };
 }
 
-export async function sendCoachMessage(
+async function sendCoachMessageJob(
   config: CoachAIConfig,
   history: ChatHistoryEntry[],
   userMessage: string,
@@ -1704,6 +1715,10 @@ export async function sendCoachMessage(
   }
 }
 
+export const sendCoachMessage = withFailover(sendCoachMessageJob, {
+  isFailure: (reply) => reply.providerFailed === true,
+});
+
 async function failedCoachReply(
   error: unknown,
   config: CoachAIConfig,
@@ -1735,6 +1750,7 @@ async function failedCoachReply(
   return {
     msg4User: i18n.t('errors.aiProcessingError'),
     sumMsg: i18n.t('errors.aiProcessingErrorTitle'),
+    providerFailed: true,
   };
 }
 
