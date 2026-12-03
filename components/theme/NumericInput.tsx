@@ -2,7 +2,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TextInputInstance } from 'react-native';
-import { Pressable, Text, TextInput as RNTextInput, TextInput, View } from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
 type TestNumericInputProps = {

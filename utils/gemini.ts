@@ -1,7 +1,5 @@
 import {
   Content,
-  GenerateContentConfig,
-  GenerateContentParameters,
   GoogleGenAI,
   HarmBlockThreshold,
   HarmCategory,

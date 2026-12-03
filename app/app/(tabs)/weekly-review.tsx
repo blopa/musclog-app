@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
-import { BottomPopUp } from '@/components/BottomPopUp';
 import {
   ComebackDeficitOffer,
   isDeficitOfferDue,

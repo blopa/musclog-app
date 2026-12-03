@@ -5,10 +5,8 @@
 import * as React from 'react';
 import {
   ColorSchemeName,
-  TextInput,
   TextInputProps,
   TextStyle,
-  ViewProps,
   ViewStyle,
 } from 'react-native';
 

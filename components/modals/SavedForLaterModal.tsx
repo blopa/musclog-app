@@ -11,7 +11,7 @@ import { TrackSavedForLaterFoodMealModal } from '@/components/modals/TrackSavedF
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
-import { MealType, SavedForLaterGroup, SavedForLaterItem } from '@/database/models';
+import { MealType, SavedForLaterGroup } from '@/database/models';
 import { SavedForLaterService } from '@/database/services/SavedForLaterService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
@@ -19,7 +19,6 @@ import { useTheme } from '@/hooks/useTheme';
 import { formatLocalCalendarDayIso, localCalendarDayDateFromDayKeyMs } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
 
-import { MoveCopyMealModal } from './MoveCopyMealModal';
 
 type SavedForLaterModalProps = {
   visible: boolean;

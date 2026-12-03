@@ -5,6 +5,7 @@ const expoConfig = require('eslint-config-expo/flat');
 const localRulesPlugin = require('./eslint-rules');
 const simpleImportSort = require('eslint-plugin-simple-import-sort');
 const noRelativeImportPaths = require('eslint-plugin-no-relative-import-paths');
+const unusedImports = require('eslint-plugin-unused-imports');
 
 module.exports = defineConfig([
   expoConfig,
@@ -42,6 +43,7 @@ module.exports = defineConfig([
       local: localRulesPlugin,
       'simple-import-sort': simpleImportSort,
       'no-relative-import-paths': noRelativeImportPaths,
+      'unused-imports': unusedImports,
     },
     rules: {
       'react/display-name': 'off',
@@ -80,6 +82,21 @@ module.exports = defineConfig([
       ],
       // turn off other conflicting sort rules
       'sort-imports': 'off',
+      // Remove unused imports (fixable); the plugin's no-unused-vars replaces the two base rules
+      // so an unused import is reported once, with Expo's options unchanged.
+      'no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-vars': 'off',
+      'unused-imports/no-unused-imports': 'warn',
+      'unused-imports/no-unused-vars': [
+        'warn',
+        {
+          vars: 'all',
+          args: 'none',
+          ignoreRestSiblings: true,
+          caughtErrors: 'all',
+          caughtErrorsIgnorePattern: '^_',
+        },
+      ],
       'react-hooks/exhaustive-deps': [
         'warn',
         // { enableDangerousAutofixThisMayCauseInfiniteLoops: true },
@@ -103,6 +120,15 @@ module.exports = defineConfig([
       'utils/voiceCommand/spokenCardio.ts',
     ],
     rules: { 'local/no-long-block-comment': 'error' },
+  },
+  {
+    files: ['**/*.ts', '**/*.tsx', '**/*.d.ts'],
+    rules: {
+      'unused-imports/no-unused-vars': [
+        'warn',
+        { vars: 'all', args: 'none', ignoreRestSiblings: true, caughtErrors: 'all' },
+      ],
+    },
   },
   {
     // TypeScript already reports a missing member of a namespace import, and this rule is one of
