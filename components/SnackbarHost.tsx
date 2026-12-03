@@ -15,7 +15,6 @@ export function SnackbarHost() {
   const [id] = useState(() => ++lastHostId);
   const registerHost = layer?.registerHost;
 
-   
   useEffect(() => registerHost?.(id), [registerHost, id]);
 
   if (Platform.OS === 'web' || !layer || layer.topHostId !== id || layer.snackbars.length === 0) {

@@ -101,7 +101,6 @@ function ScannerCamera({
   const hasTorch = device?.hasTorch ?? false;
 
   useEffect(() => {
-     
     onTorchAvailabilityChange?.(hasTorch);
   }, [hasTorch, onTorchAvailabilityChange]);
 

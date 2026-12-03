@@ -93,7 +93,6 @@ export function EditPersonalInfoBody({
 
   useEffect(() => {
     if (onFormChange) {
-       
       onFormChange({
         fullName,
         email,

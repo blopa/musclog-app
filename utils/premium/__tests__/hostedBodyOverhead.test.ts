@@ -108,7 +108,6 @@ describe('hosted request body overhead', () => {
     const body = mockCreate.mock.calls[0][0];
     const measured = new TextEncoder().encode(JSON.stringify(body)).length;
 
-     
     console.info(`[hostedBodyOverhead] measured non-photo bytes: ${measured}`);
     expect(measured + HOSTED_CUSTOM_PROMPT_ALLOWANCE_BYTES).toBeLessThanOrEqual(
       HOSTED_BODY_OVERHEAD_BYTES

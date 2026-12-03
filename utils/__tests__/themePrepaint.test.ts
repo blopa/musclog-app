@@ -110,7 +110,6 @@ describe('themePrepainter', () => {
       variables: themeCssVariables['kinetic-shock'] as Record<string, string>,
     });
 
-     
     new Function(
       `(${themePrepainter.toString()})(${JSON.stringify(THEME_MIRROR_STORAGE_KEY)}, ${JSON.stringify(
         fallbacks

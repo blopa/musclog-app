@@ -50,7 +50,6 @@ export function EditFitnessGoalsBody({ initialData, onFormChange }: EditFitnessG
   const [isActivityPickerVisible, setIsActivityPickerVisible] = useState(false);
 
   useEffect(() => {
-     
     onFormChange?.({
       weightGoal,
       fitnessGoal,

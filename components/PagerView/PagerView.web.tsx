@@ -70,7 +70,6 @@ export const PagerView = forwardRef<PagerViewRef, PagerViewProps>(
         currentPage === initialPage &&
         currentPage === previousPageRef.current
       ) {
-         
         onPageSelected({ nativeEvent: { position: currentPage } });
       }
     }, [currentPage, initialPage, onPageSelected]);

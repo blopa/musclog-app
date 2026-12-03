@@ -98,7 +98,7 @@ export function DatePickerModal({
     }
 
     let cancelled = false;
-     
+
     loadDayStatuses(new Date(gridStartMs), new Date(gridEndMs))
       .then((statuses) => {
         if (!cancelled) {

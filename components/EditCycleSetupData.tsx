@@ -55,7 +55,6 @@ export function EditCycleSetupData({
   const [goals, setGoals] = useState<CycleGoal[]>(initialData?.goals ?? []);
 
   useEffect(() => {
-     
     onFormChange?.({
       lastPeriodStartDate: selectedDate,
       cycleLength,
