@@ -60,13 +60,27 @@ The head is trained on exactly the encoder file published in `data/voiceRouterMo
 revision, file and SHA-256), because the phone embeds each message with that same file. A head trained on another
 encoder file would give wrong numbers on the phone. The app's vector reader ignores any vector file whose recorded encoder hash differs from the downloaded file.
 
-## Lookup vectors
+## Training on Linux (the maintainer's steps)
 
-`train.sh` has no `--vectors` flag yet. Run the vector builder yourself with the venv python and the values
-`train.sh` prints for the server, the encoder file and its SHA-256:
+Needs `uv` installed. Run the smoke check first, then the full training:
+
+    coach-context-model/training/train.sh --smoke
+    coach-context-model/training/train.sh
+
+Both are resumable. Then build the lookup vectors. `train.sh` has no `--vectors` flag and does not print these
+values, so take them from its variables: `SERVER` (the llama-server binary it used, or `LLAMA_SERVER`), `GGUF`
+(`$COACH_WORK/encoder/<file>`), and `ENCODER_SUM`, the `sha256` in `data/voiceRouterModel.json`:
 
     "$COACH_WORK/venv/bin/python" -I coach-context-model/training/build_vectors.py \
         --server "$SERVER" --gguf "$GGUF" --encoder-sha256 "$ENCODER_SUM" --work "$COACH_WORK"
+
+Then commit `data/coachContextHead.json`, `data/coachExerciseVectors.json`, `data/coachAppHelp.json` and
+`training/results/REPORT.md`. The test `utils/coachContext/__tests__/committedHead.test.ts` fails if the committed
+head is a smoke head or was trained for another encoder file, so run it before committing.
+
+## Lookup vectors
+
+Vectors are built by `training/build_vectors.py`, run as shown in the training section above.
 
 Add `--all-languages` to also write `$COACH_WORK/out/coachExerciseVectorsAll.json` (every exercise name in every
 bundled language, for a benchmark; not committed). The builder writes `data/coachExerciseVectors.json`
@@ -81,6 +95,28 @@ Rerun the script after changing `appHelpSnippets.json` or the exercise catalogue
 - Keep one sentence per line, no duplicates, no names, phone numbers or anything about periods outside `none`.
 - Never copy sentences from an `eval/` file into a training file.
 - Keep each batch about the same mix of labels.
+
+## Replay (end to end, on a chat model)
+
+`training/replay.py` runs the routed coach context through a small chat model: for each case of the emitted
+prompts file it asks the reply under four system prompts (`today`, `none`, `gold`, `head`) and writes the reply,
+the prompt tokens and the timings. Scoring is not automated; the Markdown puts each reply beside its rubric.
+
+1. Emit the prompts file: `COACH_REPLAY_OUT=$COACH_WORK/replay-prompts.json npx jest --selectProjects node --runTestsByPath utils/__tests__/coachReplayRouting.test.ts`
+2. Run it: `coach-context-model/training/train.sh --replay /path/to/chat.gguf`
+
+Flags of `replay.py` (run it directly with the same `--server`, `--gguf`, `--encoder-sha256` and `--work` values as
+`train.sh` prints): `--chat-model`, `--prompts` (default `$WORK/replay-prompts.json`), `--head` (default
+`data/coachContextHead.json`; the head condition is skipped when the head is the untrained placeholder), `--ctx 4096`,
+`--max-tokens 200`, `--temperature 0`, `--out` (default `$WORK/replay`), `--cases a,b`, `--label` (names the result
+files, default the chat model's file name) and `--follow-up carry|twoTurns|none` (default `carry`, as the app does).
+
+The head's embeddings are computed first with the encoder server, which then stops; the chat server starts only after.
+Results go to `$OUT/replay-<label>.json` (rows and routing) and `$OUT/replay-<label>.md`. A rerun skips rows already
+present for the same settings and prompts file; a changed setting or prompts file stops the run instead of mixing results.
+
+Check the fitting, the decision and the follow-up rules without a server: `python3 -I coach-context-model/training/replay.py --selftest`
+(add `--prompts PATH` to also check that the Python fit reproduces every case's gold fit).
 
 ## Licence
 

@@ -68,9 +68,9 @@
     },
     "routerModel": {
       "heading": "Recomendado: roteamento inteligente",
-      "description": "Um modelo pequeno que lê o que você pede e entende o que você quer dizer, no seu celular. Ele escolhe a ação dos seus comandos de voz com mais precisão e funciona com a IA que você usa, inclusive o Musclog Iron e a Apple Intelligence. A IA continua lendo os detalhes, como a refeição ou o alimento.",
+      "description": "Um modelo pequeno que lê o que você pede e entende o que você quer dizer, no seu celular. Ele escolhe a ação dos seus comandos de voz e ajuda a IA do seu celular a olhar só a parte dos seus dados a que a pergunta se refere. A IA continua lendo os detalhes, como a refeição ou o alimento.",
       "state": {
-        "ready": "Pronto. O roteamento inteligente escolhe a ação dos seus comandos de voz."
+        "ready": "Pronto. O roteamento inteligente ajuda os comandos de voz e a IA do seu celular."
       },
       "actions": {
         "delete": "Excluir o roteamento inteligente"

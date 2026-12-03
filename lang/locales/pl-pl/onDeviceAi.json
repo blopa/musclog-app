@@ -68,9 +68,9 @@
     },
     "routerModel": {
       "heading": "Zalecane: inteligentne kierowanie",
-      "description": "Mały model, który czyta, o co prosisz, i rozumie, co masz na myśli, bezpośrednio na telefonie. Pewniej wybiera czynność dla poleceń głosowych i działa z każdą AI, której używasz, w tym z Musclog Iron i Apple Intelligence. Szczegóły, na przykład posiłek lub produkt, nadal odczytuje AI.",
+      "description": "Mały model, który czyta, o co prosisz, i rozumie, co masz na myśli, bezpośrednio na telefonie. Wybiera czynność dla poleceń głosowych i pomaga AI na telefonie sprawdzić tylko tę część Twoich danych, której dotyczy pytanie. Szczegóły, na przykład posiłek lub produkt, nadal odczytuje AI.",
       "state": {
-        "ready": "Gotowe. Inteligentne kierowanie wybiera czynność dla Twoich poleceń głosowych."
+        "ready": "Gotowe. Inteligentne kierowanie pomaga poleceniom głosowym i AI na telefonie."
       },
       "actions": {
         "delete": "Usuń inteligentne kierowanie"

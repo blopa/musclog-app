@@ -68,9 +68,9 @@
     },
     "routerModel": {
       "heading": "Empfohlen: intelligentes Routing",
-      "description": "Ein kleines Modell, das liest, was du fragst, und versteht, was du meinst, direkt auf deinem Gerät. Es wählt die Aktion für deine Sprachbefehle zuverlässiger aus und funktioniert mit jeder KI, die du nutzt, auch mit Musclog Iron und Apple Intelligence. Die Details, etwa die Mahlzeit oder das Lebensmittel, liest weiterhin die KI.",
+      "description": "Ein kleines Modell, das liest, was du fragst, und versteht, was du meinst, direkt auf deinem Gerät. Es wählt die Aktion für deine Sprachbefehle aus und hilft der KI auf deinem Gerät, nur den Teil deiner Daten anzuschauen, um den es in einer Frage geht. Die Details, etwa die Mahlzeit oder das Lebensmittel, liest weiterhin die KI.",
       "state": {
-        "ready": "Bereit. Intelligentes Routing wählt die Aktion für deine Sprachbefehle aus."
+        "ready": "Bereit. Intelligentes Routing hilft Sprachbefehlen und der KI auf deinem Gerät."
       },
       "actions": {
         "delete": "Intelligentes Routing löschen"

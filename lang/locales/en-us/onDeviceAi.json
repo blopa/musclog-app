@@ -68,9 +68,9 @@
     },
     "routerModel": {
       "heading": "Recommended: Smart routing",
-      "description": "A small model that reads what you ask and works out what you mean, on your phone. It picks the action for your voice commands more reliably, and it works with whichever AI you use, including Musclog Iron and Apple Intelligence. The AI still reads the details, such as the meal or the food.",
+      "description": "A small model that reads what you ask and works out what you mean, on your phone. It picks the action for your voice commands and helps the AI on your phone look at the part of your data a question is about. The AI still reads the details, such as the meal or the food.",
       "state": {
-        "ready": "Ready. Smart routing picks the action for your voice commands."
+        "ready": "Ready. Smart routing helps voice commands and the AI on your phone."
       },
       "actions": {
         "delete": "Delete Smart routing"

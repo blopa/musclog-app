@@ -68,9 +68,9 @@
     },
     "routerModel": {
       "heading": "Consigliato: instradamento intelligente",
-      "description": "Un modello piccolo che legge ciò che chiedi e capisce cosa intendi, direttamente sul telefono. Sceglie con più affidabilità l’azione per i tuoi comandi vocali e funziona con qualsiasi IA tu usi, inclusi Musclog Iron e Apple Intelligence. L’IA legge ancora i dettagli, come il pasto o l’alimento.",
+      "description": "Un modello piccolo che legge ciò che chiedi e capisce cosa intendi, direttamente sul telefono. Sceglie l’azione per i tuoi comandi vocali e aiuta l’IA sul telefono a guardare solo la parte dei tuoi dati a cui si riferisce una domanda. L’IA legge ancora i dettagli, come il pasto o l’alimento.",
       "state": {
-        "ready": "Pronto. L’instradamento intelligente sceglie l’azione per i tuoi comandi vocali."
+        "ready": "Pronto. L’instradamento intelligente aiuta i comandi vocali e l’IA sul telefono."
       },
       "actions": {
         "delete": "Elimina l’instradamento intelligente"

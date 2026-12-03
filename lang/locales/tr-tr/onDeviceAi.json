@@ -68,9 +68,9 @@
     },
     "routerModel": {
       "heading": "Önerilen: akıllı yönlendirme",
-      "description": "Ne istediğinizi okuyup ne kastettiğinizi anlayan küçük bir model, telefonunuzda çalışır. Sesli komutlarınız için işlemi daha güvenilir seçer ve kullandığınız yapay zekâ ne olursa olsun çalışır; Musclog Iron ve Apple Intelligence dahil. Yemek veya besin gibi ayrıntıları yapay zekâ okumaya devam eder.",
+      "description": "Ne istediğinizi okuyup ne kastettiğinizi anlayan küçük bir model, telefonunuzda çalışır. Sesli komutlarınız için işlemi seçer ve telefonunuzdaki yapay zekânın, sorunun ilgili olduğu veri parçasına bakmasına yardım eder. Yemek veya besin gibi ayrıntıları yapay zekâ okumaya devam eder.",
       "state": {
-        "ready": "Hazır. Akıllı yönlendirme sesli komutlarınız için işlemi seçer."
+        "ready": "Hazır. Akıllı yönlendirme sesli komutlara ve telefonunuzdaki yapay zekâya yardımcı olur."
       },
       "actions": {
         "delete": "Akıllı yönlendirmeyi sil"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Trains the coach context head. See ../README.md.   ./train.sh [--smoke]
+# Trains the coach context head. See ../README.md.   ./train.sh [--smoke | --vectors | --replay MODEL.gguf]
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
@@ -8,14 +8,26 @@ WORK="${COACH_WORK:-${XDG_CACHE_HOME:-$HOME/.cache}/musclog-coach-context}"
 BUILD=b10256 # the llama.cpp build inside llama.rn 0.12.9
 
 SMOKE=()
-for ARGUMENT in "$@"; do
-  case "$ARGUMENT" in
+SCRIPT=context_head.py
+EXTRA=()
+while [[ $# -gt 0 ]]; do
+  case "$1" in
     --smoke) SMOKE=(--smoke) ;;
+    --vectors) SCRIPT=build_vectors.py ;;
+    --replay)
+      SCRIPT=replay.py
+      EXTRA=(--chat-model "${2:?--replay needs a chat model .gguf}")
+      shift
+      ;;
     *)
-      printf 'Usage: %s [--smoke]\n' "$0" >&2
-      exit 2
+      if [[ $SCRIPT != replay.py ]]; then
+        printf 'Usage: %s [--smoke | --vectors | --replay MODEL.gguf [replay.py options]]\n' "$0" >&2
+        exit 2
+      fi
+      EXTRA+=("$1")
       ;;
   esac
+  shift
 done
 
 if command -v pmset > /dev/null 2>&1; then
@@ -111,5 +123,6 @@ print(r["repository"], r["revision"], r["file"], r["sha256"])' "$RECORD"
 GGUF="$WORK/encoder/$FILE"
 fetch "https://huggingface.co/$REPOSITORY/resolve/$REVISION/$FILE" "$GGUF" "$ENCODER_SUM"
 
-exec "$VENV/bin/python" -I "$HERE/context_head.py" \
-  --server "$SERVER" --gguf "$GGUF" --encoder-sha256 "$ENCODER_SUM" --work "$WORK" ${SMOKE[@]+"${SMOKE[@]}"}
+exec "$VENV/bin/python" -I "$HERE/$SCRIPT" \
+  --server "$SERVER" --gguf "$GGUF" --encoder-sha256 "$ENCODER_SUM" --work "$WORK" \
+  ${SMOKE[@]+"${SMOKE[@]}"} ${EXTRA[@]+"${EXTRA[@]}"}

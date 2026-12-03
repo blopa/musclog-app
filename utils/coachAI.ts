@@ -7,13 +7,16 @@ import { SETTINGS } from '@/constants/settingDefinitions';
 import { DebugDumpService } from '@/database/services/DebugDumpService';
 import { SettingsService } from '@/database/services/SettingsService';
 import i18n, { DEFAULT_LANG } from '@/lang/lang';
+import { loadRoutedCoachContext } from '@/services/coachContext/routedContext';
 import type {
   LocalChatMessage,
   LocalToolCall,
   LocalToolDefinition,
 } from '@/services/localModels/llamaRuntime';
+import { dataBudgetChars } from '@/utils/coachContext/fitBlocks';
 import { type HostedErrorKind, hostedErrorKindOf } from '@/utils/hostedAiError';
 import type { PremiumActionFailure } from '@/utils/premium/premiumState';
+import { coachRules } from '@/utils/rules/coach';
 
 import { type AiEffort, type AiTask, effortFor, type ReasoningEffortValue } from './aiEffort';
 import {
@@ -1618,9 +1621,18 @@ function onDeviceChatTransport(
       painMentioned && providerPolicyFor(config).answersPainWithFixedReply
         ? i18n.t('coach.onDevicePainReply', { lng: config.language })
         : null,
-    systemPrompt: () =>
+    systemPrompt: async () =>
       getChatMessagePromptContent(config.language, undefined, context, 'on-device', {
         painMentioned,
+        routed: await loadRoutedCoachContext({
+          message,
+          previousUserMessage: history.findLast((turn) => turn.role === 'user')?.content ?? null,
+          language: config.language ?? DEFAULT_LANG,
+          budgetChars: dataBudgetChars({
+            contextChars: contextCharsFor(config),
+            systemPromptChars: coachRules.budget.fixedPromptChars,
+          }),
+        }),
       }),
     historyBudget: (reservedChars) => contextCharsFor(config) - reservedChars,
     send: (...request) => sendViaOnDevice(config, ...request),
