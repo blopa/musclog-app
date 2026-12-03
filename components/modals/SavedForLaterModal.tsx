@@ -82,6 +82,7 @@ export function SavedForLaterModal({
       );
       setGroups(resolvedGroups);
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'SavedForLaterModal.fetchGroups');
     } finally {
       setIsLoading(false);
@@ -90,7 +91,7 @@ export function SavedForLaterModal({
 
   useEffect(() => {
     if (visible) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- opening the sheet starts a fetch that sets the loading flag; the rule cannot see through fetchGroups
+      // eslint-disable-next-line react-hooks/set-state-in-effect, @typescript-eslint/no-floating-promises -- opening the sheet starts a fetch that sets the loading flag; the rule cannot see through fetchGroups
       fetchGroups();
     }
   }, [visible]);
@@ -117,6 +118,7 @@ export function SavedForLaterModal({
       setIsDeleteConfirmationVisible(false);
       setSelectedGroup(null);
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'SavedForLaterModal.handleConfirmDelete');
     } finally {
       setIsActionLoading(false);
@@ -134,6 +136,7 @@ export function SavedForLaterModal({
       onTracked?.();
       nested.closeAfterNested();
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'SavedForLaterModal.handleConfirmTrack');
     } finally {
       setIsActionLoading(false);

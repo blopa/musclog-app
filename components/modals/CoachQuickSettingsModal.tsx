@@ -67,6 +67,7 @@ export function CoachQuickSettingsModal({ visible, onClose }: CoachQuickSettings
       });
       onClose();
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'CoachQuickSettingsModal.handleSave', {
         snackbarMessage: t('coach.errors.generalError'),
       });

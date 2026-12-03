@@ -93,10 +93,12 @@ export default function WorkoutSummaryScreen() {
           }
         }
       } catch (e) {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(e, 'workout-summary.healthPrompt');
       }
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     consumeHealthPrompt();
 
     return () => {
@@ -227,6 +229,7 @@ export default function WorkoutSummaryScreen() {
           payloadJson: JSON.stringify(workoutCompletedPayload),
         });
 
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         setUnreadCount('exercise', (prev) => prev + 1);
 
         setShowConfetti(true);
@@ -247,6 +250,7 @@ export default function WorkoutSummaryScreen() {
       }
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     loadWorkoutData();
   }, [i18n.language, i18n.resolvedLanguage, setUnreadCount, t, units, workoutLogId]);
 

@@ -18,6 +18,7 @@ export function resolveHealthActivity(
     return 'running';
   }
 
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (workoutType) {
     case 'strength':
     case 'cardio':

@@ -503,6 +503,7 @@ export function ScannedFoodDetailsModal({
       onAddFood?.({ food: newFood, amount });
       onClose();
     } catch (saveError) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(saveError, 'ScannedFoodDetailsModal.handleAddFood', {
         showSnackbar: false,
       });

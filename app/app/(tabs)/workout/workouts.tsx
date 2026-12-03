@@ -162,6 +162,7 @@ export default function WorkoutsScreen() {
 
   useFocusEffect(
     useCallback(() => {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       WorkoutService.getActiveWorkout().then(setInterruptedWorkoutLog);
     }, [])
   );
@@ -171,6 +172,7 @@ export default function WorkoutsScreen() {
 
   const handleActiveWorkoutExists = useCallback(() => {
     showSnackbar('error', t('workouts.interruptedSession.alreadyActive'));
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     WorkoutService.getActiveWorkout().then(setInterruptedWorkoutLog);
   }, [showSnackbar, t]);
 
@@ -226,6 +228,7 @@ export default function WorkoutsScreen() {
           return;
         }
 
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(err, 'workouts.handleStartWorkout', {
           snackbarMessage: t('errors.somethingWentWrong'),
         });
@@ -597,6 +600,7 @@ export default function WorkoutsScreen() {
               setTodayCardRefreshKey((key) => key + 1);
             } catch (err) {
               console.error('Error discarding interrupted workout:', err);
+              // eslint-disable-next-line @typescript-eslint/no-floating-promises
               handleError(err, 'workouts.discardInterrupted');
               showSnackbar('error', t('errors.somethingWentWrong'));
             } finally {

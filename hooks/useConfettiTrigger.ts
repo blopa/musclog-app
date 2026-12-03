@@ -34,6 +34,7 @@ export function useConfettiTrigger() {
 
   const triggerConfetti = useCallback(
     (activity: ConfettiActivity, delay?: number) => {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       completeActivity(activity).then((isFirst) => {
         if (!isFirst) {
           return;

@@ -105,6 +105,7 @@ function BulkTrackFoodModal({ visible, food, onClose, onTracked }: BulkTrackModa
 
       onTracked(count);
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'NutritionDebug.bulkTrack', {
         snackbarMessage: 'Failed to bulk-track food',
       });

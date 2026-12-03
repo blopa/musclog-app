@@ -167,6 +167,7 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
         }
 
         setState(null);
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(error, 'voiceCommand.findWorkout', { showSnackbar: false });
         showError(t(FAILED_MESSAGE.messageKey));
       }

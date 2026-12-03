@@ -859,6 +859,7 @@ export function getCreateInitialValues(
   entityType: DataLogModalVariant,
   units?: Units
 ): EditFormValues {
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (entityType) {
     case 'chatMessage':
       return { message: '', sender: 'user', context: 'general' };
@@ -938,6 +939,7 @@ export async function createRecord(
   values: EditFormValues,
   context?: SaveRecordContext
 ): Promise<void> {
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (entityType) {
     case 'chatMessage': {
       await ChatService.saveMessage({

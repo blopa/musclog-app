@@ -198,6 +198,7 @@ export function useFoodPortions({
       }
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     loadFoodPortions();
   }, [food]);
 
@@ -226,6 +227,7 @@ export function useFoodPortions({
       }
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     loadAllPortions();
   }, [mode, visible, enableReactivity]);
 

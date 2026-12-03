@@ -55,6 +55,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
 
   useEffect(() => {
     if (!visible) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       flushAllPendingChanges();
     }
   }, [visible, flushAllPendingChanges]);

@@ -55,6 +55,7 @@ async function isWriteSyncEnabled(): Promise<boolean> {
 }
 
 function mealTypeToHC(mealType: MealType): number {
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (mealType) {
     case 'breakfast':
       return 1;
@@ -127,6 +128,7 @@ export async function writeNutritionLogToHealthConnect(
     const [externalId] = await healthConnectService.insertRecords([record]);
     return externalId ? { status: 'written', externalId } : NOT_WRITTEN;
   } catch (err) {
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     handleError(err, 'healthConnectNutrition.android.writeNutritionLogToHealthConnect');
     console.warn('[healthConnectNutrition] writeNutritionLogToHealthConnect failed:', err);
     return NOT_WRITTEN;
@@ -166,6 +168,7 @@ export interface NutritionSyncCounts {
 }
 
 function mapMealType(hcMealType: number | undefined): MealType {
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (hcMealType) {
     case 1:
       return 'breakfast';

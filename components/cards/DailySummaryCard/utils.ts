@@ -46,6 +46,7 @@ export function getMacroGoalStatus(value: number | undefined, goal: number): Goa
 }
 
 export function getProgressBarColor(status: GoalStatus, theme: Theme): string {
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (status) {
     case 'reached':
       return theme.colors.status.brandBright;
@@ -57,6 +58,7 @@ export function getProgressBarColor(status: GoalStatus, theme: Theme): string {
 }
 
 export function getStatusLabel(status: GoalStatus, t: TFunction): string {
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (status) {
     case 'reached':
       return t('dailySummaryCard.goalReached');

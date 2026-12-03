@@ -203,6 +203,7 @@ export function AddExerciseToSessionModal({
       onAdded?.();
       onClose();
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'AddExerciseToSessionModal.handleSubmit', {
         snackbarMessage: err instanceof Error ? err.message : t('common.error'),
       });

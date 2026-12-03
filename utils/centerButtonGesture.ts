@@ -134,6 +134,7 @@ function onMenuMove(
     canSwitch,
   });
 
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (drag.action) {
     case 'up':
       return step(SPENT, 'pressRecorder', 'lockRecorder');
@@ -156,6 +157,7 @@ function onTalkingMove(
     canSwitch,
   });
 
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (drag.action) {
     case 'up':
       return step(SPENT, 'lockRecorder');

@@ -126,6 +126,7 @@ export default function CycleScreen() {
   };
 
   const renderPanel = () => {
+    // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
     switch (panel?.kind) {
       case 'day':
         return <CycleDaySheet visible={panelOpen} onClose={close} day={day} />;

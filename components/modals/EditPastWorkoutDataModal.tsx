@@ -287,6 +287,7 @@ export default function EditPastWorkoutDataModal({
       setIsSaving(false);
     } catch (err) {
       setIsSaving(false);
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'EditPastWorkoutDataModal.handleSave', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });

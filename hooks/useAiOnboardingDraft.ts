@@ -58,6 +58,7 @@ export function useAiOnboardingDraft(mode: AiOnboardingMode): AiOnboardingDraftA
   useEffect(() => {
     let cancelled = false;
     discarded.current = false;
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     readAiDraft(mode).then((saved) => {
       if (cancelled) {
         return;

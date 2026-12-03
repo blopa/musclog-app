@@ -284,6 +284,7 @@ export default function WeeklyReviewScreen() {
             checkinId={open.id}
             onClose={() => {
               closePanel();
+              // eslint-disable-next-line @typescript-eslint/no-floating-promises
               reload();
             }}
           />
@@ -314,6 +315,7 @@ export default function WeeklyReviewScreen() {
             tab="fitness"
             onClose={() => {
               closePanel();
+              // eslint-disable-next-line @typescript-eslint/no-floating-promises
               reload();
             }}
           />
@@ -325,6 +327,7 @@ export default function WeeklyReviewScreen() {
             templateId={data.training.next.template.id}
             onClose={() => {
               closePanel();
+              // eslint-disable-next-line @typescript-eslint/no-floating-promises
               reload();
             }}
           />
@@ -490,6 +493,7 @@ export default function WeeklyReviewScreen() {
                         key: 'weekly-review',
                         label: t('weeklyReview.reminder'),
                         value: reminder,
+                        // eslint-disable-next-line @typescript-eslint/no-misused-promises
                         onValueChange: toggleReminder,
                       },
                     ]}

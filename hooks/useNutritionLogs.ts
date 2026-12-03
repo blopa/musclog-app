@@ -383,6 +383,7 @@ export function useNutritionLogs({
         setTotalCount(allLogs.length);
       }
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'useNutritionLogs.loadLogs');
       console.error('Error loading nutrition logs:', err);
       setLogs([]);
@@ -448,6 +449,7 @@ export function useNutritionLogs({
         setHasMore(newOffset < allLogs.length);
       }
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'useNutritionLogs.loadMoreLogs');
       console.error('Error loading more nutrition logs:', err);
       setHasMore(false);
@@ -473,6 +475,7 @@ export function useNutritionLogs({
 
     if (!enableReactivity || !visible) {
       if (visible && !hasLoadedInitial.current) {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         loadInitialLogs();
         hasLoadedInitial.current = true;
       }
@@ -503,6 +506,7 @@ export function useNutritionLogs({
       }
     } else {
       if (!hasLoadedInitial.current) {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         loadInitialLogs();
         hasLoadedInitial.current = true;
       }
@@ -513,6 +517,7 @@ export function useNutritionLogs({
     const subscription = query.observe().subscribe({
       next: () => {
         if (hasLoadedInitial.current) {
+          // eslint-disable-next-line @typescript-eslint/no-floating-promises
           onRefresh();
         }
       },

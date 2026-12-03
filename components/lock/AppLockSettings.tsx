@@ -34,6 +34,7 @@ export function AppLockSettings() {
         showSnackbar('error', t('lock.settings.noCredential'));
       }
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'AppLockSettings.setScope', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });

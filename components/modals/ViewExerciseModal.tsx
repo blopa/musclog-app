@@ -218,6 +218,7 @@ export default function ViewExerciseModal({
     }
 
     const runLoad = () => {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       loadStatsAndWorkouts(exercise);
     };
 
@@ -369,6 +370,7 @@ export default function ViewExerciseModal({
       return;
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     checkExerciseDependencies(exercise.id).then((warning) => {
       setDependencyWarning(warning);
       setDeleteConfirmVisible(true);
@@ -417,6 +419,7 @@ export default function ViewExerciseModal({
       iconColor: theme.colors.accent.primary,
       title: t('exercises.viewExercise.duplicate'),
       description: t('exercises.viewExercise.duplicateDescription'),
+      // eslint-disable-next-line @typescript-eslint/no-misused-promises
       onPress: handleDuplicate,
     },
     ...(!isAppExercise

@@ -62,6 +62,7 @@ const ACTION_NOTICES: Partial<Record<PremiumActionFailure, PremiumNotice>> = {
 };
 
 function phaseOf(status: PremiumStatus | null): PremiumPhase {
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (status) {
     case null:
       return 'loading';

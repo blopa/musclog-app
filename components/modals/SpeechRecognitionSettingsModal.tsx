@@ -57,6 +57,7 @@ const READY_STATUS_KEYS: Record<SpeechProvider, string> = {
 };
 
 function statusKey(availability: SpeechAvailability): string {
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (availability.readiness) {
     case 'ready':
       return READY_STATUS_KEYS[availability.provider ?? 'system'];

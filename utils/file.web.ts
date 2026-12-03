@@ -190,6 +190,7 @@ export async function detectBarcodes(imageUri: string) {
 
   for (const { patchSize, halfSample, size } of attempts) {
     const result = await new Promise<any>((resolve) => {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       Quagga.decodeSingle(
         {
           src: imageUri,

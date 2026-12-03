@@ -386,6 +386,7 @@ export function AddExerciseModal({ visible, onClose, onAddExercise }: AddExercis
   const setTypeOptions = useMemo(
     () =>
       SET_TYPE_VALUES.map((value) => {
+        // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
         switch (value) {
           case 'warmup':
             return {

@@ -94,6 +94,7 @@ export function PeriodLogModal({
 
       onClose();
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'PeriodLogModal.handleSave', {
         snackbarMessage: t(periodErrorKey(error)),
       });

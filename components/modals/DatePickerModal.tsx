@@ -158,6 +158,7 @@ export function DatePickerModal({
 
   const handleConfirm = () => {
     setIsConfirmLoading(true);
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
     setTimeout(async () => {
       try {
         await onDateSelect(tempSelectedDate);

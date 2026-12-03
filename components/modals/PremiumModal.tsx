@@ -51,6 +51,7 @@ export const PREMIUM_BUSY_KEYS: Record<PremiumBusyLine, string> = {
 };
 
 function toneColor(tone: PremiumNoticeTone | null, theme: Theme): string {
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (tone) {
     case 'error':
       return theme.colors.status.error;
@@ -108,6 +109,7 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
 
     let cancelled = false;
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     Promise.resolve().then(() => {
       if (cancelled || !takePremiumConsentPending()) {
         return;
@@ -226,6 +228,7 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
       disabled={busy}
       loading={busy ? isActing('restore') : undefined}
       onPress={() => {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         premium.restore();
       }}
     />
@@ -263,6 +266,7 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
           align="center"
           disabled={busy}
           onPress={() => {
+            // eslint-disable-next-line @typescript-eslint/no-floating-promises
             premium.restore();
           }}
         />
@@ -287,6 +291,7 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
               disabled={busy}
               loading={busy ? isActing('subscribe') : undefined}
               onPress={() => {
+                // eslint-disable-next-line @typescript-eslint/no-floating-promises
                 premium.subscribe();
               }}
             />
@@ -328,6 +333,7 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
             value: premium.useHostedAi,
             disabled: !((view.canUseHosted && !underAge) || premium.useHostedAi) || busy,
             onValueChange: (on: boolean) => {
+              // eslint-disable-next-line @typescript-eslint/no-floating-promises
               handleToggle(on);
             },
           },

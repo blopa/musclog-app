@@ -86,6 +86,7 @@ export function useMealReviewFoods(
           showSnackbar('error', t(REFUSED_PICKS[result.reason]));
         }
       } catch (error) {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(error, 'useMealReviewFoods.replace', { showSnackbar: false });
         showSnackbar('error', t('food.estimateReview.replaceFailed'));
       } finally {
@@ -106,6 +107,7 @@ export function useMealReviewFoods(
     try {
       await FoodAliasService.remember(picks);
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'useMealReviewFoods.rememberChanged', { showSnackbar: false });
     }
   }, [changedRows, foods]);

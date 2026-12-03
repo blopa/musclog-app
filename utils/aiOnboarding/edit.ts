@@ -40,6 +40,7 @@ export function clearField(draft: OnboardingAnswersDraft, field: FieldKey): Onbo
 }
 
 function toFlat(edit: FieldEdit): Record<string, unknown> | null {
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (edit.field) {
     case 'fullName':
       return { fullName: edit.text };

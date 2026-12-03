@@ -169,6 +169,7 @@ export default function NewExerciseTransitionScreen() {
       }
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     loadData();
   }, [
     params.workoutLogId,

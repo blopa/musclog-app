@@ -161,6 +161,7 @@ export function useWeightPrediction(): UseWeightPredictionResult {
       }
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     check();
   }, []);
 

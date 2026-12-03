@@ -68,6 +68,7 @@ export function useFoodMealTrackingActions({
       onFoodTracked?.();
       showSnackbar('success', t('food.foodDetails.successMessage'));
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, errorContext, {
         snackbarMessage: t('food.foodDetails.errorMessage'),
       });

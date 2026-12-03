@@ -198,6 +198,7 @@ function summaryOf(text: string): string {
 }
 
 function failureMessage(kind: JobKind): string {
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (kind) {
     case 'analyzeProgress':
       return i18n.t('coach.errors.progressInsightFailed');

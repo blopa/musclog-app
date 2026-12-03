@@ -221,6 +221,7 @@ export async function clearStorageCategory(id: ClearableStorageCategoryId): Prom
     throw new Error('Storage cleanup is not available on this platform');
   }
 
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (id) {
     case 'exerciseImages':
       return clearExerciseImages();

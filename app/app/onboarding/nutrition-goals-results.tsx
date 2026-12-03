@@ -119,6 +119,7 @@ export default function NutritionGoalsResults() {
       }
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     loadPlan();
 
     return () => {

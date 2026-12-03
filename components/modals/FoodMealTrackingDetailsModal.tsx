@@ -399,6 +399,7 @@ export function FoodMealTrackingDetailsModal({
       setHasCheckedLocalFood(true);
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     checkLocalFood();
   }, [
     barcode,
@@ -675,6 +676,7 @@ export function FoodMealTrackingDetailsModal({
       }
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     loadMealNutrients();
   }, [
     locale,
@@ -693,6 +695,7 @@ export function FoodMealTrackingDetailsModal({
     }
 
     let cancelled = false;
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     foodLog.getDecryptedSnapshot().then((snap: DecryptedNutritionLogSnapshot) => {
       if (!cancelled) {
         setFoodLogDecrypted(snap);
@@ -1223,6 +1226,7 @@ export function FoodMealTrackingDetailsModal({
         }
       };
 
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       loadDefaultSize();
     }
   }, [
@@ -1355,6 +1359,7 @@ export function FoodMealTrackingDetailsModal({
       }
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     loadServingUnit();
     return () => {
       cancelled = true;

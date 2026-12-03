@@ -100,6 +100,7 @@ export default function QuickBodyStatsScreen() {
       }
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     load();
   }, []);
 

@@ -17,6 +17,7 @@ export async function authenticateForDangerousAction(
     const result = await LocalAuthentication.authenticateAsync({ promptMessage });
     return result.success;
   } catch (error) {
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     handleError(error, errorContext);
     return false;
   }

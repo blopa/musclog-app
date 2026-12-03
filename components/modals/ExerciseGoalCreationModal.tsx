@@ -213,6 +213,7 @@ export default function ExerciseGoalCreationModal({
       setIsLoadingHistory(true);
       setTargetDate(null);
       setHasManuallySetTargetDate(false);
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       Promise.all([
         WorkoutAnalytics.getProgressiveOverloadData(selectedExercise.id),
         WorkoutAnalytics.getRecentFirstSetAverage1RM(selectedExercise.id),

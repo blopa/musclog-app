@@ -102,6 +102,7 @@ export function GenericEditModal({
       await onSave(formValues);
       onClose();
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'GenericEditModal.handleSave', {
         snackbarMessage: error instanceof Error ? error.message : t('common.saveError'),
         snackbarOptions: { subtitle: t('common.saveErrorSubtitle') },

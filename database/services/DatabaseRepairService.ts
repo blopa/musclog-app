@@ -212,6 +212,7 @@ async function reindexTables(tableNames: readonly string[]): Promise<boolean> {
     });
     return true;
   } catch (error) {
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     handleError(error, 'DatabaseRepairService.reindexTables');
     return false;
   }
@@ -288,6 +289,7 @@ async function softDeleteRootRecords(
       const deletedSetIds = collectByTable.get('workout_log_sets') ?? [];
       void deleteBleDataPointsFiles(deletedSetIds).catch(() => {});
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'DatabaseRepairService.softDeleteRootRecords');
     }
   }
@@ -389,6 +391,7 @@ export class DatabaseRepairService {
 
     const promise = runRepair(error, descriptor)
       .catch((repairError) => {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(repairError, 'DatabaseRepairService.repairIfNeeded');
         return {
           attempted: true,
@@ -421,6 +424,7 @@ export async function retryAfterRepair<T>(
   try {
     return await retry();
   } catch (retryError) {
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     handleError(retryError, 'DatabaseRepairService.retryAfterRepair');
     return undefined;
   }

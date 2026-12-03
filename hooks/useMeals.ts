@@ -121,6 +121,7 @@ export function useMeals({
         setTotalCount(allMeals.length);
       }
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'useMeals.loadMeals');
       console.error('Error loading meals:', err);
       setMeals([]);
@@ -156,6 +157,7 @@ export function useMeals({
         setTotalNutrients(undefined);
       }
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'useMeals.loadMealWithFoods');
       console.error('Error loading meal with foods:', err);
       setMeal(null);
@@ -204,6 +206,7 @@ export function useMeals({
         setHasMore(newOffset < allMeals.length);
       }
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'useMeals.loadMoreMeals');
       console.error('Error loading more meals:', err);
       setHasMore(false);
@@ -251,6 +254,7 @@ export function useMeals({
 
     const subscription = query.observe().subscribe({
       next: () => {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         refresh();
       },
       error: (err) => {

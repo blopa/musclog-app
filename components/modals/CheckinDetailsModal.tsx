@@ -115,6 +115,7 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
       }
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     loadData();
   }, [checkinId]);
 
@@ -128,6 +129,7 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
 
   const handleGoalsSave = async (goals: NutritionGoals) => {
     if (!isDynamicNutritionGoalValid(goals)) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(
         new Error(t('nutritionGoals.dynamicRequiredFields')),
         'CheckinDetailsModal.validate',
@@ -166,6 +168,7 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
       triggerConfetti(ConfettiActivity.FIRST_MANUAL_NUTRITION_GOAL);
       nested.closeAfterNested();
     } catch (e) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(e, 'CheckinDetailsModal.handleSave', {
         snackbarMessage: t('nutritionGoals.errorSaving'),
       });

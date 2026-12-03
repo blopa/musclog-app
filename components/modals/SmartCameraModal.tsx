@@ -420,6 +420,7 @@ export default function SmartCameraModal({
       return;
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     takePicture();
   }, [isDraftFull, openSheet, takePicture]);
 
@@ -430,6 +431,7 @@ export default function SmartCameraModal({
       return;
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     pickFromGallery();
   }, [isDraftFull, openSheet, pickFromGallery]);
 
@@ -497,6 +499,7 @@ export default function SmartCameraModal({
       closeAfterNested();
     } catch (error) {
       console.error('Error logging meal:', error);
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'SmartCameraModal.handleLogMeal');
       showSnackbar('error', t('food.aiCamera.mealLoggingFailed'));
       throw error;

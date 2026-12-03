@@ -147,6 +147,7 @@ export default function LandingScreen() {
           router.navigate('/app');
         }
       } catch (error) {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(error, 'landing.initializeApp', {
           snackbarMessage: t('errors.somethingWentWrong'),
         });
@@ -155,7 +156,7 @@ export default function LandingScreen() {
       }
     };
 
-    // eslint-disable-next-line react-you-might-not-need-an-effect/no-initialize-state -- seedProductionData progress callbacks write the state from outside React while the app starts
+    // eslint-disable-next-line react-you-might-not-need-an-effect/no-initialize-state, @typescript-eslint/no-floating-promises -- seedProductionData progress callbacks write the state from outside React while the app starts
     initializeApp();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

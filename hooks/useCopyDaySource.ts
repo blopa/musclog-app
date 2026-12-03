@@ -78,6 +78,7 @@ export function useCopyDaySource({
           setRecentDays([]);
         }
 
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(error, 'copyDay.loadRecentDays', { showSnackbar: false });
       })
       .finally(() => {
@@ -150,6 +151,7 @@ export function useCopyDaySource({
           setSections([]);
         }
 
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(error, 'copyDay.loadSourceDay', { showSnackbar: false });
       } finally {
         if (!cancelled) {
@@ -159,6 +161,7 @@ export function useCopyDaySource({
       }
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     load();
 
     return () => {

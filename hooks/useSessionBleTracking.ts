@@ -217,6 +217,7 @@ export function useSessionBleTracking({
 
         showSnackbar('success', t('workoutSession.trackingSaved', { count: sampleCount }));
       } catch (err) {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(err, 'workout-session.stopTrackingAndSave');
       } finally {
         savingRef.current = false;
@@ -281,6 +282,7 @@ export function useSessionBleTracking({
         appendBleWorkoutSamplesToNdjsonFile(tempFile, samples);
       });
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'workout-session.handleStartTracking');
     }
   }, [clearTrackingTempFile, currentSetData, workoutLog, reps, wit.connectedDevice]);

@@ -736,6 +736,7 @@ export function CoachModal({
 
   useEffect(() => {
     if (visible) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       clearUnreadCount(conversationContext);
     }
   }, [visible, conversationContext, clearUnreadCount]);
@@ -958,6 +959,7 @@ export function CoachModal({
               iconColor: theme.colors.text.primary,
               title: t('coach.message.copy'),
               description: t('coach.message.copyDesc'),
+              // eslint-disable-next-line @typescript-eslint/no-misused-promises
               onPress: async () => {
                 setSelectedMessage(null);
                 await Clipboard.setStringAsync(selectedMessage.text ?? '');
@@ -1076,6 +1078,7 @@ export function CoachModal({
 
       await shareText(lines.join('\n'));
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'CoachModal.handleShareHistory', {
         snackbarMessage: t('coach.share.failed'),
       });
@@ -1107,6 +1110,7 @@ export function CoachModal({
       await clearHistory(conversationContext);
       showSnackbar('success', t('coach.success.historyCleared'));
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'CoachModal.handleConfirmClearHistory', {
         snackbarMessage: t('coach.errors.generalError'),
       });
@@ -1127,6 +1131,7 @@ export function CoachModal({
       await deleteMessage(id);
       showSnackbar('success', t('coach.message.deleted'));
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'CoachModal.handleConfirmDeleteMessage', {
         snackbarMessage: t('coach.errors.generalError'),
       });
@@ -1157,6 +1162,7 @@ export function CoachModal({
         })
       );
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'CoachModal.handleConfirmReport', {
         snackbarMessage: t('coach.errors.generalError'),
       });
@@ -1179,6 +1185,7 @@ export function CoachModal({
         iconColor: theme.colors.text.primary,
         title: t('coach.menu.shareHistory'),
         description: t('coach.menu.shareHistoryDesc'),
+        // eslint-disable-next-line @typescript-eslint/no-misused-promises
         onPress: handleShareHistory,
       },
       {
@@ -1268,6 +1275,7 @@ export function CoachModal({
         isCreditsError ? handleGoToSettings : undefined,
         isCreditsError ? t('coach.goToSettings') : undefined,
         handleSeeAllMeals,
+        // eslint-disable-next-line @typescript-eslint/no-misused-promises
         handleViewMuscles
       ),
     [
@@ -1297,6 +1305,7 @@ export function CoachModal({
         handleViewWorkoutDetails,
         handleViewMealDetails,
         handleSeeAllMeals,
+        // eslint-disable-next-line @typescript-eslint/no-misused-promises
         handleViewMuscles
       ),
     [handleViewWorkoutDetails, handleViewMealDetails, handleSeeAllMeals, handleViewMuscles]
@@ -1308,6 +1317,7 @@ export function CoachModal({
         props,
         theme,
         pendingIntention,
+        // eslint-disable-next-line @typescript-eslint/no-misused-promises
         handleClearIntention,
         attachedImage,
         () => setAttachedImage(null),
@@ -1333,6 +1343,7 @@ export function CoachModal({
         theme,
         composerSeedText,
         clearComposerSeed,
+        // eslint-disable-next-line @typescript-eslint/no-misused-promises
         handleAttachFile,
         pendingIntention === TRACK_MEAL && isAiMealPhotoEnabled && !photoSendInProgress,
         composerResetKey

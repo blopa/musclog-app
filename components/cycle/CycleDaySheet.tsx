@@ -127,6 +127,7 @@ export function CycleDaySheet({ visible, onClose, day }: CycleDaySheetProps) {
         units
       );
     } catch {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(new Error('invalid_observations'), 'CycleDaySheet.validation', {
         sendToSentry: false,
         snackbarMessage: t('cycle.personalize.invalidObservation'),
@@ -144,6 +145,7 @@ export function CycleDaySheet({ visible, onClose, day }: CycleDaySheetProps) {
       promptStartPeriod(day, bleeding);
       onClose();
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'CycleDaySheet.save', {
         sendToSentry: false,
         snackbarMessage: t('errors.somethingWentWrong'),
@@ -160,6 +162,7 @@ export function CycleDaySheet({ visible, onClose, day }: CycleDaySheetProps) {
       await saveDayLog({ ...blankDayLog(day) }, null);
       nested.closeAfterNested();
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'CycleDaySheet.clear', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });

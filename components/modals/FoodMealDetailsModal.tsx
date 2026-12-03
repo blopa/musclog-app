@@ -53,6 +53,7 @@ type FoodMealDetailsModalProps = {
 };
 
 function getMealTypeLabel(mealType: MealType, t: TFunction): string {
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (mealType) {
     case 'breakfast':
       return t('food.meals.breakfast');

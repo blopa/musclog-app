@@ -113,6 +113,7 @@ export default function BodyMetricsHistoryModal({
       return;
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     UserMetricService.getLatest('height').then(async (m) => {
       if (!m) {
         setLatestHeightCm(null);
@@ -124,6 +125,7 @@ export default function BodyMetricsHistoryModal({
     });
 
     if (selectedMetric === 'ffmi') {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       UserMetricService.getLatest('body_fat').then(async (m) => {
         if (!m) {
           setLatestBodyFatPct(null);
@@ -477,6 +479,7 @@ export default function BodyMetricsHistoryModal({
 
   const handleEndReached = useCallback(() => {
     if (hasMore && !isLoadingMore && !isLoading) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       loadMore();
     }
   }, [hasMore, isLoadingMore, isLoading, loadMore]);

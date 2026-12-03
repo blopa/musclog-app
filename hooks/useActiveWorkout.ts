@@ -80,6 +80,7 @@ export function useActiveWorkout(workoutLogId?: string) {
       })
       .catch((err) => {
         console.error('Error getting active workout:', err);
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(err, 'useActiveWorkout.getActiveWorkout');
         setResolvedLogId(null);
         setNoActiveError(err instanceof Error ? err.message : 'Failed to get active workout');

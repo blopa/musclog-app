@@ -26,6 +26,7 @@ export function formatRenewalDate(iso: string | null, locale: string): string | 
 }
 
 function fillColorFor(tone: PremiumUsageTone, theme: Theme): string {
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (tone) {
     case 'error':
       return theme.colors.status.error;

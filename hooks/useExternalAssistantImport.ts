@@ -90,6 +90,7 @@ export function useExternalAssistantImport({
     try {
       return await latest.current.buildInstructions();
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, `${scope}.instructions`);
       return null;
     }
@@ -101,6 +102,7 @@ export function useExternalAssistantImport({
         await Clipboard.setStringAsync(instructions);
         return true;
       } catch (error) {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(error, `${scope}.copy`);
         return false;
       }
@@ -148,6 +150,7 @@ export function useExternalAssistantImport({
     try {
       await shareText(instructions);
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, `${scope}.share`);
     }
   };
@@ -194,6 +197,7 @@ export function useExternalAssistantImport({
 
       setFileError(picked.status === 'tooLarge' ? t(copy.tooLarge) : await acceptText(picked.text));
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, `${scope}.importFile`);
       setFileError(t(copy.fileRead));
     }

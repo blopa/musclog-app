@@ -65,6 +65,7 @@ export function useExerciseGoals({
         }
       }
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'useExerciseGoals.loadGoals');
       console.error('Error loading exercise goals:', err);
       setGoals([]);
@@ -94,6 +95,7 @@ export function useExerciseGoals({
         }
       }
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'useExerciseGoals.loadMoreGoals');
       console.error('Error loading more exercise goals:', err);
       setHasMore(false);
@@ -118,6 +120,7 @@ export function useExerciseGoals({
       .query(Q.where('deleted_at', Q.eq(null)), Q.sortBy('created_at', Q.desc), Q.take(1));
 
     const subscription = query.observe().subscribe({
+      // eslint-disable-next-line @typescript-eslint/no-misused-promises
       next: () => loadInitial(),
       error: (err: Error) => console.error('Error observing exercise goals:', err),
     });

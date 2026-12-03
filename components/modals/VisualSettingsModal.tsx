@@ -207,10 +207,13 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
     }
 
     const available = currentAvailableHomeActions();
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     SettingsService.getNutritionDisplay().then((binary) => {
       setSelectedMacros(binaryToSelectedMacros(binary));
     });
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     SettingsService.getHomeSummaryCard().then(setHomeSummaryCard);
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     SettingsService.getHomeActions().then((raw) => {
       const stored = parseHomeActions(raw);
       const reconciled = reconcileHomeActions(stored, available);
@@ -328,6 +331,7 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
           title: getItemLabel(item),
           description: getItemDescription(item),
           onPress: () => {
+            // eslint-disable-next-line @typescript-eslint/no-floating-promises
             setNavSlot(activeSlot, item);
           },
         }))

@@ -103,6 +103,7 @@ export default function ProgressScreen() {
   const handleSync = async () => {
     try {
       await syncNow({ lookbackDays: 30 });
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       refresh();
     } finally {
       setShowMenu(false);

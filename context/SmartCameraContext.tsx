@@ -54,6 +54,7 @@ export function SmartCameraProvider({ children }: { children: ReactNode }) {
     }
 
     if (permission !== null && !permission.granted) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       requestPermission();
     }
   }, [isVisible, permission, requestPermission]);

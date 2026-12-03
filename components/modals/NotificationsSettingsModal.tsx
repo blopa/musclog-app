@@ -93,6 +93,7 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
 
   useEffect(() => {
     if (!visible) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       flushAllPendingChanges();
       void refreshAllNotifications().catch(() => undefined);
     }

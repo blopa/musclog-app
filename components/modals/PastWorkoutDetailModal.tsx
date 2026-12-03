@@ -494,6 +494,7 @@ export default function PastWorkoutDetailModal({
       }
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     loadInfoMuscles(infoExerciseId);
 
     return () => {
@@ -526,6 +527,7 @@ export default function PastWorkoutDetailModal({
       setAllWorkoutMuscles([...new Set(collected)]);
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     loadAllMuscles();
   }, [workout]);
   const [previewWorkoutData, setPreviewWorkoutData] = useState<{
@@ -625,6 +627,7 @@ export default function PastWorkoutDetailModal({
         });
       }
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'PastWorkoutDetailModal.handleSaveToHealthConnect', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
@@ -870,6 +873,7 @@ export default function PastWorkoutDetailModal({
               await saveSets(workoutId, updates, deletedSetIds);
               reload();
             } catch (err) {
+              // eslint-disable-next-line @typescript-eslint/no-floating-promises
               handleError(err, 'PastWorkoutDetailModal.saveEditedSets', {
                 snackbarMessage: t('errors.somethingWentWrong'),
               });

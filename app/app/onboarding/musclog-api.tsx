@@ -105,6 +105,7 @@ export default function MusclogApiScreen() {
   useEffect(() => {
     if (premiumRequested && premium.useHostedAi && !handedOn.current) {
       handedOn.current = true;
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       finish(false);
     }
   }, [premiumRequested, premium.useHostedAi, finish]);
@@ -112,14 +113,17 @@ export default function MusclogApiScreen() {
   useEffect(() => {
     if (aiSettingsOpened && !aiSettingsOpen && isAiConfigured && !handedOn.current) {
       handedOn.current = true;
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       finish(false);
     }
   }, [aiSettingsOpened, aiSettingsOpen, isAiConfigured, finish]);
 
   const handleContinue = () => {
+    // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
     switch (selected) {
       case 'premium':
         if (premium.useHostedAi) {
+          // eslint-disable-next-line @typescript-eslint/no-floating-promises
           finish(false);
         } else {
           setPremiumRequested(true);
@@ -127,10 +131,12 @@ export default function MusclogApiScreen() {
 
         return;
       case 'free':
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         finish(true);
 
         return;
       default:
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         finish(false);
     }
   };

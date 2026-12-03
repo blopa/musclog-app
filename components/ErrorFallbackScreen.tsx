@@ -19,10 +19,12 @@ export function ErrorFallbackScreen({ error, resetError, errorInfo }: ErrorFallb
   const [showDetails, setShowDetails] = useState(!isProduction());
 
   useEffect(() => {
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     NotificationService.dismissActiveWorkoutNotification();
   }, []);
 
   const handleReload = useCallback(() => {
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     captureMessage('User requested reload after error');
     if (resetError) {
       resetError();

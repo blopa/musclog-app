@@ -26,6 +26,7 @@ export function strengthGenderFactor(
     return FEMALE_STRENGTH_FACTOR_DEFAULT;
   }
 
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (muscleGroupFamily(muscleGroup)) {
     case 'legs':
       return FEMALE_STRENGTH_FACTOR_LEGS;

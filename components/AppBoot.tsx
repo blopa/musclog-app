@@ -118,6 +118,7 @@ export function AppBoot() {
       .then(async () => {
         const activeWorkoutLogId = await getActiveWorkoutLogId();
         if (!activeWorkoutLogId) {
+          // eslint-disable-next-line @typescript-eslint/no-floating-promises
           NotificationService.dismissActiveWorkoutNotification();
         }
 
@@ -172,11 +173,13 @@ export function AppBoot() {
     getLastNotificationResponseAsync()
       .then((response) => {
         if (response) {
+          // eslint-disable-next-line @typescript-eslint/no-floating-promises
           handleNotificationResponse(response);
         }
       })
       .catch((err: unknown) => captureBootException(err, 'NotificationService.coldStartResponse'));
 
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
     const subscription = addNotificationResponseReceivedListener(handleNotificationResponse);
 
     return () => subscription.remove();

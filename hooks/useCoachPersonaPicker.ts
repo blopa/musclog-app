@@ -27,6 +27,7 @@ export function useCoachPersonaPicker() {
 
         return true;
       } catch (error) {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(error, `useCoachPersonaPicker.${context}`, {
           snackbarMessage: t('errors.somethingWentWrong'),
         });
@@ -63,6 +64,7 @@ export function useCoachPersonaPicker() {
 
       return thumbnail.base64 ? dataUriFromBase64(thumbnail.base64) : null;
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'useCoachPersonaPicker.pickAvatar', {
         snackbarMessage: t('coach.personaPicker.custom.errorImage'),
       });

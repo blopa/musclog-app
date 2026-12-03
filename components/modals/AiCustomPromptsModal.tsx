@@ -150,6 +150,7 @@ export function AiCustomPromptsModal({ visible, onClose }: AiCustomPromptsModalP
                           key: `toggle-${prompt.id}`,
                           label: t('settings.aiSettings.promptIsActive'),
                           value: prompt.isActive,
+                          // eslint-disable-next-line @typescript-eslint/no-misused-promises
                           onValueChange: () => togglePromptActive(prompt.id),
                         },
                       ]}

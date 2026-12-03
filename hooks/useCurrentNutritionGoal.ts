@@ -374,6 +374,7 @@ export function useCurrentNutritionGoal({
 
     const subscription = query.observe().subscribe({
       next: () => {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         loadInitialGoals();
       },
       error: (err) => {

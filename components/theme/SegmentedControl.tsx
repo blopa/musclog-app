@@ -41,6 +41,7 @@ export function SegmentedControl({
     trackWidth === null ? null : trackWidth - PILL_TRACK_PADDING,
     {
       fontSize: theme.typography.fontSize.sm,
+      // eslint-disable-next-line @typescript-eslint/no-misused-promises
       chrome: PILL_OPTION_PADDING + (options.some((option) => option.icon) ? PILL_ICON_ROOM : 0),
       gap: PILL_OPTION_GAP,
       fontScale,

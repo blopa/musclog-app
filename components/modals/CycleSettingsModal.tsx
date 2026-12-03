@@ -80,6 +80,7 @@ export function CycleSettingsModal({ visible, onClose }: CycleSettingsModalProps
     try {
       await action();
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, context, { snackbarMessage: t('errors.somethingWentWrong') });
     }
   };
@@ -183,6 +184,7 @@ export function CycleSettingsModal({ visible, onClose }: CycleSettingsModalProps
   };
 
   const renderSub = () => {
+    // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
     switch (sub) {
       case 'context':
         return <CycleContextModal visible onClose={() => setSub(null)} />;

@@ -118,6 +118,7 @@ export function HomeMoodPrompt({ onVisibilityChange }: HomeMoodPromptProps) {
 
     setIsSaving(true);
     setIsDismissed(true);
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
     setTimeout(performSave, 50);
   };
 

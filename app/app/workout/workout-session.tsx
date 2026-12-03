@@ -176,6 +176,7 @@ export default function WorkoutSessionScreen() {
   );
   useEffect(() => {
     if (workoutLog && !workoutLog.completedAt) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       NotificationService.updateActiveWorkoutNotification(
         workoutLog.workoutName || t('freeTraining.title'),
         notificationDuration,
@@ -196,11 +197,14 @@ export default function WorkoutSessionScreen() {
   }, [unfinishedLogId, unfinishedDone, resolvedSetCount, unfinishedName]);
   useEffect(() => {
     if (workoutLog?.id && !workoutLog.completedAt) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       NotificationService.scheduleWorkoutDurationWarning(workoutLog.startedAt);
     }
 
     return () => {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       NotificationService.dismissActiveWorkoutNotification();
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       NotificationService.cancelWorkoutDurationWarning();
     };
   }, [workoutLog?.id, workoutLog?.completedAt, workoutLog?.startedAt]);
@@ -277,6 +281,7 @@ export default function WorkoutSessionScreen() {
 
       await refresh();
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'workout-session.warmups', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
@@ -329,6 +334,7 @@ export default function WorkoutSessionScreen() {
           onClose={close}
           workoutLogId={workoutLog.id}
           onAdded={() => {
+            // eslint-disable-next-line @typescript-eslint/no-floating-promises
             refresh();
             close();
           }}

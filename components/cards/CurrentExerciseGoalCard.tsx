@@ -56,6 +56,7 @@ export function CurrentExerciseGoalCard({
     if (recentAverage1RM != null) {
       setConfirmRecalculateVisible(true);
     } else {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       recalculateBaseline();
     }
   };

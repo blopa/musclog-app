@@ -388,11 +388,13 @@ export function NutritionGoalsBody({
   };
 
   useEffect(() => {
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     UserMetricService.getLatest('height').then((metric) => {
       if (!metric) {
         return;
       }
 
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       metric.getDecrypted().then((dec) => {
         if (dec == null) {
           return;
@@ -405,11 +407,13 @@ export function NutritionGoalsBody({
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     UserMetricService.getLatest('weight').then((metric) => {
       if (!metric) {
         return;
       }
 
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       metric.getDecrypted().then((dec) => {
         if (dec != null) {
           setLatestWeightKg(storedWeightToKg(dec.value, dec.unit));
@@ -417,11 +421,13 @@ export function NutritionGoalsBody({
       });
     });
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     UserMetricService.getLatest('body_fat').then((metric) => {
       if (!metric) {
         return;
       }
 
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       metric.getDecrypted().then((dec) => {
         if (dec != null) {
           setLatestBodyFatPercent(dec.value);
@@ -722,7 +728,8 @@ export function NutritionGoalsBody({
   ]);
 
   const handleSave = useCallback(() => {
-    if (previewUnavailable) return;
+    if (previewUnavailable) {return;}
+
     onSave?.({
       totalCalories: effectiveCalories,
       protein: effectiveProtein,

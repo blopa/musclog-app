@@ -29,6 +29,7 @@ export function useAiGuidedExit(
         discard();
       }
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'useAiGuidedExit');
     }
 

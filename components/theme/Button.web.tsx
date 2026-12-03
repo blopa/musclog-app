@@ -34,6 +34,7 @@ type ThemeButtonProps = {
 };
 
 function getWidthStyle(width: ThemeButtonWidth): React.CSSProperties {
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (width) {
     case 'full':
       return { width: '100%' };

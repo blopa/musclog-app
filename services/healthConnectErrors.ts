@@ -67,6 +67,7 @@ export class HealthConnectError extends Error {
   }
 
   getUserMessage(): string {
+    // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
     switch (this.code) {
       case HealthConnectErrorCode.SDK_NOT_AVAILABLE:
         return i18n.t('snackbar.healthConnect.sdkNotAvailable');

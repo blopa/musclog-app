@@ -55,6 +55,7 @@ export type OnDeviceStatusInput = {
 };
 
 function appleState(availability: AppleAvailability): OnDeviceStatusState {
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (availability) {
     case 'available':
       return 'ready';
@@ -74,6 +75,7 @@ function modelState(model: OnDeviceModelReading, deviceOk: boolean): OnDeviceSta
     return 'unsupported';
   }
 
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (model.state.kind) {
     case 'ready':
       return 'ready';

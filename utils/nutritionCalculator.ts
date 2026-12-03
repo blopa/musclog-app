@@ -71,6 +71,7 @@ export const MIN_CALORIES_FEMALE = 1200;
 export const MIN_CALORIES_MALE = 1500;
 
 function getGenderMinCalories(gender: Gender): number {
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (gender) {
     case 'female':
       return MIN_CALORIES_FEMALE;
@@ -136,6 +137,7 @@ function getForbesC(gender?: Gender): number {
 }
 
 export function getGainFatFraction(liftingExperience?: LiftingExperience): number {
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (liftingExperience) {
     case 'beginner':
       return 0.4;

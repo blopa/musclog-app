@@ -34,6 +34,7 @@ export async function loadFoodLogInstructions(language: string): Promise<string>
       }));
     }
   } catch (error) {
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     handleError(error, 'externalFoodLog.loadFoundationFoods');
   }
 

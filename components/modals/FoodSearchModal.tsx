@@ -387,6 +387,7 @@ export function FoodSearchModal({
     }
 
     let mounted = true;
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     FoodPortionService.get100gPortion().then((portion) => {
       if (mounted) {
         setPortion100gName(portion?.name ?? '100g');
@@ -672,6 +673,7 @@ export function FoodSearchModal({
       }
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     loadSuggestions();
 
     return () => {
@@ -764,6 +766,7 @@ export function FoodSearchModal({
       }
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     transformMeals();
   }, [meals]);
 
@@ -903,6 +906,7 @@ export function FoodSearchModal({
       closeAfterNested();
       showSnackbar('success', t('foodSearch.sameAsYesterdaySuccess'));
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'FoodSearchModal.handleSameAsYesterday', {
         snackbarMessage: t('foodSearch.sameAsYesterdayError'),
       });
@@ -972,10 +976,15 @@ export function FoodSearchModal({
   });
 
   const pagers: Record<PagedSource, { load: () => void; isLoadingMore: boolean }> = {
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
     local: { load: loadMoreLocal, isLoadingMore: isLoadingMoreLocal },
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
     openfood: { load: loadMoreAPI, isLoadingMore: isLoadingMoreAPI },
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
     usda: { load: loadMoreUSDA, isLoadingMore: isLoadingMoreUSDA },
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
     favorites: { load: loadMoreFavoriteFoods, isLoadingMore: isLoadingMoreFavorites },
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
     meals: { load: loadMoreMeals, isLoadingMore: isLoadingMoreMeals },
   };
 

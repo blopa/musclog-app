@@ -240,6 +240,7 @@ export function CreateMealModal({
           }
         })
         .catch((error) => {
+          // eslint-disable-next-line @typescript-eslint/no-floating-promises
           handleError(error, 'CreateMealModal.prefillIngredients', {
             showSnackbar: false,
           });
@@ -418,6 +419,7 @@ export function CreateMealModal({
       onSave?.();
       nested.closeAfterNested();
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'CreateMealModal.handleDeleteMeal', {
         snackbarMessage: t('common.deleteFailed'),
       });
@@ -487,6 +489,7 @@ export function CreateMealModal({
       onClose();
       showSnackbar('success', t('food.quickTrackMeal.successMessage'));
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'CreateMealModal.handleTrack', {
         snackbarMessage: t('food.quickTrackMeal.errorMessage'),
       });
@@ -505,6 +508,7 @@ export function CreateMealModal({
       const permanentUri = await saveMealImage(croppedPath, imageUrl);
       setImageUrl(permanentUri);
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'CreateMealModal.handlePickImage', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
@@ -586,6 +590,7 @@ export function CreateMealModal({
 
       onClose();
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'CreateMealModal.handleSave', {
         snackbarMessage: t('food.createMeal.saveFailed'),
       });
@@ -655,6 +660,7 @@ export function CreateMealModal({
       setIngredients((prev) => [...prev, ...newIngredients]);
       setIsAddFoodVisible(false);
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'CreateMealModal.handleAddFoods', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });

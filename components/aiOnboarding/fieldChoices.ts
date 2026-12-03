@@ -144,6 +144,7 @@ export function formatAnswer(
 ): string | null {
   const { heightCm, weightKg, bodyFatPercent, birthDate, fullName } = draft;
 
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (field) {
     case 'heightCm':
       return heightCm === undefined

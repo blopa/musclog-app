@@ -435,6 +435,7 @@ export class NutritionService {
           totals.byMealType[mealType].alcohol += nutrients.alcohol;
         } catch (error) {
           console.error('Error calculating nutrients for log:', error);
+          // eslint-disable-next-line @typescript-eslint/no-floating-promises
           handleError(error, 'NutritionService.getDailyNutrients.logLoop');
           continue;
         }
@@ -443,6 +444,7 @@ export class NutritionService {
       return totals;
     } catch (error) {
       console.error('Error getting daily nutrients:', error);
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'NutritionService.getDailyNutrients');
       return {
         calories: 0,
@@ -1448,6 +1450,7 @@ export class NutritionService {
         undefined,
         { imageUrl: options.imageUrl }
       ).catch((err) => {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(err, 'NutritionService.logCustomMealsBatch.createMeal');
       });
     }

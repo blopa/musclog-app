@@ -151,6 +151,7 @@ export function ExternalWorkoutPlanModal({
       onCreated?.();
       onClose();
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'ExternalWorkoutPlanModal.create');
       showSnackbar('error', t('common.error'));
     } finally {

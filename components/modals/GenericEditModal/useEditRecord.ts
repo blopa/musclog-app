@@ -116,6 +116,7 @@ export function useEditRecord(
       }
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     fetchRecord();
   }, [entityType, recordId, visible, units, setError, setInitialValues]);
 

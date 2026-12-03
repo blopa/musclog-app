@@ -125,6 +125,7 @@ export class WorkoutService {
     try {
       return await retry();
     } catch (retryError) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(retryError, 'WorkoutService.retryAfterWorkoutRepair');
       return null;
     }
@@ -169,6 +170,7 @@ export class WorkoutService {
       try {
         await WorkoutProgressionService.applyStartProgression(workoutLog.id);
       } catch (progressionError) {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(progressionError, 'WorkoutProgressionService.applyStartProgression');
       }
 
@@ -508,6 +510,7 @@ export class WorkoutService {
         }
       } catch (err) {
         console.warn('MWEM calorie calculation failed:', err);
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(err, 'WorkoutService.calculateMwemCalories');
       }
 
@@ -561,6 +564,7 @@ export class WorkoutService {
         }
       } catch (err) {
         console.warn('Health Connect workout write failed:', err);
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(err, 'WorkoutService.writeWorkoutToHealthConnect');
       }
 

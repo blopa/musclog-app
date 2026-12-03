@@ -413,6 +413,7 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
   useEffect(() => {
     if (!visible) {
       const flush = () => {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         flushAllPendingChanges();
       };
 
@@ -474,6 +475,7 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
     };
 
     if (key.trim()) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       consent.request(provider, save);
     } else {
       save();
@@ -488,6 +490,7 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
 
   const handleSaveLocalLlmConfig = () => {
     if (debouncedEnableLocalLlm) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       consent.request('local', saveLocalLlmConfig);
     } else {
       saveLocalLlmConfig();
@@ -518,6 +521,7 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
       value: ownKeyEnabled[provider],
       onValueChange: (value: boolean) => {
         if (value) {
+          // eslint-disable-next-line @typescript-eslint/no-floating-promises
           consent.request(provider, () => ownKeyEnableHandlers[provider](true));
         } else {
           ownKeyEnableHandlers[provider](false);
@@ -541,6 +545,7 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
       value: debouncedEnableLocalLlm,
       onValueChange: (value: boolean) => {
         if (value) {
+          // eslint-disable-next-line @typescript-eslint/no-floating-promises
           consent.request('local', () => handleEnableLocalLlmWithThinking(true));
         } else {
           handleEnableLocalLlmWithThinking(false);
@@ -627,6 +632,7 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
                   value: debouncedUseMusclogFreeTier,
                   onValueChange: (value: boolean) => {
                     if (needsFreeTierConsent(debouncedUseMusclogFreeTier, value)) {
+                      // eslint-disable-next-line @typescript-eslint/no-floating-promises
                       consent.request('gateway', () => handleChange('useMusclogFreeTier', true));
                     } else {
                       handleChange('useMusclogFreeTier', value);

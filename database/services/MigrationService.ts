@@ -202,6 +202,7 @@ export class MigrationService {
       return (result[0]?.count ?? 0) > 0;
     } catch (error) {
       console.error('Error accessing old database:', error);
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'MigrationService.hasOldDatabaseData');
       return false;
     }
@@ -238,6 +239,7 @@ export class MigrationService {
       return result.length > 0;
     } catch (error) {
       console.error(`Error checking if table ${tableName} exists:`, error);
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'MigrationService.checkTableExists');
       return false;
     }
@@ -273,6 +275,7 @@ export class MigrationService {
       return date.getTime();
     } catch (error) {
       console.warn('Failed to parse timestamp:', textTimestamp);
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'MigrationService.parseTimestamp');
       return Date.now();
     }
@@ -426,6 +429,7 @@ export class MigrationService {
               'Encrypted value:',
               encryptedValue
             );
+            // eslint-disable-next-line @typescript-eslint/no-floating-promises
             handleError(error, 'MigrationService.migrateUserMetricsEntry');
           }
         }
@@ -654,6 +658,7 @@ export class MigrationService {
       return bestMatch?.id || null;
     } catch (error) {
       console.error('Error finding food by nutritional profile:', error);
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'MigrationService.findFoodByNutritionalProfile');
       return null;
     }
@@ -882,6 +887,7 @@ export class MigrationService {
         migratedCount++;
       } catch (error) {
         console.error('Error migrating nutrition log:', error, 'Data:', oldLog);
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(error, 'MigrationService.migrateNutritionLog');
       }
 
@@ -1988,6 +1994,7 @@ export class MigrationService {
         await this.estimateMigratedWorkoutCalories();
       } catch (error) {
         console.error('Error estimating migrated workout calories:', error);
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(error, 'MigrationService.estimateMigratedWorkoutCalories');
       }
 
@@ -1996,6 +2003,7 @@ export class MigrationService {
         await this.migrateChatMessages();
       } catch (error) {
         console.error('Error migrating chat messages:', error);
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(error, 'MigrationService.migrateChatMessages');
       }
 
@@ -2011,6 +2019,7 @@ export class MigrationService {
       console.log('Migration completed successfully!');
     } catch (error) {
       console.error('Migration failed:', error);
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'MigrationService.runMigration');
       result.error = error instanceof Error ? error.message : 'Unknown error';
       result.details.errors.push(result.error);
@@ -2146,6 +2155,7 @@ export class MigrationService {
       }
     } catch (error) {
       console.error('Error getting migration summary:', error);
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'MigrationService.getMigrationSummary');
     }
 

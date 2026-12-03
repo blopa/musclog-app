@@ -18,6 +18,7 @@ export function useExerciseImageSource(imageUrl: string | null | undefined): Ima
     }
 
     let cancelled = false;
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     getCachedExerciseImageUri(imageUrl).then((cachedUri) => {
       if (cancelled) {
         return;

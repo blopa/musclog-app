@@ -94,6 +94,7 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
 
   useEffect(() => {
     if (!visible) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       flushAllPendingChanges();
     }
   }, [visible, flushAllPendingChanges]);

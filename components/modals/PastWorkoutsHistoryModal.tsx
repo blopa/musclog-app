@@ -386,6 +386,7 @@ function PastWorkoutsHistoryModal({
 
   const handleEndReached = useCallback(() => {
     if (hasMore && !searchQuery && !isLoadingMore) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       loadMoreWorkouts();
     }
   }, [hasMore, searchQuery, isLoadingMore, loadMoreWorkouts]);

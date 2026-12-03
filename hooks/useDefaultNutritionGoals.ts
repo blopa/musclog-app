@@ -160,6 +160,7 @@ export function useDefaultNutritionGoals(eatingPhase: EatingPhase = 'maintain') 
       }
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     compute();
     return () => {
       isMounted = false;

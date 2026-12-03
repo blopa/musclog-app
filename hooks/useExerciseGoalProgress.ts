@@ -87,6 +87,7 @@ export function useExerciseGoalProgress(goal: ExerciseGoal): UseExerciseGoalProg
           }
 
           debounceTimer = setTimeout(() => {
+            // eslint-disable-next-line @typescript-eslint/no-floating-promises
             loadData();
           }, 500);
         },
@@ -104,6 +105,7 @@ export function useExerciseGoalProgress(goal: ExerciseGoal): UseExerciseGoalProg
           }
 
           debounceTimer = setTimeout(() => {
+            // eslint-disable-next-line @typescript-eslint/no-floating-promises
             loadData();
           }, 500);
         },

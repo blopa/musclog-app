@@ -228,6 +228,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
         );
         setMealCardsData(transformedMeals);
       } catch (error) {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(error, 'MyMealsModal.transformMeals', {
           showSnackbar: false,
         });
@@ -236,6 +237,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
       }
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     transformMeals();
   }, [meals, t, formatRoundedDecimal]);
 
@@ -433,6 +435,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
 
         await shareText(message, { title: meal.name ?? undefined });
       } catch (error) {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(error, 'MyMealsModal.handleShareMealAsRecipe', {
           snackbarMessage: t('errors.somethingWentWrong'),
         });
@@ -451,6 +454,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
       await MealService.deleteMeal(deleteMealId);
       await refresh();
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'MyMealsModal.handleConfirmDelete', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
@@ -510,6 +514,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
 
   const handleEndReached = useCallback(() => {
     if (hasMore && !isLoadingMore && !isLoading) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       loadMore();
     }
   }, [hasMore, isLoadingMore, isLoading, loadMore]);
@@ -639,6 +644,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
               onClose={() => setDynamicMealCreatorVisible(false)}
               onFirstMealCreated={() => triggerConfetti(ConfettiActivity.FIRST_MEAL_CREATED)}
               onSaved={() => {
+                // eslint-disable-next-line @typescript-eslint/no-floating-promises
                 refresh();
                 setDynamicMealCreatorVisible(false);
               }}
@@ -653,6 +659,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
                 setEditMealId(null);
               }}
               onSave={() => {
+                // eslint-disable-next-line @typescript-eslint/no-floating-promises
                 refresh();
               }}
             />

@@ -18,6 +18,7 @@ export function PhysiologicalInsightsCard({
 }: PhysiologicalInsightsCardProps) {
   const theme = useTheme();
   const getTrendIcon = () => {
+    // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
     switch (trend) {
       case 'up':
         return <TrendingUp size={16} color={theme.colors.accent.primary} />;
@@ -29,6 +30,7 @@ export function PhysiologicalInsightsCard({
   };
 
   const getIcon = () => {
+    // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
     switch (type) {
       case 'estrogen':
         return <Dna size={20} color={theme.colors.accent.primary} />;

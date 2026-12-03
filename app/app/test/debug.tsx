@@ -173,6 +173,7 @@ export default function DebugTestScreen() {
       await checkMigrationData();
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     fetchData();
   }, [checkMigrationData]);
 
@@ -216,6 +217,7 @@ export default function DebugTestScreen() {
           await exercise.destroyPermanently();
         }
       });
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       fetchExercises();
     } catch (error) {
       console.error('Error clearing exercises:', error);
@@ -384,6 +386,7 @@ export default function DebugTestScreen() {
 
   useEffect(() => {
     if (testWorkoutStartTime) {
+      // eslint-disable-next-line @typescript-eslint/no-misused-promises
       const interval = setInterval(async () => {
         try {
           const now = Date.now();

@@ -381,6 +381,7 @@ export default function FoodScreen() {
       }
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     resolve();
     return () => {
       cancelled = true;
@@ -657,6 +658,7 @@ export default function FoodScreen() {
       await refresh();
       await checkSavedMeals();
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'food.handleSaveMealForLater', {
         snackbarMessage: t('food.mealGroup.saveForLaterError'),
       });
@@ -705,6 +707,7 @@ export default function FoodScreen() {
       closeGroupInsights();
       openCoach();
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(error, 'food.getMealGroupInsights', {
         snackbarMessage: t('food.actions.getMealInsightsError'),
       });
@@ -1505,6 +1508,7 @@ export default function FoodScreen() {
           logDate={selectedDate}
           initialMealType={addFoodModalPreselectedMealType ?? undefined}
           onLogged={() => {
+            // eslint-disable-next-line @typescript-eslint/no-floating-promises
             refresh();
             triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG);
           }}
@@ -1517,6 +1521,7 @@ export default function FoodScreen() {
           logDate={selectedDate}
           initialMealType={selectedMealType}
           onTracked={() => {
+            // eslint-disable-next-line @typescript-eslint/no-floating-promises
             refresh();
             screenModals.quickTrackMeal.close();
           }}
@@ -1531,6 +1536,7 @@ export default function FoodScreen() {
             closeFoodMenu(true);
           }}
           onSave={() => {
+            // eslint-disable-next-line @typescript-eslint/no-floating-promises
             refresh();
             closeCreateMeal();
             clearMealSelection();

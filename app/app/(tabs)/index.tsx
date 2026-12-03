@@ -343,6 +343,7 @@ export default function HomeScreen() {
       return;
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     runEntryOnboardingRedirect(router, 'app.index.web', '/app').then((redirected) => {
       if (redirected === false) {
         triggerConfetti(ConfettiActivity.ONBOARDING_CONFIRMED);

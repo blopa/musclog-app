@@ -311,6 +311,7 @@ export function useChatMessages(
           setHasMore(lookAhead.length > 0);
         }
       } catch (err) {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(err, 'useChatMessages.loadMessages');
         console.error('[useChatMessages] initial load error:', err);
       } finally {
@@ -320,6 +321,7 @@ export function useChatMessages(
       }
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     doTask();
 
     return () => {
@@ -408,6 +410,7 @@ export function useChatMessages(
         setHasMore(lookAhead.length > 0);
       }
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'useChatMessages.loadMoreMessages');
       console.error('[useChatMessages] loadMore error:', err);
     } finally {
@@ -472,6 +475,7 @@ export function useChatMessages(
           setPendingIntention(null);
         }
       } catch (err) {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(err, 'useChatMessages.clearHistory');
         console.error('[useChatMessages] clearHistory error:', err);
         throw err;
@@ -763,6 +767,7 @@ export function useChatMessages(
           setCurrentOffset((prev) => prev + 1);
 
           await AsyncStorage.removeItem(CHAT_INTENTION_KEY).catch((error) => {
+            // eslint-disable-next-line @typescript-eslint/no-floating-promises
             handleError(error, 'useChatMessages.clearIntention');
           });
           setPendingIntention(null);

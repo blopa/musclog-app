@@ -69,6 +69,7 @@ export default class MealFood extends Model {
           return this.amount * (portion.gramWeight ?? 0);
         }
       } catch (error) {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(error, 'MealFood.getGramWeight');
       }
     }
@@ -176,6 +177,7 @@ export default class MealFood extends Model {
           return food.getNutrientsForAmount(totalGrams);
         }
       } catch (error) {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(error, 'MealFood.getNutrients');
       }
     }

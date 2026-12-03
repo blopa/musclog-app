@@ -136,6 +136,7 @@ const HOSTED_KINDS_REPORTED = new Set<HostedErrorKind>([
 
 export function reportAiError(error: unknown, context: string): void {
   const hostedKind = hostedErrorKindOf(error);
+  // eslint-disable-next-line @typescript-eslint/no-floating-promises
   handleError(error, context, {
     sendToSentry:
       !isAiCreditsError(error) &&
@@ -1303,6 +1304,7 @@ function operationFamily(operation: string): string {
 }
 
 function structuredDialect(config: CoachAIConfig): StructuredDialect {
+  // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
   switch (config.provider) {
     case 'on-device':
       return config.engine === 'gguf' ? 'gguf' : 'on-device';

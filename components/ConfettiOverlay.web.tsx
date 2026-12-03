@@ -21,6 +21,7 @@ const ConfettiOverlay = ({ withLoggy = true, pose }: Props) => {
     document.body.appendChild(canvas);
 
     const myConfetti = confetti.create(canvas, { resize: true });
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     myConfetti({
       particleCount: 150,
       spread: 80,

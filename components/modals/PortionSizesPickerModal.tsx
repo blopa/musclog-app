@@ -170,6 +170,7 @@ export function PortionSizesPickerModal({
       setUsageSummaries(result);
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     loadUsage();
     return () => {
       cancelled = true;
@@ -247,6 +248,7 @@ export function PortionSizesPickerModal({
         setLocalSelectedIds((prev) => Array.from(new Set([...prev, created.id])));
       }
     } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'PortionSizesPickerModal.handleCreatePortion', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
