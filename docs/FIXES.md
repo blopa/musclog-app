@@ -186,6 +186,15 @@ it, `global.llamaInitContext` is a function as soon as `llama.rn` is imported an
 resolves. Pinned by `utils/__tests__/llamaRnIosJsiPatch.test.ts`. Not checked: a model load and a
 prompt (no model on the machine), Metal and a real device.
 
+Run end to end on an iPhone 17 simulator afterwards (on-device model already installed, free tier
+off): two coach turns, a four-food meal picture (10 s, all four foods found and three matched to the
+food database) and a nutrition label through OCR and through the photo path (both read the five
+numbers correctly). The projector crashed the app on the first photo: `initMultimodal` with
+`use_gpu: true` aborts inside the simulator's emulated Metal driver
+(`MTLSimDevice newBufferWithLength` -> `_xpc_shmem_create_with_prot`). `attachProjector` therefore
+keeps the projector on the CPU unless `Device.isDevice`. On a real iPhone it still uses Metal, which no
+run has proved yet.
+
 A `node_modules` installed before a patch changed can be half patched (the OCR patch's Gradle hunk
 was applied, its iOS hunks were not, and patch-package then refuses the package): delete
 `node_modules/@gutenye` or reinstall.
