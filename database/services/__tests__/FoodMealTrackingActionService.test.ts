@@ -48,6 +48,7 @@ describe('FoodMealTrackingActionService existing log edits', () => {
       mealType: 'dinner',
       portionId: null,
       timezone: '+02:00',
+      foodEdits: null,
     });
   });
 });

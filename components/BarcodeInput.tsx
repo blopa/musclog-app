@@ -1,6 +1,5 @@
 import { ScanLine } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Platform, Pressable, View } from 'react-native';
 
 import { TextInput } from '@/components/theme/TextInput';
 import { useTheme } from '@/hooks/useTheme';
@@ -25,38 +24,23 @@ export function BarcodeInput({
   const sanitizedValue = value.replace(/\D/g, '');
 
   return (
-    <View className="relative">
-      <TextInput
-        label={label}
-        value={sanitizedValue}
-        onChangeText={(text) => onChangeText(text.replace(/\D/g, ''))}
-        placeholder={placeholder}
-        inputMode="numeric"
-        keyboardType="numeric"
-      />
-      {onScanPress ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('food.actions.scanBarcode')}
-          className="absolute right-2 items-center justify-center rounded-control"
-          style={{
-            ...(Platform.OS !== 'web'
-              ? {
-                  top: theme.size['14'] / 2,
-                }
-              : {
-                  top: theme.size['18'] / 2,
-                }),
-            width: theme.size['10'],
-            height: theme.size['10'],
-            backgroundColor: theme.colors.accent.primary10,
-            borderRadius: theme.borderRadius.sm,
-          }}
-          onPress={onScanPress}
-        >
-          <ScanLine size={theme.iconSize.md} color={theme.colors.accent.primary} />
-        </Pressable>
-      ) : null}
-    </View>
+    <TextInput
+      label={label}
+      value={sanitizedValue}
+      onChangeText={(text) => onChangeText(text.replace(/\D/g, ''))}
+      placeholder={placeholder}
+      inputMode="numeric"
+      keyboardType="numeric"
+      action={
+        onScanPress
+          ? {
+              icon: ScanLine,
+              accessibilityLabel: t('food.actions.scanBarcode'),
+              onPress: onScanPress,
+              color: theme.colors.accent.primary,
+            }
+          : undefined
+      }
+    />
   );
 }

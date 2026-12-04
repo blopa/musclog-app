@@ -438,16 +438,15 @@ export function AddFoodItemToMealModal({
             value={searchQuery}
             onChangeText={setSearchQuery}
             placeholder={t('food.addFoodItemToMeal.searchPlaceholder')}
-            icon={
-              openScanner ? (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t('common.a11y.scanBarcode')}
-                  onPress={openScanner}
-                >
-                  <ScanLine size={theme.iconSize.md} color={theme.colors.accent.primary} />
-                </Pressable>
-              ) : undefined
+            action={
+              openScanner
+                ? {
+                    icon: ScanLine,
+                    accessibilityLabel: t('common.a11y.scanBarcode'),
+                    onPress: openScanner,
+                    color: theme.colors.accent.primary,
+                  }
+                : undefined
             }
           />
         </View>
