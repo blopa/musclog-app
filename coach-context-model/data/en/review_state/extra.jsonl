@@ -1,800 +1,800 @@
-{"text":"did i opt for another easy week on sunday", "labels":["review_state"]}
-{"text":"think i picked repeat instead of deload can u check", "labels":["review_state"]}
-{"text":"which weekly option am i actually on rn", "labels":["review_state"]}
-{"text":"did we agree to take it easier this week", "labels":["review_state"]}
-{"text":"am i meant to redo the previous week", "labels":["review_state"]}
-{"text":"check if i chose to keep things the same pls", "labels":["review_state"]}
-{"text":"was my last checkin a decision to back off", "labels":["review_state"]}
-{"text":"remind me which recovery option i picked", "labels":["review_state"]}
-{"text":"have i committed to a reduced week already", "labels":["review_state"]}
-{"text":"cant remember if i selected repeat or lighter", "labels":["review_state"]}
-{"text":"so when i did that check in over the weekend did i tell you to keep the same intensity for another week", "labels":["review_state"]}
-{"text":"okay i vaguely remember choosing something about taking it easy could you tell me whether thats still active", "labels":["review_state"]}
-{"text":"before i get started today i just wanna know whether this is supposed to be another copy of last week", "labels":["review_state"]}
-{"text":"um did i actually confirm the light week or did i go with the other option in my review", "labels":["review_state"]}
-{"text":"can you remind me what i settled on when the app asked me about the upcoming week", "labels":["review_state"]}
-{"text":"you know that weekly thing where i choose how hard to go what did i settle for this time", "labels":["review_state"]}
-{"text":"right so i think i chose not to progress yet is that the decision thats currently applied", "labels":["review_state"]}
-{"text":"wait did my choice from monday mean i was going to do the same week twice", "labels":["review_state"]}
-{"text":"just checking whether im still doing that easier block i agreed to during my last review", "labels":["review_state"]}
-{"text":"trying to remember if i went with the option to reduce my effort for the entire week", "labels":["review_state"]}
-{"text":"I reviewed my week while commuting and would appreciate a reminder of which training option I selected.", "labels":["review_state"]}
-{"text":"Having rested yesterday, I want to confirm whether my current week is officially a recovery week.", "labels":["review_state"]}
-{"text":"Please confirm if the decision I made in the previous review was to repeat the training week.", "labels":["review_state"]}
-{"text":"Since I was quite tired on Sunday, I cannot recall whether I selected the lighter option.", "labels":["review_state"]}
-{"text":"My intention was to avoid progressing for a week, but could you verify what I actually selected?", "labels":["review_state"]}
-{"text":"Could you clarify whether the easier week I requested during my check-in is currently in effect?", "labels":["review_state"]}
-{"text":"For this week I am not sure which decision I have registered in the weekly evaluation.", "labels":["review_state"]}
-{"text":"Yesterday I made a choice about my training intensity, but I have forgotten which option I confirmed.", "labels":["review_state"]}
-{"text":"There was a choice between maintaining and reducing the effort, and I would like to know my selection.", "labels":["review_state"]}
-{"text":"Although I feel ready to train harder now, I would like to check my existing weekly review decision first.", "labels":["review_state"]}
-{"text":"My easy-week status?", "labels":["review_state"]}
-{"text":"Current repeat week confirmation", "labels":["review_state"]}
-{"text":"Forgot my Sunday decision", "labels":["review_state"]}
-{"text":"Still on my recovery setting?", "labels":["review_state"]}
-{"text":"My choice for this training week", "labels":["review_state"]}
-{"text":"Another round of the same week?", "labels":["review_state"]}
-{"text":"Which mode did I settle on?", "labels":["review_state"]}
-{"text":"Need my last check-in decision", "labels":["review_state"]}
-{"text":"Backed off or stayed put?", "labels":["review_state"]}
-{"text":"Unsure which weekly choice is active", "labels":["review_state"]}
-{"text":"anything pending in my weekly checkin", "labels":["review_state"]}
-{"text":"has my next review come up yet", "labels":["review_state"]}
-{"text":"whats the verdict from my last weekly review", "labels":["review_state"]}
-{"text":"got a checkin due this morning?", "labels":["review_state"]}
-{"text":"is there a new weekly recap for me", "labels":["review_state"]}
-{"text":"have i done this weeks review already", "labels":["review_state"]}
-{"text":"what was recommended in my sunday recap", "labels":["review_state"]}
-{"text":"any weekly decisions still outstanding for me", "labels":["review_state"]}
-{"text":"check whether my review is ready pls", "labels":["review_state"]}
-{"text":"what did my latest check-in conclude", "labels":["review_state"]}
-{"text":"hey before i head to work is there one of those weekly reviews waiting for me to respond to", "labels":["review_state"]}
-{"text":"so its monday morning now and i cant remember whether my check in for the new week has been generated", "labels":["review_state"]}
-{"text":"tell me what came out of that weekly review because i didnt really read the recommendation properly", "labels":["review_state"]}
-{"text":"i was expecting something from my coach at the end of the week has that review arrived yet", "labels":["review_state"]}
-{"text":"um i have been away from my phone all weekend is there a review that needs my attention now", "labels":["review_state"]}
-{"text":"was there anything in my last weekly check in about what approach i should take moving forward", "labels":["review_state"]}
-{"text":"before i forget again could you check if my review for this week is still waiting for a decision", "labels":["review_state"]}
-{"text":"okay so did the weekly assessment give me a recommendation or am i still waiting for one", "labels":["review_state"]}
-{"text":"i thought i was supposed to get a new check in today can you see if its there already", "labels":["review_state"]}
-{"text":"remind me what the conclusion was from the little assessment i got at the end of last week", "labels":["review_state"]}
-{"text":"I have just returned from a weekend away and would like to know if my weekly review is ready.", "labels":["review_state"]}
-{"text":"Would you mind confirming whether I have completed the review for the current training cycle?", "labels":["review_state"]}
-{"text":"Before starting another week, I would like to understand the recommendation recorded in my most recent review.", "labels":["review_state"]}
-{"text":"It is already Tuesday and I do not know whether there is a weekly review expecting my response.", "labels":["review_state"]}
-{"text":"As I did not pay much attention to the review last night, could you summarize its final recommendation?", "labels":["review_state"]}
-{"text":"Please let me know if my weekly assessment is available or if I have nothing pending at the moment.", "labels":["review_state"]}
-{"text":"Between my work shifts I lost track of the weekly check-in, so could you confirm its current status?", "labels":["review_state"]}
-{"text":"I would prefer to finish any outstanding review before training today, is there one waiting for me?", "labels":["review_state"]}
-{"text":"This morning I remembered the weekly evaluation and I wish to know if it has been prepared for me.", "labels":["review_state"]}
-{"text":"May I have a brief reminder of the outcome of my latest completed weekly assessment?", "labels":["review_state"]}
-{"text":"My review ready yet?", "labels":["review_state"]}
-{"text":"Outstanding weekly check-in?", "labels":["review_state"]}
-{"text":"Latest weekly recommendation please", "labels":["review_state"]}
-{"text":"Anything awaiting my weekly approval?", "labels":["review_state"]}
-{"text":"Today's review status", "labels":["review_state"]}
-{"text":"Forgot my weekly assessment outcome", "labels":["review_state"]}
-{"text":"Pending coach recap for me?", "labels":["review_state"]}
-{"text":"Already reviewed this week?", "labels":["review_state"]}
-{"text":"My Sunday review conclusion", "labels":["review_state"]}
-{"text":"Nothing left to review, right?", "labels":["review_state"]}
-{"text":"how far into my return phase am i", "labels":["review_state"]}
-{"text":"whats my comeback ramp looking like rn", "labels":["review_state"]}
-{"text":"still in phase one of my comeback?", "labels":["review_state"]}
-{"text":"when does my current comeback phase finish", "labels":["review_state"]}
-{"text":"did my return plan cut the volume too", "labels":["review_state"]}
-{"text":"which stage of easing back in have i reached", "labels":["review_state"]}
-{"text":"am i out of comeback mode yet", "labels":["review_state"]}
-{"text":"whats the next step in my comeback", "labels":["review_state"]}
-{"text":"how much longer on my return to lifting plan", "labels":["review_state"]}
-{"text":"what restrictions are still active from my comeback", "labels":["review_state"]}
-{"text":"so i started lifting again after my holiday and i wanna know where i am in that gradual return thing", "labels":["review_state"]}
-{"text":"okay the app put me on a comeback program a while back what is it asking me to stick to now", "labels":["review_state"]}
-{"text":"when i came back from my break we had this ramp up thing can you tell me how far along i am", "labels":["review_state"]}
-{"text":"um is the first part of my comeback over now or am i still supposed to be taking it very easy", "labels":["review_state"]}
-{"text":"i cant remember how many stages there were in my return plan or which one im currently doing", "labels":["review_state"]}
-{"text":"since that long break ive been on a modified program can you explain what changes are still being applied", "labels":["review_state"]}
-{"text":"right i think my comeback started a couple of mondays ago has it moved me onto the next stage yet", "labels":["review_state"]}
-{"text":"could you run through what my return program changed when i got back into the gym", "labels":["review_state"]}
-{"text":"at what point in my current comeback does it say i can go back to my usual effort", "labels":["review_state"]}
-{"text":"now that im getting back into things i wanna check whether my comeback mode is still running", "labels":["review_state"]}
-{"text":"I have been following the gradual return programme and would like to know which stage I have reached.", "labels":["review_state"]}
-{"text":"After taking several weeks off, I activated a comeback plan and would appreciate a reminder of its current instructions.", "labels":["review_state"]}
-{"text":"Could you tell me whether the changes introduced by my comeback plan are temporary and when they are scheduled to end?", "labels":["review_state"]}
-{"text":"I am feeling more confident in the gym and want to know how much remains of my comeback programme.", "labels":["review_state"]}
-{"text":"Please explain what the application has modified in my training as a result of the comeback mode.", "labels":["review_state"]}
-{"text":"For the moment I am following my return plan, but I do not know which week of it is active.", "labels":["review_state"]}
-{"text":"The last few days have felt manageable, and I would like to check my current comeback progression.", "labels":["review_state"]}
-{"text":"Is it possible to confirm whether I have reached the final stage of my existing return-to-training plan?", "labels":["review_state"]}
-{"text":"Upon returning from my travels I accepted a comeback routine, and I would like to understand its remaining phases.", "labels":["review_state"]}
-{"text":"I remember having a progressive increase after my break, could you tell me what is prescribed for my current stage?", "labels":["review_state"]}
-{"text":"My comeback countdown", "labels":["review_state"]}
-{"text":"Current ramp-up instructions?", "labels":["review_state"]}
-{"text":"Return phase still active?", "labels":["review_state"]}
-{"text":"My remaining comeback stages", "labels":["review_state"]}
-{"text":"Halfway through my ramp yet?", "labels":["review_state"]}
-{"text":"Forgot my return programme adjustments", "labels":["review_state"]}
-{"text":"Which comeback stage now?", "labels":["review_state"]}
-{"text":"My temporary comeback limits", "labels":["review_state"]}
-{"text":"Done with the gradual return?", "labels":["review_state"]}
-{"text":"Comeback end date for me", "labels":["review_state"]}
-{"text":"did my review drop all my working weights", "labels":["review_state"]}
-{"text":"only two sets now bc of my comeback?", "labels":["review_state"]}
-{"text":"why did my weekly decision make everything so easy", "labels":["review_state"]}
-{"text":"is my 5kg reduction from the recovery week", "labels":["review_state"]}
-{"text":"did the checkin stop my normal progression", "labels":["review_state"]}
-{"text":"my rpe looks lower is that the comeback thing", "labels":["review_state"]}
-{"text":"why are my sessions scaled down after sunday's review", "labels":["review_state"]}
-{"text":"less volume this wk cos i picked lighter?", "labels":["review_state"]}
-{"text":"is my repeat decision keeping all my weights unchanged", "labels":["review_state"]}
-{"text":"did comeback mode bring my rep targets down", "labels":["review_state"]}
-{"text":"so everything seems to be about ten pounds lighter than usual is that because of something i selected in the weekly review", "labels":["review_state"]}
-{"text":"im seeing less work than i expected and im wondering whether thats part of my gradual return rather than a mistake", "labels":["review_state"]}
-{"text":"okay my bench target looks really conservative today did the choice i made over the weekend cause that", "labels":["review_state"]}
-{"text":"when i chose to repeat the week did that mean all my progression targets were supposed to stay frozen", "labels":["review_state"]}
-{"text":"um theres only two working sets showing for some of my stuff did my comeback settings do that", "labels":["review_state"]}
-{"text":"the whole thing looks easier since i did my check in can you explain what that decision actually adjusted", "labels":["review_state"]}
-{"text":"i thought i was going to be increasing the weight but maybe my review told me to hold off this time", "labels":["review_state"]}
-{"text":"so my squat is set to sixty kilos and i was wondering whether the comeback reduction is still affecting that", "labels":["review_state"]}
-{"text":"why does it feel like all the numbers have been turned down ever since i accepted that weekly recommendation", "labels":["review_state"]}
-{"text":"im a bit confused about the shorter sessions are they meant to be like that during my current return phase", "labels":["review_state"]}
-{"text":"I noticed a substantial reduction in the prescribed effort and wondered whether this was caused by my weekly review selection.", "labels":["review_state"]}
-{"text":"The dumbbell weights seem unusually low, could you confirm whether my comeback plan is responsible for this adjustment?", "labels":["review_state"]}
-{"text":"Given that I selected an option during the review, I would like to understand why my targets have remained unchanged.", "labels":["review_state"]}
-{"text":"My workouts now appear less demanding and I am not sure if this is because of the lighter week decision.", "labels":["review_state"]}
-{"text":"Rather than changing the weights manually, I would like to confirm whether my current comeback phase intentionally reduces them.", "labels":["review_state"]}
-{"text":"Today the suggested effort is much smaller than I expected, is this a consequence of the review I accepted?", "labels":["review_state"]}
-{"text":"Could the absence of an increase this week be explained by the repeat option I selected during my check-in?", "labels":["review_state"]}
-{"text":"Normally I would be aiming for a heavier leg press, but has my comeback programme temporarily restricted that progression?", "labels":["review_state"]}
-{"text":"Several exercises seem to require fewer sets now, and I wish to understand whether this comes from my weekly decision.", "labels":["review_state"]}
-{"text":"Before increasing anything, could you confirm if the reduced workload is an intentional part of my recovery week?", "labels":["review_state"]}
-{"text":"My weights reduced by the check-in?", "labels":["review_state"]}
-{"text":"Comeback causing my shorter sessions?", "labels":["review_state"]}
-{"text":"No progression because I chose repeat?", "labels":["review_state"]}
-{"text":"Review-related volume cut?", "labels":["review_state"]}
-{"text":"My low RPE from recovery mode?", "labels":["review_state"]}
-{"text":"Fewer reps due to my return phase?", "labels":["review_state"]}
-{"text":"My numbers got capped after review", "labels":["review_state"]}
-{"text":"Deliberate reduction from my weekly decision?", "labels":["review_state"]}
-{"text":"Comeback effect on my working sets", "labels":["review_state"]}
-{"text":"Same weights because of my selection?", "labels":["review_state"]}
-{"text":"dismissed the review yesterday is it still pending", "labels":["review_state"]}
-{"text":"does skipping my checkin count as a decision", "labels":["review_state"]}
-{"text":"accidentally closed my weekly review did it register anything", "labels":["review_state"]}
-{"text":"can u see if my ignored review expired", "labels":["review_state"]}
-{"text":"left the checkin unfinished did it save my choice", "labels":["review_state"]}
-{"text":"did my last review get marked done when i skipped", "labels":["review_state"]}
-{"text":"is the review i swiped away still outstanding", "labels":["review_state"]}
-{"text":"did i miss my chance to decide this week", "labels":["review_state"]}
-{"text":"forgot to submit the weekly thing is anything applied", "labels":["review_state"]}
-{"text":"what decision stuck after i dismissed my review", "labels":["review_state"]}
-{"text":"so i was in a rush and closed the weekly review without choosing anything did that leave me with something pending", "labels":["review_state"]}
-{"text":"yesterday i hit skip on the check in and now im not sure whether it actually counted as a finished review", "labels":["review_state"]}
-{"text":"okay i remember reading the recap but backing out before confirming can you see if it recorded a decision anyway", "labels":["review_state"]}
-{"text":"there was a review on my phone on monday that i ignored is that one still waiting for me", "labels":["review_state"]}
-{"text":"um i think i pressed something that dismissed the review did that automatically carry forward my previous choice", "labels":["review_state"]}
-{"text":"i didnt get around to answering the weekly questions last time does my account still consider the review unfinished", "labels":["review_state"]}
-{"text":"after i closed the assessment last night i realized i never confirmed anything is the original review still open", "labels":["review_state"]}
-{"text":"if you check my review from last weekend can you tell whether i actually completed it or just dismissed it", "labels":["review_state"]}
-{"text":"pretty sure i abandoned my review halfway through and i wanna know what decision is currently in effect", "labels":["review_state"]}
-{"text":"right so i skipped a check in a few days ago has that particular one been cleared from my pending reviews", "labels":["review_state"]}
-{"text":"I accidentally dismissed my review while using the app on the bus, could you confirm whether it remains unresolved?", "labels":["review_state"]}
-{"text":"Since I did not submit a response on Sunday, I would like to know how my weekly review was recorded.", "labels":["review_state"]}
-{"text":"While completing my weekly assessment I was interrupted, and I am unsure whether my decision was successfully saved.", "labels":["review_state"]}
-{"text":"Please verify whether the review I chose to skip has been treated as completed or is still awaiting a response.", "labels":["review_state"]}
-{"text":"I was not prepared to make a decision yesterday, so I dismissed the review and would like to check its status.", "labels":["review_state"]}
-{"text":"Because I exited before giving my confirmation, I wish to know if any recommendation from that review is currently applied.", "labels":["review_state"]}
-{"text":"Last Monday I postponed my weekly check-in, but I cannot remember whether it remains valid at this moment.", "labels":["review_state"]}
-{"text":"Would you check whether my unfinished review from three days ago is still considered the active weekly assessment?", "labels":["review_state"]}
-{"text":"Having skipped the review during a busy morning, I would appreciate clarification on whether my previous weekly decision remained active.", "labels":["review_state"]}
-{"text":"Unfortunately I closed the review without reading the final choice, could you confirm whether the system registered a completed assessment?", "labels":["review_state"]}
-{"text":"My dismissed review still open?", "labels":["review_state"]}
-{"text":"Skipped check-in counted as completed?", "labels":["review_state"]}
-{"text":"Unsubmitted weekly decision status", "labels":["review_state"]}
-{"text":"My abandoned review expired yet?", "labels":["review_state"]}
-{"text":"Did my accidental dismissal save anything?", "labels":["review_state"]}
-{"text":"Still owe last week's review?", "labels":["review_state"]}
-{"text":"Previous choice retained after I skipped?", "labels":["review_state"]}
-{"text":"My unfinished Sunday check-in", "labels":["review_state"]}
-{"text":"Review marked complete without my answer?", "labels":["review_state"]}
-{"text":"Any decision from my closed review?", "labels":["review_state"]}
-{"text":"looks like im doing last week all over again, intentional?", "labels":["review_state"]}
-{"text":"which option won out in my friday review", "labels":["review_state"]}
-{"text":"did i lock in the low intensity week", "labels":["review_state"]}
-{"text":"have we put my progression on hold for a week", "labels":["review_state"]}
-{"text":"need to know if i accepted the deload suggestion", "labels":["review_state"]}
-{"text":"was staying at the same level my final choice", "labels":["review_state"]}
-{"text":"check what i agreed to for this block of seven days", "labels":["review_state"]}
-{"text":"apparently i chose an easy week? can u verify", "labels":["review_state"]}
-{"text":"repeat wk or recovery wk whats mine", "labels":["review_state"]}
-{"text":"did the lighter option take effect yet", "labels":["review_state"]}
-{"text":"at the end of my review there were a couple of choices and i honestly dont remember which one i went for", "labels":["review_state"]}
-{"text":"listen i thought i had agreed to stay at the same difficulty until next sunday can you confirm that", "labels":["review_state"]}
-{"text":"the other night when i was doing my weekly assessment did i commit to dropping the intensity or not", "labels":["review_state"]}
-{"text":"before doing anything heavy i wanna make sure i havent already agreed to an easier seven days", "labels":["review_state"]}
-{"text":"somewhere in that review i must have picked an option can you tell me what im currently signed up for", "labels":["review_state"]}
-{"text":"i remember being offered a chance to redo the entire week and i wanna see if thats what i accepted", "labels":["review_state"]}
-{"text":"maybe im getting the weeks mixed up but am i currently following a decision to maintain instead of increase", "labels":["review_state"]}
-{"text":"last saturday i was absolutely knackered and probably chose the easy option can you see what i ended up picking", "labels":["review_state"]}
-{"text":"wondering whether that lighter week we discussed actually became my official choice when i finished the review", "labels":["review_state"]}
-{"text":"just tell me if the instruction from my last assessment was to take a step back or stay where i was", "labels":["review_state"]}
-{"text":"After a fairly demanding month, I accepted one of the weekly review options but cannot remember which one.", "labels":["review_state"]}
-{"text":"As I am preparing for the coming sessions, could you confirm whether I have elected to repeat the training week?", "labels":["review_state"]}
-{"text":"Although my energy has improved since Sunday, I want to respect whichever weekly decision I already made.", "labels":["review_state"]}
-{"text":"Before I assume that normal progression has resumed, please tell me if my lighter-week selection remains valid.", "labels":["review_state"]}
-{"text":"My memory of the previous review is unclear, particularly regarding whether I chose maintenance or a temporary reduction.", "labels":["review_state"]}
-{"text":"During the weekend I made a selection very quickly, and now I need to know if I selected the lighter week.", "labels":["review_state"]}
-{"text":"I would like to respect the decision of my weekly review, but I have forgotten the option I took.", "labels":["review_state"]}
-{"text":"For my present training week, please clarify if I have accepted the recommendation for lower intensity.", "labels":["review_state"]}
-{"text":"Given that I was travelling during the review, could you remind me whether I decided against increasing the difficulty?", "labels":["review_state"]}
-{"text":"It would help me prepare mentally if I knew whether this week was designated as a repeat or a recovery week.", "labels":["review_state"]}
-{"text":"My week officially dialled back?", "labels":["review_state"]}
-{"text":"Which choice am I committed to?", "labels":["review_state"]}
-{"text":"Confirmed lighter block for me?", "labels":["review_state"]}
-{"text":"Repeating my week by choice?", "labels":["review_state"]}
-{"text":"Selected option from Friday", "labels":["review_state"]}
-{"text":"Unsure if I accepted the deload", "labels":["review_state"]}
-{"text":"My weekly agreement still stands?", "labels":["review_state"]}
-{"text":"Sticking with last week's difficulty?", "labels":["review_state"]}
-{"text":"Check my chosen weekly approach", "labels":["review_state"]}
-{"text":"Recovery or repeat for me", "labels":["review_state"]}
-{"text":"any new review for me since yesterday", "labels":["review_state"]}
-{"text":"am i overdue for the weekly evaluation", "labels":["review_state"]}
-{"text":"whats my review recommending for the coming days", "labels":["review_state"]}
-{"text":"do i need to deal with a checkin today", "labels":["review_state"]}
-{"text":"has my end of week assessment dropped", "labels":["review_state"]}
-{"text":"weekly review ready for approval or nah", "labels":["review_state"]}
-{"text":"havent seen my review yet is one available", "labels":["review_state"]}
-{"text":"did the coach suggest anything in my latest recap", "labels":["review_state"]}
-{"text":"is my weekly assessment awaiting confirmation", "labels":["review_state"]}
-{"text":"when was my most recent review finalised", "labels":["review_state"]}
-{"text":"seeing as its the start of another week could you find out whether there is an assessment waiting for me", "labels":["review_state"]}
-{"text":"i havent checked the weekly thing since friday can you tell me if there is anything new for me to decide", "labels":["review_state"]}
-{"text":"hang on before we move forward what was the recommendation that came with my most recent weekly assessment", "labels":["review_state"]}
-{"text":"this morning i couldnt remember if id already dealt with my weekly review could you check that for me", "labels":["review_state"]}
-{"text":"normally i get asked about the following week around this time has my latest review actually been issued", "labels":["review_state"]}
-{"text":"could we check whether my weekly evaluation has been completed because i dont want to leave one unanswered", "labels":["review_state"]}
-{"text":"all i really want to know is what the app decided to recommend to me in the last weekly review", "labels":["review_state"]}
-{"text":"got a feeling theres something i need to approve from the end of last week can you see anything like that", "labels":["review_state"]}
-{"text":"well its already wednesday and im wondering whether my new assessment is waiting or whether i already responded to it", "labels":["review_state"]}
-{"text":"refresh my memory about the conclusion of the review i received a few days back because i rushed through it", "labels":["review_state"]}
-{"text":"With another week beginning, I would like to establish whether a fresh weekly review has been generated for me.", "labels":["review_state"]}
-{"text":"Having been occupied with work recently, I am unsure whether my weekly assessment requires a response at present.", "labels":["review_state"]}
-{"text":"The weekend passed rather quickly, so please let me know whether I have a review outstanding from that period.", "labels":["review_state"]}
-{"text":"Before making any assumptions about this week, I would appreciate a reminder of the recommendation from my latest evaluation.", "labels":["review_state"]}
-{"text":"Could you confirm if the review that belongs to the current week is already finished on my account?", "labels":["review_state"]}
-{"text":"As I have not been attentive to the weekly feedback, please explain the conclusion of the latest review.", "labels":["review_state"]}
-{"text":"My schedule was very busy these days and I need to know if a weekly evaluation is waiting for my answer.", "labels":["review_state"]}
-{"text":"I plan to attend the gym this evening and would first like to resolve any pending weekly review.", "labels":["review_state"]}
-{"text":"Please tell me if my next weekly assessment is available, as I was expecting to receive it yesterday.", "labels":["review_state"]}
-{"text":"If my last review has already been processed, could you remind me what course of action it recommended?", "labels":["review_state"]}
-{"text":"Any weekly feedback awaiting me?", "labels":["review_state"]}
-{"text":"New assessment on my account?", "labels":["review_state"]}
-{"text":"My weekly review overdue?", "labels":["review_state"]}
-{"text":"Need my latest review verdict", "labels":["review_state"]}
-{"text":"Anything for me to approve this week?", "labels":["review_state"]}
-{"text":"Review decision required today?", "labels":["review_state"]}
-{"text":"Weekly assessment arrived for me?", "labels":["review_state"]}
-{"text":"Outstanding business from my Sunday review?", "labels":["review_state"]}
-{"text":"Last review recommendation escaped me", "labels":["review_state"]}
-{"text":"Am I caught up on reviews?", "labels":["review_state"]}
-{"text":"my comeback started in november where am i now", "labels":["review_state"]}
-{"text":"has the post holiday ramp finished for me", "labels":["review_state"]}
-{"text":"what percentage of normal effort is my comeback on", "labels":["review_state"]}
-{"text":"in week two of the return thing already?", "labels":["review_state"]}
-{"text":"when am i supposed to graduate from comeback mode", "labels":["review_state"]}
-{"text":"remind me how my comeback stages are split up", "labels":["review_state"]}
-{"text":"is my comeback restarting or moving forward this week", "labels":["review_state"]}
-{"text":"what did the back to gym option adjust for me", "labels":["review_state"]}
-{"text":"how many weeks left before my comeback ends", "labels":["review_state"]}
-{"text":"which comeback instructions should i still be following", "labels":["review_state"]}
-{"text":"since i activated the thing for returning after a long break can you tell me what stage its got me on", "labels":["review_state"]}
-{"text":"im pretty sure i started my comeback on the nineteenth so which part of the ramp am i officially following now", "labels":["review_state"]}
-{"text":"there was supposed to be a gradual increase over a few weeks can you check how thats laid out for me", "labels":["review_state"]}
-{"text":"once i got back from being away i accepted a reduced workload and i wanna know if that arrangement has ended", "labels":["review_state"]}
-{"text":"the plan for my return to the gym had a few different steps what is the current one asking me to do", "labels":["review_state"]}
-{"text":"i have completely lost count of the weeks since i started that comeback thing can you figure out where i stand", "labels":["review_state"]}
-{"text":"remember that mode i activated after being sick for a while what temporary training adjustments did it give me", "labels":["review_state"]}
-{"text":"not sure if the app still considers me to be coming back from a break or if ive finished that process", "labels":["review_state"]}
-{"text":"lets see whether my comeback has moved on to the stage where the reductions arent quite as big anymore", "labels":["review_state"]}
-{"text":"with my current ramp up arrangement how many more weeks am i meant to spend building back towards normal", "labels":["review_state"]}
-{"text":"Following my return from a prolonged absence, I accepted a special programme and would like a reminder of its timeline.", "labels":["review_state"]}
-{"text":"The comeback mode has been active for some time, and I would appreciate confirmation of my current prescribed stage.", "labels":["review_state"]}
-{"text":"Would you explain whether the modifications from my return programme have changed as I entered the new week?", "labels":["review_state"]}
-{"text":"After returning to regular exercise, I want to establish when my existing gradual comeback programme is due to conclude.", "labels":["review_state"]}
-{"text":"At present I feel more recovered, but I would like to check how my comeback plan has been structured.", "labels":["review_state"]}
-{"text":"My return to lifting began earlier this month, please tell me which week of the comeback programme belongs to me now.", "labels":["review_state"]}
-{"text":"Despite feeling capable of my usual workload, I wish to follow the instructions of my active comeback stage.", "labels":["review_state"]}
-{"text":"Can you explain the differences introduced to my training during the comeback period that I agreed to follow?", "labels":["review_state"]}
-{"text":"Because I have forgotten when the return programme started, I am uncertain how much of the ramp remains.", "labels":["review_state"]}
-{"text":"For today I need to understand the requirements of my current comeback phase before proceeding with the normal training.", "labels":["review_state"]}
-{"text":"My comeback progress by week", "labels":["review_state"]}
-{"text":"Still under my return restrictions?", "labels":["review_state"]}
-{"text":"End of my ramp approaching?", "labels":["review_state"]}
-{"text":"Current comeback difficulty for me", "labels":["review_state"]}
-{"text":"What stage have I reached post-break?", "labels":["review_state"]}
-{"text":"My comeback schedule running out?", "labels":["review_state"]}
-{"text":"Back to normal mode for me yet?", "labels":["review_state"]}
-{"text":"Temporary changes from my return plan", "labels":["review_state"]}
-{"text":"My ramp-up week number", "labels":["review_state"]}
-{"text":"Remaining time on my comeback programme", "labels":["review_state"]}
-{"text":"why has my comeback knocked off a set", "labels":["review_state"]}
-{"text":"are my 25lb dumbbells suggested because i chose easy", "labels":["review_state"]}
-{"text":"numbers not moving up since my review, intended?", "labels":["review_state"]}
-{"text":"did my recovery decision lower the effort target too", "labels":["review_state"]}
-{"text":"everything seems scaled back since i accepted the recap", "labels":["review_state"]}
-{"text":"is the return ramp limiting my deadlift weight rn", "labels":["review_state"]}
-{"text":"fewer hard sets after my checkin whats changed", "labels":["review_state"]}
-{"text":"did choosing repeat prevent an increase this time", "labels":["review_state"]}
-{"text":"my usual 80kg is down to 65 because comeback?", "labels":["review_state"]}
-{"text":"why is my entire week less intense after the review", "labels":["review_state"]}
-{"text":"normally id be looking at four sets but now it says three and im thinking that might be the review choice i made", "labels":["review_state"]}
-{"text":"having a look at the numbers today and it seems like my return mode has changed something can you explain what", "labels":["review_state"]}
-{"text":"the weights look identical to what i was prescribed previously is that basically the result of agreeing to repeat", "labels":["review_state"]}
-{"text":"for some reason my target effort is way below normal and i wonder if thats related to my sunday decision", "labels":["review_state"]}
-{"text":"all the suggested loads have dropped by roughly twenty pounds since my review was that an intentional adjustment", "labels":["review_state"]}
-{"text":"i dont want to accidentally undo the comeback reductions but could you tell me why its asking for fewer sets", "labels":["review_state"]}
-{"text":"something about my targets feels different after that assessment did i actually agree to reduce both volume and intensity", "labels":["review_state"]}
-{"text":"when i got back from my trip the numbers went down is that still happening because the return mode is active", "labels":["review_state"]}
-{"text":"my usual progression isnt happening this week and im trying to figure out if the repeat selection accounts for it", "labels":["review_state"]}
-{"text":"a bunch of the suggested weights look suspiciously easy today is that the lighter week i agreed to kicking in", "labels":["review_state"]}
-{"text":"While preparing for the gym, I noticed that my prescribed weights were reduced and wondered if my review decision explains this.", "labels":["review_state"]}
-{"text":"The current intensity seems considerably lower than usual, and I would like to know whether the comeback adjustment is responsible.", "labels":["review_state"]}
-{"text":"I expected my workload to increase this week, but perhaps the weekly option I accepted has prevented that change.", "labels":["review_state"]}
-{"text":"Since agreeing to the recovery week, I have noticed several reduced targets and would like to understand the connection.", "labels":["review_state"]}
-{"text":"My leg exercises have lower weight prescriptions now, please clarify whether this is an effect of my active return programme.", "labels":["review_state"]}
-{"text":"It appears that my training difficulty has been maintained rather than increased, could this be from my selection to repeat?", "labels":["review_state"]}
-{"text":"Before considering the lower numbers an error, I want to establish whether they resulted from my latest weekly assessment.", "labels":["review_state"]}
-{"text":"Could my current comeback stage explain why the prescribed number of working sets has been reduced for this week?", "labels":["review_state"]}
-{"text":"The changes in the prescribed effort are confusing me, and I wish to know if they come from the weekly review.", "labels":["review_state"]}
-{"text":"As I have entered a new comeback week, please explain whether the change in my load targets reflects that transition.", "labels":["review_state"]}
-{"text":"My review froze the weights?", "labels":["review_state"]}
-{"text":"Comeback halving my workload?", "labels":["review_state"]}
-{"text":"Fewer sets from my Sunday choice?", "labels":["review_state"]}
-{"text":"My reduced targets intentional this week?", "labels":["review_state"]}
-{"text":"Same difficulty from my repeat decision?", "labels":["review_state"]}
-{"text":"Is comeback behind my lighter bench?", "labels":["review_state"]}
-{"text":"My review scaled down the intensity?", "labels":["review_state"]}
-{"text":"Lower effort because I accepted recovery?", "labels":["review_state"]}
-{"text":"Return mode affecting my usual loads?", "labels":["review_state"]}
-{"text":"Weekly choice blocking my progression?", "labels":["review_state"]}
-{"text":"hit not now on my review what happened", "labels":["review_state"]}
-{"text":"did ignoring sunday's review reset my previous choice", "labels":["review_state"]}
-{"text":"review disappeared after i closed it am i done", "labels":["review_state"]}
-{"text":"was my skipped evaluation recorded as accepted", "labels":["review_state"]}
-{"text":"never answered the recap is it still valid", "labels":["review_state"]}
-{"text":"check if i left last monday's review unresolved", "labels":["review_state"]}
-{"text":"closed the popup before picking anything, any decision active?", "labels":["review_state"]}
-{"text":"has the review i ignored been replaced yet", "labels":["review_state"]}
-{"text":"did i accidentally finish my review by tapping skip", "labels":["review_state"]}
-{"text":"what happens to my current decision after that skipped review", "labels":["review_state"]}
-{"text":"i tapped the little cross on my weekly assessment and now i wanna know if the app thinks ive dealt with it", "labels":["review_state"]}
-{"text":"the other day i was offered a review but i didnt bother answering it is that still the one awaiting my response", "labels":["review_state"]}
-{"text":"suppose i never actually approved the recommendation can you check whether my assessment was counted as finished regardless", "labels":["review_state"]}
-{"text":"while i was looking through my review the phone locked and i never went back did that leave it unresolved", "labels":["review_state"]}
-{"text":"instead of deciding anything last sunday i just closed the whole thing what does my account currently say about that", "labels":["review_state"]}
-{"text":"if my previous choice was an easy week did dismissing the next review leave me on that same decision", "labels":["review_state"]}
-{"text":"its been nearly a week since i skipped the assessment can you see whether its expired or is still actionable", "labels":["review_state"]}
-{"text":"thought id come back to my review later but completely forgot about it did the app record that as a skipped week", "labels":["review_state"]}
-{"text":"somehow i managed to dismiss the recap before deciding what i wanted can you tell me if anything was automatically applied", "labels":["review_state"]}
-{"text":"there should have been an unfinished check in from tuesday unless it got replaced already could you check which happened", "labels":["review_state"]}
-{"text":"When the review appeared, I was unable to deal with it and dismissed it, does my account still consider it pending?", "labels":["review_state"]}
-{"text":"I intended to complete my assessment later in the day but forgot, and would like to know whether it has expired.", "labels":["review_state"]}
-{"text":"Following my decision to skip the recent review, could you establish whether the preceding week's selection is still being enforced?", "labels":["review_state"]}
-{"text":"The previous evaluation was interrupted before I could respond, please confirm if the system has recorded any choice from me.", "labels":["review_state"]}
-{"text":"Having left my weekly review without choosing an option, I would appreciate clarification regarding the decision currently in force.", "labels":["review_state"]}
-{"text":"On Monday I dismissed the recommendation by mistake, and now I need to know whether the review is still available.", "labels":["review_state"]}
-{"text":"My last assessment disappeared before I completed it, could you verify if its status is marked as skipped or completed?", "labels":["review_state"]}
-{"text":"As I did not answer the weekly feedback when it appeared, I am wondering whether the same review remains outstanding.", "labels":["review_state"]}
-{"text":"During my commute I closed the review before choosing the training option, please tell me if my earlier decision continued.", "labels":["review_state"]}
-{"text":"Rather than assuming I have missed the opportunity, I would like confirmation that my uncompleted review has not yet expired.", "labels":["review_state"]}
-{"text":"My ignored assessment carried over?", "labels":["review_state"]}
-{"text":"Dismissal counted as my response?", "labels":["review_state"]}
-{"text":"Status of my postponed review", "labels":["review_state"]}
-{"text":"Old choice active despite my dismissal?", "labels":["review_state"]}
-{"text":"Skipped Sunday, review still valid?", "labels":["review_state"]}
-{"text":"My unanswered evaluation replaced already?", "labels":["review_state"]}
-{"text":"Accidentally closed it, my review incomplete?", "labels":["review_state"]}
-{"text":"Did skipping cancel my review recommendation?", "labels":["review_state"]}
-{"text":"My review recorded without confirmation?", "labels":["review_state"]}
-{"text":"Still pending after my rejection?", "labels":["review_state"]}
-{"text":"tell me if this is my hold steady week", "labels":["review_state"]}
-{"text":"did i accept less work or just no increases", "labels":["review_state"]}
-{"text":"have i got a deload running until sunday", "labels":["review_state"]}
-{"text":"pretty sure i chose to run last week again", "labels":["review_state"]}
-{"text":"which of the weekly suggestions did i approve", "labels":["review_state"]}
-{"text":"double check my decision to take a chill week", "labels":["review_state"]}
-{"text":"was repeat the actual outcome of my review", "labels":["review_state"]}
-{"text":"is this week supposed to be a breather for me", "labels":["review_state"]}
-{"text":"can't recall if i went ahead w/ the lighter recommendation", "labels":["review_state"]}
-{"text":"did i decide against adding more weight this wk", "labels":["review_state"]}
-{"text":"the review gave me a choice about next week and now that its here i cant remember what i agreed to", "labels":["review_state"]}
-{"text":"hey coach remind me whether the decision i made on saturday was to give myself a bit of a break this week", "labels":["review_state"]}
-{"text":"as far as my weekly decision goes have i chosen to stay at the same level until the next assessment", "labels":["review_state"]}
-{"text":"one thing before i start can you tell me if i actually accepted the suggestion to lower my training intensity", "labels":["review_state"]}
-{"text":"in my head i chose to repeat the whole thing but i might have pressed lighter instead could you have a look", "labels":["review_state"]}
-{"text":"turns out i cant remember whether i agreed to another week at the previous difficulty or a week of less effort", "labels":["review_state"]}
-{"text":"had a long day when i answered that review and i think i might have committed to a recovery week", "labels":["review_state"]}
-{"text":"would you check the selection i made because i want to know whether im meant to be backing off right now", "labels":["review_state"]}
-{"text":"when we went over my week i remember the suggestion to repeat it but did i actually agree to that", "labels":["review_state"]}
-{"text":"is the easy week something i definitely signed off on or was it only a recommendation in my last review", "labels":["review_state"]}
-{"text":"My energy is back to normal, but I need to know whether I previously committed to a week of reduced training.", "labels":["review_state"]}
-{"text":"Following the review on Friday evening, I would like confirmation of the training adjustment that I chose for myself.", "labels":["review_state"]}
-{"text":"Could you distinguish between what was recommended during my review and the option that I ultimately decided to accept?", "labels":["review_state"]}
-{"text":"I am organizing my week around the decision from Sunday, although I cannot recall whether it was to repeat or reduce.", "labels":["review_state"]}
-{"text":"The review was suggesting an easier week for me, but I do not remember if this became my confirmed decision.", "labels":["review_state"]}
-{"text":"When I completed my weekly evaluation, I selected an option very quickly and would now like to verify the actual selection.", "labels":["review_state"]}
-{"text":"Having been undecided between the two suggestions, I want to know which training approach is now active for my week.", "labels":["review_state"]}
-{"text":"For my next days of exercise, I wish to confirm whether my previous weekly decision was to maintain the same difficulty.", "labels":["review_state"]}
-{"text":"Please clarify if the lighter week is already agreed for me or if I only considered it during the assessment.", "labels":["review_state"]}
-{"text":"As I did the weekly review several days ago, could you remind me which of the alternatives I chose?", "labels":["review_state"]}
-{"text":"My official weekly difficulty setting?", "labels":["review_state"]}
-{"text":"Same week again for me then?", "labels":["review_state"]}
-{"text":"Did I commit to less?", "labels":["review_state"]}
-{"text":"My seven-day recovery agreement", "labels":["review_state"]}
-{"text":"Holding steady per my review?", "labels":["review_state"]}
-{"text":"Which recommendation did I authorize?", "labels":["review_state"]}
-{"text":"Apparently I'm on a repeat week?", "labels":["review_state"]}
-{"text":"My selected alternative from the recap", "labels":["review_state"]}
-{"text":"Temporary easier week confirmed for me?", "labels":["review_state"]}
-{"text":"Need to verify my weekly decision", "labels":["review_state"]}
-{"text":"anything new from my weekly assessment today", "labels":["review_state"]}
-{"text":"has my review been queued up for me yet", "labels":["review_state"]}
-{"text":"what was i advised to do in the latest review", "labels":["review_state"]}
-{"text":"any checkins i havent responded to", "labels":["review_state"]}
-{"text":"can we see if im due a weekly decision", "labels":["review_state"]}
-{"text":"need the result of my review from last night", "labels":["review_state"]}
-{"text":"do i have an unread training review", "labels":["review_state"]}
-{"text":"is there a weekly review with no answer from me", "labels":["review_state"]}
-{"text":"what does my most recent review propose", "labels":["review_state"]}
-{"text":"have all my weekly reviews been dealt with", "labels":["review_state"]}
-{"text":"morning coach just wondering if the thing that assesses my week has got anything for me to look at today", "labels":["review_state"]}
-{"text":"i know the weekend is over but i dont know if my weekly review has come through or not yet", "labels":["review_state"]}
-{"text":"rather than going through all the details could you just tell me what my latest weekly assessment suggested i do", "labels":["review_state"]}
-{"text":"there might be a review i was meant to respond to before starting the new week can you check for me", "labels":["review_state"]}
-{"text":"been a little distracted lately and i want to see whether ive got any outstanding weekly decisions to make", "labels":["review_state"]}
-{"text":"i could swear i did my review two days ago but i might be remembering the one from the week before", "labels":["review_state"]}
-{"text":"whenever you get a chance tell me if the weekly evaluation for me is still waiting on an answer", "labels":["review_state"]}
-{"text":"remind me of the action that my last review recommended because i only skimmed through the whole thing", "labels":["review_state"]}
-{"text":"is today one of those days where ive got a fresh assessment and need to make another decision about the week", "labels":["review_state"]}
-{"text":"basically i wanna know if the review has arrived and is ready for me to make my selection", "labels":["review_state"]}
-{"text":"Now that my working week has started, could you confirm whether my weekly training assessment is awaiting a decision?", "labels":["review_state"]}
-{"text":"I have not had time to look at the feedback recently, so please let me know if my review is pending.", "labels":["review_state"]}
-{"text":"When you have checked my latest weekly review, could you summarize the course of action it recommended for me?", "labels":["review_state"]}
-{"text":"As it is the beginning of December, I would like to know whether my latest weekly evaluation has been generated.", "labels":["review_state"]}
-{"text":"My apologies if I have already answered it, but could you check the status of my review for this week?", "labels":["review_state"]}
-{"text":"With the new week already underway, I need to establish whether the weekly review has received a decision from me.", "labels":["review_state"]}
-{"text":"I was expecting a training assessment around the weekend, and I would appreciate confirmation that it is now available.", "labels":["review_state"]}
-{"text":"Before I proceed with this week, may I know the final recommendation that was presented in my previous weekly evaluation?", "labels":["review_state"]}
-{"text":"It is possible I have forgotten the review this time, please tell me if there is still one requiring attention.", "labels":["review_state"]}
-{"text":"The assessment I received contained several details, but what I would like to recall is the recommended weekly adjustment.", "labels":["review_state"]}
-{"text":"Anything outstanding from my weekly evaluation?", "labels":["review_state"]}
-{"text":"My new review generated yet?", "labels":["review_state"]}
-{"text":"Waiting on another decision from me?", "labels":["review_state"]}
-{"text":"Need the conclusion of my recap", "labels":["review_state"]}
-{"text":"Any unanswered weekly assessments for me?", "labels":["review_state"]}
-{"text":"My latest review recommendation again please", "labels":["review_state"]}
-{"text":"Already responded to this week's assessment?", "labels":["review_state"]}
-{"text":"Weekly decision inbox clear for me?", "labels":["review_state"]}
-{"text":"Review waiting since the weekend?", "labels":["review_state"]}
-{"text":"What's my review's proposed adjustment?", "labels":["review_state"]}
-{"text":"what's week 2 of my comeback asking of me", "labels":["review_state"]}
-{"text":"has my return to training officially finished", "labels":["review_state"]}
-{"text":"tell me how aggressive my current ramp is", "labels":["review_state"]}
-{"text":"which comeback wk am i supposed to be following", "labels":["review_state"]}
-{"text":"did my comeback change more than just the weights", "labels":["review_state"]}
-{"text":"whereabouts am i on that post break progression", "labels":["review_state"]}
-{"text":"is today still within my comeback period", "labels":["review_state"]}
-{"text":"how much of my comeback reduction is left", "labels":["review_state"]}
-{"text":"what week did i start the gradual comeback", "labels":["review_state"]}
-{"text":"am i meant to build back up further this week", "labels":["review_state"]}
-{"text":"after being out of the gym for ages i went on that return programme and ive forgotten exactly what its doing for me", "labels":["review_state"]}
-{"text":"could i get a reminder of what the comeback mode wants from me now that another monday has rolled around", "labels":["review_state"]}
-{"text":"i was under the impression that the ramp was only going to last a few weeks how much longer have i got", "labels":["review_state"]}
-{"text":"ever since i activated the comeback thing ive been wondering which of the normal training settings it has temporarily overridden", "labels":["review_state"]}
-{"text":"there was a week one and a week two in my return plan i think can you tell me which one im on", "labels":["review_state"]}
-{"text":"i came back to the gym around the start of november and want to check whether im still officially on a comeback", "labels":["review_state"]}
-{"text":"looking ahead a bit could you tell me what the next stage of my existing comeback is going to ask of me", "labels":["review_state"]}
-{"text":"dont really remember how the gradual comeback was set up can you tell me whether its still ramping me back to full intensity", "labels":["review_state"]}
-{"text":"i think ive reached the end of the easy part of my comeback but can you confirm what phase im actually in", "labels":["review_state"]}
-{"text":"when that return thing was activated did it set different rules for each week or am i still on the same reduction", "labels":["review_state"]}
-{"text":"Since starting the gradual return to exercise, I have lost track of the timeline and would appreciate my current comeback week number.", "labels":["review_state"]}
-{"text":"My body is feeling better after the break, but I would prefer to know the instructions from my active comeback programme.", "labels":["review_state"]}
-{"text":"Could you summarize the temporary modifications that remain in force now that I have progressed through part of my comeback?", "labels":["review_state"]}
-{"text":"In the beginning of my return there were some reductions, and I wish to know which of them still apply.", "labels":["review_state"]}
-{"text":"After a busy period away from training, I started a comeback plan and would like confirmation of its expected completion date.", "labels":["review_state"]}
-{"text":"Please tell me if I am currently following the initial comeback stage or if the programme has already advanced me.", "labels":["review_state"]}
-{"text":"I remember agreeing to a gradual return rather than immediately resuming full training, could you explain my current phase?", "labels":["review_state"]}
-{"text":"As a new week has started, I would like to know whether my comeback instructions differ from those of the previous phase.", "labels":["review_state"]}
-{"text":"For my return programme, I need to understand how much progression is still prescribed before the temporary restrictions are removed.", "labels":["review_state"]}
-{"text":"Having completed what I believe was the first comeback week, could you verify whether I have entered the second one?", "labels":["review_state"]}
-{"text":"My post-break ramp percentage?", "labels":["review_state"]}
-{"text":"Which week of rebuilding for me?", "labels":["review_state"]}
-{"text":"Return programme still modifying my training?", "labels":["review_state"]}
-{"text":"My comeback finish line", "labels":["review_state"]}
-{"text":"Am I still ramping back up?", "labels":["review_state"]}
-{"text":"Need my current return phase instructions", "labels":["review_state"]}
-{"text":"My comeback changed anything besides intensity?", "labels":["review_state"]}
-{"text":"Initial return stage over for me?", "labels":["review_state"]}
-{"text":"Weeks remaining in my rebuild?", "labels":["review_state"]}
-{"text":"Still following my post-break adjustments?", "labels":["review_state"]}
-{"text":"did my weekly choice remove the extra set", "labels":["review_state"]}
-{"text":"why is my overhead press lighter since the comeback", "labels":["review_state"]}
-{"text":"my targets havent changed after choosing repeat is that right", "labels":["review_state"]}
-{"text":"was dropping to 135lb part of my review decision", "labels":["review_state"]}
-{"text":"how come my review reduced the number of hard sets", "labels":["review_state"]}
-{"text":"all my usual numbers look smaller since the restart", "labels":["review_state"]}
-{"text":"did accepting the easy week change my rep range", "labels":["review_state"]}
-{"text":"is my comeback why the progression feels so slow", "labels":["review_state"]}
-{"text":"why did sunday's choice knock 10kg off everything", "labels":["review_state"]}
-{"text":"my repeat week isnt adding weight on purpose right", "labels":["review_state"]}
-{"text":"for some reason the leg press target has gone down even though i didnt change anything manually did the weekly review do that", "labels":["review_state"]}
-{"text":"looking at my training stuff it seems like the decision to repeat might have stopped the increases across all my lifts", "labels":["review_state"]}
-{"text":"weird thing is my usual dumbbell rows have been set much lighter ever since that comeback started is that deliberate", "labels":["review_state"]}
-{"text":"i thought the easy week was only going to affect how heavy things are but did my review change the volume as well", "labels":["review_state"]}
-{"text":"had everything set up the way i liked it before my break what exactly has the comeback mode changed since then", "labels":["review_state"]}
-{"text":"it says to use fifteen pound dumbbells instead of twenties and im wondering if thats the result of my lighter week decision", "labels":["review_state"]}
-{"text":"rather confused because ive got less to do in each session now could that be what the weekly recommendation applied", "labels":["review_state"]}
-{"text":"the suggested loads havent gone back up yet even though its a new week is that part of my ongoing comeback ramp", "labels":["review_state"]}
-{"text":"something seems to have disabled the usual increases and i suspect its because i agreed to repeat the previous week", "labels":["review_state"]}
-{"text":"im being asked to leave more reps in reserve than normal is that one of the changes my review made", "labels":["review_state"]}
-{"text":"The suggested weight for my Romanian deadlift is lower than expected, and I would like to know if my review caused this.", "labels":["review_state"]}
-{"text":"Since accepting the lighter option, I have noticed that both load and volume seem different, could you explain the applied changes?", "labels":["review_state"]}
-{"text":"My usual training targets have remained identical for several days, please confirm whether this is consistent with my repeat-week decision.", "labels":["review_state"]}
-{"text":"During this comeback period I see fewer working sets prescribed, and I am wondering if the programme has deliberately reduced them.", "labels":["review_state"]}
-{"text":"Rather than assuming that my progression is broken, I would like to establish whether my latest review has temporarily paused it.", "labels":["review_state"]}
-{"text":"Could you clarify whether the adjustment from 100 kg to a lighter load is connected with my current return phase?", "labels":["review_state"]}
-{"text":"I have seen a difference in the prescribed intensity after completing my weekly evaluation, and wish to understand the reason.", "labels":["review_state"]}
-{"text":"The reduction in my shoulder press target appeared after I activated the comeback programme, is that one of its intended effects?", "labels":["review_state"]}
-{"text":"Before making any manual corrections, I would appreciate knowing whether the current low training targets originate from my lighter-week selection.", "labels":["review_state"]}
-{"text":"Although I expected the targets to advance, they seem unchanged, so could my decision to repeat the week explain this?", "labels":["review_state"]}
-{"text":"My comeback caused the rep reduction?", "labels":["review_state"]}
-{"text":"Weekly review turned my intensity down?", "labels":["review_state"]}
-{"text":"My usual progression suspended by repeat?", "labels":["review_state"]}
-{"text":"Deload decision behind my lighter squats?", "labels":["review_state"]}
-{"text":"Comeback trimming my accessory work too?", "labels":["review_state"]}
-{"text":"My lower set count intentional after review?", "labels":["review_state"]}
-{"text":"Weights unchanged because I repeated?", "labels":["review_state"]}
-{"text":"My comeback still suppressing the targets?", "labels":["review_state"]}
-{"text":"Review changed my reps in reserve?", "labels":["review_state"]}
-{"text":"Easier everything since my weekly approval", "labels":["review_state"]}
-{"text":"ignored my checkin on friday did that count", "labels":["review_state"]}
-{"text":"can i tell if my dismissed recap is still active", "labels":["review_state"]}
-{"text":"never confirmed my review did it default to something", "labels":["review_state"]}
-{"text":"skipped two weekly reviews are either still waiting", "labels":["review_state"]}
-{"text":"did closing my review mean i accepted the suggestion", "labels":["review_state"]}
-{"text":"what status did my unfinished checkin end up with", "labels":["review_state"]}
-{"text":"did my review stay open after i pressed back", "labels":["review_state"]}
-{"text":"has the assessment i postponed timed out", "labels":["review_state"]}
-{"text":"i didnt answer sunday's review whats my decision now", "labels":["review_state"]}
-{"text":"did my old weekly setting survive me skipping the review", "labels":["review_state"]}
-{"text":"my phone died right in the middle of the weekly review and i want to know if the assessment remained open", "labels":["review_state"]}
-{"text":"i was about to select the lighter week but got distracted and closed the review did that choice actually go through", "labels":["review_state"]}
-{"text":"a few days back i dismissed something about my weekly training because i was busy is that still waiting on me", "labels":["review_state"]}
-{"text":"without giving an answer to the review i went straight to bed and now i wonder how the app recorded it", "labels":["review_state"]}
-{"text":"if you look at the last review i received can you tell if i skipped it on purpose or completed it", "labels":["review_state"]}
-{"text":"i pressed back when it asked me to make a decision and i want to know whether that left anything unresolved", "labels":["review_state"]}
-{"text":"after ignoring the weekly review i noticed it wasnt there anymore so did i lose that review or is it still open", "labels":["review_state"]}
-{"text":"the review from the previous week never got an answer from me and im curious whether its recommendation took effect anyway", "labels":["review_state"]}
-{"text":"didnt really fancy dealing with my assessment on monday so i dismissed it and i need to know if anything changed", "labels":["review_state"]}
-{"text":"its possible i closed two reviews in a row without deciding anything have either of those been counted as completed", "labels":["review_state"]}
-{"text":"Yesterday the application presented a weekly assessment while I was at work, and I dismissed it without making a decision.", "labels":["review_state"]}
-{"text":"Could you establish whether the weekly review that I abandoned yesterday remains open or has been recorded as skipped?", "labels":["review_state"]}
-{"text":"I remember declining to respond to the recommendation last weekend, and would like to know which weekly decision is now active.", "labels":["review_state"]}
-{"text":"The review was interrupted before I could finalize my selection, please confirm whether the unfinished assessment has been retained.", "labels":["review_state"]}
-{"text":"Since I postponed my response for several days, I am concerned that the original weekly review may no longer be valid.", "labels":["review_state"]}
-{"text":"Having dismissed the evaluation without reading it fully, could I check whether its recommendation was automatically applied to my week?", "labels":["review_state"]}
-{"text":"I did not make a choice for the previous review, and wish to know if the system has closed it already.", "labels":["review_state"]}
-{"text":"Before I assume that my old decision remains active, please verify what happened when I skipped the latest weekly assessment.", "labels":["review_state"]}
-{"text":"While travelling I neglected to finish the review, could you confirm whether my incomplete response was registered as a completed one?", "labels":["review_state"]}
-{"text":"The assessment I postponed was from last Thursday, and I would appreciate knowing whether it still requires a decision from me.", "labels":["review_state"]}
-{"text":"My interrupted review still actionable?", "labels":["review_state"]}
-{"text":"Skipped review defaulted my weekly choice?", "labels":["review_state"]}
-{"text":"Did closing it count as consent?", "labels":["review_state"]}
-{"text":"My postponed check-in still unresolved?", "labels":["review_state"]}
-{"text":"Last review abandoned, any decision active?", "labels":["review_state"]}
-{"text":"Old recommendation applied without my approval?", "labels":["review_state"]}
-{"text":"Did my unanswered review lapse?", "labels":["review_state"]}
-{"text":"My skipped assessments cleared or pending?", "labels":["review_state"]}
-{"text":"Review dismissed, previous decision unchanged?", "labels":["review_state"]}
-{"text":"Need the status of my abandoned assessment", "labels":["review_state"]}
-{"text":"did i give myself permission to coast this week", "labels":["review_state"]}
-{"text":"the review on the 1st, what did i pick?", "labels":["review_state"]}
-{"text":"lighter week confirmed or just suggested for me", "labels":["review_state"]}
-{"text":"am i doing a rerun of last week's block", "labels":["review_state"]}
-{"text":"which weekly adjustment did i end up going with", "labels":["review_state"]}
-{"text":"thought id picked recovery but not 100% sure", "labels":["review_state"]}
-{"text":"does my current review say no increase this week", "labels":["review_state"]}
-{"text":"have i officially put myself on an easy one", "labels":["review_state"]}
-{"text":"pull up my decision from the weekend pls", "labels":["review_state"]}
-{"text":"did i choose less intensity for this entire week", "labels":["review_state"]}
-{"text":"between repeating the week and doing a lighter one which did i actually settle on when that question came up", "labels":["review_state"]}
-{"text":"funny enough i feel much stronger today but i think i committed to a lighter week already is that right", "labels":["review_state"]}
-{"text":"last time we did the weekly thing i remember being given a choice to slow down did i take it", "labels":["review_state"]}
-{"text":"the start of this week feels a little odd and i cant remember what training decision i made on saturday", "labels":["review_state"]}
-{"text":"tell me whether im officially taking it easy this week or if that was just one of the options", "labels":["review_state"]}
-{"text":"had a couple of drinks when i did my review so can you remind me what i ended up agreeing to", "labels":["review_state"]}
-{"text":"not looking for a new recommendation just want to know the option i already selected for the week im in", "labels":["review_state"]}
-{"text":"uh the thing i chose last monday about keeping the difficulty the same is that still in place", "labels":["review_state"]}
-{"text":"something tells me i went for a repeat week rather than a light one can you settle that for me", "labels":["review_state"]}
-{"text":"before anything else i need to know if my decision from the weekly review was to take a step backwards", "labels":["review_state"]}
-{"text":"Neither option really appealed to me at the time, so I have forgotten which training adjustment I finally accepted.", "labels":["review_state"]}
-{"text":"Could you tell me whether the reduction I agreed to last weekend applies to the present training week?", "labels":["review_state"]}
-{"text":"Even though I am tempted to push myself harder, I would like to honour my recorded weekly decision.", "labels":["review_state"]}
-{"text":"At the end of my previous evaluation I had two possibilities, please remind me which was my final selection.", "labels":["review_state"]}
-{"text":"With my energy returning after a stressful week, I want to double-check whether I previously selected lighter training.", "labels":["review_state"]}
-{"text":"Last Sunday feels like a long time ago, and I would appreciate a reminder of my chosen training approach.", "labels":["review_state"]}
-{"text":"The recommendation for reduced training was discussed during my evaluation, but I am unsure whether I accepted this proposal.", "labels":["review_state"]}
-{"text":"Instead of making another decision, I would prefer to establish what I already chose during the weekly review.", "labels":["review_state"]}
-{"text":"Yesterday I believed I was on the repeat option, although now I would like confirmation from my actual review.", "labels":["review_state"]}
-{"text":"Please confirm which alternative is effective for me now, as I may have selected a week without progression.", "labels":["review_state"]}
-{"text":"My week on cruise control?", "labels":["review_state"]}
-{"text":"What did I sign off on?", "labels":["review_state"]}
-{"text":"Apparently I opted to maintain?", "labels":["review_state"]}
-{"text":"My seven days of reduced effort?", "labels":["review_state"]}
-{"text":"Did I go with a rerun?", "labels":["review_state"]}
-{"text":"Chosen intensity for my week", "labels":["review_state"]}
-{"text":"Sunday's agreement on my training?", "labels":["review_state"]}
-{"text":"Repeat status for this week please", "labels":["review_state"]}
-{"text":"Still honouring my light-week choice?", "labels":["review_state"]}
-{"text":"Which weekly recommendation got my approval?", "labels":["review_state"]}
-{"text":"got anything waiting from my weekly coach thing", "labels":["review_state"]}
-{"text":"is my review from dec 1 done", "labels":["review_state"]}
-{"text":"am i waiting for a review or vice versa lol", "labels":["review_state"]}
-{"text":"what action did my weekly feedback suggest", "labels":["review_state"]}
-{"text":"anything new for me to decide since monday", "labels":["review_state"]}
-{"text":"wheres my review at status wise", "labels":["review_state"]}
-{"text":"did i get my end of november review yet", "labels":["review_state"]}
-{"text":"whats the advice attached to my pending review", "labels":["review_state"]}
-{"text":"checkins all sorted for me this wk?", "labels":["review_state"]}
-{"text":"is my latest review still unconfirmed", "labels":["review_state"]}
-{"text":"monday has come and gone and im not entirely sure whether another review has been prepared for me", "labels":["review_state"]}
-{"text":"quick question about the review thing have i got one outstanding or can i forget about it for now", "labels":["review_state"]}
-{"text":"yesterday was a blur can you see if i got round to giving an answer to my weekly assessment", "labels":["review_state"]}
-{"text":"remember that report with the recommendation at the bottom what was it asking me to choose this time", "labels":["review_state"]}
-{"text":"im heading away for a few days and want to know whether theres an assessment sitting there waiting for my input", "labels":["review_state"]}
-{"text":"something about my weekly review was meant to be ready this weekend can you tell me if it came through", "labels":["review_state"]}
-{"text":"not sure if i imagined it but did the most recent review actually recommend a change to my training", "labels":["review_state"]}
-{"text":"let me know whether ive already dealt with everything from the weekly review because i tend to lose track", "labels":["review_state"]}
-{"text":"on the subject of my weekly feedback was there a specific recommendation for what i should do next", "labels":["review_state"]}
-{"text":"ive got a spare minute before my lunch break ends is there anything from my weekly assessment requiring a response", "labels":["review_state"]}
-{"text":"Whenever a new week begins I tend to forget the assessment, so could you check whether mine is currently outstanding?", "labels":["review_state"]}
-{"text":"I received some weekly feedback recently and would like a concise explanation of the action it recommended.", "labels":["review_state"]}
-{"text":"The notification I expected over the weekend never caught my attention, please verify whether a review is available for me.", "labels":["review_state"]}
-{"text":"Because my schedule is less busy today, I would like to check if I have a weekly assessment awaiting confirmation.", "labels":["review_state"]}
-{"text":"My last review was quite detailed, but I only need to recall the recommendation concerning the following week.", "labels":["review_state"]}
-{"text":"Having checked the date, I realize another week has started and would like to establish whether my review is due.", "labels":["review_state"]}
-{"text":"Regarding my weekly evaluation, could you confirm whether I have provided a decision for the latest one?", "labels":["review_state"]}
-{"text":"Some days have passed since my last assessment, and I wish to know if a newer one is waiting for me.", "labels":["review_state"]}
-{"text":"Please clarify the advice contained in my most recent review, as I cannot remember the conclusion it gave.", "labels":["review_state"]}
-{"text":"It would be useful to know whether the current weekly evaluation is completed before I leave for my holiday.", "labels":["review_state"]}
-{"text":"My assessment awaiting sign-off?", "labels":["review_state"]}
-{"text":"Anything actionable in my weekly recap?", "labels":["review_state"]}
-{"text":"Review outstanding since December first?", "labels":["review_state"]}
-{"text":"Latest recommendation made for me?", "labels":["review_state"]}
-{"text":"Time for another review already?", "labels":["review_state"]}
-{"text":"Has my weekly verdict come through?", "labels":["review_state"]}
-{"text":"My assessment awaiting a selection?", "labels":["review_state"]}
-{"text":"Do I owe any weekly responses?", "labels":["review_state"]}
-{"text":"Summary of my review's proposed action", "labels":["review_state"]}
-{"text":"Am I up to date with assessments?", "labels":["review_state"]}
-{"text":"how much longer till im off the comeback ramp", "labels":["review_state"]}
-{"text":"what does my return phase allow this wk", "labels":["review_state"]}
-{"text":"has my comeback advanced since friday", "labels":["review_state"]}
-{"text":"am i halfway through the back to gym plan", "labels":["review_state"]}
-{"text":"what stuff got adjusted when i enabled comeback", "labels":["review_state"]}
-{"text":"still building back up or already at full intensity", "labels":["review_state"]}
-{"text":"need the details of my comeback phase pls", "labels":["review_state"]}
-{"text":"is my comeback counted from the 23rd", "labels":["review_state"]}
-{"text":"which weeks are left in my restart program", "labels":["review_state"]}
-{"text":"can u check if my ramp is at 75% yet", "labels":["review_state"]}
-{"text":"about that return plan i started when my gym reopened could you tell me where im up to with it", "labels":["review_state"]}
-{"text":"feels like ive been doing the comeback thing for ages is there an actual end date for mine", "labels":["review_state"]}
-{"text":"since taking time off i have been following the instructions from the restart mode what are they for this week", "labels":["review_state"]}
-{"text":"i reckon i might still be on the first stage even though its been more than seven days can you check", "labels":["review_state"]}
-{"text":"what im interested in is whether the comeback plan has restored any of the stuff it reduced at the beginning", "labels":["review_state"]}
-{"text":"it was around thanksgiving that i started easing back into the gym which comeback week does that put me in", "labels":["review_state"]}
-{"text":"we had a comeback arrangement going after my exams and i need to know if its still affecting my training", "labels":["review_state"]}
-{"text":"could you explain the sequence of reductions that the app has put in place for my personal return to training", "labels":["review_state"]}
-{"text":"at the gym now and just realized i have no idea how close i am to completing my comeback", "labels":["review_state"]}
-{"text":"um the ramp up program i accepted after moving house has it entered the final week or not quite yet", "labels":["review_state"]}
-{"text":"Having resumed training after my absence, I would like to understand the limits imposed by my present comeback stage.", "labels":["review_state"]}
-{"text":"For the programme I accepted when returning to the gym, could you outline the stages that are still ahead of me?", "labels":["review_state"]}
-{"text":"The first part of my comeback felt quite comfortable, and I would appreciate knowing whether the next phase has begun.", "labels":["review_state"]}
-{"text":"Although I started training again some time ago, I wish to check whether the application still applies my comeback adjustments.", "labels":["review_state"]}
-{"text":"My understanding is that the return programme progresses gradually, please confirm the percentage currently prescribed in my case.", "labels":["review_state"]}
-{"text":"After being away throughout October, I began a gradual return and would like to confirm my current position within it.", "labels":["review_state"]}
-{"text":"Can you describe the temporary changes that were introduced when I activated my comeback mode rather than continuing normally?", "labels":["review_state"]}
-{"text":"Since there are different stages to my comeback programme, I need to know which instructions are applicable this week.", "labels":["review_state"]}
-{"text":"I have lost track of the date that my return plan began, and would appreciate the current week number.", "labels":["review_state"]}
-{"text":"Now that my break is well behind me, could you establish whether the final comeback adjustments have been removed?", "labels":["review_state"]}
-{"text":"My restart ramp nearly finished?", "labels":["review_state"]}
-{"text":"What phase governs my comeback?", "labels":["review_state"]}
-{"text":"Remaining restrictions on my return", "labels":["review_state"]}
-{"text":"Still in my initial rebuilding week?", "labels":["review_state"]}
-{"text":"Comeback percentage for me today", "labels":["review_state"]}
-{"text":"Any ramp left in my programme?", "labels":["review_state"]}
-{"text":"My return mode expiry date", "labels":["review_state"]}
-{"text":"Which comeback adjustments are in force?", "labels":["review_state"]}
-{"text":"Have I advanced through my ramp?", "labels":["review_state"]}
-{"text":"My post-holiday restart instructions", "labels":["review_state"]}
-{"text":"is my review why im doing 3x8 again", "labels":["review_state"]}
-{"text":"comeback got me using baby weights on purpose?", "labels":["review_state"]}
-{"text":"why only 2 sets of curls after my review", "labels":["review_state"]}
-{"text":"did my lighter decision change the rest of the week too", "labels":["review_state"]}
-{"text":"back squat down to 40kg since restart, expected?", "labels":["review_state"]}
-{"text":"did my repeat selection cancel the next weight bump", "labels":["review_state"]}
-{"text":"my rirs went up when i picked recovery, normal?", "labels":["review_state"]}
-{"text":"are these tiny workouts part of my return ramp", "labels":["review_state"]}
-{"text":"is my sunday approval affecting the accessory lifts too", "labels":["review_state"]}
-{"text":"weights went down again, did my comeback week change", "labels":["review_state"]}
-{"text":"usually my chest press has another set in there but did the review decision i made on monday take it out", "labels":["review_state"]}
-{"text":"seeing a bunch of easier targets and i want to know whether thats from the comeback or the weekly review", "labels":["review_state"]}
-{"text":"some of my dumbbell exercises have gone from thirty pounds to twenty and im wondering if thats the recovery decision", "labels":["review_state"]}
-{"text":"with my week set to repeat im curious if thats the reason the app hasnt given me any harder targets", "labels":["review_state"]}
-{"text":"the effort it wants on my pulldowns seems really low is that something left over from my return to training", "labels":["review_state"]}
-{"text":"when i agreed to the lighter recommendation did it just reduce how much weight i use or make other changes too", "labels":["review_state"]}
-{"text":"my workout was meant to take longer than this and i wonder if the comeback settings have removed some work", "labels":["review_state"]}
-{"text":"got ninety kilos showing on something that was normally a hundred and i suspect my weekly decision is behind that", "labels":["review_state"]}
-{"text":"instead of advancing like usual all my targets seem to have stayed put is that what my repeat decision does", "labels":["review_state"]}
-{"text":"weirdly my target effort has changed but not the number of exercises does that match what my comeback stage is applying", "labels":["review_state"]}
-{"text":"The prescription for my incline press seems unusually conservative today, could you confirm whether this reflects my lighter-week decision?", "labels":["review_state"]}
-{"text":"When preparing my training equipment, I noticed that the prescribed loads were different from usual and suspect the comeback adjustment.", "labels":["review_state"]}
-{"text":"For this week there is no increase in my targets, and I want to verify whether my review intentionally prevented progression.", "labels":["review_state"]}
-{"text":"I have noticed a lower number of working sets for my leg exercises, perhaps because of the recovery option I selected.", "labels":["review_state"]}
-{"text":"Could the temporary reduction from my return programme explain why the suggested weights are still below my usual level?", "labels":["review_state"]}
-{"text":"Since the latest review, my exercise prescriptions seem to require less effort, and I would like confirmation of the reason.", "labels":["review_state"]}
-{"text":"My usual deadlift target was 225 pounds, so I am wondering whether the current reduction comes from my comeback plan.", "labels":["review_state"]}
-{"text":"Before I change the prescribed sets, please tell me if their reduction is part of the decision from my assessment.", "labels":["review_state"]}
-{"text":"Rather than the programme being faulty, could my previous selection to repeat explain why nothing has become more challenging?", "labels":["review_state"]}
-{"text":"There is a change in my prescribed repetitions, and I wish to know if my return phase has introduced this.", "labels":["review_state"]}
-{"text":"My easy bench explained by review?", "labels":["review_state"]}
-{"text":"Comeback keeping my RDLs light?", "labels":["review_state"]}
-{"text":"Less work per my weekly agreement?", "labels":["review_state"]}
-{"text":"My progressions paused by the recap?", "labels":["review_state"]}
-{"text":"Are my low targets a comeback thing?", "labels":["review_state"]}
-{"text":"Recovery selection changed my accessories?", "labels":["review_state"]}
-{"text":"Repeat week retaining my previous targets?", "labels":["review_state"]}
-{"text":"My shorter sessions deliberate after review?", "labels":["review_state"]}
-{"text":"Return ramp lowering my training effort?", "labels":["review_state"]}
-{"text":"Did my assessment strip out sets?", "labels":["review_state"]}
-{"text":"pressed skip last night, did anything get applied", "labels":["review_state"]}
-{"text":"is my review from 3 days ago still unanswered", "labels":["review_state"]}
-{"text":"bailed on the weekly thing halfway thru whats its status", "labels":["review_state"]}
-{"text":"any consequences recorded from my skipped checkin", "labels":["review_state"]}
-{"text":"did i leave an open review when i quit the app", "labels":["review_state"]}
-{"text":"what became of the review i dismissed on weds", "labels":["review_state"]}
-{"text":"ignored the notification, is my assessment still pending", "labels":["review_state"]}
-{"text":"did my skip override my previous lighter week decision", "labels":["review_state"]}
-{"text":"never submitted anything, has my review been closed anyway", "labels":["review_state"]}
-{"text":"is my last review marked skipped or finished", "labels":["review_state"]}
-{"text":"was making dinner when the weekly review came up so i ignored it does the same one still need an answer", "labels":["review_state"]}
-{"text":"the other morning i shut the app without finishing my assessment and im wondering whether any of my selections went through", "labels":["review_state"]}
-{"text":"i left the weekly thing sitting there for a few days without responding has it been automatically closed by now", "labels":["review_state"]}
-{"text":"halfway through deciding on my week i got a phone call and never returned to the review is that one unfinished", "labels":["review_state"]}
-{"text":"the app offered me a lighter week which i didnt respond to did it leave me on whatever i chose before", "labels":["review_state"]}
-{"text":"cant tell whether that skipped review ended up being recorded as a choice or simply as me not having answered", "labels":["review_state"]}
-{"text":"over the weekend i was away camping and didnt deal with the review has my opportunity to answer it passed", "labels":["review_state"]}
-{"text":"what im unsure about is whether closing the weekly assessment without picking anything changed the arrangement i had for training", "labels":["review_state"]}
-{"text":"i meant to finish the check in after getting home but then totally forgot can you see if its still awaiting me", "labels":["review_state"]}
-{"text":"pretty annoyed with myself for ignoring the last couple of reviews do i have more than one unresolved now", "labels":["review_state"]}
-{"text":"An interruption prevented me from finishing the weekly evaluation, and I would appreciate confirmation of whether my response was registered.", "labels":["review_state"]}
-{"text":"When I received the review on Friday, I chose to ignore it, please tell me if it remains outstanding.", "labels":["review_state"]}
-{"text":"As I did not explicitly approve either alternative, I would like to establish whether my assessment was considered complete.", "labels":["review_state"]}
-{"text":"My previous review was skipped because of travel, and I am interested to know whether its recommendation took effect.", "labels":["review_state"]}
-{"text":"Unfortunately my phone restarted during the assessment, could you check if the weekly decision has been recorded or remains unresolved?", "labels":["review_state"]}
-{"text":"Having declined to respond at the time, I would like to know whether my weekly evaluation is still valid.", "labels":["review_state"]}
-{"text":"The assessment I dismissed earlier this month may still be open, could you confirm its actual status for me?", "labels":["review_state"]}
-{"text":"Instead of making the selection, I exited the review, and wish to know what decision is applicable to me now.", "labels":["review_state"]}
-{"text":"I may have missed an entire review cycle, so please verify whether my unanswered assessment was superseded by another one.", "labels":["review_state"]}
-{"text":"During a particularly busy day, I neglected to submit my weekly choice and would like to check how it was recorded.", "labels":["review_state"]}
-{"text":"My skipped review counted against me?", "labels":["review_state"]}
-{"text":"Dismissed recommendation still applied to me?", "labels":["review_state"]}
-{"text":"Unanswered review from Wednesday, still current?", "labels":["review_state"]}
-{"text":"My interrupted assessment status please", "labels":["review_state"]}
-{"text":"Skipping retained my previous weekly choice?", "labels":["review_state"]}
-{"text":"Has my neglected check-in been superseded?", "labels":["review_state"]}
-{"text":"My review closed without a selection?", "labels":["review_state"]}
-{"text":"Still time to answer my skipped assessment?", "labels":["review_state"]}
-{"text":"Any active decision despite my nonresponse?", "labels":["review_state"]}
-{"text":"My cancelled check-in recorded as finished?", "labels":["review_state"]}
+{"text":"did i opt for another easy week on sunday","labels":["review_state"]}
+{"text":"think i picked repeat instead of deload can u check","labels":["review_state"]}
+{"text":"which weekly option am i actually on rn","labels":["review_state"]}
+{"text":"did we agree to take it easier this week","labels":["review_state"]}
+{"text":"am i meant to redo the previous week","labels":["review_state"]}
+{"text":"check if i chose to keep things the same pls","labels":["review_state"]}
+{"text":"was my last checkin a decision to back off","labels":["review_state"]}
+{"text":"remind me which recovery option i picked","labels":["review_state"]}
+{"text":"have i committed to a reduced week already","labels":["review_state"]}
+{"text":"cant remember if i selected repeat or lighter","labels":["review_state"]}
+{"text":"so when i did that check in over the weekend did i tell you to keep the same intensity for another week","labels":["review_state"]}
+{"text":"okay i vaguely remember choosing something about taking it easy could you tell me whether thats still active","labels":["review_state"]}
+{"text":"before i get started today i just wanna know whether this is supposed to be another copy of last week","labels":["review_state"]}
+{"text":"um did i actually confirm the light week or did i go with the other option in my review","labels":["review_state"]}
+{"text":"can you remind me what i settled on when the app asked me about the upcoming week","labels":["review_state"]}
+{"text":"you know that weekly thing where i choose how hard to go what did i settle for this time","labels":["review_state"]}
+{"text":"right so i think i chose not to progress yet is that the decision thats currently applied","labels":["review_state"]}
+{"text":"wait did my choice from monday mean i was going to do the same week twice","labels":["review_state"]}
+{"text":"just checking whether im still doing that easier block i agreed to during my last review","labels":["review_state"]}
+{"text":"trying to remember if i went with the option to reduce my effort for the entire week","labels":["review_state"]}
+{"text":"I reviewed my week while commuting and would appreciate a reminder of which training option I selected.","labels":["review_state"]}
+{"text":"Having rested yesterday, I want to confirm whether my current week is officially a recovery week.","labels":["review_state"]}
+{"text":"Please confirm if the decision I made in the previous review was to repeat the training week.","labels":["review_state"]}
+{"text":"Since I was quite tired on Sunday, I cannot recall whether I selected the lighter option.","labels":["review_state"]}
+{"text":"My intention was to avoid progressing for a week, but could you verify what I actually selected?","labels":["review_state"]}
+{"text":"Could you clarify whether the easier week I requested during my check-in is currently in effect?","labels":["review_state"]}
+{"text":"For this week I am not sure which decision I have registered in the weekly evaluation.","labels":["review_state"]}
+{"text":"Yesterday I made a choice about my training intensity, but I have forgotten which option I confirmed.","labels":["review_state"]}
+{"text":"There was a choice between maintaining and reducing the effort, and I would like to know my selection.","labels":["review_state"]}
+{"text":"Although I feel ready to train harder now, I would like to check my existing weekly review decision first.","labels":["review_state"]}
+{"text":"My easy-week status?","labels":["review_state"]}
+{"text":"Current repeat week confirmation","labels":["review_state"]}
+{"text":"Forgot my Sunday decision","labels":["review_state"]}
+{"text":"Still on my recovery setting?","labels":["review_state"]}
+{"text":"My choice for this training week","labels":["review_state"]}
+{"text":"Another round of the same week?","labels":["review_state"]}
+{"text":"Which mode did I settle on?","labels":["review_state"]}
+{"text":"Need my last check-in decision","labels":["review_state"]}
+{"text":"Backed off or stayed put?","labels":["review_state"]}
+{"text":"Unsure which weekly choice is active","labels":["review_state"]}
+{"text":"anything pending in my weekly checkin","labels":["review_state"]}
+{"text":"has my next review come up yet","labels":["review_state"]}
+{"text":"whats the verdict from my last weekly review","labels":["review_state"]}
+{"text":"got a checkin due this morning?","labels":["review_state"]}
+{"text":"is there a new weekly recap for me","labels":["review_state"]}
+{"text":"have i done this weeks review already","labels":["review_state"]}
+{"text":"what was recommended in my sunday recap","labels":["review_state"]}
+{"text":"any weekly decisions still outstanding for me","labels":["review_state"]}
+{"text":"check whether my review is ready pls","labels":["review_state"]}
+{"text":"what did my latest check-in conclude","labels":["review_state"]}
+{"text":"hey before i head to work is there one of those weekly reviews waiting for me to respond to","labels":["review_state"]}
+{"text":"so its monday morning now and i cant remember whether my check in for the new week has been generated","labels":["review_state"]}
+{"text":"tell me what came out of that weekly review because i didnt really read the recommendation properly","labels":["review_state"]}
+{"text":"i was expecting something from my coach at the end of the week has that review arrived yet","labels":["review_state"]}
+{"text":"um i have been away from my phone all weekend is there a review that needs my attention now","labels":["review_state"]}
+{"text":"was there anything in my last weekly check in about what approach i should take moving forward","labels":["review_state"]}
+{"text":"before i forget again could you check if my review for this week is still waiting for a decision","labels":["review_state"]}
+{"text":"okay so did the weekly assessment give me a recommendation or am i still waiting for one","labels":["review_state"]}
+{"text":"i thought i was supposed to get a new check in today can you see if its there already","labels":["review_state"]}
+{"text":"remind me what the conclusion was from the little assessment i got at the end of last week","labels":["review_state"]}
+{"text":"I have just returned from a weekend away and would like to know if my weekly review is ready.","labels":["review_state"]}
+{"text":"Would you mind confirming whether I have completed the review for the current training cycle?","labels":["review_state"]}
+{"text":"Before starting another week, I would like to understand the recommendation recorded in my most recent review.","labels":["review_state"]}
+{"text":"It is already Tuesday and I do not know whether there is a weekly review expecting my response.","labels":["review_state"]}
+{"text":"As I did not pay much attention to the review last night, could you summarize its final recommendation?","labels":["review_state"]}
+{"text":"Please let me know if my weekly assessment is available or if I have nothing pending at the moment.","labels":["review_state"]}
+{"text":"Between my work shifts I lost track of the weekly check-in, so could you confirm its current status?","labels":["review_state"]}
+{"text":"I would prefer to finish any outstanding review before training today, is there one waiting for me?","labels":["review_state"]}
+{"text":"This morning I remembered the weekly evaluation and I wish to know if it has been prepared for me.","labels":["review_state"]}
+{"text":"May I have a brief reminder of the outcome of my latest completed weekly assessment?","labels":["review_state"]}
+{"text":"My review ready yet?","labels":["review_state"]}
+{"text":"Outstanding weekly check-in?","labels":["review_state"]}
+{"text":"Latest weekly recommendation please","labels":["review_state"]}
+{"text":"Anything awaiting my weekly approval?","labels":["review_state"]}
+{"text":"Today's review status","labels":["review_state"]}
+{"text":"Forgot my weekly assessment outcome","labels":["review_state"]}
+{"text":"Pending coach recap for me?","labels":["review_state"]}
+{"text":"Already reviewed this week?","labels":["review_state"]}
+{"text":"My Sunday review conclusion","labels":["review_state"]}
+{"text":"Nothing left to review, right?","labels":["review_state"]}
+{"text":"how far into my return phase am i","labels":["review_state"]}
+{"text":"whats my comeback ramp looking like rn","labels":["review_state"]}
+{"text":"still in phase one of my comeback?","labels":["review_state"]}
+{"text":"when does my current comeback phase finish","labels":["review_state"]}
+{"text":"did my return plan cut the volume too","labels":["review_state"]}
+{"text":"which stage of easing back in have i reached","labels":["review_state"]}
+{"text":"am i out of comeback mode yet","labels":["review_state"]}
+{"text":"whats the next step in my comeback","labels":["review_state"]}
+{"text":"how much longer on my return to lifting plan","labels":["review_state"]}
+{"text":"what restrictions are still active from my comeback","labels":["review_state"]}
+{"text":"so i started lifting again after my holiday and i wanna know where i am in that gradual return thing","labels":["review_state"]}
+{"text":"okay the app put me on a comeback program a while back what is it asking me to stick to now","labels":["review_state"]}
+{"text":"when i came back from my break we had this ramp up thing can you tell me how far along i am","labels":["review_state"]}
+{"text":"um is the first part of my comeback over now or am i still supposed to be taking it very easy","labels":["review_state"]}
+{"text":"i cant remember how many stages there were in my return plan or which one im currently doing","labels":["review_state"]}
+{"text":"since that long break ive been on a modified program can you explain what changes are still being applied","labels":["review_state"]}
+{"text":"right i think my comeback started a couple of mondays ago has it moved me onto the next stage yet","labels":["review_state"]}
+{"text":"could you run through what my return program changed when i got back into the gym","labels":["review_state"]}
+{"text":"at what point in my current comeback does it say i can go back to my usual effort","labels":["review_state"]}
+{"text":"now that im getting back into things i wanna check whether my comeback mode is still running","labels":["review_state"]}
+{"text":"I have been following the gradual return programme and would like to know which stage I have reached.","labels":["review_state"]}
+{"text":"After taking several weeks off, I activated a comeback plan and would appreciate a reminder of its current instructions.","labels":["review_state"]}
+{"text":"Could you tell me whether the changes introduced by my comeback plan are temporary and when they are scheduled to end?","labels":["review_state"]}
+{"text":"I am feeling more confident in the gym and want to know how much remains of my comeback programme.","labels":["review_state"]}
+{"text":"Please explain what the application has modified in my training as a result of the comeback mode.","labels":["review_state"]}
+{"text":"For the moment I am following my return plan, but I do not know which week of it is active.","labels":["review_state"]}
+{"text":"The last few days have felt manageable, and I would like to check my current comeback progression.","labels":["review_state"]}
+{"text":"Is it possible to confirm whether I have reached the final stage of my existing return-to-training plan?","labels":["review_state"]}
+{"text":"Upon returning from my travels I accepted a comeback routine, and I would like to understand its remaining phases.","labels":["review_state"]}
+{"text":"I remember having a progressive increase after my break, could you tell me what is prescribed for my current stage?","labels":["review_state"]}
+{"text":"My comeback countdown","labels":["review_state"]}
+{"text":"Current ramp-up instructions?","labels":["review_state"]}
+{"text":"Return phase still active?","labels":["review_state"]}
+{"text":"My remaining comeback stages","labels":["review_state"]}
+{"text":"Halfway through my ramp yet?","labels":["review_state"]}
+{"text":"Forgot my return programme adjustments","labels":["review_state"]}
+{"text":"Which comeback stage now?","labels":["review_state"]}
+{"text":"My temporary comeback limits","labels":["review_state"]}
+{"text":"Done with the gradual return?","labels":["review_state"]}
+{"text":"Comeback end date for me","labels":["review_state"]}
+{"text":"did my review drop all my working weights","labels":["review_state"]}
+{"text":"only two sets now bc of my comeback?","labels":["review_state"]}
+{"text":"why did my weekly decision make everything so easy","labels":["review_state"]}
+{"text":"is my 5kg reduction from the recovery week","labels":["review_state"]}
+{"text":"did the checkin stop my normal progression","labels":["review_state"]}
+{"text":"my rpe looks lower is that the comeback thing","labels":["review_state"]}
+{"text":"why are my sessions scaled down after sunday's review","labels":["review_state"]}
+{"text":"less volume this wk cos i picked lighter?","labels":["review_state"]}
+{"text":"is my repeat decision keeping all my weights unchanged","labels":["review_state"]}
+{"text":"did comeback mode bring my rep targets down","labels":["review_state"]}
+{"text":"so everything seems to be about ten pounds lighter than usual is that because of something i selected in the weekly review","labels":["review_state"]}
+{"text":"im seeing less work than i expected and im wondering whether thats part of my gradual return rather than a mistake","labels":["review_state"]}
+{"text":"okay my bench target looks really conservative today did the choice i made over the weekend cause that","labels":["review_state"]}
+{"text":"when i chose to repeat the week did that mean all my progression targets were supposed to stay frozen","labels":["review_state"]}
+{"text":"um theres only two working sets showing for some of my stuff did my comeback settings do that","labels":["review_state"]}
+{"text":"the whole thing looks easier since i did my check in can you explain what that decision actually adjusted","labels":["review_state"]}
+{"text":"i thought i was going to be increasing the weight but maybe my review told me to hold off this time","labels":["review_state"]}
+{"text":"so my squat is set to sixty kilos and i was wondering whether the comeback reduction is still affecting that","labels":["review_state"]}
+{"text":"why does it feel like all the numbers have been turned down ever since i accepted that weekly recommendation","labels":["review_state"]}
+{"text":"im a bit confused about the shorter sessions are they meant to be like that during my current return phase","labels":["review_state"]}
+{"text":"I noticed a substantial reduction in the prescribed effort and wondered whether this was caused by my weekly review selection.","labels":["review_state"]}
+{"text":"The dumbbell weights seem unusually low, could you confirm whether my comeback plan is responsible for this adjustment?","labels":["review_state"]}
+{"text":"Given that I selected an option during the review, I would like to understand why my targets have remained unchanged.","labels":["review_state"]}
+{"text":"My workouts now appear less demanding and I am not sure if this is because of the lighter week decision.","labels":["review_state"]}
+{"text":"Rather than changing the weights manually, I would like to confirm whether my current comeback phase intentionally reduces them.","labels":["review_state"]}
+{"text":"Today the suggested effort is much smaller than I expected, is this a consequence of the review I accepted?","labels":["review_state"]}
+{"text":"Could the absence of an increase this week be explained by the repeat option I selected during my check-in?","labels":["review_state"]}
+{"text":"Normally I would be aiming for a heavier leg press, but has my comeback programme temporarily restricted that progression?","labels":["review_state"]}
+{"text":"Several exercises seem to require fewer sets now, and I wish to understand whether this comes from my weekly decision.","labels":["review_state"]}
+{"text":"Before increasing anything, could you confirm if the reduced workload is an intentional part of my recovery week?","labels":["review_state"]}
+{"text":"My weights reduced by the check-in?","labels":["review_state"]}
+{"text":"Comeback causing my shorter sessions?","labels":["review_state"]}
+{"text":"No progression because I chose repeat?","labels":["review_state"]}
+{"text":"Review-related volume cut?","labels":["review_state"]}
+{"text":"My low RPE from recovery mode?","labels":["review_state"]}
+{"text":"Fewer reps due to my return phase?","labels":["review_state"]}
+{"text":"My numbers got capped after review","labels":["review_state"]}
+{"text":"Deliberate reduction from my weekly decision?","labels":["review_state"]}
+{"text":"Comeback effect on my working sets","labels":["review_state"]}
+{"text":"Same weights because of my selection?","labels":["review_state"]}
+{"text":"dismissed the review yesterday is it still pending","labels":["review_state"]}
+{"text":"does skipping my checkin count as a decision","labels":["review_state"]}
+{"text":"accidentally closed my weekly review did it register anything","labels":["review_state"]}
+{"text":"can u see if my ignored review expired","labels":["review_state"]}
+{"text":"left the checkin unfinished did it save my choice","labels":["review_state"]}
+{"text":"did my last review get marked done when i skipped","labels":["review_state"]}
+{"text":"is the review i swiped away still outstanding","labels":["review_state"]}
+{"text":"did i miss my chance to decide this week","labels":["review_state"]}
+{"text":"forgot to submit the weekly thing is anything applied","labels":["review_state"]}
+{"text":"what decision stuck after i dismissed my review","labels":["review_state"]}
+{"text":"so i was in a rush and closed the weekly review without choosing anything did that leave me with something pending","labels":["review_state"]}
+{"text":"yesterday i hit skip on the check in and now im not sure whether it actually counted as a finished review","labels":["review_state"]}
+{"text":"okay i remember reading the recap but backing out before confirming can you see if it recorded a decision anyway","labels":["review_state"]}
+{"text":"there was a review on my phone on monday that i ignored is that one still waiting for me","labels":["review_state"]}
+{"text":"um i think i pressed something that dismissed the review did that automatically carry forward my previous choice","labels":["review_state"]}
+{"text":"i didnt get around to answering the weekly questions last time does my account still consider the review unfinished","labels":["review_state"]}
+{"text":"after i closed the assessment last night i realized i never confirmed anything is the original review still open","labels":["review_state"]}
+{"text":"if you check my review from last weekend can you tell whether i actually completed it or just dismissed it","labels":["review_state"]}
+{"text":"pretty sure i abandoned my review halfway through and i wanna know what decision is currently in effect","labels":["review_state"]}
+{"text":"right so i skipped a check in a few days ago has that particular one been cleared from my pending reviews","labels":["review_state"]}
+{"text":"I accidentally dismissed my review while using the app on the bus, could you confirm whether it remains unresolved?","labels":["review_state"]}
+{"text":"Since I did not submit a response on Sunday, I would like to know how my weekly review was recorded.","labels":["review_state"]}
+{"text":"While completing my weekly assessment I was interrupted, and I am unsure whether my decision was successfully saved.","labels":["review_state"]}
+{"text":"Please verify whether the review I chose to skip has been treated as completed or is still awaiting a response.","labels":["review_state"]}
+{"text":"I was not prepared to make a decision yesterday, so I dismissed the review and would like to check its status.","labels":["review_state"]}
+{"text":"Because I exited before giving my confirmation, I wish to know if any recommendation from that review is currently applied.","labels":["review_state"]}
+{"text":"Last Monday I postponed my weekly check-in, but I cannot remember whether it remains valid at this moment.","labels":["review_state"]}
+{"text":"Would you check whether my unfinished review from three days ago is still considered the active weekly assessment?","labels":["review_state"]}
+{"text":"Having skipped the review during a busy morning, I would appreciate clarification on whether my previous weekly decision remained active.","labels":["review_state"]}
+{"text":"Unfortunately I closed the review without reading the final choice, could you confirm whether the system registered a completed assessment?","labels":["review_state"]}
+{"text":"My dismissed review still open?","labels":["review_state"]}
+{"text":"Skipped check-in counted as completed?","labels":["review_state"]}
+{"text":"Unsubmitted weekly decision status","labels":["review_state"]}
+{"text":"My abandoned review expired yet?","labels":["review_state"]}
+{"text":"Did my accidental dismissal save anything?","labels":["review_state"]}
+{"text":"Still owe last week's review?","labels":["review_state"]}
+{"text":"Previous choice retained after I skipped?","labels":["review_state"]}
+{"text":"My unfinished Sunday check-in","labels":["review_state"]}
+{"text":"Review marked complete without my answer?","labels":["review_state"]}
+{"text":"Any decision from my closed review?","labels":["review_state"]}
+{"text":"looks like im doing last week all over again, intentional?","labels":["review_state"]}
+{"text":"which option won out in my friday review","labels":["review_state"]}
+{"text":"did i lock in the low intensity week","labels":["review_state"]}
+{"text":"have we put my progression on hold for a week","labels":["review_state"]}
+{"text":"need to know if i accepted the deload suggestion","labels":["review_state"]}
+{"text":"was staying at the same level my final choice","labels":["review_state"]}
+{"text":"check what i agreed to for this block of seven days","labels":["review_state"]}
+{"text":"apparently i chose an easy week? can u verify","labels":["review_state"]}
+{"text":"repeat wk or recovery wk whats mine","labels":["review_state"]}
+{"text":"did the lighter option take effect yet","labels":["review_state"]}
+{"text":"at the end of my review there were a couple of choices and i honestly dont remember which one i went for","labels":["review_state"]}
+{"text":"listen i thought i had agreed to stay at the same difficulty until next sunday can you confirm that","labels":["review_state"]}
+{"text":"the other night when i was doing my weekly assessment did i commit to dropping the intensity or not","labels":["review_state"]}
+{"text":"before doing anything heavy i wanna make sure i havent already agreed to an easier seven days","labels":["review_state"]}
+{"text":"somewhere in that review i must have picked an option can you tell me what im currently signed up for","labels":["review_state"]}
+{"text":"i remember being offered a chance to redo the entire week and i wanna see if thats what i accepted","labels":["review_state"]}
+{"text":"maybe im getting the weeks mixed up but am i currently following a decision to maintain instead of increase","labels":["review_state"]}
+{"text":"last saturday i was absolutely knackered and probably chose the easy option can you see what i ended up picking","labels":["review_state"]}
+{"text":"wondering whether that lighter week we discussed actually became my official choice when i finished the review","labels":["review_state"]}
+{"text":"just tell me if the instruction from my last assessment was to take a step back or stay where i was","labels":["review_state"]}
+{"text":"After a fairly demanding month, I accepted one of the weekly review options but cannot remember which one.","labels":["review_state"]}
+{"text":"As I am preparing for the coming sessions, could you confirm whether I have elected to repeat the training week?","labels":["review_state"]}
+{"text":"Although my energy has improved since Sunday, I want to respect whichever weekly decision I already made.","labels":["review_state"]}
+{"text":"Before I assume that normal progression has resumed, please tell me if my lighter-week selection remains valid.","labels":["review_state"]}
+{"text":"My memory of the previous review is unclear, particularly regarding whether I chose maintenance or a temporary reduction.","labels":["review_state"]}
+{"text":"During the weekend I made a selection very quickly, and now I need to know if I selected the lighter week.","labels":["review_state"]}
+{"text":"I would like to respect the decision of my weekly review, but I have forgotten the option I took.","labels":["review_state"]}
+{"text":"For my present training week, please clarify if I have accepted the recommendation for lower intensity.","labels":["review_state"]}
+{"text":"Given that I was travelling during the review, could you remind me whether I decided against increasing the difficulty?","labels":["review_state"]}
+{"text":"It would help me prepare mentally if I knew whether this week was designated as a repeat or a recovery week.","labels":["review_state"]}
+{"text":"My week officially dialled back?","labels":["review_state"]}
+{"text":"Which choice am I committed to?","labels":["review_state"]}
+{"text":"Confirmed lighter block for me?","labels":["review_state"]}
+{"text":"Repeating my week by choice?","labels":["review_state"]}
+{"text":"Selected option from Friday","labels":["review_state"]}
+{"text":"Unsure if I accepted the deload","labels":["review_state"]}
+{"text":"My weekly agreement still stands?","labels":["review_state"]}
+{"text":"Sticking with last week's difficulty?","labels":["review_state"]}
+{"text":"Check my chosen weekly approach","labels":["review_state"]}
+{"text":"Recovery or repeat for me","labels":["review_state"]}
+{"text":"any new review for me since yesterday","labels":["review_state"]}
+{"text":"am i overdue for the weekly evaluation","labels":["review_state"]}
+{"text":"whats my review recommending for the coming days","labels":["review_state"]}
+{"text":"do i need to deal with a checkin today","labels":["review_state"]}
+{"text":"has my end of week assessment dropped","labels":["review_state"]}
+{"text":"weekly review ready for approval or nah","labels":["review_state"]}
+{"text":"havent seen my review yet is one available","labels":["review_state"]}
+{"text":"did the coach suggest anything in my latest recap","labels":["review_state"]}
+{"text":"is my weekly assessment awaiting confirmation","labels":["review_state"]}
+{"text":"when was my most recent review finalised","labels":["review_state"]}
+{"text":"seeing as its the start of another week could you find out whether there is an assessment waiting for me","labels":["review_state"]}
+{"text":"i havent checked the weekly thing since friday can you tell me if there is anything new for me to decide","labels":["review_state"]}
+{"text":"hang on before we move forward what was the recommendation that came with my most recent weekly assessment","labels":["review_state"]}
+{"text":"this morning i couldnt remember if id already dealt with my weekly review could you check that for me","labels":["review_state"]}
+{"text":"normally i get asked about the following week around this time has my latest review actually been issued","labels":["review_state"]}
+{"text":"could we check whether my weekly evaluation has been completed because i dont want to leave one unanswered","labels":["review_state"]}
+{"text":"all i really want to know is what the app decided to recommend to me in the last weekly review","labels":["review_state"]}
+{"text":"got a feeling theres something i need to approve from the end of last week can you see anything like that","labels":["review_state"]}
+{"text":"well its already wednesday and im wondering whether my new assessment is waiting or whether i already responded to it","labels":["review_state"]}
+{"text":"refresh my memory about the conclusion of the review i received a few days back because i rushed through it","labels":["review_state"]}
+{"text":"With another week beginning, I would like to establish whether a fresh weekly review has been generated for me.","labels":["review_state"]}
+{"text":"Having been occupied with work recently, I am unsure whether my weekly assessment requires a response at present.","labels":["review_state"]}
+{"text":"The weekend passed rather quickly, so please let me know whether I have a review outstanding from that period.","labels":["review_state"]}
+{"text":"Before making any assumptions about this week, I would appreciate a reminder of the recommendation from my latest evaluation.","labels":["review_state"]}
+{"text":"Could you confirm if the review that belongs to the current week is already finished on my account?","labels":["review_state"]}
+{"text":"As I have not been attentive to the weekly feedback, please explain the conclusion of the latest review.","labels":["review_state"]}
+{"text":"My schedule was very busy these days and I need to know if a weekly evaluation is waiting for my answer.","labels":["review_state"]}
+{"text":"I plan to attend the gym this evening and would first like to resolve any pending weekly review.","labels":["review_state"]}
+{"text":"Please tell me if my next weekly assessment is available, as I was expecting to receive it yesterday.","labels":["review_state"]}
+{"text":"If my last review has already been processed, could you remind me what course of action it recommended?","labels":["review_state"]}
+{"text":"Any weekly feedback awaiting me?","labels":["review_state"]}
+{"text":"New assessment on my account?","labels":["review_state"]}
+{"text":"My weekly review overdue?","labels":["review_state"]}
+{"text":"Need my latest review verdict","labels":["review_state"]}
+{"text":"Anything for me to approve this week?","labels":["review_state"]}
+{"text":"Review decision required today?","labels":["review_state"]}
+{"text":"Weekly assessment arrived for me?","labels":["review_state"]}
+{"text":"Outstanding business from my Sunday review?","labels":["review_state"]}
+{"text":"Last review recommendation escaped me","labels":["review_state"]}
+{"text":"Am I caught up on reviews?","labels":["review_state"]}
+{"text":"my comeback started in november where am i now","labels":["review_state"]}
+{"text":"has the post holiday ramp finished for me","labels":["review_state"]}
+{"text":"what percentage of normal effort is my comeback on","labels":["review_state"]}
+{"text":"in week two of the return thing already?","labels":["review_state"]}
+{"text":"when am i supposed to graduate from comeback mode","labels":["review_state"]}
+{"text":"remind me how my comeback stages are split up","labels":["review_state"]}
+{"text":"is my comeback restarting or moving forward this week","labels":["review_state"]}
+{"text":"what did the back to gym option adjust for me","labels":["review_state"]}
+{"text":"how many weeks left before my comeback ends","labels":["review_state"]}
+{"text":"which comeback instructions should i still be following","labels":["review_state"]}
+{"text":"since i activated the thing for returning after a long break can you tell me what stage its got me on","labels":["review_state"]}
+{"text":"im pretty sure i started my comeback on the nineteenth so which part of the ramp am i officially following now","labels":["review_state"]}
+{"text":"there was supposed to be a gradual increase over a few weeks can you check how thats laid out for me","labels":["review_state"]}
+{"text":"once i got back from being away i accepted a reduced workload and i wanna know if that arrangement has ended","labels":["review_state"]}
+{"text":"the plan for my return to the gym had a few different steps what is the current one asking me to do","labels":["review_state"]}
+{"text":"i have completely lost count of the weeks since i started that comeback thing can you figure out where i stand","labels":["review_state"]}
+{"text":"remember that mode i activated after being sick for a while what temporary training adjustments did it give me","labels":["review_state"]}
+{"text":"not sure if the app still considers me to be coming back from a break or if ive finished that process","labels":["review_state"]}
+{"text":"lets see whether my comeback has moved on to the stage where the reductions arent quite as big anymore","labels":["review_state"]}
+{"text":"with my current ramp up arrangement how many more weeks am i meant to spend building back towards normal","labels":["review_state"]}
+{"text":"Following my return from a prolonged absence, I accepted a special programme and would like a reminder of its timeline.","labels":["review_state"]}
+{"text":"The comeback mode has been active for some time, and I would appreciate confirmation of my current prescribed stage.","labels":["review_state"]}
+{"text":"Would you explain whether the modifications from my return programme have changed as I entered the new week?","labels":["review_state"]}
+{"text":"After returning to regular exercise, I want to establish when my existing gradual comeback programme is due to conclude.","labels":["review_state"]}
+{"text":"At present I feel more recovered, but I would like to check how my comeback plan has been structured.","labels":["review_state"]}
+{"text":"My return to lifting began earlier this month, please tell me which week of the comeback programme belongs to me now.","labels":["review_state"]}
+{"text":"Despite feeling capable of my usual workload, I wish to follow the instructions of my active comeback stage.","labels":["review_state"]}
+{"text":"Can you explain the differences introduced to my training during the comeback period that I agreed to follow?","labels":["review_state"]}
+{"text":"Because I have forgotten when the return programme started, I am uncertain how much of the ramp remains.","labels":["review_state"]}
+{"text":"For today I need to understand the requirements of my current comeback phase before proceeding with the normal training.","labels":["review_state"]}
+{"text":"My comeback progress by week","labels":["review_state"]}
+{"text":"Still under my return restrictions?","labels":["review_state"]}
+{"text":"End of my ramp approaching?","labels":["review_state"]}
+{"text":"Current comeback difficulty for me","labels":["review_state"]}
+{"text":"What stage have I reached post-break?","labels":["review_state"]}
+{"text":"My comeback schedule running out?","labels":["review_state"]}
+{"text":"Back to normal mode for me yet?","labels":["review_state"]}
+{"text":"Temporary changes from my return plan","labels":["review_state"]}
+{"text":"My ramp-up week number","labels":["review_state"]}
+{"text":"Remaining time on my comeback programme","labels":["review_state"]}
+{"text":"why has my comeback knocked off a set","labels":["review_state"]}
+{"text":"are my 25lb dumbbells suggested because i chose easy","labels":["review_state"]}
+{"text":"numbers not moving up since my review, intended?","labels":["review_state"]}
+{"text":"did my recovery decision lower the effort target too","labels":["review_state"]}
+{"text":"everything seems scaled back since i accepted the recap","labels":["review_state"]}
+{"text":"is the return ramp limiting my deadlift weight rn","labels":["review_state"]}
+{"text":"fewer hard sets after my checkin whats changed","labels":["review_state"]}
+{"text":"did choosing repeat prevent an increase this time","labels":["review_state"]}
+{"text":"my usual 80kg is down to 65 because comeback?","labels":["review_state"]}
+{"text":"why is my entire week less intense after the review","labels":["review_state"]}
+{"text":"normally id be looking at four sets but now it says three and im thinking that might be the review choice i made","labels":["review_state"]}
+{"text":"having a look at the numbers today and it seems like my return mode has changed something can you explain what","labels":["review_state"]}
+{"text":"the weights look identical to what i was prescribed previously is that basically the result of agreeing to repeat","labels":["review_state"]}
+{"text":"for some reason my target effort is way below normal and i wonder if thats related to my sunday decision","labels":["review_state"]}
+{"text":"all the suggested loads have dropped by roughly twenty pounds since my review was that an intentional adjustment","labels":["review_state"]}
+{"text":"i dont want to accidentally undo the comeback reductions but could you tell me why its asking for fewer sets","labels":["review_state"]}
+{"text":"something about my targets feels different after that assessment did i actually agree to reduce both volume and intensity","labels":["review_state"]}
+{"text":"when i got back from my trip the numbers went down is that still happening because the return mode is active","labels":["review_state"]}
+{"text":"my usual progression isnt happening this week and im trying to figure out if the repeat selection accounts for it","labels":["review_state"]}
+{"text":"a bunch of the suggested weights look suspiciously easy today is that the lighter week i agreed to kicking in","labels":["review_state"]}
+{"text":"While preparing for the gym, I noticed that my prescribed weights were reduced and wondered if my review decision explains this.","labels":["review_state"]}
+{"text":"The current intensity seems considerably lower than usual, and I would like to know whether the comeback adjustment is responsible.","labels":["review_state"]}
+{"text":"I expected my workload to increase this week, but perhaps the weekly option I accepted has prevented that change.","labels":["review_state"]}
+{"text":"Since agreeing to the recovery week, I have noticed several reduced targets and would like to understand the connection.","labels":["review_state"]}
+{"text":"My leg exercises have lower weight prescriptions now, please clarify whether this is an effect of my active return programme.","labels":["review_state"]}
+{"text":"It appears that my training difficulty has been maintained rather than increased, could this be from my selection to repeat?","labels":["review_state"]}
+{"text":"Before considering the lower numbers an error, I want to establish whether they resulted from my latest weekly assessment.","labels":["review_state"]}
+{"text":"Could my current comeback stage explain why the prescribed number of working sets has been reduced for this week?","labels":["review_state"]}
+{"text":"The changes in the prescribed effort are confusing me, and I wish to know if they come from the weekly review.","labels":["review_state"]}
+{"text":"As I have entered a new comeback week, please explain whether the change in my load targets reflects that transition.","labels":["review_state"]}
+{"text":"My review froze the weights?","labels":["review_state"]}
+{"text":"Comeback halving my workload?","labels":["review_state"]}
+{"text":"Fewer sets from my Sunday choice?","labels":["review_state"]}
+{"text":"My reduced targets intentional this week?","labels":["review_state"]}
+{"text":"Same difficulty from my repeat decision?","labels":["review_state"]}
+{"text":"Is comeback behind my lighter bench?","labels":["review_state"]}
+{"text":"My review scaled down the intensity?","labels":["review_state"]}
+{"text":"Lower effort because I accepted recovery?","labels":["review_state"]}
+{"text":"Return mode affecting my usual loads?","labels":["review_state"]}
+{"text":"Weekly choice blocking my progression?","labels":["review_state"]}
+{"text":"hit not now on my review what happened","labels":["review_state"]}
+{"text":"did ignoring sunday's review reset my previous choice","labels":["review_state"]}
+{"text":"review disappeared after i closed it am i done","labels":["review_state"]}
+{"text":"was my skipped evaluation recorded as accepted","labels":["review_state"]}
+{"text":"never answered the recap is it still valid","labels":["review_state"]}
+{"text":"check if i left last monday's review unresolved","labels":["review_state"]}
+{"text":"closed the popup before picking anything, any decision active?","labels":["review_state"]}
+{"text":"has the review i ignored been replaced yet","labels":["review_state"]}
+{"text":"did i accidentally finish my review by tapping skip","labels":["review_state"]}
+{"text":"what happens to my current decision after that skipped review","labels":["review_state"]}
+{"text":"i tapped the little cross on my weekly assessment and now i wanna know if the app thinks ive dealt with it","labels":["review_state"]}
+{"text":"the other day i was offered a review but i didnt bother answering it is that still the one awaiting my response","labels":["review_state"]}
+{"text":"suppose i never actually approved the recommendation can you check whether my assessment was counted as finished regardless","labels":["review_state"]}
+{"text":"while i was looking through my review the phone locked and i never went back did that leave it unresolved","labels":["review_state"]}
+{"text":"instead of deciding anything last sunday i just closed the whole thing what does my account currently say about that","labels":["review_state"]}
+{"text":"if my previous choice was an easy week did dismissing the next review leave me on that same decision","labels":["review_state"]}
+{"text":"its been nearly a week since i skipped the assessment can you see whether its expired or is still actionable","labels":["review_state"]}
+{"text":"thought id come back to my review later but completely forgot about it did the app record that as a skipped week","labels":["review_state"]}
+{"text":"somehow i managed to dismiss the recap before deciding what i wanted can you tell me if anything was automatically applied","labels":["review_state"]}
+{"text":"there should have been an unfinished check in from tuesday unless it got replaced already could you check which happened","labels":["review_state"]}
+{"text":"When the review appeared, I was unable to deal with it and dismissed it, does my account still consider it pending?","labels":["review_state"]}
+{"text":"I intended to complete my assessment later in the day but forgot, and would like to know whether it has expired.","labels":["review_state"]}
+{"text":"Following my decision to skip the recent review, could you establish whether the preceding week's selection is still being enforced?","labels":["review_state"]}
+{"text":"The previous evaluation was interrupted before I could respond, please confirm if the system has recorded any choice from me.","labels":["review_state"]}
+{"text":"Having left my weekly review without choosing an option, I would appreciate clarification regarding the decision currently in force.","labels":["review_state"]}
+{"text":"On Monday I dismissed the recommendation by mistake, and now I need to know whether the review is still available.","labels":["review_state"]}
+{"text":"My last assessment disappeared before I completed it, could you verify if its status is marked as skipped or completed?","labels":["review_state"]}
+{"text":"As I did not answer the weekly feedback when it appeared, I am wondering whether the same review remains outstanding.","labels":["review_state"]}
+{"text":"During my commute I closed the review before choosing the training option, please tell me if my earlier decision continued.","labels":["review_state"]}
+{"text":"Rather than assuming I have missed the opportunity, I would like confirmation that my uncompleted review has not yet expired.","labels":["review_state"]}
+{"text":"My ignored assessment carried over?","labels":["review_state"]}
+{"text":"Dismissal counted as my response?","labels":["review_state"]}
+{"text":"Status of my postponed review","labels":["review_state"]}
+{"text":"Old choice active despite my dismissal?","labels":["review_state"]}
+{"text":"Skipped Sunday, review still valid?","labels":["review_state"]}
+{"text":"My unanswered evaluation replaced already?","labels":["review_state"]}
+{"text":"Accidentally closed it, my review incomplete?","labels":["review_state"]}
+{"text":"Did skipping cancel my review recommendation?","labels":["review_state"]}
+{"text":"My review recorded without confirmation?","labels":["review_state"]}
+{"text":"Still pending after my rejection?","labels":["review_state"]}
+{"text":"tell me if this is my hold steady week","labels":["review_state"]}
+{"text":"did i accept less work or just no increases","labels":["review_state"]}
+{"text":"have i got a deload running until sunday","labels":["review_state"]}
+{"text":"pretty sure i chose to run last week again","labels":["review_state"]}
+{"text":"which of the weekly suggestions did i approve","labels":["review_state"]}
+{"text":"double check my decision to take a chill week","labels":["review_state"]}
+{"text":"was repeat the actual outcome of my review","labels":["review_state"]}
+{"text":"is this week supposed to be a breather for me","labels":["review_state"]}
+{"text":"can't recall if i went ahead w/ the lighter recommendation","labels":["review_state"]}
+{"text":"did i decide against adding more weight this wk","labels":["review_state"]}
+{"text":"the review gave me a choice about next week and now that its here i cant remember what i agreed to","labels":["review_state"]}
+{"text":"hey coach remind me whether the decision i made on saturday was to give myself a bit of a break this week","labels":["review_state"]}
+{"text":"as far as my weekly decision goes have i chosen to stay at the same level until the next assessment","labels":["review_state"]}
+{"text":"one thing before i start can you tell me if i actually accepted the suggestion to lower my training intensity","labels":["review_state"]}
+{"text":"in my head i chose to repeat the whole thing but i might have pressed lighter instead could you have a look","labels":["review_state"]}
+{"text":"turns out i cant remember whether i agreed to another week at the previous difficulty or a week of less effort","labels":["review_state"]}
+{"text":"had a long day when i answered that review and i think i might have committed to a recovery week","labels":["review_state"]}
+{"text":"would you check the selection i made because i want to know whether im meant to be backing off right now","labels":["review_state"]}
+{"text":"when we went over my week i remember the suggestion to repeat it but did i actually agree to that","labels":["review_state"]}
+{"text":"is the easy week something i definitely signed off on or was it only a recommendation in my last review","labels":["review_state"]}
+{"text":"My energy is back to normal, but I need to know whether I previously committed to a week of reduced training.","labels":["review_state"]}
+{"text":"Following the review on Friday evening, I would like confirmation of the training adjustment that I chose for myself.","labels":["review_state"]}
+{"text":"Could you distinguish between what was recommended during my review and the option that I ultimately decided to accept?","labels":["review_state"]}
+{"text":"I am organizing my week around the decision from Sunday, although I cannot recall whether it was to repeat or reduce.","labels":["review_state"]}
+{"text":"The review was suggesting an easier week for me, but I do not remember if this became my confirmed decision.","labels":["review_state"]}
+{"text":"When I completed my weekly evaluation, I selected an option very quickly and would now like to verify the actual selection.","labels":["review_state"]}
+{"text":"Having been undecided between the two suggestions, I want to know which training approach is now active for my week.","labels":["review_state"]}
+{"text":"For my next days of exercise, I wish to confirm whether my previous weekly decision was to maintain the same difficulty.","labels":["review_state"]}
+{"text":"Please clarify if the lighter week is already agreed for me or if I only considered it during the assessment.","labels":["review_state"]}
+{"text":"As I did the weekly review several days ago, could you remind me which of the alternatives I chose?","labels":["review_state"]}
+{"text":"My official weekly difficulty setting?","labels":["review_state"]}
+{"text":"Same week again for me then?","labels":["review_state"]}
+{"text":"Did I commit to less?","labels":["review_state"]}
+{"text":"My seven-day recovery agreement","labels":["review_state"]}
+{"text":"Holding steady per my review?","labels":["review_state"]}
+{"text":"Which recommendation did I authorize?","labels":["review_state"]}
+{"text":"Apparently I'm on a repeat week?","labels":["review_state"]}
+{"text":"My selected alternative from the recap","labels":["review_state"]}
+{"text":"Temporary easier week confirmed for me?","labels":["review_state"]}
+{"text":"Need to verify my weekly decision","labels":["review_state"]}
+{"text":"anything new from my weekly assessment today","labels":["review_state"]}
+{"text":"has my review been queued up for me yet","labels":["review_state"]}
+{"text":"what was i advised to do in the latest review","labels":["review_state"]}
+{"text":"any checkins i havent responded to","labels":["review_state"]}
+{"text":"can we see if im due a weekly decision","labels":["review_state"]}
+{"text":"need the result of my review from last night","labels":["review_state"]}
+{"text":"do i have an unread training review","labels":["review_state"]}
+{"text":"is there a weekly review with no answer from me","labels":["review_state"]}
+{"text":"what does my most recent review propose","labels":["review_state"]}
+{"text":"have all my weekly reviews been dealt with","labels":["review_state"]}
+{"text":"morning coach just wondering if the thing that assesses my week has got anything for me to look at today","labels":["review_state"]}
+{"text":"i know the weekend is over but i dont know if my weekly review has come through or not yet","labels":["review_state"]}
+{"text":"rather than going through all the details could you just tell me what my latest weekly assessment suggested i do","labels":["review_state"]}
+{"text":"there might be a review i was meant to respond to before starting the new week can you check for me","labels":["review_state"]}
+{"text":"been a little distracted lately and i want to see whether ive got any outstanding weekly decisions to make","labels":["review_state"]}
+{"text":"i could swear i did my review two days ago but i might be remembering the one from the week before","labels":["review_state"]}
+{"text":"whenever you get a chance tell me if the weekly evaluation for me is still waiting on an answer","labels":["review_state"]}
+{"text":"remind me of the action that my last review recommended because i only skimmed through the whole thing","labels":["review_state"]}
+{"text":"is today one of those days where ive got a fresh assessment and need to make another decision about the week","labels":["review_state"]}
+{"text":"basically i wanna know if the review has arrived and is ready for me to make my selection","labels":["review_state"]}
+{"text":"Now that my working week has started, could you confirm whether my weekly training assessment is awaiting a decision?","labels":["review_state"]}
+{"text":"I have not had time to look at the feedback recently, so please let me know if my review is pending.","labels":["review_state"]}
+{"text":"When you have checked my latest weekly review, could you summarize the course of action it recommended for me?","labels":["review_state"]}
+{"text":"As it is the beginning of December, I would like to know whether my latest weekly evaluation has been generated.","labels":["review_state"]}
+{"text":"My apologies if I have already answered it, but could you check the status of my review for this week?","labels":["review_state"]}
+{"text":"With the new week already underway, I need to establish whether the weekly review has received a decision from me.","labels":["review_state"]}
+{"text":"I was expecting a training assessment around the weekend, and I would appreciate confirmation that it is now available.","labels":["review_state"]}
+{"text":"Before I proceed with this week, may I know the final recommendation that was presented in my previous weekly evaluation?","labels":["review_state"]}
+{"text":"It is possible I have forgotten the review this time, please tell me if there is still one requiring attention.","labels":["review_state"]}
+{"text":"The assessment I received contained several details, but what I would like to recall is the recommended weekly adjustment.","labels":["review_state"]}
+{"text":"Anything outstanding from my weekly evaluation?","labels":["review_state"]}
+{"text":"My new review generated yet?","labels":["review_state"]}
+{"text":"Waiting on another decision from me?","labels":["review_state"]}
+{"text":"Need the conclusion of my recap","labels":["review_state"]}
+{"text":"Any unanswered weekly assessments for me?","labels":["review_state"]}
+{"text":"My latest review recommendation again please","labels":["review_state"]}
+{"text":"Already responded to this week's assessment?","labels":["review_state"]}
+{"text":"Weekly decision inbox clear for me?","labels":["review_state"]}
+{"text":"Review waiting since the weekend?","labels":["review_state"]}
+{"text":"What's my review's proposed adjustment?","labels":["review_state"]}
+{"text":"what's week 2 of my comeback asking of me","labels":["review_state"]}
+{"text":"has my return to training officially finished","labels":["review_state"]}
+{"text":"tell me how aggressive my current ramp is","labels":["review_state"]}
+{"text":"which comeback wk am i supposed to be following","labels":["review_state"]}
+{"text":"did my comeback change more than just the weights","labels":["review_state"]}
+{"text":"whereabouts am i on that post break progression","labels":["review_state"]}
+{"text":"is today still within my comeback period","labels":["review_state"]}
+{"text":"how much of my comeback reduction is left","labels":["review_state"]}
+{"text":"what week did i start the gradual comeback","labels":["review_state"]}
+{"text":"am i meant to build back up further this week","labels":["review_state"]}
+{"text":"after being out of the gym for ages i went on that return programme and ive forgotten exactly what its doing for me","labels":["review_state"]}
+{"text":"could i get a reminder of what the comeback mode wants from me now that another monday has rolled around","labels":["review_state"]}
+{"text":"i was under the impression that the ramp was only going to last a few weeks how much longer have i got","labels":["review_state"]}
+{"text":"ever since i activated the comeback thing ive been wondering which of the normal training settings it has temporarily overridden","labels":["review_state"]}
+{"text":"there was a week one and a week two in my return plan i think can you tell me which one im on","labels":["review_state"]}
+{"text":"i came back to the gym around the start of november and want to check whether im still officially on a comeback","labels":["review_state"]}
+{"text":"looking ahead a bit could you tell me what the next stage of my existing comeback is going to ask of me","labels":["review_state"]}
+{"text":"dont really remember how the gradual comeback was set up can you tell me whether its still ramping me back to full intensity","labels":["review_state"]}
+{"text":"i think ive reached the end of the easy part of my comeback but can you confirm what phase im actually in","labels":["review_state"]}
+{"text":"when that return thing was activated did it set different rules for each week or am i still on the same reduction","labels":["review_state"]}
+{"text":"Since starting the gradual return to exercise, I have lost track of the timeline and would appreciate my current comeback week number.","labels":["review_state"]}
+{"text":"My body is feeling better after the break, but I would prefer to know the instructions from my active comeback programme.","labels":["review_state"]}
+{"text":"Could you summarize the temporary modifications that remain in force now that I have progressed through part of my comeback?","labels":["review_state"]}
+{"text":"In the beginning of my return there were some reductions, and I wish to know which of them still apply.","labels":["review_state"]}
+{"text":"After a busy period away from training, I started a comeback plan and would like confirmation of its expected completion date.","labels":["review_state"]}
+{"text":"Please tell me if I am currently following the initial comeback stage or if the programme has already advanced me.","labels":["review_state"]}
+{"text":"I remember agreeing to a gradual return rather than immediately resuming full training, could you explain my current phase?","labels":["review_state"]}
+{"text":"As a new week has started, I would like to know whether my comeback instructions differ from those of the previous phase.","labels":["review_state"]}
+{"text":"For my return programme, I need to understand how much progression is still prescribed before the temporary restrictions are removed.","labels":["review_state"]}
+{"text":"Having completed what I believe was the first comeback week, could you verify whether I have entered the second one?","labels":["review_state"]}
+{"text":"My post-break ramp percentage?","labels":["review_state"]}
+{"text":"Which week of rebuilding for me?","labels":["review_state"]}
+{"text":"Return programme still modifying my training?","labels":["review_state"]}
+{"text":"My comeback finish line","labels":["review_state"]}
+{"text":"Am I still ramping back up?","labels":["review_state"]}
+{"text":"Need my current return phase instructions","labels":["review_state"]}
+{"text":"My comeback changed anything besides intensity?","labels":["review_state"]}
+{"text":"Initial return stage over for me?","labels":["review_state"]}
+{"text":"Weeks remaining in my rebuild?","labels":["review_state"]}
+{"text":"Still following my post-break adjustments?","labels":["review_state"]}
+{"text":"did my weekly choice remove the extra set","labels":["review_state"]}
+{"text":"why is my overhead press lighter since the comeback","labels":["review_state"]}
+{"text":"my targets havent changed after choosing repeat is that right","labels":["review_state"]}
+{"text":"was dropping to 135lb part of my review decision","labels":["review_state"]}
+{"text":"how come my review reduced the number of hard sets","labels":["review_state"]}
+{"text":"all my usual numbers look smaller since the restart","labels":["review_state"]}
+{"text":"did accepting the easy week change my rep range","labels":["review_state"]}
+{"text":"is my comeback why the progression feels so slow","labels":["review_state"]}
+{"text":"why did sunday's choice knock 10kg off everything","labels":["review_state"]}
+{"text":"my repeat week isnt adding weight on purpose right","labels":["review_state"]}
+{"text":"for some reason the leg press target has gone down even though i didnt change anything manually did the weekly review do that","labels":["review_state"]}
+{"text":"looking at my training stuff it seems like the decision to repeat might have stopped the increases across all my lifts","labels":["review_state"]}
+{"text":"weird thing is my usual dumbbell rows have been set much lighter ever since that comeback started is that deliberate","labels":["review_state"]}
+{"text":"i thought the easy week was only going to affect how heavy things are but did my review change the volume as well","labels":["review_state"]}
+{"text":"had everything set up the way i liked it before my break what exactly has the comeback mode changed since then","labels":["review_state"]}
+{"text":"it says to use fifteen pound dumbbells instead of twenties and im wondering if thats the result of my lighter week decision","labels":["review_state"]}
+{"text":"rather confused because ive got less to do in each session now could that be what the weekly recommendation applied","labels":["review_state"]}
+{"text":"the suggested loads havent gone back up yet even though its a new week is that part of my ongoing comeback ramp","labels":["review_state"]}
+{"text":"something seems to have disabled the usual increases and i suspect its because i agreed to repeat the previous week","labels":["review_state"]}
+{"text":"im being asked to leave more reps in reserve than normal is that one of the changes my review made","labels":["review_state"]}
+{"text":"The suggested weight for my Romanian deadlift is lower than expected, and I would like to know if my review caused this.","labels":["review_state"]}
+{"text":"Since accepting the lighter option, I have noticed that both load and volume seem different, could you explain the applied changes?","labels":["review_state"]}
+{"text":"My usual training targets have remained identical for several days, please confirm whether this is consistent with my repeat-week decision.","labels":["review_state"]}
+{"text":"During this comeback period I see fewer working sets prescribed, and I am wondering if the programme has deliberately reduced them.","labels":["review_state"]}
+{"text":"Rather than assuming that my progression is broken, I would like to establish whether my latest review has temporarily paused it.","labels":["review_state"]}
+{"text":"Could you clarify whether the adjustment from 100 kg to a lighter load is connected with my current return phase?","labels":["review_state"]}
+{"text":"I have seen a difference in the prescribed intensity after completing my weekly evaluation, and wish to understand the reason.","labels":["review_state"]}
+{"text":"The reduction in my shoulder press target appeared after I activated the comeback programme, is that one of its intended effects?","labels":["review_state"]}
+{"text":"Before making any manual corrections, I would appreciate knowing whether the current low training targets originate from my lighter-week selection.","labels":["review_state"]}
+{"text":"Although I expected the targets to advance, they seem unchanged, so could my decision to repeat the week explain this?","labels":["review_state"]}
+{"text":"My comeback caused the rep reduction?","labels":["review_state"]}
+{"text":"Weekly review turned my intensity down?","labels":["review_state"]}
+{"text":"My usual progression suspended by repeat?","labels":["review_state"]}
+{"text":"Deload decision behind my lighter squats?","labels":["review_state"]}
+{"text":"Comeback trimming my accessory work too?","labels":["review_state"]}
+{"text":"My lower set count intentional after review?","labels":["review_state"]}
+{"text":"Weights unchanged because I repeated?","labels":["review_state"]}
+{"text":"My comeback still suppressing the targets?","labels":["review_state"]}
+{"text":"Review changed my reps in reserve?","labels":["review_state"]}
+{"text":"Easier everything since my weekly approval","labels":["review_state"]}
+{"text":"ignored my checkin on friday did that count","labels":["review_state"]}
+{"text":"can i tell if my dismissed recap is still active","labels":["review_state"]}
+{"text":"never confirmed my review did it default to something","labels":["review_state"]}
+{"text":"skipped two weekly reviews are either still waiting","labels":["review_state"]}
+{"text":"did closing my review mean i accepted the suggestion","labels":["review_state"]}
+{"text":"what status did my unfinished checkin end up with","labels":["review_state"]}
+{"text":"did my review stay open after i pressed back","labels":["review_state"]}
+{"text":"has the assessment i postponed timed out","labels":["review_state"]}
+{"text":"i didnt answer sunday's review whats my decision now","labels":["review_state"]}
+{"text":"did my old weekly setting survive me skipping the review","labels":["review_state"]}
+{"text":"my phone died right in the middle of the weekly review and i want to know if the assessment remained open","labels":["review_state"]}
+{"text":"i was about to select the lighter week but got distracted and closed the review did that choice actually go through","labels":["review_state"]}
+{"text":"a few days back i dismissed something about my weekly training because i was busy is that still waiting on me","labels":["review_state"]}
+{"text":"without giving an answer to the review i went straight to bed and now i wonder how the app recorded it","labels":["review_state"]}
+{"text":"if you look at the last review i received can you tell if i skipped it on purpose or completed it","labels":["review_state"]}
+{"text":"i pressed back when it asked me to make a decision and i want to know whether that left anything unresolved","labels":["review_state"]}
+{"text":"after ignoring the weekly review i noticed it wasnt there anymore so did i lose that review or is it still open","labels":["review_state"]}
+{"text":"the review from the previous week never got an answer from me and im curious whether its recommendation took effect anyway","labels":["review_state"]}
+{"text":"didnt really fancy dealing with my assessment on monday so i dismissed it and i need to know if anything changed","labels":["review_state"]}
+{"text":"its possible i closed two reviews in a row without deciding anything have either of those been counted as completed","labels":["review_state"]}
+{"text":"Yesterday the application presented a weekly assessment while I was at work, and I dismissed it without making a decision.","labels":["review_state"]}
+{"text":"Could you establish whether the weekly review that I abandoned yesterday remains open or has been recorded as skipped?","labels":["review_state"]}
+{"text":"I remember declining to respond to the recommendation last weekend, and would like to know which weekly decision is now active.","labels":["review_state"]}
+{"text":"The review was interrupted before I could finalize my selection, please confirm whether the unfinished assessment has been retained.","labels":["review_state"]}
+{"text":"Since I postponed my response for several days, I am concerned that the original weekly review may no longer be valid.","labels":["review_state"]}
+{"text":"Having dismissed the evaluation without reading it fully, could I check whether its recommendation was automatically applied to my week?","labels":["review_state"]}
+{"text":"I did not make a choice for the previous review, and wish to know if the system has closed it already.","labels":["review_state"]}
+{"text":"Before I assume that my old decision remains active, please verify what happened when I skipped the latest weekly assessment.","labels":["review_state"]}
+{"text":"While travelling I neglected to finish the review, could you confirm whether my incomplete response was registered as a completed one?","labels":["review_state"]}
+{"text":"The assessment I postponed was from last Thursday, and I would appreciate knowing whether it still requires a decision from me.","labels":["review_state"]}
+{"text":"My interrupted review still actionable?","labels":["review_state"]}
+{"text":"Skipped review defaulted my weekly choice?","labels":["review_state"]}
+{"text":"Did closing it count as consent?","labels":["review_state"]}
+{"text":"My postponed check-in still unresolved?","labels":["review_state"]}
+{"text":"Last review abandoned, any decision active?","labels":["review_state"]}
+{"text":"Old recommendation applied without my approval?","labels":["review_state"]}
+{"text":"Did my unanswered review lapse?","labels":["review_state"]}
+{"text":"My skipped assessments cleared or pending?","labels":["review_state"]}
+{"text":"Review dismissed, previous decision unchanged?","labels":["review_state"]}
+{"text":"Need the status of my abandoned assessment","labels":["review_state"]}
+{"text":"did i give myself permission to coast this week","labels":["review_state"]}
+{"text":"the review on the 1st, what did i pick?","labels":["review_state"]}
+{"text":"lighter week confirmed or just suggested for me","labels":["review_state"]}
+{"text":"am i doing a rerun of last week's block","labels":["review_state"]}
+{"text":"which weekly adjustment did i end up going with","labels":["review_state"]}
+{"text":"thought id picked recovery but not 100% sure","labels":["review_state"]}
+{"text":"does my current review say no increase this week","labels":["review_state"]}
+{"text":"have i officially put myself on an easy one","labels":["review_state"]}
+{"text":"pull up my decision from the weekend pls","labels":["review_state"]}
+{"text":"did i choose less intensity for this entire week","labels":["review_state"]}
+{"text":"between repeating the week and doing a lighter one which did i actually settle on when that question came up","labels":["review_state"]}
+{"text":"funny enough i feel much stronger today but i think i committed to a lighter week already is that right","labels":["review_state"]}
+{"text":"last time we did the weekly thing i remember being given a choice to slow down did i take it","labels":["review_state"]}
+{"text":"the start of this week feels a little odd and i cant remember what training decision i made on saturday","labels":["review_state"]}
+{"text":"tell me whether im officially taking it easy this week or if that was just one of the options","labels":["review_state"]}
+{"text":"had a couple of drinks when i did my review so can you remind me what i ended up agreeing to","labels":["review_state"]}
+{"text":"not looking for a new recommendation just want to know the option i already selected for the week im in","labels":["review_state"]}
+{"text":"uh the thing i chose last monday about keeping the difficulty the same is that still in place","labels":["review_state"]}
+{"text":"something tells me i went for a repeat week rather than a light one can you settle that for me","labels":["review_state"]}
+{"text":"before anything else i need to know if my decision from the weekly review was to take a step backwards","labels":["review_state"]}
+{"text":"Neither option really appealed to me at the time, so I have forgotten which training adjustment I finally accepted.","labels":["review_state"]}
+{"text":"Could you tell me whether the reduction I agreed to last weekend applies to the present training week?","labels":["review_state"]}
+{"text":"Even though I am tempted to push myself harder, I would like to honour my recorded weekly decision.","labels":["review_state"]}
+{"text":"At the end of my previous evaluation I had two possibilities, please remind me which was my final selection.","labels":["review_state"]}
+{"text":"With my energy returning after a stressful week, I want to double-check whether I previously selected lighter training.","labels":["review_state"]}
+{"text":"Last Sunday feels like a long time ago, and I would appreciate a reminder of my chosen training approach.","labels":["review_state"]}
+{"text":"The recommendation for reduced training was discussed during my evaluation, but I am unsure whether I accepted this proposal.","labels":["review_state"]}
+{"text":"Instead of making another decision, I would prefer to establish what I already chose during the weekly review.","labels":["review_state"]}
+{"text":"Yesterday I believed I was on the repeat option, although now I would like confirmation from my actual review.","labels":["review_state"]}
+{"text":"Please confirm which alternative is effective for me now, as I may have selected a week without progression.","labels":["review_state"]}
+{"text":"My week on cruise control?","labels":["review_state"]}
+{"text":"What did I sign off on?","labels":["review_state"]}
+{"text":"Apparently I opted to maintain?","labels":["review_state"]}
+{"text":"My seven days of reduced effort?","labels":["review_state"]}
+{"text":"Did I go with a rerun?","labels":["review_state"]}
+{"text":"Chosen intensity for my week","labels":["review_state"]}
+{"text":"Sunday's agreement on my training?","labels":["review_state"]}
+{"text":"Repeat status for this week please","labels":["review_state"]}
+{"text":"Still honouring my light-week choice?","labels":["review_state"]}
+{"text":"Which weekly recommendation got my approval?","labels":["review_state"]}
+{"text":"got anything waiting from my weekly coach thing","labels":["review_state"]}
+{"text":"is my review from dec 1 done","labels":["review_state"]}
+{"text":"am i waiting for a review or vice versa lol","labels":["review_state"]}
+{"text":"what action did my weekly feedback suggest","labels":["review_state"]}
+{"text":"anything new for me to decide since monday","labels":["review_state"]}
+{"text":"wheres my review at status wise","labels":["review_state"]}
+{"text":"did i get my end of november review yet","labels":["review_state"]}
+{"text":"whats the advice attached to my pending review","labels":["review_state"]}
+{"text":"checkins all sorted for me this wk?","labels":["review_state"]}
+{"text":"is my latest review still unconfirmed","labels":["review_state"]}
+{"text":"monday has come and gone and im not entirely sure whether another review has been prepared for me","labels":["review_state"]}
+{"text":"quick question about the review thing have i got one outstanding or can i forget about it for now","labels":["review_state"]}
+{"text":"yesterday was a blur can you see if i got round to giving an answer to my weekly assessment","labels":["review_state"]}
+{"text":"remember that report with the recommendation at the bottom what was it asking me to choose this time","labels":["review_state"]}
+{"text":"im heading away for a few days and want to know whether theres an assessment sitting there waiting for my input","labels":["review_state"]}
+{"text":"something about my weekly review was meant to be ready this weekend can you tell me if it came through","labels":["review_state"]}
+{"text":"not sure if i imagined it but did the most recent review actually recommend a change to my training","labels":["review_state"]}
+{"text":"let me know whether ive already dealt with everything from the weekly review because i tend to lose track","labels":["review_state"]}
+{"text":"on the subject of my weekly feedback was there a specific recommendation for what i should do next","labels":["review_state"]}
+{"text":"ive got a spare minute before my lunch break ends is there anything from my weekly assessment requiring a response","labels":["review_state"]}
+{"text":"Whenever a new week begins I tend to forget the assessment, so could you check whether mine is currently outstanding?","labels":["review_state"]}
+{"text":"I received some weekly feedback recently and would like a concise explanation of the action it recommended.","labels":["review_state"]}
+{"text":"The notification I expected over the weekend never caught my attention, please verify whether a review is available for me.","labels":["review_state"]}
+{"text":"Because my schedule is less busy today, I would like to check if I have a weekly assessment awaiting confirmation.","labels":["review_state"]}
+{"text":"My last review was quite detailed, but I only need to recall the recommendation concerning the following week.","labels":["review_state"]}
+{"text":"Having checked the date, I realize another week has started and would like to establish whether my review is due.","labels":["review_state"]}
+{"text":"Regarding my weekly evaluation, could you confirm whether I have provided a decision for the latest one?","labels":["review_state"]}
+{"text":"Some days have passed since my last assessment, and I wish to know if a newer one is waiting for me.","labels":["review_state"]}
+{"text":"Please clarify the advice contained in my most recent review, as I cannot remember the conclusion it gave.","labels":["review_state"]}
+{"text":"It would be useful to know whether the current weekly evaluation is completed before I leave for my holiday.","labels":["review_state"]}
+{"text":"My assessment awaiting sign-off?","labels":["review_state"]}
+{"text":"Anything actionable in my weekly recap?","labels":["review_state"]}
+{"text":"Review outstanding since December first?","labels":["review_state"]}
+{"text":"Latest recommendation made for me?","labels":["review_state"]}
+{"text":"Time for another review already?","labels":["review_state"]}
+{"text":"Has my weekly verdict come through?","labels":["review_state"]}
+{"text":"My assessment awaiting a selection?","labels":["review_state"]}
+{"text":"Do I owe any weekly responses?","labels":["review_state"]}
+{"text":"Summary of my review's proposed action","labels":["review_state"]}
+{"text":"Am I up to date with assessments?","labels":["review_state"]}
+{"text":"how much longer till im off the comeback ramp","labels":["review_state"]}
+{"text":"what does my return phase allow this wk","labels":["review_state"]}
+{"text":"has my comeback advanced since friday","labels":["review_state"]}
+{"text":"am i halfway through the back to gym plan","labels":["review_state"]}
+{"text":"what stuff got adjusted when i enabled comeback","labels":["review_state"]}
+{"text":"still building back up or already at full intensity","labels":["review_state"]}
+{"text":"need the details of my comeback phase pls","labels":["review_state"]}
+{"text":"is my comeback counted from the 23rd","labels":["review_state"]}
+{"text":"which weeks are left in my restart program","labels":["review_state"]}
+{"text":"can u check if my ramp is at 75% yet","labels":["review_state"]}
+{"text":"about that return plan i started when my gym reopened could you tell me where im up to with it","labels":["review_state"]}
+{"text":"feels like ive been doing the comeback thing for ages is there an actual end date for mine","labels":["review_state"]}
+{"text":"since taking time off i have been following the instructions from the restart mode what are they for this week","labels":["review_state"]}
+{"text":"i reckon i might still be on the first stage even though its been more than seven days can you check","labels":["review_state"]}
+{"text":"what im interested in is whether the comeback plan has restored any of the stuff it reduced at the beginning","labels":["review_state"]}
+{"text":"it was around thanksgiving that i started easing back into the gym which comeback week does that put me in","labels":["review_state"]}
+{"text":"we had a comeback arrangement going after my exams and i need to know if its still affecting my training","labels":["review_state"]}
+{"text":"could you explain the sequence of reductions that the app has put in place for my personal return to training","labels":["review_state"]}
+{"text":"at the gym now and just realized i have no idea how close i am to completing my comeback","labels":["review_state"]}
+{"text":"um the ramp up program i accepted after moving house has it entered the final week or not quite yet","labels":["review_state"]}
+{"text":"Having resumed training after my absence, I would like to understand the limits imposed by my present comeback stage.","labels":["review_state"]}
+{"text":"For the programme I accepted when returning to the gym, could you outline the stages that are still ahead of me?","labels":["review_state"]}
+{"text":"The first part of my comeback felt quite comfortable, and I would appreciate knowing whether the next phase has begun.","labels":["review_state"]}
+{"text":"Although I started training again some time ago, I wish to check whether the application still applies my comeback adjustments.","labels":["review_state"]}
+{"text":"My understanding is that the return programme progresses gradually, please confirm the percentage currently prescribed in my case.","labels":["review_state"]}
+{"text":"After being away throughout October, I began a gradual return and would like to confirm my current position within it.","labels":["review_state"]}
+{"text":"Can you describe the temporary changes that were introduced when I activated my comeback mode rather than continuing normally?","labels":["review_state"]}
+{"text":"Since there are different stages to my comeback programme, I need to know which instructions are applicable this week.","labels":["review_state"]}
+{"text":"I have lost track of the date that my return plan began, and would appreciate the current week number.","labels":["review_state"]}
+{"text":"Now that my break is well behind me, could you establish whether the final comeback adjustments have been removed?","labels":["review_state"]}
+{"text":"My restart ramp nearly finished?","labels":["review_state"]}
+{"text":"What phase governs my comeback?","labels":["review_state"]}
+{"text":"Remaining restrictions on my return","labels":["review_state"]}
+{"text":"Still in my initial rebuilding week?","labels":["review_state"]}
+{"text":"Comeback percentage for me today","labels":["review_state"]}
+{"text":"Any ramp left in my programme?","labels":["review_state"]}
+{"text":"My return mode expiry date","labels":["review_state"]}
+{"text":"Which comeback adjustments are in force?","labels":["review_state"]}
+{"text":"Have I advanced through my ramp?","labels":["review_state"]}
+{"text":"My post-holiday restart instructions","labels":["review_state"]}
+{"text":"is my review why im doing 3x8 again","labels":["review_state"]}
+{"text":"comeback got me using baby weights on purpose?","labels":["review_state"]}
+{"text":"why only 2 sets of curls after my review","labels":["review_state"]}
+{"text":"did my lighter decision change the rest of the week too","labels":["review_state"]}
+{"text":"back squat down to 40kg since restart, expected?","labels":["review_state"]}
+{"text":"did my repeat selection cancel the next weight bump","labels":["review_state"]}
+{"text":"my rirs went up when i picked recovery, normal?","labels":["review_state"]}
+{"text":"are these tiny workouts part of my return ramp","labels":["review_state"]}
+{"text":"is my sunday approval affecting the accessory lifts too","labels":["review_state"]}
+{"text":"weights went down again, did my comeback week change","labels":["review_state"]}
+{"text":"usually my chest press has another set in there but did the review decision i made on monday take it out","labels":["review_state"]}
+{"text":"seeing a bunch of easier targets and i want to know whether thats from the comeback or the weekly review","labels":["review_state"]}
+{"text":"some of my dumbbell exercises have gone from thirty pounds to twenty and im wondering if thats the recovery decision","labels":["review_state"]}
+{"text":"with my week set to repeat im curious if thats the reason the app hasnt given me any harder targets","labels":["review_state"]}
+{"text":"the effort it wants on my pulldowns seems really low is that something left over from my return to training","labels":["review_state"]}
+{"text":"when i agreed to the lighter recommendation did it just reduce how much weight i use or make other changes too","labels":["review_state"]}
+{"text":"my workout was meant to take longer than this and i wonder if the comeback settings have removed some work","labels":["review_state"]}
+{"text":"got ninety kilos showing on something that was normally a hundred and i suspect my weekly decision is behind that","labels":["review_state"]}
+{"text":"instead of advancing like usual all my targets seem to have stayed put is that what my repeat decision does","labels":["review_state"]}
+{"text":"weirdly my target effort has changed but not the number of exercises does that match what my comeback stage is applying","labels":["review_state"]}
+{"text":"The prescription for my incline press seems unusually conservative today, could you confirm whether this reflects my lighter-week decision?","labels":["review_state"]}
+{"text":"When preparing my training equipment, I noticed that the prescribed loads were different from usual and suspect the comeback adjustment.","labels":["review_state"]}
+{"text":"For this week there is no increase in my targets, and I want to verify whether my review intentionally prevented progression.","labels":["review_state"]}
+{"text":"I have noticed a lower number of working sets for my leg exercises, perhaps because of the recovery option I selected.","labels":["review_state"]}
+{"text":"Could the temporary reduction from my return programme explain why the suggested weights are still below my usual level?","labels":["review_state"]}
+{"text":"Since the latest review, my exercise prescriptions seem to require less effort, and I would like confirmation of the reason.","labels":["review_state"]}
+{"text":"My usual deadlift target was 225 pounds, so I am wondering whether the current reduction comes from my comeback plan.","labels":["review_state"]}
+{"text":"Before I change the prescribed sets, please tell me if their reduction is part of the decision from my assessment.","labels":["review_state"]}
+{"text":"Rather than the programme being faulty, could my previous selection to repeat explain why nothing has become more challenging?","labels":["review_state"]}
+{"text":"There is a change in my prescribed repetitions, and I wish to know if my return phase has introduced this.","labels":["review_state"]}
+{"text":"My easy bench explained by review?","labels":["review_state"]}
+{"text":"Comeback keeping my RDLs light?","labels":["review_state"]}
+{"text":"Less work per my weekly agreement?","labels":["review_state"]}
+{"text":"My progressions paused by the recap?","labels":["review_state"]}
+{"text":"Are my low targets a comeback thing?","labels":["review_state"]}
+{"text":"Recovery selection changed my accessories?","labels":["review_state"]}
+{"text":"Repeat week retaining my previous targets?","labels":["review_state"]}
+{"text":"My shorter sessions deliberate after review?","labels":["review_state"]}
+{"text":"Return ramp lowering my training effort?","labels":["review_state"]}
+{"text":"Did my assessment strip out sets?","labels":["review_state"]}
+{"text":"pressed skip last night, did anything get applied","labels":["review_state"]}
+{"text":"is my review from 3 days ago still unanswered","labels":["review_state"]}
+{"text":"bailed on the weekly thing halfway thru whats its status","labels":["review_state"]}
+{"text":"any consequences recorded from my skipped checkin","labels":["review_state"]}
+{"text":"did i leave an open review when i quit the app","labels":["review_state"]}
+{"text":"what became of the review i dismissed on weds","labels":["review_state"]}
+{"text":"ignored the notification, is my assessment still pending","labels":["review_state"]}
+{"text":"did my skip override my previous lighter week decision","labels":["review_state"]}
+{"text":"never submitted anything, has my review been closed anyway","labels":["review_state"]}
+{"text":"is my last review marked skipped or finished","labels":["review_state"]}
+{"text":"was making dinner when the weekly review came up so i ignored it does the same one still need an answer","labels":["review_state"]}
+{"text":"the other morning i shut the app without finishing my assessment and im wondering whether any of my selections went through","labels":["review_state"]}
+{"text":"i left the weekly thing sitting there for a few days without responding has it been automatically closed by now","labels":["review_state"]}
+{"text":"halfway through deciding on my week i got a phone call and never returned to the review is that one unfinished","labels":["review_state"]}
+{"text":"the app offered me a lighter week which i didnt respond to did it leave me on whatever i chose before","labels":["review_state"]}
+{"text":"cant tell whether that skipped review ended up being recorded as a choice or simply as me not having answered","labels":["review_state"]}
+{"text":"over the weekend i was away camping and didnt deal with the review has my opportunity to answer it passed","labels":["review_state"]}
+{"text":"what im unsure about is whether closing the weekly assessment without picking anything changed the arrangement i had for training","labels":["review_state"]}
+{"text":"i meant to finish the check in after getting home but then totally forgot can you see if its still awaiting me","labels":["review_state"]}
+{"text":"pretty annoyed with myself for ignoring the last couple of reviews do i have more than one unresolved now","labels":["review_state"]}
+{"text":"An interruption prevented me from finishing the weekly evaluation, and I would appreciate confirmation of whether my response was registered.","labels":["review_state"]}
+{"text":"When I received the review on Friday, I chose to ignore it, please tell me if it remains outstanding.","labels":["review_state"]}
+{"text":"As I did not explicitly approve either alternative, I would like to establish whether my assessment was considered complete.","labels":["review_state"]}
+{"text":"My previous review was skipped because of travel, and I am interested to know whether its recommendation took effect.","labels":["review_state"]}
+{"text":"Unfortunately my phone restarted during the assessment, could you check if the weekly decision has been recorded or remains unresolved?","labels":["review_state"]}
+{"text":"Having declined to respond at the time, I would like to know whether my weekly evaluation is still valid.","labels":["review_state"]}
+{"text":"The assessment I dismissed earlier this month may still be open, could you confirm its actual status for me?","labels":["review_state"]}
+{"text":"Instead of making the selection, I exited the review, and wish to know what decision is applicable to me now.","labels":["review_state"]}
+{"text":"I may have missed an entire review cycle, so please verify whether my unanswered assessment was superseded by another one.","labels":["review_state"]}
+{"text":"During a particularly busy day, I neglected to submit my weekly choice and would like to check how it was recorded.","labels":["review_state"]}
+{"text":"My skipped review counted against me?","labels":["review_state"]}
+{"text":"Dismissed recommendation still applied to me?","labels":["review_state"]}
+{"text":"Unanswered review from Wednesday, still current?","labels":["review_state"]}
+{"text":"My interrupted assessment status please","labels":["review_state"]}
+{"text":"Skipping retained my previous weekly choice?","labels":["review_state"]}
+{"text":"Has my neglected check-in been superseded?","labels":["review_state"]}
+{"text":"My review closed without a selection?","labels":["review_state"]}
+{"text":"Still time to answer my skipped assessment?","labels":["review_state"]}
+{"text":"Any active decision despite my nonresponse?","labels":["review_state"]}
+{"text":"My cancelled check-in recorded as finished?","labels":["review_state"]}
