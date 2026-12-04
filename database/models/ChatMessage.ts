@@ -2,6 +2,7 @@ import { Model } from '@nozbe/watermelondb';
 import { field, writer } from '@nozbe/watermelondb/decorators';
 
 import type { TrackedMeal, TrackMealIngredient } from '@/utils/coachAI';
+import type { CoachContextReport } from '@/utils/coachContext/contextSources';
 
 export type ChatSender = 'user' | 'coach';
 export type ChatMessageType = 'text';
@@ -61,7 +62,12 @@ export type WelcomePayload = {
   type: 'welcome';
 };
 
+export type CoachContextPayload = CoachContextReport & {
+  type: 'coachContext';
+};
+
 export type ChatMessagePayload =
+  | CoachContextPayload
   | ImagePayload
   | WorkoutCompletedPayload
   | WorkoutPlanPayload

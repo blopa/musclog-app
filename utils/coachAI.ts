@@ -13,6 +13,10 @@ import type {
   LocalToolCall,
   LocalToolDefinition,
 } from '@/services/localModels/llamaRuntime';
+import {
+  type CoachContextReport,
+  mergeCoachContextSources,
+} from '@/utils/coachContext/contextSources';
 import { dataBudgetChars } from '@/utils/coachContext/fitBlocks';
 import { type HostedErrorKind, hostedErrorKindOf } from '@/utils/hostedAiError';
 import type { PremiumActionFailure } from '@/utils/premium/premiumState';
@@ -73,6 +77,7 @@ import {
 } from './onDeviceLocal';
 import { mentionsPainOrInjury } from './painMention';
 import {
+  type ChatPrompt,
   type FoundationFoodsPrompt,
   getChatMessagePromptContent,
   getFoundationFoodsPrompt,
@@ -285,6 +290,7 @@ export type CoachResponse = {
   sumUserMsg?: string;
   rememberMe?: string;
   providerFailed?: true;
+  contextReport?: CoachContextReport;
 };
 
 export type CoachStream = {
@@ -1007,7 +1013,7 @@ async function chatSystemPrompt(
   history: ChatHistoryEntry[],
   routing: { message: string; history: readonly ChatHistoryEntry[] },
   context?: 'nutrition' | 'exercise' | 'general'
-): Promise<string> {
+): Promise<ChatPrompt> {
   return getChatMessagePromptContent(config.language, undefined, context, config.provider, {
     excludeWorkoutLogIds: history.flatMap((entry) =>
       entry.workoutLogId ? [entry.workoutLogId] : []
@@ -1628,7 +1634,7 @@ type ChatTransport = {
   history: ChatHistoryEntry[];
   message: string;
   cannedReply: string | null;
-  systemPrompt: () => Promise<string>;
+  systemPrompt: () => Promise<ChatPrompt>;
   historyBudget: (reservedChars: number) => number;
   send: (
     systemPrompt: string,
@@ -1724,7 +1730,15 @@ async function sendCoachMessageJob(
       return { msg4User: cannedReply, sumMsg: cannedReply.slice(0, 120) };
     }
 
-    const systemPrompt = await transport.systemPrompt();
+    const prompt = await transport.systemPrompt();
+    const systemPrompt = prompt.text;
+    const contextReport: CoachContextReport = {
+      sources: mergeCoachContextSources(
+        prompt.sources,
+        transport.history.length > 0 ? [{ kind: 'conversation' }] : []
+      ),
+      onDevice: isOnDeviceConfig(config),
+    };
 
     const dispatch = (
       message: string,
@@ -1746,11 +1760,12 @@ async function sendCoachMessageJob(
 
     const level = await thinkingLevelFor(config);
 
-    if (!THINKING_PIPELINE[level].chatReview || providerPolicyFor(config).skipsChatReview) {
-      return await dispatch(transport.message, target);
-    }
+    const reply =
+      !THINKING_PIPELINE[level].chatReview || providerPolicyFor(config).skipsChatReview
+        ? await dispatch(transport.message, target)
+        : await draftAndReviewCoachReply(config, transport.message, dispatch, target);
 
-    return await draftAndReviewCoachReply(config, transport.message, dispatch, target);
+    return { ...reply, contextReport };
   } catch (error) {
     return failedCoachReply(error, config, shown);
   }

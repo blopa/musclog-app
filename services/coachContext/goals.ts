@@ -4,6 +4,7 @@ import { NutritionTargetService } from '@/database/services/NutritionTargetServi
 import { SettingsService } from '@/database/services/SettingsService';
 import { UserService } from '@/database/services/UserService';
 import { attempt } from '@/utils/attempt';
+import { bothForms } from '@/utils/coachContext/contextSources';
 import { formatGoals, type GoalsInput } from '@/utils/coachContext/formatGoals';
 import type { Retriever } from '@/utils/coachContext/types';
 
@@ -73,5 +74,7 @@ export const retrieveGoals: Retriever = async (request) => {
       consistencySessionsPerWeek: null,
     }),
   ]);
-  return formatGoals({ units: request.units, ...nutrition, ...person, ...exercise });
+  const text = formatGoals({ units: request.units, ...nutrition, ...person, ...exercise });
+
+  return text ? { ...text, sources: bothForms({ kind: 'goals' }) } : null;
 };

@@ -85,7 +85,7 @@ export const retrieveLiftHistory: Retriever = async (request) => {
     )
   );
 
-  return formatLiftHistory({
+  const text = formatLiftHistory({
     exerciseName: exercise.name,
     unit: getWeightUnit(units),
     loaded,
@@ -94,4 +94,18 @@ export const retrieveLiftHistory: Retriever = async (request) => {
     bestE1rm: bestKg === null ? null : kgToDisplay(bestKg, units),
     shortCount: coachRules.retrieval.liftSessionsShort,
   });
+
+  return text
+    ? {
+        ...text,
+        sources: {
+          short: {
+            kind: 'liftSessions',
+            exercise: exercise.name,
+            count: Math.min(coachRules.retrieval.liftSessionsShort, sessions.length),
+          },
+          long: { kind: 'liftSessions', exercise: exercise.name, count: sessions.length },
+        },
+      }
+    : null;
 };

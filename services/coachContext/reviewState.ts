@@ -4,6 +4,7 @@ import { WeeklyReviewService } from '@/database/services/WeeklyReviewService';
 import { readTrainingWeek } from '@/services/coachSnapshot';
 import { attempt } from '@/utils/attempt';
 import { localDayStartMs } from '@/utils/calendarDate';
+import { bothForms } from '@/utils/coachContext/contextSources';
 import { formatReviewState, type ReviewComeback } from '@/utils/coachContext/formatReviewState';
 import type { Retriever } from '@/utils/coachContext/types';
 import {
@@ -40,5 +41,7 @@ export const retrieveReviewState: Retriever = async (request) => {
     attempt('reviewState.comeback', () => readComeback(request.now), null),
   ]);
 
-  return formatReviewState({ trainingWeek, reviewWaiting, comeback });
+  const text = formatReviewState({ trainingWeek, reviewWaiting, comeback });
+
+  return text ? { ...text, sources: bothForms({ kind: 'weeklyReview' }) } : null;
 };

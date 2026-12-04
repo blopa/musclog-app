@@ -48,6 +48,7 @@ jest.mock('expo-crypto', () => ({ randomUUID: jest.fn(() => `job-${(uuidCounter 
 jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) => key } }));
 jest.mock('@/utils/coachAI', () => ({
   sendCoachMessage: (...args: unknown[]) => mockSendCoachMessage(...args),
+  isOnDeviceConfig: (config: { provider: string }) => config.provider === 'on-device',
 }));
 jest.mock('@/utils/coachFeatures', () => ({
   getNutritionInsights: (...args: unknown[]) => mockGetNutritionInsights(...args),
@@ -537,6 +538,89 @@ describe('coachReplyStream', () => {
         summarizedMessage: 'Plan ready',
         payloadJson: '{"type":"workoutPlan"}',
         context: 'exercise',
+      });
+    });
+
+    it('keeps an explicit payload even when the reply carries a context report', async () => {
+      await persistCoachReply({
+        context: 'exercise',
+        reply: {
+          msg4User: 'Plan ready',
+          sumMsg: 'Plan ready',
+          contextReport: { sources: [{ kind: 'recentWorkouts', count: 4 }], onDevice: false },
+        },
+        payloadJson: '{"type":"workoutPlan"}',
+      });
+
+      expect(mockSaveMessage).toHaveBeenCalledWith(
+        expect.objectContaining({ payloadJson: '{"type":"workoutPlan"}' })
+      );
+    });
+  });
+
+  describe('coach context payload', () => {
+    const contextPayload = (call: unknown[]) =>
+      JSON.parse((call[0] as { payloadJson: string }).payloadJson);
+
+    it('saves the sources a chat reply was written from', async () => {
+      mockSendCoachMessage.mockResolvedValue({
+        msg4User: 'Keep going',
+        sumMsg: 'Keep going',
+        contextReport: { sources: [{ kind: 'recentWorkouts', count: 4 }], onDevice: false },
+      });
+
+      await startCoachReply(chatJob());
+
+      expect(mockSaveMessage).toHaveBeenCalledTimes(1);
+      expect(contextPayload(mockSaveMessage.mock.calls[0])).toEqual({
+        type: 'coachContext',
+        sources: [{ kind: 'recentWorkouts', count: 4 }],
+        onDevice: false,
+      });
+    });
+
+    it('saves a reply without a payload when it has no context report', async () => {
+      mockSendCoachMessage.mockResolvedValue({ msg4User: 'Hi', sumMsg: 'Hi' });
+
+      await startCoachReply(chatJob());
+
+      expect(mockSaveMessage.mock.calls[0][0].payloadJson).toBeUndefined();
+    });
+
+    it('saves a reply without a payload when its context report has no sources', async () => {
+      mockSendCoachMessage.mockResolvedValue({
+        msg4User: 'Hi',
+        sumMsg: 'Hi',
+        contextReport: { sources: [], onDevice: true },
+      });
+
+      await startCoachReply(chatJob());
+
+      expect(mockSaveMessage.mock.calls[0][0].payloadJson).toBeUndefined();
+    });
+
+    it('lists the profile, the food range and the body readings for a nutrition check', async () => {
+      mockGetNutritionInsights.mockResolvedValue('Protein was steady.');
+
+      await startCoachReply({
+        kind: 'nutritionCheck',
+        aiConfig: config,
+        context: 'nutrition',
+        text: 'check',
+        userRecord,
+        startDate: '2026-01-01',
+        endDate: '2026-01-07',
+        recentConversation: [],
+      });
+
+      expect(contextPayload(mockSaveMessage.mock.calls[0])).toMatchObject({
+        type: 'coachContext',
+        onDevice: false,
+        sources: expect.arrayContaining([
+          { kind: 'profile' },
+          { kind: 'foodDays', from: '2026-01-01', to: '2026-01-07', days: null },
+          { kind: 'body' },
+        ]),
       });
     });
   });

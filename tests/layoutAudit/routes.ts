@@ -309,6 +309,9 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/modals/PremiumModal.tsx': { fixture: 'Open Premium Modal (Loading)' },
   'components/modals/SupporterModal.tsx': { fixture: 'Open Supporter Modal (Loading)' },
   'components/camera/MealPhotoDetailsModal.tsx': { fixture: 'Open Meal Photo Details Modal' },
+  'components/coach/CoachContextSheet.tsx': {
+    unaudited: 'not scripted yet: the coach → the info icon under a reply',
+  },
   'components/modals/AINutritionTrackingContextModal.tsx': {
     fixture: 'Open AI Nutrition Context Modal',
   },

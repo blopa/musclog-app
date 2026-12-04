@@ -65,14 +65,16 @@ beforeEach(() => {
   (AiCustomPromptService.getMemoriesForPrompt as jest.Mock).mockResolvedValue([]);
 });
 
-const onDevicePrompt = () =>
-  getChatMessagePromptContent('en-US', undefined, 'general', 'on-device');
+const chatPrompt = async (...args: Parameters<typeof getChatMessagePromptContent>) =>
+  (await getChatMessagePromptContent(...args)).text;
+
+const onDevicePrompt = () => chatPrompt('en-US', undefined, 'general', 'on-device');
 
 describe('on-device chat prompt', () => {
   it('reads recent food logs in Nutrition mode whatever the cloud history setting says', async () => {
     (SettingsService.getNutritionLogHistoryDays as jest.Mock).mockResolvedValue('none');
 
-    await getChatMessagePromptContent('en-US', undefined, 'nutrition', 'on-device');
+    await chatPrompt('en-US', undefined, 'nutrition', 'on-device');
 
     expect(mockNutrition).toHaveBeenCalledWith(7);
   });
@@ -114,7 +116,7 @@ describe('on-device chat prompt', () => {
   });
 
   it('ends with the safety reminder when the message mentions pain', async () => {
-    const prompt = await getChatMessagePromptContent('en-US', undefined, 'general', 'on-device', {
+    const prompt = await chatPrompt('en-US', undefined, 'general', 'on-device', {
       painMentioned: true,
     });
     const lines = prompt.split('\n').filter((line) => line.trim() !== '');
@@ -178,7 +180,7 @@ describe('on-device chat prompt with a routed context', () => {
     dropped: [],
   });
   const promptWith = (value: Parameters<typeof getChatMessagePromptContent>[4]['routed']) =>
-    getChatMessagePromptContent('en-US', undefined, 'general', 'on-device', { routed: value });
+    chatPrompt('en-US', undefined, 'general', 'on-device', { routed: value });
 
   it('shows the routed data in place of the workouts, meals and snapshot', async () => {
     const prompt = await promptWith(routed('LIFT-BLOCK'));
@@ -214,7 +216,7 @@ describe('on-device chat prompt with a routed context', () => {
   });
 
   it('keeps the pain safeguard on the routed prompt', async () => {
-    const prompt = await getChatMessagePromptContent('en-US', undefined, 'general', 'on-device', {
+    const prompt = await chatPrompt('en-US', undefined, 'general', 'on-device', {
       routed: routed('X'),
       painMentioned: true,
     });

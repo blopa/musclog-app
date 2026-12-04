@@ -24,5 +24,11 @@ export const retrieveAppHelp: Retriever = async (request) => {
     return null;
   }
 
-  return formatAppHelp(hits, appHelpTopKShort);
+  return {
+    ...formatAppHelp(hits, appHelpTopKShort),
+    sources: {
+      short: { kind: 'appHelp', count: Math.min(appHelpTopKShort, hits.length) },
+      long: { kind: 'appHelp', count: hits.length },
+    },
+  };
 };

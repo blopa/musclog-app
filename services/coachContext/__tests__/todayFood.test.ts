@@ -92,6 +92,7 @@ describe('retrieveTodayFood', () => {
 
     expect(block?.short).toContain('nothing logged yet. Targets: 2200 kcal');
     expect(block?.long).toContain('nothing logged yet.');
+    expect(block?.sources.long).toEqual({ kind: 'foodToday', itemized: false });
   });
 
   it('lists the newest items last, with net carbs, and caps by the retrieval count', async () => {
@@ -118,6 +119,10 @@ describe('retrieveTodayFood', () => {
     );
     expect(block?.long.indexOf('Oats')).toBeLessThan(block?.long.indexOf('Chicken rice') ?? 0);
     expect(logs[0].getDisplayName).toHaveBeenCalledTimes(1);
+    expect(block?.sources).toEqual({
+      short: { kind: 'foodToday', itemized: false },
+      long: { kind: 'foodToday', itemized: true },
+    });
   });
 
   it('keeps the totals when the item read fails', async () => {

@@ -1,7 +1,8 @@
 import { MuscleLoadRepository } from '@/database/repositories/MuscleLoadRepository';
+import { bothForms } from '@/utils/coachContext/contextSources';
 import { formatMuscleLoad } from '@/utils/coachContext/formatMuscleLoad';
 import type { Retriever } from '@/utils/coachContext/types';
-import { computeMuscleLoad } from '@/utils/muscleLoad';
+import { computeMuscleLoad, MUSCLE_LOAD_WINDOW_DAYS } from '@/utils/muscleLoad';
 import { coachRules } from '@/utils/rules/coach';
 
 export const retrieveMuscleLoad: Retriever = async (request) => {
@@ -14,8 +15,12 @@ export const retrieveMuscleLoad: Retriever = async (request) => {
     .slice(0, coachRules.retrieval.muscleLoadTopLong)
     .map((entry) => ({ slug: entry.slug, level: entry.level, weeklySets: entry.weeklySets }));
 
-  return formatMuscleLoad({
+  const text = formatMuscleLoad({
     lines,
     shortCount: coachRules.retrieval.muscleLoadTopShort,
   });
+
+  return text
+    ? { ...text, sources: bothForms({ kind: 'muscleLoad', days: MUSCLE_LOAD_WINDOW_DAYS }) }
+    : null;
 };

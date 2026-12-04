@@ -94,6 +94,26 @@ describe('retrieveLiftHistory', () => {
     );
     expect(block?.long).not.toContain('20 kg x 10');
     expect(block?.long).not.toContain('90 kg');
+    expect(block?.sources).toEqual({
+      short: { kind: 'liftSessions', exercise: 'Bench Press', count: 2 },
+      long: { kind: 'liftSessions', exercise: 'Bench Press', count: 2 },
+    });
+  });
+
+  it('reports fewer sessions for the short form than the long one', async () => {
+    const days = [1, 2, 3, 4];
+    mockedHistory.mockResolvedValue({
+      logs: days.map((day) => log(`l${day}`, Date.UTC(2026, 10, day, 12))),
+      logExercises: days.map((day) => logExercise(`le${day}`, `l${day}`)),
+      sets: days.map((day) => set(`le${day}`, 1, 60 + day, 5)),
+    });
+
+    const block = await retrieveLiftHistory(request());
+
+    expect(block?.sources).toEqual({
+      short: { kind: 'liftSessions', exercise: 'Bench Press', count: 2 },
+      long: { kind: 'liftSessions', exercise: 'Bench Press', count: 4 },
+    });
   });
 
   it('shows the exercise in pounds when its unit resolves to imperial', async () => {

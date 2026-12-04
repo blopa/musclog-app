@@ -8,6 +8,7 @@ import {
   Dumbbell,
   Flag,
   Images,
+  Info,
   Paperclip,
   Send as SendIcon,
   Share2,
@@ -48,6 +49,7 @@ import { ChatMealCard } from '@/components/cards/ChatMealCard';
 import { ChatWorkoutCard } from '@/components/cards/ChatWorkoutCard';
 import { ChatWorkoutCompletedCard } from '@/components/cards/ChatWorkoutCompletedCard';
 import { ChatMealPlanCarousel } from '@/components/chat/ChatMealPlanCarousel';
+import { CoachContextSheet } from '@/components/coach/CoachContextSheet';
 import { COACH_INTENTIONS, intentionNeedsCloudAi } from '@/components/coach/coachIntentions';
 import { coachStatusBadge } from '@/components/coach/coachStatusBadge';
 import { MenuButton } from '@/components/theme/MenuButton';
@@ -80,6 +82,7 @@ import type { Theme } from '@/theme';
 import { getAppBuildInfo } from '@/utils/appBuildInfo';
 import { formatTimeInTimezone } from '@/utils/calendarDate';
 import { type TrackMealIngredient } from '@/utils/coachAI';
+import { type CoachContextReport } from '@/utils/coachContext/contextSources';
 import { FALLBACK_EXERCISE_IMAGE } from '@/utils/exerciseImage';
 import { buildAiReplyReportMailto } from '@/utils/feedbackLinks';
 import { createThumbnail } from '@/utils/file';
@@ -275,7 +278,9 @@ const renderBubble = (
   onGoToSettings?: () => void,
   goToSettingsLabel?: string,
   onSeeAllMeals?: () => void,
-  onViewMuscles?: (workoutLogId: string, workoutName: string) => void
+  onViewMuscles?: (workoutLogId: string, workoutName: string) => void,
+  onShowContext?: (report: CoachContextReport) => void,
+  contextLabel?: string
 ) => {
   const { currentMessage, user } = props;
   const isUser = user && currentMessage?.user._id === user._id;
@@ -349,6 +354,17 @@ const renderBubble = (
               onViewMuscles
             )
           : null}
+        {currentMessage?.contextReport && onShowContext ? (
+          <Pressable
+            onPress={() => onShowContext(currentMessage.contextReport as CoachContextReport)}
+            accessibilityRole="button"
+            accessibilityLabel={contextLabel}
+            hitSlop={16}
+            className="ml-1 mt-1"
+          >
+            <Info size={14} color={theme.colors.text.tertiary} />
+          </Pressable>
+        ) : null}
       </Pressable>
     );
   }
@@ -716,6 +732,7 @@ export function CoachModal({
     visible,
     null
   );
+  const [contextReport, setContextReport] = useState<CoachContextReport | null>(null);
   const [messageToReport, setMessageToReport] = useState<ExtendedIMessage | null>(null);
   const [isSendingReport, setIsSendingReport] = useState(false);
   const [isDeletingMessage, setIsDeletingMessage] = useState(false);
@@ -743,19 +760,18 @@ export function CoachModal({
 
   useKeepScreenAwake('coach-chat-sending', visible && isSending);
 
-  // On iOS GiftedChat's own keyboard-controller KeyboardAvoidingView already lifts the input,
-  // so adding the keyboard height here too leaves a gap above the keyboard.
+  // KeyboardAvoidingView doesn't work reliably inside a Modal on either platform.
+  // We manually track the keyboard height and apply it as padding instead.
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   useEffect(() => {
-    if (Platform.OS === 'ios') {
-      return undefined;
-    }
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
 
-    const show = Keyboard.addListener('keyboardDidShow', (e) => {
+    const show = Keyboard.addListener(showEvent, (e) => {
       setKeyboardHeight(e.endCoordinates.height);
     });
 
-    const hide = Keyboard.addListener('keyboardDidHide', () => {
+    const hide = Keyboard.addListener(hideEvent, () => {
       setKeyboardHeight(0);
     });
 
@@ -1277,7 +1293,9 @@ export function CoachModal({
         isCreditsError ? t('coach.goToSettings') : undefined,
         handleSeeAllMeals,
         // eslint-disable-next-line @typescript-eslint/no-misused-promises
-        handleViewMuscles
+        handleViewMuscles,
+        setContextReport,
+        t('coach.contextInfo.button')
       ),
     [
       theme,
@@ -1289,6 +1307,7 @@ export function CoachModal({
       handleGoToSettings,
       handleSeeAllMeals,
       handleViewMuscles,
+      setContextReport,
       locale,
       persona.name,
       t,
@@ -1606,10 +1625,15 @@ export function CoachModal({
               ) : null,
             }}
           />
-        </View>
 
-        <View className="px-4 py-2" style={{ backgroundColor: theme.colors.background.primary }}>
-          <AiOutputNotice kind="chat" align="center" />
+          {keyboardHeight > 0 ? null : (
+            <View
+              className="px-4 py-2"
+              style={{ backgroundColor: theme.colors.background.primary }}
+            >
+              <AiOutputNotice kind="chat" align="center" />
+            </View>
+          )}
         </View>
       </View>
 
@@ -1631,6 +1655,12 @@ export function CoachModal({
         onClose={() => setIsMenuVisible(false)}
         title={t('coach.menu.title')}
         items={headerMenuItems}
+      />
+
+      <CoachContextSheet
+        visible={contextReport !== null}
+        onClose={() => setContextReport(null)}
+        report={contextReport}
       />
 
       <CoachQuickSettingsModal

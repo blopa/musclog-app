@@ -9,6 +9,7 @@ import { UserService } from '@/database/services/UserService';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import type { AssembledContext } from '@/services/coachContext/assemble';
 import { loadCoachSnapshot } from '@/services/coachSnapshot';
+import { bothForms } from '@/utils/coachContext/contextSources';
 import { dataBudgetChars, fitContextBlocks } from '@/utils/coachContext/fitBlocks';
 import { formatAppHelp } from '@/utils/coachContext/formatAppHelp';
 import { formatBody, type BodyInput } from '@/utils/coachContext/formatBody';
@@ -211,14 +212,16 @@ function setUpMocks(c: RoutingCase) {
   mockToday(c.todayFixture);
 }
 
-const build = (c: RoutingCase, routed?: AssembledContext) =>
-  getChatMessagePromptContent(
-    c.language,
-    undefined,
-    c.context,
-    'on-device',
-    routed ? { routed } : {}
-  );
+const build = async (c: RoutingCase, routed?: AssembledContext) =>
+  (
+    await getChatMessagePromptContent(
+      c.language,
+      undefined,
+      c.context,
+      'on-device',
+      routed ? { routed } : {}
+    )
+  ).text;
 
 type Prepared = {
   c: RoutingCase;
@@ -256,7 +259,7 @@ beforeAll(async () => {
     }
 
     const goldBlocks: ContextBlock[] = c.gold.flatMap((label) =>
-      blocks[label] ? [{ label, ...blocks[label] }] : []
+      blocks[label] ? [{ label, ...blocks[label], sources: bothForms({ kind: 'body' }) }] : []
     );
     const fit = fitContextBlocks(goldBlocks, DATA_BUDGET);
 
@@ -268,6 +271,7 @@ beforeAll(async () => {
             kind: 'routed',
             text: fit.text,
             labels: c.gold,
+            sources: fit.sources,
             shrunk: fit.shrunk,
             dropped: fit.dropped,
           });
