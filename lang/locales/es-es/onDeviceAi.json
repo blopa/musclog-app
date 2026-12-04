@@ -68,9 +68,9 @@
     },
     "routerModel": {
       "heading": "Recomendado: enrutamiento inteligente",
-      "description": "Un modelo pequeño que lee lo que pides y entiende lo que quieres decir, en tu teléfono. Elige la acción de tus comandos de voz y ayuda a la IA de tu teléfono a fijarse en la parte de tus datos a la que se refiere una pregunta. La IA sigue leyendo los detalles, como la comida o el alimento.",
+      "description": "Un modelo pequeño que lee lo que pides y entiende lo que quieres decir, en tu teléfono. Elige la acción de tus comandos de voz y ayuda a la IA, sea cual sea la que uses, a fijarse en la parte de tus datos a la que se refiere una pregunta. La IA sigue leyendo los detalles, como la comida o el alimento.",
       "state": {
-        "ready": "Listo. El enrutamiento inteligente ayuda a los comandos de voz y a la IA de tu teléfono."
+        "ready": "Listo. El enrutamiento inteligente ayuda a los comandos de voz y al uso que la IA hace de tus datos."
       },
       "actions": {
         "delete": "Eliminar el enrutamiento inteligente"

@@ -68,9 +68,9 @@
     },
     "routerModel": {
       "heading": "Önerilen: akıllı yönlendirme",
-      "description": "Ne istediğinizi okuyup ne kastettiğinizi anlayan küçük bir model, telefonunuzda çalışır. Sesli komutlarınız için işlemi seçer ve telefonunuzdaki yapay zekânın, sorunun ilgili olduğu veri parçasına bakmasına yardım eder. Yemek veya besin gibi ayrıntıları yapay zekâ okumaya devam eder.",
+      "description": "Ne istediğinizi okuyup ne kastettiğinizi anlayan küçük bir model, telefonunuzda çalışır. Sesli komutlarınız için işlemi seçer ve hangi yapay zekâyı kullanırsanız kullanın, yapay zekânın sorunun ilgili olduğu veri parçasına bakmasına yardım eder. Yemek veya besin gibi ayrıntıları yapay zekâ okumaya devam eder.",
       "state": {
-        "ready": "Hazır. Akıllı yönlendirme sesli komutlara ve telefonunuzdaki yapay zekâya yardımcı olur."
+        "ready": "Hazır. Akıllı yönlendirme sesli komutlara ve yapay zekânın verilerinizi kullanmasına yardımcı olur."
       },
       "actions": {
         "delete": "Akıllı yönlendirmeyi sil"

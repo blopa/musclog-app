@@ -10,7 +10,8 @@
     "historyShare": 0.3,
     "replyShare": 0.15,
     "minDataChars": 600,
-    "fixedPromptChars": 2000
+    "fixedPromptChars": 2000,
+    "cloudFixedPromptChars": 6000
   },
   "priority": [
     "lift_history",

@@ -68,9 +68,9 @@
     },
     "routerModel": {
       "heading": "Aanbevolen: slimme routering",
-      "description": "Een klein model dat leest wat je vraagt en begrijpt wat je bedoelt, op je telefoon. Het kiest de actie voor je spraakopdrachten en helpt de AI op je telefoon het deel van je gegevens te bekijken waar een vraag over gaat. De AI leest nog steeds de details, zoals de maaltijd of het voedingsmiddel.",
+      "description": "Een klein model dat leest wat je vraagt en begrijpt wat je bedoelt, op je telefoon. Het kiest de actie voor je spraakopdrachten en helpt de AI, welke AI je ook gebruikt, het deel van je gegevens te bekijken waar een vraag over gaat. De AI leest nog steeds de details, zoals de maaltijd of het voedingsmiddel.",
       "state": {
-        "ready": "Klaar. Slimme routering helpt spraakopdrachten en de AI op je telefoon."
+        "ready": "Klaar. Slimme routering helpt spraakopdrachten en het gebruik van je gegevens door de AI."
       },
       "actions": {
         "delete": "Slimme routering verwijderen"

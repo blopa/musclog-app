@@ -108,6 +108,7 @@ describe('chat request', () => {
 
     expect(mockChatPrompt).toHaveBeenCalledWith('en-US', undefined, 'exercise', 'claude', {
       excludeWorkoutLogIds: ['w1'],
+      routed: { kind: 'fallback' },
     });
   });
 
@@ -169,6 +170,7 @@ describe('replay scenarios (request side)', () => {
       if (checks.excludesWorkoutFromPrompt) {
         expect(mockChatPrompt.mock.calls[0][4]).toEqual({
           excludeWorkoutLogIds: [checks.excludesWorkoutFromPrompt],
+          routed: { kind: 'fallback' },
         });
       }
 

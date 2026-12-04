@@ -977,14 +977,38 @@ function makeSchemaStrict(schema: any): any {
   return schema;
 }
 
-function chatSystemPrompt(
+function routedChatContext(
+  config: CoachAIConfig,
+  message: string,
+  history: readonly ChatHistoryEntry[],
+  fixedPromptChars: number
+): ReturnType<typeof loadRoutedCoachContext> {
+  return loadRoutedCoachContext({
+    message,
+    previousUserMessage: history.findLast((turn) => turn.role === 'user')?.content ?? null,
+    language: config.language ?? DEFAULT_LANG,
+    budgetChars: dataBudgetChars({
+      contextChars: contextCharsFor(config),
+      systemPromptChars: fixedPromptChars,
+    }),
+  });
+}
+
+async function chatSystemPrompt(
   config: CoachAIConfig,
   history: ChatHistoryEntry[],
+  routing: { message: string; history: readonly ChatHistoryEntry[] },
   context?: 'nutrition' | 'exercise' | 'general'
 ): Promise<string> {
   return getChatMessagePromptContent(config.language, undefined, context, config.provider, {
     excludeWorkoutLogIds: history.flatMap((entry) =>
       entry.workoutLogId ? [entry.workoutLogId] : []
+    ),
+    routed: await routedChatContext(
+      config,
+      routing.message,
+      routing.history,
+      coachRules.budget.cloudFixedPromptChars
     ),
   });
 }
@@ -1624,15 +1648,12 @@ function onDeviceChatTransport(
     systemPrompt: async () =>
       getChatMessagePromptContent(config.language, undefined, context, 'on-device', {
         painMentioned,
-        routed: await loadRoutedCoachContext({
+        routed: await routedChatContext(
+          config,
           message,
-          previousUserMessage: history.findLast((turn) => turn.role === 'user')?.content ?? null,
-          language: config.language ?? DEFAULT_LANG,
-          budgetChars: dataBudgetChars({
-            contextChars: contextCharsFor(config),
-            systemPromptChars: coachRules.budget.fixedPromptChars,
-          }),
-        }),
+          history,
+          coachRules.budget.fixedPromptChars
+        ),
       }),
     historyBudget: (reservedChars) => contextCharsFor(config) - reservedChars,
     send: (...request) => sendViaOnDevice(config, ...request),
@@ -1651,7 +1672,7 @@ function cloudChatTransport(
     history: tagged.history,
     message: tagged.userMessage,
     cannedReply: null,
-    systemPrompt: () => chatSystemPrompt(config, tagged.history, context),
+    systemPrompt: () => chatSystemPrompt(config, tagged.history, { message, history }, context),
     historyBudget: () => contextCharsFor(config),
     send: (...request) => sendViaCloud(config, ...request),
   };

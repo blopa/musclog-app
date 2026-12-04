@@ -34,6 +34,7 @@ const coachRulesSchema = z
       replyShare: share,
       minDataChars: z.number().int().min(0).max(4000),
       fixedPromptChars: z.number().int().min(0).max(4000),
+      cloudFixedPromptChars: z.number().int().min(0).max(20000),
     }),
     prompt: z.strictObject({ cantSeeRule: z.boolean() }),
     priority: z.array(label),

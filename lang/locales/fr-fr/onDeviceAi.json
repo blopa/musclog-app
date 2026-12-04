@@ -68,9 +68,9 @@
     },
     "routerModel": {
       "heading": "Recommandé : routage intelligent",
-      "description": "Un petit modèle qui lit ce que tu demandes et comprend ce que tu veux dire, directement sur ton téléphone. Il choisit l’action de tes commandes vocales et aide l’IA de ton téléphone à ne regarder que la partie de tes données qui concerne une question. L’IA lit toujours les détails, comme le repas ou l’aliment.",
+      "description": "Un petit modèle qui lit ce que tu demandes et comprend ce que tu veux dire, directement sur ton téléphone. Il choisit l’action de tes commandes vocales et aide l’IA, quelle que soit celle que tu utilises, à ne regarder que la partie de tes données qui concerne une question. L’IA lit toujours les détails, comme le repas ou l’aliment.",
       "state": {
-        "ready": "Prêt. Le routage intelligent aide les commandes vocales et l’IA de ton téléphone."
+        "ready": "Prêt. Le routage intelligent aide les commandes vocales et l’usage que l’IA fait de tes données."
       },
       "actions": {
         "delete": "Supprimer le routage intelligent"

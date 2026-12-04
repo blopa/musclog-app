@@ -118,6 +118,10 @@ present for the same settings and prompts file; a changed setting or prompts fil
 Check the fitting, the decision and the follow-up rules without a server: `python3 -I coach-context-model/training/replay.py --selftest`
 (add `--prompts PATH` to also check that the Python fit reproduces every case's gold fit).
 
+## Writing more sentences
+
+`PROMPTS.md` holds one prompt per label (train and test variants) for generating more sentences in any of the ten languages.
+
 ## Licence
 
 The code and the data in this folder are part of the repository, which is licensed under GPL-3.0.

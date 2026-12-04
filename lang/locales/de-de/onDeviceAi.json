@@ -68,9 +68,9 @@
     },
     "routerModel": {
       "heading": "Empfohlen: intelligentes Routing",
-      "description": "Ein kleines Modell, das liest, was du fragst, und versteht, was du meinst, direkt auf deinem Gerät. Es wählt die Aktion für deine Sprachbefehle aus und hilft der KI auf deinem Gerät, nur den Teil deiner Daten anzuschauen, um den es in einer Frage geht. Die Details, etwa die Mahlzeit oder das Lebensmittel, liest weiterhin die KI.",
+      "description": "Ein kleines Modell, das liest, was du fragst, und versteht, was du meinst, auf deinem Gerät. Es wählt die Aktion für deine Sprachbefehle und hilft der KI, egal welche KI du nutzt, nur den Teil deiner Daten anzuschauen, um den es in einer Frage geht. Die Details, etwa die Mahlzeit oder das Lebensmittel, liest weiterhin die KI.",
       "state": {
-        "ready": "Bereit. Intelligentes Routing hilft Sprachbefehlen und der KI auf deinem Gerät."
+        "ready": "Bereit. Intelligentes Routing hilft Sprachbefehlen und der Nutzung deiner Daten durch die KI."
       },
       "actions": {
         "delete": "Intelligentes Routing löschen"
