@@ -128,6 +128,38 @@ describe('retrieveFoodHistory', () => {
     expect(block?.long.indexOf('Salmon')).toBeGreaterThan(block?.long.indexOf('Pasta') ?? 0);
   });
 
+  it('sends nothing for a day older than the history setting allows', async () => {
+    getHistoryDays.mockResolvedValue('7');
+
+    await expect(
+      retrieveFoodHistory(makeRequest({ kind: 'day', day: new Date(2026, 10, 20) }))
+    ).resolves.toBeNull();
+    expect(getLogs).not.toHaveBeenCalled();
+  });
+
+  it('cuts a range back to the days the history setting allows', async () => {
+    getHistoryDays.mockResolvedValue('7');
+    getLogs.mockResolvedValue([]);
+
+    await retrieveFoodHistory(
+      makeRequest({ kind: 'range', from: new Date(2026, 10, 1), to: new Date(2026, 11, 3) })
+    );
+
+    const [from, to] = getLogs.mock.calls[0];
+    expect(from.getMonth()).toBe(10);
+    expect(from.getDate()).toBe(27);
+    expect(to.getDate()).toBe(3);
+  });
+
+  it('keeps the default window inside a shorter history setting', async () => {
+    getHistoryDays.mockResolvedValue('7');
+    getLogs.mockResolvedValue([]);
+
+    await retrieveFoodHistory(makeRequest(null));
+
+    expect(getLogs.mock.calls[0][0].getDate()).toBe(27);
+  });
+
   it('returns null when the food read fails', async () => {
     getLogs.mockRejectedValue(new Error('database reset'));
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);

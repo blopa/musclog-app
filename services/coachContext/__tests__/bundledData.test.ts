@@ -1,3 +1,5 @@
+import appHelpSnippets from '@/coach-context-model/data/appHelpSnippets.json';
+import exercisesData from '@/data/exercisesData.json';
 import {
   loadAppHelpCorpus,
   resetAppHelpCorpusForTests,
@@ -13,19 +15,17 @@ beforeEach(() => {
 });
 
 describe('bundled lookup data', () => {
-  it('reads as no index while the committed files are placeholders or trained for another encoder', async () => {
+  it('ships one exercise vector per catalogue exercise, built for the current encoder', async () => {
     const vectors = await loadExerciseVectors();
-    const corpus = await loadAppHelpCorpus();
 
-    expect(vectors === null || vectors.ids.length > 0).toBe(true);
-    expect(corpus === null || corpus.snippets.length === corpus.index.ids.length).toBe(true);
+    expect(vectors?.ids.length).toBe(exercisesData.length);
+    expect(vectors?.dim).toBe(384);
   });
 
-  it('has one vector row per catalogue exercise once built', async () => {
-    const vectors = await loadExerciseVectors();
-    if (vectors) {
-      expect(vectors.ids.length).toBeGreaterThanOrEqual(800);
-      expect(vectors.dim).toBe(384);
-    }
+  it('ships every app help snippet with its vector, built for the current encoder', async () => {
+    const corpus = await loadAppHelpCorpus();
+
+    expect(corpus?.snippets.length).toBe(appHelpSnippets.snippets.length);
+    expect(corpus?.index.ids).toEqual(appHelpSnippets.snippets.map((snippet) => snippet.id));
   });
 });

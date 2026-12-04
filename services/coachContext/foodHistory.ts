@@ -37,6 +37,15 @@ function windowFor(date: DateReference | null, now: Date): Window {
   return { scope: 'range', from: date.from, to: date.to };
 }
 
+function withinSharedDays(window: Window, sharedDays: number, now: Date): Window | null {
+  const earliest = localCalendarDayPlusDays(now, -(sharedDays - 1));
+  if (window.to.getTime() < earliest.getTime()) {
+    return null;
+  }
+
+  return window.from.getTime() < earliest.getTime() ? { ...window, from: earliest } : window;
+}
+
 async function readWindow(
   window: Window
 ): Promise<Omit<FoodHistoryInput, 'scope' | 'from' | 'to'>> {
@@ -96,7 +105,15 @@ export const retrieveFoodHistory: Retriever = async (request) => {
     return null;
   }
 
-  const window = windowFor(request.date, request.now);
+  const window = withinSharedDays(
+    windowFor(request.date, request.now),
+    Number(historyDays),
+    request.now
+  );
+  if (!window) {
+    return null;
+  }
+
   const data = await attempt('foodHistory.read', () => readWindow(window), null);
   if (!data) {
     return null;

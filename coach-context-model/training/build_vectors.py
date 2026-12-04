@@ -32,7 +32,7 @@ from llama_server import (  # noqa: E402
     server_build,
 )
 
-DATA = ROOT / "data"
+DATA = APP / "data"
 VECTOR_FORMAT = "musclog-vectors"
 APP_HELP_FORMAT = "musclog-app-help"
 QUANTIZATION = 127

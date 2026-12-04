@@ -77,12 +77,9 @@ Needs `uv` installed. Run the smoke check first, then the full training:
     coach-context-model/training/train.sh --smoke
     coach-context-model/training/train.sh
 
-Both are resumable. Then build the lookup vectors. `train.sh` has no `--vectors` flag and does not print these
-values, so take them from its variables: `SERVER` (the llama-server binary it used, or `LLAMA_SERVER`), `GGUF`
-(`$COACH_WORK/encoder/<file>`), and `ENCODER_SUM`, the `sha256` in `data/voiceRouterModel.json`:
+Both are resumable. Then build the lookup vectors with the same encoder and server:
 
-    "$COACH_WORK/venv/bin/python" -I coach-context-model/training/build_vectors.py \
-        --server "$SERVER" --gguf "$GGUF" --encoder-sha256 "$ENCODER_SUM" --work "$COACH_WORK"
+    coach-context-model/training/train.sh --vectors
 
 Then commit `data/coachContextHead.json`, `data/coachExerciseVectors.json`, `data/coachAppHelp.json` and
 `training/results/REPORT.md`. The test `utils/coachContext/__tests__/committedHead.test.ts` fails if the committed
