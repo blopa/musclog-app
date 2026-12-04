@@ -1,5 +1,5 @@
-import type { CoachDataLabel } from '@/utils/coachContext/labels';
 import type { ContextBlock } from '@/utils/coachContext/types';
+import type { CoachDataLabel } from '@/utils/rules/coach';
 import { coachRules } from '@/utils/rules/coach';
 
 const SEPARATOR = '\n';

@@ -35,6 +35,7 @@ import {
   trendWeightAtOrBefore,
 } from '@/utils/trendWeight';
 import { storedWeightToKg } from '@/utils/unitConversion';
+import { hasWeeklyActivity } from '@/utils/weeklyReviewEmptyState';
 import { weeklyReviewPeriod } from '@/utils/weeklyReviewPeriod';
 import {
   consistencySuggestion,
@@ -120,7 +121,41 @@ export type WeeklyReviewDecisionInput =
       accepted: NutritionTargets;
     });
 
+export type WeeklyReviewStatus = {
+  ready: boolean;
+  reviewed: boolean;
+  next: number;
+  start: number;
+  end: number;
+};
+
 export class WeeklyReviewService {
+  static async loadStatus(now: Date): Promise<WeeklyReviewStatus> {
+    const [weekday, goal, intuitive, reviews] = await Promise.all([
+      SettingsService.get(SETTINGS.reviewWeekday),
+      NutritionGoalService.getCurrent(),
+      SettingsService.getIntuitiveEatingMode(),
+      this.history(),
+    ]);
+    const period = weeklyReviewPeriod(now, weekday);
+    const activity = await this.weekActivity(period.start, period.end);
+    const hadWeek = hasWeeklyActivity(activity);
+    const review = reviews.find(
+      (row) => row.periodEnd === period.end && (row.nutritionGoalId ?? null) === (goal?.id ?? null)
+    );
+    const trainingDone =
+      !activity.everWorkout ||
+      reviews.some((row) => row.periodEnd === period.end && !!row.trainingReviewedAt);
+    const reviewed = trainingDone && (!goal || intuitive || !!review?.nutritionReviewedAt);
+    return {
+      ready: hadWeek && !reviewed,
+      reviewed: hadWeek && reviewed,
+      next: period.next,
+      start: period.start,
+      end: period.end,
+    };
+  }
+
   static async weekActivity(start: number, end: number): Promise<WeeklyActivity> {
     const [workouts, foodLogs, weighIns, everWorkout, everFood] = await Promise.all([
       database

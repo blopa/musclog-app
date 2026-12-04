@@ -1,4 +1,4 @@
-import type { FormattedBlock } from '@/utils/coachContext/formatLiftHistory';
+import type { ContextText } from '@/utils/coachContext/types';
 import { MUSCLE_LOAD_WINDOW_DAYS, WEEKLY_SETS_RANGE } from '@/utils/muscleLoad';
 
 export type MuscleLoadLine = {
@@ -36,7 +36,7 @@ function line(entry: MuscleLoadLine): string {
   return `- ${entry.slug.replace(/-/g, ' ')}: ${levelWord(entry.level)}; ${setsWord(entry.weeklySets)}.`;
 }
 
-export function formatMuscleLoad(input: MuscleLoadInput): FormattedBlock | null {
+export function formatMuscleLoad(input: MuscleLoadInput): ContextText | null {
   if (input.lines.length === 0) {
     return null;
   }

@@ -1,4 +1,4 @@
-import type { ContextBlock } from '@/utils/coachContext/types';
+import type { ContextText } from '@/utils/coachContext/types';
 import type { CoachSnapshotInput } from '@/utils/coachSnapshot';
 import { trainingWeekLine } from '@/utils/coachSnapshot';
 import type { ComebackPhase, WorkoutRamp } from '@/utils/comeback/comebackProgram';
@@ -15,8 +15,6 @@ export type ReviewStateInput = {
   reviewWaiting: boolean;
   comeback: ReviewComeback | null;
 };
-
-export type ReviewStateText = Pick<ContextBlock, 'short' | 'long'>;
 
 const HEADING = 'Training and review state, from the app (facts only):';
 
@@ -47,16 +45,9 @@ function rampLine(ramp: WorkoutRamp): string {
   return `- Comeback targets this week: ${load}, ${rir}${sets}.`;
 }
 
-export function formatReviewState(input: ReviewStateInput): ReviewStateText | null {
+export function formatReviewState(input: ReviewStateInput): ContextText | null {
   const shared = [
-    trainingWeekLine({
-      targets: null,
-      eatenToday: null,
-      loggedFoodToday: false,
-      weightChange: null,
-      workout: null,
-      trainingWeek: input.trainingWeek,
-    }),
+    trainingWeekLine(input.trainingWeek),
     input.reviewWaiting ? '- Weekly Review: a review of a past week is waiting for them.' : null,
     input.comeback ? comebackLine(input.comeback) : null,
   ].filter((line): line is string => line !== null);

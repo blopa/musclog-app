@@ -1,6 +1,6 @@
 import type { Units } from '@/constants/settings';
 import { coachDayLabel } from '@/utils/coachContext/dayLabel';
-import type { ContextBlock } from '@/utils/coachContext/types';
+import type { ContextText } from '@/utils/coachContext/types';
 import { type CoachSnapshotInput, weightLine } from '@/utils/coachSnapshot';
 import { cmToDisplay, kgToDisplay } from '@/utils/unitConversion';
 import { getHeightUnit, getWeightUnit } from '@/utils/units';
@@ -17,26 +17,17 @@ export type BodyInput = {
   bodyFatPercent: BodyReading | null;
 };
 
-export type BodyText = Pick<ContextBlock, 'short' | 'long'>;
-
 const HEADING = 'Body, from the app (latest readings; use only these numbers):';
 
 function oneDecimal(value: number): number {
   return Math.round(value * 10) / 10;
 }
 
-export function formatBody(input: BodyInput): BodyText | null {
+export function formatBody(input: BodyInput): ContextText | null {
   const weightText = input.weight
     ? `- Latest weight: ${oneDecimal(kgToDisplay(input.weight.kg, input.units))} ${getWeightUnit(input.units)}, weighed ${coachDayLabel(input.weight.day)}.`
     : null;
-  const trend = weightLine({
-    targets: null,
-    eatenToday: null,
-    loggedFoodToday: false,
-    weightChange: input.weightChange,
-    workout: null,
-    trainingWeek: null,
-  });
+  const trend = weightLine(input.weightChange);
   const short = [weightText, trend].filter((line): line is string => line != null);
 
   if (short.length === 0) {

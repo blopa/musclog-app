@@ -1,5 +1,5 @@
 import { SettingsService } from '@/database/services/SettingsService';
-import { attempt } from '@/services/coachSnapshot';
+import { attempt } from '@/utils/attempt';
 import { localCalendarDayPlusDays } from '@/utils/calendarDate';
 import type { RetrieveRequest } from '@/utils/coachContext/types';
 

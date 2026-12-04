@@ -7,7 +7,7 @@ import type ExerciseAlias from '@/database/models/ExerciseAlias';
 import type WorkoutLog from '@/database/models/WorkoutLog';
 import type WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
 import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
-import { loadExerciseVectors } from '@/services/coachContext/exerciseVectors';
+import { exerciseVectors } from '@/services/coachContext/bundledData';
 import { confidentNeighbour, nearestNeighbours } from '@/utils/coachContext/nearestVector';
 import type { ExerciseMatch } from '@/utils/coachContext/types';
 import { exerciseSlugFromId } from '@/utils/exerciseImage';
@@ -166,7 +166,7 @@ async function loadLiveCandidates(): Promise<NamedCandidate[]> {
 }
 
 async function resolveByVector(embedding: readonly number[]): Promise<ExerciseMatch | null> {
-  const index = await loadExerciseVectors();
+  const index = exerciseVectors.get();
   if (!index) {
     return null;
   }

@@ -1,12 +1,13 @@
 import type { Units } from '@/constants/settings';
 import { WorkoutService } from '@/database/services/WorkoutService';
-import { attempt } from '@/services/coachSnapshot';
+import { historyReach } from '@/services/coachContext/sharedHistory';
+import { attempt } from '@/utils/attempt';
 import {
   formatRecentTraining,
   type RecentWorkout,
   type RecentWorkoutExercise,
 } from '@/utils/coachContext/formatRecentTraining';
-import type { ContextBlock, Retriever } from '@/utils/coachContext/types';
+import type { Retriever } from '@/utils/coachContext/types';
 import { coachRules } from '@/utils/rules/coach';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnit } from '@/utils/units';
@@ -52,29 +53,31 @@ async function readWorkout(workoutLogId: string, units: Units): Promise<RecentWo
   };
 }
 
-export const retrieveRecentTraining: Retriever = async (request): Promise<ContextBlock | null> => {
+export const retrieveRecentTraining: Retriever = async (request) => {
   const { recentTrainingLong, recentTrainingShort } = coachRules.retrieval;
-  const logs = await attempt(
-    'recentTraining.logs',
-    () => WorkoutService.getWorkoutHistory(undefined, recentTrainingLong),
-    []
-  );
-  if (logs.length === 0) {
+  const reach = await historyReach(request, 'workout');
+  if (reach.kind === 'none') {
     return null;
   }
 
-  const ordered = [...logs].sort((a, b) => b.startedAt - a.startedAt);
+  const logs = await WorkoutService.getWorkoutHistory(undefined, recentTrainingLong);
+  const inReach = logs.filter(
+    (log) => reach.kind === 'all' || log.startedAt >= reach.earliest.getTime()
+  );
+  if (inReach.length === 0) {
+    return null;
+  }
+
+  const ordered = [...inReach].sort((a, b) => b.startedAt - a.startedAt);
   const workouts = await Promise.all(
     ordered.map((log) =>
       attempt('recentTraining.workout', () => readWorkout(log.id, request.units), null)
     )
   );
 
-  const block = formatRecentTraining({
+  return formatRecentTraining({
     unit: getWeightUnit(request.units),
     workouts: workouts.filter((workout): workout is RecentWorkout => workout !== null),
     shortCount: recentTrainingShort,
   });
-
-  return block ? { label: 'recent_training', ...block } : null;
 };

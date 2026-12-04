@@ -3,14 +3,13 @@ import { ExerciseUserSettingsService } from '@/database/services/ExerciseUserSet
 import { GymService } from '@/database/services/GymService';
 import { type CompletedSetHistory, fetchCompletedSetHistory } from '@/database/workoutSetHistory';
 import { historyReach } from '@/services/coachContext/sharedHistory';
-import { attempt } from '@/services/coachSnapshot';
+import { attempt } from '@/utils/attempt';
 import { formatLiftHistory, type LiftSession } from '@/utils/coachContext/formatLiftHistory';
-import type { ContextBlock, Retriever } from '@/utils/coachContext/types';
-import { MAX_E1RM_REPS } from '@/utils/relativeStrength';
+import type { Retriever } from '@/utils/coachContext/types';
 import { coachRules } from '@/utils/rules/coach';
+import { bestEstimated1RmKg } from '@/utils/strengthLevel';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnit } from '@/utils/units';
-import { calculateAverage1RM } from '@/utils/workoutCalculator';
 import { isWorkingSet } from '@/utils/workoutSetCompletion';
 
 type SessionDraft = { startedAt: number; sets: CompletedSetHistory['sets'] };
@@ -36,7 +35,7 @@ function sessionsOf(history: CompletedSetHistory): SessionDraft[] {
   return sessions.sort((a, b) => b.startedAt - a.startedAt);
 }
 
-export const retrieveLiftHistory: Retriever = async (request): Promise<ContextBlock | null> => {
+export const retrieveLiftHistory: Retriever = async (request) => {
   const exercise = request.exercise;
   if (!exercise) {
     return null;
@@ -47,14 +46,7 @@ export const retrieveLiftHistory: Retriever = async (request): Promise<ContextBl
     return null;
   }
 
-  const history = await attempt(
-    'liftHistory.sets',
-    () => fetchCompletedSetHistory({ exerciseIds: new Set([exercise.exerciseId]) }),
-    null
-  );
-  if (!history) {
-    return null;
-  }
+  const history = await fetchCompletedSetHistory({ exerciseIds: new Set([exercise.exerciseId]) });
 
   const units: Units = await attempt(
     'liftHistory.units',
@@ -81,23 +73,19 @@ export const retrieveLiftHistory: Retriever = async (request): Promise<ContextBl
     })),
   }));
 
-  let bestKg: number | null = null;
-  for (const session of shown) {
-    for (const set of session.sets) {
-      if (set.weight <= 0 || set.reps < 1 || set.reps > MAX_E1RM_REPS) {
-        continue;
-      }
+  const bestKg = bestEstimated1RmKg(
+    shown.flatMap((session) =>
+      session.sets.map((set) => ({
+        weightKg: set.weight,
+        reps: set.reps,
+        repsInReserve: set.repsInReserve,
+        rirRecorded: set.rirRecorded === true,
+        isWorkingSet: true,
+      }))
+    )
+  );
 
-      const estimate = calculateAverage1RM(
-        set.weight,
-        set.reps,
-        set.rirRecorded ? set.repsInReserve : 0
-      );
-      bestKg = bestKg === null ? estimate : Math.max(bestKg, estimate);
-    }
-  }
-
-  const block = formatLiftHistory({
+  return formatLiftHistory({
     exerciseName: exercise.name,
     unit: getWeightUnit(units),
     loaded,
@@ -106,6 +94,4 @@ export const retrieveLiftHistory: Retriever = async (request): Promise<ContextBl
     bestE1rm: bestKg === null ? null : kgToDisplay(bestKg, units),
     shortCount: coachRules.retrieval.liftSessionsShort,
   });
-
-  return block ? { label: 'lift_history', ...block } : null;
 };

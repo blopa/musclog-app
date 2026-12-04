@@ -312,7 +312,10 @@ async function downloadUntilStopped({
       } catch (error) {
         checkpoint(task);
         const isLast = index === sources.length - 1;
-        if (isLast || error instanceof DownloadStopped || !canTryNextSourceAfter(error)) {
+        const nextSourceMayWork =
+          error instanceof DownloadHttpError ||
+          canTryNextSource(error instanceof Error ? error.message : String(error));
+        if (isLast || error instanceof DownloadStopped || !nextSourceMayWork) {
           throw error;
         }
       }
@@ -326,14 +329,6 @@ async function downloadUntilStopped({
       onProgress(completed, total);
     }
   }
-}
-
-function canTryNextSourceAfter(error: unknown): boolean {
-  if (error instanceof DownloadHttpError) {
-    return true;
-  }
-
-  return canTryNextSource(null, error instanceof Error ? error.message : String(error));
 }
 
 async function fetchFile({

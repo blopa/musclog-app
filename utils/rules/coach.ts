@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import rawCoachRules from '@/data/rules/coach.json';
 
-const COACH_RULE_LABELS = [
+export const COACH_DATA_LABELS = [
   'today_food',
   'food_history',
   'lift_history',
@@ -18,14 +18,14 @@ const COACH_RULE_LABELS = [
 const share = z.number().gt(0).lt(1);
 const count = z.number().int().min(1).max(50);
 const score = z.number().min(0).max(1);
-const label = z.enum(COACH_RULE_LABELS);
+const label = z.enum(COACH_DATA_LABELS);
 
 const coachRulesSchema = z
   .strictObject({
     routing: z.strictObject({
       labelThreshold: score,
-      labelThresholdOverrides: z.partialRecord(z.enum([...COACH_RULE_LABELS, 'none']), score),
-      maxLabels: z.number().int().min(1).max(COACH_RULE_LABELS.length),
+      labelThresholdOverrides: z.partialRecord(z.enum([...COACH_DATA_LABELS, 'none']), score),
+      maxLabels: z.number().int().min(1).max(COACH_DATA_LABELS.length),
       followUpMaxWords: z.number().int().min(0).max(20),
       followUpMode: z.enum(['carry', 'twoTurns']),
     }),
@@ -59,8 +59,8 @@ const coachRulesSchema = z
   })
   .refine(
     (rules) =>
-      new Set(rules.priority).size === COACH_RULE_LABELS.length &&
-      COACH_RULE_LABELS.every((name) => rules.priority.includes(name)),
+      new Set(rules.priority).size === COACH_DATA_LABELS.length &&
+      COACH_DATA_LABELS.every((name) => rules.priority.includes(name)),
     { message: 'priority must list every data label exactly once' }
   )
   .refine((rules) => rules.budget.historyShare + rules.budget.replyShare < 0.9, {
@@ -74,6 +74,8 @@ const coachRulesSchema = z
       rules.retrieval.appHelpTopKShort <= rules.retrieval.appHelpTopKLong,
     { message: 'a short form cannot hold more than its long form' }
   );
+
+export type CoachDataLabel = (typeof COACH_DATA_LABELS)[number];
 
 export type CoachRules = z.infer<typeof coachRulesSchema>;
 

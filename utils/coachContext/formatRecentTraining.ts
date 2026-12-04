@@ -1,5 +1,5 @@
 import { coachDayLabel } from '@/utils/coachContext/dayLabel';
-import type { FormattedBlock } from '@/utils/coachContext/formatLiftHistory';
+import type { ContextText } from '@/utils/coachContext/types';
 
 export type RecentWorkoutExercise = {
   name: string;
@@ -48,7 +48,7 @@ function longLine(workout: RecentWorkout, unit: string): string {
   return `- ${coachDayLabel(workout.day)}, ${workout.name} (volume ${Math.round(workout.volume)} ${unit}${duration}).${detail}`;
 }
 
-export function formatRecentTraining(input: RecentTrainingInput): FormattedBlock | null {
+export function formatRecentTraining(input: RecentTrainingInput): ContextText | null {
   if (input.workouts.length === 0) {
     return null;
   }

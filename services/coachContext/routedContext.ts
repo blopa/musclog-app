@@ -1,21 +1,25 @@
 import type { Units } from '@/constants/settings';
 import { SettingsService } from '@/database/services/SettingsService';
-import type { AssembledContext } from '@/services/coachContext/assemble';
-import { loadCoachContextHead } from '@/services/coachContext/headStore';
-import { routedCoachContext } from '@/services/coachContext/registry';
+import {
+  assembleCoachContext,
+  type AssembledContext,
+  type AssembleInput,
+} from '@/services/coachContext/assemble';
+import { coachContextHead } from '@/services/coachContext/bundledData';
 import { embedMessage } from '@/services/messageEmbedding';
 import { type CoachContextHead, scoreCoachContext } from '@/utils/coachContext/head';
 import {
   carryForward,
-  type CoachDataLabel,
   decideLabels,
   isFollowUp,
   type RoutingDecision,
 } from '@/utils/coachContext/labels';
-import { coachRules } from '@/utils/rules/coach';
+import { handleError } from '@/utils/handleError';
+import { type CoachDataLabel, coachRules } from '@/utils/rules/coach';
 
 export type RoutedContextInput = {
   message: string;
+  conversation: string;
   previousUserMessage?: string | null;
   language: string;
   units?: Units;
@@ -28,19 +32,19 @@ export type RoutedContextInput = {
 export type RoutedContextDeps = {
   head: () => CoachContextHead | null;
   embed: (text: string) => Promise<readonly number[] | null>;
-  assemble: typeof routedCoachContext;
+  assemble: (input: AssembleInput) => Promise<AssembledContext>;
 };
 
 const defaultDeps: RoutedContextDeps = {
-  head: loadCoachContextHead,
+  head: coachContextHead.get,
   embed: embedMessage,
-  assemble: routedCoachContext,
+  assemble: (input) => assembleCoachContext(input),
 };
 
-let lastDecision: { decision: RoutingDecision; message: string } | null = null;
+const lastDecisions = new Map<string, { decision: RoutingDecision; message: string }>();
 
 export function resetRoutedContextForTests(): void {
-  lastDecision = null;
+  lastDecisions.clear();
 }
 
 function withoutSkippedLabels(
@@ -83,14 +87,13 @@ export async function loadRoutedCoachContext(
 
     let decision = decideLabels(scores);
     if (coachRules.routing.followUpMode === 'carry') {
+      const last = lastDecisions.get(input.conversation);
       const previous =
-        lastDecision && input.previousUserMessage?.trim() === lastDecision.message.trim()
-          ? lastDecision.decision
-          : null;
+        last && input.previousUserMessage?.trim() === last.message.trim() ? last.decision : null;
       decision = carryForward(decision, previous, input.message);
     }
 
-    lastDecision = { decision, message: input.message };
+    lastDecisions.set(input.conversation, { decision, message: input.message });
 
     const assembled = await deps.assemble({
       decision: withoutSkippedLabels(decision, input.skipLabels),
@@ -116,7 +119,7 @@ export async function loadRoutedCoachContext(
 
     return assembled;
   } catch (error) {
-    console.warn('[coachContext] routing failed, using the full context:', error);
+    void handleError(error, 'coachContext.route', { showSnackbar: false });
 
     return { kind: 'fallback' };
   }

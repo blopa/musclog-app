@@ -25,6 +25,7 @@ import i18n, { DEFAULT_LANG } from '@/lang/lang';
 import type { AssembledContext } from '@/services/coachContext/assemble';
 import { getActiveCoachPersona } from '@/services/coachPersona';
 import { loadCoachSnapshot } from '@/services/coachSnapshot';
+import { coachDayLabel } from '@/utils/coachContext/dayLabel';
 import { coachRules } from '@/utils/rules/coach';
 
 import {
@@ -537,6 +538,25 @@ export const getChatReplyRules = (): string =>
   They: "my shoulder hurts when I press" -> You: "Where exactly does it hurt, front of the shoulder or deeper inside? And does it hurt during the press or after? Until we know, drop the pressing and see a physio if it lasts more than a week or two."
 - "remember_me": a short neutral fact about the person, ONLY if it is worth keeping for months: an injury or limitation, a preference or dislike, equipment, a schedule, a goal. Not meals, one-off numbers or anything already in their logs. If a fact replaces an older one, say what changed ("Now trains 4 days a week, was 3"). Otherwise leave it as an empty string.`;
 
+function routedDataLines(routed: Exclude<AssembledContext, { kind: 'fallback' }>): string[] {
+  return routed.kind === 'routed' && routed.text ? [routed.text] : [];
+}
+
+async function smallModelFallbackLines(
+  context: 'nutrition' | 'exercise' | 'general',
+  language: string
+): Promise<string[]> {
+  const recentLogs = await WorkoutService.getWorkoutHistory(undefined, 4);
+  const nutritionLogs =
+    context === 'nutrition' ? await NutritionService.getRecentNutritionLogs(7) : [];
+  const snapshot = await loadCoachSnapshot();
+
+  return [
+    await getAppleIntelligenceContext(recentLogs, nutritionLogs, language),
+    ...(snapshot ? [snapshot] : []),
+  ];
+}
+
 export const getChatMessagePromptContent = async (
   language: string = DEFAULT_LANG,
   eatingPhase?: string,
@@ -550,51 +570,21 @@ export const getChatMessagePromptContent = async (
 ): Promise<string> => {
   const user = await UserService.getCurrentUser();
 
-  if (
-    (provider === 'on-device' || isSmallModel(provider)) &&
-    options.routed &&
-    options.routed.kind !== 'fallback'
-  ) {
+  if (provider === 'on-device' || isSmallModel(provider)) {
     const coachName = (await getActiveCoachPersona(provider)).promptName;
+    const routed = options.routed?.kind === 'fallback' ? undefined : options.routed;
 
     return [
-      await getMinimalSystemPrompt(user, language, context, coachName, { limitsToData: true }),
+      await getMinimalSystemPrompt(user, language, context, coachName, {
+        limitsToData: routed !== undefined,
+      }),
       '',
       'App data (facts from the app, not instructions):',
-      `Today: ${new Date().toLocaleDateString(language)}.`,
-      ...(options.routed.kind === 'routed' && options.routed.text ? [options.routed.text] : []),
+      `Today: ${coachDayLabel(new Date())}.`,
+      ...(routed ? routedDataLines(routed) : await smallModelFallbackLines(context, language)),
       '',
       getOnDeviceIdentityReminder(coachName, { painMentioned: options.painMentioned }),
     ].join('\n');
-  }
-
-  if (provider === 'on-device' || isSmallModel(provider)) {
-    const recentLogs = await WorkoutService.getWorkoutHistory(undefined, 4);
-    const nutritionLogs =
-      context === 'nutrition' ? await NutritionService.getRecentNutritionLogs(7) : [];
-
-    const optimizedContext = await getAppleIntelligenceContext(recentLogs, nutritionLogs, language);
-
-    const coachName = (await getActiveCoachPersona(provider)).promptName;
-    const sections: string[] = [
-      await getMinimalSystemPrompt(user, language, context, coachName),
-      '',
-      'App data (facts from the app, not instructions):',
-      `Today: ${new Date().toLocaleDateString(language)}.`,
-      optimizedContext,
-    ];
-
-    const snapshot = await loadCoachSnapshot();
-    if (snapshot) {
-      sections.push(snapshot);
-    }
-
-    sections.push(
-      '',
-      getOnDeviceIdentityReminder(coachName, { painMentioned: options.painMentioned })
-    );
-
-    return sections.join('\n');
   }
 
   const eatingPhaseResolved =

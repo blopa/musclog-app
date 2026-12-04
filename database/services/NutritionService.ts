@@ -2,14 +2,15 @@ import { Q } from '@nozbe/watermelondb';
 import { differenceInCalendarDays } from 'date-fns';
 
 import { REPAIR_DESCRIPTORS } from '@/constants/database';
+import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import { dayRangeClauses } from '@/database/dayKeyQuery';
 import {
   decryptNumber,
-  encryptJson,
   encryptNumber,
   encryptNutritionLogSnapshot,
-  encryptOptionalString,
+  encryptNutritionLogSnapshotPatch,
+  type NutritionLogSnapshotRawPatch,
 } from '@/database/encryptionHelpers';
 import Food from '@/database/models/Food';
 import { KEEP_MEAL_TYPES, type MealTypeTarget } from '@/database/models/mealTypeTarget';
@@ -36,7 +37,8 @@ import {
   wallClockDateInTimezone,
 } from '@/utils/calendarDate';
 import { aiIngredientMacrosPer100g, totalCarbsForFoodSource } from '@/utils/carbsConvention';
-import { planFoodLogEdits } from '@/utils/foodLogEdits';
+import { getEncryptionKey } from '@/utils/encryption';
+import { type FoodLogFoodPatch, planFoodLogEdits } from '@/utils/foodLogEdits';
 import { handleError } from '@/utils/handleError';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { widgetEvents } from '@/utils/widgetEvents';
@@ -164,17 +166,6 @@ export async function scaleMealNutritionLogsToTotalGrams(
     updated: entries.map(({ log }) => log),
   });
 }
-
-type SnapshotRawField = keyof Pick<
-  NutritionLog,
-  | 'loggedFoodNameRaw'
-  | 'loggedCaloriesRaw'
-  | 'loggedProteinRaw'
-  | 'loggedCarbsRaw'
-  | 'loggedFatRaw'
-  | 'loggedFiberRaw'
-  | 'loggedMicrosRaw'
->;
 
 export class NutritionService {
   static async logFood(
@@ -545,6 +536,11 @@ export class NutritionService {
       foodEdits?: EditedFoodOverrides | null;
     }
   ): Promise<NutritionLog> {
+    const { foodEdits } = updates;
+    if (foodEdits) {
+      await getEncryptionKey();
+    }
+
     const updatedLog = await database.write(async () => {
       const log = await database.get<NutritionLog>('nutrition_logs').find(id);
 
@@ -552,37 +548,47 @@ export class NutritionService {
         throw new Error('Cannot update deleted nutrition log');
       }
 
-      const snapshotRaw = updates.foodEdits
-        ? await this.applyFoodEditsToLog(log, updates.foodEdits)
-        : null;
+      const edit = foodEdits ? await this.planFoodEdits(log, foodEdits) : null;
+      const editedFood = edit && Object.keys(edit.foodPatch).length > 0 ? edit.food : null;
+      const now = Date.now();
 
-      await log.update((record) => {
-        if (snapshotRaw) {
-          Object.assign(record, snapshotRaw);
-        }
+      await commitPrepared(database, editedFood ? [log, editedFood] : [log], () => [
+        log.prepareUpdate((record) => {
+          if (edit) {
+            Object.assign(record, edit.snapshotRaw);
+          }
 
-        if (updates.amount !== undefined) {
-          record.amount = updates.amount;
-        }
+          if (updates.amount !== undefined) {
+            record.amount = updates.amount;
+          }
 
-        if (updates.mealType !== undefined) {
-          record.type = updates.mealType;
-        }
+          if (updates.mealType !== undefined) {
+            record.type = updates.mealType;
+          }
 
-        if (updates.portionId !== undefined) {
-          record.portionId = updates.portionId ?? undefined;
-        }
+          if (updates.portionId !== undefined) {
+            record.portionId = updates.portionId ?? undefined;
+          }
 
-        if (updates.date !== undefined) {
-          record.date = updates.date;
-        }
+          if (updates.date !== undefined) {
+            record.date = updates.date;
+          }
 
-        if (updates.timezone !== undefined) {
-          record.timezone = updates.timezone;
-        }
+          if (updates.timezone !== undefined) {
+            record.timezone = updates.timezone;
+          }
 
-        record.updatedAt = Date.now();
-      });
+          record.updatedAt = now;
+        }),
+        ...(editedFood && edit
+          ? [
+              editedFood.prepareUpdate((record) => {
+                Object.assign(record, edit.foodPatch);
+                record.updatedAt = now;
+              }),
+            ]
+          : []),
+      ]);
 
       return log;
     });
@@ -592,57 +598,26 @@ export class NutritionService {
     return updatedLog;
   }
 
-  private static async applyFoodEditsToLog(
+  private static async planFoodEdits(
     log: NutritionLog,
     foodEdits: EditedFoodOverrides
-  ): Promise<Partial<Record<SnapshotRawField, string>>> {
-    const food = await database
+  ): Promise<{
+    food: Food | null;
+    foodPatch: FoodLogFoodPatch;
+    snapshotRaw: NutritionLogSnapshotRawPatch;
+  }> {
+    const found = await database
       .get<Food>('foods')
       .find(log.foodId)
       .catch(() => null);
-    const liveFood = food && !food.deletedAt ? food : null;
-    const plan = planFoodLogEdits(foodEdits, liveFood, await log.getDecryptedSnapshot());
+    const food = found && !found.deletedAt ? found : null;
+    const plan = planFoodLogEdits(foodEdits, food, await log.getDecryptedSnapshot());
 
-    if (liveFood && Object.keys(plan.food).length > 0) {
-      await liveFood.update((record) => {
-        Object.assign(record, plan.food);
-        record.updatedAt = Date.now();
-      });
-    }
-
-    const { snapshot } = plan;
-    const encrypted: [SnapshotRawField, Promise<string> | null][] = [
-      [
-        'loggedFoodNameRaw',
-        snapshot.loggedFoodName != null ? encryptOptionalString(snapshot.loggedFoodName) : null,
-      ],
-      [
-        'loggedCaloriesRaw',
-        snapshot.loggedCalories != null ? encryptNumber(snapshot.loggedCalories) : null,
-      ],
-      [
-        'loggedProteinRaw',
-        snapshot.loggedProtein != null ? encryptNumber(snapshot.loggedProtein) : null,
-      ],
-      ['loggedCarbsRaw', snapshot.loggedCarbs != null ? encryptNumber(snapshot.loggedCarbs) : null],
-      ['loggedFatRaw', snapshot.loggedFat != null ? encryptNumber(snapshot.loggedFat) : null],
-      ['loggedFiberRaw', snapshot.loggedFiber != null ? encryptNumber(snapshot.loggedFiber) : null],
-      [
-        'loggedMicrosRaw',
-        snapshot.loggedMicros != null ? encryptJson({ ...snapshot.loggedMicros }) : null,
-      ],
-    ];
-
-    const raw: Partial<Record<SnapshotRawField, string>> = {};
-    await Promise.all(
-      encrypted.map(async ([field, value]) => {
-        if (value) {
-          raw[field] = await value;
-        }
-      })
-    );
-
-    return raw;
+    return {
+      food,
+      foodPatch: plan.food,
+      snapshotRaw: await encryptNutritionLogSnapshotPatch(plan.snapshot),
+    };
   }
 
   static async deleteNutritionLog(id: string): Promise<void> {

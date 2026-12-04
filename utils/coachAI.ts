@@ -14,9 +14,9 @@ import type {
   LocalToolDefinition,
 } from '@/services/localModels/llamaRuntime';
 import { dataBudgetChars } from '@/utils/coachContext/fitBlocks';
-import type { CoachDataLabel } from '@/utils/coachContext/labels';
 import { type HostedErrorKind, hostedErrorKindOf } from '@/utils/hostedAiError';
 import type { PremiumActionFailure } from '@/utils/premium/premiumState';
+import type { CoachDataLabel } from '@/utils/rules/coach';
 import { coachRules } from '@/utils/rules/coach';
 
 import { type AiEffort, type AiTask, effortFor, type ReasoningEffortValue } from './aiEffort';
@@ -980,20 +980,24 @@ function makeSchemaStrict(schema: any): any {
 
 function routedChatContext(
   config: CoachAIConfig,
-  message: string,
-  history: readonly ChatHistoryEntry[],
-  fixedPromptChars: number,
-  skipLabels?: readonly CoachDataLabel[]
+  routing: {
+    message: string;
+    history: readonly ChatHistoryEntry[];
+    context?: 'nutrition' | 'exercise' | 'general';
+    fixedPromptChars: number;
+    skipLabels?: readonly CoachDataLabel[];
+  }
 ): ReturnType<typeof loadRoutedCoachContext> {
   return loadRoutedCoachContext({
-    message,
-    previousUserMessage: history.findLast((turn) => turn.role === 'user')?.content ?? null,
+    message: routing.message,
+    conversation: routing.context ?? 'general',
+    previousUserMessage: routing.history.findLast((turn) => turn.role === 'user')?.content ?? null,
     language: config.language ?? DEFAULT_LANG,
     budgetChars: dataBudgetChars({
       contextChars: contextCharsFor(config),
-      systemPromptChars: fixedPromptChars,
+      systemPromptChars: routing.fixedPromptChars,
     }),
-    skipLabels,
+    skipLabels: routing.skipLabels,
     leavesDevice: !isOnDeviceConfig(config),
   });
 }
@@ -1008,13 +1012,12 @@ async function chatSystemPrompt(
     excludeWorkoutLogIds: history.flatMap((entry) =>
       entry.workoutLogId ? [entry.workoutLogId] : []
     ),
-    routed: await routedChatContext(
-      config,
-      routing.message,
-      routing.history,
-      coachRules.budget.cloudFixedPromptChars,
-      ['recent_training']
-    ),
+    routed: await routedChatContext(config, {
+      ...routing,
+      context,
+      fixedPromptChars: coachRules.budget.cloudFixedPromptChars,
+      skipLabels: ['recent_training'],
+    }),
   });
 }
 
@@ -1653,12 +1656,12 @@ function onDeviceChatTransport(
     systemPrompt: async () =>
       getChatMessagePromptContent(config.language, undefined, context, 'on-device', {
         painMentioned,
-        routed: await routedChatContext(
-          config,
+        routed: await routedChatContext(config, {
           message,
           history,
-          coachRules.budget.fixedPromptChars
-        ),
+          context,
+          fixedPromptChars: coachRules.budget.fixedPromptChars,
+        }),
       }),
     historyBudget: (reservedChars) => contextCharsFor(config) - reservedChars,
     send: (...request) => sendViaOnDevice(config, ...request),

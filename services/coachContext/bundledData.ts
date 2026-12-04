@@ -1,6 +1,8 @@
 import encoderRecord from '@/data/voiceRouterModel.json';
+import { parseCoachContextHead } from '@/utils/coachContext/head';
 import type { VectorIndex } from '@/utils/coachContext/nearestVector';
 import { parseVectorIndex } from '@/utils/coachContext/vectorIndexFile';
+import { lazyValue } from '@/utils/lazyValue';
 
 export type AppHelpCorpus = {
   snippets: { id: string; text: string }[];
@@ -9,9 +11,7 @@ export type AppHelpCorpus = {
 
 const APP_HELP_FORMAT = 'musclog-app-help';
 
-let cached: Promise<AppHelpCorpus | null> | null = null;
-
-function readBundledCorpus(): AppHelpCorpus | null {
+function readAppHelpCorpus(): AppHelpCorpus | null {
   const file = require('@/data/coachAppHelp.json') as {
     format?: string;
     version?: number;
@@ -30,16 +30,16 @@ function readBundledCorpus(): AppHelpCorpus | null {
   return { snippets: file.snippets, index };
 }
 
-export function loadAppHelpCorpus(): Promise<AppHelpCorpus | null> {
-  cached ??= Promise.resolve().then(readBundledCorpus);
+function readExerciseVectors(): VectorIndex | null {
+  const index = parseVectorIndex(require('@/data/coachExerciseVectors.json'), encoderRecord.sha256);
 
-  return cached;
+  return index && index.ids.length > 0 ? index : null;
 }
 
-export function setAppHelpCorpusForTests(corpus: AppHelpCorpus | null): void {
-  cached = Promise.resolve(corpus);
-}
+export const coachContextHead = lazyValue(() =>
+  parseCoachContextHead(require('@/data/coachContextHead.json'), encoderRecord.sha256)
+);
 
-export function resetAppHelpCorpusForTests(): void {
-  cached = null;
-}
+export const exerciseVectors = lazyValue(readExerciseVectors);
+
+export const appHelpCorpus = lazyValue(readAppHelpCorpus);

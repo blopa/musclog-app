@@ -1,6 +1,6 @@
 import type { Units } from '@/constants/settings';
 import { coachDayLabel } from '@/utils/coachContext/dayLabel';
-import type { ContextBlock } from '@/utils/coachContext/types';
+import type { ContextText } from '@/utils/coachContext/types';
 import type { CoachSnapshotInput } from '@/utils/coachSnapshot';
 import { trainingWeekLine } from '@/utils/coachSnapshot';
 import { coachRules } from '@/utils/rules/coach';
@@ -32,8 +32,6 @@ export type PlanInput = {
   workout: PlanWorkout | null;
   trainingWeek: CoachSnapshotInput['trainingWeek'];
 };
-
-export type PlanText = Pick<ContextBlock, 'short' | 'long'>;
 
 function heading(day: Date): string {
   return `Workout plan for ${coachDayLabel(day)}, from the app (facts only):`;
@@ -88,7 +86,7 @@ function longLines(workout: PlanWorkout, units: Units): string[] {
   return lines;
 }
 
-export function formatPlan(input: PlanInput): PlanText | null {
+export function formatPlan(input: PlanInput): ContextText | null {
   const { workout } = input;
   if (!workout) {
     return null;
@@ -98,14 +96,7 @@ export function formatPlan(input: PlanInput): PlanText | null {
   const status = statusLine(workout, input.day);
   const short = [head, status].join('\n');
 
-  const trainingWeek = trainingWeekLine({
-    targets: null,
-    eatenToday: null,
-    loggedFoodToday: false,
-    weightChange: null,
-    workout: null,
-    trainingWeek: input.trainingWeek,
-  });
+  const trainingWeek = trainingWeekLine(input.trainingWeek);
 
   const long = [
     head,

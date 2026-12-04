@@ -1,19 +1,4 @@
-import { coachRules } from '@/utils/rules/coach';
-
-export const COACH_DATA_LABELS = [
-  'today_food',
-  'food_history',
-  'lift_history',
-  'recent_training',
-  'muscle_load',
-  'plan',
-  'body',
-  'goals',
-  'review_state',
-  'app_help',
-] as const;
-
-export type CoachDataLabel = (typeof COACH_DATA_LABELS)[number];
+import { COACH_DATA_LABELS, type CoachDataLabel, coachRules } from '@/utils/rules/coach';
 
 export const COACH_CONTEXT_LABELS = [...COACH_DATA_LABELS, 'none'] as const;
 

@@ -9,7 +9,8 @@ import {
   type TodayWorkout,
   WorkoutTodayRepository,
 } from '@/database/repositories/WorkoutTodayRepository';
-import { attempt, readTrainingWeek } from '@/services/coachSnapshot';
+import { readTrainingWeek } from '@/services/coachSnapshot';
+import { attempt } from '@/utils/attempt';
 import { localDayStartMs } from '@/utils/calendarDate';
 import {
   formatPlan,
@@ -18,7 +19,7 @@ import {
   type PlanStatus,
   type PlanWorkout,
 } from '@/utils/coachContext/formatPlan';
-import type { ContextBlock, Retriever, RetrieveRequest } from '@/utils/coachContext/types';
+import type { Retriever, RetrieveRequest } from '@/utils/coachContext/types';
 import { WARMUP_SET_TYPE } from '@/utils/workoutSetCompletion';
 
 function statusOf(item: TodayWorkout): PlanStatus {
@@ -140,7 +141,7 @@ function planDay({ date, now }: RetrieveRequest): Date | null {
   return date.from.getTime() > today ? date.from : now;
 }
 
-export const retrievePlan: Retriever = async (request): Promise<ContextBlock | null> => {
+export const retrievePlan: Retriever = async (request) => {
   const day = planDay(request);
   if (!day) {
     return null;
@@ -151,6 +152,5 @@ export const retrievePlan: Retriever = async (request): Promise<ContextBlock | n
     attempt('plan.trainingWeek', () => readTrainingWeek(request.now), null),
   ]);
 
-  const text = formatPlan({ day, units: request.units, workout, trainingWeek });
-  return text ? { label: 'plan', ...text } : null;
+  return formatPlan({ day, units: request.units, workout, trainingWeek });
 };

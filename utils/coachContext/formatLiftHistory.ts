@@ -1,4 +1,5 @@
 import { coachDayLabel } from '@/utils/coachContext/dayLabel';
+import type { ContextText } from '@/utils/coachContext/types';
 
 export type LiftSet = { weight: number; reps: number; rir: number | null };
 
@@ -13,8 +14,6 @@ export type LiftHistoryInput = {
   bestE1rm: number | null;
   shortCount: number;
 };
-
-export type FormattedBlock = { short: string; long: string };
 
 function oneDecimal(value: number): string {
   return String(Math.round(value * 10) / 10);
@@ -34,7 +33,7 @@ function topSet(sets: LiftSet[]): LiftSet {
   );
 }
 
-export function formatLiftHistory(input: LiftHistoryInput): FormattedBlock | null {
+export function formatLiftHistory(input: LiftHistoryInput): ContextText | null {
   if (input.sessions.length === 0) {
     return null;
   }

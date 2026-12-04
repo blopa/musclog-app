@@ -292,6 +292,56 @@ export async function encryptNutritionLogSnapshot(plain: NutritionLogSnapshotPla
   };
 }
 
+export type NutritionLogSnapshotRawPatch = Partial<
+  Record<
+    | 'loggedFoodNameRaw'
+    | 'loggedCaloriesRaw'
+    | 'loggedProteinRaw'
+    | 'loggedCarbsRaw'
+    | 'loggedFatRaw'
+    | 'loggedFiberRaw'
+    | 'loggedMicrosRaw',
+    string
+  >
+>;
+
+const SNAPSHOT_NUMBER_RAW_FIELDS = [
+  ['loggedCalories', 'loggedCaloriesRaw'],
+  ['loggedProtein', 'loggedProteinRaw'],
+  ['loggedCarbs', 'loggedCarbsRaw'],
+  ['loggedFat', 'loggedFatRaw'],
+  ['loggedFiber', 'loggedFiberRaw'],
+] as const satisfies readonly (readonly [
+  keyof NutritionLogSnapshotPlain,
+  keyof NutritionLogSnapshotRawPatch,
+])[];
+
+export async function encryptNutritionLogSnapshotPatch(
+  patch: Partial<NutritionLogSnapshotPlain>
+): Promise<NutritionLogSnapshotRawPatch> {
+  const pending: Promise<[keyof NutritionLogSnapshotRawPatch, string]>[] = [];
+  const add = (field: keyof NutritionLogSnapshotRawPatch, value: Promise<string>) => {
+    pending.push(value.then((cipher) => [field, cipher]));
+  };
+
+  if (patch.loggedFoodName !== undefined) {
+    add('loggedFoodNameRaw', encryptOptionalString(patch.loggedFoodName));
+  }
+
+  for (const [key, field] of SNAPSHOT_NUMBER_RAW_FIELDS) {
+    const value = patch[key];
+    if (value !== undefined) {
+      add(field, encryptNumber(value));
+    }
+  }
+
+  if (patch.loggedMicros !== undefined) {
+    add('loggedMicrosRaw', encryptJson({ ...patch.loggedMicros }));
+  }
+
+  return Object.fromEntries(await Promise.all(pending));
+}
+
 export async function encryptUserMetricFields(plain: {
   value: number;
   unit?: string;

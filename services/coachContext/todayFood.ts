@@ -1,6 +1,7 @@
 import { NutritionService } from '@/database/services/NutritionService';
 import { SettingsService } from '@/database/services/SettingsService';
-import { attempt, readNutrition } from '@/services/coachSnapshot';
+import { readNutrition } from '@/services/coachSnapshot';
+import { attempt } from '@/utils/attempt';
 import { digestibleCarbs } from '@/utils/carbsConvention';
 import { formatTodayFood, type TodayFoodItem } from '@/utils/coachContext/formatTodayFood';
 import type { Retriever } from '@/utils/coachContext/types';
@@ -48,12 +49,10 @@ export const retrieveTodayFood: Retriever = async (request) => {
       omittedItemCount: 0,
     }),
   ]);
-  const text = formatTodayFood({
+  return formatTodayFood({
     day: request.now,
     nutrition,
     items: today.items,
     omittedItemCount: today.omittedItemCount,
   });
-
-  return text ? { label: 'today_food', ...text } : null;
 };

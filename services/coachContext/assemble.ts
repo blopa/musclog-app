@@ -1,6 +1,10 @@
 import type { Units } from '@/constants/settings';
+import { resolveExercise } from '@/services/coachContext/exerciseResolver';
+import { COACH_RETRIEVERS } from '@/services/coachContext/registry';
+import { attempt } from '@/utils/attempt';
+import { parseDateReference } from '@/utils/coachContext/dates';
 import { fitContextBlocks } from '@/utils/coachContext/fitBlocks';
-import type { CoachDataLabel, RoutingDecision } from '@/utils/coachContext/labels';
+import type { RoutingDecision } from '@/utils/coachContext/labels';
 import type {
   ContextBlock,
   DateReference,
@@ -8,6 +12,7 @@ import type {
   Retriever,
   RetrieveRequest,
 } from '@/utils/coachContext/types';
+import type { CoachDataLabel } from '@/utils/rules/coach';
 
 const DATE_LABELS: readonly CoachDataLabel[] = ['food_history', 'plan', 'today_food'];
 
@@ -20,6 +25,9 @@ export type AssembleInput = {
   now?: Date;
   embedding?: readonly number[] | null;
   leavesDevice: boolean;
+};
+
+export type AssembleDeps = {
   retrievers: Record<CoachDataLabel, Retriever>;
   parseDate: (message: string, language: string, now: Date) => DateReference | null;
   resolveExercise: (input: {
@@ -27,6 +35,12 @@ export type AssembleInput = {
     language: string;
     embedding: readonly number[] | null;
   }) => Promise<ExerciseMatch | null>;
+};
+
+const defaultDeps: AssembleDeps = {
+  retrievers: COACH_RETRIEVERS,
+  parseDate: parseDateReference,
+  resolveExercise,
 };
 
 export type AssembledContext =
@@ -40,21 +54,20 @@ export type AssembledContext =
       dropped: CoachDataLabel[];
     };
 
-async function safely(
+async function retrieveBlock(
   label: CoachDataLabel,
   retrieve: Retriever,
   request: RetrieveRequest
 ): Promise<ContextBlock | null> {
-  try {
-    return await retrieve(request);
-  } catch (error) {
-    console.warn(`[coachContext] ${label} failed:`, error);
+  const text = await attempt(`coachContext.${label}`, () => retrieve(request), null);
 
-    return null;
-  }
+  return text ? { label, ...text } : null;
 }
 
-export async function assembleCoachContext(input: AssembleInput): Promise<AssembledContext> {
+export async function assembleCoachContext(
+  input: AssembleInput,
+  deps: AssembleDeps = defaultDeps
+): Promise<AssembledContext> {
   const { decision } = input;
   if (decision.kind === 'uncertain') {
     return { kind: 'fallback' };
@@ -69,9 +82,11 @@ export async function assembleCoachContext(input: AssembleInput): Promise<Assemb
   const wantsDate = decision.labels.some((label) => DATE_LABELS.includes(label));
   const wantsExercise = decision.labels.includes('lift_history');
   const exercise = wantsExercise
-    ? await input
-        .resolveExercise({ message: input.message, language: input.language, embedding })
-        .catch(() => null)
+    ? await attempt(
+        'coachContext.resolveExercise',
+        () => deps.resolveExercise({ message: input.message, language: input.language, embedding }),
+        null
+      )
     : null;
 
   const request: RetrieveRequest = {
@@ -79,7 +94,7 @@ export async function assembleCoachContext(input: AssembleInput): Promise<Assemb
     language: input.language,
     now,
     units: input.units,
-    date: wantsDate ? input.parseDate(input.message, input.language, now) : null,
+    date: wantsDate ? deps.parseDate(input.message, input.language, now) : null,
     exercise,
     embedding,
     leavesDevice: input.leavesDevice,
@@ -87,7 +102,7 @@ export async function assembleCoachContext(input: AssembleInput): Promise<Assemb
 
   const blocks = (
     await Promise.all(
-      decision.labels.map((label) => safely(label, input.retrievers[label], request))
+      decision.labels.map((label) => retrieveBlock(label, deps.retrievers[label], request))
     )
   ).filter((block): block is ContextBlock => block !== null);
   const fitted = fitContextBlocks(blocks, input.budgetChars);

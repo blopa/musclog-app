@@ -1,5 +1,5 @@
 import { coachDayLabel } from '@/utils/coachContext/dayLabel';
-import type { ContextBlock } from '@/utils/coachContext/types';
+import type { ContextText } from '@/utils/coachContext/types';
 
 export type FoodHistoryDay = {
   day: Date;
@@ -27,8 +27,6 @@ export type FoodHistoryInput = {
   omittedItemCount: number;
 };
 
-export type FoodHistoryText = Pick<ContextBlock, 'short' | 'long'>;
-
 function whole(value: number): number {
   return Math.round(value);
 }
@@ -43,7 +41,7 @@ function itemLine(item: FoodHistoryItem): string {
   return `- ${item.mealType}: ${item.name}, ${whole(item.calories)} kcal, protein ${whole(item.protein)} g, carbs ${whole(item.carbs)} g net, fat ${whole(item.fat)} g.`;
 }
 
-function dayScope(input: FoodHistoryInput): FoodHistoryText {
+function dayScope(input: FoodHistoryInput): ContextText {
   const heading = `Food eaten on ${coachDayLabel(input.from)}, from the app (use only these numbers):`;
   const [day] = input.days;
   if (!day) {
@@ -68,7 +66,7 @@ function dayScope(input: FoodHistoryInput): FoodHistoryText {
   return { short, long };
 }
 
-function rangeScope(input: FoodHistoryInput): FoodHistoryText {
+function rangeScope(input: FoodHistoryInput): ContextText {
   const heading = `Food history, ${coachDayLabel(input.from)} to ${coachDayLabel(input.to)}, from the app (use only these numbers):`;
   if (input.days.length === 0 || input.averageDayCount <= 0) {
     const empty = [heading, '- No food logged in these days.'].join('\n');
@@ -96,6 +94,6 @@ function rangeScope(input: FoodHistoryInput): FoodHistoryText {
   return { short, long };
 }
 
-export function formatFoodHistory(input: FoodHistoryInput): FoodHistoryText {
+export function formatFoodHistory(input: FoodHistoryInput): ContextText {
   return input.scope === 'day' ? dayScope(input) : rangeScope(input);
 }

@@ -276,11 +276,8 @@ export function classifyDownloadFailure(
   return 'interrupted';
 }
 
-export function canTryNextSource(
-  status: number | null | undefined,
-  message: string | null | undefined
-): boolean {
-  const reason = classifyDownloadFailure(status, message);
+export function canTryNextSource(message: string | null | undefined): boolean {
+  const reason = classifyDownloadFailure(null, message);
 
   return reason !== 'noSpace' && reason !== 'storage';
 }

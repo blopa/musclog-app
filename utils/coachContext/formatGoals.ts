@@ -1,5 +1,5 @@
 import type { Units } from '@/constants/settings';
-import type { ContextBlock } from '@/utils/coachContext/types';
+import type { ContextText } from '@/utils/coachContext/types';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnit } from '@/utils/units';
 
@@ -26,8 +26,6 @@ export type GoalsInput = {
   oneRmGoals: OneRmGoal[];
   consistencySessionsPerWeek: number | null;
 };
-
-export type GoalsText = Pick<ContextBlock, 'short' | 'long'>;
 
 export const MAX_EXERCISE_GOAL_LINES = 3;
 
@@ -79,7 +77,7 @@ function exerciseGoalLines(input: GoalsInput): string[] {
   return [...oneRm, ...consistency].slice(0, MAX_EXERCISE_GOAL_LINES);
 }
 
-export function formatGoals(input: GoalsInput): GoalsText | null {
+export function formatGoals(input: GoalsInput): ContextText | null {
   const short = shortLines(input);
   const extra = exerciseGoalLines(input);
   if (short.length === 0 && extra.length === 0) {

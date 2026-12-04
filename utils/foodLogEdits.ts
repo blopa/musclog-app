@@ -7,12 +7,14 @@ const MACRO_KEYS = ['calories', 'protein', 'carbs', 'fat', 'fiber'] as const;
 
 type MacroKey = (typeof MACRO_KEYS)[number];
 
-export type FoodLogEditFood = {
-  name?: string | null;
-  barcode?: string | null;
-  description?: string | null;
-  micros?: MicrosData | null;
-} & Partial<Record<MacroKey, number | null>>;
+type FoodEditableFields = {
+  name: string;
+  barcode: string;
+  description: string;
+  micros: MicrosData;
+} & Record<MacroKey, number>;
+
+export type FoodLogEditFood = { [K in keyof FoodEditableFields]?: FoodEditableFields[K] | null };
 
 export type FoodLogEditSnapshot = {
   loggedFoodName?: string;
@@ -22,19 +24,9 @@ export type FoodLogEditSnapshot = {
   number
 >;
 
-export type FoodLogFoodPatch = {
-  name?: string;
-  barcode?: string;
-  description?: string;
-  micros?: MicrosData;
-} & Partial<Record<MacroKey, number>>;
+export type FoodLogFoodPatch = Partial<FoodEditableFields>;
 
-export type FoodLogSnapshotPatch = {
-  loggedFoodName?: string;
-  loggedMicros?: MicrosData;
-} & Partial<
-  Record<'loggedCalories' | 'loggedProtein' | 'loggedCarbs' | 'loggedFat' | 'loggedFiber', number>
->;
+export type FoodLogSnapshotPatch = Partial<FoodLogEditSnapshot>;
 
 export type FoodLogEditPlan = {
   food: FoodLogFoodPatch;

@@ -2,7 +2,7 @@ import { getNutritionDayCoverage } from '@/database/nutritionDayCoverage';
 import { NutritionService } from '@/database/services/NutritionService';
 import { SettingsService } from '@/database/services/SettingsService';
 import { type HistoryReach, historyReach } from '@/services/coachContext/sharedHistory';
-import { attempt } from '@/services/coachSnapshot';
+import { attempt } from '@/utils/attempt';
 import {
   calendarDateFromRecordDay,
   dayKeyRange,
@@ -116,17 +116,12 @@ export const retrieveFoodHistory: Retriever = async (request) => {
     return null;
   }
 
-  const data = await attempt('foodHistory.read', () => readWindow(window), null);
-  if (!data) {
-    return null;
-  }
+  const data = await readWindow(window);
 
-  const text = formatFoodHistory({
+  return formatFoodHistory({
     scope: window.scope,
     from: window.from,
     to: window.to,
     ...data,
   });
-
-  return { label: 'food_history', ...text };
 };
