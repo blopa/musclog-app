@@ -5,6 +5,7 @@ import type { Ctx } from './context';
 import { dayKey } from './db';
 import { DAY_MS } from './finance';
 import { prune, sweep, updateDailyFull } from './ledger';
+import { upstreamFailureStatus } from './upstream/http';
 import { selectGateway } from './upstream/select';
 import type { UpstreamName, ZdrEndpoint } from './upstream/types';
 
@@ -179,11 +180,11 @@ async function reconcile(ctx: Ctx, now: number): Promise<void> {
           upstream: 'otari',
         });
       }
-    } catch {
+    } catch (error) {
       otariAvailable = false;
       ctx.deps.log.log({
         route: 'cron',
-        status: 500,
+        status: upstreamFailureStatus(error),
         code: 'reconciliation_otari_unavailable',
         severity: 'high',
         upstream: 'otari',

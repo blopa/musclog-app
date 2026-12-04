@@ -9,6 +9,19 @@ export const isObj = (v: unknown): v is Json =>
 export const num = (v: unknown): number | null =>
   typeof v === 'number' && Number.isFinite(v) ? v : null;
 
+export class UpstreamHttpError extends Error {
+  constructor(
+    upstream: UpstreamName,
+    readonly status: number
+  ) {
+    super(`${upstream}_http_${status}`);
+  }
+}
+
+/** The upstream's own HTTP status, or 502 when it gave no usable answer (timeout, bad body). */
+export const upstreamFailureStatus = (error: unknown): number =>
+  error instanceof UpstreamHttpError ? error.status : 502;
+
 export function createUpstreamHttp(o: {
   name: UpstreamName;
   baseUrl: string;
@@ -35,7 +48,7 @@ export function createUpstreamHttp(o: {
     }
     if (!res.ok) {
       await res.body?.cancel().catch(() => {});
-      throw new Error(`${o.name}_http_${res.status}`);
+      throw new UpstreamHttpError(o.name, res.status);
     }
     return res.json();
   }

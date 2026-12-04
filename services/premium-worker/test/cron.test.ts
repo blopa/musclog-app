@@ -7,6 +7,7 @@ import { reserve, settle, type ReserveInput } from '../src/ledger';
 import type { OpenRouterClient, OpenRouterKeyInfo, ZdrEndpoint } from '../src/upstream/types';
 import { makeCtx, testConfig, testDeps, throwingOpenRouter } from './fakes/ctx';
 import { fakeOtari, OTARI_CONFIG, type FakeOtari } from './fakes/otari';
+import { UpstreamHttpError } from '../src/upstream/http';
 import { resetUpstreamCache } from '../src/upstream/select';
 import { DAY, DAY_MS, NOW, getPeriod, seed, wipe } from './fakes/seed';
 
@@ -395,11 +396,27 @@ describe('runDaily', () => {
       expect(await metaValue('breaker_reason')).toBe('reconciliation');
     });
 
+    it('tags an Otari failure without an HTTP answer as 502', async () => {
+      await runDaily(withBoth({ usage: 10 }).ctx);
+      const ot = fakeOtari({ kind: 'throw' });
+      ot.summary = new Error('otari_bad_usage_response');
+      const later = withBoth({ usage: 10.6, otari: ot });
+      later.deps.advance(DAY_MS);
+      await runDaily(later.ctx);
+      expect(later.deps.logs).toContainEqual({
+        route: 'cron',
+        status: 502,
+        code: 'reconciliation_otari_unavailable',
+        severity: 'high',
+        upstream: 'otari',
+      });
+    });
+
     it('a failing Otari call leaves the baseline unchanged so the next successful run checks the full window', async () => {
       const first = withBoth({ usage: 10 });
       await runDaily(first.ctx);
       const ot = fakeOtari({ kind: 'throw' });
-      ot.summary = new Error('otari_http_500');
+      ot.summary = new UpstreamHttpError('otari', 403);
       const later = withBoth({ usage: 10.6, otari: ot });
       later.deps.advance(DAY_MS);
       await settleAt(600_000, NOW + 1000);
@@ -408,7 +425,7 @@ describe('runDaily', () => {
       expect(JSON.parse((await metaValue('recon'))!)).toEqual({ usage_u: 10_000_000, at: NOW });
       expect(later.deps.logs).toContainEqual({
         route: 'cron',
-        status: 500,
+        status: 403,
         code: 'reconciliation_otari_unavailable',
         severity: 'high',
         upstream: 'otari',
