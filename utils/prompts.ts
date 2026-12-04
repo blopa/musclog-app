@@ -570,11 +570,8 @@ export const getChatMessagePromptContent = async (
 
   if (provider === 'on-device' || isSmallModel(provider)) {
     const recentLogs = await WorkoutService.getWorkoutHistory(undefined, 4);
-    const includeNutritionHistory =
-      context === 'nutrition' && (await SettingsService.getNutritionLogHistoryDays()) !== 'none';
-    const nutritionLogs = includeNutritionHistory
-      ? await NutritionService.getRecentNutritionLogs(7)
-      : [];
+    const nutritionLogs =
+      context === 'nutrition' ? await NutritionService.getRecentNutritionLogs(7) : [];
 
     const optimizedContext = await getAppleIntelligenceContext(recentLogs, nutritionLogs, language);
 

@@ -57,6 +57,7 @@ function request(overrides: Partial<RetrieveRequest> = {}): RetrieveRequest {
     date: { kind: 'day', day: TOMORROW },
     exercise: null,
     embedding: null,
+    leavesDevice: false,
     ...overrides,
   };
 }

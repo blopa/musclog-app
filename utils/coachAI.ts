@@ -994,6 +994,7 @@ function routedChatContext(
       systemPromptChars: fixedPromptChars,
     }),
     skipLabels,
+    leavesDevice: !isOnDeviceConfig(config),
   });
 }
 

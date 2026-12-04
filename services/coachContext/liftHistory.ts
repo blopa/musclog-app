@@ -2,6 +2,7 @@ import type { Units } from '@/constants/settings';
 import { ExerciseUserSettingsService } from '@/database/services/ExerciseUserSettingsService';
 import { GymService } from '@/database/services/GymService';
 import { type CompletedSetHistory, fetchCompletedSetHistory } from '@/database/workoutSetHistory';
+import { historyReach } from '@/services/coachContext/sharedHistory';
 import { attempt } from '@/services/coachSnapshot';
 import { formatLiftHistory, type LiftSession } from '@/utils/coachContext/formatLiftHistory';
 import type { ContextBlock, Retriever } from '@/utils/coachContext/types';
@@ -41,6 +42,11 @@ export const retrieveLiftHistory: Retriever = async (request): Promise<ContextBl
     return null;
   }
 
+  const reach = await historyReach(request, 'workout');
+  if (reach.kind === 'none') {
+    return null;
+  }
+
   const history = await attempt(
     'liftHistory.sets',
     () => fetchCompletedSetHistory({ exerciseIds: new Set([exercise.exerciseId]) }),
@@ -60,7 +66,9 @@ export const retrieveLiftHistory: Retriever = async (request): Promise<ContextBl
     request.units
   );
 
-  const allSessions = sessionsOf(history);
+  const allSessions = sessionsOf(history).filter(
+    (session) => reach.kind === 'all' || session.startedAt >= reach.earliest.getTime()
+  );
   const shown = allSessions.slice(0, coachRules.retrieval.liftSessionsLong);
   const loaded = shown.some((session) => session.sets.some((set) => set.weight > 0));
 

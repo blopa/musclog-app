@@ -19,6 +19,7 @@ export type AssembleInput = {
   budgetChars: number;
   now?: Date;
   embedding?: readonly number[] | null;
+  leavesDevice: boolean;
   retrievers: Record<CoachDataLabel, Retriever>;
   parseDate: (message: string, language: string, now: Date) => DateReference | null;
   resolveExercise: (input: {
@@ -81,6 +82,7 @@ export async function assembleCoachContext(input: AssembleInput): Promise<Assemb
     date: wantsDate ? input.parseDate(input.message, input.language, now) : null,
     exercise,
     embedding,
+    leavesDevice: input.leavesDevice,
   };
 
   const blocks = (

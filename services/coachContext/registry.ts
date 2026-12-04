@@ -35,6 +35,7 @@ export function routedCoachContext(input: {
   units: Units;
   budgetChars: number;
   embedding?: readonly number[] | null;
+  leavesDevice: boolean;
   now?: Date;
 }): Promise<AssembledContext> {
   return assembleCoachContext({

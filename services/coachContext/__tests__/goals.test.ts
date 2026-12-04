@@ -34,6 +34,7 @@ const request: RetrieveRequest = {
   date: null,
   exercise: null,
   embedding: null,
+  leavesDevice: false,
 };
 
 const getIntuitive = SettingsService.getIntuitiveEatingMode as jest.Mock;

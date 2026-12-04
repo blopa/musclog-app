@@ -27,6 +27,7 @@ function makeRequest(date: DateReference | null): RetrieveRequest {
     date,
     exercise: null,
     embedding: null,
+    leavesDevice: true,
   };
 }
 
@@ -67,7 +68,7 @@ beforeEach(() => {
 });
 
 describe('retrieveFoodHistory', () => {
-  it('returns null when the history setting is off', async () => {
+  it('sends nothing to a cloud AI when the history setting is off', async () => {
     getHistoryDays.mockResolvedValue('none');
 
     await expect(retrieveFoodHistory(makeRequest(null))).resolves.toBeNull();
@@ -158,6 +159,19 @@ describe('retrieveFoodHistory', () => {
     await retrieveFoodHistory(makeRequest(null));
 
     expect(getLogs.mock.calls[0][0].getDate()).toBe(27);
+  });
+
+  it('ignores the history setting for AI on the phone', async () => {
+    getHistoryDays.mockResolvedValue('none');
+    getLogs.mockResolvedValue([]);
+
+    const block = await retrieveFoodHistory({
+      ...makeRequest({ kind: 'day', day: new Date(2026, 10, 20) }),
+      leavesDevice: false,
+    });
+
+    expect(block?.label).toBe('food_history');
+    expect(getHistoryDays).not.toHaveBeenCalled();
   });
 
   it('returns null when the food read fails', async () => {

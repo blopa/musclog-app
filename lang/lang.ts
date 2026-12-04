@@ -2410,7 +2410,6 @@ export const AVAILABLE_LANGUAGES = Object.keys(resources) as LanguageKeys[];
 
 const systemLocales = Localization.getLocales();
 
-// eslint-disable-next-line @typescript-eslint/no-floating-promises
 i18n.use(initReactI18next).init({
   // compatibilityJSON: 'v3',
   debug: __DEV__,

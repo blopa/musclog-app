@@ -28,6 +28,7 @@ function request(embedding: readonly number[] | null): RetrieveRequest {
     date: null,
     exercise: null,
     embedding,
+    leavesDevice: false,
   };
 }
 

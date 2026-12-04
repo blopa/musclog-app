@@ -65,6 +65,7 @@ function request(): RetrieveRequest {
     date: null,
     exercise: null,
     embedding: null,
+    leavesDevice: false,
   };
 }
 

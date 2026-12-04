@@ -1,6 +1,7 @@
 import { fetchCompletedSetHistory } from '@/database/workoutSetHistory';
 import { ExerciseUserSettingsService } from '@/database/services/ExerciseUserSettingsService';
 import { GymService } from '@/database/services/GymService';
+import { SettingsService } from '@/database/services/SettingsService';
 import { retrieveLiftHistory } from '@/services/coachContext/liftHistory';
 import type { RetrieveRequest } from '@/utils/coachContext/types';
 
@@ -8,6 +9,10 @@ jest.mock('@/database/workoutSetHistory', () => ({ fetchCompletedSetHistory: jes
 
 jest.mock('@/database/services/ExerciseUserSettingsService', () => ({
   ExerciseUserSettingsService: { getWeightUnitsResolver: jest.fn() },
+}));
+
+jest.mock('@/database/services/SettingsService', () => ({
+  SettingsService: { getWorkoutHistoryDays: jest.fn() },
 }));
 
 jest.mock('@/database/services/GymService', () => ({
@@ -27,6 +32,7 @@ jest.mock('@/services/coachSnapshot', () => ({
 const mockedHistory = fetchCompletedSetHistory as jest.Mock;
 const mockedResolver = ExerciseUserSettingsService.getWeightUnitsResolver as jest.Mock;
 const mockedGym = GymService.getActiveGym as jest.Mock;
+const mockedWorkoutDays = SettingsService.getWorkoutHistoryDays as jest.Mock;
 
 function request(overrides: Partial<RetrieveRequest> = {}): RetrieveRequest {
   return {
@@ -37,6 +43,7 @@ function request(overrides: Partial<RetrieveRequest> = {}): RetrieveRequest {
     date: null,
     exercise: { exerciseId: 'fx-bench', name: 'Bench Press', score: 0.95 },
     embedding: null,
+    leavesDevice: false,
     ...overrides,
   };
 }
@@ -116,6 +123,42 @@ describe('retrieveLiftHistory', () => {
     mockedHistory.mockResolvedValue({ logs: [], logExercises: [], sets: [] });
 
     await expect(retrieveLiftHistory(request())).resolves.toBeNull();
+  });
+
+  it('sends no lift history to a cloud AI while workout history is set to none', async () => {
+    mockedWorkoutDays.mockResolvedValue('none');
+
+    await expect(retrieveLiftHistory(request({ leavesDevice: true }))).resolves.toBeNull();
+    expect(mockedHistory).not.toHaveBeenCalled();
+  });
+
+  it('sends a cloud AI only the sessions inside the chosen days', async () => {
+    mockedWorkoutDays.mockResolvedValue('7');
+    mockedHistory.mockResolvedValue({
+      logs: [log('old', Date.UTC(2026, 10, 1, 12)), log('new', Date.UTC(2026, 11, 3, 12))],
+      logExercises: [logExercise('le-old', 'old'), logExercise('le-new', 'new')],
+      sets: [set('le-old', 1, 60, 8), set('le-new', 1, 80, 5)],
+    });
+
+    const block = await retrieveLiftHistory(request({ leavesDevice: true }));
+
+    expect(block?.long).toContain('80 kg x 5');
+    expect(block?.long).not.toContain('60 kg x 8');
+    expect(block?.long).toContain('- Completed sessions of this exercise: 1.');
+  });
+
+  it('ignores the workout history setting for AI on the phone', async () => {
+    mockedWorkoutDays.mockResolvedValue('none');
+    mockedHistory.mockResolvedValue({
+      logs: [log('old', Date.UTC(2026, 10, 1, 12))],
+      logExercises: [logExercise('le-old', 'old')],
+      sets: [set('le-old', 1, 60, 8)],
+    });
+
+    const block = await retrieveLiftHistory(request({ leavesDevice: false }));
+
+    expect(block?.long).toContain('60 kg x 8');
+    expect(mockedWorkoutDays).not.toHaveBeenCalled();
   });
 
   it('returns null instead of throwing when the read fails', async () => {

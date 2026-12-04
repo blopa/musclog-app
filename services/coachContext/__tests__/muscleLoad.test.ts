@@ -28,6 +28,7 @@ const request: RetrieveRequest = {
   date: null,
   exercise: null,
   embedding: null,
+  leavesDevice: false,
 };
 
 function set(sessionId: string, performedAt: number, muscle: string) {

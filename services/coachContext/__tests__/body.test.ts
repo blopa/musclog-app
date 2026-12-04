@@ -22,6 +22,7 @@ const request: RetrieveRequest = {
   date: null,
   exercise: null,
   embedding: null,
+  leavesDevice: false,
 };
 
 function metric(date: number, value: number, unit?: string) {

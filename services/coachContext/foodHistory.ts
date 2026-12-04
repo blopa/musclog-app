@@ -1,6 +1,7 @@
 import { getNutritionDayCoverage } from '@/database/nutritionDayCoverage';
 import { NutritionService } from '@/database/services/NutritionService';
 import { SettingsService } from '@/database/services/SettingsService';
+import { type HistoryReach, historyReach } from '@/services/coachContext/sharedHistory';
 import { attempt } from '@/services/coachSnapshot';
 import {
   calendarDateFromRecordDay,
@@ -37,13 +38,18 @@ function windowFor(date: DateReference | null, now: Date): Window {
   return { scope: 'range', from: date.from, to: date.to };
 }
 
-function withinSharedDays(window: Window, sharedDays: number, now: Date): Window | null {
-  const earliest = localCalendarDayPlusDays(now, -(sharedDays - 1));
-  if (window.to.getTime() < earliest.getTime()) {
+function withinReach(window: Window, reach: HistoryReach): Window | null {
+  if (reach.kind === 'all') {
+    return window;
+  }
+
+  if (reach.kind === 'none' || window.to.getTime() < reach.earliest.getTime()) {
     return null;
   }
 
-  return window.from.getTime() < earliest.getTime() ? { ...window, from: earliest } : window;
+  return window.from.getTime() < reach.earliest.getTime()
+    ? { ...window, from: reach.earliest }
+    : window;
 }
 
 async function readWindow(
@@ -97,19 +103,15 @@ async function readWindow(
 }
 
 export const retrieveFoodHistory: Retriever = async (request) => {
-  const [historyDays, intuitive] = await Promise.all([
-    attempt('foodHistory.historyDays', () => SettingsService.getNutritionLogHistoryDays(), 'none'),
+  const [reach, intuitive] = await Promise.all([
+    historyReach(request, 'nutrition'),
     attempt('foodHistory.intuitive', () => SettingsService.getIntuitiveEatingMode(), true),
   ]);
-  if (historyDays === 'none' || intuitive) {
+  if (intuitive) {
     return null;
   }
 
-  const window = withinSharedDays(
-    windowFor(request.date, request.now),
-    Number(historyDays),
-    request.now
-  );
+  const window = withinReach(windowFor(request.date, request.now), reach);
   if (!window) {
     return null;
   }

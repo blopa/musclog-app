@@ -69,6 +69,14 @@ const onDevicePrompt = () =>
   getChatMessagePromptContent('en-US', undefined, 'general', 'on-device');
 
 describe('on-device chat prompt', () => {
+  it('reads recent food logs in Nutrition mode whatever the cloud history setting says', async () => {
+    (SettingsService.getNutritionLogHistoryDays as jest.Mock).mockResolvedValue('none');
+
+    await getChatMessagePromptContent('en-US', undefined, 'nutrition', 'on-device');
+
+    expect(mockNutrition).toHaveBeenCalledWith(7);
+  });
+
   it('opens with the name, even when the stored persona is Dracula', async () => {
     const prompt = await onDevicePrompt();
 

@@ -39,6 +39,7 @@ const request: RetrieveRequest = {
   date: null,
   exercise: null,
   embedding: null,
+  leavesDevice: false,
 };
 
 function log(overrides: {

@@ -21,6 +21,7 @@ export type RoutedContextInput = {
   units?: Units;
   budgetChars: number;
   skipLabels?: readonly CoachDataLabel[];
+  leavesDevice: boolean;
   now?: Date;
 };
 
@@ -98,6 +99,7 @@ export async function loadRoutedCoachContext(
       units: input.units ?? (await SettingsService.getUnits()),
       budgetChars: input.budgetChars,
       embedding,
+      leavesDevice: input.leavesDevice,
       now: input.now,
     });
 

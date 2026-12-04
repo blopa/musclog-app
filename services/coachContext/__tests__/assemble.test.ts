@@ -20,6 +20,7 @@ function inputWith(
     language: 'en-US',
     units: 'metric',
     budgetChars: 10_000,
+    leavesDevice: false,
     now: NOW,
     parseDate: jest.fn(() => null),
     resolveExercise: jest.fn(async () => null),
@@ -82,6 +83,13 @@ describe('assembleCoachContext', () => {
     expect(dated.retrievers.food_history).toHaveBeenCalledWith(
       expect.objectContaining({ date: { kind: 'day', day: new Date(2026, 11, 2) } })
     );
+  });
+
+  it('tells the retrievers whether the data leaves the phone', async () => {
+    const body = jest.fn(async () => block('body'));
+    await assembleCoachContext(inputWith({ leavesDevice: true, retrievers: { body } }));
+
+    expect(body).toHaveBeenCalledWith(expect.objectContaining({ leavesDevice: true }));
   });
 
   it('passes the embedding through to the retrievers', async () => {

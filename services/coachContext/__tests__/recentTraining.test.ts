@@ -27,6 +27,7 @@ const request: RetrieveRequest = {
   date: null,
   exercise: null,
   embedding: null,
+  leavesDevice: false,
 };
 
 function workout(id: string, startedAt: number, name: string) {

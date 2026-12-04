@@ -44,7 +44,12 @@ function deps(overrides: Partial<RoutedContextDeps> = {}): RoutedContextDeps {
   };
 }
 
-const input = { message: 'have I lost weight lately', language: 'en-US', budgetChars: 3000 };
+const input = {
+  message: 'have I lost weight lately',
+  language: 'en-US',
+  budgetChars: 3000,
+  leavesDevice: true,
+};
 
 beforeEach(() => resetRoutedContextForTests());
 
@@ -58,6 +63,7 @@ describe('loadRoutedCoachContext', () => {
         decision: { kind: 'routed', labels: ['body'] },
         embedding: [1, 0],
         budgetChars: 3000,
+        leavesDevice: true,
       })
     );
   });

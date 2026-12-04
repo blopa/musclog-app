@@ -23,6 +23,7 @@ export type RetrieveRequest = {
   date: DateReference | null;
   exercise: ExerciseMatch | null;
   embedding: readonly number[] | null;
+  leavesDevice: boolean;
 };
 
 export type Retriever = (request: RetrieveRequest) => Promise<ContextBlock | null>;
