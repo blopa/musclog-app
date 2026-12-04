@@ -11,39 +11,17 @@ const SPEC = JSON.parse(
   languages: Record<string, string>;
   cyclePattern: string;
   plan: {
-    train: Record<
-      string,
-      { runs: string | string[]; count?: number; countByGroup?: Record<string, number> }
-    >;
+    train: Record<string, { target?: number; targetByGroup?: Record<string, number> }>;
   };
-  styles: Record<string, string>;
-  groups: Record<
-    string,
-    {
-      labelRule: 'single' | 'followUp' | 'multi';
-      facets: Record<string, string>;
-      styles?: string[];
-    }
-  >;
+  groups: Record<string, { labelRule: 'single' | 'followUp' | 'multi' }>;
 };
 
 const LANGUAGES = Object.keys(SPEC.languages);
 const CYCLE = new RegExp(SPEC.cyclePattern, 'i');
 const LEGACY = /^batch-(\d+)\.jsonl$/;
+const GROUPS = Object.keys(SPEC.groups);
 
 type Row = { text: string; labels: string[]; batch?: number };
-
-function plannedRuns(language: string): string[] {
-  const config = SPEC.plan.train[language] ?? SPEC.plan.train.other;
-  if (config.runs !== 'all') {
-    return config.runs as string[];
-  }
-  const facets = [
-    ...new Set(Object.values(SPEC.groups).flatMap((group) => Object.keys(group.facets))),
-  ];
-
-  return facets.flatMap((facet) => Object.keys(SPEC.styles).map((style) => `${facet}${style}`));
-}
 
 function fitsGroup(group: string, labels: string[]): string | null {
   const rule = SPEC.groups[group].labelRule;
@@ -68,14 +46,31 @@ function jsonlRows(file: string): Row[] {
     .map((line) => JSON.parse(line) as Row);
 }
 
-function trainRows(language: string): { file: string; row: Row }[] {
-  const folder = path.join(ROOT, 'data', language);
-
+function jsonlNames(folder: string): string[] {
   return fs
     .readdirSync(folder)
     .filter((name) => name.endsWith('.jsonl'))
-    .sort()
-    .flatMap((file) => jsonlRows(path.join(folder, file)).map((row) => ({ file, row })));
+    .sort();
+}
+
+function trainRows(language: string): { source: string; row: Row }[] {
+  const folder = path.join(ROOT, 'data', language);
+  const sources: string[] = [];
+  for (const entry of fs
+    .readdirSync(folder, { withFileTypes: true })
+    .sort((a, b) => a.name.localeCompare(b.name))) {
+    if (entry.isDirectory()) {
+      sources.push(
+        ...jsonlNames(path.join(folder, entry.name)).map((name) => `${entry.name}/${name}`)
+      );
+    } else if (entry.name.endsWith('.jsonl')) {
+      sources.push(entry.name);
+    }
+  }
+
+  return sources.flatMap((source) =>
+    jsonlRows(path.join(folder, source)).map((row) => ({ source, row }))
+  );
 }
 
 function evalRows(language: string): { text: string; labels: string[] }[] {
@@ -85,11 +80,7 @@ function evalRows(language: string): { text: string; labels: string[] }[] {
     ? JSON.parse(fs.readFileSync(single, 'utf8').replace(/^﻿/, ''))
     : [];
   const fromFolder = fs.existsSync(folder)
-    ? fs
-        .readdirSync(folder)
-        .filter((name) => name.endsWith('.jsonl'))
-        .sort()
-        .flatMap((name) => jsonlRows(path.join(folder, name)))
+    ? jsonlNames(folder).flatMap((name) => jsonlRows(path.join(folder, name)))
     : [];
 
   return [...fromJson, ...fromFolder];
@@ -111,10 +102,9 @@ it('reads the same labels as the sentence spec', () => {
 describe.each(LANGUAGES)('coach context sentences: %s', (language) => {
   const train = trainRows(language);
   const test = evalRows(language);
-  const runs = plannedRuns(language);
 
-  it('has valid labels, no none beside another label and a file name the spec allows', () => {
-    for (const { file, row } of train) {
+  it('has valid labels, no none beside another label and files in the right place', () => {
+    for (const { source, row } of train) {
       expect(typeof row.text).toBe('string');
       expect(row.text.trim().length).toBeGreaterThanOrEqual(3);
       for (const label of row.labels) {
@@ -123,16 +113,16 @@ describe.each(LANGUAGES)('coach context sentences: %s', (language) => {
 
       expect(row.labels.includes('none') && row.labels.length > 1).toBe(false);
 
-      const legacy = LEGACY.exec(file);
+      const legacy = LEGACY.exec(source);
       if (legacy) {
         expect(String(row.batch)).toBe(legacy[1]);
         continue;
       }
-      const stem = file.slice(0, -'.jsonl'.length);
-      const group = Object.keys(SPEC.groups).find((id) => stem.startsWith(`${id}-`));
-      expect(group).toBeDefined();
-      expect(runs).toContain(stem.slice((group as string).length + 1));
-      expect(fitsGroup(group as string, row.labels)).toBeNull();
+
+      expect(source.includes('/')).toBe(true);
+      const [group] = source.split('/');
+      expect(GROUPS).toContain(group);
+      expect(fitsGroup(group, row.labels)).toBeNull();
     }
 
     for (const row of test) {

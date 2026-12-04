@@ -19,8 +19,8 @@ Keep the two apart: the voice trainer reads every folder of the repository root 
   (how many sentences each group needs in each language). `training/context_head.py` reads its `labels`. Never
   hand-edit the prompts: `npm run coach:sentences -- prompts <lang>` builds them from this file. `PROMPTS.md` is
   the old hand-copied prompt set and is kept only for reference.
-- `data/<language>/<group>-<run>.jsonl`: training sentences written from a prompt. `<group>` is one of the labels,
-  `follow_up` or `multi`; `<run>` is an angle letter and a style digit, like `c3`. Each line is
+- `data/<language>/<group>/<any name>.jsonl`: training sentences, one folder per label, `follow_up` or `multi`. The
+  group comes from the folder, the file name is free (`gpt.jsonl`, `gemini.jsonl`, `gpt-2.jsonl`). Each line is
   `{"text": "...", "labels": ["food_history", "recent_training"]}`. For a single-label group the labels are exactly
   `[group]`, for `follow_up` they are `[]`, for `multi` two or three labels (never `none`).
 - `data/<language>/batch-N.jsonl`: the legacy batches, kept as they are. Their rows carry `"batch": N`, and their
@@ -101,27 +101,29 @@ Rerun the script after changing `appHelpSnippets.json` or the exercise catalogue
 
 ## Adding training sentences
 
-Sentences are generated with a strong chat model, one prompt per group and run, and saved to the file the prompt names.
-`scripts/coach-sentences.js` plans and checks the work (`npm run coach:sentences -- <command>`):
+Sentences are generated with a strong chat model, one prompt per label and language, and the model is asked for more
+until it has written enough. `scripts/coach-sentences.js` builds the prompts and checks the work
+(`npm run coach:sentences -- <command>`):
 
-1. `npm run coach:sentences -- plan en`: per group, the runs done and the sentences each group has against its target,
-   and the next missing runs with their exact prompt command.
-2. `npm run coach:sentences -- prompts en`: writes the prompt of every missing run to `coach-context-model/.prompts/en/`
-   (`<group>-<run>.txt`; `--test` writes the test prompts as `<group>-test.txt`).
-3. Paste each `.prompts` file into a strong chat model and save the answer as JSON Lines to the file the prompt
-   names (`data/<lang>/<group>-<run>.jsonl`, or `eval/<lang>/<group>.jsonl` for a test set). Prompts can also be printed
-   one at a time with `npm run coach:sentences -- prompt <group> <lang> <run>` (add `--test` for a test set).
-4. `npm run coach:sentences -- check en --fix`: strips code fences and blank lines, drops duplicates (the first kept)
-   and training sentences that repeat a test sentence. It never fixes a conflict (the same text with other labels) or a
-   wrong label; those are printed with file and line and must be fixed by hand.
+1. `npm run coach:sentences -- prompt <group> <lang>` (or `prompts <lang>` for all groups, written to
+   `coach-context-model/.prompts/<lang>/<group>.txt`): the prompt for one label. `--test` writes the held-out test prompt.
+2. Paste the prompt into ChatGPT and into Gemini. The prompt asks for 200 sentences per reply; say "more" until each
+   chat has written about 2,000 for the label, then save each conversation's lines as
+   `coach-context-model/data/<lang>/<group>/gpt.jsonl` and `gemini.jsonl`. Test sets go to
+   `eval/<lang>/<group>.jsonl`, written in a separate session.
+3. `npm run coach:sentences -- check en --fix`: strips code fences and blank lines, repairs a trailing comma, a leading
+   `- ` or list number, and a whole-file JSON array (one object per line), drops duplicates (the first kept, in file order)
+   and training sentences that repeat a test sentence, and reports how many lines each fix touched. It never fixes a
+   conflict (the same text with other labels) or a wrong label; those are printed with file and line and must be fixed
+   by hand.
+4. `npm run coach:sentences -- plan en`: per group, the sentences it has against its target, the files in its folder
+   with their line counts, and the prompt command for the groups furthest below target.
 5. `npx jest --selectProjects node --runTestsByPath utils/coachContext/__tests__/trainingData.test.ts` (the floors
    and the repeat check), then train.
 
-Plan. English gets 20 runs (every angle × every style) of 100 sentences per single-label group, so 2,000 per label;
-follow-ups use the spec's own count (`countByGroup`) and their group's styles, and `sentenceSpec.json` is the source
-for every number here.
-Other languages get 3 runs of 40 on top of what they have. The English test set is 60 sentences per group, written in
-a different session and preferably by a different model than the training sentences.
+Targets (`sentenceSpec.json` → `plan`). English is about 4,000 per label (two models × 2,000), follow-ups 2,000; other
+languages about 300 per label. The English test set is 60 sentences per group (40 for follow-ups), written in a
+different session and preferably by a different model than the training sentences.
 
 Write sentences as people really type or dictate them to a coach, in that language. Do not translate English ones
 (the prompts ask for native phrasing). One sentence per line, no duplicates, no names, phone numbers, or anything about

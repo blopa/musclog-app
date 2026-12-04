@@ -42,17 +42,17 @@
     "4": "Short and indirect: fragments, a statement or complaint instead of a question, the obvious keyword left out or replaced by a nickname. 2 to 10 words, still clearly meant for this label."
   },
   "plan": {
+    "perReply": 200,
+    "more": "more",
     "train": {
       "en": {
-        "runs": "all",
-        "count": 100,
-        "countByGroup": {
-          "follow_up": 70
+        "target": 4000,
+        "targetByGroup": {
+          "follow_up": 2000
         }
       },
       "other": {
-        "runs": ["a1", "c2", "e4"],
-        "count": 40
+        "target": 300
       }
     },
     "test": {

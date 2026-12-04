@@ -81,7 +81,9 @@ def load_eval():
 def load_training(excluded):
     rows, dropped = [], 0
     for language in LANGUAGES:
-        for path in sorted((DATA / language).glob("*.jsonl")) if (DATA / language).is_dir() else []:
+        folder = DATA / language
+        paths = sorted(folder.glob("*.jsonl")) + sorted(folder.glob("*/*.jsonl")) if folder.is_dir() else []
+        for path in paths:
             for number, line in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
                 if not line.strip():
                     continue
@@ -96,7 +98,7 @@ def load_training(excluded):
                 if normalize(text) in excluded:
                     dropped += 1
                     continue
-                rows.append({"text": text, "labels": set(labels), "language": language, "source": path.name})
+                rows.append({"text": text, "labels": set(labels), "language": language, "source": path.relative_to(DATA / language).as_posix()})
     if dropped:
         print(f"Left out {dropped} training sentences that are also test sentences")
     return rows

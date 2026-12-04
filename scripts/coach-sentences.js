@@ -5,7 +5,10 @@ const path = require('path');
 
 const DEFAULT_ROOT = path.resolve(process.cwd(), 'coach-context-model');
 const LEGACY_FILE = /^batch-(\d+)\.jsonl$/;
-const TEST_RUN = 'test';
+const LIST_MARKER = /^(?:[-*]|\d+[.)])\s+/;
+const SLIP_TRAILING_COMMA = 'trailing comma';
+const SLIP_LIST_MARKER = 'list marker';
+const SLIP_ARRAY_ITEM = 'JSON array item';
 
 class UsageError extends Error {}
 
@@ -42,50 +45,20 @@ function requireGroup(spec, groupId) {
   return groupId;
 }
 
-function allRuns(spec) {
-  const facets = [];
-  for (const group of Object.values(spec.groups)) {
-    for (const key of Object.keys(group.facets)) {
-      if (!facets.includes(key)) {
-        facets.push(key);
-      }
-    }
-  }
-
-  return facets.flatMap((facet) => Object.keys(spec.styles).map((style) => `${facet}${style}`));
-}
-
-function plannedRuns(spec, language) {
-  const config = spec.plan.train[language] || spec.plan.train.other;
-  if (!config) {
-    return [];
-  }
-
-  return config.runs === 'all' ? allRuns(spec) : [...config.runs];
-}
-
-function runsForGroup(spec, language, groupId) {
-  const group = spec.groups[groupId];
-  return plannedRuns(spec, language).filter(
-    (run) =>
-      Object.prototype.hasOwnProperty.call(group.facets, run[0]) &&
-      (!group.styles || group.styles.includes(run.slice(1)))
-  );
-}
-
 function planTarget(spec, language, kind, groupId) {
-  const block = kind === TEST_RUN ? spec.plan.test : spec.plan.train;
+  const block = kind === 'test' ? spec.plan.test : spec.plan.train;
   const config = block[language] || block.other;
   if (!config) {
     return 0;
   }
 
-  const byGroup = config.countByGroup || {};
-  return Object.prototype.hasOwnProperty.call(byGroup, groupId) ? byGroup[groupId] : config.count;
+  const base = kind === 'test' ? config.count : config.target;
+  const byGroup = (kind === 'test' ? config.countByGroup : config.targetByGroup) || {};
+  return Object.prototype.hasOwnProperty.call(byGroup, groupId) ? byGroup[groupId] : base;
 }
 
-function trainFilePath(root, language, groupId, run) {
-  return path.join(root, 'data', language, `${groupId}-${run}.jsonl`);
+function trainFolder(root, language, groupId) {
+  return path.join(root, 'data', language, groupId);
 }
 
 function testFilePath(root, language, groupId) {
@@ -104,6 +77,15 @@ function normalizeText(text) {
 function readLines(file) {
   const text = fs.readFileSync(file, 'utf8').replace(/^﻿/, '');
   return { text, lines: text.split(/\r?\n/).map((raw, index) => ({ lineNo: index + 1, raw })) };
+}
+
+function parseObject(text) {
+  try {
+    const value = JSON.parse(text);
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
+  } catch {
+    return null;
+  }
 }
 
 function jsonlRows(file) {
@@ -156,28 +138,71 @@ function labelsProblem(spec, groupId, labels) {
   return labels.length >= 2 && labels.length <= 3 ? null : 'multi labels need 2 or 3 labels';
 }
 
-function trainFiles(root, language) {
-  const dir = path.join(root, 'data', language);
-  if (!fs.existsSync(dir)) {
-    return [];
-  }
-
-  const names = fs.readdirSync(dir).filter((name) => name.endsWith('.jsonl'));
-  const legacy = names
-    .filter((name) => LEGACY_FILE.test(name))
-    .sort((a, b) => Number(LEGACY_FILE.exec(a)[1]) - Number(LEGACY_FILE.exec(b)[1]));
-  const others = names.filter((name) => !LEGACY_FILE.test(name)).sort();
-  return [...legacy, ...others].map((name) => ({
-    name,
-    file: path.join(dir, name),
-    legacy: LEGACY_FILE.test(name),
-  }));
+function byName(a, b) {
+  return a.name.localeCompare(b.name, 'en');
 }
 
-function trainedRows(root, language) {
-  return trainFiles(root, language).flatMap((entry) =>
+function trainFiles(spec, root, language) {
+  const dir = path.join(root, 'data', language);
+  const files = [];
+  const problems = [];
+  if (!fs.existsSync(dir)) {
+    return { files, problems };
+  }
+
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  const legacy = entries
+    .filter((entry) => !entry.isDirectory() && LEGACY_FILE.test(entry.name))
+    .sort((a, b) => Number(LEGACY_FILE.exec(a.name)[1]) - Number(LEGACY_FILE.exec(b.name)[1]));
+  for (const entry of legacy) {
+    files.push({ name: entry.name, file: path.join(dir, entry.name), legacy: true, group: null });
+  }
+
+  for (const entry of entries.filter(
+    (item) => !item.isDirectory() && item.name.endsWith('.jsonl')
+  )) {
+    if (!LEGACY_FILE.test(entry.name)) {
+      problems.push(
+        `data/${language}/${entry.name}: a training file must sit in its group folder, data/${language}/<group>/`
+      );
+    }
+  }
+
+  const groups = groupIds(spec);
+  const folders = entries.filter((entry) => entry.isDirectory()).sort(byName);
+  for (const folder of folders) {
+    if (!groups.includes(folder.name)) {
+      problems.push(
+        `data/${language}/${folder.name}: not a known group folder (${groups.join(', ')})`
+      );
+      continue;
+    }
+
+    const folderPath = path.join(dir, folder.name);
+    for (const name of fs
+      .readdirSync(folderPath)
+      .filter((item) => item.endsWith('.jsonl'))
+      .sort()) {
+      files.push({
+        name: `${folder.name}/${name}`,
+        file: path.join(folderPath, name),
+        legacy: false,
+        group: folder.name,
+      });
+    }
+  }
+
+  return { files, problems };
+}
+
+function trainedRows(spec, root, language) {
+  return trainFiles(spec, root, language).files.flatMap((entry) =>
     jsonlRows(entry.file).map((item) => item.row)
   );
+}
+
+function nonBlankLines(file) {
+  return readLines(file).lines.filter(({ raw }) => raw.trim() !== '').length;
 }
 
 function evalSentences(root, language) {
@@ -213,18 +238,27 @@ function evalSentences(root, language) {
 }
 
 function describePlan(spec, root, language) {
-  const rows = trainedRows(root, language);
+  const { files } = trainFiles(spec, root, language);
+  const rows = trainedRows(spec, root, language);
   const groups = groupIds(spec).map((groupId) => {
-    const runs = runsForGroup(spec, language, groupId);
-    const done = runs.filter((run) => fs.existsSync(trainFilePath(root, language, groupId, run)));
+    const target = planTarget(spec, language, 'train', groupId);
     const sentences = rows.filter((row) => fitsRule(spec, groupId, labelsOf(row))).length;
-    const target = planTarget(spec, language, 'train', groupId) * runs.length;
-    const missing = runs.filter((run) => !done.includes(run));
-    return { groupId, planned: runs.length, done: done.length, sentences, target, missing };
+    const folderFiles = files
+      .filter((entry) => entry.group === groupId)
+      .map((entry) => ({ name: path.basename(entry.file), lines: nonBlankLines(entry.file) }));
+    return {
+      groupId,
+      target,
+      sentences,
+      deficit: Math.max(0, target - sentences),
+      files: folderFiles,
+    };
   });
   const next = groups
-    .flatMap((group) => group.missing.map((run) => ({ groupId: group.groupId, run })))
-    .slice(0, 3);
+    .filter((group) => group.deficit > 0)
+    .sort((a, b) => b.deficit - a.deficit)
+    .slice(0, 3)
+    .map((group) => group.groupId);
   return { language, groups, next };
 }
 
@@ -234,18 +268,16 @@ const LABEL_PLACEHOLDER_BY_RULE = {
   multi: () => '[<the two or three label names, from the list above, that the message needs>]',
 };
 
-function buildPrompt(spec, groupId, language, run) {
-  const test = run === TEST_RUN;
+function buildPrompt(spec, groupId, language, test = false) {
   const group = spec.groups[groupId];
-  const count = planTarget(spec, language, test ? TEST_RUN : 'train', groupId);
+  const count = test ? planTarget(spec, language, 'test', groupId) : spec.plan.perReply;
   const lines = [
     spec.intro,
     '',
     spec.labelSummary,
     '',
     `LANGUAGE: ${spec.languages[language]}`,
-    `RUN: ${test ? TEST_RUN : run}`,
-    `COUNT: ${count} sentences`,
+    test ? `COUNT: ${count} sentences` : `COUNT: ${count} sentences in this reply`,
     '',
   ];
   const heading =
@@ -263,32 +295,17 @@ function buildPrompt(spec, groupId, language, run) {
     lines.push(...group.illustrations.map((item) => `  - ${item}`));
   }
 
-  lines.push('', 'ANGLE FOR THIS RUN');
-  if (test) {
-    lines.push('Spread the sentences over all of these angles:');
-    lines.push(...Object.values(group.facets).map((item) => `  - ${item}`));
-  } else {
-    const facet = group.facets[run[0]];
-    if (facet === undefined) {
-      throw usage(`Group "${groupId}" has no angle "${run[0]}"`);
-    }
-
-    lines.push(facet);
-  }
+  lines.push('', 'ANGLES (cover all of them, spread evenly)');
+  lines.push(...Object.values(group.facets).map((item) => `  - ${item}`));
 
   const styleIds = group.styles || Object.keys(spec.styles);
-  lines.push('', 'STYLE FOR THIS RUN');
-  if (test) {
-    lines.push('Mix all of these styles:');
-    lines.push(...styleIds.map((id) => `  - ${spec.styles[id]}`));
-  } else {
-    lines.push(spec.styles[run.slice(1)]);
-  }
+  lines.push('', 'STYLES (mix all of them, spread evenly)');
+  lines.push(...styleIds.map((id) => `  - ${spec.styles[id]}`));
 
   lines.push('', 'HOW TO WRITE THEM');
   lines.push(...spec.writingRules.map((rule) => `- ${rule}`));
   lines.push(
-    '- Every sentence must fit both the angle and the style above. Cover the whole angle; do not write many variations of one sentence.',
+    '- Every sentence must fit one of the angles and one of the styles above. Do not write many variations of one sentence.',
     ''
   );
   if (test) {
@@ -301,6 +318,14 @@ function buildPrompt(spec, groupId, language, run) {
     'Output ONLY JSON Lines, UTF-8, one object per line, no code fence, no commentary:',
     `{"text": "<the sentence>", "labels": ${labels}}`
   );
+  if (!test) {
+    lines.push(
+      '',
+      'MORE',
+      `When I reply "${spec.plan.more}", write ${spec.plan.perReply} new sentences in the same format. Repeat none of the earlier sentences and none of their openings or shapes; lean on the angles and styles you used least so far. Keep going each time I say "${spec.plan.more}".`
+    );
+  }
+
   return `${lines.join('\n')}\n`;
 }
 
@@ -353,47 +378,82 @@ function rowProblems(spec, row, legacy, groupId, cycle) {
   return problems;
 }
 
-function parseFileName(spec, name, language) {
-  if (LEGACY_FILE.test(name)) {
-    return { group: null, problem: null };
+function repairLine(trimmed) {
+  const markerless = trimmed.replace(LIST_MARKER, '');
+  const starts = [{ text: trimmed, kinds: [] }];
+  if (markerless !== trimmed) {
+    starts.push({ text: markerless, kinds: [SLIP_LIST_MARKER] });
   }
 
-  if (!name.endsWith('.jsonl')) {
-    return { group: null, problem: 'not a .jsonl file' };
+  for (const start of starts) {
+    for (const comma of [false, true]) {
+      if (comma && !start.text.endsWith(',')) {
+        continue;
+      }
+
+      const text = comma ? start.text.slice(0, -1).trimEnd() : start.text;
+      const kinds = comma ? [...start.kinds, SLIP_TRAILING_COMMA] : start.kinds;
+      if (kinds.length === 0) {
+        continue;
+      }
+
+      const row = parseObject(text);
+      if (row) {
+        return { row, kinds };
+      }
+    }
   }
 
-  const stem = name.slice(0, -'.jsonl'.length);
-  const groupId = groupIds(spec)
-    .filter((id) => stem.startsWith(`${id}-`))
-    .sort((a, b) => b.length - a.length)[0];
-  if (!groupId) {
-    return { group: null, problem: 'file name must be <group>-<run>.jsonl with a known group' };
+  return null;
+}
+
+function wholeFileArray(text) {
+  const trimmed = text.trim();
+  if (!trimmed.startsWith('[')) {
+    return null;
   }
 
-  const run = stem.slice(groupId.length + 1);
-  if (!runsForGroup(spec, language, groupId).includes(run)) {
-    return { group: null, problem: `run ${run} is not planned for this group and language` };
+  let value;
+  try {
+    value = JSON.parse(trimmed);
+  } catch {
+    return null;
   }
 
-  return { group: groupId, problem: null };
+  return Array.isArray(value) && value.every((item) => parseObject(JSON.stringify(item)))
+    ? value
+    : null;
 }
 
 function checkLanguage(spec, root, language, fix) {
   const cycle = new RegExp(spec.cyclePattern, 'i');
   const evalMap = evalSentences(root, language);
-  const errors = [];
+  const { files: entries, problems } = trainFiles(spec, root, language);
+  const errors = [...problems];
   const records = [];
+  const slips = new Map();
   let fixes = 0;
+  const bumpSlip = (kind, count) => {
+    slips.set(kind, (slips.get(kind) || 0) + count);
+  };
 
-  const files = trainFiles(root, language).map((entry) => {
+  const files = entries.map((entry) => {
     const rel = path.relative(root, entry.file);
     const { text, lines } = readLines(entry.file);
-    const name = parseFileName(spec, entry.name, language);
-    if (!entry.legacy && name.problem) {
-      errors.push(`${rel}: ${name.problem}`);
+    let source = lines;
+    const array = wholeFileArray(text);
+    if (array) {
+      if (fix) {
+        source = array.map((row, index) => ({ lineNo: index + 1, raw: JSON.stringify(row) }));
+        bumpSlip(SLIP_ARRAY_ITEM, array.length);
+        fixes += array.length;
+      } else {
+        errors.push(`${rel}: one JSON array (--fix writes one object per line)`);
+        source = [];
+      }
     }
 
-    const entries = lines.map(({ lineNo, raw }) => {
+    const items = source.map(({ lineNo, raw }) => {
       const where = `${rel}:${lineNo}`;
       const trimmed = raw.trim();
       if (trimmed === '') {
@@ -414,11 +474,23 @@ function checkLanguage(spec, root, language, fix) {
       try {
         row = JSON.parse(trimmed);
       } catch {
-        errors.push(`${where}: not JSON`);
-        return { kind: 'raw', raw };
+        const repair = repairLine(trimmed);
+        if (!repair) {
+          errors.push(`${where}: not JSON`);
+          return { kind: 'raw', raw };
+        }
+
+        if (!fix) {
+          errors.push(`${where}: not JSON (--fix repairs: ${repair.kinds.join(', ')})`);
+          return { kind: 'raw', raw };
+        }
+
+        row = repair.row;
+        repair.kinds.forEach((kind) => bumpSlip(kind, 1));
+        fixes += 1;
       }
 
-      for (const problem of rowProblems(spec, row, entry.legacy, name.group, cycle)) {
+      for (const problem of rowProblems(spec, row, entry.legacy, entry.group, cycle)) {
         errors.push(`${where}: ${problem}`);
       }
 
@@ -434,7 +506,7 @@ function checkLanguage(spec, root, language, fix) {
       records.push(record);
       return record;
     });
-    return { entry, rel, text, entries };
+    return { entry, rel, text, items };
   });
 
   const seen = new Map();
@@ -482,7 +554,7 @@ function checkLanguage(spec, root, language, fix) {
   if (fix) {
     for (const info of files) {
       const out = [];
-      for (const item of info.entries) {
+      for (const item of info.items) {
         if (item.kind === 'raw') {
           out.push(item.raw);
         } else if (item.kind === 'row' && !item.drop) {
@@ -505,27 +577,26 @@ function checkLanguage(spec, root, language, fix) {
     sentences: records.filter((record) => !record.drop).length,
     errors,
     fixes,
+    slips: Object.fromEntries(slips),
     filesChanged,
   };
 }
 
 function formatPlan(plan) {
-  const lines = [`${plan.language}: train runs and sentences per group`];
-  lines.push(`  ${'group'.padEnd(18)}${'runs'.padEnd(12)}sentences`);
+  const lines = [`${plan.language}: training sentences per group (sentences / target)`];
   for (const group of plan.groups) {
-    const runs = `${group.done}/${group.planned}`;
     const sentences = `${group.sentences}/${group.target}`;
-    lines.push(`  ${group.groupId.padEnd(18)}${runs.padEnd(12)}${sentences}`);
+    const files =
+      group.files.map((file) => `${file.name} (${file.lines} lines)`).join(', ') || 'no files yet';
+    lines.push(`  ${group.groupId.padEnd(18)}${sentences.padEnd(14)}${files}`);
   }
 
-  for (const item of plan.next) {
-    lines.push(
-      `  next: npm run coach:sentences -- prompt ${item.groupId} ${plan.language} ${item.run}`
-    );
+  for (const groupId of plan.next) {
+    lines.push(`  next: npm run coach:sentences -- prompt ${groupId} ${plan.language}`);
   }
 
   if (plan.next.length === 0) {
-    lines.push('  every planned run exists');
+    lines.push('  every group reached its target');
   }
 
   return lines.join('\n');
@@ -561,23 +632,19 @@ function splitFlags(args) {
 function cmdPrompt(args, ctx) {
   const { flags, positional } = splitFlags(args);
   const test = flags.includes('--test');
-  const expected = test ? 2 : 3;
-  if (positional.length !== expected) {
-    throw usage('Usage: prompt <group> <lang> <run> [--test]');
+  if (positional.length !== 2) {
+    throw usage('Usage: prompt <group> <lang> [--test]');
   }
 
-  const [groupId, language, run] = test ? [positional[0], positional[1], TEST_RUN] : positional;
+  const [groupId, language] = positional;
   requireGroup(ctx.spec, groupId);
   requireLanguage(ctx.spec, language);
-  if (!test && !runsForGroup(ctx.spec, language, groupId).includes(run)) {
-    throw usage(`Run "${run}" is not planned for ${groupId} in ${language}`);
-  }
-
-  ctx.io.stdout(buildPrompt(ctx.spec, groupId, language, run));
-  const file = test
-    ? testFilePath(ctx.root, language, groupId)
-    : trainFilePath(ctx.root, language, groupId, run);
-  ctx.io.stderr(`Save the answer to ${file}\n`);
+  ctx.io.stdout(buildPrompt(ctx.spec, groupId, language, test));
+  ctx.io.stderr(
+    test
+      ? `Save the answer to ${path.join('coach-context-model', 'eval', language, `${groupId}.jsonl`)}\n`
+      : `Save the answer to ${path.join('coach-context-model', 'data', language, groupId, '<model name>.jsonl')} (e.g. gpt.jsonl, gemini.jsonl)\n`
+  );
   return 0;
 }
 
@@ -590,37 +657,14 @@ function cmdPrompts(args, ctx) {
   const language = requireLanguage(ctx.spec, positional[0]);
   const test = flags.includes('--test');
   const dir = path.join(ctx.root, '.prompts', language);
-  let written = 0;
+  fs.mkdirSync(dir, { recursive: true });
   for (const groupId of groupIds(ctx.spec)) {
-    const targets = test
-      ? [
-          {
-            run: TEST_RUN,
-            file: testFilePath(ctx.root, language, groupId),
-            name: `${groupId}-test.txt`,
-          },
-        ]
-      : runsForGroup(ctx.spec, language, groupId).map((run) => ({
-          run,
-          file: trainFilePath(ctx.root, language, groupId, run),
-          name: `${groupId}-${run}.txt`,
-        }));
-    for (const target of targets) {
-      if (fs.existsSync(target.file)) {
-        continue;
-      }
-
-      fs.mkdirSync(dir, { recursive: true });
-      fs.writeFileSync(
-        path.join(dir, target.name),
-        buildPrompt(ctx.spec, groupId, language, target.run)
-      );
-      written += 1;
-    }
+    const name = test ? `${groupId}-test.txt` : `${groupId}.txt`;
+    fs.writeFileSync(path.join(dir, name), buildPrompt(ctx.spec, groupId, language, test));
   }
 
   ctx.io.stdout(
-    `${written} missing ${test ? 'test' : 'train'} prompts for ${language} in ${dir}\n`
+    `${groupIds(ctx.spec).length} ${test ? 'test' : 'training'} prompts for ${language} in ${dir}\n`
   );
   return 0;
 }
@@ -644,6 +688,10 @@ function cmdCheck(args, ctx) {
 
     for (const file of result.filesChanged) {
       ctx.io.stdout(`fixed ${file}\n`);
+    }
+
+    for (const [kind, count] of Object.entries(result.slips)) {
+      ctx.io.stdout(`  ${kind}: ${count} line(s) fixed\n`);
     }
 
     ctx.io.stdout(
@@ -670,7 +718,7 @@ function main(argv, options = {}) {
   const [command, ...args] = argv;
   if (!command || !COMMANDS[command]) {
     io.stderr(
-      'Usage: coach-sentences.js <plan [lang] | prompt <group> <lang> <run> [--test] | prompts <lang> [--test] | check [lang] [--fix]>\n'
+      'Usage: coach-sentences.js <plan [lang] | prompt <group> <lang> [--test] | prompts <lang> [--test] | check [lang] [--fix]>\n'
     );
     return 2;
   }
@@ -691,15 +739,12 @@ function main(argv, options = {}) {
 module.exports = {
   main,
   readSpec,
-  allRuns,
-  plannedRuns,
-  runsForGroup,
   planTarget,
   describePlan,
   buildPrompt,
   checkLanguage,
   normalizeText,
-  trainFilePath,
+  trainFolder,
   testFilePath,
 };
 
