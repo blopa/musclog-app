@@ -10,6 +10,7 @@ import {
   WorkoutTodayRepository,
 } from '@/database/repositories/WorkoutTodayRepository';
 import { attempt, readTrainingWeek } from '@/services/coachSnapshot';
+import { localDayStartMs } from '@/utils/calendarDate';
 import {
   formatPlan,
   PLAN_EXERCISE_LIMIT,
@@ -17,8 +18,7 @@ import {
   type PlanStatus,
   type PlanWorkout,
 } from '@/utils/coachContext/formatPlan';
-import { localDayStartMs } from '@/utils/calendarDate';
-import type { ContextBlock, RetrieveRequest, Retriever } from '@/utils/coachContext/types';
+import type { ContextBlock, Retriever, RetrieveRequest } from '@/utils/coachContext/types';
 import { WARMUP_SET_TYPE } from '@/utils/workoutSetCompletion';
 
 function statusOf(item: TodayWorkout): PlanStatus {
