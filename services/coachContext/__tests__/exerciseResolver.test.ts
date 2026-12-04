@@ -1,6 +1,7 @@
 import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
 import {
   lexicalExerciseMatch,
+  type LoggedCandidate,
   loggedExerciseMatch,
   resolveExercise,
 } from '@/services/coachContext/exerciseResolver';
@@ -119,6 +120,18 @@ describe('loggedExerciseMatch', () => {
 
   it('ignores a single short word', () => {
     expect(loggedExerciseMatch('how am I doing with it', logged)).toBeNull();
+  });
+
+  it('ignores a run of short words that ties the lift named', () => {
+    const calfPress: LoggedCandidate = {
+      id: 'fx-calf-press',
+      names: ['Calf Press On The Leg Press Machine'],
+      lastLoggedAt: 9_999,
+    };
+
+    expect(
+      loggedExerciseMatch('Am I getting stronger on the bench press?', [...logged, calfPress])
+    ).toBe('fx-db-bench');
   });
 
   it('returns null when nothing logged matches', () => {

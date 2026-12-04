@@ -85,7 +85,8 @@ export function loggedExerciseMatch(
 
   for (let length = Math.min(MAX_NAME_TOKENS, tokens.length); length >= 1; length -= 1) {
     for (let start = 0; start + length <= tokens.length; start += 1) {
-      if (length === 1 && words[start].length < singleWordMinChars) {
+      const runWords = words.slice(start, start + length);
+      if (!runWords.some((word) => word.length >= singleWordMinChars)) {
         continue;
       }
 
