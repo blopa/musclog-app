@@ -16,18 +16,22 @@ died when a model download started, in `dispatch_assert_queue_fail` under
 that isolation and traps; earlier iOS versions did not. The module's own `OnCreate` already hops to
 the main actor for the same lookup, the getter was missed.
 
-**Fix**: `patches/expo-file-system+58.0.15.patch` registers the session on the main queue
-(`DispatchQueue.main.sync` + `MainActor.assumeIsolated`). Pinned by
-`utils/__tests__/expoFileSystemPatch.test.ts`. Remove the patch (and its test) once an
-`expo-file-system` release does the lookup on the main actor itself; check on every Expo upgrade.
+**Fix**: `expo-file-system` 58.0.16 (expo/expo#54441). `FileSystemBackgroundSessionHandler` stores
+itself in `subscriberDidRegister()`, which `ExpoAppDelegateSubscriberRepository.registerSubscriber`
+calls on the main thread at launch (`EXAppDelegatesLoader`'s `+load`), and the background session
+getter and `FileSystemDownloadTask` read that `current` reference instead of the main-actor
+repository. Pinned by `utils/__tests__/expoFileSystemBackgroundSession.test.ts`, which fails against
+58.0.15. Until then a Musclog patch hopped to the main queue in the getter only; it, its test and the
+iOS `buildFromSource` entry below were removed on 2026-12-04, after checking that the 58.0.16
+prebuilt `ExpoFileSystem.xcframework` contains the fix.
 
 **The patch alone did nothing (build 372 crashed the same way, 2026-12-02).** `ios/Podfile` turns on
 `EXPO_USE_PRECOMPILED_MODULES`, so CocoaPods linked Expo's prebuilt `ExpoFileSystem.xcframework`
 and never compiled the patched Swift (the crash frames point at
-`/expo-src/.../.expo-prebuild/generated/...`, Expo's build machine). `package.json` now sets
-`expo.autolinking.ios.buildFromSource: ["expo-file-system"]`, and `Podfile.lock` lists
-`ExpoFileSystem` by `:path` instead of `:podspec`. **Any patch to an Expo module's iOS code needs
-its package in that list**, the same as `expo-secure-store` on Android.
+`/expo-src/.../.expo-prebuild/generated/...`, Expo's build machine). While the patch existed,
+`package.json` set `expo.autolinking.ios.buildFromSource: ["expo-file-system"]`, which makes
+`Podfile.lock` list the pod by `:path` instead of `:podspec`. **Any patch to an Expo module's iOS
+code needs its package in that list**, the same as `expo-secure-store` on Android.
 
 ## Recording from the camera button never saw the finger lift (2026-11-30)
 
