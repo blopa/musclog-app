@@ -26,6 +26,12 @@ const NOT_REPORTED: ReadonlySet<PremiumActionFailure> = new Set([
 ]);
 
 /**
+ * RevenueCat's STORE_PROBLEM_ERROR (Google Billing SERVICE_UNAVAILABLE, SERVICE_DISCONNECTED,
+ * SERVICE_TIMEOUT or ERROR): the store app failed, as on Play's pre-launch report emulators.
+ */
+const STORE_PROBLEM = '2';
+
+/**
  * RevenueCat's PURCHASE_NOT_ALLOWED_ERROR: this device or account cannot buy at all (Google Play
  * billing unavailable, as on an emulator with no account, or purchases restricted). Nothing in
  * Musclog can fix it, whatever stage hit it.
@@ -42,6 +48,7 @@ const STORE_PRODUCT_NOT_AVAILABLE = '5';
 const STORE_BACKEND_ERROR = '16';
 
 const STORE_CODES_NOT_REPORTED: ReadonlySet<string> = new Set([
+  STORE_PROBLEM,
   STORE_PURCHASE_NOT_ALLOWED,
   STORE_PRODUCT_NOT_AVAILABLE,
   STORE_BACKEND_ERROR,

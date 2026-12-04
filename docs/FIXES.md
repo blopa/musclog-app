@@ -2197,7 +2197,23 @@ signed out is not something Musclog can fix, and the sheet already says it could
 `supporterFailureReport` (`utils/supporter/supporterReport.ts`) does not send a report whose store code is 2 or
 16 (RevenueCat's own backend), at every supporter stage. The failure stays `failed`, so the screen says the prices
 did not load or the purchase did not go through, never that the person is offline. Other store codes are still
-reported. The Premium price lookup still reports code 2 (`premiumFailureReport` has no rule for it).
+reported. The Premium side followed on 2026-12-04 (next entry).
+
+## Premium price lookup reported Google Play's own problems (2026-12-04)
+
+### Symptom
+
+Sentry `premium-price-unknown` with `store_error_code` 2 (`STORE_PROBLEM_ERROR`) from an Android emulator on
+release 2.19.11, hours after the build was uploaded (Play's pre-launch report). It is the Supporter case above on
+the Iron paywall: Google Billing was unavailable, disconnected, timed out or failed, and the paywall already shows
+no price when the lookup returns null.
+
+### Fix
+
+`premiumFailureReport` leaves out code 2 at every stage, like 3, 5 and 16, so the Iron and Supporter reports agree
+on which store codes are the store's fault. The failure kind stays `unknown`, `purchase_failed` or
+`restore_failed`; only the report reads the code. Other store codes (such as `PURCHASE_INVALID_ERROR` 4 and
+`CONFIGURATION_ERROR` 23, which point at Musclog's own setup) are still reported.
 
 ## Premium purchase and restore reported RevenueCat's own outage (2026-12-01)
 
