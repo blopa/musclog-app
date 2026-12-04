@@ -41,7 +41,6 @@
 {"text":"which muscle groups did i hit this week","labels":["muscle_load"],"batch":2}
 {"text":"how many sets for quads the last 10 days","labels":["muscle_load"],"batch":2}
 {"text":"have i trained glutes lately","labels":["muscle_load"],"batch":2}
-{"text":"am i doing enough for my biceps","labels":["muscle_load"],"batch":2}
 {"text":"what's my weakest muscle group in terms of sets","labels":["muscle_load"],"batch":2}
 {"text":"did i train calves at all this month","labels":["muscle_load"],"batch":2}
 {"text":"any triceps work this week","labels":["muscle_load"],"batch":2}

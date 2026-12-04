@@ -1,6 +1,6 @@
 {
   "routing": {
-    "labelThreshold": 0.5,
+    "labelThreshold": 0.4,
     "labelThresholdOverrides": {},
     "maxLabels": 3,
     "followUpMaxWords": 4,

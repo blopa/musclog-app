@@ -38,7 +38,7 @@ SPEC_DATA = json.loads(SPEC.read_text(encoding="utf-8-sig"))
 LABELS = SPEC_DATA["labels"]
 LANGUAGES = list(SPEC_DATA["languages"])
 ROUTING = json.loads(RULES.read_text(encoding="utf-8-sig"))["routing"]
-STRENGTH = 10.0  # LogisticRegression's C.
+STRENGTH = 30.0  # LogisticRegression's C.
 THRESHOLD = ROUTING["labelThreshold"]
 THRESHOLD_OVERRIDES = ROUTING["labelThresholdOverrides"]
 MAX_LABELS = ROUTING["maxLabels"]
@@ -115,7 +115,7 @@ def fit(vectors, y):
             weights.append(np.zeros(vectors.shape[1]))
             bias.append(-10.0)
             continue
-        model = LogisticRegression(C=STRENGTH, max_iter=2000, class_weight="balanced")
+        model = LogisticRegression(C=STRENGTH, max_iter=2000)
         model.fit(vectors, y[:, column])
         weights.append(model.coef_[0])
         bias.append(float(model.intercept_[0]))

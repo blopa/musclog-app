@@ -27,9 +27,9 @@ angles and the four writing styles. Edit that file to change a prompt.
 | English         | about 4,000 (two models × 2,000) | 2,000      |
 | Other languages | about 300                        | 300        |
 
-More is fine: after `check --fix` there are no repeats left, and the trainer weighs every label evenly
-whatever its size. The numbers live in `sentenceSpec.json` → `plan`. English carries the volume because
-the encoder is multilingual; `training/results/REPORT.md` shows per language whether that holds.
+More is fine: after `check --fix` there are no repeats left. Keep the labels about the same size: the
+trainer does not weigh them, so a label with far more sentences than the others is chosen more often. The numbers live in `sentenceSpec.json` → `plan`. English carries the volume
+because the encoder is multilingual; `training/results/REPORT.md` shows per language whether that holds.
 
 ## Test sentences
 

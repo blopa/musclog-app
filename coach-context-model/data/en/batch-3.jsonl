@@ -134,7 +134,6 @@
 {"text":"where's my weight graph and what did the review say","labels":["app_help","body","review_state"],"batch":3}
 {"text":"and how about the weekend?","labels":[],"batch":3}
 {"text":"same thing for the week before","labels":[],"batch":3}
-{"text":"ok and fat?","labels":[],"batch":3}
 {"text":"what about the bench","labels":[],"batch":3}
 {"text":"and in pounds?","labels":[],"batch":3}
 {"text":"how about the other lift","labels":[],"batch":3}
