@@ -487,7 +487,9 @@ Voice commands are the exception: the two models are shown the tools differently
   vendor's settings (temperature 0.1, min_p 0.15, repeat penalty 1.05, `textSampling` in its manifest)
   on every plain-text request and gets no penalties; Apple's engine takes the 6-turn cap and no penalties. Context
   budget in characters (`ProviderPolicy.contextChars`, `contextCharsFor`): 64,000 for Gemini, OpenAI, Claude, the free tier and
-  Musclog Iron, 8,000 for a local server and the downloaded model, 4,500 for Apple's. A local server
+  Musclog Iron, 16,000 for a local server (about a 4,096-token window: it gets the full cloud prompt
+  plus the routed app data, so 8,000 left the data only its 600-character floor), 8,000 for the
+  downloaded model, 4,500 for Apple's. A local server
   gets memories and the foundation foods; on-device AI gets neither. The foundation list is about
   11,500 characters (roughly 3,000 to 3,500 tokens) on top of the prompt, so **a local server needs a
   context window that holds it**: some servers default to a small one (2,048 or 4,096 tokens) and

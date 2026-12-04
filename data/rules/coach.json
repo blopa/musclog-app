@@ -40,7 +40,8 @@
     "appHelpTopKShort": 1,
     "appHelpMinScore": 0.8,
     "exerciseMinScore": 0.8,
-    "exerciseMinMargin": 0.02
+    "exerciseMinMargin": 0.02,
+    "exerciseSingleWordMinChars": 5
   },
   "prompt": {
     "cantSeeRule": true

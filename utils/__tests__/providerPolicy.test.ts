@@ -1,4 +1,6 @@
-import { providerPolicyFor, voiceToolLimit } from '../providerPolicy';
+import { contextCharsFor, providerPolicyFor, voiceToolLimit } from '../providerPolicy';
+import { dataBudgetChars } from '../coachContext/fitBlocks';
+import { coachRules } from '../rules/coach';
 import { toHostedAiError } from '../hostedAiError';
 import { PREMIUM_CONSENT_VERSION } from '../premium/premiumConsent';
 
@@ -77,6 +79,15 @@ describe('providerPolicyFor', () => {
     expect(local.chatSampling?.presence_penalty).toBeGreaterThan(0);
     expect(local.maxChatHistoryTurns).toBeGreaterThan(0);
     expect(gguf.chatSampling).toBeUndefined();
+  });
+
+  it('leaves a local server room for app data on top of the full cloud prompt', () => {
+    const budget = dataBudgetChars({
+      contextChars: contextCharsFor({ provider: 'local' }),
+      systemPromptChars: coachRules.budget.cloudFixedPromptChars,
+    });
+
+    expect(budget).toBeGreaterThan(coachRules.budget.minDataChars);
   });
 
   it('rewrites a copied chat reply on the downloaded model only, where it was measured', () => {

@@ -2410,7 +2410,7 @@ export const AVAILABLE_LANGUAGES = Object.keys(resources) as LanguageKeys[];
 
 const systemLocales = Localization.getLocales();
 
-i18n.use(initReactI18next).init({
+void i18n.use(initReactI18next).init({
   // compatibilityJSON: 'v3',
   debug: __DEV__,
   fallbackLng: DEFAULT_LANG,

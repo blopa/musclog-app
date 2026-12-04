@@ -1,5 +1,9 @@
-import { fetchMapByIds } from '@/database/queryByIds';
-import { lexicalExerciseMatch, resolveExercise } from '@/services/coachContext/exerciseResolver';
+import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
+import {
+  lexicalExerciseMatch,
+  loggedExerciseMatch,
+  resolveExercise,
+} from '@/services/coachContext/exerciseResolver';
 import {
   resetExerciseVectorsForTests,
   setExerciseVectorsForTests,
@@ -15,7 +19,7 @@ jest.mock('@/database/database-instance', () => ({
   },
 }));
 
-jest.mock('@/database/queryByIds', () => ({ fetchMapByIds: jest.fn() }));
+jest.mock('@/database/queryByIds', () => ({ fetchByIds: jest.fn(), fetchMapByIds: jest.fn() }));
 
 jest.mock('@/data/exerciseCatalogue', () => ({
   getAllLocaleExerciseNamesBySlug: () =>
@@ -41,7 +45,17 @@ beforeEach(() => {
     { exerciseId: 'fx-squat', alias: 'Sentadilla trasera', deletedAt: undefined },
     { exerciseId: 'fx-squat', alias: 'Old alias', deletedAt: 3 },
   ];
+  mockRows.workout_logs = [];
+  mockRows.workout_log_exercises = [];
   jest.mocked(fetchMapByIds).mockResolvedValue(new Map());
+  jest
+    .mocked(fetchByIds)
+    .mockImplementation(
+      async (_table, _column, ids) =>
+        (mockRows.workout_log_exercises as { workoutLogId: string }[]).filter((row) =>
+          ids.includes(row.workoutLogId)
+        ) as never
+    );
 });
 
 afterEach(() => {
@@ -79,6 +93,43 @@ describe('lexicalExerciseMatch', () => {
   });
 });
 
+const logged = [
+  { id: 'fx-barbell-bench', names: ['Barbell Bench Press - Medium Grip'], lastLoggedAt: 100 },
+  { id: 'fx-ohp', names: ['Overhead Press'], lastLoggedAt: 300 },
+  { id: 'fx-db-bench', names: ['Dumbbell Bench Press'], lastLoggedAt: 200 },
+  { id: 'fx-deadlift', names: ['Barbell Deadlift', 'Kreuzheben mit Langhantel'], lastLoggedAt: 50 },
+  { id: 'fx-chains', names: ['Bench Press with Chains'], lastLoggedAt: 10 },
+];
+
+describe('loggedExerciseMatch', () => {
+  it('finds a logged exercise whose name contains the words', () => {
+    expect(loggedExerciseMatch('How is my deadlift going?', logged)).toBe('fx-deadlift');
+  });
+
+  it('takes the most recently logged of several matches', () => {
+    expect(loggedExerciseMatch('How is my bench press going?', logged)).toBe('fx-db-bench');
+  });
+
+  it('prefers the longest run of words over a shorter one', () => {
+    expect(loggedExerciseMatch('my barbell bench press', logged)).toBe('fx-barbell-bench');
+  });
+
+  it('matches a name in another bundled language', () => {
+    expect(loggedExerciseMatch('Wie geht es mit meinem Kreuzheben voran?', logged)).toBe(
+      'fx-deadlift'
+    );
+  });
+
+  it('ignores a single short word', () => {
+    expect(loggedExerciseMatch('how am I doing with it', logged)).toBeNull();
+  });
+
+  it('returns null when nothing logged matches', () => {
+    expect(loggedExerciseMatch('how are my pull ups', logged)).toBeNull();
+    expect(loggedExerciseMatch('bench press', [])).toBeNull();
+  });
+});
+
 describe('resolveExercise lexical path', () => {
   it('matches a single exercise by its stored name', async () => {
     await expect(
@@ -90,6 +141,33 @@ describe('resolveExercise lexical path', () => {
     await expect(
       resolveExercise({ message: 'cable row', language: 'en-US', embedding: null })
     ).resolves.toBeNull();
+  });
+
+  it('falls back to the logged exercise whose name holds the words', async () => {
+    mockRows.exercises = [
+      ...mockRows.exercises,
+      { id: 'fx-bb-bench', name: 'Barbell Bench Press - Medium Grip', deletedAt: undefined },
+      { id: 'fx-machine-bench', name: 'Machine Bench Press', deletedAt: undefined },
+    ];
+    mockRows.workout_logs = [{ id: 'log-1', startedAt: 1000 }];
+    mockRows.workout_log_exercises = [{ workoutLogId: 'log-1', exerciseId: 'fx-bb-bench' }];
+
+    await expect(
+      resolveExercise({ message: 'how is my bench going', language: 'en-US', embedding: null })
+    ).resolves.toEqual({
+      exerciseId: 'fx-bb-bench',
+      name: 'Barbell Bench Press - Medium Grip',
+      score: 1,
+    });
+  });
+
+  it('settles an ambiguous name with the exercise that was logged', async () => {
+    mockRows.workout_logs = [{ id: 'log-1', startedAt: 1000 }];
+    mockRows.workout_log_exercises = [{ workoutLogId: 'log-1', exerciseId: 'fx-row-b' }];
+
+    await expect(
+      resolveExercise({ message: 'cable row', language: 'en-US', embedding: null })
+    ).resolves.toEqual({ exerciseId: 'fx-row-b', name: 'Cable Row', score: 1 });
   });
 
   it('matches a user alias', async () => {

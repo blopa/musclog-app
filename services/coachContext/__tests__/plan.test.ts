@@ -104,13 +104,49 @@ beforeEach(() => {
 });
 
 describe('retrievePlan', () => {
-  it('returns null for a date range', async () => {
+  it('reads from now for a range that includes today', async () => {
+    upcoming.mockResolvedValue([scheduled()]);
+
     const result = await retrievePlan(
-      request({ date: { kind: 'range', from: NOW, to: TOMORROW } })
+      request({
+        date: { kind: 'range', from: new Date(2026, 10, 30), to: new Date(2026, 11, 6) },
+      })
+    );
+
+    expect(upcoming).toHaveBeenCalledWith(NOW);
+    expect(result?.label).toBe('plan');
+  });
+
+  it('reads from the first day of a range that starts later', async () => {
+    upcoming.mockResolvedValue([scheduled()]);
+    const nextMonday = new Date(2026, 11, 7);
+
+    await retrievePlan(
+      request({ date: { kind: 'range', from: nextMonday, to: new Date(2026, 11, 13) } })
+    );
+
+    expect(upcoming).toHaveBeenCalledWith(nextMonday);
+  });
+
+  it('returns null for a range that has already ended', async () => {
+    const result = await retrievePlan(
+      request({
+        date: { kind: 'range', from: new Date(2026, 10, 23), to: new Date(2026, 10, 29) },
+      })
     );
 
     expect(result).toBeNull();
     expect(upcoming).not.toHaveBeenCalled();
+  });
+
+  it('keeps a range that ends today', async () => {
+    upcoming.mockResolvedValue([scheduled()]);
+
+    await retrievePlan(
+      request({ date: { kind: 'range', from: new Date(2026, 10, 27), to: new Date(2026, 11, 3) } })
+    );
+
+    expect(upcoming).toHaveBeenCalledWith(NOW);
   });
 
   it("reads the requested day's workout", async () => {

@@ -54,6 +54,7 @@ const coachRulesSchema = z
       appHelpMinScore: score,
       exerciseMinScore: score,
       exerciseMinMargin: score,
+      exerciseSingleWordMinChars: z.number().int().min(1).max(20),
     }),
   })
   .refine(

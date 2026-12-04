@@ -17,7 +17,8 @@ import {
   type PlanStatus,
   type PlanWorkout,
 } from '@/utils/coachContext/formatPlan';
-import type { ContextBlock, Retriever } from '@/utils/coachContext/types';
+import { localDayStartMs } from '@/utils/calendarDate';
+import type { ContextBlock, RetrieveRequest, Retriever } from '@/utils/coachContext/types';
 import { WARMUP_SET_TYPE } from '@/utils/workoutSetCompletion';
 
 function statusOf(item: TodayWorkout): PlanStatus {
@@ -122,12 +123,29 @@ async function readPlanWorkout(day: Date): Promise<PlanWorkout | null> {
   };
 }
 
-export const retrievePlan: Retriever = async (request): Promise<ContextBlock | null> => {
-  if (request.date?.kind === 'range') {
+function planDay({ date, now }: RetrieveRequest): Date | null {
+  if (!date) {
+    return now;
+  }
+
+  if (date.kind === 'day') {
+    return date.day;
+  }
+
+  const today = localDayStartMs(now);
+  if (date.to.getTime() < today) {
     return null;
   }
 
-  const day = request.date?.kind === 'day' ? request.date.day : request.now;
+  return date.from.getTime() > today ? date.from : now;
+}
+
+export const retrievePlan: Retriever = async (request): Promise<ContextBlock | null> => {
+  const day = planDay(request);
+  if (!day) {
+    return null;
+  }
+
   const [workout, trainingWeek] = await Promise.all([
     attempt('plan.workout', () => readPlanWorkout(day), null),
     attempt('plan.trainingWeek', () => readTrainingWeek(request.now), null),
