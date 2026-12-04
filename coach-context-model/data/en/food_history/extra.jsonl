@@ -1,0 +1,800 @@
+{"text":"pull up everything i had last friday pls","labels":["food_history"]}
+{"text":"was monday a low carb day for me","labels":["food_history"]}
+{"text":"did i actually have lunch on wednesday","labels":["food_history"]}
+{"text":"remind me what i put in sunday's smoothie","labels":["food_history"]}
+{"text":"how big was my breakfast two days ago","labels":["food_history"]}
+{"text":"wanna know my total intake from thursday","labels":["food_history"]}
+{"text":"which snacks did i have yesterday afternoon","labels":["food_history"]}
+{"text":"any chance i logged that burrito last night","labels":["food_history"]}
+{"text":"check my fats for last saturday","labels":["food_history"]}
+{"text":"was there anything after dinner in yesterday's log","labels":["food_history"]}
+{"text":"so i went out on friday and i cant remember what i ended up recording for the evening","labels":["food_history"]}
+{"text":"ok can you tell me roughly how many grams of carbs i got in on tuesday","labels":["food_history"]}
+{"text":"um the day before yesterday i had something with rice can you find what it was","labels":["food_history"]}
+{"text":"i forgot what i had before going to bed on sunday could you check that for me","labels":["food_history"]}
+{"text":"there was a day last week on thursday where i ate quite a lot what was the total","labels":["food_history"]}
+{"text":"pretty sure i tracked my breakfast yesterday morning but can you see what was in it","labels":["food_history"]}
+{"text":"just curious whether i managed to get a proper amount of protein in last monday","labels":["food_history"]}
+{"text":"right so on the first of december what did my meals actually add up to","labels":["food_history"]}
+{"text":"can we go back to saturday morning and see what i had with my coffee","labels":["food_history"]}
+{"text":"hang on did i record any food at all on the day before yesterday","labels":["food_history"]}
+{"text":"I am trying to recreate the sandwich I made on Monday. Could you tell me which ingredients I recorded?","labels":["food_history"]}
+{"text":"My stomach felt uncomfortable last Thursday, and I would like to know what meals I had that day.","labels":["food_history"]}
+{"text":"Could you show me the nutritional breakdown of the takeaway I logged on Saturday evening?","labels":["food_history"]}
+{"text":"I need to remember which yoghurt I was eating yesterday because I want to buy the same one.","labels":["food_history"]}
+{"text":"Please tell me the total quantity of chicken I consumed last Tuesday if I have registered it.","labels":["food_history"]}
+{"text":"Yesterday was unusually busy for me, so I would appreciate a summary of everything I managed to eat.","labels":["food_history"]}
+{"text":"I am not remembering properly what was my afternoon meal on Friday. Can you verify my records?","labels":["food_history"]}
+{"text":"Since I was travelling on Sunday, I would like to check how much of my food I actually recorded.","labels":["food_history"]}
+{"text":"Would you mind checking whether my meals from last Wednesday contained any vegetables at all?","labels":["food_history"]}
+{"text":"I cooked a curry three days ago and forgot the serving size I recorded. Could you find it?","labels":["food_history"]}
+{"text":"yesterday's snack breakdown","labels":["food_history"]}
+{"text":"my sunday brunch details","labels":["food_history"]}
+{"text":"need saturday's food total","labels":["food_history"]}
+{"text":"forgot my monday evening meal","labels":["food_history"]}
+{"text":"last night's damage in cals","labels":["food_history"]}
+{"text":"tuesday's actual intake pls","labels":["food_history"]}
+{"text":"everything from my friday lunch","labels":["food_history"]}
+{"text":"that pasta portion i logged wednesday","labels":["food_history"]}
+{"text":"my meals from four days back","labels":["food_history"]}
+{"text":"nutritional breakdown for last sunday","labels":["food_history"]}
+{"text":"am i averaging enough food this week","labels":["food_history"]}
+{"text":"whats my daily carb average for december","labels":["food_history"]}
+{"text":"count my fully logged days this month","labels":["food_history"]}
+{"text":"been under my cals often this fortnight?","labels":["food_history"]}
+{"text":"gimme my average intake since monday","labels":["food_history"]}
+{"text":"which day this week did i eat the most","labels":["food_history"]}
+{"text":"total food calories over the past 14 days pls","labels":["food_history"]}
+{"text":"have i been consistent w/ macros this month","labels":["food_history"]}
+{"text":"any blank food days in november","labels":["food_history"]}
+{"text":"whats the calorie range i've been eating in lately","labels":["food_history"]}
+{"text":"so looking at the whole of last month how many times did i actually stay within my calorie allowance","labels":["food_history"]}
+{"text":"i wonder what the average amount of food i eat on weekdays is over the last few weeks","labels":["food_history"]}
+{"text":"could you work out my protein per meal on average for the past seven days or so","labels":["food_history"]}
+{"text":"ok so take all the food i recorded in november and tell me what my average day looked like","labels":["food_history"]}
+{"text":"feels like ive missed a bunch of days tracking my meals this week can you see how many","labels":["food_history"]}
+{"text":"lets see whether i was mostly eating below my calorie allowance over the last couple of months","labels":["food_history"]}
+{"text":"what im interested in is how much of my energy came from fat over the previous week","labels":["food_history"]}
+{"text":"tell me which days i actually managed to get three meals in during the last ten days","labels":["food_history"]}
+{"text":"out of all the days ive tracked food this month how many were above two thousand calories","labels":["food_history"]}
+{"text":"um could you give me a rough idea of how regularly ive been recording dinner since september","labels":["food_history"]}
+{"text":"I have been travelling quite frequently this month. Could you summarize how consistent my recorded food intake has been?","labels":["food_history"]}
+{"text":"Before I go grocery shopping, I would like to understand how many meals I typically consumed per day last month.","labels":["food_history"]}
+{"text":"Please calculate the average of my daily calorie consumption for the previous two weeks, excluding days without any entries.","labels":["food_history"]}
+{"text":"I have been very busy at work recently and would like to know whether I have been skipping lunch more frequently.","labels":["food_history"]}
+{"text":"Could you identify the lowest and highest calorie days in my food diary for the past thirty days?","labels":["food_history"]}
+{"text":"For my own understanding, I would like to see the average proportion of protein, carbohydrates and fats I ate this month.","labels":["food_history"]}
+{"text":"I was making an effort to eat more regularly during November. How many days did I record all three main meals?","labels":["food_history"]}
+{"text":"Can you provide the mean calorie amount for my evening meals over the previous three weeks?","labels":["food_history"]}
+{"text":"I would appreciate knowing how often I exceeded my daily fat allowance throughout the last calendar month.","labels":["food_history"]}
+{"text":"As I am not very consistent with entering breakfast, can you check my frequency of breakfast logging during the past fortnight?","labels":["food_history"]}
+{"text":"november's worst eating day","labels":["food_history"]}
+{"text":"my weekly meal logging consistency","labels":["food_history"]}
+{"text":"last month's average dinner size","labels":["food_history"]}
+{"text":"need my fortnightly nutrition summary","labels":["food_history"]}
+{"text":"three weeks of eating stats pls","labels":["food_history"]}
+{"text":"my highest intake day this month","labels":["food_history"]}
+{"text":"weekend calorie averages for november","labels":["food_history"]}
+{"text":"this month's missing lunches","labels":["food_history"]}
+{"text":"daily fat consumption averaged over october","labels":["food_history"]}
+{"text":"been eating enough lately?","labels":["food_history"]}
+{"text":"am i normally a big breakfast eater","labels":["food_history"]}
+{"text":"do my meals tend to be carb heavy","labels":["food_history"]}
+{"text":"which meal usually has most of my cals","labels":["food_history"]}
+{"text":"reckon i snack too much based on my logs","labels":["food_history"]}
+{"text":"is skipping breakfast becoming a habit for me","labels":["food_history"]}
+{"text":"whats my most common lunch","labels":["food_history"]}
+{"text":"am i generally good at tracking everything","labels":["food_history"]}
+{"text":"do i tend to undereat on weekends","labels":["food_history"]}
+{"text":"where do most of my food calories come from","labels":["food_history"]}
+{"text":"are my dinners normally bigger than my lunches","labels":["food_history"]}
+{"text":"i get the feeling that most of my calories are coming in quite late in the evening is that true","labels":["food_history"]}
+{"text":"so when i eat breakfast am i generally having something substantial or is it usually just a little snack","labels":["food_history"]}
+{"text":"based on everything ive been putting in here would you say i eat quite a varied diet","labels":["food_history"]}
+{"text":"i cant really tell if im someone who eats a lot of small meals or a few big ones","labels":["food_history"]}
+{"text":"one thing im curious about is whether i actually get much protein from my main meals","labels":["food_history"]}
+{"text":"does it look like my eating is pretty consistent or am i all over the place with it","labels":["food_history"]}
+{"text":"i feel like im always eating the same stuff could you tell me what my usual meals are","labels":["food_history"]}
+{"text":"ok if you look through my food diary what do i generally forget to have with my meals","labels":["food_history"]}
+{"text":"would you say i tend to save most of my calories for the end of the day","labels":["food_history"]}
+{"text":"um i was wondering whether the weekends are where most of my overeating seems to happen","labels":["food_history"]}
+{"text":"I often feel hungry in the afternoon. Could you assess how substantial my usual lunches are based on my recorded meals?","labels":["food_history"]}
+{"text":"I am considering changing my shopping habits and would like to know which foods appear most frequently in my diary.","labels":["food_history"]}
+{"text":"Could you help me understand whether my regular eating pattern provides protein evenly throughout the day?","labels":["food_history"]}
+{"text":"When looking at my recorded nutrition, would you describe my normal diet as being relatively high in carbohydrates?","labels":["food_history"]}
+{"text":"I have the impression that I am not eating sufficient variety of vegetables. Does my food diary confirm this?","labels":["food_history"]}
+{"text":"Can you tell me which of my usual meals contributes the least towards my daily protein consumption?","labels":["food_history"]}
+{"text":"I would like to understand my normal eating behaviour, particularly whether my intake is different on working days and weekends.","labels":["food_history"]}
+{"text":"From the meals I have entered, please tell me whether I am normally consuming much more fat than carbohydrates.","labels":["food_history"]}
+{"text":"I am trying to understand where I can improve my diet. What are the recurring nutritional gaps in my records?","labels":["food_history"]}
+{"text":"Could you examine my usual snacks and let me know whether they account for a significant portion of my intake?","labels":["food_history"]}
+{"text":"my typical day of eating","labels":["food_history"]}
+{"text":"probably relying too much on snacks","labels":["food_history"]}
+{"text":"my usual breakfast macros","labels":["food_history"]}
+{"text":"wondering if i eat enough variety","labels":["food_history"]}
+{"text":"my most reliable source of protein","labels":["food_history"]}
+{"text":"seems like i always miss lunch","labels":["food_history"]}
+{"text":"my normal calorie distribution across meals","labels":["food_history"]}
+{"text":"am i a consistent food logger","labels":["food_history"]}
+{"text":"patterns in my evening snacking","labels":["food_history"]}
+{"text":"my recurring eating habits","labels":["food_history"]}
+{"text":"how often did i have pizza this month","labels":["food_history"]}
+{"text":"check my fibre intake since last monday","labels":["food_history"]}
+{"text":"have i eaten much salmon recently","labels":["food_history"]}
+{"text":"total grams of sugar i had last weekend","labels":["food_history"]}
+{"text":"when was the last time i had eggs","labels":["food_history"]}
+{"text":"how many beers did i log in november","labels":["food_history"]}
+{"text":"been getting much calcium this week?","labels":["food_history"]}
+{"text":"did i have more than 3 kebabs this month","labels":["food_history"]}
+{"text":"find all the days i had porridge last week","labels":["food_history"]}
+{"text":"any days with zero fruit this fortnight","labels":["food_history"]}
+{"text":"so ive been making a lot of peanut butter sandwiches lately how often have those actually been in my diary","labels":["food_history"]}
+{"text":"could you add up the amount of saturated fat ive recorded over the last few days for me","labels":["food_history"]}
+{"text":"im curious when the last time was that i had a full meal without any meat in it","labels":["food_history"]}
+{"text":"have i actually had any decent sources of iron in the food ive logged over the past week","labels":["food_history"]}
+{"text":"okay roughly how much milk have i gone through according to everything ive tracked since the start of the month","labels":["food_history"]}
+{"text":"feels like ive had chips with nearly every dinner this week is that actually what the records say","labels":["food_history"]}
+{"text":"count the number of protein shakes i had over the last fourteen days including the ones with breakfast","labels":["food_history"]}
+{"text":"how many times did my sodium go above twenty three hundred milligrams in the last month","labels":["food_history"]}
+{"text":"just wondering if ive actually had any beans or lentils at all in the last couple of weeks","labels":["food_history"]}
+{"text":"can you see how much of the sugar i recorded last week came from stuff i drank","labels":["food_history"]}
+{"text":"I have been experimenting with dairy-free meals. Could you check how often I still recorded dairy products over the last month?","labels":["food_history"]}
+{"text":"I would like to reduce my takeaway spending. Can you tell me how many takeaway meals I logged in November?","labels":["food_history"]}
+{"text":"Please review my intake of dietary fibre during the previous week and identify the days when I consumed very little.","labels":["food_history"]}
+{"text":"I bought a large bag of oats recently. Could you estimate how much of it I consumed from my recorded portions?","labels":["food_history"]}
+{"text":"I am trying to have fish more frequently, so please tell me how many fish meals are registered this month.","labels":["food_history"]}
+{"text":"Could you list the different fruits I have recorded eating over the past ten days?","labels":["food_history"]}
+{"text":"For the last seven days, I would like to know what percentage of my calorie intake was from alcoholic beverages.","labels":["food_history"]}
+{"text":"My intention was to eat less processed meat this month. Can you check how often it appeared in my meals?","labels":["food_history"]}
+{"text":"I am interested to know the average quantity of olive oil I have used per day over the previous month.","labels":["food_history"]}
+{"text":"Since I started buying cottage cheese regularly, I would like to see how much protein it contributed to my recent meals.","labels":["food_history"]}
+{"text":"my chocolate consumption last month","labels":["food_history"]}
+{"text":"past week's salt intake","labels":["food_history"]}
+{"text":"last recorded portion of hummus","labels":["food_history"]}
+{"text":"coffee frequency over the fortnight","labels":["food_history"]}
+{"text":"been smashing too many biscuits lately","labels":["food_history"]}
+{"text":"my november alcohol total","labels":["food_history"]}
+{"text":"vegetable-free days this month","labels":["food_history"]}
+{"text":"my sugar from drinks last week","labels":["food_history"]}
+{"text":"how often i've had granola lately","labels":["food_history"]}
+{"text":"recent peanut butter portions","labels":["food_history"]}
+{"text":"was yesterday's dinner bigger than normal for me","labels":["food_history"]}
+{"text":"did i eat way less on tuesday than monday","labels":["food_history"]}
+{"text":"last weekend felt bad was it worse than usual","labels":["food_history"]}
+{"text":"was my saturday breakfast unusually high cal","labels":["food_history"]}
+{"text":"did my protein drop between sunday and monday","labels":["food_history"]}
+{"text":"worried friday was my worst food day in ages","labels":["food_history"]}
+{"text":"am i eating more this week than last","labels":["food_history"]}
+{"text":"was thursday unusually low in fibre for me","labels":["food_history"]}
+{"text":"did i snack more yesterday than i normally do","labels":["food_history"]}
+{"text":"november vs october was my eating less consistent","labels":["food_history"]}
+{"text":"so i think i went a bit mad with the food on saturday how did it compare with my normal saturdays","labels":["food_history"]}
+{"text":"yesterday felt like i hardly ate anything was it actually that much lower than the day before","labels":["food_history"]}
+{"text":"im a little worried that my protein intake has fallen off this week could you compare it to last week","labels":["food_history"]}
+{"text":"when i had that massive lunch on wednesday did it put my overall intake much higher than normal","labels":["food_history"]}
+{"text":"not sure if its just me but was i having much more sugar last month than the month before","labels":["food_history"]}
+{"text":"so on sunday i felt like i couldnt stop snacking was that actually different from my usual weekends","labels":["food_history"]}
+{"text":"can you check if the amount of fat i ate on friday was way higher than what i usually have","labels":["food_history"]}
+{"text":"i thought i was eating better this week but are the actual numbers any different from the previous week","labels":["food_history"]}
+{"text":"that meal i had last night felt really heavy was the calorie count much bigger than my typical dinner","labels":["food_history"]}
+{"text":"um did my food logging get worse in november or was i missing just as many days in october","labels":["food_history"]}
+{"text":"I felt unusually full after eating on Tuesday. Could you compare my total intake that day with my normal daily average?","labels":["food_history"]}
+{"text":"The past weekend felt quite indulgent, and I am concerned that I consumed considerably more calories than during previous weekends.","labels":["food_history"]}
+{"text":"I was experiencing strong hunger on Wednesday. Please check if the amount of food I ate on Tuesday was lower than normal.","labels":["food_history"]}
+{"text":"Could you compare the protein content of my meals on Monday and Tuesday? I feel that Tuesday was particularly poor.","labels":["food_history"]}
+{"text":"I started eating out more frequently in November and would like to know whether my calorie consumption increased compared with October.","labels":["food_history"]}
+{"text":"My breakfast yesterday seemed much larger than usual. Can you put its calorie content into perspective using my previous breakfasts?","labels":["food_history"]}
+{"text":"I am worried that the quality of my eating became worse last week. How does my recorded nutrition compare with the previous week?","labels":["food_history"]}
+{"text":"On Friday I was hungry quite early in the afternoon. Could you compare Friday's lunch with what I normally have?","labels":["food_history"]}
+{"text":"Please check whether my recorded carbohydrate consumption during the holidays was substantially above my usual daily consumption.","labels":["food_history"]}
+{"text":"I have the feeling that I was missing more meals this month than the previous one. Can you confirm from my diary?","labels":["food_history"]}
+{"text":"yesterday felt worse than my usual eating day","labels":["food_history"]}
+{"text":"saturday's calories vs my normal saturday","labels":["food_history"]}
+{"text":"friday's fat intake seemed unusually high","labels":["food_history"]}
+{"text":"worried my lunches are getting smaller","labels":["food_history"]}
+{"text":"last week seems carbier than usual","labels":["food_history"]}
+{"text":"my protein trend between the last two weeks","labels":["food_history"]}
+{"text":"was sunday's takeaway exceptionally big","labels":["food_history"]}
+{"text":"more skipped breakfasts than last month?","labels":["food_history"]}
+{"text":"yesterday's sugar compared with my usual","labels":["food_history"]}
+{"text":"are my weekend binges getting bigger","labels":["food_history"]}
+{"text":"show me the stuff i ate on the 12th","labels":["food_history"]}
+{"text":"cant remember if i tracked my roast dinner sunday","labels":["food_history"]}
+{"text":"where did all my calories come from on monday","labels":["food_history"]}
+{"text":"look up my pre bed snack from tuesday","labels":["food_history"]}
+{"text":"need to know what i ordered last weds","labels":["food_history"]}
+{"text":"anything sweet in my food diary from friday?","labels":["food_history"]}
+{"text":"tell me my carb count for the 15th","labels":["food_history"]}
+{"text":"reckon i got enough to eat last night?","labels":["food_history"]}
+{"text":"bring up the lunch i logged 5 days ago","labels":["food_history"]}
+{"text":"which bread was i having on thurs","labels":["food_history"]}
+{"text":"there should be a meal with mashed potatoes that i recorded on monday night what else was on the plate","labels":["food_history"]}
+{"text":"wait a sec i think i had two protein bars yesterday could you look at what i put in","labels":["food_history"]}
+{"text":"trying to remember if i had anything to eat between lunch and tea on the day before yesterday","labels":["food_history"]}
+{"text":"on the twenty second of november did i get most of my calories from breakfast or dinner","labels":["food_history"]}
+{"text":"right i need the amount of rice i had with my chicken last sunday because im cooking that again","labels":["food_history"]}
+{"text":"apparently i ate out on tuesday but i cant remember which restaurant food i ended up logging","labels":["food_history"]}
+{"text":"give us a breakdown of the macros from that big cooked breakfast i had on saturday morning","labels":["food_history"]}
+{"text":"sorry what was the filling in the wrap i had for lunch a couple of days back","labels":["food_history"]}
+{"text":"yesterday around four in the afternoon i had a snack can you check what that was for me","labels":["food_history"]}
+{"text":"looking at my food from last friday was there anything in there that contained a lot of salt","labels":["food_history"]}
+{"text":"Having misplaced my receipt, I would like to check which supermarket meal I recorded for lunch last Wednesday.","labels":["food_history"]}
+{"text":"During my journey home on Sunday I ate several snacks, and I would like to know their combined calorie content.","labels":["food_history"]}
+{"text":"For the recipe I am preparing again, please find the quantity of minced beef that I recorded on Tuesday.","labels":["food_history"]}
+{"text":"Before I make another batch of soup, could you check the portion size I entered for my meal last Thursday?","labels":["food_history"]}
+{"text":"There was a dessert I particularly enjoyed last weekend. Could you remind me what I entered for Saturday evening?","labels":["food_history"]}
+{"text":"My digestion was not very good on Monday, so please show me all the ingredients I recorded eating that day.","labels":["food_history"]}
+{"text":"As I cannot remember my meals from the bank holiday, could you retrieve the food entries from that Monday?","labels":["food_history"]}
+{"text":"While preparing my shopping list, I realized I had forgotten which cereal I ate for breakfast three days ago.","labels":["food_history"]}
+{"text":"Would it be possible to retrieve the amount of protein contained in my evening meal from the sixth of November?","labels":["food_history"]}
+{"text":"Something I ate yesterday made me feel quite thirsty, and I would appreciate seeing the sodium content of those meals.","labels":["food_history"]}
+{"text":"pull yesterday's lunch apart nutritionally","labels":["food_history"]}
+{"text":"forgotten toppings on friday's jacket potato","labels":["food_history"]}
+{"text":"the cereal i had last wednesday","labels":["food_history"]}
+{"text":"sunday evening protein count","labels":["food_history"]}
+{"text":"need the ingredients from tuesday's salad","labels":["food_history"]}
+{"text":"my food entries for november 19th","labels":["food_history"]}
+{"text":"monday's leftover curry macros","labels":["food_history"]}
+{"text":"forgot what went into yesterday's omelette","labels":["food_history"]}
+{"text":"thursday's meals in chronological order","labels":["food_history"]}
+{"text":"everything i drank last saturday","labels":["food_history"]}
+{"text":"average cals for the last 90 days?","labels":["food_history"]}
+{"text":"sum up everything i've eaten since the 1st","labels":["food_history"]}
+{"text":"which meals have i missed this week","labels":["food_history"]}
+{"text":"rate my nutrition for the last 3 weeks","labels":["food_history"]}
+{"text":"only counting logged days whats my average prot","labels":["food_history"]}
+{"text":"how many days was i within 100 cals last month","labels":["food_history"]}
+{"text":"show my weekday eating stats for october","labels":["food_history"]}
+{"text":"any stretches of unlogged meals since september","labels":["food_history"]}
+{"text":"have my macros been steady over the fortnight","labels":["food_history"]}
+{"text":"whats my median daily calorie intake this month","labels":["food_history"]}
+{"text":"ive got a feeling that my meals have been getting bigger over the past six weeks can we check that","labels":["food_history"]}
+{"text":"forget about individual days for a second and just give me the average calories per day for the whole month","labels":["food_history"]}
+{"text":"take a look at my diary from the start of october until the end of november and summarize my eating","labels":["food_history"]}
+{"text":"how far off my protein allowance have i been on average for the past four weeks or thereabouts","labels":["food_history"]}
+{"text":"looking back over the last seven days was there a single day when i managed to hit every macro","labels":["food_history"]}
+{"text":"add together all the calories from the snacks ive recorded this week and let me know the total","labels":["food_history"]}
+{"text":"what percentage of the last thirty days did i actually manage to stay inside my calorie budget","labels":["food_history"]}
+{"text":"ive been trying not to skip meals so could you count how many breakfasts ive entered since the fifteenth","labels":["food_history"]}
+{"text":"over the last couple of months which week was the one where i consistently ate the most food","labels":["food_history"]}
+{"text":"just give me a quick rundown of how my eating changed from the beginning of november to the end","labels":["food_history"]}
+{"text":"Rather than focusing on a single day, I would appreciate an overview of my nutritional intake for the entire quarter.","labels":["food_history"]}
+{"text":"Because my work schedule changed recently, I would like to know whether I recorded fewer meals during the previous two weeks.","labels":["food_history"]}
+{"text":"For the purpose of reviewing my diet, could you calculate my average daily energy intake over the last calendar year?","labels":["food_history"]}
+{"text":"I am interested in understanding whether my daily protein consumption was particularly variable during the month of October.","labels":["food_history"]}
+{"text":"Please identify how many consecutive days I managed to keep my food diary complete during the previous month.","labels":["food_history"]}
+{"text":"Having returned from my holiday, I would like a nutritional summary of the meals I recorded while I was away last week.","labels":["food_history"]}
+{"text":"Can you calculate the average number of calories I consumed at breakfast during the first two weeks of November?","labels":["food_history"]}
+{"text":"My food intake feels quite irregular, so I would like to see the variation between my daily totals this month.","labels":["food_history"]}
+{"text":"Between the first and fifteenth of this month, how frequently did I manage to remain close to my calorie target?","labels":["food_history"]}
+{"text":"I would appreciate a breakdown of my average daily macros for each of the past four completed weeks.","labels":["food_history"]}
+{"text":"october's daily food averages","labels":["food_history"]}
+{"text":"my longest food logging streak last month","labels":["food_history"]}
+{"text":"christmas week's nutrition recap","labels":["food_history"]}
+{"text":"overall macro adherence since monday","labels":["food_history"]}
+{"text":"weekly breakdown of my logged meals","labels":["food_history"]}
+{"text":"weekdays only for november's calorie average","labels":["food_history"]}
+{"text":"missing food entries over the quarter","labels":["food_history"]}
+{"text":"my average lunch calories this fortnight","labels":["food_history"]}
+{"text":"need the last 60 days summarized","labels":["food_history"]}
+{"text":"number of over-budget days last month","labels":["food_history"]}
+{"text":"is my breakfast game any good","labels":["food_history"]}
+{"text":"do i tend to go hard on the carbs","labels":["food_history"]}
+{"text":"whats usually pushing me over my cals","labels":["food_history"]}
+{"text":"any particular foods i rely on too much","labels":["food_history"]}
+{"text":"are my snacks doing much for my protein","labels":["food_history"]}
+{"text":"where am i consistently falling short nutritionally","labels":["food_history"]}
+{"text":"notice any patterns in when i overeat?","labels":["food_history"]}
+{"text":"am i rubbish at logging drinks","labels":["food_history"]}
+{"text":"what does my average plate look like","labels":["food_history"]}
+{"text":"which of my meals is usually the fattiest","labels":["food_history"]}
+{"text":"from all the stuff ive logged can you tell whether i tend to eat more in the morning or at night","labels":["food_history"]}
+{"text":"ive got this habit of having something sweet after dinner does that show up much in my diary","labels":["food_history"]}
+{"text":"if you had to pick the three foods that make up most of my diet what would they be","labels":["food_history"]}
+{"text":"sometimes i feel like i hardly eat anything until the evening is that a pattern you can see","labels":["food_history"]}
+{"text":"be straight with me are the meals im putting in here actually giving me a decent amount of fibre","labels":["food_history"]}
+{"text":"it seems like whenever i go over my calories its because of snacks rather than proper meals am i right","labels":["food_history"]}
+{"text":"based on the way i normally eat which part of my day is the weakest when it comes to protein","labels":["food_history"]}
+{"text":"i tend to forget about the calories in drinks can you tell whether they make up much of my intake","labels":["food_history"]}
+{"text":"whenever i eat out i feel like i order the same thing what does my diary say about that","labels":["food_history"]}
+{"text":"would it be fair to say im getting most of my carbohydrates from bread rather than other things","labels":["food_history"]}
+{"text":"Although I try to eat a variety of meals, I suspect that my food choices are more repetitive than I realize.","labels":["food_history"]}
+{"text":"Looking at my normal eating patterns, could you tell me whether I consume most of my protein in a single meal?","labels":["food_history"]}
+{"text":"My afternoon energy levels are often quite poor, and I would like to understand the usual nutritional composition of my lunches.","labels":["food_history"]}
+{"text":"From my existing food records, please identify the foods that contribute the greatest share of my daily calorie consumption.","labels":["food_history"]}
+{"text":"I am attempting to eat more balanced meals, but I need your assessment of the general balance in my diary.","labels":["food_history"]}
+{"text":"Without looking only at my best eating days, would you say that my overall diet contains adequate variety?","labels":["food_history"]}
+{"text":"It would be helpful to know which foods I regularly eat that contribute very little protein to my overall intake.","labels":["food_history"]}
+{"text":"Considering the meals that I normally prepare, do I have a tendency to consume too much of my fat at dinner?","labels":["food_history"]}
+{"text":"A concern I have is that my usual food choices might be quite low in fibre. Could you check my records?","labels":["food_history"]}
+{"text":"Please assess whether the way I distribute my calories across meals is generally consistent from one day to another.","labels":["food_history"]}
+{"text":"my habitual sources of carbs","labels":["food_history"]}
+{"text":"usual suspects for my calorie overruns","labels":["food_history"]}
+{"text":"a profile of my normal diet","labels":["food_history"]}
+{"text":"protein seems uneven across my meals","labels":["food_history"]}
+{"text":"my average weekday breakfast","labels":["food_history"]}
+{"text":"too much of my usual food processed?","labels":["food_history"]}
+{"text":"common gaps in my food diary","labels":["food_history"]}
+{"text":"what i tend to order out","labels":["food_history"]}
+{"text":"my typical post dinner snacks","labels":["food_history"]}
+{"text":"patterns behind my missed macro targets","labels":["food_history"]}
+{"text":"add up the crisps i had this week","labels":["food_history"]}
+{"text":"any avocado in my logs since last friday","labels":["food_history"]}
+{"text":"when did i stop having my morning bagel","labels":["food_history"]}
+{"text":"whats my average sodium for the month","labels":["food_history"]}
+{"text":"count how many times i ate mcdonalds in october","labels":["food_history"]}
+{"text":"have i gone a whole week without fish","labels":["food_history"]}
+{"text":"which days did i have fizzy drinks last month","labels":["food_history"]}
+{"text":"total amount of cheese eaten this fortnight?","labels":["food_history"]}
+{"text":"did i get much potassium over the weekend","labels":["food_history"]}
+{"text":"show every time i logged a flat white","labels":["food_history"]}
+{"text":"you know those little flapjacks ive been having how many of them have i eaten since last weekend","labels":["food_history"]}
+{"text":"roughly speaking how much protein have i been getting just from eggs over the last seven days","labels":["food_history"]}
+{"text":"i keep buying those big tubs of greek yogurt how much have i recorded eating in the last month","labels":["food_history"]}
+{"text":"is there a day in the past fortnight where i actually managed to eat five different vegetables","labels":["food_history"]}
+{"text":"would you mind checking the last few weeks to see how regularly ive been having bacon with breakfast","labels":["food_history"]}
+{"text":"im trying to remember when i last logged a proper steak dinner was it sometime last week","labels":["food_history"]}
+{"text":"out of all the meals i had last month how many contained some kind of nuts or seeds","labels":["food_history"]}
+{"text":"could we see if ive been getting a lot of my calories from sauces and dressings this week","labels":["food_history"]}
+{"text":"somewhere in my food diary there should be quite a few entries for chicken tikka masala how many are there","labels":["food_history"]}
+{"text":"ive been drinking more coffee or at least i think i have can you count my cups for the past month","labels":["food_history"]}
+{"text":"To help plan my grocery budget, could you estimate how many pounds of chicken I consumed during the past month?","labels":["food_history"]}
+{"text":"My doctor asked about my dietary habits, so I would like to see my recorded daily sodium intake for the previous week.","labels":["food_history"]}
+{"text":"As part of an effort to eat more plant-based meals, please count the meals containing chickpeas that I recorded this month.","labels":["food_history"]}
+{"text":"I was given some homemade jam and would like to know how much of my recent sugar intake came from it.","labels":["food_history"]}
+{"text":"Could you determine the average amount of fibre I obtained from breakfast cereals over the previous fourteen days?","labels":["food_history"]}
+{"text":"I have been replacing sugary drinks with sparkling water. Does the number of soft drinks in my recent food diary reflect this?","labels":["food_history"]}
+{"text":"For my next shopping trip, please calculate the total quantity of pasta I entered in my food diary last month.","labels":["food_history"]}
+{"text":"Since I have been trying different sources of protein, could you list the types of fish I consumed in November?","labels":["food_history"]}
+{"text":"I would like to check whether I had any significant dietary sources of vitamin C during the previous seven days.","labels":["food_history"]}
+{"text":"There is a possibility that my consumption of energy drinks has increased. Could you count the entries since the beginning of November?","labels":["food_history"]}
+{"text":"past month's protein powder usage","labels":["food_history"]}
+{"text":"number of meatless lunches last week","labels":["food_history"]}
+{"text":"my most recent cottage cheese entry","labels":["food_history"]}
+{"text":"total caffeine recorded since monday","labels":["food_history"]}
+{"text":"last fortnight's burger count","labels":["food_history"]}
+{"text":"been having toast every morning lately?","labels":["food_history"]}
+{"text":"my recent omega three intake","labels":["food_history"]}
+{"text":"days i had takeaway in october","labels":["food_history"]}
+{"text":"how much mayo i've eaten recently","labels":["food_history"]}
+{"text":"november's total bread consumption","labels":["food_history"]}
+{"text":"friday felt excessive compared to my other weekdays","labels":["food_history"]}
+{"text":"was my lunch monday smaller than friday's","labels":["food_history"]}
+{"text":"have my snack cals crept up since october","labels":["food_history"]}
+{"text":"think i ate badly yesterday compared to normal","labels":["food_history"]}
+{"text":"did i get less veg last week than usual","labels":["food_history"]}
+{"text":"sunday felt like nonstop eating was it actually","labels":["food_history"]}
+{"text":"why was saturday so high compared with friday","labels":["food_history"]}
+{"text":"did my breakfasts get less nutritious this month","labels":["food_history"]}
+{"text":"reckon my sugar was worse than normal on weds","labels":["food_history"]}
+{"text":"is this week's protein average slipping already","labels":["food_history"]}
+{"text":"my meals on tuesday felt pretty unbalanced can you see if the macro split was different from what i normally eat","labels":["food_history"]}
+{"text":"compared with the previous weekend did i actually have that much more takeaway food this past saturday and sunday","labels":["food_history"]}
+{"text":"i was starving yesterday evening and im wondering if i had a much smaller lunch than i did the day before","labels":["food_history"]}
+{"text":"ever since the beginning of november i feel like my eating has gotten worse do the weekly averages reflect that","labels":["food_history"]}
+{"text":"tell me whether that enormous breakfast on sunday was really as calorie dense as i think compared to my usual one","labels":["food_history"]}
+{"text":"maybe im imagining things but it seems like the amount of protein in my dinners has dropped since last month","labels":["food_history"]}
+{"text":"on friday i felt like i was eating loads of salty food did my sodium actually spike above my usual intake","labels":["food_history"]}
+{"text":"last night i was surprised by how much i ate could you compare the whole day with my typical daily total","labels":["food_history"]}
+{"text":"i dont know why but my meals felt less filling last week were they lower in fibre than the week before","labels":["food_history"]}
+{"text":"the last couple of weekends felt really different food wise did i actually consume more on the most recent one","labels":["food_history"]}
+{"text":"After feeling rather sluggish on Monday, I wondered whether my carbohydrate consumption that day was unusually high compared with my normal intake.","labels":["food_history"]}
+{"text":"My meals seemed less substantial during the previous week, and I would appreciate a comparison with the week before that.","labels":["food_history"]}
+{"text":"Could you determine whether my restaurant meal last Thursday contributed considerably more calories than my typical evening meal at home?","labels":["food_history"]}
+{"text":"I have noticed that my food choices seem to have changed during November. Is my nutritional intake less balanced than in October?","labels":["food_history"]}
+{"text":"Having eaten several snacks on Tuesday, I am concerned that my total snack calories were substantially higher than my usual amount.","labels":["food_history"]}
+{"text":"When I compare how I felt after breakfast on Wednesday and Thursday, I wonder whether the two meals were nutritionally very different.","labels":["food_history"]}
+{"text":"The amount of food I consumed over the weekend felt unusually small. Could you compare it with my previous weekend's intake?","labels":["food_history"]}
+{"text":"I am concerned that my meals have contained fewer vegetables this month than last month. Please verify whether this is reflected in my records.","labels":["food_history"]}
+{"text":"Saturday's lunch left me feeling extremely full, so I would like to know how its nutritional content compares with my usual lunches.","labels":["food_history"]}
+{"text":"Since my eating routine changed last week, could you check whether my recorded intake became more variable than in the preceding weeks?","labels":["food_history"]}
+{"text":"tuesday's dinner seemed smaller than normal","labels":["food_history"]}
+{"text":"more junk food than the previous fortnight?","labels":["food_history"]}
+{"text":"worried about monday's unusual carb spike","labels":["food_history"]}
+{"text":"last month's protein consistency seems worse","labels":["food_history"]}
+{"text":"yesterday's lunch unusually low in protein?","labels":["food_history"]}
+{"text":"felt hungrier after saturday's breakfast than usual","labels":["food_history"]}
+{"text":"my worsening weekend food logging habits","labels":["food_history"]}
+{"text":"thursday's calories seemed way off my average","labels":["food_history"]}
+{"text":"last sunday's dessert bigger than usual?","labels":["food_history"]}
+{"text":"less balanced meals this week than last?","labels":["food_history"]}
+{"text":"what size was the latte i had yesterday","labels":["food_history"]}
+{"text":"find my food from the day after christmas","labels":["food_history"]}
+{"text":"how many tortillas did i eat last tues","labels":["food_history"]}
+{"text":"was my friday dinner actually logged twice","labels":["food_history"]}
+{"text":"need the weight of yesterday's baked potato","labels":["food_history"]}
+{"text":"did i have anything with my eggs monday","labels":["food_history"]}
+{"text":"which protein bar did i eat on saturday","labels":["food_history"]}
+{"text":"how much did that ramen set me back last night","labels":["food_history"]}
+{"text":"check whether i had seconds on sunday","labels":["food_history"]}
+{"text":"what time did i stop eating yesterday","labels":["food_history"]}
+{"text":"oh yeah that thing i made with tuna on thursday could you remind me what else i added to it","labels":["food_history"]}
+{"text":"i was at the airport on monday and bought something to eat have i got that in my diary","labels":["food_history"]}
+{"text":"theres a breakfast entry from about three days ago with pancakes in it can you tell me the calories","labels":["food_history"]}
+{"text":"wondering whether the milk in my coffee was included in the stuff i recorded yesterday morning","labels":["food_history"]}
+{"text":"quick question how much protein was in the chicken and chips i had on the twenty fifth","labels":["food_history"]}
+{"text":"my fridge was basically empty on friday so im trying to remember what i managed to put together for dinner","labels":["food_history"]}
+{"text":"when i went for brunch last sunday did i put down the orange juice as well as the food","labels":["food_history"]}
+{"text":"somewhere around last tuesday i made a big pot of chilli how much did i actually eat that night","labels":["food_history"]}
+{"text":"on boxing day how many different things did i end up recording in the snacks section","labels":["food_history"]}
+{"text":"if you go to my food diary for yesterday can you tell me when my first meal was","labels":["food_history"]}
+{"text":"The sandwich I had on Thursday was particularly good. Could you remind me which bread and fillings I recorded?","labels":["food_history"]}
+{"text":"To work out how much food I need to prepare, please retrieve my recorded portion of lasagne from last Sunday.","labels":["food_history"]}
+{"text":"My appetite was unusually poor on Tuesday, and I would like to know whether I recorded any substantial meals.","labels":["food_history"]}
+{"text":"Could you check what I consumed before midday on Wednesday? I cannot remember whether I had a proper breakfast.","labels":["food_history"]}
+{"text":"For my appointment tomorrow, I need a detailed account of the food and drinks I consumed yesterday.","labels":["food_history"]}
+{"text":"There was a brand of protein pudding I tried last Friday. Can you find which one I recorded?","labels":["food_history"]}
+{"text":"Since I want to prepare the same dish again, please check how many grams of noodles I ate on Monday.","labels":["food_history"]}
+{"text":"On the tenth of November, I believe I had several coffees. Could you confirm how many I entered?","labels":["food_history"]}
+{"text":"Would you check the calories of the sauce separately from the rest of the meal I recorded last Saturday?","labels":["food_history"]}
+{"text":"I cannot remember if I was eating anything after my evening meal yesterday, so please check the records.","labels":["food_history"]}
+{"text":"last tuesday's lunch ingredients","labels":["food_history"]}
+{"text":"amount of rice from yesterday's curry","labels":["food_history"]}
+{"text":"food total for november 28","labels":["food_history"]}
+{"text":"forgot the cheese in saturday's toastie","labels":["food_history"]}
+{"text":"monday's first recorded meal","labels":["food_history"]}
+{"text":"yesterday's eating window","labels":["food_history"]}
+{"text":"friday's fish and chips calories","labels":["food_history"]}
+{"text":"my recorded drinks on the 23rd","labels":["food_history"]}
+{"text":"that huge sunday roast portion","labels":["food_history"]}
+{"text":"wednesday's calories before lunchtime","labels":["food_history"]}
+{"text":"how much food have i logged since easter","labels":["food_history"]}
+{"text":"what percentage of my days are fully tracked","labels":["food_history"]}
+{"text":"average protein on weekdays this month pls","labels":["food_history"]}
+{"text":"which week in november had the lowest cals","labels":["food_history"]}
+{"text":"did i manage 150g prot most days last month","labels":["food_history"]}
+{"text":"how many days in a row did i eat breakfast","labels":["food_history"]}
+{"text":"am i averaging under 2k calories this fortnight","labels":["food_history"]}
+{"text":"list my untracked food days since last monday","labels":["food_history"]}
+{"text":"whats my typical meal count this month","labels":["food_history"]}
+{"text":"were my calorie totals stable throughout september","labels":["food_history"]}
+{"text":"instead of telling me about each day can you just work out my average lunch macros for the last month","labels":["food_history"]}
+{"text":"say we only look at the weekends in november how many calories was i getting per day on average","labels":["food_history"]}
+{"text":"out of the previous thirty days how many times did i end up having less than a hundred grams of protein","labels":["food_history"]}
+{"text":"ive kind of lost track of my eating since the holidays started can you summarize everything from that point","labels":["food_history"]}
+{"text":"would love to know how much food ive actually been getting through on an average week this year","labels":["food_history"]}
+{"text":"if you ignore the days when i didnt record any food what does my calorie average for october come to","labels":["food_history"]}
+{"text":"break down the last couple of weeks into days where i had enough protein and days where i didnt","labels":["food_history"]}
+{"text":"between last monday and last friday how much was i eating before six in the evening on average","labels":["food_history"]}
+{"text":"just wondering what the biggest difference was between my highest and lowest calorie days in the past month","labels":["food_history"]}
+{"text":"since i started tracking again how many days have i managed to record more than just one meal","labels":["food_history"]}
+{"text":"After several weeks of preparing meals at home, I would like to review my average calorie consumption during that time.","labels":["food_history"]}
+{"text":"Please calculate the percentage of recorded days during October on which my carbohydrate intake was within my intended range.","labels":["food_history"]}
+{"text":"For a more representative picture of my diet, could you show my median protein intake over the past three months?","labels":["food_history"]}
+{"text":"Throughout November I was working irregular hours, and I would like to know how frequently I recorded late evening meals.","labels":["food_history"]}
+{"text":"Could you summarize the frequency and size of my snacks during the first half of this month?","labels":["food_history"]}
+{"text":"To evaluate my recent eating habits, I would appreciate a daily breakdown of my nutritional intake for the previous calendar week.","labels":["food_history"]}
+{"text":"During the past month, on how many occasions did I manage to consume at least thirty grams of protein at breakfast?","labels":["food_history"]}
+{"text":"I am looking for the total difference between my recorded calorie intake and calorie allowance across the last fourteen days.","labels":["food_history"]}
+{"text":"Would you calculate my average daily fat consumption from the beginning of September until the end of October?","labels":["food_history"]}
+{"text":"As I sometimes forget to register my food, please tell me how many partially recorded days I had in November.","labels":["food_history"]}
+{"text":"six month nutrition overview","labels":["food_history"]}
+{"text":"weekly totals for my snack calories","labels":["food_history"]}
+{"text":"last month's protein target success rate","labels":["food_history"]}
+{"text":"my food diary coverage since august","labels":["food_history"]}
+{"text":"september's median daily intake","labels":["food_history"]}
+{"text":"average calories per logged meal","labels":["food_history"]}
+{"text":"days under 2000 cals this month","labels":["food_history"]}
+{"text":"my holiday eating stats","labels":["food_history"]}
+{"text":"completed food days over summer","labels":["food_history"]}
+{"text":"calorie consistency across the past month","labels":["food_history"]}
+{"text":"do i ever actually eat a proper breakfast","labels":["food_history"]}
+{"text":"is my normal lunch mostly carbs","labels":["food_history"]}
+{"text":"what foods keep showing up in my diary","labels":["food_history"]}
+{"text":"am i getting protein from actual meals or supplements","labels":["food_history"]}
+{"text":"which snacks are costing me the most cals","labels":["food_history"]}
+{"text":"do i normally eat anything between meals","labels":["food_history"]}
+{"text":"is my diet basically just chicken and rice","labels":["food_history"]}
+{"text":"how good am i at sticking to my macros","labels":["food_history"]}
+{"text":"do my lunches usually contain much fibre","labels":["food_history"]}
+{"text":"what's the biggest weakness in my eating habits","labels":["food_history"]}
+{"text":"im starting to think i get barely any calories until lunchtime can you tell if thats generally true","labels":["food_history"]}
+{"text":"whenever i have a high calorie day is there usually a particular kind of food responsible for it","labels":["food_history"]}
+{"text":"see if theres a pattern where i eat quite well during the day but then have loads of snacks at night","labels":["food_history"]}
+{"text":"if you were to describe my normal breakfast lunch and dinner from what i log what would you say","labels":["food_history"]}
+{"text":"are the foods im eating actually giving me a broad range of nutrients or am i missing a few important ones","labels":["food_history"]}
+{"text":"people keep telling me i dont eat enough vegetables and im wondering if thats obvious from what i normally record","labels":["food_history"]}
+{"text":"judging by the meals ive entered do i normally have bigger portions when i eat at home or eat out","labels":["food_history"]}
+{"text":"whats interesting to me is whether i tend to have enough protein whenever i actually sit down for a meal","labels":["food_history"]}
+{"text":"i dont really have a set breakfast but is there something i seem to choose more often than everything else","labels":["food_history"]}
+{"text":"wonder if my diary makes it look like im constantly drinking my calories rather than eating them","labels":["food_history"]}
+{"text":"Please identify any recurring food choices that appear to account for a disproportionately large share of my saturated fat intake.","labels":["food_history"]}
+{"text":"My mornings are frequently rushed, so I would like to understand whether my usual breakfasts provide much nutritional value.","labels":["food_history"]}
+{"text":"Based on the food entries I have accumulated, could you describe the balance between animal and plant sources in my diet?","labels":["food_history"]}
+{"text":"When reviewing my nutrition records as a whole, do you notice any particular meal that is consistently less balanced?","labels":["food_history"]}
+{"text":"I would like to understand which of my regular foods are actually helping me meet my daily protein requirements.","labels":["food_history"]}
+{"text":"An issue for me is that I often feel hungry between meals. Are my usual meals particularly small in volume?","labels":["food_history"]}
+{"text":"Can you assess whether my eating habits indicate that I regularly consume foods containing a reasonable amount of calcium?","labels":["food_history"]}
+{"text":"I am curious about my tendency to eat the same meals repeatedly and would appreciate an analysis of this pattern.","labels":["food_history"]}
+{"text":"Looking beyond individual calorie totals, please tell me whether the foods I commonly eat provide a reasonably varied nutritional profile.","labels":["food_history"]}
+{"text":"Before changing my usual snacks, I would like to understand their contribution to my overall sugar and fat consumption.","labels":["food_history"]}
+{"text":"my go-to foods when overeating","labels":["food_history"]}
+{"text":"typical gap between my meals","labels":["food_history"]}
+{"text":"where my protein normally comes from","labels":["food_history"]}
+{"text":"usual balance of sweet and savoury foods","labels":["food_history"]}
+{"text":"my habit of skipping morning meals","labels":["food_history"]}
+{"text":"most repetitive meals in my diary","labels":["food_history"]}
+{"text":"my usual sources of dietary fat","labels":["food_history"]}
+{"text":"how complete my typical food day is","labels":["food_history"]}
+{"text":"common foods behind my sugar intake","labels":["food_history"]}
+{"text":"normally eating enough before midday?","labels":["food_history"]}
+{"text":"how many croissants have i had since monday","labels":["food_history"]}
+{"text":"check when i last ate a banana","labels":["food_history"]}
+{"text":"what's my kimchi consumption been like this month","labels":["food_history"]}
+{"text":"did i eat any red meat last fortnight","labels":["food_history"]}
+{"text":"how often have i logged bubble tea lately","labels":["food_history"]}
+{"text":"total amount of butter i ate in november","labels":["food_history"]}
+{"text":"any decent magnesium sources in last week's food","labels":["food_history"]}
+{"text":"how many bags of popcorn have i tracked","labels":["food_history"]}
+{"text":"have i had much stuff containing added sugar lately","labels":["food_history"]}
+{"text":"when was my last full sugar coke","labels":["food_history"]}
+{"text":"the big bags of frozen berries ive been buying how much of those have i entered over the past month","labels":["food_history"]}
+{"text":"can we count all the cups of tea ive had with sugar since the beginning of this week","labels":["food_history"]}
+{"text":"i think ive been having a lot of those ready made sandwiches could you see how many times ive logged them","labels":["food_history"]}
+{"text":"how much of my protein over the last month came specifically from whey rather than other things ive eaten","labels":["food_history"]}
+{"text":"curious whether ive eaten spinach at all since i last went grocery shopping about two weeks ago","labels":["food_history"]}
+{"text":"theres probably a fair amount of oil in the stuff ive logged recently can you give me a total for that","labels":["food_history"]}
+{"text":"rough estimate of how many grams of chocolate ive got through since the start of december based on my entries","labels":["food_history"]}
+{"text":"im trying to remember how many nights in the last week i had a glass of wine with my dinner","labels":["food_history"]}
+{"text":"could you figure out whether i had any days this month where i didnt eat anything containing gluten","labels":["food_history"]}
+{"text":"not sure how often ive been having baked beans for breakfast can you go through the entries for november","labels":["food_history"]}
+{"text":"For practical shopping purposes, please determine how much ground turkey I have consumed over the previous four weeks.","labels":["food_history"]}
+{"text":"I have been adding seeds to my breakfast and would like to know how regularly I recorded them this month.","labels":["food_history"]}
+{"text":"Could you extract the nutritional contribution of the cheese I consumed throughout November, particularly its protein and fat content?","labels":["food_history"]}
+{"text":"As I am trying to eat less salty snacks, please count the occasions on which I recorded crisps last month.","labels":["food_history"]}
+{"text":"My nutritionist asked how frequently I consume legumes, so I would appreciate a summary of my entries from the previous month.","labels":["food_history"]}
+{"text":"During the past fortnight, have I recorded a reasonable variety of whole grain foods or mostly refined grain products?","labels":["food_history"]}
+{"text":"I would like to see how much of my carbohydrate intake last week was attributable to potatoes and sweet potatoes.","labels":["food_history"]}
+{"text":"Since the beginning of October, on approximately how many occasions have I entered instant noodles as one of my meals?","labels":["food_history"]}
+{"text":"Would you determine my average daily consumption of vitamin A from the foods I have recorded this month?","labels":["food_history"]}
+{"text":"For an overview of my recent habits, please count the number of different vegetable types I ate during November.","labels":["food_history"]}
+{"text":"amount of maple syrup used lately","labels":["food_history"]}
+{"text":"my recorded portions of sourdough","labels":["food_history"]}
+{"text":"weekly count of fried breakfasts","labels":["food_history"]}
+{"text":"last month's total egg consumption","labels":["food_history"]}
+{"text":"frequency of my sushi orders","labels":["food_history"]}
+{"text":"recent intake of leafy greens","labels":["food_history"]}
+{"text":"days with alcohol since thanksgiving","labels":["food_history"]}
+{"text":"my fibre from beans this week","labels":["food_history"]}
+{"text":"last recorded serving of mashed potatoes","labels":["food_history"]}
+{"text":"monthly calories from salad dressings","labels":["food_history"]}
+{"text":"felt off after friday's lunch was it unusually fatty","labels":["food_history"]}
+{"text":"have i been eating less fruit than last month","labels":["food_history"]}
+{"text":"monday felt like a write off nutritionally was it","labels":["food_history"]}
+{"text":"were my calories more consistent before the holidays","labels":["food_history"]}
+{"text":"did tuesday's snacks outweigh my usual dinner","labels":["food_history"]}
+{"text":"worried i had more sugar sunday than all weekend","labels":["food_history"]}
+{"text":"is my breakfast protein worse on weekends now","labels":["food_history"]}
+{"text":"did i eat more processed stuff in november","labels":["food_history"]}
+{"text":"was yesterday the lowest ive eaten all week","labels":["food_history"]}
+{"text":"have my portions got bigger since september","labels":["food_history"]}
+{"text":"after that big meal on monday i was convinced id eaten loads more than sunday can you check both days","labels":["food_history"]}
+{"text":"something about my food on thursday felt really different could you tell me what changed compared to the day before","labels":["food_history"]}
+{"text":"starting to worry that im getting almost all my carbs from sugary things compared with how i was eating last month","labels":["food_history"]}
+{"text":"my stomach was rumbling all morning yesterday and im wondering if my breakfast had a lot less protein than usual","labels":["food_history"]}
+{"text":"the snacks i had on saturday seemed to add up ridiculously quickly did they actually contain more calories than fridays snacks","labels":["food_history"]}
+{"text":"lately ive been eating more often but i cant tell if that means more calories overall compared to the previous month","labels":["food_history"]}
+{"text":"was there a big difference in the fibre i got on sunday and monday because i felt pretty different afterwards","labels":["food_history"]}
+{"text":"i thought my evening meals were getting healthier but could you compare the saturated fat in them with last months","labels":["food_history"]}
+{"text":"after looking at what i ate on the weekend im worried that my weekday meals are considerably less balanced than those","labels":["food_history"]}
+{"text":"im getting the impression that i missed more meals in the second half of november can you compare the two halves","labels":["food_history"]}
+{"text":"During the previous two weekends I felt quite different after eating, so I would appreciate a comparison of my nutritional intake.","labels":["food_history"]}
+{"text":"Having felt particularly hungry on Thursday, I would like to know whether Wednesday's evening meal was smaller than my average dinner.","labels":["food_history"]}
+{"text":"My recent breakfasts do not seem as satisfying as they were in October. Could you compare their average nutritional composition?","labels":["food_history"]}
+{"text":"Please examine whether the amount of added sugar in my meals last Tuesday was considerably higher than my typical daily intake.","labels":["food_history"]}
+{"text":"Since returning from my holiday, I have been concerned that my eating habits are worse than they were before I left.","labels":["food_history"]}
+{"text":"The takeaway I ate yesterday felt unusually large, and I would like to compare its portion size with my previous orders.","labels":["food_history"]}
+{"text":"I suspect that my intake of dietary fibre declined during the second week of November. Could you compare the weekly averages?","labels":["food_history"]}
+{"text":"Although Friday felt like a reasonable day of eating, I am concerned that its calorie distribution was less balanced than usual.","labels":["food_history"]}
+{"text":"On Monday I felt more satisfied after my meals than on Sunday. Were my recorded meals significantly different in nutritional composition?","labels":["food_history"]}
+{"text":"I am concerned about my recent reliance on convenience foods. Has their contribution to my calorie intake increased since last month?","labels":["food_history"]}
+{"text":"worried my dinners are becoming less balanced","labels":["food_history"]}
+{"text":"yesterday's portions seemed bigger across the board","labels":["food_history"]}
+{"text":"unusual lack of veggies last saturday?","labels":["food_history"]}
+{"text":"my increasing reliance on evening snacks","labels":["food_history"]}
+{"text":"thursday's lunch felt unusually light","labels":["food_history"]}
+{"text":"more calories from drinks than last month?","labels":["food_history"]}
+{"text":"sunday's macros looked worse than normal","labels":["food_history"]}
+{"text":"concerned about declining breakfast protein","labels":["food_history"]}
+{"text":"friday's meals seemed less varied than usual","labels":["food_history"]}
+{"text":"my recent increase in takeaway calories","labels":["food_history"]}
+{"text":"can u dig out my lunch from the 8th","labels":["food_history"]}
+{"text":"what did i have alongside the fajitas last night","labels":["food_history"]}
+{"text":"did i get through that whole pizza on friday","labels":["food_history"]}
+{"text":"need my protein total from new year's day","labels":["food_history"]}
+{"text":"anything logged between 6 and 9 yesterday evening","labels":["food_history"]}
+{"text":"which soup did i have last tues pls","labels":["food_history"]}
+{"text":"did my coffee count towards monday's total","labels":["food_history"]}
+{"text":"how many scoops of whey did i have wednesday","labels":["food_history"]}
+{"text":"was there a second helping in my sunday log","labels":["food_history"]}
+{"text":"calories from the muffin i ate 2 days back?","labels":["food_history"]}
+{"text":"a couple of mornings ago i made overnight oats with something different in them can you remind me what i used","labels":["food_history"]}
+{"text":"yeah so the night we had the barbecue which was last saturday what did i actually put down for food","labels":["food_history"]}
+{"text":"i need to know whether i counted the cooking oil when i recorded my scrambled eggs yesterday","labels":["food_history"]}
+{"text":"sometime on wednesday i had a snack that was about two hundred calories could you find it for me","labels":["food_history"]}
+{"text":"basically i want to know what i consumed after lunch on the twenty third because i cant remember much","labels":["food_history"]}
+{"text":"oh before i forget could you check how much of that cheesecake i ended up having on sunday","labels":["food_history"]}
+{"text":"ive got some chicken left in the fridge and i want to see how much i used for dinner yesterday","labels":["food_history"]}
+{"text":"when i made the tacos last thursday did i record the guacamole as a separate thing or not","labels":["food_history"]}
+{"text":"on monday evening i think i logged some kind of frozen meal can you find the name of it","labels":["food_history"]}
+{"text":"if i remember right i had breakfast quite late on friday could you see what time i entered it","labels":["food_history"]}
+{"text":"My friend asked for the recipe I prepared yesterday, but I need to check which quantities I entered in my food diary.","labels":["food_history"]}
+{"text":"Could you retrieve the fat content of the two meals I recorded while travelling last Tuesday?","labels":["food_history"]}
+{"text":"The bread I tried over the weekend was delicious, and I would like to know which product I logged on Sunday.","labels":["food_history"]}
+{"text":"Before ordering the same meal again, I would like to check the nutritional information I recorded for last Friday's burrito bowl.","labels":["food_history"]}
+{"text":"I am looking for the quantity of cooked rice that I registered with my dinner on the ninth of November.","labels":["food_history"]}
+{"text":"After having some digestive discomfort yesterday, I want to identify whether any dairy products were included in my meals.","labels":["food_history"]}
+{"text":"Please retrieve the food I recorded during the afternoon on Monday, as I need to remember what I brought to work.","labels":["food_history"]}
+{"text":"For Thursday of last week, could you separate the calories from my drinks from those in the actual food?","labels":["food_history"]}
+{"text":"I wish to repeat the meal from Saturday evening, but I do not remember the exact portion of meat I entered.","labels":["food_history"]}
+{"text":"Would you tell me what I had alongside my coffee yesterday morning? I remember recording something from the bakery.","labels":["food_history"]}
+{"text":"forgot the brand of yesterday's yoghurt","labels":["food_history"]}
+{"text":"my food before noon last friday","labels":["food_history"]}
+{"text":"calorie cost of tuesday's kebab","labels":["food_history"]}
+{"text":"that bread roll from sunday's log","labels":["food_history"]}
+{"text":"quantity of milk in yesterday's cereal","labels":["food_history"]}
+{"text":"need monday's takeaway order details","labels":["food_history"]}
+{"text":"all my food on halloween","labels":["food_history"]}
+{"text":"last thursday's breakfast protein breakdown","labels":["food_history"]}
+{"text":"amount of pasta i ate wednesday","labels":["food_history"]}
+{"text":"everything after dinner last friday","labels":["food_history"]}
+{"text":"percentage of days i hit my cals in october?","labels":["food_history"]}
+{"text":"can i see my yearly average for protein","labels":["food_history"]}
+{"text":"which month did i eat the most","labels":["food_history"]}
+{"text":"show me days with no dinner this week","labels":["food_history"]}
+{"text":"did i stay within 10g of my macros often","labels":["food_history"]}
+{"text":"compare my daily meal totals across november","labels":["food_history"]}
+{"text":"what were my food stats during half term","labels":["food_history"]}
+{"text":"how much did i eat between christmas and new year","labels":["food_history"]}
+{"text":"count days i went over 2500 cals this month","labels":["food_history"]}
+{"text":"any improvement in my food tracking since august","labels":["food_history"]}
+{"text":"for every week since the start of october can you tell me how much protein i was eating per day","labels":["food_history"]}
+{"text":"i dont need the individual meals just the average amount of calories ive been getting from breakfast over the last month","labels":["food_history"]}
+{"text":"could you work out what proportion of my meals were snacks over the course of the last two weeks","labels":["food_history"]}
+{"text":"im curious about how often ive managed to get within fifty calories of my budget since i began tracking","labels":["food_history"]}
+{"text":"go through the first ten days of november and let me know which ones had gaps in the food diary","labels":["food_history"]}
+{"text":"so across a typical weekend this past month how much food was i consuming compared with an average weekday","labels":["food_history"]}
+{"text":"give me the total amount of protein ive logged over the last seven complete days rather than the daily average","labels":["food_history"]}
+{"text":"if you split the last month into weeks which one was i most consistent with eating enough at every meal","labels":["food_history"]}
+{"text":"some weeks i forget to put everything in can you identify the ones where my food records are particularly sparse","labels":["food_history"]}
+{"text":"over the summer how many times did i end up recording more than three thousand calories in a day","labels":["food_history"]}
+{"text":"As my routine has changed during the winter, I would like an overview of my daily calorie distribution since November began.","labels":["food_history"]}
+{"text":"Please calculate how many days during the last quarter I successfully met both my carbohydrate and protein requirements.","labels":["food_history"]}
+{"text":"I am interested in the typical calorie content of the meals I consumed during my lunch breaks over the previous month.","labels":["food_history"]}
+{"text":"To understand my long-term nutritional habits, could you provide the average daily food intake for each of the past six months?","labels":["food_history"]}
+{"text":"For the dates between the seventh and twenty-first of October, please identify how regularly I recorded a morning meal.","labels":["food_history"]}
+{"text":"Recently my eating schedule has been unpredictable, and I would appreciate a summary of my meal times during the previous fortnight.","labels":["food_history"]}
+{"text":"Would you identify which days during the past thirty days I managed to meet all three of my macronutrient targets?","labels":["food_history"]}
+{"text":"I am curious to know the difference between my average daily calorie intake on Saturdays and Sundays throughout this year.","labels":["food_history"]}
+{"text":"Having completed another month of tracking, I would like to review how frequently my meals contained a substantial protein source.","labels":["food_history"]}
+{"text":"Could you provide a cumulative total of the calories I recorded during the four weeks immediately preceding my holiday?","labels":["food_history"]}
+{"text":"last quarter's food diary completeness","labels":["food_history"]}
+{"text":"annual average of my daily macros","labels":["food_history"]}
+{"text":"november's most balanced eating week","labels":["food_history"]}
+{"text":"my weekend protein averages since june","labels":["food_history"]}
+{"text":"daily food totals for the school holidays","labels":["food_history"]}
+{"text":"number of breakfasts logged this year","labels":["food_history"]}
+{"text":"my typical calorie intake during october","labels":["food_history"]}
+{"text":"weekly frequency of missed lunches","labels":["food_history"]}
+{"text":"nutritional averages for my vacation days","labels":["food_history"]}
+{"text":"longest gap in my food records","labels":["food_history"]}
+{"text":"do i mostly get my fats from junk food","labels":["food_history"]}
+{"text":"which things i eat are actually nutritious","labels":["food_history"]}
+{"text":"am i rubbish at hitting my fibre","labels":["food_history"]}
+{"text":"what kind of breakfast do i gravitate towards","labels":["food_history"]}
+{"text":"do my snacks usually have any protein","labels":["food_history"]}
+{"text":"where could my regular meals use more variety","labels":["food_history"]}
+{"text":"is my normal diet pretty much beige food","labels":["food_history"]}
+{"text":"what do i keep eating that pushes up my fats","labels":["food_history"]}
+{"text":"do i usually have dessert after meals","labels":["food_history"]}
+{"text":"are my morning meals generally sweet or savoury","labels":["food_history"]}
+{"text":"does my food diary suggest i eat a lot of stuff straight out of packets instead of cooking proper meals","labels":["food_history"]}
+{"text":"the thing i want to figure out is whether im normally getting enough protein without having to drink a shake","labels":["food_history"]}
+{"text":"looking at what i regularly have for lunch am i getting a decent mix of stuff or mostly just sandwiches","labels":["food_history"]}
+{"text":"i have a suspicion that im not counting the little things i eat between meals very consistently is that noticeable","labels":["food_history"]}
+{"text":"if someone asked what sort of diet i follow what would you tell them based on all my food entries","labels":["food_history"]}
+{"text":"can you spot any particular kinds of food that i tend to have when my calories end up unusually high","labels":["food_history"]}
+{"text":"generally speaking how much of what i eat comes from fruits and vegetables rather than meat and dairy","labels":["food_history"]}
+{"text":"when you look at my diary as a whole do my breakfasts look like theyre missing something obvious","labels":["food_history"]}
+{"text":"i always seem to be making myself another snack after dinner is that something i do most days","labels":["food_history"]}
+{"text":"without me having to list out everything i eat could you tell me which foods i seem to depend on","labels":["food_history"]}
+{"text":"My normal lunches do not seem particularly satisfying, and I would like you to assess their typical nutritional content.","labels":["food_history"]}
+{"text":"Using my food diary as a reference, please explain whether my regular sources of carbohydrates are mostly refined or whole grains.","labels":["food_history"]}
+{"text":"I would appreciate an indication of whether my daily energy intake tends to be spread across meals or concentrated into snacks.","labels":["food_history"]}
+{"text":"There may be a pattern in the foods I choose when eating breakfast away from home. Could you investigate my entries?","labels":["food_history"]}
+{"text":"Although I try to include protein with every meal, I would like to know if my records generally support that impression.","labels":["food_history"]}
+{"text":"Can you identify which food groups are rarely represented in the meals I normally consume?","labels":["food_history"]}
+{"text":"My usual eating routine involves preparing food in advance, and I wonder how much nutritional variety those meals actually contain.","labels":["food_history"]}
+{"text":"Please tell me whether the foods I commonly eat are sufficient sources of the major dietary minerals.","labels":["food_history"]}
+{"text":"I am not sure if my everyday meals contain enough vegetables, so I would appreciate your opinion based on my diary.","labels":["food_history"]}
+{"text":"Before replacing any of my regular foods, I would like to understand which ones contribute most effectively to my protein intake.","labels":["food_history"]}
+{"text":"habitual high calorie extras in my meals","labels":["food_history"]}
+{"text":"my regular breakfast ingredients","labels":["food_history"]}
+{"text":"usual frequency of eating after midnight","labels":["food_history"]}
+{"text":"biggest contributors to my dietary sodium","labels":["food_history"]}
+{"text":"generally missing protein at lunchtime?","labels":["food_history"]}
+{"text":"food groups i hardly ever eat","labels":["food_history"]}
+{"text":"my typical portion of carbs","labels":["food_history"]}
+{"text":"regular foods with lots of saturated fat","labels":["food_history"]}
+{"text":"my eating pattern on workdays","labels":["food_history"]}
+{"text":"usual amount of food before dinner","labels":["food_history"]}
+{"text":"have i gone through a kilo of skyr this week","labels":["food_history"]}
+{"text":"how much of my protein came from tofu lately","labels":["food_history"]}
+{"text":"when did i last log a greggs sausage roll","labels":["food_history"]}
+{"text":"count the cans of monster i had last month","labels":["food_history"]}
+{"text":"been having loads of white bread lately?","labels":["food_history"]}
+{"text":"check how many falafel wraps i've had this month","labels":["food_history"]}
+{"text":"any foods with vitamin d in my recent logs","labels":["food_history"]}
+{"text":"how much coconut milk did i use last week","labels":["food_history"]}
+{"text":"did i have almonds at all in november","labels":["food_history"]}
+{"text":"total up my teaspoons of honey since monday","labels":["food_history"]}
+{"text":"im fairly sure i bought a pound of ground beef last weekend can you see how much ive logged eating since then","labels":["food_history"]}
+{"text":"have i been having enough different kinds of fruit or is it just apples and bananas that ive recorded this month","labels":["food_history"]}
+{"text":"i started drinking kombucha a little while back could you check how many bottles ive actually put in the diary","labels":["food_history"]}
+{"text":"how much of the fat ive eaten this week is from peanut butter because i seem to be using loads","labels":["food_history"]}
+{"text":"could you tell me the last date i recorded a meal that had prawns in it i cant seem to remember","labels":["food_history"]}
+{"text":"im trying to see how many times i bought food from a chippy over the past month based on what i logged","labels":["food_history"]}
+{"text":"all those little bags of trail mix ive been having in the afternoon what do their calories add up to this week","labels":["food_history"]}
+{"text":"go back through the last ten days and check whether any of the meals i recorded had mushrooms in them","labels":["food_history"]}
+{"text":"there seems to be a lot of turkey in my diet recently could you give me a rough total in pounds","labels":["food_history"]}
+{"text":"im wondering whether ive eaten anything fermented in the past couple of weeks other than the yogurt i usually have","labels":["food_history"]}
+{"text":"I have been buying a considerable amount of halloumi recently. Could you calculate the total quantity I recorded eating this month?","labels":["food_history"]}
+{"text":"Since I am trying to introduce more pulses into my diet, please count my recorded servings of lentils during the previous fortnight.","labels":["food_history"]}
+{"text":"My consumption of mayonnaise may be contributing more calories than I realize. Could you summarize my recorded quantities from November?","labels":["food_history"]}
+{"text":"Please identify the occasions on which I recorded drinking cider over the past two months.","labels":["food_history"]}
+{"text":"To help me plan my shopping, I would like to know how much chicken breast I consumed during the previous seven days.","labels":["food_history"]}
+{"text":"I recently switched to a different breakfast cereal. Can you tell me how frequently I have recorded bran flakes this month?","labels":["food_history"]}
+{"text":"As I am interested in my intake of healthy fats, could you summarize my recorded consumption of nuts during October?","labels":["food_history"]}
+{"text":"Would you calculate the average amount of lactose-containing dairy products I recorded per day during the last fourteen days?","labels":["food_history"]}
+{"text":"My food choices recently included more curries, and I would like to determine how many times I entered one since September.","labels":["food_history"]}
+{"text":"Could you review the previous week's meals and identify the foods responsible for most of my recorded cholesterol intake?","labels":["food_history"]}
+{"text":"last month's biscuit calories","labels":["food_history"]}
+{"text":"my usual weekly consumption of berries","labels":["food_history"]}
+{"text":"recent frequency of protein pudding","labels":["food_history"]}
+{"text":"total grams of butter since christmas","labels":["food_history"]}
+{"text":"my last recorded doner kebab","labels":["food_history"]}
+{"text":"number of coffees with syrup this month","labels":["food_history"]}
+{"text":"iron rich foods i've eaten recently","labels":["food_history"]}
+{"text":"recorded servings of rice this fortnight","labels":["food_history"]}
+{"text":"my october intake of dark chocolate","labels":["food_history"]}
+{"text":"last week's calories from cooking oil","labels":["food_history"]}
+{"text":"was my saturday lunch unusually salty","labels":["food_history"]}
+{"text":"think i ate more yesterday than the entire weekend","labels":["food_history"]}
+{"text":"did my veggie intake tank between october and november","labels":["food_history"]}
+{"text":"is friday's protein count low for me","labels":["food_history"]}
+{"text":"been eating later than normal this week?","labels":["food_history"]}
+{"text":"did my meals get smaller after christmas","labels":["food_history"]}
+{"text":"worried thursday was worse than wednesday food wise","labels":["food_history"]}
+{"text":"did i drink more of my calories last weekend","labels":["food_history"]}
+{"text":"was monday's breakfast much fattier than usual","labels":["food_history"]}
+{"text":"are my macros getting less consistent month by month","labels":["food_history"]}
+{"text":"i felt like my appetite was through the roof on wednesday did i actually eat significantly more than on tuesday","labels":["food_history"]}
+{"text":"yknow the lunch i had on friday seemed pretty substantial but was it really that different from my normal lunch","labels":["food_history"]}
+{"text":"since ive been eating more ready meals im concerned that my salt intake has gone up compared to earlier this year","labels":["food_history"]}
+{"text":"i thought i was doing alright with getting vegetables in but could you compare last weeks meals with the week before","labels":["food_history"]}
+{"text":"after dinner on sunday i felt like id completely overdone it how big was that meal compared to my average dinner","labels":["food_history"]}
+{"text":"could the reason i felt less satisfied yesterday be that my meals contained less fibre than the ones i ate on saturday","labels":["food_history"]}
+{"text":"the amount of sweet stuff ive been eating recently is worrying me has it gone up since the beginning of the month","labels":["food_history"]}
+{"text":"i thought i was having fewer snacks than usual last week but can you see if my diary actually backs that up","labels":["food_history"]}
+{"text":"if you look at my food from monday and tuesday was there a big difference in how i spread out my calories","labels":["food_history"]}
+{"text":"my breakfast portions seem to have been creeping up since the summer is that reflected in the amount ive been recording","labels":["food_history"]}
+{"text":"Since I felt particularly tired after lunch on Tuesday, I would like to know how its nutritional profile compared with Monday's lunch.","labels":["food_history"]}
+{"text":"My food diary seems less complete this month, and I am concerned that I have been missing considerably more entries than before.","labels":["food_history"]}
+{"text":"Could you investigate whether my calorie consumption during the most recent bank holiday weekend was higher than during a typical weekend?","labels":["food_history"]}
+{"text":"After noticing that my meals contained more bread last week, I wondered whether my overall carbohydrate intake had increased compared with October.","labels":["food_history"]}
+{"text":"Yesterday I felt unusually hungry between meals. Please check whether my recorded meals contained less fat and protein than they normally do.","labels":["food_history"]}
+{"text":"I am beginning to worry that my breakfasts have become less varied since the start of autumn. Can you compare them?","labels":["food_history"]}
+{"text":"Friday was a particularly stressful day, and I would like to see whether my recorded snacking was substantially different from Thursday's.","labels":["food_history"]}
+{"text":"Having changed the ingredients in my lunches recently, I am concerned that their average protein content may have decreased since last month.","labels":["food_history"]}
+{"text":"Can you determine whether the meals I recorded during my holiday contained more saturated fat than those recorded immediately before it?","labels":["food_history"]}
+{"text":"I have the impression that Sunday's meal was very rich compared with the meals I normally prepare. Please check the nutritional difference.","labels":["food_history"]}
+{"text":"friday's snacks seemed unusually sugary","labels":["food_history"]}
+{"text":"my declining lunchtime food variety","labels":["food_history"]}
+{"text":"saturday's total looks suspiciously low","labels":["food_history"]}
+{"text":"much more sodium than the previous week?","labels":["food_history"]}
+{"text":"yesterday's breakfast barely compared to my usual","labels":["food_history"]}
+{"text":"worried my food consistency has deteriorated","labels":["food_history"]}
+{"text":"sunday's lunch heavier than saturday's?","labels":["food_history"]}
+{"text":"my apparent rise in dessert consumption","labels":["food_history"]}
+{"text":"less protein from real food lately?","labels":["food_history"]}
+{"text":"monday's meals seemed tiny by my standards","labels":["food_history"]}

@@ -1,0 +1,1200 @@
+{"text":"what was in my session last night again","labels":["recent_training"]}
+{"text":"pull up my workout from yesterday pls","labels":["recent_training"]}
+{"text":"did i finish everything in my last session","labels":["recent_training"]}
+{"text":"how much time did i spend lifting tuesday","labels":["recent_training"]}
+{"text":"remind me what i got done at the gym yesterday","labels":["recent_training"]}
+{"text":"was my last workout any better than usual","labels":["recent_training"]}
+{"text":"gimme a recap of my saturday gym sesh","labels":["recent_training"]}
+{"text":"when did i finish training yesterday","labels":["recent_training"]}
+{"text":"anything noteworthy about my most recent workout","labels":["recent_training"]}
+{"text":"did that last gym session go well or nah","labels":["recent_training"]}
+{"text":"so i was pretty tired when i got home yesterday can you tell me how much i actually managed to do","labels":["recent_training"]}
+{"text":"okay walk me through everything i did the last time i was at the gym","labels":["recent_training"]}
+{"text":"um was that workout yesterday a normal length for me or was it unusually short","labels":["recent_training"]}
+{"text":"i think i was there for about an hour but how long does the session actually say","labels":["recent_training"]}
+{"text":"tell me a little bit about how my training went on friday because i barely remember it","labels":["recent_training"]}
+{"text":"looking back at my last visit to the gym would you say it was a productive session overall","labels":["recent_training"]}
+{"text":"can we go over what happened during the workout i recorded two days ago","labels":["recent_training"]}
+{"text":"just curious whether the session i did this morning was one of my better ones","labels":["recent_training"]}
+{"text":"right so yesterday felt like a really long gym session what did it end up being","labels":["recent_training"]}
+{"text":"before i forget could you recap the last workout i put in here","labels":["recent_training"]}
+{"text":"I had to leave the gym rather abruptly yesterday. Could you summarize how much of the session I completed?","labels":["recent_training"]}
+{"text":"My memory of Friday's training is a little fuzzy, so I'd appreciate a quick overview of what I recorded.","labels":["recent_training"]}
+{"text":"I felt unusually strong during my previous workout. Is that reflected in the overall session statistics?","labels":["recent_training"]}
+{"text":"After finishing work yesterday, I went straight to the gym. Could you remind me how long I trained?","labels":["recent_training"]}
+{"text":"Yesterday I did my training with not much concentration. Please tell me how the session was in numbers.","labels":["recent_training"]}
+{"text":"I'd like to reflect on my most recent gym visit and understand whether it was a good session overall.","labels":["recent_training"]}
+{"text":"Since I haven't looked through Sunday's results yet, could you give me a brief rundown of that workout?","labels":["recent_training"]}
+{"text":"It was a bit chaotic in the gym on Monday. What did I manage to complete in that session?","labels":["recent_training"]}
+{"text":"For my training of yesterday, I want to understand if my performance was better compared with a normal session.","labels":["recent_training"]}
+{"text":"There was very little time for me to train this morning. Could you check how much I accomplished?","labels":["recent_training"]}
+{"text":"yesterday's session in a nutshell","labels":["recent_training"]}
+{"text":"my latest gym visit stats","labels":["recent_training"]}
+{"text":"quick rundown of friday's workout","labels":["recent_training"]}
+{"text":"last session felt surprisingly easy","labels":["recent_training"]}
+{"text":"wondering how yesterday's lifting went","labels":["recent_training"]}
+{"text":"duration of my latest sesh","labels":["recent_training"]}
+{"text":"need the numbers from sunday's training","labels":["recent_training"]}
+{"text":"everything i managed yesterday at the gym","labels":["recent_training"]}
+{"text":"my last workout worth reviewing","labels":["recent_training"]}
+{"text":"how productive was today's session","labels":["recent_training"]}
+{"text":"am i getting to the gym regularly these days","labels":["recent_training"]}
+{"text":"number of sessions ive done since monday?","labels":["recent_training"]}
+{"text":"did i actually work out on wednesday","labels":["recent_training"]}
+{"text":"which days did i hit the gym last month","labels":["recent_training"]}
+{"text":"whats my longest gap between workouts this month","labels":["recent_training"]}
+{"text":"have i been showing up more often lately","labels":["recent_training"]}
+{"text":"count up my gym days since the 1st","labels":["recent_training"]}
+{"text":"did i manage back to back workouts this week","labels":["recent_training"]}
+{"text":"was last week busier gym wise than this one","labels":["recent_training"]}
+{"text":"any weeks where i trained every single day","labels":["recent_training"]}
+{"text":"could you work out how many separate days i've exercised since the beginning of the month","labels":["recent_training"]}
+{"text":"so if you look at the past three weeks have i been going to the gym fairly regularly","labels":["recent_training"]}
+{"text":"i can't remember if i went in on thursday or if that was the day before","labels":["recent_training"]}
+{"text":"roughly how many workouts per week have i been managing since i started logging here","labels":["recent_training"]}
+{"text":"there was a week recently where i went in almost every day which week was that","labels":["recent_training"]}
+{"text":"okay so how many days in a row did i end up training last week","labels":["recent_training"]}
+{"text":"would you check whether i've been leaving longer breaks between my workouts recently","labels":["recent_training"]}
+{"text":"since the start of october how many weeks have i actually managed to get some training in","labels":["recent_training"]}
+{"text":"help me figure out whether i'm going to the gym more frequently than i was a month ago","labels":["recent_training"]}
+{"text":"i reckon i got in four sessions last week but can you check that for me","labels":["recent_training"]}
+{"text":"With my work schedule changing recently, I'd like to see how consistent my gym attendance has actually been.","labels":["recent_training"]}
+{"text":"Please compare the number of sessions I completed in November with the number I completed in October.","labels":["recent_training"]}
+{"text":"I've been trying to spread my workouts across the week. Could you tell me which days I usually trained?","labels":["recent_training"]}
+{"text":"During the holidays I had more free time, so I'm interested in how frequently I worked out then.","labels":["recent_training"]}
+{"text":"Sometimes I do two trainings on the same day. How many different days did I exercise this month?","labels":["recent_training"]}
+{"text":"I'm curious whether my exercise routine has become more regular since the beginning of the autumn.","labels":["recent_training"]}
+{"text":"Given that I was travelling for part of last month, how many training sessions did I manage to fit in?","labels":["recent_training"]}
+{"text":"In the last weeks I have different working hours. Can you show me the frequency of my training?","labels":["recent_training"]}
+{"text":"Rather than looking at individual workouts, I'd like to know how consistently I've been exercising over the past quarter.","labels":["recent_training"]}
+{"text":"For the first half of this month, could you calculate my average number of workouts per week?","labels":["recent_training"]}
+{"text":"gym attendance this month please","labels":["recent_training"]}
+{"text":"my actual weekly session count","labels":["recent_training"]}
+{"text":"been showing up consistently or not","labels":["recent_training"]}
+{"text":"total days trained in november","labels":["recent_training"]}
+{"text":"longest recent stretch without lifting","labels":["recent_training"]}
+{"text":"my gym visits week by week","labels":["recent_training"]}
+{"text":"wonder how often i've actually gone","labels":["recent_training"]}
+{"text":"training frequency compared to last month","labels":["recent_training"]}
+{"text":"all the days i trained last week","labels":["recent_training"]}
+{"text":"number of active weeks so far","labels":["recent_training"]}
+{"text":"how many kg did i move in total yesterday","labels":["recent_training"]}
+{"text":"whats my average time in the gym rn","labels":["recent_training"]}
+{"text":"been doing more sets than usual lately?","labels":["recent_training"]}
+{"text":"add up the hours ive spent lifting this month","labels":["recent_training"]}
+{"text":"has my overall training volume gone up","labels":["recent_training"]}
+{"text":"was this my heaviest week so far","labels":["recent_training"]}
+{"text":"how many reps did i rack up last week altogether","labels":["recent_training"]}
+{"text":"show me my total tonnage for this week in lbs","labels":["recent_training"]}
+{"text":"am i squeezing more work into shorter sessions lately","labels":["recent_training"]}
+{"text":"compare my last 3 workouts effort wise","labels":["recent_training"]}
+{"text":"so what i'm wondering is how many hours altogether i've spent working out in the last fourteen days","labels":["recent_training"]}
+{"text":"i've been getting home pretty late from the gym are my sessions actually taking longer nowadays","labels":["recent_training"]}
+{"text":"give me an idea of whether i've been doing more work per session over the last couple of months","labels":["recent_training"]}
+{"text":"if you added up every set from my workouts last week what sort of number would we get","labels":["recent_training"]}
+{"text":"okay how does the total amount of weight i lifted this month compare with the month before","labels":["recent_training"]}
+{"text":"it feels like i'm doing more in less time lately does that show up in the workouts","labels":["recent_training"]}
+{"text":"can you see if i've actually been putting in harder sessions or if they just feel harder","labels":["recent_training"]}
+{"text":"how much gym time have i clocked up since the beginning of december in total","labels":["recent_training"]}
+{"text":"um which of my recent weeks had the most amount of lifting in terms of actual pounds moved","labels":["recent_training"]}
+{"text":"i want to see whether my sessions have been getting more demanding over the past six weeks or not","labels":["recent_training"]}
+{"text":"I've been feeling more fatigued after training recently. Has the total amount of work I'm doing per session increased?","labels":["recent_training"]}
+{"text":"To get a better understanding of my workload, could you calculate the total number of sets I completed last month?","labels":["recent_training"]}
+{"text":"My gym visits feel quite long at the moment. I'd like to see the average duration of my recent sessions.","labels":["recent_training"]}
+{"text":"I am curious to know the total kilograms I moved during all my trainings from last Monday until Sunday.","labels":["recent_training"]}
+{"text":"Having cut down my rest times recently, I'm interested in whether my recorded workouts are becoming shorter overall.","labels":["recent_training"]}
+{"text":"Would you compare the overall training intensity of my sessions from the past two weeks with those before them?","labels":["recent_training"]}
+{"text":"Because I have been more busy in the evenings, I would like to know if my training volume is decreasing.","labels":["recent_training"]}
+{"text":"I'm reviewing my monthly activity and would like a breakdown of the time I've spent training each week.","labels":["recent_training"]}
+{"text":"Even though I've felt productive in the gym lately, I'd appreciate some numbers on the total work I've completed.","labels":["recent_training"]}
+{"text":"Recently my trainings feel more heavy than before. Can you compare the quantity of work I have been doing?","labels":["recent_training"]}
+{"text":"total hours under the bar this month","labels":["recent_training"]}
+{"text":"my weekly tonnage trend","labels":["recent_training"]}
+{"text":"average duration of my gym visits","labels":["recent_training"]}
+{"text":"last month's accumulated sets","labels":["recent_training"]}
+{"text":"overall workload lately seems high","labels":["recent_training"]}
+{"text":"need my lifting totals in pounds","labels":["recent_training"]}
+{"text":"recent sessions getting longer?","labels":["recent_training"]}
+{"text":"total reps across yesterday's session","labels":["recent_training"]}
+{"text":"my busiest week by training time","labels":["recent_training"]}
+{"text":"effort across my recent sessions","labels":["recent_training"]}
+{"text":"did my little lunchtime walk show up yesterday","labels":["recent_training"]}
+{"text":"count my runs and gym sessions from last week","labels":["recent_training"]}
+{"text":"how much cardio have i logged this month","labels":["recent_training"]}
+{"text":"was that 10 min workout included in my totals","labels":["recent_training"]}
+{"text":"how far have i run since monday","labels":["recent_training"]}
+{"text":"did i record both workouts on saturday","labels":["recent_training"]}
+{"text":"been doing more cardio than lifting lately?","labels":["recent_training"]}
+{"text":"add up my cycling time this week pls","labels":["recent_training"]}
+{"text":"was my home workout longer than the gym one yesterday","labels":["recent_training"]}
+{"text":"did i do any other training besides gym last week","labels":["recent_training"]}
+{"text":"okay so including the walks i've been putting in here how much exercise did i get over the weekend","labels":["recent_training"]}
+{"text":"there should be a really short home session from last tuesday can you tell me what i did","labels":["recent_training"]}
+{"text":"i went out for a couple of runs last week how much time did those take altogether","labels":["recent_training"]}
+{"text":"when you look at everything i've logged lately what percentage of my training time has been cardio","labels":["recent_training"]}
+{"text":"um did the bike ride i recorded on sunday get included in my activity for the week","labels":["recent_training"]}
+{"text":"between the gym and all the running i've been doing how many hours did i exercise last month","labels":["recent_training"]}
+{"text":"i remember doing a quick workout in the hotel room how long was that one","labels":["recent_training"]}
+{"text":"let me know how many separate cardio sessions i've managed to fit in alongside my lifting this month","labels":["recent_training"]}
+{"text":"so yesterday i did a morning run and then went to the gym what was my total exercise time","labels":["recent_training"]}
+{"text":"just wondering whether those twenty minute workouts i've been doing are adding up to much over the month","labels":["recent_training"]}
+{"text":"Since the weather has been nicer, I've been exercising outdoors more often. Could you summarize my recent outdoor sessions?","labels":["recent_training"]}
+{"text":"I haven't had much access to a gym while travelling. How much exercise did I record during that period?","labels":["recent_training"]}
+{"text":"Most of my recent activity has been in shorter bursts. Could you check how many brief workouts I've completed?","labels":["recent_training"]}
+{"text":"For the month of October, I would like to see my training time from lifting and cardio separately.","labels":["recent_training"]}
+{"text":"I've been mixing running with my usual gym routine. Could you give me an overview of both from last week?","labels":["recent_training"]}
+{"text":"On some days I make a little training at home. Are these sessions included in my recent training totals?","labels":["recent_training"]}
+{"text":"Although I didn't lift much over the weekend, I'd like to know how active I was based on everything I logged.","labels":["recent_training"]}
+{"text":"With the shorter sessions I've been doing before work, I'm wondering how much total exercise I've accumulated this month.","labels":["recent_training"]}
+{"text":"I had only a bicycle during my holiday. Please check how much time I spent doing exercise in that week.","labels":["recent_training"]}
+{"text":"After introducing regular walks alongside my gym sessions, I'd like to see how my overall activity has changed.","labels":["recent_training"]}
+{"text":"my combined lifting and cardio hours","labels":["recent_training"]}
+{"text":"total running distance this month","labels":["recent_training"]}
+{"text":"those tiny workouts adding up?","labels":["recent_training"]}
+{"text":"weekend activity including my walks","labels":["recent_training"]}
+{"text":"all my non gym sessions lately","labels":["recent_training"]}
+{"text":"cardio minutes since last friday","labels":["recent_training"]}
+{"text":"my home workout count this month","labels":["recent_training"]}
+{"text":"saturday's total exercise time","labels":["recent_training"]}
+{"text":"breakdown of my recent outdoor activity","labels":["recent_training"]}
+{"text":"lifting versus cardio time lately","labels":["recent_training"]}
+{"text":"feel like ive barely trained this month am i right","labels":["recent_training"]}
+{"text":"check if my gym attendance is dropping off","labels":["recent_training"]}
+{"text":"was last week really that bad for me","labels":["recent_training"]}
+{"text":"havent been consistent lately what do my logs say","labels":["recent_training"]}
+{"text":"when did i start going less often","labels":["recent_training"]}
+{"text":"is my training falling off or just feels like it","labels":["recent_training"]}
+{"text":"did i have a whole week without workouts recently","labels":["recent_training"]}
+{"text":"how bad has my gym attendance gotten since summer","labels":["recent_training"]}
+{"text":"think im doing less every week can u check","labels":["recent_training"]}
+{"text":"am i still as active as i was in october","labels":["recent_training"]}
+{"text":"i've got this feeling that the last couple of weeks have been pretty empty workout wise is that actually true","labels":["recent_training"]}
+{"text":"so lately i've been struggling to find time for the gym how much has my training dropped off","labels":["recent_training"]}
+{"text":"i don't know if i'm being too hard on myself but have i really been training much less than before","labels":["recent_training"]}
+{"text":"could you look back and tell me when my workouts started becoming a bit more sporadic","labels":["recent_training"]}
+{"text":"it seems like there's been a lot of blank days recently how many days have i actually worked out","labels":["recent_training"]}
+{"text":"okay i know i missed a fair bit of training this month but how does it compare with previous months","labels":["recent_training"]}
+{"text":"i used to spend quite a lot of time at the gym has that gone down much recently","labels":["recent_training"]}
+{"text":"before i assume i've completely lost my routine can you tell me what my recent exercise history looks like","labels":["recent_training"]}
+{"text":"somehow every week feels less productive than the one before does my recorded training back that up","labels":["recent_training"]}
+{"text":"i feel like i've hardly touched a weight since coming back from holiday how many sessions have i actually done","labels":["recent_training"]}
+{"text":"Work has been overwhelming lately, and I'm concerned that my exercise routine has suffered. What do my recent sessions show?","labels":["recent_training"]}
+{"text":"I don't seem to be making it to the gym as often anymore. Could you confirm whether that's actually happening?","labels":["recent_training"]}
+{"text":"Since the beginning of winter I feel less active. Can you compare my exercise frequency before and after that time?","labels":["recent_training"]}
+{"text":"I've had a difficult fortnight and haven't paid much attention to my workouts. Could you summarize what I managed to accomplish?","labels":["recent_training"]}
+{"text":"Rather than relying on how I feel about my consistency, I'd like to review the actual number of sessions I've completed recently.","labels":["recent_training"]}
+{"text":"I have the impression that my trainings became much shorter during this month. Is this visible in my recorded sessions?","labels":["recent_training"]}
+{"text":"Between travelling and working overtime, I'm worried my training has gradually disappeared from my routine. Could you check the last six weeks?","labels":["recent_training"]}
+{"text":"A few months ago I felt quite consistent with exercise. How does my recent training activity compare with that period?","labels":["recent_training"]}
+{"text":"There have been many days recently when I was too tired to go. Please show me how often I actually trained.","labels":["recent_training"]}
+{"text":"I'm not sure whether last week was an isolated quiet week or part of a longer decline in my training frequency.","labels":["recent_training"]}
+{"text":"my gym attendance seems to be tanking","labels":["recent_training"]}
+{"text":"last week suspiciously empty","labels":["recent_training"]}
+{"text":"barely any training lately or am i imagining it","labels":["recent_training"]}
+{"text":"when my consistency started dropping","labels":["recent_training"]}
+{"text":"feels like my sessions keep shrinking","labels":["recent_training"]}
+{"text":"my recent inactivity in numbers","labels":["recent_training"]}
+{"text":"worried about my disappearing gym routine","labels":["recent_training"]}
+{"text":"last month's training looks pretty sparse","labels":["recent_training"]}
+{"text":"evidence that i've been slacking lately","labels":["recent_training"]}
+{"text":"how much my activity has declined","labels":["recent_training"]}
+{"text":"how much protein did i have on my last training day","labels":["food_history","recent_training"]}
+{"text":"is my dinner allowance enough for the workout i've got tonight","labels":["today_food","plan"]}
+{"text":"compare my eating and gym attendance over the weekend","labels":["food_history","recent_training"]}
+{"text":"did i eat more on the days my deadlift went well","labels":["food_history","lift_history"]}
+{"text":"what have i eaten and what muscles am i training later","labels":["today_food","plan"]}
+{"text":"enough carbs today for my scheduled session?","labels":["today_food","plan"]}
+{"text":"my protein intake vs my recent shoulder volume","labels":["food_history","muscle_load"]}
+{"text":"was i eating less when my overhead press stalled","labels":["food_history","lift_history"]}
+{"text":"check yesterday's meals against how hard i trained","labels":["food_history","recent_training"]}
+{"text":"todays macros and my last few gym sessions pls","labels":["today_food","recent_training"]}
+{"text":"so looking at what ive eaten so far and the exercises im supposed to do this afternoon should i have another snack","labels":["today_food","plan"]}
+{"text":"um can you see whether i was getting enough carbs during the weeks when my front squat was improving","labels":["food_history","lift_history"]}
+{"text":"i wanna know if theres a pattern between how much i eat and how often i actually make it to the gym","labels":["food_history","recent_training"]}
+{"text":"okay so how much food did i have on the day i last hit one eighty on the leg press","labels":["food_history","lift_history"]}
+{"text":"looking at my training lately and the amount of protein ive been eating which one needs more attention","labels":["food_history","recent_training"]}
+{"text":"tell me if my calorie intake went up when i started doing more sets for my quads","labels":["food_history","muscle_load"]}
+{"text":"could you check my lunch and see if its enough to get me through whatever session is coming up next","labels":["today_food","plan"]}
+{"text":"so was my food intake actually any different during the weeks i trained my back more","labels":["food_history","muscle_load"]}
+{"text":"wondering whether my bad incline bench sessions line up with days where i barely ate anything","labels":["food_history","lift_history"]}
+{"text":"right can we see how many times i trained last month alongside the calories i averaged","labels":["food_history","recent_training"]}
+{"text":"I have felt unusually weak at the gym recently. Could you compare my recent workout performance with my food intake over the same period?","labels":["recent_training","food_history"]}
+{"text":"Before I leave work, could you check what I have eaten today and tell me whether it suits my evening workout schedule?","labels":["today_food","plan"]}
+{"text":"My Romanian deadlift seems to be going nowhere, and I would like to know whether my nutrition has changed since I started struggling.","labels":["lift_history","food_history"]}
+{"text":"I am not sure if I give enough food to my body for the amount of training I have done this month.","labels":["food_history","recent_training"]}
+{"text":"Please compare my weekly triceps training volume with my average protein intake for the past four weeks.","labels":["muscle_load","food_history"]}
+{"text":"Since I am training after dinner today, can you check my remaining calories and the exercises planned for tonight?","labels":["today_food","plan"]}
+{"text":"Could you tell me what I normally ate on the days when my barbell rows were particularly strong?","labels":["food_history","lift_history"]}
+{"text":"I want to understand if my reduced food intake in November also coincided with fewer completed workouts.","labels":["food_history","recent_training"]}
+{"text":"There was a time my Bulgarian split squat improved quite quickly. Can you look at my food logs from that time?","labels":["lift_history","food_history"]}
+{"text":"I would appreciate a comparison between my weekly hamstring workload and my calorie consumption during the same weeks.","labels":["muscle_load","food_history"]}
+{"text":"last push day meals?","labels":["recent_training","food_history"]}
+{"text":"fuel left for tonight's session","labels":["today_food","plan"]}
+{"text":"pullup progress vs my eating habits","labels":["lift_history","food_history"]}
+{"text":"biceps volume and weekly protein average","labels":["muscle_load","food_history"]}
+{"text":"my last workout's calories eaten","labels":["recent_training","food_history"]}
+{"text":"current food log vs upcoming gym session","labels":["today_food","plan"]}
+{"text":"weekly gym attendance alongside my macros","labels":["recent_training","food_history"]}
+{"text":"more chest sets but less food lately?","labels":["muscle_load","food_history"]}
+{"text":"food intake around my bench plateau","labels":["food_history","lift_history"]}
+{"text":"today's carbs for whatever's scheduled next","labels":["today_food","plan"]}
+{"text":"am i losing weight at the rate my current calories should allow","labels":["body","food_history"]}
+{"text":"how far from my goal weight and how many calories left today","labels":["body","goals","today_food"]}
+{"text":"is my weekly protein average enough for my current weight","labels":["food_history","body"]}
+{"text":"cals eaten vs my actual calorie goal and weight trend","labels":["today_food","goals","body"]}
+{"text":"have i gained fat since i started eating more","labels":["body","food_history"]}
+{"text":"whats my target weight and how close am i rn","labels":["goals","body"]}
+{"text":"compare my waist progress with last month's calories","labels":["body","food_history"]}
+{"text":"does todays eating fit my weight gain goal","labels":["today_food","goals"]}
+{"text":"am i hitting my macro targets on average this month","labels":["goals","food_history"]}
+{"text":"current bf percentage vs the one im aiming for","labels":["body","goals"]}
+{"text":"so with the weight ive been putting on and the food ive logged lately am i heading towards the goal i set","labels":["body","food_history","goals"]}
+{"text":"can we work out whether my weight changes make sense given the calories ive actually been eating over the past fortnight","labels":["body","food_history"]}
+{"text":"um remind me what my target protein is and how much of that ive managed to get in today","labels":["goals","today_food"]}
+{"text":"i feel like my waist has gotten smaller since i reduced my portions can you check if the numbers agree","labels":["body","food_history"]}
+{"text":"where am i with that body fat target i set a while ago","labels":["body","goals"]}
+{"text":"okay ive had a pretty big lunch am i still eating in a way that makes sense for my weight goal","labels":["today_food","goals"]}
+{"text":"tell me if my average calories are in line with my target and whether the scale is moving accordingly","labels":["food_history","goals","body"]}
+{"text":"was there a difference in how much i ate when my weight was sitting around one seventy pounds","labels":["body","food_history"]}
+{"text":"could we have a look at how much further i need to go to reach my goal body weight","labels":["body","goals"]}
+{"text":"so based on my food for today and what i weigh now how much protein per kilo have i had","labels":["today_food","body"]}
+{"text":"Since I am trying to gain muscle without putting on much fat, could you compare my body fat trend with my recent calorie intake?","labels":["body","food_history"]}
+{"text":"I would like to know whether the weight I have gained this month is bringing me closer to my saved weight goal.","labels":["body","goals"]}
+{"text":"Please help me understand why my waist measurement is going up when I think I have been eating less than usual.","labels":["body","food_history"]}
+{"text":"Can you calculate the difference between my actual average daily calories and my saved calorie target for the previous seven days?","labels":["food_history","goals"]}
+{"text":"My weight is changing very slowly and I wonder if my recorded nutrition matches the objective I have configured in the app.","labels":["body","food_history","goals"]}
+{"text":"Before planning my dinner, I would like to see my daily macro targets alongside the amounts I have consumed so far.","labels":["goals","today_food"]}
+{"text":"I am going on holiday soon and would like to know how much progress I have made towards my current weight target.","labels":["body","goals"]}
+{"text":"Could you compare the weeks in which my waist decreased the most with the amount of food I consumed during those weeks?","labels":["body","food_history"]}
+{"text":"For my present body weight, how many grams of protein per kilogram have I averaged since the beginning of this month?","labels":["body","food_history"]}
+{"text":"I wish to know if my current eating is bringing my body fat percentage nearer to the objective that I selected.","labels":["body","food_history","goals"]}
+{"text":"scale trend vs calories eaten","labels":["body","food_history"]}
+{"text":"protein target compared to today's actual","labels":["goals","today_food"]}
+{"text":"distance from my target bf","labels":["body","goals"]}
+{"text":"my monthly calories and waist changes","labels":["food_history","body"]}
+{"text":"weight goal progress and weekly calorie compliance","labels":["body","goals","food_history"]}
+{"text":"grams per pound of protein today","labels":["today_food","body"]}
+{"text":"my goal macros vs november averages","labels":["goals","food_history"]}
+{"text":"weight target nowhere near my actual?","labels":["goals","body"]}
+{"text":"body fat gains since my higher-calorie weeks","labels":["body","food_history"]}
+{"text":"daily calorie goal and today's damage","labels":["goals","today_food"]}
+{"text":"does my next workout hit anything ive neglected recently","labels":["plan","muscle_load"]}
+{"text":"what weight should i use for tomorrow's scheduled goblet squats","labels":["plan","lift_history"]}
+{"text":"am i meant to train lighter next week according to my review","labels":["review_state","plan"]}
+{"text":"is my lat pulldown improving with all the extra back sets","labels":["lift_history","muscle_load"]}
+{"text":"check if my comeback week includes my usual bench weights","labels":["review_state","plan","lift_history"]}
+{"text":"will my next session balance out this week's quad volume","labels":["plan","muscle_load"]}
+{"text":"did i lose strength on dips during my comeback","labels":["review_state","lift_history"]}
+{"text":"what muscles are getting less work after my weekly review","labels":["review_state","muscle_load"]}
+{"text":"tomorrows exercises and my best hack squat set","labels":["plan","lift_history"]}
+{"text":"has my repeat week actually repeated the same muscle volume","labels":["review_state","muscle_load"]}
+{"text":"so i chose the easier week in my review and wanna see if the workouts coming up actually reflect that","labels":["review_state","plan"]}
+{"text":"can you check how my chin ups have been going and whether theyre included anywhere in my next few sessions","labels":["lift_history","plan"]}
+{"text":"um looking at the muscles ive worked already this week is my next scheduled workout gonna be too much","labels":["muscle_load","plan"]}
+{"text":"i cant remember when i started the comeback thing could you see how my hip thrust numbers have changed since then","labels":["review_state","lift_history"]}
+{"text":"okay whats the plan for tomorrow and based on my past cable row sets what weight should i start with","labels":["plan","lift_history"]}
+{"text":"if you look at the amount of chest work ive been doing and my bench progress does the next workout make sense","labels":["muscle_load","lift_history","plan"]}
+{"text":"tell me whether the week ive chosen in my review is reflected in the amount of leg work ive actually done","labels":["review_state","muscle_load"]}
+{"text":"so have i been hitting my rear delts less often since i started the comeback program","labels":["review_state","muscle_load"]}
+{"text":"i wanna know whether the workout coming up is appropriate for the stage of the comeback im currently at","labels":["plan","review_state"]}
+{"text":"right my pull ups are not improving can you see how much back work ive been doing and whats scheduled next","labels":["lift_history","muscle_load","plan"]}
+{"text":"I have a limited amount of time tomorrow, so could you identify exercises in my planned workout that target recently neglected muscles?","labels":["plan","muscle_load"]}
+{"text":"Before my next session, I would like to know which weight I previously used for the dumbbell bench press and whether it is scheduled.","labels":["lift_history","plan"]}
+{"text":"Could you check whether my seated calf raise performance has recovered since the beginning of my comeback period?","labels":["lift_history","review_state"]}
+{"text":"I selected a different option during the weekly review and would like to know what my upcoming training now looks like.","labels":["review_state","plan"]}
+{"text":"I am concerned that my shoulder press is suffering because I have done too many sets for my shoulders lately.","labels":["lift_history","muscle_load"]}
+{"text":"Please look at my recent glute workload and tell me whether the exercises scheduled for tomorrow are likely to be excessive.","labels":["muscle_load","plan"]}
+{"text":"I would like to know if the reduced training week from my review made a positive difference to my barbell squat performance.","labels":["review_state","lift_history"]}
+{"text":"Before deciding whether to train chest again, can you compare my existing chest workload with the exercises planned for my next session?","labels":["muscle_load","plan"]}
+{"text":"I am not understanding if my next workout corresponds to my current comeback week and the strength I have regained on deadlifts.","labels":["plan","review_state","lift_history"]}
+{"text":"Could you review the relationship between my weekly lat training volume and the progression of my weighted pull-ups?","labels":["muscle_load","lift_history"]}
+{"text":"next session vs my neglected muscles","labels":["plan","muscle_load"]}
+{"text":"lighter week selection reflected in tomorrow's workout?","labels":["review_state","plan"]}
+{"text":"comeback progress on the squat rack","labels":["review_state","lift_history"]}
+{"text":"next bench day and previous working weight","labels":["plan","lift_history"]}
+{"text":"triceps volume affecting my dips?","labels":["muscle_load","lift_history"]}
+{"text":"my comeback stage and scheduled leg day","labels":["review_state","plan"]}
+{"text":"repeat week's actual muscle distribution","labels":["review_state","muscle_load"]}
+{"text":"tomorrow's RDLs compared with my previous sets","labels":["plan","lift_history"]}
+{"text":"review decision, next workout, and fatigued muscles","labels":["review_state","plan","muscle_load"]}
+{"text":"overhead press plateau vs shoulder sets","labels":["lift_history","muscle_load"]}
+{"text":"how do i edit the breakfast i logged this morning and whats in it","labels":["app_help","today_food"]}
+{"text":"where can i change my current protein target and what is it","labels":["app_help","goals"]}
+{"text":"can i export my workouts and how many did i do last month","labels":["app_help","recent_training"]}
+{"text":"how do i change tomorrow's routine and whats currently planned","labels":["app_help","plan"]}
+{"text":"where's the weight chart and am i trending down","labels":["app_help","body"]}
+{"text":"show my last bench pb and how to correct it","labels":["app_help","lift_history"]}
+{"text":"how do i reopen my review and which option did i pick","labels":["app_help","review_state"]}
+{"text":"where can i see my muscle stats and which muscle gets least work","labels":["app_help","muscle_load"]}
+{"text":"how to copy friday's dinner and what did i eat then","labels":["app_help","food_history"]}
+{"text":"how can i change my cal target and how much have i got left today","labels":["app_help","goals","today_food"]}
+{"text":"so where do i go to edit a past weigh in and could you tell me the last weight i entered","labels":["app_help","body"]}
+{"text":"um how do i move a workout to another day and what workout is actually meant to be next","labels":["app_help","plan"]}
+{"text":"id like to export my deadlift history can you explain how and also tell me the biggest weight ive ever pulled","labels":["app_help","lift_history"]}
+{"text":"okay how do i log stuff from yesterday and is there anything missing from the meals i recorded yesterday","labels":["app_help","food_history"]}
+{"text":"can you explain the comeback feature to me and tell me if im currently on the first or second week","labels":["app_help","review_state"]}
+{"text":"where can i see the muscle breakdown thing and can you tell me which muscles ive trained the hardest recently","labels":["app_help","muscle_load"]}
+{"text":"help me find the settings for my weight goal and tell me how much weight i still need to lose","labels":["app_help","goals","body"]}
+{"text":"how do i fix the reps on an old exercise entry and how many reps did i record for my last set of curls","labels":["app_help","lift_history"]}
+{"text":"could you walk me through logging a meal and show me what ive already eaten so i dont enter it twice","labels":["app_help","today_food"]}
+{"text":"so how do i check my completed workouts in here and how many sessions have i actually finished since monday","labels":["app_help","recent_training"]}
+{"text":"I recently switched from pounds to kilograms. Could you explain how to change the units and tell me my latest recorded weight in kilograms?","labels":["app_help","body"]}
+{"text":"Please explain how to edit a nutrition entry and tell me how much protein I recorded for breakfast yesterday.","labels":["app_help","food_history"]}
+{"text":"I am not finding the place for changing the workout frequency objective. Could you also remind me what my current objective is?","labels":["app_help","goals"]}
+{"text":"Could you show me how to remove an exercise from a scheduled session and list the exercises in my next session?","labels":["app_help","plan"]}
+{"text":"I would like to review my previous training sessions, so please explain where they are stored and summarise how they went last week.","labels":["app_help","recent_training"]}
+{"text":"Before I change my weekly review decision, could you explain how to do it and remind me which decision I made?","labels":["app_help","review_state"]}
+{"text":"Can you explain how to replace a food entry and identify the biggest source of fat in my meals today?","labels":["app_help","today_food"]}
+{"text":"I want to understand the muscle distribution screen and know whether my actual training has been more focused on chest or back.","labels":["app_help","muscle_load"]}
+{"text":"Please show me where I can change my calorie goal and compare my existing target with what I have averaged this month.","labels":["app_help","goals","food_history"]}
+{"text":"I cannot find the graph for individual exercises. Could you explain how to access it and summarise my recent progress on the incline press?","labels":["app_help","lift_history"]}
+{"text":"current weight entry and how to delete it","labels":["body","app_help"]}
+{"text":"next routine name plus rescheduling instructions","labels":["plan","app_help"]}
+{"text":"where to view yesterday's meals, what were they?","labels":["app_help","food_history"]}
+{"text":"edit my squat record, whats the current pb?","labels":["app_help","lift_history"]}
+{"text":"muscle chart help and my weakest coverage","labels":["app_help","muscle_load"]}
+{"text":"weekly review status and where to complete it","labels":["review_state","app_help"]}
+{"text":"this month's workout count and export instructions","labels":["recent_training","app_help"]}
+{"text":"my saved calorie target, where to adjust?","labels":["goals","app_help"]}
+{"text":"today's biggest meal and how to duplicate it","labels":["today_food","app_help"]}
+{"text":"weight graph help, current weight versus target","labels":["app_help","body","goals"]}
+{"text":"did i lose more weight when i went gym four times a week","labels":["body","recent_training"]}
+{"text":"check my waist measurements since my gym attendance dropped","labels":["body","recent_training"]}
+{"text":"how much did i weigh when i was training consistently","labels":["body","recent_training"]}
+{"text":"is my weight gain linked to more frequent workouts","labels":["body","recent_training"]}
+{"text":"compare my body fat before and after my busiest training month","labels":["body","recent_training"]}
+{"text":"have my arms grown since i increased gym frequency","labels":["body","recent_training"]}
+{"text":"weight trend during the weeks i skipped gym","labels":["body","recent_training"]}
+{"text":"am i heavier than when i was working out regularly","labels":["body","recent_training"]}
+{"text":"whats changed in my measurements since my last training break","labels":["body","recent_training"]}
+{"text":"did i get closer to my weight goal while training more often","labels":["body","goals","recent_training"]}
+{"text":"so ive been stepping on the scales a lot lately can you compare that with how many workouts ive actually been doing","labels":["body","recent_training"]}
+{"text":"um did my body fat start going down around the same time that my gym sessions became more consistent","labels":["body","recent_training"]}
+{"text":"i wonder whether the weeks where i got the most workouts done were also the weeks where i lost the most weight","labels":["body","recent_training"]}
+{"text":"can you find the longest stretch where i didnt go to the gym and see how much my weight changed","labels":["recent_training","body"]}
+{"text":"okay so even though ive been exercising regularly i feel bigger can you check my measurements and my actual workout frequency","labels":["body","recent_training"]}
+{"text":"looking at the whole of november was my weight more stable when i was managing to train more often","labels":["body","recent_training"]}
+{"text":"tell me what my average weight was during the last month where i completed at least twelve workouts","labels":["body","recent_training"]}
+{"text":"did my waist and body fat change at all during that stretch where i was getting loads of sessions in","labels":["body","recent_training"]}
+{"text":"so which month was i most consistent at the gym and what happened to my weight in that month","labels":["recent_training","body"]}
+{"text":"im curious whether my weight changed more during weeks with lots of training or weeks when i barely went","labels":["body","recent_training"]}
+{"text":"Since my work schedule has become unpredictable, could you check whether the changes in my training frequency correspond with changes in my body weight?","labels":["recent_training","body"]}
+{"text":"I would like to compare my current body measurements with those from the period when I exercised most regularly.","labels":["body","recent_training"]}
+{"text":"My weight has apparently increased, and I am interested to know whether this occurred during a period of more consistent training.","labels":["body","recent_training"]}
+{"text":"Could you identify the month when I completed the most workouts and summarise how my body composition changed during that month?","labels":["recent_training","body"]}
+{"text":"I think my waist got larger during the time I was missing many workouts. Can you check if my records confirm this?","labels":["body","recent_training"]}
+{"text":"Please compare my average body weight during weeks with two completed workouts against weeks with five or more completed workouts.","labels":["body","recent_training"]}
+{"text":"I wish to understand if there is any relationship between my recent workout durations and the changes in my weight measurements.","labels":["recent_training","body"]}
+{"text":"Can you tell me whether my body fat was improving faster before or after my gym attendance became less regular?","labels":["body","recent_training"]}
+{"text":"Since I have been trying to gain weight, please compare my progress towards the target during periods of high and low training frequency.","labels":["body","goals","recent_training"]}
+{"text":"I feel that my progress stopped around October. Could you check whether my body measurements and workout consistency changed at the same time?","labels":["body","recent_training"]}
+{"text":"my scale trend vs gym consistency","labels":["body","recent_training"]}
+{"text":"waist changes during my gym hiatus","labels":["body","recent_training"]}
+{"text":"busiest training week, weight difference?","labels":["recent_training","body"]}
+{"text":"fewer gym visits but higher body fat?","labels":["recent_training","body"]}
+{"text":"monthly workout counts alongside average bodyweight","labels":["recent_training","body"]}
+{"text":"my measurements before i stopped lifting","labels":["body","recent_training"]}
+{"text":"training duration vs weight fluctuations","labels":["recent_training","body"]}
+{"text":"weight gain since my workout frequency increased","labels":["body","recent_training"]}
+{"text":"my leanest month and its gym attendance","labels":["body","recent_training"]}
+{"text":"weight goal progress during my longest workout streak","labels":["goals","body","recent_training"]}
+{"text":"what was in my session last night again","labels":["recent_training"]}
+{"text":"pull up my workout from yesterday pls","labels":["recent_training"]}
+{"text":"did i finish everything in my last session","labels":["recent_training"]}
+{"text":"how much time did i spend lifting tuesday","labels":["recent_training"]}
+{"text":"remind me what i got done at the gym yesterday","labels":["recent_training"]}
+{"text":"was my last workout any better than usual","labels":["recent_training"]}
+{"text":"gimme a recap of my saturday gym sesh","labels":["recent_training"]}
+{"text":"when did i finish training yesterday","labels":["recent_training"]}
+{"text":"anything noteworthy about my most recent workout","labels":["recent_training"]}
+{"text":"did that last gym session go well or nah","labels":["recent_training"]}
+{"text":"so i was pretty tired when i got home yesterday can you tell me how much i actually managed to do","labels":["recent_training"]}
+{"text":"okay walk me through everything i did the last time i was at the gym","labels":["recent_training"]}
+{"text":"um was that workout yesterday a normal length for me or was it unusually short","labels":["recent_training"]}
+{"text":"i think i was there for about an hour but how long does the session actually say","labels":["recent_training"]}
+{"text":"tell me a little bit about how my training went on friday because i barely remember it","labels":["recent_training"]}
+{"text":"looking back at my last visit to the gym would you say it was a productive session overall","labels":["recent_training"]}
+{"text":"can we go over what happened during the workout i recorded two days ago","labels":["recent_training"]}
+{"text":"just curious whether the session i did this morning was one of my better ones","labels":["recent_training"]}
+{"text":"right so yesterday felt like a really long gym session what did it end up being","labels":["recent_training"]}
+{"text":"before i forget could you recap the last workout i put in here","labels":["recent_training"]}
+{"text":"I had to leave the gym rather abruptly yesterday. Could you summarize how much of the session I completed?","labels":["recent_training"]}
+{"text":"My memory of Friday's training is a little fuzzy, so I'd appreciate a quick overview of what I recorded.","labels":["recent_training"]}
+{"text":"I felt unusually strong during my previous workout. Is that reflected in the overall session statistics?","labels":["recent_training"]}
+{"text":"After finishing work yesterday, I went straight to the gym. Could you remind me how long I trained?","labels":["recent_training"]}
+{"text":"Yesterday I did my training with not much concentration. Please tell me how the session was in numbers.","labels":["recent_training"]}
+{"text":"I'd like to reflect on my most recent gym visit and understand whether it was a good session overall.","labels":["recent_training"]}
+{"text":"Since I haven't looked through Sunday's results yet, could you give me a brief rundown of that workout?","labels":["recent_training"]}
+{"text":"It was a bit chaotic in the gym on Monday. What did I manage to complete in that session?","labels":["recent_training"]}
+{"text":"For my training of yesterday, I want to understand if my performance was better compared with a normal session.","labels":["recent_training"]}
+{"text":"There was very little time for me to train this morning. Could you check how much I accomplished?","labels":["recent_training"]}
+{"text":"yesterday's session in a nutshell","labels":["recent_training"]}
+{"text":"my latest gym visit stats","labels":["recent_training"]}
+{"text":"quick rundown of friday's workout","labels":["recent_training"]}
+{"text":"last session felt surprisingly easy","labels":["recent_training"]}
+{"text":"wondering how yesterday's lifting went","labels":["recent_training"]}
+{"text":"duration of my latest sesh","labels":["recent_training"]}
+{"text":"need the numbers from sunday's training","labels":["recent_training"]}
+{"text":"everything i managed yesterday at the gym","labels":["recent_training"]}
+{"text":"my last workout worth reviewing","labels":["recent_training"]}
+{"text":"how productive was today's session","labels":["recent_training"]}
+{"text":"am i getting to the gym regularly these days","labels":["recent_training"]}
+{"text":"number of sessions ive done since monday?","labels":["recent_training"]}
+{"text":"did i actually work out on wednesday","labels":["recent_training"]}
+{"text":"which days did i hit the gym last month","labels":["recent_training"]}
+{"text":"whats my longest gap between workouts this month","labels":["recent_training"]}
+{"text":"have i been showing up more often lately","labels":["recent_training"]}
+{"text":"count up my gym days since the 1st","labels":["recent_training"]}
+{"text":"did i manage back to back workouts this week","labels":["recent_training"]}
+{"text":"was last week busier gym wise than this one","labels":["recent_training"]}
+{"text":"any weeks where i trained every single day","labels":["recent_training"]}
+{"text":"could you work out how many separate days i've exercised since the beginning of the month","labels":["recent_training"]}
+{"text":"so if you look at the past three weeks have i been going to the gym fairly regularly","labels":["recent_training"]}
+{"text":"i can't remember if i went in on thursday or if that was the day before","labels":["recent_training"]}
+{"text":"roughly how many workouts per week have i been managing since i started logging here","labels":["recent_training"]}
+{"text":"there was a week recently where i went in almost every day which week was that","labels":["recent_training"]}
+{"text":"okay so how many days in a row did i end up training last week","labels":["recent_training"]}
+{"text":"would you check whether i've been leaving longer breaks between my workouts recently","labels":["recent_training"]}
+{"text":"since the start of october how many weeks have i actually managed to get some training in","labels":["recent_training"]}
+{"text":"help me figure out whether i'm going to the gym more frequently than i was a month ago","labels":["recent_training"]}
+{"text":"i reckon i got in four sessions last week but can you check that for me","labels":["recent_training"]}
+{"text":"With my work schedule changing recently, I'd like to see how consistent my gym attendance has actually been.","labels":["recent_training"]}
+{"text":"Please compare the number of sessions I completed in November with the number I completed in October.","labels":["recent_training"]}
+{"text":"I've been trying to spread my workouts across the week. Could you tell me which days I usually trained?","labels":["recent_training"]}
+{"text":"During the holidays I had more free time, so I'm interested in how frequently I worked out then.","labels":["recent_training"]}
+{"text":"Sometimes I do two trainings on the same day. How many different days did I exercise this month?","labels":["recent_training"]}
+{"text":"I'm curious whether my exercise routine has become more regular since the beginning of the autumn.","labels":["recent_training"]}
+{"text":"Given that I was travelling for part of last month, how many training sessions did I manage to fit in?","labels":["recent_training"]}
+{"text":"In the last weeks I have different working hours. Can you show me the frequency of my training?","labels":["recent_training"]}
+{"text":"Rather than looking at individual workouts, I'd like to know how consistently I've been exercising over the past quarter.","labels":["recent_training"]}
+{"text":"For the first half of this month, could you calculate my average number of workouts per week?","labels":["recent_training"]}
+{"text":"gym attendance this month please","labels":["recent_training"]}
+{"text":"my actual weekly session count","labels":["recent_training"]}
+{"text":"been showing up consistently or not","labels":["recent_training"]}
+{"text":"total days trained in november","labels":["recent_training"]}
+{"text":"longest recent stretch without lifting","labels":["recent_training"]}
+{"text":"my gym visits week by week","labels":["recent_training"]}
+{"text":"wonder how often i've actually gone","labels":["recent_training"]}
+{"text":"training frequency compared to last month","labels":["recent_training"]}
+{"text":"all the days i trained last week","labels":["recent_training"]}
+{"text":"number of active weeks so far","labels":["recent_training"]}
+{"text":"how many kg did i move in total yesterday","labels":["recent_training"]}
+{"text":"whats my average time in the gym rn","labels":["recent_training"]}
+{"text":"been doing more sets than usual lately?","labels":["recent_training"]}
+{"text":"add up the hours ive spent lifting this month","labels":["recent_training"]}
+{"text":"has my overall training volume gone up","labels":["recent_training"]}
+{"text":"was this my heaviest week so far","labels":["recent_training"]}
+{"text":"how many reps did i rack up last week altogether","labels":["recent_training"]}
+{"text":"show me my total tonnage for this week in lbs","labels":["recent_training"]}
+{"text":"am i squeezing more work into shorter sessions lately","labels":["recent_training"]}
+{"text":"compare my last 3 workouts effort wise","labels":["recent_training"]}
+{"text":"so what i'm wondering is how many hours altogether i've spent working out in the last fourteen days","labels":["recent_training"]}
+{"text":"i've been getting home pretty late from the gym are my sessions actually taking longer nowadays","labels":["recent_training"]}
+{"text":"give me an idea of whether i've been doing more work per session over the last couple of months","labels":["recent_training"]}
+{"text":"if you added up every set from my workouts last week what sort of number would we get","labels":["recent_training"]}
+{"text":"okay how does the total amount of weight i lifted this month compare with the month before","labels":["recent_training"]}
+{"text":"it feels like i'm doing more in less time lately does that show up in the workouts","labels":["recent_training"]}
+{"text":"can you see if i've actually been putting in harder sessions or if they just feel harder","labels":["recent_training"]}
+{"text":"how much gym time have i clocked up since the beginning of december in total","labels":["recent_training"]}
+{"text":"um which of my recent weeks had the most amount of lifting in terms of actual pounds moved","labels":["recent_training"]}
+{"text":"i want to see whether my sessions have been getting more demanding over the past six weeks or not","labels":["recent_training"]}
+{"text":"I've been feeling more fatigued after training recently. Has the total amount of work I'm doing per session increased?","labels":["recent_training"]}
+{"text":"To get a better understanding of my workload, could you calculate the total number of sets I completed last month?","labels":["recent_training"]}
+{"text":"My gym visits feel quite long at the moment. I'd like to see the average duration of my recent sessions.","labels":["recent_training"]}
+{"text":"I am curious to know the total kilograms I moved during all my trainings from last Monday until Sunday.","labels":["recent_training"]}
+{"text":"Having cut down my rest times recently, I'm interested in whether my recorded workouts are becoming shorter overall.","labels":["recent_training"]}
+{"text":"Would you compare the overall training intensity of my sessions from the past two weeks with those before them?","labels":["recent_training"]}
+{"text":"Because I have been more busy in the evenings, I would like to know if my training volume is decreasing.","labels":["recent_training"]}
+{"text":"I'm reviewing my monthly activity and would like a breakdown of the time I've spent training each week.","labels":["recent_training"]}
+{"text":"Even though I've felt productive in the gym lately, I'd appreciate some numbers on the total work I've completed.","labels":["recent_training"]}
+{"text":"Recently my trainings feel more heavy than before. Can you compare the quantity of work I have been doing?","labels":["recent_training"]}
+{"text":"total hours under the bar this month","labels":["recent_training"]}
+{"text":"my weekly tonnage trend","labels":["recent_training"]}
+{"text":"average duration of my gym visits","labels":["recent_training"]}
+{"text":"last month's accumulated sets","labels":["recent_training"]}
+{"text":"overall workload lately seems high","labels":["recent_training"]}
+{"text":"need my lifting totals in pounds","labels":["recent_training"]}
+{"text":"recent sessions getting longer?","labels":["recent_training"]}
+{"text":"total reps across yesterday's session","labels":["recent_training"]}
+{"text":"my busiest week by training time","labels":["recent_training"]}
+{"text":"effort across my recent sessions","labels":["recent_training"]}
+{"text":"did my little lunchtime walk show up yesterday","labels":["recent_training"]}
+{"text":"count my runs and gym sessions from last week","labels":["recent_training"]}
+{"text":"how much cardio have i logged this month","labels":["recent_training"]}
+{"text":"was that 10 min workout included in my totals","labels":["recent_training"]}
+{"text":"how far have i run since monday","labels":["recent_training"]}
+{"text":"did i record both workouts on saturday","labels":["recent_training"]}
+{"text":"been doing more cardio than lifting lately?","labels":["recent_training"]}
+{"text":"add up my cycling time this week pls","labels":["recent_training"]}
+{"text":"was my home workout longer than the gym one yesterday","labels":["recent_training"]}
+{"text":"did i do any other training besides gym last week","labels":["recent_training"]}
+{"text":"okay so including the walks i've been putting in here how much exercise did i get over the weekend","labels":["recent_training"]}
+{"text":"there should be a really short home session from last tuesday can you tell me what i did","labels":["recent_training"]}
+{"text":"i went out for a couple of runs last week how much time did those take altogether","labels":["recent_training"]}
+{"text":"when you look at everything i've logged lately what percentage of my training time has been cardio","labels":["recent_training"]}
+{"text":"um did the bike ride i recorded on sunday get included in my activity for the week","labels":["recent_training"]}
+{"text":"between the gym and all the running i've been doing how many hours did i exercise last month","labels":["recent_training"]}
+{"text":"i remember doing a quick workout in the hotel room how long was that one","labels":["recent_training"]}
+{"text":"let me know how many separate cardio sessions i've managed to fit in alongside my lifting this month","labels":["recent_training"]}
+{"text":"so yesterday i did a morning run and then went to the gym what was my total exercise time","labels":["recent_training"]}
+{"text":"just wondering whether those twenty minute workouts i've been doing are adding up to much over the month","labels":["recent_training"]}
+{"text":"Since the weather has been nicer, I've been exercising outdoors more often. Could you summarize my recent outdoor sessions?","labels":["recent_training"]}
+{"text":"I haven't had much access to a gym while travelling. How much exercise did I record during that period?","labels":["recent_training"]}
+{"text":"Most of my recent activity has been in shorter bursts. Could you check how many brief workouts I've completed?","labels":["recent_training"]}
+{"text":"For the month of October, I would like to see my training time from lifting and cardio separately.","labels":["recent_training"]}
+{"text":"I've been mixing running with my usual gym routine. Could you give me an overview of both from last week?","labels":["recent_training"]}
+{"text":"On some days I make a little training at home. Are these sessions included in my recent training totals?","labels":["recent_training"]}
+{"text":"Although I didn't lift much over the weekend, I'd like to know how active I was based on everything I logged.","labels":["recent_training"]}
+{"text":"With the shorter sessions I've been doing before work, I'm wondering how much total exercise I've accumulated this month.","labels":["recent_training"]}
+{"text":"I had only a bicycle during my holiday. Please check how much time I spent doing exercise in that week.","labels":["recent_training"]}
+{"text":"After introducing regular walks alongside my gym sessions, I'd like to see how my overall activity has changed.","labels":["recent_training"]}
+{"text":"my combined lifting and cardio hours","labels":["recent_training"]}
+{"text":"total running distance this month","labels":["recent_training"]}
+{"text":"those tiny workouts adding up?","labels":["recent_training"]}
+{"text":"weekend activity including my walks","labels":["recent_training"]}
+{"text":"all my non gym sessions lately","labels":["recent_training"]}
+{"text":"cardio minutes since last friday","labels":["recent_training"]}
+{"text":"my home workout count this month","labels":["recent_training"]}
+{"text":"saturday's total exercise time","labels":["recent_training"]}
+{"text":"breakdown of my recent outdoor activity","labels":["recent_training"]}
+{"text":"lifting versus cardio time lately","labels":["recent_training"]}
+{"text":"feel like ive barely trained this month am i right","labels":["recent_training"]}
+{"text":"check if my gym attendance is dropping off","labels":["recent_training"]}
+{"text":"was last week really that bad for me","labels":["recent_training"]}
+{"text":"havent been consistent lately what do my logs say","labels":["recent_training"]}
+{"text":"when did i start going less often","labels":["recent_training"]}
+{"text":"is my training falling off or just feels like it","labels":["recent_training"]}
+{"text":"did i have a whole week without workouts recently","labels":["recent_training"]}
+{"text":"how bad has my gym attendance gotten since summer","labels":["recent_training"]}
+{"text":"think im doing less every week can u check","labels":["recent_training"]}
+{"text":"am i still as active as i was in october","labels":["recent_training"]}
+{"text":"i've got this feeling that the last couple of weeks have been pretty empty workout wise is that actually true","labels":["recent_training"]}
+{"text":"so lately i've been struggling to find time for the gym how much has my training dropped off","labels":["recent_training"]}
+{"text":"i don't know if i'm being too hard on myself but have i really been training much less than before","labels":["recent_training"]}
+{"text":"could you look back and tell me when my workouts started becoming a bit more sporadic","labels":["recent_training"]}
+{"text":"it seems like there's been a lot of blank days recently how many days have i actually worked out","labels":["recent_training"]}
+{"text":"okay i know i missed a fair bit of training this month but how does it compare with previous months","labels":["recent_training"]}
+{"text":"i used to spend quite a lot of time at the gym has that gone down much recently","labels":["recent_training"]}
+{"text":"before i assume i've completely lost my routine can you tell me what my recent exercise history looks like","labels":["recent_training"]}
+{"text":"somehow every week feels less productive than the one before does my recorded training back that up","labels":["recent_training"]}
+{"text":"i feel like i've hardly touched a weight since coming back from holiday how many sessions have i actually done","labels":["recent_training"]}
+{"text":"Work has been overwhelming lately, and I'm concerned that my exercise routine has suffered. What do my recent sessions show?","labels":["recent_training"]}
+{"text":"I don't seem to be making it to the gym as often anymore. Could you confirm whether that's actually happening?","labels":["recent_training"]}
+{"text":"Since the beginning of winter I feel less active. Can you compare my exercise frequency before and after that time?","labels":["recent_training"]}
+{"text":"I've had a difficult fortnight and haven't paid much attention to my workouts. Could you summarize what I managed to accomplish?","labels":["recent_training"]}
+{"text":"Rather than relying on how I feel about my consistency, I'd like to review the actual number of sessions I've completed recently.","labels":["recent_training"]}
+{"text":"I have the impression that my trainings became much shorter during this month. Is this visible in my recorded sessions?","labels":["recent_training"]}
+{"text":"Between travelling and working overtime, I'm worried my training has gradually disappeared from my routine. Could you check the last six weeks?","labels":["recent_training"]}
+{"text":"A few months ago I felt quite consistent with exercise. How does my recent training activity compare with that period?","labels":["recent_training"]}
+{"text":"There have been many days recently when I was too tired to go. Please show me how often I actually trained.","labels":["recent_training"]}
+{"text":"I'm not sure whether last week was an isolated quiet week or part of a longer decline in my training frequency.","labels":["recent_training"]}
+{"text":"my gym attendance seems to be tanking","labels":["recent_training"]}
+{"text":"last week suspiciously empty","labels":["recent_training"]}
+{"text":"barely any training lately or am i imagining it","labels":["recent_training"]}
+{"text":"when my consistency started dropping","labels":["recent_training"]}
+{"text":"feels like my sessions keep shrinking","labels":["recent_training"]}
+{"text":"my recent inactivity in numbers","labels":["recent_training"]}
+{"text":"worried about my disappearing gym routine","labels":["recent_training"]}
+{"text":"last month's training looks pretty sparse","labels":["recent_training"]}
+{"text":"evidence that i've been slacking lately","labels":["recent_training"]}
+{"text":"how much my activity has declined","labels":["recent_training"]}
+{"text":"rate my gym performance from this morning","labels":["recent_training"]}
+{"text":"where did most of my time go during yesterday's workout","labels":["recent_training"]}
+{"text":"give us the highlights from my most recent gym trip","labels":["recent_training"]}
+{"text":"reckon i overdid it during friday's session?","labels":["recent_training"]}
+{"text":"tell me the stats for my workout on the 12th","labels":["recent_training"]}
+{"text":"check the start and finish of my last workout","labels":["recent_training"]}
+{"text":"anything different about the training i logged this afternoon","labels":["recent_training"]}
+{"text":"did my session yesterday have much substance to it","labels":["recent_training"]}
+{"text":"show the details of my most recent completed workout","labels":["recent_training"]}
+{"text":"worthwhile gym trip this morning?","labels":["recent_training"]}
+{"text":"basically i want to know whether the workout i squeezed in before dinner was decent for the time i had","labels":["recent_training"]}
+{"text":"remember that session i recorded on sunday afternoon could you go through the numbers from it","labels":["recent_training"]}
+{"text":"got out of the gym feeling pretty wrecked earlier was that a particularly big session for me","labels":["recent_training"]}
+{"text":"take a look at the workout i did before work and let me know what stands out","labels":["recent_training"]}
+{"text":"the other night i was rushing through my training and i'm wondering how much i ended up doing","labels":["recent_training"]}
+{"text":"pretty sure my session on wednesday was unusually intense can you see anything in the workout that suggests that","labels":["recent_training"]}
+{"text":"from the stuff i recorded earlier would you say that was a reasonably substantial workout","labels":["recent_training"]}
+{"text":"apparently i left the gym sooner than i thought yesterday could you look at the duration i logged","labels":["recent_training"]}
+{"text":"look at the training from this morning and explain to me whether anything was unusual about it","labels":["recent_training"]}
+{"text":"all i really want is a little overview of the work i put in at the gym yesterday","labels":["recent_training"]}
+{"text":"Despite having slept poorly, I managed to exercise yesterday. I'd be interested to see how that session turned out.","labels":["recent_training"]}
+{"text":"Could you describe the session I recorded on Thursday without going into excessive detail about every individual set?","labels":["recent_training"]}
+{"text":"Today the gym was almost empty, and my training went quite fast. What was my recorded session length?","labels":["recent_training"]}
+{"text":"I'm trying to remember what I accomplished before my appointment on Monday. Could you review that morning's workout?","labels":["recent_training"]}
+{"text":"Please give me the main statistics for my previous training, especially the amount of work that I completed.","labels":["recent_training"]}
+{"text":"Although I felt distracted throughout yesterday's workout, I wonder whether my actual performance was affected by it.","labels":["recent_training"]}
+{"text":"For the session after my night shift, can you tell me if I was training less than normally?","labels":["recent_training"]}
+{"text":"One of my recent workouts felt particularly good, specifically the one on Tuesday. Could you analyze that session overall?","labels":["recent_training"]}
+{"text":"As I am not familiar with reading the workout statistics, could you explain my results from this morning?","labels":["recent_training"]}
+{"text":"Following a rather stressful day, I managed to get some lifting done. How did yesterday's session compare with my typical workout?","labels":["recent_training"]}
+{"text":"recap that gym trip from monday","labels":["recent_training"]}
+{"text":"my morning session by the numbers","labels":["recent_training"]}
+{"text":"friday's workout was a blur","labels":["recent_training"]}
+{"text":"decent effort from me yesterday?","labels":["recent_training"]}
+{"text":"results from the session before lunch","labels":["recent_training"]}
+{"text":"review my latest completed training","labels":["recent_training"]}
+{"text":"actual work done on thursday","labels":["recent_training"]}
+{"text":"last night's session seemed endless","labels":["recent_training"]}
+{"text":"performance report for my sunday session","labels":["recent_training"]}
+{"text":"yesterday at the gym in numbers","labels":["recent_training"]}
+{"text":"did i make it to the gym twice last weekend","labels":["recent_training"]}
+{"text":"whens the last time i had 5 gym days","labels":["recent_training"]}
+{"text":"find all my workouts from the christmas break","labels":["recent_training"]}
+{"text":"trained at all during the first week of september?","labels":["recent_training"]}
+{"text":"need a count of workouts for the past 90 days","labels":["recent_training"]}
+{"text":"which month did i go to the gym most","labels":["recent_training"]}
+{"text":"when was my previous rest day","labels":["recent_training"]}
+{"text":"any missed days between my sessions last fortnight","labels":["recent_training"]}
+{"text":"did i train more weekdays or weekends this month","labels":["recent_training"]}
+{"text":"give me my gym attendance rate for the last 30 days","labels":["recent_training"]}
+{"text":"something i want to check is whether i managed to exercise on both weekends at the beginning of november","labels":["recent_training"]}
+{"text":"if we go back eight weeks can you count up the number of sessions i've actually got through","labels":["recent_training"]}
+{"text":"most weeks i think i get in three workouts but what has the real average been recently","labels":["recent_training"]}
+{"text":"i'd like to know when i last went a full fortnight without missing a week of training","labels":["recent_training"]}
+{"text":"right can you check which month this year i've had the highest number of visits to the gym","labels":["recent_training"]}
+{"text":"back in august i was working from home a lot how often did i actually get out to train","labels":["recent_training"]}
+{"text":"on average how many days do i leave between one workout and the next based on my recent sessions","labels":["recent_training"]}
+{"text":"something like a weekly attendance breakdown would be useful for the whole time i've been logging workouts","labels":["recent_training"]}
+{"text":"my weekends have been busy for a while now have i managed to keep training on saturdays","labels":["recent_training"]}
+{"text":"for the past month can you separate the days i trained from the days where i didn't do anything","labels":["recent_training"]}
+{"text":"Since starting my new job, I have been exercising at different times. Could you check how regularly I'm managing to train?","labels":["recent_training"]}
+{"text":"I'm putting together a personal activity report for the quarter and need the total number of workouts I completed.","labels":["recent_training"]}
+{"text":"During November I was away from home on several occasions. Please check how many days I was doing sports.","labels":["recent_training"]}
+{"text":"Could you identify which day of the week has been my most common training day over the last two months?","labels":["recent_training"]}
+{"text":"Now that the month has finished, I would like to know how many workouts I recorded each week.","labels":["recent_training"]}
+{"text":"I've been experimenting with morning workouts since September. Has my overall attendance improved during that period?","labels":["recent_training"]}
+{"text":"Between the fifteenth and the end of October, how many sessions did I complete according to my records?","labels":["recent_training"]}
+{"text":"It is difficult for me to remember which weekends I trained. Could you check the previous two months?","labels":["recent_training"]}
+{"text":"Having changed gyms recently, I'm interested in whether the number of workouts I complete each week has changed.","labels":["recent_training"]}
+{"text":"Instead of counting sessions separately, please tell me what proportion of days I have exercised during this year.","labels":["recent_training"]}
+{"text":"my busiest month for gym visits","labels":["recent_training"]}
+{"text":"weekends i actually made it in","labels":["recent_training"]}
+{"text":"days between my recent workouts","labels":["recent_training"]}
+{"text":"training days versus days off","labels":["recent_training"]}
+{"text":"february's completed workout count","labels":["recent_training"]}
+{"text":"need my attendance since easter","labels":["recent_training"]}
+{"text":"weekday gym frequency for me","labels":["recent_training"]}
+{"text":"weeks with zero missed training days","labels":["recent_training"]}
+{"text":"my longest run of active weeks","labels":["recent_training"]}
+{"text":"actual sessions completed this quarter","labels":["recent_training"]}
+{"text":"biggest session ive had this year volume wise","labels":["recent_training"]}
+{"text":"are my workouts becoming more time efficient","labels":["recent_training"]}
+{"text":"sum up the weight i shifted over the weekend","labels":["recent_training"]}
+{"text":"whats the shortest gym session ive logged this month","labels":["recent_training"]}
+{"text":"did i break 100 sets last week","labels":["recent_training"]}
+{"text":"show my average reps per workout lately","labels":["recent_training"]}
+{"text":"which recent workout took me the longest","labels":["recent_training"]}
+{"text":"volume per session going up or down for me","labels":["recent_training"]}
+{"text":"how many pounds have i lifted since tuesday","labels":["recent_training"]}
+{"text":"compare the work i got done each day this week","labels":["recent_training"]}
+{"text":"say you took all my sessions from the last month which one had the highest overall workload","labels":["recent_training"]}
+{"text":"i feel like i've started spending half my evening in the gym what's the typical length of my workout now","labels":["recent_training"]}
+{"text":"would it be possible to see how many sets per hour i've averaged during my last few gym visits","labels":["recent_training"]}
+{"text":"every session feels more tiring lately and i want to know if my overall volume has actually changed","labels":["recent_training"]}
+{"text":"out of all the workouts i did last week which was the biggest in terms of total weight lifted","labels":["recent_training"]}
+{"text":"right what i mean is the amount of time i've spent exercising since the start of this week altogether","labels":["recent_training"]}
+{"text":"at the gym i've been trying to get things done quicker is there a difference in my average session duration","labels":["recent_training"]}
+{"text":"look back at the workouts from september and give me an idea of how much work i was doing","labels":["recent_training"]}
+{"text":"could we compare the total training volume for each of the past four weeks and see where i'm at","labels":["recent_training"]}
+{"text":"sometimes i stay in the gym for ages but don't get much done is that happening in my recent workouts","labels":["recent_training"]}
+{"text":"As my available time for exercise has become limited, I'd like to know how much work I'm completing per minute of training.","labels":["recent_training"]}
+{"text":"My recent workouts have felt more manageable. Could you check whether the volume of training I've been doing has decreased?","labels":["recent_training"]}
+{"text":"To help me understand my training history, please identify the weeks in which I accumulated the most lifting volume.","labels":["recent_training"]}
+{"text":"I'm interested in the quantity of repetitions I have performed across all my training sessions during the last thirty days.","labels":["recent_training"]}
+{"text":"While I have more free time this month, I am not sure if I spend more time doing actual training.","labels":["recent_training"]}
+{"text":"On average, am I completing more sets in each gym session now compared with when I first began recording workouts?","labels":["recent_training"]}
+{"text":"Please compare my total training time during the first and second halves of the month, as my schedule changed considerably.","labels":["recent_training"]}
+{"text":"Since reducing the length of my workouts, I want to understand whether the total weight I lift is also reduced.","labels":["recent_training"]}
+{"text":"For the previous six weeks, could you show how my overall lifting volume has developed from week to week?","labels":["recent_training"]}
+{"text":"I would appreciate a comparison of the amount of work I completed during my three most recent gym sessions.","labels":["recent_training"]}
+{"text":"highest volume workout this month","labels":["recent_training"]}
+{"text":"my total lifting work since january","labels":["recent_training"]}
+{"text":"hours trained per week recently","labels":["recent_training"]}
+{"text":"average sets per gym trip","labels":["recent_training"]}
+{"text":"need my recent workload totals","labels":["recent_training"]}
+{"text":"my quickest workout this quarter","labels":["recent_training"]}
+{"text":"reps completed per session lately","labels":["recent_training"]}
+{"text":"this week's lifting volume in kg","labels":["recent_training"]}
+{"text":"work done during each recent workout","labels":["recent_training"]}
+{"text":"my training time compared with spring","labels":["recent_training"]}
+{"text":"did i get enough exercise between hiking and lifting saturday","labels":["recent_training"]}
+{"text":"whats the total mileage from my runs this week","labels":["recent_training"]}
+{"text":"count everything even my little garage workouts","labels":["recent_training"]}
+{"text":"how many times did i use the treadmill last month","labels":["recent_training"]}
+{"text":"add my morning cardio and evening workouts together","labels":["recent_training"]}
+{"text":"which days did i go swimming this month","labels":["recent_training"]}
+{"text":"have i spent more time walking or working out lately","labels":["recent_training"]}
+{"text":"include the quick bodyweight stuff i did on holiday","labels":["recent_training"]}
+{"text":"did i log any bike rides over easter","labels":["recent_training"]}
+{"text":"how many of my workouts were under 15 mins","labels":["recent_training"]}
+{"text":"when i was away last week i did a bit of exercise in the apartment what did i record","labels":["recent_training"]}
+{"text":"i'm counting the short sessions as well so how many times have i been active this past fortnight","labels":["recent_training"]}
+{"text":"there were a few days where i only went for a walk how many of those did i have","labels":["recent_training"]}
+{"text":"with the jogging and the weights together what sort of weekly exercise time am i averaging these days","labels":["recent_training"]}
+{"text":"pretty sure i've done more swimming recently than usual can you check the sessions from the last month","labels":["recent_training"]}
+{"text":"the workouts i do in my living room are pretty brief how many minutes of those have i accumulated","labels":["recent_training"]}
+{"text":"apart from my normal weight training how much other exercise have i been managing to get in","labels":["recent_training"]}
+{"text":"i'm interested in whether my weekend hikes make up a big part of the exercise i've been logging","labels":["recent_training"]}
+{"text":"did i spend more time on the bike last week than i did in the weights area of the gym","labels":["recent_training"]}
+{"text":"before the weather got bad i was running quite a lot how many sessions was that per week","labels":["recent_training"]}
+{"text":"While staying with family, I mostly exercised outside rather than going to a gym. Could you summarize that week's activity?","labels":["recent_training"]}
+{"text":"I recently began doing some indoor cycling on days off. How much cycling time have I accumulated so far?","labels":["recent_training"]}
+{"text":"Considering the walks and short workouts I recorded during my trip, how much exercise did I manage in total?","labels":["recent_training"]}
+{"text":"As I have started running in addition to the gym, please show me how many sessions of each I completed this month.","labels":["recent_training"]}
+{"text":"There was a period when I could only train at home. Can you tell me how active I was then?","labels":["recent_training"]}
+{"text":"I'd like to know whether my shorter lunchtime workouts contribute substantially to the amount of exercise I complete each week.","labels":["recent_training"]}
+{"text":"Could you calculate the total distance I covered through the running and walking sessions I recorded during November?","labels":["recent_training"]}
+{"text":"For the weekend when I was at the campsite, please check what physical activities I entered into my training log.","labels":["recent_training"]}
+{"text":"I've been alternating between cardio and lifting depending on the weather. Could you summarize the proportions over the past month?","labels":["recent_training"]}
+{"text":"I am doing more little sessions during the day instead of one long session. What is my accumulated exercise time recently?","labels":["recent_training"]}
+{"text":"my holiday workouts including walks","labels":["recent_training"]}
+{"text":"swimming sessions recorded this summer","labels":["recent_training"]}
+{"text":"recent workouts under twenty minutes","labels":["recent_training"]}
+{"text":"total mileage from my logged jogs","labels":["recent_training"]}
+{"text":"exercise outside the gym this fortnight","labels":["recent_training"]}
+{"text":"my morning runs plus evening lifting","labels":["recent_training"]}
+{"text":"everything physical i logged on vacation","labels":["recent_training"]}
+{"text":"cycling hours over the past month","labels":["recent_training"]}
+{"text":"all my little lunchtime sessions","labels":["recent_training"]}
+{"text":"weekend workouts across all activities","labels":["recent_training"]}
+{"text":"seems like my gym days are getting further apart","labels":["recent_training"]}
+{"text":"can u check if ive done anything this fortnight","labels":["recent_training"]}
+{"text":"did my training disappear once school started","labels":["recent_training"]}
+{"text":"been skipping the gym loads lately right?","labels":["recent_training"]}
+{"text":"how many fewer sessions have i done this month","labels":["recent_training"]}
+{"text":"is this actually my least active week","labels":["recent_training"]}
+{"text":"feeling lazy but maybe ive trained more than i think","labels":["recent_training"]}
+{"text":"check when i stopped training on weekends","labels":["recent_training"]}
+{"text":"are the workouts ive logged becoming less substantial","labels":["recent_training"]}
+{"text":"was january the last time i trained regularly","labels":["recent_training"]}
+{"text":"for some reason i feel like i haven't been exercising much at all can you put some numbers on it","labels":["recent_training"]}
+{"text":"i've had a lot going on since moving house and i wonder how much less i've been managing to train","labels":["recent_training"]}
+{"text":"maybe i'm remembering it wrong but i think my workouts used to be much longer than they are now","labels":["recent_training"]}
+{"text":"it's been a bit of a rough month and i want to see whether i've kept up any sort of routine","labels":["recent_training"]}
+{"text":"has there actually been a drop in how much training i'm doing or am i just having an off week","labels":["recent_training"]}
+{"text":"since i started doing night shifts have my workouts become noticeably fewer or is it about the same","labels":["recent_training"]}
+{"text":"when you compare this month with the rest of the year does it look like i've fallen behind on training","labels":["recent_training"]}
+{"text":"normally i have quite a few workouts logged by this point in the month have i been particularly inactive lately","labels":["recent_training"]}
+{"text":"there's a point where my routine started falling apart and i want to figure out roughly when that happened","labels":["recent_training"]}
+{"text":"even when i make it to the gym these days i leave early how much has my training time changed","labels":["recent_training"]}
+{"text":"I have noticed a decline in my enthusiasm for exercise and would like to know if my recorded attendance reflects that.","labels":["recent_training"]}
+{"text":"Since returning to university, I've struggled to maintain my routine. Could you compare my current training frequency with the summer?","labels":["recent_training"]}
+{"text":"My impression is that I trained very little in November, but perhaps the number of completed sessions will show otherwise.","labels":["recent_training"]}
+{"text":"Despite having a particularly demanding month at work, I tried to remain active. How much training did I actually manage?","labels":["recent_training"]}
+{"text":"I feel that the quantity of my trainings is slowly becoming less. Could you verify this from the previous months?","labels":["recent_training"]}
+{"text":"I'm concerned about the increasing gaps between my workouts and would appreciate an overview of my attendance since September.","labels":["recent_training"]}
+{"text":"After several disrupted weeks, I am finding it difficult to judge whether my exercise frequency has really changed.","labels":["recent_training"]}
+{"text":"Please identify whether my recent reduction in gym visits is accompanied by a reduction in total weekly training time.","labels":["recent_training"]}
+{"text":"Over the past month I have had many interruptions to my routine. How much less training did I complete than usual?","labels":["recent_training"]}
+{"text":"I'd like to establish whether my training has declined steadily or whether I simply had a couple of unusually quiet weeks.","labels":["recent_training"]}
+{"text":"my gym routine since the move","labels":["recent_training"]}
+{"text":"fewer sessions every month it seems","labels":["recent_training"]}
+{"text":"reality check on my recent attendance","labels":["recent_training"]}
+{"text":"that recent stretch of missed gym days","labels":["recent_training"]}
+{"text":"my training time seems to have halved","labels":["recent_training"]}
+{"text":"quietest training month i've had","labels":["recent_training"]}
+{"text":"actual drop in my weekly workouts","labels":["recent_training"]}
+{"text":"barely exercising compared with last winter","labels":["recent_training"]}
+{"text":"gaps in my routine since september","labels":["recent_training"]}
+{"text":"my diminishing workload over recent weeks","labels":["recent_training"]}
+{"text":"did my protein suffer on weeks i trained six days","labels":["food_history","recent_training"]}
+{"text":"enough left for a jacket potato before my scheduled legs?","labels":["today_food","plan"]}
+{"text":"find out if my chinup reps drop when i skip breakfast","labels":["lift_history","food_history"]}
+{"text":"reckon ive eaten enough for the back sets ive done lately?","labels":["today_food","muscle_load"]}
+{"text":"which of my gym days had the biggest calorie deficit","labels":["recent_training","food_history","goals"]}
+{"text":"was i eating more fat when my bench was improving","labels":["food_history","lift_history"]}
+{"text":"check my workout this morning and tell me what to eat next","labels":["recent_training","today_food"]}
+{"text":"do my high volume weeks generally involve more carbs","labels":["recent_training","food_history"]}
+{"text":"enough protein this week considering all my arm sets?","labels":["food_history","muscle_load"]}
+{"text":"what session have i got later and have i eaten lunch yet","labels":["plan","today_food"]}
+{"text":"suppose i have another sandwich now would that be sensible considering what ive eaten and the training i have scheduled","labels":["today_food","plan"]}
+{"text":"something about my deadlift has felt off lately and i want to check if my meals have changed since it started","labels":["lift_history","food_history"]}
+{"text":"when you look through my food diary are the days i spend the longest in the gym also my biggest eating days","labels":["food_history","recent_training"]}
+{"text":"well ive done quite a lot for my glutes lately so is the amount of protein im averaging likely to be sufficient","labels":["muscle_load","food_history"]}
+{"text":"pull up that day i got eight reps with the forty kilo dumbbells on bench and see what i ate that morning","labels":["lift_history","food_history"]}
+{"text":"basically i want to know whether the food ive had already will be enough for the session thats coming up this evening","labels":["today_food","plan"]}
+{"text":"every time i start having bad workouts i think its because of food can we actually look for a pattern in my logs","labels":["recent_training","food_history"]}
+{"text":"ive increased the amount of stuff i do for my calves has there been any corresponding increase in how much im eating","labels":["muscle_load","food_history"]}
+{"text":"apparently my cable crunches have been going really well lately did anything change in what i was eating around that time","labels":["lift_history","food_history"]}
+{"text":"show me which days i trained without logging a proper meal afterwards over the last couple of weeks","labels":["recent_training","food_history"]}
+{"text":"To prepare for my evening gym visit, could you review the carbohydrates I have consumed today alongside my scheduled exercises?","labels":["today_food","plan"]}
+{"text":"Lately my training sessions have felt much harder. Would you investigate whether the amount of food I have been recording has decreased?","labels":["recent_training","food_history"]}
+{"text":"The volume of exercise for my shoulders seems quite high. Can you assess whether my nutrition during the same period has been sufficient?","labels":["muscle_load","food_history"]}
+{"text":"On the dates when my conventional deadlift performed particularly well, what were the main sources of carbohydrates in my recorded diet?","labels":["lift_history","food_history"]}
+{"text":"For recovery purposes, I would like to know whether I consumed more protein following my longer training sessions last month.","labels":["food_history","recent_training"]}
+{"text":"Although I have already eaten twice today, I am unsure whether this provides sufficient energy for the type of workout I have planned.","labels":["today_food","plan"]}
+{"text":"My performance on the dumbbell fly has recently deteriorated. Please compare the timing of this decline with changes in my calorie intake.","labels":["lift_history","food_history"]}
+{"text":"Over the previous four weeks, did my consumption of protein increase during the weeks when my triceps received more sets?","labels":["food_history","muscle_load"]}
+{"text":"Having completed an unusually demanding workout today, could you recommend what to eat based on the session and my existing food log?","labels":["recent_training","today_food"]}
+{"text":"Whenever my gym attendance improves, I seem to become hungrier. Could you verify whether my recorded calorie consumption supports this observation?","labels":["recent_training","food_history"]}
+{"text":"meals from my strongest squat day","labels":["food_history","lift_history"]}
+{"text":"my missed dinners after training","labels":["food_history","recent_training"]}
+{"text":"today's intake for scheduled deadlifts","labels":["today_food","plan"]}
+{"text":"back workload up but protein down?","labels":["muscle_load","food_history"]}
+{"text":"my lunchtime session versus today's fuel","labels":["recent_training","today_food"]}
+{"text":"carbs during my weighted dip plateau","labels":["food_history","lift_history"]}
+{"text":"nutrition differences between my easy and hard sessions","labels":["food_history","recent_training"]}
+{"text":"remaining food for the upcoming upper day","labels":["today_food","plan"]}
+{"text":"my recent arm volume versus protein intake","labels":["muscle_load","food_history"]}
+{"text":"food diary around my best power clean","labels":["food_history","lift_history"]}
+{"text":"check if my last 2kg gain fits my bulk target","labels":["body","goals"]}
+{"text":"too many takeaways for the weight im trying to reach?","labels":["food_history","goals"]}
+{"text":"whats today's calorie total relative to my usual weight","labels":["today_food","body"]}
+{"text":"does my waist trend match the deficit ive actually maintained","labels":["body","food_history","goals"]}
+{"text":"how many days was i under my fat allowance this week","labels":["food_history","goals"]}
+{"text":"is my protein goal outdated now ive dropped some weight","labels":["goals","body"]}
+{"text":"compare my current body fat with my eating over christmas","labels":["body","food_history"]}
+{"text":"am i on track with todays macros for my current bulk goal","labels":["today_food","goals"]}
+{"text":"has my average food intake changed since i hit 200lb","labels":["food_history","body"]}
+{"text":"need a reality check on my target weight and current diet progress","labels":["body","goals","food_history"]}
+{"text":"with the numbers ive got in my food diary and the scale readings can you tell me if im actually in a surplus","labels":["food_history","body"]}
+{"text":"supposedly im on a cut but comparing my target to what ive eaten this week have i actually been sticking to it","labels":["goals","food_history"]}
+{"text":"for someone at my recorded weight is the amount of protein ive managed to get in today even close to being enough","labels":["body","today_food"]}
+{"text":"i set a weight objective ages ago and honestly dont know whether im any closer to it than when i started","labels":["goals","body"]}
+{"text":"it feels like the number on the scale is going up faster now can you look at whether my food intake increased","labels":["body","food_history"]}
+{"text":"after that curry i had earlier how do my totals compare to the daily macro numbers i put in the app","labels":["today_food","goals"]}
+{"text":"i want to keep my bulk slow so does my food history explain the amount of weight ive gained compared to my objective","labels":["food_history","body","goals"]}
+{"text":"maybe i havent been getting enough protein lately could you compare my average over the last fourteen days to my saved target","labels":["food_history","goals"]}
+{"text":"is there a period in my logs where my waist got smaller even though i was eating more calories than before","labels":["body","food_history"]}
+{"text":"seeing as my weight has changed quite a bit do the calorie and macro targets ive got configured still make sense","labels":["body","goals"]}
+{"text":"To evaluate my diet more objectively, I would like to see my weekly calorie averages plotted against my recorded body weight changes.","labels":["food_history","body"]}
+{"text":"My current weight objective may be too ambitious. Please compare it with my historical rate of weight change and my actual nutrition records.","labels":["goals","body","food_history"]}
+{"text":"As I am preparing supper, could you tell me which of my configured macronutrient targets I have already exceeded today?","labels":["today_food","goals"]}
+{"text":"The body fat estimate I recorded this morning was unexpected. Has my recent food intake been substantially different from previous months?","labels":["body","food_history"]}
+{"text":"I have forgotten the exact weight I am aiming for. Could you remind me and calculate the difference from my latest measurement?","labels":["goals","body"]}
+{"text":"Before changing my meal preparation routine, I would like to establish whether my usual meals provide enough protein for my recorded body weight.","labels":["food_history","body"]}
+{"text":"Would you assess whether my current rate of weight gain and my average calorie consumption are consistent with my saved fitness objective?","labels":["body","food_history","goals"]}
+{"text":"For the previous six weeks, please calculate the proportion of days on which my recorded fat consumption remained within my configured target.","labels":["food_history","goals"]}
+{"text":"I am concerned about my protein intake today and would appreciate a calculation using the most recent body weight I have entered.","labels":["today_food","body"]}
+{"text":"Since my measurements have changed considerably, I would like to know if my original nutrition objectives are still suitable for my current size.","labels":["body","goals"]}
+{"text":"actual pounds lost against my objective","labels":["body","goals"]}
+{"text":"my calorie averages during the waist increase","labels":["food_history","body"]}
+{"text":"today's protein shortfall at my current weight","labels":["today_food","body"]}
+{"text":"my Saturday eating versus configured targets","labels":["food_history","goals"]}
+{"text":"bulking calories, actual gains, intended rate","labels":["food_history","body","goals"]}
+{"text":"room left within my saved fat target","labels":["today_food","goals"]}
+{"text":"my measurements since the increase in carbs","labels":["body","food_history"]}
+{"text":"current weight making my protein target obsolete?","labels":["body","goals"]}
+{"text":"scale progress despite missing my calorie target","labels":["body","food_history","goals"]}
+{"text":"today's calories in relation to my size","labels":["today_food","body"]}
+{"text":"are there any exercises tomorrow for muscles ive skipped","labels":["plan","muscle_load"]}
+{"text":"did my comeback affect how much i can leg press","labels":["review_state","lift_history"]}
+{"text":"check when im doing RDLs next and my last working weight","labels":["plan","lift_history"]}
+{"text":"has my lighter week actually reduced shoulder volume","labels":["review_state","muscle_load"]}
+{"text":"does the next session suit the review choice i made","labels":["plan","review_state"]}
+{"text":"have all those tricep sets helped my close grip bench","labels":["muscle_load","lift_history"]}
+{"text":"should i swap my upcoming leg workout based on this weeks sets","labels":["plan","muscle_load"]}
+{"text":"where am i in comeback and hows my overhead press","labels":["review_state","lift_history"]}
+{"text":"got pullovers planned anytime soon and what weight was i using","labels":["plan","lift_history"]}
+{"text":"does my next push day make sense for my chest workload and review","labels":["plan","muscle_load","review_state"]}
+{"text":"when my next leg session comes up i want to use my old leg extension numbers to pick something sensible","labels":["plan","lift_history"]}
+{"text":"i remember picking something different in the weekly check in did that actually change how my upcoming sessions are arranged","labels":["review_state","plan"]}
+{"text":"been hammering my back lately so could you check whether my next planned session gives those muscles a bit of a break","labels":["muscle_load","plan"]}
+{"text":"during the comeback weeks ive completed so far have i actually regained any strength on the seated dumbbell press","labels":["review_state","lift_history"]}
+{"text":"if you compare my recent biceps workload against how my preacher curls have been going am i probably doing too many sets","labels":["muscle_load","lift_history"]}
+{"text":"what i want to see is whether my actual quad training got lighter after i made that choice in the review","labels":["review_state","muscle_load"]}
+{"text":"not sure if i should add more calf exercises to the session tomorrow can you look at what ive already done for them","labels":["plan","muscle_load"]}
+{"text":"at the gym tomorrow i might be doing incline bench could you check the schedule and find my most recent weight for that","labels":["plan","lift_history"]}
+{"text":"since im returning from a break do the workouts coming up look reasonable for the comeback week im on right now","labels":["review_state","plan"]}
+{"text":"try and figure out if my upcoming squat session suits my previous squat performance and the amount of leg work ive done lately","labels":["plan","lift_history","muscle_load"]}
+{"text":"Given that I selected a lighter week recently, could you establish whether my upcoming sessions contain the expected reduction in workload?","labels":["review_state","plan"]}
+{"text":"Before adding anything to tomorrow's routine, I would like to identify the muscle groups that have already received sufficient attention this week.","labels":["plan","muscle_load"]}
+{"text":"My hip thrust performance has changed since I returned to training. Please evaluate this in relation to the dates of my comeback program.","labels":["lift_history","review_state"]}
+{"text":"For the next occurrence of the incline dumbbell press in my schedule, could you suggest a suitable load from my recorded exercise history?","labels":["plan","lift_history"]}
+{"text":"I am wondering whether the increased amount of training for my upper back has improved my performance on the chest-supported row.","labels":["muscle_load","lift_history"]}
+{"text":"Please compare the actual distribution of muscle training during my current comeback with the workload expected for the phase I am in.","labels":["muscle_load","review_state"]}
+{"text":"I have limited recovery capacity at the moment. Would you consider my weekly review decision, recent muscle workload, and planned session together?","labels":["review_state","muscle_load","plan"]}
+{"text":"After opting to repeat a training week, I would like to know whether my performance on the Romanian deadlift improved during the repeated week.","labels":["review_state","lift_history"]}
+{"text":"The upcoming routine might not be sufficiently balanced. Could you assess its exercises against the muscle groups I have trained least recently?","labels":["plan","muscle_load"]}
+{"text":"I am trying to choose a suitable weight for my scheduled hack squats while accounting for both previous performance and my current comeback phase.","labels":["plan","lift_history","review_state"]}
+{"text":"my next session versus this week's muscle coverage","labels":["plan","muscle_load"]}
+{"text":"post-deload progress on my Pendlay rows","labels":["review_state","lift_history"]}
+{"text":"upcoming hip thrusts and last recorded load","labels":["plan","lift_history"]}
+{"text":"my lighter week versus actual triceps sets","labels":["review_state","muscle_load"]}
+{"text":"current comeback week reflected in my calendar?","labels":["review_state","plan"]}
+{"text":"glute volume translating into hip thrust strength?","labels":["muscle_load","lift_history"]}
+{"text":"planned push workout despite my chest workload","labels":["plan","muscle_load"]}
+{"text":"my weekly review change and overhead press recovery","labels":["review_state","lift_history"]}
+{"text":"scheduled hamstring curls, previous weight and reps","labels":["plan","lift_history"]}
+{"text":"my recovery phase, next routine, accumulated leg sets","labels":["review_state","plan","muscle_load"]}
+{"text":"where can i correct yesterday's oats and how much did i enter","labels":["app_help","food_history"]}
+{"text":"what did i set my squat goal to and where's the edit button","labels":["goals","app_help"]}
+{"text":"help me locate my longest recorded workout this month","labels":["app_help","recent_training"]}
+{"text":"can i swap the next two workouts and what are they","labels":["app_help","plan"]}
+{"text":"how do i change my bf entry and whats currently saved","labels":["app_help","body"]}
+{"text":"where's my pullup history and have i improved","labels":["app_help","lift_history"]}
+{"text":"help me find out when my comeback started and reset it","labels":["app_help","review_state"]}
+{"text":"where can i check which muscles got zero sets this week","labels":["app_help","muscle_load"]}
+{"text":"how do i turn today's lunch into a saved recipe","labels":["app_help","today_food"]}
+{"text":"need to update my protein goal based on my current weight","labels":["app_help","goals","body"]}
+{"text":"theres a way to see all the times ive done an exercise right can you show me that for goblet squats","labels":["app_help","lift_history"]}
+{"text":"accidentally put in two hundred kilos instead of pounds for my weigh in can you find the entry and explain how to fix it","labels":["body","app_help"]}
+{"text":"can this app copy meals across days and could you find out what i had for breakfast on the last sunday","labels":["app_help","food_history"]}
+{"text":"im gonna be away for the weekend how do i move the session thats currently scheduled for saturday and what is it","labels":["app_help","plan"]}
+{"text":"where do i see my gym attendance stats and can you tell me if ive been going more frequently this month","labels":["app_help","recent_training"]}
+{"text":"the review screen disappeared after i pressed something can you see what option i chose and tell me how to get back","labels":["app_help","review_state"]}
+{"text":"ive got a feeling my target calories are set wrong can you read the current value and tell me where to change it","labels":["goals","app_help"]}
+{"text":"trying to understand the different colors on the muscle screen can you explain those and tell me which muscles ive trained the most","labels":["app_help","muscle_load"]}
+{"text":"that burrito i logged today came with extra cheese can you check what the entry contains and explain how to add the cheese","labels":["today_food","app_help"]}
+{"text":"i want to see whether im hitting the protein goal i set and where in the app i can see my weekly averages","labels":["goals","food_history","app_help"]}
+{"text":"Could you explain how I can view my highest recorded weight for the trap bar deadlift and tell me what the value currently is?","labels":["app_help","lift_history"]}
+{"text":"I am going to revise my training schedule. Please identify the workouts currently scheduled for next week and explain how I can rearrange them.","labels":["plan","app_help"]}
+{"text":"My latest body fat measurement may contain an error. Could you retrieve the value and explain the process for correcting the existing record?","labels":["body","app_help"]}
+{"text":"Please explain where the historical nutrition records are located and tell me which days last month exceeded three thousand calories.","labels":["app_help","food_history"]}
+{"text":"I would like to adjust the frequency of my training objective. Could you tell me the current setting and how to modify it?","labels":["goals","app_help"]}
+{"text":"Since my recent workouts are not equally distributed across muscle groups, please identify the imbalance and show me how to access the relevant statistics.","labels":["muscle_load","app_help"]}
+{"text":"I am unsure whether my weekly review was completed successfully. Would you check its current status and explain how I can access it?","labels":["review_state","app_help"]}
+{"text":"For my personal records, I would like to export the completed workouts from this month. Please also tell me how many there are.","labels":["recent_training","app_help"]}
+{"text":"I accidentally recorded my lunch as breakfast today. Could you identify the entry and explain how to change its meal category?","labels":["today_food","app_help"]}
+{"text":"Before adjusting my desired weight, please calculate the remaining difference from my current weight and explain where the objective can be modified.","labels":["goals","body","app_help"]}
+{"text":"last waist entry, where's the edit option?","labels":["body","app_help"]}
+{"text":"my bench pb, finding the history screen","labels":["lift_history","app_help"]}
+{"text":"tomorrow's workout, can i duplicate it?","labels":["plan","app_help"]}
+{"text":"my last review result and reset instructions","labels":["review_state","app_help"]}
+{"text":"this month's completed sessions, export location","labels":["recent_training","app_help"]}
+{"text":"my Saturday meals, instructions for copying","labels":["food_history","app_help"]}
+{"text":"which muscles are neglected, where's that chart?","labels":["muscle_load","app_help"]}
+{"text":"configured carb allowance, how to edit","labels":["goals","app_help"]}
+{"text":"my breakfast ingredients, recipe creation help","labels":["today_food","app_help"]}
+{"text":"change macro settings after checking today's target compliance","labels":["app_help","goals","today_food"]}
+{"text":"did my weight rebound during weeks i barely lifted","labels":["body","recent_training"]}
+{"text":"what was my gym attendance when my arms grew fastest","labels":["body","recent_training"]}
+{"text":"check my body fat when i was only training weekends","labels":["body","recent_training"]}
+{"text":"how much weight changed between my last two gym streaks","labels":["body","recent_training"]}
+{"text":"was my waist smaller during the month i trained hardest","labels":["body","recent_training"]}
+{"text":"compare my training hours with changes in lean mass","labels":["recent_training","body"]}
+{"text":"have my measurements stalled since my workouts got shorter","labels":["body","recent_training"]}
+{"text":"how frequently was i lifting when i passed 90kg","labels":["recent_training","body"]}
+{"text":"did i make better weight progress with fewer gym visits","labels":["body","recent_training"]}
+{"text":"does my gym consistency explain being further from my weight target","labels":["recent_training","body","goals"]}
+{"text":"around the time my body weight started leveling off was i still getting in the same number of workouts each week","labels":["body","recent_training"]}
+{"text":"if you look at when my waist measurements were going down quickest how long were my gym sessions typically lasting then","labels":["body","recent_training"]}
+{"text":"i had a good stretch of training recently could you see whether i gained any lean mass during that particular stretch","labels":["recent_training","body"]}
+{"text":"just looking for some evidence that when i manage more regular gym visits my weight doesnt fluctuate quite as much","labels":["recent_training","body"]}
+{"text":"over the last three months were the weeks where i gained the most weight also the weeks where i was least active","labels":["body","recent_training"]}
+{"text":"i was probably around a hundred and eighty pounds when i started getting serious about the gym can you check that from my records","labels":["body","recent_training"]}
+{"text":"looking at the gaps in my workout history did my body fat usually go up whenever i stopped training for a while","labels":["recent_training","body"]}
+{"text":"trying to work out if the time ive been spending in the gym is translating into any actual changes in my measurements","labels":["recent_training","body"]}
+{"text":"from my highest recorded weight until now how much training have i managed to fit in and how regularly was i going","labels":["body","recent_training"]}
+{"text":"do i tend to make more progress towards the weight goal ive chosen during periods where i complete a lot of workouts","labels":["body","goals","recent_training"]}
+{"text":"Having recently changed my exercise habits, I would like to compare my current body fat trend with my previous patterns of training frequency.","labels":["body","recent_training"]}
+{"text":"Could you establish whether the largest improvements in my body measurements occurred during months of high workout attendance or during less active months?","labels":["body","recent_training"]}
+{"text":"My gym sessions have gradually increased in duration. Please assess whether my estimated lean mass has changed over the corresponding period.","labels":["recent_training","body"]}
+{"text":"For the time between my highest and lowest recorded body weights, I would appreciate a summary of the workouts I completed.","labels":["body","recent_training"]}
+{"text":"Because I have been missing several gym sessions recently, I would like to know whether my latest measurements indicate a reversal of previous progress.","labels":["recent_training","body"]}
+{"text":"Would you identify the training period associated with my greatest reduction in body fat and calculate my average workout frequency during that period?","labels":["body","recent_training"]}
+{"text":"As my desired weight is already recorded, please assess whether my progress towards it has improved when my weekly training attendance has increased.","labels":["goals","body","recent_training"]}
+{"text":"I am interested in whether my hip and thigh measurements responded differently during periods when I exercised more frequently than usual.","labels":["body","recent_training"]}
+{"text":"Please compare my weight fluctuations during weeks of consecutive training days with those during weeks when my training sessions were more spread out.","labels":["body","recent_training"]}
+{"text":"Since the beginning of my recorded training history, how has my average workout duration changed in relation to my estimated body composition?","labels":["recent_training","body"]}
+{"text":"my bodyweight during uninterrupted training weeks","labels":["body","recent_training"]}
+{"text":"longest gym absence and resulting waist change","labels":["recent_training","body"]}
+{"text":"my body fat at peak workout frequency","labels":["body","recent_training"]}
+{"text":"gym attendance during my fastest weight gain","labels":["recent_training","body"]}
+{"text":"recent thigh measurements versus training consistency","labels":["body","recent_training"]}
+{"text":"my weight trend on consecutive workout days","labels":["body","recent_training"]}
+{"text":"lean mass gains against total gym hours","labels":["body","recent_training"]}
+{"text":"my least active weeks and scale averages","labels":["recent_training","body"]}
+{"text":"workout frequency before my measurements stopped improving","labels":["recent_training","body"]}
+{"text":"my distance from target weight versus monthly gym visits","labels":["body","goals","recent_training"]}
+{"text":"anything impressive in the workout i just logged","labels":["recent_training"]}
+{"text":"did i actually complete all my sets this morning","labels":["recent_training"]}
+{"text":"yesterdays gym trip felt rushed was it actually shorter","labels":["recent_training"]}
+{"text":"break down what happened in my evening sesh","labels":["recent_training"]}
+{"text":"roughly where does my latest workout rank against the others","labels":["recent_training"]}
+{"text":"was there much difference between my last two gym sessions","labels":["recent_training"]}
+{"text":"show me what i finished before leaving the gym earlier","labels":["recent_training"]}
+{"text":"need to remember what i trained on the 23rd","labels":["recent_training"]}
+{"text":"did i spend longer resting or lifting yesterday","labels":["recent_training"]}
+{"text":"anything particularly weak about my workout this afternoon","labels":["recent_training"]}
+{"text":"not sure how well i did this morning because i was in a bit of a rush can you check","labels":["recent_training"]}
+{"text":"the workout from yesterday evening felt really different to me can you explain what the recorded numbers suggest","labels":["recent_training"]}
+{"text":"apparently i managed quite a lot before breakfast today could you give me a little summary","labels":["recent_training"]}
+{"text":"just had a look at the clock and realized i don't remember when my gym session ended today","labels":["recent_training"]}
+{"text":"something about my last workout felt really good was it actually more productive than my other recent ones","labels":["recent_training"]}
+{"text":"whenever you've got the workout from friday there could you tell me what i managed to finish","labels":["recent_training"]}
+{"text":"i'd love a quick assessment of that session i did after getting back from work yesterday","labels":["recent_training"]}
+{"text":"going off the actual numbers from my workout this morning was i working harder than i normally do","labels":["recent_training"]}
+{"text":"say i wanted to explain to someone what i did at the gym yesterday what would the summary be","labels":["recent_training"]}
+{"text":"oh yeah i worked out yesterday afternoon didn't i can you remind me what i did","labels":["recent_training"]}
+{"text":"While reflecting on yesterday's training, I realized I couldn't remember how many sets I managed to complete.","labels":["recent_training"]}
+{"text":"The gym was crowded during my last visit, so I'm wondering how that affected the overall amount of work I recorded.","labels":["recent_training"]}
+{"text":"Could you provide a short assessment of Monday's workout based on my recorded performance rather than how I felt?","labels":["recent_training"]}
+{"text":"Before going out yesterday evening I did some training, and I would like to know the duration of this session.","labels":["recent_training"]}
+{"text":"There was a lot of interruption in my training yesterday morning. Please check how much work I finished in the end.","labels":["recent_training"]}
+{"text":"My previous session was the first one at a different gym. I'd like to know how it went overall.","labels":["recent_training"]}
+{"text":"Although I didn't feel especially energetic this morning, could you determine whether I completed a substantial amount of work?","labels":["recent_training"]}
+{"text":"Because I am not remembering well the training from last Saturday, could you give me the main details?","labels":["recent_training"]}
+{"text":"I'd like a simple overview of yesterday's workout that I can use when writing in my personal journal.","labels":["recent_training"]}
+{"text":"Having finished earlier than expected during my previous workout, I'm interested in how much training time I actually recorded.","labels":["recent_training"]}
+{"text":"yesterday's gym trip, good or bad?","labels":["recent_training"]}
+{"text":"sets finished during my morning workout","labels":["recent_training"]}
+{"text":"that session after work seemed productive","labels":["recent_training"]}
+{"text":"highlights from my latest training","labels":["recent_training"]}
+{"text":"need monday evening's workout recap","labels":["recent_training"]}
+{"text":"my gym performance yesterday overall","labels":["recent_training"]}
+{"text":"what i accomplished before breakfast today","labels":["recent_training"]}
+{"text":"actual duration of today's lifting","labels":["recent_training"]}
+{"text":"last workout compared to my usual","labels":["recent_training"]}
+{"text":"was yesterday a solid session?","labels":["recent_training"]}
+{"text":"have i managed three gym trips in seven days","labels":["recent_training"]}
+{"text":"which weeks have i been most consistent","labels":["recent_training"]}
+{"text":"show me every workout since my birthday last month","labels":["recent_training"]}
+{"text":"did i end up training on both tuesday and thursday","labels":["recent_training"]}
+{"text":"count my sessions from the last 10 days","labels":["recent_training"]}
+{"text":"whats the most times ive trained in one week recently","labels":["recent_training"]}
+{"text":"am i averaging more than 2 sessions a week","labels":["recent_training"]}
+{"text":"any training recorded between christmas and new year","labels":["recent_training"]}
+{"text":"which days have i been taking off lately","labels":["recent_training"]}
+{"text":"been making it in every other day or less","labels":["recent_training"]}
+{"text":"over the last couple of months which weeks did i actually get to the gym more than twice","labels":["recent_training"]}
+{"text":"i keep thinking i trained on monday this week but i'm not entirely sure if that's right","labels":["recent_training"]}
+{"text":"rather than just giving me a total can you tell me how many times i trained in each recent week","labels":["recent_training"]}
+{"text":"my schedule has been all over the place lately when have i actually been getting my workouts in","labels":["recent_training"]}
+{"text":"seeing as we're halfway through the month already how many separate gym visits have i made","labels":["recent_training"]}
+{"text":"so across the past six months how many of those months did i exercise at least ten times","labels":["recent_training"]}
+{"text":"trying to figure out if i've been training mostly in the first half of each week or spreading it out","labels":["recent_training"]}
+{"text":"did the week beginning the eighth turn out to be one of my more consistent weeks for training","labels":["recent_training"]}
+{"text":"okay give me the actual dates i worked out over the last two weeks because i've lost track","labels":["recent_training"]}
+{"text":"even on weeks when i'm really busy i think i get in at least one session is that true","labels":["recent_training"]}
+{"text":"I'd appreciate a month-by-month comparison of my gym attendance to understand whether my exercise habits have become more consistent.","labels":["recent_training"]}
+{"text":"Since I changed my working days, could you determine whether I have been exercising more frequently on weekdays or weekends?","labels":["recent_training"]}
+{"text":"For a personal challenge I'm completing, I need to know how many consecutive weeks I've recorded at least one workout.","labels":["recent_training"]}
+{"text":"My routine is sometimes disrupted by family commitments. Could you identify the weeks where I had the fewest training sessions?","labels":["recent_training"]}
+{"text":"I want to know on which dates I made training in the second part of the previous month.","labels":["recent_training"]}
+{"text":"Please calculate the percentage of weeks this year in which I completed three or more separate gym sessions.","labels":["recent_training"]}
+{"text":"Now that my timetable is more predictable, I'm interested in seeing whether my workout frequency has become more predictable too.","labels":["recent_training"]}
+{"text":"The last month passed very fast for me, and I would like to see how many times I went for training.","labels":["recent_training"]}
+{"text":"Without counting multiple workouts on the same day twice, how many training days have I accumulated since the beginning of June?","labels":["recent_training"]}
+{"text":"Although I generally remember my weekday sessions, could you check how regularly I exercised on Sundays during the last quarter?","labels":["recent_training"]}
+{"text":"actual dates of my december workouts","labels":["recent_training"]}
+{"text":"every other day consistency lately?","labels":["recent_training"]}
+{"text":"number of weeks with three sessions","labels":["recent_training"]}
+{"text":"my usual gym days recently","labels":["recent_training"]}
+{"text":"active days since the school holidays","labels":["recent_training"]}
+{"text":"weekly attendance over the summer","labels":["recent_training"]}
+{"text":"did i train yesterday too","labels":["recent_training"]}
+{"text":"my most consistent fortnight this year","labels":["recent_training"]}
+{"text":"sessions done before the 15th","labels":["recent_training"]}
+{"text":"week by week gym attendance please","labels":["recent_training"]}
+{"text":"did i shift more than a tonne of weight yesterday","labels":["recent_training"]}
+{"text":"compare total sets from november and december so far","labels":["recent_training"]}
+{"text":"whats the median length of my recent workouts","labels":["recent_training"]}
+{"text":"have i been doing more reps per session recently","labels":["recent_training"]}
+{"text":"total weight moved per hour for my last few sessions","labels":["recent_training"]}
+{"text":"am i resting for longer during workouts these days","labels":["recent_training"]}
+{"text":"which of my workouts had the fewest sets this month","labels":["recent_training"]}
+{"text":"how many 60 min plus sessions have i done lately","labels":["recent_training"]}
+{"text":"add together the weights from all my sets this week","labels":["recent_training"]}
+{"text":"been getting more done per minute at the gym?","labels":["recent_training"]}
+{"text":"when i say i've been training harder recently is there actually more volume in the workouts i'm recording","labels":["recent_training"]}
+{"text":"take the last ten gym sessions and tell me roughly how long each of them lasted on average","labels":["recent_training"]}
+{"text":"instead of looking at the individual movements i want to know the total amount of lifting i've been doing","labels":["recent_training"]}
+{"text":"i reckon i spend more time resting than actually doing anything at the gym lately do the numbers agree","labels":["recent_training"]}
+{"text":"one thing i'm curious about is whether the amount of weight i'm shifting each week is still increasing","labels":["recent_training"]}
+{"text":"so considering all the sets from the past month how many thousand pounds have i moved altogether","labels":["recent_training"]}
+{"text":"the sessions feel shorter lately but i'm not sure if i'm getting less work done in them","labels":["recent_training"]}
+{"text":"give me a rough idea of how the amount of time i've spent lifting has changed since summer","labels":["recent_training"]}
+{"text":"i'm trying to find which week i did the most sets overall without caring what the individual movements were","labels":["recent_training"]}
+{"text":"maybe you could check if the workouts i've done in the past few days have been unusually demanding","labels":["recent_training"]}
+{"text":"Having increased the pace of my workouts recently, I'd like to compare the amount of work completed per session over time.","labels":["recent_training"]}
+{"text":"I'd like to establish whether I am accumulating more lifting volume on weekdays or during my weekend training sessions.","labels":["recent_training"]}
+{"text":"Recently I started going to the gym earlier, and I would like to see if the duration of training changed.","labels":["recent_training"]}
+{"text":"Could you calculate the average number of repetitions completed across my workouts during each of the past four weeks?","labels":["recent_training"]}
+{"text":"To get some perspective on my workload, please express the combined weight I've lifted this month in metric tonnes.","labels":["recent_training"]}
+{"text":"As my workouts have felt increasingly exhausting, I'm wondering whether the overall amount of work has increased or remained stable.","labels":["recent_training"]}
+{"text":"Please tell me how much time I am spending on training in a normal week based on the last month's sessions.","labels":["recent_training"]}
+{"text":"My training sessions are often interrupted, so I'd like to compare the total number of completed sets rather than session duration.","labels":["recent_training"]}
+{"text":"In the last month I trained with more hurry. Can you see if I am doing the same volume in less time?","labels":["recent_training"]}
+{"text":"I'd be interested in seeing the difference between my highest-volume and lowest-volume training weeks during the past three months.","labels":["recent_training"]}
+{"text":"my typical session length nowadays","labels":["recent_training"]}
+{"text":"combined weight lifted since the weekend","labels":["recent_training"]}
+{"text":"training density over my recent workouts","labels":["recent_training"]}
+{"text":"average tonnage per gym day","labels":["recent_training"]}
+{"text":"days with workouts exceeding an hour","labels":["recent_training"]}
+{"text":"workload distribution across my recent sessions","labels":["recent_training"]}
+{"text":"total working sets this fortnight","labels":["recent_training"]}
+{"text":"my overall lifting volume trajectory","labels":["recent_training"]}
+{"text":"rest time during my recent training","labels":["recent_training"]}
+{"text":"minutes per session this quarter","labels":["recent_training"]}
+{"text":"did my sunday jog make it into this weeks total","labels":["recent_training"]}
+{"text":"how much exercise did i get on my days off","labels":["recent_training"]}
+{"text":"add up the kilometers from my recent cardio sessions","labels":["recent_training"]}
+{"text":"any of those 5 minute workouts logged this week","labels":["recent_training"]}
+{"text":"count the gym stuff plus my rowing sessions","labels":["recent_training"]}
+{"text":"whats the longest run ive recorded recently","labels":["recent_training"]}
+{"text":"have i walked more often than last month","labels":["recent_training"]}
+{"text":"did i manage any training during the festival weekend","labels":["recent_training"]}
+{"text":"gym and spin combined how many hours last week","labels":["recent_training"]}
+{"text":"how many sessions did i split into two parts lately","labels":["recent_training"]}
+{"text":"i was doing some quick workouts between meetings last week how many of them did i actually record","labels":["recent_training"]}
+{"text":"including the walks to and from work that i logged what does my total exercise time look like","labels":["recent_training"]}
+{"text":"not every workout has been in the gym recently can you give me a breakdown of the other activities","labels":["recent_training"]}
+{"text":"there's that run i did in the rain the other day how long was i out for","labels":["recent_training"]}
+{"text":"thinking about the week i spent at the beach did i do much exercise while i was there","labels":["recent_training"]}
+{"text":"so i've logged some bike rides and some lifting recently which one has taken up more of my time","labels":["recent_training"]}
+{"text":"i got in a few really short workouts when i was ill how much training did those add up to","labels":["recent_training"]}
+{"text":"for saturday can you put all the different bits of exercise i logged together into one summary","labels":["recent_training"]}
+{"text":"wondering if the amount of walking i've been doing makes up a decent chunk of my exercise time now","labels":["recent_training"]}
+{"text":"even though i only went to the gym once last week how many activities did i actually record altogether","labels":["recent_training"]}
+{"text":"Over the last few weeks I've tried to be more active outside the gym. Could you summarize those additional activities?","labels":["recent_training"]}
+{"text":"Following a change to my commute, I've started logging cycling sessions. How much exercise have these contributed to my weekly totals?","labels":["recent_training"]}
+{"text":"Could you compare the time I have spent doing cardio indoors with the time spent on outdoor activities this month?","labels":["recent_training"]}
+{"text":"During my recent business trip I had no equipment available. I would like to review the little workouts I completed there.","labels":["recent_training"]}
+{"text":"I have started doing two smaller trainings on some days. Please tell me how many days I did this recently.","labels":["recent_training"]}
+{"text":"My weekends have involved quite a mixture of exercise recently, and I'd appreciate a summary of all the activities I recorded.","labels":["recent_training"]}
+{"text":"Instead of excluding short sessions, could you calculate my total exercise time this month using every recorded activity?","labels":["recent_training"]}
+{"text":"Because I now walk more for transportation, I want to see how many minutes of walking I have registered lately.","labels":["recent_training"]}
+{"text":"While training for a charity run, I also continued lifting occasionally. Could you summarize how my time was divided between them?","labels":["recent_training"]}
+{"text":"When I was staying in the countryside last month, did I maintain a reasonable amount of activity according to my records?","labels":["recent_training"]}
+{"text":"minutes from my recent spin classes","labels":["recent_training"]}
+{"text":"all activities from the bank holiday","labels":["recent_training"]}
+{"text":"my logged walks during work breaks","labels":["recent_training"]}
+{"text":"training time outside the weights room","labels":["recent_training"]}
+{"text":"combined hours from both weekend days","labels":["recent_training"]}
+{"text":"those five minute sessions counted too?","labels":["recent_training"]}
+{"text":"my cardio frequency since october","labels":["recent_training"]}
+{"text":"distance covered on foot this week","labels":["recent_training"]}
+{"text":"short sessions versus proper workouts lately","labels":["recent_training"]}
+{"text":"everything i did on my active rest days","labels":["recent_training"]}
+{"text":"think im losing my gym rhythm can you check","labels":["recent_training"]}
+{"text":"did i actually do anything productive last week gym wise","labels":["recent_training"]}
+{"text":"how many weeks have i gone without a proper session","labels":["recent_training"]}
+{"text":"feels like im training half as often now","labels":["recent_training"]}
+{"text":"is this month really worse than the last one","labels":["recent_training"]}
+{"text":"have my workouts gotten patchy since starting uni","labels":["recent_training"]}
+{"text":"pretty sure ive been doing less and less since july","labels":["recent_training"]}
+{"text":"find out how long ive been inconsistent for","labels":["recent_training"]}
+{"text":"did i at least keep going once a week recently","labels":["recent_training"]}
+{"text":"whats happened to my gym attendance these last few weeks","labels":["recent_training"]}
+{"text":"i used to get a workout in almost every other day how far away from that am i now","labels":["recent_training"]}
+{"text":"feels like i've spent more evenings on the sofa than in the gym this month what's the actual situation","labels":["recent_training"]}
+{"text":"something changed with my training around the start of november can you see a drop in the recorded sessions","labels":["recent_training"]}
+{"text":"between all the things going on lately i feel like exercise has been slipping away how much have i done","labels":["recent_training"]}
+{"text":"i don't want to overestimate how inactive i've become could you compare the past month with a typical month for me","labels":["recent_training"]}
+{"text":"maybe the reason i feel less fit is that i've been putting in shorter sessions can you check that","labels":["recent_training"]}
+{"text":"all these late nights have been messing with my routine have i really been making it to the gym less","labels":["recent_training"]}
+{"text":"looking at my training since the clocks changed does it seem like i've gradually been doing fewer sessions","labels":["recent_training"]}
+{"text":"it's kind of annoying because i thought i was being consistent but how many days have i actually exercised recently","labels":["recent_training"]}
+{"text":"would you say from my workout records that i've been in a bit of a slump for the past month","labels":["recent_training"]}
+{"text":"After changing apartments, I feel I've been neglecting my workouts. Could you quantify the difference in my training before and after the move?","labels":["recent_training"]}
+{"text":"The colder weather seems to have affected my enthusiasm for the gym. Has my actual workout frequency changed since autumn?","labels":["recent_training"]}
+{"text":"I have a feeling that recently I am doing training only when I have free time. How irregular have my sessions become?","labels":["recent_training"]}
+{"text":"Rather than assuming I have become inactive, I'd appreciate a comparison of my recent exercise time with my usual activity levels.","labels":["recent_training"]}
+{"text":"Some of my recent gym trips have been extremely short. Has the reduction in training time been substantial over the month?","labels":["recent_training"]}
+{"text":"My routine became less structured after the holidays, so I'm interested in whether I have maintained any consistency with exercise.","labels":["recent_training"]}
+{"text":"It seems that in the previous weeks I have more days without sport than before. Can you verify this for me?","labels":["recent_training"]}
+{"text":"Could you identify when my weekly training volume first began declining, as I've recently noticed a change in my fitness?","labels":["recent_training"]}
+{"text":"I'm concerned that I've been prioritizing other commitments over exercise. Please summarize the actual changes in my training attendance since August.","labels":["recent_training"]}
+{"text":"Despite intending to remain active throughout the festive season, I suspect I trained considerably less than usual. What do the records indicate?","labels":["recent_training"]}
+{"text":"my usual routine seems to have vanished","labels":["recent_training"]}
+{"text":"training decline since starting night shifts","labels":["recent_training"]}
+{"text":"have i basically stopped going?","labels":["recent_training"]}
+{"text":"those empty weeks in my workout history","labels":["recent_training"]}
+{"text":"gym consistency after the holidays looks awful","labels":["recent_training"]}
+{"text":"actual extent of my recent training slump","labels":["recent_training"]}
+{"text":"my workouts have been getting sporadic","labels":["recent_training"]}
+{"text":"activity levels since the weather turned","labels":["recent_training"]}
+{"text":"hardly getting any sessions in anymore","labels":["recent_training"]}
+{"text":"weekly workout numbers looking a bit grim","labels":["recent_training"]}

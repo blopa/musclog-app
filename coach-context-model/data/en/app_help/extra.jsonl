@@ -598,3 +598,603 @@
 {"text":"my local model download won't cancel","labels":["app_help"]}
 {"text":"weekly review screen needs an explanation","labels":["app_help"]}
 {"text":"food entry stuck in serving mode","labels":["app_help"]}
+{"text":"does importing my strong data require a premium account","labels":["app_help"]}
+{"text":"where can i turn automatic backups on","labels":["app_help"]}
+{"text":"need to merge two musclog backup files somehow","labels":["app_help"]}
+{"text":"can the hevy importer handle bodyweight exercises properly","labels":["app_help"]}
+{"text":"how do i export just my custom exercises","labels":["app_help"]}
+{"text":"will my backup include the exercise pictures i added","labels":["app_help"]}
+{"text":"why is musclog saying my csv has missing columns","labels":["app_help"]}
+{"text":"any way to preview a fitnotes import before saving","labels":["app_help"]}
+{"text":"wanna save a backup to my sd card","labels":["app_help"]}
+{"text":"does undo import work after closing the app","labels":["app_help"]}
+{"text":"back when i used strong i recorded some weights in kilos and some in pounds will the import understand that","labels":["app_help"]}
+{"text":"right im lending my tablet to someone for a while and wanna save all my musclog stuff before clearing it off","labels":["app_help"]}
+{"text":"would it be better to import my fit notes workouts before or after creating all my exercise templates in this app","labels":["app_help"]}
+{"text":"every time i try to export the database my phone brings up a sharing menu and im not sure how to save it","labels":["app_help"]}
+{"text":"so apparently my old backup is on icloud how do i get muscle log to open something from there","labels":["app_help"]}
+{"text":"im hoping to try the beta version without losing my existing information what should i do with the backup first","labels":["app_help"]}
+{"text":"the strong file ive got includes some workouts that i dont want anymore can i exclude those during the import process","labels":["app_help"]}
+{"text":"if i export my data to look at it on my computer do i need to stop logging stuff while thats happening","labels":["app_help"]}
+{"text":"there were a few exercises that failed to import from heavy and id like to have another go without importing the successful ones","labels":["app_help"]}
+{"text":"am i meant to keep the original csv file around after importing it or does muscle log have its own copy now","labels":["app_help"]}
+{"text":"Before experimenting with the beta release, I would like to know whether I can restore its backups into the stable version of Musclog.","labels":["app_help"]}
+{"text":"Some of my Strong workouts contain exercises with additional bodyweight resistance. How does the importer represent those weights inside Musclog?","labels":["app_help"]}
+{"text":"I would prefer to export my custom food database without including the dates on which I consumed each item. Is this possible?","labels":["app_help"]}
+{"text":"Having entered information on two separate installations, I would like to understand whether their backup files can be combined safely.","labels":["app_help"]}
+{"text":"My FitNotes file contains personal exercise categories that I wish to retain. Does the application offer any category mapping during import?","labels":["app_help"]}
+{"text":"I recently changed my exercise naming conventions and would like to know whether exported workouts contain the original or updated exercise names.","labels":["app_help"]}
+{"text":"For additional security, I wish to maintain a backup on removable storage. Could you explain how to choose an external storage location?","labels":["app_help"]}
+{"text":"During migration from Hevy, I would like to review how the application interpreted each exercise before committing the imported data.","labels":["app_help"]}
+{"text":"The backup file was created on a device with a different regional configuration. Will this cause any issues when restoring my information?","labels":["app_help"]}
+{"text":"Please explain whether I need to export my data before updating Musclog through the application store or whether updates preserve everything automatically.","labels":["app_help"]}
+{"text":"my backup file needs a password?","labels":["app_help"]}
+{"text":"exporting foods without consumption history","labels":["app_help"]}
+{"text":"need selective import from strong","labels":["app_help"]}
+{"text":"fitnotes categories during migration?","labels":["app_help"]}
+{"text":"want to retry failed hevy entries","labels":["app_help"]}
+{"text":"musclog beta backup compatibility","labels":["app_help"]}
+{"text":"cant save export to external storage","labels":["app_help"]}
+{"text":"recovering my custom exercise images","labels":["app_help"]}
+{"text":"need to preview the imported stuff","labels":["app_help"]}
+{"text":"undo migration after restarting musclog?","labels":["app_help"]}
+{"text":"how to get cals showing instead of kj","labels":["app_help"]}
+{"text":"can i change the colour of the food categories","labels":["app_help"]}
+{"text":"where is the setting for my preferred serving unit","labels":["app_help"]}
+{"text":"want the progress tab back at the bottom","labels":["app_help"]}
+{"text":"does the widget support dark mode separately","labels":["app_help"]}
+{"text":"how can i stop musclog rotating on my phone","labels":["app_help"]}
+{"text":"is there a way to make workout cards more compact","labels":["app_help"]}
+{"text":"why cant i change the language on the web version","labels":["app_help"]}
+{"text":"need the app to show pace in min per mile","labels":["app_help"]}
+{"text":"can i customize what the middle shortcut opens","labels":["app_help"]}
+{"text":"after installing the app on my new phone i noticed that the buttons are in a different order how do i arrange them","labels":["app_help"]}
+{"text":"i tend to use the app late at night and the bright green bits bother my eyes can i change those somehow","labels":["app_help"]}
+{"text":"for running i think in minutes per mile rather than minutes per kilometre where would i set that up in muscle log","labels":["app_help"]}
+{"text":"instead of seeing the names breakfast lunch and dinner all the time id quite like to see the actual times in the diary","labels":["app_help"]}
+{"text":"my home screen is pretty full already so is there a smaller version of the muscle log widget that i can add","labels":["app_help"]}
+{"text":"whenever i go into the food log the search button is in a place thats awkward for me to reach can i move it","labels":["app_help"]}
+{"text":"someone changed the display settings while borrowing my phone and now i wanna get the original muscle log appearance back","labels":["app_help"]}
+{"text":"i use kilos for cooking but sometimes the recipes i follow are in ounces can i change the units just while entering something","labels":["app_help"]}
+{"text":"the app seems to have picked up my phones language automatically and id like to choose something else specifically for muscle log","labels":["app_help"]}
+{"text":"is there a setting to make the app keep the screen on when im using it instead of having to unlock it constantly","labels":["app_help"]}
+{"text":"For convenience during workouts, I would like to keep the screen awake while using Musclog. Could you direct me to the relevant setting?","labels":["app_help"]}
+{"text":"I usually measure my running pace in minutes per kilometre. Where can I change the display format used by the activity tracker?","labels":["app_help"]}
+{"text":"Although I enjoy the current theme, I would prefer my home screen widget to use a neutral background. Can this be configured separately?","labels":["app_help"]}
+{"text":"My screen is unusually narrow, and the navigation labels occupy considerable space. Is there a way to display only the icons?","labels":["app_help"]}
+{"text":"I prefer to access my saved routines directly from the navigation bar instead of opening the training overview first. Is this customizable?","labels":["app_help"]}
+{"text":"In the nutrition interface, I would appreciate the ability to distinguish meal categories visually. Are there settings for changing their appearance?","labels":["app_help"]}
+{"text":"Since I use both the mobile and browser versions, I would like to understand whether their appearance preferences must be configured separately.","labels":["app_help"]}
+{"text":"When recording food, I sometimes need imperial measurements although my default preference is metric. How can I change the unit for an individual entry?","labels":["app_help"]}
+{"text":"Could you show me how to switch the food diary from grouping entries by meal category to grouping them according to their recording time?","labels":["app_help"]}
+{"text":"The application looks different after a recent update, and I would like to know whether the previous visual configuration can be restored.","labels":["app_help"]}
+{"text":"need smaller workout cards please","labels":["app_help"]}
+{"text":"want the screen to stay awake","labels":["app_help"]}
+{"text":"my widget clashes with dark mode","labels":["app_help"]}
+{"text":"looking for the diary grouping setting","labels":["app_help"]}
+{"text":"pace units are wrong for me","labels":["app_help"]}
+{"text":"want my progress shortcut restored","labels":["app_help"]}
+{"text":"changing units for individual food entries","labels":["app_help"]}
+{"text":"cant find compact mode on web","labels":["app_help"]}
+{"text":"my app rotates when im lifting","labels":["app_help"]}
+{"text":"need a smaller home screen widget","labels":["app_help"]}
+{"text":"does the free ai need me to register somewhere","labels":["app_help"]}
+{"text":"can i use voice commands without the actual coach","labels":["app_help"]}
+{"text":"how do i switch to a different gemini model","labels":["app_help"]}
+{"text":"why cant my offline ai look at pictures","labels":["app_help"]}
+{"text":"is iron needed to scan nutrition labels","labels":["app_help"]}
+{"text":"where can i turn off automatic ai food suggestions","labels":["app_help"]}
+{"text":"need to download the speech model again","labels":["app_help"]}
+{"text":"does the photo estimator accept screenshots","labels":["app_help"]}
+{"text":"can i try iron before paying for it","labels":["app_help"]}
+{"text":"what does bring your own key mean in settings","labels":["app_help"]}
+{"text":"someone mentioned i could use my google account instead of making an api key how do i do that in muscle log","labels":["app_help"]}
+{"text":"the voice thing hears what im saying just fine but then nothing happens and i dont know if i need to enable something","labels":["app_help"]}
+{"text":"if i ask the coach a question while im using my own api key does that still count against the free allowance","labels":["app_help"]}
+{"text":"im wondering whether i need to tell the photo ai how big my plate is before it tries to guess the food amounts","labels":["app_help"]}
+{"text":"does the local model stay loaded all the time or will it free up my phones memory when i close the coach","labels":["app_help"]}
+{"text":"for the iron subscription thing can i pay yearly instead of every month or is there only one option in the app","labels":["app_help"]}
+{"text":"i would like to use voice commands without ever talking to the actual ai coach is there a way to configure them separately","labels":["app_help"]}
+{"text":"sometimes the barcode scanner gives me nothing and id like to know if i can just scan the ingredients label instead of typing everything","labels":["app_help"]}
+{"text":"my phone keeps killing the ai download when i switch apps do i have to leave muscle log open the entire time","labels":["app_help"]}
+{"text":"while i was setting up the ai i skipped a step about downloading something and now i cant find where to do that","labels":["app_help"]}
+{"text":"I am interested in understanding whether the built-in voice commands work independently of the AI model selected for the coaching conversation.","labels":["app_help"]}
+{"text":"Before purchasing Musclog Iron, I would appreciate clarification regarding the available billing periods and whether subscriptions are managed through the application store.","labels":["app_help"]}
+{"text":"My current AI provider offers multiple models under the same API key. Could you explain how to select a specific model in Musclog?","labels":["app_help"]}
+{"text":"I occasionally save photographs of restaurant menus. Is it possible to provide such an image to the AI food estimation feature?","labels":["app_help"]}
+{"text":"While setting up the offline AI, I noticed that some models are described as supporting images. What does this distinction mean within Musclog?","labels":["app_help"]}
+{"text":"Because my internet connection is limited, I wish to understand whether interrupted model downloads can resume or must be restarted from the beginning.","labels":["app_help"]}
+{"text":"I prefer to review all food information manually before it is entered into my diary. Can AI-generated entries require confirmation before saving?","labels":["app_help"]}
+{"text":"The speech recognition feature appears to understand my accent but does not recognize certain exercise names. Is there a way to improve this?","labels":["app_help"]}
+{"text":"Could you clarify whether Musclog Iron is necessary for accessing external AI providers when I already possess valid API credentials?","labels":["app_help"]}
+{"text":"As I am not familiar with programming terminology, I would appreciate a beginner-friendly explanation of what entering my own API key involves.","labels":["app_help"]}
+{"text":"bring your own key setup for beginners","labels":["app_help"]}
+{"text":"want to resume my interrupted model download","labels":["app_help"]}
+{"text":"iron yearly billing option?","labels":["app_help"]}
+{"text":"voice recognition works but commands dont","labels":["app_help"]}
+{"text":"need picture support in offline ai","labels":["app_help"]}
+{"text":"confused about model vision capabilities","labels":["app_help"]}
+{"text":"want voice logging without coach chat","labels":["app_help"]}
+{"text":"free credits when using personal credentials?","labels":["app_help"]}
+{"text":"my ai download keeps restarting","labels":["app_help"]}
+{"text":"need to scan the nutrition panel instead","labels":["app_help"]}
+{"text":"how do i add a workout note that stays private","labels":["app_help"]}
+{"text":"can i turn an existing workout into a template","labels":["app_help"]}
+{"text":"where does musclog explain the comeback stages","labels":["app_help"]}
+{"text":"need to separate cardio from lifting in my routine","labels":["app_help"]}
+{"text":"what happens if i dismiss the weekly review notification","labels":["app_help"]}
+{"text":"how can i reuse a meal with different portion sizes","labels":["app_help"]}
+{"text":"is there a button for skipping unfinished sets","labels":["app_help"]}
+{"text":"can i make the rest timer vibrate twice","labels":["app_help"]}
+{"text":"why cant i find the option to edit supersets","labels":["app_help"]}
+{"text":"how do i make warmup sets appear automatically","labels":["app_help"]}
+{"text":"after making a routine id quite like to use it as the starting point for another one without messing with the original","labels":["app_help"]}
+{"text":"when im doing my warmups i usually increase the weights gradually and im wondering if the app can prepare those sets for me","labels":["app_help"]}
+{"text":"the weekly review seems like something i could use even when im not following a fixed routine how does that work","labels":["app_help"]}
+{"text":"i sometimes make a smoothie thats too big for one sitting so how would i save it and record a bit at a time","labels":["app_help"]}
+{"text":"in the workout screen if i tap a completed set again does that unmark it or does it open it for editing","labels":["app_help"]}
+{"text":"on my recovery days id like to record a little bit of stretching without having to make a proper workout plan for it","labels":["app_help"]}
+{"text":"with the comeback thing am i allowed to change what counts as my minimum without having to start the whole process over","labels":["app_help"]}
+{"text":"for a superset i want the second exercise to have fewer sets than the first one can i set them up like that","labels":["app_help"]}
+{"text":"i like to leave myself reminders about what shoes to wear for certain exercises where would i put something like that in the app","labels":["app_help"]}
+{"text":"sometimes i forget to press the rest timer button and want to know whether theres an automatic mode that starts when i finish a set","labels":["app_help"]}
+{"text":"My training program occasionally includes AMRAP sets, and I would like to know whether Musclog has a suitable way to represent these.","labels":["app_help"]}
+{"text":"I would like to record meals that I consume frequently without preserving their original quantities. Could you explain the available reusable meal features?","labels":["app_help"]}
+{"text":"During a superset, I sometimes need to replace one movement because the required equipment is unavailable. How can I do this without removing the grouping?","labels":["app_help"]}
+{"text":"The Weekly Review appears to be optional, but I would appreciate an explanation of what happens to the planner if I choose not to participate.","labels":["app_help"]}
+{"text":"When using comeback mode, I wish to know whether the minimum daily activity can be configured differently from my regular training preferences.","labels":["app_help"]}
+{"text":"My physiotherapist has provided several timed warm-up movements. Could you explain how to include them in a Musclog workout template?","labels":["app_help"]}
+{"text":"For convenience at the gym, I would prefer to begin the rest timer automatically when I mark a working set as complete.","labels":["app_help"]}
+{"text":"I sometimes record information about my equipment rather than my performance. Is there a dedicated place for storing these exercise-specific notes?","labels":["app_help"]}
+{"text":"Having completed an improvised workout, I would like to save its exercise structure for future use without manually rebuilding the entire session.","labels":["app_help"]}
+{"text":"My homemade soup recipe produces a different total quantity each time. How should I update the recipe without creating unnecessary duplicate entries?","labels":["app_help"]}
+{"text":"want to save this session as template","labels":["app_help"]}
+{"text":"need automated warmup sets","labels":["app_help"]}
+{"text":"musclog comeback minimum customization?","labels":["app_help"]}
+{"text":"recording amrap sets in the planner","labels":["app_help"]}
+{"text":"need separate stretching sessions","labels":["app_help"]}
+{"text":"timer vibration preferences please","labels":["app_help"]}
+{"text":"weekly review without scheduled workouts?","labels":["app_help"]}
+{"text":"saving equipment reminders for later","labels":["app_help"]}
+{"text":"my superset needs unequal set counts","labels":["app_help"]}
+{"text":"reusing recipes with variable yields","labels":["app_help"]}
+{"text":"im in the food diary how do i change the meal time","labels":["app_help"]}
+{"text":"which button lets me restart the current rest timer","labels":["app_help"]}
+{"text":"theres a warning on my import screen what do i press","labels":["app_help"]}
+{"text":"how do i remove this planned rest day","labels":["app_help"]}
+{"text":"where's the option to attach a note to this exercise","labels":["app_help"]}
+{"text":"tapped the wrong muscle group how do i deselect it","labels":["app_help"]}
+{"text":"this camera screen wont switch to the front camera","labels":["app_help"]}
+{"text":"can i close the ai download screen safely","labels":["app_help"]}
+{"text":"which menu opens my saved meal collection","labels":["app_help"]}
+{"text":"cant see how to cancel this unfinished workout","labels":["app_help"]}
+{"text":"the little tick next to my set is grey and im not sure if thats the button i use to mark it done","labels":["app_help"]}
+{"text":"while adding my baked beans i got to a screen asking for a brand name can i leave that empty and still save it","labels":["app_help"]}
+{"text":"under the workout plan ive got this calendar thing open but i cant work out how to jump ahead to a different month","labels":["app_help"]}
+{"text":"on the settings screen theres a section called ai and another one for voice and im not sure which one i should open","labels":["app_help"]}
+{"text":"after importing my old workouts im looking at a summary with a bunch of warnings how do i see which entries caused them","labels":["app_help"]}
+{"text":"i opened the timer settings during my workout and just wanna change the length of this one rest not all the future ones","labels":["app_help"]}
+{"text":"the food scanner is showing me a rectangle on the camera but im not sure where in that rectangle the barcode should go","labels":["app_help"]}
+{"text":"now that ive got my exercises selected i wanna save them as a template but the only button i see is start workout","labels":["app_help"]}
+{"text":"im halfway through filling out my weekly review and would like to go back to the first question without losing what ive entered","labels":["app_help"]}
+{"text":"the recipe editor is asking me for the number of servings and i only know the weight of the whole thing where does that go","labels":["app_help"]}
+{"text":"After opening the food diary's date selector, I cannot determine how to return to the present day without navigating through each date individually.","labels":["app_help"]}
+{"text":"While editing an active workout, I would like to remove an exercise that has no completed sets. Which control should I use?","labels":["app_help"]}
+{"text":"I have reached the AI provider configuration page, but the selected model does not appear to support photographs. How can I change it?","labels":["app_help"]}
+{"text":"On the import results screen, several entries are marked with warnings. Could you explain how to inspect these warnings before accepting the import?","labels":["app_help"]}
+{"text":"The workout planner presents a calendar, but I cannot see an option to move an entire routine to another date. Where is it located?","labels":["app_help"]}
+{"text":"While creating a custom food, I encountered a field for the source of the nutritional information. Is completing this field necessary?","labels":["app_help"]}
+{"text":"I am viewing the appearance settings and would like to see how a theme looks before selecting it. Is there a preview option?","labels":["app_help"]}
+{"text":"During my comeback setup, I accidentally navigated away from the introduction. Where can I find the instructions that were displayed there?","labels":["app_help"]}
+{"text":"The exercise selection page contains several filters, and I would like to clear them all before searching again. Which button does this?","labels":["app_help"]}
+{"text":"I have reached the backup sharing screen but cannot determine whether choosing a messaging application will also retain a local copy of the file.","labels":["app_help"]}
+{"text":"stuck on the custom food source field","labels":["app_help"]}
+{"text":"need to inspect import warnings","labels":["app_help"]}
+{"text":"cant return to today's diary page","labels":["app_help"]}
+{"text":"trying to clear these exercise filters","labels":["app_help"]}
+{"text":"missing the timer restart button","labels":["app_help"]}
+{"text":"need to reopen comeback introduction","labels":["app_help"]}
+{"text":"which button previews this theme","labels":["app_help"]}
+{"text":"lost my place in weekly review","labels":["app_help"]}
+{"text":"cant exit the empty workout session","labels":["app_help"]}
+{"text":"unsure how to reposition this scheduled routine","labels":["app_help"]}
+{"text":"got a strong csv in my email how do i import it","labels":["app_help"]}
+{"text":"does exporting my logs delete anything from the app","labels":["app_help"]}
+{"text":"help me recover a backup from my broken android","labels":["app_help"]}
+{"text":"can the fitnotes importer handle exercises logged in minutes","labels":["app_help"]}
+{"text":"where's the option for downloading all my records at once","labels":["app_help"]}
+{"text":"hevy gave me a zip instead of csv what now","labels":["app_help"]}
+{"text":"need to undo the import but keep my new routine","labels":["app_help"]}
+{"text":"will musclog backups work without an account","labels":["app_help"]}
+{"text":"any way to export my saved workout plans","labels":["app_help"]}
+{"text":"musclog says invalid backup file how do i fix it","labels":["app_help"]}
+{"text":"right ive got my old phone and my new phone here can you walk me through moving the database between them","labels":["app_help"]}
+{"text":"apparently i can get my workouts out of strong but nobody explains how to get them into this app afterwards","labels":["app_help"]}
+{"text":"lets say i accidentally import a file that contains somebody elses workout data how would i get rid of it again","labels":["app_help"]}
+{"text":"ive got a backup on a usb stick and im trying to figure out how to get muscle log to read it","labels":["app_help"]}
+{"text":"just curious if theres anything i need to do differently when importing a really large workout history from heavy","labels":["app_help"]}
+{"text":"my phone wont let me save files to downloads anymore so is there another way of exporting my muscle log data","labels":["app_help"]}
+{"text":"the stuff im importing from fit notes includes cardio and strength training and i wonder whether both types will come through","labels":["app_help"]}
+{"text":"say i wanted to give my trainer a copy of my workout records without giving them access to everything else","labels":["app_help"]}
+{"text":"whenever i try restoring the backup it takes me back to the main screen how am i meant to know if it worked","labels":["app_help"]}
+{"text":"oh i forgot to make a backup before updating the app is there somewhere muscle log keeps an automatic copy","labels":["app_help"]}
+{"text":"Having used Strong with the European date format, I would like to know whether the Musclog importer recognizes those dates correctly.","labels":["app_help"]}
+{"text":"For sharing my records with a dietitian, I would prefer an export containing nutritional values alongside the individual food names.","labels":["app_help"]}
+{"text":"My Android phone has a work profile and a personal profile. Could you explain how I can transfer Musclog information between them?","labels":["app_help"]}
+{"text":"I downloaded the workout export from Hevy using my desktop computer. Is it possible to import this file through the mobile application?","labels":["app_help"]}
+{"text":"When migrating from FitNotes, should I remove duplicate exercise definitions from the original database before giving the file to Musclog?","labels":["app_help"]}
+{"text":"The backup creation process appears to have completed without an error, but I am unsure how to download the resulting file.","labels":["app_help"]}
+{"text":"Please explain whether I can restore my application preferences independently of the exercise and nutrition information contained in a backup.","labels":["app_help"]}
+{"text":"As I plan to reinstall my operating system, I would appreciate instructions for saving Musclog's information from the browser version.","labels":["app_help"]}
+{"text":"My original training history includes sessions that were entered without an exercise duration. Will the importer accept these incomplete records?","labels":["app_help"]}
+{"text":"Before sharing an exported file with my trainer, I would like to understand whether it contains any AI configuration information.","labels":["app_help"]}
+{"text":"export for my nutritionist please","labels":["app_help"]}
+{"text":"musclog browser backup walkthrough","labels":["app_help"]}
+{"text":"strong migration with missing dates?","labels":["app_help"]}
+{"text":"need to remove someone else's imported workouts","labels":["app_help"]}
+{"text":"saving my database to a usb stick","labels":["app_help"]}
+{"text":"hevy importer won't recognize the archive","labels":["app_help"]}
+{"text":"recovering records without the original device","labels":["app_help"]}
+{"text":"want exercise templates in the export","labels":["app_help"]}
+{"text":"fitnotes cardio import help","labels":["app_help"]}
+{"text":"no download after making my backup","labels":["app_help"]}
+{"text":"how to switch my height units to feet","labels":["app_help"]}
+{"text":"can u make the widget show macros not cals","labels":["app_help"]}
+{"text":"wanna hide the food photos in my diary","labels":["app_help"]}
+{"text":"is there a setting for larger workout buttons","labels":["app_help"]}
+{"text":"where do i change how dates are displayed","labels":["app_help"]}
+{"text":"why cant i put measurements in the bottom menu","labels":["app_help"]}
+{"text":"does musclog have a theme with less green","labels":["app_help"]}
+{"text":"need the nutrition screen in spanish pls","labels":["app_help"]}
+{"text":"can the app use my system font size","labels":["app_help"]}
+{"text":"how do i change my water widget's units","labels":["app_help"]}
+{"text":"so at the gym i usually have my phone on the floor and want bigger buttons that are easier to tap","labels":["app_help"]}
+{"text":"apparently theres a compact setting somewhere but i cant find it and the food pictures are taking up half my screen","labels":["app_help"]}
+{"text":"because im used to seeing protein first id like to change the order of the macros in the nutrition display","labels":["app_help"]}
+{"text":"i tend to open the app to weigh myself every morning can i have that section come up straight away","labels":["app_help"]}
+{"text":"instead of having a bright white app and a dark widget id quite like them to follow the same colour scheme","labels":["app_help"]}
+{"text":"for some reason the weight entry box has a decimal point when my keyboard uses a comma can i change that","labels":["app_help"]}
+{"text":"ive got a really tall phone and that menu button at the top is hard to reach can i move it","labels":["app_help"]}
+{"text":"not sure if this is possible but id like muscle log to remember a different theme for the workout screen","labels":["app_help"]}
+{"text":"when i switch my phones language for work i dont want muscle log to switch along with everything else","labels":["app_help"]}
+{"text":"the little thing on my home screen is showing calories and id rather have it show how much protein ive logged","labels":["app_help"]}
+{"text":"I have recently started using imperial measurements for my height, but I cannot locate the appropriate preference in the application.","labels":["app_help"]}
+{"text":"Because I use Musclog during early morning workouts, I would like to understand whether the application supports a dimmer appearance setting.","labels":["app_help"]}
+{"text":"My native language is not English, and I would prefer to display the application menus in Turkish. Where can I change this?","labels":["app_help"]}
+{"text":"The food images make browsing my diary a little slow on my device. Is there a way to disable their display?","labels":["app_help"]}
+{"text":"For easier access to body measurements, I wish to add the corresponding section to my bottom navigation. Could you show me how?","labels":["app_help"]}
+{"text":"I find the current arrangement of macronutrients difficult to follow. Can their display order be personalized in the nutrition settings?","labels":["app_help"]}
+{"text":"As my phone uses a larger accessibility font, I would like to know whether Musclog can respect that system preference.","labels":["app_help"]}
+{"text":"Could you explain how to remove the existing home screen widget and replace it with a different Musclog widget without losing data?","labels":["app_help"]}
+{"text":"My region uses a different date convention from the one shown in the application. Is there an option to configure this manually?","labels":["app_help"]}
+{"text":"I would like to change the appearance of my food diary without changing the theme applied to the rest of the application.","labels":["app_help"]}
+{"text":"prefer the protein number first","labels":["app_help"]}
+{"text":"want my weigh-in shortcut on the dashboard","labels":["app_help"]}
+{"text":"musclog font scaling settings?","labels":["app_help"]}
+{"text":"need a widget for my measurements","labels":["app_help"]}
+{"text":"too many food thumbnails everywhere","labels":["app_help"]}
+{"text":"imperial height display please","labels":["app_help"]}
+{"text":"looking for a softer theme","labels":["app_help"]}
+{"text":"macro widget customization help","labels":["app_help"]}
+{"text":"want separate appearance settings for workouts","labels":["app_help"]}
+{"text":"app menus in turkish?","labels":["app_help"]}
+{"text":"can i disable cloud ai but keep voice logging","labels":["app_help"]}
+{"text":"does iron unlock all the downloadable models","labels":["app_help"]}
+{"text":"how to tell which ai provider is answering me","labels":["app_help"]}
+{"text":"need help connecting my llama server","labels":["app_help"]}
+{"text":"does the free ai work on the website too","labels":["app_help"]}
+{"text":"why is the photo estimate asking for my permission again","labels":["app_help"]}
+{"text":"can i set a spending limit for my own ai key","labels":["app_help"]}
+{"text":"where do i enable ai meal descriptions","labels":["app_help"]}
+{"text":"is there a list of supported voice commands","labels":["app_help"]}
+{"text":"how to transfer my iron membership to another phone","labels":["app_help"]}
+{"text":"im trying to understand if i can use muscle log iron without ever having to register with an external ai provider","labels":["app_help"]}
+{"text":"what id like is to speak normally into the phone instead of memorising a bunch of special commands does that work here","labels":["app_help"]}
+{"text":"the local ai settings say something about the size of the model and i dont really know what size my phone can handle","labels":["app_help"]}
+{"text":"when the coach gives me an answer can i tell whether it came from the free ai or from the key i entered","labels":["app_help"]}
+{"text":"suppose i take a picture of some fish and chips and the chips are underneath the fish how do i explain that","labels":["app_help"]}
+{"text":"i have a prepaid balance with an ai company and id rather use that than subscribe to another thing hows that done","labels":["app_help"]}
+{"text":"somebody said the ai can run directly on my phone but im not sure whether thats available on the version im using","labels":["app_help"]}
+{"text":"ive got iron on a device i dont use anymore and wanna activate it on this one instead what do i need to do","labels":["app_help"]}
+{"text":"there must be some instructions somewhere for the microphone thing because i dont know what kind of requests it can understand","labels":["app_help"]}
+{"text":"instead of sending an entire picture to the food ai could i crop out the background first using something inside the app","labels":["app_help"]}
+{"text":"Before configuring my personal API credentials, I would like to know whether Musclog offers any controls for limiting external AI expenditure.","labels":["app_help"]}
+{"text":"I have an existing Musclog Iron subscription but need to replace my damaged phone. Could you explain the process for transferring access?","labels":["app_help"]}
+{"text":"The local AI model description mentions hardware requirements that I do not understand. How can I determine whether my device is suitable?","labels":["app_help"]}
+{"text":"Since some of my meals contain ingredients that are not recognizable visually, I would like to know how to supplement the AI estimate.","labels":["app_help"]}
+{"text":"I am looking for documentation explaining the phrases and actions supported by the application's voice command feature. Where can I find this?","labels":["app_help"]}
+{"text":"For privacy, I wish to prevent the AI coach from using an external service whenever the local model cannot answer my request.","labels":["app_help"]}
+{"text":"The application displays an error mentioning authentication when I use my AI provider. What configuration details should I check inside Musclog?","labels":["app_help"]}
+{"text":"I have not previously used an AI-powered food tracker. Could you explain the process of turning a photograph into a diary entry?","labels":["app_help"]}
+{"text":"After purchasing Musclog Iron, I would like to understand how to verify that the subscription has been activated on my device.","labels":["app_help"]}
+{"text":"My intention is to use the free coaching service for occasional questions and my own provider for photographs. Can these be configured separately?","labels":["app_help"]}
+{"text":"voice command cheat sheet anywhere?","labels":["app_help"]}
+{"text":"need to move my iron activation","labels":["app_help"]}
+{"text":"want a spending cap for ai","labels":["app_help"]}
+{"text":"free coach on desktop browser?","labels":["app_help"]}
+{"text":"local ai hardware requirements explained","labels":["app_help"]}
+{"text":"photo estimate with hidden ingredients","labels":["app_help"]}
+{"text":"need to identify the active ai provider","labels":["app_help"]}
+{"text":"want to crop my food photo first","labels":["app_help"]}
+{"text":"iron purchase hasn't activated yet","labels":["app_help"]}
+{"text":"preventing cloud fallback for local ai","labels":["app_help"]}
+{"text":"can i log a warmup without selecting an exercise","labels":["app_help"]}
+{"text":"need to add a superset halfway through my session","labels":["app_help"]}
+{"text":"why does the rest timer disappear when i switch exercises","labels":["app_help"]}
+{"text":"how do i schedule a deload in the planner","labels":["app_help"]}
+{"text":"can i use comeback mode just for nutrition","labels":["app_help"]}
+{"text":"where do i put notes for the entire week","labels":["app_help"]}
+{"text":"is there an option to copy only lunch from yesterday","labels":["app_help"]}
+{"text":"how to make my weekly review happen on fridays","labels":["app_help"]}
+{"text":"wanna log my homemade granola in tablespoons","labels":["app_help"]}
+{"text":"can i hide exercises temporarily from a routine","labels":["app_help"]}
+{"text":"sometimes i finish the warmup before starting muscle log and i wonder whether i can add it afterwards without messing up the timer","labels":["app_help"]}
+{"text":"my workout has two exercises that are meant to be done together and another one thats optional how do i set that up","labels":["app_help"]}
+{"text":"what happens to the planner when i choose the lighter week button does it change the weights or just the number of sessions","labels":["app_help"]}
+{"text":"i want to keep a note for the whole training week rather than one for each workout where would that go","labels":["app_help"]}
+{"text":"during my rest periods i sometimes check other parts of muscle log can i get back to the countdown without reopening the workout","labels":["app_help"]}
+{"text":"with the comeback thing do i have to do the minimum every single day for the app to move me to the next stage","labels":["app_help"]}
+{"text":"i cook a big pot of jollof rice for the family and need to know how to set it up as a reusable recipe","labels":["app_help"]}
+{"text":"instead of building all my workout days individually can i make a copy of one day and just swap a few exercises","labels":["app_help"]}
+{"text":"the weekly review seems to pop up when im still doing my last workout of the week can i change when it appears","labels":["app_help"]}
+{"text":"if i have an exercise thats sometimes a warm up and sometimes a working set do i need two versions of it","labels":["app_help"]}
+{"text":"My workout plan includes optional accessory exercises. Is there a way to include them in the template without requiring their completion every session?","labels":["app_help"]}
+{"text":"I usually take photographs of meals before deciding how much to eat. How can I adjust the serving quantity after creating the entry?","labels":["app_help"]}
+{"text":"Having started a comeback plan, I would like to understand whether it is possible to pause the feature when travelling again.","labels":["app_help"]}
+{"text":"The rest countdown is often interrupted when I open another section of the application. Could you explain how to return to the active timer?","labels":["app_help"]}
+{"text":"For my strength program, I would like to designate an upcoming week as a deload within the planner. How should I do this?","labels":["app_help"]}
+{"text":"I normally record exercise technique notes during the session, but occasionally need to update them afterwards. Where is the appropriate editing function?","labels":["app_help"]}
+{"text":"In the Weekly Review, I would prefer to answer the questions at the end of my working week. Can its timing be changed?","labels":["app_help"]}
+{"text":"I make homemade granola and measure my portions using tablespoons. Could you explain how to create a custom serving unit for this recipe?","labels":["app_help"]}
+{"text":"During some exercises, I take a short pause between repetitions. Is there a suitable way to record rest-pause sets within Musclog?","labels":["app_help"]}
+{"text":"Since I train at two gyms with different equipment, I wish to maintain alternative versions of the same workout day within my plan.","labels":["app_help"]}
+{"text":"need to pause comeback for holidays","labels":["app_help"]}
+{"text":"deload scheduling in the workout builder","labels":["app_help"]}
+{"text":"want notes attached to training weeks","labels":["app_help"]}
+{"text":"weekly review on a different weekday","labels":["app_help"]}
+{"text":"rest-pause set logging instructions?","labels":["app_help"]}
+{"text":"need optional exercises in my templates","labels":["app_help"]}
+{"text":"copying yesterday's lunch into the diary","labels":["app_help"]}
+{"text":"alternative workout days for different gyms","labels":["app_help"]}
+{"text":"want nutrition-only comeback mode","labels":["app_help"]}
+{"text":"finding my running rest timer again","labels":["app_help"]}
+{"text":"im adding an exercise but cant find the equipment selector","labels":["app_help"]}
+{"text":"which button lets me change the food database","labels":["app_help"]}
+{"text":"there's a star beside this meal what does it do","labels":["app_help"]}
+{"text":"trying to enter half a rep but the box wont let me","labels":["app_help"]}
+{"text":"on the iron page where do i cancel","labels":["app_help"]}
+{"text":"why cant i see the rest timer settings from here","labels":["app_help"]}
+{"text":"do i tap the little chain to unlink these exercises","labels":["app_help"]}
+{"text":"cant find the option for changing this recipe's name","labels":["app_help"]}
+{"text":"my barcode reader opened with a black screen help","labels":["app_help"]}
+{"text":"which of these icons opens the exercise library","labels":["app_help"]}
+{"text":"just opened a food and theres a little star at the top does tapping that save it somewhere for later","labels":["app_help"]}
+{"text":"im looking at my workout template and i see a thing that says progression but i dont know what im meant to enter","labels":["app_help"]}
+{"text":"on this screen where im creating a food theres a box for saturated fat and i dont have that information can i skip it","labels":["app_help"]}
+{"text":"the microphone setup has a button for recording a sample and im not sure what im supposed to say into it","labels":["app_help"]}
+{"text":"after i press the button to copy a meal it shows me a calendar and i cant figure out which date im choosing","labels":["app_help"]}
+{"text":"i got to the end of setting up my workout plan and now i cant see how to actually activate the thing","labels":["app_help"]}
+{"text":"while im adding a custom exercise it asks for equipment but mine is just body weight which thing do i select","labels":["app_help"]}
+{"text":"ive got a picture of my supermarket receipt open but i cant work out how to pass it over to the ai","labels":["app_help"]}
+{"text":"when i tap on the widget it opens a page asking me to set it up and i dont know what to choose","labels":["app_help"]}
+{"text":"on the weekly review page i see an option to continue as normal but im not sure if thats the same as repeating","labels":["app_help"]}
+{"text":"While creating a new food entry, I noticed that the application requires a serving name. What should I enter for an ordinary gram-based food?","labels":["app_help"]}
+{"text":"The exercise editor contains a field for equipment, but my movement uses no equipment at all. Which selection is appropriate in this situation?","labels":["app_help"]}
+{"text":"I reached the Musclog Iron management page and cannot find the option for changing my billing plan. Where should I look?","labels":["app_help"]}
+{"text":"After opening a saved recipe, I cannot determine which button adds a portion to the diary rather than editing the recipe itself.","labels":["app_help"]}
+{"text":"On the workout template page, I can see the exercises but no control for making this template part of my active training plan.","labels":["app_help"]}
+{"text":"During setup of the home screen widget, I was asked to select a configuration. Could you explain how these options affect its appearance?","labels":["app_help"]}
+{"text":"The food search page displays recent items and favourites separately. I would like to know how to move an item into the favourites section.","labels":["app_help"]}
+{"text":"While completing a workout, I accidentally expanded the exercise instructions. Is there a way to collapse them without closing the active session?","labels":["app_help"]}
+{"text":"I am on the settings page for food tracking and cannot understand the difference between selecting a database and selecting a search provider.","labels":["app_help"]}
+{"text":"After granting camera permission, I am presented with a completely blank barcode scanning screen. What should I check to make the scanner usable?","labels":["app_help"]}
+{"text":"stuck choosing equipment for bodyweight exercises","labels":["app_help"]}
+{"text":"need to collapse these exercise instructions","labels":["app_help"]}
+{"text":"missing the activate plan button","labels":["app_help"]}
+{"text":"barcode scanner showing nothing but black","labels":["app_help"]}
+{"text":"confused by the meal calendar picker","labels":["app_help"]}
+{"text":"want this food in my favourites","labels":["app_help"]}
+{"text":"need help with the serving name field","labels":["app_help"]}
+{"text":"unsure how to add this saved recipe","labels":["app_help"]}
+{"text":"widget setup asking me to choose something","labels":["app_help"]}
+{"text":"stuck on the workout progression field","labels":["app_help"]}
+{"text":"strong exported my sessions in reverse order does that matter","labels":["app_help"]}
+{"text":"whereabouts is the data management section","labels":["app_help"]}
+{"text":"am i able to import workouts from a txt file","labels":["app_help"]}
+{"text":"tried restoring and got a database version error pls help","labels":["app_help"]}
+{"text":"can u walk me through exporting my weigh ins","labels":["app_help"]}
+{"text":"hevy import made duplicate exercises how do i fix that","labels":["app_help"]}
+{"text":"does musclog compress its backup files","labels":["app_help"]}
+{"text":"how to stop an import thats currently running","labels":["app_help"]}
+{"text":"need a backup before clearing my browser cookies","labels":["app_help"]}
+{"text":"is there a separate export for progress measurements","labels":["app_help"]}
+{"text":"my fit notes export has got some exercises with no sets in them do i need to clean that up before importing","labels":["app_help"]}
+{"text":"ive just realized all my muscle log stuff is on this phone only so how do i protect it if something happens","labels":["app_help"]}
+{"text":"whats the procedure for moving over from strong if i want to keep using both apps for a bit","labels":["app_help"]}
+{"text":"i sent myself a backup through telegram and now i want to know how to load it back into muscle log","labels":["app_help"]}
+{"text":"because ive got quite a few custom foods in here id like to be able to save them separately from my workout stuff","labels":["app_help"]}
+{"text":"when the importer finds the same exercise written slightly differently can i tell it that theyre actually the same thing","labels":["app_help"]}
+{"text":"turns out my old phone still has muscle log installed so whats the easiest way to get the information off it","labels":["app_help"]}
+{"text":"is it possible to give muscle log a strong file that ive already edited on my computer to remove some sessions","labels":["app_help"]}
+{"text":"the app generated a backup but my phone says theres no application that can open it is that normal","labels":["app_help"]}
+{"text":"im considering trying out a few other trackers and wanna know if ill be able to come back without starting from scratch","labels":["app_help"]}
+{"text":"My Strong export contains descriptions with commas and line breaks. Should I leave the CSV unchanged when importing it into Musclog?","labels":["app_help"]}
+{"text":"I would like to save a copy of my exercise library that I can share with another Musclog user. Is that supported?","labels":["app_help"]}
+{"text":"After importing from Hevy, I noticed several duplicate exercise definitions. Could you explain how to consolidate them within the application?","labels":["app_help"]}
+{"text":"As I sometimes clear browser storage for privacy reasons, I would appreciate instructions on protecting my Musclog information before doing so.","labels":["app_help"]}
+{"text":"The FitNotes export contains records from different time zones because I travel frequently. How does Musclog handle their original dates?","labels":["app_help"]}
+{"text":"I wish to discontinue using the application temporarily but keep my information available for a future installation. What should I save?","labels":["app_help"]}
+{"text":"When exporting my body measurements, can I obtain the individual measurement types as separate columns in the resulting file?","labels":["app_help"]}
+{"text":"My previous tracking application recorded the resistance of machines differently. Is there a way to adjust imported weights during the migration?","labels":["app_help"]}
+{"text":"Could you explain how to share a Musclog backup using the file transfer capabilities built into my Android device?","labels":["app_help"]}
+{"text":"I accidentally cancelled a restoration while it was processing. What is the correct procedure for safely attempting the operation again?","labels":["app_help"]}
+{"text":"protecting musclog before browser cleanup","labels":["app_help"]}
+{"text":"need to merge duplicated imported exercises","labels":["app_help"]}
+{"text":"my backup has an unfamiliar extension","labels":["app_help"]}
+{"text":"exporting individual body measurement types","labels":["app_help"]}
+{"text":"strong csv editing before import?","labels":["app_help"]}
+{"text":"want to share my custom exercise library","labels":["app_help"]}
+{"text":"cancelled restore halfway by accident","labels":["app_help"]}
+{"text":"importing workouts recorded abroad","labels":["app_help"]}
+{"text":"need to preserve my custom foods separately","labels":["app_help"]}
+{"text":"database version mismatch during restore","labels":["app_help"]}
+{"text":"is there a way to turn off haptic feedback","labels":["app_help"]}
+{"text":"want my running distances displayed in metres","labels":["app_help"]}
+{"text":"how do i change the app's notification sounds","labels":["app_help"]}
+{"text":"can i have a widget for starting workouts","labels":["app_help"]}
+{"text":"why cant i see the bottom bar in landscape","labels":["app_help"]}
+{"text":"need my food diary to show more decimal places","labels":["app_help"]}
+{"text":"wanna set the app to german without reinstalling","labels":["app_help"]}
+{"text":"can i change the colour of completed sets","labels":["app_help"]}
+{"text":"where's the option for hiding calories from the interface","labels":["app_help"]}
+{"text":"does musclog let me customize the quick add menu","labels":["app_help"]}
+{"text":"something about the vibration every time i check off a set really annoys me is there a way to turn that off","labels":["app_help"]}
+{"text":"id like to keep the nutrition screen fairly simple and hide some of the extra nutrient numbers where would i change that","labels":["app_help"]}
+{"text":"my phone is set to german for work but i find the fitness terms easier in english how do i separate the two","labels":["app_help"]}
+{"text":"when i go running i use metres for the shorter distances and the app keeps rounding them can i change how thats displayed","labels":["app_help"]}
+{"text":"i just want to tap something on my home screen and immediately start my gym session without navigating through the app first","labels":["app_help"]}
+{"text":"there are quite a few little confirmation sounds when i enter stuff and i was wondering whether muscle log has a silent setting","labels":["app_help"]}
+{"text":"the icons at the bottom disappear whenever i open the keyboard and id quite like them to stay there if thats possible","labels":["app_help"]}
+{"text":"because i only track a handful of nutrients i want to hide the extra ones from the main food tracking page","labels":["app_help"]}
+{"text":"for some reason the widget is using a different language from the app and im wondering how to get them to match","labels":["app_help"]}
+{"text":"rather than having everything in the quick add menu could i pick just the actions i use most often","labels":["app_help"]}
+{"text":"I would like to reduce the amount of information displayed in my nutrition diary. Can individual nutrient indicators be hidden through the settings?","labels":["app_help"]}
+{"text":"Whenever I complete an exercise set, my phone vibrates briefly. Where can I disable this behaviour while retaining rest timer notifications?","labels":["app_help"]}
+{"text":"As I use Musclog in a quiet environment, I wish to configure the application so that ordinary logging actions do not produce sounds.","labels":["app_help"]}
+{"text":"My preferred language for workout terminology differs from my preferred system language. How can I configure Musclog to accommodate this?","labels":["app_help"]}
+{"text":"I installed a workout widget on my home screen but would like to change the action that occurs when I tap it.","labels":["app_help"]}
+{"text":"The quick logging menu contains several actions that I rarely use. Please explain whether the available shortcuts can be personalized.","labels":["app_help"]}
+{"text":"I find the completed and unfinished exercise sets difficult to distinguish visually. Are there appearance preferences that could help with this?","labels":["app_help"]}
+{"text":"For short swimming distances, I would prefer to enter metres directly rather than fractions of kilometres. Does Musclog provide this setting?","labels":["app_help"]}
+{"text":"The language of my Musclog widget did not change when I updated the application language. How can I refresh its configuration?","labels":["app_help"]}
+{"text":"I prefer to focus on recording meals without seeing energy totals prominently displayed. Is it possible to customize their visibility in the interface?","labels":["app_help"]}
+{"text":"want silent feedback when logging sets","labels":["app_help"]}
+{"text":"need the quick add menu customized","labels":["app_help"]}
+{"text":"my widget speaks the wrong language","labels":["app_help"]}
+{"text":"prefer metres for swimming entries","labels":["app_help"]}
+{"text":"looking for nutrient display settings","labels":["app_help"]}
+{"text":"workout widget launch behaviour?","labels":["app_help"]}
+{"text":"too much vibration in musclog","labels":["app_help"]}
+{"text":"need to hide energy totals visually","labels":["app_help"]}
+{"text":"completed sets need better contrast","labels":["app_help"]}
+{"text":"want a silent logging experience","labels":["app_help"]}
+{"text":"does local ai use my battery even when idle","labels":["app_help"]}
+{"text":"can i stop the coach generating a long answer","labels":["app_help"]}
+{"text":"how to switch iron to another app store account","labels":["app_help"]}
+{"text":"need to turn off ai access to my logs","labels":["app_help"]}
+{"text":"is there a way to retry a failed photo estimate","labels":["app_help"]}
+{"text":"why does gemini say rate limit in musclog","labels":["app_help"]}
+{"text":"can i talk to the coach using bluetooth earbuds","labels":["app_help"]}
+{"text":"does iron work if i disable automatic renewal","labels":["app_help"]}
+{"text":"wheres the explanation of local ai vs hosted ai","labels":["app_help"]}
+{"text":"can the voice thing be activated from a shortcut","labels":["app_help"]}
+{"text":"when the coach starts writing something really long i sometimes just want it to stop is there a button for doing that","labels":["app_help"]}
+{"text":"if i turn off the free ai and only use my own key does muscle log ever send anything to its servers","labels":["app_help"]}
+{"text":"i keep getting a rate limit message when i use my gemini key and i dont know if theres something to change here","labels":["app_help"]}
+{"text":"sometimes the meal photo thing fails after ive already taken the picture can i make it retry without taking another one","labels":["app_help"]}
+{"text":"once ive paid for iron if i cancel the renewal straight away can i still use it until the month runs out","labels":["app_help"]}
+{"text":"ive got wireless earbuds and would like to dictate stuff without talking straight into the phone does that work with muscle log","labels":["app_help"]}
+{"text":"could i set it up so that the coach never sees my body measurements even though ive got them recorded in the app","labels":["app_help"]}
+{"text":"with the offline ai installed im wondering if it keeps using battery when im just doing normal food logging without talking to it","labels":["app_help"]}
+{"text":"the picture i took of my shepherds pie is a bit blurry can i replace it before the ai starts working on it","labels":["app_help"]}
+{"text":"i use a lot of phone shortcuts and would love to have one that brings up the muscle log voice input straight away","labels":["app_help"]}
+{"text":"Since I use my own AI provider, I would like to understand how Musclog displays errors returned by that service and how to troubleshoot them.","labels":["app_help"]}
+{"text":"When using the AI coach, I sometimes wish to interrupt an answer and ask a different question. Could you explain how to do this?","labels":["app_help"]}
+{"text":"For battery conservation, I would like to know whether the downloaded AI model remains active when I am not using any AI features.","labels":["app_help"]}
+{"text":"I purchased Musclog Iron using an application store account that I no longer use. Is there a supported method of transferring the purchase?","labels":["app_help"]}
+{"text":"My photographs occasionally fail to process because of network interruptions. Can the application reuse the previously selected image when attempting the estimation again?","labels":["app_help"]}
+{"text":"I wish to continue tracking my fitness normally while preventing the AI coach from accessing certain categories of personal information. Is this configurable?","labels":["app_help"]}
+{"text":"The voice command feature would be more convenient for me if accessible through a device shortcut. Could you explain the available launch options?","labels":["app_help"]}
+{"text":"I would appreciate clarification about whether cancelling Musclog Iron immediately removes its features or leaves them available until the current subscription expires.","labels":["app_help"]}
+{"text":"As I use Bluetooth headphones during training, I would like to understand how Musclog determines which microphone receives my voice commands.","labels":["app_help"]}
+{"text":"My AI provider offers limited free requests each minute. Does Musclog provide an option to delay or automatically retry requests when necessary?","labels":["app_help"]}
+{"text":"need to interrupt the coach's answer","labels":["app_help"]}
+{"text":"retrying failed food image processing","labels":["app_help"]}
+{"text":"want a voice shortcut on android","labels":["app_help"]}
+{"text":"iron access after cancelling renewal?","labels":["app_help"]}
+{"text":"my gemini requests are rate limited","labels":["app_help"]}
+{"text":"preventing ai access to certain records","labels":["app_help"]}
+{"text":"local model background battery usage?","labels":["app_help"]}
+{"text":"need my earbuds microphone for commands","labels":["app_help"]}
+{"text":"changing the store account for iron","labels":["app_help"]}
+{"text":"hosted versus downloaded ai setup explained","labels":["app_help"]}
+{"text":"how to make a plan with no end date","labels":["app_help"]}
+{"text":"can i add a note to my saved meal","labels":["app_help"]}
+{"text":"need a separate timer for each superset","labels":["app_help"]}
+{"text":"why cant i edit a completed weekly review","labels":["app_help"]}
+{"text":"does musclog have a warmup calculator","labels":["app_help"]}
+{"text":"where do i mark an exercise as skipped","labels":["app_help"]}
+{"text":"can i use the comeback feature again later","labels":["app_help"]}
+{"text":"how do i make a meal out of existing diary entries","labels":["app_help"]}
+{"text":"wanna put a training day on hold","labels":["app_help"]}
+{"text":"can i keep track of warmup cardio separately","labels":["app_help"]}
+{"text":"rather than making a recipe from scratch every time can i select all the foods in my dinner and save them together","labels":["app_help"]}
+{"text":"the program im following doesnt have a fixed finishing date and im not sure how to represent that in the muscle log planner","labels":["app_help"]}
+{"text":"at the gym i sometimes skip a movement completely and i want the app to know i skipped it rather than forgot it","labels":["app_help"]}
+{"text":"i have some instructions about how to cook my saved meals and it would be nice to keep those somewhere in the app","labels":["app_help"]}
+{"text":"after finishing one comeback period would i be able to start another one later without losing all the normal workouts ive logged","labels":["app_help"]}
+{"text":"im doing a couple of supersets in the same routine and would like the rest countdown to behave differently for each pair","labels":["app_help"]}
+{"text":"ive got a warmup that involves five minutes on the rowing machine and then a few light sets how would i set that up","labels":["app_help"]}
+{"text":"sometimes i get distracted halfway through filling in the review and im wondering whether muscle log remembers my unfinished answers","labels":["app_help"]}
+{"text":"instead of deleting a training day altogether i want to put it on hold until my gym gets the equipment back","labels":["app_help"]}
+{"text":"if i make a recipe for a full tray of enchiladas can i tell the app that one enchilada is one serving","labels":["app_help"]}
+{"text":"My gym program is designed to continue indefinitely until I decide to change it. Could you explain how to configure such a plan?","labels":["app_help"]}
+{"text":"As I regularly use the same meal combinations, I would appreciate instructions for creating a saved meal directly from existing diary entries.","labels":["app_help"]}
+{"text":"For certain exercise combinations, I need a different rest period from the one configured for my regular sets. How do I set this?","labels":["app_help"]}
+{"text":"I sometimes return to training after several separate interruptions throughout the year. Can the comeback feature be started again whenever necessary?","labels":["app_help"]}
+{"text":"When entering my routine, I would like to designate certain cardio activities as preparation rather than part of the main workout.","labels":["app_help"]}
+{"text":"My homemade bread recipe is easier to divide into slices than measure by weight. How can I define this type of serving?","labels":["app_help"]}
+{"text":"Occasionally I need to leave the Weekly Review unfinished and return later. Does the application preserve the information already entered?","labels":["app_help"]}
+{"text":"For future reference, I would like to record preparation instructions alongside my saved meals. Is there a suitable notes field within Musclog?","labels":["app_help"]}
+{"text":"I prefer to distinguish exercises that I intentionally skipped from those that I simply forgot to record. How is this accomplished in the logger?","labels":["app_help"]}
+{"text":"My trainer recommends specific warm-up percentages based on working weight. Does Musclog provide a way to generate these sets within a routine?","labels":["app_help"]}
+{"text":"want an ongoing plan without expiry","labels":["app_help"]}
+{"text":"saving a meal from existing entries","labels":["app_help"]}
+{"text":"need to mark movements as intentionally skipped","labels":["app_help"]}
+{"text":"separate countdowns for different supersets","labels":["app_help"]}
+{"text":"restarting comeback after another break","labels":["app_help"]}
+{"text":"unfinished weekly review saving behaviour?","labels":["app_help"]}
+{"text":"want cooking instructions in saved meals","labels":["app_help"]}
+{"text":"recording slices as recipe servings","labels":["app_help"]}
+{"text":"warmup percentages in my workout template","labels":["app_help"]}
+{"text":"temporarily suspending a planned training day","labels":["app_help"]}
+{"text":"im on the goals screen where do i add a new one","labels":["app_help"]}
+{"text":"which part of this nutrition label should i scan","labels":["app_help"]}
+{"text":"trying to type my weight but the keypad has no decimal","labels":["app_help"]}
+{"text":"do i tap the flame icon to change calorie settings","labels":["app_help"]}
+{"text":"cant see how to delete this custom exercise","labels":["app_help"]}
+{"text":"the ai screen says disconnected how do i reconnect","labels":["app_help"]}
+{"text":"where do i confirm this new serving unit","labels":["app_help"]}
+{"text":"stuck with the keyboard covering my save button","labels":["app_help"]}
+{"text":"is the button beside the workout date for editing it","labels":["app_help"]}
+{"text":"need to turn the camera flash off from here","labels":["app_help"]}
+{"text":"ive gone to make a new custom food but it keeps suggesting existing ones and i cant get to the empty form","labels":["app_help"]}
+{"text":"on this screen where it shows all the ai options how am i meant to know which ones are already installed","labels":["app_help"]}
+{"text":"the thing that pops up when i finish a set is blocking the next exercise and i dont know how to dismiss it","labels":["app_help"]}
+{"text":"while entering my height the app gives me two boxes and i dont know where the inches are supposed to go","labels":["app_help"]}
+{"text":"i accidentally opened the edit screen for the whole recipe and now i just want to change the amount im eating","labels":["app_help"]}
+{"text":"im on the page with all the exercise pictures and i want to search only for stuff i can do with dumbbells","labels":["app_help"]}
+{"text":"when i open the calendar to record a meal from tuesday it keeps taking me back to today how do i stay there","labels":["app_help"]}
+{"text":"the voice input page has my sentence written out but i cant find anything that lets me correct the spelling before submitting","labels":["app_help"]}
+{"text":"ive reached a page that asks me to choose a backup destination but my usual folder isnt showing up in the list","labels":["app_help"]}
+{"text":"there are some little coloured dots in the theme picker and im not sure whether i tap them or the bigger preview underneath","labels":["app_help"]}
+{"text":"While creating a new fitness goal, I reached a screen asking for a target type. Could you explain the difference between the available choices?","labels":["app_help"]}
+{"text":"I have opened the exercise library and would like to display only movements suitable for my available equipment. Where is the relevant filter?","labels":["app_help"]}
+{"text":"On the AI configuration page, the connection indicator appears inactive. Could you guide me through establishing the connection again?","labels":["app_help"]}
+{"text":"The keyboard is covering the confirmation button when I create a food entry. How can I dismiss it without losing the information?","labels":["app_help"]}
+{"text":"During setup of a body measurement, I was presented with two separate fields for height. Which units should I enter into each field?","labels":["app_help"]}
+{"text":"I selected a previous date in the food diary, but the application keeps returning to the current date. How should I navigate historical entries?","labels":["app_help"]}
+{"text":"The appearance selection screen contains both colour samples and a full interface preview. Could you explain which element actually selects the theme?","labels":["app_help"]}
+{"text":"While reviewing a voice transcription, I noticed that an exercise name was recognized incorrectly. Where can I edit the text before confirming the command?","labels":["app_help"]}
+{"text":"I am viewing a custom exercise that I created previously, but I cannot locate the option for removing it from the exercise library.","labels":["app_help"]}
+{"text":"After opening the meal estimation camera, I noticed that the flash activates automatically. Is there a control for disabling it on that screen?","labels":["app_help"]}
+{"text":"missing the custom food blank form","labels":["app_help"]}
+{"text":"need to edit my voice transcription","labels":["app_help"]}
+{"text":"stuck choosing a fitness goal type","labels":["app_help"]}
+{"text":"my keyboard hides the confirmation button","labels":["app_help"]}
+{"text":"cant find the dumbbell exercise filter","labels":["app_help"]}
+{"text":"need to identify already downloaded models","labels":["app_help"]}
+{"text":"food camera flash won't switch off","labels":["app_help"]}
+{"text":"unsure how to enter feet and inches","labels":["app_help"]}
+{"text":"rest popup covering my workout controls","labels":["app_help"]}
+{"text":"backup destination picker missing my folder","labels":["app_help"]}
