@@ -32,22 +32,23 @@ from llama_server import (  # noqa: E402
 DATA = ROOT / "data"
 EVAL = ROOT / "eval"
 HEAD = APP / "data" / "coachContextHead.json"
-LABELS = [
-    "today_food",
-    "food_history",
-    "lift_history",
-    "recent_training",
-    "muscle_load",
-    "plan",
-    "body",
-    "goals",
-    "review_state",
-    "app_help",
-    "none",
-]
-LANGUAGES = ["en", "es", "nl", "pt", "ru", "de", "fr", "it", "pl", "tr"]
+SPEC = ROOT / "sentenceSpec.json"
+RULES = APP / "data" / "rules" / "coach.json"
+SPEC_DATA = json.loads(SPEC.read_text(encoding="utf-8-sig"))
+LABELS = SPEC_DATA["labels"]
+LANGUAGES = list(SPEC_DATA["languages"])
+ROUTING = json.loads(RULES.read_text(encoding="utf-8-sig"))["routing"]
 STRENGTH = 10.0  # LogisticRegression's C.
-THRESHOLD = 0.5
+THRESHOLD = ROUTING["labelThreshold"]
+THRESHOLD_OVERRIDES = ROUTING["labelThresholdOverrides"]
+MAX_LABELS = ROUTING["maxLabels"]
+
+
+def threshold_for(label):
+    return THRESHOLD_OVERRIDES.get(label, THRESHOLD)
+
+
+THRESHOLDS = np.array([threshold_for(label) for label in LABELS])
 
 
 def normalize(text):
@@ -56,12 +57,24 @@ def normalize(text):
 
 
 def load_eval():
-    """{language: [{"text", "labels"}]}; a missing language is skipped, not an error."""
+    """{language: [{"text", "labels"}]} from eval/<language>.json and eval/<language>/*.jsonl; a missing language is skipped."""
     found = {}
     for language in LANGUAGES:
+        cases = []
         path = EVAL / f"{language}.json"
         if path.exists():
-            found[language] = json.loads(path.read_text(encoding="utf-8-sig"))
+            cases.extend(json.loads(path.read_text(encoding="utf-8-sig")))
+        folder = EVAL / language
+        if folder.is_dir():
+            for file in sorted(folder.glob("*.jsonl")):
+                for number, line in enumerate(file.read_text(encoding="utf-8-sig").splitlines(), 1):
+                    if line.strip():
+                        try:
+                            cases.append(json.loads(line))
+                        except ValueError as error:
+                            sys.exit(f"{file}:{number}: not a test row ({error!r})")
+        if cases:
+            found[language] = cases
     return found
 
 
@@ -74,7 +87,7 @@ def load_training(excluded):
                     continue
                 try:
                     row = json.loads(line)
-                    text, labels, batch = row["text"].strip(), row["labels"], int(row.get("batch", 0))
+                    text, labels = row["text"].strip(), row["labels"]
                 except (ValueError, KeyError, TypeError, AttributeError) as error:
                     sys.exit(f"{path}:{number}: not a training row ({error!r})")
                 unknown = [label for label in labels if label not in LABELS]
@@ -83,7 +96,7 @@ def load_training(excluded):
                 if normalize(text) in excluded:
                     dropped += 1
                     continue
-                rows.append({"text": text, "labels": set(labels), "language": language, "batch": batch})
+                rows.append({"text": text, "labels": set(labels), "language": language, "source": path.name})
     if dropped:
         print(f"Left out {dropped} training sentences that are also test sentences")
     return rows
@@ -112,15 +125,16 @@ def scores(weights, bias, vectors):
 
 
 def decide(row_scores):
-    """The app's decision (utils/coachContext/labels.ts decideLabels) with the default thresholds."""
-    data = [(LABELS[i], s) for i, s in enumerate(row_scores) if LABELS[i] != "none" and s >= THRESHOLD]
+    """The app's decision (utils/coachContext/labels.ts decideLabels) with data/rules/coach.json's thresholds and label cap."""
+    data = [(LABELS[i], s) for i, s in enumerate(row_scores) if LABELS[i] != "none" and s >= THRESHOLDS[i]]
     if data:
-        return {name for name, _ in sorted(data, key=lambda pair: -pair[1])[:3]}
-    return {"none"} if row_scores[LABELS.index("none")] >= THRESHOLD else set()
+        return {name for name, _ in sorted(data, key=lambda pair: -pair[1])[:MAX_LABELS]}
+    none = LABELS.index("none")
+    return {"none"} if row_scores[none] >= THRESHOLDS[none] else set()
 
 
 def evaluate(weights, bias, vectors, gold_rows, languages):
-    predicted = scores(weights, bias, vectors) >= THRESHOLD
+    predicted = scores(weights, bias, vectors) >= THRESHOLDS
     gold = targets(gold_rows)
     lines = ["| Language | " + " | ".join(f"{label}" for label in LABELS) + " | exact | uncertain |", "|---|" + "---|" * (len(LABELS) + 2)]
     totals = collections.Counter()
@@ -198,7 +212,8 @@ def main():
         [
             "# Coach context head",
             "",
-            f"Server {build}; {len(train)} training and {len(test)} test sentences; threshold {THRESHOLD}.",
+            f"Server {build}; {len(train)} training and {len(test)} test sentences; threshold {THRESHOLD}"
+            f" (overrides {THRESHOLD_OVERRIDES or 'none'}), at most {MAX_LABELS} labels.",
             "",
             "Training sentences per label: " + ", ".join(f"{k} {v}" for k, v in sorted(train_counts.items())),
             "",

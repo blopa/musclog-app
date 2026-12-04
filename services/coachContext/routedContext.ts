@@ -7,6 +7,7 @@ import { embedMessage } from '@/services/messageEmbedding';
 import { type CoachContextHead, scoreCoachContext } from '@/utils/coachContext/head';
 import {
   carryForward,
+  type CoachDataLabel,
   decideLabels,
   isFollowUp,
   type RoutingDecision,
@@ -19,6 +20,7 @@ export type RoutedContextInput = {
   language: string;
   units?: Units;
   budgetChars: number;
+  skipLabels?: readonly CoachDataLabel[];
   now?: Date;
 };
 
@@ -34,10 +36,23 @@ const defaultDeps: RoutedContextDeps = {
   assemble: routedCoachContext,
 };
 
-let lastDecision: RoutingDecision | null = null;
+let lastDecision: { decision: RoutingDecision; message: string } | null = null;
 
 export function resetRoutedContextForTests(): void {
   lastDecision = null;
+}
+
+function withoutSkippedLabels(
+  decision: RoutingDecision,
+  skipLabels: readonly CoachDataLabel[] | undefined
+): RoutingDecision {
+  if (decision.kind !== 'routed' || !skipLabels?.length) {
+    return decision;
+  }
+
+  const labels = decision.labels.filter((label) => !skipLabels.includes(label));
+
+  return labels.length > 0 ? { kind: 'routed', labels } : { kind: 'none' };
 }
 
 function textToEmbed(input: RoutedContextInput): string {
@@ -67,13 +82,17 @@ export async function loadRoutedCoachContext(
 
     let decision = decideLabels(scores);
     if (coachRules.routing.followUpMode === 'carry') {
-      decision = carryForward(decision, lastDecision, input.message);
+      const previous =
+        lastDecision && input.previousUserMessage?.trim() === lastDecision.message.trim()
+          ? lastDecision.decision
+          : null;
+      decision = carryForward(decision, previous, input.message);
     }
 
-    lastDecision = decision;
+    lastDecision = { decision, message: input.message };
 
     const assembled = await deps.assemble({
-      decision,
+      decision: withoutSkippedLabels(decision, input.skipLabels),
       message: input.message,
       language: input.language,
       units: input.units ?? (await SettingsService.getUnits()),

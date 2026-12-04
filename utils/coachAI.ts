@@ -14,6 +14,7 @@ import type {
   LocalToolDefinition,
 } from '@/services/localModels/llamaRuntime';
 import { dataBudgetChars } from '@/utils/coachContext/fitBlocks';
+import type { CoachDataLabel } from '@/utils/coachContext/labels';
 import { type HostedErrorKind, hostedErrorKindOf } from '@/utils/hostedAiError';
 import type { PremiumActionFailure } from '@/utils/premium/premiumState';
 import { coachRules } from '@/utils/rules/coach';
@@ -981,7 +982,8 @@ function routedChatContext(
   config: CoachAIConfig,
   message: string,
   history: readonly ChatHistoryEntry[],
-  fixedPromptChars: number
+  fixedPromptChars: number,
+  skipLabels?: readonly CoachDataLabel[]
 ): ReturnType<typeof loadRoutedCoachContext> {
   return loadRoutedCoachContext({
     message,
@@ -991,6 +993,7 @@ function routedChatContext(
       contextChars: contextCharsFor(config),
       systemPromptChars: fixedPromptChars,
     }),
+    skipLabels,
   });
 }
 
@@ -1008,7 +1011,8 @@ async function chatSystemPrompt(
       config,
       routing.message,
       routing.history,
-      coachRules.budget.cloudFixedPromptChars
+      coachRules.budget.cloudFixedPromptChars,
+      ['recent_training']
     ),
   });
 }

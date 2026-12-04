@@ -89,11 +89,57 @@ describe('loadRoutedCoachContext', () => {
     await loadRoutedCoachContext(input, d);
     const silent = deps({ embed: jest.fn(async () => [0, 1]) });
 
-    await loadRoutedCoachContext({ ...input, message: 'and last week?' }, silent);
+    await loadRoutedCoachContext(
+      { ...input, message: 'and last week?', previousUserMessage: input.message },
+      silent
+    );
 
     expect(coachRules.routing.followUpMode).toBe('carry');
     expect(silent.assemble).toHaveBeenCalledWith(
       expect.objectContaining({ decision: { kind: 'routed', labels: ['body'] } })
+    );
+  });
+
+  it('does not carry labels decided for another message into a follow-up', async () => {
+    await loadRoutedCoachContext({ ...input, message: 'how is my bench going' }, deps());
+    const silent = deps({ embed: jest.fn(async () => [0, 1]) });
+
+    await loadRoutedCoachContext(
+      { ...input, message: 'and yesterday?', previousUserMessage: 'have I lost weight lately' },
+      silent
+    );
+
+    expect(silent.assemble).toHaveBeenCalledWith(
+      expect.objectContaining({ decision: { kind: 'uncertain' } })
+    );
+  });
+
+  it('removes skipped labels before assembling, and falls back to none when nothing is left', async () => {
+    const bothHead = {
+      ...head,
+      weights: COACH_CONTEXT_LABELS.map((label) =>
+        label === 'body' || label === 'recent_training' ? [20, 0] : [0, 0]
+      ),
+    } as unknown as CoachContextHead;
+    const d = deps({ head: () => bothHead });
+
+    await loadRoutedCoachContext({ ...input, skipLabels: ['recent_training'] }, d);
+    expect(d.assemble).toHaveBeenLastCalledWith(
+      expect.objectContaining({ decision: { kind: 'routed', labels: ['body'] } })
+    );
+
+    const onlyRecent = deps({
+      head: () =>
+        ({
+          ...head,
+          weights: COACH_CONTEXT_LABELS.map((label) =>
+            label === 'recent_training' ? [20, 0] : [0, 0]
+          ),
+        }) as unknown as CoachContextHead,
+    });
+    await loadRoutedCoachContext({ ...input, skipLabels: ['recent_training'] }, onlyRecent);
+    expect(onlyRecent.assemble).toHaveBeenLastCalledWith(
+      expect.objectContaining({ decision: { kind: 'none' } })
     );
   });
 

@@ -1,140 +1,140 @@
-{"text": "qu'est-ce que j'ai déjà ingéré aujourd'hui, en gros", "labels": ["today_food"], "batch": 4}
-{"text": "ça me reste combien de glucides pour la soirée", "labels": ["today_food"], "batch": 4}
-{"text": "le petit dej était léger, je peux manger plus au dîner ?", "labels": ["today_food"], "batch": 4}
-{"text": "j'ai déjà bu combien de litres de lait aujourd'hui, ça compte les calories", "labels": ["today_food"], "batch": 4}
-{"text": "là j'ai bien mangé, il me reste de la place ?", "labels": ["today_food"], "batch": 4}
-{"text": "faut que je sache combien de kcal il reste pour un apéro", "labels": ["today_food"], "batch": 4}
-{"text": "tu peux faire le compte de ma journée, pâtes et poulet", "labels": ["today_food"], "batch": 4}
-{"text": "l'avocat du midi, il m'a fait combien de lipides", "labels": ["today_food"], "batch": 4}
-{"text": "j'ai grignoté des chips tout l'après-midi, ça fait combien", "labels": ["today_food"], "batch": 4}
-{"text": "on en est à combien de protéines aujourd'hui sur ma liste", "labels": ["today_food"], "batch": 4}
-{"text": "la semaine dernière, combien de fois j'ai fait des repas légers", "labels": ["food_history"], "batch": 4}
-{"text": "ça fait quoi comme moyenne de kcal sur un mois", "labels": ["food_history"], "batch": 4}
-{"text": "les derniers jours j'ai été trop sur le sel, c'était combien de sodium", "labels": ["food_history"], "batch": 4}
-{"text": "lundi soir j'ai mangé quoi comme dîner", "labels": ["food_history"], "batch": 4}
-{"text": "vendredi dernier j'ai bu quoi d'alcool et combien de kcal", "labels": ["food_history"], "batch": 4}
-{"text": "il y a 5 jours, la pizza c'était combien", "labels": ["food_history"], "batch": 4}
-{"text": "sur la dernière quinzaine je suis resté sous mes protéines ?", "labels": ["food_history"], "batch": 4}
-{"text": "pendant les vacances de la semaine d'avant j'ai mangé combien", "labels": ["food_history"], "batch": 4}
-{"text": "ma moyenne de glucides du mois passé", "labels": ["food_history"], "batch": 4}
-{"text": "hier j'ai sauté le repas du midi, ça a fait combien au total", "labels": ["food_history"], "batch": 4}
-{"text": "je tiens combien au tractions lestées", "labels": ["lift_history"], "batch": 4}
-{"text": "mon soulevé roumain, il est où", "labels": ["lift_history"], "batch": 4}
-{"text": "c'est quoi le poids que j'ai mis au dév incliné la dernière fois", "labels": ["lift_history"], "batch": 4}
-{"text": "au squat bulgare j'avais combien en décembre", "labels": ["lift_history"], "batch": 4}
-{"text": "la barre au curl, je la charge à combien maintenant", "labels": ["lift_history"], "batch": 4}
-{"text": "j'ai fait combien au rowing machine, le poids", "labels": ["lift_history"], "batch": 4}
-{"text": "le dév couché c'est mon point fort ou je stagne", "labels": ["lift_history"], "batch": 4}
-{"text": "au lat pulldown j'ai monté depuis deux mois ?", "labels": ["lift_history"], "batch": 4}
-{"text": "les fentes avec la barre, je mets combien en ce moment", "labels": ["lift_history"], "batch": 4}
-{"text": "mon squat au record, c'est quoi", "labels": ["lift_history"], "batch": 4}
-{"text": "je me suis bien entraîné cette semaine ou pas assez", "labels": ["recent_training"], "batch": 4}
-{"text": "dis moi ce que j'ai fait ces derniers jours en salle", "labels": ["recent_training"], "batch": 4}
-{"text": "ma séance du week-end comment elle s'est passée", "labels": ["recent_training"], "batch": 4}
-{"text": "j'ai pas beaucoup bougé la semaine passée, c'est grave", "labels": ["recent_training"], "batch": 4}
-{"text": "combien de sessions j'ai enchaînées depuis le début du mois", "labels": ["recent_training"], "batch": 4}
-{"text": "ça fait une semaine que je suis régulier, t'en penses quoi", "labels": ["recent_training"], "batch": 4}
-{"text": "quelle a été ma séance la plus dure ces derniers temps", "labels": ["recent_training"], "batch": 4}
-{"text": "le volume total que j'ai bougé cette semaine c'est combien", "labels": ["recent_training"], "batch": 4}
-{"text": "je m'entraîne combien de fois par semaine en moyenne", "labels": ["recent_training"], "batch": 4}
-{"text": "l'entraînement d'hier il était plus long que d'habitude ?", "labels": ["recent_training"], "batch": 4}
-{"text": "les épaules ont eu assez de travail cette semaine ?", "labels": ["muscle_load"], "batch": 4}
-{"text": "je fais beaucoup de pecs, faut que je compense le dos", "labels": ["muscle_load"], "batch": 4}
-{"text": "combien de séries par muscle ce mois, t'as le détail", "labels": ["muscle_load"], "batch": 4}
-{"text": "je travaille les ischios assez souvent ?", "labels": ["muscle_load"], "batch": 4}
-{"text": "ça fait longtemps que j'ai pas touché aux abdos", "labels": ["muscle_load"], "batch": 4}
-{"text": "dans mes séances quel groupe est le plus souvent présent", "labels": ["muscle_load"], "batch": 4}
-{"text": "est-ce que mon haut et mon bas du corps sont équilibrés", "labels": ["muscle_load"], "batch": 4}
-{"text": "les biceps ils ont eu combien de volume cette semaine", "labels": ["muscle_load"], "batch": 4}
-{"text": "les jambes c'était combien de séries la semaine passée", "labels": ["muscle_load"], "batch": 4}
-{"text": "j'ai bossé les dorsaux ou pas du tout récemment", "labels": ["muscle_load"], "batch": 4}
-{"text": "je fais quoi à la salle demain", "labels": ["plan"], "batch": 4}
-{"text": "c'est quoi le programme de la semaine qui vient", "labels": ["plan"], "batch": 4}
-{"text": "j'ai une séance de jambes prévue quand", "labels": ["plan"], "batch": 4}
-{"text": "ma prochaine séance de pousse c'est quand", "labels": ["plan"], "batch": 4}
-{"text": "qu'est-ce qui est au menu de l'entraînement de ce soir", "labels": ["plan"], "batch": 4}
-{"text": "ma séance du lendemain, elle contient des squats ?", "labels": ["plan"], "batch": 4}
-{"text": "le plan de demain, c'est combien d'exercices", "labels": ["plan"], "batch": 4}
-{"text": "je m'entraîne quel jour la prochaine fois", "labels": ["plan"], "batch": 4}
-{"text": "dis-moi la séance de dimanche", "labels": ["plan"], "batch": 4}
-{"text": "on en est où dans le programme de la semaine ?", "labels": ["plan"], "batch": 4}
-{"text": "je pèse combien aujourd'hui sur la balance", "labels": ["body"], "batch": 4}
-{"text": "mon poids de la semaine passée, il était combien", "labels": ["body"], "batch": 4}
-{"text": "j'ai gagné combien de kilos depuis le printemps", "labels": ["body"], "batch": 4}
-{"text": "la masse grasse elle a bougé avec la prise de muscle ?", "labels": ["body"], "batch": 4}
-{"text": "mon tour de hanches est plus petit qu'avant ?", "labels": ["body"], "batch": 4}
-{"text": "tu peux me dire mes mesures actuelles de bras", "labels": ["body"], "batch": 4}
-{"text": "j'ai fondu depuis le début de l'année ?", "labels": ["body"], "batch": 4}
-{"text": "mon poids moyen du mois dernier", "labels": ["body"], "batch": 4}
-{"text": "ça fait combien de temps que mon poids stagne", "labels": ["body"], "batch": 4}
-{"text": "le poids que j'affichais hier c'était quoi", "labels": ["body"], "batch": 4}
-{"text": "il faut que j'atteigne quel poids d'après mon objectif", "labels": ["goals"], "batch": 4}
-{"text": "mon but c'est quoi en protéines par jour", "labels": ["goals"], "batch": 4}
-{"text": "rappelle-moi l'objectif pour mes calories de prise de masse", "labels": ["goals"], "batch": 4}
-{"text": "c'est quoi mon but pour le squat, je veux soulever combien", "labels": ["goals"], "batch": 4}
-{"text": "mes objectifs de fréquence de séances, je les ai mis où", "labels": ["goals"], "batch": 4}
-{"text": "je vise combien de glucides au total", "labels": ["goals"], "batch": 4}
-{"text": "mon but de forme physique il est lequel", "labels": ["goals"], "batch": 4}
-{"text": "tu te souviens de mon poids cible", "labels": ["goals"], "batch": 4}
-{"text": "quelle cible j'ai fixée pour le développé couché", "labels": ["goals"], "batch": 4}
-{"text": "mon objectif macro pour la sèche", "labels": ["goals"], "batch": 4}
-{"text": "j'ai une revue qui m'attend ou j'ai tout bouclé", "labels": ["review_state"], "batch": 4}
-{"text": "je suis en semaine allégée ou j'ai repris normal", "labels": ["review_state"], "batch": 4}
-{"text": "mon bilan de la semaine passée, je l'ai fait ?", "labels": ["review_state"], "batch": 4}
-{"text": "quelle décision j'ai prise la dernière fois pour l'entraînement", "labels": ["review_state"], "batch": 4}
-{"text": "où est-ce que j'en suis dans le retour après la pause", "labels": ["review_state"], "batch": 4}
-{"text": "dans mon retour progressif je suis à quelle étape", "labels": ["review_state"], "batch": 4}
-{"text": "j'ai choisi d'alléger la semaine ou pas ?", "labels": ["review_state"], "batch": 4}
-{"text": "le bilan de cette semaine, il est à faire aujourd'hui ?", "labels": ["review_state"], "batch": 4}
-{"text": "mon retour à la salle est à combien de semaines", "labels": ["review_state"], "batch": 4}
-{"text": "ma semaine de répétition elle est terminée", "labels": ["review_state"], "batch": 4}
-{"text": "comment je fais pour importer des données de Hevy", "labels": ["app_help"], "batch": 4}
-{"text": "c'est où le paramètre pour passer en kilos", "labels": ["app_help"], "batch": 4}
-{"text": "où je sauvegarde tout avant de changer de téléphone", "labels": ["app_help"], "batch": 4}
-{"text": "comment j'utilise la reconnaissance vocale", "labels": ["app_help"], "batch": 4}
-{"text": "tu sais comment on ajoute un repas depuis une photo", "labels": ["app_help"], "batch": 4}
-{"text": "où trouver les thèmes de couleur de l'app", "labels": ["app_help"], "batch": 4}
-{"text": "comment je désactive les notifications de repos", "labels": ["app_help"], "batch": 4}
-{"text": "c'est quoi la différence entre Musclog et Musclog Iron", "labels": ["app_help"], "batch": 4}
-{"text": "je comprends rien au scanner de code-barres, comment ça marche", "labels": ["app_help"], "batch": 4}
-{"text": "comment je mets à jour mes exercices favoris", "labels": ["app_help"], "batch": 4}
-{"text": "bonne idée de faire du sport le matin", "labels": ["none"], "batch": 4}
-{"text": "c'est quoi le meilleur exercice pour le dos sans salle", "labels": ["none"], "batch": 4}
-{"text": "je dors mal depuis quelques jours, un conseil ?", "labels": ["none"], "batch": 4}
-{"text": "la fatigue pendant l'entraînement c'est normal", "labels": ["none"], "batch": 4}
-{"text": "tu veux bien me motiver un peu", "labels": ["none"], "batch": 4}
-{"text": "lol t'es un vrai coach toi", "labels": ["none"], "batch": 4}
-{"text": "le régime cétogène c'est sain ?", "labels": ["none"], "batch": 4}
-{"text": "je suis chaud pour le marathon l'année prochaine", "labels": ["none"], "batch": 4}
-{"text": "merci d'être là pour moi", "labels": ["none"], "batch": 4}
-{"text": "les étirements après la muscu ça sert à quoi", "labels": ["none"], "batch": 4}
-{"text": "ça fait mal au dos quand je soulève, je fais quoi", "labels": ["none"], "batch": 4}
-{"text": "les compléments alimentaires sont vraiment utiles ?", "labels": ["none"], "batch": 4}
-{"text": "l'eau de coco après l'effort, bonne idée ?", "labels": ["none"], "batch": 4}
-{"text": "combien de temps pour voir des résultats en muscu", "labels": ["none"], "batch": 4}
-{"text": "bon dimanche à toi", "labels": ["none"], "batch": 4}
-{"text": "j'ai mangé combien hier et est-ce que je vais aller à la salle demain", "labels": ["food_history", "plan"], "batch": 4}
-{"text": "comment mes triceps ont travaillé et j'en suis où au développé", "labels": ["muscle_load", "lift_history"], "batch": 4}
-{"text": "je me suis pesé ce matin et je veux savoir mon objectif de poids", "labels": ["body", "goals"], "batch": 4}
-{"text": "je suis dans quelle semaine de la reprise et combien j'ai mangé aujourd'hui", "labels": ["review_state", "today_food"], "batch": 4}
-{"text": "est-ce que j'ai bien fait ma séance de la semaine et quel était mon poids cible", "labels": ["recent_training", "goals"], "batch": 4}
-{"text": "mon squat s'améliore et ma pesée de la semaine passée elle était quoi", "labels": ["lift_history", "body"], "batch": 4}
-{"text": "hier j'ai fait combien de calories et qu'est-ce qui est prévu demain", "labels": ["food_history", "plan"], "batch": 4}
-{"text": "j'ai bien travaillé les pecs et c'est quoi mon objectif de protéines", "labels": ["muscle_load", "goals"], "batch": 4}
-{"text": "ma revue de la semaine est faite et la semaine dernière j'ai mangé quoi", "labels": ["review_state", "food_history"], "batch": 4}
-{"text": "je veux savoir mes glucides d'aujourd'hui et comment s'est passée ma séance", "labels": ["today_food", "recent_training"], "batch": 4}
-{"text": "mes mensurations de taille et mes séances du mois, ça donne quoi", "labels": ["body", "recent_training"], "batch": 4}
-{"text": "je veux faire le dos demain, c'est prévu et j'ai bien fait les tractions", "labels": ["plan", "lift_history"], "batch": 4}
-{"text": "je dépasse mes kcal depuis lundi et j'ai bien bossé les jambes", "labels": ["food_history", "muscle_load"], "batch": 4}
-{"text": "mon poids et le programme de la semaine prochaine", "labels": ["body", "plan"], "batch": 4}
-{"text": "je veux le poids à atteindre et combien je pèse maintenant", "labels": ["goals", "body"], "batch": 4}
-{"text": "et mercredi ?", "labels": [], "batch": 4}
-{"text": "et le dimanche ?", "labels": [], "batch": 4}
-{"text": "et les fibres ?", "labels": [], "batch": 4}
-{"text": "tu peux détailler ça ?", "labels": [], "batch": 4}
-{"text": "et le mois dernier aussi", "labels": [], "batch": 4}
-{"text": "ok et le squat ?", "labels": [], "batch": 4}
-{"text": "pareil pour le poids", "labels": [], "batch": 4}
-{"text": "et la semaine d'après ?", "labels": [], "batch": 4}
-{"text": "et ce soir ?", "labels": [], "batch": 4}
-{"text": "et les calories alors ?", "labels": [], "batch": 4}
+{"text":"qu'est-ce que j'ai déjà ingéré aujourd'hui, en gros","labels":["today_food"],"batch":4}
+{"text":"ça me reste combien de glucides pour la soirée","labels":["today_food"],"batch":4}
+{"text":"le petit dej était léger, je peux manger plus au dîner ?","labels":["today_food"],"batch":4}
+{"text":"j'ai déjà bu combien de litres de lait aujourd'hui, ça compte les calories","labels":["today_food"],"batch":4}
+{"text":"là j'ai bien mangé, il me reste de la place ?","labels":["today_food"],"batch":4}
+{"text":"faut que je sache combien de kcal il reste pour un apéro","labels":["today_food"],"batch":4}
+{"text":"tu peux faire le compte de ma journée, pâtes et poulet","labels":["today_food"],"batch":4}
+{"text":"l'avocat du midi, il m'a fait combien de lipides","labels":["today_food"],"batch":4}
+{"text":"j'ai grignoté des chips tout l'après-midi, ça fait combien","labels":["today_food"],"batch":4}
+{"text":"on en est à combien de protéines aujourd'hui sur ma liste","labels":["today_food"],"batch":4}
+{"text":"la semaine dernière, combien de fois j'ai fait des repas légers","labels":["food_history"],"batch":4}
+{"text":"ça fait quoi comme moyenne de kcal sur un mois","labels":["food_history"],"batch":4}
+{"text":"les derniers jours j'ai été trop sur le sel, c'était combien de sodium","labels":["food_history"],"batch":4}
+{"text":"lundi soir j'ai mangé quoi comme dîner","labels":["food_history"],"batch":4}
+{"text":"vendredi dernier j'ai bu quoi d'alcool et combien de kcal","labels":["food_history"],"batch":4}
+{"text":"il y a 5 jours, la pizza c'était combien","labels":["food_history"],"batch":4}
+{"text":"sur la dernière quinzaine je suis resté sous mes protéines ?","labels":["food_history"],"batch":4}
+{"text":"pendant les vacances de la semaine d'avant j'ai mangé combien","labels":["food_history"],"batch":4}
+{"text":"ma moyenne de glucides du mois passé","labels":["food_history"],"batch":4}
+{"text":"hier j'ai sauté le repas du midi, ça a fait combien au total","labels":["food_history"],"batch":4}
+{"text":"je tiens combien au tractions lestées","labels":["lift_history"],"batch":4}
+{"text":"mon soulevé roumain, il est où","labels":["lift_history"],"batch":4}
+{"text":"c'est quoi le poids que j'ai mis au dév incliné la dernière fois","labels":["lift_history"],"batch":4}
+{"text":"au squat bulgare j'avais combien en décembre","labels":["lift_history"],"batch":4}
+{"text":"la barre au curl, je la charge à combien maintenant","labels":["lift_history"],"batch":4}
+{"text":"j'ai fait combien au rowing machine, le poids","labels":["lift_history"],"batch":4}
+{"text":"le dév couché c'est mon point fort ou je stagne","labels":["lift_history"],"batch":4}
+{"text":"au lat pulldown j'ai monté depuis deux mois ?","labels":["lift_history"],"batch":4}
+{"text":"les fentes avec la barre, je mets combien en ce moment","labels":["lift_history"],"batch":4}
+{"text":"mon squat au record, c'est quoi","labels":["lift_history"],"batch":4}
+{"text":"je me suis bien entraîné cette semaine ou pas assez","labels":["recent_training"],"batch":4}
+{"text":"dis moi ce que j'ai fait ces derniers jours en salle","labels":["recent_training"],"batch":4}
+{"text":"ma séance du week-end comment elle s'est passée","labels":["recent_training"],"batch":4}
+{"text":"j'ai pas beaucoup bougé la semaine passée, c'est grave","labels":["recent_training"],"batch":4}
+{"text":"combien de sessions j'ai enchaînées depuis le début du mois","labels":["recent_training"],"batch":4}
+{"text":"ça fait une semaine que je suis régulier, t'en penses quoi","labels":["recent_training"],"batch":4}
+{"text":"quelle a été ma séance la plus dure ces derniers temps","labels":["recent_training"],"batch":4}
+{"text":"le volume total que j'ai bougé cette semaine c'est combien","labels":["recent_training"],"batch":4}
+{"text":"je m'entraîne combien de fois par semaine en moyenne","labels":["recent_training"],"batch":4}
+{"text":"l'entraînement d'hier il était plus long que d'habitude ?","labels":["recent_training"],"batch":4}
+{"text":"les épaules ont eu assez de travail cette semaine ?","labels":["muscle_load"],"batch":4}
+{"text":"je fais beaucoup de pecs, faut que je compense le dos","labels":["muscle_load"],"batch":4}
+{"text":"combien de séries par muscle ce mois, t'as le détail","labels":["muscle_load"],"batch":4}
+{"text":"je travaille les ischios assez souvent ?","labels":["muscle_load"],"batch":4}
+{"text":"ça fait longtemps que j'ai pas touché aux abdos","labels":["muscle_load"],"batch":4}
+{"text":"dans mes séances quel groupe est le plus souvent présent","labels":["muscle_load"],"batch":4}
+{"text":"est-ce que mon haut et mon bas du corps sont équilibrés","labels":["muscle_load"],"batch":4}
+{"text":"les biceps ils ont eu combien de volume cette semaine","labels":["muscle_load"],"batch":4}
+{"text":"les jambes c'était combien de séries la semaine passée","labels":["muscle_load"],"batch":4}
+{"text":"j'ai bossé les dorsaux ou pas du tout récemment","labels":["muscle_load"],"batch":4}
+{"text":"je fais quoi à la salle demain","labels":["plan"],"batch":4}
+{"text":"c'est quoi le programme de la semaine qui vient","labels":["plan"],"batch":4}
+{"text":"j'ai une séance de jambes prévue quand","labels":["plan"],"batch":4}
+{"text":"ma prochaine séance de pousse c'est quand","labels":["plan"],"batch":4}
+{"text":"qu'est-ce qui est au menu de l'entraînement de ce soir","labels":["plan"],"batch":4}
+{"text":"ma séance du lendemain, elle contient des squats ?","labels":["plan"],"batch":4}
+{"text":"le plan de demain, c'est combien d'exercices","labels":["plan"],"batch":4}
+{"text":"je m'entraîne quel jour la prochaine fois","labels":["plan"],"batch":4}
+{"text":"dis-moi la séance de dimanche","labels":["plan"],"batch":4}
+{"text":"on en est où dans le programme de la semaine ?","labels":["plan"],"batch":4}
+{"text":"je pèse combien aujourd'hui sur la balance","labels":["body"],"batch":4}
+{"text":"mon poids de la semaine passée, il était combien","labels":["body"],"batch":4}
+{"text":"j'ai gagné combien de kilos depuis le printemps","labels":["body"],"batch":4}
+{"text":"la masse grasse elle a bougé avec la prise de muscle ?","labels":["body"],"batch":4}
+{"text":"mon tour de hanches est plus petit qu'avant ?","labels":["body"],"batch":4}
+{"text":"tu peux me dire mes mesures actuelles de bras","labels":["body"],"batch":4}
+{"text":"j'ai fondu depuis le début de l'année ?","labels":["body"],"batch":4}
+{"text":"mon poids moyen du mois dernier","labels":["body"],"batch":4}
+{"text":"ça fait combien de temps que mon poids stagne","labels":["body"],"batch":4}
+{"text":"le poids que j'affichais hier c'était quoi","labels":["body"],"batch":4}
+{"text":"il faut que j'atteigne quel poids d'après mon objectif","labels":["goals"],"batch":4}
+{"text":"mon but c'est quoi en protéines par jour","labels":["goals"],"batch":4}
+{"text":"rappelle-moi l'objectif pour mes calories de prise de masse","labels":["goals"],"batch":4}
+{"text":"c'est quoi mon but pour le squat, je veux soulever combien","labels":["goals"],"batch":4}
+{"text":"mes objectifs de fréquence de séances, je les ai mis où","labels":["goals"],"batch":4}
+{"text":"je vise combien de glucides au total","labels":["goals"],"batch":4}
+{"text":"mon but de forme physique il est lequel","labels":["goals"],"batch":4}
+{"text":"tu te souviens de mon poids cible","labels":["goals"],"batch":4}
+{"text":"quelle cible j'ai fixée pour le développé couché","labels":["goals"],"batch":4}
+{"text":"mon objectif macro pour la sèche","labels":["goals"],"batch":4}
+{"text":"j'ai une revue qui m'attend ou j'ai tout bouclé","labels":["review_state"],"batch":4}
+{"text":"je suis en semaine allégée ou j'ai repris normal","labels":["review_state"],"batch":4}
+{"text":"mon bilan de la semaine passée, je l'ai fait ?","labels":["review_state"],"batch":4}
+{"text":"quelle décision j'ai prise la dernière fois pour l'entraînement","labels":["review_state"],"batch":4}
+{"text":"où est-ce que j'en suis dans le retour après la pause","labels":["review_state"],"batch":4}
+{"text":"dans mon retour progressif je suis à quelle étape","labels":["review_state"],"batch":4}
+{"text":"j'ai choisi d'alléger la semaine ou pas ?","labels":["review_state"],"batch":4}
+{"text":"le bilan de cette semaine, il est à faire aujourd'hui ?","labels":["review_state"],"batch":4}
+{"text":"mon retour à la salle est à combien de semaines","labels":["review_state"],"batch":4}
+{"text":"ma semaine de répétition elle est terminée","labels":["review_state"],"batch":4}
+{"text":"comment je fais pour importer des données de Hevy","labels":["app_help"],"batch":4}
+{"text":"c'est où le paramètre pour passer en kilos","labels":["app_help"],"batch":4}
+{"text":"où je sauvegarde tout avant de changer de téléphone","labels":["app_help"],"batch":4}
+{"text":"comment j'utilise la reconnaissance vocale","labels":["app_help"],"batch":4}
+{"text":"tu sais comment on ajoute un repas depuis une photo","labels":["app_help"],"batch":4}
+{"text":"où trouver les thèmes de couleur de l'app","labels":["app_help"],"batch":4}
+{"text":"comment je désactive les notifications de repos","labels":["app_help"],"batch":4}
+{"text":"c'est quoi la différence entre Musclog et Musclog Iron","labels":["app_help"],"batch":4}
+{"text":"je comprends rien au scanner de code-barres, comment ça marche","labels":["app_help"],"batch":4}
+{"text":"comment je mets à jour mes exercices favoris","labels":["app_help"],"batch":4}
+{"text":"bonne idée de faire du sport le matin","labels":["none"],"batch":4}
+{"text":"c'est quoi le meilleur exercice pour le dos sans salle","labels":["none"],"batch":4}
+{"text":"je dors mal depuis quelques jours, un conseil ?","labels":["none"],"batch":4}
+{"text":"la fatigue pendant l'entraînement c'est normal","labels":["none"],"batch":4}
+{"text":"tu veux bien me motiver un peu","labels":["none"],"batch":4}
+{"text":"lol t'es un vrai coach toi","labels":["none"],"batch":4}
+{"text":"le régime cétogène c'est sain ?","labels":["none"],"batch":4}
+{"text":"je suis chaud pour le marathon l'année prochaine","labels":["none"],"batch":4}
+{"text":"merci d'être là pour moi","labels":["none"],"batch":4}
+{"text":"les étirements après la muscu ça sert à quoi","labels":["none"],"batch":4}
+{"text":"ça fait mal au dos quand je soulève, je fais quoi","labels":["none"],"batch":4}
+{"text":"les compléments alimentaires sont vraiment utiles ?","labels":["none"],"batch":4}
+{"text":"l'eau de coco après l'effort, bonne idée ?","labels":["none"],"batch":4}
+{"text":"combien de temps pour voir des résultats en muscu","labels":["none"],"batch":4}
+{"text":"bon dimanche à toi","labels":["none"],"batch":4}
+{"text":"j'ai mangé combien hier et est-ce que je vais aller à la salle demain","labels":["food_history","plan"],"batch":4}
+{"text":"comment mes triceps ont travaillé et j'en suis où au développé","labels":["muscle_load","lift_history"],"batch":4}
+{"text":"je me suis pesé ce matin et je veux savoir mon objectif de poids","labels":["body","goals"],"batch":4}
+{"text":"je suis dans quelle semaine de la reprise et combien j'ai mangé aujourd'hui","labels":["review_state","today_food"],"batch":4}
+{"text":"est-ce que j'ai bien fait ma séance de la semaine et quel était mon poids cible","labels":["recent_training","goals"],"batch":4}
+{"text":"mon squat s'améliore et ma pesée de la semaine passée elle était quoi","labels":["lift_history","body"],"batch":4}
+{"text":"hier j'ai fait combien de calories et qu'est-ce qui est prévu demain","labels":["food_history","plan"],"batch":4}
+{"text":"j'ai bien travaillé les pecs et c'est quoi mon objectif de protéines","labels":["muscle_load","goals"],"batch":4}
+{"text":"ma revue de la semaine est faite et la semaine dernière j'ai mangé quoi","labels":["review_state","food_history"],"batch":4}
+{"text":"je veux savoir mes glucides d'aujourd'hui et comment s'est passée ma séance","labels":["today_food","recent_training"],"batch":4}
+{"text":"mes mensurations de taille et mes séances du mois, ça donne quoi","labels":["body","recent_training"],"batch":4}
+{"text":"je veux faire le dos demain, c'est prévu et j'ai bien fait les tractions","labels":["plan","lift_history"],"batch":4}
+{"text":"je dépasse mes kcal depuis lundi et j'ai bien bossé les jambes","labels":["food_history","muscle_load"],"batch":4}
+{"text":"mon poids et le programme de la semaine prochaine","labels":["body","plan"],"batch":4}
+{"text":"je veux le poids à atteindre et combien je pèse maintenant","labels":["goals","body"],"batch":4}
+{"text":"et mercredi ?","labels":[],"batch":4}
+{"text":"et le dimanche ?","labels":[],"batch":4}
+{"text":"et les fibres ?","labels":[],"batch":4}
+{"text":"tu peux détailler ça ?","labels":[],"batch":4}
+{"text":"et le mois dernier aussi","labels":[],"batch":4}
+{"text":"ok et le squat ?","labels":[],"batch":4}
+{"text":"pareil pour le poids","labels":[],"batch":4}
+{"text":"et la semaine d'après ?","labels":[],"batch":4}
+{"text":"et ce soir ?","labels":[],"batch":4}
+{"text":"et les calories alors ?","labels":[],"batch":4}

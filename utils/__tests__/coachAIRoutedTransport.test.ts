@@ -129,6 +129,20 @@ describe('cloud chat routing', () => {
     });
   });
 
+  it('skips the recent-training label for cloud providers, which already hold it', async () => {
+    await sendCoachMessage(claude, [], 'hi');
+
+    expect(mockRouted.mock.calls[0][0].skipLabels).toEqual(['recent_training']);
+  });
+
+  it('passes no skipped labels on the on-device path', async () => {
+    mockRouted.mockResolvedValue({ kind: 'fallback' });
+
+    await sendCoachMessage(gguf, [], 'hi');
+
+    expect(mockRouted.mock.calls[0][0].skipLabels).toBeUndefined();
+  });
+
   it('uses the on-device fixed prompt size for the on-device budget', async () => {
     mockRouted.mockResolvedValue({ kind: 'fallback' });
 

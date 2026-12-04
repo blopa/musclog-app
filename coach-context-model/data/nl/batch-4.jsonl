@@ -1,140 +1,140 @@
-{"text": "nog over van mijn dagtotaal, hoeveel is dat", "labels": ["today_food"], "batch": 4}
-{"text": "hoeveel eiwit moet ik vandaag nog binnenkrijgen", "labels": ["today_food"], "batch": 4}
-{"text": "heb ik al ontbeten vandaag, staat het erin", "labels": ["today_food"], "batch": 4}
-{"text": "allemaal gegeten sinds vanochtend, staat dat erin", "labels": ["today_food"], "batch": 4}
-{"text": "hoeveel calorieën staan er vandaag op de teller", "labels": ["today_food"], "batch": 4}
-{"text": "kan ik nog een shake nemen zonder over mijn doel te gaan", "labels": ["today_food"], "batch": 4}
-{"text": "vandaag gegeten: wat staat erin", "labels": ["today_food"], "batch": 4}
-{"text": "zijn mijn vetten vandaag al hoog", "labels": ["today_food"], "batch": 4}
-{"text": "hoeveel kcal zit er in wat ik tot nu toe heb gegeten", "labels": ["today_food"], "batch": 4}
-{"text": "wat is vandaag mijn balans tot nu toe", "labels": ["today_food"], "batch": 4}
-{"text": "mijn eetpatroon in de week van de vakantie, hoe was dat", "labels": ["food_history"], "batch": 4}
-{"text": "hoeveel gram eiwit at ik gemiddeld de afgelopen twee weken", "labels": ["food_history"], "batch": 4}
-{"text": "ik had gisteren een feestje, hoeveel kcal was dat ongeveer", "labels": ["food_history"], "batch": 4}
-{"text": "hoe zat mijn eten er de dag voor de training uit", "labels": ["food_history"], "batch": 4}
-{"text": "welke dag had ik het meeste koolhydraat", "labels": ["food_history"], "batch": 4}
-{"text": "was ik vorige week consistent met mijn voeding", "labels": ["food_history"], "batch": 4}
-{"text": "hoeveel ontbijtjes heb ik in de laatste tien dagen gelogd", "labels": ["food_history"], "batch": 4}
-{"text": "ik weet niet meer wat ik zondag at", "labels": ["food_history"], "batch": 4}
-{"text": "hoeveel cola of frisdrank zat er in de afgelopen dagen", "labels": ["food_history"], "batch": 4}
-{"text": "wat heb ik eergisteren als lunch gegeten", "labels": ["food_history"], "batch": 4}
-{"text": "hoe ging mijn tricepsoefening met de kabel de vorige keer", "labels": ["lift_history"], "batch": 4}
-{"text": "ben ik sterker op de benchpress dan in het voorjaar", "labels": ["lift_history"], "batch": 4}
-{"text": "de laatste keer leg curl, hoeveel deed ik toen", "labels": ["lift_history"], "batch": 4}
-{"text": "hoeveel tilde ik vorige week op de kettlebell swing", "labels": ["lift_history"], "batch": 4}
-{"text": "mijn snelste pr op de overhead press, hoeveel was dat", "labels": ["lift_history"], "batch": 4}
-{"text": "is mijn back squat omhoog gegaan de laatste maanden", "labels": ["lift_history"], "batch": 4}
-{"text": "welk gewicht gebruikte ik bij de pull-down vorige sessie", "labels": ["lift_history"], "batch": 4}
-{"text": "hoe vaak heb ik de deadlift al op 140 gedaan", "labels": ["lift_history"], "batch": 4}
-{"text": "ik heb een grote stap gemaakt op de incline bench, zie je dat", "labels": ["lift_history"], "batch": 4}
-{"text": "hoe ging de bulgarian squat met de dumbbells laatst", "labels": ["lift_history"], "batch": 4}
-{"text": "hoe ging mijn trainingsweek eigenlijk", "labels": ["recent_training"], "batch": 4}
-{"text": "ben ik de laatste tijd fitter geworden door het trainen", "labels": ["recent_training"], "batch": 4}
-{"text": "mijn gemiddelde trainingsduur deze maand, hoe lang is dat", "labels": ["recent_training"], "batch": 4}
-{"text": "heb ik mijn laatste sessies goed afgerond", "labels": ["recent_training"], "batch": 4}
-{"text": "hoe vaak heb ik de afgelopen tien dagen getraind", "labels": ["recent_training"], "batch": 4}
-{"text": "was mijn workout van zondagmiddag intensief", "labels": ["recent_training"], "batch": 4}
-{"text": "hoe was mijn training met mijn vriend van vorige week", "labels": ["recent_training"], "batch": 4}
-{"text": "heb ik de laatste weken meer volume gedaan dan eerder", "labels": ["recent_training"], "batch": 4}
-{"text": "ging de sessie van afgelopen woensdag goed", "labels": ["recent_training"], "batch": 4}
-{"text": "hoe lang duurde mijn laatste training", "labels": ["recent_training"], "batch": 4}
-{"text": "heb ik mijn heupen en billen al eens getraind", "labels": ["muscle_load"], "batch": 4}
-{"text": "welke spieren hebben de meeste sets gehad de laatste dagen", "labels": ["muscle_load"], "batch": 4}
-{"text": "train ik mijn kuiten wel genoeg", "labels": ["muscle_load"], "batch": 4}
-{"text": "heb ik mijn nek of schouders dit jaar getraind", "labels": ["muscle_load"], "batch": 4}
-{"text": "heb ik mijn dijen deze maand al aangepakt", "labels": ["muscle_load"], "batch": 4}
-{"text": "welke spiergroep is het zwakst getraind volgens jouw overzicht", "labels": ["muscle_load"], "batch": 4}
-{"text": "zijn mijn quadriceps vaker aan bod gekomen dan mijn hamstrings", "labels": ["muscle_load"], "batch": 4}
-{"text": "train ik de achterkant van mijn benen genoeg", "labels": ["muscle_load"], "batch": 4}
-{"text": "wat is de verdeling van mijn training over bovenlichaam en onderlichaam", "labels": ["muscle_load"], "batch": 4}
-{"text": "welke spieren heb ik de laatste twee weken zwaar belast", "labels": ["muscle_load"], "batch": 4}
-{"text": "wat staat er in mijn training van morgenmiddag", "labels": ["plan"], "batch": 4}
-{"text": "zit er vandaag een workout in of is het rustdag", "labels": ["plan"], "batch": 4}
-{"text": "welke oefeningen doe ik de volgende keer", "labels": ["plan"], "batch": 4}
-{"text": "is de training van maandag al ingepland", "labels": ["plan"], "batch": 4}
-{"text": "wat ligt er voor de komende week op het programma", "labels": ["plan"], "batch": 4}
-{"text": "wat train ik in mijn volgende sessie precies", "labels": ["plan"], "batch": 4}
-{"text": "vandaag een trainingsdag, klopt het schema", "labels": ["plan"], "batch": 4}
-{"text": "welke workout is er gepland voor de week erna", "labels": ["plan"], "batch": 4}
-{"text": "welke oefeningen worden er morgen gedaan", "labels": ["plan"], "batch": 4}
-{"text": "ik ben benieuwd wat er vandaag op het programma staat", "labels": ["plan"], "batch": 4}
-{"text": "hoe zit het met mijn gewicht de laatste maand", "labels": ["body"], "batch": 4}
-{"text": "ben ik vetter of magerder geworden de laatste tijd", "labels": ["body"], "batch": 4}
-{"text": "wat zijn mijn lichaamsmaten nu in vergelijking met toen", "labels": ["body"], "batch": 4}
-{"text": "hoeveel gewicht heb ik verloren in een jaar", "labels": ["body"], "batch": 4}
-{"text": "hoe groot is mijn middel nu", "labels": ["body"], "batch": 4}
-{"text": "bij de laatste weging, hoeveel woog ik", "labels": ["body"], "batch": 4}
-{"text": "ik wil weten of mijn borstomtrek is toegenomen", "labels": ["body"], "batch": 4}
-{"text": "wat is het meest recente gewicht dat ik heb ingevoerd", "labels": ["body"], "batch": 4}
-{"text": "is mijn lichaamsvet omlaag gegaan", "labels": ["body"], "batch": 4}
-{"text": "hoeveel kilo weeg ik nu, vergeleken met de start", "labels": ["body"], "batch": 4}
-{"text": "waar moet mijn gewicht op uitkomen", "labels": ["goals"], "batch": 4}
-{"text": "wat is mijn ingestelde eiwitdoel per dag", "labels": ["goals"], "batch": 4}
-{"text": "hoeveel trainingen per week heb ik ingesteld", "labels": ["goals"], "batch": 4}
-{"text": "mijn calorie-einddoel, hoeveel is dat", "labels": ["goals"], "batch": 4}
-{"text": "hoe was mijn streefgewicht ook alweer", "labels": ["goals"], "batch": 4}
-{"text": "mijn vetdoel, hoeveel is dat", "labels": ["goals"], "batch": 4}
-{"text": "welke 1rm-doelen heb ik staan", "labels": ["goals"], "batch": 4}
-{"text": "mijn doel is spiermassa, wat zit er in mijn plan", "labels": ["goals"], "batch": 4}
-{"text": "hoeveel koolhydraten zijn mijn streefwaarde", "labels": ["goals"], "batch": 4}
-{"text": "heb ik een doel voor hoeveel ik per week train", "labels": ["goals"], "batch": 4}
-{"text": "hoe maak ik een workout template aan", "labels": ["app_help"], "batch": 4}
-{"text": "waar vind ik de instellingen van de spraakherkenning", "labels": ["app_help"], "batch": 4}
-{"text": "hoe verander ik de rustduur tussen sets", "labels": ["app_help"], "batch": 4}
-{"text": "hoe krijg ik meer informatie over de AI-functie", "labels": ["app_help"], "batch": 4}
-{"text": "hoe zet ik een gym profiel aan", "labels": ["app_help"], "batch": 4}
-{"text": "kan ik mijn data naar mijn computer sturen", "labels": ["app_help"], "batch": 4}
-{"text": "wat betekent het als de barcode niet herkend wordt", "labels": ["app_help"], "batch": 4}
-{"text": "hoe importeer ik een plan van ChatGPT", "labels": ["app_help"], "batch": 4}
-{"text": "hoe schakel ik de wekelijkse herinnering uit", "labels": ["app_help"], "batch": 4}
-{"text": "waar kan ik de app-icoon veranderen", "labels": ["app_help"], "batch": 4}
-{"text": "hoi, hoe was je dag", "labels": ["none"], "batch": 4}
-{"text": "top, bedankt voor het antwoord", "labels": ["none"], "batch": 4}
-{"text": "waarom is eiwit zo belangrijk voor spieren", "labels": ["none"], "batch": 4}
-{"text": "kun je me iets motiverends zeggen voor zondag", "labels": ["none"], "batch": 4}
-{"text": "is het normaal dat ik na een training kramp krijg", "labels": ["none"], "batch": 4}
-{"text": "ik heb een verkoudheid, mag ik toch sporten", "labels": ["none"], "batch": 4}
-{"text": "hoe goed is zwemmen voor de conditie", "labels": ["none"], "batch": 4}
-{"text": "welk voedingssupplement is het nut waard", "labels": ["none"], "batch": 4}
-{"text": "ik vind de tijd tussen oefeningen zo lang, normaal?", "labels": ["none"], "batch": 4}
-{"text": "weet jij een goede tip om sneller in slaap te vallen", "labels": ["none"], "batch": 4}
-{"text": "wat is jouw favoriete oefening, grapje of niet", "labels": ["none"], "batch": 4}
-{"text": "ik ben blij vandaag, dit is een mooie dag", "labels": ["none"], "batch": 4}
-{"text": "wanneer is de beste tijd voor een wandeling", "labels": ["none"], "batch": 4}
-{"text": "wat is het verschil tussen krachtsport en bodybuilding", "labels": ["none"], "batch": 4}
-{"text": "zijn energiedrankjes slecht voor je", "labels": ["none"], "batch": 4}
-{"text": "hoeveel eiwit at ik gisteren en wat is de training van vandaag", "labels": ["food_history", "plan"], "batch": 4}
-{"text": "hoe is mijn gewicht gegaan en wat heb ik vandaag al gegeten", "labels": ["body", "today_food"], "batch": 4}
-{"text": "ben ik sterker op de bankdruk en heb ik genoeg gegeten de afgelopen week", "labels": ["lift_history", "food_history"], "batch": 4}
-{"text": "welke spieren heb ik vorige week gedaan en hoe ging de training zelf", "labels": ["muscle_load", "recent_training"], "batch": 4}
-{"text": "wat is mijn eiwitdoel en heb ik vandaag al genoeg gehad", "labels": ["goals", "today_food"], "batch": 4}
-{"text": "zit ik op mijn lichte week en wat staat er morgen op", "labels": ["review_state", "plan"], "batch": 4}
-{"text": "is mijn doel dichterbij gekomen sinds mijn startgewicht", "labels": ["body", "goals"], "batch": 4}
-{"text": "wat staat er op de planning voor deze week en heb ik mijn comeback goed gedaan", "labels": ["plan", "review_state"], "batch": 4}
-{"text": "hoeveel kcal heb ik gisteren binnengekregen en hoe was mijn lichaamsgewicht daarna", "labels": ["food_history", "body"], "batch": 4}
-{"text": "heb ik genoeg rugwerk gedaan en wat is mijn plan voor vandaag", "labels": ["muscle_load", "plan"], "batch": 4}
-{"text": "wat heb ik vorige maand gegeten en welke herhalingen deed ik bij de squat", "labels": ["food_history", "lift_history"], "batch": 4}
-{"text": "heb ik mijn armen deze week getraind en hoe ging dat", "labels": ["muscle_load", "recent_training"], "batch": 4}
-{"text": "kan ik vanavond nog een maaltijd en wat is het doel per maaltijd", "labels": ["today_food", "goals"], "batch": 4}
-{"text": "welke trainingen heb ik deze maand gedaan en wat is mijn doel voor het aantal per week", "labels": ["recent_training", "goals"], "batch": 4}
-{"text": "wat is mijn wekelijkse beslissing en wat staat er vandaag op het schema", "labels": ["review_state", "plan"], "batch": 4}
-{"text": "ben ik al klaar met de weekreview van vorige week", "labels": ["review_state"], "batch": 4}
-{"text": "staat mijn lichte week gepland of heb ik die gekozen", "labels": ["review_state"], "batch": 4}
-{"text": "in welke fase van mijn comeback zit ik nu", "labels": ["review_state"], "batch": 4}
-{"text": "heb ik besloten de vorige week te herhalen", "labels": ["review_state"], "batch": 4}
-{"text": "is mijn terugkeer na de vakantie al begonnen", "labels": ["review_state"], "batch": 4}
-{"text": "moet ik de weekreview nog invullen, staat die open", "labels": ["review_state"], "batch": 4}
-{"text": "zit ik nog in de herstelweken na mijn pauze", "labels": ["review_state"], "batch": 4}
-{"text": "hoeveel weken duurt mijn comeback nog", "labels": ["review_state"], "batch": 4}
-{"text": "heb ik een lichtere week gekozen na de review", "labels": ["review_state"], "batch": 4}
-{"text": "klopt het dat mijn review van deze week openstaat", "labels": ["review_state"], "batch": 4}
-{"text": "en wat was dat ook alweer", "labels": [], "batch": 4}
-{"text": "oké en de week daarna", "labels": [], "batch": 4}
-{"text": "en wat met mijn vetten", "labels": [], "batch": 4}
-{"text": "en de squat dan?", "labels": [], "batch": 4}
-{"text": "maar gisteravond dan", "labels": [], "batch": 4}
-{"text": "en voor donderdag", "labels": [], "batch": 4}
-{"text": "hoe zit dat met mijn calorieën dan", "labels": [], "batch": 4}
-{"text": "en de vorige keer?", "labels": [], "batch": 4}
-{"text": "ok en het gewicht zelf", "labels": [], "batch": 4}
-{"text": "en morgenochtend?", "labels": [], "batch": 4}
+{"text":"nog over van mijn dagtotaal, hoeveel is dat","labels":["today_food"],"batch":4}
+{"text":"hoeveel eiwit moet ik vandaag nog binnenkrijgen","labels":["today_food"],"batch":4}
+{"text":"heb ik al ontbeten vandaag, staat het erin","labels":["today_food"],"batch":4}
+{"text":"allemaal gegeten sinds vanochtend, staat dat erin","labels":["today_food"],"batch":4}
+{"text":"hoeveel calorieën staan er vandaag op de teller","labels":["today_food"],"batch":4}
+{"text":"kan ik nog een shake nemen zonder over mijn doel te gaan","labels":["today_food"],"batch":4}
+{"text":"vandaag gegeten: wat staat erin","labels":["today_food"],"batch":4}
+{"text":"zijn mijn vetten vandaag al hoog","labels":["today_food"],"batch":4}
+{"text":"hoeveel kcal zit er in wat ik tot nu toe heb gegeten","labels":["today_food"],"batch":4}
+{"text":"wat is vandaag mijn balans tot nu toe","labels":["today_food"],"batch":4}
+{"text":"mijn eetpatroon in de week van de vakantie, hoe was dat","labels":["food_history"],"batch":4}
+{"text":"hoeveel gram eiwit at ik gemiddeld de afgelopen twee weken","labels":["food_history"],"batch":4}
+{"text":"ik had gisteren een feestje, hoeveel kcal was dat ongeveer","labels":["food_history"],"batch":4}
+{"text":"hoe zat mijn eten er de dag voor de training uit","labels":["food_history"],"batch":4}
+{"text":"welke dag had ik het meeste koolhydraat","labels":["food_history"],"batch":4}
+{"text":"was ik vorige week consistent met mijn voeding","labels":["food_history"],"batch":4}
+{"text":"hoeveel ontbijtjes heb ik in de laatste tien dagen gelogd","labels":["food_history"],"batch":4}
+{"text":"ik weet niet meer wat ik zondag at","labels":["food_history"],"batch":4}
+{"text":"hoeveel cola of frisdrank zat er in de afgelopen dagen","labels":["food_history"],"batch":4}
+{"text":"wat heb ik eergisteren als lunch gegeten","labels":["food_history"],"batch":4}
+{"text":"hoe ging mijn tricepsoefening met de kabel de vorige keer","labels":["lift_history"],"batch":4}
+{"text":"ben ik sterker op de benchpress dan in het voorjaar","labels":["lift_history"],"batch":4}
+{"text":"de laatste keer leg curl, hoeveel deed ik toen","labels":["lift_history"],"batch":4}
+{"text":"hoeveel tilde ik vorige week op de kettlebell swing","labels":["lift_history"],"batch":4}
+{"text":"mijn snelste pr op de overhead press, hoeveel was dat","labels":["lift_history"],"batch":4}
+{"text":"is mijn back squat omhoog gegaan de laatste maanden","labels":["lift_history"],"batch":4}
+{"text":"welk gewicht gebruikte ik bij de pull-down vorige sessie","labels":["lift_history"],"batch":4}
+{"text":"hoe vaak heb ik de deadlift al op 140 gedaan","labels":["lift_history"],"batch":4}
+{"text":"ik heb een grote stap gemaakt op de incline bench, zie je dat","labels":["lift_history"],"batch":4}
+{"text":"hoe ging de bulgarian squat met de dumbbells laatst","labels":["lift_history"],"batch":4}
+{"text":"hoe ging mijn trainingsweek eigenlijk","labels":["recent_training"],"batch":4}
+{"text":"ben ik de laatste tijd fitter geworden door het trainen","labels":["recent_training"],"batch":4}
+{"text":"mijn gemiddelde trainingsduur deze maand, hoe lang is dat","labels":["recent_training"],"batch":4}
+{"text":"heb ik mijn laatste sessies goed afgerond","labels":["recent_training"],"batch":4}
+{"text":"hoe vaak heb ik de afgelopen tien dagen getraind","labels":["recent_training"],"batch":4}
+{"text":"was mijn workout van zondagmiddag intensief","labels":["recent_training"],"batch":4}
+{"text":"hoe was mijn training met mijn vriend van vorige week","labels":["recent_training"],"batch":4}
+{"text":"heb ik de laatste weken meer volume gedaan dan eerder","labels":["recent_training"],"batch":4}
+{"text":"ging de sessie van afgelopen woensdag goed","labels":["recent_training"],"batch":4}
+{"text":"hoe lang duurde mijn laatste training","labels":["recent_training"],"batch":4}
+{"text":"heb ik mijn heupen en billen al eens getraind","labels":["muscle_load"],"batch":4}
+{"text":"welke spieren hebben de meeste sets gehad de laatste dagen","labels":["muscle_load"],"batch":4}
+{"text":"train ik mijn kuiten wel genoeg","labels":["muscle_load"],"batch":4}
+{"text":"heb ik mijn nek of schouders dit jaar getraind","labels":["muscle_load"],"batch":4}
+{"text":"heb ik mijn dijen deze maand al aangepakt","labels":["muscle_load"],"batch":4}
+{"text":"welke spiergroep is het zwakst getraind volgens jouw overzicht","labels":["muscle_load"],"batch":4}
+{"text":"zijn mijn quadriceps vaker aan bod gekomen dan mijn hamstrings","labels":["muscle_load"],"batch":4}
+{"text":"train ik de achterkant van mijn benen genoeg","labels":["muscle_load"],"batch":4}
+{"text":"wat is de verdeling van mijn training over bovenlichaam en onderlichaam","labels":["muscle_load"],"batch":4}
+{"text":"welke spieren heb ik de laatste twee weken zwaar belast","labels":["muscle_load"],"batch":4}
+{"text":"wat staat er in mijn training van morgenmiddag","labels":["plan"],"batch":4}
+{"text":"zit er vandaag een workout in of is het rustdag","labels":["plan"],"batch":4}
+{"text":"welke oefeningen doe ik de volgende keer","labels":["plan"],"batch":4}
+{"text":"is de training van maandag al ingepland","labels":["plan"],"batch":4}
+{"text":"wat ligt er voor de komende week op het programma","labels":["plan"],"batch":4}
+{"text":"wat train ik in mijn volgende sessie precies","labels":["plan"],"batch":4}
+{"text":"vandaag een trainingsdag, klopt het schema","labels":["plan"],"batch":4}
+{"text":"welke workout is er gepland voor de week erna","labels":["plan"],"batch":4}
+{"text":"welke oefeningen worden er morgen gedaan","labels":["plan"],"batch":4}
+{"text":"ik ben benieuwd wat er vandaag op het programma staat","labels":["plan"],"batch":4}
+{"text":"hoe zit het met mijn gewicht de laatste maand","labels":["body"],"batch":4}
+{"text":"ben ik vetter of magerder geworden de laatste tijd","labels":["body"],"batch":4}
+{"text":"wat zijn mijn lichaamsmaten nu in vergelijking met toen","labels":["body"],"batch":4}
+{"text":"hoeveel gewicht heb ik verloren in een jaar","labels":["body"],"batch":4}
+{"text":"hoe groot is mijn middel nu","labels":["body"],"batch":4}
+{"text":"bij de laatste weging, hoeveel woog ik","labels":["body"],"batch":4}
+{"text":"ik wil weten of mijn borstomtrek is toegenomen","labels":["body"],"batch":4}
+{"text":"wat is het meest recente gewicht dat ik heb ingevoerd","labels":["body"],"batch":4}
+{"text":"is mijn lichaamsvet omlaag gegaan","labels":["body"],"batch":4}
+{"text":"hoeveel kilo weeg ik nu, vergeleken met de start","labels":["body"],"batch":4}
+{"text":"waar moet mijn gewicht op uitkomen","labels":["goals"],"batch":4}
+{"text":"wat is mijn ingestelde eiwitdoel per dag","labels":["goals"],"batch":4}
+{"text":"hoeveel trainingen per week heb ik ingesteld","labels":["goals"],"batch":4}
+{"text":"mijn calorie-einddoel, hoeveel is dat","labels":["goals"],"batch":4}
+{"text":"hoe was mijn streefgewicht ook alweer","labels":["goals"],"batch":4}
+{"text":"mijn vetdoel, hoeveel is dat","labels":["goals"],"batch":4}
+{"text":"welke 1rm-doelen heb ik staan","labels":["goals"],"batch":4}
+{"text":"mijn doel is spiermassa, wat zit er in mijn plan","labels":["goals"],"batch":4}
+{"text":"hoeveel koolhydraten zijn mijn streefwaarde","labels":["goals"],"batch":4}
+{"text":"heb ik een doel voor hoeveel ik per week train","labels":["goals"],"batch":4}
+{"text":"hoe maak ik een workout template aan","labels":["app_help"],"batch":4}
+{"text":"waar vind ik de instellingen van de spraakherkenning","labels":["app_help"],"batch":4}
+{"text":"hoe verander ik de rustduur tussen sets","labels":["app_help"],"batch":4}
+{"text":"hoe krijg ik meer informatie over de AI-functie","labels":["app_help"],"batch":4}
+{"text":"hoe zet ik een gym profiel aan","labels":["app_help"],"batch":4}
+{"text":"kan ik mijn data naar mijn computer sturen","labels":["app_help"],"batch":4}
+{"text":"wat betekent het als de barcode niet herkend wordt","labels":["app_help"],"batch":4}
+{"text":"hoe importeer ik een plan van ChatGPT","labels":["app_help"],"batch":4}
+{"text":"hoe schakel ik de wekelijkse herinnering uit","labels":["app_help"],"batch":4}
+{"text":"waar kan ik de app-icoon veranderen","labels":["app_help"],"batch":4}
+{"text":"hoi, hoe was je dag","labels":["none"],"batch":4}
+{"text":"top, bedankt voor het antwoord","labels":["none"],"batch":4}
+{"text":"waarom is eiwit zo belangrijk voor spieren","labels":["none"],"batch":4}
+{"text":"kun je me iets motiverends zeggen voor zondag","labels":["none"],"batch":4}
+{"text":"is het normaal dat ik na een training kramp krijg","labels":["none"],"batch":4}
+{"text":"ik heb een verkoudheid, mag ik toch sporten","labels":["none"],"batch":4}
+{"text":"hoe goed is zwemmen voor de conditie","labels":["none"],"batch":4}
+{"text":"welk voedingssupplement is het nut waard","labels":["none"],"batch":4}
+{"text":"ik vind de tijd tussen oefeningen zo lang, normaal?","labels":["none"],"batch":4}
+{"text":"weet jij een goede tip om sneller in slaap te vallen","labels":["none"],"batch":4}
+{"text":"wat is jouw favoriete oefening, grapje of niet","labels":["none"],"batch":4}
+{"text":"ik ben blij vandaag, dit is een mooie dag","labels":["none"],"batch":4}
+{"text":"wanneer is de beste tijd voor een wandeling","labels":["none"],"batch":4}
+{"text":"wat is het verschil tussen krachtsport en bodybuilding","labels":["none"],"batch":4}
+{"text":"zijn energiedrankjes slecht voor je","labels":["none"],"batch":4}
+{"text":"hoeveel eiwit at ik gisteren en wat is de training van vandaag","labels":["food_history","plan"],"batch":4}
+{"text":"hoe is mijn gewicht gegaan en wat heb ik vandaag al gegeten","labels":["body","today_food"],"batch":4}
+{"text":"ben ik sterker op de bankdruk en heb ik genoeg gegeten de afgelopen week","labels":["lift_history","food_history"],"batch":4}
+{"text":"welke spieren heb ik vorige week gedaan en hoe ging de training zelf","labels":["muscle_load","recent_training"],"batch":4}
+{"text":"wat is mijn eiwitdoel en heb ik vandaag al genoeg gehad","labels":["goals","today_food"],"batch":4}
+{"text":"zit ik op mijn lichte week en wat staat er morgen op","labels":["review_state","plan"],"batch":4}
+{"text":"is mijn doel dichterbij gekomen sinds mijn startgewicht","labels":["body","goals"],"batch":4}
+{"text":"wat staat er op de planning voor deze week en heb ik mijn comeback goed gedaan","labels":["plan","review_state"],"batch":4}
+{"text":"hoeveel kcal heb ik gisteren binnengekregen en hoe was mijn lichaamsgewicht daarna","labels":["food_history","body"],"batch":4}
+{"text":"heb ik genoeg rugwerk gedaan en wat is mijn plan voor vandaag","labels":["muscle_load","plan"],"batch":4}
+{"text":"wat heb ik vorige maand gegeten en welke herhalingen deed ik bij de squat","labels":["food_history","lift_history"],"batch":4}
+{"text":"heb ik mijn armen deze week getraind en hoe ging dat","labels":["muscle_load","recent_training"],"batch":4}
+{"text":"kan ik vanavond nog een maaltijd en wat is het doel per maaltijd","labels":["today_food","goals"],"batch":4}
+{"text":"welke trainingen heb ik deze maand gedaan en wat is mijn doel voor het aantal per week","labels":["recent_training","goals"],"batch":4}
+{"text":"wat is mijn wekelijkse beslissing en wat staat er vandaag op het schema","labels":["review_state","plan"],"batch":4}
+{"text":"ben ik al klaar met de weekreview van vorige week","labels":["review_state"],"batch":4}
+{"text":"staat mijn lichte week gepland of heb ik die gekozen","labels":["review_state"],"batch":4}
+{"text":"in welke fase van mijn comeback zit ik nu","labels":["review_state"],"batch":4}
+{"text":"heb ik besloten de vorige week te herhalen","labels":["review_state"],"batch":4}
+{"text":"is mijn terugkeer na de vakantie al begonnen","labels":["review_state"],"batch":4}
+{"text":"moet ik de weekreview nog invullen, staat die open","labels":["review_state"],"batch":4}
+{"text":"zit ik nog in de herstelweken na mijn pauze","labels":["review_state"],"batch":4}
+{"text":"hoeveel weken duurt mijn comeback nog","labels":["review_state"],"batch":4}
+{"text":"heb ik een lichtere week gekozen na de review","labels":["review_state"],"batch":4}
+{"text":"klopt het dat mijn review van deze week openstaat","labels":["review_state"],"batch":4}
+{"text":"en wat was dat ook alweer","labels":[],"batch":4}
+{"text":"oké en de week daarna","labels":[],"batch":4}
+{"text":"en wat met mijn vetten","labels":[],"batch":4}
+{"text":"en de squat dan?","labels":[],"batch":4}
+{"text":"maar gisteravond dan","labels":[],"batch":4}
+{"text":"en voor donderdag","labels":[],"batch":4}
+{"text":"hoe zit dat met mijn calorieën dan","labels":[],"batch":4}
+{"text":"en de vorige keer?","labels":[],"batch":4}
+{"text":"ok en het gewicht zelf","labels":[],"batch":4}
+{"text":"en morgenochtend?","labels":[],"batch":4}

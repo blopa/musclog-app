@@ -7,6 +7,7 @@
   "scripts": {
     "playwright-runner": "node tests/run-tests.js",
     "generate-workout-log": "node scripts/generate-workout-log.js",
+    "coach:sentences": "node scripts/coach-sentences.js",
     "generate-nutrition-log": "node scripts/generate-nutrition-log.js",
     "generate-open-source-notices": "node scripts/generate-open-source-notices.js",
     "presence": "node scripts/presence.js",

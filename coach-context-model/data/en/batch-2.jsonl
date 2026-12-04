@@ -28,7 +28,6 @@
 {"text":"how much did my squat move in the last 2 months","labels":["lift_history"],"batch":2}
 {"text":"how's my dips going, still on bodyweight?","labels":["lift_history"],"batch":2}
 {"text":"lat pulldown, what did i pull last time","labels":["lift_history"],"batch":2}
-{"text":"how did my last session go overall","labels":["recent_training"],"batch":2}
 {"text":"was i consistent with the gym this month","labels":["recent_training"],"batch":2}
 {"text":"what's my weekly volume been like","labels":["recent_training"],"batch":2}
 {"text":"how many workouts did i finish last week","labels":["recent_training"],"batch":2}
@@ -64,7 +63,6 @@
 {"text":"has my belly measurement shrunk","labels":["body"],"batch":2}
 {"text":"what's the trend on my scale weight","labels":["body"],"batch":2}
 {"text":"did my arms get bigger since i started","labels":["body"],"batch":2}
-{"text":"what's my latest weigh in","labels":["body"],"batch":2}
 {"text":"did i drop any kg this month","labels":["body"],"batch":2}
 {"text":"my bodyweight over the last 6 weeks","labels":["body"],"batch":2}
 {"text":"what's my hip measurement now vs before","labels":["body"],"batch":2}
@@ -100,7 +98,6 @@
 {"text":"how do i restore a backup on a new phone","labels":["app_help"],"batch":2}
 {"text":"cheers mate","labels":["none"],"batch":2}
 {"text":"that's a fair point actually","labels":["none"],"batch":2}
-{"text":"is it bad to train fasted","labels":["none"],"batch":2}
 {"text":"how long should i rest between heavy sets in general","labels":["none"],"batch":2}
 {"text":"what's the best time of day to lift","labels":["none"],"batch":2}
 {"text":"i have a sore shoulder after pressing, what do i do","labels":["none"],"batch":2}

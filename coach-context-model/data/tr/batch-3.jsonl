@@ -1,140 +1,140 @@
-{"text": "bugün şimdiye kadar kaç gram yağ yedim", "labels": ["today_food"], "batch": 3}
-{"text": "simit yedim bi de çay kaç kalori tutar", "labels": ["today_food"], "batch": 3}
-{"text": "akşam için kalan kaloriye göre ne yiyebilirim", "labels": ["today_food"], "batch": 3}
-{"text": "proteinim bugün yetti mi", "labels": ["today_food"], "batch": 3}
-{"text": "öğlen köfte mi tavuk mu yesem kalorim kalır mı", "labels": ["today_food"], "batch": 3}
-{"text": "iki kaşık fıstık ezmesi de bugüne girdi mi", "labels": ["today_food"], "batch": 3}
-{"text": "sabah yediğim lor peynirinden ne kadar protein aldım", "labels": ["today_food"], "batch": 3}
-{"text": "bugün ne kadar şeker yemişim şu an", "labels": ["today_food"], "batch": 3}
-{"text": "kalan kalori bütçem nasıl duruyor şu an", "labels": ["today_food"], "batch": 3}
-{"text": "şu an hangi makro eksik kalıyor", "labels": ["today_food"], "batch": 3}
-{"text": "geçen cumartesi restoranda ne kadar yedim", "labels": ["food_history"], "batch": 3}
-{"text": "salı akşamı kaç kalori aldım", "labels": ["food_history"], "batch": 3}
-{"text": "hafta sonu ortalama kalorim neydi", "labels": ["food_history"], "batch": 3}
-{"text": "önceki hafta yediklerim protein açısından nasıldı", "labels": ["food_history"], "batch": 3}
-{"text": "iki gün önceki yemeklerim dengeli miydi", "labels": ["food_history"], "batch": 3}
-{"text": "son 10 gündür hangi öğünü atlıyorum", "labels": ["food_history"], "batch": 3}
-{"text": "dün ve evvelsi gün toplam karbonhidrat kaç", "labels": ["food_history"], "batch": 3}
-{"text": "bu haftaki yağ alımım geçen haftaya göre artmış mı", "labels": ["food_history"], "batch": 3}
-{"text": "geçen haftanın kahvaltıları nasıl gitti", "labels": ["food_history"], "batch": 3}
-{"text": "son bir ayda ortalama kaç gram protein yedim", "labels": ["food_history"], "batch": 3}
-{"text": "benchi geçen ay nasıl çalışmıştım", "labels": ["lift_history"], "batch": 3}
-{"text": "dedlifte son zamanlarda kaç kilo kaldırdım", "labels": ["lift_history"], "batch": 3}
-{"text": "barfikste ne kadar tekrar yapabiliyorum şu an", "labels": ["lift_history"], "batch": 3}
-{"text": "kürekte geçen seferki ağırlığım neydi", "labels": ["lift_history"], "batch": 3}
-{"text": "squat yapınca ağırlığım artıyor mu", "labels": ["lift_history"], "batch": 3}
-{"text": "omuz press'te son kaç kiloda kaldım", "labels": ["lift_history"], "batch": 3}
-{"text": "bacak presi'nde geçen seferki rakamım kaç", "labels": ["lift_history"], "batch": 3}
-{"text": "lunge'da ilerleme kaydettim mi son aylarda", "labels": ["lift_history"], "batch": 3}
-{"text": "lat makinesinde son ağırlığım neydi", "labels": ["lift_history"], "batch": 3}
-{"text": "biceps curl'de kaç kiloyla son antrenmanı tamamladım", "labels": ["lift_history"], "batch": 3}
-{"text": "son seansımda ne kadar set yaptım toplam", "labels": ["recent_training"], "batch": 3}
-{"text": "bu hafta sporu aksatmış mıyım", "labels": ["recent_training"], "batch": 3}
-{"text": "geçen antrenmanda dinlenme süreleri nasıldı", "labels": ["recent_training"], "batch": 3}
-{"text": "son günlerde kaç tane seans kaçırdım", "labels": ["recent_training"], "batch": 3}
-{"text": "antrenmanlarım son iki hafta daha mı ağır oldu", "labels": ["recent_training"], "batch": 3}
-{"text": "bu haftaki volumum geçen haftaya göre nasıl", "labels": ["recent_training"], "batch": 3}
-{"text": "son antrenmanımda yorulmuş muyum", "labels": ["recent_training"], "batch": 3}
-{"text": "geçen seansta hiç düşen olmuş muydu", "labels": ["recent_training"], "batch": 3}
-{"text": "son dönemde spor düzenim nasıl gidiyor", "labels": ["recent_training"], "batch": 3}
-{"text": "bu hafta toplamda kaç saat çalıştım", "labels": ["recent_training"], "batch": 3}
-{"text": "bu hafta bacaklara kaç set girdi", "labels": ["muscle_load"], "batch": 3}
-{"text": "sırt çalıştırmayı unutmuş muyum", "labels": ["muscle_load"], "batch": 3}
-{"text": "göğüs için ne kadar hacim yapmışım", "labels": ["muscle_load"], "batch": 3}
-{"text": "bu ay kol kası için yeterli iş yaptım mı", "labels": ["muscle_load"], "batch": 3}
-{"text": "uyluklarımda çalışma eksik kalmış mı", "labels": ["muscle_load"], "batch": 3}
-{"text": "son haftalarda hangi bölge ağır basıyor", "labels": ["muscle_load"], "batch": 3}
-{"text": "karın bu hafta çalıştı mı", "labels": ["muscle_load"], "batch": 3}
-{"text": "arka omuz için yeterince set var mı", "labels": ["muscle_load"], "batch": 3}
-{"text": "kalça ve arka bacağa son ayda ne kadar iş verdim", "labels": ["muscle_load"], "batch": 3}
-{"text": "antrenmanlarımda üst vücut mu alt vücut mu daha fazla", "labels": ["muscle_load"], "batch": 3}
-{"text": "bugün hangi egzersizler var programda", "labels": ["plan"], "batch": 3}
-{"text": "yarın üst gün mü alt gün mü", "labels": ["plan"], "batch": 3}
-{"text": "pazar günü antrenman var mı", "labels": ["plan"], "batch": 3}
-{"text": "sıradaki çalışma neden ibaret", "labels": ["plan"], "batch": 3}
-{"text": "perşembe antrenmanı nasıl bir şey", "labels": ["plan"], "batch": 3}
-{"text": "bu akşam ne çalışacağım", "labels": ["plan"], "batch": 3}
-{"text": "programda yarından sonra ne var", "labels": ["plan"], "batch": 3}
-{"text": "bugünkü seansta kaç egzersiz yapacağım", "labels": ["plan"], "batch": 3}
-{"text": "antrenman planım bu hafta değişti mi", "labels": ["plan"], "batch": 3}
-{"text": "gelecek hafta ilk antrenman hangisi", "labels": ["plan"], "batch": 3}
-{"text": "kilom geçen haftaya göre değişmiş mi", "labels": ["body"], "batch": 3}
-{"text": "son ölçümde göğsüm büyümüş mü", "labels": ["body"], "batch": 3}
-{"text": "vücut yağımın son hali nedir", "labels": ["body"], "batch": 3}
-{"text": "belimi ölçtüm 2 hafta önce ne kadardı", "labels": ["body"], "batch": 3}
-{"text": "tartıda 80 kilo mu görünüyor", "labels": ["body"], "batch": 3}
-{"text": "son bir ayda kas kütlem arttı mı", "labels": ["body"], "batch": 3}
-{"text": "kollarım geçen aydan beri değişti mi", "labels": ["body"], "batch": 3}
-{"text": "kilo kaybım yavaşladı mı", "labels": ["body"], "batch": 3}
-{"text": "ağırlığım bu sabah ne çıktı", "labels": ["body"], "batch": 3}
-{"text": "kalçam ölçüde küçülmüş mü", "labels": ["body"], "batch": 3}
-{"text": "kilo hedefime ne kadar kaldı", "labels": ["goals"], "batch": 3}
-{"text": "haftalık antrenman sayımı hedeflediğim gibi mi", "labels": ["goals"], "batch": 3}
-{"text": "protein hedefim tam olarak kaç", "labels": ["goals"], "batch": 3}
-{"text": "karbonhidrat hedefim yüksek mi", "labels": ["goals"], "batch": 3}
-{"text": "kas kazanma hedefim neydi", "labels": ["goals"], "batch": 3}
-{"text": "hangi tarih için bir hedef koymuştum", "labels": ["goals"], "batch": 3}
-{"text": "ayın kalori hedefi nedir", "labels": ["goals"], "batch": 3}
-{"text": "bench için 1 tekrar maksimum hedefim kaçtı", "labels": ["goals"], "batch": 3}
-{"text": "yağ hedefim kaç gram", "labels": ["goals"], "batch": 3}
-{"text": "kendime koyduğum antrenman hedefi nedir", "labels": ["goals"], "batch": 3}
-{"text": "geçen haftaki değerlendirmemde ne yazdım", "labels": ["review_state"], "batch": 3}
-{"text": "hafif hafta seçimi ne zaman yapılmıştı", "labels": ["review_state"], "batch": 3}
-{"text": "şu an comeback modunda mıyım", "labels": ["review_state"], "batch": 3}
-{"text": "haftalık kararın sonucu ne oldu", "labels": ["review_state"], "batch": 3}
-{"text": "geri dönüş planında hangi hafta", "labels": ["review_state"], "batch": 3}
-{"text": "bekleyen değerlendirme var mı bakar mısın", "labels": ["review_state"], "batch": 3}
-{"text": "tekrar haftası kararı ne zaman bitiyor", "labels": ["review_state"], "batch": 3}
-{"text": "değerlendirmemi tamamlamadım galiba", "labels": ["review_state"], "batch": 3}
-{"text": "geçen hafta ne seçtim hafif mi normal mi", "labels": ["review_state"], "batch": 3}
-{"text": "comeback planımın son haftası ne zaman", "labels": ["review_state"], "batch": 3}
-{"text": "whatsapp'tan aldığım planı nasıl ekleyebilirim", "labels": ["app_help"], "batch": 3}
-{"text": "verilerimi bilgisayara nasıl atarım", "labels": ["app_help"], "batch": 3}
-{"text": "ölçü birimini lb yapmak için nerede bakmalıyım", "labels": ["app_help"], "batch": 3}
-{"text": "barkod okutunca bulamıyor, ne yapmalıyım", "labels": ["app_help"], "batch": 3}
-{"text": "sesli komut açmak istiyorum nerede", "labels": ["app_help"], "batch": 3}
-{"text": "uygulamada dil nasıl türkçe olur", "labels": ["app_help"], "batch": 3}
-{"text": "ana ekrana widget nasıl konur", "labels": ["app_help"], "batch": 3}
-{"text": "alarm sesini nasıl değiştiririm", "labels": ["app_help"], "batch": 3}
-{"text": "iron ödemesi nasıl iptal edilir", "labels": ["app_help"], "batch": 3}
-{"text": "yedekleme dosyasını nereye kaydediyor", "labels": ["app_help"], "batch": 3}
-{"text": "hey naber", "labels": ["none"], "batch": 3}
-{"text": "sağol ya", "labels": ["none"], "batch": 3}
-{"text": "antrenman sonrası protein şart mı yoksa boşuna mı", "labels": ["none"], "batch": 3}
-{"text": "sporun insanı mutlu ettiğini düşünüyor musun", "labels": ["none"], "batch": 3}
-{"text": "bugün hava çok güzel", "labels": ["none"], "batch": 3}
-{"text": "dört set mi üç set mi genelde yeter", "labels": ["none"], "batch": 3}
-{"text": "egzersiz yaparken ağrı çekmek normal mi", "labels": ["none"], "batch": 3}
-{"text": "günde kaç saat uyumak gerekiyor", "labels": ["none"], "batch": 3}
-{"text": "kiloyu hızlı vermek için ne önerirsin genel olarak", "labels": ["none"], "batch": 3}
-{"text": "sabah mı akşam mı antrenman daha iyi", "labels": ["none"], "batch": 3}
-{"text": "ayak bileğim burkuldu ne yapmam lazım", "labels": ["none"], "batch": 3}
-{"text": "ödüllendirici bir şey söyle bana", "labels": ["none"], "batch": 3}
-{"text": "su içmek neden önemli kas için", "labels": ["none"], "batch": 3}
-{"text": "vegan olarak yeterli protein nasıl alınır genel bilgi", "labels": ["none"], "batch": 3}
-{"text": "bir gün dinlenmek kas kaybettirir mi", "labels": ["none"], "batch": 3}
-{"text": "dün ne kadar yedim, kilo değişimime yansıdı mı", "labels": ["food_history", "body"], "batch": 3}
-{"text": "bugün kaç gram protein yedim ve akşam antrenmanda ne var", "labels": ["today_food", "plan"], "batch": 3}
-{"text": "bench'te kaç kiloya çıktım ve bu hafta göğüsü yeterli çalıştım mı", "labels": ["lift_history", "muscle_load"], "batch": 3}
-{"text": "bu hafta sporu bıraktım mı ve haftalık kararım ne olmuştu", "labels": ["recent_training", "review_state"], "batch": 3}
-{"text": "protein hedefim ne ve dün kaç gram yedim", "labels": ["goals", "food_history"], "batch": 3}
-{"text": "son antrenmanım nasıl geçti, bu haftaki karbonhidratım yeterli mi", "labels": ["recent_training", "food_history"], "batch": 3}
-{"text": "yarın hangi antrenman var ve geçen seferki squat kaç kilo", "labels": ["plan", "lift_history"], "batch": 3}
-{"text": "belim küçüldü mü ve bu ay hangi kasları çalıştırdım", "labels": ["body", "muscle_load"], "batch": 3}
-{"text": "hafif haftada mıyım, bugün kaç kalori kaldı", "labels": ["review_state", "today_food"], "batch": 3}
-{"text": "yeni kilo hedefimi nasıl değiştiririm, şu anki kilom kaç", "labels": ["app_help", "body", "goals"], "batch": 3}
-{"text": "kaç gün antrenman yaptım bu ay ve kaç seansta protein hedefi tuttu", "labels": ["recent_training", "food_history", "goals"], "batch": 3}
-{"text": "omuz presinde ilerleme var mı ve yarın omuz günü mü", "labels": ["lift_history", "plan"], "batch": 3}
-{"text": "comeback'te kaçıncı haftadayım, son antrenmanım kaç set sürdü", "labels": ["review_state", "recent_training"], "batch": 3}
-{"text": "bugün tavuk yedim, yarın ne antrenmanı var", "labels": ["today_food", "plan"], "batch": 3}
-{"text": "ağırlık hedefime göre bu hafta bacak ne kadar çalıştı", "labels": ["goals", "muscle_load"], "batch": 3}
-{"text": "peki bu ay?", "labels": [], "batch": 3}
-{"text": "yani geçen hafta mı", "labels": [], "batch": 3}
-{"text": "ya ona göre", "labels": [], "batch": 3}
-{"text": "ben ne yapayım peki", "labels": [], "batch": 3}
-{"text": "o zaman bench?", "labels": [], "batch": 3}
-{"text": "ya sabah?", "labels": [], "batch": 3}
-{"text": "tamam bir de kalori", "labels": [], "batch": 3}
-{"text": "hangi gün dedin?", "labels": [], "batch": 3}
-{"text": "peki ya ayın sonu", "labels": [], "batch": 3}
-{"text": "sonra ne oldu", "labels": [], "batch": 3}
+{"text":"bugün şimdiye kadar kaç gram yağ yedim","labels":["today_food"],"batch":3}
+{"text":"simit yedim bi de çay kaç kalori tutar","labels":["today_food"],"batch":3}
+{"text":"akşam için kalan kaloriye göre ne yiyebilirim","labels":["today_food"],"batch":3}
+{"text":"proteinim bugün yetti mi","labels":["today_food"],"batch":3}
+{"text":"öğlen köfte mi tavuk mu yesem kalorim kalır mı","labels":["today_food"],"batch":3}
+{"text":"iki kaşık fıstık ezmesi de bugüne girdi mi","labels":["today_food"],"batch":3}
+{"text":"sabah yediğim lor peynirinden ne kadar protein aldım","labels":["today_food"],"batch":3}
+{"text":"bugün ne kadar şeker yemişim şu an","labels":["today_food"],"batch":3}
+{"text":"kalan kalori bütçem nasıl duruyor şu an","labels":["today_food"],"batch":3}
+{"text":"şu an hangi makro eksik kalıyor","labels":["today_food"],"batch":3}
+{"text":"geçen cumartesi restoranda ne kadar yedim","labels":["food_history"],"batch":3}
+{"text":"salı akşamı kaç kalori aldım","labels":["food_history"],"batch":3}
+{"text":"hafta sonu ortalama kalorim neydi","labels":["food_history"],"batch":3}
+{"text":"önceki hafta yediklerim protein açısından nasıldı","labels":["food_history"],"batch":3}
+{"text":"iki gün önceki yemeklerim dengeli miydi","labels":["food_history"],"batch":3}
+{"text":"son 10 gündür hangi öğünü atlıyorum","labels":["food_history"],"batch":3}
+{"text":"dün ve evvelsi gün toplam karbonhidrat kaç","labels":["food_history"],"batch":3}
+{"text":"bu haftaki yağ alımım geçen haftaya göre artmış mı","labels":["food_history"],"batch":3}
+{"text":"geçen haftanın kahvaltıları nasıl gitti","labels":["food_history"],"batch":3}
+{"text":"son bir ayda ortalama kaç gram protein yedim","labels":["food_history"],"batch":3}
+{"text":"benchi geçen ay nasıl çalışmıştım","labels":["lift_history"],"batch":3}
+{"text":"dedlifte son zamanlarda kaç kilo kaldırdım","labels":["lift_history"],"batch":3}
+{"text":"barfikste ne kadar tekrar yapabiliyorum şu an","labels":["lift_history"],"batch":3}
+{"text":"kürekte geçen seferki ağırlığım neydi","labels":["lift_history"],"batch":3}
+{"text":"squat yapınca ağırlığım artıyor mu","labels":["lift_history"],"batch":3}
+{"text":"omuz press'te son kaç kiloda kaldım","labels":["lift_history"],"batch":3}
+{"text":"bacak presi'nde geçen seferki rakamım kaç","labels":["lift_history"],"batch":3}
+{"text":"lunge'da ilerleme kaydettim mi son aylarda","labels":["lift_history"],"batch":3}
+{"text":"lat makinesinde son ağırlığım neydi","labels":["lift_history"],"batch":3}
+{"text":"biceps curl'de kaç kiloyla son antrenmanı tamamladım","labels":["lift_history"],"batch":3}
+{"text":"son seansımda ne kadar set yaptım toplam","labels":["recent_training"],"batch":3}
+{"text":"bu hafta sporu aksatmış mıyım","labels":["recent_training"],"batch":3}
+{"text":"geçen antrenmanda dinlenme süreleri nasıldı","labels":["recent_training"],"batch":3}
+{"text":"son günlerde kaç tane seans kaçırdım","labels":["recent_training"],"batch":3}
+{"text":"antrenmanlarım son iki hafta daha mı ağır oldu","labels":["recent_training"],"batch":3}
+{"text":"bu haftaki volumum geçen haftaya göre nasıl","labels":["recent_training"],"batch":3}
+{"text":"son antrenmanımda yorulmuş muyum","labels":["recent_training"],"batch":3}
+{"text":"geçen seansta hiç düşen olmuş muydu","labels":["recent_training"],"batch":3}
+{"text":"son dönemde spor düzenim nasıl gidiyor","labels":["recent_training"],"batch":3}
+{"text":"bu hafta toplamda kaç saat çalıştım","labels":["recent_training"],"batch":3}
+{"text":"bu hafta bacaklara kaç set girdi","labels":["muscle_load"],"batch":3}
+{"text":"sırt çalıştırmayı unutmuş muyum","labels":["muscle_load"],"batch":3}
+{"text":"göğüs için ne kadar hacim yapmışım","labels":["muscle_load"],"batch":3}
+{"text":"bu ay kol kası için yeterli iş yaptım mı","labels":["muscle_load"],"batch":3}
+{"text":"uyluklarımda çalışma eksik kalmış mı","labels":["muscle_load"],"batch":3}
+{"text":"son haftalarda hangi bölge ağır basıyor","labels":["muscle_load"],"batch":3}
+{"text":"karın bu hafta çalıştı mı","labels":["muscle_load"],"batch":3}
+{"text":"arka omuz için yeterince set var mı","labels":["muscle_load"],"batch":3}
+{"text":"kalça ve arka bacağa son ayda ne kadar iş verdim","labels":["muscle_load"],"batch":3}
+{"text":"antrenmanlarımda üst vücut mu alt vücut mu daha fazla","labels":["muscle_load"],"batch":3}
+{"text":"bugün hangi egzersizler var programda","labels":["plan"],"batch":3}
+{"text":"yarın üst gün mü alt gün mü","labels":["plan"],"batch":3}
+{"text":"pazar günü antrenman var mı","labels":["plan"],"batch":3}
+{"text":"sıradaki çalışma neden ibaret","labels":["plan"],"batch":3}
+{"text":"perşembe antrenmanı nasıl bir şey","labels":["plan"],"batch":3}
+{"text":"bu akşam ne çalışacağım","labels":["plan"],"batch":3}
+{"text":"programda yarından sonra ne var","labels":["plan"],"batch":3}
+{"text":"bugünkü seansta kaç egzersiz yapacağım","labels":["plan"],"batch":3}
+{"text":"antrenman planım bu hafta değişti mi","labels":["plan"],"batch":3}
+{"text":"gelecek hafta ilk antrenman hangisi","labels":["plan"],"batch":3}
+{"text":"kilom geçen haftaya göre değişmiş mi","labels":["body"],"batch":3}
+{"text":"son ölçümde göğsüm büyümüş mü","labels":["body"],"batch":3}
+{"text":"vücut yağımın son hali nedir","labels":["body"],"batch":3}
+{"text":"belimi ölçtüm 2 hafta önce ne kadardı","labels":["body"],"batch":3}
+{"text":"tartıda 80 kilo mu görünüyor","labels":["body"],"batch":3}
+{"text":"son bir ayda kas kütlem arttı mı","labels":["body"],"batch":3}
+{"text":"kollarım geçen aydan beri değişti mi","labels":["body"],"batch":3}
+{"text":"kilo kaybım yavaşladı mı","labels":["body"],"batch":3}
+{"text":"ağırlığım bu sabah ne çıktı","labels":["body"],"batch":3}
+{"text":"kalçam ölçüde küçülmüş mü","labels":["body"],"batch":3}
+{"text":"kilo hedefime ne kadar kaldı","labels":["goals"],"batch":3}
+{"text":"haftalık antrenman sayımı hedeflediğim gibi mi","labels":["goals"],"batch":3}
+{"text":"protein hedefim tam olarak kaç","labels":["goals"],"batch":3}
+{"text":"karbonhidrat hedefim yüksek mi","labels":["goals"],"batch":3}
+{"text":"kas kazanma hedefim neydi","labels":["goals"],"batch":3}
+{"text":"hangi tarih için bir hedef koymuştum","labels":["goals"],"batch":3}
+{"text":"ayın kalori hedefi nedir","labels":["goals"],"batch":3}
+{"text":"bench için 1 tekrar maksimum hedefim kaçtı","labels":["goals"],"batch":3}
+{"text":"yağ hedefim kaç gram","labels":["goals"],"batch":3}
+{"text":"kendime koyduğum antrenman hedefi nedir","labels":["goals"],"batch":3}
+{"text":"geçen haftaki değerlendirmemde ne yazdım","labels":["review_state"],"batch":3}
+{"text":"hafif hafta seçimi ne zaman yapılmıştı","labels":["review_state"],"batch":3}
+{"text":"şu an comeback modunda mıyım","labels":["review_state"],"batch":3}
+{"text":"haftalık kararın sonucu ne oldu","labels":["review_state"],"batch":3}
+{"text":"geri dönüş planında hangi hafta","labels":["review_state"],"batch":3}
+{"text":"bekleyen değerlendirme var mı bakar mısın","labels":["review_state"],"batch":3}
+{"text":"tekrar haftası kararı ne zaman bitiyor","labels":["review_state"],"batch":3}
+{"text":"değerlendirmemi tamamlamadım galiba","labels":["review_state"],"batch":3}
+{"text":"geçen hafta ne seçtim hafif mi normal mi","labels":["review_state"],"batch":3}
+{"text":"comeback planımın son haftası ne zaman","labels":["review_state"],"batch":3}
+{"text":"whatsapp'tan aldığım planı nasıl ekleyebilirim","labels":["app_help"],"batch":3}
+{"text":"verilerimi bilgisayara nasıl atarım","labels":["app_help"],"batch":3}
+{"text":"ölçü birimini lb yapmak için nerede bakmalıyım","labels":["app_help"],"batch":3}
+{"text":"barkod okutunca bulamıyor, ne yapmalıyım","labels":["app_help"],"batch":3}
+{"text":"sesli komut açmak istiyorum nerede","labels":["app_help"],"batch":3}
+{"text":"uygulamada dil nasıl türkçe olur","labels":["app_help"],"batch":3}
+{"text":"ana ekrana widget nasıl konur","labels":["app_help"],"batch":3}
+{"text":"alarm sesini nasıl değiştiririm","labels":["app_help"],"batch":3}
+{"text":"iron ödemesi nasıl iptal edilir","labels":["app_help"],"batch":3}
+{"text":"yedekleme dosyasını nereye kaydediyor","labels":["app_help"],"batch":3}
+{"text":"hey naber","labels":["none"],"batch":3}
+{"text":"sağol ya","labels":["none"],"batch":3}
+{"text":"antrenman sonrası protein şart mı yoksa boşuna mı","labels":["none"],"batch":3}
+{"text":"sporun insanı mutlu ettiğini düşünüyor musun","labels":["none"],"batch":3}
+{"text":"bugün hava çok güzel","labels":["none"],"batch":3}
+{"text":"dört set mi üç set mi genelde yeter","labels":["none"],"batch":3}
+{"text":"egzersiz yaparken ağrı çekmek normal mi","labels":["none"],"batch":3}
+{"text":"günde kaç saat uyumak gerekiyor","labels":["none"],"batch":3}
+{"text":"kiloyu hızlı vermek için ne önerirsin genel olarak","labels":["none"],"batch":3}
+{"text":"sabah mı akşam mı antrenman daha iyi","labels":["none"],"batch":3}
+{"text":"ayak bileğim burkuldu ne yapmam lazım","labels":["none"],"batch":3}
+{"text":"ödüllendirici bir şey söyle bana","labels":["none"],"batch":3}
+{"text":"su içmek neden önemli kas için","labels":["none"],"batch":3}
+{"text":"vegan olarak yeterli protein nasıl alınır genel bilgi","labels":["none"],"batch":3}
+{"text":"bir gün dinlenmek kas kaybettirir mi","labels":["none"],"batch":3}
+{"text":"dün ne kadar yedim, kilo değişimime yansıdı mı","labels":["food_history","body"],"batch":3}
+{"text":"bugün kaç gram protein yedim ve akşam antrenmanda ne var","labels":["today_food","plan"],"batch":3}
+{"text":"bench'te kaç kiloya çıktım ve bu hafta göğüsü yeterli çalıştım mı","labels":["lift_history","muscle_load"],"batch":3}
+{"text":"bu hafta sporu bıraktım mı ve haftalık kararım ne olmuştu","labels":["recent_training","review_state"],"batch":3}
+{"text":"protein hedefim ne ve dün kaç gram yedim","labels":["goals","food_history"],"batch":3}
+{"text":"son antrenmanım nasıl geçti, bu haftaki karbonhidratım yeterli mi","labels":["recent_training","food_history"],"batch":3}
+{"text":"yarın hangi antrenman var ve geçen seferki squat kaç kilo","labels":["plan","lift_history"],"batch":3}
+{"text":"belim küçüldü mü ve bu ay hangi kasları çalıştırdım","labels":["body","muscle_load"],"batch":3}
+{"text":"hafif haftada mıyım, bugün kaç kalori kaldı","labels":["review_state","today_food"],"batch":3}
+{"text":"yeni kilo hedefimi nasıl değiştiririm, şu anki kilom kaç","labels":["app_help","body","goals"],"batch":3}
+{"text":"kaç gün antrenman yaptım bu ay ve kaç seansta protein hedefi tuttu","labels":["recent_training","food_history","goals"],"batch":3}
+{"text":"omuz presinde ilerleme var mı ve yarın omuz günü mü","labels":["lift_history","plan"],"batch":3}
+{"text":"comeback'te kaçıncı haftadayım, son antrenmanım kaç set sürdü","labels":["review_state","recent_training"],"batch":3}
+{"text":"bugün tavuk yedim, yarın ne antrenmanı var","labels":["today_food","plan"],"batch":3}
+{"text":"ağırlık hedefime göre bu hafta bacak ne kadar çalıştı","labels":["goals","muscle_load"],"batch":3}
+{"text":"peki bu ay?","labels":[],"batch":3}
+{"text":"yani geçen hafta mı","labels":[],"batch":3}
+{"text":"ya ona göre","labels":[],"batch":3}
+{"text":"ben ne yapayım peki","labels":[],"batch":3}
+{"text":"o zaman bench?","labels":[],"batch":3}
+{"text":"ya sabah?","labels":[],"batch":3}
+{"text":"tamam bir de kalori","labels":[],"batch":3}
+{"text":"hangi gün dedin?","labels":[],"batch":3}
+{"text":"peki ya ayın sonu","labels":[],"batch":3}
+{"text":"sonra ne oldu","labels":[],"batch":3}
