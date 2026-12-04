@@ -70,6 +70,20 @@ export function failureKindOf(result: {
 }
 
 /**
+ * An HTTP failure with no Worker error envelope: a proxy, carrier or edge gateway answered instead
+ * of the Worker.
+ */
+export function isUnanswered(result: {
+  ok: boolean;
+  status: number;
+  errorCode: string | null;
+}): boolean {
+  return (
+    !result.ok && result.status > 0 && (result.errorCode === null || result.errorCode === 'unknown')
+  );
+}
+
+/**
  * Failures worth retrying right after a purchase or restore: RevenueCat's v2 API may not show the
  * new subscription yet. Every other failure is final for that attempt.
  */

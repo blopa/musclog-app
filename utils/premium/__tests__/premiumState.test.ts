@@ -1,6 +1,7 @@
 import {
   derivePremiumStatus,
   failureKindOf,
+  isUnanswered,
   isEntitlementLag,
   parseHostedConfig,
   parseSessionGrant,
@@ -39,6 +40,20 @@ describe('failureKindOf', () => {
   it('maps an unknown code at a 5xx status to unavailable', () => {
     expect(failureKindOf({ status: 503, errorCode: 'something_new' })).toBe('unavailable');
     expect(failureKindOf({ status: 500, errorCode: null })).toBe('unavailable');
+  });
+});
+
+describe('isUnanswered', () => {
+  it('is true for an HTTP failure with no Worker error code', () => {
+    expect(isUnanswered({ ok: false, status: 504, errorCode: 'unknown' })).toBe(true);
+    expect(isUnanswered({ ok: false, status: 502, errorCode: null })).toBe(true);
+  });
+
+  it('is false for a Worker error code, a dropped connection or a success', () => {
+    expect(isUnanswered({ ok: false, status: 503, errorCode: 'hosted_disabled' })).toBe(false);
+    expect(isUnanswered({ ok: false, status: 503, errorCode: 'something_new' })).toBe(false);
+    expect(isUnanswered({ ok: false, status: 0, errorCode: 'network' })).toBe(false);
+    expect(isUnanswered({ ok: true, status: 200, errorCode: null })).toBe(false);
   });
 });
 

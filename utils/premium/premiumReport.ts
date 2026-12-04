@@ -5,7 +5,12 @@ export type PremiumStage =
 
 export type PremiumFlow = 'purchase' | 'restore' | 'enroll';
 
-export type PremiumReportDetail = { status?: number; storeErrorCode?: string; flow?: PremiumFlow };
+export type PremiumReportDetail = {
+  status?: number;
+  storeErrorCode?: string;
+  flow?: PremiumFlow;
+  unanswered?: boolean;
+};
 
 export type PremiumFailureReport = {
   message: string;
@@ -42,6 +47,13 @@ const STORE_CODES_NOT_REPORTED: ReadonlySet<string> = new Set([
   STORE_BACKEND_ERROR,
 ]);
 
+/**
+ * What a proxy or gateway answers when it could not reach (or wait for) the Worker. Without the
+ * Worker's error body this is the connection failing, like `network`. A bare 500 stays reported:
+ * it is what the edge shows when the Worker itself cannot run.
+ */
+const GATEWAY_STATUSES: ReadonlySet<number> = new Set([502, 503, 504]);
+
 const WARNING_FAILURES: ReadonlySet<PremiumActionFailure> = new Set([
   'stale_nonce',
   'unknown_device',
@@ -62,6 +74,15 @@ export function premiumFailureReport(
   }
 
   if (stage === 'enroll' && failure === 'subscription_required' && detail.flow === 'restore') {
+    return null;
+  }
+
+  if (
+    failure === 'unavailable' &&
+    detail.unanswered === true &&
+    detail.status !== undefined &&
+    GATEWAY_STATUSES.has(detail.status)
+  ) {
     return null;
   }
 

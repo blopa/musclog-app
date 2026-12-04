@@ -2166,6 +2166,24 @@ shows no price when the lookup returns null.
 stage. The failure kind stays `unknown`; only the report decision reads the code. Other store codes in the price
 stage are still reported.
 
+## Premium enroll reported a gateway answering in the Worker's place (2026-12-04)
+
+### Symptom
+
+Sentry `premium-enroll-unavailable` with `http_status` 504 during a restore, release 2.19.11. The Worker never
+answers enroll with 504 (its RevenueCat calls time out at 10 s and become `503 entitlement_unavailable`, and an
+unexpected throw becomes `503 hosted_disabled`, both with the JSON error envelope). A 504 with no envelope came
+from a proxy, carrier or edge gateway between the phone and the Worker: the connection failing, which is not
+reported when it shows up as a dropped request.
+
+### Fix
+
+`isUnanswered` (`utils/premium/premiumState.ts`) marks an HTTP failure whose body carries no Worker error code;
+the enroll/session flows return it as `unanswered: true` and the usage/config calls pass it to the report.
+`premiumFailureReport` drops an `unavailable` that is unanswered with status 502, 503 or 504. The failure kind
+stays `unavailable`, so the screen still says "unavailable right now, try again later", never "you're offline".
+A bare 500 without the envelope is still reported: that is what the edge shows when the Worker cannot run.
+
 ## Supporter offer lookup reported Google Play's own problems (2026-12-01)
 
 ### Symptom

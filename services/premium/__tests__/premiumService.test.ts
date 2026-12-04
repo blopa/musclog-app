@@ -738,7 +738,10 @@ describe('fetchPremiumConfig', () => {
     await jest.advanceTimersByTimeAsync(1000);
 
     expect(await pending).toEqual({ ok: false, failure: 'unavailable' });
-    expect(reportPremiumFailure).toHaveBeenCalledWith('config', 'unavailable', { status: 504 });
+    expect(reportPremiumFailure).toHaveBeenCalledWith('config', 'unavailable', {
+      status: 504,
+      unanswered: true,
+    });
     jest.useRealTimers();
   });
 

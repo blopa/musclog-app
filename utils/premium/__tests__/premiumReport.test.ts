@@ -56,6 +56,24 @@ describe('premiumFailureReport', () => {
   });
 });
 
+describe('a gateway between the phone and the Worker', () => {
+  it.each([502, 503, 504])('does not report an unanswered %s', (status) => {
+    expect(
+      premiumFailureReport('enroll', 'unavailable', { status, flow: 'restore', unanswered: true })
+    ).toBeNull();
+  });
+
+  it('still reports an unanswered 500 (the Worker could not run at all)', () => {
+    expect(
+      premiumFailureReport('config', 'unavailable', { status: 500, unanswered: true })
+    ).not.toBeNull();
+  });
+
+  it('still reports a 503 the Worker answered itself', () => {
+    expect(premiumFailureReport('session', 'unavailable', { status: 503 })).not.toBeNull();
+  });
+});
+
 describe('a device that cannot buy', () => {
   // RevenueCat code 3 (PURCHASE_NOT_ALLOWED): Play billing unavailable, e.g. an emulator with no
   // account. Nothing in the app can fix it.
