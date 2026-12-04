@@ -16,7 +16,7 @@ jest.mock('../onDeviceAi', () => ({
   sendOnDeviceStructured: jest.fn(),
   streamOnDeviceMessage: jest.fn(),
 }));
-const mockChatPrompt = jest.fn().mockResolvedValue('SYSTEM');
+const mockChatPrompt = jest.fn().mockResolvedValue({ text: 'SYSTEM', sources: [] });
 jest.mock('../prompts', () => ({
   getNutritionInsightsPrompt: jest.fn().mockResolvedValue('SYSTEM'),
   getChatMessagePromptContent: (...args: unknown[]) => mockChatPrompt(...args),

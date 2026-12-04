@@ -99,6 +99,10 @@ describe('retrieveFoodHistory', () => {
     expect(block?.short).toContain('Average per day over 2 days with food: 2000 kcal');
     expect(block?.long).toContain('- 2026-12-01 Tue: 2000 kcal, protein 40 g, carbs 180 g net.');
     expect(block?.long).toContain('- 2026-12-03 Thu: 2000 kcal, protein 20 g, carbs 180 g net.');
+    expect(block?.sources).toEqual({
+      short: { kind: 'foodDays', from: '2026-12-01', to: '2026-12-03', days: 2 },
+      long: { kind: 'foodDays', from: '2026-12-01', to: '2026-12-03', days: 2 },
+    });
   });
 
   it('uses the default recent window when no date is given', async () => {
@@ -126,6 +130,10 @@ describe('retrieveFoodHistory', () => {
     expect(block?.short).toContain('Food eaten on 2026-12-02 Wed');
     expect(block?.short).toContain('- Total: 1600 kcal, protein 40 g, carbs 163 g net.');
     expect(block?.long.indexOf('Salmon')).toBeGreaterThan(block?.long.indexOf('Pasta') ?? 0);
+    expect(block?.sources).toEqual({
+      short: { kind: 'foodDay', day: '2026-12-02', itemized: false },
+      long: { kind: 'foodDay', day: '2026-12-02', itemized: true },
+    });
   });
 
   it('sends nothing for a day older than the history setting allows', async () => {

@@ -75,9 +75,23 @@ export const retrieveRecentTraining: Retriever = async (request) => {
     )
   );
 
-  return formatRecentTraining({
+  const kept = workouts.filter((workout): workout is RecentWorkout => workout !== null);
+  const text = formatRecentTraining({
     unit: getWeightUnit(request.units),
-    workouts: workouts.filter((workout): workout is RecentWorkout => workout !== null),
+    workouts: kept,
     shortCount: recentTrainingShort,
   });
+
+  return text
+    ? {
+        ...text,
+        sources: {
+          short: {
+            kind: 'recentWorkouts',
+            count: Math.min(recentTrainingShort, kept.length),
+          },
+          long: { kind: 'recentWorkouts', count: kept.length },
+        },
+      }
+    : null;
 };

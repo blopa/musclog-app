@@ -49,10 +49,20 @@ export const retrieveTodayFood: Retriever = async (request) => {
       omittedItemCount: 0,
     }),
   ]);
-  return formatTodayFood({
+  const text = formatTodayFood({
     day: request.now,
     nutrition,
     items: today.items,
     omittedItemCount: today.omittedItemCount,
   });
+
+  return text
+    ? {
+        ...text,
+        sources: {
+          short: { kind: 'foodToday', itemized: false },
+          long: { kind: 'foodToday', itemized: today.items.length > 0 },
+        },
+      }
+    : null;
 };

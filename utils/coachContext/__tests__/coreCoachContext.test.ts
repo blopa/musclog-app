@@ -21,6 +21,10 @@ const block = (label: ContextBlock['label'], long: string, short: string): Conte
   label,
   long,
   short,
+  sources: {
+    short: { kind: 'appHelp', count: 1 },
+    long: { kind: 'appHelp', count: 3 },
+  },
 });
 
 describe('coach rules', () => {
@@ -113,6 +117,11 @@ describe('fitContextBlocks', () => {
 
     expect(fitted.shrunk).toEqual(['app_help']);
     expect(fitted.text).toBe(['L'.repeat(100), 'B'.repeat(100), 'h'.repeat(10)].join('\n'));
+    expect(fitted.sources).toEqual([
+      blocks[1].sources.long,
+      blocks[2].sources.long,
+      blocks[0].sources.short,
+    ]);
   });
 
   it('shrinks every block before it drops one', () => {
@@ -127,6 +136,7 @@ describe('fitContextBlocks', () => {
 
     expect(fitted.dropped).toEqual(['app_help']);
     expect(fitted.text).toBe(['l'.repeat(10), 'b'.repeat(10)].join('\n'));
+    expect(fitted.sources).toEqual([blocks[1].sources.short, blocks[2].sources.short]);
   });
 
   it('does not report a shrink for a block whose forms are the same', () => {
@@ -139,6 +149,7 @@ describe('fitContextBlocks', () => {
     expect(fitContextBlocks([], 100).text).toBe('');
     expect(fitContextBlocks(blocks, 3)).toEqual({
       text: '',
+      sources: [],
       shrunk: [],
       dropped: ['app_help', 'body', 'lift_history'],
     });

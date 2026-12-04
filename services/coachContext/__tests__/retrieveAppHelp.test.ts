@@ -62,6 +62,10 @@ describe('retrieveAppHelp', () => {
         '- The food diary logs meals by type.',
         '- Rest timers start when a set is completed.',
       ].join('\n'),
+      sources: {
+        short: { kind: 'appHelp', count: 1 },
+        long: { kind: 'appHelp', count: 2 },
+      },
     });
   });
 });

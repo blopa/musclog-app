@@ -2,6 +2,7 @@ import type { Units } from '@/constants/settings';
 import { resolveExercise } from '@/services/coachContext/exerciseResolver';
 import { COACH_RETRIEVERS } from '@/services/coachContext/registry';
 import { attempt } from '@/utils/attempt';
+import type { CoachContextSource } from '@/utils/coachContext/contextSources';
 import { parseDateReference } from '@/utils/coachContext/dates';
 import { fitContextBlocks } from '@/utils/coachContext/fitBlocks';
 import type { RoutingDecision } from '@/utils/coachContext/labels';
@@ -49,6 +50,7 @@ export type AssembledContext =
   | {
       kind: 'routed';
       text: string;
+      sources: CoachContextSource[];
       labels: CoachDataLabel[];
       shrunk: CoachDataLabel[];
       dropped: CoachDataLabel[];
@@ -59,9 +61,9 @@ async function retrieveBlock(
   retrieve: Retriever,
   request: RetrieveRequest
 ): Promise<ContextBlock | null> {
-  const text = await attempt(`coachContext.${label}`, () => retrieve(request), null);
+  const retrieved = await attempt(`coachContext.${label}`, () => retrieve(request), null);
 
-  return text ? { label, ...text } : null;
+  return retrieved ? { label, ...retrieved } : null;
 }
 
 export async function assembleCoachContext(
@@ -110,6 +112,7 @@ export async function assembleCoachContext(
   return {
     kind: 'routed',
     text: fitted.text,
+    sources: fitted.sources,
     labels: blocks.map((block) => block.label).filter((label) => !fitted.dropped.includes(label)),
     shrunk: fitted.shrunk,
     dropped: fitted.dropped,

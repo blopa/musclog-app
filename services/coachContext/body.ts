@@ -1,6 +1,7 @@
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { readWeightChange } from '@/services/coachSnapshot';
 import { attempt } from '@/utils/attempt';
+import { bothForms } from '@/utils/coachContext/contextSources';
 import {
   type BodyMeasurementReading,
   type BodyReading,
@@ -73,11 +74,13 @@ export const retrieveBody: Retriever = async (request) => {
     attempt('body.bodyFat', latestBodyFat, null),
   ]);
 
-  return formatBody({
+  const text = formatBody({
     units: request.units,
     weight,
     weightChange,
     measurements,
     bodyFatPercent,
   });
+
+  return text ? { ...text, sources: bothForms({ kind: 'body' }) } : null;
 };

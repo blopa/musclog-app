@@ -1,9 +1,12 @@
 import type { Units } from '@/constants/settings';
+import type { SourceForms } from '@/utils/coachContext/contextSources';
 import type { CoachDataLabel } from '@/utils/rules/coach';
 
 export type ContextText = { short: string; long: string };
 
-export type ContextBlock = ContextText & { label: CoachDataLabel };
+export type RetrievedContext = ContextText & { sources: SourceForms };
+
+export type ContextBlock = RetrievedContext & { label: CoachDataLabel };
 
 export type DateReference = { kind: 'day'; day: Date } | { kind: 'range'; from: Date; to: Date };
 
@@ -24,4 +27,4 @@ export type RetrieveRequest = {
   leavesDevice: boolean;
 };
 
-export type Retriever = (request: RetrieveRequest) => Promise<ContextText | null>;
+export type Retriever = (request: RetrieveRequest) => Promise<RetrievedContext | null>;

@@ -22,7 +22,7 @@ jest.mock('../onDeviceAi', () => ({
   sendOnDeviceStructured: jest.fn(),
   streamOnDeviceMessage: jest.fn(),
 }));
-const mockChatPrompt = jest.fn().mockResolvedValue('SYSTEM');
+const mockChatPrompt = jest.fn().mockResolvedValue({ text: 'SYSTEM', sources: [] });
 jest.mock('../onDeviceLocal', () => ({
   sendLocalMessage: (...args: unknown[]) => mockLocalSend(...args),
   streamLocalMessage: jest.fn(),

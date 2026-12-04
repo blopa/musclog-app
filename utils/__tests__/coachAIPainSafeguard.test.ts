@@ -30,7 +30,7 @@ jest.mock('../onDeviceLocal', () => ({
 jest.mock('../handleError', () => ({ handleError: jest.fn() }));
 jest.mock('../prompts', () => ({
   ...jest.requireActual('../prompts'),
-  getChatMessagePromptContent: jest.fn().mockResolvedValue('SYSTEM'),
+  getChatMessagePromptContent: jest.fn().mockResolvedValue({ text: 'SYSTEM', sources: [] }),
 }));
 jest.mock('@/database/services/DebugDumpService', () => ({
   DebugDumpService: { logJsonEvent: jest.fn() },

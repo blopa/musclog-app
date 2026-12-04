@@ -11,7 +11,8 @@ import {
 } from '@/database/repositories/WorkoutTodayRepository';
 import { readTrainingWeek } from '@/services/coachSnapshot';
 import { attempt } from '@/utils/attempt';
-import { localDayStartMs } from '@/utils/calendarDate';
+import { formatLocalCalendarDayIso, localDayStartMs } from '@/utils/calendarDate';
+import { bothForms } from '@/utils/coachContext/contextSources';
 import {
   formatPlan,
   PLAN_EXERCISE_LIMIT,
@@ -152,5 +153,9 @@ export const retrievePlan: Retriever = async (request) => {
     attempt('plan.trainingWeek', () => readTrainingWeek(request.now), null),
   ]);
 
-  return formatPlan({ day, units: request.units, workout, trainingWeek });
+  const text = formatPlan({ day, units: request.units, workout, trainingWeek });
+
+  return text
+    ? { ...text, sources: bothForms({ kind: 'plan', day: formatLocalCalendarDayIso(day) }) }
+    : null;
 };

@@ -34,7 +34,7 @@ jest.mock('@/utils/prompts', () => {
   return {
     ...actual,
     getActiveCustomPrompts: jest.fn(async () => []),
-    getChatMessagePromptContent: jest.fn(async () => 'SYSTEM'),
+    getChatMessagePromptContent: jest.fn(async () => ({ text: 'SYSTEM', sources: [] })),
     getNutritionInsightsPrompt: jest.fn(async () => 'SYSTEM'),
     getMealAnalysisPrompt: jest.fn(async () => 'SYSTEM'),
     getTrackMealFunctions: jest.fn(() => [

@@ -3,12 +3,14 @@ import { NutritionService } from '@/database/services/NutritionService';
 import { SettingsService } from '@/database/services/SettingsService';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import {
+  formatLocalCalendarDayIso,
   localCalendarDayPlusDays,
   localDayClosedRangeMaxMs,
   localDayStartMs,
   utcNormalizedDayKey,
   wallClockDateInTimezone,
 } from '@/utils/calendarDate';
+import type { CoachContextSource } from '@/utils/coachContext/contextSources';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnit } from '@/utils/units';
 import { isWorkingSet } from '@/utils/workoutSetCompletion';
@@ -225,16 +227,18 @@ async function buildWorkoutHistoryEntry(
   }
 }
 
-export const getNutritionLogHistoryPrompt = async (): Promise<string> => {
+export type PromptSection = { text: string; sources: CoachContextSource[] };
+
+export const nutritionHistorySection = async (): Promise<PromptSection | null> => {
   try {
     const daysSetting = await SettingsService.getNutritionLogHistoryDays();
     if (daysSetting === 'none') {
-      return '';
+      return null;
     }
 
     const days = parseInt(daysSetting, 10) || 0;
     if (days <= 0) {
-      return '';
+      return null;
     }
 
     const endDate = new Date();
@@ -242,7 +246,7 @@ export const getNutritionLogHistoryPrompt = async (): Promise<string> => {
     const logs = await NutritionService.getNutritionLogsForDateRange(startDate, endDate);
 
     if (logs.length === 0) {
-      return '';
+      return null;
     }
 
     const buckets = new Map<string, NutritionLogBucket>();
@@ -253,37 +257,53 @@ export const getNutritionLogHistoryPrompt = async (): Promise<string> => {
 
     const entries = Array.from(buckets.values()).sort((a, b) => b.timestamp - a.timestamp);
     if (entries.length === 0) {
-      return '';
+      return null;
     }
 
-    return [
-      "The user's recent nutrition log history, grouped by day (YYYY-MM-DD Ddd, oldest first). " +
-        'kcal=calories, p=protein, c=carbs (includes fiber), f=fat, time=24h local time logged.',
-      '```json',
-      JSON.stringify(groupNutritionHistory(entries)),
-      '```',
-    ].join('\n');
+    const grouped = groupNutritionHistory(entries);
+
+    return {
+      text: [
+        "The user's recent nutrition log history, grouped by day (YYYY-MM-DD Ddd, oldest first). " +
+          'kcal=calories, p=protein, c=carbs (includes fiber), f=fat, time=24h local time logged.',
+        '```json',
+        JSON.stringify(grouped),
+        '```',
+      ].join('\n'),
+      sources: [
+        {
+          kind: 'foodDays',
+          from: formatLocalCalendarDayIso(startDate),
+          to: formatLocalCalendarDayIso(endDate),
+          days: Object.keys(grouped).length,
+        },
+      ],
+    };
   } catch (error) {
     console.error('[coachPromptHistory] Error fetching nutrition log history:', error);
-    return '';
+    return null;
   }
 };
 
-export const getWorkoutLogHistoryPrompt = async (): Promise<string> => {
+export const getNutritionLogHistoryPrompt = async (): Promise<string> =>
+  (await nutritionHistorySection())?.text ?? '';
+
+export const workoutHistorySection = async (): Promise<PromptSection | null> => {
   try {
     const daysSetting = await SettingsService.getWorkoutHistoryDays();
     if (daysSetting === 'none') {
-      return '';
+      return null;
     }
 
     const days = parseInt(daysSetting, 10) || 0;
     if (days <= 0) {
-      return '';
+      return null;
     }
 
     const units = await SettingsService.getUnits();
     const now = new Date();
-    const startTs = localDayStartMs(localCalendarDayPlusDays(now, -(days - 1)));
+    const startDay = localCalendarDayPlusDays(now, -(days - 1));
+    const startTs = localDayStartMs(startDay);
     const endTs = localDayClosedRangeMaxMs(now);
 
     const logs = await WorkoutService.getWorkoutHistory(
@@ -291,7 +311,7 @@ export const getWorkoutLogHistoryPrompt = async (): Promise<string> => {
       WORKOUT_HISTORY_MAX_WORKOUTS
     );
     if (logs.length === 0) {
-      return '';
+      return null;
     }
 
     const entries = (
@@ -299,32 +319,44 @@ export const getWorkoutLogHistoryPrompt = async (): Promise<string> => {
     ).filter((entry): entry is WorkoutHistoryEntry => entry != null);
 
     if (entries.length === 0) {
-      return '';
+      return null;
     }
 
-    return [
-      "The user's recent workout history, oldest first. Each workout: name, duration, total " +
-        'volume, then exercises with sets as weight x reps. ' +
-        `Weights are in the user's preferred unit (${getWeightUnit(units)}).`,
-      ...renderWorkoutDayLines(entries),
-    ].join('\n');
+    return {
+      text: [
+        "The user's recent workout history, oldest first. Each workout: name, duration, total " +
+          'volume, then exercises with sets as weight x reps. ' +
+          `Weights are in the user's preferred unit (${getWeightUnit(units)}).`,
+        ...renderWorkoutDayLines(entries),
+      ].join('\n'),
+      sources: [
+        {
+          kind: 'workoutDays',
+          from: formatLocalCalendarDayIso(startDay),
+          to: formatLocalCalendarDayIso(now),
+        },
+      ],
+    };
   } catch (error) {
     console.error('[coachPromptHistory] Error fetching workout history:', error);
-    return '';
+    return null;
   }
 };
 
-export const getRecentWorkoutsPrompt = async (
+export const getWorkoutLogHistoryPrompt = async (): Promise<string> =>
+  (await workoutHistorySection())?.text ?? '';
+
+export const recentWorkoutsSection = async (
   count: number,
   excludeWorkoutLogIds: readonly string[] = []
-): Promise<string> => {
+): Promise<PromptSection | null> => {
   try {
     const units = await SettingsService.getUnits();
     const excluded = new Set(excludeWorkoutLogIds);
     const fetched = await WorkoutService.getWorkoutHistory(undefined, count + excluded.size);
     const logs = fetched.filter((log) => !excluded.has(log.id)).slice(0, count);
     if (logs.length === 0) {
-      return '';
+      return null;
     }
 
     const entries = (
@@ -332,17 +364,25 @@ export const getRecentWorkoutsPrompt = async (
     ).filter((entry): entry is WorkoutHistoryEntry => entry != null);
 
     if (entries.length === 0) {
-      return '';
+      return null;
     }
 
-    return [
-      "The user's most recent workouts, oldest first. Each workout: name, duration, total " +
-        'volume, then exercises with sets as weight x reps. ' +
-        `Weights are in the user's preferred unit (${getWeightUnit(units)}).`,
-      ...renderWorkoutDayLines(entries),
-    ].join('\n');
+    return {
+      text: [
+        "The user's most recent workouts, oldest first. Each workout: name, duration, total " +
+          'volume, then exercises with sets as weight x reps. ' +
+          `Weights are in the user's preferred unit (${getWeightUnit(units)}).`,
+        ...renderWorkoutDayLines(entries),
+      ].join('\n'),
+      sources: [{ kind: 'recentWorkouts', count: entries.length }],
+    };
   } catch (error) {
     console.error('[coachPromptHistory] Error fetching recent workouts:', error);
-    return '';
+    return null;
   }
 };
+
+export const getRecentWorkoutsPrompt = async (
+  count: number,
+  excludeWorkoutLogIds: readonly string[] = []
+): Promise<string> => (await recentWorkoutsSection(count, excludeWorkoutLogIds))?.text ?? '';

@@ -30,7 +30,7 @@ jest.mock('../gemini', () => ({ configureBasicGenAI: jest.fn() }));
 jest.mock('../handleError', () => ({ handleError: jest.fn() }));
 jest.mock('../prompts', () => ({
   ...jest.requireActual('../prompts'),
-  getChatMessagePromptContent: jest.fn().mockResolvedValue('SYSTEM'),
+  getChatMessagePromptContent: jest.fn().mockResolvedValue({ text: 'SYSTEM', sources: [] }),
   getNutritionInsightsPrompt: jest
     .fn()
     .mockResolvedValue('DATA: protein 120 g, calories 2150 kcal'),

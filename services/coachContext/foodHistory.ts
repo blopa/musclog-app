@@ -11,6 +11,7 @@ import {
   utcDayKeyFromLocalDate,
 } from '@/utils/calendarDate';
 import { digestibleCarbs } from '@/utils/carbsConvention';
+import { bothForms } from '@/utils/coachContext/contextSources';
 import {
   type FoodHistoryDay,
   type FoodHistoryInput,
@@ -118,10 +119,32 @@ export const retrieveFoodHistory: Retriever = async (request) => {
 
   const data = await readWindow(window);
 
-  return formatFoodHistory({
+  const text = formatFoodHistory({
     scope: window.scope,
     from: window.from,
     to: window.to,
     ...data,
   });
+
+  if (window.scope === 'day') {
+    const day = formatLocalCalendarDayIso(window.from);
+
+    return {
+      ...text,
+      sources: {
+        short: { kind: 'foodDay', day, itemized: false },
+        long: { kind: 'foodDay', day, itemized: data.items.length > 0 },
+      },
+    };
+  }
+
+  return {
+    ...text,
+    sources: bothForms({
+      kind: 'foodDays',
+      from: formatLocalCalendarDayIso(window.from),
+      to: formatLocalCalendarDayIso(window.to),
+      days: data.averageDayCount > 0 ? data.averageDayCount : null,
+    }),
+  };
 };

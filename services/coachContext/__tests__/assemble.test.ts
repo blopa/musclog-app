@@ -5,7 +5,8 @@ import {
 } from '@/services/coachContext/assemble';
 import { handleError } from '@/utils/handleError';
 import { COACH_DATA_LABELS, type CoachDataLabel } from '@/utils/rules/coach';
-import type { ContextText, Retriever } from '@/utils/coachContext/types';
+import { bothForms } from '@/utils/coachContext/contextSources';
+import type { RetrievedContext, Retriever } from '@/utils/coachContext/types';
 
 jest.mock('@/services/coachContext/registry', () => ({ COACH_RETRIEVERS: {} }));
 jest.mock('@/services/coachContext/exerciseResolver', () => ({ resolveExercise: jest.fn() }));
@@ -18,7 +19,11 @@ const run = (setup: Setup) => assembleCoachContext(setup, setup);
 const NOW = new Date(2026, 11, 3, 10);
 
 const block = (label: CoachDataLabel, long = `${label} long`, short = `${label} short`) =>
-  ({ long, short }) satisfies ContextText;
+  ({
+    long,
+    short,
+    sources: bothForms({ kind: 'body' }),
+  }) satisfies RetrievedContext;
 
 function inputWith(
   overrides: Partial<Omit<Setup, 'retrievers'>> & {

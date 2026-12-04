@@ -39,7 +39,7 @@ jest.mock('../gemini', () => ({
 jest.mock('../prompts', () => ({
   getNutritionInsightsPrompt: jest.fn().mockResolvedValue('SYSTEM'),
   getMealCritiquePrompt: jest.fn().mockResolvedValue('SYSTEM'),
-  getChatMessagePromptContent: jest.fn().mockResolvedValue('SYSTEM'),
+  getChatMessagePromptContent: jest.fn().mockResolvedValue({ text: 'SYSTEM', sources: [] }),
 }));
 jest.mock('../aiReviewPrompts', () => ({
   getChatReviewInstruction: jest.fn((_language: string) => 'REVIEW'),
@@ -194,6 +194,7 @@ describe('streaming coach replies', () => {
         sumMsg: 'About squats.',
         sumUserMsg: 'asked about squats',
         rememberMe: 'likes squats',
+        contextReport: { onDevice: false, sources: [] },
       });
       expect(seen.length).toBeGreaterThan(1);
       for (const text of seen) {

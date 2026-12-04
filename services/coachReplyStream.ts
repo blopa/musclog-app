@@ -22,8 +22,10 @@ import {
   type CoachAIConfig,
   type CoachResponse,
   type CoachStream,
+  isOnDeviceConfig,
   sendCoachMessage,
 } from '@/utils/coachAI';
+import type { CoachContextReport, CoachContextSource } from '@/utils/coachContext/contextSources';
 import {
   getMealCritique,
   getNutritionInsights,
@@ -69,6 +71,12 @@ const CONSUMES_INTENTION: Partial<Record<JobKind, true>> = {
   nutritionCheck: true,
 };
 
+function contextPayloadJson(report: CoachContextReport | undefined): string | undefined {
+  return report && report.sources.length > 0
+    ? JSON.stringify({ type: 'coachContext', ...report })
+    : undefined;
+}
+
 export async function persistCoachReply(params: {
   context: ConversationContext;
   reply: CoachResponse;
@@ -94,7 +102,7 @@ export async function persistCoachReply(params: {
     sender: 'coach',
     message: reply.msg4User,
     summarizedMessage: reply.sumMsg,
-    payloadJson,
+    payloadJson: payloadJson ?? contextPayloadJson(reply.contextReport),
     context,
   });
 }
@@ -213,9 +221,40 @@ function failureMessage(kind: JobKind): string {
   }
 }
 
+function insightSources(job: CoachReplyJob): CoachContextSource[] {
+  const conversation = (history: readonly ChatHistoryEntry[]): CoachContextSource[] =>
+    history.length > 0 ? [{ kind: 'conversation' }] : [];
+
+  switch (job.kind) {
+    case 'chat':
+      return [];
+    case 'analyzeProgress':
+      return [
+        { kind: 'profile' },
+        { kind: 'workoutDays', from: job.startDate, to: job.endDate },
+        ...conversation(job.recentConversation),
+      ];
+    case 'nutritionCheck':
+      return [
+        { kind: 'profile' },
+        { kind: 'foodDays', from: job.startDate, to: job.endDate, days: null },
+        { kind: 'body' },
+        ...conversation(job.recentConversation),
+      ];
+    case 'mealCritique':
+      return [{ kind: 'profile' }, { kind: 'meal' }];
+    case 'workoutFeedback':
+      return [{ kind: 'profile' }, { kind: 'workout' }];
+  }
+}
+
 async function produce(job: CoachReplyJob, stream: CoachStream): Promise<CoachResponse | null> {
+  const contextReport: CoachContextReport = {
+    sources: insightSources(job),
+    onDevice: isOnDeviceConfig(job.aiConfig),
+  };
   const asReply = (text: string | null): CoachResponse | null =>
-    text?.trim() ? { msg4User: text, sumMsg: summaryOf(text) } : null;
+    text?.trim() ? { msg4User: text, sumMsg: summaryOf(text), contextReport } : null;
 
   switch (job.kind) {
     case 'chat':

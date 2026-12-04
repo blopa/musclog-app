@@ -96,6 +96,28 @@ describe('retrieveRecentTraining', () => {
     expect(block?.short).toContain('Push A: volume 800 kg.');
   });
 
+  it('reports the workouts kept, fewer for the short form', async () => {
+    const startedAt = Date.UTC(2026, 11, 3, 6);
+    mockedHistory.mockResolvedValue([
+      workout('a', startedAt, 'A'),
+      workout('b', startedAt - 86400000, 'B'),
+      workout('c', startedAt - 2 * 86400000, 'C'),
+    ]);
+    mockedDetails.mockImplementation(async (id: string) => ({
+      workoutLog: workout(id, startedAt, id),
+      exercises: [],
+      logExercises: [],
+      sets: [],
+    }));
+
+    const block = await retrieveRecentTraining(request);
+
+    expect(block?.sources).toEqual({
+      short: { kind: 'recentWorkouts', count: 2 },
+      long: { kind: 'recentWorkouts', count: 3 },
+    });
+  });
+
   it('drops one workout whose read fails and keeps the others', async () => {
     const startedAt = Date.UTC(2026, 11, 3, 6);
     mockedHistory.mockResolvedValue([
