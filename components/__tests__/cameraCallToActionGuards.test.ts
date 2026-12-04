@@ -60,7 +60,7 @@ describe('camera call to action guards: leaves', () => {
     const p = escapeRegExp(prop);
 
     expect(text).toContain(`${prop}?: () => void`);
-    expect(text).toMatch(new RegExp(`(\\{${p} \\?|&& ${p} \\?)`));
+    expect(text).toMatch(new RegExp(`(\\{\\s*${p} \\?|&& ${p} \\?)`));
   });
 });
 
