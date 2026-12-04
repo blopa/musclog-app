@@ -47,6 +47,6 @@ fi
 
 # No local llama-server: run the official image (pulled on first use, about a few hundred MB).
 echo "llama-server not on PATH; using podman (ghcr.io/ggml-org/llama.cpp:server)"
-exec podman run --rm -p "127.0.0.1:${PORT}:8080" -v "$DIR:/models:ro,Z" \
+exec podman run --rm -p "127.0.0.1:${PORT}:8080" -v "$DIR:/models:ro,z" \
   ghcr.io/ggml-org/llama.cpp:server -m "/models/$MODEL" --mmproj "/models/$PROJECTOR" \
   "${COMMON_FLAGS[@]}" --host 0.0.0.0 --port 8080

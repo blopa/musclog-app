@@ -809,6 +809,82 @@ describe('llamaRuntime.web', () => {
       webModule.generateWithLocalModel({ messages, tools, schema: {} })
     ).rejects.toThrow();
   });
+
+  describe('embedWithVoiceRouter', () => {
+    function loadWeb(routerUrl: string | null) {
+      let webModule!: typeof import('../llamaRuntime.web');
+      jest.isolateModules(() => {
+        jest.doMock('../devWebBridge', () => ({
+          isDevWebLocalModel: () => true,
+          devLocalModelBaseUrl: () => 'http://localhost:8080',
+          devVoiceRouterBaseUrl: () => routerUrl,
+        }));
+        webModule = require('../llamaRuntime.web');
+      });
+
+      return webModule;
+    }
+
+    function embeddingReply(embedding: unknown, status = 200) {
+      return new Response(JSON.stringify({ data: [{ embedding }] }), { status });
+    }
+
+    it('resolves null and never calls the dev server when no router URL is set', async () => {
+      const fetchMock = jest.fn();
+      global.fetch = fetchMock as unknown as typeof fetch;
+
+      const webModule = loadWeb(null);
+
+      expect(await webModule.embedWithVoiceRouter(['hello'])).toBeNull();
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('posts each text in order to the router and returns the vectors in input order', async () => {
+      const fetchMock = jest
+        .fn()
+        .mockResolvedValueOnce(embeddingReply([0.1, 0.2]))
+        .mockResolvedValueOnce(embeddingReply([0.3, 0.4]));
+      global.fetch = fetchMock as unknown as typeof fetch;
+
+      const webModule = loadWeb('http://localhost:8090');
+
+      const vectors = await webModule.embedWithVoiceRouter(['query: one', 'query: two']);
+
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      const calls = fetchMock.mock.calls as unknown as [string, RequestInit][];
+      expect(calls.map(([url]) => url)).toEqual([
+        'http://localhost:8090/v1/embeddings',
+        'http://localhost:8090/v1/embeddings',
+      ]);
+      expect(calls.map(([, init]) => init.method)).toEqual(['POST', 'POST']);
+      expect(calls.map(([, init]) => JSON.parse(init.body as string))).toEqual([
+        { input: 'query: one' },
+        { input: 'query: two' },
+      ]);
+      expect(vectors).toEqual([
+        [0.1, 0.2],
+        [0.3, 0.4],
+      ]);
+    });
+
+    it('rejects when the router replies with an error status', async () => {
+      global.fetch = jest.fn(async () => embeddingReply([0.1], 500)) as unknown as typeof fetch;
+
+      const webModule = loadWeb('http://localhost:8090');
+
+      await expect(webModule.embedWithVoiceRouter(['hello'])).rejects.toThrow();
+    });
+
+    it('rejects when the reply has no embedding', async () => {
+      global.fetch = jest.fn(
+        async () => new Response(JSON.stringify({ data: [{}] }), { status: 200 })
+      ) as unknown as typeof fetch;
+
+      const webModule = loadWeb('http://localhost:8090');
+
+      await expect(webModule.embedWithVoiceRouter(['hello'])).rejects.toThrow();
+    });
+  });
 });
 
 describe('embedWithVoiceRouter', () => {

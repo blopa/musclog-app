@@ -11,3 +11,12 @@ export function devLocalModelBaseUrl(): string {
 
   return (configured || DEV_LOCAL_MODEL_DEFAULT_URL).replace(/\/+$/, '');
 }
+
+export function devVoiceRouterBaseUrl(): string | null {
+  const configured = process.env.EXPO_PUBLIC_DEV_VOICE_ROUTER_URL?.trim();
+  if (!isDevWebLocalModel() || !configured) {
+    return null;
+  }
+
+  return configured.replace(/\/+$/, '');
+}
