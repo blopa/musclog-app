@@ -1,0 +1,17 @@
+diff --git a/node_modules/react-native-pager-view/android/src/main/java/com/reactnativepagerview/ComposePagerView.kt b/node_modules/react-native-pager-view/android/src/main/java/com/reactnativepagerview/ComposePagerView.kt
+index 5eaa606..539e57a 100644
+--- a/node_modules/react-native-pager-view/android/src/main/java/com/reactnativepagerview/ComposePagerView.kt
++++ b/node_modules/react-native-pager-view/android/src/main/java/com/reactnativepagerview/ComposePagerView.kt
+@@ -116,7 +116,11 @@ class ComposePagerView(context: Context) : FrameLayout(context) {
+       }
+     }
+     post {
+-      measureAndLayoutComposeView()
++      // Musclog patch: Compose's onMeasure recreates a disposed composition, which throws
++      // "Cannot locate windowRecomposer" once the view has left its window.
++      if (composeView?.hasComposition == true) {
++        measureAndLayoutComposeView()
++      }
+     }
+   }
+ 

@@ -2252,3 +2252,17 @@ delete those EAS variables too.
 **Root cause:** the package ships no `"."` export (only subpaths), and its published types omit the `audioCtx` transcribe option, which works natively.
 
 **Guard:** `services/speech/localSpeechRuntime.ts` loads it with `require('whisper.rn/index')` and a LOCAL type for the small surface used; never add a type import or an ambient `.d.ts` for it. The runtime is lazy, so a build without the native module only fails when a person starts local recognition. Not verified on a device: the Android build compiles whisper.cpp from source (NDK and CMake needed), iOS needs `pod install` (`@fugood/react-native-audio-pcm-stream` too), and 0.7.4's changelog mentions React Native 0.87, not 0.88.1.
+
+## The pager crashed with "Cannot locate windowRecomposer" after its modal was replaced (2.18.1 to 2.19.8)
+
+### Symptom
+
+Sentry WORKOUT-MP, fatal on Android: `IllegalStateException: Cannot locate windowRecomposer; View ComposeView{…} is not attached to a window`, thrown from `Handler.handleCallback`. Retraced with the build's own R8 mapping (matched by `pg_map_id`), the stack is `ComposePagerView.onAttachedToWindow`'s posted lambda → `measureAndLayoutComposeView` → `measureComposeView` → `View.measure` → `AbstractComposeView.onMeasure` → `ensureCompositionCreated` → `windowRecomposer`. One person crashed twice in a row; the crashing view was the pager in `AddUserMetricEntryModal` at its 480 dp fallback height, so it had just been mounted.
+
+### Root cause
+
+`react-native-pager-view` 9 (a Compose `HorizontalPager` since the Expo 58 migration) posts a measure of its `ComposeView` from `onAttachedToWindow` without checking that anything is still there to measure. When the pager is detached and dropped before that post runs, `onDropViewInstance` → `dispose()` has already disposed the composition, and Compose's `onMeasure` tries to create a new one from the window's recomposer, which a detached view cannot reach. `FullScreenModal` opens a modal by mounting its content once and replacing it at once with a new `key` (`modalInstance`), so every open of a modal that stays mounted (`BodyMetricsHistoryModal` → Add entry) creates and drops a pager. Every pager-view release up to 10.0.3 and `main` have the same post; 10.0's `layoutAtCurrentSize` and the open PR #1264 guard their own posts with `hasComposition`.
+
+### Fix
+
+`patches/react-native-pager-view+9.0.7.patch` runs the posted measure only while `composeView?.hasComposition == true`, the guard upstream uses for its other posts. The library compiles from source, so `patch-package` covers local and EAS builds. `utils/__tests__/pagerViewAttachMeasurePatch.test.ts` fails when the guard is missing or the installed version changes; on an upgrade, check whether upstream guards this post before porting the patch.
