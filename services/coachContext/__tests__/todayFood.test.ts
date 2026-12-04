@@ -90,7 +90,6 @@ describe('retrieveTodayFood', () => {
 
     const block = await retrieveTodayFood(request);
 
-    expect(block?.label).toBe('today_food');
     expect(block?.short).toContain('nothing logged yet. Targets: 2200 kcal');
     expect(block?.long).toContain('nothing logged yet.');
   });

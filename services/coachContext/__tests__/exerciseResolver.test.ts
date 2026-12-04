@@ -4,10 +4,7 @@ import {
   loggedExerciseMatch,
   resolveExercise,
 } from '@/services/coachContext/exerciseResolver';
-import {
-  resetExerciseVectorsForTests,
-  setExerciseVectorsForTests,
-} from '@/services/coachContext/exerciseVectors';
+import { exerciseVectors } from '@/services/coachContext/bundledData';
 
 const mockRows: Record<string, unknown[]> = {};
 
@@ -59,7 +56,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  resetExerciseVectorsForTests();
+  exerciseVectors.setForTests(undefined);
   jest.clearAllMocks();
 });
 
@@ -197,7 +194,7 @@ describe('resolveExercise lexical path', () => {
 
 describe('resolveExercise vector path', () => {
   it('returns the confident live neighbour with its stored name', async () => {
-    setExerciseVectorsForTests({
+    exerciseVectors.setForTests({
       dim: 2,
       ids: ['fx-bench-press', 'fx-squat'],
       data: new Float32Array([1, 0, 0, 1]),
@@ -210,7 +207,7 @@ describe('resolveExercise vector path', () => {
   });
 
   it('falls through to the lexical path when the score is below the minimum', async () => {
-    setExerciseVectorsForTests({
+    exerciseVectors.setForTests({
       dim: 2,
       ids: ['fx-bench-press', 'fx-squat'],
       data: new Float32Array([1, 0, 0, 1]),
@@ -226,7 +223,7 @@ describe('resolveExercise vector path', () => {
   });
 
   it('falls through when the top two neighbours are tied', async () => {
-    setExerciseVectorsForTests({
+    exerciseVectors.setForTests({
       dim: 2,
       ids: ['fx-bench-press', 'fx-squat'],
       data: new Float32Array([1, 0, 0.99995, 0.01]),
@@ -239,7 +236,7 @@ describe('resolveExercise vector path', () => {
   });
 
   it('falls through to the lexical path when the winner is deleted', async () => {
-    setExerciseVectorsForTests({
+    exerciseVectors.setForTests({
       dim: 2,
       ids: ['fx-row-deleted', 'fx-squat'],
       data: new Float32Array([1, 0, 0, 1]),

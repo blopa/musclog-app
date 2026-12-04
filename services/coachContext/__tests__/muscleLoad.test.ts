@@ -1,19 +1,10 @@
+jest.mock('@/utils/handleError', () => ({ handleError: jest.fn(async () => undefined) }));
 import { MuscleLoadRepository } from '@/database/repositories/MuscleLoadRepository';
 import { retrieveMuscleLoad } from '@/services/coachContext/muscleLoad';
 import type { RetrieveRequest } from '@/utils/coachContext/types';
 
 jest.mock('@/database/repositories/MuscleLoadRepository', () => ({
   MuscleLoadRepository: { fetchRecentSets: jest.fn() },
-}));
-
-jest.mock('@/services/coachSnapshot', () => ({
-  attempt: async (_label: string, read: () => Promise<unknown>, fallback: unknown) => {
-    try {
-      return await read();
-    } catch {
-      return fallback;
-    }
-  },
 }));
 
 const mockedSets = MuscleLoadRepository.fetchRecentSets as jest.Mock;
@@ -63,7 +54,6 @@ describe('retrieveMuscleLoad', () => {
     const block = await retrieveMuscleLoad(request);
 
     expect(mockedSets).toHaveBeenCalledWith(now);
-    expect(block?.label).toBe('muscle_load');
     expect(block?.long).toContain('- quadriceps: light load; counted sets this week: 3, below 10.');
     expect(block?.long.indexOf('quadriceps')).toBeLessThan(block?.long.indexOf('biceps') ?? 0);
   });
@@ -74,9 +64,9 @@ describe('retrieveMuscleLoad', () => {
     await expect(retrieveMuscleLoad(request)).resolves.toBeNull();
   });
 
-  it('returns null instead of throwing when the read fails', async () => {
+  it('rejects when the read fails, for the assembler to report', async () => {
     mockedSets.mockRejectedValue(new Error('database closed'));
 
-    await expect(retrieveMuscleLoad(request)).resolves.toBeNull();
+    await expect(retrieveMuscleLoad(request)).rejects.toThrow('database closed');
   });
 });

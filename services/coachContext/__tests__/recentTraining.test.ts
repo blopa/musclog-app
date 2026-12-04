@@ -1,3 +1,5 @@
+jest.mock('@/utils/handleError', () => ({ handleError: jest.fn(async () => undefined) }));
+import { SettingsService } from '@/database/services/SettingsService';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { retrieveRecentTraining } from '@/services/coachContext/recentTraining';
 import type { RetrieveRequest } from '@/utils/coachContext/types';
@@ -6,18 +8,13 @@ jest.mock('@/database/services/WorkoutService', () => ({
   WorkoutService: { getWorkoutHistory: jest.fn(), getWorkoutWithDetails: jest.fn() },
 }));
 
-jest.mock('@/services/coachSnapshot', () => ({
-  attempt: async (_label: string, read: () => Promise<unknown>, fallback: unknown) => {
-    try {
-      return await read();
-    } catch {
-      return fallback;
-    }
-  },
+jest.mock('@/database/services/SettingsService', () => ({
+  SettingsService: { getWorkoutHistoryDays: jest.fn() },
 }));
 
 const mockedHistory = WorkoutService.getWorkoutHistory as jest.Mock;
 const mockedDetails = WorkoutService.getWorkoutWithDetails as jest.Mock;
+const mockedHistoryDays = SettingsService.getWorkoutHistoryDays as jest.Mock;
 
 const request: RetrieveRequest = {
   message: 'what did I train',
@@ -42,6 +39,7 @@ function workout(id: string, startedAt: number, name: string) {
 describe('retrieveRecentTraining', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockedHistoryDays.mockResolvedValue('30');
   });
 
   it('reads the recent completed workouts with the configured cap', async () => {
@@ -93,7 +91,6 @@ describe('retrieveRecentTraining', () => {
     const block = await retrieveRecentTraining(request);
 
     expect(mockedDetails).toHaveBeenCalledWith('w1');
-    expect(block?.label).toBe('recent_training');
     expect(block?.long).toContain('Push A (volume 800 kg, 52 min)');
     expect(block?.long).toContain('Bench Press top set 80 kg x 5');
     expect(block?.short).toContain('Push A: volume 800 kg.');
@@ -122,5 +119,58 @@ describe('retrieveRecentTraining', () => {
 
     expect(block?.long).toContain('Pull');
     expect(block?.long).not.toContain('Legs');
+  });
+
+  it('leaves out a workout older than the history setting when it leaves the device', async () => {
+    const recent = Date.UTC(2026, 11, 3, 6);
+    const old = Date.UTC(2026, 9, 1, 6);
+    mockedHistoryDays.mockResolvedValue('7');
+    mockedHistory.mockResolvedValue([
+      workout('recent', recent, 'Push A'),
+      workout('old', old, 'Legs'),
+    ]);
+    mockedDetails.mockImplementation(async (id: string) => ({
+      workoutLog: workout(id, id === 'recent' ? recent : old, id === 'recent' ? 'Push A' : 'Legs'),
+      exercises: [],
+      logExercises: [],
+      sets: [],
+    }));
+
+    const block = await retrieveRecentTraining({ ...request, leavesDevice: true });
+
+    expect(mockedDetails).toHaveBeenCalledTimes(1);
+    expect(mockedDetails).toHaveBeenCalledWith('recent');
+    expect(block?.long).toContain('Push A');
+    expect(block?.long).not.toContain('Legs');
+  });
+
+  it('returns null when the history setting is none and the data leaves the device', async () => {
+    mockedHistoryDays.mockResolvedValue('none');
+
+    await expect(retrieveRecentTraining({ ...request, leavesDevice: true })).resolves.toBeNull();
+    expect(mockedHistory).not.toHaveBeenCalled();
+    expect(mockedDetails).not.toHaveBeenCalled();
+  });
+
+  it('shows every workout when the data stays on the device, whatever the setting', async () => {
+    const recent = Date.UTC(2026, 11, 3, 6);
+    const old = Date.UTC(2026, 9, 1, 6);
+    mockedHistoryDays.mockResolvedValue('none');
+    mockedHistory.mockResolvedValue([
+      workout('recent', recent, 'Push A'),
+      workout('old', old, 'Legs'),
+    ]);
+    mockedDetails.mockImplementation(async (id: string) => ({
+      workoutLog: workout(id, id === 'recent' ? recent : old, id === 'recent' ? 'Push A' : 'Legs'),
+      exercises: [],
+      logExercises: [],
+      sets: [],
+    }));
+
+    const block = await retrieveRecentTraining({ ...request, leavesDevice: false });
+
+    expect(mockedDetails).toHaveBeenCalledTimes(2);
+    expect(block?.long).toContain('Push A');
+    expect(block?.long).toContain('Legs');
   });
 });

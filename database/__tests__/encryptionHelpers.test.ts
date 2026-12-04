@@ -8,6 +8,7 @@ import {
   encryptJson,
   encryptNumber,
   encryptNutritionLogSnapshot,
+  encryptNutritionLogSnapshotPatch,
   encryptOptionalString,
   encryptUserMetricFields,
   type NutritionLogSnapshotPlain,
@@ -226,6 +227,29 @@ describe('encryptionHelpers', () => {
       expect(decrypted.loggedFoodName).toBeUndefined();
       expect(decrypted.loggedMicros).toBeUndefined();
       expect(decrypted.loggedCalories).toBe(0);
+    });
+  });
+
+  describe('encryptNutritionLogSnapshotPatch', () => {
+    it('encrypts only the fields the patch names, into their raw columns', async () => {
+      const raw = await encryptNutritionLogSnapshotPatch({
+        loggedFoodName: 'Oats',
+        loggedProtein: 12.5,
+        loggedMicros: { sugar: 1 },
+      });
+
+      expect(Object.keys(raw).sort()).toEqual([
+        'loggedFoodNameRaw',
+        'loggedMicrosRaw',
+        'loggedProteinRaw',
+      ]);
+      await expect(decryptOptionalString(raw.loggedFoodNameRaw)).resolves.toBe('Oats');
+      await expect(decryptNumber(raw.loggedProteinRaw)).resolves.toBe(12.5);
+      await expect(decryptJson(raw.loggedMicrosRaw)).resolves.toEqual({ sugar: 1 });
+    });
+
+    it('writes nothing for an empty patch', async () => {
+      await expect(encryptNutritionLogSnapshotPatch({})).resolves.toEqual({});
     });
   });
 

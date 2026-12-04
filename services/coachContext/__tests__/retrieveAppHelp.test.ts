@@ -1,8 +1,4 @@
-import {
-  type AppHelpCorpus,
-  resetAppHelpCorpusForTests,
-  setAppHelpCorpusForTests,
-} from '@/services/coachContext/appHelpCorpus';
+import { type AppHelpCorpus, appHelpCorpus } from '@/services/coachContext/bundledData';
 import { retrieveAppHelp } from '@/services/coachContext/retrieveAppHelp';
 import type { RetrieveRequest } from '@/utils/coachContext/types';
 
@@ -33,12 +29,12 @@ function request(embedding: readonly number[] | null): RetrieveRequest {
 }
 
 afterEach(() => {
-  resetAppHelpCorpusForTests();
+  appHelpCorpus.setForTests(undefined);
 });
 
 describe('retrieveAppHelp', () => {
   it('returns null without an embedding', async () => {
-    setAppHelpCorpusForTests(corpus);
+    appHelpCorpus.setForTests(corpus);
 
     await expect(retrieveAppHelp(request(null))).resolves.toBeNull();
   });
@@ -48,18 +44,17 @@ describe('retrieveAppHelp', () => {
   });
 
   it('returns null when nothing clears the minimum score', async () => {
-    setAppHelpCorpusForTests(corpus);
+    appHelpCorpus.setForTests(corpus);
 
     await expect(retrieveAppHelp(request([-1, 0]))).resolves.toBeNull();
   });
 
   it('gives the long form every hit above the minimum and the short form only the best', async () => {
-    setAppHelpCorpusForTests(corpus);
+    appHelpCorpus.setForTests(corpus);
 
     const block = await retrieveAppHelp(request([1, 0]));
 
     expect(block).toEqual({
-      label: 'app_help',
       short:
         'How the Musclog app works (help text from the app):\n- The food diary logs meals by type.',
       long: [

@@ -23,7 +23,7 @@ import {
 } from '@/utils/coachContext/formatRecentTraining';
 import { formatReviewState, type ReviewStateInput } from '@/utils/coachContext/formatReviewState';
 import { formatTodayFood, type TodayFoodInput } from '@/utils/coachContext/formatTodayFood';
-import { COACH_DATA_LABELS, type CoachDataLabel } from '@/utils/coachContext/labels';
+import { COACH_DATA_LABELS, type CoachDataLabel } from '@/utils/rules/coach';
 import type { ContextBlock } from '@/utils/coachContext/types';
 import { coachRules } from '@/utils/rules/coach';
 
@@ -145,7 +145,10 @@ function formatLabel(label: CoachDataLabel, input: unknown): Block | null {
     case 'review_state':
       return formatReviewState(input as ReviewStateInput);
     case 'app_help':
-      return formatAppHelp(input as { id: string; text: string }[]);
+      return formatAppHelp(
+        input as { id: string; text: string }[],
+        coachRules.retrieval.appHelpTopKShort
+      );
   }
 }
 

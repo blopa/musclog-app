@@ -62,7 +62,6 @@ describe('retrieveGoals', () => {
   it('short form has the resolved targets and goal one-liners', async () => {
     const block = await retrieveGoals(request);
 
-    expect(block?.label).toBe('goals');
     expect(block?.short).toContain(
       '- Nutrition targets per day: 2400 kcal, protein 180 g, carbs 220 g net, fat 70 g, fiber 30 g.'
     );

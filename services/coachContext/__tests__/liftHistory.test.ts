@@ -1,3 +1,4 @@
+jest.mock('@/utils/handleError', () => ({ handleError: jest.fn(async () => undefined) }));
 import { fetchCompletedSetHistory } from '@/database/workoutSetHistory';
 import { ExerciseUserSettingsService } from '@/database/services/ExerciseUserSettingsService';
 import { GymService } from '@/database/services/GymService';
@@ -17,16 +18,6 @@ jest.mock('@/database/services/SettingsService', () => ({
 
 jest.mock('@/database/services/GymService', () => ({
   GymService: { getActiveGym: jest.fn() },
-}));
-
-jest.mock('@/services/coachSnapshot', () => ({
-  attempt: async (_label: string, read: () => Promise<unknown>, fallback: unknown) => {
-    try {
-      return await read();
-    } catch {
-      return fallback;
-    }
-  },
 }));
 
 const mockedHistory = fetchCompletedSetHistory as jest.Mock;
@@ -97,7 +88,6 @@ describe('retrieveLiftHistory', () => {
     const block = await retrieveLiftHistory(request());
 
     expect(mockedHistory).toHaveBeenCalledWith({ exerciseIds: new Set(['fx-bench']) });
-    expect(block?.label).toBe('lift_history');
     expect(block?.long).toContain('- Completed sessions of this exercise: 2.');
     expect(block?.long.indexOf('80 kg x 5 @RIR 2')).toBeLessThan(
       block?.long.indexOf('60 kg x 8') ?? 0
@@ -161,9 +151,9 @@ describe('retrieveLiftHistory', () => {
     expect(mockedWorkoutDays).not.toHaveBeenCalled();
   });
 
-  it('returns null instead of throwing when the read fails', async () => {
+  it('rejects when the read fails, for the assembler to report', async () => {
     mockedHistory.mockRejectedValue(new Error('database closed'));
 
-    await expect(retrieveLiftHistory(request())).resolves.toBeNull();
+    await expect(retrieveLiftHistory(request())).rejects.toThrow('database closed');
   });
 });

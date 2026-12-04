@@ -1,6 +1,9 @@
+jest.mock('@/utils/handleError', () => ({ handleError: jest.fn(async () => undefined) }));
 import { SettingsService } from '@/database/services/SettingsService';
-import { NutritionGoalService } from '@/database/services/NutritionGoalService';
-import { WeeklyReviewService } from '@/database/services/WeeklyReviewService';
+import {
+  WeeklyReviewService,
+  type WeeklyReviewStatus,
+} from '@/database/services/WeeklyReviewService';
 import { readTrainingWeek } from '@/services/coachSnapshot';
 import { retrieveReviewState } from '@/services/coachContext/reviewState';
 import { DEFAULT_COMEBACK_STATE, type ComebackState } from '@/utils/comeback/comebackState';
@@ -16,44 +19,31 @@ jest.mock('@/constants/settingDefinitions', () => ({
 }));
 
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { get: jest.fn(), getIntuitiveEatingMode: jest.fn() },
-}));
-
-jest.mock('@/database/services/NutritionGoalService', () => ({
-  NutritionGoalService: { getCurrent: jest.fn() },
+  SettingsService: { get: jest.fn() },
 }));
 
 jest.mock('@/database/services/WeeklyReviewService', () => ({
-  WeeklyReviewService: { weekActivity: jest.fn(), history: jest.fn() },
+  WeeklyReviewService: { loadStatus: jest.fn() },
 }));
 
 jest.mock('@/services/coachSnapshot', () => ({
-  attempt: async (_label: string, read: () => Promise<unknown>, fallback: unknown) => {
-    try {
-      return await read();
-    } catch {
-      return fallback;
-    }
-  },
   readTrainingWeek: jest.fn(),
 }));
 
 const NOW = new Date(2026, 11, 3, 12, 0, 0);
 const PERIOD = weeklyReviewPeriod(NOW, 1);
-const EMPTY_ACTIVITY = {
-  workouts: 0,
-  foodLogs: 0,
-  weighIns: 0,
-  everWorkout: false,
-  everFood: false,
+const WAITING: WeeklyReviewStatus = {
+  ready: true,
+  reviewed: false,
+  next: PERIOD.next,
+  start: PERIOD.start,
+  end: PERIOD.end,
 };
-const ACTIVE_WEEK = { workouts: 2, foodLogs: 5, weighIns: 1, everWorkout: true, everFood: true };
+const DONE: WeeklyReviewStatus = { ...WAITING, ready: false, reviewed: true };
+const NOTHING: WeeklyReviewStatus = { ...WAITING, ready: false, reviewed: false };
 
 const get = SettingsService.get as jest.Mock;
-const getIntuitiveEatingMode = SettingsService.getIntuitiveEatingMode as jest.Mock;
-const getCurrent = NutritionGoalService.getCurrent as jest.Mock;
-const weekActivity = WeeklyReviewService.weekActivity as jest.Mock;
-const history = WeeklyReviewService.history as jest.Mock;
+const loadStatus = WeeklyReviewService.loadStatus as jest.Mock;
 const readTrainingWeekMock = readTrainingWeek as jest.Mock;
 
 function request(): RetrieveRequest {
@@ -83,10 +73,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   readTrainingWeekMock.mockResolvedValue(null);
   settingsFrom(DEFAULT_COMEBACK_STATE);
-  getIntuitiveEatingMode.mockResolvedValue(false);
-  getCurrent.mockResolvedValue(null);
-  weekActivity.mockResolvedValue(EMPTY_ACTIVITY);
-  history.mockResolvedValue([]);
+  loadStatus.mockResolvedValue(NOTHING);
 });
 
 describe('retrieveReviewState', () => {
@@ -94,53 +81,23 @@ describe('retrieveReviewState', () => {
     expect(await retrieveReviewState(request())).toBeNull();
   });
 
-  it('reports a waiting review when the week had activity and is not reviewed', async () => {
-    weekActivity.mockResolvedValue(ACTIVE_WEEK);
-    getCurrent.mockResolvedValue({ id: 'goal-1' });
+  it('reports a waiting review when the weekly status is ready', async () => {
+    loadStatus.mockResolvedValue(WAITING);
 
     const result = await retrieveReviewState(request());
 
-    expect(weekActivity).toHaveBeenCalledWith(PERIOD.start, PERIOD.end);
-    expect(result?.label).toBe('review_state');
+    expect(loadStatus).toHaveBeenCalledWith(NOW);
     expect(result?.short).toContain('a review of a past week is waiting for them');
   });
 
   it('does not report a review that is already done', async () => {
-    weekActivity.mockResolvedValue(ACTIVE_WEEK);
-    getIntuitiveEatingMode.mockResolvedValue(true);
-    history.mockResolvedValue([
-      {
-        periodEnd: PERIOD.end,
-        trainingReviewedAt: 1,
-        nutritionGoalId: null,
-        nutritionReviewedAt: null,
-      },
-    ]);
+    loadStatus.mockResolvedValue(DONE);
 
     expect(await retrieveReviewState(request())).toBeNull();
   });
 
   it('does not report a week with no activity', async () => {
-    getCurrent.mockResolvedValue({ id: 'goal-1' });
-
     expect(await retrieveReviewState(request())).toBeNull();
-  });
-
-  it('treats a training-only review as still waiting on nutrition', async () => {
-    weekActivity.mockResolvedValue(ACTIVE_WEEK);
-    getCurrent.mockResolvedValue({ id: 'goal-1' });
-    history.mockResolvedValue([
-      {
-        periodEnd: PERIOD.end,
-        trainingReviewedAt: 1,
-        nutritionGoalId: 'goal-1',
-        nutritionReviewedAt: null,
-      },
-    ]);
-
-    const result = await retrieveReviewState(request());
-
-    expect(result?.short).toContain('waiting');
   });
 
   it('reports a repeat decision from the training week', async () => {
@@ -182,7 +139,7 @@ describe('retrieveReviewState', () => {
 
   it('drops only the failing source', async () => {
     readTrainingWeekMock.mockRejectedValue(new Error('boom'));
-    weekActivity.mockRejectedValue(new Error('boom'));
+    loadStatus.mockRejectedValue(new Error('boom'));
     const startedAt = localDayStartMs(NOW) - 7 * 24 * 60 * 60 * 1000;
     settingsFrom(comeback({ status: 'active', startedAt, answers: { breakLength: '1to3m' } }));
 

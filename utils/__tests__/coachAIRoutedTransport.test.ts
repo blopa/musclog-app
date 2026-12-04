@@ -96,6 +96,13 @@ describe('cloud chat routing', () => {
     expect(input.previousUserMessage).toBe('how was my week');
     expect(input.message).not.toMatch(/^\[/);
     expect(input.language).toBe('en-US');
+    expect(input.conversation).toBe('nutrition');
+  });
+
+  it('routes a chat with no context as the general conversation', async () => {
+    await sendCoachMessage(claude, [], 'hi');
+
+    expect(mockRouted.mock.calls[0][0].conversation).toBe('general');
   });
 
   it('budgets the routed text with the cloud fixed prompt size and the context size', async () => {

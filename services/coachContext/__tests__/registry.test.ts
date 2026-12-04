@@ -1,5 +1,5 @@
 import { COACH_RETRIEVERS } from '@/services/coachContext/registry';
-import { COACH_DATA_LABELS } from '@/utils/coachContext/labels';
+import { COACH_DATA_LABELS } from '@/utils/rules/coach';
 
 jest.mock('@/database/database-instance', () => ({ database: { get: jest.fn() } }));
 

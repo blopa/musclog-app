@@ -96,7 +96,6 @@ describe('retrieveFoodHistory', () => {
       })
     );
 
-    expect(block?.label).toBe('food_history');
     expect(block?.short).toContain('Average per day over 2 days with food: 2000 kcal');
     expect(block?.long).toContain('- 2026-12-01 Tue: 2000 kcal, protein 40 g, carbs 180 g net.');
     expect(block?.long).toContain('- 2026-12-03 Thu: 2000 kcal, protein 20 g, carbs 180 g net.');
@@ -170,15 +169,12 @@ describe('retrieveFoodHistory', () => {
       leavesDevice: false,
     });
 
-    expect(block?.label).toBe('food_history');
     expect(getHistoryDays).not.toHaveBeenCalled();
   });
 
-  it('returns null when the food read fails', async () => {
+  it('rejects when the food read fails, for the assembler to report', async () => {
     getLogs.mockRejectedValue(new Error('database reset'));
-    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
 
-    await expect(retrieveFoodHistory(makeRequest(null))).resolves.toBeNull();
-    warn.mockRestore();
+    await expect(retrieveFoodHistory(makeRequest(null))).rejects.toThrow('database reset');
   });
 });

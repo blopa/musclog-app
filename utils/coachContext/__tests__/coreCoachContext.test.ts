@@ -1,11 +1,7 @@
 import rawRules from '@/data/rules/coach.json';
 import { fitContextBlocks, dataBudgetChars } from '@/utils/coachContext/fitBlocks';
-import {
-  carryForward,
-  COACH_DATA_LABELS,
-  decideLabels,
-  isFollowUp,
-} from '@/utils/coachContext/labels';
+import { carryForward, decideLabels, isFollowUp } from '@/utils/coachContext/labels';
+import { COACH_DATA_LABELS } from '@/utils/rules/coach';
 import {
   confidentNeighbour,
   nearestNeighbours,

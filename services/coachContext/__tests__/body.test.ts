@@ -62,7 +62,6 @@ describe('retrieveBody', () => {
 
     const block = await retrieveBody(request);
 
-    expect(block?.label).toBe('body');
     expect(block?.short).toContain('- Latest weight: 82.4 kg, weighed 2026-12-03 Thu.');
     expect(block?.short).not.toContain('Waist');
     expect(block?.short).not.toContain('Body fat');

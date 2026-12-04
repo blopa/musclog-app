@@ -81,12 +81,10 @@ describe('mirror', () => {
   });
 
   it('moves to the next source on network and HTTP failures, never on local ones', () => {
-    expect(canTryNextSource(503, null)).toBe(true);
-    expect(canTryNextSource(404, null)).toBe(true);
-    expect(canTryNextSource(null, 'Unable to resolve host "huggingface.co"')).toBe(true);
-    expect(canTryNextSource(null, 'Software caused connection abort')).toBe(true);
-    expect(canTryNextSource(null, 'ENOSPC: no space left on device')).toBe(false);
-    expect(canTryNextSource(null, 'EACCES: permission denied')).toBe(false);
+    expect(canTryNextSource('Unable to resolve host "huggingface.co"')).toBe(true);
+    expect(canTryNextSource('Software caused connection abort')).toBe(true);
+    expect(canTryNextSource('ENOSPC: no space left on device')).toBe(false);
+    expect(canTryNextSource('EACCES: permission denied')).toBe(false);
   });
 });
 

@@ -6,7 +6,9 @@ import { UserMetricService } from '@/database/services/UserMetricService';
 import { TrainingWeekRepository } from '@/database/repositories/TrainingWeekRepository';
 import { WorkoutTodayRepository } from '@/database/repositories/WorkoutTodayRepository';
 import { loadCoachSnapshot } from '@/services/coachSnapshot';
+import { handleError } from '@/utils/handleError';
 
+jest.mock('@/utils/handleError', () => ({ handleError: jest.fn(async () => undefined) }));
 jest.mock('@/database/services/NutritionGoalService', () => ({
   NutritionGoalService: { getCurrent: jest.fn() },
 }));
@@ -232,10 +234,9 @@ describe('loadCoachSnapshot', () => {
     expect(text).not.toContain('Nutrition');
     expect(text).toContain('- Weight: down 0.8 kg over the last 28 days.');
     expect(text).toContain('- Workout today: "Push Day" is planned, not done yet.');
-    expect(console.warn).toHaveBeenCalledWith(
-      '[coachSnapshot] nutrition failed:',
-      expect.any(Error)
-    );
+    expect(handleError).toHaveBeenCalledWith(expect.any(Error), 'coachSnapshot.nutrition', {
+      showSnackbar: false,
+    });
   });
 
   it('returns an empty string when every source has nothing to say', async () => {

@@ -291,6 +291,44 @@ it('counts a week as reviewable only when it holds activity', async () => {
   expect(await weekHadActivity(period.end, period.end + 1)).toBe(false);
 });
 
+it('loadStatus is not ready for a week with no activity', async () => {
+  const status = await WeeklyReviewService.loadStatus(new Date());
+  expect(status.ready).toBe(false);
+  expect(status.reviewed).toBe(false);
+});
+
+it('loadStatus is ready for an unreviewed week with activity, and reviewed once both halves are marked', async () => {
+  const g = await goal();
+  const period = weeklyReviewPeriod();
+  const w = await workout();
+  await database.write(() =>
+    w.log.update((r) => {
+      r.completedAt = period.start + 60 * 60 * 1000;
+    })
+  );
+  const before = await WeeklyReviewService.loadStatus(new Date());
+  expect(before.ready).toBe(true);
+  expect(before.reviewed).toBe(false);
+
+  await WeeklyReviewService.decide({
+    period,
+    goalId: g.id,
+    section: 'training',
+    training: trainingChoice(),
+  });
+  await WeeklyReviewService.decide({
+    period,
+    goalId: g.id,
+    section: 'nutrition',
+    decision: 'keep',
+  });
+  const after = await WeeklyReviewService.loadStatus(new Date());
+  expect(after.ready).toBe(false);
+  expect(after.reviewed).toBe(true);
+  expect(after.start).toBe(period.start);
+  expect(after.end).toBe(period.end);
+});
+
 it('reports what the week holds and whether the user has ever logged', async () => {
   const period = weeklyReviewPeriod();
   expect(await WeeklyReviewService.weekActivity(period.start, period.end)).toEqual({

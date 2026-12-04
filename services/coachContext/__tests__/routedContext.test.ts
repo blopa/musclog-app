@@ -6,13 +6,15 @@ import {
 } from '@/services/coachContext/routedContext';
 import type { CoachContextHead } from '@/utils/coachContext/head';
 import { COACH_CONTEXT_LABELS } from '@/utils/coachContext/labels';
+import { handleError } from '@/utils/handleError';
 import { coachRules } from '@/utils/rules/coach';
 
 jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: { getUnits: jest.fn(async () => 'metric') },
 }));
+jest.mock('@/utils/handleError', () => ({ handleError: jest.fn(async () => undefined) }));
 jest.mock('@/services/messageEmbedding', () => ({ embedMessage: jest.fn() }));
-jest.mock('@/services/coachContext/registry', () => ({ routedCoachContext: jest.fn() }));
+jest.mock('@/services/coachContext/assemble', () => ({ assembleCoachContext: jest.fn() }));
 
 const head: CoachContextHead = {
   format: 'musclog-coach-context',
@@ -46,6 +48,7 @@ function deps(overrides: Partial<RoutedContextDeps> = {}): RoutedContextDeps {
 
 const input = {
   message: 'have I lost weight lately',
+  conversation: 'general',
   language: 'en-US',
   budgetChars: 3000,
   leavesDevice: true,
@@ -78,16 +81,18 @@ describe('loadRoutedCoachContext', () => {
     expect(noEncoder.assemble).not.toHaveBeenCalled();
   });
 
-  it('falls back when anything throws', async () => {
-    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+  it('falls back and reports quietly when anything throws', async () => {
+    const failure = new Error('boom');
     const broken = deps({
       assemble: jest.fn(async () => {
-        throw new Error('boom');
+        throw failure;
       }),
     });
 
     await expect(loadRoutedCoachContext(input, broken)).resolves.toEqual({ kind: 'fallback' });
-    warn.mockRestore();
+    expect(handleError).toHaveBeenCalledWith(failure, 'coachContext.route', {
+      showSnackbar: false,
+    });
   });
 
   it('carries the previous labels into a short follow-up the head cannot place', async () => {
@@ -103,6 +108,20 @@ describe('loadRoutedCoachContext', () => {
     expect(coachRules.routing.followUpMode).toBe('carry');
     expect(silent.assemble).toHaveBeenCalledWith(
       expect.objectContaining({ decision: { kind: 'routed', labels: ['body'] } })
+    );
+  });
+
+  it('does not carry labels decided in another conversation into a follow-up', async () => {
+    await loadRoutedCoachContext({ ...input, conversation: 'nutrition' }, deps());
+    const silent = deps({ embed: jest.fn(async () => [0, 1]) });
+
+    await loadRoutedCoachContext(
+      { ...input, message: 'and last week?', previousUserMessage: input.message },
+      silent
+    );
+
+    expect(silent.assemble).toHaveBeenCalledWith(
+      expect.objectContaining({ decision: { kind: 'uncertain' } })
     );
   });
 

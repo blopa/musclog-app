@@ -1,3 +1,4 @@
+jest.mock('@/utils/handleError', () => ({ handleError: jest.fn(async () => undefined) }));
 import { fetchByIds } from '@/database/queryByIds';
 import {
   WorkoutTodayRepository,
@@ -31,13 +32,6 @@ jest.mock('@/database/repositories/WorkoutTodayRepository', () => ({
 }));
 
 jest.mock('@/services/coachSnapshot', () => ({
-  attempt: async (_label: string, read: () => Promise<unknown>, fallback: unknown) => {
-    try {
-      return await read();
-    } catch {
-      return fallback;
-    }
-  },
   readTrainingWeek: jest.fn(),
 }));
 
@@ -114,7 +108,6 @@ describe('retrievePlan', () => {
     );
 
     expect(upcoming).toHaveBeenCalledWith(NOW);
-    expect(result?.label).toBe('plan');
   });
 
   it('reads from the first day of a range that starts later', async () => {
@@ -155,7 +148,6 @@ describe('retrievePlan', () => {
     const result = await retrievePlan(request());
 
     expect(upcoming).toHaveBeenCalledWith(TOMORROW);
-    expect(result?.label).toBe('plan');
     expect(result?.short).toContain('Scheduled workout on 2026-12-04 Fri: "Push A", not done yet.');
   });
 
