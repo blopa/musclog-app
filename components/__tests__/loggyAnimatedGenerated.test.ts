@@ -126,6 +126,6 @@ describe('the bench press', () => {
 
     expect(wristGap).toBeLessThan(0.6);
     expect(barGap).toBeLessThan(0.6);
-    expect(travel).toBeGreaterThan(15);
+    expect(travel).toBeGreaterThan(60);
   });
 });
