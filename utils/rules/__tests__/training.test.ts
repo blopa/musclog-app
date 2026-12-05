@@ -173,13 +173,12 @@ describe('parseTrainingRules', () => {
 
 test('pins rest game timing and rejects invalid windows', () => {
   expect(trainingRules.restGame).toEqual({
-    descentMinMs: 2500,
-    descentMaxMs: 4500,
-    ringLeadMinMs: 900,
-    ringLeadMaxMs: 1600,
+    qteMinMs: 2500,
+    qteMaxMs: 4500,
+    ringStartScale: 3,
     perfectWindowMs: 90,
     goodWindowMs: 220,
-    fastAscentMs: 700,
+    fastAscentMs: 260,
     missStallMs: 600,
     slowAscentMs: 1800,
     gapMs: 500,
@@ -187,4 +186,10 @@ test('pins rest game timing and rejects invalid windows', () => {
   const invalid = clone();
   invalid.restGame.perfectWindowMs = 221;
   expect(() => parseTrainingRules(invalid)).toThrow();
+  const flat = clone();
+  flat.restGame.ringStartScale = 1;
+  expect(() => parseTrainingRules(flat)).toThrow();
+  const slowSnap = clone();
+  slowSnap.restGame.fastAscentMs = slowSnap.restGame.slowAscentMs;
+  expect(() => parseTrainingRules(slowSnap)).toThrow();
 });

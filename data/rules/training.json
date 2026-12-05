@@ -79,13 +79,12 @@
     "disliked": -60
   },
   "restGame": {
-    "descentMinMs": 2500,
-    "descentMaxMs": 4500,
-    "ringLeadMinMs": 900,
-    "ringLeadMaxMs": 1600,
+    "qteMinMs": 2500,
+    "qteMaxMs": 4500,
+    "ringStartScale": 3,
     "perfectWindowMs": 90,
     "goodWindowMs": 220,
-    "fastAscentMs": 700,
+    "fastAscentMs": 260,
     "missStallMs": 600,
     "slowAscentMs": 1800,
     "gapMs": 500

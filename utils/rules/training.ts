@@ -55,10 +55,9 @@ const trainingRulesSchema = z.strictObject({
     ),
   restGame: z
     .strictObject({
-      descentMinMs: z.number().positive(),
-      descentMaxMs: z.number().positive(),
-      ringLeadMinMs: z.number().positive(),
-      ringLeadMaxMs: z.number().positive(),
+      qteMinMs: z.number().positive(),
+      qteMaxMs: z.number().positive(),
+      ringStartScale: z.number().min(1.5).max(5),
       perfectWindowMs: z.number().positive(),
       goodWindowMs: z.number().positive(),
       fastAscentMs: z.number().positive(),
@@ -68,10 +67,9 @@ const trainingRulesSchema = z.strictObject({
     })
     .refine(
       (v) =>
-        v.descentMinMs <= v.descentMaxMs &&
-        v.ringLeadMinMs <= v.ringLeadMaxMs &&
-        v.ringLeadMaxMs < v.descentMinMs &&
-        v.perfectWindowMs <= v.goodWindowMs
+        v.qteMinMs <= v.qteMaxMs &&
+        v.perfectWindowMs <= v.goodWindowMs &&
+        v.fastAscentMs < v.slowAscentMs
     ),
   strength: z.strictObject({
     tiers: z
