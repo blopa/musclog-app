@@ -70,6 +70,8 @@
         "leg-l/benching",
         "leg-r/benching",
         "arm-r/benching",
+        "palm-l/benching",
+        "palm-r/benching",
         "barbell/benching",
         "hand-l/benching",
         "hand-r/benching"

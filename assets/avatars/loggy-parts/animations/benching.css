@@ -1,6 +1,7 @@
 /* Loggy bench pressing. The drawn frame is the top of the press: he lowers the bar towards his
    face, holds it there, drives it back up and locks out. The elbows bend while the fists stay on
-   the bar, the sweat drops swell as he grinds it up and the leaf settles behind. */
+   the bar (each palm behind it, fingers and thumb in front), the sweat drops swell as he grinds
+   it up and the leaf settles behind. */
 #arm-l {
     transform-origin: 122.15px 329.88px;
     animation: loggy-bench-arm-l 2.8s linear infinite;
@@ -9,6 +10,7 @@
     transform-origin: 92.57px 284.83px;
     animation: loggy-bench-forearm-l 2.8s linear infinite;
 }
+#palm-l,
 #hand-l {
     animation: loggy-bench-hand-l 2.8s linear infinite;
 }
@@ -20,6 +22,7 @@
     transform-origin: 343.51px 344.6px;
     animation: loggy-bench-forearm-r 2.8s linear infinite;
 }
+#palm-r,
 #hand-r {
     animation: loggy-bench-hand-r 2.8s linear infinite;
 }

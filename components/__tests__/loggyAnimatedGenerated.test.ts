@@ -65,9 +65,11 @@ describe('the bench press', () => {
   const press = [
     'arm-l',
     'forearm-l',
+    'palm-l',
     'hand-l',
     'arm-r',
     'forearm-r',
+    'palm-r',
     'hand-r',
     'barbell',
   ] as const;
@@ -89,6 +91,20 @@ describe('the bench press', () => {
 
     for (const id of press) {
       expect({ id, ...timing(id) }).toEqual({ id, ...timing('barbell') });
+    }
+  });
+
+  it('holds the bar between each palm and its fingers', () => {
+    const { poses } = JSON.parse(
+      readFileSync(join(SOURCE_DIR, '../loggy-parts/poses.json'), 'utf8')
+    ) as { poses: { benching: { layers: unknown[] } } };
+    const order = (part: string) => poses.benching.layers.indexOf(`${part}/benching`);
+
+    for (const side of ['l', 'r']) {
+      expect(order(`palm-${side}`)).toBeGreaterThan(-1);
+      expect(order(`palm-${side}`)).toBeLessThan(order('barbell'));
+      expect(order(`hand-${side}`)).toBeGreaterThan(order('barbell'));
+      expect(layers[`palm-${side}`].frames).toEqual(layers[`hand-${side}`].frames);
     }
   });
 
