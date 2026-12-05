@@ -4,9 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
-import { RestGame } from '@/components/workout/session/RestGame';
-
 import { Chip } from '@/components/theme/Chip';
+import { RestGame } from '@/components/workout/session/RestGame';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
