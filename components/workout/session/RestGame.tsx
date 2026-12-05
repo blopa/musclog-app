@@ -15,6 +15,7 @@ import { LoggyPose } from '@/components/LoggyPose';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
+import { useUser } from '@/hooks/useUser';
 import { addOpacityToHex } from '@/theme.tokens';
 import {
   advance,
@@ -72,6 +73,7 @@ export function RestGame() {
   const theme = useTheme();
   const cramped = useIsCramped();
   const { restTimerHaptics } = useSettings();
+  const { user } = useUser();
   const [feedback, setFeedback] = useState<Result | null>(null);
   const [streak, setStreak] = useState(0);
   const [bands, setBands] = useState<ThresholdBands | null>(null);
@@ -160,7 +162,10 @@ export function RestGame() {
         className="w-full items-center"
         style={{ minHeight: 48 }}
       >
-        <View className="flex-row items-center justify-center gap-4">
+        <View
+          className="items-center justify-center gap-4"
+          style={{ flexDirection: user?.handedness === 'left' ? 'row-reverse' : 'row' }}
+        >
           <LoggyPose pose="benching" height={cramped ? 100 : 130} clock={clock} />
           <View className="items-center gap-2">
             <View style={{ width: box, height: box }}>
