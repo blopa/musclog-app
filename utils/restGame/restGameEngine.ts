@@ -10,35 +10,47 @@ export type GameState = {
   phaseStart: number;
   hitAt: number;
   qteMs: number;
+  leadMs: number;
+  goodWindowMs: number;
+  perfectWindowMs: number;
   result: Result | null;
   streak: number;
 };
 export type BenchSegments = { downEnd: number; holdEnd: number; upEnd: number };
 export type Band = { outer: number; inner: number };
 export type ThresholdBands = { good: Band; perfect: Band };
+export type Roll = () => number;
 
-export function createRound(now: number, randomQte: number, streak = 0): GameState {
+function between(min: number, max: number, roll: Roll): number {
   'worklet';
-  const qteMs =
-    rules.qteMinMs + (rules.qteMaxMs - rules.qteMinMs) * Math.max(0, Math.min(1, randomQte));
+  return min + (max - min) * Math.max(0, Math.min(1, roll()));
+}
+
+export function createRound(now: number, roll: Roll, streak = 0): GameState {
+  'worklet';
+  const qteMs = between(rules.qteMinMs, rules.qteMaxMs, roll);
+  const goodWindowMs = between(rules.goodWindowMinMs, rules.goodWindowMaxMs, roll);
 
   return {
     phase: 'descending',
     phaseStart: now,
     hitAt: now + qteMs,
     qteMs,
+    leadMs: between(rules.ringLeadMinMs, rules.ringLeadMaxMs, roll),
+    goodWindowMs,
+    perfectWindowMs: goodWindowMs * rules.perfectShare,
     result: null,
     streak,
   };
 }
 
-function judge(delta: number): Result {
+function judge(state: GameState, delta: number): Result {
   'worklet';
-  if (delta <= rules.perfectWindowMs) {
+  if (delta <= state.perfectWindowMs) {
     return 'perfect';
   }
 
-  return delta <= rules.goodWindowMs ? 'good' : 'miss';
+  return delta <= state.goodWindowMs ? 'good' : 'miss';
 }
 
 function afterLanding(result: Result): Phase {
@@ -52,7 +64,7 @@ export function press(state: GameState, now: number): GameState {
     return state;
   }
 
-  const result = judge(Math.abs(now - state.hitAt));
+  const result = judge(state, Math.abs(now - state.hitAt));
   const beforeHit = now < state.hitAt;
 
   return {
@@ -69,7 +81,7 @@ function ascentMs(phase: Phase): number {
   return phase === 'ascendingFast' ? rules.fastAscentMs : rules.slowAscentMs;
 }
 
-export function advance(state: GameState, now: number, randomQte: number): GameState {
+export function advance(state: GameState, now: number, roll: Roll): GameState {
   'worklet';
   if (state.phase === 'descending' && state.result && now >= state.hitAt) {
     return { ...state, phase: afterLanding(state.result), phaseStart: state.hitAt };
@@ -78,7 +90,7 @@ export function advance(state: GameState, now: number, randomQte: number): GameS
   if (
     !state.result &&
     (state.phase === 'descending' || state.phase === 'holdAtBottom') &&
-    now > state.hitAt + rules.goodWindowMs
+    now > state.hitAt + state.goodWindowMs
   ) {
     return press(state, now);
   }
@@ -99,7 +111,7 @@ export function advance(state: GameState, now: number, randomQte: number): GameS
   }
 
   if (state.phase === 'gap' && now >= state.phaseStart + rules.gapMs) {
-    return createRound(now, randomQte, state.streak);
+    return createRound(now, roll, state.streak);
   }
 
   return state;
@@ -136,22 +148,46 @@ export function benchClockMs(state: GameState, now: number, segments: BenchSegme
   return state.phase === 'gap' ? segments.upEnd : segments.holdEnd;
 }
 
-export function ringScale(state: GameState, now: number): number {
+function ringVisible(state: GameState, now: number): boolean {
   'worklet';
   const untilHit = state.hitAt - now;
-  if (state.result || untilHit > rules.ringLeadMs || -untilHit > rules.goodWindowMs) {
+
+  return (
+    !state.result && untilHit <= state.leadMs + rules.ringWarnMs && -untilHit <= state.goodWindowMs
+  );
+}
+
+export function ringScale(state: GameState, now: number): number {
+  'worklet';
+  if (!ringVisible(state, now)) {
     return 0;
   }
 
-  return 1 + ((rules.ringStartScale - 1) * untilHit) / rules.ringLeadMs;
+  const untilHit = Math.min(state.hitAt - now, state.leadMs);
+
+  return 1 + ((rules.ringStartScale - 1) * untilHit) / state.leadMs;
 }
 
-function band(windowMs: number): Band {
-  const half = ((rules.ringStartScale - 1) * windowMs) / rules.ringLeadMs;
+export function ringOpacity(state: GameState, now: number): number {
+  'worklet';
+  if (!ringVisible(state, now)) {
+    return 0;
+  }
+
+  const warned = state.leadMs + rules.ringWarnMs - (state.hitAt - now);
+
+  return Math.min(1, warned / rules.ringWarnMs);
+}
+
+function band(state: GameState, windowMs: number): Band {
+  const half = ((rules.ringStartScale - 1) * windowMs) / state.leadMs;
 
   return { outer: 1 + half, inner: 1 - half };
 }
 
-export function thresholdBands(): ThresholdBands {
-  return { good: band(rules.goodWindowMs), perfect: band(rules.perfectWindowMs) };
+export function thresholdBands(state: GameState): ThresholdBands {
+  return {
+    good: band(state, state.goodWindowMs),
+    perfect: band(state, state.perfectWindowMs),
+  };
 }

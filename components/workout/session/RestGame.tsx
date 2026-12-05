@@ -24,7 +24,9 @@ import {
   type GameState,
   press,
   type Result,
+  ringOpacity,
   ringScale,
+  type ThresholdBands,
   thresholdBands,
 } from '@/utils/restGame/restGameEngine';
 import { trainingRules } from '@/utils/rules/training';
@@ -38,7 +40,6 @@ const segments = {
 };
 
 const RING_BORDER = 3;
-const BANDS = thresholdBands();
 
 const RESULT_KEYS = {
   perfect: 'trainingFlow.restGame.perfect',
@@ -73,9 +74,11 @@ export function RestGame() {
   const { restTimerHaptics } = useSettings();
   const [feedback, setFeedback] = useState<Result | null>(null);
   const [streak, setStreak] = useState(0);
+  const [bands, setBands] = useState<ThresholdBands | null>(null);
   const state = useSharedValue<GameState | null>(null);
   const clock = useSharedValue(0);
   const closingScale = useSharedValue(0);
+  const closingOpacity = useSharedValue(0);
   const box = cramped ? 112 : 140;
   const targetRadius = box / 2 / trainingRules.restGame.ringStartScale;
 
@@ -90,18 +93,27 @@ export function RestGame() {
     [restTimerHaptics]
   );
 
+  const startRound = useCallback((round: GameState) => setBands(thresholdBands(round)), []);
+
   useFrameCallback(() => {
     const now = Date.now();
     const previous = state.value;
     if (!previous) {
-      state.value = createRound(now, Math.random());
+      const first = createRound(now, Math.random);
+      state.value = first;
+      scheduleOnRN(startRound, first);
       return;
     }
 
-    const next = advance(previous, now, Math.random());
+    const next = advance(previous, now, Math.random);
     state.value = next;
+    if (next.hitAt !== previous.hitAt) {
+      scheduleOnRN(startRound, next);
+    }
+
     clock.value = benchClockMs(next, now, segments);
     closingScale.value = ringScale(next, now);
+    closingOpacity.value = ringOpacity(next, now);
     if (previous.result !== next.result) {
       scheduleOnRN(report, next.result, next.streak);
     }
@@ -122,7 +134,7 @@ export function RestGame() {
   const tap = Gesture.Tap().onBegin(handleTap);
 
   const closingStyle = useAnimatedStyle(() => ({
-    opacity: closingScale.value ? 1 : 0,
+    opacity: closingOpacity.value,
     transform: [{ scale: closingScale.value }],
   }));
 
@@ -152,18 +164,22 @@ export function RestGame() {
           <LoggyPose pose="benching" height={cramped ? 100 : 130} clock={clock} />
           <View className="items-center gap-2">
             <View style={{ width: box, height: box }}>
-              <View
-                style={[
-                  bandRing(box, targetRadius, BANDS.good),
-                  { borderColor: addOpacityToHex(theme.colors.accent.primary, 0.35) },
-                ]}
-              />
-              <View
-                style={[
-                  bandRing(box, targetRadius, BANDS.perfect),
-                  { borderColor: theme.colors.accent.primary },
-                ]}
-              />
+              {bands ? (
+                <>
+                  <View
+                    style={[
+                      bandRing(box, targetRadius, bands.good),
+                      { borderColor: addOpacityToHex(theme.colors.accent.primary, 0.35) },
+                    ]}
+                  />
+                  <View
+                    style={[
+                      bandRing(box, targetRadius, bands.perfect),
+                      { borderColor: theme.colors.accent.primary },
+                    ]}
+                  />
+                </>
+              ) : null}
               <Animated.View
                 style={[
                   centeredCircle(box, 2 * targetRadius + RING_BORDER),
