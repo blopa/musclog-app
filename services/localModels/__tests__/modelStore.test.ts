@@ -884,6 +884,24 @@ describe('failures are reported', () => {
     });
   });
 
+  it('shows a stream reset by both sources as a network failure without reporting it', async () => {
+    jest.mocked(handleError).mockClear();
+    const fs = jest.requireMock('expo-file-system/legacy');
+    for (let source = 0; source < 2; source += 1) {
+      fs.createDownloadResumable.mockImplementationOnce(() => ({
+        downloadAsync: async () => {
+          throw new Error('stream was reset: CANCEL');
+        },
+        pauseAsync: async () => ({}),
+      }));
+    }
+
+    await localModelStore.start({ withProjector: false });
+
+    expect(localModelStore.getSnapshot().state).toEqual({ kind: 'failed', reason: 'network' });
+    expect(handleError).not.toHaveBeenCalled();
+  });
+
   it('reports a corrupt saved download state once and does not reject', async () => {
     mockStorage.set(LOCAL_MODEL_DOWNLOAD_STATE, 'not json{');
 

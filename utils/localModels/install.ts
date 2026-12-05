@@ -237,8 +237,10 @@ export function staleInstallFolders(
   return folders.filter((name) => name !== keep);
 }
 
+const STREAM_RESET_MESSAGE = /stream was reset/i;
+
 export const NETWORK_MESSAGE =
-  /network|timed out|timeout|offline|connection|unable to resolve|unknownhost|socket|ssl|internet/i;
+  /network|timed out|timeout|offline|connection|unable to resolve|unknownhost|socket|ssl|internet|stream was reset/i;
 
 export function classifyDownloadFailure(
   status: number | null | undefined,
@@ -263,6 +265,11 @@ export function classifyDownloadFailure(
     text.includes('read-only')
   ) {
     return 'storage';
+  }
+
+  // OkHttp words a reset HTTP/2 stream "stream was reset: CANCEL"; no one cancelled anything.
+  if (STREAM_RESET_MESSAGE.test(text)) {
+    return 'network';
   }
 
   if (text.includes('cancel') || text.includes('abort')) {

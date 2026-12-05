@@ -2286,3 +2286,11 @@ Sentry WORKOUT-MP, fatal on Android: `IllegalStateException: Cannot locate windo
 ### Fix
 
 `patches/react-native-pager-view+9.0.7.patch` runs the posted measure only while `composeView?.hasComposition == true`, the guard upstream uses for its other posts. The library compiles from source, so `patch-package` covers local and EAS builds. `utils/__tests__/pagerViewAttachMeasurePatch.test.ts` fails when the guard is missing or the installed version changes; on an upgrade, check whether upstream guards this post before porting the patch.
+
+## A reset model download was reported as an interrupted one (2.19.7)
+
+**Symptom:** Sentry WORKOUT-MM, `Error: stream was reset: CANCEL` with context `localModels.download`.
+
+**Root cause:** OkHttp words an HTTP/2 stream reset with the `CANCEL` code this way. A cancel of our own never gets here: Expo resolves it, and the store ignores a failure once a pause or cancel was asked for. `classifyDownloadFailure` matched the word "cancel", so a network drop showed "interrupted" and, not matching `NETWORK_MESSAGE`, went to Sentry.
+
+**Guard:** a stream reset is a `network` failure, which is not reported (`utils/localModels/__tests__/install.test.ts`, `services/localModels/__tests__/modelStore.test.ts`).
