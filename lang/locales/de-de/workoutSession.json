@@ -255,7 +255,14 @@
     "undo": "Rückgängig",
     "plus15": "+15 s",
     "allDoneSets": "Erfasste Sätze: {{sets}}",
-    "allDoneSummary": "Erfasste Sätze: {{sets}} · {{volume}} {{unit}} bewegt"
+    "allDoneSummary": "Erfasste Sätze: {{sets}} · {{volume}} {{unit}} bewegt",
+    "restGame": {
+      "hint": "Tippe, wenn sich die Ringe treffen",
+      "perfect": "Perfekt",
+      "good": "Gut",
+      "miss": "Verfehlt",
+      "streak": "Serie"
+    }
   },
   "weeklyReview": {
     "title": "Wochenrückblick",

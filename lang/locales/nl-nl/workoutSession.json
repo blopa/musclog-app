@@ -255,7 +255,14 @@
     "undo": "Ongedaan maken",
     "plus15": "+15 s",
     "allDoneSets": "Sets gelogd: {{sets}}",
-    "allDoneSummary": "Sets gelogd: {{sets}} · {{volume}} {{unit}} getild"
+    "allDoneSummary": "Sets gelogd: {{sets}} · {{volume}} {{unit}} getild",
+    "restGame": {
+      "hint": "Tik wanneer de ringen elkaar raken",
+      "perfect": "Perfect",
+      "good": "Goed",
+      "miss": "Mis",
+      "streak": "Reeks"
+    }
   },
   "weeklyReview": {
     "title": "Weekoverzicht",

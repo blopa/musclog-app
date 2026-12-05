@@ -255,7 +255,14 @@
     "undo": "Deshacer",
     "plus15": "+15 s",
     "allDoneSets": "Series registradas: {{sets}}",
-    "allDoneSummary": "Series registradas: {{sets}} · {{volume}} {{unit}} levantados"
+    "allDoneSummary": "Series registradas: {{sets}} · {{volume}} {{unit}} levantados",
+    "restGame": {
+      "hint": "Toca cuando los círculos coincidan",
+      "perfect": "Perfecto",
+      "good": "Bien",
+      "miss": "Fallaste",
+      "streak": "Racha"
+    }
   },
   "weeklyReview": {
     "title": "Revisión semanal",

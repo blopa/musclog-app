@@ -2,6 +2,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 
 import { DECORATIVE_SVG_PROPS } from '@/components/decorativeSvgProps';
 import { LOGGY_POSES } from '@/components/loggy/animated/loggyPoses';
+import type { LoggyClock } from '@/components/loggy/LoggyLayer';
 import { useLoggyClock } from '@/components/loggy/useLoggyClock';
 import {
   type LoggyAppearance,
@@ -20,6 +21,7 @@ type LoggyPoseProps = {
   appearance?: LoggyAppearance;
   pose: LoggyPoseName;
   height: number;
+  clock?: LoggyClock;
 };
 
 function AnimatedLoggy({
@@ -45,7 +47,7 @@ export function useLoggyVisible(): boolean {
   return useSettings().showLoggy;
 }
 
-export function LoggyPose({ pose, height, animated, visible, appearance }: LoggyPoseProps) {
+export function LoggyPose({ pose, height, animated, visible, appearance, clock }: LoggyPoseProps) {
   const reduceMotion = useReducedMotion();
   const { animatedLoggy, showLoggy } = useSettings();
   const colors = useLoggyColors(appearance);
@@ -58,6 +60,18 @@ export function LoggyPose({ pose, height, animated, visible, appearance }: Loggy
   }
 
   if (shouldAnimate && !reduceMotion) {
+    if (clock) {
+      return (
+        <Art
+          {...DECORATIVE_SVG_PROPS}
+          clock={clock}
+          colors={colors}
+          height={height}
+          width={width}
+        />
+      );
+    }
+
     return <AnimatedLoggy colors={colors} pose={pose} height={height} width={width} />;
   }
 

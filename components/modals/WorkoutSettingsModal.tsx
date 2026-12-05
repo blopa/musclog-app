@@ -115,6 +115,7 @@ export function WorkoutSettingsModal({ visible, onClose }: WorkoutSettingsModalP
     units,
     workoutAutonomy,
     autoStartRestTimer,
+    restGame,
     restTimerHaptics,
     restAlertSound,
     restHapticStrength,
@@ -181,6 +182,13 @@ export function WorkoutSettingsModal({ visible, onClose }: WorkoutSettingsModalP
                 value: autoStartRestTimer,
                 onValueChange: (value) =>
                   void SettingsService.set(SETTINGS.autoStartRestTimer, value),
+              },
+              {
+                key: 'restGame',
+                label: t('workoutSettings.restTimer.restGame'),
+                subtitle: t('workoutSettings.restTimer.restGameDescription'),
+                value: restGame,
+                onValueChange: (value) => void SettingsService.set(SETTINGS.restGame, value),
               },
               {
                 key: 'haptics',

@@ -255,7 +255,14 @@
     "undo": "Отменить",
     "plus15": "+15 с",
     "allDoneSets": "Подходов записано: {{sets}}",
-    "allDoneSummary": "Подходов записано: {{sets}} · поднято {{volume}} {{unit}}"
+    "allDoneSummary": "Подходов записано: {{sets}} · поднято {{volume}} {{unit}}",
+    "restGame": {
+      "hint": "Нажмите, когда кольца совпадут",
+      "perfect": "Отлично",
+      "good": "Хорошо",
+      "miss": "Мимо",
+      "streak": "Серия"
+    }
   },
   "weeklyReview": {
     "title": "Недельный обзор",

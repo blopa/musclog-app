@@ -255,7 +255,14 @@
     "undo": "Annuler",
     "plus15": "+15 s",
     "allDoneSets": "Séries enregistrées : {{sets}}",
-    "allDoneSummary": "Séries enregistrées : {{sets}} · {{volume}} {{unit}} soulevés"
+    "allDoneSummary": "Séries enregistrées : {{sets}} · {{volume}} {{unit}} soulevés",
+    "restGame": {
+      "hint": "Touche quand les cercles se rejoignent",
+      "perfect": "Parfait",
+      "good": "Bien",
+      "miss": "Raté",
+      "streak": "Série"
+    }
   },
   "weeklyReview": {
     "title": "Bilan hebdomadaire",

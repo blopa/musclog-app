@@ -255,7 +255,14 @@
     "undo": "Desfazer",
     "plus15": "+15 s",
     "allDoneSets": "Séries registradas: {{sets}}",
-    "allDoneSummary": "Séries registradas: {{sets}} · {{volume}} {{unit}} levantados"
+    "allDoneSummary": "Séries registradas: {{sets}} · {{volume}} {{unit}} levantados",
+    "restGame": {
+      "hint": "Toque quando os círculos se encontrarem",
+      "perfect": "Perfeito",
+      "good": "Bom",
+      "miss": "Errou",
+      "streak": "Sequência"
+    }
   },
   "weeklyReview": {
     "title": "Revisão semanal",

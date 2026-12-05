@@ -53,6 +53,26 @@ const trainingRulesSchema = z.strictObject({
       (rest) => rest.minSeconds <= rest.defaultSeconds && rest.defaultSeconds <= rest.maxSeconds,
       { message: 'rest seconds must satisfy min <= default <= max' }
     ),
+  restGame: z
+    .strictObject({
+      descentMinMs: z.number().positive(),
+      descentMaxMs: z.number().positive(),
+      ringLeadMinMs: z.number().positive(),
+      ringLeadMaxMs: z.number().positive(),
+      perfectWindowMs: z.number().positive(),
+      goodWindowMs: z.number().positive(),
+      fastAscentMs: z.number().positive(),
+      missStallMs: z.number().positive(),
+      slowAscentMs: z.number().positive(),
+      gapMs: z.number().positive(),
+    })
+    .refine(
+      (v) =>
+        v.descentMinMs <= v.descentMaxMs &&
+        v.ringLeadMinMs <= v.ringLeadMaxMs &&
+        v.ringLeadMaxMs < v.descentMinMs &&
+        v.perfectWindowMs <= v.goodWindowMs
+    ),
   strength: z.strictObject({
     tiers: z
       .strictObject({

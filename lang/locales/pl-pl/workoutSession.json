@@ -255,7 +255,14 @@
     "undo": "Cofnij",
     "plus15": "+15 s",
     "allDoneSets": "Zapisane serie: {{sets}}",
-    "allDoneSummary": "Zapisane serie: {{sets}} · podniesiono {{volume}} {{unit}}"
+    "allDoneSummary": "Zapisane serie: {{sets}} · podniesiono {{volume}} {{unit}}",
+    "restGame": {
+      "hint": "Dotknij, gdy okręgi się spotkają",
+      "perfect": "Idealnie",
+      "good": "Dobrze",
+      "miss": "Pudło",
+      "streak": "Seria"
+    }
   },
   "weeklyReview": {
     "title": "Przegląd tygodnia",

@@ -255,7 +255,14 @@
     "undo": "Geri al",
     "plus15": "+15 sn",
     "allDoneSets": "Kaydedilen setler: {{sets}}",
-    "allDoneSummary": "Kaydedilen setler: {{sets}} · {{volume}} {{unit}} kaldırıldı"
+    "allDoneSummary": "Kaydedilen setler: {{sets}} · {{volume}} {{unit}} kaldırıldı",
+    "restGame": {
+      "hint": "Halkalar birleştiğinde dokun",
+      "perfect": "Mükemmel",
+      "good": "İyi",
+      "miss": "Kaçırdın",
+      "streak": "Seri"
+    }
   },
   "weeklyReview": {
     "title": "Haftalık değerlendirme",

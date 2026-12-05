@@ -487,6 +487,7 @@ export function WorkoutTrainingView({
         />
       )}
       <RestTimerBar
+        restId={controller.restId}
         onOpenWorkTimer={workTimer.mode === 'closed' ? workTimer.open : undefined}
         remaining={controller.restSeconds}
         total={controller.restTotal}
