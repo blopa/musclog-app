@@ -81,12 +81,15 @@
   "restGame": {
     "qteMinMs": 2500,
     "qteMaxMs": 4500,
-    "ringStartScale": 3,
+    "ringStartScale": 2,
+    "ringLeadMs": 900,
     "perfectWindowMs": 90,
     "goodWindowMs": 220,
     "fastAscentMs": 260,
     "missStallMs": 600,
     "slowAscentMs": 1800,
-    "gapMs": 500
+    "gapMs": 500,
+    "struggleAmplitudeMs": 110,
+    "struggleCycleMs": 160
   }
 }

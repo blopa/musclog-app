@@ -14,7 +14,8 @@ export type GameState = {
   streak: number;
 };
 export type BenchSegments = { downEnd: number; holdEnd: number; upEnd: number };
-export type ZoneScales = { good: number; perfect: number };
+export type Band = { outer: number; inner: number };
+export type ThresholdBands = { good: Band; perfect: Band };
 
 export function createRound(now: number, randomQte: number, streak = 0): GameState {
   'worklet';
@@ -104,6 +105,13 @@ export function advance(state: GameState, now: number, randomQte: number): GameS
   return state;
 }
 
+function struggleMs(state: GameState, now: number): number {
+  'worklet';
+  const cycle = (now - state.phaseStart) / rules.struggleCycleMs;
+
+  return rules.struggleAmplitudeMs * Math.sin(cycle * 2 * Math.PI);
+}
+
 export function benchClockMs(state: GameState, now: number, segments: BenchSegments): number {
   'worklet';
   const progress = (duration: number) =>
@@ -113,8 +121,16 @@ export function benchClockMs(state: GameState, now: number, segments: BenchSegme
     return segments.downEnd * progress(state.qteMs);
   }
 
+  if (state.phase === 'stalled') {
+    return segments.holdEnd + Math.abs(struggleMs(state, now));
+  }
+
   if (state.phase === 'ascendingFast' || state.phase === 'ascendingSlow') {
-    return segments.holdEnd + (segments.upEnd - segments.holdEnd) * progress(ascentMs(state.phase));
+    const rise =
+      segments.holdEnd + (segments.upEnd - segments.holdEnd) * progress(ascentMs(state.phase));
+    const shaken = state.phase === 'ascendingSlow' ? rise + struggleMs(state, now) : rise;
+
+    return Math.max(segments.holdEnd, Math.min(segments.upEnd, shaken));
   }
 
   return state.phase === 'gap' ? segments.upEnd : segments.holdEnd;
@@ -122,19 +138,20 @@ export function benchClockMs(state: GameState, now: number, segments: BenchSegme
 
 export function ringScale(state: GameState, now: number): number {
   'worklet';
-  if (state.result || now > state.hitAt + rules.goodWindowMs) {
+  const untilHit = state.hitAt - now;
+  if (state.result || untilHit > rules.ringLeadMs || -untilHit > rules.goodWindowMs) {
     return 0;
   }
 
-  return 1 + ((rules.ringStartScale - 1) * (state.hitAt - now)) / state.qteMs;
+  return 1 + ((rules.ringStartScale - 1) * untilHit) / rules.ringLeadMs;
 }
 
-export function zoneScales(state: GameState): ZoneScales {
-  'worklet';
-  const grow = rules.ringStartScale - 1;
+function band(windowMs: number): Band {
+  const half = ((rules.ringStartScale - 1) * windowMs) / rules.ringLeadMs;
 
-  return {
-    good: 1 + (grow * rules.goodWindowMs) / state.qteMs,
-    perfect: 1 + (grow * rules.perfectWindowMs) / state.qteMs,
-  };
+  return { outer: 1 + half, inner: 1 - half };
+}
+
+export function thresholdBands(): ThresholdBands {
+  return { good: band(rules.goodWindowMs), perfect: band(rules.perfectWindowMs) };
 }

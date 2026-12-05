@@ -58,18 +58,23 @@ const trainingRulesSchema = z.strictObject({
       qteMinMs: z.number().positive(),
       qteMaxMs: z.number().positive(),
       ringStartScale: z.number().min(1.5).max(5),
+      ringLeadMs: z.number().positive(),
       perfectWindowMs: z.number().positive(),
       goodWindowMs: z.number().positive(),
       fastAscentMs: z.number().positive(),
       missStallMs: z.number().positive(),
       slowAscentMs: z.number().positive(),
       gapMs: z.number().positive(),
+      struggleAmplitudeMs: z.number().positive().max(200),
+      struggleCycleMs: z.number().positive(),
     })
     .refine(
       (v) =>
         v.qteMinMs <= v.qteMaxMs &&
         v.perfectWindowMs <= v.goodWindowMs &&
-        v.fastAscentMs < v.slowAscentMs
+        v.fastAscentMs < v.slowAscentMs &&
+        v.ringLeadMs <= v.qteMinMs &&
+        (v.ringStartScale - 1) * v.goodWindowMs < v.ringLeadMs
     ),
   strength: z.strictObject({
     tiers: z

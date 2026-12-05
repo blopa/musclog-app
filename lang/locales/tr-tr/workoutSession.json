@@ -261,7 +261,7 @@
       "perfect": "Mükemmel",
       "good": "İyi",
       "miss": "Kaçırdın",
-      "streak": "Seri"
+      "streak": "Seri: {{count}}"
     }
   },
   "weeklyReview": {

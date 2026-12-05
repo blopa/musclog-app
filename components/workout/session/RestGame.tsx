@@ -18,14 +18,16 @@ import { useTheme } from '@/hooks/useTheme';
 import { addOpacityToHex } from '@/theme.tokens';
 import {
   advance,
+  type Band,
   benchClockMs,
   createRound,
   type GameState,
   press,
   type Result,
   ringScale,
-  zoneScales,
+  thresholdBands,
 } from '@/utils/restGame/restGameEngine';
+import { trainingRules } from '@/utils/rules/training';
 
 const animation = LOGGY_POSES.benching.animation;
 const frames = animation.layers.barbell.frames;
@@ -36,15 +38,31 @@ const segments = {
 };
 
 const RING_BORDER = 3;
+const BANDS = thresholdBands();
 
-function circle(size: number) {
+const RESULT_KEYS = {
+  perfect: 'trainingFlow.restGame.perfect',
+  good: 'trainingFlow.restGame.good',
+  miss: 'trainingFlow.restGame.miss',
+} as const satisfies Record<Result, string>;
+
+function centeredCircle(box: number, diameter: number) {
+  const offset = (box - diameter) / 2;
+
   return {
     position: 'absolute' as const,
-    top: 0,
-    left: 0,
-    width: size,
-    height: size,
-    borderRadius: size / 2,
+    top: offset,
+    left: offset,
+    width: diameter,
+    height: diameter,
+    borderRadius: diameter / 2,
+  };
+}
+
+function bandRing(box: number, targetRadius: number, band: Band) {
+  return {
+    ...centeredCircle(box, 2 * targetRadius * band.outer),
+    borderWidth: targetRadius * (band.outer - band.inner),
   };
 }
 
@@ -58,9 +76,8 @@ export function RestGame() {
   const state = useSharedValue<GameState | null>(null);
   const clock = useSharedValue(0);
   const closingScale = useSharedValue(0);
-  const goodScale = useSharedValue(0);
-  const perfectScale = useSharedValue(0);
-  const size = cramped ? 104 : 128;
+  const box = cramped ? 112 : 140;
+  const targetRadius = box / 2 / trainingRules.restGame.ringStartScale;
 
   const report = useCallback(
     (result: Result | null, count: number) => {
@@ -85,10 +102,6 @@ export function RestGame() {
     state.value = next;
     clock.value = benchClockMs(next, now, segments);
     closingScale.value = ringScale(next, now);
-    const zones = zoneScales(next);
-    const inRound = next.phase !== 'gap';
-    goodScale.value = inRound ? zones.good : 0;
-    perfectScale.value = inRound ? zones.perfect : 0;
     if (previous.result !== next.result) {
       scheduleOnRN(report, next.result, next.streak);
     }
@@ -112,8 +125,6 @@ export function RestGame() {
     opacity: closingScale.value ? 1 : 0,
     transform: [{ scale: closingScale.value }],
   }));
-  const goodStyle = useAnimatedStyle(() => ({ transform: [{ scale: goodScale.value }] }));
-  const perfectStyle = useAnimatedStyle(() => ({ transform: [{ scale: perfectScale.value }] }));
 
   return (
     <GestureDetector gesture={tap}>
@@ -140,39 +151,31 @@ export function RestGame() {
         <View className="flex-row items-center justify-center gap-4">
           <LoggyPose pose="benching" height={cramped ? 100 : 130} clock={clock} />
           <View className="items-center gap-2">
-            <View style={{ width: size, height: size }}>
-              <Animated.View
+            <View style={{ width: box, height: box }}>
+              <View
                 style={[
-                  circle(size),
-                  { backgroundColor: addOpacityToHex(theme.colors.accent.primary, 0.18) },
-                  goodStyle,
-                ]}
-              />
-              <Animated.View
-                style={[
-                  circle(size),
-                  { backgroundColor: addOpacityToHex(theme.colors.accent.primary, 0.45) },
-                  perfectStyle,
+                  bandRing(box, targetRadius, BANDS.good),
+                  { borderColor: addOpacityToHex(theme.colors.accent.primary, 0.35) },
                 ]}
               />
               <View
                 style={[
-                  circle(size),
-                  { borderWidth: RING_BORDER, borderColor: theme.colors.accent.primary },
+                  bandRing(box, targetRadius, BANDS.perfect),
+                  { borderColor: theme.colors.accent.primary },
                 ]}
               />
               <Animated.View
                 style={[
-                  circle(size),
+                  centeredCircle(box, 2 * targetRadius + RING_BORDER),
                   { borderWidth: RING_BORDER, borderColor: theme.colors.text.primary },
                   closingStyle,
                 ]}
               />
             </View>
-            <Text className="text-text-primary">
-              {feedback ? t(`trainingFlow.restGame.${feedback}`) : ' '}
+            <Text className="font-semibold text-text-primary">
+              {feedback ? t(RESULT_KEYS[feedback]) : ' '}
             </Text>
-            <Text className="text-text-secondary">
+            <Text className="tabular-nums text-text-secondary">
               {t('trainingFlow.restGame.streak', { count: streak })}
             </Text>
           </View>

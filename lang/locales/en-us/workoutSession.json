@@ -261,7 +261,7 @@
       "perfect": "Perfect",
       "good": "Good",
       "miss": "Miss",
-      "streak": "Streak"
+      "streak": "Streak: {{count}}"
     }
   },
   "weeklyReview": {
