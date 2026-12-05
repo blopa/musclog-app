@@ -205,6 +205,27 @@ describe('enrollDevice', () => {
       status: 403,
     });
   });
+
+  it('marks a 5xx with no Worker error body as unanswered', async () => {
+    const { fetch } = makeFetch(workerRoutes({ enroll: () => reply(504, null) }));
+
+    expect(await enrollDevice(deps(fetch, realSigner()))).toEqual({
+      ok: false,
+      failure: 'unavailable',
+      status: 504,
+      unanswered: true,
+    });
+  });
+
+  it('does not mark a 5xx the Worker answered itself', async () => {
+    const { fetch } = makeFetch(
+      workerRoutes({ enroll: () => reply(503, { error: { code: 'hosted_disabled' } }) })
+    );
+    const result = await enrollDevice(deps(fetch, realSigner()));
+
+    expect(result).toEqual({ ok: false, failure: 'unavailable', status: 503 });
+    expect(result).not.toHaveProperty('unanswered');
+  });
 });
 
 describe('mintSession', () => {

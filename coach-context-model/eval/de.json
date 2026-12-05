@@ -1,0 +1,973 @@
+[
+ {
+  "text": "kalorien hab ich heute schon gegessen, wie viele",
+  "labels": [
+   "today_food"
+  ]
+ },
+ {
+  "text": "zum frühstück heute reingezogen, was genau?",
+  "labels": [
+   "today_food"
+  ]
+ },
+ {
+  "text": "kann ich abends noch einen riegel essen oder ist das limit schon voll",
+  "labels": [
+   "today_food"
+  ]
+ },
+ {
+  "text": "mir fehlt heute noch wie viel eiweiß",
+  "labels": [
+   "today_food"
+  ]
+ },
+ {
+  "text": "hab mittags döner gegessen, wie viel passt jetzt noch rein",
+  "labels": [
+   "today_food"
+  ]
+ },
+ {
+  "text": "fett heute bisher wie viel",
+  "labels": [
+   "today_food"
+  ]
+ },
+ {
+  "text": "was bleibt mir heute noch an kohlenhydraten",
+  "labels": [
+   "today_food"
+  ]
+ },
+ {
+  "text": "kurz gezählt: müsli, milch, apfel, wie viel kcal ist das bisher",
+  "labels": [
+   "today_food"
+  ]
+ },
+ {
+  "text": "ich bin schon satt, wie viele kalorien hab ich heute noch übrig",
+  "labels": [
+   "today_food"
+  ]
+ },
+ {
+  "text": "heute noch nichts gegessen außer kaffee, passt das zum ziel",
+  "labels": [
+   "today_food"
+  ]
+ },
+ {
+  "text": "am samstag hab ich so gegessen, was?",
+  "labels": [
+   "food_history"
+  ]
+ },
+ {
+  "text": "letzte woche im schnitt wie viel protein",
+  "labels": [
+   "food_history"
+  ]
+ },
+ {
+  "text": "hab ich mein eiweiß eigentlich meistens geschafft",
+  "labels": [
+   "food_history"
+  ]
+ },
+ {
+  "text": "vor drei tagen pizza, wie viele kalorien waren das am ganzen tag",
+  "labels": [
+   "food_history"
+  ]
+ },
+ {
+  "text": "montag war ich komplett unter der grenze, stimmt das",
+  "labels": [
+   "food_history"
+  ]
+ },
+ {
+  "text": "mein essen im dezember, wie war das allgemein",
+  "labels": [
+   "food_history"
+  ]
+ },
+ {
+  "text": "gestern kamen insgesamt wie viele kalorien zusammen",
+  "labels": [
+   "food_history"
+  ]
+ },
+ {
+  "text": "kohlenhydrate im schnitt der letzten zwei wochen",
+  "labels": [
+   "food_history"
+  ]
+ },
+ {
+  "text": "war meine ernährung am wochenende schlechter als unter der woche",
+  "labels": [
+   "food_history"
+  ]
+ },
+ {
+  "text": "vorgestern zu abend gegessen, was war das",
+  "labels": [
+   "food_history"
+  ]
+ },
+ {
+  "text": "die bank bei mir, läuft da was",
+  "labels": [
+   "lift_history"
+  ]
+ },
+ {
+  "text": "was hab ich zuletzt auf der kniebeuge gedrückt",
+  "labels": [
+   "lift_history"
+  ]
+ },
+ {
+  "text": "werd ich am kreuzheben eigentlich stärker",
+  "labels": [
+   "lift_history"
+  ]
+ },
+ {
+  "text": "beim letzten mal auf dem schrägbankdrücken, wie viel geschafft",
+  "labels": [
+   "lift_history"
+  ]
+ },
+ {
+  "text": "mein pulldown-gewicht vom letzten monat",
+  "labels": [
+   "lift_history"
+  ]
+ },
+ {
+  "text": "klimmzüge, wo steh ich da",
+  "labels": [
+   "lift_history"
+  ]
+ },
+ {
+  "text": "hab ich beim military press fortschritte gemacht",
+  "labels": [
+   "lift_history"
+  ]
+ },
+ {
+  "text": "welches gewicht hatte ich beim rudern vorletzte woche",
+  "labels": [
+   "lift_history"
+  ]
+ },
+ {
+  "text": "zuletzt beim hüftschub, wie viele kilo gepackt",
+  "labels": [
+   "lift_history"
+  ]
+ },
+ {
+  "text": "mein bizeps-curl, geht da was nach oben",
+  "labels": [
+   "lift_history"
+  ]
+ },
+ {
+  "text": "mein letztes training, wie war das so insgesamt",
+  "labels": [
+   "recent_training"
+  ]
+ },
+ {
+  "text": "diese woche im gym, wie oft war ich da",
+  "labels": [
+   "recent_training"
+  ]
+ },
+ {
+  "text": "was hab ich in den letzten tagen trainiert",
+  "labels": [
+   "recent_training"
+  ]
+ },
+ {
+  "text": "war das letzte training gut oder eher schwach",
+  "labels": [
+   "recent_training"
+  ]
+ },
+ {
+  "text": "volumen in den letzten wochen, wie viel hab ich gemacht",
+  "labels": [
+   "recent_training"
+  ]
+ },
+ {
+  "text": "einheiten im monat, wie viele hatte ich",
+  "labels": [
+   "recent_training"
+  ]
+ },
+ {
+  "text": "mein training läuft gerade ganz gut, oder?",
+  "labels": [
+   "recent_training"
+  ]
+ },
+ {
+  "text": "lief die session gestern ordentlich",
+  "labels": [
+   "recent_training"
+  ]
+ },
+ {
+  "text": "hab ich in letzter zeit genug trainiert",
+  "labels": [
+   "recent_training"
+  ]
+ },
+ {
+  "text": "wann hab ich zuletzt trainiert und wie",
+  "labels": [
+   "recent_training"
+  ]
+ },
+ {
+  "text": "hab ich diese woche meine beine gemacht",
+  "labels": [
+   "muscle_load"
+  ]
+ },
+ {
+  "text": "rücken kommt bei mir zu kurz, merkt man das",
+  "labels": [
+   "muscle_load"
+  ]
+ },
+ {
+  "text": "wie viele sätze für die brust hatte ich im letzten monat",
+  "labels": [
+   "muscle_load"
+  ]
+ },
+ {
+  "text": "ist meine muskulatur ausgewogen oder hab ich einen schwerpunkt",
+  "labels": [
+   "muscle_load"
+  ]
+ },
+ {
+  "text": "trizeps in letzter zeit ordentlich getroffen?",
+  "labels": [
+   "muscle_load"
+  ]
+ },
+ {
+  "text": "schultern bekommen genug arbeit, oder?",
+  "labels": [
+   "muscle_load"
+  ]
+ },
+ {
+  "text": "bauch hab ich in den letzten wochen wie oft gemacht",
+  "labels": [
+   "muscle_load"
+  ]
+ },
+ {
+  "text": "hab ich die oberschenkel zuletzt überhaupt gefordert",
+  "labels": [
+   "muscle_load"
+  ]
+ },
+ {
+  "text": "waden hab ich seit ewigkeiten nicht gemacht, oder täusche ich mich",
+  "labels": [
+   "muscle_load"
+  ]
+ },
+ {
+  "text": "welche muskelgruppe fehlt mir gerade",
+  "labels": [
+   "muscle_load"
+  ]
+ },
+ {
+  "text": "was steht heute im trainingsplan",
+  "labels": [
+   "plan"
+  ]
+ },
+ {
+  "text": "welche übungen kommen morgen dran",
+  "labels": [
+   "plan"
+  ]
+ },
+ {
+  "text": "nächstes workout, was ist das?",
+  "labels": [
+   "plan"
+  ]
+ },
+ {
+  "text": "trainingstag morgen oder pause",
+  "labels": [
+   "plan"
+  ]
+ },
+ {
+  "text": "was steht heute auf dem programm für den oberkörper",
+  "labels": [
+   "plan"
+  ]
+ },
+ {
+  "text": "welcher tag kommt nach dem pull-tag",
+  "labels": [
+   "plan"
+  ]
+ },
+ {
+  "text": "übermorgen muss ich was machen",
+  "labels": [
+   "plan"
+  ]
+ },
+ {
+  "text": "kannst du mir die nächste einheit aufschreiben",
+  "labels": [
+   "plan"
+  ]
+ },
+ {
+  "text": "steht heute beintraining an",
+  "labels": [
+   "plan"
+  ]
+ },
+ {
+  "text": "was hab ich am freitag im plan",
+  "labels": [
+   "plan"
+  ]
+ },
+ {
+  "text": "mein gewicht gerade, wie schwer bin ich",
+  "labels": [
+   "body"
+  ]
+ },
+ {
+  "text": "bin ich in den letzten wochen runtergegangen",
+  "labels": [
+   "body"
+  ]
+ },
+ {
+  "text": "was hab ich beim letzten wiegen angezeigt bekommen",
+  "labels": [
+   "body"
+  ]
+ },
+ {
+  "text": "meine taille, wie hat sie sich entwickelt",
+  "labels": [
+   "body"
+  ]
+ },
+ {
+  "text": "mein körperfett, wie steht das aktuell",
+  "labels": [
+   "body"
+  ]
+ },
+ {
+  "text": "gewicht geht rauf oder runter in letzter zeit",
+  "labels": [
+   "body"
+  ]
+ },
+ {
+  "text": "anfang des jahres, wie viel wog ich",
+  "labels": [
+   "body"
+  ]
+ },
+ {
+  "text": "bauchumfang beim letzten messen, was war das",
+  "labels": [
+   "body"
+  ]
+ },
+ {
+  "text": "oberarme größer geworden seit dem sommer?",
+  "labels": [
+   "body"
+  ]
+ },
+ {
+  "text": "im monatsschnitt, wie viel wiege ich",
+  "labels": [
+   "body"
+  ]
+ },
+ {
+  "text": "was ist mein proteinziel am tag",
+  "labels": [
+   "goals"
+  ]
+ },
+ {
+  "text": "eigentlich soll ich wie viele kalorien essen",
+  "labels": [
+   "goals"
+  ]
+ },
+ {
+  "text": "welches zielgewicht hab ich eingestellt",
+  "labels": [
+   "goals"
+  ]
+ },
+ {
+  "text": "was war noch mal mein ziel beim bankdrücken",
+  "labels": [
+   "goals"
+  ]
+ },
+ {
+  "text": "laut plan soll ich wie oft pro woche trainieren",
+  "labels": [
+   "goals"
+  ]
+ },
+ {
+  "text": "welche makros hab ich als ziel gesetzt",
+  "labels": [
+   "goals"
+  ]
+ },
+ {
+  "text": "was ist mein 1rm ziel für die kniebeuge",
+  "labels": [
+   "goals"
+  ]
+ },
+ {
+  "text": "bis zu welchem gewicht wollte ich eigentlich kommen",
+  "labels": [
+   "goals"
+  ]
+ },
+ {
+  "text": "ziel kohlenhydrate pro tag, wie hoch war das nochmal",
+  "labels": [
+   "goals"
+  ]
+ },
+ {
+  "text": "was ist mein fitnessziel für dieses jahr",
+  "labels": [
+   "goals"
+  ]
+ },
+ {
+  "text": "bin ich gerade auf einer leichtwoche",
+  "labels": [
+   "review_state"
+  ]
+ },
+ {
+  "text": "was hab ich bei meinem letzten wochenreview entschieden",
+  "labels": [
+   "review_state"
+  ]
+ },
+ {
+  "text": "steht bei mir noch ein wochenreview offen",
+  "labels": [
+   "review_state"
+  ]
+ },
+ {
+  "text": "in welcher woche vom comeback bin ich gerade",
+  "labels": [
+   "review_state"
+  ]
+ },
+ {
+  "text": "hab ich letzte woche wiederholt oder erleichtert",
+  "labels": [
+   "review_state"
+  ]
+ },
+ {
+  "text": "welche entscheidung hab ich im review getroffen",
+  "labels": [
+   "review_state"
+  ]
+ },
+ {
+  "text": "ist meine woche gerade als deload markiert",
+  "labels": [
+   "review_state"
+  ]
+ },
+ {
+  "text": "wie viele wochen hab ich noch bis zum ende vom wiedereinstieg",
+  "labels": [
+   "review_state"
+  ]
+ },
+ {
+  "text": "gibt's einen offenen review-eintrag für diese woche",
+  "labels": [
+   "review_state"
+  ]
+ },
+ {
+  "text": "wiedereinstieg nach der pause, welche phase ist das",
+  "labels": [
+   "review_state"
+  ]
+ },
+ {
+  "text": "meine daten aus strong importieren, wie?",
+  "labels": [
+   "app_help"
+  ]
+ },
+ {
+  "text": "wo stelle ich kg auf lb um",
+  "labels": [
+   "app_help"
+  ]
+ },
+ {
+  "text": "ein backup meiner daten erstellen, wie?",
+  "labels": [
+   "app_help"
+  ]
+ },
+ {
+  "text": "warum finde ich den export nirgends, der muss doch irgendwo sein",
+  "labels": [
+   "app_help"
+  ]
+ },
+ {
+  "text": "das design der app auf dunkel umstellen, wie?",
+  "labels": [
+   "app_help"
+  ]
+ },
+ {
+  "text": "was ist musclog iron genau",
+  "labels": [
+   "app_help"
+  ]
+ },
+ {
+  "text": "die spracheingabe, wie aktiviere ich die?",
+  "labels": [
+   "app_help"
+  ]
+ },
+ {
+  "text": "ein widget auf den startbildschirm, wie bekomme ich das",
+  "labels": [
+   "app_help"
+  ]
+ },
+ {
+  "text": "alles als datei exportieren, wie geht das",
+  "labels": [
+   "app_help"
+  ]
+ },
+ {
+  "text": "wo ändere ich die sprache der oberfläche",
+  "labels": [
+   "app_help"
+  ]
+ },
+ {
+  "text": "hab ich nach dem beintraining gestern genug protein gegessen",
+  "labels": [
+   "food_history",
+   "recent_training"
+  ]
+ },
+ {
+  "text": "was steht morgen im plan und wie läuft meine bank",
+  "labels": [
+   "plan",
+   "lift_history"
+  ]
+ },
+ {
+  "text": "ich bin auf leichtwoche, aber nimmt mein gewicht trotzdem zu",
+  "labels": [
+   "review_state",
+   "body"
+  ]
+ },
+ {
+  "text": "wie viel kalorien fehlen mir heute und was hab ich gestern gegessen",
+  "labels": [
+   "today_food",
+   "food_history"
+  ]
+ },
+ {
+  "text": "reicht mein eiweiß für mein ziel bei meinem aktuellen gewicht",
+  "labels": [
+   "goals",
+   "body"
+  ]
+ },
+ {
+  "text": "hab ich im schnitt meine kalorien eingehalten und wie oft war ich im gym",
+  "labels": [
+   "food_history",
+   "goals",
+   "recent_training"
+  ]
+ },
+ {
+  "text": "ist mein rücken bei den letzten einheiten gekommen und was ist heute dran",
+  "labels": [
+   "muscle_load",
+   "plan"
+  ]
+ },
+ {
+  "text": "wie entwickelt sich mein squat und wie schwer bin ich",
+  "labels": [
+   "lift_history",
+   "body"
+  ]
+ },
+ {
+  "text": "ist mein wochenreview offen und wie viel eiweiß hatte ich letzte woche",
+  "labels": [
+   "review_state",
+   "food_history"
+  ]
+ },
+ {
+  "text": "wie war mein training gestern und wie viel wiege ich gerade",
+  "labels": [
+   "recent_training",
+   "body"
+  ]
+ },
+ {
+  "text": "wie kam ich im comeback voran und was ist mein plan heute",
+  "labels": [
+   "review_state",
+   "plan"
+  ]
+ },
+ {
+  "text": "was hab ich heute schon gegessen und was steht danach im training",
+  "labels": [
+   "today_food",
+   "plan"
+  ]
+ },
+ {
+  "text": "kann ich heute noch was essen und passt das zu meinem ziel",
+  "labels": [
+   "today_food",
+   "goals"
+  ]
+ },
+ {
+  "text": "wie ist meine kreuzheben-steigerung und welches ziel hatte ich dafür",
+  "labels": [
+   "lift_history",
+   "goals"
+  ]
+ },
+ {
+  "text": "wie war die woche mit dem essen und hab ich das review gemacht",
+  "labels": [
+   "food_history",
+   "review_state"
+  ]
+ },
+ {
+  "text": "welche muskeln hab ich in den letzten zwei wochen trainiert, und wie hat sich mein umfang entwickelt",
+  "labels": [
+   "muscle_load",
+   "body"
+  ]
+ },
+ {
+  "text": "gewichtsziel und gewicht heute, wo steh ich",
+  "labels": [
+   "goals",
+   "body"
+  ]
+ },
+ {
+  "text": "hab ich die bank letzte woche geschafft und was ist mein ziel dafür",
+  "labels": [
+   "lift_history",
+   "goals"
+  ]
+ },
+ {
+  "text": "wie viel hab ich letzte woche gegessen und hab ich trainiert",
+  "labels": [
+   "food_history",
+   "recent_training"
+  ]
+ },
+ {
+  "text": "was steht in der nächsten einheit und welche beine hab ich letzte woche gemacht",
+  "labels": [
+   "plan",
+   "muscle_load"
+  ]
+ },
+ {
+  "text": "kann ich heute mehr essen, weil ich gestern viel trainiert habe",
+  "labels": [
+   "today_food",
+   "recent_training"
+  ]
+ },
+ {
+  "text": "ist das protein im ziel und bleibt mein gewicht gleich",
+  "labels": [
+   "goals",
+   "body"
+  ]
+ },
+ {
+  "text": "was hab ich in der leichtwoche gemacht und wie lief der bizeps",
+  "labels": [
+   "review_state",
+   "lift_history"
+  ]
+ },
+ {
+  "text": "wie viel fehlt mir heute bei kohlenhydraten und wie lief das training",
+  "labels": [
+   "today_food",
+   "recent_training"
+  ]
+ },
+ {
+  "text": "fortschritt beim bankdrücken und trainingsplan für diese woche",
+  "labels": [
+   "lift_history",
+   "plan"
+  ]
+ },
+ {
+  "text": "was hab ich am dienstag gegessen und welche muskeln hab ich danach trainiert",
+  "labels": [
+   "food_history",
+   "muscle_load"
+  ]
+ },
+ {
+  "text": "welche trainingsziele hab ich und wie viele einheiten hab ich gemacht",
+  "labels": [
+   "goals",
+   "recent_training"
+  ]
+ },
+ {
+  "text": "comeback-woche und eiweiß bisher diese woche",
+  "labels": [
+   "review_state",
+   "food_history"
+  ]
+ },
+ {
+  "text": "zeig mir meine übungen für heute und wie ich die letzte woche gegessen hab",
+  "labels": [
+   "plan",
+   "food_history"
+  ]
+ },
+ {
+  "text": "wo finde ich den export und wie viel wog ich im oktober",
+  "labels": [
+   "app_help",
+   "body"
+  ]
+ },
+ {
+  "text": "guten morgen, wie geht's dir",
+  "labels": [
+   "none"
+  ]
+ },
+ {
+  "text": "danke, das war hilfreich",
+  "labels": [
+   "none"
+  ]
+ },
+ {
+  "text": "ich brauch heute richtig motivation",
+  "labels": [
+   "none"
+  ]
+ },
+ {
+  "text": "wie viele wiederholungen bringen muskelaufbau",
+  "labels": [
+   "none"
+  ]
+ },
+ {
+  "text": "ist kreatin wirklich sicher",
+  "labels": [
+   "none"
+  ]
+ },
+ {
+  "text": "knie tut weh beim laufen, was kann das sein",
+  "labels": [
+   "none"
+  ]
+ },
+ {
+  "text": "witzig, du bist echt schlau",
+  "labels": [
+   "none"
+  ]
+ },
+ {
+  "text": "magnesium abends, sinnvoll oder nicht",
+  "labels": [
+   "none"
+  ]
+ },
+ {
+  "text": "schultern schmerzen nach dem drücken, ist das schlimm",
+  "labels": [
+   "none"
+  ]
+ },
+ {
+  "text": "kaffee vor dem training, gut oder schlecht",
+  "labels": [
+   "none"
+  ]
+ },
+ {
+  "text": "wie kann ich besser schlafen nach dem sport",
+  "labels": [
+   "none"
+  ]
+ },
+ {
+  "text": "was ist besser zum abnehmen, laufen oder radfahren",
+  "labels": [
+   "none"
+  ]
+ },
+ {
+  "text": "alles klar, danke dir",
+  "labels": [
+   "none"
+  ]
+ },
+ {
+  "text": "bin heute echt müde und unmotiviert",
+  "labels": [
+   "none"
+  ]
+ },
+ {
+  "text": "dehnen vor dem training, ja oder nein",
+  "labels": [
+   "none"
+  ]
+ },
+ {
+  "text": "wie viel wasser braucht man beim krafttraining",
+  "labels": [
+   "none"
+  ]
+ },
+ {
+  "text": "seitenstechen beim joggen, was hilft",
+  "labels": [
+   "none"
+  ]
+ },
+ {
+  "text": "wo gibt's gute tipps für gesunde snacks allgemein",
+  "labels": [
+   "none"
+  ]
+ },
+ {
+  "text": "wie erkenne ich eine überlastung",
+  "labels": [
+   "none"
+  ]
+ },
+ {
+  "text": "hast du einen tipp gegen heißhunger am abend",
+  "labels": [
+   "none"
+  ]
+ },
+ {
+  "text": "und die woche davor?",
+  "labels": []
+ },
+ {
+  "text": "was ist mit gestern?",
+  "labels": []
+ },
+ {
+  "text": "und beim bankdrücken?",
+  "labels": []
+ },
+ {
+  "text": "ok, und eiweiß?",
+  "labels": []
+ },
+ {
+  "text": "wie sieht es mit fett aus?",
+  "labels": []
+ },
+ {
+  "text": "und wenn ich das weglasse?",
+  "labels": []
+ },
+ {
+  "text": "und im juli?",
+  "labels": []
+ },
+ {
+  "text": "dann noch die kniebeuge?",
+  "labels": []
+ },
+ {
+  "text": "und heute abend?",
+  "labels": []
+ },
+ {
+  "text": "was ist mit dem rest?",
+  "labels": []
+ }
+]

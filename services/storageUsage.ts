@@ -9,7 +9,7 @@ import { Platform } from 'react-native';
 
 import { DATABASE_NAME } from '@/constants/database';
 import { getStoredBackups } from '@/database/preMigrationBackup';
-import { deleteLocalModel, getLocalModelRoot } from '@/services/localModels/modelStore';
+import { deleteAllLocalAiModels, getLocalModelRoot } from '@/services/localModels/modelStore';
 import {
   type CacheEntry,
   type ClearableStorageCategoryId,
@@ -203,7 +203,7 @@ async function clearExerciseImages(): Promise<number> {
 async function clearLocalAiModels(): Promise<number> {
   const root = getLocalModelRoot();
   const before = root ? await sizeOf(root) : 0;
-  await deleteLocalModel();
+  await deleteAllLocalAiModels();
 
   return before;
 }

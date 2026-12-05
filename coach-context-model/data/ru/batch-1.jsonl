@@ -1,0 +1,135 @@
+{"text":"сколько я уже съел сегодня калорий","labels":["today_food"],"batch":1}
+{"text":"что я ел сегодня на завтрак","labels":["today_food"],"batch":1}
+{"text":"сегодня еще можно впихнуть перекус или уже нет","labels":["today_food"],"batch":1}
+{"text":"сколько белка я набрал за сегодня","labels":["today_food"],"batch":1}
+{"text":"хватит ли мне калорий на ужин если я уже пообедал","labels":["today_food"],"batch":1}
+{"text":"че я сегодня жрал вообще","labels":["today_food"],"batch":1}
+{"text":"сколько углеводов осталось на сегодня","labels":["today_food"],"batch":1}
+{"text":"выпил сегодня две чашки кофе с молоком, это сколько ккал","labels":["today_food"],"batch":1}
+{"text":"сколько жиров у меня за сегодня","labels":["today_food"],"batch":1}
+{"text":"осталось ли что-нибудь из нормы по калориям на сегодня","labels":["today_food"],"batch":1}
+{"text":"вчера сколько белка съел","labels":["food_history"],"batch":1}
+{"text":"в понедельник я почти ничего не ел, так и было?","labels":["food_history"],"batch":1}
+{"text":"какая у меня была средняя калорийность за прошлую неделю","labels":["food_history"],"batch":1}
+{"text":"на прошлой неделе я белок добирал нормально?","labels":["food_history"],"batch":1}
+{"text":"три дня назад что я ел на обед","labels":["food_history"],"batch":1}
+{"text":"я в этом месяце ел больше сладкого или меньше","labels":["food_history"],"batch":1}
+{"text":"пару дней назад был на пицце, сколько там было калорий в общем за день","labels":["food_history"],"batch":1}
+{"text":"во вторник сколько жиров накрутил","labels":["food_history"],"batch":1}
+{"text":"за последние 7 дней я в среднем сколько углеводов ел","labels":["food_history"],"batch":1}
+{"text":"ну и как у меня было с едой в пятницу","labels":["food_history"],"batch":1}
+{"text":"как у меня жим лежа идет последнее время","labels":["lift_history"],"batch":1}
+{"text":"какой вес я последний раз приседал","labels":["lift_history"],"batch":1}
+{"text":"стал ли я сильнее в становой за месяц","labels":["lift_history"],"batch":1}
+{"text":"сколько я в прошлый раз выжал на жиме","labels":["lift_history"],"batch":1}
+{"text":"мой рекорд по подтягиваниям какой","labels":["lift_history"],"batch":1}
+{"text":"как там мои выходы по тяге, растут?","labels":["lift_history"],"batch":1}
+{"text":"что я делал на плечах в прошлый раз, сколько кг","labels":["lift_history"],"batch":1}
+{"text":"блин, как моя качалка на бицухе, прогресс есть","labels":["lift_history"],"batch":1}
+{"text":"какой у меня вес был на тяге верхнего блока в прошлый раз","labels":["lift_history"],"batch":1}
+{"text":"у меня стабильно идет присед или топчусь на месте","labels":["lift_history"],"batch":1}
+{"text":"как прошла моя последняя тренировка","labels":["recent_training"],"batch":1}
+{"text":"сколько раз я на этой неделе вообще тренировался","labels":["recent_training"],"batch":1}
+{"text":"что я делал в зале за последние дни","labels":["recent_training"],"batch":1}
+{"text":"нормально ли я тренируюсь в последнее время","labels":["recent_training"],"batch":1}
+{"text":"какой объем у меня был за прошлую неделю","labels":["recent_training"],"batch":1}
+{"text":"сколько тренировок я сделал за месяц","labels":["recent_training"],"batch":1}
+{"text":"как там мои последние занятия, норм получились","labels":["recent_training"],"batch":1}
+{"text":"давно я не тренировался? когда была последняя тренировка","labels":["recent_training"],"batch":1}
+{"text":"тренировка в субботу была тяжелая вообще?","labels":["recent_training"],"batch":1}
+{"text":"сколько сетов я накрутил за последнюю неделю","labels":["recent_training"],"batch":1}
+{"text":"ногам на этой неделе досталось или нет","labels":["muscle_load"],"batch":1}
+{"text":"я давно не работал над спиной, это заметно?","labels":["muscle_load"],"batch":1}
+{"text":"сколько подходов на грудь я сделал за неделю","labels":["muscle_load"],"batch":1}
+{"text":"балансирую ли я мышцы или перекос идет","labels":["muscle_load"],"batch":1}
+{"text":"прокачал ли я трицепс за последнее время","labels":["muscle_load"],"batch":1}
+{"text":"хватает ли мне нагрузки на плечи","labels":["muscle_load"],"batch":1}
+{"text":"тренирую ли я пресс нормально","labels":["muscle_load"],"batch":1}
+{"text":"задели ли мы квадрицепсы в прошлой тренировке","labels":["muscle_load"],"batch":1}
+{"text":"надо ли мне качнуть икры, я их вообще трогаю","labels":["muscle_load"],"batch":1}
+{"text":"какие мышцы я недогружаю в последние недели","labels":["muscle_load"],"batch":1}
+{"text":"что у меня сегодня по плану в зале","labels":["plan"],"batch":1}
+{"text":"какая тренировка завтра","labels":["plan"],"batch":1}
+{"text":"что стоит в следующей тренировке","labels":["plan"],"batch":1}
+{"text":"на завтра что у меня запланировано","labels":["plan"],"batch":1}
+{"text":"какие упражнения в дне ног","labels":["plan"],"batch":1}
+{"text":"в какой день у меня спина","labels":["plan"],"batch":1}
+{"text":"че там у меня по расписанию на сегодня","labels":["plan"],"batch":1}
+{"text":"что делаю на этой неделе по программе","labels":["plan"],"batch":1}
+{"text":"через два дня какая тренировка","labels":["plan"],"batch":1}
+{"text":"скинь план на завтрашний день","labels":["plan"],"batch":1}
+{"text":"сколько я вешу сейчас","labels":["body"],"batch":1}
+{"text":"я за месяц похудел или нет","labels":["body"],"batch":1}
+{"text":"какой у меня был вес в прошлый раз на взвешивании","labels":["body"],"batch":1}
+{"text":"как изменилась талия за последние недели","labels":["body"],"batch":1}
+{"text":"процент жира у меня сейчас какой","labels":["body"],"batch":1}
+{"text":"вес растет или падает последнее время","labels":["body"],"batch":1}
+{"text":"объем бицепса мерил в прошлом месяце, сколько","labels":["body"],"batch":1}
+{"text":"сколько я весил в начале года","labels":["body"],"batch":1}
+{"text":"бедра уменьшились за месяц?","labels":["body"],"batch":1}
+{"text":"какая у меня норма белка в день","labels":["goals"],"batch":1}
+{"text":"сколько калорий мне ставили на цель","labels":["goals"],"batch":1}
+{"text":"к какому весу я вообще стремлюсь","labels":["goals"],"batch":1}
+{"text":"напомни мою цель по жиму","labels":["goals"],"batch":1}
+{"text":"сколько тренировок в неделю я должен делать по цели","labels":["goals"],"batch":1}
+{"text":"какие у меня макросы в таргете","labels":["goals"],"batch":1}
+{"text":"цель по приседу какая стоит","labels":["goals"],"batch":1}
+{"text":"до какого веса мне надо дойти","labels":["goals"],"batch":1}
+{"text":"что у меня за фитнес цель вообще","labels":["goals"],"batch":1}
+{"text":"сколько углеводов мне разрешено в день","labels":["goals"],"batch":1}
+{"text":"я сейчас на облегченной неделе или нет","labels":["review_state"],"batch":1}
+{"text":"что я решил в прошлый раз на обзоре недели","labels":["review_state"],"batch":1}
+{"text":"есть ли у меня незавершенный недельный обзор","labels":["review_state"],"batch":1}
+{"text":"на какой неделе возвращения я сейчас","labels":["review_state"],"batch":1}
+{"text":"повтор прошлой недели я выбрал или облегчение","labels":["review_state"],"batch":1}
+{"text":"ну и что я там выбрал в обзоре, повтор или нет","labels":["review_state"],"batch":1}
+{"text":"сколько недель осталось до конца возвращения после перерыва","labels":["review_state"],"batch":1}
+{"text":"у меня сейчас режим возвращения после паузы какой этап","labels":["review_state"],"batch":1}
+{"text":"обзор недели ждет меня?","labels":["review_state"],"batch":1}
+{"text":"облегченная неделя у меня была на прошлой неделе?","labels":["review_state"],"batch":1}
+{"text":"как импортировать тренировки из Strong","labels":["app_help"],"batch":1}
+{"text":"где поменять кг на фунты","labels":["app_help"],"batch":1}
+{"text":"как сделать бэкап данных","labels":["app_help"],"batch":1}
+{"text":"как отсканировать штрихкод продукта","labels":["app_help"],"batch":1}
+{"text":"как поставить другую тему оформления","labels":["app_help"],"batch":1}
+{"text":"что такое Musclog Iron и чем отличается от бесплатного","labels":["app_help"],"batch":1}
+{"text":"где включить голосовой ввод","labels":["app_help"],"batch":1}
+{"text":"как вынести виджет на главный экран телефона","labels":["app_help"],"batch":1}
+{"text":"как экспортировать данные в файл","labels":["app_help"],"batch":1}
+{"text":"где сменить язык приложения","labels":["app_help"],"batch":1}
+{"text":"съел ли я достаточно белка после вчерашней тренировки ног","labels":["food_history","recent_training"],"batch":1}
+{"text":"какой у меня план на завтра и как идет жим лежа","labels":["plan","lift_history"],"batch":1}
+{"text":"я на облегченной неделе, а вес вообще меняется","labels":["review_state","body"],"batch":1}
+{"text":"сколько калорий осталось сегодня и что ел вчера","labels":["today_food","food_history"],"batch":1}
+{"text":"хватает ли мне белка до моей цели при нынешнем весе","labels":["goals","body"],"batch":1}
+{"text":"в среднем за неделю я укладываюсь в норму калорий?","labels":["food_history","goals"],"batch":1}
+{"text":"качаю ли я спину и что там в пятничной тренировке","labels":["muscle_load","plan"],"batch":1}
+{"text":"как мой присед за месяц и сколько я сейчас вешу","labels":["lift_history","body"],"batch":1}
+{"text":"есть ли незавершенный обзор недели и сколько белка за неделю было","labels":["review_state","food_history"],"batch":1}
+{"text":"как прошла тренировка спины и сколько сейчас вешу","labels":["recent_training","body"],"batch":1}
+{"text":"в каком я режиме возвращения и что у меня сегодня в плане","labels":["review_state","plan"],"batch":1}
+{"text":"вчера переел или нет и как с этим сегодня","labels":["food_history","today_food"],"batch":1}
+{"text":"как тяга идет и как менялся мой вес за месяц","labels":["lift_history","body"],"batch":1}
+{"text":"как импортировать тренировки и где потом их посмотреть","labels":["app_help","recent_training"],"batch":1}
+{"text":"какой мой рекорд по жиму и какая цель стоит","labels":["lift_history","goals"],"batch":1}
+{"text":"спасибо большое, помогло","labels":["none"],"batch":1}
+{"text":"мотивируй меня, сегодня лень жутко","labels":["none"],"batch":1}
+{"text":"я вчера растянул спину, что делать","labels":["none"],"batch":1}
+{"text":"ахах ну ты и умный","labels":["none"],"batch":1}
+{"text":"какой белок лучше для утра, творог или яйца","labels":["none"],"batch":1}
+{"text":"стоит ли делать кардио натощак","labels":["none"],"batch":1}
+{"text":"спина болит после приседа, это нормально?","labels":["none"],"batch":1}
+{"text":"а ты вообще кто","labels":["none"],"batch":1}
+{"text":"доброе утро!","labels":["none"],"batch":1}
+{"text":"нормально ли спать 6 часов если качаюсь","labels":["none"],"batch":1}
+{"text":"пожелай мне удачи на соревнованиях","labels":["none"],"batch":1}
+{"text":"зачем нужна растяжка после тренировки","labels":["none"],"batch":1}
+{"text":"а за прошлую неделю?","labels":[],"batch":1}
+{"text":"и что насчет вчера","labels":[],"batch":1}
+{"text":"ок, а белок?","labels":[],"batch":1}
+{"text":"а если без соуса?","labels":[],"batch":1}
+{"text":"и сколько это в граммах","labels":[],"batch":1}
+{"text":"а в понедельник?","labels":[],"batch":1}
+{"text":"ну а тогда?","labels":[],"batch":1}
+{"text":"и приседы тоже?","labels":[],"batch":1}
+{"text":"а на сегодня как?","labels":[],"batch":1}

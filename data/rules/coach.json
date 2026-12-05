@@ -1,0 +1,49 @@
+{
+  "routing": {
+    "labelThreshold": 0.4,
+    "labelThresholdOverrides": {},
+    "maxLabels": 3,
+    "followUpMaxWords": 4,
+    "followUpMode": "carry"
+  },
+  "budget": {
+    "historyShare": 0.3,
+    "replyShare": 0.15,
+    "minDataChars": 600,
+    "fixedPromptChars": 2000,
+    "cloudFixedPromptChars": 6000
+  },
+  "priority": [
+    "lift_history",
+    "food_history",
+    "today_food",
+    "plan",
+    "recent_training",
+    "body",
+    "goals",
+    "review_state",
+    "muscle_load",
+    "app_help"
+  ],
+  "retrieval": {
+    "foodHistoryDefaultDays": 7,
+    "dateMaxDaysAgo": 60,
+    "planExercises": 8,
+    "foodDayMaxItems": 12,
+    "liftSessionsLong": 5,
+    "liftSessionsShort": 2,
+    "recentTrainingLong": 4,
+    "recentTrainingShort": 2,
+    "muscleLoadTopLong": 6,
+    "muscleLoadTopShort": 3,
+    "appHelpTopKLong": 3,
+    "appHelpTopKShort": 1,
+    "appHelpMinScore": 0.8,
+    "exerciseMinScore": 0.8,
+    "exerciseMinMargin": 0.02,
+    "exerciseSingleWordMinChars": 5
+  },
+  "prompt": {
+    "cantSeeRule": true
+  }
+}

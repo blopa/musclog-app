@@ -43,8 +43,7 @@
       "delete": {
         "title": "Usunąć model?",
         "message": "AI na urządzeniu przestanie działać, dopóki ponownie nie pobierzesz modelu. Twoje dane nie zostaną zmienione.",
-        "messageWithTextModel": "AI na urządzeniu przestanie działać, dopóki ponownie nie pobierzesz modelu. Opcjonalny model do czatu również zostanie usunięty. Twoje dane nie zostaną zmienione.",
-        "messageWithAddOns": "AI na urządzeniu przestanie działać, dopóki ponownie nie pobierzesz modelu. Opcjonalne pliki do pobrania również zostaną usunięte. Twoje dane nie zostaną zmienione."
+        "messageWithTextModel": "AI na urządzeniu przestanie działać, dopóki ponownie nie pobierzesz modelu. Opcjonalny model do czatu również zostanie usunięty. Twoje dane nie zostaną zmienione."
       },
       "import": {
         "button": "Importuj z plików",
@@ -68,17 +67,17 @@
       }
     },
     "routerModel": {
-      "heading": "Opcjonalnie: lepsze polecenia głosowe",
-      "description": "Mały model, który pewniej rozpoznaje, o jaką czynność chodzi. Drugi model nadal odczytuje szczegóły, na przykład posiłek lub produkt.",
+      "heading": "Zalecane: inteligentne kierowanie",
+      "description": "Mały model, który czyta, o co prosisz, i rozumie, co masz na myśli, bezpośrednio na telefonie. Wybiera czynność dla poleceń głosowych i pomaga AI, jakiejkolwiek używasz, sprawdzić tylko tę część Twoich danych, której dotyczy pytanie. Szczegóły, na przykład posiłek lub produkt, nadal odczytuje AI.",
       "state": {
-        "ready": "Gotowe. Wybiera czynność dla Twoich poleceń głosowych."
+        "ready": "Gotowe. Inteligentne kierowanie pomaga poleceniom głosowym i AI korzystać z Twoich danych."
       },
       "actions": {
-        "delete": "Usuń model głosowy"
+        "delete": "Usuń inteligentne kierowanie"
       },
       "delete": {
-        "title": "Usunąć model głosowy?",
-        "message": "Polecenia głosowe działają jak wcześniej. Twoje dane nie zostaną zmienione."
+        "title": "Usunąć inteligentne kierowanie?",
+        "message": "Polecenia głosowe działają jak dotąd. Twoje dane nie zostaną zmienione."
       }
     },
     "textModel": {

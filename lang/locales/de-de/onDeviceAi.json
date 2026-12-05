@@ -43,8 +43,7 @@
       "delete": {
         "title": "Modell löschen?",
         "message": "KI auf diesem Gerät funktioniert erst wieder, wenn du das Modell erneut herunterlädst. Deine Daten bleiben unverändert.",
-        "messageWithTextModel": "KI auf diesem Gerät funktioniert erst wieder, wenn du das Modell erneut herunterlädst. Das optionale Chatmodell wird ebenfalls gelöscht. Deine Daten bleiben unverändert.",
-        "messageWithAddOns": "KI auf diesem Gerät funktioniert erst wieder, wenn du das Modell erneut herunterlädst. Die optionalen Downloads werden ebenfalls gelöscht. Deine Daten bleiben unverändert."
+        "messageWithTextModel": "KI auf diesem Gerät funktioniert erst wieder, wenn du das Modell erneut herunterlädst. Das optionale Chatmodell wird ebenfalls gelöscht. Deine Daten bleiben unverändert."
       },
       "import": {
         "button": "Aus Dateien importieren",
@@ -68,17 +67,17 @@
       }
     },
     "routerModel": {
-      "heading": "Optional: bessere Sprachbefehle",
-      "description": "Ein kleines Modell, das zuverlässiger erkennt, welche Aktion du gemeint hast. Das andere Modell liest weiterhin die Details, etwa die Mahlzeit oder das Lebensmittel.",
+      "heading": "Empfohlen: intelligentes Routing",
+      "description": "Ein kleines Modell, das liest, was du fragst, und versteht, was du meinst, auf deinem Gerät. Es wählt die Aktion für deine Sprachbefehle und hilft der KI, egal welche KI du nutzt, nur den Teil deiner Daten anzuschauen, um den es in einer Frage geht. Die Details, etwa die Mahlzeit oder das Lebensmittel, liest weiterhin die KI.",
       "state": {
-        "ready": "Bereit. Es wählt die Aktion für deine Sprachbefehle aus."
+        "ready": "Bereit. Intelligentes Routing hilft Sprachbefehlen und der Nutzung deiner Daten durch die KI."
       },
       "actions": {
-        "delete": "Sprachmodell löschen"
+        "delete": "Intelligentes Routing löschen"
       },
       "delete": {
-        "title": "Sprachmodell löschen?",
-        "message": "Sprachbefehle funktionieren wie vorher. Deine Daten bleiben unverändert."
+        "title": "Intelligentes Routing löschen?",
+        "message": "Sprachbefehle funktionieren wie bisher. Deine Daten bleiben unverändert."
       }
     },
     "textModel": {

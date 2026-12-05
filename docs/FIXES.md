@@ -16,18 +16,22 @@ died when a model download started, in `dispatch_assert_queue_fail` under
 that isolation and traps; earlier iOS versions did not. The module's own `OnCreate` already hops to
 the main actor for the same lookup, the getter was missed.
 
-**Fix**: `patches/expo-file-system+58.0.15.patch` registers the session on the main queue
-(`DispatchQueue.main.sync` + `MainActor.assumeIsolated`). Pinned by
-`utils/__tests__/expoFileSystemPatch.test.ts`. Remove the patch (and its test) once an
-`expo-file-system` release does the lookup on the main actor itself; check on every Expo upgrade.
+**Fix**: `expo-file-system` 58.0.16 (expo/expo#54441). `FileSystemBackgroundSessionHandler` stores
+itself in `subscriberDidRegister()`, which `ExpoAppDelegateSubscriberRepository.registerSubscriber`
+calls on the main thread at launch (`EXAppDelegatesLoader`'s `+load`), and the background session
+getter and `FileSystemDownloadTask` read that `current` reference instead of the main-actor
+repository. Pinned by `utils/__tests__/expoFileSystemBackgroundSession.test.ts`, which fails against
+58.0.15. Until then a Musclog patch hopped to the main queue in the getter only; it, its test and the
+iOS `buildFromSource` entry below were removed on 2026-12-04, after checking that the 58.0.16
+prebuilt `ExpoFileSystem.xcframework` contains the fix.
 
 **The patch alone did nothing (build 372 crashed the same way, 2026-12-02).** `ios/Podfile` turns on
 `EXPO_USE_PRECOMPILED_MODULES`, so CocoaPods linked Expo's prebuilt `ExpoFileSystem.xcframework`
 and never compiled the patched Swift (the crash frames point at
-`/expo-src/.../.expo-prebuild/generated/...`, Expo's build machine). `package.json` now sets
-`expo.autolinking.ios.buildFromSource: ["expo-file-system"]`, and `Podfile.lock` lists
-`ExpoFileSystem` by `:path` instead of `:podspec`. **Any patch to an Expo module's iOS code needs
-its package in that list**, the same as `expo-secure-store` on Android.
+`/expo-src/.../.expo-prebuild/generated/...`, Expo's build machine). While the patch existed,
+`package.json` set `expo.autolinking.ios.buildFromSource: ["expo-file-system"]`, which makes
+`Podfile.lock` list the pod by `:path` instead of `:podspec`. **Any patch to an Expo module's iOS
+code needs its package in that list**, the same as `expo-secure-store` on Android.
 
 ## Recording from the camera button never saw the finger lift (2026-11-30)
 
@@ -2166,6 +2170,24 @@ shows no price when the lookup returns null.
 stage. The failure kind stays `unknown`; only the report decision reads the code. Other store codes in the price
 stage are still reported.
 
+## Premium enroll reported a gateway answering in the Worker's place (2026-12-04)
+
+### Symptom
+
+Sentry `premium-enroll-unavailable` with `http_status` 504 during a restore, release 2.19.11. The Worker never
+answers enroll with 504 (its RevenueCat calls time out at 10 s and become `503 entitlement_unavailable`, and an
+unexpected throw becomes `503 hosted_disabled`, both with the JSON error envelope). A 504 with no envelope came
+from a proxy, carrier or edge gateway between the phone and the Worker: the connection failing, which is not
+reported when it shows up as a dropped request.
+
+### Fix
+
+`isUnanswered` (`utils/premium/premiumState.ts`) marks an HTTP failure whose body carries no Worker error code;
+the enroll/session flows return it as `unanswered: true` and the usage/config calls pass it to the report.
+`premiumFailureReport` drops an `unavailable` that is unanswered with status 502, 503 or 504. The failure kind
+stays `unavailable`, so the screen still says "unavailable right now, try again later", never "you're offline".
+A bare 500 without the envelope is still reported: that is what the edge shows when the Worker cannot run.
+
 ## Supporter offer lookup reported Google Play's own problems (2026-12-01)
 
 ### Symptom
@@ -2179,7 +2201,23 @@ signed out is not something Musclog can fix, and the sheet already says it could
 `supporterFailureReport` (`utils/supporter/supporterReport.ts`) does not send a report whose store code is 2 or
 16 (RevenueCat's own backend), at every supporter stage. The failure stays `failed`, so the screen says the prices
 did not load or the purchase did not go through, never that the person is offline. Other store codes are still
-reported. The Premium price lookup still reports code 2 (`premiumFailureReport` has no rule for it).
+reported. The Premium side followed on 2026-12-04 (next entry).
+
+## Premium price lookup reported Google Play's own problems (2026-12-04)
+
+### Symptom
+
+Sentry `premium-price-unknown` with `store_error_code` 2 (`STORE_PROBLEM_ERROR`) from an Android emulator on
+release 2.19.11, hours after the build was uploaded (Play's pre-launch report). It is the Supporter case above on
+the Iron paywall: Google Billing was unavailable, disconnected, timed out or failed, and the paywall already shows
+no price when the lookup returns null.
+
+### Fix
+
+`premiumFailureReport` leaves out code 2 at every stage, like 3, 5 and 16, so the Iron and Supporter reports agree
+on which store codes are the store's fault. The failure kind stays `unknown`, `purchase_failed` or
+`restore_failed`; only the report reads the code. Other store codes (such as `PURCHASE_INVALID_ERROR` 4 and
+`CONFIGURATION_ERROR` 23, which point at Musclog's own setup) are still reported.
 
 ## Premium purchase and restore reported RevenueCat's own outage (2026-12-01)
 
@@ -2234,3 +2272,17 @@ delete those EAS variables too.
 **Root cause:** the package ships no `"."` export (only subpaths), and its published types omit the `audioCtx` transcribe option, which works natively.
 
 **Guard:** `services/speech/localSpeechRuntime.ts` loads it with `require('whisper.rn/index')` and a LOCAL type for the small surface used; never add a type import or an ambient `.d.ts` for it. The runtime is lazy, so a build without the native module only fails when a person starts local recognition. Not verified on a device: the Android build compiles whisper.cpp from source (NDK and CMake needed), iOS needs `pod install` (`@fugood/react-native-audio-pcm-stream` too), and 0.7.4's changelog mentions React Native 0.87, not 0.88.1.
+
+## The pager crashed with "Cannot locate windowRecomposer" after its modal was replaced (2.18.1 to 2.19.8)
+
+### Symptom
+
+Sentry WORKOUT-MP, fatal on Android: `IllegalStateException: Cannot locate windowRecomposer; View ComposeView{…} is not attached to a window`, thrown from `Handler.handleCallback`. Retraced with the build's own R8 mapping (matched by `pg_map_id`), the stack is `ComposePagerView.onAttachedToWindow`'s posted lambda → `measureAndLayoutComposeView` → `measureComposeView` → `View.measure` → `AbstractComposeView.onMeasure` → `ensureCompositionCreated` → `windowRecomposer`. One person crashed twice in a row; the crashing view was the pager in `AddUserMetricEntryModal` at its 480 dp fallback height, so it had just been mounted.
+
+### Root cause
+
+`react-native-pager-view` 9 (a Compose `HorizontalPager` since the Expo 58 migration) posts a measure of its `ComposeView` from `onAttachedToWindow` without checking that anything is still there to measure. When the pager is detached and dropped before that post runs, `onDropViewInstance` → `dispose()` has already disposed the composition, and Compose's `onMeasure` tries to create a new one from the window's recomposer, which a detached view cannot reach. `FullScreenModal` opens a modal by mounting its content once and replacing it at once with a new `key` (`modalInstance`), so every open of a modal that stays mounted (`BodyMetricsHistoryModal` → Add entry) creates and drops a pager. Every pager-view release up to 10.0.3 and `main` have the same post; 10.0's `layoutAtCurrentSize` and the open PR #1264 guard their own posts with `hasComposition`.
+
+### Fix
+
+`patches/react-native-pager-view+9.0.7.patch` runs the posted measure only while `composeView?.hasComposition == true`, the guard upstream uses for its other posts. The library compiles from source, so `patch-package` covers local and EAS builds. `utils/__tests__/pagerViewAttachMeasurePatch.test.ts` fails when the guard is missing or the installed version changes; on an upgrade, check whether upstream guards this post before porting the patch.

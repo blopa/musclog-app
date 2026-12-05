@@ -18,7 +18,6 @@ import {
   deleteLocalModel,
   type LocalModelStore,
   localModelStore,
-  localRouterStore,
   localTextModelStore,
 } from '@/services/localModels/modelStore';
 import {
@@ -120,13 +119,9 @@ export function LocalModelCard({
   const isMain = variant === 'main';
   const model = useLocalModel(store);
   const textModel = useLocalModel(localTextModelStore);
-  const routerModel = useLocalModel(localRouterStore);
   const textModelInstalled = isMain && textModel.state.kind !== 'notInstalled';
-  const routerInstalled = isMain && routerModel.state.kind !== 'notInstalled';
   let deleteMessageKey = keys.deleteMessage;
-  if (routerInstalled) {
-    deleteMessageKey = 'onDeviceAi.model.delete.messageWithAddOns';
-  } else if (textModelInstalled) {
+  if (textModelInstalled) {
     deleteMessageKey = 'onDeviceAi.model.delete.messageWithTextModel';
   }
 

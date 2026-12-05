@@ -1,0 +1,133 @@
+/**
+ * @jest-environment jsdom
+ */
+
+import { render, screen, waitFor } from '@testing-library/react';
+
+import { WorkoutSessionHistoryModal } from '@/components/modals/WorkoutSessionHistoryModal';
+import { WorkoutProgressionService } from '@/database/services/WorkoutProgressionService';
+
+jest.mock('react-i18next', () => ({
+  initReactI18next: { type: '3rdParty', init: () => undefined },
+  useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en-US' } }),
+}));
+jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
+jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({ units: 'metric' }) }));
+jest.mock('@/hooks/useExerciseUserSettings', () => ({
+  useExerciseUserSettings: () => ({ unitsFor: () => 'metric' }),
+}));
+jest.mock('@/hooks/useFormatAppNumber', () => ({
+  useFormatAppNumber: () => ({
+    locale: 'en-US',
+    formatInteger: (n: number) => String(n),
+    formatNumber: (n: number) => String(n),
+  }),
+}));
+jest.mock('@/hooks/useNativeShareText', () => ({
+  useNativeShareText: () => ({ shareText: jest.fn() }),
+}));
+jest.mock('@/hooks/useSessionTotalTime', () => ({
+  useSessionTotalTime: () => ({ hours: 0, minutes: 0, seconds: 0 }),
+}));
+jest.mock('@/hooks/useSubModalVisibility', () => ({
+  useSubModalVisibility: () => [false, jest.fn()],
+}));
+jest.mock('@/hooks/useTemplateHasSessions', () => ({ useTemplateHasSessions: () => false }));
+jest.mock('@/utils/snackbarService', () => ({ showSnackbar: jest.fn() }));
+jest.mock('@/database/services/UserMetricService', () => ({
+  UserMetricService: { getUserBodyWeightKgForVolume: () => Promise.resolve(80) },
+}));
+jest.mock('@/database/services/WorkoutProgressionService', () => ({
+  WorkoutProgressionService: { projectTemplate: jest.fn() },
+}));
+jest.mock('@/components/modals/FullScreenModal', () => ({
+  FullScreenModal: ({ visible, children }: { visible: boolean; children: React.ReactNode }) =>
+    visible ? <div>{children}</div> : null,
+}));
+jest.mock('@/components/modals/PastWorkoutsHistoryModal', () => ({
+  __esModule: true,
+  default: () => null,
+}));
+jest.mock('@/components/theme/Button', () => ({
+  Button: ({ label }: { label: string }) => <button>{label}</button>,
+}));
+jest.mock('@/components/workout/WorkoutRecommendationList', () => ({
+  WorkoutRecommendationList: ({
+    recommendations,
+  }: {
+    recommendations: { templateExerciseId: string; exercise: { name: string } }[];
+  }) => (
+    <div>
+      {recommendations.map((row) => (
+        <p key={row.templateExerciseId}>{`recommended:${row.exercise.name}`}</p>
+      ))}
+    </div>
+  ),
+}));
+jest.mock('@/components/WorkoutHistoryExerciseItem', () => ({
+  ExerciseItem: ({
+    exercise,
+  }: {
+    exercise: { name: string; sets: { reps: number; weight: number }[] };
+  }) => (
+    <p>{`planned:${exercise.name}:${exercise.sets.map((s) => `${s.weight}x${s.reps}`).join(',')}`}</p>
+  ),
+}));
+
+const projectTemplate = WorkoutProgressionService.projectTemplate as jest.Mock;
+
+const template = { id: 'tpl-a', name: 'Workout A', description: 'Push day' };
+const exercises = [
+  { id: 'ex-bench', name: 'Bench Press', equipmentType: 'barbell', loadMultiplier: 1 },
+  { id: 'ex-row', name: 'Barbell Row', equipmentType: 'barbell', loadMultiplier: 1 },
+];
+const templateSets = [
+  { id: 's1', exerciseId: 'ex-bench', setOrder: 1, targetWeight: 60, targetReps: 8 },
+  { id: 's2', exerciseId: 'ex-bench', setOrder: 2, targetWeight: 60, targetReps: 8 },
+  { id: 's3', exerciseId: 'ex-row', setOrder: 3, targetWeight: 50, targetReps: 10 },
+];
+
+function renderPreview() {
+  render(
+    <WorkoutSessionHistoryModal
+      visible
+      onClose={jest.fn()}
+      isPreview
+      workoutTemplate={template as never}
+      templateSets={templateSets as never}
+      templateExercises={[{ exerciseId: 'ex-bench' }, { exerciseId: 'ex-row' }]}
+      exercises={exercises as never}
+    />
+  );
+}
+
+describe('WorkoutSessionHistoryModal preview', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('shows the planned exercises and sets when there is no projection (comeback ramp)', async () => {
+    projectTemplate.mockResolvedValue([]);
+    renderPreview();
+
+    expect(await screen.findByText('planned:Bench Press:60x8,60x8')).toBeTruthy();
+    expect(screen.getByText('planned:Barbell Row:50x10')).toBeTruthy();
+  });
+
+  it('shows the planned exercises when the projection fails', async () => {
+    projectTemplate.mockRejectedValue(new Error('boom'));
+    renderPreview();
+
+    expect(await screen.findByText('planned:Bench Press:60x8,60x8')).toBeTruthy();
+  });
+
+  it('shows the recommendations instead of the plan when there are some', async () => {
+    projectTemplate.mockResolvedValue([
+      { templateExerciseId: 'te-1', exercise: { name: 'Bench Press' } },
+    ]);
+    renderPreview();
+
+    expect(await screen.findByText('recommended:Bench Press')).toBeTruthy();
+    await waitFor(() => expect(screen.queryByText(/^planned:/)).toBeNull());
+  });
+});

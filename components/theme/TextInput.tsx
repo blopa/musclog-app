@@ -1,4 +1,5 @@
 import classNames from 'classnames';
+import type { LucideIcon } from 'lucide-react-native';
 import { forwardRef, ReactNode, useImperativeHandle, useMemo, useRef } from 'react';
 import {
   Animated,
@@ -12,6 +13,15 @@ import {
 
 import { useTheme } from '@/hooks/useTheme';
 
+import { IconButton } from './IconButton';
+
+export type TextInputAction = {
+  icon: LucideIcon;
+  accessibilityLabel: string;
+  onPress: () => void;
+  color?: string;
+};
+
 type TestInputProps = {
   label: ReactNode;
   value: string;
@@ -20,6 +30,7 @@ type TestInputProps = {
   keyboardType?: 'default' | 'email-address' | 'numeric';
   inputMode?: InputModeOptions;
   icon?: ReactNode;
+  action?: TextInputAction;
   secureTextEntry?: boolean;
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
   required?: boolean;
@@ -44,6 +55,7 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
       inputMode,
       keyboardType = 'default',
       icon,
+      action,
       secureTextEntry,
       autoCapitalize,
       onFocus,
@@ -91,6 +103,38 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
       inputRange: [0, 1],
       outputRange: [theme.colors.text.secondary, theme.colors.accent.primary],
     });
+
+    let trailing: ReactNode = null;
+    if (action) {
+      trailing = (
+        <View
+          className={classNames('absolute right-2 justify-center', {
+            'bottom-0 top-0': !multiline,
+            'top-1.5': multiline,
+          })}
+        >
+          <IconButton
+            icon={action.icon}
+            accessibilityLabel={action.accessibilityLabel}
+            onPress={action.onPress}
+            size="sm"
+            variant="ghost"
+            color={action.color ?? theme.colors.text.secondary}
+          />
+        </View>
+      );
+    } else if (icon) {
+      trailing = (
+        <View
+          className={classNames('absolute right-4 justify-center', {
+            'bottom-0 top-0': !multiline,
+            'top-3': multiline,
+          })}
+        >
+          {icon}
+        </View>
+      );
+    }
 
     return (
       <View className="flex-col gap-1.5">
@@ -142,16 +186,7 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
               editable={editable}
               maxLength={maxLength}
             />
-            {icon ? (
-              <View
-                className={classNames('absolute right-4 justify-center', {
-                  'bottom-0 top-0': !multiline,
-                  'top-3': multiline,
-                })}
-              >
-                {icon}
-              </View>
-            ) : null}
+            {trailing}
           </View>
         ) : (
           <Animated.View
@@ -188,16 +223,7 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
               editable={editable}
               maxLength={maxLength}
             />
-            {icon ? (
-              <View
-                className={classNames('absolute right-4 justify-center', {
-                  'bottom-0 top-0': !multiline,
-                  'top-3': multiline,
-                })}
-              >
-                {icon}
-              </View>
-            ) : null}
+            {trailing}
           </Animated.View>
         )}
       </View>

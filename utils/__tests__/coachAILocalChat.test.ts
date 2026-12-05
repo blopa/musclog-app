@@ -16,7 +16,7 @@ jest.mock('../onDeviceAi', () => ({
 }));
 jest.mock('../prompts', () => ({
   getNutritionInsightsPrompt: jest.fn().mockResolvedValue('SYSTEM'),
-  getChatMessagePromptContent: jest.fn().mockResolvedValue('SYSTEM'),
+  getChatMessagePromptContent: jest.fn().mockResolvedValue({ text: 'SYSTEM', sources: [] }),
 }));
 jest.mock('../handleError', () => ({ handleError: jest.fn() }));
 jest.mock('../aiTelemetry', () => ({ reportAiEvent: jest.fn() }));

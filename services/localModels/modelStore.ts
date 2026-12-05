@@ -413,6 +413,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
           path: filePath,
           selection: snapshot.selection,
           resumeData: state.resumeData,
+          url: state.url,
         });
       }
 
@@ -718,12 +719,16 @@ export function getLocalModelRoot(): string | null {
 export function deleteLocalModel(): Promise<void> {
   let unloading: Promise<void> | undefined;
   const unloadOnce = () => (unloading ??= unloadRuntimeQuietly());
-  const extrasRemoved = [textStore, routerStore].map((store) => store.removeAfter(unloadOnce));
+  const textRemoved = textStore.removeAfter(unloadOnce);
 
   return mainStore.removeAfter(async () => {
     await unloadOnce();
-    await Promise.all(extrasRemoved);
+    await textRemoved;
   });
+}
+
+export async function deleteAllLocalAiModels(): Promise<void> {
+  await Promise.all([deleteLocalModel(), routerStore.remove()]);
 }
 
 export function resetLocalModelStoreForTests() {

@@ -56,6 +56,24 @@ describe('premiumFailureReport', () => {
   });
 });
 
+describe('a gateway between the phone and the Worker', () => {
+  it.each([502, 503, 504])('does not report an unanswered %s', (status) => {
+    expect(
+      premiumFailureReport('enroll', 'unavailable', { status, flow: 'restore', unanswered: true })
+    ).toBeNull();
+  });
+
+  it('still reports an unanswered 500 (the Worker could not run at all)', () => {
+    expect(
+      premiumFailureReport('config', 'unavailable', { status: 500, unanswered: true })
+    ).not.toBeNull();
+  });
+
+  it('still reports a 503 the Worker answered itself', () => {
+    expect(premiumFailureReport('session', 'unavailable', { status: 503 })).not.toBeNull();
+  });
+});
+
 describe('a device that cannot buy', () => {
   // RevenueCat code 3 (PURCHASE_NOT_ALLOWED): Play billing unavailable, e.g. an emulator with no
   // account. Nothing in the app can fix it.
@@ -78,9 +96,28 @@ describe('a device that cannot buy', () => {
     }
   );
 
-  it('still reports the other store errors of a restore', () => {
+  it.each([
+    ['restore', 'restore_failed'],
+    ['purchase', 'purchase_failed'],
+    ['price', 'unknown'],
+  ] as const)(
+    'does not report a %s the store will not sell to this account (5)',
+    (stage, failure) => {
+      expect(premiumFailureReport(stage, failure, { storeErrorCode: '5' })).toBeNull();
+    }
+  );
+
+  it.each([
+    ['restore', 'restore_failed'],
+    ['purchase', 'purchase_failed'],
+    ['price', 'unknown'],
+  ] as const)('does not report a %s the store itself failed (2)', (stage, failure) => {
+    expect(premiumFailureReport(stage, failure, { storeErrorCode: '2' })).toBeNull();
+  });
+
+  it.each(['4', '23'])('still reports store error %s of a restore', (code) => {
     expect(
-      premiumFailureReport('restore', 'restore_failed', { storeErrorCode: '2' })
+      premiumFailureReport('restore', 'restore_failed', { storeErrorCode: code })
     ).not.toBeNull();
   });
 });

@@ -171,7 +171,7 @@ export class FoodMealTrackingActionService {
         return { kind: 'mealLogged' };
 
       case 'foodLog':
-        await this.updateFoodLog(target.foodLog, selection);
+        await this.updateFoodLog(target.foodLog, selection, nutrition.editedOverrides);
         return { kind: 'foodLogUpdated' };
 
       case 'existingFood':
@@ -222,7 +222,8 @@ export class FoodMealTrackingActionService {
 
   private static async updateFoodLog(
     foodLog: NutritionLog,
-    selection: FoodMealTrackingActionSelection
+    selection: FoodMealTrackingActionSelection,
+    foodEdits: EditedFoodOverrides | null
   ): Promise<void> {
     const timezone = foodLog.timezone;
     const dateTimestamp = instantForDateTimeInTimezone(
@@ -237,6 +238,7 @@ export class FoodMealTrackingActionService {
       mealType: selection.selectedMeal,
       portionId: selection.resolvedFoodServingMode ? (foodLog.portionId ?? null) : null,
       timezone,
+      foodEdits,
     });
   }
 

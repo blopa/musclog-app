@@ -71,6 +71,14 @@ export function formatLocalCalendarMonthDayNumericIntl(
   return new Intl.DateTimeFormat(localeTag, { day: 'numeric', month: 'numeric' }).format(d);
 }
 
+export function formatLocalCalendarMonthDayShortIntl(
+  date: Date | number,
+  localeTag: string
+): string {
+  const d = typeof date === 'number' ? new Date(date) : date;
+  return new Intl.DateTimeFormat(localeTag, { day: 'numeric', month: 'short' }).format(d);
+}
+
 export function formatLocalCalendarDayNumericIntl(date: Date | number, localeTag: string): string {
   const d = typeof date === 'number' ? new Date(date) : date;
   return new Intl.DateTimeFormat(localeTag, {

@@ -1,0 +1,960 @@
+{"text":"where am i sitting calorie wise right now","labels":["today_food"]}
+{"text":"give me a breakdown of everything ive eaten today","labels":["today_food"]}
+{"text":"am i anywhere near hitting my protein today","labels":["today_food"]}
+{"text":"what percentage of my calories today came from fat","labels":["today_food"]}
+{"text":"add up the carbs in everything i've had since waking up","labels":["today_food"]}
+{"text":"have i gone above 2000 calories already","labels":["today_food"]}
+{"text":"looking at today's food am i getting enough fiber","labels":["today_food"]}
+{"text":"show me my current macro breakdown","labels":["today_food"]}
+{"text":"did i manage to get 150 grams of protein in today","labels":["today_food"]}
+{"text":"feels like i've eaten loads today what do the numbers say","labels":["today_food"]}
+{"text":"how's my food intake looking so far","labels":["today_food"]}
+{"text":"are most of my calories today coming from carbs","labels":["today_food"]}
+{"text":"tell me my total sugar intake for today","labels":["today_food"]}
+{"text":"i reckon im pretty low on protein today can you check","labels":["today_food"]}
+{"text":"which food contributed the most calories today","labels":["today_food"]}
+{"text":"is my fat intake looking a bit high today","labels":["today_food"]}
+{"text":"roughly how much sodium have i consumed today","labels":["today_food"]}
+{"text":"break down today's calories into protein carbs and fats","labels":["today_food"]}
+{"text":"do my macros look balanced today","labels":["today_food"]}
+{"text":"could you check whether i've eaten at least 1800 kcal today","labels":["today_food"]}
+{"text":"so far have i eaten more fat than protein in grams","labels":["today_food"]}
+{"text":"protein tally for the day please","labels":["today_food"]}
+{"text":"based on my food diary today am i under on calories","labels":["today_food"]}
+{"text":"check my net carbs for today","labels":["today_food"]}
+{"text":"any idea how much saturated fat i've had today","labels":["today_food"]}
+{"text":"my calories seem really high today is that right","labels":["today_food"]}
+{"text":"can you summarise today's nutrition in numbers","labels":["today_food"]}
+{"text":"everything combined what's my calorie count at","labels":["today_food"]}
+{"text":"just curious whether i've reached 100g protein yet","labels":["today_food"]}
+{"text":"out of everything i ate today what had the most protein","labels":["today_food"]}
+{"text":"feeling like i barely ate today what's my total intake","labels":["today_food"]}
+{"text":"please check if today's food puts me above my carb limit","labels":["today_food"]}
+{"text":"total calories including all my drinks today?","labels":["today_food"]}
+{"text":"would you say i've been eating enough protein throughout the day","labels":["today_food"]}
+{"text":"numbers wise how much have i eaten today","labels":["today_food"]}
+{"text":"apparently i've had a lot of sugar today where did it come from","labels":["today_food"]}
+{"text":"what's the ratio of protein to carbs in my food today","labels":["today_food"]}
+{"text":"looking at what i've logged is today a high fat day","labels":["today_food"]}
+{"text":"has my calorie intake passed the halfway mark yet","labels":["today_food"]}
+{"text":"quick nutrition summary of my day so far","labels":["today_food"]}
+{"text":"reckon i could squeeze in a couple of jaffa cakes tonight","labels":["today_food"]}
+{"text":"what sort of dinner would fit my remaining macros","labels":["today_food"]}
+{"text":"got enough calories left for a pint of beer?","labels":["today_food"]}
+{"text":"am i gonna go over if i order fish and chips tonight","labels":["today_food"]}
+{"text":"help me use up the rest of today's protein allowance","labels":["today_food"]}
+{"text":"is there room in today's calories for a bowl of cereal","labels":["today_food"]}
+{"text":"how big a portion of lasagne could i have tonight","labels":["today_food"]}
+{"text":"fancy a bacon sandwich but not sure it'll fit my macros today","labels":["today_food"]}
+{"text":"tell me what nutrients i'm still short on today","labels":["today_food"]}
+{"text":"would another scoop of whey put me over for the day","labels":["today_food"]}
+{"text":"i've got dinner left to eat what should i aim for calorie wise","labels":["today_food"]}
+{"text":"any room for peanut butter with the amount of fat i've already had","labels":["today_food"]}
+{"text":"suggest something sweet that fits the calories i have available tonight","labels":["today_food"]}
+{"text":"still need to eat more carbs before bed or am i good","labels":["today_food"]}
+{"text":"could i get away with a takeaway curry this evening","labels":["today_food"]}
+{"text":"based on what i've eaten today should i have another protein shake","labels":["today_food"]}
+{"text":"leftover calorie budget after everything i've logged?","labels":["today_food"]}
+{"text":"need a snack that won't take me over my fats today","labels":["today_food"]}
+{"text":"if i eat half a pizza tonight where would that leave me","labels":["today_food"]}
+{"text":"room for a flat white before i hit my calorie limit?","labels":["today_food"]}
+{"text":"plan me something to eat with whatever macros i've got left today","labels":["today_food"]}
+{"text":"should i go for a chicken wrap or a burger given today's intake","labels":["today_food"]}
+{"text":"exactly how many grams of protein short am i right now","labels":["today_food"]}
+{"text":"enough space left in my calories for sunday roast?","labels":["today_food"]}
+{"text":"having friends over tonight do i have room for a glass of wine","labels":["today_food"]}
+{"text":"before i cook can you tell me how much fat i can still eat","labels":["today_food"]}
+{"text":"thinking of having avocado toast will that fit today's numbers","labels":["today_food"]}
+{"text":"calculate how much cooked rice i can have without exceeding today's carbs","labels":["today_food"]}
+{"text":"which dessert would work best with my remaining calories","labels":["today_food"]}
+{"text":"hungry again what's a good option given everything i've eaten today","labels":["today_food"]}
+{"text":"if i have two boiled eggs now will i reach today's protein target","labels":["today_food"]}
+{"text":"do i need a proper meal still or have i hit my calories","labels":["today_food"]}
+{"text":"trying to decide between a bagel and porridge based on my remaining carbs","labels":["today_food"]}
+{"text":"can the rest of my calories today cover a burrito bowl","labels":["today_food"]}
+{"text":"whats my remaining allowance including all the food i just logged","labels":["today_food"]}
+{"text":"say i have a 300 calorie snack now will i still have enough for dinner","labels":["today_food"]}
+{"text":"recommend a bedtime snack that'll help me hit today's macros","labels":["today_food"]}
+{"text":"after lunch have i got enough left for a decent sized evening meal","labels":["today_food"]}
+{"text":"would a handful of almonds push my fat intake too high today","labels":["today_food"]}
+{"text":"one more latte today or would that exceed my calories","labels":["today_food"]}
+{"text":"remind me what i had for breakfast this morning","labels":["today_food"]}
+{"text":"which of my meals today had the most protein","labels":["today_food"]}
+{"text":"did i put the butter on my toast in today's log","labels":["today_food"]}
+{"text":"show me the calories from lunch separately from everything else today","labels":["today_food"]}
+{"text":"was my breakfast mostly carbs this morning","labels":["today_food"]}
+{"text":"i can't remember if i tracked my afternoon snack","labels":["today_food"]}
+{"text":"compare the macros of my breakfast and lunch today","labels":["today_food"]}
+{"text":"what have i been drinking today according to my diary","labels":["today_food"]}
+{"text":"any protein in the snacks i've logged today","labels":["today_food"]}
+{"text":"list the ingredients i recorded for today's dinner","labels":["today_food"]}
+{"text":"have i logged two coffees or just one today","labels":["today_food"]}
+{"text":"where did most of the fat in my lunch come from","labels":["today_food"]}
+{"text":"how much of today's protein did i get at breakfast","labels":["today_food"]}
+{"text":"check whether my lunch included the salad dressing","labels":["today_food"]}
+{"text":"tell me which meals i've recorded so far today","labels":["today_food"]}
+{"text":"when was the last thing i ate today","labels":["today_food"]}
+{"text":"was that sandwich i had for lunch over 500 calories","labels":["today_food"]}
+{"text":"break today's intake down by meal rather than food","labels":["today_food"]}
+{"text":"not sure i tracked the milk in my morning tea can you check","labels":["today_food"]}
+{"text":"are my snacks adding up to more calories than my meals today","labels":["today_food"]}
+{"text":"give me the nutritional breakdown of this evening's meal","labels":["today_food"]}
+{"text":"looking at breakfast today did i get any fiber","labels":["today_food"]}
+{"text":"what portion of today's calories came from drinks alone","labels":["today_food"]}
+{"text":"pretty sure i logged my breakfast twice today have a look","labels":["today_food"]}
+{"text":"out of today's meals which one was lowest in carbs","labels":["today_food"]}
+{"text":"can you see if i've already recorded my post workout shake today","labels":["today_food"]}
+{"text":"was there any fruit in my food log this morning","labels":["today_food"]}
+{"text":"just want to know what my lunch consisted of today","labels":["today_food"]}
+{"text":"could you total up all the little snacks i've had today","labels":["today_food"]}
+{"text":"has most of my protein today come from one meal","labels":["today_food"]}
+{"text":"my dinner felt quite heavy how many calories was it","labels":["today_food"]}
+{"text":"between breakfast and lunch where did i consume more sugar today","labels":["today_food"]}
+{"text":"did i eat anything before breakfast today","labels":["today_food"]}
+{"text":"read back everything i've recorded under snacks today","labels":["today_food"]}
+{"text":"seems like my breakfast was low protein what was in it","labels":["today_food"]}
+{"text":"which drink i logged today contained the most calories","labels":["today_food"]}
+{"text":"do i have an entry for today's dinner yet","labels":["today_food"]}
+{"text":"count up my meals and snacks for today","labels":["today_food"]}
+{"text":"how evenly have i spread my protein between meals today","labels":["today_food"]}
+{"text":"refresh my memory did i log the crisps with my lunch","labels":["today_food"]}
+{"text":"hey whats my cals at rn","labels":["today_food"]}
+{"text":"uh did i hit protein yet","labels":["today_food"]}
+{"text":"todays macros pls","labels":["today_food"]}
+{"text":"room for some choccy tonight","labels":["today_food"]}
+{"text":"im over on carbs arent i","labels":["today_food"]}
+{"text":"wait did i log lunch","labels":["today_food"]}
+{"text":"caloires left for dinner","labels":["today_food"]}
+{"text":"ok so what all have i eaten today","labels":["today_food"]}
+{"text":"got any fats left","labels":["today_food"]}
+{"text":"check todays protien for me","labels":["today_food"]}
+{"text":"another beer gonna mess up todays macros","labels":["today_food"]}
+{"text":"right how much more food do i need today","labels":["today_food"]}
+{"text":"my sugar today bad or nah","labels":["today_food"]}
+{"text":"did that bagel take me over my carbs","labels":["today_food"]}
+{"text":"whats left macro wise","labels":["today_food"]}
+{"text":"um what did i have this morning again","labels":["today_food"]}
+{"text":"enough room for mcdonalds later","labels":["today_food"]}
+{"text":"food total today including the coffees","labels":["today_food"]}
+{"text":"need more protien or nah","labels":["today_food"]}
+{"text":"am i doing alright with food today","labels":["today_food"]}
+{"text":"tell me what im at for fibre today","labels":["today_food"]}
+{"text":"so like how many calories was that dinner i just put in","labels":["today_food"]}
+{"text":"can i have ice cream still","labels":["today_food"]}
+{"text":"yo did i get my 120g in today","labels":["today_food"]}
+{"text":"show todays snack cals","labels":["today_food"]}
+{"text":"carbs looking okay rn","labels":["today_food"]}
+{"text":"hang on did i count the coke i had at lunch","labels":["today_food"]}
+{"text":"protein left to hit pls","labels":["today_food"]}
+{"text":"basically have i eaten enough today","labels":["today_food"]}
+{"text":"wheres all my calories coming from today lol","labels":["today_food"]}
+{"text":"gimme my food numbers for today","labels":["today_food"]}
+{"text":"still got room for toast yeah","labels":["today_food"]}
+{"text":"fat grams so far today","labels":["today_food"]}
+{"text":"dunno if ive tracked my tea tonight","labels":["today_food"]}
+{"text":"how much over am i on cals","labels":["today_food"]}
+{"text":"quick one did i get enough carbs in today","labels":["today_food"]}
+{"text":"is today looking low protein to you","labels":["today_food"]}
+{"text":"fit a protein bar in or no","labels":["today_food"]}
+{"text":"whatd i put down for dinner","labels":["today_food"]}
+{"text":"anything i can eat to round off todays macros","labels":["today_food"]}
+{"text":"where am i at calorie wise rn","labels":["today_food"]}
+{"text":"protein count since i woke up pls","labels":["today_food"]}
+{"text":"whats my carb situation looking like today","labels":["today_food"]}
+{"text":"have i gone crazy on the fats today","labels":["today_food"]}
+{"text":"gimme my total intake for today","labels":["today_food"]}
+{"text":"am i anywhere near enough protein yet","labels":["today_food"]}
+{"text":"reckon im eating too little today?","labels":["today_food"]}
+{"text":"cals so far including my afternoon snack","labels":["today_food"]}
+{"text":"did i already hit 2000 today","labels":["today_food"]}
+{"text":"how bad are my macros looking rn","labels":["today_food"]}
+{"text":"okay so taking everything ive eaten since this morning into account where do my calories stand","labels":["today_food"]}
+{"text":"um could you add up the protein from all the stuff ive had today","labels":["today_food"]}
+{"text":"i feel like ive eaten loads already but can you check what the actual total is today","labels":["today_food"]}
+{"text":"tell me whether most of my calories today have come from carbs or fat","labels":["today_food"]}
+{"text":"right ive just finished eating and i wanna know if ive reached my protein for the day","labels":["today_food"]}
+{"text":"just curious whether ive managed to get a decent amount of carbs in me today","labels":["today_food"]}
+{"text":"so what percentage of my daily calories have i used up at this point","labels":["today_food"]}
+{"text":"i think im still quite low on protein today could you check that for me","labels":["today_food"]}
+{"text":"can we go over the numbers from everything ive put into my diary today","labels":["today_food"]}
+{"text":"give me the breakdown of my food today in grams of each macro please","labels":["today_food"]}
+{"text":"I've been eating between meetings all morning, and I'd appreciate a summary of my nutritional intake so far.","labels":["today_food"]}
+{"text":"Since I haven't been paying much attention to portions today, could you tell me my current calorie total?","labels":["today_food"]}
+{"text":"I am not sure if the proteins I consumed today are sufficient. Can you verify the amount?","labels":["today_food"]}
+{"text":"Before I prepare anything else to eat, I'd like to know how much dietary fat I've consumed today.","labels":["today_food"]}
+{"text":"Everything I ate today is registered already. Please tell me the total amount of carbohydrates until now.","labels":["today_food"]}
+{"text":"My appetite has been unusually high this afternoon, so I'm wondering whether I've actually eaten above my allowance.","labels":["today_food"]}
+{"text":"Would you mind checking whether my meals today have supplied a reasonably balanced amount of each macronutrient?","labels":["today_food"]}
+{"text":"I have the impression that today's food was very rich in fats, but I want to see the real values.","labels":["today_food"]}
+{"text":"After logging my latest meal, I'd like to see how close I've come to my daily calorie limit.","labels":["today_food"]}
+{"text":"Could you compare the protein and carbohydrate amounts I've eaten today and tell me which is higher?","labels":["today_food"]}
+{"text":"today's nutritional tally?","labels":["today_food"]}
+{"text":"my protein meter looking empty today","labels":["today_food"]}
+{"text":"bit heavy on carbs today no?","labels":["today_food"]}
+{"text":"current food totals please","labels":["today_food"]}
+{"text":"surely im not at maintenance already","labels":["today_food"]}
+{"text":"today's fats seem suspiciously high","labels":["today_food"]}
+{"text":"already halfway through my allowance?","labels":["today_food"]}
+{"text":"full macro breakdown for today","labels":["today_food"]}
+{"text":"feels like ive barely eaten today","labels":["today_food"]}
+{"text":"protein progress check for today","labels":["today_food"]}
+{"text":"room for a bagel later?","labels":["today_food"]}
+{"text":"could i squeeze in some chocolate tonight","labels":["today_food"]}
+{"text":"still got enough cals for takeaway?","labels":["today_food"]}
+{"text":"how much more can i eat before bed","labels":["today_food"]}
+{"text":"is another sandwich pushing it for today","labels":["today_food"]}
+{"text":"need to know my remaining carbs asap","labels":["today_food"]}
+{"text":"could i do a pizza tonight without going over","labels":["today_food"]}
+{"text":"any spare calories for some ice cream","labels":["today_food"]}
+{"text":"do i need more prot before midnight","labels":["today_food"]}
+{"text":"whats my remaining food budget rn","labels":["today_food"]}
+{"text":"so im thinking about ordering some sushi later and wondered if ive got enough calories available for that","labels":["today_food"]}
+{"text":"would it be alright for me to have a couple of boiled eggs with what ive got left today","labels":["today_food"]}
+{"text":"im probably going to have dinner out so how many calories should i keep it under","labels":["today_food"]}
+{"text":"okay looking at what ive eaten already could i afford a bowl of cereal before bed","labels":["today_food"]}
+{"text":"is there enough room in my carbs today for like two hundred grams of cooked pasta","labels":["today_food"]}
+{"text":"i want something sweet after dinner but i dont know if that fits into today anymore","labels":["today_food"]}
+{"text":"say i have another portion of lasagna would that take me over my calories for the day","labels":["today_food"]}
+{"text":"with the amount of fat ive still got available would some peanut butter be okay this evening","labels":["today_food"]}
+{"text":"im pretty hungry again and just need to know how big a snack i can have","labels":["today_food"]}
+{"text":"what sort of protein serving would bring me up to my number before the end of today","labels":["today_food"]}
+{"text":"I'm meeting friends for a meal this evening. Could you help me figure out how much I can comfortably order?","labels":["today_food"]}
+{"text":"I'd like to finish the day within my carbohydrate allowance. Is there still space for a medium baked potato?","labels":["today_food"]}
+{"text":"I want to prepare one more small meal today, but first I need to know the calories remaining for me.","labels":["today_food"]}
+{"text":"There is some leftover curry in the fridge. Would a serving fit within my remaining intake for today?","labels":["today_food"]}
+{"text":"As I've already had quite a substantial breakfast and lunch, I'm wondering whether I have room for a proper dinner.","labels":["today_food"]}
+{"text":"Please suggest how much chicken I can eat this evening to complete the protein that is missing today.","labels":["today_food"]}
+{"text":"I'm considering having a croissant on my way home. Do the rest of today's numbers allow for that?","labels":["today_food"]}
+{"text":"I would like to eat a little more rice with my dinner without exceeding the carbohydrates available for today.","labels":["today_food"]}
+{"text":"Before I order a burrito, could you check whether my remaining calories are likely to cover a standard portion?","labels":["today_food"]}
+{"text":"Having entered all my meals, I'm unsure whether I should eat anything else to reach today's nutritional targets.","labels":["today_food"]}
+{"text":"space for a second helping tonight?","labels":["today_food"]}
+{"text":"my remaining allowance in grams of fat","labels":["today_food"]}
+{"text":"enough left for some chips?","labels":["today_food"]}
+{"text":"need more food today or nah","labels":["today_food"]}
+{"text":"still missing some protein tonight?","labels":["today_food"]}
+{"text":"dessert within reach today?","labels":["today_food"]}
+{"text":"any carbs left for toast?","labels":["today_food"]}
+{"text":"wondering if dinner still fits","labels":["today_food"]}
+{"text":"tonight's remaining calorie budget","labels":["today_food"]}
+{"text":"another yoghurt doable today?","labels":["today_food"]}
+{"text":"remind me what i ate this morning","labels":["today_food"]}
+{"text":"was my lunch actually high protein","labels":["today_food"]}
+{"text":"did i put breakfast in already","labels":["today_food"]}
+{"text":"cals from snacks alone today pls","labels":["today_food"]}
+{"text":"what have i got under dinner today","labels":["today_food"]}
+{"text":"which meal had most carbs today","labels":["today_food"]}
+{"text":"did i have fruit with breakfast today","labels":["today_food"]}
+{"text":"show me everything ive snacked on today","labels":["today_food"]}
+{"text":"was dinner bigger than lunch calorie wise","labels":["today_food"]}
+{"text":"how much prot was in my breakfast","labels":["today_food"]}
+{"text":"i cant remember if i ended up recording the sandwich i had for lunch earlier today","labels":["today_food"]}
+{"text":"could you read out everything i had for breakfast this morning and the calories for it","labels":["today_food"]}
+{"text":"um out of the meals ive had today which one contributed the least amount of protein","labels":["today_food"]}
+{"text":"was that bowl of oats this morning the thing that gave me most of my carbs today","labels":["today_food"]}
+{"text":"i just wanna see how many calories i had between breakfast and lunch from snacking","labels":["today_food"]}
+{"text":"right so for my lunch earlier what was the total fat in that meal","labels":["today_food"]}
+{"text":"have i eaten any vegetables today apart from whatever was in my dinner","labels":["today_food"]}
+{"text":"walk me through my meals today in the order that i ate them","labels":["today_food"]}
+{"text":"i had quite a few things in the afternoon and cant remember what actually made it into my diary","labels":["today_food"]}
+{"text":"can you check how much of the protein ive eaten today was from my evening meal","labels":["today_food"]}
+{"text":"I packed several things for lunch this morning. Could you tell me which of them I've recorded as eaten?","labels":["today_food"]}
+{"text":"I'd like to understand why today's breakfast was so calorific. Could you break it down by individual food item?","labels":["today_food"]}
+{"text":"Please show me the quantity of carbohydrates that I had in my lunch today, excluding any snacks.","labels":["today_food"]}
+{"text":"I'm trying to remember whether I had anything substantial before leaving the house this morning. What does my diary show?","labels":["today_food"]}
+{"text":"There were a few different dishes at dinner, and I'd appreciate a breakdown of their individual contributions to my calories.","labels":["today_food"]}
+{"text":"I think my afternoon eating was more than my actual lunch. Can you confirm this from the entries of today?","labels":["today_food"]}
+{"text":"Would you check whether I've had a source of protein with each of my main meals today?","labels":["today_food"]}
+{"text":"I want to see how many calories were taken by my breakfast compared with the rest of my food today.","labels":["today_food"]}
+{"text":"I've been grazing throughout the day rather than sitting down for meals. What have I actually recorded as snacks?","labels":["today_food"]}
+{"text":"Could you identify which item from my lunch today contained the highest amount of fat?","labels":["today_food"]}
+{"text":"this morning's breakfast breakdown","labels":["today_food"]}
+{"text":"my dinner entry seems massive","labels":["today_food"]}
+{"text":"any snacks logged this afternoon?","labels":["today_food"]}
+{"text":"today's biggest meal by calories","labels":["today_food"]}
+{"text":"breakfast protein looking weak?","labels":["today_food"]}
+{"text":"my lunch contents from earlier","labels":["today_food"]}
+{"text":"did today's lunch include bread","labels":["today_food"]}
+{"text":"everything since my morning meal","labels":["today_food"]}
+{"text":"calorie damage from lunch today","labels":["today_food"]}
+{"text":"evening meal macros pls","labels":["today_food"]}
+{"text":"can i have a pint tonight calorie wise","labels":["today_food"]}
+{"text":"is my morning latte included in todays total","labels":["today_food"]}
+{"text":"room for a scoop of whey rn","labels":["today_food"]}
+{"text":"did i log those almonds earlier","labels":["today_food"]}
+{"text":"how many cals have i drunk today","labels":["today_food"]}
+{"text":"would a hot choc put me over today","labels":["today_food"]}
+{"text":"did all those coffees eat up my cals","labels":["today_food"]}
+{"text":"can i still have a coke w dinner","labels":["today_food"]}
+{"text":"logged the ketchup with my chips today?","labels":["today_food"]}
+{"text":"is there space for some trail mix later","labels":["today_food"]}
+{"text":"so if i have another flat white now does that still leave me within my calories","labels":["today_food"]}
+{"text":"i might have a glass of wine with dinner have i got enough spare calories today","labels":["today_food"]}
+{"text":"check whether the milk i put in my tea this morning is actually in my food diary","labels":["today_food"]}
+{"text":"would drinking a protein shake now be enough to finish off my protein for the day","labels":["today_food"]}
+{"text":"i keep grabbing little bits of cheese and wanna know how much ive logged from that today","labels":["today_food"]}
+{"text":"how much of my intake so far today is just from the stuff ive been drinking","labels":["today_food"]}
+{"text":"okay ive got some cashews here and im wondering how much of them i can still have","labels":["today_food"]}
+{"text":"ive already had a couple of beers today so where does that leave me for food later","labels":["today_food"]}
+{"text":"um if i make myself a smoothie with banana and milk will i go over my carbs today","labels":["today_food"]}
+{"text":"what about a couple of biscuits with my tea is there enough left in todays allowance for that","labels":["today_food"]}
+{"text":"I'm about to make my usual coffee with oat milk. Would that fit into the calories I have left today?","labels":["today_food"]}
+{"text":"The salad dressing seems to account for quite a bit of fat. How much have I consumed from it today?","labels":["today_food"]}
+{"text":"I have consumed some drinks between the meals today. Can you tell me the calories coming only from beverages?","labels":["today_food"]}
+{"text":"I'd enjoy a small handful of pistachios this evening, provided I have enough fat left in today's allowance.","labels":["today_food"]}
+{"text":"I'm planning to meet a friend at the pub, and I'd like to know if I've got room for a beer.","labels":["today_food"]}
+{"text":"I do not remember if the olive oil for cooking was included with my lunch today. Please check it.","labels":["today_food"]}
+{"text":"Before mixing my second protein shake, could you tell me whether I've already consumed enough protein for today?","labels":["today_food"]}
+{"text":"A small glass of orange juice sounds good right now, but would it put me above today's carbohydrate limit?","labels":["today_food"]}
+{"text":"Please calculate how many calories I have available for little things like milk in coffee for the remaining of today.","labels":["today_food"]}
+{"text":"I've had a few pieces of chocolate throughout the afternoon. How much chocolate does my diary say I've eaten today?","labels":["today_food"]}
+{"text":"today's liquid calories alone","labels":["today_food"]}
+{"text":"latte still within budget?","labels":["today_food"]}
+{"text":"my coffees really adding up today","labels":["today_food"]}
+{"text":"spare room for a few walnuts","labels":["today_food"]}
+{"text":"mayo accounted for at lunch?","labels":["today_food"]}
+{"text":"another shake needed today?","labels":["today_food"]}
+{"text":"one more cider too much tonight?","labels":["today_food"]}
+{"text":"today's calories from little extras","labels":["today_food"]}
+{"text":"did my morning juice count","labels":["today_food"]}
+{"text":"honey in my tea still affordable today?","labels":["today_food"]}
+{"text":"about to eat this burger am i good","labels":["today_food"]}
+{"text":"got 150g rice here does it fit today","labels":["today_food"]}
+{"text":"can i finish this bowl without going over","labels":["today_food"]}
+{"text":"halfway thru dinner how many carbs left","labels":["today_food"]}
+{"text":"serving myself now how much room for mash","labels":["today_food"]}
+{"text":"ive got a huge plate of biryani help","labels":["today_food"]}
+{"text":"can i eat both these tacos today","labels":["today_food"]}
+{"text":"is 8oz steak too much for today","labels":["today_food"]}
+{"text":"food on the scales now whats my allowance","labels":["today_food"]}
+{"text":"adding avocado to my plate got enough fat left?","labels":["today_food"]}
+{"text":"im standing in the kitchen with a plate of noodles and wondering how many grams i can eat today","labels":["today_food"]}
+{"text":"so ive eaten half the pizza already and recorded it can i have the rest without exceeding todays calories","labels":["today_food"]}
+{"text":"ive got a chicken breast on my plate right now is that gonna cover the protein im missing","labels":["today_food"]}
+{"text":"before i put more gravy on these potatoes can you tell me how much fat ive still got available","labels":["today_food"]}
+{"text":"there are three slices of bread in front of me and im not sure how many fit my numbers today","labels":["today_food"]}
+{"text":"im at the buffet right now and need to know how much ive got left to work with","labels":["today_food"]}
+{"text":"okay so this salmon fillet is about six ounces would the whole thing fit within todays remaining fat","labels":["today_food"]}
+{"text":"im making my plate up now and could use a rough idea of how many calories i can put on it","labels":["today_food"]}
+{"text":"ive weighed out two hundred grams of cooked quinoa can i have all of that with my remaining carbs","labels":["today_food"]}
+{"text":"say i finish whats on my plate and its about seven hundred calories does that still fit today","labels":["today_food"]}
+{"text":"I've just served myself a generous portion of macaroni cheese. Could you check how much of it would fit within today's remaining allowance?","labels":["today_food"]}
+{"text":"I'm sitting down with a bowl of ramen and would like to know whether I have enough carbohydrates left to finish it.","labels":["today_food"]}
+{"text":"My plate currently has 250 g of cooked sweet potato. Is this quantity appropriate for the calories I have remaining today?","labels":["today_food"]}
+{"text":"I'm preparing a sandwich right now. Could you tell me how much cheese I could add without exceeding today's fat target?","labels":["today_food"]}
+{"text":"The waiter has brought me a rather large portion of fish and chips. How much room do I have in today's calories?","labels":["today_food"]}
+{"text":"I have two pieces of chicken in my plate, around 180 grams total. Will this cover the protein missing from today?","labels":["today_food"]}
+{"text":"Before taking another scoop of beans from the serving dish, I'd like to check how close I am to today's carbohydrate limit.","labels":["today_food"]}
+{"text":"I've started eating my dinner and the first portion is already logged. Can I fit another portion of the same size today?","labels":["today_food"]}
+{"text":"There is about half pound of cooked beef here for me. Would eating all of it exceed my fat allowance today?","labels":["today_food"]}
+{"text":"I'm assembling a bowl of porridge at the moment. What quantity of oats would work with the carbohydrates I have left?","labels":["today_food"]}
+{"text":"whole plate or smaller portion today?","labels":["today_food"]}
+{"text":"enough left for these dumplings?","labels":["today_food"]}
+{"text":"another ladle of curry within budget?","labels":["today_food"]}
+{"text":"my plate versus today's remaining numbers","labels":["today_food"]}
+{"text":"these fries gonna fit today?","labels":["today_food"]}
+{"text":"weighing dinner now need remaining macros","labels":["today_food"]}
+{"text":"space for both pieces of naan?","labels":["today_food"]}
+{"text":"seconds at dinner within my allowance?","labels":["today_food"]}
+{"text":"300g pasta here enough carbs left?","labels":["today_food"]}
+{"text":"about to eat, what's my remaining budget?","labels":["today_food"]}
+{"text":"check my intake since getting up","labels":["today_food"]}
+{"text":"where's all my protein at today lol","labels":["today_food"]}
+{"text":"under or over on fats rn?","labels":["today_food"]}
+{"text":"got to 100g protein today yet?","labels":["today_food"]}
+{"text":"pull up my numbers for the day pls","labels":["today_food"]}
+{"text":"are my cals unusually low for today","labels":["today_food"]}
+{"text":"need a quick rundown of todays macros","labels":["today_food"]}
+{"text":"overdone the carbs already haven't i","labels":["today_food"]}
+{"text":"did today turn into a high fat day","labels":["today_food"]}
+{"text":"sum up everything ive consumed so far","labels":["today_food"]}
+{"text":"looking at my food for today am i getting enough energy out of what ive eaten","labels":["today_food"]}
+{"text":"the thing is ive been eating all day and i still dont know if im above my calories","labels":["today_food"]}
+{"text":"could you work out what proportion of my calories today came from protein specifically","labels":["today_food"]}
+{"text":"somehow i think ive managed to get loads of protein in today can you confirm that","labels":["today_food"]}
+{"text":"right then where are we with my carbs now that ive logged my afternoon food","labels":["today_food"]}
+{"text":"wonder if my fat intake has gone into triple digits today because it feels like it has","labels":["today_food"]}
+{"text":"before we get into anything else just tell me how much food ive got through today","labels":["today_food"]}
+{"text":"been having mostly little meals today but altogether how many calories does that come out to","labels":["today_food"]}
+{"text":"is my protein looking any better now that all my food for today is entered","labels":["today_food"]}
+{"text":"hang on have i actually managed to eat fifteen hundred calories today or not","labels":["today_food"]}
+{"text":"Despite having eaten three times already today, I feel quite hungry. Could you check how much I've actually consumed?","labels":["today_food"]}
+{"text":"I'm curious about the nutritional composition of everything I've eaten today, particularly the balance between fat and protein.","labels":["today_food"]}
+{"text":"Today I was not measuring carefully my food portions. I would like to know the totals from what I registered.","labels":["today_food"]}
+{"text":"My meals have been quite different from what I usually prepare, so I'd like to review today's macronutrient totals.","labels":["today_food"]}
+{"text":"Could you establish whether I've consumed more than 150 grams of carbohydrates since the beginning of today?","labels":["today_food"]}
+{"text":"As I am already finished with my main meals for today, please give me the summary of all nutritional values.","labels":["today_food"]}
+{"text":"Having eaten several protein-rich foods today, I'm interested in knowing how close I've come to my recommended intake.","labels":["today_food"]}
+{"text":"For some reason I thought I had consumed very few calories today. Would you mind checking the recorded total?","labels":["today_food"]}
+{"text":"Can you inform me if the amount of fat I have eaten today is already above my daily allowance?","labels":["today_food"]}
+{"text":"Although I've finished logging everything for today, I haven't checked whether I've reached a reasonable calorie intake yet.","labels":["today_food"]}
+{"text":"today's intake in actual numbers","labels":["today_food"]}
+{"text":"where's my protein bar at","labels":["today_food"]}
+{"text":"not many carbs in me today surely","labels":["today_food"]}
+{"text":"my total energy intake today","labels":["today_food"]}
+{"text":"rather fatty day of eating?","labels":["today_food"]}
+{"text":"everything consumed today in kcal","labels":["today_food"]}
+{"text":"three digit protein today yet?","labels":["today_food"]}
+{"text":"feeling underfed today, check my numbers","labels":["today_food"]}
+{"text":"today's macro split percentage wise","labels":["today_food"]}
+{"text":"calorie check before calling it a day","labels":["today_food"]}
+{"text":"reckon ive got room for a kebab tonight","labels":["today_food"]}
+{"text":"anything left for my prebed oats","labels":["today_food"]}
+{"text":"need 30g more protein or more than that?","labels":["today_food"]}
+{"text":"could i get away with a brownie today","labels":["today_food"]}
+{"text":"still under enough to eat a full dinner?","labels":["today_food"]}
+{"text":"how big can my evening snack be","labels":["today_food"]}
+{"text":"am i gonna need another meal today","labels":["today_food"]}
+{"text":"can my remaining macros cover a jacket potato","labels":["today_food"]}
+{"text":"would two crumpets fit my day","labels":["today_food"]}
+{"text":"leftover cals after everything ive had pls","labels":["today_food"]}
+{"text":"my partner wants to order indian food and i need to know what ive still got available today","labels":["today_food"]}
+{"text":"its getting late and i dont wanna cook anything complicated how much protein am i short by","labels":["today_food"]}
+{"text":"say i wanted a bowl of greek yoghurt with some berries before bed would that work for today","labels":["today_food"]}
+{"text":"im tempted to get a cinnamon roll on the way back but whats my calorie situation if i do that","labels":["today_food"]}
+{"text":"there is still time for me to eat something else today but should it be mostly carbs or protein","labels":["today_food"]}
+{"text":"if i eat a packet of instant noodles tonight is that more than ive got left","labels":["today_food"]}
+{"text":"basically i wanna know if ive got the calories for one of those big supermarket sandwiches","labels":["today_food"]}
+{"text":"ive got a bit of an appetite still so tell me what my remaining numbers are before i eat again","labels":["today_food"]}
+{"text":"maybe ill have some cottage cheese later how much would i need to meet todays protein","labels":["today_food"]}
+{"text":"do you think i can fit a serving of shepherds pie into whats left of my calories today","labels":["today_food"]}
+{"text":"I'm going to the cinema this evening and would like to know whether a small popcorn would fit my remaining calories.","labels":["today_food"]}
+{"text":"After a busy day at work, I'd like something filling for dinner. Could you tell me what calorie allowance remains?","labels":["today_food"]}
+{"text":"I am planning to make a pancake for myself later. Do I have enough carbohydrates available in today's balance?","labels":["today_food"]}
+{"text":"My family is having roast chicken tonight, and I'd like to know what portion would complete my daily protein intake.","labels":["today_food"]}
+{"text":"Could you check whether there is sufficient room in my remaining calories for a slice of carrot cake this afternoon?","labels":["today_food"]}
+{"text":"I would prefer not to go above my fats today. How many grams are available for my last meal?","labels":["today_food"]}
+{"text":"Since dinner is going to be quite late, I'd like to know whether I can have a substantial snack beforehand.","labels":["today_food"]}
+{"text":"I haven't decided between fruit and a protein pudding for my evening snack. Which better matches my remaining macros today?","labels":["today_food"]}
+{"text":"Please tell me how much food I can still consume today, as I want to prepare my supper accordingly.","labels":["today_food"]}
+{"text":"There's a food truck outside my office selling loaded fries. Do I have enough calories remaining today to order some?","labels":["today_food"]}
+{"text":"anything in the tank for supper?","labels":["today_food"]}
+{"text":"carb budget for tonight's food","labels":["today_food"]}
+{"text":"one last treat before midnight?","labels":["today_food"]}
+{"text":"my protein shortfall at this point","labels":["today_food"]}
+{"text":"takeout money in calorie terms?","labels":["today_food"]}
+{"text":"still room for my evening munchies?","labels":["today_food"]}
+{"text":"today's spare macros for supper","labels":["today_food"]}
+{"text":"a little cake won't break today's budget?","labels":["today_food"]}
+{"text":"one meal's worth of calories left?","labels":["today_food"]}
+{"text":"anything left in my fat allowance?","labels":["today_food"]}
+{"text":"find the cereal i logged this morning","labels":["today_food"]}
+{"text":"what was in my afternoon snack again","labels":["today_food"]}
+{"text":"lunch had more calories than brekkie right?","labels":["today_food"]}
+{"text":"show the portions i recorded for dinner","labels":["today_food"]}
+{"text":"was there any fibre in todays lunch","labels":["today_food"]}
+{"text":"did i eat anything between meals today","labels":["today_food"]}
+{"text":"check if ive got two breakfast entries","labels":["today_food"]}
+{"text":"which part of dinner was highest calorie","labels":["today_food"]}
+{"text":"how many grams of oats did i have this morning","labels":["today_food"]}
+{"text":"my lunch today was kinda light on prot?","labels":["today_food"]}
+{"text":"now that im looking back at today i cant remember what quantity of rice i recorded with lunch","labels":["today_food"]}
+{"text":"could you separate what i had before noon from everything ive eaten since then and show the calories","labels":["today_food"]}
+{"text":"the breakfast i had this morning kept me full for ages was it particularly high in fat","labels":["today_food"]}
+{"text":"i was in a rush at lunchtime and i need to check if i logged the whole meal","labels":["today_food"]}
+{"text":"so between the breakfast lunch and dinner ive eaten today which one had the most protein in it","labels":["today_food"]}
+{"text":"theres a chance ive entered my morning snack twice can you tell me whats there under snacks today","labels":["today_food"]}
+{"text":"let me see the individual things i ate at dinner rather than just the combined number","labels":["today_food"]}
+{"text":"when i had my breakfast earlier did i record the eggs as two eggs or three","labels":["today_food"]}
+{"text":"i dont think i actually ate a proper lunch today what have i got down in my food log","labels":["today_food"]}
+{"text":"out of everything i snacked on this afternoon what was the main contributor to my calories","labels":["today_food"]}
+{"text":"I ate breakfast quite early this morning and cannot remember the portion sizes. Could you retrieve the quantities I entered?","labels":["today_food"]}
+{"text":"I'd like to find out whether my lunch today supplied at least a third of my total protein intake.","labels":["today_food"]}
+{"text":"For the meal I had in the evening, please show me the calories of every individual ingredient I registered.","labels":["today_food"]}
+{"text":"My afternoon snack felt surprisingly filling, so I'm interested in knowing how many carbohydrates and how much protein it contained.","labels":["today_food"]}
+{"text":"Would you mind confirming whether I recorded both the main course and the side dish from my lunch today?","labels":["today_food"]}
+{"text":"I am thinking my breakfast was small compared with my other meals today. Can you compare their calorie values?","labels":["today_food"]}
+{"text":"Since I brought my own lunch to work today, I'd like to know the nutritional breakdown of what I ate.","labels":["today_food"]}
+{"text":"I want to understand which of today's meals was the principal source of carbohydrates in my diet.","labels":["today_food"]}
+{"text":"Could you show how much of my total fat intake today came specifically from the food I ate for breakfast?","labels":["today_food"]}
+{"text":"There was no proper time for lunch today, and I want to see what I have actually eaten around midday.","labels":["today_food"]}
+{"text":"this morning's recorded portion sizes","labels":["today_food"]}
+{"text":"lunch macros only please","labels":["today_food"]}
+{"text":"my snacks outweighing my meals today?","labels":["today_food"]}
+{"text":"breakfast versus dinner protein totals","labels":["today_food"]}
+{"text":"everything i ate after lunch today","labels":["today_food"]}
+{"text":"today's least calorific meal","labels":["today_food"]}
+{"text":"my breakfast entry looks incomplete","labels":["today_food"]}
+{"text":"midday meal in grams and calories","labels":["today_food"]}
+{"text":"anything eaten before breakfast today?","labels":["today_food"]}
+{"text":"today's dinner, item by item","labels":["today_food"]}
+{"text":"space for a matcha latte today?","labels":["today_food"]}
+{"text":"are my sauces using loads of calories today","labels":["today_food"]}
+{"text":"can i still put cream in my coffee","labels":["today_food"]}
+{"text":"did i count the butter on todays toast","labels":["today_food"]}
+{"text":"would a handful of peanuts wreck my fats today","labels":["today_food"]}
+{"text":"any budget for a bottle of kombucha","labels":["today_food"]}
+{"text":"how much milk have i logged today","labels":["today_food"]}
+{"text":"got room for a frappuccino after work?","labels":["today_food"]}
+{"text":"did those gummies count towards todays carbs","labels":["today_food"]}
+{"text":"one more scoop of ice cream ok today?","labels":["today_food"]}
+{"text":"ive been sipping on milky coffee all morning can you show me what that adds up to","labels":["today_food"]}
+{"text":"there are these little chocolate covered raisins on my desk and i wanna know how many i can still eat","labels":["today_food"]}
+{"text":"would it be a good idea to use milk instead of water in my shake with the macros ive got left","labels":["today_food"]}
+{"text":"i fancy one of those cans of iced coffee now but is that gonna mess up todays numbers","labels":["today_food"]}
+{"text":"all the little bits of food i had while cooking dinner how many calories have i recorded for those today","labels":["today_food"]}
+{"text":"could i have a whiskey and coke later or have i already used up my food allowance today","labels":["today_food"]}
+{"text":"the protein shake i had earlier did that include the peanut butter i added to it","labels":["today_food"]}
+{"text":"suppose i just have a glass of whole milk before sleeping would that get my protein up enough today","labels":["today_food"]}
+{"text":"ive had quite a bit of hummus while working today can you tell me how many grams are in the log","labels":["today_food"]}
+{"text":"right i want to grab a bubble tea after lunch can you check what ive got left for that","labels":["today_food"]}
+{"text":"I've been adding sugar to my coffee throughout the day. Could you check how much sugar I've recorded in total?","labels":["today_food"]}
+{"text":"As I'm having dinner with friends later, I'd like to see whether today's remaining calories would allow for a cocktail.","labels":["today_food"]}
+{"text":"I have taken some small pieces of cheese between meals today. Please tell me the total fat coming from them.","labels":["today_food"]}
+{"text":"The bottle of kefir in my fridge contains around 200 calories. Would drinking it bring me above today's allowance?","labels":["today_food"]}
+{"text":"I've had a few beverages containing milk today, and I wonder how much protein they have contributed to my intake.","labels":["today_food"]}
+{"text":"My tea is normally with two spoons of sugar. Can I have it like this with the carbs remaining today?","labels":["today_food"]}
+{"text":"Before I reach for some dried mango, could you check how much of today's carbohydrate allowance remains available?","labels":["today_food"]}
+{"text":"I'd like to add some tahini to my supper. Could you tell me whether I've got enough dietary fat left today?","labels":["today_food"]}
+{"text":"I am not certain if the small portion of olives I ate this afternoon is included in my totals today.","labels":["today_food"]}
+{"text":"A glass of chocolate milk sounds appealing after my workout. Would it help me meet the protein I'm missing today?","labels":["today_food"]}
+{"text":"today's calories hiding in drinks","labels":["today_food"]}
+{"text":"my coffee extras accounted for?","labels":["today_food"]}
+{"text":"room for a little nut butter?","labels":["today_food"]}
+{"text":"one smoothie still possible today?","labels":["today_food"]}
+{"text":"logged my cooking oil this evening?","labels":["today_food"]}
+{"text":"beer budget looking slim tonight","labels":["today_food"]}
+{"text":"how much cheese snacking today?","labels":["today_food"]}
+{"text":"enough left for hot cocoa?","labels":["today_food"]}
+{"text":"my shake included in today's protein?","labels":["today_food"]}
+{"text":"calorie total from condiments today","labels":["today_food"]}
+{"text":"plate of gnocchi here how much can i eat","labels":["today_food"]}
+{"text":"having fish now should i add another fillet","labels":["today_food"]}
+{"text":"this toastie is massive does it fit my cals","labels":["today_food"]}
+{"text":"about 400g stew in front of me too much?","labels":["today_food"]}
+{"text":"can i add another egg to this meal","labels":["today_food"]}
+{"text":"eating wings rn how much fat have i got left","labels":["today_food"]}
+{"text":"my rice bowl needs more chicken got cals left?","labels":["today_food"]}
+{"text":"half a pound of mince for dinner doable?","labels":["today_food"]}
+{"text":"this burrito has 850 cals can i finish it","labels":["today_food"]}
+{"text":"weighed out my couscous does 180g fit today","labels":["today_food"]}
+{"text":"currently making a wrap and i wanna see if theres room for both the tortilla and some avocado today","labels":["today_food"]}
+{"text":"im already eating this plate of spaghetti and its about three hundred grams cooked does that use up my remaining carbs","labels":["today_food"]}
+{"text":"theres another sausage on the grill would i still be under my fat number if i eat it","labels":["today_food"]}
+{"text":"im at a restaurant and my burger came with onion rings can i afford to eat those as well today","labels":["today_food"]}
+{"text":"standing here with the peanut butter jar open how many grams can i put on my toast today","labels":["today_food"]}
+{"text":"ive got a baked potato with tuna in front of me and im deciding whether to eat the whole thing","labels":["today_food"]}
+{"text":"the chicken ive just cooked weighs about two hundred fifty grams and i wanna know if thats enough protein for today","labels":["today_food"]}
+{"text":"just served myself some chilli and im trying to figure out if theres room left today for rice with it","labels":["today_food"]}
+{"text":"if i put another spoonful of parmesan on the pasta im eating will i go over my fats","labels":["today_food"]}
+{"text":"at the sushi place now and ive had six pieces logged already how many more can i eat today","labels":["today_food"]}
+{"text":"I've put two slices of sourdough on my plate with scrambled eggs. Will this meal fit within today's remaining carbohydrates and fat?","labels":["today_food"]}
+{"text":"My dinner is ready and contains approximately 650 calories. Could you check whether I have that amount of my allowance available?","labels":["today_food"]}
+{"text":"I am serving myself feijoada now, and I would like to know if I have calories left for some rice also.","labels":["today_food"]}
+{"text":"I've prepared a salad with chicken and am deciding how much dressing to use based on today's remaining fat allowance.","labels":["today_food"]}
+{"text":"The portion of curry in front of me is larger than expected. Would eating it all exceed my remaining calories today?","labels":["today_food"]}
+{"text":"I have a 200 gram portion of tofu on the scales. Is this sufficient to complete the protein I need today?","labels":["today_food"]}
+{"text":"While making my dinner, I'm deciding whether to have one or two tortillas. What would fit my remaining carbohydrate allowance?","labels":["today_food"]}
+{"text":"I've already logged the first serving of risotto I'm eating. Could I have an additional 100 grams within today's calories?","labels":["today_food"]}
+{"text":"There are approximately 12 ounces of cooked potatoes on my plate. Please check if I can eat this quantity today.","labels":["today_food"]}
+{"text":"I'm halfway through my meal and considering ordering a small side of edamame. Would that fit what I have left today?","labels":["today_food"]}
+{"text":"both halves of this sandwich today?","labels":["today_food"]}
+{"text":"sitting with dinner, need my numbers","labels":["today_food"]}
+{"text":"this portion of falafel within budget?","labels":["today_food"]}
+{"text":"another scoop on my plate okay?","labels":["today_food"]}
+{"text":"my remaining cals versus this meal","labels":["today_food"]}
+{"text":"extra egg on this toast today?","labels":["today_food"]}
+{"text":"enough fat left for this dressing?","labels":["today_food"]}
+{"text":"whole serving of these noodles doable?","labels":["today_food"]}
+{"text":"plating my food, remaining carbs please","labels":["today_food"]}
+{"text":"finish this portion or save some?","labels":["today_food"]}
+{"text":"add up my food intake for the day so far","labels":["today_food"]}
+{"text":"macros looking alright after lunch?","labels":["today_food"]}
+{"text":"any chance ive hit my protein already","labels":["today_food"]}
+{"text":"wanna see how much ive eaten in kcal today","labels":["today_food"]}
+{"text":"are todays carbs way off","labels":["today_food"]}
+{"text":"did i overshoot my daily fat allowance","labels":["today_food"]}
+{"text":"whats the damage after everything ive eaten today","labels":["today_food"]}
+{"text":"check if im under on protein today","labels":["today_food"]}
+{"text":"eaten more than 1800 cals yet?","labels":["today_food"]}
+{"text":"need my food stats up to now","labels":["today_food"]}
+{"text":"the day is nearly over and i genuinely have no idea how many calories ive had","labels":["today_food"]}
+{"text":"give me an idea of whether im doing okay with my macros based on todays eating","labels":["today_food"]}
+{"text":"okay ive put in the last thing i ate now can you check my total protein again","labels":["today_food"]}
+{"text":"it feels like all ive eaten today is bread so where am i with carbohydrates","labels":["today_food"]}
+{"text":"am i right in thinking ive barely reached half of my daily calorie allowance so far","labels":["today_food"]}
+{"text":"for everything ive recorded since midnight can you give me the totals without separating them into meals","labels":["today_food"]}
+{"text":"not sure how well ive done today with getting protein in could you look at that","labels":["today_food"]}
+{"text":"when you add up the fat from all my food today does it come to more than seventy grams","labels":["today_food"]}
+{"text":"im curious about how much sugar ive actually consumed today with all those sweet things","labels":["today_food"]}
+{"text":"somewhere around lunchtime i thought id used most of my calories so what am i at now","labels":["today_food"]}
+{"text":"I haven't looked at my nutrition summary since breakfast. Would you tell me where my calorie intake currently stands?","labels":["today_food"]}
+{"text":"After eating out twice today, I'm concerned that my fat intake might be higher than I intended.","labels":["today_food"]}
+{"text":"It is already evening here and I would like to verify if my consumption of protein today is sufficient.","labels":["today_food"]}
+{"text":"My food choices today have been fairly varied, and I'm interested in seeing the overall macronutrient distribution.","labels":["today_food"]}
+{"text":"Could you tell me whether I've achieved at least 80 percent of my protein allowance through the food I've eaten today?","labels":["today_food"]}
+{"text":"I was eating a bit without paying attention today. Please check the calorie quantity I have consumed until this moment.","labels":["today_food"]}
+{"text":"Now that I've recorded my evening meal, could you confirm whether I'm still within my daily carbohydrate allowance?","labels":["today_food"]}
+{"text":"I've made an effort to include more protein with my food today. I'd like to know whether that effort shows in my totals.","labels":["today_food"]}
+{"text":"Please give me the current nutritional totals for today, because I cannot understand if I have eaten enough.","labels":["today_food"]}
+{"text":"Based on the food I've consumed today, which macronutrient accounts for the largest share of my energy intake?","labels":["today_food"]}
+{"text":"today's protein looking decent for once?","labels":["today_food"]}
+{"text":"carbs already in the red?","labels":["today_food"]}
+{"text":"my food numbers as of now","labels":["today_food"]}
+{"text":"barely touched my calorie allowance today?","labels":["today_food"]}
+{"text":"fat intake check before dinner","labels":["today_food"]}
+{"text":"did today end up balanced nutritionally?","labels":["today_food"]}
+{"text":"total grams of protein consumed today","labels":["today_food"]}
+{"text":"feeling stuffed, current calorie count?","labels":["today_food"]}
+{"text":"my macros after everything today","labels":["today_food"]}
+{"text":"surely ive exceeded my carbs by now","labels":["today_food"]}
+{"text":"think i can have some mac n cheese later","labels":["today_food"]}
+{"text":"still need to eat more fat today?","labels":["today_food"]}
+{"text":"got enough left for a subway footlong","labels":["today_food"]}
+{"text":"whats the biggest meal i can fit tonight","labels":["today_food"]}
+{"text":"will a donut take me over today","labels":["today_food"]}
+{"text":"how many grams of prot am i missing","labels":["today_food"]}
+{"text":"fancy a currywurst have i got the cals","labels":["today_food"]}
+{"text":"can my carbs handle a bowl of muesli","labels":["today_food"]}
+{"text":"tell me how much i can spend on dinner","labels":["today_food"]}
+{"text":"would a cheese omelette finish off todays macros","labels":["today_food"]}
+{"text":"im heading to the supermarket to get dinner and need a rough calorie limit for what i buy","labels":["today_food"]}
+{"text":"later on i might fancy a proper english breakfast even though its dinner time would that fit today","labels":["today_food"]}
+{"text":"if i wanted to get the rest of my protein from skyr how much would i have to eat tonight","labels":["today_food"]}
+{"text":"theres a frozen pizza at home thats like nine hundred calories have i left myself enough for that","labels":["today_food"]}
+{"text":"im not particularly hungry now but is there anything nutritionally that im still missing from todays food","labels":["today_food"]}
+{"text":"would i be better off having a peanut butter sandwich or some tuna with the numbers ive got left today","labels":["today_food"]}
+{"text":"going to get some food at the airport in a bit what calorie range should i aim for today","labels":["today_food"]}
+{"text":"all i really want for dinner is pancakes can you see if ive got the carbs for that","labels":["today_food"]}
+{"text":"probably having fajitas for supper so how much of my daily fat allowance is still available","labels":["today_food"]}
+{"text":"i want to leave some calories for a dessert tonight how many can i use for the main course","labels":["today_food"]}
+{"text":"I'm attending a birthday party later and would appreciate knowing how much flexibility I have left in today's calorie allowance.","labels":["today_food"]}
+{"text":"There is a bakery nearby selling fresh sausage rolls. Could I have one without going beyond my remaining fat allowance today?","labels":["today_food"]}
+{"text":"I intend to prepare my evening food according to what is missing in my macros. What quantities are still needed today?","labels":["today_food"]}
+{"text":"I'd like a substantial meal after work rather than several snacks. How much of today's energy allowance is still available?","labels":["today_food"]}
+{"text":"Given the food I've eaten so far, could I comfortably include a portion of baked beans with my supper?","labels":["today_food"]}
+{"text":"Tonight I will have dinner at my parents' place. Please tell me the calories I still have available for this meal.","labels":["today_food"]}
+{"text":"Would a serving of grilled halloumi be suitable for the amount of fat and protein I have remaining today?","labels":["today_food"]}
+{"text":"I'm hoping to have something with bread before bed. Could you tell me the carbohydrates that remain in my daily allowance?","labels":["today_food"]}
+{"text":"My remaining meals should preferably complete today's protein intake. Can you tell me the amount I still need to consume?","labels":["today_food"]}
+{"text":"A friend has offered me some homemade banana bread, and I'd like to check whether I have room for a slice today.","labels":["today_food"]}
+{"text":"dinner possibilities with my remaining macros?","labels":["today_food"]}
+{"text":"enough cals for a proper roast?","labels":["today_food"]}
+{"text":"one more meal in the budget?","labels":["today_food"]}
+{"text":"room left for something sweet today","labels":["today_food"]}
+{"text":"protein still to make up tonight","labels":["today_food"]}
+{"text":"baked beans on toast still doable?","labels":["today_food"]}
+{"text":"my supper allowance in kcal","labels":["today_food"]}
+{"text":"need to fill today's remaining carbs","labels":["today_food"]}
+{"text":"a muffin too much today?","labels":["today_food"]}
+{"text":"what can my remaining fats accommodate?","labels":["today_food"]}
+{"text":"refresh my memory on todays brekkie","labels":["today_food"]}
+{"text":"was there much fat in my afternoon snack","labels":["today_food"]}
+{"text":"what portion of chicken did i log at lunch","labels":["today_food"]}
+{"text":"compare todays breakfast and lunch cals","labels":["today_food"]}
+{"text":"show me my food entries from this evening","labels":["today_food"]}
+{"text":"did i actually register my post gym snack today","labels":["today_food"]}
+{"text":"any protein whatsoever in my lunch today","labels":["today_food"]}
+{"text":"which breakfast ingredient gave me most calories","labels":["today_food"]}
+{"text":"need the total for everything since dinner","labels":["today_food"]}
+{"text":"was todays breakfast mostly carbs then","labels":["today_food"]}
+{"text":"when i entered my lunch earlier did i put in the potatoes as well as the fish","labels":["today_food"]}
+{"text":"break down the stuff ive eaten this evening because the calorie total seems a bit high","labels":["today_food"]}
+{"text":"im trying to remember whether i actually had two snacks before lunch today or just the one","labels":["today_food"]}
+{"text":"of all the things i had for breakfast this morning what gave me the most protein","labels":["today_food"]}
+{"text":"after i got home from work today what did i record eating before i had my dinner","labels":["today_food"]}
+{"text":"could you check if the breakfast i logged today came to more than five hundred calories","labels":["today_food"]}
+{"text":"the sandwich i had at midday can you tell me what amount of bread i put down for it","labels":["today_food"]}
+{"text":"just show me the food ive logged since about three in the afternoon today","labels":["today_food"]}
+{"text":"which of my meals today has been the lowest in protein because i thought they were all pretty good","labels":["today_food"]}
+{"text":"was it the main meal tonight or the stuff i ate afterwards that contained more calories","labels":["today_food"]}
+{"text":"I had breakfast while commuting this morning, so I'd like to check which items I remembered to record.","labels":["today_food"]}
+{"text":"Could you compare the size of my morning and afternoon snacks today in terms of their calorie content?","labels":["today_food"]}
+{"text":"I have forgotten the amount of pasta that was in my lunch today. Can you check the registered weight?","labels":["today_food"]}
+{"text":"My evening meal felt quite light, but I'm wondering how it compares nutritionally with today's other meals.","labels":["today_food"]}
+{"text":"Please list the foods that contributed protein to my breakfast today, together with the protein amount for each.","labels":["today_food"]}
+{"text":"Because I was busy at work, I cannot remember if I have taken any snack between today's breakfast and lunch.","labels":["today_food"]}
+{"text":"I'd like to know whether the lunch I've recorded today contained enough protein to account for a reasonable meal.","labels":["today_food"]}
+{"text":"Can you separate today's dinner into its individual components so I can see which foods provided the most carbohydrates?","labels":["today_food"]}
+{"text":"I think the food of today was concentrated mostly in the morning. Please show me the calories grouped by meal.","labels":["today_food"]}
+{"text":"My breakfast was quite unusual this morning. Would you tell me how much fibre and protein I got from it?","labels":["today_food"]}
+{"text":"today's breakfast ingredient list","labels":["today_food"]}
+{"text":"missing anything from my lunch entry?","labels":["today_food"]}
+{"text":"snack calories since breakfast","labels":["today_food"]}
+{"text":"my supper had much protein?","labels":["today_food"]}
+{"text":"biggest carb source at breakfast today","labels":["today_food"]}
+{"text":"anything logged around noon today?","labels":["today_food"]}
+{"text":"today's meals sorted by calories","labels":["today_food"]}
+{"text":"my afternoon food entries only","labels":["today_food"]}
+{"text":"breakfast fat total looking high","labels":["today_food"]}
+{"text":"contents of my dinner log today","labels":["today_food"]}
+{"text":"can i squeeze a milkshake into todays cals","labels":["today_food"]}
+{"text":"did the sugar in my coffee get logged today","labels":["today_food"]}
+{"text":"how much peanut butter have i had today","labels":["today_food"]}
+{"text":"room for an oat milk cappuccino rn?","labels":["today_food"]}
+{"text":"count todays drinks separately pls","labels":["today_food"]}
+{"text":"would a few squares of fudge fit today","labels":["today_food"]}
+{"text":"is the honey i had this morning in there","labels":["today_food"]}
+{"text":"got enough fats left for some pecans?","labels":["today_food"]}
+{"text":"can i have a guinness with dinner tonight","labels":["today_food"]}
+{"text":"did i include the syrup on my pancakes today","labels":["today_food"]}
+{"text":"im making another cup of tea with milk and just need to check my calories for the rest of today","labels":["today_food"]}
+{"text":"maybe ill grab a protein bar from the vending machine but how much protein am i actually missing today","labels":["today_food"]}
+{"text":"all those little packets of sugar ive put in coffee today how many calories is that in total","labels":["today_food"]}
+{"text":"there is an open bottle of apple juice here and i wanna see if a glass fits my remaining carbs","labels":["today_food"]}
+{"text":"i might have a couple of brazil nuts now can you check how much room ive got for fat","labels":["today_food"]}
+{"text":"did the little bit of butter i used to fry my eggs earlier make it into todays diary","labels":["today_food"]}
+{"text":"ive been drinking those protein coffees today and i want to know what they contributed to my protein number","labels":["today_food"]}
+{"text":"reckon i can have one of those big energy drinks with sugar without using up the rest of todays calories","labels":["today_food"]}
+{"text":"i just realized ive been eating spoonfuls of jam today can you see how much ive actually put in the log","labels":["today_food"]}
+{"text":"if i go for the full fat milk in my cappuccino this time will i still be within my fats","labels":["today_food"]}
+{"text":"I'd like to know whether the calories from the milk in my various coffees today have added up to anything substantial.","labels":["today_food"]}
+{"text":"Before having a small portion of mixed nuts, could you check how much dietary fat I can still consume today?","labels":["today_food"]}
+{"text":"I drank one protein shake in the morning and another in the afternoon. Please check their contribution to my protein today.","labels":["today_food"]}
+{"text":"I'm considering a small glass of dessert wine after dinner. Would today's remaining calorie allowance cover it?","labels":["today_food"]}
+{"text":"The mayonnaise I ate with my food today may have contributed a lot of fat. Could you check the total?","labels":["today_food"]}
+{"text":"I am drinking coffee many times today and want to know the total calories from the coffee with milk.","labels":["today_food"]}
+{"text":"Could you verify whether I recorded the handful of sunflower seeds that I had while preparing lunch this afternoon?","labels":["today_food"]}
+{"text":"I'd enjoy a glass of mango lassi with my dinner. Is there still room for its carbohydrates today?","labels":["today_food"]}
+{"text":"There are some small chocolates at the office. Please advise how many I can have using today's remaining calories.","labels":["today_food"]}
+{"text":"Having already consumed quite a few soft drinks today, I'd like to understand how much they contributed to my carbohydrate intake.","labels":["today_food"]}
+{"text":"my tea additions counted today?","labels":["today_food"]}
+{"text":"another espresso with cream doable?","labels":["today_food"]}
+{"text":"today's nut snacking total","labels":["today_food"]}
+{"text":"little splash of milk within budget?","labels":["today_food"]}
+{"text":"one protein pudding still needed?","labels":["today_food"]}
+{"text":"my beverage macros for today","labels":["today_food"]}
+{"text":"got enough left for a lemonade?","labels":["today_food"]}
+{"text":"butter from this morning accounted for?","labels":["today_food"]}
+{"text":"tonight's calories stretching to a margarita?","labels":["today_food"]}
+{"text":"today's extras really adding up huh","labels":["today_food"]}
+{"text":"eating a jacket potato rn got room for cheese?","labels":["today_food"]}
+{"text":"this schnitzel looks huge will it fit today","labels":["today_food"]}
+{"text":"can i add rice to the curry im eating","labels":["today_food"]}
+{"text":"holding a second taco here too much for today?","labels":["today_food"]}
+{"text":"got 200g halloumi on the scales enough fats left?","labels":["today_food"]}
+{"text":"about to dig into this poke bowl am i under","labels":["today_food"]}
+{"text":"halfway through my breakfast can i add more toast","labels":["today_food"]}
+{"text":"this pack of tortellini is 600 cals am i good","labels":["today_food"]}
+{"text":"dishing up couscous now how much can i have","labels":["today_food"]}
+{"text":"another chicken thigh with this dinner alright?","labels":["today_food"]}
+{"text":"im eating some ribs right now and deciding whether to have the last few with my remaining calories today","labels":["today_food"]}
+{"text":"theres about a hundred grams of mozzarella left in the packet can i add it to this salad today","labels":["today_food"]}
+{"text":"got my plate of nasi goreng in front of me and need to know whether my carbs can accommodate it","labels":["today_food"]}
+{"text":"ive already eaten and logged one slice of quiche can i have the other slice thats on my plate","labels":["today_food"]}
+{"text":"just about to put some chips next to this fish and need to know my remaining calorie allowance","labels":["today_food"]}
+{"text":"the soup im having now is pretty low calorie so could i eat a couple of bread rolls with it today","labels":["today_food"]}
+{"text":"theyve given me four little pieces of naan with my meal and im trying to work out how many fit","labels":["today_food"]}
+{"text":"im cooking some lean mince at the moment how much of it would cover the protein i need today","labels":["today_food"]}
+{"text":"if i eat everything on this breakfast plate including the hash browns does that still fit my calories today","labels":["today_food"]}
+{"text":"about to put some granola on my yoghurt here how many grams could i have based on todays carbs","labels":["today_food"]}
+{"text":"I've ordered a portion of pad thai and am deciding how much to eat based on my remaining calories for today.","labels":["today_food"]}
+{"text":"The sandwich I'm preparing has quite a lot of cheddar in it. Could you check whether my remaining fat allowance covers it?","labels":["today_food"]}
+{"text":"I have now in front of me a portion of cooked rice weighing 220 grams. Does it fit the remaining carbohydrates today?","labels":["today_food"]}
+{"text":"I'm serving dinner and would like to know whether an extra spoonful of mashed potato would fit today's calorie allowance.","labels":["today_food"]}
+{"text":"My lunch is ready, but I haven't started eating yet. Can you tell me whether 720 calories would fit today's remaining budget?","labels":["today_food"]}
+{"text":"There is some additional grilled meat available at the table. How much more should I have to complete today's protein intake?","labels":["today_food"]}
+{"text":"I've made two small quesadillas for my dinner. Would eating both keep me within the calories I have remaining today?","labels":["today_food"]}
+{"text":"I have put already the vegetables on my plate. Please check how much pasta I can add with today's remaining macros.","labels":["today_food"]}
+{"text":"Before I pour the sauce over this salmon, could you tell me how much room there is in my remaining fat allowance?","labels":["today_food"]}
+{"text":"I'm at a family barbecue and considering another piece of grilled chicken. Would that be appropriate given everything I've eaten today?","labels":["today_food"]}
+{"text":"this plate of katsu within budget?","labels":["today_food"]}
+{"text":"extra serving of dal fit today?","labels":["today_food"]}
+{"text":"finishing my bowl, enough carbs left?","labels":["today_food"]}
+{"text":"all four spring rolls or just two today?","labels":["today_food"]}
+{"text":"this meal needs my remaining calorie check","labels":["today_food"]}
+{"text":"more guac on my plate okay?","labels":["today_food"]}
+{"text":"my 10oz steak too much tonight?","labels":["today_food"]}
+{"text":"currently serving lunch, spare macros?","labels":["today_food"]}
+{"text":"enough protein in this to finish today?","labels":["today_food"]}
+{"text":"last slice on my plate still fits?","labels":["today_food"]}
+{"text":"where did all my calories go today lol","labels":["today_food"]}
+{"text":"protein target looking doable after what ive eaten?","labels":["today_food"]}
+{"text":"are my macros out of whack today","labels":["today_food"]}
+{"text":"show my actual intake not the target","labels":["today_food"]}
+{"text":"did i make it past 120g prot yet","labels":["today_food"]}
+{"text":"how far into my daily cals am i","labels":["today_food"]}
+{"text":"have i had much saturated fat today","labels":["today_food"]}
+{"text":"check todays numbers since i added lunch","labels":["today_food"]}
+{"text":"any glaring gaps in my nutrition today","labels":["today_food"]}
+{"text":"eating enough today according to my log?","labels":["today_food"]}
+{"text":"the app says ive eaten quite a lot but can you put todays intake into perspective for me","labels":["today_food"]}
+{"text":"at this stage of the day have i managed to get anywhere close to my protein requirement","labels":["today_food"]}
+{"text":"apparently ive had loads of carbs but i want you to check the actual number in grams","labels":["today_food"]}
+{"text":"i reckon todays food has been pretty balanced but what do the numbers actually say about that","labels":["today_food"]}
+{"text":"everythings entered now including the little snacks so whats the overall calorie count looking like","labels":["today_food"]}
+{"text":"um looking at my diary today is it the carbs or the fats that are putting me over","labels":["today_food"]}
+{"text":"weirdly im not hungry at all today have i actually managed to eat a normal amount","labels":["today_food"]}
+{"text":"take a look at the protein ive got from todays meals and tell me if its sufficient","labels":["today_food"]}
+{"text":"without giving me a lecture can you just tell me whether ive eaten above my calories today","labels":["today_food"]}
+{"text":"i was aiming to spread my macros out a bit better today how has that turned out so far","labels":["today_food"]}
+{"text":"I'm experimenting with different breakfast foods and would like to know whether today's overall protein intake is looking adequate.","labels":["today_food"]}
+{"text":"My energy levels have been low today. Could you check how many calories I've actually consumed up to this point?","labels":["today_food"]}
+{"text":"I have finished entering the foods for today, and now I want to understand if my macros are well distributed.","labels":["today_food"]}
+{"text":"Rather than looking through every food individually, I'd appreciate a single summary of my calorie and macronutrient consumption today.","labels":["today_food"]}
+{"text":"It seems that my food today contained more carbohydrates than planned. Can you tell me by how much?","labels":["today_food"]}
+{"text":"Would you check whether my recorded protein intake today has reached the amount I'm supposed to be eating?","labels":["today_food"]}
+{"text":"I was out of the house for most of today. Please check if the calories I consumed were sufficient.","labels":["today_food"]}
+{"text":"Although I've avoided particularly fatty foods today, I'm curious to see whether my total dietary fat is still relatively high.","labels":["today_food"]}
+{"text":"I'm about to finish logging for the evening and would appreciate a final assessment of today's calorie and protein intake.","labels":["today_food"]}
+{"text":"Can you present my consumed macros for today as grams and also their percentage contribution to the calories?","labels":["today_food"]}
+{"text":"my calories still in the green?","labels":["today_food"]}
+{"text":"today's protein percentage completed","labels":["today_food"]}
+{"text":"fat grams looking rough today","labels":["today_food"]}
+{"text":"current intake against my daily allowance","labels":["today_food"]}
+{"text":"surely today's food adds up to more","labels":["today_food"]}
+{"text":"quick nutrition score for my day","labels":["today_food"]}
+{"text":"protein still lagging behind everything else?","labels":["today_food"]}
+{"text":"my carbs in numbers please","labels":["today_food"]}
+{"text":"calorie wise, where did today land?","labels":["today_food"]}
+{"text":"todays intake looking a bit unbalanced","labels":["today_food"]}
+{"text":"would a greggs sausage roll fit later","labels":["today_food"]}
+{"text":"got enough carbs for some buckwheat tonight?","labels":["today_food"]}
+{"text":"whats the max i can have for supper","labels":["today_food"]}
+{"text":"need another 20g protein or am i sorted","labels":["today_food"]}
+{"text":"is a big bowl of pho doable tonight","labels":["today_food"]}
+{"text":"can i budget for a tiramisu later","labels":["today_food"]}
+{"text":"anything left over for my usual evening snack","labels":["today_food"]}
+{"text":"should i pick turkey or beef with todays macros","labels":["today_food"]}
+{"text":"would 500 more calories be pushing it","labels":["today_food"]}
+{"text":"fats permitting can i have some brie tonight","labels":["today_food"]}
+{"text":"my dinner options are pretty limited tonight so tell me which macro i need to prioritise with what ive got left","labels":["today_food"]}
+{"text":"the shops have those little tubs of rice pudding on offer and im wondering if i can fit one in today","labels":["today_food"]}
+{"text":"suppose i make a couple of ham and cheese sandwiches later would that put me above my numbers","labels":["today_food"]}
+{"text":"i might just have something from the freezer tonight so can you give me a calorie limit to look for","labels":["today_food"]}
+{"text":"if i eat another hundred grams of salmon later where does that leave me on protein and fat today","labels":["today_food"]}
+{"text":"need to decide whether to have a full meal or just a snack depending on whats left of my calories","labels":["today_food"]}
+{"text":"a bowl of cornflakes sounds really good right now have i left enough carbohydrates for that","labels":["today_food"]}
+{"text":"could i get my remaining protein from lentils tonight or would that be too many carbs for today","labels":["today_food"]}
+{"text":"we're getting chinese food later and i wanna know roughly what kind of portion my calories can accommodate","labels":["today_food"]}
+{"text":"maybe ill skip the rice with my dinner if my carbs are nearly used up can you check","labels":["today_food"]}
+{"text":"I'm choosing something from a restaurant menu for tonight. Could you tell me which macros I still have available in significant amounts?","labels":["today_food"]}
+{"text":"I'd like to leave enough room for a small pudding after supper. How many calories can I allocate to supper itself?","labels":["today_food"]}
+{"text":"I am going to prepare food for myself after work. Please advise how much protein still needs to be consumed today.","labels":["today_food"]}
+{"text":"My colleague brought doughnuts into work this afternoon. Would one be reasonable within the calorie allowance I have left today?","labels":["today_food"]}
+{"text":"Could you suggest a suitable portion of cooked lentils for my evening meal based on the carbohydrates I've already consumed today?","labels":["today_food"]}
+{"text":"There is a possibility I will eat late tonight. I want to know what quantity of calories I have remaining.","labels":["today_food"]}
+{"text":"I'm thinking of having some hummus and pita bread later. Would this combination suit the macros I have remaining today?","labels":["today_food"]}
+{"text":"Given that I've already recorded my lunch, could you work out a reasonable calorie allowance for dinner and an evening snack?","labels":["today_food"]}
+{"text":"I would like to complete the missing proteins today with a portion of white fish. How much fish do I need?","labels":["today_food"]}
+{"text":"A small portion of apple crumble would be nice tonight, assuming I haven't already exhausted today's calorie allowance. Could you check?","labels":["today_food"]}
+{"text":"dessert money left in the calorie bank?","labels":["today_food"]}
+{"text":"supper needs to cover which macros?","labels":["today_food"]}
+{"text":"spare carbs for some crackers?","labels":["today_food"]}
+{"text":"still enough for a substantial lunch?","labels":["today_food"]}
+{"text":"what's left before lights out?","labels":["today_food"]}
+{"text":"protein gap needs filling tonight","labels":["today_food"]}
+{"text":"small cheese board within today's limits?","labels":["today_food"]}
+{"text":"room for a pain au chocolat?","labels":["today_food"]}
+{"text":"my remaining calories for the afternoon","labels":["today_food"]}
+{"text":"would some granola finish my macros?","labels":["today_food"]}
+{"text":"what time did i record breakfast today","labels":["today_food"]}
+{"text":"did my brekkie contain any yoghurt","labels":["today_food"]}
+{"text":"look at the protein in todays snacks","labels":["today_food"]}
+{"text":"how much mince was in my dinner entry","labels":["today_food"]}
+{"text":"remind me which sandwich i logged today","labels":["today_food"]}
+{"text":"was my first meal today bigger than my second","labels":["today_food"]}
+{"text":"anything in my diary from before 9am?","labels":["today_food"]}
+{"text":"cals from my after dinner munchies pls","labels":["today_food"]}
+{"text":"which food made todays lunch so fatty","labels":["today_food"]}
+{"text":"have i put my evening fruit in yet","labels":["today_food"]}
+{"text":"there was something i had alongside my breakfast this morning and i cant remember what i entered for it","labels":["today_food"]}
+{"text":"take my main meals out of the equation for a second and tell me what ive eaten as snacks today","labels":["today_food"]}
+{"text":"at lunchtime i had some leftover food from home can you remind me what portion size i logged","labels":["today_food"]}
+{"text":"i thought my first meal today had loads of protein but can you tell me where it actually came from","labels":["today_food"]}
+{"text":"apparently my dinner has more fat than i expected which of the things i ate is responsible for that","labels":["today_food"]}
+{"text":"from the stuff ive logged today can you tell if i actually got around to eating breakfast","labels":["today_food"]}
+{"text":"the lunch i entered earlier had a side dish with it and i need to check if thats there too","labels":["today_food"]}
+{"text":"before i forget what did i record having as a snack when i got back from the gym today","labels":["today_food"]}
+{"text":"wondering how many carbs ive had just from the two main meals i ate earlier today","labels":["today_food"]}
+{"text":"go through what i ate this morning and see whether i had anything particularly high in calories","labels":["today_food"]}
+{"text":"I entered my food at different times throughout the morning. Could you show me everything that was recorded under breakfast today?","labels":["today_food"]}
+{"text":"When reviewing my lunch today, I'd like to see how much protein each of the individual foods contributed.","labels":["today_food"]}
+{"text":"My afternoon snack was composed of several things, and I want to verify if all are included in my diary today.","labels":["today_food"]}
+{"text":"I'm interested in whether today's dinner was significantly higher in carbohydrates than the meals I ate earlier in the day.","labels":["today_food"]}
+{"text":"Could you check what quantity of bread I consumed during breakfast today and how many calories that provided?","labels":["today_food"]}
+{"text":"I have entered my food for today but not looked at each meal separately. Please give me their respective calorie totals.","labels":["today_food"]}
+{"text":"The sandwich I had for lunch seemed quite substantial. I'd like to know its recorded calorie and protein content.","labels":["today_food"]}
+{"text":"As I ate several snacks during work, could you tell me how much of today's energy intake came from those snacks?","labels":["today_food"]}
+{"text":"I am not remembering clearly if my evening meal today contained any vegetables. What is written in my food diary?","labels":["today_food"]}
+{"text":"I'd appreciate a list of the foods I had for breakfast and lunch today, without including my evening meal.","labels":["today_food"]}
+{"text":"my morning snack portion size","labels":["today_food"]}
+{"text":"which meal carried my protein today?","labels":["today_food"]}
+{"text":"today's lunchtime food quantities","labels":["today_food"]}
+{"text":"my breakfast time entry please","labels":["today_food"]}
+{"text":"evening snacks contributing much fat?","labels":["today_food"]}
+{"text":"calories from my first meal today","labels":["today_food"]}
+{"text":"did my lunch include the sides?","labels":["today_food"]}
+{"text":"today's dinner protein sources","labels":["today_food"]}
+{"text":"what went into my morning bowl?","labels":["today_food"]}
+{"text":"today's meals without the snacks","labels":["today_food"]}
+{"text":"would some maple syrup fit my carbs today","labels":["today_food"]}
+{"text":"are the crisps i grabbed earlier logged","labels":["today_food"]}
+{"text":"can i get another milky tea today","labels":["today_food"]}
+{"text":"how much of todays fat is from nuts","labels":["today_food"]}
+{"text":"got space for a regular red bull?","labels":["today_food"]}
+{"text":"did i record both protein shakes today","labels":["today_food"]}
+{"text":"is a glass of prosecco within my cals","labels":["today_food"]}
+{"text":"those little biscuits today added up to what","labels":["today_food"]}
+{"text":"have i logged the sugar in my iced tea","labels":["today_food"]}
+{"text":"reckon a few dates would fit my macros rn","labels":["today_food"]}
+{"text":"i keep having these little squares of dark chocolate at my desk how much have i got down for today","labels":["today_food"]}
+{"text":"theres a coffee machine that does a mocha here and i wanna know if i can still have one","labels":["today_food"]}
+{"text":"looking at what ive eaten today would i actually benefit from having my usual protein shake this evening","labels":["today_food"]}
+{"text":"are the calories from the oil i recorded this morning part of the total youre showing me for today","labels":["today_food"]}
+{"text":"one of those little bags of salted peanuts is about a hundred and eighty calories can i fit that in","labels":["today_food"]}
+{"text":"we might get a bottle of cider to share later have i got the room for my half today","labels":["today_food"]}
+{"text":"i was putting milk in my coffee without thinking today can you tell me how much ive registered in total","labels":["today_food"]}
+{"text":"if i have my yoghurt with a drizzle of honey now will that take me above my carbs","labels":["today_food"]}
+{"text":"there is some leftover cream in the fridge and i wanna put a bit in my coffee if todays fats allow it","labels":["today_food"]}
+{"text":"i had a couple of spoonfuls of Nutella while making breakfast did i ever get round to recording that","labels":["today_food"]}
+{"text":"I've been having small glasses of fruit juice rather than whole fruit today. Could you calculate the calories recorded from those drinks?","labels":["today_food"]}
+{"text":"My usual evening drink is a glass of milk. I'd like to know if it would fit my remaining calories today.","labels":["today_food"]}
+{"text":"I am thinking to have a small beer after dinner, but first I want to check my calories still available today.","labels":["today_food"]}
+{"text":"Would you mind checking whether the handful of mixed seeds I ate with breakfast is included in today's dietary fat total?","labels":["today_food"]}
+{"text":"The smoothie I'm considering contains 25 grams of carbohydrates. Is that within the amount I can still consume today?","labels":["today_food"]}
+{"text":"I have taken some sweets from the office kitchen today. Please tell me the total calories I have registered for these.","labels":["today_food"]}
+{"text":"Before buying a bottle of flavoured milk, I'd like to see how much room I have left in today's carbohydrate allowance.","labels":["today_food"]}
+{"text":"I've already had several cups of coffee today. Could you distinguish the calories from these drinks from those in my meals?","labels":["today_food"]}
+{"text":"Please check if I can add 15 grams of almond butter to my snack without exceeding my remaining fats for today.","labels":["today_food"]}
+{"text":"I usually have a scoop of casein before sleeping. Is there any protein left for me to make up today?","labels":["today_food"]}
+{"text":"today's coffee calorie bill","labels":["today_food"]}
+{"text":"little handful of raisins still fits?","labels":["today_food"]}
+{"text":"did my protein drink register today?","labels":["today_food"]}
+{"text":"spare calories for my evening cuppa?","labels":["today_food"]}
+{"text":"today's recorded chocolate consumption","labels":["today_food"]}
+{"text":"one more milky coffee overdoing it?","labels":["today_food"]}
+{"text":"my lunchtime dressing in the totals?","labels":["today_food"]}
+{"text":"glass of ginger beer within budget?","labels":["today_food"]}
+{"text":"any fat left for macadamias?","labels":["today_food"]}
+{"text":"my drinks using too many carbs today?","labels":["today_food"]}
+{"text":"sat with a shawarma rn will it fit","labels":["today_food"]}
+{"text":"this slice of pie is 430 cals got enough?","labels":["today_food"]}
+{"text":"got rice n beans ready how much can i serve","labels":["today_food"]}
+{"text":"can i finish the rest of these wings today","labels":["today_food"]}
+{"text":"about to add pesto to my pasta enough fats?","labels":["today_food"]}
+{"text":"this chicken wrap should cover my missing prot right","labels":["today_food"]}
+{"text":"got half a kilo of potatoes here too many carbs?","labels":["today_food"]}
+{"text":"eating roast dinner now room for a yorkshire pudding?","labels":["today_food"]}
+{"text":"poured 80g cereal already does that fit my numbers","labels":["today_food"]}
+{"text":"should i eat the skin on this chicken today","labels":["today_food"]}
+{"text":"they brought me a second helping of pasta and im just trying to figure out if i have enough calories left","labels":["today_food"]}
+{"text":"ive got a load of roasted veg and some feta on my plate can i still add a bread roll","labels":["today_food"]}
+{"text":"currently putting together a burrito bowl and i need to decide how much rice to use based on todays macros","labels":["today_food"]}
+{"text":"the steak in front of me is roughly eight ounces and i want to know where that puts my protein today","labels":["today_food"]}
+{"text":"just cooked some scrambled eggs and im debating whether to butter my toast with the fats ive got left","labels":["today_food"]}
+{"text":"i have eaten one of these bao buns already and logged it would having two more put me over today","labels":["today_food"]}
+{"text":"right im halfway through this kebab and the chips are still sitting there have i got the calories for those","labels":["today_food"]}
+{"text":"im literally holding the bag of granola now and need to know how much i can pour into my bowl","labels":["today_food"]}
+{"text":"theres about a hundred fifty grams of cooked chickpeas on my plate is that too much for my remaining carbs","labels":["today_food"]}
+{"text":"been given a massive portion of pulled pork and im trying to work out whether it fits my fat allowance today","labels":["today_food"]}
+{"text":"I'm about to eat a portion of chicken tikka with rice. Could you check whether I have enough calories remaining for both?","labels":["today_food"]}
+{"text":"The oats I've weighed for this meal come to 90 grams. Would that quantity exceed my remaining carbohydrate allowance today?","labels":["today_food"]}
+{"text":"I have prepared two stuffed peppers for dinner and want to check if my calories of today permit eating both.","labels":["today_food"]}
+{"text":"I'm currently serving myself roast beef and would appreciate knowing how much I need to reach today's remaining protein requirement.","labels":["today_food"]}
+{"text":"My pasta is already on the plate, but I haven't added the sauce. How much dietary fat can I still accommodate today?","labels":["today_food"]}
+{"text":"There is in my bowl 300 grams of cooked noodles. Can I finish this portion considering the carbs already consumed today?","labels":["today_food"]}
+{"text":"I've eaten the main part of my lunch and am considering the bread that came with it. Would it fit today's remaining allowance?","labels":["today_food"]}
+{"text":"Before I add some mayonnaise to the tuna I'm preparing, please check the quantity of fat that is still available today.","labels":["today_food"]}
+{"text":"I'm having dim sum right now and have recorded everything eaten so far. How many more dumplings could fit my remaining calories?","labels":["today_food"]}
+{"text":"The meal I've just prepared contains around 45 grams of protein. Would eating it complete my protein intake for today?","labels":["today_food"]}
+{"text":"this entire bowl of udon okay?","labels":["today_food"]}
+{"text":"spare calories for the side dish?","labels":["today_food"]}
+{"text":"these potatoes versus my remaining carbs","labels":["today_food"]}
+{"text":"both pieces of fish for today's protein?","labels":["today_food"]}
+{"text":"enough left for another spoonful?","labels":["today_food"]}
+{"text":"serving myself dal, what's left today?","labels":["today_food"]}
+{"text":"this pizza slice over my remaining cals?","labels":["today_food"]}
+{"text":"extra sour cream on this meal okay?","labels":["today_food"]}
+{"text":"my current plate filling today's macro gaps?","labels":["today_food"]}
+{"text":"eating now, how much allowance remains?","labels":["today_food"]}

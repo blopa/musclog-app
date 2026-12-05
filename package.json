@@ -1,12 +1,13 @@
 {
   "name": "musclog",
-  "version": "2.19.10",
+  "version": "2.19.13",
   "engines": {
     "node": "26.x"
   },
   "scripts": {
     "playwright-runner": "node tests/run-tests.js",
     "generate-workout-log": "node scripts/generate-workout-log.js",
+    "coach:sentences": "node scripts/coach-sentences.js",
     "generate-nutrition-log": "node scripts/generate-nutrition-log.js",
     "generate-open-source-notices": "node scripts/generate-open-source-notices.js",
     "presence": "node scripts/presence.js",
@@ -182,7 +183,7 @@
     "@anthropic-ai/sdk": "1.14.0",
     "@bsky.app/expo-image-crop-tool": "^0.5.1",
     "@ericblade/quagga2": "^1.14.0",
-    "@expo/ui": "~58.0.30",
+    "@expo/ui": "~58.1.0",
     "@fugood/react-native-audio-pcm-stream": "1.1.4",
     "@google/genai": "3.6.1",
     "@gutenye/ocr-react-native": "^1.4.9",
@@ -216,10 +217,10 @@
     "date-fns": "4.4.0",
     "dotenv": "18.0.10",
     "embla-carousel-react": "8.6.0",
-    "expo": "~58.1.0",
+    "expo": "~58.1.1",
     "expo-asset": "~58.0.21",
     "expo-auth-session": "~58.0.20",
-    "expo-background-task": "~58.0.13",
+    "expo-background-task": "~58.0.14",
     "expo-blur": "~58.0.6",
     "expo-build-properties": "~58.0.12",
     "expo-clipboard": "~58.0.4",
@@ -228,7 +229,7 @@
     "expo-dev-client": "~58.0.22",
     "expo-device": "~58.0.5",
     "expo-document-picker": "~58.0.5",
-    "expo-file-system": "~58.0.15",
+    "expo-file-system": "~58.0.16",
     "expo-font": "~58.0.12",
     "expo-haptics": "~58.0.8",
     "expo-image-manipulator": "~58.0.16",
@@ -239,9 +240,9 @@
     "expo-linking": "~58.0.17",
     "expo-local-authentication": "~58.0.3",
     "expo-localization": "~58.0.5",
-    "expo-notifications": "~58.1.10",
+    "expo-notifications": "~58.1.11",
     "expo-print": "~58.0.9",
-    "expo-router": "~58.0.33",
+    "expo-router": "~58.0.34",
     "expo-screen-orientation": "~58.0.4",
     "expo-secure-store": "~58.0.3",
     "expo-sharing": "~58.0.24",
@@ -365,11 +366,6 @@
       "android": {
         "buildFromSource": [
           "expo-secure-store"
-        ]
-      },
-      "ios": {
-        "buildFromSource": [
-          "expo-file-system"
         ]
       }
     },

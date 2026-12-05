@@ -11,6 +11,7 @@ import {
 import {
   failureKindOf,
   isEntitlementLag,
+  isUnanswered,
   parseSessionGrant,
   type PremiumFailureKind,
   type SessionGrant,
@@ -20,13 +21,21 @@ export type SignedMessage = { rcId: string; publicKey: Uint8Array; signature: Ui
 export type Signer = (purpose: 'enroll' | 'session', nonce: string) => Promise<SignedMessage>;
 
 export type FlowDeps = { baseUrl: string; fetch: FetchLike; sign: Signer };
-export type FlowResult<T> =
-  { ok: true; value: T } | { ok: false; failure: PremiumFailureKind; status: number };
+type FlowFailure = {
+  ok: false;
+  failure: PremiumFailureKind;
+  status: number;
+  unanswered?: true;
+};
+
+export type FlowResult<T> = { ok: true; value: T } | FlowFailure;
 
 export const ENROLL_RETRY_DELAYS_MS = [2000, 4000, 8000] as const;
 
-function fail(result: HostedResult): { ok: false; failure: PremiumFailureKind; status: number } {
-  return { ok: false, failure: failureKindOf(result), status: result.status };
+function fail(result: HostedResult): FlowFailure {
+  const failure: FlowFailure = { ok: false, failure: failureKindOf(result), status: result.status };
+
+  return isUnanswered(result) ? { ...failure, unanswered: true } : failure;
 }
 
 async function freshNonce(

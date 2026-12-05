@@ -43,8 +43,7 @@
       "delete": {
         "title": "Eliminare il modello?",
         "message": "L’IA sul dispositivo smetterà di funzionare finché non scaricherai di nuovo il modello. I tuoi dati non cambiano.",
-        "messageWithTextModel": "L’IA sul dispositivo smetterà di funzionare finché non scaricherai di nuovo il modello. Anche il modello per la chat opzionale viene eliminato. I tuoi dati non cambiano.",
-        "messageWithAddOns": "L’IA sul dispositivo smetterà di funzionare finché non scaricherai di nuovo il modello. Anche i download facoltativi vengono eliminati. I tuoi dati non cambiano."
+        "messageWithTextModel": "L’IA sul dispositivo smetterà di funzionare finché non scaricherai di nuovo il modello. Anche il modello per la chat opzionale viene eliminato. I tuoi dati non cambiano."
       },
       "import": {
         "button": "Importa da file",
@@ -68,16 +67,16 @@
       }
     },
     "routerModel": {
-      "heading": "Facoltativo: comandi vocali migliori",
-      "description": "Un modello piccolo che stabilisce con più affidabilità quale azione hai chiesto. L’altro modello legge ancora i dettagli, come il pasto o l’alimento.",
+      "heading": "Consigliato: instradamento intelligente",
+      "description": "Un modello piccolo che legge ciò che chiedi e capisce cosa intendi, direttamente sul telefono. Sceglie l’azione per i tuoi comandi vocali e aiuta l’IA, qualunque IA tu usi, a guardare solo la parte dei tuoi dati a cui si riferisce una domanda. L’IA legge ancora i dettagli, come il pasto o l’alimento.",
       "state": {
-        "ready": "Pronto. Sceglie l’azione per i tuoi comandi vocali."
+        "ready": "Pronto. L’instradamento intelligente aiuta i comandi vocali e l’uso dei tuoi dati da parte dell’IA."
       },
       "actions": {
-        "delete": "Elimina il modello vocale"
+        "delete": "Elimina l’instradamento intelligente"
       },
       "delete": {
-        "title": "Eliminare il modello vocale?",
+        "title": "Eliminare l’instradamento intelligente?",
         "message": "I comandi vocali funzionano come prima. I tuoi dati non cambiano."
       }
     },

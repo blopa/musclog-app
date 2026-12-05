@@ -7,13 +7,21 @@ import { SETTINGS } from '@/constants/settingDefinitions';
 import { DebugDumpService } from '@/database/services/DebugDumpService';
 import { SettingsService } from '@/database/services/SettingsService';
 import i18n, { DEFAULT_LANG } from '@/lang/lang';
+import { loadRoutedCoachContext } from '@/services/coachContext/routedContext';
 import type {
   LocalChatMessage,
   LocalToolCall,
   LocalToolDefinition,
 } from '@/services/localModels/llamaRuntime';
+import {
+  type CoachContextReport,
+  mergeCoachContextSources,
+} from '@/utils/coachContext/contextSources';
+import { dataBudgetChars } from '@/utils/coachContext/fitBlocks';
 import { type HostedErrorKind, hostedErrorKindOf } from '@/utils/hostedAiError';
 import type { PremiumActionFailure } from '@/utils/premium/premiumState';
+import type { CoachDataLabel } from '@/utils/rules/coach';
+import { coachRules } from '@/utils/rules/coach';
 
 import { type AiEffort, type AiTask, effortFor, type ReasoningEffortValue } from './aiEffort';
 import {
@@ -38,7 +46,13 @@ import {
   claudeStreamDelta,
   extractClaudeText,
 } from './claude';
-import { type HistoryTurn, tagTurnsWithTime } from './coachHistory';
+import {
+  type HistoryTurn,
+  streamableReplyText,
+  stripLeadingTimeTags,
+  tagTurnsWithTime,
+  withoutCopiedTimeTags,
+} from './coachHistory';
 import { createCopyGate, isCopiedReply } from './copiedReply';
 import { withGatewayProviderPin } from './gatewayRouting';
 import { buildGeminiGenerationConfig, configureBasicGenAI, extractGeminiText } from './gemini';
@@ -69,6 +83,7 @@ import {
 } from './onDeviceLocal';
 import { mentionsPainOrInjury } from './painMention';
 import {
+  type ChatPrompt,
   type FoundationFoodsPrompt,
   getChatMessagePromptContent,
   getFoundationFoodsPrompt,
@@ -281,6 +296,7 @@ export type CoachResponse = {
   sumUserMsg?: string;
   rememberMe?: string;
   providerFailed?: true;
+  contextReport?: CoachContextReport;
 };
 
 export type CoachStream = {
@@ -304,7 +320,8 @@ function createStreamSink(stream: CoachStream, mode: 'plain' | 'coachJson'): Str
     onDelta: (delta) => {
       raw += delta;
       const cleaned = stripStreamingTemplateTokens(raw);
-      const visible = mode === 'plain' ? cleaned : readJsonStringField(cleaned, 'msg4User');
+      const visible =
+        mode === 'plain' ? cleaned : streamableReplyText(readJsonStringField(cleaned, 'msg4User'));
       if (!visible || visible === shown) {
         return;
       }
@@ -908,7 +925,9 @@ function parseCoachResponse(raw: string): CoachResponse {
   const readable = readJsonStringField(stripped, 'msg4User');
 
   return {
-    msg4User: text('msg4User') ?? (readable.trim() ? readable : stripped || raw),
+    msg4User: stripLeadingTimeTags(
+      text('msg4User') ?? (readable.trim() ? readable : stripped || raw)
+    ),
     sumMsg: text('sumMsg'),
     sumUserMsg: text('sumUserMsg'),
     rememberMe: text('remember_me'),
@@ -974,15 +993,46 @@ function makeSchemaStrict(schema: any): any {
   return schema;
 }
 
-function chatSystemPrompt(
+function routedChatContext(
+  config: CoachAIConfig,
+  routing: {
+    message: string;
+    history: readonly ChatHistoryEntry[];
+    context?: 'nutrition' | 'exercise' | 'general';
+    fixedPromptChars: number;
+    skipLabels?: readonly CoachDataLabel[];
+  }
+): ReturnType<typeof loadRoutedCoachContext> {
+  return loadRoutedCoachContext({
+    message: routing.message,
+    conversation: routing.context ?? 'general',
+    previousUserMessage: routing.history.findLast((turn) => turn.role === 'user')?.content ?? null,
+    language: config.language ?? DEFAULT_LANG,
+    budgetChars: dataBudgetChars({
+      contextChars: contextCharsFor(config),
+      systemPromptChars: routing.fixedPromptChars,
+    }),
+    skipLabels: routing.skipLabels,
+    leavesDevice: !isOnDeviceConfig(config),
+  });
+}
+
+async function chatSystemPrompt(
   config: CoachAIConfig,
   history: ChatHistoryEntry[],
+  routing: { message: string; history: readonly ChatHistoryEntry[] },
   context?: 'nutrition' | 'exercise' | 'general'
-): Promise<string> {
+): Promise<ChatPrompt> {
   return getChatMessagePromptContent(config.language, undefined, context, config.provider, {
     excludeWorkoutLogIds: history.flatMap((entry) =>
       entry.workoutLogId ? [entry.workoutLogId] : []
     ),
+    routed: await routedChatContext(config, {
+      ...routing,
+      context,
+      fixedPromptChars: coachRules.budget.cloudFixedPromptChars,
+      skipLabels: ['recent_training'],
+    }),
   });
 }
 
@@ -1593,7 +1643,7 @@ type ChatTransport = {
   history: ChatHistoryEntry[];
   message: string;
   cannedReply: string | null;
-  systemPrompt: () => Promise<string>;
+  systemPrompt: () => Promise<ChatPrompt>;
   historyBudget: (reservedChars: number) => number;
   send: (
     systemPrompt: string,
@@ -1618,9 +1668,15 @@ function onDeviceChatTransport(
       painMentioned && providerPolicyFor(config).answersPainWithFixedReply
         ? i18n.t('coach.onDevicePainReply', { lng: config.language })
         : null,
-    systemPrompt: () =>
+    systemPrompt: async () =>
       getChatMessagePromptContent(config.language, undefined, context, 'on-device', {
         painMentioned,
+        routed: await routedChatContext(config, {
+          message,
+          history,
+          context,
+          fixedPromptChars: coachRules.budget.fixedPromptChars,
+        }),
       }),
     historyBudget: (reservedChars) => contextCharsFor(config) - reservedChars,
     send: (...request) => sendViaOnDevice(config, ...request),
@@ -1639,7 +1695,7 @@ function cloudChatTransport(
     history: tagged.history,
     message: tagged.userMessage,
     cannedReply: null,
-    systemPrompt: () => chatSystemPrompt(config, tagged.history, context),
+    systemPrompt: () => chatSystemPrompt(config, tagged.history, { message, history }, context),
     historyBudget: () => contextCharsFor(config),
     send: (...request) => sendViaCloud(config, ...request),
   };
@@ -1653,9 +1709,10 @@ async function sendCoachMessageJob(
   stream?: CoachStream
 ): Promise<CoachResponse> {
   const text = prepareChatText(userMessage);
+  const turns = withoutCopiedTimeTags(history);
   const transport = isOnDeviceConfig(config)
-    ? onDeviceChatTransport(config, history, text, context)
-    : cloudChatTransport(config, history, text, context);
+    ? onDeviceChatTransport(config, turns, text, context)
+    : cloudChatTransport(config, turns, text, context);
 
   let shown = false;
   const target: CoachStream | undefined = stream && {
@@ -1683,7 +1740,15 @@ async function sendCoachMessageJob(
       return { msg4User: cannedReply, sumMsg: cannedReply.slice(0, 120) };
     }
 
-    const systemPrompt = await transport.systemPrompt();
+    const prompt = await transport.systemPrompt();
+    const systemPrompt = prompt.text;
+    const contextReport: CoachContextReport = {
+      sources: mergeCoachContextSources(
+        prompt.sources,
+        transport.history.length > 0 ? [{ kind: 'conversation' }] : []
+      ),
+      onDevice: isOnDeviceConfig(config),
+    };
 
     const dispatch = (
       message: string,
@@ -1705,11 +1770,12 @@ async function sendCoachMessageJob(
 
     const level = await thinkingLevelFor(config);
 
-    if (!THINKING_PIPELINE[level].chatReview || providerPolicyFor(config).skipsChatReview) {
-      return await dispatch(transport.message, target);
-    }
+    const reply =
+      !THINKING_PIPELINE[level].chatReview || providerPolicyFor(config).skipsChatReview
+        ? await dispatch(transport.message, target)
+        : await draftAndReviewCoachReply(config, transport.message, dispatch, target);
 
-    return await draftAndReviewCoachReply(config, transport.message, dispatch, target);
+    return { ...reply, contextReport };
   } catch (error) {
     return failedCoachReply(error, config, shown);
   }

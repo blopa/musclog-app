@@ -39,7 +39,7 @@ jest.mock('../gemini', () => ({
 jest.mock('../prompts', () => ({
   getNutritionInsightsPrompt: jest.fn().mockResolvedValue('SYSTEM'),
   getMealCritiquePrompt: jest.fn().mockResolvedValue('SYSTEM'),
-  getChatMessagePromptContent: jest.fn().mockResolvedValue('SYSTEM'),
+  getChatMessagePromptContent: jest.fn().mockResolvedValue({ text: 'SYSTEM', sources: [] }),
 }));
 jest.mock('../aiReviewPrompts', () => ({
   getChatReviewInstruction: jest.fn((_language: string) => 'REVIEW'),
@@ -194,6 +194,7 @@ describe('streaming coach replies', () => {
         sumMsg: 'About squats.',
         sumUserMsg: 'asked about squats',
         rememberMe: 'likes squats',
+        contextReport: { onDevice: false, sources: [] },
       });
       expect(seen.length).toBeGreaterThan(1);
       for (const text of seen) {
@@ -218,6 +219,30 @@ describe('streaming coach replies', () => {
 
       expect(result.msg4User).toBe('Squats are great — "heavy" ones too.');
       for (const text of seen) {
+        expect(result.msg4User.startsWith(text)).toBe(true);
+      }
+    });
+
+    it('never shows a time tag a local model copied to the start of its reply', async () => {
+      const tagged = JSON.stringify({
+        msg4User: '[2026-12-05 Sat 00:58] Squats are great.',
+        remember_me: '',
+      });
+      mockCreate.mockResolvedValue(openAiChunks(...(tagged.match(/.{1,4}/gs) ?? [])));
+      const seen: string[] = [];
+
+      const result = await sendCoachMessage(
+        { ...openai, provider: 'local', baseUrl: 'http://localhost:1234/v1' },
+        [],
+        'tell me about squats',
+        'general',
+        { onText: (text) => seen.push(text) }
+      );
+
+      expect(result.msg4User).toBe('Squats are great.');
+      expect(seen.length).toBeGreaterThan(0);
+      for (const text of seen) {
+        expect(text).not.toContain('[');
         expect(result.msg4User.startsWith(text)).toBe(true);
       }
     });

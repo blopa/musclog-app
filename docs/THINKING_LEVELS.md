@@ -487,7 +487,9 @@ Voice commands are the exception: the two models are shown the tools differently
   vendor's settings (temperature 0.1, min_p 0.15, repeat penalty 1.05, `textSampling` in its manifest)
   on every plain-text request and gets no penalties; Apple's engine takes the 6-turn cap and no penalties. Context
   budget in characters (`ProviderPolicy.contextChars`, `contextCharsFor`): 64,000 for Gemini, OpenAI, Claude, the free tier and
-  Musclog Iron, 8,000 for a local server and the downloaded model, 4,500 for Apple's. A local server
+  Musclog Iron, 16,000 for a local server (about a 4,096-token window: it gets the full cloud prompt
+  plus the routed app data, so 8,000 left the data only its 600-character floor), 8,000 for the
+  downloaded model, 4,500 for Apple's. A local server
   gets memories and the foundation foods; on-device AI gets neither. The foundation list is about
   11,500 characters (roughly 3,000 to 3,500 tokens) on top of the prompt, so **a local server needs a
   context window that holds it**: some servers default to a small one (2,048 or 4,096 tokens) and
@@ -502,6 +504,7 @@ Voice commands are the exception: the two models are shown the tools differently
   pay the write for nothing); Gemini and OpenAI cache a matching prefix on their own, which is why
   the stable-prefix order matters. `utils/llmUsage.ts` keeps input, cached and output tokens of the
   last 50 calls; reading usage never fails a reply.
+- **Routed context (wired for every provider, inactive until the head is trained).** `onDeviceChatTransport` (`utils/coachAI.ts`) and `cloudChatTransport` (every cloud provider) call `loadRoutedCoachContext` (`services/coachContext/routedContext.ts`); cloud providers budget with `coachRules.budget.cloudFixedPromptChars`. When a trained head and the installed encoder match, on-device replaces the last four workouts, the nutrition-thread meals and the snapshot with the blocks the message's labels ask for, fitted to the budget in `data/rules/coach.json`; a `none` decision gets the minimal prompt with no app data. Cloud providers keep that full context and get the blocks added after it (never `recent_training`, which the context already holds). Anything else (no trained head, no encoder, a low-confidence decision or any error) is exactly today's context. With the committed placeholder head nothing changes yet: the maintainer trains and commits the head (`coach-context-model/README.md`). See `docs/RESEARCH.md` → Coach context routing.
 
 ### 7. Streaming and surviving a closed app (`services/coachReplyStream.ts`)
 

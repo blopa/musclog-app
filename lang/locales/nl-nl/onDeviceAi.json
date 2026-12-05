@@ -43,8 +43,7 @@
       "delete": {
         "title": "Het model verwijderen?",
         "message": "AI op het apparaat stopt met werken totdat je het model opnieuw downloadt. Je gegevens blijven ongewijzigd.",
-        "messageWithTextModel": "AI op het apparaat stopt met werken totdat je het model opnieuw downloadt. Het optionele chatmodel wordt ook verwijderd. Je gegevens blijven ongewijzigd.",
-        "messageWithAddOns": "AI op het apparaat stopt met werken totdat je het model opnieuw downloadt. De optionele downloads worden ook verwijderd. Je gegevens blijven ongewijzigd."
+        "messageWithTextModel": "AI op het apparaat stopt met werken totdat je het model opnieuw downloadt. Het optionele chatmodel wordt ook verwijderd. Je gegevens blijven ongewijzigd."
       },
       "import": {
         "button": "Importeren uit bestanden",
@@ -68,16 +67,16 @@
       }
     },
     "routerModel": {
-      "heading": "Optioneel: betere spraakopdrachten",
-      "description": "Een klein model dat betrouwbaarder bepaalt welke actie je vroeg. Het andere model leest nog steeds de details, zoals de maaltijd of het voedingsmiddel.",
+      "heading": "Aanbevolen: slimme routering",
+      "description": "Een klein model dat leest wat je vraagt en begrijpt wat je bedoelt, op je telefoon. Het kiest de actie voor je spraakopdrachten en helpt de AI, welke AI je ook gebruikt, het deel van je gegevens te bekijken waar een vraag over gaat. De AI leest nog steeds de details, zoals de maaltijd of het voedingsmiddel.",
       "state": {
-        "ready": "Klaar. Het kiest de actie voor je spraakopdrachten."
+        "ready": "Klaar. Slimme routering helpt spraakopdrachten en het gebruik van je gegevens door de AI."
       },
       "actions": {
-        "delete": "Spraakmodel verwijderen"
+        "delete": "Slimme routering verwijderen"
       },
       "delete": {
-        "title": "Spraakmodel verwijderen?",
+        "title": "Slimme routering verwijderen?",
         "message": "Spraakopdrachten werken zoals voorheen. Je gegevens blijven ongewijzigd."
       }
     },

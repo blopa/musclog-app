@@ -159,7 +159,7 @@ const GGUF_TEXT_MODEL_POLICY: ProviderPolicy = {
 
 const LOCAL_SERVER_POLICY: ProviderPolicy = {
   ...SMALL_MODEL_POLICY,
-  contextChars: 8000,
+  contextChars: 16000,
   chatSampling: { frequency_penalty: 0.4, presence_penalty: 0.4 },
   keepsPartialStructuredReply: true,
 };

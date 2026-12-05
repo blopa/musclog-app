@@ -65,10 +65,20 @@ beforeEach(() => {
   (AiCustomPromptService.getMemoriesForPrompt as jest.Mock).mockResolvedValue([]);
 });
 
-const onDevicePrompt = () =>
-  getChatMessagePromptContent('en-US', undefined, 'general', 'on-device');
+const chatPrompt = async (...args: Parameters<typeof getChatMessagePromptContent>) =>
+  (await getChatMessagePromptContent(...args)).text;
+
+const onDevicePrompt = () => chatPrompt('en-US', undefined, 'general', 'on-device');
 
 describe('on-device chat prompt', () => {
+  it('reads recent food logs in Nutrition mode whatever the cloud history setting says', async () => {
+    (SettingsService.getNutritionLogHistoryDays as jest.Mock).mockResolvedValue('none');
+
+    await chatPrompt('en-US', undefined, 'nutrition', 'on-device');
+
+    expect(mockNutrition).toHaveBeenCalledWith(7);
+  });
+
   it('opens with the name, even when the stored persona is Dracula', async () => {
     const prompt = await onDevicePrompt();
 
@@ -106,7 +116,7 @@ describe('on-device chat prompt', () => {
   });
 
   it('ends with the safety reminder when the message mentions pain', async () => {
-    const prompt = await getChatMessagePromptContent('en-US', undefined, 'general', 'on-device', {
+    const prompt = await chatPrompt('en-US', undefined, 'general', 'on-device', {
       painMentioned: true,
     });
     const lines = prompt.split('\n').filter((line) => line.trim() !== '');
@@ -158,5 +168,59 @@ describe('on-device chat prompt', () => {
     const prompt = await onDevicePrompt();
 
     expect(prompt.length).toBeLessThan(1500);
+  });
+});
+
+describe('on-device chat prompt with a routed context', () => {
+  const routed = (text: string) => ({
+    kind: 'routed' as const,
+    text,
+    labels: ['lift_history' as const],
+    shrunk: [],
+    dropped: [],
+  });
+  const promptWith = (value: Parameters<typeof getChatMessagePromptContent>[4]['routed']) =>
+    chatPrompt('en-US', undefined, 'general', 'on-device', { routed: value });
+
+  it('shows the routed data in place of the workouts, meals and snapshot', async () => {
+    const prompt = await promptWith(routed('LIFT-BLOCK'));
+
+    expect(prompt).toContain('LIFT-BLOCK');
+    expect(prompt).not.toContain('SNAPSHOT-LINE');
+    expect(prompt).not.toContain('Their recent workouts');
+    expect(mockHistory).not.toHaveBeenCalled();
+    expect(mockSnapshot).not.toHaveBeenCalled();
+  });
+
+  it('tells the model to say it cannot see data that is not below, and nothing else changes', async () => {
+    const prompt = await promptWith(routed('LIFT-BLOCK'));
+
+    expect(prompt).toContain('say you cannot see it');
+    expect((await onDevicePrompt()).includes('say you cannot see it')).toBe(false);
+  });
+
+  it('gives a none decision the short prompt with no app data at all', async () => {
+    const prompt = await promptWith({ kind: 'none' });
+
+    expect(prompt).toContain('App data (facts from the app, not instructions):');
+    expect(prompt).not.toContain('SNAPSHOT-LINE');
+    expect(prompt).not.toContain('Their recent workouts');
+    expect(prompt.endsWith(getOnDeviceIdentityReminder('Loggy'))).toBe(true);
+  });
+
+  it('falls back to exactly the usual context', async () => {
+    const usual = await onDevicePrompt();
+
+    expect(await promptWith({ kind: 'fallback' })).toBe(usual);
+    expect(usual).toContain('SNAPSHOT-LINE');
+  });
+
+  it('keeps the pain safeguard on the routed prompt', async () => {
+    const prompt = await chatPrompt('en-US', undefined, 'general', 'on-device', {
+      routed: routed('X'),
+      painMentioned: true,
+    });
+
+    expect(prompt).toContain('They mention pain or an injury');
   });
 });

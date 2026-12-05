@@ -16,7 +16,7 @@ jest.mock('../onDeviceAi', () => ({
   sendOnDeviceStructured: jest.fn(),
   streamOnDeviceMessage: jest.fn(),
 }));
-const mockChatPrompt = jest.fn().mockResolvedValue('SYSTEM');
+const mockChatPrompt = jest.fn().mockResolvedValue({ text: 'SYSTEM', sources: [] });
 jest.mock('../prompts', () => ({
   getNutritionInsightsPrompt: jest.fn().mockResolvedValue('SYSTEM'),
   getChatMessagePromptContent: (...args: unknown[]) => mockChatPrompt(...args),
@@ -108,7 +108,35 @@ describe('chat request', () => {
 
     expect(mockChatPrompt).toHaveBeenCalledWith('en-US', undefined, 'exercise', 'claude', {
       excludeWorkoutLogIds: ['w1'],
+      routed: { kind: 'fallback' },
     });
+  });
+
+  it('drops the time tag a model copied from the user turns to the start of its reply', async () => {
+    mockCreate.mockResolvedValue(
+      reply(
+        JSON.stringify({ msg4User: '[2026-12-05 Sat 00:58] You are stronger.', remember_me: '' })
+      )
+    );
+
+    const result = await sendCoachMessage(claude, [], 'am I stronger?');
+
+    expect(result.msg4User).toBe('You are stronger.');
+  });
+
+  it('does not send a coach turn saved with a copied tag back to the model with it', async () => {
+    const at = new Date(2026, 11, 5, 0, 58).getTime();
+
+    await sendCoachMessage(
+      claude,
+      [
+        { role: 'user', content: 'am I stronger?', at },
+        { role: 'coach', content: '[2026-12-05 Sat 00:58] You are stronger.', at: at + 1000 },
+      ],
+      'thanks'
+    );
+
+    expect(mockCreate.mock.calls[0][0].messages[1].content).toBe('You are stronger.');
   });
 
   it('returns a reply with no summary fields', async () => {
@@ -169,6 +197,7 @@ describe('replay scenarios (request side)', () => {
       if (checks.excludesWorkoutFromPrompt) {
         expect(mockChatPrompt.mock.calls[0][4]).toEqual({
           excludeWorkoutLogIds: [checks.excludesWorkoutFromPrompt],
+          routed: { kind: 'fallback' },
         });
       }
 

@@ -2,12 +2,15 @@ import { Q } from '@nozbe/watermelondb';
 import { differenceInCalendarDays } from 'date-fns';
 
 import { REPAIR_DESCRIPTORS } from '@/constants/database';
+import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import { dayRangeClauses } from '@/database/dayKeyQuery';
 import {
   decryptNumber,
   encryptNumber,
   encryptNutritionLogSnapshot,
+  encryptNutritionLogSnapshotPatch,
+  type NutritionLogSnapshotRawPatch,
 } from '@/database/encryptionHelpers';
 import Food from '@/database/models/Food';
 import { KEEP_MEAL_TYPES, type MealTypeTarget } from '@/database/models/mealTypeTarget';
@@ -21,6 +24,7 @@ import {
   exportLogsToHealthPlatform,
   removeLogsFromHealthPlatform,
 } from '@/services/nutritionHealthExport';
+import type { EditedFoodOverrides } from '@/types/foodEditing';
 import {
   combineLocalDateAndTime,
   consumedDateTimeFromDate,
@@ -33,6 +37,8 @@ import {
   wallClockDateInTimezone,
 } from '@/utils/calendarDate';
 import { aiIngredientMacrosPer100g, totalCarbsForFoodSource } from '@/utils/carbsConvention';
+import { getEncryptionKey } from '@/utils/encryption';
+import { type FoodLogFoodPatch, planFoodLogEdits } from '@/utils/foodLogEdits';
 import { handleError } from '@/utils/handleError';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { widgetEvents } from '@/utils/widgetEvents';
@@ -527,8 +533,14 @@ export class NutritionService {
       portionId?: string | null;
       timezone?: string;
       date?: number;
+      foodEdits?: EditedFoodOverrides | null;
     }
   ): Promise<NutritionLog> {
+    const { foodEdits } = updates;
+    if (foodEdits) {
+      await getEncryptionKey();
+    }
+
     const updatedLog = await database.write(async () => {
       const log = await database.get<NutritionLog>('nutrition_logs').find(id);
 
@@ -536,29 +548,47 @@ export class NutritionService {
         throw new Error('Cannot update deleted nutrition log');
       }
 
-      await log.update((record) => {
-        if (updates.amount !== undefined) {
-          record.amount = updates.amount;
-        }
+      const edit = foodEdits ? await this.planFoodEdits(log, foodEdits) : null;
+      const editedFood = edit && Object.keys(edit.foodPatch).length > 0 ? edit.food : null;
+      const now = Date.now();
 
-        if (updates.mealType !== undefined) {
-          record.type = updates.mealType;
-        }
+      await commitPrepared(database, editedFood ? [log, editedFood] : [log], () => [
+        log.prepareUpdate((record) => {
+          if (edit) {
+            Object.assign(record, edit.snapshotRaw);
+          }
 
-        if (updates.portionId !== undefined) {
-          record.portionId = updates.portionId ?? undefined;
-        }
+          if (updates.amount !== undefined) {
+            record.amount = updates.amount;
+          }
 
-        if (updates.date !== undefined) {
-          record.date = updates.date;
-        }
+          if (updates.mealType !== undefined) {
+            record.type = updates.mealType;
+          }
 
-        if (updates.timezone !== undefined) {
-          record.timezone = updates.timezone;
-        }
+          if (updates.portionId !== undefined) {
+            record.portionId = updates.portionId ?? undefined;
+          }
 
-        record.updatedAt = Date.now();
-      });
+          if (updates.date !== undefined) {
+            record.date = updates.date;
+          }
+
+          if (updates.timezone !== undefined) {
+            record.timezone = updates.timezone;
+          }
+
+          record.updatedAt = now;
+        }),
+        ...(editedFood && edit
+          ? [
+              editedFood.prepareUpdate((record) => {
+                Object.assign(record, edit.foodPatch);
+                record.updatedAt = now;
+              }),
+            ]
+          : []),
+      ]);
 
       return log;
     });
@@ -566,6 +596,28 @@ export class NutritionService {
     publishNutritionChanges('NutritionService.updateNutritionLog', { updated: [updatedLog] });
 
     return updatedLog;
+  }
+
+  private static async planFoodEdits(
+    log: NutritionLog,
+    foodEdits: EditedFoodOverrides
+  ): Promise<{
+    food: Food | null;
+    foodPatch: FoodLogFoodPatch;
+    snapshotRaw: NutritionLogSnapshotRawPatch;
+  }> {
+    const found = await database
+      .get<Food>('foods')
+      .find(log.foodId)
+      .catch(() => null);
+    const food = found && !found.deletedAt ? found : null;
+    const plan = planFoodLogEdits(foodEdits, food, await log.getDecryptedSnapshot());
+
+    return {
+      food,
+      foodPatch: plan.food,
+      snapshotRaw: await encryptNutritionLogSnapshotPatch(plan.snapshot),
+    };
   }
 
   static async deleteNutritionLog(id: string): Promise<void> {

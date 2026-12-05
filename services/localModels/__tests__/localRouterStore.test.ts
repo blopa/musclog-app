@@ -187,17 +187,34 @@ describe('localRouterStore', () => {
     expect(await newer.localRouterStore.getInstalled()).toBeNull();
   });
 
-  it('deleteLocalModel removes the router files too', async () => {
+  it('deleteLocalModel leaves the router installed and its files in place', async () => {
     const { localRouterStore, deleteLocalModel, registerLocalModelUnloader } = loadStore(
       'someone/router',
       REVISION_A
     );
     registerLocalModelUnloader(async () => {});
     await localRouterStore.start();
-    expect(mockFs.has(`${installedFolder(REVISION_A)}/installed.json`)).toBe(true);
 
     await deleteLocalModel();
 
+    expect(mockFs.has(`${installedFolder(REVISION_A)}/installed.json`)).toBe(true);
+    expect(mockFs.has(`${installedFolder(REVISION_A)}/${mockRouterJson.file}`)).toBe(true);
+    expect(localRouterStore.getSnapshot().state.kind).toBe('ready');
+  });
+
+  it('deleteAllLocalAiModels removes the router files and unloads first', async () => {
+    const { localRouterStore, deleteAllLocalAiModels, registerLocalModelUnloader } = loadStore(
+      'someone/router',
+      REVISION_A
+    );
+    const unload = jest.fn(async () => {});
+    registerLocalModelUnloader(unload);
+    await localRouterStore.start();
+    expect(mockFs.has(`${installedFolder(REVISION_A)}/installed.json`)).toBe(true);
+
+    await deleteAllLocalAiModels();
+
+    expect(unload).toHaveBeenCalled();
     expect(mockFs.has(`${installedFolder(REVISION_A)}/installed.json`)).toBe(false);
     expect(mockFs.has(`${ROUTER_BASE}/models`)).toBe(false);
     expect(localRouterStore.getSnapshot().state.kind).toBe('notInstalled');

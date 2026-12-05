@@ -7,7 +7,7 @@ import {
   type SpaceCheck,
 } from '@/utils/localModels/install';
 
-import { isDevWebLocalModel } from './devWebBridge';
+import { devVoiceRouterBaseUrl, isDevWebLocalModel } from './devWebBridge';
 import type { InstalledLocalModel } from './modelFolders';
 import type { LocalModelSnapshot, LocalModelStore } from './modelStore';
 
@@ -31,6 +31,16 @@ const optionalSnapshot: LocalModelSnapshot = {
   updateAvailable: false,
   projectorInstalled: false,
 };
+
+const routerSnapshot: LocalModelSnapshot = devVoiceRouterBaseUrl()
+  ? {
+      supported: true,
+      state: { kind: 'ready', revision: 'dev-web-bridge', withProjector: false },
+      selection: { withProjector: false },
+      updateAvailable: false,
+      projectorInstalled: false,
+    }
+  : optionalSnapshot;
 
 const ENOUGH: SpaceCheck = { enough: true };
 
@@ -58,7 +68,7 @@ export const localModelStore: LocalModelStore = inertStore(DEFAULT_LOCAL_MODEL, 
 
 export const localTextModelStore: LocalModelStore = inertStore(LOCAL_TEXT_MODEL, optionalSnapshot);
 
-export const localRouterStore: LocalModelStore = inertStore(VOICE_ROUTER_MODEL, optionalSnapshot);
+export const localRouterStore: LocalModelStore = inertStore(VOICE_ROUTER_MODEL, routerSnapshot);
 
 export const localSpeechModelStores = Object.fromEntries(
   SPEECH_MODEL_IDS.map((id) => [id, inertStore(SPEECH_MODELS[id], optionalSnapshot)])
@@ -75,5 +85,7 @@ export async function getFreeDiskBytes(): Promise<number | null> {
 }
 
 export async function deleteLocalModel(): Promise<void> {}
+
+export async function deleteAllLocalAiModels(): Promise<void> {}
 
 export function resetLocalModelStoreForTests() {}

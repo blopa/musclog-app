@@ -19,6 +19,13 @@ tiny-decision-model/training/results/
 # The voice router's test sentences and the language models' replies to them, kept as saved
 tiny-decision-model/training/eval/
 
+# Written by coach-context-model/training/train.sh and build_vectors.py (compact on purpose); test sentences kept as written
+data/coachContextHead.json
+data/coachExerciseVectors.json
+data/coachAppHelp.json
+coach-context-model/training/results/
+coach-context-model/eval/
+
 # Written by the Open Screenshot Generator studio through scripts/google-play-phone-screenshots.js (JSON.stringify)
 screenshots/google-play/phone.osg.json
 screenshots/app-store-listing/iphone.osg.json

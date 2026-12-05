@@ -1,0 +1,490 @@
+{
+  "version": 1,
+  "labels": [
+    "today_food",
+    "food_history",
+    "lift_history",
+    "recent_training",
+    "muscle_load",
+    "plan",
+    "body",
+    "goals",
+    "review_state",
+    "app_help",
+    "none"
+  ],
+  "languages": {
+    "en": "English",
+    "es": "Spanish",
+    "nl": "Dutch",
+    "pt": "Brazilian Portuguese",
+    "ru": "Russian",
+    "de": "German",
+    "fr": "French",
+    "it": "Italian",
+    "pl": "Polish",
+    "tr": "Turkish"
+  },
+  "cyclePattern": "(menstru|ovula|luteal|follicul|\\bpms\\b|\\bregla\\b|\\brègles\\b|mestruaz|miesiączk|miesiaczk|месячн|менстру|\\badet (dönem|gör|ol|sanc)|\\bon my period\\b|\\bmy periods? (start|came|com|is|was|end|cramp|pain|hurt)|\\bperiod (cramp|pain|start|came|is late|tracking)|\\bperiods? (is |was )?(late|early|heavy|irregular)|\\bcycle (day|tracking)|\\bciclo menstrual|\\bzyklustag)",
+  "intro": "You are writing training sentences for a small text classifier inside Musclog, a fitness and nutrition tracking app that has a built-in AI coach chat. The classifier reads one chat message from the person and decides which of THEIR OWN APP DATA the coach must look at to answer it. You write the messages it learns from. Realism matters more than count: these are things real people type or dictate to a coach inside the app.",
+  "labelSummary": "The labels (a message can have zero, one or several):\ntoday_food (what they ate today, calories/macros eaten, what is left of today's targets), food_history (food on another day or period, averages), lift_history (past performance on ONE named exercise), recent_training (how recent workouts went in general, how often they trained), muscle_load (which muscles were trained lately, balance, sets per muscle), plan (what workout is scheduled today/tomorrow/next and what is in it), body (body weight and its trend, measurements, body fat), goals (their calorie/macro targets, weight goal, fitness goal, 1RM goals, workout-frequency goal), review_state (their Weekly Review decision such as repeat week or lighter week, a waiting review, their comeback-after-a-break plan and week), app_help (how to use the Musclog app itself), none (no personal app data is needed). A follow-up fragment that cannot be understood without the previous message has an EMPTY label list.",
+  "writingRules": [
+    "Write in the language given above, the way a native speaker writes or speaks to a coach inside an app; first person. Do NOT translate the English illustration sentences: they only show the meaning. Invent new sentences.",
+    "Vary the verbs, sentence shapes and openings. No more than 15% of the sentences may start with the same word. No near-duplicates that differ by one word.",
+    "Use local food names, local exercise names and nicknames, kg and lb/pounds mixed, dates in words (\"yesterday\", \"last monday\", \"3 days ago\", \"on tuesday\") where the label fits.",
+    "Never mention a person's name, phone number or address. Never write anything about periods or menstrual cycles, except as a `none` sentence."
+  ],
+  "testNote": "THIS IS THE HELD-OUT TEST SET: write it in a session that has NOT seen any training sentences (never paste training sentences into this conversation, and prefer a different model than the one that wrote the training set). Be harder than usual: include sentences that name the thing indirectly, phrase it as a complaint, or leave out the obvious keyword.",
+  "styles": {
+    "1": "Typed casually on a phone: mostly lowercase, missing punctuation, common typos and short forms (u, pls, rn, cals, prot, w/), slang. 3 to 15 words.",
+    "2": "Dictated by voice and turned into text: run-on sentences, filler words (so, like, um, ok so), no punctuation, numbers sometimes written as words, now and then a word the speech recognizer got wrong. 8 to 30 words.",
+    "3": "Complete, polite messages that give some context before the question (what they just did, how they feel, why they ask). In English, about a third read like someone whose first language is not English. 12 to 35 words.",
+    "4": "Short and indirect: fragments, a statement or complaint instead of a question, the obvious keyword left out or replaced by a nickname. 2 to 10 words, still clearly meant for this label."
+  },
+  "plan": {
+    "perReply": 200,
+    "more": "more",
+    "train": {
+      "en": {
+        "target": 4000,
+        "targetByGroup": {
+          "follow_up": 2000
+        }
+      },
+      "other": {
+        "target": 300
+      }
+    },
+    "test": {
+      "en": {
+        "count": 60,
+        "countByGroup": {
+          "follow_up": 40
+        }
+      },
+      "other": {
+        "count": 20
+      }
+    }
+  },
+  "groups": {
+    "today_food": {
+      "title": "today_food",
+      "labelRule": "single",
+      "definition": "Today's food: what the person has eaten or drunk TODAY so far, the calories and macros of it, and what is left of today's targets.",
+      "belongs": [
+        "asking how many calories/protein/carbs/fat they have had so far today",
+        "asking what they have logged today, or what is left to eat today",
+        "asking whether they can still fit a snack, a drink or dessert today",
+        "asking if they are on track for today's protein or calories",
+        "asking about today's meals one by one (breakfast, lunch, dinner)"
+      ],
+      "notBelongs": [
+        "any other day or a period (yesterday, last week, averages): that is food_history",
+        "their targets in general without today's numbers: that is goals",
+        "how to log food in the app: that is app_help",
+        "general nutrition knowledge (is rice fattening): that is none"
+      ],
+      "illustrations": [
+        "how many calories have i eaten so far today",
+        "did i get enough protein today",
+        "can i still have dessert tonight or am i over",
+        "what did i log for lunch",
+        "how much fat do i have left for today"
+      ],
+      "facets": {
+        "a": "calories and macros so far",
+        "b": "what is left / can I still eat X",
+        "c": "meal by meal (breakfast, lunch, dinner, snacks, drinks)",
+        "d": "drinks and small things that are easy to forget (coffee with milk, a beer, a protein shake, a handful of nuts) and whether they still fit today",
+        "e": "asked mid-meal, weighing whether the plate in front of them still fits today's numbers"
+      }
+    },
+    "food_history": {
+      "title": "food_history",
+      "labelRule": "single",
+      "definition": "Food history: food on ANOTHER day (yesterday, last monday, 3 days ago) or over a period (this week, last week, the last 30 days), including averages and how often they hit targets.",
+      "belongs": [
+        "what they ate or how much on a named past day",
+        "averages of calories/protein over a week or month",
+        "did they hit their protein most days, how many days did they skip logging",
+        "comparing this week's eating with last week's",
+        "what they usually eat for breakfast lately"
+      ],
+      "notBelongs": [
+        "today only: that is today_food",
+        "what their target is: that is goals",
+        "a body weight trend: that is body",
+        "how to export or edit food logs: that is app_help"
+      ],
+      "illustrations": [
+        "what did i eat yesterday",
+        "how much protein did i average last week",
+        "did i go over my calories on saturday",
+        "how many days this month did i log food",
+        "what was my dinner three days ago"
+      ],
+      "facets": {
+        "a": "a named past day (yesterday, last monday, on tuesday, 3 days ago)",
+        "b": "a period and averages (this week, last week, this month, lately)",
+        "c": "questions with no date word at all that clearly mean 'in general lately' (do i usually hit my protein)",
+        "d": "one nutrient or one food over past days (fiber, sugar, alcohol, takeaway, how often they ate something)",
+        "e": "a comparison of one past day against the day before it or against their usual, asked as a worry"
+      }
+    },
+    "lift_history": {
+      "title": "lift_history",
+      "labelRule": "single",
+      "definition": "Lift history: the past performance of ONE named exercise: weights and reps used, progress, personal records, how that lift has been going. The exercise is named in the sentence, sometimes only by a nickname.",
+      "belongs": [
+        "what weight/reps they did last time on a named exercise",
+        "how a named lift is progressing or whether they are getting stronger on it",
+        "their best/PR on a named exercise",
+        "how many sessions of an exercise they have logged",
+        "comparing recent sessions of one exercise"
+      ],
+      "notBelongs": [
+        "workouts in general without one named exercise: that is recent_training",
+        "which muscles were trained: that is muscle_load",
+        "what exercises are planned today: that is plan",
+        "a 1RM goal or target: that is goals",
+        "technique or programming advice about an exercise: that is none"
+      ],
+      "illustrations": [
+        "how is my bench going",
+        "what did i squat last time",
+        "am i getting stronger on deadlifts",
+        "what's my pr on overhead press",
+        "how many sets of rows did i do last session"
+      ],
+      "facets": {
+        "a": "big barbell lifts (bench, squat, deadlift, overhead press, rows)",
+        "b": "machines, cables, dumbbells, bodyweight (lat pulldown, leg press, curls, pull-ups, lunges, hip thrust)",
+        "c": "nicknames and shorthand for exercises, and phrasings without the word 'exercise'",
+        "d": "variations and accessory exercises named precisely (incline dumbbell press, romanian deadlift, front squat, chin-up, cable fly), in kg and lb",
+        "e": "asked about a specific number from one session, such as the load on the last heavy set or the reps on a given date"
+      }
+    },
+    "recent_training": {
+      "title": "recent_training",
+      "labelRule": "single",
+      "definition": "Recent training: how their recent workouts in general went, what they did lately, how often they trained, how long and how much volume, without naming one exercise or one muscle.",
+      "belongs": [
+        "how their last workout went or what they did in it",
+        "how many times they trained this week/month",
+        "how long their workouts have been lately",
+        "whether they trained enough recently",
+        "a summary of the last few sessions"
+      ],
+      "notBelongs": [
+        "one named exercise's progress: that is lift_history",
+        "which muscles got worked: that is muscle_load",
+        "what is scheduled next: that is plan",
+        "their weekly frequency goal: that is goals",
+        "motivation or advice: that is none"
+      ],
+      "illustrations": [
+        "how was my last workout",
+        "how many times did i train this week",
+        "did i train enough lately",
+        "what did i do on monday's session",
+        "how long are my workouts these days"
+      ],
+      "facets": {
+        "a": "the last workout (what, how long, how it went)",
+        "b": "counts and consistency (how often, how many sessions, did I miss any)",
+        "c": "volume and effort lately (how hard, how much total weight, how much time)",
+        "d": "cardio, walks, runs and short or unusual sessions mixed in with lifting (did my run count, how much did i train this weekend)",
+        "e": "a worry about slipping off, such as the last week going quiet, asked to see what the sessions actually show"
+      }
+    },
+    "muscle_load": {
+      "title": "muscle_load",
+      "labelRule": "single",
+      "definition": "Muscle load: which muscles they trained lately, how balanced it is, how many sets per muscle group, whether a muscle was neglected. It is counted sets, never 'recovery' or 'readiness'.",
+      "belongs": [
+        "have they trained a muscle group (legs, back, chest, shoulders, arms, core) this week",
+        "which muscles got the most or least work lately",
+        "how many sets they did for a muscle",
+        "whether push and pull or quads and hamstrings are balanced",
+        "whether they are neglecting something"
+      ],
+      "notBelongs": [
+        "one named exercise: that is lift_history",
+        "workouts in general: that is recent_training",
+        "what to train tomorrow: that is plan",
+        "whether they are recovered or ready to train: this is not answerable from app data, label it none",
+        "soreness or pain: that is none"
+      ],
+      "illustrations": [
+        "have i hit legs this week",
+        "am i neglecting my back",
+        "which muscles did i train the most lately",
+        "how many sets did i do for chest",
+        "is my push pull balance ok"
+      ],
+      "facets": {
+        "a": "has a muscle group been trained (legs, chest, back, shoulders, arms, core, glutes)",
+        "b": "balance and neglect (push/pull, upper/lower, left behind muscles)",
+        "c": "set counts and volume per muscle",
+        "d": "everyday and gym nicknames for muscles (quads, delts, lats, abs, traps, glutes, calves) and whether one got too much or too little work lately",
+        "e": "asked right after finishing a session, whether that session counted toward a muscle they wanted to hit"
+      }
+    },
+    "plan": {
+      "title": "plan",
+      "labelRule": "single",
+      "definition": "Plan: what workout is scheduled today, tomorrow or next, and what is in it (exercises, sets, reps, planned loads).",
+      "belongs": [
+        "what they train today or tomorrow",
+        "what exercises are in the next/planned workout",
+        "what workout is next in their plan or rotation",
+        "whether a workout is planned for a day",
+        "what the planned sets and reps are"
+      ],
+      "notBelongs": [
+        "how past workouts went: that is recent_training",
+        "a named exercise's past numbers: that is lift_history",
+        "how to create or edit a plan in the app: that is app_help",
+        "advice on what they SHOULD train: that is none",
+        "their decision for the week (lighter week): that is review_state"
+      ],
+      "illustrations": [
+        "what's on today",
+        "what do i train tomorrow",
+        "what exercises are in my next workout",
+        "do i have a workout planned for friday",
+        "how many sets is the planned squat"
+      ],
+      "facets": {
+        "a": "today and tomorrow",
+        "b": "the contents of the planned workout (exercises, sets, reps, weights)",
+        "c": "the next workout in the plan or rotation, and a named weekday",
+        "d": "changes and gaps in the plan (did my plan change, is anything scheduled this weekend, how many workouts are left this week)",
+        "e": "asked while already at the gym, deciding what to start with or whether to skip a planned exercise"
+      }
+    },
+    "body": {
+      "title": "body",
+      "labelRule": "single",
+      "definition": "Body: their body weight and its trend over time, body measurements (waist, chest, hips, arms, thighs, neck), and body fat percentage.",
+      "belongs": [
+        "their current or last weight",
+        "whether they have lost or gained weight lately",
+        "how their waist/chest/arms changed",
+        "their body fat",
+        "when they last weighed in"
+      ],
+      "notBelongs": [
+        "their target or goal weight alone: that is goals",
+        "food or calories: that is today_food/food_history",
+        "how to log a weight in the app: that is app_help",
+        "general knowledge about weight loss: that is none"
+      ],
+      "illustrations": [
+        "what did i weigh last",
+        "have i lost weight this month",
+        "has my waist changed",
+        "what's my body fat",
+        "how much have i gained since january"
+      ],
+      "facets": {
+        "a": "weight now and weight trend",
+        "b": "measurements (waist, chest, hips, arms, thighs, neck)",
+        "c": "body fat and body composition",
+        "d": "units and starting points (lb, kg, stone, cm, inches) and change since a date or event (since january, since i started the app)",
+        "e": "asked after a morning weigh-in, comparing today's reading with the average or with last week's reading"
+      }
+    },
+    "goals": {
+      "title": "goals",
+      "labelRule": "single",
+      "definition": "Goals: their targets and goals: calorie and macro targets, goal weight, fitness goal, 1RM goals, workout-frequency goal, eating phase.",
+      "belongs": [
+        "what their calorie or protein target is",
+        "what their goal weight or fitness goal is",
+        "how many workouts per week they aimed for",
+        "what strength goals they set",
+        "what phase they are in (cutting, bulking, maintenance)"
+      ],
+      "notBelongs": [
+        "how much they ate today vs the target: that is today_food",
+        "how much weight they lost: that is body",
+        "how to change a goal in the app: that is app_help",
+        "advice on what goal to set: that is none"
+      ],
+      "illustrations": [
+        "what is my protein target",
+        "what is my goal weight",
+        "remind me what i'm aiming for",
+        "how many workouts a week did i set as a goal",
+        "am i cutting or bulking right now"
+      ],
+      "facets": {
+        "a": "calorie and macro targets",
+        "b": "weight goal and fitness goal",
+        "c": "strength goals (1RM) and workout frequency goals, eating phase",
+        "d": "whether a target still fits them (is my protein target too high, is my calorie goal still right for a cut)",
+        "e": "asked as a check on progress toward a goal, such as how many weeks remain to a target at the current pace"
+      }
+    },
+    "review_state": {
+      "title": "review_state",
+      "labelRule": "single",
+      "definition": "Review state: their Weekly Review decision in force (repeat last week, lighter week), whether a Weekly Review is waiting, and their comeback-after-a-break plan and which week they are in.",
+      "belongs": [
+        "whether they are on a lighter week or repeating last week",
+        "what they decided in their weekly review",
+        "whether a weekly review is waiting for them",
+        "what week of their comeback they are in and what it asks",
+        "what the comeback plan changed"
+      ],
+      "notBelongs": [
+        "how to use or find Weekly Review in the app: that is app_help",
+        "how their training went: that is recent_training",
+        "their calorie target change: that is goals",
+        "general advice on deloads or coming back from a break: that is none"
+      ],
+      "illustrations": [
+        "am i on a lighter week",
+        "what did i decide in my weekly review",
+        "do i have a review waiting",
+        "what week of my comeback am i in",
+        "are my loads reduced this week on purpose"
+      ],
+      "facets": {
+        "a": "lighter week / repeat week decisions",
+        "b": "whether a weekly review is waiting or what it said",
+        "c": "comeback mode: week, ramp, what changed",
+        "d": "why a workout or target looks different this week because of a review or comeback decision (why is everything lighter, why fewer sets)",
+        "e": "asked about a review they skipped or dismissed, whether it is still open or was counted"
+      }
+    },
+    "app_help": {
+      "title": "app_help",
+      "labelRule": "single",
+      "definition": "App help: how to USE the Musclog app: where a feature is, how to import, export or back up, how to change a setting, how scanning, AI, voice, widgets and themes work, what Musclog Iron is.",
+      "belongs": [
+        "how to import workouts from Strong, Hevy or FitNotes (and undo it)",
+        "how to back up, restore or export data",
+        "where to change units, language, theme or the bottom bar",
+        "how barcode scanning, AI food photos or voice commands work",
+        "what the free AI, own API keys, on-device AI or Musclog Iron are",
+        "how Weekly Review, comeback mode, supersets, warm-ups, notes or widgets work",
+        "a complaint that phrases a how-to ('why can't i find the export')"
+      ],
+      "notBelongs": [
+        "questions about their own data: use the matching data label",
+        "general fitness or nutrition knowledge: that is none",
+        "anything about menstrual cycle tracking: write nothing about it"
+      ],
+      "illustrations": [
+        "how do i import from strong",
+        "where do i change kg to lb",
+        "how do i scan a barcode",
+        "how do i back up my data",
+        "what is musclog iron"
+      ],
+      "facets": {
+        "a": "data: import, export, backup, restore",
+        "b": "settings and look: units, language, theme, bottom bar, widgets",
+        "c": "AI and voice: free AI, own keys, on-device AI, voice commands, photo estimates, Musclog Iron",
+        "d": "training and food features: Weekly Review, comeback, plans, supersets, warm-ups, rest timer, notes, meals; also complaints phrased as 'why can't i find ...'",
+        "e": "asked by someone stuck mid-task on a screen, wanting to know which button or menu leads to the thing they need"
+      }
+    },
+    "none": {
+      "title": "none",
+      "labelRule": "single",
+      "definition": "None: the message needs NO personal app data to be answered.",
+      "belongs": [
+        "greetings, thanks, goodbyes, banter, one-word reactions",
+        "general fitness knowledge (how many reps build muscle, how long to rest, is creatine safe)",
+        "general nutrition knowledge (is rice fattening, how much protein per day in general)",
+        "motivation and encouragement requests",
+        "pain or injury statements (my knee hurts when i squat)",
+        "questions about the coach itself",
+        "ANY mention of periods or menstrual cycles (the coach never uses that data: label these none)"
+      ],
+      "notBelongs": [
+        "anything that needs their own numbers or logs: use the matching data label",
+        "how-to questions about the app itself: that is app_help"
+      ],
+      "illustrations": [
+        "thanks!",
+        "how many reps are best for building muscle",
+        "i'm so unmotivated today",
+        "my shoulder hurts when i press",
+        "is creatine safe"
+      ],
+      "facets": {
+        "a": "greetings, thanks, banter, one-word reactions, motivation",
+        "b": "general training knowledge and technique",
+        "c": "general nutrition and supplements knowledge",
+        "d": "pain or injury statements, sleep, stress, and (about one in eight sentences) period or menstrual cycle mentions",
+        "e": "a general question about rest days or the time between sessions, answerable without their logs"
+      }
+    },
+    "follow_up": {
+      "title": "follow-up fragments",
+      "labelRule": "followUp",
+      "styles": ["1", "2", "4"],
+      "definition": "Follow-up fragments: very short messages that can only be understood together with the previous message, so the classifier must NOT confidently pick any label. Their label list is EMPTY: [].",
+      "belongs": [
+        "and last week?",
+        "what about yesterday",
+        "and the squat?",
+        "ok and protein?",
+        "and for friday?",
+        "how about the one before",
+        "and in pounds?",
+        "same for chest",
+        "what about the week before"
+      ],
+      "notBelongs": [
+        "any message that is understandable alone: use a real label",
+        "thanks, hi or other chit-chat: that is none"
+      ],
+      "illustrations": [
+        "and last week?",
+        "what about yesterday?",
+        "and the squat?",
+        "ok and protein?",
+        "same for chest?"
+      ],
+      "facets": {
+        "a": "time follow-ups (and last week, what about yesterday, the week before)",
+        "b": "exercise/muscle follow-ups (and the squat, same for back, and pull-ups)",
+        "c": "food/body follow-ups (and protein, what about fat, and my weight)",
+        "d": "corrections and narrowing of the previous question (no i meant last month, just the protein, only the big lifts)",
+        "e": "a one or two word reply that only picks one option from the previous question, such as a day name, a number or 'the other one'"
+      }
+    },
+    "multi": {
+      "title": "multi-label combinations",
+      "labelRule": "multi",
+      "definition": "Multi-label: one message that truly needs data from TWO or THREE places. Choose combinations from the labels listed above; spread them widely (do not only repeat the examples). Only label what a good answer truly needs.",
+      "belongs": [
+        "did i eat enough protein after yesterday's leg workout -> food_history + recent_training",
+        "what's my plan tomorrow and how is my bench going -> plan + lift_history",
+        "am i on track with my weight goal -> body + goals",
+        "how many calories left today and what is my target -> today_food + goals",
+        "did my lighter week change my squat -> review_state + lift_history",
+        "how do i import from strong and will it show in my recent workouts -> app_help + recent_training",
+        "what's my weight trend and what did i eat this week -> body + food_history"
+      ],
+      "notBelongs": [
+        "single-label messages: they belong to the single-label prompts",
+        "messages that include cycle/period topics"
+      ],
+      "illustrations": [],
+      "facets": {
+        "a": "food + training combinations (today_food/food_history with recent_training/lift_history/muscle_load/plan)",
+        "b": "body + goals + food combinations",
+        "c": "plan + lift_history + muscle_load + review_state combinations",
+        "d": "app_help combined with one data label; and 3-label messages",
+        "e": "body + recent_training, such as whether the weight moved during the weeks they trained the most"
+      }
+    }
+  }
+}

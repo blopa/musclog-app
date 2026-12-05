@@ -144,6 +144,7 @@ gameboy
 
 # Training sentences for the voice command router. The app never reads them.
 tiny-decision-model
+coach-context-model
 
 # The promotional video (a separate Remotion package with its own node_modules); see
 # AGENTS.md -> promo-video.

@@ -22,7 +22,9 @@ function whole(value: number): number {
   return Math.round(value);
 }
 
-function nutritionLine(input: CoachSnapshotInput): string | null {
+export function nutritionLine(
+  input: Pick<CoachSnapshotInput, 'targets' | 'eatenToday' | 'loggedFoodToday'>
+): string | null {
   const { targets, eatenToday, loggedFoodToday } = input;
   if (!eatenToday) {
     return null;
@@ -50,8 +52,7 @@ function nutritionLine(input: CoachSnapshotInput): string | null {
   ].join(', ')}.`;
 }
 
-function weightLine(input: CoachSnapshotInput): string | null {
-  const change = input.weightChange;
+export function weightLine(change: CoachSnapshotInput['weightChange']): string | null {
   if (!change) {
     return null;
   }
@@ -64,8 +65,7 @@ function weightLine(input: CoachSnapshotInput): string | null {
   return `- Weight: ${change.amount < 0 ? 'down' : 'up'} ${rounded} ${change.unit} over the last ${change.days} days.`;
 }
 
-function workoutLine(input: CoachSnapshotInput): string | null {
-  const workout = input.workout;
+function workoutLine(workout: CoachSnapshotInput['workout']): string | null {
   if (!workout) {
     return null;
   }
@@ -79,8 +79,7 @@ function workoutLine(input: CoachSnapshotInput): string | null {
     : `- Next workout in their plan: "${workout.name}".`;
 }
 
-function trainingWeekLine(input: CoachSnapshotInput): string | null {
-  const week = input.trainingWeek;
+export function trainingWeekLine(week: CoachSnapshotInput['trainingWeek']): string | null {
   if (!week) {
     return null;
   }
@@ -93,9 +92,9 @@ function trainingWeekLine(input: CoachSnapshotInput): string | null {
 export function formatCoachSnapshot(input: CoachSnapshotInput): string {
   const lines = [
     nutritionLine(input),
-    weightLine(input),
-    workoutLine(input),
-    trainingWeekLine(input),
+    weightLine(input.weightChange),
+    workoutLine(input.workout),
+    trainingWeekLine(input.trainingWeek),
   ].filter((line): line is string => line != null);
 
   return lines.length > 0 ? [COACH_SNAPSHOT_HEADING, ...lines].join('\n') : '';

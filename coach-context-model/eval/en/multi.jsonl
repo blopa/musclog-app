@@ -1,0 +1,57 @@
+{"text": "am i actually on track for the weight goal i set in march", "labels": ["body", "goals"]}
+{"text": "what's my weight been doing and what did i eat most of this week", "labels": ["body", "food_history"]}
+{"text": "i'm doing comeback week 3, is my food matching the target i was given", "labels": ["review_state", "today_food", "goals"]}
+{"text": "did the weight go up in the weeks i trained the hardest", "labels": ["body", "recent_training"]}
+{"text": "what's on for thursday and how much did i lift on that one last time", "labels": ["plan", "lift_history"]}
+{"text": "how far off my protein target am i this week, and does my goal still say 160", "labels": ["food_history", "goals"]}
+{"text": "should i repeat my week or go lighter given how my legs have been", "labels": ["review_state", "muscle_load"]}
+{"text": "so the workout tomorrow hits legs right, did i already hit legs enough this week", "labels": ["plan", "muscle_load"]}
+{"text": "how do i change my calorie target and will it change the review i already did", "labels": ["app_help", "review_state"]}
+{"text": "my bodyfat went down but my bench went down too, is it my food", "labels": ["body", "lift_history", "food_history"]}
+{"text": "i ate pizza last night so what does today look like against my calories", "labels": ["food_history", "today_food"]}
+{"text": "what workout do i have on monday and can i swap the press for dumbbells", "labels": ["plan", "app_help"]}
+{"text": "how is my average intake this month compared to the goal i picked", "labels": ["food_history", "goals"]}
+{"text": "my scale says i'm 2 kilos heavier than last week, did the sets i did cause that or the food", "labels": ["body", "recent_training", "food_history"]}
+{"text": "is my deadlift stalling and is there a goal set for it", "labels": ["lift_history", "goals"]}
+{"text": "show me my shoulders and back volume last two weeks and tell me what's on tomorrow", "labels": ["muscle_load", "plan"]}
+{"text": "pls tell me my macros for the day so far and my body weight this morning", "labels": ["today_food", "body"]}
+{"text": "since the review asked me to go lighter, what's the plan for next week's squat day", "labels": ["review_state", "plan"]}
+{"text": "help me understand how to log a meal and tell me how many meals i logged this week", "labels": ["app_help", "food_history"]}
+{"text": "i want to know if my squat 1rm goal is realistic with my current numbers", "labels": ["goals", "lift_history"]}
+{"text": "did i hit my carbs yesterday and what's the program for today", "labels": ["food_history", "plan"]}
+{"text": "where can i see my body fat chart and my last workout summary", "labels": ["app_help", "body", "recent_training"]}
+{"text": "my weight is stuck, am i eating too much on training days and what is my calorie goal", "labels": ["body", "food_history", "goals"]}
+{"text": "how do i set the weekly review reminder, and is my review still waiting for me", "labels": ["app_help", "review_state"]}
+{"text": "the coach told me to cut calories last week, did my intake go under target", "labels": ["food_history", "goals"]}
+{"text": "ok so my weight and waist trend the last month, plus how i'm doing on the sessions i planned", "labels": ["body", "plan", "recent_training"]}
+{"text": "trying to see how the deload affected my bench and what i'm supposed to lift next time", "labels": ["review_state", "lift_history", "plan"]}
+{"text": "my protein this week versus my goal and how many sets i did for arms", "labels": ["food_history", "goals", "muscle_load"]}
+{"text": "what did i eat after the leg session on tuesday and did i train legs again since", "labels": ["food_history", "recent_training"]}
+{"text": "where do i add a new exercise to a plan and what's already in tomorrow's workout", "labels": ["app_help", "plan"]}
+{"text": "is my weight moving towards the goal i wrote down, and did my last two sessions go well", "labels": ["body", "goals", "recent_training"]}
+{"text": "how's the comeback going, my food target and how the first session back felt", "labels": ["review_state", "goals", "recent_training"]}
+{"text": "how many sets have i done on my back and what's the calorie number i need to hit", "labels": ["muscle_load", "goals"]}
+{"text": "what's the spread of my training across the week and what am i meant to do on saturday", "labels": ["recent_training", "plan"]}
+{"text": "tell me how often i trained last month and whether my weight goal is still the same", "labels": ["recent_training", "goals"]}
+{"text": "i'm in the mood for leg day tomorrow, what's scheduled and how did my last squat go", "labels": ["plan", "lift_history"]}
+{"text": "let me know if i'm eating enough on the days i lift heavy", "labels": ["food_history", "recent_training"]}
+{"text": "how much water and how much protein have i had today and what's my target", "labels": ["today_food", "goals"]}
+{"text": "my lifts feel heavier than they did before the review, what is the lighter week meant to do to them", "labels": ["review_state", "lift_history"]}
+{"text": "explain how the weekly review works and whether i have one due", "labels": ["app_help", "review_state"]}
+{"text": "what's left of my calories and what workout is it again this evening", "labels": ["today_food", "plan"]}
+{"text": "has my body weight dropped since i started the new routine and which muscles has it hit", "labels": ["body", "muscle_load"]}
+{"text": "i lost track of my log, tell me what i ate on sunday and how the weigh ins look", "labels": ["food_history", "body"]}
+{"text": "is my plan for next week lighter than normal and what do i do first", "labels": ["review_state", "plan"]}
+{"text": "where is the import button and did last month's workouts come through", "labels": ["app_help", "recent_training"]}
+{"text": "compare my bench press with my overhead press and tell me if the chest is getting more sets", "labels": ["lift_history", "muscle_load"]}
+{"text": "my target protein and my intake right now, and whether i trained today", "labels": ["goals", "today_food", "recent_training"]}
+{"text": "what does my body weight say about the deficit i'm running and what is my daily goal", "labels": ["body", "goals"]}
+{"text": "can you tell me the big lifts i did this month and the calorie target i'm chasing", "labels": ["recent_training", "goals"]}
+{"text": "aiming to get to 75 kg, how far off am i", "labels": ["goals", "body"]}
+{"text": "at this pace how many weeks until i hit my goal weight", "labels": ["goals", "body"]}
+{"text": "how far is my target bodyweight from where I am now", "labels": ["goals", "body"]}
+{"text": "if i keep losing 0.5 kg a week when will I reach my target", "labels": ["goals", "body"]}
+{"text": "how many more kilos till my goal weight of seventy", "labels": ["goals", "body"]}
+{"text": "does my weight goal still fit with where I am", "labels": ["goals", "body"]}
+{"text": "I want to know how many weeks I have left to my goal at the rate I'm going", "labels": ["goals", "body"]}
+{"text": "am I hitting my fat goal or going over", "labels": ["goals", "today_food"]}

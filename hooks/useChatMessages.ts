@@ -64,6 +64,10 @@ import {
   reportAiError,
   type TrackMealIngredient,
 } from '@/utils/coachAI';
+import {
+  type CoachContextReport,
+  parseCoachContextReport,
+} from '@/utils/coachContext/contextSources';
 import { HISTORY_WINDOW_TURNS, historyText } from '@/utils/coachHistory';
 import { handleError } from '@/utils/handleError';
 import type { MealEstimateProgressLine } from '@/utils/mealEstimateProgress';
@@ -71,6 +75,7 @@ import { providerPolicyFor } from '@/utils/providerPolicy';
 import { buildWorkoutCompletedSummaryForLLM } from '@/utils/workoutAI';
 
 export interface ExtendedIMessage extends IMessage {
+  contextReport?: CoachContextReport;
   showSettingsButton?: boolean;
   workout?: {
     title: string;
@@ -122,7 +127,7 @@ const BATCH_SIZE = 10;
 
 const COACH_USER = { _id: 2 };
 
-function toGiftedMessage(record: ChatMessage): ExtendedIMessage {
+export function toGiftedMessage(record: ChatMessage): ExtendedIMessage {
   const isCoach = record.sender === 'coach';
   const msg: ExtendedIMessage = {
     _id: record.id,
@@ -134,7 +139,11 @@ function toGiftedMessage(record: ChatMessage): ExtendedIMessage {
   if (record.payloadJson) {
     try {
       const payload = JSON.parse(record.payloadJson) as ChatMessagePayload;
-      if (isWorkoutCompletedPayload(payload)) {
+      if (payload.type === 'coachContext') {
+        if (isCoach) {
+          msg.contextReport = parseCoachContextReport(payload) ?? undefined;
+        }
+      } else if (isWorkoutCompletedPayload(payload)) {
         msg.workoutCompleted = {
           workoutLogId: payload.workoutLogId,
           workoutName: payload.workoutName,

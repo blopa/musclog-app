@@ -13,7 +13,7 @@ import { useLocalModel } from '@/hooks/useLocalModel';
 import { useOnDeviceStatus } from '@/hooks/useOnDeviceStatus';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import { localRouterStore, localTextModelStore } from '@/services/localModels/modelStore';
+import { localTextModelStore } from '@/services/localModels/modelStore';
 import { disableOnDeviceAi, enableOnDeviceAi, setOnDeviceEngine } from '@/services/onDeviceAiSetup';
 import { evaluateLocalModelDevice } from '@/utils/localModels/deviceGate';
 import {
@@ -37,7 +37,6 @@ export function OnDeviceAiSection({ hostedProviderActive }: OnDeviceAiSectionPro
   const [selection, setSelection] = useState<LocalModelSelection>(DEFAULT_LOCAL_MODEL_SELECTION);
   const mainModel = useLocalModel();
   const textModel = useLocalModel(localTextModelStore);
-  const routerModel = useLocalModel(localRouterStore);
   const enabled =
     optimistic && optimistic.base === useOnDeviceAi ? optimistic.value : useOnDeviceAi;
 
@@ -59,7 +58,6 @@ export function OnDeviceAiSection({ hostedProviderActive }: OnDeviceAiSectionPro
         cpuArchitectures: Device.supportedCpuArchitectures,
         minRamBytes: LOCAL_TEXT_MODEL.minRamBytes,
       }).ok);
-  const showRouterModel = !usesApple && mainModel.state.kind === 'ready' && routerModel.supported;
   const note = { color: theme.colors.text.tertiary, fontSize: theme.typography.fontSize.xs };
 
   const handleToggle = (value: boolean) => {
@@ -130,15 +128,6 @@ export function OnDeviceAiSection({ hostedProviderActive }: OnDeviceAiSectionPro
       ) : (
         <LocalModelCard selection={selection} onSelectionChange={setSelection} allowDelete />
       )}
-
-      {showRouterModel ? (
-        <LocalModelCard
-          store={localRouterStore}
-          variant="router"
-          selection={OPTIONAL_MODEL_SELECTION}
-          allowDelete
-        />
-      ) : null}
 
       {showTextModel ? (
         <LocalModelCard

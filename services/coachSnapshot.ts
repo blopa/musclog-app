@@ -5,6 +5,7 @@ import { NutritionService } from '@/database/services/NutritionService';
 import { NutritionTargetService } from '@/database/services/NutritionTargetService';
 import { SettingsService } from '@/database/services/SettingsService';
 import { UserMetricService } from '@/database/services/UserMetricService';
+import { attempt } from '@/utils/attempt';
 import { formatLocalCalendarDayIso, MS_PER_SOLAR_DAY } from '@/utils/calendarDate';
 import { digestibleCarbs } from '@/utils/carbsConvention';
 import {
@@ -18,16 +19,7 @@ import { getWeightUnit } from '@/utils/units';
 const WEIGHT_TREND_DAYS = 28;
 const WEIGHT_TREND_MIN_DAYS = 7;
 
-async function attempt<T>(label: string, read: () => Promise<T>, fallback: T): Promise<T> {
-  try {
-    return await read();
-  } catch (error) {
-    console.warn(`[coachSnapshot] ${label} failed:`, error);
-    return fallback;
-  }
-}
-
-async function readNutrition(
+export async function readNutrition(
   now: Date
 ): Promise<Pick<CoachSnapshotInput, 'targets' | 'eatenToday' | 'loggedFoodToday'>> {
   if (await SettingsService.getIntuitiveEatingMode()) {
@@ -64,7 +56,7 @@ async function readNutrition(
   };
 }
 
-async function readWeightChange(now: Date): Promise<CoachSnapshotInput['weightChange']> {
+export async function readWeightChange(now: Date): Promise<CoachSnapshotInput['weightChange']> {
   const latest = await UserMetricService.getLatest('weight');
   if (!latest) {
     return null;
@@ -112,7 +104,7 @@ async function readWorkout(now: Date): Promise<CoachSnapshotInput['workout']> {
     : null;
 }
 
-async function readTrainingWeek(now: Date): Promise<CoachSnapshotInput['trainingWeek']> {
+export async function readTrainingWeek(now: Date): Promise<CoachSnapshotInput['trainingWeek']> {
   const week = await TrainingWeekRepository.activeTrainingWeek(now.getTime());
 
   return week
@@ -125,14 +117,14 @@ async function readTrainingWeek(now: Date): Promise<CoachSnapshotInput['training
 
 export async function loadCoachSnapshot(now: Date = new Date()): Promise<string> {
   const [nutrition, weightChange, workout, trainingWeek] = await Promise.all([
-    attempt('nutrition', () => readNutrition(now), {
+    attempt('coachSnapshot.nutrition', () => readNutrition(now), {
       targets: null,
       eatenToday: null,
       loggedFoodToday: false,
     }),
-    attempt('weight', () => readWeightChange(now), null),
-    attempt('workout', () => readWorkout(now), null),
-    attempt('trainingWeek', () => readTrainingWeek(now), null),
+    attempt('coachSnapshot.weight', () => readWeightChange(now), null),
+    attempt('coachSnapshot.workout', () => readWorkout(now), null),
+    attempt('coachSnapshot.trainingWeek', () => readTrainingWeek(now), null),
   ]);
 
   return formatCoachSnapshot({ ...nutrition, weightChange, workout, trainingWeek });

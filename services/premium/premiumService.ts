@@ -43,6 +43,7 @@ import {
   derivePremiumStatus,
   failureKindOf,
   type HostedConfig,
+  isUnanswered,
   parseHostedConfig,
   parseUsage,
   type PremiumActionFailure,
@@ -222,7 +223,11 @@ async function enrollAndRemember(
   const result = await enroll();
 
   if (!result.ok) {
-    reportPremiumFailure('enroll', result.failure, { status: result.status, flow });
+    reportPremiumFailure('enroll', result.failure, {
+      status: result.status,
+      flow,
+      unanswered: result.unanswered,
+    });
 
     return { ok: false, failure: result.failure };
   }
@@ -332,7 +337,10 @@ function mintAndRemember(rcId: string): Promise<PremiumResult<SessionGrant>> {
       return result;
     }
 
-    reportPremiumFailure('session', result.failure, { status: result.status });
+    reportPremiumFailure('session', result.failure, {
+      status: result.status,
+      unanswered: result.unanswered,
+    });
 
     if (session.isCurrent(startedIn)) {
       session.invalidateToken();
@@ -406,7 +414,10 @@ export function refreshPremiumUsage(): Promise<PremiumResult<UsageSnapshot>> {
     if (!result.ok) {
       const failure = failureKindOf(result);
 
-      reportPremiumFailure('usage', failure, { status: result.status });
+      reportPremiumFailure('usage', failure, {
+        status: result.status,
+        unanswered: isUnanswered(result),
+      });
       await noteIdentityFailure(failure, startedIn);
 
       return { ok: false, failure };
@@ -454,7 +465,10 @@ export function fetchPremiumConfig(): Promise<PremiumResult<HostedConfig>> {
     if (!result.ok) {
       const failure = failureKindOf(result);
 
-      reportPremiumFailure('config', failure, { status: result.status });
+      reportPremiumFailure('config', failure, {
+        status: result.status,
+        unanswered: isUnanswered(result),
+      });
 
       return { ok: false, failure };
     }

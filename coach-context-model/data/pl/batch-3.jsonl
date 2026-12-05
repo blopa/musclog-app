@@ -1,0 +1,140 @@
+{"text":"ile zjadłem dzisiaj, bo zgubiłem rachunek","labels":["today_food"],"batch":3}
+{"text":"mam dziś w sumie ile kalorii, zrób przegląd","labels":["today_food"],"batch":3}
+{"text":"zjadłem batona i dwa naleśniki, zmieści się to w dniu?","labels":["today_food"],"batch":3}
+{"text":"ile tłuszczu wpadło mi z orzechów i sera dzisiaj","labels":["today_food"],"batch":3}
+{"text":"dziś obiad i kolacja, jak wygląda suma","labels":["today_food"],"batch":3}
+{"text":"zostało mi jeszcze coś z kalorii na wieczór?","labels":["today_food"],"batch":3}
+{"text":"jak daleko jestem od białka na dziś","labels":["today_food"],"batch":3}
+{"text":"zjadłam tuńczyka i sałatkę, podlicz to","labels":["today_food"],"batch":3}
+{"text":"dziś nie jadłem nic przed południem, ile kcal już mam","labels":["today_food"],"batch":3}
+{"text":"czy mogę jeszcze zjeść czekoladę dzisiaj","labels":["today_food"],"batch":3}
+{"text":"jak wyglądało jedzenie w weekend","labels":["food_history"],"batch":3}
+{"text":"ile białka jadłem w środę","labels":["food_history"],"batch":3}
+{"text":"w zeszłym tygodniu sporo jadłem poza domem, ile to kcal","labels":["food_history"],"batch":3}
+{"text":"czy wczoraj dobiłem do swoich węglowodanów","labels":["food_history"],"batch":3}
+{"text":"jaki miałem średni tłuszcz w poprzednich dwóch tygodniach","labels":["food_history"],"batch":3}
+{"text":"co zjadłem na kolację w poniedziałek","labels":["food_history"],"batch":3}
+{"text":"trzy dni z rzędu jadłem mało, jak to wyszło","labels":["food_history"],"batch":3}
+{"text":"ile kalorii miałem w czwartek i piątek razem","labels":["food_history"],"batch":3}
+{"text":"jak często trafiałem w plan makro w tym miesiącu","labels":["food_history"],"batch":3}
+{"text":"czy w zeszłym miesiącu codziennie logowałem jedzenie","labels":["food_history"],"batch":3}
+{"text":"jak mi szło wyciskanie sztangi leżąc ostatnio","labels":["lift_history"],"batch":3}
+{"text":"ile ciągnąłem martwy w zeszłym miesiącu","labels":["lift_history"],"batch":3}
+{"text":"czy przysiad ze sztangą się poprawia","labels":["lift_history"],"batch":3}
+{"text":"ile miałem na wiosłowanie hantlą w zeszłym roku","labels":["lift_history"],"batch":3}
+{"text":"co wyciskałem na skosie w ostatnich treningach","labels":["lift_history"],"batch":3}
+{"text":"pompki, czy już robię więcej niż wcześniej","labels":["lift_history"],"batch":3}
+{"text":"jak wyglądały moje podciągania przez ostatnie tygodnie","labels":["lift_history"],"batch":3}
+{"text":"wyciskanie nogami ile obciążenia miałem","labels":["lift_history"],"batch":3}
+{"text":"moja ławka rośnie czy się zatrzymała","labels":["lift_history"],"batch":3}
+{"text":"prostowanie nóg, jaki ciężar był ostatnio","labels":["lift_history"],"batch":3}
+{"text":"jak mi poszły ostatnie cztery dni siłowni","labels":["recent_training"],"batch":3}
+{"text":"ile serii zrobiłem w tym tygodniu łącznie","labels":["recent_training"],"batch":3}
+{"text":"ostatnio trenowałem dużo czy mało","labels":["recent_training"],"batch":3}
+{"text":"co było na ostatniej sesji","labels":["recent_training"],"batch":3}
+{"text":"jak mój tydzień treningowy wypadł w porównaniu z poprzednim","labels":["recent_training"],"batch":3}
+{"text":"wyszło mi w tym miesiącu ile treningów","labels":["recent_training"],"batch":3}
+{"text":"podaj mi szczegóły z ostatniego treningu","labels":["recent_training"],"batch":3}
+{"text":"ile czasu spędziłem na siłowni w zeszłym tygodniu","labels":["recent_training"],"batch":3}
+{"text":"czy moje treningi są ostatnio cięższe","labels":["recent_training"],"batch":3}
+{"text":"jak mi idzie regularność treningów","labels":["recent_training"],"batch":3}
+{"text":"czy w tym tygodniu była klatka","labels":["muscle_load"],"batch":3}
+{"text":"pracowałem dużo na plecy ostatnio?","labels":["muscle_load"],"batch":3}
+{"text":"jaki masz przegląd tego, które mięśnie dostają najmniej","labels":["muscle_load"],"batch":3}
+{"text":"czy są różnice między przodem a tyłem uda w moich treningach","labels":["muscle_load"],"batch":3}
+{"text":"ile serii na nogi zrobiłem w tym miesiącu","labels":["muscle_load"],"batch":3}
+{"text":"czy brzuch był w tym tygodniu w planie","labels":["muscle_load"],"batch":3}
+{"text":"trenowałam już plecy po przerwie?","labels":["muscle_load"],"batch":3}
+{"text":"zbalansowany mam tydzień czy nie","labels":["muscle_load"],"batch":3}
+{"text":"jak dużo pracy poszło na ramiona przez miesiąc","labels":["muscle_load"],"batch":3}
+{"text":"czy klatka ma więcej serii niż plecy","labels":["muscle_load"],"batch":3}
+{"text":"co mam zaplanowane na jutro rano","labels":["plan"],"batch":3}
+{"text":"jaki trening następny w kolejce","labels":["plan"],"batch":3}
+{"text":"w weekend mam trenować?","labels":["plan"],"batch":3}
+{"text":"pokaż dzisiejszy trening","labels":["plan"],"batch":3}
+{"text":"jakie ćwiczenia są w planie na wtorek","labels":["plan"],"batch":3}
+{"text":"co mam zrobić w siłowni w najbliższy dzień","labels":["plan"],"batch":3}
+{"text":"wiesz co jest w moim planie na czwartek","labels":["plan"],"batch":3}
+{"text":"jaki masz plan na ten tydzień dla mnie","labels":["plan"],"batch":3}
+{"text":"z jakich ćwiczeń składa się trening pleców","labels":["plan"],"batch":3}
+{"text":"kiedy następny trening i co w nim jest","labels":["plan"],"batch":3}
+{"text":"ile ważę po weekendzie","labels":["body"],"batch":3}
+{"text":"jak się zmieniła moja waga od marca","labels":["body"],"batch":3}
+{"text":"czy mój obwód klatki się zwiększył","labels":["body"],"batch":3}
+{"text":"jaki jest teraz mój procent tkanki tłuszczowej","labels":["body"],"batch":3}
+{"text":"ile ważyłem na początku treningów","labels":["body"],"batch":3}
+{"text":"waga spadła po tygodniu deficytu?","labels":["body"],"batch":3}
+{"text":"czy udo ma mniejszy obwód niż miesiąc temu","labels":["body"],"batch":3}
+{"text":"najniższa waga jaką miałem","labels":["body"],"batch":3}
+{"text":"ile przybrałem w ciągu ostatniego kwartału","labels":["body"],"batch":3}
+{"text":"pomiary ramion, czy coś się zmieniło","labels":["body"],"batch":3}
+{"text":"jaki mam cel na białko w gramach","labels":["goals"],"batch":3}
+{"text":"ile kalorii ustawiłem jako cel","labels":["goals"],"batch":3}
+{"text":"jaka jest moja docelowa sylwetka wagowo","labels":["goals"],"batch":3}
+{"text":"przypomnij mi, jaki miałem cel na ten miesiąc","labels":["goals"],"batch":3}
+{"text":"jaki cel mam na przysiad w kilogramach","labels":["goals"],"batch":3}
+{"text":"ile powinienem ważyć według celu","labels":["goals"],"batch":3}
+{"text":"czy mam cel treningów w tygodniu","labels":["goals"],"batch":3}
+{"text":"jakie makro mam na dzień","labels":["goals"],"batch":3}
+{"text":"do czego dążę w tym roku","labels":["goals"],"batch":3}
+{"text":"jaki limit cukru mam ustawiony","labels":["goals"],"batch":3}
+{"text":"czy mam w tym tygodniu lżejszy blok","labels":["review_state"],"batch":3}
+{"text":"co wybrałem w przeglądzie za zeszły tydzień","labels":["review_state"],"batch":3}
+{"text":"czy mam powtórzyć obciążenia z poprzedniego tygodnia","labels":["review_state"],"batch":3}
+{"text":"w którym tygodniu comebacku jestem teraz","labels":["review_state"],"batch":3}
+{"text":"czy przegląd tygodnia już się pojawił","labels":["review_state"],"batch":3}
+{"text":"przypomnij mi, jaka była moja decyzja tygodniowa","labels":["review_state"],"batch":3}
+{"text":"jaki mam plan wracania do treningu","labels":["review_state"],"batch":3}
+{"text":"ile tygodni trwa jeszcze mój powrót","labels":["review_state"],"batch":3}
+{"text":"zostało coś do zrobienia w przeglądzie","labels":["review_state"],"batch":3}
+{"text":"jestem na lekkim tygodniu czy normalnym","labels":["review_state"],"batch":3}
+{"text":"jak zaimportować dane z Hevy","labels":["app_help"],"batch":3}
+{"text":"gdzie zmienić jednostkę wagi na lb","labels":["app_help"],"batch":3}
+{"text":"jak zeskanować produkt aparatem","labels":["app_help"],"batch":3}
+{"text":"czy da się wrzucić dane z excela do apki","labels":["app_help"],"batch":3}
+{"text":"gdzie znajdę ustawienia języka i motywu","labels":["app_help"],"batch":3}
+{"text":"czy mogę włączyć głosowe wpisywanie posiłków","labels":["app_help"],"batch":3}
+{"text":"ile kosztuje Musclog Iron, bo nie widzę ceny","labels":["app_help"],"batch":3}
+{"text":"jak dodać widżet treningu na telefon","labels":["app_help"],"batch":3}
+{"text":"gdzie są moje kopie zapasowe","labels":["app_help"],"batch":3}
+{"text":"dlaczego nie mogę wejść w ustawienia kroków","labels":["app_help"],"batch":3}
+{"text":"dobra robota trenerze, dzięki","labels":["none"],"batch":3}
+{"text":"ile białka potrzebuje wegetarianin","labels":["none"],"batch":3}
+{"text":"czy bieganie szkodzi mięśniom","labels":["none"],"batch":3}
+{"text":"wczoraj byłem na koncercie do rana, dzisiaj jestem zmęczony","labels":["none"],"batch":3}
+{"text":"jakie ćwiczenia na brzuch są najlepsze dla początkujących","labels":["none"],"batch":3}
+{"text":"nie dam rady dziś, zostanę w domu","labels":["none"],"batch":3}
+{"text":"polecasz jakieś książki o treningu","labels":["none"],"batch":3}
+{"text":"czy można pić alkohol w tygodniu treningowym","labels":["none"],"batch":3}
+{"text":"mój brat ciągle mówi że nie muszę ćwiczyć, co na to","labels":["none"],"batch":3}
+{"text":"czy suplementy są potrzebne na siłownie","labels":["none"],"batch":3}
+{"text":"hej, co tam słychać","labels":["none"],"batch":3}
+{"text":"ile razy w tygodniu ćwiczyć dla początkującego","labels":["none"],"batch":3}
+{"text":"bolą mnie plecy od siedzenia w pracy, pomóż","labels":["none"],"batch":3}
+{"text":"super wakacje, wracam w formie","labels":["none"],"batch":3}
+{"text":"czy masaż po treningu pomaga","labels":["none"],"batch":3}
+{"text":"czy ostatnio jadłem za mało i jak mi szły treningi","labels":["food_history","recent_training"],"batch":3}
+{"text":"jaki mam cel na białko i czy spadła mi waga","labels":["goals","body"],"batch":3}
+{"text":"co mam w planie na jutro i czy klatka była ostatnio","labels":["plan","muscle_load"],"batch":3}
+{"text":"ile zjadłem dziś i co trenuję w sobotę","labels":["today_food","plan"],"batch":3}
+{"text":"jak poszedł mój przysiad i co miałem na obiad wczoraj","labels":["lift_history","food_history"],"batch":3}
+{"text":"jak mój bilans kalorii z tygodnia i ile miałem treningów","labels":["food_history","recent_training"],"batch":3}
+{"text":"ile wyciskam na ławce i jaki mam cel","labels":["lift_history","goals"],"batch":3}
+{"text":"czy zostaję przy lżejszym tygodniu i co ćwiczyłem","labels":["review_state","recent_training"],"batch":3}
+{"text":"jaka jest moja waga i ile jadłem wczoraj","labels":["body","food_history"],"batch":3}
+{"text":"co mi zostało z kalorii i czy mój tydzień jest gotowy do przeglądu","labels":["today_food","review_state"],"batch":3}
+{"text":"ile razy trenowałem w tym tygodniu i jak zmieniła się talia","labels":["recent_training","body"],"batch":3}
+{"text":"czy mam przegląd i jak mi idzie wyciskanie","labels":["review_state","lift_history"],"batch":3}
+{"text":"co jadłem w niedzielę i czy w tym tygodniu trenowałem klatkę","labels":["food_history","muscle_load"],"batch":3}
+{"text":"jak mi idzie comeback i jaka jest moja waga teraz","labels":["review_state","body"],"batch":3}
+{"text":"jaki mam cel na kalorie i co zostało w planie na dziś","labels":["goals","plan"],"batch":3}
+{"text":"a w niedzielę?","labels":[],"batch":3}
+{"text":"a z białkiem?","labels":[],"batch":3}
+{"text":"no a kcal?","labels":[],"batch":3}
+{"text":"a ostatnio?","labels":[],"batch":3}
+{"text":"a jeszcze wcześniej?","labels":[],"batch":3}
+{"text":"i z dietą?","labels":[],"batch":3}
+{"text":"a w tym tygodniu?","labels":[],"batch":3}
+{"text":"a poza tym?","labels":[],"batch":3}
+{"text":"a sobota?","labels":[],"batch":3}
+{"text":"a kolacja?","labels":[],"batch":3}

@@ -1,0 +1,183 @@
+#arm-l {
+    transform-origin: 122.15px 329.88px;
+    animation: loggy-bench-arm-l 2.8s linear infinite;
+}
+#forearm-l {
+    transform-origin: 92.57px 284.83px;
+    animation: loggy-bench-forearm-l 2.8s linear infinite;
+}
+#palm-l,
+#hand-l {
+    animation: loggy-bench-hand-l 2.8s linear infinite;
+}
+#arm-r {
+    transform-origin: 284.94px 362.62px;
+    animation: loggy-bench-arm-r 2.8s linear infinite;
+}
+#forearm-r {
+    transform-origin: 343.51px 344.6px;
+    animation: loggy-bench-forearm-r 2.8s linear infinite;
+}
+#palm-r,
+#hand-r {
+    animation: loggy-bench-hand-r 2.8s linear infinite;
+}
+#barbell {
+    transform-origin: 99.92px 205.54px;
+    animation: loggy-bench-barbell 2.8s linear infinite;
+}
+#leaf {
+    transform-origin: 279px 226px;
+    animation: loggy-bench-leaf 2.8s ease-in-out infinite;
+}
+#face-benching-extras {
+    transform-origin: 296px 318px;
+    animation: loggy-bench-sweat 2.8s ease-in-out infinite;
+}
+
+@keyframes loggy-bench-arm-l {
+    0% { transform: rotate(0deg); }
+    4% { transform: rotate(-6.24deg); }
+    7% { transform: rotate(-10.15deg); }
+    14% { transform: rotate(-24.07deg); }
+    22% { transform: rotate(-37.74deg); }
+    29% { transform: rotate(-50.37deg); }
+    36% { transform: rotate(-64.04deg); }
+    39% { transform: rotate(-67.76deg); }
+    42%, 50% { transform: rotate(-71.64deg); }
+    53% { transform: rotate(-64.78deg); }
+    55% { transform: rotate(-60.46deg); }
+    60% { transform: rotate(-47.52deg); }
+    64% { transform: rotate(-37.74deg); }
+    69% { transform: rotate(-24.96deg); }
+    74% { transform: rotate(-10.15deg); }
+    77% { transform: rotate(-5.54deg); }
+    80%, 100% { transform: rotate(0deg); }
+}
+@keyframes loggy-bench-forearm-l {
+    0% { transform: rotate(0deg); }
+    4% { transform: rotate(11.61deg); }
+    7% { transform: rotate(18.65deg); }
+    14% { transform: rotate(42.07deg); }
+    22% { transform: rotate(62.18deg); }
+    29% { transform: rotate(77.68deg); }
+    36% { transform: rotate(90.74deg); }
+    39% { transform: rotate(93.63deg); }
+    42%, 50% { transform: rotate(96.35deg); }
+    53% { transform: rotate(91.33deg); }
+    55% { transform: rotate(87.69deg); }
+    60% { transform: rotate(74.46deg); }
+    64% { transform: rotate(62.18deg); }
+    69% { transform: rotate(43.48deg); }
+    74% { transform: rotate(18.65deg); }
+    77% { transform: rotate(10.34deg); }
+    80%, 100% { transform: rotate(0deg); }
+}
+@keyframes loggy-bench-hand-l {
+    0% { transform: translate(0px, 0px); }
+    4% { transform: translate(-0.1px, 3.6px); }
+    7% { transform: translate(-0.18px, 6.3px); }
+    14% { transform: translate(-0.52px, 18.06px); }
+    22% { transform: translate(-0.9px, 31.5px); }
+    29% { transform: translate(-1.26px, 44.1px); }
+    36% { transform: translate(-1.62px, 56.7px); }
+    39% { transform: translate(-1.71px, 59.85px); }
+    42%, 50% { transform: translate(-1.8px, 63px); }
+    53% { transform: translate(-1.64px, 57.33px); }
+    55% { transform: translate(-1.53px, 53.55px); }
+    60% { transform: translate(-1.18px, 41.3px); }
+    64% { transform: translate(-0.9px, 31.5px); }
+    69% { transform: translate(-0.54px, 18.9px); }
+    74% { transform: translate(-0.18px, 6.3px); }
+    77% { transform: translate(-0.09px, 3.15px); }
+    80%, 100% { transform: translate(0px, 0px); }
+}
+@keyframes loggy-bench-arm-r {
+    0% { transform: rotate(0deg); }
+    4% { transform: rotate(4.59deg); }
+    7% { transform: rotate(7.91deg); }
+    14% { transform: rotate(21.55deg); }
+    22% { transform: rotate(36.57deg); }
+    29% { transform: rotate(50.66deg); }
+    36% { transform: rotate(64.7deg); }
+    39% { transform: rotate(68.15deg); }
+    42%, 50% { transform: rotate(71.53deg); }
+    53% { transform: rotate(65.4deg); }
+    55% { transform: rotate(61.22deg); }
+    60% { transform: rotate(47.53deg); }
+    64% { transform: rotate(36.57deg); }
+    69% { transform: rotate(22.49deg); }
+    74% { transform: rotate(7.91deg); }
+    77% { transform: rotate(4.04deg); }
+    80%, 100% { transform: rotate(0deg); }
+}
+@keyframes loggy-bench-forearm-r {
+    0% { transform: rotate(0deg); }
+    4% { transform: rotate(-5.89deg); }
+    7% { transform: rotate(-9.94deg); }
+    14% { transform: rotate(-24.79deg); }
+    22% { transform: rotate(-37.77deg); }
+    29% { transform: rotate(-46.77deg); }
+    36% { transform: rotate(-52.75deg); }
+    39% { transform: rotate(-53.75deg); }
+    42%, 50% { transform: rotate(-54.54deg); }
+    53% { transform: rotate(-52.96deg); }
+    55% { transform: rotate(-51.55deg); }
+    60% { transform: rotate(-45.03deg); }
+    64% { transform: rotate(-37.77deg); }
+    69% { transform: rotate(-25.71deg); }
+    74% { transform: rotate(-9.94deg); }
+    77% { transform: rotate(-5.19deg); }
+    80%, 100% { transform: rotate(0deg); }
+}
+@keyframes loggy-bench-hand-r {
+    0% { transform: translate(0px, 0px); }
+    4% { transform: translate(-0.24px, 4.35px); }
+    7% { transform: translate(-0.42px, 7.62px); }
+    14% { transform: translate(-1.22px, 21.84px); }
+    22% { transform: translate(-2.17px, 38.08px); }
+    29% { transform: translate(-3.08px, 53.29px); }
+    36% { transform: translate(-4.02px, 68.49px); }
+    39% { transform: translate(-4.26px, 72.29px); }
+    42%, 50% { transform: translate(-4.49px, 76.08px); }
+    53% { transform: translate(-4.07px, 69.25px); }
+    55% { transform: translate(-3.78px, 64.69px); }
+    60% { transform: translate(-2.88px, 49.92px); }
+    64% { transform: translate(-2.17px, 38.08px); }
+    69% { transform: translate(-1.28px, 22.86px); }
+    74% { transform: translate(-0.42px, 7.62px); }
+    77% { transform: translate(-0.21px, 3.81px); }
+    80%, 100% { transform: translate(0px, 0px); }
+}
+@keyframes loggy-bench-barbell {
+    0% { transform: translate(0px, 0px) rotate(0deg); }
+    4% { transform: translate(-0.1px, 3.6px) rotate(0.17deg); }
+    7% { transform: translate(-0.18px, 6.3px) rotate(0.29deg); }
+    14% { transform: translate(-0.52px, 18.06px) rotate(0.83deg); }
+    22% { transform: translate(-0.9px, 31.5px) rotate(1.45deg); }
+    29% { transform: translate(-1.26px, 44.1px) rotate(2.02deg); }
+    36% { transform: translate(-1.62px, 56.7px) rotate(2.6deg); }
+    39% { transform: translate(-1.71px, 59.85px) rotate(2.74deg); }
+    42%, 50% { transform: translate(-1.8px, 63px) rotate(2.89deg); }
+    53% { transform: translate(-1.64px, 57.33px) rotate(2.63deg); }
+    55% { transform: translate(-1.53px, 53.55px) rotate(2.46deg); }
+    60% { transform: translate(-1.18px, 41.3px) rotate(1.9deg); }
+    64% { transform: translate(-0.9px, 31.5px) rotate(1.45deg); }
+    69% { transform: translate(-0.54px, 18.9px) rotate(0.87deg); }
+    74% { transform: translate(-0.18px, 6.3px) rotate(0.29deg); }
+    77% { transform: translate(-0.09px, 3.15px) rotate(0.15deg); }
+    80%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+}
+@keyframes loggy-bench-leaf {
+    0%, 100% { transform: rotate(0deg); }
+    46% { transform: rotate(3deg); }
+    84% { transform: rotate(-2.5deg); }
+}
+@keyframes loggy-bench-sweat {
+    0%, 100% { transform: scale(1, 1); }
+    62% { transform: scale(1.1, 1.1); }
+    82% { transform: scale(.95, .95); }
+}
+@media (prefers-reduced-motion: reduce) {
+    #loggy-idle, #loggy-idle * { animation: none !important; }
+}

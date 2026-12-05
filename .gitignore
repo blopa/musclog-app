@@ -147,3 +147,6 @@ tiny-decision-model/*/*.json
 
 # Harness-owned skill files written into the working tree (not project instructions)
 skills/system/
+
+# Generated coach sentence prompts (scripts/coach-sentences.js prompts)
+coach-context-model/.prompts/

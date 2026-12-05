@@ -800,7 +800,8 @@ describe('NutritionService health platform mirroring', () => {
 
   it('does not mirror an edit whose database update failed', async () => {
     const log = mockLog();
-    Object.assign(log, { update: jest.fn().mockRejectedValue(new Error('write failed')) });
+    capturePreparedUpdate(log);
+    mockDatabase.batch.mockRejectedValueOnce(new Error('write failed'));
     mockDatabase.get.mockReturnValue({ find: jest.fn().mockResolvedValue(log) } as any);
 
     await expect(NutritionService.updateNutritionLog(log.id, { amount: 200 })).rejects.toThrow(
@@ -846,8 +847,11 @@ describe('NutritionService health platform mirroring', () => {
 
   it('updates tracking fields through the service before mirroring, clearing a portion explicitly', async () => {
     const log = mockLog({ id: 'a' });
-    const update = jest.fn(async (callback: (record: NutritionLog) => void) => callback(log));
-    Object.assign(log, { portionId: 'old-portion', update });
+    const prepareUpdate = jest.fn((callback: (record: NutritionLog) => void) => {
+      callback(log);
+      return log;
+    });
+    Object.assign(log, { portionId: 'old-portion', prepareUpdate });
     mockDatabase.get.mockReturnValue({ find: jest.fn().mockResolvedValue(log) } as any);
 
     await NutritionService.updateNutritionLog(log.id, {
@@ -861,7 +865,8 @@ describe('NutritionService health platform mirroring', () => {
     expect(log).toMatchObject({ amount: 250, date: 42, type: 'dinner', timezone: '+02:00' });
     expect(log.portionId).toBeUndefined();
     expect(mockExportLogs).toHaveBeenCalledWith([log], expect.any(String));
-    expect(update.mock.invocationCallOrder[0]).toBeLessThan(
+    expect(mockDatabase.batch).toHaveBeenCalledWith(log);
+    expect(mockDatabase.batch.mock.invocationCallOrder[0]).toBeLessThan(
       mockExportLogs.mock.invocationCallOrder[0]
     );
 

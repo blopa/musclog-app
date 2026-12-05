@@ -20,8 +20,11 @@ export type SupporterFailureReport = {
 
 const REPORTED: ReadonlySet<SupporterFailure> = new Set(['device_key', 'failed', 'not_available']);
 
-/** Google Play's STORE_PROBLEM_ERROR and RevenueCat's UNKNOWN_BACKEND_ERROR: the store failed, not Musclog. */
-const STORE_CODES_NOT_REPORTED: ReadonlySet<string> = new Set(['2', '16']);
+/**
+ * STORE_PROBLEM_ERROR (2), PRODUCT_NOT_AVAILABLE_FOR_PURCHASE_ERROR (5: the store will not sell to
+ * this account) and UNKNOWN_BACKEND_ERROR (16): the store failed or refused, not Musclog.
+ */
+const STORE_CODES_NOT_REPORTED: ReadonlySet<string> = new Set(['2', '5', '16']);
 
 export function supporterFailureReport(
   stage: SupporterStage,

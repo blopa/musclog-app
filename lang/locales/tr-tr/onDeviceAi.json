@@ -43,8 +43,7 @@
       "delete": {
         "title": "Model silinsin mi?",
         "message": "Modeli yeniden indirene kadar cihaz üzerindeki yapay zekâ çalışmaz. Verileriniz etkilenmez.",
-        "messageWithTextModel": "Modeli yeniden indirene kadar cihaz üzerindeki yapay zekâ çalışmaz. İsteğe bağlı sohbet modeli de silinir. Verileriniz etkilenmez.",
-        "messageWithAddOns": "Modeli yeniden indirene kadar cihaz üzerindeki yapay zekâ çalışmaz. İsteğe bağlı indirmeler de silinir. Verileriniz etkilenmez."
+        "messageWithTextModel": "Modeli yeniden indirene kadar cihaz üzerindeki yapay zekâ çalışmaz. İsteğe bağlı sohbet modeli de silinir. Verileriniz etkilenmez."
       },
       "import": {
         "button": "Dosyalardan içe aktar",
@@ -68,17 +67,17 @@
       }
     },
     "routerModel": {
-      "heading": "İsteğe bağlı: daha iyi sesli komutlar",
-      "description": "Hangi işlemi istediğinizi daha güvenilir biçimde belirleyen küçük bir model. Yemek veya besin gibi ayrıntıları diğer model okumaya devam eder.",
+      "heading": "Önerilen: akıllı yönlendirme",
+      "description": "Ne istediğinizi okuyup ne kastettiğinizi anlayan küçük bir model, telefonunuzda çalışır. Sesli komutlarınız için işlemi seçer ve hangi yapay zekâyı kullanırsanız kullanın, yapay zekânın sorunun ilgili olduğu veri parçasına bakmasına yardım eder. Yemek veya besin gibi ayrıntıları yapay zekâ okumaya devam eder.",
       "state": {
-        "ready": "Hazır. Sesli komutlarınız için işlemi o seçer."
+        "ready": "Hazır. Akıllı yönlendirme sesli komutlara ve yapay zekânın verilerinizi kullanmasına yardımcı olur."
       },
       "actions": {
-        "delete": "Ses modelini sil"
+        "delete": "Akıllı yönlendirmeyi sil"
       },
       "delete": {
-        "title": "Ses modeli silinsin mi?",
-        "message": "Sesli komutlar daha önceki gibi çalışır. Verileriniz etkilenmez."
+        "title": "Akıllı yönlendirme silinsin mi?",
+        "message": "Sesli komutlar öncekiyle aynı çalışır. Verileriniz etkilenmez."
       }
     },
     "textModel": {

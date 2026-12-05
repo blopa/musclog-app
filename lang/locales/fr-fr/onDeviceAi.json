@@ -43,8 +43,7 @@
       "delete": {
         "title": "Supprimer le modèle ?",
         "message": "L’IA sur l’appareil cessera de fonctionner jusqu’à ce que tu télécharges à nouveau le modèle. Tes données ne sont pas touchées.",
-        "messageWithTextModel": "L’IA sur l’appareil cessera de fonctionner jusqu’à ce que tu télécharges à nouveau le modèle. Le modèle de chat facultatif est supprimé aussi. Tes données ne sont pas touchées.",
-        "messageWithAddOns": "L’IA sur l’appareil cessera de fonctionner jusqu’à ce que tu télécharges à nouveau le modèle. Les téléchargements facultatifs sont supprimés aussi. Tes données ne sont pas touchées."
+        "messageWithTextModel": "L’IA sur l’appareil cessera de fonctionner jusqu’à ce que tu télécharges à nouveau le modèle. Le modèle de chat facultatif est supprimé aussi. Tes données ne sont pas touchées."
       },
       "import": {
         "button": "Importer depuis des fichiers",
@@ -68,16 +67,16 @@
       }
     },
     "routerModel": {
-      "heading": "Facultatif : de meilleures commandes vocales",
-      "description": "Un petit modèle qui détermine plus fiablement l’action demandée. L’autre modèle lit toujours les détails, comme le repas ou l’aliment.",
+      "heading": "Recommandé : routage intelligent",
+      "description": "Un petit modèle qui lit ce que tu demandes et comprend ce que tu veux dire, directement sur ton téléphone. Il choisit l’action de tes commandes vocales et aide l’IA, quelle que soit celle que tu utilises, à ne regarder que la partie de tes données qui concerne une question. L’IA lit toujours les détails, comme le repas ou l’aliment.",
       "state": {
-        "ready": "Prêt. Il choisit l’action pour tes commandes vocales."
+        "ready": "Prêt. Le routage intelligent aide les commandes vocales et l’usage que l’IA fait de tes données."
       },
       "actions": {
-        "delete": "Supprimer le modèle vocal"
+        "delete": "Supprimer le routage intelligent"
       },
       "delete": {
-        "title": "Supprimer le modèle vocal ?",
+        "title": "Supprimer le routage intelligent ?",
         "message": "Les commandes vocales fonctionnent comme avant. Tes données ne sont pas touchées."
       }
     },

@@ -1,0 +1,800 @@
+{"text":"can my usual post gym meal fit into today's remaining macros","labels":["food_history","recent_training","today_food"]}
+{"text":"did i have breakfast before my last heavy squat session","labels":["food_history","lift_history"]}
+{"text":"worth having a bagel before whatever im training tonight?","labels":["today_food","plan"]}
+{"text":"match my low carb days with my worst workouts pls","labels":["food_history","recent_training"]}
+{"text":"have i fueled properly for all the glute work lately","labels":["food_history","muscle_load"]}
+{"text":"was my best pec deck set on a high calorie day","labels":["lift_history","food_history"]}
+{"text":"check my food today against the volume ive done this morning","labels":["today_food","recent_training"]}
+{"text":"is there a link between my missed lunches and bad sessions","labels":["food_history","recent_training"]}
+{"text":"which muscles have i worked this week and am i eating enough","labels":["muscle_load","food_history"]}
+{"text":"will todays food get me through the workout on my calendar","labels":["today_food","plan"]}
+{"text":"right before i make myself some porridge could you check what ive eaten already and what the workout later involves","labels":["today_food","plan"]}
+{"text":"when i was getting better at doing dips was i having more protein or was my diet pretty much the same","labels":["lift_history","food_history"]}
+{"text":"on the weeks where ive done loads of sets for my chest was i actually getting enough food to recover","labels":["muscle_load","food_history"]}
+{"text":"there were a few days where i felt completely drained at the gym can we see if i ate less on those days","labels":["recent_training","food_history"]}
+{"text":"ive just got back from the gym can you check what i did there and whether ive logged enough protein so far","labels":["recent_training","today_food"]}
+{"text":"maybe my front squat is struggling because i havent been eating properly can you look at both sets of records","labels":["lift_history","food_history"]}
+{"text":"before my next session i want to know what im training and how much room ive got for some extra carbs today","labels":["plan","today_food"]}
+{"text":"whenever ive managed to increase the amount of work for my arms has my food intake generally gone up as well","labels":["muscle_load","food_history"]}
+{"text":"was there anything different about my food on the day i managed those ten unassisted pull ups","labels":["lift_history","food_history"]}
+{"text":"for the past few weeks could you put together my average calories on days i worked out compared with days i didnt","labels":["food_history","recent_training"]}
+{"text":"I have started feeling hungry during my evening sessions. Please compare today's food intake with the workout scheduled for this evening.","labels":["today_food","plan"]}
+{"text":"As my training has been inconsistent lately, I would like to know whether I have also been inconsistent with my daily calorie intake.","labels":["recent_training","food_history"]}
+{"text":"Please investigate whether the increase in my leg training volume has been accompanied by a corresponding increase in my carbohydrate consumption.","labels":["muscle_load","food_history"]}
+{"text":"I achieved a personal best on the T-bar row recently. Could you identify what I ate on that particular day?","labels":["lift_history","food_history"]}
+{"text":"For improving my recovery, I would like to compare the meals I recorded after particularly demanding workouts with those after easier workouts.","labels":["food_history","recent_training"]}
+{"text":"My lunch was probably too small today. Would you check what I have consumed and consider the training session still ahead of me?","labels":["today_food","plan"]}
+{"text":"I am finding it difficult to progress with the seated leg curl. Has my average food intake declined during this period?","labels":["lift_history","food_history"]}
+{"text":"Could you show whether I generally consume more protein during the weeks when my back muscles receive the greatest training volume?","labels":["food_history","muscle_load"]}
+{"text":"Having finished a session this morning, I would like you to assess its demands alongside the nutrition I have recorded today.","labels":["recent_training","today_food"]}
+{"text":"My strength has been unpredictable on the overhead press. Please look for any relationship between my recorded performance and the food I consumed.","labels":["lift_history","food_history"]}
+{"text":"my preworkout meals on deadlift record days","labels":["food_history","lift_history"]}
+{"text":"fuel remaining for today's second session","labels":["today_food","plan"]}
+{"text":"my busiest gym days without dinner","labels":["recent_training","food_history"]}
+{"text":"quad sets going up, carbs going down?","labels":["muscle_load","food_history"]}
+{"text":"ate enough for this morning's logged session?","labels":["today_food","recent_training"]}
+{"text":"what i ate during my pullup slump","labels":["food_history","lift_history"]}
+{"text":"rest days versus training days, protein wise","labels":["recent_training","food_history"]}
+{"text":"my food budget for today's scheduled circuit","labels":["today_food","plan"]}
+{"text":"recent delt workload and nutrition adequacy","labels":["muscle_load","food_history"]}
+{"text":"meals surrounding my best leg press performance","labels":["food_history","lift_history"]}
+{"text":"is my cut actually working with these calories im averaging","labels":["body","goals","food_history"]}
+{"text":"check if today's protein makes sense for my size","labels":["today_food","body"]}
+{"text":"how many lbs till i reach the weight i set","labels":["body","goals"]}
+{"text":"have my measurements changed since my calories started creeping up","labels":["body","food_history"]}
+{"text":"did i meet my fat target more often last month","labels":["food_history","goals"]}
+{"text":"am i gaining too quickly for my saved bulking objective","labels":["body","goals"]}
+{"text":"could my logged snacks explain the increase in my waist","labels":["food_history","body"]}
+{"text":"compare todays cals to my target and recent weight loss","labels":["today_food","goals","body"]}
+{"text":"was i eating more when i had lower body fat","labels":["food_history","body"]}
+{"text":"does my average protein fall short of the goal i saved","labels":["food_history","goals"]}
+{"text":"over the last couple of months has my calorie intake been consistent with where i told the app i want my weight to go","labels":["food_history","body","goals"]}
+{"text":"the body fat number seems to be creeping upwards can you check if ive also been eating more than usual lately","labels":["body","food_history"]}
+{"text":"if i eat a bowl of chili tonight am i gonna overshoot the calorie target ive got set based on todays log","labels":["today_food","goals"]}
+{"text":"roughly how far away from the weight i originally wanted to achieve am i according to my most recent entries","labels":["body","goals"]}
+{"text":"since ive been logging all these takeaways can you see if theres been a noticeable change in my average weight","labels":["food_history","body"]}
+{"text":"using the amount of protein ive logged this morning and my latest weight could you tell me what that works out to per kilo","labels":["today_food","body"]}
+{"text":"i keep thinking im not eating enough to gain weight can you compare my actual intake and progress with my bulk goal","labels":["food_history","body","goals"]}
+{"text":"am i usually closer to the carb target i entered on weekdays or on weekends when you look through my food history","labels":["food_history","goals"]}
+{"text":"something seems off with my measurements because ive been eating more recently but my waist doesnt seem to be changing","labels":["body","food_history"]}
+{"text":"taking my current weight and my chosen target into consideration have i eaten a reasonable amount of food today","labels":["body","goals","today_food"]}
+{"text":"To help me decide whether to adjust my diet, could you compare my average calorie consumption with the changes in my body weight?","labels":["food_history","body"]}
+{"text":"I am interested in understanding whether my current protein target is appropriate for the body weight I have most recently recorded.","labels":["goals","body"]}
+{"text":"Since starting my bulk, I have been trying to control my rate of weight gain. Please assess my intake, weight trend, and saved objective.","labels":["food_history","body","goals"]}
+{"text":"Could you calculate how frequently my recorded carbohydrate consumption has exceeded the daily target I configured during the last thirty days?","labels":["food_history","goals"]}
+{"text":"I would like to know whether the meals I have eaten today contain a reasonable amount of protein for my present body weight.","labels":["today_food","body"]}
+{"text":"My objective is already saved in the application, but I am unsure whether my recent body fat readings indicate sufficient progress towards it.","labels":["goals","body"]}
+{"text":"The scale has moved considerably since last month. Please examine my historical food intake to help me understand the possible reasons.","labels":["body","food_history"]}
+{"text":"Having eaten several snacks this afternoon, I would appreciate knowing how today's actual calorie consumption compares with my configured calorie allowance.","labels":["today_food","goals"]}
+{"text":"Please assess whether the amount I have been eating is supporting the body composition objective I selected, using my recorded measurements as well.","labels":["food_history","goals","body"]}
+{"text":"I am not certain if my current macro objectives are suitable anymore, considering how much my recorded body weight has changed.","labels":["goals","body"]}
+{"text":"my remaining pounds until target","labels":["body","goals"]}
+{"text":"daily protein averages versus my requirement","labels":["food_history","goals"]}
+{"text":"my larger waist despite lower calorie intake","labels":["body","food_history"]}
+{"text":"today's intake relative to my saved allowance","labels":["today_food","goals"]}
+{"text":"my bulk objective, calorie history, actual gains","labels":["goals","food_history","body"]}
+{"text":"grams of fat per kg today","labels":["today_food","body"]}
+{"text":"my weight changes justifying new macro targets?","labels":["body","goals"]}
+{"text":"body fat trend alongside my takeaway frequency","labels":["body","food_history"]}
+{"text":"my weekly carb goal compliance","labels":["goals","food_history"]}
+{"text":"latest weight, today’s food, intended deficit","labels":["body","today_food","goals"]}
+{"text":"are my planned exercises covering the muscles ive barely used","labels":["plan","muscle_load"]}
+{"text":"should i go lighter on curls this comeback week","labels":["review_state","lift_history"]}
+{"text":"when are my next squats and whats my previous max","labels":["plan","lift_history"]}
+{"text":"did choosing repeat week leave my muscle balance unchanged","labels":["review_state","muscle_load"]}
+{"text":"whats scheduled after the recovery option i picked","labels":["review_state","plan"]}
+{"text":"could all my extra shoulder sets be hurting my push press","labels":["muscle_load","lift_history"]}
+{"text":"check if my comeback routine has enough work for neglected areas","labels":["review_state","plan","muscle_load"]}
+{"text":"has my incline bench improved since the easier week","labels":["review_state","lift_history"]}
+{"text":"which of tomorrows exercises hits my most neglected muscle","labels":["plan","muscle_load"]}
+{"text":"next scheduled deadlift, what did i pull previously","labels":["plan","lift_history"]}
+{"text":"with the comeback thing ive got going on does the amount of work ive done for my chest seem about right","labels":["review_state","muscle_load"]}
+{"text":"say i wanted to add something to my next workout which muscle should i pick based on what ive already trained","labels":["plan","muscle_load"]}
+{"text":"after selecting the easier week did i actually improve on my chest supported row or did the numbers stay the same","labels":["review_state","lift_history"]}
+{"text":"when the leg press comes up in my schedule again could you recommend a weight based on my previous recorded attempts","labels":["plan","lift_history"]}
+{"text":"the review was supposed to make things easier for me but does my actual workload for my legs reflect that change","labels":["review_state","muscle_load"]}
+{"text":"looking ahead at my planned session is there anything that might overload a muscle ive already trained quite hard this week","labels":["plan","muscle_load"]}
+{"text":"my triceps have been getting more sets recently but im wondering if that has translated into better skull crusher numbers","labels":["muscle_load","lift_history"]}
+{"text":"where im at in the comeback right now does it look like the next few workouts are getting progressively more demanding","labels":["review_state","plan"]}
+{"text":"whichever workout ive got next can you tell me whether it includes lateral raises and how many kilos i was using before","labels":["plan","lift_history"]}
+{"text":"considering the lighter option i chose and the sets ive been doing for my back should my upcoming pull day be adjusted","labels":["review_state","muscle_load","plan"]}
+{"text":"After a difficult training period, I would like to see whether my performance on barbell curls has recovered during my current comeback.","labels":["review_state","lift_history"]}
+{"text":"I have noticed that some muscle groups feel more fatigued than others. Could you compare my recent muscle workload with my upcoming program?","labels":["muscle_load","plan"]}
+{"text":"Please identify when the dumbbell overhead press next appears in my training schedule and suggest a weight using my historical performance.","labels":["plan","lift_history"]}
+{"text":"Since my last weekly review, has the distribution of sets between my upper and lower body changed in accordance with my selection?","labels":["review_state","muscle_load"]}
+{"text":"I would like to understand how the number of sets I perform for my hamstrings relates to my Nordic curl progression.","labels":["muscle_load","lift_history"]}
+{"text":"Because I selected the option to repeat the previous week, could you check whether my upcoming sessions are consistent with that decision?","labels":["review_state","plan"]}
+{"text":"For my next scheduled chest session, please consider both my previous incline press performance and the amount of chest training I have already completed.","labels":["plan","lift_history","muscle_load"]}
+{"text":"I am uncertain if the comeback week is progressing well. Could you assess how my performance on the hack squat has changed since it began?","labels":["review_state","lift_history"]}
+{"text":"Please review the muscles covered by the exercises scheduled for the rest of this week against the muscles I have recently worked.","labels":["plan","muscle_load"]}
+{"text":"Having chosen a recovery week, I want to check whether my forthcoming sessions and the recent workload for my shoulders are appropriate.","labels":["review_state","plan","muscle_load"]}
+{"text":"my post-review squat numbers","labels":["review_state","lift_history"]}
+{"text":"tomorrow's routine covering my weak spots?","labels":["plan","muscle_load"]}
+{"text":"next scheduled curls, historical working weight","labels":["plan","lift_history"]}
+{"text":"my repeat week versus actual muscle workload","labels":["review_state","muscle_load"]}
+{"text":"shoulder sets helping my military press?","labels":["muscle_load","lift_history"]}
+{"text":"current comeback phase and next scheduled session","labels":["review_state","plan"]}
+{"text":"my upcoming leg exercises versus previous volume","labels":["plan","muscle_load"]}
+{"text":"leg extension progress since my recovery week","labels":["lift_history","review_state"]}
+{"text":"scheduled dips and my previous best effort","labels":["plan","lift_history"]}
+{"text":"my review selection, muscle balance, upcoming routine","labels":["review_state","muscle_load","plan"]}
+{"text":"what did i log at lunch and can i split the entry","labels":["today_food","app_help"]}
+{"text":"where do i see my frequency goal and change it","labels":["goals","app_help"]}
+{"text":"can i share my workout history and how many sessions are there","labels":["app_help","recent_training"]}
+{"text":"show me which workout's next and how to postpone it","labels":["plan","app_help"]}
+{"text":"is there a way to graph my waist and whats the trend","labels":["app_help","body"]}
+{"text":"how can i rename bench press and keep my pb of whatever it is","labels":["app_help","lift_history"]}
+{"text":"where's the review screen and am i due another one","labels":["app_help","review_state"]}
+{"text":"how do i read the heatmap and which muscles are overworked","labels":["app_help","muscle_load"]}
+{"text":"help me repeat sundays breakfast what was in it again","labels":["app_help","food_history"]}
+{"text":"where to lower my cals goal based on my weight trend","labels":["app_help","goals","body"]}
+{"text":"could you tell me how to make a chart of my squat progress and also whether ive actually gotten stronger this month","labels":["app_help","lift_history"]}
+{"text":"theres a workout i think i logged yesterday can you check if its there and show me how to open the details","labels":["recent_training","app_help"]}
+{"text":"need to fix the amount of milk i entered today where would i do that and how much did i record","labels":["app_help","today_food"]}
+{"text":"how exactly do i find the weekly review thing and does mine still need to be done or is it finished already","labels":["app_help","review_state"]}
+{"text":"ive decided to start training earlier can you tell me how to rearrange my scheduled workouts and which one is currently next","labels":["app_help","plan"]}
+{"text":"there should be a setting somewhere for my bench press goal can you find out what ive set it to and explain how to change it","labels":["app_help","goals"]}
+{"text":"my scale gives me pounds instead of kilos now how can i switch the app and see what my current weight converts to","labels":["app_help","body"]}
+{"text":"any way i can see sets by muscle instead of exercise and could you tell me where my training is most concentrated","labels":["app_help","muscle_load"]}
+{"text":"the dinner i entered a few days ago was really good can you find what it was and explain how to favorite it","labels":["food_history","app_help"]}
+{"text":"i want to change the weight im aiming for can you show me how and work out how far away i am currently","labels":["app_help","goals","body"]}
+{"text":"Could you explain how I can correct an exercise record and identify the repetitions I entered for my most recent barbell row session?","labels":["app_help","lift_history"]}
+{"text":"My food tracking is sometimes incomplete. Please identify which days last week have no meals recorded and explain how I can fill them in.","labels":["food_history","app_help"]}
+{"text":"I am having difficulty finding my upcoming workouts in the app. Would you explain how to access them and identify my next scheduled session?","labels":["app_help","plan"]}
+{"text":"Please tell me which body measurements I most recently recorded and explain how I can update them with new values.","labels":["body","app_help"]}
+{"text":"I am considering changing my current nutrition objective. Could you list my existing macro targets and explain where they can be adjusted?","labels":["goals","app_help"]}
+{"text":"For checking the balance of my program, I would like to know which muscles received the fewest sets and how to view this information.","labels":["muscle_load","app_help"]}
+{"text":"Could you explain what happens when I select the repeat option in the weekly review and tell me what I selected last time?","labels":["app_help","review_state"]}
+{"text":"I need to review my completed training sessions for this month. Please provide the total and explain where I can access those records.","labels":["recent_training","app_help"]}
+{"text":"Before changing my calorie allowance, I would like to compare it with my actual consumption this week and understand how to modify the setting.","labels":["goals","food_history","app_help"]}
+{"text":"Please identify the foods contributing most of my carbohydrates today and explain how to inspect the nutritional details of individual food entries.","labels":["today_food","app_help"]}
+{"text":"my logged breakfast, portion editing help","labels":["today_food","app_help"]}
+{"text":"squat progression chart, how to find mine","labels":["lift_history","app_help"]}
+{"text":"my pending review, where to open it","labels":["review_state","app_help"]}
+{"text":"upcoming leg session, instructions to move it","labels":["plan","app_help"]}
+{"text":"last month's gym total and export method","labels":["recent_training","app_help"]}
+{"text":"my actual muscle split, heatmap location","labels":["muscle_load","app_help"]}
+{"text":"previous dinner ingredients and meal saving instructions","labels":["food_history","app_help"]}
+{"text":"my current 1rm goal, editing steps","labels":["goals","app_help"]}
+{"text":"latest body fat reading, correction method","labels":["body","app_help"]}
+{"text":"today's macros, target values, settings help","labels":["today_food","goals","app_help"]}
+{"text":"did my weight start dropping when i stopped missing sessions","labels":["body","recent_training"]}
+{"text":"whats happened to my measurements since training more regularly","labels":["body","recent_training"]}
+{"text":"was i at my lowest weight during my longest gym streak","labels":["body","recent_training"]}
+{"text":"how much did my body fat change during my least active month","labels":["body","recent_training"]}
+{"text":"compare my weight when training weekdays only versus weekends too","labels":["body","recent_training"]}
+{"text":"have longer workouts actually helped me gain any lean mass","labels":["recent_training","body"]}
+{"text":"how many sessions did i complete between dropping those five pounds","labels":["recent_training","body"]}
+{"text":"is my waist growing during weeks with fewer workouts","labels":["body","recent_training"]}
+{"text":"when i trained twice as often was my weight more stable","labels":["recent_training","body"]}
+{"text":"did i make better weight goal progress before reducing training","labels":["body","recent_training","goals"]}
+{"text":"back when i was going to the gym almost every day what was my body fat like compared with now","labels":["recent_training","body"]}
+{"text":"the scale has been fluctuating quite a bit can you see whether that tends to happen around weeks where i train more","labels":["body","recent_training"]}
+{"text":"if you separate the weeks where i exercised a lot from the ones where i didnt how different are my average weigh ins","labels":["recent_training","body"]}
+{"text":"i seem to have gained some size around my waist since my schedule got busy can you compare that with my workout records","labels":["body","recent_training"]}
+{"text":"from the point where i first recorded eighty kilos how often have i been going to the gym and whats happened to my weight","labels":["body","recent_training"]}
+{"text":"check whether the months where i spent the most time working out were actually the months where my measurements improved most","labels":["recent_training","body"]}
+{"text":"theres been a fairly big gap between some of my sessions recently did my body weight change much during that gap","labels":["recent_training","body"]}
+{"text":"i wanna see whether my body fat goes down faster when im doing more frequent workouts or when im having longer sessions","labels":["body","recent_training"]}
+{"text":"for that period where i lost nearly ten pounds could you work out how many workouts i was averaging each week","labels":["body","recent_training"]}
+{"text":"as far as the weight target ive chosen goes have the weeks with more consistent training actually brought me closer to it","labels":["goals","body","recent_training"]}
+{"text":"I have been exercising mainly on weekends recently. Could you check how my weight trend compares with the periods when I trained throughout the week?","labels":["recent_training","body"]}
+{"text":"The change in my waist measurement surprised me. Please check whether it occurred during a period of higher or lower workout frequency.","labels":["body","recent_training"]}
+{"text":"I would like to know how my average body fat percentage differs between months with frequent training and months with infrequent training.","labels":["body","recent_training"]}
+{"text":"Could you determine how many completed workouts separate my first recorded weight from the point at which I achieved my lowest recorded weight?","labels":["recent_training","body"]}
+{"text":"My training sessions are becoming progressively shorter, and I would like to understand whether my body composition has changed during the same period.","labels":["recent_training","body"]}
+{"text":"Having returned to a more regular exercise schedule, I wish to compare my recent body measurements with those from my less active weeks.","labels":["recent_training","body"]}
+{"text":"Please assess whether the progress towards my configured weight objective was greater during the weeks when I completed more training sessions.","labels":["body","goals","recent_training"]}
+{"text":"I suspect that my body weight responds differently depending on how consistently I exercise. Could you examine my recorded workouts and weigh-ins together?","labels":["body","recent_training"]}
+{"text":"Around the date when my waist measurement first decreased significantly, how often was I training and how long were my typical sessions?","labels":["body","recent_training"]}
+{"text":"For the previous three months, please compare changes in my estimated lean mass with the number and duration of my completed workouts.","labels":["body","recent_training"]}
+{"text":"my smallest waist during which training stretch","labels":["body","recent_training"]}
+{"text":"scale changes between my gym streaks","labels":["body","recent_training"]}
+{"text":"my longest sessions and body fat changes","labels":["recent_training","body"]}
+{"text":"average weight on my busiest workout weeks","labels":["body","recent_training"]}
+{"text":"my arm measurements after more frequent training","labels":["body","recent_training"]}
+{"text":"gym visits leading up to my lightest weight","labels":["recent_training","body"]}
+{"text":"my fat loss during inconsistent workout months","labels":["body","recent_training"]}
+{"text":"training regularity versus my lean mass trend","labels":["recent_training","body"]}
+{"text":"my biggest waist reduction and workout count","labels":["body","recent_training"]}
+{"text":"goal weight progress on low attendance weeks","labels":["body","goals","recent_training"]}
+{"text":"how much protein did i have on my last training day","labels":["food_history","recent_training"]}
+{"text":"is my dinner allowance enough for the workout i've got tonight","labels":["today_food","plan"]}
+{"text":"compare my eating and gym attendance over the weekend","labels":["food_history","recent_training"]}
+{"text":"did i eat more on the days my deadlift went well","labels":["food_history","lift_history"]}
+{"text":"what have i eaten and what muscles am i training later","labels":["today_food","plan"]}
+{"text":"enough carbs today for my scheduled session?","labels":["today_food","plan"]}
+{"text":"my protein intake vs my recent shoulder volume","labels":["food_history","muscle_load"]}
+{"text":"was i eating less when my overhead press stalled","labels":["food_history","lift_history"]}
+{"text":"check yesterday's meals against how hard i trained","labels":["food_history","recent_training"]}
+{"text":"todays macros and my last few gym sessions pls","labels":["today_food","recent_training"]}
+{"text":"so looking at what ive eaten so far and the exercises im supposed to do this afternoon should i have another snack","labels":["today_food","plan"]}
+{"text":"um can you see whether i was getting enough carbs during the weeks when my front squat was improving","labels":["food_history","lift_history"]}
+{"text":"i wanna know if theres a pattern between how much i eat and how often i actually make it to the gym","labels":["food_history","recent_training"]}
+{"text":"okay so how much food did i have on the day i last hit one eighty on the leg press","labels":["food_history","lift_history"]}
+{"text":"looking at my training lately and the amount of protein ive been eating which one needs more attention","labels":["food_history","recent_training"]}
+{"text":"tell me if my calorie intake went up when i started doing more sets for my quads","labels":["food_history","muscle_load"]}
+{"text":"could you check my lunch and see if its enough to get me through whatever session is coming up next","labels":["today_food","plan"]}
+{"text":"so was my food intake actually any different during the weeks i trained my back more","labels":["food_history","muscle_load"]}
+{"text":"wondering whether my bad incline bench sessions line up with days where i barely ate anything","labels":["food_history","lift_history"]}
+{"text":"right can we see how many times i trained last month alongside the calories i averaged","labels":["food_history","recent_training"]}
+{"text":"I have felt unusually weak at the gym recently. Could you compare my recent workout performance with my food intake over the same period?","labels":["recent_training","food_history"]}
+{"text":"Before I leave work, could you check what I have eaten today and tell me whether it suits my evening workout schedule?","labels":["today_food","plan"]}
+{"text":"My Romanian deadlift seems to be going nowhere, and I would like to know whether my nutrition has changed since I started struggling.","labels":["lift_history","food_history"]}
+{"text":"I am not sure if I give enough food to my body for the amount of training I have done this month.","labels":["food_history","recent_training"]}
+{"text":"Please compare my weekly triceps training volume with my average protein intake for the past four weeks.","labels":["muscle_load","food_history"]}
+{"text":"Since I am training after dinner today, can you check my remaining calories and the exercises planned for tonight?","labels":["today_food","plan"]}
+{"text":"Could you tell me what I normally ate on the days when my barbell rows were particularly strong?","labels":["food_history","lift_history"]}
+{"text":"I want to understand if my reduced food intake in November also coincided with fewer completed workouts.","labels":["food_history","recent_training"]}
+{"text":"There was a time my Bulgarian split squat improved quite quickly. Can you look at my food logs from that time?","labels":["lift_history","food_history"]}
+{"text":"I would appreciate a comparison between my weekly hamstring workload and my calorie consumption during the same weeks.","labels":["muscle_load","food_history"]}
+{"text":"last push day meals?","labels":["recent_training","food_history"]}
+{"text":"fuel left for tonight's session","labels":["today_food","plan"]}
+{"text":"pullup progress vs my eating habits","labels":["lift_history","food_history"]}
+{"text":"biceps volume and weekly protein average","labels":["muscle_load","food_history"]}
+{"text":"my last workout's calories eaten","labels":["recent_training","food_history"]}
+{"text":"current food log vs upcoming gym session","labels":["today_food","plan"]}
+{"text":"weekly gym attendance alongside my macros","labels":["recent_training","food_history"]}
+{"text":"more chest sets but less food lately?","labels":["muscle_load","food_history"]}
+{"text":"food intake around my bench plateau","labels":["food_history","lift_history"]}
+{"text":"today's carbs for whatever's scheduled next","labels":["today_food","plan"]}
+{"text":"am i losing weight at the rate my current calories should allow","labels":["body","food_history"]}
+{"text":"how far from my goal weight and how many calories left today","labels":["body","goals","today_food"]}
+{"text":"is my weekly protein average enough for my current weight","labels":["food_history","body"]}
+{"text":"cals eaten vs my actual calorie goal and weight trend","labels":["today_food","goals","body"]}
+{"text":"have i gained fat since i started eating more","labels":["body","food_history"]}
+{"text":"whats my target weight and how close am i rn","labels":["goals","body"]}
+{"text":"compare my waist progress with last month's calories","labels":["body","food_history"]}
+{"text":"does todays eating fit my weight gain goal","labels":["today_food","goals"]}
+{"text":"am i hitting my macro targets on average this month","labels":["goals","food_history"]}
+{"text":"current bf percentage vs the one im aiming for","labels":["body","goals"]}
+{"text":"so with the weight ive been putting on and the food ive logged lately am i heading towards the goal i set","labels":["body","food_history","goals"]}
+{"text":"can we work out whether my weight changes make sense given the calories ive actually been eating over the past fortnight","labels":["body","food_history"]}
+{"text":"um remind me what my target protein is and how much of that ive managed to get in today","labels":["goals","today_food"]}
+{"text":"i feel like my waist has gotten smaller since i reduced my portions can you check if the numbers agree","labels":["body","food_history"]}
+{"text":"where am i with that body fat target i set a while ago","labels":["body","goals"]}
+{"text":"okay ive had a pretty big lunch am i still eating in a way that makes sense for my weight goal","labels":["today_food","goals"]}
+{"text":"tell me if my average calories are in line with my target and whether the scale is moving accordingly","labels":["food_history","goals","body"]}
+{"text":"was there a difference in how much i ate when my weight was sitting around one seventy pounds","labels":["body","food_history"]}
+{"text":"could we have a look at how much further i need to go to reach my goal body weight","labels":["body","goals"]}
+{"text":"so based on my food for today and what i weigh now how much protein per kilo have i had","labels":["today_food","body"]}
+{"text":"Since I am trying to gain muscle without putting on much fat, could you compare my body fat trend with my recent calorie intake?","labels":["body","food_history"]}
+{"text":"I would like to know whether the weight I have gained this month is bringing me closer to my saved weight goal.","labels":["body","goals"]}
+{"text":"Please help me understand why my waist measurement is going up when I think I have been eating less than usual.","labels":["body","food_history"]}
+{"text":"Can you calculate the difference between my actual average daily calories and my saved calorie target for the previous seven days?","labels":["food_history","goals"]}
+{"text":"My weight is changing very slowly and I wonder if my recorded nutrition matches the objective I have configured in the app.","labels":["body","food_history","goals"]}
+{"text":"Before planning my dinner, I would like to see my daily macro targets alongside the amounts I have consumed so far.","labels":["goals","today_food"]}
+{"text":"I am going on holiday soon and would like to know how much progress I have made towards my current weight target.","labels":["body","goals"]}
+{"text":"Could you compare the weeks in which my waist decreased the most with the amount of food I consumed during those weeks?","labels":["body","food_history"]}
+{"text":"For my present body weight, how many grams of protein per kilogram have I averaged since the beginning of this month?","labels":["body","food_history"]}
+{"text":"I wish to know if my current eating is bringing my body fat percentage nearer to the objective that I selected.","labels":["body","food_history","goals"]}
+{"text":"scale trend vs calories eaten","labels":["body","food_history"]}
+{"text":"protein target compared to today's actual","labels":["goals","today_food"]}
+{"text":"distance from my target bf","labels":["body","goals"]}
+{"text":"my monthly calories and waist changes","labels":["food_history","body"]}
+{"text":"weight goal progress and weekly calorie compliance","labels":["body","goals","food_history"]}
+{"text":"grams per pound of protein today","labels":["today_food","body"]}
+{"text":"my goal macros vs november averages","labels":["goals","food_history"]}
+{"text":"weight target nowhere near my actual?","labels":["goals","body"]}
+{"text":"body fat gains since my higher-calorie weeks","labels":["body","food_history"]}
+{"text":"daily calorie goal and today's damage","labels":["goals","today_food"]}
+{"text":"does my next workout hit anything ive neglected recently","labels":["plan","muscle_load"]}
+{"text":"what weight should i use for tomorrow's scheduled goblet squats","labels":["plan","lift_history"]}
+{"text":"am i meant to train lighter next week according to my review","labels":["review_state","plan"]}
+{"text":"is my lat pulldown improving with all the extra back sets","labels":["lift_history","muscle_load"]}
+{"text":"check if my comeback week includes my usual bench weights","labels":["review_state","plan","lift_history"]}
+{"text":"will my next session balance out this week's quad volume","labels":["plan","muscle_load"]}
+{"text":"did i lose strength on dips during my comeback","labels":["review_state","lift_history"]}
+{"text":"what muscles are getting less work after my weekly review","labels":["review_state","muscle_load"]}
+{"text":"tomorrows exercises and my best hack squat set","labels":["plan","lift_history"]}
+{"text":"has my repeat week actually repeated the same muscle volume","labels":["review_state","muscle_load"]}
+{"text":"so i chose the easier week in my review and wanna see if the workouts coming up actually reflect that","labels":["review_state","plan"]}
+{"text":"can you check how my chin ups have been going and whether theyre included anywhere in my next few sessions","labels":["lift_history","plan"]}
+{"text":"um looking at the muscles ive worked already this week is my next scheduled workout gonna be too much","labels":["muscle_load","plan"]}
+{"text":"i cant remember when i started the comeback thing could you see how my hip thrust numbers have changed since then","labels":["review_state","lift_history"]}
+{"text":"okay whats the plan for tomorrow and based on my past cable row sets what weight should i start with","labels":["plan","lift_history"]}
+{"text":"if you look at the amount of chest work ive been doing and my bench progress does the next workout make sense","labels":["muscle_load","lift_history","plan"]}
+{"text":"tell me whether the week ive chosen in my review is reflected in the amount of leg work ive actually done","labels":["review_state","muscle_load"]}
+{"text":"so have i been hitting my rear delts less often since i started the comeback program","labels":["review_state","muscle_load"]}
+{"text":"i wanna know whether the workout coming up is appropriate for the stage of the comeback im currently at","labels":["plan","review_state"]}
+{"text":"right my pull ups are not improving can you see how much back work ive been doing and whats scheduled next","labels":["lift_history","muscle_load","plan"]}
+{"text":"I have a limited amount of time tomorrow, so could you identify exercises in my planned workout that target recently neglected muscles?","labels":["plan","muscle_load"]}
+{"text":"Before my next session, I would like to know which weight I previously used for the dumbbell bench press and whether it is scheduled.","labels":["lift_history","plan"]}
+{"text":"Could you check whether my seated calf raise performance has recovered since the beginning of my comeback period?","labels":["lift_history","review_state"]}
+{"text":"I selected a different option during the weekly review and would like to know what my upcoming training now looks like.","labels":["review_state","plan"]}
+{"text":"I am concerned that my shoulder press is suffering because I have done too many sets for my shoulders lately.","labels":["lift_history","muscle_load"]}
+{"text":"Please look at my recent glute workload and tell me whether the exercises scheduled for tomorrow are likely to be excessive.","labels":["muscle_load","plan"]}
+{"text":"I would like to know if the reduced training week from my review made a positive difference to my barbell squat performance.","labels":["review_state","lift_history"]}
+{"text":"Before deciding whether to train chest again, can you compare my existing chest workload with the exercises planned for my next session?","labels":["muscle_load","plan"]}
+{"text":"I am not understanding if my next workout corresponds to my current comeback week and the strength I have regained on deadlifts.","labels":["plan","review_state","lift_history"]}
+{"text":"Could you review the relationship between my weekly lat training volume and the progression of my weighted pull-ups?","labels":["muscle_load","lift_history"]}
+{"text":"next session vs my neglected muscles","labels":["plan","muscle_load"]}
+{"text":"lighter week selection reflected in tomorrow's workout?","labels":["review_state","plan"]}
+{"text":"comeback progress on the squat rack","labels":["review_state","lift_history"]}
+{"text":"next bench day and previous working weight","labels":["plan","lift_history"]}
+{"text":"triceps volume affecting my dips?","labels":["muscle_load","lift_history"]}
+{"text":"my comeback stage and scheduled leg day","labels":["review_state","plan"]}
+{"text":"repeat week's actual muscle distribution","labels":["review_state","muscle_load"]}
+{"text":"tomorrow's RDLs compared with my previous sets","labels":["plan","lift_history"]}
+{"text":"review decision, next workout, and fatigued muscles","labels":["review_state","plan","muscle_load"]}
+{"text":"overhead press plateau vs shoulder sets","labels":["lift_history","muscle_load"]}
+{"text":"how do i edit the breakfast i logged this morning and whats in it","labels":["app_help","today_food"]}
+{"text":"where can i change my current protein target and what is it","labels":["app_help","goals"]}
+{"text":"can i export my workouts and how many did i do last month","labels":["app_help","recent_training"]}
+{"text":"how do i change tomorrow's routine and whats currently planned","labels":["app_help","plan"]}
+{"text":"where's the weight chart and am i trending down","labels":["app_help","body"]}
+{"text":"show my last bench pb and how to correct it","labels":["app_help","lift_history"]}
+{"text":"how do i reopen my review and which option did i pick","labels":["app_help","review_state"]}
+{"text":"where can i see my muscle stats and which muscle gets least work","labels":["app_help","muscle_load"]}
+{"text":"how to copy friday's dinner and what did i eat then","labels":["app_help","food_history"]}
+{"text":"how can i change my cal target and how much have i got left today","labels":["app_help","goals","today_food"]}
+{"text":"so where do i go to edit a past weigh in and could you tell me the last weight i entered","labels":["app_help","body"]}
+{"text":"um how do i move a workout to another day and what workout is actually meant to be next","labels":["app_help","plan"]}
+{"text":"id like to export my deadlift history can you explain how and also tell me the biggest weight ive ever pulled","labels":["app_help","lift_history"]}
+{"text":"okay how do i log stuff from yesterday and is there anything missing from the meals i recorded yesterday","labels":["app_help","food_history"]}
+{"text":"can you explain the comeback feature to me and tell me if im currently on the first or second week","labels":["app_help","review_state"]}
+{"text":"where can i see the muscle breakdown thing and can you tell me which muscles ive trained the hardest recently","labels":["app_help","muscle_load"]}
+{"text":"help me find the settings for my weight goal and tell me how much weight i still need to lose","labels":["app_help","goals","body"]}
+{"text":"how do i fix the reps on an old exercise entry and how many reps did i record for my last set of curls","labels":["app_help","lift_history"]}
+{"text":"could you walk me through logging a meal and show me what ive already eaten so i dont enter it twice","labels":["app_help","today_food"]}
+{"text":"so how do i check my completed workouts in here and how many sessions have i actually finished since monday","labels":["app_help","recent_training"]}
+{"text":"I recently switched from pounds to kilograms. Could you explain how to change the units and tell me my latest recorded weight in kilograms?","labels":["app_help","body"]}
+{"text":"Please explain how to edit a nutrition entry and tell me how much protein I recorded for breakfast yesterday.","labels":["app_help","food_history"]}
+{"text":"I am not finding the place for changing the workout frequency objective. Could you also remind me what my current objective is?","labels":["app_help","goals"]}
+{"text":"Could you show me how to remove an exercise from a scheduled session and list the exercises in my next session?","labels":["app_help","plan"]}
+{"text":"I would like to review my previous training sessions, so please explain where they are stored and summarise how they went last week.","labels":["app_help","recent_training"]}
+{"text":"Before I change my weekly review decision, could you explain how to do it and remind me which decision I made?","labels":["app_help","review_state"]}
+{"text":"Can you explain how to replace a food entry and identify the biggest source of fat in my meals today?","labels":["app_help","today_food"]}
+{"text":"I want to understand the muscle distribution screen and know whether my actual training has been more focused on chest or back.","labels":["app_help","muscle_load"]}
+{"text":"Please show me where I can change my calorie goal and compare my existing target with what I have averaged this month.","labels":["app_help","goals","food_history"]}
+{"text":"I cannot find the graph for individual exercises. Could you explain how to access it and summarise my recent progress on the incline press?","labels":["app_help","lift_history"]}
+{"text":"current weight entry and how to delete it","labels":["body","app_help"]}
+{"text":"next routine name plus rescheduling instructions","labels":["plan","app_help"]}
+{"text":"where to view yesterday's meals, what were they?","labels":["app_help","food_history"]}
+{"text":"edit my squat record, whats the current pb?","labels":["app_help","lift_history"]}
+{"text":"muscle chart help and my weakest coverage","labels":["app_help","muscle_load"]}
+{"text":"weekly review status and where to complete it","labels":["review_state","app_help"]}
+{"text":"this month's workout count and export instructions","labels":["recent_training","app_help"]}
+{"text":"my saved calorie target, where to adjust?","labels":["goals","app_help"]}
+{"text":"today's biggest meal and how to duplicate it","labels":["today_food","app_help"]}
+{"text":"weight graph help, current weight versus target","labels":["app_help","body","goals"]}
+{"text":"did i lose more weight when i went gym four times a week","labels":["body","recent_training"]}
+{"text":"check my waist measurements since my gym attendance dropped","labels":["body","recent_training"]}
+{"text":"how much did i weigh when i was training consistently","labels":["body","recent_training"]}
+{"text":"is my weight gain linked to more frequent workouts","labels":["body","recent_training"]}
+{"text":"compare my body fat before and after my busiest training month","labels":["body","recent_training"]}
+{"text":"have my arms grown since i increased gym frequency","labels":["body","recent_training"]}
+{"text":"weight trend during the weeks i skipped gym","labels":["body","recent_training"]}
+{"text":"am i heavier than when i was working out regularly","labels":["body","recent_training"]}
+{"text":"whats changed in my measurements since my last training break","labels":["body","recent_training"]}
+{"text":"did i get closer to my weight goal while training more often","labels":["body","goals","recent_training"]}
+{"text":"so ive been stepping on the scales a lot lately can you compare that with how many workouts ive actually been doing","labels":["body","recent_training"]}
+{"text":"um did my body fat start going down around the same time that my gym sessions became more consistent","labels":["body","recent_training"]}
+{"text":"i wonder whether the weeks where i got the most workouts done were also the weeks where i lost the most weight","labels":["body","recent_training"]}
+{"text":"can you find the longest stretch where i didnt go to the gym and see how much my weight changed","labels":["recent_training","body"]}
+{"text":"okay so even though ive been exercising regularly i feel bigger can you check my measurements and my actual workout frequency","labels":["body","recent_training"]}
+{"text":"looking at the whole of november was my weight more stable when i was managing to train more often","labels":["body","recent_training"]}
+{"text":"tell me what my average weight was during the last month where i completed at least twelve workouts","labels":["body","recent_training"]}
+{"text":"did my waist and body fat change at all during that stretch where i was getting loads of sessions in","labels":["body","recent_training"]}
+{"text":"so which month was i most consistent at the gym and what happened to my weight in that month","labels":["recent_training","body"]}
+{"text":"im curious whether my weight changed more during weeks with lots of training or weeks when i barely went","labels":["body","recent_training"]}
+{"text":"Since my work schedule has become unpredictable, could you check whether the changes in my training frequency correspond with changes in my body weight?","labels":["recent_training","body"]}
+{"text":"I would like to compare my current body measurements with those from the period when I exercised most regularly.","labels":["body","recent_training"]}
+{"text":"My weight has apparently increased, and I am interested to know whether this occurred during a period of more consistent training.","labels":["body","recent_training"]}
+{"text":"Could you identify the month when I completed the most workouts and summarise how my body composition changed during that month?","labels":["recent_training","body"]}
+{"text":"I think my waist got larger during the time I was missing many workouts. Can you check if my records confirm this?","labels":["body","recent_training"]}
+{"text":"Please compare my average body weight during weeks with two completed workouts against weeks with five or more completed workouts.","labels":["body","recent_training"]}
+{"text":"I wish to understand if there is any relationship between my recent workout durations and the changes in my weight measurements.","labels":["recent_training","body"]}
+{"text":"Can you tell me whether my body fat was improving faster before or after my gym attendance became less regular?","labels":["body","recent_training"]}
+{"text":"Since I have been trying to gain weight, please compare my progress towards the target during periods of high and low training frequency.","labels":["body","goals","recent_training"]}
+{"text":"I feel that my progress stopped around October. Could you check whether my body measurements and workout consistency changed at the same time?","labels":["body","recent_training"]}
+{"text":"my scale trend vs gym consistency","labels":["body","recent_training"]}
+{"text":"waist changes during my gym hiatus","labels":["body","recent_training"]}
+{"text":"busiest training week, weight difference?","labels":["recent_training","body"]}
+{"text":"fewer gym visits but higher body fat?","labels":["recent_training","body"]}
+{"text":"monthly workout counts alongside average bodyweight","labels":["recent_training","body"]}
+{"text":"my measurements before i stopped lifting","labels":["body","recent_training"]}
+{"text":"training duration vs weight fluctuations","labels":["recent_training","body"]}
+{"text":"weight gain since my workout frequency increased","labels":["body","recent_training"]}
+{"text":"my leanest month and its gym attendance","labels":["body","recent_training"]}
+{"text":"weight goal progress during my longest workout streak","labels":["goals","body","recent_training"]}
+{"text":"did my protein suffer on weeks i trained six days","labels":["food_history","recent_training"]}
+{"text":"enough left for a jacket potato before my scheduled legs?","labels":["today_food","plan"]}
+{"text":"find out if my chinup reps drop when i skip breakfast","labels":["lift_history","food_history"]}
+{"text":"reckon ive eaten enough for the back sets ive done lately?","labels":["today_food","muscle_load"]}
+{"text":"which of my gym days had the biggest calorie deficit","labels":["recent_training","food_history","goals"]}
+{"text":"was i eating more fat when my bench was improving","labels":["food_history","lift_history"]}
+{"text":"check my workout this morning and tell me what to eat next","labels":["recent_training","today_food"]}
+{"text":"do my high volume weeks generally involve more carbs","labels":["recent_training","food_history"]}
+{"text":"enough protein this week considering all my arm sets?","labels":["food_history","muscle_load"]}
+{"text":"what session have i got later and have i eaten lunch yet","labels":["plan","today_food"]}
+{"text":"suppose i have another sandwich now would that be sensible considering what ive eaten and the training i have scheduled","labels":["today_food","plan"]}
+{"text":"something about my deadlift has felt off lately and i want to check if my meals have changed since it started","labels":["lift_history","food_history"]}
+{"text":"when you look through my food diary are the days i spend the longest in the gym also my biggest eating days","labels":["food_history","recent_training"]}
+{"text":"well ive done quite a lot for my glutes lately so is the amount of protein im averaging likely to be sufficient","labels":["muscle_load","food_history"]}
+{"text":"pull up that day i got eight reps with the forty kilo dumbbells on bench and see what i ate that morning","labels":["lift_history","food_history"]}
+{"text":"basically i want to know whether the food ive had already will be enough for the session thats coming up this evening","labels":["today_food","plan"]}
+{"text":"every time i start having bad workouts i think its because of food can we actually look for a pattern in my logs","labels":["recent_training","food_history"]}
+{"text":"ive increased the amount of stuff i do for my calves has there been any corresponding increase in how much im eating","labels":["muscle_load","food_history"]}
+{"text":"apparently my cable crunches have been going really well lately did anything change in what i was eating around that time","labels":["lift_history","food_history"]}
+{"text":"show me which days i trained without logging a proper meal afterwards over the last couple of weeks","labels":["recent_training","food_history"]}
+{"text":"To prepare for my evening gym visit, could you review the carbohydrates I have consumed today alongside my scheduled exercises?","labels":["today_food","plan"]}
+{"text":"Lately my training sessions have felt much harder. Would you investigate whether the amount of food I have been recording has decreased?","labels":["recent_training","food_history"]}
+{"text":"The volume of exercise for my shoulders seems quite high. Can you assess whether my nutrition during the same period has been sufficient?","labels":["muscle_load","food_history"]}
+{"text":"On the dates when my conventional deadlift performed particularly well, what were the main sources of carbohydrates in my recorded diet?","labels":["lift_history","food_history"]}
+{"text":"For recovery purposes, I would like to know whether I consumed more protein following my longer training sessions last month.","labels":["food_history","recent_training"]}
+{"text":"Although I have already eaten twice today, I am unsure whether this provides sufficient energy for the type of workout I have planned.","labels":["today_food","plan"]}
+{"text":"My performance on the dumbbell fly has recently deteriorated. Please compare the timing of this decline with changes in my calorie intake.","labels":["lift_history","food_history"]}
+{"text":"Over the previous four weeks, did my consumption of protein increase during the weeks when my triceps received more sets?","labels":["food_history","muscle_load"]}
+{"text":"Having completed an unusually demanding workout today, could you recommend what to eat based on the session and my existing food log?","labels":["recent_training","today_food"]}
+{"text":"Whenever my gym attendance improves, I seem to become hungrier. Could you verify whether my recorded calorie consumption supports this observation?","labels":["recent_training","food_history"]}
+{"text":"meals from my strongest squat day","labels":["food_history","lift_history"]}
+{"text":"my missed dinners after training","labels":["food_history","recent_training"]}
+{"text":"today's intake for scheduled deadlifts","labels":["today_food","plan"]}
+{"text":"back workload up but protein down?","labels":["muscle_load","food_history"]}
+{"text":"my lunchtime session versus today's fuel","labels":["recent_training","today_food"]}
+{"text":"carbs during my weighted dip plateau","labels":["food_history","lift_history"]}
+{"text":"nutrition differences between my easy and hard sessions","labels":["food_history","recent_training"]}
+{"text":"remaining food for the upcoming upper day","labels":["today_food","plan"]}
+{"text":"my recent arm volume versus protein intake","labels":["muscle_load","food_history"]}
+{"text":"food diary around my best power clean","labels":["food_history","lift_history"]}
+{"text":"check if my last 2kg gain fits my bulk target","labels":["body","goals"]}
+{"text":"too many takeaways for the weight im trying to reach?","labels":["food_history","goals"]}
+{"text":"whats today's calorie total relative to my usual weight","labels":["today_food","body"]}
+{"text":"does my waist trend match the deficit ive actually maintained","labels":["body","food_history","goals"]}
+{"text":"how many days was i under my fat allowance this week","labels":["food_history","goals"]}
+{"text":"is my protein goal outdated now ive dropped some weight","labels":["goals","body"]}
+{"text":"compare my current body fat with my eating over christmas","labels":["body","food_history"]}
+{"text":"am i on track with todays macros for my current bulk goal","labels":["today_food","goals"]}
+{"text":"has my average food intake changed since i hit 200lb","labels":["food_history","body"]}
+{"text":"need a reality check on my target weight and current diet progress","labels":["body","goals","food_history"]}
+{"text":"with the numbers ive got in my food diary and the scale readings can you tell me if im actually in a surplus","labels":["food_history","body"]}
+{"text":"supposedly im on a cut but comparing my target to what ive eaten this week have i actually been sticking to it","labels":["goals","food_history"]}
+{"text":"for someone at my recorded weight is the amount of protein ive managed to get in today even close to being enough","labels":["body","today_food"]}
+{"text":"i set a weight objective ages ago and honestly dont know whether im any closer to it than when i started","labels":["goals","body"]}
+{"text":"it feels like the number on the scale is going up faster now can you look at whether my food intake increased","labels":["body","food_history"]}
+{"text":"after that curry i had earlier how do my totals compare to the daily macro numbers i put in the app","labels":["today_food","goals"]}
+{"text":"i want to keep my bulk slow so does my food history explain the amount of weight ive gained compared to my objective","labels":["food_history","body","goals"]}
+{"text":"maybe i havent been getting enough protein lately could you compare my average over the last fourteen days to my saved target","labels":["food_history","goals"]}
+{"text":"is there a period in my logs where my waist got smaller even though i was eating more calories than before","labels":["body","food_history"]}
+{"text":"seeing as my weight has changed quite a bit do the calorie and macro targets ive got configured still make sense","labels":["body","goals"]}
+{"text":"To evaluate my diet more objectively, I would like to see my weekly calorie averages plotted against my recorded body weight changes.","labels":["food_history","body"]}
+{"text":"My current weight objective may be too ambitious. Please compare it with my historical rate of weight change and my actual nutrition records.","labels":["goals","body","food_history"]}
+{"text":"As I am preparing supper, could you tell me which of my configured macronutrient targets I have already exceeded today?","labels":["today_food","goals"]}
+{"text":"The body fat estimate I recorded this morning was unexpected. Has my recent food intake been substantially different from previous months?","labels":["body","food_history"]}
+{"text":"I have forgotten the exact weight I am aiming for. Could you remind me and calculate the difference from my latest measurement?","labels":["goals","body"]}
+{"text":"Before changing my meal preparation routine, I would like to establish whether my usual meals provide enough protein for my recorded body weight.","labels":["food_history","body"]}
+{"text":"Would you assess whether my current rate of weight gain and my average calorie consumption are consistent with my saved fitness objective?","labels":["body","food_history","goals"]}
+{"text":"For the previous six weeks, please calculate the proportion of days on which my recorded fat consumption remained within my configured target.","labels":["food_history","goals"]}
+{"text":"I am concerned about my protein intake today and would appreciate a calculation using the most recent body weight I have entered.","labels":["today_food","body"]}
+{"text":"Since my measurements have changed considerably, I would like to know if my original nutrition objectives are still suitable for my current size.","labels":["body","goals"]}
+{"text":"actual pounds lost against my objective","labels":["body","goals"]}
+{"text":"my calorie averages during the waist increase","labels":["food_history","body"]}
+{"text":"today's protein shortfall at my current weight","labels":["today_food","body"]}
+{"text":"my Saturday eating versus configured targets","labels":["food_history","goals"]}
+{"text":"bulking calories, actual gains, intended rate","labels":["food_history","body","goals"]}
+{"text":"room left within my saved fat target","labels":["today_food","goals"]}
+{"text":"my measurements since the increase in carbs","labels":["body","food_history"]}
+{"text":"current weight making my protein target obsolete?","labels":["body","goals"]}
+{"text":"scale progress despite missing my calorie target","labels":["body","food_history","goals"]}
+{"text":"today's calories in relation to my size","labels":["today_food","body"]}
+{"text":"are there any exercises tomorrow for muscles ive skipped","labels":["plan","muscle_load"]}
+{"text":"did my comeback affect how much i can leg press","labels":["review_state","lift_history"]}
+{"text":"check when im doing RDLs next and my last working weight","labels":["plan","lift_history"]}
+{"text":"has my lighter week actually reduced shoulder volume","labels":["review_state","muscle_load"]}
+{"text":"does the next session suit the review choice i made","labels":["plan","review_state"]}
+{"text":"have all those tricep sets helped my close grip bench","labels":["muscle_load","lift_history"]}
+{"text":"should i swap my upcoming leg workout based on this weeks sets","labels":["plan","muscle_load"]}
+{"text":"where am i in comeback and hows my overhead press","labels":["review_state","lift_history"]}
+{"text":"got pullovers planned anytime soon and what weight was i using","labels":["plan","lift_history"]}
+{"text":"does my next push day make sense for my chest workload and review","labels":["plan","muscle_load","review_state"]}
+{"text":"when my next leg session comes up i want to use my old leg extension numbers to pick something sensible","labels":["plan","lift_history"]}
+{"text":"i remember picking something different in the weekly check in did that actually change how my upcoming sessions are arranged","labels":["review_state","plan"]}
+{"text":"been hammering my back lately so could you check whether my next planned session gives those muscles a bit of a break","labels":["muscle_load","plan"]}
+{"text":"during the comeback weeks ive completed so far have i actually regained any strength on the seated dumbbell press","labels":["review_state","lift_history"]}
+{"text":"if you compare my recent biceps workload against how my preacher curls have been going am i probably doing too many sets","labels":["muscle_load","lift_history"]}
+{"text":"what i want to see is whether my actual quad training got lighter after i made that choice in the review","labels":["review_state","muscle_load"]}
+{"text":"not sure if i should add more calf exercises to the session tomorrow can you look at what ive already done for them","labels":["plan","muscle_load"]}
+{"text":"at the gym tomorrow i might be doing incline bench could you check the schedule and find my most recent weight for that","labels":["plan","lift_history"]}
+{"text":"since im returning from a break do the workouts coming up look reasonable for the comeback week im on right now","labels":["review_state","plan"]}
+{"text":"try and figure out if my upcoming squat session suits my previous squat performance and the amount of leg work ive done lately","labels":["plan","lift_history","muscle_load"]}
+{"text":"Given that I selected a lighter week recently, could you establish whether my upcoming sessions contain the expected reduction in workload?","labels":["review_state","plan"]}
+{"text":"Before adding anything to tomorrow's routine, I would like to identify the muscle groups that have already received sufficient attention this week.","labels":["plan","muscle_load"]}
+{"text":"My hip thrust performance has changed since I returned to training. Please evaluate this in relation to the dates of my comeback program.","labels":["lift_history","review_state"]}
+{"text":"For the next occurrence of the incline dumbbell press in my schedule, could you suggest a suitable load from my recorded exercise history?","labels":["plan","lift_history"]}
+{"text":"I am wondering whether the increased amount of training for my upper back has improved my performance on the chest-supported row.","labels":["muscle_load","lift_history"]}
+{"text":"Please compare the actual distribution of muscle training during my current comeback with the workload expected for the phase I am in.","labels":["muscle_load","review_state"]}
+{"text":"I have limited recovery capacity at the moment. Would you consider my weekly review decision, recent muscle workload, and planned session together?","labels":["review_state","muscle_load","plan"]}
+{"text":"After opting to repeat a training week, I would like to know whether my performance on the Romanian deadlift improved during the repeated week.","labels":["review_state","lift_history"]}
+{"text":"The upcoming routine might not be sufficiently balanced. Could you assess its exercises against the muscle groups I have trained least recently?","labels":["plan","muscle_load"]}
+{"text":"I am trying to choose a suitable weight for my scheduled hack squats while accounting for both previous performance and my current comeback phase.","labels":["plan","lift_history","review_state"]}
+{"text":"my next session versus this week's muscle coverage","labels":["plan","muscle_load"]}
+{"text":"post-deload progress on my Pendlay rows","labels":["review_state","lift_history"]}
+{"text":"upcoming hip thrusts and last recorded load","labels":["plan","lift_history"]}
+{"text":"my lighter week versus actual triceps sets","labels":["review_state","muscle_load"]}
+{"text":"current comeback week reflected in my calendar?","labels":["review_state","plan"]}
+{"text":"glute volume translating into hip thrust strength?","labels":["muscle_load","lift_history"]}
+{"text":"planned push workout despite my chest workload","labels":["plan","muscle_load"]}
+{"text":"my weekly review change and overhead press recovery","labels":["review_state","lift_history"]}
+{"text":"scheduled hamstring curls, previous weight and reps","labels":["plan","lift_history"]}
+{"text":"my recovery phase, next routine, accumulated leg sets","labels":["review_state","plan","muscle_load"]}
+{"text":"where can i correct yesterday's oats and how much did i enter","labels":["app_help","food_history"]}
+{"text":"what did i set my squat goal to and where's the edit button","labels":["goals","app_help"]}
+{"text":"help me locate my longest recorded workout this month","labels":["app_help","recent_training"]}
+{"text":"can i swap the next two workouts and what are they","labels":["app_help","plan"]}
+{"text":"how do i change my bf entry and whats currently saved","labels":["app_help","body"]}
+{"text":"where's my pullup history and have i improved","labels":["app_help","lift_history"]}
+{"text":"help me find out when my comeback started and reset it","labels":["app_help","review_state"]}
+{"text":"where can i check which muscles got zero sets this week","labels":["app_help","muscle_load"]}
+{"text":"how do i turn today's lunch into a saved recipe","labels":["app_help","today_food"]}
+{"text":"need to update my protein goal based on my current weight","labels":["app_help","goals","body"]}
+{"text":"theres a way to see all the times ive done an exercise right can you show me that for goblet squats","labels":["app_help","lift_history"]}
+{"text":"accidentally put in two hundred kilos instead of pounds for my weigh in can you find the entry and explain how to fix it","labels":["body","app_help"]}
+{"text":"can this app copy meals across days and could you find out what i had for breakfast on the last sunday","labels":["app_help","food_history"]}
+{"text":"im gonna be away for the weekend how do i move the session thats currently scheduled for saturday and what is it","labels":["app_help","plan"]}
+{"text":"where do i see my gym attendance stats and can you tell me if ive been going more frequently this month","labels":["app_help","recent_training"]}
+{"text":"the review screen disappeared after i pressed something can you see what option i chose and tell me how to get back","labels":["app_help","review_state"]}
+{"text":"ive got a feeling my target calories are set wrong can you read the current value and tell me where to change it","labels":["goals","app_help"]}
+{"text":"trying to understand the different colors on the muscle screen can you explain those and tell me which muscles ive trained the most","labels":["app_help","muscle_load"]}
+{"text":"that burrito i logged today came with extra cheese can you check what the entry contains and explain how to add the cheese","labels":["today_food","app_help"]}
+{"text":"i want to see whether im hitting the protein goal i set and where in the app i can see my weekly averages","labels":["goals","food_history","app_help"]}
+{"text":"Could you explain how I can view my highest recorded weight for the trap bar deadlift and tell me what the value currently is?","labels":["app_help","lift_history"]}
+{"text":"I am going to revise my training schedule. Please identify the workouts currently scheduled for next week and explain how I can rearrange them.","labels":["plan","app_help"]}
+{"text":"My latest body fat measurement may contain an error. Could you retrieve the value and explain the process for correcting the existing record?","labels":["body","app_help"]}
+{"text":"Please explain where the historical nutrition records are located and tell me which days last month exceeded three thousand calories.","labels":["app_help","food_history"]}
+{"text":"I would like to adjust the frequency of my training objective. Could you tell me the current setting and how to modify it?","labels":["goals","app_help"]}
+{"text":"Since my recent workouts are not equally distributed across muscle groups, please identify the imbalance and show me how to access the relevant statistics.","labels":["muscle_load","app_help"]}
+{"text":"I am unsure whether my weekly review was completed successfully. Would you check its current status and explain how I can access it?","labels":["review_state","app_help"]}
+{"text":"For my personal records, I would like to export the completed workouts from this month. Please also tell me how many there are.","labels":["recent_training","app_help"]}
+{"text":"I accidentally recorded my lunch as breakfast today. Could you identify the entry and explain how to change its meal category?","labels":["today_food","app_help"]}
+{"text":"Before adjusting my desired weight, please calculate the remaining difference from my current weight and explain where the objective can be modified.","labels":["goals","body","app_help"]}
+{"text":"last waist entry, where's the edit option?","labels":["body","app_help"]}
+{"text":"my bench pb, finding the history screen","labels":["lift_history","app_help"]}
+{"text":"tomorrow's workout, can i duplicate it?","labels":["plan","app_help"]}
+{"text":"my last review result and reset instructions","labels":["review_state","app_help"]}
+{"text":"this month's completed sessions, export location","labels":["recent_training","app_help"]}
+{"text":"my Saturday meals, instructions for copying","labels":["food_history","app_help"]}
+{"text":"which muscles are neglected, where's that chart?","labels":["muscle_load","app_help"]}
+{"text":"configured carb allowance, how to edit","labels":["goals","app_help"]}
+{"text":"my breakfast ingredients, recipe creation help","labels":["today_food","app_help"]}
+{"text":"change macro settings after checking today's target compliance","labels":["app_help","goals","today_food"]}
+{"text":"did my weight rebound during weeks i barely lifted","labels":["body","recent_training"]}
+{"text":"what was my gym attendance when my arms grew fastest","labels":["body","recent_training"]}
+{"text":"check my body fat when i was only training weekends","labels":["body","recent_training"]}
+{"text":"how much weight changed between my last two gym streaks","labels":["body","recent_training"]}
+{"text":"was my waist smaller during the month i trained hardest","labels":["body","recent_training"]}
+{"text":"compare my training hours with changes in lean mass","labels":["recent_training","body"]}
+{"text":"have my measurements stalled since my workouts got shorter","labels":["body","recent_training"]}
+{"text":"how frequently was i lifting when i passed 90kg","labels":["recent_training","body"]}
+{"text":"did i make better weight progress with fewer gym visits","labels":["body","recent_training"]}
+{"text":"does my gym consistency explain being further from my weight target","labels":["recent_training","body","goals"]}
+{"text":"around the time my body weight started leveling off was i still getting in the same number of workouts each week","labels":["body","recent_training"]}
+{"text":"if you look at when my waist measurements were going down quickest how long were my gym sessions typically lasting then","labels":["body","recent_training"]}
+{"text":"i had a good stretch of training recently could you see whether i gained any lean mass during that particular stretch","labels":["recent_training","body"]}
+{"text":"just looking for some evidence that when i manage more regular gym visits my weight doesnt fluctuate quite as much","labels":["recent_training","body"]}
+{"text":"over the last three months were the weeks where i gained the most weight also the weeks where i was least active","labels":["body","recent_training"]}
+{"text":"i was probably around a hundred and eighty pounds when i started getting serious about the gym can you check that from my records","labels":["body","recent_training"]}
+{"text":"looking at the gaps in my workout history did my body fat usually go up whenever i stopped training for a while","labels":["recent_training","body"]}
+{"text":"trying to work out if the time ive been spending in the gym is translating into any actual changes in my measurements","labels":["recent_training","body"]}
+{"text":"from my highest recorded weight until now how much training have i managed to fit in and how regularly was i going","labels":["body","recent_training"]}
+{"text":"do i tend to make more progress towards the weight goal ive chosen during periods where i complete a lot of workouts","labels":["body","goals","recent_training"]}
+{"text":"Having recently changed my exercise habits, I would like to compare my current body fat trend with my previous patterns of training frequency.","labels":["body","recent_training"]}
+{"text":"Could you establish whether the largest improvements in my body measurements occurred during months of high workout attendance or during less active months?","labels":["body","recent_training"]}
+{"text":"My gym sessions have gradually increased in duration. Please assess whether my estimated lean mass has changed over the corresponding period.","labels":["recent_training","body"]}
+{"text":"For the time between my highest and lowest recorded body weights, I would appreciate a summary of the workouts I completed.","labels":["body","recent_training"]}
+{"text":"Because I have been missing several gym sessions recently, I would like to know whether my latest measurements indicate a reversal of previous progress.","labels":["recent_training","body"]}
+{"text":"Would you identify the training period associated with my greatest reduction in body fat and calculate my average workout frequency during that period?","labels":["body","recent_training"]}
+{"text":"As my desired weight is already recorded, please assess whether my progress towards it has improved when my weekly training attendance has increased.","labels":["goals","body","recent_training"]}
+{"text":"I am interested in whether my hip and thigh measurements responded differently during periods when I exercised more frequently than usual.","labels":["body","recent_training"]}
+{"text":"Please compare my weight fluctuations during weeks of consecutive training days with those during weeks when my training sessions were more spread out.","labels":["body","recent_training"]}
+{"text":"Since the beginning of my recorded training history, how has my average workout duration changed in relation to my estimated body composition?","labels":["recent_training","body"]}
+{"text":"my bodyweight during uninterrupted training weeks","labels":["body","recent_training"]}
+{"text":"longest gym absence and resulting waist change","labels":["recent_training","body"]}
+{"text":"my body fat at peak workout frequency","labels":["body","recent_training"]}
+{"text":"gym attendance during my fastest weight gain","labels":["recent_training","body"]}
+{"text":"recent thigh measurements versus training consistency","labels":["body","recent_training"]}
+{"text":"my weight trend on consecutive workout days","labels":["body","recent_training"]}
+{"text":"lean mass gains against total gym hours","labels":["body","recent_training"]}
+{"text":"my least active weeks and scale averages","labels":["recent_training","body"]}
+{"text":"workout frequency before my measurements stopped improving","labels":["recent_training","body"]}
+{"text":"my distance from target weight versus monthly gym visits","labels":["body","goals","recent_training"]}
+{"text":"had enough food today to handle my longest workout this week?","labels":["today_food","recent_training"]}
+{"text":"find my meals from the day i broke my chinup record","labels":["food_history","lift_history"]}
+{"text":"anything left in my macros for after tonight's scheduled legs","labels":["today_food","plan"]}
+{"text":"did my extra calf work coincide with eating more protein","labels":["muscle_load","food_history"]}
+{"text":"check if i tend to undereat on days i actually lift","labels":["food_history","recent_training"]}
+{"text":"were my calories higher when my military press was stronger","labels":["food_history","lift_history"]}
+{"text":"enough fuel in me for todays scheduled full body?","labels":["today_food","plan"]}
+{"text":"compare my rest day food with my gym day food","labels":["food_history","recent_training"]}
+{"text":"am i eating enough considering my recent leg volume","labels":["food_history","muscle_load"]}
+{"text":"what did i have before my best incline dumbbell press","labels":["food_history","lift_history"]}
+{"text":"its nearly lunchtime and im wondering what ive got planned at the gym and whether breakfast covered enough of my carbs","labels":["today_food","plan"]}
+{"text":"like whenever i manage three gym visits in a row do i tend to eat differently compared to other days","labels":["recent_training","food_history"]}
+{"text":"any chance you could see if the days i was pulling two hundred pounds on deadlifts were higher calorie days","labels":["lift_history","food_history"]}
+{"text":"been doing quite a bit of work for my arms lately and im curious if my protein intake has kept up","labels":["muscle_load","food_history"]}
+{"text":"before i order something could you factor in everything ive logged today and how demanding my scheduled workout looks","labels":["today_food","plan"]}
+{"text":"the weeks where my seated row was going up were those also weeks where i was eating more carbohydrates","labels":["lift_history","food_history"]}
+{"text":"apparently i trained quite a lot in september but what was my nutrition actually like during that month","labels":["recent_training","food_history"]}
+{"text":"sometimes i forget to eat after the gym so can you go through my completed sessions and check for that","labels":["recent_training","food_history"]}
+{"text":"need to figure out if the amount of food ive been eating is reasonable for all the quad sets ive been doing","labels":["food_history","muscle_load"]}
+{"text":"remember that really good hip thrust session can you find it in my history and see what i ate beforehand","labels":["lift_history","food_history"]}
+{"text":"After noticing that my energy varies considerably, I would like to compare the nutrition on my best and worst training days.","labels":["food_history","recent_training"]}
+{"text":"Tomorrow is going to be busy for me. Based on my scheduled workout and today's food, should I prepare something extra tonight?","labels":["plan","today_food"]}
+{"text":"My dumbbell shoulder press has become more difficult recently, despite my usual routine. Could changes in my recorded diet explain this?","labels":["lift_history","food_history"]}
+{"text":"Could you determine whether my average protein intake has increased in proportion to my recorded glute training volume?","labels":["food_history","muscle_load"]}
+{"text":"For the weeks in which I completed only one workout, was my calorie consumption noticeably different from my more active weeks?","labels":["recent_training","food_history"]}
+{"text":"Having just finished my lunch, I would appreciate a suggestion for additional food based on today's intake and my upcoming training session.","labels":["today_food","plan"]}
+{"text":"When I was making the most progress on the chest press machine, was I consuming a different amount of protein?","labels":["lift_history","food_history"]}
+{"text":"Please analyse the food I consumed on the dates when my recorded workouts lasted longer than ninety minutes.","labels":["food_history","recent_training"]}
+{"text":"Because I am giving more attention to my back muscles, I wish to know whether my recent nutrition supports this increased workload.","labels":["muscle_load","food_history"]}
+{"text":"During my recent attempts to improve the sumo deadlift, did my daily carbohydrate intake increase, decrease, or remain relatively stable?","labels":["lift_history","food_history"]}
+{"text":"my gym days without enough food","labels":["recent_training","food_history"]}
+{"text":"fuel for my scheduled evening workout","labels":["today_food","plan"]}
+{"text":"nutrition during my incline press breakthrough","labels":["food_history","lift_history"]}
+{"text":"my hardest training days and their meals","labels":["recent_training","food_history"]}
+{"text":"hamstring workload versus my recent eating","labels":["muscle_load","food_history"]}
+{"text":"food left for my upcoming push session","labels":["today_food","plan"]}
+{"text":"my squat regression alongside carb intake","labels":["lift_history","food_history"]}
+{"text":"nutrition on my most active weeks","labels":["food_history","recent_training"]}
+{"text":"chest workload increase vs my protein consumption","labels":["muscle_load","food_history"]}
+{"text":"my lunch before my last bench record","labels":["food_history","lift_history"]}
+{"text":"still gaining despite eating under my target?","labels":["body","food_history","goals"]}
+{"text":"does my latest weigh in warrant changing my calorie goal","labels":["body","goals"]}
+{"text":"how much of my protein allowance remains at my current weight","labels":["today_food","goals","body"]}
+{"text":"was my diet better when i weighed 155 lbs","labels":["food_history","body"]}
+{"text":"my target is it realistic given my recent weight changes and eating","labels":["goals","body","food_history"]}
+{"text":"where did my extra kilos come from based on my food logs","labels":["body","food_history"]}
+{"text":"have i gone over my carbs goal again today","labels":["today_food","goals"]}
+{"text":"check whether my recorded waist size is approaching my goal","labels":["body","goals"]}
+{"text":"enough food this month to explain my 3kg gain?","labels":["food_history","body"]}
+{"text":"am i eating towards the physique goal ive actually set","labels":["food_history","goals"]}
+{"text":"at the rate my weight is changing and with what im eating these days when should i reach my saved target","labels":["body","food_history","goals"]}
+{"text":"just curious how much protein ive had so far per pound of whatever my latest recorded weight is","labels":["today_food","body"]}
+{"text":"the scale seems stuck so could you check my calorie average and the calorie goal i put in here","labels":["body","food_history","goals"]}
+{"text":"not sure if i should eat the rest of the pizza considering my current food log and my weight objective","labels":["today_food","goals"]}
+{"text":"lets see whether the inches ive lost from my waist happened while i was eating above or below my usual calories","labels":["body","food_history"]}
+{"text":"after all these weeks of tracking how close have i actually gotten to that goal i set for my weight","labels":["body","goals"]}
+{"text":"quick question are my recent protein numbers actually meeting the amount ive told the app i want to eat","labels":["food_history","goals"]}
+{"text":"its possible ive been eating more than i think so can we compare my calorie history with the weight ive gained","labels":["food_history","body"]}
+{"text":"given how much i weigh now and the amount of chicken and rice ive logged today am i getting sufficient protein","labels":["body","today_food"]}
+{"text":"would it make sense to reduce the calorie target ive saved based on what ive been eating and my current weight trend","labels":["goals","food_history","body"]}
+{"text":"Considering my recent reduction in body fat, would you say that my recorded calorie intake is appropriate for my current objective?","labels":["body","food_history","goals"]}
+{"text":"My latest measurements seem different from what I expected. Please compare them with the physical targets I have previously entered.","labels":["body","goals"]}
+{"text":"Could you calculate how many grams of dietary fat I have been eating daily in relation to my average body weight?","labels":["food_history","body"]}
+{"text":"Following a large breakfast, I would like to understand how much room remains within my configured macronutrient targets for the rest of today.","labels":["today_food","goals"]}
+{"text":"The trousers I bought last month are fitting differently. Can you compare my waist measurements and nutrition records since then?","labels":["body","food_history"]}
+{"text":"It is difficult for me to understand my progress. Please tell me whether my body weight is moving towards my selected objective.","labels":["body","goals"]}
+{"text":"Based on my recorded nutrition and weigh-ins, could you estimate whether the calorie target I originally selected still seems appropriate?","labels":["food_history","body","goals"]}
+{"text":"For planning the next grocery shop, I would like to compare my usual protein intake against my configured daily protein requirement.","labels":["food_history","goals"]}
+{"text":"My concern is that I have gained more fat than expected. Could you examine my nutrition records and body composition measurements together?","labels":["body","food_history"]}
+{"text":"Please calculate the percentage of my daily calorie target that I have consumed and explain whether this fits my current weight objective.","labels":["today_food","goals"]}
+{"text":"my current weight against my intended weight","labels":["body","goals"]}
+{"text":"calorie surplus showing in my measurements?","labels":["food_history","body"]}
+{"text":"actual intake versus my configured macros","labels":["food_history","goals"]}
+{"text":"protein today relative to my bodyweight","labels":["today_food","body"]}
+{"text":"my cut target, eating and scale results","labels":["goals","food_history","body"]}
+{"text":"fat allowance still available after my lunch","labels":["today_food","goals"]}
+{"text":"my logged meals behind those extra pounds","labels":["food_history","body"]}
+{"text":"body measurements approaching my saved targets?","labels":["body","goals"]}
+{"text":"today's eating, current weight, desired weight","labels":["today_food","body","goals"]}
+{"text":"my average deficit compared with actual weight loss","labels":["food_history","body"]}
+{"text":"anything in tomorrows routine my recent training missed?","labels":["plan","muscle_load"]}
+{"text":"which comeback week am i on and hows my squat recovery","labels":["review_state","lift_history"]}
+{"text":"find the last weight i used for any scheduled preacher curls","labels":["plan","lift_history"]}
+{"text":"are my calves getting more attention after my review decision","labels":["review_state","muscle_load"]}
+{"text":"does the next workout follow the easier week i selected","labels":["plan","review_state"]}
+{"text":"is my bench getting weaker despite higher chest volume","labels":["lift_history","muscle_load"]}
+{"text":"what did i select in review and when am i training next","labels":["review_state","plan"]}
+{"text":"should my planned shoulder session change given recent delt volume","labels":["plan","muscle_load"]}
+{"text":"did my rack pull numbers recover after my comeback started","labels":["lift_history","review_state"]}
+{"text":"next chest session and my fly progression and chest workload pls","labels":["plan","lift_history","muscle_load"]}
+{"text":"if ive picked a repeat week then why does the session im supposed to do tomorrow look different","labels":["review_state","plan"]}
+{"text":"next time i have pull downs scheduled can you recommend a starting weight using my old lat pulldown numbers","labels":["plan","lift_history"]}
+{"text":"thinking about changing my next session because i dont know which of my muscles have had enough work already","labels":["plan","muscle_load"]}
+{"text":"ever since that review where i picked the lighter option has my leg extension strength been going up or down","labels":["review_state","lift_history"]}
+{"text":"feels like my triceps have been getting hammered lately does that line up with the current phase of my comeback","labels":["muscle_load","review_state"]}
+{"text":"before i decide to skip something today can you look at my recent muscle coverage and whats actually on the schedule","labels":["muscle_load","plan"]}
+{"text":"the next routine has something for shoulders i think can you check that and see how ive progressed on lateral raises","labels":["plan","lift_history"]}
+{"text":"not totally sure what the weekly review decided for me or whether the workouts coming up are different now","labels":["review_state","plan"]}
+{"text":"could my recent increase in hamstring sets explain why my lying leg curl numbers have dropped off","labels":["muscle_load","lift_history"]}
+{"text":"at this point in my comeback do my planned squats and my actual squat numbers look like a sensible combination","labels":["review_state","plan","lift_history"]}
+{"text":"As I am still rebuilding my strength, please compare my current comeback stage with the progress recorded for my conventional deadlift.","labels":["review_state","lift_history"]}
+{"text":"Rather than adding exercises randomly, I would like to examine my upcoming routine alongside the muscle groups I have recently neglected.","labels":["plan","muscle_load"]}
+{"text":"My standing calf raise has not improved for several weeks. Has the amount of training I give my calves changed substantially?","labels":["lift_history","muscle_load"]}
+{"text":"Would you check whether my upcoming sessions reflect my latest weekly review decision and account for my recent muscle workload?","labels":["plan","review_state","muscle_load"]}
+{"text":"For the next workout that includes seated cable rows, please recommend a suitable working weight based on my previously recorded sets.","labels":["plan","lift_history"]}
+{"text":"Following my return to training, I would like to assess whether the amount of work performed for my quadriceps has increased appropriately.","labels":["review_state","muscle_load"]}
+{"text":"Since selecting the reduced workload option, I have felt stronger. Could you verify whether my dumbbell curl performance supports that impression?","labels":["review_state","lift_history"]}
+{"text":"Please review tomorrow's session in relation to the muscle groups that received the highest number of sets this week.","labels":["plan","muscle_load"]}
+{"text":"Before I attend the gym tomorrow, I would appreciate knowing whether my current comeback week requires any changes to the scheduled session.","labels":["review_state","plan"]}
+{"text":"Despite doing more work for my lats, I feel that my weighted chin-ups have regressed. Could you check the records for both?","labels":["muscle_load","lift_history"]}
+{"text":"my lighter week versus actual back sets","labels":["review_state","muscle_load"]}
+{"text":"scheduled exercises for my underworked muscles?","labels":["plan","muscle_load"]}
+{"text":"my deadlift after the review adjustment","labels":["lift_history","review_state"]}
+{"text":"next shoulder press and previous working sets","labels":["plan","lift_history"]}
+{"text":"comeback stage versus current scheduled routine","labels":["review_state","plan"]}
+{"text":"my biceps workload against hammer curl progression","labels":["muscle_load","lift_history"]}
+{"text":"recovery week and tomorrow's planned intensity","labels":["review_state","plan"]}
+{"text":"my upcoming exercises covering neglected muscle groups","labels":["plan","muscle_load"]}
+{"text":"lighter week selection and my leg press results","labels":["review_state","lift_history"]}
+{"text":"next bench day, chest volume, bench progress","labels":["plan","muscle_load","lift_history"]}
+{"text":"where to correct my lunch portion and what cals did it add","labels":["app_help","today_food"]}
+{"text":"show me how to archive a routine and identify my next one","labels":["app_help","plan"]}
+{"text":"forgot my target gym days where do i find and change it","labels":["goals","app_help"]}
+{"text":"can i filter workouts by duration and which was my longest","labels":["app_help","recent_training"]}
+{"text":"where do i remove a measurement and when was my last one","labels":["app_help","body"]}
+{"text":"how to add a custom meal using everything i ate yesterday","labels":["app_help","food_history"]}
+{"text":"whats my highest push press weight and can i edit its date","labels":["lift_history","app_help"]}
+{"text":"is my review overdue and where do i submit it","labels":["review_state","app_help"]}
+{"text":"can i change muscle assignments and which muscles are underrepresented","labels":["app_help","muscle_load"]}
+{"text":"help me correct today's protein log and check against my target","labels":["app_help","today_food","goals"]}
+{"text":"accidentally logged something twice i think can you check todays food and explain how i remove an entry","labels":["today_food","app_help"]}
+{"text":"trying to find the thing that shows my strength over time specifically for cable flyes can you explain it and summarize my progress","labels":["app_help","lift_history"]}
+{"text":"the number on my scale was wrong yesterday how do i fix the record and what value did i actually save","labels":["app_help","body"]}
+{"text":"any way to move the start of my comeback and could you remind me which date its currently set to","labels":["app_help","review_state"]}
+{"text":"id rather do the upcoming session on saturday how can i rearrange the calendar and what session am i moving","labels":["app_help","plan"]}
+{"text":"trying to figure out where my workouts from last week went can you tell me how to find them and how many there are","labels":["app_help","recent_training"]}
+{"text":"the app has a muscle diagram somewhere how do i get there and which area have i been hitting the least","labels":["app_help","muscle_load"]}
+{"text":"since i cant remember my goal calories could you tell me the number and how to set a different one","labels":["goals","app_help"]}
+{"text":"is there a quick way of saving my usual breakfast as a meal based on the things ive been eating lately","labels":["app_help","food_history"]}
+{"text":"need some help finding the nutrition history and checking whether ive been reaching the protein target i configured","labels":["app_help","food_history","goals"]}
+{"text":"Could you explain how I can view a particular week's workouts and tell me how many sessions I completed during the previous week?","labels":["app_help","recent_training"]}
+{"text":"I entered my latest waist measurement using the wrong units. Please tell me the recorded value and how I can correct it.","labels":["body","app_help"]}
+{"text":"Having decided to change my training objective, I would like to know my existing objective and where it can be modified.","labels":["goals","app_help"]}
+{"text":"Please explain the process for moving meals between dates and identify what I logged for dinner on the previous Tuesday.","labels":["app_help","food_history"]}
+{"text":"My workout schedule needs adjusting because of work. Could you list my upcoming session and explain how to move it to another day?","labels":["plan","app_help"]}
+{"text":"I am looking for the exercise statistics section, particularly to understand how my EZ bar curls have developed over the past month.","labels":["app_help","lift_history"]}
+{"text":"After checking my current distribution of training sets, could you explain where I can view these muscle statistics myself?","labels":["muscle_load","app_help"]}
+{"text":"I might have confirmed the wrong weekly review option. Can you identify the selected option and explain how to change it?","labels":["review_state","app_help"]}
+{"text":"For my breakfast entry this morning, please tell me the recorded ingredients and explain whether I can save them as a reusable meal.","labels":["today_food","app_help"]}
+{"text":"I would like to adjust my protein goal, so please show me how and compare the current value with today's consumption.","labels":["app_help","goals","today_food"]}
+{"text":"my latest weigh-in, how to amend?","labels":["body","app_help"]}
+{"text":"my upcoming routine, where to modify it?","labels":["plan","app_help"]}
+{"text":"find my old meals, help copying them","labels":["food_history","app_help"]}
+{"text":"current review choice, instructions to undo","labels":["review_state","app_help"]}
+{"text":"my neglected muscles, locating that diagram","labels":["muscle_load","app_help"]}
+{"text":"last deadlift record, export steps?","labels":["lift_history","app_help"]}
+{"text":"my saved workout goal and settings location","labels":["goals","app_help"]}
+{"text":"last week's session count, where to verify","labels":["recent_training","app_help"]}
+{"text":"today's duplicate meals, removal instructions","labels":["today_food","app_help"]}
+{"text":"my weigh-in history, goal difference, chart instructions","labels":["body","goals","app_help"]}
+{"text":"was i lighter back when my gym visits were more frequent","labels":["body","recent_training"]}
+{"text":"any changes in my thighs since returning to regular training","labels":["body","recent_training"]}
+{"text":"find my heaviest week and how much i trained then","labels":["body","recent_training"]}
+{"text":"did my measurements change once i started missing workouts","labels":["body","recent_training"]}
+{"text":"compare weeks with long sessions against my weight trend","labels":["recent_training","body"]}
+{"text":"was i leaner when my workouts were shorter","labels":["body","recent_training"]}
+{"text":"how many gym visits between my first and latest weigh ins","labels":["recent_training","body"]}
+{"text":"any link between my training consistency and waist shrinking","labels":["recent_training","body"]}
+{"text":"did my weight shoot up during my longest gym break","labels":["body","recent_training"]}
+{"text":"check how regular training affected my progress towards goal weight","labels":["recent_training","body","goals"]}
+{"text":"there was a stretch where i barely had time to train can you find that and see what my measurements were doing","labels":["recent_training","body"]}
+{"text":"whenever my weight drops quickly is that usually a week where ive been getting more workouts in","labels":["body","recent_training"]}
+{"text":"been wondering if my body fat changes are more noticeable when my sessions are longer or when theyre shorter","labels":["body","recent_training"]}
+{"text":"around the time my waist went under thirty four inches how many days a week was i actually working out","labels":["body","recent_training"]}
+{"text":"my clothes fit differently and i wanna see if that lines up with a change in my training frequency","labels":["body","recent_training"]}
+{"text":"find me the dates where my weight was lowest and tell me roughly how consistently i was training around then","labels":["body","recent_training"]}
+{"text":"some weeks i feel like im living in the gym but does my actual weight change any more during those weeks","labels":["recent_training","body"]}
+{"text":"between the first measurement i recorded and the most recent one how many training sessions have i actually got done","labels":["body","recent_training"]}
+{"text":"looking back when i managed to finish every workout for a few weeks was my body fat going in the right direction","labels":["recent_training","body"]}
+{"text":"theres this weight goal ive been working towards can we see if im getting there faster when my gym attendance improves","labels":["goals","body","recent_training"]}
+{"text":"During the weeks when my completed workouts were most consistent, did my recorded hip and waist measurements change in a noticeable way?","labels":["recent_training","body"]}
+{"text":"I have recently reduced the length of my gym sessions. Could you check whether my body weight has behaved differently since then?","labels":["recent_training","body"]}
+{"text":"Please identify the periods when I was most active in the gym and compare my body fat measurements from those periods.","labels":["recent_training","body"]}
+{"text":"My impression is that I gain weight when I stop exercising regularly. Could you evaluate this using my recorded training and weight history?","labels":["body","recent_training"]}
+{"text":"For understanding my progress better, I would like to see how my weekly training frequency relates to changes in my waist circumference.","labels":["recent_training","body"]}
+{"text":"Could you calculate the number of completed training sessions it took for my body weight to reach its lowest recorded value?","labels":["body","recent_training"]}
+{"text":"Since I have been making an effort to exercise more regularly, please assess whether my measurements have changed alongside that increased consistency.","labels":["body","recent_training"]}
+{"text":"Looking at my recorded body fat and workout duration, is there a noticeable difference between months with shorter and longer gym sessions?","labels":["body","recent_training"]}
+{"text":"My intention is to reach my selected weight objective. Could you assess how my training attendance has corresponded with progress towards it?","labels":["goals","recent_training","body"]}
+{"text":"At the beginning of my tracking history, was I completing more or fewer workouts per week than during my most recent weight loss?","labels":["recent_training","body"]}
+{"text":"my training frequency at peak bodyweight","labels":["recent_training","body"]}
+{"text":"inches lost during my consistent gym weeks","labels":["body","recent_training"]}
+{"text":"my body fat during training interruptions","labels":["body","recent_training"]}
+{"text":"workouts between my lowest and highest weights","labels":["recent_training","body"]}
+{"text":"my weight stability on high attendance weeks","labels":["body","recent_training"]}
+{"text":"body measurements after my busiest gym month","labels":["body","recent_training"]}
+{"text":"my gym attendance before the weight plateau","labels":["recent_training","body"]}
+{"text":"shorter sessions, different weight trend for me?","labels":["recent_training","body"]}
+{"text":"my lean mass changes alongside workout consistency","labels":["body","recent_training"]}
+{"text":"my weight target progress versus training attendance","labels":["body","goals","recent_training"]}

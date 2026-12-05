@@ -233,7 +233,7 @@ describe('LocalModelCard', () => {
     expect(screen.getByText('onDeviceAi.model.delete.messageWithTextModel')).toBeTruthy();
   });
 
-  it('warns that the optional downloads go too when the voice router is installed', () => {
+  it('keeps the plain delete message when only the voice router is installed', () => {
     mockModel = { state: { kind: 'ready' }, projectorInstalled: true, updateAvailable: false };
     mockRouterModel = {
       state: { kind: 'ready' },
@@ -242,7 +242,8 @@ describe('LocalModelCard', () => {
     };
     render(<LocalModelCard selection={selection} allowDelete />);
     fireEvent.click(screen.getByText('onDeviceAi.model.actions.delete'));
-    expect(screen.getByText('onDeviceAi.model.delete.messageWithAddOns')).toBeTruthy();
+    expect(screen.getByText('onDeviceAi.model.delete.message')).toBeTruthy();
+    expect(screen.queryByText('onDeviceAi.model.delete.messageWithTextModel')).toBeNull();
   });
 
   it('shows the router variant and deletes only the router', async () => {

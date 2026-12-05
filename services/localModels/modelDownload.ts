@@ -11,10 +11,11 @@ import {
   reportModelFailure,
 } from '@/services/localModels/modelFolders';
 import {
+  canTryNextSource,
   checkSpace,
   filesFor,
   type LocalModelSelection,
-  modelFileUrl,
+  modelFileSources,
   type SpaceCheck,
   totalDownloadBytes,
 } from '@/utils/localModels/install';
@@ -74,6 +75,7 @@ export type SavedDownload = {
   path: string;
   selection: LocalModelSelection;
   resumeData: string;
+  url?: string;
 };
 
 export type SavedDownloadRecord = {
@@ -95,6 +97,7 @@ export function savedDownloadRecord(
           value.revision !== manifest.revision ||
           typeof value.path !== 'string' ||
           typeof value.resumeData !== 'string' ||
+          (value.url !== undefined && typeof value.url !== 'string') ||
           !value.selection
         ) {
           return null;
@@ -271,50 +274,51 @@ async function downloadUntilStopped({
     const saved = await record.read();
     checkpoint(task);
 
-    const resumeData =
+    const resume =
       saved &&
       saved.path === file.path &&
       saved.selection.withProjector === selection.withProjector &&
       saved.resumeData
-        ? saved.resumeData
-        : undefined;
-    if (!resumeData && existing.exists) {
+        ? saved
+        : null;
+    if (!resume && existing.exists) {
       await removeQuietly(destination);
     }
 
     checkpoint(task);
 
-    const baseBytes = completed;
-    const resumable = FileSystem.createDownloadResumable(
-      modelFileUrl(manifest, file),
-      destination,
-      {},
-      (progress) => {
-        const now = Date.now();
-        if (isCurrent() && stopOf(task) === null && now - lastPublish >= PROGRESS_PUBLISH_MS) {
-          lastPublish = now;
-          onProgress(Math.min(total, baseBytes + progress.totalBytesWritten), total);
-        }
-      },
-      resumeData
-    );
-    task.resumable = resumable;
-
-    let result: FileSystem.FileSystemDownloadResult | undefined;
-    try {
-      result = await resumable.downloadAsync();
-    } finally {
-      if (task.resumable === resumable) {
-        task.resumable = null;
+    const sources = modelFileSources(manifest, file, resume?.url);
+    for (const [index, url] of sources.entries()) {
+      if (index > 0) {
+        await removeQuietly(destination);
+        checkpoint(task);
       }
-    }
 
-    checkpoint(task, true);
-
-    const failed = !result || result.status < 200 || result.status >= 300;
-    if (failed) {
-      checkpoint(task);
-      throw new DownloadHttpError(result?.status ?? 0);
+      try {
+        await fetchFile({
+          url,
+          destination,
+          resumeData: index === 0 ? resume?.resumeData : undefined,
+          task,
+          onBytes: (written) => {
+            const now = Date.now();
+            if (isCurrent() && stopOf(task) === null && now - lastPublish >= PROGRESS_PUBLISH_MS) {
+              lastPublish = now;
+              onProgress(Math.min(total, completed + written), total);
+            }
+          },
+        });
+        break;
+      } catch (error) {
+        checkpoint(task);
+        const isLast = index === sources.length - 1;
+        const nextSourceMayWork =
+          error instanceof DownloadHttpError ||
+          canTryNextSource(error instanceof Error ? error.message : String(error));
+        if (isLast || error instanceof DownloadStopped || !nextSourceMayWork) {
+          throw error;
+        }
+      }
     }
 
     await record.write(null);
@@ -324,5 +328,44 @@ async function downloadUntilStopped({
     if (stopOf(task) !== 'pause') {
       onProgress(completed, total);
     }
+  }
+}
+
+async function fetchFile({
+  url,
+  destination,
+  resumeData,
+  task,
+  onBytes,
+}: {
+  url: string;
+  destination: string;
+  resumeData: string | undefined;
+  task: DownloadTask;
+  onBytes: (written: number) => void;
+}): Promise<void> {
+  const resumable = FileSystem.createDownloadResumable(
+    url,
+    destination,
+    {},
+    (progress) => onBytes(progress.totalBytesWritten),
+    resumeData
+  );
+  task.resumable = resumable;
+
+  let result: FileSystem.FileSystemDownloadResult | undefined;
+  try {
+    result = await resumable.downloadAsync();
+  } finally {
+    if (task.resumable === resumable) {
+      task.resumable = null;
+    }
+  }
+
+  checkpoint(task, true);
+
+  if (!result || result.status < 200 || result.status >= 300) {
+    checkpoint(task);
+    throw new DownloadHttpError(result?.status ?? 0);
   }
 }

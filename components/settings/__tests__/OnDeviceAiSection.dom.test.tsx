@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 
 import { OnDeviceAiSection } from '@/components/settings/OnDeviceAiSection';
 
@@ -186,48 +186,18 @@ describe('OnDeviceAiSection voice model card', () => {
     mockStatus = { engine: 'gguf', options: { apple: false, model: true }, appleState: 'x' };
     mockMain = snapshot('ready');
     mockText = snapshot('notInstalled');
-    mockRouter = snapshot('notInstalled');
-  });
-
-  it('shows the voice model card when the main model is ready and the router store is supported', () => {
-    render(<OnDeviceAiSection hostedProviderActive={false} />);
-    expect(screen.getByText('onDeviceAi.routerModel.heading')).toBeTruthy();
-  });
-
-  it('hides it when the router store is unsupported', () => {
-    mockRouter = snapshot('notInstalled', false);
-    render(<OnDeviceAiSection hostedProviderActive={false} />);
-    expect(screen.queryByText('onDeviceAi.routerModel.heading')).toBeNull();
-  });
-
-  it('hides it when the main model is not ready', () => {
-    mockMain = snapshot('notInstalled');
-    render(<OnDeviceAiSection hostedProviderActive={false} />);
-    expect(screen.queryByText('onDeviceAi.routerModel.heading')).toBeNull();
-  });
-
-  it('hides it for the Apple engine', () => {
-    mockStatus = { engine: 'apple', options: { apple: true, model: true }, appleState: 'x' };
-    render(<OnDeviceAiSection hostedProviderActive={false} />);
-    expect(screen.queryByText('onDeviceAi.routerModel.heading')).toBeNull();
-  });
-
-  it('warns that deleting the main model also deletes the installed voice model', async () => {
     mockRouter = snapshot('ready');
-    render(<OnDeviceAiSection hostedProviderActive={false} />);
-    fireEvent.click(screen.getAllByText('onDeviceAi.model.actions.delete')[0]);
-    await waitFor(() =>
-      expect(screen.getByText('onDeviceAi.model.delete.messageWithAddOns')).toBeTruthy()
-    );
   });
 
-  it('deleting the voice model removes only its own store', async () => {
-    mockRouter = snapshot('ready');
+  it('never renders the voice router card, which lives in Smart routing', () => {
     render(<OnDeviceAiSection hostedProviderActive={false} />);
-    fireEvent.click(screen.getByText('onDeviceAi.routerModel.actions.delete'));
-    const confirm = await screen.findByText('confirm-delete');
-    fireEvent.click(confirm);
-    await waitFor(() => expect(mockRouterRemove).toHaveBeenCalledTimes(1));
-    expect(mockDeleteBoth).not.toHaveBeenCalled();
+    expect(screen.queryByText('onDeviceAi.routerModel.heading')).toBeNull();
+  });
+
+  it('never renders the voice router card even when the router is installed', () => {
+    mockRouter = snapshot('ready', true);
+    render(<OnDeviceAiSection hostedProviderActive={false} />);
+    expect(screen.queryByText('onDeviceAi.routerModel.heading')).toBeNull();
+    expect(screen.queryByText('card-router')).toBeNull();
   });
 });

@@ -3,7 +3,7 @@ import { AiCancelledError, OnDeviceUnavailableError } from '@/utils/aiErrors';
 import { stripTemplateTokens } from '@/utils/localReplyShape';
 import { createSerialQueue } from '@/utils/serialQueue';
 
-import { devLocalModelBaseUrl, isDevWebLocalModel } from './devWebBridge';
+import { devLocalModelBaseUrl, devVoiceRouterBaseUrl, isDevWebLocalModel } from './devWebBridge';
 import type {
   LocalChatMessage,
   LocalGenerateParams,
@@ -37,8 +37,37 @@ export function isLocalModelLoaded(): boolean {
   return loaded;
 }
 
-export async function embedWithVoiceRouter(_texts: readonly string[]): Promise<number[][] | null> {
-  return null;
+async function embedOne(baseUrl: string, text: string): Promise<number[]> {
+  const response = await fetch(`${baseUrl}/v1/embeddings`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ input: text }),
+  });
+  if (!response.ok) {
+    throw new Error(`Voice router server answered ${response.status}`);
+  }
+
+  const json = (await response.json()) as { data?: { embedding?: unknown }[] };
+  const embedding = json.data?.[0]?.embedding;
+  if (!Array.isArray(embedding) || !embedding.every((value) => typeof value === 'number')) {
+    throw new Error('Voice router server sent no embedding');
+  }
+
+  return embedding as number[];
+}
+
+export async function embedWithVoiceRouter(texts: readonly string[]): Promise<number[][] | null> {
+  const baseUrl = devVoiceRouterBaseUrl();
+  if (!baseUrl) {
+    return null;
+  }
+
+  const vectors: number[][] = [];
+  for (const text of texts) {
+    vectors.push(await embedOne(baseUrl, text));
+  }
+
+  return vectors;
 }
 
 async function run(params: LocalGenerateParams): Promise<LocalGenerateResult> {

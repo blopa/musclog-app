@@ -1,5 +1,8 @@
 import type { LocalModelFile, LocalModelManifest } from '@/constants/localModels';
-import { LOCAL_MODEL_FREE_SPACE_MARGIN_BYTES } from '@/constants/localModels';
+import {
+  LOCAL_MODEL_FREE_SPACE_MARGIN_BYTES,
+  LOCAL_MODEL_MIRROR_ORIGIN,
+} from '@/constants/localModels';
 
 export type LocalModelFailure =
   'noSpace' | 'network' | 'checksum' | 'interrupted' | 'http' | 'storage';
@@ -54,6 +57,30 @@ export function modelRevisionPageUrl(
 
 export function modelFileUrl(manifest: LocalModelManifest, file: LocalModelFile): string {
   return `https://huggingface.co/${manifest.repo}/resolve/${manifest.revision}/${encodeURI(file.path)}`;
+}
+
+export function modelMirrorKey(
+  manifest: Pick<LocalModelManifest, 'repo' | 'revision'>,
+  file: Pick<LocalModelFile, 'path'>
+): string {
+  return `${manifest.repo}/${manifest.revision}/${file.path}`;
+}
+
+export function modelMirrorUrl(manifest: LocalModelManifest, file: LocalModelFile): string {
+  return `${LOCAL_MODEL_MIRROR_ORIGIN}/${encodeURI(modelMirrorKey(manifest, file))}`;
+}
+
+export function modelFileSources(
+  manifest: LocalModelManifest,
+  file: LocalModelFile,
+  resumeUrl?: string | null
+): string[] {
+  const sources = [modelFileUrl(manifest, file), modelMirrorUrl(manifest, file)];
+  if (!resumeUrl || !sources.includes(resumeUrl)) {
+    return sources;
+  }
+
+  return [resumeUrl, ...sources.filter((url) => url !== resumeUrl)];
 }
 
 export function requiredFreeBytes(
@@ -247,6 +274,12 @@ export function classifyDownloadFailure(
   }
 
   return 'interrupted';
+}
+
+export function canTryNextSource(message: string | null | undefined): boolean {
+  const reason = classifyDownloadFailure(null, message);
+
+  return reason !== 'noSpace' && reason !== 'storage';
 }
 
 export function modelSupportsLanguage(

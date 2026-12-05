@@ -86,7 +86,7 @@ export function WorkoutSessionHistoryModal({
   const [isTemplateHistoryVisible, setIsTemplateHistoryVisible] = useSubModalVisibility(visible);
 
   const [bodyWeightKg, setBodyWeightKg] = useState(0);
-  const [recommendations, setRecommendations] = useState<TemplateRecommendation[]>([]);
+  const [recommendations, setRecommendations] = useState<TemplateRecommendation[] | null>(null);
   const hasPastSessions = useTemplateHasSessions(
     isPreview ? workoutTemplate?.id : undefined,
     visible
@@ -431,7 +431,9 @@ export function WorkoutSessionHistoryModal({
   }, [isPreview, onStartWorkout, t]);
 
   let exercisesList: ReactNode;
-  if (isPreview) {
+  if (isPreview && recommendations === null) {
+    exercisesList = null;
+  } else if (isPreview && recommendations && recommendations.length > 0) {
     exercisesList = <WorkoutRecommendationList recommendations={recommendations} />;
   } else if (exerciseDataList.length > 0) {
     exercisesList = exerciseDataList.map((exercise, index) => (

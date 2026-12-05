@@ -121,6 +121,12 @@
 .s25 {
   fill: #465a63;
 } /* iron in shade */
+.s31 {
+  fill: #748b92;
+} /* iron, lit face (inside an ink outline) */
+.s32 {
+  fill: #5b7079;
+} /* iron, mid face (inside an ink outline) */
 
 /* Costume fabrics keep their dyes when the skin changes theme. */
 .s26 {

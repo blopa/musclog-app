@@ -47,6 +47,32 @@ export function timeTag(at: number, previousAt?: number | null): string {
   return `[${base}]`;
 }
 
+const LEADING_TIME_TAG =
+  /^\s*\[\d{4}-\d{2}-\d{2}(?: [A-Za-z]{3})? \d{1,2}:\d{2}(?:\s*[·|,–-][^\]\n]{0,80})?\]\s*/;
+
+const PARTIAL_TIME_TAG = /^\s*\[[\d: A-Za-z·|,–-]{0,100}$/;
+
+export function stripLeadingTimeTags(text: string): string {
+  let rest = text;
+  while (LEADING_TIME_TAG.test(rest)) {
+    rest = rest.replace(LEADING_TIME_TAG, '');
+  }
+
+  return rest;
+}
+
+export function streamableReplyText(text: string): string {
+  return PARTIAL_TIME_TAG.test(text) ? '' : stripLeadingTimeTags(text);
+}
+
+export function withoutCopiedTimeTags<T extends { role: string; content: string }>(
+  history: readonly T[]
+): T[] {
+  return history.map((turn) =>
+    turn.role === 'coach' ? { ...turn, content: stripLeadingTimeTags(turn.content) } : turn
+  );
+}
+
 export function shortenForHistory(text: string, maxChars: number = OLD_TURN_MAX_CHARS): string {
   const flat = text.replace(/\s+/g, ' ').trim();
   if (flat.length <= maxChars) {
