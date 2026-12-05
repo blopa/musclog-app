@@ -1,0 +1,128 @@
+/* Loggy bench pressing. The drawn frame is the top of the press: he lowers the bar towards his
+   face, holds it there, drives it back up and locks out. The elbows bend while the fists stay on
+   the bar, the sweat drops swell as he grinds it up and the leaf settles behind. */
+#arm-l {
+    transform-origin: 122.15px 329.88px;
+    animation: loggy-bench-arm-l 2.8s linear infinite;
+}
+#forearm-l {
+    transform-origin: 92.57px 284.83px;
+    animation: loggy-bench-forearm-l 2.8s linear infinite;
+}
+#hand-l {
+    animation: loggy-bench-hand-l 2.8s linear infinite;
+}
+#arm-r {
+    transform-origin: 284.94px 362.62px;
+    animation: loggy-bench-arm-r 2.8s linear infinite;
+}
+#forearm-r {
+    transform-origin: 343.51px 344.6px;
+    animation: loggy-bench-forearm-r 2.8s linear infinite;
+}
+#hand-r {
+    animation: loggy-bench-hand-r 2.8s linear infinite;
+}
+#barbell {
+    transform-origin: 99.92px 205.54px;
+    animation: loggy-bench-barbell 2.8s linear infinite;
+}
+#leaf {
+    transform-origin: 279px 226px;
+    animation: loggy-bench-leaf 2.8s ease-in-out infinite;
+}
+#face-benching-extras {
+    transform-origin: 296px 318px;
+    animation: loggy-bench-sweat 2.8s ease-in-out infinite;
+}
+
+@keyframes loggy-bench-arm-l {
+    0% { transform: rotate(0deg); }
+    7% { transform: rotate(-3.33deg); }
+    22% { transform: rotate(-13.83deg); }
+    36% { transform: rotate(-22.44deg); }
+    42%, 50% { transform: rotate(-24.45deg); }
+    55% { transform: rotate(-21.42deg); }
+    64% { transform: rotate(-13.83deg); }
+    74% { transform: rotate(-3.33deg); }
+    80%, 100% { transform: rotate(0deg); }
+}
+@keyframes loggy-bench-forearm-l {
+    0% { transform: rotate(0deg); }
+    7% { transform: rotate(6.08deg); }
+    22% { transform: rotate(24.24deg); }
+    36% { transform: rotate(37.89deg); }
+    42%, 50% { transform: rotate(40.9deg); }
+    55% { transform: rotate(36.33deg); }
+    64% { transform: rotate(24.24deg); }
+    74% { transform: rotate(6.08deg); }
+    80%, 100% { transform: rotate(0deg); }
+}
+@keyframes loggy-bench-hand-l {
+    0% { transform: translate(0px, 0px); }
+    7% { transform: translate(-0.2px, 1.8px); }
+    22% { transform: translate(-1px, 9px); }
+    36% { transform: translate(-1.8px, 16.2px); }
+    42%, 50% { transform: translate(-2px, 18px); }
+    55% { transform: translate(-1.7px, 15.3px); }
+    64% { transform: translate(-1px, 9px); }
+    74% { transform: translate(-0.2px, 1.8px); }
+    80%, 100% { transform: translate(0px, 0px); }
+}
+@keyframes loggy-bench-arm-r {
+    0% { transform: rotate(0deg); }
+    7% { transform: rotate(2.84deg); }
+    22% { transform: rotate(13.44deg); }
+    36% { transform: rotate(23.28deg); }
+    42%, 50% { transform: rotate(25.71deg); }
+    55% { transform: rotate(22.07deg); }
+    64% { transform: rotate(13.44deg); }
+    74% { transform: rotate(2.84deg); }
+    80%, 100% { transform: rotate(0deg); }
+}
+@keyframes loggy-bench-forearm-r {
+    0% { transform: rotate(0deg); }
+    7% { transform: rotate(-3.9deg); }
+    22% { transform: rotate(-17.4deg); }
+    36% { transform: rotate(-27.73deg); }
+    42%, 50% { transform: rotate(-30.04deg); }
+    55% { transform: rotate(-26.53deg); }
+    64% { transform: rotate(-17.4deg); }
+    74% { transform: rotate(-3.9deg); }
+    80%, 100% { transform: rotate(0deg); }
+}
+@keyframes loggy-bench-hand-r {
+    0% { transform: translate(0px, 0px); }
+    7% { transform: translate(-0.4px, 2.6px); }
+    22% { transform: translate(-2px, 13px); }
+    36% { transform: translate(-2.8px, 23.4px); }
+    42%, 50% { transform: translate(-3px, 26px); }
+    55% { transform: translate(-2.7px, 22.1px); }
+    64% { transform: translate(-2px, 13px); }
+    74% { transform: translate(-0.4px, 2.6px); }
+    80%, 100% { transform: translate(0px, 0px); }
+}
+@keyframes loggy-bench-barbell {
+    0% { transform: translate(0px, 0px) rotate(0deg); }
+    7% { transform: translate(-0.2px, 1.8px) rotate(0.18deg); }
+    22% { transform: translate(-1px, 9px) rotate(0.9deg); }
+    36% { transform: translate(-1.8px, 16.2px) rotate(1.59deg); }
+    42%, 50% { transform: translate(-2px, 18px) rotate(1.76deg); }
+    55% { transform: translate(-1.7px, 15.3px) rotate(1.5deg); }
+    64% { transform: translate(-1px, 9px) rotate(0.9deg); }
+    74% { transform: translate(-0.2px, 1.8px) rotate(0.18deg); }
+    80%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+}
+@keyframes loggy-bench-leaf {
+    0%, 100% { transform: rotate(0deg); }
+    46% { transform: rotate(3deg); }
+    84% { transform: rotate(-2.5deg); }
+}
+@keyframes loggy-bench-sweat {
+    0%, 100% { transform: scale(1, 1); }
+    62% { transform: scale(1.1, 1.1); }
+    82% { transform: scale(.95, .95); }
+}
+@media (prefers-reduced-motion: reduce) {
+    #loggy-idle, #loggy-idle * { animation: none !important; }
+}

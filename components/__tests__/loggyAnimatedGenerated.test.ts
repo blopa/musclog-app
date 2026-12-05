@@ -59,3 +59,57 @@ describe('generated animated Loggy', () => {
     }
   });
 });
+
+describe('the bench press', () => {
+  const { loopMs, layers } = animationOf('loggy-benching.svg');
+  const press = [
+    'arm-l',
+    'forearm-l',
+    'hand-l',
+    'arm-r',
+    'forearm-r',
+    'hand-r',
+    'barbell',
+  ] as const;
+
+  const at = (id: string, time: number, [x, y]: readonly [number, number]) => {
+    const [a, b, c, d, e, f] = sampleLoggyLayer(layers[id], time).matrix;
+
+    return [a * x + c * y + e, b * x + d * y + f] as const;
+  };
+  const gap = (p: readonly [number, number], q: readonly [number, number]) =>
+    Math.hypot(p[0] - q[0], p[1] - q[1]);
+
+  it('moves arms, fists and bar on one timing', () => {
+    const timing = (id: string) => ({
+      durationMs: layers[id].durationMs,
+      easing: layers[id].easing,
+      stops: layers[id].frames.map((frame) => frame.at),
+    });
+
+    for (const id of press) {
+      expect({ id, ...timing(id) }).toEqual({ id, ...timing('barbell') });
+    }
+  });
+
+  it.each([
+    { side: 'l', wrist: [91.5, 235.55], grip: [99.92, 205.54] },
+    { side: 'r', wrist: [361.8, 278.8], grip: [361, 252.5] },
+  ] as const)('keeps the $side wrist and the bar in the fist', ({ side, wrist, grip }) => {
+    let wristGap = 0;
+    let barGap = 0;
+    let travel = 0;
+
+    for (let time = 0; time < loopMs; time += 10) {
+      const onForearm = at(`arm-${side}`, time, at(`forearm-${side}`, time, wrist));
+
+      wristGap = Math.max(wristGap, gap(onForearm, at(`hand-${side}`, time, wrist)));
+      barGap = Math.max(barGap, gap(at('barbell', time, grip), at(`hand-${side}`, time, grip)));
+      travel = Math.max(travel, gap(at(`hand-${side}`, time, wrist), wrist));
+    }
+
+    expect(wristGap).toBeLessThan(0.6);
+    expect(barGap).toBeLessThan(0.6);
+    expect(travel).toBeGreaterThan(15);
+  });
+});

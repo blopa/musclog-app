@@ -57,6 +57,24 @@
     "benching"
   ],
   "poses": {
+    "benching": {
+      "viewBox": "-135 0 784 640",
+      "face": "benching",
+      "layers": [
+        "bench/default",
+        "arm-l/benching",
+        {
+          "group": "body",
+          "children": ["log/benching", "leaf/benching", "sweatband/benching", "@face"]
+        },
+        "leg-l/benching",
+        "leg-r/benching",
+        "arm-r/benching",
+        "barbell/benching",
+        "hand-l/benching",
+        "hand-r/benching"
+      ]
+    },
     "celebrating": {
       "viewBox": "0 0 560 640",
       "face": "overjoyed",
