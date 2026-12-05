@@ -26,6 +26,7 @@ const MAY_RENDER_LOGGY: Record<string, string> = {
     'the voice page of the 2.18.15 tour: he acts out whichever sentence is tapped',
   'components/whatsNew/WhatsNewPicture.tsx':
     'the pages of the 2.16.0 tour that name a pose (info block `pose`): Loggy, import, year, strength, load',
+  'components/workout/session/RestGame.tsx': 'the opt-in rest game',
   'components/workoutImport/ImportOutcomeViews.tsx': 'an import saving, failing or finished',
   'components/workoutImport/ImportPickStep.tsx': 'the import starts',
   'components/workoutImport/ImportUnitStep.tsx': 'the import asks its one question',

@@ -38,6 +38,7 @@ import migrationV36 from '@/database/migrations/2026/10/migration-v36';
 import migrationV37 from '@/database/migrations/2026/11/migration-v37';
 import migrationV38 from '@/database/migrations/2026/11/migration-v38';
 import migrationV39 from '@/database/migrations/2026/11/migration-v39';
+import migrationV40 from '@/database/migrations/2026/12/migration-v40';
 
 export const migrations = schemaMigrations({
   migrations: [
@@ -94,5 +95,6 @@ export const migrations = schemaMigrations({
     migrationV37,
     migrationV38,
     migrationV39,
+    migrationV40,
   ],
 });

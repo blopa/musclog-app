@@ -43,6 +43,10 @@
     "weightPrediction": {
       "title": "Przewidywana waga",
       "subtitle": "Szacowane na podstawie TDEE i zapisanych kalorii od ostatniego ważenia"
+    },
+    "restGame": {
+      "title": "Najlepszy wynik gry podczas przerwy",
+      "description": "Najdłuższa seria w jednej grze podczas przerwy"
     }
   }
 }

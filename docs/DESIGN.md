@@ -525,7 +525,7 @@ subtitle.
   empty state is the screen and its button is that screen's one primary action. When the empty
   state is the whole screen (Notes), pass `bare` so there is no card around the only thing on the
   page.
-- **Loggy (`components/LoggyPose.tsx`) marks a moment, not a list.** A mascot on every screen stops
+- **Loggy (`components/LoggyPose.tsx`) marks a moment, not a list.** The optional expanded rest game uses the benching pose. A mascot on every screen stops
   meaning anything, so every appearance is on a short list and
   `components/__tests__/loggyPlacement.test.ts` holds that list: adding a screen to it is a design
   decision, written here first. One screen shows him once, and he arrives with a reason:

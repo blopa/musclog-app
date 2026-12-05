@@ -514,6 +514,7 @@ export const schema = appSchema({
         { name: 'email', type: 'string', isOptional: true },
         { name: 'date_of_birth', type: 'number', isOptional: true },
         { name: 'gender', type: 'string' },
+        { name: 'handedness', type: 'string', isOptional: true },
         { name: 'fitness_goal', type: 'string' },
         { name: 'weight_goal', type: 'string' },
         { name: 'activity_level', type: 'number' },

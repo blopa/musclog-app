@@ -43,6 +43,10 @@
     "weightPrediction": {
       "title": "Peso Previsto",
       "subtitle": "Estimado com base no TDEE e no rastreamento calórico desde o último registro de peso"
+    },
+    "restGame": {
+      "title": "Recorde do jogo de descanso",
+      "description": "Maior sequência em um jogo de descanso"
     }
   }
 }

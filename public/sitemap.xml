@@ -6231,6 +6231,9 @@
     <loc>https://musclog.app/en/blog/tag/ai/page/2</loc>
   </url>
   <url>
+    <loc>https://musclog.app/en/blog/tag/ai-coach</loc>
+  </url>
+  <url>
     <loc>https://musclog.app/en/blog/tag/algorithms</loc>
   </url>
   <url>
@@ -6859,5 +6862,8 @@
   </url>
   <url>
     <loc>https://musclog.app/en/blog/2026/11/you-can-support-musclog-now-and-nothing-gets-locked</loc>
+  </url>
+  <url>
+    <loc>https://musclog.app/en/blog/2026/12/how-musclogs-coach-decides-which-data-to-read</loc>
   </url>
 </urlset>

@@ -255,7 +255,15 @@
     "undo": "Annulla",
     "plus15": "+15 s",
     "allDoneSets": "Serie registrate: {{sets}}",
-    "allDoneSummary": "Serie registrate: {{sets}} · {{volume}} {{unit}} sollevati"
+    "allDoneSummary": "Serie registrate: {{sets}} · {{volume}} {{unit}} sollevati",
+    "restGame": {
+      "hint": "Tocca quando i cerchi si incontrano",
+      "perfect": "Perfetto",
+      "good": "Bene",
+      "miss": "Mancato",
+      "streak": "Serie: {{count}}",
+      "highscore": "Record: {{count}}"
+    }
   },
   "weeklyReview": {
     "title": "Revisione settimanale",

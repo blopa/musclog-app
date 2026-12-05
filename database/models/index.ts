@@ -43,7 +43,14 @@ export { default as Schedule } from './Schedule';
 export type { SettingType } from './Setting';
 export { default as Setting } from './Setting';
 export { default as Supplement } from './Supplement';
-export type { FitnessGoal, Gender, LiftingExperience, UserProfileUpdate, WeightGoal } from './User';
+export type {
+  FitnessGoal,
+  Gender,
+  Handedness,
+  LiftingExperience,
+  UserProfileUpdate,
+  WeightGoal,
+} from './User';
 export { default as User } from './User';
 export type { DecryptedUserMetricFields, UserMetricType } from './UserMetric';
 export { default as UserMetric } from './UserMetric';

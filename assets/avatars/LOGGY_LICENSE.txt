@@ -25,6 +25,9 @@ What this covers
                                    surrounding component code is not, see below)
 - public/images/blog/2026/11/loggy-*.webp   the pictures in the blog post
                                    about how Loggy was made
+- public/images/blog/2026/12/loggy-bench-*
+                                   the pictures in the blog post about Loggy
+                                   bench pressing
 
 What this does not cover
 ------------------------

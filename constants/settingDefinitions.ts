@@ -78,6 +78,7 @@ import {
   READ_HEALTH_DATA_SETTING_TYPE,
   REQUIRE_EXPORT_ENCRYPTION_SETTING_TYPE,
   REST_ALERT_SOUND_SETTING_TYPE,
+  REST_GAME_SETTING_TYPE,
   REST_HAPTIC_STRENGTH_SETTING_TYPE,
   REST_HEADS_UP_SECONDS_SETTING_TYPE,
   REST_TIMER_HAPTICS_SETTING_TYPE,
@@ -239,6 +240,7 @@ export const SETTINGS = {
     parseWorkoutAutonomy
   ),
   autoStartRestTimer: booleanSetting(AUTO_START_REST_TIMER_SETTING_TYPE, true),
+  restGame: booleanSetting(REST_GAME_SETTING_TYPE, false),
   restTimerHaptics: booleanSetting(REST_TIMER_HAPTICS_SETTING_TYPE, true),
   restAlertSound: choiceSetting<RestAlertSound>(REST_ALERT_SOUND_SETTING_TYPE, parseRestAlertSound),
   restHapticStrength: choiceSetting<RestHapticStrength>(

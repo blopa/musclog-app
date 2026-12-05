@@ -131,6 +131,7 @@ export const WORKOUT_AUTONOMY_SETTING_TYPE = 'workout_autonomy';
 
 export const AUTO_START_REST_TIMER_SETTING_TYPE = 'auto_start_rest_timer';
 
+export const REST_GAME_SETTING_TYPE = 'rest_game';
 export const REST_TIMER_HAPTICS_SETTING_TYPE = 'rest_timer_haptics';
 
 export const REST_ALERT_SOUND_SETTING_TYPE = 'rest_alert_sound';

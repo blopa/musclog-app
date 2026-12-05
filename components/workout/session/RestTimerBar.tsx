@@ -2,8 +2,10 @@ import { ChevronDown, ChevronUp, Timer } from 'lucide-react-native';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { Chip } from '@/components/theme/Chip';
+import { RestGame } from '@/components/workout/session/RestGame';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
@@ -22,6 +24,7 @@ export function useClockFormat() {
 
 export function RestTimerBar({
   remaining,
+  restId,
   total,
   defaultRest,
   expanded,
@@ -32,6 +35,7 @@ export function RestTimerBar({
   onOpenWorkTimer,
 }: {
   remaining: number;
+  restId?: string | number;
   total: number;
   defaultRest: number;
   expanded: boolean;
@@ -43,7 +47,15 @@ export function RestTimerBar({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const { restTimerHaptics, restHapticStrength, restHeadsUpSeconds } = useSettings();
+  const {
+    restTimerHaptics,
+    restHapticStrength,
+    restHeadsUpSeconds,
+    restGame,
+    showLoggy,
+    animatedLoggy,
+  } = useSettings();
+  const reduceMotion = useReducedMotion();
   const clock = useClockFormat();
   const resting = remaining > 0;
   const phase = restPhase(remaining, total, restHeadsUpSeconds);
@@ -127,12 +139,16 @@ export function RestTimerBar({
       </View>
       {expanded ? (
         <View className="items-center gap-4 px-4 pb-5 pt-2">
-          <Text
-            className={`font-bold tabular-nums ${tone}`}
-            style={{ fontSize: theme.typography.fontSize['7xl'], lineHeight: 88 }}
-          >
-            {clock(resting ? remaining : defaultRest)}
-          </Text>
+          {resting && restGame && showLoggy && animatedLoggy && !reduceMotion ? (
+            <RestGame key={restId} />
+          ) : (
+            <Text
+              className={`font-bold tabular-nums ${tone}`}
+              style={{ fontSize: theme.typography.fontSize['7xl'], lineHeight: 88 }}
+            >
+              {clock(resting ? remaining : defaultRest)}
+            </Text>
+          )}
           <View className="flex-row flex-wrap justify-center gap-2">
             {resting ? (
               <>

@@ -111,6 +111,23 @@ build-ios` does): that script is stale, strips the `ExpoWidgetsTarget` dependenc
 
 Same rule as Android: the on-device AI collects nothing, and the model download only exposes the IP address to Hugging Face (no App Privacy label change). The app links `llama.rn`, whose config plugin adds the `kernel.extended-virtual-addressing` and `kernel.increased-memory-limit` entitlements only when a prebuild runs with `EAS_BUILD_PROFILE=production` or `NODE_ENV=production`. **The committed `ios/MusclogLiftLogRepeat/*.entitlements` does not have them** (checked 2026-12-03), and a build uses that committed file. They are also not capabilities of the App ID (`asc bundle-ids capabilities list`: `IN_APP_PURCHASE`, `PUSH_NOTIFICATIONS`, `USERNOTIFICATIONS_TIMESENSITIVE`, `APP_GROUPS`, `ASSOCIATED_DOMAINS`, `HEALTHKIT`), so adding the entitlements without first enabling Increased Memory Limit and Extended Virtual Addressing on the App ID makes the provisioning profile disagree with the app and fails the build. Today's builds run the downloaded model without them; decide on a device with the 1.2B model whether iOS needs them, then enable both capabilities, run `npm run prebuild:ios` with `NODE_ENV=production`, keep only the entitlements change (`git ls-files -d android ios | xargs git checkout --` for the rest), re-run `scripts/appstore-guard.sh` and check the privacy manifest test. Listing text describes only what the iOS build does: Apple Intelligence on iOS 26 or the downloaded model, never Android or Google Play.
 
+## First submission (2026-12-05)
+
+Version 2.19.10, build 377, sent to App Review with the `musclog_premium_monthly` subscription (submission `a3ff5f05-0af7-4d74-abd9-04adaa60d1b3`). Every answer here has to stay true of the app and the privacy page.
+
+- Release: automatically after approval.
+- Price: free. Countries: all except **China mainland** (the listing names ChatGPT and Claude) and **France** (Apple may ask for its encryption declaration, since the app ships its own AES; add France once that is checked). New countries are added automatically.
+- Category Health & Fitness; copyright "2026 Jubinganga Supply"; content rights `USES_THIRD_PARTY_CONTENT`; age rating 16+ from `age-rating.json`, social media No.
+- Regulated medical device: No. App Privacy: published with the eight types in the table under "What stays in App Store Connect".
+- The subscription and its group show "Musclog Iron" (the internal reference name is still "Musclog Premium"). The supporter purchases were not attached.
+
+What the scripts could not do, done with `asc` directly:
+
+- `appstore.sh` only handles the version in `app.json`; an older build needs `asc metadata push` and `asc screenshots upload` with `--version`, from a copy of the metadata.
+- The first version takes no "What's New", so that copy leaves `whatsNew` out.
+- `release-ios.sh submit` adds only the app version. A first subscription goes in with `asc review items-add --item-type subscriptionGroupVersions` and `subscriptionVersions` before `submissions-submit`.
+- App Privacy and the medical device answer need an Apple web login (`asc web auth login`, then `asc web privacy plan|apply|publish` and `asc web apps medical-device set`).
+
 ## The compliance gate
 
 Every `check` (so every `build`, `testflight` and `submit`) runs `scripts/appstore-guard.sh`: the vendored
@@ -121,7 +138,7 @@ as the argument, stdin closed). It fails on a finding at **high or worse** that 
   every `.json`/`.ts`/… under the root, including the vendored skill's own rule files, whose regexes then match
   themselves (ODR, ATT, donation links, geofencing, dynamic code loading, `QUERY_ALL_PACKAGES`, the removed
   age-rating endpoint). The same files also satisfy its "is the fix present?" checks (`StoreKit`,
-  `deleteAccount`, …), which hides real findings. The snapshot is what git lists minus the agent folders, docs,
+  `deleteAccount`, …), which hides real findings. The snapshot is what git lists minus the agent folders, docs, model-training folders,
   dev scripts, the website, tests, mocks, the lockfile and store assets (`EXCLUDED_TOP` / `EXCLUDED_PREFIXES` in
   `appstore_guard_gate.py`), plus `public/.well-known` (the Universal Links proof). `--tree` scans the folder as
   it is, like running the guard by hand; `--raw` prints the guard's own report.
@@ -297,7 +314,7 @@ OpenRouter to Google Gemini on free quota (Google may use it to improve its prod
 
 Not declared: food lookups (a typed search or a barcode sent to Open Food Facts or the USDA), answered in real time with nothing about the person kept by Musclog; Apple counts data as collected only when it is kept beyond the request, so confirm that reading when entering the labels. The committed `PrivacyInfo.xcprivacy` also lists UserDefaults reason `C56D.1`, which `app.json` does not; it is harmless (a reason that is declared but unused is not rejected) and `npm run prebuild:ios` on a Mac shows whether the Expo template adds it.
 
-### Premium: App Privacy labels and App Review notes (drafted 2026-11-21; nothing entered in App Store Connect)
+### Premium: App Privacy labels and App Review notes (drafted 2026-11-21)
 
 **App Privacy labels** (maintainer enters them; they must match `expo.ios.privacyManifests`, which `iosPrivacyConfig.test.ts` partly pins). Everything below: not used for tracking, not linked to the person's identity (there is no account); the purposes are in each row.
 
@@ -345,7 +362,7 @@ App Privacy labels: unchanged (Purchase History, User ID and Device ID are alrea
 
 ## ASO research (read-only, 2026-12-02)
 
-Musclog is not on the public App Store yet (TestFlight only), so its own rank rows read `not_listed` and `asc reviews` is empty; keyword, competitor and listing research work from public storefronts regardless. `npm run aso:audit` reads `ios/appstore/` and proposes the keyword field; it never writes. Overview, sources and the ledger: `docs/ONLINE_PRESENCE.md` → App store optimization (ASO).
+Until the first public version is approved (submitted 2026-12-05), its own rank rows read `not_listed` and `asc reviews` is empty; keyword, competitor and listing research work from public storefronts regardless. `npm run aso:audit` reads `ios/appstore/` and proposes the keyword field; it never writes. Overview, sources and the ledger: `docs/ONLINE_PRESENCE.md` → App store optimization (ASO).
 
 - **`asc` is behind an allowlist** (`ASC_ALLOWED_COMMANDS`, `scripts/aso/sources/asc.js`, pinned by a test): version, auth status, status, `reviews` (list, ratings, summarizations, digest), `analytics` (requests, view, reports view, instances links, segments, download, compare: it lists requests and never creates one), `insights weekly`, `metadata keywords audit`, `apps search-keywords list`, `optimize keywords rank|score|discover`, `optimize search plan`, `product-pages custom-pages list`, `product-pages experiments list` and `app-tags list`. Anything else is refused before it runs, as is `--confirm`, `--yes`, `--force` or `--submit` (also in the `--flag=value` form).
 - **Apple popularity** needs Apple Ads: an ads profile, an ad account and a genre (`MUSCLOG_ASO_ADS_PROFILE`, `MUSCLOG_ASO_AD_ACCOUNT`, `MUSCLOG_ASO_GENRE`, or `aso.asc` in `.presence/config.json`) for `asc optimize keywords score`. It has not been run with real credentials; without them the digest labels popularity as the autocomplete heuristic or unavailable.

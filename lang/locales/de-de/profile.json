@@ -43,6 +43,10 @@
     "weightPrediction": {
       "title": "Vorhergesagtes Gewicht",
       "subtitle": "Geschätzt aus dem Gesamtumsatz und deiner Kalorienerfassung seit der letzten Wägung"
+    },
+    "restGame": {
+      "title": "Highscore Pausenspiel",
+      "description": "Längste Serie in einem Pausenspiel"
     }
   }
 }

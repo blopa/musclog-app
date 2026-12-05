@@ -94,7 +94,9 @@
       "headsUp": "Waarschuwing voor het einde van de rust",
       "headsUpOff": "Uit",
       "headsUpSeconds": "{{seconds}} sec",
-      "headsUpHint": "De timer schakelt over naar \"maak je klaar\" en trilt één keer zo lang voordat de rust eindigt."
+      "headsUpHint": "De timer schakelt over naar \"maak je klaar\" en trilt één keer zo lang voordat de rust eindigt.",
+      "restGame": "Rustspel",
+      "restGameDescription": "Optioneel: Loggy bankdrukt terwijl je rust."
     },
     "autonomy": {
       "title": "Als een training start",

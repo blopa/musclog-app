@@ -121,6 +121,7 @@ const REGISTERED_SETTINGS = [
   'workoutAutonomy',
   'thinkingLevel',
   'autoStartRestTimer',
+  'restGame',
   'restTimerHaptics',
   'restAlertSound',
   'restHapticStrength',

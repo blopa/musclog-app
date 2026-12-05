@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { type Gender } from '@/database/models';
+import { type Handedness } from '@/database/models/User';
 import { useTheme } from '@/hooks/useTheme';
 import { AvatarColor } from '@/types/AvatarColor';
 import { AvatarIcon } from '@/types/AvatarIcon';
@@ -41,6 +42,7 @@ export type PersonalInfo = {
   email: string;
   dob: string;
   gender: Gender;
+  handedness?: Handedness;
   avatarIcon?: AvatarIcon;
   avatarColor?: AvatarColor;
   trackCycle?: boolean;
@@ -75,6 +77,7 @@ export function EditPersonalInfoBody({
   const [email, setEmail] = useState(initialData?.email ?? '');
   const [dob, setDob] = useState(initialData?.dob ?? '');
   const [gender, setGender] = useState<Gender>(initialData?.gender ?? 'other');
+  const [handedness, setHandedness] = useState<Handedness>(initialData?.handedness ?? 'right');
   const [avatarIcon, setAvatarIcon] = useState<AvatarIcon>(initialData?.avatarIcon ?? 'person');
   const [avatarColor, setAvatarColor] = useState<AvatarColor>(
     initialData?.avatarColor ?? 'emerald'
@@ -98,17 +101,23 @@ export function EditPersonalInfoBody({
         email,
         dob,
         gender,
+        handedness,
         avatarIcon,
         avatarColor,
         trackCycle,
       });
     }
-  }, [fullName, email, dob, gender, avatarIcon, avatarColor, trackCycle, onFormChange]);
+  }, [fullName, email, dob, gender, handedness, avatarIcon, avatarColor, trackCycle, onFormChange]);
 
   const genderOptions = [
     { label: t('editPersonalInfo.other'), value: 'other' },
     { label: t('editPersonalInfo.male'), value: 'male' },
     { label: t('editPersonalInfo.female'), value: 'female' },
+  ];
+  const handednessOptions = [
+    { label: t('editPersonalInfo.rightHanded'), value: 'right' },
+    { label: t('editPersonalInfo.leftHanded'), value: 'left' },
+    { label: t('editPersonalInfo.bothHands'), value: 'both' },
   ];
 
   return (
@@ -187,6 +196,17 @@ export function EditPersonalInfoBody({
           </View>
         ) : null}
 
+        <View className="gap-2">
+          <Text className="ml-1 text-lg font-semibold text-text-primary">
+            {t('editPersonalInfo.handedness')}
+          </Text>
+          <SegmentedControl
+            options={handednessOptions}
+            value={handedness}
+            onValueChange={(value) => setHandedness(value as Handedness)}
+          />
+        </View>
+
         {hideGender || gender === 'female' || gender === 'other' ? (
           <View className="mt-2 rounded-card border-2 border-ink/5 bg-bg-card p-4">
             <View className="flex-row items-center justify-between">
@@ -230,6 +250,7 @@ export function EditPersonalInfoBody({
                 email,
                 dob,
                 gender,
+                handedness,
                 avatarIcon,
                 avatarColor,
                 trackCycle,

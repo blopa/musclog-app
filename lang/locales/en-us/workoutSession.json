@@ -255,7 +255,15 @@
     "undo": "Undo",
     "plus15": "+15 s",
     "allDoneSets": "Sets logged: {{sets}}",
-    "allDoneSummary": "Sets logged: {{sets}} · {{volume}} {{unit}} lifted"
+    "allDoneSummary": "Sets logged: {{sets}} · {{volume}} {{unit}} lifted",
+    "restGame": {
+      "hint": "Tap when the rings meet",
+      "perfect": "Perfect",
+      "good": "Good",
+      "miss": "Miss",
+      "streak": "Streak: {{count}}",
+      "highscore": "High score: {{count}}"
+    }
   },
   "weeklyReview": {
     "title": "Weekly Review",

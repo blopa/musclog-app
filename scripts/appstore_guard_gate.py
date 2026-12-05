@@ -59,6 +59,8 @@ EXCLUDED_TOP = {
     "layout-audit-report": "generated",
     "public": "the website's static files",
     "tests": "Playwright suites",
+    "coach-context-model": "model training and evaluation sentences, never in the app",
+    "tiny-decision-model": "model training and evaluation sentences, never in the app",
 }
 # Path prefixes (relative to the project) left out as well: the public website is not part of any store
 # submission (the guard's WEB-* checks are about it), and these are test doubles, lint rules and the lockfile

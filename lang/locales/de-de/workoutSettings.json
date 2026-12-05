@@ -94,7 +94,9 @@
       "headsUp": "Vorwarnung vor Ende der Pause",
       "headsUpOff": "Aus",
       "headsUpSeconds": "{{seconds}} s",
-      "headsUpHint": "Der Timer wechselt zu „Mach dich bereit“ und summt einmal so lange vor Ende der Pause."
+      "headsUpHint": "Der Timer wechselt zu „Mach dich bereit“ und summt einmal so lange vor Ende der Pause.",
+      "restGame": "Pausenspiel",
+      "restGameDescription": "Optional: Loggy macht Bankdrücken während deiner Pause."
     },
     "autonomy": {
       "title": "Wenn ein Training startet",
