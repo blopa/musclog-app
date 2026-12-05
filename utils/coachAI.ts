@@ -46,7 +46,13 @@ import {
   claudeStreamDelta,
   extractClaudeText,
 } from './claude';
-import { type HistoryTurn, tagTurnsWithTime } from './coachHistory';
+import {
+  type HistoryTurn,
+  streamableReplyText,
+  stripLeadingTimeTags,
+  tagTurnsWithTime,
+  withoutCopiedTimeTags,
+} from './coachHistory';
 import { createCopyGate, isCopiedReply } from './copiedReply';
 import { withGatewayProviderPin } from './gatewayRouting';
 import { buildGeminiGenerationConfig, configureBasicGenAI, extractGeminiText } from './gemini';
@@ -314,7 +320,8 @@ function createStreamSink(stream: CoachStream, mode: 'plain' | 'coachJson'): Str
     onDelta: (delta) => {
       raw += delta;
       const cleaned = stripStreamingTemplateTokens(raw);
-      const visible = mode === 'plain' ? cleaned : readJsonStringField(cleaned, 'msg4User');
+      const visible =
+        mode === 'plain' ? cleaned : streamableReplyText(readJsonStringField(cleaned, 'msg4User'));
       if (!visible || visible === shown) {
         return;
       }
@@ -918,7 +925,9 @@ function parseCoachResponse(raw: string): CoachResponse {
   const readable = readJsonStringField(stripped, 'msg4User');
 
   return {
-    msg4User: text('msg4User') ?? (readable.trim() ? readable : stripped || raw),
+    msg4User: stripLeadingTimeTags(
+      text('msg4User') ?? (readable.trim() ? readable : stripped || raw)
+    ),
     sumMsg: text('sumMsg'),
     sumUserMsg: text('sumUserMsg'),
     rememberMe: text('remember_me'),
@@ -1700,9 +1709,10 @@ async function sendCoachMessageJob(
   stream?: CoachStream
 ): Promise<CoachResponse> {
   const text = prepareChatText(userMessage);
+  const turns = withoutCopiedTimeTags(history);
   const transport = isOnDeviceConfig(config)
-    ? onDeviceChatTransport(config, history, text, context)
-    : cloudChatTransport(config, history, text, context);
+    ? onDeviceChatTransport(config, turns, text, context)
+    : cloudChatTransport(config, turns, text, context);
 
   let shown = false;
   const target: CoachStream | undefined = stream && {

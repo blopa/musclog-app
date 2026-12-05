@@ -5,6 +5,8 @@ import {
   LONG_PAUSE_MS,
   OLD_TURN_MAX_CHARS,
   shortenForHistory,
+  stripLeadingTimeTags,
+  streamableReplyText,
   tagTurnsWithTime,
   timeTag,
   VERBATIM_TURNS,
@@ -96,5 +98,55 @@ describe('tagTurnsWithTime', () => {
     expect(history[0].content).toBe('hi');
     expect(out.history[0].content).toBe('hi');
     expect(out.userMessage).toBe('[2026-11-22 Sun 14:05] x');
+  });
+});
+
+describe('stripLeadingTimeTags', () => {
+  it('removes the tag the app puts on user turns when a reply starts with it', () => {
+    expect(stripLeadingTimeTags('[2026-12-05 Sat 00:58] The numbers show it.')).toBe(
+      'The numbers show it.'
+    );
+    expect(
+      stripLeadingTimeTags('[2026-12-05 Sat 00:58 · 3 days since the last message]\nWelcome back!')
+    ).toBe('Welcome back!');
+  });
+
+  it('removes a tag the model wrote slightly differently, and several in a row', () => {
+    expect(stripLeadingTimeTags('  [2026-12-05 00:58]  Hi')).toBe('Hi');
+    expect(stripLeadingTimeTags('[2026-12-05 Sat 00:58] [2026-12-05 Sat 00:59] Hi')).toBe('Hi');
+  });
+
+  it('leaves a reply alone when it does not start with a tag', () => {
+    const replies = [
+      'Your bench went up [2026-12-03 Thu 18:00] last week.',
+      '[Open in Musclog](https://musclog.app/open#workout=x)',
+      '[Note] eat more protein',
+      '',
+    ];
+    for (const reply of replies) {
+      expect(stripLeadingTimeTags(reply)).toBe(reply);
+    }
+  });
+});
+
+describe('streamableReplyText', () => {
+  it('shows nothing while a tag is still being written, then the text after it', () => {
+    const full = '[2026-12-05 Sat 00:58] The numbers';
+    const shown = Array.from({ length: full.length }, (_, i) =>
+      streamableReplyText(full.slice(0, i + 1))
+    );
+
+    expect(shown.slice(0, 22).every((text) => text === '')).toBe(true);
+    expect(shown.at(-1)).toBe('The numbers');
+    for (const text of shown) {
+      expect('The numbers'.startsWith(text)).toBe(true);
+    }
+  });
+
+  it('shows a reply that only starts like a tag once it is clearly something else', () => {
+    expect(streamableReplyText('[Open in')).toBe('');
+    expect(streamableReplyText('[Open in Musclog](')).toBe('[Open in Musclog](');
+    expect(streamableReplyText('[Übung')).toBe('[Übung');
+    expect(streamableReplyText('Great work')).toBe('Great work');
   });
 });

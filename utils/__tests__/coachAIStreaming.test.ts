@@ -223,6 +223,30 @@ describe('streaming coach replies', () => {
       }
     });
 
+    it('never shows a time tag a local model copied to the start of its reply', async () => {
+      const tagged = JSON.stringify({
+        msg4User: '[2026-12-05 Sat 00:58] Squats are great.',
+        remember_me: '',
+      });
+      mockCreate.mockResolvedValue(openAiChunks(...(tagged.match(/.{1,4}/gs) ?? [])));
+      const seen: string[] = [];
+
+      const result = await sendCoachMessage(
+        { ...openai, provider: 'local', baseUrl: 'http://localhost:1234/v1' },
+        [],
+        'tell me about squats',
+        'general',
+        { onText: (text) => seen.push(text) }
+      );
+
+      expect(result.msg4User).toBe('Squats are great.');
+      expect(seen.length).toBeGreaterThan(0);
+      for (const text of seen) {
+        expect(text).not.toContain('[');
+        expect(result.msg4User.startsWith(text)).toBe(true);
+      }
+    });
+
     it('throws, rather than saving a friendly error as the answer, when it fails after text was shown', async () => {
       mockCreate.mockResolvedValue(
         chunksThenFailure(pieces.slice(0, 4), Object.assign(new Error('boom'), { status: 500 }))

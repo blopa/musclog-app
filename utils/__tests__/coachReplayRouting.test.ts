@@ -236,11 +236,14 @@ type Prepared = {
 
 let prepared: Prepared[] = [];
 
-beforeAll(async () => {
+const freezeReplayClock = () =>
   jest.useFakeTimers({
     now: new Date(2026, 11, 4, 12, 0),
     doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'],
   });
+
+beforeAll(async () => {
+  freezeReplayClock();
 
   for (const c of cases) {
     setUpMocks(c);
@@ -373,7 +376,9 @@ describe('coach replay routing fixtures', () => {
   it('builds the today prompt deterministically with the mocks', async () => {
     for (const p of prepared) {
       setUpMocks(p.c);
+      freezeReplayClock();
       const again = await build(p.c);
+      jest.useRealTimers();
 
       expect(again).toBe(p.today);
       expect(p.today).toContain('Their recent workouts:');
