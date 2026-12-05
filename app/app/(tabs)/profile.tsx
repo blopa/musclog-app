@@ -287,6 +287,7 @@ export default function ProfileScreen() {
         fullName: data.fullName,
         email: data.email,
         gender: data.gender as Gender,
+        handedness: data.handedness ?? 'right',
         avatarIcon: data.avatarIcon || null,
         avatarColor: data.avatarColor || null,
       });
@@ -537,6 +538,7 @@ export default function ProfileScreen() {
                 email: dbUser.email || '',
                 dob: '',
                 gender: dbUser.gender,
+                handedness: dbUser.handedness,
                 avatarIcon: dbUser.avatarIcon,
                 avatarColor: dbUser.avatarColor,
                 trackCycle: isCycleActive,

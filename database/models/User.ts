@@ -6,6 +6,7 @@ import { AvatarIcon } from '@/types/AvatarIcon';
 import { ageForCalculations } from '@/utils/ageGate';
 
 export type Gender = 'male' | 'female' | 'other';
+export type Handedness = 'right' | 'left' | 'both';
 export type LiftingExperience = 'beginner' | 'intermediate' | 'advanced';
 export type FitnessGoal = 'hypertrophy' | 'strength' | 'endurance' | 'weight_loss' | 'general';
 export type WeightGoal = 'lose' | 'gain' | 'maintain';
@@ -15,6 +16,7 @@ export interface UserProfileUpdate {
   email?: string | null;
   dateOfBirth?: number | null;
   gender?: Gender;
+  handedness?: Handedness;
   fitnessGoal?: FitnessGoal;
   weightGoal?: WeightGoal;
   activityLevel?: number;
@@ -32,6 +34,7 @@ export default class User extends Model {
   @field('email') email?: string;
   @field('date_of_birth') dateOfBirth?: number | null;
   @field('gender') declare gender: Gender;
+  @field('handedness') private storedHandedness?: Handedness | null;
   @field('fitness_goal') declare fitnessGoal: FitnessGoal;
   @field('weight_goal') weightGoal?: WeightGoal;
   @field('activity_level') declare activityLevel: number;
@@ -44,6 +47,14 @@ export default class User extends Model {
   @field('created_at') declare createdAt: number;
   @field('updated_at') declare updatedAt: number;
   @field('deleted_at') deletedAt?: number;
+
+  get handedness(): Handedness {
+    return this.storedHandedness ?? 'right';
+  }
+
+  set handedness(value: Handedness) {
+    this.storedHandedness = value;
+  }
 
   getAge(): number {
     return ageForCalculations(this.dateOfBirth);
@@ -66,6 +77,10 @@ export default class User extends Model {
 
       if (data.gender !== undefined) {
         user.gender = data.gender;
+      }
+
+      if (data.handedness !== undefined) {
+        user.handedness = data.handedness;
       }
 
       if (data.fitnessGoal !== undefined) {
