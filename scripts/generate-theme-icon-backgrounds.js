@@ -5,7 +5,11 @@ const { Buffer } = require('node:buffer');
 const path = require('node:path');
 const sharp = require('sharp');
 
-const { themeIconBackgroundColor, themeIconFileName } = require('../constants/themeAppIcons');
+const {
+  DEFAULT_APP_ICON_THEME,
+  themeIconBackgroundColor,
+  themeIconFileName,
+} = require('../constants/themeAppIcons');
 const { THEME_DEFINITIONS, THEME_IDS } = require('../theme.registry');
 
 const RECOLOR_STOPS = [
@@ -28,6 +32,7 @@ const BADGE_PLACEMENT = Object.freeze({
 const BADGE_CANVAS = 1024;
 /** The badge art's disc, outline included, as a share of the art's width (79 of 160). */
 const BADGE_ART_RADIUS = 79 / 160;
+const BACKDROP_SHADE = Object.freeze({ top: 0.4, bottom: 0.35 });
 const PALETTE_THEME_ID_OVERRIDES = {
   'kinetic-depth': 'kinetic-light',
   'kinetic-light': 'kinetic-depth',
@@ -123,6 +128,33 @@ async function supporterLayers(placement, { badgePath, textPath, width, height }
   ];
 }
 
+function shadeColor(hex, share) {
+  const channels = parseHexColor(hex).map((channel) => Math.round(channel * (1 - share)));
+
+  return `#${channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
+}
+
+function iosBackdropColors(themeId) {
+  if (themeId !== DEFAULT_APP_ICON_THEME) {
+    const surface = themeIconBackgroundColor(themeId);
+
+    return { top: surface, bottom: surface };
+  }
+
+  const { palette } = THEME_DEFINITIONS[PALETTE_THEME_ID_OVERRIDES[themeId] ?? themeId];
+
+  return {
+    top: shadeColor(palette[RECOLOR_STOPS[0].token], BACKDROP_SHADE.top),
+    bottom: shadeColor(palette[RECOLOR_STOPS[1].token], BACKDROP_SHADE.bottom),
+  };
+}
+
+function backdropSvg({ top, bottom }, width, height) {
+  return Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><defs><linearGradient id="backdrop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs><rect width="${width}" height="${height}" fill="url(#backdrop)"/></svg>`
+  );
+}
+
 async function generateThemeIconBackgrounds(options = {}) {
   const repositoryRoot = path.dirname(require.resolve('../theme.registry'));
   const sourcePath = options.sourcePath ?? path.join(repositoryRoot, 'assets', 'icon-bg-color.png');
@@ -185,11 +217,11 @@ async function generateThemeIconBackgrounds(options = {}) {
       sharp(pixels, { raw: { channels: 4, height: info.height, width: info.width } })
         .composite(layers)
         .png();
-    // iOS rejects transparent app icons, so the alternate-icon set ships a copy flattened onto
-    // the theme's own surface (the Android adaptive background too).
+
     const flatten = (artwork, outputPath) =>
-      sharp(artwork)
-        .flatten({ background: themeIconBackgroundColor(themeId) })
+      sharp(backdropSvg(iosBackdropColors(themeId), info.width, info.height))
+        .composite([{ input: artwork }])
+        .removeAlpha()
         .png()
         .toFile(outputPath);
 
@@ -199,9 +231,11 @@ async function generateThemeIconBackgrounds(options = {}) {
       await compose(
         badged ? [{ input: glassEffectPath, blend: 'over' }, ...adaptiveBadge] : plainLayers
       ).toFile(outputPath);
+
       const opaqueSource = badged
         ? await compose([{ input: glassEffectPath, blend: 'over' }, ...opaqueBadge]).toBuffer()
         : outputPath;
+
       await flatten(opaqueSource, path.join(opaqueDirectory, fileName));
       generated.push(outputPath);
     }
@@ -224,5 +258,6 @@ module.exports = {
   BADGE_PLACEMENT,
   generateThemeIconBackgrounds,
   interpolateColor,
+  iosBackdropColors,
   recolorPixels,
 };
