@@ -1,8 +1,21 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
+
+import { recordRestGameStreak } from '@/services/restGameHighscore';
+import { trainingRules } from '@/utils/rules/training';
 
 import { RestGame } from '../RestGame';
 
 let mockHandedness: 'left' | 'right' | 'both' | undefined;
+let mockHighscore: number | null = null;
+let mockFrame: (() => void) | null = null;
+let mockTap: (() => void) | null = null;
+
+jest.mock('@/hooks/useRestGameHighscore', () => ({
+  useRestGameHighscore: () => mockHighscore,
+}));
+jest.mock('@/services/restGameHighscore', () => ({
+  recordRestGameStreak: jest.fn(),
+}));
 
 jest.mock('expo-haptics', () => ({
   impactAsync: jest.fn(),
@@ -28,21 +41,53 @@ jest.mock('@/components/loggy/animated/loggyPoses', () => ({
     },
   },
 }));
-jest.mock('react-native-worklets', () => ({ scheduleOnRN: jest.fn() }));
+jest.mock('react-native-worklets', () => ({
+  scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args),
+}));
 jest.mock('react-native-reanimated', () => {
   const React = require('react');
   return {
     __esModule: true,
     default: { View: ({ children }: { children: React.ReactNode }) => <div>{children}</div> },
-    useSharedValue: (value: unknown) => ({ value }),
+    useSharedValue: (value: unknown) => {
+      const [shared] = React.useState(() => ({
+        value,
+        set(next: unknown) {
+          this.value = next;
+        },
+      }));
+
+      return shared;
+    },
     useAnimatedStyle: () => ({}),
-    useFrameCallback: jest.fn(),
+    useFrameCallback: (callback: () => void) => {
+      mockFrame = callback;
+    },
   };
 });
 jest.mock('react-native-gesture-handler', () => ({
-  Gesture: { Tap: () => ({ onBegin: () => ({}) }) },
+  Gesture: {
+    Tap: () => ({
+      onBegin: (handler: () => void) => {
+        mockTap = handler;
+
+        return {};
+      },
+    }),
+  },
   GestureDetector: ({ children }: { children: React.ReactNode }) => children,
 }));
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockHighscore = null;
+  mockFrame = null;
+  mockTap = null;
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
 
 test('offers a labelled game and timing hint', () => {
   render(<RestGame />);
@@ -60,4 +105,41 @@ test.each([
   render(<RestGame />);
   const row = screen.getByTestId('loggy').parentElement;
   expect(row?.style.flexDirection).toBe(direction);
+});
+
+test('shows the high score once it is known', () => {
+  mockHighscore = 7;
+  render(<RestGame />);
+  expect(screen.getByText('trainingFlow.restGame.highscore')).toBeTruthy();
+});
+
+test('leaves the high score out until it has been read', () => {
+  render(<RestGame />);
+  expect(screen.queryByText('trainingFlow.restGame.highscore')).toBeNull();
+});
+
+test('records a perfect tap as the streak of the game', () => {
+  jest.spyOn(Math, 'random').mockReturnValue(0);
+  let now = 1_000;
+  jest.spyOn(Date, 'now').mockImplementation(() => now);
+  render(<RestGame />);
+  act(() => mockFrame?.());
+
+  now += trainingRules.restGame.qteMinMs;
+  act(() => mockTap?.());
+
+  expect(recordRestGameStreak).toHaveBeenCalledWith(1);
+});
+
+test('does not record a missed tap', () => {
+  jest.spyOn(Math, 'random').mockReturnValue(0);
+  let now = 1_000;
+  jest.spyOn(Date, 'now').mockImplementation(() => now);
+  render(<RestGame />);
+  act(() => mockFrame?.());
+
+  now += trainingRules.restGame.qteMinMs + 60_000;
+  act(() => mockTap?.());
+
+  expect(recordRestGameStreak).not.toHaveBeenCalled();
 });

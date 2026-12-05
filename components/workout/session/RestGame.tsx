@@ -13,9 +13,11 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { LOGGY_POSES } from '@/components/loggy/animated/loggyPoses';
 import { LoggyPose } from '@/components/LoggyPose';
 import { useIsCramped } from '@/hooks/useIsCramped';
+import { useRestGameHighscore } from '@/hooks/useRestGameHighscore';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { useUser } from '@/hooks/useUser';
+import { recordRestGameStreak } from '@/services/restGameHighscore';
 import { addOpacityToHex } from '@/theme.tokens';
 import {
   advance,
@@ -74,6 +76,7 @@ export function RestGame() {
   const cramped = useIsCramped();
   const { restTimerHaptics } = useSettings();
   const { user } = useUser();
+  const highscore = useRestGameHighscore();
   const [feedback, setFeedback] = useState<Result | null>(null);
   const [streak, setStreak] = useState(0);
   const [bands, setBands] = useState<ThresholdBands | null>(null);
@@ -88,8 +91,11 @@ export function RestGame() {
     (result: Result | null, count: number) => {
       setFeedback(result);
       setStreak(count);
-      if (result && result !== 'miss' && restTimerHaptics) {
-        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+      if (result && result !== 'miss') {
+        void recordRestGameStreak(count);
+        if (restTimerHaptics) {
+          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+        }
       }
     },
     [restTimerHaptics]
@@ -159,7 +165,7 @@ export function RestGame() {
           }
         }}
         accessibilityLabel={t('trainingFlow.restGame.hint')}
-        className="w-full items-center"
+        className="w-full items-center gap-2"
         style={{ minHeight: 48 }}
       >
         <View
@@ -196,9 +202,16 @@ export function RestGame() {
             <Text className="font-semibold text-text-primary">
               {feedback ? t(RESULT_KEYS[feedback]) : ' '}
             </Text>
-            <Text className="tabular-nums text-text-secondary">
-              {t('trainingFlow.restGame.streak', { count: streak })}
-            </Text>
+            <View className="items-center">
+              <Text className="tabular-nums text-text-secondary">
+                {t('trainingFlow.restGame.streak', { count: streak })}
+              </Text>
+              {highscore !== null ? (
+                <Text className="tabular-nums text-text-secondary">
+                  {t('trainingFlow.restGame.highscore', { count: highscore })}
+                </Text>
+              ) : null}
+            </View>
           </View>
         </View>
         <Text className="text-text-secondary">{t('trainingFlow.restGame.hint')}</Text>

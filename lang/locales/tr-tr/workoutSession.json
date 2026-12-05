@@ -261,7 +261,8 @@
       "perfect": "Mükemmel",
       "good": "İyi",
       "miss": "Kaçırdın",
-      "streak": "Seri: {{count}}"
+      "streak": "Seri: {{count}}",
+      "highscore": "En yüksek skor: {{count}}"
     }
   },
   "weeklyReview": {

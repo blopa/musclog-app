@@ -261,7 +261,8 @@
       "perfect": "Perfetto",
       "good": "Bene",
       "miss": "Mancato",
-      "streak": "Serie: {{count}}"
+      "streak": "Serie: {{count}}",
+      "highscore": "Record: {{count}}"
     }
   },
   "weeklyReview": {

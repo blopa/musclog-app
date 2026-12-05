@@ -261,7 +261,8 @@
       "perfect": "Отлично",
       "good": "Хорошо",
       "miss": "Мимо",
-      "streak": "Серия: {{count}}"
+      "streak": "Серия: {{count}}",
+      "highscore": "Рекорд: {{count}}"
     }
   },
   "weeklyReview": {
