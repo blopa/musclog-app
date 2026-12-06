@@ -1,83 +1,12 @@
-import { type Permission, PermissionsAndroid, Platform } from 'react-native';
+import { Platform } from 'react-native';
 
 import { witMotionClient } from '@/modules/witmotion-ble';
-import type {
-  WitMotionAdapterState,
-  WitMotionAuthorization,
-  WitMotionLink,
-} from '@/modules/witmotion-ble/src/types';
-import {
-  ANDROID_NEARBY_DEVICES_API,
-  type BluetoothAccess,
-} from '@/utils/devices/bluetoothReadiness';
+import type { WitMotionAdapterState, WitMotionLink } from '@/modules/witmotion-ble/src/types';
 
+import { readBluetoothAccess, requestBluetoothAccess } from './bluetoothAccess';
 import type { SensorTransport } from './types';
 
-let androidBlocked = false;
 const linkListeners = new Set<(link: WitMotionLink) => void>();
-
-function androidPermissions(): Permission[] {
-  return Number(Platform.Version) >= ANDROID_NEARBY_DEVICES_API
-    ? [
-        PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN,
-        PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT,
-      ]
-    : [PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION];
-}
-
-function iosAccess(authorization: WitMotionAuthorization | null): BluetoothAccess {
-  switch (authorization) {
-    case 'allowedAlways':
-      return 'granted';
-    case 'notDetermined':
-      return 'notDetermined';
-    case 'denied':
-    case 'restricted':
-      return 'blocked';
-    case null:
-      return 'unsupported';
-  }
-}
-
-async function readAccess(): Promise<BluetoothAccess> {
-  if (Platform.OS === 'ios') {
-    return iosAccess(witMotionClient.authorization());
-  }
-
-  if (Platform.OS !== 'android') {
-    return 'unsupported';
-  }
-
-  const checks = await Promise.all(
-    androidPermissions().map((permission) => PermissionsAndroid.check(permission))
-  );
-  if (checks.every(Boolean)) {
-    androidBlocked = false;
-    return 'granted';
-  }
-
-  return androidBlocked ? 'blocked' : 'notDetermined';
-}
-
-async function requestAccess(): Promise<BluetoothAccess> {
-  if (Platform.OS === 'ios') {
-    return iosAccess(await witMotionClient.requestAuthorization());
-  }
-
-  if (Platform.OS !== 'android') {
-    return 'unsupported';
-  }
-
-  const permissions = androidPermissions();
-  const results = await PermissionsAndroid.requestMultiple(permissions);
-  if (permissions.every((permission) => results[permission] === 'granted')) {
-    androidBlocked = false;
-    return 'granted';
-  }
-
-  androidBlocked = permissions.some((permission) => results[permission] === 'never_ask_again');
-  return androidBlocked ? 'blocked' : 'denied';
-}
 
 function subscribeAdapter(callback: (state: WitMotionAdapterState) => void) {
   let last = witMotionClient.watchAdapter();
@@ -109,8 +38,8 @@ function failLink(attemptId: string, deviceId: string, error: unknown) {
 }
 
 export const witMotionTransport: SensorTransport = {
-  readAccess,
-  requestAccess,
+  readAccess: readBluetoothAccess,
+  requestAccess: requestBluetoothAccess,
   requestEnableAdapter:
     Platform.OS === 'android' ? () => witMotionClient.requestEnableBluetooth() : undefined,
   readAdapter: () => witMotionClient.watchAdapter(),

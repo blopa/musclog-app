@@ -3,6 +3,37 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## Health sync brought back deleted weights and overwrote edited ones (2026-12-06)
+
+**Symptom**: a weight or body-fat entry the person deleted in Musclog came back on the next Health
+Connect or HealthKit sync, and a value they had edited was replaced by the health app's old value.
+
+**Cause**: the import looked up local rows with `deleted_at = null`, so a soft-deleted row with the
+same external id looked new and was inserted again. For a live row, any difference made the health
+value win, with no sense of which side changed last. The same weigh-in written by two apps (a scale
+app plus a hand entry) was also imported as a second row.
+
+**Fix**: the lookup includes soft-deleted rows, and a deleted match is skipped (counted as
+`skipped`); the removal pass walks only live rows. A live row is updated only when the health
+record's `lastModifiedTime` is newer than the local row's `updatedAt`. A record with no usable
+`lastModifiedTime` never overwrites a local value. (The plan compared against a value stored at
+import time, but no column holds one, so this needs no schema change.) Before inserting a weight or
+body fat, the import looks for a twin through `findMatchingMetric` (`utils/scales/weighInMatch.ts`,
+tolerances in `data/rules/nutrition.json` → `scale`), deleted rows included, and skips it. A reading
+that came from a scale is written back as scale-recorded: Health Connect `recordingMethod`
+automatic with `device.type` scale, HealthKit `HKMetadataKeyWasUserEntered: false` (`recording:
+'scale'`, set by `UserMetricService` when a row carries `scale_reading_id`).
+
+Also in this change: `AddUserMetricEntryModal` created weight, body fat, height and mood rows on
+every save with their defaults (70 kg, 15 %, 170 cm, mood 3). It now creates only the rows the
+person changed, through `UserMetricService.createMetrics` (`utils/userMetricEntry.ts`), and Save
+stays disabled until something is changed.
+
+**Pinned by** `services/__tests__/healthConnectFitnessSync.test.ts`,
+`services/__tests__/healthConnectFitnessSync.ios.test.ts`,
+`database/services/__tests__/UserMetricServiceScale.integration.test.ts`,
+`utils/__tests__/userMetricEntry.test.ts`, `components/modals/__tests__/AddUserMetricEntryModal.dom.test.tsx`.
+
 ## Cycle setup threw a ZodError for a typed length outside the schema (2026-12-06)
 
 **Symptom** (Sentry WORKOUT-KY, Android 2.19.14+381, three events, `CycleSetup.handleFinish`, title

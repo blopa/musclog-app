@@ -84,6 +84,7 @@ export const RESTORE_ORDER: string[] = [
   'food_portions',
   'supplements',
   'ble_devices',
+  'scale_readings',
   'gyms',
   'meals',
   'workout_templates',

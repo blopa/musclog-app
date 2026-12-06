@@ -52,6 +52,7 @@ export default class UserMetric extends Model {
   @field('unit') unitRaw?: string;
   @field('date') declare date: number;
   @field('timezone') declare timezone: string;
+  @field('scale_reading_id') scaleReadingId?: string;
   @field('created_at') declare createdAt: number;
   @field('updated_at') declare updatedAt: number;
   @field('deleted_at') deletedAt?: number;

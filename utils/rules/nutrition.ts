@@ -15,6 +15,14 @@ const macroSplit = z
 const gramsPerKg = z.number().min(0.8).max(3.5);
 const share = z.number().gt(0).lt(1);
 
+const range = (minLow: number, minHigh: number, maxLow: number, maxHigh: number) =>
+  z
+    .strictObject({
+      min: z.number().min(minLow).max(minHigh),
+      max: z.number().min(maxLow).max(maxHigh),
+    })
+    .refine((bounds) => bounds.min < bounds.max, { message: 'min must be below max' });
+
 const nutritionRulesSchema = z.strictObject({
   minCalories: z.strictObject({
     female: z.number().int().min(1000).max(3000),
@@ -64,6 +72,25 @@ const nutritionRulesSchema = z.strictObject({
     .refine((rules) => rules.minDaysWithNutrition <= rules.lookbackDays, {
       message: 'minDaysWithNutrition cannot exceed lookbackDays',
     }),
+  scale: z.strictObject({
+    weightKg: range(10, 50, 150, 500),
+    impedanceOhm: range(50, 300, 800, 3000),
+    stableRepeatMs: z.number().int().min(200).max(5000),
+    duplicate: z.strictObject({
+      sameScaleWindowMinutes: z.number().min(0.5).max(30),
+      sameScaleDeltaKg: z.number().min(0.01).max(1),
+      metricWindowMinutes: z.number().min(0.5).max(60),
+      metricDeltaKg: z.number().min(0.01).max(1),
+      metricBodyFatDeltaPercent: z.number().min(0.01).max(2),
+    }),
+    household: z.strictObject({
+      deltaKg: z.number().min(1).max(20),
+      deltaShare: share,
+      withinDays: z.number().int().min(1).max(90),
+      pendingPurgeDays: z.number().int().min(1).max(60),
+    }),
+    memoryTimestampMaxAgeDays: z.number().int().min(1).max(3650),
+  }),
 });
 
 export type NutritionRules = z.infer<typeof nutritionRulesSchema>;

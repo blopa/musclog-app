@@ -173,6 +173,7 @@ The source of truth for user-facing features that ship today, grouped by area.
 - Custom body measurements: waist, chest, arms, hips, thighs, calves, neck, shoulders, and any custom metric
 - Full metric history with trend visualization
 - Automatic metric/imperial unit conversion throughout
+- Adding a body-metrics entry saves only the metrics you changed (weight, body fat, height, mood) instead of all four; Health Connect and Apple Health imports no longer bring back a weight you deleted or replace one you edited.
 - Weight projection from your logged trend and calorie target (optional; a calculation, not an AI request)
 
 ---

@@ -1,6 +1,6 @@
 import { Q } from '@nozbe/watermelondb';
 import type { RecordResult, RecordType } from 'react-native-health-connect';
-import { RecordingMethod } from 'react-native-health-connect';
+import { DeviceType, RecordingMethod } from 'react-native-health-connect';
 
 import {
   CONNECT_HEALTH_DATA_SETTING_TYPE,
@@ -13,6 +13,13 @@ import Setting from '@/database/models/Setting';
 import UserMetric, { type UserMetricType } from '@/database/models/UserMetric';
 import { localDayStartMs } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
+import { nutritionRules } from '@/utils/rules/nutrition';
+import {
+  findMatchingMetric,
+  type MetricMatchKind,
+  metricQueryRange,
+  type MetricRow,
+} from '@/utils/scales/weighInMatch';
 
 import { healthConnectService } from './healthConnect';
 import { RETRY_CONFIG } from './healthConnectErrors';
@@ -41,6 +48,52 @@ type TransformedMetric = {
   timezone: string;
   externalId: string | undefined;
 };
+
+type ImportedMetric = TransformedMetric & { lastModifiedMs: number | null };
+
+const TWIN_KIND_BY_TYPE: Partial<Record<string, MetricMatchKind>> = {
+  [MetricType.WEIGHT]: 'weight',
+  [MetricType.BODY_FAT]: 'bodyFat',
+};
+
+async function hasTwinFromAnotherSource(record: TransformedMetric): Promise<boolean> {
+  const kind = TWIN_KIND_BY_TYPE[record.type];
+  if (!kind) {
+    return false;
+  }
+
+  const { fromMs, toMs } = metricQueryRange(record.date, nutritionRules.scale);
+  const rows = await database
+    .get<UserMetric>('user_metrics')
+    .query(
+      Q.where('type', record.type as string),
+      Q.where('date', Q.gte(fromMs)),
+      Q.where('date', Q.lte(toMs))
+    )
+    .fetch();
+
+  const candidates: MetricRow[] = await Promise.all(
+    rows.map(async (row) => {
+      const { value } = await row.getDecrypted();
+
+      return {
+        id: row.id,
+        measuredAt: row.date,
+        value,
+        deleted: row.deletedAt != null,
+      };
+    })
+  );
+
+  return (
+    findMatchingMetric(
+      { measuredAt: record.date, value: record.value },
+      candidates,
+      kind,
+      nutritionRules.scale
+    ) !== null
+  );
+}
 
 async function isSettingEnabled(type: string): Promise<boolean> {
   const settings = await database
@@ -84,6 +137,7 @@ export interface UserMetricWriteParams {
   type: string;
   value: number;
   date: number;
+  recording?: 'scale';
 }
 
 export async function writeUserMetricToHealthConnect(
@@ -110,11 +164,19 @@ export async function writeUserMetricToHealthConnect(
 
   try {
     const time = TimestampConverter.unixToIso(params.date);
-    const metadata = {
-      clientRecordId: params.metricId,
-      dataOrigin: 'Musclog',
-      recordingMethod: RecordingMethod.RECORDING_METHOD_MANUAL_ENTRY,
-    };
+    const metadata =
+      params.recording === 'scale'
+        ? {
+            clientRecordId: params.metricId,
+            dataOrigin: 'Musclog',
+            recordingMethod: RecordingMethod.RECORDING_METHOD_AUTOMATICALLY_RECORDED,
+            device: { type: DeviceType.TYPE_SCALE },
+          }
+        : {
+            clientRecordId: params.metricId,
+            dataOrigin: 'Musclog',
+            recordingMethod: RecordingMethod.RECORDING_METHOD_MANUAL_ENTRY,
+          };
 
     let record: any;
 
@@ -411,7 +473,7 @@ async function syncOneMetricType(
 
   counts.totalRead = allHcRecords.length;
 
-  const hcMap = new Map<string, TransformedMetric>();
+  const hcMap = new Map<string, ImportedMetric>();
   for (const hcRecord of allHcRecords) {
     try {
       const transformed = transformer(hcRecord);
@@ -426,7 +488,12 @@ async function syncOneMetricType(
         continue;
       }
 
-      hcMap.set(externalId, { ...transformed, externalId });
+      const lastModified = Date.parse(hcRecord.metadata?.lastModifiedTime ?? '');
+      hcMap.set(externalId, {
+        ...transformed,
+        externalId,
+        lastModifiedMs: Number.isFinite(lastModified) ? lastModified : null,
+      });
     } catch {
       counts.skipped++;
     }
@@ -442,7 +509,6 @@ async function syncOneMetricType(
     .query(
       Q.where('type', expectedMetricType as string),
       Q.where('external_id', Q.notEq(null)),
-      Q.where('deleted_at', Q.eq(null)),
       Q.where('date', Q.gte(timeRange.startTime)),
       Q.where('date', Q.lte(timeRange.endTime))
     )
@@ -457,10 +523,22 @@ async function syncOneMetricType(
 
   const HC_INDEXING_GRACE_MS = 30 * 60 * 1000; // 30 min — newly-written records may not be indexed yet
 
+  const twinned = new Set<string>();
+  for (const [externalId, record] of hcMap.entries()) {
+    if (!localByExternalId.has(externalId) && (await hasTwinFromAnotherSource(record))) {
+      twinned.add(externalId);
+    }
+  }
+
   const now = Date.now();
   await database.write(async () => {
     for (const [externalId, record] of hcMap.entries()) {
       const existing = localByExternalId.get(externalId);
+
+      if (existing?.deletedAt != null || twinned.has(externalId)) {
+        counts.skipped++;
+        continue;
+      }
 
       if (!existing) {
         const encrypted = await encryptUserMetricFields({
@@ -480,8 +558,10 @@ async function syncOneMetricType(
         });
         counts.written++;
       } else {
+        const changedAtSource =
+          record.lastModifiedMs !== null && record.lastModifiedMs > existing.updatedAt;
         const decrypted = await existing.getDecrypted();
-        if (Math.abs(decrypted.value - record.value) > 0.0001) {
+        if (changedAtSource && Math.abs(decrypted.value - record.value) > 0.0001) {
           const encrypted = await encryptUserMetricFields({
             value: record.value,
             unit: record.unit,
@@ -506,7 +586,7 @@ async function syncOneMetricType(
     //  2. Grace period — records created recently may not be indexed by HC yet.
     if (allHcRecords.length > 0) {
       for (const [localExternalId, localMetric] of localByExternalId.entries()) {
-        if (!hcMap.has(localExternalId)) {
+        if (!hcMap.has(localExternalId) && localMetric.deletedAt == null) {
           if (now - (localMetric.createdAt ?? 0) < HC_INDEXING_GRACE_MS) {
             continue;
           }

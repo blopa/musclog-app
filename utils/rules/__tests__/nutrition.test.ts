@@ -48,6 +48,23 @@ describe('nutrition rules', () => {
     expect(nutritionRules.protein.minFatCalorieShare).toBe(0.15);
   });
 
+  it('pins the smart scale rules', () => {
+    expect(nutritionRules.scale).toEqual({
+      weightKg: { min: 20, max: 300 },
+      impedanceOhm: { min: 150, max: 1200 },
+      stableRepeatMs: 1000,
+      duplicate: {
+        sameScaleWindowMinutes: 3,
+        sameScaleDeltaKg: 0.1,
+        metricWindowMinutes: 10,
+        metricDeltaKg: 0.1,
+        metricBodyFatDeltaPercent: 0.2,
+      },
+      household: { deltaKg: 3, deltaShare: 0.04, withinDays: 14, pendingPurgeDays: 7 },
+      memoryTimestampMaxAgeDays: 365,
+    });
+  });
+
   it('exports constants equal to the rules', () => {
     expect(MIN_CALORIES_FEMALE).toBe(1200);
     expect(MIN_CALORIES_MALE).toBe(1500);
@@ -65,6 +82,15 @@ describe('nutrition rules', () => {
     ['minimum fat share too low', (raw: any) => (raw.protein.minFatCalorieShare = 0.05)],
     ['underweight BMI too high', (raw: any) => (raw.underweightBmi = 25)],
     ['unknown top-level key', (raw: any) => (raw.surprise = true)],
+    ['scale weight bounds inverted', (raw: any) => (raw.scale.weightKg.min = 400)],
+    ['scale weight maximum below range', (raw: any) => (raw.scale.weightKg.max = 100)],
+    ['scale impedance bounds inverted', (raw: any) => (raw.scale.impedanceOhm.min = 900)],
+    ['household share at 100 percent', (raw: any) => (raw.scale.household.deltaShare = 1)],
+    [
+      'scale duplicate window not positive',
+      (raw: any) => (raw.scale.duplicate.sameScaleWindowMinutes = 0),
+    ],
+    ['unknown scale key', (raw: any) => (raw.scale.surprise = true)],
     [
       'minimum days above lookback',
       (raw: any) => {

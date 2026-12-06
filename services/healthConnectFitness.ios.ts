@@ -21,6 +21,13 @@ import Setting from '@/database/models/Setting';
 import UserMetric, { type UserMetricType } from '@/database/models/UserMetric';
 import { localDayStartMs } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
+import { nutritionRules } from '@/utils/rules/nutrition';
+import {
+  findMatchingMetric,
+  type MetricMatchKind,
+  metricQueryRange,
+  type MetricRow,
+} from '@/utils/scales/weighInMatch';
 
 import { RETRY_CONFIG } from './healthConnectErrors';
 import {
@@ -139,6 +146,15 @@ export interface UserMetricWriteParams {
   type: string;
   value: number;
   date: number;
+  recording?: 'scale';
+}
+
+function sampleMetadata(params: UserMetricWriteParams): Record<string, unknown> {
+  if (params.recording === 'scale') {
+    return { HKExternalUUID: params.metricId, HKMetadataKeyWasUserEntered: false };
+  }
+
+  return { HKExternalUUID: params.metricId };
 }
 
 export async function writeUserMetricToHealthConnect(
@@ -163,7 +179,7 @@ export async function writeUserMetricToHealthConnect(
         params.value,
         start,
         end,
-        { HKExternalUUID: params.metricId } as any
+        sampleMetadata(params) as any
       );
       return s?.uuid;
     }
@@ -179,7 +195,7 @@ export async function writeUserMetricToHealthConnect(
         HeightConverter.cmToMeters(params.value),
         start,
         end,
-        { HKExternalUUID: params.metricId } as any
+        sampleMetadata(params) as any
       );
       return s?.uuid;
     }
@@ -195,7 +211,7 @@ export async function writeUserMetricToHealthConnect(
         params.value,
         start,
         end,
-        { HKExternalUUID: params.metricId } as any
+        sampleMetadata(params) as any
       );
       return s?.uuid;
     }
@@ -211,7 +227,7 @@ export async function writeUserMetricToHealthConnect(
         params.value,
         start,
         end,
-        { HKExternalUUID: params.metricId } as any
+        sampleMetadata(params) as any
       );
       return s?.uuid;
     }
@@ -394,6 +410,38 @@ async function syncMetricTypeWithRetry(
   throw lastError;
 }
 
+const CROSS_SOURCE_MATCH_KINDS: Partial<Record<MetricType, MetricMatchKind>> = {
+  [MetricType.WEIGHT]: 'weight',
+  [MetricType.BODY_FAT]: 'bodyFat',
+};
+
+async function findCrossSourceCandidates(
+  metricType: MetricType,
+  measuredAt: number
+): Promise<MetricRow[]> {
+  const { fromMs, toMs } = metricQueryRange(measuredAt, nutritionRules.scale);
+  const rows = await database
+    .get<UserMetric>('user_metrics')
+    .query(
+      Q.where('type', metricType as UserMetricType),
+      Q.where('date', Q.gte(fromMs)),
+      Q.where('date', Q.lte(toMs))
+    )
+    .fetch();
+
+  return Promise.all(
+    rows.map(async (row) => {
+      const decrypted = await row.getDecrypted();
+      return {
+        id: row.id,
+        measuredAt: row.date,
+        value: decrypted.value,
+        deleted: row.deletedAt != null,
+      };
+    })
+  );
+}
+
 async function syncOneMetricType(
   def: (typeof HK_METRICS)[number],
   timeRange: { startTime: number; endTime: number },
@@ -444,22 +492,29 @@ async function syncOneMetricType(
     }
   }
 
-  const localMetrics = await database
+  const metricRowsInRange = await database
     .get<UserMetric>('user_metrics')
     .query(
       Q.where('type', def.metricType as UserMetricType),
-      Q.where('deleted_at', Q.eq(null)),
       Q.where('date', Q.gte(timeRange.startTime)),
       Q.where('date', Q.lte(timeRange.endTime))
     )
     .fetch();
 
-  const localByExternalId = new Map<string, UserMetric>();
-  for (const m of localMetrics) {
-    if (m.externalId) {
-      localByExternalId.set(m.externalId, m);
+  const anyByExternalId = new Map<string, UserMetric>();
+  const liveByExternalId = new Map<string, UserMetric>();
+  for (const m of metricRowsInRange) {
+    if (!m.externalId) {
+      continue;
+    }
+
+    anyByExternalId.set(m.externalId, m);
+    if (!m.deletedAt) {
+      liveByExternalId.set(m.externalId, m);
     }
   }
+
+  const crossSourceKind = CROSS_SOURCE_MATCH_KINDS[def.metricType];
 
   const HC_INDEXING_GRACE_MS = 30 * 60 * 1000;
 
@@ -467,47 +522,49 @@ async function syncOneMetricType(
     const now = Date.now();
 
     for (const [externalId, record] of hkMap.entries()) {
-      const existing = localByExternalId.get(externalId);
+      const known = anyByExternalId.get(externalId);
+      if (known) {
+        if (known.deletedAt) {
+          counts.skipped++;
+        }
 
-      if (!existing) {
-        const encrypted = await encryptUserMetricFields({
-          value: record.value,
-          unit: record.unit,
-          date: record.date,
-        });
-        await database.get<UserMetric>('user_metrics').create((metric) => {
-          metric.type = record.type as UserMetricType;
-          metric.externalId = externalId;
-          metric.valueRaw = encrypted.value;
-          metric.unitRaw = encrypted.unit;
-          metric.date = record.date;
-          metric.timezone = record.timezone;
-          metric.createdAt = now;
-          metric.updatedAt = now;
-        });
-        counts.written++;
-      } else {
-        const decrypted = await existing.getDecrypted();
-        if (Math.abs(decrypted.value - record.value) > 0.0001) {
-          const encrypted = await encryptUserMetricFields({
-            value: record.value,
-            unit: record.unit,
-            date: record.date,
-          });
-          await existing.update((m) => {
-            m.valueRaw = encrypted.value;
-            m.unitRaw = encrypted.unit;
-            m.date = record.date;
-            m.timezone = record.timezone;
-            m.updatedAt = now;
-          });
-          counts.updated++;
+        continue;
+      }
+
+      if (crossSourceKind) {
+        const candidates = await findCrossSourceCandidates(def.metricType, record.date);
+        const match = findMatchingMetric(
+          { measuredAt: record.date, value: record.value },
+          candidates,
+          crossSourceKind,
+          nutritionRules.scale
+        );
+        if (match) {
+          counts.skipped++;
+          continue;
         }
       }
+
+      const encrypted = await encryptUserMetricFields({
+        value: record.value,
+        unit: record.unit,
+        date: record.date,
+      });
+      await database.get<UserMetric>('user_metrics').create((metric) => {
+        metric.type = record.type as UserMetricType;
+        metric.externalId = externalId;
+        metric.valueRaw = encrypted.value;
+        metric.unitRaw = encrypted.unit;
+        metric.date = record.date;
+        metric.timezone = record.timezone;
+        metric.createdAt = now;
+        metric.updatedAt = now;
+      });
+      counts.written++;
     }
 
     if (samples.length > 0) {
-      for (const [localExternalId, localMetric] of localByExternalId.entries()) {
+      for (const [localExternalId, localMetric] of liveByExternalId.entries()) {
         if (!hkMap.has(localExternalId)) {
           if (now - (localMetric.createdAt ?? 0) < HC_INDEXING_GRACE_MS) {
             continue;

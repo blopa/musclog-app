@@ -28,6 +28,8 @@
     "services",
     "types",
     "utils",
+    "vendor/ble-scale-sync/src",
+    "vendor/ble-scale-sync/shims",
     "widgets"
   ],
   "exclude": [

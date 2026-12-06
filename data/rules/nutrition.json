@@ -35,5 +35,19 @@
     "lookbackDays": 30,
     "minDaysWithNutrition": 7,
     "minWeightEntries": 2
+  },
+  "scale": {
+    "weightKg": { "min": 20, "max": 300 },
+    "impedanceOhm": { "min": 150, "max": 1200 },
+    "stableRepeatMs": 1000,
+    "duplicate": {
+      "sameScaleWindowMinutes": 3,
+      "sameScaleDeltaKg": 0.1,
+      "metricWindowMinutes": 10,
+      "metricDeltaKg": 0.1,
+      "metricBodyFatDeltaPercent": 0.2
+    },
+    "household": { "deltaKg": 3, "deltaShare": 0.04, "withinDays": 14, "pendingPurgeDays": 7 },
+    "memoryTimestampMaxAgeDays": 365
   }
 }

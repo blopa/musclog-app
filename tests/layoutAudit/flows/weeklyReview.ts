@@ -52,6 +52,7 @@ export const weeklyReviewFlow: FlowRunner = async (ctx) => {
     'weekly-review (log weight)',
     async () => {
       await ctx.overlay('weekly-review (log weight)');
+      await clickTopmost(button(ctx.copy('common', ['common', 'a11y', 'increase'])));
       await clickTopmost(button(ctx.copy('bodyMetrics', ['bodyMetrics', 'addEntry', 'saveEntry'])));
       await ctx.settle(1500);
     }

@@ -1,6 +1,6 @@
 export const DEFAULT_BATCH_SIZE = 5;
 
-export const CURRENT_DATABASE_VERSION = 40;
+export const CURRENT_DATABASE_VERSION = 41;
 
 export const ENABLE_DB_LOSS_DETECTION = true;
 
@@ -49,6 +49,10 @@ export const REPAIR_DESCRIPTORS = {
   },
   nutritionLogs: {
     rootTable: 'nutrition_logs',
+    children: [],
+  },
+  scaleReadings: {
+    rootTable: 'scale_readings',
     children: [],
   },
   userMetrics: {

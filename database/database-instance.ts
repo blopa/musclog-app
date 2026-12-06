@@ -34,6 +34,7 @@ import NutritionTargetPeriod from './models/NutritionTargetPeriod';
 import PeriodLog from './models/PeriodLog';
 import SavedForLaterGroup from './models/SavedForLaterGroup';
 import SavedForLaterItem from './models/SavedForLaterItem';
+import ScaleReading from './models/ScaleReading';
 import Schedule from './models/Schedule';
 import Setting from './models/Setting';
 import Supplement from './models/Supplement';
@@ -98,6 +99,7 @@ export const database = new Database({
     NutritionLog,
     SavedForLaterGroup,
     SavedForLaterItem,
+    ScaleReading,
     ChatMessage,
     DebugDump,
     Supplement,

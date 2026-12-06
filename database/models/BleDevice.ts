@@ -8,6 +8,9 @@ export default class BleDevice extends Model {
   @field('name') declare name: string;
   @field('nickname') nickname?: string;
   @field('last_connected_at') lastConnectedAt?: number;
+  @field('kind') kind?: string;
+  @field('adapter') adapter?: string;
+  @field('settings_json') settingsJson?: string;
   @field('created_at') declare createdAt: number;
   @field('updated_at') declare updatedAt: number;
   @field('deleted_at') deletedAt?: number;

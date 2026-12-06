@@ -1,0 +1,24 @@
+{
+  "scales": [
+    {
+      "adapter": "QN Scale",
+      "family": "qn",
+      "brands": ["Renpho", "FITINDEX", "Arboleaf", "GE", "Sencor"],
+      "platforms": ["android", "ios"],
+      "mode": "gatt",
+      "evidence": "captured",
+      "needsKey": false,
+      "bodyFat": "impedance"
+    },
+    {
+      "adapter": "Standard GATT (BCS/WSS)",
+      "family": "sig",
+      "brands": [],
+      "platforms": ["android", "ios"],
+      "mode": "gatt",
+      "evidence": "synthetic",
+      "needsKey": false,
+      "bodyFat": "scale"
+    }
+  ]
+}
