@@ -1,25 +1,28 @@
 import { documentDirectory, makeDirectoryAsync, writeAsStringAsync } from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { MasterLayout } from '@/components/MasterLayout';
 import { Button } from '@/components/theme/Button';
+import {
+  type SaveReadingResult,
+  ScaleReadingService,
+} from '@/database/services/ScaleReadingService';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { createScaleAdapters } from '@/services/scales/adapterRegistry';
 import { blePlxScaleRadio } from '@/services/scales/blePlxScaleRadio';
+import type { LiveReadEvent, LiveReadProfile } from '@/services/scales/liveSession';
+import { type ScaleListenerEvent, startScaleListener } from '@/services/scales/scaleListener';
 import {
-  LiveReadError,
-  type LiveReadEvent,
-  type LiveReadResult,
-  matchAdapter,
-  runLiveRead,
-} from '@/services/scales/liveSession';
-import type { GattSession, ScaleAdapterState, ScaleAdvertisement } from '@/services/scales/types';
+  createSimulatedScaleRadio,
+  SIMULATED_SCALE_SCENARIOS,
+  type SimulatedScaleScenario,
+} from '@/services/scales/simulatedScaleRadio';
+import type { ScaleAdapterState, ScaleRadio } from '@/services/scales/types';
 import { getAppBuildInfo } from '@/utils/appBuildInfo';
 import type { BluetoothAccess } from '@/utils/devices/bluetoothReadiness';
-import { createWeighInTracker, type WeighInTracker } from '@/utils/scales/broadcastWeighIn';
 import {
   advertisementFromScan,
   buildCaptureFile,
@@ -35,24 +38,16 @@ import {
   summarizeCapture,
 } from '@/utils/scales/captureLog';
 import { filterDevices } from '@/utils/scales/deviceFilter';
-import { decodeQnBroadcast, type QnBroadcastFrame } from '@/utils/scales/qnBroadcast';
+import type { BodyFatProfile } from '@/utils/scales/readingPolicy';
+import type { WeighInState } from '@/utils/scales/weighInMachine';
 
 const CAPTURE_DIRECTORY_NAME = 'scale-capture';
 const ADVERTISEMENT_REPEAT_MS = 2000;
 const LIST_REFRESH_MS = 500;
 const CONNECT_TIMEOUT_MS = 20_000;
-const LIVE_CONNECT_TIMEOUT_MS = 15_000;
-const LIVE_IDLE_TIMEOUT_MS = 45_000;
 const MAX_LISTED_DEVICES = 40;
-const QN_COMPANY_ID = 0xffff;
-
-interface BroadcastState {
-  phase: 'waiting' | 'measuring' | 'locked';
-  weightKg: number | null;
-  locked: number[];
-}
-
-const INITIAL_BROADCAST: BroadcastState = { phase: 'waiting', weightKg: null, locked: [] };
+const SIMULATED_FAST_TIME_SCALE = 10;
+const NO_BODY_FAT_PROFILE: BodyFatProfile = { heightCm: null, birthDate: null, sex: null };
 
 interface ListedDevice {
   address: string;
@@ -63,27 +58,42 @@ interface ListedDevice {
   adapterName: string | null;
 }
 
-function broadcastHeadline(
-  broadcast: BroadcastState,
-  formatDecimal: (value: number, maxFractionDigits: number) => string
-): string {
-  if (broadcast.weightKg === null) {
-    return 'Waiting for the scale';
-  }
+interface ShownWeighIn {
+  address: string;
+  adapter: string;
+  state: WeighInState;
+}
 
-  if (broadcast.phase === 'locked') {
-    return `Locked: ${formatDecimal(broadcast.weightKg, 2)} kg`;
-  }
-
-  if (broadcast.phase === 'measuring') {
-    return `Measuring: ${formatDecimal(broadcast.weightKg, 2)} kg`;
-  }
-
-  return 'Waiting for the scale';
+interface SavedReading {
+  id: string;
+  status: 'saved' | 'pending';
 }
 
 function describeError(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
+}
+
+function birthDateFromAge(age: number): Date {
+  const today = new Date();
+
+  return new Date(today.getFullYear() - age, today.getMonth(), today.getDate());
+}
+
+function describeSaveResult(result: SaveReadingResult): string {
+  switch (result.kind) {
+    case 'saved':
+      return `Saved ${result.metricIds.length} metric row(s)${
+        result.dropped.length > 0
+          ? `; left out: ${result.dropped.map((entry) => `${entry.value} (${entry.reason})`).join(', ')}`
+          : ''
+      }`;
+    case 'pending':
+      return `Held for review (${result.reason}): nothing saved to your weight rows yet`;
+    case 'duplicate':
+      return `Not saved: already recorded (${result.of})`;
+    case 'rejected':
+      return `Not saved: ${result.reason}`;
+  }
 }
 
 export default function ScaleCaptureScreen() {
@@ -93,12 +103,13 @@ export default function ScaleCaptureScreen() {
   const [ageText, setAgeText] = useState('');
   const [weightText, setWeightText] = useState('');
   const [sex, setSex] = useState<'male' | 'female' | null>(null);
+  const [simulated, setSimulated] = useState(false);
+  const [scenario, setScenario] = useState<SimulatedScaleScenario>('qnBroadcast');
+  const [fast, setFast] = useState(true);
   const [reading, setReading] = useState(false);
-  const [liveWeightKg, setLiveWeightKg] = useState<number | null>(null);
-  const [liveResult, setLiveResult] = useState<LiveReadResult | null>(null);
   const [access, setAccess] = useState<BluetoothAccess | null>(null);
   const [adapter, setAdapter] = useState<ScaleAdapterState | null>(null);
-  const [scanning, setScanning] = useState(false);
+  const [listening, setListening] = useState(false);
   const [connected, setConnected] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [devices, setDevices] = useState<ListedDevice[]>([]);
@@ -108,23 +119,33 @@ export default function ScaleCaptureScreen() {
   const [status, setStatus] = useState('Nothing captured yet');
   const [savedUri, setSavedUri] = useState<string | null>(null);
   const [isSharingAvailable, setIsSharingAvailable] = useState(false);
-  const [broadcast, setBroadcast] = useState<BroadcastState>(INITIAL_BROADCAST);
-  const [seenBroadcast, setSeenBroadcast] = useState(false);
+  const [weighIns, setWeighIns] = useState<Record<string, ShownWeighIn>>({});
+  const [latestAddress, setLatestAddress] = useState<string | null>(null);
+  const [finals, setFinals] = useState<number[]>([]);
+  const [saveStatus, setSaveStatus] = useState<string | null>(null);
+  const [savedReading, setSavedReading] = useState<SavedReading | null>(null);
   const { formatDecimal } = useFormatAppNumber();
 
-  const selectedRef = useRef<string | null>(null);
-  const trackersRef = useRef(new Map<string, WeighInTracker>());
   const startedAtRef = useRef(0);
   const eventsRef = useRef<CapturedEvent[]>([]);
   const lastAdvertisementRef = useRef(new Map<string, CapturedAdvertisement>());
   const listedRef = useRef(new Map<string, ListedDevice>());
-  const stopScanRef = useRef<(() => void) | null>(null);
-  const sessionRef = useRef<GattSession | null>(null);
+  const listenerRef = useRef<{ stop: () => void } | null>(null);
+  const sessionRef = useRef<Awaited<ReturnType<ScaleRadio['connect']>> | null>(null);
   const cleanupRef = useRef<(() => void)[]>([]);
-  const latestAdvertisementsRef = useRef(new Map<string, ScaleAdvertisement>());
-  const liveAbortRef = useRef<AbortController | null>(null);
 
-  useKeepScreenAwake('scale-capture', scanning || connected !== null || reading);
+  useKeepScreenAwake('scale-capture', listening || connected !== null);
+
+  const createRadio = useCallback(
+    (): ScaleRadio =>
+      simulated
+        ? createSimulatedScaleRadio({
+            scenario,
+            timeScale: fast ? SIMULATED_FAST_TIME_SCALE : 1,
+          })
+        : blePlxScaleRadio,
+    [fast, scenario, simulated]
+  );
 
   const record = useCallback((event: CapturedEvent) => {
     eventsRef.current.push(event);
@@ -138,10 +159,8 @@ export default function ScaleCaptureScreen() {
     [record]
   );
 
-  const stopScan = useCallback(() => {
-    stopScanRef.current?.();
-    stopScanRef.current = null;
-    setScanning(false);
+  const stopListening = useCallback(() => {
+    listenerRef.current?.stop();
   }, []);
 
   const disconnect = useCallback(async () => {
@@ -159,11 +178,9 @@ export default function ScaleCaptureScreen() {
     startedAtRef.current = Date.now();
     const cleanups = cleanupRef.current;
     void Sharing.isAvailableAsync().then(setIsSharingAvailable);
-    void blePlxScaleRadio.readAccess().then(setAccess);
 
     return () => {
-      stopScanRef.current?.();
-      liveAbortRef.current?.abort();
+      listenerRef.current?.stop();
       for (const cleanup of cleanups.splice(0)) {
         cleanup();
       }
@@ -173,7 +190,22 @@ export default function ScaleCaptureScreen() {
   }, []);
 
   useEffect(() => {
-    if (!scanning) {
+    let cancelled = false;
+    void createRadio()
+      .readAccess()
+      .then((next) => {
+        if (!cancelled) {
+          setAccess(next);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [createRadio]);
+
+  useEffect(() => {
+    if (!listening) {
       return undefined;
     }
 
@@ -186,136 +218,31 @@ export default function ScaleCaptureScreen() {
     }, LIST_REFRESH_MS);
 
     return () => clearInterval(timer);
-  }, [scanning]);
+  }, [listening]);
 
   const requestAccess = useCallback(async () => {
-    setAccess(await blePlxScaleRadio.requestAccess());
-  }, []);
+    setAccess(await createRadio().requestAccess());
+  }, [createRadio]);
 
   const selfTest = useCallback(async () => {
     setBusy(true);
     const bridgeless = (globalThis as { RN$Bridgeless?: boolean }).RN$Bridgeless === true;
     try {
-      const state = await blePlxScaleRadio.readAdapter();
+      const state = await createRadio().readAdapter();
       setAdapter(state);
       note('self-test', 'note', {
-        message: `ble-plx BleManager answered; adapter ${state}; bridgeless ${bridgeless}; ${Platform.OS} ${Platform.Version}`,
+        message: `adapter ${state}; simulated ${simulated}; bridgeless ${bridgeless}; ${Platform.OS} ${Platform.Version}`,
       });
-      setStatus(`ble-plx works: adapter ${state}, bridgeless ${bridgeless}`);
+      setStatus(`Radio answered: adapter ${state}, bridgeless ${bridgeless}`);
     } catch (error) {
       note('self-test', 'error', {
-        message: `ble-plx BleManager failed; bridgeless ${bridgeless}; ${describeError(error)}`,
+        message: `radio failed; bridgeless ${bridgeless}; ${describeError(error)}`,
       });
-      setStatus(`ble-plx failed: ${describeError(error)}`);
+      setStatus(`Radio failed: ${describeError(error)}`);
     } finally {
       setBusy(false);
     }
-  }, [note]);
-
-  useEffect(() => {
-    selectedRef.current = selected;
-  }, [selected]);
-
-  const selectDevice = useCallback((address: string) => {
-    trackersRef.current.clear();
-    setSeenBroadcast(false);
-    setBroadcast(INITIAL_BROADCAST);
-    setSelected(address);
-  }, []);
-
-  const handleBroadcastFrame = useCallback(
-    (address: string, frame: QnBroadcastFrame) => {
-      let tracker = trackersRef.current.get(address);
-      if (!tracker) {
-        tracker = createWeighInTracker();
-        trackersRef.current.set(address, tracker);
-      }
-
-      const event = tracker.push(frame);
-      setSeenBroadcast(true);
-      if (event?.kind === 'final') {
-        note(address, 'reading', {
-          message: 'broadcast-final',
-          values: { weightKg: event.weightKg, status: frame.status },
-        });
-      }
-
-      setBroadcast((current) => {
-        if (!event) {
-          return current;
-        }
-
-        if (event.kind === 'live') {
-          return { ...current, phase: 'measuring', weightKg: event.weightKg };
-        }
-
-        if (event.kind === 'final') {
-          return {
-            ...current,
-            phase: 'locked',
-            weightKg: event.weightKg,
-            locked: [...current.locked, event.weightKg],
-          };
-        }
-
-        return { ...current, phase: 'waiting', weightKg: null };
-      });
-    },
-    [note]
-  );
-
-  const startScan = useCallback(() => {
-    if (stopScanRef.current) {
-      return;
-    }
-
-    setScanning(true);
-    setStatus('Scanning. Step on the scale or wake it so it advertises.');
-    stopScanRef.current = blePlxScaleRadio.scan({
-      serviceUuids: null,
-      onAdvertisement: (advertisement) => {
-        latestAdvertisementsRef.current.set(advertisement.address, advertisement);
-        if (
-          advertisement.manufacturerData?.companyId === QN_COMPANY_ID &&
-          advertisement.address === selectedRef.current
-        ) {
-          const frame = decodeQnBroadcast(advertisement.manufacturerData.data);
-          if (frame) {
-            handleBroadcastFrame(advertisement.address, frame);
-          }
-        }
-
-        const captured = advertisementFromScan(advertisement, Date.now() - startedAtRef.current);
-        const previous = lastAdvertisementRef.current.get(captured.address);
-        if (isNewAdvertisementInfo(previous, captured, ADVERTISEMENT_REPEAT_MS)) {
-          lastAdvertisementRef.current.set(captured.address, captured);
-          record(captured);
-        }
-
-        const known = listedRef.current.get(captured.address);
-        listedRef.current.set(captured.address, {
-          address: captured.address,
-          label: captured.localName ?? captured.name ?? '(no name)',
-          rssi: captured.rssi,
-          count: (known?.count ?? 0) + 1,
-          hasManufacturerData: captured.manufacturerData !== null,
-          adapterName: matchAdapter(advertisement, adapters)?.name ?? null,
-        });
-      },
-      onError: (code) => {
-        stopScanRef.current = null;
-        setScanning(false);
-        setStatus(`Scan stopped: ${code}`);
-        note('scan', 'error', { message: code });
-      },
-    });
-  }, [adapters, handleBroadcastFrame, note, record]);
-
-  const profile = parseLiveProfile(heightText, ageText, sex, weightText);
-  const selectedDevice = devices.find((device) => device.address === selected) ?? null;
-  const matchedAdapterName = selectedDevice?.adapterName ?? null;
-  const visibleDevices = filterDevices(deviceQuery, devices, selected);
-  const filterActive = deviceQuery.trim() !== '';
+  }, [createRadio, note, simulated]);
 
   const handleLiveEvent = useCallback(
     (address: string, event: LiveReadEvent) => {
@@ -334,7 +261,6 @@ export default function ScaleCaptureScreen() {
           note(address, 'notify', { uuid: event.uuid, hex: event.hex });
           return;
         case 'live':
-          setLiveWeightKg(event.weightKg);
           note(address, 'reading', {
             message: 'live',
             values: { weightKg: event.weightKg, impedanceOhm: event.impedanceOhm },
@@ -345,72 +271,155 @@ export default function ScaleCaptureScreen() {
     [note]
   );
 
-  const startLiveRead = useCallback(async () => {
-    const advertisement = selected ? latestAdvertisementsRef.current.get(selected) : undefined;
-    if (!selected || !advertisement || !profile || reading || liveAbortRef.current) {
+  const handleWeighIn = useCallback(
+    (address: string, adapterName: string, state: WeighInState) => {
+      setWeighIns((current) => ({
+        ...current,
+        [address]: { address, adapter: adapterName, state },
+      }));
+      setLatestAddress(address);
+      if (state.kind === 'final') {
+        const { reading: final } = state;
+        setFinals((current) => [...current, final.weightKg]);
+        note(address, 'reading', {
+          message: 'final',
+          values: {
+            adapter: adapterName,
+            weightKg: final.weightKg,
+            impedanceOhm: final.impedanceOhm,
+          },
+        });
+      } else if (state.kind === 'error') {
+        note(address, 'error', { message: `weigh-in: ${state.code}` });
+      }
+    },
+    [note]
+  );
+
+  const handleListenerEvent = useCallback(
+    (event: ScaleListenerEvent) => {
+      switch (event.type) {
+        case 'listening':
+          setListening(true);
+          setStatus('Listening. Step on the scale or wake it so it advertises.');
+          return;
+        case 'connecting':
+          setReading(true);
+          setStatus(`Live read: connecting to ${event.address}`);
+          note(event.address, 'connect', { message: 'connecting' });
+          return;
+        case 'blocked':
+          setListening(false);
+          setStatus(`Not listening: ${event.code}`);
+          note('listener', 'error', { message: event.code });
+          return;
+        case 'advertisement': {
+          const captured = advertisementFromScan(
+            event.advertisement,
+            Date.now() - startedAtRef.current
+          );
+          const previous = lastAdvertisementRef.current.get(captured.address);
+          if (isNewAdvertisementInfo(previous, captured, ADVERTISEMENT_REPEAT_MS)) {
+            lastAdvertisementRef.current.set(captured.address, captured);
+            record(captured);
+          }
+
+          const known = listedRef.current.get(captured.address);
+          listedRef.current.set(captured.address, {
+            address: captured.address,
+            label: captured.localName ?? captured.name ?? '(no name)',
+            rssi: captured.rssi,
+            count: (known?.count ?? 0) + 1,
+            hasManufacturerData: captured.manufacturerData !== null,
+            adapterName: event.adapterName,
+          });
+          return;
+        }
+
+        case 'gatt':
+          handleLiveEvent(event.address, event.event);
+          return;
+        case 'result':
+          note(event.address, 'reading', {
+            message: 'result',
+            values: {
+              adapter: event.result.adapterName,
+              weightKg: event.result.weightKg,
+              impedanceOhm: event.result.impedanceOhm,
+              historyCount: event.result.historyCount,
+              ...event.result.metrics,
+            },
+          });
+          return;
+        case 'weighIn':
+          handleWeighIn(event.address, event.adapter, event.state);
+          return;
+        case 'stopped':
+          listenerRef.current = null;
+          setListening(false);
+          setReading(false);
+          setStatus(`Stopped: ${event.reason}`);
+          return;
+      }
+    },
+    [handleLiveEvent, handleWeighIn, note, record]
+  );
+
+  const startListening = useCallback(
+    (addresses: string[] | null, profile: LiveReadProfile | null) => {
+      listenerRef.current?.stop();
+      listenerRef.current = startScaleListener({
+        radio: createRadio(),
+        adapters,
+        addresses,
+        profile,
+        onEvent: handleListenerEvent,
+      });
+    },
+    [adapters, createRadio, handleListenerEvent]
+  );
+
+  const selectDevice = useCallback((address: string) => {
+    setSelected(address);
+  }, []);
+
+  const profile = useMemo(
+    () => parseLiveProfile(heightText, ageText, sex, weightText),
+    [ageText, heightText, sex, weightText]
+  );
+  const selectedDevice = devices.find((device) => device.address === selected) ?? null;
+  const matchedAdapterName = selectedDevice?.adapterName ?? null;
+  const visibleDevices = filterDevices(deviceQuery, devices, selected);
+  const filterActive = deviceQuery.trim() !== '';
+  const shown = weighIns[selected ?? latestAddress ?? ''] ?? null;
+  const bodyFatProfile = useMemo<BodyFatProfile>(
+    () =>
+      profile
+        ? { heightCm: profile.heightCm, birthDate: birthDateFromAge(profile.age), sex: profile.sex }
+        : NO_BODY_FAT_PROFILE,
+    [profile]
+  );
+
+  const startLiveRead = useCallback(() => {
+    if (!selected || !profile) {
       return;
     }
 
-    stopScan();
-    const address = selected;
-    const controller = new AbortController();
-    liveAbortRef.current = controller;
-    setReading(true);
-    setLiveWeightKg(null);
-    setLiveResult(null);
-    setStatus(`Live read: connecting to ${address}`);
-    try {
-      const result = await runLiveRead({
-        radio: blePlxScaleRadio,
-        advertisement,
-        adapters,
-        profile,
-        connectTimeoutMs: LIVE_CONNECT_TIMEOUT_MS,
-        idleTimeoutMs: LIVE_IDLE_TIMEOUT_MS,
-        signal: controller.signal,
-        onEvent: (event) => handleLiveEvent(address, event),
-      });
-      setLiveResult(result);
-      note(address, 'reading', {
-        message: 'result',
-        values: {
-          adapter: result.adapterName,
-          weightKg: result.weightKg,
-          impedanceOhm: result.impedanceOhm,
-          historyCount: result.historyCount,
-          ...(profile.lastKnownWeightKg !== undefined
-            ? { approxWeightKg: profile.lastKnownWeightKg }
-            : {}),
-          ...result.metrics,
-        },
-      });
-      setStatus(`Live read finished: ${result.weightKg} kg`);
-    } catch (error) {
-      const message = error instanceof LiveReadError ? error.reason : describeError(error);
-      note(address, 'error', { message: `live read: ${message}` });
-      setStatus(`Live read failed: ${message}`);
-    } finally {
-      liveAbortRef.current = null;
-      setReading(false);
-      setLiveWeightKg(null);
-    }
-  }, [adapters, handleLiveEvent, note, profile, reading, selected, stopScan]);
-
-  const cancelLiveRead = useCallback(() => {
-    liveAbortRef.current?.abort();
-  }, []);
+    setStatus(`Live read: waiting for ${selected} to advertise`);
+    startListening([selected], profile);
+  }, [profile, selected, startListening]);
 
   const connectAndLog = useCallback(async () => {
     if (!selected || sessionRef.current) {
       return;
     }
 
-    stopScan();
+    stopListening();
     setBusy(true);
     setStatus(`Connecting to ${selected}`);
     note(selected, 'connect', { message: 'connecting' });
     try {
-      const session = await blePlxScaleRadio.connect(selected, {
+      const session = await createRadio().connect(selected, {
         timeoutMs: CONNECT_TIMEOUT_MS,
         signal: new AbortController().signal,
       });
@@ -457,7 +466,70 @@ export default function ScaleCaptureScreen() {
     } finally {
       setBusy(false);
     }
-  }, [disconnect, note, selected, stopScan]);
+  }, [createRadio, disconnect, note, selected, stopListening]);
+
+  const saveWeighIn = useCallback(async () => {
+    if (!shown || shown.state.kind !== 'final') {
+      return;
+    }
+
+    setBusy(true);
+    try {
+      const result = await ScaleReadingService.saveReading({
+        scaleDeviceId: shown.address,
+        reading: shown.state.reading,
+        profile: bodyFatProfile,
+      });
+      setSaveStatus(describeSaveResult(result));
+      setSavedReading(
+        result.kind === 'saved' || result.kind === 'pending'
+          ? { id: result.readingId, status: result.kind }
+          : null
+      );
+    } catch (error) {
+      setSaveStatus(`Could not save: ${describeError(error)}`);
+    } finally {
+      setBusy(false);
+    }
+  }, [bodyFatProfile, shown]);
+
+  const undoSave = useCallback(async () => {
+    if (!savedReading) {
+      return;
+    }
+
+    const result = await ScaleReadingService.undo(savedReading.id);
+    setSaveStatus(result.undone ? 'Undone: the rows are deleted' : `Not undone: ${result.reason}`);
+    if (result.undone) {
+      setSavedReading(null);
+    }
+  }, [savedReading]);
+
+  const confirmPending = useCallback(async () => {
+    if (!savedReading) {
+      return;
+    }
+
+    const result = await ScaleReadingService.confirmPending(savedReading.id);
+    setSaveStatus(
+      result.confirmed
+        ? `Saved ${result.metricIds.length} metric row(s)`
+        : `Not saved: ${result.reason}`
+    );
+    setSavedReading(result.confirmed ? { id: savedReading.id, status: 'saved' } : savedReading);
+  }, [savedReading]);
+
+  const dismissPending = useCallback(async () => {
+    if (!savedReading) {
+      return;
+    }
+
+    const dismissed = await ScaleReadingService.dismissPending(savedReading.id);
+    setSaveStatus(dismissed ? 'Dismissed: no weight kept' : 'Could not dismiss');
+    if (dismissed) {
+      setSavedReading(null);
+    }
+  }, [savedReading]);
 
   const save = useCallback(async () => {
     const baseDirectory = documentDirectory;
@@ -513,12 +585,18 @@ export default function ScaleCaptureScreen() {
     listedRef.current.clear();
     startedAtRef.current = Date.now();
     setDevices([]);
+    setWeighIns({});
+    setFinals([]);
+    setLatestAddress(null);
+    setSaveStatus(null);
+    setSavedReading(null);
     setEventCount(0);
     setSavedUri(null);
     setStatus('Cleared');
   }, []);
 
   const accessGranted = access === 'granted';
+  const shownState = shown?.state ?? null;
 
   return (
     <MasterLayout>
@@ -527,8 +605,9 @@ export default function ScaleCaptureScreen() {
           <View>
             <Text className="text-2xl font-bold text-text-primary">Scale capture</Text>
             <Text className="text-text-secondary">
-              Dev tool. Scan and Connect never write. Live read writes only the protocol frames the
-              matched adapter sends, and saves nothing to your data.
+              Dev tool. Listening and Connect never write to the scale. Live read writes only the
+              protocol frames the matched adapter sends. Save to my data writes real weight rows;
+              Undo removes them.
             </Text>
           </View>
 
@@ -538,6 +617,41 @@ export default function ScaleCaptureScreen() {
             </Text>
             <Text className="text-xs text-text-tertiary">{eventCount} events captured</Text>
             <Text className="text-sm text-text-primary">{status}</Text>
+          </View>
+
+          <View className="gap-2 rounded-control border border-border-light bg-bg-primary p-3">
+            <Text className="text-lg font-semibold text-text-primary">Simulated scale</Text>
+            <Text className="text-xs text-text-tertiary">
+              Replays recorded frames through the same engine, with no Bluetooth. Stop listening
+              before you change it.
+            </Text>
+            <View className="flex-row flex-wrap gap-2">
+              <Button
+                label={simulated ? 'Simulated: on' : 'Simulated: off'}
+                variant={simulated ? 'accent' : 'outline'}
+                onPress={() => setSimulated((current) => !current)}
+                disabled={listening || connected !== null}
+              />
+              <Button
+                label={fast ? 'Fast replay (10×)' : 'Real time'}
+                variant="outline"
+                onPress={() => setFast((current) => !current)}
+                disabled={!simulated || listening}
+              />
+            </View>
+            {simulated ? (
+              <View className="flex-row flex-wrap gap-2">
+                {SIMULATED_SCALE_SCENARIOS.map((name) => (
+                  <Button
+                    key={name}
+                    label={name}
+                    variant={scenario === name ? 'accent' : 'outline'}
+                    onPress={() => setScenario(name)}
+                    disabled={listening}
+                  />
+                ))}
+              </View>
+            ) : null}
           </View>
 
           <TextInput
@@ -551,10 +665,14 @@ export default function ScaleCaptureScreen() {
           <View className="flex-row flex-wrap gap-2">
             {accessGranted ? null : <Button label="Allow Bluetooth" onPress={requestAccess} />}
             <Button label="Self-test" variant="outline" onPress={selfTest} disabled={busy} />
-            {scanning ? (
-              <Button label="Stop scan" variant="outline" onPress={stopScan} />
+            {listening ? (
+              <Button label="Stop listening" variant="outline" onPress={stopListening} />
             ) : (
-              <Button label="Start scan" onPress={startScan} disabled={!accessGranted || busy} />
+              <Button
+                label="Start listening"
+                onPress={() => startListening(null, null)}
+                disabled={!accessGranted || busy}
+              />
             )}
           </View>
 
@@ -602,41 +720,74 @@ export default function ScaleCaptureScreen() {
             <Text className="text-xs text-text-tertiary">Selected: {selected}</Text>
           ) : null}
 
-          {selected ? (
-            <View className="gap-2 rounded-control border border-border-light bg-bg-primary p-3">
-              <Text className="text-lg font-semibold text-text-primary">
-                Broadcast read (no connection)
+          <View className="gap-2 rounded-control border border-border-light bg-bg-primary p-3">
+            <Text className="text-lg font-semibold text-text-primary">Weigh-in</Text>
+            {shownState?.kind === 'final' ? (
+              <Text className="text-2xl font-bold text-text-primary">
+                Final: {formatDecimal(shownState.reading.weightKg, 2)} kg
               </Text>
-              {seenBroadcast ? (
-                <Text className="text-2xl font-bold text-text-primary">
-                  {broadcastHeadline(broadcast, formatDecimal)}
-                </Text>
-              ) : (
-                <Text className="text-sm text-text-secondary">
-                  No QN broadcast frames from this device yet
-                </Text>
-              )}
-              {broadcast.locked.length > 0 ? (
-                <Text className="text-sm text-text-primary">
-                  Locked readings:{' '}
-                  {broadcast.locked.map((kg) => `${formatDecimal(kg, 2)} kg`).join(', ')}
-                </Text>
-              ) : null}
+            ) : null}
+            {shownState?.kind === 'live' ? (
+              <Text className="text-2xl font-bold text-text-primary">
+                Measuring: {formatDecimal(shownState.weightKg, 2)} kg
+              </Text>
+            ) : null}
+            {shownState?.kind === 'error' ? (
+              <Text className="text-2xl font-bold text-text-primary">Error: {shownState.code}</Text>
+            ) : null}
+            {shownState === null || shownState.kind === 'idle' ? (
+              <Text className="text-sm text-text-secondary">Waiting for the scale</Text>
+            ) : null}
+            {shown ? (
               <Text className="text-xs text-text-tertiary">
-                Keep the scan running, then press or step on the scale. Do not tap Connect:
-                connecting stops the scan.
+                {shown.adapter} · {shown.address}
               </Text>
-              {scanning ? null : (
-                <Button label="Start scan" onPress={startScan} disabled={!accessGranted || busy} />
-              )}
+            ) : null}
+            {shownState?.kind === 'final' ? (
+              <Text className="text-sm text-text-primary">
+                Impedance{' '}
+                {shownState.reading.impedanceOhm === null
+                  ? 'none'
+                  : `${shownState.reading.impedanceOhm} Ω`}
+                {Object.entries(shownState.reading.composition)
+                  .map(([metric, entry]) => ` · ${metric} ${entry.value} (${entry.method})`)
+                  .join('')}
+              </Text>
+            ) : null}
+            {finals.length > 0 ? (
+              <Text className="text-sm text-text-primary">
+                Final readings: {finals.map((kg) => `${formatDecimal(kg, 2)} kg`).join(', ')}
+              </Text>
+            ) : null}
+            <Text className="text-xs text-text-tertiary">
+              Keep listening, then press or step on the scale. Do not tap Connect on a broadcast
+              scale: connecting stops the scan.
+            </Text>
+            <View className="flex-row flex-wrap gap-2">
+              <Button
+                label="Save to my data"
+                onPress={() => void saveWeighIn()}
+                disabled={busy || shownState?.kind !== 'final'}
+              />
+              {savedReading?.status === 'saved' ? (
+                <Button label="Undo" variant="outline" onPress={() => void undoSave()} />
+              ) : null}
+              {savedReading?.status === 'pending' ? (
+                <>
+                  <Button label="Yes, it is me" onPress={() => void confirmPending()} />
+                  <Button label="Not me" variant="outline" onPress={() => void dismissPending()} />
+                </>
+              ) : null}
             </View>
-          ) : null}
+            {saveStatus ? <Text className="text-sm text-text-primary">{saveStatus}</Text> : null}
+          </View>
 
           {selected ? (
             <View className="gap-2 rounded-control border border-border-light bg-bg-primary p-3">
               <Text className="text-lg font-semibold text-text-primary">Live read</Text>
               <Text className="text-xs text-text-tertiary">
-                Only used for the body-composition estimate shown here. Nothing is saved.
+                For scales that accept a connection. The values typed here are the profile the scale
+                needs for a body-composition estimate, and the profile Save to my data uses.
               </Text>
               <TextInput
                 value={heightText}
@@ -687,35 +838,17 @@ export default function ScaleCaptureScreen() {
               <Text className="text-xs text-text-tertiary">
                 Live read writes the protocol frames the matched adapter normally sends: for a QN
                 scale a time sync and a profile frame (the height, age and sex typed above) for user
-                slot 1. Type your real values. Nothing is saved to your data.
+                slot 1. Type your real values.
               </Text>
               {reading ? (
-                <Button label="Cancel live read" variant="outline" onPress={cancelLiveRead} />
+                <Button label="Cancel live read" variant="outline" onPress={stopListening} />
               ) : (
                 <Button
                   label="Live read (sends the adapter's protocol frames to the scale)"
-                  onPress={() => void startLiveRead()}
-                  disabled={
-                    !matchedAdapterName || !profile || busy || reading || connected !== null
-                  }
+                  onPress={startLiveRead}
+                  disabled={!matchedAdapterName || !profile || busy || connected !== null}
                 />
               )}
-              {reading && liveWeightKg !== null ? (
-                <Text className="text-sm text-text-primary">Live weight: {liveWeightKg} kg</Text>
-              ) : null}
-              {liveResult ? (
-                <View className="gap-1">
-                  <Text className="text-sm text-text-primary">
-                    Weight {liveResult.weightKg} kg · impedance {liveResult.impedanceOhm} Ω ·
-                    history {liveResult.historyCount}
-                  </Text>
-                  {Object.entries(liveResult.metrics).map(([key, value]) => (
-                    <Text key={key} className="font-mono text-xs text-text-secondary">
-                      {key}: {String(value)}
-                    </Text>
-                  ))}
-                </View>
-              ) : null}
             </View>
           ) : null}
 

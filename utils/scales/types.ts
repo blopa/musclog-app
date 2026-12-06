@@ -1,3 +1,5 @@
+import type { DeviceErrorCode } from '@/utils/devices/deviceErrors';
+
 export type MeasurementMethod = 'measured' | 'scaleEstimate' | 'impedanceEstimate';
 
 export const MEASUREMENT_METHODS = [
@@ -36,3 +38,8 @@ export type ReadingDecision =
   | { kind: 'duplicate'; of: 'reading' | 'metric' | 'deletedMetric' }
   | { kind: 'review'; reason: 'farFromLast' | 'noProfileForFat' | 'implausible' }
   | { kind: 'reject'; reason: 'outOfRange' };
+
+export type WeighInErrorCode =
+  DeviceErrorCode | 'unsupportedScale' | 'interrupted' | 'radioBusy' | 'noScaleFound';
+
+export type FinalWeighIn = Omit<ScaleReadingDraft, 'scaleDeviceId'>;

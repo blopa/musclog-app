@@ -1,6 +1,17 @@
-import type { WitMotionErrorCode } from '@/modules/witmotion-ble/src/types';
-
-export type DeviceErrorCode = WitMotionErrorCode | 'accessBlocked' | 'connectTimeout';
+export type DeviceErrorCode =
+  | 'accessBlocked'
+  | 'accessDenied'
+  | 'bluetoothOff'
+  | 'connectFailed'
+  | 'connectTimeout'
+  | 'deviceNotFound'
+  | 'linkLost'
+  | 'notifyFailed'
+  | 'scanFailed'
+  | 'scanThrottled'
+  | 'serviceNotFound'
+  | 'turnedOff'
+  | 'unsupported';
 
 export type DeviceErrorCategory = 'fixYourself' | 'retry' | 'notSupported';
 

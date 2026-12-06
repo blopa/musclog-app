@@ -1,4 +1,5 @@
-import type { WitMotionAdapterState } from '@/modules/witmotion-ble/src/types';
+export type BluetoothAdapterState =
+  'unknown' | 'unsupported' | 'unauthorized' | 'resetting' | 'poweredOff' | 'poweredOn';
 
 export type BluetoothAccess = 'granted' | 'notDetermined' | 'denied' | 'blocked' | 'unsupported';
 
@@ -10,7 +11,7 @@ export type AccessCopyVariant = 'nearbyDevices' | 'location' | 'iosBluetooth';
 export const ANDROID_NEARBY_DEVICES_API = 31;
 
 export function bluetoothReadiness(
-  adapter: WitMotionAdapterState,
+  adapter: BluetoothAdapterState,
   access: BluetoothAccess
 ): BluetoothReadiness {
   if (access === 'unsupported' || adapter === 'unsupported') {

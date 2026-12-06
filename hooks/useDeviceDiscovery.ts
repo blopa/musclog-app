@@ -1,18 +1,18 @@
 import { useEffect, useEffectEvent } from 'react';
 
 import { useKeyedState } from '@/hooks/useKeyedState';
+import { radioArbiter } from '@/services/devices/radioArbiter';
 import { getSensorTransport } from '@/services/devices/transport';
 import type { DeviceErrorCode } from '@/utils/devices/deviceErrors';
-import { type DiscoveredDevice, scanStartWaitMs } from '@/utils/devices/discovery';
+import type { DiscoveredDevice } from '@/utils/devices/discovery';
 
 export const SCAN_MS = 15_000;
 export const SCAN_TIPS_MS = 8_000;
 
-const scanStarts: number[] = [];
 const NO_DEVICES: DiscoveredDevice[] = [];
 
 export function canStartScan(now = Date.now()): boolean {
-  return scanStartWaitMs(scanStarts, now) === 0;
+  return radioArbiter.scanStartWaitMs(now) === 0;
 }
 
 type DiscoveryInput = {
@@ -33,8 +33,7 @@ export function useDeviceDiscovery({ active, round, onEnded, onError }: Discover
       return;
     }
 
-    scanStarts.push(Date.now());
-    scanStarts.splice(0, Math.max(0, scanStarts.length - 10));
+    const lease = radioArbiter.claimScan('sensorDiscovery');
     const stop = getSensorTransport().startDiscovery({
       timeoutMs: SCAN_MS,
       onUpdate: setDevices,
@@ -42,6 +41,7 @@ export function useDeviceDiscovery({ active, round, onEnded, onError }: Discover
     });
     const tips = setTimeout(() => setShowTips(true), SCAN_TIPS_MS);
     const end = setTimeout(() => {
+      lease.release();
       stop();
       ended();
     }, SCAN_MS);
@@ -49,6 +49,7 @@ export function useDeviceDiscovery({ active, round, onEnded, onError }: Discover
     return () => {
       clearTimeout(tips);
       clearTimeout(end);
+      lease.release();
       stop();
     };
   }, [active, round, setDevices, setShowTips]);

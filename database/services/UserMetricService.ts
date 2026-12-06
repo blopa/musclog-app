@@ -1,8 +1,9 @@
-import { Q } from '@nozbe/watermelondb';
+import { type Model, Q } from '@nozbe/watermelondb';
 import convert, { type Unit } from 'convert';
 import { Platform } from 'react-native';
 
 import { REPAIR_DESCRIPTORS } from '@/constants/database';
+import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import { dayRangeClauses } from '@/database/dayKeyQuery';
 import { encryptUserMetricFields } from '@/database/encryptionHelpers';
@@ -31,6 +32,13 @@ type NewMetric = {
   externalId?: string;
   supplementId?: string;
   scaleReadingId?: string;
+};
+
+export type CreateMetricsOptions = {
+  alsoCommit?: {
+    existing: Model[];
+    prepare: () => Model[] | Promise<Model[]>;
+  };
 };
 
 export class UserMetricService {
@@ -234,16 +242,20 @@ export class UserMetricService {
     return this.createMetricInternal(plain);
   }
 
-  static async createMetrics(plains: readonly NewMetric[]): Promise<UserMetric[]> {
+  static async createMetrics(
+    plains: readonly NewMetric[],
+    options: CreateMetricsOptions = {}
+  ): Promise<UserMetric[]> {
     if (plains.length === 0) {
       return [];
     }
 
-    return this.createMetricsInternal(plains);
+    return this.createMetricsInternal(plains, options);
   }
 
   private static async createMetricsInternal(
     plains: readonly NewMetric[],
+    options: CreateMetricsOptions,
     repairAttempted = false
   ): Promise<UserMetric[]> {
     try {
@@ -272,7 +284,11 @@ export class UserMetricService {
             record.updatedAt = Date.now();
           })
         );
-        await database.batch(...records);
+        const { alsoCommit } = options;
+        await commitPrepared(database, alsoCommit?.existing ?? [], async () => [
+          ...records,
+          ...(alsoCommit ? await alsoCommit.prepare() : []),
+        ]);
 
         for (const [index, record] of records.entries()) {
           const noteText = plains[index].note?.trim();
@@ -316,7 +332,7 @@ export class UserMetricService {
     } catch (error) {
       if (!repairAttempted) {
         const repaired = await retryAfterRepair(error, REPAIR_DESCRIPTORS.userMetrics, () =>
-          this.createMetricsInternal(plains, true)
+          this.createMetricsInternal(plains, options, true)
         );
 
         if (repaired) {

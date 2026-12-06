@@ -1,8 +1,7 @@
-import type { WitMotionAdapterState } from '@/modules/witmotion-ble/src/types';
-import type { BluetoothAccess } from '@/utils/devices/bluetoothReadiness';
+import type { BluetoothAccess, BluetoothAdapterState } from '@/utils/devices/bluetoothReadiness';
 import type { DeviceErrorCode } from '@/utils/devices/deviceErrors';
 
-export type ScaleAdapterState = WitMotionAdapterState;
+export type ScaleAdapterState = BluetoothAdapterState;
 
 export interface ScaleAdvertisement {
   address: string;
