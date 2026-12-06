@@ -1,5 +1,7 @@
 import { Buffer } from 'buffer';
 
+import { nutritionRules } from '@/utils/rules/nutrition';
+
 export interface CaptureAdvertisementSource {
   address: string;
   name: string | null;
@@ -33,7 +35,8 @@ export type GattEventKind =
   | 'notify'
   | 'disconnect'
   | 'error'
-  | 'note';
+  | 'note'
+  | 'reading';
 
 export interface CapturedGattEvent {
   type: 'gatt';
@@ -46,6 +49,56 @@ export interface CapturedGattEvent {
   hex?: string;
   withResponse?: boolean;
   message?: string;
+  values?: Record<string, number | string | boolean | null>;
+}
+
+export interface LiveReadProfileInput {
+  heightCm: number;
+  age: number;
+  sex: 'male' | 'female';
+  lastKnownWeightKg?: number;
+}
+
+const HEIGHT_RANGE_CM = { min: 100, max: 250 };
+const AGE_RANGE_YEARS = { min: 5, max: 120 };
+
+function parsePlainNumber(text: string): number | null {
+  const trimmed = text.trim();
+  return /^\d+(\.\d+)?$/.test(trimmed) ? Number(trimmed) : null;
+}
+
+export function parseLiveProfile(
+  heightText: string,
+  ageText: string,
+  sex: 'male' | 'female' | null,
+  weightText = ''
+): LiveReadProfileInput | null {
+  const heightCm = parsePlainNumber(heightText);
+  const age = parsePlainNumber(ageText);
+  if (
+    heightCm === null ||
+    age === null ||
+    sex === null ||
+    heightCm < HEIGHT_RANGE_CM.min ||
+    heightCm > HEIGHT_RANGE_CM.max ||
+    age < AGE_RANGE_YEARS.min ||
+    age > AGE_RANGE_YEARS.max
+  ) {
+    return null;
+  }
+
+  const profile: LiveReadProfileInput = { heightCm, age, sex };
+  if (weightText.trim() === '') {
+    return profile;
+  }
+
+  const { min, max } = nutritionRules.scale.weightKg;
+  const weightKg = parsePlainNumber(weightText);
+  if (weightKg === null || weightKg < min || weightKg > max) {
+    return null;
+  }
+
+  return { ...profile, lastKnownWeightKg: weightKg };
 }
 
 export type CapturedEvent = CapturedAdvertisement | CapturedGattEvent;
@@ -153,9 +206,11 @@ export function summarizeCapture(file: CaptureFile): {
   gattEvents: number;
   addresses: number;
   named: string[];
+  readings: number;
 } {
   let advertisements = 0;
   let gattEvents = 0;
+  let readings = 0;
   const addresses = new Set<string>();
   const named = new Set<string>();
 
@@ -169,6 +224,9 @@ export function summarizeCapture(file: CaptureFile): {
       }
     } else {
       gattEvents += 1;
+      if (event.kind === 'reading' && event.message === 'result') {
+        readings += 1;
+      }
     }
   }
 
@@ -177,5 +235,6 @@ export function summarizeCapture(file: CaptureFile): {
     gattEvents,
     addresses: addresses.size,
     named: [...named].sort(),
+    readings,
   };
 }

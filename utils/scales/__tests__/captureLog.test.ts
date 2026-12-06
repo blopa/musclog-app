@@ -5,6 +5,7 @@ import {
   captureFileName,
   gattEvent,
   isNewAdvertisementInfo,
+  parseLiveProfile,
   serializeCaptureFile,
   summarizeCapture,
   type CapturedAdvertisement,
@@ -204,6 +205,89 @@ describe('summarizeCapture', () => {
       gattEvents: 1,
       addresses: 3,
       named: ['Alpha', 'Zeta'],
+      readings: 0,
     });
+  });
+
+  it('counts only result readings', () => {
+    const file = buildCaptureFile(meta, [
+      gattEvent('AA', 1, 'reading', { message: 'live', values: { weightKg: 70.5 } }),
+      gattEvent('AA', 2, 'reading', { message: 'result', values: { weightKg: 70.5 } }),
+      gattEvent('AA', 3, 'note', { message: 'result' }),
+    ]);
+    expect(summarizeCapture(file).readings).toBe(1);
+  });
+});
+
+describe('reading events', () => {
+  it('carries typed values on a reading event', () => {
+    expect(
+      gattEvent('AA', 9, 'reading', {
+        message: 'result',
+        values: { weightKg: 71.2, impedanceOhm: null, adapter: 'QN' },
+      })
+    ).toEqual({
+      type: 'gatt',
+      atMs: 9,
+      address: 'AA',
+      kind: 'reading',
+      message: 'result',
+      values: { weightKg: 71.2, impedanceOhm: null, adapter: 'QN' },
+    });
+  });
+});
+
+describe('parseLiveProfile', () => {
+  it('accepts whole-number height and age with a chosen sex', () => {
+    expect(parseLiveProfile(' 180 ', '35', 'male')).toEqual({
+      heightCm: 180,
+      age: 35,
+      sex: 'male',
+    });
+  });
+
+  it('rejects an empty or missing sex', () => {
+    expect(parseLiveProfile('180', '35', null)).toBeNull();
+  });
+
+  it('rejects heights outside 100..250 cm', () => {
+    expect(parseLiveProfile('99', '35', 'female')).toBeNull();
+    expect(parseLiveProfile('251', '35', 'female')).toBeNull();
+    expect(parseLiveProfile('100', '35', 'female')).not.toBeNull();
+    expect(parseLiveProfile('250', '35', 'female')).not.toBeNull();
+  });
+
+  it('rejects ages outside 5..120 years', () => {
+    expect(parseLiveProfile('180', '4', 'male')).toBeNull();
+    expect(parseLiveProfile('180', '121', 'male')).toBeNull();
+    expect(parseLiveProfile('180', '5', 'male')).not.toBeNull();
+    expect(parseLiveProfile('180', '120', 'male')).not.toBeNull();
+  });
+
+  it('rejects text that is not a plain number', () => {
+    expect(parseLiveProfile('18o', '35', 'male')).toBeNull();
+    expect(parseLiveProfile('', '35', 'male')).toBeNull();
+    expect(parseLiveProfile('180', '-3', 'male')).toBeNull();
+  });
+
+  it('leaves the weight out when the weight text is empty or blank', () => {
+    expect(parseLiveProfile('180', '35', 'male', '')).not.toHaveProperty('lastKnownWeightKg');
+    expect(parseLiveProfile('180', '35', 'male', '   ')).not.toHaveProperty('lastKnownWeightKg');
+  });
+
+  it('includes a weight inside the scale range', () => {
+    expect(parseLiveProfile('180', '35', 'male', ' 78.5 ')).toEqual({
+      heightCm: 180,
+      age: 35,
+      sex: 'male',
+      lastKnownWeightKg: 78.5,
+    });
+  });
+
+  it('rejects a weight below, above or not a plain number', () => {
+    expect(parseLiveProfile('180', '35', 'male', '19.9')).toBeNull();
+    expect(parseLiveProfile('180', '35', 'male', '300.1')).toBeNull();
+    expect(parseLiveProfile('180', '35', 'male', '7o')).toBeNull();
+    expect(parseLiveProfile('180', '35', 'male', '-70')).toBeNull();
   });
 });

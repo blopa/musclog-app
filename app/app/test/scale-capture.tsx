@@ -6,8 +6,16 @@ import { Platform, ScrollView, Text, TextInput, View } from 'react-native';
 import { MasterLayout } from '@/components/MasterLayout';
 import { Button } from '@/components/theme/Button';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
+import { createScaleAdapters } from '@/services/scales/adapterRegistry';
 import { blePlxScaleRadio } from '@/services/scales/blePlxScaleRadio';
-import type { GattSession, ScaleAdapterState } from '@/services/scales/types';
+import {
+  LiveReadError,
+  type LiveReadEvent,
+  type LiveReadResult,
+  matchAdapter,
+  runLiveRead,
+} from '@/services/scales/liveSession';
+import type { GattSession, ScaleAdapterState, ScaleAdvertisement } from '@/services/scales/types';
 import { getAppBuildInfo } from '@/utils/appBuildInfo';
 import type { BluetoothAccess } from '@/utils/devices/bluetoothReadiness';
 import {
@@ -20,6 +28,7 @@ import {
   gattEvent,
   type GattEventKind,
   isNewAdvertisementInfo,
+  parseLiveProfile,
   serializeCaptureFile,
   summarizeCapture,
 } from '@/utils/scales/captureLog';
@@ -28,6 +37,8 @@ const CAPTURE_DIRECTORY_NAME = 'scale-capture';
 const ADVERTISEMENT_REPEAT_MS = 2000;
 const LIST_REFRESH_MS = 500;
 const CONNECT_TIMEOUT_MS = 20_000;
+const LIVE_CONNECT_TIMEOUT_MS = 15_000;
+const LIVE_IDLE_TIMEOUT_MS = 45_000;
 const MAX_LISTED_DEVICES = 40;
 
 interface ListedDevice {
@@ -36,6 +47,7 @@ interface ListedDevice {
   rssi: number | null;
   count: number;
   hasManufacturerData: boolean;
+  adapterName: string | null;
 }
 
 function describeError(error: unknown): string {
@@ -43,7 +55,15 @@ function describeError(error: unknown): string {
 }
 
 export default function ScaleCaptureScreen() {
+  const [adapters] = useState(() => createScaleAdapters());
   const [label, setLabel] = useState('');
+  const [heightText, setHeightText] = useState('');
+  const [ageText, setAgeText] = useState('');
+  const [weightText, setWeightText] = useState('');
+  const [sex, setSex] = useState<'male' | 'female' | null>(null);
+  const [reading, setReading] = useState(false);
+  const [liveWeightKg, setLiveWeightKg] = useState<number | null>(null);
+  const [liveResult, setLiveResult] = useState<LiveReadResult | null>(null);
   const [access, setAccess] = useState<BluetoothAccess | null>(null);
   const [adapter, setAdapter] = useState<ScaleAdapterState | null>(null);
   const [scanning, setScanning] = useState(false);
@@ -63,8 +83,10 @@ export default function ScaleCaptureScreen() {
   const stopScanRef = useRef<(() => void) | null>(null);
   const sessionRef = useRef<GattSession | null>(null);
   const cleanupRef = useRef<(() => void)[]>([]);
+  const latestAdvertisementsRef = useRef(new Map<string, ScaleAdvertisement>());
+  const liveAbortRef = useRef<AbortController | null>(null);
 
-  useKeepScreenAwake('scale-capture', scanning || connected !== null);
+  useKeepScreenAwake('scale-capture', scanning || connected !== null || reading);
 
   const record = useCallback((event: CapturedEvent) => {
     eventsRef.current.push(event);
@@ -103,6 +125,7 @@ export default function ScaleCaptureScreen() {
 
     return () => {
       stopScanRef.current?.();
+      liveAbortRef.current?.abort();
       for (const cleanup of cleanups.splice(0)) {
         cleanup();
       }
@@ -161,6 +184,7 @@ export default function ScaleCaptureScreen() {
     stopScanRef.current = blePlxScaleRadio.scan({
       serviceUuids: null,
       onAdvertisement: (advertisement) => {
+        latestAdvertisementsRef.current.set(advertisement.address, advertisement);
         const captured = advertisementFromScan(advertisement, Date.now() - startedAtRef.current);
         const previous = lastAdvertisementRef.current.get(captured.address);
         if (isNewAdvertisementInfo(previous, captured, ADVERTISEMENT_REPEAT_MS)) {
@@ -175,6 +199,7 @@ export default function ScaleCaptureScreen() {
           rssi: captured.rssi,
           count: (known?.count ?? 0) + 1,
           hasManufacturerData: captured.manufacturerData !== null,
+          adapterName: matchAdapter(advertisement, adapters)?.name ?? null,
         });
       },
       onError: (code) => {
@@ -184,7 +209,94 @@ export default function ScaleCaptureScreen() {
         note('scan', 'error', { message: code });
       },
     });
-  }, [note, record]);
+  }, [adapters, note, record]);
+
+  const profile = parseLiveProfile(heightText, ageText, sex, weightText);
+  const selectedDevice = devices.find((device) => device.address === selected) ?? null;
+  const matchedAdapterName = selectedDevice?.adapterName ?? null;
+
+  const handleLiveEvent = useCallback(
+    (address: string, event: LiveReadEvent) => {
+      switch (event.kind) {
+        case 'info':
+          note(address, 'note', { message: event.message });
+          return;
+        case 'tx':
+          note(address, 'write', {
+            uuid: event.uuid,
+            hex: event.hex,
+            withResponse: event.withResponse,
+          });
+          return;
+        case 'rx':
+          note(address, 'notify', { uuid: event.uuid, hex: event.hex });
+          return;
+        case 'live':
+          setLiveWeightKg(event.weightKg);
+          note(address, 'reading', {
+            message: 'live',
+            values: { weightKg: event.weightKg, impedanceOhm: event.impedanceOhm },
+          });
+          return;
+      }
+    },
+    [note]
+  );
+
+  const startLiveRead = useCallback(async () => {
+    const advertisement = selected ? latestAdvertisementsRef.current.get(selected) : undefined;
+    if (!selected || !advertisement || !profile || reading || liveAbortRef.current) {
+      return;
+    }
+
+    stopScan();
+    const address = selected;
+    const controller = new AbortController();
+    liveAbortRef.current = controller;
+    setReading(true);
+    setLiveWeightKg(null);
+    setLiveResult(null);
+    setStatus(`Live read: connecting to ${address}`);
+    try {
+      const result = await runLiveRead({
+        radio: blePlxScaleRadio,
+        advertisement,
+        adapters,
+        profile,
+        connectTimeoutMs: LIVE_CONNECT_TIMEOUT_MS,
+        idleTimeoutMs: LIVE_IDLE_TIMEOUT_MS,
+        signal: controller.signal,
+        onEvent: (event) => handleLiveEvent(address, event),
+      });
+      setLiveResult(result);
+      note(address, 'reading', {
+        message: 'result',
+        values: {
+          adapter: result.adapterName,
+          weightKg: result.weightKg,
+          impedanceOhm: result.impedanceOhm,
+          historyCount: result.historyCount,
+          ...(profile.lastKnownWeightKg !== undefined
+            ? { approxWeightKg: profile.lastKnownWeightKg }
+            : {}),
+          ...result.metrics,
+        },
+      });
+      setStatus(`Live read finished: ${result.weightKg} kg`);
+    } catch (error) {
+      const message = error instanceof LiveReadError ? error.reason : describeError(error);
+      note(address, 'error', { message: `live read: ${message}` });
+      setStatus(`Live read failed: ${message}`);
+    } finally {
+      liveAbortRef.current = null;
+      setReading(false);
+      setLiveWeightKg(null);
+    }
+  }, [adapters, handleLiveEvent, note, profile, reading, selected, stopScan]);
+
+  const cancelLiveRead = useCallback(() => {
+    liveAbortRef.current?.abort();
+  }, []);
 
   const connectAndLog = useCallback(async () => {
     if (!selected || sessionRef.current) {
@@ -313,7 +425,8 @@ export default function ScaleCaptureScreen() {
           <View>
             <Text className="text-2xl font-bold text-text-primary">Scale capture</Text>
             <Text className="text-text-secondary">
-              Dev tool. It scans, reads and subscribes. It never writes to a device.
+              Dev tool. Scan and Connect never write. Live read writes only the protocol frames the
+              matched adapter sends, and saves nothing to your data.
             </Text>
           </View>
 
@@ -370,6 +483,93 @@ export default function ScaleCaptureScreen() {
           </View>
           {selected ? (
             <Text className="text-xs text-text-tertiary">Selected: {selected}</Text>
+          ) : null}
+
+          {selected ? (
+            <View className="gap-2 rounded-control border border-border-light bg-bg-primary p-3">
+              <Text className="text-lg font-semibold text-text-primary">Live read</Text>
+              <Text className="text-xs text-text-tertiary">
+                Only used for the body-composition estimate shown here. Nothing is saved.
+              </Text>
+              <TextInput
+                value={heightText}
+                onChangeText={setHeightText}
+                placeholder="Height (cm)"
+                keyboardType="number-pad"
+                editable={!reading}
+                className="rounded-control border border-border-light bg-bg-primary p-3 text-text-primary"
+              />
+              <TextInput
+                value={ageText}
+                onChangeText={setAgeText}
+                placeholder="Age (years)"
+                keyboardType="number-pad"
+                editable={!reading}
+                className="rounded-control border border-border-light bg-bg-primary p-3 text-text-primary"
+              />
+              <TextInput
+                value={weightText}
+                onChangeText={setWeightText}
+                placeholder="Approx. weight, kg (optional)"
+                keyboardType="decimal-pad"
+                editable={!reading}
+                className="rounded-control border border-border-light bg-bg-primary p-3 text-text-primary"
+              />
+              <Text className="text-xs text-text-tertiary">
+                Some scales need a rough weight to finish a weigh-in.
+              </Text>
+              <View className="flex-row flex-wrap gap-2">
+                <Button
+                  label="Male"
+                  variant={sex === 'male' ? 'accent' : 'outline'}
+                  onPress={() => setSex('male')}
+                  disabled={reading}
+                />
+                <Button
+                  label="Female"
+                  variant={sex === 'female' ? 'accent' : 'outline'}
+                  onPress={() => setSex('female')}
+                  disabled={reading}
+                />
+              </View>
+              <Text className="text-xs text-text-tertiary">
+                {matchedAdapterName
+                  ? `Adapter: ${matchedAdapterName}`
+                  : 'No supported adapter matches this device'}
+              </Text>
+              <Text className="text-xs text-text-tertiary">
+                Live read writes the protocol frames the matched adapter normally sends: for a QN
+                scale a time sync and a profile frame (the height, age and sex typed above) for user
+                slot 1. Type your real values. Nothing is saved to your data.
+              </Text>
+              {reading ? (
+                <Button label="Cancel live read" variant="outline" onPress={cancelLiveRead} />
+              ) : (
+                <Button
+                  label="Live read (sends the adapter's protocol frames to the scale)"
+                  onPress={() => void startLiveRead()}
+                  disabled={
+                    !matchedAdapterName || !profile || busy || reading || connected !== null
+                  }
+                />
+              )}
+              {reading && liveWeightKg !== null ? (
+                <Text className="text-sm text-text-primary">Live weight: {liveWeightKg} kg</Text>
+              ) : null}
+              {liveResult ? (
+                <View className="gap-1">
+                  <Text className="text-sm text-text-primary">
+                    Weight {liveResult.weightKg} kg · impedance {liveResult.impedanceOhm} Ω ·
+                    history {liveResult.historyCount}
+                  </Text>
+                  {Object.entries(liveResult.metrics).map(([key, value]) => (
+                    <Text key={key} className="font-mono text-xs text-text-secondary">
+                      {key}: {String(value)}
+                    </Text>
+                  ))}
+                </View>
+              ) : null}
+            </View>
           ) : null}
 
           <View className="flex-row flex-wrap gap-2">
