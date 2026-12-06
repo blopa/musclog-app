@@ -68,4 +68,26 @@ describe('decodeQnBroadcast', () => {
   it('treats status 0x23 (both bits) as stable', () => {
     expect(decodeQnBroadcast(handBuiltFrame(0x23))?.stable).toBe(true);
   });
+
+  it('does not treat bit 0 alone as locked outside the captured status and the FT-26R family', () => {
+    expect(decodeQnBroadcast(handBuiltFrame(0x15))?.stable).toBe(false);
+    expect(decodeQnBroadcast(handBuiltFrame(0x01))?.stable).toBe(false);
+  });
+
+  it('treats bit 0 as locked for the FT-26R family, marked 51 0e 03 at byte 19', () => {
+    const settled = handBuiltFrame(0x15);
+    settled.set([0x51, 0x0e, 0x03], 19);
+    const moving = handBuiltFrame(0x14);
+    moving.set([0x51, 0x0e, 0x03], 19);
+
+    expect(decodeQnBroadcast(settled)?.stable).toBe(true);
+    expect(decodeQnBroadcast(moving)?.stable).toBe(false);
+  });
+
+  it('ignores a partial FT-26R signature', () => {
+    const partial = handBuiltFrame(0x15);
+    partial.set([0x51, 0x0e, 0x04], 19);
+
+    expect(decodeQnBroadcast(partial)?.stable).toBe(false);
+  });
 });

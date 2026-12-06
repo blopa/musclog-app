@@ -49,7 +49,11 @@ const COMPOSITION_METRICS: readonly CompositionMetric[] = [
   'visceralFat',
 ];
 
-const BODY_FAT_METHODS: readonly MeasurementMethod[] = ['scaleEstimate', 'impedanceEstimate'];
+const BODY_FAT_METHODS: readonly MeasurementMethod[] = [
+  'scaleEstimate',
+  'impedanceEstimate',
+  'impedanceEquation',
+];
 
 const OTHER_METRIC_METHODS: readonly MeasurementMethod[] = ['measured', 'scaleEstimate'];
 
@@ -57,12 +61,16 @@ function isKnownMethod(method: unknown): method is MeasurementMethod {
   return MEASUREMENT_METHODS.some((known) => known === method);
 }
 
-export function hasProfileForImpedanceFat(profile: BodyFatProfile, now: number): boolean {
+export function hasProfileForEquationFat(profile: BodyFatProfile): boolean {
   const height = profile.heightCm;
   const hasHeight = height !== null && Number.isFinite(height) && height > 0;
   const hasSex = profile.sex === 'male' || profile.sex === 'female';
 
-  return hasHeight && hasSex && asBirthday(profile.birthDate, new Date(now)) !== null;
+  return hasHeight && hasSex;
+}
+
+export function hasProfileForImpedanceFat(profile: BodyFatProfile, now: number): boolean {
+  return hasProfileForEquationFat(profile) && asBirthday(profile.birthDate, new Date(now)) !== null;
 }
 
 function isInRange(value: number, range: { min: number; max: number }): boolean {
@@ -98,6 +106,10 @@ function assessComposition(
     entry.method === 'impedanceEstimate' &&
     !hasProfileForImpedanceFat(context.profile, context.now)
   ) {
+    return 'noProfileForFat';
+  }
+
+  if (entry.method === 'impedanceEquation' && !hasProfileForEquationFat(context.profile)) {
     return 'noProfileForFat';
   }
 

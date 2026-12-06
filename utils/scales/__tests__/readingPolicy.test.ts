@@ -6,6 +6,7 @@ import {
   assessReading,
   type BodyFatProfile,
   decideReading,
+  hasProfileForEquationFat,
   hasProfileForImpedanceFat,
 } from '@/utils/scales/readingPolicy';
 import type { ScaleReadingDraft } from '@/utils/scales/types';
@@ -134,6 +135,49 @@ describe('assessReading body fat', () => {
     expect(result.verdict.kind).toBe('accept');
   });
 
+  it('keeps an impedance equation estimate with height and sex and no birthday', () => {
+    const result = assess(
+      { composition: { bodyFat: { value: 18, method: 'impedanceEquation' } } },
+      { profile: { heightCm: 180, birthDate: null, sex: 'female' } }
+    );
+
+    expect(result.reading.composition.bodyFat).toEqual({ value: 18, method: 'impedanceEquation' });
+    expect(result.bodyFatPercent).toBe(18);
+    expect(result.dropped).toEqual([]);
+  });
+
+  it.each<[string, BodyFatProfile]>([
+    ['no height', { heightCm: null, birthDate: null, sex: 'male' }],
+    ['a zero height', { heightCm: 0, birthDate: null, sex: 'male' }],
+    ['no sex', { heightCm: 180, birthDate: null, sex: null }],
+    ['sex other', { heightCm: 180, birthDate: null, sex: 'other' }],
+  ])('drops an impedance equation estimate with %s as noProfileForFat', (_label, profile) => {
+    const result = assess(
+      { composition: { bodyFat: { value: 18, method: 'impedanceEquation' } } },
+      { profile }
+    );
+
+    expect(result.bodyFatPercent).toBeNull();
+    expect(result.dropped).toContainEqual({ value: 'bodyFat', reason: 'noProfileForFat' });
+  });
+
+  it('drops an implausible impedance equation value as implausibleValue', () => {
+    const result = assess({ composition: { bodyFat: { value: 75, method: 'impedanceEquation' } } });
+
+    expect(result.bodyFatPercent).toBeNull();
+    expect(result.dropped).toContainEqual({ value: 'bodyFat', reason: 'implausibleValue' });
+  });
+
+  it('drops an impedance equation estimate when the per scale switch is off', () => {
+    const result = assess(
+      { composition: { bodyFat: { value: 18, method: 'impedanceEquation' } } },
+      { saveBodyFat: false }
+    );
+
+    expect(result.bodyFatPercent).toBeNull();
+    expect(result.dropped).toContainEqual({ value: 'bodyFat', reason: 'switchedOff' });
+  });
+
   it('does not need a profile for the scale own estimate', () => {
     const result = assess(
       { composition: { bodyFat: { value: 25, method: 'scaleEstimate' } } },
@@ -246,6 +290,16 @@ describe('hasProfileForImpedanceFat', () => {
     expect(hasProfileForImpedanceFat({ ...completeProfile, heightCm: Number.NaN }, NOW)).toBe(
       false
     );
+  });
+});
+
+describe('hasProfileForEquationFat', () => {
+  it('needs height and a binary sex, never a birthday', () => {
+    expect(hasProfileForEquationFat({ heightCm: 170, birthDate: null, sex: 'male' })).toBe(true);
+    expect(hasProfileForEquationFat({ heightCm: 170, birthDate: null, sex: 'female' })).toBe(true);
+    expect(hasProfileForEquationFat({ heightCm: null, birthDate: null, sex: 'male' })).toBe(false);
+    expect(hasProfileForEquationFat({ heightCm: 170, birthDate: null, sex: null })).toBe(false);
+    expect(hasProfileForEquationFat({ heightCm: -1, birthDate: null, sex: 'male' })).toBe(false);
   });
 });
 

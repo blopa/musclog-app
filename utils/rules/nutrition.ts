@@ -75,20 +75,29 @@ const nutritionRulesSchema = z.strictObject({
   scale: z.strictObject({
     weightKg: range(10, 50, 150, 500),
     impedanceOhm: range(50, 300, 800, 3000),
-    stableRepeatMs: z.number().int().min(200).max(5000),
+    stability: z.strictObject({
+      steadyFrames: z.number().int().min(2).max(30),
+      steadyMs: z.number().int().min(500).max(10_000),
+      settlingMs: z.number().int().min(500).max(15_000),
+      newWeighInPauseMs: z.number().int().min(2000).max(60_000),
+      bodyMeasurementPatienceMs: z.number().int().min(1000).max(15_000),
+    }),
     duplicate: z.strictObject({
       sameScaleWindowMinutes: z.number().min(0.5).max(30),
       sameScaleDeltaKg: z.number().min(0.01).max(1),
       metricWindowMinutes: z.number().min(0.5).max(60),
       metricDeltaKg: z.number().min(0.01).max(1),
       metricBodyFatDeltaPercent: z.number().min(0.01).max(2),
+      undoRepeatSeconds: z.number().int().min(1).max(120),
     }),
     household: z.strictObject({
       deltaKg: z.number().min(1).max(20),
       deltaShare: share,
-      withinDays: z.number().int().min(1).max(90),
+      weeklyGrowthKg: z.number().min(0).max(5),
+      maxDeltaKg: z.number().min(5).max(50),
       pendingPurgeDays: z.number().int().min(1).max(60),
     }),
+    trainedMinActivityLevel: z.number().int().min(1).max(5),
     memoryTimestampMaxAgeDays: z.number().int().min(1).max(3650),
   }),
 });

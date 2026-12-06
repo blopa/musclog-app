@@ -12,3 +12,13 @@ export function normalizeBleUuid(uuid: string): string {
 
   return stripped;
 }
+
+export function shortBleUuid(uuid: string): string {
+  const full = normalizeBleUuid(uuid);
+
+  if (full.length === 32 && full.startsWith('0000') && full.endsWith(BLUETOOTH_BASE_SUFFIX)) {
+    return full.slice(4, 8).toUpperCase();
+  }
+
+  return full.toUpperCase();
+}

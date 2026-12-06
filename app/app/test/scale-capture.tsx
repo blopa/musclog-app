@@ -24,6 +24,13 @@ import type { ScaleAdapterState, ScaleRadio } from '@/services/scales/types';
 import { getAppBuildInfo } from '@/utils/appBuildInfo';
 import type { BluetoothAccess } from '@/utils/devices/bluetoothReadiness';
 import {
+  BROADCAST_ADAPTER_NAMES,
+  broadcastInputFrom,
+  decodeBroadcast,
+  recogniseBroadcast,
+} from '@/utils/scales/broadcast/decodeBroadcast';
+import type { BroadcastFamily } from '@/utils/scales/broadcast/types';
+import {
   advertisementFromScan,
   buildCaptureFile,
   bytesToHex,
@@ -56,6 +63,13 @@ interface ListedDevice {
   count: number;
   hasManufacturerData: boolean;
   adapterName: string | null;
+  broadcast: ListedBroadcast | null;
+}
+
+interface ListedBroadcast {
+  family: BroadcastFamily;
+  weightKg: number | null;
+  locked: boolean;
 }
 
 interface ShownWeighIn {
@@ -77,6 +91,30 @@ function birthDateFromAge(age: number): Date {
   const today = new Date();
 
   return new Date(today.getFullYear() - age, today.getMonth(), today.getDate());
+}
+
+function broadcastFromAdvertisement(
+  advertisement: Parameters<typeof broadcastInputFrom>[0]
+): ListedBroadcast | null {
+  const input = broadcastInputFrom(advertisement);
+  const reading = decodeBroadcast(input);
+  if (reading) {
+    return { family: reading.family, weightKg: reading.weightKg, locked: reading.stable === true };
+  }
+
+  const family = recogniseBroadcast(input);
+  return family ? { family, weightKg: null, locked: false } : null;
+}
+
+function describeBroadcast(
+  broadcast: ListedBroadcast,
+  formatWeight: (kg: number) => string
+): string {
+  const name = BROADCAST_ADAPTER_NAMES[broadcast.family];
+  const weight =
+    broadcast.weightKg === null ? 'no weight yet' : `${formatWeight(broadcast.weightKg)} kg`;
+
+  return `Broadcast: ${name} · ${weight}${broadcast.locked ? ' · locked' : ''}`;
 }
 
 function describeSaveResult(result: SaveReadingResult): string {
@@ -212,7 +250,11 @@ export default function ScaleCaptureScreen() {
     const timer = setInterval(() => {
       setDevices(
         [...listedRef.current.values()]
-          .sort((left, right) => (right.rssi ?? -200) - (left.rssi ?? -200))
+          .sort(
+            (left, right) =>
+              Number(right.broadcast !== null) - Number(left.broadcast !== null) ||
+              (right.rssi ?? -200) - (left.rssi ?? -200)
+          )
           .slice(0, MAX_LISTED_DEVICES)
       );
     }, LIST_REFRESH_MS);
@@ -332,6 +374,7 @@ export default function ScaleCaptureScreen() {
             count: (known?.count ?? 0) + 1,
             hasManufacturerData: captured.manufacturerData !== null,
             adapterName: event.adapterName,
+            broadcast: broadcastFromAdvertisement(event.advertisement),
           });
           return;
         }
@@ -698,7 +741,7 @@ export default function ScaleCaptureScreen() {
             {visibleDevices.map((device) => (
               <Button
                 key={device.address}
-                label={`${device.label} · ${device.rssi ?? '?'} dBm · ${device.count}×${device.hasManufacturerData ? ' · mfr' : ''}${device.adapterName ? ` · ${device.adapterName}` : ''}`}
+                label={`${device.label} · ${device.rssi ?? '?'} dBm · ${device.count}×${device.hasManufacturerData ? ' · mfr' : ''}${device.adapterName ? ` · ${device.adapterName}` : ''}${device.broadcast ? ` · ${describeBroadcast(device.broadcast, (kg) => formatDecimal(kg, 2))}` : ''}`}
                 variant={selected === device.address ? 'accent' : 'outline'}
                 onPress={() => selectDevice(device.address)}
               />

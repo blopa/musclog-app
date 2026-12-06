@@ -11,17 +11,26 @@ import {
 } from '@/services/scales/liveSession';
 import { ScaleRadioError } from '@/services/scales/radioErrors';
 import type { ScaleAdvertisement, ScaleRadio } from '@/services/scales/types';
+import { nutritionRules } from '@/utils/rules/nutrition';
+import {
+  BODY_MEASUREMENT_FAMILIES,
+  BROADCAST_ADAPTER_NAMES,
+  broadcastInputFrom,
+  decodeBroadcast,
+  decodeBroadcastBodyMeasurement,
+} from '@/utils/scales/broadcast/decodeBroadcast';
+import type { BroadcastFamily, BroadcastReading } from '@/utils/scales/broadcast/types';
 import {
   createWeighInTracker,
   type WeighInEvent,
   type WeighInTracker,
 } from '@/utils/scales/broadcastWeighIn';
 import {
+  type BroadcastBody,
+  finalFromBroadcast,
   finalFromLiveRead,
   inputFromBroadcastEvent,
-  QN_BROADCAST_ADAPTER,
 } from '@/utils/scales/finalWeighIn';
-import { decodeQnBroadcast, type QnBroadcastFrame } from '@/utils/scales/qnBroadcast';
 import type { WeighInErrorCode } from '@/utils/scales/types';
 import {
   INITIAL_WEIGH_IN,
@@ -34,7 +43,12 @@ import type { ScaleAdapter } from '@/vendor/ble-scale-sync/src/interfaces/scale-
 export const LISTENER_CONNECT_TIMEOUT_MS = 15_000;
 export const LISTENER_IDLE_TIMEOUT_MS = 45_000;
 
-const QN_COMPANY_ID = 0xffff;
+interface HeldFinal {
+  family: BroadcastFamily;
+  weightKg: number;
+  measuredAt: number;
+  timer: ReturnType<typeof setTimeout>;
+}
 
 export type ListenerStopReason =
   'requested' | 'background' | 'preempted' | 'blocked' | 'completed' | 'failed';
@@ -54,6 +68,7 @@ export interface ScaleListenerOptions {
   adapters: readonly ScaleAdapter[];
   addresses: readonly string[] | null;
   profile: LiveReadProfile | null;
+  trained?: boolean;
   onEvent: (event: ScaleListenerEvent) => void;
   arbiter?: RadioArbiter;
   now?: () => number;
@@ -106,6 +121,7 @@ export function startScaleListener(options: ScaleListenerOptions): ScaleListener
   const controller = new AbortController();
   const trackers = new Map<string, WeighInTracker>();
   const states = new Map<string, WeighInState>();
+  const heldFinals = new Map<string, HeldFinal>();
   let stopScan: (() => void) | null = null;
   let lease: RadioLease | null = null;
   let ended = false;
@@ -123,6 +139,11 @@ export function startScaleListener(options: ScaleListenerOptions): ScaleListener
     }
 
     ended = true;
+    for (const held of heldFinals.values()) {
+      clearTimeout(held.timer);
+    }
+
+    heldFinals.clear();
     stopScan?.();
     stopScan = null;
     lease?.release();
@@ -152,17 +173,87 @@ export function startScaleListener(options: ScaleListenerOptions): ScaleListener
     }
   };
 
-  const routeBroadcast = (address: string, frame: QnBroadcastFrame) => {
+  const bodyFor = (): BroadcastBody | null => {
+    const profile = options.profile;
+    if (!profile) {
+      return null;
+    }
+
+    return { heightCm: profile.heightCm, sex: profile.sex, trained: options.trained ?? false };
+  };
+
+  const settleHeld = (address: string, impedanceOhm: number | null) => {
+    const held = heldFinals.get(address);
+    if (!held) {
+      return;
+    }
+
+    clearTimeout(held.timer);
+    heldFinals.delete(address);
+    apply(address, BROADCAST_ADAPTER_NAMES[held.family], {
+      type: 'final',
+      reading: finalFromBroadcast({
+        family: held.family,
+        weightKg: held.weightKg,
+        measuredAt: held.measuredAt,
+        impedanceOhm,
+        body: bodyFor(),
+      }),
+    });
+  };
+
+  const routeBroadcast = (address: string, reading: BroadcastReading) => {
     let tracker = trackers.get(address);
     if (!tracker) {
-      tracker = createWeighInTracker();
+      tracker = createWeighInTracker(nutritionRules.scale.stability);
       trackers.set(address, tracker);
     }
 
-    const event: WeighInEvent | null = tracker.push(frame);
-    if (event) {
-      apply(address, QN_BROADCAST_ADAPTER, inputFromBroadcastEvent(event, now()));
+    const event: WeighInEvent | null = tracker.push(
+      { weightKg: reading.weightKg, stable: reading.stable },
+      now()
+    );
+    if (!event) {
+      return;
     }
+
+    if (event.kind === 'idle') {
+      settleHeld(address, null);
+    }
+
+    if (event.kind === 'final' && BODY_MEASUREMENT_FAMILIES.includes(reading.family)) {
+      const measuredAt = now();
+      const earlier = heldFinals.get(address);
+      if (earlier) {
+        clearTimeout(earlier.timer);
+      }
+
+      heldFinals.set(address, {
+        family: reading.family,
+        weightKg: event.weightKg,
+        measuredAt,
+        timer: setTimeout(
+          () => settleHeld(address, null),
+          nutritionRules.scale.stability.bodyMeasurementPatienceMs
+        ),
+      });
+      apply(address, BROADCAST_ADAPTER_NAMES[reading.family], {
+        type: 'live',
+        weightKg: event.weightKg,
+      });
+
+      return;
+    }
+
+    apply(
+      address,
+      BROADCAST_ADAPTER_NAMES[reading.family],
+      inputFromBroadcastEvent(event, {
+        family: reading.family,
+        measuredAt: now(),
+        body: bodyFor(),
+      })
+    );
   };
 
   const startGatt = (
@@ -221,11 +312,16 @@ export function startScaleListener(options: ScaleListenerOptions): ScaleListener
       return;
     }
 
-    const manufacturer = advertisement.manufacturerData;
-    const frame =
-      manufacturer?.companyId === QN_COMPANY_ID ? decodeQnBroadcast(manufacturer.data) : null;
-    if (frame) {
-      routeBroadcast(advertisement.address, frame);
+    const input = broadcastInputFrom(advertisement);
+    const bodyMeasurement = decodeBroadcastBodyMeasurement(input);
+    if (bodyMeasurement) {
+      settleHeld(advertisement.address, bodyMeasurement.ohms);
+      return;
+    }
+
+    const broadcast = decodeBroadcast(input);
+    if (broadcast) {
+      routeBroadcast(advertisement.address, broadcast);
       return;
     }
 

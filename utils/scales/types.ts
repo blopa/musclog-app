@@ -1,11 +1,13 @@
 import type { DeviceErrorCode } from '@/utils/devices/deviceErrors';
 
-export type MeasurementMethod = 'measured' | 'scaleEstimate' | 'impedanceEstimate';
+export type MeasurementMethod =
+  'measured' | 'scaleEstimate' | 'impedanceEstimate' | 'impedanceEquation';
 
 export const MEASUREMENT_METHODS = [
   'measured',
   'scaleEstimate',
   'impedanceEstimate',
+  'impedanceEquation',
 ] as const satisfies readonly MeasurementMethod[];
 
 export type CompositionMetric =

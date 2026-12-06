@@ -10,69 +10,55 @@ describe('householdCheck', () => {
     expect(householdCheck({ weightKg: 80, measuredAt: T0, latest: null }, rules)).toBeNull();
   });
 
-  it('returns null when the latest weight is older than the window', () => {
-    const result = householdCheck(
-      { weightKg: 91, measuredAt: T0 + 15 * DAY, latest: { weightKg: 82, measuredAt: T0 } },
-      rules
+  it('flags a same-day change just above the 3 kg floor at 70 kg', () => {
+    const latest = { weightKg: 70, measuredAt: T0 };
+    expect(householdCheck({ weightKg: 73.1, measuredAt: T0, latest }, rules)?.farFromLast).toBe(
+      true
     );
-    expect(result).toBeNull();
   });
 
-  it('checks a latest weight exactly at the window limit', () => {
-    const result = householdCheck(
-      { weightKg: 91, measuredAt: T0 + 14 * DAY, latest: { weightKg: 82, measuredAt: T0 } },
-      rules
+  it('does not flag a same-day change just under the 3 kg floor at 70 kg', () => {
+    const latest = { weightKg: 70, measuredAt: T0 };
+    expect(householdCheck({ weightKg: 72.9, measuredAt: T0, latest }, rules)?.farFromLast).toBe(
+      false
     );
-    expect(result).not.toBeNull();
-    expect(result?.farFromLast).toBe(true);
   });
 
-  it('flags a 9.1 kg change within the window', () => {
-    const result = householdCheck(
-      { weightKg: 91.1, measuredAt: T0 + DAY, latest: { weightKg: 82, measuredAt: T0 } },
-      rules
-    );
-    expect(result).toEqual({ farFromLast: true, deltaKg: 9.1, thresholdKg: 3.28 });
-  });
-
-  it('does not flag a change of exactly 3 kg at 82.3 kg', () => {
-    const result = householdCheck(
-      { weightKg: 85.3, measuredAt: T0, latest: { weightKg: 82.3, measuredAt: T0 } },
-      rules
-    );
-    expect(result?.deltaKg).toBe(3);
-    expect(result?.farFromLast).toBe(false);
-  });
-
-  it('does not flag the floating point 85.3 vs 82.3 case', () => {
-    const result = householdCheck(
-      { weightKg: 85.3, measuredAt: T0, latest: { weightKg: 82.3, measuredAt: T0 } },
-      rules
-    );
-    expect(result?.farFromLast).toBe(false);
-  });
-
-  it('uses the percentage threshold for a heavier latest weight', () => {
+  it('uses the 4% share for a heavier latest weight on the same day', () => {
     const latest = { weightKg: 120, measuredAt: T0 };
-    const small = householdCheck({ weightKg: 124.5, measuredAt: T0, latest }, rules);
-    expect(small).toEqual({ farFromLast: false, deltaKg: 4.5, thresholdKg: 4.8 });
-
-    const large = householdCheck({ weightKg: 125, measuredAt: T0, latest }, rules);
-    expect(large).toEqual({ farFromLast: true, deltaKg: 5, thresholdKg: 4.8 });
+    expect(householdCheck({ weightKg: 124.5, measuredAt: T0, latest }, rules)).toEqual({
+      farFromLast: false,
+      deltaKg: 4.5,
+      thresholdKg: 4.8,
+    });
+    expect(householdCheck({ weightKg: 125, measuredAt: T0, latest }, rules)).toEqual({
+      farFromLast: true,
+      deltaKg: 5,
+      thresholdKg: 4.8,
+    });
   });
 
-  it('uses the absolute time difference when the reading is older than the latest', () => {
-    const result = householdCheck(
-      { weightKg: 91, measuredAt: T0, latest: { weightKg: 82, measuredAt: T0 + 14 * DAY } },
-      rules
-    );
-    expect(result?.farFromLast).toBe(true);
+  it('grows the threshold by 1 kg after two weeks', () => {
+    const latest = { weightKg: 70, measuredAt: T0 };
+    const now = householdCheck({ weightKg: 70, measuredAt: T0, latest }, rules);
+    const later = householdCheck({ weightKg: 70, measuredAt: T0 + 14 * DAY, latest }, rules);
+    expect(now?.thresholdKg).toBe(3);
+    expect(later?.thresholdKg).toBe(4);
+  });
 
-    const outside = householdCheck(
-      { weightKg: 91, measuredAt: T0, latest: { weightKg: 82, measuredAt: T0 + 15 * DAY } },
-      rules
-    );
-    expect(outside).toBeNull();
+  it('caps the threshold at the maximum delta after a long gap', () => {
+    const latest = { weightKg: 70, measuredAt: T0 };
+    const result = householdCheck({ weightKg: 85, measuredAt: T0 + 1000 * DAY, latest }, rules);
+    expect(result).toEqual({ farFromLast: false, deltaKg: 15, thresholdKg: 15 });
+    expect(
+      householdCheck({ weightKg: 86, measuredAt: T0 + 1000 * DAY, latest }, rules)?.farFromLast
+    ).toBe(true);
+  });
+
+  it('uses the absolute day distance when the reading is earlier than the latest', () => {
+    const latest = { weightKg: 70, measuredAt: T0 + 14 * DAY };
+    const result = householdCheck({ weightKg: 70, measuredAt: T0, latest }, rules);
+    expect(result?.thresholdKg).toBe(4);
   });
 });
 

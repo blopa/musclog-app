@@ -18,6 +18,7 @@ export interface LedgerRow {
   weightKg: number;
   memoryKey: string | null;
   deleted: boolean;
+  deletedAt: number | null;
 }
 
 export type MetricMatchKind = 'weight' | 'bodyFat';
@@ -27,6 +28,8 @@ export interface MetricRow {
   measuredAt: number;
   value: number;
   deleted: boolean;
+  deletedAt: number | null;
+  scaleReadingId: string | null;
 }
 
 const MINUTE_MS = 60_000;
@@ -70,6 +73,37 @@ function pickNearest<T extends { measuredAt: number; deleted: boolean }>(
   }
 
   return best;
+}
+
+const SECOND_MS = 1000;
+
+export function ledgerRowBlocks(
+  row: LedgerRow,
+  incoming: Pick<IncomingReading, 'measuredAt' | 'fromMemory'>,
+  rules: ScaleRules
+): boolean {
+  if (row.deletedAt === null || incoming.fromMemory) {
+    return true;
+  }
+
+  return incoming.measuredAt - row.deletedAt < rules.duplicate.undoRepeatSeconds * SECOND_MS;
+}
+
+export function metricRowBlocks(
+  row: MetricRow,
+  incoming: { measuredAt: number; fromMemory: boolean },
+  rules: ScaleRules
+): boolean {
+  if (
+    !row.deleted ||
+    incoming.fromMemory ||
+    row.scaleReadingId === null ||
+    row.deletedAt === null
+  ) {
+    return true;
+  }
+
+  return incoming.measuredAt - row.deletedAt < rules.duplicate.undoRepeatSeconds * SECOND_MS;
 }
 
 export function findDuplicateReading(

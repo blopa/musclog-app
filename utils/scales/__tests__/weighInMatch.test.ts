@@ -3,8 +3,10 @@ import {
   classifyDuplicate,
   findDuplicateReading,
   findMatchingMetric,
+  ledgerRowBlocks,
   metricMatchTolerance,
   metricQueryRange,
+  metricRowBlocks,
   withinTolerance,
   type IncomingReading,
   type LedgerRow,
@@ -34,12 +36,21 @@ function row(overrides: Partial<LedgerRow> = {}): LedgerRow {
     weightKg: 82.4,
     memoryKey: null,
     deleted: false,
+    deletedAt: null,
     ...overrides,
   };
 }
 
 function metric(overrides: Partial<MetricRow> = {}): MetricRow {
-  return { id: 'm1', measuredAt: T0, value: 82.4, deleted: false, ...overrides };
+  return {
+    id: 'm1',
+    measuredAt: T0,
+    value: 82.4,
+    deleted: false,
+    deletedAt: null,
+    scaleReadingId: null,
+    ...overrides,
+  };
 }
 
 describe('withinTolerance', () => {
@@ -224,6 +235,75 @@ describe('findMatchingMetric', () => {
     expect(findMatchingMetric({ measuredAt: T0, value: 82.4 }, [far, near], 'weight', rules)).toBe(
       near
     );
+  });
+});
+
+describe('ledgerRowBlocks', () => {
+  const undoWindowMs = rules.duplicate.undoRepeatSeconds * 1000;
+  const undone = (deletedAt: number) => row({ deleted: true, deletedAt });
+
+  it('blocks a live row', () => {
+    expect(ledgerRowBlocks(row(), reading(), rules)).toBe(true);
+  });
+
+  it('blocks a repeat inside the undo window', () => {
+    expect(ledgerRowBlocks(undone(T0), reading({ measuredAt: T0 + undoWindowMs - 1 }), rules)).toBe(
+      true
+    );
+  });
+
+  it('ignores a repeat at or after the undo window', () => {
+    expect(ledgerRowBlocks(undone(T0), reading({ measuredAt: T0 + undoWindowMs }), rules)).toBe(
+      false
+    );
+  });
+
+  it('always blocks a replayed memory reading', () => {
+    expect(
+      ledgerRowBlocks(undone(T0), reading({ fromMemory: true, measuredAt: T0 + 60 * MIN }), rules)
+    ).toBe(true);
+  });
+});
+
+describe('metricRowBlocks', () => {
+  const undoWindowMs = rules.duplicate.undoRepeatSeconds * 1000;
+  const undoneScale = (deletedAt: number) =>
+    metric({ deleted: true, deletedAt, scaleReadingId: 'reading-1' });
+
+  it('blocks a live metric', () => {
+    expect(metricRowBlocks(metric(), { measuredAt: T0, fromMemory: false }, rules)).toBe(true);
+  });
+
+  it('ignores a scale-written deleted metric outside the undo window', () => {
+    expect(
+      metricRowBlocks(undoneScale(T0), { measuredAt: T0 + undoWindowMs, fromMemory: false }, rules)
+    ).toBe(false);
+  });
+
+  it('blocks a scale-written deleted metric inside the undo window', () => {
+    expect(
+      metricRowBlocks(
+        undoneScale(T0),
+        { measuredAt: T0 + undoWindowMs - 1, fromMemory: false },
+        rules
+      )
+    ).toBe(true);
+  });
+
+  it('keeps blocking a deleted manual metric outside the undo window', () => {
+    expect(
+      metricRowBlocks(
+        metric({ deleted: true, deletedAt: T0 }),
+        { measuredAt: T0 + 60 * MIN, fromMemory: false },
+        rules
+      )
+    ).toBe(true);
+  });
+
+  it('always blocks for a replayed memory reading', () => {
+    expect(
+      metricRowBlocks(undoneScale(T0), { measuredAt: T0 + 60 * MIN, fromMemory: true }, rules)
+    ).toBe(true);
   });
 });
 

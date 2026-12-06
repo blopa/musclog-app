@@ -81,6 +81,8 @@ async function hasTwinFromAnotherSource(record: TransformedMetric): Promise<bool
         measuredAt: row.date,
         value,
         deleted: row.deletedAt != null,
+        deletedAt: row.deletedAt ?? null,
+        scaleReadingId: row.scaleReadingId ?? null,
       };
     })
   );

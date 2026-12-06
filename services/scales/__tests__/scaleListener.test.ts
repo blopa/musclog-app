@@ -17,8 +17,17 @@ import {
   createSimulatedScaleRadio,
   type SimulatedScaleScenario,
 } from '@/services/scales/simulatedScaleRadio';
-import type { ScaleRadio } from '@/services/scales/types';
+import type { ScaleAdvertisement, ScaleRadio } from '@/services/scales/types';
+import { bodyFatPercentFromImpedance } from '@/utils/scales/impedanceBodyFat';
 import type { WeighInState } from '@/utils/scales/weighInMachine';
+import { nutritionRules } from '@/utils/rules/nutrition';
+
+import {
+  icomonAdvertisement,
+  icomonImpedanceFrame,
+  icomonWeightFrame,
+  xiaomiAdvertisement,
+} from './broadcastAdvertisements';
 
 import fixtureFrames from '../../../utils/scales/__tests__/fixtures/qnBroadcastFrames.json';
 
@@ -380,5 +389,190 @@ describe('startScaleListener', () => {
       expect(events.at(-1)).toEqual({ type: 'stopped', reason: 'preempted' });
       expect(arbiter.activeOwner()).toBe('sensorDiscovery');
     });
+  });
+});
+
+describe('other broadcast families and the iComon body measurement', () => {
+  const ADDRESS = 'AA:BB:CC:DD:EE:01';
+  const BODY_PROFILE = { heightCm: 170, age: 30, sex: 'male' as const, lastKnownWeightKg: 72 };
+  const REAL_NO_RESISTANCE_FRAME = [
+    0xac, 0xa0, 0x33, 0x25, 0x2b, 0x5d, 0x85, 0xa0, 0xa0, 0xa0, 0xa0, 0xa0, 0x06, 0xa6,
+  ];
+
+  const weigh = (grams: number, locked: boolean) =>
+    icomonAdvertisement(icomonWeightFrame(grams, locked), {
+      address: ADDRESS,
+      localName: 'AAA002',
+    });
+  const bodyFrame = (ohms: number) =>
+    icomonAdvertisement(icomonImpedanceFrame(ohms), { address: ADDRESS, localName: 'AAA002' });
+  const finals = (events: ScaleListenerEvent[]) =>
+    states(events).flatMap((state) => (state.kind === 'final' ? [state.reading] : []));
+
+  async function startListening(overrides: Partial<ScaleListenerOptions> = {}) {
+    let deliver: (advertisement: ScaleAdvertisement) => void = () => undefined;
+    const radio = createSimulatedScaleRadio({ scenario: 'qnBroadcast' });
+    jest.spyOn(radio, 'scan').mockImplementation(({ onAdvertisement }) => {
+      deliver = onAdvertisement;
+
+      return () => undefined;
+    });
+    const events: ScaleListenerEvent[] = [];
+    const handle = startScaleListener({
+      radio,
+      adapters: createScaleAdapters(),
+      addresses: null,
+      profile: null,
+      onEvent: (event) => events.push(event),
+      arbiter: createRadioArbiter(),
+      idleTimeoutMs: 120_000,
+      ...overrides,
+    });
+    await jest.advanceTimersByTimeAsync(0);
+
+    return {
+      events,
+      handle,
+      send: (advertisement: ScaleAdvertisement) => deliver(advertisement),
+    };
+  }
+
+  beforeEach(() => {
+    jest.useFakeTimers({ doNotFake: [...DO_NOT_FAKE] });
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+  });
+
+  it('reads a Xiaomi Mi Scale frame as a live weigh-in, then a final once the weight has settled', async () => {
+    const { events, send } = await startListening();
+    const { steadyFrames } = nutritionRules.scale.stability;
+
+    for (let frame = 1; frame < steadyFrames; frame += 1) {
+      send(xiaomiAdvertisement(14470, false, ADDRESS));
+      await jest.advanceTimersByTimeAsync(1_000);
+      expect(finals(events)).toEqual([]);
+    }
+
+    send(xiaomiAdvertisement(14470, false, ADDRESS));
+
+    expect(states(events)[0]).toMatchObject({ kind: 'live', weightKg: 72.35 });
+    const settled = finals(events);
+    expect(settled).toHaveLength(1);
+    expect(settled[0]).toMatchObject({
+      adapter: 'Xiaomi Mi Scale',
+      impedanceOhm: null,
+      composition: {},
+    });
+    expect(settled[0].weightKg).toBeCloseTo(72.35, 3);
+  });
+
+  it('holds the iComon final until the body measurement frame, then adds impedance and body fat', async () => {
+    const { events, send } = await startListening({ profile: BODY_PROFILE });
+
+    for (let frame = 0; frame < 3; frame += 1) {
+      send(weigh(72350, true));
+      await jest.advanceTimersByTimeAsync(100);
+    }
+
+    expect(states(events).map((state) => state.kind)).toEqual(['live']);
+    expect(states(events)[0]).toMatchObject({ kind: 'live', weightKg: 72.35 });
+
+    send(bodyFrame(500));
+
+    const settled = finals(events);
+    expect(settled).toHaveLength(1);
+    expect(settled[0]).toMatchObject({ adapter: 'Fitdays / iComon', impedanceOhm: 500 });
+    const expected = bodyFatPercentFromImpedance({
+      heightCm: 170,
+      weightKg: 72.35,
+      ohms: 500,
+      sex: 'male',
+      trained: false,
+    });
+    expect(expected).not.toBeNull();
+    expect(settled[0].composition.bodyFat).toEqual({
+      value: Math.round((expected ?? 0) * 10) / 10,
+      method: 'impedanceEquation',
+    });
+  });
+
+  it('holds the iComon final without a profile and reports the impedance but no body fat', async () => {
+    const { events, send } = await startListening();
+
+    send(weigh(72350, true));
+    send(weigh(72350, true));
+    send(bodyFrame(500));
+
+    const settled = finals(events);
+    expect(settled).toHaveLength(1);
+    expect(settled[0]).toMatchObject({ impedanceOhm: 500, composition: {} });
+    expect(settled[0].composition.bodyFat).toBeUndefined();
+  });
+
+  it('settles the held iComon final without impedance when the body measurement never arrives', async () => {
+    const { events, send } = await startListening({ profile: BODY_PROFILE });
+    const { bodyMeasurementPatienceMs } = nutritionRules.scale.stability;
+
+    send(weigh(72350, true));
+    await jest.advanceTimersByTimeAsync(bodyMeasurementPatienceMs - 1);
+    expect(finals(events)).toEqual([]);
+
+    await jest.advanceTimersByTimeAsync(1);
+
+    expect(finals(events)).toEqual([
+      expect.objectContaining({ impedanceOhm: null, composition: {} }),
+    ]);
+  });
+
+  it('settles the held iComon final at once when the scale reports no resistance', async () => {
+    const { events, send } = await startListening({ profile: BODY_PROFILE });
+
+    send(weigh(72350, true));
+    send(icomonAdvertisement(REAL_NO_RESISTANCE_FRAME, { address: ADDRESS, localName: 'AAA002' }));
+
+    expect(finals(events)).toEqual([
+      expect.objectContaining({ impedanceOhm: null, composition: {} }),
+    ]);
+    expect(states(events).map((state) => state.kind)).toEqual(['live', 'final']);
+  });
+
+  it('flushes the held iComon final when the scale reads zero, then reports idle', async () => {
+    const { events, send } = await startListening({ profile: BODY_PROFILE });
+
+    send(weigh(72350, true));
+    send(weigh(0, false));
+
+    expect(states(events).map((state) => state.kind)).toEqual(['live', 'final', 'idle']);
+    expect(finals(events)).toEqual([expect.objectContaining({ impedanceOhm: null })]);
+  });
+
+  it('never reads a body measurement frame as a weight, and never finishes a weigh-in with one alone', async () => {
+    const { events, send } = await startListening({ profile: BODY_PROFILE });
+
+    send(bodyFrame(500));
+    send(bodyFrame(0));
+
+    expect(states(events)).toEqual([]);
+    expect(events.filter((event) => event.type === 'advertisement')).toHaveLength(2);
+  });
+
+  it('clears the held final timer when stopped, and emits nothing afterwards', async () => {
+    const { events, send, handle } = await startListening({ profile: BODY_PROFILE });
+
+    send(weigh(72350, true));
+    const timersWhileHeld = jest.getTimerCount();
+    const eventsAtStop = events.length;
+    handle.stop();
+
+    expect(jest.getTimerCount()).toBe(timersWhileHeld - 1);
+
+    await jest.advanceTimersByTimeAsync(nutritionRules.scale.stability.bodyMeasurementPatienceMs);
+
+    expect(events).toHaveLength(eventsAtStop + 1);
+    expect(events.at(-1)).toEqual({ type: 'stopped', reason: 'requested' });
+    expect(finals(events)).toEqual([]);
   });
 });

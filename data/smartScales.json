@@ -20,5 +20,107 @@
       "needsKey": false,
       "bodyFat": "scale"
     }
+  ],
+  "broadcastFamilies": [
+    {
+      "family": "qnBroadcast",
+      "adapter": "QN Scale",
+      "brands": ["Renpho", "QN", "FITINDEX"],
+      "platforms": ["android", "ios"],
+      "mode": "broadcast",
+      "evidence": "captured",
+      "needsKey": false,
+      "bodyFat": "none"
+    },
+    {
+      "family": "xiaomi",
+      "adapter": "Xiaomi Mi Scale",
+      "brands": ["Xiaomi Mi Scale"],
+      "platforms": ["android", "ios"],
+      "mode": "broadcast",
+      "evidence": "synthetic",
+      "needsKey": false,
+      "bodyFat": "none"
+    },
+    {
+      "family": "etekcity",
+      "adapter": "Etekcity",
+      "brands": ["Etekcity"],
+      "platforms": ["android", "ios"],
+      "mode": "broadcast",
+      "evidence": "synthetic",
+      "needsKey": false,
+      "bodyFat": "none"
+    },
+    {
+      "family": "okok",
+      "adapter": "OKOK / Chipsea",
+      "brands": ["OKOK", "Chipsea"],
+      "platforms": ["android", "ios"],
+      "mode": "broadcast",
+      "evidence": "synthetic",
+      "needsKey": false,
+      "bodyFat": "none"
+    },
+    {
+      "family": "yunmai",
+      "adapter": "Yunmai",
+      "brands": ["Yunmai"],
+      "platforms": ["android", "ios"],
+      "mode": "broadcast",
+      "evidence": "synthetic",
+      "needsKey": false,
+      "bodyFat": "none"
+    },
+    {
+      "family": "picooc",
+      "adapter": "PICOOC",
+      "brands": ["PICOOC"],
+      "platforms": ["android", "ios"],
+      "mode": "broadcast",
+      "evidence": "synthetic",
+      "needsKey": false,
+      "bodyFat": "none"
+    },
+    {
+      "family": "lefu",
+      "adapter": "Sinocare / IFIT",
+      "brands": ["Sinocare", "IFIT"],
+      "platforms": ["android", "ios"],
+      "mode": "broadcast",
+      "evidence": "synthetic",
+      "needsKey": false,
+      "bodyFat": "none"
+    },
+    {
+      "family": "eufy",
+      "adapter": "Eufy",
+      "brands": ["Eufy"],
+      "platforms": ["android", "ios"],
+      "mode": "broadcast",
+      "evidence": "synthetic",
+      "needsKey": false,
+      "bodyFat": "none"
+    },
+    {
+      "family": "icomon",
+      "adapter": "Fitdays / iComon",
+      "brands": ["Fitdays", "iComon"],
+      "platforms": ["android", "ios"],
+      "mode": "broadcast",
+      "evidence": "captured",
+      "needsKey": false,
+      "bodyFat": "impedance"
+    },
+    {
+      "family": "scaleUp",
+      "adapter": "Scale Up",
+      "brands": ["Scale Up"],
+      "platforms": ["android", "ios"],
+      "mode": "broadcast",
+      "evidence": "synthetic",
+      "needsKey": false,
+      "bodyFat": "none"
+    }
   ]
 }

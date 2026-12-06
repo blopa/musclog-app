@@ -52,15 +52,29 @@ describe('nutrition rules', () => {
     expect(nutritionRules.scale).toEqual({
       weightKg: { min: 20, max: 300 },
       impedanceOhm: { min: 150, max: 1200 },
-      stableRepeatMs: 1000,
+      stability: {
+        steadyFrames: 6,
+        steadyMs: 2500,
+        settlingMs: 4000,
+        newWeighInPauseMs: 10_000,
+        bodyMeasurementPatienceMs: 4000,
+      },
       duplicate: {
         sameScaleWindowMinutes: 3,
         sameScaleDeltaKg: 0.1,
         metricWindowMinutes: 10,
         metricDeltaKg: 0.1,
         metricBodyFatDeltaPercent: 0.2,
+        undoRepeatSeconds: 10,
       },
-      household: { deltaKg: 3, deltaShare: 0.04, withinDays: 14, pendingPurgeDays: 7 },
+      household: {
+        deltaKg: 3,
+        deltaShare: 0.04,
+        weeklyGrowthKg: 0.5,
+        maxDeltaKg: 15,
+        pendingPurgeDays: 7,
+      },
+      trainedMinActivityLevel: 4,
       memoryTimestampMaxAgeDays: 365,
     });
   });
@@ -91,6 +105,26 @@ describe('nutrition rules', () => {
       (raw: any) => (raw.scale.duplicate.sameScaleWindowMinutes = 0),
     ],
     ['unknown scale key', (raw: any) => (raw.scale.surprise = true)],
+    ['household weekly growth above bound', (raw: any) => (raw.scale.household.weeklyGrowthKg = 6)],
+    ['household weekly growth negative', (raw: any) => (raw.scale.household.weeklyGrowthKg = -0.1)],
+    ['household maximum delta below bound', (raw: any) => (raw.scale.household.maxDeltaKg = 4)],
+    ['household maximum delta above bound', (raw: any) => (raw.scale.household.maxDeltaKg = 51)],
+    ['stability steady frames below bound', (raw: any) => (raw.scale.stability.steadyFrames = 1)],
+    ['stability pause below bound', (raw: any) => (raw.scale.stability.newWeighInPauseMs = 1000)],
+    ['stability key removed from schema', (raw: any) => (raw.scale.stableRepeatMs = 1000)],
+    [
+      'body measurement patience below bound',
+      (raw: any) => (raw.scale.stability.bodyMeasurementPatienceMs = 100),
+    ],
+    [
+      'trained activity level above the scale',
+      (raw: any) => (raw.scale.trainedMinActivityLevel = 6),
+    ],
+    ['undo repeat window not positive', (raw: any) => (raw.scale.duplicate.undoRepeatSeconds = 0)],
+    [
+      'household withinDays removed from schema',
+      (raw: any) => (raw.scale.household.withinDays = 14),
+    ],
     [
       'minimum days above lookback',
       (raw: any) => {

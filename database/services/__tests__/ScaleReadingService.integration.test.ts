@@ -266,10 +266,10 @@ describe('ScaleReadingService.saveReading', () => {
     expect(result.kind).toBe('saved');
   });
 
-  it('does not ask about a big change when the last weight is old', async () => {
+  it('lets a change within the threshold grown by an old last weight through', async () => {
     await seedWeight(60, NOW - 30 * DAY);
 
-    const result = await save({ weightKg: 80 });
+    const result = await save({ weightKg: 65 });
 
     expect(result.kind).toBe('saved');
   });
@@ -325,17 +325,50 @@ describe('ScaleReadingService.undo', () => {
     expect((await metricRows()).every((m) => m.deleted)).toBe(true);
   });
 
-  it('still blocks the same reading afterwards', async () => {
+  it('lets the person weigh in again after Undo', async () => {
     const saved = await save();
     if (saved.kind !== 'saved') {
       throw new Error('expected a saved reading');
     }
-    await ScaleReadingService.undo(saved.readingId);
+    await ScaleReadingService.undo(saved.readingId, NOW);
 
     const again = await save({ measuredAt: NOW + MINUTE });
 
+    expect(again.kind).toBe('saved');
+    expect((await metricRows()).filter((m) => !m.deleted)).toHaveLength(1);
+  });
+
+  it('still treats a repeat within the undo window as the undone reading', async () => {
+    const saved = await save();
+    if (saved.kind !== 'saved') {
+      throw new Error('expected a saved reading');
+    }
+    await ScaleReadingService.undo(saved.readingId, NOW);
+
+    const again = await save({ measuredAt: NOW + 5_000 });
+
     expect(again).toEqual({ kind: 'duplicate', of: 'reading' });
     expect((await metricRows()).filter((m) => !m.deleted)).toHaveLength(0);
+  });
+
+  it('still blocks a replayed memory reading after Undo', async () => {
+    const saved = await save({ fromMemory: true, measuredAt: NOW - 2 * MINUTE });
+    if (saved.kind !== 'saved') {
+      throw new Error('expected a saved reading');
+    }
+    await ScaleReadingService.undo(saved.readingId, NOW);
+
+    const replay = await save({ fromMemory: true, measuredAt: NOW - 2 * MINUTE }, PROFILE);
+
+    expect(replay).toEqual({ kind: 'duplicate', of: 'reading' });
+  });
+
+  it('a deleted manual weight still blocks', async () => {
+    await seedWeight(77.95, NOW, true);
+
+    const again = await save();
+
+    expect(again).toEqual({ kind: 'duplicate', of: 'deletedMetric' });
   });
 
   it('leaves metrics from other sources alone', async () => {

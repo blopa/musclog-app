@@ -437,6 +437,8 @@ async function findCrossSourceCandidates(
         measuredAt: row.date,
         value: decrypted.value,
         deleted: row.deletedAt != null,
+        deletedAt: row.deletedAt ?? null,
+        scaleReadingId: row.scaleReadingId ?? null,
       };
     })
   );

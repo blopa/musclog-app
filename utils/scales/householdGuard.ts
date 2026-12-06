@@ -29,14 +29,14 @@ export function householdCheck(
     return null;
   }
 
-  const withinMs = rules.household.withinDays * MS_PER_DAY;
-  if (Math.abs(input.measuredAt - latest.measuredAt) > withinMs) {
-    return null;
-  }
-
+  const daysSince = Math.max(0, Math.abs(input.measuredAt - latest.measuredAt) / MS_PER_DAY);
+  const { deltaKg: baseDeltaKg, deltaShare, weeklyGrowthKg, maxDeltaKg } = rules.household;
   const deltaKg = round3(Math.abs(input.weightKg - latest.weightKg));
   const thresholdKg = round3(
-    Math.max(rules.household.deltaKg, rules.household.deltaShare * latest.weightKg)
+    Math.min(
+      maxDeltaKg,
+      Math.max(baseDeltaKg, deltaShare * latest.weightKg) + (weeklyGrowthKg * daysSince) / 7
+    )
   );
 
   return { farFromLast: deltaKg > thresholdKg, deltaKg, thresholdKg };

@@ -39,15 +39,29 @@
   "scale": {
     "weightKg": { "min": 20, "max": 300 },
     "impedanceOhm": { "min": 150, "max": 1200 },
-    "stableRepeatMs": 1000,
+    "stability": {
+      "steadyFrames": 6,
+      "steadyMs": 2500,
+      "settlingMs": 4000,
+      "newWeighInPauseMs": 10000,
+      "bodyMeasurementPatienceMs": 4000
+    },
     "duplicate": {
       "sameScaleWindowMinutes": 3,
       "sameScaleDeltaKg": 0.1,
       "metricWindowMinutes": 10,
       "metricDeltaKg": 0.1,
-      "metricBodyFatDeltaPercent": 0.2
+      "metricBodyFatDeltaPercent": 0.2,
+      "undoRepeatSeconds": 10
     },
-    "household": { "deltaKg": 3, "deltaShare": 0.04, "withinDays": 14, "pendingPurgeDays": 7 },
+    "household": {
+      "deltaKg": 3,
+      "deltaShare": 0.04,
+      "weeklyGrowthKg": 0.5,
+      "maxDeltaKg": 15,
+      "pendingPurgeDays": 7
+    },
+    "trainedMinActivityLevel": 4,
     "memoryTimestampMaxAgeDays": 365
   }
 }

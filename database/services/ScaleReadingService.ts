@@ -30,8 +30,10 @@ import {
   findDuplicateReading,
   findMatchingMetric,
   type LedgerRow,
+  ledgerRowBlocks,
   metricQueryRange,
   type MetricRow,
+  metricRowBlocks,
 } from '@/utils/scales/weighInMatch';
 import { getTimezoneAt } from '@/utils/timezone';
 
@@ -182,6 +184,7 @@ async function readLedgerWindow(
             weightKg: payload.weightKg,
             memoryKey: row.memoryKey,
             deleted: row.deletedAt != null,
+            deletedAt: row.deletedAt ?? null,
           },
         ]
       : []
@@ -204,6 +207,8 @@ async function readWeightWindow(measuredAt: number): Promise<MetricRow[]> {
         measuredAt: row.date,
         value: weightKgOf(value, unit),
         deleted: row.deletedAt != null,
+        deletedAt: row.deletedAt ?? null,
+        scaleReadingId: row.scaleReadingId ?? null,
       };
     })
   );
@@ -263,12 +268,24 @@ async function decide(
       memoryKey,
       fromMemory: reading.fromMemory,
     },
-    ledger,
+    ledger.filter((row) =>
+      ledgerRowBlocks(
+        row,
+        { measuredAt: reading.measuredAt, fromMemory: reading.fromMemory },
+        rules
+      )
+    ),
     rules
   );
   const metricMatch = findMatchingMetric(
     { measuredAt: reading.measuredAt, value: reading.weightKg },
-    metrics,
+    metrics.filter((row) =>
+      metricRowBlocks(
+        row,
+        { measuredAt: reading.measuredAt, fromMemory: reading.fromMemory },
+        rules
+      )
+    ),
     'weight',
     rules
   );

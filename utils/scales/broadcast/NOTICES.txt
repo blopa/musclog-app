@@ -1,0 +1,109 @@
+Bluetooth scale broadcast decoders: sources and notices
+=======================================================
+
+Musclog is GPL-3.0-or-later. Every source below is MIT, Apache-2.0, GPL-3.0 or the
+Bluetooth SIG's public specifications, all of which are compatible with that.
+
+The decoders in this folder are written in TypeScript. They were translated from
+the decoders of fud-ai (below), which in turn follows layouts that other open
+projects had documented first. Where a project below documents a layout, that is
+the project the layout is credited to.
+
+
+1. fud-ai (MIT)
+---------------
+
+Source: github.com/apoorvdarshan/fud-ai, ScaleDecoder.swift / ScaleDecoder.kt and
+their tests (commit 3347c801c and later, December 2026). The decoder structure,
+the per-family functions and the test frames derive from it, including the two
+real Fitdays AAA044 frames in the iComon tests, which were captured on a scale
+belonging to its author.
+
+fud-ai says its vendor byte layouts "are the ones the openScale project and
+ESPHome's xiaomi_miscale component document". Its commit history holds no other
+source. Several details it carries are documented in GPL-3.0 projects (sections 2
+and 3), which is why those are credited here as well.
+
+  MIT License
+
+  Copyright (c) 2026 Apoorv Darshan
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+
+2. openScale (GPL-3.0-or-later)
+-------------------------------
+
+Source: github.com/oliexdev/openScale, Copyright (C) olie.xdev and contributors.
+Documents, with matching constants, these layouts:
+
+  - Sinocare "Weight Scale" and IFIT (Lefu): company 0xFF64 or 0x0000, the two
+    names, the XOR over bytes 6..15 (SinocareHandler.kt)
+  - Eufy C20: company 0xBC64, flag bit 0 at byte 10, weight at byte 12
+    (EufyC20Handler.kt)
+  - Scale Up "da" (ScaleupHandler.kt)
+  - QN broadcast, including the FITINDEX FT-26R signature 51 0E 03 at byte 19 that
+    makes bit 0 of the status byte mean "locked" (QNHandlerBroadcast.kt)
+  - QN connected: the opcode 0x12 divisor and the 0x10 weight frames (QNHandler.kt)
+  - iComon / MGB connected framings AC 02 / AC 03 (MGBHandler.kt)
+  - Xiaomi Mi Scale advertisements (MiScaleHandler.kt)
+
+
+3. BLE Scale Sync (GPL-3.0)
+---------------------------
+
+Source: github.com/KristianP26/ble-scale-sync (the same project vendored under
+vendor/ble-scale-sync/). Documents these layouts:
+
+  - OKOK / Chipsea 2.0 (company 0x20CA): seed 0x20, XOR over bytes 0..11 against
+    byte 12, the properties byte at 6 (src/scales/okok-chipsea.ts)
+  - Active Era / iComon AC 27 frames with the five-bit sum (src/scales/active-era.ts)
+  - Eufy C20: its header credits bdr99/eufylife-ble-client (MIT) with first
+    publishing the weight offset and the locked-weight status. That repository was
+    not read here.
+
+
+4. ble_monitor (MIT) and its parser lineage
+-------------------------------------------
+
+Source: github.com/custom-components/ble_monitor, Copyright (c) Custom components
+for Home Assistant. Its miscale.py documents the Xiaomi Mi Scale 181D and 181B
+service data (control byte, kg / lb / jin, the stable bit 0x20, the weight-removed
+bit 0x80). ESPHome's xiaomi_miscale component documents the same frames.
+
+
+5. Public specifications
+------------------------
+
+  - Bluetooth SIG Weight Scale Service (0x181D, characteristic 0x2A9D) and Body
+    Composition Service (0x181B, characteristic 0x2A9C).
+  - Sun SS et al., "Development of bioelectrical impedance analysis prediction
+    equations for body composition", Am J Clin Nutr 2003.
+  - Matias CN et al., "Fat-free Mass Bioelectrical Impedance Analysis Predictive
+    Equation for Athletes using a 4-Compartment Model", Int J Sports Med 2020.
+
+
+Evidence level
+--------------
+
+Only the QN broadcast decoder (utils/scales/qnBroadcast.ts) and the two Fitdays
+AAA044 frames were captured on real hardware. Every other test frame in this
+folder is built from a documented layout and proves the decoder follows that
+layout, not that a scale sends it. Each family stays at the "synthetic" evidence
+level in data/smartScales.json until someone captures a real one.

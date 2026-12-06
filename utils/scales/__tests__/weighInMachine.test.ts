@@ -6,7 +6,7 @@ import {
   type WeighInState,
 } from '@/utils/scales/weighInMachine';
 
-const FINAL = finalFromBroadcast(7.8, 1_000);
+const FINAL = finalFromBroadcast({ family: 'qnBroadcast', weightKg: 7.8, measuredAt: 1_000 });
 
 function run(inputs: WeighInInput[], from: WeighInState = INITIAL_WEIGH_IN): WeighInState {
   return inputs.reduce(weighInReducer, from);
@@ -44,7 +44,7 @@ describe('weighInReducer', () => {
 
   it('collapses a repeated final of one weigh-in into the first one', () => {
     const first = run([{ type: 'final', reading: FINAL }]);
-    const second = finalFromBroadcast(7.9, 2_000);
+    const second = finalFromBroadcast({ family: 'qnBroadcast', weightKg: 7.9, measuredAt: 2_000 });
 
     expect(weighInReducer(first, { type: 'final', reading: second })).toBe(first);
   });
@@ -63,7 +63,10 @@ describe('weighInReducer', () => {
     const state = run([
       { type: 'final', reading: FINAL },
       { type: 'idle' },
-      { type: 'final', reading: finalFromBroadcast(70, 3_000) },
+      {
+        type: 'final',
+        reading: finalFromBroadcast({ family: 'qnBroadcast', weightKg: 70, measuredAt: 3_000 }),
+      },
     ]);
 
     expect(state).toMatchObject({ kind: 'final', reading: { weightKg: 70 } });
