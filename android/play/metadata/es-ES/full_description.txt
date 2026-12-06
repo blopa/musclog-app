@@ -2,7 +2,7 @@
 Musclog es un registro de entrenamiento y contador de calorías gratuito y de código abierto. Te sugiere el próximo peso y las repeticiones a partir de tu última sesión, escanea códigos de barras de alimentos y funciona sin conexión. Tus registros se guardan en tu móvil.
 
 <b>Nada bloqueado</b>
-• Rutinas y planes de entrenamiento ilimitados, y todo tu historial.
+• Rutinas y planes de entrenamiento ilimitados, e historial completo.
 • Todas las gráficas, exportaciones y copias de seguridad están incluidas y son gratuitas.
 
 <b>Registro de entrenamientos y gimnasio</b>
