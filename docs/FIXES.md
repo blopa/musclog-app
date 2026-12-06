@@ -3,6 +3,35 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## A development build still reported an ANR to Sentry (2026-12-06)
+
+**Symptom** (Sentry WORKOUT-NA, `ApplicationNotResponding: ANR`, build 382, `environment:
+development`, mechanism `AppExitInfo`; WORKOUT-NB has the same title, build and environment): an ANR
+filed from a debuggable build attached to Metro, although a development build is meant to send
+nothing. The main thread was busy inside Android's own content capture (`MainContentCaptureSession`
+building accessibility node infos, and `View.findLabelForView` walking the whole view tree once per
+node, through `SvgView`) on Android 17, with no app code on the stack. Nothing shows this happening
+to a person's production build.
+
+**Cause**: the gate in `sentry-init.ts` was `enabled: false`, which only silences the JS client.
+`@sentry/react-native`'s native Android SDK reads no `enabled` option (`RNSentryStart.java`
+`getSentryAndroidOptions`) and still starts whenever a DSN is set, so its ANR integration reported the
+previous run's `ApplicationExitInfo` straight to Sentry. A native-originated event also never passes
+the JS `beforeSend`, which is why it arrived with the full native contexts and a device id instead
+of the app version and device model that `beforeSend` leaves.
+
+**Fix**: `sentry-init.ts` passes `enableNative: enabled`, so a development build without
+`EXPO_PUBLIC_SENTRY_IN_DEV=1` starts neither SDK. Pinned by `utils/__tests__/sentryDevBuild.test.ts`
+(development, the dev flag and production).
+
+**Not fixed, a decision for the maintainer**: in a production build the native SDK still sends ANRs,
+native crashes and native exceptions on its own, so those events keep the native contexts, tags and
+device id that the JS `beforeSend` strips from every other event. Closing that needs a native-side
+`beforeSend` (a config plugin or a native start), not a JS option. If a production ANR with the same
+`findLabelForView` stack ever shows up, the lever is
+`importantForContentCapture="noExcludeDescendants"` on the root view, which also opts the app out of
+content capture; that is a product choice.
+
 ## Health sync brought back deleted weights and overwrote edited ones (2026-12-06)
 
 **Symptom**: a weight or body-fat entry the person deleted in Musclog came back on the next Health
