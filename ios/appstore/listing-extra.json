@@ -1,22 +1,22 @@
 {
   "en-US": {
     "subtitle": "Workout log & food diary",
-    "keywords": "weightlifting,fitness,lifting,strength,training,macros,nutrition,barcode,RPE,1RM,weight,coach,ai",
+    "keywords": "weightlifting,fitness,strength,training,macros,nutrition,barcode,RPE,1RM,weight,coach,ai,body,fat",
     "whatsNew": "Meet Musclog Iron, an optional monthly subscription that runs the AI for you, with no key to set up. Everything else stays free, and your own keys and the free option keep working.\n• The app is now in 10 languages: German, French, Italian, Polish and Turkish are new.\n• Updated Terms and Privacy Policy.\n• Plenty of fixes and polish."
   },
   "es-ES": {
-    "subtitle": "Entrena, anota, repite",
-    "keywords": "musculacion,fuerza,macros,nutricion,proteina,dieta,rutinas,diario,peso,progreso,1RM,RPE,registro",
+    "subtitle": "Registro de entrenamiento",
+    "keywords": "musculacion,fuerza,macros,nutricion,proteina,dieta,rutinas,diario,peso,progreso,1RM,RPE,comidas,ia",
     "whatsNew": "Conoce Musclog Iron, una suscripción mensual opcional que ejecuta la IA por ti, sin claves que configurar. Todo lo demás sigue siendo gratis, y tus propias claves y la opción gratuita siguen funcionando.\n• La app ahora está en 10 idiomas: alemán, francés, italiano, polaco y turco son nuevos.\n• Términos y Política de privacidad actualizados.\n• Muchas correcciones y mejoras."
   },
   "nl-NL": {
-    "subtitle": "Trainen, loggen, herhalen",
-    "keywords": "workout,krachttraining,macros,voeding,eiwit,barcode,RPE,1RM,gewicht,voedingsdagboek,tracker",
+    "subtitle": "Calorieën tellen en trainen",
+    "keywords": "workout,krachttraining,macros,voeding,eiwit,barcode,RPE,1RM,gewicht,voedingsdagboek,tracker,macro",
     "whatsNew": "Maak kennis met Musclog Iron, een optioneel maandabonnement dat de AI voor je draait, zonder sleutel om in te stellen. Al het andere blijft gratis, en je eigen sleutels en de gratis optie blijven werken.\n• De app is nu in 10 talen: Duits, Frans, Italiaans, Pools en Turks zijn nieuw.\n• Bijgewerkte voorwaarden en privacybeleid.\n• Veel fixes en verbeteringen."
   },
   "pt-BR": {
-    "subtitle": "Treine, registre, repita",
-    "keywords": "academia,musculação,força,macros,nutrição,proteína,diário,peso,progresso,1RM,RPE,alimentar",
+    "subtitle": "Contador e diário alimentar",
+    "keywords": "academia,musculação,força,macros,nutrição,proteína,peso,progresso,1RM,RPE,app,ficha,medidas",
     "whatsNew": "Conheça o Musclog Iron, uma assinatura mensal opcional que roda a IA por você, sem chave para configurar. Todo o resto continua grátis, e suas próprias chaves e a opção gratuita continuam funcionando.\n• O app agora está em 10 idiomas: alemão, francês, italiano, polonês e turco são novos.\n• Termos e Política de Privacidade atualizados.\n• Várias correções e melhorias."
   },
   "ru": {
@@ -26,27 +26,27 @@
   },
   "de-DE": {
     "subtitle": "Heben, loggen, wiederholen",
-    "keywords": "workout,krafttraining,makros,ernährung,eiweiß,barcode,RPE,1RM,trainingstagebuch,tracker,gewicht",
+    "keywords": "workout,krafttraining,makros,ernährung,barcode,RPE,1RM,trainingstagebuch,tracker,gewicht,makro,foto",
     "whatsNew": "Lerne Musclog Iron kennen, ein optionales Monatsabo, das die KI für dich betreibt, ganz ohne Schlüssel. Alles andere bleibt kostenlos, und deine eigenen Schlüssel sowie die kostenlose Option funktionieren weiter.\n• Die App gibt es jetzt in 10 Sprachen: Deutsch, Französisch, Italienisch, Polnisch und Türkisch sind neu.\n• Aktualisierte Nutzungsbedingungen und Datenschutzerklärung.\n• Viele Fehlerbehebungen und Verbesserungen."
   },
   "fr-FR": {
     "subtitle": "Soulever, noter, répéter",
-    "keywords": "gym,musculation,macros,nutrition,protéines,code-barres,RPE,1RM,journal,poids,alimentaire,compteur",
+    "keywords": "musculation,macros,nutrition,protéines,code-barres,RPE,1RM,journal,poids,alimentaire,compteur,ia",
     "whatsNew": "Découvre Musclog Iron, un abonnement mensuel optionnel qui fait tourner l'IA pour toi, sans clé à configurer. Tout le reste reste gratuit, et tes propres clés ainsi que l'option gratuite continuent de fonctionner.\n• L'appli est maintenant en 10 langues : l'allemand, le français, l'italien, le polonais et le turc sont nouveaux.\n• Conditions et politique de confidentialité mises à jour.\n• De nombreuses corrections et améliorations."
   },
   "it": {
     "subtitle": "Allena, registra, ripeti",
-    "keywords": "palestra,pesi,forza,macro,nutrizione,proteine,dieta,barcode,RPE,1RM,schede,diario,tracker,alimentare",
+    "keywords": "palestra,pesi,macro,nutrizione,proteine,dieta,barcode,RPE,1RM,scheda,diario,tracker,alimentare,ia,ai",
     "whatsNew": "Scopri Musclog Iron, un abbonamento mensile facoltativo che esegue l'IA per te, senza chiavi da configurare. Tutto il resto resta gratuito, e le tue chiavi e l'opzione gratuita continuano a funzionare.\n• L'app ora è in 10 lingue: tedesco, francese, italiano, polacco e turco sono nuovi.\n• Termini e Informativa sulla privacy aggiornati.\n• Tante correzioni e migliorie."
   },
   "pl": {
-    "subtitle": "Trenuj, zapisuj, powtarzaj",
-    "keywords": "siłownia,makro,odżywianie,dieta,workout,białko,skaner,RPE,1RM,plany,waga,dziennik,treningowy",
+    "subtitle": "Licznik kalorii i dziennik",
+    "keywords": "siłownia,makro,odżywianie,dieta,białko,skaner,RPE,1RM,waga,treningowy,plan,silownie,ai",
     "whatsNew": "Poznaj Musclog Iron, opcjonalną miesięczną subskrypcję, która uruchamia AI za Ciebie, bez kluczy do skonfigurowania. Cała reszta pozostaje bezpłatna, a Twoje własne klucze i bezpłatna opcja nadal działają.\n• Aplikacja jest teraz w 10 językach: nowe to niemiecki, francuski, włoski, polski i turecki.\n• Zaktualizowany regulamin i polityka prywatności.\n• Wiele poprawek i ulepszeń."
   },
   "tr": {
     "subtitle": "Kaldır, kaydet, tekrarla",
-    "keywords": "spor,salon,ağırlık,makro,beslenme,diyet,barkod,RPE,1RM,program,kilo,ilerleme,koç,sayacı",
+    "keywords": "spor,salon,ağırlık,makro,beslenme,diyet,barkod,RPE,1RM,program,kilo,ilerleme,koç,sayacı,takibi",
     "whatsNew": "Musclog Iron ile tanış: yapay zekâyı senin için çalıştıran, anahtar kurulumu gerektirmeyen isteğe bağlı aylık bir abonelik. Geri kalan her şey ücretsiz kalır; kendi anahtarların ve ücretsiz seçenek çalışmaya devam eder.\n• Uygulama artık 10 dilde: Almanca, Fransızca, İtalyanca, Lehçe ve Türkçe yeni.\n• Güncellenmiş Koşullar ve Gizlilik Politikası.\n• Birçok düzeltme ve iyileştirme."
   }
 }
