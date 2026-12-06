@@ -22,6 +22,7 @@ export async function verifyDatabaseTables(): Promise<{
     'supplements',
     'meals',
     'meal_foods',
+    'meal_subrecipes',
     'nutrition_logs',
     'user_metrics',
     'user_metrics_notes',

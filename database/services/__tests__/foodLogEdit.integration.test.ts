@@ -114,3 +114,94 @@ describe('editing the food of a logged entry', () => {
     expect(snapshot.loggedCalories).toBe(520);
   });
 });
+
+describe('logging an amount typed in a volume unit', () => {
+  async function oil() {
+    return FoodService.createCustomFood('Olive oil', {
+      calories: 884,
+      protein: 0,
+      carbs: 0,
+      fat: 100,
+      fiber: 0,
+    });
+  }
+
+  it('stores grams as the amount, keeps what was typed and saves the density once', async () => {
+    const food = await oil();
+
+    const log = await NutritionService.logFood(
+      food.id,
+      lunchtime,
+      'lunch',
+      13.8,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { enteredUnit: 'tbsp', enteredAmount: 1, gramsPerMl: 0.92 }
+    );
+
+    const stored = await database.get<NutritionLog>('nutrition_logs').find(log.id);
+    expect(stored.amount).toBe(13.8);
+    expect(stored.enteredUnit).toBe('tbsp');
+    expect(stored.enteredAmount).toBe(1);
+    expect((await database.get<Food>('foods').find(food.id)).gramsPerMl).toBe(0.92);
+  });
+
+  it('ignores an implausible density and a unit it does not know', async () => {
+    const food = await oil();
+
+    const log = await NutritionService.logFood(
+      food.id,
+      lunchtime,
+      'lunch',
+      50,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { enteredUnit: 'pint' as never, enteredAmount: 1, gramsPerMl: 400 }
+    );
+
+    const stored = await database.get<NutritionLog>('nutrition_logs').find(log.id);
+    expect(stored.enteredUnit ?? null).toBeNull();
+    expect((await database.get<Food>('foods').find(food.id)).gramsPerMl ?? null).toBeNull();
+  });
+
+  it('clears the entered unit when the amount is edited in grams', async () => {
+    const food = await oil();
+    const log = await NutritionService.logFood(
+      food.id,
+      lunchtime,
+      'lunch',
+      15,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { enteredUnit: 'ml', enteredAmount: 16 }
+    );
+
+    await NutritionService.updateNutritionLog(log.id, { amount: 20 });
+
+    const stored = await database.get<NutritionLog>('nutrition_logs').find(log.id);
+    expect(stored.amount).toBe(20);
+    expect(stored.enteredUnit ?? null).toBeNull();
+    expect(stored.enteredAmount ?? null).toBeNull();
+  });
+
+  it('updates the unit and the density together', async () => {
+    const food = await oil();
+    const log = await NutritionService.logFood(food.id, lunchtime, 'lunch', 15);
+
+    await NutritionService.updateNutritionLog(log.id, {
+      amount: 27.6,
+      volume: { enteredUnit: 'tbsp', enteredAmount: 2, gramsPerMl: 0.92 },
+    });
+
+    const stored = await database.get<NutritionLog>('nutrition_logs').find(log.id);
+    expect(stored.enteredUnit).toBe('tbsp');
+    expect(stored.enteredAmount).toBe(2);
+    expect((await database.get<Food>('foods').find(food.id)).gramsPerMl).toBe(0.92);
+  });
+});

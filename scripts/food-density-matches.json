@@ -1,0 +1,381 @@
+{
+  "references": [
+    {
+      "key": "water",
+      "fdcIds": [175103]
+    },
+    {
+      "key": "milk",
+      "fdcIds": [171265]
+    },
+    {
+      "key": "cream",
+      "fdcIds": [170859],
+      "modifiers": ["cup, fluid", "tbsp"]
+    },
+    {
+      "key": "juice",
+      "fdcIds": [169098]
+    },
+    {
+      "key": "vegetable_oil",
+      "fdcIds": [172370]
+    },
+    {
+      "key": "olive_oil",
+      "fdcIds": [171413]
+    },
+    {
+      "key": "butter",
+      "fdcIds": [173410]
+    },
+    {
+      "key": "honey",
+      "fdcIds": [169640]
+    },
+    {
+      "key": "maple_syrup",
+      "fdcIds": [169661]
+    },
+    {
+      "key": "sugar",
+      "fdcIds": [169655]
+    },
+    {
+      "key": "brown_sugar",
+      "fdcIds": [168833],
+      "modifiers": ["cup packed"]
+    },
+    {
+      "key": "powdered_sugar",
+      "fdcIds": [169656],
+      "modifiers": ["cup unsifted", "tbsp unsifted"]
+    },
+    {
+      "key": "flour",
+      "fdcIds": [168894]
+    },
+    {
+      "key": "cocoa_powder",
+      "fdcIds": [169593]
+    },
+    {
+      "key": "rice_uncooked",
+      "fdcIds": [168877]
+    },
+    {
+      "key": "rice_cooked",
+      "fdcIds": [168878]
+    },
+    {
+      "key": "oats",
+      "fdcIds": [173904]
+    },
+    {
+      "key": "lentils_dry",
+      "fdcIds": [172420]
+    },
+    {
+      "key": "beans_canned",
+      "fdcIds": [175238]
+    },
+    {
+      "key": "tomato_paste",
+      "fdcIds": [170459]
+    },
+    {
+      "key": "tomatoes_canned",
+      "fdcIds": [170051]
+    },
+    {
+      "key": "tomato_sauce",
+      "fdcIds": [170054]
+    },
+    {
+      "key": "yogurt",
+      "fdcIds": [171284]
+    },
+    {
+      "key": "peanut_butter",
+      "fdcIds": [172470]
+    },
+    {
+      "key": "mayonnaise",
+      "fdcIds": [171009]
+    },
+    {
+      "key": "cheese_grated",
+      "fdcIds": [171247]
+    },
+    {
+      "key": "cheese_shredded",
+      "fdcIds": [173414],
+      "modifiers": ["cup, shredded"]
+    },
+    {
+      "key": "onion_chopped",
+      "fdcIds": [170000],
+      "modifiers": ["cup, chopped", "tbsp chopped"]
+    },
+    {
+      "key": "pepper_chopped",
+      "fdcIds": [170427],
+      "modifiers": ["cup, chopped"]
+    },
+    {
+      "key": "leafy_greens",
+      "fdcIds": [168462]
+    },
+    {
+      "key": "salt",
+      "fdcIds": [173468]
+    },
+    {
+      "key": "ground_spices",
+      "fdcIds": [171320, 171329, 170926, 171325, 171319]
+    },
+    {
+      "key": "soy_sauce",
+      "fdcIds": [174277]
+    },
+    {
+      "key": "sour_cream",
+      "fdcIds": [171257]
+    },
+    {
+      "key": "vinegar",
+      "fdcIds": [172237]
+    }
+  ],
+  "foundationFoods": [
+    {
+      "externalId": "2062204",
+      "fdcId": 170872
+    },
+    {
+      "externalId": "2062212",
+      "fdcId": 170874
+    },
+    {
+      "externalId": "2092649",
+      "fdcId": 171265
+    },
+    {
+      "externalId": "2475001",
+      "fdcId": 171267
+    },
+    {
+      "externalId": "1909135",
+      "fdcId": 171269
+    },
+    {
+      "externalId": "2618005",
+      "fdcId": 168751
+    },
+    {
+      "externalId": "1935836",
+      "fdcId": 168751
+    },
+    {
+      "externalId": "2039105",
+      "fdcId": 172446
+    },
+    {
+      "externalId": "2640901",
+      "fdcId": 172446
+    },
+    {
+      "externalId": "569064",
+      "fdcId": 167807
+    },
+    {
+      "externalId": "2601209",
+      "fdcId": 168117
+    },
+    {
+      "externalId": "1925845",
+      "fdcId": 167805
+    },
+    {
+      "externalId": "2545121",
+      "fdcId": 168189
+    },
+    {
+      "externalId": "1917372",
+      "fdcId": 169100
+    },
+    {
+      "externalId": "2369909",
+      "fdcId": 167771
+    },
+    {
+      "externalId": "2543214",
+      "fdcId": 170051
+    },
+    {
+      "externalId": "2401594",
+      "fdcId": 170051
+    },
+    {
+      "externalId": "2390768",
+      "fdcId": 170459
+    },
+    {
+      "externalId": "2008895",
+      "fdcId": 170054
+    },
+    {
+      "externalId": "2619273",
+      "fdcId": 170460
+    },
+    {
+      "externalId": "2507462",
+      "fdcId": 170501
+    },
+    {
+      "externalId": "2554236",
+      "fdcId": 168556
+    },
+    {
+      "externalId": "2596170",
+      "fdcId": 174289
+    },
+    {
+      "externalId": "2009491",
+      "fdcId": 171695
+    },
+    {
+      "externalId": "2185701",
+      "fdcId": 170887
+    },
+    {
+      "externalId": "2525374",
+      "fdcId": 171284
+    },
+    {
+      "externalId": "2121377",
+      "fdcId": 172179,
+      "modifiers": ["cup, large curd", "cup, small curd"]
+    },
+    {
+      "externalId": "2083070",
+      "fdcId": 171257
+    },
+    {
+      "externalId": "2396166",
+      "fdcId": 173418,
+      "modifiers": ["tbsp", "cup"]
+    },
+    {
+      "externalId": "2095090",
+      "fdcId": 171247
+    },
+    {
+      "externalId": "2016892",
+      "fdcId": 173414,
+      "modifiers": ["cup, shredded"]
+    },
+    {
+      "externalId": "2063079",
+      "fdcId": 172470
+    },
+    {
+      "externalId": "2063073",
+      "fdcId": 168603
+    },
+    {
+      "externalId": "2021609",
+      "fdcId": 169655
+    },
+    {
+      "externalId": "2120877",
+      "fdcId": 173468
+    },
+    {
+      "externalId": "2071280",
+      "fdcId": 168894
+    },
+    {
+      "externalId": "2679290",
+      "fdcId": 172989
+    },
+    {
+      "externalId": "2431290",
+      "fdcId": 172420
+    },
+    {
+      "externalId": "1859625",
+      "fdcId": 168931
+    },
+    {
+      "externalId": "2125901",
+      "fdcId": 169703
+    },
+    {
+      "externalId": "2623495",
+      "fdcId": 169726
+    },
+    {
+      "externalId": "2603491",
+      "fdcId": 173756
+    },
+    {
+      "externalId": "2105045",
+      "fdcId": 170688
+    },
+    {
+      "externalId": "2064619",
+      "fdcId": 168462
+    },
+    {
+      "externalId": "2505655",
+      "fdcId": 168421
+    },
+    {
+      "externalId": "1703909",
+      "fdcId": 169249,
+      "modifiers": ["cup shredded"]
+    },
+    {
+      "externalId": "2621245",
+      "fdcId": 170379,
+      "modifiers": ["cup chopped"]
+    },
+    {
+      "externalId": "2575996",
+      "fdcId": 170393,
+      "modifiers": ["cup chopped"]
+    },
+    {
+      "externalId": "2403289",
+      "fdcId": 169986,
+      "modifiers": ["cup chopped"]
+    },
+    {
+      "externalId": "2122593",
+      "fdcId": 169998
+    },
+    {
+      "externalId": "2423081",
+      "fdcId": 170427,
+      "modifiers": ["cup, chopped"]
+    },
+    {
+      "externalId": "2430237",
+      "fdcId": 171711
+    },
+    {
+      "externalId": "2502452",
+      "fdcId": 167755
+    },
+    {
+      "externalId": "2652552",
+      "fdcId": 167762,
+      "modifiers": ["cup, sliced"]
+    },
+    {
+      "externalId": "2388443",
+      "fdcId": 174683
+    }
+  ]
+}

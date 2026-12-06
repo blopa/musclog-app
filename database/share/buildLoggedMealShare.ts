@@ -10,7 +10,7 @@ import {
   type ShareNutrients,
   type ShareRow,
 } from '@/utils/share/shareEnvelope';
-import { MEAL_SHARE_SPEC } from '@/utils/share/shareKinds';
+import { MEAL_SHARE_BASE_VERSION, MEAL_SHARE_SPEC } from '@/utils/share/shareKinds';
 
 import {
   applyCarriedFoodImage,
@@ -159,7 +159,7 @@ export async function buildLoggedMealShareEnvelope(
       _musclogShare: MUSCLOG_SHARE_ENVELOPE_VERSION,
       createdAtMs: now,
       kind: 'meal',
-      kindVersion: MEAL_SHARE_SPEC.kindVersion,
+      kindVersion: MEAL_SHARE_BASE_VERSION,
       records: {
         food_food_portions: defaultFoodLinks.map(shareRow),
         food_portions: [...portions.values()].map(shareRow),

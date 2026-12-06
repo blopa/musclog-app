@@ -1,6 +1,6 @@
 export const DEFAULT_BATCH_SIZE = 5;
 
-export const CURRENT_DATABASE_VERSION = 41;
+export const CURRENT_DATABASE_VERSION = 42;
 
 export const ENABLE_DB_LOSS_DETECTION = true;
 
@@ -72,6 +72,7 @@ export const REPAIR_DESCRIPTORS = {
     children: [
       { table: 'meal_foods', fkColumn: 'meal_id' },
       { table: 'meal_food_portions', fkColumn: 'meal_id' },
+      { table: 'meal_subrecipes', fkColumn: 'meal_id' },
     ],
   },
   foods: {

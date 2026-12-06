@@ -25,6 +25,7 @@ export { default as Gym } from './Gym';
 export { default as Meal } from './Meal';
 export { default as MealFood } from './MealFood';
 export { default as MealFoodPortion } from './MealFoodPortion';
+export { default as MealSubrecipe } from './MealSubrecipe';
 export type { BirthControlType, LifeStage, MenstrualCycleUpdate, SyncGoal } from './MenstrualCycle';
 export { default as MenstrualCycle } from './MenstrualCycle';
 export { default as Muscle } from './Muscle';

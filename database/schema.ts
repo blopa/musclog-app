@@ -243,6 +243,7 @@ export const schema = appSchema({
         { name: 'source', type: 'string', isOptional: true },
         { name: 'image_url', type: 'string', isOptional: true },
         { name: 'nutrition_basis', type: 'string', isOptional: true },
+        { name: 'grams_per_ml', type: 'number', isOptional: true },
 
         { name: 'created_at', type: 'number' },
         { name: 'updated_at', type: 'number' },
@@ -318,7 +319,21 @@ export const schema = appSchema({
 
         { name: 'amount', type: 'number' },
         { name: 'portion_id', type: 'string', isOptional: true },
+        { name: 'entered_unit', type: 'string', isOptional: true },
+        { name: 'entered_amount', type: 'number', isOptional: true },
 
+        { name: 'created_at', type: 'number' },
+        { name: 'updated_at', type: 'number' },
+        { name: 'deleted_at', type: 'number', isOptional: true },
+      ],
+    }),
+
+    tableSchema({
+      name: 'meal_subrecipes',
+      columns: [
+        { name: 'meal_id', type: 'string', isIndexed: true },
+        { name: 'subrecipe_meal_id', type: 'string', isIndexed: true },
+        { name: 'amount_g', type: 'number' },
         { name: 'created_at', type: 'number' },
         { name: 'updated_at', type: 'number' },
         { name: 'deleted_at', type: 'number', isOptional: true },
@@ -334,6 +349,8 @@ export const schema = appSchema({
 
         { name: 'amount', type: 'number' },
         { name: 'portion_id', type: 'string', isOptional: true },
+        { name: 'entered_unit', type: 'string', isOptional: true },
+        { name: 'entered_amount', type: 'number', isOptional: true },
 
         { name: 'logged_food_name', type: 'string', isOptional: true },
         { name: 'logged_calories', type: 'string' },

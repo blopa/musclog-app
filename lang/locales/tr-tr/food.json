@@ -249,7 +249,9 @@
         "caloriesMacrosFormat": "{{calories}} • {{protein}}g P • {{carbs}}g K • {{fat}}g Y",
         "unknownMeal": "Bilinmeyen öğün",
         "noMeals": "Henüz öğün yok",
-        "noMealsDesc": "Burada görmek için özel öğünler oluştur"
+        "noMealsDesc": "Burada görmek için özel öğünler oluştur",
+        "shareRecipeVolumeLine": "{{name}}: {{amount}} {{unit}} ({{weight}})",
+        "shareRecipeSubrecipeLine": "{{name}}: {{amount}}"
       },
       "createMeal": {
         "title": "Özel öğün oluştur",
@@ -423,7 +425,10 @@
       "scannedFoodDetails": "Taranan besin ayrıntıları",
       "barcodeNotFound": "Barkod veritabanında bulunamadı",
       "loadMore": "Daha fazla yükle",
-      "loadingMore": "Yükleniyor..."
+      "loadingMore": "Yükleniyor...",
+      "tabFoods": "Besinler",
+      "tabMeals": "Öğünlerim",
+      "noRecipes": "Eklenecek başka öğün yok"
     },
     "createMeal": {
       "title": "Yeni öğün oluştur",
@@ -446,7 +451,13 @@
       "ingredientsRequired": "Lütfen en az bir malzeme ekle",
       "saveFailed": "Öğün kaydedilemedi. Lütfen tekrar dene.",
       "preparedWeight": "Hazırlanmış ağırlık ({{unit}})",
-      "preparedWeightHelper": "İsteğe bağlı: pişirildikten sonraki ağırlık"
+      "preparedWeightHelper": "İsteğe bağlı: pişirildikten sonraki ağırlık",
+      "editAmount": "{{name}} miktarını düzenle",
+      "amountSheet": {
+        "title": "Miktarı düzenle",
+        "apply": "Uygula",
+        "recipeHint": "Tarif ağırlığa göre eklenir. Tarifi her düzenlediğinizde besin değerleri de tarifi izler."
+      }
     },
     "aiCamera": {
       "requestingPermission": "Kamera izni isteniyor...",
@@ -782,6 +793,78 @@
       "perServing": "Bu besin porsiyonla sayılıyor, ağırlıkla girilemez. Başka birini seç.",
       "noNutrition": "Bu besinin besin değeri yok. Başka birini seç.",
       "replaceFailed": "Bu besin kullanılamadı. Tekrar dene."
+    },
+    "volume": {
+      "unitPicker": "Birim",
+      "weighsAbout": "Yaklaşık {{weight}} ağırlığında",
+      "useVolume": "Hacme göre ölç",
+      "usePortions": "Bunun yerine porsiyon kullan",
+      "units": {
+        "ml": "ml",
+        "l": "l",
+        "tsp": "çay kaşığı",
+        "tbsp": "yemek kaşığı",
+        "cup": "su bardağı",
+        "fl_oz": "fl oz"
+      }
+    },
+    "density": {
+      "change": "Değiştir",
+      "question": "{{food}}: 1 {{unit}} ağırlığında",
+      "inputLabel": "Ağırlık: 1 {{unit}} ({{food}}), {{massUnit}} cinsinden",
+      "like": "Şuna benzer…",
+      "likeTitle": "Yaklaşık şu kadar ağırlığında:",
+      "invalid": "Bu besin için gerçekçi bir ağırlık girin.",
+      "estimated": "Siz ayarlayana kadar suyun ağırlığı kullanılır. Çoğu besin farklı ağırlıktadır; bu yüzden en yakın seçeneği seçin ya da ağırlığı yazın.",
+      "references": {
+        "water": "Su",
+        "milk": "Süt",
+        "cream": "Krema",
+        "juice": "Meyve suyu",
+        "vegetable_oil": "Bitkisel yağ",
+        "olive_oil": "Zeytinyağı",
+        "butter": "Tereyağı",
+        "honey": "Bal",
+        "maple_syrup": "Akçaağaç şurubu",
+        "sugar": "Şeker",
+        "brown_sugar": "Esmer şeker",
+        "powdered_sugar": "Pudra şekeri",
+        "flour": "Un",
+        "cocoa_powder": "Kakao tozu",
+        "rice_uncooked": "Pirinç, pişmemiş",
+        "rice_cooked": "Pirinç, pişmiş",
+        "oats": "Yulaf ezmesi",
+        "lentils_dry": "Mercimek, kuru",
+        "beans_canned": "Fasulye, konserve",
+        "tomato_paste": "Domates salçası",
+        "tomatoes_canned": "Konserve domates, doğranmış",
+        "tomato_sauce": "Domates sosu",
+        "yogurt": "Yoğurt",
+        "peanut_butter": "Fıstık ezmesi",
+        "mayonnaise": "Mayonez",
+        "cheese_grated": "Rendelenmiş peynir, ince",
+        "cheese_shredded": "Rendelenmiş peynir",
+        "onion_chopped": "Soğan, doğranmış",
+        "pepper_chopped": "Dolmalık biber, doğranmış",
+        "leafy_greens": "Yeşil yapraklı sebzeler",
+        "salt": "Tuz",
+        "ground_spices": "Öğütülmüş baharat",
+        "soy_sauce": "Soya sosu",
+        "sour_cream": "Ekşi krema",
+        "vinegar": "Sirke"
+      }
+    },
+    "recipe": {
+      "tag": "Tarif",
+      "deletedTag": "Silinmiş tarif",
+      "deletedName": "Silinmiş tarif",
+      "deleteUsedBy": "Bu tarif şunlarda da kullanılıyor: {{names}}. Bu tariflerde mevcut besin değerleri korunur.",
+      "ingredientName": "{{name}} (tarif)",
+      "nestingErrors": {
+        "cycle": "Bir tarif, başka bir tarif üzerinden de olsa kendisini içeremez.",
+        "depth": "Bu tarifler çok derine iç içe. Birini sadeleştirip tekrar deneyin.",
+        "missing": "Bu öğündeki bir tarif artık yok. Kaldırıp tekrar deneyin."
+      }
     }
   }
 }

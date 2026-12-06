@@ -33,6 +33,7 @@ import { MuscleService } from '@/database/services/MuscleService';
 import { SettingsService } from '@/database/services/SettingsService';
 import i18n, { AVAILABLE_LANGUAGES, EN_US } from '@/lang/lang';
 import { getEncryptionKey } from '@/utils/encryption';
+import { foundationFoodDensity } from '@/utils/foodDensity';
 import { parseFoundationFoodSeed } from '@/utils/foundationFoodSeed';
 import { getDefaultUnits } from '@/utils/units';
 
@@ -126,6 +127,7 @@ async function seedUSDAFoundationFoods(): Promise<void> {
               food.fiber = seed.fiber;
 
               food.micros = seed.micros;
+              food.gramsPerMl = foundationFoodDensity(externalId);
 
               food.isFavorite = false;
               food.source = 'foundation';

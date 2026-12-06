@@ -586,6 +586,14 @@ into the same rootless `nutritionDay` share envelope used by app senders and ask
 or replace. Because the cartridge stores no meal time/type, imported Game Boy entries use local noon
 and `other`, and the preview says that times are unknown.
 
+Optical buffers are transient SRAM bank-3 scratch. Custom foods end at `0x0A2F`; the QR workspaces
+start at `0x0B00`, the binary frame at `0x0F00`, the base44 text at `0x1040` and the 12-block
+payload cache fills `0x1250..0x1FFF`. The streamed exporter may read the food-log layout directly,
+but no optical code may overwrite profile, food-log, workout-log, metric or custom-food data. QR
+version 11 occupies 324 tiles across both CGB VRAM banks: the attribute map must keep `S_BANK` for
+tiles 256-323 and the renderer must set `LCDCF_BG8000`. The font UI selects signed `0x8800`
+addressing, under which tile IDs 0-127 resolve to the font at `0x9000` instead of QR data.
+
 ### Web receiver
 
 Web draws with DOM canvas and reads `getUserMedia`. It tries the browser's `BarcodeDetector` only
@@ -781,6 +789,62 @@ objects are everyday sizes (a 1 kg bag of whey at about 80% protein, a cat 4.5 k
 compared with food: "that is 300 pizzas" reads as a verdict on eating. The jokes borrow shared gym
 and diary culture (the chicken, rice and broccoli meal that [Mel Magazine](https://melmagazine.com/en-us/story/chicken-broccoli-rice-bodybuilding-meme)
 traces to bodybuilding, and "I'll log it later", the usual way diary tracking lapses) and stay on the food, never the person.
+
+## Recipes: editable amounts, volume units and nested recipes (2026-12-07)
+
+A report on 2.19.14 asked for three things at once: changing an ingredient's amount in a saved
+meal, entering ingredients by volume (a can of tomatoes is 800 ml, a spoon of oil is a tablespoon)
+and building a sauce once to use it inside several dishes.
+
+**Grams stay canonical.** `meal_foods.amount` and `nutrition_logs.amount` hold grams (a portion
+count when `portion_id` is set), because every nutrient calculation, scale and share already reads
+them. `entered_unit` and `entered_amount` record only what the person typed, so reopening a row
+shows "2 tbsp" and not "29.6 g". Changing the unit's density later therefore never rewrites a
+logged gram weight. `MealService.saveMeal` updates rows in place (the same `meal_foods` id) in one
+batch, so an edit is atomic and a failure leaves the meal as it was.
+
+**A volume needs a density, and the density belongs to the food** (`foods.grams_per_ml`, null while
+unknown). Water's 1 g/ml is shown as an estimate and used as the prefill, never saved by itself;
+the first time a person logs a volume of a food with no density they are asked once ("1 cup of
+flour weighs ..."), either by typing the weight or by picking a "Like..." reference, and the value
+is written to the food in the same write as the log or recipe. A metric account measures with the
+metric cup (250 ml), tablespoon (15 ml) and teaspoon (5 ml), an imperial account with the US ones
+(236.588, 14.7868 and 4.92892 ml); `ML_PER_UNIT` in `utils/foodVolume.ts` holds both, and the same
+typed amount therefore weighs a little differently between the two systems. A density is only
+plausible between 0.05 and 3 g/ml (`isPlausibleGramsPerMl`, also the reference generator's floor;
+the lightest reference, leafy greens, is 0.127).
+
+**Where the numbers come from.** `npm run generate-food-densities -- --sr-dir <folder>` reads the
+USDA FoodData Central SR Legacy CSV download (public domain) and, for each match in
+`scripts/food-density-matches.json`, takes the median of gram weight divided by the volume of each
+household measure listed there. It writes `data/foundationFoodDensities.json` (keyed by the
+foundation food's `external_id`) and `data/foodDensityReferences.json` (the 35 "Like..." choices). Run `npx prettier --write` on both files afterwards, because the generator writes plain `JSON.stringify` output.
+The matches are chosen by hand, one entry per food, and the generator fails when a match has no
+usable measure. Foundation foods with no match (55 of the 223 have one) get no density and ask once
+like any other food. These numbers are reference data and need a maintainer's review
+before a release. `FoodDensityBackfill` (a `runOnce` boot task) fills installs that seeded earlier
+and never overwrites a value the person set.
+
+**Recipes inside recipes are live links.** `meal_subrecipes` rows (`meal_id`, `subrecipe_meal_id`,
+`amount_g`) point at the other recipe, so editing the sauce changes every dish that uses it. The
+amount is grams of the prepared sub-recipe: its reference weight is `preparedWeightGrams` when the
+recipe has one, else the raw ingredient total, and the nutrition of a link is the sub-recipe's
+nutrition scaled by `amount_g / reference weight`. That is also how a per-ingredient cooked weight
+is expressed: pasta cooked in water becomes its own recipe whose prepared weight is the cooked
+weight, and the dish uses that recipe. `utils/recipeGraph.ts` flattens the graph (depth limit
+`MAX_RECIPE_DEPTH` 5) and `MealService.saveMeal` refuses a save that would create a cycle, exceed
+the depth or point at a recipe that no longer exists (`RecipeNestingError`), before anything is
+written. A sub-recipe deleted from My Meals keeps counting in the dishes that use it, and those
+dishes show it as a deleted recipe; the delete confirmation names the recipes that use it. Logging
+a recipe flattens it into its foods, scaled to the portion, through `MealService.resolveMeal`.
+
+**Sharing.** The text share expands nested recipes as indented lines and writes volume amounts as
+typed with their weight. The optical and link share (`kind: 'meal'`) carries the nested meals,
+their foods and the `meal_subrecipes` rows. `kindVersion` is 2 only when the recipe has a nested
+recipe; a plain recipe stays at 1 and omits `meal_subrecipes`, so a phone that predates this
+change still reads it, and a newer envelope is refused with "update the app". Nested meals never
+carry a photo, and on receive every meal is created fresh (the `meals` dedupe is `create`), so the
+copy's links point at the copies, not at the sender's ids.
 
 ## Coach conversation quality: what the chats showed and what we changed
 

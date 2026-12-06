@@ -71,6 +71,8 @@ export default class NutritionLog extends Model {
 
   @field('amount') declare amount: number;
   @field('portion_id') portionId?: string;
+  @field('entered_unit') enteredUnit?: string;
+  @field('entered_amount') enteredAmount?: number;
 
   @field('logged_food_name') loggedFoodNameRaw?: string;
   @field('logged_calories') loggedCaloriesRaw?: string;

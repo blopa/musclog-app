@@ -249,7 +249,9 @@
         "caloriesMacrosFormat": "{{calories}} • {{protein}}g P • {{carbs}}g C • {{fat}}g F",
         "unknownMeal": "Pasto sconosciuto",
         "noMeals": "Nessun pasto ancora",
-        "noMealsDesc": "Crea pasti personalizzati per vederli qui"
+        "noMealsDesc": "Crea pasti personalizzati per vederli qui",
+        "shareRecipeVolumeLine": "{{amount}} {{unit}} di {{name}} ({{weight}})",
+        "shareRecipeSubrecipeLine": "{{amount}} di {{name}}"
       },
       "createMeal": {
         "title": "Crea pasto personalizzato",
@@ -423,7 +425,10 @@
       "scannedFoodDetails": "Dettagli dell'alimento scansionato",
       "barcodeNotFound": "Codice a barre non trovato nel database",
       "loadMore": "Carica altri",
-      "loadingMore": "Caricamento..."
+      "loadingMore": "Caricamento...",
+      "tabFoods": "Alimenti",
+      "tabMeals": "I miei pasti",
+      "noRecipes": "Nessun altro pasto da aggiungere per ora"
     },
     "createMeal": {
       "title": "Crea nuovo pasto",
@@ -446,7 +451,13 @@
       "ingredientsRequired": "Aggiungi almeno un ingrediente",
       "saveFailed": "Impossibile salvare il pasto. Riprova.",
       "preparedWeight": "Peso dopo la preparazione ({{unit}})",
-      "preparedWeightHelper": "Facoltativo: peso dopo la cottura"
+      "preparedWeightHelper": "Facoltativo: peso dopo la cottura",
+      "editAmount": "Modifica quantità di {{name}}",
+      "amountSheet": {
+        "title": "Modifica quantità",
+        "apply": "Applica",
+        "recipeHint": "Una ricetta si aggiunge per peso. I suoi valori nutrizionali seguono la ricetta ogni volta che la modifichi."
+      }
     },
     "aiCamera": {
       "requestingPermission": "Richiesta del permesso per la fotocamera...",
@@ -782,6 +793,78 @@
       "perServing": "Questo alimento è contato a porzioni e non può essere inserito a peso. Scegline un altro.",
       "noNutrition": "Questo alimento non ha valori nutrizionali. Scegline un altro.",
       "replaceFailed": "Impossibile usare questo alimento. Riprova."
+    },
+    "volume": {
+      "unitPicker": "Unità",
+      "weighsAbout": "Pesa circa {{weight}}",
+      "useVolume": "Misura a volume",
+      "usePortions": "Usa invece le porzioni",
+      "units": {
+        "ml": "ml",
+        "l": "l",
+        "tsp": "cucchiaino",
+        "tbsp": "cucchiaio",
+        "cup": "tazza",
+        "fl_oz": "fl oz"
+      }
+    },
+    "density": {
+      "change": "Cambia",
+      "question": "1 {{unit}} di {{food}} pesa",
+      "inputLabel": "Peso di 1 {{unit}} di {{food}} in {{massUnit}}",
+      "like": "Come…",
+      "likeTitle": "Pesa circa come",
+      "invalid": "Inserisci un peso realistico per questo alimento.",
+      "estimated": "Si usa il peso dell'acqua finché non ne imposti uno. La maggior parte degli alimenti pesa in modo diverso, quindi scegli la corrispondenza più vicina o digita il peso.",
+      "references": {
+        "water": "Acqua",
+        "milk": "Latte",
+        "cream": "Panna",
+        "juice": "Succo",
+        "vegetable_oil": "Olio vegetale",
+        "olive_oil": "Olio d'oliva",
+        "butter": "Burro",
+        "honey": "Miele",
+        "maple_syrup": "Sciroppo d'acero",
+        "sugar": "Zucchero",
+        "brown_sugar": "Zucchero di canna",
+        "powdered_sugar": "Zucchero a velo",
+        "flour": "Farina",
+        "cocoa_powder": "Cacao in polvere",
+        "rice_uncooked": "Riso crudo",
+        "rice_cooked": "Riso cotto",
+        "oats": "Fiocchi d'avena",
+        "lentils_dry": "Lenticchie secche",
+        "beans_canned": "Fagioli in scatola",
+        "tomato_paste": "Concentrato di pomodoro",
+        "tomatoes_canned": "Pomodori in scatola a cubetti",
+        "tomato_sauce": "Salsa di pomodoro",
+        "yogurt": "Yogurt",
+        "peanut_butter": "Burro di arachidi",
+        "mayonnaise": "Maionese",
+        "cheese_grated": "Formaggio, grattugiato fine",
+        "cheese_shredded": "Formaggio, grattugiato",
+        "onion_chopped": "Cipolla, tritata",
+        "pepper_chopped": "Peperone, tagliato",
+        "leafy_greens": "Verdure a foglia",
+        "salt": "Sale",
+        "ground_spices": "Spezie macinate",
+        "soy_sauce": "Salsa di soia",
+        "sour_cream": "Panna acida",
+        "vinegar": "Aceto"
+      }
+    },
+    "recipe": {
+      "tag": "Ricetta",
+      "deletedTag": "Ricetta eliminata",
+      "deletedName": "Ricetta eliminata",
+      "deleteUsedBy": "È usata anche in: {{names}}. Quelle ricette mantengono i valori nutrizionali attuali.",
+      "ingredientName": "{{name}} (ricetta)",
+      "nestingErrors": {
+        "cycle": "Una ricetta non può contenere se stessa, nemmeno attraverso un'altra ricetta.",
+        "depth": "Queste ricette sono annidate troppo in profondità. Semplificane una e riprova.",
+        "missing": "Una ricetta di questo pasto non esiste più. Rimuovila e riprova."
+      }
     }
   }
 }

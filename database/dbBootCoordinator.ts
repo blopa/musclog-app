@@ -16,6 +16,7 @@ import { AppExerciseCatalogueService } from '@/database/services/AppExerciseCata
 import { CycleDataEncryptionMigration } from '@/database/services/CycleDataEncryptionMigration';
 import { CycleRecordPurge } from '@/database/services/CycleRecordPurge';
 import { ExerciseService } from '@/database/services/ExerciseService';
+import { FoodDensityBackfill } from '@/database/services/FoodDensityBackfill';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
 import { FoodService } from '@/database/services/FoodService';
 import { LegacyExerciseCatalogueMigration } from '@/database/services/LegacyExerciseCatalogueMigration';
@@ -127,6 +128,10 @@ const BOOT_MIGRATIONS: BootMigration[] = [
     webOnly: true,
     runOnce: true,
     run: () => WorkoutSetStatusMigration.run(),
+  },
+  {
+    tag: 'FoodDensityBackfill.run',
+    run: () => FoodDensityBackfill.run(),
   },
   {
     tag: 'CycleDataEncryptionMigration.run',

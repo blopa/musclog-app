@@ -11,6 +11,7 @@ import { parseShareEnvelope } from '@/utils/share/shareEnvelope';
 jest.mock('@nozbe/watermelondb', () => ({
   Q: {
     eq: jest.fn((value: unknown) => ({ kind: 'eq', value })),
+    oneOf: jest.fn((values: unknown[]) => ({ kind: 'oneOf', values })),
     where: jest.fn((field: string, value: unknown) => ({ field, value })),
   },
 }));
@@ -32,6 +33,15 @@ jest.mock('@/utils/file', () => ({
 
 const mockDatabase = database as jest.Mocked<typeof database>;
 const mockGetMeal = MealService.getMealWithFoods as jest.Mock;
+
+function mockTables(rows: Record<string, unknown[]> = {}) {
+  mockDatabase.get.mockImplementation(
+    (table: string) =>
+      ({
+        query: () => ({ fetch: jest.fn().mockResolvedValue(rows[table] ?? []) }),
+      }) as any
+  );
+}
 
 function portion(id: string, name: string) {
   return {
@@ -181,14 +191,13 @@ function fixture() {
 describe('buildMealShareEnvelope', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockTables();
   });
 
   it('carries only referenced portions and each food default link', async () => {
     const { meal, mealFoods, mealPortionLink } = fixture();
     mockGetMeal.mockResolvedValue({ foods: mealFoods, meal });
-    mockDatabase.get.mockReturnValue({
-      query: () => ({ fetch: jest.fn().mockResolvedValue([mealPortionLink]) }),
-    } as any);
+    mockTables({ meal_food_portions: [mealPortionLink] });
 
     const { envelope, photo } = await buildMealShareEnvelope(meal.id, { includeImage: false });
 
@@ -226,9 +235,7 @@ describe('buildMealShareEnvelope', () => {
   it('embeds an optional thumbnail and marks the optical payload as a share', async () => {
     const { meal, mealFoods } = fixture();
     mockGetMeal.mockResolvedValue({ foods: mealFoods, meal });
-    mockDatabase.get.mockReturnValue({
-      query: () => ({ fetch: jest.fn().mockResolvedValue([]) }),
-    } as any);
+    mockTables();
 
     const payload = await buildMealSharePayload(meal.id, { includeImage: true });
     const envelope = JSON.parse(payload.json);
@@ -259,9 +266,7 @@ describe('buildMealShareEnvelope', () => {
       foods: [{ ...mealFoods[0], food: withPhoto, foodId: withPhoto.id }],
       meal: { ...meal, imageUrl: undefined },
     });
-    mockDatabase.get.mockReturnValue({
-      query: () => ({ fetch: jest.fn().mockResolvedValue([]) }),
-    } as any);
+    mockTables();
 
     const { photo } = await buildMealShareEnvelope(meal.id, { includeImage: true });
 
@@ -282,9 +287,7 @@ describe('buildMealShareEnvelope', () => {
   ])('builds a payload the receiver can parse: %s', async (_label, mealOverrides) => {
     const { meal, mealFoods, mealPortionLink } = fixture();
     mockGetMeal.mockResolvedValue({ foods: mealFoods, meal: { ...meal, ...mealOverrides } });
-    mockDatabase.get.mockReturnValue({
-      query: () => ({ fetch: jest.fn().mockResolvedValue([mealPortionLink]) }),
-    } as any);
+    mockTables({ meal_food_portions: [mealPortionLink] });
 
     const payload = await buildMealSharePayload(meal.id, { includeImage: true });
 
@@ -311,9 +314,7 @@ describe('buildMealShareEnvelope', () => {
       foods: [{ ...mealFoods[0], food: withPhoto, foodId: withPhoto.id }],
       meal,
     });
-    mockDatabase.get.mockReturnValue({
-      query: () => ({ fetch: jest.fn().mockResolvedValue([]) }),
-    } as any);
+    mockTables();
 
     const { envelope } = await buildMealShareEnvelope(meal.id, { includeImage });
 

@@ -89,6 +89,10 @@ The source of truth for user-facing features that ship today, grouped by area.
 - Create custom foods manually with full nutrition values
 - Flexible serving sizes (grams, ounces, standard portions)
 - Save meal templates for quick reuse
+- Edit a saved meal's ingredient amounts: open My meals → Edit meal and tap an ingredient to change its amount; the meal is saved in one step and an ingredient keeps its place and photo
+- Enter amounts by volume (ml, l, tsp, tbsp, cup, fl oz) wherever you enter a food amount (saved meals and single foods in the diary): the first time you use a volume for a food the app asks once what 1 cup (or the unit you chose) weighs, offering a "Like…" list of everyday ingredients (flour, milk, olive oil and more); foundation foods already know theirs from USDA reference data. The weight is stored in grams, so your history never changes when a density is corrected
+- Recipes inside recipes: add one of your saved meals to another (the "My meals" tab of Add food to a meal), by weight or servings; the link is live, so editing a sauce updates every dish that uses it. A recipe cannot contain itself, even through another recipe, and a recipe deleted from My meals keeps counting in the dishes that use it. To account for water taken up in cooking (pasta, rice), save the cooked food as its own recipe with a prepared weight and use that recipe in the dish
+- Sharing a recipe (text, link or QR) includes its nested recipes and volume amounts; a recipe with no nested recipe still opens on older versions of the app
 - Meal suggestions surface your non-favourite saved meals ordered by how often you have logged them in the last 60 days, newest-first for meals you have not logged yet
 - Scale meal portions up or down while maintaining macro ratios
 - Change a tracked quantity from its details screen (food diary and Home): a tracked food has an Edit button; a tracked meal has a button that adjusts its total serving size, and tapping one of its foods changes just that one. Saving returns to where you were

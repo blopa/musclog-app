@@ -106,6 +106,7 @@ export const RESTORE_ORDER: string[] = [
   'food_food_portions',
   'meal_food_portions',
   'meal_foods',
+  'meal_subrecipes',
 
   'nutrition_goals',
   'weekly_reviews',

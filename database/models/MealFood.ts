@@ -21,6 +21,8 @@ export default class MealFood extends Model {
   @field('food_id') declare foodId: string;
   @field('amount') declare amount: number;
   @field('portion_id') portionId?: string;
+  @field('entered_unit') enteredUnit?: string;
+  @field('entered_amount') enteredAmount?: number;
 
   @field('created_at') declare createdAt: number;
   @field('updated_at') declare updatedAt: number;

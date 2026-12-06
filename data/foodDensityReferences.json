@@ -1,0 +1,449 @@
+{
+  "source": "USDA FoodData Central, SR Legacy (April 2018), public domain (CC0). g/ml is the median of gram weight divided by the measure volume of each household measure named in scripts/food-density-matches.json.",
+  "references": [
+    {
+      "key": "water",
+      "gramsPerMl": 1.001,
+      "sources": [
+        {
+          "fdcId": 175103,
+          "description": "Beverages, water, tap, municipal",
+          "gramsPerMl": 1.001,
+          "portions": ["1 fl oz = 29.6 g"]
+        }
+      ]
+    },
+    {
+      "key": "milk",
+      "gramsPerMl": 1.031,
+      "sources": [
+        {
+          "fdcId": 171265,
+          "description": "Milk, whole, 3.25% milkfat, with added vitamin D",
+          "gramsPerMl": 1.031,
+          "portions": ["1 cup = 244 g", "1 fl oz = 30.5 g", "1 tbsp = 15 g"]
+        }
+      ]
+    },
+    {
+      "key": "cream",
+      "gramsPerMl": 1.01,
+      "sources": [
+        {
+          "fdcId": 170859,
+          "description": "Cream, fluid, heavy whipping",
+          "gramsPerMl": 1.01,
+          "portions": ["1 cup (cup, fluid) = 238 g", "1 tbsp = 15 g"]
+        }
+      ]
+    },
+    {
+      "key": "juice",
+      "gramsPerMl": 1.048,
+      "sources": [
+        {
+          "fdcId": 169098,
+          "description": "Orange juice, raw (Includes foods for USDA's Food Distribution Program)",
+          "gramsPerMl": 1.048,
+          "portions": ["1 cup = 248 g", "1 fl oz = 31 g"]
+        }
+      ]
+    },
+    {
+      "key": "vegetable_oil",
+      "gramsPerMl": 0.92,
+      "sources": [
+        {
+          "fdcId": 172370,
+          "description": "Oil, vegetable, soybean, refined",
+          "gramsPerMl": 0.92,
+          "portions": ["1 tbsp (tablespoon) = 13.6 g", "1 cup = 218 g", "1 tsp (teaspoon) = 4.5 g"]
+        }
+      ]
+    },
+    {
+      "key": "olive_oil",
+      "gramsPerMl": 0.913,
+      "sources": [
+        {
+          "fdcId": 171413,
+          "description": "Oil, olive, salad or cooking",
+          "gramsPerMl": 0.913,
+          "portions": ["1 tbsp (tablespoon) = 13.5 g", "1 cup = 216 g", "1 tsp = 4.5 g"]
+        }
+      ]
+    },
+    {
+      "key": "butter",
+      "gramsPerMl": 0.96,
+      "sources": [
+        {
+          "fdcId": 173410,
+          "description": "Butter, salted",
+          "gramsPerMl": 0.96,
+          "portions": ["1 tbsp = 14.2 g", "1 cup = 227 g"]
+        }
+      ]
+    },
+    {
+      "key": "honey",
+      "gramsPerMl": 1.427,
+      "sources": [
+        {
+          "fdcId": 169640,
+          "description": "Honey",
+          "gramsPerMl": 1.427,
+          "portions": ["1 cup = 339 g", "1 tbsp = 21 g"]
+        }
+      ]
+    },
+    {
+      "key": "maple_syrup",
+      "gramsPerMl": 1.342,
+      "sources": [
+        {
+          "fdcId": 169661,
+          "description": "Syrups, maple",
+          "gramsPerMl": 1.342,
+          "portions": ["1 tbsp = 20 g", "1 cup = 315 g"]
+        }
+      ]
+    },
+    {
+      "key": "sugar",
+      "gramsPerMl": 0.849,
+      "sources": [
+        {
+          "fdcId": 169655,
+          "description": "Sugars, granulated",
+          "gramsPerMl": 0.849,
+          "portions": ["1 tsp = 4.2 g", "1 cup = 200 g"]
+        }
+      ]
+    },
+    {
+      "key": "brown_sugar",
+      "gramsPerMl": 0.93,
+      "sources": [
+        {
+          "fdcId": 168833,
+          "description": "Sugars, brown",
+          "gramsPerMl": 0.93,
+          "portions": ["1 cup (cup packed) = 220 g"]
+        }
+      ]
+    },
+    {
+      "key": "powdered_sugar",
+      "gramsPerMl": 0.524,
+      "sources": [
+        {
+          "fdcId": 169656,
+          "description": "Sugars, powdered",
+          "gramsPerMl": 0.524,
+          "portions": ["1 cup (cup unsifted) = 120 g", "1 tbsp (tbsp unsifted) = 8 g"]
+        }
+      ]
+    },
+    {
+      "key": "flour",
+      "gramsPerMl": 0.528,
+      "sources": [
+        {
+          "fdcId": 168894,
+          "description": "Wheat flour, white, all-purpose, enriched, bleached",
+          "gramsPerMl": 0.528,
+          "portions": ["1 cup = 125 g"]
+        }
+      ]
+    },
+    {
+      "key": "cocoa_powder",
+      "gramsPerMl": 0.364,
+      "sources": [
+        {
+          "fdcId": 169593,
+          "description": "Cocoa, dry powder, unsweetened",
+          "gramsPerMl": 0.364,
+          "portions": ["1 cup = 86 g", "1 tbsp = 5.4 g"]
+        }
+      ]
+    },
+    {
+      "key": "rice_uncooked",
+      "gramsPerMl": 0.782,
+      "sources": [
+        {
+          "fdcId": 168877,
+          "description": "Rice, white, long-grain, regular, raw, enriched",
+          "gramsPerMl": 0.782,
+          "portions": ["1 cup = 185 g"]
+        }
+      ]
+    },
+    {
+      "key": "rice_cooked",
+      "gramsPerMl": 0.668,
+      "sources": [
+        {
+          "fdcId": 168878,
+          "description": "Rice, white, long-grain, regular, enriched, cooked",
+          "gramsPerMl": 0.668,
+          "portions": ["1 cup = 158 g"]
+        }
+      ]
+    },
+    {
+      "key": "oats",
+      "gramsPerMl": 0.344,
+      "sources": [
+        {
+          "fdcId": 173904,
+          "description": "Cereals, oats, regular and quick, not fortified, dry",
+          "gramsPerMl": 0.344,
+          "portions": ["1 cup = 81 g", "0.33 cup = 27 g"]
+        }
+      ]
+    },
+    {
+      "key": "lentils_dry",
+      "gramsPerMl": 0.812,
+      "sources": [
+        {
+          "fdcId": 172420,
+          "description": "Lentils, raw",
+          "gramsPerMl": 0.812,
+          "portions": ["1 cup = 192 g", "1 tbsp (tablespoon) = 12 g"]
+        }
+      ]
+    },
+    {
+      "key": "beans_canned",
+      "gramsPerMl": 1.014,
+      "sources": [
+        {
+          "fdcId": 175238,
+          "description": "Beans, black, mature seeds, canned, low sodium",
+          "gramsPerMl": 1.014,
+          "portions": ["1 cup = 240 g"]
+        }
+      ]
+    },
+    {
+      "key": "tomato_paste",
+      "gramsPerMl": 1.107,
+      "sources": [
+        {
+          "fdcId": 170459,
+          "description": "Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)",
+          "gramsPerMl": 1.107,
+          "portions": ["0.25 cup = 66 g", "1 cup = 262 g", "1 tbsp = 16 g"]
+        }
+      ]
+    },
+    {
+      "key": "tomatoes_canned",
+      "gramsPerMl": 1.014,
+      "sources": [
+        {
+          "fdcId": 170051,
+          "description": "Tomatoes, red, ripe, canned, packed in tomato juice",
+          "gramsPerMl": 1.014,
+          "portions": ["1 cup = 240 g", "1 tbsp = 15 g"]
+        }
+      ]
+    },
+    {
+      "key": "tomato_sauce",
+      "gramsPerMl": 1.036,
+      "sources": [
+        {
+          "fdcId": 170054,
+          "description": "Tomato products, canned, sauce",
+          "gramsPerMl": 1.036,
+          "portions": ["1 cup = 245 g"]
+        }
+      ]
+    },
+    {
+      "key": "yogurt",
+      "gramsPerMl": 1.036,
+      "sources": [
+        {
+          "fdcId": 171284,
+          "description": "Yogurt, plain, whole milk",
+          "gramsPerMl": 1.036,
+          "portions": ["1 cup = 245 g"]
+        }
+      ]
+    },
+    {
+      "key": "peanut_butter",
+      "gramsPerMl": 1.086,
+      "sources": [
+        {
+          "fdcId": 172470,
+          "description": "Peanut butter, smooth style, without salt",
+          "gramsPerMl": 1.086,
+          "portions": ["2 tbsp = 32 g", "1 cup = 258 g"]
+        }
+      ]
+    },
+    {
+      "key": "mayonnaise",
+      "gramsPerMl": 0.932,
+      "sources": [
+        {
+          "fdcId": 171009,
+          "description": "Salad dressing, mayonnaise, regular",
+          "gramsPerMl": 0.932,
+          "portions": ["1 tbsp = 13.8 g", "1 cup = 220 g"]
+        }
+      ]
+    },
+    {
+      "key": "cheese_grated",
+      "gramsPerMl": 0.38,
+      "sources": [
+        {
+          "fdcId": 171247,
+          "description": "Cheese, parmesan, grated",
+          "gramsPerMl": 0.38,
+          "portions": ["1 cup = 100 g", "1 tbsp = 5 g"]
+        }
+      ]
+    },
+    {
+      "key": "cheese_shredded",
+      "gramsPerMl": 0.478,
+      "sources": [
+        {
+          "fdcId": 173414,
+          "description": "Cheese, cheddar (Includes foods for USDA's Food Distribution Program)",
+          "gramsPerMl": 0.478,
+          "portions": ["1 cup (cup, shredded) = 113 g"]
+        }
+      ]
+    },
+    {
+      "key": "onion_chopped",
+      "gramsPerMl": 0.676,
+      "sources": [
+        {
+          "fdcId": 170000,
+          "description": "Onions, raw",
+          "gramsPerMl": 0.676,
+          "portions": ["1 cup (cup, chopped) = 160 g", "1 tbsp (tbsp chopped) = 10 g"]
+        }
+      ]
+    },
+    {
+      "key": "pepper_chopped",
+      "gramsPerMl": 0.63,
+      "sources": [
+        {
+          "fdcId": 170427,
+          "description": "Peppers, sweet, green, raw",
+          "gramsPerMl": 0.63,
+          "portions": ["1 cup (cup, chopped) = 149 g"]
+        }
+      ]
+    },
+    {
+      "key": "leafy_greens",
+      "gramsPerMl": 0.127,
+      "sources": [
+        {
+          "fdcId": 168462,
+          "description": "Spinach, raw",
+          "gramsPerMl": 0.127,
+          "portions": ["1 cup = 30 g"]
+        }
+      ]
+    },
+    {
+      "key": "salt",
+      "gramsPerMl": 1.217,
+      "sources": [
+        {
+          "fdcId": 173468,
+          "description": "Salt, table",
+          "gramsPerMl": 1.217,
+          "portions": ["1 tsp = 6 g", "1 tbsp = 18 g", "1 cup = 292 g"]
+        }
+      ]
+    },
+    {
+      "key": "ground_spices",
+      "gramsPerMl": 0.527,
+      "sources": [
+        {
+          "fdcId": 171320,
+          "description": "Spices, cinnamon, ground",
+          "gramsPerMl": 0.527,
+          "portions": ["1 tsp = 2.6 g", "1 tbsp = 7.8 g"]
+        },
+        {
+          "fdcId": 171329,
+          "description": "Spices, paprika",
+          "gramsPerMl": 0.463,
+          "portions": ["1 tsp = 2.3 g", "1 tbsp = 6.8 g"]
+        },
+        {
+          "fdcId": 170926,
+          "description": "Spices, ginger, ground",
+          "gramsPerMl": 0.358,
+          "portions": ["1 tsp = 1.8 g", "1 tbsp = 5.2 g"]
+        },
+        {
+          "fdcId": 171325,
+          "description": "Spices, garlic powder",
+          "gramsPerMl": 0.642,
+          "portions": ["1 tsp = 3.1 g", "1 tbsp = 9.7 g"]
+        },
+        {
+          "fdcId": 171319,
+          "description": "Spices, chili powder",
+          "gramsPerMl": 0.544,
+          "portions": ["1 tsp = 2.7 g", "1 tbsp = 8 g"]
+        }
+      ]
+    },
+    {
+      "key": "soy_sauce",
+      "gramsPerMl": 1.078,
+      "sources": [
+        {
+          "fdcId": 174277,
+          "description": "Soy sauce made from soy and wheat (shoyu)",
+          "gramsPerMl": 1.078,
+          "portions": ["1 tbsp = 16 g", "1 tsp = 5.3 g", "1 cup = 255 g"]
+        }
+      ]
+    },
+    {
+      "key": "sour_cream",
+      "gramsPerMl": 0.892,
+      "sources": [
+        {
+          "fdcId": 171257,
+          "description": "Cream, sour, cultured",
+          "gramsPerMl": 0.892,
+          "portions": ["1 tbsp = 12 g", "1 cup = 230 g"]
+        }
+      ]
+    },
+    {
+      "key": "vinegar",
+      "gramsPerMl": 1.008,
+      "sources": [
+        {
+          "fdcId": 172237,
+          "description": "Vinegar, distilled",
+          "gramsPerMl": 1.008,
+          "portions": ["1 tbsp = 14.9 g", "1 cup = 238 g", "1 tsp = 5 g"]
+        }
+      ]
+    }
+  ]
+}

@@ -455,6 +455,10 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/modals/HeightPickerModal.tsx': {
     unaudited: 'not scripted yet: body stats → height (onboarding and Profile)',
   },
+  'components/modals/IngredientAmountSheet.tsx': {
+    unaudited:
+      'not scripted yet: My Meals → a saved meal → tap an ingredient row (the fixture meal has no ingredients)',
+  },
   'components/modals/ImportNutritionModal.tsx': { fixture: 'Open Import Nutrition Modal' },
   'components/modals/ImportWorkoutsModal.tsx': { fixture: 'Open Import Workouts Modal' },
   'components/modals/LocalBackupsModal.tsx': {
