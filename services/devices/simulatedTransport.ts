@@ -72,7 +72,11 @@ export function createSimulatedTransport(scenario: SimulationScenario) {
     phase = null;
   };
 
-  const emitLink = (target: Link, next: WitMotionLinkPhase | null, end: WitMotionLinkEnd | null) => {
+  const emitLink = (
+    target: Link,
+    next: WitMotionLinkPhase | null,
+    end: WitMotionLinkEnd | null
+  ) => {
     const event: WitMotionLink = {
       attemptId: target.attemptId,
       deviceId: target.deviceId,
@@ -225,8 +229,7 @@ export function createSimulatedTransport(scenario: SimulationScenario) {
         return () => undefined;
       }
 
-      const found =
-        scenario === 'none' ? [] : SENSORS.slice(0, scenario === 'twoSensors' ? 2 : 1);
+      const found = scenario === 'none' ? [] : SENSORS.slice(0, scenario === 'twoSensors' ? 2 : 1);
       const timer = setTimeout(
         () => onUpdate(found.map((device) => ({ ...device, lastSeenAt: Date.now() }))),
         Math.min(SIMULATION_TIMING.discoveryMs, timeoutMs)

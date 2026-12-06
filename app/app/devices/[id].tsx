@@ -73,10 +73,8 @@ function DeviceDetail({ device }: { device: BleDevice }) {
   const { formatNumber } = useFormatAppNumber();
   const link = useSensorLink();
   const lastUsed = useLastUsedLabel(device.lastConnectedAt);
-  const [isRenaming, setRenaming] = useState(false);
+  const [panel, setPanel] = useState<'rename' | 'forget' | 'preview' | null>(null);
   const [draft, setDraft] = useState('');
-  const [isForgetting, setForgetting] = useState(false);
-  const [isPreviewing, setPreviewing] = useState(false);
   const [openSection, setOpenSection] = useState<'help' | 'technical' | null>(null);
 
   const isThisDevice = link.deviceId === device.deviceId;
@@ -109,7 +107,7 @@ function DeviceDetail({ device }: { device: BleDevice }) {
 
   const startRename = () => {
     setDraft(title);
-    setRenaming(true);
+    setPanel('rename');
   };
 
   const rename = async () => {
@@ -119,7 +117,7 @@ function DeviceDetail({ device }: { device: BleDevice }) {
         await device.rename(trimmed);
       }
 
-      setRenaming(false);
+      setPanel(null);
     } catch (error) {
       await handleError(error, 'devices.rename');
     }
@@ -133,7 +131,7 @@ function DeviceDetail({ device }: { device: BleDevice }) {
 
       sensorLink.release('detail');
       await BleDeviceService.forget(device.id);
-      setForgetting(false);
+      setPanel(null);
       router.back();
     } catch (error) {
       await handleError(error, 'devices.forget');
@@ -146,18 +144,57 @@ function DeviceDetail({ device }: { device: BleDevice }) {
       .catch((error) => handleError(error, 'devices.copyId'));
   };
 
+  const closePanel = () => setPanel(null);
+
+  const renderPanel = () => {
+    switch (panel) {
+      case 'rename':
+        return (
+          <BottomPopUp
+            visible
+            onClose={closePanel}
+            title={t('devices.detail.rename')}
+            footer={
+              <Button label={t('devices.detail.save')} width="full" onPress={() => void rename()} />
+            }
+          >
+            <TextInput
+              label={t('devices.detail.name')}
+              value={draft}
+              onChangeText={setDraft}
+              maxLength={NAME_MAX_LENGTH}
+            />
+          </BottomPopUp>
+        );
+      case 'forget':
+        return (
+          <ConfirmationModal
+            visible
+            onClose={closePanel}
+            onConfirm={forget}
+            title={t('devices.detail.forgetTitle', { name: title })}
+            message={t('devices.detail.forgetBody')}
+            confirmLabel={t('devices.detail.forgetConfirm')}
+            variant="destructive"
+          />
+        );
+      case 'preview':
+        return <BleDevicePreviewModal visible onClose={closePanel} />;
+      case null:
+        return null;
+    }
+  };
+
   return (
     <View className="gap-4">
       {blockedBy ? <BluetoothNotice blockedBy={blockedBy} /> : null}
       <View className="gap-3 rounded-card border border-border-light bg-bg-tint p-4">
-        <DeviceStatusLabel status={status} receiving={isThisDevice ? link.receiving : null} />
+        <DeviceStatusLabel status={status} receiving={isThisDevice ? link.receiving : false} />
         <Text className="text-sm text-text-secondary">
           {[battery, lastUsed].filter(Boolean).join(' · ')}
         </Text>
         <Button
-          label={
-            isConnectedOrTrying ? t('devices.detail.disconnect') : t('devices.detail.connect')
-          }
+          label={isConnectedOrTrying ? t('devices.detail.disconnect') : t('devices.detail.connect')}
           variant={isConnectedOrTrying ? 'secondary' : 'accent'}
           width="full"
           onPress={isConnectedOrTrying ? sensorLink.disconnect : connect}
@@ -176,7 +213,7 @@ function DeviceDetail({ device }: { device: BleDevice }) {
           <ListRow
             variant="grouped"
             title={t('devices.detail.liveData')}
-            onPress={() => setPreviewing(true)}
+            onPress={() => setPanel('preview')}
           />
         ) : null}
       </ListGroup>
@@ -230,35 +267,11 @@ function DeviceDetail({ device }: { device: BleDevice }) {
         label={t('devices.detail.forget')}
         variant="discard"
         width="full"
-        onPress={() => setForgetting(true)}
+        onPress={() => setPanel('forget')}
         testID="device-forget"
       />
 
-      <BottomPopUp
-        visible={isRenaming}
-        onClose={() => setRenaming(false)}
-        title={t('devices.detail.rename')}
-        footer={
-          <Button label={t('devices.detail.save')} width="full" onPress={() => void rename()} />
-        }
-      >
-        <TextInput
-          label={t('devices.detail.name')}
-          value={draft}
-          onChangeText={setDraft}
-          maxLength={NAME_MAX_LENGTH}
-        />
-      </BottomPopUp>
-      <ConfirmationModal
-        visible={isForgetting}
-        onClose={() => setForgetting(false)}
-        onConfirm={forget}
-        title={t('devices.detail.forgetTitle', { name: title })}
-        message={t('devices.detail.forgetBody')}
-        confirmLabel={t('devices.detail.forgetConfirm')}
-        variant="destructive"
-      />
-      <BleDevicePreviewModal visible={isPreviewing} onClose={() => setPreviewing(false)} />
+      {renderPanel()}
     </View>
   );
 }

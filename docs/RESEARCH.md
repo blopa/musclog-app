@@ -286,6 +286,19 @@ when both edit the same set the later `updated_at` wins and the loser is kept as
 discarded. A watch must keep working with no phone in range, so its writes queue and replay in
 order.
 
+## Bluetooth sensor link: policies and the hardware gates (2026-12-06)
+
+One module owns the connection, `services/devices/sensorLink.ts`, over the pure reducer in `utils/devices/linkMachine.ts`; screens, the workout and setup are owners of it, never callers of the native client. The numbers are timeouts and loop guards, not product rules, so they are named constants in code, not `data/rules/` entries: setup scan `SCAN_MS` 15 s with the troubleshooting tips at `SCAN_TIPS_MS` 8 s (Android allows five scan starts per `SCAN_STARTS_WINDOW_MS` 30 s, so "Search again" waits), connect `SETUP_CONNECT_TIMEOUT_MS` 15 s to link-up and `DATA_TIMEOUT_MS` 10 s to the first data, "Not found" after `NOT_FOUND_AFTER_MS` 30 s without a link, "receiving" dropping after `RECEIVING_IDLE_MS` 2 s of silence.
+
+- **Recovery is the OS's pending connection, not a JS retry loop.** A workout connects with `rearm: true` (Android `autoConnect`, iOS `connect` without a timeout) and native code re-arms it on loss, because iOS suspends JS timers and one Android direct attempt already lasts about 30 s. Moving to `react-native-ble-plx` would send every 100 Hz notification over the bridge as base64; native batching is why throughput is fine.
+- **Ready means data, not a link**: "Ready" is the first motion packet after the notifications are confirmed, and a sensor is saved only after the person tilts it and the dot follows (an IMU makes that unambiguous; the advertised name `WT901BLE68` is secondary text).
+- **Disconnect when the workout ends (finish or pause), never on app launch.** A recording cut by a lost link is kept, marked `incomplete`, with no chart points; a recording cannot continue across a reconnect (every batch carries the attempt id it started under).
+- **No promise of capture with the screen off.** Android keeps the link while the process lives and iOS suspends JS; the listing and review notes say nothing about it. Deferred, each with its trigger: an Android foreground service (measured sample loss with the screen off), iOS state restoration (telemetry shows background reconnect failures), AccessorySetupKit and CompanionDeviceManager (a second device kind or permission friction), a device-kind registry (a second kind), a faster set-end save (the baseline shows a stall).
+
+**Hardware gates, not run in the session that built this** (no sensor, no Swift compiler and no device on that machine; Kotlin compiles, the Swift does not): the baseline below, the first-run hardware check and the manual checklist (setup in a quiet room and next to a second sensor, Bluetooth off during a scan, access denied then allowed, a workout with the sensor out of range and back, the phone locked for a minute mid-workout, a force quit and relaunch into the session, iOS first workout after a cold launch, a backup restored onto a new phone and "Set up again").
+
+**Baseline to measure (P0).** Build the commit before the change, `c5eccee34`, in a separate worktree (JS and native ship together, there is no OTA update), and build the new commit the same way (`npm run build-android-apk-local`; iOS through EAS). With one WT901BLE on the same phone in the same spot, record for each build: (1) packets per second while idle on the Live data screen; (2) the time from tapping Connect to the first data; (3) the sample count of a 30 s recorded set (Sensor data lists `sampleCount`); (4) the time from Stop to the set being saved. The new build passes when throughput and the 30 s sample count are within 2 % of the old one, with and without a scan running; record the numbers here.
+
 ## AI error handling and Gemini thinking
 
 **A wrong Gemini key is HTTP 400, not 401** (`INVALID_ARGUMENT`, reason `API_KEY_INVALID`, "API key

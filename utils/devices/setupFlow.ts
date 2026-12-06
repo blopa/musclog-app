@@ -96,8 +96,7 @@ function onLink(
       const code = failure ?? 'connectFailed';
       return {
         ...state,
-        failures:
-          DEVICE_ERROR_CATEGORY[code] === 'retry' ? state.failures + 1 : state.failures,
+        failures: DEVICE_ERROR_CATEGORY[code] === 'retry' ? state.failures + 1 : state.failures,
         view: { step: 'failed', device: view.device, code },
       };
     }
@@ -106,7 +105,11 @@ function onLink(
       return { ...state, view: { step: 'bluetoothOff' } };
     case 'needsAccess':
       return { ...state, view: { step: 'access', blocked: false } };
-    default:
+    case 'connecting':
+    case 'notConnected':
+    case 'off':
+    case 'preparing':
+    case 'reconnecting':
       return state;
   }
 }

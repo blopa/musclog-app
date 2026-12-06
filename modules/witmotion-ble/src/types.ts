@@ -1,12 +1,7 @@
 export type WitMotionConnectionStatus = 'idle' | 'scanning' | 'connecting' | 'connected' | 'error';
 
 export type WitMotionAdapterState =
-  | 'unknown'
-  | 'unsupported'
-  | 'unauthorized'
-  | 'resetting'
-  | 'poweredOff'
-  | 'poweredOn';
+  'unknown' | 'unsupported' | 'unauthorized' | 'resetting' | 'poweredOff' | 'poweredOn';
 
 export type WitMotionAuthorization = 'allowedAlways' | 'denied' | 'restricted' | 'notDetermined';
 

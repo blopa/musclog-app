@@ -142,6 +142,14 @@ Three notification items that are designed but not built. Each lists what exists
 - _Verify first:_ whether the installed `expo-notifications` already schedules with `setExactAndAllowWhileIdle` when the permission is held and falls back otherwise — that decides whether this is a status line or also a behaviour change.
 - _Scope:_ the rest alert and the work timer are the only reminders where minutes of lateness matter; workout and cycle reminders are fine inexact. Never ask for the permission at launch — only from this status line.
 
+### Sensor follow-ups
+
+- An Android foreground service so a recording survives the screen being off, once a hardware test measures sample loss there (`docs/RESEARCH.md` → Bluetooth sensor link).
+- iOS state restoration and background reconnect, once telemetry (`device-reconnect-gave-up`) shows background reconnect failures.
+- AccessorySetupKit (iOS) and CompanionDeviceManager (Android) for pairing, if a second device kind or permission friction justifies it, and a device-kind registry for the same reason.
+- A faster set-end save (the recording is rewritten to JSON one sample at a time) if the baseline shows a stall.
+- Scales and other Bluetooth hardware; none is supported today.
+
 ### Exercise goals v2
 
 The schema reserves `steps_per_day`, `distance_per_session`, `pace`, and `duration`, but the UI

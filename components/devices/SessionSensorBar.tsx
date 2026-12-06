@@ -13,7 +13,11 @@ import type BleDevice from '@/database/models/BleDevice';
 import { useClock } from '@/hooks/useClock';
 import { useStatusAnnouncement } from '@/hooks/useStatusAnnouncement';
 import { useTheme } from '@/hooks/useTheme';
-import { canTurnOnBluetooth, connectSensor, turnOnBluetooth } from '@/services/devices/sensorActions';
+import {
+  canTurnOnBluetooth,
+  connectSensor,
+  turnOnBluetooth,
+} from '@/services/devices/sensorActions';
 import type { DeviceStatus } from '@/utils/devices/linkMachine';
 import { handleError } from '@/utils/handleError';
 

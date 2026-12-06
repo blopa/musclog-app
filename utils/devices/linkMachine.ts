@@ -11,14 +11,7 @@ import {
 } from './deviceErrors';
 
 export type LinkStatePhase =
-  | 'idle'
-  | 'connecting'
-  | 'preparing'
-  | 'ready'
-  | 'reconnecting'
-  | 'failed'
-  | 'blocked'
-  | 'stopped';
+  'idle' | 'connecting' | 'preparing' | 'ready' | 'reconnecting' | 'failed' | 'blocked' | 'stopped';
 
 export type LinkBlocker = 'poweredOff' | 'access' | 'unsupported';
 

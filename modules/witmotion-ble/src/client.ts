@@ -61,9 +61,7 @@ function cloneState(state: WitMotionState): WitMotionState {
   return {
     ...state,
     scanError: state.scanError ? { ...state.scanError } : null,
-    link: state.link
-      ? { ...state.link, end: state.link.end ? { ...state.link.end } : null }
-      : null,
+    link: state.link ? { ...state.link, end: state.link.end ? { ...state.link.end } : null } : null,
     connectedDevice: cloneDevice(state.connectedDevice),
     discoveredDevices: state.discoveredDevices.map((device) => ({ ...device })),
     liveData: {
@@ -356,10 +354,7 @@ class WitMotionClient implements WitMotionActionApi {
     this.native?.stopScan();
   };
 
-  connect = async (
-    deviceOrId: string | WitMotionDevice,
-    options: WitMotionConnectOptions = {}
-  ) => {
+  connect = async (deviceOrId: string | WitMotionDevice, options: WitMotionConnectOptions = {}) => {
     const nativeModule = this.wake();
     const deviceId = typeof deviceOrId === 'string' ? deviceOrId : deviceOrId.id;
     const connected = nativeModule ? await nativeModule.connect(deviceId, options) : null;

@@ -83,26 +83,24 @@ export default function DevicesScreen() {
         />
         <View>
           <SectionLabel className="mb-2 px-1">{t('devices.inWorkouts.title')}</SectionLabel>
-          <View className="overflow-hidden rounded-card border border-border-light bg-bg-tint">
-            <ToggleInput
-              items={[
-                {
-                  key: 'sensor-auto-connect',
-                  label: t('devices.inWorkouts.autoConnect'),
-                  subtitle: t('devices.inWorkouts.autoConnectHint'),
-                  value: sensorAutoConnect,
-                  onValueChange: (value) => handleChange('sensorAutoConnect', value),
-                },
-                {
-                  key: 'sensor-chart-data',
-                  label: t('devices.inWorkouts.chartData'),
-                  subtitle: t('devices.inWorkouts.chartDataHint'),
-                  value: bleGenerateChartPayload,
-                  onValueChange: (value) => handleChange('bleGenerateChartPayload', value),
-                },
-              ]}
-            />
-          </View>
+          <ToggleInput
+            items={[
+              {
+                key: 'sensor-auto-connect',
+                label: t('devices.inWorkouts.autoConnect'),
+                subtitle: t('devices.inWorkouts.autoConnectHint'),
+                value: sensorAutoConnect,
+                onValueChange: (value) => handleChange('sensorAutoConnect', value),
+              },
+              {
+                key: 'sensor-chart-data',
+                label: t('devices.inWorkouts.chartData'),
+                subtitle: t('devices.inWorkouts.chartDataHint'),
+                value: bleGenerateChartPayload,
+                onValueChange: (value) => handleChange('bleGenerateChartPayload', value),
+              },
+            ]}
+          />
         </View>
       </View>
     );

@@ -3,11 +3,7 @@ import type { WitMotionAdapterState } from '@/modules/witmotion-ble/src/types';
 export type BluetoothAccess = 'granted' | 'notDetermined' | 'denied' | 'blocked' | 'unsupported';
 
 export type BluetoothReadiness =
-  | 'ready'
-  | 'needsAccess'
-  | 'accessBlocked'
-  | 'bluetoothOff'
-  | 'unsupported';
+  'ready' | 'needsAccess' | 'accessBlocked' | 'bluetoothOff' | 'unsupported';
 
 export type AccessCopyVariant = 'nearbyDevices' | 'location' | 'iosBluetooth';
 

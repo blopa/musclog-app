@@ -43,7 +43,7 @@ export function SessionSensorPanel({ device, onClose, onManage }: SessionSensorP
         {blockedBy ? <BluetoothNotice blockedBy={blockedBy} /> : null}
         <DeviceStatusLabel
           status={deviceStatus(link, device.deviceId)}
-          receiving={isThisDevice ? link.receiving : null}
+          receiving={isThisDevice ? link.receiving : false}
         />
         {isThisDevice && link.batteryPercent !== null ? (
           <Text className="text-sm text-text-secondary">

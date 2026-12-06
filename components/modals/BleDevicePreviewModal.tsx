@@ -112,11 +112,7 @@ export function BleDevicePreviewModal({ visible, onClose }: BleDevicePreviewModa
   ];
 
   return (
-    <FullScreenModal
-      visible={visible}
-      onClose={onClose}
-      title={t('devices.liveData.title')}
-    >
+    <FullScreenModal visible={visible} onClose={onClose} title={t('devices.liveData.title')}>
       <View className="gap-4 p-4">
         <SegmentedControl
           options={segmentOptions}
@@ -133,9 +129,7 @@ export function BleDevicePreviewModal({ visible, onClose }: BleDevicePreviewModa
             </View>
           ) : buffer.length < 2 ? (
             <View className="flex-1 items-center justify-center">
-              <Text className="text-sm text-text-tertiary">
-                {t('devices.liveData.waiting')}
-              </Text>
+              <Text className="text-sm text-text-tertiary">{t('devices.liveData.waiting')}</Text>
             </View>
           ) : (
             <CartesianChart

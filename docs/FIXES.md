@@ -2112,7 +2112,7 @@ now declares all of them with `android:required="false"`, which overrides the im
 and keeps the permission, so the hardware still works where it exists. Musclog does not need any of
 it to log workouts or type in food. To add a feature, add its name to `OPTIONAL_FEATURES`. The
 plugin only fixes availability: screens that use the camera, Bluetooth sensors or location must
-still cope with a device that lacks the hardware. The camera half is done: every camera call to action hides behind `useHasCamera()` (see AGENTS.md); Bluetooth and location are not. The committed manifest comes from
+still cope with a device that lacks the hardware. The camera half is done: every camera call to action hides behind `useHasCamera()` (see AGENTS.md); so is Bluetooth (Settings → Devices is hidden without `android.hardware.bluetooth_le`, `useBluetoothSupport`); location is not. The committed manifest comes from
 `npm run prebuild:android`; note that `--clean` also deletes `android/play/` (the Play listing,
 which prebuild does not generate), so restore it with `git checkout -- android/play` afterwards.
 Pinned by `plugins/__tests__/withOptionalHardwareFeatures.test.ts`.
@@ -2294,3 +2294,13 @@ Sentry WORKOUT-MP, fatal on Android: `IllegalStateException: Cannot locate windo
 **Root cause:** OkHttp words an HTTP/2 stream reset with the `CANCEL` code this way. A cancel of our own never gets here: Expo resolves it, and the store ignores a failure once a pause or cancel was asked for. `classifyDownloadFailure` matched the word "cancel", so a network drop showed "interrupted" and, not matching `NETWORK_MESSAGE`, went to Sentry.
 
 **Guard:** a stream reset is a `network` failure, which is not reported (`utils/localModels/__tests__/install.test.ts`, `services/localModels/__tests__/modelStore.test.ts`).
+
+## The sensor link, rebuilt: scan teardown, iOS cold start and 4 Hz re-renders (2026-12-06)
+
+**Symptoms:** a sensor that was saved but never connected looked fine until a workout; the single auto-connect attempt of a session ended at the first range blip and was shown as an error even after the person turned the sensor off; rescanning in Settings disconnected the sensor that worked; the workout screen re-rendered four times a second while a sensor was connected.
+
+**Root causes:** (1) the JS client kept status and live data in one store, and every 250 ms batch replaced it, so every `useWitMotion` consumer re-rendered, including the whole workout session; a 1 Hz blink interval did the same while recording. (2) Native state snapshots carried no attempt identity and Android emitted a brief `idle` before `connecting`, so a late callback of an earlier attempt could be taken for the current one. (3) On iOS `connect()` created the `CBCentralManager` and called `retrievePeripherals`/`connect` while it was still `.unknown`, and CoreBluetooth ignores commands until `.poweredOn`, so the first workout after a launch could fail its only attempt; the iOS power alert also showed on top of ours. (4) Android closed the GATT on any disconnect and nothing re-armed it. (5) Scanning ran while a sensor was connected.
+
+**Fix:** `services/devices/sensorLink.ts` is the one owner of connection policy (workout, detail and setup are owners; the last release disconnects; app launch never connects), driven by the pure `utils/devices/linkMachine.ts` and an attempt id on every native event; the OS holds a pending connection (Android `autoConnect`, iOS `connect` without a timeout) re-armed natively on loss, with no JS retry loop (iOS suspends JS timers). Status is a `useSyncExternalStore` (`useSensorLink`), live data never reaches React state, and the blink interval is gone. iOS builds its manager lazily and waits for `.poweredOn`, shows no system power alert, and `watchAdapter` never prompts for access. A saved sensor is written only after the tilt check confirms it (`BleDeviceService.save` reads inside its writer), and a restored iOS identifier that can no longer be retrieved is repaired with "Set up again". A recording whose link ends is saved as `incomplete` with no chart points (`onLinkEnded` is called from the transport event, not from rendered state). The native `OnDestroy` guards and the lazy module are unchanged: `hooks/__tests__/useWitMotionLazy.test.ts` also pins that importing and reading `sensorLink` leaves the module asleep.
+
+**Not verified here:** the Swift half does not compile on Linux and nothing was run on a sensor; the hardware gates are in `docs/RESEARCH.md` → Bluetooth sensor link.

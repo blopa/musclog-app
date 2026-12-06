@@ -90,8 +90,7 @@ export function SetupFlow({ replaceId }: { replaceId?: string }) {
     onError: (code) => dispatch({ type: 'scanError', code }),
   });
 
-  const linkedDeviceId =
-    view.step === 'connecting' || view.step === 'tilt' ? view.device.id : null;
+  const linkedDeviceId = view.step === 'connecting' || view.step === 'tilt' ? view.device.id : null;
 
   useEffect(() => {
     if (!linkedDeviceId) {
@@ -218,9 +217,7 @@ export function SetupFlow({ replaceId }: { replaceId?: string }) {
           body={t(copy.bodyKey)}
         >
           <Button
-            label={
-              view.blocked ? t('devices.access.openSettings') : t('devices.access.allow')
-            }
+            label={view.blocked ? t('devices.access.openSettings') : t('devices.access.allow')}
             width="full"
             onPress={view.blocked ? openSettings : requestAccess}
             testID="device-setup-allow"
@@ -327,7 +324,7 @@ export function SetupFlow({ replaceId }: { replaceId?: string }) {
             </>
           ) : null}
           <TextButton
-            label={t('devices.setup.reject')}
+            label={t('devices.setup.searchAgain')}
             tone="muted"
             align="center"
             onPress={reject}
