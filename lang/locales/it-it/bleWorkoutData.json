@@ -16,6 +16,7 @@
     "deleteConfirmTitle": "Elimina registrazione",
     "deleteConfirmMessage": "Verrà eliminata definitivamente la registrazione di {{name}}.",
     "samples": "{{count}} campioni",
+    "incomplete": "Incompleta",
     "setLabel": "Serie {{number}}"
   }
 }

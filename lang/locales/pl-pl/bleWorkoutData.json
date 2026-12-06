@@ -16,6 +16,7 @@
     "deleteConfirmTitle": "Usuń nagranie",
     "deleteConfirmMessage": "To trwale usunie nagranie dla: {{name}}.",
     "samples": "Próbki: {{count}}",
+    "incomplete": "Niekompletne",
     "setLabel": "Seria {{number}}"
   }
 }

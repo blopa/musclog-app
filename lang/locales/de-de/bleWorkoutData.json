@@ -16,6 +16,7 @@
     "deleteConfirmTitle": "Aufnahme löschen",
     "deleteConfirmMessage": "Dadurch wird die Aufnahme für {{name}} dauerhaft gelöscht.",
     "samples": "{{count}} Messwerte",
+    "incomplete": "Unvollständig",
     "setLabel": "Satz {{number}}"
   }
 }

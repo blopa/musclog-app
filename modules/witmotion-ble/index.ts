@@ -1,18 +1,20 @@
 export { witMotionClient } from './src/client';
 export * from './src/constants';
-export {
-  useWitMotion,
-  useWitMotionDevice,
-  type UseWitMotionOptions,
-  useWitMotionScanner,
-} from './src/hooks';
+export { useWitMotion, type UseWitMotionOptions } from './src/hooks';
 export type {
   WitMotionActionApi,
+  WitMotionAdapterState,
+  WitMotionAuthorization,
   WitMotionConnectionStatus,
   WitMotionConnectOptions,
   WitMotionDataBatch,
   WitMotionDevice,
+  WitMotionErrorCode,
   WitMotionHookResult,
+  WitMotionLink,
+  WitMotionLinkEnd,
+  WitMotionLinkEndReason,
+  WitMotionLinkPhase,
   WitMotionLiveData,
   WitMotionNativeModule,
   WitMotionPacket,

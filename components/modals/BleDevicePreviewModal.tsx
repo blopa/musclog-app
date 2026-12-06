@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 import { CartesianChart, Line } from 'victory-native';
 
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
+import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { useWitMotion } from '@/modules/witmotion-ble';
@@ -28,6 +29,7 @@ interface BleDevicePreviewModalProps {
 export function BleDevicePreviewModal({ visible, onClose }: BleDevicePreviewModalProps) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const { formatRoundedDecimal } = useFormatAppNumber();
   const wit = useWitMotion({ enabled: visible });
   const { liveData, isConnected } = wit;
 
@@ -104,16 +106,16 @@ export function BleDevicePreviewModal({ visible, onClose }: BleDevicePreviewModa
   const unitForMode = mode === 'angle' ? '°' : mode === 'accel' ? ' g' : ' °/s';
 
   const segmentOptions = [
-    { label: t('settings.bleDevices.previewAngle'), value: 'angle' },
-    { label: t('settings.bleDevices.previewAccel'), value: 'accel' },
-    { label: t('settings.bleDevices.previewGyro'), value: 'gyro' },
+    { label: t('devices.liveData.angle'), value: 'angle' },
+    { label: t('devices.liveData.accel'), value: 'accel' },
+    { label: t('devices.liveData.gyro'), value: 'gyro' },
   ];
 
   return (
     <FullScreenModal
       visible={visible}
       onClose={onClose}
-      title={t('settings.bleDevices.previewTitle')}
+      title={t('devices.liveData.title')}
     >
       <View className="gap-4 p-4">
         <SegmentedControl
@@ -126,13 +128,13 @@ export function BleDevicePreviewModal({ visible, onClose }: BleDevicePreviewModa
           {!isConnected ? (
             <View className="flex-1 items-center justify-center">
               <Text className="text-sm text-text-tertiary">
-                {t('settings.bleDevices.previewDisconnected')}
+                {t('devices.liveData.disconnected')}
               </Text>
             </View>
           ) : buffer.length < 2 ? (
             <View className="flex-1 items-center justify-center">
               <Text className="text-sm text-text-tertiary">
-                {t('settings.bleDevices.previewWaiting')}
+                {t('devices.liveData.waiting')}
               </Text>
             </View>
           ) : (
@@ -187,7 +189,7 @@ export function BleDevicePreviewModal({ visible, onClose }: BleDevicePreviewModa
                 <View style={{ width: 24, height: 3, borderRadius: 2, backgroundColor: color }} />
                 <Text className="text-xs text-text-tertiary">{label}</Text>
                 <Text className="text-sm font-semibold text-text-primary">
-                  {value.toFixed(2)}
+                  {formatRoundedDecimal(value, 2)}
                   {unitForMode}
                 </Text>
               </View>

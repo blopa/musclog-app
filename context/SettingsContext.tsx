@@ -140,6 +140,7 @@ const REGISTERED_SETTINGS = [
   'speechEngine',
   'speechLocalModel',
   'energyUnit',
+  'sensorAutoConnect',
 ] as const satisfies readonly SettingName[];
 
 type RegisteredSettings = { [K in (typeof REGISTERED_SETTINGS)[number]]: SettingValue<K> };

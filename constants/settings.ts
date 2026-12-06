@@ -84,6 +84,8 @@ export const USE_THINKING_MODE_SETTING_TYPE = 'use_thinking_mode';
 
 export const BLE_GENERATE_CHART_PAYLOAD_SETTING_TYPE = 'ble_generate_chart_payload';
 
+export const SENSOR_AUTO_CONNECT_SETTING_TYPE = 'sensor_auto_connect';
+
 export const SHOW_DAILY_MOOD_PROMPT_SETTING_TYPE = 'show_daily_mood_prompt';
 
 export const SHOW_DAILY_WATER_PROMPT_SETTING_TYPE = 'show_daily_water_prompt';

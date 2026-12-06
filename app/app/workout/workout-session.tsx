@@ -1,9 +1,10 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Bluetooth } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, View } from 'react-native';
 
+import { SessionSensorBar } from '@/components/devices/SessionSensorBar';
+import { SessionSensorPanel } from '@/components/devices/SessionSensorPanel';
 import { AreaLockGate } from '@/components/lock/AreaLockGate';
 import { MasterLayout } from '@/components/MasterLayout';
 import { AddExerciseToSessionModal } from '@/components/modals/AddExerciseToSessionModal';
@@ -30,6 +31,7 @@ import {
   type TrainingViewAction,
   WorkoutTrainingView,
 } from '@/components/workout/WorkoutTrainingView';
+import { DEVICES_ROUTE } from '@/constants/devicesRoute';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { SettingsService } from '@/database/services/SettingsService';
 import { WorkoutLogExerciseService } from '@/database/services/WorkoutLogExerciseService';
@@ -71,6 +73,7 @@ type SessionPanel =
   | 'guidance'
   | 'editor'
   | 'plates'
+  | 'sensor'
   | null;
 
 export default function WorkoutSessionScreen() {
@@ -87,7 +90,13 @@ export default function WorkoutSessionScreen() {
   useKeepScreenAwake('workout-session');
   const session = useActiveWorkout(params.workoutLogId);
   const { workoutLog, sets, exercises, logExercises, refresh, setCurrentLogExercise } = session;
-  const { autoStartRestTimer, defaultRestSeconds, bleGenerateChartPayload } = useSettings();
+  const {
+    autoStartRestTimer,
+    defaultRestSeconds,
+    bleGenerateChartPayload,
+    sensorAutoConnect,
+    isLoading: isSettingsLoading,
+  } = useSettings();
   const { gym } = useActiveGym();
   const { unitsFor, get } = useExerciseUserSettings();
   const { locale } = useFormatAppNumber();
@@ -158,6 +167,8 @@ export default function WorkoutSessionScreen() {
           0
       ) || 0,
     bleGenerateChartPayload,
+    autoConnect: sensorAutoConnect,
+    isSettingsLoading,
   });
 
   const [updateSeconds, setUpdateSeconds] = useState<ActiveWorkoutUpdateSeconds>(
@@ -378,6 +389,17 @@ export default function WorkoutSessionScreen() {
       );
     } else if (panel === 'settings') {
       modal = <WorkoutSettingsModal visible onClose={close} />;
+    } else if (panel === 'sensor' && ble.device) {
+      modal = (
+        <SessionSensorPanel
+          device={ble.device}
+          onClose={close}
+          onManage={() => {
+            close();
+            router.push(DEVICES_ROUTE);
+          }}
+        />
+      );
     } else if (panel === 'editor' && workoutLog.templateId) {
       modal = <CreateWorkoutModal visible onClose={close} templateId={workoutLog.templateId} />;
     } else if (panel === 'more') {
@@ -510,16 +532,17 @@ export default function WorkoutSessionScreen() {
         onAddExercise={() => setPanel('add')}
         onFinish={() => setPanel('end')}
         controls={
-          ble.isSensorConnected ? (
-            <View className="pb-3">
-              <Button
-                label={t(ble.isTracking ? 'trainingFlow.stopSensor' : 'trainingFlow.startSensor')}
-                icon={Bluetooth}
-                variant="secondary"
-                width="full"
-                onPress={ble.isTracking ? ble.stopTrackingFromButton : ble.startTracking}
-              />
-            </View>
+          ble.device ? (
+            <SessionSensorBar
+              device={ble.device}
+              status={ble.status}
+              isRecording={ble.isRecording}
+              recordingStartedAt={ble.recordingStartedAt}
+              canRecord={!!session.currentSetData}
+              onRecord={ble.startRecording}
+              onStop={() => void ble.stopRecording()}
+              onOpenPanel={() => setPanel('sensor')}
+            />
           ) : null
         }
       >

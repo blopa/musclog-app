@@ -16,6 +16,7 @@
     "deleteConfirmTitle": "Удалить запись",
     "deleteConfirmMessage": "Это навсегда удалит запись {{name}}.",
     "samples": "{{count}} сэмплов",
+    "incomplete": "Неполная",
     "setLabel": "Подход {{number}}"
   }
 }

@@ -16,6 +16,7 @@
     "deleteConfirmTitle": "Kaydı sil",
     "deleteConfirmMessage": "Bu işlem {{name}} için kaydı kalıcı olarak silecek.",
     "samples": "{{count}} örnek",
+    "incomplete": "Eksik",
     "setLabel": "Set {{number}}"
   }
 }

@@ -39,6 +39,7 @@ export interface BleWorkoutFile {
   userAgeYears?: number;
   userGender?: string;
   userWeightKg?: number;
+  incomplete?: boolean;
   samples: BleWorkoutSample[];
 }
 
@@ -129,6 +130,10 @@ function buildMetadataHeader(data: Omit<BleWorkoutFile, 'samples'>): string {
 
   if (data.userWeightKg != null) {
     lines.push(`  "userWeightKg": ${data.userWeightKg},`);
+  }
+
+  if (data.incomplete) {
+    lines.push(`  "incomplete": true,`);
   }
 
   lines.push(`  "samples": [`);

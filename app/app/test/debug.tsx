@@ -24,6 +24,9 @@ import { UserService } from '@/database/services/UserService';
 import { useOldDatabaseMigration } from '@/hooks/useOldDatabaseMigration';
 import { useTheme } from '@/hooks/useTheme';
 import { useUnreadChatMessages } from '@/hooks/useUnreadChatMessages';
+import { sensorLink } from '@/services/devices/sensorLink';
+import { SIMULATION_SCENARIOS } from '@/services/devices/simulatedTransport';
+import { simulateSensors } from '@/services/devices/transport';
 import { NotificationService } from '@/services/NotificationService';
 import { getMuscleGroupTranslationKey } from '@/utils/exerciseTranslation';
 import { handleError } from '@/utils/handleError';
@@ -652,6 +655,27 @@ export default function DebugTestScreen() {
               size="sm"
               variant="secondary"
             />
+          </View>
+
+          <View className="gap-4 rounded-control border border-border-accent bg-bg-tint p-4">
+            <Text className="text-lg font-semibold text-text-primary">Sensor simulator</Text>
+            <Text className="text-sm text-text-secondary">
+              Replaces the Bluetooth sensor with a pretend one until the app restarts.
+            </Text>
+            <View className="flex-row flex-wrap gap-2">
+              {[null, ...SIMULATION_SCENARIOS].map((scenario) => (
+                <Button
+                  key={scenario ?? 'off'}
+                  onPress={() => {
+                    sensorLink.reset();
+                    simulateSensors(scenario);
+                  }}
+                  label={scenario ?? 'off'}
+                  size="sm"
+                  variant="secondary"
+                />
+              ))}
+            </View>
           </View>
 
           {Platform.OS === 'ios' ? (

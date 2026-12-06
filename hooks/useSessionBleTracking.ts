@@ -1,14 +1,15 @@
 import { randomUUID } from 'expo-crypto';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useSnackbar } from '@/context/SnackbarContext';
 import type WorkoutLog from '@/database/models/WorkoutLog';
-import { BleDeviceService } from '@/database/services/BleDeviceService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { UserService } from '@/database/services/UserService';
 import type { CurrentSetData } from '@/hooks/useActiveWorkout';
-import { useWitMotion, witMotionClient } from '@/modules/witmotion-ble';
+import { useSavedDevices } from '@/hooks/useSavedDevices';
+import { useSensorLink } from '@/hooks/useSensorLink';
+import { type LinkEndedReason, sensorLink } from '@/services/devices/sensorLink';
 import {
   appendBleWorkoutSamplesToNdjsonFile,
   type BleWorkoutSample,
@@ -17,6 +18,7 @@ import {
   saveBleWorkoutFile,
 } from '@/utils/bleWorkoutDataStorage';
 import { localDayHalfOpenRange, MS_PER_SOLAR_DAY } from '@/utils/calendarDate';
+import { deviceStatus } from '@/utils/devices/linkMachine';
 import { handleError } from '@/utils/handleError';
 
 type RecordingOwner = {
@@ -31,7 +33,19 @@ type RecordingOwner = {
   deviceId: string;
   deviceDisplayName: string;
 };
+
+type Recording = {
+  owner: RecordingOwner;
+  linkKey: string;
+  tempFile: ReturnType<typeof createBleWorkoutTrackingTempFile>;
+  startedAt: number;
+  sampleCount: number;
+  unsubscribe: () => void;
+};
+
 type SavedSetRecording = { setId: string; uri: string; reps: number };
+
+type StopOptions = { logged?: { setId: string; reps: number }; incomplete?: boolean };
 
 type SessionBleTrackingInput = {
   workoutLogId: string | undefined;
@@ -39,106 +53,135 @@ type SessionBleTrackingInput = {
   currentSetData: CurrentSetData | null;
   reps: number;
   bleGenerateChartPayload: boolean;
+  autoConnect: boolean;
+  isSettingsLoading: boolean;
 };
 
+const MIN_CHART_SAMPLES = 20;
+
+function deleteTempFile(tempFile: Recording['tempFile']) {
+  try {
+    tempFile.parentDirectory.delete();
+    return;
+  } catch {}
+
+  try {
+    tempFile.delete();
+  } catch {}
+}
+
+async function readUserSnapshot(at: Date) {
+  const snapshot: {
+    userHeightCm?: number;
+    userAgeYears?: number;
+    userGender?: string;
+    userWeightKg?: number;
+  } = {};
+
+  try {
+    const [heightMetric, user, weightMetric] = await Promise.all([
+      UserMetricService.getLatest('height'),
+      UserService.getCurrentUser(),
+      UserMetricService.getLatest('weight'),
+    ]);
+
+    if (heightMetric) {
+      snapshot.userHeightCm = (await heightMetric.getDecrypted()).value;
+    }
+
+    if (user?.dateOfBirth) {
+      snapshot.userAgeYears = Math.floor(
+        (at.getTime() - user.dateOfBirth) / (365.25 * MS_PER_SOLAR_DAY)
+      );
+    }
+
+    if (user?.gender) {
+      snapshot.userGender = user.gender;
+    }
+
+    if (weightMetric) {
+      const { start, nextStart } = localDayHalfOpenRange(at);
+      if (weightMetric.date >= start && weightMetric.date < nextStart) {
+        snapshot.userWeightKg = (await weightMetric.getDecrypted()).value;
+      }
+    }
+  } catch {}
+
+  return snapshot;
+}
+
+/** Records the saved sensor during sets. Connecting and reconnecting belong to `sensorLink`. */
 export function useSessionBleTracking({
   workoutLogId,
   workoutLog,
   currentSetData,
   reps,
   bleGenerateChartPayload,
+  autoConnect,
+  isSettingsLoading,
 }: SessionBleTrackingInput) {
   const { t } = useTranslation();
   const { showSnackbar } = useSnackbar();
-  const [savedSensorId, setSavedSensorId] = useState<string | null>(null);
-  const [sensorAlreadyAwake] = useState(witMotionClient.isAwake);
-  const wit = useWitMotion({ enabled: savedSensorId !== null || sensorAlreadyAwake });
-  const [isTracking, setIsTracking] = useState(false);
-  const [isStopTrackingSaving, setIsStopTrackingSaving] = useState(false);
-  const [blinkState, setBlinkState] = useState(true);
-  const isTrackingRef = useRef(false);
-  const trackingTempFileRef = useRef<ReturnType<typeof createBleWorkoutTrackingTempFile> | null>(
-    null
-  );
-  const trackingSampleCountRef = useRef(0);
-  const trackingStartedAtRef = useRef<number | null>(null);
-  const unsubscribeBatchRef = useRef<(() => void) | null>(null);
-  const hasAttemptedAutoConnect = useRef(false);
-  const ownerRef = useRef<RecordingOwner | null>(null);
+  const { devices } = useSavedDevices();
+  const device = devices[0] ?? null;
+  const deviceId = device?.deviceId ?? null;
+  const link = useSensorLink();
+  const status = deviceStatus(link, deviceId);
+  const [recordingStartedAt, setRecordingStartedAt] = useState<number | null>(null);
+  const recordingRef = useRef<Recording | null>(null);
   const pendingRecordingRef = useRef<SavedSetRecording | null>(null);
   const savingRef = useRef(false);
-  const wasConnectedRef = useRef(wit.isConnected);
+  const isLive = Boolean(workoutLogId && workoutLog && !workoutLog.completedAt);
 
   useEffect(() => {
-    if (!isTracking) {
+    if (!isLive) {
       return;
     }
 
-    const interval = setInterval(() => {
-      setBlinkState((current) => !current);
-    }, 1000);
-
+    const unmark = sensorLink.markWorkoutMounted();
     return () => {
-      clearInterval(interval);
+      unmark();
+      sensorLink.release('workout');
     };
-  }, [isTracking]);
+  }, [isLive]);
 
-  const clearTrackingTempFile = useCallback(() => {
-    const tempFile = trackingTempFileRef.current;
-    trackingTempFileRef.current = null;
+  useEffect(() => {
+    if (isLive && autoConnect && !isSettingsLoading && deviceId) {
+      sensorLink.acquire('workout', deviceId);
+    }
+  }, [isLive, autoConnect, isSettingsLoading, deviceId]);
 
-    if (!tempFile) {
-      return;
+  const takeRecording = useCallback(() => {
+    const recording = recordingRef.current;
+    if (!recording) {
+      return null;
     }
 
-    try {
-      tempFile.parentDirectory.delete();
-      return;
-    } catch {}
-
-    try {
-      tempFile.delete();
-    } catch {}
+    recordingRef.current = null;
+    recording.unsubscribe();
+    setRecordingStartedAt(null);
+    return recording;
   }, []);
 
-  const discardTracking = useCallback(() => {
-    if (!isTrackingRef.current) {
-      return;
+  const discardRecording = useCallback(() => {
+    const recording = takeRecording();
+    if (recording) {
+      pendingRecordingRef.current = null;
+      deleteTempFile(recording.tempFile);
     }
+  }, [takeRecording]);
 
-    setIsTracking(false);
-    isTrackingRef.current = false;
-    unsubscribeBatchRef.current?.();
-    unsubscribeBatchRef.current = null;
-    trackingSampleCountRef.current = 0;
-    trackingStartedAtRef.current = null;
-    pendingRecordingRef.current = null;
-    ownerRef.current = null;
-    clearTrackingTempFile();
-  }, [clearTrackingTempFile]);
-
-  const stopTrackingAndSave = useCallback(
-    async (logged?: { setId: string; reps: number }) => {
-      if (!isTrackingRef.current) {
-        return;
+  const stopAndSave = useCallback(
+    async ({ logged, incomplete = false }: StopOptions = {}): Promise<boolean> => {
+      const recording = takeRecording();
+      if (!recording) {
+        return false;
       }
 
-      const sampleCount = trackingSampleCountRef.current;
-      const tempFile = trackingTempFileRef.current;
-      const startedAt = trackingStartedAtRef.current;
-      const owner = ownerRef.current;
-      ownerRef.current = null;
-
-      setIsTracking(false);
-      isTrackingRef.current = false;
-      unsubscribeBatchRef.current?.();
-      unsubscribeBatchRef.current = null;
-      trackingSampleCountRef.current = 0;
-      trackingStartedAtRef.current = null;
-
-      if (sampleCount === 0 || !tempFile || !owner) {
-        clearTrackingTempFile();
-        return;
+      const { owner, tempFile, sampleCount, startedAt } = recording;
+      if (sampleCount === 0) {
+        deleteTempFile(tempFile);
+        return false;
       }
 
       savingRef.current = true;
@@ -153,116 +196,93 @@ export function useSessionBleTracking({
           recordedReps = logged.reps;
         }
 
-        let userHeightCm: number | undefined;
-        let userAgeYears: number | undefined;
-        let userGender: string | undefined;
-        let userWeightKg: number | undefined;
-
-        try {
-          const [heightMetric, user, weightMetric] = await Promise.all([
-            UserMetricService.getLatest('height'),
-            UserService.getCurrentUser(),
-            UserMetricService.getLatest('weight'),
-          ]);
-
-          if (heightMetric) {
-            const { value } = await heightMetric.getDecrypted();
-            userHeightCm = value;
-          }
-
-          if (user?.dateOfBirth) {
-            const ageMsAtStop = stoppedAt.getTime() - user.dateOfBirth;
-            userAgeYears = Math.floor(ageMsAtStop / (365.25 * MS_PER_SOLAR_DAY));
-          }
-
-          if (user?.gender) {
-            userGender = user.gender;
-          }
-
-          if (weightMetric) {
-            const { start, nextStart } = localDayHalfOpenRange(stoppedAt);
-            if (weightMetric.date >= start && weightMetric.date < nextStart) {
-              const { value } = await weightMetric.getDecrypted();
-              userWeightKg = value;
-            }
-          }
-        } catch {}
-
-        const bleFileUri = await saveBleWorkoutFile({
+        const uri = await saveBleWorkoutFile({
           version: 1,
-          workoutLogId: owner.workoutLogId,
-          setId: owner.setId,
-          exerciseName: owner.exerciseName,
-          muscleGroup: owner.muscleGroup,
-          equipmentType: owner.equipmentType,
-          mechanicType: owner.mechanicType,
-          setNumber: owner.setNumber,
+          ...owner,
           reps: recordedReps,
-          deviceId: owner.deviceId,
-          deviceDisplayName: owner.deviceDisplayName,
-          startedAt: new Date(startedAt ?? Date.now()).toISOString(),
+          startedAt: new Date(startedAt).toISOString(),
           stoppedAt: stoppedAt.toISOString(),
           sampleCount,
-          userHeightCm,
-          userAgeYears,
-          userGender,
-          userWeightKg,
+          ...(await readUserSnapshot(stoppedAt)),
+          ...(incomplete ? { incomplete: true } : null),
           samplesFile: tempFile,
         });
-        trackingTempFileRef.current = null;
 
-        if (bleGenerateChartPayload && sampleCount >= 20) {
-          pendingRecordingRef.current = { setId: owner.setId, uri: bleFileUri, reps: recordedReps };
+        if (!incomplete && bleGenerateChartPayload && sampleCount >= MIN_CHART_SAMPLES) {
+          pendingRecordingRef.current = { setId: owner.setId, uri, reps: recordedReps };
         }
 
-        showSnackbar('success', t('workoutSession.trackingSaved', { count: sampleCount }));
+        if (!incomplete) {
+          showSnackbar('success', t('workoutSession.trackingSaved', { count: sampleCount }));
+        }
+
+        return true;
       } catch (err) {
         // eslint-disable-next-line @typescript-eslint/no-floating-promises
         handleError(err, 'workout-session.stopTrackingAndSave');
+        return false;
       } finally {
         savingRef.current = false;
       }
     },
-    [bleGenerateChartPayload, clearTrackingTempFile, currentSetData, reps, showSnackbar, t]
+    [bleGenerateChartPayload, currentSetData, reps, showSnackbar, t, takeRecording]
   );
 
-  const startTracking = useCallback(() => {
+  const onLinkEnded = useEffectEvent((linkKey: string, reason: LinkEndedReason) => {
+    if (recordingRef.current?.linkKey !== linkKey) {
+      return;
+    }
+
+    void stopAndSave({ incomplete: true }).then((saved) => {
+      if (saved && reason !== 'requested') {
+        showSnackbar('error', t('workoutSession.sensorLostWhileRecording'), { duration: 0 });
+      }
+    });
+  });
+
+  useEffect(() => sensorLink.onLinkEnded((linkKey, reason) => onLinkEnded(linkKey, reason)), []);
+
+  const startRecording = useCallback(() => {
+    const linkKey = sensorLink.currentLinkKey();
     if (
-      isTrackingRef.current ||
+      recordingRef.current ||
       savingRef.current ||
       !currentSetData ||
       !workoutLog ||
-      !wit.connectedDevice
+      !device ||
+      !linkKey ||
+      sensorLink.getSnapshot().deviceId !== device.deviceId
     ) {
       return;
     }
 
     try {
-      clearTrackingTempFile();
-      const tempFile = createBleWorkoutTrackingTempFile(randomUUID());
-      trackingTempFileRef.current = tempFile;
-      trackingSampleCountRef.current = 0;
-      pendingRecordingRef.current = null;
-      ownerRef.current = {
-        setId: currentSetData.set.id,
-        workoutLogId: workoutLog.id,
-        exerciseName: currentSetData.exercise.name ?? '',
-        muscleGroup: currentSetData.exercise.muscleGroup ?? '',
-        equipmentType: currentSetData.exercise.equipmentType ?? '',
-        mechanicType: currentSetData.exercise.mechanicType ?? '',
-        setNumber: currentSetData.setNumber,
-        reps,
-        deviceId: wit.connectedDevice.id,
-        deviceDisplayName: wit.connectedDevice.name,
+      const recording: Recording = {
+        linkKey,
+        tempFile: createBleWorkoutTrackingTempFile(randomUUID()),
+        startedAt: Date.now(),
+        sampleCount: 0,
+        unsubscribe: () => undefined,
+        owner: {
+          setId: currentSetData.set.id,
+          workoutLogId: workoutLog.id,
+          exerciseName: currentSetData.exercise.name ?? '',
+          muscleGroup: currentSetData.exercise.muscleGroup ?? '',
+          equipmentType: currentSetData.exercise.equipmentType ?? '',
+          mechanicType: currentSetData.exercise.mechanicType ?? '',
+          setNumber: currentSetData.setNumber,
+          reps,
+          deviceId: device.deviceId,
+          deviceDisplayName: device.displayName,
+        },
       };
-      trackingStartedAtRef.current = Date.now();
-      setIsTracking(true);
-      isTrackingRef.current = true;
 
-      unsubscribeBatchRef.current?.();
-      unsubscribeBatchRef.current = witMotionClient.onBatch((batch) => {
+      recording.unsubscribe = sensorLink.onBatch((batch, batchLinkKey) => {
+        if (batchLinkKey !== recording.linkKey) {
+          return;
+        }
+
         const samples: BleWorkoutSample[] = [];
-
         for (const packet of batch.packets) {
           if (packet.kind === 'motion') {
             samples.push({
@@ -278,30 +298,27 @@ export function useSessionBleTracking({
           return;
         }
 
-        trackingSampleCountRef.current += samples.length;
-        appendBleWorkoutSamplesToNdjsonFile(tempFile, samples);
+        recording.sampleCount += samples.length;
+        appendBleWorkoutSamplesToNdjsonFile(recording.tempFile, samples);
       });
+
+      pendingRecordingRef.current = null;
+      recordingRef.current = recording;
+      setRecordingStartedAt(recording.startedAt);
     } catch (err) {
       // eslint-disable-next-line @typescript-eslint/no-floating-promises
       handleError(err, 'workout-session.handleStartTracking');
     }
-  }, [clearTrackingTempFile, currentSetData, workoutLog, reps, wit.connectedDevice]);
+  }, [currentSetData, workoutLog, reps, device]);
 
-  const stopTrackingFromButton = async () => {
-    setIsStopTrackingSaving(true);
-    try {
-      await stopTrackingAndSave();
-    } finally {
-      setIsStopTrackingSaving(false);
-    }
+  const stopRecording = async () => {
+    await stopAndSave();
   };
 
   const finishSetRecording = async (setId?: string, loggedReps?: number) => {
-    if (isTrackingRef.current) {
-      await stopTrackingAndSave(
-        setId && loggedReps !== undefined ? { setId, reps: loggedReps } : undefined
-      );
-    }
+    await stopAndSave({
+      logged: setId && loggedReps !== undefined ? { setId, reps: loggedReps } : undefined,
+    });
 
     return pendingRecordingRef.current;
   };
@@ -319,74 +336,20 @@ export function useSessionBleTracking({
   };
 
   useEffect(() => {
-    let cancelled = false;
-
-    void BleDeviceService.getAll()
-      .then((devices) => {
-        if (!cancelled) {
-          setSavedSensorId(devices[0]?.deviceId ?? null);
-        }
-      })
-      .catch(() => {});
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (hasAttemptedAutoConnect.current || wit.isConnected || !workoutLogId || !savedSensorId) {
-      return;
-    }
-
-    hasAttemptedAutoConnect.current = true;
-    void witMotionClient.connect(savedSensorId).catch(() => {});
-  }, [workoutLogId, wit.isConnected, savedSensorId]);
-
-  useEffect(() => {
-    if (wit.isConnected && !wasConnectedRef.current) {
-      wasConnectedRef.current = true;
-      const name = wit.connectedDevice?.name ?? '';
-      showSnackbar('success', t('workoutSession.sensorConnected', { name }), {
-        duration: 20_000,
-        secondaryAction: t('workoutSession.disconnect'),
-        onSecondaryAction: () => void wit.disconnect(),
-      });
-    } else if (!wit.isConnected && wasConnectedRef.current) {
-      wasConnectedRef.current = false;
-
-      if (isTrackingRef.current) {
-        // eslint-disable-next-line react-you-might-not-need-an-effect/no-adjust-state-on-prop-change -- discardTracking unsubscribes the sensor stream and deletes the recording file; a lost connection must stop that external work
-        discardTracking();
-        showSnackbar('error', t('workoutSession.sensorDisconnectedTracking'), {
-          duration: 0,
-        });
-      } else {
-        showSnackbar('error', t('workoutSession.sensorDisconnected'), {
-          duration: 3_000,
-        });
-      }
-    }
-  }, [wit.isConnected, wit.connectedDevice, showSnackbar, t, wit.disconnect, discardTracking, wit]);
-
-  useEffect(() => {
     // eslint-disable-next-line react-you-might-not-need-an-effect/no-adjust-state-on-prop-change -- moving to another set stops the sensor subscription and deletes the half-recorded file, which is external cleanup, not state to adjust
-    discardTracking();
-  }, [currentSetData?.set.id, discardTracking]);
+    discardRecording();
+  }, [currentSetData?.set.id, discardRecording]);
 
-  useEffect(() => {
-    return () => {
-      discardTracking();
-    };
-  }, [discardTracking]);
+  useEffect(() => () => discardRecording(), [discardRecording]);
 
   return {
-    isSensorConnected: wit.isConnected,
-    isTracking,
-    isStopTrackingSaving,
-    isTrackingBlinkOn: !isTracking || blinkState,
-    startTracking,
-    stopTrackingFromButton,
+    device,
+    link,
+    status,
+    isRecording: recordingStartedAt !== null,
+    recordingStartedAt,
+    startRecording,
+    stopRecording,
     finishSetRecording,
     attachRecordingToSet,
   };

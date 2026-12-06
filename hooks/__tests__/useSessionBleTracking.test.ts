@@ -1,35 +1,49 @@
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 
-import { BleDeviceService } from '@/database/services/BleDeviceService';
 import { useSessionBleTracking } from '@/hooks/useSessionBleTracking';
-import { witMotionClient } from '@/modules/witmotion-ble';
+import { sensorLink } from '@/services/devices/sensorLink';
 import { compressRawToDataPoints, saveBleWorkoutFile } from '@/utils/bleWorkoutDataStorage';
 
-let mockBatch: (batch: any) => void;
-const mockWit = {
-  isConnected: true,
-  connectedDevice: { id: 'sensor', name: 'Sensor' },
-  disconnect: jest.fn(),
+const mockLink = {
+  key: 'link-1' as string | null,
+  batch: null as null | ((batch: any, linkKey: string | null) => void),
+  ended: null as null | ((linkKey: string, reason: string) => void),
+  state: { phase: 'ready', deviceId: 'sensor' } as any,
 };
-const mockUseWitMotion = jest.fn((_options?: { enabled?: boolean }) => mockWit);
-jest.mock('@/modules/witmotion-ble', () => ({
-  useWitMotion: (options?: { enabled?: boolean }) => mockUseWitMotion(options),
-  witMotionClient: {
-    onBatch: jest.fn((callback) => {
-      mockBatch = callback;
-      return jest.fn();
+const mockShowSnackbar = jest.fn();
+const mockDevices = {
+  devices: [{ deviceId: 'sensor', displayName: 'Bar sensor' }] as any[],
+  isLoading: false,
+};
+
+jest.mock('@/services/devices/sensorLink', () => ({
+  sensorLink: {
+    subscribe: () => () => undefined,
+    getSnapshot: () => mockLink.state,
+    isWorkoutMounted: () => false,
+    markWorkoutMounted: jest.fn(() => jest.fn()),
+    acquire: jest.fn(),
+    release: jest.fn(),
+    currentLinkKey: () => mockLink.key,
+    onBatch: jest.fn((listener) => {
+      mockLink.batch = listener;
+      return () => {
+        mockLink.batch = null;
+      };
     }),
-    connect: jest.fn(async () => undefined),
-    isAwake: jest.fn(() => false),
+    onLinkEnded: jest.fn((listener) => {
+      mockLink.ended = listener;
+      return () => {
+        mockLink.ended = null;
+      };
+    }),
   },
 }));
+jest.mock('@/hooks/useSavedDevices', () => ({ useSavedDevices: () => mockDevices }));
 jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) => key } }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/context/SnackbarContext', () => ({
-  useSnackbar: () => ({ showSnackbar: jest.fn() }),
-}));
-jest.mock('@/database/services/BleDeviceService', () => ({
-  BleDeviceService: { getAll: jest.fn(async () => []) },
+  useSnackbar: () => ({ showSnackbar: mockShowSnackbar }),
 }));
 jest.mock('@/database/services/UserMetricService', () => ({
   UserMetricService: { getLatest: jest.fn(async () => null) },
@@ -46,6 +60,7 @@ jest.mock('@/utils/bleWorkoutDataStorage', () => ({
   saveBleWorkoutFile: jest.fn(async () => 'recording-uri'),
   compressRawToDataPoints: jest.fn(async () => {}),
 }));
+
 const current = () => ({
   set: { id: 'bench-set', reps: 8 },
   exercise: {
@@ -56,119 +71,218 @@ const current = () => ({
   },
   setNumber: 1,
 });
-const samples = () =>
-  mockBatch({
-    packets: Array.from({ length: 20 }, () => ({
-      kind: 'motion',
-      timestamp: 1,
-      accel: {},
-      gyro: {},
-      angle: {},
-    })),
-  });
-beforeEach(() => jest.clearAllMocks());
-it('preserves recording identity, uses logged reps, and refuses to attach to another row', async () => {
-  const set = current();
-  const hook = renderHook(
-    ({ data }) =>
-      useSessionBleTracking({
-        workoutLogId: 'log',
-        workoutLog: { id: 'log' } as any,
-        currentSetData: data as any,
-        reps: 9,
-        bleGenerateChartPayload: true,
-      }),
-    { initialProps: { data: set } }
+
+const samples = (linkKey: string | null = mockLink.key) =>
+  mockLink.batch?.(
+    {
+      packets: Array.from({ length: 20 }, () => ({
+        kind: 'motion',
+        timestamp: 1,
+        accel: {},
+        gyro: {},
+        angle: {},
+      })),
+    },
+    linkKey
   );
-  act(() => {
-    hook.result.current.startTracking();
-    samples();
-  });
-  hook.rerender({ data: { ...set, exercise: { ...set.exercise, name: 'Replacement' } } });
-  await act(async () => {
-    expect(await hook.result.current.finishSetRecording('bench-set', 12)).toEqual({
-      setId: 'bench-set',
-      uri: 'recording-uri',
-      reps: 12,
-    });
-  });
-  expect(saveBleWorkoutFile).toHaveBeenCalledWith(
-    expect.objectContaining({ exerciseName: 'Bench', reps: 12, workoutLogId: 'log' })
-  );
-  hook.result.current.attachRecordingToSet('squat-set', 100);
-  expect(compressRawToDataPoints).not.toHaveBeenCalled();
-  hook.result.current.attachRecordingToSet('bench-set', 12);
-  expect(compressRawToDataPoints).toHaveBeenCalledWith('recording-uri', 'bench-set', 12);
-  hook.unmount();
-});
-it('completing another Inline row never changes the recorded movement or reps', async () => {
-  const hook = renderHook(() =>
-    useSessionBleTracking({
-      workoutLogId: 'log',
-      workoutLog: { id: 'log' } as any,
-      currentSetData: current() as any,
-      reps: 9,
-      bleGenerateChartPayload: true,
-    })
-  );
-  act(() => {
-    hook.result.current.startTracking();
-    samples();
-  });
-  await act(() => hook.result.current.finishSetRecording('squat-set', 100));
-  hook.result.current.attachRecordingToSet('squat-set', 100);
-  expect(saveBleWorkoutFile).toHaveBeenCalledWith(
-    expect.objectContaining({ exerciseName: 'Bench', reps: 9 })
-  );
-  expect(compressRawToDataPoints).not.toHaveBeenCalled();
-  hook.unmount();
+
+const input = (overrides: Record<string, unknown> = {}) => ({
+  workoutLogId: 'log',
+  workoutLog: { id: 'log' } as any,
+  currentSetData: current() as any,
+  reps: 9,
+  bleGenerateChartPayload: true,
+  autoConnect: true,
+  isSettingsLoading: false,
+  ...overrides,
 });
 
-describe('sensor module wake-up', () => {
-  const renderSession = () =>
-    renderHook(() =>
-      useSessionBleTracking({
-        workoutLogId: 'log',
-        workoutLog: { id: 'log' } as any,
-        currentSetData: null,
-        reps: 0,
-        bleGenerateChartPayload: false,
+const renderSession = (overrides?: Record<string, unknown>) =>
+  renderHook((props) => useSessionBleTracking(props), { initialProps: input(overrides) });
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockLink.key = 'link-1';
+  mockDevices.devices = [{ deviceId: 'sensor', displayName: 'Bar sensor' }];
+});
+
+describe('connecting', () => {
+  it('asks for the saved sensor while the workout is open and lets go when it closes', () => {
+    const hook = renderSession();
+
+    expect(sensorLink.markWorkoutMounted).toHaveBeenCalled();
+    expect(sensorLink.acquire).toHaveBeenCalledWith('workout', 'sensor');
+
+    hook.unmount();
+    expect(sensorLink.release).toHaveBeenCalledWith('workout');
+  });
+
+  it.each([
+    ['auto connect is off', { autoConnect: false }],
+    ['settings are still loading', { isSettingsLoading: true }],
+  ])('does not connect while %s', (_name, overrides) => {
+    renderSession(overrides);
+
+    expect(sensorLink.acquire).not.toHaveBeenCalled();
+  });
+
+  it('does not connect without a saved sensor', () => {
+    mockDevices.devices = [];
+
+    renderSession();
+
+    expect(sensorLink.acquire).not.toHaveBeenCalled();
+  });
+
+  it('lets the sensor go as soon as the workout is finished', () => {
+    const hook = renderSession();
+
+    hook.rerender(input({ workoutLog: { id: 'log', completedAt: 1 } }));
+
+    expect(sensorLink.release).toHaveBeenCalledWith('workout');
+  });
+});
+
+describe('recording', () => {
+  it('preserves recording identity, uses logged reps, and refuses to attach to another row', async () => {
+    const hook = renderSession();
+    act(() => {
+      hook.result.current.startRecording();
+      samples();
+    });
+    hook.rerender(
+      input({
+        currentSetData: {
+          ...current(),
+          exercise: { ...current().exercise, name: 'Replacement' },
+        },
       })
     );
-
-  beforeEach(() => {
-    mockWit.isConnected = false;
+    await act(async () => {
+      expect(await hook.result.current.finishSetRecording('bench-set', 12)).toEqual({
+        setId: 'bench-set',
+        uri: 'recording-uri',
+        reps: 12,
+      });
+    });
+    expect(saveBleWorkoutFile).toHaveBeenCalledWith(
+      expect.objectContaining({
+        exerciseName: 'Bench',
+        reps: 12,
+        workoutLogId: 'log',
+        deviceDisplayName: 'Bar sensor',
+      })
+    );
+    hook.result.current.attachRecordingToSet('squat-set', 100);
+    expect(compressRawToDataPoints).not.toHaveBeenCalled();
+    hook.result.current.attachRecordingToSet('bench-set', 12);
+    expect(compressRawToDataPoints).toHaveBeenCalledWith('recording-uri', 'bench-set', 12);
   });
 
-  afterEach(() => {
-    mockWit.isConnected = true;
+  it('completing another Inline row never changes the recorded movement or reps', async () => {
+    const hook = renderSession();
+    act(() => {
+      hook.result.current.startRecording();
+      samples();
+    });
+    await act(async () => {
+      await hook.result.current.finishSetRecording('squat-set', 100);
+    });
+    hook.result.current.attachRecordingToSet('squat-set', 100);
+    expect(saveBleWorkoutFile).toHaveBeenCalledWith(
+      expect.objectContaining({ exerciseName: 'Bench', reps: 9 })
+    );
+    expect(compressRawToDataPoints).not.toHaveBeenCalled();
   });
 
-  it('leaves the sensor module asleep for a workout with no saved sensor', async () => {
-    renderSession();
+  it('does not start before the sensor is ready', () => {
+    mockLink.key = null;
+    const hook = renderSession();
 
-    await waitFor(() => expect(BleDeviceService.getAll).toHaveBeenCalled());
+    act(() => hook.result.current.startRecording());
 
-    expect(mockUseWitMotion.mock.calls.every(([options]) => options?.enabled === false)).toBe(true);
-    expect(witMotionClient.connect).not.toHaveBeenCalled();
+    expect(hook.result.current.isRecording).toBe(false);
   });
 
-  it('wakes it and connects when a sensor is saved', async () => {
-    jest
-      .mocked(BleDeviceService.getAll)
-      .mockResolvedValueOnce([{ deviceId: 'saved-sensor' }] as any);
+  it('does not render again for sensor batches', () => {
+    let renders = 0;
+    const hook = renderHook(() => {
+      renders += 1;
+      return useSessionBleTracking(input());
+    });
+    act(() => hook.result.current.startRecording());
+    const before = renders;
 
-    renderSession();
+    act(() => {
+      samples();
+      samples();
+    });
 
-    await waitFor(() => expect(witMotionClient.connect).toHaveBeenCalledWith('saved-sensor'));
-    expect(mockUseWitMotion).toHaveBeenLastCalledWith({ enabled: true });
+    expect(renders).toBe(before);
   });
 
-  it('stays awake when another screen already woke it in this run', () => {
-    jest.mocked(witMotionClient.isAwake).mockReturnValueOnce(true);
+  it('drops samples from another link', async () => {
+    const hook = renderSession();
+    act(() => {
+      hook.result.current.startRecording();
+      samples('link-2');
+    });
 
-    renderSession();
+    await act(async () => {
+      await hook.result.current.finishSetRecording();
+    });
 
-    expect(mockUseWitMotion).toHaveBeenCalledWith({ enabled: true });
+    expect(saveBleWorkoutFile).not.toHaveBeenCalled();
+  });
+
+  it('keeps a recording cut by a lost link, marked incomplete and without chart points', async () => {
+    const hook = renderSession();
+    act(() => {
+      hook.result.current.startRecording();
+      samples();
+    });
+
+    await act(async () => mockLink.ended?.('link-1', 'lost'));
+
+    expect(saveBleWorkoutFile).toHaveBeenCalledWith(
+      expect.objectContaining({ incomplete: true, sampleCount: 20 })
+    );
+    expect(mockShowSnackbar).toHaveBeenCalledWith(
+      'error',
+      'workoutSession.sensorLostWhileRecording',
+      { duration: 0 }
+    );
+    expect(hook.result.current.isRecording).toBe(false);
+    await act(async () => {
+      expect(await hook.result.current.finishSetRecording('bench-set', 8)).toBeNull();
+    });
+    hook.result.current.attachRecordingToSet('bench-set', 8);
+    expect(compressRawToDataPoints).not.toHaveBeenCalled();
+  });
+
+  it('shows no error when the person disconnects while recording', async () => {
+    const hook = renderSession();
+    act(() => {
+      hook.result.current.startRecording();
+      samples();
+    });
+
+    await act(async () => mockLink.ended?.('link-1', 'requested'));
+
+    expect(saveBleWorkoutFile).toHaveBeenCalled();
+    expect(mockShowSnackbar).not.toHaveBeenCalled();
+  });
+
+  it('discards an unfinished recording when the workout screen closes', () => {
+    const hook = renderSession();
+    act(() => {
+      hook.result.current.startRecording();
+      samples();
+    });
+
+    hook.unmount();
+
+    expect(saveBleWorkoutFile).not.toHaveBeenCalled();
+    expect(mockLink.batch).toBeNull();
   });
 });

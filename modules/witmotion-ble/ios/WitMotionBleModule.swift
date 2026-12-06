@@ -10,6 +10,17 @@ private let kDevicePrefix  = "WT"
 private let kScanTimeoutMs: Double  = 10_000
 private let kPollIntervalSec: TimeInterval = 0.5
 private let kBatchIntervalSec: TimeInterval = 0.25
+private let kSaveCommandDelaySec: TimeInterval = 0.1
+private let kRearmAfterLossSec: TimeInterval = 0.25
+private let kRearmAfterFailureSec: TimeInterval = 2
+private let kDiscoveryUpdateIntervalMs: Int64 = 500
+private let kRssiUnavailable = 127
+
+private let kPhaseConnecting = "connecting"
+private let kPhaseLinkUp = "linkUp"
+private let kPhaseNotifying = "notifying"
+private let kPhaseStreaming = "streaming"
+private let kLinkedPhases: Set<String> = [kPhaseLinkUp, kPhaseNotifying, kPhaseStreaming]
 
 // MARK: - Data models
 
@@ -18,10 +29,47 @@ private struct DeviceInfo {
   let name: String
   let localName: String?
   let rssi: Int?
+  var lastSeenAt: Int64?
 
   func toDict() -> [String: Any?] {
-    ["id": id, "name": name, "localName": localName, "rssi": rssi]
+    ["id": id, "name": name, "localName": localName, "rssi": rssi, "lastSeenAt": lastSeenAt]
   }
+}
+
+private struct LinkEnd {
+  let reason: String
+  let code: String
+  let detail: String?
+
+  func toDict() -> [String: Any?] {
+    ["reason": reason, "code": code, "detail": detail]
+  }
+}
+
+private struct LinkInfo {
+  let attemptId: String
+  let deviceId: String
+  let phase: String?
+  let end: LinkEnd?
+
+  func toDict() -> [String: Any?] {
+    ["attemptId": attemptId, "deviceId": deviceId, "phase": phase, "end": end?.toDict()]
+  }
+}
+
+private struct ScanError {
+  let code: String
+  let detail: String?
+
+  func toDict() -> [String: Any?] {
+    ["code": code, "detail": detail]
+  }
+}
+
+private struct LinkTarget {
+  let attemptId: String
+  let deviceId: String
+  let rearm: Bool
 }
 
 private struct Vec3 {
@@ -57,15 +105,27 @@ private struct LiveData {
 }
 
 private struct BleState {
-  var status: String = "idle"
   var bleState: String = "unknown"
   var isScanning: Bool = false
-  var isConnected: Bool = false
   var connectedDevice: DeviceInfo?
   var discoveredDevices: [DeviceInfo] = []
   var liveData: LiveData = LiveData()
   var packetCount: Int = 0
   var error: String?
+  var scanError: ScanError?
+  var link: LinkInfo?
+
+  var isConnected: Bool {
+    guard let phase = link?.phase else { return false }
+    return kLinkedPhases.contains(phase)
+  }
+
+  var status: String {
+    if link?.phase == kPhaseConnecting { return "connecting" }
+    if isConnected { return "connected" }
+    if isScanning { return "scanning" }
+    return error == nil ? "idle" : "error"
+  }
 
   func toDict() -> [String: Any?] {
     [
@@ -78,6 +138,8 @@ private struct BleState {
       "liveData": liveData.toDict(),
       "packetCount": packetCount,
       "error": error,
+      "scanError": scanError?.toDict(),
+      "link": link?.toDict(),
     ]
   }
 }
@@ -174,14 +236,21 @@ final class WitMotionBleManager: NSObject {
   var onStateChanged: (([String: Any?]) -> Void)?
   var onDataBatch:    (([String: Any?]) -> Void)?
   var onDeviceFound:  (([String: Any?]) -> Void)?
+  var onLinkChanged:  (([String: Any?]) -> Void)?
   var onError:        (([String: Any?]) -> Void)?
 
-  // CoreBluetooth
+  // CoreBluetooth. Everything from here to the state lock is touched only on `q`.
   private var central: CBCentralManager?
   private var peripheral: CBPeripheral?
   private var writeChar: CBCharacteristic?
   private var readChar: CBCharacteristic?
   private var discoveredMap: [String: CBPeripheral] = [:]
+  private var discoveryUpdatedAt: [String: Int64] = [:]
+  private var target: LinkTarget?
+  private var streaming = false
+  private var rearmGeneration = 0
+  private var attemptCounter = 0
+  private var authorizationHandlers: [(String) -> Void] = []
 
   // Serial queue that drives all BLE work and timer callbacks
   private let q = DispatchQueue(label: "com.musclog.witmotionble", qos: .userInitiated)
@@ -193,6 +262,7 @@ final class WitMotionBleManager: NSObject {
   // Batch buffering
   private let batchLock = NSLock()
   private var pendingPackets: [WitPacket] = []
+  private var pendingAttemptId: String?
   private var batchTimer: DispatchSourceTimer?
 
   // Timers
@@ -224,9 +294,57 @@ final class WitMotionBleManager: NSObject {
     if emit { onStateChanged?(next.toDict()) }
   }
 
-  private func emitError(_ msg: String) {
-    mutate { s in s.status = "error"; s.error = msg }
-    onError?(["message": msg])
+  private func failScan(_ code: String, detail: String? = nil) {
+    let message = "Bluetooth scan failed: \(code)"
+    mutate { s in
+      s.isScanning = false
+      s.error = message
+      s.scanError = ScanError(code: code, detail: detail)
+    }
+    onError?(["message": message])
+  }
+
+  // MARK: Authorization and adapter
+
+  static func authorizationName() -> String {
+    switch CBManager.authorization {
+    case .allowedAlways: return "allowedAlways"
+    case .denied:        return "denied"
+    case .restricted:    return "restricted"
+    default:             return "notDetermined"
+    }
+  }
+
+  /// Creating a CBCentralManager is what shows the system permission prompt, so callers only get
+  /// here once the person asked for Bluetooth or already allowed it.
+  private func ensureCentral() -> CBCentralManager {
+    if let central { return central }
+    let manager = CBCentralManager(
+      delegate: self,
+      queue: q,
+      options: [CBCentralManagerOptionShowPowerAlertKey: false]
+    )
+    central = manager
+    return manager
+  }
+
+  func watchAdapter() -> String {
+    q.sync {
+      _ = ensureCentral()
+      return snapshot().bleState
+    }
+  }
+
+  func requestAuthorization(_ completion: @escaping (String) -> Void) {
+    q.async {
+      let current = Self.authorizationName()
+      if current != "notDetermined" {
+        completion(current)
+        return
+      }
+      self.authorizationHandlers.append(completion)
+      _ = self.ensureCentral()
+    }
   }
 
   // MARK: Batch
@@ -236,13 +354,18 @@ final class WitMotionBleManager: NSObject {
     batchTimer?.cancel()
     batchTimer = nil
     pendingPackets.removeAll()
+    pendingAttemptId = nil
     batchLock.unlock()
   }
 
-  private func enqueue(_ packets: [WitPacket]) {
+  private func enqueue(_ attemptId: String, _ packets: [WitPacket]) {
     guard !packets.isEmpty else { return }
     var needsSchedule = false
     batchLock.lock()
+    if pendingAttemptId != attemptId {
+      pendingPackets.removeAll()
+      pendingAttemptId = attemptId
+    }
     pendingPackets.append(contentsOf: packets)
     if batchTimer == nil { needsSchedule = true }
     batchLock.unlock()
@@ -263,6 +386,7 @@ final class WitMotionBleManager: NSObject {
     batchLock.lock()
     guard !pendingPackets.isEmpty else { batchTimer = nil; batchLock.unlock(); return }
     let batch = pendingPackets
+    let attemptId = pendingAttemptId
     pendingPackets.removeAll()
     batchTimer = nil
     batchLock.unlock()
@@ -276,6 +400,7 @@ final class WitMotionBleManager: NSObject {
     stateLock.unlock()
 
     onDataBatch?([
+      "attemptId": attemptId,
       "packets": batch.map { $0.toDict() },
       "packetCountDelta": batch.count,
       "packetCountTotal": total,
@@ -307,101 +432,213 @@ final class WitMotionBleManager: NSObject {
   // MARK: Scan
 
   func startScan(options: [String: Any?]?) -> Bool {
-    autoConnect = options?["autoConnect"] as? Bool ?? true
-    namePrefix  = options?["namePrefix"]  as? String ?? kDevicePrefix
-    let timeoutMs = options?["timeoutMs"] as? Double ?? kScanTimeoutMs
+    q.sync { () -> Bool in
+      autoConnect = options?["autoConnect"] as? Bool ?? true
+      namePrefix  = options?["namePrefix"]  as? String ?? kDevicePrefix
+      let timeoutMs = options?["timeoutMs"] as? Double ?? kScanTimeoutMs
 
-    stopScan()
-    doDisconnect()
-    discoveredMap.removeAll()
-    mutate { s in
-      s.status = "scanning"; s.isScanning = true; s.error = nil
-      s.connectedDevice = nil; s.discoveredDevices = []
-      s.liveData = LiveData(); s.packetCount = 0
+      stopScanOnQueue()
+      discoveryUpdatedAt.removeAll()
+      mutate { s in
+        s.isScanning = true; s.error = nil; s.scanError = nil; s.discoveredDevices = []
+      }
+
+      let manager = ensureCentral()
+      switch manager.state {
+      case .poweredOn:    beginScan()
+      case .poweredOff:   failScan("bluetoothOff"); return false
+      case .unauthorized: failScan("accessDenied"); return false
+      case .unsupported:  failScan("unsupported"); return false
+      default:            break // centralManagerDidUpdateState starts the scan once powered on.
+      }
+
+      let t = DispatchSource.makeTimerSource(queue: q)
+      t.schedule(deadline: .now() + timeoutMs / 1000)
+      t.setEventHandler { [weak self] in self?.stopScanOnQueue() }
+      scanTimer = t
+      t.resume()
+      return true
     }
+  }
 
-    if central == nil {
-      // Initialising CBCentralManager triggers the system BLE permission prompt.
-      // The delegate method centralManagerDidUpdateState fires when BLE is ready
-      // and starts the actual scan if isScanning is still true at that point.
-      central = CBCentralManager(delegate: self, queue: q)
-    } else if central?.state == .poweredOn {
-      central?.scanForPeripherals(withServices: nil,
-                                  options: [CBCentralManagerScanOptionAllowDuplicatesKey: false])
-    }
-
-    let t = DispatchSource.makeTimerSource(queue: q)
-    t.schedule(deadline: .now() + timeoutMs / 1000)
-    t.setEventHandler { [weak self] in self?.stopScan() }
-    scanTimer = t
-    t.resume()
-    return true
+  private func beginScan() {
+    central?.scanForPeripherals(
+      withServices: nil,
+      options: [CBCentralManagerScanOptionAllowDuplicatesKey: true]
+    )
   }
 
   func stopScan() {
+    q.sync { stopScanOnQueue() }
+  }
+
+  private func stopScanOnQueue() {
     scanTimer?.cancel(); scanTimer = nil
-    central?.stopScan()
-    mutate { s in
-      s.status = s.isConnected ? "connected" : "idle"
-      s.isScanning = false
-    }
+    if central?.state == .poweredOn { central?.stopScan() }
+    mutate { $0.isScanning = false }
   }
 
   // MARK: Connect / Disconnect
 
-  func connect(deviceId: String) throws -> [String: Any?] {
-    // 1. Check in-memory cache (device discovered in this app session)
-    if discoveredMap[deviceId] == nil {
-      // 2. Ensure CBCentralManager is initialised so we can query CoreBluetooth's cache
-      if central == nil {
-        central = CBCentralManager(delegate: self, queue: q)
-      }
-      // 3. Ask CoreBluetooth for a peripheral it already knows (survives app restarts —
-      //    iOS peripheral UUIDs are stable per-app per-device)
-      if let uuid = UUID(uuidString: deviceId),
-         let known = central?.retrievePeripherals(withIdentifiers: [uuid]).first {
-        discoveredMap[deviceId] = known
-      }
+  func connect(deviceId: String, options: [String: Any]?) -> [String: Any?] {
+    q.sync { connectOnQueue(deviceId: deviceId, options: options) }
+  }
+
+  private func connectOnQueue(deviceId: String, options: [String: Any]?) -> [String: Any?] {
+    let requestedAttemptId = options?["attemptId"] as? String
+    let current = snapshot()
+    if requestedAttemptId == nil,
+       let linked = current.connectedDevice,
+       linked.id == deviceId,
+       current.isConnected {
+      return linked.toDict()
     }
 
-    guard let p = discoveredMap[deviceId] else {
-      throw NSError(
-        domain: "WitMotionBle", code: 1,
-        userInfo: [NSLocalizedDescriptionKey: "Device not found: \(deviceId)"]
-      )
-    }
-    let cur = snapshot()
-    if cur.connectedDevice?.id == deviceId && cur.isConnected {
-      return cur.connectedDevice!.toDict()
-    }
-    stopScan()
-    doDisconnect()
+    stopScanOnQueue()
+    disconnectOnQueue()
 
-    let info = DeviceInfo(
-      id: p.identifier.uuidString,
-      name: p.name ?? p.identifier.uuidString,
-      localName: p.name,
-      rssi: nil
+    attemptCounter += 1
+    let next = LinkTarget(
+      attemptId: requestedAttemptId ?? "native-\(attemptCounter)",
+      deviceId: deviceId,
+      rearm: options?["rearm"] as? Bool ?? false
     )
+    target = next
+    openLink(next)
+    let fallback = DeviceInfo(id: deviceId, name: deviceId, localName: nil, rssi: nil)
+    return (snapshot().connectedDevice ?? fallback).toDict()
+  }
+
+  private func openLink(_ next: LinkTarget) {
+    let manager = ensureCentral()
+    switch manager.state {
+    case .poweredOn:
+      break
+    case .poweredOff:
+      endLink(next, reason: "bluetoothOff", code: "bluetoothOff")
+      return
+    case .unauthorized:
+      endLink(next, reason: "failed", code: "accessDenied")
+      return
+    case .unsupported:
+      endLink(next, reason: "failed", code: "unsupported")
+      return
+    default:
+      // Unknown or resetting: CoreBluetooth ignores commands now. centralManagerDidUpdateState
+      // opens the link once the manager is powered on.
+      setConnecting(next, name: nil)
+      return
+    }
+
+    let known = discoveredMap[next.deviceId] ?? UUID(uuidString: next.deviceId).flatMap {
+      manager.retrievePeripherals(withIdentifiers: [$0]).first
+    }
+    guard let p = known else {
+      endLink(next, reason: "failed", code: "deviceNotFound")
+      return
+    }
+
+    discoveredMap[next.deviceId] = p
     peripheral = p
     p.delegate = self
-    mutate { s in s.status = "connecting"; s.error = nil; s.connectedDevice = info }
-    central?.connect(p, options: nil)
-    return info.toDict()
+    streaming = false
+    setConnecting(next, name: p.name)
+    manager.connect(p, options: nil)
+  }
+
+  private func setConnecting(_ next: LinkTarget, name: String?) {
+    let info = DeviceInfo(
+      id: next.deviceId,
+      name: name ?? next.deviceId,
+      localName: name,
+      rssi: nil
+    )
+    let link = LinkInfo(
+      attemptId: next.attemptId,
+      deviceId: next.deviceId,
+      phase: kPhaseConnecting,
+      end: nil
+    )
+    mutate { s in
+      s.link = link; s.connectedDevice = info
+      s.liveData = LiveData(); s.packetCount = 0; s.error = nil
+    }
+    onLinkChanged?(link.toDict())
+  }
+
+  private func setPhase(_ phase: String) {
+    guard let current = target else { return }
+    let link = LinkInfo(
+      attemptId: current.attemptId,
+      deviceId: current.deviceId,
+      phase: phase,
+      end: nil
+    )
+    mutate { s in s.link = link; s.error = nil }
+    onLinkChanged?(link.toDict())
+  }
+
+  private func endLink(_ ended: LinkTarget, reason: String, code: String, detail: String? = nil) {
+    clearBatch()
+    stopPoll()
+    let link = LinkInfo(
+      attemptId: ended.attemptId,
+      deviceId: ended.deviceId,
+      phase: nil,
+      end: LinkEnd(reason: reason, code: code, detail: detail)
+    )
+    mutate { s in
+      s.link = link; s.connectedDevice = nil
+      s.liveData = LiveData(); s.packetCount = 0
+      s.error = reason == "requested" ? nil : "Bluetooth link ended: \(code)"
+    }
+    onLinkChanged?(link.toDict())
+  }
+
+  private func closePeripheral() {
+    if let p = peripheral, central?.state == .poweredOn {
+      central?.cancelPeripheralConnection(p)
+    }
+    peripheral = nil; writeChar = nil; readChar = nil
+    streaming = false
+  }
+
+  private func linkDropped(reason: String, code: String, detail: String?, canRearm: Bool = true) {
+    guard let current = target else { return }
+    closePeripheral()
+    endLink(current, reason: reason, code: code, detail: detail)
+
+    if canRearm && current.rearm {
+      scheduleRearm(current, after: reason == "lost" ? kRearmAfterLossSec : kRearmAfterFailureSec)
+    }
+  }
+
+  private func scheduleRearm(_ next: LinkTarget, after delay: TimeInterval) {
+    rearmGeneration += 1
+    let generation = rearmGeneration
+    q.asyncAfter(deadline: .now() + delay) { [weak self] in
+      guard let self,
+            generation == self.rearmGeneration,
+            self.target?.attemptId == next.attemptId,
+            self.peripheral == nil
+      else { return }
+      self.openLink(next)
+    }
   }
 
   func disconnect() {
-    doDisconnect()
+    q.sync { disconnectOnQueue() }
   }
 
-  private func doDisconnect() {
+  private func disconnectOnQueue() {
+    rearmGeneration += 1
+    let ended = target
+    target = nil
+    closePeripheral()
     clearBatch()
     stopPoll()
-    if let p = peripheral { central?.cancelPeripheralConnection(p) }
-    peripheral = nil; writeChar = nil; readChar = nil
-    mutate { s in
-      s.status = "idle"; s.isConnected = false; s.connectedDevice = nil
-      s.liveData = LiveData(); s.packetCount = 0; s.error = nil
+    if let ended {
+      endLink(ended, reason: "requested", code: "linkLost")
     }
   }
 
@@ -433,10 +670,12 @@ final class WitMotionBleManager: NSObject {
   // MARK: Commands
 
   func sendCommand(bytes: [UInt8], save: Bool) {
-    write(bytes: bytes)
-    if save {
-      q.asyncAfter(deadline: .now() + 0.1) { [weak self] in
-        self?.write(bytes: [0xFF, 0xAA, 0x00, 0x00, 0x00])
+    q.async {
+      self.write(bytes: bytes)
+      if save {
+        self.q.asyncAfter(deadline: .now() + kSaveCommandDelaySec) { [weak self] in
+          self?.write(bytes: [0xFF, 0xAA, 0x00, 0x00, 0x00])
+        }
       }
     }
   }
@@ -449,6 +688,7 @@ final class WitMotionBleManager: NSObject {
   // MARK: Incoming data
 
   private func handleData(_ data: Data) {
+    guard let attemptId = target?.attemptId else { return }
     let bytes = [UInt8](data)
     let arrivalMs = nowMs()
     var chunks: [[UInt8]] = []
@@ -469,14 +709,26 @@ final class WitMotionBleManager: NSObject {
       let ts = arrivalMs - Int64(n - 1 - i) * 10
       if let pkt = parsePacket(chunk, ts: ts) { parsed.append(pkt) }
     }
-    enqueue(parsed)
+
+    let hasMotion = parsed.contains {
+      if case .motion = $0 { return true }
+      return false
+    }
+    if hasMotion && !streaming {
+      streaming = true
+      setPhase(kPhaseStreaming)
+    }
+
+    enqueue(attemptId, parsed)
   }
 
   // MARK: Destroy
 
   func destroy() {
-    stopScan()
-    doDisconnect()
+    q.sync {
+      stopScanOnQueue()
+      disconnectOnQueue()
+    }
   }
 }
 
@@ -484,21 +736,55 @@ final class WitMotionBleManager: NSObject {
 
 extension WitMotionBleManager: CBCentralManagerDelegate {
   func centralManagerDidUpdateState(_ central: CBCentralManager) {
-    let s: String
+    let name: String
     switch central.state {
-    case .poweredOn:    s = "poweredOn"
-    case .poweredOff:   s = "poweredOff"
-    case .unauthorized: s = "unauthorized"
-    case .unsupported:  s = "unsupported"
-    case .resetting:    s = "resetting"
-    default:            s = "unknown"
+    case .poweredOn:    name = "poweredOn"
+    case .poweredOff:   name = "poweredOff"
+    case .unauthorized: name = "unauthorized"
+    case .unsupported:  name = "unsupported"
+    case .resetting:    name = "resetting"
+    default:            name = "unknown"
     }
-    mutate { $0.bleState = s }
+    mutate { $0.bleState = name }
 
-    // If startScan was called before BLE was ready, begin scanning now.
-    if central.state == .poweredOn && snapshot().isScanning {
-      central.scanForPeripherals(withServices: nil,
-                                 options: [CBCentralManagerScanOptionAllowDuplicatesKey: false])
+    let authorization = Self.authorizationName()
+    if authorization != "notDetermined" {
+      let handlers = authorizationHandlers
+      authorizationHandlers = []
+      handlers.forEach { $0(authorization) }
+    }
+
+    switch central.state {
+    case .poweredOn:
+      if snapshot().isScanning { beginScan() }
+      if let current = target,
+         peripheral == nil,
+         current.rearm || snapshot().link?.phase == kPhaseConnecting {
+        openLink(current)
+      }
+    case .poweredOff, .resetting:
+      adapterLost(reason: "bluetoothOff", code: "bluetoothOff")
+    case .unauthorized:
+      adapterLost(reason: "failed", code: "accessDenied")
+    case .unsupported:
+      adapterLost(reason: "failed", code: "unsupported")
+    default:
+      break
+    }
+  }
+
+  private func adapterLost(reason: String, code: String) {
+    if snapshot().isScanning {
+      stopScanOnQueue()
+      failScan(code)
+    }
+    rearmGeneration += 1
+    // Peripherals are invalid once the adapter goes down; openLink retrieves a fresh one.
+    discoveredMap.removeAll()
+    peripheral = nil; writeChar = nil; readChar = nil
+    streaming = false
+    if let current = target, snapshot().link?.phase != nil {
+      endLink(current, reason: reason, code: code)
     }
   }
 
@@ -515,27 +801,39 @@ extension WitMotionBleManager: CBCentralManagerDelegate {
     let id = peripheral.identifier.uuidString
     discoveredMap[id] = peripheral
 
+    let now = nowMs()
+    let updatedAt = discoveryUpdatedAt[id]
+    if let updatedAt, now - updatedAt < kDiscoveryUpdateIntervalMs { return }
+    discoveryUpdatedAt[id] = now
+
+    let displayName = name.isEmpty ? (local.isEmpty ? id : local) : name
     let info = DeviceInfo(
       id: id,
-      name: name.isEmpty ? id : name,
+      name: displayName,
       localName: local.isEmpty ? nil : local,
-      rssi: RSSI.intValue
+      rssi: RSSI.intValue == kRssiUnavailable ? nil : RSSI.intValue,
+      lastSeenAt: now
     )
     mutate { s in
-      if !s.discoveredDevices.contains(where: { $0.id == id }) {
+      if let index = s.discoveredDevices.firstIndex(where: { $0.id == id }) {
+        s.discoveredDevices[index] = info
+      } else {
         s.discoveredDevices.append(info)
       }
     }
+
+    guard updatedAt == nil else { return }
     onDeviceFound?(info.toDict())
 
-    if autoConnect && snapshot().status == "scanning" {
-      _ = try? connect(deviceId: id)
+    if autoConnect && target == nil {
+      _ = connectOnQueue(deviceId: id, options: nil)
     }
   }
 
   func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
+    guard peripheral.identifier == self.peripheral?.identifier else { return }
+    setPhase(kPhaseLinkUp)
     peripheral.discoverServices([CBUUID(string: kServiceUUID)])
-    mutate { s in s.status = "connected"; s.isConnected = true; s.error = nil }
   }
 
   func centralManager(
@@ -543,7 +841,8 @@ extension WitMotionBleManager: CBCentralManagerDelegate {
     didFailToConnect peripheral: CBPeripheral,
     error: Error?
   ) {
-    emitError(error?.localizedDescription ?? "Failed to connect")
+    guard peripheral.identifier == self.peripheral?.identifier else { return }
+    linkDropped(reason: "failed", code: "connectFailed", detail: error?.localizedDescription)
   }
 
   func centralManager(
@@ -552,12 +851,16 @@ extension WitMotionBleManager: CBCentralManagerDelegate {
     error: Error?
   ) {
     guard peripheral.identifier == self.peripheral?.identifier else { return }
-    stopPoll(); clearBatch()
-    self.peripheral = nil; writeChar = nil; readChar = nil
-    mutate { s in
-      s.status = "idle"; s.isConnected = false; s.connectedDevice = nil
-      s.liveData = LiveData(); s.packetCount = 0
+    // A nil error is our own cancel. While a new attempt is connecting, it belongs to the last one.
+    if error == nil && snapshot().link?.phase == kPhaseConnecting { return }
+
+    let wasLinked = snapshot().isConnected
+    var code = "connectFailed"
+    if wasLinked {
+      let turnedOff = (error as? CBError)?.code == .peripheralDisconnected
+      code = turnedOff ? "turnedOff" : "linkLost"
     }
+    linkDropped(reason: wasLinked ? "lost" : "failed", code: code, detail: error?.localizedDescription)
   }
 }
 
@@ -565,12 +868,17 @@ extension WitMotionBleManager: CBCentralManagerDelegate {
 
 extension WitMotionBleManager: CBPeripheralDelegate {
   func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
-    if let e = error { emitError("Service discovery failed: \(e.localizedDescription)"); return }
-    guard let services = peripheral.services,
-          let svc = services.first(where: {
-            $0.uuid.uuidString.uppercased() == kServiceUUID
-          })
-    else { emitError("WIT service not found on device"); return }
+    guard peripheral.identifier == self.peripheral?.identifier else { return }
+    if let e = error {
+      linkDropped(reason: "failed", code: "connectFailed", detail: e.localizedDescription)
+      return
+    }
+    guard let svc = peripheral.services?.first(where: {
+      $0.uuid.uuidString.uppercased() == kServiceUUID
+    }) else {
+      linkDropped(reason: "failed", code: "serviceNotFound", detail: nil, canRearm: false)
+      return
+    }
     peripheral.discoverCharacteristics(nil, for: svc)
   }
 
@@ -579,19 +887,24 @@ extension WitMotionBleManager: CBPeripheralDelegate {
     didDiscoverCharacteristicsFor service: CBService,
     error: Error?
   ) {
-    guard error == nil, let chars = service.characteristics else { return }
-    for c in chars {
+    guard peripheral.identifier == self.peripheral?.identifier else { return }
+    if let e = error {
+      linkDropped(reason: "failed", code: "connectFailed", detail: e.localizedDescription)
+      return
+    }
+    for c in service.characteristics ?? [] {
       switch c.uuid.uuidString.uppercased() {
-      case kReadUUID:
-        readChar = c
-        // iOS manages the CCCD automatically — no manual descriptor write needed.
-        peripheral.setNotifyValue(true, for: c)
-      case kWriteUUID:
-        writeChar = c
+      case kReadUUID:  readChar = c
+      case kWriteUUID: writeChar = c
       default: break
       }
     }
-    if writeChar != nil { startPoll() }
+    guard let read = readChar, writeChar != nil else {
+      linkDropped(reason: "failed", code: "serviceNotFound", detail: nil, canRearm: false)
+      return
+    }
+    // iOS manages the CCCD automatically — no manual descriptor write needed.
+    peripheral.setNotifyValue(true, for: read)
   }
 
   func peripheral(
@@ -599,7 +912,8 @@ extension WitMotionBleManager: CBPeripheralDelegate {
     didUpdateValueFor characteristic: CBCharacteristic,
     error: Error?
   ) {
-    guard error == nil,
+    guard peripheral.identifier == self.peripheral?.identifier,
+          error == nil,
           characteristic.uuid.uuidString.uppercased() == kReadUUID,
           let data = characteristic.value else { return }
     handleData(data)
@@ -610,7 +924,15 @@ extension WitMotionBleManager: CBPeripheralDelegate {
     didUpdateNotificationStateFor characteristic: CBCharacteristic,
     error: Error?
   ) {
-    if let e = error { emitError("Notification setup failed: \(e.localizedDescription)") }
+    guard peripheral.identifier == self.peripheral?.identifier,
+          characteristic.uuid.uuidString.uppercased() == kReadUUID else { return }
+    if let e = error {
+      linkDropped(reason: "failed", code: "notifyFailed", detail: e.localizedDescription)
+      return
+    }
+    guard characteristic.isNotifying else { return }
+    if !streaming { setPhase(kPhaseNotifying) }
+    startPoll()
   }
 }
 
@@ -621,8 +943,8 @@ public class WitMotionBleModule: Module {
   private let managerLock = NSLock()
 
   /// Expo creates every module at launch, but the sensors are a rarely used feature: the manager
-  /// is built on the first scan or connect, not in `OnCreate`. Stopping, disconnecting, commands
-  /// and `getState` never build it (with no manager nothing is running). See AGENTS.md.
+  /// is built on the first scan, connect or permission request, not in `OnCreate`. Stopping,
+  /// disconnecting, commands and `getState` never build it. See AGENTS.md.
   private func manager() -> WitMotionBleManager {
     managerLock.lock()
     defer { managerLock.unlock() }
@@ -635,6 +957,7 @@ public class WitMotionBleModule: Module {
     mgr.onStateChanged = { [weak self] p in self?.sendEvent("onStateChanged", p) }
     mgr.onDataBatch    = { [weak self] p in self?.sendEvent("onDataBatch", p) }
     mgr.onDeviceFound  = { [weak self] p in self?.sendEvent("onDeviceFound", p) }
+    mgr.onLinkChanged  = { [weak self] p in self?.sendEvent("onLinkChanged", p) }
     mgr.onError        = { [weak self] p in self?.sendEvent("onError", p) }
     bleManager = mgr
     return mgr
@@ -643,7 +966,7 @@ public class WitMotionBleModule: Module {
   public func definition() -> ModuleDefinition {
     Name("WitMotionBle")
 
-    Events("onStateChanged", "onDataBatch", "onDeviceFound", "onError")
+    Events("onStateChanged", "onDataBatch", "onDeviceFound", "onLinkChanged", "onError")
 
     OnDestroy {
       self.managerLock.lock()
@@ -660,6 +983,7 @@ public class WitMotionBleModule: Module {
       mgr.onStateChanged = nil
       mgr.onDataBatch = nil
       mgr.onDeviceFound = nil
+      mgr.onLinkChanged = nil
       mgr.onError = nil
       mgr.destroy()
     }
@@ -670,6 +994,21 @@ public class WitMotionBleModule: Module {
       return true
     }
 
+    Function("authorization") { () -> String in
+      return WitMotionBleManager.authorizationName()
+    }
+
+    AsyncFunction("requestAuthorization") { (promise: Promise) in
+      self.manager().requestAuthorization { promise.resolve($0) }
+    }
+
+    Function("watchAdapter") { () -> String in
+      guard WitMotionBleManager.authorizationName() == "allowedAlways" else {
+        return "unknown"
+      }
+      return self.manager().watchAdapter()
+    }
+
     AsyncFunction("startScan") { (options: [String: Any?]?) -> Bool in
       return self.manager().startScan(options: options)
     }
@@ -678,8 +1017,8 @@ public class WitMotionBleModule: Module {
       self.bleManager?.stopScan()
     }
 
-    AsyncFunction("connect") { (deviceId: String) -> [String: Any?] in
-      return try self.manager().connect(deviceId: deviceId)
+    AsyncFunction("connect") { (deviceId: String, options: [String: Any]?) -> [String: Any?] in
+      return self.manager().connect(deviceId: deviceId, options: options)
     }
 
     AsyncFunction("disconnect") {

@@ -52,6 +52,7 @@ const DEBOUNCED_SETTINGS = {
   progressionMode: SettingsService.setProgressionMode,
   advancedDataManagement: SETTINGS.advancedDataManagement,
   bleGenerateChartPayload: SETTINGS.bleGenerateChartPayload,
+  sensorAutoConnect: SETTINGS.sensorAutoConnect,
   nutritionLogHistoryDays: SettingsService.setNutritionLogHistoryDays,
   workoutHistoryDays: SettingsService.setWorkoutHistoryDays,
   aiImageQuality: SETTINGS.aiImageQuality,

@@ -227,6 +227,22 @@ export const AUDIT_FLOWS: AuditFlow[] = [
       'cycle (reminder explainer)',
     ],
   },
+  {
+    name: 'devices-flow',
+    files: ['devices/index', 'devices/add', 'devices/[id]'],
+    steps: [
+      'devices (empty)',
+      'devices (prepare)',
+      'devices (found)',
+      'devices (tilt)',
+      'devices (added)',
+      'devices (list)',
+      'devices (detail)',
+      'devices (detail connected)',
+      'devices (technical)',
+      'devices (forget)',
+    ],
+  },
 ];
 
 export const UNAUDITED_ROUTES: UnauditedRoute[] = [
@@ -346,7 +362,7 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   },
   'components/modals/BleDevicePreviewModal.web.tsx': {
     unaudited:
-      'not scripted yet: Settings → Bluetooth devices → a scanned device, which needs Web Bluetooth and a sensor',
+      'not scripted yet: Devices → a connected sensor → Check live data, which needs data the simulated sensor does not give the preview',
   },
   'components/modals/BleWorkoutDataModal.tsx': {
     unaudited: 'not scripted yet: Settings → Backups and data → Sensor data',
@@ -447,9 +463,6 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/modals/LogCardioModal.tsx': { flow: 'whats-new (cardio log)' },
   'components/modals/LogMealModal.tsx': { fixture: 'Open Log Meal Modal' },
   'components/modals/LogSetPerformanceModal.tsx': { fixture: 'Open Log Set Performance Modal' },
-  'components/modals/ManageBleDevicesModal.tsx': {
-    unaudited: 'not scripted yet: Settings → Bluetooth devices',
-  },
   'components/modals/ManageSupplementsModal.tsx': {
     unaudited: 'not scripted yet: Advanced settings → supplements',
   },
