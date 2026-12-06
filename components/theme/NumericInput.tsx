@@ -13,6 +13,7 @@ type TestNumericInputProps = {
   unitColor?: string;
   onIncrement?: () => void;
   onDecrement?: () => void;
+  onBlur?: () => void;
 };
 
 export function NumericInput({
@@ -23,6 +24,7 @@ export function NumericInput({
   unitColor,
   onIncrement,
   onDecrement,
+  onBlur,
 }: TestNumericInputProps) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -54,6 +56,7 @@ export function NumericInput({
         className="w-full border-none bg-transparent p-0 text-center text-3xl font-bold text-text-primary"
         value={value}
         onChangeText={onChangeText}
+        onBlur={onBlur}
         keyboardType="numeric"
         style={{ borderWidth: theme.borderWidth.none }}
       />

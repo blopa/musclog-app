@@ -32,6 +32,19 @@ export const OBSERVATION_FIELD_LABEL_KEYS: Record<(typeof OBSERVATION_FIELDS)[nu
   pregnancyTest: 'cycle.personalize.fields.pregnancyTest',
 };
 
+export const CYCLE_LENGTH_DAYS = { min: 15, max: 120 } as const;
+export const PERIOD_DURATION_DAYS = { min: 1, max: 30 } as const;
+
+export function setupDaysFromText(
+  text: string,
+  range: { readonly min: number; readonly max: number },
+  fallback: number
+): number {
+  const parsed = parseInt(text, 10);
+
+  return Number.isFinite(parsed) ? Math.min(range.max, Math.max(range.min, parsed)) : fallback;
+}
+
 export const customFieldSchema = z
   .object({
     id: z.string().min(1).max(100),
@@ -123,8 +136,12 @@ export const cycleConfigSchema = z
       })
       .strict()
       .optional(),
-    fallbackCycleLength: z.number().int().min(15).max(120),
-    fallbackPeriodDuration: z.number().int().min(1).max(30),
+    fallbackCycleLength: z.number().int().min(CYCLE_LENGTH_DAYS.min).max(CYCLE_LENGTH_DAYS.max),
+    fallbackPeriodDuration: z
+      .number()
+      .int()
+      .min(PERIOD_DURATION_DAYS.min)
+      .max(PERIOD_DURATION_DAYS.max),
     quickLog: z.array(z.string().min(1).max(100)).max(6).optional(),
     pinSuggested: z.array(z.string().min(1).max(100)).max(100).optional(),
     goals: z.array(z.enum(CYCLE_GOALS)).max(4).optional(),

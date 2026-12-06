@@ -3,6 +3,24 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## Cycle setup threw a ZodError for a typed length outside the schema (2026-12-06)
+
+**Symptom** (Sentry WORKOUT-KY, Android 2.19.14+381, three events, `CycleSetup.handleFinish`, title
+`ZodError: [`): Finish on the cycle setup showed the generic error. Sentry scrubbed the issue list,
+so the failing field is not in the event; this is the one validation the stack can reach
+(`cycleConfigSchema.parse` in `CycleTrackingService.create`).
+
+**Cause**: `EditCycleSetupData` turned each keystroke into `parseInt(value, 10) || 0`, so an emptied
+field, a half-typed "2" or "280" became the emitted `cycleLength`/`periodDuration` (the steppers
+clamp, typing did not). The schema takes 15–120 and 1–30 days. The same form feeds
+`CycleSettingsModal`, so `updateConfig` could throw the same way.
+
+**Fix**: `setupDaysFromText` (`utils/cycle/preferences.ts`) clamps typed text into
+`CYCLE_LENGTH_DAYS`/`PERIOD_DURATION_DAYS` (the schema's own bounds, one definition) and keeps the
+previous value when the text has no number; the form keeps the typed draft until the field loses
+focus. Pinned by `components/__tests__/EditCycleSetupData.dom.test.tsx` and
+`utils/cycle/__tests__/setupDays.test.ts`.
+
 ## Model downloads crashed on iOS 27 in expo-file-system (2026-12-01)
 
 **Symptom** (Sentry WORKOUT-N2, iPhone on iOS 27.0.1, build 366, fatal `EXC_BREAKPOINT`): the app

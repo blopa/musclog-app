@@ -7,6 +7,11 @@ import { ContextFields } from '@/components/cycle/ContextFields';
 import { CycleGoals } from '@/components/cycle/CycleGoals';
 import { useTheme } from '@/hooks/useTheme';
 import { getLocalCalendarYear, localCalendarDayDate } from '@/utils/calendarDate';
+import {
+  CYCLE_LENGTH_DAYS,
+  PERIOD_DURATION_DAYS,
+  setupDaysFromText,
+} from '@/utils/cycle/preferences';
 import type { ContraceptionMethod, CycleGoal, CycleLifeStage } from '@/utils/cycle/types';
 
 import { DatePickerInput } from './modals/DatePickerInput';
@@ -45,6 +50,8 @@ export function EditCycleSetupData({
   );
   const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
   const [cycleLength, setCycleLength] = useState(initialData?.cycleLength ?? 28);
+  const [cycleLengthText, setCycleLengthText] = useState<string | null>(null);
+  const [periodDurationText, setPeriodDurationText] = useState<string | null>(null);
   const [cycleLengthKnown, setCycleLengthKnown] = useState(initialData?.cycleLengthKnown ?? true);
   const [periodDuration, setPeriodDuration] = useState(initialData?.periodDuration ?? 5);
   const [contraception, setContraception] = useState<ContraceptionMethod>(
@@ -127,18 +134,42 @@ export function EditCycleSetupData({
             <View className="mt-3 flex-row gap-4">
               <NumericInput
                 label={t('onboarding.cycleSetup.length.cycleLengthLabel')}
-                value={cycleLength.toString()}
-                onChangeText={(value) => setCycleLength(parseInt(value, 10) || 0)}
-                onIncrement={() => setCycleLength((value) => Math.min(120, value + 1))}
-                onDecrement={() => setCycleLength((value) => Math.max(15, value - 1))}
+                value={cycleLengthText ?? cycleLength.toString()}
+                onBlur={() => setCycleLengthText(null)}
+                onChangeText={(value) => {
+                  setCycleLengthText(value);
+                  setCycleLength((previous) =>
+                    setupDaysFromText(value, CYCLE_LENGTH_DAYS, previous)
+                  );
+                }}
+                onIncrement={() => {
+                  setCycleLengthText(null);
+                  setCycleLength((value) => Math.min(CYCLE_LENGTH_DAYS.max, value + 1));
+                }}
+                onDecrement={() => {
+                  setCycleLengthText(null);
+                  setCycleLength((value) => Math.max(CYCLE_LENGTH_DAYS.min, value - 1));
+                }}
                 unit={t('common.days.label')}
               />
               <NumericInput
                 label={t('onboarding.cycleSetup.length.periodDurationLabel')}
-                value={periodDuration.toString()}
-                onChangeText={(value) => setPeriodDuration(parseInt(value, 10) || 0)}
-                onIncrement={() => setPeriodDuration((value) => Math.min(30, value + 1))}
-                onDecrement={() => setPeriodDuration((value) => Math.max(1, value - 1))}
+                value={periodDurationText ?? periodDuration.toString()}
+                onBlur={() => setPeriodDurationText(null)}
+                onChangeText={(value) => {
+                  setPeriodDurationText(value);
+                  setPeriodDuration((previous) =>
+                    setupDaysFromText(value, PERIOD_DURATION_DAYS, previous)
+                  );
+                }}
+                onIncrement={() => {
+                  setPeriodDurationText(null);
+                  setPeriodDuration((value) => Math.min(PERIOD_DURATION_DAYS.max, value + 1));
+                }}
+                onDecrement={() => {
+                  setPeriodDurationText(null);
+                  setPeriodDuration((value) => Math.max(PERIOD_DURATION_DAYS.min, value - 1));
+                }}
                 unit={t('common.days.label')}
               />
             </View>
