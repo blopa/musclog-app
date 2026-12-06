@@ -1,0 +1,303 @@
+{
+  "description": "Real advertisements from one broadcast-only QN-family scale (manufacturer id 0xFFFF, data after the company id), captured 2026-12-06 with the dev scale-capture screen; a hand press, not a person. weightKg/status/address were decoded independently in Python.",
+  "idleAndRamp": [
+    {
+      "atMs": 93468,
+      "dataHex": "aabbed67394ab76b68000000ffffff020000004c6703b500",
+      "weightKg": 0.0,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 93633,
+      "dataHex": "aabbed67394ab76b69000000ffffff020000004c6703b600",
+      "weightKg": 0.0,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 94137,
+      "dataHex": "aabbed67394ab76b69000000ffffff020028004c6703b600",
+      "weightKg": 0.4,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 94140,
+      "dataHex": "aabbed67394ab76b69000000ffffff0200f0004c6703b700",
+      "weightKg": 2.4,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 94312,
+      "dataHex": "aabbed67394ab76b69000000ffffff020018014c6703b700",
+      "weightKg": 2.8,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 94467,
+      "dataHex": "aabbed67394ab76b69000000ffffff02001c024c6703b700",
+      "weightKg": 5.4,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 94632,
+      "dataHex": "aabbed67394ab76b69000000ffffff020030024c6703b700",
+      "weightKg": 5.6,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 94657,
+      "dataHex": "aabbed67394ab76b6a000000ffffff02004e024c6703b800",
+      "weightKg": 5.9,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 94805,
+      "dataHex": "aabbed67394ab76b6a000000ffffff020076024c6703b800",
+      "weightKg": 6.3,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 94973,
+      "dataHex": "aabbed67394ab76b6a000000ffffff0200a3024c6703b800",
+      "weightKg": 6.75,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 95133,
+      "dataHex": "aabbed67394ab76b6a000000ffffff0200c1024c6703b900",
+      "weightKg": 7.05,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 95309,
+      "dataHex": "aabbed67394ab76b6a000000ffffff0200da024c6703b900",
+      "weightKg": 7.3,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 95311,
+      "dataHex": "aabbed67394ab76b6a000000ffffff0200e9024c6703b900",
+      "weightKg": 7.45,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 95472,
+      "dataHex": "aabbed67394ab76b6a000000ffffff0200f3024c6703b900",
+      "weightKg": 7.55,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 95650,
+      "dataHex": "aabbed67394ab76b6b000000ffffff0200f8024c6703ba00",
+      "weightKg": 7.6,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 95825,
+      "dataHex": "aabbed67394ab76b6b000000ffffff020002034c6703ba00",
+      "weightKg": 7.7,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 95827,
+      "dataHex": "aabbed67394ab76b6b000000ffffff020007034c6703ba00",
+      "weightKg": 7.75,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 95984,
+      "dataHex": "aabbed67394ab76b6b000000ffffff020011034c6703ba00",
+      "weightKg": 7.85,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 96293,
+      "dataHex": "aabbed67394ab76b6b000000ffffff020016034c6703bb00",
+      "weightKg": 7.9,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    }
+  ],
+  "lockSequence": [
+    {
+      "atMs": 96293,
+      "dataHex": "aabbed67394ab76b6b000000ffffff020016034c6703bb00",
+      "weightKg": 7.9,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 96461,
+      "dataHex": "aabbed67394ab76b6b000000ffffff020011034c6703bb00",
+      "weightKg": 7.85,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 96657,
+      "dataHex": "aabbed67394ab76b6c000000ffffff020011034c6703bc00",
+      "weightKg": 7.85,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 96835,
+      "dataHex": "aabbed67394ab76b6c000000ffffff02000c034c6703bc00",
+      "weightKg": 7.8,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 97508,
+      "dataHex": "aabbed67394ab76b6c000000ffffff02000c034c6703bd00",
+      "weightKg": 7.8,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 98031,
+      "dataHex": "aabbed67394ab76b6d000000ffffff02000c034c6703be00",
+      "weightKg": 7.8,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 98526,
+      "dataHex": "aabbed67394ab76b6d000000ffffff02000c034c6703bf00",
+      "weightKg": 7.8,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 99060,
+      "dataHex": "aabbed67394ab76b6e000000ffffff02000c034c6703c000",
+      "weightKg": 7.8,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 100466,
+      "dataHex": "aabbed67394ab76b6f000000ffffff02000c034c6703bc00",
+      "weightKg": 7.8,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 100467,
+      "dataHex": "aabbed67394ab76b6f000000ffffff03000c034c6703bc00",
+      "weightKg": 7.8,
+      "status": 3,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 100653,
+      "dataHex": "aabbed67394ab76b70000000ffffff03000c034c6703bc00",
+      "weightKg": 7.8,
+      "status": 3,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 101641,
+      "dataHex": "aabbed67394ab76b71000000ffffff03000c034c6703bc00",
+      "weightKg": 7.8,
+      "status": 3,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 102640,
+      "dataHex": "aabbed67394ab76b72000000ffffff03000c034c6703bc00",
+      "weightKg": 7.8,
+      "status": 3,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 103657,
+      "dataHex": "aabbed67394ab76b73000000ffffff03000c034c6703bc00",
+      "weightKg": 7.8,
+      "status": 3,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 104655,
+      "dataHex": "aabbed67394ab76b74000000ffffff03000c034c6703bc00",
+      "weightKg": 7.8,
+      "status": 3,
+      "address": "ED:67:39:4A:B7:6B"
+    }
+  ],
+  "shortPress": [
+    {
+      "atMs": 29450,
+      "dataHex": "aabbed67394ab76bca060000ffffff020000004c67031b01",
+      "weightKg": 0.0,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 29682,
+      "dataHex": "aabbed67394ab76bca060000ffffff0200cb024c67031b01",
+      "weightKg": 7.15,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 29805,
+      "dataHex": "aabbed67394ab76bca060000ffffff0200d5024c67031b01",
+      "weightKg": 7.25,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 30079,
+      "dataHex": "aabbed67394ab76bcb060000ffffff0200fd024c67031c01",
+      "weightKg": 7.65,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 30213,
+      "dataHex": "aabbed67394ab76bcb060000ffffff020016034c67031c01",
+      "weightKg": 7.9,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 30473,
+      "dataHex": "aabbed67394ab76bcb060000ffffff0200ae014c67031c01",
+      "weightKg": 4.3,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 30586,
+      "dataHex": "aabbed67394ab76bcb060000ffffff020000004c67031d01",
+      "weightKg": 0.0,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    },
+    {
+      "atMs": 31109,
+      "dataHex": "aabbed67394ab76bcc060000ffffff020000004c67031e01",
+      "weightKg": 0.0,
+      "status": 2,
+      "address": "ED:67:39:4A:B7:6B"
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import { Platform, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { MasterLayout } from '@/components/MasterLayout';
 import { Button } from '@/components/theme/Button';
+import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { createScaleAdapters } from '@/services/scales/adapterRegistry';
 import { blePlxScaleRadio } from '@/services/scales/blePlxScaleRadio';
@@ -18,6 +19,7 @@ import {
 import type { GattSession, ScaleAdapterState, ScaleAdvertisement } from '@/services/scales/types';
 import { getAppBuildInfo } from '@/utils/appBuildInfo';
 import type { BluetoothAccess } from '@/utils/devices/bluetoothReadiness';
+import { createWeighInTracker, type WeighInTracker } from '@/utils/scales/broadcastWeighIn';
 import {
   advertisementFromScan,
   buildCaptureFile,
@@ -33,6 +35,7 @@ import {
   summarizeCapture,
 } from '@/utils/scales/captureLog';
 import { filterDevices } from '@/utils/scales/deviceFilter';
+import { decodeQnBroadcast, type QnBroadcastFrame } from '@/utils/scales/qnBroadcast';
 
 const CAPTURE_DIRECTORY_NAME = 'scale-capture';
 const ADVERTISEMENT_REPEAT_MS = 2000;
@@ -41,6 +44,15 @@ const CONNECT_TIMEOUT_MS = 20_000;
 const LIVE_CONNECT_TIMEOUT_MS = 15_000;
 const LIVE_IDLE_TIMEOUT_MS = 45_000;
 const MAX_LISTED_DEVICES = 40;
+const QN_COMPANY_ID = 0xffff;
+
+interface BroadcastState {
+  phase: 'waiting' | 'measuring' | 'locked';
+  weightKg: number | null;
+  locked: number[];
+}
+
+const INITIAL_BROADCAST: BroadcastState = { phase: 'waiting', weightKg: null, locked: [] };
 
 interface ListedDevice {
   address: string;
@@ -49,6 +61,25 @@ interface ListedDevice {
   count: number;
   hasManufacturerData: boolean;
   adapterName: string | null;
+}
+
+function broadcastHeadline(
+  broadcast: BroadcastState,
+  formatDecimal: (value: number, maxFractionDigits: number) => string
+): string {
+  if (broadcast.weightKg === null) {
+    return 'Waiting for the scale';
+  }
+
+  if (broadcast.phase === 'locked') {
+    return `Locked: ${formatDecimal(broadcast.weightKg, 2)} kg`;
+  }
+
+  if (broadcast.phase === 'measuring') {
+    return `Measuring: ${formatDecimal(broadcast.weightKg, 2)} kg`;
+  }
+
+  return 'Waiting for the scale';
 }
 
 function describeError(error: unknown): string {
@@ -77,7 +108,12 @@ export default function ScaleCaptureScreen() {
   const [status, setStatus] = useState('Nothing captured yet');
   const [savedUri, setSavedUri] = useState<string | null>(null);
   const [isSharingAvailable, setIsSharingAvailable] = useState(false);
+  const [broadcast, setBroadcast] = useState<BroadcastState>(INITIAL_BROADCAST);
+  const [seenBroadcast, setSeenBroadcast] = useState(false);
+  const { formatDecimal } = useFormatAppNumber();
 
+  const selectedRef = useRef<string | null>(null);
+  const trackersRef = useRef(new Map<string, WeighInTracker>());
   const startedAtRef = useRef(0);
   const eventsRef = useRef<CapturedEvent[]>([]);
   const lastAdvertisementRef = useRef(new Map<string, CapturedAdvertisement>());
@@ -176,6 +212,58 @@ export default function ScaleCaptureScreen() {
     }
   }, [note]);
 
+  useEffect(() => {
+    selectedRef.current = selected;
+  }, [selected]);
+
+  const selectDevice = useCallback((address: string) => {
+    trackersRef.current.clear();
+    setSeenBroadcast(false);
+    setBroadcast(INITIAL_BROADCAST);
+    setSelected(address);
+  }, []);
+
+  const handleBroadcastFrame = useCallback(
+    (address: string, frame: QnBroadcastFrame) => {
+      let tracker = trackersRef.current.get(address);
+      if (!tracker) {
+        tracker = createWeighInTracker();
+        trackersRef.current.set(address, tracker);
+      }
+
+      const event = tracker.push(frame);
+      setSeenBroadcast(true);
+      if (event?.kind === 'final') {
+        note(address, 'reading', {
+          message: 'broadcast-final',
+          values: { weightKg: event.weightKg, status: frame.status },
+        });
+      }
+
+      setBroadcast((current) => {
+        if (!event) {
+          return current;
+        }
+
+        if (event.kind === 'live') {
+          return { ...current, phase: 'measuring', weightKg: event.weightKg };
+        }
+
+        if (event.kind === 'final') {
+          return {
+            ...current,
+            phase: 'locked',
+            weightKg: event.weightKg,
+            locked: [...current.locked, event.weightKg],
+          };
+        }
+
+        return { ...current, phase: 'waiting', weightKg: null };
+      });
+    },
+    [note]
+  );
+
   const startScan = useCallback(() => {
     if (stopScanRef.current) {
       return;
@@ -187,6 +275,16 @@ export default function ScaleCaptureScreen() {
       serviceUuids: null,
       onAdvertisement: (advertisement) => {
         latestAdvertisementsRef.current.set(advertisement.address, advertisement);
+        if (
+          advertisement.manufacturerData?.companyId === QN_COMPANY_ID &&
+          advertisement.address === selectedRef.current
+        ) {
+          const frame = decodeQnBroadcast(advertisement.manufacturerData.data);
+          if (frame) {
+            handleBroadcastFrame(advertisement.address, frame);
+          }
+        }
+
         const captured = advertisementFromScan(advertisement, Date.now() - startedAtRef.current);
         const previous = lastAdvertisementRef.current.get(captured.address);
         if (isNewAdvertisementInfo(previous, captured, ADVERTISEMENT_REPEAT_MS)) {
@@ -211,7 +309,7 @@ export default function ScaleCaptureScreen() {
         note('scan', 'error', { message: code });
       },
     });
-  }, [adapters, note, record]);
+  }, [adapters, handleBroadcastFrame, note, record]);
 
   const profile = parseLiveProfile(heightText, ageText, sex, weightText);
   const selectedDevice = devices.find((device) => device.address === selected) ?? null;
@@ -484,7 +582,7 @@ export default function ScaleCaptureScreen() {
                 key={device.address}
                 label={`${device.label} · ${device.rssi ?? '?'} dBm · ${device.count}×${device.hasManufacturerData ? ' · mfr' : ''}${device.adapterName ? ` · ${device.adapterName}` : ''}`}
                 variant={selected === device.address ? 'accent' : 'outline'}
-                onPress={() => setSelected(device.address)}
+                onPress={() => selectDevice(device.address)}
               />
             ))}
           </View>
@@ -502,6 +600,36 @@ export default function ScaleCaptureScreen() {
           </View>
           {selected ? (
             <Text className="text-xs text-text-tertiary">Selected: {selected}</Text>
+          ) : null}
+
+          {selected ? (
+            <View className="gap-2 rounded-control border border-border-light bg-bg-primary p-3">
+              <Text className="text-lg font-semibold text-text-primary">
+                Broadcast read (no connection)
+              </Text>
+              {seenBroadcast ? (
+                <Text className="text-2xl font-bold text-text-primary">
+                  {broadcastHeadline(broadcast, formatDecimal)}
+                </Text>
+              ) : (
+                <Text className="text-sm text-text-secondary">
+                  No QN broadcast frames from this device yet
+                </Text>
+              )}
+              {broadcast.locked.length > 0 ? (
+                <Text className="text-sm text-text-primary">
+                  Locked readings:{' '}
+                  {broadcast.locked.map((kg) => `${formatDecimal(kg, 2)} kg`).join(', ')}
+                </Text>
+              ) : null}
+              <Text className="text-xs text-text-tertiary">
+                Keep the scan running, then press or step on the scale. Do not tap Connect:
+                connecting stops the scan.
+              </Text>
+              {scanning ? null : (
+                <Button label="Start scan" onPress={startScan} disabled={!accessGranted || busy} />
+              )}
+            </View>
           ) : null}
 
           {selected ? (
