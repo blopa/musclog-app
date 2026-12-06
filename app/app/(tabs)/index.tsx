@@ -657,6 +657,7 @@ export default function HomeScreen() {
         onCyclePress={() => router.navigate('/app/cycle')}
         {...(!isProduction() && {
           onDebugMenuPress: () => router.navigate('/app/test/debug'),
+          onDebugShortcutsPress: () => router.navigate('/app/test/debug-shortcuts'),
         })}
       />
 
