@@ -245,12 +245,13 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
     publish({ state: { kind: 'failed', reason } });
   }
 
-  function failChecksum(error: ChecksumError) {
+  function failChecksum(error: ChecksumError, origin: 'download' | 'import') {
     fail('checksum');
     reportAiEvent('local-model-checksum-mismatch', {
       model: manifest.id,
       revision: manifest.revision,
       file: error.path,
+      origin,
     });
   }
 
@@ -362,7 +363,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
     } catch (error) {
       if (stopOf(task) === null) {
         if (error instanceof ChecksumError) {
-          failChecksum(error);
+          failChecksum(error, 'download');
         } else {
           const status = error instanceof DownloadHttpError ? error.status : null;
           const message = error instanceof Error ? error.message : String(error);
@@ -523,7 +524,7 @@ function createLocalModelStore(config: LocalModelStoreConfig): LocalModelStoreIn
       }
 
       if (error instanceof ChecksumError) {
-        failChecksum(error);
+        failChecksum(error, 'import');
       } else {
         fail('storage');
         reportModelFailure(error, 'import');

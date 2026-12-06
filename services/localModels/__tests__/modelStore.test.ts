@@ -285,7 +285,7 @@ describe('starting a download', () => {
     expect([...mockFs.keys()].some((key) => key.includes('/.partial'))).toBe(false);
     expect(reportAiEvent).toHaveBeenCalledWith(
       'local-model-checksum-mismatch',
-      expect.objectContaining({ file: 'LFM2.5-VL-450M-Q4_0.gguf' })
+      expect.objectContaining({ file: 'LFM2.5-VL-450M-Q4_0.gguf', origin: 'download' })
     );
   });
 
