@@ -1,4 +1,5 @@
 import { AiCancelledError, OnDeviceUnavailableError } from '../aiErrors';
+import { reportAiEvent } from '../aiTelemetry';
 import { type CoachAIConfig, requestStructured, sendCoachMessage } from '../coachAI';
 import { getNutritionInsights } from '../coachFeatures';
 import { estimateNutritionFromPhoto, trackMeal } from '../coachMealEstimate';
@@ -28,6 +29,7 @@ jest.mock('../aiImage', () => ({
 
 jest.mock('../gemini', () => ({ configureBasicGenAI: jest.fn() }));
 jest.mock('../handleError', () => ({ handleError: jest.fn() }));
+jest.mock('../aiTelemetry', () => ({ reportAiEvent: jest.fn() }));
 jest.mock('../prompts', () => ({
   ...jest.requireActual('../prompts'),
   getChatMessagePromptContent: jest.fn().mockResolvedValue({ text: 'SYSTEM', sources: [] }),
@@ -340,6 +342,7 @@ describe('a chat reply that copies an earlier coach turn, on the downloaded engi
       .mockImplementationOnce(streaming(pplAnswer, signals))
       .mockImplementationOnce(streaming('Of course. What do you want to work on next?'));
     const seen: string[] = [];
+    jest.mocked(reportAiEvent).mockClear();
 
     const reply = await sendCoachMessage(gguf, history, 'that is all you can say?', 'general', {
       onText: (text) => seen.push(text),
@@ -347,6 +350,7 @@ describe('a chat reply that copies an earlier coach turn, on the downloaded engi
 
     expect(reply.msg4User).toBe('Of course. What do you want to work on next?');
     expect(mockStreamLocalMessage).toHaveBeenCalledTimes(2);
+    expect(reportAiEvent).not.toHaveBeenCalled();
     expect(signals[0].aborted).toBe(true);
     expect(seen.length).toBeGreaterThan(0);
     expect(seen.every((text) => !text.includes('pushing muscles'))).toBe(true);
