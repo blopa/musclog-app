@@ -32,6 +32,7 @@ import {
   serializeCaptureFile,
   summarizeCapture,
 } from '@/utils/scales/captureLog';
+import { filterDevices } from '@/utils/scales/deviceFilter';
 
 const CAPTURE_DIRECTORY_NAME = 'scale-capture';
 const ADVERTISEMENT_REPEAT_MS = 2000;
@@ -71,6 +72,7 @@ export default function ScaleCaptureScreen() {
   const [busy, setBusy] = useState(false);
   const [devices, setDevices] = useState<ListedDevice[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
+  const [deviceQuery, setDeviceQuery] = useState('');
   const [eventCount, setEventCount] = useState(0);
   const [status, setStatus] = useState('Nothing captured yet');
   const [savedUri, setSavedUri] = useState<string | null>(null);
@@ -214,6 +216,8 @@ export default function ScaleCaptureScreen() {
   const profile = parseLiveProfile(heightText, ageText, sex, weightText);
   const selectedDevice = devices.find((device) => device.address === selected) ?? null;
   const matchedAdapterName = selectedDevice?.adapterName ?? null;
+  const visibleDevices = filterDevices(deviceQuery, devices, selected);
+  const filterActive = deviceQuery.trim() !== '';
 
   const handleLiveEvent = useCallback(
     (address: string, event: LiveReadEvent) => {
@@ -460,10 +464,25 @@ export default function ScaleCaptureScreen() {
             <Text className="text-lg font-semibold text-text-primary">
               Nearby ({devices.length})
             </Text>
-            {devices.map((device) => (
+            <TextInput
+              value={deviceQuery}
+              onChangeText={setDeviceQuery}
+              placeholder="Filter devices: address, name or adapter"
+              autoCapitalize="none"
+              autoCorrect={false}
+              className="rounded-control border border-border-light bg-bg-primary p-3 text-text-primary"
+            />
+            {filterActive ? (
+              <Text className="text-xs text-text-tertiary">
+                {visibleDevices.length === 0
+                  ? 'No device matches the filter'
+                  : `Showing ${visibleDevices.length} of ${devices.length} devices`}
+              </Text>
+            ) : null}
+            {visibleDevices.map((device) => (
               <Button
                 key={device.address}
-                label={`${device.label} · ${device.rssi ?? '?'} dBm · ${device.count}×${device.hasManufacturerData ? ' · mfr' : ''}`}
+                label={`${device.label} · ${device.rssi ?? '?'} dBm · ${device.count}×${device.hasManufacturerData ? ' · mfr' : ''}${device.adapterName ? ` · ${device.adapterName}` : ''}`}
                 variant={selected === device.address ? 'accent' : 'outline'}
                 onPress={() => setSelected(device.address)}
               />
