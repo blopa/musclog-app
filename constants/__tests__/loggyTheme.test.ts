@@ -10,6 +10,7 @@ const {
   THEMED_COLOR_PATTERN,
   THEMED_LOGGY_CLASSES,
   applyLoggyColors,
+  loggyBackdropColors,
   loggyColorsForTheme,
   themedColor,
 } = require('../loggyTheme') as {
@@ -19,6 +20,7 @@ const {
   THEMED_COLOR_PATTERN: RegExp;
   THEMED_LOGGY_CLASSES: Record<string, string>;
   applyLoggyColors: (svg: string, colors: Record<string, string>) => string;
+  loggyBackdropColors: (colors: Record<string, string>) => Record<string, string>;
   loggyColorsForTheme: (themeId: string) => Record<string, string>;
   themedColor: (role: string) => string;
 };
@@ -202,5 +204,56 @@ describe('applyLoggyColors', () => {
     const second = svg.replace(THEMED_COLOR_PATTERN, 'x');
 
     expect(second).toBe(first);
+  });
+});
+
+describe('Loggy cameo backdrop colours', () => {
+  it.each(Object.keys(LOGGY_COLORS_BY_THEME))(
+    '%s gets wood, grain and ring as #rrggbb',
+    (themeId) => {
+      const colors = loggyBackdropColors(LOGGY_COLORS_BY_THEME[themeId]);
+
+      expect(Object.keys(colors).sort()).toEqual(['grain', 'ring', 'wood']);
+
+      for (const color of Object.values(colors)) {
+        expect(color).toMatch(/^#[0-9a-f]{6}$/);
+      }
+    }
+  );
+
+  it.each(Object.keys(LOGGY_COLORS_BY_THEME))(
+    '%s keeps wood lighter than grain and grain lighter than ring',
+    (themeId) => {
+      const { wood, grain, ring } = loggyBackdropColors(LOGGY_COLORS_BY_THEME[themeId]);
+
+      expect(luminance(wood)).toBeGreaterThan(luminance(grain));
+      expect(luminance(grain)).toBeGreaterThan(luminance(ring));
+    }
+  );
+
+  it.each(Object.keys(LOGGY_COLORS_BY_THEME))(
+    '%s keeps the hue of its body on wood and grain and of its shade on the ring',
+    (themeId) => {
+      const { body, shade } = LOGGY_COLORS_BY_THEME[themeId];
+      const { wood, grain, ring } = loggyBackdropColors(LOGGY_COLORS_BY_THEME[themeId]);
+
+      expect(circularDistance(hue(wood), hue(body))).toBeLessThanOrEqual(12);
+      expect(circularDistance(hue(grain), hue(body))).toBeLessThanOrEqual(12);
+      expect(circularDistance(hue(ring), hue(shade))).toBeLessThanOrEqual(12);
+    }
+  );
+
+  it('keeps the classic backdrop within 10 per channel of the hand-picked originals', () => {
+    const originals = { wood: '#e6f4ee', grain: '#d5ede0', ring: '#a6cdb9' };
+    const colors = loggyBackdropColors(LOGGY_CLASSIC);
+
+    for (const role of Object.keys(originals) as (keyof typeof originals)[]) {
+      for (const start of [1, 3, 5]) {
+        const actual = parseInt(colors[role].slice(start, start + 2), 16);
+        const expected = parseInt(originals[role].slice(start, start + 2), 16);
+
+        expect(Math.abs(actual - expected)).toBeLessThanOrEqual(10);
+      }
+    }
   });
 });

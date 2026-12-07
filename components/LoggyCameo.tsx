@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeOut, ZoomIn } from 'react-native-reanimated';
 
-import { LoggyCameoBackground } from '@/components/LoggyCameoBackground';
+import { LoggyCameoBackdrop } from '@/components/loggy/LoggyCameoBackdrop';
 import { LoggyPose, type LoggyPoseName, useLoggyVisible } from '@/components/LoggyPose';
 
 const CAMEO_VISIBLE_MS = 3200;
 const CENTER_FROM_TOP = '40%';
+const BACKDROP_SCALE = 1.35;
 
 type Props = {
   pose?: LoggyPoseName;
@@ -31,6 +32,8 @@ export function LoggyCameo({ pose = 'celebrating', height = 200 }: Props) {
     return null;
   }
 
+  const backdropSize = height * BACKDROP_SCALE;
+
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       {visible ? (
@@ -48,17 +51,20 @@ export function LoggyCameo({ pose = 'celebrating', height = 200 }: Props) {
           <View
             style={{
               position: 'absolute',
-              width: height * 1.35,
-              height: height * 1.35,
+              width: backdropSize,
+              height: backdropSize,
               left: '50%',
               top: '50%',
-              marginLeft: (-height * 1.35) / 2,
-              marginTop: (-height * 1.35) / 2,
+              marginLeft: -backdropSize / 2,
+              marginTop: -backdropSize / 2,
             }}
           >
-            <LoggyCameoBackground size={height * 1.35} />
+            <LoggyCameoBackdrop size={backdropSize} />
           </View>
-          <LoggyPose pose={pose} height={height} />
+          {/* CSS paints an absolute sibling over a static one, so on web Loggy needs a positioned View to stay above the backdrop. */}
+          <View style={{ position: 'relative' }}>
+            <LoggyPose pose={pose} height={height} />
+          </View>
         </Animated.View>
       ) : null}
     </View>
