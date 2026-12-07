@@ -346,7 +346,7 @@
     "@types/react-dom": "~19.3.0",
     "chroma-js": "^3.3.0",
     "clang-format": "^1.8.0",
-    "eas-cli": "27.11.0",
+    "eas-cli": "^28.2.0",
     "eslint": "9.39.5",
     "eslint-config-expo": "~58.0.4",
     "eslint-config-prettier": "10.1.9",
