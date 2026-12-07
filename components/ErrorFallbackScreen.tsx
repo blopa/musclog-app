@@ -5,7 +5,6 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { NotificationService } from '@/services/NotificationService';
 import { isProduction } from '@/utils/app';
-import { captureMessage } from '@/utils/sentry';
 
 type ErrorFallbackScreenProps = {
   error: unknown;
@@ -24,8 +23,6 @@ export function ErrorFallbackScreen({ error, resetError, errorInfo }: ErrorFallb
   }, []);
 
   const handleReload = useCallback(() => {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    captureMessage('User requested reload after error');
     if (resetError) {
       resetError();
     } else {
