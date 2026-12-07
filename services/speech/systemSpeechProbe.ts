@@ -36,7 +36,6 @@ function readSynchronously(): SystemSpeechCapabilities | null {
   }
 }
 
-// The native query returns a device-wide list, so no locale owns the shared refresh.
 async function readInstalledLocales(): Promise<readonly string[]> {
   try {
     const result = await loadSpeechModule().getSupportedLocales({});
