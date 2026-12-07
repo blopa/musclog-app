@@ -1,3 +1,4 @@
+import { isFoodSourceEnabled } from '@/constants/settings';
 import type { TFunction } from 'i18next';
 import {
   AlertTriangle,
@@ -457,7 +458,11 @@ export function FoodSearchModal({
   ]);
 
   const { apiLimit: openFoodLimit, usdaLimit } = useMemo(() => {
-    if (foodSearchSource === 'both') {
+    if (
+      isFoodSourceEnabled(foodSearchSource, 'openfood') &&
+      isFoodSourceEnabled(foodSearchSource, 'usda') &&
+      process.env.EXPO_PUBLIC_USDA_API_KEY
+    ) {
       return { apiLimit: 10, usdaLimit: 10 };
     }
 

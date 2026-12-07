@@ -57,7 +57,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 - "Scan barcode" is shown only when the owning screen supplies its handler; the food screen supplies it only when a camera exists.
 - "Track with ChatGPT or Claude" needs no in-app AI provider; it appears whenever the sheet is given its handler.
 - "Quick track meal", "Track meal", "Create custom food" and "Track from saved for later" need no AI and no camera.
-- Food search sources follow `food_search_source` (Open Food Facts, USDA, the Musclog barcode database, or local only).
+- Food search sources follow the independent Open Food Facts, USDA and Musclog switches stored in `food_search_source`; local foods remain available.
 
 ## Sub-features
 

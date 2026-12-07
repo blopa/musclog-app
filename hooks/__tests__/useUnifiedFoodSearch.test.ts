@@ -9,6 +9,14 @@ import { act, createElement, type ReactNode } from 'react';
 import { useUnifiedFoodSearch } from '@/hooks/useUnifiedFoodSearch';
 
 let mockFoodSearchSource = 'openfood';
+const originalUsdaKey = process.env.EXPO_PUBLIC_USDA_API_KEY;
+beforeEach(() => {
+  process.env.EXPO_PUBLIC_USDA_API_KEY = 'test-key';
+});
+afterAll(() => {
+  if (originalUsdaKey === undefined) delete process.env.EXPO_PUBLIC_USDA_API_KEY;
+  else process.env.EXPO_PUBLIC_USDA_API_KEY = originalUsdaKey;
+});
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),

@@ -252,7 +252,31 @@ export function parseWorkoutAutonomy(raw: string | null | undefined): WorkoutAut
   return raw === 'manual' || raw === 'suggest' ? raw : DEFAULT_WORKOUT_AUTONOMY;
 }
 
-export type FoodSearchSource = 'both' | 'openfood' | 'usda' | 'musclog' | 'none';
+export type FoodSearchProvider = 'openfood' | 'usda' | 'musclog';
+export type FoodSearchSource =
+  'both' | FoodSearchProvider | 'none' | 'openfood+usda' | 'openfood+musclog' | 'usda+musclog';
+
+const FOOD_SEARCH_PROVIDERS: FoodSearchProvider[] = ['openfood', 'usda', 'musclog'];
+
+export function isFoodSourceEnabled(
+  selection: FoodSearchSource,
+  provider: FoodSearchProvider
+): boolean {
+  return selection === 'both' || selection.split('+').includes(provider);
+}
+
+export function setFoodSourceEnabled(
+  selection: FoodSearchSource,
+  provider: FoodSearchProvider,
+  enabled: boolean
+): FoodSearchSource {
+  const selected = FOOD_SEARCH_PROVIDERS.filter((item) =>
+    item === provider ? enabled : isFoodSourceEnabled(selection, item)
+  );
+  if (selected.length === 3) return 'both';
+  if (selected.length === 0) return 'none';
+  return selected.join('+') as FoodSearchSource;
+}
 export type FoodSource = 'user' | 'usda' | 'ai' | 'openfood' | 'foundation' | 'musclog';
 export type ChartTooltipPosition = 'left' | 'right';
 export type NutritionLogHistoryDays = 'none' | '7' | '30' | '60' | '90';

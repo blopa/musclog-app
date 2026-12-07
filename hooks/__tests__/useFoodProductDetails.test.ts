@@ -6,9 +6,18 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { act, createElement, type ReactNode } from 'react';
 
+import { isFoodSourceEnabled, setFoodSourceEnabled } from '@/constants/settings';
 import { findAlternateBarcodeSource, useFoodProductDetails } from '@/hooks/useFoodProductDetails';
 
 let mockFoodSearchSource = 'both';
+const originalUsdaKey = process.env.EXPO_PUBLIC_USDA_API_KEY;
+beforeEach(() => {
+  process.env.EXPO_PUBLIC_USDA_API_KEY = 'test-key';
+});
+afterAll(() => {
+  if (originalUsdaKey === undefined) delete process.env.EXPO_PUBLIC_USDA_API_KEY;
+  else process.env.EXPO_PUBLIC_USDA_API_KEY = originalUsdaKey;
+});
 
 jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({ foodSearchSource: mockFoodSearchSource }),
@@ -103,6 +112,39 @@ describe('useFoodProductDetails', () => {
       await waitFor(() => expect(second.result.current.data?.status).toBe('success'));
     }
   );
+
+  it('uses only the enabled providers in a combined selection', async () => {
+    mockFoodSearchSource = 'openfood+musclog';
+    const { result } = renderHook(() => useFoodProductDetails('123'), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.data?.status).toBe('failure'));
+    expect(countCalls('openfood')).toBe(1);
+    expect(countCalls('musclog')).toBe(1);
+    expect(countCalls('usda')).toBe(0);
+  });
+
+  it('does not contact USDA without a key or when disabled for a direct ID', async () => {
+    delete process.env.EXPO_PUBLIC_USDA_API_KEY;
+    const { result } = renderHook(() => useFoodProductDetails(null, 42), {
+      wrapper: createWrapper(),
+    });
+    await waitFor(() => expect(result.current.data?.status).toBe('failure'));
+    expect(countCalls('usda')).toBe(0);
+  });
+
+  it('does not contact USDA for a direct ID when the source is disabled', async () => {
+    mockFoodSearchSource = 'openfood';
+    const { result } = renderHook(() => useFoodProductDetails(null, 42), {
+      wrapper: createWrapper(),
+    });
+    await waitFor(() => expect(result.current.data?.status).toBe('failure'));
+    expect(countCalls('usda')).toBe(0);
+  });
+
+  it('does not contact disabled alternate sources', async () => {
+    await findAlternateBarcodeSource('123', 'openfood', 'openfood+musclog');
+    expect(countCalls('usda')).toBe(0);
+    expect(countCalls('musclog')).toBe(1);
+  });
 
   it('retries an unreachable provider once', async () => {
     mockFoodSearchSource = 'openfood';
@@ -242,7 +284,23 @@ describe('findAlternateBarcodeSource', () => {
   it('skips the current source and ignores a provider that is unreachable', async () => {
     behaviors = { openfood: 'found', usda: 'offline', musclog: 'missing' };
 
-    await expect(findAlternateBarcodeSource('123', 'openfood')).resolves.toBeNull();
+    await expect(findAlternateBarcodeSource('123', 'openfood', 'both')).resolves.toBeNull();
     expect(countCalls('openfood')).toBe(0);
+  });
+});
+
+describe('food source selections', () => {
+  it('preserves legacy choices and supports toggling every provider', () => {
+    expect(
+      ['openfood', 'usda', 'musclog'].map((source) =>
+        isFoodSourceEnabled('both', source as 'openfood' | 'usda' | 'musclog')
+      )
+    ).toEqual([true, true, true]);
+    expect(setFoodSourceEnabled('both', 'usda', false)).toBe('openfood+musclog');
+    expect(setFoodSourceEnabled('openfood+musclog', 'openfood', false)).toBe('musclog');
+    expect(setFoodSourceEnabled('musclog', 'musclog', false)).toBe('none');
+    expect(setFoodSourceEnabled('none', 'usda', true)).toBe('usda');
+    expect(setFoodSourceEnabled('usda', 'openfood', true)).toBe('openfood+usda');
+    expect(setFoodSourceEnabled('openfood+usda', 'musclog', true)).toBe('both');
   });
 });

@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 
 import { findAlternateBarcodeSource } from '@/hooks/useFoodProductDetails';
+import { useSettings } from '@/hooks/useSettings';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import {
   type BarcodeSearchProduct,
@@ -26,6 +27,7 @@ export function useAlternateBarcodeSource({
   errorContext,
   onExhausted,
 }: UseAlternateBarcodeSourceParams) {
+  const { foodSearchSource } = useSettings();
   const [refetchedProductDetails, setRefetchedProductDetails] =
     useSubModalState<ProductDetailsQueryData | null>(visible, null);
   const [isRefetchingSource, setIsRefetchingSource] = useSubModalVisibility(visible);
@@ -42,7 +44,7 @@ export function useAlternateBarcodeSource({
     const currentSource = inferBarcodeNutritionSource(effectiveDetails, productFromSearch);
 
     try {
-      const found = await findAlternateBarcodeSource(barcode, currentSource);
+      const found = await findAlternateBarcodeSource(barcode, currentSource, foodSearchSource);
       if (found) {
         setAlternateSourceLookupFailed(false);
         setRefetchedProductDetails(found);
@@ -59,6 +61,7 @@ export function useAlternateBarcodeSource({
     }
   }, [
     barcode,
+    foodSearchSource,
     productDetails,
     productFromSearch,
     refetchedProductDetails,

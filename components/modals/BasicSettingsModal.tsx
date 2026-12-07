@@ -2,14 +2,11 @@ import {
   Apple,
   ChevronRight,
   Dumbbell,
-  Globe,
   Heart,
   Languages,
-  Leaf,
   RefreshCw,
   Ruler,
   Scale,
-  Search,
 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -19,11 +16,10 @@ import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPo
 import { SettingsCard } from '@/components/cards/SettingsCard';
 import { Button } from '@/components/theme/Button';
 import { ListGroup } from '@/components/theme/ListGroup';
-import { PickerButton } from '@/components/theme/PickerButton';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { SETTINGS } from '@/constants/settingDefinitions';
-import { type EnergyUnit, type FoodSearchSource } from '@/constants/settings';
+import { isFoodSourceEnabled, setFoodSourceEnabled, type EnergyUnit } from '@/constants/settings';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { CatalogueTranslationService } from '@/database/services/CatalogueTranslationService';
 import SettingsService from '@/database/services/SettingsService';
@@ -87,7 +83,6 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
     void SettingsService.set(SETTINGS.energyUnit, next);
   };
 
-  const [foodSearchMenuVisible, setFoodSearchMenuVisible] = useState(false);
   const [languageMenuVisible, setLanguageMenuVisible] = useState(false);
   const [translateConfirmVisible, setTranslateConfirmVisible] = useState(false);
   const [translateKind, setTranslateKind] = useState<CatalogueKind>('foods');
@@ -102,64 +97,44 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
 
   const hasUsdaApiKey = !!process.env.EXPO_PUBLIC_USDA_API_KEY;
 
-  const foodSearchMenuItems: BottomPopUpMenuItem[] = [
-    ...(hasUsdaApiKey
-      ? [
-          {
-            icon: Search,
-            iconColor: theme.colors.accent.primary,
-            title: t('settings.basicSettings.foodSearchBoth'),
-            description: t('settings.basicSettings.foodSearchBothDescription'),
-            onPress: () => handleChange('foodSearchSource', 'both'),
-          },
-        ]
-      : []),
+  const selectedFoodSources = foodSearchSource ?? 'both';
+  const foodSourceItems = [
     {
-      icon: Globe,
-      iconColor: theme.colors.status.info,
-      title: t('settings.basicSettings.foodSearchOpenFoodFacts'),
-      description: t('settings.basicSettings.foodSearchOpenFoodFactsDescription'),
-      onPress: () => handleChange('foodSearchSource', 'openfood'),
-    },
-    ...(hasUsdaApiKey
-      ? [
-          {
-            icon: Leaf,
-            iconColor: theme.colors.status.success,
-            title: t('settings.basicSettings.foodSearchUSDA'),
-            description: t('settings.basicSettings.foodSearchUSDADescription'),
-            onPress: () => handleChange('foodSearchSource', 'usda'),
-          },
-        ]
-      : []),
-    {
-      icon: Dumbbell,
-      iconColor: theme.colors.accent.primary,
-      title: t('settings.basicSettings.foodSearchMusclog'),
-      description: t('settings.basicSettings.foodSearchMusclogDescription'),
-      onPress: () => handleChange('foodSearchSource', 'musclog'),
+      key: 'openfood',
+      label: t('settings.basicSettings.foodSearchOpenFoodFacts'),
+      subtitle: t('settings.basicSettings.foodSearchOpenFoodFactsDescription'),
+      value: isFoodSourceEnabled(selectedFoodSources, 'openfood'),
+      onValueChange: (value: boolean) =>
+        handleChange(
+          'foodSearchSource',
+          setFoodSourceEnabled(selectedFoodSources, 'openfood', value)
+        ),
     },
     {
-      icon: Scale,
-      iconColor: theme.colors.text.secondary,
-      title: t('settings.basicSettings.foodSearchNone'),
-      description: t('settings.basicSettings.foodSearchNoneDescription'),
-      onPress: () => handleChange('foodSearchSource', 'none'),
+      key: 'usda',
+      label: t('settings.basicSettings.foodSearchUSDA'),
+      subtitle: t(
+        hasUsdaApiKey
+          ? 'settings.basicSettings.foodSearchUSDADescription'
+          : 'settings.basicSettings.foodSearchUSDAKeyRequired'
+      ),
+      value: hasUsdaApiKey && isFoodSourceEnabled(selectedFoodSources, 'usda'),
+      disabled: !hasUsdaApiKey,
+      onValueChange: (value: boolean) =>
+        handleChange('foodSearchSource', setFoodSourceEnabled(selectedFoodSources, 'usda', value)),
+    },
+    {
+      key: 'musclog',
+      label: t('settings.basicSettings.foodSearchMusclog'),
+      subtitle: t('settings.basicSettings.foodSearchMusclogDescription'),
+      value: isFoodSourceEnabled(selectedFoodSources, 'musclog'),
+      onValueChange: (value: boolean) =>
+        handleChange(
+          'foodSearchSource',
+          setFoodSourceEnabled(selectedFoodSources, 'musclog', value)
+        ),
     },
   ];
-
-  const effectiveFoodSearchSource: FoodSearchSource =
-    !hasUsdaApiKey && (foodSearchSource === 'usda' || foodSearchSource === 'both')
-      ? 'openfood'
-      : ((foodSearchSource ?? (hasUsdaApiKey ? 'both' : 'openfood')) as FoodSearchSource);
-
-  const foodSearchLabel = {
-    both: t('settings.basicSettings.foodSearchBoth'),
-    openfood: t('settings.basicSettings.foodSearchOpenFoodFacts'),
-    usda: t('settings.basicSettings.foodSearchUSDA'),
-    musclog: t('settings.basicSettings.foodSearchMusclog'),
-    none: t('settings.basicSettings.foodSearchNone'),
-  }[effectiveFoodSearchSource];
 
   const currentLanguageLabel =
     languageLabels[language ?? EN_US] ?? language ?? t('untranslated.en-us');
@@ -290,24 +265,15 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
           </View>
         </View>
 
-        {foodSearchMenuItems.length > 1 ? (
-          <View
-            style={{
-              marginHorizontal: theme.spacing.padding.base,
-            }}
-          >
-            <Text className="mb-3 px-5 text-lg font-semibold text-text-primary">
-              {t('settings.basicSettings.foodSearchSource')}
-            </Text>
-            <View className="gap-2">
-              <PickerButton
-                label={foodSearchLabel}
-                icon={<Search size={theme.iconSize.lg} color={theme.colors.text.secondary} />}
-                onPress={() => setFoodSearchMenuVisible(true)}
-              />
-            </View>
-          </View>
-        ) : null}
+        <View style={{ marginHorizontal: theme.spacing.padding.base }}>
+          <Text className="mb-3 px-5 text-lg font-semibold text-text-primary">
+            {t('settings.basicSettings.foodSearchSource')}
+          </Text>
+          <Text className="mb-3 px-5 text-sm text-text-secondary">
+            {t('settings.basicSettings.foodSearchLocalAlways')}
+          </Text>
+          <ToggleInput items={foodSourceItems} />
+        </View>
 
         <View
           style={{
@@ -423,12 +389,6 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
           </Text>
         </View>
       </View>
-      <BottomPopUpMenu
-        visible={foodSearchMenuVisible}
-        onClose={() => setFoodSearchMenuVisible(false)}
-        title={t('settings.basicSettings.foodSearchSource')}
-        items={foodSearchMenuItems}
-      />
       <BottomPopUpMenu
         visible={languageMenuVisible}
         onClose={() => setLanguageMenuVisible(false)}

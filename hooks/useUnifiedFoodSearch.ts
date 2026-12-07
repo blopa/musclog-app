@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { isFoodSourceEnabled } from '@/constants/settings';
 import type Food from '@/database/models/Food';
 import { type FoodLabels } from '@/database/models/Food';
 import {
@@ -82,10 +83,9 @@ export function useUnifiedFoodSearch({
   const [accumulatedUsdaResults, setAccumulatedUsdaResults] = useState<USDAFood[]>([]);
   const [usdaCompleted, setUsdaCompleted] = useState(false);
 
-  const includeOpenFood =
-    foodSearchSource !== 'none' && (foodSearchSource === 'both' || foodSearchSource === 'openfood');
+  const includeOpenFood = isFoodSourceEnabled(foodSearchSource, 'openfood');
   const includeUSDA =
-    foodSearchSource !== 'none' && (foodSearchSource === 'both' || foodSearchSource === 'usda');
+    !!process.env.EXPO_PUBLIC_USDA_API_KEY && isFoodSourceEnabled(foodSearchSource, 'usda');
 
   useEffect(() => {
     if (debounceTimerRef.current) {
