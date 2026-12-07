@@ -10,7 +10,7 @@ tags: ['Musclog', 'React Native', 'Expo', 'Voice', 'Privacy', 'Open Source']
 
 On Android, that audio could be lost. The end of a sentence is often the part that matters, such as the meal in “copy yesterday's breakfast” or the unit in “I weigh 82.4 kilos”.
 
-Musclog uses [expo-speech-recognition](https://github.com/jamsch/expo-speech-recognition), which gives React Native one API over the Android, iOS and web recognizers. This post is about the [patch I apply to version 58.0.1](https://github.com/blopa/musclog-app/blob/main/patches/expo-speech-recognition+58.0.1.patch).
+Musclog uses [expo-speech-recognition](https://github.com/jamsch/expo-speech-recognition), which gives React Native one API over the Android, iOS and web recognizers. This post is about the [patch I apply to version 58.0.1](https://github.com/blopa/musclog-app/blob/8ebd07e7d17d5a220d2530040e59bc88a89a3e81/patches/expo-speech-recognition+58.0.1.patch).
 
 ## Who owns the microphone
 
