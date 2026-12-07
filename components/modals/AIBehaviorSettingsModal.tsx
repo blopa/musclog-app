@@ -1,5 +1,3 @@
-import { handleError } from '@/utils/handleError';
-
 import { Apple, ChevronRight, Dumbbell, Mic, Settings2 } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -25,6 +23,7 @@ import { useSpeechAvailability } from '@/hooks/useSpeechAvailability';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { AI_IMAGE_TIER_ORDER, type AiImageTier } from '@/utils/aiImagePlan';
+import { handleError } from '@/utils/handleError';
 import { isSpeechReady, speechCanBeSetUp } from '@/utils/speechAvailability';
 
 import { AiCustomPromptsModal } from './AiCustomPromptsModal';

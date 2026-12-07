@@ -1,5 +1,3 @@
-import { handleError } from '@/utils/handleError';
-
 import {
   Activity,
   Apple,
@@ -27,6 +25,7 @@ import { type PauseChoice, useNotificationPreferences } from '@/hooks/useNotific
 import { useTheme } from '@/hooks/useTheme';
 import { refreshAllNotifications } from '@/services/notificationRefresh';
 import { NotificationService } from '@/services/NotificationService';
+import { handleError } from '@/utils/handleError';
 import {
   ACCOUNTABILITY_STYLES,
   type AccountabilityStyle,

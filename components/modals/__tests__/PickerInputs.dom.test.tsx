@@ -3,10 +3,12 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { DatePickerInput } from '@/components/modals/DatePickerInput';
 import { TimePickerInput } from '@/components/modals/TimePickerInput';
 
+let mockDateFnsLocale: unknown;
+
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-jest.mock('@/hooks/useDateFnsLocale', () => ({ useDateFnsLocale: () => undefined }));
+jest.mock('@/hooks/useDateFnsLocale', () => ({ useDateFnsLocale: () => mockDateFnsLocale }));
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => ({
     iconSize: { xs: 16, sm: 20, md: 24 },
@@ -74,5 +76,40 @@ describe.each([
     expect(onClear).toHaveBeenCalledTimes(1);
     expect(onPress).not.toHaveBeenCalled();
     expect(clear.parentElement?.closest('button, [role="button"]')).toBeNull();
+  });
+});
+
+describe('DatePickerInput in a non-US locale', () => {
+  beforeEach(() => {
+    mockDateFnsLocale = require('date-fns/locale').de;
+  });
+
+  afterEach(() => {
+    mockDateFnsLocale = undefined;
+  });
+
+  it('shows the stacked date day-first', () => {
+    render(<DatePickerInput selectedDate={selected} onPress={jest.fn()} variant="default" />);
+
+    expect(screen.getByText('15. Januar 2020')).toBeTruthy();
+  });
+
+  it('shows the single-line date day-first', () => {
+    render(
+      <DatePickerInput
+        selectedDate={selected}
+        onPress={jest.fn()}
+        variant="default"
+        dateDisplay="single-line"
+      />
+    );
+
+    expect(screen.getByText('15. Jan. 2020')).toBeTruthy();
+  });
+
+  it('shows the inline navigation date day-first', () => {
+    render(<DatePickerInput selectedDate={selected} onPress={jest.fn()} variant="inlineNav" />);
+
+    expect(screen.getByText('15. Jan. 2020')).toBeTruthy();
   });
 });

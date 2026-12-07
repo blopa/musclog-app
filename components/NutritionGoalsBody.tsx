@@ -43,12 +43,12 @@ import { useTheme } from '@/hooks/useTheme';
 import { useUser } from '@/hooks/useUser';
 import i18n from '@/lang/lang';
 import { localDayStartMs } from '@/utils/calendarDate';
-import { handleError } from '@/utils/handleError';
 import {
   type ResolvedMacros,
   resolveDynamicGoalPreview,
   resolveGoalTrajectoryCalories,
 } from '@/utils/dynamicNutritionTarget';
+import { handleError } from '@/utils/handleError';
 import {
   bmiFromWeightAndHeightM,
   calculateMacros,
@@ -403,9 +403,15 @@ export function NutritionGoalsBody({
   useEffect(() => {
     void UserMetricService.getLatest('height')
       .then(async (metric) => {
-        if (!metric) return;
+        if (!metric) {
+          return;
+        }
+
         const dec = await metric.getDecrypted();
-        if (dec == null) return;
+        if (dec == null) {
+          return;
+        }
+
         const cm = storedHeightToCm(dec.value, dec.unit);
         setUserHeightM(convert(cm, 'cm').to('m') as number);
       })
@@ -417,9 +423,14 @@ export function NutritionGoalsBody({
   useEffect(() => {
     void UserMetricService.getLatest('weight')
       .then(async (metric) => {
-        if (!metric) return;
+        if (!metric) {
+          return;
+        }
+
         const dec = await metric.getDecrypted();
-        if (dec != null) setLatestWeightKg(storedWeightToKg(dec.value, dec.unit));
+        if (dec != null) {
+          setLatestWeightKg(storedWeightToKg(dec.value, dec.unit));
+        }
       })
       .catch((error: unknown) => {
         void handleError(error, 'NutritionGoalsBody.loadWeight', { showSnackbar: false });
@@ -427,9 +438,14 @@ export function NutritionGoalsBody({
 
     void UserMetricService.getLatest('body_fat')
       .then(async (metric) => {
-        if (!metric) return;
+        if (!metric) {
+          return;
+        }
+
         const dec = await metric.getDecrypted();
-        if (dec != null) setLatestBodyFatPercent(dec.value);
+        if (dec != null) {
+          setLatestBodyFatPercent(dec.value);
+        }
       })
       .catch((error: unknown) => {
         void handleError(error, 'NutritionGoalsBody.loadBodyFat', { showSnackbar: false });

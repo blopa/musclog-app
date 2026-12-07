@@ -1,5 +1,3 @@
-import { handleError } from '@/utils/handleError';
-
 import { BarChart3, Clock, Flame } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +9,7 @@ import { useSessionTotalTime } from '@/hooks/useSessionTotalTime';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { NotificationService } from '@/services/NotificationService';
+import { handleError } from '@/utils/handleError';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import { formatDuration } from '@/utils/workout';
 

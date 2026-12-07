@@ -1,5 +1,3 @@
-import { handleError } from '@/utils/handleError';
-
 import {
   AlignLeft,
   BarChart,
@@ -85,6 +83,7 @@ import { foodRecordDisplayQuality } from '@/utils/foodDisplayQuality';
 import { parseVolumeUnit, type VolumeEntry } from '@/utils/foodVolume';
 import { formatAppRoundedDecimal } from '@/utils/formatAppNumber';
 import { formatDisplayGrams } from '@/utils/formatDisplayWeight';
+import { handleError } from '@/utils/handleError';
 import {
   applyInferredCaloriesFromMacrosIfNeeded,
   inferCaloriesFromMacrosPer100g,

@@ -57,7 +57,7 @@ export function DatePickerInput({
     } else if (isYesterday(selectedDate)) {
       display = t('datePicker.yesterday');
     } else {
-      display = format(selectedDate, 'MMM d, yyyy', { locale: dateFnsLocale });
+      display = format(selectedDate, 'PP', { locale: dateFnsLocale });
     }
 
     return (
@@ -136,7 +136,7 @@ export function DatePickerInput({
               >
                 {isSameDay(selectedDate, new Date())
                   ? t('food.foodDetails.today')
-                  : format(selectedDate, 'MMM d, yyyy', { locale: dateFnsLocale })}
+                  : format(selectedDate, 'PP', { locale: dateFnsLocale })}
               </Text>
             ) : null}
             {!showUnsetPlaceholder && !singleLine ? (
@@ -149,7 +149,7 @@ export function DatePickerInput({
                     : format(selectedDate, 'EEEE', { locale: dateFnsLocale })}
                 </Text>
                 <Text className={`text-xs text-text-secondary ${alignDateEnd ? 'text-right' : ''}`}>
-                  {format(selectedDate, 'MMMM d, yyyy', { locale: dateFnsLocale })}
+                  {format(selectedDate, 'PPP', { locale: dateFnsLocale })}
                 </Text>
               </>
             ) : null}

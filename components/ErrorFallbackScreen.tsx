@@ -1,5 +1,3 @@
-import { handleError } from '@/utils/handleError';
-
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +5,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { NotificationService } from '@/services/NotificationService';
 import { isProduction } from '@/utils/app';
+import { handleError } from '@/utils/handleError';
 
 type ErrorFallbackScreenProps = {
   error: unknown;

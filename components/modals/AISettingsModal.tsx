@@ -1,5 +1,3 @@
-import { handleError } from '@/utils/handleError';
-
 import { Bot, ChevronDown, Settings2 } from 'lucide-react-native';
 import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -37,6 +35,7 @@ import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { needsFreeTierConsent } from '@/utils/aiConsent';
 import { type AiKeyTestResult, testApiKey } from '@/utils/aiKeyTest';
+import { handleError } from '@/utils/handleError';
 import {
   effectiveUseMusclogGateway,
   isMusclogGatewayAvailable,

@@ -1,5 +1,3 @@
-import { handleError } from '@/utils/handleError';
-
 import { Q } from '@nozbe/watermelondb';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
@@ -51,6 +49,7 @@ import {
   getMuscleGroupTranslationKey,
 } from '@/utils/exerciseTranslation';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
+import { handleError } from '@/utils/handleError';
 import { summarizeOneRepMaxTrend } from '@/utils/oneRepMaxTrend';
 import { isStrengthGraded } from '@/utils/strengthGradedLifts';
 import { getWeightUnitI18nKey } from '@/utils/units';

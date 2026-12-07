@@ -1,8 +1,4 @@
-import { handleError } from '@/utils/handleError';
-
-import type { Locale } from 'date-fns';
-import { format, isThisWeek, isToday, isYesterday, subMonths, subYears } from 'date-fns';
-import type { TFunction } from 'i18next';
+import { format, subMonths, subYears } from 'date-fns';
 import { Calendar, Clock, Plus, SlidersHorizontal } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -25,6 +21,8 @@ import { useUserMetrics } from '@/hooks/useUserMetrics';
 import { MetricType as AppMetricType } from '@/services/healthDataTransform';
 import { localDayKeyPlusCalendarDaysFromNow, localDayStartMs } from '@/utils/calendarDate';
 import { getXAxisLabels } from '@/utils/chartUtils';
+import { formatMetricEntryDate } from '@/utils/formatDateLabels';
+import { handleError } from '@/utils/handleError';
 import { kgToDisplay, storedHeightToCm, storedWeightToKg } from '@/utils/unitConversion';
 
 import AddUserMetricEntryModal from './AddUserMetricEntryModal';
@@ -55,25 +53,6 @@ type MetricData = {
   unit: string;
   label: string;
 };
-
-function formatRelativeDate(timestamp: number, t: TFunction, locale: Locale): string {
-  const date = new Date(timestamp);
-  const timeStr = format(date, 'hh:mm a', { locale });
-
-  if (isToday(date)) {
-    return `${t('bodyMetrics.dateFormats.today')}, ${timeStr}`;
-  }
-
-  if (isYesterday(date)) {
-    return `${t('bodyMetrics.dateFormats.yesterday')}, ${timeStr}`;
-  }
-
-  if (isThisWeek(date)) {
-    return `${format(date, 'EEE', { locale })}, ${timeStr}`;
-  }
-
-  return format(date, 'MMM d, hh:mm a', { locale });
-}
 
 type BodyMetricsHistoryModalProps = {
   visible: boolean;
@@ -305,7 +284,7 @@ export default function BodyMetricsHistoryModal({
 
         entries.push({
           id: metric.id,
-          date: formatRelativeDate(d.date, t, dateFnsLocale),
+          date: formatMetricEntryDate(d.date, t, dateFnsLocale),
           value: valueStr,
           change,
           changeType,

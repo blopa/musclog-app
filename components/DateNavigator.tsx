@@ -1,5 +1,3 @@
-import { handleError } from '@/utils/handleError';
-
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +5,7 @@ import { Pressable, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
 import { localCalendarDayDate, localCalendarDayPlusDays } from '@/utils/calendarDate';
+import { handleError } from '@/utils/handleError';
 
 import { DatePickerInput } from './modals/DatePickerInput';
 import { type DatePickerDayStatus, DatePickerModal } from './modals/DatePickerModal';

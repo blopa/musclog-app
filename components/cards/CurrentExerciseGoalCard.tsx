@@ -1,5 +1,3 @@
-import { handleError } from '@/utils/handleError';
-
 import { Dumbbell, Eye, Pencil, RefreshCw, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +12,7 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
+import { handleError } from '@/utils/handleError';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
 import { GenericCard } from './GenericCard';

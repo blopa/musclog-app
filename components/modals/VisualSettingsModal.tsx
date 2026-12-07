@@ -1,5 +1,3 @@
-import { handleError } from '@/utils/handleError';
-
 import {
   BarChart3,
   Beef,
@@ -73,6 +71,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useSpeechAvailability } from '@/hooks/useSpeechAvailability';
 import { useTheme } from '@/hooks/useTheme';
 import { syncAppIconWithTheme } from '@/services/themeAppIcon';
+import { handleError } from '@/utils/handleError';
 import {
   binaryToSelectedMacros,
   NUTRITION_DISPLAY_MACROS,

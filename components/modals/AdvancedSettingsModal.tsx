@@ -1,5 +1,3 @@
-import { handleError } from '@/utils/handleError';
-
 import {
   Activity,
   AlertTriangle,
@@ -23,6 +21,7 @@ import { SectionLabel } from '@/components/theme/SectionLabel';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
 import { useTheme } from '@/hooks/useTheme';
+import { handleError } from '@/utils/handleError';
 
 import { ConfirmationModal } from './ConfirmationModal';
 import { FullScreenModal } from './FullScreenModal';

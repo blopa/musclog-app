@@ -1,5 +1,3 @@
-import { handleError } from '@/utils/handleError';
-
 import { Search, SlidersHorizontal, Trophy } from 'lucide-react-native';
 import { memo, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +10,7 @@ import { type MuscleGroup } from '@/database/models';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { useWorkoutHistory } from '@/hooks/useWorkoutHistory';
+import { handleError } from '@/utils/handleError';
 import { type WorkoutHistoryItem } from '@/utils/workoutHistory';
 
 import { FullScreenModal } from './FullScreenModal';

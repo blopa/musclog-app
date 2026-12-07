@@ -1,5 +1,3 @@
-import { handleError } from '@/utils/handleError';
-
 import { animated, config, useSpring } from '@react-spring/web';
 import {
   forwardRef,
@@ -11,6 +9,8 @@ import {
   useState,
 } from 'react';
 import { View } from 'react-native';
+
+import { handleError } from '@/utils/handleError';
 
 import type { PagerViewRef } from './types';
 

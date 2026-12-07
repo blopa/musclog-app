@@ -1,10 +1,9 @@
-import { handleError } from '@/utils/handleError';
-
 import confetti from 'canvas-confetti';
 import { useEffect } from 'react';
 
 import { LoggyCameo } from '@/components/LoggyCameo';
 import type { LoggyPoseName } from '@/components/LoggyPose';
+import { handleError } from '@/utils/handleError';
 
 type Props = {
   withLoggy?: boolean;

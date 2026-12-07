@@ -1,5 +1,3 @@
-import { handleError } from '@/utils/handleError';
-
 import { Flame } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +6,7 @@ import { View } from 'react-native';
 import { InfoCard } from '@/components/cards/InfoCard';
 import { useWorkoutFueling } from '@/hooks/useWorkoutFueling';
 import { getDismissedInsights, setInsightDismissed } from '@/utils/activeWorkoutStorage';
+import { handleError } from '@/utils/handleError';
 
 export function WorkoutSessionInsights({ logId, startedAt }: { logId: string; startedAt: number }) {
   const { t } = useTranslation();

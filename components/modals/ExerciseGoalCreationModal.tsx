@@ -1,5 +1,3 @@
-import { handleError } from '@/utils/handleError';
-
 import { addMonths } from 'date-fns';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Dumbbell, Lightbulb, Minus, Plus, Search, TrendingUp, User } from 'lucide-react-native';
@@ -35,6 +33,7 @@ import {
   getExerciseTypeTranslationKey,
   getMuscleGroupTranslationKey,
 } from '@/utils/exerciseTranslation';
+import { handleError } from '@/utils/handleError';
 import { displayToKg, kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
 

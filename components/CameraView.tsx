@@ -1,5 +1,3 @@
-import { handleError } from '@/utils/handleError';
-
 import {
   forwardRef,
   ReactNode,
@@ -33,6 +31,7 @@ import { captureWithSnapshotLadder } from '@/components/cameraShutter';
 import { runCameraWarmUp } from '@/components/cameraWarmUp';
 import { readHasCamera, usableCameraDevices } from '@/utils/cameraAvailability';
 import { toFileUri } from '@/utils/file';
+import { handleError } from '@/utils/handleError';
 
 export type CameraViewRef = {
   takePictureAsync: () => Promise<{ uri: string }>;

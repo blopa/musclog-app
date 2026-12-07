@@ -1,5 +1,3 @@
-import { handleError } from '@/utils/handleError';
-
 import { Download, Share2 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +10,7 @@ import { WorkoutMusclesDetails } from '@/components/WorkoutMusclesDetails';
 import { useChartCapture } from '@/hooks/useChartCapture';
 import { useTheme } from '@/hooks/useTheme';
 import { type BleWorkoutSample, readBleDataPointsFile } from '@/utils/bleWorkoutDataStorage';
+import { handleError } from '@/utils/handleError';
 import type { VolumeTrend } from '@/utils/volumeTrend';
 
 import { FullScreenModal } from './FullScreenModal';

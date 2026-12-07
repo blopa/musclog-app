@@ -1,5 +1,3 @@
-import { handleError } from '@/utils/handleError';
-
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Linking, Platform, Text, View } from 'react-native';
@@ -29,6 +27,7 @@ import { useTheme } from '@/hooks/useTheme';
 import type { Theme } from '@/theme';
 import { MINIMUM_CLOUD_AI_AGE } from '@/utils/ageGate';
 import { AI_ACCURACY_CONSENT_KEY, withAiAccuracyConsent } from '@/utils/aiConsent';
+import { handleError } from '@/utils/handleError';
 import {
   busyLineFor,
   dismissPremiumActionFailure,
