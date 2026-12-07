@@ -32,6 +32,8 @@
       "deleteGoal": "Delete goal",
       "deleteGoalDesc": "Remove this goal from history",
       "subtitleFormat": "{{calories}} • {{phase}} • Target {{targetWeight}} {{unit}}",
+      "goalName": "{{phase}} • {{date}}",
+      "goalNameWithMode": "{{mode}} • {{phase}} • {{date}}",
       "phaseCut": "Cut",
       "phaseMaintain": "Maintain",
       "phaseBulk": "Bulk"

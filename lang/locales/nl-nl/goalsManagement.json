@@ -32,6 +32,8 @@
       "deleteGoal": "Doel verwijderen",
       "deleteGoalDesc": "Verwijder dit doel uit de geschiedenis",
       "subtitleFormat": "{{calories}} • {{phase}} • Doel {{targetWeight}} {{unit}}",
+      "goalName": "{{phase}} • {{date}}",
+      "goalNameWithMode": "{{mode}} • {{phase}} • {{date}}",
       "phaseCut": "Droogtrainen",
       "phaseMaintain": "Onderhoud",
       "phaseBulk": "Bulken"

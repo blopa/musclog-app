@@ -47,7 +47,7 @@ function formatRelativeDate(timestamp: number, t: TFunction, locale: Locale): st
     return format(date, 'EEEE', { locale });
   }
 
-  return format(date, 'MMM d, yyyy', { locale });
+  return format(date, 'P', { locale });
 }
 
 function getPhaseLabel(phase: EatingPhase, t: TFunction): string {
@@ -71,17 +71,23 @@ async function goalToDisplayItem(
     goal.effectiveUntil == null ? new Date() : new Date(goal.createdAt)
   );
   const phaseLabel = getPhaseLabel(goal.eatingPhase, t);
-  const dateLabel = format(new Date(goal.createdAt), 'MMM d, yyyy', { locale });
-  let modePrefix = '';
+  const dateLabel = format(new Date(goal.createdAt), 'P', { locale });
+  let modeLabel = '';
   if (resolved.mode === 'weekly') {
-    modePrefix = `${t('weeklyReview.modes.weekly')} • `;
+    modeLabel = t('weeklyReview.modes.weekly');
   } else if (resolved.isDynamic) {
-    modePrefix = `${t('nutritionGoals.dynamicBadge')} • `;
+    modeLabel = t('nutritionGoals.dynamicBadge');
   }
 
   return {
     id: goal.id,
-    name: `${modePrefix}${phaseLabel} • ${dateLabel}`, // TODO: use i18n here
+    name: modeLabel
+      ? t('goalsManagement.manageGoalData.goalNameWithMode', {
+          mode: modeLabel,
+          phase: phaseLabel,
+          date: dateLabel,
+        })
+      : t('goalsManagement.manageGoalData.goalName', { phase: phaseLabel, date: dateLabel }),
     icon: ICON,
     iconColor: iconColors.color,
     iconBgColor: iconColors.bg,
