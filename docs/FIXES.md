@@ -3,6 +3,22 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## Sentry reports included inferred location (2026-12-07)
+
+**Cause**: Sentry can derive city, region and country from the IP address of the incoming report,
+even though `sentry-init.ts` disables default PII and removes user and request data from JS events.
+Native events and the direct feedback envelope also do not pass through that JS `beforeSend`.
+
+**Fix**: in Sentry's Security & Privacy settings, both `werules/workout` and
+`werules/musclog-premium-worker` have data scrubbing and **Prevent Storing of IP Addresses** enabled.
+Their additional sensitive fields are `city`, `subdivision`, `region`, `country_code` and
+`ip_address`, as recommended by [Sentry's geolocation guidance](https://www.sentry.help/en/articles/13964201-can-i-disable-ip-geolocation-for-gdpr-compliance).
+These are live project settings, not repository configuration; preserve them when changing or
+recreating a project. The app still sends device model and app version for JS errors.
+
+The settings apply to new reports after propagation (Sentry says 5–15 minutes); old reports may
+still contain IP or location data. Sentry can still receive the connection IP when a report arrives.
+
 ## A development build still reported an ANR to Sentry (2026-12-06)
 
 **Symptom** (Sentry WORKOUT-NA, `ApplicationNotResponding: ANR`, build 382, `environment:
