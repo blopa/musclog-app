@@ -294,6 +294,7 @@ npm run check-locale-consistency  # Validate key parity across locales
 npm run screenshots               # Build web and capture Playwright screenshots
 npm run screenshots:wrapped       # Build web and capture only "Your year in Musclog"
 npm run screenshots:recipes       # Build web and capture only the recipe screens
+npm run screenshots:devices       # Build web and capture only the Devices (Bluetooth sensor) screens
 npm run start-clear               # Start Expo with a cleared cache
 ```
 

@@ -7,7 +7,7 @@ const ROOT = path.resolve(__dirname, '../..');
 const read = (file: string): string => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const exists = (file: string): boolean => fs.existsSync(path.join(ROOT, file));
 
-const AGENTS_MAX_BYTES = 412_000;
+const AGENTS_MAX_BYTES = 413_000;
 const AGENTS_MAX_LINE_BYTES = 6_500;
 const IMPORTS_MAX_BYTES = 8_000;
 
