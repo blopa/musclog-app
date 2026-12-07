@@ -28,24 +28,29 @@ export function formatBody(input: BodyInput): ContextText | null {
     ? `- Latest weight: ${oneDecimal(kgToDisplay(input.weight.kg, input.units))} ${getWeightUnit(input.units)}, weighed ${coachDayLabel(input.weight.day)}.`
     : null;
   const trend = weightLine(input.weightChange);
-  const short = [weightText, trend].filter((line): line is string => line != null);
+  const weightLines = [weightText, trend].filter((line): line is string => line != null);
+  const readings = input.measurements.map((measurement) => ({
+    summary: `${measurement.label}: ${oneDecimal(cmToDisplay(measurement.value, input.units))} ${getHeightUnit(input.units)}`,
+    timing: `measured ${coachDayLabel(measurement.day)}`,
+  }));
 
-  if (short.length === 0) {
+  if (input.bodyFatPercent) {
+    readings.push({
+      summary: `Body fat: ${oneDecimal(input.bodyFatPercent.value)}%`,
+      timing: `logged ${coachDayLabel(input.bodyFatPercent.day)}`,
+    });
+  }
+
+  if (weightLines.length === 0 && readings.length === 0) {
     return null;
   }
 
-  const measurementLines = input.measurements.map(
-    (measurement) =>
-      `- ${measurement.label}: ${oneDecimal(cmToDisplay(measurement.value, input.units))} ${getHeightUnit(input.units)}, measured ${coachDayLabel(measurement.day)}.`
-  );
-  const fatLine = input.bodyFatPercent
-    ? [
-        `- Body fat: ${oneDecimal(input.bodyFatPercent.value)}%, logged ${coachDayLabel(input.bodyFatPercent.day)}.`,
-      ]
-    : [];
+  const condensed =
+    readings.length > 0 ? [`- ${readings.map((reading) => reading.summary).join('; ')}.`] : [];
+  const details = readings.map((reading) => `- ${reading.summary}, ${reading.timing}.`);
 
   return {
-    short: [HEADING, ...short].join('\n'),
-    long: [HEADING, ...short, ...measurementLines, ...fatLine].join('\n'),
+    short: [HEADING, ...weightLines, ...condensed].join('\n'),
+    long: [HEADING, ...weightLines, ...details].join('\n'),
   };
 }
