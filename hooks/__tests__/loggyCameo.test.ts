@@ -62,12 +62,14 @@ describe('LoggyCameo', () => {
   it('celebrates by default and takes the pose and height it is given', () => {
     const { result } = renderCameo();
     const [defaultCameo] = Children.toArray(result.current!.props.children) as any[];
-    const [pose] = Children.toArray(defaultCameo.props.children) as any[];
+    const [background, pose] = Children.toArray(defaultCameo.props.children) as any[];
+    expect(background.props.children.props.size).toBe(270);
     expect(pose.props).toMatchObject({ pose: 'celebrating', height: 200 });
 
     const { result: custom } = renderCameo({ pose: 'wave', height: 120 });
     const [customCameo] = Children.toArray(custom.current!.props.children) as any[];
-    const [customPose] = Children.toArray(customCameo.props.children) as any[];
+    const [customBackground, customPose] = Children.toArray(customCameo.props.children) as any[];
+    expect(customBackground.props.children.props.size).toBe(162);
     expect(customPose.props).toMatchObject({ pose: 'wave', height: 120 });
   });
 

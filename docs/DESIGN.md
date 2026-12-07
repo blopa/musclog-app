@@ -548,7 +548,7 @@ subtitle.
     brings no second Loggy (`ConfettiOverlay withLoggy={false}`).
   - **Once-ever firsts** (first meal, workout, goal, `ConfettiActivity`): `ConfettiOverlay` shows a
     `LoggyCameo` that pops in where the confetti bursts (40% down, clear of the tab bar and any
-    Save button) for about three seconds and leaves; it ignores touches. The screen that fires it names the pose
+    Save button) for about three seconds and leaves; it ignores touches. A pale tree-ring backdrop separates him from the screen beneath. The screen that fires it names the pose
     through `ConfettiOverlay`'s `pose` (`lifting` on Workouts, `eating` on the food diary and the
     meal camera); the default is `celebrating`. Never on
     a surface the coach persona owns (`FullScreenModal confettiWithLoggy={false}` in `CoachModal`),
