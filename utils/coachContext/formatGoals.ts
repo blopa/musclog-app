@@ -42,6 +42,10 @@ function whole(value: number): number {
   return Math.round(value);
 }
 
+function oneDecimal(value: number): number {
+  return Math.round(value * 10) / 10;
+}
+
 function shortLines(input: GoalsInput): string[] {
   const lines: string[] = [];
   if (input.targets) {
@@ -66,12 +70,13 @@ function shortLines(input: GoalsInput): string[] {
   if (input.bodyTargets) {
     const { weightKg, bodyFatPercent, date } = input.bodyTargets;
     if (weightKg != null) {
-      const weight = Math.round(kgToDisplay(weightKg, input.units) * 10) / 10;
-      lines.push(`- Target body weight: ${weight} ${getWeightUnit(input.units)}.`);
+      lines.push(
+        `- Target body weight: ${oneDecimal(kgToDisplay(weightKg, input.units))} ${getWeightUnit(input.units)}.`
+      );
     }
 
     if (bodyFatPercent != null) {
-      lines.push(`- Target body fat: ${bodyFatPercent}%.`);
+      lines.push(`- Target body fat: ${oneDecimal(bodyFatPercent)}%.`);
     }
 
     if (date != null) {

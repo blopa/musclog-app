@@ -48,8 +48,9 @@ A sentence has zero, one or several labels. Only label what a good answer truly 
 - `recent_training`: how recent workouts went in general, how often they trained, volume lately.
 - `muscle_load`: which muscles were trained lately and how balanced it is.
 - `plan`: the workout scheduled today, tomorrow or next, and what is in it.
-- `body`: body weight and its trend, body measurements, and body fat. The compact form omits measurement dates, not the values.
-- `goals`: calorie and macro targets, weight direction, saved target weight and body fat, nutrition goal deadline, fitness goals, 1RM goals, and workout frequency goal. Nutrition goals are omitted in intuitive eating mode.
+- `body`: body weight and its trend, body measurements, body fat.
+- `goals`: calorie and macro targets, weight goal (direction, target weight and body fat, deadline), fitness goals,
+  1RM goals, workout frequency goal.
 - `review_state`: the Weekly Review decision (repeat or lighter week), whether a review is waiting, the comeback plan and week.
 - `app_help`: how to use the app: where a feature is, import, export and backup, changing a setting, unit or language,
   scanning, AI, voice, widgets, themes, what Musclog Iron is.

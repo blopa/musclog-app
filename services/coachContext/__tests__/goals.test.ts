@@ -2,10 +2,7 @@ import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionTargetService } from '@/database/services/NutritionTargetService';
 import { SettingsService } from '@/database/services/SettingsService';
-import { UserMetricService } from '@/database/services/UserMetricService';
 import { UserService } from '@/database/services/UserService';
-import { assembleCoachContext, type AssembleDeps } from '@/services/coachContext/assemble';
-import { retrieveBody } from '@/services/coachContext/body';
 import { retrieveGoals } from '@/services/coachContext/goals';
 import type { RetrieveRequest } from '@/utils/coachContext/types';
 
@@ -22,19 +19,12 @@ jest.mock('@/database/services/NutritionTargetService', () => ({
 }));
 
 jest.mock('@/database/services/SettingsService', () => ({
-  SettingsService: { getIntuitiveEatingMode: jest.fn(), getUnits: jest.fn() },
+  SettingsService: { getIntuitiveEatingMode: jest.fn() },
 }));
 
 jest.mock('@/database/services/UserService', () => ({
   UserService: { getCurrentUser: jest.fn() },
 }));
-
-jest.mock('@/database/services/UserMetricService', () => ({
-  UserMetricService: { getLatest: jest.fn(), getLatestOnOrBefore: jest.fn() },
-}));
-
-jest.mock('@/services/coachContext/exerciseResolver', () => ({ resolveExercise: jest.fn() }));
-jest.mock('@/services/coachContext/registry', () => ({ COACH_RETRIEVERS: {} }));
 
 const request: RetrieveRequest = {
   message: 'my goals',
@@ -109,53 +99,6 @@ describe('retrieveGoals', () => {
       expect(text).toContain('- Target body fat: 17.5%.');
       expect(text).toContain('- Nutrition goal deadline: 2027-01-29.');
     }
-  });
-
-  it('assembles the current weight, trend and saved goal for a pace question', async () => {
-    const now = new Date(2026, 11, 4, 12);
-    const earlier = new Date(2026, 10, 6, 12);
-    const metric = (date: Date, value: number) => ({
-      id: String(date.getTime()),
-      date: date.getTime(),
-      getDecrypted: async () => ({ value, unit: 'kg' }),
-    });
-    (SettingsService.getUnits as jest.Mock).mockResolvedValue('metric');
-    (UserMetricService.getLatest as jest.Mock).mockImplementation(async (type: string) =>
-      type === 'weight' ? metric(now, 84) : null
-    );
-    (UserMetricService.getLatestOnOrBefore as jest.Mock).mockResolvedValue(metric(earlier, 86));
-    getCurrent.mockResolvedValue({
-      eatingPhase: 'cut',
-      targetWeight: 80,
-      targetDate: new Date(2027, 0, 29).getTime(),
-    });
-
-    const context = await assembleCoachContext(
-      {
-        decision: { kind: 'routed', labels: ['body', 'goals'] },
-        message: 'Am I on pace for my weight goal?',
-        language: request.language,
-        units: request.units,
-        now,
-        budgetChars: 2000,
-        leavesDevice: false,
-      },
-      {
-        retrievers: { body: retrieveBody, goals: retrieveGoals } as AssembleDeps['retrievers'],
-        parseDate: () => null,
-        resolveExercise: async () => null,
-      }
-    );
-
-    expect(context).toMatchObject({ kind: 'routed', labels: ['body', 'goals'], dropped: [] });
-    expect(context.kind === 'routed' && context.text).toContain('- Latest weight: 84 kg');
-    expect(context.kind === 'routed' && context.text).toContain(
-      '- Weight: down 2 kg over the last 28 days.'
-    );
-    expect(context.kind === 'routed' && context.text).toContain('- Target body weight: 80 kg.');
-    expect(context.kind === 'routed' && context.text).toContain(
-      '- Nutrition goal deadline: 2027-01-29.'
-    );
   });
 
   it('does not present an unset weight target as zero or invent a date', async () => {

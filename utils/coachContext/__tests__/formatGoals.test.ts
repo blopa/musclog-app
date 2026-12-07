@@ -103,6 +103,15 @@ describe('formatGoals', () => {
     expect(text?.short).not.toContain('deadline');
   });
 
+  it('rounds a saved body fat target to one decimal', () => {
+    const text = formatGoals({
+      ...BASE,
+      bodyTargets: { weightKg: null, bodyFatPercent: 17.499999, date: null },
+    });
+
+    expect(text?.short).toContain('- Target body fat: 17.5%.');
+  });
+
   it('omits calories when there are no targets', () => {
     const text = formatGoals({ ...BASE, targets: null, eatingPhase: null });
 
