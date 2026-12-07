@@ -63,11 +63,13 @@ const HOSTED_POLICY: ProviderPolicy = {
       : { 'X-Musclog-Consent-Version': String(config.hostedConsentVersion) }),
   }),
   assertUsable: (config) => {
-    if (config.hostedGrantFailure) {
-      const grantError = hostedGrantError(config.hostedGrantFailure);
-      noteHostedError(grantError);
-      throw grantError;
+    if (!config.hostedGrantFailure) {
+      return;
     }
+
+    const grantError = hostedGrantError(config.hostedGrantFailure);
+    noteHostedError(grantError);
+    throw grantError;
   },
   classifyFailure: (operation, error, state, { hasStreamed, delayMs }) => {
     const hosted = toHostedAiError(error);

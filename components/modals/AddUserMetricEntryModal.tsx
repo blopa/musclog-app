@@ -422,10 +422,12 @@ export default function AddUserMetricEntryModal({
                 <View
                   style={{ position: 'absolute', opacity: 0, pointerEvents: 'none' }}
                   onLayout={(e) => {
-                    if (!pagerHeight) {
-                      const height = e.nativeEvent.layout.height;
-                      setPagerHeight(height);
+                    if (pagerHeight) {
+                      return;
                     }
+
+                    const height = e.nativeEvent.layout.height;
+                    setPagerHeight(height);
                   }}
                 >
                   {renderMetricEntry(selectedMetric)}

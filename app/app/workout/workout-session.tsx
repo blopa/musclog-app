@@ -226,13 +226,15 @@ export default function WorkoutSessionScreen() {
     };
   }, [workoutLog?.id, workoutLog?.completedAt, workoutLog?.startedAt]);
   useEffect(() => {
-    if (workoutLog?.completedAt) {
-      void NotificationService.cancelUnfinishedWorkoutReminder();
-      void refreshAllNotifications().catch(() => undefined);
-      router.replace(
-        `/app/workout/workout-summary?workoutLogId=${workoutLog.id}${params.showFeedback === '1' ? '&showSessionFeedback=1' : ''}`
-      );
+    if (!workoutLog?.completedAt) {
+      return;
     }
+
+    void NotificationService.cancelUnfinishedWorkoutReminder();
+    void refreshAllNotifications().catch(() => undefined);
+    router.replace(
+      `/app/workout/workout-summary?workoutLogId=${workoutLog.id}${params.showFeedback === '1' ? '&showSessionFeedback=1' : ''}`
+    );
   }, [workoutLog?.completedAt, workoutLog?.id, params.showFeedback, router]);
 
   const close = () => setPanel(null);

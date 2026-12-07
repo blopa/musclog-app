@@ -188,10 +188,12 @@
   }
 
   function queueSync() {
-    if (!syncQueued) {
-      syncQueued = true;
-      window.requestAnimationFrame(syncAll);
+    if (syncQueued) {
+      return;
     }
+
+    syncQueued = true;
+    window.requestAnimationFrame(syncAll);
   }
 
   /** The longest single loop on the page, for the scrubber's range. */

@@ -212,10 +212,12 @@ export default function GameBoy() {
     const interval = setInterval(() => void persistSave(), 10000);
     const onPageHide = () => void persistSave();
     const onVisibilityChange = () => {
-      if (document.visibilityState === 'hidden') {
-        void persistSave();
-        releaseAllButtons();
+      if (document.visibilityState !== 'hidden') {
+        return;
       }
+
+      void persistSave();
+      releaseAllButtons();
     };
 
     window.addEventListener('pagehide', onPageHide);

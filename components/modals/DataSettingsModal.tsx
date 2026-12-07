@@ -530,11 +530,13 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
       <CenteredModal
         visible={exportModalVisible}
         onClose={() => {
-          if (!loading) {
-            setExportModalVisible(false);
-            setEncryptionPhrase('');
-            setIncludeDeletedRecords(true);
+          if (loading) {
+            return;
           }
+
+          setExportModalVisible(false);
+          setEncryptionPhrase('');
+          setIncludeDeletedRecords(true);
         }}
         title={t('settings.advancedSettings.confirmExport')}
         subtitle={
@@ -596,10 +598,12 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
       <CenteredModal
         visible={importModalVisible}
         onClose={() => {
-          if (!loading) {
-            setImportModalVisible(false);
-            setDecryptionPhrase('');
+          if (loading) {
+            return;
           }
+
+          setImportModalVisible(false);
+          setDecryptionPhrase('');
         }}
         title={t('settings.advancedSettings.confirmImport')}
         subtitle={t('settings.advancedSettings.importConfirmationSubtitle')}

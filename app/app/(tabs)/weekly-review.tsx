@@ -236,10 +236,12 @@ export default function WeeklyReviewScreen() {
   };
 
   const openEditor = () => {
-    if (data?.nutrition) {
-      setError(false);
-      setPanel({ kind: 'editTargets' });
+    if (!data?.nutrition) {
+      return;
     }
+
+    setError(false);
+    setPanel({ kind: 'editTargets' });
   };
 
   const progress = [

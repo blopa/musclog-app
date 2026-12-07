@@ -415,17 +415,19 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
   const useMusclogGateway = effectiveUseMusclogGateway(debouncedUseMusclogFreeTier);
 
   useEffect(() => {
-    if (!visible) {
-      const flush = () => {
-        void Promise.resolve(flushAllPendingChanges()).catch((error: unknown) => {
-          void handleError(error, 'AISettingsModal.flushAllPendingChanges', {
-            showSnackbar: false,
-          });
-        });
-      };
-
-      flush();
+    if (visible) {
+      return;
     }
+
+    const flush = () => {
+      void Promise.resolve(flushAllPendingChanges()).catch((error: unknown) => {
+        void handleError(error, 'AISettingsModal.flushAllPendingChanges', {
+          showSnackbar: false,
+        });
+      });
+    };
+
+    flush();
   }, [visible, flushAllPendingChanges]);
 
   const savedDraft = useMemo(

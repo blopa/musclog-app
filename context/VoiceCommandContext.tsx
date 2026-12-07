@@ -91,11 +91,13 @@ export function VoiceCommandProvider({ children }: { children: ReactNode }) {
   }, [abandon]);
 
   useEffect(() => {
-    if (workoutLocked && state?.kind === 'workoutChoice') {
-      // eslint-disable-next-line react-hooks/set-state-in-effect, react-you-might-not-need-an-effect/no-chain-state-updates -- the navigation is a side effect that cannot run during render, so the reset stays with it
-      setState(null);
-      router.navigate(NAV_DESTINATIONS.workouts.route);
+    if (!workoutLocked || state?.kind !== 'workoutChoice') {
+      return;
     }
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect, react-you-might-not-need-an-effect/no-chain-state-updates -- the navigation is a side effect that cannot run during render, so the reset stays with it
+    setState(null);
+    router.navigate(NAV_DESTINATIONS.workouts.route);
   }, [router, state?.kind, workoutLocked]);
 
   const showError = useCallback(

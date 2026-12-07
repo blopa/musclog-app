@@ -87,11 +87,13 @@ export function WhatsNewModal({ visible, flow, onDismiss, onNavigate }: Props) {
   });
 
   useEffect(() => {
-    if (visible) {
-      scrollRef.current?.scrollTo({ y: 0, animated: false });
-      if (total > 1) {
-        AccessibilityInfo.announceForAccessibility(pageLabel);
-      }
+    if (!visible) {
+      return;
+    }
+
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+    if (total > 1) {
+      AccessibilityInfo.announceForAccessibility(pageLabel);
     }
   }, [visible, pageIndex, pageLabel, total, scrollRef]);
 

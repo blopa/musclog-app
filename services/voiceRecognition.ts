@@ -65,10 +65,12 @@ type RecognitionSessionHost = {
 };
 
 function clearSilenceTimer(session: Session): void {
-  if (session.silenceTimer) {
-    clearTimeout(session.silenceTimer);
-    session.silenceTimer = null;
+  if (!session.silenceTimer) {
+    return;
   }
+
+  clearTimeout(session.silenceTimer);
+  session.silenceTimer = null;
 }
 
 function closeRecognitionSession(hold: Hold): Session | null {

@@ -87,13 +87,15 @@ export function LocalBackupsModal({ visible, onClose }: LocalBackupsModalProps) 
   }, []);
 
   useEffect(() => {
-    if (visible) {
-      const run = () => {
-        void fetchBackups();
-      };
-
-      run();
+    if (!visible) {
+      return;
     }
+
+    const run = () => {
+      void fetchBackups();
+    };
+
+    run();
   }, [visible, fetchBackups]);
 
   const handleItemPress = (backup: BackupFileMeta) => {

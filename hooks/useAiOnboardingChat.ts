@@ -37,10 +37,12 @@ export function useAiOnboardingChat({ draft, update }: ChatDraftApi) {
   }, []);
 
   useEffect(() => {
-    if (chat.messages !== persistedMessages.current) {
-      persistedMessages.current = chat.messages;
-      void update({ messages: chat.messages });
+    if (chat.messages === persistedMessages.current) {
+      return;
     }
+
+    persistedMessages.current = chat.messages;
+    void update({ messages: chat.messages });
   }, [chat.messages, update]);
 
   useEffect(

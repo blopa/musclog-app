@@ -315,30 +315,32 @@ export default function DebugTestScreen() {
   const [testWorkoutStartTime, setTestWorkoutStartTime] = useState<number | null>(null);
 
   useEffect(() => {
-    if (testWorkoutStartTime) {
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises
-      const interval = setInterval(async () => {
-        try {
-          const now = Date.now();
-          const elapsedMs = now - testWorkoutStartTime;
-          const totalSeconds = Math.floor(elapsedMs / 1000);
-          const hours = Math.floor(totalSeconds / 3600);
-          const minutes = Math.floor((totalSeconds % 3600) / 60);
-          const seconds = totalSeconds % 60;
-          const currentDurationStr = formatDuration(hours, minutes, seconds);
-
-          await NotificationService.testActiveWorkoutNotification(
-            'Push Day',
-            currentDurationStr,
-            'Bench Press'
-          );
-        } catch (error) {
-          console.error('Error updating test workout notification:', error);
-        }
-      }, 1000);
-
-      return () => clearInterval(interval);
+    if (!testWorkoutStartTime) {
+      return;
     }
+
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
+    const interval = setInterval(async () => {
+      try {
+        const now = Date.now();
+        const elapsedMs = now - testWorkoutStartTime;
+        const totalSeconds = Math.floor(elapsedMs / 1000);
+        const hours = Math.floor(totalSeconds / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+        const currentDurationStr = formatDuration(hours, minutes, seconds);
+
+        await NotificationService.testActiveWorkoutNotification(
+          'Push Day',
+          currentDurationStr,
+          'Bench Press'
+        );
+      } catch (error) {
+        console.error('Error updating test workout notification:', error);
+      }
+    }, 1000);
+
+    return () => clearInterval(interval);
   }, [testWorkoutStartTime]);
 
   const requestNotificationPermissions = async () => {

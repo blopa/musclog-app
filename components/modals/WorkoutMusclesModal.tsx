@@ -50,10 +50,12 @@ function useSetRepCharts(sets: ExerciseSetRef[]): Map<string, LineChartDataPoint
           return { id: set.id, points: samples ? samplesToChartPoints(samples) : [] };
         })
       ).then((results) => {
-        if (!cancelled) {
-          setCharts(new Map(results.map((r) => [r.id, r.points])));
-          setLoadedKey(key);
+        if (cancelled) {
+          return;
         }
+
+        setCharts(new Map(results.map((r) => [r.id, r.points])));
+        setLoadedKey(key);
       })
     ).catch((error: unknown) => {
       void handleError(error, 'WorkoutMusclesModal.Promise.all', { showSnackbar: false });

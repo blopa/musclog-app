@@ -175,10 +175,12 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
   };
 
   const handleKeepMacros = async () => {
-    if (checkin && metrics) {
-      await NutritionCheckinService.update(checkin.id, { status: metrics.status });
-      onClose();
+    if (!checkin || !metrics) {
+      return;
     }
+
+    await NutritionCheckinService.update(checkin.id, { status: metrics.status });
+    onClose();
   };
 
   if (isLoading || !checkin || !metrics) {

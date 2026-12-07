@@ -94,14 +94,16 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
   };
 
   useEffect(() => {
-    if (!visible) {
-      void Promise.resolve(flushAllPendingChanges()).catch((error: unknown) => {
-        void handleError(error, 'NotificationsSettingsModal.flushAllPendingChanges', {
-          showSnackbar: false,
-        });
-      });
-      void refreshAllNotifications().catch(() => undefined);
+    if (visible) {
+      return;
     }
+
+    void Promise.resolve(flushAllPendingChanges()).catch((error: unknown) => {
+      void handleError(error, 'NotificationsSettingsModal.flushAllPendingChanges', {
+        showSnackbar: false,
+      });
+    });
+    void refreshAllNotifications().catch(() => undefined);
   }, [visible, flushAllPendingChanges]);
 
   const icon = (Icon: typeof Bell, tint: string, background: string) => (

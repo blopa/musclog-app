@@ -128,11 +128,13 @@ export function WebsitePreferences() {
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.stopImmediatePropagation();
-        setIsOpen(false);
-        triggerRef.current?.focus();
+      if (event.key !== 'Escape') {
+        return;
       }
+
+      event.stopImmediatePropagation();
+      setIsOpen(false);
+      triggerRef.current?.focus();
     };
 
     const handlePointerDown = (event: PointerEvent) => {
@@ -228,15 +230,17 @@ export function WebsitePreferences() {
                 aria-label={title}
                 className="mb-3 grid grid-cols-2 gap-1 rounded-control bg-ink/[0.04] p-1"
                 onKeyDown={(event) => {
-                  if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
-                    event.preventDefault();
-                    if (event.key === 'Home') {
-                      setActiveTab('language');
-                    } else if (event.key === 'End') {
-                      setActiveTab('theme');
-                    } else {
-                      setActiveTab(activeTab === 'language' ? 'theme' : 'language');
-                    }
+                  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
+                    return;
+                  }
+
+                  event.preventDefault();
+                  if (event.key === 'Home') {
+                    setActiveTab('language');
+                  } else if (event.key === 'End') {
+                    setActiveTab('theme');
+                  } else {
+                    setActiveTab(activeTab === 'language' ? 'theme' : 'language');
                   }
                 }}
               >

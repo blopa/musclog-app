@@ -12,10 +12,12 @@ export function holdAiErrorNotices(): () => void {
   let released = false;
 
   return () => {
-    if (!released) {
-      released = true;
-      heldNotices -= 1;
+    if (released) {
+      return;
     }
+
+    released = true;
+    heldNotices -= 1;
   };
 }
 

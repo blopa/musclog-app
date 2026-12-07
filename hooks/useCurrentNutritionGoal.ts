@@ -178,16 +178,20 @@ export function useCurrentNutritionGoal({
     const fetchGoalForDate = () => {
       NutritionGoalService.getGoalForDate(displayDateRef.current)
         .then((g) => {
-          if (!cancelled) {
-            setGoal(g);
-            setIsLoadingCurrent(false);
+          if (cancelled) {
+            return;
           }
+
+          setGoal(g);
+          setIsLoadingCurrent(false);
         })
         .catch(() => {
-          if (!cancelled) {
-            setGoal(null);
-            setIsLoadingCurrent(false);
+          if (cancelled) {
+            return;
           }
+
+          setGoal(null);
+          setIsLoadingCurrent(false);
         });
     };
 

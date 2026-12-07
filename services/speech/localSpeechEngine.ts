@@ -12,10 +12,12 @@ let activeSessions = 0;
 let appStateSubscription: { remove: () => void } | null = null;
 
 function cancelRelease(): void {
-  if (releaseTimer) {
-    clearTimeout(releaseTimer);
-    releaseTimer = null;
+  if (!releaseTimer) {
+    return;
   }
+
+  clearTimeout(releaseTimer);
+  releaseTimer = null;
 }
 
 function releaseNow(): void {
@@ -52,11 +54,13 @@ export function createLocalSpeechRecognizer(): SpeechRecognizer {
   });
   let counted = false;
   recognizer.addListener('end', () => {
-    if (counted) {
-      counted = false;
-      activeSessions -= 1;
-      scheduleRelease();
+    if (!counted) {
+      return;
     }
+
+    counted = false;
+    activeSessions -= 1;
+    scheduleRelease();
   });
 
   return {

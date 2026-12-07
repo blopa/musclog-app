@@ -134,10 +134,12 @@ export function MealEstimationModal({
   };
 
   const confirmDeleteItem = () => {
-    if (itemToDeleteId) {
-      setIdentifiedItems((prev) => prev.filter((item) => item.id !== itemToDeleteId));
-      setItemToDeleteId(null);
+    if (!itemToDeleteId) {
+      return;
     }
+
+    setIdentifiedItems((prev) => prev.filter((item) => item.id !== itemToDeleteId));
+    setItemToDeleteId(null);
   };
 
   const handleConfirmAndLog = async () => {

@@ -251,10 +251,12 @@ export default function RestTimerScreen() {
     }, 1000);
 
     return () => {
-      if (countdownIntervalRef.current) {
-        clearInterval(countdownIntervalRef.current);
-        countdownIntervalRef.current = null;
+      if (!countdownIntervalRef.current) {
+        return;
       }
+
+      clearInterval(countdownIntervalRef.current);
+      countdownIntervalRef.current = null;
     };
   }, [isLoading, isTimerReady]);
 
@@ -285,14 +287,16 @@ export default function RestTimerScreen() {
   const phase = restPhase(restTime, initialRestTime, restHeadsUpSeconds);
 
   useEffect(() => {
-    if (restTime === 0 && !isLoading && workoutLogId) {
-      const timer = setTimeout(() => {
-        void navigateToNextScreen().catch((error) => {
-          console.error('Background task failed in app/app/workout/rest-timer.tsx:', error);
-        });
-      }, 500);
-      return () => clearTimeout(timer);
+    if (restTime !== 0 || isLoading || !workoutLogId) {
+      return;
     }
+
+    const timer = setTimeout(() => {
+      void navigateToNextScreen().catch((error) => {
+        console.error('Background task failed in app/app/workout/rest-timer.tsx:', error);
+      });
+    }, 500);
+    return () => clearTimeout(timer);
   }, [restTime, isLoading, workoutLogId, completedSet, nextSet, router, navigateToNextScreen]);
 
   useEffect(() => {
@@ -547,12 +551,14 @@ export default function RestTimerScreen() {
             visible={isEndWorkoutModalVisible}
             onClose={() => setIsEndWorkoutModalVisible(false)}
             onFinishAndSave={async () => {
-              if (workoutLog) {
-                await WorkoutService.completeWorkout(workoutLog.id);
-                router.replace(
-                  `/app/workout/workout-summary?workoutLogId=${workoutLog.id}&showSessionFeedback=1`
-                );
+              if (!workoutLog) {
+                return;
               }
+
+              await WorkoutService.completeWorkout(workoutLog.id);
+              router.replace(
+                `/app/workout/workout-summary?workoutLogId=${workoutLog.id}&showSessionFeedback=1`
+              );
             }}
             onFinishAndDiscard={async () => {
               if (workoutLog) {

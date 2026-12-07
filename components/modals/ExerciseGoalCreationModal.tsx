@@ -210,54 +210,56 @@ export default function ExerciseGoalCreationModal({
   const [userGender, setUserGender] = useState<'male' | 'female' | 'other'>('other');
 
   useEffect(() => {
-    if (selectedExercise && goalType === '1rm') {
-      // eslint-disable-next-line react-hooks/set-state-in-effect, react-you-might-not-need-an-effect/no-adjust-state-on-prop-change -- the reset must run on each selection, goal type or units change; a single key cannot track them
-      setIsLoadingHistory(true);
-      setTargetDate(null);
-      setHasManuallySetTargetDate(false);
-      void Promise.resolve(
-        Promise.all([
-          WorkoutAnalytics.getProgressiveOverloadData(selectedExercise.id),
-          WorkoutAnalytics.getRecentFirstSetAverage1RM(selectedExercise.id),
-          UserMetricService.getUserBodyWeightKgForVolume(),
-          UserService.getCurrentUser(),
-        ])
-          .then(([data, recentAverage, bw, user]) => {
-            setExerciseDataPoints(data);
-            setBodyWeight(bw);
-            setUserGender(user?.gender ?? 'other');
-
-            const recent1RM = recentAverage?.average1RM;
-            let nextTargetDisplay: string | undefined;
-
-            if (recent1RM != null) {
-              nextTargetDisplay = (
-                Math.round(kgToDisplay(recent1RM * 1.1, units) * 2) / 2
-              ).toString();
-              setCurrent1RM(recent1RM);
-              setTargetWeightDisplay(nextTargetDisplay);
-            } else if (data.length > 0) {
-              const latest1RM = data[data.length - 1].estimated1RM;
-
-              nextTargetDisplay = (
-                Math.round(kgToDisplay(latest1RM * 1.1, units) * 2) / 2
-              ).toString();
-              setCurrent1RM(latest1RM);
-              setTargetWeightDisplay(nextTargetDisplay);
-            } else {
-              setCurrent1RM(null);
-              const defaultTargetKg =
-                Math.round((bw * (selectedExercise.loadMultiplier ?? 1.0)) / 2.5) * 2.5;
-              setTargetWeightDisplay(
-                (Math.round(kgToDisplay(defaultTargetKg, units) * 2) / 2).toString()
-              );
-            }
-          })
-          .finally(() => setIsLoadingHistory(false))
-      ).catch((error: unknown) => {
-        void handleError(error, 'ExerciseGoalCreationModal.Promise.all', { showSnackbar: false });
-      });
+    if (!selectedExercise || goalType !== '1rm') {
+      return;
     }
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect, react-you-might-not-need-an-effect/no-adjust-state-on-prop-change -- the reset must run on each selection, goal type or units change; a single key cannot track them
+    setIsLoadingHistory(true);
+    setTargetDate(null);
+    setHasManuallySetTargetDate(false);
+    void Promise.resolve(
+      Promise.all([
+        WorkoutAnalytics.getProgressiveOverloadData(selectedExercise.id),
+        WorkoutAnalytics.getRecentFirstSetAverage1RM(selectedExercise.id),
+        UserMetricService.getUserBodyWeightKgForVolume(),
+        UserService.getCurrentUser(),
+      ])
+        .then(([data, recentAverage, bw, user]) => {
+          setExerciseDataPoints(data);
+          setBodyWeight(bw);
+          setUserGender(user?.gender ?? 'other');
+
+          const recent1RM = recentAverage?.average1RM;
+          let nextTargetDisplay: string | undefined;
+
+          if (recent1RM != null) {
+            nextTargetDisplay = (
+              Math.round(kgToDisplay(recent1RM * 1.1, units) * 2) / 2
+            ).toString();
+            setCurrent1RM(recent1RM);
+            setTargetWeightDisplay(nextTargetDisplay);
+          } else if (data.length > 0) {
+            const latest1RM = data[data.length - 1].estimated1RM;
+
+            nextTargetDisplay = (
+              Math.round(kgToDisplay(latest1RM * 1.1, units) * 2) / 2
+            ).toString();
+            setCurrent1RM(latest1RM);
+            setTargetWeightDisplay(nextTargetDisplay);
+          } else {
+            setCurrent1RM(null);
+            const defaultTargetKg =
+              Math.round((bw * (selectedExercise.loadMultiplier ?? 1.0)) / 2.5) * 2.5;
+            setTargetWeightDisplay(
+              (Math.round(kgToDisplay(defaultTargetKg, units) * 2) / 2).toString()
+            );
+          }
+        })
+        .finally(() => setIsLoadingHistory(false))
+    ).catch((error: unknown) => {
+      void handleError(error, 'ExerciseGoalCreationModal.Promise.all', { showSnackbar: false });
+    });
   }, [
     selectedExercise,
     goalType,

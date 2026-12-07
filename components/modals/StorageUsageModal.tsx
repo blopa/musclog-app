@@ -92,16 +92,20 @@ export function StorageUsageModal({ visible, onClose }: StorageUsageModalProps) 
     let cancelled = false;
     measureStorage()
       .then((next) => {
-        if (!cancelled) {
-          setReport(next);
-          setFailed(false);
+        if (cancelled) {
+          return;
         }
+
+        setReport(next);
+        setFailed(false);
       })
       .catch((error) => {
-        if (!cancelled) {
-          setFailed(true);
-          void handleError(error, 'StorageUsageModal.measure', { showSnackbar: false });
+        if (cancelled) {
+          return;
         }
+
+        setFailed(true);
+        void handleError(error, 'StorageUsageModal.measure', { showSnackbar: false });
       })
       .finally(() => {
         if (!cancelled) {

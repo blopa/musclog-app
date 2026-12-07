@@ -175,23 +175,27 @@ export const useHealthConnectPermissions = (): UseHealthConnectResult => {
   }, []);
 
   useEffect(() => {
-    if (Platform.OS === 'ios' || Platform.OS === 'android') {
-      const run = () => {
-        void initialize();
-      };
-
-      run();
+    if (Platform.OS !== 'ios' && Platform.OS !== 'android') {
+      return;
     }
+
+    const run = () => {
+      void initialize();
+    };
+
+    run();
   }, [initialize]);
 
   useEffect(() => {
-    if (isInitialized) {
-      const run = () => {
-        void checkPermissions();
-      };
-
-      run();
+    if (!isInitialized) {
+      return;
     }
+
+    const run = () => {
+      void checkPermissions();
+    };
+
+    run();
   }, [isInitialized, checkPermissions]);
 
   return {

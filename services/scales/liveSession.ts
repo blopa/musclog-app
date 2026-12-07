@@ -162,10 +162,12 @@ export async function runLiveRead(options: LiveReadOptions): Promise<LiveReadRes
           let active = true;
 
           return () => {
-            if (active) {
-              active = false;
-              unsubscribe();
+            if (!active) {
+              return;
             }
+
+            active = false;
+            unsubscribe();
           };
         },
         write: async (data, withResponse) => {

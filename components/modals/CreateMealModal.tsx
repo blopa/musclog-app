@@ -165,34 +165,36 @@ export function CreateMealModal({
   const { ingredients, setIngredients } = useEditMealIngredients(isQuickTrack ? undefined : meal);
 
   useEffect(() => {
-    if (visible && !meal) {
-      if (!initialFoods || initialFoods.length === 0) {
-        setIngredients([]);
-        return;
-      }
-
-      let cancelled = false;
-
-      Promise.all(
-        initialFoods.map((item: { food: Food; amount: number }) =>
-          buildIngredientFromFood(item.food, item.amount, t('meals.unknownFood'))
-        )
-      )
-        .then((newIngredients) => {
-          if (!cancelled) {
-            setIngredients(newIngredients);
-          }
-        })
-        .catch((error) => {
-          void handleError(error, 'CreateMealModal.prefillIngredients', {
-            showSnackbar: false,
-          });
-        });
-
-      return () => {
-        cancelled = true;
-      };
+    if (!visible || meal) {
+      return;
     }
+
+    if (!initialFoods || initialFoods.length === 0) {
+      setIngredients([]);
+      return;
+    }
+
+    let cancelled = false;
+
+    Promise.all(
+      initialFoods.map((item: { food: Food; amount: number }) =>
+        buildIngredientFromFood(item.food, item.amount, t('meals.unknownFood'))
+      )
+    )
+      .then((newIngredients) => {
+        if (!cancelled) {
+          setIngredients(newIngredients);
+        }
+      })
+      .catch((error) => {
+        void handleError(error, 'CreateMealModal.prefillIngredients', {
+          showSnackbar: false,
+        });
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [visible, initialFoods, meal, setIngredients, t]);
 
   const totalMealGrams = useMemo(
@@ -294,11 +296,13 @@ export function CreateMealModal({
   };
 
   const confirmRemoveIngredient = () => {
-    if (ingredientToRemoveId) {
-      removeIngredient(ingredientToRemoveId);
-      setIngredientToRemoveId(null);
-      setIsConfirmationModalVisible(false);
+    if (!ingredientToRemoveId) {
+      return;
     }
+
+    removeIngredient(ingredientToRemoveId);
+    setIngredientToRemoveId(null);
+    setIsConfirmationModalVisible(false);
   };
 
   const cancelRemoveIngredient = () => {

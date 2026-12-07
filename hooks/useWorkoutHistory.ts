@@ -380,13 +380,15 @@ export function useWorkoutHistory({
   }, [templateId]);
 
   useEffect(() => {
-    if (visible && groupByMonth) {
-      const run = () => {
-        void loadInitialWorkouts();
-      };
-
-      run();
+    if (!visible || !groupByMonth) {
+      return;
     }
+
+    const run = () => {
+      void loadInitialWorkouts();
+    };
+
+    run();
   }, [visible, workoutFilters, loadInitialWorkouts, groupByMonth]);
 
   useEffect(() => {

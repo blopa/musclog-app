@@ -101,10 +101,12 @@ class ManagerHolder {
   }
 
   private clearIdleTimer() {
-    if (this.idleTimer) {
-      clearTimeout(this.idleTimer);
-      this.idleTimer = null;
+    if (!this.idleTimer) {
+      return;
     }
+
+    clearTimeout(this.idleTimer);
+    this.idleTimer = null;
   }
 }
 
@@ -413,10 +415,12 @@ export function createBlePlxScaleRadio(idleMs: number = MANAGER_IDLE_MS): BlePlx
           );
         })
         .catch((error: unknown) => {
-          if (!stopped) {
-            stop();
-            options.onError(deviceErrorCodeFor(error, 'scanFailed'));
+          if (stopped) {
+            return;
           }
+
+          stop();
+          options.onError(deviceErrorCodeFor(error, 'scanFailed'));
         });
 
       return stop;

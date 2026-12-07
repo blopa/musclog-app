@@ -85,10 +85,12 @@ export function useWorkoutSessionController(
         setLoadedKey(key);
       })
       .catch((e) => {
-        if (live) {
-          setError(e);
-          setLoadedKey(key);
+        if (!live) {
+          return;
         }
+
+        setError(e);
+        setLoadedKey(key);
       });
     return () => {
       live = false;

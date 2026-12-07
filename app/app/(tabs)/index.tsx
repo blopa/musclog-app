@@ -136,14 +136,16 @@ export default function HomeScreen() {
     }
 
     const appSub = AppState.addEventListener('change', (next) => {
-      if (next === 'active') {
-        void refreshDailyStepsIfStale();
-
-        // Drain pending widget action set by redirectSystemPath when Android
-        // recreates the activity while the JS process is still alive (the
-        // cold-start useEffect won't re-run because its deps haven't changed).
-        drainPendingWidgetAction(openCamera);
+      if (next !== 'active') {
+        return;
       }
+
+      void refreshDailyStepsIfStale();
+
+      // Drain pending widget action set by redirectSystemPath when Android
+      // recreates the activity while the JS process is still alive (the
+      // cold-start useEffect won't re-run because its deps haven't changed).
+      drainPendingWidgetAction(openCamera);
     });
 
     return () => appSub.remove();

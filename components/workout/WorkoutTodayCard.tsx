@@ -63,12 +63,14 @@ export function WorkoutTodayCard({
 
       load()
         .then(({ session, next, autonomy }) => {
-          if (live) {
-            setActive(session);
-            setUpcoming(next);
-            setAutomatic(autonomy === 'suggest');
-            setError(false);
+          if (!live) {
+            return;
           }
+
+          setActive(session);
+          setUpcoming(next);
+          setAutomatic(autonomy === 'suggest');
+          setError(false);
         })
         .catch(() => {
           if (live) {

@@ -56,10 +56,12 @@ export function HomeWaterPrompt({
 
     SettingsService.getLastHomeWaterPromptAnsweredDay()
       .then((value) => {
-        if (!cancelled) {
-          setLastAnsweredDayMs(value);
-          setIsLoadingAnswerState(false);
+        if (cancelled) {
+          return;
         }
+
+        setLastAnsweredDayMs(value);
+        setIsLoadingAnswerState(false);
       })
       .catch((error) => {
         console.error('Error loading home water prompt state:', error);

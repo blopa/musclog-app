@@ -118,13 +118,15 @@ export function useWorkoutForm({ templateId, onSaveSuccess }: UseWorkoutFormPara
   }, [isEditMode, templateId, t, units]);
 
   useEffect(() => {
-    if (isEditMode) {
-      const runLoad = () => {
-        void loadTemplate();
-      };
-
-      runLoad();
+    if (!isEditMode) {
+      return;
     }
+
+    const runLoad = () => {
+      void loadTemplate();
+    };
+
+    runLoad();
   }, [isEditMode, loadTemplate]);
 
   const updateWorkoutTitle = useCallback((value: string) => {

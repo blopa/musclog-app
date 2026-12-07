@@ -50,10 +50,12 @@ export function useAiOnboardingDraft(mode: AiOnboardingMode): AiOnboardingDraftA
   }, []);
 
   const clearTimer = useCallback(() => {
-    if (timer.current) {
-      clearTimeout(timer.current);
-      timer.current = null;
+    if (!timer.current) {
+      return;
     }
+
+    clearTimeout(timer.current);
+    timer.current = null;
   }, []);
 
   useEffect(() => {

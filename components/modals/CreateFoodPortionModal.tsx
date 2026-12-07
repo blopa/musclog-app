@@ -47,17 +47,19 @@ export function CreateFoodPortionModal({
   const mass = useFoodMass();
 
   const handleCreatePortion = () => {
-    if (portionName.trim() && weight && selectedIcon) {
-      onCreatePortion?.({
-        name: portionName.trim(),
-        weight: weight,
-        icon: selectedIcon,
-      });
-      setPortionName('');
-      setWeight(100);
-      setSelectedIcon('ramen-dining');
-      onClose();
+    if (!portionName.trim() || !weight || !selectedIcon) {
+      return;
     }
+
+    onCreatePortion?.({
+      name: portionName.trim(),
+      weight: weight,
+      icon: selectedIcon,
+    });
+    setPortionName('');
+    setWeight(100);
+    setSelectedIcon('ramen-dining');
+    onClose();
   };
 
   const handleCancel = () => {

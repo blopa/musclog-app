@@ -57,16 +57,18 @@ export function BleWorkoutDataModal({ visible, onClose }: BleWorkoutDataModalPro
   }, []);
 
   useEffect(() => {
-    if (visible) {
-      const run = () => {
-        void refresh();
-      };
-
-      run();
-      void Sharing.isAvailableAsync()
-        .then(setIsSharingAvailable)
-        .catch(() => setIsSharingAvailable(false));
+    if (!visible) {
+      return;
     }
+
+    const run = () => {
+      void refresh();
+    };
+
+    run();
+    void Sharing.isAvailableAsync()
+      .then(setIsSharingAvailable)
+      .catch(() => setIsSharingAvailable(false));
   }, [visible, refresh]);
 
   const handleShare = useCallback(

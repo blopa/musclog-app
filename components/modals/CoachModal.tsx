@@ -489,10 +489,12 @@ function SeededComposer({
   const propsWithText = props as ComposerPropsWithText;
 
   useEffect(() => {
-    if (seedText != null) {
-      propsWithText.textInputProps?.onChangeText?.(seedText);
-      propsWithText.onTextChanged?.(seedText);
+    if (seedText == null) {
+      return;
     }
+
+    propsWithText.textInputProps?.onChangeText?.(seedText);
+    propsWithText.onTextChanged?.(seedText);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seedText]);
 

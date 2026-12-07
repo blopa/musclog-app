@@ -103,21 +103,25 @@ export default function MusclogApiScreen() {
   );
 
   useEffect(() => {
-    if (premiumRequested && premium.useHostedAi && !handedOn.current) {
-      handedOn.current = true;
-      void finish(false).catch((error) => {
-        console.error('Background task failed in app/app/onboarding/musclog-api.tsx:', error);
-      });
+    if (!premiumRequested || !premium.useHostedAi || handedOn.current) {
+      return;
     }
+
+    handedOn.current = true;
+    void finish(false).catch((error) => {
+      console.error('Background task failed in app/app/onboarding/musclog-api.tsx:', error);
+    });
   }, [premiumRequested, premium.useHostedAi, finish]);
 
   useEffect(() => {
-    if (aiSettingsOpened && !aiSettingsOpen && isAiConfigured && !handedOn.current) {
-      handedOn.current = true;
-      void finish(false).catch((error) => {
-        console.error('Background task failed in app/app/onboarding/musclog-api.tsx:', error);
-      });
+    if (!aiSettingsOpened || aiSettingsOpen || !isAiConfigured || handedOn.current) {
+      return;
     }
+
+    handedOn.current = true;
+    void finish(false).catch((error) => {
+      console.error('Background task failed in app/app/onboarding/musclog-api.tsx:', error);
+    });
   }, [aiSettingsOpened, aiSettingsOpen, isAiConfigured, finish]);
 
   const handleContinue = () => {

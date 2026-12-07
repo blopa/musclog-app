@@ -82,17 +82,21 @@ function plainPath(uri: string): string {
 }
 
 function clearIdleTimer() {
-  if (idleTimer) {
-    clearTimeout(idleTimer);
-    idleTimer = null;
+  if (!idleTimer) {
+    return;
   }
+
+  clearTimeout(idleTimer);
+  idleTimer = null;
 }
 
 function clearProjectorTimer() {
-  if (projectorTimer) {
-    clearTimeout(projectorTimer);
-    projectorTimer = null;
+  if (!projectorTimer) {
+    return;
   }
+
+  clearTimeout(projectorTimer);
+  projectorTimer = null;
 }
 
 async function releaseProjector(): Promise<void> {
