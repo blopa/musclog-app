@@ -18,15 +18,12 @@ export function useSpeechAvailability(): SpeechAvailability {
   const { speechEngine, speechLocalModel } = useSettings();
   const { i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? i18n.language;
-  const subscribe = useCallback(
-    (listener: () => void) => subscribeSystemSpeechProbe(listener, () => language),
-    [language]
-  );
-  const system = useSyncExternalStore(subscribe, getSystemSpeechProbe, getSystemSpeechProbe);
+  const getSnapshot = useCallback(() => getSystemSpeechProbe(language), [language]);
+  const system = useSyncExternalStore(subscribeSystemSpeechProbe, getSnapshot, getSnapshot);
 
   useEffect(() => {
-    void refreshSystemSpeechProbe(language);
-  }, [language]);
+    void refreshSystemSpeechProbe();
+  }, []);
 
   const tiny = useLocalModel(localSpeechModelStores.tiny);
   const base = useLocalModel(localSpeechModelStores.base);

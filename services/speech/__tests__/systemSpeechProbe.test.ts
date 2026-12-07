@@ -64,12 +64,12 @@ describe('systemSpeechProbe', () => {
     const stub = speechStub({ isRecognitionAvailable: jest.fn(() => false) });
     useSpeech(stub);
 
-    expect(getSystemSpeechProbe()).toEqual({
+    expect(getSystemSpeechProbe('en')).toEqual({
       serviceAvailable: false,
       onDevice: true,
       languageInstalled: null,
     });
-    getSystemSpeechProbe();
+    getSystemSpeechProbe('en');
     expect(stub.isRecognitionAvailable).toHaveBeenCalledTimes(1);
   });
 
@@ -77,13 +77,13 @@ describe('systemSpeechProbe', () => {
     const android = speechStub({ supportsOnDeviceRecognition: jest.fn(() => false) });
     platform.OS = 'android';
     useSpeech(android);
-    expect(getSystemSpeechProbe()?.onDevice).toBe(false);
+    expect(getSystemSpeechProbe('en')?.onDevice).toBe(false);
 
     resetSystemSpeechProbeForTests();
     const ios = speechStub({ supportsOnDeviceRecognition: jest.fn(() => false) });
     platform.OS = 'ios';
     useSpeech(ios);
-    expect(getSystemSpeechProbe()?.onDevice).toBe(true);
+    expect(getSystemSpeechProbe('en')?.onDevice).toBe(true);
     expect(ios.supportsOnDeviceRecognition).not.toHaveBeenCalled();
   });
 
@@ -91,7 +91,7 @@ describe('systemSpeechProbe', () => {
     platform.OS = 'web';
     useSpeech(speechStub());
 
-    expect(getSystemSpeechProbe()).toBeNull();
+    expect(getSystemSpeechProbe('en')).toBeNull();
     expect(mockedLoad).not.toHaveBeenCalled();
   });
 
@@ -100,26 +100,26 @@ describe('systemSpeechProbe', () => {
       throw new Error('native module missing');
     });
 
-    expect(getSystemSpeechProbe()).toBeNull();
+    expect(getSystemSpeechProbe('en')).toBeNull();
   });
 
   it('resolves the installed language on refresh, matching by language subtag', async () => {
     useSpeech(
       speechStub({ getSupportedLocales: jest.fn(async () => ({ installedLocales: ['en-US'] })) })
     );
-    getSystemSpeechProbe();
+    getSystemSpeechProbe('en');
 
-    await refreshSystemSpeechProbe('en');
+    await refreshSystemSpeechProbe();
 
-    expect(getSystemSpeechProbe()?.languageInstalled).toBe(true);
+    expect(getSystemSpeechProbe('en')?.languageInstalled).toBe(true);
   });
 
   it('reports the language as null when the installed list is empty', async () => {
     useSpeech(speechStub({ getSupportedLocales: jest.fn(async () => ({ installedLocales: [] })) }));
 
-    await refreshSystemSpeechProbe('nl');
+    await refreshSystemSpeechProbe();
 
-    expect(getSystemSpeechProbe()?.languageInstalled).toBeNull();
+    expect(getSystemSpeechProbe('nl')?.languageInstalled).toBeNull();
   });
 
   it('reports the language as null when reading the locales fails', async () => {
@@ -131,35 +131,35 @@ describe('systemSpeechProbe', () => {
       })
     );
 
-    await refreshSystemSpeechProbe('de');
+    await refreshSystemSpeechProbe();
 
-    expect(getSystemSpeechProbe()?.languageInstalled).toBeNull();
+    expect(getSystemSpeechProbe('en')?.languageInstalled).toBeNull();
   });
 
   it('does not ask for languages when recognition is unavailable', async () => {
     const stub = speechStub({ isRecognitionAvailable: jest.fn(() => false) });
     useSpeech(stub);
 
-    await refreshSystemSpeechProbe('en');
+    await refreshSystemSpeechProbe();
 
     expect(stub.getSupportedLocales).not.toHaveBeenCalled();
-    expect(getSystemSpeechProbe()?.serviceAvailable).toBe(false);
+    expect(getSystemSpeechProbe('en')?.serviceAvailable).toBe(false);
   });
 
   it('skips a refresh inside the two second window unless forced', async () => {
     const stub = speechStub();
     useSpeech(stub);
 
-    await refreshSystemSpeechProbe('en');
+    await refreshSystemSpeechProbe();
     jest.advanceTimersByTime(1000);
-    await refreshSystemSpeechProbe('en');
+    await refreshSystemSpeechProbe();
     expect(stub.isRecognitionAvailable).toHaveBeenCalledTimes(1);
 
-    await refreshSystemSpeechProbe('en', true);
+    await refreshSystemSpeechProbe(true);
     expect(stub.isRecognitionAvailable).toHaveBeenCalledTimes(2);
 
     jest.advanceTimersByTime(2000);
-    await refreshSystemSpeechProbe('en');
+    await refreshSystemSpeechProbe();
     expect(stub.isRecognitionAvailable).toHaveBeenCalledTimes(3);
   });
 
@@ -167,26 +167,72 @@ describe('systemSpeechProbe', () => {
     const stub = speechStub();
     useSpeech(stub);
 
-    const first = refreshSystemSpeechProbe('en', true);
-    const second = refreshSystemSpeechProbe('en', true);
+    const first = refreshSystemSpeechProbe(true);
+    const second = refreshSystemSpeechProbe(true);
 
     expect(second).toBe(first);
     await first;
     expect(stub.isRecognitionAvailable).toHaveBeenCalledTimes(1);
   });
 
+  it('checks a different language from the cached list inside the refresh window', async () => {
+    platform.OS = 'android';
+    const stub = speechStub();
+    useSpeech(stub);
+
+    await refreshSystemSpeechProbe();
+    jest.advanceTimersByTime(500);
+    await refreshSystemSpeechProbe();
+
+    expect(getSystemSpeechProbe('nl-NL')?.languageInstalled).toBe(false);
+    expect(getSystemSpeechProbe('en-US')?.languageInstalled).toBe(true);
+    expect(stub.getSupportedLocales).toHaveBeenCalledTimes(1);
+  });
+
+  it('answers both languages correctly when they share an Android probe', async () => {
+    platform.OS = 'android';
+    const stub = speechStub();
+    useSpeech(stub);
+
+    const dutch = refreshSystemSpeechProbe(true);
+    const english = refreshSystemSpeechProbe(true);
+    await Promise.all([dutch, english]);
+
+    expect(getSystemSpeechProbe('nl-NL')?.languageInstalled).toBe(false);
+    expect(getSystemSpeechProbe('en-US')?.languageInstalled).toBe(true);
+    expect(stub.getSupportedLocales).toHaveBeenCalledTimes(1);
+  });
+
+  it('checks again when Android speech becomes available after an unavailable probe', async () => {
+    platform.OS = 'android';
+    const stub = speechStub({ isRecognitionAvailable: jest.fn(() => false) });
+    useSpeech(stub);
+
+    await refreshSystemSpeechProbe(true);
+    expect(getSystemSpeechProbe('en')?.serviceAvailable).toBe(false);
+
+    stub.isRecognitionAvailable.mockReturnValue(true);
+    await refreshSystemSpeechProbe(true);
+    expect(getSystemSpeechProbe('en')).toEqual({
+      serviceAvailable: true,
+      onDevice: true,
+      languageInstalled: true,
+    });
+    expect(stub.getSupportedLocales).toHaveBeenCalledTimes(1);
+  });
+
   it('keeps the snapshot object and stays silent when a refresh changes nothing', async () => {
     useSpeech(speechStub({ isRecognitionAvailable: jest.fn(() => false) }));
     const listener = jest.fn();
-    subscribeSystemSpeechProbe(listener, () => 'en');
+    subscribeSystemSpeechProbe(listener);
 
-    await refreshSystemSpeechProbe('en', true);
-    const first = getSystemSpeechProbe();
+    await refreshSystemSpeechProbe(true);
+    const first = getSystemSpeechProbe('en');
     const notifications = listener.mock.calls.length;
 
-    await refreshSystemSpeechProbe('en', true);
+    await refreshSystemSpeechProbe(true);
 
-    expect(getSystemSpeechProbe()).toBe(first);
+    expect(getSystemSpeechProbe('en')).toBe(first);
     expect(listener).toHaveBeenCalledTimes(notifications);
   });
 
@@ -194,43 +240,38 @@ describe('systemSpeechProbe', () => {
     const stub = speechStub();
     useSpeech(stub);
     const listener = jest.fn();
-    subscribeSystemSpeechProbe(listener, () => 'en');
+    subscribeSystemSpeechProbe(listener);
 
-    await refreshSystemSpeechProbe('en', true);
+    await refreshSystemSpeechProbe(true);
     const before = listener.mock.calls.length;
     stub.isRecognitionAvailable.mockReturnValue(false);
-    await refreshSystemSpeechProbe('en', true);
+    await refreshSystemSpeechProbe(true);
 
     expect(listener.mock.calls.length).toBeGreaterThan(before);
-    expect(getSystemSpeechProbe()?.serviceAvailable).toBe(false);
+    expect(getSystemSpeechProbe('en')?.serviceAvailable).toBe(false);
   });
 
-  it('forces a refresh with the current locale when the app becomes active', async () => {
+  it('refreshes the installed languages when the app becomes active', async () => {
     const stub = speechStub({
       getSupportedLocales: jest.fn(async () => ({ installedLocales: ['de-DE'] })),
     });
     useSpeech(stub);
-    subscribeSystemSpeechProbe(
-      () => undefined,
-      () => 'de'
-    );
-    await refreshSystemSpeechProbe('en', true);
-    expect(getSystemSpeechProbe()?.languageInstalled).toBe(false);
+    subscribeSystemSpeechProbe(() => undefined);
+    await refreshSystemSpeechProbe(true);
+    expect(getSystemSpeechProbe('en')?.languageInstalled).toBe(false);
 
+    stub.getSupportedLocales.mockResolvedValue({ installedLocales: ['de-DE', 'en-US'] });
     appStateListener?.('active');
     await jest.advanceTimersByTimeAsync(0);
 
     expect(stub.getSupportedLocales).toHaveBeenCalledTimes(2);
-    expect(getSystemSpeechProbe()?.languageInstalled).toBe(true);
+    expect(getSystemSpeechProbe('en')?.languageInstalled).toBe(true);
   });
 
   it('ignores background app state changes', async () => {
     const stub = speechStub();
     useSpeech(stub);
-    subscribeSystemSpeechProbe(
-      () => undefined,
-      () => 'en'
-    );
+    subscribeSystemSpeechProbe(() => undefined);
 
     appStateListener?.('background');
     await jest.advanceTimersByTimeAsync(0);
@@ -242,11 +283,11 @@ describe('systemSpeechProbe', () => {
     const stub = speechStub();
     useSpeech(stub);
     const listener = jest.fn();
-    const unsubscribe = subscribeSystemSpeechProbe(listener, () => 'en');
+    const unsubscribe = subscribeSystemSpeechProbe(listener);
 
     unsubscribe();
     stub.isRecognitionAvailable.mockReturnValue(false);
-    await refreshSystemSpeechProbe('en', true);
+    await refreshSystemSpeechProbe(true);
 
     expect(listener).not.toHaveBeenCalled();
   });

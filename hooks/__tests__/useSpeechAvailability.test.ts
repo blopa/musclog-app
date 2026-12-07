@@ -32,6 +32,7 @@ const mockStoreListeners: Record<SpeechModelId, Set<() => void>> = {
   base: new Set(),
   small: new Set(),
 };
+const mockGetProbe = jest.fn((_locale: string) => mockProbe.current);
 const mockRefresh = jest.fn(async () => {});
 
 jest.mock('react-native', () => ({
@@ -56,7 +57,7 @@ jest.mock('@/hooks/useSettings', () => ({
 }));
 
 jest.mock('@/services/speech/systemSpeechProbe', () => ({
-  getSystemSpeechProbe: () => mockProbe.current,
+  getSystemSpeechProbe: (locale: string) => mockGetProbe(locale),
   refreshSystemSpeechProbe: (...args: unknown[]) => mockRefresh(...(args as [])),
   subscribeSystemSpeechProbe: (listener: () => void) => {
     mockProbeListeners.add(listener);
@@ -146,6 +147,7 @@ beforeEach(() => {
     mockSnapshots[id] = { state: { kind: 'notInstalled' } };
   }
   mockRefresh.mockClear();
+  mockGetProbe.mockClear();
 });
 
 describe('useSpeechAvailability', () => {
@@ -341,15 +343,17 @@ describe('useSpeechAvailability', () => {
     });
   });
 
-  it('refreshes the system probe on mount and again when the language changes', () => {
+  it('reads the new language from the shared probe when the app language changes', () => {
     const { rerender } = renderHook(() => useSpeechAvailability());
 
-    expect(mockRefresh).toHaveBeenCalledWith('en');
+    expect(mockRefresh).toHaveBeenCalledWith();
+    expect(mockGetProbe).toHaveBeenLastCalledWith('en');
 
     mockLanguage.current = 'de';
     rerender();
 
-    expect(mockRefresh).toHaveBeenLastCalledWith('de');
+    expect(mockGetProbe).toHaveBeenLastCalledWith('de');
+    expect(mockRefresh).toHaveBeenCalledTimes(1);
   });
 
   it('is ready in the browser when speech recognition exists', () => {

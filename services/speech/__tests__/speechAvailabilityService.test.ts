@@ -113,10 +113,11 @@ describe('speechAvailabilityService', () => {
   });
 
   describe('readSpeechAvailability', () => {
-    it('refreshes the probe for the given locale before deriving availability', async () => {
+    it('refreshes the probe and reads the requested locale before deriving availability', async () => {
       await readSpeechAvailability('nl');
 
-      expect(refreshSystemSpeechProbe).toHaveBeenCalledWith('nl');
+      expect(refreshSystemSpeechProbe).toHaveBeenCalledWith();
+      expect(probe).toHaveBeenCalledWith('nl');
     });
 
     it('is ready on the system recognizer when auto and the service is available', async () => {
