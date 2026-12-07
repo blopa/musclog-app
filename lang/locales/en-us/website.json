@@ -605,7 +605,7 @@
     "privacy": {
       "titleStart": "Privacy",
       "titleHighlight": "Policy",
-      "lastUpdated": "Last updated: December 2, 2026",
+      "lastUpdated": "Last updated: December 7, 2026",
       "highlights": {
         "dataProtection": {
           "title": "Data Protection",
@@ -830,7 +830,7 @@
           "content5": "Google Analytics keeps event-level data for two months and then deletes it; reports aggregated from it carry no personal data. Google acts as a data processor under a Data Processing Agreement. For more information on how Google handles data, see the",
           "googlePrivacyPolicy": "Google Privacy Policy",
           "content6": "Your consent choice is stored locally in your browser (localStorage) and is never sent to our servers. It is used solely to remember your preference between visits.",
-          "content7": "If the link you followed carries campaign tags (for example ?utm_source=reddit), the website keeps them in your browser's session storage until you close the tab, so it can tell which post or announcement led to a visit. They are sent to Google Analytics only after you accept analytics. When you open Google Play from this website, the same tags are added to the store link as an install referrer, which lets us see in Google Play Console how many installs came from each campaign; Google Play receives them because you followed that link, not from your browser storage. The tags describe the link, never you, and contain no personal data."
+          "content7": "If the link you followed carries campaign tags (for example ?utm_source=reddit), the website keeps them in your browser's session storage until you close the tab, so it can tell which post or announcement led to a visit. They are sent to Google Analytics only after you accept analytics. When you open Google Play from this website, the same tags are added to the store link as an install referrer, which lets us see in Google Play Console how many installs came from each campaign; Google Play receives them because you followed that link, not from your browser storage. If you did not arrive with campaign tags, the store link instead carries a fixed label saying the visit came from musclog.app, the same for every visitor. The tags describe the link, never you, and contain no personal data."
         },
         "controller": {
           "title": "Who Is Responsible for Your Data",

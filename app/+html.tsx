@@ -3,7 +3,7 @@ import { type PropsWithChildren } from 'react';
 
 import { WEBSITE_LOCALES } from '@/components/website/localeRoutes';
 import { qrCodeSvgData } from '@/components/website/qrCodeSvg';
-import { GOOGLE_PLAY_URL } from '@/components/website/storeLinks';
+import { WEBSITE_GOOGLE_PLAY_URL } from '@/components/website/storeLinks';
 import { websiteLoggyCss } from '@/components/website/websiteLoggyAssets';
 import deDeWebsite from '@/lang/locales/de-de/website.json';
 import enUsWebsite from '@/lang/locales/en-us/website.json';
@@ -22,7 +22,7 @@ import { themePrepainter } from '@/utils/themePrepaint';
 import { withExpoBaseUrl } from '@/utils/withExpoBaseUrl';
 
 const PHONE_FRAME_SRC = '/images/phone-wrapper.png';
-const googlePlayQr = qrCodeSvgData(GOOGLE_PLAY_URL);
+const googlePlayQr = qrCodeSvgData(WEBSITE_GOOGLE_PLAY_URL);
 const LANDING_LANGUAGE_STORAGE_KEY = 'musclog_lang';
 
 type LandingCopy = {

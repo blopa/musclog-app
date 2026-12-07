@@ -605,7 +605,7 @@
     "privacy": {
       "titleStart": "Datenschutz",
       "titleHighlight": "erklärung",
-      "lastUpdated": "Zuletzt aktualisiert: 2. Dezember 2026",
+      "lastUpdated": "Zuletzt aktualisiert: 7. Dezember 2026",
       "highlights": {
         "dataProtection": {
           "title": "Datenschutz",
@@ -830,7 +830,7 @@
           "content5": "Google Analytics speichert ereignisbezogene Daten zwei Monate lang und löscht sie danach; Berichte, die daraus aggregiert werden, enthalten keine personenbezogenen Daten. Google handelt als Auftragsverarbeiter nach einer Auftragsverarbeitungsvereinbarung. Weitere Informationen darüber, wie Google Daten verarbeitet, findest du in der",
           "googlePrivacyPolicy": "Datenschutzerklärung von Google",
           "content6": "Deine Einwilligungsentscheidung wird lokal in deinem Browser gespeichert (localStorage) und nie an unsere Server gesendet. Sie dient allein dazu, deine Einstellung zwischen den Besuchen zu merken.",
-          "content7": "Wenn der Link, dem du gefolgt bist, Kampagnen-Tags enthält (zum Beispiel ?utm_source=reddit), bewahrt die Website sie im Sitzungsspeicher deines Browsers auf, bis du den Tab schließt, damit sie erkennen kann, welcher Beitrag oder welche Ankündigung zu einem Besuch geführt hat. Sie werden erst an Google Analytics gesendet, nachdem du Analyse akzeptiert hast. Wenn du von dieser Website aus Google Play öffnest, werden dieselben Tags als Install-Referrer an den Store-Link angehängt. So können wir in der Google-Play-Console sehen, wie viele Installationen aus jeder Kampagne stammen. Google Play erhält sie, weil du dem Link gefolgt bist, nicht aus dem Speicher deines Browsers. Die Tags beschreiben den Link, nie dich, und enthalten keine personenbezogenen Daten."
+          "content7": "Wenn der Link, dem du gefolgt bist, Kampagnen-Tags enthält (zum Beispiel ?utm_source=reddit), bewahrt die Website sie im Sitzungsspeicher deines Browsers auf, bis du den Tab schließt, damit sie erkennen kann, welcher Beitrag oder welche Ankündigung zu einem Besuch geführt hat. Sie werden erst an Google Analytics gesendet, nachdem du Analyse akzeptiert hast. Wenn du von dieser Website aus Google Play öffnest, werden dieselben Tags als Install-Referrer an den Store-Link angehängt. So können wir in der Google-Play-Console sehen, wie viele Installationen aus jeder Kampagne stammen. Google Play erhält sie, weil du dem Link gefolgt bist, nicht aus dem Speicher deines Browsers. Bist du ohne Kampagnen-Tags gekommen, enthält der Store-Link stattdessen eine feste Kennzeichnung, dass der Besuch von musclog.app kam, für alle Besucher dieselbe. Die Tags beschreiben den Link, nie dich, und enthalten keine personenbezogenen Daten."
         },
         "controller": {
           "title": "Wer für deine Daten verantwortlich ist",

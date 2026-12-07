@@ -1,4 +1,6 @@
 /** @jest-environment jsdom */
+import { WEBSITE_GOOGLE_PLAY_URL } from '@/components/website/storeLinks';
+
 import { captureCampaign, getCampaign, withPlayReferrer } from '../websiteAnalytics.web';
 
 const PLAY = 'https://play.google.com/store/apps/details?id=com.werules.logger';
@@ -9,10 +11,13 @@ describe('website campaign attribution', () => {
     window.history.replaceState({}, '', '/');
   });
 
-  it('leaves the Play URL alone without a campaign', () => {
+  it('says the install came from the website without a campaign', () => {
     captureCampaign();
 
-    expect(withPlayReferrer(PLAY)).toBe(PLAY);
+    expect(withPlayReferrer(PLAY)).toBe(WEBSITE_GOOGLE_PLAY_URL);
+    expect(new URL(withPlayReferrer(PLAY)).searchParams.get('referrer')).toBe(
+      'utm_source=musclog.app&utm_medium=website'
+    );
   });
 
   it('remembers utm tags from the landing URL and adds them as the install referrer', () => {

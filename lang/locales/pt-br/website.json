@@ -605,7 +605,7 @@
     "privacy": {
       "titleStart": "Política de",
       "titleHighlight": "Privacidade",
-      "lastUpdated": "Última atualização: 2 de dezembro de 2026",
+      "lastUpdated": "Última atualização: 7 de dezembro de 2026",
       "highlights": {
         "dataProtection": {
           "title": "Proteção de dados",
@@ -830,7 +830,7 @@
           "content5": "O Google Analytics mantém dados em nível de evento por dois meses e depois os exclui; os relatórios agregados a partir deles não contêm dados pessoais. O Google atua como processador de dados sob um Acordo de Processamento de Dados. Para mais informações sobre como o Google lida com dados, consulte a",
           "googlePrivacyPolicy": "Política de Privacidade do Google",
           "content6": "Sua escolha de consentimento é armazenada localmente no seu navegador (localStorage) e nunca é enviada para nossos servidores. É usada exclusivamente para lembrar sua preferência entre visitas.",
-          "content7": "Se o link que você seguiu tiver etiquetas de campanha (por exemplo ?utm_source=reddit), o site as guarda no armazenamento de sessão do seu navegador até você fechar a aba, para saber qual publicação ou anúncio levou à visita. Elas só são enviadas ao Google Analytics depois que você aceita a análise. Quando você abre o Google Play a partir deste site, as mesmas etiquetas são adicionadas ao link da loja como referência de instalação, o que nos permite ver no Google Play Console quantas instalações vieram de cada campanha; o Google Play as recebe porque você seguiu esse link, não a partir do armazenamento do seu navegador. As etiquetas descrevem o link, nunca você, e não contêm dados pessoais."
+          "content7": "Se o link que você seguiu tiver etiquetas de campanha (por exemplo ?utm_source=reddit), o site as guarda no armazenamento de sessão do seu navegador até você fechar a aba, para saber qual publicação ou anúncio levou à visita. Elas só são enviadas ao Google Analytics depois que você aceita a análise. Quando você abre o Google Play a partir deste site, as mesmas etiquetas são adicionadas ao link da loja como referência de instalação, o que nos permite ver no Google Play Console quantas instalações vieram de cada campanha; o Google Play as recebe porque você seguiu esse link, não a partir do armazenamento do seu navegador. Se você chegou sem etiquetas de campanha, o link da loja leva no lugar um rótulo fixo informando que a visita veio do musclog.app, igual para todos os visitantes. As etiquetas descrevem o link, nunca você, e não contêm dados pessoais."
         },
         "controller": {
           "title": "Quem é responsável pelos seus dados",

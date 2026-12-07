@@ -605,7 +605,7 @@
     "privacy": {
       "titleStart": "Informativa",
       "titleHighlight": "sulla privacy",
-      "lastUpdated": "Ultimo aggiornamento: 2 dicembre 2026",
+      "lastUpdated": "Ultimo aggiornamento: 7 dicembre 2026",
       "highlights": {
         "dataProtection": {
           "title": "Protezione dei dati",
@@ -830,7 +830,7 @@
           "content5": "Google Analytics conserva i dati a livello di evento per due mesi e poi li elimina; i report aggregati da questi dati non contengono dati personali. Google agisce come responsabile del trattamento ai sensi di un Accordo sul trattamento dei dati. Per maggiori informazioni su come Google tratta i dati, consulta l'",
           "googlePrivacyPolicy": "Informativa sulla privacy di Google",
           "content6": "La Tua scelta sul consenso è salvata in locale nel Tuo browser (localStorage) e non viene mai inviata ai Nostri server. Serve solo a ricordare la Tua preferenza tra una visita e l'altra.",
-          "content7": "Se il link che hai seguito contiene tag di campagna (per esempio ?utm_source=reddit), il sito li conserva nell'archiviazione di sessione del Tuo browser fino a quando chiudi la scheda, così può capire quale post o annuncio ha portato alla visita. Vengono inviati a Google Analytics solo dopo che accetti le analisi. Quando apri Google Play da questo sito, gli stessi tag vengono aggiunti al link dello store come referrer di installazione, che ci permette di vedere in Google Play Console quante installazioni arrivano da ciascuna campagna; Google Play li riceve perché hai seguito quel link, non dall'archiviazione del Tuo browser. I tag descrivono il link, mai Te, e non contengono dati personali."
+          "content7": "Se il link che hai seguito contiene tag di campagna (per esempio ?utm_source=reddit), il sito li conserva nell'archiviazione di sessione del Tuo browser fino a quando chiudi la scheda, così può capire quale post o annuncio ha portato alla visita. Vengono inviati a Google Analytics solo dopo che accetti le analisi. Quando apri Google Play da questo sito, gli stessi tag vengono aggiunti al link dello store come referrer di installazione, che ci permette di vedere in Google Play Console quante installazioni arrivano da ciascuna campagna; Google Play li riceve perché hai seguito quel link, non dall'archiviazione del Tuo browser. Se sei arrivato senza tag di campagna, il link dello store contiene invece un'etichetta fissa che indica che la visita arriva da musclog.app, uguale per tutti i visitatori. I tag descrivono il link, mai Te, e non contengono dati personali."
         },
         "controller": {
           "title": "Chi è responsabile dei Tuoi dati",

@@ -605,7 +605,7 @@
     "privacy": {
       "titleStart": "Privacybeleid",
       "titleHighlight": "",
-      "lastUpdated": "Laatst bijgewerkt: 2 december 2026",
+      "lastUpdated": "Laatst bijgewerkt: 7 december 2026",
       "highlights": {
         "dataProtection": {
           "title": "Gegevensbescherming",
@@ -830,7 +830,7 @@
           "content5": "Google Analytics bewaart gegevens op gebeurtenisniveau twee maanden en verwijdert ze daarna; rapporten die daaruit worden samengesteld bevatten geen persoonsgegevens. Google treedt op als gegevensverwerker onder een Gegevensverwerkingsovereenkomst. Voor meer informatie over hoe Google gegevens verwerkt, zie het",
           "googlePrivacyPolicy": "Privacybeleid van Google",
           "content6": "Uw toestemmingskeuze wordt lokaal opgeslagen in uw browser (localStorage) en wordt nooit naar onze servers verzonden. Het wordt uitsluitend gebruikt om uw voorkeur tussen bezoeken te onthouden.",
-          "content7": "Als de link die u volgde campagnetags bevat (bijvoorbeeld ?utm_source=reddit), bewaart de website die in de sessieopslag van uw browser tot u het tabblad sluit, zodat we kunnen zien welk bericht of welke aankondiging tot een bezoek leidde. Ze worden pas naar Google Analytics gestuurd nadat u analyse accepteert. Wanneer u Google Play vanaf deze website opent, worden dezelfde tags als installatieverwijzing aan de winkellink toegevoegd, zodat we in Google Play Console kunnen zien hoeveel installaties uit elke campagne kwamen; Google Play ontvangt ze omdat u die link volgde, niet uit de opslag van uw browser. De tags beschrijven de link, nooit u, en bevatten geen persoonsgegevens."
+          "content7": "Als de link die u volgde campagnetags bevat (bijvoorbeeld ?utm_source=reddit), bewaart de website die in de sessieopslag van uw browser tot u het tabblad sluit, zodat we kunnen zien welk bericht of welke aankondiging tot een bezoek leidde. Ze worden pas naar Google Analytics gestuurd nadat u analyse accepteert. Wanneer u Google Play vanaf deze website opent, worden dezelfde tags als installatieverwijzing aan de winkellink toegevoegd, zodat we in Google Play Console kunnen zien hoeveel installaties uit elke campagne kwamen; Google Play ontvangt ze omdat u die link volgde, niet uit de opslag van uw browser. Kwam u zonder campagnetags, dan bevat de winkellink in plaats daarvan een vast label dat aangeeft dat het bezoek van musclog.app kwam, hetzelfde voor iedere bezoeker. De tags beschrijven de link, nooit u, en bevatten geen persoonsgegevens."
         },
         "controller": {
           "title": "Wie verantwoordelijk is voor Uw gegevens",

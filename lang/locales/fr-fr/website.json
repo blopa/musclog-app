@@ -605,7 +605,7 @@
     "privacy": {
       "titleStart": "Politique de",
       "titleHighlight": "confidentialité",
-      "lastUpdated": "Dernière mise à jour : 2 décembre 2026",
+      "lastUpdated": "Dernière mise à jour : 7 décembre 2026",
       "highlights": {
         "dataProtection": {
           "title": "Protection des données",
@@ -830,7 +830,7 @@
           "content5": "Google Analytics conserve les données au niveau des événements pendant deux mois, puis les supprime ; les rapports agrégés à partir de ces données ne contiennent aucune donnée personnelle. Google agit en tant que sous-traitant en vertu d'un accord de traitement des données. Pour en savoir plus sur la façon dont Google traite les données, consulte la",
           "googlePrivacyPolicy": "politique de confidentialité de Google",
           "content6": "Ton choix de consentement est stocké localement dans ton navigateur (localStorage) et n'est jamais envoyé à Nos serveurs. Il sert uniquement à mémoriser ta préférence entre deux visites.",
-          "content7": "Si le lien que tu as suivi comporte des étiquettes de campagne (par exemple ?utm_source=reddit), le site les conserve dans le stockage de session de ton navigateur jusqu'à ce que tu fermes l'onglet, afin de savoir quelle publication ou annonce a mené à la visite. Elles ne sont envoyées à Google Analytics qu'après que tu as accepté les statistiques. Quand tu ouvres Google Play depuis ce site, les mêmes étiquettes sont ajoutées au lien de la boutique comme référence d'installation, ce qui nous permet de voir dans la Google Play Console combien d'installations proviennent de chaque campagne ; Google Play reçoit ces étiquettes parce que tu as suivi ce lien, et non depuis le stockage de ton navigateur. Les étiquettes décrivent le lien, jamais toi, et ne contiennent aucune donnée personnelle."
+          "content7": "Si le lien que tu as suivi comporte des étiquettes de campagne (par exemple ?utm_source=reddit), le site les conserve dans le stockage de session de ton navigateur jusqu'à ce que tu fermes l'onglet, afin de savoir quelle publication ou annonce a mené à la visite. Elles ne sont envoyées à Google Analytics qu'après que tu as accepté les statistiques. Quand tu ouvres Google Play depuis ce site, les mêmes étiquettes sont ajoutées au lien de la boutique comme référence d'installation, ce qui nous permet de voir dans la Google Play Console combien d'installations proviennent de chaque campagne ; Google Play reçoit ces étiquettes parce que tu as suivi ce lien, et non depuis le stockage de ton navigateur. Si tu es arrivé sans étiquettes de campagne, le lien de la boutique porte à la place une mention fixe indiquant que la visite vient de musclog.app, la même pour tous les visiteurs. Les étiquettes décrivent le lien, jamais toi, et ne contiennent aucune donnée personnelle."
         },
         "controller": {
           "title": "Qui est responsable de tes données",

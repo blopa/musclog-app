@@ -1,4 +1,4 @@
-import { Download, Dumbbell, Menu, X } from 'lucide-react-native';
+import { Download, Dumbbell, Globe, Menu, X } from 'lucide-react-native';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -17,7 +17,7 @@ import {
   scrim,
   surface,
 } from '@/components/website/websiteColors';
-import { WebsitePreferences } from '@/components/website/WebsitePreferences';
+import { languageName, WebsitePreferences } from '@/components/website/WebsitePreferences';
 import { GITHUB_LICENSE_URL, GITHUB_REPO_URL } from '@/constants/misc';
 import packageJson from '@/package.json';
 import { copyrightYears } from '@/utils/copyrightYears';
@@ -191,9 +191,10 @@ export function DownloadModal({
 const MOBILE_MENU_ID = 'website-mobile-menu';
 
 export function MobileMenu() {
-  const { t } = useTranslation(undefined, { keyPrefix: 'website.navigation' });
+  const { t, i18n } = useTranslation(undefined, { keyPrefix: 'website.navigation' });
   const href = useWebsiteHref();
   const [isOpen, setIsOpen] = useState(false);
+  const [isPreferencesOpen, setIsPreferencesOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -217,6 +218,8 @@ export function MobileMenu() {
 
     const previousBodyOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    const trigger = triggerRef.current;
+    panelRef.current?.focus();
 
     window.addEventListener('keydown', handleKeyDown);
     desktopQuery.addEventListener('change', handleBreakpointChange);
@@ -225,15 +228,8 @@ export function MobileMenu() {
       document.body.style.overflow = previousBodyOverflow;
       window.removeEventListener('keydown', handleKeyDown);
       desktopQuery.removeEventListener('change', handleBreakpointChange);
+      trigger?.focus();
     };
-  }, [isOpen]);
-
-  useEffect(() => {
-    if (isOpen) {
-      panelRef.current?.focus();
-    } else {
-      triggerRef.current?.focus();
-    }
   }, [isOpen]);
 
   const menuLinks = [
@@ -259,7 +255,10 @@ export function MobileMenu() {
         aria-label={isOpen ? t('closeMenu') : t('openMenu')}
         aria-expanded={isOpen}
         aria-controls={MOBILE_MENU_ID}
-        onClick={() => setIsOpen((current) => !current)}
+        onClick={() => {
+          setIsPreferencesOpen(false);
+          setIsOpen((current) => !current);
+        }}
         className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control border transition-colors hover:border-ink/20 hover:bg-ink/10 lg:hidden"
         style={{
           borderColor: isOpen ? brand(0.4) : ink(0.08),
@@ -272,6 +271,14 @@ export function MobileMenu() {
           <Menu className="h-5 w-5 text-text-primary" />
         )}
       </button>
+
+      <WebsitePreferences
+        externalTrigger={{
+          ref: triggerRef,
+          isOpen: isPreferencesOpen,
+          setIsOpen: setIsPreferencesOpen,
+        }}
+      />
 
       {isOpen && typeof document !== 'undefined'
         ? createPortal(
@@ -293,6 +300,27 @@ export function MobileMenu() {
                   backgroundColor: surface(),
                 }}
               >
+                <div
+                  className="container mx-auto border-b px-4 py-2"
+                  style={{ borderColor: ink(0.08) }}
+                >
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    onClick={() => {
+                      setIsOpen(false);
+                      setIsPreferencesOpen(true);
+                    }}
+                    className={`${linkClasses} flex w-full items-center gap-3 text-text-primary`}
+                  >
+                    <Globe className="h-5 w-5 text-text-primary" />
+                    <span className="flex-1 text-left">{t('preferences')}</span>
+                    <span className="text-sm font-medium" style={{ color: BODY_TEXT_SOFT }}>
+                      {languageName(i18n.resolvedLanguage ?? i18n.language)}
+                    </span>
+                  </button>
+                </div>
+
                 <nav
                   aria-label={t('menu')}
                   className="container mx-auto flex flex-col gap-1 px-4 py-4"
@@ -350,18 +378,21 @@ export function Header() {
       style={{ backgroundColor: surface(), borderColor: ink(0.08) }}
     >
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
-        <a href={href('/')} className="flex shrink-0 items-center gap-2">
+        <a href={href('/')} aria-label={t('appName')} className="flex shrink-0 items-center gap-2">
           <div
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-inner"
             style={{ backgroundColor: BRAND_GREEN }}
           >
             <Dumbbell className="h-5 w-5 text-text-on-accent" />
           </div>
-          <div className="flex flex-col leading-tight">
+          <div className="hidden flex-col leading-tight [@media(min-width:360px)]:flex">
             <span className="whitespace-nowrap text-base font-bold text-text-primary">
               {t('appName')}
             </span>
-            <span className="whitespace-nowrap text-xs" style={{ color: BODY_TEXT_SOFT }}>
+            <span
+              className="hidden whitespace-nowrap text-xs [@media(min-width:550px)]:block"
+              style={{ color: BODY_TEXT_SOFT }}
+            >
               {t('appTagline')}
             </span>
           </div>
@@ -405,12 +436,13 @@ export function Header() {
         <div className="flex items-center gap-2 lg:hidden">
           <DownloadModal
             variant="default"
-            className="hidden min-h-11 shrink-0 whitespace-nowrap px-4 py-2 text-sm font-bold [@media(min-width:550px)]:inline-flex"
+            className="min-h-11 shrink-0 whitespace-nowrap py-2 text-sm font-bold [@media(max-width:549px)]:px-3"
           >
-            <Download className="h-4 w-4" />
+            <span className="hidden [@media(min-width:550px)]:inline-flex">
+              <Download className="h-4 w-4" />
+            </span>
             <span>{t('download')}</span>
           </DownloadModal>
-          <WebsitePreferences />
           <MobileMenu />
         </div>
       </div>
