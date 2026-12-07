@@ -1506,6 +1506,18 @@ Two `CameraView.tsx` props prevent the historical multi-second shutter path:
 Verify camera changes on a release APK; the original issue did not reproduce in development.
 Shutter and warm-up telemetry is emitted to logcat and Sentry.
 
+The warm-up (`components/cameraWarmUp.ts`) is one silent `takePhoto()` per mounted camera, deleted at
+once and never awaited by the shutter. It makes CameraX converge focus, exposure and white balance
+before the person's snapshot, and primes the `takePhoto()` fallback. It reports `camera-warm-up-slow`
+or `camera-warm-up-failed`, because CameraX serializes captures and a stalled one blocks that
+fallback.
+
+An abort is not a failure. Switching the code scanner on or off rebinds the session in place, and
+leaving the app stops it; either one rejects a pending capture with CameraX's `Camera is closed.`
+while the React camera is still mounted, so checking the ref alone reported it as a failed warm-up.
+That message is ignored under the slow threshold and still reported at or above it, where it means
+the capture had already stalled. The rebuilt session is not warmed again.
+
 The shared gallery entry point is `utils/galleryImagePicker.ts`. It uses the modern system picker,
 needs no media-library permission, selects at quality 1, and leaves the single lossy re-encode to the
 crop step. Do not restore `legacy: true`, duplicate picker calls, or double-compress images.

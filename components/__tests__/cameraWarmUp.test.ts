@@ -83,4 +83,28 @@ describe('runCameraWarmUp', () => {
 
     expect(mockCaptureMessage).not.toHaveBeenCalled();
   });
+
+  it('does not report a capture CameraX aborted while the camera stayed mounted', async () => {
+    const takePhoto = jest.fn().mockRejectedValue(new Error('Camera is closed.'));
+
+    await runCameraWarmUp(takePhoto, () => true);
+
+    expect(mockCaptureMessage).not.toHaveBeenCalled();
+  });
+
+  it('reports a stalled capture that only ended when the session closed', async () => {
+    jest.useFakeTimers();
+    const takePhoto = jest.fn().mockImplementation(async () => {
+      jest.advanceTimersByTime(6000);
+      throw new Error('Camera is closed.');
+    });
+
+    await runCameraWarmUp(takePhoto, () => true);
+    jest.useRealTimers();
+
+    expect(mockCaptureMessage).toHaveBeenCalledWith(
+      'camera-warm-up-failed',
+      expect.objectContaining({ extra: { durationMs: 6000, error: 'Camera is closed.' } })
+    );
+  });
 });
