@@ -100,8 +100,9 @@ export default function QuickBodyStatsScreen() {
       }
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    load();
+    void load().catch((error) => {
+      console.error('Background task failed in app/app/onboarding/quick-body-stats.tsx:', error);
+    });
   }, []);
 
   const handleContinue = useCallback(async () => {

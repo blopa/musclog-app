@@ -231,8 +231,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
         });
         setMealCardsData(transformedMeals);
       } catch (error) {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(error, 'MyMealsModal.transformMeals', {
+        void handleError(error, 'MyMealsModal.transformMeals', {
           showSnackbar: false,
         });
       } finally {
@@ -240,8 +239,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    transformMeals();
+    void transformMeals();
   }, [meals, t, formatRoundedDecimal]);
 
   const filteredMeals = useMemo(() => {
@@ -444,8 +442,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
 
         await shareText(message, { title: meal.name ?? undefined });
       } catch (error) {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(error, 'MyMealsModal.handleShareMealAsRecipe', {
+        void handleError(error, 'MyMealsModal.handleShareMealAsRecipe', {
           snackbarMessage: t('errors.somethingWentWrong'),
         });
       }
@@ -463,8 +460,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
       await MealService.deleteMeal(deleteMealId);
       await refresh();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'MyMealsModal.handleConfirmDelete', {
+      void handleError(error, 'MyMealsModal.handleConfirmDelete', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {
@@ -523,8 +519,9 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
 
   const handleEndReached = useCallback(() => {
     if (hasMore && !isLoadingMore && !isLoading) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      loadMore();
+      void Promise.resolve(loadMore()).catch((error: unknown) => {
+        void handleError(error, 'MyMealsModal.loadMore', { showSnackbar: false });
+      });
     }
   }, [hasMore, isLoadingMore, isLoading, loadMore]);
 
@@ -653,8 +650,9 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
               onClose={() => setDynamicMealCreatorVisible(false)}
               onFirstMealCreated={() => triggerConfetti(ConfettiActivity.FIRST_MEAL_CREATED)}
               onSaved={() => {
-                // eslint-disable-next-line @typescript-eslint/no-floating-promises
-                refresh();
+                void Promise.resolve(refresh()).catch((error: unknown) => {
+                  void handleError(error, 'MyMealsModal.refresh', { showSnackbar: false });
+                });
                 setDynamicMealCreatorVisible(false);
               }}
             />
@@ -668,8 +666,9 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
                 setEditMealId(null);
               }}
               onSave={() => {
-                // eslint-disable-next-line @typescript-eslint/no-floating-promises
-                refresh();
+                void Promise.resolve(refresh()).catch((error: unknown) => {
+                  void handleError(error, 'MyMealsModal.refresh', { showSnackbar: false });
+                });
               }}
             />
           ) : null}

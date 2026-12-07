@@ -80,8 +80,7 @@ export function CycleSettingsModal({ visible, onClose }: CycleSettingsModalProps
     try {
       await action();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, context, { snackbarMessage: t('errors.somethingWentWrong') });
+      void handleError(error, context, { snackbarMessage: t('errors.somethingWentWrong') });
     }
   };
 

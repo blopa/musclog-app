@@ -1,3 +1,5 @@
+import { handleError } from '@/utils/handleError';
+
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -29,13 +31,19 @@ export function DateNavigator({
   const theme = useTheme();
 
   const goToPreviousDay = () => {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    onDateChange(localCalendarDayPlusDays(selectedDate, -1));
+    void Promise.resolve(onDateChange(localCalendarDayPlusDays(selectedDate, -1))).catch(
+      (error: unknown) => {
+        void handleError(error, 'DateNavigator.onDateChange', { showSnackbar: false });
+      }
+    );
   };
 
   const goToNextDay = () => {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    onDateChange(localCalendarDayPlusDays(selectedDate, 1));
+    void Promise.resolve(onDateChange(localCalendarDayPlusDays(selectedDate, 1))).catch(
+      (error: unknown) => {
+        void handleError(error, 'DateNavigator.onDateChange', { showSnackbar: false });
+      }
+    );
   };
 
   return (

@@ -86,14 +86,15 @@ export default function AiProviderScreen() {
   useEffect(() => {
     let cancelled = false;
     const providers: CoachAIProvider[] = ['gemini', 'openai', 'claude', 'on-device', 'local'];
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    Promise.all(providers.map((provider) => AiService.getAiConfigForProvider(provider))).then(
-      (configs) => {
+    void Promise.all(providers.map((provider) => AiService.getAiConfigForProvider(provider)))
+      .then((configs) => {
         if (!cancelled) {
           setReady(Object.fromEntries(providers.map((p, i) => [p, configs[i] !== null])));
         }
-      }
-    );
+      })
+      .catch((error) => {
+        console.error('Background task failed in app/app/onboarding/ai-provider.tsx:', error);
+      });
 
     return () => {
       cancelled = true;
@@ -113,8 +114,7 @@ export default function AiProviderScreen() {
     try {
       await work();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'AiProviderScreen');
+      void handleError(error, 'AiProviderScreen');
       setProblem(true);
     }
   }, []);
@@ -142,8 +142,15 @@ export default function AiProviderScreen() {
 
   const checkKey = () => {
     if (entry) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises, @typescript-eslint/no-misused-promises
-      consent.request(entry, testAndUseKey);
+      void consent
+        .request(entry, () => {
+          void testAndUseKey().catch((error) => {
+            console.error('Background task failed in app/app/onboarding/ai-provider.tsx:', error);
+          });
+        })
+        .catch((error) => {
+          console.error('Background task failed in app/app/onboarding/ai-provider.tsx:', error);
+        });
     }
   };
 
@@ -180,10 +187,14 @@ export default function AiProviderScreen() {
                 subtitle={t('aiOnboarding.provider.gatewayHint')}
                 onPress={() =>
                   consent.request('gateway', () => {
-                    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-                    attempt(async () => {
+                    void attempt(async () => {
                       await enableFreeTier();
                       await choose('gateway');
+                    }).catch((error) => {
+                      console.error(
+                        'Background task failed in app/app/onboarding/ai-provider.tsx:',
+                        error
+                      );
                     });
                   })
                 }

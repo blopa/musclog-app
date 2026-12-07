@@ -152,8 +152,7 @@ const HOSTED_KINDS_REPORTED = new Set<HostedErrorKind>([
 
 export function reportAiError(error: unknown, context: string): void {
   const hostedKind = hostedErrorKindOf(error);
-  // eslint-disable-next-line @typescript-eslint/no-floating-promises
-  handleError(error, context, {
+  void handleError(error, context, {
     sendToSentry:
       !isAiCreditsError(error) &&
       !isAiConnectionError(error) &&

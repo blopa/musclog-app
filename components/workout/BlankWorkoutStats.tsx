@@ -1,3 +1,5 @@
+import { handleError } from '@/utils/handleError';
+
 import { BarChart3, Clock, Flame } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -29,13 +31,20 @@ export function BlankWorkoutStats({
   const durationStr = formatDuration(time.hours, time.minutes, time.seconds);
 
   useEffect(() => {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    NotificationService.updateActiveWorkoutNotification(
-      t('freeTraining.blankWorkout'),
-      durationStr,
-      undefined,
-      workoutLogId
-    );
+    void Promise.resolve(
+      NotificationService.updateActiveWorkoutNotification(
+        t('freeTraining.blankWorkout'),
+        durationStr,
+        undefined,
+        workoutLogId
+      )
+    ).catch((error: unknown) => {
+      void handleError(
+        error,
+        'BlankWorkoutStats.NotificationService.updateActiveWorkoutNotification',
+        { showSnackbar: false }
+      );
+    });
   }, [durationStr, t, workoutLogId]);
 
   return (

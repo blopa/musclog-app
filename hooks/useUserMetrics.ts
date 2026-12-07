@@ -9,6 +9,7 @@ import type { DecryptedUserMetricFields } from '@/database/models';
 import UserMetric from '@/database/models/UserMetric';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { MetricType } from '@/services/healthDataTransform';
+import { handleError } from '@/utils/handleError';
 import { cmToDisplay, kgToDisplay } from '@/utils/unitConversion';
 
 import { useSettings } from './useSettings';
@@ -286,8 +287,7 @@ export function useUserMetrics({
       .query(Q.where('deleted_at', Q.eq(null)), Q.sortBy('created_at', Q.desc), Q.take(1));
 
     const refreshLatest = () => {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      Promise.all([
+      void Promise.all([
         UserMetricService.getLatest('weight'),
         UserMetricService.getLatest('height'),
         UserMetricService.getLatest('body_fat'),
@@ -297,6 +297,9 @@ export function useUserMetrics({
           setLatestMetrics(
             convertDecryptedToUserMetrics(wDec ?? null, hDec ?? null, bDec ?? null, units)
           );
+        })
+        .catch((error) => {
+          void handleError(error, 'useUserMetrics.refreshLatest', { showSnackbar: false });
         })
         .finally(() => setIsLoadingLatest(false));
     };
@@ -348,8 +351,7 @@ export function useUserMetrics({
 
     const subscription = query.observe().subscribe({
       next: () => {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        loadInitialMetrics();
+        void loadInitialMetrics();
       },
       error: (err) => {
         console.error('Error observing user metrics:', err);

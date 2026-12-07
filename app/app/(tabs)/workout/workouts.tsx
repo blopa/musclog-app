@@ -162,8 +162,11 @@ export default function WorkoutsScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      WorkoutService.getActiveWorkout().then(setInterruptedWorkoutLog);
+      void WorkoutService.getActiveWorkout()
+        .then(setInterruptedWorkoutLog)
+        .catch((error) => {
+          console.error('Background task failed in app/app/(tabs)/workout/workouts.tsx:', error);
+        });
     }, [])
   );
 
@@ -172,8 +175,11 @@ export default function WorkoutsScreen() {
 
   const handleActiveWorkoutExists = useCallback(() => {
     showSnackbar('error', t('workouts.interruptedSession.alreadyActive'));
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    WorkoutService.getActiveWorkout().then(setInterruptedWorkoutLog);
+    void WorkoutService.getActiveWorkout()
+      .then(setInterruptedWorkoutLog)
+      .catch((error) => {
+        console.error('Background task failed in app/app/(tabs)/workout/workouts.tsx:', error);
+      });
   }, [showSnackbar, t]);
 
   const handleDeleteWorkout = useCallback(
@@ -228,8 +234,7 @@ export default function WorkoutsScreen() {
           return;
         }
 
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(err, 'workouts.handleStartWorkout', {
+        void handleError(err, 'workouts.handleStartWorkout', {
           snackbarMessage: t('errors.somethingWentWrong'),
         });
       }
@@ -586,8 +591,7 @@ export default function WorkoutsScreen() {
               setTodayCardRefreshKey((key) => key + 1);
             } catch (err) {
               console.error('Error discarding interrupted workout:', err);
-              // eslint-disable-next-line @typescript-eslint/no-floating-promises
-              handleError(err, 'workouts.discardInterrupted');
+              void handleError(err, 'workouts.discardInterrupted');
               showSnackbar('error', t('errors.somethingWentWrong'));
             } finally {
               setIsDiscardingInterrupted(false);

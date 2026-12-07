@@ -1,3 +1,5 @@
+import { handleError } from '@/utils/handleError';
+
 import { Download, Share2 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -41,17 +43,20 @@ function useSetRepCharts(sets: ExerciseSetRef[]): Map<string, LineChartDataPoint
     }
 
     let cancelled = false;
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    Promise.all(
-      sets.map(async (set) => {
-        const samples = await readBleDataPointsFile(set.id);
-        return { id: set.id, points: samples ? samplesToChartPoints(samples) : [] };
+    void Promise.resolve(
+      Promise.all(
+        sets.map(async (set) => {
+          const samples = await readBleDataPointsFile(set.id);
+          return { id: set.id, points: samples ? samplesToChartPoints(samples) : [] };
+        })
+      ).then((results) => {
+        if (!cancelled) {
+          setCharts(new Map(results.map((r) => [r.id, r.points])));
+          setLoadedKey(key);
+        }
       })
-    ).then((results) => {
-      if (!cancelled) {
-        setCharts(new Map(results.map((r) => [r.id, r.points])));
-        setLoadedKey(key);
-      }
+    ).catch((error: unknown) => {
+      void handleError(error, 'WorkoutMusclesModal.Promise.all', { showSnackbar: false });
     });
 
     return () => {

@@ -309,8 +309,7 @@ export default function ProfileScreen() {
         } as never);
       }
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'profile.handleSavePersonalInfo', {
+      void handleError(err, 'profile.handleSavePersonalInfo', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     }
@@ -320,8 +319,7 @@ export default function ProfileScreen() {
     try {
       await persistFitnessDetails(data);
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'profile.handleSaveFitnessDetails', {
+      void handleError(err, 'profile.handleSaveFitnessDetails', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     }

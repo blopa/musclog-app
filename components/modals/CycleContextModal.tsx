@@ -63,8 +63,7 @@ export function CycleContextModal({ visible, onClose, context }: CycleContextMod
 
       onClose();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'CycleContextModal.save', {
+      void handleError(error, 'CycleContextModal.save', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {
@@ -81,8 +80,7 @@ export function CycleContextModal({ visible, onClose, context }: CycleContextMod
       await removeContext(editing.id);
       onClose();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'CycleContextModal.remove', {
+      void handleError(error, 'CycleContextModal.remove', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     }
@@ -147,8 +145,7 @@ export function CycleContextModal({ visible, onClose, context }: CycleContextMod
                   reminders: { pause: { until: addCalendarDays(Date.now(), LOSS_QUIET_DAYS) } },
                 });
               } catch (error) {
-                // eslint-disable-next-line @typescript-eslint/no-floating-promises
-                handleError(error, 'CycleContextModal.lossQuiet', {
+                void handleError(error, 'CycleContextModal.lossQuiet', {
                   snackbarMessage: t('errors.somethingWentWrong'),
                 });
               }

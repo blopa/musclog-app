@@ -60,8 +60,7 @@ export function RetrospectiveNutritionModal({
       onNutritionEntered?.(parsed);
       onClose();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'RetrospectiveNutritionModal.handleProcess', {
+      void handleError(error, 'RetrospectiveNutritionModal.handleProcess', {
         snackbarMessage: t('nutrition.processingFailed'),
       });
     } finally {

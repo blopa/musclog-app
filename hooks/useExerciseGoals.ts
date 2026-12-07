@@ -65,8 +65,7 @@ export function useExerciseGoals({
         }
       }
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'useExerciseGoals.loadGoals');
+      void handleError(err, 'useExerciseGoals.loadGoals');
       console.error('Error loading exercise goals:', err);
       setGoals([]);
       setHasMore(false);
@@ -95,8 +94,7 @@ export function useExerciseGoals({
         }
       }
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'useExerciseGoals.loadMoreGoals');
+      void handleError(err, 'useExerciseGoals.loadMoreGoals');
       console.error('Error loading more exercise goals:', err);
       setHasMore(false);
     } finally {

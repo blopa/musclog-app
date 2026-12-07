@@ -89,8 +89,7 @@ export function usePremium({ load = false }: { load?: boolean } = {}): UsePremiu
 
   useEffect(() => {
     if (enabled && load) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      refreshPremiumOverview();
+      void refreshPremiumOverview();
     }
   }, [enabled, load]);
 

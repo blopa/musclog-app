@@ -15,6 +15,7 @@ import SmartCameraModal from '@/components/modals/SmartCameraModal';
 import type { CameraMode } from '@/constants/camera';
 import type { MealType } from '@/database/models';
 import { useSettings } from '@/hooks/useSettings';
+import { handleError } from '@/utils/handleError';
 
 export type { CameraMode };
 
@@ -54,8 +55,9 @@ export function SmartCameraProvider({ children }: { children: ReactNode }) {
     }
 
     if (permission !== null && !permission.granted) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      requestPermission();
+      requestPermission().catch((error) => {
+        void handleError(error, 'SmartCameraContext.requestPermission', { showSnackbar: false });
+      });
     }
   }, [isVisible, permission, requestPermission]);
 

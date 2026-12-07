@@ -209,8 +209,7 @@ export default function AddUserMetricEntryModal({
 
       onClose();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'AddUserMetricEntryModal.handleSave', {
+      void handleError(error, 'AddUserMetricEntryModal.handleSave', {
         snackbarMessage: t('bodyMetrics.addEntry.errorSaving'),
       });
     } finally {

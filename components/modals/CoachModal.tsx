@@ -754,8 +754,9 @@ export function CoachModal({
 
   useEffect(() => {
     if (visible) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      clearUnreadCount(conversationContext);
+      void Promise.resolve(clearUnreadCount(conversationContext)).catch((error: unknown) => {
+        void handleError(error, 'CoachModal.clearUnreadCount', { showSnackbar: false });
+      });
     }
   }, [visible, conversationContext, clearUnreadCount]);
 
@@ -1098,8 +1099,7 @@ export function CoachModal({
 
       await shareText(lines.join('\n'));
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'CoachModal.handleShareHistory', {
+      void handleError(err, 'CoachModal.handleShareHistory', {
         snackbarMessage: t('coach.share.failed'),
       });
     }
@@ -1129,8 +1129,7 @@ export function CoachModal({
     try {
       await clearHistory(conversationContext);
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'CoachModal.handleConfirmClearHistory', {
+      void handleError(err, 'CoachModal.handleConfirmClearHistory', {
         snackbarMessage: t('coach.errors.generalError'),
       });
     } finally {
@@ -1149,8 +1148,7 @@ export function CoachModal({
     try {
       await deleteMessage(id);
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'CoachModal.handleConfirmDeleteMessage', {
+      void handleError(err, 'CoachModal.handleConfirmDeleteMessage', {
         snackbarMessage: t('coach.errors.generalError'),
       });
     } finally {
@@ -1180,8 +1178,7 @@ export function CoachModal({
         })
       );
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'CoachModal.handleConfirmReport', {
+      void handleError(error, 'CoachModal.handleConfirmReport', {
         snackbarMessage: t('coach.errors.generalError'),
       });
     } finally {

@@ -226,8 +226,7 @@ export async function writeUserMetricToHealthConnect(
       return s?.uuid;
     }
   } catch (e) {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    handleError(e, 'healthConnectFitness.ios.writeUserMetricToHealthConnect');
+    void handleError(e, 'healthConnectFitness.ios.writeUserMetricToHealthConnect');
     console.warn('[healthConnectFitness.iOS] writeUserMetricToHealthConnect failed:', e);
   }
 
@@ -275,8 +274,7 @@ export async function syncFitnessMetrics(
       totals.skipped += counts.skipped;
     } catch (err) {
       if (reportErrors) {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(err, 'healthConnectFitness.ios.syncLoop');
+        void handleError(err, 'healthConnectFitness.ios.syncLoop');
       }
     }
   }
@@ -290,8 +288,7 @@ export async function syncFitnessMetrics(
     }
   } catch (err) {
     if (reportErrors) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'healthConnectFitness.ios.syncDailySteps');
+      void handleError(err, 'healthConnectFitness.ios.syncDailySteps');
     }
   }
 

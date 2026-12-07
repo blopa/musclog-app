@@ -115,8 +115,9 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
       }
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    loadData();
+    void Promise.resolve(loadData()).catch((error: unknown) => {
+      void handleError(error, 'CheckinDetailsModal.loadData', { showSnackbar: false });
+    });
   }, [checkinId]);
 
   const handleReadjust = async () => {
@@ -129,8 +130,7 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
 
   const handleGoalsSave = async (goals: NutritionGoals) => {
     if (!isDynamicNutritionGoalValid(goals)) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(
+      void handleError(
         new Error(t('nutritionGoals.dynamicRequiredFields')),
         'CheckinDetailsModal.validate',
         {
@@ -168,8 +168,7 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
       triggerConfetti(ConfettiActivity.FIRST_MANUAL_NUTRITION_GOAL);
       nested.closeAfterNested();
     } catch (e) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(e, 'CheckinDetailsModal.handleSave', {
+      void handleError(e, 'CheckinDetailsModal.handleSave', {
         snackbarMessage: t('nutritionGoals.errorSaving'),
       });
     }

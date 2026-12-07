@@ -23,8 +23,9 @@ export default function Index() {
       return;
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    runEntryOnboardingRedirect(router, 'index.web', pathname);
+    void runEntryOnboardingRedirect(router, 'index.web', pathname).catch((error) => {
+      console.error('Background task failed in app/index.web.tsx:', error);
+    });
   }, [navigationState?.key, pathname, router]);
 
   if (isProduction()) {

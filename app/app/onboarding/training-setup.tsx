@@ -112,25 +112,28 @@ export default function TrainingSetupScreen() {
 
   useEffect(() => {
     let cancelled = false;
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    AsyncStorage.getItem(TRAINING_SETUP_DATA).then((raw) => {
-      const saved = parseTrainingSetup(raw);
-      if (cancelled || !saved) {
-        return;
-      }
+    void AsyncStorage.getItem(TRAINING_SETUP_DATA)
+      .then((raw) => {
+        const saved = parseTrainingSetup(raw);
+        if (cancelled || !saved) {
+          return;
+        }
 
-      setLocation(saved.location);
-      setDays(saved.daysPerWeek);
-      setAutonomy(saved.autonomy);
-      if (saved.experience) {
-        setExperience(saved.experience);
-      }
+        setLocation(saved.location);
+        setDays(saved.daysPerWeek);
+        setAutonomy(saved.autonomy);
+        if (saved.experience) {
+          setExperience(saved.experience);
+        }
 
-      if (saved.comingBack) {
-        setComingBack(true);
-        setBreakLength(saved.comingBack.breakLength);
-      }
-    });
+        if (saved.comingBack) {
+          setComingBack(true);
+          setBreakLength(saved.comingBack.breakLength);
+        }
+      })
+      .catch((error) => {
+        console.error('Background task failed in app/app/onboarding/training-setup.tsx:', error);
+      });
 
     return () => {
       cancelled = true;

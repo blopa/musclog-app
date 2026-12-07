@@ -93,13 +93,13 @@ export default function WorkoutSummaryScreen() {
           }
         }
       } catch (e) {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(e, 'workout-summary.healthPrompt');
+        void handleError(e, 'workout-summary.healthPrompt');
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    consumeHealthPrompt();
+    void consumeHealthPrompt().catch((error) => {
+      console.error('Background task failed in app/app/workout/workout-summary.tsx:', error);
+    });
 
     return () => {
       cancelled = true;
@@ -229,8 +229,9 @@ export default function WorkoutSummaryScreen() {
           payloadJson: JSON.stringify(workoutCompletedPayload),
         });
 
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        setUnreadCount('exercise', (prev) => prev + 1);
+        void setUnreadCount('exercise', (prev) => prev + 1).catch((error) => {
+          console.error('Background task failed in app/app/workout/workout-summary.tsx:', error);
+        });
 
         setShowConfetti(true);
         setIsLoading(false);
@@ -250,8 +251,9 @@ export default function WorkoutSummaryScreen() {
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    loadWorkoutData();
+    void loadWorkoutData().catch((error) => {
+      console.error('Background task failed in app/app/workout/workout-summary.tsx:', error);
+    });
   }, [i18n.language, i18n.resolvedLanguage, setUnreadCount, t, units, workoutLogId]);
 
   const handleGoHome = () => {

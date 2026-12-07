@@ -169,8 +169,9 @@ export default function NewExerciseTransitionScreen() {
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    loadData();
+    void loadData().catch((error) => {
+      console.error('Background task failed in app/app/workout/exercise-transition.tsx:', error);
+    });
   }, [
     params.workoutLogId,
     params.completedExerciseId,

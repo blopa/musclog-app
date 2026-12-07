@@ -42,8 +42,7 @@ export function CyclePreferences() {
     try {
       await action();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'CyclePreferences.save', {
+      void handleError(error, 'CyclePreferences.save', {
         sendToSentry: false,
         snackbarMessage: t('errors.somethingWentWrong'),
       });

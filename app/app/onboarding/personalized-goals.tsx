@@ -32,20 +32,26 @@ export default function PersonalizedGoalsScreen() {
 
   useEffect(() => {
     let cancelled = false;
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    readPersonalizedSetup().then((saved) => {
-      if (cancelled) {
-        return;
-      }
+    void readPersonalizedSetup()
+      .then((saved) => {
+        if (cancelled) {
+          return;
+        }
 
-      if (saved.fitnessGoal) {
-        setFitnessGoal(saved.fitnessGoal);
-      }
+        if (saved.fitnessGoal) {
+          setFitnessGoal(saved.fitnessGoal);
+        }
 
-      if (saved.weightGoal) {
-        setWeightGoal(saved.weightGoal);
-      }
-    });
+        if (saved.weightGoal) {
+          setWeightGoal(saved.weightGoal);
+        }
+      })
+      .catch((error) => {
+        console.error(
+          'Background task failed in app/app/onboarding/personalized-goals.tsx:',
+          error
+        );
+      });
 
     return () => {
       cancelled = true;

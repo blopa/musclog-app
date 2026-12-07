@@ -110,8 +110,7 @@ export function AddFoodItemToMealModal({
         }
       })
       .catch((error) => {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(error, 'AddFoodItemToMealModal.loadRecipes', { showSnackbar: false });
+        void handleError(error, 'AddFoodItemToMealModal.loadRecipes', { showSnackbar: false });
       });
 
     return () => {

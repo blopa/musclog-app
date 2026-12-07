@@ -43,6 +43,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { useUser } from '@/hooks/useUser';
 import i18n from '@/lang/lang';
 import { localDayStartMs } from '@/utils/calendarDate';
+import { handleError } from '@/utils/handleError';
 import {
   type ResolvedMacros,
   resolveDynamicGoalPreview,
@@ -388,52 +389,39 @@ export function NutritionGoalsBody({
   };
 
   useEffect(() => {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    UserMetricService.getLatest('height').then((metric) => {
-      if (!metric) {
-        return;
-      }
-
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      metric.getDecrypted().then((dec) => {
-        if (dec == null) {
-          return;
-        }
-
+    void UserMetricService.getLatest('height')
+      .then(async (metric) => {
+        if (!metric) return;
+        const dec = await metric.getDecrypted();
+        if (dec == null) return;
         const cm = storedHeightToCm(dec.value, dec.unit);
         setUserHeightM(convert(cm, 'cm').to('m') as number);
+      })
+      .catch((error: unknown) => {
+        void handleError(error, 'NutritionGoalsBody.loadHeight', { showSnackbar: false });
       });
-    });
   }, []);
 
   useEffect(() => {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    UserMetricService.getLatest('weight').then((metric) => {
-      if (!metric) {
-        return;
-      }
-
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      metric.getDecrypted().then((dec) => {
-        if (dec != null) {
-          setLatestWeightKg(storedWeightToKg(dec.value, dec.unit));
-        }
+    void UserMetricService.getLatest('weight')
+      .then(async (metric) => {
+        if (!metric) return;
+        const dec = await metric.getDecrypted();
+        if (dec != null) setLatestWeightKg(storedWeightToKg(dec.value, dec.unit));
+      })
+      .catch((error: unknown) => {
+        void handleError(error, 'NutritionGoalsBody.loadWeight', { showSnackbar: false });
       });
-    });
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    UserMetricService.getLatest('body_fat').then((metric) => {
-      if (!metric) {
-        return;
-      }
-
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      metric.getDecrypted().then((dec) => {
-        if (dec != null) {
-          setLatestBodyFatPercent(dec.value);
-        }
+    void UserMetricService.getLatest('body_fat')
+      .then(async (metric) => {
+        if (!metric) return;
+        const dec = await metric.getDecrypted();
+        if (dec != null) setLatestBodyFatPercent(dec.value);
+      })
+      .catch((error: unknown) => {
+        void handleError(error, 'NutritionGoalsBody.loadBodyFat', { showSnackbar: false });
       });
-    });
   }, []);
 
   const { user } = useUser();

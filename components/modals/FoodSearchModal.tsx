@@ -388,11 +388,16 @@ export function FoodSearchModal({
     }
 
     let mounted = true;
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    FoodPortionService.get100gPortion().then((portion) => {
-      if (mounted) {
-        setPortion100gName(portion?.name ?? '100g');
-      }
+    void Promise.resolve(
+      FoodPortionService.get100gPortion().then((portion) => {
+        if (mounted) {
+          setPortion100gName(portion?.name ?? '100g');
+        }
+      })
+    ).catch((error: unknown) => {
+      void handleError(error, 'FoodSearchModal.FoodPortionService.get100gPortion', {
+        showSnackbar: false,
+      });
     });
     return () => {
       mounted = false;
@@ -674,8 +679,7 @@ export function FoodSearchModal({
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    loadSuggestions();
+    void loadSuggestions();
 
     return () => {
       mounted = false;
@@ -766,8 +770,7 @@ export function FoodSearchModal({
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    transformMeals();
+    void transformMeals();
   }, [meals]);
 
   const handleMealSelect = (meal: Meal) => {
@@ -906,8 +909,7 @@ export function FoodSearchModal({
       closeAfterNested();
       confirmHaptic();
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'FoodSearchModal.handleSameAsYesterday', {
+      void handleError(err, 'FoodSearchModal.handleSameAsYesterday', {
         snackbarMessage: t('foodSearch.sameAsYesterdayError'),
       });
     } finally {

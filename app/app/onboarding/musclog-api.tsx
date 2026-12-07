@@ -105,16 +105,18 @@ export default function MusclogApiScreen() {
   useEffect(() => {
     if (premiumRequested && premium.useHostedAi && !handedOn.current) {
       handedOn.current = true;
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      finish(false);
+      void finish(false).catch((error) => {
+        console.error('Background task failed in app/app/onboarding/musclog-api.tsx:', error);
+      });
     }
   }, [premiumRequested, premium.useHostedAi, finish]);
 
   useEffect(() => {
     if (aiSettingsOpened && !aiSettingsOpen && isAiConfigured && !handedOn.current) {
       handedOn.current = true;
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      finish(false);
+      void finish(false).catch((error) => {
+        console.error('Background task failed in app/app/onboarding/musclog-api.tsx:', error);
+      });
     }
   }, [aiSettingsOpened, aiSettingsOpen, isAiConfigured, finish]);
 
@@ -123,21 +125,24 @@ export default function MusclogApiScreen() {
     switch (selected) {
       case 'premium':
         if (premium.useHostedAi) {
-          // eslint-disable-next-line @typescript-eslint/no-floating-promises
-          finish(false);
+          void finish(false).catch((error) => {
+            console.error('Background task failed in app/app/onboarding/musclog-api.tsx:', error);
+          });
         } else {
           setPremiumRequested(true);
         }
 
         return;
       case 'free':
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        finish(true);
+        void finish(true).catch((error) => {
+          console.error('Background task failed in app/app/onboarding/musclog-api.tsx:', error);
+        });
 
         return;
       default:
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        finish(false);
+        void finish(false).catch((error) => {
+          console.error('Background task failed in app/app/onboarding/musclog-api.tsx:', error);
+        });
     }
   };
 

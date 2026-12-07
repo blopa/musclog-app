@@ -8,6 +8,7 @@ import {
   readAiDraft,
   writeAiDraft,
 } from '@/utils/aiOnboarding/draftStorage';
+import { handleError } from '@/utils/handleError';
 
 export const COMPOSER_SAVE_DELAY_MS = 500;
 
@@ -58,16 +59,19 @@ export function useAiOnboardingDraft(mode: AiOnboardingMode): AiOnboardingDraftA
   useEffect(() => {
     let cancelled = false;
     discarded.current = false;
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    readAiDraft(mode).then((saved) => {
-      if (cancelled) {
-        return;
-      }
+    void readAiDraft(mode)
+      .then((saved) => {
+        if (cancelled) {
+          return;
+        }
 
-      const draft = saved ?? newDraft(mode);
-      draftRef.current = draft;
-      setState({ loading: false, draft, hasSaved: saved !== null });
-    });
+        const draft = saved ?? newDraft(mode);
+        draftRef.current = draft;
+        setState({ loading: false, draft, hasSaved: saved !== null });
+      })
+      .catch((error) => {
+        void handleError(error, 'useAiOnboardingDraft.read', { showSnackbar: false });
+      });
 
     return () => {
       cancelled = true;

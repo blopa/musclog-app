@@ -119,8 +119,12 @@ export default function NutritionGoalsResults() {
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    loadPlan();
+    void loadPlan().catch((error) => {
+      console.error(
+        'Background task failed in app/app/onboarding/nutrition-goals-results.tsx:',
+        error
+      );
+    });
 
     return () => {
       isMounted = false;

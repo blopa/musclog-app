@@ -1,3 +1,5 @@
+import { handleError } from '@/utils/handleError';
+
 import { Search, SlidersHorizontal, Trophy } from 'lucide-react-native';
 import { memo, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -386,8 +388,11 @@ function PastWorkoutsHistoryModal({
 
   const handleEndReached = useCallback(() => {
     if (hasMore && !searchQuery && !isLoadingMore) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      loadMoreWorkouts();
+      void Promise.resolve(loadMoreWorkouts()).catch((error: unknown) => {
+        void handleError(error, 'PastWorkoutsHistoryModal.loadMoreWorkouts', {
+          showSnackbar: false,
+        });
+      });
     }
   }, [hasMore, searchQuery, isLoadingMore, loadMoreWorkouts]);
 

@@ -32,8 +32,7 @@ export function QuickLogRow({ day }: QuickLogRowProps) {
     try {
       return await patchDayLog(day, update);
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'QuickLogRow.save', {
+      void handleError(error, 'QuickLogRow.save', {
         sendToSentry: false,
         snackbarMessage: t('errors.somethingWentWrong'),
       });

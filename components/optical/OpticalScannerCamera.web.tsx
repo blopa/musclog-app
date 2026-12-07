@@ -150,8 +150,7 @@ export function OpticalScannerCamera({
           width: video.videoWidth,
         } as CodeScannerFrame);
       } catch (error) {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(error, 'OpticalScannerCamera.decode');
+        void handleError(error, 'OpticalScannerCamera.decode');
       } finally {
         decodingRef.current = false;
       }

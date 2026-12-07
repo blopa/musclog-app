@@ -187,13 +187,14 @@ export default function WorkoutSessionScreen() {
   );
   useEffect(() => {
     if (workoutLog && !workoutLog.completedAt) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      NotificationService.updateActiveWorkoutNotification(
+      void NotificationService.updateActiveWorkoutNotification(
         workoutLog.workoutName || t('freeTraining.title'),
         notificationDuration,
         session.currentSetData?.exercise.name,
         workoutLog.id
-      );
+      ).catch((error) => {
+        console.error('Background task failed in app/app/workout/workout-session.tsx:', error);
+      });
     }
   }, [workoutLog, notificationDuration, session.currentSetData?.exercise.name, t]);
 
@@ -208,15 +209,20 @@ export default function WorkoutSessionScreen() {
   }, [unfinishedLogId, unfinishedDone, resolvedSetCount, unfinishedName]);
   useEffect(() => {
     if (workoutLog?.id && !workoutLog.completedAt) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      NotificationService.scheduleWorkoutDurationWarning(workoutLog.startedAt);
+      void NotificationService.scheduleWorkoutDurationWarning(workoutLog.startedAt).catch(
+        (error) => {
+          console.error('Background task failed in app/app/workout/workout-session.tsx:', error);
+        }
+      );
     }
 
     return () => {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      NotificationService.dismissActiveWorkoutNotification();
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      NotificationService.cancelWorkoutDurationWarning();
+      void NotificationService.dismissActiveWorkoutNotification().catch((error) => {
+        console.error('Background task failed in app/app/workout/workout-session.tsx:', error);
+      });
+      void NotificationService.cancelWorkoutDurationWarning().catch((error) => {
+        console.error('Background task failed in app/app/workout/workout-session.tsx:', error);
+      });
     };
   }, [workoutLog?.id, workoutLog?.completedAt, workoutLog?.startedAt]);
   useEffect(() => {
@@ -292,8 +298,7 @@ export default function WorkoutSessionScreen() {
 
       await refresh();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'workout-session.warmups', {
+      void handleError(error, 'workout-session.warmups', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {
@@ -345,8 +350,12 @@ export default function WorkoutSessionScreen() {
           onClose={close}
           workoutLogId={workoutLog.id}
           onAdded={() => {
-            // eslint-disable-next-line @typescript-eslint/no-floating-promises
-            refresh();
+            void refresh().catch((error) => {
+              console.error(
+                'Background task failed in app/app/workout/workout-session.tsx:',
+                error
+              );
+            });
             close();
           }}
         />

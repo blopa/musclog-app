@@ -248,8 +248,7 @@ export function useWorkoutTemplates({
 
     const subscription = observeQuery.observe().subscribe({
       next: () => {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        loadInitialTemplates();
+        void loadInitialTemplates();
       },
       error: (err) => {
         console.error('Error observing workout templates:', err);

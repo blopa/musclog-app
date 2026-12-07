@@ -95,8 +95,11 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
 
   useEffect(() => {
     if (!visible) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      flushAllPendingChanges();
+      void Promise.resolve(flushAllPendingChanges()).catch((error: unknown) => {
+        void handleError(error, 'BasicSettingsModal.flushAllPendingChanges', {
+          showSnackbar: false,
+        });
+      });
     }
   }, [visible, flushAllPendingChanges]);
 
@@ -171,8 +174,9 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
     description: lang,
     onPress: () => {
       handleChange('language', lang);
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      i18n.changeLanguage(lang);
+      void Promise.resolve(i18n.changeLanguage(lang)).catch((error: unknown) => {
+        void handleError(error, 'BasicSettingsModal.i18n.changeLanguage', { showSnackbar: false });
+      });
     },
   }));
 
@@ -189,8 +193,9 @@ export function BasicSettingsModal({ visible, onClose }: BasicSettingsModalProps
       const total = await translate(language ?? EN_US);
       showSnackbar('success', total > 0 ? t(doneKey, { total }) : t(nothingKey));
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, `BasicSettingsModal.translate.${translateKind}`, { showSnackbar: false });
+      void handleError(error, `BasicSettingsModal.translate.${translateKind}`, {
+        showSnackbar: false,
+      });
       showSnackbar('error', t(failedKey));
     } finally {
       setIsTranslating(false);

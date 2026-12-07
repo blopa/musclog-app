@@ -1,3 +1,5 @@
+import { handleError } from '@/utils/handleError';
+
 import { Apple, ChevronRight, Dumbbell, Mic, Settings2 } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -94,8 +96,11 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
 
   useEffect(() => {
     if (!visible) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      flushAllPendingChanges();
+      void Promise.resolve(flushAllPendingChanges()).catch((error: unknown) => {
+        void handleError(error, 'AIBehaviorSettingsModal.flushAllPendingChanges', {
+          showSnackbar: false,
+        });
+      });
     }
   }, [visible, flushAllPendingChanges]);
 

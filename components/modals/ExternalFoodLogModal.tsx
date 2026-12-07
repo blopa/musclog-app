@@ -156,8 +156,7 @@ export function ExternalFoodLogModal({
       });
       return null;
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'ExternalFoodLogModal.accept');
+      void handleError(error, 'ExternalFoodLogModal.accept');
       return t('food.externalLog.errors.lookup');
     }
   };
@@ -207,8 +206,7 @@ export function ExternalFoodLogModal({
       onLogged?.();
       close();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'ExternalFoodLogModal.log');
+      void handleError(error, 'ExternalFoodLogModal.log');
       showSnackbar('error', t('food.externalLog.review.logError'));
     } finally {
       setIsLogging(false);

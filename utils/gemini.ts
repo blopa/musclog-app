@@ -49,8 +49,7 @@ const getGenerativeAI = async ({
   }
 
   const fail = async (): Promise<never> => {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    captureMessage('No API key provided for generative AI');
+    captureMessage('No API key provided for generative AI').catch(() => {});
     throw new AiInvalidKeyError('gemini', 'No API key provided for generative AI');
   };
 

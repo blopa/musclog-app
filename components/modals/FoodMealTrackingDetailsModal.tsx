@@ -1,3 +1,5 @@
+import { handleError } from '@/utils/handleError';
+
 import {
   AlignLeft,
   BarChart,
@@ -428,8 +430,7 @@ export function FoodMealTrackingDetailsModal({
       setHasCheckedLocalFood(true);
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    checkLocalFood();
+    void checkLocalFood();
   }, [
     barcode,
     food,
@@ -698,8 +699,7 @@ export function FoodMealTrackingDetailsModal({
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    loadMealNutrients();
+    void loadMealNutrients();
   }, [
     locale,
     meal,
@@ -717,11 +717,16 @@ export function FoodMealTrackingDetailsModal({
     }
 
     let cancelled = false;
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    foodLog.getDecryptedSnapshot().then((snap: DecryptedNutritionLogSnapshot) => {
-      if (!cancelled) {
-        setFoodLogDecrypted(snap);
-      }
+    void Promise.resolve(
+      foodLog.getDecryptedSnapshot().then((snap: DecryptedNutritionLogSnapshot) => {
+        if (!cancelled) {
+          setFoodLogDecrypted(snap);
+        }
+      })
+    ).catch((error: unknown) => {
+      void handleError(error, 'FoodMealTrackingDetailsModal.foodLog.getDecryptedSnapshot', {
+        showSnackbar: false,
+      });
     });
 
     return () => {
@@ -1248,8 +1253,11 @@ export function FoodMealTrackingDetailsModal({
         }
       };
 
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      loadDefaultSize();
+      void Promise.resolve(loadDefaultSize()).catch((error: unknown) => {
+        void handleError(error, 'FoodMealTrackingDetailsModal.loadDefaultSize', {
+          showSnackbar: false,
+        });
+      });
     }
   }, [
     productFromSearch,
@@ -1381,8 +1389,7 @@ export function FoodMealTrackingDetailsModal({
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    loadServingUnit();
+    void loadServingUnit();
     return () => {
       cancelled = true;
     };

@@ -387,8 +387,9 @@ export default function FoodScreen() {
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    resolve();
+    void resolve().catch((error) => {
+      console.error('Background task failed in app/app/(tabs)/nutrition/food.tsx:', error);
+    });
     return () => {
       cancelled = true;
     };
@@ -671,8 +672,7 @@ export default function FoodScreen() {
       await refresh();
       await checkSavedMeals();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'food.handleSaveMealForLater', {
+      void handleError(error, 'food.handleSaveMealForLater', {
         snackbarMessage: t('food.mealGroup.saveForLaterError'),
       });
     } finally {
@@ -720,8 +720,7 @@ export default function FoodScreen() {
       closeGroupInsights();
       openCoach();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'food.getMealGroupInsights', {
+      void handleError(error, 'food.getMealGroupInsights', {
         snackbarMessage: t('food.actions.getMealInsightsError'),
       });
     } finally {
@@ -1520,8 +1519,9 @@ export default function FoodScreen() {
           logDate={selectedDate}
           initialMealType={addFoodModalPreselectedMealType ?? undefined}
           onLogged={() => {
-            // eslint-disable-next-line @typescript-eslint/no-floating-promises
-            refresh();
+            void refresh().catch((error) => {
+              console.error('Background task failed in app/app/(tabs)/nutrition/food.tsx:', error);
+            });
             triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG);
           }}
         />
@@ -1533,8 +1533,9 @@ export default function FoodScreen() {
           logDate={selectedDate}
           initialMealType={selectedMealType}
           onTracked={() => {
-            // eslint-disable-next-line @typescript-eslint/no-floating-promises
-            refresh();
+            void refresh().catch((error) => {
+              console.error('Background task failed in app/app/(tabs)/nutrition/food.tsx:', error);
+            });
             screenModals.quickTrackMeal.close();
           }}
           onFirstNutritionLog={() => triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG)}
@@ -1548,8 +1549,9 @@ export default function FoodScreen() {
             closeFoodMenu(true);
           }}
           onSave={() => {
-            // eslint-disable-next-line @typescript-eslint/no-floating-promises
-            refresh();
+            void refresh().catch((error) => {
+              console.error('Background task failed in app/app/(tabs)/nutrition/food.tsx:', error);
+            });
             closeCreateMeal();
             clearMealSelection();
             closeFoodMenu(true);

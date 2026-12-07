@@ -1,3 +1,5 @@
+import { handleError } from '@/utils/handleError';
+
 import { Bot, ChevronDown, Settings2 } from 'lucide-react-native';
 import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -415,8 +417,11 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
   useEffect(() => {
     if (!visible) {
       const flush = () => {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        flushAllPendingChanges();
+        void Promise.resolve(flushAllPendingChanges()).catch((error: unknown) => {
+          void handleError(error, 'AISettingsModal.flushAllPendingChanges', {
+            showSnackbar: false,
+          });
+        });
       };
 
       flush();
@@ -477,8 +482,9 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
     };
 
     if (key.trim()) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      consent.request(provider, save);
+      void Promise.resolve(consent.request(provider, save)).catch((error: unknown) => {
+        void handleError(error, 'AISettingsModal.consent.request', { showSnackbar: false });
+      });
     } else {
       save();
     }
@@ -492,8 +498,9 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
 
   const handleSaveLocalLlmConfig = () => {
     if (debouncedEnableLocalLlm) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      consent.request('local', saveLocalLlmConfig);
+      void Promise.resolve(consent.request('local', saveLocalLlmConfig)).catch((error: unknown) => {
+        void handleError(error, 'AISettingsModal.consent.request', { showSnackbar: false });
+      });
     } else {
       saveLocalLlmConfig();
     }
@@ -523,8 +530,11 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
       value: ownKeyEnabled[provider],
       onValueChange: (value: boolean) => {
         if (value) {
-          // eslint-disable-next-line @typescript-eslint/no-floating-promises
-          consent.request(provider, () => ownKeyEnableHandlers[provider](true));
+          void Promise.resolve(
+            consent.request(provider, () => ownKeyEnableHandlers[provider](true))
+          ).catch((error: unknown) => {
+            void handleError(error, 'AISettingsModal.consent.request', { showSnackbar: false });
+          });
         } else {
           ownKeyEnableHandlers[provider](false);
         }
@@ -547,8 +557,11 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
       value: debouncedEnableLocalLlm,
       onValueChange: (value: boolean) => {
         if (value) {
-          // eslint-disable-next-line @typescript-eslint/no-floating-promises
-          consent.request('local', () => handleEnableLocalLlmWithThinking(true));
+          void Promise.resolve(
+            consent.request('local', () => handleEnableLocalLlmWithThinking(true))
+          ).catch((error: unknown) => {
+            void handleError(error, 'AISettingsModal.consent.request', { showSnackbar: false });
+          });
         } else {
           handleEnableLocalLlmWithThinking(false);
         }
@@ -634,8 +647,13 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
                   value: debouncedUseMusclogFreeTier,
                   onValueChange: (value: boolean) => {
                     if (needsFreeTierConsent(debouncedUseMusclogFreeTier, value)) {
-                      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-                      consent.request('gateway', () => handleChange('useMusclogFreeTier', true));
+                      void Promise.resolve(
+                        consent.request('gateway', () => handleChange('useMusclogFreeTier', true))
+                      ).catch((error: unknown) => {
+                        void handleError(error, 'AISettingsModal.consent.request', {
+                          showSnackbar: false,
+                        });
+                      });
                     } else {
                       handleChange('useMusclogFreeTier', value);
                     }

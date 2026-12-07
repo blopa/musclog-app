@@ -1,3 +1,5 @@
+import { handleError } from '@/utils/handleError';
+
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -18,8 +20,15 @@ export function ErrorFallbackScreen({ error, resetError, errorInfo }: ErrorFallb
   const [showDetails, setShowDetails] = useState(!isProduction());
 
   useEffect(() => {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    NotificationService.dismissActiveWorkoutNotification();
+    void Promise.resolve(NotificationService.dismissActiveWorkoutNotification()).catch(
+      (error: unknown) => {
+        void handleError(
+          error,
+          'ErrorFallbackScreen.NotificationService.dismissActiveWorkoutNotification',
+          { showSnackbar: false }
+        );
+      }
+    );
   }, []);
 
   const handleReload = useCallback(() => {

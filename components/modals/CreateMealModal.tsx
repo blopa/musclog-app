@@ -184,8 +184,7 @@ export function CreateMealModal({
           }
         })
         .catch((error) => {
-          // eslint-disable-next-line @typescript-eslint/no-floating-promises
-          handleError(error, 'CreateMealModal.prefillIngredients', {
+          void handleError(error, 'CreateMealModal.prefillIngredients', {
             showSnackbar: false,
           });
         });
@@ -338,8 +337,7 @@ export function CreateMealModal({
       onSave?.();
       nested.closeAfterNested();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'CreateMealModal.handleDeleteMeal', {
+      void handleError(error, 'CreateMealModal.handleDeleteMeal', {
         snackbarMessage: t('common.deleteFailed'),
       });
     } finally {
@@ -421,8 +419,7 @@ export function CreateMealModal({
       onClose();
       confirmHaptic();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'CreateMealModal.handleTrack', {
+      void handleError(error, 'CreateMealModal.handleTrack', {
         snackbarMessage: t('food.quickTrackMeal.errorMessage'),
       });
     } finally {
@@ -440,8 +437,7 @@ export function CreateMealModal({
       const permanentUri = await saveMealImage(croppedPath, imageUrl);
       setImageUrl(permanentUri);
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'CreateMealModal.handlePickImage', {
+      void handleError(error, 'CreateMealModal.handlePickImage', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     }
@@ -502,8 +498,7 @@ export function CreateMealModal({
         return;
       }
 
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'CreateMealModal.handleSave', {
+      void handleError(error, 'CreateMealModal.handleSave', {
         snackbarMessage: t('food.createMeal.saveFailed'),
       });
     } finally {
@@ -565,8 +560,7 @@ export function CreateMealModal({
       setIngredients((prev) => [...prev, ...newIngredients]);
       setIngredientsError(null);
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'CreateMealModal.handleAddRecipes', {
+      void handleError(error, 'CreateMealModal.handleAddRecipes', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     }
@@ -592,8 +586,7 @@ export function CreateMealModal({
       setIngredientsError(null);
       setIsAddFoodVisible(false);
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'CreateMealModal.handleAddFoods', {
+      void handleError(error, 'CreateMealModal.handleAddFoods', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     }

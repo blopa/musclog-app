@@ -33,24 +33,30 @@ export default function PersonalizedPreferencesScreen() {
 
   useEffect(() => {
     let cancelled = false;
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    readPersonalizedSetup().then((saved) => {
-      if (cancelled) {
-        return;
-      }
+    void readPersonalizedSetup()
+      .then((saved) => {
+        if (cancelled) {
+          return;
+        }
 
-      if (saved.units) {
-        setUnits(saved.units);
-      }
+        if (saved.units) {
+          setUnits(saved.units);
+        }
 
-      if (saved.gender) {
-        setGender(saved.gender);
-      }
+        if (saved.gender) {
+          setGender(saved.gender);
+        }
 
-      if (saved.fullName) {
-        setFullName(saved.fullName);
-      }
-    });
+        if (saved.fullName) {
+          setFullName(saved.fullName);
+        }
+      })
+      .catch((error) => {
+        console.error(
+          'Background task failed in app/app/onboarding/personalized-preferences.tsx:',
+          error
+        );
+      });
 
     return () => {
       cancelled = true;

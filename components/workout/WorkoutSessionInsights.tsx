@@ -1,3 +1,5 @@
+import { handleError } from '@/utils/handleError';
+
 import { Flame } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -13,11 +15,16 @@ export function WorkoutSessionInsights({ logId, startedAt }: { logId: string; st
   const [dismissed, setDismissed] = useState(false);
   useEffect(() => {
     let live = true;
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    getDismissedInsights(logId).then((value) => {
-      if (live) {
-        setDismissed(!!value.fueling);
-      }
+    void Promise.resolve(
+      getDismissedInsights(logId).then((value) => {
+        if (live) {
+          setDismissed(!!value.fueling);
+        }
+      })
+    ).catch((error: unknown) => {
+      void handleError(error, 'WorkoutSessionInsights.getDismissedInsights', {
+        showSnackbar: false,
+      });
     });
     return () => {
       live = false;

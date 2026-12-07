@@ -77,8 +77,7 @@ export function LocalBackupsModal({ visible, onClose }: LocalBackupsModalProps) 
         setRequireExportEncryption(false);
       }
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'LocalBackupsModal.fetchBackups');
+      void handleError(error, 'LocalBackupsModal.fetchBackups');
       setDatabaseFailedToInitiate(true);
       setRequireExportEncryption(false);
       setBackups([]);
@@ -146,8 +145,7 @@ export function LocalBackupsModal({ visible, onClose }: LocalBackupsModalProps) 
         await reloadApp();
       }, 1500);
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'LocalBackupsModal.handleConfirmRestore', {
+      void handleError(error, 'LocalBackupsModal.handleConfirmRestore', {
         snackbarMessage: t('settings.advancedSettings.importFailedMessage'),
       });
     } finally {

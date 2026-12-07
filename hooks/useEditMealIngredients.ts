@@ -41,8 +41,7 @@ export function useEditMealIngredients(meal: Meal | undefined) {
       })
       .catch((error) => {
         if (!cancelled) {
-          // eslint-disable-next-line @typescript-eslint/no-floating-promises
-          handleError(error, 'useEditMealIngredients.loadMeal', {
+          void handleError(error, 'useEditMealIngredients.loadMeal', {
             showSnackbar: false,
           });
         }

@@ -1,3 +1,5 @@
+import { handleError } from '@/utils/handleError';
+
 import {
   BarChart3,
   Beef,
@@ -207,20 +209,35 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
     }
 
     const available = currentAvailableHomeActions();
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    SettingsService.getNutritionDisplay().then((binary) => {
-      setSelectedMacros(binaryToSelectedMacros(binary));
+    void Promise.resolve(
+      SettingsService.getNutritionDisplay().then((binary) => {
+        setSelectedMacros(binaryToSelectedMacros(binary));
+      })
+    ).catch((error: unknown) => {
+      void handleError(error, 'VisualSettingsModal.SettingsService.getNutritionDisplay', {
+        showSnackbar: false,
+      });
     });
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    SettingsService.getHomeSummaryCard().then(setHomeSummaryCard);
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    SettingsService.getHomeActions().then((raw) => {
-      const stored = parseHomeActions(raw);
-      const reconciled = reconcileHomeActions(stored, available);
-      setSelectedHomeActions(reconciled);
-      if (reconciled !== stored) {
-        void SettingsService.setHomeActions(reconciled);
+    void Promise.resolve(SettingsService.getHomeSummaryCard().then(setHomeSummaryCard)).catch(
+      (error: unknown) => {
+        void handleError(error, 'VisualSettingsModal.SettingsService.getHomeSummaryCard', {
+          showSnackbar: false,
+        });
       }
+    );
+    void Promise.resolve(
+      SettingsService.getHomeActions().then((raw) => {
+        const stored = parseHomeActions(raw);
+        const reconciled = reconcileHomeActions(stored, available);
+        setSelectedHomeActions(reconciled);
+        if (reconciled !== stored) {
+          void SettingsService.setHomeActions(reconciled);
+        }
+      })
+    ).catch((error: unknown) => {
+      void handleError(error, 'VisualSettingsModal.SettingsService.getHomeActions', {
+        showSnackbar: false,
+      });
     });
   }, [visible]);
 
@@ -331,8 +348,9 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
           title: getItemLabel(item),
           description: getItemDescription(item),
           onPress: () => {
-            // eslint-disable-next-line @typescript-eslint/no-floating-promises
-            setNavSlot(activeSlot, item);
+            void Promise.resolve(setNavSlot(activeSlot, item)).catch((error: unknown) => {
+              void handleError(error, 'VisualSettingsModal.setNavSlot', { showSnackbar: false });
+            });
           },
         }))
       : [];

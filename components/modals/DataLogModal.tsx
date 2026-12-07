@@ -900,8 +900,7 @@ export function DataLogModal({
 
       await refresh();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'DataLogModal.handleToggleFavorite', {
+      void handleError(error, 'DataLogModal.handleToggleFavorite', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     }
@@ -936,8 +935,7 @@ export function DataLogModal({
       try {
         await NutritionGoalService.regenerateCheckins(selectedItem.id);
       } catch (error) {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(error, 'DataLogModal.handleRegenerateCheckins', {
+        void handleError(error, 'DataLogModal.handleRegenerateCheckins', {
           snackbarMessage: t('common.error'),
         });
       } finally {
@@ -986,8 +984,7 @@ export function DataLogModal({
 
       await refresh();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'DataLogModal.handleDuplicate', {
+      void handleError(error, 'DataLogModal.handleDuplicate', {
         snackbarMessage: t('common.duplicateFailed'),
       });
     } finally {
@@ -1079,8 +1076,7 @@ export function DataLogModal({
       await refresh();
       setDeleteModalVisible(false);
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'DataLogModal.handleDelete', {
+      void handleError(error, 'DataLogModal.handleDelete', {
         snackbarMessage: t('common.deleteFailed'),
       });
     } finally {
@@ -1510,8 +1506,9 @@ export function DataLogModal({
           onClose={() => {
             setPastWorkoutDetailVisible(false);
             setPastWorkoutDetailId(null);
-            // eslint-disable-next-line @typescript-eslint/no-floating-promises
-            refresh();
+            void Promise.resolve(refresh()).catch((error: unknown) => {
+              void handleError(error, 'DataLogModal.refresh', { showSnackbar: false });
+            });
           }}
           workoutId={pastWorkoutDetailId}
         />
@@ -1529,8 +1526,9 @@ export function DataLogModal({
           visible={createMealModalVisible}
           onClose={() => setCreateMealModalVisible(false)}
           onSave={() => {
-            // eslint-disable-next-line @typescript-eslint/no-floating-promises
-            refresh();
+            void Promise.resolve(refresh()).catch((error: unknown) => {
+              void handleError(error, 'DataLogModal.refresh', { showSnackbar: false });
+            });
             setCreateMealModalVisible(false);
           }}
         />
@@ -1540,8 +1538,9 @@ export function DataLogModal({
           visible={createFoodModalVisible}
           trackFoodAfterSave={true}
           onClose={() => {
-            // eslint-disable-next-line @typescript-eslint/no-floating-promises
-            refresh();
+            void Promise.resolve(refresh()).catch((error: unknown) => {
+              void handleError(error, 'DataLogModal.refresh', { showSnackbar: false });
+            });
             setCreateFoodModalVisible(false);
           }}
           isAiEnabled={isAiConfigured}
@@ -1558,8 +1557,9 @@ export function DataLogModal({
           visible={createFoodPortionModalVisible}
           onClose={() => setCreateFoodPortionModalVisible(false)}
           onCreatePortion={() => {
-            // eslint-disable-next-line @typescript-eslint/no-floating-promises
-            refresh();
+            void Promise.resolve(refresh()).catch((error: unknown) => {
+              void handleError(error, 'DataLogModal.refresh', { showSnackbar: false });
+            });
             setCreateFoodPortionModalVisible(false);
           }}
         />

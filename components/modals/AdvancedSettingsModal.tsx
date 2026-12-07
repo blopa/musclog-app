@@ -1,3 +1,5 @@
+import { handleError } from '@/utils/handleError';
+
 import {
   Activity,
   AlertTriangle,
@@ -55,8 +57,11 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
 
   useEffect(() => {
     if (!visible) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      flushAllPendingChanges();
+      void Promise.resolve(flushAllPendingChanges()).catch((error: unknown) => {
+        void handleError(error, 'AdvancedSettingsModal.flushAllPendingChanges', {
+          showSnackbar: false,
+        });
+      });
     }
   }, [visible, flushAllPendingChanges]);
 

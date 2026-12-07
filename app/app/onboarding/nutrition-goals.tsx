@@ -76,8 +76,9 @@ export default function NutritionGoalsScreen() {
       } catch {}
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    doTask();
+    void doTask().catch((error) => {
+      console.error('Background task failed in app/app/onboarding/nutrition-goals.tsx:', error);
+    });
 
     return () => {
       isMounted = false;

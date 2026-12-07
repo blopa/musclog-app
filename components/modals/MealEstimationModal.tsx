@@ -159,8 +159,7 @@ export function MealEstimationModal({
       confirmHaptic();
       onClose();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'MealEstimationModal.handleConfirmAndLog');
+      void handleError(error, 'MealEstimationModal.handleConfirmAndLog');
       showSnackbar('error', t('nutrition.mealEstimation.logError'));
     }
   };

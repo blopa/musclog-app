@@ -50,8 +50,7 @@ export function BleWorkoutDataModal({ visible, onClose }: BleWorkoutDataModalPro
       const loaded = await loadAllBleWorkoutFiles();
       setFiles(loaded);
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'BleWorkoutDataModal.refresh');
+      void handleError(err, 'BleWorkoutDataModal.refresh');
     } finally {
       setIsLoading(false);
     }
@@ -80,8 +79,7 @@ export function BleWorkoutDataModal({ visible, onClose }: BleWorkoutDataModalPro
       try {
         await Sharing.shareAsync(file.uri, { mimeType: 'application/json' });
       } catch (err) {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(err, 'BleWorkoutDataModal.handleShare');
+        void handleError(err, 'BleWorkoutDataModal.handleShare');
       } finally {
         setIsProcessing(false);
       }
@@ -106,8 +104,7 @@ export function BleWorkoutDataModal({ visible, onClose }: BleWorkoutDataModalPro
       setFileToDelete(null);
       await refresh();
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'BleWorkoutDataModal.handleConfirmDelete', {
+      void handleError(err, 'BleWorkoutDataModal.handleConfirmDelete', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {
@@ -135,8 +132,7 @@ export function BleWorkoutDataModal({ visible, onClose }: BleWorkoutDataModalPro
       setIsDeleteAllModalVisible(false);
       await refresh();
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'BleWorkoutDataModal.handleConfirmDeleteAll', {
+      void handleError(err, 'BleWorkoutDataModal.handleConfirmDeleteAll', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {
@@ -155,8 +151,7 @@ export function BleWorkoutDataModal({ visible, onClose }: BleWorkoutDataModalPro
       zipUri = await createBleWorkoutZipFile(files.map((file) => file.uri));
       await Sharing.shareAsync(zipUri, { mimeType: 'application/zip' });
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'BleWorkoutDataModal.handleShareAll', {
+      void handleError(err, 'BleWorkoutDataModal.handleShareAll', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {

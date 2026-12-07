@@ -177,8 +177,9 @@ export default function RestTimerScreen() {
         endAtRef.current = storedEndAt;
 
         if (remaining <= 0) {
-          // eslint-disable-next-line @typescript-eslint/no-floating-promises
-          navigateToNextScreen();
+          void navigateToNextScreen().catch((error) => {
+            console.error('Background task failed in app/app/workout/rest-timer.tsx:', error);
+          });
           return;
         }
 
@@ -190,16 +191,18 @@ export default function RestTimerScreen() {
         const duration = resolveRestSeconds(completedSet.set.restTimeAfter, defaultRestSeconds);
         const endAt = Date.now() + duration * 1000;
         endAtRef.current = endAt;
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        setRestTimerEndAt(workoutLogId, endAt);
+        void setRestTimerEndAt(workoutLogId, endAt).catch((error) => {
+          console.error('Background task failed in app/app/workout/rest-timer.tsx:', error);
+        });
         setInitialRestTime(duration);
         setRestTime(duration);
         setIsTimerReady(true);
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    init();
+    void init().catch((error) => {
+      console.error('Background task failed in app/app/workout/rest-timer.tsx:', error);
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [completedSet, workoutLogId]);
 
@@ -213,12 +216,16 @@ export default function RestTimerScreen() {
       return;
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    NotificationService.scheduleRestTimerNotification(initialRestTime, workoutLogId);
+    void NotificationService.scheduleRestTimerNotification(initialRestTime, workoutLogId).catch(
+      (error) => {
+        console.error('Background task failed in app/app/workout/rest-timer.tsx:', error);
+      }
+    );
 
     return () => {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      NotificationService.cancelRestTimerNotification();
+      void NotificationService.cancelRestTimerNotification().catch((error) => {
+        console.error('Background task failed in app/app/workout/rest-timer.tsx:', error);
+      });
     };
   }, [isLoading, completedSet, initialRestTime, workoutLogId]);
 
@@ -280,8 +287,9 @@ export default function RestTimerScreen() {
   useEffect(() => {
     if (restTime === 0 && !isLoading && workoutLogId) {
       const timer = setTimeout(() => {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        navigateToNextScreen();
+        void navigateToNextScreen().catch((error) => {
+          console.error('Background task failed in app/app/workout/rest-timer.tsx:', error);
+        });
       }, 500);
       return () => clearTimeout(timer);
     }
@@ -303,8 +311,9 @@ export default function RestTimerScreen() {
     setRestTime(remaining);
 
     if (workoutLogId) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      setRestTimerEndAt(workoutLogId, endAtRef.current);
+      void setRestTimerEndAt(workoutLogId, endAtRef.current).catch((error) => {
+        console.error('Background task failed in app/app/workout/rest-timer.tsx:', error);
+      });
     }
 
     const doTask = async () => {
@@ -313,14 +322,14 @@ export default function RestTimerScreen() {
           await workoutLog.updateSet(completedSet.set.id, { restTimeAfter: remaining });
         }
       } catch (err) {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(err, 'rest-timer.handleMinus5s');
+        void handleError(err, 'rest-timer.handleMinus5s');
         console.error('Error saving rest time:', err);
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    doTask();
+    void doTask().catch((error) => {
+      console.error('Background task failed in app/app/workout/rest-timer.tsx:', error);
+    });
   };
 
   const handlePlus5s = () => {
@@ -329,8 +338,9 @@ export default function RestTimerScreen() {
     setRestTime(remaining);
 
     if (workoutLogId) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      setRestTimerEndAt(workoutLogId, endAtRef.current);
+      void setRestTimerEndAt(workoutLogId, endAtRef.current).catch((error) => {
+        console.error('Background task failed in app/app/workout/rest-timer.tsx:', error);
+      });
     }
 
     const doTask = async () => {
@@ -339,20 +349,21 @@ export default function RestTimerScreen() {
           await workoutLog.updateSet(completedSet.set.id, { restTimeAfter: remaining });
         }
       } catch (err) {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(err, 'rest-timer.handlePlus5s');
+        void handleError(err, 'rest-timer.handlePlus5s');
         console.error('Error saving rest time:', err);
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    doTask();
+    void doTask().catch((error) => {
+      console.error('Background task failed in app/app/workout/rest-timer.tsx:', error);
+    });
   };
 
   const handleSkipRest = () => {
     if (workoutLogId) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      navigateToNextScreen();
+      void navigateToNextScreen().catch((error) => {
+        console.error('Background task failed in app/app/workout/rest-timer.tsx:', error);
+      });
     } else {
       router.back();
     }
@@ -497,8 +508,12 @@ export default function RestTimerScreen() {
                     },
                   }}
                   onPress={() => {
-                    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-                    navigateToNextScreen();
+                    void navigateToNextScreen().catch((error) => {
+                      console.error(
+                        'Background task failed in app/app/workout/rest-timer.tsx:',
+                        error
+                      );
+                    });
                   }}
                   ctaLabel={<UpNextLabel />}
                 />
@@ -581,8 +596,7 @@ export default function RestTimerScreen() {
                     `/app/workout/workout-summary?workoutLogId=${workoutLog.id}&showSessionFeedback=1`
                   );
                 } catch (err) {
-                  // eslint-disable-next-line @typescript-eslint/no-floating-promises
-                  handleError(err, 'rest-timer.onFinishWorkout');
+                  void handleError(err, 'rest-timer.onFinishWorkout');
                   console.error('Error completing workout:', err);
                 }
               }

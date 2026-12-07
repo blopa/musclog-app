@@ -50,8 +50,7 @@ export async function recognizeText(imageUri: string, _language?: string): Promi
       processingTimeMs: Date.now() - startTime,
     };
   } catch (error) {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    handleError(error, 'OcrService.ios.recognizeText');
+    void handleError(error, 'OcrService.ios.recognizeText');
     console.error('[OCR] Guten OCR recognition failed:', error);
     return { text: '', confidence: 0, blocks: [], processingTimeMs: Date.now() - startTime };
   }

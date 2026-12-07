@@ -411,8 +411,9 @@ export default function SmartCameraModal({
       return;
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    takePicture();
+    void Promise.resolve(takePicture()).catch((error: unknown) => {
+      void handleError(error, 'SmartCameraModal.takePicture', { showSnackbar: false });
+    });
   }, [isDraftFull, openSheet, takePicture]);
 
   const handleGalleryPress = useCallback(() => {
@@ -422,8 +423,9 @@ export default function SmartCameraModal({
       return;
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    pickFromGallery();
+    void Promise.resolve(pickFromGallery()).catch((error: unknown) => {
+      void handleError(error, 'SmartCameraModal.pickFromGallery', { showSnackbar: false });
+    });
   }, [isDraftFull, openSheet, pickFromGallery]);
 
   const shutterPress = isBarcodeScanning ? undefined : handleShutterPress;
@@ -498,8 +500,7 @@ export default function SmartCameraModal({
       closeAfterNested();
     } catch (error) {
       console.error('Error logging meal:', error);
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'SmartCameraModal.handleLogMeal');
+      void handleError(error, 'SmartCameraModal.handleLogMeal');
       showSnackbar('error', t('food.aiCamera.mealLoggingFailed'));
       throw error;
     }

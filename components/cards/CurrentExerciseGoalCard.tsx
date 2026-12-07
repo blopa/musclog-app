@@ -1,3 +1,5 @@
+import { handleError } from '@/utils/handleError';
+
 import { Dumbbell, Eye, Pencil, RefreshCw, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -56,8 +58,11 @@ export function CurrentExerciseGoalCard({
     if (recentAverage1RM != null) {
       setConfirmRecalculateVisible(true);
     } else {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      recalculateBaseline();
+      void Promise.resolve(recalculateBaseline()).catch((error: unknown) => {
+        void handleError(error, 'CurrentExerciseGoalCard.recalculateBaseline', {
+          showSnackbar: false,
+        });
+      });
     }
   };
 

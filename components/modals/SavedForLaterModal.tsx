@@ -82,8 +82,7 @@ export function SavedForLaterModal({
       );
       setGroups(resolvedGroups);
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'SavedForLaterModal.fetchGroups');
+      void handleError(error, 'SavedForLaterModal.fetchGroups');
     } finally {
       setIsLoading(false);
     }
@@ -118,8 +117,7 @@ export function SavedForLaterModal({
       setIsDeleteConfirmationVisible(false);
       setSelectedGroup(null);
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'SavedForLaterModal.handleConfirmDelete');
+      void handleError(error, 'SavedForLaterModal.handleConfirmDelete');
     } finally {
       setIsActionLoading(false);
     }
@@ -136,8 +134,7 @@ export function SavedForLaterModal({
       onTracked?.();
       nested.closeAfterNested();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'SavedForLaterModal.handleConfirmTrack');
+      void handleError(error, 'SavedForLaterModal.handleConfirmTrack');
     } finally {
       setIsActionLoading(false);
       setIsTrackModalVisible(false);

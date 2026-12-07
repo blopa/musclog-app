@@ -1,3 +1,5 @@
+import { handleError } from '@/utils/handleError';
+
 import {
   Activity,
   Apple,
@@ -93,8 +95,11 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
 
   useEffect(() => {
     if (!visible) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      flushAllPendingChanges();
+      void Promise.resolve(flushAllPendingChanges()).catch((error: unknown) => {
+        void handleError(error, 'NotificationsSettingsModal.flushAllPendingChanges', {
+          showSnackbar: false,
+        });
+      });
       void refreshAllNotifications().catch(() => undefined);
     }
   }, [visible, flushAllPendingChanges]);

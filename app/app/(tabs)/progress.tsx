@@ -103,8 +103,9 @@ export default function ProgressScreen() {
   const handleSync = async () => {
     try {
       await syncNow({ lookbackDays: 30 });
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      refresh();
+      void refresh().catch((error) => {
+        console.error('Background task failed in app/app/(tabs)/progress.tsx:', error);
+      });
     } finally {
       setShowMenu(false);
     }

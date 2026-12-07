@@ -56,8 +56,7 @@ export function ImportNutritionModal({
       onNutritionImported?.(parsed);
       onClose();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'ImportNutritionModal.handleProcess', {
+      void handleError(error, 'ImportNutritionModal.handleProcess', {
         snackbarMessage: t('nutrition.processingFailed'),
       });
     } finally {

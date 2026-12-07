@@ -219,8 +219,7 @@ export function useSessionBleTracking({
 
         return true;
       } catch (err) {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(err, 'workout-session.stopTrackingAndSave');
+        void handleError(err, 'workout-session.stopTrackingAndSave');
         return false;
       } finally {
         savingRef.current = false;
@@ -307,8 +306,7 @@ export function useSessionBleTracking({
       recordingRef.current = recording;
       setRecordingStartedAt(recording.startedAt);
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'workout-session.handleStartTracking');
+      void handleError(err, 'workout-session.handleStartTracking');
     }
   }, [currentSetData, workoutLog, reps, device]);
 

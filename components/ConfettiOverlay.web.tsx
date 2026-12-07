@@ -1,3 +1,5 @@
+import { handleError } from '@/utils/handleError';
+
 import confetti from 'canvas-confetti';
 import { useEffect } from 'react';
 
@@ -21,11 +23,14 @@ const ConfettiOverlay = ({ withLoggy = true, pose }: Props) => {
     document.body.appendChild(canvas);
 
     const myConfetti = confetti.create(canvas, { resize: true });
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    myConfetti({
-      particleCount: 150,
-      spread: 80,
-      origin: { y: 0.4 },
+    void Promise.resolve(
+      myConfetti({
+        particleCount: 150,
+        spread: 80,
+        origin: { y: 0.4 },
+      })
+    ).catch((error: unknown) => {
+      void handleError(error, 'ConfettiOverlay.myConfetti', { showSnackbar: false });
     });
 
     return () => {

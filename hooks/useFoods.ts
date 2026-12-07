@@ -87,8 +87,7 @@ export function useFoods({
 
       setFoods(foodsList);
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'useFoods.loadFoods');
+      void handleError(err, 'useFoods.loadFoods');
       console.error('Error loading foods:', err);
       setFoods([]);
       setHasMore(false);
@@ -134,8 +133,7 @@ export function useFoods({
         setHasMore(newOffset < allFoods.length);
       }
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'useFoods.loadMoreFoods');
+      void handleError(err, 'useFoods.loadMoreFoods');
       console.error('Error loading more foods:', err);
       setHasMore(false);
     } finally {
@@ -182,8 +180,7 @@ export function useFoods({
 
     const subscription = query.observe().subscribe({
       next: () => {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        loadInitialFoods();
+        void loadInitialFoods();
       },
       error: (err) => {
         console.error('Error observing foods:', err);

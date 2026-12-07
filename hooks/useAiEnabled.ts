@@ -46,8 +46,7 @@ export function useAiEnabled(): { isEnabled: boolean; isLoading: boolean } {
       }
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    checkAiEnabled();
+    void checkAiEnabled();
 
     return () => {
       cancelled = true;

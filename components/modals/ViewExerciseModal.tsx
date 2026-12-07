@@ -1,3 +1,5 @@
+import { handleError } from '@/utils/handleError';
+
 import { Q } from '@nozbe/watermelondb';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
@@ -218,8 +220,9 @@ export default function ViewExerciseModal({
     }
 
     const runLoad = () => {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      loadStatsAndWorkouts(exercise);
+      void Promise.resolve(loadStatsAndWorkouts(exercise)).catch((error: unknown) => {
+        void handleError(error, 'ViewExerciseModal.loadStatsAndWorkouts', { showSnackbar: false });
+      });
     };
 
     runLoad();
@@ -370,10 +373,15 @@ export default function ViewExerciseModal({
       return;
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    checkExerciseDependencies(exercise.id).then((warning) => {
-      setDependencyWarning(warning);
-      setDeleteConfirmVisible(true);
+    void Promise.resolve(
+      checkExerciseDependencies(exercise.id).then((warning) => {
+        setDependencyWarning(warning);
+        setDeleteConfirmVisible(true);
+      })
+    ).catch((error: unknown) => {
+      void handleError(error, 'ViewExerciseModal.checkExerciseDependencies', {
+        showSnackbar: false,
+      });
     });
   };
 

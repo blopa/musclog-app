@@ -816,8 +816,7 @@ export class WorkoutTemplateService {
       }
     } catch (err) {
       console.warn('Failed to fetch suggested weight from history:', err);
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'WorkoutTemplateService.getSuggestedWeight');
+      void handleError(err, 'WorkoutTemplateService.getSuggestedWeight');
     }
 
     const user = await UserService.getCurrentUser();

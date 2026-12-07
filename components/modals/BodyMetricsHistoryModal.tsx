@@ -1,3 +1,5 @@
+import { handleError } from '@/utils/handleError';
+
 import type { Locale } from 'date-fns';
 import { format, isThisWeek, isToday, isYesterday, subMonths, subYears } from 'date-fns';
 import type { TFunction } from 'i18next';
@@ -113,27 +115,37 @@ export default function BodyMetricsHistoryModal({
       return;
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    UserMetricService.getLatest('height').then(async (m) => {
-      if (!m) {
-        setLatestHeightCm(null);
-        return;
-      }
-
-      const dec = await m.getDecrypted();
-      setLatestHeightCm(storedHeightToCm(dec.value, dec.unit));
-    });
-
-    if (selectedMetric === 'ffmi') {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      UserMetricService.getLatest('body_fat').then(async (m) => {
+    void Promise.resolve(
+      UserMetricService.getLatest('height').then(async (m) => {
         if (!m) {
-          setLatestBodyFatPct(null);
+          setLatestHeightCm(null);
           return;
         }
 
         const dec = await m.getDecrypted();
-        setLatestBodyFatPct(dec.value);
+        setLatestHeightCm(storedHeightToCm(dec.value, dec.unit));
+      })
+    ).catch((error: unknown) => {
+      void handleError(error, 'BodyMetricsHistoryModal.UserMetricService.getLatest', {
+        showSnackbar: false,
+      });
+    });
+
+    if (selectedMetric === 'ffmi') {
+      void Promise.resolve(
+        UserMetricService.getLatest('body_fat').then(async (m) => {
+          if (!m) {
+            setLatestBodyFatPct(null);
+            return;
+          }
+
+          const dec = await m.getDecrypted();
+          setLatestBodyFatPct(dec.value);
+        })
+      ).catch((error: unknown) => {
+        void handleError(error, 'BodyMetricsHistoryModal.UserMetricService.getLatest', {
+          showSnackbar: false,
+        });
       });
     }
   }, [selectedMetric]);
@@ -479,8 +491,9 @@ export default function BodyMetricsHistoryModal({
 
   const handleEndReached = useCallback(() => {
     if (hasMore && !isLoadingMore && !isLoading) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      loadMore();
+      void Promise.resolve(loadMore()).catch((error: unknown) => {
+        void handleError(error, 'BodyMetricsHistoryModal.loadMore', { showSnackbar: false });
+      });
     }
   }, [hasMore, isLoadingMore, isLoading, loadMore]);
 

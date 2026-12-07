@@ -80,8 +80,7 @@ export function useProgressData({ initialPreset = '30d' }: UseProgressDataParams
       setAllAggregationData(fetched);
       setData(dailyData);
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'useProgressData.fetchProgressData');
+      void handleError(err, 'useProgressData.fetchProgressData');
       console.error('Error fetching progress data:', err);
       setError(err instanceof Error ? err : new Error('Unknown error'));
     } finally {

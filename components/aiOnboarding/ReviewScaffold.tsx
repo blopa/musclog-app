@@ -50,8 +50,7 @@ export function useReviewApply(work: () => Promise<void>) {
     try {
       await work();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'AiReviewScreen.apply');
+      void handleError(error, 'AiReviewScreen.apply');
       setFailed(true);
     } finally {
       setApplying(false);

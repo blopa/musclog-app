@@ -83,8 +83,7 @@ export function useWorkoutFueling(workoutStartTime?: number) {
       }
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    checkFueling();
+    void checkFueling();
   }, [workoutStartTime]);
 
   return { status, totalCarbs, windowHours, isLoading };

@@ -103,8 +103,7 @@ export default function FirstWorkoutScreen() {
         );
         setSetup(parsed);
       } catch (error) {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(error, 'firstWorkout.load');
+        void handleError(error, 'firstWorkout.load');
         router.replace('/app');
       } finally {
         if (!cancelled) {
@@ -154,8 +153,7 @@ export default function FirstWorkoutScreen() {
         await AsyncStorage.setItem(HEALTH_CONNECT_PROMPT_PENDING, 'true');
       }
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'firstWorkout.finish');
+      void handleError(error, 'firstWorkout.finish');
     }
 
     router.replace(destination as never);
@@ -171,8 +169,7 @@ export default function FirstWorkoutScreen() {
       await WorkoutTemplateService.createWorkoutsFromJsonTemplate(template);
       await finish('/app/workout/workouts', true);
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'firstWorkout.addPlan', {
+      void handleError(error, 'firstWorkout.addPlan', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {
@@ -186,8 +183,7 @@ export default function FirstWorkoutScreen() {
       const workoutLog = await WorkoutService.startFreeWorkout(t('freeTraining.workoutName'));
       await finish(`/app/workout/workout-session?workoutLogId=${workoutLog.id}`, true);
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'firstWorkout.startEmpty', {
+      void handleError(error, 'firstWorkout.startEmpty', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {

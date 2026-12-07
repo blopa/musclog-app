@@ -1,3 +1,5 @@
+import { handleError } from '@/utils/handleError';
+
 import { addMonths } from 'date-fns';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Dumbbell, Lightbulb, Minus, Plus, Search, TrendingUp, User } from 'lucide-react-native';
@@ -213,45 +215,48 @@ export default function ExerciseGoalCreationModal({
       setIsLoadingHistory(true);
       setTargetDate(null);
       setHasManuallySetTargetDate(false);
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      Promise.all([
-        WorkoutAnalytics.getProgressiveOverloadData(selectedExercise.id),
-        WorkoutAnalytics.getRecentFirstSetAverage1RM(selectedExercise.id),
-        UserMetricService.getUserBodyWeightKgForVolume(),
-        UserService.getCurrentUser(),
-      ])
-        .then(([data, recentAverage, bw, user]) => {
-          setExerciseDataPoints(data);
-          setBodyWeight(bw);
-          setUserGender(user?.gender ?? 'other');
+      void Promise.resolve(
+        Promise.all([
+          WorkoutAnalytics.getProgressiveOverloadData(selectedExercise.id),
+          WorkoutAnalytics.getRecentFirstSetAverage1RM(selectedExercise.id),
+          UserMetricService.getUserBodyWeightKgForVolume(),
+          UserService.getCurrentUser(),
+        ])
+          .then(([data, recentAverage, bw, user]) => {
+            setExerciseDataPoints(data);
+            setBodyWeight(bw);
+            setUserGender(user?.gender ?? 'other');
 
-          const recent1RM = recentAverage?.average1RM;
-          let nextTargetDisplay: string | undefined;
+            const recent1RM = recentAverage?.average1RM;
+            let nextTargetDisplay: string | undefined;
 
-          if (recent1RM != null) {
-            nextTargetDisplay = (
-              Math.round(kgToDisplay(recent1RM * 1.1, units) * 2) / 2
-            ).toString();
-            setCurrent1RM(recent1RM);
-            setTargetWeightDisplay(nextTargetDisplay);
-          } else if (data.length > 0) {
-            const latest1RM = data[data.length - 1].estimated1RM;
+            if (recent1RM != null) {
+              nextTargetDisplay = (
+                Math.round(kgToDisplay(recent1RM * 1.1, units) * 2) / 2
+              ).toString();
+              setCurrent1RM(recent1RM);
+              setTargetWeightDisplay(nextTargetDisplay);
+            } else if (data.length > 0) {
+              const latest1RM = data[data.length - 1].estimated1RM;
 
-            nextTargetDisplay = (
-              Math.round(kgToDisplay(latest1RM * 1.1, units) * 2) / 2
-            ).toString();
-            setCurrent1RM(latest1RM);
-            setTargetWeightDisplay(nextTargetDisplay);
-          } else {
-            setCurrent1RM(null);
-            const defaultTargetKg =
-              Math.round((bw * (selectedExercise.loadMultiplier ?? 1.0)) / 2.5) * 2.5;
-            setTargetWeightDisplay(
-              (Math.round(kgToDisplay(defaultTargetKg, units) * 2) / 2).toString()
-            );
-          }
-        })
-        .finally(() => setIsLoadingHistory(false));
+              nextTargetDisplay = (
+                Math.round(kgToDisplay(latest1RM * 1.1, units) * 2) / 2
+              ).toString();
+              setCurrent1RM(latest1RM);
+              setTargetWeightDisplay(nextTargetDisplay);
+            } else {
+              setCurrent1RM(null);
+              const defaultTargetKg =
+                Math.round((bw * (selectedExercise.loadMultiplier ?? 1.0)) / 2.5) * 2.5;
+              setTargetWeightDisplay(
+                (Math.round(kgToDisplay(defaultTargetKg, units) * 2) / 2).toString()
+              );
+            }
+          })
+          .finally(() => setIsLoadingHistory(false))
+      ).catch((error: unknown) => {
+        void handleError(error, 'ExerciseGoalCreationModal.Promise.all', { showSnackbar: false });
+      });
     }
   }, [
     selectedExercise,

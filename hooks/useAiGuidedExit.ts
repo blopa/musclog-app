@@ -29,8 +29,7 @@ export function useAiGuidedExit(
         discard();
       }
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'useAiGuidedExit');
+      void handleError(error, 'useAiGuidedExit');
     }
 
     router.replace(GUIDED_START_ROUTE as never);

@@ -26,8 +26,7 @@ async function record(_moment: ReviewMoment): Promise<void> {
       await StoreReview.requestReview();
     }
   } catch (e) {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    handleError(e, 'reviewPrompt');
+    void handleError(e, 'reviewPrompt');
   }
 }
 

@@ -263,8 +263,7 @@ export function useWorkoutHistory({
         setHasMore(nextBatch.length > 0);
       }
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'useWorkoutHistory.loadHistory');
+      void handleError(err, 'useWorkoutHistory.loadHistory');
       console.error('Error loading workout history:', err);
       if (groupByMonth) {
         setSections([]);
@@ -344,8 +343,7 @@ export function useWorkoutHistory({
         setHasMore(nextBatch.length > 0);
       }
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'useWorkoutHistory.loadMoreWorkouts');
+      void handleError(err, 'useWorkoutHistory.loadMoreWorkouts');
       console.error('Error loading more workouts:', err);
       setHasMore(false);
     } finally {
@@ -415,8 +413,7 @@ export function useWorkoutHistory({
 
     const subscription = query.observe().subscribe({
       next: () => {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        loadInitialWorkouts();
+        void loadInitialWorkouts();
       },
       error: (err) => {
         console.error('Error observing workout history:', err);

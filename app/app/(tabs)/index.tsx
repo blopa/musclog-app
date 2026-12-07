@@ -343,12 +343,15 @@ export default function HomeScreen() {
       return;
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    runEntryOnboardingRedirect(router, 'app.index.web', '/app').then((redirected) => {
-      if (redirected === false) {
-        triggerConfetti(ConfettiActivity.ONBOARDING_CONFIRMED);
-      }
-    });
+    void runEntryOnboardingRedirect(router, 'app.index.web', '/app')
+      .then((redirected) => {
+        if (redirected === false) {
+          triggerConfetti(ConfettiActivity.ONBOARDING_CONFIRMED);
+        }
+      })
+      .catch((error) => {
+        console.error('Background task failed in app/app/(tabs)/index.tsx:', error);
+      });
   }, [navigationState?.key, router, triggerConfetti]);
 
   useEffect(() => {

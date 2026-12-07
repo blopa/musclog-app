@@ -87,8 +87,7 @@ export function useExerciseGoalProgress(goal: ExerciseGoal): UseExerciseGoalProg
           }
 
           debounceTimer = setTimeout(() => {
-            // eslint-disable-next-line @typescript-eslint/no-floating-promises
-            loadData();
+            void loadData();
           }, 500);
         },
         error: (err: Error) => console.error('useExerciseGoalProgress subscription error:', err),
@@ -105,8 +104,7 @@ export function useExerciseGoalProgress(goal: ExerciseGoal): UseExerciseGoalProg
           }
 
           debounceTimer = setTimeout(() => {
-            // eslint-disable-next-line @typescript-eslint/no-floating-promises
-            loadData();
+            void loadData();
           }, 500);
         },
         error: (err: Error) => console.error('useExerciseGoalProgress subscription error:', err),

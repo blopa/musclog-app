@@ -125,8 +125,7 @@ export class WorkoutService {
     try {
       return await retry();
     } catch (retryError) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(retryError, 'WorkoutService.retryAfterWorkoutRepair');
+      void handleError(retryError, 'WorkoutService.retryAfterWorkoutRepair');
       return null;
     }
   }
@@ -170,8 +169,7 @@ export class WorkoutService {
       try {
         await WorkoutProgressionService.applyStartProgression(workoutLog.id);
       } catch (progressionError) {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(progressionError, 'WorkoutProgressionService.applyStartProgression');
+        void handleError(progressionError, 'WorkoutProgressionService.applyStartProgression');
       }
 
       await setActiveWorkoutLogId(workoutLog.id);
@@ -510,8 +508,7 @@ export class WorkoutService {
         }
       } catch (err) {
         console.warn('MWEM calorie calculation failed:', err);
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(err, 'WorkoutService.calculateMwemCalories');
+        void handleError(err, 'WorkoutService.calculateMwemCalories');
       }
 
       const personalRecords = await WorkoutAnalytics.detectPersonalRecords(completedWorkout);
@@ -564,8 +561,7 @@ export class WorkoutService {
         }
       } catch (err) {
         console.warn('Health Connect workout write failed:', err);
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(err, 'WorkoutService.writeWorkoutToHealthConnect');
+        void handleError(err, 'WorkoutService.writeWorkoutToHealthConnect');
       }
 
       return {

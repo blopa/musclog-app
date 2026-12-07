@@ -1,3 +1,5 @@
+import { handleError } from '@/utils/handleError';
+
 import {
   forwardRef,
   ReactNode,
@@ -164,8 +166,11 @@ const NativeCameraView = forwardRef<CameraViewRef, CameraViewProps>(
       }
 
       hasWarmedUpRef.current = true;
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      runCameraWarmUp(takePhoto, () => cameraRef.current !== null);
+      void Promise.resolve(runCameraWarmUp(takePhoto, () => cameraRef.current !== null)).catch(
+        (error: unknown) => {
+          void handleError(error, 'CameraView.runCameraWarmUp', { showSnackbar: false });
+        }
+      );
     }, [takePhoto]);
 
     useImperativeHandle(

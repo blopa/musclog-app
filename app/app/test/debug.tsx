@@ -101,8 +101,9 @@ export default function DebugTestScreen() {
       await checkMigrationData();
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    fetchData();
+    void fetchData().catch((error) => {
+      console.error('Background task failed in app/app/test/debug.tsx:', error);
+    });
   }, [checkMigrationData]);
 
   const addExercise = async () => {
@@ -145,8 +146,9 @@ export default function DebugTestScreen() {
           await exercise.destroyPermanently();
         }
       });
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      fetchExercises();
+      void fetchExercises().catch((error) => {
+        console.error('Background task failed in app/app/test/debug.tsx:', error);
+      });
     } catch (error) {
       console.error('Error clearing exercises:', error);
     }

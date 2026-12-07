@@ -284,8 +284,9 @@ export default function WeeklyReviewScreen() {
             checkinId={open.id}
             onClose={() => {
               closePanel();
-              // eslint-disable-next-line @typescript-eslint/no-floating-promises
-              reload();
+              void reload().catch((error) => {
+                console.error('Background task failed in app/app/(tabs)/weekly-review.tsx:', error);
+              });
             }}
           />
         );
@@ -315,8 +316,9 @@ export default function WeeklyReviewScreen() {
             tab="fitness"
             onClose={() => {
               closePanel();
-              // eslint-disable-next-line @typescript-eslint/no-floating-promises
-              reload();
+              void reload().catch((error) => {
+                console.error('Background task failed in app/app/(tabs)/weekly-review.tsx:', error);
+              });
             }}
           />
         );
@@ -327,8 +329,9 @@ export default function WeeklyReviewScreen() {
             templateId={data.training.next.template.id}
             onClose={() => {
               closePanel();
-              // eslint-disable-next-line @typescript-eslint/no-floating-promises
-              reload();
+              void reload().catch((error) => {
+                console.error('Background task failed in app/app/(tabs)/weekly-review.tsx:', error);
+              });
             }}
           />
         ) : null;

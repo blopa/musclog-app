@@ -112,8 +112,7 @@ export function useYesterdayMealData({ visible, mealType, logDate }: UseYesterda
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    doTask();
+    void doTask();
 
     return () => {
       mounted = false;

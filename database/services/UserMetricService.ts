@@ -312,8 +312,7 @@ export class UserMetricService {
         date: plain.date,
         recording: plain.scaleReadingId ? 'scale' : undefined,
       }).catch((err) => {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(err, 'UserMetricService.createMetrics.healthConnect');
+        void handleError(err, 'UserMetricService.createMetrics.healthConnect');
       });
 
       if (hcId) {
@@ -409,8 +408,7 @@ export class UserMetricService {
           date: plain.date,
           recording: plain.scaleReadingId ? 'scale' : undefined,
         }).catch((err) => {
-          // eslint-disable-next-line @typescript-eslint/no-floating-promises
-          handleError(err, 'UserMetricService.saveUserMetric.healthConnect');
+          void handleError(err, 'UserMetricService.saveUserMetric.healthConnect');
         });
 
         if (hcId) {

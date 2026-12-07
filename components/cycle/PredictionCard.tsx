@@ -49,8 +49,7 @@ export function PredictionCard({ onOpenDetails }: PredictionCardProps) {
     try {
       await SettingsService.set(SETTINGS.cycleShowPredictions, !hidden);
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'PredictionCard.setHidden', {
+      void handleError(error, 'PredictionCard.setHidden', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     }
@@ -63,8 +62,7 @@ export function PredictionCard({ onOpenDetails }: PredictionCardProps) {
         await SettingsService.set(SETTINGS.cycleShowPredictions, false);
       }
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'PredictionCard.dismissHint', {
+      void handleError(error, 'PredictionCard.dismissHint', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     }

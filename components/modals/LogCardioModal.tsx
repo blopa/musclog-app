@@ -153,8 +153,7 @@ export function LogCardioModal({ visible, onClose, onLogged, initial }: LogCardi
       onLogged?.();
       onClose();
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'LogCardioModal.handleSave');
+      void handleError(err, 'LogCardioModal.handleSave');
       setError(t('cardio.failed'));
     } finally {
       setIsSaving(false);

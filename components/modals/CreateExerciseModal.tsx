@@ -96,8 +96,7 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
       );
       onClose();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'CreateExerciseModal.handleSave', {
+      void handleError(error, 'CreateExerciseModal.handleSave', {
         snackbarMessage: t('exercises.createExercise.createError'),
       });
     } finally {
@@ -115,8 +114,7 @@ export default function CreateExerciseModal({ visible, onClose }: CreateExercise
       const permanentUri = await saveExerciseImage(croppedPath, imageUri);
       setImageUri(permanentUri);
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'CreateExerciseModal.handleUploadImage', {
+      void handleError(err, 'CreateExerciseModal.handleUploadImage', {
         snackbarMessage: t('exercises.createExercise.createError'),
       });
     }

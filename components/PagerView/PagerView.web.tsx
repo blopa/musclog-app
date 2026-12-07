@@ -1,3 +1,5 @@
+import { handleError } from '@/utils/handleError';
+
 import { animated, config, useSpring } from '@react-spring/web';
 import {
   forwardRef,
@@ -49,10 +51,13 @@ export const PagerView = forwardRef<PagerViewRef, PagerViewProps>(
 
     useEffect(() => {
       const translateX = getTranslateX(currentPage);
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      api.start({
-        x: translateX,
-        config: config.gentle,
+      void Promise.resolve(
+        api.start({
+          x: translateX,
+          config: config.gentle,
+        })
+      ).catch((error: unknown) => {
+        void handleError(error, 'PagerView.api.start', { showSnackbar: false });
       });
     }, [currentPage, api, totalPages, getTranslateX]);
 

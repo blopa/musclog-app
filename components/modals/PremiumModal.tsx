@@ -1,3 +1,5 @@
+import { handleError } from '@/utils/handleError';
+
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Linking, Platform, Text, View } from 'react-native';
@@ -109,16 +111,19 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
 
     let cancelled = false;
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    Promise.resolve().then(() => {
-      if (cancelled || !takePremiumConsentPending()) {
-        return;
-      }
+    void Promise.resolve(
+      Promise.resolve().then(() => {
+        if (cancelled || !takePremiumConsentPending()) {
+          return;
+        }
 
-      if (!underAge && consentNeeded(true)) {
-        setDialog('consent');
-        setDialogOpen(true);
-      }
+        if (!underAge && consentNeeded(true)) {
+          setDialog('consent');
+          setDialogOpen(true);
+        }
+      })
+    ).catch((error: unknown) => {
+      void handleError(error, 'PremiumModal.Promise.resolve', { showSnackbar: false });
     });
 
     return () => {
@@ -228,8 +233,9 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
       disabled={busy}
       loading={busy ? isActing('restore') : undefined}
       onPress={() => {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        premium.restore();
+        void Promise.resolve(premium.restore()).catch((error: unknown) => {
+          void handleError(error, 'PremiumModal.premium.restore', { showSnackbar: false });
+        });
       }}
     />
   );
@@ -266,8 +272,9 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
           align="center"
           disabled={busy}
           onPress={() => {
-            // eslint-disable-next-line @typescript-eslint/no-floating-promises
-            premium.restore();
+            void Promise.resolve(premium.restore()).catch((error: unknown) => {
+              void handleError(error, 'PremiumModal.premium.restore', { showSnackbar: false });
+            });
           }}
         />
       );
@@ -291,8 +298,11 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
               disabled={busy}
               loading={busy ? isActing('subscribe') : undefined}
               onPress={() => {
-                // eslint-disable-next-line @typescript-eslint/no-floating-promises
-                premium.subscribe();
+                void Promise.resolve(premium.subscribe()).catch((error: unknown) => {
+                  void handleError(error, 'PremiumModal.premium.subscribe', {
+                    showSnackbar: false,
+                  });
+                });
               }}
             />
             <Text
@@ -333,8 +343,9 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
             value: premium.useHostedAi,
             disabled: !((view.canUseHosted && !underAge) || premium.useHostedAi) || busy,
             onValueChange: (on: boolean) => {
-              // eslint-disable-next-line @typescript-eslint/no-floating-promises
-              handleToggle(on);
+              void Promise.resolve(handleToggle(on)).catch((error: unknown) => {
+                void handleError(error, 'PremiumModal.handleToggle', { showSnackbar: false });
+              });
             },
           },
         ]}

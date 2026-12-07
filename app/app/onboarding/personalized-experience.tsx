@@ -175,20 +175,26 @@ export default function PersonalizedExperienceScreen() {
 
   useEffect(() => {
     let cancelled = false;
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    readPersonalizedSetup().then((saved) => {
-      if (cancelled) {
-        return;
-      }
+    void readPersonalizedSetup()
+      .then((saved) => {
+        if (cancelled) {
+          return;
+        }
 
-      if (saved.liftingExperience) {
-        setExperience(saved.liftingExperience);
-      }
+        if (saved.liftingExperience) {
+          setExperience(saved.liftingExperience);
+        }
 
-      if (saved.activityLevel) {
-        setActivityLevel(saved.activityLevel);
-      }
-    });
+        if (saved.activityLevel) {
+          setActivityLevel(saved.activityLevel);
+        }
+      })
+      .catch((error) => {
+        console.error(
+          'Background task failed in app/app/onboarding/personalized-experience.tsx:',
+          error
+        );
+      });
 
     return () => {
       cancelled = true;

@@ -150,8 +150,7 @@ export async function writeWorkoutToHealthConnect(
 
     return workout.uuid;
   } catch (error) {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    handleError(error, 'healthConnectWorkout.ios.writeWorkoutToHealthConnect');
+    void handleError(error, 'healthConnectWorkout.ios.writeWorkoutToHealthConnect');
     console.warn('[healthConnectWorkout.iOS] Failed to write workout:', error);
     return undefined;
   }

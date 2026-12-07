@@ -222,8 +222,7 @@ export async function writeWorkoutToHealthConnect(
 
     return recordIds[0];
   } catch (error) {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    handleError(error, 'healthConnectWorkout.android.writeWorkoutToHealthConnect');
+    void handleError(error, 'healthConnectWorkout.android.writeWorkoutToHealthConnect');
     console.warn('[healthConnectWorkout] Failed to write workout to Health Connect:', error);
     return undefined;
   }

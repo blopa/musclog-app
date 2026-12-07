@@ -93,8 +93,7 @@ export function GenerateWorkoutWithAiModal({ visible, onClose }: Props) {
       setPreferences('');
       handleClose();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'GenerateWorkoutWithAiModal.save', {
+      void handleError(error, 'GenerateWorkoutWithAiModal.save', {
         snackbarMessage: t('workouts.aiGeneration.errorMessage'),
       });
     } finally {
