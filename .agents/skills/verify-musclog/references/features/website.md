@@ -1,0 +1,154 @@
+---
+id: website
+title: Public website
+summary: The musclog.app marketing site with calculators, exercise library, programs, blog, legal pages and an open-link bridge, in ten languages.
+area: website
+platforms: [web]
+status: shipped
+keywords: [website, musclog.app, seo, calculators, tools, blog, programs, exercise library, privacy, terms, language]
+gates: []
+routes:
+  - /
+  - /faq
+  - /download
+  - /exercises
+  - /tools
+  - /tools/one-rep-max
+  - /programs
+  - /alternatives
+  - /blog
+  - /privacy
+  - /terms
+  - /contact
+  - /open
+  - /premium
+sources:
+  - components/website/websiteRoutes.json
+  - components/website/localeRoutes.js
+  - components/website/tools/toolsRegistry.ts
+  - components/website/programRoutes.js
+  - components/website/blogRoutes.js
+  - components/website/alternatives/competitors.ts
+  - components/website/WebsiteWrapper.web.tsx
+  - components/website/WebsitePreferences.tsx
+  - components/website/useWebsiteHref.ts
+  - components/website/websiteMetadata.ts
+  - components/website/exerciseSearchParam.ts
+  - scripts/generate-web-seo-files.js
+  - app/(website)/_layout.web.tsx
+  - app/(website)/[locale]/index.web.tsx
+  - app/(website)/[locale]/tools/index.web.tsx
+  - app/(website)/[locale]/programs/[slug].web.tsx
+  - app/(website)/[locale]/exercises.web.tsx
+  - app/(website)/[locale]/premium.web.tsx
+  - app/(website)/open.web.tsx
+  - app/(website)/en/blog/index.web.tsx
+tests:
+  - components/website/__tests__/
+  - components/website/tools/__tests__/
+  - components/website/programs/__tests__/
+  - components/website/alternatives/__tests__/
+  - components/__tests__/deslopGuards.test.ts
+related: [premium, sharing-and-transfer, exercise-library, workout-library, appearance, settings, notes]
+runtime: []
+---
+
+# Public website
+
+## Overview
+
+The Musclog website is a static, free-to-read site for people who are looking for a workout or food tracker, a lifting calculator or a training program. It explains the app, offers free calculators and printable logs, lists exercises and programs, publishes a blog and gives the legal pages (privacy, terms, contact). It shares one Expo Router project with the app, but its pages live under `app/(website)/` and render on web only. Visitors use it to decide whether to download Musclog, and to get something useful without installing anything.
+
+## Availability
+
+- Platforms: web only. Files under `app/(website)/` with a `.web.tsx` sibling are the real pages; the unsuffixed `.tsx` files are native stubs or redirects and are never shown.
+- No account, permission or subscription is needed to read the site.
+- Every public page lives under a language prefix (`/en/…`, `/es/…`, `/nl/…`, `/pt-br/…`, `/ru/…`, `/de/…`, `/fr/…`, `/it/…`, `/pl/…`, `/tr/…`). Home is `/en`. Exceptions: `/open` and `/test` are never prefixed (`locales: "none"`), and `/blog` is English only (`locales: "en"`).
+- The `/premium` page is unlisted and `noindex` until launch (`robots` in `websiteRoutes.json`).
+- Analytics only run after the visitor accepts the cookie banner (`AnalyticsConsent`).
+- Dev server: `npm run web` (app and website together), `npm run web:site` (website only, `/app` routes absent) or `npm run web:app`.
+
+## Sub-features
+
+- `home`: hero, screenshot showcase, feature grid (`#features`), a paragraph about Loggy, themes and a call to action.
+- `features`: the homepage feature grid and the header link to it.
+- `download`: Google Play and TestFlight store buttons.
+- `faq`, `contact`, `privacy`, `terms`: static copy pages.
+- `exercises`: the exercise library. `/exercises?q=<name>` opens already searching.
+- `programs`: fifteen bundled workout programs, one page each at `/programs/<slug>`.
+- `tools`: twelve calculators and printable logs under `/tools/<slug>`.
+- `alternatives`: comparison pages for Strong, Hevy and MyFitnessPal, each with dated source links.
+- `blog`: English-only articles, with category, tag and pagination listings.
+- `open`: the bridge page that forwards an `open#…` link to the app.
+- `progress`: a browser-only import of a Musclog JSON export.
+- `gameboy`, `rep-marker`, `calculator`: standalone pages with their own registry entries.
+
+## User navigation
+
+- Header: Features, Progress, Calculator, Exercises, Game Boy, Alternatives, Blog, Download, and Language (the `WebsitePreferences` control). Below the large breakpoint these collapse into a `Menu` button (`MobileMenu`).
+- Footer: Privacy Policy, Terms, Github, Contact, License. The footer carries only secondary and legal links.
+- Home hero: a link labelled "Open web demo" (`website.landing.demoButton`) goes to `/app`, the in-browser app preview, and runs the demo-start analytics tag.
+- Language: `WebsitePreferences` lists the ten languages as real links to the same page in each language and remembers the choice in `musclog_lang`.
+- Tools index: `/tools` lists the calculators grouped as strength, training and nutrition.
+
+## User journeys
+
+1. Read about the app: open `/en` (or the language link), scroll the feature grid and the screenshots, press Download.
+2. Use a calculator: `/en/tools`, pick a tool such as "One-Rep Max Calculator", type numbers. Weights can be typed in kg or lb; the choice is kept in the browser only.
+3. Print a log: `/en/tools/workout-log-template` or `/en/tools/nutrition-log-template` links to the generated PDFs and spreadsheets in `public/downloads/`.
+4. Search an exercise: `/en/exercises?q=squat` opens the library with "squat" already in the search box.
+5. Read a program: `/en/programs`, pick one, read its exercises; each exercise name links back into the library search.
+6. Compare apps: `/en/alternatives` then one competitor page. Each fact row links to its source and carries a checked-on date.
+7. Read the blog: `/en/blog`, then a category at `/en/blog/category/<key>`, a tag at `/en/blog/tag/<slug>`, or page 2 at `/en/blog/page/2`. Posts are English only, with no translated copy.
+8. Switch language: open the language picker and choose another language. The page reloads in that language at its own URL. On the blog, the switch changes only the chrome and shows a short English-only notice.
+9. Open a shared plan: a link such as `https://musclog.app/open#workout=…` is handed to the bridge page, which counts down and then opens the app (or shows a button when the browser refuses the launch).
+10. Accept or reject cookies: the banner appears once; Reject keeps analytics off.
+
+## Programmatic interaction
+
+- Routes resolve against `components/website/websiteRoutes.json`. Paths are literal, for example `/en/tools/one-rep-max`. The website has no `testID` attributes in the pages listed here; locate controls by visible text from `lang/locales/en-us/website.json` (for example "Open web demo", "Download now", "Menu").
+- Automation: none drives the website end to end in this repository.
+- Static export for inspection: `npm run build-android-web` writes `dist/`, including `dist/en/…` and the unprefixed copies (`dist/tools/…`).
+
+## Verification
+
+- Structure: `npm run build-android-web` must finish. It runs the export, then `localize-web-exports` (which fails when a language home page is missing), then `write-unprefixed-pages` and `flatten-web-indexes`.
+- SEO files: `public/robots.txt`, `public/sitemap.xml` and `public/llms.txt` are generated on every `npm run web` and `npm run build-android-web`. Never edit them. The sitemap lists only prefixed URLs, one `<url>` per language with `xhtml:link` alternates.
+- Locale copy: `npm run check-translations` lists missing or unused keys. Website `*Key` strings in JSON are read by the scanner.
+- Guards: `components/website/__tests__/` (for example `websiteHrefs.test.ts` fails on a hard-coded internal link, `localeRoutes.test.ts` fails when a `[locale]` page lacks `generateStaticParams`, `WebsitePreferences.test.ts` pins the language picker), `components/website/tools/__tests__/toolPages.test.ts` (every tool has a route, SEO strings and copy in all ten locales) and `components/__tests__/deslopGuards.test.ts` ("Website: no decorative layers").
+- Visible result: a page loads with its own language's text; the `<html lang>` matches the prefix after the export.
+- Calculators: a tool's number changes when an input changes and matches the app's own formula, because each model imports the app's function (see the Implementation references).
+- Print logs: the committed files in `public/downloads/` must match `npm run generate-workout-log` and `npm run generate-nutrition-log` output.
+
+## Implementation references
+
+- Route registry: `components/website/websiteRoutes.json` (fixed routes, `locales`, `robots`, `llms`). Locale rules: `components/website/localeRoutes.js`.
+- Tools: `components/website/tools/toolsRegistry.ts` lists twelve tools: `one-rep-max`, `plate-calculator`, `strength-level`, `warm-up-calculator`, `rpe-chart`, `protein-calculator`, `calorie-deficit`, `net-carbs`, `progressive-overload-calculator`, `deload-calculator`, `workout-log-template`, `nutrition-log-template`. Models are `components/website/tools/*Model.ts`; shared layout is `ToolLayout.tsx`.
+- Programs: `components/website/programRoutes.js` maps the fifteen bundled templates to URL slugs; `programsModel.ts` joins them with the catalogue.
+- Competitors: `components/website/alternatives/competitors.ts` (Strong, Hevy, MyFitnessPal).
+- Blog routing: `components/website/blogRoutes.js`, with `components/website/blogConfig.json` for the page size.
+- Links: `components/website/useWebsiteHref.ts` turns `href('/tools')` into the public URL in the current language.
+- Language picker and header: `components/website/WebsitePreferences.tsx`, `components/website/WebsiteWrapper.web.tsx`.
+- Metadata: `components/website/websiteMetadata.ts` (`metadataForPage`, canonical and `hreflang`).
+- Exercise search: `components/website/exerciseSearchParam.ts`.
+- Layout shell: `app/(website)/_layout.web.tsx` (language read from the address, forwarding of old addresses in development).
+- Open bridge: `app/(website)/open.web.tsx`.
+
+## Gotchas
+
+- Intended: an unprefixed address such as `/tools/one-rep-max` serves the English page and rewrites its own URL to `/en/…` (`scripts/write-unprefixed-pages.js`). Never link to an unprefixed address or list one in the sitemap.
+- Intended: internal links must go through `useWebsiteHref()`. A hard-coded `href` fails `websiteHrefs.test.ts`.
+- Intended: a stored language preference never redirects a prefixed address. Only an unprefixed address reads it.
+- Intended: `/premium` is noindex until launch and is not linked from the navigation.
+- Intended: the website has no decorative backgrounds, glows or gradient surfaces; `deslopGuards.test.ts` holds that at zero.
+- Intended: the homepage carries no invented statistics or testimonials.
+- Intended: a link to another website page is a plain anchor, not expo-router's `Link`, so the page paints at once.
+- Observed: the Home hero's "Open web demo" link goes to `/app`, but no app route file for the bare `/app` address was found; I could not confirm where it resolves. Check in a browser before relying on it.
+- Observed: the blog's language switch shows an English-only notice rather than changing the post language; this is by design, but the notice is transient.
+- Observed: `programRoutes.js` and `blogRoutes.js` are read by the SEO generator outside the bundle, so renaming a program slug or blog URL shape changes the sitemap and must be followed by `npm run web` to regenerate the SEO files.
+
+## Verification status
+
+- Source: inspected for the registries, the layout shell, the home page link, the tools, programs and competitor data.
+- Tests: the guards in `components/website/__tests__/`, `components/website/tools/__tests__/` and `components/__tests__/deslopGuards.test.ts` exist; no test drives the pages in a browser.
+- Runtime: not exercised.

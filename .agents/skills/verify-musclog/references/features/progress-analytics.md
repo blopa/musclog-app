@@ -1,0 +1,122 @@
+---
+id: progress-analytics
+title: Progress and analytics
+summary: One scrolling Progress screen of charts and cards for body weight, nutrition, workouts, muscle load and strength levels over a chosen date range.
+area: body
+platforms: [android, ios, web]
+status: shipped
+keywords: [progress, charts, trends, analytics, weight trend, muscle load, strength levels]
+gates: [progress app lock scope]
+routes:
+  - /app/progress
+sources:
+  - components/modals/CircadianScienceModal.tsx
+  - app/app/(tabs)/progress.tsx
+  - components/progress/
+  - components/strength/StrengthLevelSummary.tsx
+  - components/charts/LineChart.tsx
+  - components/charts/LineChart.web.tsx
+  - components/charts/StackedBarLineChart.tsx
+  - components/charts/StackedBarLineChart.web.tsx
+  - hooks/useProgressData.ts
+  - hooks/useMuscleLoad.ts
+  - database/services/ProgressService.ts
+  - database/repositories/MuscleLoadRepository.ts
+  - utils/muscleLoad.ts
+  - utils/strengthLevel.ts
+tests:
+  - utils/__tests__/progress.test.ts
+  - utils/__tests__/progressWeightHistory.test.ts
+  - utils/__tests__/muscleLoad.test.ts
+  - utils/__tests__/strengthLevel.test.ts
+  - components/progress/__tests__/muscleLoadCopy.test.ts
+  - components/progress/__tests__/weightTrendChartModel.test.ts
+  - database/repositories/__tests__/MuscleLoadRepository.integration.test.ts
+settings: [chart_tooltip_position]
+tables: [user_metrics, nutrition_logs, workout_logs]
+related: [weekly-review, comeback-mode, body-metrics, nutrition-goals, cycle-tracking, app-lock, year-in-review, home]
+runtime: []
+---
+
+# Progress and analytics
+
+## Overview
+
+The Progress screen answers "how am I trending?" in one scrolling page. It shows the weight trend, body fat and lean-mass figures, calories and macros against intake, workout volume, the sets each muscle group got, recent training load, and strength levels for the main lifts. A person picks a date range at the top and the charts redraw for it. Everything is read from the person's own records; the screen draws no comparisons with other people.
+
+## Availability
+
+- Platforms: Android, iOS and web. The screen has no platform sibling; the chart components have `.web.tsx` counterparts where they use Victory (for example `components/charts/LineChart.web.tsx`).
+- No subscription or permission is needed. The Quick actions menu always holds a health sync item; its label is "Apple Health" on iOS and "Health Connect" elsewhere, and I found no platform gate on the item itself.
+- The whole screen sits behind the app lock's `progress` scope: `AreaLockGate area="progress"` in `app/app/(tabs)/progress.tsx`. With that lock on, the cards are replaced by the lock cover.
+- Mood charts and the cycle chart render only when their data exists; the cycle chart returns nothing while the cycle lock is on (see [cycle-tracking](cycle-tracking.md)).
+
+## Sub-features
+
+- `date-range`: presets 7D, 30D, 90D, 6M, 1Y and ALL, plus "Custom" with start and end date. "Weekly averages" averages each week before drawing (`ProgressDateFilter`).
+- `weight-trend`: "Weight trend" card with the trend line, "Scale weight", and a seven-day change. Body fat ("Body fat") and FFMI ("FFMI") sit beside it.
+- `calories-burned`: "Calories burned today" card (`CaloriesBurnedCard`) with the energy the body spent so far today.
+- `nutrition-charts`: calories and macros over time, and the combined "Weight/calories" and "Macros/weight" views.
+- `workout-charts`: "Workout volume" per session and "Sets per muscle group" for the period.
+- `muscle-load`: "Recent training load" card (`MuscleLoadCard`) and "Weekly sets per muscle" (`WeeklyMuscleSetsCard`). These count training, they do not say whether a muscle is recovered.
+- `strength-levels`: "Strength levels" card (`StrengthLevelsCard`) for the main lifts, using bodyweight and sex-adjusted tiers.
+- `correlations`: "Correlations & insights" section with "Volume/calories", "Protein/BodyComp", "Macros/muscle", "Recovery/load" and, when the person tracks them, the mood charts ("Mood over time", "Mood/calories", "Mood/workout volume", "Mood/macros").
+- `habit-adherence`: "Water reminder" and "Supplement intake" yes/no history, shown only when the person logs those.
+
+## User navigation
+
+- Account menu (the user menu sheet from the navigation bar) → "Progress". The same destination can be pinned to the bottom bar in Settings → Basic settings.
+- Route: `/app/progress`. No deep link beyond the route.
+- Header menu button, accessibility label "Quick actions", opens a menu with "Manage metrics", "Manage nutrition", "List measurements" and the health sync row ("Sync Health Connect" or "Sync Apple Health", shown as "Syncing..." while it runs).
+- Date range row above the content: the preset chips and "Custom", "Start date", "End date", "Apply".
+- Back leaves to Home (tab back behavior).
+
+- The calories-burned card on Progress opens `CircadianScienceModal`, which explains the circadian burn model and shows a live counter. Advanced settings → Tooltip on left (`chart_tooltip_position`) moves chart tooltips to the top-left.
+
+## User journeys
+
+1. Open Progress from the account menu. A spinner shows while data loads. Then the summary insights appear, then the charts, in three steps: the body metrics first, then nutrition, workout and muscle load, then the correlation charts.
+2. Change the range. Tap "90d" (or another preset). The spinner returns briefly and every card redraws for that range.
+3. Custom range. Choose "Custom", set "Start date" and "End date", tap "Apply". Cards show that range. A range with no data shows "No data available" in the chart.
+4. Weekly averages. Turn on "Weekly averages" in the range row. Points become weekly means.
+5. Empty person. With no weigh-ins, the weight card says "Add another weigh-in to start your trend" and the other cards show their empty copy.
+6. Quick action. Header menu → "Manage metrics" opens the body metrics editor; "Manage nutrition" opens the food log.
+7. Sync. Header menu → "Sync Health Connect" (or Apple Health) imports data; the row shows "Syncing..." until it finishes, then the cards refresh.
+8. Lock. With the progress scope locked, the screen shows the lock cover until the person unlocks.
+
+## Programmatic interaction
+
+- Route: `/app/progress`. On web the exported page is `dist/app/progress.html`; seed demo data first.
+- No `testID` values exist in this screen or its chart components. Locate controls by visible text: "Quick actions", "Weekly averages", "Custom", "Apply", "Manage metrics", "Strength levels", "Weight trend".
+- Required state: some weigh-ins, food logs and finished workouts for the charts to show values. An empty database shows the empty copy.
+- Existing automation: `tests/layoutAudit/routes.ts` lists the route for the layout audit. No test drives the chart reveal.
+
+## Verification
+
+- Open the screen with demo data: "Weight trend", "Workout volume", "Recent training load" and "Strength levels" appear in that order as the reveal finishes.
+- Change a preset: the chart x-axis changes and the summary figures match the chosen range.
+- Add a weigh-in on the body metrics editor, return: the weight trend end point moves. No write happens on the progress screen itself.
+- Locked scope: enabling the progress lock and reopening the screen hides every card behind the cover.
+- Health sync (device only): the menu row changes to "Syncing..." and then the affected cards show new imports.
+- Covered by tests: range and weight-history maths (`utils/__tests__/progress.test.ts`, `progressWeightHistory.test.ts`), muscle load (`muscleLoad.test.ts`, `MuscleLoadRepository.integration.test.ts`), strength tiers (`strengthLevel.test.ts`), chart copy and weight model (`components/progress/__tests__/`). Not covered: the three-step reveal, the menu, and the lock cover on this screen.
+
+## Implementation references
+
+- Screen: `app/app/(tabs)/progress.tsx` (orchestrates the phases, the menu and the lock gate).
+- Cards and charts: `components/progress/` (`WeightTrendChart`, `NutritionCharts`, `WorkoutCharts`, `MuscleLoadCard`, `WeeklyMuscleSetsCard`, `StrengthLevelsCard`, mood and correlation charts), `components/charts/`.
+- Data: `hooks/useProgressData.ts` (range presets, aggregation), `database/services/ProgressService.ts` (insights), `hooks/useMuscleLoad.ts` with `database/repositories/MuscleLoadRepository.ts` and `utils/muscleLoad.ts`, `utils/strengthLevel.ts`.
+- Per-exercise history used by strength levels: `database/workoutSetHistory.ts` (shared, not claimed).
+
+## Gotchas
+
+- Intended: the page reveals in three steps on purpose (`chartPhase` 1, 2, 3, with a short timer between the last two) so the first cards paint quickly.
+- Intended: the spider chart (`components/charts/SpiderChart.tsx`) is used on the workout details, not on this screen. The activity heatmap lives on Home ([home](home.md)).
+- Intended: muscle load and weekly sets count training; the copy never says a muscle is recovered or ready.
+- Observed: personal records are not a card on this screen. Records appear in the weekly review ("Personal records", see [weekly-review](weekly-review.md)). I did not confirm a PR list on Progress.
+- Observed: the locale keys `progress.getAiInsights` and `progress.getAiInsightsDescription` in `progress.json` are referenced nowhere in `app/`, `components/`, `hooks/`, `utils/` or `services/`, and no menu item renders them (unused copy).
+
+## Verification status
+
+- Source: read the screen, its phase logic, the lock gate, the chart and card components, and the data hooks.
+- Tests: pure maths and copy tests exist (see Verification). No test drives the screen or the reveal.
+- Runtime: not exercised.

@@ -7,19 +7,21 @@ const ROOT = path.resolve(__dirname, '../..');
 const read = (file: string): string => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const exists = (file: string): boolean => fs.existsSync(path.join(ROOT, file));
 
-const AGENTS_MAX_BYTES = 413_000;
+const AGENTS_MAX_BYTES = 416_000;
 const AGENTS_MAX_LINE_BYTES = 6_500;
 const IMPORTS_MAX_BYTES = 8_000;
 
 const PROJECT_SKILLS = [
   'deslop-musclog',
   'fix-sentry-issue',
+  'maintain-feature-map',
   'musclog-aso-research',
   'musclog-online-presence-research',
   'thermo-nuclear-code-quality-review',
   'thermo-nuclear-code-security-review',
   'trace-image-to-svg',
   'update-ai-models',
+  'verify-musclog',
 ];
 
 const VENDORED_SKILLS = [

@@ -1,0 +1,121 @@
+---
+id: navigation
+title: Navigation
+summary: The bottom bar, its user-chosen shortcuts, the center button, the account menu and how every main screen is reached and left.
+area: shell
+platforms: [android, ios, web]
+status: shipped
+keywords: [bottom bar, tabs, menu, back, center button, shortcuts]
+routes:
+  - /app
+  - /app/nutrition/food
+  - /app/workout/workouts
+  - /app/profile
+  - /app/progress
+  - /app/cycle
+  - /app/settings
+  - /app/notes
+sources:
+  - components/NavigationMenu.tsx
+  - components/navigation/
+  - components/modals/UserMenuModal.tsx
+  - components/MasterLayout.tsx
+  - components/theme/ScreenHeader.tsx
+  - hooks/useNavigationItems.ts
+  - app/app/(tabs)/_layout.tsx
+  - app/app/_layout.tsx
+  - app/+native-intent.tsx
+  - modules/modal-orphan/
+tests:
+  - components/navigation/__tests__/destinationNavigation.test.ts
+  - components/navigation/__tests__/CenterNavControl.dom.test.tsx
+  - hooks/__tests__/useNavigationItems.test.ts
+  - utils/__tests__/navigationReachability.test.ts
+  - utils/__tests__/tabKeepAlive.test.ts
+settings: [nav_slot_1, nav_slot_2, nav_slot_3, nav_center_action]
+related: [home, notes, settings, cycle-tracking, ai-coach, voice-commands, weekly-review, workout-library, food-diary]
+runtime: [web]
+---
+
+# Navigation
+
+## Overview
+
+Musclog has one bottom bar with a fixed Home button and a center button, plus up to three shortcuts the person chooses. Everything else is reached from the account menu (the avatar button on Home opens it). The main screens are tabs of one navigator, so switching between them does not stack screens. Every other screen is pushed over the tabs and is left with the header's back button.
+
+## Availability
+
+- Platforms: the bar and account menu render on Android, iOS and web from the same code (`components/NavigationMenu.tsx`).
+- The center button's behavior (camera or voice) is chosen by `nav_center_action` (`camera` default, `voice`). Its gesture code is `components/navigation/CenterNavControl.tsx`; voice input needs a speech engine (see [voice-commands](voice-commands.md)).
+- Cycle is offered in the bar and menu only while cycle tracking is enabled (`isNavItemAvailable` in `hooks/useNavigationItems.ts`).
+- Coach is always listed. Tapping it with no AI provider opens an "AI not configured" sheet instead of the chat.
+- Shortcut slots hold any `NavItemKey` (`workouts`, `food`, `profile`, `coach`, `cycle`, `settings`, `progress`, `checkin`, `notes`); Home and the center button never move.
+
+## Sub-features
+
+- `bottom-bar`: Home, the center button and up to three configurable slots.
+- `center-button`: camera (default) or voice, set in Settings.
+- `account-menu`: the user menu sheet (`UserMenuModal`) with every destination.
+- `screen-header`: `ScreenHeader` for pushed screens, with back.
+- `deep-links`: notification and widget taps and the Open link route, handled by `app/+native-intent.tsx`.
+
+## User navigation
+
+- Bottom bar: Home (the house), up to three shortcut slots, and the center button. Accessibility labels are the destination label, plus "Weekly Review" ready text on the check-in slot when a review is due.
+- Account menu: opened from the account button on Home (test id `home-account-menu`). It lists only the destinations that are not already on the bottom bar. Labels are in `lang/locales/en-us/userMenu.json`: "Profile", "Progress", "Cycle" (only while cycle tracking is on), "Workouts", "Food", "Coach", "Weekly Review", "Notes", "Settings". With the default bar (Workouts, Food, Chat) the menu shows Profile, Progress, Cycle, Weekly Review, Notes and Settings.
+- Shortcut slots are chosen in Settings → Basic settings → "Navigation bar" (section title "Navigation bar").
+- Back: tabs go back to Home (`backBehavior="initialRoute"`); from Home the back gesture leaves the app. Pushed screens go back to where they were opened.
+- Web: the browser back button works the same way.
+
+## User journeys
+
+1. Switch tabs. Tap Food in the bar: the Food screen replaces the current tab without adding a screen. Tap Home: back on Home.
+2. Open a pushed screen. From Home tap "Recent foods" → "See all": the Food diary opens over Home. Use the header back button to return.
+3. Open from the menu. Tap the account button on Home → "Notes" (or any listed destination): that screen opens; the menu closes. A destination already on the bar is not repeated in the menu.
+4. Change a shortcut. Settings → Navigation bar: pick a different destination for one slot. The bar updates; Home and the center button stay in place.
+5. Hide Cycle. Turn off cycle tracking: Cycle disappears from the bar and the menu.
+6. Coach with no AI. Tap Chat (the bar's label for the Coach destination) while no provider is set up: "AI not configured" sheet, with an "Open AI settings" action. No chat opens.
+7. Center button. Tap it: the camera (or voice, if chosen) opens. Hold the voice option to talk; release to finish.
+8. Notification tap. A reminder opens its screen through `app/+native-intent.tsx`; the bar stays available afterwards.
+
+## Programmatic interaction
+
+- Routes: `/app` (Home) and the tab routes listed in the frontmatter. Tab names are declared in `TAB_ROUTE_NAMES` in `app/app/(tabs)/_layout.tsx`.
+- Bottom bar buttons are found by accessible name (the destination label, e.g. "Food", "Workouts"), not by test id. Account button: test id `home-account-menu`.
+- Test routes exist only in development or screenshot builds (`app/app/test/_layout.tsx`); `/app/test/debug` and `/app/test/debug-shortcuts` are not production routes.
+- No automated test drives the bar end to end; `components/navigation/__tests__/destinationNavigation.test.ts` pins tab reducers.
+
+## Verification
+
+- Tapping a bar destination shows that screen and no second copy of the tab stack (switching ten times does not grow the screen count).
+- Settings → Navigation bar: a changed slot appears in the bar after returning to Home.
+- The Cycle entry follows the tracking setting; with it off, the bar has no Cycle item.
+- Back from a pushed screen returns to the previous screen; back on Home leaves the app.
+- Unit coverage: `destinationNavigation.test.ts` (tab and single-stack routing), `useNavigationItems.test.ts` (availability), `navigationReachability.test.ts` (every destination reachable).
+
+## Implementation references
+
+- `components/NavigationMenu.tsx`: bar rendering, slots and `NavSlotButton`.
+- `components/navigation/navDestinations.ts`: destination icons, labels and routes (`NAV_DESTINATIONS`, `HOME_ROUTE`).
+- `components/navigation/singleTabsRouter.ts`: keeps a tap from a pushed screen from mounting a second tab navigator.
+- `components/navigation/TabKeepAlive.tsx`: keeps the most recent tabs mounted and releases the rest.
+- `hooks/useNavigationItems.ts`: `isNavItemAvailable`.
+- `app/app/(tabs)/_layout.tsx`: the tab navigator (no native tab bar).
+
+## Gotchas
+
+- Intended: every main destination is a tab; a plain `router.navigate` to a main route is a tab switch from a tab and a pop from a pushed screen.
+- Intended: Home and the center button cannot be moved or removed from the bar.
+- Intended: the Coach destination has no route; it opens a modal.
+- Intended: a screen not listed in `TAB_ROUTE_NAMES` is treated as hidden and redirected to Home, so a new tab screen must be added to that list.
+- Observed: the center button's voice path depends on the speech engine on the device; the web behavior is not verified here.
+- Observed on web: the bar's destination button is labelled "Chat" while the account menu calls it "Coach".
+- Observed on web: the first client-side visit to the food diary after a page load draws a blank screen; the second visit draws it. `AGENTS.md` records the same open bug. A script must open the diary, go back Home and open it again.
+- Observed on web: tab screens stay mounted and hidden copies are `inert`, so a text or role match can find a bar button that cannot be clicked. Exclude them with `:not([inert] *)`.
+- Intended: on iOS, `modules/modal-orphan/` (through `services/modalOrphanGuard.ts`) dismisses a React Native modal that is still presented about three seconds after no modal is open, the empty-screen left by closing a host and its nested modal together. A person should never see it; it is the safety net behind the modal layer, not a navigation feature.
+
+## Verification status
+
+- Source: read for the bar, the destinations table, the tab layout and the account menu.
+- Tests: reducer and availability tests exist; no test drives the bar on a device.
+- Runtime: exercised 2026-12-07 on web (screenshot-mode export, demo seed) by `.agents/skills/verify-musclog/scripts/checks/navigation.mjs`: the Food, Workouts and Home slots land on `/app/nutrition/food`, `/app/workout/workouts` and `/app`; the account menu lists exactly the destinations not on the bar; its "Notes" item opens `/app/notes`; browser back returns to Home. Not exercised: shortcut customisation, the center button, the Coach sheet with no AI, notification taps, Android, iOS.

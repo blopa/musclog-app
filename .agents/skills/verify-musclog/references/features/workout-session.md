@@ -1,0 +1,152 @@
+---
+id: workout-session
+title: Workout session
+summary: Log sets during a live workout with rest and work timers, automatic starting targets, swaps, warm-ups, and a summary when you finish.
+area: workouts
+platforms: [android, ios, web]
+status: shipped
+keywords: [log set, live workout, rest timer, reps, weight, finish workout, guided, inline, progression]
+gates: [workout_autonomy]
+routes:
+  - /app/workout/workout-session
+  - /app/workout/workout-summary
+sources:
+  - components/workout/ExerciseNotesSheet.tsx
+  - app/app/workout/workout-session.tsx
+  - app/app/workout/workout-summary.tsx
+  - components/workout/WorkoutTrainingView.tsx
+  - components/workout/RestAlertsPrompt.tsx
+  - components/workout/session/
+  - components/modals/EndWorkoutModal.tsx
+  - components/modals/ReplaceExerciseModal.tsx
+  - components/modals/AddExerciseToSessionModal.tsx
+  - components/modals/SessionFeedbackModal.tsx
+  - components/modals/WorkoutSettingsModal.tsx
+  - components/modals/WorkoutSessionOverviewModal.tsx
+  - database/services/WorkoutSessionService.ts
+  - database/services/WorkoutProgressionService.ts
+  - database/services/WorkoutLogExerciseService.ts
+  - hooks/useWorkoutSessionController.ts
+  - utils/setAdjustment.ts
+  - utils/restTimer.ts
+  - utils/workTimer.ts
+tests:
+  - hooks/__tests__/useWorkoutSessionController.test.ts
+  - database/services/__tests__/WorkoutSessionService.test.ts
+  - database/services/__tests__/WorkoutProgressionService.test.ts
+  - database/services/__tests__/WorkoutLogExerciseService.test.ts
+  - components/workout/session/__tests__/sessionModel.test.ts
+  - components/workout/session/__tests__/setDraft.test.ts
+  - components/workout/session/__tests__/RestGame.dom.test.tsx
+testIds: [session-rest-timer, session-work-timer, set-adjustment-notice, set-adjustment-revert, replace-now, replace-reason-step, progression-why, guidance-why, rest-timer-settings, exercise-actions-more]
+settings: [workout_autonomy, auto_start_rest_timer, rest_timer_haptics, rest_game, workout_view, default_rest_seconds]
+tables: [workout_logs, workout_log_exercises, workout_log_sets]
+related: [workout-library, workout-history, exercise-library, notifications, weekly-review, devices-bluetooth]
+runtime: []
+---
+
+# Workout session
+
+## Overview
+
+The live screen where a person does a workout: for each exercise they see the planned sets, type or adjust weight and reps, tap a set done, and rest between sets. Musclog starts each exercise from how the last session went (more load, more reps, a deload, or the plan), says so when it changed a number, and saves each set as it is completed. Finishing shows a summary.
+
+## Availability
+
+- Platforms: Android, iOS and web. The screen has no platform sibling. The rest-over alert prompt skips web (`Platform.OS === 'web'` in `components/workout/RestAlertsPrompt.tsx`), so web shows the on-screen timer only.
+- No permission is needed. Rest and work timers are local. Notifications for rest-over need the notification permission, asked in context after the first completed set.
+- Automatic starting targets follow the setting `workout_autonomy`: `suggest` (default) progresses from history; `manual` copies the plan. A chosen Weekly Review repeat or lighter week still applies under `manual`.
+- The rest game is opt-in (`rest_game`, default off) and appears only while resting.
+- Only one workout may be in progress; starting another while one is active is refused with "You already have a workout in progress. Resume or discard it first."
+
+## Sub-features
+
+- `inline` view: every exercise is a card with a row per set. Type weight and reps, tap the check to log. "Last time" repeats the previous numbers. Setting `workout_view`; labels "Inline" and "Guided".
+- `guided` view: one exercise at a time with large steppers and "Complete set" (`GuidedCompleteButton`).
+- `rest-timer`: starts after each completed set when `auto_start_rest_timer` is on, otherwise "Start rest" is offered. Shows "Skip rest" and a heads-up before it ends.
+- `work-timer`: counts a timed set separately from rest (`session-work-timer`).
+- `rest-game`: an optional game shown while resting (`RestGame`).
+- `effort-details`: optional RIR or RPE and partial reps for a set, in "Effort and details". Empty means unrated.
+- `progression-why`: "Why?" explains a target; "Why these targets?" sheet.
+- `warm-ups`: "Add warm-up sets" / "Remove warm-ups". Warm-up sets are marked W and do not count as working sets.
+- `replace-exercise`: "Replace" swaps an exercise for a substitute; the change stays in this session.
+- `add-exercise`: "Add exercise" adds an exercise to the running session.
+- `notes`: session note and per-exercise note ("Add note", "Save notes").
+- `skip-set`: "Skip this set?" confirmation with "Yes, skip".
+- `plate-calculator`: a sheet for loading a bar (`PlateCalculatorSheet`, `components/workout/PlateCalculatorSheet.tsx`, opened from `app/app/workout/workout-session.tsx`).
+- `rir-quick-pick`: a quick "Reps left in the tank?" picker for a set's reps in reserve (`RirQuickPick`).
+- `first-session-tip`: a one-time "How a session works" card with a "Got it" button (`FirstSessionTip`).
+- `overview`: the "View overview" recovery action opens `WorkoutSessionOverviewModal`, titled "Workout in progress".
+- `finish`: "Finish workout" → End workout sheet → "Finish and save" or "Finish and discard"; then the summary.
+- `summary`: `workout-summary` shows the result, the progression changes for next time, and a feedback sheet (`SessionFeedbackModal`: "Session feedback", "Submit feedback").
+
+## User navigation
+
+- Start: Workouts tab → card's Start button, or Home's start action (see [workout-library](workout-library.md)). A started workout opens `/app/workout/workout-session`.
+- Resume: Home or the Workouts tab shows "Resume workout" while a session is active (`trainingFlow.resumeWorkout`).
+- Header: the session top bar has "Pause" and a "More" control (`trainingFlow.actions.more`), and the Inline and Guided view switch.
+- Set row: tap "Last time" to repeat it; tap the set number for effort and partial reps ("Effort and details").
+- Settings for the session: "Workout settings" modal (`WorkoutSettingsModal`), with "When a workout starts" → "Suggest weights and reps", "Rest timer" → "Start automatically", "Haptic countdown", "Alert sound", "Heads-up before rest ends", "Rest game".
+- Leave: finish or discard from the End workout sheet, or leave with the back button. Leaving does not end the session; it is resumed from Home.
+- Route params: `/app/workout/workout-session` reads its workout log from the route parameters; a missing or unknown id shows "Unable to load workout session. Please try again."
+
+- Default rest (`default_rest_seconds`, Workout settings → Default rest) is the rest used for sets that do not name their own. `ExerciseNotesSheet` edits an exercise's note during a session.
+
+## User journeys
+
+1. Log a planned set (inline). Type the weight and reps, tap the check. The set is saved; the rest timer starts if auto-start is on.
+2. Log a set (guided). Adjust weight and reps with − and +, tap "Complete set".
+3. Repeat last time. Tap "Last time" on a row. Its numbers fill the draft.
+4. Effort. Tap the set number, enter RIR (0–9) or RPE (1–10), tap Done. Leaving it empty keeps the set unrated.
+5. Invalid input. Clear the weight and tap the check: the field is outlined with "Enter the weight you lifted (0 for bodyweight only)." and the set is not saved.
+6. Skip a set. Choose skip, confirm "Yes, skip". The set is marked skipped and not counted as performed.
+7. Rest. After a set the rest bar counts down. "Skip rest" ends it early. With auto-start off, tap "Start rest".
+8. Starting target explained. A row shows a change note (for example "Up to … from last time's …"). Tap "Use the plan's" to restore the plan's numbers for that set.
+9. Swap an exercise. Exercise "Replace" → pick a substitute → "Replace" confirm. Only the rest of this session changes; the saved workout keeps its exercise.
+10. Add an exercise. "Add exercise" → choose one → sets are added to the session.
+11. Warm-ups. "Add warm-up sets" adds warm-up rows before the working sets; "Remove warm-ups" deletes them.
+12. Finish. "Finish workout" → "Finish and save" → the summary opens. The summary shows the sets and what changes next time.
+13. Discard. End workout sheet → "Finish and discard". The log is deleted, the stored active workout and rest timer are cleared, and the screen returns to the Workouts tab.
+14. Empty or unready state. With no current exercise the screen shows "Session data issue" and "View overview"; finishing or the overview recovers it.
+15. Recovery after restart. Relaunch the app: "Resume workout" reopens the same sets, drafts and timers.
+
+## Programmatic interaction
+
+- Routes: `/app/workout/workout-session` and `/app/workout/workout-summary`. A session needs an active workout log in the database. The seeded progression fixture `/app/test/progression-flow` drives a real session (`playwright.progression.config.ts`).
+- `testID`s present in the session files: `session-rest-timer`, `session-work-timer`, `set-adjustment-notice`, `set-adjustment-revert` ("Use the plan's"), `replace-now`, `replace-reason-step`, `progression-why`, `guidance-why`, `rest-timer-settings`, `exercise-actions-more`. The `workout-notes` id belongs to the past-workout detail modal, not the live session (see [workout-history](workout-history.md)).
+- Accessible names: "Complete set", "Start rest", "Skip rest", "Finish workout", "Pause", "Last time".
+- Existing automation: `playwright.progression.config.ts` (see above); `hooks/__tests__/useWorkoutSessionController.test.ts`.
+
+## Verification
+
+- A logged set: `workout_log_sets` row gains `completion_status` = `performed` with the typed weight and reps; `workout_logs` is unchanged until finish.
+- A skipped set has `completion_status` = `skipped` and does not add to volume.
+- Finish: `workout_logs.completed_at` is set; the summary lists the sets.
+- Discard: the `workout_logs` row is soft-deleted (`deleted_at` set) and the Resume card disappears after reload.
+- Automatic target: the set's planned values change and a note explains the change; "Use the plan's" restores the planned values (`workout_log_sets.adjustment_json`).
+- After reload or app restart the session resumes with the same sets.
+- Automated coverage: `WorkoutSessionService` and `WorkoutProgressionService` tests cover the target rules; `sessionModel` and `setDraft` tests cover the screen model and input parsing; `RestGame.dom.test.tsx` covers the game. No automated test drives the full screen.
+
+## Implementation references
+
+- Screens: `app/app/workout/workout-session.tsx`, `app/app/workout/workout-summary.tsx`.
+- Views: `components/workout/WorkoutTrainingView.tsx`, `components/workout/session/` (`InlineExerciseCard`, `InlineSetRow`, `GuidedExerciseView`, `RestTimerBar`, `WorkTimerBar`, `SetDetailsSheet`, `ProgressionWhySheet`, `SessionTopBar`, `RestGame`).
+- Controller: `hooks/useWorkoutSessionController.ts` (`discard`, rest clock, completion).
+- Logic: `database/services/WorkoutSessionService.ts` (`saveSet`), `database/services/WorkoutProgressionService.ts` (start targets), `database/services/WorkoutLogExerciseService.ts` (swap, add, warm-ups), `utils/setAdjustment.ts`, `utils/restTimer.ts`, `utils/workTimer.ts`.
+
+## Gotchas
+
+- Intended: a set is saved as completed by the person's tap, not by a timer.
+- Intended: an automatic change to weight or reps is never shown as the person's own choice; it is labelled and can be reverted with "Use the plan's".
+- Intended: a warm-up set is never the "previous set" for a working set and does not count toward volume or personal records.
+- Intended: `workout_autonomy = manual` makes no changes on the app's own, but a Weekly Review repeat or lighter week still applies.
+- Intended: rest-over and work-over alerts are the only time-sensitive notifications and are not silenced by quiet hours.
+- Bug: `WorkoutService.getWorkoutWithDetails` must pass each exercise's `progressionJson` into the enriched sets, otherwise every set after the first reads as rule-free (`docs/FIXES.md`).
+- Observed: discard runs from the End workout sheet ("Finish and discard") and has no separate confirmation in the session screen; the "Discard workout?" dialog copy belongs to the Workouts tab's resume flow. Not confirmed whether a second confirmation is expected.
+- Observed: `components/modals/ReplaceExerciseModal.tsx` and `components/modals/AddExerciseToSessionModal.tsx` are the session's swap and add sheets; the workout library uses other pickers.
+
+## Verification status
+
+- Source: read for the session and summary screens, the session components, the services, the controller and the copy tables.
+- Tests: service, hook, model and input tests exist; no test drives the full session screen.
+- Runtime: not exercised.

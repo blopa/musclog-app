@@ -1,0 +1,125 @@
+---
+id: workout-history
+title: Workout history
+summary: Browse, filter, open, edit and delete finished workouts, and import past training from Strong, Hevy or FitNotes CSV files.
+area: workouts
+platforms: [android, ios, web]
+status: shipped
+keywords: [past workouts, history, past session, import workouts, strong, hevy, fitnotes, csv, undo import, edit workout]
+routes:
+  - /app/workout/workouts
+sources:
+  - components/modals/EditWorkoutMetadataModal.tsx
+  - components/modals/WorkoutMusclesModal.tsx
+  - components/modals/PastWorkoutsHistoryModal.tsx
+  - components/modals/PastWorkoutsHistoryFilterMenu.tsx
+  - components/modals/PastWorkoutDetailModal.tsx
+  - components/modals/PastWorkoutBottomMenu.tsx
+  - components/modals/EditPastWorkoutDataModal.tsx
+  - components/modals/WorkoutSessionHistoryModal.tsx
+  - components/modals/WorkoutImportModal.tsx
+  - components/modals/DataSettingsModal.tsx
+  - utils/workoutImport/
+  - database/services/WorkoutImportService.ts
+  - hooks/useWorkoutHistory.ts
+tests:
+  - database/services/__tests__/WorkoutImportService.test.ts
+  - utils/workoutImport/__tests__/
+  - hooks/__tests__/useWorkoutHistory.test.ts
+  - utils/__tests__/workoutHistory.test.ts
+  - components/modals/__tests__/WorkoutSessionHistoryModalPreview.dom.test.tsx
+testIds: [workout-notes]
+tables: [workout_logs, workout_log_exercises, workout_log_sets, exercises]
+related: [workout-library, workout-session, exercise-library, data-management, sharing-and-transfer, progress-analytics]
+runtime: []
+---
+
+# Workout history
+
+## Overview
+
+Every finished workout is kept as a session that a person can reopen. The history list shows date, duration, volume and personal-record badges, with filters for type, duration, date range and muscle group. A session can be opened to read its sets, edited afterwards, shared, or deleted. People with training logged elsewhere can bring it in from a Strong, Hevy or FitNotes CSV export, reviewed before anything is saved, and undo a whole import later.
+
+## Availability
+
+- Platforms: Android, iOS and web. No platform sibling exists for these modals.
+- The history list needs no permission. Import reads a file the person picks, on this device; the file is not uploaded.
+- The import entry is in Settings → Data (`DataSettingsModal`, "Import workouts": subtitle "From Strong, Hevy or FitNotes"). The What's new tour can also open the import (`WhatsNewModal` renders `WorkoutImportModal`).
+- Editing a finished workout is always available; there is no gate.
+- Mirroring to Health Connect or HealthKit is not part of this feature.
+
+## Sub-features
+
+- `history-list`: "Workout history" with search ("Search sessions..."), load-more paging and an end state.
+- `filters`: "Filter workouts" with workout type (All types, Strength, Cardio, HIIT, Yoga), minimum duration, date range (Last 30 days, Last 90 days, All time) and muscle group (multi-select). "Reset" and "Apply filters".
+- `session-detail`: `PastWorkoutDetailModal` shows total time, volume, calories, and per-exercise sets with weight, reps, partials and RIR ("Unrated" when the set has no rating). Share is inside this view.
+- `edit-finished`: "Edit" on a session opens `EditPastWorkoutDataModal` to change sets and exercises after the fact.
+- `delete`: the session menu (`PastWorkoutBottomMenu`) deletes a finished workout after confirmation.
+- `import-csv`: `WorkoutImportModal` reads a Strong, Hevy or FitNotes CSV file or pasted text, asks for kg or lb when the file does not say, matches exercise names, and imports sessions.
+- `import-undo`: "Undo import" on an earlier import removes its sessions. Custom exercises created during the import stay.
+
+## User navigation
+
+- Workouts tab → header menu → "Workout history" (`workouts.history.title`). The modal opens over the Workouts screen.
+- Home also opens the same history modal (`PastWorkoutsHistoryModal` in `app/app/(tabs)/index.tsx`).
+- Settings → Data → "Import workouts" opens the import. Settings is reached from the bottom bar's Settings destination.
+- In the history list, tap a session to open its detail; the menu on a session has Delete. Back closes the sheet.
+- Visible names: "Workout history", "Search sessions...", "Filter workouts", "Apply filters", "Reset", "Load more", "Import workouts", "Choose a file", "Paste text instead", "Undo import", "Import {{count}} sessions".
+- Leave the import with "Done" on its summary, or close it.
+
+- From a past workout's detail sheet, the edit-time action opens `EditWorkoutMetadataModal` (total time and start time), and the muscles view opens `WorkoutMusclesModal` with the muscles worked and the rep motion.
+
+## User journeys
+
+1. Browse history. Workouts tab → header menu → "Workout history". Sessions appear newest first. "Load more" fetches older ones.
+2. Search. Type in "Search sessions...". Non-matching text shows "No workouts found matching your search.".
+3. Filter. "Filter workouts" → choose a type, a minimum duration and a date range → "Apply filters". "Reset" clears them. A range with no sessions shows "No workouts in this date range.".
+4. Open a session. Tap it. The detail shows its sets; an unrated set reads "Unrated".
+5. Edit a session. Open it → "Edit" → change a set → save. The list and totals update.
+6. Delete a session. Its menu → Delete → confirm. It disappears from the list and history totals.
+7. Import from a Strong or Hevy export. Settings → Data → "Import workouts" → "Choose a file" (or "Paste text instead") → pick the export. If the file does not say whether weights are kg or lb, "Is this file in kg or lb?" asks first → "Continue".
+8. Review. The review lists new sessions ("Import {{count}} sessions") and exercise names. A name with several possible matches shows "Needs your choice" with "Choose exercise", "Create as custom" or "Skip". "Remember this name" keeps a choice for future imports. Import stays disabled until every name is settled.
+9. Import. Tap "Import N sessions". Progress reads "Importing {{done}} of {{total}} sessions". The summary shows the result with "Done" and "Undo this import".
+10. Re-import the same file. Sessions already present are reported as "Already here" and not duplicated.
+11. Undo. Settings → Data → Import workouts → past imports list → "Undo" on the entry (confirm "Undo this import?" with "Undo import"). Its sessions are removed; custom exercises stay.
+12. Failure. A file that is not a recognised export shows the file error and "Retry"; a failed save keeps your choices ("The import couldn't be saved. Your choices are still here, so you can try again.").
+
+## Programmatic interaction
+
+- Route: `/app/workout/workouts`; the history and import open as modals from there or Settings → Data. On web the page is `dist/app/workout/workouts.html`.
+- `testID`s: only `workout-notes` (the session notes block in `PastWorkoutDetailModal`); for everything else use accessible names and visible text from `lang/locales/en-us/pastWorkoutHistory.json` and `workoutImport.json`.
+- The fixtures `tests/fixtures/strong-export.csv` (used by the app-store screenshot suite) is a real Strong export for file-picker tests.
+- `components/modals/ImportWorkoutsModal.tsx` is referenced only by the test modal fixture (`app/app/test/modals.tsx`); the Settings and What's new entries use `WorkoutImportModal`.
+
+## Verification
+
+- Import: each new session is one `workout_logs` row with `import_source` (strong, hevy or fitnotes), `import_batch_id` and `import_key` set. Its sets are in `workout_log_sets` with `completion_status` = `performed`.
+- Re-importing the same file adds no `workout_logs` rows with the same `import_key`.
+- Undo: the batch's `workout_logs` rows are soft-deleted (`deleted_at` set); exercises created during the import stay in `exercises`.
+- Delete a session: `workout_logs.deleted_at` is set; reload and the list no longer shows it.
+- Edit a session: the changed set values are stored; the list totals reflect them after reload.
+- Units: an imported file's weight is converted to kilograms for storage; the chosen unit is shown back in the history using the account setting.
+- Automated coverage: `WorkoutImportService.test.ts` and `utils/workoutImport/__tests__/` cover parsing, matching, commit and undo; `useWorkoutHistory.test.ts` covers the list hook. No automated test drives the list or the import sheet end to end.
+
+## Implementation references
+
+- Screens and modals: `components/modals/PastWorkoutsHistoryModal.tsx` (list), `components/modals/PastWorkoutDetailModal.tsx` (detail), `components/modals/EditPastWorkoutDataModal.tsx` (edit), `components/modals/PastWorkoutBottomMenu.tsx`, `components/modals/PastWorkoutsHistoryFilterMenu.tsx`, `components/modals/WorkoutSessionHistoryModal.tsx`.
+- Import: `components/modals/WorkoutImportModal.tsx` (wizard), `database/services/WorkoutImportService.ts` (`commit`, undo), `utils/workoutImport/` (`csv.ts`, `sources.ts`, `rows.ts`, `sessions.ts`, `exerciseMatch.ts`, `foreignExerciseNames.ts`, `importKey.ts`, `commitPlan.ts`).
+- Identity: `workout_logs.import_key` (a hash of the file's own date text and workout name).
+
+## Gotchas
+
+- Intended: importing the same file twice does not duplicate sessions, because identity is `import_key`. Only live logs block a re-import, so a session deleted by hand can come back.
+- Intended: a name with no choice is skipped at commit; Import stays disabled until every name is settled.
+- Intended: a FitNotes file has no time of day; its sessions are placed at local noon.
+- Intended: a timed set without reps keeps reps at 0 with its time in the exercise note.
+- Intended: a set with no RPE is unrated, never RIR 0.
+- Intended: undo removes only the sessions of one import batch.
+- Observed: `components/modals/ImportWorkoutsModal.tsx` exists and is imported only by the test modal fixture (`app/app/test/modals.tsx`); no production screen opens it, so it is fixture-only code.
+- Observed: the history list reads each session's stored values; I did not confirm the exact sort key beyond "newest first" shown by the copy.
+
+## Verification status
+
+- Source: read for the history, detail, edit, delete and import components, the import service and the import utilities.
+- Tests: import service and parser tests exist; no test drives the history list or the import sheet.
+- Runtime: not exercised.

@@ -1,0 +1,142 @@
+---
+id: food-logging
+title: Food logging
+summary: Every way to put a food or meal into the diary, from search, barcode, AI photo, a custom food or a ChatGPT/Claude hand-off.
+area: food
+platforms: [android, ios, web]
+status: shipped
+keywords: [track food, add food, log meal, search food, barcode, ai photo, chatgpt food]
+gates: [isAiConfigured, hasCamera]
+sources:
+  - components/modals/RecentNutritionHistoryModal.tsx
+  - components/modals/FoodNotFoundModal.tsx
+  - components/aiOnboarding/PasteJsonSheet.tsx
+  - components/modals/AddFoodModal.tsx
+  - components/modals/FoodSearchModal.tsx
+  - components/modals/BarcodeTextSearchSheet.tsx
+  - components/BarcodeInput.tsx
+  - components/nutrition/FoodQuickActions.tsx
+  - components/modals/CreateCustomFoodModal.tsx
+  - components/modals/ScannedFoodDetailsModal.tsx
+  - components/modals/FoodMealTrackingDetailsModal.tsx
+  - components/modals/FoodMealDetailsModal.tsx
+  - components/modals/LogMealModal.tsx
+  - components/modals/ExternalFoodLogModal.tsx
+  - components/modals/RetrospectiveNutritionModal.tsx
+  - services/externalFoodLog.ts
+  - services/trackedMealLogging.ts
+  - utils/aiFoodLog/
+  - database/services/FoodAliasService.ts
+  - database/services/NutritionService.ts
+tests:
+  - services/__tests__/externalFoodLog.integration.test.ts
+  - utils/aiFoodLog/__tests__/aiFoodLog.test.ts
+  - database/services/__tests__/FoodAliasService.integration.test.ts
+  - database/services/__tests__/NutritionService.test.ts
+  - components/modals/__tests__/FoodSearchModalPickMode.dom.test.tsx
+  - components/modals/__tests__/FoodMealTrackingDetailsModal.dom.test.tsx
+  - components/modals/__tests__/trackedDetailsEdit.dom.test.tsx
+  - components/modals/__tests__/LogMealModal.dom.test.tsx
+  - components/nutrition/__tests__/foodQuickActions.test.ts
+settings: [food_search_source, ai_meal_camera_flow, always_allow_food_editing]
+tables: [nutrition_logs, foods, food_aliases, meals]
+related: [food-diary, food-database, smart-camera, meals, ai-coach, ai-providers, voice-commands, sharing-and-transfer]
+runtime: []
+---
+
+# Food logging
+
+## Overview
+
+The set of entry points that write a food into the diary. The person taps "Add food" on a meal, chooses how the food is identified (typed search, barcode, photo, a food they made, a saved meal, or a ChatGPT/Claude hand-off), reviews the numbers, and saves. Each path ends in a diary entry with a date, a time and a meal type. The food records themselves (search sources, portions, the food database) belong to [food-database](food-database.md); the camera belongs to [smart-camera](smart-camera.md).
+
+## Availability
+
+- Platforms: Android, iOS and web. Barcode and AI photo need a camera (hardware check `useHasCamera`); on web the browser asks for permission when the page opens the camera.
+- "AI camera" in the add-food sheet is shown only when the food screen supplies its handler, which it does only on a device with a camera and when the active AI provider can read photos (`isAiMealPhotoEnabled`). With Apple's on-device model the option is hidden even though AI is configured.
+- "Scan barcode" is shown only when the owning screen supplies its handler; the food screen supplies it only when a camera exists.
+- "Track with ChatGPT or Claude" needs no in-app AI provider; it appears whenever the sheet is given its handler.
+- "Quick track meal", "Track meal", "Create custom food" and "Track from saved for later" need no AI and no camera.
+- Food search sources follow `food_search_source` (Open Food Facts, USDA, the Musclog barcode database, or local only).
+
+## Sub-features
+
+- `search-food`: typed search over the local database and online sources, with "Common foods" and "Recent history" when the query is empty.
+- `scan-barcode`: camera barcode scan; a text barcode search sheet is the fallback for a code typed by hand.
+- `ai-photo`: meal photo or label scan through the AI camera (see [smart-camera](smart-camera.md)).
+- `create-custom-food`: a food the person defines (name, portion, macros); saved as a food for later use.
+- `quick-track-meal`: builds one meal from ingredients and logs it now; optionally saves it to My Meals.
+- `track-from-saved`: logs a meal saved earlier under "Saved for later".
+- `external-ai-log`: a ChatGPT or Claude hand-off; the reply, pasted back, is reviewed before anything is saved.
+- `ai-meal-estimate`: a coach-chat or camera estimate, reviewed in `LogMealModal` before logging.
+- `quick-actions`: the one-tap shortcuts on a meal (scan, search) in `FoodQuickActions`.
+- `details-edit`: editing an entry after it is logged, in `FoodMealTrackingDetailsModal` and `FoodMealDetailsModal`.
+
+## User navigation
+
+- From the Food diary, tap "Add food to <meal>" (the chip row in compact mode, or a meal section). This opens `AddFoodModal`, titled "What did you eat?", subtitle "Choose a method to track your meal".
+- Options in that sheet, in order: "Search for food" (Search food databases and your own foods), "Scan barcode" (Quickly add packaged foods), "AI camera" (Instant recognition & macro estimation), "Track with ChatGPT or Claude" (Describe or photograph your food in your own AI app), "Quick track meal", "Track from saved for later", "Create custom food", "Track meal".
+- Search screen: `FoodSearchModal` with the tabs "All results", "Open Food Facts", "USDA", "Meals", "Favorites" (ids in `foodSearch.filters`). Picking a row opens the amount step; "Track food" saves.
+- The meal sheet's "Other" button is the entry for meals outside the four main types.
+- Coach: asking the coach to log a meal (see [ai-coach](ai-coach.md)) writes through the same entry logic.
+- Leave: close the sheet or back; nothing is saved until the final button.
+
+- Search and scan fallbacks: `RecentNutritionHistoryModal` lists recently logged foods inside food search, and `FoodNotFoundModal` offers the AI camera when a barcode lookup finds nothing. `PasteJsonSheet` is the paste step of the ChatGPT/Claude hand-off in `ExternalFoodLogModal`. Advanced settings → Always allow food editing (`always_allow_food_editing`) lets you edit a scanned product or a logged food entry, but not a whole meal.
+
+## User journeys
+
+1. Search and track. Diary → Add food to Lunch → Search for food → type "chicken" → pick a row → set grams → "Track food". Expected: the entry appears under Lunch with the amount.
+2. Barcode. Add food → Scan barcode → align the code in the frame. A match opens the product details; "Track food" logs it. A code with no match is handled by the not-found sheet (see [food-database](food-database.md)).
+3. Custom food. Add food → Create custom food → fill name and macros → save; the new food is then searchable.
+4. Quick track meal. Add food → Quick track meal → "Add ingredient" for each item → name it (required only when "Save to my meals" is on) → "Track meal". Expected: the ingredients appear as separate diary rows in the chosen meal (quick track writes loose rows, not a group).
+5. Track from saved. Add food → Track from saved for later → pick a saved meal and track it (the screen's own confirm button). Expected: entries appear in the diary and the saved item is removed from "Saved for later" (the group and its items are soft-deleted in the same batch).
+6. ChatGPT or Claude hand-off. Add food → Track with ChatGPT or Claude → copy the instructions, paste them into the AI app, then paste its JSON or the "Open in Musclog" link into "Paste food JSON" (or import the file). The review ("What you ate", "Total") lists the foods; nothing is saved until the "Log food" button. Leaving the step saves nothing.
+7. Edit a logged entry. Tap a card → details sheet → change amount, meal type, date or time → save. The diary updates in place.
+8. Error. A failed save shows a snackbar ("Failed to track food. Please try again.") and keeps the sheet open with the draft.
+
+## Programmatic interaction
+
+- No route of its own: every path opens a modal over `/app/nutrition/food`. Open the diary first, then tap "Add food to …" or the add-food control.
+- testIDs: none in these modals except amount controls in `FoodAmountInput.tsx` (`amount-unit-<unit>`, `amount-weight-hint`, `density-input`); the add-food options have no testIDs. Use accessible names or visible text such as "Search for food", "Track food", "Log food".
+- Required state: a seeded day (demo seeding works); AI configured for the AI camera option; a camera for barcode.
+- Stored result: new rows in `nutrition_logs` (`food_id`, `logged_food_name`, `logged_meal_name` for a group, `group_id`); a new `foods` row for custom or AI-created foods; `food_aliases` for a food the person picked for an AI estimate.
+- Web: wait about 500 ms after a save before reading the LokiJS store.
+
+## Verification
+
+- After "Track food", the diary shows the entry under the chosen meal and the day total moves by its calories.
+- `nutrition_logs` gets a row with the chosen `date`, `consumedTime` and `meal_type`; the `food_id` points at the food used.
+- A quick-tracked meal (Create meal modal, "Track meal") writes its rows through `NutritionService.logFoods` with no `group_id` and no `logged_meal_name`; an AI estimate or a saved meal logged through the meal path gets a shared `group_id`. A single food never gets a group.
+- Review totals equal the diary totals for the same items (carbs use the stored total convention; see `storedMealCarbs` in `utils/carbsConvention.ts`). The external-log integration test pins this.
+- A picked food for an AI ingredient is remembered: `food_aliases` gets one live row per normalized name; deleting the food soft-deletes its picks.
+- Covered by tests: external log service and review (`externalFoodLog.integration.test.ts`, `aiFoodLog.test.ts`), food picks (`FoodAliasService.integration.test.ts`), entry editing (`trackedDetailsEdit.dom.test.tsx`), the AI meal review (`LogMealModal.dom.test.tsx`), search picking (`FoodSearchModalPickMode.dom.test.tsx`). No test drives the add-food sheet end to end.
+
+## Implementation references
+
+- Entry sheet: `components/modals/AddFoodModal.tsx` (option gating on its props); the diary passes handlers from `app/app/(tabs)/nutrition/food.tsx`.
+- Search: `components/modals/FoodSearchModal.tsx`, `components/modals/BarcodeTextSearchSheet.tsx`, `components/BarcodeInput.tsx`.
+- Quick actions: `components/nutrition/FoodQuickActions.tsx`.
+- Custom food: `components/modals/CreateCustomFoodModal.tsx`.
+- Scanned product: `components/modals/ScannedFoodDetailsModal.tsx`.
+- Logged entry details: `components/modals/FoodMealTrackingDetailsModal.tsx`, `components/modals/FoodMealDetailsModal.tsx`.
+- AI meal review: `components/modals/LogMealModal.tsx`, `services/trackedMealLogging.ts`.
+- ChatGPT/Claude hand-off: `components/modals/ExternalFoodLogModal.tsx`, `services/externalFoodLog.ts`, `utils/aiFoodLog/` (pure contract, parser and log plan).
+- Writes: `database/services/NutritionService.ts` (`logCustomMeal`, `logCustomMealsBatch`), `database/services/FoodAliasService.ts`.
+
+## Gotchas
+
+- Intended: the external AI reply is never saved on paste; the review is the only write path.
+- Intended: the file's carbs are net of fiber, and the service stores the total; the review shows the stored total so the review and the diary agree.
+- Intended: a food whose foundation id does not resolve and that brought no numbers is never logged at 0 kcal; the service reports it instead.
+- Intended: "Track with ChatGPT or Claude" is not gated on AI being configured, so it works for a person with no in-app provider.
+- Observed: `RetrospectiveNutritionModal.tsx` is reached in source only from the `/app/test/modals` fixture (`app/app/test/modals.tsx`); I found no user-facing entry point for it.
+- Observed: quick tracking a multi-ingredient meal from `CreateMealModal` leaves the rows ungrouped, while the AI and saved-meal paths group them (`components/modals/CreateMealModal.tsx`). I did not confirm whether that is intended.
+- Observed: the locale keys `food.addFoodModal.aiCamera.badge` ("NEW") and `food.meals.trackOther` are not read by any source file.
+- Observed: when a barcode lookup finds nothing, `FoodNotFoundModal` offers "Search again" and "Create custom food" as well as the AI camera, and the search screen's "Recent history" button opens `RecentNutritionHistoryModal`.
+- Observed: the barcode button and the AI camera option depend on the owning screen passing a handler; a new caller that forgets to pass one silently hides the option.
+
+## Verification status
+
+- Source: inspected the add-food sheet, search, quick actions, detail sheets, the review modal and the external-log contract and service.
+- Tests: service, contract and review rules are unit or integration tested; no test drives the sheet.
+- Runtime: not exercised.

@@ -1,0 +1,145 @@
+---
+id: onboarding
+title: Onboarding
+summary: "First-run setup on the landing screen: a quick or personalized guided setup, an AI-assisted setup, or importing an existing backup or another phone's data."
+area: shell
+platforms: [android, ios, web]
+status: shipped
+keywords: [setup, first run, welcome, get started, import, quick setup, personalized setup]
+routes:
+  - /app/onboarding/landing
+  - /app/onboarding/quick-preferences
+  - /app/onboarding/personalized-preferences
+  - /app/onboarding/training-setup
+  - /app/onboarding/ai-setup
+  - /app/onboarding/ai-chat
+  - /app/onboarding/ai-external
+  - /app/onboarding/ai-provider
+  - /app/onboarding/ai-review
+  - /app/onboarding/coach-persona
+  - /app/onboarding/first-workout
+  - /app/onboarding/musclog-api
+  - /app/onboarding/nutrition-goals
+  - /app/onboarding/nutrition-goals-results
+  - /app/onboarding/on-device-ai
+  - /app/onboarding/on-device-ai-options
+  - /app/onboarding/personalized-body-stats
+  - /app/onboarding/personalized-cycle
+  - /app/onboarding/personalized-experience
+  - /app/onboarding/personalized-goals
+  - /app/onboarding/quick-body-stats
+  - /app/onboarding/quick-goals
+sources:
+  - app/app/onboarding/
+  - components/onboarding/
+  - utils/onboardingRoutes.ts
+  - utils/aiOnboarding/
+  - services/onboardingAnswersApply.ts
+  - services/aiOnboardingTurn.ts
+  - utils/onboardingTraining.ts
+  - utils/applyTrainingSetup.ts
+tests:
+  - utils/__tests__/onboardingRoutes.test.ts
+  - utils/__tests__/onboardingTrainingFlow.test.ts
+  - utils/__tests__/onboardingAiFlowWiring.test.ts
+  - services/__tests__/onboardingAnswersApply.test.ts
+  - services/__tests__/aiOnboardingTurn.test.ts
+  - components/onboarding/__tests__/birthdayOptional.dom.test.tsx
+testIds: []
+gates: [isAiConfigured]
+related: [home, navigation, ai-providers, on-device-ai, premium, cycle-tracking, data-management, whats-new]
+runtime: []
+---
+
+# Onboarding
+
+## Overview
+
+A new install opens on the landing screen. From there a person chooses how to set up: a quick guided setup (7 steps), a personalized setup (11 steps) that adds calorie and macro detail, an AI-assisted setup that collects answers in a chat, or importing data (a backup, or another phone over light). The guided screens end on the nutrition results and a first workout, then Home.
+
+## Availability
+
+- Platforms: the same flow on Android, iOS and web.
+- Landing demo seed: on web only, `/app/onboarding/landing?demoModeEnabled=true` seeds demo data and goes to Home (`utils/file.web.ts`). On native the seed is off (`utils/file.ts`).
+- The landing screen's import actions are shown on the landing screen; the "from another phone" option is the optical transfer receiver.
+- The Musclog AI step appears only while the free tier is available; Musclog Iron (premium) is offered only where the UI flag allows it.
+- Onboarding ends by setting `onboardingCompleted`; until then the tabs are not reachable.
+- Age: the setup says "16 or older" on the landing screen. Birthday is optional; an unanswered birthday is not treated as an age.
+
+## Sub-features
+
+- `landing`: "Personalized setup", "Quick setup", "AI setup", "Import data", "Import data from another phone", plus "View terms" and "View privacy".
+- `quick-setup`: preferences, body stats, goals, training setup (2 of 7), nutrition goals and results, first workout.
+- `personalized-setup`: the quick path plus cycle setup, experience, coach persona and the Musclog AI choice; 11 steps.
+- `ai-setup`: AI setup chat or a guided review (`ai-chat`, `ai-review`, `ai-provider`, `ai-external`); the answers are applied only after review.
+- `on-device-ai`: downloading or choosing the on-device model during setup.
+- `import`: restore a backup on the landing screen ("Import data"); optical import from another phone.
+- `training-setup`: where the person trains (gym, home, minimal) and starts the first gym and workout.
+
+Quick setup, in order (`quick-preferences` → `training-setup` → `quick-goals` → `quick-body-stats` → AI step → `nutrition-goals-results` → `first-workout`):
+1. `quick-preferences`: units and the basics.
+2. `training-setup` (quick step 2 of 7): where the person trains.
+3. `quick-goals`: the goal.
+4. `quick-body-stats`: body stats; then the AI step (`on-device-ai`, then `musclog-api` or `on-device-ai-options`) when it is offered.
+5. `nutrition-goals-results`: the calculated plan, accepted or adjusted (`nutrition-goals` opens to adjust it).
+6. `first-workout`: the starter workout, then Home.
+
+Personalized setup, in order (11 steps): `personalized-preferences` (1) → `training-setup` (2) → `personalized-experience` (3) → `personalized-goals` (4) → `personalized-body-stats` (5) → `personalized-cycle` (7, asks whether to set up cycle tracking; `cycle-setup` is step 8) → the AI step (`on-device-ai` or `musclog-api`, skipped when Musclog AI is not chosen) → `coach-persona` (9) → `nutrition-goals-results` (10) → `first-workout` (11).
+
+AI setup: `ai-setup` (landing "AI setup") opens `ai-provider` (choose a provider) when no provider is set, otherwise `ai-chat` (answer questions), or `ai-external` (copy the instructions to ChatGPT or Claude and paste the reply). `ai-chat` and `ai-external` both reach `ai-review`, where the summary is applied only when accepted.
+
+On-device AI: `on-device-ai-options` offers the choices, by device, of Apple's on-device model, a downloaded Musclog model, or later (`on-device-ai` is the download step that follows the choice).
+
+## User navigation
+
+- The landing screen is the first route. Each setup option is a button with the visible label above.
+- Each guided step has Back and Next (`onboarding.back`, `onboarding.next`) and a Skip where the step allows it (`onboarding.skip`).
+- Step counts appear in the route query (`quickStep` / `quickTotal`).
+- Leaving mid-setup: the AI setup keeps its own saved draft (`AI_ONBOARDING_DRAFT`); the guided steps' resume behavior was not confirmed from source.
+- Terms and privacy: "View terms" and "View privacy" on the landing screen.
+
+## User journeys
+
+1. Quick setup. Landing → "Quick setup" (7 steps). Preferences (units, gender) → body stats → goals → "How do you train?" (training setup) → nutrition goals → results → first workout → Home.
+2. Personalized setup. Landing → "Personalized setup" (11 steps): as quick, plus cycle setup, experience, coach persona and the Musclog AI choice.
+3. AI setup. Landing → "AI setup" → the chat asks questions; review the summary; apply. Nothing is saved until the review is accepted.
+4. Restore from a backup. Landing → "Import data", pick the backup (and enter its passphrase if it is encrypted). On success the app opens Home with the restored data.
+5. Demo data (web). Open `/app/onboarding/landing?demoModeEnabled=true`: demo data is seeded and Home opens.
+6. Skip AI. Choose no AI in the Musclog AI step (the three choices are Musclog Iron, the free tier, or no AI): the rest of Musclog works without AI.
+7. Recovery. A failed import shows an error and should leave the current data in place; the backup is read before any wipe (per AGENTS.md; not run here).
+
+## Programmatic interaction
+
+- Routes: `/app/onboarding/landing` and the step routes named in the frontmatter (`/app/onboarding/<step>`). Query parameters `quickStep`, `quickTotal`, `nextRoute`, `mode` carry the setup state.
+- Stable test ids: none found in `app/app/onboarding/`. Locate controls by visible text from `lang/locales/en-us/onboarding.json`, e.g. "Get started", "Import data", "Quick setup", "Personalized setup", "AI setup".
+- Web demo seed: `?demoModeEnabled=true` (see journey 5).
+
+## Verification
+
+- After "Quick setup" completes, Home opens and the profile, goals and first gym exist (check Profile and Settings).
+- After restoring a backup, the data from the backup is visible and onboarding is marked complete.
+- Reloading mid-setup on web returns to the same step.
+- AI setup: the review shows what will be saved; cancelling leaves no answers applied.
+- Platform differences: optical import and the on-device AI step depend on the device; the web build does not offer the on-device model.
+
+## Implementation references
+
+- Screens: `app/app/onboarding/landing.tsx`, `quick-*.tsx`, `personalized-*.tsx`, `training-setup.tsx`, `nutrition-goals*.tsx`, `first-workout.tsx`, `ai-*.tsx`, `on-device-ai*.tsx`, `musclog-api.tsx`, `coach-persona.tsx`, `cycle-setup.tsx`, `health-connect.tsx`.
+- Routes and step numbers: `utils/onboardingRoutes.ts` (`PERSONALIZED_SETUP_STEPS`, `PERSONALIZED_STEP`).
+- Apply: `services/onboardingAnswersApply.ts`, `utils/applyTrainingSetup.ts`, `utils/onboardingTraining.ts`.
+- AI setup: `utils/aiOnboarding/` (contract, prompts, draft storage), `services/aiOnboardingTurn.ts`.
+- Components: `components/onboarding/` (choice cards and scaffold).
+
+## Gotchas
+
+- Intended: onboarding answers are applied only after the nutrition plan or the AI review is accepted.
+- Intended: the AI setup transcript is kept apart from the coach's chat history.
+- Intended: birthday is optional; a missing birthday is not treated as an age.
+- Observed: the order of quick-setup steps was read from the step routes and not run on a device.
+- Bug: none confirmed from source for this page.
+
+## Verification status
+
+- Source: read for the landing screen, the step routes and the apply services.
+- Tests: route, training-flow, AI-wiring and apply tests exist; no test drives the full setup on a device.
+- Runtime: not exercised.

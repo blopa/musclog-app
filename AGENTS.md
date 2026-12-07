@@ -18,7 +18,7 @@
   - **Triage**: `OK`: review the diff once and do not re-run its focused check (the final validation runs everything once). `BLOCKED`: answer its question. `PARTIAL` or `FAIL`: read `found`/`tried`, retry once with a sharper brief; a second failure, or one that needs a stronger tier, goes to the user before you escalate or finish it yourself. Never loop and never redo verified work.
   - **Research**: a "where or how does X work" question that spans more than a few files goes to a read-only `worker-lite` (or the built-in `Explore` agent), asked for a short answer with `file:line` references and no file dumps. You keep a lookup that one or two files answer.
 - **Spawn by agent name** so its pinned model applies. Don't override it upward, and don't use a fork or a general-purpose agent for implementation (they run on your own model).
-- **Validate before reporting done** (orchestrator): the relevant Jest suites, `npm run typecheck`, `npm run lint:eslint`, `npx prettier --check` on changed files, and the translation checks when copy changed. Not `npm run lint:all`. Then run `git status --short` and mention anything staged: `lint:all` and `lint:some` run `git add .`, and the user may stage or commit from their editor while you work. Don't unstage or revert what you did not stage yourself, and never commit unless asked.
+- **Validate before reporting done** (orchestrator): the relevant Jest suites, `npm run typecheck`, `npm run lint:eslint`, `npx prettier --check` on changed files, the translation checks when copy changed, and `npm run check-feature-map` when a feature page or a file it lists changed. Not `npm run lint:all`. Then run `git status --short` and mention anything staged: `lint:all` and `lint:some` run `git add .`, and the user may stage or commit from their editor while you work. Don't unstage or revert what you did not stage yourself, and never commit unless asked.
 - **Report the split** (orchestrator): end the final report with one line per subtask, `delegated` (to which worker) or `kept` (which reason from the list above). If you announced that mechanical pieces would go to a worker, the report shows them going.
 
 | Tool        | `worker` pins   | `worker-lite` pins | Who may spawn                                             |
@@ -28,6 +28,15 @@
 | Antigravity | `flash`         | none               | Gemini Pro-tier: `worker`. Flash or any non-Gemini: none. |
 
 The agent files hold the same pins (`utils/__tests__/agentOrchestration.test.ts` fails on drift). To change a tier, edit that tool's agent-file `model` line and its row here. What each tool enforces and what it only asks for: `docs/RESEARCH.md` → Agent orchestration.
+
+## Feature Map (consult before changing; update in the same change)
+
+`.agents/skills/verify-musclog/references/features/` is the one map of every user-facing feature: how a person reaches it, how to drive and verify it, which files implement it, what is known to be odd. Design and enforcement: `docs/FEATURE_MAP.md`.
+
+- **Before** changing user-visible behaviour, navigation, a setting or its default, a flag, a permission or a file some page lists in `sources`, read the index (`features/README.md`) and the pages you touch (`npm run feature-map:impact` lists them from a diff). To drive or prove a feature in the running app use the `verify-musclog` skill.
+- **After**, in the same commit or PR, update the affected pages (a new feature gets a page; a removed one loses it). A pure internal refactor needs no update. Use the `maintain-feature-map` skill; page format is `references/feature-file-format.md`.
+- **Report** in the final message and the PR body one line: `Feature Map: updated` (naming the pages) or `Feature Map: not needed — <reason>`. CI (`feature-map:impact -- --enforce`) fails a PR that changes mapped source with neither.
+- `npm run check-feature-map` must pass; it checks structure only (links, source globs, routes, testIDs, setting keys, tables, ids, index). Never change product code to make a page true, and never write a `runtime` platform or "Runtime: exercised" a run did not earn.
 
 ## Data fetching
 

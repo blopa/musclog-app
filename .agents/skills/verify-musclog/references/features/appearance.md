@@ -1,0 +1,104 @@
+---
+id: appearance
+title: Appearance
+summary: "Colour themes (seven palettes plus System), Loggy's visibility, the app language and the units; a theme change can also switch the launcher icon."
+area: system
+platforms: [android, ios, web]
+status: shipped
+keywords: [theme, dark mode, light mode, colours, palette, icon, Loggy, language, units]
+routes:
+  - /app/settings
+sources:
+  - components/modals/VisualSettingsModal.tsx
+  - components/modals/BasicSettingsModal.tsx
+  - theme.registry.js
+  - services/themeAppIcon.ts
+  - constants/themeAppIcons.js
+  - plugins/withThemeAppIcons.js
+  - modules/theme-app-icon/
+  - utils/themeMirror.ts
+  - utils/themePrepaint.ts
+tests:
+  - constants/__tests__/themeAppIcons.test.ts
+  - services/__tests__/themeAppIcon.test.ts
+  - plugins/__tests__/withThemeAppIcons.test.ts
+settings: [theme, show_loggy, animated_loggy, language, unit_system]
+related: [settings, navigation, onboarding, website, whats-new]
+runtime: []
+---
+
+# Appearance
+
+## Overview
+
+Appearance is how Musclog looks and speaks: which colour palette it uses, whether the Loggy mascot appears, which language the labels use and whether weights show in metric or imperial. A person changes these from Settings, so the controls are spread over two modals. The theme choice can also change the app's launcher icon so the home screen matches the app.
+
+## Availability
+
+- Theme, Loggy and language apply on Android, iOS and web. The palettes are defined once in `theme.registry.js`.
+- The launcher icon switch needs the native module `modules/theme-app-icon/`. Its index says it is `null` on web, in Jest, and in older builds; `services/themeAppIcon.ts` then returns without doing anything. Icons exist only in native builds made with the config plugin (`plugins/withThemeAppIcons.js`).
+- Reduced motion has no switch in the app. Animations follow the operating system setting (AGENTS.md: Reanimated honours it by default).
+- Large text has no switch either. The app follows the system text size and narrows cramped layouts (AGENTS.md: `isCrampedLayout`).
+- No subscription is needed. The seven theme ids are all available to everyone.
+
+## Sub-features
+
+- Colour theme: System, then Kinetic Depth, Kinetic Light, Kinetic Shock, Kinetic Volt, Kinetic Blush, Kinetic Varia and Scope (labels from `settings.theme.options` in `lang/locales/en-us/settings.json`). System follows the device light or dark setting and uses the default dark or light theme.
+- Loggy: "Show Loggy" (the mascot on welcome, empty and celebration screens) and "Animated Loggy" (he moves a little when he appears). The AI coach keeps its own picture when Loggy is hidden.
+- Launcher icon: follows the chosen theme when the theme is picked (native only).
+- Language: one of ten (`lang/locales/`): English (US), Spanish (Spain), Dutch, Portuguese (Brazil), Russian, German, French, Italian, Polish and Turkish. The picker lists each language by its name from `languageLabels`.
+- Units: Imperial or Metric, under "Profile and units". The stored data stays metric.
+
+## User navigation
+
+- Settings → "Appearance and home" (route `/app/settings`, modal `VisualSettingsModal`) holds the "Appearance" section (its theme picker's popup is titled "Appearance" with the subtitle "Select a theme"), and the "Loggy" section with "Show Loggy" and "Animated Loggy".
+- Settings → "Profile and units" (`BasicSettingsModal`) holds the "Language" row, the "Units" choice and "Localization".
+- The same modal also holds the navigation bar slots, center button, food diary layout and home heatmaps. Those belong to their own pages; see [navigation](navigation.md) and [home](home.md).
+- The website has its own language and theme picker. It is documented on the website pages, not here.
+
+## User journeys
+
+1. Change the theme. Settings → "Appearance and home" → "Appearance" row → pick a theme. The screen recolours at once and the picker closes.
+2. Switch to System. Pick "System". The app follows the device light or dark setting from then on.
+3. Launcher icon, Android. Pick a theme. A snackbar says "The app icon will change when you leave the app." The new icon shows after the app goes to the background.
+4. Launcher icon, iOS. Pick a theme. The system asks to confirm the icon change; the app does not switch the icon on launch or after a restore.
+5. Hide Loggy. Turn "Show Loggy" off. He disappears from the places above; the coach keeps its picture. Turn "Animated Loggy" off to keep him still.
+6. Change language. Settings → "Profile and units" → "Language" → pick one. Labels change at once; food and exercise names stay as they were until "Translate foods" or "Translate exercises" is run.
+7. Change units. "Profile and units" → "Units" → Imperial or Metric. Weights and heights show in the chosen unit; stored values are unchanged.
+
+## Programmatic interaction
+
+- Route: `/app/settings`. The modals have no `testID` values; locate them by their titles above.
+- State needed: a seeded database. Theme and language are read from the `settings` table; the mirror in AsyncStorage holds the first-frame copy.
+- Automation: none drives these modals. Layout audit flows cover Settings screens in several languages (see `docs/DESIGN.md`).
+
+## Verification
+
+- Picking a theme changes the background colour of the Settings screen at once and survives a reload (`settings` row with `type` `theme`).
+- Android: after picking a theme, background the app and check the launcher icon. iOS: the system alert appears on every switch.
+- Loggy: with "Show Loggy" off, a welcome or empty screen shows no mascot; the setting survives a reload (`show_loggy`).
+- Language: the labels on the Settings screen change language; the food and exercise names do not.
+- Covered by Jest: `constants/__tests__/themeAppIcons.test.ts` (icon names per theme), `services/__tests__/themeAppIcon.test.ts` (when the switch runs), `plugins/__tests__/withThemeAppIcons.test.ts` (the native icon files). Nothing covers the picker UI.
+
+## Implementation references
+
+- Picker and Loggy controls: `components/modals/VisualSettingsModal.tsx`.
+- Language and units: `components/modals/BasicSettingsModal.tsx`; languages come from `lang/lang.ts` (`AVAILABLE_LANGUAGES`, `languageLabels`).
+- Palette catalogue: `theme.registry.js` (`THEME_DEFINITIONS`, `THEME_IDS`).
+- Launcher icon: `services/themeAppIcon.ts`, `constants/themeAppIcons.js`, `plugins/withThemeAppIcons.js`, `modules/theme-app-icon/`.
+- First paint on web: `utils/themeMirror.ts`, `utils/themePrepaint.ts`.
+
+## Gotchas
+
+- Intended: the seven palettes are the list in `theme.registry.js`. The product brief once named five; the code has seven.
+- Intended: "Musclog Iron" and "Supporter" never appear as theme or icon names; the supporter badge is a separate icon variant.
+- Intended: on Android the icon switch waits until the app is backgrounded, because launchers close the task otherwise (`services/themeAppIcon.ts`).
+- Intended: on iOS each change shows a system alert, so the code never switches to the icon already shown.
+- Observed: the theme picker writes the setting first, then switches the icon. A failed iOS icon switch is reported through the service's failure handler; the theme is not rolled back (`services/themeAppIcon.ts`, `VisualSettingsModal.tsx`).
+- Observed: web has no launcher icon, so a theme change there only recolours the page.
+
+## Verification status
+
+- Source: read the picker modal, the theme registry, the icon service and its native module index.
+- Tests: the icon name, icon behaviour and icon plugin tests exist; no test covers the picker screens.
+- Runtime: not exercised.
