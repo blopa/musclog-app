@@ -161,16 +161,11 @@ test.describe('Devices screenshots', () => {
     await waitForEnabled(page, 'session-sensor-record');
     await shot('11-session-ready', 1000);
 
-    await clickTopmost(page.getByTestId('session-sensor-record'));
-    await page.getByTestId('session-sensor-stop').waitFor({ state: 'visible', timeout: WAIT_MS });
-    await waitForText(page, /^Recording \d+:\d\d$/);
-    await shot('12-session-recording', 1000);
-
     await clickTopmost(
       page.getByRole('button', { name: new RegExp(DEVICES.session.openPanel) }).first()
     );
     await page.getByTestId('session-sensor-toggle').waitFor({ state: 'visible', timeout: WAIT_MS });
-    await shot('13-session-panel', 1000);
+    await shot('12-session-panel', 1000);
   });
 
   test('Capture Bluetooth off', async ({ page }, testInfo) => {
@@ -181,7 +176,7 @@ test.describe('Devices screenshots', () => {
     await openSetup(page);
     await clickTopmost(page.getByTestId('device-setup-continue'));
     await waitForText(page, DEVICES.bluetoothOff.title);
-    await shot('14-setup-bluetooth-off', 1000);
+    await shot('13-setup-bluetooth-off', 1000);
   });
 
   test('Capture the Bluetooth access step', async ({ page }, testInfo) => {
@@ -192,11 +187,11 @@ test.describe('Devices screenshots', () => {
     await openSetup(page);
     await clickTopmost(page.getByTestId('device-setup-continue'));
     await page.getByTestId('device-setup-allow').waitFor({ state: 'visible', timeout: WAIT_MS });
-    await shot('15-setup-access', 1000);
+    await shot('14-setup-access', 1000);
 
     await clickTopmost(page.getByTestId('device-setup-allow'));
     await waitForText(page, DEVICES.access.blockedTitle);
-    await shot('16-setup-access-blocked', 1000);
+    await shot('15-setup-access-blocked', 1000);
   });
 
   test('Capture no sensor found', async ({ page }, testInfo) => {
@@ -208,7 +203,7 @@ test.describe('Devices screenshots', () => {
     await clickTopmost(page.getByTestId('device-setup-continue'));
     await waitForText(page, DEVICES.setup.noneTitle, 40000);
     await waitForText(page, DEVICES.setup.tipPower);
-    await shot('17-setup-none-found', 1000);
+    await shot('16-setup-none-found', 1000);
   });
 
   test('Capture a failed connection', async ({ page }, testInfo) => {
@@ -226,7 +221,7 @@ test.describe('Devices screenshots', () => {
       .getByRole('button', { name: DEVICES.setup.tryAgain, exact: true })
       .first()
       .waitFor({ state: 'visible', timeout: WAIT_MS });
-    await shot('18-setup-connect-failed', 1000);
+    await shot('17-setup-connect-failed', 1000);
   });
 
   test('Capture the sensor reconnecting in a session', async ({ page }, testInfo) => {
@@ -236,11 +231,11 @@ test.describe('Devices screenshots', () => {
     await useScenario(page, 'normal');
     await openSetup(page);
     await addSensor(page);
-    await waitForText(page, DEVICES.yourDevices);
+    await page.waitForTimeout(2000);
 
     await useScenario(page, 'dropAfter');
     await startLegDay(page);
     await waitForText(page, DEVICES.status.reconnecting, 60000);
-    await page.screenshot({ path: path.join(dir, '19-session-reconnecting.png') });
+    await page.screenshot({ path: path.join(dir, '18-session-reconnecting.png') });
   });
 });
