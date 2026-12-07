@@ -113,6 +113,60 @@ export function isInvalidApiKeyError(error: unknown): boolean {
   return false;
 }
 
+const RPC_STATUS_NAMES: ReadonlySet<string> = new Set([
+  'INVALID_ARGUMENT',
+  'FAILED_PRECONDITION',
+  'OUT_OF_RANGE',
+  'UNAUTHENTICATED',
+  'PERMISSION_DENIED',
+  'NOT_FOUND',
+  'ABORTED',
+  'ALREADY_EXISTS',
+  'RESOURCE_EXHAUSTED',
+  'CANCELLED',
+  'DATA_LOSS',
+  'UNKNOWN',
+  'INTERNAL',
+  'NOT_IMPLEMENTED',
+  'UNAVAILABLE',
+  'DEADLINE_EXCEEDED',
+]);
+
+const MIN_HTTP_STATUS = 100;
+const MAX_HTTP_STATUS = 599;
+
+function rpcStatusNameOf(error: SdkErrorShape): string | undefined {
+  let name: unknown = error.error?.status;
+  if (
+    typeof name !== 'string' &&
+    typeof error.message === 'string' &&
+    error.message.startsWith('{')
+  ) {
+    try {
+      name = (JSON.parse(error.message) as { error?: { status?: unknown } } | null)?.error?.status;
+    } catch {}
+  }
+
+  return typeof name === 'string' && RPC_STATUS_NAMES.has(name) ? name : undefined;
+}
+
+export function aiErrorTags(error: unknown): Record<string, string> | undefined {
+  const e = asSdkError(error);
+  const tags: Record<string, string> = {};
+
+  const status = Number(statusOf(e));
+  if (Number.isInteger(status) && status >= MIN_HTTP_STATUS && status <= MAX_HTTP_STATUS) {
+    tags.ai_http_status = String(status);
+  }
+
+  const rpcStatus = rpcStatusNameOf(e);
+  if (rpcStatus) {
+    tags.ai_api_status = rpcStatus;
+  }
+
+  return Object.keys(tags).length > 0 ? tags : undefined;
+}
+
 export function isAiTimeoutError(error: unknown): boolean {
   if (error instanceof AiTimeoutError) {
     return true;

@@ -26,6 +26,7 @@ import { coachRules } from '@/utils/rules/coach';
 import { type AiEffort, type AiTask, effortFor, type ReasoningEffortValue } from './aiEffort';
 import {
   AiCancelledError,
+  aiErrorTags,
   AiInvalidKeyError,
   AiTimeoutError,
   isAiConnectionError,
@@ -152,17 +153,20 @@ const HOSTED_KINDS_REPORTED = new Set<HostedErrorKind>([
 
 export function reportAiError(error: unknown, context: string): void {
   const hostedKind = hostedErrorKindOf(error);
+  const sendToSentry =
+    !isAiCreditsError(error) &&
+    !isAiConnectionError(error) &&
+    (hostedKind === null || HOSTED_KINDS_REPORTED.has(hostedKind)) &&
+    !(
+      error instanceof AiInvalidKeyError ||
+      error instanceof AiTimeoutError ||
+      error instanceof AiCancelledError ||
+      error instanceof OnDeviceUnavailableError
+    );
+
   void handleError(error, context, {
-    sendToSentry:
-      !isAiCreditsError(error) &&
-      !isAiConnectionError(error) &&
-      (hostedKind === null || HOSTED_KINDS_REPORTED.has(hostedKind)) &&
-      !(
-        error instanceof AiInvalidKeyError ||
-        error instanceof AiTimeoutError ||
-        error instanceof AiCancelledError ||
-        error instanceof OnDeviceUnavailableError
-      ),
+    sendToSentry,
+    tags: sendToSentry ? aiErrorTags(error) : undefined,
   });
 }
 

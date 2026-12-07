@@ -2408,3 +2408,15 @@ Sentry WORKOUT-MP, fatal on Android: `IllegalStateException: Cannot locate windo
 **Fix:** pass `pointerEvents="box-none"` as a prop, which react-native-web turns into real CSS (`none` on the layer, `auto` on its children). Use the prop, not a style key, for any web layer that must let taps through.
 
 **Guard:** `components/__tests__/SnackbarProvider.dom.test.tsx` ("lets taps through the dock it floats in") reads the computed `pointer-events` of the dock and fails on the style form.
+
+## A Gemini failure reached Sentry without its status (2026-12-07)
+
+**Symptom:** Sentry WORKOUT-NC, `ApiError: {"error":{…}}` with context `coachAI.generateMealPlan` (three events in an hour on 2.19.14+381). Nothing in the event said which HTTP error Gemini had answered, so an outage and a request the app got wrong could not be told apart.
+
+**Root cause:** `@google/genai`'s `ApiError` message is the JSON body of the failed response, and `scrubErrorText` replaces every `{…}` body. A 503 `UNAVAILABLE` (Google's outage, which `withLlmRetry` has already retried three times when it surfaces) and a 400 `INVALID_ARGUMENT` (a bad request) therefore arrived as the same text in the same issue.
+
+**Fix:** `reportAiError` attaches two Sentry tags through `handleError`'s `tags` option, built by `aiErrorTags` (`utils/aiErrors.ts`): `ai_http_status` (the error's numeric HTTP status) and `ai_api_status` (Google's status name from the body, only when it is one of the canonical RPC names such as `UNAVAILABLE` or `INVALID_ARGUMENT`). Both are fixed vocabularies, never text from the body, and they are attached only when the error is reported at all (quota, dropped connection, rejected key, timeout and cancel stay out of Sentry as before). Grouping is unchanged.
+
+**Open:** read the two tags on the next WORKOUT-NC events. A persistent 500, 503 or 504 is Google's outage and should stop being reported, like the 429 and dropped-connection cases above; a 400 is a request defect to fix.
+
+**Guard:** `utils/__tests__/aiErrors.test.ts` (`aiErrorTags`), `utils/__tests__/coachAIErrorReporting.test.ts`, `utils/__tests__/handleError.test.ts`.

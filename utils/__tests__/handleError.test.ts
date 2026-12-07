@@ -28,6 +28,26 @@ describe('handleError', () => {
     });
   });
 
+  it('merges extra tags with the context tag', async () => {
+    const error = new Error('boom');
+
+    await handleError(error, 'ctx', { tags: { ai_http_status: '503' } });
+
+    expect(mockCaptureException).toHaveBeenCalledWith(error, {
+      captureContext: { tags: { ai_http_status: '503', context: 'ctx' } },
+    });
+  });
+
+  it('keeps the real context when an extra tag tries to override it', async () => {
+    const error = new Error('boom');
+
+    await handleError(error, 'ctx', { tags: { context: 'other' } });
+
+    expect(mockCaptureException).toHaveBeenCalledWith(error, {
+      captureContext: { tags: { context: 'ctx' } },
+    });
+  });
+
   it('does not report when sendToSentry is false', async () => {
     await handleError(new Error('boom'), 'ctx', { sendToSentry: false });
 

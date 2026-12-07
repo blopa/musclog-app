@@ -1,5 +1,6 @@
 import {
   AiCancelledError,
+  aiErrorTags,
   AiInvalidKeyError,
   AiTimeoutError,
   describeAiError,
@@ -145,5 +146,88 @@ describe('describeAiError', () => {
     expect(describeAiError(new AiTimeoutError(), t)).toBe('errors.aiTimeout');
     expect(describeAiError(new AiCancelledError(), t)).toBeNull();
     expect(describeAiError(new Error('boom'), t)).toBeNull();
+  });
+});
+
+describe('aiErrorTags', () => {
+  it('tags the HTTP status and the RPC status of a Gemini 503 body', () => {
+    const error = Object.assign(
+      new Error(
+        '{"error":{"code":503,"message":"The model is overloaded. Please try again later.","status":"UNAVAILABLE"}}'
+      ),
+      { status: 503, name: 'ApiError' }
+    );
+
+    expect(aiErrorTags(error)).toEqual({ ai_http_status: '503', ai_api_status: 'UNAVAILABLE' });
+  });
+
+  it('tags a 400 INVALID_ARGUMENT body', () => {
+    const error = Object.assign(
+      new Error(
+        '{"error":{"code":400,"message":"Invalid JSON payload","status":"INVALID_ARGUMENT"}}'
+      ),
+      { status: 400 }
+    );
+
+    expect(aiErrorTags(error)).toEqual({
+      ai_http_status: '400',
+      ai_api_status: 'INVALID_ARGUMENT',
+    });
+  });
+
+  it('tags only the HTTP status when the message carries no RPC status', () => {
+    expect(aiErrorTags(Object.assign(new Error('internal error'), { status: 500 }))).toEqual({
+      ai_http_status: '500',
+    });
+  });
+
+  it('reads the RPC status name from error.error.status', () => {
+    const error = Object.assign(new Error('request failed'), {
+      status: 429,
+      error: { status: 'RESOURCE_EXHAUSTED' },
+    });
+
+    expect(aiErrorTags(error)).toEqual({
+      ai_http_status: '429',
+      ai_api_status: 'RESOURCE_EXHAUSTED',
+    });
+  });
+
+  it('drops a status name that is free text or not canonical', () => {
+    const freeText = Object.assign(
+      new Error('{"error":{"code":500,"message":"x","status":"Some free text from the body"}}'),
+      { status: 500 }
+    );
+    const lowercase = Object.assign(
+      new Error('{"error":{"code":503,"message":"x","status":"unavailable"}}'),
+      { status: 503 }
+    );
+
+    expect(aiErrorTags(freeText)).toEqual({ ai_http_status: '500' });
+    expect(aiErrorTags(lowercase)).toEqual({ ai_http_status: '503' });
+    expect(JSON.stringify(aiErrorTags(freeText))).not.toContain('free text');
+  });
+
+  it.each([
+    ['zero', 0],
+    ['99', 99],
+    ['600', 600],
+    ['a string code', 'insufficient_quota'],
+    ['undefined', undefined],
+  ])('does not tag an HTTP status of %s', (_label, status) => {
+    expect(aiErrorTags(Object.assign(new Error('boom'), { status }))).toBeUndefined();
+  });
+
+  it('returns undefined for a plain error, null and a string', () => {
+    expect(aiErrorTags(new Error('boom'))).toBeUndefined();
+    expect(aiErrorTags(null)).toBeUndefined();
+    expect(aiErrorTags('a string')).toBeUndefined();
+  });
+
+  it('does not throw on a message that starts with a brace but is not JSON', () => {
+    const error = Object.assign(new Error('{not json'), { status: 502 });
+
+    expect(() => aiErrorTags(error)).not.toThrow();
+    expect(aiErrorTags(error)).toEqual({ ai_http_status: '502' });
   });
 });

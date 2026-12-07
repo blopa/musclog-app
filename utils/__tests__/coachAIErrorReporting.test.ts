@@ -104,7 +104,29 @@ describe('coachAI error reporting', () => {
     expect(mockHandleError).toHaveBeenCalledWith(
       expect.any(Error),
       'coachAI.generateStructured[trackMeal]',
-      { sendToSentry: true }
+      { sendToSentry: true, tags: { ai_http_status: '500' } }
     );
+  });
+
+  it('sends a Gemini 503 with its HTTP and RPC status but not its message', async () => {
+    mockSendOnDeviceStructured.mockRejectedValueOnce(
+      Object.assign(
+        new Error('{"error":{"code":503,"message":"overloaded","status":"UNAVAILABLE"}}'),
+        { status: 503, name: 'ApiError' }
+      )
+    );
+
+    await trackMeal({ provider: 'on-device' } as never, 'rice');
+
+    expect(mockHandleError).toHaveBeenCalledWith(
+      expect.any(Error),
+      'coachAI.generateStructured[trackMeal]',
+      { sendToSentry: true, tags: { ai_http_status: '503', ai_api_status: 'UNAVAILABLE' } }
+    );
+    for (const [, , options] of mockHandleError.mock.calls) {
+      for (const value of Object.values(options.tags ?? {})) {
+        expect(String(value)).not.toContain('overloaded');
+      }
+    }
   });
 });
