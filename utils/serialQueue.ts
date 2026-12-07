@@ -16,3 +16,27 @@ export function createSerialQueue() {
     },
   };
 }
+
+export function createKeyedSerialQueue() {
+  const tails = new Map<string, Promise<unknown>>();
+
+  return {
+    async run<T>(keys: readonly string[], operation: () => Promise<T>): Promise<T> {
+      const previous = keys.map((key) => tails.get(key) ?? Promise.resolve());
+      const turn = Promise.allSettled(previous).then(operation);
+      for (const key of keys) {
+        tails.set(key, turn);
+      }
+
+      try {
+        return await turn;
+      } finally {
+        for (const key of keys) {
+          if (tails.get(key) === turn) {
+            tails.delete(key);
+          }
+        }
+      }
+    },
+  };
+}

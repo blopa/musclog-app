@@ -10,7 +10,6 @@ import { Button } from '@/components/theme/Button';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { isDynamicNutritionGoalValid } from '@/utils/nutritionGoalHelpers';
-import { showSnackbar } from '@/utils/snackbarService';
 
 import { FullScreenModal } from './FullScreenModal';
 
@@ -69,7 +68,6 @@ export function NutritionGoalsModal({
     }
 
     if (!isDynamicNutritionGoalValid(goals)) {
-      showSnackbar('error', t('nutritionGoals.dynamicRequiredFields'));
       return;
     }
 

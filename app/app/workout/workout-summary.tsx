@@ -34,6 +34,7 @@ import { startCoachReply } from '@/services/coachReplyStream';
 import { recordPositiveMoment } from '@/services/reviewPrompt';
 import { displayWeightKgNumeric, formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { showSnackbar } from '@/utils/snackbarService';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import { formatWorkoutDuration } from '@/utils/workout';
@@ -93,13 +94,11 @@ export default function WorkoutSummaryScreen() {
           }
         }
       } catch (e) {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(e, 'workout-summary.healthPrompt');
+        void handleError(e, 'workout-summary.healthPrompt');
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    consumeHealthPrompt();
+    inBackground(consumeHealthPrompt(), 'WorkoutSummaryScreen.consumeHealthPrompt');
 
     return () => {
       cancelled = true;
@@ -229,8 +228,10 @@ export default function WorkoutSummaryScreen() {
           payloadJson: JSON.stringify(workoutCompletedPayload),
         });
 
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        setUnreadCount('exercise', (prev) => prev + 1);
+        inBackground(
+          setUnreadCount('exercise', (prev) => prev + 1),
+          'WorkoutSummaryScreen.setUnreadCount'
+        );
 
         setShowConfetti(true);
         setIsLoading(false);
@@ -250,8 +251,7 @@ export default function WorkoutSummaryScreen() {
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    loadWorkoutData();
+    inBackground(loadWorkoutData(), 'WorkoutSummaryScreen.loadWorkoutData');
   }, [i18n.language, i18n.resolvedLanguage, setUnreadCount, t, units, workoutLogId]);
 
   const handleGoHome = () => {

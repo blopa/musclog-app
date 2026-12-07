@@ -2,6 +2,8 @@
   "snackbar": {
     "view": "Bekijken",
     "retry": "Opnieuw",
+    "undo": "Ongedaan maken",
+    "undoFailed": "Ongedaan maken is mislukt",
     "ok": "OK",
     "syncedRecords_one": "{{count}} gezondheidsrecord gesynchroniseerd.",
     "syncedRecords_other": "{{count}} gezondheidsrecords gesynchroniseerd.",

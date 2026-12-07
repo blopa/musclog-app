@@ -56,14 +56,25 @@ const FIRST_WORKOUT_POSE_HEIGHT = 104;
 const isExperience = (value: unknown): value is LiftingExperience =>
   value === 'beginner' || value === 'intermediate' || value === 'advanced';
 
+function totalStepsForMode(mode: string | undefined): number | null {
+  if (mode === 'personalized') {
+    return PERSONALIZED_SETUP_STEPS;
+  }
+
+  if (mode === 'quick') {
+    return 7;
+  }
+
+  return null;
+}
+
 export default function FirstWorkoutScreen() {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
   const router = useRouter();
   const { mode } = useLocalSearchParams<{ mode?: string }>();
-  const totalSteps =
-    mode === 'personalized' ? PERSONALIZED_SETUP_STEPS : mode === 'quick' ? 7 : null;
+  const totalSteps = totalStepsForMode(mode);
 
   const [setup, setSetup] = useState<TrainingSetupData | null>(null);
   const [experience, setExperience] = useState<LiftingExperience>('beginner');
@@ -103,8 +114,7 @@ export default function FirstWorkoutScreen() {
         );
         setSetup(parsed);
       } catch (error) {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(error, 'firstWorkout.load');
+        void handleError(error, 'firstWorkout.load');
         router.replace('/app');
       } finally {
         if (!cancelled) {
@@ -154,8 +164,7 @@ export default function FirstWorkoutScreen() {
         await AsyncStorage.setItem(HEALTH_CONNECT_PROMPT_PENDING, 'true');
       }
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'firstWorkout.finish');
+      void handleError(error, 'firstWorkout.finish');
     }
 
     router.replace(destination as never);
@@ -171,8 +180,7 @@ export default function FirstWorkoutScreen() {
       await WorkoutTemplateService.createWorkoutsFromJsonTemplate(template);
       await finish('/app/workout/workouts', true);
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'firstWorkout.addPlan', {
+      void handleError(error, 'firstWorkout.addPlan', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {
@@ -186,8 +194,7 @@ export default function FirstWorkoutScreen() {
       const workoutLog = await WorkoutService.startFreeWorkout(t('freeTraining.workoutName'));
       await finish(`/app/workout/workout-session?workoutLogId=${workoutLog.id}`, true);
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'firstWorkout.startEmpty', {
+      void handleError(error, 'firstWorkout.startEmpty', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {

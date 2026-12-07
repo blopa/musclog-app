@@ -11,7 +11,7 @@ import { consumedDateTimeOnDay } from '@/utils/calendarDate';
 import { getCurrentTimezone } from '@/utils/timezone';
 import { widgetEvents } from '@/utils/widgetEvents';
 
-import { retryAfterRepair } from './DatabaseRepairService';
+import { withRepair } from './DatabaseRepairService';
 
 function triggerWidgetUpdate(): void {
   widgetEvents.emitNutritionWidgetUpdate();
@@ -26,26 +26,7 @@ export class SavedForLaterService {
     percentage: number = 100,
     note?: string
   ): Promise<SavedForLaterGroup> {
-    return this.saveGroupForLaterInternal(
-      logs,
-      name,
-      originalMealType,
-      originalDate,
-      percentage,
-      note
-    );
-  }
-
-  private static async saveGroupForLaterInternal(
-    logs: NutritionLog[],
-    name: string,
-    originalMealType: MealType,
-    originalDate: number,
-    percentage: number = 100,
-    note?: string,
-    repairAttempted = false
-  ): Promise<SavedForLaterGroup> {
-    try {
+    return withRepair(REPAIR_DESCRIPTORS.savedForLater, async () => {
       const encryptedNote = await encryptOptionalString(note);
 
       return await database.write(async () => {
@@ -105,54 +86,16 @@ export class SavedForLaterService {
         triggerWidgetUpdate();
         return group;
       });
-    } catch (error) {
-      if (!repairAttempted) {
-        const repaired = await retryAfterRepair(error, REPAIR_DESCRIPTORS.savedForLater, () =>
-          this.saveGroupForLaterInternal(
-            logs,
-            name,
-            originalMealType,
-            originalDate,
-            percentage,
-            note,
-            true
-          )
-        );
-
-        if (repaired) {
-          return repaired;
-        }
-      }
-
-      throw error;
-    }
+    });
   }
 
   static async getAllGroups(): Promise<SavedForLaterGroup[]> {
-    return this.getAllGroupsInternal();
-  }
-
-  private static async getAllGroupsInternal(
-    repairAttempted = false
-  ): Promise<SavedForLaterGroup[]> {
-    try {
+    return withRepair(REPAIR_DESCRIPTORS.savedForLater, async () => {
       return await database
         .get<SavedForLaterGroup>('saved_for_later_groups')
         .query(Q.where('deleted_at', Q.eq(null)), Q.sortBy('created_at', Q.desc))
         .fetch();
-    } catch (error) {
-      if (!repairAttempted) {
-        const repaired = await retryAfterRepair(error, REPAIR_DESCRIPTORS.savedForLater, () =>
-          this.getAllGroupsInternal(true)
-        );
-
-        if (repaired) {
-          return repaired;
-        }
-      }
-
-      throw error;
-    }
+    });
   }
 
   static async getAllGroupsWithItems(): Promise<
@@ -183,33 +126,14 @@ export class SavedForLaterService {
     group: SavedForLaterGroup;
     items: SavedForLaterItem[];
   }> {
-    return this.getGroupWithItemsInternal(groupId);
-  }
-
-  private static async getGroupWithItemsInternal(
-    groupId: string,
-    repairAttempted = false
-  ): Promise<{ group: SavedForLaterGroup; items: SavedForLaterItem[] }> {
-    try {
+    return withRepair(REPAIR_DESCRIPTORS.savedForLater, async () => {
       const group = await database.get<SavedForLaterGroup>('saved_for_later_groups').find(groupId);
       const items = await database
         .get<SavedForLaterItem>('saved_for_later_items')
         .query(Q.where('group_id', groupId), Q.where('deleted_at', Q.eq(null)))
         .fetch();
       return { group, items };
-    } catch (error) {
-      if (!repairAttempted) {
-        const repaired = await retryAfterRepair(error, REPAIR_DESCRIPTORS.savedForLater, () =>
-          this.getGroupWithItemsInternal(groupId, true)
-        );
-
-        if (repaired) {
-          return repaired;
-        }
-      }
-
-      throw error;
-    }
+    });
   }
 
   static async hasAnyGroups(): Promise<boolean> {

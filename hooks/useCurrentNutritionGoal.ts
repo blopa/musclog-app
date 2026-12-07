@@ -178,16 +178,20 @@ export function useCurrentNutritionGoal({
     const fetchGoalForDate = () => {
       NutritionGoalService.getGoalForDate(displayDateRef.current)
         .then((g) => {
-          if (!cancelled) {
-            setGoal(g);
-            setIsLoadingCurrent(false);
+          if (cancelled) {
+            return;
           }
+
+          setGoal(g);
+          setIsLoadingCurrent(false);
         })
         .catch(() => {
-          if (!cancelled) {
-            setGoal(null);
-            setIsLoadingCurrent(false);
+          if (cancelled) {
+            return;
           }
+
+          setGoal(null);
+          setIsLoadingCurrent(false);
         });
     };
 
@@ -374,8 +378,7 @@ export function useCurrentNutritionGoal({
 
     const subscription = query.observe().subscribe({
       next: () => {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        loadInitialGoals();
+        void loadInitialGoals();
       },
       error: (err) => {
         console.error('Error observing nutrition goals:', err);

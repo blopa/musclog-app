@@ -11,6 +11,7 @@ import {
   type PremiumDevices,
   type PremiumPeriodStatus,
 } from '@/utils/premium/premiumState';
+import { createSerialQueue } from '@/utils/serialQueue';
 
 export type PremiumLocalState = {
   rcId: string | null;
@@ -68,18 +69,12 @@ export async function loadPremiumLocalState(): Promise<PremiumLocalState> {
   }
 }
 
-let queue: Promise<unknown> = Promise.resolve();
-
-function enqueue<T>(task: () => Promise<T>): Promise<T> {
-  const run = queue.then(task, task);
-  queue = run.catch(() => undefined);
-  return run;
-}
+const queue = createSerialQueue();
 
 export function savePremiumLocalState(
   patch: Partial<PremiumLocalState>
 ): Promise<PremiumLocalState> {
-  return enqueue(async () => {
+  return queue.run(async () => {
     const current = await loadPremiumLocalState();
     const next = parsePremiumLocalState(JSON.stringify({ ...current, ...patch }));
     try {
@@ -91,7 +86,7 @@ export function savePremiumLocalState(
 }
 
 export function clearPremiumLocalState(): Promise<void> {
-  return enqueue(async () => {
+  return queue.run(async () => {
     try {
       await AsyncStorage.removeItem(PREMIUM_DEVICE_STATE);
     } catch {}

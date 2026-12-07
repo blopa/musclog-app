@@ -21,6 +21,7 @@ import { SectionLabel } from '@/components/theme/SectionLabel';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
 import { useTheme } from '@/hooks/useTheme';
+import { inBackground } from '@/utils/inBackground';
 
 import { ConfirmationModal } from './ConfirmationModal';
 import { FullScreenModal } from './FullScreenModal';
@@ -55,8 +56,7 @@ export function AdvancedSettingsModal({ visible, onClose }: AdvancedSettingsModa
 
   useEffect(() => {
     if (!visible) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      flushAllPendingChanges();
+      inBackground(flushAllPendingChanges(), 'AdvancedSettingsModal.flushAllPendingChanges');
     }
   }, [visible, flushAllPendingChanges]);
 

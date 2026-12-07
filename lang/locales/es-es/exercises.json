@@ -88,7 +88,6 @@
       "createButton": "Crear Ejercicio",
       "nameRequired": "El nombre del ejercicio es obligatorio",
       "primaryMuscleRequired": "Por favor, selecciona un grupo muscular primario",
-      "createSuccess": "Ejercicio creado con éxito",
       "createError": "Error al crear el ejercicio. Por favor, inténtalo de nuevo.",
       "muscleGroups": {
         "primary": {

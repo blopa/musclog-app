@@ -51,10 +51,8 @@
       "validation": {
         "nameRequired": "Saisis un nom de plan"
       },
-      "saveSuccess": "Plan d’entraînement enregistré",
       "saveError": "Impossible d’enregistrer le plan d’entraînement",
       "loadError": "Impossible de charger ce plan",
-      "deleteSuccess": "Plan d’entraînement supprimé",
       "deleteError": "Impossible de supprimer le plan d’entraînement",
       "deleteConfirmation": {
         "title": "Supprimer le plan d’entraînement ?",
@@ -64,16 +62,10 @@
     "archive": "Archiver",
     "archiveSuccess": "Séance archivée",
     "archiveError": "Impossible d’archiver la séance",
-    "duplicateSuccess": "Séance dupliquée",
     "duplicateError": "Impossible de dupliquer la séance",
     "shareOpenLink": "Ouvrir dans Musclog :",
-    "delete": "Supprimer",
-    "deleteSuccess": "Séance supprimée",
     "deleteError": "Impossible de supprimer la séance",
-    "deleteConfirmation": {
-      "title": "Supprimer la séance",
-      "message": "Es-tu sûr de vouloir supprimer « {{name}} » ? Cette action est irréversible."
-    },
+    "deleteSuccess": "Séance supprimée",
     "searchPlaceholder": "Rechercher une séance...",
     "noSearchResults": "Aucune séance trouvée",
     "noSearchResultsDescription": "Aucune séance ne correspond à « {{query}} »",
@@ -207,9 +199,7 @@
       "title": "Créer des séances à partir d’un modèle",
       "message": "Cela créera un modèle de séance distinct pour chaque jour de ce programme. Chaque séance comprendra les exercices, séries et rép. prévus pour ce jour.",
       "confirm": "Créer les séances",
-      "cancel": "Annuler",
-      "successMessage": "Séances créées",
-      "successMessageWithPlan": "{{planName}} créé avec {{count}} séances"
+      "cancel": "Annuler"
     },
     "externalPlan": {
       "title": "Créer avec ChatGPT ou Claude",
@@ -260,7 +250,6 @@
       "preferencesLabel": "Tes préférences",
       "preferencesPlaceholder": "Ex. je veux prendre du muscle, je peux m’entraîner 4 jours par semaine, j’ai accès à une salle complète, je suis un pratiquant intermédiaire...",
       "generateButton": "Générer le plan",
-      "successMessageWithPlan": "{{planName}} est prêt avec {{count}} séances.",
       "errorMessage": "Impossible de générer un plan. Réessaie.",
       "aiNotConfigured": "Les fonctions IA ne sont pas configurées. Ajoute une clé API Gemini ou OpenAI dans les réglages.",
       "reviewIntro": "Lis le programme et vérifie qu'il te convient. Rien n'est enregistré tant que tu n'appuies pas sur Enregistrer le programme.",

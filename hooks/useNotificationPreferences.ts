@@ -36,11 +36,13 @@ export function useNotificationPreferences(visible: boolean) {
       SettingsService.getNotificationPreferences(),
       SettingsService.get(SETTINGS.notificationsWeeklyReview),
     ]).then(([loaded, review]) => {
-      if (!cancelled) {
-        setPrefs(loaded);
-        setPauseChoice(pauseChoiceFor(loaded.pausedUntil));
-        setWeeklyReview(review);
+      if (cancelled) {
+        return;
       }
+
+      setPrefs(loaded);
+      setPauseChoice(pauseChoiceFor(loaded.pausedUntil));
+      setWeeklyReview(review);
     });
 
     return () => {

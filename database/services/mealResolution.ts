@@ -1,49 +1,61 @@
 import { Q } from '@nozbe/watermelondb';
 
-import { database } from '@/database/database-instance';
 import type Food from '@/database/models/Food';
+import type { MicrosData } from '@/database/models/Food';
 import type Meal from '@/database/models/Meal';
 import type MealFood from '@/database/models/MealFood';
 import type MealSubrecipe from '@/database/models/MealSubrecipe';
 import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
 import { parseVolumeUnit } from '@/utils/foodVolume';
-import { handleError } from '@/utils/handleError';
 import {
+  type FlatRecipe,
   type FlatRecipeLine,
   flattenRecipe,
   MAX_RECIPE_DEPTH,
   type MealNutrients,
-  type RecipeFoodLine,
   type RecipeGraph,
   type RecipeIssue,
   type RecipeNode,
   recipeReferenceGrams,
+  type RecipeTree,
+  scaleMealNutrients,
   sumFlatRecipeNutrients,
+  ZERO_MEAL_NUTRIENTS,
 } from '@/utils/recipeGraph';
 import type { RecipeTextLine } from '@/utils/recipeShareText';
 
-export type ResolvedMealGraph = {
+export type ResolvedFoodRow = {
+  row: MealFood;
+  food: Food | null;
+  referenceGrams: number;
+  nutrients: MealNutrients;
+  micros: MicrosData;
+};
+
+export type ResolvedSubrecipeRow = {
+  row: MealSubrecipe;
+  meal: Meal | null;
+  isDeleted: boolean;
+  referenceGrams: number;
+  nutrients: MealNutrients;
+};
+
+export type ResolvedMeal = {
   meal: Meal;
-  foodRows: MealFood[];
-  subrecipeRows: MealSubrecipe[];
+  foods: ResolvedFoodRow[];
+  subrecipes: ResolvedSubrecipeRow[];
   lines: FlatRecipeLine[];
+  textLines: RecipeTextLine[];
   rawGrams: number;
   referenceGrams: number;
   totalNutrients: MealNutrients;
   issues: RecipeIssue[];
 };
 
-export type ResolveMealGraphOptions = {
-  allowDeletedRoot?: boolean;
-  includeNutrients?: boolean;
-  reportIssues?: boolean;
-};
-
-type RecipeBfsData = {
+export type RecipeData = {
   mealsById: Map<string, Meal>;
-  foodsByMealId: Map<string, MealFood[]>;
-  subrecipesByMealId: Map<string, MealSubrecipe[]>;
-  remainingFrontier: string[];
+  foodRowsByMealId: Map<string, MealFood[]>;
+  subrecipeRowsByMealId: Map<string, MealSubrecipe[]>;
 };
 
 function groupByMealId<T extends { mealId: string }>(rows: readonly T[]): Map<string, T[]> {
@@ -60,14 +72,18 @@ function groupByMealId<T extends { mealId: string }>(rows: readonly T[]): Map<st
   return grouped;
 }
 
-/** Loads the reachable recipe graph up to {@link MAX_RECIPE_DEPTH} with one batched query round per BFS level. */
-async function loadRecipeBfs(mealId: string): Promise<RecipeBfsData> {
+/**
+ * Loads every recipe reachable from the roots, one batched query round per level.
+ * A meal with rows is fully loaded; a meal one level past {@link MAX_RECIPE_DEPTH} is
+ * loaded by name only, so a line cut off by the depth limit can still be labelled.
+ */
+export async function loadRecipeData(rootIds: readonly string[]): Promise<RecipeData> {
   const live = Q.where('deleted_at', Q.eq(null));
   const mealsById = new Map<string, Meal>();
-  const foodsByMealId = new Map<string, MealFood[]>();
-  const subrecipesByMealId = new Map<string, MealSubrecipe[]>();
-  const seen = new Set<string>([mealId]);
-  let frontier = [mealId];
+  const foodRowsByMealId = new Map<string, MealFood[]>();
+  const subrecipeRowsByMealId = new Map<string, MealSubrecipe[]>();
+  const seen = new Set<string>(rootIds);
+  let frontier = [...seen];
 
   for (let level = 0; frontier.length > 0 && level <= MAX_RECIPE_DEPTH; level += 1) {
     const [levelMeals, levelFoods, levelSubrecipes] = await Promise.all([
@@ -87,9 +103,9 @@ async function loadRecipeBfs(mealId: string): Promise<RecipeBfsData> {
       }
 
       mealsById.set(id, levelMeal);
-      foodsByMealId.set(id, foodsByMeal.get(id) ?? []);
+      foodRowsByMealId.set(id, foodsByMeal.get(id) ?? []);
       const ownSubrecipes = subrecipesByMeal.get(id) ?? [];
-      subrecipesByMealId.set(id, ownSubrecipes);
+      subrecipeRowsByMealId.set(id, ownSubrecipes);
 
       for (const row of ownSubrecipes) {
         if (!seen.has(row.subrecipeMealId)) {
@@ -102,149 +118,148 @@ async function loadRecipeBfs(mealId: string): Promise<RecipeBfsData> {
     frontier = next;
   }
 
-  return { mealsById, foodsByMealId, subrecipesByMealId, remainingFrontier: frontier };
+  if (frontier.length > 0) {
+    for (const [id, meal] of await fetchMapByIds<Meal>('meals', 'id', frontier)) {
+      mealsById.set(id, meal);
+    }
+  }
+
+  return { mealsById, foodRowsByMealId, subrecipeRowsByMealId };
 }
 
-/** Resolves a recipe graph into flattened food lines, weights, nutrient totals, and nesting issues. */
-export async function resolveMealGraph(
-  mealId: string,
-  options: ResolveMealGraphOptions = {}
-): Promise<ResolvedMealGraph | null> {
-  let meal: Meal;
-  try {
-    meal = await database.get<Meal>('meals').find(mealId);
-  } catch {
-    return null;
-  }
+async function resolveFoodRow(row: MealFood, food: Food | null): Promise<ResolvedFoodRow> {
+  const [referenceGrams, nutrients, micros] = await Promise.all([
+    row.getReferenceGramWeight(),
+    row.getNutrients(),
+    row.getMicros(),
+  ]);
 
-  if (!options.allowDeletedRoot && meal.deletedAt) {
-    return null;
-  }
+  return { row, food, referenceGrams, nutrients, micros };
+}
 
-  const includeNutrients = options.includeNutrients !== false;
-  const bfs = await loadRecipeBfs(mealId);
-  const allFoodRows = [...bfs.foodsByMealId.values()].flat();
+function textLinesOf(
+  tree: RecipeTree,
+  data: RecipeData,
+  foodViews: ReadonlyMap<string, ResolvedFoodRow>
+): RecipeTextLine[] {
+  const foodLines = (data.foodRowsByMealId.get(tree.mealId) ?? []).map((row): RecipeTextLine => ({
+    kind: 'food',
+    name: foodViews.get(row.id)?.food?.name?.trim() ?? '',
+    grams: foodViews.get(row.id)?.referenceGrams ?? 0,
+    enteredUnit: parseVolumeUnit(row.enteredUnit),
+    enteredAmount: row.enteredAmount ?? undefined,
+  }));
+  const subrecipeLines = tree.children.map((child): RecipeTextLine => ({
+    kind: 'subrecipe',
+    name: data.mealsById.get(child.line.subrecipeMealId)?.name?.trim() ?? '',
+    grams: child.line.amountGrams,
+    children: child.tree ? textLinesOf(child.tree, data, foodViews) : [],
+  }));
 
-  const resolvedFoodLines = await Promise.all(
-    allFoodRows.map(async (row): Promise<[string, RecipeFoodLine]> => {
-      const [referenceGrams, nutrients] = await Promise.all([
-        row.getReferenceGramWeight(),
-        includeNutrients ? row.getNutrients() : Promise.resolve(undefined),
-      ]);
+  return [...foodLines, ...subrecipeLines];
+}
 
-      return [
-        row.id,
-        {
-          foodId: row.foodId,
-          amount: row.amount,
-          portionId: row.portionId ?? undefined,
-          referenceGrams,
-          ...(nutrients ? { nutrients } : {}),
-        },
-      ];
-    })
+/**
+ * Resolves recipes, deleted ones included, into flattened lines, weights, nutrient totals,
+ * display lines and direct ingredient views, over data already loaded for those ids.
+ * An id that matches no meal is absent from the result.
+ */
+export async function resolveRecipeData(
+  data: RecipeData,
+  ids: readonly string[]
+): Promise<Map<string, ResolvedMeal>> {
+  const loadedRows = [...data.foodRowsByMealId.values()].flat();
+  const foodsById = await fetchMapByIds<Food>(
+    'foods',
+    'id',
+    loadedRows.map((row) => row.foodId)
   );
-  const foodLineByRowId = new Map(resolvedFoodLines);
+  const foodViews = new Map(
+    (
+      await Promise.all(
+        loadedRows.map((row) => resolveFoodRow(row, foodsById.get(row.foodId) ?? null))
+      )
+    ).map((view) => [view.row.id, view])
+  );
 
-  const nodes = new Map<string, RecipeNode>();
-  for (const [id, levelMeal] of bfs.mealsById) {
-    const ownFoods = bfs.foodsByMealId.get(id) ?? [];
-    const ownSubrecipes = bfs.subrecipesByMealId.get(id) ?? [];
-    nodes.set(id, {
-      preparedWeightGrams: levelMeal.preparedWeightGrams,
-      foodLines: ownFoods.map((row) => foodLineByRowId.get(row.id)!),
-      subrecipes: ownSubrecipes.map((row) => ({
-        subrecipeMealId: row.subrecipeMealId,
-        amountGrams: row.amountG,
-      })),
+  const graph: RecipeGraph = new Map(
+    [...data.foodRowsByMealId].map(([mealId, rows]): [string, RecipeNode] => [
+      mealId,
+      {
+        preparedWeightGrams: data.mealsById.get(mealId)?.preparedWeightGrams,
+        foodLines: rows.map((row) => {
+          const view = foodViews.get(row.id)!;
+
+          return {
+            foodId: row.foodId,
+            amount: row.amount,
+            portionId: row.portionId ?? undefined,
+            referenceGrams: view.referenceGrams,
+            nutrients: view.nutrients,
+          };
+        }),
+        subrecipes: (data.subrecipeRowsByMealId.get(mealId) ?? []).map((row) => ({
+          subrecipeMealId: row.subrecipeMealId,
+          amountGrams: row.amountG,
+        })),
+      },
+    ])
+  );
+
+  const flatByMealId = new Map<string, FlatRecipe>();
+  const flatOf = (mealId: string): FlatRecipe => {
+    let flat = flatByMealId.get(mealId);
+    if (!flat) {
+      flat = flattenRecipe(mealId, graph);
+      flatByMealId.set(mealId, flat);
+    }
+
+    return flat;
+  };
+
+  const resolved = new Map<string, ResolvedMeal>();
+  for (const id of ids) {
+    const meal = data.mealsById.get(id);
+    const node = graph.get(id);
+    if (!meal || !node || resolved.has(id)) {
+      continue;
+    }
+
+    const flat = flatOf(id);
+    resolved.set(id, {
+      meal,
+      foods: (data.foodRowsByMealId.get(id) ?? []).map((row) => foodViews.get(row.id)!),
+      subrecipes: (data.subrecipeRowsByMealId.get(id) ?? []).map((row): ResolvedSubrecipeRow => {
+        const child = data.mealsById.get(row.subrecipeMealId) ?? null;
+        const childNode = graph.get(row.subrecipeMealId);
+        const referenceGrams = childNode ? recipeReferenceGrams(childNode) : 0;
+        const childTotals = childNode
+          ? sumFlatRecipeNutrients(flatOf(row.subrecipeMealId).lines)
+          : ZERO_MEAL_NUTRIENTS;
+
+        return {
+          row,
+          meal: child,
+          isDeleted: child === null || Boolean(child.deletedAt),
+          referenceGrams,
+          nutrients: scaleMealNutrients(
+            childTotals,
+            referenceGrams > 0 ? row.amountG / referenceGrams : 0
+          ),
+        };
+      }),
+      lines: flat.lines,
+      textLines: flat.tree ? textLinesOf(flat.tree, data, foodViews) : [],
+      rawGrams: flat.rawGrams,
+      referenceGrams: recipeReferenceGrams(node),
+      totalNutrients: sumFlatRecipeNutrients(flat.lines),
+      issues: flat.issues,
     });
   }
 
-  const graph: RecipeGraph = nodes;
-  const flat = flattenRecipe(mealId, graph);
-  if (options.reportIssues && flat.issues.length > 0) {
-    await handleError(
-      new Error(
-        `Recipe ${mealId} has unreadable nesting: ${flat.issues.map((issue) => `${issue.kind}:${issue.mealId}`).join(', ')}`
-      ),
-      'MealService.resolveMeal',
-      { showSnackbar: false }
-    );
-  }
-
-  const rootNode = nodes.get(mealId);
-  const referenceGrams = rootNode ? recipeReferenceGrams(rootNode) : 0;
-  const totalNutrients = sumFlatRecipeNutrients(flat.lines);
-
-  return {
-    meal,
-    foodRows: bfs.foodsByMealId.get(mealId) ?? [],
-    subrecipeRows: bfs.subrecipesByMealId.get(mealId) ?? [],
-    lines: flat.lines,
-    rawGrams: flat.rawGrams,
-    referenceGrams,
-    totalNutrients,
-    issues: flat.issues,
-  };
+  return resolved;
 }
 
-/** Loads a nested recipe's display tree with batched BFS queries and parallel gram-weight lookups. */
-export async function loadRecipeTextTree(mealId: string): Promise<RecipeTextLine[]> {
-  const bfs = await loadRecipeBfs(mealId);
-  if (!bfs.mealsById.has(mealId)) {
-    return [];
-  }
-
-  const allFoodRows = [...bfs.foodsByMealId.values()].flat();
-  const [extraMeals, foodsById, referenceGrams] = await Promise.all([
-    bfs.remainingFrontier.length > 0
-      ? fetchMapByIds<Meal>('meals', 'id', bfs.remainingFrontier)
-      : Promise.resolve(new Map<string, Meal>()),
-    fetchMapByIds<Food>(
-      'foods',
-      'id',
-      allFoodRows.map((row) => row.foodId)
-    ),
-    Promise.all(allFoodRows.map((row) => row.getReferenceGramWeight())),
-  ]);
-
-  for (const [id, extraMeal] of extraMeals) {
-    bfs.mealsById.set(id, extraMeal);
-  }
-
-  const gramsByRowId = new Map<string, number>(
-    allFoodRows.map((row, index) => [row.id, referenceGrams[index]])
-  );
-
-  const build = (currentId: string, path: readonly string[]): RecipeTextLine[] => {
-    if (path.includes(currentId) || path.length > MAX_RECIPE_DEPTH) {
-      return [];
-    }
-
-    if (!bfs.mealsById.has(currentId)) {
-      return [];
-    }
-
-    const nextPath = [...path, currentId];
-    const foodLines: RecipeTextLine[] = (bfs.foodsByMealId.get(currentId) ?? []).map((row) => ({
-      kind: 'food',
-      name: foodsById.get(row.foodId)?.name?.trim() ?? '',
-      grams: gramsByRowId.get(row.id) ?? 0,
-      enteredUnit: parseVolumeUnit(row.enteredUnit),
-      enteredAmount: row.enteredAmount ?? undefined,
-    }));
-
-    const subrecipeLines: RecipeTextLine[] = (bfs.subrecipesByMealId.get(currentId) ?? []).map(
-      (row) => ({
-        kind: 'subrecipe',
-        name: bfs.mealsById.get(row.subrecipeMealId)?.name?.trim() ?? '',
-        grams: row.amountG,
-        children: build(row.subrecipeMealId, nextPath),
-      })
-    );
-
-    return [...foodLines, ...subrecipeLines];
-  };
-
-  return build(mealId, []);
+export async function resolveMeals(ids: readonly string[]): Promise<Map<string, ResolvedMeal>> {
+  return resolveRecipeData(await loadRecipeData(ids), ids);
 }

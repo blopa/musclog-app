@@ -114,7 +114,7 @@ function AppContent() {
           animationDuration: 200,
         }}
       />
-      <SnackbarHost />
+      <SnackbarHost isRoot />
       <AppLockOverlay />
     </>
   );

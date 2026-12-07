@@ -165,22 +165,24 @@ export async function transformWorkoutToDetailData(
   const prSetIds = new Set<string>();
   personalRecords.forEach((pr) => {
     sets.filter(isWorkingSet).forEach((set) => {
-      if (set.exerciseId === pr.exerciseId) {
-        const exercise = exerciseMap.get(pr.exerciseId);
-        const setVol = calculateSetVolume(
-          set.weight ?? 0,
-          set.reps ?? 0,
-          set.repsInReserve,
-          exercise?.equipmentType,
-          bodyWeightKg
-        );
-        if (
-          (pr.type === 'weight' && set.weight === pr.newRecord.weight) ||
-          (pr.type === 'reps' && set.reps === pr.newRecord.reps) ||
-          (pr.type === 'volume' && Math.abs(setVol - pr.newRecord.volume) < 0.01)
-        ) {
-          prSetIds.add(set.id);
-        }
+      if (set.exerciseId !== pr.exerciseId) {
+        return;
+      }
+
+      const exercise = exerciseMap.get(pr.exerciseId);
+      const setVol = calculateSetVolume(
+        set.weight ?? 0,
+        set.reps ?? 0,
+        set.repsInReserve,
+        exercise?.equipmentType,
+        bodyWeightKg
+      );
+      if (
+        (pr.type === 'weight' && set.weight === pr.newRecord.weight) ||
+        (pr.type === 'reps' && set.reps === pr.newRecord.reps) ||
+        (pr.type === 'volume' && Math.abs(setVol - pr.newRecord.volume) < 0.01)
+      ) {
+        prSetIds.add(set.id);
       }
     });
   });

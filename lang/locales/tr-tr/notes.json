@@ -32,16 +32,8 @@
       "bodyRequired": "Kaydetmeden önce bir şey yaz",
       "submit": "Notu kaydet"
     },
-    "deleteConfirm": {
-      "title": "Not silinsin mi?",
-      "message": "Bu not kalıcı olarak kaldırılacak. Bu geri alınamaz.",
-      "confirm": "Sil"
-    },
-    "createSuccess": "Not kaydedildi",
     "createError": "Not kaydedilemedi",
-    "updateSuccess": "Not güncellendi",
     "updateError": "Not güncellenemedi",
-    "duplicateSuccess": "Not çoğaltıldı",
     "duplicateError": "Not çoğaltılamadı",
     "deleteSuccess": "Not silindi",
     "deleteError": "Not silinemedi"

@@ -436,10 +436,12 @@ export default function LandingScreen() {
       <CenteredModal
         visible={importModalVisible}
         onClose={() => {
-          if (!loading) {
-            setImportModalVisible(false);
-            setDecryptionPhrase('');
+          if (loading) {
+            return;
           }
+
+          setImportModalVisible(false);
+          setDecryptionPhrase('');
         }}
         title={t('settings.advancedSettings.confirmImport')}
         subtitle={t('settings.advancedSettings.importConfirmationSubtitle')}

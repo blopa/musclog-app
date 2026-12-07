@@ -1,4 +1,4 @@
-import { enUS } from 'date-fns/locale';
+import { de, enUS } from 'date-fns/locale';
 
 import { formatRelativeTime } from '@/utils/formatRelativeTime';
 
@@ -53,6 +53,17 @@ describe('formatRelativeTime', () => {
 
   it('includes the year once the note is from a different year', () => {
     expect(format(new Date('2025-03-14T12:00:00Z').getTime())).toBe('Mar 14, 2025');
+  });
+
+  it('writes a note from another year day-first in German', () => {
+    expect(
+      formatRelativeTime(new Date('2025-03-14T12:00:00Z').getTime(), {
+        t,
+        locale: 'de',
+        dateFnsLocale: de,
+        now: NOW,
+      })
+    ).toBe('14. März 2025');
   });
 
   it('clamps future timestamps from clock skew to "now"', () => {

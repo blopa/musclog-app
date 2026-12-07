@@ -78,8 +78,7 @@ export function useCopyDaySource({
           setRecentDays([]);
         }
 
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(error, 'copyDay.loadRecentDays', { showSnackbar: false });
+        void handleError(error, 'copyDay.loadRecentDays', { showSnackbar: false });
       })
       .finally(() => {
         if (!cancelled) {
@@ -151,8 +150,7 @@ export function useCopyDaySource({
           setSections([]);
         }
 
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(error, 'copyDay.loadSourceDay', { showSnackbar: false });
+        void handleError(error, 'copyDay.loadSourceDay', { showSnackbar: false });
       } finally {
         if (!cancelled) {
           setIsLoadingPreview(false);
@@ -161,8 +159,7 @@ export function useCopyDaySource({
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    load();
+    void load();
 
     return () => {
       cancelled = true;

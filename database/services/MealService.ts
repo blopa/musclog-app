@@ -8,30 +8,19 @@ import MealSubrecipe from '@/database/models/MealSubrecipe';
 import NutritionLog from '@/database/models/NutritionLog';
 import { prepareSoftDelete } from '@/database/prepareSoftDelete';
 import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
-import {
-  type FoodDensityUpdate,
-  planFoodDensityUpdates,
-} from '@/database/services/foodDensityUpdate';
-import { loadRecipeTextTree, resolveMealGraph } from '@/database/services/mealResolution';
+import { planFoodDensityUpdates } from '@/database/services/foodDensityUpdate';
+import { type ResolvedMeal, resolveMeals } from '@/database/services/mealResolution';
+import { type FoodDensityUpdate } from '@/utils/foodDensity';
 import { isPlausibleGramsPerMl } from '@/utils/foodVolume';
 import { handleError } from '@/utils/handleError';
 import {
-  type FlatRecipeLine,
   longestRecipeChain,
   MAX_RECIPE_DEPTH,
-  type MealNutrients,
   type MealNutritionBasis,
-  type RecipeIssue,
-  scaleMealNutrients,
   wouldCreateCycle,
-  ZERO_MEAL_NUTRIENTS,
 } from '@/utils/recipeGraph';
-import type { RecipeTextLine } from '@/utils/recipeShareText';
 
-import { retryAfterRepair } from './DatabaseRepairService';
-
-export type { FoodDensityUpdate } from '@/database/services/foodDensityUpdate';
-export type { MealNutrients, MealNutritionBasis } from '@/utils/recipeGraph';
+import { withRepair } from './DatabaseRepairService';
 
 const MEAL_SUGGESTION_LOOKBACK_MS = 60 * 24 * 60 * 60 * 1000;
 
@@ -65,25 +54,6 @@ export type SaveMealSubrecipeIngredient = {
 };
 
 export type SaveMealIngredient = SaveMealFoodIngredient | SaveMealSubrecipeIngredient;
-
-export type ResolvedMeal = {
-  meal: Meal;
-  foodRows: MealFood[];
-  subrecipeRows: MealSubrecipe[];
-  lines: FlatRecipeLine[];
-  rawGrams: number;
-  referenceGrams: number;
-  totalNutrients: MealNutrients;
-  issues: RecipeIssue[];
-};
-
-export type SubrecipeSummary = {
-  row: MealSubrecipe;
-  meal: Meal | null;
-  isDeleted: boolean;
-  referenceGrams: number;
-  nutrients: MealNutrients;
-};
 
 export class RecipeNestingError extends Error {
   readonly reason: 'cycle' | 'depth' | 'missing';
@@ -211,107 +181,13 @@ function reconcileRows<
 }
 
 export class MealService {
-  private static async assertMealHasExpectedFoods(
-    mealId: string,
-    expectedFoodCount: number,
-    context: string
-  ): Promise<void> {
-    const savedMeal = await this.getMealWithFoods(mealId);
-
-    if (!savedMeal) {
-      throw new Error(`${context}: meal could not be reloaded after save`);
-    }
-
-    const actualFoodCount = savedMeal.foods.length;
-    if (actualFoodCount === 0) {
-      throw new Error(`${context}: meal was saved without any meal_food rows`);
-    }
-
-    if (actualFoodCount !== expectedFoodCount) {
-      throw new Error(
-        `${context}: expected ${expectedFoodCount} meal_food rows but found ${actualFoodCount}`
-      );
-    }
-  }
-
-  static async createMeal(
-    name: string,
-    description?: string,
-    preparedWeightGrams?: number,
-    options?: {
-      nutritionBasis?: MealNutritionBasis;
-      recipeServingsCount?: number;
-      defaultPortionName?: string;
-      servingGrams?: number;
-      imageUrl?: string;
-    }
-  ): Promise<Meal> {
-    return await database.write(async () => {
-      const now = Date.now();
-
-      return await database.get<Meal>('meals').create((meal) => {
-        applyMealFields(
-          meal,
-          {
-            name,
-            description: description ?? '',
-            imageUrl: options?.imageUrl,
-            isAiGenerated: false,
-            preparedWeightGrams,
-            nutritionBasis: options?.nutritionBasis ?? 'per_recipe',
-            recipeServingsCount: options?.recipeServingsCount ?? 1,
-            defaultPortionName: options?.defaultPortionName,
-            servingGrams: options?.servingGrams,
-          },
-          now,
-          true
-        );
-      });
-    });
-  }
-
-  static async addFoodToMeal(
-    mealId: string,
-    foodId: string,
-    amount: number,
-    portionId?: string
-  ): Promise<MealFood> {
-    return await database.write(async () => {
-      const now = Date.now();
-
-      return await database.get<MealFood>('meal_foods').create((mealFood) => {
-        mealFood.mealId = mealId;
-        mealFood.foodId = foodId;
-        mealFood.amount = amount;
-        mealFood.portionId = portionId;
-        mealFood.createdAt = now;
-        mealFood.updatedAt = now;
-      });
-    });
-  }
-
   static async getAllMeals(): Promise<Meal[]> {
-    return this.getAllMealsInternal();
-  }
-
-  private static async getAllMealsInternal(repairAttempted = false): Promise<Meal[]> {
-    try {
+    return withRepair(REPAIR_DESCRIPTORS.meals, async () => {
       return await database
         .get<Meal>('meals')
         .query(Q.where('deleted_at', Q.eq(null)))
         .fetch();
-    } catch (error) {
-      if (!repairAttempted) {
-        const repaired = await retryAfterRepair(error, REPAIR_DESCRIPTORS.meals, () =>
-          this.getAllMealsInternal(true)
-        );
-        if (repaired) {
-          return repaired;
-        }
-      }
-
-      throw error;
-    }
+    });
   }
 
   static async getMealsPaginated(limit: number, offset: number): Promise<Meal[]> {
@@ -358,35 +234,20 @@ export class MealService {
   }
 
   static async getMealWithFoods(mealId: string): Promise<{ meal: Meal; foods: MealFood[] } | null> {
-    return this.getMealWithFoodsInternal(mealId);
-  }
-
-  private static async getMealWithFoodsInternal(
-    mealId: string,
-    repairAttempted = false
-  ): Promise<{ meal: Meal; foods: MealFood[] } | null> {
     try {
-      const meal = await database.get<Meal>('meals').find(mealId);
+      return await withRepair(REPAIR_DESCRIPTORS.meals, async () => {
+        const meal = await database.get<Meal>('meals').find(mealId);
 
-      if (meal.deletedAt) {
-        return null;
-      }
-
-      const allFoods = await meal.mealFoods.fetch();
-      const foods = allFoods.filter((f) => !f.deletedAt);
-
-      return { meal, foods };
-    } catch (error) {
-      if (!repairAttempted) {
-        const repaired = await retryAfterRepair(error, REPAIR_DESCRIPTORS.meals, () =>
-          this.getMealWithFoodsInternal(mealId, true)
-        );
-
-        if (repaired !== undefined) {
-          return repaired;
+        if (meal.deletedAt) {
+          return null;
         }
-      }
 
+        const allFoods = await meal.mealFoods.fetch();
+        const foods = allFoods.filter((f) => !f.deletedAt);
+
+        return { meal, foods };
+      });
+    } catch (error) {
       await handleError(error, 'MealService.getMealWithFoods', {
         showSnackbar: false,
       });
@@ -395,20 +256,11 @@ export class MealService {
     }
   }
 
-  static async updateMeal(
+  static async updateMealDetails(
     mealId: string,
-    updates: {
-      name?: string;
-      description?: string;
-      preparedWeightGrams?: number | null;
-      imageUrl?: string | null;
-      nutritionBasis?: MealNutritionBasis;
-      recipeServingsCount?: number | null;
-      defaultPortionName?: string | null;
-      servingGrams?: number | null;
-    }
-  ): Promise<Meal> {
-    return await database.write(async () => {
+    details: { name?: string; description?: string }
+  ): Promise<void> {
+    await database.write(async () => {
       const meal = await database.get<Meal>('meals').find(mealId);
 
       if (meal.deletedAt) {
@@ -416,77 +268,10 @@ export class MealService {
       }
 
       await meal.update((record) => {
-        if (updates.name !== undefined) {
-          record.name = updates.name;
-        }
-
-        if (updates.description !== undefined) {
-          record.description = updates.description;
-        }
-
-        if ('imageUrl' in updates) {
-          record.imageUrl = updates.imageUrl ?? undefined;
-        }
-
-        if ('preparedWeightGrams' in updates) {
-          record.preparedWeightGrams = updates.preparedWeightGrams ?? undefined;
-        }
-
-        if ('nutritionBasis' in updates && updates.nutritionBasis !== undefined) {
-          record.nutritionBasis = updates.nutritionBasis;
-        }
-
-        if ('recipeServingsCount' in updates) {
-          record.recipeServingsCount = updates.recipeServingsCount ?? undefined;
-        }
-
-        if ('defaultPortionName' in updates) {
-          record.defaultPortionName = updates.defaultPortionName ?? undefined;
-        }
-
-        if ('servingGrams' in updates) {
-          record.servingGrams = updates.servingGrams ?? undefined;
-        }
-
+        record.name = details.name ?? record.name;
+        record.description = details.description ?? record.description;
         record.updatedAt = Date.now();
       });
-
-      return meal;
-    });
-  }
-
-  static async updateMealFoodAmount(mealFoodId: string, amount: number): Promise<MealFood> {
-    return await database.write(async (writer) => {
-      const mealFood = await database.get<MealFood>('meal_foods').find(mealFoodId);
-
-      if (mealFood.deletedAt) {
-        throw new Error('Cannot update deleted meal food');
-      }
-
-      await writer.callWriter(() => mealFood.updateAmount(amount));
-
-      return mealFood;
-    });
-  }
-
-  static async removeFoodsFromMeal(mealFoodIds: readonly string[]): Promise<void> {
-    if (mealFoodIds.length === 0) {
-      return;
-    }
-
-    await database.write(async () => {
-      const mealFoods = await fetchByIds<MealFood>(
-        'meal_foods',
-        'id',
-        mealFoodIds,
-        Q.where('deleted_at', Q.eq(null))
-      );
-      if (mealFoods.length === 0) {
-        return;
-      }
-
-      const now = Date.now();
-      await database.batch(...mealFoods.map((mealFood) => prepareSoftDelete(mealFood, now)));
     });
   }
 
@@ -590,7 +375,7 @@ export class MealService {
       throw new Error('Cannot save meal without any food items');
     }
 
-    const meal = await this.saveMeal(
+    return this.saveMeal(
       null,
       {
         name,
@@ -610,14 +395,6 @@ export class MealService {
         portionId: item.portionId,
       }))
     );
-
-    await this.assertMealHasExpectedFoods(
-      meal.id,
-      foodItems.length,
-      'MealService.createMealFromFoods'
-    );
-
-    return meal;
   }
 
   private static validateSaveIngredients(ingredients: readonly SaveMealIngredient[]): void {
@@ -783,41 +560,22 @@ export class MealService {
   }
 
   static async resolveMeal(mealId: string): Promise<ResolvedMeal | null> {
-    return resolveMealGraph(mealId, {
-      allowDeletedRoot: false,
-      includeNutrients: true,
-      reportIssues: true,
-    });
-  }
-
-  static async getSubrecipeSummary(row: MealSubrecipe): Promise<SubrecipeSummary> {
-    const resolved = await resolveMealGraph(row.subrecipeMealId, {
-      allowDeletedRoot: true,
-      includeNutrients: true,
-    });
-    if (!resolved) {
-      return {
-        row,
-        meal: null,
-        isDeleted: true,
-        referenceGrams: 0,
-        nutrients: { ...ZERO_MEAL_NUTRIENTS },
-      };
+    const resolved = (await resolveMeals([mealId])).get(mealId);
+    if (!resolved || resolved.meal.deletedAt) {
+      return null;
     }
 
-    const scale = resolved.referenceGrams > 0 ? row.amountG / resolved.referenceGrams : 0;
+    if (resolved.issues.length > 0) {
+      await handleError(
+        new Error(
+          `Recipe ${mealId} has unreadable nesting: ${resolved.issues.map((issue) => `${issue.kind}:${issue.mealId}`).join(', ')}`
+        ),
+        'MealService.resolveMeal',
+        { showSnackbar: false }
+      );
+    }
 
-    return {
-      row,
-      meal: resolved.meal,
-      isDeleted: Boolean(resolved.meal.deletedAt),
-      referenceGrams: resolved.referenceGrams,
-      nutrients: scaleMealNutrients(resolved.totalNutrients, scale),
-    };
-  }
-
-  static async getRecipeTextTree(mealId: string): Promise<RecipeTextLine[]> {
-    return loadRecipeTextTree(mealId);
+    return resolved;
   }
 
   static async getRecipesUsing(mealId: string): Promise<Meal[]> {

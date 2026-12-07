@@ -10,6 +10,8 @@ import {
 } from 'react';
 import { View } from 'react-native';
 
+import { inBackground } from '@/utils/inBackground';
+
 import type { PagerViewRef } from './types';
 
 export interface PagerViewProps {
@@ -49,11 +51,15 @@ export const PagerView = forwardRef<PagerViewRef, PagerViewProps>(
 
     useEffect(() => {
       const translateX = getTranslateX(currentPage);
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      api.start({
-        x: translateX,
-        config: config.gentle,
-      });
+      inBackground(
+        Promise.all(
+          api.start({
+            x: translateX,
+            config: config.gentle,
+          })
+        ),
+        'PagerView.api.start'
+      );
     }, [currentPage, api, totalPages, getTranslateX]);
 
     useImperativeHandle(ref, () => ({

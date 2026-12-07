@@ -94,7 +94,6 @@
       "openAiSettings": "Yapay zekâ ayarları",
       "failed": "Sesli komut başarısız oldu. Tekrar dene.",
       "mealTitle": "Öğünün",
-      "mealLogged": "Öğün kaydedildi",
       "workoutTitle": "Hangi antrenman?",
       "workoutActive": "Zaten devam eden bir antrenman var.",
       "weight": {

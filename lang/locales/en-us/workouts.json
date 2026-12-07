@@ -51,10 +51,8 @@
       "validation": {
         "nameRequired": "Enter a plan name"
       },
-      "saveSuccess": "Workout plan saved",
       "saveError": "Failed to save workout plan",
       "loadError": "Could not load this plan",
-      "deleteSuccess": "Workout plan deleted",
       "deleteError": "Failed to delete workout plan",
       "deleteConfirmation": {
         "title": "Delete workout plan?",
@@ -62,18 +60,12 @@
       }
     },
     "archive": "Archive",
-    "archiveSuccess": "Workout archived successfully",
+    "archiveSuccess": "Workout archived",
     "archiveError": "Failed to archive workout",
-    "duplicateSuccess": "Workout duplicated successfully",
     "duplicateError": "Failed to duplicate workout",
     "shareOpenLink": "Open in Musclog:",
-    "delete": "Delete",
-    "deleteSuccess": "Workout deleted successfully",
     "deleteError": "Failed to delete workout",
-    "deleteConfirmation": {
-      "title": "Delete workout",
-      "message": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone."
-    },
+    "deleteSuccess": "Workout deleted",
     "searchPlaceholder": "Search workouts...",
     "noSearchResults": "No workouts found",
     "noSearchResultsDescription": "No workouts match \"{{query}}\"",
@@ -207,9 +199,7 @@
       "title": "Create workouts from template",
       "message": "This will create separate workout templates for each day in this program. Each workout will include the exercises, sets, and reps specified for that day.",
       "confirm": "Create workouts",
-      "cancel": "Cancel",
-      "successMessage": "Workouts created successfully",
-      "successMessageWithPlan": "{{planName}} created with {{count}} workouts"
+      "cancel": "Cancel"
     },
     "externalPlan": {
       "title": "Build with ChatGPT or Claude",
@@ -260,7 +250,6 @@
       "preferencesLabel": "Your preferences",
       "preferencesPlaceholder": "E.g. I want to build muscle, I can train 4 days a week, I have access to a full gym, I'm an intermediate lifter...",
       "generateButton": "Generate plan",
-      "successMessageWithPlan": "{{planName}} is ready with {{count}} workouts.",
       "errorMessage": "Couldn't generate a plan. Please try again.",
       "aiNotConfigured": "AI features are not configured. Please add a Gemini or OpenAI API key in Settings.",
       "reviewIntro": "Read the plan and check that it suits you. Nothing is saved until you tap Save plan.",

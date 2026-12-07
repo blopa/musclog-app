@@ -8,6 +8,7 @@ import { useNativeShareText } from '@/hooks/useNativeShareText';
 import type { IncomingOpenLink } from '@/hooks/useOpenLinkHandler';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { buildExternalChatUrl, type ExternalTarget } from '@/utils/aiOnboarding/instructions';
+import { systemConfirmsCopy } from '@/utils/clipboardFeedback';
 import { handleError } from '@/utils/handleError';
 import { pickTextFile } from '@/utils/pickTextFile';
 
@@ -90,8 +91,7 @@ export function useExternalAssistantImport({
     try {
       return await latest.current.buildInstructions();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, `${scope}.instructions`);
+      void handleError(error, `${scope}.instructions`);
       return null;
     }
   }, [scope]);
@@ -102,8 +102,7 @@ export function useExternalAssistantImport({
         await Clipboard.setStringAsync(instructions);
         return true;
       } catch (error) {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(error, `${scope}.copy`);
+        void handleError(error, `${scope}.copy`);
         return false;
       }
     },
@@ -135,7 +134,9 @@ export function useExternalAssistantImport({
     setFallbackNotice(false);
     const instructions = await loadInstructions();
     if (instructions !== null && (await copyToClipboard(instructions))) {
-      showSnackbar('success', t(copy.copied));
+      if (!systemConfirmsCopy()) {
+        showSnackbar('success', t(copy.copied));
+      }
     } else {
       setFallbackNotice(true);
     }
@@ -150,8 +151,7 @@ export function useExternalAssistantImport({
     try {
       await shareText(instructions);
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, `${scope}.share`);
+      void handleError(error, `${scope}.share`);
     }
   };
 
@@ -197,8 +197,7 @@ export function useExternalAssistantImport({
 
       setFileError(picked.status === 'tooLarge' ? t(copy.tooLarge) : await acceptText(picked.text));
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, `${scope}.importFile`);
+      void handleError(error, `${scope}.importFile`);
       setFileError(t(copy.fileRead));
     }
   };

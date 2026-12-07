@@ -16,6 +16,7 @@ import type WorkoutPlan from '@/database/models/WorkoutPlan';
 import WorkoutTemplate from '@/database/models/WorkoutTemplate';
 import WorkoutTemplateExercise from '@/database/models/WorkoutTemplateExercise';
 import WorkoutTemplateSet from '@/database/models/WorkoutTemplateSet';
+import { prepareRestoreFromSoftDelete, prepareSoftDelete } from '@/database/prepareSoftDelete';
 import { fetchByIds } from '@/database/queryByIds';
 import { WorkoutPlanRepository } from '@/database/repositories/WorkoutPlanRepository';
 import { WorkoutTemplateRepository } from '@/database/repositories/WorkoutTemplateRepository';
@@ -35,7 +36,7 @@ import { roundWeightForUnits } from '@/utils/unitConversion';
 import { indexToDayName, WEEKDAY_NAMES } from '@/utils/weekdays';
 import { parseWorkoutInsightsType } from '@/utils/workoutInsightsType';
 
-import { DatabaseRepairService, retryAfterRepair } from './DatabaseRepairService';
+import { withRepair } from './DatabaseRepairService';
 import { ExerciseUserSettingsService } from './ExerciseUserSettingsService';
 import { GymService } from './GymService';
 import { UserMetricService } from './UserMetricService';
@@ -78,6 +79,29 @@ export interface PlanTemplateInput {
   position?: number;
 }
 
+async function findTemplateChildren(templateId: string, deletedAt: number | null) {
+  const wasDeletedThen = Q.where('deleted_at', Q.eq(deletedAt));
+  const [templateExercises, schedules] = await Promise.all([
+    database
+      .get<WorkoutTemplateExercise>('workout_template_exercises')
+      .query(Q.where('template_id', templateId), wasDeletedThen)
+      .fetch(),
+    database
+      .get<Schedule>('schedules')
+      .query(Q.where('template_id', templateId), wasDeletedThen)
+      .fetch(),
+  ]);
+
+  const sets = await fetchByIds<WorkoutTemplateSet>(
+    'workout_template_sets',
+    'template_exercise_id',
+    templateExercises.map((templateExercise) => templateExercise.id),
+    wasDeletedThen
+  );
+
+  return [...templateExercises, ...sets, ...schedules];
+}
+
 export class WorkoutTemplateService {
   static async getTemplateWithDetails(templateId: string): Promise<{
     template: WorkoutTemplate;
@@ -85,19 +109,7 @@ export class WorkoutTemplateService {
     sets: WorkoutTemplateSet[];
     schedule: Schedule[];
   }> {
-    return this.getTemplateWithDetailsInternal(templateId);
-  }
-
-  private static async getTemplateWithDetailsInternal(
-    templateId: string,
-    repairAttempted = false
-  ): Promise<{
-    template: WorkoutTemplate;
-    templateExercises: WorkoutTemplateExercise[];
-    sets: WorkoutTemplateSet[];
-    schedule: Schedule[];
-  }> {
-    try {
+    return withRepair(REPAIR_DESCRIPTORS.workoutTemplates, async () => {
       const template = await database.get<WorkoutTemplate>('workout_templates').find(templateId);
 
       const templateExercises = await database
@@ -128,19 +140,7 @@ export class WorkoutTemplateService {
         .fetch();
 
       return { template, templateExercises, sets, schedule };
-    } catch (error) {
-      if (!repairAttempted) {
-        const repaired = await retryAfterRepair(error, REPAIR_DESCRIPTORS.workoutTemplates, () =>
-          this.getTemplateWithDetailsInternal(templateId, true)
-        );
-
-        if (repaired) {
-          return repaired;
-        }
-      }
-
-      throw error;
-    }
+    });
   }
 
   static async getTemplateByName(name: string): Promise<WorkoutTemplate | null> {
@@ -815,8 +815,7 @@ export class WorkoutTemplateService {
       }
     } catch (err) {
       console.warn('Failed to fetch suggested weight from history:', err);
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'WorkoutTemplateService.getSuggestedWeight');
+      void handleError(err, 'WorkoutTemplateService.getSuggestedWeight');
     }
 
     const user = await UserService.getCurrentUser();
@@ -1284,63 +1283,32 @@ export class WorkoutTemplateService {
   }
 
   static async deleteTemplate(id: string): Promise<void> {
-    return this.deleteTemplateInternal(id);
+    return withRepair(REPAIR_DESCRIPTORS.workoutTemplates, () =>
+      database.write(async () => {
+        const now = Date.now();
+        const template = await database.get<WorkoutTemplate>('workout_templates').find(id);
+        const children = await findTemplateChildren(id, null);
+
+        await database.batch(
+          ...[template, ...children].map((record) => prepareSoftDelete(record, now))
+        );
+      })
+    );
   }
 
-  private static async deleteTemplateInternal(id: string, repairAttempted = false): Promise<void> {
-    try {
-      return await database.write(async (writer) => {
-        const template = await database.get<WorkoutTemplate>('workout_templates').find(id);
-        await writer.callWriter(() => template.markAsDeleted());
-
-        const templateExercises = await database
-          .get<WorkoutTemplateExercise>('workout_template_exercises')
-          .query(Q.where('template_id', id), Q.where('deleted_at', Q.eq(null)))
-          .fetch();
-
-        const templateExerciseIds = templateExercises.map((te) => te.id);
-
-        if (templateExerciseIds.length > 0) {
-          const sets = await database
-            .get<WorkoutTemplateSet>('workout_template_sets')
-            .query(
-              Q.where('template_exercise_id', Q.oneOf(templateExerciseIds)),
-              Q.where('deleted_at', Q.eq(null))
-            )
-            .fetch();
-
-          for (const set of sets) {
-            await writer.callWriter(() => set.markAsDeleted());
-          }
-        }
-
-        for (const te of templateExercises) {
-          await writer.callWriter(() => te.markAsDeleted());
-        }
-
-        const schedules = await database
-          .get<Schedule>('schedules')
-          .query(Q.where('template_id', id), Q.where('deleted_at', Q.eq(null)))
-          .fetch();
-
-        for (const schedule of schedules) {
-          await writer.callWriter(() => schedule.markAsDeleted());
-        }
-      });
-    } catch (error) {
-      if (!repairAttempted) {
-        const repair = await DatabaseRepairService.repairIfNeeded(
-          error,
-          REPAIR_DESCRIPTORS.workoutTemplates
-        );
-
-        if (repair.attempted && (repair.reindexed || repair.deletedRootIds.length > 0)) {
-          return this.deleteTemplateInternal(id, true);
-        }
+  static async restoreTemplate(id: string): Promise<void> {
+    await database.write(async () => {
+      const template = await database.get<WorkoutTemplate>('workout_templates').find(id);
+      if (!template.deletedAt) {
+        return;
       }
 
-      throw error;
-    }
+      const children = await findTemplateChildren(id, template.deletedAt);
+      const now = Date.now();
+      await database.batch(
+        ...[template, ...children].map((record) => prepareRestoreFromSoftDelete(record, now))
+      );
+    });
   }
 
   static async updateTemplate(

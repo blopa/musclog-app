@@ -52,10 +52,10 @@ import { FoodSearchItemCard } from '@/components/cards/FoodSearchItemCard';
 import { SameAsYesterdayCard } from '@/components/cards/SameAsYesterdayCard';
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 import { Button } from '@/components/theme/Button';
-import { useSnackbar } from '@/context/SnackbarContext';
 import { type MealType } from '@/database/models';
 import Meal from '@/database/models/Meal';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
+import { resolveMeals } from '@/database/services/mealResolution';
 import { NutritionService } from '@/database/services/NutritionService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFavoriteFoods } from '@/hooks/useFavoriteFoods';
@@ -73,8 +73,11 @@ import { type UnifiedFoodResult, useUnifiedFoodSearch } from '@/hooks/useUnified
 import { useYesterdayMealData } from '@/hooks/useYesterdayMealData';
 import { blurFilter } from '@/utils/blurFilter';
 import { localCalendarDayDate, withCurrentTimeOnDay } from '@/utils/calendarDate';
+import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
+import { ZERO_MEAL_NUTRIENTS } from '@/utils/recipeGraph';
 import { gramsToDisplay } from '@/utils/unitConversion';
 import { getMassUnitI18nKey } from '@/utils/units';
 
@@ -344,7 +347,6 @@ export function FoodSearchModal({
   const theme = useTheme();
   const { t } = useTranslation();
   const { formatEnergyWithUnit } = useEnergyUnit();
-  const { showSnackbar } = useSnackbar();
   const { foodSearchSource, intuitiveEatingMode, units } = useSettings();
   const searchMode = { isPick: !!onFoodPicked, showMealsTab: !onFoodPicked };
   const seedDeps = [visible, initialTab, initialQuery, searchMode.isPick];
@@ -387,12 +389,14 @@ export function FoodSearchModal({
     }
 
     let mounted = true;
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    FoodPortionService.get100gPortion().then((portion) => {
-      if (mounted) {
-        setPortion100gName(portion?.name ?? '100g');
-      }
-    });
+    inBackground(
+      FoodPortionService.get100gPortion().then((portion) => {
+        if (mounted) {
+          setPortion100gName(portion?.name ?? '100g');
+        }
+      }),
+      'FoodSearchModal.FoodPortionService.get100gPortion'
+    );
     return () => {
       mounted = false;
     };
@@ -673,8 +677,7 @@ export function FoodSearchModal({
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    loadSuggestions();
+    void loadSuggestions();
 
     return () => {
       mounted = false;
@@ -744,21 +747,20 @@ export function FoodSearchModal({
       }
 
       try {
-        const transformed = await Promise.all(
-          meals.map(async (meal) => {
-            const nutrients = await meal.getTotalNutrients();
-            return {
-              meal,
-              name: meal.name ?? '',
-              description: meal.description || undefined,
-              imageUrl: meal.imageUrl || undefined,
-              calories: nutrients.calories,
-              protein: nutrients.protein,
-              carbs: nutrients.carbs,
-              fat: nutrients.fat,
-            };
-          })
-        );
+        const resolved = await resolveMeals(meals.map((meal) => meal.id));
+        const transformed = meals.map((meal) => {
+          const nutrients = resolved.get(meal.id)?.totalNutrients ?? ZERO_MEAL_NUTRIENTS;
+          return {
+            meal,
+            name: meal.name ?? '',
+            description: meal.description || undefined,
+            imageUrl: meal.imageUrl || undefined,
+            calories: nutrients.calories,
+            protein: nutrients.protein,
+            carbs: nutrients.carbs,
+            fat: nutrients.fat,
+          };
+        });
         setMealCardsData(transformed);
       } catch (error) {
         console.error('Error transforming meals:', error);
@@ -766,8 +768,7 @@ export function FoodSearchModal({
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    transformMeals();
+    void transformMeals();
   }, [meals]);
 
   const handleMealSelect = (meal: Meal) => {
@@ -890,24 +891,23 @@ export function FoodSearchModal({
     const targetDate = withCurrentTimeOnDay(localCalendarDayDate(logDate ?? new Date()));
     setIsAddingSameAsYesterday(true);
     try {
-      for (const log of yesterdayMealData.logs) {
-        await NutritionService.logFood(
-          log.foodId,
-          targetDate,
-          currentMealType,
-          log.amount,
-          log.portionId
-        );
-      }
+      await NutritionService.logFoods(
+        yesterdayMealData.logs.map((log) => ({
+          foodId: log.foodId,
+          date: targetDate,
+          mealType: currentMealType,
+          amount: log.amount,
+          portionId: log.portionId,
+        }))
+      );
 
       onFoodSelect?.({} as FoodItem);
       onFirstNutritionLog?.();
       onFoodTracked?.();
       closeAfterNested();
-      showSnackbar('success', t('foodSearch.sameAsYesterdaySuccess'));
+      confirmHaptic();
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'FoodSearchModal.handleSameAsYesterday', {
+      void handleError(err, 'FoodSearchModal.handleSameAsYesterday', {
         snackbarMessage: t('foodSearch.sameAsYesterdayError'),
       });
     } finally {
@@ -921,7 +921,6 @@ export function FoodSearchModal({
     onFirstNutritionLog,
     onFoodTracked,
     closeAfterNested,
-    showSnackbar,
     t,
   ]);
 

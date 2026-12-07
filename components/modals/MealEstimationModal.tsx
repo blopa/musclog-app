@@ -14,6 +14,7 @@ import { NutritionService } from '@/database/services/NutritionService';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { totalCarbsForFoodSource } from '@/utils/carbsConvention';
+import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
 
 import { ConfirmationModal } from './ConfirmationModal';
@@ -133,10 +134,12 @@ export function MealEstimationModal({
   };
 
   const confirmDeleteItem = () => {
-    if (itemToDeleteId) {
-      setIdentifiedItems((prev) => prev.filter((item) => item.id !== itemToDeleteId));
-      setItemToDeleteId(null);
+    if (!itemToDeleteId) {
+      return;
     }
+
+    setIdentifiedItems((prev) => prev.filter((item) => item.id !== itemToDeleteId));
+    setItemToDeleteId(null);
   };
 
   const handleConfirmAndLog = async () => {
@@ -155,11 +158,10 @@ export function MealEstimationModal({
         selectedDate,
         selectedMealType
       );
-      showSnackbar('success', t('nutrition.mealEstimation.logged'));
+      confirmHaptic();
       onClose();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'MealEstimationModal.handleConfirmAndLog');
+      void handleError(error, 'MealEstimationModal.handleConfirmAndLog');
       showSnackbar('error', t('nutrition.mealEstimation.logError'));
     }
   };

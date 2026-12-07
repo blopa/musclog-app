@@ -11,7 +11,7 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSensorLink } from '@/hooks/useSensorLink';
 import { connectSensor } from '@/services/devices/sensorActions';
 import { sensorLink } from '@/services/devices/sensorLink';
-import { deviceStatus, isLinkInProgress } from '@/utils/devices/linkMachine';
+import { linkForDevice } from '@/utils/devices/linkMachine';
 import { handleError } from '@/utils/handleError';
 
 type SessionSensorPanelProps = {
@@ -24,12 +24,10 @@ export function SessionSensorPanel({ device, onClose, onManage }: SessionSensorP
   const { t } = useTranslation();
   const { formatNumber } = useFormatAppNumber();
   const link = useSensorLink();
-  const isThisDevice = link.deviceId === device.deviceId;
-  const isConnectedOrTrying = isThisDevice && isLinkInProgress(link);
-  const blockedBy =
-    isThisDevice && link.phase === 'blocked' && link.blockedBy !== 'unsupported'
-      ? link.blockedBy
-      : null;
+  const { status, isConnectedOrTrying, blockedBy, batteryPercent, receiving } = linkForDevice(
+    link,
+    device.deviceId
+  );
 
   const connect = () => {
     connectSensor('workout', device.deviceId).catch((error) =>
@@ -41,14 +39,11 @@ export function SessionSensorPanel({ device, onClose, onManage }: SessionSensorP
     <BottomPopUp visible onClose={onClose} title={sensorTitle(device, t)}>
       <View className="gap-4">
         {blockedBy ? <BluetoothNotice blockedBy={blockedBy} /> : null}
-        <DeviceStatusLabel
-          status={deviceStatus(link, device.deviceId)}
-          receiving={isThisDevice ? link.receiving : false}
-        />
-        {isThisDevice && link.batteryPercent !== null ? (
+        <DeviceStatusLabel status={status} receiving={receiving} />
+        {batteryPercent !== null ? (
           <Text className="text-sm text-text-secondary">
             {t('devices.battery', {
-              percent: formatNumber(link.batteryPercent / 100, {
+              percent: formatNumber(batteryPercent / 100, {
                 style: 'percent',
                 maximumFractionDigits: 0,
               }),

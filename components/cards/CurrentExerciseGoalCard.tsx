@@ -12,6 +12,7 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
+import { inBackground } from '@/utils/inBackground';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
 import { GenericCard } from './GenericCard';
@@ -56,8 +57,7 @@ export function CurrentExerciseGoalCard({
     if (recentAverage1RM != null) {
       setConfirmRecalculateVisible(true);
     } else {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      recalculateBaseline();
+      inBackground(recalculateBaseline(), 'CurrentExerciseGoalCard.recalculateBaseline');
     }
   };
 

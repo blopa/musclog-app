@@ -32,16 +32,8 @@
       "bodyRequired": "Write something before saving",
       "submit": "Save note"
     },
-    "deleteConfirm": {
-      "title": "Delete note?",
-      "message": "This note will be removed permanently. This can't be undone.",
-      "confirm": "Delete"
-    },
-    "createSuccess": "Note saved",
     "createError": "Couldn't save the note",
-    "updateSuccess": "Note updated",
     "updateError": "Couldn't update the note",
-    "duplicateSuccess": "Note duplicated",
     "duplicateError": "Couldn't duplicate the note",
     "deleteSuccess": "Note deleted",
     "deleteError": "Couldn't delete the note"

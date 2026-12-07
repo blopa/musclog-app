@@ -13,7 +13,6 @@
       "instructions": "Plak hieronder je workoutgegevens. Ondersteund: vrije tekst, opsommingen of gestructureerde logboeken.",
       "pasteWorkoutDataPlaceholder": "Plak workoutgegevens hier...",
       "processing": "Verwerken...",
-      "processingData": "Workouts succesvol geïmporteerd.",
       "processingFailed": "Kon de gegevens niet verwerken. Controleer het formaat en probeer het opnieuw.",
       "supportedFormats": "Ondersteunde formaten"
     },

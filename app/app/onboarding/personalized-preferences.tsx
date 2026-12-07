@@ -15,6 +15,7 @@ import { TextInput } from '@/components/theme/TextInput';
 import { type Gender } from '@/database/models/User';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useTheme } from '@/hooks/useTheme';
+import { inBackground } from '@/utils/inBackground';
 import { mergePersonalizedSetup, readPersonalizedSetup } from '@/utils/onboardingDraft';
 import { PERSONALIZED_SETUP_STEPS, PERSONALIZED_STEP } from '@/utils/onboardingRoutes';
 import { setCurrentOnboardingStep } from '@/utils/onboardingService';
@@ -33,24 +34,26 @@ export default function PersonalizedPreferencesScreen() {
 
   useEffect(() => {
     let cancelled = false;
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    readPersonalizedSetup().then((saved) => {
-      if (cancelled) {
-        return;
-      }
+    inBackground(
+      readPersonalizedSetup().then((saved) => {
+        if (cancelled) {
+          return;
+        }
 
-      if (saved.units) {
-        setUnits(saved.units);
-      }
+        if (saved.units) {
+          setUnits(saved.units);
+        }
 
-      if (saved.gender) {
-        setGender(saved.gender);
-      }
+        if (saved.gender) {
+          setGender(saved.gender);
+        }
 
-      if (saved.fullName) {
-        setFullName(saved.fullName);
-      }
-    });
+        if (saved.fullName) {
+          setFullName(saved.fullName);
+        }
+      }),
+      'PersonalizedPreferencesScreen.readPersonalizedSetup'
+    );
 
     return () => {
       cancelled = true;

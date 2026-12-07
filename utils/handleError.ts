@@ -9,6 +9,7 @@ type HandleErrorOptions = {
   snackbarMessage?: string;
   snackbarOptions?: SnackbarOptions;
   consoleMessage?: string;
+  tags?: Record<string, string>;
 };
 
 export async function handleError(
@@ -22,11 +23,16 @@ export async function handleError(
     snackbarMessage,
     snackbarOptions,
     consoleMessage,
+    tags,
   } = options;
 
   if (sendToSentry) {
     // A hint's `data` is never serialized onto the event, so the context must travel as a tag.
-    await captureException(error, { captureContext: { tags: { context } } });
+    try {
+      await captureException(error, { captureContext: { tags: { ...tags, context } } });
+    } catch (reportingError) {
+      console.error('Failed to report error to Sentry:', reportingError);
+    }
   }
 
   if (!isProduction()) {

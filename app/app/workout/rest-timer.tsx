@@ -31,6 +31,7 @@ import {
 } from '@/utils/activeWorkoutStorage';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { hapticBeat, resolveRestSeconds, restPhase } from '@/utils/restTimer';
 import { playRestBeat } from '@/utils/restTimerHaptics';
 import { getWeightUnitI18nKey } from '@/utils/units';
@@ -177,8 +178,7 @@ export default function RestTimerScreen() {
         endAtRef.current = storedEndAt;
 
         if (remaining <= 0) {
-          // eslint-disable-next-line @typescript-eslint/no-floating-promises
-          navigateToNextScreen();
+          inBackground(navigateToNextScreen(), 'RestTimerScreen.navigateToNextScreen');
           return;
         }
 
@@ -190,16 +190,14 @@ export default function RestTimerScreen() {
         const duration = resolveRestSeconds(completedSet.set.restTimeAfter, defaultRestSeconds);
         const endAt = Date.now() + duration * 1000;
         endAtRef.current = endAt;
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        setRestTimerEndAt(workoutLogId, endAt);
+        inBackground(setRestTimerEndAt(workoutLogId, endAt), 'RestTimerScreen.setRestTimerEndAt');
         setInitialRestTime(duration);
         setRestTime(duration);
         setIsTimerReady(true);
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    init();
+    inBackground(init(), 'RestTimerScreen.init');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [completedSet, workoutLogId]);
 
@@ -213,12 +211,16 @@ export default function RestTimerScreen() {
       return;
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    NotificationService.scheduleRestTimerNotification(initialRestTime, workoutLogId);
+    inBackground(
+      NotificationService.scheduleRestTimerNotification(initialRestTime, workoutLogId),
+      'RestTimerScreen.scheduleRestTimerNotification'
+    );
 
     return () => {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      NotificationService.cancelRestTimerNotification();
+      inBackground(
+        NotificationService.cancelRestTimerNotification(),
+        'RestTimerScreen.cancelRestTimerNotification'
+      );
     };
   }, [isLoading, completedSet, initialRestTime, workoutLogId]);
 
@@ -244,10 +246,12 @@ export default function RestTimerScreen() {
     }, 1000);
 
     return () => {
-      if (countdownIntervalRef.current) {
-        clearInterval(countdownIntervalRef.current);
-        countdownIntervalRef.current = null;
+      if (!countdownIntervalRef.current) {
+        return;
       }
+
+      clearInterval(countdownIntervalRef.current);
+      countdownIntervalRef.current = null;
     };
   }, [isLoading, isTimerReady]);
 
@@ -278,13 +282,14 @@ export default function RestTimerScreen() {
   const phase = restPhase(restTime, initialRestTime, restHeadsUpSeconds);
 
   useEffect(() => {
-    if (restTime === 0 && !isLoading && workoutLogId) {
-      const timer = setTimeout(() => {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        navigateToNextScreen();
-      }, 500);
-      return () => clearTimeout(timer);
+    if (restTime !== 0 || isLoading || !workoutLogId) {
+      return;
     }
+
+    const timer = setTimeout(() => {
+      inBackground(navigateToNextScreen(), 'RestTimerScreen.navigateToNextScreen');
+    }, 500);
+    return () => clearTimeout(timer);
   }, [restTime, isLoading, workoutLogId, completedSet, nextSet, router, navigateToNextScreen]);
 
   useEffect(() => {
@@ -303,8 +308,10 @@ export default function RestTimerScreen() {
     setRestTime(remaining);
 
     if (workoutLogId) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      setRestTimerEndAt(workoutLogId, endAtRef.current);
+      inBackground(
+        setRestTimerEndAt(workoutLogId, endAtRef.current),
+        'RestTimerScreen.setRestTimerEndAt'
+      );
     }
 
     const doTask = async () => {
@@ -313,14 +320,12 @@ export default function RestTimerScreen() {
           await workoutLog.updateSet(completedSet.set.id, { restTimeAfter: remaining });
         }
       } catch (err) {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(err, 'rest-timer.handleMinus5s');
+        void handleError(err, 'rest-timer.handleMinus5s');
         console.error('Error saving rest time:', err);
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    doTask();
+    inBackground(doTask(), 'RestTimerScreen.doTask');
   };
 
   const handlePlus5s = () => {
@@ -329,8 +334,10 @@ export default function RestTimerScreen() {
     setRestTime(remaining);
 
     if (workoutLogId) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      setRestTimerEndAt(workoutLogId, endAtRef.current);
+      inBackground(
+        setRestTimerEndAt(workoutLogId, endAtRef.current),
+        'RestTimerScreen.setRestTimerEndAt'
+      );
     }
 
     const doTask = async () => {
@@ -339,20 +346,17 @@ export default function RestTimerScreen() {
           await workoutLog.updateSet(completedSet.set.id, { restTimeAfter: remaining });
         }
       } catch (err) {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(err, 'rest-timer.handlePlus5s');
+        void handleError(err, 'rest-timer.handlePlus5s');
         console.error('Error saving rest time:', err);
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    doTask();
+    inBackground(doTask(), 'RestTimerScreen.doTask');
   };
 
   const handleSkipRest = () => {
     if (workoutLogId) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      navigateToNextScreen();
+      inBackground(navigateToNextScreen(), 'RestTimerScreen.navigateToNextScreen');
     } else {
       router.back();
     }
@@ -497,8 +501,7 @@ export default function RestTimerScreen() {
                     },
                   }}
                   onPress={() => {
-                    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-                    navigateToNextScreen();
+                    inBackground(navigateToNextScreen(), 'RestTimerScreen.navigateToNextScreen');
                   }}
                   ctaLabel={<UpNextLabel />}
                 />
@@ -532,12 +535,14 @@ export default function RestTimerScreen() {
             visible={isEndWorkoutModalVisible}
             onClose={() => setIsEndWorkoutModalVisible(false)}
             onFinishAndSave={async () => {
-              if (workoutLog) {
-                await WorkoutService.completeWorkout(workoutLog.id);
-                router.replace(
-                  `/app/workout/workout-summary?workoutLogId=${workoutLog.id}&showSessionFeedback=1`
-                );
+              if (!workoutLog) {
+                return;
               }
+
+              await WorkoutService.completeWorkout(workoutLog.id);
+              router.replace(
+                `/app/workout/workout-summary?workoutLogId=${workoutLog.id}&showSessionFeedback=1`
+              );
             }}
             onFinishAndDiscard={async () => {
               if (workoutLog) {
@@ -581,8 +586,7 @@ export default function RestTimerScreen() {
                     `/app/workout/workout-summary?workoutLogId=${workoutLog.id}&showSessionFeedback=1`
                   );
                 } catch (err) {
-                  // eslint-disable-next-line @typescript-eslint/no-floating-promises
-                  handleError(err, 'rest-timer.onFinishWorkout');
+                  void handleError(err, 'rest-timer.onFinishWorkout');
                   console.error('Error completing workout:', err);
                 }
               }

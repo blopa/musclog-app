@@ -13,7 +13,6 @@
       "instructions": "Cole seus dados de treino abaixo. Suportado: texto livre, listas com marcadores ou registros estruturados.",
       "pasteWorkoutDataPlaceholder": "Cole dados de treino aqui...",
       "processing": "Processando...",
-      "processingData": "Treinos importados com sucesso.",
       "processingFailed": "Não foi possível processar os dados. Por favor, verifique o formato e tente novamente.",
       "supportedFormats": "Formatos suportados"
     },

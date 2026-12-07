@@ -57,8 +57,7 @@
       "workoutPlanGeneratedWithName": "Senin için {{count}} antrenmanlık {{planName}} oluşturdum! 💪 {{description}} Antrenmandan önce kontrol et.",
       "mealPlanGenerated": "Senin için {{count}} öğünlük 3 günlük bir öğün planı oluşturdum! 🥗 {{description}} Yiyecekleri ve miktarları, onlara güvenmeden önce kontrol et.",
       "trackMealSuccess": "Öğünün için {{count}} malzeme takip ettim: {{ingredients}}. Toplam: {{calories}}.",
-      "trackMealReady": "{{count}} öğünü analiz ettim: {{meals}} (toplam {{calories}}). İncelemek ve kaydetmek için bir öğüne dokun.",
-      "historyCleared": "Sohbet geçmişi temizlendi."
+      "trackMealReady": "{{count}} öğünü analiz ettim: {{meals}} (toplam {{calories}}). İncelemek ve kaydetmek için bir öğüne dokun."
     },
     "aiInstructions": {
       "parseWorkouts": "Antrenmanları ayrıştır ve yapılandırılmış listeyi döndür.",
@@ -117,7 +116,6 @@
       "delete": "Sil",
       "deleteDesc": "Bu mesajı sohbetten kaldır",
       "copied": "Mesaj panoya kopyalandı",
-      "deleted": "Mesaj silindi",
       "report": "Sorun bildir",
       "reportDesc": "Bu yanıtı Musclog'a gönder, böylece inceleyebilelim",
       "reportSubject": "Musclog yapay zekâ yanıtıyla ilgili sorun",

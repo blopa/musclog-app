@@ -2,11 +2,7 @@ import { type Model, Q } from '@nozbe/watermelondb';
 
 import Food from '@/database/models/Food';
 import { fetchMapByIds } from '@/database/queryByIds';
-
-export type FoodDensityUpdate = {
-  foodId: string;
-  gramsPerMl: number;
-};
+import { collapseDensities, type FoodDensityUpdate } from '@/utils/foodDensity';
 
 export function planFoodDensityUpdate(
   food: Food | null | undefined,
@@ -38,19 +34,8 @@ export async function planFoodDensityUpdates(
     Q.where('deleted_at', Q.eq(null))
   );
 
-  const seen = new Set<string>();
-  const updates: Model[] = [];
-  for (const density of densities) {
-    if (seen.has(density.foodId)) {
-      continue;
-    }
-
-    seen.add(density.foodId);
-    const update = planFoodDensityUpdate(foods.get(density.foodId), density.gramsPerMl, now);
-    if (update) {
-      updates.push(update);
-    }
-  }
-
-  return updates;
+  return collapseDensities(densities).flatMap(({ foodId, gramsPerMl }) => {
+    const update = planFoodDensityUpdate(foods.get(foodId), gramsPerMl, now);
+    return update ? [update] : [];
+  });
 }

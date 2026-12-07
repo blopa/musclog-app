@@ -219,8 +219,7 @@ export class AiService {
 
       return { ...config, failover: { candidates: fallbacks } };
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'AiService.getAiConfig');
+      void handleError(error, 'AiService.getAiConfig');
       console.error('[AiService] Error resolving AI config:', error);
       return null;
     }
@@ -235,8 +234,7 @@ export class AiService {
 
       return build ? await build(language) : null;
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'AiService.getAiConfigForProvider');
+      void handleError(error, 'AiService.getAiConfigForProvider');
       console.error('[AiService] Error resolving AI config for provider:', error);
       return null;
     }

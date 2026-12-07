@@ -20,6 +20,7 @@ import { useSessionTotalTime } from '@/hooks/useSessionTotalTime';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
+import { inBackground } from '@/utils/inBackground';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import { formatDuration } from '@/utils/workout';
 
@@ -169,8 +170,7 @@ export default function NewExerciseTransitionScreen() {
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    loadData();
+    inBackground(loadData(), 'ExerciseTransitionScreen.loadData');
   }, [
     params.workoutLogId,
     params.completedExerciseId,
@@ -183,12 +183,12 @@ export default function NewExerciseTransitionScreen() {
   ]);
 
   const handleStartNextExercise = () => {
-    if (params.workoutLogId) {
-      const exerciseId = params.nextExerciseId ? `&exerciseId=${params.nextExerciseId}` : '';
-      router.replace(
-        `/app/workout/workout-session?workoutLogId=${params.workoutLogId}${exerciseId}`
-      );
+    if (!params.workoutLogId) {
+      return;
     }
+
+    const exerciseId = params.nextExerciseId ? `&exerciseId=${params.nextExerciseId}` : '';
+    router.replace(`/app/workout/workout-session?workoutLogId=${params.workoutLogId}${exerciseId}`);
   };
 
   const sessionTime = useSessionTotalTime({

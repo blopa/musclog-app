@@ -51,10 +51,8 @@
       "validation": {
         "nameRequired": "Bir plan adı gir"
       },
-      "saveSuccess": "Antrenman planı kaydedildi",
       "saveError": "Antrenman planı kaydedilemedi",
       "loadError": "Bu plan yüklenemedi",
-      "deleteSuccess": "Antrenman planı silindi",
       "deleteError": "Antrenman planı silinemedi",
       "deleteConfirmation": {
         "title": "Antrenman planı silinsin mi?",
@@ -62,18 +60,12 @@
       }
     },
     "archive": "Arşivle",
-    "archiveSuccess": "Antrenman başarıyla arşivlendi",
+    "archiveSuccess": "Antrenman arşivlendi",
     "archiveError": "Antrenman arşivlenemedi",
-    "duplicateSuccess": "Antrenman başarıyla çoğaltıldı",
     "duplicateError": "Antrenman çoğaltılamadı",
     "shareOpenLink": "Musclog'da aç:",
-    "delete": "Sil",
-    "deleteSuccess": "Antrenman başarıyla silindi",
     "deleteError": "Antrenman silinemedi",
-    "deleteConfirmation": {
-      "title": "Antrenmanı sil",
-      "message": "\"{{name}}\" antrenmanını silmek istediğinden emin misin? Bu işlem geri alınamaz."
-    },
+    "deleteSuccess": "Antrenman silindi",
     "searchPlaceholder": "Antrenmanlarda ara...",
     "noSearchResults": "Antrenman bulunamadı",
     "noSearchResultsDescription": "\"{{query}}\" ile eşleşen antrenman yok",
@@ -207,9 +199,7 @@
       "title": "Şablondan antrenmanlar oluştur",
       "message": "Bu, programdaki her gün için ayrı antrenman şablonları oluşturacak. Her antrenman, o gün için belirtilen egzersizleri, setleri ve tekrarları içerecek.",
       "confirm": "Antrenmanları oluştur",
-      "cancel": "İptal",
-      "successMessage": "Antrenmanlar başarıyla oluşturuldu",
-      "successMessageWithPlan": "{{planName}} {{count}} antrenmanla oluşturuldu"
+      "cancel": "İptal"
     },
     "externalPlan": {
       "title": "ChatGPT ya da Claude ile oluştur",
@@ -260,7 +250,6 @@
       "preferencesLabel": "Tercihlerin",
       "preferencesPlaceholder": "Ör. Kas yapmak istiyorum, haftada 4 gün çalışabilirim, tam donanımlı bir salona erişimim var, orta seviye bir sporcuyum...",
       "generateButton": "Plan oluştur",
-      "successMessageWithPlan": "{{planName}}, {{count}} antrenmanla hazır.",
       "errorMessage": "Plan oluşturulamadı. Lütfen tekrar dene.",
       "aiNotConfigured": "Yapay zekâ özellikleri ayarlanmadı. Ayarlar'a bir Gemini ya da OpenAI API anahtarı ekle.",
       "reviewIntro": "Planı oku ve sana uygun olup olmadığını kontrol et. “Planı kaydet”e dokunana kadar hiçbir şey kaydedilmez.",

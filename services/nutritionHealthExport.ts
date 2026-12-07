@@ -15,6 +15,7 @@ import { decryptOptionalString } from '@/database/encryptionHelpers';
 import type NutritionLog from '@/database/models/NutritionLog';
 import { NutritionHealthRepository } from '@/database/repositories/NutritionHealthRepository';
 import { handleError } from '@/utils/handleError';
+import { createKeyedSerialQueue } from '@/utils/serialQueue';
 
 import {
   deleteNutritionLogsFromHealthConnect,
@@ -26,23 +27,14 @@ function hasHealthPlatform(): boolean {
   return Platform.OS === 'android' || Platform.OS === 'ios';
 }
 
-const pendingExports = new Map<string, Promise<void>>();
+const platformWrites = createKeyedSerialQueue();
 
 export async function exportLogToHealthPlatform(log: NutritionLog, label: string): Promise<void> {
   if (!hasHealthPlatform()) {
     return;
   }
 
-  const previous = pendingExports.get(log.id) ?? Promise.resolve();
-  const current = previous.then(() => exportCurrentLog(log, label));
-  pendingExports.set(log.id, current);
-  try {
-    await current;
-  } finally {
-    if (pendingExports.get(log.id) === current) {
-      pendingExports.delete(log.id);
-    }
-  }
+  await platformWrites.run([log.id], () => exportCurrentLog(log, label));
 }
 
 async function exportCurrentLog(log: NutritionLog, label: string): Promise<void> {
@@ -86,16 +78,14 @@ async function exportCurrentLog(log: NutritionLog, label: string): Promise<void>
         try {
           await deleteNutritionLogsFromHealthConnect([result.externalId]);
         } catch (cleanupError) {
-          // eslint-disable-next-line @typescript-eslint/no-floating-promises
-          handleError(cleanupError, `${label}.cleanupUntrackedMirror`);
+          void handleError(cleanupError, `${label}.cleanupUntrackedMirror`);
         }
 
         throw idPersistenceError;
       }
     }
   } catch (err) {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    handleError(err, label);
+    void handleError(err, label);
   }
 }
 
@@ -114,17 +104,19 @@ export async function removeLogsFromHealthPlatform(
     return;
   }
 
-  // eslint-disable-next-line @typescript-eslint/await-thenable
-  await Promise.all(logs.map((log) => pendingExports.get(log.id)));
-  const externalIds = logs.flatMap((log) => (log.externalId ? [log.externalId] : []));
-  if (externalIds.length === 0) {
-    return;
-  }
+  await platformWrites.run(
+    logs.map((log) => log.id),
+    async () => {
+      const externalIds = logs.flatMap((log) => (log.externalId ? [log.externalId] : []));
+      if (externalIds.length === 0) {
+        return;
+      }
 
-  try {
-    await deleteNutritionLogsFromHealthConnect(externalIds);
-  } catch (err) {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    handleError(err, label);
-  }
+      try {
+        await deleteNutritionLogsFromHealthConnect(externalIds);
+      } catch (err) {
+        void handleError(err, label);
+      }
+    }
+  );
 }

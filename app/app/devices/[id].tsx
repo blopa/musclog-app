@@ -30,7 +30,8 @@ import { useSensorLink } from '@/hooks/useSensorLink';
 import { useTheme } from '@/hooks/useTheme';
 import { connectSensor } from '@/services/devices/sensorActions';
 import { sensorLink } from '@/services/devices/sensorLink';
-import { deviceStatus, isLinkInProgress } from '@/utils/devices/linkMachine';
+import { systemConfirmsCopy } from '@/utils/clipboardFeedback';
+import { linkForDevice } from '@/utils/devices/linkMachine';
 import { handleError } from '@/utils/handleError';
 
 const NAME_MAX_LENGTH = 40;
@@ -69,32 +70,26 @@ export default function DeviceScreen() {
 function DeviceDetail({ device }: { device: BleDevice }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const { showSnackbar } = useSnackbar();
   const { formatNumber } = useFormatAppNumber();
+  const { showSnackbar } = useSnackbar();
   const link = useSensorLink();
   const lastUsed = useLastUsedLabel(device.lastConnectedAt);
   const [panel, setPanel] = useState<'rename' | 'forget' | 'preview' | null>(null);
   const [draft, setDraft] = useState('');
   const [openSection, setOpenSection] = useState<'help' | 'technical' | null>(null);
 
-  const isThisDevice = link.deviceId === device.deviceId;
-  const status = deviceStatus(link, device.deviceId);
-  const isConnectedOrTrying = isThisDevice && isLinkInProgress(link);
+  const { status, isConnectedOrTrying, blockedBy, batteryPercent, receiving, lastError } =
+    linkForDevice(link, device.deviceId);
   const title = sensorTitle(device, t);
   const battery =
-    isThisDevice && link.batteryPercent !== null
+    batteryPercent !== null
       ? t('devices.battery', {
-          percent: formatNumber(link.batteryPercent / 100, {
+          percent: formatNumber(batteryPercent / 100, {
             style: 'percent',
             maximumFractionDigits: 0,
           }),
         })
       : null;
-  const blockedBy =
-    isThisDevice && link.phase === 'blocked' && link.blockedBy !== 'unsupported'
-      ? link.blockedBy
-      : null;
-  const lastProblem = isThisDevice ? link.lastError : null;
 
   const toggle = (section: 'help' | 'technical') => () =>
     setOpenSection((current) => (current === section ? null : section));
@@ -140,7 +135,11 @@ function DeviceDetail({ device }: { device: BleDevice }) {
 
   const copyId = () => {
     Clipboard.setStringAsync(device.deviceId)
-      .then(() => showSnackbar('success', t('devices.detail.copied')))
+      .then(() => {
+        if (!systemConfirmsCopy()) {
+          showSnackbar('success', t('devices.detail.copied'));
+        }
+      })
       .catch((error) => handleError(error, 'devices.copyId'));
   };
 
@@ -189,7 +188,7 @@ function DeviceDetail({ device }: { device: BleDevice }) {
     <View className="gap-4">
       {blockedBy ? <BluetoothNotice blockedBy={blockedBy} /> : null}
       <View className="gap-3 rounded-card border border-border-light bg-bg-tint p-4">
-        <DeviceStatusLabel status={status} receiving={isThisDevice ? link.receiving : false} />
+        <DeviceStatusLabel status={status} receiving={receiving} />
         <Text className="text-sm text-text-secondary">
           {[battery, lastUsed].filter(Boolean).join(' · ')}
         </Text>
@@ -239,7 +238,7 @@ function DeviceDetail({ device }: { device: BleDevice }) {
             <TextButton label={t('devices.detail.copy')} onPress={copyId} />
             <TechnicalRow
               label={t('devices.detail.lastProblem')}
-              value={lastProblem ?? t('devices.detail.noProblem')}
+              value={lastError ?? t('devices.detail.noProblem')}
             />
             {__DEV__ ? (
               <TextButton

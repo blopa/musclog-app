@@ -53,6 +53,7 @@ import { refreshAllNotifications } from '@/services/notificationRefresh';
 import { NotificationService } from '@/services/NotificationService';
 import { isBarLoadedEquipment } from '@/utils/gym';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import {
   activeWorkoutClock,
   type ActiveWorkoutUpdateSeconds,
@@ -187,12 +188,14 @@ export default function WorkoutSessionScreen() {
   );
   useEffect(() => {
     if (workoutLog && !workoutLog.completedAt) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      NotificationService.updateActiveWorkoutNotification(
-        workoutLog.workoutName || t('freeTraining.title'),
-        notificationDuration,
-        session.currentSetData?.exercise.name,
-        workoutLog.id
+      inBackground(
+        NotificationService.updateActiveWorkoutNotification(
+          workoutLog.workoutName || t('freeTraining.title'),
+          notificationDuration,
+          session.currentSetData?.exercise.name,
+          workoutLog.id
+        ),
+        'WorkoutSessionScreen.updateActiveWorkoutNotification'
       );
     }
   }, [workoutLog, notificationDuration, session.currentSetData?.exercise.name, t]);
@@ -208,25 +211,33 @@ export default function WorkoutSessionScreen() {
   }, [unfinishedLogId, unfinishedDone, resolvedSetCount, unfinishedName]);
   useEffect(() => {
     if (workoutLog?.id && !workoutLog.completedAt) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      NotificationService.scheduleWorkoutDurationWarning(workoutLog.startedAt);
+      inBackground(
+        NotificationService.scheduleWorkoutDurationWarning(workoutLog.startedAt),
+        'WorkoutSessionScreen.scheduleWorkoutDurationWarning'
+      );
     }
 
     return () => {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      NotificationService.dismissActiveWorkoutNotification();
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      NotificationService.cancelWorkoutDurationWarning();
+      inBackground(
+        NotificationService.dismissActiveWorkoutNotification(),
+        'WorkoutSessionScreen.dismissActiveWorkoutNotification'
+      );
+      inBackground(
+        NotificationService.cancelWorkoutDurationWarning(),
+        'WorkoutSessionScreen.cancelWorkoutDurationWarning'
+      );
     };
   }, [workoutLog?.id, workoutLog?.completedAt, workoutLog?.startedAt]);
   useEffect(() => {
-    if (workoutLog?.completedAt) {
-      void NotificationService.cancelUnfinishedWorkoutReminder();
-      void refreshAllNotifications().catch(() => undefined);
-      router.replace(
-        `/app/workout/workout-summary?workoutLogId=${workoutLog.id}${params.showFeedback === '1' ? '&showSessionFeedback=1' : ''}`
-      );
+    if (!workoutLog?.completedAt) {
+      return;
     }
+
+    void NotificationService.cancelUnfinishedWorkoutReminder();
+    void refreshAllNotifications().catch(() => undefined);
+    router.replace(
+      `/app/workout/workout-summary?workoutLogId=${workoutLog.id}${params.showFeedback === '1' ? '&showSessionFeedback=1' : ''}`
+    );
   }, [workoutLog?.completedAt, workoutLog?.id, params.showFeedback, router]);
 
   const close = () => setPanel(null);
@@ -292,8 +303,7 @@ export default function WorkoutSessionScreen() {
 
       await refresh();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'workout-session.warmups', {
+      void handleError(error, 'workout-session.warmups', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {
@@ -345,8 +355,7 @@ export default function WorkoutSessionScreen() {
           onClose={close}
           workoutLogId={workoutLog.id}
           onAdded={() => {
-            // eslint-disable-next-line @typescript-eslint/no-floating-promises
-            refresh();
+            inBackground(refresh(), 'WorkoutSessionScreen.refresh');
             close();
           }}
         />

@@ -2,6 +2,8 @@
   "snackbar": {
     "view": "Pokaż",
     "retry": "Ponów",
+    "undo": "Cofnij",
+    "undoFailed": "Nie udało się cofnąć",
     "ok": "OK",
     "syncedRecords_one": "Zsynchronizowano {{count}} rekord zdrowia.",
     "syncedRecords_other": "Zsynchronizowano {{count}} rekordów zdrowia.",

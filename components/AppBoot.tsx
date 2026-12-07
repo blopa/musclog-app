@@ -118,8 +118,9 @@ export function AppBoot() {
       .then(async () => {
         const activeWorkoutLogId = await getActiveWorkoutLogId();
         if (!activeWorkoutLogId) {
-          // eslint-disable-next-line @typescript-eslint/no-floating-promises
-          NotificationService.dismissActiveWorkoutNotification();
+          void NotificationService.dismissActiveWorkoutNotification().catch((error: unknown) =>
+            captureBootException(error, 'NotificationService.dismissActiveWorkoutNotification')
+          );
         }
 
         await waitForDbReady();
@@ -173,8 +174,7 @@ export function AppBoot() {
     getLastNotificationResponseAsync()
       .then((response) => {
         if (response) {
-          // eslint-disable-next-line @typescript-eslint/no-floating-promises
-          handleNotificationResponse(response);
+          return handleNotificationResponse(response);
         }
       })
       .catch((err: unknown) => captureBootException(err, 'NotificationService.coldStartResponse'));

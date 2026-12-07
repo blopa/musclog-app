@@ -19,10 +19,12 @@ export function LockScreen({ title, description }: LockScreenProps) {
   const asked = useRef(false);
 
   useEffect(() => {
-    if (!asked.current) {
-      asked.current = true;
-      void unlock();
+    if (asked.current) {
+      return;
     }
+
+    asked.current = true;
+    void unlock();
   }, [unlock]);
 
   return (

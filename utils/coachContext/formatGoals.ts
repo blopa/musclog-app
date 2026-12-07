@@ -17,10 +17,17 @@ export type OneRmGoal = {
   targetDate: string | null;
 };
 
+export type BodyTargets = {
+  weightKg: number | null;
+  bodyFatPercent: number | null;
+  date: string | null;
+};
+
 export type GoalsInput = {
   units: Units;
   targets: GoalTargets | null;
   eatingPhase: string | null;
+  bodyTargets: BodyTargets | null;
   fitnessGoal: string | null;
   weightGoal: string | null;
   oneRmGoals: OneRmGoal[];
@@ -33,6 +40,10 @@ const HEADING = 'Goals, from the app (use only these numbers and goals):';
 
 function whole(value: number): number {
   return Math.round(value);
+}
+
+function oneDecimal(value: number): number {
+  return Math.round(value * 10) / 10;
 }
 
 function shortLines(input: GoalsInput): string[] {
@@ -54,6 +65,23 @@ function shortLines(input: GoalsInput): string[] {
 
   if (input.weightGoal) {
     lines.push(`- Weight goal: ${input.weightGoal}.`);
+  }
+
+  if (input.bodyTargets) {
+    const { weightKg, bodyFatPercent, date } = input.bodyTargets;
+    if (weightKg != null) {
+      lines.push(
+        `- Target body weight: ${oneDecimal(kgToDisplay(weightKg, input.units))} ${getWeightUnit(input.units)}.`
+      );
+    }
+
+    if (bodyFatPercent != null) {
+      lines.push(`- Target body fat: ${oneDecimal(bodyFatPercent)}%.`);
+    }
+
+    if (date != null) {
+      lines.push(`- Nutrition goal deadline: ${date}.`);
+    }
   }
 
   return lines;

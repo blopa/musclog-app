@@ -45,10 +45,12 @@ function main() {
   });
 
   child.on('close', (code) => {
-    if (!hasExported) {
-      console.log(`[export-web-wrapper] Process closed with code ${code}`);
-      process.exit(code || 0);
+    if (hasExported) {
+      return;
     }
+
+    console.log(`[export-web-wrapper] Process closed with code ${code}`);
+    process.exit(code || 0);
   });
 }
 

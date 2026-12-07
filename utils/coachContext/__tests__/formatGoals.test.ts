@@ -8,6 +8,7 @@ const BASE: GoalsInput = {
   units: 'metric',
   targets: { calories: 2400, protein: 180, carbs: 220, fat: 70, fiber: 30 },
   eatingPhase: 'cut',
+  bodyTargets: null,
   fitnessGoal: 'hypertrophy',
   weightGoal: 'lose',
   oneRmGoals: [],
@@ -89,6 +90,26 @@ describe('formatGoals', () => {
     });
 
     expect(text?.long).toContain('- 1RM goal: Bench Press, to 220 lbs.');
+  });
+
+  it('formats a saved weight target in the display units and omits an unset deadline', () => {
+    const text = formatGoals({
+      ...BASE,
+      units: 'imperial',
+      bodyTargets: { weightKg: 80, bodyFatPercent: null, date: null },
+    });
+
+    expect(text?.short).toContain('- Target body weight: 176.4 lbs.');
+    expect(text?.short).not.toContain('deadline');
+  });
+
+  it('rounds a saved body fat target to one decimal', () => {
+    const text = formatGoals({
+      ...BASE,
+      bodyTargets: { weightKg: null, bodyFatPercent: 17.499999, date: null },
+    });
+
+    expect(text?.short).toContain('- Target body fat: 17.5%.');
   });
 
   it('omits calories when there are no targets', () => {

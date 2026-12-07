@@ -71,6 +71,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useSpeechAvailability } from '@/hooks/useSpeechAvailability';
 import { useTheme } from '@/hooks/useTheme';
 import { syncAppIconWithTheme } from '@/services/themeAppIcon';
+import { inBackground } from '@/utils/inBackground';
 import {
   binaryToSelectedMacros,
   NUTRITION_DISPLAY_MACROS,
@@ -207,21 +208,27 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
     }
 
     const available = currentAvailableHomeActions();
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    SettingsService.getNutritionDisplay().then((binary) => {
-      setSelectedMacros(binaryToSelectedMacros(binary));
-    });
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    SettingsService.getHomeSummaryCard().then(setHomeSummaryCard);
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    SettingsService.getHomeActions().then((raw) => {
-      const stored = parseHomeActions(raw);
-      const reconciled = reconcileHomeActions(stored, available);
-      setSelectedHomeActions(reconciled);
-      if (reconciled !== stored) {
-        void SettingsService.setHomeActions(reconciled);
-      }
-    });
+    inBackground(
+      SettingsService.getNutritionDisplay().then((binary) => {
+        setSelectedMacros(binaryToSelectedMacros(binary));
+      }),
+      'VisualSettingsModal.SettingsService.getNutritionDisplay'
+    );
+    inBackground(
+      SettingsService.getHomeSummaryCard().then(setHomeSummaryCard),
+      'VisualSettingsModal.SettingsService.getHomeSummaryCard'
+    );
+    inBackground(
+      SettingsService.getHomeActions().then((raw) => {
+        const stored = parseHomeActions(raw);
+        const reconciled = reconcileHomeActions(stored, available);
+        setSelectedHomeActions(reconciled);
+        if (reconciled !== stored) {
+          void SettingsService.setHomeActions(reconciled);
+        }
+      }),
+      'VisualSettingsModal.SettingsService.getHomeActions'
+    );
   }, [visible]);
 
   const handleThemeChange = async (option: ThemeOption) => {
@@ -331,8 +338,7 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
           title: getItemLabel(item),
           description: getItemDescription(item),
           onPress: () => {
-            // eslint-disable-next-line @typescript-eslint/no-floating-promises
-            setNavSlot(activeSlot, item);
+            inBackground(setNavSlot(activeSlot, item), 'VisualSettingsModal.setNavSlot');
           },
         }))
       : [];

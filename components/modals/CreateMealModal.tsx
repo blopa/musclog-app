@@ -10,6 +10,7 @@ import { getMealTypeOptions } from '@/components/nutrition/mealTypeOptions';
 import { OptionsSelector } from '@/components/OptionsSelector';
 import { ServingSizeSelector } from '@/components/ServingSizeSelector';
 import { Button } from '@/components/theme/Button';
+import { FieldError } from '@/components/theme/FieldError';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { StepperInput } from '@/components/theme/StepperInput';
 import { TextInput } from '@/components/theme/TextInput';
@@ -18,14 +19,15 @@ import type { MealType } from '@/database/models';
 import Food from '@/database/models/Food';
 import Meal from '@/database/models/Meal';
 import {
-  type MealNutritionBasis,
-  MealService,
-  RecipeNestingError,
-} from '@/database/services/MealService';
+  buildIngredientFromFood,
+  buildIngredientFromRecipe,
+} from '@/database/services/mealIngredientBuilders';
+import { MealService, RecipeNestingError } from '@/database/services/MealService';
 import { NutritionService } from '@/database/services/NutritionService';
 import { syncMealPortionFromForm } from '@/database/services/syncMealPortionFromForm';
 import { useEditMealIngredients } from '@/hooks/useEditMealIngredients';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
+import { useFieldErrors } from '@/hooks/useFieldErrors';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeyedState } from '@/hooks/useKeyedState';
@@ -35,13 +37,13 @@ import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
 import { localCalendarDayDate, withCurrentTimeOnDay } from '@/utils/calendarDate';
+import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { deleteMealImage, saveMealImage } from '@/utils/file';
 import { VOLUME_UNIT_LABEL_KEYS } from '@/utils/foodAmountEntry';
 import { pickAndCropImageFromGallery } from '@/utils/galleryImagePicker';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import {
-  buildIngredientFromFood,
-  buildIngredientFromRecipe,
   type FoodIngredient,
   type Ingredient,
   NESTING_ERROR_KEYS,
@@ -49,6 +51,7 @@ import {
   sumIngredientMacros,
   toSaveIngredients,
 } from '@/utils/mealIngredients';
+import type { MealNutritionBasis } from '@/utils/recipeGraph';
 import { displayToGrams, getMassUnitLabel, gramsToDisplay } from '@/utils/unitConversion';
 
 import { type AddedFood, type AddedRecipe, AddFoodItemToMealModal } from './AddFoodItemToMealModal';
@@ -96,7 +99,13 @@ export function CreateMealModal({
   const stepDisplay = units === 'imperial' ? 0.5 : 10;
   const stepAmount = units === 'imperial' ? displayToGrams(0.5, units) : 10;
   const { showSnackbar } = useSnackbar();
-  const [mealName, setMealName] = useKeyedState<string>(() => meal?.name ?? '', [meal]);
+  const [mealName, setMealNameValue] = useKeyedState<string>(() => meal?.name ?? '', [meal]);
+  const { errors, validate, clearError } = useFieldErrors<'name' | 'ingredients'>(visible);
+  const setMealName = (value: string) => {
+    setMealNameValue(value);
+    clearError('name');
+  };
+
   const [mealDescription, setMealDescription] = useKeyedState<string>(
     () => meal?.description ?? '',
     [meal]
@@ -157,35 +166,33 @@ export function CreateMealModal({
   const { ingredients, setIngredients } = useEditMealIngredients(isQuickTrack ? undefined : meal);
 
   useEffect(() => {
-    if (visible && !meal) {
-      if (!initialFoods || initialFoods.length === 0) {
-        setIngredients([]);
-        return;
-      }
+    if (!visible || meal) {
+      return;
+    }
 
-      let cancelled = false;
+    if (!initialFoods || initialFoods.length === 0) {
+      setIngredients([]);
+      return;
+    }
 
+    let cancelled = false;
+
+    inBackground(
       Promise.all(
         initialFoods.map((item: { food: Food; amount: number }) =>
           buildIngredientFromFood(item.food, item.amount, t('meals.unknownFood'))
         )
-      )
-        .then((newIngredients) => {
-          if (!cancelled) {
-            setIngredients(newIngredients);
-          }
-        })
-        .catch((error) => {
-          // eslint-disable-next-line @typescript-eslint/no-floating-promises
-          handleError(error, 'CreateMealModal.prefillIngredients', {
-            showSnackbar: false,
-          });
-        });
+      ).then((newIngredients) => {
+        if (!cancelled) {
+          setIngredients(newIngredients);
+        }
+      }),
+      'CreateMealModal.prefillIngredients'
+    );
 
-      return () => {
-        cancelled = true;
-      };
-    }
+    return () => {
+      cancelled = true;
+    };
   }, [visible, initialFoods, meal, setIngredients, t]);
 
   const totalMealGrams = useMemo(
@@ -287,11 +294,13 @@ export function CreateMealModal({
   };
 
   const confirmRemoveIngredient = () => {
-    if (ingredientToRemoveId) {
-      removeIngredient(ingredientToRemoveId);
-      setIngredientToRemoveId(null);
-      setIsConfirmationModalVisible(false);
+    if (!ingredientToRemoveId) {
+      return;
     }
+
+    removeIngredient(ingredientToRemoveId);
+    setIngredientToRemoveId(null);
+    setIsConfirmationModalVisible(false);
   };
 
   const cancelRemoveIngredient = () => {
@@ -330,8 +339,7 @@ export function CreateMealModal({
       onSave?.();
       nested.closeAfterNested();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'CreateMealModal.handleDeleteMeal', {
+      void handleError(error, 'CreateMealModal.handleDeleteMeal', {
         snackbarMessage: t('common.deleteFailed'),
       });
     } finally {
@@ -350,13 +358,11 @@ export function CreateMealModal({
   };
 
   const handleTrack = async () => {
-    if (ingredients.length === 0) {
-      showSnackbar('error', t('food.quickTrackMeal.addOneIngredient'));
-      return;
-    }
-
-    if (saveToMyMeals && !mealName.trim()) {
-      showSnackbar('error', t('food.quickTrackMeal.mealNameRequired'));
+    const isValid = validate({
+      ingredients: ingredients.length === 0 && t('food.quickTrackMeal.addOneIngredient'),
+      name: saveToMyMeals && !mealName.trim() && t('food.quickTrackMeal.mealNameRequired'),
+    });
+    if (!isValid) {
       return;
     }
 
@@ -407,10 +413,9 @@ export function CreateMealModal({
       }
 
       onClose();
-      showSnackbar('success', t('food.quickTrackMeal.successMessage'));
+      confirmHaptic();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'CreateMealModal.handleTrack', {
+      void handleError(error, 'CreateMealModal.handleTrack', {
         snackbarMessage: t('food.quickTrackMeal.errorMessage'),
       });
     } finally {
@@ -428,8 +433,7 @@ export function CreateMealModal({
       const permanentUri = await saveMealImage(croppedPath, imageUrl);
       setImageUrl(permanentUri);
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'CreateMealModal.handlePickImage', {
+      void handleError(error, 'CreateMealModal.handlePickImage', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     }
@@ -444,13 +448,11 @@ export function CreateMealModal({
   };
 
   const handleSave = async () => {
-    if (!mealName.trim()) {
-      showSnackbar('error', t('food.createMeal.mealNameRequired'));
-      return;
-    }
-
-    if (ingredients.length === 0) {
-      showSnackbar('error', t('food.createMeal.ingredientsRequired'));
+    const isValid = validate({
+      name: !mealName.trim() && t('food.createMeal.mealNameRequired'),
+      ingredients: ingredients.length === 0 && t('food.createMeal.ingredientsRequired'),
+    });
+    if (!isValid) {
       return;
     }
 
@@ -486,8 +488,7 @@ export function CreateMealModal({
         return;
       }
 
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'CreateMealModal.handleSave', {
+      void handleError(error, 'CreateMealModal.handleSave', {
         snackbarMessage: t('food.createMeal.saveFailed'),
       });
     } finally {
@@ -547,9 +548,9 @@ export function CreateMealModal({
         selectedRecipes.map((item) => buildIngredientFromRecipe(item.meal, item.amountGrams))
       );
       setIngredients((prev) => [...prev, ...newIngredients]);
+      clearError('ingredients');
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'CreateMealModal.handleAddRecipes', {
+      void handleError(error, 'CreateMealModal.handleAddRecipes', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     }
@@ -572,10 +573,10 @@ export function CreateMealModal({
         )
       );
       setIngredients((prev) => [...prev, ...newIngredients]);
+      clearError('ingredients');
       setIsAddFoodVisible(false);
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'CreateMealModal.handleAddFoods', {
+      void handleError(error, 'CreateMealModal.handleAddFoods', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     }
@@ -628,6 +629,7 @@ export function CreateMealModal({
               label={t('food.createMeal.mealName')}
               value={mealName}
               onChangeText={setMealName}
+              error={errors.name}
               placeholder={t('food.createMeal.mealNamePlaceholder')}
             />
 
@@ -935,6 +937,7 @@ export function CreateMealModal({
               onPress={() => setIsAddFoodVisible(true)}
               style={{ marginTop: theme.spacing.padding.sm }}
             />
+            <FieldError message={errors.ingredients} />
           </View>
         </View>
 
@@ -1057,7 +1060,10 @@ export function CreateMealModal({
               </View>
               <Switch
                 value={saveToMyMeals}
-                onValueChange={setSaveToMyMeals}
+                onValueChange={(value) => {
+                  setSaveToMyMeals(value);
+                  clearError('name');
+                }}
                 trackColor={{
                   false: theme.colors.background.ink10,
                   true: theme.colors.accent.primary40,
@@ -1074,6 +1080,7 @@ export function CreateMealModal({
                   label={t('food.quickTrackMeal.mealName')}
                   value={mealName}
                   onChangeText={setMealName}
+                  error={errors.name}
                   placeholder={t('food.quickTrackMeal.mealNamePlaceholder')}
                 />
                 <View style={{ marginTop: theme.spacing.margin.lg }}>

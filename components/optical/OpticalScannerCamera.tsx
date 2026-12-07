@@ -92,10 +92,12 @@ function ScannerCamera({
   const hasAutoAskedRef = useRef(false);
 
   useEffect(() => {
-    if (active && !hasPermission && !hasAutoAskedRef.current) {
-      hasAutoAskedRef.current = true;
-      void requestPermission();
+    if (!active || hasPermission || hasAutoAskedRef.current) {
+      return;
     }
+
+    hasAutoAskedRef.current = true;
+    void requestPermission();
   }, [active, hasPermission, requestPermission]);
 
   const hasTorch = device?.hasTorch ?? false;

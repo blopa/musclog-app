@@ -96,8 +96,7 @@ export function WorkoutImportModal({ visible, onClose }: WorkoutImportModalProps
       try {
         await WorkoutImportService.undoBatch(batchId);
       } catch (error) {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(error, 'WorkoutImportModal.undo');
+        void handleError(error, 'WorkoutImportModal.undo');
       }
 
       setPanel({ kind: 'none' });

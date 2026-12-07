@@ -29,8 +29,6 @@
     "mealDescriptionPlaceholder": "np. owsianka z bananem, 2 jajka, kawa z mlekiem",
     "pasteNutritionDataPlaceholder": "Wklej tutaj dane żywieniowe...",
     "processing": "Przetwarzanie...",
-    "processingData": "Dane żywieniowe zaimportowano.",
-    "processingDescription": "Opis został przetworzony.",
     "processingFailed": "Nie udało się przetworzyć danych. Sprawdź format i spróbuj ponownie.",
     "protein": "Białko",
     "retrospectiveExample": "np. Śniadanie: owsianka i banan. Obiad: sałatka z kurczakiem. Kolacja: makaron z warzywami.",
@@ -119,7 +117,6 @@
       "addItem": "Dodaj pozycję",
       "confirmAndLog": "Potwierdź i zapisz posiłek",
       "retake": "Zrób ponownie",
-      "logged": "Zapisano posiłek",
       "logError": "Nie udało się zapisać tego posiłku. Spróbuj ponownie."
     },
     "index": {

@@ -51,10 +51,12 @@ export function useCycleMoods(enabled = true) {
               setError(false);
             })
             .catch(() => {
-              if (current === token) {
-                setLoading(false);
-                setError(true);
+              if (current !== token) {
+                return;
               }
+
+              setLoading(false);
+              setError(true);
             });
         },
         error: () => {

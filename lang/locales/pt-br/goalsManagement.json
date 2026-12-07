@@ -32,6 +32,8 @@
       "deleteGoal": "Excluir meta",
       "deleteGoalDesc": "Remover esta meta do histórico",
       "subtitleFormat": "{{calories}} • {{phase}} • Meta {{targetWeight}} {{unit}}",
+      "goalName": "{{phase}} • {{date}}",
+      "goalNameWithMode": "{{mode}} • {{phase}} • {{date}}",
       "phaseCut": "Definição",
       "phaseMaintain": "Manutenção",
       "phaseBulk": "Volume"

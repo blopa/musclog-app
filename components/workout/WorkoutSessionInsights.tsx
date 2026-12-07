@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import { InfoCard } from '@/components/cards/InfoCard';
 import { useWorkoutFueling } from '@/hooks/useWorkoutFueling';
 import { getDismissedInsights, setInsightDismissed } from '@/utils/activeWorkoutStorage';
+import { inBackground } from '@/utils/inBackground';
 
 export function WorkoutSessionInsights({ logId, startedAt }: { logId: string; startedAt: number }) {
   const { t } = useTranslation();
@@ -13,12 +14,14 @@ export function WorkoutSessionInsights({ logId, startedAt }: { logId: string; st
   const [dismissed, setDismissed] = useState(false);
   useEffect(() => {
     let live = true;
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    getDismissedInsights(logId).then((value) => {
-      if (live) {
-        setDismissed(!!value.fueling);
-      }
-    });
+    inBackground(
+      getDismissedInsights(logId).then((value) => {
+        if (live) {
+          setDismissed(!!value.fueling);
+        }
+      }),
+      'WorkoutSessionInsights.getDismissedInsights'
+    );
     return () => {
       live = false;
     };

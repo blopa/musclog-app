@@ -51,10 +51,8 @@
       "validation": {
         "nameRequired": "Introduce un nombre para el plan"
       },
-      "saveSuccess": "Plan de entrenamiento guardado",
       "saveError": "No se pudo guardar el plan",
       "loadError": "No se pudo cargar este plan",
-      "deleteSuccess": "Plan de entrenamiento eliminado",
       "deleteError": "No se pudo eliminar el plan",
       "deleteConfirmation": {
         "title": "¿Eliminar plan de entrenamiento?",
@@ -62,18 +60,12 @@
       }
     },
     "archive": "Archivar",
-    "archiveSuccess": "Entrenamiento archivado con éxito",
+    "archiveSuccess": "Entrenamiento archivado",
     "archiveError": "Error al archivar el entrenamiento",
-    "duplicateSuccess": "Entrenamiento duplicado con éxito",
     "duplicateError": "Error al duplicar el entrenamiento",
     "shareOpenLink": "Abrir en Musclog:",
-    "delete": "Eliminar",
-    "deleteSuccess": "Entrenamiento eliminado con éxito",
     "deleteError": "Error al eliminar el entrenamiento",
-    "deleteConfirmation": {
-      "title": "Eliminar Entrenamiento",
-      "message": "¿Estás seguro de que deseas eliminar \"{{name}}\"? Esta acción no se puede deshacer."
-    },
+    "deleteSuccess": "Entrenamiento eliminado",
     "searchPlaceholder": "Buscar entrenamientos...",
     "noSearchResults": "No se encontraron entrenamientos",
     "noSearchResultsDescription": "Ningún entrenamiento coincide con \"{{query}}\"",
@@ -207,9 +199,7 @@
       "title": "Crear Entrenamientos desde Plantilla",
       "message": "Esto creará plantillas de entrenamiento separadas para cada día de este programa. Cada entrenamiento incluirá los ejercicios, series y repeticiones especificados para ese día.",
       "confirm": "Crear Entrenamientos",
-      "cancel": "Cancelar",
-      "successMessage": "Entrenamientos creados con éxito",
-      "successMessageWithPlan": "{{planName}} creado con {{count}} entrenamientos"
+      "cancel": "Cancelar"
     },
     "externalPlan": {
       "title": "Crear con ChatGPT o Claude",
@@ -260,7 +250,6 @@
       "preferencesLabel": "Tus preferencias",
       "preferencesPlaceholder": "Ej. Quiero ganar músculo, puedo entrenar 4 días a la semana, tengo acceso a un gimnasio completo, soy un levantador intermedio...",
       "generateButton": "Generar Plan",
-      "successMessageWithPlan": "{{planName}} está listo con {{count}} entrenamientos.",
       "errorMessage": "No se pudo generar un plan. Por favor, inténtalo de nuevo.",
       "aiNotConfigured": "Las funciones de IA no están configuradas. Por favor, añade una clave API de Gemini o OpenAI en Ajustes.",
       "reviewIntro": "Lee el plan y comprueba que te conviene. No se guarda nada hasta que pulses Guardar plan.",

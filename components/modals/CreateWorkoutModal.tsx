@@ -66,6 +66,7 @@ export default function CreateWorkoutModal({
     setExerciseMetadata,
     isEditMode,
     setWorkoutTitle,
+    titleError,
     setDescription,
     setWorkoutInsights,
     setWorkoutType,
@@ -183,6 +184,7 @@ export default function CreateWorkoutModal({
               label={t('createWorkout.workoutTitle')}
               value={workoutTitle}
               onChangeText={setWorkoutTitle}
+              error={titleError}
               placeholder={t('createWorkout.workoutTitlePlaceholder')}
               onFocus={() => setFocusedField('title')}
               onBlur={() => setFocusedField(null)}
@@ -498,7 +500,8 @@ export default function CreateWorkoutModal({
               <View className="items-center justify-center py-8">
                 <ActivityIndicator size="large" color={theme.colors.accent.primary} />
               </View>
-            ) : exercises.length > 0 ? (
+            ) : null}
+            {!isLoading && exercises.length > 0 ? (
               <>
                 <OptionsMultiSelector
                   title={t('createWorkout.exercisesInWorkout')}
@@ -531,7 +534,8 @@ export default function CreateWorkoutModal({
                   />
                 </View>
               </>
-            ) : (
+            ) : null}
+            {!isLoading && exercises.length === 0 ? (
               <View className="items-center justify-center py-8">
                 <Text className="mb-4 text-center text-text-secondary">
                   {t('createWorkout.noExercisesPlaceholder')}
@@ -545,7 +549,7 @@ export default function CreateWorkoutModal({
                   onPress={() => setAddExerciseVisible(true)}
                 />
               </View>
-            )}
+            ) : null}
           </View>
         </View>
       </KeyboardAwareScrollView>

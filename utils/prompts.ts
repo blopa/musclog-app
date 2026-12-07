@@ -624,10 +624,12 @@ export const getChatMessagePromptContent = async (
   const contextSections = [`Some details about the user: ${userDetails}`];
   const sources: CoachContextSource[] = [{ kind: 'profile' }];
   const addSection = (section: PromptSection | null) => {
-    if (section) {
-      contextSections.push(section.text);
-      sources.push(...section.sources);
+    if (!section) {
+      return;
     }
+
+    contextSections.push(section.text);
+    sources.push(...section.sources);
   };
 
   const snapshot = await loadCoachSnapshot();

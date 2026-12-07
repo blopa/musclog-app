@@ -68,7 +68,7 @@ The source of truth for user-facing features that ship today, grouped by area.
 - Named gym profiles (bar weight, plates you own, smallest weight step, available equipment, and optionally a weight unit of its own — e.g. pounds for a gym whose plates are in pounds, otherwise it follows your account setting) with one active gym. The active gym drives the plate calculator, the +/- weight steps, the weights the app recomputes between sets, and which exercises can be suggested
 - Plate calculator on barbell lifts: the plates to load on each side for the set's weight, exact even with a limited plate inventory (standard plates are used until you set up a gym)
 - Recover interrupted workouts
-- Archive workout templates to declutter the list
+- Archive workout templates to declutter the list (with Undo)
 - Share workout routines through the native share sheet (or the clipboard on web) as a message with the exercise list and a tappable `https://musclog.app/open#workout=…` link that opens the import review in the app, or a page with the download links for someone without it; custom exercises appear in the list but not in the link
 
 ---
@@ -98,7 +98,9 @@ The source of truth for user-facing features that ship today, grouped by area.
 - Change a tracked quantity from its details screen (food diary and Home): a tracked food has an Edit button; a tracked meal has a button that adjusts its total serving size, and tapping one of its foods changes just that one. Saving returns to where you were
 - Log meals retroactively for past dates
 - Move, copy, combine, or group meal entries
-- Bulk-edit the diary: long-press any food or meal card to start a selection, tap more cards to add or remove them, then copy or move them to another day (a selection spanning several meals can keep each item in its own meal), change their combined portion, combine them into one named meal, save them as a reusable meal, save them for later, or delete them. Android back, changing day or leaving the screen ends the selection
+- Deleting a food, a meal or a whole meal section from the diary happens at once, with Undo on the message that follows instead of a confirmation first; Health Connect / Apple Health gets the entries back too
+- Logging, scaling and combining confirm with a short vibration and the change on screen rather than a message; messages are kept for Undo, failures and results the screen cannot show (the meal camera's "View" opens the diary on the day it logged to)
+- Bulk-edit the diary: long-press any food or meal card to start a selection, tap more cards to add or remove them, then copy or move them to another day (a selection spanning several meals can keep each item in its own meal), change their combined portion, combine them into one named meal, save them as a reusable meal, save them for later, or delete them (deleting takes effect at once and offers Undo). Android back, changing day or leaving the screen ends the selection
 - Unpack a meal: a meal card with several foods (an AI, chat or saved meal) can be turned back into its separate foods from its menu, with Undo in the confirmation
 - Copy a whole previous day into the current one — pick a recent logged day, review its meals, untick anything you didn't repeat, and confirm (meal types, meal groups, and times of day are preserved)
 - Configurable carb convention (total carbs vs. net carbs, based on region/label type)
@@ -268,7 +270,7 @@ The source of truth for user-facing features that ship today, grouped by area.
 - Free-form scratchpad for jotting things down ("70g of broccoli") without committing to a nutrition log
 - Optional title plus a required note body
 - The two newest notes are highlighted as cards at the top; older notes appear beneath in a paged "Earlier" list with a "Load more" button
-- Per-note menu: edit, duplicate, delete (with a confirmation prompt), and — when an AI provider is configured — **Track this**
+- Per-note menu: edit, duplicate, delete (with Undo), and — when an AI provider is configured — **Track this**
 - **Track this** hands the note's text to the AI Coach with meal tracking pre-armed — the user reviews the text, sends it, then confirms the parsed meal before anything is logged. The option is hidden entirely when no AI provider is set up, since it would otherwise dead-end
 - Notes never affect macros, goals, streaks, or any aggregate on their own
 - Reachable from the account menu, and assignable to a bottom navigation slot in Visual settings

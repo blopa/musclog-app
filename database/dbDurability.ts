@@ -83,8 +83,7 @@ export async function updateNutritionLogCountBaseline(): Promise<void> {
   try {
     await writeBaseline(await countNutritionLogs());
   } catch (error) {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    handleError(error, 'dbDurability.updateNutritionLogCountBaseline');
+    void handleError(error, 'dbDurability.updateNutritionLogCountBaseline');
   }
 }
 
@@ -128,8 +127,7 @@ export async function checkpointWalToMainDbFile(): Promise<void> {
       },
     });
   } catch (error) {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    handleError(error, 'dbDurability.checkpointWalToMainDbFile');
+    void handleError(error, 'dbDurability.checkpointWalToMainDbFile');
   }
 }
 
@@ -170,8 +168,7 @@ async function initializeDbDurabilityMonitoring(): Promise<void> {
       });
     }
   } catch (error) {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    handleError(error, 'dbDurability.startDbDurabilityMonitoring');
+    void handleError(error, 'dbDurability.startDbDurabilityMonitoring');
   }
 }
 
@@ -212,7 +209,6 @@ async function reportNutritionLogLossIfAny(): Promise<void> {
 
     await writeBaseline(actual);
   } catch (error) {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    handleError(error, 'dbDurability.reportNutritionLogLossIfAny');
+    void handleError(error, 'dbDurability.reportNutritionLogLossIfAny');
   }
 }

@@ -23,6 +23,7 @@ import { useSpeechAvailability } from '@/hooks/useSpeechAvailability';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { AI_IMAGE_TIER_ORDER, type AiImageTier } from '@/utils/aiImagePlan';
+import { inBackground } from '@/utils/inBackground';
 import { isSpeechReady, speechCanBeSetUp } from '@/utils/speechAvailability';
 
 import { AiCustomPromptsModal } from './AiCustomPromptsModal';
@@ -94,8 +95,7 @@ export function AIBehaviorSettingsModal({ visible, onClose }: AIBehaviorSettings
 
   useEffect(() => {
     if (!visible) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      flushAllPendingChanges();
+      inBackground(flushAllPendingChanges(), 'AIBehaviorSettingsModal.flushAllPendingChanges');
     }
   }, [visible, flushAllPendingChanges]);
 

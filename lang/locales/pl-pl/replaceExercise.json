@@ -19,7 +19,6 @@
     "disliked": "Nielubiane",
     "hiddenHint": "Ukryto ćwiczenia, których unikasz albo których nie ma na twojej siłowni.",
     "back": "Wstecz",
-    "swapped": "Zamieniono {{from}} na {{to}}",
     "reason": {
       "title": "Dlaczego zamieniasz?",
       "subtitle": "Zamiana na: {{name}}",

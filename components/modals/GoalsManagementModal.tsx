@@ -160,8 +160,7 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
       try {
         await NutritionGoalService.regenerateCheckins(goal.id);
       } catch (error) {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(error, 'GoalsManagementModal.handleRegenerateCheckins', {
+        void handleError(error, 'GoalsManagementModal.handleRegenerateCheckins', {
           snackbarMessage: t('errors.somethingWentWrong'),
         });
       } finally {
@@ -183,8 +182,7 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
         await refreshNutritionRef.current();
       }
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'GoalsManagementModal.handleConfirmDelete', {
+      void handleError(error, 'GoalsManagementModal.handleConfirmDelete', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {
@@ -248,8 +246,7 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
       setPendingWizardPrefill(null);
       triggerConfetti(ConfettiActivity.FIRST_MANUAL_NUTRITION_GOAL, 350);
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'GoalsManagementModal.handleSaveNutritionGoals', {
+      void handleError(error, 'GoalsManagementModal.handleSaveNutritionGoals', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     }

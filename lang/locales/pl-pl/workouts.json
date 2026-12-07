@@ -51,10 +51,8 @@
       "validation": {
         "nameRequired": "Wpisz nazwę planu"
       },
-      "saveSuccess": "Plan treningowy zapisany",
       "saveError": "Nie udało się zapisać planu treningowego",
       "loadError": "Nie udało się wczytać tego planu",
-      "deleteSuccess": "Plan treningowy usunięty",
       "deleteError": "Nie udało się usunąć planu treningowego",
       "deleteConfirmation": {
         "title": "Usunąć plan treningowy?",
@@ -62,18 +60,12 @@
       }
     },
     "archive": "Archiwizuj",
-    "archiveSuccess": "Trening zarchiwizowano",
+    "archiveSuccess": "Trening zarchiwizowany",
     "archiveError": "Nie udało się zarchiwizować treningu",
-    "duplicateSuccess": "Trening zduplikowano",
     "duplicateError": "Nie udało się zduplikować treningu",
     "shareOpenLink": "Otwórz w Musclog:",
-    "delete": "Usuń",
-    "deleteSuccess": "Trening usunięto",
     "deleteError": "Nie udało się usunąć treningu",
-    "deleteConfirmation": {
-      "title": "Usuń trening",
-      "message": "Na pewno usunąć „{{name}}”? Tej operacji nie można cofnąć."
-    },
+    "deleteSuccess": "Trening usunięty",
     "searchPlaceholder": "Szukaj treningów...",
     "noSearchResults": "Nie znaleziono treningów",
     "noSearchResultsDescription": "Żaden trening nie pasuje do „{{query}}”",
@@ -207,9 +199,7 @@
       "title": "Utwórz treningi z szablonu",
       "message": "Zostaną utworzone osobne szablony treningów dla każdego dnia tego programu. Każdy trening zawiera ćwiczenia, serie i powtórzenia przypisane do tego dnia.",
       "confirm": "Utwórz treningi",
-      "cancel": "Anuluj",
-      "successMessage": "Treningi utworzono",
-      "successMessageWithPlan": "Utworzono {{planName}} z treningami: {{count}}"
+      "cancel": "Anuluj"
     },
     "externalPlan": {
       "title": "Zbuduj w ChatGPT lub Claude",
@@ -260,7 +250,6 @@
       "preferencesLabel": "Twoje preferencje",
       "preferencesPlaceholder": "Np. chcę zbudować mięśnie, mogę trenować 4 dni w tygodniu, mam dostęp do pełnej siłowni, jestem średniozaawansowany...",
       "generateButton": "Generuj plan",
-      "successMessageWithPlan": "{{planName}} jest gotowy, z treningami: {{count}}.",
       "errorMessage": "Nie udało się wygenerować planu. Spróbuj ponownie.",
       "aiNotConfigured": "Funkcje AI nie są skonfigurowane. Dodaj klucz API Gemini lub OpenAI w Ustawieniach.",
       "reviewIntro": "Przeczytaj plan i sprawdź, czy Ci odpowiada. Nic nie zostanie zapisane, dopóki nie dotkniesz „Zapisz plan”.",

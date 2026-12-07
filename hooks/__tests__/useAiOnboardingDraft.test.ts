@@ -11,6 +11,7 @@ import {
   readAiDraft,
   writeAiDraft,
 } from '@/utils/aiOnboarding/draftStorage';
+import { handleError } from '@/utils/handleError';
 
 jest.mock('@/utils/aiOnboarding/draftStorage', () => ({
   readAiDraft: jest.fn(),
@@ -18,6 +19,8 @@ jest.mock('@/utils/aiOnboarding/draftStorage', () => ({
   deleteAiDraft: jest.fn(),
   newDraft: jest.fn(),
 }));
+
+jest.mock('@/utils/handleError', () => ({ handleError: jest.fn().mockResolvedValue(undefined) }));
 
 const mockRead = readAiDraft as jest.Mock;
 const mockWrite = writeAiDraft as jest.Mock;
@@ -67,6 +70,21 @@ describe('useAiOnboardingDraft', () => {
       hasSaved: false,
       draft: { draftId: 'fresh', mode: 'profile' },
     });
+    expect(mockWrite).not.toHaveBeenCalled();
+  });
+
+  it('reports a read failure without creating or overwriting a draft', async () => {
+    const error = new Error('disk');
+    mockRead.mockRejectedValue(error);
+    const { result } = renderHook(() => useAiOnboardingDraft('profile'));
+
+    await waitFor(() =>
+      expect(handleError).toHaveBeenCalledWith(error, 'useAiOnboardingDraft.read', {
+        showSnackbar: false,
+      })
+    );
+    expect(result.current).toMatchObject({ loading: true, draft: null, hasSaved: false });
+    expect(mockNew).not.toHaveBeenCalled();
     expect(mockWrite).not.toHaveBeenCalled();
   });
 

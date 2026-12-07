@@ -6,6 +6,7 @@ export type {
   WitMotionAdapterState,
   WitMotionAuthorization,
   WitMotionConnectionStatus,
+  WitMotionConnectionView,
   WitMotionConnectOptions,
   WitMotionDataBatch,
   WitMotionDevice,

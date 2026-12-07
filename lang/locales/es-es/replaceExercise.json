@@ -19,7 +19,6 @@
     "disliked": "No me gusta",
     "hiddenHint": "Se ocultan los ejercicios que evitas o que tu gimnasio no puede ofrecer.",
     "back": "Atrás",
-    "swapped": "Cambiado {{from}} por {{to}}",
     "reason": {
       "title": "¿Por qué el cambio?",
       "subtitle": "Se sustituye por {{name}}",

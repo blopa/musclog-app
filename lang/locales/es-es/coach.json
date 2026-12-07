@@ -57,8 +57,7 @@
       "workoutPlanGeneratedWithName": "¡He creado {{planName}} con {{count}} entrenamientos para ti! 💪 {{description}} Revísalos antes de entrenar.",
       "mealPlanGenerated": "¡He creado un plan de comidas de 3 días con {{count}} comidas para ti! 🥗 {{description}} Revisa los alimentos y las cantidades antes de confiar en ellos.",
       "trackMealSuccess": "He registrado {{count}} ingredientes para tu comida: {{ingredients}}. Total: {{calories}}.",
-      "trackMealReady": "He analizado {{count}} comida(s): {{meals}} ({{calories}} en total). Toca una comida para revisarla y registrarla.",
-      "historyCleared": "Historial de chat borrado."
+      "trackMealReady": "He analizado {{count}} comida(s): {{meals}} ({{calories}} en total). Toca una comida para revisarla y registrarla."
     },
     "aiInstructions": {
       "parseWorkouts": "Analiza los entrenamientos y devuelve la lista estructurada.",
@@ -117,7 +116,6 @@
       "delete": "Eliminar",
       "deleteDesc": "Eliminar este mensaje de la conversación",
       "copied": "Mensaje copiado al portapapeles",
-      "deleted": "Mensaje eliminado",
       "report": "Informar de un problema",
       "reportDesc": "Enviar esta respuesta a Musclog para que la revisemos",
       "reportSubject": "Problema con una respuesta de la IA de Musclog",

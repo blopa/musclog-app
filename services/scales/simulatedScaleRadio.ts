@@ -1,3 +1,4 @@
+import { createListeners } from '@/utils/createListeners';
 import type { BluetoothAccess } from '@/utils/devices/bluetoothReadiness';
 import { normalizeUuid } from '@/vendor/ble-scale-sync/shims/bleTypes';
 
@@ -154,7 +155,7 @@ export function createSimulatedScaleRadio(options: SimulatedScaleRadioOptions): 
 
   function openSession(): GattSession {
     const listeners = new Map<string, (bytes: Uint8Array) => void>();
-    const lostCallbacks = new Set<() => void>();
+    const lostListeners = createListeners();
     const timers = new Set<ReturnType<typeof setTimeout>>();
     let open = true;
     let lost = false;
@@ -183,9 +184,7 @@ export function createSimulatedScaleRadio(options: SimulatedScaleRadioOptions): 
         }
 
         timers.clear();
-        for (const callback of [...lostCallbacks]) {
-          callback();
-        }
+        lostListeners.notify();
       });
     }
 
@@ -209,11 +208,7 @@ export function createSimulatedScaleRadio(options: SimulatedScaleRadioOptions): 
         };
       },
       onLost(callback) {
-        lostCallbacks.add(callback);
-
-        return () => {
-          lostCallbacks.delete(callback);
-        };
+        return lostListeners.subscribe(callback);
       },
       async close() {
         open = false;
@@ -223,7 +218,7 @@ export function createSimulatedScaleRadio(options: SimulatedScaleRadioOptions): 
 
         timers.clear();
         listeners.clear();
-        lostCallbacks.clear();
+        lostListeners.clear();
       },
     };
   }

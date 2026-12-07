@@ -94,12 +94,14 @@ module.exports = {
                 let hasLazyImport = false;
                 let reactImportNode = null;
                 sourceCode.ast.body.forEach((stmt) => {
-                  if (stmt.type === 'ImportDeclaration' && stmt.source.value === 'react') {
-                    reactImportNode = stmt;
-                    hasLazyImport = stmt.specifiers.some(
-                      (spec) => spec.type === 'ImportSpecifier' && spec.imported.name === 'lazy'
-                    );
+                  if (stmt.type !== 'ImportDeclaration' || stmt.source.value !== 'react') {
+                    return;
                   }
+
+                  reactImportNode = stmt;
+                  hasLazyImport = stmt.specifiers.some(
+                    (spec) => spec.type === 'ImportSpecifier' && spec.imported.name === 'lazy'
+                  );
                 });
 
                 if (!hasLazyImport) {

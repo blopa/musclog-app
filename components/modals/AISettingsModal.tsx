@@ -35,6 +35,7 @@ import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { needsFreeTierConsent } from '@/utils/aiConsent';
 import { type AiKeyTestResult, testApiKey } from '@/utils/aiKeyTest';
+import { inBackground } from '@/utils/inBackground';
 import {
   effectiveUseMusclogGateway,
   isMusclogGatewayAvailable,
@@ -413,14 +414,15 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
   const useMusclogGateway = effectiveUseMusclogGateway(debouncedUseMusclogFreeTier);
 
   useEffect(() => {
-    if (!visible) {
-      const flush = () => {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        flushAllPendingChanges();
-      };
-
-      flush();
+    if (visible) {
+      return;
     }
+
+    const flush = () => {
+      inBackground(flushAllPendingChanges(), 'AISettingsModal.flushAllPendingChanges');
+    };
+
+    flush();
   }, [visible, flushAllPendingChanges]);
 
   const savedDraft = useMemo(
@@ -477,8 +479,7 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
     };
 
     if (key.trim()) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      consent.request(provider, save);
+      inBackground(consent.request(provider, save), 'AISettingsModal.consent.request');
     } else {
       save();
     }
@@ -492,8 +493,7 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
 
   const handleSaveLocalLlmConfig = () => {
     if (debouncedEnableLocalLlm) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      consent.request('local', saveLocalLlmConfig);
+      inBackground(consent.request('local', saveLocalLlmConfig), 'AISettingsModal.consent.request');
     } else {
       saveLocalLlmConfig();
     }
@@ -523,8 +523,10 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
       value: ownKeyEnabled[provider],
       onValueChange: (value: boolean) => {
         if (value) {
-          // eslint-disable-next-line @typescript-eslint/no-floating-promises
-          consent.request(provider, () => ownKeyEnableHandlers[provider](true));
+          inBackground(
+            consent.request(provider, () => ownKeyEnableHandlers[provider](true)),
+            'AISettingsModal.consent.request'
+          );
         } else {
           ownKeyEnableHandlers[provider](false);
         }
@@ -547,8 +549,10 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
       value: debouncedEnableLocalLlm,
       onValueChange: (value: boolean) => {
         if (value) {
-          // eslint-disable-next-line @typescript-eslint/no-floating-promises
-          consent.request('local', () => handleEnableLocalLlmWithThinking(true));
+          inBackground(
+            consent.request('local', () => handleEnableLocalLlmWithThinking(true)),
+            'AISettingsModal.consent.request'
+          );
         } else {
           handleEnableLocalLlmWithThinking(false);
         }
@@ -634,8 +638,10 @@ export function AISettingsModal({ visible, onClose }: AISettingsModalProps) {
                   value: debouncedUseMusclogFreeTier,
                   onValueChange: (value: boolean) => {
                     if (needsFreeTierConsent(debouncedUseMusclogFreeTier, value)) {
-                      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-                      consent.request('gateway', () => handleChange('useMusclogFreeTier', true));
+                      inBackground(
+                        consent.request('gateway', () => handleChange('useMusclogFreeTier', true)),
+                        'AISettingsModal.consent.request'
+                      );
                     } else {
                       handleChange('useMusclogFreeTier', value);
                     }

@@ -32,7 +32,7 @@ function hasKey(key: string): boolean {
 function request(scope: DiaryActionScope, overrides: Partial<DiaryActionRequest> = {}) {
   return {
     scope,
-    panel: 'delete',
+    panel: 'copy',
     subjectName: 'Oats',
     selection: { itemCount: 3 } as DiarySelection,
     ...overrides,
@@ -68,8 +68,6 @@ describe('DIARY_SCOPE_COPY', () => {
 
             return [transfer.successKey, ...(transfer.titleKey ? [transfer.titleKey] : [])];
           }),
-          copy.delete.titleKey,
-          copy.delete.messageKey,
           copy.delete.successKey,
           copy.delete.errorKey,
         ];

@@ -178,8 +178,7 @@ export async function writeNutritionLogToHealthConnect(
     );
     return correlation?.uuid ? { status: 'written', externalId: correlation.uuid } : NOT_WRITTEN;
   } catch (err) {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    handleError(err, 'healthConnectNutrition.ios.writeNutritionLogToHealthConnect');
+    void handleError(err, 'healthConnectNutrition.ios.writeNutritionLogToHealthConnect');
     console.warn('[healthConnectNutrition.iOS] writeNutritionLogToHealthConnect failed:', err);
     return NOT_WRITTEN;
   }
@@ -237,8 +236,7 @@ export async function deleteNutritionLogsFromHealthConnect(externalIds: string[]
   try {
     await deleteNutritionRecords(externalIds);
   } catch (err) {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    handleError(err, 'healthConnectNutrition.ios.deleteNutritionLogsFromHealthConnect');
+    void handleError(err, 'healthConnectNutrition.ios.deleteNutritionLogsFromHealthConnect');
   }
 }
 

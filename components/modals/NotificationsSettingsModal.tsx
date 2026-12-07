@@ -25,6 +25,7 @@ import { type PauseChoice, useNotificationPreferences } from '@/hooks/useNotific
 import { useTheme } from '@/hooks/useTheme';
 import { refreshAllNotifications } from '@/services/notificationRefresh';
 import { NotificationService } from '@/services/NotificationService';
+import { inBackground } from '@/utils/inBackground';
 import {
   ACCOUNTABILITY_STYLES,
   type AccountabilityStyle,
@@ -92,11 +93,12 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
   };
 
   useEffect(() => {
-    if (!visible) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      flushAllPendingChanges();
-      void refreshAllNotifications().catch(() => undefined);
+    if (visible) {
+      return;
     }
+
+    inBackground(flushAllPendingChanges(), 'NotificationsSettingsModal.flushAllPendingChanges');
+    void refreshAllNotifications().catch(() => undefined);
   }, [visible, flushAllPendingChanges]);
 
   const icon = (Icon: typeof Bell, tint: string, background: string) => (

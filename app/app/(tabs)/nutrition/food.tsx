@@ -49,7 +49,11 @@ import {
 import { BulkFoodActions } from '@/components/nutrition/BulkFoodActions';
 import { CopyDayPromptCard } from '@/components/nutrition/CopyDayPromptCard';
 import { DiaryActionPanels } from '@/components/nutrition/DiaryActionPanels';
-import type { DiaryActionRequest, DiaryPanelKind } from '@/components/nutrition/diaryActions';
+import type {
+  DiaryActionKind,
+  DiaryActionRequest,
+  DiaryActionTarget,
+} from '@/components/nutrition/diaryActions';
 import { FastingDayCard } from '@/components/nutrition/FastingDayCard';
 import {
   cardKeysOfMeal,
@@ -66,6 +70,7 @@ import {
   sumMacros,
 } from '@/components/nutrition/foodTypes';
 import { MealSectionsList } from '@/components/nutrition/MealSectionsList';
+import { useDiaryDelete } from '@/components/nutrition/useDiaryDelete';
 import { AnimatedContent } from '@/components/theme/AnimatedContent';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import { MenuButton } from '@/components/theme/MenuButton';
@@ -118,9 +123,11 @@ import {
   localDayStartMs,
 } from '@/utils/calendarDate';
 import { digestibleCarbs } from '@/utils/carbsConvention';
+import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 import { getSimpleServingDisplay } from '@/utils/foodDisplay';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { nutritionGoalsToInput, nutritionGoalToInitialValues } from '@/utils/nutritionGoals';
 
 function mealHasUngroupedDuplicateFoods(mealFoods: { log: NutritionLog }[]): boolean {
@@ -381,8 +388,7 @@ export default function FoodScreen() {
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    resolve();
+    inBackground(resolve(), 'FoodScreen.resolve');
     return () => {
       cancelled = true;
     };
@@ -497,13 +503,22 @@ export default function FoodScreen() {
     diarySelection.clear();
   };
 
-  const requestFoodAction = (panel: DiaryPanelKind) => {
+  const deleteWithUndo = useDiaryDelete({ onDeleted: diarySelection.clear, refresh });
+  const startDiaryAction = (kind: DiaryActionKind, target: DiaryActionTarget) => {
+    if (kind === 'delete') {
+      void deleteWithUndo(target);
+      return;
+    }
+
+    setActionRequest({ ...target, panel: kind });
+  };
+
+  const requestFoodAction = (kind: DiaryActionKind) => {
     const entry = selectedFoodItem;
     closeFoodMenu(true);
     if (entry) {
-      setActionRequest({
+      startDiaryAction(kind, {
         scope: 'food',
-        panel,
         subjectName: entry.displayName,
         selection: resolveDiarySelection(
           new Set([diaryLogKey(entry.log.id)]),
@@ -514,13 +529,12 @@ export default function FoodScreen() {
     }
   };
 
-  const requestMealAction = (panel: DiaryPanelKind) => {
+  const requestMealAction = (kind: DiaryActionKind) => {
     const mealType = selectedMealForMenu;
     closeMealMenu(true);
     if (mealType) {
-      setActionRequest({
+      startDiaryAction(kind, {
         scope: 'meal',
-        panel,
         subjectName: t(`food.meals.${mealType === 'snack' ? 'snacks' : mealType}`),
         selection: resolveDiarySelection(
           cardKeysOfMeal(mealType, ungroupedByType, mealGroupsByType),
@@ -531,14 +545,13 @@ export default function FoodScreen() {
     }
   };
 
-  const requestGroupAction = (panel: DiaryPanelKind) => {
+  const requestGroupAction = (kind: DiaryActionKind) => {
     const group = selectedMealGroup;
     closeMealGroupMenu(true);
     const mealType = group?.entries[0]?.log.type;
     if (group && mealType) {
-      setActionRequest({
+      startDiaryAction(kind, {
         scope: 'group',
-        panel,
         subjectName: group.mealName,
         selection: resolveDiarySelection(
           new Set([diaryGroupKey(mealType, group.groupId)]),
@@ -658,8 +671,7 @@ export default function FoodScreen() {
       await refresh();
       await checkSavedMeals();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'food.handleSaveMealForLater', {
+      void handleError(error, 'food.handleSaveMealForLater', {
         snackbarMessage: t('food.mealGroup.saveForLaterError'),
       });
     } finally {
@@ -707,8 +719,7 @@ export default function FoodScreen() {
       closeGroupInsights();
       openCoach();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'food.getMealGroupInsights', {
+      void handleError(error, 'food.getMealGroupInsights', {
         snackbarMessage: t('food.actions.getMealInsightsError'),
       });
     } finally {
@@ -943,7 +954,7 @@ export default function FoodScreen() {
       }
 
       await NutritionService.mergeDuplicateNutritionLogs(toUpdate, toDelete);
-      showSnackbar('success', t('food.actions.mergeDuplicatesSuccess'));
+      confirmHaptic();
       await refresh();
     } catch (error) {
       await handleError(error, 'food.mergeDuplicateFoods', {
@@ -1244,6 +1255,15 @@ export default function FoodScreen() {
       }
     : undefined;
 
+  let mergeDuplicatesMealName = '';
+  if (selectedMealGroup) {
+    mergeDuplicatesMealName = selectedMealGroup.mealName;
+  } else if (selectedMealForMenu) {
+    mergeDuplicatesMealName = t(
+      `food.meals.${selectedMealForMenu === 'snack' ? 'snacks' : selectedMealForMenu}`
+    );
+  }
+
   return (
     <MasterLayout>
       <ScreenHeader
@@ -1448,10 +1468,9 @@ export default function FoodScreen() {
               selection={diarySelection.selection}
               intuitiveMode={intuitiveEatingMode}
               onClearSelection={diarySelection.clear}
-              onRequestPanel={(panel) =>
-                setActionRequest({
+              onRequestAction={(kind) =>
+                startDiaryAction(kind, {
                   scope: 'selection',
-                  panel,
                   selection: diarySelection.selection,
                   subjectName: '',
                 })
@@ -1508,8 +1527,7 @@ export default function FoodScreen() {
           logDate={selectedDate}
           initialMealType={addFoodModalPreselectedMealType ?? undefined}
           onLogged={() => {
-            // eslint-disable-next-line @typescript-eslint/no-floating-promises
-            refresh();
+            inBackground(refresh(), 'FoodScreen.refresh');
             triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG);
           }}
         />
@@ -1521,8 +1539,7 @@ export default function FoodScreen() {
           logDate={selectedDate}
           initialMealType={selectedMealType}
           onTracked={() => {
-            // eslint-disable-next-line @typescript-eslint/no-floating-promises
-            refresh();
+            inBackground(refresh(), 'FoodScreen.refresh');
             screenModals.quickTrackMeal.close();
           }}
           onFirstNutritionLog={() => triggerConfetti(ConfettiActivity.FIRST_NUTRITION_LOG)}
@@ -1536,8 +1553,7 @@ export default function FoodScreen() {
             closeFoodMenu(true);
           }}
           onSave={() => {
-            // eslint-disable-next-line @typescript-eslint/no-floating-promises
-            refresh();
+            inBackground(refresh(), 'FoodScreen.refresh');
             closeCreateMeal();
             clearMealSelection();
             closeFoodMenu(true);
@@ -1686,13 +1702,7 @@ export default function FoodScreen() {
           onConfirm={handleConfirmMergeDuplicates}
           title={t('food.actions.mergeDuplicatesConfirmTitle')}
           message={t('food.actions.mergeDuplicatesConfirmMessage', {
-            mealName: selectedMealGroup
-              ? selectedMealGroup.mealName
-              : selectedMealForMenu
-                ? t(
-                    `food.meals.${selectedMealForMenu === 'snack' ? 'snacks' : selectedMealForMenu}`
-                  )
-                : '',
+            mealName: mergeDuplicatesMealName,
           })}
           confirmLabel={t('food.actions.mergeDuplicatesConfirm')}
           cancelLabel={t('common.cancel')}

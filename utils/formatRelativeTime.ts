@@ -53,5 +53,5 @@ export function formatRelativeTime(
   }
 
   const sameYear = new Date(timestamp).getFullYear() === new Date(now).getFullYear();
-  return format(timestamp, sameYear ? 'MMM d' : 'MMM d, yyyy', { locale: dateFnsLocale });
+  return format(timestamp, sameYear ? 'MMM d' : 'PP', { locale: dateFnsLocale });
 }

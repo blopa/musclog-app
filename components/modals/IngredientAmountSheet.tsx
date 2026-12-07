@@ -6,11 +6,11 @@ import { BottomPopUp } from '@/components/BottomPopUp';
 import { FoodAmountInput } from '@/components/nutrition/FoodAmountInput';
 import { RecipeAmountInput } from '@/components/nutrition/RecipeAmountInput';
 import { Button } from '@/components/theme/Button';
-import type { Ingredient } from '@/hooks/useEditMealIngredients';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 import type { FoodAmountValue } from '@/utils/foodAmountEntry';
 import { rescaleIngredient } from '@/utils/ingredientScale';
+import type { Ingredient } from '@/utils/mealIngredients';
 
 type IngredientAmountSheetProps = {
   ingredient: Ingredient | null;

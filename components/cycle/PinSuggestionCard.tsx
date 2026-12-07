@@ -62,8 +62,7 @@ export function PinSuggestionCard() {
       }));
       setOffered([...offered, key]);
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'PinSuggestionCard.answer', {
+      void handleError(error, 'PinSuggestionCard.answer', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     }

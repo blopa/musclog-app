@@ -88,10 +88,12 @@ export const witMotionTransport: SensorTransport = {
         publish();
       })
       .catch(() => {
-        if (!stopped) {
-          stopped = true;
-          onError('scanFailed');
+        if (stopped) {
+          return;
         }
+
+        stopped = true;
+        onError('scanFailed');
       });
 
     return () => {

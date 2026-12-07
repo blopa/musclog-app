@@ -11,12 +11,24 @@ jest.mock('@/database/services/NutritionTargetService', () => ({
 }));
 jest.mock('@/database/models/NutritionGoal', () => ({ __esModule: true, default: class {} }));
 jest.mock('@/hooks/useDateFnsLocale', () => ({
-  useDateFnsLocale: () => require('date-fns/locale').enUS,
+  useDateFnsLocale: () => require('date-fns/locale').fr,
 }));
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => ({ colors: { status: { purple: 'purple', purple10: 'lightpurple' } } }),
 }));
-const mockTranslate = (key: string) => key;
+const mockTranslate = (key: string, values?: Record<string, string>) => {
+  const translations: Record<string, string> = {
+    'goalsManagement.manageGoalData.phaseMaintain': 'Maintien',
+    'weeklyReview.modes.weekly': 'Hebdomadaire',
+    'nutritionGoals.dynamicBadge': 'Dynamique',
+    'goalsManagement.manageGoalData.goalName': '{{date}} / {{phase}}',
+    'goalsManagement.manageGoalData.goalNameWithMode': '{{date}} / {{phase}} / {{mode}}',
+  };
+  return (translations[key] ?? key).replace(
+    /{{(\w+)}}/g,
+    (_, name: string) => values?.[name] ?? ''
+  );
+};
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: mockTranslate }) }));
 
 it('shows resolved weekly targets in the goal list and resolves archived goals at their historical date', async () => {
@@ -52,5 +64,34 @@ it('shows resolved weekly targets in the goal list and resolves archived goals a
     archived,
     new Date(archived.createdAt)
   );
+  hook.unmount();
+});
+
+it('uses localized ordering and dates for ordinary, weekly and dynamic goals', async () => {
+  const createdAt = new Date(2020, 0, 2).getTime();
+  const goals = ['ordinary', 'weekly', 'dynamic'].map((id) => ({
+    id,
+    createdAt,
+    effectiveUntil: null,
+    eatingPhase: 'maintain',
+  }));
+  jest.mocked(NutritionGoalService.getGoalsHistory).mockResolvedValue(goals as any);
+  jest.mocked(NutritionTargetService.resolve).mockImplementation(
+    async (goal) =>
+      ({
+        totalCalories: 2000,
+        mode: goal.id === 'weekly' ? 'weekly' : 'fixed',
+        isDynamic: goal.id === 'dynamic',
+      }) as any
+  );
+  const hook = renderHook(() => useNutritionGoalDataLogs());
+  await waitFor(() => expect(hook.result.current.isLoading).toBe(false));
+  const group = hook.result.current.dayGroups[0];
+  expect(group.date).toBe('02/01/2020');
+  expect(group.items.map((item) => item.name)).toEqual([
+    '02/01/2020 / Maintien',
+    '02/01/2020 / Maintien / Hebdomadaire',
+    '02/01/2020 / Maintien / Dynamique',
+  ]);
   hook.unmount();
 });

@@ -56,7 +56,6 @@
       "preferencesLabel": "Vorlieben",
       "placeholder": "z. B. Proteinreiche Mahlzeiten für Muskelaufbau, ich mag Hähnchen und Reis, ohne Milchprodukte …",
       "applyLabel": "Mahlzeiten erstellen",
-      "successMessage": "Mahlzeit erstellt.",
       "errorMessage": "Mahlzeiten konnten nicht erstellt werden. Bitte versuche es noch einmal.",
       "aiNotConfigured": "KI-Funktionen sind nicht eingerichtet. Füge in den Einstellungen einen Gemini- oder OpenAI-Schlüssel hinzu.",
       "generating": "Mahlzeiten werden erstellt …"

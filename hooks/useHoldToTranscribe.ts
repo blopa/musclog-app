@@ -102,11 +102,13 @@ export function useHoldToTranscribe(options?: HoldToTranscribeOptions): HoldToTr
     }
   }, [controller]);
   const cancel = useCallback(() => {
-    if (controller.cancel()) {
-      setPhase('idle');
-      setLiveText('');
-      setLocked(false);
+    if (!controller.cancel()) {
+      return;
     }
+
+    setPhase('idle');
+    setLiveText('');
+    setLocked(false);
   }, [controller]);
 
   useEffect(() => () => controller.dispose(), [controller]);

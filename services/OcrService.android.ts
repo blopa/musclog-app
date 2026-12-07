@@ -34,8 +34,7 @@ export async function recognizeText(imageUri: string, _language?: string): Promi
       processingTimeMs: Date.now() - startTime,
     };
   } catch (error) {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    handleError(error, 'OcrService.android.recognizeTextAndroid');
+    void handleError(error, 'OcrService.android.recognizeTextAndroid');
     console.error('[OCR] rn-mlkit-ocr recognition failed:', error);
     return { text: '', blocks: [], processingTimeMs: Date.now() - startTime };
   }

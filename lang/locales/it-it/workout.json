@@ -13,7 +13,6 @@
       "instructions": "Incolla qui sotto i dati del tuo allenamento. Formati supportati: testo libero, elenchi puntati o diari strutturati.",
       "pasteWorkoutDataPlaceholder": "Incolla qui i dati dell'allenamento...",
       "processing": "Elaborazione...",
-      "processingData": "Allenamenti importati correttamente.",
       "processingFailed": "Impossibile elaborare i dati. Controlla il formato e riprova.",
       "supportedFormats": "Formati supportati"
     },

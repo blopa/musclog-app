@@ -1,23 +1,22 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { REST_GAME_HIGHSCORE } from '@/constants/misc';
+import { createListeners } from '@/utils/createListeners';
 import { handleError } from '@/utils/handleError';
+import { createSerialQueue } from '@/utils/serialQueue';
 
 let best: number | null = null;
-let queue: Promise<void> = Promise.resolve();
-const listeners = new Set<() => void>();
+const queue = createSerialQueue();
+const { subscribe, notify } = createListeners();
 
 function enqueue(task: () => Promise<void>): Promise<void> {
-  const run = queue.then(async () => {
+  return queue.run(async () => {
     try {
       await task();
     } catch (error) {
       void handleError(error, 'restGameHighscore', { showSnackbar: false });
     }
   });
-  queue = run;
-
-  return run;
 }
 
 function setBest(value: number): void {
@@ -26,9 +25,7 @@ function setBest(value: number): void {
   }
 
   best = value;
-  for (const listener of listeners) {
-    listener();
-  }
+  notify();
 }
 
 function parseStored(raw: string | null): number {
@@ -70,10 +67,4 @@ export function getRestGameHighscore(): number | null {
   return best;
 }
 
-export function subscribeRestGameHighscore(listener: () => void): () => void {
-  listeners.add(listener);
-
-  return () => {
-    listeners.delete(listener);
-  };
-}
+export const subscribeRestGameHighscore = subscribe;

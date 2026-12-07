@@ -5,8 +5,10 @@ import { DEFAULT_BATCH_SIZE } from '@/constants/database';
 import { database } from '@/database';
 import Meal from '@/database/models/Meal';
 import MealFood from '@/database/models/MealFood';
+import { resolveMeals } from '@/database/services/mealResolution';
 import { MealService } from '@/database/services/MealService';
 import { handleError } from '@/utils/handleError';
+import { ZERO_MEAL_NUTRIENTS } from '@/utils/recipeGraph';
 
 export interface UseMealsParams {
   mode?: 'list' | 'search' | 'favorites' | 'with-foods';
@@ -121,8 +123,7 @@ export function useMeals({
         setTotalCount(allMeals.length);
       }
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'useMeals.loadMeals');
+      void handleError(err, 'useMeals.loadMeals');
       console.error('Error loading meals:', err);
       setMeals([]);
       setHasMore(false);
@@ -149,7 +150,9 @@ export function useMeals({
         setMeal(result.meal);
         setFoods(result.foods);
 
-        const nutrients = await result.meal.getTotalNutrients();
+        const nutrients =
+          (await resolveMeals([result.meal.id])).get(result.meal.id)?.totalNutrients ??
+          ZERO_MEAL_NUTRIENTS;
         setTotalNutrients(nutrients);
       } else {
         setMeal(null);
@@ -157,8 +160,7 @@ export function useMeals({
         setTotalNutrients(undefined);
       }
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'useMeals.loadMealWithFoods');
+      void handleError(err, 'useMeals.loadMealWithFoods');
       console.error('Error loading meal with foods:', err);
       setMeal(null);
       setFoods([]);
@@ -206,8 +208,7 @@ export function useMeals({
         setHasMore(newOffset < allMeals.length);
       }
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'useMeals.loadMoreMeals');
+      void handleError(err, 'useMeals.loadMoreMeals');
       console.error('Error loading more meals:', err);
       setHasMore(false);
     } finally {
@@ -254,8 +255,7 @@ export function useMeals({
 
     const subscription = query.observe().subscribe({
       next: () => {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        refresh();
+        void refresh();
       },
       error: (err) => {
         console.error('Error observing meals:', err);

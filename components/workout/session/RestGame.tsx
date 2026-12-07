@@ -6,6 +6,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   useAnimatedStyle,
   useFrameCallback,
+  useReducedMotion,
   useSharedValue,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -34,13 +35,34 @@ import {
 } from '@/utils/restGame/restGameEngine';
 import { trainingRules } from '@/utils/rules/training';
 
+const BAR_AT_BOTTOM = 0.42;
+const BAR_LEAVES_BOTTOM = 0.5;
+const BAR_AT_TOP = 0.8;
+
 const animation = LOGGY_POSES.benching.animation;
-const frames = animation.layers.barbell.frames;
+const barbellFrames = animation.layers.barbell.frames;
+
+function keyframeMs(at: number): number {
+  const frame = barbellFrames.find((candidate) => candidate.at === at);
+  if (!frame) {
+    throw new Error(`benching barbell layer has no keyframe at ${at}`);
+  }
+
+  return frame.at * animation.loopMs;
+}
+
 const segments = {
-  downEnd: frames[8].at * animation.loopMs,
-  holdEnd: frames[9].at * animation.loopMs,
-  upEnd: frames[17].at * animation.loopMs,
+  downEnd: keyframeMs(BAR_AT_BOTTOM),
+  holdEnd: keyframeMs(BAR_LEAVES_BOTTOM),
+  upEnd: keyframeMs(BAR_AT_TOP),
 };
+
+export function useRestGameAvailable(resting: boolean): boolean {
+  const { restGame, showLoggy, animatedLoggy } = useSettings();
+  const reduceMotion = useReducedMotion();
+
+  return resting && restGame && showLoggy && animatedLoggy && !reduceMotion;
+}
 
 const RING_BORDER = 3;
 

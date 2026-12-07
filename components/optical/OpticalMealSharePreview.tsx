@@ -37,22 +37,25 @@ export function OpticalMealSharePreview({ summary }: OpticalMealSharePreviewProp
       <View className="gap-2">
         {summary.ingredients.map((ingredient, index) => {
           const amount = formatRoundedDecimal(ingredient.amount, 2);
-          const line =
-            ingredient.unit === 'g'
-              ? t('opticalTransfer.share.ingredientGrams', {
-                  amount: formatMass(ingredient.amount),
-                  name: ingredient.name,
-                })
-              : ingredient.unit === 'serving'
-                ? t('opticalTransfer.share.ingredientServings', {
-                    amount,
-                    name: ingredient.name,
-                  })
-                : t('opticalTransfer.share.ingredientPortions', {
-                    amount,
-                    name: ingredient.name,
-                    portion: ingredient.portionName,
-                  });
+          let line: string;
+          if (ingredient.unit === 'g') {
+            line = t('opticalTransfer.share.ingredientGrams', {
+              amount: formatMass(ingredient.amount),
+              name: ingredient.name,
+            });
+          } else if (ingredient.unit === 'serving') {
+            line = t('opticalTransfer.share.ingredientServings', {
+              amount,
+              name: ingredient.name,
+            });
+          } else {
+            line = t('opticalTransfer.share.ingredientPortions', {
+              amount,
+              name: ingredient.name,
+              portion: ingredient.portionName,
+            });
+          }
+
           return (
             <Text className="text-sm text-text-secondary" key={`${ingredient.name}-${index}`}>
               {line}

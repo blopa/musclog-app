@@ -44,7 +44,7 @@ function formatRelativeDate(timestamp: number, t: TFunction, locale: Locale): st
     return format(date, 'EEEE', { locale });
   }
 
-  return format(date, 'MMM d, yyyy', { locale });
+  return format(date, 'PP', { locale });
 }
 
 function checkinToDisplayItem(
@@ -52,7 +52,7 @@ function checkinToDisplayItem(
   iconColors: { color: string; bg: string },
   locale: Locale
 ): NutritionCheckinDisplayItem {
-  const dateLabel = format(new Date(checkin.checkinDate), 'MMM d, yyyy', { locale });
+  const dateLabel = format(new Date(checkin.checkinDate), 'PP', { locale });
 
   return {
     id: checkin.id,

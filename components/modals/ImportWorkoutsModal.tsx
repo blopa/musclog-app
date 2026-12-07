@@ -60,14 +60,12 @@ export function ImportWorkoutsModal({
       }
 
       const { workoutLogIds, count } = await processParsedWorkouts(parsed);
-      showSnackbar('success', t('workout.import.processingData'));
       onWorkoutsImported?.(parsed, workoutLogIds);
       if (count > 0) {
         onClose();
       }
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'ImportWorkoutsModal.handleProcess', {
+      void handleError(error, 'ImportWorkoutsModal.handleProcess', {
         snackbarMessage: t('workout.import.processingFailed'),
       });
     } finally {

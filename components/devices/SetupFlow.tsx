@@ -1,6 +1,6 @@
 import { useIsFocused, useRouter } from 'expo-router';
 import { Ban, Bluetooth, BluetoothOff, CircleAlert, CircleCheck, Lock } from 'lucide-react-native';
-import { useCallback, useEffect, useEffectEvent, useReducer, useState } from 'react';
+import { useCallback, useEffect, useReducer, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Linking, Platform, Text, View } from 'react-native';
 
@@ -30,10 +30,9 @@ import { getSensorTransport } from '@/services/devices/transport';
 import { accessCopyVariant, bluetoothReadiness } from '@/utils/devices/bluetoothReadiness';
 import { DEVICE_ERROR_CATEGORY } from '@/utils/devices/deviceErrors';
 import { type DiscoveredDevice, rankDiscovered } from '@/utils/devices/discovery';
-import { deviceStatus } from '@/utils/devices/linkMachine';
+import { deviceStatus, failureOf } from '@/utils/devices/linkMachine';
 import { INITIAL_SETUP_STATE, setupReducer, showOtherAppHint } from '@/utils/devices/setupFlow';
 import { handleError } from '@/utils/handleError';
-import { reportMessage } from '@/utils/sentry';
 
 const NAME_MAX_LENGTH = 40;
 
@@ -102,7 +101,7 @@ export function SetupFlow({ replaceId }: { replaceId?: string }) {
       dispatch({
         type: 'link',
         status: deviceStatus(snapshot, linkedDeviceId),
-        failure: snapshot.failure,
+        failure: failureOf(snapshot),
       });
     });
     sensorLink.connect('setup', linkedDeviceId);
@@ -110,18 +109,8 @@ export function SetupFlow({ replaceId }: { replaceId?: string }) {
     return unsubscribe;
   }, [linkedDeviceId]);
 
-  const reportAbandoned = useEffectEvent(() => {
-    if (view.step !== 'prepare' && view.step !== 'done') {
-      reportMessage('device-setup-abandoned', {
-        level: 'info',
-        tags: { step: view.step, platform: Platform.OS },
-      });
-    }
-  });
-
   useEffect(
     () => () => {
-      reportAbandoned();
       sensorLink.release('setup');
     },
     []

@@ -11,8 +11,7 @@ export function useTemplateHasSessions(templateId: string | undefined, enabled: 
     }
 
     let live = true;
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    WorkoutService.hasCompletedSessions(templateId)
+    void WorkoutService.hasCompletedSessions(templateId)
       .catch(() => false)
       .then((hasSessions) => {
         if (live) {

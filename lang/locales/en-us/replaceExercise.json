@@ -19,7 +19,6 @@
     "disliked": "Disliked",
     "hiddenHint": "Exercises you avoid, or that your gym can't supply, are hidden.",
     "back": "Back",
-    "swapped": "Swapped {{from}} for {{to}}",
     "reason": {
       "title": "Why swap?",
       "subtitle": "Replacing with {{name}}",

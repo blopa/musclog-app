@@ -16,6 +16,7 @@ import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { useTodayMood } from '@/hooks/useTodayMood';
 import { localDayStartMs } from '@/utils/calendarDate';
+import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { showSnackbar } from '@/utils/snackbarService';
 import { getCurrentTimezone } from '@/utils/timezone';
 
@@ -102,7 +103,7 @@ export function HomeMoodPrompt({ onVisibilityChange }: HomeMoodPromptProps) {
         timezone,
       });
 
-      showSnackbar('success', t('bodyMetrics.addEntry.saveSuccess'));
+      confirmHaptic();
     } catch (error) {
       console.error('Error saving mood from home screen:', error);
       showSnackbar('error', t('bodyMetrics.addEntry.errorSaving'));

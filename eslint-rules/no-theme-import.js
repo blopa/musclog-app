@@ -25,19 +25,21 @@ module.exports = {
 
     return {
       ImportDeclaration(node) {
-        if (node.source.value.endsWith('theme')) {
-          const themeSpecifier = node.specifiers.find(
-            (spec) =>
-              (spec.type === 'ImportSpecifier' && spec.imported.name === 'theme') ||
-              (spec.type === 'ImportDefaultSpecifier' && spec.local.name === 'theme')
-          );
+        if (!node.source.value.endsWith('theme')) {
+          return;
+        }
 
-          if (themeSpecifier) {
-            context.report({
-              node: themeSpecifier,
-              messageId: 'noThemeImport',
-            });
-          }
+        const themeSpecifier = node.specifiers.find(
+          (spec) =>
+            (spec.type === 'ImportSpecifier' && spec.imported.name === 'theme') ||
+            (spec.type === 'ImportDefaultSpecifier' && spec.local.name === 'theme')
+        );
+
+        if (themeSpecifier) {
+          context.report({
+            node: themeSpecifier,
+            messageId: 'noThemeImport',
+          });
         }
       },
     };

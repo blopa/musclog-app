@@ -81,6 +81,7 @@ import { sendAiReplyReport } from '@/services/aiReplyReport';
 import type { Theme } from '@/theme';
 import { getAppBuildInfo } from '@/utils/appBuildInfo';
 import { formatTimeInTimezone } from '@/utils/calendarDate';
+import { systemConfirmsCopy } from '@/utils/clipboardFeedback';
 import { type TrackMealIngredient } from '@/utils/coachAI';
 import { type CoachContextReport } from '@/utils/coachContext/contextSources';
 import { FALLBACK_EXERCISE_IMAGE } from '@/utils/exerciseImage';
@@ -89,6 +90,7 @@ import { createThumbnail } from '@/utils/file';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 import { pickAndCropImageFromGallery } from '@/utils/galleryImagePicker';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { isPerformedWorkoutSet } from '@/utils/workoutSetCompletion';
 
 import { CoachQuickSettingsModal } from './CoachQuickSettingsModal';
@@ -488,10 +490,12 @@ function SeededComposer({
   const propsWithText = props as ComposerPropsWithText;
 
   useEffect(() => {
-    if (seedText != null) {
-      propsWithText.textInputProps?.onChangeText?.(seedText);
-      propsWithText.onTextChanged?.(seedText);
+    if (seedText == null) {
+      return;
     }
+
+    propsWithText.textInputProps?.onChangeText?.(seedText);
+    propsWithText.onTextChanged?.(seedText);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seedText]);
 
@@ -753,8 +757,7 @@ export function CoachModal({
 
   useEffect(() => {
     if (visible) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      clearUnreadCount(conversationContext);
+      inBackground(clearUnreadCount(conversationContext), 'CoachModal.clearUnreadCount');
     }
   }, [visible, conversationContext, clearUnreadCount]);
 
@@ -980,7 +983,9 @@ export function CoachModal({
               onPress: async () => {
                 setSelectedMessage(null);
                 await Clipboard.setStringAsync(selectedMessage.text ?? '');
-                showSnackbar('success', t('coach.message.copied'));
+                if (!systemConfirmsCopy()) {
+                  showSnackbar('success', t('coach.message.copied'));
+                }
               },
             },
             {
@@ -1095,8 +1100,7 @@ export function CoachModal({
 
       await shareText(lines.join('\n'));
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'CoachModal.handleShareHistory', {
+      void handleError(err, 'CoachModal.handleShareHistory', {
         snackbarMessage: t('coach.share.failed'),
       });
     }
@@ -1125,16 +1129,14 @@ export function CoachModal({
     await flushLoadingPaint();
     try {
       await clearHistory(conversationContext);
-      showSnackbar('success', t('coach.success.historyCleared'));
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'CoachModal.handleConfirmClearHistory', {
+      void handleError(err, 'CoachModal.handleConfirmClearHistory', {
         snackbarMessage: t('coach.errors.generalError'),
       });
     } finally {
       setIsClearingHistory(false);
     }
-  }, [clearHistory, conversationContext, showSnackbar, t]);
+  }, [clearHistory, conversationContext, t]);
 
   const handleConfirmDeleteMessage = useCallback(async () => {
     if (!messageToDelete) {
@@ -1146,16 +1148,14 @@ export function CoachModal({
     await flushLoadingPaint();
     try {
       await deleteMessage(id);
-      showSnackbar('success', t('coach.message.deleted'));
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'CoachModal.handleConfirmDeleteMessage', {
+      void handleError(err, 'CoachModal.handleConfirmDeleteMessage', {
         snackbarMessage: t('coach.errors.generalError'),
       });
     } finally {
       setIsDeletingMessage(false);
     }
-  }, [messageToDelete, deleteMessage, showSnackbar, t]);
+  }, [messageToDelete, deleteMessage, t]);
 
   const handleConfirmReport = useCallback(async () => {
     if (!messageToReport) {
@@ -1179,8 +1179,7 @@ export function CoachModal({
         })
       );
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'CoachModal.handleConfirmReport', {
+      void handleError(error, 'CoachModal.handleConfirmReport', {
         snackbarMessage: t('coach.errors.generalError'),
       });
     } finally {

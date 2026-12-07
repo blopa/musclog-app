@@ -32,16 +32,8 @@
       "bodyRequired": "Schreibe etwas, bevor du speicherst",
       "submit": "Notiz speichern"
     },
-    "deleteConfirm": {
-      "title": "Notiz löschen?",
-      "message": "Diese Notiz wird dauerhaft entfernt. Das kann nicht rückgängig gemacht werden.",
-      "confirm": "Löschen"
-    },
-    "createSuccess": "Notiz gespeichert",
     "createError": "Notiz konnte nicht gespeichert werden",
-    "updateSuccess": "Notiz aktualisiert",
     "updateError": "Notiz konnte nicht aktualisiert werden",
-    "duplicateSuccess": "Notiz dupliziert",
     "duplicateError": "Notiz konnte nicht dupliziert werden",
     "deleteSuccess": "Notiz gelöscht",
     "deleteError": "Notiz konnte nicht gelöscht werden"

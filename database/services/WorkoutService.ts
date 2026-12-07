@@ -47,7 +47,7 @@ import {
   getNextSetInEffectiveOrder,
 } from '@/utils/workoutSupersetOrder';
 
-import { DatabaseRepairService } from './DatabaseRepairService';
+import { withRepair } from './DatabaseRepairService';
 import { SettingsService } from './SettingsService';
 import { UserMetricService } from './UserMetricService';
 import { WorkoutAnalytics } from './WorkoutAnalytics';
@@ -101,95 +101,62 @@ export class ActiveWorkoutExistsError extends Error {
   }
 }
 
+async function forgetDeletedActiveWorkout(deletedRootIds: string[]): Promise<void> {
+  const activeId = await getActiveWorkoutLogId();
+  if (activeId && deletedRootIds.includes(activeId)) {
+    await clearActiveWorkoutLogId();
+  }
+}
+
+function withWorkoutRepair<T>(run: () => Promise<T>): Promise<T> {
+  return withRepair(REPAIR_DESCRIPTORS.workoutLogs, run, {
+    onRepaired: forgetDeletedActiveWorkout,
+  });
+}
+
 export class WorkoutService {
-  private static async retryAfterWorkoutRepair<T>(
-    error: unknown,
-    retry: () => Promise<T>
-  ): Promise<T | null> {
-    const repair = await DatabaseRepairService.repairIfNeeded(
-      error,
-      REPAIR_DESCRIPTORS.workoutLogs
-    );
-
-    if (!repair.attempted || (!repair.reindexed && repair.deletedRootIds.length === 0)) {
-      return null;
-    }
-
-    if (repair.deletedRootIds.length > 0) {
-      const activeId = await getActiveWorkoutLogId();
-      if (activeId && repair.deletedRootIds.includes(activeId)) {
-        await clearActiveWorkoutLogId();
-      }
-    }
-
-    try {
-      return await retry();
-    } catch (retryError) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(retryError, 'WorkoutService.retryAfterWorkoutRepair');
-      return null;
-    }
-  }
-
   static async startWorkoutFromTemplate(templateId: string, planId?: string): Promise<WorkoutLog> {
-    return this.startWorkoutFromTemplateInternal(templateId, planId);
-  }
-
-  private static async startWorkoutFromTemplateInternal(
-    templateId: string,
-    planId?: string,
-    repairAttempted = false
-  ): Promise<WorkoutLog> {
     try {
-      const template = await database.get<WorkoutTemplate>('workout_templates').find(templateId);
+      return await withWorkoutRepair(async () => {
+        const template = await database.get<WorkoutTemplate>('workout_templates').find(templateId);
 
-      if (template.deletedAt) {
-        throw new Error('Cannot start workout from a deleted template');
-      }
-
-      const activeWorkoutLogId = await getActiveWorkoutLogId();
-      if (activeWorkoutLogId) {
-        let activeWorkout: null | WorkoutLog = null;
-        try {
-          activeWorkout = await database.get<WorkoutLog>('workout_logs').find(activeWorkoutLogId);
-        } catch {
-          await clearActiveWorkoutLogId();
+        if (template.deletedAt) {
+          throw new Error('Cannot start workout from a deleted template');
         }
 
-        if (activeWorkout) {
-          if (!activeWorkout.deletedAt && !activeWorkout.completedAt) {
-            throw new ActiveWorkoutExistsError();
+        const activeWorkoutLogId = await getActiveWorkoutLogId();
+        if (activeWorkoutLogId) {
+          let activeWorkout: null | WorkoutLog = null;
+          try {
+            activeWorkout = await database.get<WorkoutLog>('workout_logs').find(activeWorkoutLogId);
+          } catch {
+            await clearActiveWorkoutLogId();
           }
 
-          await clearActiveWorkoutLogId();
+          if (activeWorkout) {
+            if (!activeWorkout.deletedAt && !activeWorkout.completedAt) {
+              throw new ActiveWorkoutExistsError();
+            }
+
+            await clearActiveWorkoutLogId();
+          }
         }
-      }
 
-      const workoutLog = await template.startWorkout(planId);
+        const workoutLog = await template.startWorkout(planId);
 
-      try {
-        await WorkoutProgressionService.applyStartProgression(workoutLog.id);
-      } catch (progressionError) {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(progressionError, 'WorkoutProgressionService.applyStartProgression');
-      }
+        try {
+          await WorkoutProgressionService.applyStartProgression(workoutLog.id);
+        } catch (progressionError) {
+          void handleError(progressionError, 'WorkoutProgressionService.applyStartProgression');
+        }
 
-      await setActiveWorkoutLogId(workoutLog.id);
+        await setActiveWorkoutLogId(workoutLog.id);
 
-      return workoutLog;
+        return workoutLog;
+      });
     } catch (error) {
       if (error instanceof ActiveWorkoutExistsError) {
         throw error;
-      }
-
-      if (!repairAttempted) {
-        const repaired = await this.retryAfterWorkoutRepair(error, () =>
-          this.startWorkoutFromTemplateInternal(templateId, planId, true)
-        );
-
-        if (repaired) {
-          return repaired;
-        }
       }
 
       if (error instanceof Error) {
@@ -204,67 +171,51 @@ export class WorkoutService {
     workoutName: string = 'Free Training',
     externalId?: string
   ): Promise<WorkoutLog> {
-    return this.startFreeWorkoutInternal(workoutName, externalId);
-  }
-
-  private static async startFreeWorkoutInternal(
-    workoutName: string = 'Free Training',
-    externalId?: string,
-    repairAttempted = false
-  ): Promise<WorkoutLog> {
     try {
-      const activeWorkoutLogId = await getActiveWorkoutLogId();
-      if (activeWorkoutLogId) {
-        let activeWorkout: null | WorkoutLog = null;
-        try {
-          activeWorkout = await database.get<WorkoutLog>('workout_logs').find(activeWorkoutLogId);
-        } catch {
-          await clearActiveWorkoutLogId();
-        }
-
-        if (activeWorkout) {
-          if (!activeWorkout.deletedAt && !activeWorkout.completedAt) {
-            throw new ActiveWorkoutExistsError();
+      return await withWorkoutRepair(async () => {
+        const activeWorkoutLogId = await getActiveWorkoutLogId();
+        if (activeWorkoutLogId) {
+          let activeWorkout: null | WorkoutLog = null;
+          try {
+            activeWorkout = await database.get<WorkoutLog>('workout_logs').find(activeWorkoutLogId);
+          } catch {
+            await clearActiveWorkoutLogId();
           }
 
-          await clearActiveWorkoutLogId();
+          if (activeWorkout) {
+            if (!activeWorkout.deletedAt && !activeWorkout.completedAt) {
+              throw new ActiveWorkoutExistsError();
+            }
+
+            await clearActiveWorkoutLogId();
+          }
         }
-      }
 
-      const now = Date.now();
-      const workoutLog = await database.write(async () => {
-        const workoutLogsCollection = database.get<WorkoutLog>('workout_logs');
-        return await workoutLogsCollection.create((log) => {
-          log.workoutName = workoutName;
-          log.templateId = undefined;
-          log.externalId = externalId;
-          log.type = 'free';
-          log.startedAt = now;
-          log.timezone = getCurrentTimezone();
-          log.completedAt = undefined;
-          log.totalVolume = undefined;
-          log.exhaustionLevel = undefined;
-          log.workoutScore = undefined;
-          log.createdAt = now;
-          log.updatedAt = now;
+        const now = Date.now();
+        const workoutLog = await database.write(async () => {
+          const workoutLogsCollection = database.get<WorkoutLog>('workout_logs');
+          return await workoutLogsCollection.create((log) => {
+            log.workoutName = workoutName;
+            log.templateId = undefined;
+            log.externalId = externalId;
+            log.type = 'free';
+            log.startedAt = now;
+            log.timezone = getCurrentTimezone();
+            log.completedAt = undefined;
+            log.totalVolume = undefined;
+            log.exhaustionLevel = undefined;
+            log.workoutScore = undefined;
+            log.createdAt = now;
+            log.updatedAt = now;
+          });
         });
-      });
 
-      await setActiveWorkoutLogId(workoutLog.id);
-      return workoutLog;
+        await setActiveWorkoutLogId(workoutLog.id);
+        return workoutLog;
+      });
     } catch (error) {
       if (error instanceof ActiveWorkoutExistsError) {
         throw error;
-      }
-
-      if (!repairAttempted) {
-        const repaired = await this.retryAfterWorkoutRepair(error, () =>
-          this.startFreeWorkoutInternal(workoutName, externalId, true)
-        );
-
-        if (repaired) {
-          return repaired;
-        }
       }
 
       if (error instanceof Error) {
@@ -276,37 +227,23 @@ export class WorkoutService {
   }
 
   static async getActiveWorkout(): Promise<WorkoutLog | null> {
-    return this.getActiveWorkoutInternal();
-  }
-
-  private static async getActiveWorkoutInternal(
-    repairAttempted = false
-  ): Promise<WorkoutLog | null> {
     const activeWorkoutLogId = await getActiveWorkoutLogId();
     if (!activeWorkoutLogId) {
       return null;
     }
 
     try {
-      const workoutLog = await database.get<WorkoutLog>('workout_logs').find(activeWorkoutLogId);
+      return await withWorkoutRepair(async () => {
+        const workoutLog = await database.get<WorkoutLog>('workout_logs').find(activeWorkoutLogId);
 
-      if (workoutLog.completedAt || workoutLog.deletedAt) {
-        await clearActiveWorkoutLogId();
-        return null;
-      }
-
-      return workoutLog;
-    } catch (error) {
-      if (!repairAttempted) {
-        const repaired = await this.retryAfterWorkoutRepair(error, () =>
-          this.getActiveWorkoutInternal(true)
-        );
-
-        if (repaired !== null) {
-          return repaired;
+        if (workoutLog.completedAt || workoutLog.deletedAt) {
+          await clearActiveWorkoutLogId();
+          return null;
         }
-      }
 
+        return workoutLog;
+      });
+    } catch {
       await clearActiveWorkoutLogId();
       return null;
     }
@@ -385,29 +322,12 @@ export class WorkoutService {
       return logs;
     };
 
-    try {
-      return await build().fetch();
-    } catch (error) {
-      const repaired = await this.retryAfterWorkoutRepair(error, () => build().fetch());
-      if (repaired) {
-        return repaired;
-      }
-
-      throw error;
-    }
+    return withWorkoutRepair(() => build().fetch());
   }
 
   static async getWorkoutLogsByWorkoutName(
     workoutName: string,
     limit?: number
-  ): Promise<WorkoutLog[]> {
-    return this.getWorkoutLogsByWorkoutNameInternal(workoutName, limit);
-  }
-
-  private static async getWorkoutLogsByWorkoutNameInternal(
-    workoutName: string,
-    limit?: number,
-    repairAttempted = false
   ): Promise<WorkoutLog[]> {
     let query = database
       .get<WorkoutLog>('workout_logs')
@@ -422,21 +342,9 @@ export class WorkoutService {
       query = query.extend(Q.take(limit));
     }
 
-    try {
+    return withWorkoutRepair(async () => {
       return await query.fetch();
-    } catch (error) {
-      if (!repairAttempted) {
-        const repaired = await this.retryAfterWorkoutRepair(error, () =>
-          this.getWorkoutLogsByWorkoutNameInternal(workoutName, limit, true)
-        );
-
-        if (repaired) {
-          return repaired;
-        }
-      }
-
-      throw error;
-    }
+    });
   }
 
   static async getUpcomingScheduledWorkouts(date: Date): Promise<WorkoutTemplate[]> {
@@ -466,129 +374,111 @@ export class WorkoutService {
     workoutLog: WorkoutLog;
     personalRecords: Awaited<ReturnType<typeof WorkoutAnalytics.detectPersonalRecords>>;
   }> {
-    return await this.completeWorkoutInternal(workoutLogId);
-  }
-
-  static async isWorkoutCompleted(workoutLogId: string): Promise<boolean> {
-    const workoutLog = await database.get<WorkoutLog>('workout_logs').find(workoutLogId);
-
-    return Boolean(workoutLog.completedAt);
-  }
-
-  private static async completeWorkoutInternal(
-    workoutLogId: string,
-    repairAttempted = false
-  ): Promise<{
-    workoutLog: WorkoutLog;
-    personalRecords: Awaited<ReturnType<typeof WorkoutAnalytics.detectPersonalRecords>>;
-  }> {
     try {
-      const workoutLog = await database.get<WorkoutLog>('workout_logs').find(workoutLogId);
+      return await withWorkoutRepair(async () => {
+        const workoutLog = await database.get<WorkoutLog>('workout_logs').find(workoutLogId);
 
-      if (workoutLog.completedAt) {
-        throw new Error('Workout is already completed');
-      }
-
-      const bodyWeightKg = await UserMetricService.getUserBodyWeightKgForVolume();
-      await workoutLog.completeWorkout(bodyWeightKg);
-
-      const activeWorkoutLogId = await getActiveWorkoutLogId();
-      if (activeWorkoutLogId === workoutLogId) {
-        await clearActiveWorkoutLogId();
-      }
-
-      const completedWorkout = await database.get<WorkoutLog>('workout_logs').find(workoutLogId);
-
-      try {
-        const totalKcal = await this.estimateWorkoutKcal(workoutLogId);
-        if (totalKcal > 0) {
-          await database.write(async () => {
-            await completedWorkout.update((log) => {
-              log.caloriesBurned = totalKcal;
-            });
-          });
+        if (workoutLog.completedAt) {
+          throw new Error('Workout is already completed');
         }
-      } catch (err) {
-        console.warn('MWEM calorie calculation failed:', err);
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(err, 'WorkoutService.calculateMwemCalories');
-      }
 
-      const personalRecords = await WorkoutAnalytics.detectPersonalRecords(completedWorkout);
+        const bodyWeightKg = await UserMetricService.getUserBodyWeightKgForVolume();
+        await workoutLog.completeWorkout(bodyWeightKg);
 
-      try {
-        const units = await SettingsService.getUnits();
-        const { sets, exercises } = await this.getWorkoutWithDetails(workoutLogId);
-        const exerciseMap = new Map(exercises.map((e) => [e.id, e]));
-        const byExercise = new Map<string, EnrichedWorkoutLogSet[]>();
-        for (const set of sets.filter(isPerformedWorkoutSet)) {
-          const eid = set.exerciseId ?? '';
-          if (!byExercise.has(eid)) {
-            byExercise.set(eid, []);
+        const activeWorkoutLogId = await getActiveWorkoutLogId();
+        if (activeWorkoutLogId === workoutLogId) {
+          await clearActiveWorkoutLogId();
+        }
+
+        const completedWorkout = await database.get<WorkoutLog>('workout_logs').find(workoutLogId);
+
+        try {
+          const totalKcal = await this.estimateWorkoutKcal(workoutLogId);
+          if (totalKcal > 0) {
+            await database.write(async () => {
+              await completedWorkout.update((log) => {
+                log.caloriesBurned = totalKcal;
+              });
+            });
+          }
+        } catch (err) {
+          console.warn('MWEM calorie calculation failed:', err);
+          void handleError(err, 'WorkoutService.calculateMwemCalories');
+        }
+
+        const personalRecords = await WorkoutAnalytics.detectPersonalRecords(completedWorkout);
+
+        try {
+          const units = await SettingsService.getUnits();
+          const { sets, exercises } = await this.getWorkoutWithDetails(workoutLogId);
+          const exerciseMap = new Map(exercises.map((e) => [e.id, e]));
+          const byExercise = new Map<string, EnrichedWorkoutLogSet[]>();
+          for (const set of sets.filter(isPerformedWorkoutSet)) {
+            const eid = set.exerciseId ?? '';
+            if (!byExercise.has(eid)) {
+              byExercise.set(eid, []);
+            }
+
+            byExercise.get(eid)!.push(set);
           }
 
-          byExercise.get(eid)!.push(set);
-        }
+          const segmentItems = Array.from(byExercise.entries()).map(
+            ([exerciseId, exerciseSets]) => {
+              const exercise = exerciseMap.get(exerciseId);
+              const totalReps = exerciseSets.reduce((sum, s) => sum + (s.reps ?? 0), 0);
+              const setsData = exerciseSets.map((s) => ({
+                reps: s.reps ?? 0,
+                weight: s.weight ?? 0,
+              }));
+              return {
+                exerciseName: exercise?.name ?? 'Exercise',
+                totalReps,
+                sets: setsData,
+              };
+            }
+          );
 
-        const segmentItems = Array.from(byExercise.entries()).map(([exerciseId, exerciseSets]) => {
-          const exercise = exerciseMap.get(exerciseId);
-          const totalReps = exerciseSets.reduce((sum, s) => sum + (s.reps ?? 0), 0);
-          const setsData = exerciseSets.map((s) => ({
-            reps: s.reps ?? 0,
-            weight: s.weight ?? 0,
-          }));
-          return {
-            exerciseName: exercise?.name ?? 'Exercise',
-            totalReps,
-            sets: setsData,
-          };
-        });
-
-        const hcRecordId = await writeWorkoutToHealthConnect({
-          workoutName: completedWorkout.workoutName,
-          startedAt: completedWorkout.startedAt,
-          completedAt: completedWorkout.completedAt!,
-          totalVolume: completedWorkout.totalVolume,
-          caloriesBurned: completedWorkout.caloriesBurned ?? undefined,
-          workoutType: completedWorkout.type ?? undefined,
-          units,
-          segmentItems,
-        });
-
-        if (hcRecordId) {
-          await database.write(async () => {
-            await completedWorkout.update((log) => {
-              log.externalId = hcRecordId;
-            });
+          const hcRecordId = await writeWorkoutToHealthConnect({
+            workoutName: completedWorkout.workoutName,
+            startedAt: completedWorkout.startedAt,
+            completedAt: completedWorkout.completedAt!,
+            totalVolume: completedWorkout.totalVolume,
+            caloriesBurned: completedWorkout.caloriesBurned ?? undefined,
+            workoutType: completedWorkout.type ?? undefined,
+            units,
+            segmentItems,
           });
-        }
-      } catch (err) {
-        console.warn('Health Connect workout write failed:', err);
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(err, 'WorkoutService.writeWorkoutToHealthConnect');
-      }
 
-      return {
-        workoutLog: completedWorkout,
-        personalRecords,
-      };
+          if (hcRecordId) {
+            await database.write(async () => {
+              await completedWorkout.update((log) => {
+                log.externalId = hcRecordId;
+              });
+            });
+          }
+        } catch (err) {
+          console.warn('Health Connect workout write failed:', err);
+          void handleError(err, 'WorkoutService.writeWorkoutToHealthConnect');
+        }
+
+        return {
+          workoutLog: completedWorkout,
+          personalRecords,
+        };
+      });
     } catch (error) {
-      if (!repairAttempted) {
-        const repaired = await this.retryAfterWorkoutRepair(error, () =>
-          this.completeWorkoutInternal(workoutLogId, true)
-        );
-
-        if (repaired) {
-          return repaired;
-        }
-      }
-
       if (error instanceof Error) {
         throw new Error(`Failed to complete workout: ${error.message}`);
       }
 
       throw new Error('Failed to complete workout: Unknown error');
     }
+  }
+
+  static async isWorkoutCompleted(workoutLogId: string): Promise<boolean> {
+    const workoutLog = await database.get<WorkoutLog>('workout_logs').find(workoutLogId);
+
+    return Boolean(workoutLog.completedAt);
   }
 
   static async updateWorkoutLogFeedback(
@@ -685,19 +575,7 @@ export class WorkoutService {
     exercises: Exercise[];
     logExercises: WorkoutLogExercise[];
   }> {
-    return this.getWorkoutWithDetailsInternal(workoutLogId);
-  }
-
-  private static async getWorkoutWithDetailsInternal(
-    workoutLogId: string,
-    repairAttempted = false
-  ): Promise<{
-    workoutLog: WorkoutLog;
-    sets: EnrichedWorkoutLogSet[];
-    exercises: Exercise[];
-    logExercises: WorkoutLogExercise[];
-  }> {
-    try {
+    return withWorkoutRepair(async () => {
       const workoutLog = await database.get<WorkoutLog>('workout_logs').find(workoutLogId);
 
       if (workoutLog.deletedAt) {
@@ -753,19 +631,7 @@ export class WorkoutService {
         exercises,
         logExercises,
       };
-    } catch (error) {
-      if (!repairAttempted) {
-        const repaired = await this.retryAfterWorkoutRepair(error, () =>
-          this.getWorkoutWithDetailsInternal(workoutLogId, true)
-        );
-
-        if (repaired) {
-          return repaired;
-        }
-      }
-
-      throw error;
-    }
+    });
   }
 
   static async updateWorkoutSets(

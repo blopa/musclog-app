@@ -4,14 +4,17 @@ export type DiaryActionScope = 'selection' | 'food' | 'meal' | 'group';
 
 export type DiaryTransferMode = 'copy' | 'move' | 'split';
 
-export type DiaryPanelKind = DiaryTransferMode | 'scale' | 'combine' | 'delete';
+export type DiaryPanelKind = DiaryTransferMode | 'scale' | 'combine';
 
-export type DiaryActionRequest = {
+export type DiaryActionKind = DiaryPanelKind | 'delete';
+
+export type DiaryActionTarget = {
   scope: DiaryActionScope;
-  panel: DiaryPanelKind;
   selection: DiarySelection;
   subjectName: string;
 };
+
+export type DiaryActionRequest = DiaryActionTarget & { panel: DiaryPanelKind };
 
 type TransferCopy = {
   titleKey?: string;
@@ -19,11 +22,9 @@ type TransferCopy = {
 };
 
 type DeleteCopy = {
-  titleKey: string;
-  messageKey: string;
   successKey: string;
   errorKey: string;
-  params: (request: DiaryActionRequest) => Record<string, string | number>;
+  params: (target: DiaryActionTarget) => Record<string, string | number>;
 };
 
 type ScopeCopy = {
@@ -57,11 +58,9 @@ export const DIARY_SCOPE_COPY = {
       split: SINGLE_SUBJECT_TRANSFER.split,
     },
     delete: {
-      titleKey: 'food.selection.deleteConfirmTitle',
-      messageKey: 'food.selection.deleteConfirmMessage',
       successKey: 'food.selection.deleteSuccess',
       errorKey: 'food.actions.deleteAllError',
-      params: (request) => ({ count: request.selection.itemCount }),
+      params: (target) => ({ count: target.selection.itemCount }),
     },
   },
   food: {
@@ -73,28 +72,22 @@ export const DIARY_SCOPE_COPY = {
       },
     },
     delete: {
-      titleKey: 'food.actions.deleteConfirmTitle',
-      messageKey: 'food.actions.deleteConfirmMessage',
       successKey: 'food.actions.deleteSuccess',
       errorKey: 'food.actions.deleteError',
-      params: (request) => ({ foodName: request.subjectName }),
+      params: (target) => ({ foodName: target.subjectName }),
     },
   },
   meal: {
     transfer: SINGLE_SUBJECT_TRANSFER,
     delete: {
-      titleKey: 'food.actions.deleteAllConfirmTitle',
-      messageKey: 'food.actions.deleteAllConfirmMessage',
       successKey: 'food.actions.deleteAllSuccess',
       errorKey: 'food.actions.deleteAllError',
-      params: (request) => ({ mealName: request.subjectName }),
+      params: (target) => ({ mealName: target.subjectName }),
     },
   },
   group: {
     transfer: SINGLE_SUBJECT_TRANSFER,
     delete: {
-      titleKey: 'food.mealGroup.deleteGroup',
-      messageKey: 'food.mealGroup.deleteGroupWarning',
       successKey: 'food.actions.deleteAllSuccess',
       errorKey: 'food.actions.deleteAllError',
       params: () => ({}),

@@ -6,6 +6,7 @@ import {
   FoodMealTrackingActionService,
   type FoodMealTrackingActionTarget,
 } from '@/database/services/FoodMealTrackingActionService';
+import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
 
 type UseFoodMealTrackingActionsParams = {
@@ -21,7 +22,6 @@ type UseFoodMealTrackingActionsParams = {
     onNutritionLogTracked?: () => void;
   };
   feedback: {
-    showSnackbar: (type: 'success' | 'error', message: string) => void;
     t: (key: string) => string;
   };
 };
@@ -35,7 +35,7 @@ export function useFoodMealTrackingActions({
   feedback,
 }: UseFoodMealTrackingActionsParams) {
   const { onAddFood, onLogMeal, onClose, onFoodTracked, onNutritionLogTracked } = callbacks;
-  const { showSnackbar, t } = feedback;
+  const { t } = feedback;
   const [isAddingFood, setIsAddingFood] = useState(false);
 
   const handleAddFood = useCallback(async () => {
@@ -66,10 +66,9 @@ export function useFoodMealTrackingActions({
 
       onClose();
       onFoodTracked?.();
-      showSnackbar('success', t('food.foodDetails.successMessage'));
+      confirmHaptic();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, errorContext, {
+      void handleError(error, errorContext, {
         snackbarMessage: t('food.foodDetails.errorMessage'),
       });
     } finally {
@@ -84,7 +83,6 @@ export function useFoodMealTrackingActions({
     onLogMeal,
     onNutritionLogTracked,
     selection,
-    showSnackbar,
     t,
     target,
   ]);

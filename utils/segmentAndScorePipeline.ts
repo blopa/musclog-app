@@ -324,6 +324,17 @@ function preprocessTo1d(samples: MotionSample[]): { signal1d: number[]; timestam
   return { signal1d: bestSig, timestamps: ts };
 }
 
+function oneHotWithUnknown(values: readonly string[], value: string): number[] {
+  const known = values.includes(value);
+  return values.map((item) => {
+    if (known) {
+      return item === value ? 1 : 0;
+    }
+
+    return item === 'unknown' ? 1 : 0;
+  });
+}
+
 function findPeaksLocal(signal: number[], minProminence: number, minDist: number): number[] {
   const peaks: number[] = [];
   const n = signal.length;
@@ -525,12 +536,8 @@ function extractFeatures(
   const eq = (metadata.equipmentType ?? 'unknown').toLowerCase();
   const mt = normalizeMechanicType(metadata.mechanicType);
 
-  const muscleVec = MUSCLE_GROUPS.map((g) =>
-    MUSCLE_GROUPS.includes(mg) ? (g === mg ? 1 : 0) : g === 'unknown' ? 1 : 0
-  );
-  const equipVec = EQUIPMENT_TYPES.map((e) =>
-    EQUIPMENT_TYPES.includes(eq) ? (e === eq ? 1 : 0) : e === 'unknown' ? 1 : 0
-  );
+  const muscleVec = oneHotWithUnknown(MUSCLE_GROUPS, mg);
+  const equipVec = oneHotWithUnknown(EQUIPMENT_TYPES, eq);
   const mechanicVec = MECHANIC_TYPES.map((m) => (m === mt ? 1 : 0));
 
   return [

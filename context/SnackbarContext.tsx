@@ -9,84 +9,112 @@ import {
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, View, type ViewInstance } from 'react-native';
+import { AccessibilityInfo, Platform, View, type ViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Snackbar, type SnackbarType } from '@/components/Snackbar';
 import { type SnackbarLayer, SnackbarLayerContext } from '@/context/snackbarLayer';
 import { useTheme } from '@/hooks/useTheme';
+import { useBottomBarHeight } from '@/utils/bottomBarInset';
 import { createOutsideTouchDismissal, topSnackbarHost } from '@/utils/snackbarLayer';
 import {
   registerSnackbarService,
   type SnackbarOptions,
   unregisterSnackbarService,
 } from '@/utils/snackbarService';
+import { snackbarDurationMs, type SnackbarKind } from '@/utils/snackbarTiming';
 import { useWebBottomDockLayerStyle } from '@/utils/webPhoneFrame';
 
 type SnackbarContextType = {
-  showSnackbar: (type: 'success' | 'error', message: string, options?: SnackbarOptions) => void;
+  showSnackbar: (type: SnackbarKind, message: string, options?: SnackbarOptions) => void;
   dismissSnackbar: (id: number) => void;
 };
 
 const SnackbarContext = createContext<SnackbarContextType | undefined>(undefined);
 
-function withoutSnackbars(previous: SnackbarType[]): SnackbarType[] {
-  return previous.length > 0 ? [] : previous;
+type ActiveSnackbar = SnackbarType & { durationMs: number };
+
+function recommendedTimeoutMs(durationMs: number): Promise<number> {
+  if (Platform.OS !== 'android') {
+    return Promise.resolve(durationMs);
+  }
+
+  return AccessibilityInfo.getRecommendedTimeoutMillis(durationMs).catch(() => durationMs);
 }
 
 export function SnackbarProvider({ children }: { children: ReactNode }) {
-  const [snackbars, setSnackbars] = useState<SnackbarType[]>([]);
+  const [snackbar, setSnackbar] = useState<ActiveSnackbar | null>(null);
   const [hostIds, setHostIds] = useState<number[]>([]);
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const theme = useTheme();
   const webDockRef = useRef<ViewInstance>(null);
-  const hasSnackbars = snackbars.length > 0;
+  const lastIdRef = useRef(0);
+  const isShowing = snackbar !== null;
 
   const [outsideTouch] = useState(() =>
-    createOutsideTouchDismissal({ dismissAll: () => setSnackbars(withoutSnackbars) })
+    createOutsideTouchDismissal({ dismissAll: () => setSnackbar(null) })
   );
 
   useEffect(() => {
-    outsideTouch.setShowing(hasSnackbars);
-  }, [outsideTouch, hasSnackbars]);
+    outsideTouch.setShowing(isShowing);
+  }, [outsideTouch, isShowing]);
 
   const showSnackbar = useCallback(
-    (type: 'success' | 'error', message: string, options?: SnackbarOptions) => {
-      const id = Date.now();
-      const duration = options?.duration ?? 2000;
+    (type: SnackbarKind, message: string, options?: SnackbarOptions) => {
+      lastIdRef.current += 1;
+      const hasAction = Boolean(options?.action || options?.secondaryAction);
+      const durationMs = snackbarDurationMs(type, { duration: options?.duration, hasAction });
 
-      const newSnackbar: SnackbarType = {
-        id,
+      setSnackbar({
+        id: lastIdRef.current,
+        durationMs,
         type,
         message,
         subtitle: options?.subtitle,
-        action: options?.action ?? t('snackbar.ok'),
+        action: options?.action ?? (durationMs === 0 ? t('snackbar.ok') : undefined),
         onAction: options?.onAction,
         secondaryAction: options?.secondaryAction,
         onSecondaryAction: options?.onSecondaryAction,
         onPress: options?.onPress,
-      };
+      });
 
-      setSnackbars((prev) => [...prev, newSnackbar]);
-
-      if (duration > 0) {
-        setTimeout(() => {
-          setSnackbars((prev) => prev.filter((s) => s.id !== id));
-        }, duration);
+      if (Platform.OS !== 'web') {
+        AccessibilityInfo.announceForAccessibility(
+          options?.subtitle ? `${message}. ${options.subtitle}` : message
+        );
       }
     },
     [t]
   );
 
   const dismissSnackbar = useCallback((id: number) => {
-    setSnackbars((prev) => prev.filter((s) => s.id !== id));
+    setSnackbar((current) => (current?.id === id ? null : current));
   }, []);
 
   const registerHost = useCallback((id: number) => {
     setHostIds((prev) => [...prev, id]);
     return () => setHostIds((prev) => prev.filter((hostId) => hostId !== id));
   }, []);
+
+  useEffect(() => {
+    if (!snackbar || snackbar.durationMs <= 0) {
+      return;
+    }
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let isReplaced = false;
+    void recommendedTimeoutMs(snackbar.durationMs).then((timeoutMs) => {
+      if (!isReplaced) {
+        timer = setTimeout(() => dismissSnackbar(snackbar.id), timeoutMs);
+      }
+    });
+
+    return () => {
+      isReplaced = true;
+      clearTimeout(timer);
+    };
+  }, [snackbar, dismissSnackbar]);
 
   useEffect(() => {
     registerSnackbarService(showSnackbar);
@@ -96,7 +124,7 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
   }, [showSnackbar]);
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || !hasSnackbars) {
+    if (Platform.OS !== 'web' || !isShowing) {
       return;
     }
 
@@ -106,27 +134,29 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      setSnackbars(withoutSnackbars);
+      setSnackbar(null);
     };
 
     document.addEventListener('pointerdown', onPointerDown, true);
     return () => document.removeEventListener('pointerdown', onPointerDown, true);
-  }, [hasSnackbars]);
+  }, [isShowing]);
 
-  const paddingBottom = Math.max(insets.bottom, theme.spacing.padding.base);
+  const bottomBar = useBottomBarHeight();
+  const paddingBottom =
+    bottomBar > 0 ? bottomBar : Math.max(insets.bottom, theme.spacing.padding.base);
   const webBottomDockStyle = useWebBottomDockLayerStyle();
 
   const value = useMemo(() => ({ showSnackbar, dismissSnackbar }), [showSnackbar, dismissSnackbar]);
 
   const layer = useMemo<SnackbarLayer>(
     () => ({
-      snackbars,
+      snackbar,
       dismissSnackbar,
       topHostId: topSnackbarHost(hostIds),
       registerHost,
       onSnackbarTouchStart: outsideTouch.onSnackbarTouchStart,
     }),
-    [snackbars, dismissSnackbar, hostIds, registerHost, outsideTouch]
+    [snackbar, dismissSnackbar, hostIds, registerHost, outsideTouch]
   );
 
   return (
@@ -137,11 +167,13 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
             {children}
             <View
               ref={webDockRef}
-              style={[webBottomDockStyle, { paddingBottom, pointerEvents: 'box-none' }]}
+              testID="snackbar-dock"
+              pointerEvents="box-none"
+              style={[webBottomDockStyle, { paddingBottom }]}
             >
-              {snackbars.map((snackbar) => (
+              {snackbar ? (
                 <Snackbar key={snackbar.id} snackbar={snackbar} onDismiss={dismissSnackbar} />
-              ))}
+              ) : null}
             </View>
           </>
         ) : (

@@ -710,8 +710,7 @@ export default function ProgressWebsitePage() {
           setHasImportedData(userMetricsCount + nutritionCount + workoutCount > 0);
         }
       } catch (error) {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(error, 'website.progress.checkForImportedData');
+        void handleError(error, 'website.progress.checkForImportedData');
         if (!cancelled) {
           setHasImportedData(false);
         }
@@ -747,8 +746,7 @@ export default function ProgressWebsitePage() {
       setHasImportedData(true);
       window.location.reload();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'website.progress.import');
+      void handleError(error, 'website.progress.import');
       setImportError(
         error instanceof Error ? error.message : t('website.progress.importCard.genericError')
       );

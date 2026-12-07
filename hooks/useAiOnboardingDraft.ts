@@ -8,6 +8,7 @@ import {
   readAiDraft,
   writeAiDraft,
 } from '@/utils/aiOnboarding/draftStorage';
+import { inBackground } from '@/utils/inBackground';
 
 export const COMPOSER_SAVE_DELAY_MS = 500;
 
@@ -49,25 +50,29 @@ export function useAiOnboardingDraft(mode: AiOnboardingMode): AiOnboardingDraftA
   }, []);
 
   const clearTimer = useCallback(() => {
-    if (timer.current) {
-      clearTimeout(timer.current);
-      timer.current = null;
+    if (!timer.current) {
+      return;
     }
+
+    clearTimeout(timer.current);
+    timer.current = null;
   }, []);
 
   useEffect(() => {
     let cancelled = false;
     discarded.current = false;
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    readAiDraft(mode).then((saved) => {
-      if (cancelled) {
-        return;
-      }
+    inBackground(
+      readAiDraft(mode).then((saved) => {
+        if (cancelled) {
+          return;
+        }
 
-      const draft = saved ?? newDraft(mode);
-      draftRef.current = draft;
-      setState({ loading: false, draft, hasSaved: saved !== null });
-    });
+        const draft = saved ?? newDraft(mode);
+        draftRef.current = draft;
+        setState({ loading: false, draft, hasSaved: saved !== null });
+      }),
+      'useAiOnboardingDraft.read'
+    );
 
     return () => {
       cancelled = true;

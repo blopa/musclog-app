@@ -147,8 +147,7 @@ export function OpticalReceiveModal({
       setRestored(true);
       showSnackbar('success', t('opticalTransfer.receive.restored'));
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'OpticalReceiveModal.handleRestore', {
+      void handleError(error, 'OpticalReceiveModal.handleRestore', {
         snackbarMessage: t('opticalTransfer.receive.restoreFailed'),
       });
     } finally {
@@ -174,8 +173,7 @@ export function OpticalReceiveModal({
         showSnackbar('success', shareSavedSentence({ envelope, formatInteger, result, t }).title);
         onShareImported?.();
       } catch (error) {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(error, 'OpticalReceiveModal.handleSaveShare', {
+        void handleError(error, 'OpticalReceiveModal.handleSaveShare', {
           snackbarMessage: t('opticalTransfer.share.saveFailed'),
         });
       } finally {

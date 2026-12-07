@@ -27,6 +27,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
 import { localCalendarDayPlusDays, localDayStartMs } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import {
   isDynamicNutritionGoalValid,
   normalizeNutritionGoalTargetWeight,
@@ -115,8 +116,7 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
       }
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    loadData();
+    inBackground(loadData(), 'CheckinDetailsModal.loadData');
   }, [checkinId]);
 
   const handleReadjust = async () => {
@@ -129,8 +129,7 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
 
   const handleGoalsSave = async (goals: NutritionGoals) => {
     if (!isDynamicNutritionGoalValid(goals)) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(
+      void handleError(
         new Error(t('nutritionGoals.dynamicRequiredFields')),
         'CheckinDetailsModal.validate',
         {
@@ -168,18 +167,19 @@ export function CheckinDetailsModal({ checkinId, visible, onClose }: CheckinModa
       triggerConfetti(ConfettiActivity.FIRST_MANUAL_NUTRITION_GOAL);
       nested.closeAfterNested();
     } catch (e) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(e, 'CheckinDetailsModal.handleSave', {
+      void handleError(e, 'CheckinDetailsModal.handleSave', {
         snackbarMessage: t('nutritionGoals.errorSaving'),
       });
     }
   };
 
   const handleKeepMacros = async () => {
-    if (checkin && metrics) {
-      await NutritionCheckinService.update(checkin.id, { status: metrics.status });
-      onClose();
+    if (!checkin || !metrics) {
+      return;
     }
+
+    await NutritionCheckinService.update(checkin.id, { status: metrics.status });
+    onClose();
   };
 
   if (isLoading || !checkin || !metrics) {

@@ -64,10 +64,12 @@ export function ZoomableImageModal({ visible, onClose, uri }: ZoomableImageModal
     Image.getSize(
       uri,
       (width, height) => {
-        if (live) {
-          imageW.set(width);
-          imageH.set(height);
+        if (!live) {
+          return;
         }
+
+        imageW.set(width);
+        imageH.set(height);
       },
       () => {}
     );
@@ -119,11 +121,13 @@ export function ZoomableImageModal({ visible, onClose, uri }: ZoomableImageModal
       ty.set(next.translation.y);
     })
     .onEnd(() => {
-      if (isAtRest(scale.value)) {
-        scale.set(withSpring(MIN_SCALE, SPRING));
-        tx.set(withSpring(0, SPRING));
-        ty.set(withSpring(0, SPRING));
+      if (!isAtRest(scale.value)) {
+        return;
       }
+
+      scale.set(withSpring(MIN_SCALE, SPRING));
+      tx.set(withSpring(0, SPRING));
+      ty.set(withSpring(0, SPRING));
     });
 
   const pan = Gesture.Pan()

@@ -209,8 +209,7 @@ export default function AddUserMetricEntryModal({
 
       onClose();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'AddUserMetricEntryModal.handleSave', {
+      void handleError(error, 'AddUserMetricEntryModal.handleSave', {
         snackbarMessage: t('bodyMetrics.addEntry.errorSaving'),
       });
     } finally {
@@ -423,10 +422,12 @@ export default function AddUserMetricEntryModal({
                 <View
                   style={{ position: 'absolute', opacity: 0, pointerEvents: 'none' }}
                   onLayout={(e) => {
-                    if (!pagerHeight) {
-                      const height = e.nativeEvent.layout.height;
-                      setPagerHeight(height);
+                    if (pagerHeight) {
+                      return;
                     }
+
+                    const height = e.nativeEvent.layout.height;
+                    setPagerHeight(height);
                   }}
                 >
                   {renderMetricEntry(selectedMetric)}

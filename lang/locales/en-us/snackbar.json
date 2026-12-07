@@ -2,6 +2,8 @@
   "snackbar": {
     "view": "View",
     "retry": "Retry",
+    "undo": "Undo",
+    "undoFailed": "Couldn't undo that",
     "ok": "OK",
     "syncedRecords_one": "Synced {{count}} health record.",
     "syncedRecords_other": "Synced {{count}} health records.",

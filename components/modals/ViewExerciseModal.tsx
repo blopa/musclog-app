@@ -49,6 +49,7 @@ import {
   getMuscleGroupTranslationKey,
 } from '@/utils/exerciseTranslation';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
+import { inBackground } from '@/utils/inBackground';
 import { summarizeOneRepMaxTrend } from '@/utils/oneRepMaxTrend';
 import { isStrengthGraded } from '@/utils/strengthGradedLifts';
 import { getWeightUnitI18nKey } from '@/utils/units';
@@ -218,8 +219,7 @@ export default function ViewExerciseModal({
     }
 
     const runLoad = () => {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      loadStatsAndWorkouts(exercise);
+      inBackground(loadStatsAndWorkouts(exercise), 'ViewExerciseModal.loadStatsAndWorkouts');
     };
 
     runLoad();
@@ -370,11 +370,13 @@ export default function ViewExerciseModal({
       return;
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    checkExerciseDependencies(exercise.id).then((warning) => {
-      setDependencyWarning(warning);
-      setDeleteConfirmVisible(true);
-    });
+    inBackground(
+      checkExerciseDependencies(exercise.id).then((warning) => {
+        setDependencyWarning(warning);
+        setDeleteConfirmVisible(true);
+      }),
+      'ViewExerciseModal.checkExerciseDependencies'
+    );
   };
 
   const handleConfirmDelete = async () => {
@@ -388,7 +390,6 @@ export default function ViewExerciseModal({
       setDeleteConfirmVisible(false);
       nested.closeAfterNested();
       onExerciseDeleted?.();
-      showSnackbar('success', t('common.deleteSuccess'));
     } catch (err) {
       const msg = err instanceof Error ? err.message : t('common.deleteFailed');
       showSnackbar('error', msg);

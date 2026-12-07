@@ -1,13 +1,13 @@
 <b>Registra tus entrenamientos y tu comida en una sola app: sin cuenta y sin anuncios.</b>
-Musclog es un registro de entrenamiento y contador de calorías gratuito y de código abierto. Te sugiere el próximo peso y las repeticiones a partir de tu última sesión, escanea códigos de barras de alimentos y funciona sin conexión. Tus registros se guardan en tu móvil.
+Musclog es un registro de entrenamiento y contador de calorías gratuito y de código abierto, desarrollado por una sola persona desde 2024. Te sugiere el próximo peso y las repeticiones a partir de tu última sesión, escanea códigos de barras de alimentos y funciona sin conexión. Tus registros se guardan en tu móvil.
 
 <b>Nada bloqueado</b>
-• Rutinas y planes de entrenamiento ilimitados, e historial completo.
-• Todas las gráficas, exportaciones y copias de seguridad están incluidas y son gratuitas.
+• Rutinas y planes ilimitados, e historial completo.
+• Todas las gráficas, exportaciones y copias de seguridad son gratuitas.
 
 <b>Registro de entrenamientos y gimnasio</b>
 • Anota series, repeticiones y peso en segundos, con descanso, calentamiento, superseries y notas por ejercicio.
-• Sobrecarga progresiva fácil: Musclog sugiere el peso y las repeticiones de tu próxima sesión y explica cada cambio. Elige doble progresión, reglas lineales o por porcentaje, o mantén el control total.
+• Sobrecarga progresiva: Musclog sugiere el peso y las repeticiones de tu próxima sesión y explica cada cambio. Elige doble progresión, reglas lineales o por porcentaje, o mantén el control total.
 • Controla el esfuerzo con RPE o repeticiones en reserva (RIR).
 • Más de 870 ejercicios con fotos y músculos objetivo, con búsqueda en tu idioma, o añade los tuyos.
 • Planes listos: Push Pull Legs, Torso/Pierna, Cuerpo completo, PHUL, 5 días y rutinas cortas en casa o sin material. O crea tu rutina semanal o rotativa.
@@ -23,7 +23,7 @@ Musclog es un registro de entrenamiento y contador de calorías gratuito y de c�
 • Diario de comidas con escáner de códigos de barras y de etiquetas.
 • Busca en Open Food Facts (ODbL) y en la base de datos del USDA, o crea tus propios alimentos y comidas.
 • Objetivos de calorías, proteína, carbohidratos, grasas y fibra para perder grasa, mantenerte o ganar músculo.
-• Objetivos que se adaptan a tu tendencia real de peso, en kcal o kJ, métrico o imperial.
+• Objetivos que se adaptan a tu tendencia de peso, en kcal o kJ, métrico o imperial.
 
 <b>Seguimiento corporal</b>
 • Peso, grasa corporal, medidas y estado de ánimo, con gráficas.

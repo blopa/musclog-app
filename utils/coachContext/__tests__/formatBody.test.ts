@@ -11,11 +11,11 @@ const METRIC: BodyInput = {
 };
 
 describe('formatBody', () => {
-  it('returns null when there is no weight and no trend', () => {
+  it('returns null when there are no body readings', () => {
     expect(formatBody({ ...METRIC, weight: null, weightChange: null })).toBeNull();
   });
 
-  it('short form is weight and trend only', () => {
+  it('short form includes weight, trend and compact readings', () => {
     const text = formatBody({
       ...METRIC,
       measurements: [{ label: 'Waist', value: 84, day: DAY }],
@@ -27,6 +27,7 @@ describe('formatBody', () => {
         'Body, from the app (latest readings; use only these numbers):',
         '- Latest weight: 82.4 kg, weighed 2026-12-01 Tue.',
         '- Weight: down 1.3 kg over the last 28 days.',
+        '- Waist: 84 cm; Body fat: 15.2%.',
       ].join('\n')
     );
   });

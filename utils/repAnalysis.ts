@@ -73,6 +73,18 @@ function detrendLinear(values: number[]): number[] {
   return values.map((y, i) => y - line(i));
 }
 
+function trendAfterDelta(delta: number, trend: number): number {
+  if (delta > 0) {
+    return 1;
+  }
+
+  if (delta < 0) {
+    return -1;
+  }
+
+  return trend;
+}
+
 function collectTurningPoints(
   values: number[],
   timestamps: number[],
@@ -88,7 +100,7 @@ function collectTurningPoints(
 
   for (let i = 1; i < values.length - 1; i++) {
     const delta = values[i] - values[i - 1];
-    const nextTrend = delta > 0 ? 1 : delta < 0 ? -1 : trend;
+    const nextTrend = trendAfterDelta(delta, trend);
 
     if (trend !== 0 && nextTrend !== 0 && nextTrend !== trend) {
       if (Math.abs(values[i] - lastAcceptedValue) >= minDelta) {

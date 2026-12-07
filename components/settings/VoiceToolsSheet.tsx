@@ -9,7 +9,7 @@ import { SETTINGS } from '@/constants/settingDefinitions';
 import { SettingsService } from '@/database/services/SettingsService';
 import { useTheme } from '@/hooks/useTheme';
 import { useVoiceToolLimit } from '@/hooks/useVoiceToolLimit';
-import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { VOICE_TOOLS } from '@/utils/voiceCommand/tools';
 import {
   DEFAULT_VOICE_TOOL_SELECTION,
@@ -64,15 +64,17 @@ export function VoiceToolsSheet({ visible, onClose }: VoiceToolsSheetProps) {
     }
 
     setSelection(next);
-    SettingsService.set(SETTINGS.voiceCommandTools, serializeVoiceToolSelection(next)).catch(
-      (error: unknown) => handleError(error, 'VoiceToolsSheet.save', { showSnackbar: false })
+    inBackground(
+      SettingsService.set(SETTINGS.voiceCommandTools, serializeVoiceToolSelection(next)),
+      'VoiceToolsSheet.save'
     );
   };
 
   const handleUseRecommended = () => {
     setSelection([...DEFAULT_VOICE_TOOL_SELECTION]);
-    SettingsService.resetToDefaults([SETTINGS.voiceCommandTools]).catch((error: unknown) =>
-      handleError(error, 'VoiceToolsSheet.reset', { showSnackbar: false })
+    inBackground(
+      SettingsService.resetToDefaults([SETTINGS.voiceCommandTools]),
+      'VoiceToolsSheet.reset'
     );
   };
 

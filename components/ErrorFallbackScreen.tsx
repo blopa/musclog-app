@@ -5,7 +5,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { NotificationService } from '@/services/NotificationService';
 import { isProduction } from '@/utils/app';
-import { captureMessage } from '@/utils/sentry';
+import { inBackground } from '@/utils/inBackground';
 
 type ErrorFallbackScreenProps = {
   error: unknown;
@@ -19,13 +19,13 @@ export function ErrorFallbackScreen({ error, resetError, errorInfo }: ErrorFallb
   const [showDetails, setShowDetails] = useState(!isProduction());
 
   useEffect(() => {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    NotificationService.dismissActiveWorkoutNotification();
+    inBackground(
+      NotificationService.dismissActiveWorkoutNotification(),
+      'ErrorFallbackScreen.NotificationService.dismissActiveWorkoutNotification'
+    );
   }, []);
 
   const handleReload = useCallback(() => {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    captureMessage('User requested reload after error');
     if (resetError) {
       resetError();
     } else {

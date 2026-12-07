@@ -196,8 +196,7 @@ export async function createPreRestoreBackup(): Promise<void> {
     console.log(`[WebBackup] Created pre-restore backup (hash: ${hash})`);
   } catch (error) {
     console.error('[WebBackup] Failed to create pre-restore backup:', error);
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    handleError(error, 'preMigrationBackup.web.preRestore');
+    void handleError(error, 'preMigrationBackup.web.preRestore');
     throw error;
   }
 }
@@ -213,8 +212,7 @@ export async function createPreExerciseCatalogueBackup(): Promise<string> {
     return `web-backup://${hash}`;
   } catch (error) {
     console.error('[WebBackup] Failed to create pre-exercise-catalogue backup:', error);
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    handleError(error, 'preMigrationBackup.web.preExerciseCatalogue');
+    void handleError(error, 'preMigrationBackup.web.preExerciseCatalogue');
     throw error;
   }
 }
@@ -230,8 +228,7 @@ export async function createPreCycleEncryptionBackup(): Promise<string> {
     return `web-backup://${hash}`;
   } catch (error) {
     console.error('[WebBackup] Failed to create pre-cycle-encryption backup:', error);
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    handleError(error, 'preMigrationBackup.web.preCycleEncryption');
+    void handleError(error, 'preMigrationBackup.web.preCycleEncryption');
     throw error;
   }
 }
@@ -295,8 +292,7 @@ export async function runWebPreMigrationBackupIfNeeded(): Promise<void> {
     console.log(`[WebBackup] Created backup v${fromVersion}→v${toVersion} (hash: ${hash})`);
   } catch (error) {
     console.error('[WebBackup] Failed to create backup:', error);
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    handleError(error, 'preMigrationBackup.web');
+    void handleError(error, 'preMigrationBackup.web');
   } finally {
     try {
       localStorage.setItem(WEB_BACKUP_DB_VERSION_KEY, String(CURRENT_DATABASE_VERSION));

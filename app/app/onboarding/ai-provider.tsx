@@ -26,6 +26,7 @@ import { AiService } from '@/services/AiService';
 import type { AiKeyTestResult } from '@/utils/aiKeyTest';
 import type { CoachAIProvider } from '@/utils/coachAI';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { isMusclogGatewayAvailable } from '@/utils/musclogGatewayAvailability';
 
 type KeyProvider = 'gemini' | 'openai' | 'claude';
@@ -86,13 +87,15 @@ export default function AiProviderScreen() {
   useEffect(() => {
     let cancelled = false;
     const providers: CoachAIProvider[] = ['gemini', 'openai', 'claude', 'on-device', 'local'];
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    Promise.all(providers.map((provider) => AiService.getAiConfigForProvider(provider))).then(
-      (configs) => {
-        if (!cancelled) {
-          setReady(Object.fromEntries(providers.map((p, i) => [p, configs[i] !== null])));
+    inBackground(
+      Promise.all(providers.map((provider) => AiService.getAiConfigForProvider(provider))).then(
+        (configs) => {
+          if (!cancelled) {
+            setReady(Object.fromEntries(providers.map((p, i) => [p, configs[i] !== null])));
+          }
         }
-      }
+      ),
+      'AiProviderScreen.readProviderConfigs'
     );
 
     return () => {
@@ -113,8 +116,7 @@ export default function AiProviderScreen() {
     try {
       await work();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'AiProviderScreen');
+      void handleError(error, 'AiProviderScreen');
       setProblem(true);
     }
   }, []);
@@ -142,8 +144,12 @@ export default function AiProviderScreen() {
 
   const checkKey = () => {
     if (entry) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises, @typescript-eslint/no-misused-promises
-      consent.request(entry, testAndUseKey);
+      inBackground(
+        consent.request(entry, () => {
+          inBackground(testAndUseKey(), 'AiProviderScreen.testAndUseKey');
+        }),
+        'AiProviderScreen.requestConsent'
+      );
     }
   };
 
@@ -180,11 +186,13 @@ export default function AiProviderScreen() {
                 subtitle={t('aiOnboarding.provider.gatewayHint')}
                 onPress={() =>
                   consent.request('gateway', () => {
-                    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-                    attempt(async () => {
-                      await enableFreeTier();
-                      await choose('gateway');
-                    });
+                    inBackground(
+                      attempt(async () => {
+                        await enableFreeTier();
+                        await choose('gateway');
+                      }),
+                      'AiProviderScreen.useFreeTier'
+                    );
                   })
                 }
               />

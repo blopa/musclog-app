@@ -47,6 +47,11 @@ export function SegmentedControl({
       fontScale,
     }
   );
+  let fitClass = '';
+  if (fullWidth) {
+    fitClass = sharesEvenly ? 'flex-1 justify-center' : 'flex-auto justify-center';
+  }
+
   const containerBase = 'flex-row rounded-control';
   const segmentBorderRadius = theme.borderRadius.xs;
 
@@ -83,7 +88,7 @@ export function SegmentedControl({
               accessibilityState={{ selected: isSelected, checked: isSelected }}
               onPress={() => onValueChange(option.value)}
               hitSlop={{ top: 4, bottom: 4 }}
-              className={`min-h-9 min-w-0 flex-row items-center gap-1.5 rounded-inner px-3 py-2 ${fullWidth ? (sharesEvenly ? 'flex-1 justify-center' : 'flex-auto justify-center') : ''} ${isSelected ? 'bg-accent-primary' : ''}`}
+              className={`min-h-9 min-w-0 flex-row items-center gap-1.5 rounded-inner px-3 py-2 ${fitClass} ${isSelected ? 'bg-accent-primary' : ''}`}
             >
               {renderIcon(option, isSelected)}
               <Text

@@ -94,7 +94,6 @@
       "openAiSettings": "Réglages IA",
       "failed": "La commande vocale a échoué. Réessaie.",
       "mealTitle": "Ton repas",
-      "mealLogged": "Repas enregistré",
       "workoutTitle": "Quel entraînement ?",
       "workoutActive": "Un entraînement est déjà en cours.",
       "weight": {

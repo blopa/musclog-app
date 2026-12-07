@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SUPPORTER_DEVICE_STATE } from '@/constants/misc';
 import type { SupporterProductId } from '@/constants/supporter';
 import { createListeners } from '@/utils/createListeners';
+import { createSerialQueue } from '@/utils/serialQueue';
 import {
   applyCustomerInfo,
   parseSupporterRecord,
@@ -14,15 +15,7 @@ import {
 let snapshot: SupporterRecord | null = null;
 const { subscribe, notify } = createListeners();
 
-let queue: Promise<unknown> = Promise.resolve();
-
-function enqueue<T>(task: () => Promise<T>): Promise<T> {
-  const run = queue.then(task, task);
-
-  queue = run.catch(() => undefined);
-
-  return run;
-}
+const queue = createSerialQueue();
 
 function publish(next: SupporterRecord): void {
   snapshot = next;
@@ -44,7 +37,7 @@ export function getSupporterRecordSnapshot(): SupporterRecord | null {
 }
 
 export function loadSupporterRecord(): Promise<SupporterRecord> {
-  return enqueue(async () => {
+  return queue.run(async () => {
     const record = await read();
 
     if (record) {
@@ -58,7 +51,7 @@ export function loadSupporterRecord(): Promise<SupporterRecord> {
 export function updateSupporterRecord(
   change: (record: SupporterRecord) => SupporterRecord
 ): Promise<SupporterRecord> {
-  return enqueue(async () => {
+  return queue.run(async () => {
     const current = await read();
 
     if (!current) {
@@ -129,6 +122,6 @@ export async function shouldBadgeAppIcon(): Promise<boolean> {
 
 export function resetSupporterStore(): void {
   snapshot = null;
-  queue = Promise.resolve();
+  queue.reset();
   notify();
 }

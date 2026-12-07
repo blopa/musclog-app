@@ -14,6 +14,7 @@ import { useSnackbar } from '@/context/SnackbarContext';
 import type { MealType } from '@/database/models';
 import Meal from '@/database/models/Meal';
 import { FoodService } from '@/database/services/FoodService';
+import { resolveMeals } from '@/database/services/mealResolution';
 import { MealService } from '@/database/services/MealService';
 import { NutritionService } from '@/database/services/NutritionService';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
@@ -35,10 +36,12 @@ import { trackMeal } from '@/utils/coachMealEstimate';
 import type { MacroGrams } from '@/utils/dominantMacro';
 import { VOLUME_UNIT_LABEL_KEYS } from '@/utils/foodAmountEntry';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import {
   type MealEstimateProgressLine,
   mealEstimateProgressLine,
 } from '@/utils/mealEstimateProgress';
+import { ZERO_MEAL_NUTRIENTS } from '@/utils/recipeGraph';
 import { formatRecipeLines } from '@/utils/recipeShareText';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 
@@ -202,36 +205,34 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
 
       setIsTransforming(true);
       try {
-        const transformedMeals = await Promise.all(
-          meals.map(async (meal) => {
-            const nutrients = await meal.getTotalNutrients();
-            const tags = deriveTags(nutrients, meal.name ?? '', meal.description);
+        const resolved = await resolveMeals(meals.map((meal) => meal.id));
+        const transformedMeals = meals.map((meal) => {
+          const nutrients = resolved.get(meal.id)?.totalNutrients ?? ZERO_MEAL_NUTRIENTS;
+          const tags = deriveTags(nutrients, meal.name ?? '', meal.description);
 
-            return {
-              id: meal.id,
-              title: meal.name ?? t('meals.untitledMeal'),
-              tags,
-              calories: nutrients.calories,
-              macros: {
-                protein: t('common.weightFormatG', {
-                  value: formatRoundedDecimal(nutrients.protein, 2),
-                }),
-                carbs: t('common.weightFormatG', {
-                  value: formatRoundedDecimal(nutrients.carbs, 2),
-                }),
-                fat: t('common.weightFormatG', {
-                  value: formatRoundedDecimal(nutrients.fat, 2),
-                }),
-              },
-              imageUrl: meal.imageUrl ?? undefined,
-              macroGrams: nutrients,
-            };
-          })
-        );
+          return {
+            id: meal.id,
+            title: meal.name ?? t('meals.untitledMeal'),
+            tags,
+            calories: nutrients.calories,
+            macros: {
+              protein: t('common.weightFormatG', {
+                value: formatRoundedDecimal(nutrients.protein, 2),
+              }),
+              carbs: t('common.weightFormatG', {
+                value: formatRoundedDecimal(nutrients.carbs, 2),
+              }),
+              fat: t('common.weightFormatG', {
+                value: formatRoundedDecimal(nutrients.fat, 2),
+              }),
+            },
+            imageUrl: meal.imageUrl ?? undefined,
+            macroGrams: nutrients,
+          };
+        });
         setMealCardsData(transformedMeals);
       } catch (error) {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(error, 'MyMealsModal.transformMeals', {
+        void handleError(error, 'MyMealsModal.transformMeals', {
           showSnackbar: false,
         });
       } finally {
@@ -239,8 +240,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    transformMeals();
+    void transformMeals();
   }, [meals, t, formatRoundedDecimal]);
 
   const filteredMeals = useMemo(() => {
@@ -346,7 +346,6 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
 
         triggerConfetti(ConfettiActivity.FIRST_MEAL_CREATED);
         await refresh();
-        showSnackbar('success', t('meals.generateAI.successMessage'));
       } catch (error) {
         reportAiError(error, 'MyMealsModal.handleGenerateMealAIWithContext');
         showSnackbar('error', describeAiError(error, t) ?? t('meals.generateAI.errorMessage'));
@@ -410,7 +409,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
         }
 
         const { meal } = data;
-        const tree = await MealService.getRecipeTextTree(mealId);
+        const tree = (await resolveMeals([mealId])).get(mealId)?.textLines ?? [];
         const ingredientLines = formatRecipeLines(tree, {
           food: ({ name, grams }) =>
             t('food.meals.manageMealData.shareRecipeIngredientLine', {
@@ -444,8 +443,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
 
         await shareText(message, { title: meal.name ?? undefined });
       } catch (error) {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(error, 'MyMealsModal.handleShareMealAsRecipe', {
+        void handleError(error, 'MyMealsModal.handleShareMealAsRecipe', {
           snackbarMessage: t('errors.somethingWentWrong'),
         });
       }
@@ -463,8 +461,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
       await MealService.deleteMeal(deleteMealId);
       await refresh();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'MyMealsModal.handleConfirmDelete', {
+      void handleError(error, 'MyMealsModal.handleConfirmDelete', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {
@@ -523,8 +520,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
 
   const handleEndReached = useCallback(() => {
     if (hasMore && !isLoadingMore && !isLoading) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      loadMore();
+      inBackground(loadMore(), 'MyMealsModal.loadMore');
     }
   }, [hasMore, isLoadingMore, isLoading, loadMore]);
 
@@ -653,8 +649,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
               onClose={() => setDynamicMealCreatorVisible(false)}
               onFirstMealCreated={() => triggerConfetti(ConfettiActivity.FIRST_MEAL_CREATED)}
               onSaved={() => {
-                // eslint-disable-next-line @typescript-eslint/no-floating-promises
-                refresh();
+                inBackground(refresh(), 'MyMealsModal.refresh');
                 setDynamicMealCreatorVisible(false);
               }}
             />
@@ -668,8 +663,7 @@ export default function MyMealsModal({ visible, onClose, initialMealType }: MyMe
                 setEditMealId(null);
               }}
               onSave={() => {
-                // eslint-disable-next-line @typescript-eslint/no-floating-promises
-                refresh();
+                inBackground(refresh(), 'MyMealsModal.refresh');
               }}
             />
           ) : null}

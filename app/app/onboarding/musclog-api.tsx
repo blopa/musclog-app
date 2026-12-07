@@ -26,6 +26,7 @@ import { isCloudAiBlockedForAge } from '@/services/aiAccess';
 import { recordAiConsent } from '@/services/aiConsentRecord';
 import { MINIMUM_CLOUD_AI_AGE } from '@/utils/ageGate';
 import { AI_ACCURACY_CONSENT_KEY } from '@/utils/aiConsent';
+import { inBackground } from '@/utils/inBackground';
 import { isMusclogGatewayAvailable } from '@/utils/musclogGatewayAvailability';
 import { type AiChoice, availableAiChoices, defaultAiChoice } from '@/utils/onboardingAiChoice';
 import { websitePageUrl } from '@/utils/websiteUrl';
@@ -103,19 +104,21 @@ export default function MusclogApiScreen() {
   );
 
   useEffect(() => {
-    if (premiumRequested && premium.useHostedAi && !handedOn.current) {
-      handedOn.current = true;
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      finish(false);
+    if (!premiumRequested || !premium.useHostedAi || handedOn.current) {
+      return;
     }
+
+    handedOn.current = true;
+    inBackground(finish(false), 'MusclogApiScreen.finish');
   }, [premiumRequested, premium.useHostedAi, finish]);
 
   useEffect(() => {
-    if (aiSettingsOpened && !aiSettingsOpen && isAiConfigured && !handedOn.current) {
-      handedOn.current = true;
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      finish(false);
+    if (!aiSettingsOpened || aiSettingsOpen || !isAiConfigured || handedOn.current) {
+      return;
     }
+
+    handedOn.current = true;
+    inBackground(finish(false), 'MusclogApiScreen.finish');
   }, [aiSettingsOpened, aiSettingsOpen, isAiConfigured, finish]);
 
   const handleContinue = () => {
@@ -123,21 +126,18 @@ export default function MusclogApiScreen() {
     switch (selected) {
       case 'premium':
         if (premium.useHostedAi) {
-          // eslint-disable-next-line @typescript-eslint/no-floating-promises
-          finish(false);
+          inBackground(finish(false), 'MusclogApiScreen.finish');
         } else {
           setPremiumRequested(true);
         }
 
         return;
       case 'free':
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        finish(true);
+        inBackground(finish(true), 'MusclogApiScreen.finish');
 
         return;
       default:
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        finish(false);
+        inBackground(finish(false), 'MusclogApiScreen.finish');
     }
   };
 

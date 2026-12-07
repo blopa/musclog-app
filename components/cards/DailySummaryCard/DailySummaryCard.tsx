@@ -233,11 +233,13 @@ export function DailySummaryCard({
           scrollEnabled={hasWeeklyData}
           scrollEventThrottle={16}
           onScroll={(e) => {
-            if (pageWidth > 0) {
-              const page = Math.round(e.nativeEvent.contentOffset.x / pageWidth);
-              if (page !== currentPage) {
-                setCurrentPage(page);
-              }
+            if (!(pageWidth > 0)) {
+              return;
+            }
+
+            const page = Math.round(e.nativeEvent.contentOffset.x / pageWidth);
+            if (page !== currentPage) {
+              setCurrentPage(page);
             }
           }}
         >

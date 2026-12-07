@@ -32,14 +32,14 @@ import {
   micronutrientFormStringsFromMicros,
   MicronutrientsExpandableSection,
 } from '@/components/MicronutrientsExpandableSection';
-import { FoodAmountInput } from '@/components/nutrition/FoodAmountInput';
-import { ServingSizeSelector } from '@/components/ServingSizeSelector';
+import {
+  type AmountEntry,
+  TrackedAmountInput,
+  type TrackedAmountSource,
+} from '@/components/modals/TrackedAmountInput';
 import { Button } from '@/components/theme/Button';
-import { StepperInput } from '@/components/theme/StepperInput';
-import { TextButton } from '@/components/theme/TextButton';
 import { TextInput } from '@/components/theme/TextInput';
 import type { Units } from '@/constants/settings';
-import { useSnackbar } from '@/context/SnackbarContext';
 import type { DecryptedNutritionLogSnapshot, MealType, MicrosData } from '@/database/models';
 import Food from '@/database/models/Food';
 import FoodPortion from '@/database/models/FoodPortion';
@@ -48,7 +48,7 @@ import type NutritionLog from '@/database/models/NutritionLog';
 import type { FoodMealTrackingActionTarget } from '@/database/services/FoodMealTrackingActionService';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
 import { FoodService } from '@/database/services/FoodService';
-import { MealService } from '@/database/services/MealService';
+import { resolveMeals } from '@/database/services/mealResolution';
 import { useAlternateBarcodeSource } from '@/hooks/useAlternateBarcodeSource';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodEditForm } from '@/hooks/useFoodEditForm';
@@ -81,9 +81,10 @@ import {
 } from '@/utils/externalFoodProduct';
 import { type FoodAmountValue, sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import { foodRecordDisplayQuality } from '@/utils/foodDisplayQuality';
-import { parseVolumeUnit, type VolumeEntry } from '@/utils/foodVolume';
+import { parseVolumeUnit } from '@/utils/foodVolume';
 import { formatAppRoundedDecimal } from '@/utils/formatAppNumber';
 import { formatDisplayGrams } from '@/utils/formatDisplayWeight';
+import { inBackground } from '@/utils/inBackground';
 import {
   applyInferredCaloriesFromMacrosIfNeeded,
   inferCaloriesFromMacrosPer100g,
@@ -92,6 +93,7 @@ import {
 import { getDecimalSeparator } from '@/utils/localizedDecimalInput';
 import { getNutrimentsWithFallback, mapOpenFoodFactsProduct } from '@/utils/openFoodFactsMapper';
 import { getProductName } from '@/utils/productName';
+import { ZERO_MEAL_NUTRIENTS } from '@/utils/recipeGraph';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { getMassUnitLabel } from '@/utils/unitConversion';
 import { mapUSDAFoodToUnified, mapUSDANutritient } from '@/utils/usdaMapper';
@@ -191,7 +193,6 @@ export function FoodMealTrackingDetailsModal({
   );
   const decimalSeparator = useMemo(() => getDecimalSeparator(locale), [locale]);
   const { energyUnit, unitLabel, toDisplay } = useEnergyUnit();
-  const { showSnackbar } = useSnackbar();
   const { units, alwaysAllowFoodEditing, intuitiveEatingMode } = useSettings();
   const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
 
@@ -379,24 +380,27 @@ export function FoodMealTrackingDetailsModal({
     meal?.resolvedNutritionBasis === 'per_serving' || meal?.resolvedNutritionBasis === 'per_gram';
 
   const volumeFood = mode === 'meal' || resolvedFoodServingMode ? null : (food ?? localFood);
-  const [volumeEntry, setVolumeEntry] = useKeyedState<VolumeEntry | null>(() => {
-    const entry = sanitizeVolumeEntry({
+  const [amountEntry, setAmountEntry] = useKeyedState<AmountEntry>(() => {
+    const volume = sanitizeVolumeEntry({
       enteredUnit: parseVolumeUnit(foodLog?.enteredUnit),
       enteredAmount: foodLog?.enteredAmount,
     });
 
-    return entry.enteredUnit ? entry : null;
+    return volume.enteredUnit ? { mode: 'volume', volume } : { mode: 'portions' };
   }, [foodLog]);
   const handleAmountEntryChange = useCallback(
     (next: FoodAmountValue) => {
       setServingSize(next.amount);
-      setVolumeEntry({
-        enteredUnit: next.enteredUnit,
-        enteredAmount: next.enteredAmount,
-        gramsPerMl: next.gramsPerMl,
+      setAmountEntry({
+        mode: 'volume',
+        volume: {
+          enteredUnit: next.enteredUnit,
+          enteredAmount: next.enteredAmount,
+          gramsPerMl: next.gramsPerMl,
+        },
       });
     },
-    [setServingSize, setVolumeEntry]
+    [setServingSize, setAmountEntry]
   );
 
   const allowsEditing = alwaysAllowFoodEditing && mode !== 'meal' ? true : canEdit;
@@ -424,8 +428,7 @@ export function FoodMealTrackingDetailsModal({
       setHasCheckedLocalFood(true);
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    checkLocalFood();
+    void checkLocalFood();
   }, [
     barcode,
     food,
@@ -634,10 +637,8 @@ export function FoodMealTrackingDetailsModal({
     const loadMealNutrients = async () => {
       setIsLoadingMealNutrients(true);
       try {
-        const [nutrients, resolved] = await Promise.all([
-          meal.getTotalNutrients(),
-          MealService.resolveMeal(meal.id),
-        ]);
+        const resolved = (await resolveMeals([meal.id])).get(meal.id);
+        const nutrients = resolved?.totalNutrients ?? ZERO_MEAL_NUTRIENTS;
 
         setMealNutrients({
           calories: roundToDecimalPlaces(nutrients.calories),
@@ -649,52 +650,30 @@ export function FoodMealTrackingDetailsModal({
 
         if (resolved) {
           const rawGrams = resolved.rawGrams;
-          const [foodLabels, subrecipeLabels] = await Promise.all([
-            Promise.all(
-              resolved.foodRows.map(async (mf): Promise<MealIngredient> => {
-                const [gramWeight, mfNutrients] = await Promise.all([
-                  mf.getReferenceGramWeight(),
-                  mf.getNutrients(),
-                ]);
-
-                let ingredientName = t('food.unknownFood');
-                try {
-                  const ingredientFood = await mf.food;
-                  if (ingredientFood?.name?.trim()) {
-                    ingredientName = ingredientFood.name.trim();
-                  }
-                } catch (error) {
-                  console.warn('Error loading meal ingredient food:', error);
-                }
-
-                return {
-                  name: ingredientName,
-                  grams: roundToDecimalPlaces(gramWeight),
-                  kcal: roundToDecimalPlaces(mfNutrients.calories),
-                  protein: roundToDecimalPlaces(mfNutrients.protein),
-                  carbs: roundToDecimalPlaces(mfNutrients.carbs),
-                  fat: roundToDecimalPlaces(mfNutrients.fat),
-                };
+          setMealIngredientLabels([
+            ...resolved.foods.map(
+              ({ food, referenceGrams, nutrients: foodNutrients }): MealIngredient => ({
+                name: food?.name?.trim() || t('food.unknownFood'),
+                grams: roundToDecimalPlaces(referenceGrams),
+                kcal: roundToDecimalPlaces(foodNutrients.calories),
+                protein: roundToDecimalPlaces(foodNutrients.protein),
+                carbs: roundToDecimalPlaces(foodNutrients.carbs),
+                fat: roundToDecimalPlaces(foodNutrients.fat),
               })
             ),
-            Promise.all(
-              resolved.subrecipeRows.map(async (row): Promise<MealIngredient> => {
-                const summary = await MealService.getSubrecipeSummary(row);
-                return {
-                  name: t('food.recipe.ingredientName', {
-                    name: summary.meal?.name?.trim() || t('food.recipe.deletedName'),
-                  }),
-                  grams: roundToDecimalPlaces(row.amountG),
-                  kcal: roundToDecimalPlaces(summary.nutrients.calories),
-                  protein: roundToDecimalPlaces(summary.nutrients.protein),
-                  carbs: roundToDecimalPlaces(summary.nutrients.carbs),
-                  fat: roundToDecimalPlaces(summary.nutrients.fat),
-                };
+            ...resolved.subrecipes.map(
+              ({ row, meal: recipe, nutrients: recipeNutrients }): MealIngredient => ({
+                name: t('food.recipe.ingredientName', {
+                  name: recipe?.name?.trim() || t('food.recipe.deletedName'),
+                }),
+                grams: roundToDecimalPlaces(row.amountG),
+                kcal: roundToDecimalPlaces(recipeNutrients.calories),
+                protein: roundToDecimalPlaces(recipeNutrients.protein),
+                carbs: roundToDecimalPlaces(recipeNutrients.carbs),
+                fat: roundToDecimalPlaces(recipeNutrients.fat),
               })
             ),
           ]);
-
-          setMealIngredientLabels([...foodLabels, ...subrecipeLabels]);
           const referenceGrams = Math.round(meal.preparedWeightGrams ?? rawGrams);
           setTotalMealGrams(referenceGrams);
           if (meal.resolvedNutritionBasis === 'per_recipe') {
@@ -718,8 +697,7 @@ export function FoodMealTrackingDetailsModal({
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    loadMealNutrients();
+    void loadMealNutrients();
   }, [
     locale,
     meal,
@@ -737,12 +715,14 @@ export function FoodMealTrackingDetailsModal({
     }
 
     let cancelled = false;
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    foodLog.getDecryptedSnapshot().then((snap: DecryptedNutritionLogSnapshot) => {
-      if (!cancelled) {
-        setFoodLogDecrypted(snap);
-      }
-    });
+    inBackground(
+      foodLog.getDecryptedSnapshot().then((snap: DecryptedNutritionLogSnapshot) => {
+        if (!cancelled) {
+          setFoodLogDecrypted(snap);
+        }
+      }),
+      'FoodMealTrackingDetailsModal.foodLog.getDecryptedSnapshot'
+    );
 
     return () => {
       cancelled = true;
@@ -1268,8 +1248,7 @@ export function FoodMealTrackingDetailsModal({
         }
       };
 
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      loadDefaultSize();
+      inBackground(loadDefaultSize(), 'FoodMealTrackingDetailsModal.loadDefaultSize');
     }
   }, [
     productFromSearch,
@@ -1401,8 +1380,7 @@ export function FoodMealTrackingDetailsModal({
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    loadServingUnit();
+    void loadServingUnit();
     return () => {
       cancelled = true;
     };
@@ -1591,7 +1569,10 @@ export function FoodMealTrackingDetailsModal({
       isFavorite,
       mealScaleFactor,
       resolvedFoodServingMode,
-      volume: volumeFood && volumeEntry?.enteredUnit ? volumeEntry : undefined,
+      volume:
+        volumeFood && amountEntry.mode === 'volume' && amountEntry.volume.enteredUnit
+          ? amountEntry.volume
+          : undefined,
     },
     nutrition: {
       nutritionalData,
@@ -1606,7 +1587,6 @@ export function FoodMealTrackingDetailsModal({
       onNutritionLogTracked,
     },
     feedback: {
-      showSnackbar,
       t,
     },
   });
@@ -1638,6 +1618,21 @@ export function FoodMealTrackingDetailsModal({
       />
     );
   }
+
+  const amountSource: TrackedAmountSource =
+    mode === 'meal'
+      ? { kind: 'meal', totalGrams: totalMealGrams }
+      : {
+          kind: 'food',
+          volumeFood,
+          amountEntry,
+          onAmountEntryModeChange: setAmountEntry,
+          onAmountEntryChange: handleAmountEntryChange,
+          food: food || localFood || undefined,
+          foodName: foodMealName,
+          productServingSize: parsedProductServingSize,
+          productMeasures: parsedProductMeasures,
+        };
 
   const getActionLabel = (): string => {
     if (meal) {
@@ -1750,84 +1745,13 @@ export function FoodMealTrackingDetailsModal({
           />
 
           <View className="mt-6 gap-6">
-            {mode !== 'meal' ? (
-              resolvedFoodServingMode ? (
-                <View className="rounded-card border border-border-light bg-bg-card p-4">
-                  <StepperInput
-                    label={t('food.foodDetails.servings')}
-                    value={servingSize}
-                    step={0.5}
-                    maxFractionDigits={2}
-                    onIncrement={() => setServingSize((prev) => prev + 0.5)}
-                    onDecrement={() => setServingSize((prev) => Math.max(0.5, prev - 0.5))}
-                    onChangeValue={setServingSize}
-                    unit={servingUnitLabel || t('food.foodDetails.serving')}
-                  />
-                </View>
-              ) : (
-                <View className="gap-3">
-                  {volumeFood && volumeEntry ? (
-                    <View className="rounded-card border border-border-light bg-bg-card p-4">
-                      <FoodAmountInput
-                        label={t('food.addFoodItemToMeal.amount')}
-                        foodName={volumeFood.name ?? foodMealName}
-                        basis="per_100g"
-                        value={{ amount: servingSize, ...volumeEntry }}
-                        foodGramsPerMl={volumeFood.gramsPerMl}
-                        onChange={handleAmountEntryChange}
-                        testID="food-details-amount"
-                      />
-                    </View>
-                  ) : (
-                    <ServingSizeSelector
-                      value={servingSize}
-                      onChange={setServingSize}
-                      food={food || localFood || undefined}
-                      productServingSize={parsedProductServingSize}
-                      productMeasures={parsedProductMeasures}
-                      showPortionSelector={Boolean(food || localFood)}
-                    />
-                  )}
-                  {volumeFood ? (
-                    <TextButton
-                      label={
-                        volumeEntry ? t('food.volume.usePortions') : t('food.volume.useVolume')
-                      }
-                      onPress={() => setVolumeEntry(volumeEntry ? null : {})}
-                      testID="food-details-volume-toggle"
-                    />
-                  ) : null}
-                </View>
-              )
-            ) : resolvedMealServingMode ? (
-              <View className="rounded-card border border-border-light bg-bg-card p-4">
-                <StepperInput
-                  label={t('food.foodDetails.servings')}
-                  value={mealAmountGrams}
-                  step={0.5}
-                  maxFractionDigits={2}
-                  onIncrement={() => setMealAmountGrams((prev) => prev + 0.5)}
-                  onDecrement={() => setMealAmountGrams((prev) => Math.max(0.5, prev - 0.5))}
-                  onChangeValue={setMealAmountGrams}
-                  unit={servingUnitLabel || t('food.foodDetails.serving')}
-                />
-              </View>
-            ) : (
-              <ServingSizeSelector
-                value={mealAmountGrams}
-                onChange={(v) => setMealAmountGrams(Math.round(v))}
-                quickSizes={
-                  totalMealGrams > 0
-                    ? [
-                        { label: '½×', value: Math.round(totalMealGrams * 0.5) },
-                        { label: '1×', value: totalMealGrams },
-                        { label: '1½×', value: Math.round(totalMealGrams * 1.5) },
-                        { label: '2×', value: totalMealGrams * 2 },
-                      ]
-                    : []
-                }
-              />
-            )}
+            <TrackedAmountInput
+              value={mode === 'meal' ? mealAmountGrams : servingSize}
+              onChange={mode === 'meal' ? setMealAmountGrams : setServingSize}
+              countsServings={mode === 'meal' ? resolvedMealServingMode : resolvedFoodServingMode}
+              servingUnitLabel={servingUnitLabel}
+              source={amountSource}
+            />
 
             <View>
               <Text className="mb-3 text-xs font-semibold text-text-secondary">

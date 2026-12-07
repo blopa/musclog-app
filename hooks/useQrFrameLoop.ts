@@ -174,10 +174,12 @@ export function useQrFrameLoop(options: QrFrameLoopOptions): QrFrameLoop {
 
     start();
     return () => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-        timerRef.current = null;
+      if (!timerRef.current) {
+        return;
       }
+
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
     };
   }, [running, start]);
 

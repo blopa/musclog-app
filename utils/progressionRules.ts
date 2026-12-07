@@ -70,8 +70,13 @@ type SetTarget = {
 export const counterpartAt = (sets: readonly HistorySet[], index: number): HistorySet | undefined =>
   sets.find((set, i) => (set.prescribedIndex ?? i) === index);
 
-const causeFromLoad = (next: number, previous: number): StartAdjustmentCause =>
-  sameLoad(next, previous) ? 'repeat' : next > previous ? 'progression' : 'deload';
+const causeFromLoad = (next: number, previous: number): StartAdjustmentCause => {
+  if (sameLoad(next, previous)) {
+    return 'repeat';
+  }
+
+  return next > previous ? 'progression' : 'deload';
+};
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 

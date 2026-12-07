@@ -27,6 +27,7 @@ import {
   localCalendarDayDate,
   parseLocalCalendarDate,
 } from '@/utils/calendarDate';
+import { inBackground } from '@/utils/inBackground';
 import {
   type PersonalizedSetupData,
   pickBodyStats,
@@ -94,8 +95,7 @@ export default function PersonalizedBodyStatsScreen() {
       }
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    load();
+    inBackground(load(), 'PersonalizedBodyStatsScreen.load');
   }, []);
 
   const handleContinue = useCallback(async () => {

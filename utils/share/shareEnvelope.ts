@@ -292,7 +292,13 @@ function decodedBase64Bytes(base64: string): number {
     malformed('Share asset contains invalid base64');
   }
 
-  const padding = compact.endsWith('==') ? 2 : compact.endsWith('=') ? 1 : 0;
+  let padding = 0;
+  if (compact.endsWith('==')) {
+    padding = 2;
+  } else if (compact.endsWith('=')) {
+    padding = 1;
+  }
+
   return (compact.length / 4) * 3 - padding;
 }
 

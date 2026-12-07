@@ -20,6 +20,7 @@ import { useDefaultNutritionGoals } from '@/hooks/useDefaultNutritionGoals';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { localDayKeyPlusCalendarDaysFromNow } from '@/utils/calendarDate';
+import { inBackground } from '@/utils/inBackground';
 import {
   calculateNutritionPlan,
   eatingPhaseToWeightGoal,
@@ -76,8 +77,7 @@ export default function NutritionGoalsScreen() {
       } catch {}
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    doTask();
+    inBackground(doTask(), 'NutritionGoalsScreen.doTask');
 
     return () => {
       isMounted = false;
@@ -129,7 +129,6 @@ export default function NutritionGoalsScreen() {
   const handleSave = useCallback(
     async (goals: NutritionGoals) => {
       if (!isDynamicNutritionGoalValid(goals)) {
-        showSnackbar('error', t('nutritionGoals.dynamicRequiredFields'));
         return;
       }
 

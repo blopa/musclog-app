@@ -1,6 +1,7 @@
 import { useMemo, useSyncExternalStore } from 'react';
 
 import { witMotionClient } from './client';
+import { deriveConnectionView } from './connectionView';
 import type { WitMotionHookResult } from './types';
 
 const subscribeToNothing = () => () => undefined;
@@ -19,6 +20,7 @@ function useWitMotionState({ enabled = true }: UseWitMotionOptions = {}): WitMot
   return useMemo(
     () => ({
       ...state,
+      ...deriveConnectionView(state),
       requestPermissions: witMotionClient.requestPermissions,
       startScan: witMotionClient.startScan,
       stopScan: witMotionClient.stopScan,

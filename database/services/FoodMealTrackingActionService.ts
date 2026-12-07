@@ -204,18 +204,17 @@ export class FoodMealTrackingActionService {
     }
 
     const mealGroupName = meal.name ?? undefined;
-    for (const line of resolved.lines) {
-      await NutritionService.logFood(
-        line.foodId,
-        loggedDateTime,
-        selection.selectedMeal,
-        line.amount * selection.mealScaleFactor,
-        line.portionId,
-        undefined,
-        meal.id,
-        mealGroupName
-      );
-    }
+    await NutritionService.logFoods(
+      resolved.lines.map((line) => ({
+        foodId: line.foodId,
+        date: loggedDateTime,
+        mealType: selection.selectedMeal,
+        amount: line.amount * selection.mealScaleFactor,
+        portionId: line.portionId,
+        groupId: meal.id,
+        loggedMealName: mealGroupName,
+      }))
+    );
 
     if (selection.isFavorite !== Boolean(meal.isFavorite)) {
       await MealService.toggleMealFavorite(meal.id);
@@ -486,17 +485,15 @@ export class FoodMealTrackingActionService {
   ): Promise<void> {
     const MIN_SETTLE_MS = 100;
     await Promise.all([
-      NutritionService.logFood(
-        foodId,
-        loggedDateTime,
-        selection.selectedMeal,
-        selection.servingSize,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        selection.volume
-      ),
+      NutritionService.logFoods([
+        {
+          foodId,
+          date: loggedDateTime,
+          mealType: selection.selectedMeal,
+          amount: selection.servingSize,
+          volume: selection.volume,
+        },
+      ]),
       new Promise((resolve) => setTimeout(resolve, MIN_SETTLE_MS)),
     ]);
   }

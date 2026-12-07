@@ -27,6 +27,7 @@ import type { LiftingExperience } from '@/database/models/User';
 import { useTheme } from '@/hooks/useTheme';
 import { BREAK_LENGTH_LABEL_KEYS } from '@/utils/comeback/comebackCopy';
 import { BREAK_LENGTHS, type BreakLength } from '@/utils/comeback/comebackState';
+import { inBackground } from '@/utils/inBackground';
 import { PERSONALIZED_SETUP_STEPS, PERSONALIZED_STEP } from '@/utils/onboardingRoutes';
 import {
   DEFAULT_TRAINING_DAYS,
@@ -112,25 +113,27 @@ export default function TrainingSetupScreen() {
 
   useEffect(() => {
     let cancelled = false;
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    AsyncStorage.getItem(TRAINING_SETUP_DATA).then((raw) => {
-      const saved = parseTrainingSetup(raw);
-      if (cancelled || !saved) {
-        return;
-      }
+    inBackground(
+      AsyncStorage.getItem(TRAINING_SETUP_DATA).then((raw) => {
+        const saved = parseTrainingSetup(raw);
+        if (cancelled || !saved) {
+          return;
+        }
 
-      setLocation(saved.location);
-      setDays(saved.daysPerWeek);
-      setAutonomy(saved.autonomy);
-      if (saved.experience) {
-        setExperience(saved.experience);
-      }
+        setLocation(saved.location);
+        setDays(saved.daysPerWeek);
+        setAutonomy(saved.autonomy);
+        if (saved.experience) {
+          setExperience(saved.experience);
+        }
 
-      if (saved.comingBack) {
-        setComingBack(true);
-        setBreakLength(saved.comingBack.breakLength);
-      }
-    });
+        if (saved.comingBack) {
+          setComingBack(true);
+          setBreakLength(saved.comingBack.breakLength);
+        }
+      }),
+      'TrainingSetupScreen.readTrainingSetup'
+    );
 
     return () => {
       cancelled = true;

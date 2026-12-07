@@ -38,10 +38,10 @@ jest.mock('@/constants/database', () => ({
 
 jest.mock('@/database/services/DatabaseRepairService', () => ({
   DatabaseRepairService: {},
-  retryAfterRepair: jest.fn().mockResolvedValue(undefined),
+  withRepair: jest.fn((_descriptors: unknown, run: () => unknown) => run()),
 }));
 
-const { retryAfterRepair } = require('@/database/services/DatabaseRepairService');
+const { withRepair } = require('@/database/services/DatabaseRepairService');
 
 const mockDatabase = database as jest.Mocked<typeof database>;
 
@@ -148,7 +148,6 @@ function stubGroup(overrides: Record<string, unknown> = {}) {
 describe('SavedForLaterService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    (retryAfterRepair as jest.Mock).mockResolvedValue(undefined);
   });
 
   describe('saveGroupForLater — note encryption', () => {
@@ -305,18 +304,20 @@ describe('SavedForLaterService', () => {
       await expect(
         SavedForLaterService.saveGroupForLater([stubLog()], 'Leftovers', 'dinner', Date.now())
       ).rejects.toThrow(failure);
-      expect(retryAfterRepair).toHaveBeenCalledWith(failure, 'savedForLater', expect.any(Function));
+      expect(withRepair).toHaveBeenCalledWith('savedForLater', expect.any(Function));
     });
 
-    it('returns the repaired result when a repair pass succeeds', async () => {
+    it('can run the whole save again after a repair pass', async () => {
       wireDatabase({});
-      const recovered = { id: 'group-recovered' };
       (mockDatabase.write as jest.Mock).mockRejectedValueOnce(new Error('corrupt'));
-      (retryAfterRepair as jest.Mock).mockResolvedValueOnce(recovered);
+      (withRepair as jest.Mock).mockImplementationOnce(
+        async (_descriptors: unknown, run: () => Promise<unknown>) => run().catch(() => run())
+      );
 
       await expect(
         SavedForLaterService.saveGroupForLater([stubLog()], 'Leftovers', 'dinner', Date.now())
-      ).resolves.toBe(recovered);
+      ).resolves.toBeDefined();
+      expect(mockDatabase.write).toHaveBeenCalledTimes(2);
     });
   });
 

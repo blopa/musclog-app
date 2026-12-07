@@ -78,11 +78,13 @@ export function UnreadChatProvider({ children }: { children: ReactNode }) {
 
     AsyncStorage.getItem(UNREAD_CHAT_MESSAGES_COUNT)
       .then((stored) => {
-        if (stored) {
-          const parsed = parseStoredCounts(stored);
-          setCountsByContext(parsed);
-          countsRef.current = parsed;
+        if (!stored) {
+          return;
         }
+
+        const parsed = parseStoredCounts(stored);
+        setCountsByContext(parsed);
+        countsRef.current = parsed;
       })
       .catch(() => {});
   }, []);

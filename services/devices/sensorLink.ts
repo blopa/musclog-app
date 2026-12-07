@@ -7,16 +7,21 @@ import type {
   WitMotionLink,
   WitMotionLinkEnd,
 } from '@/modules/witmotion-ble/src/types';
+import { createListeners } from '@/utils/createListeners';
 import type { DeviceErrorCode } from '@/utils/devices/deviceErrors';
 import {
+  attemptIdOf,
   INITIAL_LINK_STATE,
   isLinked,
   isLinkInProgress,
   type LinkMachineEvent,
   linkReducer,
   type LinkState,
+  type LinkTimerName,
+  wantedTimers,
 } from '@/utils/devices/linkMachine';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { reportMessage } from '@/utils/sentry';
 
 import { getSensorTransport } from './transport';
@@ -33,19 +38,17 @@ export const RECEIVING_IDLE_MS = 2_000;
 
 type Timer = ReturnType<typeof setTimeout> | null;
 
-type TimerName = 'connect' | 'data' | 'overdue' | 'receiving';
-
 export type BatchListener = (batch: WitMotionDataBatch, linkKey: string | null) => void;
 
 class SensorLink {
   private state: LinkState = INITIAL_LINK_STATE;
   private owners = new Map<LinkOwner, string>();
-  private listeners = new Set<() => void>();
+  private changes = createListeners();
   private batchListeners = new Set<BatchListener>();
   private endedListeners = new Set<(linkKey: string, reason: LinkEndedReason) => void>();
   private transport: SensorTransport | null = null;
   private unsubscribers: (() => void)[] = [];
-  private timers: Record<TimerName, Timer> = {
+  private timers: Record<LinkTimerName, Timer> = {
     connect: null,
     data: null,
     overdue: null,
@@ -56,16 +59,10 @@ class SensorLink {
   private linkCounter = 0;
   private linkKey: string | null = null;
   private rearmedAttemptId: string | null = null;
-  private workoutMounts = 0;
 
   getSnapshot = (): LinkState => this.state;
 
-  subscribe = (listener: () => void): (() => void) => {
-    this.listeners.add(listener);
-    return () => {
-      this.listeners.delete(listener);
-    };
-  };
+  subscribe = (listener: () => void): (() => void) => this.changes.subscribe(listener);
 
   onBatch = (listener: BatchListener): (() => void) => {
     this.batchListeners.add(listener);
@@ -82,17 +79,6 @@ class SensorLink {
   };
 
   currentLinkKey = (): string | null => (this.state.phase === 'ready' ? this.linkKey : null);
-
-  isWorkoutMounted = (): boolean => this.workoutMounts > 0;
-
-  markWorkoutMounted = (): (() => void) => {
-    this.workoutMounts += 1;
-    this.emit();
-    return () => {
-      this.workoutMounts -= 1;
-      this.emit();
-    };
-  };
 
   /** A screen starts wanting the link. Calling it again with the same device changes nothing. */
   acquire = (owner: LinkOwner, deviceId: string): void => {
@@ -136,7 +122,6 @@ class SensorLink {
     }
 
     this.linkKey = null;
-    this.clearTimers();
     this.transport?.disconnect();
     this.dispatch({ type: 'release' });
     this.detach();
@@ -145,34 +130,27 @@ class SensorLink {
   /** The person turned the sensor off: nothing reconnects until they ask or a new workout starts. */
   disconnect = (): void => {
     this.endCurrentLink('requested');
-    this.clearTimers();
     this.transport?.disconnect();
     this.dispatch({ type: 'stop' });
   };
 
   reset = (): void => {
     this.owners.clear();
-    this.clearTimers();
     this.detach();
     this.linkKey = null;
     this.rearmedAttemptId = null;
     this.adapter = 'unknown';
-    this.workoutMounts = 0;
     this.state = INITIAL_LINK_STATE;
-    this.emit();
+    this.syncTimers();
+    this.changes.notify();
   };
-
-  private emit() {
-    for (const listener of this.listeners) {
-      listener();
-    }
-  }
 
   private dispatch(event: LinkMachineEvent) {
     const next = linkReducer(this.state, event);
     if (next !== this.state) {
       this.state = next;
-      this.emit();
+      this.syncTimers();
+      this.changes.notify();
     }
   }
 
@@ -199,9 +177,7 @@ class SensorLink {
     this.transport = transport;
     const appState = AppState.addEventListener('change', (next) => {
       if (next === 'active') {
-        this.reconcile().catch((error) =>
-          handleError(error, 'devices.reconcile', { showSnackbar: false })
-        );
+        inBackground(this.reconcile(), 'devices.reconcile');
       }
     });
     this.unsubscribers = [
@@ -218,7 +194,11 @@ class SensorLink {
     unsubscribers.forEach((unsubscribe) => unsubscribe());
   }
 
-  private startTimer(name: TimerName, ms: number, run: () => void) {
+  private startTimer(name: LinkTimerName, ms: number, run: () => void) {
+    if (!wantedTimers(this.state).has(name)) {
+      return;
+    }
+
     this.clearTimer(name);
     this.timers[name] = setTimeout(() => {
       this.timers[name] = null;
@@ -226,7 +206,7 @@ class SensorLink {
     }, ms);
   }
 
-  private clearTimer(name: TimerName) {
+  private clearTimer(name: LinkTimerName) {
     const timer = this.timers[name];
     if (timer) {
       clearTimeout(timer);
@@ -234,15 +214,17 @@ class SensorLink {
     }
   }
 
-  private clearTimers() {
-    this.clearTimer('connect');
-    this.clearTimer('data');
-    this.clearTimer('overdue');
-    this.clearTimer('receiving');
-  }
+  private syncTimers() {
+    const wanted = wantedTimers(this.state);
+    for (const name of Object.keys(this.timers) as LinkTimerName[]) {
+      if (!wanted.has(name)) {
+        this.clearTimer(name);
+      }
+    }
 
-  private startOverdueTimer() {
-    this.startTimer('overdue', NOT_FOUND_AFTER_MS, () => this.dispatch({ type: 'overdue' }));
+    if (wanted.has('overdue') && this.timers.overdue === null) {
+      this.startTimer('overdue', NOT_FOUND_AFTER_MS, () => this.dispatch({ type: 'overdue' }));
+    }
   }
 
   private open(deviceId: string, recovering: boolean) {
@@ -252,26 +234,23 @@ class SensorLink {
     }
 
     this.endCurrentLink('requested');
-    const keepsOverdueClock = recovering && this.timers.overdue !== null;
     this.clearTimer('connect');
-    this.clearTimer('data');
-    this.clearTimer('receiving');
+    if (!recovering) {
+      this.clearTimer('overdue');
+    }
+
     this.attemptCounter += 1;
     const attemptId = `${Date.now().toString(36)}-${this.attemptCounter}`;
     this.dispatch({ type: 'attempt', deviceId, attemptId, recovering });
-    if (!keepsOverdueClock) {
-      this.startOverdueTimer();
-    }
 
     transport
       .readAccess()
       .then((access) => {
-        if (this.state.attemptId !== attemptId) {
+        if (attemptIdOf(this.state) !== attemptId) {
           return;
         }
 
         if (access !== 'granted') {
-          this.clearTimers();
           this.dispatch({
             type: 'blocked',
             blockedBy: access === 'unsupported' ? 'unsupported' : 'access',
@@ -296,12 +275,11 @@ class SensorLink {
   }
 
   private giveUp(attemptId: string, code: DeviceErrorCode) {
-    if (this.state.attemptId !== attemptId) {
+    if (attemptIdOf(this.state) !== attemptId) {
       return;
     }
 
     this.endCurrentLink('lost');
-    this.clearTimers();
     this.transport?.disconnect();
     this.dispatch({ type: 'giveUp', code });
     this.report('device-connect-failed', code);
@@ -326,13 +304,12 @@ class SensorLink {
 
     this.linkCounter += 1;
     this.linkKey = `${attemptId}:${this.linkCounter}`;
-    this.clearTimer('connect');
     this.startTimer('data', DATA_TIMEOUT_MS, () => this.onNoData(attemptId));
   }
 
   private onNoData(attemptId: string) {
     const { deviceId } = this.state;
-    if (this.state.attemptId !== attemptId || !deviceId) {
+    if (attemptIdOf(this.state) !== attemptId || !deviceId) {
       return;
     }
 
@@ -347,7 +324,7 @@ class SensorLink {
   }
 
   private handleLink = (link: WitMotionLink) => {
-    const { attemptId } = this.state;
+    const attemptId = attemptIdOf(this.state);
     if (!attemptId || link.attemptId !== attemptId) {
       return;
     }
@@ -363,7 +340,6 @@ class SensorLink {
 
     if (link.phase === 'connecting') {
       this.endCurrentLink('lost');
-      this.clearTimer('data');
     }
 
     this.dispatch({ type: 'phase', attemptId, phase: link.phase });
@@ -372,9 +348,6 @@ class SensorLink {
       this.startLink(attemptId);
     } else if (link.phase === 'streaming') {
       this.startLink(attemptId);
-      this.clearTimer('connect');
-      this.clearTimer('data');
-      this.clearTimer('overdue');
       this.markUsed();
     }
   };
@@ -384,18 +357,11 @@ class SensorLink {
       return;
     }
 
-    const { deviceId, phase } = this.state;
+    const { deviceId } = this.state;
     this.endCurrentLink(end.reason === 'bluetoothOff' ? 'bluetoothOff' : 'lost');
-    this.clearTimer('connect');
-    this.clearTimer('data');
-    this.clearTimer('receiving');
     this.dispatch({ type: 'end', attemptId, end, persistent: this.isPersistent(deviceId) });
 
     if (this.state.phase === 'reconnecting') {
-      if (phase !== 'reconnecting') {
-        this.startOverdueTimer();
-      }
-
       if (deviceId && this.rearmedAttemptId !== attemptId) {
         this.open(deviceId, true);
       }
@@ -403,7 +369,6 @@ class SensorLink {
       return;
     }
 
-    this.clearTimer('overdue');
     if (this.state.phase === 'failed') {
       this.transport?.disconnect();
       this.report('device-connect-failed', end.code);
@@ -411,7 +376,7 @@ class SensorLink {
   }
 
   private handleData = (batch: WitMotionDataBatch) => {
-    if (batch.attemptId !== this.state.attemptId || !isLinked(this.state)) {
+    if (batch.attemptId !== attemptIdOf(this.state) || !isLinked(this.state)) {
       return;
     }
 
@@ -436,7 +401,6 @@ class SensorLink {
 
     if (adapter === 'poweredOff' || adapter === 'resetting' || adapter === 'unauthorized') {
       this.endCurrentLink('bluetoothOff');
-      this.clearTimers();
       this.dispatch({ type: 'adapter', state: adapter, wanted: this.owners.size > 0 });
       return;
     }
@@ -455,9 +419,8 @@ class SensorLink {
       return;
     }
 
-    if (this.state.attemptId && this.rearmedAttemptId === this.state.attemptId) {
-      this.startOverdueTimer();
-    } else {
+    const attemptId = attemptIdOf(this.state);
+    if (!attemptId || this.rearmedAttemptId !== attemptId) {
       this.open(deviceId, true);
     }
   };
@@ -469,8 +432,9 @@ class SensorLink {
       return;
     }
 
-    const { phase, blockedBy, attemptId } = this.state;
-    if (phase === 'blocked') {
+    const attemptId = attemptIdOf(this.state);
+    if (this.state.phase === 'blocked') {
+      const { blockedBy } = this.state;
       const mayRetry =
         blockedBy === 'access'
           ? (await transport.readAccess()) === 'granted'
@@ -487,7 +451,7 @@ class SensorLink {
     }
 
     const snapshot = await transport.snapshot();
-    if (this.state.attemptId !== attemptId || !isLinkInProgress(this.state)) {
+    if (attemptIdOf(this.state) !== attemptId || !isLinkInProgress(this.state)) {
       return;
     }
 
@@ -500,9 +464,7 @@ class SensorLink {
   private markUsed() {
     const { deviceId } = this.state;
     if (deviceId) {
-      BleDeviceService.markUsed(deviceId).catch((error) =>
-        handleError(error, 'devices.markUsed', { showSnackbar: false })
-      );
+      inBackground(BleDeviceService.markUsed(deviceId), 'devices.markUsed');
     }
   }
 

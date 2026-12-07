@@ -1,19 +1,22 @@
 import { Q } from '@nozbe/watermelondb';
-import convert from 'convert';
 import { randomUUID } from 'expo-crypto';
 
+import { REPAIR_DESCRIPTORS } from '@/constants/database';
 import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import type ScaleReading from '@/database/models/ScaleReading';
 import type UserMetric from '@/database/models/UserMetric';
 import { prepareSoftDelete } from '@/database/prepareSoftDelete';
-import { UserMetricService } from '@/database/services/UserMetricService';
-import { decryptDatabaseValue, encryptDatabaseValue } from '@/utils/encryption';
+import { type NewMetric, UserMetricService } from '@/database/services/UserMetricService';
+import { readWeighInCandidates } from '@/database/services/weighInTwins';
+import { MS_PER_SOLAR_DAY } from '@/utils/calendarDate';
+import { decryptDatabaseValue, encryptDatabaseValue, getEncryptionKey } from '@/utils/encryption';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { nutritionRules } from '@/utils/rules/nutrition';
 import { type HouseholdCheck, householdCheck, isPurgeDue } from '@/utils/scales/householdGuard';
 import { parseLedgerPayload, serializeLedgerPayload } from '@/utils/scales/ledgerPayload';
 import {
+  type AssessedReading,
   assessReading,
   type BodyFatProfile,
   decideReading,
@@ -31,13 +34,11 @@ import {
   findMatchingMetric,
   type LedgerRow,
   ledgerRowBlocks,
-  metricQueryRange,
-  type MetricRow,
   metricRowBlocks,
 } from '@/utils/scales/weighInMatch';
 import { getTimezoneAt } from '@/utils/timezone';
 
-type MetricPlain = Parameters<typeof UserMetricService.createMetrics>[0][number];
+import { withRepair } from './DatabaseRepairService';
 
 type PendingReason = Extract<ReadingDecision, { kind: 'review' }>['reason'];
 
@@ -68,19 +69,8 @@ export type ConfirmResult =
   | { confirmed: true; readingId: string; metricIds: string[] }
   | { confirmed: false; reason: 'notPending' | 'unreadable' };
 
-const MS_PER_DAY = 86_400_000;
-
 const WEIGHT_DECIMALS = 3;
 const BODY_FAT_DECIMALS = 1;
-
-let queue: Promise<unknown> = Promise.resolve();
-
-function serialized<T>(task: () => Promise<T>): Promise<T> {
-  const run = queue.then(task, task);
-  queue = run.catch(() => undefined);
-
-  return run;
-}
 
 function finalOf(draft: ScaleReadingDraft): FinalWeighIn {
   return {
@@ -99,12 +89,8 @@ function memoryKeyOf(deviceId: string, reading: FinalWeighIn): string | null {
   return reading.fromMemory ? `${deviceId}:${reading.measuredAt}` : null;
 }
 
-function weightKgOf(value: number, unit: string | undefined): number {
-  return unit === 'lbs' ? (convert(value, 'lb').to('kg') as number) : value;
-}
-
-function metricPlains(reading: FinalWeighIn, readingId: string, timezone: string): MetricPlain[] {
-  const plains: MetricPlain[] = [
+function metricPlains(reading: FinalWeighIn, readingId: string, timezone: string): NewMetric[] {
+  const plains: NewMetric[] = [
     {
       type: 'weight',
       value: roundToDecimalPlaces(reading.weightKg, WEIGHT_DECIMALS),
@@ -191,73 +177,17 @@ async function readLedgerWindow(
   );
 }
 
-async function readWeightWindow(measuredAt: number): Promise<MetricRow[]> {
-  const { fromMs, toMs } = metricQueryRange(measuredAt, nutritionRules.scale);
-  const rows = await database
-    .get<UserMetric>('user_metrics')
-    .query(Q.where('type', 'weight'), Q.where('date', Q.between(fromMs, toMs)))
-    .fetch();
-
-  return Promise.all(
-    rows.map(async (row) => {
-      const { value, unit } = await row.getDecrypted();
-
-      return {
-        id: row.id,
-        measuredAt: row.date,
-        value: weightKgOf(value, unit),
-        deleted: row.deletedAt != null,
-        deletedAt: row.deletedAt ?? null,
-        scaleReadingId: row.scaleReadingId ?? null,
-      };
-    })
-  );
-}
-
-async function readLatestSavedWeight(): Promise<{ weightKg: number; measuredAt: number } | null> {
-  const latest = await UserMetricService.getLatest('weight');
-  if (!latest) {
-    return null;
-  }
-
-  const { value, unit } = await latest.getDecrypted();
-
-  return { weightKg: weightKgOf(value, unit), measuredAt: latest.date };
-}
-
 async function decide(
   input: SaveReadingInput,
-  now: number
-): Promise<{
-  decision: ReadingDecision;
-  reading: FinalWeighIn;
-  dropped: DroppedEntry[];
-  household: HouseholdCheck | null;
-}> {
+  assessment: AssessedReading,
+  reading: FinalWeighIn,
+  latest: { weightKg: number; measuredAt: number } | null
+): Promise<{ decision: ReadingDecision; household: HouseholdCheck | null }> {
   const rules = nutritionRules.scale;
-  const assessment = assessReading({
-    draft: { ...input.reading, scaleDeviceId: input.scaleDeviceId },
-    rules,
-    profile: input.profile,
-    saveBodyFat: input.saveBodyFat ?? true,
-    now,
-  });
-  const reading = finalOf(assessment.reading);
-
-  if (assessment.verdict.kind === 'reject') {
-    return {
-      decision: decideReading({ assessment, duplicate: null, household: null }),
-      reading,
-      dropped: assessment.dropped,
-      household: null,
-    };
-  }
-
   const memoryKey = memoryKeyOf(input.scaleDeviceId, reading);
-  const [ledger, metrics, latest] = await Promise.all([
+  const [ledger, metrics] = await Promise.all([
     readLedgerWindow(input.scaleDeviceId, reading, memoryKey),
-    readWeightWindow(reading.measuredAt),
-    readLatestSavedWeight(),
+    readWeighInCandidates('weight', reading.measuredAt),
   ]);
 
   const readingMatch = findDuplicateReading(
@@ -300,29 +230,23 @@ async function decide(
       duplicate: classifyDuplicate(readingMatch, metricMatch),
       household,
     }),
-    reading,
-    dropped: assessment.dropped,
     household,
   };
 }
 
-async function writeOutcome(
+async function saveAssessed(
   input: SaveReadingInput,
-  now: number,
-  outcome: Awaited<ReturnType<typeof decide>>
+  assessment: AssessedReading,
+  now: number
 ): Promise<SaveReadingResult> {
-  const { decision, reading, dropped, household } = outcome;
-
-  if (decision.kind === 'reject') {
-    return { kind: 'rejected', reason: decision.reason };
-  }
-
-  if (decision.kind === 'duplicate') {
-    return { kind: 'duplicate', of: decision.of };
-  }
-
+  const reading = finalOf(assessment.reading);
   const readingId = randomUUID();
-  const encryptedPayload = await encryptDatabaseValue(serializeLedgerPayload(reading));
+  const plains = metricPlains(reading, readingId, getTimezoneAt(reading.measuredAt));
+  const [encryptedPayload, metricBatch, latest] = await Promise.all([
+    encryptDatabaseValue(serializeLedgerPayload(reading)),
+    UserMetricService.encryptMetrics(plains),
+    UserMetricService.getLatestWeightReading(),
+  ]);
   const ledger = {
     id: readingId,
     deviceId: input.scaleDeviceId,
@@ -331,25 +255,43 @@ async function writeOutcome(
     now,
   };
 
-  if (decision.kind === 'review') {
-    await database.write(async () => {
-      await database.batch(prepareLedgerRow({ ...ledger, status: 'pending' }));
-    });
+  const outcome = await database.write(async () => {
+    const { decision, household } = await decide(input, assessment, reading, latest);
 
-    return { kind: 'pending', readingId, reason: decision.reason, household, dropped };
+    switch (decision.kind) {
+      case 'reject':
+        return { kind: 'rejected', reason: decision.reason } as const;
+      case 'duplicate':
+        return { kind: 'duplicate', of: decision.of } as const;
+      case 'review':
+        await database.batch(prepareLedgerRow({ ...ledger, status: 'pending' }));
+
+        return { kind: 'pending', reason: decision.reason, household } as const;
+      case 'save': {
+        const metrics = UserMetricService.prepareCreateMetrics(metricBatch);
+        await database.batch(...metrics, prepareLedgerRow({ ...ledger, status: 'saved' }));
+
+        return { kind: 'saved', metrics } as const;
+      }
+    }
+  });
+
+  if (outcome.kind === 'pending') {
+    return { ...outcome, readingId, dropped: assessment.dropped };
   }
 
-  const created = await UserMetricService.createMetrics(
-    metricPlains(reading, readingId, getTimezoneAt(reading.measuredAt)),
-    {
-      alsoCommit: {
-        existing: [],
-        prepare: () => [prepareLedgerRow({ ...ledger, status: 'saved' })],
-      },
-    }
-  );
+  if (outcome.kind !== 'saved') {
+    return outcome;
+  }
 
-  return { kind: 'saved', readingId, metricIds: created.map((metric) => metric.id), dropped };
+  await UserMetricService.mirrorToHealthPlatform(outcome.metrics, plains);
+
+  return {
+    kind: 'saved',
+    readingId,
+    metricIds: outcome.metrics.map((metric) => metric.id),
+    dropped: assessment.dropped,
+  };
 }
 
 async function findLedgerRow(readingId: string): Promise<ScaleReading | null> {
@@ -363,115 +305,123 @@ async function findLedgerRow(readingId: string): Promise<ScaleReading | null> {
 
 export class ScaleReadingService {
   static saveReading(input: SaveReadingInput): Promise<SaveReadingResult> {
-    return serialized(async () => {
-      const now = input.now ?? Date.now();
-
-      return writeOutcome(input, now, await decide(input, now));
+    const now = input.now ?? Date.now();
+    const assessment = assessReading({
+      draft: { ...input.reading, scaleDeviceId: input.scaleDeviceId },
+      rules: nutritionRules.scale,
+      profile: input.profile,
+      saveBodyFat: input.saveBodyFat ?? true,
+      now,
     });
+    if (assessment.verdict.kind === 'reject') {
+      return Promise.resolve({ kind: 'rejected', reason: assessment.verdict.reason });
+    }
+
+    return withRepair(REPAIR_DESCRIPTORS.userMetrics, () => saveAssessed(input, assessment, now));
   }
 
   static undo(readingId: string, now: number = Date.now()): Promise<UndoResult> {
-    return serialized(() =>
-      database.write(async () => {
-        const ledger = await findLedgerRow(readingId);
-        if (!ledger || ledger.deletedAt != null) {
-          return { undone: false, reason: 'notFound' } as const;
-        }
-
-        if (ledger.status !== 'saved') {
-          return { undone: false, reason: 'notSaved' } as const;
-        }
-
-        const metrics = await database
-          .get<UserMetric>('user_metrics')
-          .query(Q.where('scale_reading_id', readingId), Q.where('deleted_at', Q.eq(null)))
-          .fetch();
-
-        await commitPrepared(database, [ledger, ...metrics], () => [
-          prepareSoftDelete(ledger, now),
-          ...metrics.map((metric) => prepareSoftDelete(metric, now)),
-        ]);
-
-        return { undone: true, metricIds: metrics.map((metric) => metric.id) } as const;
-      })
-    );
-  }
-
-  static confirmPending(readingId: string, now: number = Date.now()): Promise<ConfirmResult> {
-    return serialized(async () => {
+    return database.write(async () => {
       const ledger = await findLedgerRow(readingId);
-      if (!ledger || ledger.deletedAt != null || ledger.status !== 'pending') {
-        return { confirmed: false, reason: 'notPending' } as const;
+      if (!ledger || ledger.deletedAt != null) {
+        return { undone: false, reason: 'notFound' } as const;
       }
 
-      const reading = parseLedgerPayload(await decryptDatabaseValue(ledger.payload));
-      if (!reading) {
-        return { confirmed: false, reason: 'unreadable' } as const;
+      if (ledger.status !== 'saved') {
+        return { undone: false, reason: 'notSaved' } as const;
       }
 
-      const created = await UserMetricService.createMetrics(
-        metricPlains(reading, ledger.id, ledger.timezone),
-        {
-          alsoCommit: {
-            existing: [ledger],
-            prepare: () => [
-              ledger.prepareUpdate((record) => {
-                record.status = 'saved';
-                record.updatedAt = now;
-              }),
-            ],
-          },
-        }
-      );
+      const metrics = await database
+        .get<UserMetric>('user_metrics')
+        .query(Q.where('scale_reading_id', readingId), Q.where('deleted_at', Q.eq(null)))
+        .fetch();
 
-      return {
-        confirmed: true,
-        readingId: ledger.id,
-        metricIds: created.map((metric) => metric.id),
-      } as const;
+      await commitPrepared(database, [ledger, ...metrics], () => [
+        prepareSoftDelete(ledger, now),
+        ...metrics.map((metric) => prepareSoftDelete(metric, now)),
+      ]);
+
+      return { undone: true, metricIds: metrics.map((metric) => metric.id) } as const;
     });
   }
 
-  static dismissPending(readingId: string, now: number = Date.now()): Promise<boolean> {
-    return serialized(() =>
+  static async confirmPending(readingId: string, now: number = Date.now()): Promise<ConfirmResult> {
+    await getEncryptionKey();
+    const outcome = await withRepair(REPAIR_DESCRIPTORS.userMetrics, () =>
       database.write(async () => {
         const ledger = await findLedgerRow(readingId);
         if (!ledger || ledger.deletedAt != null || ledger.status !== 'pending') {
-          return false;
+          return { confirmed: false, reason: 'notPending' } as const;
         }
 
+        const reading = parseLedgerPayload(await decryptDatabaseValue(ledger.payload));
+        if (!reading) {
+          return { confirmed: false, reason: 'unreadable' } as const;
+        }
+
+        const plains = metricPlains(reading, ledger.id, ledger.timezone);
+        const metrics = UserMetricService.prepareCreateMetrics(
+          await UserMetricService.encryptMetrics(plains)
+        );
         await commitPrepared(database, [ledger], () => [
+          ...metrics,
           ledger.prepareUpdate((record) => {
-            record.status = 'dismissed';
+            record.status = 'saved';
             record.updatedAt = now;
           }),
         ]);
 
-        return true;
+        return { confirmed: true, readingId: ledger.id, metrics, plains } as const;
       })
     );
+
+    if (!outcome.confirmed) {
+      return outcome;
+    }
+
+    await UserMetricService.mirrorToHealthPlatform(outcome.metrics, outcome.plains);
+
+    return {
+      confirmed: true,
+      readingId: outcome.readingId,
+      metricIds: outcome.metrics.map((metric) => metric.id),
+    };
+  }
+
+  static dismissPending(readingId: string, now: number = Date.now()): Promise<boolean> {
+    return database.write(async () => {
+      const ledger = await findLedgerRow(readingId);
+      if (!ledger || ledger.deletedAt != null || ledger.status !== 'pending') {
+        return false;
+      }
+
+      await commitPrepared(database, [ledger], () => [
+        ledger.prepareUpdate((record) => {
+          record.status = 'dismissed';
+          record.updatedAt = now;
+        }),
+      ]);
+
+      return true;
+    });
   }
 
   static purgeExpired(now: number = Date.now()): Promise<number> {
     const rules = nutritionRules.scale;
-    const cutoff = now - rules.household.pendingPurgeDays * MS_PER_DAY;
+    const cutoff = now - rules.household.pendingPurgeDays * MS_PER_SOLAR_DAY;
 
-    return serialized(() =>
-      database.write(async () => {
-        const candidates = await database
-          .get<ScaleReading>('scale_readings')
-          .query(Q.where('status', Q.notEq('saved')), Q.where('measured_at', Q.lte(cutoff)))
-          .fetch();
-        const due = candidates.filter((row) =>
-          isPurgeDue({ status: row.status, measuredAt: row.measuredAt }, now, rules)
-        );
+    return database.write(async () => {
+      const candidates = await database
+        .get<ScaleReading>('scale_readings')
+        .query(Q.where('status', Q.notEq('saved')), Q.where('measured_at', Q.lte(cutoff)))
+        .fetch();
+      const due = candidates.filter((row) =>
+        isPurgeDue({ status: row.status, measuredAt: row.measuredAt }, now, rules)
+      );
 
-        await commitPrepared(database, due, () =>
-          due.map((row) => row.prepareDestroyPermanently())
-        );
+      await commitPrepared(database, due, () => due.map((row) => row.prepareDestroyPermanently()));
 
-        return due.length;
-      })
-    );
+      return due.length;
+    });
   }
 }

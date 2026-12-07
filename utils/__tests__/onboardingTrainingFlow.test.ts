@@ -69,9 +69,8 @@ describe('onboarding training flow wiring', () => {
     expect(PERSONALIZED_STEP.results).toBe(PERSONALIZED_STEP.firstWorkout - 1);
     expect(results).toContain("isPersonalizedSetup ? 'personalized' : 'quick'");
     const firstWorkout = read('app/app/onboarding/first-workout.tsx');
-    expect(firstWorkout).toMatch(
-      /mode === 'personalized' \? PERSONALIZED_SETUP_STEPS : mode === 'quick' \? 7 : null/
-    );
+    expect(firstWorkout).toMatch(/mode === 'personalized'\) \{\s*return PERSONALIZED_SETUP_STEPS;/);
+    expect(firstWorkout).toMatch(/mode === 'quick'\) \{\s*return 7;/);
     expect(firstWorkout).toContain(
       '<QuickSetupProgressBar current={totalSteps} total={totalSteps}'
     );

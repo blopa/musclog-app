@@ -44,6 +44,7 @@ import { NutritionNotificationService } from '@/services/NutritionNotificationSe
 import { recordPositiveMoment } from '@/services/reviewPrompt';
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
 import type { ComebackFeel } from '@/utils/comeback/comebackState';
+import { inBackground } from '@/utils/inBackground';
 import { nutritionGoalsToInput, nutritionGoalToInitialValues } from '@/utils/nutritionGoals';
 import type { TrainingDecision } from '@/utils/trainingWeekDecision';
 import { hasWeeklyActivity, shouldShowWeeklyReviewWelcome } from '@/utils/weeklyReviewEmptyState';
@@ -236,10 +237,12 @@ export default function WeeklyReviewScreen() {
   };
 
   const openEditor = () => {
-    if (data?.nutrition) {
-      setError(false);
-      setPanel({ kind: 'editTargets' });
+    if (!data?.nutrition) {
+      return;
     }
+
+    setError(false);
+    setPanel({ kind: 'editTargets' });
   };
 
   const progress = [
@@ -284,8 +287,7 @@ export default function WeeklyReviewScreen() {
             checkinId={open.id}
             onClose={() => {
               closePanel();
-              // eslint-disable-next-line @typescript-eslint/no-floating-promises
-              reload();
+              inBackground(reload(), 'WeeklyReviewScreen.reload');
             }}
           />
         );
@@ -315,8 +317,7 @@ export default function WeeklyReviewScreen() {
             tab="fitness"
             onClose={() => {
               closePanel();
-              // eslint-disable-next-line @typescript-eslint/no-floating-promises
-              reload();
+              inBackground(reload(), 'WeeklyReviewScreen.reload');
             }}
           />
         );
@@ -327,8 +328,7 @@ export default function WeeklyReviewScreen() {
             templateId={data.training.next.template.id}
             onClose={() => {
               closePanel();
-              // eslint-disable-next-line @typescript-eslint/no-floating-promises
-              reload();
+              inBackground(reload(), 'WeeklyReviewScreen.reload');
             }}
           />
         ) : null;

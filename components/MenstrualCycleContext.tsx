@@ -270,10 +270,12 @@ export function MenstrualCycleProvider({ children }: { children: ReactNode }) {
         afterWrite();
       },
       updateConfig: async (next: CycleConfigUpdate) => {
-        if (trackedCycle) {
-          await CycleTrackingService.updateConfig(trackedCycle, next);
-          afterWrite();
+        if (!trackedCycle) {
+          return;
         }
+
+        await CycleTrackingService.updateConfig(trackedCycle, next);
+        afterWrite();
       },
       startPeriod: async (startDate: number) => {
         await CyclePeriodService.start(requireCycle(), startDate);
@@ -313,22 +315,28 @@ export function MenstrualCycleProvider({ children }: { children: ReactNode }) {
         afterWrite();
       },
       deactivateTracking: async () => {
-        if (cycle) {
-          await CycleTrackingService.setActive(cycle, false);
-          afterWrite();
+        if (!cycle) {
+          return;
         }
+
+        await CycleTrackingService.setActive(cycle, false);
+        afterWrite();
       },
       resumeTracking: async () => {
-        if (pausedCycle) {
-          await CycleTrackingService.setActive(pausedCycle, true);
-          afterWrite();
+        if (!pausedCycle) {
+          return;
         }
+
+        await CycleTrackingService.setActive(pausedCycle, true);
+        afterWrite();
       },
       setTrackingMode: async (mode: CycleTrackingMode) => {
-        if (trackedCycle) {
-          await CycleTrackingService.setTrackingMode(trackedCycle, mode);
-          afterWrite();
+        if (!trackedCycle) {
+          return;
         }
+
+        await CycleTrackingService.setTrackingMode(trackedCycle, mode);
+        afterWrite();
       },
       deleteAllData: async () => {
         await CycleTrackingService.deleteAll();

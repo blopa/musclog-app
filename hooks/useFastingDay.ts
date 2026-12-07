@@ -51,8 +51,7 @@ export function useFastingDay({
           setResolved({ dayKey: selectedDayKey, fasted: false });
         }
 
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(error, 'food.loadFastedDay');
+        void handleError(error, 'food.loadFastedDay');
       });
 
     return () => {
@@ -66,8 +65,7 @@ export function useFastingDay({
       await FastedDayRepository.markFasted(selectedDate);
       setResolved({ dayKey: utcDayKeyFromLocalDate(selectedDate), fasted: true });
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'food.markFastedDay');
+      void handleError(error, 'food.markFastedDay');
     } finally {
       setFastingLoading(false);
       setConfirmVisible(false);
@@ -80,8 +78,7 @@ export function useFastingDay({
       await FastedDayRepository.unmarkFasted(selectedDate);
       setResolved({ dayKey: utcDayKeyFromLocalDate(selectedDate), fasted: false });
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'food.unmarkFastedDay');
+      void handleError(error, 'food.unmarkFastedDay');
     } finally {
       setFastingLoading(false);
     }

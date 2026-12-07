@@ -144,10 +144,12 @@ export function CenterNavControl({
   useLockedHoldGuards(locked, cancel);
 
   const clearHoldTimer = () => {
-    if (holdTimer.current) {
-      clearTimeout(holdTimer.current);
-      holdTimer.current = null;
+    if (!holdTimer.current) {
+      return;
     }
+
+    clearTimeout(holdTimer.current);
+    holdTimer.current = null;
   };
 
   useEffect(

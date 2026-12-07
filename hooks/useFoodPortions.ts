@@ -198,8 +198,7 @@ export function useFoodPortions({
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    loadFoodPortions();
+    void loadFoodPortions();
   }, [food]);
 
   useEffect(() => {
@@ -227,8 +226,7 @@ export function useFoodPortions({
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    loadAllPortions();
+    void loadAllPortions();
   }, [mode, visible, enableReactivity]);
 
   useEffect(() => {

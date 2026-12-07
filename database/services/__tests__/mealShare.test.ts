@@ -1,6 +1,6 @@
 import { database } from '@/database/database-instance';
 import { buildMealShareEnvelope, buildMealSharePayload } from '@/database/share/buildMealShare';
-import { MealService } from '@/database/services/MealService';
+import { loadRecipeData, resolveRecipeData } from '@/database/services/mealResolution';
 import { createThumbnail } from '@/utils/file';
 import {
   OPTICAL_EXPORT_VERSION_SHARE,
@@ -18,8 +18,9 @@ jest.mock('@nozbe/watermelondb', () => ({
 
 jest.mock('@/database/database-instance', () => ({ database: { get: jest.fn() } }));
 
-jest.mock('@/database/services/MealService', () => ({
-  MealService: { getMealWithFoods: jest.fn() },
+jest.mock('@/database/services/mealResolution', () => ({
+  loadRecipeData: jest.fn(),
+  resolveRecipeData: jest.fn(),
 }));
 
 jest.mock('@/utils/file', () => ({
@@ -32,7 +33,38 @@ jest.mock('@/utils/file', () => ({
 }));
 
 const mockDatabase = database as jest.Mocked<typeof database>;
-const mockGetMeal = MealService.getMealWithFoods as jest.Mock;
+const mockLoadRecipeData = loadRecipeData as jest.Mock;
+const mockResolveRecipeData = resolveRecipeData as jest.Mock;
+
+const MEAL_TOTALS = { calories: 400, carbs: 40, fat: 12, fiber: 4, protein: 20 };
+const ROW_NUTRIENTS = { calories: 200, carbs: 20, fat: 6, fiber: 2, protein: 10 };
+
+function mockResolvedMeal({ foods, meal }: { foods: any[]; meal: any }) {
+  mockLoadRecipeData.mockResolvedValue({
+    foodRowsByMealId: new Map([[meal.id, foods]]),
+    mealsById: new Map([[meal.id, meal]]),
+    subrecipeRowsByMealId: new Map([[meal.id, []]]),
+  });
+  mockResolveRecipeData.mockResolvedValue(
+    new Map([
+      [
+        meal.id,
+        {
+          foods: foods.map((row) => ({
+            food: row.food,
+            micros: {},
+            nutrients: ROW_NUTRIENTS,
+            referenceGrams: 0,
+            row,
+          })),
+          meal,
+          subrecipes: [],
+          totalNutrients: MEAL_TOTALS,
+        },
+      ],
+    ])
+  );
+}
 
 function mockTables(rows: Record<string, unknown[]> = {}) {
   mockDatabase.get.mockImplementation(
@@ -124,13 +156,6 @@ function mealFood(
     amount: 2,
     food: linkedFood,
     foodId: linkedFood.id,
-    getNutrients: jest.fn().mockResolvedValue({
-      calories: 200,
-      carbs: 20,
-      fat: 6,
-      fiber: 2,
-      protein: 10,
-    }),
     id,
     portion: linkedPortion,
     portionId: linkedPortion?.id,
@@ -159,13 +184,6 @@ function fixture() {
       prepared_weight_grams: null,
     },
     description: 'Dinner',
-    getTotalNutrients: jest.fn().mockResolvedValue({
-      calories: 400,
-      carbs: 40,
-      fat: 12,
-      fiber: 4,
-      protein: 20,
-    }),
     id: 'meal-1',
     imageUrl: 'file:///meal.jpg',
     name: 'Rice bowl',
@@ -196,7 +214,7 @@ describe('buildMealShareEnvelope', () => {
 
   it('carries only referenced portions and each food default link', async () => {
     const { meal, mealFoods, mealPortionLink } = fixture();
-    mockGetMeal.mockResolvedValue({ foods: mealFoods, meal });
+    mockResolvedMeal({ foods: mealFoods, meal });
     mockTables({ meal_food_portions: [mealPortionLink] });
 
     const { envelope, photo } = await buildMealShareEnvelope(meal.id, { includeImage: false });
@@ -218,13 +236,7 @@ describe('buildMealShareEnvelope', () => {
     expect(envelope.records.meals[0]).not.toHaveProperty('image_url');
     expect(envelope.assets).toBeUndefined();
     expect(photo).toBe('none');
-    expect(envelope.summary.totals).toEqual({
-      calories: 400,
-      carbs: 40,
-      fat: 12,
-      fiber: 4,
-      protein: 20,
-    });
+    expect(envelope.summary.totals).toEqual(MEAL_TOTALS);
     expect(envelope.summary.ingredients).toEqual([
       { amount: 2, calories: 200, name: 'Rice', portionName: 'Scoop', unit: 'portion' },
       { amount: 2, calories: 200, name: 'Protein bar', unit: 'serving' },
@@ -234,7 +246,7 @@ describe('buildMealShareEnvelope', () => {
 
   it('embeds an optional thumbnail and marks the optical payload as a share', async () => {
     const { meal, mealFoods } = fixture();
-    mockGetMeal.mockResolvedValue({ foods: mealFoods, meal });
+    mockResolvedMeal({ foods: mealFoods, meal });
     mockTables();
 
     const payload = await buildMealSharePayload(meal.id, { includeImage: true });
@@ -262,7 +274,7 @@ describe('buildMealShareEnvelope', () => {
       defaultLink('food-1', portion('p', 'P')),
       'file:///ingredient.jpg'
     );
-    mockGetMeal.mockResolvedValue({
+    mockResolvedMeal({
       foods: [{ ...mealFoods[0], food: withPhoto, foodId: withPhoto.id }],
       meal: { ...meal, imageUrl: undefined },
     });
@@ -286,7 +298,7 @@ describe('buildMealShareEnvelope', () => {
     ],
   ])('builds a payload the receiver can parse: %s', async (_label, mealOverrides) => {
     const { meal, mealFoods, mealPortionLink } = fixture();
-    mockGetMeal.mockResolvedValue({ foods: mealFoods, meal: { ...meal, ...mealOverrides } });
+    mockResolvedMeal({ foods: mealFoods, meal: { ...meal, ...mealOverrides } });
     mockTables({ meal_food_portions: [mealPortionLink] });
 
     const payload = await buildMealSharePayload(meal.id, { includeImage: true });
@@ -310,7 +322,7 @@ describe('buildMealShareEnvelope', () => {
       defaultLink('food-1', portion('p', 'P')),
       imageUrl
     );
-    mockGetMeal.mockResolvedValue({
+    mockResolvedMeal({
       foods: [{ ...mealFoods[0], food: withPhoto, foodId: withPhoto.id }],
       meal,
     });
@@ -324,10 +336,23 @@ describe('buildMealShareEnvelope', () => {
 
   it('rejects a meal with no surviving ingredients', async () => {
     const { meal } = fixture();
-    mockGetMeal.mockResolvedValue({ foods: [], meal });
+    mockResolvedMeal({ foods: [], meal });
 
     await expect(buildMealShareEnvelope(meal.id, { includeImage: false })).rejects.toThrow(
       'without ingredients'
+    );
+  });
+
+  it('rejects a meal that cannot be resolved', async () => {
+    mockLoadRecipeData.mockResolvedValue({
+      foodRowsByMealId: new Map(),
+      mealsById: new Map(),
+      subrecipeRowsByMealId: new Map(),
+    });
+    mockResolveRecipeData.mockResolvedValue(new Map());
+
+    await expect(buildMealShareEnvelope('missing', { includeImage: false })).rejects.toThrow(
+      'Meal not found'
     );
   });
 });

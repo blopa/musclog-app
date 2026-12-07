@@ -26,6 +26,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { clearActiveWorkoutLogId } from '@/utils/activeWorkoutStorage';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
 export default function RestOverScreen() {
@@ -120,8 +121,7 @@ export default function RestOverScreen() {
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    loadData();
+    inBackground(loadData(), 'RestOverScreen.loadData');
   }, [workoutLogId, nextSetOrder, t]);
 
   const nextExerciseDisplayWeight = useMemo(() => {
@@ -252,8 +252,7 @@ export default function RestOverScreen() {
                     `/app/workout/workout-summary?workoutLogId=${workoutLogId}&showSessionFeedback=1`
                   );
                 } catch (err) {
-                  // eslint-disable-next-line @typescript-eslint/no-floating-promises
-                  handleError(err, 'rest-over.onFinishAndSave');
+                  void handleError(err, 'rest-over.onFinishAndSave');
                   console.error('Error completing workout:', err);
                 }
               }
@@ -300,8 +299,7 @@ export default function RestOverScreen() {
                     `/app/workout/workout-summary?workoutLogId=${workoutLogId}&showSessionFeedback=1`
                   );
                 } catch (err) {
-                  // eslint-disable-next-line @typescript-eslint/no-floating-promises
-                  handleError(err, 'rest-over.onFinishWorkout');
+                  void handleError(err, 'rest-over.onFinishWorkout');
                   console.error('Error completing workout:', err);
                 }
               }

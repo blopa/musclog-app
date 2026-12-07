@@ -15,17 +15,37 @@ export type LinkStatePhase =
 
 export type LinkBlocker = 'poweredOff' | 'access' | 'unsupported';
 
-export type LinkState = {
-  phase: LinkStatePhase;
+export type LinkTimerName = 'connect' | 'data' | 'overdue' | 'receiving';
+
+type LinkBase = {
   deviceId: string | null;
-  attemptId: string | null;
-  isOverdue: boolean;
-  failure: DeviceErrorCode | null;
-  blockedBy: LinkBlocker | null;
   lastError: DeviceErrorCode | null;
+};
+
+type WaitingState = LinkBase & {
+  phase: 'connecting' | 'reconnecting';
+  attemptId: string;
+  isOverdue: boolean;
+};
+
+type LinkedState = LinkBase & {
+  phase: 'preparing' | 'ready';
+  attemptId: string;
   receiving: boolean;
   batteryPercent: number | null;
 };
+
+type BlockedState = LinkBase & {
+  phase: 'blocked';
+  blockedBy: LinkBlocker;
+  attemptId: string | null;
+};
+
+type FailedState = LinkBase & { phase: 'failed'; failure: DeviceErrorCode };
+
+type RestingState = LinkBase & { phase: 'idle' | 'stopped' };
+
+export type LinkState = RestingState | WaitingState | LinkedState | FailedState | BlockedState;
 
 export type LinkMachineEvent =
   | { type: 'attempt'; deviceId: string; attemptId: string; recovering: boolean }
@@ -40,29 +60,92 @@ export type LinkMachineEvent =
   | { type: 'stop' }
   | { type: 'release' };
 
-export const INITIAL_LINK_STATE: LinkState = {
-  phase: 'idle',
-  deviceId: null,
-  attemptId: null,
-  isOverdue: false,
-  failure: null,
-  blockedBy: null,
-  lastError: null,
-  receiving: false,
-  batteryPercent: null,
-};
+export const INITIAL_LINK_STATE: LinkState = { phase: 'idle', deviceId: null, lastError: null };
 
-const NO_DATA = { receiving: false, batteryPercent: null } as const;
-
-const WAITING_PHASES: ReadonlySet<LinkStatePhase> = new Set(['connecting', 'reconnecting']);
-
-export function isLinked(state: LinkState): boolean {
+export function isLinked(state: LinkState): state is LinkedState {
   return state.phase === 'preparing' || state.phase === 'ready';
 }
 
-export function isLinkInProgress(state: LinkState): boolean {
-  return isLinked(state) || WAITING_PHASES.has(state.phase);
+function isWaiting(state: LinkState): state is WaitingState {
+  return state.phase === 'connecting' || state.phase === 'reconnecting';
 }
+
+export function isLinkInProgress(state: LinkState): boolean {
+  return isLinked(state) || isWaiting(state);
+}
+
+export function attemptIdOf(state: LinkState): string | null {
+  return 'attemptId' in state ? state.attemptId : null;
+}
+
+export function isReceiving(state: LinkState): boolean {
+  return isLinked(state) && state.receiving;
+}
+
+export function batteryPercentOf(state: LinkState): number | null {
+  return isLinked(state) ? state.batteryPercent : null;
+}
+
+export function failureOf(state: LinkState): DeviceErrorCode | null {
+  return state.phase === 'failed' ? state.failure : null;
+}
+
+export function fixableBlockerOf(state: LinkState): 'poweredOff' | 'access' | null {
+  return state.phase === 'blocked' && state.blockedBy !== 'unsupported' ? state.blockedBy : null;
+}
+
+export type LinkForDevice = {
+  status: DeviceStatus;
+  isConnectedOrTrying: boolean;
+  blockedBy: 'poweredOff' | 'access' | null;
+  batteryPercent: number | null;
+  receiving: boolean;
+  lastError: DeviceErrorCode | null;
+};
+
+export function linkForDevice(state: LinkState, deviceId: string): LinkForDevice {
+  const status = deviceStatus(state, deviceId);
+  if (state.deviceId !== deviceId) {
+    return {
+      status,
+      isConnectedOrTrying: false,
+      blockedBy: null,
+      batteryPercent: null,
+      receiving: false,
+      lastError: null,
+    };
+  }
+
+  return {
+    status,
+    isConnectedOrTrying: isLinkInProgress(state),
+    blockedBy: fixableBlockerOf(state),
+    batteryPercent: batteryPercentOf(state),
+    receiving: isReceiving(state),
+    lastError: state.lastError,
+  };
+}
+
+const NO_TIMERS: ReadonlySet<LinkTimerName> = new Set();
+
+export function wantedTimers(state: LinkState): ReadonlySet<LinkTimerName> {
+  switch (state.phase) {
+    case 'connecting':
+    case 'reconnecting':
+      return new Set(state.isOverdue ? ['connect'] : ['connect', 'overdue']);
+    case 'preparing':
+      return new Set(['data', 'receiving']);
+    case 'ready':
+      return new Set(['receiving']);
+    case 'idle':
+    case 'stopped':
+    case 'failed':
+    case 'blocked':
+      return NO_TIMERS;
+  }
+}
+
+const baseOf = ({ deviceId, lastError }: LinkState): LinkBase => ({ deviceId, lastError });
 
 function blocked(state: LinkState, blockedBy: LinkBlocker): LinkState {
   if (state.phase === 'blocked' && state.blockedBy === blockedBy) {
@@ -70,36 +153,29 @@ function blocked(state: LinkState, blockedBy: LinkBlocker): LinkState {
   }
 
   return {
-    ...state,
-    ...NO_DATA,
+    ...baseOf(state),
     phase: 'blocked',
     blockedBy,
-    attemptId: blockedBy === 'poweredOff' ? state.attemptId : null,
-    isOverdue: false,
-    failure: null,
+    attemptId: blockedBy === 'poweredOff' ? attemptIdOf(state) : null,
   };
 }
 
 function failed(state: LinkState, code: DeviceErrorCode): LinkState {
-  return {
-    ...state,
-    ...NO_DATA,
-    phase: 'failed',
-    failure: code,
-    lastError: code,
-    attemptId: null,
-    blockedBy: null,
-    isOverdue: false,
-  };
+  return { ...baseOf(state), phase: 'failed', failure: code, lastError: code };
 }
 
-function reducePhase(state: LinkState, phase: WitMotionLinkPhase): LinkState {
-  if (phase === 'connecting') {
-    if (WAITING_PHASES.has(state.phase)) {
-      return state;
-    }
+function reconnecting(
+  state: LinkState,
+  attemptId: string,
+  isOverdue: boolean,
+  lastError: DeviceErrorCode | null = state.lastError
+): LinkState {
+  return { ...baseOf(state), lastError, phase: 'reconnecting', attemptId, isOverdue };
+}
 
-    return { ...state, ...NO_DATA, phase: 'reconnecting', blockedBy: null, isOverdue: false };
+function reducePhase(state: LinkState, attemptId: string, phase: WitMotionLinkPhase): LinkState {
+  if (phase === 'connecting') {
+    return isWaiting(state) ? state : reconnecting(state, attemptId, false);
   }
 
   const next = phase === 'streaming' ? 'ready' : 'preparing';
@@ -108,16 +184,21 @@ function reducePhase(state: LinkState, phase: WitMotionLinkPhase): LinkState {
   }
 
   return {
-    ...state,
-    phase: next,
-    blockedBy: null,
-    failure: null,
-    isOverdue: false,
+    ...baseOf(state),
     lastError: next === 'ready' ? null : state.lastError,
+    phase: next,
+    attemptId,
+    receiving: isLinked(state) ? state.receiving : false,
+    batteryPercent: isLinked(state) ? state.batteryPercent : null,
   };
 }
 
-function reduceEnd(state: LinkState, end: WitMotionLinkEnd, persistent: boolean): LinkState {
+function reduceEnd(
+  state: LinkState,
+  attemptId: string,
+  end: WitMotionLinkEnd,
+  persistent: boolean
+): LinkState {
   if (end.reason === 'requested') {
     return state;
   }
@@ -138,81 +219,83 @@ function reduceEnd(state: LinkState, end: WitMotionLinkEnd, persistent: boolean)
     return failed(state, end.code);
   }
 
-  return {
-    ...state,
-    ...NO_DATA,
-    phase: 'reconnecting',
-    blockedBy: null,
-    failure: null,
-    lastError: end.code,
-    isOverdue: state.phase === 'reconnecting' && state.isOverdue,
-  };
+  return reconnecting(
+    state,
+    attemptId,
+    state.phase === 'reconnecting' && state.isOverdue,
+    end.code
+  );
+}
+
+function reduceAdapter(
+  state: LinkState,
+  adapter: WitMotionAdapterState,
+  wanted: boolean
+): LinkState {
+  const isResting = state.phase === 'idle' || state.phase === 'stopped';
+  if (adapter === 'poweredOff' || adapter === 'resetting') {
+    return isResting ? state : blocked(state, 'poweredOff');
+  }
+
+  if (adapter === 'unauthorized') {
+    return isResting ? state : blocked(state, 'access');
+  }
+
+  if (adapter !== 'poweredOn' || state.phase !== 'blocked' || state.blockedBy !== 'poweredOff') {
+    return state;
+  }
+
+  return wanted && state.attemptId
+    ? reconnecting(state, state.attemptId, false)
+    : { ...baseOf(state), phase: 'idle' };
 }
 
 export function linkReducer(state: LinkState, event: LinkMachineEvent): LinkState {
   switch (event.type) {
     case 'attempt': {
       const sameDevice = state.deviceId === event.deviceId;
-      return {
-        ...state,
-        ...NO_DATA,
-        phase: event.recovering ? 'reconnecting' : 'connecting',
+      const base: LinkBase = {
         deviceId: event.deviceId,
-        attemptId: event.attemptId,
-        blockedBy: null,
-        failure: null,
-        isOverdue: event.recovering && sameDevice && state.isOverdue,
         lastError: sameDevice ? state.lastError : null,
+      };
+      if (!event.recovering) {
+        return { ...base, phase: 'connecting', attemptId: event.attemptId, isOverdue: false };
+      }
+
+      return {
+        ...base,
+        phase: 'reconnecting',
+        attemptId: event.attemptId,
+        isOverdue: sameDevice && isWaiting(state) && state.isOverdue,
       };
     }
 
     case 'phase':
-      return event.attemptId === state.attemptId ? reducePhase(state, event.phase) : state;
+      return event.attemptId === attemptIdOf(state)
+        ? reducePhase(state, event.attemptId, event.phase)
+        : state;
 
     case 'end':
-      return event.attemptId === state.attemptId
-        ? reduceEnd(state, event.end, event.persistent)
+      return event.attemptId === attemptIdOf(state)
+        ? reduceEnd(state, event.attemptId, event.end, event.persistent)
         : state;
 
     case 'giveUp':
       return isLinkInProgress(state) ? failed(state, event.code) : state;
 
     case 'overdue':
-      return WAITING_PHASES.has(state.phase) && !state.isOverdue
-        ? { ...state, isOverdue: true }
-        : state;
+      return isWaiting(state) && !state.isOverdue ? { ...state, isOverdue: true } : state;
 
     case 'blocked':
       return blocked(state, event.blockedBy);
 
-    case 'adapter': {
-      if (event.state === 'poweredOff' || event.state === 'resetting') {
-        return state.phase === 'idle' || state.phase === 'stopped'
-          ? state
-          : blocked(state, 'poweredOff');
-      }
-
-      if (event.state === 'unauthorized') {
-        return state.phase === 'idle' || state.phase === 'stopped'
-          ? state
-          : blocked(state, 'access');
-      }
-
-      if (event.state !== 'poweredOn' || state.blockedBy !== 'poweredOff') {
-        return state;
-      }
-
-      return event.wanted
-        ? { ...state, phase: 'reconnecting', blockedBy: null, isOverdue: false }
-        : { ...state, phase: 'idle', blockedBy: null, attemptId: null };
-    }
+    case 'adapter':
+      return reduceAdapter(state, event.state, event.wanted);
 
     case 'receiving':
-      if (state.receiving === event.receiving || (event.receiving && !isLinked(state))) {
-        return state;
-      }
-
-      return { ...state, receiving: event.receiving };
+      return isLinked(state) && state.receiving !== event.receiving
+        ? { ...state, receiving: event.receiving }
+        : state;
 
     case 'battery':
       return isLinked(state) && state.batteryPercent !== event.percent
@@ -220,18 +303,10 @@ export function linkReducer(state: LinkState, event: LinkMachineEvent): LinkStat
         : state;
 
     case 'stop':
-      return {
-        ...state,
-        ...NO_DATA,
-        phase: 'stopped',
-        attemptId: null,
-        blockedBy: null,
-        failure: null,
-        isOverdue: false,
-      };
+      return { ...baseOf(state), phase: 'stopped' };
 
     case 'release':
-      return { ...INITIAL_LINK_STATE, deviceId: state.deviceId, lastError: state.lastError };
+      return { ...baseOf(state), phase: 'idle' };
   }
 }
 
@@ -269,7 +344,7 @@ export function deviceStatus(state: LinkState, deviceId: string | null): DeviceS
         return 'notFound';
       }
 
-      return state.failure && DEVICE_ERROR_CATEGORY[state.failure] === 'notSupported'
+      return DEVICE_ERROR_CATEGORY[state.failure] === 'notSupported'
         ? 'unsupported'
         : 'couldNotConnect';
     case 'blocked':

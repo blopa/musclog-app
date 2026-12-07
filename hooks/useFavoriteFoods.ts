@@ -43,16 +43,14 @@ export function useFavoriteFoods({
         setTotalCount(count);
         setError(null);
       } catch (err) {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(err, 'useFavoriteFoods.loadCount');
+        void handleError(err, 'useFavoriteFoods.loadCount');
         console.error('Error loading favorite foods count:', err);
         setError(err as Error);
         setTotalCount(0);
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    loadTotalCount();
+    void loadTotalCount();
   }, []);
 
   const loadInitialFoods = useCallback(async () => {
@@ -74,8 +72,7 @@ export function useFavoriteFoods({
       setHasMore(foodsList.length === initialLimit && foodsList.length < count);
       setCurrentOffset(foodsList.length);
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'useFavoriteFoods.loadFavorites');
+      void handleError(err, 'useFavoriteFoods.loadFavorites');
       console.error('Error loading favorite foods:', err);
       setFoods([]);
       setHasMore(false);
@@ -114,8 +111,7 @@ export function useFavoriteFoods({
         setHasMore(newOffset < totalCount);
       }
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'useFavoriteFoods.loadMoreFavorites');
+      void handleError(err, 'useFavoriteFoods.loadMoreFavorites');
       console.error('Error loading more favorite foods:', err);
       setHasMore(false);
       setError(err as Error);

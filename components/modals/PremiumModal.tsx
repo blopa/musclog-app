@@ -27,6 +27,7 @@ import { useTheme } from '@/hooks/useTheme';
 import type { Theme } from '@/theme';
 import { MINIMUM_CLOUD_AI_AGE } from '@/utils/ageGate';
 import { AI_ACCURACY_CONSENT_KEY, withAiAccuracyConsent } from '@/utils/aiConsent';
+import { inBackground } from '@/utils/inBackground';
 import {
   busyLineFor,
   dismissPremiumActionFailure,
@@ -109,17 +110,19 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
 
     let cancelled = false;
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    Promise.resolve().then(() => {
-      if (cancelled || !takePremiumConsentPending()) {
-        return;
-      }
+    inBackground(
+      Promise.resolve().then(() => {
+        if (cancelled || !takePremiumConsentPending()) {
+          return;
+        }
 
-      if (!underAge && consentNeeded(true)) {
-        setDialog('consent');
-        setDialogOpen(true);
-      }
-    });
+        if (!underAge && consentNeeded(true)) {
+          setDialog('consent');
+          setDialogOpen(true);
+        }
+      }),
+      'PremiumModal.openPendingConsent'
+    );
 
     return () => {
       cancelled = true;
@@ -228,8 +231,7 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
       disabled={busy}
       loading={busy ? isActing('restore') : undefined}
       onPress={() => {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        premium.restore();
+        inBackground(premium.restore(), 'PremiumModal.premium.restore');
       }}
     />
   );
@@ -266,8 +268,7 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
           align="center"
           disabled={busy}
           onPress={() => {
-            // eslint-disable-next-line @typescript-eslint/no-floating-promises
-            premium.restore();
+            inBackground(premium.restore(), 'PremiumModal.premium.restore');
           }}
         />
       );
@@ -291,8 +292,7 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
               disabled={busy}
               loading={busy ? isActing('subscribe') : undefined}
               onPress={() => {
-                // eslint-disable-next-line @typescript-eslint/no-floating-promises
-                premium.subscribe();
+                inBackground(premium.subscribe(), 'PremiumModal.premium.subscribe');
               }}
             />
             <Text
@@ -333,8 +333,7 @@ export function PremiumModal({ visible, onClose }: PremiumModalProps) {
             value: premium.useHostedAi,
             disabled: !((view.canUseHosted && !underAge) || premium.useHostedAi) || busy,
             onValueChange: (on: boolean) => {
-              // eslint-disable-next-line @typescript-eslint/no-floating-promises
-              handleToggle(on);
+              inBackground(handleToggle(on), 'PremiumModal.handleToggle');
             },
           },
         ]}

@@ -32,16 +32,8 @@
       "bodyRequired": "Schrijf iets voordat je opslaat",
       "submit": "Notitie opslaan"
     },
-    "deleteConfirm": {
-      "title": "Notitie verwijderen?",
-      "message": "Deze notitie wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt.",
-      "confirm": "Verwijderen"
-    },
-    "createSuccess": "Notitie opgeslagen",
     "createError": "Kon de notitie niet opslaan",
-    "updateSuccess": "Notitie bijgewerkt",
     "updateError": "Kon de notitie niet bijwerken",
-    "duplicateSuccess": "Notitie gedupliceerd",
     "duplicateError": "Kon de notitie niet dupliceren",
     "deleteSuccess": "Notitie verwijderd",
     "deleteError": "Kon de notitie niet verwijderen"

@@ -1,9 +1,9 @@
 import * as Haptics from 'expo-haptics';
-import { usePathname, useRouter } from 'expo-router';
+import { useIsFocused, usePathname, useRouter } from 'expo-router';
 import { Home } from 'lucide-react-native';
-import { memo, type ReactNode, useCallback } from 'react';
+import { memo, type ReactNode, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { type LayoutChangeEvent, Pressable, Text, View } from 'react-native';
 
 import { useHasCamera } from '@/components/CameraView';
 import { CoachUnreadBadgeIcon } from '@/components/CoachUnreadBadgeIcon';
@@ -18,6 +18,7 @@ import { useSpeechAvailability } from '@/hooks/useSpeechAvailability';
 import { useTheme } from '@/hooks/useTheme';
 import { useWeeklyReviewStatus } from '@/hooks/useWeeklyReviewStatus';
 import { openSpeechSetup } from '@/services/speech/speechSetupPrompt';
+import { newBottomBarId, showBottomBar } from '@/utils/bottomBarInset';
 import { isSpeechReady } from '@/utils/speechAvailability';
 import { canSwitchCenterAction, resolveNavCenterAction } from '@/utils/voiceInput';
 
@@ -113,6 +114,21 @@ export const NavigationMenu = memo(function NavigationMenu({
   const canSwitchCenter =
     centerAction !== null && canSwitchCenterAction(centerAction, { hasCamera, voiceReady });
   const insets = useAppSafeAreaInsets();
+  const isFocused = useIsFocused();
+  const [barId] = useState(newBottomBarId);
+  const [barHeight, setBarHeight] = useState(0);
+  const handleBarLayout = useCallback(
+    (event: LayoutChangeEvent) => setBarHeight(event.nativeEvent.layout.height),
+    []
+  );
+
+  useEffect(() => {
+    if (!isFocused || barHeight === 0) {
+      return;
+    }
+
+    return showBottomBar(barId, barHeight);
+  }, [barId, barHeight, isFocused]);
   const openSetupFromMicrophone = useCallback(() => openSpeechSetup('microphone'), []);
 
   const isPathActive = useCallback(
@@ -198,6 +214,7 @@ export const NavigationMenu = memo(function NavigationMenu({
   return (
     <View
       className="absolute bottom-0 left-0 right-0 border-t border-border-dark"
+      onLayout={handleBarLayout}
       style={{
         backgroundColor: theme.colors.background.card,
         paddingBottom: insets.bottom,

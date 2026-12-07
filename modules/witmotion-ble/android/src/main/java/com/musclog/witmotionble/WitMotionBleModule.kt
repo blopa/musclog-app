@@ -48,275 +48,6 @@ private const val GATT_PEER_TERMINATED = 19
 private const val SCAN_FAILED_TOO_FREQUENTLY = 6
 private const val TAG = "WitMotionBle"
 
-private const val PHASE_CONNECTING = "connecting"
-private const val PHASE_LINK_UP = "linkUp"
-private const val PHASE_NOTIFYING = "notifying"
-private const val PHASE_STREAMING = "streaming"
-private val LINKED_PHASES = setOf(PHASE_LINK_UP, PHASE_NOTIFYING, PHASE_STREAMING)
-
-private data class WitDeviceInfo(
-  val id: String,
-  val name: String,
-  val localName: String? = null,
-  val rssi: Int? = null,
-  val lastSeenAt: Long? = null
-)
-
-private data class LinkEnd(
-  val reason: String,
-  val code: String,
-  val detail: String? = null
-)
-
-private data class LinkInfo(
-  val attemptId: String,
-  val deviceId: String,
-  val phase: String?,
-  val end: LinkEnd? = null
-)
-
-private data class ScanError(
-  val code: String,
-  val detail: String? = null
-)
-
-private data class LinkTarget(
-  val attemptId: String,
-  val deviceId: String,
-  val rearm: Boolean
-)
-
-private data class Vector3(
-  val x: Double,
-  val y: Double,
-  val z: Double
-)
-
-private data class LiveData(
-  val accel: Vector3? = null,
-  val gyro: Vector3? = null,
-  val angle: Vector3? = null,
-  val magnetic: Vector3? = null,
-  val batteryVoltage: Double? = null,
-  val batteryPercent: Double? = null,
-  val updatedAt: Long? = null
-)
-
-private data class WitState(
-  val bleState: String = "unknown",
-  val isScanning: Boolean = false,
-  val connectedDevice: WitDeviceInfo? = null,
-  val discoveredDevices: List<WitDeviceInfo> = emptyList(),
-  val liveData: LiveData = LiveData(),
-  val packetCount: Int = 0,
-  val error: String? = null,
-  val scanError: ScanError? = null,
-  val link: LinkInfo? = null
-) {
-  val isConnected: Boolean
-    get() = link?.phase in LINKED_PHASES
-
-  val status: String
-    get() = when {
-      link?.phase == PHASE_CONNECTING -> "connecting"
-      isConnected -> "connected"
-      isScanning -> "scanning"
-      error != null -> "error"
-      else -> "idle"
-    }
-}
-
-private sealed class WitPacket {
-  abstract val timestamp: Long
-  abstract fun toMap(): Map<String, Any?>
-
-  data class Motion(
-    override val timestamp: Long,
-    val accel: Vector3,
-    val gyro: Vector3,
-    val angle: Vector3
-  ) : WitPacket() {
-    override fun toMap(): Map<String, Any?> = mapOf(
-      "kind" to "motion",
-      "timestamp" to timestamp,
-      "accel" to accel.toMap(),
-      "gyro" to gyro.toMap(),
-      "angle" to angle.toMap()
-    )
-  }
-
-  data class Magnetic(
-    override val timestamp: Long,
-    val magnetic: Vector3
-  ) : WitPacket() {
-    override fun toMap(): Map<String, Any?> = mapOf(
-      "kind" to "magnetic",
-      "timestamp" to timestamp,
-      "magnetic" to magnetic.toMap()
-    )
-  }
-
-  data class Battery(
-    override val timestamp: Long,
-    val voltage: Double,
-    val percent: Double
-  ) : WitPacket() {
-    override fun toMap(): Map<String, Any?> = mapOf(
-      "kind" to "battery",
-      "timestamp" to timestamp,
-      "voltage" to voltage,
-      "percent" to percent
-    )
-  }
-}
-
-private fun WitDeviceInfo.toMap(): Map<String, Any?> = mapOf(
-  "id" to id,
-  "name" to name,
-  "localName" to localName,
-  "rssi" to rssi,
-  "lastSeenAt" to lastSeenAt
-)
-
-private fun LinkEnd.toMap(): Map<String, Any?> = mapOf(
-  "reason" to reason,
-  "code" to code,
-  "detail" to detail
-)
-
-private fun LinkInfo.toMap(): Map<String, Any?> = mapOf(
-  "attemptId" to attemptId,
-  "deviceId" to deviceId,
-  "phase" to phase,
-  "end" to end?.toMap()
-)
-
-private fun ScanError.toMap(): Map<String, Any?> = mapOf("code" to code, "detail" to detail)
-
-private fun Vector3.toMap(): Map<String, Any?> = mapOf("x" to x, "y" to y, "z" to z)
-
-private fun LiveData.toMap(): Map<String, Any?> = mapOf(
-  "accel" to accel?.toMap(),
-  "gyro" to gyro?.toMap(),
-  "angle" to angle?.toMap(),
-  "magnetic" to magnetic?.toMap(),
-  "batteryVoltage" to batteryVoltage,
-  "batteryPercent" to batteryPercent,
-  "updatedAt" to updatedAt
-)
-
-private fun WitState.toMap(): Map<String, Any?> = mapOf(
-  "status" to status,
-  "bleState" to bleState,
-  "isScanning" to isScanning,
-  "isConnected" to isConnected,
-  "connectedDevice" to connectedDevice?.toMap(),
-  "discoveredDevices" to discoveredDevices.map { it.toMap() },
-  "liveData" to liveData.toMap(),
-  "packetCount" to packetCount,
-  "error" to error,
-  "scanError" to scanError?.toMap(),
-  "link" to link?.toMap()
-)
-
-private fun ByteArray.readShortLE(offset: Int): Short {
-  val low = this[offset].toInt() and 0xff
-  val high = this[offset + 1].toInt() and 0xff
-  return ((high shl 8) or low).toShort()
-}
-
-private fun Short.toSignedDouble(scale: Double): Double = toInt() / 32768.0 * scale
-
-private fun batteryPercentFromVoltage(v: Double): Double {
-  return when {
-    v > 3.96 -> 100.0
-    v > 3.93 -> 90.0
-    v > 3.87 -> 75.0
-    v > 3.82 -> 60.0
-    v > 3.79 -> 50.0
-    v > 3.77 -> 40.0
-    v > 3.73 -> 30.0
-    v > 3.70 -> 20.0
-    v > 3.68 -> 15.0
-    v > 3.50 -> 10.0
-    v > 3.40 -> 5.0
-    else -> 0.0
-  }
-}
-
-private fun formatDisplayData(data: LiveData): String {
-  fun fmt(value: Double?, digits: Int): String {
-    if (value == null) {
-      return "0"
-    }
-    return "%.${digits}f".format(value)
-  }
-
-  return buildString {
-    append("AccX: ").append(fmt(data.accel?.x, 3)).append('\n')
-    append("AccY: ").append(fmt(data.accel?.y, 3)).append('\n')
-    append("AccZ: ").append(fmt(data.accel?.z, 3)).append('\n')
-    append("AsX: ").append(fmt(data.gyro?.x, 3)).append('\n')
-    append("AsY: ").append(fmt(data.gyro?.y, 3)).append('\n')
-    append("AsZ: ").append(fmt(data.gyro?.z, 3)).append('\n')
-    append("AngleX: ").append(fmt(data.angle?.x, 2)).append('\n')
-    append("AngleY: ").append(fmt(data.angle?.y, 2)).append('\n')
-    append("AngleZ: ").append(fmt(data.angle?.z, 2)).append('\n')
-    append("HX: ").append(data.magnetic?.x ?: 0.0).append('\n')
-    append("HY: ").append(data.magnetic?.y ?: 0.0).append('\n')
-    append("HZ: ").append(data.magnetic?.z ?: 0.0).append('\n')
-    append("Electricity: ").append(data.batteryPercent ?: 0.0)
-  }
-}
-
-private fun parsePacket(bytes: ByteArray, timestamp: Long = System.currentTimeMillis()): WitPacket? {
-  if (bytes.size < 20 || bytes[0] != 0x55.toByte()) {
-    return null
-  }
-  return when (bytes[1]) {
-    0x61.toByte() -> {
-      val accel = Vector3(
-        bytes.readShortLE(2).toSignedDouble(16.0),
-        bytes.readShortLE(4).toSignedDouble(16.0),
-        bytes.readShortLE(6).toSignedDouble(16.0)
-      )
-      val gyro = Vector3(
-        bytes.readShortLE(8).toSignedDouble(2000.0),
-        bytes.readShortLE(10).toSignedDouble(2000.0),
-        bytes.readShortLE(12).toSignedDouble(2000.0)
-      )
-      val angle = Vector3(
-        bytes.readShortLE(14).toSignedDouble(180.0),
-        bytes.readShortLE(16).toSignedDouble(180.0),
-        bytes.readShortLE(18).toSignedDouble(180.0)
-      )
-      WitPacket.Motion(timestamp, accel, gyro, angle)
-    }
-
-    0x71.toByte() -> {
-      when (bytes[2].toInt() and 0xff) {
-        58 -> {
-          val magnetic = Vector3(
-            bytes.readShortLE(4).toInt() / 120.0,
-            bytes.readShortLE(6).toInt() / 120.0,
-            bytes.readShortLE(8).toInt() / 120.0
-          )
-          WitPacket.Magnetic(timestamp, magnetic)
-        }
-
-        100 -> {
-          val voltage = bytes.readShortLE(4).toInt() / 100.0
-          WitPacket.Battery(timestamp, voltage, batteryPercentFromVoltage(voltage))
-        }
-
-        else -> null
-      }
-    }
-
-    else -> null
-  }
-}
-
 class WitMotionBleModule : Module() {
   private val mainHandler = Handler(Looper.getMainLooper())
   private val deviceMap = ConcurrentHashMap<String, BluetoothDevice>()
@@ -391,53 +122,35 @@ class WitMotionBleModule : Module() {
     }
 
     Function("reset") {
-      sendCommand(byteArrayOf(0xff.toByte(), 0xaa.toByte(), 0x00, 0x01, 0x00), false)
+      sendCommand(WitCommands.RESET, false)
     }
 
     Function("setOutputRate") { value: Int ->
-      val code = when (value) {
-        1 -> 3
-        5 -> 5
-        10 -> 6
-        50 -> 8
-        100 -> 9
-        200 -> 11
-        else -> return@Function
-      }
-      sendCommand(byteArrayOf(0xff.toByte(), 0xaa.toByte(), 0x03, code.toByte(), 0x00), true)
+      WitCommands.outputRate(value)?.let { sendCommand(it, true) }
     }
 
     Function("setBandwidth") { value: Int ->
-      val code = when (value) {
-        5 -> 7
-        10 -> 6
-        20 -> 5
-        42 -> 4
-        98 -> 3
-        188 -> 2
-        else -> return@Function
-      }
-      sendCommand(byteArrayOf(0xff.toByte(), 0xaa.toByte(), 0x1f, code.toByte(), 0x00), true)
+      WitCommands.bandwidth(value)?.let { sendCommand(it, true) }
     }
 
     Function("setAngleZero") {
-      sendCommand(byteArrayOf(0xff.toByte(), 0xaa.toByte(), 0x01, 0x08, 0x00), false)
+      sendCommand(WitCommands.ANGLE_ZERO, false)
     }
 
     Function("startMagCalibration") {
-      sendCommand(byteArrayOf(0xff.toByte(), 0xaa.toByte(), 0x01, 0x07, 0x00), false)
+      sendCommand(WitCommands.START_MAG_CALIBRATION, false)
     }
 
     Function("stopMagCalibration") {
-      sendCommand(byteArrayOf(0xff.toByte(), 0xaa.toByte(), 0x01, 0x00, 0x00), true)
+      sendCommand(WitCommands.STOP_MAG_CALIBRATION, true)
     }
 
     Function("requestMagneticField") {
-      sendCommand(byteArrayOf(0xff.toByte(), 0xaa.toByte(), 0x27, 0x3a, 0x00), false)
+      sendCommand(WitCommands.REQUEST_MAGNETIC_FIELD, false)
     }
 
     Function("requestBattery") {
-      sendCommand(byteArrayOf(0xff.toByte(), 0xaa.toByte(), 0x27, 0x64, 0x00), false)
+      sendCommand(WitCommands.REQUEST_BATTERY, false)
     }
 
     Function("sendRawCommand") { bytes: List<Int>, persist: Boolean? ->
@@ -490,7 +203,7 @@ class WitMotionBleModule : Module() {
 
   private fun postScanError(code: String, message: String, detail: String? = null) {
     updateState {
-      it.copy(isScanning = false, error = message, scanError = ScanError(code, detail))
+      it.copy(isScanning = false, scanError = ScanError(code, detail))
     }
     emit("onError", mapOf("message" to message))
   }
@@ -541,12 +254,11 @@ class WitMotionBleModule : Module() {
       snapshot
     }
 
-    val mergedLiveData = mergePacketsIntoLiveData(batch)
+    val mergedLiveData = snapshot().liveData.merging(batch)
     val nextState = synchronized(stateLock) {
       val next = state.copy(
         liveData = mergedLiveData,
-        packetCount = state.packetCount + batch.size,
-        error = null
+        packetCount = state.packetCount + batch.size
       )
       state = next
       next
@@ -570,34 +282,6 @@ class WitMotionBleModule : Module() {
         mainHandler.postDelayed(batchFlushRunnable!!, DATA_BATCH_INTERVAL_MS)
       }
     }
-  }
-
-  private fun mergePacketsIntoLiveData(packets: List<WitPacket>): LiveData {
-    var nextLiveData = snapshot().liveData
-
-    packets.forEach { packet ->
-      nextLiveData = when (packet) {
-        is WitPacket.Motion -> nextLiveData.copy(
-          accel = packet.accel,
-          gyro = packet.gyro,
-          angle = packet.angle,
-          updatedAt = packet.timestamp
-        )
-
-        is WitPacket.Magnetic -> nextLiveData.copy(
-          magnetic = packet.magnetic,
-          updatedAt = packet.timestamp
-        )
-
-        is WitPacket.Battery -> nextLiveData.copy(
-          batteryVoltage = packet.voltage,
-          batteryPercent = packet.percent,
-          updatedAt = packet.timestamp
-        )
-      }
-    }
-
-    return nextLiveData
   }
 
   private fun ensureBluetoothAdapter(): BluetoothAdapter? {
@@ -752,7 +436,7 @@ class WitMotionBleModule : Module() {
     stopScan()
     discoveryUpdatedAt.clear()
     updateState {
-      it.copy(isScanning = true, error = null, scanError = null, discoveredDevices = emptyList())
+      it.copy(isScanning = true, scanError = null, discoveredDevices = emptyList())
     }
 
     val callback = object : ScanCallback() {
@@ -905,11 +589,10 @@ class WitMotionBleModule : Module() {
           link = link,
           connectedDevice = session.summary,
           liveData = LiveData(),
-          packetCount = 0,
-          error = null
+          packetCount = 0
         )
       } else {
-        it.copy(link = link, connectedDevice = session.summary, error = null)
+        it.copy(link = link, connectedDevice = session.summary)
       }
     }
     emit("onLinkChanged", link.toMap())
@@ -918,14 +601,12 @@ class WitMotionBleModule : Module() {
   private fun endLink(target: LinkTarget, reason: String, code: String, detail: String? = null) {
     clearPendingBatch()
     val link = LinkInfo(target.attemptId, target.deviceId, null, LinkEnd(reason, code, detail))
-    val message = if (reason == "requested") null else "Bluetooth link ended: $code"
     updateState {
       it.copy(
         link = link,
         connectedDevice = null,
         liveData = LiveData(),
-        packetCount = 0,
-        error = message
+        packetCount = 0
       )
     }
     emit("onLinkChanged", link.toMap())

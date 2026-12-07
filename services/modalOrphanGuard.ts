@@ -1,6 +1,6 @@
 import { modalOrphanModule } from '@/modules/modal-orphan';
 import { getCurrentRoute } from '@/utils/currentRoute';
-import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { reportModalEvent } from '@/utils/modalTelemetry';
 import { presentedModals } from '@/utils/presentedModals';
 
@@ -14,6 +14,14 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 const isCurrent = (mine: number) => mine === generation && presentedModals.presentedCount() === 0;
+
+function orphanOutcome(healed: boolean, round: number): 'healed' | 'healed-stacked' | 'not-healed' {
+  if (!healed) {
+    return 'not-healed';
+  }
+
+  return round === 0 ? 'healed' : 'healed-stacked';
+}
 
 async function healOrphan(mine: number, round: number): Promise<boolean> {
   const native = modalOrphanModule;
@@ -42,16 +50,12 @@ async function healOrphan(mine: number, round: number): Promise<boolean> {
   }
 
   const healed = dismissal === 'dismissed';
-  reportModalEvent(
-    'ios-modal-orphaned',
-    healed ? (round === 0 ? 'healed' : 'healed-stacked') : 'not-healed',
-    {
-      route: getCurrentRoute(),
-      contentViews: String(second.contentViews),
-      depth: String(second.depth),
-      round: String(round),
-    }
-  );
+  reportModalEvent('ios-modal-orphaned', orphanOutcome(healed, round), {
+    route: getCurrentRoute(),
+    contentViews: String(second.contentViews),
+    depth: String(second.depth),
+    round: String(round),
+  });
 
   return healed;
 }
@@ -82,8 +86,6 @@ export function scheduleOrphanCheck(): void {
   const mine = generation;
   timer = setTimeout(() => {
     timer = undefined;
-    inspect(mine).catch((error) => {
-      void handleError(error, 'modalOrphanGuard.inspect', { showSnackbar: false });
-    });
+    inBackground(inspect(mine), 'modalOrphanGuard.inspect');
   }, ORPHAN_SETTLE_MS);
 }

@@ -29,6 +29,7 @@ import { ServingSizeSelector } from '@/components/ServingSizeSelector';
 import { Button } from '@/components/theme/Button';
 import { TextInput } from '@/components/theme/TextInput';
 import type { MicrosData } from '@/database/models';
+import type Food from '@/database/models/Food';
 import { FoodMealTrackingActionService } from '@/database/services/FoodMealTrackingActionService';
 import { FoodService } from '@/database/services/FoodService';
 import { useAlternateBarcodeSource } from '@/hooks/useAlternateBarcodeSource';
@@ -68,7 +69,7 @@ type ScannedFoodDetailsModalProps = {
   visible: boolean;
   onClose: () => void;
   barcode: string;
-  onAddFood?: (food: { food: any; amount: number }) => void;
+  onAddFood?: (food: { food: Food; amount: number }) => void;
 };
 
 export function ScannedFoodDetailsModal({
@@ -503,8 +504,7 @@ export function ScannedFoodDetailsModal({
       onAddFood?.({ food: newFood, amount });
       onClose();
     } catch (saveError) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(saveError, 'ScannedFoodDetailsModal.handleAddFood', {
+      void handleError(saveError, 'ScannedFoodDetailsModal.handleAddFood', {
         showSnackbar: false,
       });
     }

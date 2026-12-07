@@ -76,7 +76,7 @@ jest.mock('@/constants/database', () => ({
 
 jest.mock('@/database/services/DatabaseRepairService', () => ({
   DatabaseRepairService: {},
-  retryAfterRepair: jest.fn().mockResolvedValue(null),
+  withRepair: jest.fn((_descriptors: unknown, run: () => unknown) => run()),
 }));
 
 jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) => key } }));
@@ -542,13 +542,15 @@ describe('NutritionService.logCustomMeal consumedTime', () => {
   afterEach(() => jest.restoreAllMocks());
 
   it('logs the chosen time of day on the chosen day', async () => {
-    const logFood = jest.spyOn(NutritionService, 'logFood').mockResolvedValue({} as NutritionLog);
+    const logFoods = jest
+      .spyOn(NutritionService, 'logFoods')
+      .mockResolvedValue([{} as NutritionLog]);
 
     await NutritionService.logCustomMeal(meal, new Date(2026, 2, 10, 23, 59), 'breakfast', 100, {
       consumedTime: new Date(2020, 0, 1, 8, 30),
     });
 
-    const consumed = logFood.mock.calls[0][1] as Date;
+    const consumed = logFoods.mock.calls[0][0][0].date;
     expect([consumed.getFullYear(), consumed.getMonth(), consumed.getDate()]).toEqual([
       2026, 2, 10,
     ]);
@@ -557,11 +559,13 @@ describe('NutritionService.logCustomMeal consumedTime', () => {
 
   it('keeps "that day, right now" when no time is given', async () => {
     jest.useFakeTimers().setSystemTime(new Date(2026, 5, 1, 14, 5));
-    const logFood = jest.spyOn(NutritionService, 'logFood').mockResolvedValue({} as NutritionLog);
+    const logFoods = jest
+      .spyOn(NutritionService, 'logFoods')
+      .mockResolvedValue([{} as NutritionLog]);
 
     await NutritionService.logCustomMeal(meal, new Date(2026, 2, 10), 'lunch', 100);
 
-    const consumed = logFood.mock.calls[0][1] as Date;
+    const consumed = logFoods.mock.calls[0][0][0].date;
     expect([consumed.getMonth(), consumed.getDate()]).toEqual([2, 10]);
     expect([consumed.getHours(), consumed.getMinutes()]).toEqual([14, 5]);
     jest.useRealTimers();
@@ -773,21 +777,24 @@ describe('NutritionService health platform mirroring', () => {
         (table: string) =>
           (table === 'foods'
             ? {
-                find: jest
-                  .fn()
-                  .mockResolvedValue({ id: 'food', resolvedNutritionBasis: 'per_100g' }),
+                query: jest.fn(() => ({
+                  fetch: jest
+                    .fn()
+                    .mockResolvedValue([{ id: 'food', resolvedNutritionBasis: 'per_100g' }]),
+                })),
               }
             : { prepareCreate }) as any
       );
 
-      const log = await NutritionService.logFood(
-        'food',
-        new Date(2026, 6, 14, 12),
-        'lunch',
-        100,
-        undefined,
-        externalId
-      );
+      const [log] = await NutritionService.logFoods([
+        {
+          foodId: 'food',
+          date: new Date(2026, 6, 14, 12),
+          mealType: 'lunch',
+          amount: 100,
+          externalId,
+        },
+      ]);
 
       expect(log.externalId).toBe(externalId);
       if (externalId) {
@@ -882,6 +889,22 @@ describe('NutritionService health platform mirroring', () => {
     await NutritionService.deleteNutritionLogsBatch(logs);
 
     expect(mockRemoveLogs).toHaveBeenCalledWith(logs, expect.any(String));
+  });
+
+  it('brings undone deletes back in one batch and exports them again', async () => {
+    const logs = [mockLog({ id: 'a' }), mockLog({ id: 'b' })];
+    const drafts = logs.map(capturePreparedUpdate);
+
+    await NutritionService.restoreNutritionLogsBatch(logs);
+
+    expect(mockDatabase.batch).toHaveBeenCalledTimes(1);
+    expect(mockDatabase.batch).toHaveBeenCalledWith(...drafts);
+    drafts.forEach((draft) => {
+      expect(draft.deletedAt).toBeUndefined();
+      expect(draft).toHaveProperty('deletedAt');
+      expect(draft.updatedAt).toEqual(expect.any(Number));
+    });
+    expect(mockExportLogs).toHaveBeenCalledWith(logs, expect.any(String));
   });
 
   it('re-exports moved logs and exports the new copies of copied ones', async () => {

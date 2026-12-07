@@ -254,8 +254,7 @@ export default function CreateCustomFoodModal({
 
         setIsFoodDetailsVisible(true);
       } catch (err) {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(err, 'CreateCustomFoodModal.handleSave', {
+        void handleError(err, 'CreateCustomFoodModal.handleSave', {
           snackbarMessage: t('food.newCustomFood.errorSaving'),
         });
       } finally {
@@ -293,8 +292,7 @@ export default function CreateCustomFoodModal({
       const permanentUri = await saveFoodImage(croppedPath, imageUrl || undefined);
       setImageUrl(permanentUri);
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'CreateCustomFoodModal.handlePickImage', {
+      void handleError(error, 'CreateCustomFoodModal.handlePickImage', {
         snackbarMessage: t('food.newCustomFood.errorSaving'),
       });
     }

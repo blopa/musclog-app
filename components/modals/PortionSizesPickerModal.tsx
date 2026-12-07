@@ -16,6 +16,7 @@ import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { getFoodPortionIconComponent } from '@/utils/foodPortionIcons';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 
 import { CreateFoodPortionModal } from './CreateFoodPortionModal';
 import { FullScreenModal } from './FullScreenModal';
@@ -170,8 +171,7 @@ export function PortionSizesPickerModal({
       setUsageSummaries(result);
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    loadUsage();
+    inBackground(loadUsage(), 'PortionSizesPickerModal.loadUsage');
     return () => {
       cancelled = true;
     };
@@ -248,8 +248,7 @@ export function PortionSizesPickerModal({
         setLocalSelectedIds((prev) => Array.from(new Set([...prev, created.id])));
       }
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'PortionSizesPickerModal.handleCreatePortion', {
+      void handleError(err, 'PortionSizesPickerModal.handleCreatePortion', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {

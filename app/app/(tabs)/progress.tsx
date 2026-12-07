@@ -41,6 +41,7 @@ import { useProgressData } from '@/hooks/useProgressData';
 import { useSettings } from '@/hooks/useSettings';
 import { useSyncTracking } from '@/hooks/useSyncTracking';
 import { useTheme } from '@/hooks/useTheme';
+import { inBackground } from '@/utils/inBackground';
 
 export default function ProgressScreen() {
   const { t } = useTranslation();
@@ -103,8 +104,7 @@ export default function ProgressScreen() {
   const handleSync = async () => {
     try {
       await syncNow({ lookbackDays: 30 });
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      refresh();
+      inBackground(refresh(), 'ProgressScreen.refresh');
     } finally {
       setShowMenu(false);
     }

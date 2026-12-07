@@ -37,10 +37,10 @@ jest.mock('@/constants/database', () => ({
 
 jest.mock('@/database/services/DatabaseRepairService', () => ({
   DatabaseRepairService: {},
-  retryAfterRepair: jest.fn().mockResolvedValue(undefined),
+  withRepair: jest.fn((_descriptors: unknown, run: () => unknown) => run()),
 }));
 
-const { retryAfterRepair } = require('@/database/services/DatabaseRepairService');
+const { withRepair } = require('@/database/services/DatabaseRepairService');
 
 const mockDatabase = database as jest.Mocked<typeof database>;
 
@@ -153,7 +153,6 @@ function stubMealFood(overrides: Record<string, unknown> = {}) {
 describe('MealService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    (retryAfterRepair as jest.Mock).mockResolvedValue(undefined);
   });
 
   describe('createMealFromFoods — validation', () => {
@@ -229,33 +228,6 @@ describe('MealService', () => {
         servingGrams: 160,
       });
     });
-
-    it('fails loudly when fewer meal_food rows come back than were written', async () => {
-      wire({ mealFind: stubMeal({}, [{}]) });
-
-      await expect(
-        MealService.createMealFromFoods('Chicken bowl', [
-          { foodId: 'food-1', amount: 150 },
-          { foodId: 'food-2', amount: 80 },
-        ])
-      ).rejects.toThrow('expected 2 meal_food rows but found 1');
-    });
-
-    it('fails loudly when the saved meal has no meal_food rows at all', async () => {
-      wire({ mealFind: stubMeal({}, []) });
-
-      await expect(
-        MealService.createMealFromFoods('Chicken bowl', [{ foodId: 'food-1', amount: 150 }])
-      ).rejects.toThrow('meal was saved without any meal_food rows');
-    });
-
-    it('fails loudly when the meal cannot be reloaded after the save', async () => {
-      wire({ mealFind: stubMeal({ deletedAt: 1 }, [{}]) });
-
-      await expect(
-        MealService.createMealFromFoods('Chicken bowl', [{ foodId: 'food-1', amount: 150 }])
-      ).rejects.toThrow('meal could not be reloaded after save');
-    });
   });
 
   describe('reads', () => {
@@ -316,11 +288,7 @@ describe('MealService', () => {
       meals.find.mockRejectedValue(new Error('database disk image is malformed'));
 
       await expect(MealService.getMealWithFoods('meal-1')).resolves.toBeNull();
-      expect(retryAfterRepair).toHaveBeenCalledWith(
-        expect.any(Error),
-        'meals',
-        expect.any(Function)
-      );
+      expect(withRepair).toHaveBeenCalledWith('meals', expect.any(Function));
       expect(handleError).toHaveBeenCalledWith(
         expect.any(Error),
         'MealService.getMealWithFoods',
@@ -374,7 +342,7 @@ describe('MealService', () => {
     });
   });
 
-  describe('updateMeal', () => {
+  describe('updateMealDetails', () => {
     it('reads the meal inside the write so the deleted-check and the update are atomic', async () => {
       const { meals } = wire({ mealFind: stubMeal() });
 
@@ -383,7 +351,7 @@ describe('MealService', () => {
         return await callback();
       });
 
-      await MealService.updateMeal('meal-1', { name: 'Renamed' });
+      await MealService.updateMealDetails('meal-1', { name: 'Renamed' });
 
       expect(meals.find).toHaveBeenCalledTimes(1);
     });
@@ -392,7 +360,7 @@ describe('MealService', () => {
       const meal = stubMeal();
       wire({ mealFind: meal });
 
-      await MealService.updateMeal('meal-1', { name: 'Renamed' });
+      await MealService.updateMealDetails('meal-1', { name: 'Renamed' });
 
       expect(meal.name).toBe('Renamed');
       expect(meal.description).toBe('Weeknight staple');
@@ -401,30 +369,11 @@ describe('MealService', () => {
       expect(meal.preparedWeightGrams).toBe(500);
     });
 
-    it('clears nullable fields when they are explicitly set to null', async () => {
-      const meal = stubMeal();
-      wire({ mealFind: meal });
-
-      await MealService.updateMeal('meal-1', {
-        imageUrl: null,
-        preparedWeightGrams: null,
-        recipeServingsCount: null,
-        defaultPortionName: null,
-        servingGrams: null,
-      });
-
-      expect(meal.imageUrl).toBeUndefined();
-      expect(meal.preparedWeightGrams).toBeUndefined();
-      expect(meal.recipeServingsCount).toBeUndefined();
-      expect(meal.defaultPortionName).toBeUndefined();
-      expect(meal.servingGrams).toBeUndefined();
-    });
-
     it('refuses to update a soft-deleted meal', async () => {
       const meal = stubMeal({ deletedAt: 42 });
       wire({ mealFind: meal });
 
-      await expect(MealService.updateMeal('meal-1', { name: 'x' })).rejects.toThrow(
+      await expect(MealService.updateMealDetails('meal-1', { name: 'x' })).rejects.toThrow(
         'Cannot update deleted meal'
       );
       expect(meal.update).not.toHaveBeenCalled();
@@ -432,31 +381,6 @@ describe('MealService', () => {
   });
 
   describe('writer nesting', () => {
-    it('runs updateMealFoodAmount through callWriter inside a single transaction', async () => {
-      const mealFood = stubMealFood();
-      wire({ mealFoodFind: mealFood });
-      const callWriter = jest.fn(async (fn: () => unknown) => fn());
-      (mockDatabase.write as jest.Mock).mockImplementationOnce(
-        async (callback: (writer: unknown) => unknown) => callback({ callWriter })
-      );
-
-      await MealService.updateMealFoodAmount('meal-food-1', 250);
-
-      expect(callWriter).toHaveBeenCalledTimes(1);
-      expect(mealFood.updateAmount).toHaveBeenCalledWith(250);
-      expect(mockDatabase.write).toHaveBeenCalledTimes(1);
-    });
-
-    it('refuses to change the amount of a removed meal food', async () => {
-      const mealFood = stubMealFood({ deletedAt: 7 });
-      wire({ mealFoodFind: mealFood });
-
-      await expect(MealService.updateMealFoodAmount('meal-food-1', 250)).rejects.toThrow(
-        'Cannot update deleted meal food'
-      );
-      expect(mealFood.updateAmount).not.toHaveBeenCalled();
-    });
-
     it.each([
       ['deleteMeal', () => MealService.deleteMeal('meal-1')],
       ['toggleMealFavorite', () => MealService.toggleMealFavorite('meal-1')],
@@ -466,50 +390,6 @@ describe('MealService', () => {
       await run();
 
       expect(mockDatabase.write).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('removeFoodsFromMeal', () => {
-    function liveMealFood(id: string) {
-      const record: any = { id, deletedAt: undefined, updatedAt: 1 };
-      record.prepareUpdate = jest.fn((mutator: (r: any) => void) => {
-        mutator(record);
-        return record;
-      });
-      return record;
-    }
-
-    it('retires every removed food in one write and one batch', async () => {
-      const first = liveMealFood('mf-1');
-      const second = liveMealFood('mf-2');
-      const { mealFoods } = wire({ mealFoodRows: [first, second] });
-
-      await MealService.removeFoodsFromMeal(['mf-1', 'mf-2']);
-
-      expect(mockDatabase.write).toHaveBeenCalledTimes(1);
-      expect(mealFoods.query).toHaveBeenCalledTimes(1);
-      expect(mockDatabase.batch).toHaveBeenCalledTimes(1);
-      expect((mockDatabase.batch as jest.Mock).mock.calls[0]).toEqual([first, second]);
-      expect(first.deletedAt).toBeGreaterThan(0);
-      expect(second.deletedAt).toBe(first.deletedAt);
-    });
-
-    it('only selects foods that are still live', async () => {
-      const { mealFoods } = wire({ mealFoodRows: [] });
-
-      await MealService.removeFoodsFromMeal(['mf-1']);
-
-      expect(mealFoods.queryClauses[0]).toContainEqual({ field: 'deleted_at', condition: IS_NULL });
-      expect(mockDatabase.batch).not.toHaveBeenCalled();
-    });
-
-    it('does nothing for an empty list', async () => {
-      wire();
-
-      await MealService.removeFoodsFromMeal([]);
-
-      expect(mockDatabase.write).not.toHaveBeenCalled();
-      expect(mockDatabase.batch).not.toHaveBeenCalled();
     });
   });
 

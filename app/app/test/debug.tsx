@@ -28,12 +28,21 @@ import { simulateSensors } from '@/services/devices/transport';
 import { NotificationService } from '@/services/NotificationService';
 import { getMuscleGroupTranslationKey } from '@/utils/exerciseTranslation';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import {
   isOnDeviceAiAvailable,
   isOnDeviceAiCapable,
   sendOnDeviceMessage,
 } from '@/utils/onDeviceAi';
 import { formatDuration } from '@/utils/workout';
+
+function displaySettingValue(type: string, value: string): string {
+  if (type !== UNITS_SETTING_TYPE) {
+    return value;
+  }
+
+  return value === '0' ? 'metric' : 'imperial';
+}
 
 export default function DebugTestScreen() {
   const theme = useTheme();
@@ -101,8 +110,7 @@ export default function DebugTestScreen() {
       await checkMigrationData();
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    fetchData();
+    inBackground(fetchData(), 'DebugScreen.fetchData');
   }, [checkMigrationData]);
 
   const addExercise = async () => {
@@ -145,8 +153,7 @@ export default function DebugTestScreen() {
           await exercise.destroyPermanently();
         }
       });
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      fetchExercises();
+      inBackground(fetchExercises(), 'DebugScreen.fetchExercises');
     } catch (error) {
       console.error('Error clearing exercises:', error);
     }
@@ -313,30 +320,32 @@ export default function DebugTestScreen() {
   const [testWorkoutStartTime, setTestWorkoutStartTime] = useState<number | null>(null);
 
   useEffect(() => {
-    if (testWorkoutStartTime) {
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises
-      const interval = setInterval(async () => {
-        try {
-          const now = Date.now();
-          const elapsedMs = now - testWorkoutStartTime;
-          const totalSeconds = Math.floor(elapsedMs / 1000);
-          const hours = Math.floor(totalSeconds / 3600);
-          const minutes = Math.floor((totalSeconds % 3600) / 60);
-          const seconds = totalSeconds % 60;
-          const currentDurationStr = formatDuration(hours, minutes, seconds);
-
-          await NotificationService.testActiveWorkoutNotification(
-            'Push Day',
-            currentDurationStr,
-            'Bench Press'
-          );
-        } catch (error) {
-          console.error('Error updating test workout notification:', error);
-        }
-      }, 1000);
-
-      return () => clearInterval(interval);
+    if (!testWorkoutStartTime) {
+      return;
     }
+
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
+    const interval = setInterval(async () => {
+      try {
+        const now = Date.now();
+        const elapsedMs = now - testWorkoutStartTime;
+        const totalSeconds = Math.floor(elapsedMs / 1000);
+        const hours = Math.floor(totalSeconds / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+        const currentDurationStr = formatDuration(hours, minutes, seconds);
+
+        await NotificationService.testActiveWorkoutNotification(
+          'Push Day',
+          currentDurationStr,
+          'Bench Press'
+        );
+      } catch (error) {
+        console.error('Error updating test workout notification:', error);
+      }
+    }, 1000);
+
+    return () => clearInterval(interval);
   }, [testWorkoutStartTime]);
 
   const requestNotificationPermissions = async () => {
@@ -468,6 +477,35 @@ export default function DebugTestScreen() {
       console.error('Error dismissing active workout notification:', error);
       setNotificationStatus(`Error: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
+  };
+
+  const renderExerciseList = () => {
+    if (loading) {
+      return <Text className="py-8 text-center text-text-tertiary">Loading...</Text>;
+    }
+
+    if (exercises.length === 0) {
+      return (
+        <Text className="py-8 text-center text-text-tertiary">No exercises found in database.</Text>
+      );
+    }
+
+    return exercises.map((exercise) => (
+      <View
+        key={exercise.id}
+        className="flex-row items-center justify-between rounded-control border border-border-accent bg-bg-tint p-4"
+      >
+        <View>
+          <Text className="text-lg font-semibold text-text-primary">{exercise.name}</Text>
+          <Text className="text-sm text-text-secondary">
+            {t(getMuscleGroupTranslationKey(exercise.muscleGroup ?? ''))}
+          </Text>
+        </View>
+        <Pressable onPress={() => deleteExercise(exercise)}>
+          <Trash2 size={theme.iconSize.lg} color={theme.colors.text.tertiary} />
+        </Pressable>
+      </View>
+    ));
   };
 
   return (
@@ -903,11 +941,7 @@ export default function DebugTestScreen() {
                       </Text>
                       <Text className="text-text-primary">
                         <Text className="font-bold">Value:</Text>{' '}
-                        {setting.type === UNITS_SETTING_TYPE
-                          ? setting.value === '0'
-                            ? 'metric'
-                            : 'imperial'
-                          : setting.value}
+                        {displaySettingValue(setting.type, setting.value)}
                       </Text>
                     </View>
                   ))}
@@ -972,32 +1006,7 @@ export default function DebugTestScreen() {
             </View>
           </View>
 
-          <View className="gap-3">
-            {loading ? (
-              <Text className="py-8 text-center text-text-tertiary">Loading...</Text>
-            ) : exercises.length === 0 ? (
-              <Text className="py-8 text-center text-text-tertiary">
-                No exercises found in database.
-              </Text>
-            ) : (
-              exercises.map((exercise) => (
-                <View
-                  key={exercise.id}
-                  className="flex-row items-center justify-between rounded-control border border-border-accent bg-bg-tint p-4"
-                >
-                  <View>
-                    <Text className="text-lg font-semibold text-text-primary">{exercise.name}</Text>
-                    <Text className="text-sm text-text-secondary">
-                      {t(getMuscleGroupTranslationKey(exercise.muscleGroup ?? ''))}
-                    </Text>
-                  </View>
-                  <Pressable onPress={() => deleteExercise(exercise)}>
-                    <Trash2 size={theme.iconSize.lg} color={theme.colors.text.tertiary} />
-                  </Pressable>
-                </View>
-              ))
-            )}
-          </View>
+          <View className="gap-3">{renderExerciseList()}</View>
         </View>
       </KeyboardAwareScrollView>
     </MasterLayout>

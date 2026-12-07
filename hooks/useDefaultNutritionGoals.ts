@@ -5,6 +5,7 @@ import { EatingPhase, FitnessGoal, Gender, LiftingExperience } from '@/database/
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
+import { handleError } from '@/utils/handleError';
 import {
   calculateNutritionPlan,
   eatingPhaseToWeightGoal,
@@ -160,8 +161,14 @@ export function useDefaultNutritionGoals(eatingPhase: EatingPhase = 'maintain') 
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    compute();
+    void compute().catch((error) => {
+      void handleError(error, 'useDefaultNutritionGoals.compute', { showSnackbar: false });
+      if (isMounted) {
+        setDefaults(getFallbackDefaults(eatingPhase));
+        setPlanData(null);
+        setIsLoading(false);
+      }
+    });
     return () => {
       isMounted = false;
     };

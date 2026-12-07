@@ -32,6 +32,8 @@
       "deleteGoal": "Удалить цель",
       "deleteGoalDesc": "Удалить эту цель из истории",
       "subtitleFormat": "{{calories}} • {{phase}} • Цель {{targetWeight}} {{unit}}",
+      "goalName": "{{phase}} • {{date}}",
+      "goalNameWithMode": "{{mode}} • {{phase}} • {{date}}",
       "phaseCut": "Сушка",
       "phaseMaintain": "Поддержание",
       "phaseBulk": "Набор"

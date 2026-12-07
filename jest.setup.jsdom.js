@@ -33,6 +33,14 @@ jest.mock('@/database/adapter', () => ({
     schema: jest.requireActual('@/database/schema').schema,
   },
 }));
+jest.mock('expo-haptics', () => ({
+  impactAsync: jest.fn(() => Promise.resolve()),
+  notificationAsync: jest.fn(() => Promise.resolve()),
+  selectionAsync: jest.fn(() => Promise.resolve()),
+  ImpactFeedbackStyle: { Light: 'light', Medium: 'medium', Heavy: 'heavy' },
+  NotificationFeedbackType: { Success: 'success', Warning: 'warning', Error: 'error' },
+}));
+
 jest.mock('expo-crypto', () => {
   let counter = 0;
   // Distinct per call: tests that generate several ids (chat groups, sync ids, optical

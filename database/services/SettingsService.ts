@@ -90,6 +90,7 @@ import {
   type NotificationPreferences,
   parseNotificationPreferences,
 } from '@/utils/notificationPolicy';
+import { createSerialQueue } from '@/utils/serialQueue';
 import { normalizeThemeOption } from '@/utils/themeSelection';
 import { getDefaultUnits } from '@/utils/units';
 
@@ -106,20 +107,9 @@ type CoachQuickSettingsUpdate = {
   useOcrBeforeAi?: boolean;
 };
 
-function createUpdateQueue(): <T>(run: () => Promise<T>) => Promise<T> {
-  let tail: Promise<unknown> = Promise.resolve();
+const comebackQueue = createSerialQueue();
 
-  return <T>(run: () => Promise<T>): Promise<T> => {
-    const result = tail.then(run, run);
-    tail = result.catch(() => undefined);
-
-    return result;
-  };
-}
-
-const enqueueComebackUpdate = createUpdateQueue();
-
-const enqueueCoachPersonaUpdate = createUpdateQueue();
+const coachPersonaQueue = createSerialQueue();
 
 export class SettingsService {
   static async getUnits(): Promise<'metric' | 'imperial'> {
@@ -505,7 +495,7 @@ export class SettingsService {
   static updateComebackState(
     patchOrUpdater: Partial<ComebackState> | ((current: ComebackState) => ComebackState)
   ): Promise<ComebackState> {
-    return enqueueComebackUpdate(async () => {
+    return comebackQueue.run(async () => {
       const current = await SettingsService.getComebackState();
       const candidate =
         typeof patchOrUpdater === 'function'
@@ -519,7 +509,7 @@ export class SettingsService {
   }
 
   static updateCoachCustomPersona(patch: Partial<CustomCoachPersona>): Promise<CustomCoachPersona> {
-    return enqueueCoachPersonaUpdate(async () => {
+    return coachPersonaQueue.run(async () => {
       const current = await SettingsService.get(SETTINGS.coachCustomPersona);
       const next = normalizeCustomPersona({ ...current, ...patch });
       await SettingsService.set(SETTINGS.coachCustomPersona, next);

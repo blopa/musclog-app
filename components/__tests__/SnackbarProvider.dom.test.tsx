@@ -1,7 +1,9 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { Pressable, Text } from 'react-native';
 
 import { SnackbarProvider, useSnackbar } from '@/context/SnackbarContext';
+import type { SnackbarOptions } from '@/utils/snackbarService';
+import { SNACKBAR_DEFAULT_MS } from '@/utils/snackbarTiming';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 jest.mock('react-native-safe-area-context', () => ({
@@ -93,13 +95,21 @@ describe('SnackbarProvider outside touches', () => {
     expect(screen.queryByText('Food logged')).toBeNull();
   });
 
-  it('dismisses with the default action label', () => {
+  it('gives a snackbar that stays until dismissed an OK button', () => {
     renderHarness();
     showFoodLogged();
 
     fireEvent.click(screen.getByText('OK'));
 
     expect(screen.queryByText('Food logged')).toBeNull();
+  });
+
+  it('lets taps through the dock it floats in', () => {
+    renderHarness();
+
+    const dock = screen.getByTestId('snackbar-dock');
+
+    expect(getComputedStyle(dock).pointerEvents).toBe('none');
   });
 
   it('just presses the button when no snackbar is showing', () => {
@@ -123,5 +133,102 @@ describe('SnackbarProvider outside touches', () => {
     showFoodLogged();
 
     expect(screen.getByText('Food logged')).toBeTruthy();
+  });
+});
+
+function Messages({ options }: { options?: SnackbarOptions }) {
+  const { showSnackbar } = useSnackbar();
+
+  return (
+    <>
+      <Pressable onPress={() => showSnackbar('success', 'First', options)}>
+        <Text>Show first</Text>
+      </Pressable>
+      <Pressable onPress={() => showSnackbar('error', 'Second', options)}>
+        <Text>Show second</Text>
+      </Pressable>
+    </>
+  );
+}
+
+describe('SnackbarProvider queueing and timing', () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('replaces the snackbar on screen instead of stacking a second one', () => {
+    render(
+      <SnackbarProvider>
+        <Messages />
+      </SnackbarProvider>
+    );
+
+    fireEvent.click(screen.getByText('Show first'));
+    fireEvent.click(screen.getByText('Show second'));
+
+    expect(screen.queryByText('First')).toBeNull();
+    expect(screen.getByText('Second')).toBeTruthy();
+  });
+
+  it('shows no button on a timed message without an action', () => {
+    render(
+      <SnackbarProvider>
+        <Messages />
+      </SnackbarProvider>
+    );
+
+    fireEvent.click(screen.getByText('Show first'));
+
+    expect(screen.queryByText('OK')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'OK' })).toBeNull();
+  });
+
+  it('hides a message after its duration and keeps a newer one', async () => {
+    jest.useFakeTimers();
+    render(
+      <SnackbarProvider>
+        <Messages />
+      </SnackbarProvider>
+    );
+
+    fireEvent.click(screen.getByText('Show first'));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    act(() => {
+      jest.advanceTimersByTime(SNACKBAR_DEFAULT_MS - 1);
+    });
+    expect(screen.getByText('First')).toBeTruthy();
+
+    act(() => {
+      jest.advanceTimersByTime(1);
+    });
+    expect(screen.queryByText('First')).toBeNull();
+  });
+
+  it('does not let an older timer hide the message that replaced it', async () => {
+    jest.useFakeTimers();
+    render(
+      <SnackbarProvider>
+        <Messages />
+      </SnackbarProvider>
+    );
+
+    fireEvent.click(screen.getByText('Show first'));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    act(() => {
+      jest.advanceTimersByTime(SNACKBAR_DEFAULT_MS - 100);
+    });
+    fireEvent.click(screen.getByText('Show second'));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    act(() => {
+      jest.advanceTimersByTime(200);
+    });
+
+    expect(screen.getByText('Second')).toBeTruthy();
   });
 });

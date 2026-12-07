@@ -1,12 +1,7 @@
 import { Model, Query } from '@nozbe/watermelondb';
 import { children, field, writer } from '@nozbe/watermelondb/decorators';
 
-import { resolveMealGraph } from '@/database/services/mealResolution';
-import {
-  type MealNutrients,
-  type MealNutritionBasis,
-  ZERO_MEAL_NUTRIENTS,
-} from '@/utils/recipeGraph';
+import type { MealNutritionBasis } from '@/utils/recipeGraph';
 
 import { MealFood } from './index';
 import MealSubrecipe from './MealSubrecipe';
@@ -80,45 +75,5 @@ export default class Meal extends Model {
       record.description = description ?? '';
       record.updatedAt = Date.now();
     });
-  }
-
-  async getRawGrams(): Promise<number> {
-    const resolved = await resolveMealGraph(this.id, {
-      allowDeletedRoot: true,
-      includeNutrients: false,
-    });
-
-    return resolved?.rawGrams ?? 0;
-  }
-
-  async getReferenceGrams(): Promise<number> {
-    const resolved = await resolveMealGraph(this.id, {
-      allowDeletedRoot: true,
-      includeNutrients: false,
-    });
-
-    return resolved?.referenceGrams ?? 0;
-  }
-
-  async getTotalNutrients(): Promise<MealNutrients> {
-    const resolved = await resolveMealGraph(this.id, {
-      allowDeletedRoot: true,
-      includeNutrients: true,
-    });
-
-    return resolved?.totalNutrients ?? { ...ZERO_MEAL_NUTRIENTS };
-  }
-
-  async getNutrientsPerServings(servings: number = 1): Promise<MealNutrients> {
-    const totals = await this.getTotalNutrients();
-    const divisor = servings ?? 1;
-
-    return {
-      calories: totals.calories / divisor,
-      protein: totals.protein / divisor,
-      carbs: totals.carbs / divisor,
-      fat: totals.fat / divisor,
-      fiber: totals.fiber / divisor,
-    };
   }
 }

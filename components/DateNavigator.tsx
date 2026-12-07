@@ -5,6 +5,7 @@ import { Pressable, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
 import { localCalendarDayDate, localCalendarDayPlusDays } from '@/utils/calendarDate';
+import { inBackground } from '@/utils/inBackground';
 
 import { DatePickerInput } from './modals/DatePickerInput';
 import { type DatePickerDayStatus, DatePickerModal } from './modals/DatePickerModal';
@@ -29,13 +30,17 @@ export function DateNavigator({
   const theme = useTheme();
 
   const goToPreviousDay = () => {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    onDateChange(localCalendarDayPlusDays(selectedDate, -1));
+    inBackground(
+      onDateChange(localCalendarDayPlusDays(selectedDate, -1)),
+      'DateNavigator.onDateChange'
+    );
   };
 
   const goToNextDay = () => {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    onDateChange(localCalendarDayPlusDays(selectedDate, 1));
+    inBackground(
+      onDateChange(localCalendarDayPlusDays(selectedDate, 1)),
+      'DateNavigator.onDateChange'
+    );
   };
 
   return (

@@ -77,8 +77,7 @@ export function LocalBackupsModal({ visible, onClose }: LocalBackupsModalProps) 
         setRequireExportEncryption(false);
       }
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'LocalBackupsModal.fetchBackups');
+      void handleError(error, 'LocalBackupsModal.fetchBackups');
       setDatabaseFailedToInitiate(true);
       setRequireExportEncryption(false);
       setBackups([]);
@@ -88,13 +87,15 @@ export function LocalBackupsModal({ visible, onClose }: LocalBackupsModalProps) 
   }, []);
 
   useEffect(() => {
-    if (visible) {
-      const run = () => {
-        void fetchBackups();
-      };
-
-      run();
+    if (!visible) {
+      return;
     }
+
+    const run = () => {
+      void fetchBackups();
+    };
+
+    run();
   }, [visible, fetchBackups]);
 
   const handleItemPress = (backup: BackupFileMeta) => {
@@ -146,8 +147,7 @@ export function LocalBackupsModal({ visible, onClose }: LocalBackupsModalProps) 
         await reloadApp();
       }, 1500);
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'LocalBackupsModal.handleConfirmRestore', {
+      void handleError(error, 'LocalBackupsModal.handleConfirmRestore', {
         snackbarMessage: t('settings.advancedSettings.importFailedMessage'),
       });
     } finally {
@@ -170,7 +170,6 @@ export function LocalBackupsModal({ visible, onClose }: LocalBackupsModalProps) 
       await deleteBackup(selectedBackup.uri);
       await fetchBackups();
       setDeleteModalVisible(false);
-      showSnackbar('success', t('common.success'));
     } catch (error) {
       console.error('Delete failed:', error);
       showSnackbar('error', t('common.deleteFailed'));
@@ -246,7 +245,8 @@ export function LocalBackupsModal({ visible, onClose }: LocalBackupsModalProps) 
               />
             ))}
           </View>
-        ) : backups.length === 0 ? (
+        ) : null}
+        {!isLoading && backups.length === 0 ? (
           <View className="items-center justify-center py-12">
             <MaterialIcons name="backup" size={48} color={theme.colors.text.tertiary} />
             <Text className="mt-4 text-base font-medium text-text-secondary">
@@ -256,7 +256,8 @@ export function LocalBackupsModal({ visible, onClose }: LocalBackupsModalProps) 
               {t('settings.advancedSettings.localBackups.noBackupsDesc')}
             </Text>
           </View>
-        ) : (
+        ) : null}
+        {!isLoading && backups.length > 0 ? (
           <View className="gap-3">
             {backups.map((backup) => (
               <GenericCard
@@ -281,7 +282,7 @@ export function LocalBackupsModal({ visible, onClose }: LocalBackupsModalProps) 
               </GenericCard>
             ))}
           </View>
-        )}
+        ) : null}
       </ScrollView>
 
       <BottomPopUpMenu

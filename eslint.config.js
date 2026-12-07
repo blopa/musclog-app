@@ -113,6 +113,31 @@ const RESTRICTED_PROPERTIES = [
   },
 ];
 
+const SNAPSHOT_MATCHERS = [
+  'toMatchSnapshot',
+  'toMatchInlineSnapshot',
+  'toThrowErrorMatchingSnapshot',
+  'toThrowErrorMatchingInlineSnapshot',
+];
+
+const SNAPSHOT_MODIFIER_CHAINS = [
+  '',
+  'not.',
+  'resolves.',
+  'rejects.',
+  'resolves.not.',
+  'rejects.not.',
+];
+
+const BANNED_SNAPSHOT_MATCHERS = Object.fromEntries(
+  SNAPSHOT_MATCHERS.flatMap((matcher) =>
+    SNAPSHOT_MODIFIER_CHAINS.map((chain) => [
+      `${chain}${matcher}`,
+      'Snapshots hide what is being checked and grow into one broad test: assert the specific values.',
+    ])
+  )
+);
+
 const withoutAllowed = (items, file) =>
   items
     .filter((item) => !item.allow.includes(file))
@@ -171,6 +196,7 @@ module.exports = defineConfig([
       'local/no-set-state-in-effect-wrapper': 'error',
       'local/prefer-use-effect-event': 'error',
       'local/no-render-phase-set-state': 'error',
+      'local/prefer-early-return': 'warn',
       'react-you-might-not-need-an-effect/no-derived-state': 'error',
       'react-you-might-not-need-an-effect/no-chain-state-updates': 'error',
       'react-you-might-not-need-an-effect/no-adjust-state-on-prop-change': 'error',
@@ -313,6 +339,7 @@ module.exports = defineConfig([
     settings: { jest: { version: 30 } },
     rules: {
       'unused-imports/no-unused-imports': 'warn',
+      'jest/no-restricted-matchers': ['error', BANNED_SNAPSHOT_MATCHERS],
       'jest/no-focused-tests': 'error',
       'jest/valid-expect': 'error',
       'jest/no-disabled-tests': 'warn',

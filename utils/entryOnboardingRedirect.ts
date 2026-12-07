@@ -36,8 +36,7 @@ export async function runEntryOnboardingRedirect(
           replaceIfNeeded(router, currentPath, '/app/onboarding/landing');
         }
       } catch (error) {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(error, `${errorContext}.restoreOnboardingStep`);
+        void handleError(error, `${errorContext}.restoreOnboardingStep`);
         replaceIfNeeded(router, currentPath, '/app/onboarding/landing');
       }
 
@@ -47,8 +46,7 @@ export async function runEntryOnboardingRedirect(
       return false;
     }
   } catch (error) {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    handleError(error, `${errorContext}.checkOnboardingStatus`);
+    void handleError(error, `${errorContext}.checkOnboardingStatus`);
     replaceIfNeeded(router, currentPath, '/app');
     return null;
   }

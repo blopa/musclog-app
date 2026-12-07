@@ -77,9 +77,38 @@ describe('retrieveGoals', () => {
     const block = await retrieveGoals(request);
 
     expect(getCurrent).not.toHaveBeenCalled();
+    expect(block?.short).not.toContain('Target body');
+    expect(block?.short).not.toContain('deadline');
     expect(block?.short).not.toContain('kcal');
     expect(block?.short).not.toContain('Eating phase');
     expect(block?.short).toContain('- Fitness goal: hypertrophy.');
+  });
+
+  it('includes the saved body targets and calendar deadline in both forms', async () => {
+    getCurrent.mockResolvedValue({
+      eatingPhase: 'cut',
+      targetWeight: 80,
+      targetBodyFat: 17.5,
+      targetDate: new Date(2027, 0, 29).getTime(),
+    });
+
+    const block = await retrieveGoals(request);
+
+    for (const text of [block?.short, block?.long]) {
+      expect(text).toContain('- Target body weight: 80 kg.');
+      expect(text).toContain('- Target body fat: 17.5%.');
+      expect(text).toContain('- Nutrition goal deadline: 2027-01-29.');
+    }
+  });
+
+  it('does not present an unset weight target as zero or invent a date', async () => {
+    getCurrent.mockResolvedValue({ eatingPhase: 'cut', targetWeight: 0, targetBodyFat: 18 });
+
+    const block = await retrieveGoals(request);
+
+    expect(block?.short).not.toContain('Target body weight');
+    expect(block?.short).toContain('- Target body fat: 18%.');
+    expect(block?.short).not.toContain('deadline');
   });
 
   it('long form adds 1RM and consistency goals from the active goals', async () => {
@@ -102,6 +131,7 @@ describe('retrieveGoals', () => {
   });
 
   it('keeps the other goals when one read fails', async () => {
+    getCurrent.mockResolvedValue({ eatingPhase: 'cut', targetWeight: 80 });
     resolve.mockRejectedValue(new Error('no goal data'));
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
 
@@ -109,6 +139,7 @@ describe('retrieveGoals', () => {
 
     expect(block?.short).toContain('- Fitness goal: hypertrophy.');
     expect(block?.short).not.toContain('kcal');
+    expect(block?.short).toContain('- Target body weight: 80 kg.');
     warn.mockRestore();
   });
 });

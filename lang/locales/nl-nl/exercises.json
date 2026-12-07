@@ -88,7 +88,6 @@
       "createButton": "Oefening maken",
       "nameRequired": "Naam oefening is verplicht",
       "primaryMuscleRequired": "Selecteer een primaire spiergroep",
-      "createSuccess": "Oefening succesvol gemaakt",
       "createError": "Oefening maken mislukt. Probeer het opnieuw.",
       "muscleGroups": {
         "primary": {

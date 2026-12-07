@@ -270,7 +270,8 @@ rectangles with restrained corners.
 
 Borders are 1pt hairlines (`border-ink/10`, `background.ink5` on cards); surfaces separate by tonal
 layering before outlines, and outlines before shadows. A shadow is for something that floats over
-content (the snackbar, text over the camera), never for a card, button or segmented track.
+content (text over the camera), never for a card, button or segmented track. The snackbar floats
+too, but it is the inverted surface, which separates it without one.
 
 Interactive mobile controls need an effective target of at least 44×44 points, preferably 48×48.
 Dense controls may draw smaller and pad their hit area with `hitSlop` (`Chip` and filter tabs draw
@@ -613,6 +614,36 @@ subtitle.
 - Store metric values and convert only at the display/input boundary.
 - Keep units next to values and use the unit helpers; never hardcode `kg`, `lb`, `g`, or `oz`.
 - Error text should explain how to recover, not just state that input is invalid.
+- **A form's validation error sits under its field, never in a snackbar.** `TextInput` takes
+  `error` (red outline plus the message below); anything that is not a text field (a picker, a list
+  of ingredients, a sheet's main action) puts `FieldError` (`components/theme/FieldError.tsx`)
+  under it. The error clears as soon as the person edits that field, and it resets with the modal
+  (`useSubModalState`), so a reopened form never starts red.
+
+### Feedback and snackbars
+
+The change on screen is the confirmation. A food appears in the diary, a card leaves the list, the
+editor opens on the copy: none of these gets a "saved successfully" message. Successful logging,
+scaling, combining and saving play `confirmHaptic()` (`utils/feedbackHaptics.ts`, a no-op on web)
+instead. A snackbar is shown only for one of three reasons:
+
+- **Undo.** A delete or archive that can be put back happens at once and offers Undo, instead of
+  asking first (diary entries, notes, deleting or archiving a workout). A delete that cannot be put back keeps
+  its confirmation dialog and then says nothing.
+- **Retry or failure.** Something went wrong and the screen cannot show it.
+- **A result the screen does not show.** The meal camera closes after logging, so its snackbar
+  says what was logged and offers View, which opens the diary on that day. A copy to the clipboard
+  shows one only where the system does not (`systemConfirmsCopy()`: Android 13 and later confirm
+  every copy themselves).
+
+The snackbar is one inverted surface in every theme (`theme.snackbar`, ink on the opposite of the
+page, its action colour checked by `npm run check-palette`), with an icon only for an error. There
+is one at a time: a new message replaces the old one. A timed message has no button unless it has
+an action; only a snackbar that stays until dismissed gets OK. Timing is `snackbarDurationMs`
+(`utils/snackbarTiming.ts`): 4 s, 7 s for an error, at least 8 s with an action, raised to the
+person's accessibility timeout on Android. It is announced to screen readers (`role="status"`, or
+`alert` for an error) and, on the root host, sits above the bottom bar (`utils/bottomBarInset.ts`,
+which the focused `NavigationMenu` registers its height in).
 
 ## Data visualization
 
@@ -633,8 +664,9 @@ subtitle.
 - No em dashes in copy: use a comma, a colon, parentheses or two sentences. The dash survives only
   as a value placeholder (an empty pace, the "not logged" mark in a legend).
 - No exclamation marks except a genuine celebration (a goal achieved) and the one "Voice commands
-  are here!" headline of the 2.18.15 What's new tour, which the owner asked for. Confirmations read flat
-  ("Meal saved."), and the UI makes no marketing claims ("2M+ items").
+  are here!" headline of the 2.18.15 What's new tour, which the owner asked for. Confirmations, when
+  there is one at all (see Feedback and snackbars), read flat ("Oats removed"), and the UI makes no
+  marketing claims ("2M+ items").
 - Sparkles means AI. It marks an AI affordance (already gated on `isAiConfigured`) and nothing
   else: automatic targets use a trend icon, What's new a megaphone.
 - Explain AI estimates and calculated health metrics at the point of use.

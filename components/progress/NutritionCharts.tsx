@@ -80,10 +80,12 @@ export function NutritionCharts({ nutritionHistory, weightHistory, units }: Nutr
     });
 
     return () => {
-      if (frameRef.current !== null) {
-        cancelAnimationFrame(frameRef.current);
-        frameRef.current = null;
+      if (frameRef.current === null) {
+        return;
       }
+
+      cancelAnimationFrame(frameRef.current);
+      frameRef.current = null;
     };
   }, [view, isTransitioning]);
 

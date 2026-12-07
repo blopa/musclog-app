@@ -88,7 +88,6 @@
       "createButton": "Create exercise",
       "nameRequired": "Exercise name is required",
       "primaryMuscleRequired": "Please select a primary muscle group",
-      "createSuccess": "Exercise created successfully",
       "createError": "Failed to create exercise. Please try again.",
       "muscleGroups": {
         "primary": {

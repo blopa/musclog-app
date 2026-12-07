@@ -19,7 +19,6 @@
     "disliked": "Sevilmeyen",
     "hiddenHint": "Kaçındığın ya da salonunun sağlayamadığı egzersizler gizlenir.",
     "back": "Geri",
-    "swapped": "{{from}} yerine {{to}} koyuldu",
     "reason": {
       "title": "Neden değiştiriyorsun?",
       "subtitle": "{{name}} ile değiştiriliyor",

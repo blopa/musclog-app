@@ -191,8 +191,7 @@ export const useSyncTracking = (): UseSyncTrackingResult => {
 
     const interval = setInterval(() => {
       if (!isSyncing) {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        refreshSyncStatus();
+        void refreshSyncStatus();
       }
     }, 30000);
 

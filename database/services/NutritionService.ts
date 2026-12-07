@@ -16,6 +16,7 @@ import Food from '@/database/models/Food';
 import { KEEP_MEAL_TYPES, type MealTypeTarget } from '@/database/models/mealTypeTarget';
 import NutritionLog, { MealType } from '@/database/models/NutritionLog';
 import { getNutritionDayCoverage, loggedOrFastedDayKeys } from '@/database/nutritionDayCoverage';
+import { prepareRestoreFromSoftDelete, prepareSoftDelete } from '@/database/prepareSoftDelete';
 import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
 import { planFoodDensityUpdate } from '@/database/services/foodDensityUpdate';
 import { FoodService } from '@/database/services/FoodService';
@@ -40,13 +41,14 @@ import {
 import { aiIngredientMacrosPer100g, totalCarbsForFoodSource } from '@/utils/carbsConvention';
 import { getEncryptionKey } from '@/utils/encryption';
 import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
+import { collapseDensities } from '@/utils/foodDensity';
 import { type FoodLogFoodPatch, planFoodLogEdits } from '@/utils/foodLogEdits';
 import type { VolumeEntry } from '@/utils/foodVolume';
 import { handleError } from '@/utils/handleError';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { widgetEvents } from '@/utils/widgetEvents';
 
-import { DatabaseRepairService, retryAfterRepair } from './DatabaseRepairService';
+import { withRepair } from './DatabaseRepairService';
 
 function triggerWidgetUpdate(): void {
   widgetEvents.emitNutritionWidgetUpdate();
@@ -183,30 +185,6 @@ export type LogFoodEntry = {
 };
 
 export class NutritionService {
-  static async logFood(
-    foodId: string,
-    date: Date,
-    mealType: MealType,
-    amount: number,
-    portionId?: string,
-    externalId?: string,
-    groupId?: string,
-    loggedMealName?: string,
-    volume?: VolumeEntry
-  ): Promise<NutritionLog> {
-    return this.logFoodInternal(
-      foodId,
-      date,
-      mealType,
-      amount,
-      portionId,
-      externalId,
-      groupId,
-      loggedMealName,
-      volume
-    );
-  }
-
   private static async prepareLogCreation(
     food: Food,
     entry: LogFoodEntry,
@@ -264,138 +242,52 @@ export class NutritionService {
       return [];
     }
 
-    const createdLogs = await database.write(async () => {
-      const foods = await fetchMapByIds<Food>('foods', 'id', [
-        ...new Set(entries.map((entry) => entry.foodId)),
-      ]);
-
-      const resolvedEntries = entries.map((entry) => {
-        const food = foods.get(entry.foodId);
-        if (!food) {
-          throw new Error(`Food ${entry.foodId} not found`);
-        }
-
-        return { entry, food };
-      });
-
-      const now = Date.now();
-      const preparedLogs = await Promise.all(
-        resolvedEntries.map(({ entry, food }) => this.prepareLogCreation(food, entry, now))
-      );
-
-      const densityByFoodId = new Map<string, number>();
-      for (const entry of entries) {
-        const gramsPerMl = sanitizeVolumeEntry(entry.volume).gramsPerMl;
-        if (gramsPerMl !== undefined) {
-          densityByFoodId.set(entry.foodId, gramsPerMl);
-        }
-      }
-
-      const densityUpdates = [...densityByFoodId.entries()].flatMap(([foodId, gramsPerMl]) => {
-        const update = planFoodDensityUpdate(foods.get(foodId), gramsPerMl, now);
-        return update ? [update] : [];
-      });
-
-      await database.batch(...preparedLogs, ...densityUpdates);
-
-      return preparedLogs;
-    });
-
-    publishNutritionChanges('NutritionService.logFoods', {
-      updated: createdLogs.filter((_, index) => !entries[index].externalId),
-    });
-
-    return createdLogs;
-  }
-
-  private static async logFoodInternal(
-    foodId: string,
-    date: Date,
-    mealType: MealType,
-    amount: number,
-    portionId?: string,
-    externalId?: string,
-    groupId?: string,
-    loggedMealName?: string,
-    volume?: VolumeEntry,
-    repairAttempted = false
-  ): Promise<NutritionLog> {
-    try {
-      const log = await database.write(async () => {
-        const food = await database.get<Food>('foods').find(foodId);
-        const now = Date.now();
-        const created = await this.prepareLogCreation(
-          food,
-          {
-            foodId,
-            date,
-            mealType,
-            amount,
-            portionId,
-            externalId,
-            groupId,
-            loggedMealName,
-            volume,
-          },
-          now
-        );
-        const densityUpdate = planFoodDensityUpdate(
-          food,
-          sanitizeVolumeEntry(volume).gramsPerMl,
-          now
-        );
-        await database.batch(...(densityUpdate ? [created, densityUpdate] : [created]));
-
-        return created;
-      });
-
-      publishNutritionChanges('NutritionService.logFood', {
-        updated: externalId ? [] : [log],
-      });
-
-      return log;
-    } catch (error) {
-      if (!repairAttempted) {
-        const [nutritionRepair, foodsRepair] = await Promise.all([
-          DatabaseRepairService.repairIfNeeded(error, REPAIR_DESCRIPTORS.nutritionLogs),
-          DatabaseRepairService.repairIfNeeded(error, REPAIR_DESCRIPTORS.foods),
+    return withRepair([REPAIR_DESCRIPTORS.nutritionLogs, REPAIR_DESCRIPTORS.foods], async () => {
+      const createdLogs = await database.write(async () => {
+        const foods = await fetchMapByIds<Food>('foods', 'id', [
+          ...new Set(entries.map((entry) => entry.foodId)),
         ]);
-        const anyEffect =
-          (nutritionRepair.attempted &&
-            (nutritionRepair.reindexed || nutritionRepair.deletedRootIds.length > 0)) ||
-          (foodsRepair.attempted &&
-            (foodsRepair.reindexed || foodsRepair.deletedRootIds.length > 0));
-        if (anyEffect) {
-          return this.logFoodInternal(
-            foodId,
-            date,
-            mealType,
-            amount,
-            portionId,
-            externalId,
-            groupId,
-            loggedMealName,
-            volume,
-            true
-          );
-        }
-      }
 
-      throw error;
-    }
+        const resolvedEntries = entries.map((entry) => {
+          const food = foods.get(entry.foodId);
+          if (!food) {
+            throw new Error(`Food ${entry.foodId} not found`);
+          }
+
+          return { entry, food };
+        });
+
+        const now = Date.now();
+        const preparedLogs = await Promise.all(
+          resolvedEntries.map(({ entry, food }) => this.prepareLogCreation(food, entry, now))
+        );
+        const densityUpdates = collapseDensities(
+          entries.map((entry) => ({
+            foodId: entry.foodId,
+            gramsPerMl: sanitizeVolumeEntry(entry.volume).gramsPerMl,
+          }))
+        ).flatMap(({ foodId, gramsPerMl }) => {
+          const update = planFoodDensityUpdate(foods.get(foodId), gramsPerMl, now);
+          return update ? [update] : [];
+        });
+
+        await database.batch(...preparedLogs, ...densityUpdates);
+
+        return preparedLogs;
+      });
+
+      publishNutritionChanges('NutritionService.logFoods', {
+        updated: createdLogs.filter((_, index) => !entries[index].externalId),
+      });
+
+      return createdLogs;
+    });
   }
 
   static async getNutritionLogsForDate(date: Date): Promise<NutritionLog[]> {
-    return this.getNutritionLogsForDateInternal(date);
-  }
-
-  private static async getNutritionLogsForDateInternal(
-    date: Date,
-    repairAttempted = false
-  ): Promise<NutritionLog[]> {
     const range = dayKeyRangeForLocalDate(date);
 
-    try {
+    return withRepair(REPAIR_DESCRIPTORS.nutritionLogs, async () => {
       const raw = await retryOnResetError(() =>
         database
           .get<NutritionLog>('nutrition_logs')
@@ -404,19 +296,7 @@ export class NutritionService {
       );
 
       return range.filterRecords(raw);
-    } catch (error) {
-      if (!repairAttempted) {
-        const repaired = await retryAfterRepair(error, REPAIR_DESCRIPTORS.nutritionLogs, () =>
-          this.getNutritionLogsForDateInternal(date, true)
-        );
-
-        if (repaired) {
-          return repaired;
-        }
-      }
-
-      throw error;
-    }
+    });
   }
 
   static async getNutritionLogsPaginated(limit: number, offset: number): Promise<NutritionLog[]> {
@@ -542,8 +422,7 @@ export class NutritionService {
           totals.byMealType[mealType].alcohol += nutrients.alcohol;
         } catch (error) {
           console.error('Error calculating nutrients for log:', error);
-          // eslint-disable-next-line @typescript-eslint/no-floating-promises
-          handleError(error, 'NutritionService.getDailyNutrients.logLoop');
+          void handleError(error, 'NutritionService.getDailyNutrients.logLoop');
           continue;
         }
       }
@@ -551,8 +430,7 @@ export class NutritionService {
       return totals;
     } catch (error) {
       console.error('Error getting daily nutrients:', error);
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'NutritionService.getDailyNutrients');
+      void handleError(error, 'NutritionService.getDailyNutrients');
       return {
         calories: 0,
         protein: 0,
@@ -652,28 +530,19 @@ export class NutritionService {
 
       const edit = foodEdits ? await this.planFoodEdits(log, foodEdits) : null;
       const editedFood = edit && Object.keys(edit.foodPatch).length > 0 ? edit.food : null;
-      const entry = updates.volume ? sanitizeVolumeEntry(updates.volume) : null;
-      const targetFood =
+      const volume = updates.volume ? sanitizeVolumeEntry(updates.volume) : null;
+      const food =
         editedFood ??
-        (entry?.gramsPerMl !== undefined
+        (volume?.gramsPerMl !== undefined
           ? await database
               .get<Food>('foods')
               .find(log.foodId)
               .catch(() => null)
           : null);
-      const densityToSave =
-        targetFood &&
-        !targetFood.deletedAt &&
-        entry?.gramsPerMl !== undefined &&
-        targetFood.gramsPerMl !== entry.gramsPerMl
-          ? entry.gramsPerMl
-          : undefined;
-      const shouldUpdateVolumeFields = updates.volume !== undefined || updates.amount !== undefined;
-      const foodToUpdate =
-        editedFood && edit ? editedFood : densityToSave !== undefined ? targetFood : null;
+      const updatesVolumeFields = updates.volume !== undefined || updates.amount !== undefined;
       const now = Date.now();
 
-      await commitPrepared(database, foodToUpdate ? [log, foodToUpdate] : [log], () => {
+      await commitPrepared(database, food ? [log, food] : [log], () => {
         const logUpdate = log.prepareUpdate((record) => {
           if (edit) {
             Object.assign(record, edit.snapshotRaw);
@@ -699,9 +568,9 @@ export class NutritionService {
             record.timezone = updates.timezone;
           }
 
-          if (shouldUpdateVolumeFields) {
-            record.enteredUnit = entry?.enteredUnit;
-            record.enteredAmount = entry?.enteredAmount;
+          if (updatesVolumeFields) {
+            record.enteredUnit = volume?.enteredUnit;
+            record.enteredAmount = volume?.enteredAmount;
           }
 
           record.updatedAt = now;
@@ -711,12 +580,13 @@ export class NutritionService {
           editedFood && edit
             ? editedFood.prepareUpdate((record) => {
                 Object.assign(record, edit.foodPatch);
-                if (densityToSave !== undefined) {
-                  record.gramsPerMl = densityToSave;
+                if (volume?.gramsPerMl !== undefined) {
+                  record.gramsPerMl = volume.gramsPerMl;
                 }
+
                 record.updatedAt = now;
               })
-            : planFoodDensityUpdate(targetFood, densityToSave, now);
+            : planFoodDensityUpdate(food, volume?.gramsPerMl, now);
 
         return foodUpdate ? [logUpdate, foodUpdate] : [logUpdate];
       });
@@ -752,32 +622,12 @@ export class NutritionService {
   }
 
   static async deleteNutritionLog(id: string): Promise<void> {
-    return this.deleteNutritionLogInternal(id);
-  }
-
-  private static async deleteNutritionLogInternal(
-    id: string,
-    repairAttempted = false
-  ): Promise<void> {
-    try {
+    return withRepair(REPAIR_DESCRIPTORS.nutritionLogs, async () => {
       const log = await database.get<NutritionLog>('nutrition_logs').find(id);
       // markAsDeleted is a @writer method, so it already manages its own write transaction
       await log.markAsDeleted();
       publishNutritionChanges('NutritionService.deleteNutritionLog', { deleted: [log] });
-    } catch (error) {
-      if (!repairAttempted) {
-        const repair = await DatabaseRepairService.repairIfNeeded(
-          error,
-          REPAIR_DESCRIPTORS.nutritionLogs
-        );
-
-        if (repair.attempted && (repair.reindexed || repair.deletedRootIds.length > 0)) {
-          return this.deleteNutritionLogInternal(id, true);
-        }
-      }
-
-      throw error;
-    }
+    });
   }
 
   static async scaleNutritionLogsProportionalToTotalGrams(
@@ -819,17 +669,19 @@ export class NutritionService {
   static async deleteNutritionLogsBatch(logs: NutritionLog[]): Promise<void> {
     const now = Date.now();
     await database.write(async () => {
-      await database.batch(
-        ...logs.map((log) =>
-          log.prepareUpdate((record) => {
-            record.deletedAt = now;
-            record.updatedAt = now;
-          })
-        )
-      );
+      await database.batch(...logs.map((log) => prepareSoftDelete(log, now)));
     });
 
     publishNutritionChanges('NutritionService.deleteNutritionLogsBatch', { deleted: logs });
+  }
+
+  static async restoreNutritionLogsBatch(logs: NutritionLog[]): Promise<void> {
+    const now = Date.now();
+    await database.write(async () => {
+      await database.batch(...logs.map((log) => prepareRestoreFromSoftDelete(log, now)));
+    });
+
+    publishNutritionChanges('NutritionService.restoreNutritionLogsBatch', { updated: logs });
   }
 
   static async transferNutritionLogs(
@@ -1365,16 +1217,18 @@ export class NutritionService {
     const consumed = consumedDateTimeOnDay(date, options?.consumedTime);
 
     if (mealData.foodId) {
-      return await NutritionService.logFood(
-        mealData.foodId,
-        consumed.date,
-        mealType,
-        amount,
-        undefined,
-        undefined,
-        options?.groupId,
-        options?.loggedMealName
-      );
+      const [created] = await NutritionService.logFoods([
+        {
+          foodId: mealData.foodId,
+          date: consumed.date,
+          mealType,
+          amount,
+          groupId: options?.groupId,
+          loggedMealName: options?.loggedMealName,
+        },
+      ]);
+
+      return created;
     }
 
     const log = await database.write(async () => {
@@ -1633,8 +1487,7 @@ export class NutritionService {
         undefined,
         { imageUrl: options.imageUrl }
       ).catch((err) => {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(err, 'NutritionService.logCustomMealsBatch.createMeal');
+        void handleError(err, 'NutritionService.logCustomMealsBatch.createMeal');
       });
     }
 

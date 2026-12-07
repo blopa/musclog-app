@@ -92,17 +92,20 @@ export function StorageUsageModal({ visible, onClose }: StorageUsageModalProps) 
     let cancelled = false;
     measureStorage()
       .then((next) => {
-        if (!cancelled) {
-          setReport(next);
-          setFailed(false);
+        if (cancelled) {
+          return;
         }
+
+        setReport(next);
+        setFailed(false);
       })
       .catch((error) => {
-        if (!cancelled) {
-          setFailed(true);
-          // eslint-disable-next-line @typescript-eslint/no-floating-promises
-          handleError(error, 'StorageUsageModal.measure', { showSnackbar: false });
+        if (cancelled) {
+          return;
         }
+
+        setFailed(true);
+        void handleError(error, 'StorageUsageModal.measure', { showSnackbar: false });
       })
       .finally(() => {
         if (!cancelled) {
@@ -129,8 +132,7 @@ export function StorageUsageModal({ visible, onClose }: StorageUsageModalProps) 
           : t('settings.advancedSettings.storage.nothingToClear')
       );
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'StorageUsageModal.handleClear', {
+      void handleError(error, 'StorageUsageModal.handleClear', {
         snackbarMessage: t('settings.advancedSettings.storage.clearFailed'),
       });
     } finally {
@@ -151,7 +153,8 @@ export function StorageUsageModal({ visible, onClose }: StorageUsageModalProps) 
               <SkeletonLoader key={i} height={72} width="100%" />
             ))}
           </View>
-        ) : failed || !report ? (
+        ) : null}
+        {!isLoading && (failed || !report) ? (
           <View className="gap-4">
             <Text className="text-base text-text-secondary">
               {t('settings.advancedSettings.storage.unavailable')}
@@ -162,7 +165,8 @@ export function StorageUsageModal({ visible, onClose }: StorageUsageModalProps) 
               onPress={reload}
             />
           </View>
-        ) : (
+        ) : null}
+        {!isLoading && !failed && report ? (
           <View className="gap-6 pb-8">
             <View>
               <Text className="text-sm font-semibold text-text-secondary">
@@ -215,7 +219,7 @@ export function StorageUsageModal({ visible, onClose }: StorageUsageModalProps) 
               ))}
             </ListGroup>
           </View>
-        )}
+        ) : null}
       </ScrollView>
 
       <ConfirmationModal

@@ -1,13 +1,13 @@
 <b>Log je trainingen en je eten in één app: geen account en geen advertenties.</b>
-Musclog is een gratis, open source fitnesslogboek en calorieënteller. De app stelt je volgende gewicht en herhalingen voor, scant barcodes en werkt offline. Je logs worden op je telefoon opgeslagen.
+Musclog is een gratis, open source fitnesslogboek en calorieënteller, sinds 2024 gemaakt door één ontwikkelaar. De app stelt je volgende gewicht en herhalingen voor, scant barcodes en werkt offline. Je logs worden op je telefoon opgeslagen.
 
 <b>Niets op slot</b>
 • Onbeperkt trainingsschema's en -routines, en je volledige geschiedenis.
-• Alle grafieken, exports en back-ups zijn inbegrepen en gratis.
+• Alle grafieken, exports en back-ups zijn gratis.
 
 <b>Trainingslogboek en gym tracker</b>
 • Log sets, herhalingen en gewicht in seconden, met rusttimer, warming-upsets, supersets en notities.
-• Progressive overload eenvoudig gemaakt: Musclog stelt je volgende gewicht en herhalingen voor en legt elk getal uit. Kies dubbele progressie, lineaire of procentuele regels, of houd zelf de controle.
+• Progressive overload: Musclog stelt je volgende gewicht en herhalingen voor en legt elk getal uit. Kies dubbele progressie, lineaire of procentuele regels, of houd zelf de controle.
 • Volg je inspanning met RPE of herhalingen in reserve (RIR).
 • 870+ oefeningen met foto's en doelspieren, doorzoekbaar in je eigen taal, of voeg je eigen oefeningen toe.
 • Kant-en-klare trainingsschema's: Push Pull Legs, Upper/Lower, Full Body, PHUL, 5-daagse splits en korte routines voor thuis of zonder materiaal. Of stel zelf een wekelijks of roterend schema samen.
@@ -23,7 +23,7 @@ Musclog is een gratis, open source fitnesslogboek en calorieënteller. De app st
 • Voedingsdagboek met barcode- en etiketscanner.
 • Zoek in Open Food Facts (ODbL) en de USDA-voedingsdatabase, of maak je eigen producten en maaltijden.
 • Doelen voor calorieën, eiwit, koolhydraten, vet en vezels om af te vallen, op gewicht te blijven of spiermassa op te bouwen.
-• Doelen die meebewegen met je werkelijke gewichtstrend, in kcal of kJ, metrisch of imperiaal.
+• Doelen die meebewegen met je gewichtstrend, in kcal of kJ, metrisch of imperiaal.
 
 <b>Lichaam bijhouden</b>
 • Gewicht, vetpercentage, lichaamsmetingen en stemming, met grafieken.

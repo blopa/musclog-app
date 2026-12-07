@@ -24,7 +24,7 @@ import { getCurrentTimezone, getTimezoneAt } from '@/utils/timezone';
 import { storedHeightToCm, storedWeightToKg } from '@/utils/unitConversion';
 import { widgetEvents } from '@/utils/widgetEvents';
 
-import { retryAfterRepair } from './DatabaseRepairService';
+import { withRepair } from './DatabaseRepairService';
 import { NutritionCheckinService } from './NutritionCheckinService';
 import {
   nutritionTargetMode,
@@ -68,11 +68,7 @@ export interface NutritionGoalInput {
 
 export class NutritionGoalService {
   static async getCurrent(): Promise<NutritionGoal | null> {
-    return this.getCurrentInternal();
-  }
-
-  private static async getCurrentInternal(repairAttempted = false): Promise<NutritionGoal | null> {
-    try {
+    return withRepair(REPAIR_DESCRIPTORS.nutritionGoals, async () => {
       const rows = await database
         .get<NutritionGoal>('nutrition_goals')
         .query(
@@ -82,30 +78,11 @@ export class NutritionGoalService {
         )
         .fetch();
       return rows.length > 0 ? rows[0] : null;
-    } catch (error) {
-      if (!repairAttempted) {
-        const repaired = await retryAfterRepair(error, REPAIR_DESCRIPTORS.nutritionGoals, () =>
-          this.getCurrentInternal(true)
-        );
-
-        if (repaired !== undefined) {
-          return repaired;
-        }
-      }
-
-      throw error;
-    }
+    });
   }
 
   static async getGoalForDate(date: Date): Promise<NutritionGoal | null> {
-    return this.getGoalForDateInternal(date);
-  }
-
-  private static async getGoalForDateInternal(
-    date: Date,
-    repairAttempted = false
-  ): Promise<NutritionGoal | null> {
-    try {
+    return withRepair(REPAIR_DESCRIPTORS.nutritionGoals, async () => {
       const endOfDayTs = endOfDay(date).getTime();
       const rows = await database
         .get<NutritionGoal>('nutrition_goals')
@@ -121,19 +98,7 @@ export class NutritionGoalService {
       );
 
       return active ?? null;
-    } catch (error) {
-      if (!repairAttempted) {
-        const repaired = await retryAfterRepair(error, REPAIR_DESCRIPTORS.nutritionGoals, () =>
-          this.getGoalForDateInternal(date, true)
-        );
-
-        if (repaired !== undefined) {
-          return repaired;
-        }
-      }
-
-      throw error;
-    }
+    });
   }
 
   static async saveGoals(

@@ -37,6 +37,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { addOpacityToHex } from '@/theme';
 import { applyTrainingSetup } from '@/utils/applyTrainingSetup';
 import { localDayKeyPlusCalendarDays, localDayStartMs } from '@/utils/calendarDate';
+import { inBackground } from '@/utils/inBackground';
 import {
   fiberFromCalories,
   generateWeeklyCheckins,
@@ -119,8 +120,7 @@ export default function NutritionGoalsResults() {
       }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    loadPlan();
+    inBackground(loadPlan(), 'NutritionGoalsResultsScreen.loadPlan');
 
     return () => {
       isMounted = false;

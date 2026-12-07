@@ -32,6 +32,8 @@
       "deleteGoal": "Hedefi sil",
       "deleteGoalDesc": "Bu hedefi geçmişten kaldır",
       "subtitleFormat": "{{calories}} • {{phase}} • Hedef {{targetWeight}} {{unit}}",
+      "goalName": "{{phase}} • {{date}}",
+      "goalNameWithMode": "{{mode}} • {{phase}} • {{date}}",
       "phaseCut": "Kesim",
       "phaseMaintain": "Koruma",
       "phaseBulk": "Kas artırma"

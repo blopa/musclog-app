@@ -94,7 +94,6 @@
       "openAiSettings": "AI settings",
       "failed": "The voice command failed. Try again.",
       "mealTitle": "Your meal",
-      "mealLogged": "Meal logged",
       "workoutTitle": "Which workout?",
       "workoutActive": "A workout is already in progress.",
       "weight": {

@@ -10,6 +10,7 @@ import type { DiaryActionRequest, DiaryPanelKind } from '@/components/nutrition/
 import type { DiarySelection } from '@/components/nutrition/foodDiarySelection';
 import { KEEP_MEAL_TYPES } from '@/database/models/mealTypeTarget';
 import { NutritionService } from '@/database/services/NutritionService';
+import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
 
 type SheetProps = Record<string, any>;
@@ -28,12 +29,12 @@ jest.mock('@/context/SnackbarContext', () => ({
   useSnackbar: () => ({ showSnackbar: mockShowSnackbar }),
 }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn(async () => undefined) }));
+jest.mock('@/utils/feedbackHaptics', () => ({ confirmHaptic: jest.fn() }));
 jest.mock('@/database/services/NutritionService', () => ({
   NutritionService: {
     transferNutritionLogs: jest.fn(),
     splitNutritionLogsToDate: jest.fn(),
     groupNutritionLogs: jest.fn(),
-    deleteNutritionLogsBatch: jest.fn(),
   },
   scaleMealNutritionLogsToTotalGrams: jest.fn(),
 }));
@@ -45,7 +46,6 @@ function mockStub(props: SheetProps) {
 jest.mock('@/components/modals/MoveCopyMealModal', () => ({ MoveCopyMealModal: mockStub }));
 jest.mock('@/components/modals/ScaleMealPortionModal', () => ({ ScaleMealPortionModal: mockStub }));
 jest.mock('@/components/modals/CombineIntoMealModal', () => ({ CombineIntoMealModal: mockStub }));
-jest.mock('@/components/modals/ConfirmationModal', () => ({ ConfirmationModal: mockStub }));
 
 const logs = [{ id: 'a' }, { id: 'b' }];
 const selection = {
@@ -160,39 +160,6 @@ describe('DiaryActionPanels', () => {
     });
   });
 
-  it('runs a delete once however fast the confirm is pressed', async () => {
-    let finish: () => void = () => undefined;
-    service.deleteNutritionLogsBatch.mockReturnValue(new Promise<void>((r) => (finish = r)));
-    const { onDone } = mount('delete');
-
-    let presses: Promise<void>[] = [];
-    await act(async () => {
-      presses = [mockSheet.onConfirm(), mockSheet.onConfirm()];
-    });
-    await act(async () => {
-      finish();
-      await Promise.all(presses);
-    });
-
-    expect(service.deleteNutritionLogsBatch).toHaveBeenCalledTimes(1);
-    expect(service.deleteNutritionLogsBatch).toHaveBeenCalledWith(logs);
-    expect(onDone).toHaveBeenCalledTimes(1);
-  });
-
-  it('words a delete for its scope, and closes after reporting a failure instead of rethrowing', async () => {
-    const { onDone } = mount('delete', { scope: 'food', subjectName: 'Oats' });
-
-    expect(mockSheet.title).toBe('food.actions.deleteConfirmTitle|{"foodName":"Oats"}');
-
-    service.deleteNutritionLogsBatch.mockRejectedValue(new Error('locked'));
-    await act(() => mockSheet.onConfirm());
-
-    expect(handleError).toHaveBeenCalledWith(expect.any(Error), 'food.diary.delete', {
-      snackbarMessage: 'food.actions.deleteError',
-    });
-    expect(onDone).not.toHaveBeenCalled();
-  });
-
   it('refuses to scale a set with no gram weight, and closes', async () => {
     const { onClose } = mount('scale', {
       selection: { ...selection, totalGrams: 0 } as DiarySelection,
@@ -214,5 +181,7 @@ describe('DiaryActionPanels', () => {
       mealName: 'Bowl',
       mealType: 'lunch',
     });
+    expect(mockShowSnackbar).not.toHaveBeenCalled();
+    expect(confirmHaptic).toHaveBeenCalledTimes(1);
   });
 });

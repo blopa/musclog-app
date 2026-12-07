@@ -28,10 +28,12 @@ export function useBarcodeScanner({ visible, onBarcodeScanned, onClose }: UseBar
   const [isOpticalStreamDetected, setIsOpticalStreamDetected] = useSubModalVisibility(visible);
 
   useEffect(() => {
-    if (!visible) {
-      isSearchingBarcodeRef.current = false;
-      opticalProbeRef.current.reset();
+    if (visible) {
+      return;
     }
+
+    isSearchingBarcodeRef.current = false;
+    opticalProbeRef.current.reset();
   }, [visible]);
 
   const dismissOpticalStreamHint = useCallback(() => {

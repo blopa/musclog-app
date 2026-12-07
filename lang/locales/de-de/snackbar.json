@@ -2,6 +2,8 @@
   "snackbar": {
     "view": "Ansehen",
     "retry": "Erneut versuchen",
+    "undo": "Rückgängig",
+    "undoFailed": "Rückgängig machen fehlgeschlagen",
     "ok": "OK",
     "syncedRecords_one": "{{count}} Gesundheitseintrag synchronisiert.",
     "syncedRecords_other": "{{count}} Gesundheitseinträge synchronisiert.",

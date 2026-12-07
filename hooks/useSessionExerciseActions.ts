@@ -55,8 +55,7 @@ export function useSessionExerciseActions({
       await refresh();
       return true;
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, `workout-session.${label}`, {
+      void handleError(err, `workout-session.${label}`, {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
       return false;
@@ -103,17 +102,11 @@ export function useSessionExerciseActions({
           await GymService.removeEquipment(gym.id, replaced.equipmentType);
         }
       } catch (err) {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(err, 'workout-session.rememberSwapChoice', {
+        void handleError(err, 'workout-session.rememberSwapChoice', {
           snackbarMessage: t('errors.somethingWentWrong'),
         });
         return;
       }
-
-      showSnackbar(
-        'success',
-        t('replaceExercise.swapped', { from: replaced.name, to: exercise.name })
-      );
     });
   };
 

@@ -29,8 +29,6 @@
     "mealDescriptionPlaceholder": "es. Porridge con banana, 2 uova, caffè con latte",
     "pasteNutritionDataPlaceholder": "Incolla qui i dati nutrizionali...",
     "processing": "Elaborazione...",
-    "processingData": "Dati nutrizionali importati correttamente.",
-    "processingDescription": "Descrizione elaborata correttamente.",
     "processingFailed": "Impossibile elaborare i dati. Controlla il formato e riprova.",
     "protein": "Proteine",
     "retrospectiveExample": "es. Colazione: porridge e banana. Pranzo: insalata di pollo. Cena: pasta con verdure.",
@@ -119,7 +117,6 @@
       "addItem": "Aggiungi elemento",
       "confirmAndLog": "Conferma e registra pasto",
       "retake": "Rifai",
-      "logged": "Pasto registrato",
       "logError": "Impossibile registrare questo pasto. Riprova."
     },
     "index": {

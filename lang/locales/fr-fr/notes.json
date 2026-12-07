@@ -32,16 +32,8 @@
       "bodyRequired": "Écris quelque chose avant d'enregistrer",
       "submit": "Enregistrer la note"
     },
-    "deleteConfirm": {
-      "title": "Supprimer la note ?",
-      "message": "Cette note sera supprimée définitivement. Cette action est irréversible.",
-      "confirm": "Supprimer"
-    },
-    "createSuccess": "Note enregistrée",
     "createError": "Impossible d'enregistrer la note",
-    "updateSuccess": "Note mise à jour",
     "updateError": "Impossible de mettre à jour la note",
-    "duplicateSuccess": "Note dupliquée",
     "duplicateError": "Impossible de dupliquer la note",
     "deleteSuccess": "Note supprimée",
     "deleteError": "Impossible de supprimer la note"

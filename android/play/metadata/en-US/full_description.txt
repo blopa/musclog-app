@@ -1,9 +1,9 @@
 <b>Log your workouts and your food in one app: no account and no ads.</b>
-Musclog is a free, open source workout tracker and calorie counter. It suggests your next weight and reps from your last session, scans food barcodes, and works offline. Your logs are stored on your phone.
+Musclog is a free, open source workout tracker and calorie counter, built by one developer since 2024. It suggests your next weight and reps from your last session, scans food barcodes, and works offline. Your logs are stored on your phone.
 
 <b>Nothing locked away</b>
 • Unlimited workout routines and plans, and your full history.
-• Every chart, export and backup is included and free.
+• Every chart, export and backup is free.
 
 <b>Workout log and gym tracker</b>
 • Log sets, reps and weight in seconds, with a rest timer, warm-up sets, supersets and notes for every exercise.
@@ -11,7 +11,7 @@ Musclog is a free, open source workout tracker and calorie counter. It suggests 
 • Track effort with RPE or reps in reserve (RIR).
 • 870+ exercises with photos and target muscles, searchable in your language, or add your own.
 • Ready-made workout plans: Push Pull Legs, Upper/Lower, Full Body, PHUL, 5-day splits and short home or no-equipment routines. Or build your own weekly or rotating program.
-• Plate calculator for your gym's bar and plates, in kg or lb, per exercise if you like.
+• Plate calculator for your gym's bar and plates, in kg or lb.
 • Swap an exercise when a machine is busy or something hurts, and let Musclog remember what to avoid.
 • Import your history from Strong, Hevy or FitNotes.
 

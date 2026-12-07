@@ -29,8 +29,6 @@
     "mealDescriptionPlaceholder": "ej. Avena con plátano, 2 huevos, café con leche",
     "pasteNutritionDataPlaceholder": "Pega los datos de nutrición aquí...",
     "processing": "Procesando...",
-    "processingData": "Datos de nutrición importados con éxito.",
-    "processingDescription": "Descripción procesada con éxito.",
     "processingFailed": "No se pudieron procesar los datos. Por favor, comprueba el formato e inténtalo de nuevo.",
     "protein": "Proteínas",
     "retrospectiveExample": "ej. Desayuno: avena y plátano. Almuerzo: ensalada de pollo. Cena: pasta con verduras.",
@@ -119,7 +117,6 @@
       "addItem": "Añadir Artículo",
       "confirmAndLog": "Confirmar y Registrar Comida",
       "retake": "Volver a tomar",
-      "logged": "Comida registrada",
       "logError": "No se pudo registrar esta comida. Inténtalo de nuevo."
     },
     "index": {

@@ -23,8 +23,12 @@ const rice = () =>
     })
   );
 
-const logOn = (food: Food, day: number) =>
-  NutritionService.logFood(food.id, new Date(2026, 10, day, 12), 'lunch', 100);
+const logOn = async (food: Food, day: number) =>
+  (
+    await NutritionService.logFoods([
+      { foodId: food.id, date: new Date(2026, 10, day, 12), mealType: 'lunch', amount: 100 },
+    ])
+  )[0];
 
 describe('NutritionService.getMostRecentlyLoggedFoodId', () => {
   it('returns the food with the latest live log, and nothing for foods never logged', async () => {

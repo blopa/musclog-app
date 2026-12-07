@@ -19,8 +19,8 @@ export function PastTdeeWindowNote({
   return (
     <Text className={className}>
       {t('progress.pastTdeeWindow', {
-        start: format(startMs, 'MMM d, yyyy', { locale }),
-        end: format(endMs, 'MMM d, yyyy', { locale }),
+        start: format(startMs, 'PP', { locale }),
+        end: format(endMs, 'PP', { locale }),
       })}
     </Text>
   );

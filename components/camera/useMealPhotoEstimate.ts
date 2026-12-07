@@ -6,13 +6,10 @@ import {
   mealEstimateReview,
 } from '@/components/camera/mealEstimateReview';
 import type { CameraAiProcessing } from '@/components/camera/useCameraAiProcessing';
-import { useEnergyUnit } from '@/hooks/useEnergyUnit';
-import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { estimateNutritionFromPhoto } from '@/utils/coachMealEstimate';
 import { readFileAsStringAsync } from '@/utils/file';
 import { mealEstimateProgressLine } from '@/utils/mealEstimateProgress';
 import type { MealPhotoContext } from '@/utils/mealPhotoContext';
-import { showSnackbar } from '@/utils/snackbarService';
 
 export type MealReview = MealEstimateReview & {
   photoUri: string;
@@ -29,8 +26,6 @@ type Submission = {
 
 export function useMealPhotoEstimate({ run, setProgress }: CameraAiProcessing) {
   const { t } = useTranslation();
-  const { formatEnergyWithUnit } = useEnergyUnit();
-  const { formatRoundedDecimal } = useFormatAppNumber();
 
   return useCallback(
     async ({ photos, context, name, onEstimate, onError, onFailure }: Submission) => {
@@ -75,25 +70,12 @@ export function useMealPhotoEstimate({ run, setProgress }: CameraAiProcessing) {
             return t('food.aiCamera.aiAnalysisFailed');
           }
 
-          const { meal } = review;
-
-          showSnackbar(
-            'success',
-            t('food.aiCamera.analysisSuccess', {
-              name: meal.name,
-              kcal: formatEnergyWithUnit(meal.calories),
-              protein: formatRoundedDecimal(meal.protein, 2),
-              carbs: formatRoundedDecimal(meal.carbs, 2),
-              fat: formatRoundedDecimal(meal.fat, 2),
-            })
-          );
-
           onEstimate({ ...review, photoUri: photos[0] });
 
           return null;
         },
       });
     },
-    [run, setProgress, t, formatEnergyWithUnit, formatRoundedDecimal]
+    [run, setProgress, t]
   );
 }

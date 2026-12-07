@@ -141,13 +141,15 @@ export function TimePickerModal({
   );
 
   useEffect(() => {
-    if (visible) {
-      const id = setTimeout(() => {
-        scrollToHour(selectedHourIndex, false);
-        scrollToMinute(selectedMinuteIndex, false);
-      }, 100);
-      return () => clearTimeout(id);
+    if (!visible) {
+      return;
     }
+
+    const id = setTimeout(() => {
+      scrollToHour(selectedHourIndex, false);
+      scrollToMinute(selectedMinuteIndex, false);
+    }, 100);
+    return () => clearTimeout(id);
   }, [visible, selectedHourIndex, selectedMinuteIndex, scrollToHour, scrollToMinute]);
 
   const handleHourPress = (hour: string) => {

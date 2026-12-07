@@ -10,6 +10,7 @@ import { WorkoutMusclesDetails } from '@/components/WorkoutMusclesDetails';
 import { useChartCapture } from '@/hooks/useChartCapture';
 import { useTheme } from '@/hooks/useTheme';
 import { type BleWorkoutSample, readBleDataPointsFile } from '@/utils/bleWorkoutDataStorage';
+import { inBackground } from '@/utils/inBackground';
 import type { VolumeTrend } from '@/utils/volumeTrend';
 
 import { FullScreenModal } from './FullScreenModal';
@@ -41,18 +42,22 @@ function useSetRepCharts(sets: ExerciseSetRef[]): Map<string, LineChartDataPoint
     }
 
     let cancelled = false;
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    Promise.all(
-      sets.map(async (set) => {
-        const samples = await readBleDataPointsFile(set.id);
-        return { id: set.id, points: samples ? samplesToChartPoints(samples) : [] };
-      })
-    ).then((results) => {
-      if (!cancelled) {
+    inBackground(
+      Promise.all(
+        sets.map(async (set) => {
+          const samples = await readBleDataPointsFile(set.id);
+          return { id: set.id, points: samples ? samplesToChartPoints(samples) : [] };
+        })
+      ).then((results) => {
+        if (cancelled) {
+          return;
+        }
+
         setCharts(new Map(results.map((r) => [r.id, r.points])));
         setLoadedKey(key);
-      }
-    });
+      }),
+      'WorkoutMusclesModal.loadBleSamples'
+    );
 
     return () => {
       cancelled = true;

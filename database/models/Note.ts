@@ -36,4 +36,12 @@ export default class Note extends Model {
       record.updatedAt = Date.now();
     });
   }
+
+  @writer
+  async restoreDeleted(): Promise<void> {
+    await this.update((record) => {
+      record.deletedAt = undefined;
+      record.updatedAt = Date.now();
+    });
+  }
 }

@@ -23,6 +23,7 @@ import { type LiftingExperience } from '@/database/models/User';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
 import { type ActivityLevel } from '@/utils/aiOnboarding/contract';
+import { inBackground } from '@/utils/inBackground';
 import { mergePersonalizedSetup, readPersonalizedSetup } from '@/utils/onboardingDraft';
 import { PERSONALIZED_SETUP_STEPS, PERSONALIZED_STEP } from '@/utils/onboardingRoutes';
 import { setCurrentOnboardingStep } from '@/utils/onboardingService';
@@ -175,20 +176,22 @@ export default function PersonalizedExperienceScreen() {
 
   useEffect(() => {
     let cancelled = false;
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    readPersonalizedSetup().then((saved) => {
-      if (cancelled) {
-        return;
-      }
+    inBackground(
+      readPersonalizedSetup().then((saved) => {
+        if (cancelled) {
+          return;
+        }
 
-      if (saved.liftingExperience) {
-        setExperience(saved.liftingExperience);
-      }
+        if (saved.liftingExperience) {
+          setExperience(saved.liftingExperience);
+        }
 
-      if (saved.activityLevel) {
-        setActivityLevel(saved.activityLevel);
-      }
-    });
+        if (saved.activityLevel) {
+          setActivityLevel(saved.activityLevel);
+        }
+      }),
+      'PersonalizedExperienceScreen.readPersonalizedSetup'
+    );
 
     return () => {
       cancelled = true;

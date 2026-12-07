@@ -159,6 +159,18 @@ function checkSummaryCard(palette, themeColors) {
   });
 }
 
+function checkSnackbar(themeColors) {
+  const { surface, ...inks } = themeColors.snackbar;
+
+  return Object.entries(inks).flatMap(([ink, value]) => {
+    const ratio = contrast(value, surface);
+
+    return ratio < AA_NORMAL
+      ? [`below AA        ${ratio.toFixed(2)}:1  snackbar.${ink} on the snackbar`]
+      : [];
+  });
+}
+
 function checkLegends(themeColors) {
   const found = [];
   for (const [set, paths] of Object.entries(LEGENDS)) {
@@ -279,6 +291,7 @@ function auditTheme(themeId) {
     ...checkLadder(palette),
     ...checkInk(palette),
     ...checkSummaryCard(palette, themeColors),
+    ...checkSnackbar(themeColors),
     ...checkLegends(themeColors),
   ];
 }

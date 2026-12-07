@@ -10,6 +10,7 @@ import { useCurrentNutritionGoal } from '@/hooks/useCurrentNutritionGoal';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useTheme } from '@/hooks/useTheme';
 import { convertEatingPhaseToUI, type EatingPhaseUI } from '@/types/EatingPhaseUI';
+import { formatDateRangeLabel } from '@/utils/formatDateLabels';
 import { normalizeNutritionGoalTargetWeight } from '@/utils/nutritionGoalHelpers';
 
 interface GoalHistoryItem {
@@ -87,7 +88,7 @@ export function NutritionGoalsTabContent({
       bmi: current.targetBmi,
       ffmi: current.targetFfmi,
       goalDate: current.targetDate
-        ? format(new Date(current.targetDate), 'MMM d, yyyy', { locale: dateFnsLocale })
+        ? format(new Date(current.targetDate), 'PP', { locale: dateFnsLocale })
         : undefined,
       isDynamic: current.isDynamic,
     };
@@ -100,11 +101,7 @@ export function NutritionGoalsTabContent({
         .map((goal) => {
           const startDate = new Date(goal.createdAt);
           const endDate = goal.effectiveUntil ? new Date(goal.effectiveUntil) : new Date();
-          const dateRange =
-            format(startDate, 'MMM d', { locale: dateFnsLocale }) ===
-            format(endDate, 'MMM d', { locale: dateFnsLocale })
-              ? format(startDate, 'MMM d, yyyy', { locale: dateFnsLocale })
-              : `${format(startDate, 'MMM d', { locale: dateFnsLocale })} - ${format(endDate, 'MMM d, yyyy', { locale: dateFnsLocale })}`;
+          const dateRange = formatDateRangeLabel(startDate, endDate, dateFnsLocale);
 
           const display: GoalHistoryItem = {
             id: goal.id,

@@ -45,7 +45,6 @@
     "addAll": "Aggiungi tutti",
     "confirmTrackSameAsYesterdayTitle": "Registrare questi alimenti?",
     "confirmTrackSameAsYesterdayMessage": "Sei sicuro di voler registrare questi alimenti per {{meal}} di oggi?",
-    "sameAsYesterdaySuccess": "Alimenti registrati con successo",
     "sameAsYesterdayError": "Impossibile registrare alcuni alimenti",
     "errorLoadingAPI": "Impossibile caricare i risultati da Open Food Facts",
     "errorLoadingUSDA": "Impossibile caricare i risultati da USDA",

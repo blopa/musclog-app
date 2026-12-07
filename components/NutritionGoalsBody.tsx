@@ -48,6 +48,7 @@ import {
   resolveDynamicGoalPreview,
   resolveGoalTrajectoryCalories,
 } from '@/utils/dynamicNutritionTarget';
+import { inBackground } from '@/utils/inBackground';
 import {
   bmiFromWeightAndHeightM,
   calculateMacros,
@@ -128,6 +129,18 @@ type NutritionGoalsModalBodyProps = {
   showGoalStartDate?: boolean;
   hideEatingPhase?: boolean;
 };
+
+function targetModeFromValue(value: string): 'manual' | 'daily' | 'weekly' {
+  if (value === 'weekly') {
+    return 'weekly';
+  }
+
+  if (value === 'daily') {
+    return 'daily';
+  }
+
+  return 'manual';
+}
 
 function getMacroInsight(
   proteinPercentage: number,
@@ -388,52 +401,52 @@ export function NutritionGoalsBody({
   };
 
   useEffect(() => {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    UserMetricService.getLatest('height').then((metric) => {
-      if (!metric) {
-        return;
-      }
+    inBackground(
+      UserMetricService.getLatest('height').then(async (metric) => {
+        if (!metric) {
+          return;
+        }
 
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      metric.getDecrypted().then((dec) => {
+        const dec = await metric.getDecrypted();
         if (dec == null) {
           return;
         }
 
         const cm = storedHeightToCm(dec.value, dec.unit);
         setUserHeightM(convert(cm, 'cm').to('m') as number);
-      });
-    });
+      }),
+      'NutritionGoalsBody.loadHeight'
+    );
   }, []);
 
   useEffect(() => {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    UserMetricService.getLatest('weight').then((metric) => {
-      if (!metric) {
-        return;
-      }
+    inBackground(
+      UserMetricService.getLatest('weight').then(async (metric) => {
+        if (!metric) {
+          return;
+        }
 
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      metric.getDecrypted().then((dec) => {
+        const dec = await metric.getDecrypted();
         if (dec != null) {
           setLatestWeightKg(storedWeightToKg(dec.value, dec.unit));
         }
-      });
-    });
+      }),
+      'NutritionGoalsBody.loadWeight'
+    );
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    UserMetricService.getLatest('body_fat').then((metric) => {
-      if (!metric) {
-        return;
-      }
+    inBackground(
+      UserMetricService.getLatest('body_fat').then(async (metric) => {
+        if (!metric) {
+          return;
+        }
 
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      metric.getDecrypted().then((dec) => {
+        const dec = await metric.getDecrypted();
         if (dec != null) {
           setLatestBodyFatPercent(dec.value);
         }
-      });
-    });
+      }),
+      'NutritionGoalsBody.loadBodyFat'
+    );
   }, []);
 
   const { user } = useUser();
@@ -808,9 +821,7 @@ export function NutritionGoalsBody({
               { label: t('nutritionGoals.modeOptions.weekly'), value: 'weekly' },
             ]}
             value={targetMode}
-            onValueChange={(val) =>
-              setTargetMode(val === 'weekly' ? 'weekly' : val === 'daily' ? 'daily' : 'manual')
-            }
+            onValueChange={(val) => setTargetMode(targetModeFromValue(val))}
           />
           <Text className="px-1 text-sm text-text-secondary">
             {t(`nutritionGoals.modeHints.${targetMode}`)}
@@ -825,18 +836,18 @@ export function NutritionGoalsBody({
               backgroundColor: theme.colors.accent.primary10,
             }}
           >
-            {previewUnavailable ? (
-              previewState.status === 'error' ? (
-                <View>
-                  <Text accessibilityRole="alert" className="text-sm text-text-secondary">
-                    {t('common.error')}
-                  </Text>
-                  <Button label={t('snackbar.retry')} onPress={retryPreview} />
-                </View>
-              ) : (
-                <Text className="text-sm text-text-secondary">{t('common.loading')}</Text>
-              )
-            ) : (
+            {previewUnavailable && previewState.status === 'error' ? (
+              <View>
+                <Text accessibilityRole="alert" className="text-sm text-text-secondary">
+                  {t('common.error')}
+                </Text>
+                <Button label={t('snackbar.retry')} onPress={retryPreview} />
+              </View>
+            ) : null}
+            {previewUnavailable && previewState.status !== 'error' ? (
+              <Text className="text-sm text-text-secondary">{t('common.loading')}</Text>
+            ) : null}
+            {previewUnavailable ? null : (
               <Text className="text-sm text-text-secondary">
                 {t('nutritionGoals.dynamicInfo', {
                   kcal: formatEnergyWithUnit(effectiveCalories),

@@ -1,11 +1,18 @@
 import type { WitMotionLinkEnd } from '@/modules/witmotion-ble/src/types';
 import type { LinkState, LinkStatePhase } from '@/utils/devices/linkMachine';
 import {
+  attemptIdOf,
+  batteryPercentOf,
   deviceStatus,
+  failureOf,
+  fixableBlockerOf,
   INITIAL_LINK_STATE,
   isLinkInProgress,
   isLinked,
+  isReceiving,
+  linkForDevice,
   linkReducer,
+  wantedTimers,
 } from '@/utils/devices/linkMachine';
 
 const DEVICE = 'device-a';
@@ -242,8 +249,21 @@ describe('linkReducer adapter', () => {
       wanted: true,
     });
     const next = linkReducer(blocked, { type: 'adapter', state: 'poweredOn', wanted: true });
-    expect(next.phase).toBe('reconnecting');
-    expect(next.blockedBy).toBeNull();
+    expect(next).toEqual({
+      phase: 'reconnecting',
+      deviceId: DEVICE,
+      lastError: null,
+      attemptId: ATTEMPT,
+      isOverdue: false,
+    });
+  });
+
+  it('goes idle when powered on after a failure that left no attempt to resume', () => {
+    const failed = withState({ phase: 'failed', deviceId: DEVICE, failure: 'scanFailed' });
+    const off = linkReducer(failed, { type: 'adapter', state: 'poweredOff', wanted: true });
+    expect(off).toMatchObject({ phase: 'blocked', blockedBy: 'poweredOff', attemptId: null });
+    const on = linkReducer(off, { type: 'adapter', state: 'poweredOn', wanted: true });
+    expect(on).toEqual({ phase: 'idle', deviceId: DEVICE, lastError: null });
   });
 
   it('goes idle when powered on after poweredOff and not wanted', () => {
@@ -253,9 +273,7 @@ describe('linkReducer adapter', () => {
       wanted: true,
     });
     const next = linkReducer(blocked, { type: 'adapter', state: 'poweredOn', wanted: false });
-    expect(next.phase).toBe('idle');
-    expect(next.attemptId).toBeNull();
-    expect(next.deviceId).toBe(DEVICE);
+    expect(next).toEqual({ phase: 'idle', deviceId: DEVICE, lastError: null });
   });
 
   it('stays stopped through powered off and back on', () => {
@@ -308,10 +326,11 @@ describe('linkReducer stop and release', () => {
       attemptId: ATTEMPT,
       receiving: true,
     });
-    const next = linkReducer(ready, { type: 'stop' });
-    expect(next.phase).toBe('stopped');
-    expect(next.attemptId).toBeNull();
-    expect(next.receiving).toBe(false);
+    expect(linkReducer(ready, { type: 'stop' })).toEqual({
+      phase: 'stopped',
+      deviceId: DEVICE,
+      lastError: null,
+    });
   });
 
   const phases: LinkStatePhase[] = [
@@ -334,13 +353,63 @@ describe('linkReducer stop and release', () => {
       batteryPercent: 70,
       receiving: true,
     });
-    const next = linkReducer(state, { type: 'release' });
-    expect(next.phase).toBe('idle');
-    expect(next.deviceId).toBe(DEVICE);
-    expect(next.lastError).toBe('linkLost');
-    expect(next.attemptId).toBeNull();
-    expect(next.batteryPercent).toBeNull();
-    expect(next.receiving).toBe(false);
+    expect(linkReducer(state, { type: 'release' })).toEqual({
+      phase: 'idle',
+      deviceId: DEVICE,
+      lastError: 'linkLost',
+    });
+  });
+});
+
+describe('wantedTimers', () => {
+  it.each([
+    ['idle', []],
+    ['stopped', []],
+    ['failed', []],
+    ['blocked', []],
+    ['connecting', ['connect', 'overdue']],
+    ['reconnecting', ['connect', 'overdue']],
+    ['preparing', ['data', 'receiving']],
+    ['ready', ['receiving']],
+  ] as const)('wants %s to run %j', (phase, timers) => {
+    expect([...wantedTimers(withState({ phase, isOverdue: false })).values()].sort()).toEqual(
+      [...timers].sort()
+    );
+  });
+
+  it('stops the overdue clock once a waiting state is overdue', () => {
+    const overdue = withState({ phase: 'reconnecting', isOverdue: true });
+    expect([...wantedTimers(overdue)]).toEqual(['connect']);
+  });
+});
+
+describe('selectors', () => {
+  const ready = withState({
+    phase: 'ready',
+    deviceId: DEVICE,
+    attemptId: ATTEMPT,
+    receiving: true,
+    batteryPercent: 64,
+  });
+
+  it('reads attempt, receiving and battery only from states that carry them', () => {
+    expect(attemptIdOf(ready)).toBe(ATTEMPT);
+    expect(isReceiving(ready)).toBe(true);
+    expect(batteryPercentOf(ready)).toBe(64);
+    expect(attemptIdOf(INITIAL_LINK_STATE)).toBeNull();
+    expect(isReceiving(INITIAL_LINK_STATE)).toBe(false);
+    expect(batteryPercentOf(INITIAL_LINK_STATE)).toBeNull();
+  });
+
+  it('reports a failure only while failed', () => {
+    expect(failureOf(withState({ phase: 'failed', failure: 'scanFailed' }))).toBe('scanFailed');
+    expect(failureOf(ready)).toBeNull();
+  });
+
+  it('offers only a blocker the person can fix', () => {
+    expect(fixableBlockerOf(withState({ phase: 'blocked', blockedBy: 'access' }))).toBe('access');
+    expect(fixableBlockerOf(withState({ phase: 'blocked', blockedBy: 'unsupported' }))).toBeNull();
+    expect(fixableBlockerOf(ready)).toBeNull();
   });
 });
 
@@ -439,5 +508,50 @@ describe('deviceStatus', () => {
     expect(deviceStatus(withState({ phase: 'idle', deviceId: DEVICE }), DEVICE)).toBe(
       'notConnected'
     );
+  });
+});
+
+describe('linkForDevice', () => {
+  const ready = withState({
+    phase: 'ready',
+    deviceId: DEVICE,
+    attemptId: ATTEMPT,
+    receiving: true,
+    batteryPercent: 64,
+    lastError: 'linkLost',
+  });
+
+  it('reports this device from the link', () => {
+    expect(linkForDevice(ready, DEVICE)).toEqual({
+      status: 'ready',
+      isConnectedOrTrying: true,
+      blockedBy: null,
+      batteryPercent: 64,
+      receiving: true,
+      lastError: 'linkLost',
+    });
+  });
+
+  it('reports a fixable blocker for this device', () => {
+    const blocked = withState({ phase: 'blocked', deviceId: DEVICE, blockedBy: 'access' });
+    expect(linkForDevice(blocked, DEVICE)).toEqual({
+      status: 'needsAccess',
+      isConnectedOrTrying: false,
+      blockedBy: 'access',
+      batteryPercent: null,
+      receiving: false,
+      lastError: null,
+    });
+  });
+
+  it('reports nothing about another device', () => {
+    expect(linkForDevice(ready, 'device-b')).toEqual({
+      status: 'notConnected',
+      isConnectedOrTrying: false,
+      blockedBy: null,
+      batteryPercent: null,
+      receiving: false,
+      lastError: null,
+    });
   });
 });

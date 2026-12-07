@@ -43,7 +43,7 @@ import { WorkoutDetailsMenu } from '@/components/WorkoutDetailsMenu';
 import { GENERATE_MY_WORKOUTS } from '@/constants/chat';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { useSnackbar } from '@/context/SnackbarContext';
-import { database, WorkoutLog, WorkoutTemplate } from '@/database';
+import { WorkoutLog } from '@/database';
 import { WorkoutPlanService } from '@/database/services/WorkoutPlanService';
 import { ActiveWorkoutExistsError, WorkoutService } from '@/database/services/WorkoutService';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
@@ -58,8 +58,11 @@ import { useWorkoutsVoiceActions } from '@/hooks/useWorkoutsVoiceActions';
 import { useWorkoutTemplateDetails } from '@/hooks/useWorkoutTemplateDetails';
 import { useWorkoutTemplates } from '@/hooks/useWorkoutTemplates';
 import { clearActiveWorkoutLogId } from '@/utils/activeWorkoutStorage';
+import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
+import { showUndoSnackbar } from '@/utils/undoSnackbar';
 import { parseWorkoutReminderParams } from '@/utils/workoutReminderExplainer';
 
 interface PreviewTarget {
@@ -136,8 +139,6 @@ export default function WorkoutsScreen() {
     'workout',
     showExternalPlan
   );
-  const [isDeleteConfirmationVisible, setIsDeleteConfirmationVisible] = useState(false);
-  const [isDeletingWorkoutTemplate, setIsDeletingWorkoutTemplate] = useState(false);
   const [isCreateFromTemplateConfirmationVisible, setIsCreateFromTemplateConfirmationVisible] =
     useState(false);
   const [isCreatingWorkoutsFromTemplate, setIsCreatingWorkoutsFromTemplate] = useState(false);
@@ -162,8 +163,10 @@ export default function WorkoutsScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      WorkoutService.getActiveWorkout().then(setInterruptedWorkoutLog);
+      inBackground(
+        WorkoutService.getActiveWorkout().then(setInterruptedWorkoutLog),
+        'WorkoutsScreen.getActiveWorkout'
+      );
     }, [])
   );
 
@@ -172,30 +175,31 @@ export default function WorkoutsScreen() {
 
   const handleActiveWorkoutExists = useCallback(() => {
     showSnackbar('error', t('workouts.interruptedSession.alreadyActive'));
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    WorkoutService.getActiveWorkout().then(setInterruptedWorkoutLog);
+    inBackground(
+      WorkoutService.getActiveWorkout().then(setInterruptedWorkoutLog),
+      'WorkoutsScreen.getActiveWorkout'
+    );
   }, [showSnackbar, t]);
 
-  const handleConfirmDeleteWorkout = useCallback(async () => {
-    if (!selectedWorkoutId) {
-      return;
-    }
+  const handleDeleteWorkout = useCallback(
+    async (templateId: string) => {
+      try {
+        await WorkoutTemplateService.deleteTemplate(templateId);
+      } catch (err) {
+        console.error('Error deleting workout:', err);
+        showSnackbar('error', t('workouts.deleteError'));
+        return;
+      }
 
-    setIsDeletingWorkoutTemplate(true);
-    await flushLoadingPaint();
-    try {
-      const template = await database
-        .get<WorkoutTemplate>('workout_templates')
-        .find(selectedWorkoutId);
-      await template.markAsDeleted();
-      showSnackbar('success', t('workouts.deleteSuccess'));
-    } catch (err) {
-      console.error('Error deleting workout:', err);
-      showSnackbar('error', t('workouts.deleteError'));
-    } finally {
-      setIsDeletingWorkoutTemplate(false);
-    }
-  }, [selectedWorkoutId, showSnackbar, t]);
+      confirmHaptic();
+      showUndoSnackbar({
+        message: t('workouts.deleteSuccess'),
+        undo: () => WorkoutTemplateService.restoreTemplate(templateId),
+        context: 'workouts.restoreTemplate',
+      });
+    },
+    [showSnackbar, t]
+  );
 
   const {
     template: previewTemplate,
@@ -228,8 +232,7 @@ export default function WorkoutsScreen() {
           return;
         }
 
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(err, 'workouts.handleStartWorkout', {
+        void handleError(err, 'workouts.handleStartWorkout', {
           snackbarMessage: t('errors.somethingWentWrong'),
         });
       }
@@ -358,7 +361,11 @@ export default function WorkoutsScreen() {
                 onArchiveWorkout={async (templateId) => {
                   try {
                     await WorkoutTemplateService.archiveTemplate(templateId);
-                    showSnackbar('success', t('workouts.archiveSuccess'));
+                    showUndoSnackbar({
+                      message: t('workouts.archiveSuccess'),
+                      undo: () => WorkoutTemplateService.unarchiveTemplate(templateId),
+                      context: 'workouts.unarchive',
+                    });
                   } catch (err) {
                     console.error('Error archiving workout:', err);
                     showSnackbar('error', t('workouts.archiveError'));
@@ -406,7 +413,6 @@ export default function WorkoutsScreen() {
               setEditingTemplateId(newTemplate.id);
               setIsCreateWorkoutModalVisible(true);
               setIsMenuVisible(false);
-              showSnackbar('success', t('workouts.duplicateSuccess'));
             } catch (err) {
               console.error('Error duplicating workout:', err);
               showSnackbar('error', t('workouts.duplicateError'));
@@ -424,7 +430,9 @@ export default function WorkoutsScreen() {
           }}
           onDelete={() => {
             setIsMenuVisible(false);
-            setIsDeleteConfirmationVisible(true);
+            if (selectedWorkoutId) {
+              void handleDeleteWorkout(selectedWorkoutId);
+            }
           }}
           onPreview={() => {
             if (selectedWorkoutId) {
@@ -548,17 +556,8 @@ export default function WorkoutsScreen() {
                   return;
                 }
 
-                const created =
-                  await WorkoutTemplateService.createWorkoutsFromJsonTemplate(rawTemplate);
-                showSnackbar(
-                  'success',
-                  created.plan
-                    ? t('workouts.createFromTemplate.successMessageWithPlan', {
-                        planName: created.plan.name,
-                        count: created.templates.length,
-                      })
-                    : t('workouts.createFromTemplate.successMessage')
-                );
+                await WorkoutTemplateService.createWorkoutsFromJsonTemplate(rawTemplate);
+                confirmHaptic();
                 setIsBrowseTemplatesVisible(false);
               } catch (error) {
                 console.error('Error creating workouts from template:', error);
@@ -575,16 +574,6 @@ export default function WorkoutsScreen() {
           />
         </BrowseTemplatesModal>
         <ConfirmationModal
-          visible={isDeleteConfirmationVisible}
-          onClose={() => setIsDeleteConfirmationVisible(false)}
-          onConfirm={handleConfirmDeleteWorkout}
-          title={t('workouts.deleteConfirmation.title')}
-          message={t('workouts.deleteConfirmation.message', { name: selectedWorkoutName })}
-          confirmLabel={t('workouts.delete')}
-          variant="destructive"
-          isLoading={isDeletingWorkoutTemplate}
-        />
-        <ConfirmationModal
           visible={isDiscardInterruptedConfirmVisible}
           onClose={() => setIsDiscardInterruptedConfirmVisible(false)}
           onConfirm={async () => {
@@ -600,8 +589,7 @@ export default function WorkoutsScreen() {
               setTodayCardRefreshKey((key) => key + 1);
             } catch (err) {
               console.error('Error discarding interrupted workout:', err);
-              // eslint-disable-next-line @typescript-eslint/no-floating-promises
-              handleError(err, 'workouts.discardInterrupted');
+              void handleError(err, 'workouts.discardInterrupted');
               showSnackbar('error', t('errors.somethingWentWrong'));
             } finally {
               setIsDiscardingInterrupted(false);
@@ -732,7 +720,7 @@ export default function WorkoutsScreen() {
             setIsDeletingPlan(true);
             try {
               await WorkoutPlanService.deletePlan(selectedPlanId);
-              showSnackbar('success', t('workouts.plans.deleteSuccess'));
+              confirmHaptic();
             } catch (error) {
               await handleError(error, 'workouts.deletePlan', {
                 snackbarMessage: t('workouts.plans.deleteError'),

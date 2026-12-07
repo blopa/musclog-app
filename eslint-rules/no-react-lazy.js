@@ -20,59 +20,61 @@ module.exports = {
       VariableDeclarator(node) {
         // Check if it's a lazy call
         if (
-          node.init &&
-          node.init.type === 'CallExpression' &&
-          node.init.callee.type === 'Identifier' &&
-          node.init.callee.name === 'lazy' &&
-          node.id.type === 'Identifier'
+          !node.init ||
+          node.init.type !== 'CallExpression' ||
+          node.init.callee.type !== 'Identifier' ||
+          node.init.callee.name !== 'lazy' ||
+          node.id.type !== 'Identifier'
         ) {
-          const componentName = node.id.name;
-          const lazyCall = node.init;
+          return;
+        }
 
-          // Extract the import path from lazy(() => import('path'))
+        const componentName = node.id.name;
+        const lazyCall = node.init;
+
+        // Extract the import path from lazy(() => import('path'))
+        if (
+          lazyCall.arguments.length > 0 &&
+          lazyCall.arguments[0].type === 'ArrowFunctionExpression'
+        ) {
+          const arrowFunc = lazyCall.arguments[0];
+          let importPath = null;
+          let isNamedExport = false;
+
+          // Check if it's: () => import('path')
           if (
-            lazyCall.arguments.length > 0 &&
-            lazyCall.arguments[0].type === 'ArrowFunctionExpression'
+            arrowFunc.body.type === 'ImportExpression' ||
+            (arrowFunc.body.type === 'CallExpression' && arrowFunc.body.callee.type === 'Import')
           ) {
-            const arrowFunc = lazyCall.arguments[0];
-            let importPath = null;
-            let isNamedExport = false;
-
-            // Check if it's: () => import('path')
+            const importCall =
+              arrowFunc.body.type === 'ImportExpression' ? arrowFunc.body : arrowFunc.body;
+            importPath = importCall.arguments?.[0]?.value || importCall.source?.value;
+            isNamedExport = false;
+          }
+          // Check if it's: () => import('path').then(({ Name }) => ({ default: Name }))
+          else if (
+            arrowFunc.body.type === 'CallExpression' &&
+            arrowFunc.body.callee.type === 'MemberExpression' &&
+            arrowFunc.body.callee.property.name === 'then'
+          ) {
+            const importCall = arrowFunc.body.callee.object;
             if (
-              arrowFunc.body.type === 'ImportExpression' ||
-              (arrowFunc.body.type === 'CallExpression' && arrowFunc.body.callee.type === 'Import')
+              importCall.type === 'ImportExpression' ||
+              (importCall.type === 'CallExpression' && importCall.callee.type === 'Import')
             ) {
-              const importCall =
-                arrowFunc.body.type === 'ImportExpression' ? arrowFunc.body : arrowFunc.body;
               importPath = importCall.arguments?.[0]?.value || importCall.source?.value;
-              isNamedExport = false;
+              isNamedExport = true;
             }
-            // Check if it's: () => import('path').then(({ Name }) => ({ default: Name }))
-            else if (
-              arrowFunc.body.type === 'CallExpression' &&
-              arrowFunc.body.callee.type === 'MemberExpression' &&
-              arrowFunc.body.callee.property.name === 'then'
-            ) {
-              const importCall = arrowFunc.body.callee.object;
-              if (
-                importCall.type === 'ImportExpression' ||
-                (importCall.type === 'CallExpression' && importCall.callee.type === 'Import')
-              ) {
-                importPath = importCall.arguments?.[0]?.value || importCall.source?.value;
-                isNamedExport = true;
-              }
-            }
+          }
 
-            if (importPath) {
-              lazyImports.push({
-                node,
-                componentName,
-                importPath,
-                isNamedExport,
-                variableDeclaration: node.parent,
-              });
-            }
+          if (importPath) {
+            lazyImports.push({
+              node,
+              componentName,
+              importPath,
+              isNamedExport,
+              variableDeclaration: node.parent,
+            });
           }
         }
       },

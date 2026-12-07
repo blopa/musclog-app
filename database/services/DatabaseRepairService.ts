@@ -212,8 +212,7 @@ async function reindexTables(tableNames: readonly string[]): Promise<boolean> {
     });
     return true;
   } catch (error) {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    handleError(error, 'DatabaseRepairService.reindexTables');
+    void handleError(error, 'DatabaseRepairService.reindexTables');
     return false;
   }
 }
@@ -289,8 +288,7 @@ async function softDeleteRootRecords(
       const deletedSetIds = collectByTable.get('workout_log_sets') ?? [];
       void deleteBleDataPointsFiles(deletedSetIds).catch(() => {});
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'DatabaseRepairService.softDeleteRootRecords');
+      void handleError(error, 'DatabaseRepairService.softDeleteRootRecords');
     }
   }
 
@@ -391,8 +389,7 @@ export class DatabaseRepairService {
 
     const promise = runRepair(error, descriptor)
       .catch((repairError) => {
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        handleError(repairError, 'DatabaseRepairService.repairIfNeeded');
+        void handleError(repairError, 'DatabaseRepairService.repairIfNeeded');
         return {
           attempted: true,
           repaired: false,
@@ -410,22 +407,39 @@ export class DatabaseRepairService {
   }
 }
 
-export async function retryAfterRepair<T>(
-  error: unknown,
-  descriptor: TableGroupDescriptor,
-  retry: () => Promise<T>
-): Promise<T | undefined> {
-  const repair = await DatabaseRepairService.repairIfNeeded(error, descriptor);
+type RepairRetryOptions = {
+  onRepaired?: (deletedRootIds: string[]) => Promise<void>;
+};
 
-  if (!repair.attempted || (!repair.reindexed && repair.deletedRootIds.length === 0)) {
-    return undefined;
-  }
-
+export async function withRepair<T>(
+  descriptors: TableGroupDescriptor | readonly TableGroupDescriptor[],
+  run: () => Promise<T>,
+  { onRepaired }: RepairRetryOptions = {}
+): Promise<T> {
   try {
-    return await retry();
-  } catch (retryError) {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    handleError(retryError, 'DatabaseRepairService.retryAfterRepair');
-    return undefined;
+    return await run();
+  } catch (error) {
+    const repairs = await Promise.all(
+      [descriptors]
+        .flat()
+        .map((descriptor) => DatabaseRepairService.repairIfNeeded(error, descriptor))
+    );
+
+    const changedSomething = repairs.some(
+      (repair) => repair.attempted && (repair.reindexed || repair.deletedRootIds.length > 0)
+    );
+
+    if (!changedSomething) {
+      throw error;
+    }
+
+    await onRepaired?.(repairs.flatMap((repair) => repair.deletedRootIds));
+
+    try {
+      return await run();
+    } catch (retryError) {
+      void handleError(retryError, 'DatabaseRepairService.withRepair');
+      throw error;
+    }
   }
 }

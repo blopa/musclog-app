@@ -2395,6 +2395,38 @@ Sentry WORKOUT-MP, fatal on Android: `IllegalStateException: Cannot locate windo
 
 **Root causes:** (1) the JS client kept status and live data in one store, and every 250 ms batch replaced it, so every `useWitMotion` consumer re-rendered, including the whole workout session; a 1 Hz blink interval did the same while recording. (2) Native state snapshots carried no attempt identity and Android emitted a brief `idle` before `connecting`, so a late callback of an earlier attempt could be taken for the current one. (3) On iOS `connect()` created the `CBCentralManager` and called `retrievePeripherals`/`connect` while it was still `.unknown`, and CoreBluetooth ignores commands until `.poweredOn`, so the first workout after a launch could fail its only attempt; the iOS power alert also showed on top of ours. (4) Android closed the GATT on any disconnect and nothing re-armed it. (5) Scanning ran while a sensor was connected.
 
-**Fix:** `services/devices/sensorLink.ts` is the one owner of connection policy (workout, detail and setup are owners; the last release disconnects; app launch never connects), driven by the pure `utils/devices/linkMachine.ts` and an attempt id on every native event; the OS holds a pending connection (Android `autoConnect`, iOS `connect` without a timeout) re-armed natively on loss, with no JS retry loop (iOS suspends JS timers). Status is a `useSyncExternalStore` (`useSensorLink`), live data never reaches React state, and the blink interval is gone. iOS builds its manager lazily and waits for `.poweredOn`, shows no system power alert, and `watchAdapter` never prompts for access. A saved sensor is written only after the tilt check confirms it (`BleDeviceService.save` reads inside its writer), and a restored iOS identifier that can no longer be retrieved is repaired with "Set up again". A recording whose link ends is saved as `incomplete` with no chart points (`onLinkEnded` is called from the transport event, not from rendered state). The native `OnDestroy` guards and the lazy module are unchanged: `hooks/__tests__/useWitMotionLazy.test.ts` also pins that importing and reading `sensorLink` leaves the module asleep.
+**Fix:** `services/devices/sensorLink.ts` is the one owner of connection policy (workout, detail and setup are owners; the last release disconnects; app launch never connects), driven by the pure `utils/devices/linkMachine.ts` and an attempt id on every native event; the OS holds a pending connection (Android `autoConnect`, iOS `connect` without a timeout) re-armed natively on loss, with no JS retry loop (iOS suspends JS timers). Status is a `useSyncExternalStore` (`useSensorLink`) that reads selectors of the link state (`isReceiving`, `batteryPercentOf`, `failureOf`, `fixableBlockerOf`), live data never reaches React state, and the blink interval is gone. iOS builds its manager lazily and waits for `.poweredOn`, shows no system power alert, and `watchAdapter` never prompts for access. A saved sensor is written only after the tilt check confirms it (`BleDeviceService.save` reads inside its writer), and a restored iOS identifier that can no longer be retrieved is repaired with "Set up again". A recording whose link ends is saved as `incomplete` with no chart points (`onLinkEnded` is called from the transport event, not from rendered state). The native `OnDestroy` guards and the lazy module are unchanged: `hooks/__tests__/useWitMotionLazy.test.ts` also pins that importing and reading `sensorLink` leaves the module asleep.
 
 **Not verified here:** the Swift half does not compile on Linux and nothing was run on a sensor; the hardware gates are in `docs/RESEARCH.md` → Bluetooth sensor link.
+
+## The web snackbar layer swallowed taps on the navigation bar (2026-12-07)
+
+**Symptom:** on the web, the bottom navigation bar stopped responding to taps after snackbars were moved above it. Nothing was visible on top of it.
+
+**Root cause:** the web snackbar dock in `context/SnackbarContext.tsx` is a `fixed` layer at the bottom of the screen that should let taps through everywhere except on a snackbar. It set `pointerEvents: 'box-none'` inside its `style`, which react-native-web 0.21 writes out as the CSS `pointer-events: box-none`. That is not a CSS value, so the browser ignored it and the layer caught every tap. The bug was always there, but the layer used to be only its bottom padding tall (16 px, below the tab labels); padding it by the navigation bar's height made it cover the whole bar.
+
+**Fix:** pass `pointerEvents="box-none"` as a prop, which react-native-web turns into real CSS (`none` on the layer, `auto` on its children). Use the prop, not a style key, for any web layer that must let taps through.
+
+**Guard:** `components/__tests__/SnackbarProvider.dom.test.tsx` ("lets taps through the dock it floats in") reads the computed `pointer-events` of the dock and fails on the style form.
+
+## A Gemini failure reached Sentry without its status (2026-12-07)
+
+**Symptom:** Sentry WORKOUT-NC, `ApiError: {"error":{…}}` with context `coachAI.generateMealPlan` (three events in an hour on 2.19.14+381). Nothing in the event said which HTTP error Gemini had answered, so an outage and a request the app got wrong could not be told apart.
+
+**Root cause:** `@google/genai`'s `ApiError` message is the JSON body of the failed response, and `scrubErrorText` replaces every `{…}` body. A 503 `UNAVAILABLE` (Google's outage, which `withLlmRetry` has already retried three times when it surfaces) and a 400 `INVALID_ARGUMENT` (a bad request) therefore arrived as the same text in the same issue.
+
+**Fix:** `reportAiError` attaches two Sentry tags through `handleError`'s `tags` option, built by `aiErrorTags` (`utils/aiErrors.ts`): `ai_http_status` (the error's numeric HTTP status) and `ai_api_status` (Google's status name from the body, only when it is one of the canonical RPC names such as `UNAVAILABLE` or `INVALID_ARGUMENT`). Both are fixed vocabularies, never text from the body, and they are attached only when the error is reported at all (quota, dropped connection, rejected key, timeout and cancel stay out of Sentry as before). Grouping is unchanged.
+
+**Open:** read the two tags on the next WORKOUT-NC events. A persistent 500, 503 or 504 is Google's outage and should stop being reported, like the 429 and dropped-connection cases above; a 400 is a request defect to fix.
+
+**Guard:** `utils/__tests__/aiErrors.test.ts` (`aiErrorTags`), `utils/__tests__/coachAIErrorReporting.test.ts`, `utils/__tests__/handleError.test.ts`.
+
+## Background failures stopped reaching Sentry (2026-12-07)
+
+**Symptom:** none visible. Failures of fire-and-forget work (scheduling the rest-timer notification, loading a screen's data) no longer produced Sentry events.
+
+**Root cause:** a lint cleanup replaced calls that ignored `no-floating-promises` with `.catch((error) => console.error(…))`. An unhandled rejection is captured by `@sentry/react-native` by default; a handled one is not, and `sentry-init.ts` drops breadcrumbs, so the `console.error` reached nobody.
+
+**Fix:** `inBackground(task, context)` (`utils/inBackground.ts`) reports the failure through `handleError` without a snackbar, and every hand-written background handler calls it. Satisfy a floating-promise lint with it, never with a handler that only logs.
+
+**Guard:** `utils/__tests__/inBackground.test.ts`.

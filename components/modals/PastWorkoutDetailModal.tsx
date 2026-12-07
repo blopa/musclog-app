@@ -36,6 +36,7 @@ import { formatDistance, formatPace } from '@/utils/cardioFormat';
 import { layoutTableColumns } from '@/utils/fitText';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { showSnackbar } from '@/utils/snackbarService';
 import { displayToKg, kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
@@ -494,8 +495,7 @@ export default function PastWorkoutDetailModal({
       }
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    loadInfoMuscles(infoExerciseId);
+    inBackground(loadInfoMuscles(infoExerciseId), 'PastWorkoutDetailModal.loadInfoMuscles');
 
     return () => {
       live = false;
@@ -527,8 +527,7 @@ export default function PastWorkoutDetailModal({
       setAllWorkoutMuscles([...new Set(collected)]);
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    loadAllMuscles();
+    inBackground(loadAllMuscles(), 'PastWorkoutDetailModal.loadAllMuscles');
   }, [workout]);
   const [previewWorkoutData, setPreviewWorkoutData] = useState<{
     workoutLog: WorkoutLog;
@@ -627,8 +626,7 @@ export default function PastWorkoutDetailModal({
         });
       }
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(err, 'PastWorkoutDetailModal.handleSaveToHealthConnect', {
+      void handleError(err, 'PastWorkoutDetailModal.handleSaveToHealthConnect', {
         snackbarMessage: t('errors.somethingWentWrong'),
       });
     } finally {
@@ -873,8 +871,7 @@ export default function PastWorkoutDetailModal({
               await saveSets(workoutId, updates, deletedSetIds);
               reload();
             } catch (err) {
-              // eslint-disable-next-line @typescript-eslint/no-floating-promises
-              handleError(err, 'PastWorkoutDetailModal.saveEditedSets', {
+              void handleError(err, 'PastWorkoutDetailModal.saveEditedSets', {
                 snackbarMessage: t('errors.somethingWentWrong'),
               });
             }

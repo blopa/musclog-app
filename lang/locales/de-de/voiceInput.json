@@ -94,7 +94,6 @@
       "openAiSettings": "KI-Einstellungen",
       "failed": "Der Sprachbefehl ist fehlgeschlagen. Versuche es noch einmal.",
       "mealTitle": "Deine Mahlzeit",
-      "mealLogged": "Mahlzeit eingetragen",
       "workoutTitle": "Welches Training?",
       "workoutActive": "Ein Training läuft bereits.",
       "weight": {

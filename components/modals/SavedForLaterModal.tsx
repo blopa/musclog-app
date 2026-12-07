@@ -82,8 +82,7 @@ export function SavedForLaterModal({
       );
       setGroups(resolvedGroups);
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'SavedForLaterModal.fetchGroups');
+      void handleError(error, 'SavedForLaterModal.fetchGroups');
     } finally {
       setIsLoading(false);
     }
@@ -118,8 +117,7 @@ export function SavedForLaterModal({
       setIsDeleteConfirmationVisible(false);
       setSelectedGroup(null);
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'SavedForLaterModal.handleConfirmDelete');
+      void handleError(error, 'SavedForLaterModal.handleConfirmDelete');
     } finally {
       setIsActionLoading(false);
     }
@@ -136,8 +134,7 @@ export function SavedForLaterModal({
       onTracked?.();
       nested.closeAfterNested();
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, 'SavedForLaterModal.handleConfirmTrack');
+      void handleError(error, 'SavedForLaterModal.handleConfirmTrack');
     } finally {
       setIsActionLoading(false);
       setIsTrackModalVisible(false);
@@ -218,7 +215,8 @@ export function SavedForLaterModal({
               />
             ))}
           </View>
-        ) : groups.length === 0 ? (
+        ) : null}
+        {!isLoading && groups.length === 0 ? (
           <EmptyStateCard
             icon={Utensils}
             title={t('food.mealGroup.savedForLaterModal.noSavedMeals')}
@@ -227,7 +225,8 @@ export function SavedForLaterModal({
             onButtonPress={onClose}
             buttonVariant="secondary"
           />
-        ) : (
+        ) : null}
+        {!isLoading && groups.length > 0 ? (
           <FlatList
             data={groups}
             renderItem={renderItem}
@@ -235,7 +234,7 @@ export function SavedForLaterModal({
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{ paddingBottom: 100 }}
           />
-        )}
+        ) : null}
       </View>
 
       <NestedModalScope closer={nested}>

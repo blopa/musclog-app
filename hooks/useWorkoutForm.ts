@@ -5,7 +5,6 @@ import type { SelectorOption } from '@/components/theme/OptionsMultiSelector/uti
 import type { WorkoutType } from '@/constants/workoutTypes';
 import { DEFAULT_WORKOUT_TYPE, isWorkoutType } from '@/constants/workoutTypes';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
-import { useSnackbar } from '@/context/SnackbarContext';
 import { database } from '@/database';
 import Exercise from '@/database/models/Exercise';
 import { WorkoutPlanRepository } from '@/database/repositories/WorkoutPlanRepository';
@@ -50,13 +49,13 @@ export interface AddExerciseData {
 
 export function useWorkoutForm({ templateId, onSaveSuccess }: UseWorkoutFormParams = {}) {
   const { t } = useTranslation();
-  const { showSnackbar } = useSnackbar();
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
   const { units } = useSettings();
   const theme = useTheme();
   const isEditMode = !!templateId;
 
   const [workoutTitle, setWorkoutTitle] = useState('');
+  const [titleError, setTitleError] = useState<string | null>(null);
   const [description, setDescription] = useState('');
   const [workoutInsights, setWorkoutInsights] = useState(DEFAULT_WORKOUT_INSIGHTS_TYPE);
   const [workoutType, setWorkoutType] = useState<WorkoutType>(DEFAULT_WORKOUT_TYPE);
@@ -119,14 +118,21 @@ export function useWorkoutForm({ templateId, onSaveSuccess }: UseWorkoutFormPara
   }, [isEditMode, templateId, t, units]);
 
   useEffect(() => {
-    if (isEditMode) {
-      const runLoad = () => {
-        void loadTemplate();
-      };
-
-      runLoad();
+    if (!isEditMode) {
+      return;
     }
+
+    const runLoad = () => {
+      void loadTemplate();
+    };
+
+    runLoad();
   }, [isEditMode, loadTemplate]);
+
+  const updateWorkoutTitle = useCallback((value: string) => {
+    setWorkoutTitle(value);
+    setTitleError(null);
+  }, []);
 
   const toggleDay = useCallback((index: number) => {
     setSelectedDays((prevDays) => {
@@ -183,7 +189,7 @@ export function useWorkoutForm({ templateId, onSaveSuccess }: UseWorkoutFormPara
   const handleSave = useCallback(async () => {
     const titleValidation = validateWorkoutTitle(workoutTitle);
     if (!titleValidation.valid) {
-      showSnackbar('error', t('createWorkout.validation.titleRequiredMessage'));
+      setTitleError(t('createWorkout.validation.titleRequiredMessage'));
       return;
     }
 
@@ -218,7 +224,6 @@ export function useWorkoutForm({ templateId, onSaveSuccess }: UseWorkoutFormPara
     }
   }, [
     workoutTitle,
-    showSnackbar,
     t,
     exercises,
     exerciseMetadata,
@@ -313,7 +318,8 @@ export function useWorkoutForm({ templateId, onSaveSuccess }: UseWorkoutFormPara
     exerciseMetadata,
     isEditMode,
 
-    setWorkoutTitle,
+    titleError,
+    setWorkoutTitle: updateWorkoutTitle,
     setDescription,
     setWorkoutInsights,
     setWorkoutType,

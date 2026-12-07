@@ -13,6 +13,7 @@ import { Button } from '@/components/theme/Button';
 import { type FitnessGoal, type WeightGoal } from '@/database/models/User';
 import { useOptionColumns } from '@/hooks/useOptionColumns';
 import { useTheme } from '@/hooks/useTheme';
+import { inBackground } from '@/utils/inBackground';
 import { mergePersonalizedSetup, readPersonalizedSetup } from '@/utils/onboardingDraft';
 import { PERSONALIZED_SETUP_STEPS, PERSONALIZED_STEP } from '@/utils/onboardingRoutes';
 import { setCurrentOnboardingStep } from '@/utils/onboardingService';
@@ -32,20 +33,22 @@ export default function PersonalizedGoalsScreen() {
 
   useEffect(() => {
     let cancelled = false;
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    readPersonalizedSetup().then((saved) => {
-      if (cancelled) {
-        return;
-      }
+    inBackground(
+      readPersonalizedSetup().then((saved) => {
+        if (cancelled) {
+          return;
+        }
 
-      if (saved.fitnessGoal) {
-        setFitnessGoal(saved.fitnessGoal);
-      }
+        if (saved.fitnessGoal) {
+          setFitnessGoal(saved.fitnessGoal);
+        }
 
-      if (saved.weightGoal) {
-        setWeightGoal(saved.weightGoal);
-      }
-    });
+        if (saved.weightGoal) {
+          setWeightGoal(saved.weightGoal);
+        }
+      }),
+      'PersonalizedGoalsScreen.readPersonalizedSetup'
+    );
 
     return () => {
       cancelled = true;

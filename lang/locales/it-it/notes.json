@@ -32,16 +32,8 @@
       "bodyRequired": "Scrivi qualcosa prima di salvare",
       "submit": "Salva nota"
     },
-    "deleteConfirm": {
-      "title": "Eliminare la nota?",
-      "message": "Questa nota verrà rimossa definitivamente. L'azione non può essere annullata.",
-      "confirm": "Elimina"
-    },
-    "createSuccess": "Nota salvata",
     "createError": "Impossibile salvare la nota",
-    "updateSuccess": "Nota aggiornata",
     "updateError": "Impossibile aggiornare la nota",
-    "duplicateSuccess": "Nota duplicata",
     "duplicateError": "Impossibile duplicare la nota",
     "deleteSuccess": "Nota eliminata",
     "deleteError": "Impossibile eliminare la nota"

@@ -32,16 +32,8 @@
       "bodyRequired": "Escreva algo antes de salvar",
       "submit": "Salvar nota"
     },
-    "deleteConfirm": {
-      "title": "Excluir nota?",
-      "message": "Esta nota será removida permanentemente. Não é possível desfazer.",
-      "confirm": "Excluir"
-    },
-    "createSuccess": "Nota salva",
     "createError": "Não foi possível salvar a nota",
-    "updateSuccess": "Nota atualizada",
     "updateError": "Não foi possível atualizar a nota",
-    "duplicateSuccess": "Nota duplicada",
     "duplicateError": "Não foi possível duplicar a nota",
     "deleteSuccess": "Nota excluída",
     "deleteError": "Não foi possível excluir a nota"

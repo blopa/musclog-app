@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 
 import { useSessionBleTracking } from '@/hooks/useSessionBleTracking';
 import { sensorLink } from '@/services/devices/sensorLink';
+import { workoutSensorSession } from '@/services/devices/workoutSensorSession';
 import { compressRawToDataPoints, saveBleWorkoutFile } from '@/utils/bleWorkoutDataStorage';
 
 const mockLink = {
@@ -16,12 +17,18 @@ const mockDevices = {
   isLoading: false,
 };
 
+jest.mock('@/services/devices/workoutSensorSession', () => ({
+  workoutSensorSession: {
+    subscribe: () => () => undefined,
+    isActive: () => false,
+    markMounted: jest.fn(() => jest.fn()),
+  },
+}));
+
 jest.mock('@/services/devices/sensorLink', () => ({
   sensorLink: {
     subscribe: () => () => undefined,
     getSnapshot: () => mockLink.state,
-    isWorkoutMounted: () => false,
-    markWorkoutMounted: jest.fn(() => jest.fn()),
     acquire: jest.fn(),
     release: jest.fn(),
     currentLinkKey: () => mockLink.key,
@@ -110,7 +117,7 @@ describe('connecting', () => {
   it('asks for the saved sensor while the workout is open and lets go when it closes', () => {
     const hook = renderSession();
 
-    expect(sensorLink.markWorkoutMounted).toHaveBeenCalled();
+    expect(workoutSensorSession.markMounted).toHaveBeenCalled();
     expect(sensorLink.acquire).toHaveBeenCalledWith('workout', 'sensor');
 
     hook.unmount();

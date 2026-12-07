@@ -51,8 +51,7 @@ export function useAlternateBarcodeSource({
         onExhausted?.();
       }
     } catch (error) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      handleError(error, errorContext);
+      void handleError(error, errorContext);
       setAlternateSourceLookupFailed(true);
       onExhausted?.();
     } finally {

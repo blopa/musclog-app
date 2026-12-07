@@ -17,7 +17,15 @@ function parseBumpType(argv) {
     throw new Error('Use only one of --major or --minor at a time');
   }
 
-  return hasMajor ? 'major' : hasMinor ? 'minor' : 'patch';
+  if (hasMajor) {
+    return 'major';
+  }
+
+  if (hasMinor) {
+    return 'minor';
+  }
+
+  return 'patch';
 }
 
 const VERSION_PATTERN = /^\d+\.\d+\.\d+$/;

@@ -42,8 +42,7 @@ function captureDbSnapshotSync(db: SQLiteDatabase, fromVersion: number, toVersio
   const backupUri = `${documentDirectory}${timestampSlug()}-pre-migration-v${fromVersion}-to-v${toVersion}.db`;
   const backupPath = backupUri.replace(/^file:\/\//, '');
   db.execSync(`VACUUM INTO ${sqlQuote(backupPath)}`);
-  // eslint-disable-next-line @typescript-eslint/no-floating-promises
-  registerPreMigrationDbBackup(backupUri, fromVersion, toVersion);
+  void registerPreMigrationDbBackup(backupUri, fromVersion, toVersion);
 }
 
 export function preparePreMigrationBackupBeforeAdapter(

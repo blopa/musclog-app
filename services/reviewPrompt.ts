@@ -8,8 +8,9 @@ import {
   recordReviewMoment,
   type ReviewMoment,
 } from '@/utils/reviewPrompt';
+import { createSerialQueue } from '@/utils/serialQueue';
 
-let queue: Promise<void> = Promise.resolve();
+const queue = createSerialQueue();
 
 async function record(_moment: ReviewMoment): Promise<void> {
   try {
@@ -25,13 +26,10 @@ async function record(_moment: ReviewMoment): Promise<void> {
       await StoreReview.requestReview();
     }
   } catch (e) {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    handleError(e, 'reviewPrompt');
+    void handleError(e, 'reviewPrompt');
   }
 }
 
 export function recordPositiveMoment(moment: ReviewMoment): Promise<void> {
-  queue = queue.then(() => record(moment));
-
-  return queue;
+  return queue.run(() => record(moment));
 }

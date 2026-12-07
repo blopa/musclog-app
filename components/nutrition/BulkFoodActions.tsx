@@ -17,7 +17,7 @@ import type NutritionLog from '@/database/models/NutritionLog';
 import type { MealType } from '@/database/models/NutritionLog';
 import { useTheme } from '@/hooks/useTheme';
 
-import type { DiaryPanelKind } from './diaryActions';
+import type { DiaryActionKind } from './diaryActions';
 import type { DiarySelection } from './foodDiarySelection';
 import { FoodSelectionBar } from './FoodSelectionBar';
 import { mealFoodsFromEntries } from './foodTypes';
@@ -26,7 +26,7 @@ type BulkFoodActionsProps = {
   selection: DiarySelection;
   intuitiveMode: boolean;
   onClearSelection: () => void;
-  onRequestPanel: (panel: DiaryPanelKind) => void;
+  onRequestAction: (kind: DiaryActionKind) => void;
   onCreateMeal: (foods: { food: Food; amount: number }[]) => void;
   onSaveForLater: (logs: NutritionLog[], mealType: MealType) => void;
 };
@@ -35,7 +35,7 @@ export function BulkFoodActions({
   selection,
   intuitiveMode,
   onClearSelection,
-  onRequestPanel,
+  onRequestAction,
   onCreateMeal,
   onSaveForLater,
 }: BulkFoodActionsProps) {
@@ -73,13 +73,13 @@ export function BulkFoodActions({
       icon: Copy,
       title: t('food.actions.copyToAnotherDay'),
       description: t('food.selection.copyDesc'),
-      onPress: () => onRequestPanel('copy'),
+      onPress: () => onRequestAction('copy'),
     },
     {
       icon: ArrowRight,
       title: t('food.actions.moveToAnotherDay'),
       description: t('food.selection.moveDesc'),
-      onPress: () => onRequestPanel('move'),
+      onPress: () => onRequestAction('move'),
     },
     ...(totalGrams > 0
       ? [
@@ -87,7 +87,7 @@ export function BulkFoodActions({
             icon: Scale,
             title: t('food.selection.scale'),
             description: t('food.selection.scaleDesc'),
-            onPress: () => onRequestPanel('scale'),
+            onPress: () => onRequestAction('scale'),
           },
         ]
       : []),
@@ -97,7 +97,7 @@ export function BulkFoodActions({
             icon: Combine,
             title: t('food.selection.combine'),
             description: t('food.selection.combineDesc'),
-            onPress: () => onRequestPanel('combine'),
+            onPress: () => onRequestAction('combine'),
           },
         ]
       : []),
@@ -118,7 +118,7 @@ export function BulkFoodActions({
       iconColor: theme.colors.status.error,
       title: t('food.selection.delete'),
       titleColor: theme.colors.status.error,
-      onPress: () => onRequestPanel('delete'),
+      onPress: () => onRequestAction('delete'),
     },
   ];
 
