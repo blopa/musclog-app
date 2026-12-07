@@ -11,6 +11,7 @@ import MealSubrecipe from '@/database/models/MealSubrecipe';
 import { MealService, type SaveMealFields } from '@/database/services/MealService';
 import { importShareEnvelope } from '@/database/share/importShareEnvelope';
 import { buildMealShareEnvelope } from '@/database/share/buildMealShare';
+import { MAX_RECIPE_DEPTH } from '@/utils/recipeGraph';
 import { MusclogShareError, parseShareEnvelope } from '@/utils/share/shareEnvelope';
 import { MEAL_SHARE_BASE_VERSION, MEAL_SHARE_NESTED_VERSION } from '@/utils/share/shareKinds';
 
@@ -36,6 +37,29 @@ const food = (name: string, calories: number) =>
   );
 
 describe('sharing recipes with nested recipes and volume amounts', () => {
+  it('includes ingredients at the maximum permitted nesting depth in the text tree', async () => {
+    const rice = await food('Deep rice', 130);
+    let meal = await MealService.saveMeal(null, fields('Deepest recipe'), [
+      { kind: 'food', foodId: rice.id, amount: 100 },
+    ]);
+    for (let depth = 0; depth < MAX_RECIPE_DEPTH; depth += 1) {
+      meal = await MealService.saveMeal(null, fields(`Parent ${depth}`), [
+        { kind: 'subrecipe', subrecipeMealId: meal.id, amountGrams: 100 },
+      ]);
+    }
+
+    let tree = await MealService.getRecipeTextTree(meal.id);
+    for (let depth = 0; depth < MAX_RECIPE_DEPTH; depth += 1) {
+      expect(tree).toHaveLength(1);
+      expect(tree[0].kind).toBe('subrecipe');
+      if (tree[0].kind !== 'subrecipe') throw new Error('Expected a subrecipe');
+      tree = tree[0].children;
+    }
+    expect(tree).toEqual([
+      expect.objectContaining({ kind: 'food', name: 'Deep rice', grams: 100 }),
+    ]);
+  });
+
   it('writes the base version for a recipe with no nested recipe', async () => {
     const rice = await food('Rice share', 130);
     const meal = await MealService.saveMeal(null, fields('Plain share'), [

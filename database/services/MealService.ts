@@ -938,7 +938,7 @@ export class MealService {
     mealId: string,
     path: readonly string[] = []
   ): Promise<RecipeTextLine[]> {
-    if (path.includes(mealId) || path.length >= MAX_RECIPE_DEPTH) {
+    if (path.includes(mealId) || path.length > MAX_RECIPE_DEPTH) {
       return [];
     }
 
